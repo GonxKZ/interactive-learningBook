@@ -1,0 +1,38 @@
+{
+  "id": "borrado-de-tipos/any",
+  "huella": "bdd003333653c58b72cc35f9e316f3d050883c7603531a5530737f919d19823d",
+  "huellas": {
+    "manifiesto": "7b073c33bb1cf0adc043998336166d4d5b2a9952b0ee9becf92626fe30f235f7",
+    "archivos": [
+      {
+        "nombre": "any.cpp",
+        "huella": "48c0c00e60f92d48a0cda817d128fbf4c50d067f736d2f16597e0e432e9b27b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:37:24.157Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "any",
+      "orden": "g++ -std=c++23 -Wall -Wextra any.cpp -o any && ./any",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n5\ntrue\nbad any_cast\n16 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "any-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra any.cpp -o any && ./any",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n5\ntrue\nbad any_cast\n16 bytes\n",
+      "errores": ""
+    }
+  ]
+}

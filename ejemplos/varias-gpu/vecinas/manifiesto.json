@@ -1,0 +1,21 @@
+{
+  "id": "varias-gpu/vecinas",
+  "titulo": "Qué GPU hay en esta máquina",
+  "archivos": ["vecinas.cu"],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Las GPU y si se leen unas a otras",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vecinas.cu -o vecinas && ./vecinas",
+      "espera": { "clase": "exito", "salida": { "patron": "^hay 1" } },
+      "limites": { "segundos": 60, "memoriaMiB": 8000 }
+    },
+    {
+      "id": "partes",
+      "titulo": "Si se puede partir",
+      "orden": "nvidia-smi --query-gpu=name,mig.mode.current --format=csv",
+      "espera": { "clase": "exito", "salida": { "patron": "\\[N/A\\]" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,482 @@
+Tres cosas que no se parecen van al mismo vector. La primera es una función corriente, la segunda, una lambda que se acuerda de un número, y la tercera, un objeto con mil cuadrados ya calculados:
+
+<Codigo ejemplo="borrado-de-tipos/principio" archivo="guardar.cpp" resalta="6,8-14,18-21" />
+
+<Predice id="cuanto-mide-el-que-guarda-la-tabla" pregunta="`Tabla` mide 4000 bytes. ¿Cuánto mide el `std::function` que la guarda?">
+  <Opcion>Algo más de 4000 bytes</Opcion>
+  <Opcion correcta>32 bytes, como los otros dos</Opcion>
+  <Opcion>No compila, porque son tres tipos distintos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="borrado-de-tipos/principio" paso="guardar" />
+
+  </Respuesta>
+</Predice>
+
+Los tres elementos del vector son de un solo tipo, `std::function<int(int)>`, y lo que hay dentro de cada uno es de otro que ahí ya no se ve. Nadie ha escrito una clase base, y `doble` ni siquiera es un objeto. Quedan por encontrar los 4000 bytes, y falta saber cómo se entera `f(7)` de a qué tiene que llamar.
+
+## Lo que queda cuando el tipo se olvida
+
+<Desarrolla tema="que-se-borra" />
+
+En la línea 20, el compilador sabe qué lambda está guardando. Es el único momento en que lo sabe, y lo aprovecha para escribir las funciones que harán falta después con ella, una para llamarla, otra para copiarla y otra para destruirla. Luego deja la lambda en algún sitio y apunta dónde están esas funciones. A partir de ahí el tipo no hace falta, y a hacer esto se le llama <Define id="borrado-de-tipos">borrado de tipos</Define>.
+
+Lo que se puede hacer con lo guardado se decide antes de guardarlo, y es lo mismo para todos. Si `Tabla` tuviera otra función, una que dijera cuántos cuadrados sabe, desde el vector no se podría llamar.
+
+A un valor así, que lleva dentro algo de un tipo que no se dice junto con lo que se puede hacer con ello, los teóricos le dan un <T id="tipo-existencial">tipo existencial</T> (<C id="teoria-de-tipos">Lo que dice la teoría de tipos</C>). Mitchell y Plotkin lo propusieron en 1988 para los tipos abstractos <F id="08-paper-1988-mitchell-plotkin-existential-types" en="pág. 474" />. C++ no tiene una palabra para ellos, y hay que construirlos.
+
+## Una caja para cualquier cosa
+
+<Desarrolla tema="any" />
+
+La caja más sencilla no sabe hacer nada con lo de dentro, salvo copiarlo y destruirlo. Kevlin Henney publicó una en el año 2000 y la llamó `any` <F id="08-paper-2000-henney-valued-conversions" en="pág. 38" />. Quería un valor que unas veces fuera un número y otras un texto, y su primera idea fue un `void*` con el nombre del tipo al lado. Con eso se sabe qué hay, pero no hay manera de copiarlo ni de destruirlo sin preguntar antes por todos los tipos posibles. Lo resolvió con una clase base escondida, que tiene una función virtual `clone`, y una plantilla que hereda de ella y la escribe para cada tipo que se guarda.
+
+Desde C++17 está en la biblioteca, con el mismo nombre:
+
+<Codigo ejemplo="borrado-de-tipos/any" archivo="any.cpp" resalta="6-10,12" />
+
+<Salida ejemplo="borrado-de-tipos/any" paso="any" />
+
+Para sacar el valor hay que decir el tipo exacto <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.7.5, párr. 7" />. La línea 12 pide un `int` cuando dentro hay un texto, y se lanza una excepción. La 10 hace la misma pregunta con un puntero, y si el tipo no es ese recibe un puntero nulo. Tampoco hay conversiones, así que un `int` no se puede sacar como `long`.
+
+Con un `any`, quien lee tiene que saber qué guardó quien escribió, y el compilador no puede ayudar. Si los tipos posibles se conocen de antemano, `std::variant` los comprueba todos (<C id="genericos-o-virtuales">Genéricos frente a virtuales</C>). `any` sirve cuando entre los dos hay un tercero que solo lleva el valor de un sitio a otro y al que le da igual lo que sea.
+
+## Una lista de cosas que se dibujan
+
+<Desarrolla tema="concepto-y-modelo" />
+
+La caja puede saber hacer algo más. Un documento tiene números, textos, círculos y otros documentos, y de todos ellos solo se necesita que se puedan dibujar. Estos son los tipos, con una función `dibujar` para cada uno:
+
+<Codigo ejemplo="borrado-de-tipos/envoltorio" archivo="documento.cpp" resalta="8-14,18-22,26-31" />
+
+Y esta es la caja:
+
+<Codigo ejemplo="borrado-de-tipos/envoltorio" archivo="dibujable.hpp" resalta="6-10,11-19,24,26,33-35" />
+
+<Predice id="cambiar-la-copia" pregunta="La línea 29 copia el documento y la 30 cambia el primer elemento de la copia. ¿Qué le pasa al original?">
+  <Opcion>Cambia también, porque dentro hay punteros</Opcion>
+  <Opcion>No compila, porque donde había un `int` se pone un texto</Opcion>
+  <Opcion correcta>Nada, y sigue empezando por un 7</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="borrado-de-tipos/envoltorio" paso="documento" />
+
+  </Respuesta>
+</Predice>
+
+La técnica se conoce por las charlas de Sean Parent, y los nombres `concept` y `model` son los que usa él <F id="07-paper-2017-sean-parent-runtime-polymorphism" en="pág. 260" />. `Concepto` dice qué se le va a pedir a cualquier cosa que se guarde. `Modelo<T>` lo cumple para un tipo, pasándole el encargo a la función `dibujar` que ya tenía. `Dibujable` es lo único que se ve desde fuera.
+
+<Diseccion id="dis-concepto-y-modelo" />
+
+El tipo se pierde en la línea 24. Ahí se sabe qué es `T` y también dónde va a acabar, y al escribir `Modelo<T>` el compilador le hace su tabla de funciones virtuales. Lo que se guarda después es un puntero a `Concepto`, que vale para todos.
+
+<Lamina id="lam-concepto-y-modelo" recorrido="dibujar-un-circulo" />
+
+La copia funciona porque `copiar` es virtual y cada modelo sabe hacer otro igual que él. Al asignar un texto donde había un número se cambia el modelo entero, y por eso el mismo `Dibujable` puede ir teniendo cosas de tipos distintos. Después de mover un `Dibujable` a otro sitio, el de antes se queda con un puntero nulo, y solo se le puede asignar algo o dejar que se destruya.
+
+### El constructor que lo acepta todo
+
+La línea 24 recibe cualquier `T`. Al copiar un `Dibujable` podría parecer que también encaja, con `T` igual a `Dibujable`, y que se guardaría una caja dentro de otra. No ocurre, porque la norma dice que una plantilla nunca se rellena para dar un constructor que reciba por valor su propia clase <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.5.3, párr. 5" />. Con un parámetro `T&&` sí habría que excluirlo a mano, y más abajo hay una clase que lo hace.
+
+### La cabecera va en la línea 16
+
+`documento.cpp` incluye `dibujable.hpp` detrás de las funciones `dibujar`, y tiene un motivo. `Modelo` llama a `dibujar` con un `T`, y ese nombre se busca dos veces (<C id="nombres-dependientes">Nombres que dependen</C>). Al leer la plantilla se encuentran las funciones que ya estaban escritas. Al rellenarla se añaden las que estén en el mismo espacio de nombres que el argumento, o que los argumentos de su plantilla. `Documento` es un `std::vector<Dibujable>`, y su función aparece gracias a `Dibujable`, aunque se escriba después.
+
+Un `int` no es de ningún espacio de nombres, y `std::string` es de `std`. Con la cabecera arriba del todo, que es donde se suele poner, `dibujar(7, 0)` no se encontraría y el programa no compilaría. Con tus propios tipos no hay que pensar en ello, porque su función está a su lado.
+
+## La herencia se queda dentro
+
+<Desarrolla tema="herencia-por-dentro" />
+
+De la manera de siempre, el documento sería un `std::vector<std::shared_ptr<Objeto>>` y todo lo que se dibuja heredaría de `Objeto`. Parent le encuentra tres problemas. El primero es que copiar el documento ya no copia lo que hay en él, y dos documentos que parecen separados comparten sus círculos <F id="07-paper-2017-sean-parent-runtime-polymorphism" en="pág. 30" />. El segundo, que cada objeto va al montón por pequeño que sea <F id="07-paper-2017-sean-parent-runtime-polymorphism" en="pág. 50" />. El tercero, que la clase tiene que haber nacido para eso, y un `int` no hereda de nadie <F id="07-paper-2017-sean-parent-runtime-polymorphism" en="pág. 51" />.
+
+Lo resume con una broma, «Inheritance is the base class of Evil», la herencia es la clase base del mal <F id="07-paper-2017-sean-parent-runtime-polymorphism" en="pág. 63" />. La idea que hay debajo está unas páginas antes, donde dice que no hay tipos polimórficos, solo un uso polimórfico de tipos parecidos <F id="07-paper-2017-sean-parent-runtime-polymorphism" en="pág. 54" />. Que un círculo aparezca en la misma lista que un texto es cosa del documento, y el círculo no tiene por qué enterarse.
+
+`Dibujable` hereda igual, entre `Concepto` y `Modelo`, dos clases privadas que no ve nadie. Con eso se arreglan el primer problema y el tercero. El segundo sigue ahí, porque cada elemento todavía pide memoria. Para quitarlo cuando el objeto es pequeño hace falta algo más, y `std::function` lo tiene.
+
+<Hito id="ms-2013-sean-parent-value-polymorphism" />
+
+<Laboratorio id="lab06" escena="llamar-sin-saber-a-quien/borrar-el-tipo-a-mano" />
+
+## Dieciséis bytes para lo que sea
+
+<Desarrolla tema="std-function" />
+
+`std::function` es una caja como la nuestra con una sola operación propia, llamar. <Epi c="implementacion">En libstdc++ mide 32 bytes. Los dieciséis primeros son para el objeto. En los ocho siguientes está la dirección de una función que sabe copiarlo, destruirlo y decir de qué tipo es, y en los ocho últimos, la de otra que lo llama.</Epi>
+
+Una dirección cabe siempre en el hueco. Si el objeto es demasiado grande se pide memoria, se deja allí y en el hueco se apunta dónde. Ahí estaban los 4000 bytes de la tabla.
+
+La norma no habla de 32 ni de 16. Solo recomienda no pedir memoria para los objetos pequeños, y da como ejemplo uno que tenga un puntero a un objeto y otro a una de sus funciones miembro <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.17.3.2, párr. 15" />. <Epi c="abi">En x86-64 con Linux eso son 24 bytes</Epi>, así que con libstdc++ no cabe. Otra biblioteca puede tener un hueco distinto, y un programa que no pedía memoria con una puede pedirla con otra.
+
+### Qué cabe en el hueco
+
+<Desarrolla tema="bufer-interno" />
+
+Guardar dentro los objetos pequeños se llama <Define id="optimizacion-de-bufer-pequeno">optimización del búfer pequeño</Define>, y es lo mismo que hace `std::string` con los textos cortos. Este programa cuenta cuántas veces se pide memoria al guardar varias lambdas. La segunda columna de cuentas es de `std::move_only_function`, otra caja de la biblioteca que veremos enseguida:
+
+<Codigo ejemplo="borrado-de-tipos/hueco" archivo="hueco.cpp" resalta="8-11,13-18,31-36" />
+
+<Predice id="el-puntero-compartido" pregunta="Un `std::shared_ptr` mide 16 bytes, lo mismo que dos `long`. ¿Pide memoria `std::function` para guardar la lambda que lo captura?">
+  <Opcion>No, porque cabe justo</Opcion>
+  <Opcion correcta>Sí, aunque cabría</Opcion>
+  <Opcion>No compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="borrado-de-tipos/hueco" paso="hueco" />
+
+  </Respuesta>
+</Predice>
+
+<Epi c="implementacion">libstdc++ mira tres cosas antes de guardar algo dentro. Tiene que medir 16 bytes como mucho, no pedir más alineación de la que tiene el hueco y poderse copiar byte a byte.</Epi> `shared_ptr` no cumple la tercera, porque copiar uno es también sumar uno a la cuenta de dueños. A cambio de ser tan exigente, `std::function` se puede mover copiando los 16 bytes sin preguntar qué son.
+
+`std::move_only_function` lleva una función que mueve el objeto como haga falta. No necesita que se pueda copiar byte a byte, y <Epi c="implementacion">en libstdc++ su hueco es de 24 bytes</Epi>. Le caben tres `long`, y también el puntero compartido.
+
+Una lambda con `[&]` guarda una dirección por cada variable que usa. Con tres ya son 24 bytes, y no caben en `std::function` aunque las variables sean de un byte.
+
+<Instrumento id="ins-memoria-que-pide-function" />
+
+### Puede no haber nada dentro
+
+Un botón guarda qué hay que hacer cuando lo pulsen, y a lo mejor todavía no se lo ha dicho nadie. Un `std::function` recién creado está vacío, y se puede preguntar con un `if`:
+
+<Codigo ejemplo="borrado-de-tipos/vacia" archivo="boton.cpp" resalta="5,7,13-16,18" />
+
+<Salida ejemplo="borrado-de-tipos/vacia" paso="boton" />
+
+La primera vez no pasa nada, porque la línea 7 ha mirado antes de llamar. La 18 llama sin mirar, y sale una excepción <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.17.3.5, párr. 2" />. Con `std::move_only_function` no la hay. Llamar a una vacía es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.17.4.4, párr. 2" />, así que la pregunta no se puede olvidar.
+
+## Los parientes
+
+<Desarrolla tema="familia-de-function" />
+
+`std::function` es de C++11 y arrastra dos decisiones de entonces. Una es que se puede copiar, así que todo lo que guarde también tiene que poder copiarse. Una lambda que se ha quedado con un `std::unique_ptr` no puede:
+
+<Codigo ejemplo="borrado-de-tipos/familia" archivo="mover.cpp" resalta="7-8,10,12" />
+
+<Salida ejemplo="borrado-de-tipos/familia" paso="no-se-copia-clang" />
+
+`std::move_only_function`, de C++23, no se copia y la acepta. Es la que hace falta para una cola de tareas, donde cada una se ejecuta una vez y nadie quiere una copia.
+
+La otra decisión se ve aquí. `f` es constante, y cada vez que se llama devuelve un número distinto:
+
+<Codigo ejemplo="borrado-de-tipos/familia" archivo="constante.cpp" resalta="5-8,10" />
+
+<Salida ejemplo="borrado-de-tipos/familia" paso="constante" />
+
+Llamar a un `std::function` está declarado `const` <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.17.3.5" />, y lo de dentro se llama como si no lo fuera. En los nombres nuevos el `const` se escribe en el tipo. `std::move_only_function<int() const>` promete que llamarla no cambia nada, y una lambda `mutable` no entra:
+
+<Salida ejemplo="borrado-de-tipos/familia" paso="no-es-const-clang" />
+
+C++26 añade dos más, y con ellas son cuatro:
+
+<Comparativa titulo="Cuatro cajas para llamar">
+
+| Nombre | Desde | Se puede copiar | Se queda con el objeto |
+|---|---|---|---|
+| `std::function` <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.17.3" /> | C++11 | Sí | Sí |
+| `std::move_only_function` <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.17.4" /> | C++23 | No | Sí |
+| `std::copyable_function` <F id="07-spec-2026-wg21-cpp26-n5050" en="§22.10.17.5" /> | C++26 | Sí | Sí |
+| `std::function_ref` <F id="07-spec-2026-wg21-cpp26-n5050" en="§22.10.17.6" /> | C++26 | Sí | No, solo sabe dónde está |
+
+</Comparativa>
+
+`copyable_function` es `function` con el `const` arreglado. <Epi c="implementacion">La biblioteca de GCC 15 todavía no trae ninguna de las dos de C++26.</Epi> Las líneas 14 a 19 de `mover.cpp` lo preguntan, y no escriben nada.
+
+### Una que no guarda nada
+
+`function_ref` es para los parámetros. Una función que recorre una lista y llama a lo que le den no necesita quedárselo, y le basta con saber dónde está y cómo se llama. Son dos punteros, y se puede escribir ya:
+
+<Codigo ejemplo="borrado-de-tipos/familia" archivo="referencia.cpp" resalta="10-11,14-22,25-29,34" />
+
+<Salida ejemplo="borrado-de-tipos/familia" paso="referencia" />
+
+El tipo se borra en la línea 19. La lambda que se escribe ahí sabe qué es `F` y convierte el `void*` en lo que era, y como no captura nada se puede guardar como un puntero a función corriente. La 15 es la exclusión de la que hablábamos, porque aquí el parámetro es `F&&` y al copiar una `Prestada` ganaría la plantilla.
+
+No pide memoria nunca, sea cual sea el tamaño de la lambda. A esta le falta aceptar una función corriente, porque la dirección de una función no se convierte en un `void*` como la de un objeto. `std::function_ref` sí la acepta. El precio es que el objeto tiene que seguir vivo. Guardar una `Prestada` en un miembro, o devolverla, es guardar la dirección de algo que ya se ha ido.
+
+## La tabla, escrita a mano
+
+<Desarrolla tema="tablas-a-mano" />
+
+`Prestada` no usa ninguna función virtual, y `Dibujable` tampoco las necesita. Esta versión tiene un puntero al objeto y otro a una tabla con sus tres operaciones:
+
+<Codigo ejemplo="borrado-de-tipos/tabla" archivo="tabla.cpp" resalta="5-9,11-16,19-20,24-26,32,34" />
+
+<Salida ejemplo="borrado-de-tipos/tabla" paso="tabla" />
+
+En C se haría parecido, con una `struct` de punteros a función, y habría que escribir las tres para cada tipo. Aquí `operaciones_de` es una plantilla de variable, y el compilador hace una tabla por cada `T` que se le pide. Las funciones de dentro reciben un `void*` y lo convierten en lo que saben que es.
+
+Se diferencia de `Modelo` en dónde está el puntero a la tabla. Con funciones virtuales va dentro de cada objeto, y aquí va en la caja, al lado de la dirección. Es como lo hace Rust con `Box<dyn Rasgo>` (<C id="rasgos-en-rust">Rasgos y genéricos en Rust</C>). Lo que se guarda queda tal como era, sin nada delante, y se puede apuntar a un objeto que ya existía. También se pierde la vigilancia del compilador, que con un `void*` no puede decir que te has equivocado de tabla.
+
+## Lo que cuesta
+
+<Desarrolla tema="lo-que-cuesta" />
+
+Para medir una llamada hace falta que la función no haga casi nada. Aquí hay mil objetos que suman un número, y se pasa por ellos muchas veces. Los mil están en la caché y son del mismo tipo, menos uno:
+
+<Codigo ejemplo="borrado-de-tipos/medir" archivo="llamar.cpp" resalta="27-30,48-56,71-79" />
+
+<Salida ejemplo="borrado-de-tipos/medir" paso="llamar" />
+
+<Salida ejemplo="borrado-de-tipos/medir" paso="llamar-clang" />
+
+Son tiempos divididos entre el de la llamada virtual. Las cajas salen cerca de ella, y la que más se aparta es `std::function` con Clang. La que se escapa es la primera, que no ha borrado nada. El compilador sabe qué función es, la copia en el bucle y ya no hay llamada. Lo que queda es una suma de mil números, y Clang hace varias a la vez.
+
+Este es el mejor caso para las cuatro que llaman. Casi todos los objetos son del mismo tipo, y el procesador acierta siempre a dónde va a saltar. Con varios tipos mezclados fallaría, y todas tardarían bastante más, como la lista desordenada de <C id="genericos-o-virtuales">Genéricos frente a virtuales</C>.
+
+Lo que `std::function` hace de más se ve en las instrucciones:
+
+<RayosX id="rx-llamada-a-traves-de-function" />
+
+Mirar si está vacía es obligatorio, por la excepción de antes. El argumento pasa por la memoria porque la función de dentro lo recibe por referencia.
+
+Crear la caja es otra cuenta. Se compara una lambda con dos `long`, que cabe en el hueco, con otra que tiene tres. Cada una se guarda, se llama una vez y se destruye:
+
+<Codigo ejemplo="borrado-de-tipos/medir" archivo="crear.cpp" resalta="8,12-18,24-25" />
+
+<Salida ejemplo="borrado-de-tipos/medir" paso="crear" />
+
+<Salida ejemplo="borrado-de-tipos/medir" paso="crear-clang" />
+
+Por 8 bytes de más se ha pasado a pedir memoria y a devolverla. Y es una petición de las baratas, porque el bloque se devuelve enseguida y en el mismo hilo. En una caja que se crea al arrancar y se llama todo el día eso no se nota. En una que se crea en cada vuelta de un bucle, sí, y se arregla capturando menos o recibiendo la función en una plantilla o en un `function_ref`.
+
+Todo esto es para funciones que casi no hacen nada. Si la de dentro abre un archivo, ninguna de estas cifras importa.
+
+## Esconder una clase entera
+
+<Desarrolla tema="pimpl" />
+
+Hay otro motivo para que un tipo no se vea, y es más antiguo. En C++, quien usa una clase tiene que ver todos sus miembros, los privados también, y si cambia uno hay que volver a compilar a todos los que la usan <F id="07-guide-1997-sutter-gotw024" en="«Problem»" />. Se evita dejando en la cabecera solo un puntero:
+
+<Codigo ejemplo="borrado-de-tipos/pimpl" archivo="informe.hpp" resalta="8-10,16-17" />
+
+<Codigo ejemplo="borrado-de-tipos/pimpl" archivo="informe.cpp" resalta="7-13,15-17,21" />
+
+A esta forma de escribir una clase se la llama <Define id="pimpl">PImpl</Define>, *pointer to implementation*. Hace de <Define id="cortafuegos-de-compilacion">cortafuegos de compilación</Define>, porque un cambio en `Dentro` no pasa de `informe.cpp`. También ahorra cabeceras. Los tipos que solo se usan por dentro no hacen falta en la de fuera <F id="07-paper-1998-sutter-compilation-firewalls-pimpl" en="«The Beauty of Pimpls»" />, y `informe.hpp` no incluye `<vector>`.
+
+Vamos a comprobarlo con el programa que la usa:
+
+<Codigo ejemplo="borrado-de-tipos/pimpl" archivo="cliente.cpp" resalta="6-9" />
+
+<Salida ejemplo="borrado-de-tipos/pimpl" paso="cliente" />
+
+Ahora se añade el autor, que es la línea 11 de `informe.cpp`. Se compila solo ese archivo y se enlaza con el `cliente.o` que ya había:
+
+<Salida ejemplo="borrado-de-tipos/pimpl" paso="cambio" />
+
+`Junto` es la misma clase con los miembros en la cabecera, y le hacemos lo mismo:
+
+<Codigo ejemplo="borrado-de-tipos/pimpl" archivo="junto.hpp" resalta="11-16" />
+
+<Predice id="el-cliente-de-antes" pregunta="Se añade `autor_` a la clase `Junto`, se compila `junto.cpp` con GCC y se enlaza con el cliente de antes, sin volver a compilarlo. ¿Qué ocurre?">
+  <Opcion>No enlaza, porque la clase ya no es la misma</Opcion>
+  <Opcion>Funciona igual, porque el cliente no usa `autor_`</Opcion>
+  <Opcion correcta>Escribe bien la media y se muere al terminar</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="borrado-de-tipos/pimpl" paso="junto-cambio" />
+
+  </Respuesta>
+</Predice>
+
+El cliente reservó 56 bytes, y la biblioteca cree que tiene 88. Los 32 que van detrás son de otra cosa del cliente, y la biblioteca los lee y los escribe como si fueran suyos. Desde la primera llamada es <T id="comportamiento-indefinido">comportamiento indefinido</T>. <Epi c="observacion">Con GCC esos bytes no los usaba nadie más, y la media sale bien porque la calcula la biblioteca, que está de acuerdo consigo misma. El destructor lo generó el compilador dentro del cliente, con las posiciones de antes. Va a donde estaba el vector para liberarlo, y allí hay ahora un texto.</Epi>
+
+Con Clang no llega tan lejos:
+
+<Salida ejemplo="borrado-de-tipos/pimpl" paso="junto-cambio-clang" />
+
+<Epi c="observacion">Detrás de los 56 bytes, Clang había puesto otra variable del cliente, justo donde la biblioteca tiene ahora su vector.</Epi> Al apuntar la primera nota, `push_back` encuentra números cualesquiera donde debería haber direcciones, y pide una cantidad de memoria que no existe.
+
+El enlazador no puede avisar, porque en los nombres de las funciones no pone cuánto mide la clase.
+
+Se dice entonces que la biblioteca ha cambiado su <T id="abi">ABI</T> (<C id="abi-y-ffi">API, ABI y hablar entre lenguajes</C>). Con PImpl, el cliente solo sabe que hay un puntero, y eso no cambia.
+
+El destructor de `Informe` está declarado en la cabecera y escrito en el `.cpp`, aunque diga `= default`. Si se olvida, lo genera el cliente, que no sabe qué hay en `Dentro` y no puede destruirlo:
+
+<Salida ejemplo="borrado-de-tipos/pimpl" paso="sin-destructor-clang" />
+
+Herb Sutter ha escrito sobre esto durante catorce años, y sus textos cuentan cómo ha cambiado:
+
+<Comparativa titulo="Cómo se ha escrito el puntero">
+
+| Año | Cómo se guarda lo escondido |
+|---|---|
+| 1997 | Con un puntero corriente, y un `delete` en el destructor <F id="07-guide-1997-sutter-gotw024" en="«Solution»" /> |
+| 1998 | Igual, y la clase escondida trae su propio `operator new` para que pedirla sea rápido <F id="07-guide-1998-sutter-gotw028" en="«A Better Solution: The “Fast Pimpl”»" /> |
+| 2011 | Con `std::unique_ptr`, como aquí <F id="07-guide-2011-sutter-gotw100" en="«2. What is the best way to express the basic Pimpl Idiom in C++11?»" /> |
+| 2011 | Con una plantilla de ayuda, que se encarga de crearla y de destruirla <F id="07-guide-2011-sutter-gotw101" en="«Solution»" /> |
+
+</Comparativa>
+
+El precio es una petición de memoria por objeto y un puntero que hay que seguir en cada acceso, y ya estaba escrito en el texto de 1997. Cuándo compensa pagarlo se mide en <C id="idiomas-de-cpp-y-rust">Idiomas de C++ y de Rust</C>.
+
+## Un puntero que se copia como un valor
+
+<Desarrolla tema="indirect-y-polymorphic" />
+
+`Informe` se puede mover y no copiar, porque un `unique_ptr` no se copia. Con un `shared_ptr` se podría, y las dos copias compartirían las notas. Lo que se quiere casi siempre es otra cosa, un objeto que está en el montón por razones suyas y que al copiarse haga otro igual.
+
+C++26 trae dos clases para eso. `std::indirect<T>` guarda un `T` <F id="07-spec-2026-wg21-cpp26-n5050" en="§20.4.1" />, y `std::polymorphic<T>`, un `T` o cualquier clase que herede de él <F id="07-spec-2026-wg21-cpp26-n5050" en="§20.4.2" />. Las dos tratan como constante lo de dentro cuando ellas lo son, que con un puntero no pasa.
+
+La primera no borra nada, porque siempre es un `T`. La segunda tiene que copiar un objeto sin saber de qué clase es, y la propuesta lo dice con estas palabras, que se copia «through type erasure» <F id="07-paper-2025-coe-parent-p3019r14" en="«Motivation»" />. Una versión pequeña es un `Dibujable` que en vez de dibujar da la dirección de lo que guarda:
+
+<Codigo ejemplo="borrado-de-tipos/polimorfico" archivo="polimorfico.cpp" resalta="9-13,14-22,26-29,35-36,51-54,57-60" />
+
+<Salida ejemplo="borrado-de-tipos/polimorfico" paso="polimorfico" />
+
+`Ficha` no tiene ni constructor de copia ni destructor escritos a mano, y aun así `copia` tiene su propio cuadrado. Al doblarlo, el de `una` sigue midiendo 9. Las dos últimas líneas de la salida son la respuesta de la biblioteca de GCC 15 a si ya trae las de verdad.
+
+Han tardado. La propuesta anterior, de los mismos autores, se llamaba `polymorphic_value` y antes `cloned_ptr`, que copiaba lo de dentro y se olvidaba del `const` <F id="07-paper-2022-coe-p0201r6-polymorphic-value" en="§3.8" />.
+
+## Otro borrado, el de Java
+
+<Desarrolla tema="dos-borrados" />
+
+En inglés, *type erasure* es también el nombre de lo que hace Java con los genéricos, y son dos cosas distintas. `notas` es una lista de enteros y `nombres`, una de textos:
+
+<Codigo ejemplo="borrado-de-tipos/java" archivo="Borrado.java" resalta="5-7,10-13" />
+
+<Salida ejemplo="borrado-de-tipos/java" paso="borrado" />
+
+Al ejecutar son de la misma clase, `ArrayList`. El compilador ha usado `Integer` y `String` para comprobar el programa y después los ha quitado. En `primera` se ve lo que ha puesto en su lugar:
+
+<Salida ejemplo="borrado-de-tipos/java" paso="codigo" />
+
+`get` devuelve un `Object`, y la instrucción `checkcast` comprueba que es un `Integer` antes de usarlo. Los detalles están en <C id="genericos-en-java">Genéricos que se borran al compilar</C>.
+
+<Comparativa titulo="Lo que se borra en cada sitio">
+
+| | En C++, con una caja | En Java, con un genérico |
+|---|---|---|
+| Qué se pierde | El tipo de lo que se ha guardado | El argumento, como el `Integer` de `List<Integer>` |
+| Quién lo quita | Quien escribe la caja, cuando le interesa | El compilador, siempre |
+| Qué hay al ejecutar | Funciones hechas para ese tipo, y dónde están | El mismo código para todos, con comprobaciones |
+
+</Comparativa>
+
+En C++, sin una caja, no se borra nada. `std::vector<int>` y `std::vector<std::string>` son dos clases con dos juegos de funciones, y lo que hace la caja es juntar sus direcciones detrás de un tipo que no las nombra.
+
+## Ejercicios
+
+<Ejercicio id="cabe-o-no-cabe" titulo="¿Cabe o no cabe?" tipo="lapiz">
+
+Cada una de las líneas 31 a 35 guarda una lambda en un `std::function` y escribe cuántas veces se ha pedido memoria. ¿Qué cinco números salen con libstdc++?
+
+<Codigo ejemplo="borrado-de-tipos/ejercicios" archivo="cabe.cpp" resalta="12-20,31-35" />
+
+<Pista>
+
+Cuenta los bytes de lo que captura cada una, y pregúntate si se puede copiar byte a byte. `this` es un puntero, y `*this` es el objeto entero.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="borrado-de-tipos/ejercicios" paso="cabe" />
+
+La primera guarda una dirección y cabe. La segunda guarda tres, que son 24 bytes. La tercera tiene un `std::string`, que mide 32 y además no se copia byte a byte. En la cuarta, `[this]` es una dirección. En la quinta, `[*this]` es una copia del `Contador`, con sus tres `long`.
+
+La cuarta no pide memoria, y a cambio el contador tiene que seguir vivo mientras alguien use la función.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-cola-de-tareas" titulo="Una cola de tareas" tipo="codigo">
+
+Escribe una clase `Tarea` que guarde cualquier cosa que se pueda llamar sin argumentos, sin usar nada de `<functional>`. Tiene que aceptar una lambda que se haya quedado con un `std::unique_ptr`, y poderse guardar en un vector.
+
+<Pista>
+
+Parte de `Dibujable` y quita lo que una tarea no necesita. ¿Qué función del `Concepto` obligaba a que `T` se pudiera copiar?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="borrado-de-tipos/ejercicios" archivo="tareas.cpp" resalta="8-11,12-17,22-23,28-29" />
+
+<Salida ejemplo="borrado-de-tipos/ejercicios" paso="tareas" />
+
+Sin `copiar` ya nadie copia un `T`. El `unique_ptr` de dentro hace que `Tarea` se pueda mover y no copiar, que es lo que se quería. Es una `std::move_only_function<void()>` sin búfer interno.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-n-que-se-fue" titulo="Una función que devuelve otra" tipo="lapiz">
+
+Un compañero dice que este programa está bien, porque lo ha ejecutado y ha escrito un 8. ¿Tiene razón? Si no la tiene, ¿qué cambiarías?
+
+<Codigo ejemplo="borrado-de-tipos/ejercicios" archivo="colgada.cpp" resalta="4-8,11-12" />
+
+<Pista>
+
+`std::function` se queda con una copia de la lambda. ¿Qué hay dentro de la lambda?
+
+</Pista>
+
+<Solucion>
+
+No la tiene. La lambda guarda la dirección de `n`, y `n` desaparece al salir de `contador`. La copia que hace `std::function` es de la dirección. AddressSanitizer lo encuentra:
+
+<Salida ejemplo="borrado-de-tipos/ejercicios" paso="colgada" />
+
+Se arregla capturando el valor, con `[n]() mutable`. Que el objeto esté guardado en la caja solo asegura que vive lo que él contiene.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="comparar-dos-cajas" titulo="Comparar dos cajas" tipo="codigo">
+
+A `Dibujable` le falta un `==`. Escribe una clase `Valor` que guarde cualquier cosa que se pueda comparar, y haz que dos sean iguales si guardan lo mismo. ¿Qué respondería `Valor(7) == Valor(7L)`?
+
+<Pista>
+
+La operación recibe otro `Concepto`, y dentro de `Modelo<T>` hay que averiguar si el otro es también un `Modelo<T>`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="borrado-de-tipos/ejercicios" archivo="igual.cpp" resalta="9,14-17,26-28,32-33" />
+
+<Salida ejemplo="borrado-de-tipos/ejercicios" paso="igual" />
+
+`dynamic_cast` contesta con un puntero nulo si el otro es de otra clase, y entonces son distintos. El 7 y el `7L` no son iguales, porque uno es un `Modelo<int>` y el otro, un `Modelo<long>`. Para que lo fueran habría que saber comparar cada tipo con todos los demás, y la caja solo sabe de uno.
+
+Con funciones de un solo objeto, como dibujar, el borrado sale solo. Con las que necesitan dos del mismo tipo hay que volver a preguntar qué son.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="como-se-recibe" titulo="Cómo se recibe una función" tipo="diseno">
+
+Decide cómo recibirías la función en cada caso, y por qué. Puedes elegir entre una plantilla, `std::function_ref`, `std::function` y `std::move_only_function`.
+
+1. `ordenar(v, menor)`, que llama a `menor` millones de veces.
+2. `al_pulsar(accion)`, que apunta la acción para cuando alguien pulse un botón.
+3. `recorrer(arbol, visita)`, en una biblioteca que se reparte ya compilada.
+4. `cola.meter(tarea)`, donde cada tarea se lleva un archivo abierto y se ejecuta una vez en otro hilo.
+
+<Pista>
+
+Hazte dos preguntas en cada caso. ¿La función tiene que sobrevivir a la llamada? ¿Quien la recibe se compila junto a quien la escribe?
+
+</Pista>
+
+<Solucion>
+
+En el primero, una plantilla. La función es corta, se llama muchísimo y lo que se gana al copiarla en el bucle es lo que hemos medido.
+
+En el segundo hay que guardarla, así que `function_ref` no sirve. `std::function` está bien, y si no va a hacer falta copiarla, `std::move_only_function` acepta más cosas.
+
+En el tercero no se puede usar una plantilla, porque el cuerpo está ya compilado y quien llama no lo tiene. La función solo se usa mientras dura la llamada, y eso es `function_ref`. Si no la tienes todavía, vale una `std::function` recibida por referencia constante, que puede pedir memoria al crearse.
+
+En el cuarto, `std::move_only_function`. Un archivo abierto suele ir en un objeto que no se copia, y `std::function` lo rechazaría.
+
+</Solucion>
+
+</Ejercicio>

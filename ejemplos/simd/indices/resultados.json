@@ -1,0 +1,54 @@
+{
+  "id": "simd/indices",
+  "huella": "6a0f5528598a8d39f28a4d49fb6b240d5bca4a663ccd81f439275726c42532c6",
+  "huellas": {
+    "manifiesto": "467def055d4a994a4de74d89b0224c4e851c3c5bb607f0c8052e4d1960fe62e3",
+    "archivos": [
+      {
+        "nombre": "sumas.cpp",
+        "huella": "88bf5d2053d78708d50cb798e2fd15849415fbd7402b772d3d0476991ceae575"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "75e45b7e61092f23f99a8e31b9953a153fd54e5e3cd5f851cb8521209e6ca2e8"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "70e5b9885d361dbaaac37b7d05263e0e594c2e5d897c9742e991991ee495dd6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:32:38.870Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.52
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "permiso=\"-fassociative-math -fno-signed-zeros -fno-trapping-math\"\ng++ -std=c++23 -Wall -Wextra -O2 -c principal.cpp\ng++ -std=c++23 -O2 -fno-tree-vectorize sumas.cpp principal.o -o sueltas && ./sueltas \"de una en una\"\nclang++ -std=c++23 -O3 -march=x86-64-v4 $permiso sumas.cpp principal.o -o juntas && ./juntas \"con vgatherdps\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de una en una: 3.00 ciclos por número con un total y 0.92 con cuatro\ncon vgatherdps: 1.47 ciclos por número con un total y 1.78 con cuatro\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel juntas | c++filt | sed -n '/^<suma_por_indices/,/^$/p' |\n  grep -m1 -B2 vgatherdps",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tvxorps xmm6,xmm6,xmm6\n\tkxnorw k1,k0,k0\n\tvgatherdps ymm6{k1},DWORD PTR [rdi+ymm4*4]\n",
+      "errores": ""
+    }
+  ]
+}

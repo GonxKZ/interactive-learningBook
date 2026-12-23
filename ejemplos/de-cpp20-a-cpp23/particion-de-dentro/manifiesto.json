@@ -1,0 +1,44 @@
+{
+  "id": "de-cpp20-a-cpp23/particion-de-dentro",
+  "titulo": "Una partición que no se ve fuera",
+  "archivos": [
+    "notas.cppm",
+    "notas-cuentas.cppm",
+    "media.cpp",
+    "principal.cpp",
+    "fuera.cpp",
+    "fuera-entera.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las notas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas-cuentas.cppm && g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas.cppm && g++ -std=c++23 -Wall -Wextra -fmodules media.cpp principal.cpp notas.o notas-cuentas.o -o principal && ./principal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la mejor"
+        }
+      }
+    },
+    {
+      "id": "fuera",
+      "titulo": "Usar `suma` desde fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas.cppm && g++ -std=c++23 -fno-diagnostics-show-caret -fmodules -c fuera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "was not declared"
+      }
+    },
+    {
+      "id": "fuera-entera",
+      "titulo": "Importar la partición desde fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas-cuentas.cppm && g++ -std=c++23 -fno-diagnostics-show-caret -fmodules -c fuera-entera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected"
+      }
+    }
+  ],
+  "determinista": true
+}

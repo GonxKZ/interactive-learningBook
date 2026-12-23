@@ -1,0 +1,56 @@
+{
+  "id": "dibujo-dirigido-por-gpu/grafo",
+  "titulo": "Grupos de triángulos que cambian de detalle sin grietas",
+  "archivos": [
+    "malla.hpp",
+    "grafo.hpp",
+    "niveles.cpp",
+    "cortes.cpp",
+    "paginas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "niveles",
+      "titulo": "Los triángulos que quedan en cada nivel",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-sign-conversion niveles.cpp -o niveles && ./niveles",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "65536"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "cortes",
+      "titulo": "El corte desde siete distancias y desde 200 cámaras",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-sign-conversion cortes.cpp -o cortes && ./cortes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ": 0 aristas rotas"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "paginas",
+      "titulo": "El grafo con memoria para una sexta parte",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-sign-conversion paginas.cpp -o paginas && ./paginas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "228"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

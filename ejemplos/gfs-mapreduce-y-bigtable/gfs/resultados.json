@@ -1,0 +1,69 @@
+{
+  "id": "gfs-mapreduce-y-bigtable/gfs",
+  "huella": "9cec0559596706a6b4fee2c1f903938b4f25ecf9836a98ebabe7e5019f7229a4",
+  "huellas": {
+    "manifiesto": "de315aaca714ed2f0d83db9b1cf8126411b6b24b7706716dacb626db51a7d870",
+    "archivos": [
+      {
+        "nombre": "anadir.py",
+        "huella": "74d075fb1f92309fdd80e678d3b235d6a72ac2bb5019f6862eb09a1d01ea6346"
+      },
+      {
+        "nombre": "regiones.py",
+        "huella": "cf7ab988def1253dbf96f8a0169b956e84c9d179daad1258e3acc85481c06005"
+      },
+      {
+        "nombre": "sumas.py",
+        "huella": "c1c867f9d3e1967cd6aaa409f9171874af8875e55e099c223e0d71076ec9fb4a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:10:37.663Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tira",
+      "orden": "python3 anadir.py tira",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "b1: otra vez\na2: otra vez\ncopia 1: a1a1a1a1 b1b1b1b1 b1b1b1b1 c1c1c1c1  |  a2a2a2a2 b2b2b2b2\ncopia 2: a1a1a1a1 ........ b1b1b1b1 c1c1c1c1  |  a2a2a2a2 b2b2b2b2\ncopia 3: a1a1a1a1 b1b1b1b1 b1b1b1b1 c1c1c1c1  |  a2a2a2a2 b2b2b2b2\n",
+      "errores": ""
+    },
+    {
+      "id": "muchos",
+      "orden": "python3 anadir.py muchos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "registros que se han mandado: 2000, en 2137 vueltas y 63 trozos\n            leídos  repetidos  distintos   relleno  huecos\ncopia 1       2075         75       2000     1.7 %   0.0 %\ncopia 2       2033         33       2000     1.8 %   1.9 %\ncopia 3       2040         40       2000     1.7 %   1.6 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "python3 anadir.py cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "preguntando cuánto mide y escribiendo ahí: de 2000 se leen 810\n",
+      "errores": ""
+    },
+    {
+      "id": "regiones",
+      "orden": "python3 regiones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escribe A, sola\n  copia 1: ....AAAA AAAA....\n  copia 2: ....AAAA AAAA....\n  copia 3: ....AAAA AAAA....\nescriben A y B a la vez, y las dos salen bien\n  copia 1: ....BBBB AAAA....\n  copia 2: ....BBBB AAAA....\n  copia 3: ....BBBB AAAA....\nescribe A, y la copia 2 falla\n  copia 1: ....AAAA AAAA....\n  copia 2: ........ ........\n  copia 3: ....AAAA AAAA....\n",
+      "errores": ""
+    },
+    {
+      "id": "sumas",
+      "orden": "python3 sumas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer 10 bytes del primer bloque: 64 65 66 67 68 69 6a 6b 6c 6d\n  leídos del disco: 65536\nleer el del bit cambiado: el bloque 2 no cuadra con su suma\nañadir detrás sin mirar, y leer: el bloque 2 no cuadra con su suma\nescribir encima sin mirar, y leer: ee ef f1 f1\nescribir encima mirando antes: el bloque 2 no cuadra con su suma\n",
+      "errores": ""
+    }
+  ]
+}

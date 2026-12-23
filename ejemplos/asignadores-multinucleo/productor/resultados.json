@@ -1,0 +1,45 @@
+{
+  "id": "asignadores-multinucleo/productor",
+  "huella": "b287d39d45c87a09bf72bcfb0df84ada557605a1cfb2c70acc8c85d576a2ee76",
+  "huellas": {
+    "manifiesto": "d64c2e02ddc0ec02ef4a8d9cc4e6e0c53c5c1cd7d787fa6ee5d74c3380a05c49",
+    "archivos": [
+      {
+        "nombre": "productor.c",
+        "huella": "5d8acfef84f1a3e32785677177b2a2bc2c4ce46a9ab85d4eb6f18b3860169260"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:55:52.590Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "se-lo-queda",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 productor.c -o productor && ./productor se-lo-queda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se-lo-queda\n  ronda    1:    212 KiB más que al empezar\n  ronda   10:    860 KiB más que al empezar\n  ronda  100:   7172 KiB más que al empezar\n  ronda 1000:  70440 KiB más que al empezar\n",
+      "errores": ""
+    },
+    {
+      "id": "buzon",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 productor.c -o productor && ./productor buzon",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "buzon\n  ronda    1:    216 KiB más que al empezar\n  ronda   10:    216 KiB más que al empezar\n  ronda  100:    216 KiB más que al empezar\n  ronda 1000:    216 KiB más que al empezar\n",
+      "errores": ""
+    },
+    {
+      "id": "malloc",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 productor.c -o productor && ./productor malloc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "malloc\n  ronda    1:    224 KiB más que al empezar\n  ronda   10:    224 KiB más que al empezar\n  ronda  100:    224 KiB más que al empezar\n  ronda 1000:    224 KiB más que al empezar\n",
+      "errores": ""
+    }
+  ]
+}

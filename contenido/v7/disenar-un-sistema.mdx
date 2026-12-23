@@ -1,0 +1,483 @@
+Un sitio para subir fotos se hace en una tarde. Un programa recibe el archivo, lo guarda en una carpeta y lo devuelve cuando alguien lo pide. Funciona, y para tus amigos no hace falta más. Ahora imagina que lo usan diez millones de personas al día. Casi todo lo que hay que cambiar está ya en este libro, y en este capítulo lo que se aprende es a elegir qué poner, en qué orden, y a saber lo que cuesta cada cosa.
+
+<Predice id="de-que-hay-que-comprar-mas" pregunta="Cada persona mira cien fotos al día, y una de cada cinco sube una. Las fotos se guardan en discos de los que giran. ¿Qué obliga a comprar más discos?" ejemplo="disenar-un-sistema/cuentas" paso="maquinas">
+  <Opcion>Lo que ocupan las fotos nuevas de un año, con tres copias de cada una</Opcion>
+  <Opcion salida="discos, por las lecturas                        347.2">Las veces que alguien mira una foto</Opcion>
+  <Opcion>Las fotos que entran a la vez en la hora punta</Opcion>
+  <Respuesta>
+  Que las miren. Las fotos del primer año caben en 230 discos, y para llegar a leerlas a la hora punta hacen falta 347. Un disco que gira solo puede saltar de un sitio a otro unas cien veces por segundo, esté lleno o vacío.
+  </Respuesta>
+</Predice>
+
+Esa cuenta no lleva más de cinco minutos, y cambia el sistema entero. Si el problema fuera el sitio habría que comprimir mejor. Como el problema son las lecturas, lo que hay que hacer es que no lleguen al disco.
+
+## Antes de dibujar nada
+
+<Desarrolla tema="cuatro-pasos" />
+
+Hay una guía muy leída, el *System Design Primer*, que propone hacerlo en cuatro pasos <F id="16_gui_2026_donnemartin_system_design_primer" en="«How to approach a system design interview question»" />. Primero se pregunta qué tiene que hacer el sistema, para cuánta gente y con qué límites. Después se dibuja entero, con pocas cajas y sin entrar en ninguna. Luego se baja a las piezas importantes, qué se guarda, cómo se pide y con qué forma. Al final se busca dónde se va a atascar y se arregla eso.
+
+La escribieron para entrevistas de trabajo, y se nota. En una entrevista el sistema se dibuja en una hora y no se construye nunca, así que allí no sale lo que cuesta mantenerlo, ni quién se levanta cuando falla, y en la pizarra todas las cajas valen lo mismo. El orden sí es bueno. Lo que se suele hacer mal es empezar por el cuarto paso, y poner una caché y tres bases de datos antes de saber cuántas personas van a venir.
+
+### Lo que hay que saber antes
+
+<Desarrolla tema="preguntas-de-partida" />
+
+Las preguntas del primer paso parecen de relleno. ¿Quién lo va a usar y para qué? ¿Cuántos son? ¿Qué entra y qué sale? ¿Cuántos datos habrá, cuántas peticiones por segundo, y cuántas de ellas son lecturas? <F id="16_gui_2026_donnemartin_system_design_primer" en="«Step 1: Outline use cases, constraints, and assumptions»" />
+
+Con las fotos, la última decide más que ninguna. Por cada foto que alguien sube, otros ven quinientas. Entonces compensa gastar trabajo al subirla para que verla salga barato, y se puede hacer por adelantado la versión pequeña, repartir copias por el mundo o apuntarla en tres sitios. En un servicio que recogiera las medidas de un millón de termómetros sería al revés. Llega un dato cada segundo de cada uno y casi nadie los mira, y todo lo que se hiciera al escribir se pagaría un millón de veces para nada.
+
+También hay que preguntar lo que no va a hacer. Si las fotos no se pueden modificar una vez subidas, y solo se borran, desaparece casi todo lo que hace difícil tener copias, porque una copia de una foto no se queda nunca atrasada. Se puede conseguir con una regla tan simple como que cambiar una foto sea subir otra.
+
+### Lo que no tiene ningún módulo
+
+<Desarrolla tema="funciones-y-propiedades-emergentes" />
+
+Que se pueda subir una foto es una función. Alguien la pide, alguien la programa, y una prueba sigue los pasos y comprueba que al final la foto está. Que el sitio sea fiable, que no se cuele nadie o que se pueda entender dentro de tres años son otra clase de cosas. Estaría bien que el servidor web tuviera una opción `--enable_high_reliability_mode`, dice el libro de Google sobre seguridad y fiabilidad, pero ni existe esa opción ni hay en el código de ningún programa un módulo que haga la fiabilidad <F id="16_lib_2020_google_bsrs_04_design_tradeoffs" en="«Features Versus Emergent Properties»" />.
+
+Son <Define id="propiedad-emergente">propiedades emergentes</Define>. Salen de cómo está partido el servicio, de lo que hace cada parte cuando otra no contesta, de cómo se prueba, de cómo se instala y de si alguien se entera cuando va mal <F id="16_lib_2020_google_bsrs_04_design_tradeoffs" en="«Reliability and Security as Emergent Properties of System Design»" />. Por eso cuesta tanto añadirlas después. Una función nueva suele ser código nuevo al lado del que había. Para que un sistema que confía en todo el mundo deje de hacerlo hay que tocar casi todo lo que ya funciona, y muchas veces con prisa, porque acaba de pasar algo <F id="16_lib_2020_google_bsrs_04_design_tradeoffs" en="«Cost of Adding Reliability and Security to Existing Systems»" />.
+
+### Escribirlo para que lo lean otros
+
+<Desarrolla tema="el-documento-de-diseno" />
+
+Lo que se decide se escribe en un <Define id="documento-de-diseno">documento de diseño</Define>, y se escribe antes de programar, a veces varios trimestres antes de sacar nada <F id="16_lib_2020_google_bsrs_04_design_tradeoffs" en="«Example: Google Design Document»" />. El de Google viene con los apartados puestos. Muchos son preguntas a las que nadie contestaría si no se las hicieran <F id="16_lib_2020_google_bsrs_04_design_tradeoffs" en="«Google’s Design Document Template»" />:
+
+- ¿Cómo crece, si crecen los datos y si crecen las visitas? Conseguir más máquinas puede tardar mucho más de lo que se cree.
+- ¿Qué pasa entre que se pierde un dato y se recupera? ¿Se puede seguir dando servicio con lo que quede?
+- ¿Qué tiene que estar encendido para que esto arranque? Hay que contar también lo que no se ve, como el DNS y la hora.
+- ¿Depende de algo que depende de esto? Si los dos se apagan a la vez, ninguno podrá volver a encenderse.
+- ¿Cómo te enterarás de que un dato se ha estropeado, y cuánto tardarás?
+- ¿Qué es lo peor que puede hacer alguien que entre? Si la respuesta es que nada, hay que escribir por qué.
+
+Cuesta poco cambiar una frase y mucho cambiar un servicio con datos dentro. Y hay otra ventaja, que se ve cuando pasan dos años y alguien quiere quitar la cola. En el código está lo que se hizo. Lo que se pensó hacer y se descartó, y por qué motivo, solo está ahí.
+
+## Cinco minutos con un lápiz
+
+<Desarrolla tema="cuentas-antes-de-dibujar" />
+
+Las cuentas de una servilleta sirven para descartar. Lampson propone empezar siendo optimista, contar con que todo irá lo bien que puede ir, y ver si aun así sale demasiado caro. Si sale, la idea no vale y se ha perdido poco tiempo <F id="16_pap_2020_lampson_hints_and_principles_computer_system_design" en="p. 32" />. Estos son nuestros números:
+
+<Codigo ejemplo="disenar-un-sistema/cuentas" archivo="servicio.py" region="supuestos" />
+
+Todos son inventados y redondos, y no pasa nada mientras estén a la vista. Cuando el servicio exista se cambiarán por los que se midan. Lo que sale de ellos son multiplicaciones:
+
+<Codigo ejemplo="disenar-un-sistema/cuentas" archivo="servicio.py" region="cuentas" />
+
+<Salida ejemplo="disenar-un-sistema/cuentas" paso="servicio" />
+
+Subir es muy poca cosa, 23 fotos por segundo, y ver son quinientas veces más. Por la red entra menos de medio gigabit y a la hora punta salen 28. Ese pico es una estimación más, y es la que más se olvida. Diez millones de personas no se reparten por igual entre el mediodía y las cuatro de la mañana, y un sistema hecho para la media se cae todas las noches.
+
+Falta pasarlo a piezas que se compran:
+
+<Codigo ejemplo="disenar-un-sistema/cuentas" archivo="servicio.py" region="piezas" />
+
+<Salida ejemplo="disenar-un-sistema/cuentas" paso="maquinas" />
+
+Ahí está el diseño, casi entero. Con las fotos más vistas en memoria, si de cada cien peticiones solo cinco llegan al disco, bastan 17 discos para las lecturas y vuelve a mandar el sitio. Con tres enlaces de red se saca todo. Y apuntar dónde está cada foto ocupa 12 gigas, así que esa lista cabe en la memoria de un ordenador cualquiera.
+
+Con la cuenta hecha se puede mover un número y ver si importa. El 95 % de aciertos me lo he inventado, y no hace falta afinarlo, porque mientras la caché acierte más de una de cada tres veces siguen mandando los 230 discos del sitio. El tamaño de la foto sí importa. Si la gente empieza a subir vídeos de 50 MB, no queda en pie nada de lo anterior.
+
+<Instrumento id="ins-cuentas-de-un-servicio" />
+
+### Los números que hay que llevar encima
+
+<Desarrolla tema="potencias-y-latencias" />
+
+Para esto no hace falta saberse muchos. La guía trae una tabla de tiempos que viene de una charla que dio Jeff Dean, de Google, en 2009, y a la que después le han ido cambiando algún número <F id="16_gui_2026_donnemartin_system_design_primer" en="«Latency numbers every programmer should know»" />. Un acceso a memoria, 100 ns. Un SSD, 150 µs para leer 4 KB de cualquier sitio. Una ida y vuelta dentro del centro de datos, medio milisegundo. Un disco que gira, 10 ms para colocar la cabeza. Un paquete a otro continente y volver, 150 ms.
+
+Ya hemos medido algunos por el camino. En <C id="paginas-enormes" /> un salto a un sitio cualquiera de la memoria salía por entre 120 y 210 ns, y en <C id="llamadas-al-sistema" /> entrar en el núcleo y volver, por unos 400. No son los de la tabla, y da igual, porque lo que se usa es la distancia entre unos y otros. Una página con cien fotos pequeñas lo deja ver:
+
+<Codigo ejemplo="disenar-un-sistema/cuentas" archivo="pagina.py" region="sitios" />
+
+<Salida ejemplo="disenar-un-sistema/cuentas" paso="pagina" />
+
+Sacarlas del disco tarda más que mandarlas por la línea de casa. En cuanto salen de un SSD, lo que se nota es la línea. Pasar del SSD a la memoria ahorra otros 22 ms que nadie va a ver, aunque puede compensar por otro motivo, que es que la memoria aguanta muchas más lecturas a la vez.
+
+La otra tabla es la de las potencias de dos, y sirve para no perderse con los tamaños. Dos elevado a diez es casi mil, así que con 30 bits se cuentan mil millones de cosas y con 32, cuatro mil. Con 27 bits hay para numerar los bytes de cien megas. El *casi* va creciendo, y en un petabyte ya son un 12,6 % de diferencia. Para una servilleta no importa. Para comprar los discos, sí.
+
+### Lo que se puede prometer
+
+<Desarrolla tema="disponibilidad-compuesta" />
+
+En <C id="fiabilidad" /> se traducen los nueves a minutos. Un 99,9 % permite estar caído 526 minutos al año, casi nueve horas. Aquí lo que interesa es qué pasa cuando se juntan varias piezas, y solo hay dos maneras <F id="16_gui_2026_donnemartin_system_design_primer" en="«Availability in parallel vs in sequence»" />. Si hacen falta todas, están en serie, y se multiplica lo que funciona cada una. Si basta con una de ellas, están en paralelo, y lo que se multiplica es lo que falla:
+
+<Codigo ejemplo="disenar-un-sistema/cuentas" archivo="disponibilidad.py" region="junta" />
+
+Diez piezas en serie al 99,9 % faltan tres días y medio al año. Eso le pasa a un servicio que para contestar llama a otros nueve, uno detrás de otro, aunque cada uno esté muy bien hecho. Con copias se arregla enseguida, al menos sobre el papel:
+
+<Ecuacion id="ec-minutos-con-copias" />
+
+<Predice id="la-corriente-del-armario" pregunta="Con dos copias al 99,9 % salen 0,5 minutos al año. Ahora resulta que están en el mismo armario, y que una de cada diez averías de una de ellas es un corte de corriente que tumba a las dos. ¿Cuántos minutos salen?" ejemplo="disenar-un-sistema/cuentas" paso="disponibilidad">
+  <Opcion>Algo menos de uno</Opcion>
+  <Opcion>Unos cinco</Opcion>
+  <Opcion salida="dos, y  10% de las veces a la vez    99.9899 %     53.0 min al año">Más de cincuenta</Opcion>
+  <Respuesta>
+  53, cien veces más. Que coincidan dos averías por casualidad es rarísimo, así que casi todo el tiempo sin servicio es el de los cortes de corriente. La segunda copia no protege de eso.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="disenar-un-sistema/cuentas" paso="disponibilidad" />
+
+La fórmula da por hecho que cada copia se cae por su lado, y es fácil escribir 99,9999 % sin pensar en qué comparten. Suele haber más que la corriente. Comparten el interruptor de red, la versión del programa que se instaló ayer en las dos y la persona que se equivoca al configurarlas.
+
+<Instrumento id="ins-disponibilidad-compuesta" />
+
+## El sitio de fotos, pieza a pieza
+
+<Desarrolla tema="principios-de-un-sistema-web" />
+
+Kate Matsudaira escribió en 2012 un capítulo con este mismo ejemplo, y lo empieza por seis cosas que se le piden a un sistema así. Que esté disponible, que vaya deprisa, que lo guardado siga ahí, que pueda crecer, que se pueda llevar sin sufrir y que no cueste demasiado, contando también las horas de quien lo hace y de quien lo cuida <F id="16_lib_2012_aosa_v2_distsys" en="«Principles of Web Distributed Systems Design»" />.
+
+Se estorban entre ellas desde el principio. Poner más servidores hace que el sistema pueda con más gente, y a la vez lo encarece y le da más trabajo a quien lo lleva <F id="16_lib_2012_aosa_v2_distsys" en="«Principles of Web Distributed Systems Design»" />. Tener la lista escrita ayuda sobre todo a decir en voz alta cuál se va a sacrificar.
+
+### Lo que se pide
+
+<Desarrolla tema="el-caso-de-las-imagenes" />
+
+El encargo tiene dos funciones, subir una foto y pedirla. Y estas condiciones <F id="16_lib_2012_aosa_v2_distsys" en="«Example: Image Hosting Application»" />. No hay límite de fotos. Pedir una tiene que ser rápido. La que se ha subido tiene que seguir ahí. Tiene que ser fácil de mantener, y barato, porque guardar fotos deja poco dinero.
+
+La versión pequeña cabe en un ordenador, y hay que empezar por ella. «Invertir en crecer antes de que haga falta no suele ser un buen negocio», dice, y añade que pensarlo un poco antes sí ahorra mucho después <F id="16_lib_2012_aosa_v2_distsys" en="«The Basics»" />. Lo que vamos a hacer es mirar por dónde se rompe esa versión pequeña cuando viene gente, y arreglar cada vez solo eso.
+
+### Subir y mirar, por separado
+
+<Desarrolla tema="separar-lecturas-y-escrituras" />
+
+Lo primero que se acaba no es el procesador ni el disco. Un servidor web admite un número máximo de conexiones a la vez, y en Apache o lighttpd venía a ser de unas 500 si no se tocaba <F id="16_lib_2012_aosa_v2_distsys" en="«Services»" />. Una foto que baja ocupa la suya unas centésimas. Una que sube la tiene abierta lo que tarde la línea de quien la manda, y para dos megas por una línea de 10 Mb/s es más de un segundo y medio.
+
+<Predice id="quien-se-queda-fuera" pregunta="Un servidor con 500 conexiones atiende 2000 lecturas por segundo, y le sobra sitio. Una tarde empiezan a llegarle 400 fotos por segundo. ¿Qué les pasa a los que solo querían mirar?" ejemplo="disenar-un-sistema/conexiones" paso="juntas">
+  <Opcion>Nada, porque sus peticiones son muy cortas y siempre hay un hueco</Opcion>
+  <Opcion>Se queda fuera uno de cada cien</Opcion>
+  <Opcion salida="400 subidas/s                32.5 %    32.6 %         0.0 %  21.7 %">Se queda fuera uno de cada tres</Opcion>
+  <Respuesta>
+  Uno de cada tres. Las subidas necesitarían 640 conexiones para ellas solas. Cuando están todas ocupadas da igual lo corta que vaya a ser tu petición, porque no llega a empezar.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="disenar-un-sistema/conexiones" archivo="conexiones.py" region="servidor" />
+
+<Salida ejemplo="disenar-un-sistema/conexiones" paso="juntas" />
+
+En las dos columnas de la derecha hay un servidor para leer y otro para subir. Cuando las subidas se pasan de la raya siguen quedándose fuera algunas, pero quien mira no se entera. Además se puede poner otra máquina de subir sin tocar las de leer, y la que va lenta se encuentra antes, porque ya no está mezclada con lo demás <F id="16_lib_2012_aosa_v2_distsys" en="«Services»" />.
+
+Flickr lo hizo de otra manera. Repartió a la gente en partes, y cada parte lee y escribe lo suyo. Si se estropea una, les pasa a esos usuarios y a nadie más, mientras que al que ha separado por funciones se le cae para todos la de subir. A cambio, para buscar algo entre las fotos de todos hay que preguntar en cada parte, o montar aparte un servicio que las junte, que es lo que acabaron haciendo <F id="16_lib_2012_aosa_v2_distsys" en="«Services»" />.
+
+### Que se pueda quemar cualquiera
+
+<Desarrolla tema="redundancia-sin-compartir" />
+
+Con una sola copia de una foto en un solo disco, el día que se estropea el disco se pierde la foto. Hacen falta varias copias, y mejor si están lejos unas de otras <F id="16_lib_2012_aosa_v2_distsys" en="«Redundancy»" />. A los servidores les pasa lo mismo. Con dos, si uno se para sigue el otro.
+
+Pero dos servidores solo son dos si ninguno necesita al otro. Si los dos preguntan a un tercero quién hace qué, o si guardan en un disco común los datos de quien ha entrado, cuando falle eso se pararán los dos. Lo que se busca es una <Define id="arquitectura-sin-compartir">arquitectura sin nada compartido</Define>, en la que cada máquina hace su trabajo sin las demás. Así se añade una sin avisar a nadie y no hay ninguna que no se pueda perder <F id="16_lib_2012_aosa_v2_distsys" en="«Redundancy»" />.
+
+Con los programas es fácil. Se saca de ellos todo lo que haya que recordar entre una petición y la siguiente, y cualquiera puede contestar a cualquiera. Lo que se ha sacado va a parar a los datos, y allí no hay truco, porque alguien tiene que tenerlos. Por eso en casi todos los sistemas que verás la parte de arriba son muchas máquinas iguales y todo lo difícil está abajo.
+
+### Fotos en muchas máquinas
+
+<Desarrolla tema="particiones-del-caso" />
+
+Cuatro petabytes y medio al año no caben en un ordenador, así que hay que repartirlos, y <C id="repartir-datos">ya sabemos cómo</C>. Se puede sacar la máquina del nombre de la foto, con un hash consistente. O se puede ir llenando un servidor detrás de otro, y guardar una lista con los números de foto que hay en cada uno <F id="16_lib_2012_aosa_v2_distsys" en="«Partitions»" />.
+
+Queda elegir qué se reparte. Si se reparten personas, todas las fotos de una están juntas. Si se reparten fotos, cada una va por su lado:
+
+<Codigo ejemplo="disenar-un-sistema/particiones" archivo="particiones.py" region="reparte" />
+
+<Salida ejemplo="disenar-un-sistema/particiones" paso="reparto" />
+
+Por foto sale un reparto muy igualado, y para enseñar la página de alguien hay que ir a seis de las ocho máquinas y esperar a la más lenta. Por dueño se va a una sola, y a la que le toca alguien famoso le llega casi un 50 % más de trabajo que a la media. No hay que elegir lo mismo para todo. Los datos de cada foto, que son pequeños y se piden juntos, van por dueño. Los bytes se piden de uno en uno, y van por foto.
+
+### Lo que ya se ha leído
+
+<Desarrolla tema="caches-del-sistema" />
+
+Falta que las lecturas no lleguen al disco. Lo más sencillo es que cada servidor guarde en su memoria lo que ha leído hace poco. Con diez servidores va peor de lo que parece, porque el balanceador manda cada petición a uno cualquiera y la misma foto hay que leerla del disco diez veces, una por servidor, para tenerla guardada diez veces <F id="16_lib_2012_aosa_v2_distsys" en="«Caches»" />.
+
+Se puede poner una caché común, a la que preguntan todos. Es una sola máquina y se le puede quedar corta la memoria o la red. La tercera manera es partirla, y que cada foto tenga su sitio en una de varias máquinas, elegido con un hash. Añadiendo máquinas cabe más, y si se pierde una sus fotos se vuelven a leer del disco <F id="16_lib_2012_aosa_v2_distsys" en="«Global Cache» y «Distributed Cache»" />. Es la que usaremos.
+
+Queda decidir quién la rellena. Si se encarga el programa que pregunta, es una <Define id="cache-aside">caché al lado</Define>. Mira en ella, y si no está va a la base, y deja allí lo que ha traído. Solo entra lo que alguien ha pedido, y cada fallo cuesta tres viajes <F id="16_gui_2026_donnemartin_system_design_primer" en="«Cache-aside»" />. Con <T id="escritura-directa">escritura directa</T> se escribe en la caché y es ella la que escribe en la base antes de contestar, de modo que siempre tiene lo último, y también muchas cosas que nadie va a leer. Con <T id="escritura-diferida">escritura diferida</T> contesta antes de haberlo guardado, y si se apaga en ese momento se pierde <F id="16_gui_2026_donnemartin_system_design_primer" en="«Write-through» y «Write-behind (write-back)»" />.
+
+Las fotos no cambian, y con ellas no hay nada que pensar. El título sí cambia.
+
+<Predice id="el-titulo-viejo" pregunta="Alguien cambia el título de una foto a la vez que otra persona la mira, con una caché al lado. ¿Qué tiene que hacer quien escribe para que no se quede dentro el título viejo?" ejemplo="disenar-un-sistema/cache" paso="orden">
+  <Opcion>Borrarlo de la caché y después escribir en la base</Opcion>
+  <Opcion>Escribir en la base y después borrarlo de la caché</Opcion>
+  <Opcion salida="uno lee, y otro escribe y borra         1 de 10">Ninguna de las dos cosas lo asegura</Opcion>
+  <Respuesta>
+  Ninguna. Si se borra antes, quien lea en ese hueco vuelve a guardar el viejo, y pasa en seis de los diez órdenes posibles. Si se borra después queda uno, en el que quien lee ya había sacado el viejo de la base y lo guarda cuando el otro ha terminado de borrar.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="disenar-un-sistema/cache" archivo="orden.py" region="ordenes" />
+
+<Salida ejemplo="disenar-un-sistema/cache" paso="orden" />
+
+El programa hace los pasos de los dos en todos los órdenes posibles, porque son tan pocos que se pueden probar enteros. La primera línea es otra idea que también se le ocurre a cualquiera, dejar en la caché el valor nuevo en lugar de borrar el viejo. Con dos que escriben a la vez se pueden quedar la base con lo de uno y la caché con lo del otro.
+
+Se escribe y después se borra, y al dato se le pone además una caducidad, para que el orden malo dure unos minutos y no para siempre. En <C id="almacenes-de-hiperescala" /> se cuenta cómo lo cierra del todo Facebook. Aquí un título viejo durante cinco minutos no le hace daño a nadie, y decidir eso también es diseñar.
+
+### Mil personas y una lectura
+
+<Desarrolla tema="proxies-que-juntan-peticiones" />
+
+Se apaga la máquina de la caché que tenía la foto del día. En los diez milisegundos que se tarda en volver a leerla del disco la piden mil personas. Todas miran en la caché, ninguna la encuentra, y las mil van al disco. Se arregla con alguien en medio que se dé cuenta de que la están trayendo ya:
+
+<Codigo ejemplo="disenar-un-sistema/cache" archivo="estampida.py" region="junta" />
+
+<Salida ejemplo="disenar-un-sistema/cache" paso="estampida" />
+
+Es el <Define id="reenvio-agrupado">reenvío agrupado</Define>. Parece otra caché, pero no guarda nada, y cuando ha contestado a los mil se olvida. Las dos últimas líneas de la salida son la misma idea con cosas distintas que están seguidas en el disco, que se pueden traer de una sola lectura <F id="16_lib_2012_aosa_v2_distsys" en="«Proxies»" />.
+
+Va detrás de la caché. Si fuera delante, todas las peticiones se pararían un momento a ver si hay otra igual, también las que se iban a contestar enseguida <F id="16_lib_2012_aosa_v2_distsys" en="«Proxies»" />.
+
+### Dónde está cada cosa
+
+<Desarrolla tema="indices-del-caso" />
+
+Los 12 gigas de la servilleta eran un <T id="indice">índice</T>, una entrada por foto con el disco, la posición y el tamaño. Con él delante, leer una foto es un solo salto del disco. En <C id="almacenes-de-hiperescala" /> se verá que Facebook llegó a lo mismo, porque con un sistema de archivos corriente cada foto costaba varios.
+
+Un índice se paga al escribir, porque hay que apuntar cada cosa en dos sitios <F id="16_lib_2012_aosa_v2_distsys" en="«Indexes»" />. Y hay que saber de antemano qué se va a preguntar. Con el nuestro se encuentra una foto por su número. Para encontrar las de un perro hace falta otro que diga qué fotos tienen esa palabra, y así con cada pregunta.
+
+Los índices también crecen hasta no caber. El capítulo de Matsudaira hace la cuenta con libros. Cien millones de libros de diez páginas, a 250 palabras por página y cinco letras por palabra, son más de un terabyte solo para tener cada palabra una vez <F id="16_lib_2012_aosa_v2_distsys" en="«Indexes»" />. Lo que se hace entonces es un índice de índices. Uno dice en qué libros sale la palabra, y cada libro tiene el suyo, que dice dónde.
+
+### Contestar antes de haber terminado
+
+<Desarrolla tema="colas-del-caso" />
+
+Cuando llega una foto hay que hacerle la versión pequeña, y eso gasta medio segundo de procesador. Se puede hacer mientras la persona espera. También se puede guardar la foto, apuntar en una cola lo que falta, y contestar. Un sábado, al acabar un concierto, llegan doscientas en un segundo:
+
+<Codigo ejemplo="disenar-un-sistema/cola" archivo="cola.py" region="con_cola" />
+
+<Salida ejemplo="disenar-un-sistema/cola" paso="cola" />
+
+Las fotos están todas listas más o menos a la vez de las dos maneras, porque los procesadores son los mismos. Lo que cambia es quién espera. Sin cola el último ve girar la ruedecita nueve segundos, y seguramente la cierre y lo intente otra vez, con lo que habrá doscientas una.
+
+Lo que se le contesta es que la foto está recibida, con un número, y con ese número puede preguntar más tarde cómo va <F id="16_lib_2012_aosa_v2_distsys" en="«Queues»" />. De paso, si se cae la máquina que estaba reduciendo una foto, la foto sigue en la cola y la coge otra. La cola tiene que tener un tope. En <C id="colas-y-contrapresion" /> está lo que pasa cuando no lo tiene, y por qué si llegan siempre más de las que se pueden hacer no hay cola que valga.
+
+### Antes de llegar a casa
+
+<Desarrolla tema="dns-cdn-y-proxy-inverso" />
+
+Todo lo anterior está en nuestro edificio, y quien pide la foto está en Lima. Lo que tarda un paquete en ir y volver no se arregla con mejores servidores. Se arregla con una <Define id="red-de-distribucion-de-contenidos">red de distribución de contenidos</Define>, CDN por sus siglas en inglés, que son máquinas repartidas por el mundo, normalmente de otra empresa. Cuando el móvil de Lima pregunta por el nombre del sitio, el DNS le contesta con la dirección de la que le toca <F id="16_gui_2026_donnemartin_system_design_primer" en="«Content delivery network»" />.
+
+Hay dos maneras de llenarla. O le mandas tú cada foto cuando la subes, o ella viene a por la foto la primera vez que alguien la pide allí. Mandarlas va bien con pocas cosas que cambian poco. Con dos millones de fotos al día, de las que la mayoría no la mira nadie en Lima, es mejor que venga ella <F id="16_gui_2026_donnemartin_system_design_primer" en="«Push CDNs» y «Pull CDNs»" />. Y como las fotos no cambian, no se queda nunca con una vieja.
+
+En nuestra puerta, detrás del <C id="repartir-carga-y-maquinas">balanceador</C>, hay un <Define id="proxy-inverso">proxy inverso</Define>. Recibe la conexión, la descifra, mira qué piden y se lo pasa a los de leer o a los de subir. Hacia fuera hay un solo sitio, y por dentro se pueden mover las cosas sin que nadie se entere. Si hay uno solo y se cae, se cae todo <F id="16_gui_2026_donnemartin_system_design_primer" en="«Reverse proxy (web server)»" />, así que hay varios, y como no guardan nada son iguales.
+
+Ya está completo. Toca cada pieza para ver qué pasaría si no estuviera:
+
+<Lamina id="lam-servicio-de-imagenes" />
+
+Ninguna estaba en el primer dibujo, y todas han entrado por una cuenta o por una avería. Si tu sitio tiene mil visitas al día, no necesitas casi ninguna.
+
+### La base de datos
+
+<Desarrolla tema="sql-o-nosql" />
+
+Hemos dejado para el final los títulos, los dueños y a quién le gusta cada foto. Lo que se oye siempre es que para crecer hay que dejar SQL. No es tan sencillo, y la propia guía pone entre las razones a favor de SQL que se sabe muy bien cómo hacerlo crecer <F id="16_gui_2026_donnemartin_system_design_primer" en="«SQL or NoSQL»" />. Lo que decide es qué se va a preguntar, y se ve con la página de una foto. Hacen falta el título, el nombre del dueño y a cuántos les gusta, y eso está en tres tablas:
+
+<Codigo ejemplo="disenar-un-sistema/tablas" archivo="tablas.py" region="pide" />
+
+<Salida ejemplo="disenar-un-sistema/tablas" paso="tablas" />
+
+Con cada dato en su sitio la base ejecuta 926 instrucciones, y casi todas son contar los trescientos «me gusta» de uno en uno. En la otra tabla está todo ya junto en una fila, y son once. A guardar un dato en más de un sitio para no tener que juntarlo al leer se le llama <Define id="desnormalizacion">desnormalización</Define>.
+
+Se paga cuando alguien cambia de nombre, que hay que escribir en cuarenta filas y no en una. Si a mitad se va la luz, unas fotos serán de Ana y otras de «persona 7». En una base con <C id="transacciones">transacciones</C> eso se evita metiéndolo todo en una. Y si las filas están repartidas entre máquinas vuelve a ser caro. Con cien lecturas por cada escritura, que es corriente <F id="16_gui_2026_donnemartin_system_design_primer" en="«Denormalization»" />, suele salir a cuenta.
+
+Un almacén de claves y valores es lo mismo llevado hasta el final. Guarda cada página ya montada, con el número de foto como clave, y no sabe hacer otra cosa. Va muy bien si todo lo que se pregunta se sabía de antemano, y muy mal el día que alguien quiere saber cuántas fotos de playa se subieron en agosto. Nuestro sitio puede tener las dos cosas, la verdad en tablas y las páginas montadas en la caché, que se puede tirar y volver a hacer.
+
+## Cuando una cosa buena estropea otra
+
+<Desarrolla tema="tensiones-entre-requisitos" />
+
+A nuestro sitio le va bien y vamos a cobrar por imprimir las fotos. El libro de Google desarrolla un caso parecido, una tienda, y va encadenando decisiones que por separado son todas sensatas <F id="16_lib_2020_google_bsrs_04_design_tradeoffs" en="«Example: Payment Processing»" />.
+
+Guardar números de tarjeta es peligroso, así que lo mejor es no tenerlos. Se encarga del cobro una empresa que se dedica a eso. Ahora, si esa empresa no contesta, no se puede vender. Se puede contratar a otra más, que será otra interfaz que programar y otro sitio por el que alguien pueda entrar. O se puede poner una cola que guarde los pagos hasta que vuelva. Si la cola está solo en memoria, un apagón se lleva los pagos. Y si se escribe en el disco, en el disco hay otra vez números de tarjeta, que era lo que no queríamos tener.
+
+Lo resumen ellos mismos. Han acabado con un riesgo de seguridad que sale de querer quitar uno de fiabilidad, que salía de querer quitar uno de seguridad. Y alguien que trabaje dentro podría cortar a propósito la conexión con la empresa de los cobros para que la cola se llenase <F id="16_lib_2020_google_bsrs_04_design_tradeoffs" en="«Reliability risks»" />.
+
+Nada de eso se ve mirando las piezas de una en una. Un ejercicio que ayuda es preguntar, cada vez que se añade algo, de qué se fía lo nuevo y quién se va a fiar de ello.
+
+También se estorban la prisa y el orden. Dejar la seguridad para cuando haya clientes hace que se salga antes, y más adelante se suele ir bastante más despacio que si se hubiera pensado al principio. El ejemplo que ponen es internet. En los primeros artículos, que siguiera funcionando aunque se perdieran nodos era un objetivo, y de la seguridad apenas se habla, porque quienes la usaban eran universidades y organismos que se fiaban unos de otros. IP, UDP y TCP no tienen manera de saber quién manda un paquete, y cincuenta años después se sigue poniendo eso por encima <F id="16_lib_2020_google_bsrs_04_design_tradeoffs" en="«Initial Velocity Versus Sustained Velocity»" />.
+
+### Solo lo que hace falta
+
+<Desarrolla tema="minimo-privilegio" />
+
+El programa que hace las fotos pequeñas necesita leer la grande y escribir la pequeña. Si corre con la misma clave que todo lo demás puede además borrar el almacén, y quien encuentre un fallo en él podrá borrarlo también. El <Define id="minimo-privilegio">mínimo privilegio</Define> es dar a cada persona, a cada programa y a cada máquina permiso para lo que tiene que hacer y nada más <F id="16_lib_2020_google_bsrs_05_design_least_privilege" en="«Least Privilege»" />. No hace falta pensar que alguien es malo. También limita lo que estropea quien se equivoca de ventana.
+
+Durante mucho tiempo el permiso lo daba el sitio. Si estabas en la oficina, estabas dentro. Con una <Define id="red-de-confianza-cero">red de confianza cero</Define>, enchufarse en una sala de reuniones no da acceso a nada. Hay que decir quién eres y con qué ordenador vienes, igual que desde una cafetería <F id="16_lib_2020_google_bsrs_05_design_least_privilege" en="«Zero Trust Networking»" />.
+
+Lo que se puede hacer también tiene un tamaño. Si para administrar un servidor se entra en él con una consola, se puede hacer todo, y además no se sabe bien qué se ha hecho. Alguien puede pensar en guardar todas las órdenes que se escriben. El libro cuenta que basta con abrir `vim` y lanzar desde allí otra orden para que en ese registro solo ponga que se abrió `vim` <F id="16_lib_2020_google_bsrs_05_design_least_privilege" en="«Can’t I Just Audit the Interactive Session?»" />. Si en vez de una consola hay una operación que hace una sola cosa, con apuntar que se llamó y con qué datos está dicho todo.
+
+Y como un día algo fallará de un modo que nadie había previsto, tiene que haber una manera de saltarse todo esto, un <Define id="acceso-de-emergencia">acceso de emergencia</Define>. En inglés lo llaman *breakglass*, por lo de romper el cristal. Lo tiene muy poca gente, se prueba de vez en cuando para saber que funciona <F id="16_lib_2020_google_bsrs_05_design_least_privilege" en="«Graceful Failure and Breakglass Mechanisms»" />, y cada vez que se usa alguien pregunta por qué. En algunos equipos de Google lo miran entre compañeros en la reunión de la semana <F id="16_lib_2020_google_bsrs_05_design_least_privilege" en="«Choosing an auditor»" />. Si sale mucho, es que falta una operación.
+
+### Cambiar una línea en mil servidores
+
+<Desarrolla tema="distribuir-una-configuracion" />
+
+Todos los días hay que cambiar la configuración de los servidores web, por ejemplo cuántas conexiones admiten. Los cambios se guardan con su historia, los revisa otra persona, y un programa los reparte, primero a unos pocos para ver si siguen bien y después al resto. Falta saber cómo entra el archivo en cada servidor <F id="16_lib_2020_google_bsrs_05_design_least_privilege" en="«Worked Example: Configuration Distribution»" />.
+
+<Comparativa titulo="Cómo se mete una configuración en un servidor">
+
+| | Una consola con OpenSSH | El mismo sistema que instala los programas | Una orden fija de OpenSSH | Un receptor propio |
+|---|---|---|---|---|
+| Lo que se puede hacer por ahí | Cualquier cosa | Depende | Muy poco | Muy poco |
+| ¿Está ya hecho? | Seguramente | Sí | Casi nunca | Casi nunca |
+| Complicación | Mucha | Mucha | Poca | Regular |
+| Saber después qué se hizo | Mal | Bien | Bien | Bien |
+| Mínimo privilegio | Mal | Depende | Bien | Bien |
+
+</Comparativa>
+
+La tabla es suya <F id="16_lib_2020_google_bsrs_05_design_least_privilege" en="«Worked Example: Configuration Distribution»" />. La primera columna es sencilla y muy corriente, porque no hay que programar casi nada. También es la que deja a quien robe la clave del programa que reparte apagar todos los servidores web, o poner en su lugar otro programa <F id="16_lib_2020_google_bsrs_05_design_least_privilege" en="«POSIX API via OpenSSH»" />. Con un receptor que solo entiende una petición, lo peor que puede hacer es mandar una configuración mala. Y eso también se puede cerrar:
+
+<Codigo ejemplo="disenar-un-sistema/config" archivo="receptor.py" region="receptor" />
+
+La firma no la pone quien reparte. La pone el sitio donde se revisan los cambios, y entonces a quien le robe la clave al que reparte le faltará la otra <F id="16_lib_2020_google_bsrs_05_design_least_privilege" en="«Tradeoffs»" />. Hemos hecho tres intentos:
+
+<Codigo ejemplo="disenar-un-sistema/config" archivo="receptor.py" region="ataque" />
+
+<Salida ejemplo="disenar-un-sistema/config" paso="receptor" />
+
+El segundo es el que más se olvida. Una configuración de hace un mes está bien firmada, y si vuelve a entrar puede traer de vuelta un fallo que ya se había arreglado. Por eso cada una lleva un número y no se admite ninguna que no sea mayor que la que hay. El tercero no viene de fuera. Alguien ha revisado deprisa y ha firmado un cero, y con cero conexiones se habrían parado todos los servidores a la vez.
+
+Aún queda un hueco. El programa que reparte puede tener un error y mandar un cambio malo a los mil en un minuto. Proponen que cada servidor exija también un permiso de otro programa, hecho aparte, que solo se ocupa de que no se cambien demasiados a la vez <F id="16_lib_2020_google_bsrs_05_design_least_privilege" en="«Tradeoffs»" />.
+
+## Que quepa en la cabeza
+
+<Desarrolla tema="sistemas-que-se-entienden" />
+
+Todo esto lo tendrá que cambiar un día alguien que no estaba cuando se hizo. Si no entiende lo que hay, es fácil que rompa algo, y a quien tenga que arreglarlo a las cuatro de la mañana le costará más <F id="16_lib_2020_google_bsrs_06_design_understandability" en="«Why Is Understandability Important?»" />.
+
+Una manera de que se entienda es poder decir frases que valgan siempre. En nuestro sitio una sería que en el índice no hay ninguna foto que no esté en el almacén. Es un <T id="invariante">invariante</T> como los de los bucles, pero de un sistema entero, y tiene que cumplirse haga lo que haga lo de fuera, también si se va la luz o si alguien manda datos con mala intención <F id="16_lib_2020_google_bsrs_06_design_understandability" en="«System Invariants»" />. Si no se cumple siempre, alguien verá un hueco donde había un gato.
+
+<Predice id="un-gato-dos-veces" pregunta="Se guarda la foto, se apunta en el índice y se contesta. La luz se va justo antes de contestar, y el móvil, que no ha oído nada, sube la foto otra vez. ¿Qué queda?" ejemplo="disenar-un-sistema/corte" paso="corte">
+  <Opcion>Una foto, porque la segunda es la misma</Opcion>
+  <Opcion salida="guarda y apunta               al final            0       2             0">La foto dos veces</Opcion>
+  <Opcion>Una entrada en el índice que no lleva a ninguna foto</Opcion>
+  <Respuesta>
+  Dos veces. El servicio no tiene forma de saber que esa foto es la de antes, y le da otro número. El hueco sale con el orden contrario, apuntando antes de guardar.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="disenar-un-sistema/corte" archivo="corte.py" region="maneras" />
+
+<Salida ejemplo="disenar-un-sistema/corte" paso="corte" />
+
+Solo cambiando el orden de dos líneas se cumple la frase. Con «guarda y apunta» puede quedar en el almacén una foto que nadie ve, que ocupa y no molesta, y se puede barrer una vez al mes. Lo de las dos veces se arregla si el número lo elige el móvil antes de empezar. Subirla otra vez es entonces guardar lo mismo en el mismo sitio, y una <T id="operacion-idempotente">operación</T> así se puede repetir sin miedo <F id="16_lib_2020_google_bsrs_06_design_understandability" en="«Pay attention to idempotent operations»" />.
+
+Para fiarse de una frase hay que leer todo el código que podría romperla. A esa parte se la llama <Define id="base-de-computo-de-confianza">base de cómputo de confianza</Define>. En la tienda del libro la frase es que nadie vea la dirección de otro, y si todo es un solo programa con una sola base de datos, hay que leerse la tienda entera, porque un fallo en el buscador del catálogo permite llegar a las direcciones <F id="16_lib_2020_google_bsrs_06_design_understandability" en="«Security Boundaries»" />. Partida en servicios, con las compras y su base de datos aparte, basta con leer el de compras y aquello de lo que depende <F id="16_lib_2020_google_bsrs_06_design_understandability" en="«Small TCBs and strong security boundaries»" />.
+
+Con partirla no basta. Si el servicio de compras le da a la página web la dirección de cualquiera que ella le pida, quien se cuele en la página las tendrá todas, y la página vuelve a estar dentro de lo que hay que leer. Tiene que pedirle además algo que demuestre que la petición viene de esa persona <F id="16_lib_2020_google_bsrs_06_design_understandability" en="«Security boundaries and threat models»" />.
+
+Demostrarlo de verdad, como se demuestra un teorema, cuesta mucho. Con un micronúcleo, que es un programa pequeño, llevó unos veinte años de trabajo de una persona <F id="16_lib_2020_google_bsrs_06_design_understandability" en="«Analyzing Invariants»" />. Para lo demás ayuda que el trozo del que hay que fiarse quepa en una tarde de lectura.
+
+## Pistas que se llevan la contraria
+
+<Desarrolla tema="principios-con-tensiones" />
+
+En <C id="dividir-un-sistema" /> salieron las pistas que Butler Lampson escribió en 1983. En 2020 las volvió a escribir, con <Hito id="ms-2020-lampson-hints-bsrs-aosa">casi cuarenta años más de sistemas a la espalda</Hito>, y le salieron más de cien páginas. Avisa al principio de que no son leyes, ni recetas que funcionen siempre, ni están todas de acuerdo entre ellas, y de que hay que saltarse las que parezcan equivocadas, inútiles o aburridas <F id="16_pap_2020_lampson_hints_and_principles_computer_system_design" en="p. 3" />.
+
+Una de las cosas que trae es una tabla de parejas. Simple o con muchas funciones. Perfecto o suficiente. Fijo o que pueda cambiar. Hacerlo ya o dejarlo para cuando haga falta. Repartido o en un solo sitio. Dice que no hay que tomarlas como dos cosas incompatibles. Son los extremos de una fila de posibilidades, y se elige un punto en medio <F id="16_pap_2020_lampson_hints_and_principles_computer_system_design" en="p. 5" />.
+
+El sitio de fotos ha ido eligiendo los suyos. Las versiones pequeñas se hacen por adelantado y las copias de Lima, solo cuando alguien las pide. El título puede estar atrasado cinco minutos, y el índice no puede señalar una foto que no existe. Los permisos están muy medidos, con una puerta para saltárselos.
+
+Lampson cuenta que en Amazon las páginas pueden salir incompletas o con algún error, y no importa mucho mientras no pase a menudo, porque les compensa poder cambiarlas deprisa. La única que tiene que estar bien es la del botón de hacer el pedido. De la web dice que la decisión más importante, y la más discutida, fue permitir los enlaces rotos, porque casi cualquier manera de impedirlos habría hecho más difícil que se extendiera <F id="16_pap_2020_lampson_hints_and_principles_computer_system_design" en="p. 31" />.
+
+Se aprende más de por qué alguien eligió algo que de la lista de lo que hay para elegir. El hito de este capítulo junta a Lampson con dos libros que hacen eso, el de Google sobre seguridad y fiabilidad y *The Architecture of Open Source Applications*, donde está el capítulo de las fotos y donde se cuenta cómo son por dentro LLVM, nginx, FreeRTOS o Riak.
+
+## Ejercicios
+
+<Ejercicio id="dos-fotos-cada-uno" titulo="Dos fotos cada uno" tipo="lapiz">
+
+Un servicio de copias de seguridad para móviles tiene diez millones de usuarios. Cada uno guarda dos fotos de 2 MB al día, y casi nadie las vuelve a mirar. Se guardan dos copias de cada una. A la hora punta llega el triple que de media.
+
+1. ¿Cuánto se guarda en un año?
+2. ¿Cuántas fotos llegan por segundo a la hora punta, y qué ancho de banda ocupan?
+3. Con discos de 20 TB que admiten cien operaciones por segundo, ¿los discos los decide el sitio o las operaciones? ¿Qué piezas del sitio de fotos quitarías?
+
+<Pista>
+
+Un día tiene 86 400 segundos. Para una servilleta valen cien mil, si al final te acuerdas de que has redondeado.
+
+</Pista>
+
+<Solucion>
+
+1. Son veinte millones de fotos al día, 40 TB, y 80 con las dos copias. En un año, 29 PB.
+2. De media llegan 231 por segundo, y a la hora punta, 694. Cada una son 16 megabits, así que por la red entran 11 Gb/s.
+3. Por sitio son 1460 discos. Las dos copias a la hora punta son unas 1400 escrituras por segundo, y para eso bastarían catorce. Manda el sitio, y con mucha diferencia. Sobran la caché, el que junta peticiones y la red de distribución, que están para leer. La cola se queda si hay que hacer algo con cada foto. Como los discos se pasan el día casi parados, se pueden apagar muchos, o usar cintas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-cajas-en-fila" titulo="Tres cajas en fila" tipo="lapiz">
+
+Una petición pasa por un balanceador con una disponibilidad del 99,99 %, por uno de dos servidores del 99,9 % cada uno, y por una base de datos del 99,95 %. Los servidores se caen cada uno por su lado.
+
+1. ¿Qué disponibilidad sale en total, y cuántas horas al año son?
+2. Te dan dinero para una sola mejora. Puedes poner un tercer servidor, un segundo balanceador igual que el primero o una segunda base de datos igual que la primera. ¿Cuál eliges?
+3. Con esa mejora puesta, ¿qué pieza manda ahora?
+
+<Pista>
+
+En serie se multiplica lo que funciona. Con números tan cerca de uno sale casi lo mismo sumando lo que falla cada una.
+
+</Pista>
+
+<Solucion>
+
+1. Los dos servidores en paralelo dan un 99,9999 %. En total, 0,9999 · 0,999999 · 0,9995 es un 99,9399 %, que son 5,3 horas al año.
+2. La base de datos, que falla 263 de los 316 minutos. Con dos quedarían unos 53. El segundo balanceador quitaría esos 53 y dejaría 263. El tercer servidor no se notaría, porque entre los dos que hay solo faltan medio minuto.
+3. El balanceador, con sus 53 minutos. Eso si la segunda base de datos se cae por su lado, y es lo más difícil de creer del ejercicio, porque las dos tienen que llevar los mismos datos y alguien tiene que decidir cuál manda.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-servidor-en-malas-manos" titulo="Un servidor en malas manos" tipo="diseno">
+
+Alguien ha entrado en uno de tus mil servidores web y puede leer todo lo que hay en él, también sus claves. Mira las cuatro maneras de repartir la configuración, y añade otra más. El receptor propio puede ser una parte del servidor web o un programa aparte que corre a su lado.
+
+Di qué puede hacer el atacante en los otros 999 con cada una. Elige una y di a qué renuncias.
+
+<Pista>
+
+Depende de qué secretos hay guardados en el servidor. Si el programa que reparte entra con un par de claves, ¿cuál de las dos está allí? ¿Y qué hay guardado en `receptor.py`?
+
+</Pista>
+
+<Solucion>
+
+Si quien reparte entra con OpenSSH usando un par de claves, en el servidor solo está la pública, y con ella no se entra en ningún sitio. El atacante se queda en su máquina. El peligro está en el otro lado, porque quien se cuele en el programa que reparte tiene los mil. Cambia mucho si por comodidad se ha usado una contraseña, porque entonces la que ve llegar le vale para todos.
+
+Con el sistema que instala los programas pasa algo parecido si los paquetes van firmados. Tener uno firmado no permite firmar otro. Con los receptores hay que mirar cómo se comprueba la firma. En `receptor.py` se usa el mismo secreto para firmar y para comprobar, y está en todos los servidores. El atacante lo ha leído y puede firmar para los demás. Ahí nuestro programa se queda corto, y para algo de verdad la firma tiene que ser de clave pública, con la privada solo en el sitio donde se revisan los cambios.
+
+El receptor aparte aguanta mejor que el que va dentro. Si el fallo está en el servidor web y el receptor corre como otro usuario del sistema, el atacante no puede cambiar lo que admite. A cambio hay un programa más que instalar y vigilar en mil máquinas.
+
+Una elección razonable es el receptor aparte con firma de clave pública. Se renuncia a la sencillez, porque hay que programarlo y mantenerlo. Con veinte servidores y dos personas, una orden fija de OpenSSH se hace en una mañana y cubre casi lo mismo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-pasa-si-nos-va-bien" titulo="Que nos vaya bien" tipo="codigo">
+
+Cambia los supuestos de `servicio.py` y mira qué pieza deja de bastar primero. Prueba con diez veces más personas, con fotos de 20 MB, con una caché que acierta el 60 % y con una copia más. Después añade una fila que diga lo que ocupa la memoria de la caché, si para acertar el 95 % hay que tener las fotos pequeñas de los últimos treinta días.
+
+<Pista>
+
+Son las fotos que se suben en treinta días por lo que ocupa cada una de las reducidas.
+
+</Pista>
+
+<Solucion>
+
+Con diez veces más personas todo se multiplica por diez, y siguen mandando los mismos. Con fotos de 20 MB el sitio se multiplica casi por diez y las lecturas se quedan igual, porque lo que se mira es la reducida. Con un 60 % de aciertos los discos para leer son 139, menos que los 230 del sitio, así que todavía no pasa nada. Con una copia más son 307 para el sitio.
+
+La memoria sale de dos millones de fotos al día, por treinta días y por 100 KB, que son 6 TB. En máquinas de 256 GB son 24. Es la primera cuenta en la que la caché deja de parecer gratis. Se puede tener lo de esta semana en memoria y lo demás en un SSD, que en la tabla de los tiempos servía la página en 25 ms.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,8 +1,8 @@
 {
   "id": "investigar-una-duda/reduce",
-  "huella": "557ba9795b68b7c98e5e4ed39dc6042a31a6bc7c495e40be27ae46dcb57243ca",
+  "huella": "224d83f62be5e86c30f9ff2d397db06cc0ec03da2649bc47c2959372b133fc6c",
   "huellas": {
-    "manifiesto": "f49eedb5f34841f527bfe979b868eb4c1f8aee8b54b20175e6d23aecf0d4994b",
+    "manifiesto": "57781da7db8fe6d5ff12760abbc0b7fac89ae83b1b220c3ce2c2a45b6668b3cd",
     "archivos": [
       {
         "nombre": "grande.c",
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "reductor.py",
-        "huella": "d7fc8c42c8906ba6e1fc00cda939250025fde111aae4d8d32acb66527994b645"
+        "huella": "bd3a6631881a8e7a71ebc3c3c17ef90d4cb49a5f1c7f23155f1f25cc6de95250"
       },
       {
         "nombre": "minimo.c",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:15:13.136Z",
+  "ejecutado": "2026-12-23T13:35:04.421Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -44,10 +44,18 @@
     },
     {
       "id": "reduce-sano",
-      "orden": "python3 reductor.py grande.c distinto-y-sano",
+      "orden": "python3 reductor.py grande.c sano",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "// de 30 líneas quedan 25, en 116 pruebas\n#include <limits.h>\n#include <stdio.h>\nstruct lote {\n};\nint total(const struct lote *lotes, int cuantos) {\n    int suma;\n    suma = 0;\n    for (int i = 0; i < cuantos; i++) {\n    }\n    return suma;\n}\nint cabe_uno_mas(int cuenta) {\n    if (cuenta + 1 > cuenta) {\n        return 1;\n    }\n    return 0;\n}\nint main(void) {\n    struct lote compra[3] = {{250, 4}, {30, 12}, {999, 1}};\n    int suma = total(compra, 3);\n    if (suma > 2000) {\n    }\n    int visitas = INT_MAX;\n    printf(\"cabe otra visita: %d\\n\", cabe_uno_mas(visitas));\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "reduce-desborda",
+      "orden": "python3 reductor.py grande.c desborda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "// de 30 líneas quedan 18, en 116 pruebas\n#include <limits.h>\n#include <stdio.h>\nstruct lote {\n};\nint total(const struct lote *lotes, int cuantos) {\n}\nint cabe_uno_mas(int cuenta) {\n    if (cuenta + 1 > cuenta) {\n    }\n}\nint main(void) {\n    struct lote compra[3] = {{250, 4}, {30, 12}, {999, 1}};\n    int suma = total(compra, 3);\n    if (suma > 2000) {\n    }\n    int visitas = INT_MAX;\n    printf(\"cabe otra visita: %d\\n\", cabe_uno_mas(visitas));\n}\n",
       "errores": ""
     },
     {

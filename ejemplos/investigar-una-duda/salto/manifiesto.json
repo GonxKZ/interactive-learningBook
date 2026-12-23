@@ -122,7 +122,7 @@
     {
       "id": "optimizado",
       "titulo": "Las variables de main con -O2",
-      "orden": "clang -std=c23 -g -O2 sigue.c mundo.c -o sigue-o2\ngdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break printf' -ex run -ex up -ex 'info locals' -ex 'print i' ./sigue-o2 2>&1 | grep -vE '^\\[|^Using host|^$' | tail -n 4",
+      "orden": "clang -std=c23 -g -O2 sigue.c mundo.c -o sigue-o2\ngdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break printf' -ex run -ex up -ex 'info locals' ./sigue-o2 2>&1 | grep -vE '^\\[|^Using host|^$' | tail -n 3",
       "espera": {
         "clase": "exito",
         "salida": {

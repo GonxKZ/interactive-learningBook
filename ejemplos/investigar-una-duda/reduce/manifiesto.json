@@ -32,11 +32,22 @@
     {
       "id": "reduce-sano",
       "titulo": "Que sean distintas y sin avisos graves",
-      "orden": "python3 reductor.py grande.c distinto-y-sano",
+      "orden": "python3 reductor.py grande.c sano",
       "espera": {
         "clase": "exito",
         "salida": {
           "contiene": "return 0;"
+        }
+      }
+    },
+    {
+      "id": "reduce-desborda",
+      "titulo": "Que sean distintas y UBSan vea el desbordamiento",
+      "orden": "python3 reductor.py grande.c desborda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan"
         }
       }
     },

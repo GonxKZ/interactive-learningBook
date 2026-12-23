@@ -7,7 +7,7 @@ import tempfile
 
 
 def ejecuta(texto, *opciones):
-    """Lo que escribe el programa, o None si no compila."""
+    """Lo que escribe el programa y sus quejas, o None si no compila."""
     with tempfile.TemporaryDirectory() as carpeta:
         fuente = pathlib.Path(carpeta, "caso.c")
         fuente.write_text(texto)
@@ -15,18 +15,28 @@ def ejecuta(texto, *opciones):
         orden = ["clang", "-std=c23", *opciones, str(fuente), "-o", programa]
         if subprocess.run(orden, capture_output=True).returncode != 0:
             return None
-        return subprocess.run([programa], capture_output=True, timeout=5).stdout
+        hecho = subprocess.run([programa], capture_output=True, timeout=5)
+        return hecho.stdout, hecho.stderr
 
 
-# region: criterios
+# region: distinto
 def distinto(lineas, *opciones):
     texto = "\n".join(lineas) + "\n"
     sin_optimizar = ejecuta(texto, "-O0", *opciones)
     return sin_optimizar is not None and sin_optimizar != ejecuta(texto, "-O2", *opciones)
+# endregion
 
 
+# region: sano
 def distinto_y_sano(lineas):
     return distinto(lineas, "-Werror=return-type", "-Werror=uninitialized")
+# endregion
+
+
+# region: desborda
+def distinto_y_desborda(lineas):
+    vigilado = ejecuta("\n".join(lineas) + "\n", "-fsanitize=undefined")
+    return vigilado is not None and b"signed integer overflow" in vigilado[1] and distinto(lineas)
 # endregion
 
 
@@ -61,7 +71,7 @@ def contando(criterio):
 
 
 lineas = [linea for linea in open(sys.argv[1]).read().splitlines() if linea]
-criterio = {"distinto": distinto, "distinto-y-sano": distinto_y_sano}[sys.argv[2]]
+criterio = {"distinto": distinto, "sano": distinto_y_sano, "desborda": distinto_y_desborda}[sys.argv[2]]
 assert criterio(lineas)
 quedan = ddmin(lineas, contando(criterio))
 print(f"// de {len(lineas)} líneas quedan {len(quedan)}, en {pruebas} pruebas")

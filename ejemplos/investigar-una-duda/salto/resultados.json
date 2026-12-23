@@ -1,8 +1,8 @@
 {
   "id": "investigar-una-duda/salto",
-  "huella": "d3a55e83ff7886b10e4e027945b2aa04cd966b69d2d0e4acb4d4264ab3ec6dfa",
+  "huella": "c1555c478a5c0439364d90b7eb856d0acf69d6388d9d8557fca1e6ad34967954",
   "huellas": {
-    "manifiesto": "96e9d59b256ccdb078cd7f1122b1b2f4f29cbc923f9471e3a81a8a91c6ef8363",
+    "manifiesto": "fa9861dc87b4c3a2850a1856ac9a5167a6f1f82e24627564e3ab80500c096eba",
     "archivos": [
       {
         "nombre": "particulas.h",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:24:37.053Z",
+  "ejecutado": "2026-12-23T13:40:30.855Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
@@ -119,10 +119,10 @@
     },
     {
       "id": "optimizado",
-      "orden": "clang -std=c23 -g -O2 sigue.c mundo.c -o sigue-o2\ngdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break printf' -ex run -ex up -ex 'info locals' -ex 'print i' ./sigue-o2 2>&1 | grep -vE '^\\[|^Using host|^$' | tail -n 4",
+      "orden": "clang -std=c23 -g -O2 sigue.c mundo.c -o sigue-o2\ngdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break printf' -ex run -ex up -ex 'info locals' ./sigue-o2 2>&1 | grep -vE '^\\[|^Using host|^$' | tail -n 3",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "11\t        printf(\"paso %d: x = %.0f\\n\", paso, sigo->x);\npaso = 1\nsigo = <optimized out>\nNo symbol \"i\" in current context.\n",
+      "salida": "11\t        printf(\"paso %d: x = %.0f\\n\", paso, sigo->x);\npaso = 1\nsigo = <optimized out>\n",
       "errores": ""
     },
     {

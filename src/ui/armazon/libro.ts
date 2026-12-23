@@ -639,7 +639,11 @@ export function abrirLibro(libro: HTMLElement): void {
     const asoma = [...target.getClientRects()].some(
       ({ left, width, height }) => width + height > 0 && pliegoDe(paginaEn(left), hojas) === pagina,
     );
-    if (asoma) return;
+    if (asoma) {
+      // Y si al tocarlo se va a otra página, como la tabla que se ordena y ya no cabe en esta, se va con ello.
+      recordar();
+      return;
+    }
     const suya = paginaDe(target);
     if (suya !== null && pliegoDe(suya, hojas) !== pagina) quedarse(pliegoDe(suya, hojas));
   });

@@ -4,7 +4,7 @@
  */
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
@@ -12,6 +12,11 @@ import { construir } from '../construccion/construir.ts';
 const PARRAFO =
   'Dos hilos del mismo proceso comparten la memoria. Si los dos suman uno a la misma cuenta sin ponerse de acuerdo, a veces una de las dos sumas se pierde.';
 const CAPITULO = `import Mesa from '#ui/laboratorio/Mesa.astro';
+// Un libro de prueba no trae ejemplos: este capítulo los pide él.
+import { evidencia } from '#ui/composicion/libro.ts';
+import { entregarEvidencia } from '#ui/evidencia/almacen.ts';
+
+export const entregada = entregarEvidencia(evidencia);
 
 ${PARRAFO}
 
@@ -24,6 +29,27 @@ ${PARRAFO}
 ## Lo que viene detrás
 
 ${Array.from({ length: 12 }, () => PARRAFO).join('\n\n')}
+
+<Comparativa titulo="Quién guarda qué">
+
+| Qué | Cuánto | Dónde |
+|---|---|---|
+| Uno | 1 | Aquí |
+| Dos | 2 | Aquí |
+| Tres | 3 | Aquí |
+| Cuatro | 4 | ${PARRAFO} |
+
+</Comparativa>
+
+${PARRAFO}
+
+<Salida ejemplo="sin-sistema-operativo/antes-de-main" paso="peticiones" />
+
+${PARRAFO}
+
+<Codigo ejemplo="sin-sistema-operativo/tabla-sin-const" archivo="cuadrados.c" />
+
+${PARRAFO}
 
 ## El final
 
@@ -191,4 +217,87 @@ test('una cifra de página que se reescribe vuelve a llenarse', async ({ page })
   await calma(page);
   const ahora = await paginas(page);
   expect(ahora.map(({ dice }) => dice)).toEqual(ahora.map(({ cae }) => cae));
+});
+
+/** En qué pliego empieza algo, contando desde cero. */
+const pliegoDe = (uno: Locator): Promise<number> =>
+  uno.evaluate((suyo) => {
+    const hoja = suyo.closest('.paginas');
+    if (hoja === null) throw new Error('No está en el libro');
+    const { left = 0 } = suyo.getClientRects()[0] ?? {};
+    return Math.floor((left - hoja.getBoundingClientRect().left + hoja.scrollLeft) / hoja.clientWidth);
+  });
+
+/** Empuja un trozo de lo que cuelga del capítulo hasta que no puede estar más abajo en una página derecha. */
+async function llevarAlPie(pagina: Page, figura: string, trozo: string): Promise<void> {
+  await pagina.locator(figura).evaluate((toda, cual) => {
+    const [hoja, suyo, delante] = [
+      toda.closest('.paginas'),
+      toda.querySelector(cual),
+      toda.previousElementSibling,
+    ];
+    if (hoja === null || suyo === null || delante === null) throw new Error(`Falta ${cual}`);
+    // Un bloque vacío y no un relleno: el que queda al final de una página se pierde al repartir.
+    const cuna = document.createElement('div');
+    delante.before(cuna);
+    const donde = () => {
+      const { left = 0 } = suyo.getClientRects()[0] ?? {};
+      return Math.floor(
+        (left - hoja.getBoundingClientRect().left + hoja.scrollLeft) / (hoja.clientWidth / 2),
+      );
+    };
+    let hueco = 0;
+    const poner = (cuanto: number) => {
+      cuna.style.blockSize = `${cuanto}px`;
+    };
+    while (donde() % 2 === 0) poner((hueco += 40));
+    const suya = donde();
+    while (donde() === suya) poner((hueco += 2));
+    poner(hueco - 2);
+  }, trozo);
+  await calma(pagina);
+}
+
+test('la tabla que se va a otra página al ordenarla se lleva la vista con ella', async ({ page }) => {
+  await abrir(page);
+  const cuanto = page.getByRole('button', { name: 'Cuánto' });
+  await llevarAlPie(page, 'ed-comparativa', 'thead');
+  await cuanto.scrollIntoViewIfNeeded();
+  await calma(page);
+  const antes = await pliegoDe(cuanto);
+
+  await cuanto.click();
+  await calma(page);
+  expect(await pliegoDe(cuanto)).toBe(antes);
+
+  // Del revés, la primera fila es la más alta, y con la cabecera ya no cabe.
+  await cuanto.click();
+  await calma(page);
+  expect(await pliegoDe(cuanto)).toBe(antes + 1);
+  await expect(cuanto).toBeInViewport({ ratio: 1 });
+  const ahora = await paginas(page);
+  expect(ahora.map(({ dice }) => dice)).toEqual(ahora.map(({ cae }) => cae));
+});
+
+test('las líneas que faltan salen a la vista, aunque el botón esté al pie de la página', async ({ page }) => {
+  await abrir(page);
+  await llevarAlPie(page, 'figure.salida', '.salida-resto > summary');
+  const boton = page.locator('.salida-resto > summary');
+  await boton.scrollIntoViewIfNeeded();
+  await calma(page);
+  const antes = await pliegoDe(boton);
+
+  await boton.click();
+  await calma(page);
+  expect(await pliegoDe(boton)).toBe(antes + 1);
+  await expect(boton).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.salida-resto .sl').first()).toBeInViewport({ ratio: 1 });
+});
+
+test('un programa de siete líneas no deja la última sola en otra página', async ({ page }) => {
+  await abrir(page);
+  await llevarAlPie(page, 'figure.codigo', '.linea:nth-child(6)');
+  const lineas = await page.locator('figure.codigo .linea').all();
+  expect(lineas).toHaveLength(7);
+  expect(new Set(await Promise.all(lineas.map(pliegoDe))).size).toBe(1);
 });

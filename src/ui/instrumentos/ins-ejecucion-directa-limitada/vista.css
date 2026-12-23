@@ -1,0 +1,545 @@
+/*
+ * El tablero se mide en cuerpos de letra, y de ahí sale dónde está cada hueco. La ficha y los papeles de los registros
+ * van de un hueco a otro sin que haya que medir nada en la página.
+ */
+@layer componentes {
+  .tres {
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
+    --pagina: var(--alto-de-dibujo, 100rem);
+    box-sizing: content-box;
+    max-block-size: var(--pagina);
+    font-size: min(1rem, 7.5cqi);
+    line-height: 1.2;
+  }
+
+  .tres__tablero {
+    --margen: 0.25em;
+    --entre: 0.375em;
+    --titulo: 1.125em;
+    --codigo: 2.8125em;
+    --ficha: 3.375em;
+    --registros: 1em;
+    --cuenta: 1.75em;
+    --programa: calc(
+      2 * var(--margen) + var(--titulo) + var(--codigo) + var(--ficha) + var(--registros) + var(--cuenta)
+    );
+    --muro: 1.625em;
+    --nucleo: calc(2 * var(--margen) + var(--ficha) + var(--registros) + 4.125em);
+    --ancho: calc(50% - var(--entre) / 2 - 2 * var(--margen));
+    position: relative;
+    display: grid;
+    grid-template: var(--programa) var(--muro) var(--nucleo) / repeat(2, minmax(0, 1fr));
+    column-gap: var(--entre);
+  }
+
+  .tres :is(p, small, i, b, em, strong, ol, li, code) {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .tres :is(strong, b) {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tres ol {
+    list-style: none;
+  }
+
+  .tres svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* — Dónde está cada hueco ———————————————————————————————————————————————— */
+
+  .tres [data-en] {
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    inline-size: var(--ancho);
+  }
+
+  .tres [data-en='a'] {
+    --x: var(--margen);
+    --y: calc(var(--margen) + var(--titulo) + var(--codigo));
+  }
+
+  .tres [data-en='b'] {
+    --x: calc(50% + var(--entre) / 2 + var(--margen));
+    --y: calc(var(--margen) + var(--titulo) + var(--codigo));
+  }
+
+  .tres [data-en='nucleo'] {
+    --x: calc(50% + var(--entre) / 2 + var(--margen));
+    --y: calc(var(--programa) + var(--muro) + var(--margen));
+  }
+
+  .tres__hueco {
+    block-size: calc(var(--ficha) + var(--registros));
+    background: var(--papel-hundido);
+    box-shadow: inset 0 1px 3px var(--sombra-de-papel);
+  }
+
+  .tres__hueco > rect {
+    stroke: var(--linea-firme);
+    stroke-dasharray: 4 3;
+  }
+
+  .tres__hueco > [data-encendida] {
+    stroke: var(--tinta);
+    stroke-width: 2;
+  }
+
+  /* — Los programas ———————————————————————————————————————————————————————— */
+
+  .tres__programa {
+    display: grid;
+    grid-template-rows: var(--titulo) var(--codigo) calc(var(--ficha) + var(--registros)) var(--cuenta);
+    border: 1px solid var(--linea-firme);
+    padding: calc(var(--margen) - 1px);
+    background: var(--papel-elevado);
+    font-size: 1em;
+  }
+
+  .tres :is(.tres__programa, .tres__tareas, .tres__rutina) > p {
+    overflow: hidden;
+    font-size: max(9px, 0.8125em);
+    line-height: calc(var(--titulo) * 0.95);
+    white-space: nowrap;
+  }
+
+  .tres__tablero > :is(.tres__programa, .tres__nucleo) p > i {
+    color: var(--tinta-secundaria);
+  }
+
+  .tres [data-como='corriendo'] > p > i,
+  .tres [data-como='corriendo'] > .tres__tareas > p > i {
+    color: var(--tinta);
+  }
+
+  .tres__programa[data-como='corriendo'] {
+    border-color: var(--tinta);
+    box-shadow: 0 2px 5px -1px var(--sombra-de-papel);
+  }
+
+  /* Cerrado: dos rayas de lado a lado. */
+  .tres__programa[data-como='cerrado'] {
+    background:
+      linear-gradient(
+        to top right,
+        transparent calc(50% - 0.6px),
+        var(--linea-firme) 50%,
+        transparent calc(50% + 0.6px)
+      ),
+      linear-gradient(
+        to bottom right,
+        transparent calc(50% - 0.6px),
+        var(--linea-firme) 50%,
+        transparent calc(50% + 0.6px)
+      ),
+      var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  .tres__programa[data-como='cerrado'] > .tres__hueco {
+    display: none;
+  }
+
+  .tres__programa[data-como='cerrado'] > p {
+    justify-self: start;
+    background: var(--papel-hundido);
+  }
+
+  .tres__codigo {
+    display: grid;
+    align-content: start;
+    font-size: max(9px, 0.6875em);
+    line-height: calc(0.9375em / 0.6875);
+  }
+
+  .tres__codigo > code {
+    position: relative;
+    padding-inline-start: 0.875em;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    overflow-wrap: normal;
+  }
+
+  .tres__codigo > [data-sigue] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tres__codigo > code > svg {
+    position: absolute;
+    inset-block-start: 0.35em;
+    inset-inline-start: 0;
+    inline-size: 0.6em;
+    fill: currentcolor;
+  }
+
+  .tres__codigo [data-encendida] {
+    stroke-width: 3;
+  }
+
+  /* Un palote por instrucción. */
+  .tres .tres__cuenta {
+    grid-row: 4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.1875em;
+    align-content: center;
+    overflow: hidden;
+    line-height: 0.875em;
+  }
+
+  .tres__cuenta > b {
+    min-inline-size: 1.25em;
+    font-family: var(--letra-codigo);
+  }
+
+  .tres__cuenta > svg {
+    inline-size: 0.875em;
+    block-size: 0.875em;
+    stroke: var(--tinta);
+  }
+
+  /* — El muro ——————————————————————————————————————————————————————————————— */
+
+  .tres__muro {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 0.25em;
+    align-items: stretch;
+    justify-content: space-between;
+    border-block: 1.5px solid var(--tinta);
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--tinta) 45%, transparent) 0 1px,
+      var(--papel-hundido) 1px 4px
+    );
+    font-size: 1em;
+    print-color-adjust: exact;
+  }
+
+  .tres .tres__muro > * {
+    display: grid;
+    place-content: center;
+    padding-inline: 0.2em;
+    background: var(--papel);
+    font-size: max(9px, 0.625em);
+    line-height: 1.05;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .tres__muro > .tres__puerta {
+    border-inline: 1.5px solid var(--tinta);
+  }
+
+  /* El trozo de muro que queda debajo de A. Si nadie lo impide, se cruza por ahí. */
+  .tres .tres__muro > .tres__brecha {
+    inline-size: 5em;
+    white-space: normal;
+  }
+
+  .tres .tres__muro > [data-abierta] {
+    background: var(--tinta);
+    color: var(--papel);
+  }
+
+  .tres .tres__muro > small {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Con un solo nivel no hay muro: queda la raya de por dónde iría. */
+  .tres[data-sin-niveles] .tres__muro {
+    border-block-style: dashed;
+    border-color: var(--linea-firme);
+    background: none;
+  }
+
+  /* — El núcleo —————————————————————————————————————————————————————————————— */
+
+  .tres__nucleo {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template: calc(var(--ficha) + var(--registros)) auto / repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--entre) + 2 * var(--margen));
+    border: 1px solid var(--tinta);
+    padding: calc(var(--margen) - 1px);
+    background: color-mix(in oklab, var(--tinta) 7%, var(--papel-elevado));
+    print-color-adjust: exact;
+  }
+
+  .tres__tareas {
+    grid-row: 1 / 3;
+    grid-column: 1;
+  }
+
+  .tres :is(.tres__tareas, .tres__rutina) > ol {
+    font-size: max(9px, 0.6875em);
+    line-height: calc(0.875em / 0.6875);
+    white-space: nowrap;
+  }
+
+  .tres__nucleo li {
+    position: relative;
+    padding-inline-start: 0.875em;
+    color: var(--tinta-secundaria);
+  }
+
+  .tres__nucleo [data-sigue] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tres__nucleo [data-sigue]::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.3em;
+    inset-inline-start: 0;
+    border-block: 0.32em solid transparent;
+    border-inline-start: 0.5em solid var(--tinta);
+  }
+
+  .tres .tres__turno {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    align-self: end;
+    justify-self: start;
+    font-size: max(9px, 0.6875em);
+    line-height: 1.25;
+  }
+
+  .tres__rutina {
+    position: relative;
+    grid-row: 2;
+    grid-column: 2;
+    padding-inline-start: 0.5em;
+  }
+
+  .tres__rutina > svg {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 0.6em;
+    block-size: 3.75em;
+    color: var(--tinta-secundaria);
+  }
+
+  .tres__rutina[data-colado] > svg {
+    color: var(--tinta);
+    stroke-width: 2.4;
+  }
+
+  .tres__rutina [data-encendida] {
+    stroke: var(--tinta);
+    stroke-width: 2.4;
+  }
+
+  /* — El procesador ——————————————————————————————————————————————————————————— */
+
+  .tres__procesador {
+    z-index: 2;
+    display: grid;
+    grid-template: 0.875em 1fr 1fr / 2em minmax(0, 1fr);
+    box-sizing: border-box;
+    block-size: var(--ficha);
+    border-radius: 0.1875em;
+    padding: 0.125em 0.25em;
+    background: var(--tinta);
+    box-shadow: 0 3px 6px -1px var(--sombra-de-papel);
+    color: var(--papel);
+    font-size: 1em;
+    white-space: nowrap;
+    print-color-adjust: exact;
+  }
+
+  .tres__procesador > small {
+    grid-column: 1 / -1;
+    font-size: max(9px, 0.625em);
+    font-style: italic;
+  }
+
+  .tres__nivel {
+    grid-row: 2 / 4;
+    display: grid;
+    align-content: center;
+    font-size: max(9px, 0.625em);
+    line-height: 1;
+  }
+
+  .tres__nivel > b {
+    font: var(--peso-fuerte) 2.5em / 1 var(--letra-codigo);
+  }
+
+  .tres :is(.tres__reloj, .tres__avisos) {
+    display: flex;
+    grid-column: 2;
+    gap: 0.2em;
+    align-items: center;
+    font-size: max(9px, 0.6875em);
+  }
+
+  /* Sobre la tinta, lo que acaba de cambiar no puede ir en el color de los datos: no se leería. */
+  .tres__procesador [data-valor] {
+    color: inherit;
+  }
+
+  .tres__procesador [data-cambiada]:not(.tres__nivel) > [data-valor] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .tres :is(.tres__reloj, .tres__avisos) > svg {
+    flex: none;
+    inline-size: 1.25em;
+  }
+
+  .tres__reloj > i {
+    inline-size: 0.3125em;
+    block-size: 0.875em;
+    border: 1px solid currentcolor;
+  }
+
+  .tres__reloj > [data-queda] {
+    background: currentcolor;
+  }
+
+  .tres__hilos {
+    position: absolute;
+    inset-block: 0.875em 0;
+    inset-inline-start: 1.6em;
+    inline-size: 0.6em;
+    block-size: calc(100% - 0.875em);
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  .tres__hilos > path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .tres__hilos > [data-encendida] {
+    stroke-width: 2.6;
+  }
+
+  /* — Los registros ——————————————————————————————————————————————————————————— */
+
+  .tres .tres__registros {
+    z-index: 1;
+    box-sizing: border-box;
+    block-size: var(--registros);
+    margin-block-start: var(--ficha);
+    border: 1px dashed var(--linea-firme);
+    background: var(--papel);
+    font-size: 1em;
+    text-align: center;
+  }
+
+  /* El valor se lee en una letra más pequeña que la que mide el sitio. */
+  .tres .tres__registros > span {
+    display: block;
+    font-size: max(9px, 0.625em);
+    line-height: calc(0.875em / 0.625);
+  }
+
+  /* Puestos en el procesador: van unidos a él. */
+  .tres .tres__registros[data-cargado] {
+    border: 1.5px solid var(--tinta);
+    border-block-start: 0;
+    border-radius: 0 0 0.1875em 0.1875em;
+  }
+
+  /* Media página de un libro abierto es ancha y baja: la ficha va al lado del código. */
+  @container vista (min-width: 26rem) {
+    .tres {
+      font-size: min(1.15rem, 4.1cqi);
+    }
+
+    .tres__tablero {
+      --programa: calc(2 * var(--margen) + var(--titulo) + var(--codigo) + var(--cuenta));
+      --nucleo: calc(2 * var(--margen) + 5.75em);
+      --ancho: 6em;
+    }
+
+    .tres [data-en='a'] {
+      --x: calc(50% - var(--entre) / 2 - var(--margen) - var(--ancho));
+      --y: calc(var(--margen) + 0.625em);
+    }
+
+    .tres [data-en='b'] {
+      --x: calc(100% - var(--margen) - var(--ancho));
+      --y: calc(var(--margen) + 0.625em);
+    }
+
+    .tres [data-en='nucleo'] {
+      --x: calc(50% - var(--ancho) / 2);
+      --y: calc(var(--programa) + var(--muro) + var(--margen) + 0.625em);
+    }
+
+    .tres__programa {
+      grid-template: var(--titulo) var(--codigo) var(--cuenta) / minmax(0, 1fr) var(--ancho);
+    }
+
+    .tres__programa > * {
+      grid-column: 1;
+    }
+
+    .tres .tres__cuenta {
+      grid-row: 3;
+    }
+
+    /* Al lado de la ficha, el renglón más largo tiene que caber en catorce letras. */
+    .tres__codigo {
+      font-size: max(9px, 0.5625em);
+      line-height: calc(0.9375em / 0.5625);
+    }
+
+    .tres__nucleo {
+      grid-template: auto 1fr / minmax(0, 1fr) var(--ancho) minmax(0, 1fr);
+    }
+
+    .tres .tres__turno {
+      grid-row: 1;
+      grid-column: 3;
+      align-self: start;
+      padding-inline-start: 0.75em;
+    }
+
+    .tres__rutina {
+      grid-column: 3;
+      align-self: end;
+    }
+  }
+
+  /* Dos historias en la misma página. */
+  @container vista (max-width: 16rem) {
+    .tres :is(.tres__programa, .tres__tareas, .tres__rutina) > p {
+      font-size: max(9px, 0.75em);
+    }
+
+    .tres__muro {
+      gap: 0.125em;
+    }
+  }
+
+  @container vista (min-width: 36rem) {
+    .tres {
+      font-size: min(1.375rem, 3.6cqi);
+    }
+  }
+
+  @media print {
+    .tres {
+      max-block-size: none;
+      overflow: visible;
+    }
+  }
+}

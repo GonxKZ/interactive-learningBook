@@ -12,17 +12,19 @@ export interface OpcionesDelMarco {
   readonly modo: 'paleta' | 'pagina';
   /** El índice alfabético entero, que se ve mientras no se escribe nada. Solo en la página. */
   readonly general?: string;
+  /** Las letras que tienen algún nombre en ese índice. A las demás no se puede saltar. */
+  readonly conNombres?: ReadonlySet<string>;
 }
 
 const LAS_LETRAS = LETRAS.slice(1);
 
 /** Los elementos que hacen falta para manejar el índice llevan `data-hoja` con su nombre. */
-export function marcoDelIndice({ modo, general = '' }: OpcionesDelMarco): string {
+export function marcoDelIndice({ modo, general = '', conNombres = new Set() }: OpcionesDelMarco): string {
   const enPagina = modo === 'pagina';
   const letras = LAS_LETRAS.map(
     // En la página está el índice entero, y cada letra lleva a su sitio aunque no haya JavaScript.
     (letra) =>
-      enPagina
+      enPagina && conNombres.has(letra)
         ? `<a href="#letra-${letra}" tabindex="-1" data-letra="${letra}">${letra}</a>`
         : `<button type="button" tabindex="-1" data-letra="${letra}">${letra}</button>`,
   ).join('');

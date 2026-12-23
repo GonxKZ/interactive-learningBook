@@ -1,0 +1,43 @@
+{
+  "id": "nombres-en-python/mutables",
+  "titulo": "Lo que cambia y lo que no",
+  "archivos": [
+    "cambia.py",
+    "metodos.py",
+    "local.py"
+  ],
+  "pasos": [
+    {
+      "id": "cambia",
+      "titulo": "Un número y una lista",
+      "orden": "python3 cambia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la lista:  True [0, 3, 8]"
+        }
+      }
+    },
+    {
+      "id": "metodos",
+      "titulo": "Métodos que cambian y métodos que no",
+      "orden": "python3 metodos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "neutrino\nNone"
+        }
+      }
+    },
+    {
+      "id": "local",
+      "titulo": "Sumar a un nombre de fuera",
+      "orden": "python3 local.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

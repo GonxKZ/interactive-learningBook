@@ -1,0 +1,45 @@
+{
+  "id": "prefijos/arboles",
+  "huella": "335f2660802c55061ff1f3fd02618a1d9a4de063e4f7bf1fe9595eda69f15314",
+  "huellas": {
+    "manifiesto": "bd70b3a6cc2b6f9f37095554f40ccfa4013a7ff4a78d61781b50de7360cdcbf4",
+    "archivos": [
+      {
+        "nombre": "arboles.cpp",
+        "huella": "0156c83c3025628a0975e36394332d68f9d3b55a91d95e2700aec40eec027cf2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:11:26.802Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "hillis",
+      "orden": "g++ -std=c++20 -O2 -Wall arboles.cpp -o arboles && ./arboles 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "corridos uno     0   5   2   0   9   4   4   1\na distancia 1    0   5   7   2   9  13   8   5\na distancia 2    0   5   7   7  16  15  17  18\na distancia 4    0   5   7   7  16  20  24  25\n",
+      "errores": ""
+    },
+    {
+      "id": "blelloch",
+      "orden": "g++ -std=c++20 -O2 -Wall arboles.cpp -o arboles && ./arboles 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los datos        5   2   0   9   4   4   1   6\nsube, 1          5   7   0   9   4   8   1   7\nsube, 2          5   7   0  16   4   8   1  15\nsube, 4          5   7   0  16   4   8   1  31\nun 0 arriba      5   7   0  16   4   8   1   0\nbaja, 4          5   7   0   0   4   8   1  16\nbaja, 2          5   0   0   7   4  16   1  24\nbaja, 1          0   5   7   7  16  20  24  25\n",
+      "errores": ""
+    },
+    {
+      "id": "cuentas",
+      "orden": "g++ -std=c++20 -O2 -Wall arboles.cpp -o arboles && ./arboles 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " números  uno por uno       Hillis y Steele              Blelloch\n       8            7         17 en  3 pasos         14 en  6 pasos\n      32           31        129 en  5 pasos         62 en 10 pasos\n    1024         1023       9217 en 10 pasos       2046 en 20 pasos\n 1048576      1048575   19922945 en 20 pasos    2097150 en 40 pasos\n",
+      "errores": ""
+    }
+  ]
+}

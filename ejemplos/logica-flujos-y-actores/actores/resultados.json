@@ -1,0 +1,93 @@
+{
+  "id": "logica-flujos-y-actores/actores",
+  "huella": "73a876631d7da9a7add78fe890064ab1a69d374b39469b4079e9119a354f090b",
+  "huellas": {
+    "manifiesto": "92194a6f00b9e1bd876698909e86b2792a28b31b5b112bd82329bf1e6979219a",
+    "archivos": [
+      {
+        "nombre": "actores.py",
+        "huella": "090df22dfabc0504caf0ba0eb29f9ec0fa1fab65cc3eb309e6b82f3c5edba431"
+      },
+      {
+        "nombre": "contador.py",
+        "huella": "ce6e1bbc9a12a49ecacaa21fb8df542bb8532cac579985ca22250f6cd64d1e04"
+      },
+      {
+        "nombre": "copia.py",
+        "huella": "e736c1b3f9ec4e8b3a03ebf99c2839452d753d240cc187c3c4d421267a320753"
+      },
+      {
+        "nombre": "cuenta.py",
+        "huella": "4670f3d440574679ea94128588e2dab725582ed750d65e9b7a4bfc04e459ca20"
+      },
+      {
+        "nombre": "reinicio.py",
+        "huella": "7b0cdff8c69140368fbaf9349564aa18ad9faf8bf7e012ada050cc7944e3b480"
+      },
+      {
+        "nombre": "buzon-perdido.py",
+        "huella": "0e7d9b2222da7fc99e8248cc01ba2551ffc5dbdd659e540801649d56e51c9165"
+      },
+      {
+        "nombre": "arbol.py",
+        "huella": "50512e2873d1077c318f8dfe4ac5c7073cd4ac155586069cc1f99af955790719"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:24.102Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "contador",
+      "orden": "python3 contador.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el buzón del contador: 5\npantalla recibe ('van', 7)\npantalla recibe ('van', 12)\n",
+      "errores": ""
+    },
+    {
+      "id": "copia",
+      "orden": "python3 copia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el almacén tiene [3, -1, 4]\nquien la envió tiene [3, -1, 4, 1000]\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "python3 cuenta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(('mete', 50), ('saca', 120))\n  saldo 30\n(('saca', 120), ('mete', 50))\n  no hay 120, hay 100\n  saldo 150\n",
+      "errores": ""
+    },
+    {
+      "id": "reinicio",
+      "orden": "python3 reinicio.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  muere contador: unsupported operand type(s) for +: 'int' and 'str'. Sin leer, 0\n  el supervisor vuelve a crear contador\npantalla recibe ('van', 6)\n",
+      "errores": ""
+    },
+    {
+      "id": "buzon-perdido",
+      "orden": "python3 buzon-perdido.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  muere contador: unsupported operand type(s) for +: 'int' and 'str'. Sin leer, 2\n  el supervisor vuelve a crear contador\n",
+      "errores": ""
+    },
+    {
+      "id": "arbol",
+      "orden": "python3 arbol.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "arranca\n  se crea salas\n  se crea sala 1\n  se crea sala 2\n  se crea conexión\n  se crea lector\n  se crea escritor\nfalla sala 2\n  muere sala 2: un error. Sin leer, 0\n  se crea sala 2\nfalla lector\n  muere lector: un error. Sin leer, 0\n  se para escritor\n  se crea lector\n  se crea escritor\nfalla sala 1\n  muere sala 1: un error. Sin leer, 0\n  se crea sala 1\nfalla sala 1\n  muere sala 1: un error. Sin leer, 0\n  muere salas: ya van 3 muertes. Sin leer, 0\n  se para sala 2\n  se crea salas\n  se crea sala 1\n  se crea sala 2\n",
+      "errores": ""
+    }
+  ]
+}

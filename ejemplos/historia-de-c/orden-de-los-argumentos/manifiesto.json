@@ -1,0 +1,32 @@
+{
+  "id": "historia-de-c/orden-de-los-argumentos",
+  "titulo": "En qué orden se calculan los argumentos",
+  "archivos": [
+    "orden.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "En GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra orden.c -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 1"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En Clang",
+      "orden": "clang -std=c23 -Wall -Wextra orden.c -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

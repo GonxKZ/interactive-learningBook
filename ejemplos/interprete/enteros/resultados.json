@@ -1,0 +1,54 @@
+{
+  "id": "interprete/enteros",
+  "huella": "2169acca4ee782da3ba8aa84a1167622705ba2eeb4521b064b85636a8d86320d",
+  "huellas": {
+    "manifiesto": "8923a3f7580a6632aa92fe9933882165b34c3b5de47ff3d9cf5879e6879e8777",
+    "archivos": [
+      {
+        "nombre": "numeros.ts",
+        "huella": "d6588cb0661c149133c2e8b07087574ee6f32c2f56789f128d746c8e96626362"
+      },
+      {
+        "nombre": "grandes.ts",
+        "huella": "8ab4746eaf7361c98edeeb9f5b141051942564c3cf6b1975adc2266f86d5b45e"
+      },
+      {
+        "nombre": "enteros.py",
+        "huella": "b93afe8c456a7b91a5656820b9ee0f0439de2d990827bb9f2dfd06170ecef5e3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:05:16.373Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "numeros",
+      "orden": "node numeros.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9007199254740992\n",
+      "errores": ""
+    },
+    {
+      "id": "grandes",
+      "orden": "node grandes.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9007199254740993n\n9223372036854775808n\n-3n -1n\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 enteros.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-4 1\n",
+      "errores": ""
+    }
+  ]
+}

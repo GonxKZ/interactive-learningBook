@@ -1,0 +1,374 @@
+{
+  "id": "compilar-un-programa-en-c/particulas",
+  "huella": "15f9686cee81b86db632d2b60d3a26c8681d8f3fd23e171df0f0227ad1f93f35",
+  "huellas": {
+    "manifiesto": "d001b85d14d92953a08ce6e77c0c1880a2cd3885459e5dd63ddeaa04464979e5",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      },
+      {
+        "nombre": "sin-cabecera.c",
+        "huella": "d5646a2facb724ecc5ae1e7dd6f141b88a894257c36530bd21226b5e5358115c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:57:17.367Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "detras",
+      "orden": "gcc principal.c fisica.c -lm && ./a.out",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x=0.2500 y=0.3875 rapidez=2.6462\npaso 2: x=0.5000 y=0.0000 rapidez=4.5220\npaso 3: x=0.7500 y=0.4900 rapidez=2.2004\npasos dados: 3; una partícula ocupa 28 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "delante",
+      "orden": "gcc -lm principal.c fisica.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: in function `rapidez':\nfisica.c:(.text+0x128): undefined reference to `hypotf'\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "delante-clang",
+      "orden": "clang -lm principal.c fisica.c && ./a.out",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x=0.2500 y=0.3875 rapidez=2.6462\npaso 2: x=0.5000 y=0.0000 rapidez=4.5220\npaso 3: x=0.7500 y=0.4900 rapidez=2.2004\npasos dados: 3; una partícula ocupa 28 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 principal.c fisica.c -lm -o particulas && ./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x=0.2500 y=0.3875 rapidez=2.6462\npaso 2: x=0.5000 y=0.0000 rapidez=4.5220\npaso 3: x=0.7500 y=0.4900 rapidez=2.2004\npasos dados: 3; una partícula ocupa 28 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "programas-gcc",
+      "orden": "strace -f -qq -e trace=execve -o rastro gcc principal.c fisica.c -lm\ngrep ' = 0$' rastro | cut -d'\"' -f2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/bin/gcc\n/usr/libexec/gcc/x86_64-linux-gnu/15/cc1\n/usr/bin/x86_64-linux-gnu-as\n/usr/libexec/gcc/x86_64-linux-gnu/15/cc1\n/usr/bin/x86_64-linux-gnu-as\n/usr/libexec/gcc/x86_64-linux-gnu/15/collect2\n/usr/bin/ld\n",
+      "errores": ""
+    },
+    {
+      "id": "cuanto-ocupan",
+      "orden": "stat -L -c '%9s  %n' $(which gcc) $(gcc -print-prog-name=cc1)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  1305304  /usr/bin/gcc\n 37475472  /usr/libexec/gcc/x86_64-linux-gnu/15/cc1\n",
+      "errores": ""
+    },
+    {
+      "id": "programas-clang",
+      "orden": "strace -f -qq -e trace=execve -o rastro clang principal.c fisica.c -lm\ngrep ' = 0$' rastro | cut -d'\"' -f2,6 | tr '\"' ' '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/bin/clang principal.c\n/usr/lib/llvm-21/bin/clang -cc1\n/usr/lib/llvm-21/bin/clang -cc1\n/usr/bin/ld -z\n",
+      "errores": ""
+    },
+    {
+      "id": "fases",
+      "orden": "clang -ccc-print-phases principal.c fisica.c -lm 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            +- 0: input, \"principal.c\", c\n         +- 1: preprocessor, {0}, cpp-output\n      +- 2: compiler, {1}, ir\n   +- 3: backend, {2}, assembler\n+- 4: assembler, {3}, object\n|           +- 5: input, \"fisica.c\", c\n|        +- 6: preprocessor, {5}, cpp-output\n|     +- 7: compiler, {6}, ir\n|  +- 8: backend, {7}, assembler\n|- 9: assembler, {8}, object\n|- 10: input, \"m\", object\n11: linker, {4, 9, 10}, image\n",
+      "errores": ""
+    },
+    {
+      "id": "orden-de-cc1",
+      "orden": "clang -std=c23 -O2 -c fisica.c -### 2>&1 | tail -n 1 > orden; wc -w orden\ngrep -oE '\"-(cc1|triple|emit-obj|pic-is-pie|O2|std=c23|o|x)\"( \"[^-\"][^\"]*\")?' orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "58 orden\n\"-cc1\"\n\"-triple\" \"x86_64-pc-linux-gnu\"\n\"-O2\"\n\"-emit-obj\"\n\"-pic-is-pie\"\n\"-std=c23\"\n\"-o\" \"fisica.o\"\n\"-x\" \"c\"\n",
+      "errores": ""
+    },
+    {
+      "id": "orden-de-ld",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c\nclang principal.o fisica.o -lm -o particulas -### 2>&1 | tail -n 1 | fold -s -w 76",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " \"/usr/bin/ld\" \"-z\" \"relro\" \"--hash-style=gnu\" \"--build-id\" \n\"--eh-frame-hdr\" \"-m\" \"elf_x86_64\" \"-pie\" \"-dynamic-linker\" \n\"/lib64/ld-linux-x86-64.so.2\" \"-o\" \"particulas\" \n\"/lib/x86_64-linux-gnu/Scrt1.o\" \"/lib/x86_64-linux-gnu/crti.o\" \n\"/usr/lib/gcc/x86_64-linux-gnu/15/crtbeginS.o\" \n\"-L/usr/lib/gcc/x86_64-linux-gnu/15\" \n\"-L/usr/lib/gcc/x86_64-linux-gnu/15/../../../../lib64\" \n\"-L/lib/x86_64-linux-gnu\" \"-L/lib/../lib64\" \"-L/usr/lib/x86_64-linux-gnu\" \n\"-L/usr/lib64\" \"-L/lib\" \"-L/usr/lib\" \"principal.o\" \"fisica.o\" \"-lm\" \"-lgcc\" \n\"--as-needed\" \"-lgcc_s\" \"--no-as-needed\" \"-lc\" \"-lgcc\" \"--as-needed\" \n\"-lgcc_s\" \"--no-as-needed\" \"/usr/lib/gcc/x86_64-linux-gnu/15/crtendS.o\" \n\"/lib/x86_64-linux-gnu/crtn.o\"\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "clang -std=c23 -O2 -save-temps principal.c fisica.c -lm -o particulas\nstat -c '%6s  %n' fisica.{c,i,bc,s,o} principal.{c,i,bc,s,o} particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   462  fisica.c\n 54476  fisica.i\n  3620  fisica.bc\n  2078  fisica.s\n  1600  fisica.o\n   395  principal.c\n 17152  principal.i\n  3872  principal.bc\n  4321  principal.s\n  2424  principal.o\n 16192  particulas\n",
+      "errores": ""
+    },
+    {
+      "id": "lineas",
+      "orden": "clang -std=c23 -E fisica.c > fisica.i; wc -l fisica.c fisica.i\ngrep -n 'hypotf' fisica.i | cut -c1-72",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   22 fisica.c\n 1294 fisica.i\n 1316 total\n610: extern float hypotf (float __x, float __y) __attribute__ ((__nothro\n1293:    return hypotf(p->vx, p->vy);\n",
+      "errores": ""
+    },
+    {
+      "id": "cabeceras",
+      "orden": "clang -std=c23 -H -fsyntax-only fisica.c 2>&1 | grep '^\\.' > lista; wc -l lista\nhead -n 4 lista; tail -n 2 lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "35 lista\n. /usr/include/math.h\n.. /usr/include/x86_64-linux-gnu/bits/libc-header-start.h\n... /usr/include/features.h\n.... /usr/include/features-time64.h\n. ./particulas.h\n.. /usr/lib/llvm-21/lib/clang/21/include/stdbool.h\n",
+      "errores": ""
+    },
+    {
+      "id": "cambios",
+      "orden": "clang -std=c23 -E fisica.c | tail -n 17 | diff <(tail -n 17 fisica.c) -",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "4c4\n<     p->vy -= GRAVEDAD * dt;\n---\n>     p->vy -= 9.8f * dt;\n7c7\n<     if (p->y < 0) {  // ha llegado al suelo\n---\n>     if (p->y < 0) {\n",
+      "errores": ""
+    },
+    {
+      "id": "arbol",
+      "orden": "clang -std=c23 -Xclang -ast-dump -fsyntax-only -fno-color-diagnostics fisica.c |\n  grep -A7 \"'-='\" | sed -E 's/ 0x[0-9a-f]+//g; s/ <[^>]*>//; s/^  \\|   //'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "|   |-CompoundAssignOperator 'float' '-=' ComputeLHSTy='float' ComputeResultTy='float'\n|   | |-MemberExpr 'float' lvalue ->vy\n|   | | `-ImplicitCastExpr 'struct particula *' <LValueToRValue>\n|   | |   `-DeclRefExpr 'struct particula *' lvalue ParmVar 'p' 'struct particula *'\n|   | `-BinaryOperator 'float' '*'\n|   |   |-FloatingLiteral 'float' 9.800000e+00\n|   |   `-ImplicitCastExpr 'float' <LValueToRValue>\n|   |     `-DeclRefExpr 'float' lvalue ParmVar 'dt' 'float'\n",
+      "errores": ""
+    },
+    {
+      "id": "ir",
+      "orden": "clang -std=c23 -O2 -fno-discard-value-names -S -emit-llvm fisica.c -o fisica.ll\ngrep -m1 -A3 '%vy = ' fisica.ll | sed 's/, !tbaa.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  %vy = getelementptr inbounds nuw i8, ptr %p, i64 16\n  %1 = load float, ptr %vy, align 4\n  %2 = tail call float @llvm.fmuladd.f32(float %dt, float 0xC0239999A0000000, float %1)\n  store float %2, ptr %vy, align 4\n",
+      "errores": ""
+    },
+    {
+      "id": "gimple",
+      "orden": "gcc -std=c23 -O2 -c -fdump-tree-gimple=/dev/stdout fisica.c | grep -B1 -A2 '9\\.8'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  _3 = p->vy;\n  _4 = dt * 9.80000019073486328125e+0;\n  _5 = _3 - _4;\n  p->vy = _5;\n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador",
+      "orden": "clang -std=c23 -O2 -S fisica.c -o - > fisica.s\ngrep -A1 '^.LCPI0_0' fisica.s; grep -A3 'LCPI0_0(%rip)' fisica.s",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".LCPI0_0:\n\t.long\t0xc11ccccd                      # float -9.80000019\n\tmovss\t.LCPI0_0(%rip), %xmm1           # xmm1 = [-9.80000019E+0,0.0E+0,0.0E+0,0.0E+0]\n\tmulss\t%xmm0, %xmm1\n\taddss\t16(%rdi), %xmm1\n\tmovss\t%xmm1, 16(%rdi)\n",
+      "errores": ""
+    },
+    {
+      "id": "simbolos",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c\nnm principal.o | grep -v ' r '; echo; nm fisica.o | grep -v ' r '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 U avanza\n0000000000000000 T main\n                 U pasos_dados\n                 U printf\n                 U rapidez\n\n0000000000000000 T avanza\n                 U hypotf\n0000000000000000 B pasos_dados\n0000000000000070 T rapidez\n",
+      "errores": ""
+    },
+    {
+      "id": "huecos",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c\nobjdump -d -r principal.o | grep -B1 'PLT32.*avanza\\|PLT32.*printf\\|GOTPCRELX' | grep -v '^--'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  2f:\te8 00 00 00 00       \tcall   34 <main+0x34>\n\t\t\t30: R_X86_64_PLT32\tavanza-0x4\n  7e:\te8 00 00 00 00       \tcall   83 <main+0x83>\n\t\t\t7f: R_X86_64_PLT32\tprintf-0x4\n  8e:\te8 00 00 00 00       \tcall   93 <main+0x93>\n\t\t\t8f: R_X86_64_PLT32\tavanza-0x4\n  d9:\te8 00 00 00 00       \tcall   de <main+0xde>\n\t\t\tda: R_X86_64_PLT32\tprintf-0x4\n  e9:\te8 00 00 00 00       \tcall   ee <main+0xee>\n\t\t\tea: R_X86_64_PLT32\tavanza-0x4\n 134:\te8 00 00 00 00       \tcall   139 <main+0x139>\n\t\t\t135: R_X86_64_PLT32\tprintf-0x4\n 139:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # 140 <main+0x140>\n\t\t\t13c: R_X86_64_REX_GOTPCRELX\tpasos_dados-0x4\n 150:\te8 00 00 00 00       \tcall   155 <main+0x155>\n\t\t\t151: R_X86_64_PLT32\tprintf-0x4\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-fisica",
+      "orden": "for c in gcc clang; do\n  echo \"$c:\"; $c -std=c23 -O2 -c principal.c -o solo.o\n  $c solo.o -lm 2>&1 | grep -o 'undefined.*' | sort | uniq -c\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc:\n      1 undefined reference to `avanza'\n      1 undefined reference to `pasos_dados'\n      1 undefined reference to `rapidez'\nclang:\n      3 undefined reference to `avanza'\n      1 undefined reference to `pasos_dados'\n      3 undefined reference to `rapidez'\n",
+      "errores": ""
+    },
+    {
+      "id": "rellenos",
+      "orden": "clang principal.o fisica.o -lm -o particulas\nobjdump -d particulas | grep 'e8.*\\(avanza\\|printf@plt\\)>$\\|8d 05.*pasos_dados>$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    117f:\te8 2c 01 00 00       \tcall   12b0 <avanza>\n    11ce:\te8 5d fe ff ff       \tcall   1030 <printf@plt>\n    11de:\te8 cd 00 00 00       \tcall   12b0 <avanza>\n    1229:\te8 02 fe ff ff       \tcall   1030 <printf@plt>\n    1239:\te8 72 00 00 00       \tcall   12b0 <avanza>\n    1284:\te8 a7 fd ff ff       \tcall   1030 <printf@plt>\n    1289:\t48 8d 05 94 2d 00 00 \tlea    0x2d94(%rip),%rax        # 4024 <pasos_dados>\n    12a0:\te8 8b fd ff ff       \tcall   1030 <printf@plt>\n",
+      "errores": ""
+    },
+    {
+      "id": "quien-llama-a-main",
+      "orden": "nm $(clang -print-file-name=Scrt1.o) | grep -E ' [TU] '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 U _GLOBAL_OFFSET_TABLE_\n                 U __libc_start_main\n0000000000000000 T _start\n                 U main\n",
+      "errores": ""
+    },
+    {
+      "id": "arranque",
+      "orden": "objdump -d --no-show-raw-insn --disassemble=_start particulas | grep '^ '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    1060:\tendbr64\n    1064:\txor    %ebp,%ebp\n    1066:\tmov    %rdx,%r9\n    1069:\tpop    %rsi\n    106a:\tmov    %rsp,%rdx\n    106d:\tand    $0xfffffffffffffff0,%rsp\n    1071:\tpush   %rax\n    1072:\tpush   %rsp\n    1073:\txor    %r8d,%r8d\n    1076:\txor    %ecx,%ecx\n    1078:\tlea    0xd1(%rip),%rdi        # 1150 <main>\n    107f:\tcall   *0x2f3b(%rip)        # 3fc0 <__libc_start_main@GLIBC_2.34>\n    1085:\thlt\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-main",
+      "orden": "clang fisica.o -lm",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: /lib/x86_64-linux-gnu/Scrt1.o: in function `_start':\n(.text+0x1b): undefined reference to `main'\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    },
+    {
+      "id": "sin-lm",
+      "orden": "clang principal.o fisica.o -o particulas-sin",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: fisica.o: in function `rapidez':\nfisica.c:(.text+0x7b): undefined reference to `hypotf'\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    },
+    {
+      "id": "as-needed",
+      "orden": "for c in gcc clang; do\n  echo \"$c:\"; $c -### -lm principal.o fisica.o 2>&1 | grep Scrt1 | tr -d '\"' | tr ' ' '\\n' |\n    grep -xE -- '--as-needed|-lm|principal.o|fisica.o|-lc' | tr '\\n' ' '; echo\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc:\n--as-needed -lm principal.o fisica.o --as-needed -lc --as-needed \nclang:\n-lm principal.o fisica.o --as-needed -lc --as-needed \n",
+      "errores": ""
+    },
+    {
+      "id": "necesita",
+      "orden": "readelf -d particulas | grep NEEDED",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n",
+      "errores": ""
+    },
+    {
+      "id": "al-arrancar",
+      "orden": "LD_DEBUG=bindings ./particulas 2>&1 | grep 'file ./particulas ' |\n  grep -E 'hypotf|printf|start_main' | cut -f2 | fold -s -w 76",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "binding file ./particulas [0] to /usr/lib/x86_64-linux-gnu/libc.so.6 [0]: \nnormal symbol `__libc_start_main' [GLIBC_2.34]\nbinding file ./particulas [0] to /usr/lib/x86_64-linux-gnu/libm.so.6 [0]: \nnormal symbol `hypotf' [GLIBC_2.35]\nbinding file ./particulas [0] to /usr/lib/x86_64-linux-gnu/libc.so.6 [0]: \nnormal symbol `printf' [GLIBC_2.2.5]\n",
+      "errores": ""
+    },
+    {
+      "id": "hueco-de-la-struct",
+      "orden": "clang -std=c23 -O2 -g -c fisica.c -o con-g.o && pahole -C particula con-g.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "struct particula {\n\tint                        id;                   /*     0     4 */\n\tfloat                      x;                    /*     4     4 */\n\tfloat                      y;                    /*     8     4 */\n\tfloat                      vx;                   /*    12     4 */\n\tfloat                      vy;                   /*    16     4 */\n\tbool                       viva;                 /*    20     1 */\n\n\t/* XXX 3 bytes hole, try to pack */\n\n\tint                        edad;                 /*    24     4 */\n\n\t/* size: 28, cachelines: 1, members: 7 */\n\t/* sum members: 25, holes: 1, sum holes: 3 */\n\t/* last cacheline: 28 bytes */\n};\n\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano-en-el-codigo",
+      "orden": "objdump -d --no-show-raw-insn particulas | grep '0x1c,%edx'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    1299:\tmov    $0x1c,%edx\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-optimizar",
+      "orden": "for n in 0 2; do echo \"-O$n\"; gcc -std=c23 -O$n -c fisica.c -o f.o; nm f.o; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O0\n0000000000000000 T avanza\n                 U hypotf\n0000000000000000 B pasos_dados\n0000000000000100 T rapidez\n0000000000000000 r rebote\n-O2\n0000000000000000 r .LC0\n0000000000000004 r .LC4\n0000000000000000 T avanza\n                 U hypotf\n0000000000000000 B pasos_dados\n0000000000000080 T rapidez\n",
+      "errores": ""
+    },
+    {
+      "id": "con-lto",
+      "orden": "clang -std=c23 -O2 -flto principal.c fisica.c -lm -o con-lto && ./con-lto\nobjdump -d --no-show-raw-insn con-lto | grep 'call.*\\(avanza\\|rapidez\\|hypotf\\|printf\\)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x=0.2500 y=0.3875 rapidez=2.6462\npaso 2: x=0.5000 y=0.0000 rapidez=4.5220\npaso 3: x=0.7500 y=0.4900 rapidez=2.2004\npasos dados: 3; una partícula ocupa 28 bytes\n    1167:\tcall   1040 <hypotf@plt>\n    1191:\tcall   1030 <printf@plt>\n    11ac:\tcall   1040 <hypotf@plt>\n    11cd:\tcall   1030 <printf@plt>\n    11e8:\tcall   1040 <hypotf@plt>\n    120e:\tcall   1030 <printf@plt>\n    1227:\tcall   1030 <printf@plt>\n",
+      "errores": ""
+    },
+    {
+      "id": "posiciones-escritas",
+      "orden": "objdump -s -j .rodata con-lto | sed -n '5,8p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 2000 01000200 0000803f cdcc1cc0 b81e8d40  .......?.......@\n 2010 46e1fa3f 00000000 00000000 0000d03f  F..?...........?\n 2020 000000c0 ccccd83f 00000000 0000e03f  .......?.......?\n 2030 00000000 0000e83f 000000c0 285cdf3f  .......?....(\\.?\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-compiladores",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -O2 principal.c fisica.c -lm -o con-$c; ./con-$c | md5sum\ndone\ncmp con-gcc con-clang",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "1512c47b4104e31055a547d47676f74b  -\n1512c47b4104e31055a547d47676f74b  -\ncon-gcc con-clang differ: byte 25, line 1\n",
+      "errores": ""
+    },
+    {
+      "id": "cuentas",
+      "orden": "for c in gcc clang; do\n  echo \"$c:\"; $c -std=c23 -O2 -S fisica.c -o - |\n    sed -n '/^avanza:/,/^rapidez:/p' | grep -E '(mul|add|sub)[sp]s'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc:\n\tmulss\t%xmm0, %xmm2\n\tsubss\t%xmm2, %xmm1\n\tmulss\t%xmm0, %xmm2\n\taddss\t4(%rdi), %xmm2\n\tmulss\t%xmm1, %xmm0\n\taddss\t8(%rdi), %xmm0\n\tmulss\t.LC4(%rip), %xmm1\nclang:\n\tmulss\t%xmm0, %xmm1\n\taddss\t16(%rdi), %xmm1\n\tmulps\t%xmm3, %xmm0\n\taddps\t%xmm2, %xmm0\n\tmulss\t.LCPI0_1(%rip), %xmm1\n",
+      "errores": ""
+    },
+    {
+      "id": "edicion",
+      "orden": "for c in gcc clang; do $c -dM -E - < /dev/null | grep STDC_VERSION; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "#define __STDC_VERSION__ 202311L\n#define __STDC_VERSION__ 201710L\n",
+      "errores": ""
+    },
+    {
+      "id": "ultimo-bit",
+      "orden": "sed 's/0.25f/0.1f/; s/i <= 3/i <= 10/; s/%.4f/%a/g' principal.c > diez.c\nfor c in gcc clang; do for m in x86-64 x86-64-v3; do\n  $c -std=c23 -O2 -march=$m diez.c fisica.c -lm -o diez; echo \"$c $m\"; ./diez | sed -n 10p\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc x86-64\npaso 10: x=0x1.000002p+0 y=0x1.7851eap-1 rapidez=0x1.1d14cp+0\ngcc x86-64-v3\npaso 10: x=0x1.000002p+0 y=0x1.7851eap-1 rapidez=0x1.1d14cp+0\nclang x86-64\npaso 10: x=0x1.000002p+0 y=0x1.7851eap-1 rapidez=0x1.1d14cp+0\nclang x86-64-v3\npaso 10: x=0x1.000002p+0 y=0x1.7851e8p-1 rapidez=0x1.1d14cp+0\n",
+      "errores": ""
+    },
+    {
+      "id": "tipos-distintos",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -Wall -Wextra -O2 sin-cabecera.c fisica.c -lm -o mal && ./mal\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x=0.0000 y=1.0000\nx=0.0000 y=1.0000\n",
+      "errores": ""
+    },
+    {
+      "id": "tipos-con-lto",
+      "orden": "gcc -std=c23 -O2 -flto sin-cabecera.c fisica.c -lm -o mal 2>&1 | grep -E 'warning|type .float'\n./mal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin-cabecera.c:9:6: warning: type of ‘avanza’ does not match original declaration [-Wlto-type-mismatch]\nfisica.c:7:6: note: type ‘float’ should match type ‘double’\nx=0.2500 y=0.3875\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-pie",
+      "orden": "for c in gcc clang; do for o in -fpie -fno-pie; do\n  $c -std=c23 -O2 $o -c principal.c -o p.o; echo \"$c $o\"\n  objdump -d -r p.o | grep -B1 pasos_dados\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -fpie\n  9f:\t8b 15 00 00 00 00    \tmov    0x0(%rip),%edx        # a5 <main+0xa5>\n\t\t\ta1: R_X86_64_PC32\tpasos_dados-0x4\ngcc -fno-pie\n  99:\t8b 15 00 00 00 00    \tmov    0x0(%rip),%edx        # 9f <main+0x9f>\n\t\t\t9b: R_X86_64_PC32\tpasos_dados-0x4\nclang -fpie\n 139:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # 140 <main+0x140>\n\t\t\t13c: R_X86_64_REX_GOTPCRELX\tpasos_dados-0x4\nclang -fno-pie\n 136:\t8b 35 00 00 00 00    \tmov    0x0(%rip),%esi        # 13c <main+0x13c>\n\t\t\t138: R_X86_64_PC32\tpasos_dados-0x4\n",
+      "errores": ""
+    },
+    {
+      "id": "una-linea",
+      "orden": "gcc -std=c23 -O2 -c -fdump-tree-gimple=/dev/stdout fisica.c | grep -A2 '= p->edad'\nclang -std=c23 -O2 -S fisica.c -o - | grep '24(%rdi)'\nobjdump -d particulas | grep '0x18(%rdi)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  _18 = p->edad;\n  _19 = _18 + 1;\n  p->edad = _19;\n\tincl\t24(%rdi)\n    1307:\tff 47 18             \tincl   0x18(%rdi)\n",
+      "errores": ""
+    }
+  ]
+}

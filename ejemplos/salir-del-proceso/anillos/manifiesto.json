@@ -1,0 +1,93 @@
+{
+  "id": "salir-del-proceso/anillos",
+  "titulo": "io_uring por dentro, sin biblioteca",
+  "archivos": [
+    "anillo.h",
+    "una.c",
+    "mapa.c",
+    "bytes.c",
+    "pendiente.c",
+    "desbordar.c",
+    "registrar.c"
+  ],
+  "pasos": [
+    {
+      "id": "una",
+      "titulo": "Una petición, paso a paso",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function una.c -o una && ./una",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "res = 5, user_data = 2019"
+        }
+      }
+    },
+    {
+      "id": "mapa",
+      "titulo": "Dónde está cada contador",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function mapa.c -o mapa && ./mapa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cola en 4"
+        }
+      }
+    },
+    {
+      "id": "bytes",
+      "titulo": "Los bytes de la petición",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function bytes.c -o bytes && ./bytes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "17 00 00 00"
+        }
+      }
+    },
+    {
+      "id": "campos",
+      "titulo": "Dónde está cada campo de la respuesta",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function -g una.c -o una && pahole -C io_uring_cqe una",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "size: 16"
+        }
+      }
+    },
+    {
+      "id": "pendiente",
+      "titulo": "Dos lecturas, una que puede acabar y otra que no",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function pendiente.c -o pendiente && ./pendiente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después llega la 1"
+        }
+      }
+    },
+    {
+      "id": "desbordar",
+      "titulo": "Más respuestas que sitio",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function desbordar.c -o desbordar && ./desbordar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ya son 12"
+        }
+      }
+    },
+    {
+      "id": "registrar",
+      "titulo": "Leer de un archivo ya cerrado",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function registrar.c -o registrar && ./registrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "petición 2: 3 sol"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

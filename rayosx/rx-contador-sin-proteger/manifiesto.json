@@ -1,0 +1,84 @@
+{
+  "id": "rx-contador-sin-proteger",
+  "titulo": "Sumar uno en dos pasos y en uno solo",
+  "archivo": "contador.c",
+  "capas": [
+    {
+      "id": "x86",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "arm-v8",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -ffreestanding -march=armv8-a -mno-outline-atomics"
+    },
+    {
+      "id": "arm-v8-1",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -ffreestanding -march=armv8.1-a"
+    },
+    {
+      "id": "riscv",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -O2 -ffreestanding"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86",
+      "de": "int leido = atomic_load_explicit(contador, memory_order_relaxed);",
+      "contiene": "movl",
+      "texto": "Copia el contador a un registro. Una carga atómica y relajada es aquí un `mov` corriente."
+    },
+    {
+      "capa": "x86",
+      "de": "atomic_store_explicit(contador, leido + 1, memory_order_relaxed);",
+      "contiene": "%eax, (%rdi)",
+      "texto": "Guarda lo que tenga el registro, valga lo que valga ya el contador. Todo lo que otro haya sumado desde la lectura desaparece."
+    },
+    {
+      "capa": "x86",
+      "de": "atomic_fetch_add_explicit(contador, 1, memory_order_relaxed);",
+      "contiene": "lock addl",
+      "texto": "Lee, suma y escribe con la línea en la mano. Hasta que termina, ningún otro núcleo la toca."
+    },
+    {
+      "capa": "arm-v8",
+      "de": "atomic_fetch_add_explicit(contador, 1, memory_order_relaxed);",
+      "contiene": "ldxr",
+      "texto": "Lee y se apunta la dirección. Si alguien escribe en ella, el apunte se pierde."
+    },
+    {
+      "capa": "arm-v8",
+      "de": "atomic_fetch_add_explicit(contador, 1, memory_order_relaxed);",
+      "contiene": "stxr",
+      "texto": "Escribe solo si el apunte sigue en pie, y dice en `w9` si lo ha conseguido."
+    },
+    {
+      "capa": "arm-v8",
+      "de": "atomic_fetch_add_explicit(contador, 1, memory_order_relaxed);",
+      "contiene": "cbnz",
+      "texto": "Si no lo ha conseguido, vuelve a leer y a sumar. No se pierde la suma, se repite."
+    },
+    {
+      "capa": "arm-v8-1",
+      "de": "atomic_fetch_add_explicit(contador, 1, memory_order_relaxed);",
+      "contiene": "ldadd",
+      "texto": "La versión siguiente de la arquitectura trajo una instrucción que hace las tres cosas."
+    },
+    {
+      "capa": "riscv",
+      "de": "atomic_fetch_add_explicit(contador, 1, memory_order_relaxed);",
+      "contiene": "amoadd",
+      "texto": "Lo mismo en RISC-V. El valor que había se tira, y por eso el destino es `zero`."
+    }
+  ]
+}

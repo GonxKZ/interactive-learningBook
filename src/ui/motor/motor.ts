@@ -161,6 +161,8 @@ export class Motor implements Pintor {
   private visible = true;
   private calidad: number = NITIDEZ;
   private tiempos: number[] = [];
+  /** Fotogramas en los que no se ha podido pintar porque la tarjeta no había acabado. */
+  private retrasos = 0;
   /** Tandas de imágenes que han ido bien seguidas, y las que hacen falta para probar con más nitidez. */
   private seguidas = 0;
   private espera = 4;
@@ -333,6 +335,10 @@ export class Motor implements Pintor {
     return mejor;
   }
 
+  get sinCorte(): boolean {
+    return this.programas.sinCorte;
+  }
+
   pintarAhora(escena: Escena, muestras: number, en: ((fraccion: number) => void) | null): void {
     // Se ha pedido ya: lo que falte se prepara de una vez, al dibujar.
     this.preparando = null;
@@ -366,7 +372,12 @@ export class Motor implements Pintor {
       this.antes = 0;
       return;
     }
-    if (this.falta(escena) || (escena !== null && this.vaConRetraso(ahora))) {
+    if (this.falta(escena)) {
+      this.agendar();
+      return;
+    }
+    if (escena !== null && this.vaConRetraso(ahora)) {
+      this.retrasos += 1;
       this.agendar();
       return;
     }
@@ -379,6 +390,14 @@ export class Motor implements Pintor {
       // Ya no hay nada que pintar: es buen momento para compilar lo que hará falta si se corta.
       this.antes = 0;
       if (this.programas.estan(true)) return;
+      this.compilar(true);
+      this.agendar();
+      return;
+    }
+    if (!seMueve && this.muestra > 0 && !this.programas.estan(true) && escena.sePuedeCortar) {
+      // En cuanto el dibujo se para, el lector puede ir a cortarlo. Lo que hará falta va antes que afinar la imagen.
+      this.antes = 0;
+      this.quietoDesde = ahora;
       this.compilar(true);
       this.agendar();
       return;
@@ -498,8 +517,10 @@ export class Motor implements Pintor {
   }
 
   /**
-   * Si el equipo no llega, baja la nitidez y no el ritmo. Si después va sobrado un buen rato, la vuelve a subir, y
-   * cada vez que tiene que bajarla otra vez espera el doble: un tropiezo suelto no deja el dibujo borroso.
+   * Si la tarjeta no llega, baja la nitidez y no el ritmo. Que la página vaya despacio no basta: un teléfono que ahorra
+   * batería la deja a 30 imágenes por segundo, y con el dibujo borroso no iría más deprisa. Si después va sobrado un
+   * buen rato, la vuelve a subir, y cada vez que tiene que bajarla otra vez espera el doble: un tropiezo suelto no deja
+   * el dibujo borroso.
    */
   private medir(milisegundos: number): void {
     this.cuentas.intervalo = milisegundos;
@@ -507,10 +528,13 @@ export class Motor implements Pintor {
     this.tiempos.push(milisegundos);
     if (this.tiempos.length < 20) return;
     const media = this.tiempos.reduce((a, b) => a + b, 0) / this.tiempos.length;
+    // De cada cinco imágenes, al menos una ha tenido que esperar a que la tarjeta acabara la anterior.
+    const esLaTarjeta = this.retrasos * 5 >= this.tiempos.length;
     this.tiempos = [];
+    this.retrasos = 0;
     const actual = Math.min(devicePixelRatio, this.calidad);
     this.seguidas = media < 18 ? this.seguidas + 1 : 0;
-    if (media > 20.5 && actual > 0.75) {
+    if (media > 20.5 && esLaTarjeta && actual > 0.75) {
       this.calidad = Math.max(0.75, actual * 0.8);
       this.espera *= 2;
     } else if (this.seguidas >= this.espera && this.calidad < NITIDEZ) {

@@ -1,0 +1,163 @@
+@layer componentes {
+  .precision {
+    display: grid;
+    box-sizing: border-box;
+    /* Los 10 px son el margen que se toma `banco__desliza` para los contornos. */
+    max-block-size: calc(var(--alto-de-dibujo, 30rem) + 10px);
+    gap: var(--e3) var(--e5);
+    grid-template-columns: auto 1fr auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .precision[data-escalar] {
+    grid-template-columns: auto 1fr auto auto;
+  }
+
+  .precision__cabecera,
+  .precision__grupo,
+  .precision__valor {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    margin: 0;
+  }
+
+  .precision__cabecera {
+    padding-inline-start: var(--e3);
+    color: var(--tinta-secundaria);
+    font-size: 0.8125em;
+    line-height: 1.3;
+  }
+
+  .precision__cabecera span:last-child {
+    grid-column: -2 / -1;
+    text-align: end;
+  }
+
+  /* El canto del grupo ata los valores que comparten escala. */
+  .precision__grupo {
+    position: relative;
+    padding-inline-start: var(--e3);
+    border-inline-start: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  .precision__escala {
+    grid-column: 1 / -1;
+    justify-self: start;
+    box-sizing: border-box;
+    min-block-size: 1.5rem;
+    padding: 0.15em var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-hundido);
+    font-family: var(--letra-codigo);
+    font-size: 0.8125em;
+    line-height: 1.3;
+  }
+
+  .precision__valor {
+    position: relative;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 2rem;
+    border-block-end: var(--trazo) solid var(--linea);
+    font-family: var(--letra-codigo);
+    font-size: 0.875em;
+    line-height: 1.3;
+  }
+
+  /* La raya mide la parte del valor que se ha perdido. */
+  .precision__valor::after {
+    content: '';
+    position: absolute;
+    inset-block-end: calc(-1 * var(--trazo));
+    inset-inline-start: 0;
+    inline-size: calc(100% * var(--fallo));
+    border-block-end: var(--trazo-firme) solid var(--acento);
+  }
+
+  .precision__bits {
+    color: var(--tinta-secundaria);
+  }
+
+  .precision__guardado,
+  .precision__leido {
+    text-align: end;
+  }
+
+  .precision__leido {
+    grid-column: -2 / -1;
+  }
+
+  .precision__balance {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0 var(--e4);
+    min-block-size: 2lh;
+    margin: 0;
+    font-size: 0.875em;
+    line-height: 1.5;
+  }
+
+  @container vista (max-width: 27.99rem) {
+    .precision {
+      gap: var(--e1) var(--e2);
+    }
+
+    .precision__cabecera,
+    .precision__grupo {
+      padding-inline-start: var(--e2);
+    }
+
+    .precision__valor {
+      min-block-size: 1.5rem;
+      font-size: 0.75em;
+    }
+
+    /* Dieciséis bits no caben en un renglón: tienen dos desde el principio. */
+    .precision[data-largos] .precision__bits {
+      min-block-size: 2lh;
+    }
+
+    .precision__balance {
+      min-block-size: 3lh;
+      font-size: 0.8125em;
+      line-height: 1.4;
+    }
+  }
+
+  /* A media página, lo que hay guardado se lee en sus bits: el número está al tocar el valor. */
+  @container vista (max-width: 15.99rem) {
+    .precision[data-escalar] {
+      grid-template-columns: auto 1fr auto;
+    }
+
+    .precision__guardado {
+      display: none;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, cada valor ocupa varios renglones. */
+  @container vista (max-width: 12rem) {
+    .precision,
+    .precision[data-escalar] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .precision__valor {
+      overflow-wrap: anywhere;
+    }
+
+    .precision__guardado {
+      display: block;
+    }
+
+    .precision__guardado,
+    .precision__leido,
+    .precision__cabecera span:last-child {
+      grid-column: auto;
+      text-align: start;
+    }
+  }
+}

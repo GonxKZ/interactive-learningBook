@@ -1,0 +1,21 @@
+{
+  "id": "clases/sin-new",
+  "titulo": "La misma clase en cuatro sitios",
+  "archivos": [
+    "donde.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar en qué región está cada fracción",
+      "orden": "g++ -std=c++23 -Wall -Wextra donde.cpp -o donde && ./donde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[heap]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

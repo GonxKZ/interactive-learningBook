@@ -1,20 +1,20 @@
 {
   "id": "concurrencia-y-paralelismo/pelota",
-  "huella": "5ba13291767e01a67a98b55a37b8f1176a9d7c837d4c2339c04d2c5312d76a63",
+  "huella": "de08435abc7cc39d30d4479999b787c8194a716eb1c682c260eef202eaddf48f",
   "huellas": {
-    "manifiesto": "b6f2b8b771a433c83212dbf02b6b5c57cdb434650c0be1af448c48fa27c92881",
+    "manifiesto": "816c9e910d59520da0bf1f3667f0b5f3c3eeabcfcd1c418be76fda2e322671c3",
     "archivos": [
       {
         "nombre": "pelota.cpp",
-        "huella": "85527443d97abb81856f3db177872bd9920efd319934734e9b41ef74f6b8ab0c"
+        "huella": "edf4569d2bced0abcf24ab1ba0d94404af0987fe73b9f37cf4075cd7afe767e9"
       },
       {
         "nombre": "giro.cpp",
-        "huella": "947e43e2a884379a18067d2ea00067080f9559a08ecbcec0d470208ca2c78c73"
+        "huella": "6b3c62bd5886c9704d477cc172126d604abc83d668fded6f18a314c263eb684c"
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:25:53.340Z",
+  "ejecutado": "2026-12-23T04:12:51.253Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -23,10 +23,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 57.7
+    "carga": 72.47
   },
   "pasos": [
     {
@@ -34,7 +34,15 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra pelota.cpp -o pelota && ./pelota",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "un procesador             14.92 µs\ndos del mismo núcleo       1.92 µs\ndos de núcleos distintos   1.66 µs\n",
+      "salida": "                            la vuelta   se duerme\nun procesador               12.99 µs   0.00\ndos del mismo núcleo         1.93 µs   0.01\ndos de núcleos distintos     1.64 µs   0.00\n",
+      "errores": ""
+    },
+    {
+      "id": "con-posix",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -DPOSIX pelota.cpp -o pelota-posix && ./pelota-posix",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            la vuelta   se duerme\nun procesador               13.82 µs   0.56\ndos del mismo núcleo         4.78 µs   0.98\ndos de núcleos distintos    30.08 µs   0.98\n",
       "errores": ""
     },
     {
@@ -50,7 +58,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra giro.cpp -o giro && ./giro",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                         sin pausa  con pausa\ndos del mismo núcleo        160 ns      53 ns\ndos de núcleos distintos    132 ns     146 ns\n",
+      "salida": "                            sin nada     pausa  60 sumas\ndos del mismo núcleo          159 ns     78 ns     95 ns\ndos de núcleos distintos      132 ns    146 ns    133 ns\n",
       "errores": ""
     }
   ]

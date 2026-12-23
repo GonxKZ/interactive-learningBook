@@ -18,6 +18,17 @@
       }
     },
     {
+      "id": "con-posix",
+      "titulo": "La misma pelota con el semáforo de C",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -DPOSIX pelota.cpp -o pelota-posix && ./pelota-posix",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^dos de núcleos distintos +\\d+\\.\\d+ µs +(0\\.[5-9]|1\\.)\\d*$"
+        }
+      }
+    },
+    {
       "id": "avisos",
       "titulo": "Las veces que se avisa al núcleo en 1200 idas y vueltas",
       "orden": "g++ -std=c++23 -O2 -DTANDAS=4 pelota.cpp -o corta && strace -f -e trace=futex -o traza.txt ./corta > medidas.txt; grep -c 'FUTEX_WAKE,' traza.txt",

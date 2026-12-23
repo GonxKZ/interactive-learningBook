@@ -3,6 +3,7 @@
 #include <atomic>
 #include <print>
 #include <sched.h>
+#include <sys/resource.h>
 #include <thread>
 
 constexpr int cada_uno = 10'000'000;
@@ -29,23 +30,40 @@ void suma(int cpu, int& ajenos) {
 }
 // endregion
 
+// Las veces que el sistema le ha quitado el turno a este hilo.
+long cortes() {
+    rusage uso;
+    getrusage(RUSAGE_THREAD, &uso);
+    return uso.ru_nivcsw;
+}
+
 template <std::memory_order orden>
-void probar(const char* que, int una, int otra) {
+long probar(const char* que, int una, int otra) {
     int menos = 2 * cada_uno, a = 0, b = 0;
+    long quitado_a = 0, quitado_b = 0;
     for (int vez = 0; vez < 5; vez++) {
         contador = 0;
         {
-            std::jthread uno{suma<orden>, una, std::ref(a)};
-            std::jthread dos{suma<orden>, otra, std::ref(b)};
+            std::jthread uno{[&] {
+                suma<orden>(una, a);
+                quitado_a += cortes();
+            }};
+            std::jthread dos{[&] {
+                suma<orden>(otra, b);
+                quitado_b += cortes();
+            }};
         }
         menos = std::min(menos, contador.load());
     }
     std::println("{:26} {:12} {:14}", que, menos, (a + b) / 5);
+    return (quitado_a + quitado_b) / 5;
 }
 
 int main() {
     std::println("{:26} {:>12} {:>14}", "", "el peor", "ajenos");
     probar<std::memory_order_relaxed>("dos núcleos, relaxed", 2, 4);
     probar<std::memory_order_seq_cst>("dos núcleos, seq_cst", 2, 4);
-    probar<std::memory_order_relaxed>("un procesador, relaxed", 2, 2);
+    long quitado =
+        probar<std::memory_order_relaxed>("un procesador, relaxed", 2, 2);
+    std::println("  y se quitan el turno {} veces por intento", quitado);
 }

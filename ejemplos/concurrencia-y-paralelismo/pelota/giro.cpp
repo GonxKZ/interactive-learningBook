@@ -20,50 +20,61 @@ void quedate_en(int cpu) {
 }
 
 // region: girar
-template <bool con_pausa>
+enum class Con { nada, pausa, sumas };
+
+template <Con que>
 void espera(int el_mio) {
-    while (turno.load(std::memory_order_acquire) != el_mio)
-        if (con_pausa) _mm_pause();
+    while (turno.load(std::memory_order_acquire) != el_mio) {
+        if (que == Con::pausa) _mm_pause();
+        if (que == Con::sumas)
+            asm volatile(".rept 60\n lea 1(%%rax), %%rcx\n .endr" ::
+                             : "rcx");
+    }
 }
 
-template <bool con_pausa>
+template <Con que>
 void devuelve(int cpu) {
     quedate_en(cpu);
     for (int i = 0; i < tandas * vueltas; i++) {
-        espera<con_pausa>(1);
+        espera<que>(1);
         turno.store(0, std::memory_order_release);
     }
 }
 // endregion
 
-template <bool con_pausa>
+template <Con que>
 void saca(int cpu, double& mejor) {
     quedate_en(cpu);
     for (int t = 0; t < tandas; t++) {
         auto antes = reloj::now();
         for (int i = 0; i < vueltas; i++) {
             turno.store(1, std::memory_order_release);
-            espera<con_pausa>(0);
+            espera<que>(0);
         }
         nanosegundos tarda = reloj::now() - antes;
         mejor = std::min(mejor, tarda.count() / vueltas);
     }
 }
 
-template <bool con_pausa>
+template <Con que>
 double mide(int una, int otra) {
     double mejor = 1e9;
     {
-        std::jthread a{devuelve<con_pausa>, otra};
-        std::jthread b{saca<con_pausa>, una, std::ref(mejor)};
+        std::jthread a{devuelve<que>, otra};
+        std::jthread b{saca<que>, una, std::ref(mejor)};
     }
     return mejor;
 }
 
+void fila(const char* donde, int una, int otra) {
+    std::println("{:26} {:6.0f} ns {:6.0f} ns {:6.0f} ns", donde,
+                 mide<Con::nada>(una, otra), mide<Con::pausa>(una, otra),
+                 mide<Con::sumas>(una, otra));
+}
+
 int main() {
-    std::println("                         sin pausa  con pausa");
-    std::println("dos del mismo núcleo     {:6.0f} ns  {:6.0f} ns",
-                 mide<false>(2, 10), mide<true>(2, 10));
-    std::println("dos de núcleos distintos {:6.0f} ns  {:6.0f} ns",
-                 mide<false>(2, 4), mide<true>(2, 4));
+    std::println("{:26} {:>9} {:>9} {:>9}", "", "sin nada", "pausa",
+                 "60 sumas");
+    fila("dos del mismo núcleo", 2, 10);
+    fila("dos de núcleos distintos", 2, 4);
 }

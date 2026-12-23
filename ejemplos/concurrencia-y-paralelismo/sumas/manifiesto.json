@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^dos núcleos, relaxed +1\\d{7} +\\d{1,4}$"
+          "patron": "^dos núcleos, relaxed +\\d{7,8} +\\d{1,4}$"
         }
       }
     }

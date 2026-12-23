@@ -18,7 +18,7 @@ static bool antes(const Texto& t, Giro a, Giro b) {
 }
 // endregion
 
-void preparar(const Texto& t, std::vector<Giro>& giros) {
+void ordenar(const Texto& t, std::vector<Giro>& giros) {
     std::ranges::make_heap(
         giros, [&](Giro a, Giro b) { return antes(t, b, a); });
 }

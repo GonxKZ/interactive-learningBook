@@ -6,7 +6,8 @@
     "con-ciclo.txt",
     "partido.txt",
     "juego.txt",
-    "juego-partido.txt"
+    "juego-partido.txt",
+    "juego-lienzo.txt"
   ],
   "pasos": [
     {
@@ -46,6 +47,17 @@
       "id": "juego-partido",
       "titulo": "El juego con el registro partido",
       "orden": "python3 niveles.py juego-partido.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nivel 3"
+        }
+      }
+    },
+    {
+      "id": "juego-lienzo",
+      "titulo": "El juego con la ventana partida",
+      "orden": "python3 niveles.py juego-lienzo.txt",
       "espera": {
         "clase": "exito",
         "salida": {

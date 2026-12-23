@@ -1,8 +1,8 @@
 {
   "id": "dividir-un-sistema/kwic",
-  "huella": "3eb93d7187232ae52fac05ad34303d5c4ec3f04fbd20b57479f44366b0df8c86",
+  "huella": "f66eb0144bcb4a2d11ac66cce26279ba69f9fc696704617fef4ec496088fb26b",
   "huellas": {
-    "manifiesto": "1ef6e8a8f21f3c27a6c43a3a3386b9ac184644eafe01704092d548c843aaf0fd",
+    "manifiesto": "a40a95a8694640775dcc758c4fb7e3f1b9327f206ffe495f1e1c743a2326d853",
     "archivos": [
       {
         "nombre": "titulos.txt",
@@ -38,7 +38,7 @@
       },
       {
         "nombre": "decisiones/lineas.cpp",
-        "huella": "0e9c9d805aaad54ffdbbd66b2543138582fe60bdd987c9c39ba50b4b23704e24"
+        "huella": "cb51c15b7e93052af9a36359f3f8b62623148713f1d910eda19add5657077f6e"
       },
       {
         "nombre": "decisiones/giros.hpp",
@@ -134,15 +134,11 @@
       },
       {
         "nombre": "cambios/orden/pasos/comun.hpp",
-        "huella": "cbb96b9b9f2b1bbea4f1801134fde595c22dd8fbf1f7cc6a329e1f5ab885e89f"
+        "huella": "12d96eb514a6d80b3f87852bb8aa3eae6f9aff3257315fa873db765879c5fe4a"
       },
       {
         "nombre": "cambios/orden/pasos/orden.cpp",
-        "huella": "594b754df8c30f00a0b279e79181eac85d43b05c2bd32d40255bf2bee3482f1e"
-      },
-      {
-        "nombre": "cambios/orden/pasos/principal.cpp",
-        "huella": "ca495162af98a5d87f90aa610fee23f16d02a4e461cbf675c7c6862f8894030f"
+        "huella": "9158c1497510a21747d546647fd00ccf5a7248daf8fb1c5752b85f2bf09cb1ee"
       },
       {
         "nombre": "cambios/orden/pasos/salida.cpp",
@@ -155,6 +151,14 @@
       {
         "nombre": "cambios/orden/decisiones/orden.hpp",
         "huella": "759e6ee687972a9693820242f92711b0b58fbcc59361fcfea9f927f28897b0e8"
+      },
+      {
+        "nombre": "cambios/casillas/decisiones/lineas.cpp",
+        "huella": "a9fb51202a54e49b857fb2c49f666f97f8191c069cba5f1f573d3d60fe348d0f"
+      },
+      {
+        "nombre": "cambios/casillas/decisiones/lineas.hpp",
+        "huella": "d4db4a456e41889760fdd785227dd3d2afb3ee0042a2026c5c974bf720892b98"
       },
       {
         "nombre": "cambios/vacias/decisiones/giros.cpp",
@@ -178,11 +182,11 @@
       },
       {
         "nombre": "llamadas.py",
-        "huella": "8da598d6863117cf6fd1dc2af9d3a7c9d12481d9ac9ce37eaffcd12087b4ab0b"
+        "huella": "b713f427ac343de5ac682b5941c0e30d4f77f26d8b212af5a1686a507afdcff6"
       },
       {
         "nombre": "precio.sh",
-        "huella": "fcae0d638cbba6a0968e00e5272cffe51be317e937e245b58a2c85216ba8fed0"
+        "huella": "8a4325b8d3309b71cc2191443cfbd25465179226b7c6d6f25a57daec448fefc3"
       },
       {
         "nombre": "vacias.sh",
@@ -190,7 +194,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:49:58.515Z",
+  "ejecutado": "2026-12-23T05:25:40.314Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -211,7 +215,7 @@
       "orden": "bash comparar.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "              por pasos          por decisiones\ncambio    archivos  líneas     archivos  líneas\nentrada      1        1          1        1\nletras       4        9          2        9\ngiros        4       16          2       10\norden        4       18          2       12\n",
+      "salida": "              por pasos          por decisiones\ncambio    archivos  líneas     archivos  líneas\nentrada      1        1          1        1\nletras       4        9          2        9\ngiros        4       16          2       10\norden        3       15          2       12\n",
       "errores": ""
     },
     {
@@ -219,7 +223,7 @@
       "orden": "bash precio.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                            instrucciones    llamadas\npor pasos                    14,8 millones           0\npor decisiones               19,6 millones      368614\npor decisiones, con -flto    17,4 millones       84082\n",
+      "salida": "                           instrucciones    llamadas\npor pasos                  12,9 millones           0\npor decisiones             17,7 millones      368614\n  y con -flto              15,5 millones       84082\ncon una casilla de más    16,4 millones      368614\n  y con -flto              14,4 millones       84082\n",
       "errores": ""
     },
     {

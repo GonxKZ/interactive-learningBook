@@ -15,9 +15,11 @@ int Lineas::palabras(int linea) const {
     return fin - primeras[linea];
 }
 
+// region: palabra
 std::string_view Lineas::palabra(int linea, int i) const {
     int p = primeras[linea] + i;
     bool ultima = p + 1 == std::ssize(principios);
     int fin = ultima ? letras.size() : principios[p + 1];
     return {letras.data() + principios[p], letras.data() + fin};
 }
+// endregion

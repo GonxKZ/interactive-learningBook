@@ -1,13 +1,31 @@
 {
   "id": "dividir-un-sistema/banderas",
   "titulo": "A cuántos estados llega un botón",
-  "archivos": ["banderas.py"],
+  "archivos": [
+    "banderas.py"
+  ],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Buscar todos los estados",
       "orden": "python3 banderas.py",
-      "espera": { "clase": "exito", "salida": { "contiene": "con un estado: 4" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con un estado: 4"
+        }
+      }
+    },
+    {
+      "id": "tarde",
+      "titulo": "Buscar una respuesta vieja que pase por buena",
+      "orden": "python3 banderas.py tarde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pulsar, cancelar, pulsar, llega la 1"
+        }
+      }
     }
   ],
   "determinista": true

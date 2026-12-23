@@ -1,4 +1,5 @@
 """Un botón que descarga un archivo, con cuatro banderas o con un estado."""
+import sys
 
 # region: banderas
 def con_banderas(estado, suceso):
@@ -28,6 +29,15 @@ SIGUIENTE = {
 
 def con_un_estado(estado, suceso):
     return SIGUIENTE.get((estado, suceso), estado)
+# endregion
+
+
+# region: numero
+def con_numero(estado, suceso, de_cual, ultima):
+    """Solo se hace caso a la respuesta de la última petición."""
+    if suceso in ("llega", "falla") and de_cual != ultima:
+        return estado
+    return con_un_estado(estado, suceso)
 # endregion
 
 
@@ -74,7 +84,36 @@ def contar(titulo, como, nombre):
         print(f"  {nombre(estado):38}{', '.join(camino)}".rstrip())
 
 
-banderas = alcanzar((False,) * 4, con_banderas, lambda e: e[0])
-contar("con cuatro banderas", banderas, en_palabras)
-uno = alcanzar("quieto", con_un_estado, lambda e: e == "cargando")
-contar("con un estado", uno, str)
+# region: viejas
+def respuesta_vieja(paso):
+    """Cómo se llega a «listo» con la respuesta de otra petición."""
+    pendientes = [("quieto", 0, (), ())]
+    for estado, ultima, en_camino, camino in pendientes:
+        if len(camino) == 6:
+            return "ninguna"
+        if estado == "cargando":
+            nuevo, hecho = paso(estado, "cancelar", None, ultima), ("cancelar",)
+            pendientes.append((nuevo, ultima, en_camino, camino + hecho))
+        else:
+            otra = ultima + 1
+            pendientes.append((paso(estado, "pulsar", None, otra), otra,
+                               en_camino + (otra,), camino + ("pulsar",)))
+        for cual in en_camino:
+            nuevo = paso(estado, "llega", cual, ultima)
+            hecho = camino + (f"llega la {cual}",)
+            if nuevo == "listo" and estado == "cargando" and cual != ultima:
+                return ", ".join(hecho)
+            quedan = tuple(c for c in en_camino if c != cual)
+            pendientes.append((nuevo, ultima, quedan, hecho))
+# endregion
+
+
+if sys.argv[1:] == ["tarde"]:
+    sin_numero = respuesta_vieja(lambda e, s, *_: con_un_estado(e, s))
+    print(f"sin número    {sin_numero}")
+    print(f"con número    {respuesta_vieja(con_numero)}")
+else:
+    banderas = alcanzar((False,) * 4, con_banderas, lambda e: e[0])
+    contar("con cuatro banderas", banderas, en_palabras)
+    uno = alcanzar("quieto", con_un_estado, lambda e: e == "cargando")
+    contar("con un estado", uno, str)

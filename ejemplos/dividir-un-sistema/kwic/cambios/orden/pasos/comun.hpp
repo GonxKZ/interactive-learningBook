@@ -19,7 +19,7 @@ struct Giro {
 // region: pasos
 void leer(std::istream& de, Texto& t);
 void girar(const Texto& t, std::vector<Giro>& giros);
-void preparar(const Texto& t, std::vector<Giro>& giros);
+void ordenar(const Texto& t, std::vector<Giro>& giros);
 Giro sacar(const Texto& t, std::vector<Giro>& giros);  // el siguiente
 void escribir(const Texto& t, std::vector<Giro>& giros);
 // endregion

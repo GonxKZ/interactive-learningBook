@@ -1,12 +1,12 @@
 {
   "id": "relojes-logicos/difusion",
-  "huella": "7c3238582999b155967e13c33697191d774fd21acb56729c73db233ff2bde21b",
+  "huella": "0bc68e1fc7d82f152ddd6bf645ab6ace65af363e77920664870e465cfca61bf2",
   "huellas": {
     "manifiesto": "4f526d09824ae5b7cc5bf0d352ab6eaf525dcc300b91341d1b9cdc359870aa0d",
     "archivos": [
       {
         "nombre": "con_marcas.py",
-        "huella": "40076ce943933f4ed2b31b07978113e9ef0133ccd42b9bc2cb0efba8058da5e9"
+        "huella": "5774779323f7ccbd4542eb05d693fbf3d2d2ca5e46d3bec158072031738e1901"
       },
       {
         "nombre": "difusion.py",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:32:10.974Z",
+  "ejecutado": "2026-12-23T05:56:49.880Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -38,7 +38,7 @@
       "orden": "python3 con_marcas.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "3 de bea   respuesta  entrega -\n4 de caro  sigo aquí  entrega -\n1 de ana   pregunta   entrega pregunta\n4 de ana   errata     entrega respuesta\n6 de caro  sigo aquí  entrega -\n5 de bea   sigo aquí  entrega errata\n",
+      "salida": "3 de bea   respuesta  entrega -\n5 de caro  sigo-caro  entrega -\n1 de ana   pregunta   entrega pregunta\n2 de ana   errata     entrega errata\n5 de ana   sigo-ana   entrega respuesta\n",
       "errores": ""
     }
   ]

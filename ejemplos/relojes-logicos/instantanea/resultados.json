@@ -1,8 +1,8 @@
 {
   "id": "relojes-logicos/instantanea",
-  "huella": "894311358806327fe9438f769319510304b03ee7bb4663eebe654f09527c532b",
+  "huella": "4431ea5d98a0c3bd138ec4a678a4e1b34dd7da580d451ee661d87f282bf57fe4",
   "huellas": {
-    "manifiesto": "d16157dfe9880f185c54ee4a9fc1db9e6aa43a443e4232fdd13cd3fedcb1eb72",
+    "manifiesto": "768dd11d02bc7996c680108247f10ecbc7202670df12b6ca651cb5fea53e86d3",
     "archivos": [
       {
         "nombre": "banco.py",
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "desorden.py",
-        "huella": "ab4d67ff6e0bae963f4309b8775277cf203706ab58190fec17423a9c73a6b9a2"
+        "huella": "362fc9aba8958198a214fb3402dbb44e945c00c77bd2be1d46bc16da0886f88f"
       },
       {
         "nombre": "fantasma.py",
@@ -26,15 +26,19 @@
       },
       {
         "nombre": "nunca.py",
-        "huella": "2201e35646cfda557d106a789bdcc1599678a0978fec2b7f3e65d9b65ac926e0"
+        "huella": "2c5d711b3118830ee558d3e521af64985d52a73b68bc38002f180f48fb4a7888"
       },
       {
         "nombre": "preguntar.py",
         "huella": "b50d73fc8f84d9ddf1a93eabd9b961879935a7747a431369d63bee87e0338981"
+      },
+      {
+        "nombre": "tarde.py",
+        "huella": "2ef55ea29c01e2bde6679f8d58001d8ae760ac631528e17e4e5e27a590fa1253"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:32:44.861Z",
+  "ejecutado": "2026-12-23T05:57:31.666Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -70,7 +74,7 @@
       "orden": "python3 desorden.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "canales en orden     0 mal de 162242930\ncanales en desorden  0 mal de 1160157600\n",
+      "salida": "canales en orden                       0 mal de 162242930\ncanales en desorden                    0 mal de 1160157600\n  y si solo avisa el marcador  130788000 mal de 972972000\n",
       "errores": ""
     }
   ]

@@ -60,7 +60,9 @@ ejemplo = None
 for camino in caminos(inicial(PLANES)):
     vistos, suya = [global_de(e) for e in camino], foto(camino[-1])
     empieza = next(i for i, e in enumerate(camino) if e[0][0].anotado)
-    assert se_llega(vistos[empieza], suya) and se_llega(suya, vistos[-1])
+    acaba = next(i for i, e in enumerate(camino)
+                 if banco.total(e[0]) is not None)
+    assert se_llega(vistos[empieza], suya) and se_llega(suya, vistos[acaba])
     sale[suya in vistos] += 1
     if suya not in vistos and ejemplo is None:
         ejemplo = vistos, suya

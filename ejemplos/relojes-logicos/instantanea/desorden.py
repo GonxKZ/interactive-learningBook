@@ -70,6 +70,11 @@ def total(sucursales):
 
 if __name__ == "__main__":
     import desorden
-    for titulo, en_orden in (("en orden", True), ("en desorden", False)):
-        mezclas, mal = contar(desorden, en_orden)
-        print(f"canales {titulo:12} {mal} mal de {mezclas}")
+    import tarde
+    for titulo, reglas, en_orden in (
+        ("canales en orden", desorden, True),
+        ("canales en desorden", desorden, False),
+        ("  y si solo avisa el marcador", tarde, False),
+    ):
+        mezclas, mal = contar(reglas, en_orden)
+        print(f"{titulo:30}{mal:10} mal de {mezclas}")

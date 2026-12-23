@@ -1,0 +1,69 @@
+{
+  "id": "swisstables/suiza",
+  "huella": "19f5492f5ff259f60c6b630185c60e1960ecc18d6541a67771ae64b53fb368ea",
+  "huellas": {
+    "manifiesto": "157177de06437468b2bf4f3f906186c6c8c94be5081dd1222102977a1fca3337",
+    "archivos": [
+      {
+        "nombre": "suiza.hpp",
+        "huella": "91f926cf8de9a0025cbf362c7d4af60a1143f8b492ed133423cfee61eaf921c1"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "4e641af23e7d47426416432cd2b2a1adaff363c65d944840d2eae4553af374f3"
+      },
+      {
+        "nombre": "borrar.cpp",
+        "huella": "f3ae93abd071d51496d072e44f81012c7403daa118096bb6dce95c3399551eee"
+      },
+      {
+        "nombre": "bits.cpp",
+        "huella": "c8636447e6c7fb3ae9bf3c83a8f32484874b09cb54dd8b32a2a7ad132a9c9950"
+      },
+      {
+        "nombre": "punteros.cpp",
+        "huella": "6e1855feefd806478b16224c590799d0e346cb3ab9a203c24f075cdd29740950"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:44:38.445Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                      si está                si no está        grupos\ncarga             claves    grupos       claves    grupos      llenos\n0.4375 lineal       1.39         -         1.08         -\n0.4375 suiza        1.03      1.00         0.06      1.00       0.3 %\n0.7500 lineal       2.50         -         7.52         -\n0.7500 suiza        1.05      1.03         0.12      1.26      18.6 %\n0.8750 lineal       4.51         -        31.74         -\n0.8750 suiza        1.07      1.11         0.24      2.12      47.2 %\n",
+      "errores": ""
+    },
+    {
+      "id": "borrar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 borrar.cpp -o borrar && ./borrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cien mil relevos en 65536 casillas\ncarga     borrados con lápida   veces rehecha   grupos por fallo\n0.4375                 3.9 %              0               1.05\n0.6250                33.0 %              0               1.85\n0.7500                52.8 %              2               1.29\n0.8125                55.1 %              5               2.02\n",
+      "errores": ""
+    },
+    {
+      "id": "bits",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 bits.cpp -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3072 claves en 4096 casillas           si está            si no está\n                                    claves  grupos       claves  grupos\ntodos los bits mezclados              1.04    1.01         0.09    1.09\nH2 siempre 0                          6.85    1.01        13.23    1.09\nH1 siempre 0                         12.71   96.50        24.09  193.00\nla clave tal cual, 1, 2, 3…         2.06   12.96         2.03   17.21\nla clave tal cual, de 128 en 128      6.50    1.00        12.00    1.00\n",
+      "errores": ""
+    },
+    {
+      "id": "punteros",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 punteros.cpp -o punteros && ./punteros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tabla plana: el 49 se ha mudado\ntabla con nodos: el 49 sigue en su sitio\n",
+      "errores": ""
+    }
+  ]
+}

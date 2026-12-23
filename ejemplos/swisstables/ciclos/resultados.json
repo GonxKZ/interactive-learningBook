@@ -1,0 +1,69 @@
+{
+  "id": "swisstables/ciclos",
+  "huella": "ee72a0134508c6d78cc35a73871c0794c86d5620276cfe10744cf209f9d80efa",
+  "huellas": {
+    "manifiesto": "4f0c5123be20c970946161527c55d92099b712995f79661203e326fb6ccbaba2",
+    "archivos": [
+      {
+        "nombre": "suiza.hpp",
+        "huella": "91f926cf8de9a0025cbf362c7d4af60a1143f8b492ed133423cfee61eaf921c1"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "c1eceb64f98067819d20d15ed9a54a272e6ca9ec632fc5853fccda6f938adb06"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "medir.rs",
+        "huella": "79d4ed5f1247dba72bfdae79b26e2928346b864f313831f6b5a39b97951bc2a4"
+      },
+      {
+        "nombre": "resumen.awk",
+        "huella": "6a87942ad357cf313185fcc7db05fa9f0098f56aa6099157a5cdb0753420506c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:45:30.228Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.88
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir | tee medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 7 nada 19.1 19.2\n1 7 unordered_map 262.0 195.4\n1 7 lineal 96.6 113.9\n1 7 suiza 106.8 64.9\n1 14 nada 18.4 19.2\n1 14 unordered_map 493.4 273.0\n1 14 lineal 125.0 194.6\n1 14 suiza 145.0 139.4\n64 7 nada 18.7 18.6\n64 7 unordered_map 1268.6 1360.8\n64 7 lineal 370.4 421.5\n64 7 suiza 1104.9 350.8\n64 14 nada 20.7 19.9\n64 14 unordered_map 1141.3 1169.4\n64 14 lineal 458.8 568.3\n64 14 suiza 623.7 344.4\n1 7 nada 20.3 19.1\n1 7 unordered_map 311.6 199.2\n1 7 lineal 88.7 99.8\n1 7 suiza 114.8 67.5\n1 14 nada 19.8 19.5\n1 14 unordered_map 484.4 443.9\n1 14 lineal 121.6 176.6\n1 14 suiza 138.0 128.4\n64 7 nada 19.6 19.5\n64 7 unordered_map 1241.1 967.2\n64 7 lineal 412.6 473.7\n64 7 suiza 819.2 290.2\n64 14 nada 19.2 19.0\n64 14 unordered_map 1295.6 1170.7\n64 14 lineal 516.5 689.9\n64 14 suiza 808.0 420.7\n1 7 nada 19.2 19.3\n1 7 unordered_map 270.0 203.8\n1 7 lineal 88.8 117.4\n1 7 suiza 97.1 68.3\n1 14 nada 20.2 20.1\n1 14 unordered_map 339.2 366.8\n1 14 lineal 100.1 169.5\n1 14 suiza 130.1 125.8\n64 7 nada 20.5 19.6\n64 7 unordered_map 994.1 881.6\n64 7 lineal 376.8 382.4\n64 7 suiza 748.0 273.6\n64 14 nada 19.5 20.3\n64 14 unordered_map 1334.5 954.0\n64 14 lineal 403.0 620.8\n64 14 suiza 716.4 290.2\n1 7 nada 22.3 19.2\n1 7 unordered_map 209.0 179.8\n1 7 lineal 82.2 104.8\n1 7 suiza 103.4 69.8\n1 14 nada 19.9 20.7\n1 14 unordered_map 289.4 271.7\n1 14 lineal 112.6 172.5\n1 14 suiza 106.2 123.9\n64 7 nada 19.8 19.3\n64 7 unordered_map 1050.6 810.1\n64 7 lineal 390.8 376.7\n64 7 suiza 461.0 190.8\n64 14 nada 18.7 19.8\n64 14 unordered_map 1018.1 793.9\n64 14 lineal 457.9 592.9\n64 14 suiza 572.8 274.2\n1 7 nada 18.0 18.0\n1 7 unordered_map 157.3 158.1\n1 7 lineal 67.6 118.1\n1 7 suiza 107.6 60.3\n1 14 nada 19.4 18.0\n1 14 unordered_map 253.6 273.6\n1 14 lineal 119.3 179.7\n1 14 suiza 128.4 111.7\n64 7 nada 18.0 18.0\n64 7 unordered_map 942.4 780.3\n64 7 lineal 373.7 369.2\n64 7 suiza 508.0 167.9\n64 14 nada 18.8 19.0\n64 14 unordered_map 1086.5 757.4\n64 14 lineal 454.4 551.3\n64 14 suiza 700.9 298.0\n1 7 nada 19.9 19.0\n1 7 unordered_map 241.3 197.8\n1 7 lineal 74.8 120.2\n1 7 suiza 85.9 62.8\n1 14 nada 18.9 18.0\n1 14 unordered_map 209.7 264.5\n1 14 lineal 121.7 142.0\n1 14 suiza 97.4 120.8\n64 7 nada 18.0 18.9\n64 7 unordered_map 956.4 857.7\n64 7 lineal 388.7 443.4\n64 7 suiza 611.6 260.2\n64 14 nada 20.4 19.2\n64 14 unordered_map 1346.6 940.0\n64 14 lineal 482.1 738.7\n64 14 suiza 775.2 337.5\n1 7 nada 18.9 19.9\n1 7 unordered_map 210.3 196.8\n1 7 lineal 86.1 102.4\n1 7 suiza 109.6 72.5\n1 14 nada 20.8 19.8\n1 14 unordered_map 298.9 245.8\n1 14 lineal 109.8 175.2\n1 14 suiza 121.7 127.2\n64 7 nada 20.3 19.6\n64 7 unordered_map 1106.6 909.5\n64 7 lineal 410.0 362.9\n64 7 suiza 613.9 301.5\n64 14 nada 18.6 19.1\n64 14 unordered_map 1388.7 1057.2\n64 14 lineal 391.1 720.4\n64 14 suiza 649.2 286.5\n1 7 nada 20.7 19.7\n1 7 unordered_map 241.5 189.9\n1 7 lineal 92.8 110.5\n1 7 suiza 113.3 71.9\n1 14 nada 19.9 19.8\n1 14 unordered_map 699.1 421.8\n1 14 lineal 111.5 186.4\n1 14 suiza 137.2 128.5\n64 7 nada 20.5 19.4\n64 7 unordered_map 1125.0 911.0\n64 7 lineal 408.5 417.2\n64 7 suiza 595.3 242.1\n64 14 nada 20.7 19.5\n64 14 unordered_map 1218.3 971.9\n64 14 lineal 477.8 664.6\n64 14 suiza 703.2 281.4\n1 7 nada 19.8 19.6\n1 7 unordered_map 222.2 197.1\n1 7 lineal 85.6 112.5\n1 7 suiza 112.3 70.4\n1 14 nada 19.8 20.7\n1 14 unordered_map 299.5 287.2\n1 14 lineal 112.2 174.2\n1 14 suiza 128.9 126.9\n64 7 nada 18.9 18.8\n64 7 unordered_map 1007.5 882.4\n64 7 lineal 357.2 361.4\n64 7 suiza 578.4 212.5\n64 14 nada 20.1 20.0\n64 14 unordered_map 1075.0 857.2\n64 14 lineal 463.2 615.6\n64 14 suiza 508.9 277.7\n1 7 nada 18.0 18.9\n1 7 unordered_map 183.9 178.2\n1 7 lineal 74.9 94.1\n1 7 suiza 85.9 67.1\n1 14 nada 20.3 18.1\n1 14 unordered_map 228.4 239.4\n1 14 lineal 123.0 195.2\n1 14 suiza 135.5 138.6\n64 7 nada 18.0 19.2\n64 7 unordered_map 996.2 845.5\n64 7 lineal 447.6 441.1\n64 7 suiza 669.0 291.5\n64 14 nada 20.2 20.0\n64 14 unordered_map 1124.9 934.4\n64 14 lineal 398.9 698.3\n64 14 suiza 594.8 264.2\n1 7 nada 19.9 19.9\n1 7 unordered_map 209.6 189.6\n1 7 lineal 87.2 110.5\n1 7 suiza 110.1 73.4\n1 14 nada 20.0 20.9\n1 14 unordered_map 399.8 336.2\n1 14 lineal 114.1 173.7\n1 14 suiza 129.2 129.4\n64 7 nada 19.9 20.5\n64 7 unordered_map 1074.9 878.8\n64 7 lineal 343.9 345.3\n64 7 suiza 556.1 196.1\n64 14 nada 19.2 18.8\n64 14 unordered_map 1109.1 752.5\n64 14 lineal 431.2 599.1\n64 14 suiza 686.5 290.6\n1 7 nada 20.8 19.5\n1 7 unordered_map 269.9 186.2\n1 7 lineal 89.4 106.5\n1 7 suiza 116.3 67.6\n1 14 nada 19.8 19.6\n1 14 unordered_map 309.3 288.0\n1 14 lineal 109.6 176.7\n1 14 suiza 131.1 125.3\n64 7 nada 20.7 19.7\n64 7 unordered_map 1013.6 859.1\n64 7 lineal 325.8 349.7\n64 7 suiza 587.3 264.5\n64 14 nada 20.0 20.7\n64 14 unordered_map 1108.4 796.9\n64 14 lineal 412.6 640.7\n64 14 suiza 679.4 272.0\n1 7 nada 19.5 18.6\n1 7 unordered_map 207.6 181.8\n1 7 lineal 88.0 111.6\n1 7 suiza 112.4 67.9\n1 14 nada 19.8 19.7\n1 14 unordered_map 319.5 270.6\n1 14 lineal 119.3 192.5\n1 14 suiza 138.9 126.0\n64 7 nada 20.0 21.0\n64 7 unordered_map 1075.3 769.5\n64 7 lineal 341.1 367.4\n64 7 suiza 591.2 307.3\n64 14 nada 19.3 19.5\n64 14 unordered_map 1186.4 910.5\n64 14 lineal 344.1 562.5\n64 14 suiza 595.8 245.8\n1 7 nada 20.1 21.1\n1 7 unordered_map 206.8 190.6\n1 7 lineal 90.4 104.7\n1 7 suiza 114.5 70.0\n1 14 nada 19.5 19.7\n1 14 unordered_map 365.9 338.4\n1 14 lineal 114.6 178.1\n1 14 suiza 126.1 124.1\n64 7 nada 19.6 20.6\n64 7 unordered_map 903.3 780.5\n64 7 lineal 297.1 330.6\n64 7 suiza 545.8 301.4\n64 14 nada 19.8 20.7\n64 14 unordered_map 1262.1 780.7\n64 14 lineal 462.8 537.3\n64 14 suiza 614.6 295.0\n1 7 nada 21.3 20.2\n1 7 unordered_map 178.0 151.4\n1 7 lineal 68.9 118.8\n1 7 suiza 83.6 62.9\n1 14 nada 18.0 18.0\n1 14 unordered_map 200.6 239.9\n1 14 lineal 111.1 173.9\n1 14 suiza 123.3 120.7\n64 7 nada 19.5 19.5\n64 7 unordered_map 1056.6 797.6\n64 7 lineal 359.3 403.4\n64 7 suiza 724.1 232.9\n64 14 nada 19.4 19.4\n64 14 unordered_map 1089.0 826.0\n64 14 lineal 461.3 535.8\n64 14 suiza 670.8 359.4\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 -O medir.rs -o medir-rust && ./medir-rust | tee medidas-rust.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 7 rust 109.9 56.9\n1 7 rust-con-semilla 143.5 93.2\n1 14 rust 113.6 94.7\n1 14 rust-con-semilla 161.4 140.8\n64 7 rust 593.3 262.9\n64 7 rust-con-semilla 689.8 309.5\n64 14 rust 615.7 292.7\n64 14 rust-con-semilla 742.7 452.3\n1 7 rust 134.5 57.7\n1 7 rust-con-semilla 148.7 92.1\n1 14 rust 114.3 98.0\n1 14 rust-con-semilla 168.1 125.1\n64 7 rust 679.9 329.1\n64 7 rust-con-semilla 840.4 362.1\n64 14 rust 667.3 392.6\n64 14 rust-con-semilla 708.8 417.5\n1 7 rust 115.7 59.2\n1 7 rust-con-semilla 146.8 79.5\n1 14 rust 120.4 105.7\n1 14 rust-con-semilla 203.8 163.6\n64 7 rust 770.0 326.6\n64 7 rust-con-semilla 695.3 383.7\n64 14 rust 728.1 424.5\n64 14 rust-con-semilla 798.7 433.7\n1 7 rust 134.2 60.0\n1 7 rust-con-semilla 197.8 91.8\n1 14 rust 145.8 111.5\n1 14 rust-con-semilla 196.9 151.3\n64 7 rust 706.6 305.8\n64 7 rust-con-semilla 766.0 359.4\n64 14 rust 720.4 332.9\n64 14 rust-con-semilla 732.1 447.3\n1 7 rust 143.5 58.8\n1 7 rust-con-semilla 160.7 93.2\n1 14 rust 137.5 96.6\n1 14 rust-con-semilla 176.6 137.4\n64 7 rust 654.2 319.1\n64 7 rust-con-semilla 783.3 394.7\n64 14 rust 699.8 412.4\n64 14 rust-con-semilla 803.3 545.1\n1 7 rust 113.5 57.4\n1 7 rust-con-semilla 169.9 92.9\n1 14 rust 124.0 105.3\n1 14 rust-con-semilla 255.9 150.0\n64 7 rust 1038.3 346.7\n64 7 rust-con-semilla 825.8 534.8\n64 14 rust 800.5 447.7\n64 14 rust-con-semilla 776.4 476.3\n1 7 rust 120.2 57.9\n1 7 rust-con-semilla 160.0 86.6\n1 14 rust 130.8 114.5\n1 14 rust-con-semilla 233.6 159.4\n64 7 rust 766.7 309.9\n64 7 rust-con-semilla 783.7 386.5\n64 14 rust 763.2 424.9\n64 14 rust-con-semilla 718.5 475.9\n1 7 rust 134.8 58.3\n1 7 rust-con-semilla 167.2 95.5\n1 14 rust 132.3 111.8\n1 14 rust-con-semilla 209.0 147.0\n64 7 rust 701.2 326.9\n64 7 rust-con-semilla 696.0 366.3\n64 14 rust 719.4 361.2\n64 14 rust-con-semilla 732.2 425.0\n1 7 rust 131.0 58.3\n1 7 rust-con-semilla 177.4 92.1\n1 14 rust 132.4 121.0\n1 14 rust-con-semilla 204.7 154.0\n64 7 rust 677.2 327.7\n64 7 rust-con-semilla 752.7 339.9\n64 14 rust 746.4 307.3\n64 14 rust-con-semilla 712.6 459.5\n1 7 rust 109.4 57.8\n1 7 rust-con-semilla 151.6 93.0\n1 14 rust 135.5 108.4\n1 14 rust-con-semilla 171.7 143.7\n64 7 rust 615.5 285.4\n64 7 rust-con-semilla 735.1 314.7\n64 14 rust 579.7 347.3\n64 14 rust-con-semilla 777.9 434.8\n1 7 rust 130.4 62.5\n1 7 rust-con-semilla 141.2 99.0\n1 14 rust 125.6 107.2\n1 14 rust-con-semilla 183.4 154.5\n64 7 rust 705.1 301.5\n64 7 rust-con-semilla 727.5 329.2\n64 14 rust 691.9 337.2\n64 14 rust-con-semilla 679.7 414.5\n1 7 rust 111.7 58.0\n1 7 rust-con-semilla 165.7 79.4\n1 14 rust 124.7 101.5\n1 14 rust-con-semilla 175.4 146.4\n64 7 rust 666.3 218.3\n64 7 rust-con-semilla 724.4 311.4\n64 14 rust 643.0 366.3\n64 14 rust-con-semilla 745.6 428.3\n1 7 rust 151.4 74.4\n1 7 rust-con-semilla 137.6 97.2\n1 14 rust 128.5 104.9\n1 14 rust-con-semilla 210.7 150.9\n64 7 rust 737.2 339.4\n64 7 rust-con-semilla 695.9 385.4\n64 14 rust 787.9 417.5\n64 14 rust-con-semilla 803.8 446.8\n1 7 rust 102.1 51.8\n1 7 rust-con-semilla 167.4 82.7\n1 14 rust 104.5 120.9\n1 14 rust-con-semilla 142.1 113.3\n64 7 rust 642.9 286.1\n64 7 rust-con-semilla 771.0 437.1\n64 14 rust 791.4 432.5\n64 14 rust-con-semilla 732.2 439.6\n1 7 rust 123.5 60.4\n1 7 rust-con-semilla 189.3 103.4\n1 14 rust 135.3 116.0\n1 14 rust-con-semilla 207.5 181.2\n64 7 rust 652.7 328.5\n64 7 rust-con-semilla 730.7 295.2\n64 14 rust 619.6 386.8\n64 14 rust-con-semilla 649.2 369.2\n",
+      "errores": ""
+    },
+    {
+      "id": "resumen",
+      "orden": "awk -f resumen.awk medidas.txt medidas-rust.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casillas     carga                    si está  si no está\n   1 MiB   0.4375 nada                    18          18\n   1 MiB   0.4375 unordered_map          157         151\n   1 MiB   0.4375 lineal                  68          94\n   1 MiB   0.4375 suiza                   84          60\n   1 MiB   0.4375 rust                   102          52\n   1 MiB   0.4375 rust-con-semilla       138          79\n   1 MiB   0.8750 nada                    18          18\n   1 MiB   0.8750 unordered_map          201         239\n   1 MiB   0.8750 lineal                 100         142\n   1 MiB   0.8750 suiza                   97         112\n   1 MiB   0.8750 rust                   104          95\n   1 MiB   0.8750 rust-con-semilla       142         113\n  64 MiB   0.4375 nada                    18          18\n  64 MiB   0.4375 unordered_map          903         770\n  64 MiB   0.4375 lineal                 297         331\n  64 MiB   0.4375 suiza                  461         168\n  64 MiB   0.4375 rust                   593         218\n  64 MiB   0.4375 rust-con-semilla       690         295\n  64 MiB   0.8750 nada                    19          19\n  64 MiB   0.8750 unordered_map         1018         752\n  64 MiB   0.8750 lineal                 344         536\n  64 MiB   0.8750 suiza                  509         246\n  64 MiB   0.8750 rust                   580         293\n  64 MiB   0.8750 rust-con-semilla       649         369\n",
+      "errores": ""
+    }
+  ]
+}

@@ -450,7 +450,23 @@ const comoSeLeeEn = (clase: 'entero' | 'otro'): AjusteDeBytes => ({
 /** Los cuatro tamaños que hay: el último sitio en el que cabe un número depende de cuántos bytes tiene. */
 const TAMANOS = [1, 2, 4, 8] as const;
 
-const enQueSitio = (cual: 'x' | 'y', bytes: number): AjusteDeBytes => {
+const SIN_SIGNO = { 1: 'uint8_t', 2: 'uint16_t', 4: 'uint32_t', 8: 'uint64_t' } as const;
+
+function conTipoDeX(configuracion: ConfiguracionDeBytes, tipo: Tipo): ConfiguracionDeBytes {
+  const linea = laQueDeclara(configuracion);
+  if (linea === undefined) return configuracion;
+  const texto = literalEnC(tipo, linea.texto) === null ? '1' : linea.texto;
+  return conLinea(configuracion, linea, { ...linea, tipo, texto });
+}
+
+function conTipoDeY(configuracion: ConfiguracionDeBytes, tipo: Tipo): ConfiguracionDeBytes {
+  const linea = laQueLee(configuracion);
+  if (linea === undefined) return configuracion;
+  const como = esAMano(linea.como) && !esEnteroSinSigno(tipo) ? 'memcpy' : linea.como;
+  return conLinea(configuracion, linea, { ...linea, tipo, como });
+}
+
+const enQueSitio = (cual: 'x' | 'y', bytes: (typeof TAMANOS)[number]): AjusteDeBytes => {
   const suya = cual === 'x' ? laQueGuarda : laQueLee;
   const deQueTipo = (configuracion: ConfiguracionDeBytes): Tipo | undefined =>
     (cual === 'x' ? laQueDeclara : laQueLee)(configuracion)?.tipo;
@@ -466,8 +482,14 @@ const enQueSitio = (cual: 'x' | 'y', bytes: number): AjusteDeBytes => {
     },
     leer: (configuracion) => Math.min(suya(configuracion)?.en ?? 0, LARGO - bytes),
     poner: (configuracion, en) => {
-      const linea = suya(configuracion);
-      return linea === undefined ? configuracion : conLinea(configuracion, linea, { ...linea, en });
+      const tipo = deQueTipo(configuracion);
+      // El sitio es para un número de estos bytes: si el de ahora tiene otros, primero se cambia de tipo.
+      const cabe =
+        tipo !== undefined && bytesDe(tipo) === bytes
+          ? configuracion
+          : (cual === 'x' ? conTipoDeX : conTipoDeY)(configuracion, SIN_SIGNO[bytes]);
+      const linea = suya(cabe);
+      return linea === undefined ? cabe : conLinea(cabe, linea, { ...linea, en });
     },
   };
 };
@@ -506,10 +528,7 @@ const ajustes: readonly AjusteDeBytes[] = [
     leer: (configuracion) => laQueDeclara(configuracion)?.tipo ?? '',
     poner: (configuracion, valor) => {
       const linea = laQueDeclara(configuracion);
-      if (linea === undefined) return configuracion;
-      const tipo = tipoLeido(valor, linea.tipo);
-      const texto = literalEnC(tipo, linea.texto) === null ? '1' : linea.texto;
-      return conLinea(configuracion, linea, { ...linea, tipo, texto });
+      return linea === undefined ? configuracion : conTipoDeX(configuracion, tipoLeido(valor, linea.tipo));
     },
   },
   ...TAMANOS.map((bytes) => enQueSitio('x', bytes)),
@@ -521,10 +540,7 @@ const ajustes: readonly AjusteDeBytes[] = [
     leer: (configuracion) => laQueLee(configuracion)?.tipo ?? '',
     poner: (configuracion, valor) => {
       const linea = laQueLee(configuracion);
-      if (linea === undefined) return configuracion;
-      const tipo = tipoLeido(valor, linea.tipo);
-      const como = esAMano(linea.como) && !esEnteroSinSigno(tipo) ? 'memcpy' : linea.como;
-      return conLinea(configuracion, linea, { ...linea, tipo, como });
+      return linea === undefined ? configuracion : conTipoDeY(configuracion, tipoLeido(valor, linea.tipo));
     },
   },
   ...TAMANOS.map((bytes) => enQueSitio('y', bytes)),

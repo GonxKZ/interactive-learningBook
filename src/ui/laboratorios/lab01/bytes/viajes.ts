@@ -49,7 +49,14 @@ export function viajes({ sucesos, anterior }: PasoDado): readonly Viaje[] {
           que: enHex(byteDe(patron, peso)),
         }));
       }
-      default:
+      case 'desde-el-principio':
+      case 'linea-cambiada':
+      case 'orden-elegido':
+      case 'bit-cambiado':
+      case 'mirando':
+      case 'leida':
+      case 'norma':
+      case 'no-procede':
         return [];
     }
   });

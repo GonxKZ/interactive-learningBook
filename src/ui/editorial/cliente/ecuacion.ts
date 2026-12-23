@@ -46,6 +46,8 @@ class Ecuacion extends HTMLElement {
       if (button !== 0 || !(target instanceof Element) || target.closest(AGARRES) === null) return;
       // El gesto es de la fórmula: si no, el libro pasaría la hoja.
       evento.preventDefault();
+      // Con el ratón, sin capturarlo se perdería lo que se tire por fuera de la figura.
+      this.setPointerCapture(pointerId);
       this.#tiron = { empieza: evento, sigue: null, acaba: false };
       this.#traer();
     } else if (this.#tiron?.empieza.pointerId === pointerId && !this.#tiron.acaba) {

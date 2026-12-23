@@ -19,7 +19,7 @@
     font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
   }
-  .ec :is(p, ul, ol, li) {
+  .ec :where(p, ul, ol, li) {
     margin: 0;
     padding: 0;
     list-style: none;

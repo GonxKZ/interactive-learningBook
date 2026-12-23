@@ -1,0 +1,285 @@
+{
+  "id": "bajar-a-llvm/de-l",
+  "huella": "0344759ba242baefbedf11b39d2f6f6d9d2e3fa368e4176fcf0dea8d2e24c0fa",
+  "huellas": {
+    "manifiesto": "cb9cc9dd8d3d8b166200c8c3c89b6ffc517c6120d7f150d3df210f245622ac03",
+    "archivos": [
+      {
+        "nombre": "arbol.ts",
+        "huella": "75987c5fe64e0abee15feb3fc856c85ac1040da2e1ce1d6a9c82c954756d2819"
+      },
+      {
+        "nombre": "leer.ts",
+        "huella": "4bbb39695a33fd6f1e0c55f2c3a91aa36b2018d0d00a3343f9f5b5f02cde22f0"
+      },
+      {
+        "nombre": "fallo.ts",
+        "huella": "4d2c79f8d44628f6f89b1ec2becd0399caff7e56fa8011bf1857589f202f3a48"
+      },
+      {
+        "nombre": "emisor.ts",
+        "huella": "d48b995fa8a3a85f3a7837459d3d78506e97e34d9bf856330137a056c334dfc0"
+      },
+      {
+        "nombre": "emite.ts",
+        "huella": "7aaca8e6e838cbb729d4f94bd87e91b3473e5af2624bfcdbff592b926c9c7ad5"
+      },
+      {
+        "nombre": "preludio.ll",
+        "huella": "09c12cc9ce4f0c75bc73e12957e556216bafe0f7dcf9ccb793e02a3ce27dc9ee"
+      },
+      {
+        "nombre": "l_rt.c",
+        "huella": "22814c9164bb804b75f46521d4b203b5b7d7ca01f7a1516898df1d9346e1848c"
+      },
+      {
+        "nombre": "interprete.ts",
+        "huella": "75c86584d145df664dd03cb2da5ce7b5ad282d174dc1530e034464943328166b"
+      },
+      {
+        "nombre": "azar.ts",
+        "huella": "609757e730091068499c63767b847b6ee3195d5c003ac67338e32d73fb5dbcbb"
+      },
+      {
+        "nombre": "compara.ts",
+        "huella": "e99a815393cb6661d23291aea36612f8ec63aec7db6fa1896864583e75954e67"
+      },
+      {
+        "nombre": "nsw.diff",
+        "huella": "a145db140306cbddfe00e800bb2a791044b37a1e0be8e440a62498876a6bb994"
+      },
+      {
+        "nombre": "suma.l",
+        "huella": "0eb3920b4ac3b99152413c2a45f70b69864b268bbc80227696700955b5b5dc8f"
+      },
+      {
+        "nombre": "hola.l",
+        "huella": "0974f5bd01f0ae7f6efe0edc469bd5bff715b11dbdabaa5a369f4e0a6043a43d"
+      },
+      {
+        "nombre": "desborda.l",
+        "huella": "0ff452ad957e10665e4f85682f2bdfb14d65a6cc3358acf8ba2f9b8cbb67d445"
+      },
+      {
+        "nombre": "contador.l",
+        "huella": "45326adfdc5b5ce7af132eadc30ed140e2f60719e529b4f18fd346a8207b6904"
+      },
+      {
+        "nombre": "punto.l",
+        "huella": "4b0eea1380f8ce2095499b00da7d4923c9e1493fcf0c78c9e9c1f719769dfef9"
+      },
+      {
+        "nombre": "mil.l",
+        "huella": "ed29b79d3339ff96ca4a36d6657f7871f4219f04d4fa066c9a80c2a1904e7efd"
+      },
+      {
+        "nombre": "poco.l",
+        "huella": "ef48b509a5df9eb1812917b54fd019f4539c62bf44adf479af2d703d4f36bba7"
+      },
+      {
+        "nombre": "mayor.l",
+        "huella": "c7666a9492de86a7aa7d1783ca99a6f6e660d8496f410eab465108abcdf8a951"
+      },
+      {
+        "nombre": "junta.l",
+        "huella": "882b00a6fece60d0a57584b1f528f1474138ae77a24212db3b5f499a7a09cb9d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:35:36.192Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llc": "Ubuntu LLVM version 21.1.8",
+    "lli": "Ubuntu LLVM version 21.1.8",
+    "node": "v24.21.0",
+    "opt": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "cuadrado-ir",
+      "orden": "node emite.ts suma.l --solo cuadrado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i64 @f.cuadrado(ptr %l.entorno, i64 %llega.0) {\nl.entrada:\n  %n = alloca i64\n  store i64 %llega.0, ptr %n\n  %1 = load i64, ptr %n\n  %2 = load i64, ptr %n\n  %3 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %1, i64 %2)\n  %4 = extractvalue { i64, i1 } %3, 1\n  br i1 %4, label %falla.1, label %sigue.1\nsigue.1:\n  %5 = extractvalue { i64, i1 } %3, 0\n  ret i64 %5\nfalla.1:\n  call void @l_error(i32 1, i32 2, i32 16)\n  unreachable\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrados-ir",
+      "orden": "node emite.ts suma.l --solo cuadrados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i64 @f.cuadrados(ptr %l.entorno, i64 %llega.0) {\nl.entrada:\n  %n = alloca i64\n  %suma = alloca i64\n  %va.1 = alloca i64\n  %i = alloca i64\n  store i64 %llega.0, ptr %n\n  store i64 0, ptr %suma\n  %1 = load i64, ptr %n\n  store i64 0, ptr %va.1\n  br label %mira.1\nmira.1:\n  %2 = load i64, ptr %va.1\n  %3 = icmp slt i64 %2, %1\n  br i1 %3, label %vuelta.1, label %fin.1\nvuelta.1:\n  call void @l_gasta(i32 7, i32 5)\n  store i64 %2, ptr %i\n  %4 = load i64, ptr %suma\n  %5 = load i64, ptr %i\n  %6 = load i64, ptr %i\n  %7 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %5, i64 %6)\n  %8 = extractvalue { i64, i1 } %7, 1\n  br i1 %8, label %falla.2, label %sigue.2\nsigue.2:\n  %9 = extractvalue { i64, i1 } %7, 0\n  %10 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %4, i64 %9)\n  %11 = extractvalue { i64, i1 } %10, 1\n  br i1 %11, label %falla.3, label %sigue.3\nsigue.3:\n  %12 = extractvalue { i64, i1 } %10, 0\n  store i64 %12, ptr %suma\n  br label %paso.1\npaso.1:\n  %13 = load i64, ptr %va.1\n  %14 = add i64 %13, 1\n  store i64 %14, ptr %va.1\n  br label %mira.1\nfin.1:\n  %15 = load i64, ptr %suma\n  ret i64 %15\nfalla.2:\n  call void @l_error(i32 1, i32 8, i32 25)\n  unreachable\nfalla.3:\n  call void @l_error(i32 1, i32 8, i32 21)\n  unreachable\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrados-mem2reg",
+      "orden": "node emite.ts suma.l | opt -S -passes=mem2reg | sed -n '/@f.cuadrados(ptr/,/^}/p' | sed 's/ *; preds.*//' | sed '/^}/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i64 @f.cuadrados(ptr %l.entorno, i64 %llega.0) {\nl.entrada:\n  br label %mira.1\n\nmira.1:\n  %suma.0 = phi i64 [ 0, %l.entrada ], [ %6, %paso.1 ]\n  %va.1.0 = phi i64 [ 0, %l.entrada ], [ %7, %paso.1 ]\n  %0 = icmp slt i64 %va.1.0, %llega.0\n  br i1 %0, label %vuelta.1, label %fin.1\n\nvuelta.1:\n  call void @l_gasta(i32 7, i32 5)\n  %1 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %va.1.0, i64 %va.1.0)\n  %2 = extractvalue { i64, i1 } %1, 1\n  br i1 %2, label %falla.2, label %sigue.2\n\nsigue.2:\n  %3 = extractvalue { i64, i1 } %1, 0\n  %4 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %suma.0, i64 %3)\n  %5 = extractvalue { i64, i1 } %4, 1\n  br i1 %5, label %falla.3, label %sigue.3\n\nsigue.3:\n  %6 = extractvalue { i64, i1 } %4, 0\n  br label %paso.1\n\npaso.1:\n  %7 = add i64 %va.1.0, 1\n  br label %mira.1\n\nfin.1:\n  ret i64 %suma.0\n\nfalla.2:\n  call void @l_error(i32 1, i32 8, i32 25)\n  unreachable\n\nfalla.3:\n  call void @l_error(i32 1, i32 8, i32 21)\n  unreachable\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrados-o2",
+      "orden": "node emite.ts suma.l | opt -S -O2 | sed -n '/@f.cuadrados(ptr/,/^}/p' | sed 's/ *; preds.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i64 @f.cuadrados(ptr readnone captures(none) %l.entorno, i64 %llega.0) local_unnamed_addr {\nl.entrada:\n  %0 = icmp sgt i64 %llega.0, 0\n  br i1 %0, label %vuelta.1.preheader, label %fin.1\n\nvuelta.1.preheader:\n  %l_presupuesto.promoted = load i64, ptr @l_presupuesto, align 4\n  br label %vuelta.1\n\nvuelta.1:\n  %suma.010 = phi i64 [ %6, %sigue.3 ], [ 0, %vuelta.1.preheader ]\n  %va.1.09 = phi i64 [ %7, %sigue.3 ], [ 0, %vuelta.1.preheader ]\n  %menos.i78 = phi i64 [ %menos.i, %sigue.3 ], [ %l_presupuesto.promoted, %vuelta.1.preheader ]\n  %ninguna.i = icmp eq i64 %menos.i78, 0\n  br i1 %ninguna.i, label %agotado.i, label %l_gasta.exit\n\nagotado.i:\n  tail call void @l_error(i32 4, i32 7, i32 5)\n  unreachable\n\nl_gasta.exit:\n  %menos.i = add i64 %menos.i78, -1\n  store i64 %menos.i, ptr @l_presupuesto, align 4\n  %1 = tail call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %va.1.09, i64 %va.1.09)\n  %2 = extractvalue { i64, i1 } %1, 1\n  br i1 %2, label %falla.2, label %sigue.2\n\nsigue.2:\n  %3 = extractvalue { i64, i1 } %1, 0\n  %4 = tail call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %suma.010, i64 %3)\n  %5 = extractvalue { i64, i1 } %4, 1\n  br i1 %5, label %falla.3, label %sigue.3\n\nsigue.3:\n  %6 = extractvalue { i64, i1 } %4, 0\n  %7 = add nuw nsw i64 %va.1.09, 1\n  %8 = icmp slt i64 %7, %llega.0\n  br i1 %8, label %vuelta.1, label %fin.1\n\nfin.1:\n  %suma.0.lcssa = phi i64 [ 0, %l.entrada ], [ %6, %sigue.3 ]\n  ret i64 %suma.0.lcssa\n\nfalla.2:\n  tail call void @l_error(i32 1, i32 8, i32 25)\n  unreachable\n\nfalla.3:\n  tail call void @l_error(i32 1, i32 8, i32 21)\n  unreachable\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "mil-o2",
+      "orden": "node emite.ts mil.l | opt -S -O2 | sed -n '/@f.mil(ptr/,/^}/p' | sed 's/ *; preds.*//' | sed '/^}/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define noundef i64 @f.mil(ptr readnone captures(none) %l.entorno) local_unnamed_addr {\nl.entrada:\n  %l_presupuesto.promoted = load i64, ptr @l_presupuesto, align 4\n  br label %vuelta.1\n\nvuelta.1:\n  %suma.09 = phi i64 [ 0, %l.entrada ], [ %3, %sigue.3 ]\n  %va.1.08 = phi i64 [ 0, %l.entrada ], [ %4, %sigue.3 ]\n  %menos.i67 = phi i64 [ %l_presupuesto.promoted, %l.entrada ], [ %menos.i, %sigue.3 ]\n  %ninguna.i = icmp eq i64 %menos.i67, 0\n  br i1 %ninguna.i, label %agotado.i, label %l_gasta.exit\n\nagotado.i:\n  tail call void @l_error(i32 4, i32 3, i32 5)\n  unreachable\n\nl_gasta.exit:\n  %menos.i = add i64 %menos.i67, -1\n  store i64 %menos.i, ptr @l_presupuesto, align 4\n  %0 = mul nuw nsw i64 %va.1.08, %va.1.08\n  %1 = tail call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %suma.09, i64 %0)\n  %2 = extractvalue { i64, i1 } %1, 1\n  br i1 %2, label %falla.3, label %sigue.3\n\nsigue.3:\n  %3 = extractvalue { i64, i1 } %1, 0\n  %4 = add nuw nsw i64 %va.1.08, 1\n  %5 = icmp samesign ult i64 %va.1.08, 999\n  br i1 %5, label %vuelta.1, label %fin.1\n\nfin.1:\n  ret i64 332833500\n\nfalla.3:\n  tail call void @l_error(i32 1, i32 4, i32 21)\n  unreachable\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "poco-o2",
+      "orden": "node emite.ts poco.l | opt -S -O2 | sed -n '/@f.poco(ptr/,/^}/p' | sed 's/ *; preds.*//' | sed '/^}/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define range(i64 0, 1000001) i64 @f.poco(ptr readnone captures(none) %l.entorno, i64 %llega.0) local_unnamed_addr #1 {\nl.entrada:\n  %0 = icmp ugt i64 %llega.0, 1000\n  %1 = mul nuw nsw i64 %llega.0, %llega.0\n  %spec.select = select i1 %0, i64 0, i64 %1\n  ret i64 %spec.select\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrado-x86",
+      "orden": "node emite.ts suma.l | opt -O2 | llc --asm-verbose=false | sed -n '/^f.cuadrado:/,/^.Lfunc/p' | grep -v '^.Lfunc\\|cfi\\|p2align'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f.cuadrado:\n\timulq\t%rsi, %rsi\n\tjo\t.LBB0_2\n\tmovq\t%rsi, %rax\n\tretq\n.LBB0_2:\n\tpushq\t%rax\n\tmovl\t$1, %edi\n\tmovl\t$2, %esi\n\tmovl\t$16, %edx\n\tcallq\tl_error@PLT\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrados-x86",
+      "orden": "node emite.ts suma.l | opt -O2 | llc --asm-verbose=false | sed -n '/^f.cuadrados:/,/^.Lfunc/p' | grep -v '^.Lfunc\\|cfi\\|p2align'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f.cuadrados:\n\tpushq\t%rax\n\ttestq\t%rsi, %rsi\n\tjle\t.LBB1_1\n\tmovq\tl_presupuesto@GOTPCREL(%rip), %rcx\n\tmovq\t(%rcx), %rdx\n\tdecq\t%rdx\n\txorl\t%eax, %eax\n\txorl\t%edi, %edi\n.LBB1_3:\n\tcmpq\t$-1, %rdx\n\tje\t.LBB1_10\n\tmovq\t%rdx, (%rcx)\n\tmovq\t%rdi, %r8\n\timulq\t%rdi, %r8\n\tjo\t.LBB1_8\n\taddq\t%r8, %rax\n\tjo\t.LBB1_9\n\tincq\t%rdi\n\tdecq\t%rdx\n\tcmpq\t%rsi, %rdi\n\tjl\t.LBB1_3\n\tpopq\t%rcx\n\tretq\n.LBB1_1:\n\txorl\t%eax, %eax\n\tpopq\t%rcx\n\tretq\n.LBB1_9:\n\tmovl\t$1, %edi\n\tmovl\t$8, %esi\n\tmovl\t$21, %edx\n\tcallq\tl_error@PLT\n.LBB1_10:\n\tmovl\t$4, %edi\n\tmovl\t$7, %esi\n\tmovl\t$5, %edx\n\tcallq\tl_error@PLT\n.LBB1_8:\n\tmovl\t$1, %edi\n\tmovl\t$8, %esi\n\tmovl\t$25, %edx\n\tcallq\tl_error@PLT\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrado-aarch64",
+      "orden": "node emite.ts suma.l | opt -O2 | llc --asm-verbose=false -mtriple=aarch64 | sed -n '/^f.cuadrado:/,/^.Lfunc/p' | grep -v '^.Lfunc\\|cfi\\|p2align'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f.cuadrado:\n\tmul\tx0, x1, x1\n\tsmulh\tx8, x1, x1\n\tcmp\tx8, x0, asr #63\n\tb.ne\t.LBB0_2\n\tret\n.LBB0_2:\n\tstr\tx30, [sp, #-16]!\n\tmov\tw0, #1\n\tmov\tw1, #2\n\tmov\tw2, #16\n\tbl\tl_error\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrado-riscv64",
+      "orden": "node emite.ts suma.l | opt -O2 | llc --asm-verbose=false -mtriple=riscv64 -mattr=+m | sed -n '/^f.cuadrado:/,/^.Lfunc/p' | grep -v '^.Lfunc\\|cfi\\|p2align'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f.cuadrado:\n\tmulh\ta2, a1, a1\n\tmul\ta0, a1, a1\n\tsrai\ta1, a0, 63\n\tbne\ta2, a1, .LBB0_2\n\tret\n.LBB0_2:\n\taddi\tsp, sp, -16\n\tsd\tra, 8(sp)\n\tli\ta0, 1\n\tli\ta1, 2\n\tli\ta2, 16\n\tcall\tl_error\n",
+      "errores": ""
+    },
+    {
+      "id": "en-caliente",
+      "orden": "clang -O2 -shared -fPIC l_rt.c -o l_rt.so -lm\nnode emite.ts hola.l > hola.ll\nlli -load=./l_rt.so hola.ll",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma de cuadrados: 385\n7 / -2 = -3, 7 % -2 = 1\n0.1 + 0.2 = 0.30000000000000004\n1.0 / 0.0 = inf\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutable",
+      "orden": "node emite.ts suma.l > suma.ll\nclang -w -O2 suma.ll l_rt.c -lm -o suma\n./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "144\n332833500\n",
+      "errores": ""
+    },
+    {
+      "id": "desborda",
+      "orden": "clang -O2 -shared -fPIC l_rt.c -o l_rt.so -lm\nnode emite.ts desborda.l > desborda.ll\nlli -load=./l_rt.so desborda.ll",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "9223372036854775807\ndesbordamiento (línea 4, columna 25)\n",
+      "errores": ""
+    },
+    {
+      "id": "contador-ir",
+      "orden": "node emite.ts contador.l --solo 1\necho\nnode emite.ts contador.l --solo contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i64 @f.1(ptr %l.entorno) {\nl.entrada:\n  %1 = getelementptr ptr, ptr %l.entorno, i64 0\n  %2 = load ptr, ptr %1\n  %3 = load i64, ptr %2\n  %4 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %3, i64 1)\n  %5 = extractvalue { i64, i1 } %4, 1\n  br i1 %5, label %falla.1, label %sigue.1\nsigue.1:\n  %6 = extractvalue { i64, i1 } %4, 0\n  %7 = getelementptr ptr, ptr %l.entorno, i64 0\n  %8 = load ptr, ptr %7\n  store i64 %6, ptr %8\n  %9 = getelementptr ptr, ptr %l.entorno, i64 0\n  %10 = load ptr, ptr %9\n  %11 = load i64, ptr %10\n  ret i64 %11\nfalla.1:\n  call void @l_error(i32 1, i32 4, i32 15)\n  unreachable\n}\n\ndefine { ptr, ptr } @f.contador(ptr %l.entorno) {\nl.entrada:\n  %n = call ptr @l_reserva(i64 8)\n  store i64 0, ptr %n\n  %1 = call ptr @l_reserva(i64 8)\n  %2 = getelementptr ptr, ptr %1, i64 0\n  store ptr %n, ptr %2\n  %3 = insertvalue { ptr, ptr } { ptr @f.1, ptr null }, ptr %1, 1\n  ret { ptr, ptr } %3\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "contador",
+      "orden": "clang -O2 -shared -fPIC l_rt.c -o l_rt.so -lm\nnode emite.ts contador.l > contador.ll\nlli -load=./l_rt.so contador.ll",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a: 3, b: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "punto-ir",
+      "orden": "node emite.ts punto.l | grep '^%r.Punto'\necho\nnode emite.ts punto.l --solo principal | sed -n '/%4 = /,/ptr %b/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "%r.Punto = type { double, double }\n\n  %4 = load ptr, ptr %a\n  %5 = call ptr @l_reserva(i64 ptrtoint (ptr getelementptr (%r.Punto, ptr null, i64 1) to i64))\n  %6 = load %r.Punto, ptr %4\n  store %r.Punto %6, ptr %5\n  %7 = getelementptr %r.Punto, ptr %5, i32 0, i32 1\n  store double 9.0, ptr %7\n  store ptr %5, ptr %b\n",
+      "errores": ""
+    },
+    {
+      "id": "mayor-ir",
+      "orden": "node emite.ts mayor.l --solo mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i64 @f.mayor(ptr %l.entorno, i64 %llega.0, i64 %llega.1) {\nl.entrada:\n  %a = alloca i64\n  %b = alloca i64\n  store i64 %llega.0, ptr %a\n  store i64 %llega.1, ptr %b\n  %1 = load i64, ptr %a\n  %2 = load i64, ptr %b\n  %3 = icmp sgt i64 %1, %2\n  br i1 %3, label %si.1, label %fin.1\nsi.1:\n  %4 = load i64, ptr %a\n  ret i64 %4\nfin.1:\n  %5 = load i64, ptr %b\n  ret i64 %5\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "junta-ir",
+      "orden": "patch -s -o nsw.ts emisor.ts nsw.diff\nEMISOR=nsw.ts node emite.ts junta.l --solo junta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i64 @f.junta(ptr %l.entorno, i64 %llega.0, i64 %llega.1) {\nl.entrada:\n  %a = alloca i64\n  %b = alloca i64\n  store i64 %llega.0, ptr %a\n  store i64 %llega.1, ptr %b\n  %1 = load i64, ptr %a\n  %2 = load i64, ptr %b\n  %3 = add nsw i64 %1, %2\n  %4 = icmp slt i64 %2, 0\n  %5 = icmp slt i64 %3, %1\n  %6 = icmp ne i1 %4, %5\n  br i1 %6, label %falla.1, label %sigue.1\nsigue.1:\n  ret i64 %3\nfalla.1:\n  call void @l_error(i32 1, i32 2, i32 16)\n  unreachable\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "junta-sin",
+      "orden": "clang -O2 -shared -fPIC l_rt.c -o l_rt.so -lm\npatch -s -o nsw.ts emisor.ts nsw.diff\nEMISOR=nsw.ts node emite.ts junta.l > junta.ll\nlli -load=./l_rt.so junta.ll",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "desbordamiento (línea 2, columna 16)\n",
+      "errores": ""
+    },
+    {
+      "id": "junta-con",
+      "orden": "clang -O2 -shared -fPIC l_rt.c -o l_rt.so -lm\npatch -s -o nsw.ts emisor.ts nsw.diff\nEMISOR=nsw.ts node emite.ts junta.l | opt -O2 -o junta.bc\nlli -load=./l_rt.so junta.bc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-9223372036854775808\n",
+      "errores": ""
+    },
+    {
+      "id": "junta-o2",
+      "orden": "patch -s -o nsw.ts emisor.ts nsw.diff\nEMISOR=nsw.ts node emite.ts junta.l | opt -S -O2 | sed -n '/@f.junta(ptr/,/^}/p' | sed '/^}/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i64 @f.junta(ptr readnone captures(none) %l.entorno, i64 %llega.0, i64 %llega.1) local_unnamed_addr #1 {\nl.entrada:\n  %0 = add nsw i64 %llega.1, %llega.0\n  ret i64 %0\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "compara",
+      "orden": "node compara.ts 5000 emisor.ts -O2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "programas: 5000, distintos: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "compara-nsw",
+      "orden": "patch -s -o nsw.ts emisor.ts nsw.diff\nnode compara.ts 1000 nsw.ts -O0\nnode compara.ts 1000 nsw.ts -O2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "programas: 1000, distintos: 0\nprogramas: 1000, distintos: 16\n\nel más corto de los distintos:\nfn principal() {\n    var n = 1;\n    var x = 0.5;\n    sea suma = fn(a: Ent) -> Ent { n = n + a; devuelve n; };\n    para i1 en 0..2 {\n        n = suma((4611686018427387904 + 7));\n    }\n    escribe(texto(n) ++ \" \" ++ texto(x));\n}\n\nárbol:\ndesbordamiento (línea 4, columna 42)\ngastado: 5\n\nLLVM:\n-9223372036854775793 0.5\ngastado: 5\n\n",
+      "errores": ""
+    }
+  ]
+}

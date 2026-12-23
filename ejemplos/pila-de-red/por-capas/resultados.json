@@ -1,8 +1,8 @@
 {
   "id": "pila-de-red/por-capas",
-  "huella": "366b89c5a61b2c130ee58016590f6ad60e482b58e54fe838407cf3827a3e9841",
+  "huella": "934a8c943761d43ca9da030a5bd7c77bf8fd00ec2e6ba4b73eef90332bd71db0",
   "huellas": {
-    "manifiesto": "bd74277214a54c6f229e619a87621fe28442ca2c8db6d7fdffece047d22ecc2d",
+    "manifiesto": "58d9391c8bf0c21d45043a01aa20d82d52cd5f250b4f05a8b025e622c7cd6ab0",
     "archivos": [
       {
         "nombre": "por_capas.py",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:41:10.721Z",
+  "ejecutado": "2026-12-23T03:59:45.500Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -21,7 +21,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 59.96
+    "carga": 27.41
   },
   "pasos": [
     {
@@ -29,15 +29,15 @@
       "orden": "python3 por_capas.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "UDP: 33 bytes\n45 00 00 21 bf 1b 40 00 40 11 7d ae 7f 00 00 01 7f 00 00 01 d3 12 1e 61 00 0d fe 20 68 6f 6c 61 0a\nTCP: 57 bytes\n45 00 00 39 02 dd 40 00 40 06 39 e0 7f 00 00 01 7f 00 00 01 d7 12 1e 62 b8 65 bc 8e d3 c4 e7 bf 80 18 00 40 fe 2d 00 00 01 01 08 0a 68 cb 8c 31 83 9c 49 8b 68 6f 6c 61 0a\n",
+      "salida": "UDP: 33 bytes\n45 00 00 21 73 c0 40 00 40 11 c9 09 7f 00 00 01 7f 00 00 01 d5 6f 1e 61 00 0d fe 20 68 6f 6c 61 0a\nTCP: 57 bytes\n45 00 00 39 e8 1c 40 00 40 06 54 a0 7f 00 00 01 7f 00 00 01 c6 96 1e 62 6a 9a 09 14 b9 b4 15 01 80 18 00 40 fe 2d 00 00 01 01 08 0a 06 7f 21 90 39 4e 84 ce 68 6f 6c 61 0a\n",
       "errores": ""
     },
     {
       "id": "nombres",
-      "orden": "tcpdump -nvr UDP.pcap 2> /dev/null",
+      "orden": "for p in UDP TCP; do tcpdump -nvr $p.pcap 2> /dev/null; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "00:00:00.000000 IP (tos 0x0, ttl 64, id 48923, offset 0, flags [DF], proto UDP (17), length 33)\n    127.0.0.1.54034 > 127.0.0.1.7777: UDP, length 5\n",
+      "salida": "00:00:00.000000 IP (tos 0x0, ttl 64, id 29632, offset 0, flags [DF], proto UDP (17), length 33)\n    127.0.0.1.54639 > 127.0.0.1.7777: UDP, length 5\n00:00:00.000000 IP (tos 0x0, ttl 64, id 59420, offset 0, flags [DF], proto TCP (6), length 57)\n    127.0.0.1.50838 > 127.0.0.1.7778: Flags [P.], cksum 0xfe2d (incorrect -> 0x8c14), seq 1788479764:1788479769, ack 3115586817, win 64, options [nop,nop,TS val 108994960 ecr 961447118], length 5\n",
       "errores": ""
     }
   ]

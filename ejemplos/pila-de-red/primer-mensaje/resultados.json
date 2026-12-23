@@ -1,8 +1,8 @@
 {
   "id": "pila-de-red/primer-mensaje",
-  "huella": "d8647925061b7e8f1efef2b3959a0fd76b0753f5b35057b50db41f90f0a7faa7",
+  "huella": "c303b0d3f3759231c342e8c11a7f7a90fb850ca2b04d6987a2598f09d8664328",
   "huellas": {
-    "manifiesto": "a00bf34ba43b4d3a866a9bed3ee0cefd4c8ac954659852974103713e63a696a3",
+    "manifiesto": "e365f182981db0e6563f135f8ddfc1f50fd9212c23a1df3fcfbdbba61972d991",
     "archivos": [
       {
         "nombre": "primero.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:41:12.968Z",
+  "ejecutado": "2026-12-23T04:00:19.812Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -21,7 +21,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 60.52
+    "carga": 27.92
   },
   "pasos": [
     {
@@ -29,15 +29,15 @@
       "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 primero.c -o primero && ./primero",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "45 00 00 3c bf 22 40 00 40 06 7d 97 7f 00 00 01 7f 00 00 01\nd3 60 1e 61 55 b9 11 ba 00 00 00 00 a0 02 fa f0 fe 30 00 00\n02 04 05 b4 04 02 08 0a ab 76 cf c8 00 00 00 00 01 03 03 0a\n",
+      "salida": "45 00 00 3c 5f 32 40 00 40 06 dd 87 7f 00 00 01 7f 00 00 01\nb8 6e 1e 61 e7 c2 81 b6 00 00 00 00 a0 02 fa f0 fe 30 00 00\n02 04 05 b4 04 02 08 0a fc 00 04 cd 00 00 00 00 01 03 03 0a\n",
       "errores": ""
     },
     {
       "id": "nombres",
-      "orden": "./primero > /dev/null && tcpdump -nvr primero.pcap 2> /dev/null",
+      "orden": "tcpdump -nvr primero.pcap 2> /dev/null",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "00:00:00.000000 IP (tos 0x0, ttl 64, id 53331, offset 0, flags [DF], proto TCP (6), length 60)\n    127.0.0.1.54114 > 127.0.0.1.7777: Flags [S], cksum 0xfe30 (incorrect -> 0xac3a), seq 1925332441, win 64240, options [mss 1460,sackOK,TS val 3367385017 ecr 0,nop,wscale 10], length 0\n",
+      "salida": "00:00:00.000000 IP (tos 0x0, ttl 64, id 24370, offset 0, flags [DF], proto TCP (6), length 60)\n    127.0.0.1.47214 > 127.0.0.1.7777: Flags [S], cksum 0xfe30 (incorrect -> 0x0df3), seq 3888284086, win 64240, options [mss 1460,sackOK,TS val 4227859661 ecr 0,nop,wscale 10], length 0\n",
       "errores": ""
     }
   ]

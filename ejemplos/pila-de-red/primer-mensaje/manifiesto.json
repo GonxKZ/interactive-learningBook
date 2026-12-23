@@ -19,7 +19,7 @@
     {
       "id": "nombres",
       "titulo": "Los mismos bytes, leídos por tcpdump",
-      "orden": "./primero > /dev/null && tcpdump -nvr primero.pcap 2> /dev/null",
+      "orden": "tcpdump -nvr primero.pcap 2> /dev/null",
       "espera": {
         "clase": "exito",
         "salida": {

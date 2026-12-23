@@ -7,7 +7,7 @@
   "pasos": [
     {
       "id": "ejecutar",
-      "titulo": "Cuatro ráfagas y una pausa",
+      "titulo": "Tres ráfagas y una pausa",
       "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 arranque.c -o arranque && ./arranque",
       "espera": {
         "clase": "exito",

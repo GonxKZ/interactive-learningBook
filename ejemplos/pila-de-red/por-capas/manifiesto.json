@@ -18,8 +18,8 @@
     },
     {
       "id": "nombres",
-      "titulo": "El de UDP, leído por tcpdump",
-      "orden": "tcpdump -nvr UDP.pcap 2> /dev/null",
+      "titulo": "Los dos, leídos por tcpdump",
+      "orden": "for p in UDP TCP; do tcpdump -nvr $p.pcap 2> /dev/null; done",
       "espera": {
         "clase": "exito",
         "salida": {

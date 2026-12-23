@@ -23,18 +23,21 @@ int main(void) {
     connect(cliente, (struct sockaddr *)&aqui, sizeof aqui);
     int conexion = accept(puerta, nullptr, nullptr);
 
-    static char letras[1460];
-    long enviadas = 0, leidas = 0;
-    for (int paso = 0; paso < 60; paso++) {
-        if (paso < 40)
-            enviadas += send(cliente, letras, sizeof letras, MSG_DONTWAIT);
-        else if (leidas < enviadas)
-            leidas += read(conexion, letras, sizeof letras);
-        usleep(2000);
+    static char letras[1 << 20];
+    puts("escritos  leídos  sin salir  ventana");
+    long escritos = 0, leidos = 0;
+    for (int paso = 0; paso < 10; paso++) {
+        if (paso < 6) {  // los seis primeros pasos escribe el cliente
+            ssize_t n = send(cliente, letras, 16'000, MSG_DONTWAIT);
+            if (n > 0) escritos += n;
+        } else {  // y en los demás lee el servidor
+            leidos += recv(conexion, letras, 32'000, MSG_DONTWAIT);
+        }
+        usleep(100'000);
         struct tcp_info t;
         socklen_t n = sizeof t;
         getsockopt(cliente, IPPROTO_TCP, TCP_INFO, &t, &n);
-        if (paso % 5 == 4)
-            printf("escrito %6ld  leído %6ld  ventana %6u\n", enviadas, leidas, t.tcpi_snd_wnd);
+        printf("%8ld  %6ld  %9u  %7u\n", escritos, leidos,
+               t.tcpi_notsent_bytes, t.tcpi_snd_wnd);
     }
 }

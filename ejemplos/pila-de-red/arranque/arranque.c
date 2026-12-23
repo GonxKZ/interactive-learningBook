@@ -41,7 +41,7 @@ int main(void) {
     connect(cliente, (struct sockaddr *)&aqui, sizeof aqui);
     servidor = accept(puerta, nullptr, nullptr);
 
-    for (int i = 0; i < 4; i++) mandar(mirar().tcpi_snd_cwnd);
+    for (int i = 0; i < 3; i++) mandar(mirar().tcpi_snd_cwnd);
     puts("tres segundos sin mandar nada");
     sleep(3);
     mandar(1);

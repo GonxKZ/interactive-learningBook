@@ -1,0 +1,41 @@
+{
+  "id": "crdt/limites",
+  "titulo": "Lo que cada copia no puede saber sola",
+  "archivos": [
+    "invariantes.py",
+    "calm.py"
+  ],
+  "pasos": [
+    {
+      "id": "invariantes",
+      "titulo": "Un saldo y unas carpetas",
+      "orden": "python3 invariantes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las dos juntas"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "calm",
+      "titulo": "Dos preguntas en todos los órdenes",
+      "orden": "python3 calm.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "630"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

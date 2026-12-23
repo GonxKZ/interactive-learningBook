@@ -1,0 +1,33 @@
+{
+  "id": "comportamiento-indefinido/cabe",
+  "huella": "8884f8e472eef1d5206d14b8ba0dea033badd1e16a309a34e4a57720b1f14122",
+  "huellas": {
+    "manifiesto": "ea7c68b986073124754d12d7e25f1906a9f6be66229871b9eb4361aa1ce30731",
+    "archivos": [
+      {
+        "nombre": "cabe.c",
+        "huella": "c0b4bbc81d688dda9317ed7e2b96da82d90420c2b14bcba653f55409abd72046"
+      },
+      {
+        "nombre": "prueba.c",
+        "huella": "f85d45ab0804476e4f3639ae4d65db8faadb3a389e34f37bbac58982d86a67e7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:28:19.839Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "prueba",
+      "orden": "clang -std=c23 -fsanitize=undefined,address -fno-sanitize-recover=all cabe.c prueba.c -o prueba\n./prueba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "         0: 0\n         1: 0\n        63: 0\n        64: 0\n        65: 1\n2147483647: 1\n4294967295: 1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -34,7 +34,7 @@ linea · La línea = Compila
         `std::type_identity_t<T>` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
     hueco-1-1 · El hueco `T` = `double`
       De `T` solo habla una pareja, y dice `double`.
-    funcion-1 · Lo que sale del molde = `poner(double, double)`
+    funcion-1 · Lo que sale del patrón = `poner(double, double)`
       Con `T = double`, los parámetros quedan así: `poner(double, double)`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `2.5` en `T a` = Llega

@@ -1,0 +1,38 @@
+{
+  "id": "iteradores-y-rangos/centinelas",
+  "huella": "36b552627da2d1bb1766c1545fc65495b57b2a6d1a61d1758f2ff342b8e610c0",
+  "huellas": {
+    "manifiesto": "01ea724729320c211536db02ecb158bfc9ebbc1851e443d662f1a005493df84c",
+    "archivos": [
+      {
+        "nombre": "texto.cpp",
+        "huella": "daa579c75eb3a3aa78325777be1278fe82a19e70578a03a53b3ea6682b58ceab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:53:32.785Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra texto.cpp -o texto && ./texto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n11\n1 4 9 16 25 36 49 \n",
+      "errores": ""
+    },
+    {
+      "id": "texto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra texto.cpp -o texto && ./texto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n11\n1 4 9 16 25 36 49 \n",
+      "errores": ""
+    }
+  ]
+}

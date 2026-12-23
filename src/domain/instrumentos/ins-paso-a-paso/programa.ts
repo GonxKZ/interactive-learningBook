@@ -106,7 +106,6 @@ const A_ESCONDIDAS: Partial<Record<Operacion, readonly number[]>> = {
   push: [4],
   pop: [4],
   call: [4],
-  ret: [4],
   leave: [4, 5],
   mul: [0, 2],
   div: [0, 2],
@@ -122,7 +121,10 @@ const registrosDe = (operando: Operando): readonly number[] => {
   return [operando.base, operando.indice].filter((numero) => numero !== null);
 };
 
-/** Los registros que aparecen en el programa, por el orden de la codificación. */
+/**
+ * Los registros que aparecen en el programa, por el orden de la codificación. `ret` también cambia rsp, pero está en
+ * todas las funciones, y en las que no usan la pila sobraría un registro que no se mira nunca.
+ */
 export function registrosEnJuego({ lineas }: Programa, ademas: readonly string[]): readonly number[] {
   const vistos = lineas
     .filter(({ esInstruccion }) => esInstruccion)

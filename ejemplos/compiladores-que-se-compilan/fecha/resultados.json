@@ -1,0 +1,62 @@
+{
+  "id": "compiladores-que-se-compilan/fecha",
+  "huella": "15aaaf3b7c21ac5ab0b4230f7847821398ac28e23f91669b21a06ae2ba0490ba",
+  "huellas": {
+    "manifiesto": "f8cb90dfe71921d9dbce83f0060ef6afcb5366817c96f3e57e1795cc90647b53",
+    "archivos": [
+      {
+        "nombre": "fecha.c",
+        "huella": "54ca0bfd5ab0687d5b76cdc91cf0539c0023ac0db2515f66077b5a2952ad4d68"
+      },
+      {
+        "nombre": "suma.c",
+        "huella": "993b9ae1e34801dc13816e5dc10abca8a1130d4a3639879df34a54ec29ec4642"
+      },
+      {
+        "nombre": "compara.sh",
+        "huella": "7e2d1995fd8946409271272cb0170f90f707827e4c737a058281750ba562d9c6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:45:51.102Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "distintos",
+      "orden": "gcc fecha.c -o uno && sleep 1.1 && gcc fecha.c -o otro && sh compara.sh uno otro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "distintos\n",
+      "errores": ""
+    },
+    {
+      "id": "epoca",
+      "orden": "export SOURCE_DATE_EPOCH=0; for c in gcc clang; do $c fecha.c -o uno && sleep 1.1 && $c fecha.c -o otro && echo \"$c: $(sh compara.sh uno otro)\"; done; ./uno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc: iguales\nclang: iguales\ncompilado el Jan  1 1970 a las 00:00:00\n",
+      "errores": ""
+    },
+    {
+      "id": "nombre",
+      "orden": "cp suma.c otra.c && gcc -c suma.c -o uno.o && gcc -c otra.c -o otro.o && sh compara.sh uno.o otro.o && readelf -sW otro.o | grep FILE",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "distintos\n     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS otra.c\n",
+      "errores": ""
+    },
+    {
+      "id": "carpeta",
+      "orden": "mkdir -p a b && cp suma.c a && cp suma.c b && (cd a && gcc -g -c suma.c) && (cd b && gcc -g -c suma.c) && sh compara.sh a/suma.o b/suma.o && (cd a && gcc -g -ffile-prefix-map=$PWD=. -c suma.c) && (cd b && gcc -g -ffile-prefix-map=$PWD=. -c suma.c) && sh compara.sh a/suma.o b/suma.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "distintos\niguales\n",
+      "errores": ""
+    }
+  ]
+}

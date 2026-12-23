@@ -266,17 +266,14 @@
     outline-offset: -2px;
   }
 
-  .cpu__fase,
-  .cpu__reloj {
+  .cpu__fase {
     grid-column: span 2;
     color: var(--tinta);
   }
 
   .cpu__reloj {
-    grid-template-columns: auto auto;
-    justify-content: center;
-    align-items: center;
-    gap: calc(10 * var(--u));
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
   }
 
   .cpu__pips {

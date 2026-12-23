@@ -127,24 +127,13 @@ function Hueco({ mando, mandos, mover }: { readonly mando: Mando } & Pick<Props,
 
 export function Panel({ mandos, fase, pieza, aMano, mover, alPulsar }: Props) {
   const sitio: Medidas = { '--x': MANDOS.x, '--y': MANDOS.y, '--w': MANDOS.ancho, '--h': MANDOS.alto };
-  return (
-    <div className="cpu__panel" style={sitio} {...pieza('control')}>
-      {PANEL.map((mando) => (
-        <Hueco key={mando.nombre} mando={mando} mandos={mandos} mover={mover} />
-      ))}
-      {aMano ? (
-        mover === null ? (
-          <div className="cpu__reloj">
-            <Pulso />
-            <span>a mano</span>
-          </div>
-        ) : (
-          <button type="button" className="cpu__reloj" onClick={alPulsar}>
-            <Pulso />
-            <span>un ciclo</span>
-          </button>
-        )
-      ) : (
+  const huecos = PANEL.map((mando) => (
+    <Hueco key={mando.nombre} mando={mando} mandos={mandos} mover={mover} />
+  ));
+  if (!aMano)
+    return (
+      <div className="cpu__panel" style={sitio} {...pieza('control')}>
+        {huecos}
         <div className="cpu__fase">
           <span className="cpu__pips" aria-hidden="true">
             {FASES.map((una) => (
@@ -153,7 +142,29 @@ export function Panel({ mandos, fase, pieza, aMano, mover, alPulsar }: Props) {
           </span>
           <span data-valor>{HACE[fase]}</span>
         </div>
+      </div>
+    );
+  const reloj = (
+    <>
+      <Pulso />
+      <span>un ciclo</span>
+    </>
+  );
+  // Quien mueve los mandos es el lector, así que «control» es solo su sitio en el panel.
+  return (
+    <div className="cpu__panel" style={sitio}>
+      {huecos}
+      {mover === null ? (
+        <div className="cpu__reloj">{reloj}</div>
+      ) : (
+        <button type="button" className="cpu__reloj" onClick={alPulsar}>
+          {reloj}
+        </button>
       )}
+      <div className="cpu__mando" {...pieza('control')}>
+        <span>control</span>
+        <span data-valor>a mano</span>
+      </div>
     </div>
   );
 }

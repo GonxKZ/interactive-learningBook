@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'scalar replacement',
   variantes: ['scalar replacement', 'scalar replacement of aggregates'],
   necesidad:
-    'De un objeto temporal solo interesan sus campos. Crearlo obliga a reservar memoria, escribir una cabecera y dejarle trabajo al recolector.',
+    'De un objeto temporal solo interesan sus campos. Crearlo obliga a buscarle sitio en la memoria, escribir una cabecera y dejarle trabajo al recolector.',
   definicion:
     'Cambiar un objeto por una variable para cada uno de sus campos, y no crearlo. Las variables pueden acabar en registros, o desaparecer si nadie las usa.',
   frontera:
@@ -29,7 +29,8 @@ export default definirTermino({
     {
       termino: 'forma-ssa',
       vinculo: 'presupone',
-      explicacion: 'Con los campos convertidos en variables, el compilador les pone nombres y los trata como a las demás.',
+      explicacion:
+        'Con los campos convertidos en variables, el compilador les pone nombres y los trata como a las demás.',
     },
   ],
   citas: [

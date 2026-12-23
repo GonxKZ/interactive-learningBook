@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'escape analysis',
   variantes: ['análisis de escapes', 'escape analysis'],
   necesidad:
-    'Muchos objetos se crean para una cuenta y no se vuelven a usar. Reservarles memoria no sirve de nada, pero antes de quitarla hay que estar seguro de que nadie más tiene su dirección.',
+    'Muchos objetos se crean para una cuenta y no se vuelven a usar. Darles un sitio en la memoria no sirve de nada, pero antes de quitárselo hay que estar seguro de que nadie más tiene su dirección.',
   definicion:
     'Averiguar, al compilar, si la referencia a un objeto puede llegar a verse fuera del trozo de código que lo crea.',
   frontera:

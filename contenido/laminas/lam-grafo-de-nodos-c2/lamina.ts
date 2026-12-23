@@ -71,7 +71,8 @@ const lamina: Lamina = {
       ingles: 'LoadI',
       categoria: 'implementacion',
       queEs: 'Un entero que se saca de la memoria.',
-      porQue: 'Necesita la referencia y la memoria. No cuelga del control, y por eso se puede adelantar o retrasar.',
+      porQue:
+        'Necesita la referencia y la memoria. No cuelga del control, y por eso se puede adelantar o retrasar.',
       sinElla: 'La resta no tendría de qué restar.',
     },
     {
@@ -123,7 +124,8 @@ const lamina: Lamina = {
       ingles: 'IfTrue',
       categoria: 'implementacion',
       queEs: 'El control cuando la resta ha dado un número negativo.',
-      porQue: 'De ella no cuelga nada. Lo que se hacía dentro del `if` era poner un cero, y el cero no necesita permiso.',
+      porQue:
+        'De ella no cuelga nada. Lo que se hacía dentro del `if` era poner un cero, y el cero no necesita permiso.',
       sinElla: 'La φ no sabría cuándo tiene que dar el cero.',
     },
     {

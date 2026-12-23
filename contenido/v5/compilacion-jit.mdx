@@ -1,0 +1,558 @@
+Este método suma las áreas de una lista de figuras:
+
+<Codigo ejemplo="compilacion-jit/hotspot" archivo="Areas.java" region="suma" />
+
+El programa le da mil cuadrados y lo llama veinte mil veces. Después cambia uno de los mil por un círculo y lo llama otras veinte mil:
+
+<Codigo ejemplo="compilacion-jit/hotspot" archivo="Areas.java" region="main" />
+
+Con la opción `-XX:+PrintCompilation`, la máquina virtual escribe una línea cada vez que compila un método o tira lo que tenía compilado. Estas son las de `suma`, entre los dos resultados del programa:
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="compila" />
+
+Son tres líneas de Java y se han compilado cinco veces. Tres de esas compilaciones ya no sirven, que es lo que quiere decir *made not entrant*, y la última se ha tirado por un círculo entre mil figuras.
+
+Cada línea empieza por un número de orden. Detrás del nombre está lo que ocupa el método en bytecodes. El 3 y el 4 de en medio dicen quién lo ha compilado y cuánto se ha esforzado, y el `%`, que se ha compilado para entrar en él por la mitad. La `b` está porque he puesto también `-Xbatch`, con la que el programa se para a esperar cada compilación. Lo normal es que las hagan otros hilos mientras el programa sigue, y entonces el orden de las líneas cambia de una vez a otra. De la salida he quitado la primera columna, que son los milisegundos desde el arranque.
+
+En <C id="jvm" /> la máquina virtual era un <C id="lenguaje-e-implementacion">intérprete</C>, que lee los bytecodes de uno en uno y ejecuta para cada uno un trozo de código máquina. HotSpot, la de OpenJDK, empieza así, y mientras trabaja apunta qué se repite. Lo que más se repite lo compila, y a eso se le llama compilar sobre la marcha, o JIT, por *just in time*. Vas a ver cuándo se decide, qué sabe ese compilador que `javac` no podía saber y qué hace cuando se equivoca.
+
+## El intérprete apunta lo que ve
+
+<Desarrolla tema="interpretar-y-contar" />
+
+Un programa grande tiene miles de métodos y casi todos se ejecutan pocas veces. Compilarlos todos antes de empezar sería perder el tiempo, así que HotSpot espera a saber cuáles importan. El intérprete lleva la cuenta de las veces que se entra en cada método y de las veces que un bucle salta hacia atrás. En cada llamada que depende del objeto apunta de qué clase era el que ha llegado, y en cada `instanceof`, si ha visto algún `null` <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§2" />.
+
+Todo eso se puede pedir al acabar el programa, con una opción pensada para quien trabaja en la máquina virtual.
+
+<Predice id="llamadas-contadas" pregunta="El programa ha llamado 40 000 veces a `suma`, y cada vez ha dado mil vueltas. ¿Cuántas llamadas habrá apuntadas al acabar?">
+  <Opcion>40 000</Opcion>
+  <Opcion>20 000, las de después del círculo</Opcion>
+  <Opcion correcta>Unas cien</Opcion>
+  <Respuesta>
+  <Salida ejemplo="compilacion-jit/hotspot" paso="perfil" />
+
+  Hay 102 llamadas y 103 424 vueltas. Las demás las ha ejecutado el código del nivel 4, que no apunta nada. Contar también cuesta, y cuando ya se ha decidido no hace falta.
+
+  </Respuesta>
+</Predice>
+
+Las tres últimas líneas son de la llamada a `area()`, que en los bytecodes de `suma` está en el byte 27. Han llegado 43 003 cuadrados y cuatro círculos. `javac` no podía escribir eso en el archivo compilado, porque en el código solo pone que la lista es de `Forma`, y cualquiera puede programar una clase nueva que lo sea. El círculo sale cuatro veces aunque ha estado en 20 000 llamadas, y el porqué de ese 4 está un poco más adelante.
+
+## Un método sube por escalones
+
+<Desarrolla tema="niveles-de-compilacion" />
+
+HotSpot tiene dos compiladores. C1 es rápido y hace un código pasable. C2 tarda más y lo hace mucho mejor. Cuando se escribieron los artículos que los describen había que elegir uno al arrancar, C1 para un programa con ventanas y C2 para un servidor <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="§1.1, pp. 7:3 y 7:4" />. Ahora trabajan los dos en el mismo programa, y un método pasa por varias versiones de sí mismo. Se llama <Define id="compilacion-escalonada">compilación escalonada</Define>.
+
+<Epi c="observacion">
+
+Los escalones tienen número. El 0 es el intérprete. El 1, el 2 y el 3 son de C1, y se diferencian en lo que apunta el código que sale. El del 1 no cuenta nada, el del 2 cuenta llamadas y vueltas, y el del 3 apunta además las clases. El 4 es de C2. Lo que cuesta apuntar se ve en el tamaño de `suma` en cada uno:
+
+</Epi>
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="tamanos" />
+
+El 3 ocupa más del doble que el 1, y la diferencia son las instrucciones que suman uno a los contadores. El 4 es todavía mayor aunque no cuenta nada, porque C2 repite el cuerpo del bucle varias veces seguidas para saltar menos. Un tamaño mayor no quiere decir que sea peor.
+
+Un método corriente entra en el 3, y cuando hay bastante apuntado pasa al 4. Los límites se pueden leer:
+
+<Salida ejemplo="compilacion-jit/umbrales" paso="opciones" />
+
+Doscientas llamadas para el 3 y cinco mil para el 4. Voy a buscarlos con un método que cuenta las cifras de un número y un programa que lo llama y avisa cada 64 llamadas:
+
+<Codigo ejemplo="compilacion-jit/umbrales" archivo="Cuenta.java" region="cifras" />
+
+<Codigo ejemplo="compilacion-jit/umbrales" archivo="Cuenta.java" region="llama" />
+
+<Salida ejemplo="compilacion-jit/umbrales" paso="cuando" />
+
+El nivel 3 no ha llegado en la llamada 200. Mirar si se ha pasado el límite también lleva tiempo, y el intérprete solo lo mira cada 128 llamadas, que es 2⁷, el 7 de `Tier0InvokeNotifyFreqLog`. A las 128 no se había pasado, y a las 256 sí. El código del nivel 3 lo mira cada 1024. Contando desde la 256, la quinta vez cae en la 5376, y ahí está la otra línea.
+
+Las vueltas de un bucle tienen sus propios límites, 60 000 y 40 000. En `suma` bastaron unas cien llamadas porque cada una daba mil vueltas.
+
+Algunos métodos no pasan por todos los escalones. Uno que solo devuelve un campo se compila en el nivel 1 y ahí se queda, porque C2 no iba a hacerlo mejor y no hay nada que apuntar. Lo verás en el primer ejercicio.
+
+## C1 traduce deprisa
+
+<Desarrolla tema="c1-por-dentro" />
+
+Mientras un método se compila, el programa sigue interpretando, así que un compilador que tarda poco se nota desde el principio. Con otra opción, HotSpot guarda en un archivo las etapas de cada compilación. Las de C1 con `suma` son estas:
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="fases" />
+
+Hay dos representaciones. En `buildIR` se pasa de los bytecodes a la primera, HIR, que es un grafo de bloques en <T id="forma-ssa">forma SSA</T>, con un nombre nuevo para cada valor. Ahí se hacen las optimizaciones que se pueden hacer casi de paso, como juntar bloques, no calcular dos veces lo mismo y quitar comprobaciones de `null` repetidas. En `emit_lir` se pasa a la segunda, LIR, que se parece ya a las instrucciones del procesador y todavía no tiene registros de verdad <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="§2, pp. 7:5 y 7:9" />.
+
+Repartir los registros es donde más tiempo se va. C2 lo hace coloreando un grafo, y en las pruebas de sus autores eso era el 49 % de lo que tardaba en compilar <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§20" />. C1 usa un <T id="barrido-lineal">barrido lineal</T>, que recorre el código una vez y reparte según llega. Lo has visto en <C id="generar-codigo" />, con lo que gana y lo que pierde.
+
+En aquel artículo, el C1 de Java 6 dejaba los programas de una de sus baterías de pruebas un 45 % más rápidos que el anterior, y además compilaba hasta un 40 % más deprisa <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="resumen" />.
+
+## Un bucle que no va a volver a empezar
+
+<Desarrolla tema="reemplazo-en-pila" />
+
+Subir de escalón parece sencillo. Se compila el método en otro hilo y la llamada siguiente usa el código nuevo. Pero `main` se llama una vez, y en este programa hace todo el trabajo:
+
+<Codigo ejemplo="compilacion-jit/una-vez" archivo="UnaVez.java" region="bucle" />
+
+<Salida ejemplo="compilacion-jit/una-vez" paso="compila" />
+
+No va a haber una llamada siguiente, y aun así se ha compilado. Las líneas con `%` son de un <Define id="reemplazo-en-pila">reemplazo en pila</Define>, que en inglés es *on-stack replacement*, u OSR. Cuando el contador de vueltas llega al límite, se compila una versión que empieza en el sitio al que vuelve el bucle. El `@ 4` dice cuál es, y con `javap` se ve que ahí se lee `i` para compararla con cien millones:
+
+<Salida ejemplo="compilacion-jit/una-vez" paso="bytecodes" />
+
+El intérprete tiene en su <T id="marco-de-llamada">marco</T> las variables `total` e `i`, cada una en su casilla. El código compilado las quiere en otro sitio, seguramente en registros. HotSpot prepara el marco nuevo, le pone los valores que había en el viejo y salta <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="§1.1, p. 7:3" />. El bucle sigue por donde iba.
+
+Aquí ha ocurrido dos veces, del intérprete al nivel 3 y del 3 al 4. La línea sin `%` es la versión normal, la que empieza por el principio, preparada para una segunda llamada que no va a llegar.
+
+<Predice id="acaba-el-bucle" pregunta="El `%` del nivel 4 aparece otra vez al final, tirado. ¿Qué ha pasado al acabar el bucle?">
+  <Opcion>`main` ha terminado, y se borra el código de los métodos que terminan</Opcion>
+  <Opcion correcta>Ha llegado a un sitio que C2 no había compilado, y `main` ha vuelto al intérprete</Opcion>
+  <Opcion>El `println` ha sido más lento que el bucle y ha bajado de escalón</Opcion>
+  <Respuesta>
+  <Salida ejemplo="compilacion-jit/una-vez" paso="acaba" />
+
+  `trap_bci=7` es el byte 7, el `if_icmpge` que sale del bucle. En las cien mil vueltas que se habían contado no había saltado ni una vez, y C2 no se molestó en compilar lo que hubiera al otro lado. Puso una salida al intérprete, y por ella ha ido `main` a imprimir el resultado.
+
+  </Respuesta>
+</Predice>
+
+C2 deja fuera lo que no ha visto pasar nunca. El `catch` que no se ha usado y el `if` para un caso raro no ocupan sitio en el código que se ejecuta todo el rato, y lo demás se puede optimizar como si no existieran.
+
+## Meter un método dentro de otro
+
+<Desarrolla tema="insercion-en-linea" />
+
+`suma` llama a `area()` cuarenta millones de veces, y dentro de `area()` hay una multiplicación. Preparar la llamada y volver cuesta más que lo que hay dentro. Con `-XX:+PrintInlining`, C2 cuenta qué ha hecho en cada una de sus dos compilaciones:
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="dentro" />
+
+El `@ 27` es otra vez la llamada a `area()`. *Inline (hot)* quiere decir que ha puesto el cuerpo de `Cuadrado::area` en el lugar de la llamada. En <C id="herencia-y-despacho" /> lo hacía un compilador de C++ cuando conseguía saber qué función era, y se llamaba <T id="desvirtualizacion">desvirtualizar</T>. La segunda línea enseña en qué se ha basado C2, en que 40 960 de las 40 960 figuras apuntadas eran cuadrados.
+
+Ahorrarse la llamada es lo de menos. Un compilador trabaja con un método cada vez, y al llegar a una llamada no sabe qué pasa al otro lado. No sabe si el método cambiará un campo, si guardará en algún sitio el objeto que se le pasa ni si calcula algo que ya estaba calculado. En cuanto el cuerpo está dentro, lo ve todo, y casi todas las demás optimizaciones empiezan ahí. En las medidas de los autores de C2, insertar también las llamadas que dependen de la clase del objeto casi doblaba la velocidad de uno de los programas de prueba, aunque en la mayoría de los otros se notaba poco <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§19" />.
+
+Aquí está el resultado. La máquina virtual sabe escribir en hexadecimal los bytes de lo que ha compilado, y un programa corto se los da a `objdump` para que los convierta en instrucciones. Este es el último de los bucles de `suma`, el que hace las figuras que sobran:
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="codigo" />
+
+La primera instrucción lee de la lista la referencia a la figura, que ocupa cuatro bytes. La segunda lee de la figura los cuatro bytes que dicen de qué clase es, los que en <C id="objetos-en-java" /> estaban en el 8. `vmovsd` lee el lado, `vmulsd` lo multiplica por sí mismo y `vaddsd` lo suma al total. No queda ningún `call`.
+
+Meterlo todo tampoco es gratis, porque el código crece y cada copia hay que compilarla. HotSpot mira el tamaño en bytecodes. Hasta 35 bytes entra casi siempre, que son `MaxInlineSize` en la lista de antes, y si la llamada se repite mucho, C2 llega a 325, que son `FreqInlineSize`. Un método que se pasa de ahí no entra aunque se llame un millón de veces.
+
+## Una apuesta con una comprobación delante
+
+<Desarrolla tema="llamadas-monomorficas" />
+
+En ese bucle hay dos instrucciones que no hacen ninguna cuenta. `cmp` compara la clase de la figura con el número de `Cuadrado`, y `jne` salta a otra parte si no es la misma. C2 no puede saber que todas serán cuadrados. Ha visto que hasta ahora lo eran, ha compilado solo eso y ha puesto delante una pregunta.
+
+Preguntar cuesta muy poco. Son dos instrucciones, y un procesador que <C id="prediccion-de-saltos">adivina los saltos</C> acierta siempre con uno que nunca se toma.
+
+Hay otra manera de hacerlo, que es poner en el otro lado una llamada normal y seguir. Es lo que hacía entonces la máquina virtual de IBM. Los autores de C2 explican por qué no la quisieron. Si después de la pregunta los dos caminos se juntan, en lo que sigue ya no se sabe de qué clase es el objeto. Si el camino malo no vuelve, en todo lo que viene detrás es un cuadrado seguro <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§6" />.
+
+Con dos clases mitad y mitad, C2 inserta los dos métodos y hace dos preguntas:
+
+<Salida ejemplo="compilacion-jit/clases" paso="dos" />
+
+Con tres, un tercio de cada una:
+
+<Salida ejemplo="compilacion-jit/clases" paso="tres" />
+
+*Virtual call* es una llamada de las de siempre, que busca el método en la clase del objeto. HotSpot solo guarda dos clases en cada sitio, que es el 2 de `TypeProfileWidth`, y a partir de la tercera no sabe por cuál apostar. Queda un caso intermedio. He repetido la prueba con 38 cuadrados por cada círculo y cada rombo:
+
+<Salida ejemplo="compilacion-jit/clases" paso="casi" />
+
+Son tres clases, pero una se lleva el 95 %. Desde el 90, que es `TypeProfileMajorReceiverPercent`, C2 inserta esa y deja una llamada normal para las demás. Aquí el otro camino sí vuelve, porque C2 sabe que las demás van a seguir llegando.
+
+A una llamada en la que solo aparece una clase se le dice monomórfica, y a una en la que aparecen muchas, megamórfica. En el código fuente las dos están escritas igual.
+
+### Lo que se apunta es de todos
+
+Hay un juego de contadores por método, y lo comparte todo el programa. En `suma` da lo mismo, y en una biblioteca no. Esta tubería suma la energía de unas partículas, como la de <C id="dos-streams" />:
+
+<Codigo ejemplo="compilacion-jit/tuberias" archivo="Tuberias.java" region="energia" />
+
+Si en el programa no hay otra, C2 lo mete todo en el bucle, el paso de `mapToDouble`, la función y la suma:
+
+<Salida ejemplo="compilacion-jit/tuberias" paso="sola" />
+
+Ahora ejecuto antes, en el mismo programa, estas otras tres:
+
+<Codigo ejemplo="compilacion-jit/tuberias" archivo="Tuberias.java" region="otras" />
+
+<Salida ejemplo="compilacion-jit/tuberias" paso="con-otras" />
+
+`energia` no ha cambiado ni una letra. Pero todas las llamadas a `mapToDouble` del programa pasan por el mismo método de la biblioteca, y allí ya se han visto demasiadas funciones distintas. Por cada partícula hay ahora dos llamadas de verdad. El bucle escrito a mano no comparte con nadie el sitio en el que llama a `energia()`. Es una de las razones por las que una tubería puede perder contra un bucle que hace la misma cuenta, y por las que gana o pierde según lo que se haya ejecutado antes en el mismo programa.
+
+### Cuando ni siquiera pregunta
+
+A veces C2 no pone ninguna comprobación. `cobra` recibe una tarifa, y en el programa existe otra clase, `DeNoche`, que hereda de `Tarifa`:
+
+<Codigo ejemplo="compilacion-jit/jerarquia" archivo="Jerarquia.java" region="clases" />
+
+<Codigo ejemplo="compilacion-jit/jerarquia" archivo="Jerarquia.java" region="cobra" />
+
+Java no carga una clase hasta que hace falta, y al compilar `cobra` nadie había usado `DeNoche`. Entre las clases cargadas solo hay una versión de `precio`, así que C2 la inserta sin preguntar nada. Mirar el árbol de clases para saberlo se llama análisis de la jerarquía, y se hace antes de mirar lo que ha contado el intérprete <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§6" />. En la salida se nota en que no hay ninguna línea de `TypeProfile`:
+
+<Salida ejemplo="compilacion-jit/jerarquia" paso="carga" />
+
+Lo que lo hace posible está en la penúltima línea. HotSpot apunta que ese código depende de que nadie más escriba `precio`. Al cargar `DeNoche` mira la lista y tira la versión de `cobra`, aunque el objeto nuevo no se le vaya a pasar nunca:
+
+<Codigo ejemplo="compilacion-jit/jerarquia" archivo="Jerarquia.java" region="main" />
+
+## Qué se hace cuando la apuesta falla
+
+<Desarrolla tema="trampas-y-desoptimizacion" />
+
+El `jne` de `suma` salta aquí:
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="salida" />
+
+No hay ninguna cuenta con círculos. Esas instrucciones dejan la suma, la lista, la longitud, el índice y la figura en sitios conocidos, y llaman a una función de la máquina virtual. El número que va en `esi` dice el motivo. En los artículos a esto se le llama trampa poco común, y es un trampolín que lleva al intérprete <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§5" />.
+
+En las veinte mil llamadas de la segunda parte hay un círculo, siempre en el sitio 500.
+
+<Predice id="cuantas-trampas" pregunta="¿Cuántas veces cae `suma` en la trampa?">
+  <Opcion>Una, y ya no se usa más ese código</Opcion>
+  <Opcion correcta>Unas pocas</Opcion>
+  <Opcion>Veinte mil</Opcion>
+  <Respuesta>
+  <Salida ejemplo="compilacion-jit/hotspot" paso="trampas" />
+
+  Han sido cuatro. Tras las tres primeras, HotSpot ha vuelto a entrar en el mismo código compilado, por si era una casualidad. A la cuarta lo ha tirado, y ha compilado otro que sabe de círculos. En cada una de las cuatro, el intérprete ha terminado esa llamada y ha apuntado el círculo que tenía delante. De ahí salen los cuatro del principio.
+
+  </Respuesta>
+</Predice>
+
+Tirar el código es marcarlo como *not entrant*. Quien lo esté ejecutando puede acabar, y las llamadas nuevas ya no entran. En la línea de la trampa pone también qué se va a hacer. `maybe_recompile` es lo que acabas de ver. En el bucle de `main` ponía `reinterpret`, que es más drástico, porque tira el código a la primera y vuelve a contar casi desde cero.
+
+Volver al intérprete se llama desoptimizar, y tiene una dificultad que en `suma` no se ve. El código compilado es una mezcla de varios métodos, y el intérprete los quiere por separado. Este programa cobra unas horas, y a partir de 24 el precio es fijo:
+
+<Codigo ejemplo="compilacion-jit/dos-marcos" archivo="DosMarcos.java" region="cobra" />
+
+<Codigo ejemplo="compilacion-jit/dos-marcos" archivo="DosMarcos.java" region="main" />
+
+El 30 que se pone después es el primer número mayor que 24. Al llegar a él pasa esto:
+
+<Salida ejemplo="compilacion-jit/dos-marcos" paso="marcos" />
+
+Había un solo marco compilado, el de `cobra`, con `precio` dentro. HotSpot hace dos del intérprete, uno para cada método, los coloca en la pila en el orden en el que estarían si nunca se hubiera compilado nada, y sigue en el byte 5 de `precio` <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="§2.6, pp. 7:12 y 7:13" />. Para eso el compilador deja, en cada sitio por el que se puede salir, una nota con el lugar donde está cada variable de cada método. También por eso tiene que conservar valores que su propio código ya no usa.
+
+Todo esto es caro, y se hace pocas veces. En las pruebas del artículo sobre C1, ningún método en marcha tuvo que desoptimizarse <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="p. 7:13" />. Ver líneas de estas mientras un programa se calienta es normal. Que sigan saliendo al cabo de una hora ya merece que se mire por qué.
+
+Aquí puedes cambiar la mezcla de figuras y ver en qué escalón está cada método:
+
+<Instrumento id="ins-escalones-de-compilacion" />
+
+## C2 no guarda las líneas en orden
+
+<Desarrolla tema="grafo-de-nodos-de-c2" />
+
+Michael Paleczny, Christopher Vick y Cliff Click contaron cómo está hecho <Hito id="ms-2001-hotspot-c2-server-compiler">C2 en 2001</Hito>. Lo que más lo distingue es lo que tiene en la memoria mientras compila. Este método gasta dinero de un monedero sin bajar de cero:
+
+<Codigo ejemplo="compilacion-jit/hotspot" archivo="Monedero.java" region="gasta" />
+
+En los bytecodes hay un orden, y cada instrucción va detrás de otra:
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="monedero" />
+
+Ese orden dice más de lo necesario. Para restar hace falta haber leído el saldo, y eso es una obligación. En cambio, el 0 del `iconst_0` se puede poner antes o después de lo que sea. C2 convierte el método en un grafo en el que cada operación es un nodo, y lo único que se apunta es de quién recibe algo cada uno <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§3" />. Las variables desaparecen. Donde ponía `queda` hay una flecha que viene de la resta.
+
+El permiso para ejecutar es otra flecha. Sale de la entrada, llega al `if`, se parte en dos y se vuelve a juntar en un nodo que se llama región. La región acompaña a una <T id="funcion-phi">φ</T>, que da un valor u otro según por qué lado se haya llegado. Y la memoria es una tercera clase de flecha. Leer `saldo` necesita la memoria que había al entrar, y escribirlo da una nueva. Así queda dicho que la lectura va antes, sin tener que decirlo de nada más.
+
+<Lamina id="lam-grafo-de-nodos-c2" />
+
+Optimizar es entonces cambiar unos nodos por otros. Dos que hacen la misma operación con las mismas entradas son el mismo. Uno al que no llega ninguna flecha de quien lo necesite sobra, y se borra. Solo al final, cuando ya no queda nada que cambiar, C2 decide en qué bloque y en qué orden va cada uno, y hay sitio donde elegir. Procura sacar de los bucles lo que se puede sacar <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§10" />.
+
+De los catorce bytecodes de `gasta` quedan seis instrucciones, sin contar la entrada y la salida:
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="codigo-monedero" />
+
+No hay ningún salto. La región y la φ se han convertido en un `cmovl`, un <T id="movimiento-condicional">movimiento condicional</T>, que cambia la resta por el cero si ha salido negativa. En un grafo se ve enseguida que de las dos ramas del `if` no cuelga nada más que un valor para elegir. Tampoco se comprueba que `m` no sea `null`. Si lo es, la lectura falla, el procesador avisa, y HotSpot tiene una tabla en la que pone adónde ir en ese caso <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§17" />.
+
+Las salidas al intérprete también están en el grafo. La nota con el valor de cada variable es una lista de entradas más del nodo por el que se sale, y por eso las optimizaciones no pueden perder ninguno sin que se note <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§7" />.
+
+## Un objeto que no llega a existir
+
+<Desarrolla tema="analisis-de-escape" />
+
+Un vector de dos números, con una suma que crea otro:
+
+<Codigo ejemplo="compilacion-jit/hotspot" archivo="Vueltas.java" region="vec" />
+
+En cada vuelta de `suma` se crean tres vectores. Cada uno ocupa 32 bytes, y en diez mil vueltas son 960 000. Este trozo pide la cuenta doce veces:
+
+<Codigo ejemplo="compilacion-jit/hotspot" archivo="Vueltas.java" region="mide" />
+
+<Predice id="la-duodecima" pregunta="La primera vez se piden 960 000 bytes, y algunos más por cosas del arranque. ¿Y la duodécima?">
+  <Opcion>Los mismos 960 000, porque el bucle es el mismo</Opcion>
+  <Opcion>320 000, los de un vector por vuelta</Opcion>
+  <Opcion correcta>Ninguno</Opcion>
+  <Respuesta>
+  <Salida ejemplo="compilacion-jit/hotspot" paso="vueltas" />
+
+  En la undécima ha cambiado a la mitad. Los 230 304 bytes son los vectores de 2399 vueltas, y a partir de ahí se entró en el código de C2. En la duodécima no se ha creado ningún vector.
+
+  </Respuesta>
+</Predice>
+
+Lo primero ha sido meter `mas` y los constructores en el bucle. Con todo a la vista, C2 mira si la referencia a cada objeto puede acabar en algún sitio donde otro la encuentre, como un campo, una variable `static`, el valor que se devuelve o un método que no ha podido meter. Se llama <Define id="analisis-de-escape">análisis de escape</Define>. Los tres vectores nacen y se gastan en la misma vuelta, y ninguno escapa.
+
+Entonces viene el <Define id="reemplazo-escalar">reemplazo escalar</Define>. En lugar de un objeto con dos campos hay dos variables, y C2 las trata como a cualquier otra <F id="09-2019-shipilev-quark-18-scalar-replacement" en="«Theory»" />. Lo que ha hecho con ellas está en el último bucle:
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="codigo-vueltas" />
+
+Convierte `i` en decimal, le suma un número que lee de la memoria, que es el 1, y multiplica el resultado por sí mismo. La `x` de la suma es `i + 1` y la `y` es `1 + i`. Escondidas en tres objetos nadie lo habría notado. Con los campos sueltos, para C2 son la misma cuenta, y la hace una vez.
+
+<RayosX id="rx-inlining-c2" />
+
+Aleksey Shipilëv empieza una de sus notas con algo que mucha gente ha oído, que HotSpot pone estos objetos en la pila, y contesta que no hace eso. En la pila habría un objeto entero, con su cabecera, y aquí no hay objeto en ninguna parte <F id="09-2019-shipilev-quark-18-scalar-replacement" en="«Question» y «Theory»" />. El artículo de 2008 cuenta un prototipo de C1 que sí ponía algunos en la pila, y avisa de que no formaba parte de Java 6 <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="§3, pp. 7:13 y 7:14" />.
+
+Se puede apagar el análisis, o prohibir que `mas` entre en el bucle. Con cualquiera de las dos cosas vuelven los 960 000 bytes:
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="sin-analisis" />
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="sin-insertar" />
+
+La segunda prueba enseña que todo depende de lo anterior. Un método que no se deja insertar tapa la vista, y el objeto que se le pasa tiene que existir.
+
+### Tres bucles que no se libran
+
+<Codigo ejemplo="compilacion-jit/hotspot" archivo="Casos.java" region="casos" />
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="casos" />
+
+En `guarda` el vector se queda en una variable `static`. Escapa, y no hay nada que hacer.
+
+En `elige` ninguno escapa, y cualquiera que lo lea ve que sobran. Pero `v` puede ser uno de dos objetos distintos, según la rama, y el análisis de Java 21 se rinde cuando los caminos se juntan antes de leer los campos. Es el mismo caso que Shipilëv medía en su nota <F id="09-2019-shipilev-quark-18-scalar-replacement" en="«Practice»" />. Leer `v.x` dentro de cada rama lo arreglaría.
+
+`arrastra` es el más frecuente. Empieza en 64 bytes por vuelta y baja a 32. El vector que se pasa a `mas` ha desaparecido y el resultado se sigue creando. Al empezar cada vuelta, `total` puede ser el de antes del bucle o el de la vuelta anterior, que son otra vez dos objetos que se juntan. Con dos variables en lugar de un `Vec` no se pediría nada.
+
+### El objeto que hubo que crear al volver
+
+Falta una pregunta incómoda. Si el código compilado no crea el objeto y luego cae en una trampa, el intérprete necesita uno:
+
+<Codigo ejemplo="compilacion-jit/vuelve" archivo="Vuelve.java" region="vuelve" />
+
+<Codigo ejemplo="compilacion-jit/vuelve" archivo="Vuelve.java" region="main" />
+
+En veinte mil llamadas `loQuiero` ha sido falso, y C2 ha compilado `prueba` sin vector y sin la rama que lo guarda. En la siguiente es verdadero, cuando ya ha pasado la línea del `new`:
+
+<Salida ejemplo="compilacion-jit/vuelve" paso="vuelve" />
+
+<Salida ejemplo="compilacion-jit/vuelve" paso="crea" />
+
+En la nota de esa salida está apuntado que `v` era un `Vec` y dónde están sus dos números. HotSpot lo crea en ese momento, le pone los campos y sigue interpretando como si hubiera existido desde el principio <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="§3.1, p. 7:15" />.
+
+## Apuntar el camino en vez de compilar el método
+
+<Desarrolla tema="trazas-de-pypy" />
+
+HotSpot compila métodos. Hay otra manera de elegir qué se compila, que es ejecutar una vuelta de un bucle, apuntar cada operación según ocurre y compilar esa lista. Si en medio se llama a una función, se apunta lo que hace la función y no hay nada que insertar. Donde había un `if` se apunta por qué lado se ha ido, con una comprobación que se llama guarda, y si un día no se cumple se vuelve al intérprete. Es un <Define id="jit-de-trazas">JIT de trazas</Define> <F id="09-2009-bolz-et-al-tracing-meta-level-pypy-jit" en="§3, pp. 2 y 3" />.
+
+PyPy, el Python escrito en Python que se presenta en <C id="lenguaje-e-implementacion" />, lo usa de una forma peculiar. Lo que apunta es el trabajo de su propio intérprete mientras ejecuta tu programa. Así el compilador se escribe una vez y sirve para el intérprete de cualquier lenguaje. Carl Friedrich Bolz, Antonio Cuni, Maciej Fijałkowski y Armin Rigo lo contaron en <Hito id="ms-2009-pypy-metatracing-jit">2009</Hito>, y empiezan por un problema.
+
+Este es un intérprete muy pequeño, y un programa para él que suma los números de `i` hasta 1:
+
+<Codigo ejemplo="compilacion-jit/trazas" archivo="traza.py" region="programa" />
+
+<Codigo ejemplo="compilacion-jit/trazas" archivo="traza.py" region="interprete" />
+
+<Predice id="una-vuelta" pregunta="El bucle que más se repite es el `while` del intérprete. Si se apunta una de sus vueltas, ¿cuánto del programa queda en la traza?">
+  <Opcion>Una vuelta entera de su bucle</Opcion>
+  <Opcion>El programa entero</Opcion>
+  <Opcion correcta>Una sola orden</Opcion>
+  <Respuesta>
+  Una vuelta del `while` ejecuta una orden, y la siguiente será otra. La traza solo valdría para un programa que repitiera siempre la misma. En las demás fallaría la guarda.
+  </Respuesta>
+</Predice>
+
+El arreglo es seguir apuntando hasta que el intérprete vuelva a la misma orden del programa. Para eso, quien escribe el intérprete tiene que decir qué variable marca por dónde va, que aquí es `pc`. Y una vez que se sabe, sobra más de la mitad. Leer `PROGRAMA[0]` dará siempre lo mismo, porque el programa no cambia, y comprobar qué orden es, también <F id="09-2009-bolz-et-al-tracing-meta-level-pypy-jit" en="§3.1 y §3.2, pp. 3 a 5" />. Un programa que apunta las tres versiones escribe esto:
+
+<Salida ejemplo="compilacion-jit/trazas" paso="traza" />
+
+En la última ya no hay intérprete. Es el bucle que habría escrito cualquiera, con una guarda para saber cuándo parar.
+
+En un intérprete de juguete, apuntar vueltas sin más hacía que un programa tardara 3,4 veces más que sin compilar nada. Con las dos correcciones tardaba casi tres veces menos <F id="09-2009-bolz-et-al-tracing-meta-level-pypy-jit" en="fig. 8, p. 7" />. Con su intérprete de Python, que estaba a medio hacer, probaron un bucle que gira una tupla de tres números diez millones de veces:
+
+<Comparativa titulo="El bucle de la tupla en 2009, en un Pentium M a 1,4 GHz">
+
+| Con qué | Segundos |
+| --- | --- |
+| PyPy sin JIT | 23,44 <F id="09-2009-bolz-et-al-tracing-meta-level-pypy-jit" en="fig. 9, p. 7" /> |
+| PyPy con JIT | 3,58 <F id="09-2009-bolz-et-al-tracing-meta-level-pypy-jit" en="fig. 9, p. 7" /> |
+| CPython 2.5.2 | 4,96 <F id="09-2009-bolz-et-al-tracing-meta-level-pypy-jit" en="fig. 9, p. 7" /> |
+| CPython 2.5.2 con Psyco 1.6 | 1,51 <F id="09-2009-bolz-et-al-tracing-meta-level-pypy-jit" en="fig. 9, p. 7" /> |
+
+</Comparativa>
+
+El JIT hacía a PyPy 6,5 veces más rápido, y con eso adelantaba a CPython. Psyco, un compilador de Python afinado a mano, iba más deprisa que los dos. Son cifras de un prototipo y de un solo bucle, y no dicen cómo es el PyPy de ahora. CPython tiene desde hace poco un JIT propio, apagado de fábrica, que has encendido en <C id="cpython-en-marcha" />.
+
+C2 y PyPy se parecen en que cuentan vueltas, apuestan por lo que han visto y salen al intérprete cuando no se cumple. Se separan en la forma de lo que compilan. En el grafo de C2 hay caminos que se juntan, y por ahí se perdían los vectores de `elige`. Una traza es una sola línea, y en ella cada operación sabe todo lo que ha pasado antes. A cambio, un bucle que unas veces va por un lado y otras por otro necesita una traza para cada uno, mientras que en C2 los dos lados están en el mismo código.
+
+## Medir un programa que todavía está cambiando
+
+<Desarrolla tema="calentamiento" />
+
+En la lista de las doce veces, la primera y la última son dos programas distintos. Si alguien hubiera medido solo la primera diría que ese bucle pide casi un megabyte, y quien hubiera tomado la media de las doce daría un número que no le corresponde a ninguna. Con lo que se ha compilado entre medias se ve el cambio:
+
+<Salida ejemplo="compilacion-jit/hotspot" paso="niveles" />
+
+A dejar que un programa llegue a ese punto antes de medir se le llama calentarlo. Repetir mil veces y quedarse con las últimas no basta para estar seguro, porque no se sabe cuántas hacen falta. Hay que mirar si los números de las repeticiones se han parado, y mirar también en `PrintCompilation` que no salgan líneas de lo que se está midiendo mientras se mide. Una línea de esas en medio quiere decir que el principio y el final de la medida son de código distinto.
+
+La otra cosa que puede salir mal es que el compilador haga demasiado bien su trabajo. Estos dos métodos quieren saber cuánto cuesta una raíz cuadrada:
+
+<Codigo ejemplo="compilacion-jit/nada" archivo="Nada.java" region="mide" />
+
+Y esto es lo que ocupa cada uno compilado por C2:
+
+<Salida ejemplo="compilacion-jit/nada" paso="tamanos" />
+
+En los 80 bytes del primero no cabe un bucle con raíces. Solo están la entrada, una comprobación de la máquina virtual y la salida. Nadie usaba las raíces, no se nota si se calculan o no, y C2 las ha quitado con el bucle entero. Quien lo mida creerá que una raíz no cuesta nada. El segundo devuelve la suma, y con eso tiene que calcularla.
+
+Para esto existe JMH, la herramienta de OpenJDK con la que Shipilëv hace sus medidas. Calienta, repite, arranca varias máquinas virtuales por separado y recoge lo que devuelve cada prueba, para que el compilador no pueda tirarlo <F id="09-2019-shipilev-quark-18-scalar-replacement" en="«Practice»" />. Lo que no puede hacer es elegir bien los datos. Si en la prueba todas las figuras son cuadrados y en el programa de verdad hay ocho clases, se habrá medido muy bien un bucle que no existe.
+
+## Las partículas, con vectores de usar y tirar
+
+<Desarrolla tema="particulas-calientes" />
+
+La simulación de <C id="objetos-en-java" /> guardaba en cada partícula dos números para el sitio y otros dos para la velocidad. Se lee mejor con vectores:
+
+<Codigo ejemplo="compilacion-jit/particulas" archivo="Particulas.java" region="vec2" />
+
+`avanza` crea cuatro. Dos son los resultados de `por`, que solo sirven para la suma de la misma línea. Los otros dos son la velocidad y el sitio nuevos. La versión contra la que se compara hace lo mismo con los números sueltos:
+
+<Codigo ejemplo="compilacion-jit/particulas" archivo="Particulas.java" region="sueltos" />
+
+<Salida ejemplo="compilacion-jit/particulas" paso="avanza" />
+
+En el primer paso son cuatro vectores de 32 bytes. En el paso 200, con todo compilado, son dos. C2 ha quitado los que se tiraban, y los otros no los puede quitar porque se guardan en la partícula, que es un sitio donde cualquiera los puede encontrar. Las dos versiones llegan al mismo punto, hasta el último decimal. Sin el análisis de escape, el paso 200 sería como el primero:
+
+<Salida ejemplo="compilacion-jit/particulas" paso="sin-analisis" />
+
+Así que escribir `velocidad.por(paso)` sale gratis en cuanto el programa se calienta, y `sitio = sitio.mas(…)` no. Si se quiere un código cómodo y que no pida memoria, los vectores tienen que quedarse dentro de la cuenta, y en la partícula se guardan números.
+
+Con 1024 partículas y 60 pasos por segundo, los dos vectores que quedan son casi cuatro megabytes cada segundo. Ninguno dura más de un paso, porque el siguiente pone otro en su lugar, y nadie ha escrito nada para devolver esa memoria. En una máquina con 2 GB para el montón se llenaría en unos nueve minutos. No se llena, y para eso alguien tiene que averiguar cuáles de todos los vectores que se han creado ya no le hacen falta a nadie. De cómo se sabe trata <C id="recolectar-basura" />.
+
+## Ejercicios
+
+<Ejercicio id="leer-la-lista" titulo="Leer una lista de compilaciones" tipo="lapiz">
+
+Este método cuenta los libros que tienen más páginas que un mínimo. `paginas()` devuelve un campo:
+
+<Codigo ejemplo="compilacion-jit/ejercicios" archivo="Biblioteca.java" />
+
+Y esto es lo que escribe con `-Xbatch` y `-XX:+PrintCompilation`, junto a los dos resultados:
+
+<Salida ejemplo="compilacion-jit/ejercicios" paso="lee" />
+
+1. ¿Por qué `paginas` solo aparece una vez, y con un 1?
+2. ¿Qué diferencia hay entre las dos compilaciones del nivel 4?
+3. Entre el 0 y el 499 hay una sola llamada a `largo`. ¿Qué tenía de nuevo, y en qué escalón ha quedado el método?
+
+<Pista>
+
+En las veinte mil primeras llamadas el mínimo es 2000 y el libro más largo tiene 999 páginas. Piensa qué sabía C2 del `if`.
+
+</Pista>
+
+<Solucion>
+
+1. Solo devuelve un campo. C2 no puede mejorar eso y no hay nada que apuntar, así que C1 lo compila en el nivel 1, que no cuenta, y no vuelve a tocarse.
+2. La que lleva `%` empieza en el byte 11, que es donde vuelve el bucle, y se hizo para cambiar una llamada que estaba en marcha. La otra empieza por el principio y es la que usan las llamadas siguientes.
+3. Con un mínimo de 500, por primera vez se cumple `libro.paginas() > minimo`. C2 había visto que no se cumplía nunca y no compiló el `cuantos++`. Al llegar al libro 501 cae en la trampa y se tira el código. El método no pasa a otro del nivel 4 enseguida, como `suma` con el círculo. Vuelve al nivel 3, a contar otra vez, porque lo que se sabía del `if` ya no vale.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tercera-clase" titulo="La tercera clase" tipo="codigo">
+
+`suma` se ha calentado con cuadrados y círculos, mitad y mitad. Después llega un rombo:
+
+<Codigo ejemplo="compilacion-jit/ejercicios" archivo="Tercera.java" region="main" />
+
+1. ¿Qué habrá compilado C2 antes del rombo?
+2. Añade `-Xlog:deoptimization=debug` y busca el número que sale detrás de `trap_bci`. ¿A qué instrucción corresponde? Compruébalo con `javap -c`.
+3. ¿Qué compilará después?
+
+<Solucion>
+
+1. Los dos métodos insertados, con dos preguntas y una trampa para lo que no sea ninguna de las dos clases.
+2. Es el byte 27, la llamada a `area()`:
+
+<Salida ejemplo="compilacion-jit/ejercicios" paso="bytecodes" />
+
+3. Una llamada normal. Antes de tirar el código vuelve a haber cuatro trampas, y el motivo tiene otro nombre porque se comprobaban dos clases:
+
+<Salida ejemplo="compilacion-jit/ejercicios" paso="tercera" />
+
+Con tres clases y ninguna por encima del 90 %, C2 deja de apostar. Un solo rombo entre mil figuras hace que las otras 999 dejen de estar insertadas, y por mucho que el programa siga funcionando no volverán a estarlo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-metodo-demasiado-largo" titulo="Las comprobaciones que estorban" tipo="codigo">
+
+Alguien ha añadido a `mas` dieciséis comprobaciones, cuatro para cada número:
+
+<Codigo ejemplo="compilacion-jit/ejercicios" archivo="Grande.java" region="mas" />
+
+El bucle es el de `Vueltas`, y ninguna de ellas falla nunca. Después de calentarlo, el programa escribe esto:
+
+<Salida ejemplo="compilacion-jit/ejercicios" paso="grande" />
+
+1. ¿Qué ha dejado de hacer C2, y por qué?
+2. Cambia `mas` para que siga comprobando los cuatro números y vuelvan a pedirse cero bytes. Comprueba que lo has conseguido midiendo, no leyendo el código.
+
+<Pista>
+
+Mira lo que dice `-XX:+PrintInlining` de `mas`, y compáralo con los límites que había al hablar de los escalones.
+
+</Pista>
+
+<Solucion>
+
+`mas` ocupa ahora 410 bytes de bytecodes, y el límite es 325:
+
+<Salida ejemplo="compilacion-jit/ejercicios" paso="por-que" />
+
+Como no entra en el bucle, los vectores que recibe y el que devuelve tienen que existir. Da igual que las comprobaciones no se cumplan nunca, porque el tamaño se mira antes de mirar qué se usa.
+
+Basta con llevarse la comprobación a un método corto. De paso, las cuatro se pueden hacer en una, porque una comparación con algo que no es un número siempre es falsa:
+
+<Codigo ejemplo="compilacion-jit/ejercicios" archivo="Repartido.java" region="mas" />
+
+<Salida ejemplo="compilacion-jit/ejercicios" paso="repartido" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="medir-tres-clases" titulo="Una comparación injusta" tipo="diseno">
+
+Este programa quiere saber qué figura es más rápida de sumar:
+
+<Codigo ejemplo="compilacion-jit/ejercicios" archivo="Estorba.java" region="mide" />
+
+<Codigo ejemplo="compilacion-jit/ejercicios" archivo="Estorba.java" region="main" />
+
+Calienta cada caso con veinte mil llamadas antes de medir, y usa el resultado para que no se lo quiten.
+
+1. ¿Por qué no se pueden comparar las tres medidas?
+2. ¿Qué pasaría si se cambiara el orden?
+3. Di cómo lo harías tú.
+
+<Solucion>
+
+1. Las tres pasan por la misma `suma`, y lo que se apunta en `suma` es de todas. Esto es lo que había hecho C2 al medir cada una:
+
+<Salida ejemplo="compilacion-jit/ejercicios" paso="estorba" />
+
+La primera se mide con el área insertada y una pregunta. La segunda, con dos áreas insertadas. La tercera hace una llamada de verdad por cada figura. Lo que se está midiendo es el turno.
+
+2. Ganaría otra vez la primera, sea la que sea, o al menos tendría la misma ventaja.
+3. Ejecutar el programa tres veces, una con cada figura, y que cada una empiece con los contadores a cero. JMH lo hace así por esta razón. Luego hay que decidir qué pregunta interesa. Si el programa de verdad mezcla las tres, lo que hay que medir es la mezcla, y entonces la llamada normal forma parte de lo que se mide.
+
+</Solucion>
+
+</Ejercicio>

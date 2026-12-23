@@ -23,12 +23,14 @@ export default definirTermino({
     {
       termino: 'compilacion-escalonada',
       vinculo: 'se-distingue-de',
-      explicacion: 'Los escalones de HotSpot compilan métodos enteros. Los dos cuentan vueltas para elegir por dónde empezar.',
+      explicacion:
+        'Los escalones de HotSpot compilan métodos enteros. Los dos cuentan vueltas para elegir por dónde empezar.',
     },
     {
       termino: 'despacho-de-bytecode',
       vinculo: 'presupone',
-      explicacion: 'Si el programa que se apunta es un intérprete, una vuelta de su bucle es un solo bytecode.',
+      explicacion:
+        'Si el programa que se apunta es un intérprete, una vuelta de su bucle es un solo bytecode.',
     },
   ],
   citas: [{ recurso: '09-2009-bolz-et-al-tracing-meta-level-pypy-jit', lugar: '§3, pp. 2 y 3' }],

@@ -5,6 +5,8 @@
 @layer componentes {
   /* Lo que hay de alto, para saber si cabe todo, y alrededor, sitio para el contorno de lo que está en el borde. */
   .flotante-sitio {
+    --contorno: 5px;
+
     container: sitio / size;
     box-sizing: border-box;
     block-size: calc(min(var(--alto-de-dibujo, 30rem), 34rem) + 2 * var(--contorno));

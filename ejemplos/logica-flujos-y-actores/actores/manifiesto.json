@@ -1,6 +1,6 @@
 {
   "id": "logica-flujos-y-actores/actores",
-  "titulo": "Un sistema de actores en cien líneas",
+  "titulo": "Un sistema de actores en cuarenta líneas",
   "archivos": [
     "actores.py",
     "contador.py",

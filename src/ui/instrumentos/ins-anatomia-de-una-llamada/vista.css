@@ -21,11 +21,8 @@
       / calc(var(--letras) * 1ch + 1rem) minmax(0, 1fr);
     gap: 0.25rem 0.375rem;
     align-content: start;
+    box-sizing: content-box;
     max-block-size: var(--alto);
-    margin: -5px;
-    overflow: hidden auto;
-    padding: 5px;
-    scrollbar-width: none;
     font: var(--letra) / var(--renglon) var(--letra-codigo);
   }
 

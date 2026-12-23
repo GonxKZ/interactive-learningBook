@@ -349,7 +349,7 @@ function Vista({ estado, pieza, relacion, sucesos, medio }: Props) {
   const tipo = sucesos[0]?.que.tipo;
   return (
     <div
-      className="llamada"
+      className="llamada banco__desliza"
       data-en={estado.nivel === 0 ? 'nucleo' : 'programa'}
       data-larga={esLarga(estado) ? '' : undefined}
       data-medio={medio}

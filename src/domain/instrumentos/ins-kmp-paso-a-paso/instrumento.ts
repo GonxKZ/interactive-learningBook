@@ -70,7 +70,7 @@ export const mesaDeBuscar: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'todo-aes',
       titulo: 'Un texto que solo tiene aes',
-      invitacion: 'Se busca «aaab», que no está. Fíjate en cómo crecen los montones de las dos.',
+      invitacion: 'Se busca «aaab», que no está. Fíjate en lo que se va acumulando sobre cada letra.',
       configuracion: { texto: 'aaaaaaaaaaaa', patron: 'aaab', conHorspool: false },
       horizonte: 60,
       prediccion: {

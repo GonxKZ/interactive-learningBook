@@ -222,7 +222,7 @@ test('al girar el teléfono con una nota abierta, su pieza se sigue viendo o la 
   const tumbado = { width: 844, height: 390 };
   await abrir(page, vertical, 'hilos');
   const nota = page.locator('.papelito:popover-open');
-  /** La pieza elegida que se ve fuera de su nota, si la nota está abierta. */
+  /** Si la nota está abierta, si se ve fuera de ella un renglón de la pieza. Una función entera nunca cabe toda. */
   const estado = (): Promise<string> =>
     page.evaluate(() => {
       const abierta = document.querySelector('.papelito:popover-open');
@@ -231,10 +231,15 @@ test('al girar el teléfono con una nota abierta, su pieza se sigue viendo o la 
       const cajas = [...document.querySelectorAll('.trozo[data-elegida]')]
         .flatMap((pieza) => [...pieza.getClientRects()])
         .filter(({ left, right, width }) => width > 0 && right > 0 && left < innerWidth);
-      const libre = cajas.some(
-        ({ left, right, top, bottom }) =>
-          right <= suya.left || left >= suya.right || bottom <= suya.top || top >= suya.bottom,
-      );
+      const libre = cajas.some(({ left, right, top, bottom }) => {
+        const renglon = Math.min(12, bottom - top);
+        return (
+          right <= suya.left ||
+          left >= suya.right ||
+          suya.top - Math.max(top, 0) >= renglon ||
+          Math.min(bottom, innerHeight) - suya.bottom >= renglon
+        );
+      });
       return libre ? 'con su pieza' : 'sin su pieza';
     });
   // Se toca, y no se abre con el teclado: lo que se queda viejo al girar es dónde cayó el dedo.

@@ -1,0 +1,10 @@
+---
+/** El taller de L entero, y otro como lo pediría un capítulo: con sus etapas y sin los demás programas. */
+import Taller from './Taller.astro';
+---
+
+<section class="muestra-taller" aria-labelledby="muestra-taller">
+  <h2 id="muestra-taller">El taller de L</h2>
+  <Taller />
+  <Taller programa="viento" hojas={['arbol', 'pila', 'navegador']} conProgramas={false} prefijo="viento-" />
+</section>

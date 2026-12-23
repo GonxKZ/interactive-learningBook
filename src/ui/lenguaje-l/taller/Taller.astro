@@ -1,0 +1,38 @@
+---
+/**
+ * El taller de L en una página: impreso al construir y en marcha en cuanto se acerca el lector. Sin JavaScript
+ * se leen el programa, sus primeras trayectorias y lo que da el trozo elegido en cada etapa.
+ */
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { HOJAS, type NombreDeHoja } from '#dominio/lenguaje-l/taller/nombres-de-hojas.ts';
+import { TallerDeL } from './TallerDeL.tsx';
+import './taller.css';
+
+interface Props {
+  /** Uno de los de `PROGRAMAS_DEL_TALLER`. */
+  programa?: string;
+  /** Las etapas que se enseñan. */
+  hojas?: readonly NombreDeHoja[];
+  conProgramas?: boolean;
+  /** Distinto para cada taller de una misma página. */
+  prefijo?: string;
+}
+const { programa = 'rebotan', hojas = HOJAS, conProgramas = true, prefijo = 'taller-' } = Astro.props;
+const pintado = renderToString(createElement(TallerDeL, { programa, hojas, conProgramas }), {
+  identifierPrefix: prefijo,
+});
+---
+
+<estratos-taller
+  data-programa={programa}
+  data-hojas={hojas.join(' ')}
+  data-con-programas={conProgramas ? '' : undefined}
+  data-prefijo={prefijo}
+>
+  <div data-isla set:html={pintado} />
+</estratos-taller>
+
+<script>
+  import './cliente.ts';
+</script>

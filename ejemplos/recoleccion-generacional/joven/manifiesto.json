@@ -1,0 +1,21 @@
+{
+  "id": "recoleccion-generacional/joven",
+  "titulo": "Recoger lo nuevo sin mirar lo viejo",
+  "archivos": [
+    "joven.py"
+  ],
+  "pasos": [
+    {
+      "id": "joven",
+      "titulo": "Con barrera y sin ella",
+      "orden": "python3 joven.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bea ya no existe"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

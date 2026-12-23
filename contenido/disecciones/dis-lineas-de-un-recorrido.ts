@@ -17,7 +17,7 @@ const diseccion: Diseccion = {
   titulo: 'Lo que toca cada vuelta',
   pregunta: 'De todo lo que lee y escribe este bucle, ¿qué sale caro?',
   gramatica: 'cpp',
-  texto: texto,
+  texto,
   seLee:
     'Mientras quede alguien en la cola, saca el primero y mira a sus vecinos. A los que no se habían visto les apunta por quién se ha llegado y los mete en la cola.',
   fuentes: [

@@ -1,0 +1,54 @@
+{
+  "id": "genericos-o-virtuales/variante",
+  "huella": "d51167df5c19abd8408c7153686f52fb233c37e65774995d53ffbaa6bb955166",
+  "huellas": {
+    "manifiesto": "85359568bf5ad283e3cc8ed5e97c6d66aa4dba91f8062c3d8ee8e31e375c2783",
+    "archivos": [
+      {
+        "nombre": "figuras.cpp",
+        "huella": "830bff2467b2fa0fb1c6805e378fe27d4f8891f9a97bffeea0e18416e2ae4415"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:49:11.710Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "figuras",
+      "orden": "g++ -std=c++23 -Wall -Wextra figuras.cpp -o figuras && ./figuras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 3.14\n1 6\n2 2\n24 bytes cada una\n",
+      "errores": ""
+    },
+    {
+      "id": "figuras-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra figuras.cpp -o figuras && ./figuras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 3.14\n1 6\n2 2\n24 bytes cada una\n",
+      "errores": ""
+    },
+    {
+      "id": "falta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DFALTA figuras.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from figuras.cpp:2:\n/usr/include/c++/15/variant: In instantiation of ‘constexpr bool std::__detail::__variant::__check_visitor_results(std::index_sequence<_Idx ...>) [with _Visitor = Area; _Variant = const std::variant<Circulo, Rectangulo, Triangulo>&; long unsigned int ..._Idxs = {0, 1, 2}; std::index_sequence<_Idx ...> = std::integer_sequence<long unsigned int, 0, 1, 2>]’:\n/usr/include/c++/15/variant:1944:44:   required from ‘constexpr std::__detail::__variant::__visit_result_t<_Visitor, _Variants ...> std::visit(_Visitor&&, _Variants&& ...) [with _Visitor = Area; _Variants = {const variant<Circulo, Rectangulo, Triangulo>&}; __detail::__variant::__visit_result_t<_Visitor, _Variants ...> = double]’\n 1943 |           constexpr bool __visit_rettypes_match = __detail::__variant::\n      |                                                   ~~~~~~~~~~~~~~~~~~~~~\n 1944 |             __check_visitor_results<_Visitor, _Vp>(\n      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n 1945 |               make_index_sequence<variant_size_v<remove_reference_t<_Vp>>>());\n      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nfiguras.cpp:21:52:   required from here\n   21 |         std::println(\"{} {}\", f.index(), std::visit(Area{}, f));\n      |                                          ~~~~~~~~~~^~~~~~~~~~~\n/usr/include/c++/15/variant:1129:14: error: no type named ‘type’ in ‘struct std::invoke_result<Area, const Triangulo&>’\n 1129 |       return __same_types<\n      |              ^~~~~~~~~~~~~\n 1130 |         invoke_result_t<_Visitor, __get_t<_Idxs, _Variant>>...\n      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n 1131 |         >;\n      |         ~     \n/usr/include/c++/15/variant: In instantiation of ‘constexpr std::__detail::__variant::__visit_result_t<_Visitor, _Variants ...> std::visit(_Visitor&&, _Variants&& ...) [with _Visitor = Area; _Variants = {const variant<Circulo, Rectangulo, Triangulo>&}; __detail::__variant::__visit_result_t<_Visitor, _Variants ...> = double]’:\nfiguras.cpp:21:52:   required from here\n   21 |         std::println(\"{} {}\", f.index(), std::visit(Area{}, f));\n      |                                          ~~~~~~~~~~^~~~~~~~~~~\n/usr/include/c++/15/variant:1948:29: error: non-constant condition for static assertion\n 1948 |               static_assert(__visit_rettypes_match,\n      |                             ^~~~~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/variant:1951:15: error: return-statement with no value, in function returning ‘std::__detail::__variant::__visit_result_t<Area, const std::variant<Circulo, Rectangulo, Triangulo>&>’ {aka ‘double’} [-fpermissive]\n 1951 |               return;\n      |               ^~~~~~\n/usr/include/c++/15/variant: In instantiation of ‘static constexpr decltype(auto) std::__detail::__variant::__gen_vtable_impl<std::__detail::__variant::_Multi_array<_Result_type (*)(_Visitor, _Variants ...)>, std::integer_sequence<long unsigned int, __indices ...> >::__visit_invoke(_Visitor&&, _Variants ...) [with _Result_type = std::__detail::__variant::__deduce_visit_result<double>; _Visitor = Area&&; _Variants = {const std::variant<Circulo, Rectangulo, Triangulo>&}; long unsigned int ...__indices = {2}]’:\n/usr/include/c++/15/variant:1893:5:   required from ‘constexpr decltype(auto) std::__do_visit(_Visitor&&, _Variants&& ...) [with _Result_type = __detail::__variant::__deduce_visit_result<double>; _Visitor = Area; _Variants = {const variant<Circulo, Rectangulo, Triangulo>&}]’\n 1893 |                   _GLIBCXX_VISIT_CASE(2)\n      |                   ^~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/variant:1954:34:   required from ‘constexpr std::__detail::__variant::__visit_result_t<_Visitor, _Variants ...> std::visit(_Visitor&&, _Variants&& ...) [with _Visitor = Area; _Variants = {const variant<Circulo, Rectangulo, Triangulo>&}; __detail::__variant::__visit_result_t<_Visitor, _Variants ...> = double]’\n 1954 |             return std::__do_visit<_Tag>(\n      |                    ~~~~~~~~~~~~~~~~~~~~~^\n 1955 |               std::forward<_Visitor>(__visitor),\n      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n 1956 |               static_cast<_Vp>(__variants)...);\n      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nfiguras.cpp:21:52:   required from here\n   21 |         std::println(\"{} {}\", f.index(), std::visit(Area{}, f));\n      |                                          ~~~~~~~~~~^~~~~~~~~~~\n/usr/include/c++/15/variant:1055:31: error: no matching function for call to ‘__invoke(Area, const Triangulo&)’\n 1055 |           return std::__invoke(std::forward<_Visitor>(__visitor),\n      |                  ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n 1056 |               __element_by_index_or_cookie<__indices>(\n      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n 1057 |                 std::forward<_Variants>(__vars))...);\n      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/variant:1055:31: note: there is 1 candidate\nIn file included from /usr/include/c++/15/bits/refwrap.h:40,\n                 from /usr/include/c++/15/string:54,\n                 from /usr/include/c++/15/bits/locale_classes.h:42,\n                 from /usr/include/c++/15/locale:43,\n                 from /usr/include/c++/15/format:49,\n                 from /usr/include/c++/15/print:43,\n                 from figuras.cpp:1:\n/usr/include/c++/15/bits/invoke.h:92:5: note: candidate 1: ‘template<class _Callable, class ... _Args> constexpr typename std::__invoke_result<_Functor, _ArgTypes>::type std::__invoke(_Callable&&, _Args&& ...)’\n   92 |     __invoke(_Callable&& __fn, _Args&&... __args)\n      |     ^~~~~~~~\n/usr/include/c++/15/bits/invoke.h:92:5: note: template argument deduction/substitution failed:\n/usr/include/c++/15/bits/invoke.h: In substitution of ‘template<class _Callable, class ... _Args> constexpr typename std::__invoke_result<_Functor, _ArgTypes>::type std::__invoke(_Callable&&, _Args&& ...) [with _Callable = Area; _Args = {const Triangulo&}]’:\n/usr/include/c++/15/variant:1055:24:   required from ‘static constexpr decltype(auto) std::__detail::__variant::__gen_vtable_impl<std::__detail::__variant::_Multi_array<_Result_type (*)(_Visitor, _Variants ...)>, std::integer_sequence<long unsigned int, __indices ...> >::__visit_invoke(_Visitor&&, _Variants ...) [with _Result_type = std::__detail::__variant::__deduce_visit_result<double>; _Visitor = Area&&; _Variants = {const std::variant<Circulo, Rectangulo, Triangulo>&}; long unsigned int ...__indices = {2}]’\n 1055 |           return std::__invoke(std::forward<_Visitor>(__visitor),\n      |                  ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n 1056 |               __element_by_index_or_cookie<__indices>(\n      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n 1057 |                 std::forward<_Variants>(__vars))...);\n      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/variant:1893:5:   required from ‘constexpr decltype(auto) std::__do_visit(_Visitor&&, _Variants&& ...) [with _Result_type = __detail::__variant::__deduce_visit_result<double>; _Visitor = Area; _Variants = {const variant<Circulo, Rectangulo, Triangulo>&}]’\n 1893 |                   _GLIBCXX_VISIT_CASE(2)\n      |                   ^~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/variant:1954:34:   required from ‘constexpr std::__detail::__variant::__visit_result_t<_Visitor, _Variants ...> std::visit(_Visitor&&, _Variants&& ...) [with _Visitor = Area; _Variants = {const variant<Circulo, Rectangulo, Triangulo>&}; __detail::__variant::__visit_result_t<_Visitor, _Variants ...> = double]’\n 1954 |             return std::__do_visit<_Tag>(\n      |                    ~~~~~~~~~~~~~~~~~~~~~^\n 1955 |               std::forward<_Visitor>(__visitor),\n      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n 1956 |               static_cast<_Vp>(__variants)...);\n      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nfiguras.cpp:21:52:   required from here\n   21 |         std::println(\"{} {}\", f.index(), std::visit(Area{}, f));\n      |                                          ~~~~~~~~~~^~~~~~~~~~~\n/usr/include/c++/15/bits/invoke.h:92:5: error: no type named ‘type’ in ‘struct std::__invoke_result<Area, const Triangulo&>’\n   92 |     __invoke(_Callable&& __fn, _Args&&... __args)\n      |     ^~~~~~~~\n"
+    },
+    {
+      "id": "falta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DFALTA figuras.cpp 2>&1 | grep -m1 -oE \"error: .*\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "error: no type named 'type' in 'std::invoke_result<Area, const Triangulo &>'\n",
+      "errores": ""
+    }
+  ]
+}

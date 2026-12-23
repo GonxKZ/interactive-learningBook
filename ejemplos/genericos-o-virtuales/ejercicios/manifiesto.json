@@ -1,0 +1,113 @@
+{
+  "id": "genericos-o-virtuales/ejercicios",
+  "titulo": "Programas de los ejercicios",
+  "determinista": true,
+  "archivos": [
+    "encadenar.cpp",
+    "escala.cpp",
+    "cuentas.cpp",
+    "hojas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "encadenar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra encadenar.cpp -o encadenar && ./encadenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guardar: Guardar cambios"
+        }
+      }
+    },
+    {
+      "id": "encadenar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra encadenar.cpp -o encadenar && ./encadenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guardar: Guardar cambios"
+        }
+      }
+    },
+    {
+      "id": "sin-tipo",
+      "titulo": "Sin el tipo de la derivada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_TIPO encadenar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has no member named ‘rotulo’"
+      }
+    },
+    {
+      "id": "sin-tipo-clang",
+      "titulo": "Sin el tipo de la derivada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_TIPO encadenar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no member named 'rotulo' in 'Elemento'"
+      }
+    },
+    {
+      "id": "escala",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra escala.cpp -o escala && ./escala",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[210, 420, 630] con 1 pasada(s)"
+        }
+      }
+    },
+    {
+      "id": "escala-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escala.cpp -o escala && ./escala",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[210, 420, 630] con 1 pasada(s)"
+        }
+      }
+    },
+    {
+      "id": "cuentas",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuentas.cpp -o cuentas && ./cuentas",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "cuentas-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuentas.cpp -o cuentas && ./cuentas",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "hojas",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra hojas.cpp -o hojas && ./hojas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 * (3 + 4) tiene 3 hojas"
+        }
+      }
+    },
+    {
+      "id": "hojas-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra hojas.cpp -o hojas && ./hojas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 * (3 + 4) tiene 3 hojas"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/kahan-largo",
+  "huella": "00d4f1072ed2ef6984c768b782705aa6447c3c6a36b04f993dc8f1132c22d6a4",
+  "huellas": {
+    "manifiesto": "115a3fdd992acb872184a98075baf5cf9226d923cdbcd7f7ba3c0f3427cdbd30",
+    "archivos": [
+      {
+        "nombre": "largo.c",
+        "huella": "9089008e6476909efef8e689a213964a2fc70904633680728652085799bdb21b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T10:45:40.399Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 largo.c -o largo -lm && ./largo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Kahan           299999936.00\nexacta          300000004.47\nse ha apartado  68.47\n2u por la suma  35.76\n",
+      "errores": ""
+    }
+  ]
+}

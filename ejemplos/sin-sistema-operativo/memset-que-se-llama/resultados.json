@@ -1,0 +1,87 @@
+{
+  "id": "sin-sistema-operativo/memset-que-se-llama",
+  "huella": "ae3363cd3d90ff91a07fb5fd533e0fb89ef5d51d41ef485026bc66e597d65b12",
+  "huellas": {
+    "manifiesto": "82a3310511445f515981ef8f08d75249dace667a7651a56bc73e44a6c08dbcef",
+    "archivos": [
+      {
+        "nombre": "rellenar.c",
+        "huella": "1226f5b9687ecdbc04ad91993ce992d777ce967560d6ab1760e23114fb52fcfe"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "fef46ee48f9a2bc052a5bb13f988759506ea7280f346b0f8bcc8595a8220bc5f"
+      },
+      {
+        "nombre": "copiar.c",
+        "huella": "2b80ecf7209a3442bffe83f52ea8deaa01b1721d55d7e95fbc87f34367cd8b36"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:38.309Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 principal.c rellenar.c -o pantalla && ./pantalla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "19200 puntos encendidos\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 principal.c rellenar.c -o pantalla && ./pantalla",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "instrucciones",
+      "orden": "gcc -std=c23 -O2 -c rellenar.c && objdump -dr --no-show-raw-insn rellenar.o | tail -n +6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\n0000000000000000 <memset>:\n   0:\tendbr64\n   4:\ttest   %rdx,%rdx\n   7:\tje     20 <memset+0x20>\n   9:\tsub    $0x8,%rsp\n   d:\tmovzbl %sil,%esi\n  11:\tcall   16 <memset+0x16>\n\t\t\t12: R_X86_64_PLT32\tmemset-0x4\n  16:\tadd    $0x8,%rsp\n  1a:\tret\n  1b:\tnopl   0x0(%rax,%rax,1)\n  20:\tmov    %rdi,%rax\n  23:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "autonomo",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -ffreestanding -c rellenar.c && gcc -std=c23 -O2 principal.c rellenar.o -o pantalla && ./pantalla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "19200 puntos encendidos\n",
+      "errores": ""
+    },
+    {
+      "id": "con-clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 principal.c rellenar.c -o pantalla && ./pantalla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "19200 puntos encendidos\n",
+      "errores": ""
+    },
+    {
+      "id": "con-restrict",
+      "orden": "gcc -std=c23 -O2 -c copiar.c && objdump -dr --no-show-raw-insn copiar.o | grep PLT32; sed 's/restrict //g' copiar.c > sin.c && gcc -std=c23 -O2 -c sin.c && echo \"sin restrict: $(objdump -dr sin.o | grep -c PLT32) llamadas\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\t\t\te: R_X86_64_PLT32\tmemcpy-0x4\nsin restrict: 0 llamadas\n",
+      "errores": ""
+    },
+    {
+      "id": "otro-nombre",
+      "orden": "sed 's/memset/pintar/' rellenar.c > pintar.c && for c in gcc clang; do $c -std=c23 -O2 -c pintar.c && echo \"$c -O2: pintar llama a $(nm -u pintar.o | sed 's/^ *U //')\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O2: pintar llama a memset\nclang -O2: pintar llama a memset\n",
+      "errores": ""
+    }
+  ]
+}

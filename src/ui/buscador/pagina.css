@@ -1,0 +1,107 @@
+/* La página `/buscar/`: el índice del libro abierto, sin nada debajo. */
+@layer componentes {
+  html,
+  body {
+    block-size: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  main {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    block-size: 100%;
+    background: radial-gradient(
+        120% 90% at 50% 38%,
+        var(--mesa-clara, var(--papel-hundido)),
+        var(--mesa, var(--papel-hundido))
+      )
+      var(--papel-hundido);
+  }
+
+  /* En un teléfono el libro llega a los bordes, y a la derecha asoma el canto. */
+  @media (max-width: 39.99rem) {
+    main {
+      place-items: start;
+    }
+  }
+
+  /* Sin JavaScript no hay palabra que escribir: queda el índice, que se pasa y se salta por letras. */
+  html:not([data-js]) .pliego__palabra :is(input, label),
+  html[data-js] .pliego__palabra .indice-general__titulo {
+    display: none;
+  }
+
+  .indice-general__titulo {
+    margin: 0;
+    font: var(--peso-fuerte) max(1.5rem, calc(1.75 * var(--cuerpo))) / 1.55 var(--letra-prosa);
+  }
+
+  .indice-general:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 4px;
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 18mm 16mm 20mm;
+    }
+
+    html,
+    body,
+    main {
+      display: block;
+      block-size: auto;
+      overflow: visible;
+      background: none;
+    }
+
+    .pliego {
+      --cuerpo: 9.5pt;
+
+      inline-size: 100%;
+      block-size: auto;
+    }
+
+    .pliego__tapas,
+    .pliego__lomo,
+    .pliego__cabecera,
+    .pliego__palabra input,
+    .pliego__letras,
+    .pliego__hojas,
+    .pliego__esquina {
+      display: none;
+    }
+
+    .pliego__papel,
+    .pliego__caja {
+      position: static;
+      display: block;
+      background: none;
+      container-type: normal;
+    }
+
+    .pliego__caja::after {
+      content: none;
+    }
+
+    html:is([data-js], :not([data-js])) .pliego__palabra .indice-general__titulo {
+      display: block;
+    }
+
+    .renglon__puntos {
+      block-size: 0;
+      background: none;
+      border-block-end: 1pt dotted var(--linea-firme);
+    }
+
+    .pliego__columnas {
+      block-size: auto;
+      columns: 2;
+      column-gap: 8mm;
+      overflow: visible;
+    }
+  }
+}

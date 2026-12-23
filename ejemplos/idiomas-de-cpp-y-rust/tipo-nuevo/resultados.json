@@ -1,0 +1,49 @@
+{
+  "id": "idiomas-de-cpp-y-rust/tipo-nuevo",
+  "huella": "d8d592f490cfa614e8e3eaff71778f729a255518f02def15acea5f3b62c12702",
+  "huellas": {
+    "manifiesto": "54d73c713a9d133cdf345492add572d934847dc8a36e227cc5296225b2e78a37",
+    "archivos": [
+      {
+        "nombre": "distancias.rs",
+        "huella": "4760fa1377fdd9d00ebeacd360bcf6c9694bc4fca6f3933de338dadf393275e3"
+      },
+      {
+        "nombre": "clave.rs",
+        "huella": "8d670ef349b357db07eb27b882eb61081a2aa72482065111cd2e53f9049417f9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:09:37.525Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "distancias",
+      "orden": "rustc --edition 2024 -D warnings --check-cfg 'cfg(mezcla)' distancias.rs && ./distancias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "19.6 km\n8 bytes, como un f64\n",
+      "errores": ""
+    },
+    {
+      "id": "mezcla",
+      "orden": "rustc --edition 2024 -D warnings --cfg mezcla distancias.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n  --> distancias.rs:40:28\n   |\n40 |     println!(\"{}\", a_pie + en_coche);\n   |                    -----   ^^^^^^^^ expected `Kilometros`, found `Millas`\n   |                    |\n   |                    expected because this is `Kilometros`\n   |\nhelp: call `Into::into` on this expression to convert `Millas` into `Kilometros`\n   |\n40 |     println!(\"{}\", a_pie + en_coche.into());\n   |                                    +++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    },
+    {
+      "id": "clave",
+      "orden": "rustc --edition 2024 -D warnings clave.rs && ./clave",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ana entra con ********: true\nSesion { usuario: \"ana\", clave: Clave(\"tejado7\") }\n",
+      "errores": ""
+    }
+  ]
+}

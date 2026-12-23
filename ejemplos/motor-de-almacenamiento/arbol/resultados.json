@@ -1,0 +1,45 @@
+{
+  "id": "motor-de-almacenamiento/arbol",
+  "huella": "9291ba22c3464a9e06068f848f6deae0d0fb8f93740db9afb83e172e10485ee9",
+  "huellas": {
+    "manifiesto": "e3666624e197035fdec0d33badb9bb8b7a7a0b6ae98e2d0939152f4302220352",
+    "archivos": [
+      {
+        "nombre": "arbol.py",
+        "huella": "171a22b2360a5048b7c16a962a933db76905e8b43f4bc5c1b421c567e593c73a"
+      },
+      {
+        "nombre": "llenar.py",
+        "huella": "28bc6b4a6b1768f7e5d71555f6902948f8eb2e2f304908b8581a1aac47303721"
+      },
+      {
+        "nombre": "separa.py",
+        "huella": "d473eed8c5d8bbc26cc447b05f238f254d634ecc0871e3f415b135a1bcdab168"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:22:45.228Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "llenar",
+      "orden": "python3 llenar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "300000 claves            niveles   hojas   ocupadas al\nrevueltas                      3    1800         65%\nen orden                       3    2343         50%\nen orden, con el truco         3    1177        100%\nrevueltas, con el truco        3    1800         65%\n",
+      "errores": ""
+    },
+    {
+      "id": "separa",
+      "orden": "python3 separa.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c compu ordenad\nen el nodo va        bytes   caben    hojas a la vista de dos nodos\nla clave entera       24.7     133       17689\nlo justo              10.2     252       63504\n",
+      "errores": ""
+    }
+  ]
+}

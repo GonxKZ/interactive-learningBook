@@ -1,0 +1,62 @@
+{
+  "id": "parametrizar/macro",
+  "titulo": "La tercera salida",
+  "determinista": true,
+  "archivos": [
+    "macro.c",
+    "max.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "macro",
+      "titulo": "El máximo de i++ y j, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra macro.c -o macro && ./macro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "m = 6, i = 7"
+        }
+      }
+    },
+    {
+      "id": "macro-clang",
+      "titulo": "El máximo de i++ y j, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra macro.c -o macro && ./macro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "m = 6, i = 7"
+        }
+      }
+    },
+    {
+      "id": "cambiada",
+      "titulo": "La línea, después del preprocesador",
+      "orden": "gcc -std=c23 -E macro.c | grep \"int m\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "((i++) > (j) ? (i++) : (j))"
+        }
+      }
+    },
+    {
+      "id": "max",
+      "titulo": "Una macro que se llama como una función, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c max.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected unqualified-id"
+      }
+    },
+    {
+      "id": "max-clang",
+      "titulo": "Una macro que se llama como una función, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c max.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected unqualified-id"
+      }
+    }
+  ]
+}

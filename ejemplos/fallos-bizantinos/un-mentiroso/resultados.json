@@ -1,0 +1,29 @@
+{
+  "id": "fallos-bizantinos/un-mentiroso",
+  "huella": "337375b16d45122d8fcda8ba39feb60c88b43494b9750670a2251bfecfeba5c5",
+  "huellas": {
+    "manifiesto": "6ae0ad3f339efdafde535f1c9e0114cd66b10e5ca36be2b72257cd3a58584760",
+    "archivos": [
+      {
+        "nombre": "mentiroso.py",
+        "huella": "394606cf7a31e48938aa23b4f97ba12782ef8eab253755964a48eebff42fd862"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:05.632Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "lider",
+      "orden": "python3 mentiroso.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "El líder funciona bien\n  S2  posición 1, mandato 5  aplica «paga a Ana»\n  S3  posición 1, mandato 5  aplica «paga a Ana»\n  S4  posición 1, mandato 5  aplica «paga a Ana»\n  S5  posición 1, mandato 5  aplica «paga a Ana»\nEl líder dice dos cosas\n  S2  posición 1, mandato 5  aplica «paga a Ana»\n  S3  posición 1, mandato 5  aplica «paga a Ana»\n  S4  posición 1, mandato 5  aplica «paga a Bea»\n  S5  posición 1, mandato 5  aplica «paga a Bea»\n",
+      "errores": ""
+    }
+  ]
+}

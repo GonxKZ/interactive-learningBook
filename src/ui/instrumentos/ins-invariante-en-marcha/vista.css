@@ -1,0 +1,457 @@
+/*
+ * El suelo es un plano, con su escala y sus cotas. Cada vuelta corta de él unos cuadrados, que se quedan un poco
+ * levantados como papel sobre papel, y al llegar al último la baldosa se repite en todos los demás.
+ */
+@layer componentes {
+  .bucle {
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
+    --pagina: var(--alto-de-dibujo, 100rem);
+    display: grid;
+    gap: var(--e2);
+    grid-template-columns: minmax(0, 1fr);
+    box-sizing: content-box;
+    max-block-size: var(--pagina);
+    line-height: 1.4;
+  }
+
+  .bucle :is(p, pre, figure) {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* — El plano —————————————————————————————————————————————————————————— */
+
+  figure.bucle__plano {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 1.25rem minmax(0, 1fr);
+    gap: 0.25rem;
+    /* Un suelo muy alto se encoge a lo ancho para no pasar de la página. */
+    --tope: clamp(5rem, calc(var(--pagina) - 9rem), 17rem);
+    inline-size: min(100%, calc(var(--tope) * var(--ancho) / var(--alto) + 1.5rem));
+    margin-inline: auto;
+    /* Debajo se escribe la medida de una tira en la que no cabe. */
+    padding-block-end: 1rem;
+  }
+
+  .bucle__cota {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    border-inline: 1px solid var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font: 0.8125rem / 1.25 var(--letra-codigo);
+  }
+
+  /* La raya se parte para dejar sitio al número. */
+  .bucle__cota::before,
+  .bucle__cota::after {
+    content: '';
+    flex: 1;
+    border-block-start: 1px solid var(--linea-firme);
+  }
+
+  .bucle__cota[data-lado='ancho'] {
+    grid-column: 2;
+  }
+
+  .bucle__cota[data-lado='alto'] {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+
+  .bucle__suelo {
+    position: relative;
+    aspect-ratio: var(--ancho) / var(--alto);
+    max-block-size: var(--tope);
+    outline: var(--trazo-firme) solid var(--tinta);
+    background: var(--papel-hundido);
+    box-shadow: inset 0 2px 5px var(--sombra-de-papel);
+  }
+
+  .bucle__corte {
+    --lado: calc(100% / var(--cuantos));
+    position: absolute;
+    display: grid;
+    place-items: center;
+    background: var(--papel);
+    box-shadow:
+      0 0 0 0.5px var(--tinta),
+      0 2px 4px -1px var(--sombra-de-papel);
+  }
+
+  /* Las rayas que separan los cuadrados de una misma vuelta. */
+  .bucle__corte::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .bucle__corte[data-hacia='derecha']::before {
+    background: linear-gradient(90deg, transparent calc(100% - 1px), var(--tinta) 0) 0 0 / var(--lado) 100%;
+  }
+
+  .bucle__corte[data-hacia='abajo']::before {
+    background: linear-gradient(transparent calc(100% - 1px), var(--tinta) 0) 0 0 / 100% var(--lado);
+  }
+
+  .bucle__corte[data-vuelta='par'] {
+    background: color-mix(in oklab, var(--papel) 92%, var(--tinta));
+  }
+
+  .bucle__lado {
+    /* Por encima de las rayas de la baldosa. */
+    position: relative;
+    z-index: 1;
+    padding: 0 0.25rem;
+    background: inherit;
+    font: clamp(11px, 5.4cqi, 0.875rem) / 1 var(--letra-codigo);
+  }
+
+  /* La medida va en el primer cuadrado de cada vuelta. */
+  .bucle__corte[data-hacia='derecha'] > .bucle__lado {
+    justify-self: start;
+    margin-inline-start: calc(var(--lado) / 2);
+    translate: -50% 0;
+  }
+
+  .bucle__corte[data-hacia='abajo'] > .bucle__lado {
+    align-self: start;
+    margin-block-start: calc(var(--lado) / 2);
+    translate: 0 -50%;
+  }
+
+  .bucle__corte[data-fina] > .bucle__lado {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .bucle__corte[data-fina][data-hacia='derecha'] > .bucle__lado {
+    inset-block-start: calc(100% + 0.25rem);
+    inset-inline-start: calc(var(--lado) / 2);
+  }
+
+  .bucle__corte[data-fina][data-hacia='abajo'] > .bucle__lado {
+    inset-block-start: calc(var(--lado) / 2);
+    inset-inline-start: calc(100% + 0.25rem);
+    writing-mode: vertical-rl;
+  }
+
+  /* Una tira de pocos píxeles también se tiene que poder tocar: responde un poco más allá de su borde. */
+  .bucle__corte[data-fina],
+  .bucle__queda {
+    z-index: 1;
+  }
+
+  .bucle__corte[data-fina]::after,
+  .bucle__queda::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - 1.5rem) / 2)) min(0px, calc((100% - 1.5rem) / 2));
+  }
+
+  /* — Lo que queda y las tijeras ————————————————————————————————————————— */
+
+  .bucle__queda {
+    position: absolute;
+    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, transparent 1px 7px);
+  }
+
+  .bucle__corta {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* El sitio del letrero está siempre, y al acabar no sube lo de debajo. */
+  .bucle__tarea {
+    display: grid;
+    place-items: center;
+    min-block-size: 2.75rem;
+  }
+
+  .bucle .toque {
+    min-block-size: 2.75rem;
+  }
+
+  /* La línea de puntos por donde se va a cortar. */
+  .bucle__corta[data-hacia='derecha'] {
+    border-inline-end: 2px dashed var(--tinta);
+  }
+
+  .bucle__corta[data-hacia='abajo'] {
+    border-block-end: 2px dashed var(--tinta);
+  }
+
+  .bucle__tijeras {
+    position: absolute;
+    inline-size: 2.75rem;
+    overflow: visible;
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    filter: drop-shadow(1px 3px 1.5px var(--sombra-de-papel));
+  }
+
+  .bucle__tijeras > circle:not(.bucle__eje) {
+    fill: none;
+    stroke-width: 2.4;
+  }
+
+  .bucle__corta[data-hacia='derecha'] > .bucle__tijeras {
+    inset-block-end: 0.75rem;
+    inset-inline-end: -1.375rem;
+    rotate: 90deg;
+  }
+
+  .bucle__corta[data-hacia='abajo'] > .bucle__tijeras {
+    inset-block-end: -0.9375rem;
+    inset-inline-end: 0.25rem;
+  }
+
+  /* — Con el suelo cubierto, la baldosa se repite en todos los cuadrados ———————— */
+
+  .bucle__suelo[data-cubierto]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, transparent calc(100% - 1px), var(--acento) 0) 0 0 /
+        calc(100% * var(--baldosa) / var(--ancho)) 100%,
+      linear-gradient(transparent calc(100% - 1px), var(--acento) 0) 0 0 / 100%
+        calc(100% * var(--baldosa) / var(--alto));
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  /* — Las cuentas y la baldosa ——————————————————————————————————————————— */
+
+  /* Uno debajo del otro donde es estrecho y al lado donde es ancho, haya o no cuentas hechas: nada sube ni baja. */
+  .bucle__alPie {
+    display: grid;
+    gap: var(--e2) var(--e5);
+    align-items: end;
+  }
+
+  @container vista (min-width: 26rem) {
+    .bucle__alPie {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .bucle__alPie > .bucle__cuentas {
+    block-size: 4.875rem;
+    margin: 0;
+    overflow: hidden auto;
+    padding: 0;
+    scrollbar-width: none;
+    font: clamp(11px, 7cqi, 1rem) / 1.625rem var(--letra-codigo);
+  }
+
+  .bucle__alPie b {
+    color: var(--acento);
+  }
+
+  /* — El bucle vigilado —————————————————————————————————————————————————— */
+
+  pre.bucle__lineas {
+    overflow-x: auto;
+    border-inline-start: 2px solid var(--linea-firme);
+    padding-inline-start: var(--e3);
+    font: clamp(11px, calc((100cqi - var(--e3) - 2px) / 12.4), 0.875rem) / 1.5rem var(--letra-codigo);
+  }
+
+  /* La condición es una pieza dentro de una línea: mide lo que el renglón. */
+  .bucle__lineas code > [data-pieza] {
+    display: inline-block;
+  }
+
+  .bucle__lineas code > .bucle__cuerpo {
+    display: block;
+    padding-inline-start: 2ch;
+    white-space: pre;
+  }
+
+  .bucle--vigilado .bucle__plano {
+    --tope: 7.5rem;
+  }
+
+  .bucle--vigilado .bucle__lado {
+    font-size: 11px;
+  }
+
+  /* El código a la izquierda y el suelo a su derecha, y la tabla debajo de los dos. */
+  @container vista (min-width: 26rem) {
+    .bucle--vigilado {
+      grid-template-columns: max-content minmax(0, 1fr);
+      align-items: center;
+    }
+
+    /* Media página de un libro abierto es ancha y baja. */
+    .bucle--vigilado .bucle__plano {
+      --tope: clamp(5.25rem, calc(var(--pagina) - 12.25rem), 9rem);
+    }
+
+    .bucle--vigilado > :is(.bucle__tabla, .bucle__final) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .bucle__tabla {
+    display: grid;
+    --renglon: max(1.625rem, 1.55em);
+    column-gap: 0.35em;
+    /* La cabecera, tres vueltas y la pareja de ahora. Con menos vueltas mide lo mismo, y con más se desplazan. */
+    grid-template-rows: var(--renglon) calc(3 * var(--renglon)) var(--renglon);
+    /* En un papel estrecho la letra encoge con él: si no, las columnas se saldrían por la derecha. */
+    font-size: clamp(11px, 6.2cqi, 1rem);
+    line-height: 1.2;
+    grid-template-columns: 1.5em repeat(2, minmax(min-content, 1fr)) repeat(2, minmax(min-content, 1.5fr));
+    background: var(--papel);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 2px 4px -2px var(--sombra-de-papel);
+    font-family: var(--letra-codigo);
+  }
+
+  .bucle__tabla > .bucle__vueltas {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-auto-rows: var(--renglon);
+    align-content: start;
+    margin: 0;
+    overflow: hidden auto;
+    padding: 0;
+    scrollbar-width: none;
+    /* Papel pautado: los renglones están antes que las cuentas. */
+    background: linear-gradient(transparent calc(100% - 1px), var(--linea) 0) 0 0 / 100% var(--renglon);
+  }
+
+  .bucle__cabecera,
+  .bucle__vuelta {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    justify-items: center;
+    box-sizing: border-box;
+    padding-inline: 0.4em;
+    border-block-end: 1px solid var(--linea);
+  }
+
+  .bucle__cabecera {
+    color: var(--tinta-secundaria);
+    font-size: max(11px, 0.875em);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .bucle__cabecera > span {
+    font: max(11px, 1.05em) / 1.2 var(--letra-prosa);
+  }
+
+  /* Las piezas de la tabla responden en toda su casilla. */
+  .bucle__tabla :is(.bucle__cabecera, [data-ahora]) > [data-pieza] {
+    display: grid;
+    place-content: center;
+    align-self: stretch;
+    min-inline-size: 1.5rem;
+  }
+
+  .bucle__vuelta[data-ahora] {
+    border-block-end: 0;
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Mide lo que la fila, para que al ir a ella con el teclado se vea entera. */
+  .bucle__numero {
+    display: grid;
+    place-content: center;
+    align-self: stretch;
+    color: var(--tinta-secundaria);
+    font-size: max(11px, 0.8125em);
+  }
+
+  /* La fila se toca por cualquier sitio, aunque su nombre esté en el margen. */
+  .bucle__numero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .bucle__numero:is([data-senalada], [data-elegida]) {
+    outline: none;
+  }
+
+  .bucle__numero:is([data-senalada], [data-elegida])::after {
+    outline: 1px dotted var(--tinta);
+    outline-offset: -1px;
+  }
+
+  .bucle__vigilada {
+    display: inline-flex;
+    gap: 0.3em;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .bucle__marca {
+    inline-size: 1em;
+    block-size: 1em;
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .bucle__marca[data-bien] {
+    stroke: var(--tinta);
+  }
+
+  .bucle__final {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.375rem;
+    align-items: center;
+    align-content: start;
+    /* Con el botón no cabe en un renglón. */
+    min-block-size: calc(1.625rem + 2.75rem);
+  }
+
+  .bucle__final > b {
+    line-height: 1.625rem;
+  }
+
+  @container vista (min-width: 26rem) {
+    .bucle__final {
+      min-block-size: 2.75rem;
+    }
+  }
+
+  @media print {
+    .bucle {
+      max-block-size: none;
+      overflow: visible;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bucle__tijeras {
+      transition: translate 180ms ease-out;
+    }
+
+    .bucle:has(.bucle__cortar:is(:hover, :focus-visible)) [data-hacia='derecha'] > .bucle__tijeras {
+      translate: 0 -0.5rem;
+    }
+
+    .bucle:has(.bucle__cortar:is(:hover, :focus-visible)) [data-hacia='abajo'] > .bucle__tijeras {
+      translate: -0.5rem 0;
+    }
+  }
+}

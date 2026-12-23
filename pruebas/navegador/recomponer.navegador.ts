@@ -61,7 +61,6 @@ declare global {
   var repartos: number;
 }
 
-test.describe.configure({ mode: 'default' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);

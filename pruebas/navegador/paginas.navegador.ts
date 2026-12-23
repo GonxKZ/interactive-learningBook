@@ -32,7 +32,6 @@ const VENTANAS = [
   { width: 844, height: 390, abrir: false },
 ] as const;
 
-test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);

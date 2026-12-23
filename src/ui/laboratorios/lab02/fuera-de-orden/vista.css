@@ -23,7 +23,8 @@
     );
     display: grid;
     gap: 0.375rem;
-    grid-template: 'salidas' auto 'nucleo' auto 'datos' auto / minmax(0, 1fr);
+    /* Con menos ancho se pisarían los rótulos: no se encoge más, y se desliza. */
+    grid-template: 'salidas' auto 'nucleo' auto 'datos' auto / minmax(14.25rem, 1fr);
     align-content: start;
     box-sizing: border-box;
     /* Lo que ocupan los registros y la memoria, debajo de la lista. */

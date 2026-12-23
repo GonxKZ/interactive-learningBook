@@ -269,6 +269,8 @@ export function crearMotor(indice: Indice): Motor {
       sumaDeMejores += mejor;
       if (mejor === 0) completa = false;
     }
+    // Solo comparte las palabras pequeñas: «confirmación en grupo» no sale al buscar «en un rincón».
+    if (sumaDeMejores === 0) return null;
 
     let elegida: Puntuacion | null = null;
     for (const fila of conAlgo) {

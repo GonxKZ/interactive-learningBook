@@ -31,7 +31,7 @@
     },
     {
       "id": "con",
-      "titulo": "Con extern \"C\"",
+      "titulo": "Con la cabecera para los dos",
       "orden": "gcc -std=c23 -Wall -Wextra -c marcador.c && g++ -std=c++23 -Wall -Wextra -c juego.cpp && g++ juego.o marcador.o -o p && ./p",
       "espera": {
         "clase": "exito",

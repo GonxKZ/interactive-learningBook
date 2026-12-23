@@ -1,6 +1,6 @@
 {
   "id": "c-frente-a-cpp/solo-en-c",
-  "titulo": "Cinco cosas de C, compiladas como C++",
+  "titulo": "Lo que solo es de C, compilado como C++",
   "archivos": [
     "restrict.c",
     "generic.c",

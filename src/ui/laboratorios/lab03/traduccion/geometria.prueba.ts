@@ -143,6 +143,12 @@ describe('lo que recuerda un núcleo', () => {
     });
     expect([con, sin]).toEqual([new Set(['A', 'B']), new Set([null])]);
   });
+  it('lo que mide una página grande va con la letra, o con el número si no hay letra', () => {
+    const conLetra = tiritasDe(alFinal(escena('libre')), 0, 1).map(({ de, pagina }) => [de, pagina]);
+    expect(conLetra).toContainEqual(['A 2M', '000']);
+    const sola = tiritasDe(alFinal(escena('paginas-grandes', 0)), 0, 1).map(({ de, pagina }) => [de, pagina]);
+    expect(sola).toEqual([[null, expect.stringMatching(/ 2M$/u)]]);
+  });
 });
 
 describe('las cuentas y los marcos', () => {

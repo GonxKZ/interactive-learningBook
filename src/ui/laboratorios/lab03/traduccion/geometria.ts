@@ -308,10 +308,10 @@ export const conVecinas = ({ abierta, cerradas }: NivelDibujado): boolean =>
 
 export interface Tirita {
   readonly id: IdPieza;
-  /** El final del número de página, que es lo que cambia entre unas y otras, y si es grande cuánto mide. */
+  /** El final del número de página, que es lo que cambia entre unas y otras. */
   readonly pagina: string;
   readonly marco: string;
-  /** De quién es, si hay más de uno que pueda serlo. */
+  /** De quién es, si hay más de uno que pueda serlo, y si la página es grande, cuánto mide. */
   readonly de: string | null;
 }
 
@@ -332,12 +332,17 @@ export function tiritasDe(estado: Estado, nucleo: number, cual: 1 | 2): readonly
   const suyo = estado.nucleos[nucleo];
   const entradas: readonly EntradaDeTlb[] = (cual === 1 ? suyo?.tlb1 : suyo?.tlb2) ?? [];
   const ids = mesaDeTraduccion.motor.examinar(estado, idDeTlb(nucleo, cual))?.partes ?? [];
-  return entradas.map(({ pagina, bits, marco, identificador, global }, lugar) => ({
-    id: ids[lugar] ?? '',
-    pagina: `${finalDe(pagina << BigInt(bits))}${TAMANOS[bits]}`,
-    marco: cifras(marco),
-    de: letraDe(estado, identificador, global),
-  }));
+  return entradas.map(({ pagina, bits, marco, identificador, global }, lugar) => {
+    const letra = letraDe(estado, identificador, global);
+    const numero = finalDe(pagina << BigInt(bits));
+    return {
+      id: ids[lugar] ?? '',
+      // El tamaño va con la letra, que tiene un renglón para ella. Si no hay letra, detrás del número.
+      pagina: letra === null ? `${numero}${TAMANOS[bits]}` : numero,
+      marco: cifras(marco),
+      de: letra === null ? null : `${letra}${TAMANOS[bits]}`,
+    };
+  });
 }
 
 /** «PCID 1», si las traducciones llevan el número de su proceso y hay varios. */

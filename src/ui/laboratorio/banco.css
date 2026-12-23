@@ -29,15 +29,16 @@
 
   /*
    * El título y la pregunta, la hoja y su pie son tres trozos enteros: si no caben juntos, el libro pasa el siguiente
-   * a la otra página.
+   * a la otra página. Uno debajo de otro van en bloque y no en rejilla: al repartir las filas de una rejilla entre
+   * páginas, Chrome deja a veces una en blanco.
    */
   .banco {
     position: relative;
     isolation: isolate;
-    display: grid;
-    gap: var(--e4) var(--e6);
-    grid-template: 'cabeza' auto 'hoja' auto 'pie' auto 'suelo' auto / minmax(0, 1fr);
-    align-content: start;
+  }
+
+  .banco > :is(.banco__hoja, .banco__pie, .banco__invariantes) {
+    margin-block-start: var(--e4);
   }
 
   .banco__cabeza {
@@ -75,10 +76,8 @@
 
   /* — Lo que se lee antes ——————————————————————————————————————————————— */
 
-  .banco__cabeza {
-    display: grid;
-    gap: var(--e3);
-    align-content: start;
+  .banco__cabeza > * + * {
+    margin-block-start: var(--e3);
   }
 
   .banco__titulo {
@@ -177,11 +176,22 @@
     font-style: italic;
   }
 
-  .banco-ajustes {
-    display: grid;
-    gap: var(--e4) var(--e5);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    align-items: start;
+  /* Uno debajo de otro van en bloque, como la lámina: así el libro puede seguir en la página siguiente. */
+  .banco-ajuste + .banco-ajuste {
+    margin-block-start: var(--e4);
+  }
+
+  @container banco (min-width: 29.5rem) {
+    .banco-ajustes {
+      display: grid;
+      gap: var(--e4) var(--e5);
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      align-items: start;
+    }
+
+    .banco-ajuste + .banco-ajuste {
+      margin-block-start: 0;
+    }
   }
 
   .banco-ajustes > fieldset {
@@ -202,6 +212,7 @@
 
   .banco-ajuste {
     min-inline-size: 0;
+    break-inside: avoid;
     display: grid;
     gap: var(--e1) var(--e3);
     grid-template-columns: minmax(0, 1fr);
@@ -326,8 +337,8 @@
     min-inline-size: 0;
     padding: var(--hueco);
     --hueco: var(--e4);
-    /* Lo que puede medir el dibujo para que la lámina entera quepa en una página. */
-    --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 17rem);
+    /* Lo que puede medir el dibujo para caber en una página con su tira. El título y el pie pueden ir en otra. */
+    --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 8.5rem);
     background: var(--papel-elevado);
     box-shadow:
       0 0 0 1px var(--sombra-leve),
@@ -389,11 +400,65 @@
       --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 7.5rem);
     }
 
+    /*
+     * Cada historia es entonces su propia hoja. Si el papel fuera de las dos juntas, un trozo se quedaría vacío en la
+     * página en la que la primera no cabe.
+     */
     .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 10rem);
+
       break-inside: auto;
+      padding: 0;
+      background: none;
+      box-shadow: none;
     }
 
-    .banco__historia {
+    .banco__hoja:has(> .banco__historias[data-dos])::before,
+    .banco__hoja:has(> .banco__historias[data-dos])::after {
+      content: none;
+    }
+
+    .banco__historias[data-dos] > .banco__historia {
+      break-inside: avoid;
+      padding: var(--e4);
+      background: var(--papel-elevado);
+      box-shadow:
+        0 0 0 1px var(--sombra-leve),
+        0 2px 3px -1px var(--sombra-leve);
+    }
+
+    /* La tira va con la segunda, que es la que tiene encima. */
+    .banco__historias[data-dos] + .tira {
+      break-before: avoid;
+    }
+  }
+
+  /*
+   * En un teléfono tumbado, o en uno pequeño con la letra al doble, el dibujo y la tira no caben juntos: el dibujo se
+   * lleva la página y la tira, la siguiente. Ninguno se parte.
+   */
+  @media (max-height: 26rem) {
+    .banco__hoja,
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 20rem) - 1rem);
+
+      break-inside: auto;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    /* Cada historia lleva además su rótulo y el margen de su papel, y va con ellos. */
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 20rem) - 4.5rem);
+    }
+
+    .banco__hoja::before,
+    .banco__hoja::after {
+      content: none;
+    }
+
+    .banco__hoja .banco__historia {
       break-inside: avoid;
     }
   }
@@ -442,12 +507,14 @@
    */
   @container banco (min-width: 46rem) {
     .banco:not([data-dos]) {
+      display: grid;
+      gap: var(--e4) var(--e6);
+      align-content: start;
       grid-template: 'cabeza hoja' auto 'pie hoja' 1fr 'suelo hoja' auto / 17rem minmax(0, 1fr);
     }
 
-    /* La cabeza y el pie están al margen: el dibujo tiene toda la página, menos la tira. */
-    .banco:not([data-dos]) .banco__hoja {
-      --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 8.5rem);
+    .banco:not([data-dos]) > :is(.banco__hoja, .banco__pie, .banco__invariantes) {
+      margin-block-start: 0;
     }
 
     .banco:not([data-dos]) .banco-apuesta .casilla {
@@ -496,6 +563,45 @@
     outline-offset: 3px;
   }
 
+  /*
+   * La parte de un dibujo que no cabe y se recorre por dentro. La vista le pone su medida. No lleva barra: una sombra
+   * avisa de que queda algo por ese lado y se va al llegar, porque los cuatro primeros fondos se mueven con lo de
+   * dentro y la tapan. El margen es para el contorno de las piezas, que si no saldría cortado.
+   */
+  .banco__desliza {
+    --sombra-del-borde: color-mix(in oklch, var(--tinta) 22%, transparent);
+    --contorno: 5px;
+
+    min-inline-size: 0;
+    min-block-size: 0;
+    margin: calc(-1 * var(--contorno));
+    padding: var(--contorno);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y pinch-zoom;
+    background:
+      linear-gradient(to right, var(--papel-elevado) 40%, transparent) left / var(--e6) 100%,
+      linear-gradient(to left, var(--papel-elevado) 40%, transparent) right / var(--e6) 100%,
+      linear-gradient(to bottom, var(--papel-elevado) 40%, transparent) top / 100% var(--e6),
+      linear-gradient(to top, var(--papel-elevado) 40%, transparent) bottom / 100% var(--e6),
+      radial-gradient(farthest-side at 0 50%, var(--sombra-del-borde), transparent) left / var(--e3) 100%,
+      radial-gradient(farthest-side at 100% 50%, var(--sombra-del-borde), transparent) right / var(--e3) 100%,
+      radial-gradient(farthest-side at 50% 0, var(--sombra-del-borde), transparent) top / 100% var(--e3),
+      radial-gradient(farthest-side at 50% 100%, var(--sombra-del-borde), transparent) bottom / 100% var(--e3);
+    background-repeat: no-repeat;
+    background-attachment: local, local, local, local, scroll, scroll, scroll, scroll;
+  }
+
+  /* En papel no hay nada que deslizar: sale entero. */
+  .banco-fotogramas .banco__desliza {
+    max-inline-size: none;
+    max-block-size: none;
+    block-size: auto;
+    overflow: visible;
+    background: none;
+  }
+
   .banco__encima {
     position: absolute;
     /* Más que piezas puede haber en movimiento: los datos van por encima de todas. */
@@ -530,14 +636,6 @@
     align-items: start;
   }
 
-  /* Con la letra muy grande no queda sitio para leer al lado de la rueda. */
-  @container banco (max-width: 14rem) {
-    .banco__pie {
-      grid-template-columns: minmax(0, 1fr);
-      justify-items: start;
-    }
-  }
-
   .banco__leyenda {
     display: grid;
     gap: var(--e1);
@@ -546,6 +644,51 @@
 
   .banco__leyenda .casilla {
     min-block-size: 2.25rem;
+  }
+
+  .banco__leyenda .apilado {
+    break-inside: avoid;
+  }
+
+  /*
+   * El sitio que se guarda para lo más largo cabe en una página, con lo demás de la leyenda: si no, se vería en blanco.
+   * Si un paso cuenta más, la leyenda crece.
+   */
+  .banco__relatos .apilado__moldes {
+    max-block-size: calc((var(--caja-alto, 44rem) - 8rem) / var(--historias));
+    overflow: hidden;
+  }
+
+  .banco__relatos {
+    --historias: 1;
+  }
+
+  .banco__relatos:has(> :nth-child(2)) {
+    --historias: 2;
+  }
+
+  /* Con la letra muy grande no queda sitio para leer al lado de la rueda. */
+  @container banco (max-width: 14rem) {
+    .banco__pie {
+      display: block;
+      /* El sitio de la marca de la rueda. Un margen no vale: al empezar página, el navegador lo quita. */
+      padding-block-start: 0.25rem;
+    }
+
+    .banco__leyenda {
+      display: block;
+      margin-block-start: var(--e4);
+    }
+
+    .banco__leyenda > * + * {
+      margin-block-start: var(--e1);
+    }
+
+    /* Con la rueda encima queda menos página. */
+    .banco__leyenda .apilado__moldes {
+      max-block-size: 4rem;
+      overflow: hidden;
+    }
   }
 
   .banco__paso,
@@ -577,6 +720,7 @@
 
   .banco__invariantes {
     display: grid;
+    break-inside: avoid;
     gap: var(--e1);
     align-content: end;
     padding-block-start: var(--e2);
@@ -606,7 +750,16 @@
     z-index: 3;
     inset-block-start: var(--arriba, 0);
     inset-inline-end: 0;
+    /* En el libro cabe siempre en una página, con su cinta. Si con la letra grande no cabe, se desliza por dentro. */
+    grid-template-rows: minmax(0, 1fr);
     inline-size: min(100%, 26rem);
+    max-block-size: calc(var(--caja-alto, 100svh) - 1.5rem);
+    break-inside: avoid;
+  }
+
+  .banco > .nota > .nota__cara {
+    min-block-size: 0;
+    overflow-y: auto;
   }
 
   .ficha {

@@ -149,6 +149,12 @@ export interface Dibujo<Configuracion, Estado, Accion, Suceso> {
    * dice `describir`. Las `alternativas` del motor ya tienen el suyo: aquí van solo las demás.
    */
   readonly acciones?: (estado: Estado) => readonly Accion[];
+  /**
+   * La pieza cerrada en la que está otra, si no se ve hasta abrirla, como los transistores de una puerta. `null` si
+   * tiene que verse. La caja se dibuja siempre, o está a su vez en otra que sí. Lo que se enseña al abrirla lo prueba
+   * la propia vista.
+   */
+  readonly guardadaEn?: (id: IdPieza, estado: Estado) => IdPieza | null;
 }
 
 /** Una mesa con su dibujo, sin que haga falta conocer sus tipos. */

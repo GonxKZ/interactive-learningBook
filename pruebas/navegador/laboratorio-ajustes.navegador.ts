@@ -1,14 +1,16 @@
 /** Los ajustes de una lámina en Chrome: que se deshacen, que no se llevan la pregunta y que nada cambia de sitio. */
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { calentar } from '../laboratorio/calentar.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
 test.describe.configure({ mode: 'default' });
 let sitio: Sitio | null = null;
-test.beforeAll(async () => {
-  test.setTimeout(120_000);
+test.beforeAll(async ({ browser }) => {
+  test.setTimeout(240_000);
   sitio = await servirMuestra('/src/ui/laboratorio/Ajustes.muestra.astro');
+  await calentar(browser, sitio.url);
 });
 test.afterAll(async () => {
   await sitio?.cerrar();

@@ -27,6 +27,7 @@ import { Ajustes } from './Ajustes.tsx';
 import { Apuesta } from './Apuesta.tsx';
 import type { RespuestaDeEscena } from './Apuesta.tsx';
 import { sinMarcas } from './atributos.ts';
+import { seDesliza } from './desliza.ts';
 import { Ficha } from './Ficha.tsx';
 import { Apilado, Invariantes, Recado, Relatos } from './Leyenda.tsx';
 import { Lienzos, useEfectoDeDibujo } from './Lienzos.tsx';
@@ -37,6 +38,8 @@ import type { Rumbo } from './rumbo.ts';
 import { sitioDeLaNota } from './sitio-de-la-nota.ts';
 import type { Tramo } from './sitio-de-la-nota.ts';
 import { avisoDeFuturo, elRotuloMasLargo, ESTA_ES_TU_HISTORIA, rotuloDePaso, SIN_EMPEZAR } from './textos.ts';
+import type { Caja } from './toma.ts';
+import { cajaEn, juntar, trozoCon, trozosDe } from './trozos.ts';
 import type { Dibujo, VistaRegistrada } from './vista.ts';
 
 /** Lo que dura un paso a velocidad normal: da tiempo a leer lo que ha ocurrido. */
@@ -71,32 +74,68 @@ interface PropsDeEscena<Configuracion, Estado, Accion, Suceso> {
   readonly respuesta: RespuestaDeEscena | null;
 }
 
-function piezaEn(lamina: HTMLElement | null, { pista, id }: Eleccion): HTMLElement | SVGElement | null {
-  const dibujo = lamina?.querySelectorAll('.banco__dibujo').item(pista);
-  return dibujo?.querySelector<HTMLElement | SVGElement>(`[data-pieza="${CSS.escape(id)}"]`) ?? null;
+const dibujoEn = (lamina: HTMLElement | null, { pista }: Eleccion): HTMLElement | null =>
+  lamina?.querySelectorAll<HTMLElement>('.banco__dibujo')[pista] ?? null;
+
+const piezaEn = (lamina: HTMLElement | null, eleccion: Eleccion): HTMLElement | SVGElement | null =>
+  dibujoEn(lamina, eleccion)?.querySelector<HTMLElement | SVGElement>(
+    `[data-pieza="${CSS.escape(eleccion.id)}"]`,
+  ) ?? null;
+
+/** La página del libro, sin sus márgenes, contada desde esa altura. */
+function paginaDesde(lamina: HTMLElement, y: number): Tramo | null {
+  const paginas = lamina.closest('.paginas');
+  if (paginas === null) return null;
+  const { top, bottom } = paginas.getBoundingClientRect();
+  const { paddingTop, paddingBottom } = getComputedStyle(paginas);
+  return {
+    desde: top + Number.parseFloat(paddingTop) - y,
+    hasta: bottom - Number.parseFloat(paddingBottom) - y,
+  };
 }
 
-/** Pega la nota donde se vea entera sin tapar su pieza ni lo que mueve la historia. */
+/**
+ * Pega la nota en la página de su pieza, donde se vea entera sin taparla ni tapar lo que mueve la historia. Los sitios
+ * se cuentan desde el principio del trozo de lámina que está en esa página.
+ */
 function colocarNota(lamina: HTMLElement | null, nota: HTMLElement | null, eleccion: Eleccion): void {
   if (lamina === null || nota === null) return;
-  const { left, top, bottom } = lamina.getBoundingClientRect();
+  const trozos = trozosDe(lamina);
+  const cajaDe = (elemento: Element | null): Caja | null =>
+    elemento === null ? null : cajaEn(trozos, trozosDe(elemento));
+  const pieza = cajaDe(piezaEn(lamina, eleccion));
+  const mirada = pieza ?? cajaDe(dibujoEn(lamina, eleccion));
+  const suyo = mirada === null ? null : trozoCon(trozos, mirada);
+  if (suyo === null) return;
+  const { trozo, antes } = suyo;
   // Sin contar el giro con el que se pega, que aún puede estar a medias.
-  const izquierda = left + nota.offsetLeft;
+  const izquierda = trozo.x + Number.parseFloat(getComputedStyle(nota).left);
   const derecha = izquierda + nota.offsetWidth;
   /** Lo que queda a un lado no lo puede tapar. */
-  const enSuColumna = (elemento: Element | null): Tramo | null => {
-    const suyo = elemento?.getBoundingClientRect();
-    if (suyo === undefined || suyo.right <= izquierda || derecha <= suyo.left) return null;
-    return { desde: suyo.top - top, hasta: suyo.bottom - top };
+  const enSuColumna = (caja: Caja | null): Tramo | null => {
+    if (caja === null || caja.x + caja.ancho <= izquierda || derecha <= caja.x) return null;
+    return { desde: caja.y - trozo.y, hasta: caja.y + caja.alto - trozo.y };
   };
+  const cinta = nota.querySelector<HTMLElement>('.nota__cinta')?.offsetTop ?? 0;
   const arriba = sitioDeLaNota({
-    alto: bottom - top,
-    aLaVista: { desde: -top, hasta: document.documentElement.clientHeight - top },
+    alto: trozo.alto,
+    pagina: paginaDesde(lamina, trozo.y),
+    aLaVista: { desde: -trozo.y, hasta: document.documentElement.clientHeight - trozo.y },
     nota: nota.offsetHeight,
-    pieza: enSuColumna(piezaEn(lamina, eleccion)),
-    mandos: ['.tira', '.rueda'].flatMap((mando) => enSuColumna(lamina.querySelector(mando)) ?? []),
+    cinta: Math.max(0, -cinta),
+    pieza: enSuColumna(pieza),
+    mandos: ['.tira', '.rueda'].flatMap((mando) => enSuColumna(cajaDe(lamina.querySelector(mando))) ?? []),
   });
-  nota.style.setProperty('--arriba', `${arriba}px`);
+  nota.style.setProperty('--arriba', `${antes + arriba}px`);
+}
+
+/** Si algo está en una de las páginas del libro que se ven. */
+function estaEnLaPagina(elemento: Element | null, libro: Element | null): boolean {
+  const caja = elemento === null ? undefined : trozosDe(elemento)[0];
+  const abierto = libro?.getBoundingClientRect();
+  if (caja === undefined || abierto === undefined) return true;
+  const centro = caja.x + caja.ancho / 2;
+  return centro >= abierto.left && centro <= abierto.right;
 }
 
 function piezaTocada(objetivo: EventTarget | null, dentroDe: Element): Element | null {
@@ -185,6 +224,27 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
   useEfectoDeDibujo(() => {
     if (eleccion !== null) colocarNota(lamina.current, nota.current, eleccion);
   }, [eleccion, marca]);
+  // Al girar el teléfono o cambiar la letra, la lámina se reparte de otra manera entre las páginas. Y al pasar la hoja
+  // se quita, como todo lo que está levantado.
+  useEfectoDeDibujo(() => {
+    const suya = lamina.current;
+    if (eleccion === null || suya === null) return undefined;
+    const recolocar = (): void => {
+      colocarNota(suya, nota.current, eleccion);
+    };
+    const alQuedarseQuieta = (): void => {
+      recolocar();
+      if (!estaEnLaPagina(nota.current, libro)) elegir(null);
+    };
+    const libro = suya.closest('[data-libro]');
+    const vigia = new ResizeObserver(recolocar);
+    vigia.observe(suya);
+    libro?.addEventListener('libro:pagina-quieta', alQuedarseQuieta);
+    return () => {
+      vigia.disconnect();
+      libro?.removeEventListener('libro:pagina-quieta', alQuedarseQuieta);
+    };
+  }, [eleccion]);
   useEfectoDeDibujo(() => {
     if (eleccion?.entrar === true) nota.current?.focus({ preventScroll: true });
   }, [eleccion]);
@@ -193,8 +253,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
   const quitarNota = (): void => {
     if (eleccion !== null && nota.current?.contains(document.activeElement) === true) {
       const pieza = piezaEn(lamina.current, eleccion);
-      const dibujo = lamina.current?.querySelectorAll<HTMLElement>('.banco__dibujo')[eleccion.pista];
-      (pieza ?? dibujo)?.focus({ preventScroll: true });
+      (pieza ?? dibujoEn(lamina.current, eleccion))?.focus({ preventScroll: true });
     }
     elegir(null);
   };
@@ -257,9 +316,11 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       if (!elementos.has(id)) elementos.set(id, elemento);
     }
     const ids = [...elementos.keys()];
-    const cajas = [...elementos].map(([id, elemento]) => {
-      const { x, y, width: ancho, height: alto } = elemento.getBoundingClientRect();
-      return { id, x, y, ancho, alto };
+    // Si el dibujo sigue en otra página, debajo de lo último de una está lo primero de la siguiente.
+    const trozos = trozosDe(lienzo);
+    const cajas = [...elementos].flatMap(([id, elemento]) => {
+      const caja = cajaEn(trozos, trozosDe(elemento));
+      return caja === null ? [] : [{ id, ...juntar(trozos, caja) }];
     });
     let destino = ids[0] ?? null;
     if (actual !== null && sentidoEnOrden !== undefined) destino = vecinaEnOrden(ids, actual, sentidoEnOrden);
@@ -354,6 +415,13 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       data-dos={comparada ? '' : undefined}
       ref={lamina}
       onKeyDown={alTeclear}
+      onPointerDown={(evento) => {
+        if (evento.pointerType !== 'mouse' && seDesliza(evento.target, 'ancho')) evento.stopPropagation();
+      }}
+      onWheel={(evento) => {
+        const lado = Math.abs(evento.deltaX) > Math.abs(evento.deltaY) ? 'ancho' : 'alto';
+        if (!evento.ctrlKey && seDesliza(evento.target, lado)) evento.stopPropagation();
+      }}
     >
       <div className="banco__cabeza">
         <p className="banco__titulo" id={titulo}>

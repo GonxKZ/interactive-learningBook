@@ -1,0 +1,78 @@
+---
+/** Los renglones del índice con todo lo que pueden llevar, también con nombres muy largos. */
+import type { Hallazgo } from '#aplicacion/busqueda/buscador.ts';
+import type { Ficha } from '#aplicacion/busqueda/paleta.ts';
+import buscador from './buscador.css?inline';
+import { pintarRenglon } from './renglones.ts';
+import '#ui/estilo/tokens.css';
+import '#ui/estilo/letra.css';
+
+const uno = (hallazgo: Hallazgo): Ficha => ({ tipo: 'hallazgo', clave: hallazgo.elemento, hallazgo });
+const fichas: readonly Ficha[] = [
+  uno({
+    elemento: 'termino:tlb',
+    titulo: 'TLB',
+    contexto: 'Término, en inglés translation lookaside buffer',
+    coincidencia: 'titulo',
+    extracto: [{ texto: 'TLB', coincide: true }],
+  }),
+  uno({
+    elemento: 'pieza:lam-tlb#etiqueta',
+    titulo: 'Etiqueta de la entrada',
+    contexto: 'Pieza de «La TLB por dentro»',
+    coincidencia: 'otro-nombre',
+    extracto: [
+      { texto: 'ta', coincide: true },
+      { texto: 'g', coincide: false },
+    ],
+  }),
+  uno({
+    elemento: 'recurso:obra-con-un-titulo-que-no-cabe',
+    titulo:
+      'An Efficient Algorithm for Exploiting Multiple Arithmetic Units in a Machine Without Interlocked Pipeline Stages, Revisited',
+    contexto: 'Varios autores con nombres y apellidos muy largos, 1967',
+    coincidencia: 'datos',
+    extracto: [{ texto: '1967', coincide: true }],
+  }),
+  {
+    tipo: 'orden',
+    clave: 'orden:tema',
+    orden: {
+      id: 'tema',
+      titulo: 'Cambiar entre el tema claro y el oscuro',
+      detalle: '',
+      tecla: 'T',
+      otras: [],
+    },
+  },
+  { tipo: 'mas', clave: 'mas:biblioteca', cajon: 'biblioteca' },
+];
+const html = fichas
+  .map((ficha, i) =>
+    pintarRenglon(ficha, import.meta.env.BASE_URL).replace(
+      'role="option"',
+      `role="option" aria-selected="${i === 1}"`,
+    ),
+  )
+  .join('');
+---
+
+<style is:inline set:html={buscador}></style>
+<section class="muestra-renglones" aria-labelledby="muestra-renglones-titulo">
+  <h2 id="muestra-renglones-titulo">Renglones del índice alfabético</h2>
+  <div role="listbox" aria-label="Renglones de muestra" set:html={html} />
+</section>
+
+<style>
+  .muestra-renglones {
+    max-inline-size: 34rem;
+    padding: var(--e5);
+    background: var(--papel);
+    color: var(--tinta);
+    font: 1.0625rem/1.35 var(--letra-prosa);
+  }
+  h2 {
+    margin: 0 0 var(--e4);
+    font: italic 1em/1.35 var(--letra-prosa);
+  }
+</style>

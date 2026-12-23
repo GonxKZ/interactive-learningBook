@@ -1,10 +1,12 @@
 /**
  * Un `double` abierto bit a bit.
  *
- * Al fondo están los 64 bits, un taco por cada uno, alto y encendido si vale 1. Delante, lo que quieren decir: la
- * placa del exponente con su pesa de 1023, el bit que no está guardado, en papel blanco, y la ventana, que es una regla
- * de una potencia de dos a la siguiente con una bola donde cae el número. Todo lo que se lee lo calculan las funciones
- * de `src/domain/numeros`, las mismas de los instrumentos del capítulo.
+ * A la izquierda están los 64 bits, un taco por cada uno, alto y encendido si vale 1. Van en cuatro renglones de
+ * dieciséis, con cuatro cifras hexadecimales debajo de cada uno, porque en una sola fila no se leerían en un teléfono.
+ * Cada campo tiene al lado lo que quiere decir: detrás, el signo y la placa del exponente con su pesa de 1023; delante,
+ * la fracción con el bit que no está guardado, en papel blanco. A la derecha, la ventana, que es una regla de una
+ * potencia de dos a la siguiente con una bola donde cae el número. Todo lo que se lee lo calculan las funciones de
+ * `src/domain/numeros`, las mismas de los instrumentos del capítulo.
  */
 import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
@@ -125,14 +127,16 @@ function enDecimal(exponente: number): string {
 
 /* ---- Medidas, en centímetros de papel ---- */
 
-const TACO = { ancho: 0.42, fondo: 1, uno: 0.62, cero: 0.2 } as const;
-const PASO = 0.5;
-/** Cada cuatro bits hay un respiro, y entre dos campos, otro más ancho. */
-const RESPIRO = 0.14;
-const ENTRE_CAMPOS = 0.7;
+const TACO = { ancho: 0.8, fondo: 1.25, uno: 0.6, cero: 0.2 } as const;
+const POR_RENGLON = 16;
+/** Cada cuatro bits hay un respiro. */
+const RESPIRO = 0.3;
+// Entre un renglón y el siguiente cabe la cifra de delante sin que la tapen los tacos altos.
+const RENGLON = { primero: -13.8, paso: 3.1, hexadecimal: 1.3 } as const;
 const TABLA = 0.16;
 const BANDEJA = 0.18;
-const Z = { bits: -9.4, hexadecimal: -8, exponente: -4.2, cifras: 0.6, ventana: 6 } as const;
+const Z = { mandos: -17.8, cifras: 0.1, ventana: -10.6, valor: -2 } as const;
+const X_PRIMERO = -17;
 
 const CAMPOS = [
   { pieza: 'signo', desde: 63, hasta: 63, material: 'laca', sube: 3.4, turno: 0 },
@@ -141,14 +145,14 @@ const CAMPOS = [
 ] as const;
 type Campo = (typeof CAMPOS)[number]['pieza'];
 
-/** Cuánto hay desde el primer bit hasta este, contando los respiros. */
-function corrido(bit: number): number {
-  const lugar = 63 - bit;
-  const campos = (bit < 63 ? 1 : 0) + (bit < 52 ? 1 : 0);
-  return lugar * PASO + Math.floor(lugar / 4) * RESPIRO + campos * ENTRE_CAMPOS;
-}
-const ANCHO = corrido(0);
-export const xDelBit = (bit: number): number => corrido(bit) - ANCHO / 2;
+export const xDelBit = (bit: number): number => {
+  const lugar = (63 - bit) % POR_RENGLON;
+  return X_PRIMERO + lugar + Math.floor(lugar / 4) * RESPIRO;
+};
+export const zDelBit = (bit: number): number =>
+  RENGLON.primero + Math.floor((63 - bit) / POR_RENGLON) * RENGLON.paso;
+const [IZQUIERDA, DERECHA] = [xDelBit(63) - TACO.ancho / 2, xDelBit(0) + TACO.ancho / 2];
+const MEDIO = (IZQUIERDA + DERECHA) / 2;
 
 const impreso = (texto: string, cuerpo: number, mas: Partial<Impreso> = {}): Impreso => ({
   texto,
@@ -162,22 +166,32 @@ const BASE: Solido = {
   id: 'tabla',
   pieza: 'palabra',
   forma: 'caja',
-  en: [0, 0, Z.bits + 0.6],
-  mide: [ANCHO + 2.2, TABLA, 3.4],
+  en: [MEDIO, 0, (zDelBit(63) + zDelBit(0) + RENGLON.hexadecimal) / 2],
+  mide: [DERECHA - IZQUIERDA + 1, TABLA, 3 * RENGLON.paso + 3.6],
   material: 'carton',
   tono: -0.3,
 };
 
-const BANDEJAS: readonly Solido[] = CAMPOS.map(({ pieza, desde, hasta, material, sube, turno }): Solido => ({
-  id: `bandeja-${pieza}`,
-  pieza,
-  forma: 'caja',
-  en: [(xDelBit(desde) + xDelBit(hasta)) / 2, TABLA, Z.bits],
-  mide: [xDelBit(hasta) - xDelBit(desde) + TACO.ancho + 0.2, BANDEJA, TACO.fondo + 0.3],
-  material,
-  aparte: [0, sube, 0],
-  turno,
-}));
+/** Una bandeja por campo y renglón. La fracción ocupa parte del primero y los otros tres. */
+const BANDEJAS: readonly Solido[] = CAMPOS.flatMap(({ pieza, desde, hasta, material, sube, turno }) =>
+  [0, 1, 2, 3].flatMap((renglon): readonly Solido[] => {
+    const [primero, ultimo] = [63 - renglon * POR_RENGLON, 48 - renglon * POR_RENGLON];
+    const [mayor, menor] = [Math.min(desde, primero), Math.max(hasta, ultimo)];
+    if (mayor < menor) return [];
+    return [
+      {
+        id: `bandeja-${pieza}-${String(renglon)}`,
+        pieza,
+        forma: 'caja',
+        en: [(xDelBit(mayor) + xDelBit(menor)) / 2, TABLA, zDelBit(mayor)],
+        mide: [xDelBit(menor) - xDelBit(mayor) + TACO.ancho + 0.16, BANDEJA, TACO.fondo + 0.25],
+        material,
+        aparte: [0, sube, 0],
+        turno,
+      },
+    ];
+  }),
+);
 
 const campoDe = (bit: number): (typeof CAMPOS)[number] =>
   CAMPOS.find(({ desde, hasta }) => bit <= desde && bit >= hasta) ?? CAMPOS[2];
@@ -191,13 +205,13 @@ const tacos = (bits: bigint): readonly Solido[] =>
       id: `bit-${String(bit)}`,
       pieza: bit === 0 ? 'ultimo-bit' : pieza,
       forma: 'caja',
-      en: [xDelBit(bit), TABLA + BANDEJA, Z.bits],
+      en: [xDelBit(bit), TABLA + BANDEJA, zDelBit(bit)],
       mide: [TACO.ancho, vale === 1 ? TACO.uno : TACO.cero, TACO.fondo],
       material: 'papel',
       luz: vale,
       aparte: [0, sube + (bit === 0 ? 1.2 : 0.7), 0],
       turno: turno + 0.001 * lugar,
-      impresos: [impreso(String(vale), 0.66)],
+      impresos: [impreso(String(vale), 1.05)],
     };
   });
 
@@ -206,10 +220,14 @@ const hexadecimal = (bits: bigint): readonly Solido[] =>
     id: `hexadecimal-${String(cual)}`,
     pieza: 'palabra',
     forma: 'caja',
-    en: [(xDelBit(63 - 4 * cual) + xDelBit(60 - 4 * cual)) / 2, TABLA, Z.hexadecimal],
-    mide: [1.7, 0.08, 1],
+    en: [
+      (xDelBit(63 - 4 * cual) + xDelBit(60 - 4 * cual)) / 2,
+      TABLA,
+      zDelBit(63 - 4 * cual) + RENGLON.hexadecimal,
+    ],
+    mide: [3.6, 0.08, 1.05],
     material: 'papel',
-    impresos: [impreso(cifra, 0.8)],
+    impresos: [impreso(cifra, 1)],
   }));
 
 type Acabado = Pick<Solido, 'aparte' | 'turno'> & { readonly material?: Material; readonly luz?: number };
@@ -242,13 +260,16 @@ const hilo = (id: string, pieza: string, en: V3, hasta: V3, encendido: boolean, 
   aparte: [0, 1.2, 0],
 });
 
-const centroDe = (campo: Campo): number => {
+const centroDe = (campo: Exclude<Campo, 'fraccion'>): number => {
   const { desde, hasta } = CAMPOS.find(({ pieza }) => pieza === campo) ?? CAMPOS[0];
   return (xDelBit(desde) + xDelBit(hasta)) / 2;
 };
 
 const X_EXPONENTE = centroDe('exponente');
-const X_RESULTADO = X_EXPONENTE + 9.6;
+const X_PESA = X_EXPONENTE + 5;
+/** Encima de la regla, a la que lleva. */
+const X_RESULTADO = 5.8;
+const DETRAS_DE_LA_TABLA = zDelBit(63) - 0.9;
 
 /** El signo y la resta del sesgo, que es una pesa que se posa en su plato. */
 function mandos({ signo, campo, exponente }: Leido, leido: number): readonly Solido[] {
@@ -259,23 +280,16 @@ function mandos({ signo, campo, exponente }: Leido, leido: number): readonly Sol
   const seResta = conSesgo && campo > 0 && exponente !== null;
   const resultado = exponente === null ? 'reservado' : String(exponente).replace('-', '−');
   return [
-    placa(
-      'placa-signo',
-      'signo',
-      [xDelBit(63) + 0.6, 0, Z.exponente],
-      [1.9, 0.24, 1.9],
-      conSigno ? signo : '',
-      {
-        material: 'laca',
-        luz: conSigno && signo === '−' ? 1 : 0,
-        aparte: [0, 1.2, 0],
-        turno: 0.4,
-      },
-    ),
+    placa('placa-signo', 'signo', [xDelBit(63), 0, Z.mandos], [1.9, 0.24, 1.9], conSigno ? signo : '', {
+      material: 'laca',
+      luz: conSigno && signo === '−' ? 1 : 0,
+      aparte: [0, 1.2, 0],
+      turno: 0.4,
+    }),
     placa(
       'placa-exponente',
       'exponente',
-      [X_EXPONENTE, 0, Z.exponente],
+      [X_EXPONENTE, 0, Z.mandos],
       [4.2, 0.24, 1.9],
       conCampo ? String(campo) : '',
       {
@@ -289,15 +303,14 @@ function mandos({ signo, campo, exponente }: Leido, leido: number): readonly Sol
       id: 'pesa',
       pieza: 'sesgo',
       forma: 'cilindro',
-      // Levantada no llega a tapar las cifras hexadecimales de detrás.
-      en: [X_EXPONENTE + 4.6, seResta ? 0.24 : 1.2, Z.exponente],
+      en: [X_PESA, seResta ? 0.24 : 1.2, Z.mandos],
       mide: [2.9, 1, 2.9],
       material: 'tungsteno',
       aparte: [0, 1.6, 1.4],
       turno: 0.5,
       impresos: [impreso('−1023', 0.7, { tinta: 'claro' })],
     },
-    placa('plato', 'sesgo', [X_EXPONENTE + 4.6, 0, Z.exponente], [3.4, 0.24, 3.4], '', {
+    placa('plato', 'sesgo', [X_PESA, 0, Z.mandos], [3.4, 0.24, 3.4], '', {
       material: 'aluminio',
       aparte: [0, 1, 0],
       turno: 0.54,
@@ -305,7 +318,7 @@ function mandos({ signo, campo, exponente }: Leido, leido: number): readonly Sol
     placa(
       'placa-resultado',
       'ventana',
-      [X_RESULTADO, 0, Z.exponente],
+      [X_RESULTADO, 0, Z.mandos],
       [exponente === null ? 5.8 : 4.6, 0.24, 1.9],
       conSesgo ? resultado : '',
       { luz: conSesgo && exponente !== null ? 0.5 : 0, aparte: [0, 1.6, 0], turno: 0.58 },
@@ -313,16 +326,17 @@ function mandos({ signo, campo, exponente }: Leido, leido: number): readonly Sol
     hilo(
       'hilo-del-exponente',
       'exponente',
-      [X_EXPONENTE, TABLA, Z.hexadecimal + 0.6],
-      [X_EXPONENTE, 0.24, Z.exponente - 0.95],
+      [X_EXPONENTE, TABLA, DETRAS_DE_LA_TABLA],
+      [X_EXPONENTE, 0.24, Z.mandos + 0.95],
       conCampo,
       0.6,
     ),
   ];
 }
 
-/** A la derecha de la placa del resultado, para que el hilo que baja a la regla no cruce nada. */
-const X_COMA = -1;
+/** Debajo de los renglones de la fracción. */
+const X_COMA = -14.7;
+const X_FRACCION = X_COMA + 7.2;
 const VISIBLES = 24;
 
 /** El significando: el bit que no está guardado, la coma y lo que empieza la fracción. */
@@ -350,22 +364,23 @@ function cifras({ oculto }: Leido, bits: bigint, leido: number): readonly Solido
     placa(
       'cifras-de-la-fraccion',
       'fraccion',
-      [X_COMA + 8.4, 0, Z.cifras],
-      [16.6, 0.24, 1.8],
+      [X_FRACCION, 0, Z.cifras],
+      [13.8, 0.24, 1.8],
       conFraccion ? `${fraccion.slice(0, VISIBLES)}…` : '',
       { material: 'carton', aparte: [0, 1.2, 0], turno: 0.7 },
     ),
     hilo(
       'hilo-de-la-fraccion',
       'fraccion',
-      [centroDe('fraccion'), TABLA, Z.hexadecimal + 0.6],
-      [X_COMA + 8.4, 0.24, Z.cifras - 0.9],
+      [X_FRACCION, TABLA, zDelBit(0) + RENGLON.hexadecimal + 0.6],
+      [X_FRACCION, 0.24, Z.cifras - 0.9],
       conFraccion,
+      0.6,
     ),
   ];
 }
 
-const REGLA = { largo: 26, alto: 0.3 } as const;
+const REGLA = { medio: 10.8, largo: 14, alto: 0.3 } as const;
 const MARCAS = 16;
 
 /** La regla de una potencia de dos a la siguiente, y la bola en el sitio del número. */
@@ -373,8 +388,8 @@ function ventana({ ventana: extremos, parte, valor, exponente }: Leido, leido: n
   const [abierta, puesto] = [leido >= LECTURA.ventana, leido >= LECTURA.sitio];
   const conValor = leido >= LECTURA.todo;
   const largo = abierta && extremos !== null ? REGLA.largo : 5;
-  const inicio = -largo / 2;
-  const x = extremos === null ? largo / 2 + 2.4 : inicio + (puesto ? parte : 0) * largo;
+  const [inicio, fin] = [REGLA.medio - largo / 2, REGLA.medio + largo / 2];
+  const x = extremos === null ? fin + 2.4 : inicio + (puesto ? parte : 0) * largo;
   const decimal =
     exponente === null || extremos === null
       ? ['', '']
@@ -386,18 +401,18 @@ function ventana({ ventana: extremos, parte, valor, exponente }: Leido, leido: n
     id: `extremo-${lado === 0 ? 'de-abajo' : 'de-arriba'}`,
     pieza: 'ventana',
     forma: 'caja',
-    en: [lado === 0 ? inicio : -inicio, 0, Z.ventana + 2.5],
-    mide: [4.6, 0.24, 2.4],
+    en: [lado === 0 ? inicio : fin, 0, Z.ventana + 2.8],
+    mide: [4.6, 0.24, 3],
     material: 'papel',
     aparte: [0, 0.8, 1],
     turno: 0.82,
     impresos:
       abierta && extremos !== null
         ? [
-            impreso(extremos[lado], 0.95, { en: [0, -0.45] }),
+            impreso(extremos[lado], 1.15, { en: [0, -0.6] }),
             ...(decimal[lado] === undefined || decimal[lado] === ''
               ? []
-              : [impreso(decimal[lado], 0.62, { en: [0, 0.6] })]),
+              : [impreso(decimal[lado], 1, { en: [0, 0.8] })]),
           ]
         : [],
   });
@@ -406,7 +421,7 @@ function ventana({ ventana: extremos, parte, valor, exponente }: Leido, leido: n
       id: 'regla',
       pieza: 'ventana',
       forma: 'caja',
-      en: [0, 0, Z.ventana],
+      en: [REGLA.medio, 0, Z.ventana],
       mide: [largo + 0.4, REGLA.alto, 1.6],
       material: 'aluminio',
       aparte: [0, 0.6, 0],
@@ -436,7 +451,7 @@ function ventana({ ventana: extremos, parte, valor, exponente }: Leido, leido: n
       aparte: [0, 2.6, 0],
       turno: 0.9,
     },
-    placa('placa-valor', 'valor', [0, 0, Z.ventana + 6], [17, 0.24, 2.2], conValor ? valor : '', {
+    placa('placa-valor', 'valor', [REGLA.medio, 0, Z.valor], [17, 0.24, 2.2], conValor ? valor : '', {
       luz: conValor ? 0.6 : 0,
       aparte: [0, 1.2, 1.4],
       turno: 0.95,
@@ -446,15 +461,15 @@ function ventana({ ventana: extremos, parte, valor, exponente }: Leido, leido: n
       ? hilo(
           'hilo-de-la-ventana',
           'ventana',
-          [X_RESULTADO, 0.1, Z.exponente],
-          [X_RESULTADO + 0.1, 0.1, Z.exponente],
+          [X_RESULTADO, 0.1, Z.mandos],
+          [X_RESULTADO + 0.1, 0.1, Z.mandos],
           false,
           0,
         )
       : hilo(
           'hilo-de-la-ventana',
           'ventana',
-          [X_RESULTADO, 0.24, Z.exponente + 0.95],
+          [X_RESULTADO, 0.24, Z.mandos + 0.95],
           [inicio, REGLA.alto, Z.ventana - 0.6],
           abierta,
         ),
@@ -465,7 +480,7 @@ export function montaje({ bits, leido }: Estado = REPOSO): Montaje {
   const lectura = leer(bits);
   return {
     metros: 0.01,
-    pose: { mira: [0, 0, 1], distancia: 66, grados: -6, altura: 50 },
+    pose: { mira: [0.8, 0, -8.5], distancia: 70, grados: -8, altura: 52 },
     solidos: [
       BASE,
       ...BANDEJAS,

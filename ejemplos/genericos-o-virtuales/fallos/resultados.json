@@ -1,6 +1,6 @@
 {
   "id": "genericos-o-virtuales/fallos",
-  "huella": "14982890872f1c51fdcb54eb7c1a8344b0cb3803fa8316824724d69ae5204d1a",
+  "huella": "d7a5c1a195bc665401d7ffa3690e9f131e57d7ff956b65870eed8e83909cebdc",
   "huellas": {
     "manifiesto": "e9785ad8b9864cc805c7aa44ab80c065ac7ef115d3666049d075a64cd9253f94",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "llenar.hpp",
-        "huella": "a216ab5aa2ddf690e0ea75d77600444ed9523e90c16f3d27823e50fe83ee56ed"
+        "huella": "79860ffdfdf439535070a97271ed57fb9ec0db9f2867aa272d01d42f462908dc"
       },
       {
         "nombre": "virtual.cpp",
@@ -26,11 +26,11 @@
       },
       {
         "nombre": "tiempo.cpp",
-        "huella": "a446eef61520d1b87f2095478fbbfaaa9b0b3ff84c9a5fa30140c6b97a37d18d"
+        "huella": "1f4cbaf8db6184886f2b1b8d63d57971910e5648ad0ed6257cd5ba7893be9a1d"
       }
     ]
   },
-  "ejecutado": "2026-12-23T14:23:48.090Z",
+  "ejecutado": "2026-12-23T14:46:03.760Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -39,10 +39,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1399,
+    "megahercios": 1401,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 41.74
+    "carga": 43.8
   },
   "pasos": [
     {
@@ -50,7 +50,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -g virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && printf '%-18s %7s %7s\\n' '' saltos memoria; for que in plantilla variant figuras_ordenadas virtual punteros_ordenados pedidas_en_orden; do valgrind --tool=callgrind --cache-sim=yes --branch-sim=yes --toggle-collect='con_*::sumar*' --callgrind-out-file=/dev/null ./tiempo $que 1 2>&1 >/dev/null | awk -v q=$que '{gsub(\",\", \"\")} /LLd misses/ {m = $4} /Mispredicts/ {s = $3} END {printf \"%-18s %7d %7d\\n\", q, s, m}'; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                    saltos memoria\nplantilla               25      67\nvariant             734337  225777\nfiguras_ordenadas        0       0\nvirtual             666952  596980\npunteros_ordenados       0       0\npedidas_en_orden         0       0\n",
+      "salida": "                    saltos memoria\nplantilla               25      67\nvariant             734339  225777\nfiguras_ordenadas       17  187479\nvirtual             666952  596978\npunteros_ordenados      13  858490\npedidas_en_orden        13  596979\n",
       "errores": ""
     },
     {
@@ -58,7 +58,7 @@
       "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -g virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && printf '%-18s %7s %7s\\n' '' saltos memoria; for que in plantilla variant figuras_ordenadas virtual punteros_ordenados pedidas_en_orden; do valgrind --tool=callgrind --cache-sim=yes --branch-sim=yes --toggle-collect='con_*::sumar*' --callgrind-out-file=/dev/null ./tiempo $que 1 2>&1 >/dev/null | awk -v q=$que '{gsub(\",\", \"\")} /LLd misses/ {m = $4} /Mispredicts/ {s = $3} END {printf \"%-18s %7d %7d\\n\", q, s, m}'; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                    saltos memoria\nplantilla               23      96\nvariant             733954  225790\nfiguras_ordenadas        0       0\nvirtual             666950  596983\npunteros_ordenados       0       0\npedidas_en_orden         0       0\n",
+      "salida": "                    saltos memoria\nplantilla               23      96\nvariant             733956  225789\nfiguras_ordenadas        9  187494\nvirtual             666951  596982\npunteros_ordenados      12  858503\npedidas_en_orden        12  596983\n",
       "errores": ""
     }
   ]

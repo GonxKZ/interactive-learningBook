@@ -281,7 +281,7 @@ La razón la da un procesador simulado, que cuenta los saltos mal adivinados y t
 
 Al ordenar los punteros los saltos fallados desaparecen, y a cambio hay más viajes. Las figuras siguen donde las puso `new`, que las fue pidiendo en el orden en que llegaban, y ahora la memoria se recorre tres veces a saltos en vez de una seguida. Se ha cambiado un gasto por otro.
 
-Las otras dos filas separan los dos gastos. En la lista de `variant` las figuras están en la propia lista, y al ordenarla se mueven ellas. Los viajes son casi los mismos que antes, los fallos se van, y el tiempo se queda cerca del de la plantilla. Ahí, adivinar mal era casi todo. En la última se han vuelto a pedir las figuras, clase por clase, y la memoria se recorre seguida y acertando. La de `virtual` baja mucho y todavía tarda varias veces lo que la plantilla. Hay una llamada por figura, que el compilador no puede quitar, y cada una ocupa más memoria que sus datos.
+Las otras dos filas separan los dos gastos. En la lista de `variant` las figuras están en la propia lista, y al ordenarla se mueven ellas. Los fallos se van, los viajes son algunos menos, y el tiempo se queda cerca del de la plantilla. Ahí, adivinar mal era casi todo. En la última se han vuelto a pedir las figuras, clase por clase, y hay los mismos viajes que al principio y ningún fallo que cuente. La versión de `virtual` baja mucho y todavía tarda varias veces lo que la plantilla. Hay una llamada por figura, que el compilador no puede quitar, y cada una ocupa más memoria que sus datos.
 
 La plantilla no paga ninguna de las dos cosas. Casi no viaja porque sus 13 megabytes caben en la caché de este portátil, que es de 16, y las otras listas no caben.
 

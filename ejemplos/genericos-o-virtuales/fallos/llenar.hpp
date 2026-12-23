@@ -12,14 +12,15 @@ void al_azar(auto meter) {
     }
 }
 
+inline void meter(con_virtual::Lista& v, unsigned que, double x, double y) {
+    namespace n = con_virtual;
+    if (que == 0) v.push_back(std::make_unique<n::Circulo>(x));
+    if (que == 1) v.push_back(std::make_unique<n::Rectangulo>(x, y));
+    if (que == 2) v.push_back(std::make_unique<n::Triangulo>(x, y));
+}
 inline void llenar(con_virtual::Lista& v) {
     v.reserve(cuantas);
-    al_azar([&](unsigned que, double x, double y) {
-        namespace n = con_virtual;
-        if (que == 0) v.push_back(std::make_unique<n::Circulo>(x));
-        if (que == 1) v.push_back(std::make_unique<n::Rectangulo>(x, y));
-        if (que == 2) v.push_back(std::make_unique<n::Triangulo>(x, y));
-    });
+    al_azar([&](unsigned que, double x, double y) { meter(v, que, x, y); });
 }
 inline void llenar(con_variant::Lista& v) {
     v.reserve(cuantas);

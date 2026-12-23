@@ -14,6 +14,13 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* El rótulo de estas historias cabe en un renglón: lo que el banco guarda para el segundo se lo queda el dibujo. */
+  @container banco (max-width: 24rem) {
+    :where(.banco__historias[data-dos]) .dram {
+      block-size: min(calc(var(--alto-de-dibujo, 24rem) - 2rem + 44px), 24rem);
+    }
+  }
+
   .dram p {
     margin: 0;
     padding: 0;

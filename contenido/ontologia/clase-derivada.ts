@@ -30,13 +30,6 @@ export default definirTermino({
     rust: { noExiste: 'Un tipo con datos no puede ampliar otro.' },
     cuda: { como: 'Como en C++.' },
   },
-  vecinos: [
-    { termino: 'clase-base', vinculo: 'se-distingue-de', explicacion: 'Es la de partida.' },
-    {
-      termino: 'recorte',
-      vinculo: 'presupone',
-      explicacion: 'Es lo que pasa al copiar una derivada en una base.',
-    },
-  ],
+  vecinos: [{ termino: 'clase-base', vinculo: 'se-distingue-de', explicacion: 'Es la de partida.' }],
   citas: [{ recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§11.7.1, párr. 2 a 4' }],
 });

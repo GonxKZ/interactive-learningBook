@@ -5,6 +5,7 @@ class Rectangulo {
 public:
     Rectangulo(double ancho, double alto) : ancho_(ancho), alto_(alto) {}
     virtual ~Rectangulo() = default;
+    // Cada una cambia un lado y deja el otro como estaba.
     virtual void fijar_ancho(double ancho) { ancho_ = ancho; }
     virtual void fijar_alto(double alto) { alto_ = alto; }
     double ancho() const { return ancho_; }

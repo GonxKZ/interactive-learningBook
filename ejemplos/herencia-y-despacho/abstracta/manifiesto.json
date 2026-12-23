@@ -7,7 +7,7 @@
   "pasos": [
     {
       "id": "ejecutar",
-      "titulo": "x + v * 0.5",
+      "titulo": "Calcular dos veces",
       "orden": "g++ -std=c++23 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
       "espera": {
         "clase": "exito",

@@ -7,7 +7,7 @@
   "pasos": [
     {
       "id": "ejecutar",
-      "titulo": "10 + 4 * 0.5",
+      "titulo": "Calcular y liberar",
       "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=address,undefined arbol.c -o arbol && ./arbol",
       "espera": {
         "clase": "exito",

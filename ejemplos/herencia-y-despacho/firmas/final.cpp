@@ -12,9 +12,9 @@ struct Numero : Nodo {
 struct Porcentaje : Numero {
     double valor() const override { return n / 100; }
 };
-// endregion
 
 struct Cerrada final : Numero {};
 struct Otra : Cerrada {};
+// endregion
 
 int main() {}

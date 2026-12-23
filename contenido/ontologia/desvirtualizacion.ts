@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Optimización que cambia una llamada virtual por una directa cuando el compilador sabe, o sospecha, qué función se va a ejecutar.',
   frontera:
-    'Lo que se gana casi nunca es el salto. Al saber qué función es, el compilador puede meter su código en el sitio de la llamada y seguir optimizando a través de ella.',
+    'No solo se ahorra el salto. Al saber qué función es, el compilador puede meter su código en el sitio de la llamada y seguir optimizando a través de ella.',
   falsosAmigos: [
     {
       palabra: 'virtualización',

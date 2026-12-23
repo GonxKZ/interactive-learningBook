@@ -18,7 +18,7 @@ export default definirTermino({
   frontera:
     'No es un miembro que se pueda nombrar, y ocupa sitio como si lo fuera, 8 bytes en una máquina de 64 bits. Lo escribe el constructor de cada clase, así que cambia mientras el objeto se construye.',
   falsosAmigos: [
-    { palabra: '`this`', idioma: 'es', aclaracion: 'Es la dirección del objeto. El vptr está dentro de él.' },
+    { palabra: 'this', idioma: 'es', aclaracion: 'Es la dirección del objeto. El vptr está dentro de él.' },
   ],
   lenguajes: null,
   vecinos: [

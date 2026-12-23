@@ -1056,12 +1056,12 @@ const c11 = planificar({
     {
       id: 'atomicos-de-la-gpu',
       compromiso:
-        'Qué hacen `atomicAdd`, `atomicCAS` y los demás sobre memoria global y compartida, qué diferencia hay en el SASS entre un atómico que devuelve el valor (`ATOM`) y otro que no (`RED`), y por qué la guía recomienda `cuda::atomic_ref`.',
+        'Qué hacen `atomicAdd`, `atomicCAS` y los demás sobre memoria global y compartida, qué diferencia hay en el SASS entre un atómico que devuelve el valor (`ATOMG`) y otro que no (`RED`), y por qué la guía recomienda `cuda::atomic_ref`.',
     },
     {
       id: 'contencion',
       compromiso:
-        'Por qué el coste de un atómico depende de cuántos hilos se pelean por la misma dirección o la misma línea, con los cinco patrones medidos aquí (de 0,40 a 6,8 ms para 67 millones de incrementos).',
+        'Por qué el coste de un atómico depende de cuántos hilos se pelean por la misma dirección o la misma línea, con varios repartos medidos aquí (de 0,4 a 31 ms para 67 millones de incrementos).',
     },
     {
       id: 'un-atomico-por-warp',
@@ -1081,7 +1081,7 @@ const c11 = planificar({
     {
       id: 'sumas-que-cambian-cada-vez',
       compromiso:
-        'Por qué una suma con atómicos de `float` da un resultado distinto en cada ejecución (cinco ejecuciones, cuatro resultados aquí) y qué opciones hay cuando hace falta que sea reproducible.',
+        'Por qué una suma con atómicos de `float` da un resultado distinto en cada ejecución (cinco ejecuciones, cinco resultados aquí) y qué opciones hay cuando hace falta que sea reproducible.',
     },
     {
       id: 'grupos-cooperativos',

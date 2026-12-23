@@ -124,7 +124,20 @@ const tabla: TablaExplicada = {
           causa: 'Los valores mezclados de ese píxel, y las texturas que quiera leer.',
           citas: [{ recurso: '15_lib_2020_de_vries_learnopengl_complete_book', lugar: 'cap. 6, p. 49' }],
         },
-        { columna: 'Qué deja', causa: 'Un color con su alfa. Si quiere, también otra profundidad.' },
+        {
+          columna: 'Qué deja',
+          causa: 'Un color con su alfa. Si quiere, también otra profundidad.',
+          casos: [
+            {
+              cuando: 'Solo copia el color que le llega mezclado',
+              pasa: 'Sale el mismo que en nuestro programa, con 1 de diferencia como mucho.',
+              visto: {
+                ejemplo: 'del-triangulo-al-pixel/cauce',
+                linea: 'la mayor diferencia de color es de 1 entre 255',
+              },
+            },
+          ],
+        },
         {
           columna: 'Quién decide lo que hace',
           causa: 'El programa es tuyo.',

@@ -1,0 +1,57 @@
+{
+  "id": "relojes-logicos/hora",
+  "titulo": "Relojes de cuarzo, NTP y el segundo 60",
+  "archivos": [
+    "deriva.py",
+    "intercalar.py",
+    "medir.py",
+    "ntp.py"
+  ],
+  "pasos": [
+    {
+      "id": "deriva",
+      "titulo": "Lo que se separan dos relojes",
+      "orden": "python3 deriva.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8,640 s"
+        }
+      }
+    },
+    {
+      "id": "ntp",
+      "titulo": "Ocho preguntas a un servidor de hora",
+      "orden": "python3 ntp.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "falla en 1,8"
+        }
+      }
+    },
+    {
+      "id": "intercalar",
+      "titulo": "El segundo intercalar de 2016",
+      "orden": "python3 intercalar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1483228800"
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Medir una duración mientras se corrige la hora",
+      "orden": "python3 medir.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-150 ms"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

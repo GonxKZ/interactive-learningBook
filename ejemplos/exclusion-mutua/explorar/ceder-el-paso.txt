@@ -1,0 +1,6 @@
+levantar: bandera[yo] = 1
+si bandera[otro] == 0 ve a entrar
+bandera[yo] = 0
+ve a levantar
+entrar: DENTRO
+bandera[yo] = 0

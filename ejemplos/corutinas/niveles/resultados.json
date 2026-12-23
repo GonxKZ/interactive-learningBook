@@ -1,0 +1,29 @@
+{
+  "id": "corutinas/niveles",
+  "huella": "3ce17bc8b4b7f35806987e315dd00d3c14129731479d6cdd5416b7479ab86603",
+  "huellas": {
+    "manifiesto": "03906b6f4801df0105ca8268fe6fb882b1bb0b4b2e7c01564a219ebb6bf690e8",
+    "archivos": [
+      {
+        "nombre": "niveles.py",
+        "huella": "062896b996aa796633bd4cbd768d5b251ea482ff65c924ea7fa07350a79ee45f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:53.484Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 niveles.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "equilibrado: 511 claves y 4097 paradas\nen fila: 511 claves y 130816 paradas\n",
+      "errores": ""
+    }
+  ]
+}

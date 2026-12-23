@@ -1,0 +1,35 @@
+{"id":"rx-extern-c-sin-decorar","huella":"a2f61d3956796cad47e1b10eecf570b75036c286f746858ff0862e2e26f232b4","huellas":{"manifiesto":"53a9d9a13c01a075fcebebb145458c083d4567dce65066c4c252c1e8035fb1f1","archivos":[{"nombre":"sumar.cpp","huella":"7f099d6797ca82df601b3decc6e0e71368a7ec8654c0d59cb9277d8fc7119cd5"}]},"generado":"2026-12-23T04:45:37.553Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"ir-o2","profundidad":"intermedia","variante":"Clang 21.1 · -O2","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -O2 -fno-discard-value-names -S -emit-llvm -o - sumar.cpp"},"lineas":[
+{"texto":"define dso_local noundef i32 @_Z5sumarii(i32 noundef %a, i32 noundef %b) local_unnamed_addr {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %add = add nsw i32 %b, %a","origenes":[{"linea":1,"columna":34,"lineaFinal":1,"columnaFinal":39}]},
+{"texto":"  ret i32 %add","origenes":[{"linea":1,"columna":27,"lineaFinal":1,"columnaFinal":39}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"define dso_local i32 @sumar_c(i32 noundef %a, i32 noundef %b) local_unnamed_addr {","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":37}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %add = add nsw i32 %b, %a","origenes":[{"linea":3,"columna":47,"lineaFinal":3,"columnaFinal":52}]},
+{"texto":"  ret i32 %add","origenes":[{"linea":3,"columna":40,"lineaFinal":3,"columnaFinal":52}]},
+{"texto":"}","origenes":[]}
+]},
+{"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -fcf-protection=none -S -o - sumar.cpp"},"lineas":[
+{"texto":"_Z5sumarii:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"\tleal\t(%rdi,%rsi), %eax","origenes":[{"linea":1,"columna":34,"lineaFinal":1,"columnaFinal":39}]},
+{"texto":"\tret","origenes":[{"linea":1,"columna":41,"lineaFinal":1,"columnaFinal":42}]},
+{"texto":"","origenes":[]},
+{"texto":"sumar_c:","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":37}]},
+{"texto":"\tleal\t(%rdi,%rsi), %eax","origenes":[]},
+{"texto":"\tret","origenes":[]}
+]},
+{"id":"bytes-o2","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -fcf-protection=none -c -o sumar.o sumar.cpp && objdump -drw sumar.o"},"lineas":[
+{"texto":"0000000000000000 <_Z5sumarii>:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"   0:\t8d 04 37             \tlea    (%rdi,%rsi,1),%eax","origenes":[{"linea":1,"columna":34,"lineaFinal":1,"columnaFinal":39}]},
+{"texto":"   3:\tc3                   \tret","origenes":[{"linea":1,"columna":41,"lineaFinal":1,"columnaFinal":42}]},
+{"texto":"   4:\t90                   \tnop","origenes":[]},
+{"texto":"   5:\t66 66 2e 0f 1f 84 00 00 00 00 00 \tdata16 cs nopw 0x0(%rax,%rax,1)","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"0000000000000010 <sumar_c>:","origenes":[{"linea":3,"columna":12,"lineaFinal":3,"columnaFinal":37}]},
+{"texto":"  10:\t8d 04 37             \tlea    (%rdi,%rsi,1),%eax","origenes":[]},
+{"texto":"  13:\tc3                   \tret","origenes":[]}
+]}
+]}

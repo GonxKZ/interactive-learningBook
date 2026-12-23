@@ -1,0 +1,33 @@
+{
+  "id": "datos-y-cache/nueve-columnas",
+  "huella": "fed363f0f1523b0b82536d07d211bc3da6e6064368d9f5a86c124364750b5580",
+  "huellas": {
+    "manifiesto": "5b19261d46477fab44128bc3f2bef894d2881636369d05c9d64d8af5e138757d",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "6784bcfbdb0350831f3c237c61c126dd582596d5c088b7fca00cd44fc210f73a"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "28057bfb9f06591ee42e0ca5b775c0aa09fa6f82ebd560f18cd7f267f942d4b3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:42:08.908Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -O1 -Wall -Wextra suma.c -o suma && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "columnas  separadas  accesos   fallos\n       8       4096    32768     2049\n       9       4096    36864    36865\n      12       4096    49152    49153\n       9       4112    36864     2305\n      12       4112    49152     3073\n",
+      "errores": ""
+    }
+  ]
+}

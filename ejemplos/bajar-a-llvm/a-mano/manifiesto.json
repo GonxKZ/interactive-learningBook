@@ -1,0 +1,32 @@
+{
+  "id": "bajar-a-llvm/a-mano",
+  "titulo": "`mayor` escrita a mano, con dos salidas y con una",
+  "archivos": [
+    "mayor.ll"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las dos con 3 y 8",
+      "orden": "lli mayor.ll",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 8"
+        }
+      }
+    },
+    {
+      "id": "o2",
+      "titulo": "Las dos después de -O2",
+      "orden": "opt -S -O2 mayor.ll | sed -n '/^define i64/,/^}/p' | sed 's/ local_unnamed_addr #0//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llvm.smax"
+        }
+      }
+    }
+  ]
+}

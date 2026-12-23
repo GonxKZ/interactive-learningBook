@@ -1,0 +1,53 @@
+{
+  "id": "lifetimes/ej-valor",
+  "huella": "c141558cea9778dd968183737c72fa7f13a47fcaaa3767e8b391c5056ac337a8",
+  "huellas": {
+    "manifiesto": "547256b19dbfafb536b333178c9c1db5bb8bdfecd9adf20451487ec6f0f95a86",
+    "archivos": [
+      {
+        "nombre": "original.rs",
+        "huella": "414024b419d8c588f58a64c805c0787c423b1199cd12786f382ea961e477686d"
+      },
+      {
+        "nombre": "arreglada.rs",
+        "huella": "0cb6e1645cc26936b65df5352e1050d3e5220212b67b56f83cc18b1a07ab48f5"
+      },
+      {
+        "nombre": "de-mas.rs",
+        "huella": "909086caf70705e0fef5257f5c4ebd2d9f8fa44e7a8a9717d7c2dba23a69ff2c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:52:54.238Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "original",
+      "orden": "rustc --edition 2024 original.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `config` does not live long enough\n  --> original.rs:24:18\n   |\n22 |         let config = Config { texto: &texto };\n   |             ------ binding `config` declared here\n23 |         let clave = String::from(\"idioma\");\n24 |         idioma = config.valor(&clave);\n   |                  ^^^^^^ borrowed value does not live long enough\n25 |     }\n   |     - `config` dropped here while still borrowed\n26 |     println!(\"{idioma:?}\");\n   |                ------ borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "arreglada",
+      "orden": "rustc --edition 2024 arreglada.rs && ./arreglada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Some(\"es\")\n",
+      "errores": ""
+    },
+    {
+      "id": "de-mas",
+      "orden": "rustc --edition 2024 de-mas.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `config` does not live long enough\n  --> de-mas.rs:24:18\n   |\n22 |         let config = Config { texto: &texto };\n   |             ------ binding `config` declared here\n23 |         let clave = String::from(\"idioma\");\n24 |         idioma = config.valor(&clave);\n   |                  ^^^^^^ borrowed value does not live long enough\n25 |     }\n   |     - `config` dropped here while still borrowed\n26 |     println!(\"{idioma:?}\");\n   |                ------ borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    }
+  ]
+}

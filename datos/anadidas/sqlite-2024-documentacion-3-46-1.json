@@ -1,0 +1,23 @@
+{
+  "id": "sqlite-2024-documentacion-3-46-1",
+  "title": "SQLite Documentation",
+  "authors": ["Proyecto SQLite"],
+  "year": 2024,
+  "first_year": 2024,
+  "edition": "documentación de SQLite 3.46.1",
+  "opened": "2026-12-23",
+  "chapters": ["registro-y-recuperacion"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["sqlite", "recuperacion"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.sqlite.org/2024/sqlite-doc-3460100.zip",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_free_docs",
+  "license": "Dominio público",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Es la documentación de la versión con la que se han ejecutado los programas. Dice cómo trabaja con el diario y con el registro, y cuál de los dos trae puesto.",
+  "web_ready_summary": "Todas las páginas de la documentación de SQLite 3.46.1 en un archivo comprimido, entre ellas `wal.html`, que explica el registro de escritura anticipada, y `pragma.html`, con las órdenes de configuración."
+}

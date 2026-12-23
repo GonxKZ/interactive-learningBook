@@ -1,0 +1,21 @@
+{
+  "id": "corutinas/niveles",
+  "titulo": "Cuántas veces se para un recorrido",
+  "archivos": [
+    "niveles.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un árbol equilibrado y otro en fila",
+      "orden": "python3 niveles.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "130816 paradas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

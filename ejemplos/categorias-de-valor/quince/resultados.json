@@ -1,0 +1,29 @@
+{
+  "id": "categorias-de-valor/quince",
+  "huella": "0c5f1d4f2176c331f4a4d9c921168fd9428c8686b87c2488f8e9d7964ae75c22",
+  "huellas": {
+    "manifiesto": "f27cdf8877fa8214db056c7ee14f7a18ff92912f295aa67be18504659ea58234",
+    "archivos": [
+      {
+        "nombre": "quince.cpp",
+        "huella": "70eadd9c41643bfed981feae61bd375055ebdaf38720f980bad1d2e52fcfb746"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:28:14.189Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra quince.cpp -o quince && ./quince",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clase                      lvalue\nnuevo                      lvalue\nstd::move(nuevo)           xvalue\nstd::move(nuevo).nombre    xvalue\n-1                         prvalue\nclase.begin()              prvalue\n++it                       lvalue\nit++                       prvalue\nit->nota                   lvalue\nit->nota > mejor           prvalue\nmejor = it->nota           lvalue\n\"Hola, \"                   lvalue\nclase[0].nombre            lvalue\n\"Hola, \" + clase[0].nombre prvalue\nleer(\"clase.txt\")          prvalue\n",
+      "errores": ""
+    }
+  ]
+}

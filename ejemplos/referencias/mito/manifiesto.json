@@ -1,0 +1,32 @@
+{
+  "id": "referencias/mito",
+  "titulo": "La misma línea con una referencia y con un puntero",
+  "determinista": true,
+  "archivos": [
+    "marcador.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los tres números, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra marcador.cpp -o marcador && ./marcador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20 99 20"
+        }
+      }
+    },
+    {
+      "id": "ejecutar-clang",
+      "titulo": "Los tres números, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra marcador.cpp -o marcador && ./marcador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20 99 20"
+        }
+      }
+    }
+  ]
+}

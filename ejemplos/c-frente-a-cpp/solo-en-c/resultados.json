@@ -1,0 +1,65 @@
+{
+  "id": "c-frente-a-cpp/solo-en-c",
+  "huella": "ee5c5f63acd0a6037abf65a09307dfd0b22ae03ff3e67d2a81a86d5f0e01e7e5",
+  "huellas": {
+    "manifiesto": "fffaf8d7a9bad52017b99340989f133ee8bae65cea77d21337826e92bf29bf99",
+    "archivos": [
+      {
+        "nombre": "restrict.c",
+        "huella": "b912a0363a0d1bf1ebe3d4a58c62d963794fc2098648ad598e66a37fe1cdd18e"
+      },
+      {
+        "nombre": "generic.c",
+        "huella": "1635e01216b4c1de51d12a41f4f17104f2cab073c5408268b59168581fc41247"
+      },
+      {
+        "nombre": "complex.c",
+        "huella": "f528e7821c42a670475837bd9ac5e609317cb13db55510cace25d78e97e95536"
+      },
+      {
+        "nombre": "flexible.c",
+        "huella": "192d32e92b4f5713833f2f1f23850d4268bf47b59334741c9172d951559a9e42"
+      },
+      {
+        "nombre": "variable.c",
+        "huella": "a85111dfe1f4db1472b8db10aafe20355d80566f3430cfddf7db8bb5648e696d"
+      },
+      {
+        "nombre": "probar.sh",
+        "huella": "443a2fc1356649845d396aca8283aaedb58ef291a59cd221a3321d828f26b457"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:45:27.741Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c restrict.c -c generic.c -c complex.c -c flexible.c -c variable.c && echo \"$c las acepta\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc las acepta\nclang las acepta\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Como C++     GCC        Clang     \nrestrict     no         no        \ngeneric      no         extensión\ncomplex      vale       extensión\nflexible     extensión extensión\nvariable     extensión extensión\n",
+      "errores": ""
+    },
+    {
+      "id": "con-guiones",
+      "orden": "sed \"s/restrict/__restrict/g\" restrict.c > r.cpp && for c in g++ clang++; do $c -std=c++23 -pedantic-errors -Wall -Wextra -c r.cpp && echo \"$c lo acepta\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++ lo acepta\nclang++ lo acepta\n",
+      "errores": ""
+    }
+  ]
+}

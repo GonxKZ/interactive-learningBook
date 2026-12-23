@@ -1,0 +1,41 @@
+{
+  "id": "rasgos-en-rust/compatible",
+  "huella": "2f6c4ada7907f0b0b2bcaae27f6c624afde0677a11a97e5a8b0db96d6296ad28",
+  "huellas": {
+    "manifiesto": "2f547edf26b68c7ee57a76286d250c546116d677ba6143d6986c17dbed53126a",
+    "archivos": [
+      {
+        "nombre": "no.rs",
+        "huella": "b623f4b6db324c3c79b5ebacb5189957d9ecbb7b328627a1b5f637b01eb0138e"
+      },
+      {
+        "nombre": "si.rs",
+        "huella": "c7568f38eea5198c7bcaf1f3606c4d16c14dc94e084047454a2739f0a7ec8ebd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:40:00.086Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "no",
+      "orden": "rustc --edition 2024 no.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0038]: the trait `Forma` is not dyn compatible\n --> no.rs:7:21\n  |\n7 | fn mostrar(_forma: &dyn Forma) {}\n  |                     ^^^^^^^^^ `Forma` is not dyn compatible\n  |\nnote: for a trait to be dyn compatible it needs to allow building a vtable\n      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>\n --> no.rs:3:24\n  |\n1 | trait Forma {\n  |       ----- this trait is not dyn compatible...\n2 |     fn area(&self) -> u64;\n3 |     fn doble(&self) -> Self;\n  |                        ^^^^ ...because method `doble` references the `Self` type in its return type\n4 |     fn escribir_en<E: std::fmt::Write>(&self, salida: &mut E);\n  |        ^^^^^^^^^^^ ...because method `escribir_en` has generic type parameters\n  = help: consider moving `doble` to another trait\n  = help: consider moving `escribir_en` to another trait\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0038`.\n"
+    },
+    {
+      "id": "si",
+      "orden": "rustc --edition 2024 si.rs && ./si",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuadrado de 4, área 16\n",
+      "errores": ""
+    }
+  ]
+}

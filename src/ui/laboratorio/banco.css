@@ -76,10 +76,8 @@
 
   /* — Lo que se lee antes ——————————————————————————————————————————————— */
 
-  .banco__cabeza {
-    display: grid;
-    gap: var(--e3);
-    align-content: start;
+  .banco__cabeza > * + * {
+    margin-block-start: var(--e3);
   }
 
   .banco__titulo {
@@ -137,11 +135,22 @@
     content: attr(data-molde);
   }
 
-  .banco-ajustes {
-    display: grid;
-    gap: var(--e4) var(--e5);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    align-items: start;
+  /* Uno debajo de otro van en bloque, como la lámina: así el libro puede seguir en la página siguiente. */
+  .banco-ajuste + .banco-ajuste {
+    margin-block-start: var(--e4);
+  }
+
+  @container banco (min-width: 29.5rem) {
+    .banco-ajustes {
+      display: grid;
+      gap: var(--e4) var(--e5);
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      align-items: start;
+    }
+
+    .banco-ajuste + .banco-ajuste {
+      margin-block-start: 0;
+    }
   }
 
   .banco-ajustes:disabled {
@@ -272,10 +281,8 @@
     min-inline-size: 0;
     padding: var(--hueco);
     --hueco: var(--e4);
-    /* Lo que puede medir el dibujo para que la lámina entera quepa en una página. */
-    --alto-de-dibujo: max(calc(var(--caja-alto, 44rem) - 17rem), var(--alto-minimo));
-    /* Con la letra al doble no caben también el título y el pie. El dibujo y su tira van juntos en su página. */
-    --alto-minimo: min(calc(var(--caja-alto, 44rem) - 7.5rem), 14rem);
+    /* Lo que puede medir el dibujo para caber en una página con su tira. El título y el pie pueden ir en otra. */
+    --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 8.5rem);
     background: var(--papel-elevado);
     box-shadow:
       0 0 0 1px var(--sombra-leve),
@@ -404,7 +411,7 @@
   @container banco (min-width: 28rem) {
     /* A media página, los renglones se parten más. La hoja se queda la página entera, y lo que se lee va enfrente. */
     .banco__hoja:has(> .banco__historias[data-dos]) {
-      --alto-de-dibujo: max(calc(var(--caja-alto, 44rem) - 11rem), var(--alto-minimo));
+      --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 11rem);
     }
 
     .banco__historias[data-dos] {
@@ -452,11 +459,6 @@
 
     .banco:not([data-dos]) > :is(.banco__hoja, .banco__pie, .banco__invariantes) {
       margin-block-start: 0;
-    }
-
-    /* La cabeza y el pie están al margen: el dibujo tiene toda la página, menos la tira. */
-    .banco:not([data-dos]) .banco__hoja {
-      --alto-de-dibujo: max(calc(var(--caja-alto, 44rem) - 8.5rem), var(--alto-minimo));
     }
 
     .banco:not([data-dos]) .banco-apuesta .casilla {
@@ -588,6 +590,27 @@
     min-block-size: 2.25rem;
   }
 
+  .banco__leyenda .apilado {
+    break-inside: avoid;
+  }
+
+  /*
+   * El sitio que se guarda para lo más largo cabe en una página, con lo demás de la leyenda: si no, se vería en blanco.
+   * Si un paso cuenta más, la leyenda crece.
+   */
+  .banco__relatos .apilado__moldes {
+    max-block-size: calc((var(--caja-alto, 44rem) - 8rem) / var(--historias));
+    overflow: hidden;
+  }
+
+  .banco__relatos {
+    --historias: 1;
+  }
+
+  .banco__relatos:has(> :nth-child(2)) {
+    --historias: 2;
+  }
+
   /* Con la letra muy grande no queda sitio para leer al lado de la rueda. */
   @container banco (max-width: 14rem) {
     .banco__pie {
@@ -605,14 +628,7 @@
       margin-block-start: var(--e1);
     }
 
-    .banco__leyenda .apilado {
-      break-inside: avoid;
-    }
-
-    /*
-     * Aquí el sitio de lo más largo puede pasar de una página, y se vería en blanco. Se guarda solo una parte: si un
-     * paso cuenta más, la leyenda crece.
-     */
+    /* Con la rueda encima queda menos página. */
     .banco__leyenda .apilado__moldes {
       max-block-size: 4rem;
       overflow: hidden;

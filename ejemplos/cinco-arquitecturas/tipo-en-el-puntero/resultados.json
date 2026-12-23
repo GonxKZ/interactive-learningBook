@@ -1,0 +1,51 @@
+{
+  "id": "cinco-arquitecturas/tipo-en-el-puntero",
+  "huella": "04726ed4867d5f1ce927111831369abb0fd04499ea0bac26c1cde4e5d2463375",
+  "huellas": {
+    "manifiesto": "8ad8b2a66ac4f1cbb7b9ffa9cc7a483fd75a4fad39be6e688b372ce892275400",
+    "archivos": [
+      {
+        "nombre": "etiqueta.hpp",
+        "huella": "3348d8a178d65ae64ab56cd8784072532e6215c4724764400d104a91ca1d7b18"
+      },
+      {
+        "nombre": "pecera.hpp",
+        "huella": "961df0dcdd089b245def062eab22d1a3b1a005891c25307beec82ad088e6740b"
+      },
+      {
+        "nombre": "cpu.cpp",
+        "huella": "3616334b2cf2c846af7ce9fceebd2dcd3566c35ac130c726ee24c7d1bfcd30ca"
+      },
+      {
+        "nombre": "gpu.cu",
+        "huella": "6038db7cf0943898e745a1587baaf831227312d78dd455911b950ef17904eb35"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:34:14.767Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "cpu",
+      "orden": "g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off cpu.cpp -o cpu && ./cpu | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a2bd5b39d8f947e472bac2754e16c64023920372e3e788c07002b4a831fcd6c1  -\n",
+      "errores": "cada puntero, 8 bytes; una chispa, 16, y ninguna sabe lo que es\n"
+    },
+    {
+      "id": "gpu",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 --fmad=false -Xcompiler -ffp-contract=off gpu.cu -o gpu && ./gpu | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a2bd5b39d8f947e472bac2754e16c64023920372e3e788c07002b4a831fcd6c1  -\n",
+      "errores": ""
+    }
+  ]
+}

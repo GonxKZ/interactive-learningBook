@@ -827,7 +827,7 @@ const c09 = planificar({
   id: 'memoria-unificada',
   titulo: 'Memoria unificada',
   pregunta:
-    'Si uso `cudaMallocManaged` y no copio nada, ¿por qué el primer kernel tarda veinte veces más que el segundo?',
+    'Si uso `cudaMallocManaged` y no copio nada, ¿por qué el primer kernel tarda decenas de veces más que el segundo?',
   promesa:
     'Sabrás qué hace de verdad la memoria unificada (mover páginas cuando alguien las toca), cuánto cuesta cada movimiento en esta máquina, cómo evitarlo con prefetch y consejos, y qué cambia con HMM y con Grace Hopper.',
   bloques: ['Q', 'E'],
@@ -845,27 +845,27 @@ const c09 = planificar({
     {
       id: 'fallos-de-pagina-en-la-gpu',
       compromiso:
-        'Qué ocurre desde Pascal cuando un hilo toca una página que no está en la GPU: fallo, migración y reintento, y por qué así el primer kernel tarda 51,7 ms frente a 2,5.',
+        'Qué ocurre desde Pascal cuando un hilo toca una página que no está en la GPU: fallo, migración y reintento, y por qué así el primer kernel tarda decenas de veces más que el segundo.',
     },
     {
       id: 'paginas-que-van-y-vuelven',
       compromiso:
-        'Por qué cuando la CPU vuelve a tocar los datos las páginas regresan, y cómo se ve ese ir y venir en la traza de Nsight Systems.',
+        'Por qué cuando la CPU vuelve a tocar los datos las páginas regresan, cómo se adelanta el controlador (64 KiB, y después cada vez el doble) y qué cuesta tocar unas pocas.',
     },
     {
       id: 'prefetch-y-consejos',
       compromiso:
-        'Cómo `cudaMemPrefetchAsync` convierte las migraciones en una copia de las de siempre (20,7 ms aquí, lo mismo que copiar a mano) y qué indican a la GPU las distintas opciones de `cudaMemAdvise`.',
+        'Cómo `cudaMemPrefetchAsync` convierte las migraciones en una copia de las de siempre, con viajes de 2 MiB, y qué hace cada consejo de `cudaMemAdvise` cuando la CPU y la GPU leen por turnos.',
     },
     {
       id: 'mas-memoria-de-la-que-hay',
       compromiso:
-        'Qué pasa al pedir más memoria gestionada que la que tiene la GPU: 9 GiB con 8 GB funcionan, pero recorrerlos tarda 4,5 s.',
+        'Qué pasa al pedir más memoria gestionada que la que queda en la GPU: funciona, y varias pasadas al mismo vector echan y traen páginas sin parar.',
     },
     {
       id: 'hmm',
       compromiso:
-        'Qué es HMM: un kernel lee memoria de `malloc` sin que CUDA la haya asignado, con un primer recorrido que aquí cuesta 247 ms, y cómo se sabe si una máquina lo tiene.',
+        'Qué es HMM: un kernel lee memoria de `malloc` sin que CUDA la haya asignado, como un árbol hecho con `new`, con un primer recorrido más caro que con memoria gestionada, y cómo se sabe si una máquina lo tiene.',
     },
     {
       id: 'cuatro-clases-de-memoria-unificada',
@@ -900,7 +900,6 @@ const c09 = planificar({
   mitos: [21],
   laminas: ['lam-vida-de-una-pagina-gestionada', 'lam-cuatro-clases-de-memoria-unificada'],
   instrumentos: ['ins-coste-de-no-copiar'],
-  rayosx: ['rx-migraciones-en-nsys'],
   terminos: [
     'memoria-gestionada',
     'migracion-de-paginas-a-la-gpu',

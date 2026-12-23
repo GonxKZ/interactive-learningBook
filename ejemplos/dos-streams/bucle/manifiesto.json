@@ -1,0 +1,26 @@
+{
+  "id": "dos-streams/bucle",
+  "titulo": "Quién llama a quién dentro de una tubería",
+  "archivos": ["Marcos.java", "AMano.java"],
+  "pasos": [
+    {
+      "id": "para-cada",
+      "titulo": "La pila de llamadas, desde dentro de map",
+      "orden": "javac Marcos.java && java Marcos",
+      "espera": { "clase": "exito", "salida": { "contiene": "ArrayList$ArrayListSpliterator.forEachRemaining" } }
+    },
+    {
+      "id": "primero",
+      "titulo": "Lo mismo, acabando en findFirst",
+      "orden": "java Marcos primero",
+      "espera": { "clase": "exito", "salida": { "contiene": "ArrayList$ArrayListSpliterator.tryAdvance" } }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "La misma tubería, hecha con tres funciones y un bucle",
+      "orden": "javac AMano.java && java AMano",
+      "espera": { "clase": "exito", "salida": { "contiene": "30" } }
+    }
+  ],
+  "determinista": true
+}

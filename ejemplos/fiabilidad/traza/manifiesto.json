@@ -1,0 +1,57 @@
+{
+  "id": "fiabilidad/traza",
+  "titulo": "Una petición por cinco máquinas",
+  "archivos": [
+    "trazas.py",
+    "cinco.py",
+    "hilos.py",
+    "muestreo.py"
+  ],
+  "pasos": [
+    {
+      "id": "apuntes",
+      "titulo": "Lo que ha escrito cada máquina, por su hora",
+      "orden": "python3 -B cinco.py apuntes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-37  C recibe   C.ficha"
+        }
+      }
+    },
+    {
+      "id": "arbol",
+      "titulo": "El árbol de la petición",
+      "orden": "python3 -B cinco.py arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "*     E.foto      19   21"
+        }
+      }
+    },
+    {
+      "id": "hilos",
+      "titulo": "La misma tarea en otro hilo",
+      "orden": "python3 -B hilos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mandada con envuelve      cafe"
+        }
+      }
+    },
+    {
+      "id": "muestreo",
+      "titulo": "Guardar una traza de cada dieciséis",
+      "orden": "python3 muestreo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por el número       6.3 %      6335     6335"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

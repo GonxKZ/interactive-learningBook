@@ -1,0 +1,42 @@
+{
+  "id": "reenvio-perfecto/deducido",
+  "huella": "a2668f8996501b7f84a46a9f216172f3ed0042391106f71a6c7bcd466ec36c16",
+  "huellas": {
+    "manifiesto": "55463813d5f0e1ebc6335740472ddb761428c5144f9959717dc0e05ba05f2718",
+    "archivos": [
+      {
+        "nombre": "nombre.hpp",
+        "huella": "0a389c5a0ee598336b83de15198efe851f48983a769782c60c26fefd2fd40ba3"
+      },
+      {
+        "nombre": "deducido.cpp",
+        "huella": "5203f44c8b71aefedb429ddd1ba9c750c49abc460440e77fecaf320a14f8bfd1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:07:50.748Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "deducido",
+      "orden": "g++ -std=c++23 -Wall -Wextra deducido.cpp -o deducido && ./deducido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T = int&         T&& = int&\nT = const int&   T&& = const int&\nT = int          T&& = int&&\nT = int          T&& = int&&\n",
+      "errores": ""
+    },
+    {
+      "id": "deducido-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra deducido.cpp -o deducido && ./deducido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T = int &        T&& = int &\nT = const int &  T&& = const int &\nT = int          T&& = int &&\nT = int          T&& = int &&\n",
+      "errores": ""
+    }
+  ]
+}

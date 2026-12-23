@@ -1,0 +1,44 @@
+{
+  "id": "reenvio-perfecto/colapso",
+  "titulo": "Las cuatro parejas de referencias",
+  "determinista": true,
+  "archivos": [
+    "colapso.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "colapso",
+      "titulo": "Las cinco comprobaciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra colapso.cpp -o colapso && ./colapso",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "colapso-clang",
+      "titulo": "Las cinco comprobaciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra colapso.cpp -o colapso && ./colapso",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Escrito a mano, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DA_MANO colapso.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot declare reference to"
+      }
+    },
+    {
+      "id": "a-mano-clang",
+      "titulo": "Escrito a mano, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DA_MANO colapso.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "declared as a reference to a reference"
+      }
+    }
+  ]
+}

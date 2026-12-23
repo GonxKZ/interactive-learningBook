@@ -1,0 +1,50 @@
+{
+  "id": "comportamiento-indefinido/tiempo",
+  "huella": "6535c13f1b056f5f108e86f563c6d742889ad716117f63fbb0749a6f2d6f374b",
+  "huellas": {
+    "manifiesto": "8b1d104bfe53fbfe6d0b684913a140fc30ce50e0ef569622b0010c1572a7aa57",
+    "archivos": [
+      {
+        "nombre": "reparte.c",
+        "huella": "d94d99e416fc34b2cb00396dce2196bb7c54485dd0fcfdcb5122aa09d750f3a0"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "8272c06c7bc81848448c3ffca8f50387efa4ef3fbbfc9c055acc91bc44088d65"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:28:35.556Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "normal",
+      "orden": "gcc -O2 -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - reparte.c | sed -n '/^reparte:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb' | sed 's/ *# .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "reparte:\n\tmov\tDWORD PTR luz[rip], 1\n\tmov\teax, edi\n\txor\tedx, edx\n\tdiv\tesi\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "atom",
+      "orden": "gcc -O2 -mtune=atom -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - reparte.c | sed -n '/^reparte:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb' | sed 's/ *# .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "reparte:\n\tlea\teax, [rdi]\n\txor\tedx, edx\n\tdiv\tesi\n\tmov\tDWORD PTR luz[rip], 1\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "depurador",
+      "orden": "for para in generic atom; do\n  gcc -std=c23 -O2 -mtune=$para reparte.c principal.c -o reparte\n  gdb -q -batch -ex run -ex 'print (int)luz' ./reparte 2>&1 |\n    grep 'SIG\\|^\\$1' | sed \"s/^/$para: /\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "generic: Program received signal SIGFPE, Arithmetic exception.\ngeneric: $1 = 1\natom: Program received signal SIGFPE, Arithmetic exception.\natom: $1 = 0\n",
+      "errores": ""
+    }
+  ]
+}

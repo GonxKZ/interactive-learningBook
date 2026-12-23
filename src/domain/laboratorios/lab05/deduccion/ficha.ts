@@ -8,7 +8,7 @@ export const ficha: FichaDeMesa = {
   representa: [
     'La deducción de una llamada: qué se le quita al parámetro y al argumento, cómo se comparan, qué dice cada pareja de cada hueco y qué pasa si dos no coinciden.',
     'Las referencias de reenvío, los arrays y las funciones que llegan como punteros, los paquetes, los números en los huecos y los sitios de los que no se deduce nada.',
-    '`auto`, con todo lo que se le puede poner alrededor, y `decltype(auto)`, que no usa ningún molde.',
+    '`auto`, con todo lo que se le puede poner alrededor, y `decltype(auto)`, que no usa ningún patrón.',
     'Los conceptos y los `requires`, abiertos hasta la condición que falla.',
     'Los argumentos de una plantilla de clase, sacados de sus constructores y de sus guías de deducción, y cuál gana.',
     'Si la función elegida se puede usar: puede estar borrada, ser privada o recibir por valor algo que no se copia.',
@@ -41,7 +41,7 @@ export const ficha: FichaDeMesa = {
       verbo: 'describe',
       directa: 'dice lo que va en',
       inversa: 'se llena con lo que dice',
-      queSignifica: 'Al apoyar esta capa del molde, lo que queda debajo es lo que va en el hueco.',
+      queSignifica: 'Al apoyar esta capa del patrón, lo que queda debajo es lo que va en el hueco.',
     },
   ],
   fuentes: [

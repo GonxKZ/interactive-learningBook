@@ -1,0 +1,62 @@
+{
+  "id": "rx-iterador-es-un-puntero",
+  "titulo": "La misma suma con un iterador y con un puntero",
+  "archivo": "suma.cpp",
+  "capas": [
+    {
+      "id": "gcc-o0",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O0 -fno-stack-protector -fcf-protection=none"
+    },
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "clang-o1",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O1"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "i != v.end()",
+      "texto": "Compara, avanza y lee con las operaciones del iterador."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "for (; i != fin; ++i)",
+      "texto": "Lo mismo, con dos punteros."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "call\t_ZNKSt6vectorIiSaIiEE3endEv",
+      "texto": "Sin optimizar, se llama a `end()` en cada vuelta."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movq\t(%rdi), %rax",
+      "texto": "Lee del vector dónde empieza."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movq\t8(%rdi), %rsi",
+      "texto": "Y dónde acaba. Es lo único que hace de más."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movslq\t(%rax), %rcx",
+      "texto": "Desde aquí, leer un número, avanzar 4 bytes, sumar, comparar con el final y volver."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movslq\t(%rdi), %rdx",
+      "texto": "Las mismas cinco instrucciones, en otros registros."
+    }
+  ]
+}

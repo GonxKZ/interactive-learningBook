@@ -7,6 +7,9 @@ export const conMenos = (valor: bigint): string => (valor < 0n ? `−${-valor}` 
 export const enDecimal = (valor: bigint): string => conMenos(BigInt.asIntN(64, valor));
 /** «0x401000». */
 export const comoDireccion = (valor: bigint | number): string => `0x${valor.toString(16)}`;
+/** Para cuando no hay ancho: de un número de más de ocho cifras hexadecimales deja las cuatro primeras y las cuatro últimas. */
+export const enPocoSitio = (escrito: string): string =>
+  escrito.replace(/^(0x[\da-f]{4})[\da-f]+([\da-f]{4})$/u, '$1…$2');
 
 /** Un texto en los bytes de UTF-8, que es como lo guarda Linux. */
 export const enUtf8 = (texto: string): readonly number[] =>

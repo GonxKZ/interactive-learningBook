@@ -1,0 +1,54 @@
+{
+  "id": "deduccion-de-plantillas/chocan",
+  "huella": "623e421da67c005142c66592907df1e591f0fe4719cf63b1a115ed1de62ea516",
+  "huellas": {
+    "manifiesto": "e8b9a5dddb5a9a66d4725bf9a17b757e999b4030075fcbc32fc21959d33c88d9",
+    "archivos": [
+      {
+        "nombre": "iguales.cpp",
+        "huella": "c069a77e96bc64c411d3af31ba6475da389b0846e9bb746a17f00448088e6f37"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:03:54.314Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "iguales",
+      "orden": "g++ -std=c++23 -Wall -Wextra iguales.cpp -o iguales && ./iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra iguales.cpp -o iguales && ./iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "marta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMARTA iguales.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "iguales.cpp: In function ‘int main()’:\niguales.cpp:9:35: error: no matching function for call to ‘misma_letra(const char [4], const char [6])’\n    9 |     std::println(\"{}\", misma_letra(\"Ana\", \"Marta\"));\n      |                        ~~~~~~~~~~~^~~~~~~~~~~~~~~~\niguales.cpp:9:35: note: there is 1 candidate\niguales.cpp:4:6: note: candidate 1: ‘template<class T> bool misma_letra(const T&, const T&)’\n    4 | bool misma_letra(T const& a, T const& b) { return a[0] == b[0]; }\n      |      ^~~~~~~~~~~\niguales.cpp:4:6: note: template argument deduction/substitution failed:\niguales.cpp:9:35: note:   deduced conflicting types for parameter ‘const T’ (‘char [4]’ and ‘char [6]’)\n    9 |     std::println(\"{}\", misma_letra(\"Ana\", \"Marta\"));\n      |                        ~~~~~~~~~~~^~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "marta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMARTA iguales.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "iguales.cpp:9:24: error: no matching function for call to 'misma_letra'\n    9 |     std::println(\"{}\", misma_letra(\"Ana\", \"Marta\"));\n      |                        ^~~~~~~~~~~\niguales.cpp:4:6: note: candidate template ignored: deduced conflicting types for parameter 'T' ('char[4]' vs. 'char[6]')\n    4 | bool misma_letra(T const& a, T const& b) { return a[0] == b[0]; }\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

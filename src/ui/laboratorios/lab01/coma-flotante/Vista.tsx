@@ -9,6 +9,7 @@ import type { Avisos } from '#dominio/laboratorios/lab01/comun/camino.ts';
 import { MODOS, NOMBRES_DE_FORMATO, patronDeTexto } from '#dominio/laboratorios/lab01/comun/flotante.ts';
 import type { NombreDeFormato } from '#dominio/laboratorios/lab01/comun/flotante.ts';
 import { enPocasCifras } from '#dominio/laboratorios/lab01/comun/racional.ts';
+import type { Racional } from '#dominio/laboratorios/lab01/comun/racional.ts';
 import type {
   ConfiguracionDeFlotante,
   VariableViva,
@@ -40,6 +41,9 @@ const sinAcentos = (codigo: string): string => codigo.replaceAll('`', '');
 const valorDePieza = ({ estado }: Pick<Props, 'estado'>, id: string): string =>
   sinAcentos(mesaDeFlotante.motor.examinar(estado, id)?.valor ?? '');
 
+/** Lo que aún no se sabe es un punto, como en las casillas: el «sin calcular» se lee en la nota de cada pieza. */
+const oPunto = (valor: string): string => (valor === 'sin calcular' ? '·' : valor);
+
 /* El programa ------------------------------------------------------------------------------------- */
 
 const SENAL = { hecha: '✓', toca: '▸', pendiente: '' } as const;
@@ -53,7 +57,12 @@ function Programa({ estado, pieza }: Parte) {
     marco.current.scrollTop = suya.offsetTop - (marco.current.clientHeight - suya.offsetHeight) / 2;
   }, [linea, lineas]);
   return (
-    <ol className="flotante__programa" ref={marco} {...pieza('programa')}>
+    <ol
+      className="flotante__programa banco__desliza"
+      ref={marco}
+      style={{ '--lineas': lineas.length } satisfies CSSProperties & Readonly<Record<'--lineas', number>>}
+      {...pieza('programa')}
+    >
       {lineas.map((una, numero) => {
         const va = numero < linea ? 'hecha' : numero === linea ? 'toca' : 'pendiente';
         const respuesta = respuestas[numero] ?? null;
@@ -66,7 +75,7 @@ function Programa({ estado, pieza }: Parte) {
           >
             <span aria-hidden="true">{SENAL[va]}</span>
             <code>{escribirLinea(una)}</code>
-            {una.clase === 'siguiente' && <small>{`${String(vueltas)} de ${String(una.veces)}`}</small>}
+            {una.clase === 'siguiente' && <small>{`${String(va === 'hecha' ? una.veces : vueltas)} de ${String(una.veces)}`}</small>}
             {respuesta !== null && <strong>{respuesta ? 'sí' : 'no'}</strong>}
           </li>
         );
@@ -135,7 +144,7 @@ function ConBits({ una, estado, pieza, actuar, escena, medio }: PropsDeVariable)
   }));
   const negativo = patron === null ? null : (patron & f.bitSigno) === 0n ? '0' : '1';
   return (
-    <div className="flotante__ventana" ref={ventana} data-medio={medio}>
+    <div className="flotante__ventana banco__desliza" ref={ventana} data-medio={medio}>
       <span
         className="flotante__signo"
         data-bit={negativo ?? 'vacio'}
@@ -189,7 +198,7 @@ function Variables(props: Props) {
     marco.current.scrollTop = suya.offsetTop - (marco.current.clientHeight - suya.offsetHeight) / 2;
   }, [cual, estado.formato]);
   return (
-    <div className="flotante__variables" ref={marco}>
+    <div className="flotante__variables banco__desliza" ref={marco}>
       {estado.variables.map((una) => (
         <div key={una.nombre} className="flotante__variable" {...pieza(`var-${una.nombre}`)}>
           <p className="flotante__renglon">
@@ -215,28 +224,57 @@ const DE_MAS = [
   ['pegajoso', 'p'],
 ] as const;
 
-function Camino({ estado, pieza }: Parte) {
+/** Un significando en columnas: la coma y cada grupo de cuatro caen debajo de los de la fila de encima. */
+function EnColumnas({ valor }: { readonly valor: string }) {
+  const partes = /^(?<entero>[01]+),(?<fraccion>[01 ]+)(?: \| (?<deMas>[01]+))?$/u.exec(valor)?.groups;
+  if (partes === undefined) return oPunto(valor);
+  const [entero = '', fraccion = '', deMas = ''] = [
+    partes['entero'],
+    partes['fraccion']?.replaceAll(' ', ''),
+    partes['deMas'],
+  ];
+  const cifras = `${fraccion}${deMas}`;
+  const deCuatro = (desde: number, hasta: number): string =>
+    [...cifras.slice(desde, hasta)]
+      .map((cifra, lugar) => ((desde + lugar) % 4 === 0 && desde + lugar > 0 ? ` ${cifra}` : cifra))
+      .join('');
+  return (
+    <>
+      {`${entero.padStart(2, '\u2007')},${deCuatro(0, fraccion.length)}`}
+      {deMas !== '' && <span className="flotante__corte">{deCuatro(fraccion.length, cifras.length)}</span>}
+    </>
+  );
+}
+
+function Camino({ estado, pieza, medio }: Parte & Pick<Props, 'medio'>) {
+  const ventana = useRef<HTMLDivElement>(null);
+  const suma = valorDePieza({ estado }, 'camino/registro');
+  // Lo que se redondea está al final: en cuanto hay algo sumado, la ventana se corre hasta ahí.
+  useEfectoDeDibujo(() => {
+    const marco = ventana.current;
+    if (marco !== null) marco.scrollLeft = /^[01]/u.test(suma) ? marco.scrollWidth : 0;
+  }, [suma]);
   const fila = (id: string, rotulo: string): ReactNode => (
     <p className="flotante__fila" {...pieza(id)}>
       <span>{rotulo}</span>
-      <b data-valor>{valorDePieza({ estado }, id)}</b>
+      <b data-valor>
+        <EnColumnas valor={valorDePieza({ estado }, id)} />
+      </b>
     </p>
   );
-  const etapa = valorDePieza({ estado }, 'camino');
   return (
     <div className="flotante__camino" {...pieza('camino')}>
       <p className="flotante__etapa">
-        <b data-valor>{etapa}</b>
+        <b data-valor>{valorDePieza({ estado }, 'camino')}</b>
       </p>
-      {fila('camino/a', 'a')}
-      {fila('camino/b', 'b')}
-      <div className="flotante__fila flotante__registro" {...pieza('camino/registro')}>
-        <span>=</span>
-        <b data-valor>{valorDePieza({ estado }, 'camino/registro')}</b>
+      <div className="flotante__cuentas banco__desliza" ref={ventana} data-medio={medio}>
+        {fila('camino/a', 'a')}
+        {fila('camino/b', 'b')}
+        {fila('camino/registro', '=')}
       </div>
       <div className="flotante__pie-del-camino">
         <p {...pieza('camino/exponente')}>
-          <span>exponente</span> <b data-valor>{valorDePieza({ estado }, 'camino/exponente')}</b>
+          <span>exponente</span> <b data-valor>{oPunto(valorDePieza({ estado }, 'camino/exponente'))}</b>
         </p>
         <p className="flotante__de-mas">
           {DE_MAS.map(([id, letra]) => {
@@ -261,6 +299,13 @@ function Camino({ estado, pieza }: Parte) {
 
 const en = (lugar: number): CSSProperties & Readonly<Record<'--en', number>> => ({ '--en': lugar });
 
+/** Más cifras de las que guarda un `double`, y no las 55 que puede tener el número entero: esas van en la nota. */
+const CIFRAS = 19;
+function exactoCorto(exacto: Racional): string {
+  const escrito = enPocasCifras(exacto, CIFRAS);
+  return escrito.length <= CIFRAS + 5 || escrito.includes('×') ? escrito : `${escrito.slice(0, CIFRAS + 3)}…`;
+}
+
 function Regla({ estado, pieza }: Parte) {
   const { abajo, arriba, exacto, alfiler, justo, seSabe } = colocar(estado);
   const regla = reglaDe(estado);
@@ -274,7 +319,7 @@ function Regla({ estado, pieza }: Parte) {
     >
       <p className="flotante__exacto" {...pieza('regla/exacto')}>
         <span>exacto</span>{' '}
-        <b data-valor>{regla === null ? 'sin calcular' : enPocasCifras(regla.exacto, 20)}</b>
+        <b data-valor>{regla === null ? 'sin calcular' : exactoCorto(regla.exacto)}</b>
       </p>
       <div className="flotante__eje" aria-hidden="true">
         <i className="flotante__plomada" style={en(exacto)} />
@@ -288,13 +333,13 @@ function Regla({ estado, pieza }: Parte) {
         {...pieza('regla/elegido')}
       >
         <i aria-hidden="true" />
-        <span>se queda</span> <b data-valor>{elegido}</b>
+        <span>se queda</span> <b data-valor>{oPunto(elegido)}</b>
       </p>
       <p className="flotante__abajo" style={en(abajo)} {...pieza('regla/abajo')}>
-        <b data-valor>{valorDePieza({ estado }, 'regla/abajo')}</b>
+        <b data-valor>{oPunto(valorDePieza({ estado }, 'regla/abajo'))}</b>
       </p>
       <p className="flotante__arriba" style={en(arriba)} {...pieza('regla/arriba')}>
-        <b data-valor>{valorDePieza({ estado }, 'regla/arriba')}</b>
+        <b data-valor>{oPunto(valorDePieza({ estado }, 'regla/arriba'))}</b>
       </p>
     </div>
   );
@@ -383,19 +428,21 @@ function Vista(props: Props) {
   const hasta = recorrido(estado);
   return (
     <div
-      className="flotante"
+      className="flotante banco__desliza"
       data-por-dentro={cuentas && estado.porDentro ? '' : undefined}
       data-censo={hasta === null ? undefined : ''}
       data-formato={estado.formato}
     >
       <p className="flotante__formato" {...pieza('formato')}>
         <b data-valor>
-          {sinAcentos(`${NOMBRES_DE_TIPO[estado.formato]}, ${String(formatoDe(estado).anchura)} bits`)}
+          {estado.formato === 'ocho-bits'
+            ? 'un formato de 8 bits'
+            : sinAcentos(`${NOMBRES_DE_TIPO[estado.formato]}, ${String(formatoDe(estado).anchura)} bits`)}
         </b>
       </p>
       <Programa estado={estado} pieza={pieza} />
       <Variables {...props} />
-      {cuentas && estado.porDentro && <Camino estado={estado} pieza={pieza} />}
+      {cuentas && estado.porDentro && <Camino estado={estado} pieza={pieza} medio={props.medio} />}
       {cuentas && <Regla estado={estado} pieza={pieza} />}
       {cuentas && <Sellos estado={estado} pieza={pieza} />}
       {hasta !== null && <Censo estado={estado} pieza={pieza} hasta={hasta} />}

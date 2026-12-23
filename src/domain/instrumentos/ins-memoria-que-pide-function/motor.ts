@@ -3,15 +3,7 @@ import { haCambiado } from '../../laboratorios/nucleo/motor.ts';
 import type { Motor, Transicion } from '../../laboratorios/nucleo/motor.ts';
 import { DATOS, DE_LA_CAJA, disponer, juzgar, letraDe, recortar } from './lambda.ts';
 import type { Caja, Captura } from './lambda.ts';
-import {
-  dondeEsta,
-  examinar,
-  hacenFalta,
-  peticionesDe,
-  piezas,
-  respuestaDe,
-  todasLasPiezas,
-} from './piezas.ts';
+import { dondeEsta, examinar, hacenFalta, piezas, respuestaDe, todasLasPiezas } from './piezas.ts';
 import type { Estado, Fase, Pregunta } from './piezas.ts';
 import { contarDondeQueda, contarSiCabe, contarSiSeAcepta, contarSiSeLleva } from './relato.ts';
 
@@ -40,7 +32,14 @@ const iniciar = ({ capturas, caja }: Configuracion): Estado => ({
   capturas: recortar(capturas),
   caja,
   fase: 'escrita',
+  peticiones: 0,
 });
+
+/** Donde ha decidido la biblioteca, con lo que haya costado. */
+const guardar = (estado: Estado): Estado => {
+  const guardada: Estado = { ...estado, fase: 'guardada', peticiones: 0 };
+  return dondeEsta(guardada) === 'bloque' ? { ...guardada, peticiones: 1 } : guardada;
+};
 
 const noProcede = (estado: Estado, texto: string): Paso => ({
   estado,
@@ -74,10 +73,10 @@ const pendiente = (estado: Estado): Pregunta | undefined =>
  * llegado, se ve al momento dónde queda la lambda nueva.
  */
 function cambiar(antes: Estado, cambio: Partial<Estado>, texto: string): Paso {
-  const escrita: Estado = { ...antes, ...cambio, fase: 'escrita' };
+  const escrita: Estado = { ...antes, ...cambio, fase: 'escrita', peticiones: 0 };
   if (!acabada(antes)) return dar(antes, escrita, 'cambia', texto);
   const { seAcepta } = juzgar(escrita.capturas, escrita.caja);
-  const final: Estado = { ...escrita, fase: seAcepta ? 'guardada' : 'rechazada' };
+  const final: Estado = seAcepta ? guardar(escrita) : { ...escrita, fase: 'rechazada' };
   const desenlace = seAcepta ? contarDondeQueda(final) : contarSiSeAcepta(final);
   return dar(antes, final, 'cambia', `${texto} ${desenlace}`);
 }
@@ -88,7 +87,7 @@ function avanzar(estado: Estado): Paso {
   }
   const pregunta = pendiente(estado);
   if (pregunta === undefined) {
-    return dar(estado, { ...estado, fase: 'guardada' }, 'guardada', contarDondeQueda(estado));
+    return dar(estado, guardar(estado), 'guardada', contarDondeQueda(estado));
   }
   const rechazada = pregunta === 'se-acepta' && !juzgar(estado.capturas, estado.caja).seAcepta;
   const fase = rechazada ? 'rechazada' : FASE_DE[pregunta];
@@ -169,8 +168,8 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       },
     },
     {
-      nombre: 'una caja prestada nunca pide memoria',
-      seCumple: (estado) => estado.caja !== 'prestada' || peticionesDe(estado) === 0,
+      nombre: 'se pide memoria una vez por bloque, y ninguna si no lo hay',
+      seCumple: (estado) => estado.peticiones === (dondeEsta(estado) === 'bloque' ? 1 : 0),
     },
   ],
 };

@@ -3,7 +3,7 @@ import { juzgar } from './lambda.ts';
 import type { Captura } from './lambda.ts';
 import { motor } from './motor.ts';
 import type { Accion, Configuracion, Estado } from './motor.ts';
-import { dondeEsta, examinar, hacenFalta, peticionesDe, respuestaDe } from './piezas.ts';
+import { dondeEsta, examinar, hacenFalta, respuestaDe, yaSobra } from './piezas.ts';
 
 const AVANZAR: Accion = { tipo: 'avanzar' };
 const en = (caja: Configuracion['caja'], ...capturas: readonly Captura[]): Configuracion => ({
@@ -124,7 +124,12 @@ describe('lo que toca el lector', () => {
 
   it('a medio preguntar, un cambio vuelve a empezar', () => {
     const { estado, sucesos } = motor.reducir(medias, { tipo: 'poner', captura: 'entero' });
-    expect(estado).toEqual({ capturas: ['largo', 'largo', 'entero'], caja: 'function', fase: 'escrita' });
+    expect(estado).toEqual({
+      capturas: ['largo', 'largo', 'entero'],
+      caja: 'function',
+      fase: 'escrita',
+      peticiones: 0,
+    });
     expect(sucesos[0]?.texto).toBe('La lambda captura también `c`, de tipo `int`.');
     expect(sucesos[0]?.piezas).toEqual(
       expect.arrayContaining(['lambda', 'lambda/2', 'lambda/relleno-20', 'preguntas/cabe']),
@@ -231,8 +236,13 @@ describe('las preguntas', () => {
   it('su ficha dice si ya se saben, y si no hacen falta', () => {
     const inicio = motor.iniciar(en('function', 'texto'));
     expect(examinar(inicio, 'preguntas/cabe')?.valor).toBe('aún no se sabe');
-    expect(examinar(inicio, 'preguntas/se-lleva')?.valor).toBe('no hace falta');
+    expect(examinar(inicio, 'preguntas/se-lleva')?.valor).toBe('aún no se sabe');
+    expect(examinar(pasar(inicio, AVANZAR), 'preguntas/se-lleva')?.valor).toBe('aún no se sabe');
     const medida = pasar(inicio, AVANZAR, AVANZAR);
+    expect(examinar(medida, 'preguntas/se-lleva')?.valor).toBe('no hace falta');
+    expect(yaSobra(medida, 'cabe')).toBe(false);
+    const prestada = pasar(motor.iniciar(en('prestada', 'texto')), AVANZAR);
+    expect(yaSobra(prestada, 'cabe') && yaSobra(prestada, 'se-lleva')).toBe(true);
     expect(examinar(medida, 'preguntas/cabe')).toMatchObject({
       nombre: '¿Cabe en el hueco?',
       valor: 'no',
@@ -259,7 +269,7 @@ describe('las piezas', () => {
       null,
       null,
     ]);
-    expect(casos.map(peticionesDe)).toEqual([0, 1, 0, 0]);
+    expect(casos.map(({ peticiones }) => peticiones)).toEqual([0, 1, 0, 0]);
     expect(casos.map((estado) => examinar(estado, 'caja/hueco')?.valor)).toEqual([
       'la lambda entera',
       'la dirección del bloque',

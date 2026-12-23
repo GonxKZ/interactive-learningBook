@@ -3,11 +3,10 @@ import type { Final, Mesa } from '../../laboratorios/nucleo/motor.ts';
 import { disponer } from './lambda.ts';
 import { motor } from './motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
-import { peticionesDe } from './piezas.ts';
 
 const PASOS = 4;
 
-const pide = ({ estado }: Final<Estado>): boolean => peticionesDe(estado) > 0;
+const pide = ({ estado }: Final<Estado>): boolean => estado.peticiones > 0;
 const mide = ({ estado }: Final<Estado>): number => disponer(estado.capturas).bytes;
 
 /** 0, las dos; 1, solo la primera; 2, ninguna; 3, solo la segunda. */
@@ -59,7 +58,7 @@ export const mesaDeLasCajas: Mesa<Configuracion, Estado, Accion, Suceso> = {
         configuracion: { capturas: ['largo', 'largo', 'largo'], caja: 'solo-mover' },
       },
       horizonte: PASOS,
-      fotogramas: [0, 2, 4],
+      fotogramas: [0, 2, 3],
       prediccion: {
         segun: 'las-dos-historias',
         pregunta: '¿Cuál de las dos cajas pide memoria?',
@@ -99,7 +98,7 @@ export const mesaDeLasCajas: Mesa<Configuracion, Estado, Accion, Suceso> = {
         configuracion: { capturas: ['entero', 'entero', 'largo'], caja: 'function' },
       },
       horizonte: PASOS,
-      fotogramas: [0, 2, 4],
+      fotogramas: [0, 2, 3],
       prediccion: {
         segun: 'las-dos-historias',
         pregunta: '¿En cuál de los dos casos se pide memoria?',
@@ -121,8 +120,8 @@ export const mesaDeLasCajas: Mesa<Configuracion, Estado, Accion, Suceso> = {
         pregunta: '¿Qué hace `std::function` con ella?',
         opciones: ['La guarda en el hueco', 'Pide memoria', 'No compila'],
         correcta: ([final]) => (final.estado.fase === 'rechazada' ? 2 : pide(final) ? 1 : 0),
-        explicacion: () =>
-          'Una `std::function` se puede copiar, y al copiarla hay que copiar lo que lleva. El error sale al compilar, aunque nadie la copie nunca.',
+        explicacion: ([final]) =>
+          `Mide ${String(mide(final))} bytes, y por tamaño cabría. Pero una \`std::function\` se puede copiar, y al copiarla hay que copiar lo que lleva. El error sale al compilar, aunque nadie la copie nunca.`,
       },
     },
     {
@@ -135,7 +134,7 @@ export const mesaDeLasCajas: Mesa<Configuracion, Estado, Accion, Suceso> = {
         configuracion: { capturas: ['referencia', 'referencia', 'referencia'], caja: 'prestada' },
       },
       horizonte: PASOS,
-      fotogramas: [0, 2, 4],
+      fotogramas: [0, 2, 3],
     },
     {
       id: 'libre',

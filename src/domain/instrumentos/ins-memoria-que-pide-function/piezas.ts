@@ -11,6 +11,8 @@ export interface Estado {
   readonly capturas: readonly Captura[];
   readonly caja: Caja;
   readonly fase: Fase;
+  /** Las veces que se ha pedido memoria para guardar esta lambda. */
+  readonly peticiones: number;
 }
 
 export const PREGUNTAS = ['se-acepta', 'cabe', 'se-lleva'] as const;
@@ -29,6 +31,12 @@ export function hacenFalta({ capturas, caja }: Estado): readonly Pregunta[] {
   return cabe ? PREGUNTAS : ['se-acepta', 'cabe'];
 }
 
+/** Si ya se sabe que esa pregunta sobra: porque otra ha dicho que no, o porque la caja no se queda con nada. */
+export const yaSobra = (estado: Estado, pregunta: Pregunta): boolean => {
+  const ultima = hacenFalta(estado).at(-1);
+  return !hacenFalta(estado).includes(pregunta) && ultima !== undefined && TRAS[ultima].includes(estado.fase);
+};
+
 /** `null` si todavía no se ha llegado a ella o no hace falta. */
 export function respuestaDe(estado: Estado, pregunta: Pregunta): boolean | null {
   if (!hacenFalta(estado).includes(pregunta) || !TRAS[pregunta].includes(estado.fase)) return null;
@@ -42,8 +50,6 @@ export const dondeEsta = ({ fase, capturas, caja }: Estado): 'suelta' | 'hueco' 
   const { destino } = juzgar(capturas, caja);
   return destino === 'en-el-hueco' ? 'hueco' : destino === 'en-el-monton' ? 'bloque' : 'suelta';
 };
-
-export const peticionesDe = (estado: Estado): number => (dondeEsta(estado) === 'bloque' ? 1 : 0);
 
 type SinId = Omit<PiezaViva, 'id'>;
 const SUELTA = { partes: [], relaciones: [] } as const;
@@ -211,11 +217,17 @@ const LO_QUE_RESPONDE: Readonly<Record<Pregunta, (estado: Estado) => string>> = 
 
 function pregunta(estado: Estado, cual: Pregunta): SinId {
   const respuesta = respuestaDe(estado, cual);
-  const falta = hacenFalta(estado).includes(cual);
   return {
     padre: 'preguntas',
     nombre: LO_QUE_PREGUNTA[cual],
-    valor: respuesta === null ? (falta ? 'aún no se sabe' : 'no hace falta') : respuesta ? 'sí' : 'no',
+    valor:
+      respuesta === null
+        ? yaSobra(estado, cual)
+          ? 'no hace falta'
+          : 'aún no se sabe'
+        : respuesta
+          ? 'sí'
+          : 'no',
     explicacion:
       respuesta === null
         ? 'La contesta la biblioteca al compilar, porque el tipo de la lambda ya se conoce.'
@@ -225,11 +237,10 @@ function pregunta(estado: Estado, cual: Pregunta): SinId {
 }
 
 function cuenta(estado: Estado): SinId {
-  const peticiones = peticionesDe(estado);
   return {
     padre: null,
     nombre: 'Peticiones de memoria',
-    valor: estado.fase === 'rechazada' ? 'no compila' : String(peticiones),
+    valor: estado.fase === 'rechazada' ? 'no compila' : String(estado.peticiones),
     explicacion:
       estado.fase === 'guardada' || estado.fase === 'rechazada'
         ? contarDondeQueda(estado)

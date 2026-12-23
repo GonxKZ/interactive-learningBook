@@ -18,9 +18,8 @@ import type { Captura } from '#dominio/instrumentos/ins-memoria-que-pide-functio
 import {
   PREGUNTAS,
   dondeEsta,
-  hacenFalta,
-  peticionesDe,
   respuestaDe,
+  yaSobra,
 } from '#dominio/instrumentos/ins-memoria-que-pide-function/piezas.ts';
 import type { Estado, Pregunta } from '#dominio/instrumentos/ins-memoria-que-pide-function/piezas.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
@@ -224,7 +223,7 @@ function Preguntas({ estado, pieza }: Props) {
       <div className="cabe__preguntas" {...pieza('preguntas')}>
         {PREGUNTAS.map((pregunta) => {
           const respuesta = respuestaDe(estado, pregunta);
-          const sobra = !hacenFalta(estado).includes(pregunta) && estado.fase !== 'escrita';
+          const sobra = yaSobra(estado, pregunta);
           return (
             <span key={pregunta} className="cabe__cuenta" {...pieza(`preguntas/${pregunta}`)}>
               <span>{PREGUNTA_CORTA[pregunta]}</span>
@@ -240,7 +239,7 @@ function Preguntas({ estado, pieza }: Props) {
       </div>
       <span className="cabe__cuenta" {...pieza('cuenta')}>
         <span>Peticiones</span>
-        <b>{estado.fase === 'rechazada' ? '–' : peticionesDe(estado)}</b>
+        <b>{estado.fase === 'rechazada' ? '–' : estado.peticiones}</b>
         <span>{estado.fase === 'guardada' ? pedido : '\u00A0'}</span>
       </span>
     </div>

@@ -34,7 +34,7 @@ export default definirTermino({
     },
     {
       recurso: 'intel-2026-sdm-vol3a',
-      lugar: '§11.7.6',
+      lugar: '§4.5.3',
     },
   ],
 });

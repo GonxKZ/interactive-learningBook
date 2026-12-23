@@ -6,7 +6,8 @@
     "mundo.c",
     "sigue.c",
     "vigila.gdb",
-    "vigila.lldb"
+    "vigila.lldb",
+    "turno.diff"
   ],
   "pasos": [
     {
@@ -89,11 +90,22 @@
     {
       "id": "vigila-lldb",
       "titulo": "Lo mismo con LLDB",
-      "orden": "lldb --batch --source vigila.lldb ./sigue 2>&1 | sed -n '/^paso 2/,$p' |\n  grep -E '^(old|new) value|stop reason|frame #[01]|^\\((int|lldb)\\)' | tail -n 7",
+      "orden": "lldb --batch --source vigila.lldb ./sigue 2>&1 | sed -n '/^paso 2/,$p' |\n  grep -E '^(old|new) value|^  [*] frame #0|frame #1|^\\((int|lldb)\\) [^t]' |\n  sed 's/value: 0x0*/value: /'",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "quita(cual=2)"
+          "contiene": "new value: 42b80000"
+        }
+      }
+    },
+    {
+      "id": "turno",
+      "titulo": "Sin saltarse a la que se ha mudado",
+      "orden": "patch -s -o bien.c sigue.c turno.diff && clang -std=c23 -g mundo.c bien.c -o bien && ./bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "paso 3: x = 93"
         }
       }
     },

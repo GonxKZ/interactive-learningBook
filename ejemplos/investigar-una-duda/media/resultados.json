@@ -1,8 +1,8 @@
 {
   "id": "investigar-una-duda/media",
-  "huella": "c26434c1edfb4ee4a0fb69f5e8a66292ad6a3cf0f4e48956be8375cce24df232",
+  "huella": "d39a2dc4102f5c610bec240183a351d005ea4969be406e04f27fade6bcc05c86",
   "huellas": {
-    "manifiesto": "80ce54df62a0e97c0673abdad49eed8b7811df260846989375ff4598072f0661",
+    "manifiesto": "b4a82e978fbe9258e867a8edc6ad6ba83dc4936faed09bd8812d2d8a063f2b99",
     "archivos": [
       {
         "nombre": "media.c",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:13:29.803Z",
+  "ejecutado": "2026-12-23T13:57:43.172Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -44,6 +44,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "thread 'main' panicked at media.rs:2:5:\nattempt to add with overflow\n",
+      "errores": ""
+    },
+    {
+      "id": "rust-o",
+      "orden": "rustc -O media.rs -o media-o && ./media-o 200 100",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "media: 22\n",
       "errores": ""
     }
   ]

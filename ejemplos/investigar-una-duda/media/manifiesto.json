@@ -38,6 +38,17 @@
           "contiene": "attempt to add with overflow"
         }
       }
+    },
+    {
+      "id": "rust-o",
+      "titulo": "En Rust, optimizando",
+      "orden": "rustc -O media.rs -o media-o && ./media-o 200 100",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "media: 22"
+        }
+      }
     }
   ],
   "determinista": true

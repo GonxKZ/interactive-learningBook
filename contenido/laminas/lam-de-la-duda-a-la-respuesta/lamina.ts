@@ -207,8 +207,8 @@ const lamina: Lamina = {
       padre: 'visita',
       nombre: 'Se esperaba un fallo de Clang',
       categoria: 'ilustracion',
-      queEs: 'Un programa bien hecho no cambia al optimizar.',
-      porQue: 'Es verdad, y la duda está en si el programa está bien hecho.',
+      queEs: 'Un programa bien hecho escribe lo mismo al optimizar.',
+      porQue: 'Suele ser verdad, y la duda está en si el programa está bien hecho.',
     },
     {
       id: 'visita/manda',

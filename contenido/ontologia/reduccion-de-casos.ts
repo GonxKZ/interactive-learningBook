@@ -4,7 +4,7 @@ export default definirTermino({
   id: 'reduccion-de-casos',
   nombre: 'reducción de casos',
   ingles: 'test-case reduction',
-  variantes: ['reducir un caso', 'reducir casos', 'reductor', 'test-case reduction', 'delta debugging'],
+  variantes: ['reducir un caso', 'reducir casos', 'reductor', 'test-case reduction'],
   necesidad:
     'El fallo ha salido en un programa de miles de líneas y casi ninguna tiene que ver con él. Nadie puede leerlo entero, y quien lo reciba tampoco querrá.',
   definicion:
@@ -24,7 +24,7 @@ export default definirTermino({
     {
       termino: 'caso-minimo',
       vinculo: 'se-distingue-de',
-      explicacion: 'Es a lo que se llega.',
+      explicacion: 'Reducir es la tarea, y el caso mínimo es lo que queda al acabarla.',
     },
   ],
   citas: [

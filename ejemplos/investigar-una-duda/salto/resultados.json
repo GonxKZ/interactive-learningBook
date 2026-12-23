@@ -1,8 +1,8 @@
 {
   "id": "investigar-una-duda/salto",
-  "huella": "c1555c478a5c0439364d90b7eb856d0acf69d6388d9d8557fca1e6ad34967954",
+  "huella": "c896268878ff6e2e807e14d0d309c02a50c67362239d1907650882f7785a8ced",
   "huellas": {
-    "manifiesto": "fa9861dc87b4c3a2850a1856ac9a5167a6f1f82e24627564e3ab80500c096eba",
+    "manifiesto": "d44275b11c516f26263b86070819ff18cedbb9496f4077bca4aab4d532fb0b6d",
     "archivos": [
       {
         "nombre": "particulas.h",
@@ -23,10 +23,14 @@
       {
         "nombre": "vigila.lldb",
         "huella": "359edf55cd31aa2f3a665a210bbd88d245e68a78b548cdee0f6a02bb4b710a02"
+      },
+      {
+        "nombre": "turno.diff",
+        "huella": "b9a9c879f109de18244acee94d3d2bd99bbbb0e64aebe6d993e2c87c9ffa1b45"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:40:30.855Z",
+  "ejecutado": "2026-12-23T14:05:12.261Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
@@ -95,10 +99,18 @@
     },
     {
       "id": "vigila-lldb",
-      "orden": "lldb --batch --source vigila.lldb ./sigue 2>&1 | sed -n '/^paso 2/,$p' |\n  grep -E '^(old|new) value|stop reason|frame #[01]|^\\((int|lldb)\\)' | tail -n 7",
+      "orden": "lldb --batch --source vigila.lldb ./sigue 2>&1 | sed -n '/^paso 2/,$p' |\n  grep -E '^(old|new) value|^  [*] frame #0|frame #1|^\\((int|lldb)\\) [^t]' |\n  sed 's/value: 0x0*/value: /'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "* thread #1, name = 'sigue', stop reason = watchpoint 1\n  * frame #0: ‹A› sigue`quita(cual=2) at mundo.c:19:19\n    frame #1: ‹A-0xfc› sigue`main at sigue.c:9:37\n(lldb) frame variable cual\n(int) cual = 2\n(lldb) expression mundo[cual].id\n(int) $5 = 3\n",
+      "salida": "old value: 41a00000\nnew value: 42b80000\n  * frame #0: ‹A› sigue`quita(cual=2) at mundo.c:19:19\n    frame #1: ‹A-0xfc› sigue`main at sigue.c:9:37\n(lldb) frame variable cual\n(int) cual = 2\n(lldb) expression mundo[cual].id\n(int) $5 = 3\n",
+      "errores": ""
+    },
+    {
+      "id": "turno",
+      "orden": "patch -s -o bien.c sigue.c turno.diff && clang -std=c23 -g mundo.c bien.c -o bien && ./bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 21\npaso 2: x = 22\npaso 3: x = 93\npaso 4: x = 94\npaso 5: x = 95\n",
       "errores": ""
     },
     {

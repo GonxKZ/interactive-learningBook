@@ -34,6 +34,12 @@ Ya se sabe qué ha hecho este programa, en este ordenador y con este compilador,
 
 <Salida ejemplo="investigar-una-duda/media" paso="rust" />
 
+Eso es con `rustc` sin más. Si se le pide que optimice, con `-O`, el programa no se para:
+
+<Salida ejemplo="investigar-una-duda/media" paso="rust-o" />
+
+Rust suma en un byte de verdad, y según cómo se compile avisa o devuelve el 22 que C no da.
+
 Pensar en los bytes no basta, entonces. Hay que preguntar a quien decide lo que significa una suma en C.
 
 ## Quién tiene la última palabra
@@ -221,13 +227,27 @@ Se para en la línea 6 de `sigue.c`, cuando `sigo` ya apunta a la partícula. Ah
 
 Ha sido `quita`, con la partícula 2, que acaba de cumplir ocho pasos. La función tapa el hueco con la última de la lista, y en ese sitio de la memoria hay ahora otra partícula, la 3. A la 2 no le ha pasado nada raro. Se ha ido, y `sigo` sigue mirando donde estaba. Para seguir a una partícula hay que guardar su `id`, y el puntero no lo es.
 
-Con LLDB sale lo mismo. El valor lo escribe como está en la memoria, y `0x42b80000` es el 92 tal como se guarda en un `float`:
+Con LLDB sale lo mismo. Los valores los escribe en hexadecimal, como están en la memoria, y `42b80000` es el 92 tal como se guarda en un `float`:
 
 <Salida ejemplo="investigar-una-duda/salto" paso="vigila-lldb" />
 
+El valor de antes no coincide. `41a00000` es un 20, y gdb decía 23. LLDB se ha quedado con el que había al empezar, porque no apunta los cambios que la condición le manda pasar por alto.
+
+### Una cuenta que no sale
+
+La partícula 3 empezó en 90 y avanza uno en cada paso. Al acabar el tercero tendría que ir por 93, y ha escrito 92.
+
+Hay otro fallo, y estaba a la vista en el número que hemos perseguido todo el rato. El bucle iba por la casilla 2 cuando `quita` puso allí a la 3. En la vuelta siguiente pasó a la casilla 3, que ya no existe, y la partícula que se acababa de mudar se quedó un paso sin moverse. Basta con no pasar a la casilla siguiente cuando se ha quitado una:
+
+<Codigo ejemplo="investigar-una-duda/salto" archivo="turno.diff" />
+
+<Salida ejemplo="investigar-una-duda/salto" paso="turno" />
+
+La pregunta era quién escribía el 92, y ya estaba contestada. Este segundo fallo sale al preguntar si el 92 es el número que tocaba.
+
 ### Cuatro sitios y ni uno más
 
-Que el programa vaya a su velocidad mientras se vigila es cosa del procesador. Los x86-64 tienen cuatro registros, de `DR0` a `DR3`, en los que se pone una dirección <F id="intel-2026-sdm-vol3a" en="§11.7.6" />, y cuando una instrucción escribe allí, el procesador para el programa él solo. Cada uno llega a ocho bytes. Una partícula entera, con sus 28, los gasta todos, y para vigilar algo más no queda sitio:
+Que el programa vaya a su velocidad mientras se vigila es cosa del procesador. Los x86-64 tienen cuatro registros, de `DR0` a `DR3`, en los que se pone una dirección <F id="intel-2026-sdm-vol3a" en="§4.5.3, p. 4-5" />, y cuando una instrucción escribe allí, el procesador para el programa él solo. Una partícula entera, con sus 28 bytes, gasta los cuatro, a ocho bytes como mucho cada uno, y para vigilar algo más no queda sitio:
 
 <Salida ejemplo="investigar-una-duda/salto" paso="demasiados" />
 
@@ -260,7 +280,7 @@ He compilado el programa de las partículas con el primero y el último:
 
 <Salida ejemplo="investigar-una-duda/salto" paso="sanitizadores" />
 
-Ni una queja, y la partícula salta igual. Los sanitizadores tienen razón. `quita` escribe dentro de su array y `sigo` apunta a un objeto que existe. El programa está bien hecho como programa de C, y hace algo que nadie quería. Eso no lo puede saber una herramienta, porque nadie se lo ha contado.
+Ni una queja, y la partícula salta igual. Los sanitizadores tienen razón. `quita` escribe dentro de su array y `sigo` apunta a un objeto que existe. El programa está bien hecho como programa de C, y hace dos cosas que nadie quería. Eso no lo puede saber una herramienta, porque nadie se lo ha contado.
 
 ### Lo que quiere decir que no digan nada
 
@@ -290,7 +310,7 @@ No avisa. La suma que no cabe está en el texto, el número es el que la desbord
 
 <Salida ejemplo="investigar-una-duda/cabe" paso="gcc-codigo" />
 
-No hay ninguna suma, y tampoco ninguna comparación. GCC ha dado por hecho que un número más uno siempre es mayor, y ha escrito `mov $0x1`, devuelve un uno. No se ha desbordado nada porque no se ha sumado nada, y eso que le había pedido que no optimizara. El silencio de una herramienta puede venir de los datos, de la parte del programa que no se ha ejecutado o de la propia herramienta.
+No hay ninguna suma, y tampoco ninguna comparación. GCC ha dado por hecho que un número más uno siempre es mayor, y ha escrito `mov $0x1`, devuelve un uno. Tiene permiso, porque la norma no le pide nada para el caso en que la suma no cabe, como se verá enseguida. No se ha desbordado nada porque no se ha sumado nada, y eso que le había pedido que no optimizara. El silencio de una herramienta puede venir de los datos, de la parte del programa que no se ha ejecutado o de la propia herramienta.
 
 ## Quitar hasta que no sobre nada
 

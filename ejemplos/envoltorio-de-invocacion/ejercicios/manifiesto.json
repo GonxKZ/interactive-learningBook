@@ -1,0 +1,124 @@
+{
+  "id": "envoltorio-de-invocacion/ejercicios",
+  "titulo": "Programas de los ejercicios",
+  "determinista": true,
+  "archivos": [
+    "lecturas.cpp",
+    "contado.cpp",
+    "repetir-mal.cpp",
+    "repetir.cpp",
+    "candado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "lecturas",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra lecturas.cpp -o lecturas && ./lecturas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30\n30\n30\n100\n100\n90"
+        }
+      }
+    },
+    {
+      "id": "lecturas-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra lecturas.cpp -o lecturas && ./lecturas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30\n30\n30\n100\n100\n90"
+        }
+      }
+    },
+    {
+      "id": "contado",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra contado.cpp -o contado && ./contado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32, y se ha preguntado 2 veces"
+        }
+      }
+    },
+    {
+      "id": "contado-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contado.cpp -o contado && ./contado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32, y se ha preguntado 2 veces"
+        }
+      }
+    },
+    {
+      "id": "repetir-mal",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra repetir-mal.cpp -o repetir-mal && ./repetir-mal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[hola]\n[]\n[]"
+        }
+      }
+    },
+    {
+      "id": "repetir-mal-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra repetir-mal.cpp -o repetir-mal && ./repetir-mal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[hola]\n[]\n[]"
+        }
+      }
+    },
+    {
+      "id": "repetir",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra repetir.cpp -o repetir && ./repetir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[hola]\n[hola]\n[hola]"
+        }
+      }
+    },
+    {
+      "id": "repetir-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra repetir.cpp -o repetir && ./repetir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[hola]\n[hola]\n[hola]"
+        }
+      }
+    },
+    {
+      "id": "candado",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra candado.cpp -o candado && ./candado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\nfalse"
+        }
+      }
+    },
+    {
+      "id": "candado-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra candado.cpp -o candado && ./candado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\nfalse"
+        }
+      }
+    }
+  ]
+}

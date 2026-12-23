@@ -1,0 +1,5 @@
+{ "id": "rx-invocar-desaparece", "titulo": "Una suma llamada directamente y a través de `invocar`", "archivo": "llamar.cpp",
+  "capas": [
+    { "id": "gcc-o0", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O0 -fno-stack-protector -fcf-protection=none" },
+    { "id": "gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2 -fcf-protection=none" },
+    { "id": "clang-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c++23 -O2" } ] }

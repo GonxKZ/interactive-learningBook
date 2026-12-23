@@ -4,7 +4,7 @@
  */
 @layer componentes {
   .fragmentos {
-    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
     --pagina: var(--alto-de-dibujo, 100rem);
     /* Bandejas por fila, el papel que tienen para ellas y el lado de un hueco. */
     --por-fila: 3;
@@ -19,11 +19,8 @@
     gap: var(--e3);
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
+    box-sizing: content-box;
     max-block-size: var(--pagina);
-    margin: -4px;
-    overflow: hidden auto;
-    padding: 4px;
-    scrollbar-width: thin;
     font-size: 0.875rem;
     line-height: 1.35;
   }

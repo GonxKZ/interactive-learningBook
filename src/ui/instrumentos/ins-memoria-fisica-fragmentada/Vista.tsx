@@ -351,7 +351,7 @@ function Vista(props: Props) {
       : null;
   return (
     <div
-      className="fragmentos"
+      className="fragmentos banco__desliza"
       data-bloques={estado.marcos.length / MARCOS_POR_BLOQUE}
       data-regiones={estado.regiones.length}
       data-mano={mano ?? undefined}

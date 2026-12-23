@@ -127,7 +127,7 @@ export const mesaDeLasCajas: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'tres-referencias',
       titulo: 'Capturar por referencia',
-      invitacion: 'Con `[&]` se guarda una dirección por cada variable que se usa. Aquí se usan tres.',
+      invitacion: 'Con `[&]` se guardan las direcciones de las tres variables que se usan.',
       configuracion: { capturas: ['referencia', 'referencia', 'referencia'], caja: 'function' },
       comparar: {
         rotulos: ['En `std::function`', 'En `std::function_ref`'],
@@ -139,8 +139,7 @@ export const mesaDeLasCajas: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'libre',
       titulo: 'A tu aire',
-      invitacion:
-        'Pon y quita capturas, y cambia de caja. ¿Cuál es la lambda más grande que `std::function` guarda dentro?',
+      invitacion: 'Pon y quita capturas. ¿Cuál es la lambda más grande que `std::function` guarda dentro?',
       configuracion: { capturas: ['largo', 'entero'], caja: 'function' },
       horizonte: PASOS,
       fotogramas: [0, 4],

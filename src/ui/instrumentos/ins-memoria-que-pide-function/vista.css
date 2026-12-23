@@ -29,7 +29,7 @@
   .cabe__lienzo {
     --alto-de-tira: 2.5rem;
     --alto-del-rotulo: 1rem;
-    --aire: 1rem;
+    --aire: 0.75rem;
     --bajo-la-caja: 1.375rem;
     --hasta-el-hueco: calc(var(--alto-de-tira) + var(--aire));
     --hasta-el-monton: calc(
@@ -469,7 +469,7 @@
 
   @container vista (min-width: 26rem) {
     .cabe {
-      gap: var(--e4);
+      gap: var(--e3);
     }
 
     .cabe__codigo {
@@ -479,10 +479,10 @@
     }
 
     .cabe__lienzo {
-      --alto-de-tira: 3.25rem;
+      --alto-de-tira: 3rem;
       --alto-del-rotulo: 1.25rem;
-      --aire: 1.5rem;
-      --bajo-la-caja: 1.75rem;
+      --aire: 1.25rem;
+      --bajo-la-caja: 1.5rem;
     }
 
     .cabe__dato > b {
@@ -511,6 +511,13 @@
     .cabe__titulo,
     .cabe__cajon > button {
       font-size: 0.8125rem;
+    }
+  }
+
+  /* Seis en un renglón serían más estrechos que un dedo. */
+  @container vista (max-width: 17rem) {
+    .cabe__cajon {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -552,12 +559,26 @@
 
   /* Con la letra al doble en un teléfono. */
   @container vista (max-width: 12rem) {
-    .cabe__cajon {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Cada pregunta, con su respuesta, en un renglón. */
+    .cabe__preguntas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cabe__preguntas > .cabe__cuenta {
+      display: flex;
+      grid-row: auto;
+      align-items: baseline;
+      gap: var(--e1);
+      border-inline-end: 0;
     }
 
     .cabe__cuenta {
       font-size: 0.6875rem;
+    }
+
+    /* Las cifras, de dieciséis en dieciséis. */
+    .cabe .cabe__regla > i:nth-child(even) {
+      display: none;
     }
 
     /* Los tipos y los rótulos de la caja no entran en ocho bytes. Se leen en sus notas. */

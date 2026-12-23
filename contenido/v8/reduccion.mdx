@@ -343,7 +343,7 @@ La G80 no tenía L2 <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="p. 11" />.
 
 <Codigo ejemplo="reduccion/versiones" archivo="medir.cu" region="vaciar" />
 
-La primera vez lo hicimos escribiendo, con un `memset`, y las versiones rápidas salían un tercio más lentas de lo que tocaba. Una caché llena de datos escritos tiene que mandarlos a la memoria antes de soltarlos, y por el mismo camino por el que venían los nuestros. Leer no deja nada pendiente.
+La primera vez lo hicimos escribiendo, con un `memset`, y las versiones rápidas tardaban un 40 % de más. Una caché llena de datos escritos tiene que mandarlos a la memoria antes de soltarlos, y por el mismo camino por el que venían los nuestros. Leer no deja nada pendiente.
 
 <Epi c="observacion">Con la caché vaciada, las versiones de la 4 a la 9 vuelven a tardar casi lo mismo unas que otras, y leen casi a la misma velocidad que con 256 MiB.</Epi> Con los datos dentro, siguen mejorando hasta la última.
 

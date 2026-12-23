@@ -2,7 +2,7 @@ Un estudio de videojuegos pasa uno de sus juegos de una consola a la siguiente. 
 
 Cortaron el programa en trozos que se pudieran hacer a la vez. Bajaron a 55 milisegundos, después a 36 y después a 25. Ahí se atascaron, con huecos todavía en todos los procesadores y dos meses por delante. El último salto, hasta los 15,5, vino de cambiar qué se hacía al mismo tiempo que qué <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositivas 45 a 64" />.
 
-En este capítulo están las piezas con las que se hace eso. Vas a ver hilos, tareas, fibras y corutinas funcionando, con lo que cuesta cada cosa en una misma máquina. También vas a ver el fallo que acompaña a los programas con hilos, dos cuentas que se pisan, y por qué puede llevarse diez millones de sumas de una vez. Al final volveremos a los 25 milisegundos.
+En este capítulo están las piezas con las que se hace eso. Vas a ver hilos, tareas, fibras y corutinas funcionando, con lo que cuesta cada cosa en una misma máquina. También vas a ver el fallo que acompaña a los programas con hilos, dos cuentas que se pisan, y por qué puede llevarse diez millones de sumas de veinte. Al final volveremos a los 25 milisegundos.
 
 ## A la vez o por turnos
 
@@ -220,7 +220,7 @@ La clave es el <T id="bufer-de-almacenamiento">búfer de almacenamiento</T>. Cua
 
 La segunda fila sirve para comprobar esa explicación. Allí se guarda con `seq_cst`, que en x86 obliga a vaciar la cola antes de seguir. Si la explicación es buena, los hilos tienen que verse más veces y perder menos, y es lo que sale. Siguen perdiendo, porque entre la lectura y la escritura todavía se puede ir la línea.
 
-La tercera es la que más debería preocupar. Los dos hilos comparten un procesador, no hay dos cachés ni nada que se crucen, y han desaparecido casi tantas sumas como en la primera. Lo que hay es un sistema que les va quitando el turno, tantas veces como dice la última línea.
+La tercera es la que más debería preocupar. Los dos hilos comparten un procesador, no hay dos cachés ni nada que se crucen, y han desaparecido tantas sumas como en la primera. Lo que hay es un sistema que les va quitando el turno, tantas veces como dice la última línea.
 
 Sigue uno de esos cambios. Un hilo lee el contador y, antes de guardar, se le acaba el turno con el número todavía en un registro. El otro trabaja unos milisegundos y suma un millón. Cuando el primero vuelve, sigue por donde iba, guarda su número viejo más uno y borra el turno entero de su compañero. En el cambio siguiente le toca al otro volver con un número viejo, y le hace lo mismo. Si el corte cae después de guardar, el que vuelve lee lo que ha dejado el otro y no se pierde nada, pero eso lo cuenta la columna de los ajenos, y casi no ha pasado. Los dos acaban contando por su lado, como en la primera fila, y esta vez sin que intervenga ningún búfer. OSTEP explica el fallo con un solo corte, el de una interrupción del reloj en mal sitio <F id="03-libro-2023-ostep-26-threads-intro" en="§26.4, pp. 9 y 10" />.
 
@@ -633,7 +633,7 @@ El hilo 1 lee 0 y se queda ahí. El hilo 2 hace dos sumas completas, y el contad
 
 En 1 no puede acabar. El último en guardar ha leído antes, en su última suma. Para guardar un 1 tendría que haber leído un 0, y a esas alturas ya ha guardado sus dos primeras sumas, así que en el contador no queda ningún 0, ni suyo ni del otro, que siempre guarda 1 o más.
 
-Con diez millones por hilo vale el mismo plan y el mínimo es también 2. En nuestras medidas no hemos bajado de diez millones, porque para llegar a 2 haría falta que las dos interrupciones cayeran en su sitio exacto.
+Con diez millones por hilo vale el mismo plan y el mínimo es también 2. En nuestras medidas, lo más bajo que ha salido ronda los diez millones, porque para llegar a 2 haría falta que las dos interrupciones cayeran en su sitio exacto.
 
 </Solucion>
 </Ejercicio>

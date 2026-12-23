@@ -1,0 +1,61 @@
+{
+  "id": "dibujo-dirigido-por-gpu/ciudad",
+  "titulo": "La ciudad, dibujada por una GPU que decide sola",
+  "archivos": [
+    "entorno.sh",
+    "ciudad.hpp",
+    "gl.hpp",
+    "dirigida.hpp",
+    "descarte.comp",
+    "piramide.comp",
+    "pinta.vert",
+    "pinta.frag",
+    "fotogramas.cpp",
+    "cuanto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "fotogramas",
+      "titulo": "Nueve fotogramas y lo que se dibuja en cada uno",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror fotogramas.cpp -o fotogramas && ./fotogramas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quieta"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "cuarenta-mil",
+      "titulo": "Lo que manda la CPU con 40 000 objetos",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuanto.cpp -o cuanto && ./cuanto 50",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "grupo a grupo"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "ciento-sesenta-mil",
+      "titulo": "Lo que manda la CPU con 160 000 objetos",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuanto.cpp -o cuanto && ./cuanto 100",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "grupo a grupo"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

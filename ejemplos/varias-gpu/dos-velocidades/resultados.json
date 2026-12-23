@@ -1,0 +1,29 @@
+{
+  "id": "varias-gpu/dos-velocidades",
+  "huella": "38908ce46046d6cb02ac15c94c0ab8fcd9996895ec5b7d26665715132ad4609b",
+  "huellas": {
+    "manifiesto": "16654297c7b6984dc4b2c8afedffb403e58c34154fb6bceb8f33dba1cb4294c4",
+    "archivos": [
+      {
+        "nombre": "repartir.cpp",
+        "huella": "2d1065565187eec88e6e9b4939118410f099443e41d053668702ae5a389cf264"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:08:51.017Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "repartir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra repartir.cpp -o repartir && ./repartir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ms                       como se esperaba      A, a la mitad      B, a la mitad\ntodo en A                            17.1               34.1               17.1\ntodo en B                            25.6               25.6               51.2\nla mitad a cada uno                  12.8               17.1               25.6\nel 60 % en A                         10.3               20.5               20.5\nsobre la marcha, de 8                10.9               15.3               13.6\n\ncon A a la mitad\ntrozos de una vez           tarda     uno espera\n1                         19.8 ms         0.0 ms\n4                         15.9 ms         0.0 ms\n16                        15.2 ms         0.5 ms\n64                        15.0 ms         0.5 ms\n256                       17.1 ms         4.3 ms\n512                       17.1 ms         4.3 ms\n",
+      "errores": ""
+    }
+  ]
+}

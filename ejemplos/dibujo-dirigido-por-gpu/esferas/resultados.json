@@ -1,0 +1,29 @@
+{
+  "id": "dibujo-dirigido-por-gpu/esferas",
+  "huella": "95069c2f831599d64e11eb372534a2f701f9947ef2855c794c26680e3fe9ef15",
+  "huellas": {
+    "manifiesto": "24ded20927db400b78b16f12ea3cd671eeeae5022bb55a71d1f630e1d9a1539f",
+    "archivos": [
+      {
+        "nombre": "esferas.cpp",
+        "huella": "1abed715be735fa2d9eeb5f99857a541b2a9ba693afed1b42710d84720fa87d3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:50:36.227Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "esferas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror esferas.cpp -o esferas && ./esferas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100000 rayos, 3.88 m de media hasta el choque\npasos: la mitad da 8 o menos, y uno de cada cien, más de 24\ncon pasos fijos de 1 cm serían 388 de media\n\ntabique como sale: lo atraviesan 927 rayos de 1000\ntabique engordado: lo atraviesan 0 rayos de 1000\n",
+      "errores": ""
+    }
+  ]
+}

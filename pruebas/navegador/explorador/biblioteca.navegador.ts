@@ -292,6 +292,18 @@ async function centroDeLaElegida(pagina: Page): Promise<{ readonly x: number; re
   return { x: caja.x + caja.width / 2, y: caja.y + caja.height / 2 };
 }
 
+async function vinculosDelMapa(
+  pagina: Page,
+): Promise<{ readonly respuestas: number; readonly sucesiones: number }> {
+  const datos: unknown = await (await pagina.request.get('/biblioteca/mapa.json')).json();
+  const cuantas = (cuales: string): number => {
+    const lista: unknown = typeof datos === 'object' && datos !== null ? Reflect.get(datos, cuales) : null;
+    if (!Array.isArray(lista) || lista.length === 0) throw new Error(`mapa.json no trae ${cuales}`);
+    return lista.length;
+  };
+  return { respuestas: cuantas('respuestas'), sucesiones: cuantas('sucesiones') };
+}
+
 test('el mapa dibuja las 1753 obras y distingue responder de ir detrás', async ({ page }) => {
   const sesion = await abrir(page, { ruta: '/biblioteca/', ancho: 1440 });
   const hojas = await page
@@ -304,15 +316,17 @@ test('el mapa dibuja las 1753 obras y distingue responder de ir detrás', async 
       .locator(selector)
       .first()
       .evaluate((curva) => getComputedStyle(curva).strokeDasharray);
-  await expect(page.locator('.mapa__curvas path')).toHaveCount(54);
-  await expect(page.locator('.mapa__sucesiones path')).toHaveCount(158);
+  // Las mismas que se cuentan al tocar el mapa.
+  const { respuestas, sucesiones } = await vinculosDelMapa(page);
+  await expect(page.locator('.mapa__curvas path')).toHaveCount(respuestas);
+  await expect(page.locator('.mapa__sucesiones path')).toHaveCount(sucesiones);
   expect(await trazo('.mapa__curvas path')).toBe('none');
   expect(await trazo('.mapa__sucesiones path')).not.toBe('none');
-  // Se abre con un hilo de cinco pasos ya dibujado.
-  await expect(page.locator('.mapa__hilo path')).toHaveCount(4);
-  await expect(page.locator('.mapa__leyenda')).toContainText('Son 54.');
+  // Se abre con un hilo de ocho pasos ya dibujado.
+  await expect(page.locator('.mapa__hilo path')).toHaveCount(7);
+  await expect(page.locator('.mapa__leyenda')).toContainText(`Son ${String(respuestas)}.`);
   await expect(page.locator('.mapa__leyenda')).toContainText(
-    'Son 158, y eso no quiere decir que le respondiera.',
+    `Son ${String(sucesiones)}, y eso no quiere decir que le respondiera.`,
   );
   expect(sesion.errores).toEqual([]);
 });
@@ -325,7 +339,7 @@ test('elegir una obra en el mapa cuenta su hilo, la guarda en la dirección y se
   await expect(ficha.locator('h3')).toHaveText(
     'An Efficient Algorithm for Exploiting Multiple Arithmetic Units',
   );
-  await expect(ficha.locator('.paso')).toHaveCount(5);
+  await expect(ficha.locator('.paso')).toHaveCount(2);
   await expect(ficha).toContainText('El capítulo que la usa');
   // Mirar una obra no filtra la lista.
   await expect(page.locator('[data-estado]')).toHaveText('1753 obras');
@@ -343,12 +357,12 @@ test('elegir una obra en el mapa cuenta su hilo, la guarda en la dirección y se
 
   await page.goBack();
   await expect(page).toHaveURL(/\/biblioteca\/$/u);
-  await expect(ficha.locator('h3')).toHaveText('De 1938 a 2018, de respuesta en respuesta');
+  await expect(ficha.locator('h3')).toHaveText('De 1960 a 2026, de respuesta en respuesta');
   expect(sesion.errores).toEqual([]);
 });
 
 test('una obra que solo va detrás de otra lo dice, sin contarlo como respuesta', async ({ page }) => {
-  await abrir(page, { ruta: '/biblioteca/?obra=lamport-1978-time-clocks', ancho: 1440 });
+  await abrir(page, { ruta: '/biblioteca/?obra=shannon-1938-relay-switching', ancho: 1440 });
   const ficha = page.locator('[data-ficha]');
   await expect(ficha).toContainText(
     'Van seguidas en el tiempo. No quiere decir que una respondiera a la otra.',
@@ -864,7 +878,7 @@ test.describe('sin JavaScript', () => {
     expect(await page.locator('[data-lista] > li').count()).toBe(40);
     expect(await page.locator('.carpetas-indice a').count()).toBe(17);
     expect(await page.locator('.mapa__tabla tbody tr').count()).toBeGreaterThan(30);
-    await expect(page.locator('[data-ficha] .paso')).toHaveCount(5);
+    await expect(page.locator('[data-ficha] .paso')).toHaveCount(8);
     await expect(page.getByRole('combobox', { name: 'Buscar por pregunta del libro' })).toBeHidden();
     expect(sesion.errores).toEqual([]);
 

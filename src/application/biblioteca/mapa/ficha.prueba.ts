@@ -195,10 +195,11 @@ describe('la ficha de una obra', () => {
             ...hipergrafo.aristas,
             responde('e-5', 'ms-calculo', 'ms-rama'),
             responde('e-6', 'ms-rama', 'ms-suelto'),
+            responde('e-9', 'ms-relojes', 'ms-suelto'),
           ],
         },
       },
-      new Map([...POR_QUE, ['e-5', 'Otra salida.'], ['e-3', 'Y siguió.'], ['e-6', 'Por aquí también.']]),
+      new Map([...POR_QUE, ['e-5', 'Otra salida.'], ['e-9', 'Y siguió.'], ['e-6', 'Por aquí también.']]),
     );
     const posicion = conRamas.indice.catalogo.obras.ids.indexOf('herlihy');
     const pasos = fichaDeObra(conRamas, posicion)?.pasos ?? [];

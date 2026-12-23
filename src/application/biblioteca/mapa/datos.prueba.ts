@@ -80,19 +80,37 @@ describe('los datos del mapa', () => {
     expect(otros.sucesiones).toEqual(datos.sucesiones);
   });
 
-  it('solo es una respuesta la que cuenta por qué y va hacia delante', () => {
+  it('es una respuesta la que resuelve o influye, y va hacia delante', () => {
     expect(datos.respuestas).toEqual([
       { desde: 0, hacia: 1, porQue: 'Había que recablear.' },
       { desde: 1, hacia: 2, porQue: 'Había que ordenar.' },
     ]);
+    const { recursos, hipergrafo } = BIBLIOTECA;
+    const aristas = hipergrafo.aristas.map((arista) =>
+      arista.id === 'e-1' ? { ...arista, tipo: 'historical_influence' as const } : arista,
+    );
+    const otros = prepararDatosDelMapa(
+      { recursos, hipergrafo: { ...hipergrafo, aristas } },
+      PLAN,
+      catalogo,
+      POR_QUE,
+      ESCRITOS,
+    );
+    expect(otros.respuestas).toEqual(datos.respuestas);
   });
 
-  it('ir detrás no es responder: las sucesiones van aparte, y solo hacia delante', () => {
+  it('sin un texto escrito aparte, una respuesta se cuenta con lo que dice el grafo', () => {
+    const otros = prepararDatosDelMapa(BIBLIOTECA, PLAN, catalogo, new Map(), ESCRITOS);
+    expect(otros.respuestas.map(({ porQue }) => porQue)).toEqual(['x', 'x']);
+  });
+
+  it('ir detrás no es responder: van aparte, solo hacia delante y si no se saltan a nadie', () => {
+    // La e-11 une el primero con el tercero, que tratan de lo mismo y no van seguidos.
     expect(datos.sucesiones).toEqual([{ desde: 2, hacia: 3 }]);
     expect(datos.momentos.map(({ asunto }) => asunto)).toEqual(['Arco', 'Arco', 'Arco', 'Arco']);
   });
 
-  it('un vínculo compuesto por el programa no pasa por respuesta aunque alguien le escriba un porqué', () => {
+  it('dos que solo van seguidos no pasan por respuesta aunque alguien les escriba un porqué', () => {
     const conTexto: typeof POR_QUE = new Map([...POR_QUE, ['e-7', 'Parece una respuesta.']]);
     const otros = prepararDatosDelMapa(BIBLIOTECA, PLAN, catalogo, conTexto, ESCRITOS);
     expect(otros.respuestas).toEqual(datos.respuestas);

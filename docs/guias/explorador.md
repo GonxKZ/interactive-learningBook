@@ -83,13 +83,13 @@ Junto al nombre de cada capa van sus hojas, y las ocho cuentas suman las obras d
 
 ### Responder y suceder
 
-El grafo une unos hitos con otros mediante 224 aristas, y casi todas llevan el mismo tipo, `problem_to_solution`. Por dentro son cosas distintas:
+El tipo de cada vínculo del grafo dice qué une a dos hitos, y de él sale cómo se dibuja:
 
-- **54 son respuestas** (`e-042` a `e-095`). Las escribió una persona y cuentan qué quedaba por resolver y cómo se resolvió, o de dónde salió la idea. En el mapa van con línea continua. Su texto para el lector está en `datos/textos/respuestas.json`.
-- **158 son sucesiones** (`e-121` a `e-278`). Unen cada hito con el siguiente de su mismo arco por orden de años, y su texto lo compuso un programa con el límite de uno y el mecanismo del otro. Van con puntos, por el lado contrario, y la leyenda y la ficha dicen que ir detrás no es responder. De algunos momentos la biblioteca no tiene ninguna obra de su año: van en un aro, fuera de las hojas de ese año. Las sucesiones entre años vecinos quedan bajo las hojas; al elegir una de sus obras, se dibujan por encima.
-- **12 no se dibujan** (`e-096` a `e-107`): comparan lenguajes o unen memoria y hardware, sin decir que una cosa llevara a la otra.
+- **Respuestas**, `problem_to_solution` y `historical_influence`: uno resolvió lo que el otro había dejado pendiente, o partió de su idea. Van con línea continua.
+- **Sucesiones**, `related_topic` entre un hito y el siguiente de su mismo asunto. Van con puntos, por el lado contrario, y la leyenda y la ficha dicen que ir detrás no es responder. De algunos momentos la biblioteca no tiene ninguna obra de su año: van en un aro, fuera de las hojas de ese año. Las sucesiones entre años vecinos quedan bajo las hojas; al elegir una de sus obras, se dibujan por encima.
+- **Los demás no se dibujan.** Comparan lenguajes, unen memoria y máquina o son `related_topic` que se saltan algún hito de su asunto: se parecen en algo, sin que uno llevara al otro ni vayan seguidos.
 
-Para distinguirlas no se mira el identificador: una arista es sucesión si su texto es exactamente el que saldría de `componer`. Si alguien reescribe una a mano, pasa a pedir su texto en `respuestas.json`. `pruebas/explorador/mapa-real.prueba.ts` comprueba las tres cuentas con la biblioteca de verdad y que a cada respuesta le corresponde un texto.
+Por qué responde una obra a otra está escrito en un solo sitio. Si `datos/correcciones/grafo.json` le pone una razón, con la obra que lo demuestra, se lee esa. De las otras, el grafo solo tiene un apunte («BCPL/B de palabra única no encajan con direccionamiento por bytes PDP-11 -> C»), y su texto para el lector está en `datos/textos/respuestas.json`. Al corregir una en el grafo hay que quitarla de ahí: `pruebas/explorador/mapa-real.prueba.ts` lo comprueba con la biblioteca de verdad, igual que los tipos.
 
 ### Cómo se recorre
 
@@ -179,7 +179,7 @@ La búsqueda más cara que se ha encontrado a propósito, 78 palabras distintas 
 
 El sitio construye cinco rutas. Las que necesitan el mapa lo piden a `src/pages/biblioteca/_mapa.ts`, que lo prepara una sola vez:
 
-- `/biblioteca/`: dibuja al construir el mapa con un hilo ya contado (el de Shannon a Meltdown, que pasa por Tomasulo), siete facetas con sus recuentos, las primeras 40 obras y el índice de las 17 carpetas. En pantallas estrechas el panel de filtros empieza plegado. Sin JavaScript, los enlaces a las 17 carpetas permiten recorrer toda la biblioteca.
+- `/biblioteca/`: dibuja al construir el mapa con un hilo ya contado (el de ALGOL 60 a C++26, que pasa por Simula), siete facetas con sus recuentos, las primeras 40 obras y el índice de las 17 carpetas. En pantallas estrechas el panel de filtros empieza plegado. Sin JavaScript, los enlaces a las 17 carpetas permiten recorrer toda la biblioteca.
 - `/biblioteca/catalogo.json`: el índice compacto. El navegador no lo descarga al abrir `/biblioteca/` sin filtros; solo lo pide la primera vez que el lector busca, filtra, ordena, llega con parámetros en la dirección o se acerca al final de las 40 filas iniciales.
 - `/biblioteca/mapa.json`: los capítulos, los momentos, las respuestas y las sucesiones. Se pide al acercarse al mapa, y cuando algo elegido fuera de él tiene que verse encendido.
 - `/biblioteca/<obra>/`: la ficha de cada una de las 1838 obras publicables, con los capítulos que la usan, un enlace a su sitio en el mapa, lista completa de autores, años, acceso legal y licencia, requisitos previos, obras relacionadas, momentos de la historia, temas, rutas y citas en el libro. «Por qué abrirla» y «De qué trata» usan el marcado mínimo del libro (`*cursiva*` y código entre comillas invertidas) y se dibujan con `Marcado`; el título, los autores y la licencia no lo admiten. Las obras comerciales llevan marca y aviso propio y nunca ofrecen botón de apertura local.

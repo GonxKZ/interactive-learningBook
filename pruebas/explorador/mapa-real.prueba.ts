@@ -12,7 +12,6 @@ import { leerDatosDelMapa } from '#aplicacion/biblioteca/mapa/leer-datos.ts';
 import { capasDelMapa, enVariasCapas, prepararMapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import { leerRespuestas } from '#aplicacion/biblioteca/mapa/respuestas.ts';
 import textos from '#datos/textos/respuestas.json' with { type: 'json' };
-import { componer } from '#dominio/hipergrafo/textos.ts';
 import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import { abrirContenido } from '#infra/contenido/contenido.ts';
 
@@ -26,44 +25,63 @@ const mapa = prepararMapa(indexar(catalogo), datos);
 const hitos = new Map<string, (typeof biblioteca.hipergrafo.hitos)[number]>(
   biblioteca.hipergrafo.hitos.map((hito) => [hito.id, hito]),
 );
-/** Los vínculos de un hito a otro, y si su texto lo compuso el programa. */
-const entreHitos = biblioteca.hipergrafo.aristas.flatMap((arista) => {
-  const desde = hitos.get(arista.desde);
-  const hacia = hitos.get(arista.hacia);
-  if (desde === undefined || hacia === undefined) return [];
-  const compuesto = arista.porQue === componer(desde.arco, desde.nuevoLimite, hacia.mecanismo);
-  return [{ arista, desde, hacia, compuesto }];
+/** Los vínculos entre dos hitos que se señalan en el mapa. */
+const lugares = new Map<string, number>(datos.momentos.map(({ id }, lugar) => [id, lugar]));
+const entreMomentos = biblioteca.hipergrafo.aristas.flatMap((arista) => {
+  const [desde, hacia] = [lugares.get(arista.desde), lugares.get(arista.hacia)];
+  return desde === undefined || hacia === undefined ? [] : [{ arista, desde, hacia }];
 });
+const responden = entreMomentos.filter(({ arista }) =>
+  ['problem_to_solution', 'historical_influence'].includes(arista.tipo),
+);
+/** Las que tienen en `datos/correcciones/grafo.json` una razón escrita con su obra delante. */
+const conSuRazon = new Set<string>(
+  biblioteca.hipergrafo.aristas.flatMap(({ id }) =>
+    biblioteca.correcciones.get(id)?.some(({ campo }) => campo === 'porQue') === true ? [id] : [],
+  ),
+);
 
 describe('los vínculos de la historia, en el mapa', () => {
-  it('158 unen dos momentos seguidos del mismo asunto, y van como sucesiones', () => {
-    const compuestos = entreHitos.filter(({ compuesto }) => compuesto);
-    expect(compuestos).toHaveLength(158);
-    expect(datos.sucesiones).toHaveLength(158);
-    for (const { desde, hacia } of compuestos) expect(desde.arco).toBe(hacia.arco);
+  it('son respuestas las que el grafo da como solución o como influencia, y ninguna otra', () => {
+    const parejas = (unas: readonly { desde: number; hacia: number }[]): readonly string[] =>
+      unas.map(({ desde, hacia }) => `${String(desde)} ${String(hacia)}`).sort();
+    expect(datos.respuestas.length).toBeGreaterThan(0);
+    expect(parejas(datos.respuestas)).toEqual(parejas(responden));
   });
 
-  it('las otras 54 de problema a solución o de influencia son respuestas, y cada una tiene su texto', () => {
-    const conRespuesta = entreHitos
-      .filter(
-        ({ arista, compuesto }) =>
-          !compuesto && /^(?:problem_to_solution|historical_influence)$/u.test(arista.tipo),
-      )
-      .map(({ arista }) => arista.id);
-    expect([...porQue.keys()].sort()).toEqual([...conRespuesta].sort());
-    expect(datos.respuestas).toHaveLength(54);
+  it('cada respuesta se cuenta en un solo sitio: aquí, si el grafo no tiene su propia razón', () => {
+    const sinRazon = responden.flatMap(({ arista }) => (conSuRazon.has(arista.id) ? [] : [arista.id]));
+    expect([...porQue.keys()].sort()).toEqual(sinRazon.sort());
   });
 
-  it('un momento tiene como mucho uno antes y uno después en su asunto', () => {
-    expect(new Set(datos.sucesiones.map(({ desde }) => desde)).size).toBe(158);
-    expect(new Set(datos.sucesiones.map(({ hacia }) => hacia)).size).toBe(158);
+  it('dos momentos seguidos de un asunto, o se respondieron o van como sucesión', () => {
+    const porAsunto = new Map<string, number[]>();
+    for (const { arco, id } of [...hitos.values()].sort((a, b) => a.anio - b.anio)) {
+      const lugar = lugares.get(id);
+      if (lugar !== undefined) porAsunto.set(arco, [...(porAsunto.get(arco) ?? []), lugar]);
+    }
+    const seguidos = new Set(
+      [...porAsunto.values()].flatMap((unos) =>
+        unos
+          .sort((a, b) => a - b)
+          .slice(1)
+          .map((hacia, k) => `${String(unos[k])} ${String(hacia)}`),
+      ),
+    );
+    const sucesiones = datos.sucesiones.map(({ desde, hacia }) => `${String(desde)} ${String(hacia)}`);
+    const respuestas = new Set(
+      datos.respuestas.map(({ desde, hacia }) => `${String(desde)} ${String(hacia)}`),
+    );
+    expect(new Set(sucesiones).size).toBe(sucesiones.length);
+    expect([...sucesiones].sort()).toEqual([...seguidos].filter((una) => !respuestas.has(una)).sort());
   });
 
   it('los textos son frases cortas, sin flechas ni guiones largos', () => {
-    for (const [id, texto] of porQue) {
-      expect(texto, id).toMatch(/^\p{Lu}.*\.$/su);
-      expect(texto, id).not.toMatch(/->|→|—|\*|`/u);
-      expect(texto.length, id).toBeLessThanOrEqual(230);
+    for (const { desde, hacia, porQue: texto } of datos.respuestas) {
+      const cual = `${datos.momentos[desde]?.id ?? ''} y ${datos.momentos[hacia]?.id ?? ''}`;
+      expect(texto, cual).toMatch(/^\p{Lu}.*\.$/su);
+      expect(texto, cual).not.toMatch(/->|→|—|\*|`/u);
+      expect(texto.length, cual).toBeLessThanOrEqual(230);
     }
   });
 });
@@ -124,9 +142,19 @@ describe('el mapa de verdad', () => {
     expect(catalogo.obras.ids.filter((_, posicion) => !usadas.has(posicion))).toEqual([]);
   });
 
-  it('se abre con el hilo de Shannon a Meltdown', () => {
-    const ficha = fichaDeObra(mapa, catalogo.obras.ids.indexOf('tomasulo-1967-multiple-arithmetic-units'));
-    expect(ficha?.pasos.map(({ anio }) => anio)).toEqual([2018, 2006, 1967, 1945, 1938]);
+  it('se abre con el hilo de ALGOL 60 a C++26, y cada paso se señala con la obra de la que habla', () => {
+    const simula = catalogo.obras.ids.indexOf('05-2002-dahl-birth-of-object-orientation-simula');
+    const ficha = fichaDeObra(mapa, simula);
+    expect(ficha?.pasos.map(({ anio, obra }) => [anio, obra.id])).toEqual([
+      [2026, '07-spec-2026-wg21-cpp26-n5050'],
+      [2023, '07-spec-2023-wg21-cpp23-n4950'],
+      [2020, '07-spec-2020-wg21-cpp20-n4861'],
+      [2006, '08-paper-2006-dos-reis-stroustrup-popl06'],
+      [1988, '08-paper-1988-stroustrup-parameterized-types'],
+      [1982, '07-paper-1982-stroustrup-classes-for-c'],
+      [1972, '05-2002-dahl-birth-of-object-orientation-simula'],
+      [1960, '05-1960-naur-backus-report-algol60'],
+    ]);
   });
 
   it('el año más ancho lo es por dos libros guardados capítulo a capítulo', () => {

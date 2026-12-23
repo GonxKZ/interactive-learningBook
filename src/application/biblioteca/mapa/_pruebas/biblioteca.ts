@@ -3,7 +3,6 @@ import type { IdArista } from '#dominio/compartido/identificadores.ts';
 import { planificar } from '#dominio/curriculo/capitulo.ts';
 import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import type { Arista, Hito } from '#dominio/hipergrafo/hipergrafo.ts';
-import { componer } from '#dominio/hipergrafo/textos.ts';
 import { carpeta, hipergrafo, obra } from '../../_pruebas/obras.ts';
 
 const SILICIO = '01_fundamentos_calculo_y_maquina';
@@ -34,10 +33,11 @@ export const responde = (id: Arista['id'], desde: Hito['id'], hacia: Hito['id'])
   porQue: 'x',
 });
 
-/** Como los que añade el programa: el mismo tipo que una respuesta, y un texto pegado de los dos hitos. */
+/** Dos hitos del mismo asunto, sin decir que uno respondiera al otro. */
 export const sigue = (id: Arista['id'], desde: Hito['id'], hacia: Hito['id']): Arista => ({
   ...responde(id, desde, hacia),
-  porQue: componer('Arco', 'Límite.', 'Mecanismo.'),
+  tipo: 'related_topic',
+  porQue: 'Van seguidos en la lista «Arco».',
 });
 
 const capitulo = (
@@ -113,8 +113,9 @@ export const BIBLIOTECA = (() => {
       aristas: [
         responde('e-1', 'ms-calculo', 'ms-edvac'),
         responde('e-2', 'ms-edvac', 'ms-relojes'),
-        responde('e-3', 'ms-relojes', 'ms-suelto'),
+        { ...responde('e-3', 'ms-relojes', 'ms-suelto'), tipo: 'cross_language_contrast' },
         responde('e-4', 'ms-relojes', 'ms-calculo'),
+        sigue('e-11', 'ms-calculo', 'ms-relojes'),
         sigue('e-7', 'ms-relojes', 'ms-suelto'),
         sigue('e-8', 'ms-edvac', 'ms-calculo'),
       ],
@@ -122,7 +123,7 @@ export const BIBLIOTECA = (() => {
   };
 })();
 
-/** La e-3 no tiene texto, y la e-4 va hacia atrás: ninguna de las dos es una respuesta. */
+/** La e-3 compara, y la e-4 va hacia atrás: ninguna de las dos es una respuesta. */
 export const POR_QUE: ReadonlyMap<IdArista, string> = new Map([
   ['e-1', 'Había que recablear.'],
   ['e-2', 'Había que ordenar.'],

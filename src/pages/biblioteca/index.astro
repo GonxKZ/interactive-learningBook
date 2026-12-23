@@ -20,8 +20,8 @@ const base = import.meta.env.BASE_URL;
 const urlCatalogo = `${base}biblioteca/catalogo.json`;
 const urlMapa = `${base}biblioteca/mapa.json`;
 
-/** La obra con la que se abre el mapa: el algoritmo de Tomasulo, a mitad de camino entre Shannon y Meltdown. */
-const EJEMPLO = 'tomasulo-1967-multiple-arithmetic-units';
+/** La obra con la que se abre el mapa: la historia de Simula, que recogió ALGOL 60 y dejó las clases a C++. */
+const EJEMPLO = '05-2002-dahl-birth-of-object-orientation-simula';
 const ejemplo = fichaDeObra(mapa, catalogo.obras.ids.indexOf(EJEMPLO));
 if (ejemplo === null || ejemplo.pasos.length === 0) {
   throw new Error(`El mapa se abre con «${EJEMPLO}», y esa obra no está o no tiene hilo`);

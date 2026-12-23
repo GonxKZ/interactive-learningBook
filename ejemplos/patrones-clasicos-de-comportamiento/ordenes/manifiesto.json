@@ -1,0 +1,42 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/ordenes",
+  "titulo": "Deshacer y rehacer en un lienzo",
+  "archivos": [
+    "lienzo.hpp",
+    "orden.hpp",
+    "trazos.hpp",
+    "memoria.cpp",
+    "probar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "memoria",
+      "titulo": "Lo que ocupa el historial",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror memoria.cpp -o memoria && ./memoria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "baldosas"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "probar",
+      "titulo": "Hacer, deshacer y rehacer al azar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror probar.cpp -o probar && ./probar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y siempre igual"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

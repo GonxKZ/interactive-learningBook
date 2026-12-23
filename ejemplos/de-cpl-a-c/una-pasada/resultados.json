@@ -1,0 +1,29 @@
+{
+  "id": "de-cpl-a-c/una-pasada",
+  "huella": "b2131e76ce34d45c25c47448ccc261fd9a35ef6157c4dabdbf2e5178ffbcaace",
+  "huellas": {
+    "manifiesto": "9923a184131a7c24e372029297e4ce38b3eec8b2fbdc811208f35f5d6d19b9fe",
+    "archivos": [
+      {
+        "nombre": "b.py",
+        "huella": "d1a4c664a450c1d7e3d214a8d5c3eae267aeaefe395f9fbc9aee5a33303e1699"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:37:02.213Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 b.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = x + 100\n  ha leído              y escribe\n  a                     direccion 0\n  a = x                 valor 1\n  a = x + 100           numero 100\n  a = x + 100           mas\n  a = x + 100           guarda\na = x * (y - 1) + 3\n  ha leído              y escribe\n  a                     direccion 0\n  a = x                 valor 1\n  a = x * ( y           valor 2\n  a = x * ( y - 1       numero 1\n  a = x * ( y - 1       menos\n  a = x * ( y - 1 )     por\n  a = x * ( y - 1 ) + 3 numero 3\n  a = x * ( y - 1 ) + 3 mas\n  a = x * ( y - 1 ) + 3 guarda\n",
+      "errores": ""
+    }
+  ]
+}

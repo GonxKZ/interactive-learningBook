@@ -1,0 +1,69 @@
+{
+  "id": "asincronia/virtuales",
+  "huella": "7603cb3b6607a740d0b4898cfc7caca6626a13b878306d4a44537d29b53fac0a",
+  "huellas": {
+    "manifiesto": "265b1d2bb4da93dc78654ebc8bf1aa91c6143ad728252230a3e6dedd47922efe",
+    "archivos": [
+      {
+        "nombre": "Viaje.java",
+        "huella": "6a0769f0087a86dd2c5420a9d50889fe551151f9807e4c24156b320f9f05ce88"
+      },
+      {
+        "nombre": "CienMil.java",
+        "huella": "40f57cd0920d10276c0a197276849225b3d63acae01ac591f9292a7c5227fe16"
+      },
+      {
+        "nombre": "Servidor.java",
+        "huella": "cddbd58b707fb7c3fe40ad2860d7541f907b72d5cba651641946ddb747b78fc7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:33:27.825Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.33
+  },
+  "pasos": [
+    {
+      "id": "viaje",
+      "orden": "java Viaje.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el primero ha pasado por [worker-1, worker-10, worker-11, worker-12, worker-15, worker-16, worker-2, worker-4, worker-5, worker-8, worker-9]\nlos otros 99, por 16 hilos del sistema\n",
+      "errores": ""
+    },
+    {
+      "id": "cien-mil",
+      "orden": "java CienMil.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100000 hilos han dormido un segundo cada uno\n¿todo en menos de diez segundos? true\nhilos del sistema que ha llegado a haber: 23\n",
+      "errores": ""
+    },
+    {
+      "id": "servidor",
+      "orden": "java Servidor.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Luis: Hola, Luis\nLuis: Luis: sigo aquí\n",
+      "errores": ""
+    },
+    {
+      "id": "debajo",
+      "orden": "strace -f -e trace=epoll_ctl java Servidor.java 2>&1 >/dev/null | grep -oE \"epoll_ctl.*EPOLL_CTL_ADD.*EPOLLIN\" | head -3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "epoll_ctl(10, EPOLL_CTL_ADD, 5, {events=EPOLLIN\nepoll_ctl(10, EPOLL_CTL_ADD, 24, {events=EPOLLIN\nepoll_ctl(10, EPOLL_CTL_ADD, 31, {events=EPOLLIN\n",
+      "errores": "grep: write error: Broken pipe\n"
+    }
+  ]
+}

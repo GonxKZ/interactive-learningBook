@@ -1,0 +1,48 @@
+{
+  "id": "historia-de-cpp/lo-retirado",
+  "titulo": "Tres cosas que C++17 quitó",
+  "archivos": [
+    "viejo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "noventa",
+      "titulo": "Con C++98, en los dos",
+      "orden": "g++ -std=c++98 -Wall -Wextra viejo.cpp -o viejo && ./viejo && clang++ -std=c++98 -Wall -Wextra viejo.cpp -o viejo && ./viejo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos\ndos"
+        }
+      }
+    },
+    {
+      "id": "catorce",
+      "titulo": "Con C++14, en GCC",
+      "orden": "g++ -std=c++14 -fno-diagnostics-show-caret viejo.cpp -o viejo && ./viejo",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "are deprecated in"
+      }
+    },
+    {
+      "id": "diecisiete",
+      "titulo": "Con C++17, en GCC",
+      "orden": "g++ -std=c++17 -fno-diagnostics-show-caret viejo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not allow dynamic exception specifications"
+      }
+    },
+    {
+      "id": "diecisiete-clang",
+      "titulo": "Con C++17, en Clang",
+      "orden": "clang++ -std=c++17 -fno-caret-diagnostics viejo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not allow 'register'"
+      }
+    }
+  ],
+  "determinista": true
+}

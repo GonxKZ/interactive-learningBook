@@ -1,0 +1,32 @@
+{
+  "id": "declaradores/anade-cpp",
+  "titulo": "Las piezas que C++ añade al declarador",
+  "determinista": true,
+  "archivos": [
+    "anade.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "anadir",
+      "titulo": "Referencias, miembros y paquetes, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra anade.cpp -o anade && ./anade",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 60"
+        }
+      }
+    },
+    {
+      "id": "anadir-clang",
+      "titulo": "Referencias, miembros y paquetes, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra anade.cpp -o anade && ./anade",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 60"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "simt/cuanto-cabe",
+  "huella": "c08efd83b759e4cb85efafb0f15a9204e0f36116bf8afc75d91b7aba958f77ad",
+  "huellas": {
+    "manifiesto": "b04ac8eaefe8834dda9409a83037fafe0021a682e7f094bc1977d848e55edcdf",
+    "archivos": [
+      {
+        "nombre": "cuanto.cu",
+        "huella": "1cf7a6a5ecba96a7b823c4536183ab06300e4ba6a98d00e3a04819dafbe8b89b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:55:26.843Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuanto.cu -o cuanto && ./cuanto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU\nSM en la GPU:                 36\nhilos en un warp:             32\nhilos en un bloque:         1024\nhilos a la vez en un SM:    1536\nbloques a la vez en un SM:    24\nregistros en un SM:        65536\n",
+      "errores": ""
+    }
+  ]
+}

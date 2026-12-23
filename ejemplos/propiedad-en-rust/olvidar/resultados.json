@@ -1,0 +1,86 @@
+{
+  "id": "propiedad-en-rust/olvidar",
+  "huella": "6d4e1bbba9fc5f7434802d4e169d8feaa26e33d8ade0886a9e4659305ccd8c40",
+  "huellas": {
+    "manifiesto": "67ca7fe1bf971f620e2425cf4f0490b442b24280bd1aed14c0401c27be21a935",
+    "archivos": [
+      {
+        "nombre": "olvidar.rs",
+        "huella": "a0d537f441cd67f8b15ead37c9b13b105819a39c8efff6cbb2fa8196934c83cd"
+      },
+      {
+        "nombre": "fuga.rs",
+        "huella": "2deb181138b054212d62be343b6f46c00d2d2b70cc5c73dd45b99f4751bcf7e4"
+      },
+      {
+        "nombre": "ciclo.rs",
+        "huella": "80dfb5838c87250b0d7a32538305902f2d5a061d8e122057ffb06ae564301604"
+      },
+      {
+        "nombre": "vaciar.rs",
+        "huella": "4988ca104875b5e82c17f443682d0b25a8ea6b9d23f3d4f9b98c9fca603c2cd6"
+      },
+      {
+        "nombre": "salidas.rs",
+        "huella": "f823cc1548ae6cb27a2abbe5a84d41a69d93958f59dc006e6e8002308edd4cf5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:28:20.574Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "olvidar",
+      "orden": "rustc --edition 2024 olvidar.rs && ./olvidar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "última línea\nse destruye b\n",
+      "errores": ""
+    },
+    {
+      "id": "fuga",
+      "orden": "rustc --edition 2024 fuga.rs && valgrind ./fuga 2>&1 | sed -n 's/^==[0-9]*== *\\(.* lost:.*\\)/\\1/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "definitely lost: 1,005,000 bytes in 2 blocks\nindirectly lost: 0 bytes in 0 blocks\npossibly lost: 0 bytes in 0 blocks\n",
+      "errores": ""
+    },
+    {
+      "id": "ciclo",
+      "orden": "rustc --edition 2024 ciclo.rs && ./ciclo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "última línea\nse destruye suelto\n",
+      "errores": ""
+    },
+    {
+      "id": "vaciar",
+      "orden": "rustc --edition 2024 vaciar.rs && ./vaciar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  se destruye 1\nquedan 0\n",
+      "errores": ""
+    },
+    {
+      "id": "panico",
+      "orden": "rustc --edition 2024 salidas.rs && ./salidas panico",
+      "codigoDeSalida": 101,
+      "senal": null,
+      "salida": "se destruye a\nse destruye b\n",
+      "errores": "\nthread 'main' (‹tid›) panicked at salidas.rs:12:21:\nno se puede seguir\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    },
+    {
+      "id": "exit",
+      "orden": "./salidas exit",
+      "codigoDeSalida": 3,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

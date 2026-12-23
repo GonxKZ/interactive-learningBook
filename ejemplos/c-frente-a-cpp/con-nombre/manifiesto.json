@@ -1,0 +1,59 @@
+{
+  "id": "c-frente-a-cpp/con-nombre",
+  "titulo": "Rellenar una struct diciendo los nombres",
+  "archivos": [
+    "orden.c",
+    "hueco.c",
+    "suelto.c"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "Los tres, como C",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c orden.c -c hueco.c -c suelto.c && echo \"$c los acepta\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc los acepta\nclang los acepta"
+        }
+      }
+    },
+    {
+      "id": "orden-gcc",
+      "titulo": "Fuera de orden, como C++ en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c orden.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "designator order for field"
+      }
+    },
+    {
+      "id": "orden-clang",
+      "titulo": "Fuera de orden, como C++ en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -x c++ -c orden.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "ISO C++ requires field designators to be specified in declaration order"
+      }
+    },
+    {
+      "id": "hueco",
+      "titulo": "Una posición del array, sin extensiones",
+      "orden": "g++ -std=c++23 -pedantic-errors -x c++ -c hueco.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not allow C99 designated initializers"
+      }
+    },
+    {
+      "id": "suelto",
+      "titulo": "La dirección de un literal compuesto, como C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c suelto.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "taking address of rvalue"
+      }
+    }
+  ],
+  "determinista": true
+}

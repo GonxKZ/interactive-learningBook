@@ -147,11 +147,28 @@ describe('de estructura', () => {
     );
   });
 
+  it('los títulos y los lugares de cita entienden el código y la cursiva', async () => {
+    const { locals } = await pagina();
+    const nota = await dibujar('Nota', { props: { titulo: 'Al `recibir` le falta *algo*' } });
+    expect(nota).toContain('aria-label="Nota: Al recibir le falta algo"');
+    expect(leido(nota)).toContain('Al recibir le falta algo');
+    expect(nota).toContain('<code>recibir</code>');
+    const cita = (en: string) =>
+      dibujar('en-linea/F', { locals, props: { id: '04-especificacion-2024-wg14-c23-n3220', en } });
+    expect(await cita('§3.9, `-Wall`')).toContain('data-lugar="§3.9, -Wall"');
+    // El código corto va envuelto para que no se parta entre dos renglones.
+    expect(await cita('§3.9, `-Wall`')).toContain(
+      '[1, §3.9, <span class="entero"><code>-Wall</code></span>]',
+    );
+    // Lo que se copia de la obra puede llevar signos que no son marcas.
+    expect(await cita('p. 17, [K65]')).toContain('[1, p. 17, [K65]]');
+  });
+
   it('<Nota> es un aparte con su título, al margen si es corta', async () => {
     const nota = (texto: string) =>
       dibujar('Nota', { props: { titulo: 'Un detalle' }, slots: { default: texto } });
     expect(await nota('<p>Texto.</p>')).toBe(
-      '<aside class="ed-nota" data-hueco="margen" aria-label="Nota: Un detalle"> <p class="ed-nota-titulo">Un detalle</p> <p>Texto.</p> </aside>',
+      '<aside class="ed-nota" data-hueco="margen" aria-label="Nota: Un detalle"> <p class="ed-nota-titulo"> Un detalle </p> <p>Texto.</p> </aside>',
     );
     expect(await nota('<pre>int x;</pre>')).not.toContain('data-hueco');
   });
@@ -288,6 +305,28 @@ describe('<Ejercicio>', () => {
   });
 });
 
+describe('<Cronologia>', () => {
+  it('pone cada hito con su año y su enlace, del más antiguo al más reciente', async () => {
+    const { locals, alcance } = await pagina();
+    const hitos = ['ms-1960-mccarthy-lisp-gc', 'ms-1960-algol60-bnf-blocks'];
+    const html = await dibujar('Cronologia', { locals, props: { hitos } });
+    expect(alcance.informe()).toBeNull();
+    expect(alcance.pendientes().toSorted()).toEqual(hitos.map((id) => `hito:${id}`).toSorted());
+    expect(html).toContain('aria-label="Cronología de 1956 a 1960"');
+    expect(html.match(/<li class="ed-crono-fila">/gu)).toHaveLength(2);
+    // Con dos fechas distintas se ve cuánto tardó la idea en funcionar, y la clave dice qué es cada marca.
+    expect(leido(html)).toContain('1956, se inventa; 1958, funciona por primera vez');
+    expect(html.match(/data-momento="invencion"/gu)).toHaveLength(2);
+    expect(html).toContain('ed-crono-tramo');
+  });
+
+  it('sin ningún hito que exista no pinta nada y lo dice', async () => {
+    const { locals, alcance } = await pagina();
+    expect(await dibujar('Cronologia', { locals, props: { hitos: ['ms-nada'] } })).not.toContain('<figure');
+    expect(alcance.informe()).toContain('no hay ningún hito «ms-nada»');
+  });
+});
+
 describe('<Mito>', () => {
   const dibujarMito = (locals: object, n = 10) => dibujar('Mito', { locals, props: { n } });
 
@@ -347,7 +386,7 @@ describe('<Comparativa>', () => {
       props: { titulo: 'Quién decide' },
       slots: { default: tabla(['Lenguaje', 'Quién']) },
     });
-    expect(html).toContain('<figcaption class="ed-comparativa-titulo">Quién decide</figcaption>');
+    expect(html).toContain('<figcaption class="ed-comparativa-titulo"> Quién decide </figcaption>');
     expect(html).toContain(
       '<div class="ed-comparativa-marco" role="region" aria-label="Quién decide" tabindex="0"><table>',
     );

@@ -1,0 +1,21 @@
+{
+  "id": "datos-y-cache/agrupar",
+  "titulo": "Colocar un árbol de tres maneras",
+  "archivos": [
+    "arbol.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las líneas que toca una búsqueda",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cada uno con sus hijos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

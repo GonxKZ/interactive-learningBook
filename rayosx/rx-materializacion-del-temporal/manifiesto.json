@@ -1,0 +1,51 @@
+{
+  "id": "rx-materializacion-del-temporal",
+  "titulo": "El mismo 5, con sitio y sin sitio",
+  "archivo": "usar.cpp",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fno-stack-protector"
+    },
+    {
+      "id": "clang-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "gcc-o2",
+      "contiene": "leaq 12(%rsp), %rdi",
+      "texto": "`mirar` recibe una referencia, y para eso hace falta una dirección. El objeto está en la pila, 12 bytes por encima de `rsp`."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movl $5, 12(%rsp)",
+      "texto": "El temporal nace aquí. El 5 va a la memoria porque alguien lo va a ir a buscar allí."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movl $5, %edi",
+      "texto": "`recibir` recibe el valor. Va en un registro y no hay ningún objeto en la memoria."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jmp _Z7recibir1S@PLT",
+      "texto": "Como no queda nada que destruir ni sitio que devolver, en vez de llamar salta."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "movl $5, 4(%rsp)",
+      "texto": "Clang hace lo mismo con otro hueco de la pila."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "pushq %rax",
+      "texto": "Lo que haya en `rax` da igual. Empujarlo es la manera más corta de bajar `rsp` 8 bytes y tener sitio para el 5."
+    }
+  ]
+}

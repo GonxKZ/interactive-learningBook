@@ -237,7 +237,7 @@ function examinarBytes(estado: EstadoDeTexto, id: IdPieza): PiezaViva | null {
   const byte = bytes[numero];
   if (byte === undefined) return null;
   const enUtf8 = conQue(estado) === 'utf-8';
-  if (parte !== undefined) return enUtf8 ? examinarParte(id, byteDe(numero), byte, parte) : null;
+  if (parte !== undefined) return enUtf8 ? examinarParte(id, byteDe(numero), numero, byte, parte) : null;
   return elByte(estado, id, numero, byte, enUtf8);
 }
 
@@ -270,13 +270,20 @@ function elByte(
   );
 }
 
-function examinarParte(id: IdPieza, padre: IdPieza, byte: number, parte: string): PiezaViva | null {
+/** El nombre dice de qué byte es: si cambian los bytes, la carga de uno no es la del otro. */
+function examinarParte(
+  id: IdPieza,
+  padre: IdPieza,
+  numero: number,
+  byte: number,
+  parte: string,
+): PiezaViva | null {
   const { marca, carga } = partir(byte);
   if (parte === 'marca')
     return pieza(
       id,
       padre,
-      'Marca',
+      `Marca de \`b[${numero}]\``,
       `\`${marca}\``,
       'Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.',
     );
@@ -285,7 +292,7 @@ function examinarParte(id: IdPieza, padre: IdPieza, byte: number, parte: string)
     : pieza(
         id,
         padre,
-        'Carga',
+        `Carga de \`b[${numero}]\``,
         `\`${carga}\``,
         'Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.',
       );

@@ -1,0 +1,21 @@
+{
+  "id": "inmutabilidad/a-medias",
+  "titulo": "Copiar una función a medias",
+  "archivos": [
+    "copia.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Volver a una jugada anterior",
+      "orden": "python3 copia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cannot pickle"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

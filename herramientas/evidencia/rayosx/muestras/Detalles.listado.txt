@@ -1,0 +1,192 @@
+Compiled from "Detalles.java"
+class Detalles {
+  int[] datos;
+
+  int suma;
+
+  int resta;
+
+  static int cuenta;
+
+  Detalles();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: bipush        9
+       7: newarray       int
+       9: putfield      #7                  // Field datos:[I
+      12: return
+
+  void prueba(java.util.List<java.lang.Integer>, Detalles);
+    Code:
+       0: iconst_1
+       1: istore_3
+       2: iconst_2
+       3: istore        4
+       5: aload_1
+       6: aload_2
+       7: invokedynamic #13,  0             // InvokeDynamic #0:accept:(LDetalles;)Ljava/util/function/Consumer;
+      12: invokeinterface #17,  2           // InterfaceMethod java/util/List.forEach:(Ljava/util/function/Consumer;)V
+      17: aload_1
+      18: aload_2
+      19: invokedynamic #23,  0             // InvokeDynamic #1:accept:(LDetalles;)Ljava/util/function/Consumer;
+      24: invokeinterface #17,  2           // InterfaceMethod java/util/List.forEach:(Ljava/util/function/Consumer;)V
+      29: aload_2
+      30: iload_3
+      31: putfield      #24                 // Field suma:I
+      34: aload_2
+      35: aload_1
+      36: iconst_0
+      37: invokeinterface #28,  2           // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      42: checkcast     #32                 // class java/lang/Integer
+      45: invokevirtual #34                 // Method java/lang/Integer.intValue:()I
+      48: iload         4
+      50: iadd
+      51: putfield      #38                 // Field resta:I
+      54: return
+
+  private static void lambda$prueba$1(Detalles, java.lang.Integer);
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field datos:[I
+       4: aload_1
+       5: invokevirtual #34                 // Method java/lang/Integer.intValue:()I
+       8: dup2
+       9: iaload
+      10: aload_1
+      11: invokevirtual #34                 // Method java/lang/Integer.intValue:()I
+      14: iadd
+      15: iastore
+      16: return
+
+  private static void lambda$prueba$0(Detalles, java.lang.Integer);
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field datos:[I
+       4: aload_1
+       5: invokevirtual #34                 // Method java/lang/Integer.intValue:()I
+       8: aload_1
+       9: invokevirtual #34                 // Method java/lang/Integer.intValue:()I
+      12: iastore
+      13: return
+}
+Compiled from "Detalles.java"
+class Detalles$Pares extends java.lang.Enum<Detalles$Pares> {
+  public static final Detalles$Pares NADA;
+
+  public static final Detalles$Pares ALGO;
+
+  private static final Detalles$Pares[] $VALUES;
+
+  public static Detalles$Pares[] values();
+    Code:
+       0: getstatic     #10                 // Field $VALUES:[LDetalles$Pares;
+       3: invokevirtual #14                 // Method "[LDetalles$Pares;".clone:()Ljava/lang/Object;
+       6: checkcast     #15                 // class "[LDetalles$Pares;"
+       9: areturn
+
+  public static Detalles$Pares valueOf(java.lang.String);
+    Code:
+       0: ldc           #1                  // class Detalles$Pares
+       2: aload_0
+       3: invokestatic  #19                 // Method java/lang/Enum.valueOf:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+       6: checkcast     #1                  // class Detalles$Pares
+       9: areturn
+
+  private Detalles$Pares();
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iload_2
+       3: invokespecial #25                 // Method java/lang/Enum."<init>":(Ljava/lang/String;I)V
+       6: return
+
+  int peso();
+    Code:
+       0: iconst_0
+       1: ireturn
+
+  private static Detalles$Pares[] $values();
+    Code:
+       0: iconst_2
+       1: anewarray     #1                  // class Detalles$Pares
+       4: dup
+       5: iconst_0
+       6: getstatic     #3                  // Field NADA:LDetalles$Pares;
+       9: aastore
+      10: dup
+      11: iconst_1
+      12: getstatic     #7                  // Field ALGO:LDetalles$Pares;
+      15: aastore
+      16: areturn
+
+  static {};
+    Code:
+       0: new           #29                 // class Detalles$Pares$1
+       3: dup
+       4: ldc           #31                 // String NADA
+       6: iconst_0
+       7: invokespecial #32                 // Method Detalles$Pares$1."<init>":(Ljava/lang/String;I)V
+      10: putstatic     #3                  // Field NADA:LDetalles$Pares;
+      13: new           #33                 // class Detalles$Pares$2
+      16: dup
+      17: ldc           #35                 // String ALGO
+      19: iconst_1
+      20: invokespecial #36                 // Method Detalles$Pares$2."<init>":(Ljava/lang/String;I)V
+      23: putstatic     #7                  // Field ALGO:LDetalles$Pares;
+      26: invokestatic  #37                 // Method $values:()[LDetalles$Pares;
+      29: putstatic     #10                 // Field $VALUES:[LDetalles$Pares;
+      32: return
+}
+Compiled from "Detalles.java"
+final class Detalles$Pares$1 extends Detalles$Pares {
+  int a;
+
+  java.lang.Runnable r;
+
+  private Detalles$Pares$1(java.lang.String, int);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iload_2
+       3: invokespecial #1                  // Method Detalles$Pares."<init>":(Ljava/lang/String;I)V
+       6: aload_0
+       7: iconst_2
+       8: putfield      #7                  // Field a:I
+      11: aload_0
+      12: aload_0
+      13: invokedynamic #13,  0             // InvokeDynamic #0:run:(LDetalles$Pares$1;)Ljava/lang/Runnable;
+      18: putfield      #17                 // Field r:Ljava/lang/Runnable;
+      21: return
+
+  int peso();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field a:I
+       4: ireturn
+
+  private void lambda$$0();
+    Code:
+       0: getstatic     #21                 // Field Detalles.cuenta:I
+       3: aload_0
+       4: getfield      #7                  // Field a:I
+       7: iadd
+       8: putstatic     #21                 // Field Detalles.cuenta:I
+      11: return
+}
+Compiled from "Detalles.java"
+final class Detalles$Pares$2 extends Detalles$Pares {
+  private Detalles$Pares$2(java.lang.String, int);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iload_2
+       3: invokespecial #1                  // Method Detalles$Pares."<init>":(Ljava/lang/String;I)V
+       6: return
+
+  int peso();
+    Code:
+       0: iconst_3
+       1: ireturn
+}

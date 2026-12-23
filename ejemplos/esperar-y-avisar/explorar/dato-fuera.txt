@@ -1,0 +1,10 @@
+listo = 0
+
+1 hilo termina, una vez:
+    listo = 1
+    avisa c
+
+1 hilo espera, una vez:
+    coge m
+    mientras listo == 0: espera c
+    suelta m

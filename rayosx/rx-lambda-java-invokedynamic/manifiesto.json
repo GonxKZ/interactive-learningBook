@@ -1,0 +1,6 @@
+{
+  "id": "rx-lambda-java-invokedynamic",
+  "titulo": "Dos lambdas de Java, en bytecodes",
+  "archivo": "Lambdas.java",
+  "capas": [{ "id": "bytecode", "genera": "bytecode-jvm" }]
+}

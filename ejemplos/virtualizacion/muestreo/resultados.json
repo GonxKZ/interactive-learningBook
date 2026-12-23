@@ -1,0 +1,29 @@
+{
+  "id": "virtualizacion/muestreo",
+  "huella": "eaea04bd3b7276b96932ce8c4b85185049ae79d22f6d7ade7ad53e4c3ed083fc",
+  "huellas": {
+    "manifiesto": "17114d9d9c9b2c97ac5320f1e7393fffd10c0eb97884b607b1f244362b23340f",
+    "archivos": [
+      {
+        "nombre": "muestreo.c",
+        "huella": "d5cc9ab801205153bb2457ea214edd30a295e8d6193951b06898524d4863a469"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:55:24.798Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 muestreo.c -o muestreo && ./muestreo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "usa el 10 %, y se estima   5 % 14 %  8 %  4 %\nusa el 30 %, y se estima  31 % 29 % 26 % 31 %\nusa el 50 %, y se estima  47 % 45 % 49 % 45 %\nusa el 70 %, y se estima  75 % 73 % 69 % 72 %\nusa el 90 %, y se estima  90 % 87 % 90 % 95 %\n",
+      "errores": ""
+    }
+  ]
+}

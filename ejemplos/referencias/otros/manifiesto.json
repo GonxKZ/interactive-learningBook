@@ -1,0 +1,31 @@
+{
+  "id": "referencias/otros",
+  "titulo": "Lo mismo en Java y en Rust",
+  "determinista": true,
+  "archivos": [
+    "Marcador.java",
+    "mejor.rs"
+  ],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "Asignar una referencia, en Java",
+      "orden": "javac Marcador.java && java Marcador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 20"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "El mayor de dos, en Rust",
+      "orden": "rustc --edition 2024 mejor.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "temporary value dropped while borrowed"
+      }
+    }
+  ]
+}

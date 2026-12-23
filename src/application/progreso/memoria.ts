@@ -23,5 +23,6 @@ export function crearAlmacenEnMemoria(iniciales: readonly Marca[] = []): Almacen
       marcas.clear();
       return Promise.resolve();
     },
+    completo: () => Promise.resolve(true),
   };
 }

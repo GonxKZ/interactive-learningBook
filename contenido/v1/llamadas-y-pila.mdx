@@ -402,7 +402,7 @@ En 1988 había un servicio de Unix, `fingerd`, que contestaba por la red pregunt
 
 `gets` siguió en la biblioteca hasta que C11 la quitó <F id="04-especificacion-2011-wg14-c11-n1570" en="prólogo, ¶6" />. La sustituye `fgets`, a la que hay que decirle el tamaño.
 
-Aquí puedes probarlo sin peligro. El procesador del instrumento ejecuta `saluda` instrucción a instrucción, y el nombre lo escribes tú. Empieza por uno de 16 letras y ve añadiendo.
+Aquí puedes probarlo sin peligro. El procesador del instrumento ejecuta `saluda` instrucción a instrucción, y el nombre lo escribes tú. Empieza por uno de 16 letras y ve añadiendo. Un byte que no sea una letra se escribe `\x41`, con su número en hexadecimal. En el programa hay una función a la que nadie llama, y se puede volver a ella.
 
 <Instrumento id="ins-pila-paso-a-paso" escena="un-nombre-largo" />
 

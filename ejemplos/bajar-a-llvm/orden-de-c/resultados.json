@@ -1,0 +1,28 @@
+{
+  "id": "bajar-a-llvm/orden-de-c",
+  "huella": "788eabbb476d123dac48bc82ba4c0d313357dbe37654bef74177c44e429d06b9",
+  "huellas": {
+    "manifiesto": "b8b9fbc946c8ad175d8afe323c818e9c981dde2ebb7fcae4603fa204804444b0",
+    "archivos": [
+      {
+        "nombre": "orden.c",
+        "huella": "1326c434c5c37346e77439c1874e274111f8fd9ac3e7d5ddcf3ca4867c97dd84"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:51:15.352Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dos-compiladores",
+      "orden": "for cc in clang gcc; do\n  $cc -std=c23 -Wall -Wextra orden.c -o orden\n  echo \"$cc:\"\n  ./orden\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clang:\nizquierda\nderecha\ngcc:\nderecha\nizquierda\n",
+      "errores": ""
+    }
+  ]
+}

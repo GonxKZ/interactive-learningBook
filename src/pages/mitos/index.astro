@@ -8,6 +8,7 @@ import { nombrador } from '#ui/editorial/consultas.ts';
 import '#ui/editorial/mito.css';
 import Tira from '#ui/editorial/papel/Tira.astro';
 import '#ui/mitos/muro.css';
+import Ventana from '#ui/mitos/Ventana.astro';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 
 const libro = await abrirLibro();
@@ -38,6 +39,7 @@ const [primero] = mitos;
       <p class="portadilla__antes">
         Detrás hay un programa que la pone a prueba. Tú dices antes qué va a pasar, y la tira se rasga.
       </p>
+      <Ventana />
     </header>
     <mit-muro>
       <ol class="mit-muro">

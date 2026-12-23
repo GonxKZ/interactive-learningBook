@@ -5,6 +5,7 @@ import Documento from '#ui/armazon/Documento.astro';
 import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro, redDe } from '#ui/composicion/libro.ts';
 import Estratos from '#ui/glosario/Estratos.astro';
+import Muro from '#ui/glosario/Muro.astro';
 
 const { contenido } = await abrirLibro();
 const { terminos, plan } = contenido;
@@ -43,8 +44,9 @@ const porLetra = [...Map.groupBy(red.palabras, inicial)];
         volumen se explica.
       </p>
       <p class="portadilla__antes" data-solo-js>
-        Toca cualquiera y saldrá una lámina con las suyas.
+        En las páginas que siguen, toca cualquiera y saldrá una lámina con las suyas.
       </p>
+      <Muro red={red} plan={plan} />
     </header>
     <Estratos red={red} plan={plan} />
     <h2 class="glo-titulo" id="alfabetico">

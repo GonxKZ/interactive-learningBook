@@ -24,8 +24,13 @@ const PALANCAS_AL_PIE = 4;
 interface Props {
   readonly mirada: Mirada;
   readonly anterior: Estado | null;
+  /** Vacía, el circuito entero: así se enseña uno que a su vez está dentro de otra cosa. */
   readonly ruta: string;
   readonly modo: Modo;
+  /** Lo que dice la solapa. Por omisión, lo que es la caja. */
+  readonly rotulo?: { readonly nombre: string; readonly valor: string };
+  /** Sus entradas no son de nadie: vienen de fuera, y aquí solo se miran. */
+  readonly sinPalancas?: boolean;
   readonly pieza: Tocable;
   readonly planoDe: (tablero: Tablero, opciones: Opciones) => Plano;
   /** Mueve una entrada del circuito, o `null` si ahora no se puede. */
@@ -34,7 +39,9 @@ interface Props {
   readonly alAbrir: (ruta: string) => void;
 }
 
-export function Dentro({ mirada, anterior, ruta, modo, pieza, planoDe, poner, alCerrar, alAbrir }: Props) {
+export function Dentro(props: Props) {
+  const { mirada, anterior, ruta, modo, pieza, planoDe, poner, alCerrar, alAbrir } = props;
+  const { rotulo, sinPalancas = false } = props;
   const { estado } = mirada;
   const tablero = tableroEn(estado, ruta);
   if (tablero === null) return null;
@@ -43,14 +50,15 @@ export function Dentro({ mirada, anterior, ruta, modo, pieza, planoDe, poner, al
     const nodo = nodoEn(mirada, ruta, borne);
     return estado.tablero.entradas.find((entrada) => nodoEn(mirada, '', entrada) === nodo) ?? null;
   };
-  const conPalanca = modo === 'entera' ? tablero.entradas.filter((borne) => entradaDe(borne) !== null) : [];
+  const seMueve = modo === 'entera' && !sinPalancas;
+  const conPalanca = seMueve ? tablero.entradas.filter((borne) => entradaDe(borne) !== null) : [];
   const enBornes = new Set(conPalanca.map(entradaDe));
   const alPie =
-    modo === 'entera' && estado.tablero.entradas.length <= PALANCAS_AL_PIE
+    seMueve && estado.tablero.entradas.length <= PALANCAS_AL_PIE
       ? estado.tablero.entradas.filter((entrada) => !enBornes.has(entrada))
       : [];
   const plano = planoDe(tablero, { bordes: 'puertos', palancas: conPalanca });
-  const viva = examinar(estado, ruta);
+  const viva = rotulo ?? examinar(estado, ruta);
   const nombre = sinMarcas(viva?.nombre ?? ruta);
   const porLlegar = salidasPorLlegar(estado, ruta);
   const palanca = (puerto: Puerto, entrada: string, suelta = false): ReactNode => (

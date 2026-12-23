@@ -15,7 +15,7 @@ import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
 import { Dentro } from './Dentro.tsx';
 import { componer, idDeCable, PISTA } from './geometria.ts';
-import type { Opciones, Plano } from './geometria.ts';
+import type { Plano } from './geometria.ts';
 import { Hilos } from './Hilos.tsx';
 import { Lineas, useHojas } from './Hoja.tsx';
 import { medidasDe } from './medidas.ts';
@@ -23,6 +23,7 @@ import type { Medidas } from './medidas.ts';
 import { mirar } from './mirada.ts';
 import { Palanca } from './Palanca.tsx';
 import { Piezas } from './Piezas.tsx';
+import { planoDe } from './planos.ts';
 import { usePunteria } from './punteria.ts';
 import { hayTabla, Tabla } from './Tabla.tsx';
 
@@ -31,21 +32,8 @@ type Props = PropsDeVista<typeof mesaDePuertas>;
 /** Lo que se tarda en ver un paso antes de que llegue el siguiente. */
 const ENTRE_PASOS = 750;
 
-const planos = new WeakMap<Tablero, Map<string, Plano>>();
 /** Lo que se monta a la vista acaba siempre igual, y son pocos circuitos: se guardan por lo que llevan. */
 const montajes = new Map<string, Plano>();
-
-/** Tender los cables cuesta, y un tablero no cambia mientras no se construya nada en él. */
-function planoDe(tablero: Tablero, estado: Estado, opciones: Opciones): Plano {
-  const clave = JSON.stringify(opciones);
-  const suyos = planos.get(tablero) ?? new Map<string, Plano>();
-  planos.set(tablero, suyos);
-  const guardado = suyos.get(clave);
-  if (guardado !== undefined) return guardado;
-  const plano = componer(tablero, cajonDe(estado.cajas), opciones);
-  suyos.set(clave, plano);
-  return plano;
-}
 
 /**
  * El circuito como quedará al acabar lo que se está montando, para que nada se mueva mientras se monta. Lo que quita o

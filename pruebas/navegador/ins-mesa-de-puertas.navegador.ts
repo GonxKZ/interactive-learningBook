@@ -14,6 +14,10 @@ test.beforeAll(async () => {
   test.setTimeout(600_000);
   sitio = await servirMuestra('/src/ui/instrumentos/ins-mesa-de-puertas/Vista.muestra.astro');
 });
+/** Tras mover una palanca, el circuito tarda unos segundos en asentarse a la vista. */
+test.beforeEach(() => {
+  test.setTimeout(90_000);
+});
 test.afterAll(async () => {
   await sitio?.cerrar();
 });
@@ -95,7 +99,8 @@ test('una puerta se abre al lado, sin tapar la mesa, y sus transistores tienen s
   const lineas = await mesa.locator('.puertas__lineas path').getAttribute('d');
   expect(lineas).toMatch(/^M[\d.]+ [\d.]+L[\d.]+ [\d.]+M/u);
   await hoja(mesa).locator('[data-pieza="nand-2/p1"]').click();
-  await expect(mesa.locator('.ficha__nombre')).toHaveText('pMOS p1 de la NAND 2');
+  // La nota tiene sitio en tres partes de la página, y solo se ve en una.
+  await expect(mesa.locator('.ficha__nombre').first()).toHaveText('pMOS p1 de la NAND 2');
 });
 
 test('ningún paso enseña una puerta que se equivoca sin decir que aún no ha cambiado', async ({ page }) => {
@@ -118,8 +123,10 @@ test.describe('en un teléfono', () => {
   test('la hoja ocupa el dibujo, y desde ella se mueve la entrada y se ve la salida', async ({ page }) => {
     const mesa = await abrir(page, 'xor-con-cuatro', 390, 844);
     await mesa.locator('[data-caja="nand-1"]').tap();
-    const [suya, dibujo] = [await hoja(mesa).boundingBox(), await mesa.locator('.puertas').boundingBox()];
-    expect(suya?.width).toBeCloseTo(dibujo?.width ?? 0, 0);
+    const anchoDe = async (cual: Locator) => Math.round((await cual.boundingBox())?.width ?? 0);
+    const entero = await anchoDe(mesa.locator('.puertas'));
+    // La hoja sale creciendo.
+    await expect.poll(() => anchoDe(hoja(mesa))).toBe(entero);
     await palanca(hoja(mesa), 'a').tap();
     await palanca(hoja(mesa), 'b').tap();
     await expect(hoja(mesa).locator('.puertas__quien [data-valor]')).toHaveText('1 1 → 0', {

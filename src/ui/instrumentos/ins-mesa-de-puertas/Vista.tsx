@@ -82,12 +82,13 @@ function filaActual({ tablero, entradas }: Estado): number | null {
 
 /** Después de mover una palanca, el circuito sigue solo hasta quedarse quieto, y entonces se apunta lo que sale. */
 function useQueSiga({ estado, paso, irA }: Props): () => void {
-  const sigue = useRef(false);
+  /** El estado en el que se movió la palanca. El banco lo pinta otra vez antes de enseñar el siguiente. */
+  const desde = useRef<Estado | null>(null);
   useEffect(() => {
-    if (!sigue.current || irA === null) return undefined;
+    if (desde.current === null || irA === null) return undefined;
     const toca = mesaDePuertas.motor.siguiente(estado)?.tipo;
     if (toca !== 'paso' && toca !== 'apunta') {
-      sigue.current = false;
+      if (desde.current !== estado) desde.current = null;
       return undefined;
     }
     const espera = setTimeout(() => {
@@ -98,7 +99,7 @@ function useQueSiga({ estado, paso, irA }: Props): () => void {
     };
   }, [estado, paso, irA]);
   return () => {
-    sigue.current = true;
+    desde.current = estado;
   };
 }
 

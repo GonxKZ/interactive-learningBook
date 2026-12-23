@@ -59,7 +59,7 @@ const ecuacion: Ecuacion = {
   ejemplo: {
     valores: { C: 1000, B: 32, L: 100 },
     desarrollo: [
-      'En los 1000 ns que duran las cuentas, la memoria puede dar 32 000 bytes',
+      'En los 1000 ns que duran las cuentas, la memoria puede dar 32 000 bytes',
       'Las 100 líneas son 6400',
       'Caben cinco veces, y con cinco hilos las cuentas tardan lo mismo que los datos',
     ],

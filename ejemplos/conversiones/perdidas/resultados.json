@@ -1,0 +1,46 @@
+{
+  "id": "conversiones/perdidas",
+  "huella": "786406c62a4c448dbf8dcc7d280bdfc1c609f132a409107e58bb566ae59c60c6",
+  "huellas": {
+    "manifiesto": "23cececd5c0e2941112d3af45ece0cd2f3e8becc63a537c2a64c09558955914e",
+    "archivos": [
+      {
+        "nombre": "perdidas.cpp",
+        "huella": "88b03977e3728d05d13047bf34df0e3ff2cae1d6e2a1103f2d6177795847b6a5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:56:15.516Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra perdidas.cpp -o perdidas && ./perdidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "44 16777216 3 true 4294967294\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra perdidas.cpp -o perdidas && ./perdidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "44 16777216 3 true 4294967294\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "g++ -std=c++23 -Wconversion -Wsign-conversion -c perdidas.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "perdidas.cpp: In function ‘int main()’:\nperdidas.cpp:10:14: warning: conversion from ‘int’ to ‘char’ may change value [-Wconversion]\n   10 |     char c = n;\n      |              ^\nperdidas.cpp:11:15: warning: conversion from ‘long int’ to ‘float’ may change value [-Wconversion]\n   11 |     float f = largo;\n      |               ^~~~~\nperdidas.cpp:12:18: warning: conversion from ‘double’ to ‘int’ may change value [-Wfloat-conversion]\n   12 |     int entero = precio;\n      |                  ^~~~~~\nperdidas.cpp:14:18: warning: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Wsign-conversion]\n   14 |     unsigned u = deuda;\n      |                  ^~~~~\n"
+    }
+  ]
+}

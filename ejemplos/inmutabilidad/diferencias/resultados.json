@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/diferencias",
+  "huella": "6118fbce19277771a978f7615d84872dfe81f113a83e20cc76b2aba94db0e7c7",
+  "huellas": {
+    "manifiesto": "e72a7920e26b51997ca48d9eefd82ea9b6d380b6a8eb7f390c419dc31bbb20e9",
+    "archivos": [
+      {
+        "nombre": "diferencias.py",
+        "huella": "cfd7c1ed3da21b6882de7e58e0b21f26cb375c90a4e86f8ec4b1c7f3199011e3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:40:27.120Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 diferencias.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nuevas: 12.5 70000.5 70000.7\ncomparaciones: 73\n",
+      "errores": ""
+    }
+  ]
+}

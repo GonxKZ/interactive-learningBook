@@ -1,0 +1,29 @@
+{
+  "id": "bucle-del-juego/patrulla",
+  "huella": "1ab4263a2e9fae2c0dc4b5bb3a0919f88554bdd04919692875764c98d5600d25",
+  "huellas": {
+    "manifiesto": "6821ebc271e6069933c22d695b8da4fa1883e055ac675c513d366a7edea9ac47",
+    "archivos": [
+      {
+        "nombre": "patrulla.cpp",
+        "huella": "32861a041bcf245ff42132ab8c1022b7333d9123bdae3b615ed35e529cc96580"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:03:12.333Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror patrulla.cpp -o patrulla && ./patrulla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 2 3 2 1 0 1  la struct ocupa 8 bytes\n0 1 2 3 2 1 0 1  la corutina ha pedido 128 bytes\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "transacciones/intercalar",
+  "titulo": "Todas las maneras de mezclar dos transacciones",
+  "archivos": [
+    "todas.py",
+    "grafo.py",
+    "ciclos.py"
+  ],
+  "pasos": [
+    {
+      "id": "todas",
+      "titulo": "Los resultados de las setenta intercalaciones",
+      "orden": "python3 todas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "70 intercalaciones"
+        }
+      }
+    },
+    {
+      "id": "grafo-bien",
+      "titulo": "El grafo de una intercalación buena",
+      "orden": "python3 grafo.py \"r1(A) w1(A) r2(A) w2(A) r1(B) w1(B) r2(B) w2(B)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale como 1, 2"
+        }
+      }
+    },
+    {
+      "id": "grafo-mal",
+      "titulo": "El grafo de una intercalación mala",
+      "orden": "python3 grafo.py \"r1(A) w1(A) r2(A) w2(A) r2(B) w2(B) r1(B) w1(B)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ciclo"
+        }
+      }
+    },
+    {
+      "id": "ciclos",
+      "titulo": "Con ciclo y sin él",
+      "orden": "python3 ciclos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin ciclo, como en serie: 12"
+        }
+      }
+    },
+    {
+      "id": "grafo-ciegas",
+      "titulo": "Un ciclo que no hace daño",
+      "orden": "python3 grafo.py \"r1(A) w2(A) w1(A) w3(A)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ciclo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

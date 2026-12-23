@@ -1,0 +1,36 @@
+{
+  "id": "dificultar-el-ataque/bits",
+  "huella": "265a88e6c0310d3552d0f1218f149a8cf602ffa31ada4d895fbb70f698aebcf0",
+  "huellas": {
+    "manifiesto": "dae0a6831b1ef860eeac23c57afe95cddad301b82e9e3ec35d8e3be79734d837",
+    "archivos": [
+      {
+        "nombre": "bits.c",
+        "huella": "672d587ed25c87726646cabf87923b75d806792ea20f7899e14b04b7bd1059d1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:43:45.438Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.37
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra bits.c -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "global  00003ffffffff000  34 bits\nmalloc  00003ffffffff000  34 bits\nputs    00000fffffe00000  23 bits\npila    00000003fffffff0  30 bits\n",
+      "errores": ""
+    }
+  ]
+}

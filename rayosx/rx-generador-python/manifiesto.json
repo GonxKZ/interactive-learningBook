@@ -1,0 +1,6 @@
+{
+  "id": "rx-generador-python",
+  "titulo": "Un generador, en las instrucciones de CPython",
+  "archivo": "cuenta.py",
+  "capas": [{ "id": "bytecode", "genera": "bytecode-cpython" }]
+}

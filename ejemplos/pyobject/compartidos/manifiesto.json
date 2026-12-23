@@ -1,0 +1,21 @@
+{
+  "id": "pyobject/compartidos",
+  "titulo": "Textos que se comparten",
+  "archivos": [
+    "textos.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Comparar con is",
+      "orden": "python3 textos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a True\nñ True\n€ False"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

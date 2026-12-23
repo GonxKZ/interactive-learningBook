@@ -1,0 +1,57 @@
+{
+  "id": "tipos-con-significado/mover",
+  "huella": "28863ba95b352fdd274cd32f0461c658fc512a6c81a3f106af62dcc2258d5d8b",
+  "huellas": {
+    "manifiesto": "0e9cb75e72834f8783469e5b66dd95618ca5433b5608c6d59bc50474544fb8ad",
+    "archivos": [
+      {
+        "nombre": "mover.cpp",
+        "huella": "811b391d968f823dca2ccffdce1e06b8773ec2248d9c67b6f0a03d6c0a5947b9"
+      },
+      {
+        "nombre": "unidades.h",
+        "huella": "72663c674f4528b2678f85101bb278ef9423be4c1f2ae0ed43f347875d497ec0"
+      },
+      {
+        "nombre": "con-unidades.cpp",
+        "huella": "dd0a6379ca045a8d628f7571fd4c81506670b4170369ecbcf792b74fa1f26dec"
+      },
+      {
+        "nombre": "arreglado.cpp",
+        "huella": "1bfb895d87d27aa99385afb7ea55b55e56ea7062c20ff747092879c1d0ccc74e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:53:21.219Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "numeros",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al cabo de un segundo está en 30\nal cabo de un segundo está en 30\n",
+      "errores": ""
+    },
+    {
+      "id": "unidades",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-unidades.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con-unidades.cpp: In function ‘void mover(Particula&, Segundos)’:\ncon-unidades.cpp:12:15: error: no match for ‘operator+’ (operand types are ‘Metros’ and ‘MetrosPorSegundo’)\n   12 |     p.x = p.x + p.v;\n      |           ~~~ ^ ~~~\n      |             |     |\n      |             |     MetrosPorSegundo\n      |             Metros\ncon-unidades.cpp:12:15: note: there is 1 candidate\n   12 |     p.x = p.x + p.v;\n      |           ~~~~^~~~~\nIn file included from con-unidades.cpp:1:\nunidades.h:5:15: note: candidate 1: ‘Metros operator+(Metros, Metros)’\n    5 | inline Metros operator+(Metros a, Metros b) { return {a.valor + b.valor}; }\n      |               ^~~~~~~~\nunidades.h:5:42: note: no known conversion for argument 2 from ‘MetrosPorSegundo’ to ‘Metros’\n    5 | inline Metros operator+(Metros a, Metros b) { return {a.valor + b.valor}; }\n      |                                   ~~~~~~~^\n"
+    },
+    {
+      "id": "arreglado",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra arreglado.cpp -o arreglado && ./arreglado; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al cabo de un segundo está en 3\nal cabo de un segundo está en 3\n",
+      "errores": ""
+    }
+  ]
+}

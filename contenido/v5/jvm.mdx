@@ -162,23 +162,31 @@ Desde entonces le ayuda el compilador. En cada sitio al que se puede saltar deja
 
 `offset_delta = 13` dice para qué byte es. `append` quiere decir que las variables son las del principio y una más, y `locals = [ int ]`, que esa es un `int`. De la pila no dice nada porque está vacía.
 
-La nota la ha escrito el mismo compilador del que no nos fiamos, y no importa. El verificador no se la cree, la usa para comparar. Cada vez que un camino llega al 13, mira si lo que trae es lo que pone en la nota, y si no lo es rechaza la clase. Una nota falsa solo consigue que no se ejecute el programa. Lo que se gana es que basta con pasar una vez por cada instrucción, por muchos bucles que haya.
+La nota la ha escrito el mismo compilador del que no nos fiamos, y no importa. El verificador no se la cree, la usa para comparar. Cada vez que un camino llega al 13, mira si lo que trae cabe en lo que pone la nota, y si no cabe rechaza la clase. Desde ahí sigue con lo de la nota y se olvida de lo que traía. Una nota falsa solo consigue que no se ejecute el programa. Lo que se gana es que basta con pasar una vez por cada instrucción, por muchos bucles que haya.
+
+Caber no es ser igual. Este método da vueltas:
+
+<Codigo ejemplo="jvm/suma" archivo="Vuelta.java" region="suma" />
+
+<Salida ejemplo="jvm/suma" paso="vuelta" />
+
+La nota es para el byte 0, donde empieza el bucle, y `same` dice que las variables son las del principio, `a` y `b`. De la 2, que es `c`, no dice nada. La primera vez que se pasa por ahí todavía está vacía, y al volver desde el 8 ya tiene un `int`. Los dos caminos valen, porque la nota no promete nada de ella. Y como a partir de la nota no se cuenta con `c`, una instrucción que la leyera en el byte 0 haría que la clase se rechazara.
 
 <Codigo ejemplo="jvm/suma" archivo="verifica.py" region="comprueba" />
 
-Con estas funciones y los casos de antes, el verificador pequeño dice lo mismo que HotSpot del `pop`. También rechaza que un número se cargue como si fuera un objeto y que se salte adonde no hay nota:
+Con estas funciones y los casos de antes, el verificador pequeño acepta los dos métodos y dice lo mismo que HotSpot del `pop`. También rechaza que un número se cargue como si fuera un objeto y que se salte adonde no hay nota:
 
 <Salida ejemplo="jvm/suma" paso="mira-tipo" />
 
 <Salida ejemplo="jvm/suma" paso="mira-salto" />
 
-Tres casos son pocos para fiarse de él. He estropeado `Suma.class` 4000 veces al azar, tocando hasta cuatro bytes de `suma` cada vez, y se los he dado a los dos:
+Con tan pocos casos no hay que fiarse. He estropeado las dos clases al azar, 4000 veces en total. Cada vez he cambiado hasta cuatro bytes de las instrucciones, y algunas, también la pila o las variables que pide el método. Esto han dicho los dos:
 
 <Salida ejemplo="jvm/suma" paso="compara" />
 
 El de HotSpot conoce unas doscientas instrucciones, clases, interfaces y objetos a medio construir. Sus reglas ocupan casi 150 páginas de la especificación, y están escritas en <C id="logica-flujos-y-actores">Prolog</C>, con el inglés al lado como explicación <F id="09-2026-jvms27" en="§4.10.1, pp. 200 a 347" />.
 
-En esos 402 que valen hay programas que no hacen lo que hacía `suma`. Si cambio el 10 de la comparación por un 20, el verificador no tiene nada que decir, y el programa escribe esto:
+En los 257 que valen hay programas que no hacen lo que hacía `suma`. Si cambio el 10 de la comparación por un 20, el verificador no tiene nada que decir, y el programa escribe esto:
 
 <Salida ejemplo="jvm/suma" paso="veinte" />
 
@@ -342,7 +350,7 @@ En los comentarios de `javap` se ve lo que dice la tabla de constantes en cada c
 
 `invokestatic` queda decidida al resolver el nombre. En `invokevirtual`, resolver solo dice qué método se pide, y falta mirar en cada llamada de qué clase es el objeto, porque una `Hija` puede haber escrito el suyo. <Epi c="implementacion">HotSpot guarda en cada clase una tabla con sus métodos virtuales, y todas las clases de una familia ponen el mismo método en el mismo sitio, así que basta con ir a esa casilla.</Epi> Las <C id="herencia-y-despacho">funciones virtuales de C++</C> se suelen hacer así.
 
-Con una interfaz eso no vale. `List` la tienen clases que no son familia, y `add` puede estar en una casilla distinta en cada una. HotSpot tiene que buscar primero la parte de la tabla que corresponde a `List`. Por eso `invokeinterface` es otra instrucción, y no un caso más de la anterior.
+Con una interfaz eso no vale. `List` la tienen clases que no son familia, y `add` puede estar en una casilla distinta en cada una. <Epi c="implementacion">HotSpot tiene que buscar primero la parte de la tabla que corresponde a `List`.</Epi> Para pedir así está `invokeinterface`.
 
 `invokespecial` está para cuando mirar el objeto sería un error. Si un método llama a `super.toString()` y se buscara el de la clase del objeto, se encontraría a sí mismo, y no acabaría nunca.
 
@@ -372,7 +380,7 @@ El montón está casi vacío y se ha acabado la memoria. Seis mil y pico clases 
 
 <Salida ejemplo="jvm/metaespacio" paso="suelta" />
 
-Una clase no se puede soltar sola. Se van todas las de un cargador a la vez, cuando el recolector puede llevarse el cargador <F id="09-2026-jls27" en="§12.7, p. 460" />, y con ellas se devuelven sus bloques <F id="09-2014-jep-122-remove-permgen" en="«Description»" />. Para eso nadie puede tener una referencia al cargador, ni a sus clases, ni a un objeto de ellas. En un servidor que vuelve a cargar una aplicación sin apagarse, un solo objeto de la versión vieja que alguien haya dejado en una lista mantiene viva la versión entera.
+Una clase cargada así no se puede soltar sola. Se van todas las de un cargador a la vez, cuando el recolector puede llevarse el cargador <F id="09-2026-jls27" en="§12.7, p. 460" />, y con ellas se devuelven sus bloques <F id="09-2014-jep-122-remove-permgen" en="«Description»" />. Para eso nadie puede tener una referencia al cargador, ni a sus clases, ni a un objeto de ellas. (Hay unas clases especiales, las ocultas, que la biblioteca fabrica al vuelo y que sí se pueden ir por su cuenta.) En un servidor que vuelve a cargar una aplicación sin apagarse, un solo objeto de la versión vieja que alguien haya dejado en una lista mantiene viva la versión entera.
 
 ## Lo que ocurre antes de `main`
 

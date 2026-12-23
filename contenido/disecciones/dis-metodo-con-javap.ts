@@ -182,7 +182,8 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'De qué línea del programa sale cada grupo de instrucciones.',
       porQue: 'Con ella una excepción puede decir en qué línea ha ocurrido.',
-      sinElla: 'El programa funcionaría igual, y en los errores pondría «Unknown Source» donde va la línea.',
+      sinElla:
+        'El programa funcionaría igual, y los errores dirían en qué archivo han ocurrido y no en qué línea.',
       cita: { recurso: JVMS, lugar: '§4.7.12' },
     },
     {

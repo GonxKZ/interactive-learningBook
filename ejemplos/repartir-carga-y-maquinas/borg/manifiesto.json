@@ -1,0 +1,67 @@
+{
+  "id": "repartir-carga-y-maquinas/borg",
+  "titulo": "Tareas y máquinas",
+  "archivos": [
+    "colocar.py",
+    "deprisa.py",
+    "reserva.py"
+  ],
+  "pasos": [
+    {
+      "id": "grandes",
+      "titulo": "Lo que queda sitio para poner después",
+      "orden": "python3 colocar.py grandes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "apretando          2200                 97"
+        }
+      }
+    },
+    {
+      "id": "celdas",
+      "titulo": "Las máquinas que hacen falta",
+      "orden": "python3 colocar.py celdas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "apretando, y en potencias de dos    75   +36 %"
+        }
+      }
+    },
+    {
+      "id": "deprisa",
+      "titulo": "Las cuentas que se ahorran",
+      "orden": "python3 -B deprisa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una vez por clase, guardándolo                 6 994               35"
+        }
+      }
+    },
+    {
+      "id": "historia",
+      "titulo": "Una hora de una tarea que pide de más",
+      "orden": "python3 reserva.py historia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40     24    20.1           24.0            8 tareas"
+        }
+      }
+    },
+    {
+      "id": "pico",
+      "titulo": "Cuando gastan más de lo que hay",
+      "orden": "python3 reserva.py pico",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "servicio 20, lote 1 4, lote 2 4, lote 3 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

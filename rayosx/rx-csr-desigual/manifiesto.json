@@ -1,0 +1,16 @@
+{
+  "id": "rx-csr-desigual",
+  "titulo": "El bucle de una fila, en PTX y en SASS",
+  "archivo": "csr.cu",
+  "region": "fila",
+  "capas": [
+    {
+      "id": "ptx",
+      "genera": "ptx"
+    },
+    {
+      "id": "sass",
+      "genera": "sass"
+    }
+  ]
+}

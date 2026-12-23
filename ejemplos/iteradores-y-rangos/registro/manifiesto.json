@@ -1,0 +1,32 @@
+{
+  "id": "iteradores-y-rangos/registro",
+  "titulo": "Las páginas que fallan",
+  "determinista": true,
+  "archivos": [
+    "registro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "registro",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra registro.cpp -o registro && ./registro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[\"/favicon.ico\", \"/buscar\", \"/favicon.ico\"]\n{\"/buscar\": 1, \"/favicon.ico\": 2}"
+        }
+      }
+    },
+    {
+      "id": "registro-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra registro.cpp -o registro && ./registro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[\"/favicon.ico\", \"/buscar\", \"/favicon.ico\"]\n{\"/buscar\": 1, \"/favicon.ico\": 2}"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "corutinas-en-cpp/mezclar",
+  "titulo": "Dos listas ordenadas en una",
+  "archivos": [
+    "generador.hpp",
+    "mezclar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "De tres en tres y de cinco en cinco",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 5 6 9 10 12 15 20"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

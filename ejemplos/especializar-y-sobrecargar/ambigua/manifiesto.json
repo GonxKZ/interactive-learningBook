@@ -1,0 +1,44 @@
+{
+  "id": "especializar-y-sobrecargar/ambigua",
+  "titulo": "Dos conversiones, una en cada sentido",
+  "determinista": true,
+  "archivos": [
+    "dinero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dinero",
+      "titulo": "Una cantidad y un cero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c dinero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "ambiguous overload for ‘operator==’"
+      }
+    },
+    {
+      "id": "dinero-clang",
+      "titulo": "Una cantidad y un cero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c dinero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of overloaded operator '==' is ambiguous"
+      }
+    },
+    {
+      "id": "arreglo",
+      "titulo": "Con `explicit`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DARREGLO dinero.cpp -o dinero && ./dinero",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "arreglo-clang",
+      "titulo": "Con `explicit`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DARREGLO dinero.cpp -o dinero && ./dinero",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

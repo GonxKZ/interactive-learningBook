@@ -455,12 +455,16 @@
 
   /* — Con la letra al doble en un teléfono —————————————————————————————————————————— */
 
-  @container vista (max-width: 13.5rem) {
+  @container vista (max-width: 11rem) {
     .arena {
       --rotulo: 1.875rem;
       --por-fila: 4;
       gap: 0.25rem;
       font-size: 0.625rem;
+    }
+
+    .banco__historias[data-dos] .arena:not([data-en-papel]) {
+      grid-template-rows: auto auto minmax(56px, 1fr);
     }
 
     .arena__medida {
@@ -527,7 +531,7 @@
 
   /* — Y si además se comparan dos historias, los rótulos de la tira ocupan más renglones y tienen que caber ———————— */
 
-  @container vista (max-width: 13.5rem) {
+  @container vista (max-width: 11rem) {
     .banco__historias[data-dos] .arena {
       block-size: calc(min(var(--alto-de-dibujo), 36rem) - 2.5rem);
     }

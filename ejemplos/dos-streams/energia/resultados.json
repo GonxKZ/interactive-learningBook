@@ -1,0 +1,49 @@
+{
+  "id": "dos-streams/energia",
+  "huella": "52d26d33d42e09ddb8c70a4b3147f529f9f2f603dc5a7607db999d4e50971c37",
+  "huellas": {
+    "manifiesto": "12172a3680df7167e954b034d2d92de50b375427545535b482f347f597de94b5",
+    "archivos": [
+      {
+        "nombre": "Energia.java",
+        "huella": "88cf155ebf980e301d73ba899e06dbcca58e4d342359d3ce03c2d2b4f308641a"
+      },
+      {
+        "nombre": "Parejas.java",
+        "huella": "d75e73b67c9c79455d2dfafadc20b84ef3475013408273ef965e0a95cda4ea05"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:10:28.407Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.97
+  },
+  "pasos": [
+    {
+      "id": "energia",
+      "orden": "javac Energia.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Energia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1024 partículas\nbucle      9362.074656415889  32 bytes\ntubería    9362.074656415869  288 bytes\nrepartida  9362.074656415869  4192 bytes\nsin redondear  9362.074656415869\n1048576 partículas\nbucle      2.693958031345984E8  0 bytes\ntubería    2.6939580313459665E8  288 bytes\nrepartida  2.6939580313459665E8  4192 bytes\nsin redondear  2.6939580313459665E8\n",
+      "errores": ""
+    },
+    {
+      "id": "parejas",
+      "orden": "javac Parejas.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Parejas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "energía de los empujes: 16804.70311454905\n16 trozos de 64 partículas\nparejas de cada uno: [63456, 59360, 55264, 51168, 47072, 42976, 38880, 34784, 30688, 26592, 22496, 18400, 14304, 10208, 6112, 2016]\n",
+      "errores": ""
+    }
+  ]
+}

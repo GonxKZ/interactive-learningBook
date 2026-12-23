@@ -1,0 +1,29 @@
+{
+  "id": "comportamiento-indefinido/signo",
+  "huella": "1cb4670e94706290c8da8a5b4764a1f17c2a2f5753be67d1c3d6a60b0a467fbe",
+  "huellas": {
+    "manifiesto": "beafb7cfc099d9ca6190a2e04e99d673a3a0f2ba840f53bff422cd81979e5fc8",
+    "archivos": [
+      {
+        "nombre": "signo.c",
+        "huella": "da8696a9e3534063d10ffe38e8814c1c0e4af648c8f8046565c30ca9f2d6c2e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:31:59.514Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dos-maquinas",
+      "orden": "for maquina in x86_64-linux-gnu aarch64-linux-gnu; do\n  clang --target=$maquina -std=c23 -O2 -S signo.c -o - | grep '\\.asciz.*char' | sed \"s/.*asciz/$maquina/\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86_64-linux-gnu\t\"char lleva signo\"\naarch64-linux-gnu\t\"char no lleva signo\"\n",
+      "errores": ""
+    }
+  ]
+}

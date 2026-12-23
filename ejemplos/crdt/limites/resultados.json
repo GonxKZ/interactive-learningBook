@@ -1,0 +1,41 @@
+{
+  "id": "crdt/limites",
+  "huella": "c57c56bb1a7e8ff9799b025dfc95f1420e77be14dc2018051e10a9dfa4f0ea88",
+  "huellas": {
+    "manifiesto": "4cbf473bdb6c056ff4695b8f29ea1f4b51e164c8b6627494f01979d6144c5b1d",
+    "archivos": [
+      {
+        "nombre": "invariantes.py",
+        "huella": "fe2a60fe6e7d44d66a7cd812752a476a4db6493e3cbb08dac3b1a143f46caf55"
+      },
+      {
+        "nombre": "calm.py",
+        "huella": "db42b827ec0b8dd413d734a34a4e76c4721d36ddb07cf235b6b8eb60e6e0d7fd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:31:34.890Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "invariantes",
+      "orden": "python3 invariantes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mil euros en tres copias, y compras de 1 a 20\ncompras   sin preguntar, queda   con reserva, queda   preguntas\n     60                    324                  324           0\n     90                     27                   27           2\n    120                    -35                    1          34\n    200                    -28                    0         111\nen el móvil:    {'viajes': 'fotos', 'fotos': 'notas'}\nen el portátil: {'viajes': 'notas', 'fotos': 'viajes'}\njuntas:         {'viajes': 'fotos', 'fotos': 'viajes'}\n¿da vueltas el móvil? no\n¿da vueltas el portátil? no\n¿da vueltas las dos juntas? sí\n",
+      "errores": ""
+    },
+    {
+      "id": "calm",
+      "orden": "python3 calm.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "seis avisos, 720 órdenes\npagados    se desdice en 0\nsin_pagar  se desdice en 630\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "corutinas-en-cpp/estandar",
+  "titulo": "El generador de la biblioteca",
+  "archivos": [
+    "fichas.cpp",
+    "arbol.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra fichas.cpp -o fichas && ./fichas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[sea] [total] [=] [12]"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fichas.cpp -o fichas && ./fichas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[sea] [total] [=] [12]"
+        }
+      }
+    },
+    {
+      "id": "arbol",
+      "titulo": "Recorrer un árbol",
+      "orden": "g++ -std=c++23 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 + iva * 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

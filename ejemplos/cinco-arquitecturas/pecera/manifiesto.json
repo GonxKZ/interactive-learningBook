@@ -13,14 +13,19 @@
     "vecinas.hpp",
     "vecinas.cpp",
     "programas.hpp",
-    "pecera.cpp"
+    "pecera.cpp",
+    "cuentas.cpp",
+    "cuentas.sh",
+    "olvidos.sh"
   ],
   "pasos": [
     {
       "id": "compilar",
       "titulo": "Compilar los seis programas sin un solo aviso",
       "orden": "gcc -std=c23 -O2 -Wall -Wextra -Werror -ffp-contract=off -c tabla.c && g++ -std=c++23 -O2 -Wall -Wextra -Werror -ffp-contract=off pecera.cpp vecinas.cpp objetos.cpp variante.cpp campos.cpp ecs.cpp mezcla.cpp tabla.o -o pecera",
-      "espera": { "clase": "exito" }
+      "espera": {
+        "clase": "exito"
+      }
     },
     {
       "id": "solo-chispas",
@@ -28,7 +33,9 @@
       "orden": "for p in objetos tabla variante campos ecs mezcla; do ./pecera $p 4096 100 2026 1 | sha256sum; done | uniq -c",
       "espera": {
         "clase": "exito",
-        "salida": { "patron": "^ +6 a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472" }
+        "salida": {
+          "patron": "^ +6 a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
       }
     },
     {
@@ -37,7 +44,9 @@
       "orden": "for p in objetos tabla variante campos ecs mezcla; do ./pecera $p 200 20 2026 3 | sha256sum; done | uniq -c",
       "espera": {
         "clase": "exito",
-        "salida": { "patron": "^ +6 f76c99d074043a3cda03e6befadf7b290055e0b1cea53d31fe9ea2f4fa818505" }
+        "salida": {
+          "patron": "^ +6 f76c99d074043a3cda03e6befadf7b290055e0b1cea53d31fe9ea2f4fa818505"
+        }
       }
     },
     {
@@ -46,7 +55,20 @@
       "orden": "for p in objetos mezcla; do ./pecera $p 200 20 2026 3 barajados | sha256sum; done | uniq -c",
       "espera": {
         "clase": "exito",
-        "salida": { "patron": "^ +2 f76c99d074043a3cda03e6befadf7b290055e0b1cea53d31fe9ea2f4fa818505" }
+        "salida": {
+          "patron": "^ +2 f76c99d074043a3cda03e6befadf7b290055e0b1cea53d31fe9ea2f4fa818505"
+        }
+      }
+    },
+    {
+      "id": "fundidas",
+      "titulo": "Los objetos y la tabla, con las sumas y los productos juntos o por separado",
+      "orden": "for juntas in off fast; do o=\"-O2 -march=x86-64-v3 -ffp-contract=$juntas\"; gcc -std=c23 $o -c tabla.c && g++ -std=c++23 $o pecera.cpp vecinas.cpp objetos.cpp variante.cpp campos.cpp ecs.cpp mezcla.cpp tabla.o -o fundidas && for p in objetos tabla; do echo \"$juntas $p $(./fundidas $p 200 20 2026 3 | sha256sum | cut -c1-16)\"; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "off tabla f76c99d074043a3c"
+        }
       }
     },
     {
@@ -55,7 +77,31 @@
       "orden": "gcc -std=c23 -O2 -Wall -Wextra -Werror -ffp-contract=off -DCON_BRASA=1 -DBYTES_FRIOS=32 -c tabla.c && g++ -std=c++23 -O2 -Wall -Wextra -Werror -ffp-contract=off -DCON_BRASA=1 -DBYTES_FRIOS=32 pecera.cpp vecinas.cpp objetos.cpp variante.cpp campos.cpp ecs.cpp mezcla.cpp tabla.o -o con-brasa && for p in objetos tabla variante campos ecs mezcla; do ./con-brasa $p 200 20 2026 4 | sha256sum; done | uniq -c",
       "espera": {
         "clase": "exito",
-        "salida": { "patron": "^ +6 11c3705cf3944a82e2ed6b17f4da39f1427ea65cacc542c1190f536778e27b91" }
+        "salida": {
+          "patron": "^ +6 11c3705cf3944a82e2ed6b17f4da39f1427ea65cacc542c1190f536778e27b91"
+        }
+      }
+    },
+    {
+      "id": "cuentas",
+      "titulo": "Lo que pide y lo que toca cada uno",
+      "orden": "bash cuentas.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un array por campo          33"
+        }
+      }
+    },
+    {
+      "id": "olvidos",
+      "titulo": "Quitar, uno a uno, cada trozo de la cuarta clase",
+      "orden": "bash olvidos.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "variante  crearla                     compila"
+        }
       }
     }
   ],

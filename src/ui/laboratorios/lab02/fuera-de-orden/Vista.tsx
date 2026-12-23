@@ -20,7 +20,9 @@ import { ajustes } from './ajustes.ts';
 import {
   bancosUsados,
   cabenDentro,
+  cabenEnPuerto,
   CARRIL,
+  columnasDePuertos,
   enElBufer,
   escrito,
   estaLista,
@@ -53,8 +55,7 @@ const TIRADA: Readonly<Record<Salida['como'], boolean>> = {
 };
 
 function LoQueHaSalido({ estado, pieza }: Suyo) {
-  const { ciclo, cuentas, errores, parada, salidas } = estado;
-  const [error] = errores;
+  const { ciclo, cuentas, salidas } = estado;
   return (
     <div className="orden-salidas">
       <b {...pieza('cuentas')}>{ciclo === 0 ? 'Sin empezar' : contar(ciclo, 'ciclo', 'ciclos')}</b>
@@ -62,17 +63,6 @@ function LoQueHaSalido({ estado, pieza }: Suyo) {
         {contar(cuentas.retiradas, 'retirada', 'retiradas')}
         {cuentas.tiradas > 0 && `, ${contar(cuentas.tiradas, 'tirada', 'tiradas')}`}
       </span>
-      {error === undefined ? (
-        parada !== null && (
-          <span className="orden-aviso" data-fallo={siEs(parada.causa !== 'fin')}>
-            {contarParada(parada)}
-          </span>
-        )
-      ) : (
-        <span className="orden-aviso" data-fallo="">
-          Línea {error.linea}: {error.mensaje}
-        </span>
-      )}
       <div className="orden-cinta banco__desliza">
         {salidas.toReversed().map((una) => (
           <span
@@ -142,9 +132,11 @@ function Puertos({ estado, pieza }: Suyo) {
           >
             <span>{nombre}</span>
             <span className="orden-dentro">
-              {dentro.map(({ id }) => (
-                <Numero key={id} id={id} />
-              ))}
+              {dentro.length > cabenEnPuerto(configuracion, nombre) ? (
+                <b>×{dentro.length}</b>
+              ) : (
+                dentro.map(({ id }) => <Numero key={id} id={id} />)
+              )}
               {cerrado !== undefined && (
                 <small>
                   <i className="orden-de-largo">hasta </i>
@@ -204,6 +196,17 @@ function Instruccion({ estado, una, pieza }: Suyo & { readonly una: EnVuelo }) {
   );
 }
 
+/** Por qué ya no hay nadie dentro. Va en el sitio que han dejado. */
+function PorQueSePara({ errores: [error], parada }: Props['estado']) {
+  if (error !== undefined)
+    return (
+      <p className="orden-aviso">
+        Línea {error.linea}: {error.mensaje}
+      </p>
+    );
+  return parada === null ? null : <p className="orden-aviso">{contarParada(parada)}</p>;
+}
+
 function Carrera({ estado, pieza, relacion }: Suyo & Pick<Props, 'relacion'>) {
   const { enVuelo, configuracion } = estado;
   const conSitio = new Set(enElBufer(estado).map(({ id }) => id));
@@ -251,6 +254,7 @@ function Carrera({ estado, pieza, relacion }: Suyo & Pick<Props, 'relacion'>) {
             ))}
           </svg>
         </div>
+        <PorQueSePara {...estado} />
       </div>
     </>
   );
@@ -367,11 +371,13 @@ function Memoria({ estado: { memoria, palabras }, pieza }: Suyo) {
 }
 
 function Vista({ estado, paso, pieza, relacion }: Props) {
+  const columnas = columnasDePuertos(estado.configuracion);
   const medidas: Medidas = {
     '--este-paso': paso,
     '--caben': cabenDentro(estado),
     '--nombres': estado.registros.length,
-    '--puertos': Math.ceil(estado.configuracion.puertos.length / 6),
+    '--columnas': columnas,
+    '--puertos': Math.ceil(estado.configuracion.puertos.length / columnas),
   };
   return (
     <div className="orden banco__desliza" style={medidas}>

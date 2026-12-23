@@ -9,6 +9,8 @@ import { motorDeNucleo } from '#dominio/laboratorios/lab02/fuera-de-orden/motor.
 import type { EnVuelo, EstadoDeNucleo } from '#dominio/laboratorios/lab02/fuera-de-orden/tipos.ts';
 import {
   cabenDentro,
+  cabenEnPuerto,
+  columnasDePuertos,
   estaLista,
   hechoDe,
   hilo,
@@ -40,6 +42,22 @@ function laDe({ enVuelo }: EstadoDeNucleo, id: number): EnVuelo {
   if (una === undefined) throw new Error(`La ${String(id)} no está dentro`);
   return una;
 }
+
+describe('los puertos', () => {
+  it('los de un núcleo pequeño van de dos en dos, y al lado de un nombre largo cabe un número', () => {
+    const { configuracion } = laQueSeAdelanta;
+    expect(columnasDePuertos(configuracion)).toBe(2);
+    expect(['Memoria', 'Coma flotante'].map((nombre) => cabenEnPuerto(configuracion, nombre))).toEqual([
+      3, 1,
+    ]);
+  });
+
+  it('los doce de un Zen 4 van de cuatro en cuatro, y en cada uno cabe un número', () => {
+    const { configuracion } = enUnZen4;
+    expect(columnasDePuertos(configuracion)).toBe(4);
+    expect(cabenEnPuerto(configuracion, 'FP0')).toBe(1);
+  });
+});
 
 describe('el texto de una instrucción', () => {
   it('no pierde una letra, y cada registro es su operando', () => {

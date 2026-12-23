@@ -11,10 +11,10 @@ A la izquierda de cada renglón está el sitio que esa instrucción tiene guarda
 - **Los sitios** (`bufer`, `rob-7`) y las tiras (`inst-7`). La tira lleva su texto, y los registros del texto son las piezas que se tocan: `inst-7/destino`, `inst-7/a` e `inst-7/b`. Debajo de cada nombre va el registro físico que le ha tocado, calado si aún no tiene valor y relleno si lo tiene.
 - **El hilo** que va por el margen une a la que espera con la que tiene que darle algo.
 - **Las estaciones** (`estaciones`) y la entrada (`frente`). Arriba, cuántas esperan y cuántas entran. Lo que está lleno y no deja entrar a nadie se marca.
-- **Los puertos** (`puerto-0`…). Una casilla por puerto con las que están trabajando dentro. Uno que no admite otra dice hasta cuándo.
+- **Los puertos** (`puerto-0`…). Una casilla por puerto con las que están trabajando dentro. Si no caben sus números, dice cuántas son. Uno que no admite otra dice hasta cuándo.
 - **Los nombres** (`mapa-x-5`) y sus registros (`fis-x-32`). Cada nombre enseña todos los valores que tiene a la vez. El que leerá la siguiente va el primero, y detrás quedan los que se guardan por si hay que volver atrás.
 - **La cola** (`cola-2`), **la caché** (`linea-80`) y **la memoria** (`mem-2000`), al pie. Una línea que trajo una instrucción tirada se queda, y lo dice.
-- **La cinta** (`salida`). Un sello por cada una que ha salido. Las tiradas van tachadas.
+- **La cinta** (`salida`). Un sello por cada una que ha salido. Las tiradas van tachadas. Cuando el programa acaba o se detiene ya no queda nadie en la lista, y el motivo se escribe ahí.
 
 ## Lo que se mueve
 
@@ -22,7 +22,7 @@ El valor que acaba de salir va de la que lo calculó a su registro físico y a t
 
 ## Medidas
 
-El dibujo mide siempre lo mismo mientras avanza la historia. La lista tiene sitio para todas las que caben en el búfer, o para las del programa si no vuelve atrás. Las que no caben en la página se alcanzan deslizando la lista. Por encima de 25 rem los registros y la memoria van a la derecha.
+El dibujo mide siempre lo mismo mientras avanza la historia. La lista tiene sitio para todas las que caben en el búfer, o para las del programa si no vuelve atrás. Las que no caben en la página se alcanzan deslizando la lista. Por encima de 25 rem los registros y la memoria van a la derecha. No hay letra de menos de 11 px.
 
 ## Las cuentas
 

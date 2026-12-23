@@ -14,6 +14,7 @@ import {
 } from '#dominio/laboratorios/lab02/fuera-de-orden/nucleo.ts';
 import { nombreDeFisico, nombreDeRegistro } from '#dominio/laboratorios/lab02/fuera-de-orden/relato.ts';
 import type {
+  ConfiguracionDeNucleo,
   EnVuelo,
   EstadoDeNucleo,
   Fase,
@@ -59,6 +60,15 @@ export function hechoDe({ empieza, acaba }: EnVuelo, ciclo: number): number {
 /** Tiene todos sus datos y todavía no ha empezado. */
 export const estaLista = (una: EnVuelo, { fisicos }: EstadoDeNucleo): boolean =>
   una.fase === 'esperando' && pendientesDe(una, fisicos).length === 0;
+
+// — Los puertos ————————————————————————————————————————————————————————————————————————————
+
+/** Los de un núcleo pequeño van de dos en dos, con su nombre entero al lado de lo que hacen. */
+export const columnasDePuertos = ({ puertos }: ConfiguracionDeNucleo): number => (puertos.length > 6 ? 4 : 2);
+
+/** Cuántos números caben al lado del nombre de un puerto. Si trabajan más, se dice cuántas son. */
+export const cabenEnPuerto = (configuracion: ConfiguracionDeNucleo, nombre: string): number =>
+  columnasDePuertos(configuracion) === 2 && nombre.length < 10 ? 3 : 1;
 
 // — El texto de una instrucción, con sus operandos ——————————————————————————————————————————
 

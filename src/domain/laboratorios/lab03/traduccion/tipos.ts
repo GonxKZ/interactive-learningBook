@@ -1,4 +1,5 @@
 /** Datos de la mesa de traducción de direcciones. Las direcciones y las líneas de las tablas son `bigint`. */
+import { REGLAS_HABITUALES } from './arquitecturas.ts';
 import type {
   Acceso,
   BitsDePagina,
@@ -326,7 +327,7 @@ type Ocurrido =
       readonly linea: (DeLinea & { readonly nombre: string }) | null;
       readonly recibe: string;
       readonly olvida: boolean;
-      /** Lo ha prohibido la TLB con un permiso viejo: las tablas ya dejan hacerlo. */
+      /** Lo ha prohibido un permiso viejo, recordado en la TLB o en una línea intermedia: las tablas ya dejan. */
       readonly yaSePermite: boolean;
     }
   | {
@@ -424,7 +425,7 @@ export function configurar(
 ): ConfiguracionDeTraduccion {
   return {
     arquitectura: 'x86-64',
-    reglas: { wp: true, nx: true, smep: true, smap: true },
+    reglas: REGLAS_HABITUALES,
     tlb1: 4,
     tlb2: 8,
     cacheDeNiveles: 4,

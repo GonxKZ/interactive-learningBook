@@ -19,7 +19,7 @@ describe('escribir una ejecución sin repetir nada', () => {
     'lo que es igual se escribe una vez y al leerlo es el mismo objeto',
     (valor) => {
       const escrito = compartir({ uno: valor, envuelto: { otra: valor }, copia: structuredClone(valor) });
-      const vistos = new Map(Object.entries(repartir(escrito) ?? {}));
+      const vistos = new Map<string, unknown>(Object.entries(repartir(escrito) ?? {}));
       expect(vistos.get('uno')).toBe(vistos.get('copia'));
       expect(vistos.get('envuelto')).toStrictEqual({ otra: vistos.get('uno') });
     },

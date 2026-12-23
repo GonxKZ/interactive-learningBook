@@ -1,0 +1,37 @@
+{
+  "id": "patrones-clasicos-de-estructura/terreno",
+  "huella": "a28f839ef652e073926723eba0b78a494af11b893567a753e6c99d61f2e8d73e",
+  "huellas": {
+    "manifiesto": "9a018859fde82a339da7ed8be105e289f1c3b8710b06da9ceccaf1685ac002b5",
+    "archivos": [
+      {
+        "nombre": "terreno.cpp",
+        "huella": "7725decbc932df2c2af89eaa47f7d157587a77978171a7218f2c1b37b75384d3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:43:34.737Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "memoria",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror terreno.cpp -o terreno && ./terreno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un terreno ocupa 776 bytes, y hay 1000000 casillas\nuno en cada casilla         776 MB\nun puntero al que toca        8 MB y 2328 bytes\nun número de un byte          1 MB y 2328 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "lluvia",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror terreno.cpp -o terreno && ./terreno llueve",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha llovido en 1 casilla y se han embarrado 99400\n",
+      "errores": ""
+    }
+  ]
+}

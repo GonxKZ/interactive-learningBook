@@ -1,0 +1,99 @@
+{
+  "id": "patrones-clasicos-de-estructura/capas",
+  "huella": "9e1e3bf8184d6bbaf65e4b7563d2f1f00e9a54bfe4c9a7c25b272eefef60fdbe",
+  "huellas": {
+    "manifiesto": "536b5960482fcfd7829bf17680956936008aa1d659bc0e9c3942170769d7afb7",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "2d3de3716bca0005de8ce8e85388486a50670a59141799ba6384f45c29e72f7c"
+      },
+      {
+        "nombre": "virtuales.hpp",
+        "huella": "c8f54a370ae8f7be4aac3beecddbcd7a6b41d99d86022415fae5c89ef3d1db92"
+      },
+      {
+        "nombre": "plantillas.hpp",
+        "huella": "c6d0e15a0eeab02b97092544d3c39961432bc6bd01bb1f882f5cbb9e6718ed5b"
+      },
+      {
+        "nombre": "bloques.hpp",
+        "huella": "d53e446b17d9e4d11b363c5a177bba21201fb3a4179b532ebcc0343a7bbcf08b"
+      },
+      {
+        "nombre": "guardar.hpp",
+        "huella": "f1035307c82585c277d3ca221ed41ec1637b732b9c479adc1f9031cd7515a2e4"
+      },
+      {
+        "nombre": "guardar.cpp",
+        "huella": "0eb3b8121e07abc1b450e4bd90261bd80195da3fba9fb008356bfc4a21dc94b3"
+      },
+      {
+        "nombre": "una.cpp",
+        "huella": "cd9bfc151aeb3d98901f1b49349d804f35adca982c36102e33784f54277e7124"
+      },
+      {
+        "nombre": "ocupa.cpp",
+        "huella": "68f0e449c1499e29dc7dd0e60a92c3d1cbeba326e8ff2d2cf44e880466ecbaef"
+      },
+      {
+        "nombre": "capa.cpp",
+        "huella": "dd3f482f5655093a57f1e4a757b0031c9e30c7d37e2f923d3d0281e86a87b600"
+      },
+      {
+        "nombre": "una-capa.sh",
+        "huella": "75aa977815c9c8a11ec72e050eff073c988a7eed3b1d5431df78cc8595edf59b"
+      },
+      {
+        "nombre": "instrucciones.sh",
+        "huella": "20f47b7548f8dc38125ac585e1f0c2dca25bf095f48c1f9bd1ea6187e49e66e5"
+      },
+      {
+        "nombre": "orden.py",
+        "huella": "dfc2427b388eab8ee6961c3a6c0de590e157db72c40040ced5c037983c2ef9a0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:52:10.278Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ocupa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupa.cpp -o ocupa && ./ocupa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "virtual    4 peticiones, 80 bytes\nplantilla  0 peticiones, 24 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "una-capa",
+      "orden": "bash una-capa.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   endbr64\n   mov    0x8(%rdi),%rdi\n   xor    $0x5a,%esi\n   movzbl %sil,%esi\n   mov    (%rdi),%rax\n   jmp    *0x10(%rax)\n",
+      "errores": ""
+    },
+    {
+      "id": "instrucciones",
+      "orden": "bash instrucciones.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "capas           1      2      3\nvirtual      19,0   30,0   36,0\nplantilla     0,4   11,0   11,0\nbloques       0,5    9,5    9,5\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "python3 orden.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el mapa sin tocar           1000 KB\nse comprime y se cifra         8 KB\nse cifra y se comprime      1000 KB\n",
+      "errores": ""
+    }
+  ]
+}

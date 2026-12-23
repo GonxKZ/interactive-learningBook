@@ -1,0 +1,58 @@
+{
+  "id": "patrones-clasicos-de-estructura/escena",
+  "huella": "d0a0bcdb2dbae4ccc6738696a08df2ab67446c13db63ba5ff3242e904adbe6ab",
+  "huellas": {
+    "manifiesto": "f708d18b62071df33e01a6056bd55c059f7b0d46be82ce16ed70edf21e48ddc9",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "2d3de3716bca0005de8ce8e85388486a50670a59141799ba6384f45c29e72f7c"
+      },
+      {
+        "nombre": "arbol.hpp",
+        "huella": "21805b236c849a2eafe38b9589a1e5aacd19ecfef9b9039aa4091d2816d8eddb"
+      },
+      {
+        "nombre": "plana.hpp",
+        "huella": "c4bc9fe016a860af7ba46ba49f737e4876dc896088cd3138070e5415f326b419"
+      },
+      {
+        "nombre": "siete.cpp",
+        "huella": "d7ce698ec390068d6101172bc32c8e6fe4f27e61fbe3cd9577f68498a3cb77d4"
+      },
+      {
+        "nombre": "millon.cpp",
+        "huella": "b319530021e6b753c3e486566777c24dcc44644b695187a1aea32abdbed233cb"
+      },
+      {
+        "nombre": "millon.sh",
+        "huella": "115845ded132cf48971dcfdf8f3304112f5c4209f9cd0f439c7d5f8a90ee7a85"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:43:44.733Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "siete",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror siete.cpp -o siete && ./siete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Dibujo ocupa 16 bytes, Grupo 40 y Pieza 16\ncon objetos    13 peticiones, 256 bytes\nen un array     1 petición, 112 bytes\ncolocan igual: sí\n",
+      "errores": ""
+    },
+    {
+      "id": "millon",
+      "orden": "bash millon.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 instrucciones   líneas que faltan\nrecién creados           19,0                0,63\nrevueltos                 19,0                1,13\nen un array               18,0                0,25\nlos dos últimos colocan igual\n",
+      "errores": ""
+    }
+  ]
+}

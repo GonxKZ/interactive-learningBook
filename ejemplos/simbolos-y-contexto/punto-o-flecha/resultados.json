@@ -1,0 +1,38 @@
+{
+  "id": "simbolos-y-contexto/punto-o-flecha",
+  "huella": "4e82299f53f63426c6bf8499e0a702a23b8a026580b4e9742ec049940a0d2a84",
+  "huellas": {
+    "manifiesto": "1ee2c82cbce710b11cfd502b90065f658da1e1e01bbbdecf8ad832c389e2b8d5",
+    "archivos": [
+      {
+        "nombre": "punto.cpp",
+        "huella": "8dafd183dd42460d606b2fefc36407b9578e6f1df7779b70db67082170be7ca2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:43:11.634Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -c punto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "punto.cpp:11:25: error: no member named 'x' in 'std::unique_ptr<Punto>'; did you mean to use '->' instead of '.'?\n   11 |     std::println(\"{}\", p.x);\n      |                         ^\n      |                         ->\n1 error generated.\n"
+    },
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -c punto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "punto.cpp: In function ‘int main()’:\npunto.cpp:11:26: error: ‘class std::unique_ptr<Punto, std::default_delete<Punto> >’ has no member named ‘x’\n   11 |     std::println(\"{}\", p.x);\n      |                          ^\n"
+    }
+  ]
+}

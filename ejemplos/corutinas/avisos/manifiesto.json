@@ -1,0 +1,21 @@
+{
+  "id": "corutinas/avisos",
+  "titulo": "Un error y un cierre, mientras está parada",
+  "archivos": [
+    "lector.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer, avisar y cerrar",
+      "orden": "python3 lector.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cierro"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

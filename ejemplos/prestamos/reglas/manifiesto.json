@@ -1,0 +1,29 @@
+{
+  "id": "prestamos/reglas",
+  "titulo": "Romper cada regla",
+  "archivos": [
+    "dos-mut.rs",
+    "mover.rs"
+  ],
+  "pasos": [
+    {
+      "id": "dos-mut",
+      "titulo": "Dos que quieren cambiar",
+      "orden": "rustc --edition 2024 dos-mut.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    },
+    {
+      "id": "mover",
+      "titulo": "Llevarse lo que otro mira",
+      "orden": "rustc --edition 2024 mover.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0505]"
+      }
+    }
+  ],
+  "determinista": true
+}

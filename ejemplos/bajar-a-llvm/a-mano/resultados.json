@@ -1,0 +1,38 @@
+{
+  "id": "bajar-a-llvm/a-mano",
+  "huella": "d83bd88936cce547354b3dfb1f0dfc2e844d8ecd2a65eefcdb0bb69ebb4628c3",
+  "huellas": {
+    "manifiesto": "a029bfe16f899731c9431eccd747fcd353f3eee5fbe06f1a66f27b8f3acca7d7",
+    "archivos": [
+      {
+        "nombre": "mayor.ll",
+        "huella": "534898ee6e8f92c3e1b004ea478adb864594d48541f34764d6df1f90b88d58f9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:53:48.414Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "lli": "Ubuntu LLVM version 21.1.8",
+    "opt": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "lli mayor.ll",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 8\n",
+      "errores": ""
+    },
+    {
+      "id": "o2",
+      "orden": "opt -S -O2 mayor.ll | sed -n '/^define i64/,/^}/p' | sed 's/ local_unnamed_addr #0//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i64 @mayor(i64 %a, i64 %b) {\nentrada:\n  %a.b = tail call i64 @llvm.smax.i64(i64 %a, i64 %b)\n  ret i64 %a.b\n}\ndefine i64 @mayor_con_phi(i64 %a, i64 %b) {\nentrada:\n  %spec.select = tail call i64 @llvm.smax.i64(i64 %a, i64 %b)\n  ret i64 %spec.select\n}\n",
+      "errores": ""
+    }
+  ]
+}

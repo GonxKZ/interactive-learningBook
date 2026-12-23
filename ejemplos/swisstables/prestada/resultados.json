@@ -1,0 +1,29 @@
+{
+  "id": "swisstables/prestada",
+  "huella": "6b05e77e680cc6fcaa709c144a642da8afa5f423b276b7dc7255138bd08cdb99",
+  "huellas": {
+    "manifiesto": "454ab3a1e235edf5def3e7363f295f0a5c49d603f9db4e96cfb492c45bb77e98",
+    "archivos": [
+      {
+        "nombre": "prestada.rs",
+        "huella": "9e1922084f1d1a8f78d84f662af12f68bec0a3ef208a3c07f6a88fb145fdf562"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:45:52.581Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "rustc --edition 2024 prestada.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `visitas` as mutable because it is also borrowed as immutable\n --> prestada.rs:7:5\n  |\n6 |     let portada = &visitas[\"portada\"];\n  |                    ------- immutable borrow occurs here\n7 |     visitas.insert(\"indice\", 1);\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here\n8 |     println!(\"{portada}\");\n  |                ------- immutable borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "trabajos-del-fotograma/particulas",
+  "titulo": "Las partículas en trabajos",
+  "archivos": [
+    "comun.hpp",
+    "columnas.hpp",
+    "rejilla.hpp",
+    "en-paralelo.hpp",
+    "trabajos.hpp",
+    "cambia.S",
+    "caja.hpp",
+    "mover.cpp",
+    "reparto.cpp",
+    "energia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mover",
+      "titulo": "El mismo resultado con cualquier reparto",
+      "orden": "g++ -std=c++23 -O2 -ffp-contract=off -Wall -Wextra -Werror mover.cpp cambia.S -o mover && for hilos in 1 8; do for trozos in 1 7 1000; do echo \"$hilos hilos, $trozos trozos: $(./mover 4096 100 2026 $hilos $trozos | sha256sum | cut -c1-16)\"; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 hilos, 1000 trozos: a9045e7c602e5402"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "reparto",
+      "titulo": "Cuánto le toca al que más hace",
+      "orden": "g++ -std=c++23 -O2 -ffp-contract=off -Wall -Wextra -Werror reparto.cpp cambia.S -o reparto && ./reparto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "veces la media"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "energia",
+      "titulo": "La energía, sumada por trozos",
+      "orden": "g++ -std=c++23 -O2 -ffp-contract=off -Wall -Wextra -Werror energia.cpp cambia.S -o energia && ./energia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 trozos"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

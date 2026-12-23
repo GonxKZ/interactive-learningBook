@@ -1,0 +1,21 @@
+{"id":"rx-handle-caducado","huella":"b1b982571e74c89f6a7a358fa776daf39c53cd25d964b8e50994e46349f7c0b5","huellas":{"manifiesto":"39dcebd576d6406126fdfb9ff9f7e70330495461047e5d8ee0985a3ae4044e5c","archivos":[{"nombre":"busca.c","huella":"5d8e00d3a80b2e44f1bd924df4b09b7c74fe3818a5d9e534197c4bf6f8acd5a6"}]},"generado":"2026-12-23T04:36:27.359Z","herramientas":{"gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"x86-64","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fcf-protection=none -masm=intel -S -o - busca.c"},"lineas":[
+{"texto":"busca:","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":64}]},
+{"texto":"\ttest\tesi, 65532","origenes":[{"linea":10,"columna":9,"lineaFinal":10,"columnaFinal":62}]},
+{"texto":"\tjne\t.L3","origenes":[{"linea":10,"columna":9,"lineaFinal":10,"columnaFinal":62}]},
+{"texto":"\tmovzx\teax, si","origenes":[{"linea":10,"columna":23,"lineaFinal":10,"columnaFinal":37}]},
+{"texto":"\tshr\tesi, 16","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":64}]},
+{"texto":"\tsal\trax, 4","origenes":[{"linea":10,"columna":23,"lineaFinal":10,"columnaFinal":37}]},
+{"texto":"\tadd\trdi, rax","origenes":[{"linea":10,"columna":23,"lineaFinal":10,"columnaFinal":37}]},
+{"texto":"\txor\teax, eax","origenes":[{"linea":11,"columna":16,"lineaFinal":11,"columnaFinal":23}]},
+{"texto":"\tmovzx\tedx, WORD PTR 8[rdi]","origenes":[{"linea":10,"columna":23,"lineaFinal":10,"columnaFinal":48}]},
+{"texto":"\tcmp\tedx, esi","origenes":[{"linea":10,"columna":9,"lineaFinal":10,"columnaFinal":62}]},
+{"texto":"\tjne\t.L1","origenes":[{"linea":10,"columna":9,"lineaFinal":10,"columnaFinal":62}]},
+{"texto":"\tmov\trax, QWORD PTR [rdi]","origenes":[{"linea":12,"columna":12,"lineaFinal":12,"columnaFinal":33}]},
+{"texto":"\tret","origenes":[{"linea":12,"columna":12,"lineaFinal":12,"columnaFinal":33}]},
+{"texto":".L3:","origenes":[]},
+{"texto":"\txor\teax, eax","origenes":[{"linea":11,"columna":16,"lineaFinal":11,"columnaFinal":23}]},
+{"texto":".L1:","origenes":[]},
+{"texto":"\tret","origenes":[{"linea":13,"columna":1,"lineaFinal":13,"columnaFinal":2}]}
+]}
+]}

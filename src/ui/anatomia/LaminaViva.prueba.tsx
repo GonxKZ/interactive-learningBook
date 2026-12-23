@@ -95,6 +95,7 @@ describe('LaminaViva en HTML estático', () => {
     const html = renderToStaticMarkup(
       createElement(LaminaViva, { compuesta, modo: 'pagina', raiz: '/', ajenas: new Map() }),
     );
-    expect(html).not.toMatch(/`|\*\*|\[\[/u);
+    // En el código pueden ser parte del programa: `[[nodiscard]]`.
+    expect(html.replace(/<code\b.*?<\/code>/gsu, '')).not.toMatch(/`|\*\*|\[\[/u);
   });
 });

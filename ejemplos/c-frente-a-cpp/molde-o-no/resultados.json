@@ -1,0 +1,53 @@
+{
+  "id": "c-frente-a-cpp/molde-o-no",
+  "huella": "2d4ed675eb50178042b9c3041efb17aaf5ae9df0cff2b617cc102a0af7bdc6cf",
+  "huellas": {
+    "manifiesto": "fa76be2dc0d450e0f488e7e3ebdabe48c7eed6c02253eea5788ecae7550d1078",
+    "archivos": [
+      {
+        "nombre": "sin.c",
+        "huella": "a8b3e0ba8e39868ab6e9be05a7c68293d5a59ee7459bb8bbffbf79316226f1de"
+      },
+      {
+        "nombre": "con.c",
+        "huella": "21c4d56764648ce7dbdfa04d7407d01fa3fa149a94537d98452b0e5b6e57f44a"
+      },
+      {
+        "nombre": "mejor.c",
+        "huella": "c8882307c1bc0b21a85c2e79d22ba704af93185222f841c7e98f8295e537f478"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:51:33.729Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -c sin.c && echo \"$c no dice nada\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc no dice nada\nclang no dice nada\n",
+      "errores": ""
+    },
+    {
+      "id": "con",
+      "orden": "gcc -std=c23 -Wall -Wextra -c con.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con.c: In function ‘alturas’:\ncon.c:4:12: error: returning ‘int *’ from a function with incompatible return type ‘double *’ [-Wincompatible-pointer-types]\n    4 |     return (int *)malloc(cuantas * sizeof(int));\n      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "mejor",
+      "orden": "gcc -std=c23 -Wall -Wextra -c mejor.c && echo \"gcc no dice nada\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc no dice nada\n",
+      "errores": ""
+    }
+  ]
+}

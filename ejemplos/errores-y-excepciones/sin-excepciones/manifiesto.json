@@ -48,6 +48,15 @@
           "contiene": "atrapada"
         }
       }
+    },
+    {
+      "id": "sin-filas",
+      "titulo": "registro.cpp, además sin .eh_frame",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-exceptions -fno-asynchronous-unwind-tables -c registro.cpp && g++ -std=c++23 -Wall -Wextra -c principal.cpp && g++ registro.o principal.o -o lector && ./lector",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
     }
   ],
   "determinista": true

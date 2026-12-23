@@ -28,6 +28,17 @@
       }
     },
     {
+      "id": "vacia",
+      "titulo": "La tabla de puerto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -ffunction-sections -c promesa.cpp && objcopy -O binary -j .gcc_except_table._Z6puertov promesa.o puerto.bin && od -An -tx1 puerto.bin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ff ff 01 00"
+        }
+      }
+    },
+    {
       "id": "preguntar",
       "titulo": "Preguntar por expresiones",
       "orden": "g++ -std=c++23 -Wall -Wextra preguntar.cpp -o preguntar && ./preguntar",

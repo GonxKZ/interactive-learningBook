@@ -1,8 +1,8 @@
 {
   "id": "errores-y-excepciones/noexcept",
-  "huella": "e264597e47242bf281355bcbb0726d7d1928d9f6f4cca47406d6ca7bf38f40c7",
+  "huella": "801e6948d65373199fffa06729d45cee3773eb66f5ffd76b497365a63464e3f5",
   "huellas": {
-    "manifiesto": "0180abf4e687070b757bda9a98bd6d155f6031661ff0774f2572782ffdd4e36a",
+    "manifiesto": "16a6c10f039414600bc49445be51fe6daf21291ebd03acd5b8f444b0f9d0bce2",
     "archivos": [
       {
         "nombre": "promesa.cpp",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:44:45.836Z",
+  "ejecutado": "2026-12-23T10:58:12.389Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -41,6 +41,14 @@
       "senal": "SIGABRT",
       "salida": "",
       "errores": "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no se abre\n"
+    },
+    {
+      "id": "vacia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -ffunction-sections -c promesa.cpp && objcopy -O binary -j .gcc_except_table._Z6puertov promesa.o puerto.bin && od -An -tx1 puerto.bin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " ff ff 01 00\n",
+      "errores": ""
     },
     {
       "id": "preguntar",

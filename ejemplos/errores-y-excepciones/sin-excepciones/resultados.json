@@ -1,8 +1,8 @@
 {
   "id": "errores-y-excepciones/sin-excepciones",
-  "huella": "c6067ecb76efa8a54ad29bf9fe790d545993dcdab46d540cfafaec7e413c5ae0",
+  "huella": "b40cd07f67e9c77b228662e67a9507ba61792ae3cf728b0139f5861694c97188",
   "huellas": {
-    "manifiesto": "111d356d79e8fca23af546ddc830aee3c47984fa49a81ea145d1cfba08eaafc2",
+    "manifiesto": "51946a14ab1e814c583d5ad0199439bc91b41afd96f03addf29964798d56f4ec",
     "archivos": [
       {
         "nombre": "lanzar.cpp",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:35:41.336Z",
+  "ejecutado": "2026-12-23T10:58:17.615Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -64,6 +64,14 @@
       "senal": null,
       "salida": "atrapada: no se abre\n",
       "errores": ""
+    },
+    {
+      "id": "sin-filas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-exceptions -fno-asynchronous-unwind-tables -c registro.cpp && g++ -std=c++23 -Wall -Wextra -c principal.cpp && g++ registro.o principal.o -o lector && ./lector",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no se abre\n"
     }
   ]
 }

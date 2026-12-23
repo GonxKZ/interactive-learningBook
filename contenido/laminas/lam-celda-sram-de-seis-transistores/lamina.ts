@@ -1,5 +1,6 @@
 import type { Pieza } from '#dominio/anatomia/anatomia.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import type { Relacion } from '#dominio/anatomia/relacion.ts';
 
 const DREPPER = { recurso: 'drepper-2007-memory', lugar: '§2.1.1, fig. 2.4, p. 5' };
 
@@ -24,6 +25,14 @@ const delAnillo = (id: string, inversor: 'izquierdo' | 'derecho', clase: 'nMOS' 
   termino: 'transistor',
   capitulo: 'transistores-y-puertas',
   cita: DREPPER,
+});
+
+const llevaCorriente = (desde: string, hacia: string, explicacion: string): Relacion => ({
+  tipo: 'alimenta',
+  matiz: 'lleva-corriente',
+  desde,
+  hacia,
+  explicacion,
 });
 
 const lamina: Lamina = {
@@ -133,8 +142,43 @@ const lamina: Lamina = {
         'Al leer, comparar las dos es más rápido y más seguro que mirar una sola. Al escribir, se empuja el anillo por los dos lados a la vez.',
       cita: DREPPER,
     },
+    {
+      id: 'alimentacion',
+      padre: null,
+      nombre: 'Alimentación',
+      ingles: 'VDD',
+      categoria: 'implementacion',
+      queEs: 'El cable que siempre está a 1. De él sacan los dos pMOS la carga con la que sostienen el bit.',
+      porQue:
+        'Un cable suelto pierde su carga poco a poco. Mientras haya de dónde reponerla, el 1 no se borra.',
+      sinElla: 'Al apagar, los dos lados acaban a 0 y no queda rastro del bit.',
+      cita: DREPPER,
+    },
+    {
+      id: 'tierra',
+      padre: null,
+      nombre: 'Tierra',
+      ingles: 'ground',
+      categoria: 'implementacion',
+      queEs: 'El cable que siempre está a 0. Los dos nMOS del anillo vacían en él el lado que guarda un 0.',
+      porQue: 'La carga que sobra tiene que irse a alguna parte.',
+      sinElla: 'Ningún lado podría bajar a 0, y al leer no habría por dónde vaciar la línea de bit.',
+    },
+  ],
+  matices: [
+    {
+      id: 'lleva-corriente',
+      verbo: 'alimenta',
+      directa: 'lleva corriente a',
+      inversa: 'recibe corriente de',
+      queSignifica: 'Por ahí pasa la carga cuando el camino está cerrado.',
+    },
   ],
   relaciones: [
+    llevaCorriente('alimentacion', 'm2', 'Le da la carga que sostiene Q̄.'),
+    llevaCorriente('alimentacion', 'm4', 'Le da la carga que sostiene Q.'),
+    llevaCorriente('m1', 'tierra', 'Por él se vacía Q̄ cuando vale 0.'),
+    llevaCorriente('m3', 'tierra', 'Por él se vacía Q cuando vale 0.'),
     { tipo: 'alimenta', desde: 'inversor-izquierdo', hacia: 'inversor-derecho', explicacion: 'Le pasa Q̄.' },
     {
       tipo: 'alimenta',
@@ -183,9 +227,12 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'linea-de-palabra',
-          texto: 'La celda guarda un 1 y está aislada. Sube la línea de palabra de su fila.',
+          texto: 'Mientras la línea de palabra de su fila vale 0, la celda está aislada. Guarda un 1.',
         },
-        { pieza: 'm6', texto: 'Los dos accesos se encienden, y Q queda unida a la línea de bit.' },
+        {
+          pieza: 'm6',
+          texto: 'Sube la línea de palabra. Se encienden los dos accesos, y Q queda unida a la línea de bit.',
+        },
         { pieza: 'm5', texto: 'Q̄, que vale 0, queda unida a la otra línea y empieza a bajarla.' },
         { pieza: 'linea-de-bit-negada', texto: 'La diferencia entre las dos líneas dice qué bit había.' },
         {

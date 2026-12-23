@@ -7,6 +7,9 @@ export const ANCHOS = [320, 390, 1366] as const;
 
 export const pieza = (donde: Locator, id: string): Locator => donde.locator(`[data-pieza="${id}"]`).first();
 
+/** Lo que el banco dice en voz alta de cada paso. La respuesta de una apuesta también es un aviso, y no es este. */
+export const loDicho = (mesa: Locator): Locator => mesa.locator('p.solo-lector[role="status"]');
+
 /** La historia de una escena que enseña dos a la vez. */
 export const historia = (mesa: Locator, cual: number): Locator => mesa.locator('.banco__historia').nth(cual);
 

@@ -1,9 +1,10 @@
 /** El disco de 64 bloques en Chrome: se abren tocándolos, y el camino se va escribiendo. */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
+import { loDicho } from '../laboratorio/vista-viva.ts';
 
 test.describe.configure({ mode: 'default' });
 let sitio: Sitio | null = null;
@@ -59,7 +60,6 @@ async function abrir(
 }
 
 const pieza = (donde: Locator, id: string): Locator => donde.locator(`[data-pieza="${id}"]`);
-const estado = (donde: Locator): Locator => donde.getByRole('status');
 
 async function avanzar(pagina: Page, donde: Locator, pasos = 1): Promise<void> {
   await donde.getByRole('slider').last().focus();
@@ -91,7 +91,7 @@ test('un bloque leído antes de tiempo enseña lo que tiene, y no sirve para seg
   // Cerrado no dice qué es.
   await expect(pieza(banco, 'bloque-12')).toHaveAttribute('aria-label', 'Bloque 12: En el disco');
   await pieza(banco, 'bloque-12').click();
-  await expect(estado(banco)).toContainText('es justo el que buscas, pero el núcleo todavía no lo sabe');
+  await expect(loDicho(banco)).toContainText('es justo el que buscas, pero el núcleo todavía no lo sabe');
   await expect(banco.locator('.nombre__letras')).toContainText('hola');
   await expect(pieza(banco, 'nucleo')).toContainText('Necesita el superbloque');
 });
@@ -107,7 +107,7 @@ test('lo que hay dentro de un bloque se toca, y dice a dónde lleva', async ({ p
 test('un bloque ya leído se puede volver a abrir sin ir al disco', async ({ page }) => {
   const banco = await abrir(page, 'a-mano');
   for (const bloque of [0, 1, 0]) await pieza(banco, `bloque-${bloque}`).click();
-  await expect(estado(banco)).toContainText('ya está en la memoria');
+  await expect(loDicho(banco)).toContainText('ya está en la memoria');
   await expect(pieza(banco, 'nucleo')).toContainText('2 viajes al disco');
   await expect(pieza(banco, 'bloque-0/firma')).toContainText('0xEF53');
 });
@@ -161,7 +161,6 @@ for (const tema of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: tema });
     const banco = await abrir(page, ESCENAS[0]);
     await avanzar(page, banco, 5);
-    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+    expect(await fallosDeAccesibilidad(page)).toEqual([]);
   });
 }

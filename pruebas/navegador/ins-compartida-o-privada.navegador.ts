@@ -1,9 +1,10 @@
 /** El archivo entre el disco y dos procesos, en Chrome: los hilos de las tablas, las copias y el enchufe. */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
+import { loDicho } from '../laboratorio/vista-viva.ts';
 
 test.describe.configure({ mode: 'default' });
 let sitio: Sitio | null = null;
@@ -52,7 +53,6 @@ async function abrir(
 }
 
 const pieza = (donde: Locator, id: string): Locator => donde.locator(`[data-pieza="${id}"]`);
-const estado = (donde: Locator): Locator => donde.getByRole('status');
 
 async function avanzar(pagina: Page, donde: Locator, pasos = 1): Promise<void> {
   await donde.getByRole('slider').last().focus();
@@ -79,7 +79,7 @@ test('en la privada, el hilo pasa de la caché a una copia; en la compartida, no
 test('se quita la luz cuando se quiera, y solo queda el disco', async ({ page }) => {
   const banco = await abrir(page, 'tres-valores');
   await banco.getByRole('button', { name: 'Quitar la luz' }).click();
-  await expect(estado(banco)).toContainText('Se va la luz');
+  await expect(loDicho(banco)).toContainText('Se va la luz');
   await expect(pieza(banco, 'cache')).toHaveAttribute('aria-label', /vacía$/u);
   await expect(pieza(banco, 'disco/pagina-0')).toContainText('a');
   await expect(banco.getByRole('button', { name: 'Quitar la luz' })).toHaveCount(0);
@@ -123,7 +123,6 @@ for (const tema of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: tema });
     const banco = await abrir(page, ESCENAS[0]);
     await avanzar(page, banco, 5);
-    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+    expect(await fallosDeAccesibilidad(page)).toEqual([]);
   });
 }

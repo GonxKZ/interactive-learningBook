@@ -3,7 +3,6 @@
  * pueda tocar, que ningún rótulo pise a otro ni se corte, y que lo que cambia se note con los ojos. Lo que se
  * sabe sin medir ya lo ha mirado `pruebas/laboratorio/vistas.prueba.ts`.
  */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
 import { ARGUMENTOS_DE_CHROME, auditarCondicion } from '../../herramientas/auditoria/navegador/auditar.ts';
@@ -11,6 +10,7 @@ import { condiciones } from '../../herramientas/auditoria/nucleo/condiciones.ts'
 import type { ClaseDeDefecto } from '../../herramientas/auditoria/nucleo/defectos.ts';
 import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
 import { elegirRepresentativos } from '../../src/ui/laboratorio/revision/elegir.ts';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
 import { repartirDibujos } from '../laboratorio/dibujos-que-se-miran.ts';
 import { abrirElLibro, laminasQueNoCaben } from '../laboratorio/en-el-libro.ts';
 import type { Ventana } from '../laboratorio/en-el-libro.ts';
@@ -350,20 +350,6 @@ test('dos momentos que solo se diferencian en un atributo se ven iguales', async
   await page.setContent(`<style>[data-fase='dentro'] { font-weight: 700 }</style>${hoja}`);
   expect(await momentosQueSeVenIguales(page)).toEqual([]);
 });
-
-/**
- * Los fallos que encuentra axe. Se le quita uno: que el texto de una pieza no esté en su nombre accesible. Pide que
- * se pueda decir en voz alta lo que pone en un botón, y lo que lleva escrito una pieza no es su nombre sino un dato
- * («copia 1»); el nombre completo («La copia del hilo 1: 1») lo pone el banco.
- */
-async function fallosDeAccesibilidad(pagina: Page): Promise<readonly string[]> {
-  const { violations } = await new AxeBuilder({ page: pagina }).include('main').analyze();
-  return violations.flatMap(({ id, nodes }) =>
-    nodes
-      .filter(({ html }) => id !== 'label-content-name-mismatch' || !/^<[^>]* data-pieza=/u.test(html))
-      .map(({ html }) => `${id}: ${html}`),
-  );
-}
 
 /** La hoja no se mueve sola: solo salta al cargar la letra, que el libro pide por adelantado. */
 const NO_ES_DEL_DIBUJO: readonly ClaseDeDefecto[] = ['salto'];

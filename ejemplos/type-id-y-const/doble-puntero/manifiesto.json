@@ -1,0 +1,74 @@
+{
+  "id": "type-id-y-const/doble-puntero",
+  "titulo": "El const que no se puede añadir",
+  "determinista": true,
+  "archivos": [
+    "cinco.cpp",
+    "forzado.cpp",
+    "seguro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cinco",
+      "titulo": "El programa de la norma, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cinco.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion from ‘char**’ to ‘const char**’"
+      }
+    },
+    {
+      "id": "cinco-clang",
+      "titulo": "El programa de la norma, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cinco.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot initialize a variable of type 'const char **'"
+      }
+    },
+    {
+      "id": "forzado",
+      "titulo": "Forzado con un molde, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra forzado.cpp -o forzado && ./forzado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c C"
+        }
+      }
+    },
+    {
+      "id": "forzado-clang",
+      "titulo": "Forzado con un molde, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra forzado.cpp -o forzado && ./forzado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c C"
+        }
+      }
+    },
+    {
+      "id": "seguro",
+      "titulo": "Con const en los dos pisos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra seguro.cpp -o seguro && ./seguro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    },
+    {
+      "id": "seguro-clang",
+      "titulo": "Con const en los dos pisos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra seguro.cpp -o seguro && ./seguro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    }
+  ]
+}

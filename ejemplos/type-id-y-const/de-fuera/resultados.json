@@ -1,0 +1,38 @@
+{
+  "id": "type-id-y-const/de-fuera",
+  "huella": "27283e66e1a7a159bdb589f8fa6de83cb9eac26fa4b7db5ebd0b83f9f6142772",
+  "huellas": {
+    "manifiesto": "81b9e660b074525c56a010fa8fe4e3a8ea17c1d9c4945d9d1f019b059563e67d",
+    "archivos": [
+      {
+        "nombre": "dos-funciones.cpp",
+        "huella": "7e5c1611b2f36cc36393dd53b4e980fe555336fe7e36b5c8ec12586b1e086151"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:51:24.315Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "funciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-funciones.cpp -o dos-funciones && ./dos-funciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "anotar 7\ncambia 8\nsolo mira 7\n",
+      "errores": ""
+    },
+    {
+      "id": "funciones-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dos-funciones.cpp -o dos-funciones && ./dos-funciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "anotar 7\ncambia 8\nsolo mira 7\n",
+      "errores": ""
+    }
+  ]
+}

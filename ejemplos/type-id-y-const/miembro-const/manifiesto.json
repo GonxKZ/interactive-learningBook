@@ -1,0 +1,70 @@
+{
+  "id": "type-id-y-const/miembro-const",
+  "titulo": "Funciones que no tocan el objeto",
+  "determinista": true,
+  "archivos": [
+    "marcador.cpp",
+    "olvido.cpp",
+    "dentro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "marcador",
+      "titulo": "Con const, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra marcador.cpp -o marcador && ./marcador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 puntos"
+        }
+      }
+    },
+    {
+      "id": "marcador-clang",
+      "titulo": "Con const, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra marcador.cpp -o marcador && ./marcador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 puntos"
+        }
+      }
+    },
+    {
+      "id": "olvido",
+      "titulo": "Sin const, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c olvido.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "discards qualifiers"
+      }
+    },
+    {
+      "id": "olvido-clang",
+      "titulo": "Sin const, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c olvido.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "not marked const"
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "Con const y escribiendo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c dentro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "read-only object"
+      }
+    },
+    {
+      "id": "dentro-clang",
+      "titulo": "Con const y escribiendo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c dentro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "within const member function"
+      }
+    }
+  ]
+}

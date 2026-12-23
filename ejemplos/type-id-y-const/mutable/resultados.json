@@ -1,0 +1,78 @@
+{
+  "id": "type-id-y-const/mutable",
+  "huella": "156ee0eb78d40c241836f63d705ef147543d0543db91bd8b6b2af9e82b1730a3",
+  "huellas": {
+    "manifiesto": "a5b9676503eb8d3ee2d1408e8582bbc273b32db0dd7022b78d2343174897b391",
+    "archivos": [
+      {
+        "nombre": "cache.cpp",
+        "huella": "142e739ea03f3d73e2b82b604c3e1c0e0e8228b59b2de5fc14f74c0705e9c24e"
+      },
+      {
+        "nombre": "hilos.cpp",
+        "huella": "f602aa2b538e103be0a61f0b8616e3ba70f37cd4d2b6fd615034f5dbfb79f3c6"
+      },
+      {
+        "nombre": "con-cerrojo.cpp",
+        "huella": "a3db6482b8c2b1607196d33f6945544eea2fb768cbabc204b3f06cf2e9e562f7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:53:04.757Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cache",
+      "orden": "g++ -std=c++23 -Wall -Wextra cache.cpp -o cache && ./cache",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumando\n18\n18\nsumando\n20\n",
+      "errores": ""
+    },
+    {
+      "id": "cache-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cache.cpp -o cache && ./cache",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumando\n18\n18\nsumando\n20\n",
+      "errores": ""
+    },
+    {
+      "id": "hilos",
+      "orden": "g++ -std=c++23 -g -fsanitize=thread hilos.cpp -o hilos && ./hilos 2>&1 | grep -om1 \"data race\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "data race\n",
+      "errores": ""
+    },
+    {
+      "id": "hilos-clang",
+      "orden": "clang++ -std=c++23 -g -fsanitize=thread hilos.cpp -o hilos && ./hilos 2>&1 | grep -om1 \"data race\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "data race\n",
+      "errores": ""
+    },
+    {
+      "id": "con-cerrojo",
+      "orden": "g++ -std=c++23 -g -fsanitize=thread con-cerrojo.cpp -o con-cerrojo && ./con-cerrojo && echo \"sin avisos\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin avisos\n",
+      "errores": ""
+    },
+    {
+      "id": "con-cerrojo-clang",
+      "orden": "clang++ -std=c++23 -g -fsanitize=thread con-cerrojo.cpp -o con-cerrojo && ./con-cerrojo && echo \"sin avisos\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin avisos\n",
+      "errores": ""
+    }
+  ]
+}

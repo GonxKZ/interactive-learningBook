@@ -1,8 +1,8 @@
 {
   "id": "rasgos-en-rust/huerfano",
-  "huella": "a95325c2516a49f483fd06eabd50a03ba03869ad02f9ef23b47ba0b0a0b1e4ce",
+  "huella": "639107e9a6f35c2a95fb45418467edecf49ce8da8e8b5c1fd9a3d530656b78fd",
   "huellas": {
-    "manifiesto": "cd6af94dad34667cb261c3d868661cef391f44a74b0b4afdb4ccef2537500ca2",
+    "manifiesto": "ab3ac69aff8ea6d3db7e66f738ad202cd6f64ad27238bde9522d07808fe8c99d",
     "archivos": [
       {
         "nombre": "no.rs",
@@ -11,10 +11,14 @@
       {
         "nombre": "envuelto.rs",
         "huella": "73f3cc7836767729997f1d75614e1c88806ffc4980f774da0ab625680bc34b6b"
+      },
+      {
+        "nombre": "metros.rs",
+        "huella": "efe68584b4d795c8dae88067bc86d550b870feeff86c10b0542ef56ab113bd88"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:42:04.068Z",
+  "ejecutado": "2026-12-23T07:11:42.520Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -35,6 +39,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "3 bytes\n24 y 24\n",
+      "errores": ""
+    },
+    {
+      "id": "metros",
+      "orden": "rustc --edition 2024 metros.rs && ./metros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2.5\n",
       "errores": ""
     }
   ]

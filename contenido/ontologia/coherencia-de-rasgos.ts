@@ -8,7 +8,7 @@ export default definirTermino({
   necesidad:
     'Si dos bibliotecas pudieran decir cada una cómo se escribe un `Vec<u8>`, un programa que usara las dos no sabría a cuál hacer caso.',
   definicion:
-    'Regla por la que, para un [[rasgo]] y un tipo, hay como mucho una implementación en todo el programa. Se consigue exigiendo que el rasgo o el tipo sean de quien la escribe, y prohibiendo las que se solapan.',
+    'Regla por la que, para un [[rasgo]] y un tipo, hay como mucho una implementación en todo el programa. Se consigue exigiendo que el rasgo o alguno de los tipos sea de quien la escribe, y prohibiendo las que se solapan.',
   frontera:
     'No impide tener dos comportamientos para lo mismo. Para eso se envuelve el valor en un tipo propio, que puede tener su implementación.',
   falsosAmigos: [

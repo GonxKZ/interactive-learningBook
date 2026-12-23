@@ -1,8 +1,8 @@
 {
   "id": "rasgos-en-rust/errores",
-  "huella": "4db9d72b0dcab21e0b871bac6b096f426d0e351fdace1e7229f6147ccf607068",
+  "huella": "d55219aaa743363f2a17dc99cfb0489c5b035e2179c28ad4c5537b36161622ff",
   "huellas": {
-    "manifiesto": "433d178b6f18b26706f26244135508dab9d3c6ff953ce16b4a7263e1e1d86488",
+    "manifiesto": "52e4536f33ad2b775611ca81de8fa4dc8b6a9ed16cec38bb2cf53de48c2b76f1",
     "archivos": [
       {
         "nombre": "leer.rs",
@@ -15,10 +15,14 @@
       {
         "nombre": "caja.rs",
         "huella": "c92f7ebde9010ae79e5eabb05765f0f4c6fe4ba63e5884564bf51e5f90c261cf"
+      },
+      {
+        "nombre": "preguntar.rs",
+        "huella": "4dc61d9ef3cc7421bc1d7f7453216a8470dd55ab96391989c3c93ad3e0754483"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:41:26.492Z",
+  "ejecutado": "2026-12-23T07:11:30.103Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -47,6 +51,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "16 bytes\nbien.txt: Ok(7)\nmal.txt: Err(ParseIntError { kind: InvalidDigit })\nno-existe.txt: Err(Os { code: 2, kind: NotFound, message: \"No such file or directory\" })\n",
+      "errores": ""
+    },
+    {
+      "id": "preguntar",
+      "orden": "rustc --edition 2024 preguntar.rs && ./preguntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mal.txt: el número está mal, InvalidDigit\nno-existe.txt: es cosa del archivo\n",
       "errores": ""
     }
   ]

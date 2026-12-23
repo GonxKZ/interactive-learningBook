@@ -3,7 +3,8 @@
   "titulo": "Un rasgo ajeno para un tipo ajeno",
   "archivos": [
     "no.rs",
-    "envuelto.rs"
+    "envuelto.rs",
+    "metros.rs"
   ],
   "pasos": [
     {
@@ -23,6 +24,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "3 bytes\n24 y 24"
+        }
+      }
+    },
+    {
+      "id": "metros",
+      "titulo": "Un rasgo ajeno para un tipo ajeno, con uno propio en medio",
+      "orden": "rustc --edition 2024 metros.rs && ./metros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2.5"
         }
       }
     }

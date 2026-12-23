@@ -128,7 +128,7 @@ No todos los rasgos se pueden usar con `dyn`. A este se le han añadido dos mét
 
 Los motivos salen de lo que es una tabla. Quien llama a `doble` a través de ella tiene que reservar sitio para el resultado, y el resultado es un `Self`, que mide lo que mida el tipo que no conoce. Y un método genérico son muchas funciones, una por cada `E` con la que se use en todo el programa, así que no hay una dirección que poner en la casilla.
 
-La referencia tiene la lista entera de condiciones <F id="10-2026-the-rust-reference-print" en="«Dyn compatibility»" />. Casi todas dicen lo mismo. Para poder ir en la tabla, un método tiene que ser una función concreta que reciba el valor por un puntero y que no hable de `Self` en ningún otro sitio. Tampoco se admiten constantes en el rasgo.
+La referencia tiene la lista entera de condiciones <F id="10-2026-the-rust-reference-print" en="«Dyn compatibility»" />. Casi todas dicen lo mismo. Para poder ir en la tabla, un método tiene que ser una función concreta que reciba el valor por un puntero y que no hable de `Self` en ningún otro sitio. `Self::Item` y los demás tipos que decide quien implementa no cuentan, porque se escriben al usarlo, como en `dyn Iterator<Item = u32>`. Tampoco se admiten constantes en el rasgo.
 
 No hay que renunciar a esos métodos. Con `where Self: Sized` se dice que solo existen cuando se conoce el tipo, y se quedan fuera de la tabla. Y el genérico se puede cambiar por otro `dyn`:
 
@@ -142,7 +142,7 @@ En libros de hace unos años a esto se le llama *object safety*. Es la misma reg
 
 <Desarrolla tema="regla-del-huerfano" />
 
-Se puede implementar un rasgo propio para un tipo ajeno, como `Resumen` para `u32`. También un rasgo ajeno para un tipo propio. Lo que no se puede es que los dos sean ajenos:
+Se puede implementar un rasgo propio para un tipo ajeno, como `Resumen` para `u32`. También un rasgo ajeno para un tipo propio. Lo que no se puede es que todo sea ajeno:
 
 <Codigo ejemplo="rasgos-en-rust/huerfano" archivo="no.rs" />
 
@@ -150,7 +150,13 @@ Se puede implementar un rasgo propio para un tipo ajeno, como `Resumen` para `u3
 
 Imagina que se pudiera. Una biblioteca escribe los `Vec<u8>` como texto y otra, en hexadecimal. Un programa que use las dos tiene dos maneras de escribir lo mismo, y ninguna es la buena. Peor aún, cada una funcionaba por su cuenta, y lo que se rompe es el programa de un tercero que las ha juntado. Con esta regla, para cada rasgo y cada tipo hay una implementación como mucho en todo el programa. Se llama <Define id="coherencia-de-rasgos">coherencia</Define>, y a la prohibición, regla del huérfano <F id="10-2026-the-rust-reference-print" en="«Orphan rules»" />.
 
-Para salir del paso se envuelve el tipo ajeno en uno propio:
+La regla cuenta también los tipos que van entre los ángulos. Aquí `From` y `f64` son de la biblioteca, y vale porque `Metros` es tuyo y nadie más puede haber escrito esa implementación:
+
+<Codigo ejemplo="rasgos-en-rust/huerfano" archivo="metros.rs" />
+
+<Salida ejemplo="rasgos-en-rust/huerfano" paso="metros" />
+
+Para salir del paso con `Vec<u8>` se envuelve en un tipo propio:
 
 <Codigo ejemplo="rasgos-en-rust/huerfano" archivo="envuelto.rs" />
 
@@ -274,7 +280,13 @@ Para que un tipo sea un error como es debido se implementa `Error`, que está va
 
 <Salida ejemplo="rasgos-en-rust/errores" paso="caja" />
 
-Aquí se mezclan un error de archivo, uno de número y un texto suelto, sin haber declarado ningún tipo. `Box<dyn Error>` es un objeto rasgo como los de antes, dos punteros. Lo que se pierde es saber qué error era, porque quien lo recibe solo puede escribirlo <F id="10-2024-drysdale-effective-rust-print" en="Item 4, «Trait Objects»" />. En un programa pequeño suele bastar. En una biblioteca conviene un `enum`, para que quien la use pueda distinguir los casos. Comparar esto con las excepciones es cosa de <C id="patrones-funcionales">otro capítulo</C>.
+Aquí se mezclan un error de archivo, uno de número y un texto suelto, sin haber declarado ningún tipo. `Box<dyn Error>` es un objeto rasgo como los de antes, dos punteros. Lo que se pierde es que la firma diga qué errores puede haber <F id="10-2024-drysdale-effective-rust-print" en="Item 4, «Trait Objects»" />. Quien lo recibe puede preguntar si es de un tipo:
+
+<Codigo ejemplo="rasgos-en-rust/errores" archivo="preguntar.rs" />
+
+<Salida ejemplo="rasgos-en-rust/errores" paso="preguntar" />
+
+Tiene que saber por cuáles preguntar, y si se deja uno no le avisa nadie. En un programa pequeño suele bastar con escribir el error. En una biblioteca conviene un `enum`, porque con un `match` el compilador sí avisa del caso que falta. Comparar esto con las excepciones es cosa de <C id="patrones-funcionales">otro capítulo</C>.
 
 ## El valor que no puede ser
 
@@ -297,7 +309,7 @@ Aquí se mezclan un error de archivo, uno de número y un texto suelto, sin habe
 
 Una referencia no puede valer 0. Ese valor sobra, y Rust lo usa para `None`. Un `bool` es un 0 o un 1, así que `None` es el byte 2. En un `String` sobran valores del campo que dice cuántos bytes caben, porque ningún trozo de memoria puede medir más de la mitad de las direcciones. En un `u32` no sobra ninguno, los cuatro mil millones son números posibles, y hay que poner una marca aparte, que con la alineación se lleva otros cuatro bytes.
 
-Es la <Define id="optimizacion-de-nicho">optimización de nicho</Define>. Con las referencias y con `Box` está prometida, y por eso un `Option<&T>` se puede pasar a C donde se espera un puntero que quizá sea nulo <F id="10-2026-rustonomicon-print" en="«The “nullable pointer optimization”»" />. Es el puntero nulo de siempre, con la diferencia de que no se puede usar sin mirar antes. Con los demás tipos es cosa del compilador, y puede cambiar.
+Es la <Define id="optimizacion-de-nicho">optimización de nicho</Define>. Está prometida con las referencias, con `Box` y con los punteros a función, y por eso un `Option<&T>` se puede pasar a C donde se espera un puntero que quizá sea nulo <F id="10-2026-rustonomicon-print" en="«The “nullable pointer optimization”»" />. Es el puntero nulo de siempre, con la diferencia de que no se puede usar sin mirar antes. También lo está con los tipos hechos para eso, como `NonZeroU32`. Con `bool`, `char` o `String` es cosa del compilador, y puede cambiar.
 
 <Laboratorio id="lab06" escena="una-lista-de-numeros/rust-option-nicho" />
 
@@ -333,7 +345,7 @@ En el instrumento puedes llamar a los métodos en el orden que quieras y ver qu�
 
 <Desarrolla tema="tipos-avanzados-y-personas" />
 
-Que un compilador detecte más errores no quiere decir que se programe mejor. Puede que nadie consiga que el programa compile. En 2020, un grupo en el que estaba el propio Aldrich lo probó con veinte personas <F id="10-2020-coblenz-aldrich-myers-sunshine-ownership-and-typestate-obsidian" en="§8.2 y §9.2" />. Todas sabían Java. Diez usaron Obsidian, un lenguaje con propiedad y estados de tipo para escribir contratos en una cadena de bloques. Las otras diez, Solidity, que es el habitual y no tiene ninguna de las dos cosas. Casi ninguna conocía su lenguaje, y dedicaron alrededor de hora y media a aprenderlo.
+Que un compilador detecte más errores no quiere decir que se programe mejor. Puede que nadie consiga que el programa compile. En 2020, un grupo en el que estaba el propio Aldrich lo probó con veinte personas <F id="10-2020-coblenz-aldrich-myers-sunshine-ownership-and-typestate-obsidian" en="§8.2 y §9.2" />. Todas sabían Java. Diez usaron Obsidian, un lenguaje con propiedad y estados de tipo para escribir contratos en una cadena de bloques. Las otras diez, Solidity, que es el habitual y no tiene ninguna de las dos cosas. Obsidian era nuevo para todas y Solidity, para casi todas <F id="10-2020-coblenz-aldrich-myers-sunshine-ownership-and-typestate-obsidian" en="§4" />, y dedicaron alrededor de hora y media a aprenderlo.
 
 En una de las tareas había que completar una subasta. La terminaron bien siete de las diez de Obsidian y dos de las diez de Solidity. Otras siete de Solidity la dieron por acabada, y en las siete se podía perder el dinero de alguna puja, que en Obsidian no compila. El tiempo medio de quienes dijeron haber terminado fue de 12 minutos en los dos grupos.
 
@@ -481,7 +493,7 @@ Lee la nota del final de cada error. Dice qué `impl` está buscando.
 
 Cada `?` busca la conversión desde el error que tiene delante. Son dos tipos de partida, así que son dos implementaciones del mismo rasgo, y por eso `From` lleva el tipo como parámetro y no como tipo asociado.
 
-El error más probable es cambiar el resultado por `Box<dyn Error>`. Compila y es una buena solución en otros casos, pero hay que tocar `sumar`, y quien la llame ya no puede distinguir un archivo que falta de un número mal escrito.
+El error más probable es cambiar el resultado por `Box<dyn Error>`. Compila y es una buena solución en otros casos, pero hay que tocar `sumar`, y la firma deja de decir de qué dos maneras puede fallar.
 
 </Solucion>
 

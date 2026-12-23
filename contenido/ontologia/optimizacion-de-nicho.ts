@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'El compilador guarda qué caso de un `enum` es usando un valor que el dato no puede tener. Una referencia no vale 0, así que el 0 sirve para escribir `None`.',
   frontera:
-    'Para `Option` de referencias y de `Box` está garantizado. Con otros tipos depende de la versión de rustc.',
+    'Para `Option` de referencias, de `Box`, de punteros a función y de tipos como `NonZeroU32` está garantizado. Con otros depende de la versión de rustc.',
   falsosAmigos: [
     {
       palabra: 'nicho',

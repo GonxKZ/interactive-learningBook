@@ -4,7 +4,8 @@
   "archivos": [
     "leer.rs",
     "sin-from.rs",
-    "caja.rs"
+    "caja.rs",
+    "preguntar.rs"
   ],
   "pasos": [
     {
@@ -35,6 +36,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "16 bytes"
+        }
+      }
+    },
+    {
+      "id": "preguntar",
+      "titulo": "Preguntar de qué tipo es",
+      "orden": "rustc --edition 2024 preguntar.rs && ./preguntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no-existe.txt: es cosa del archivo"
         }
       }
     }

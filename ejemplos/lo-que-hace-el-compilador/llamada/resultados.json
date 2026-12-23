@@ -1,8 +1,8 @@
 {
   "id": "lo-que-hace-el-compilador/llamada",
-  "huella": "5d985cc6b68531d6c6b260c0e54c684a5f4a5d2f238fe4d981d5dbd01ced6b01",
+  "huella": "faf8c24afcccdd8ff39ab3aa400ace1ef0328f5ce348f695af5d0a71b3da34da",
   "huellas": {
-    "manifiesto": "2f12da1c2ad54c561f2f655e70e4a199505511b0e30fce2145e22c3fcdca4d93",
+    "manifiesto": "cb40e3422bb95708dc026dfa927fe3b1eae999ac7c8f2eb3b7d9f8108b32e939",
     "archivos": [
       {
         "nombre": "cuentas.hpp",
@@ -31,10 +31,14 @@
       {
         "nombre": "dos-totales.cpp",
         "huella": "3b6ef66b50389cc5cfa02a66a798517464c1147bced72bd42b7a9ad8e78de6c6"
+      },
+      {
+        "nombre": "cadena.cpp",
+        "huella": "43e479b3e21a104aeeb6fc469a067317c4960d5e06af7fa6587d4408afc5b632"
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:34:45.092Z",
+  "ejecutado": "2026-12-23T12:51:23.957Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -47,7 +51,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 37.19
+    "carga": 44.06
   },
   "pasos": [
     {
@@ -87,7 +91,7 @@
       "orden": "./separados int && ./juntos int",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "5.2 ciclos por vuelta\n0.5 ciclos por vuelta\n",
+      "salida": "5.1 ciclos por vuelta\n0.7 ciclos por vuelta\n",
       "errores": ""
     },
     {
@@ -104,6 +108,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "\tmovsd  xmm0,QWORD PTR [rbx]\n\tadd    rbx,0x8\n\tcall   <cuadrado_en_windows(double)>\n\taddsd  xmm6,xmm0\n\tcmp    rbx,rsi\n\tjne    <suma_en_windows(double const*, int)+0x30>\n",
+      "errores": ""
+    },
+    {
+      "id": "partes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mno-red-zone cadena.cpp -o cadena && ./cadena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardar, leer y sumar: 12.1 ciclos por vuelta\nsolo sumar:             3.0 ciclos por vuelta\nsolo llamar:            5.2 ciclos por vuelta\n",
       "errores": ""
     },
     {

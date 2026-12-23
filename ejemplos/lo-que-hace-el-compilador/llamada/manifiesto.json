@@ -8,7 +8,8 @@
     "sumas.cpp",
     "medir.hpp",
     "medir.cpp",
-    "dos-totales.cpp"
+    "dos-totales.cpp",
+    "cadena.cpp"
   ],
   "pasos": [
     {
@@ -109,6 +110,21 @@
         "clase": "exito",
         "salida": {
           "contiene": "xmm6"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "partes",
+      "titulo": "Cada parte del bucle por su lado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mno-red-zone cadena.cpp -o cadena && ./cadena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "sumar: +1[123]\\.\\d ciclos por vuelta\\nsolo sumar: +3\\.\\d ciclos por vuelta\\nsolo llamar: +[4567]\\.\\d"
         }
       },
       "limites": {

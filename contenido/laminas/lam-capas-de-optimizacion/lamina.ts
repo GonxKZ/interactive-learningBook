@@ -66,7 +66,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'ThinLTO junta los resúmenes, reparte las funciones que hacen falta y acaba de compilar.',
       porQue: 'Es el primer sitio en el que se sabe qué hay en los demás archivos.',
-      sinElla: '`cuadrado` seguiría siendo una llamada de doce ciclos.',
+      sinElla: 'El bucle de `suma` seguiría llamando a `cuadrado` en cada vuelta.',
       termino: 'thinlto',
       cita: thinlto,
     },

@@ -413,6 +413,13 @@
     }
   }
 
+  /* Con la letra al doble, el rótulo que va encima de cada historia ocupa dos renglones. */
+  @container banco (max-width: 14rem) {
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 10.75rem);
+    }
+  }
+
   /*
    * En un teléfono tumbado, o en uno pequeño con la letra al doble, el dibujo y la tira no caben juntos: el dibujo se
    * lleva la página y la tira, la siguiente. Ninguno se parte.

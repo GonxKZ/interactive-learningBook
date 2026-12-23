@@ -1,0 +1,42 @@
+{
+  "id": "genericos-en-java/antes",
+  "huella": "c19a3a9f1788c8bad0ed3c13a4b184ea7a68adf3d14068b3e17ff8ac17c32baf",
+  "huellas": {
+    "manifiesto": "e6858effa55aeff5727df19de5599c058774533e17bcfc5e84b48cb21545da40",
+    "archivos": [
+      {
+        "nombre": "antes/Cartel.java",
+        "huella": "08e6856c0da2d708d9abace4674d3e18a6ad5937dedb32bde88a08f1d78f6668"
+      },
+      {
+        "nombre": "ahora/Cartel.java",
+        "huella": "90156c65d77d1b9ecf782f0a590d23e07cd8dfdf22fb78218a4a23662b758afd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:15:22.619Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compara",
+      "orden": "javac -Xlint:none -d antes antes/Cartel.java 2>/dev/null; javac -d ahora ahora/Cartel.java && cmp antes/Cartel.class ahora/Cartel.class && echo iguales && wc -c antes/Cartel.class ahora/Cartel.class | head -n 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iguales\n 628 antes/Cartel.class\n 628 ahora/Cartel.class\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecuta",
+      "orden": "java -cp antes Cartel && java -cp ahora Cartel",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "19\n19\n",
+      "errores": ""
+    }
+  ]
+}

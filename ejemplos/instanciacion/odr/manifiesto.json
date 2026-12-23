@@ -1,0 +1,34 @@
+{
+  "id": "instanciacion/odr",
+  "titulo": "Dos versiones de la misma plantilla",
+  "determinista": true,
+  "archivos": [
+    "maximo.hpp",
+    "bien.cpp",
+    "mal.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "odr",
+      "titulo": "Los mismos dos objetos, enlazados en los dos órdenes",
+      "orden": "g++ -std=c++23 -c bien.cpp\ng++ -std=c++23 -DDEPURAR -c mal.cpp\ng++ bien.o mal.o -o uno && ./uno\ng++ mal.o bien.o -o otro && ./otro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bien: 7\nmal: 7\nbien: 3\nmal: 3"
+        }
+      }
+    },
+    {
+      "id": "odr-o2",
+      "titulo": "Optimizados",
+      "orden": "g++ -std=c++23 -O2 -c bien.cpp\ng++ -std=c++23 -O2 -DDEPURAR -c mal.cpp\ng++ bien.o mal.o -o uno && ./uno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bien: 7\nmal: 3"
+        }
+      }
+    }
+  ]
+}

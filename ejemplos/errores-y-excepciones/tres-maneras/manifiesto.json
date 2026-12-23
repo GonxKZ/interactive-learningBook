@@ -1,0 +1,45 @@
+{
+  "id": "errores-y-excepciones/tres-maneras",
+  "titulo": "Tres maneras de decir que no se ha podido",
+  "archivos": [
+    "codigos.cpp",
+    "excepciones.cpp",
+    "expected.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "codigos",
+      "titulo": "Con códigos",
+      "orden": "printf 'nombre = prueba\\npuerto = 8080\\n' > bien.conf && printf 'puerto = 80a80\\n' > mal.conf && g++ -std=c++23 -Wall -Wextra codigos.cpp -o codigos && ./codigos bien.conf mal.conf falta.conf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "falta.conf: no se abre"
+        }
+      }
+    },
+    {
+      "id": "excepciones",
+      "titulo": "Con excepciones",
+      "orden": "printf 'nombre = prueba\\npuerto = 8080\\n' > bien.conf && printf 'puerto = 80a80\\n' > mal.conf && g++ -std=c++23 -Wall -Wextra excepciones.cpp -o excepciones && ./excepciones bien.conf mal.conf falta.conf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "falta.conf: no se abre"
+        }
+      }
+    },
+    {
+      "id": "expected",
+      "titulo": "Con std::expected",
+      "orden": "printf 'nombre = prueba\\npuerto = 8080\\n' > bien.conf && printf 'puerto = 80a80\\n' > mal.conf && g++ -std=c++23 -Wall -Wextra expected.cpp -o expected && ./expected bien.conf mal.conf falta.conf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "falta.conf: no se abre"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

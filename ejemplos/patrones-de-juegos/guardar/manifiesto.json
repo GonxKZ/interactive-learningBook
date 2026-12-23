@@ -1,0 +1,9 @@
+{
+  "id": "patrones-de-juegos/guardar",
+  "titulo": "Mandar al disco lo que ha cambiado",
+  "archivos": ["guardar.cpp"],
+  "pasos": [
+    {"id": "guardar", "titulo": "Cuánto vigila cada bandera y cuánto se espera", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 guardar.cpp -o guardar && ./guardar", "espera": {"clase": "exito", "salida": {"contiene": "se pueden perder"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

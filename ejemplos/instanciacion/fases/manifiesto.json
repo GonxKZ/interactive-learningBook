@@ -1,0 +1,69 @@
+{
+  "id": "instanciacion/fases",
+  "titulo": "Lo que se mira al leer la plantilla y al usarla",
+  "determinista": true,
+  "archivos": [
+    "nombres.cpp",
+    "primera.cpp",
+    "segunda.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "nombres",
+      "titulo": "Tres llamadas y tres versiones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombres.cpp -o nombres && ./nombres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "anunciar(double)\nanunciar(int)\nanunciar(Metros)"
+        }
+      }
+    },
+    {
+      "id": "nombres-clang",
+      "titulo": "Tres llamadas y tres versiones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nombres.cpp -o nombres && ./nombres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "anunciar(double)\nanunciar(int)\nanunciar(Metros)"
+        }
+      }
+    },
+    {
+      "id": "primera",
+      "titulo": "Un texto en un entero, sin que nadie use la plantilla, con GCC",
+      "orden": "g++ -std=c++23 -c primera.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "primera-clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 -c primera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot initialize a variable of type 'int'"
+      }
+    },
+    {
+      "id": "segunda",
+      "titulo": "Pedir a un `int` algo que no tiene, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c segunda.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "request for member ‘no_existe’"
+      }
+    },
+    {
+      "id": "segunda-clang",
+      "titulo": "Pedir a un `int` algo que no tiene, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c segunda.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "member reference base type 'int'"
+      }
+    }
+  ]
+}

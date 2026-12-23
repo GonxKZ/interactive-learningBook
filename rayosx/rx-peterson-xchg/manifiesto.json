@@ -1,0 +1,57 @@
+{
+  "id": "rx-peterson-xchg",
+  "titulo": "La entrada de Peterson, con y sin orden",
+  "archivo": "peterson.c",
+  "capas": [
+    {
+      "id": "sin-orden",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fno-pic"
+    },
+    {
+      "id": "seq-cst",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fno-pic -DGUARDAR=memory_order_seq_cst -DMIRAR=memory_order_seq_cst"
+    },
+    {
+      "id": "con-valla",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fno-pic -DVALLA"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sin-orden",
+      "de": "atomic_store_explicit(&turno, 1, GUARDAR);",
+      "contiene": "movl\t$1, turno(%rip)",
+      "texto": "Una escritura corriente. Se queda en la cola del núcleo, y la instrucción que sigue no la espera."
+    },
+    {
+      "capa": "sin-orden",
+      "de": "while (atomic_load_explicit(&bandera[1], MIRAR) == 1 &&",
+      "contiene": "movl\tbandera+4(%rip), %eax",
+      "texto": "La lectura que se adelanta. Puede ver un 0 cuando los dos ya han escrito su 1."
+    },
+    {
+      "capa": "seq-cst",
+      "de": "atomic_store_explicit(&bandera[0], 1, GUARDAR);",
+      "contiene": "xchgl\tbandera(%rip), %edx",
+      "texto": "Intercambia el registro con la memoria. El valor viejo queda en `%edx` y nadie lo mira."
+    },
+    {
+      "capa": "seq-cst",
+      "de": "atomic_store_explicit(&turno, 1, GUARDAR);",
+      "contiene": "xchgl\tturno(%rip), %eax",
+      "texto": "Hasta que esta escritura no está en la caché, no se lee la bandera del otro. Es la que arregla el algoritmo."
+    },
+    {
+      "capa": "con-valla",
+      "de": "atomic_thread_fence(memory_order_seq_cst);",
+      "contiene": "lock orq\t$0, (%rsp)",
+      "texto": "La valla de GCC. No cambia nada en la memoria y obliga a vaciar la cola."
+    }
+  ]
+}

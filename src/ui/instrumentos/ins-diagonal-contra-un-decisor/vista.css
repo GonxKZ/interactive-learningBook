@@ -7,14 +7,15 @@
     /* Cuánto mide la línea más larga, en cuerpos de letra, y el margen que se deja a su derecha para el hilo. */
     --largo: 24.7;
     --margen-del-hilo: 1.75rem;
-    --antes-del-codigo: calc(var(--e3) + 2px);
+    --sitio-del-lapiz: var(--e3);
+    --antes-del-codigo: calc(var(--sitio-del-lapiz) + 2px);
     --cuerpo: clamp(
       11px,
       calc((100cqi - var(--antes-del-codigo) - var(--margen-del-hilo)) / var(--largo)),
       0.875rem
     );
     /* Cada línea se toca con el dedo. */
-    --renglon-de-codigo: 1.5rem;
+    --renglon-de-codigo: 1.625rem;
     --por-sangria: 1ch;
     /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
     --tope: var(--alto-de-dibujo, 100rem);
@@ -38,11 +39,12 @@
     .diagonal {
       --largo: 21.9;
       --margen-del-hilo: 1rem;
+      --sitio-del-lapiz: 0.375rem;
       --por-sangria: 0.25ch;
     }
 
     pre.diagonal__programa {
-      letter-spacing: -0.03em;
+      letter-spacing: -0.045em;
     }
   }
 
@@ -127,7 +129,7 @@
     /* Con la letra al doble no cabe, y se corre con el dedo. */
     overflow: auto hidden;
     border-inline-start: 2px solid var(--linea-firme);
-    padding: 0 0 0 var(--e3);
+    padding: 0 0 0 var(--sitio-del-lapiz);
     background: none;
     font: var(--cuerpo) / var(--renglon-de-codigo) var(--letra-codigo);
   }
@@ -145,7 +147,7 @@
     content: '';
     position: absolute;
     inset-block-start: calc(var(--renglon-de-codigo) / 2 - 0.3125rem);
-    inset-inline-start: calc(-1 * var(--e3) - 2px);
+    inset-inline-start: calc(-1 * var(--antes-del-codigo));
     border-block: 0.3125rem solid transparent;
     border-inline-start: 0.5rem solid var(--acento);
   }
@@ -242,8 +244,11 @@
       0 2px 4px -2px var(--sombra-de-papel);
   }
 
+  /* Se toca con el dedo. */
   .diagonal__careo b {
+    display: inline-block;
     justify-self: start;
+    line-height: 1.625rem;
     font-weight: var(--peso-fuerte);
   }
 

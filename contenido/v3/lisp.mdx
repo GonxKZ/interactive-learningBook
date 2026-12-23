@@ -1,0 +1,559 @@
+La derivada de x · x + 3 · x es 2 · x + 3. Para sacarla no hace falta saber cuánto vale x. Se mira la fórmula, se ve que es una suma, se deriva cada lado y se vuelve a escribir. Hay unas pocas reglas y se aplican sin pensar, así que tendría que poder hacerlo una máquina.
+
+Intenta escribir ese programa en el FORTRAN de <C id="antes-de-los-lenguajes" /> y te quedarás parado antes de llegar a las reglas. ¿Dónde se guarda la fórmula? FORTRAN tiene números y tiene arrays de números, y el tamaño de cada array se decide al escribir el programa. Una fórmula no tiene un tamaño. Sus trozos son otras fórmulas, y al derivar un producto salen dos productos y una suma donde solo había uno.
+
+John McCarthy eligió este problema en el verano de 1958, que pasó trabajando en IBM. Programas que derivasen ya había varios, y él no quería otro. Le servía para ver qué le faltaba a un lenguaje para manejar símbolos en lugar de números <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="pp. 5 y 6" />. Dos años después había contestado con un lenguaje entero, y casi todo lo que inventó por el camino sigue en los que usas.
+
+## Una fórmula es una lista de trozos
+
+<Desarrolla tema="expresiones-simbolicas-para-el-advice-taker" />
+
+Lo que McCarthy quería manejar eran frases. En noviembre de 1958 propuso un programa, el Advice Taker, al que se le podrían dar datos y órdenes escritos en un lenguaje exacto, y que sacaría conclusiones por su cuenta con algo de sentido común. LISP se hizo para programarlo <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§1, p. 1" />. El nombre viene de *LISt Processor*.
+
+Con las frases pasa lo mismo que con las fórmulas. Llevan otras dentro, y ni su tamaño ni cuántas va a haber se puede saber por adelantado <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§4.a, p. 25" />. Hace falta una forma de escribir datos en la que quepa cualquier cosa hecha de partes. La de McCarthy tiene dos reglas:
+
+1. Un átomo, que es una palabra como `X`, `PLUS` o `MANZANA`, está bien escrito.
+2. Si dos cosas están bien escritas, también lo está la pareja que forman, entre paréntesis y con un punto en medio. `(X . Y)` es una pareja, y `((X . Y) . Z)`, otra, con una pareja dentro.
+
+A lo que se puede escribir así se le llama <Define id="expresion-s">expresión S</Define>. La S es de *symbolic*. Con parejas se hace una lista poniendo el primer elemento en una mitad y el resto de la lista en la otra. La última pareja lleva en su segunda mitad un átomo que quiere decir «no hay más», y ese átomo es `NIL`. La lista de A, B y C es `(A . (B . (C . NIL)))`, y como se escriben muchas, se abrevia `(A B C)` <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§3.a, pp. 8 a 10" />.
+
+La fórmula del principio queda así:
+
+```
+(PLUS (TIMES X X) (TIMES 3 X))
+```
+
+La operación va delante de lo que se opera. McCarthy da una razón práctica para no escribirla en medio, como en los libros. Un programa que deriva o simplifica necesita saber lo primero de todo si tiene delante una suma o un producto, y aquí está en la primera posición <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 3" />.
+
+Para trabajar con parejas bastan tres operaciones. `CONS` junta dos cosas en una pareja, `CAR` da la primera mitad y `CDR`, la segunda. Los nombres son raros y dentro de un rato verás de dónde salen. Aplicadas a listas, `CAR` da el primer elemento y `CDR`, la lista sin él.
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="primeras.lisp" />
+
+El apóstrofo quiere decir que lo que sigue es un dato y hay que dejarlo como está. Es una abreviatura de `(QUOTE (A B C))`, que es como se escribe en el artículo de 1960. Lo que da cada línea lo ha calculado un programa de Python que vas a leer casi entero en este capítulo:
+
+<Salida ejemplo="lisp/eval-de-1960" paso="primeras" />
+
+En la última línea del programa hay una función sin nombre. `(LAMBDA (X Y) …)` dice que recibe dos cosas, a las que llama `X` e `Y`, y lo que hay después es lo que devuelve. McCarthy sacó esa manera de escribir funciones de un libro de Alonzo Church, y reconoce que el resto del libro no lo entendió <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 6" />.
+
+Ya había un lenguaje para listas, IPL, de Newell, Shaw y Simon, hecho para una máquina llamada JOHNNIAC. McCarthy lo conocía desde 1956 y no le tentó copiarlo. Prefería la idea de FORTRAN, la de escribir fórmulas, porque para sacar un trozo de un trozo basta con meter una operación dentro de otra <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="pp. 2 y 3" />. El segundo elemento de una lista es `(CAR (CDR X))`, y no hay que ponerle nombre a lo de en medio.
+
+## Elegir sin saltar
+
+<Desarrolla tema="expresion-condicional" />
+
+El factorial de un número es 1 si el número es 0, y si no, es el número por el factorial del anterior. Una definición así necesita decir «si» dentro de una fórmula. El `IF` del primer FORTRAN no servía. Era una orden de saltar a un sitio u otro del programa, y no daba ningún valor.
+
+En 1957 y 1958, McCarthy escribía en FORTRAN un programa para saber qué jugadas de ajedrez son legales, y se hizo una función para esto. `XIF(M, N1, N2)` valía `N1` si `M` era cero, y `N2` si no lo era <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 5" />. Aquí está en Python, con el factorial escrito a partir de ella, y debajo el factorial con la condición de Python:
+
+<Codigo ejemplo="lisp/elegir" archivo="elegir.py" region="xif" />
+
+<Codigo ejemplo="lisp/elegir" archivo="elegir.py" region="condicional" />
+
+<Predice
+  id="factorial-con-xif"
+  pregunta="Se pide el factorial de 5 a las dos funciones. ¿Qué sale?"
+  ejemplo="lisp/elegir"
+  paso="ejecutar"
+>
+  <Opcion salida={'con XIF: 120\ncon la condicional: 120'}>120 las dos veces</Opcion>
+  <Opcion salida={'con XIF: 0\ncon la condicional: 120'}>0 con `xif` y 120 con la otra</Opcion>
+  <Opcion salida={'con XIF: demasiadas llamadas\ncon la condicional: 120'}>Con `xif` no acaba, y con la otra da 120</Opcion>
+  <Respuesta>
+  <Salida ejemplo="lisp/elegir" paso="ejecutar" />
+
+  Antes de entrar en `xif` hay que calcular sus tres argumentos. El tercero necesita el factorial de 4, que para llamar a `xif` necesita el de 3, y así se pasa por el 0 y se sigue por el −1. `xif` elegiría bien, pero no llega a ejecutarse ni una vez.
+
+  </Respuesta>
+</Predice>
+
+En el programa de ajedrez no había recursión, y el defecto se notaba de otra manera. `XIF` calculaba siempre las dos cosas, y había que usarla con cuidado. De ahí sacó McCarthy la *expresión condicional*, que mira primero la condición y calcula solo una. En Lisp se escribe con `COND` y una fila de casos, cada uno con una condición y un valor. Se prueban en orden, y el valor de la expresión es el del primer caso que se cumpla. Lo que hay en los demás no se calcula <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§2.c, p. 3" />.
+
+```
+(COND ((ATOM X) X)
+      (T (FF (CAR X))))
+```
+
+`T` se cumple siempre, así que el último caso hace de «si no». Esto es el cuerpo de una función de McCarthy, `FF`, que da el átomo que está más a la izquierda en una expresión. Si `X` es un átomo, es ese. Si no, es el de su primera mitad, que se busca igual.
+
+Una función que elige y que puede llamarse a sí misma no necesita saltos ni bucles. Para recorrer una lista se mira si está vacía, y si no lo está se hace algo con el `CAR` y se llama a la misma función con el `CDR`. En el artículo de 1960, McCarthy dice que la idea de la expresión condicional se cree nueva <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§2, p. 2" />.
+
+También quiso que estuviera en ALGOL, el lenguaje que se estaba preparando entonces. Mandó una propuesta tan corta que la revista la publicó como carta al director. ALGOL 60 tuvo expresiones condicionales con las palabras `if`, `then` y `else`, que propuso John Backus <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="nota 2, p. 3" />. El `n1 if m == 0 else n2` de Python y el `m == 0 ? n1 : n2` de C hacen eso mismo.
+
+## La notación que sobró
+
+<Desarrolla tema="notacion-s-y-notacion-m" />
+
+Las expresiones S eran para los datos. Los programas de Lisp se iban a escribir en otra notación, con minúsculas, corchetes y puntos y coma, para que nadie confundiera una cosa con la otra. Se llamaban expresiones M, de *meta* <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§3.b, p. 10" />. `FF` se escribía así:
+
+```
+ff[x] = [atom[x] → x; T → ff[car[x]]]
+```
+
+En la misma página, `ff` va en minúscula y es una función, y `(A B)` va en mayúsculas y es un dato. El artículo trae después las reglas para convertir una expresión M en una S <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§3.e, pp. 15 y 16" />. Las necesitaba por una razón teórica que verás enseguida. Las principales caben en una tabla:
+
+<Comparativa titulo="De la notación M a la notación S">
+
+| Expresión M | Expresión S | Qué se hace |
+|---|---|---|
+| `x` | `X` | Un nombre pasa a mayúsculas |
+| `car[x]` | `(CAR X)` | La función entra en el paréntesis, delante |
+| `[p → a; q → b]` | `(COND (P A) (Q B))` | Cada caso es una lista de dos |
+| `λ[[x]; car[x]]` | `(LAMBDA (X) (CAR X))` | Los parámetros son una lista |
+| `(A B)` | `(QUOTE (A B))` | Un dato se marca, para que no parezca una llamada |
+
+</Comparativa>
+
+La última fila es la que tiene más consecuencias. Cuando el programa y sus datos se escriben igual, `(A B)` puede ser una lista de dos letras o una llamada a la función `A`, y hace falta decir cuál de las dos es.
+
+La idea era escribir los programas en M y hacer un compilador que las leyera. No se terminó nunca. Las perforadoras IBM 026, con las que se preparaban las tarjetas, no tenían todos aquellos signos, y la notación no se llegó a definir del todo. Mientras tanto apareció un programa que ejecutaba directamente las expresiones S. Cuando McCarthy cuenta la historia en 1979, dice que el proyecto de las M ni se acabó ni se abandonó. Se fue dejando para más adelante, y llegó una generación de programadores que prefería escribir los paréntesis <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="pp. 7 y 10" />.
+
+Así que los programas de Lisp se escriben como datos porque la otra notación no llegó a tiempo. Es lo que más llama la atención al mirar uno, y también lo que permite que un programa escriba otro.
+
+## Dos direcciones en una palabra
+
+<Desarrolla tema="celda-cons-de-la-704" />
+
+Falta meter todo esto en la memoria de una IBM 704. Es una fila de palabras de 36 bits, y la dirección de cada una mide 15. En una palabra caben dos direcciones y sobran seis bits, y con dos direcciones se guarda una pareja. Una dice dónde está la primera mitad, y la otra, dónde está la segunda.
+
+La máquina ayudaba. Tenía instrucciones para llevar a los registros índice, y traer de ellos, dos trozos concretos de la palabra. Uno se llamaba la *dirección* (*address*) y el otro, el *decremento* (*decrement*), y los dos medían 15 bits. Lo que quedaba eran dos trozos de tres bits, el *prefijo* y la *etiqueta*, con el decremento en medio <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 4" />.
+
+<Lamina id="lam-celda-cons-en-la-ibm-704" />
+
+Los nombres salen de ahí. McCarthy llama *register* a cualquier palabra de la memoria, y `car` son las siglas de «contenido de la parte de dirección del registro número tal», en inglés *Contents of the Address part of Register number*. `cdr` es lo mismo con el decremento. Hubo también un `cpr` y un `ctr`, para el prefijo y la etiqueta, y se abandonaron antes de publicar nada <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="pp. 4 y 8" />. De la 704 ya no se acuerda casi nadie, y las dos palabras siguen en uso.
+
+En C se puede imitar con enteros. La memoria son 2¹⁵ palabras, y `car` y `cdr` sacan cada uno sus quince bits:
+
+<Codigo ejemplo="lisp/celdas-de-la-704" archivo="celdas.c" region="palabra" />
+
+`077777` está en octal, y son quince unos. En octal, cada cifra son tres bits, así que una dirección se escribe con cinco cifras y una palabra entera, con doce.
+
+`cons` coge una celda que no use nadie, escribe en ella las dos direcciones y devuelve la suya. Al principio McCarthy la había pensado como una subrutina que no devolvía nada. Herbert Gelernter y Carl Gerberich, que en IBM hacían una biblioteca de listas para FORTRAN, se dieron cuenta de que tenía que ser una función <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 5" />. Si da la dirección de la celda nueva, se puede escribir un `cons` dentro de otro y hacer una lista de una vez:
+
+<Codigo ejemplo="lisp/celdas-de-la-704" archivo="celdas.c" region="lista" />
+
+La primera línea hace `(A B C)`, tres celdas. La segunda pone una B delante de lo que queda al quitarle la A a la anterior.
+
+## Una celda con dos dueños
+
+<Desarrolla tema="estructura-compartida-y-borrado" />
+
+Esto es lo que hay en la memoria después de esas dos líneas. Deja para luego la parte que empieza en «ciclo 1»:
+
+<Salida ejemplo="lisp/celdas-de-la-704" paso="ejecutar" />
+
+`(A B C)` está en las celdas 102, 101 y 100. `(B B C)` empieza en la 103, y su `cdr` es 00101, una celda de la otra lista. Para tener seis elementos en dos listas han bastado cuatro celdas, porque el final es el mismo y `cons` no copia nada.
+
+Quien escribe el programa no lo nota. Las dos listas se comportan como si cada una tuviera sus celdas, y que un trozo esté repetido o compartido solo cambia el tiempo y el sitio que se gasta <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§4.a, pp. 24 y 25" />. El problema llega al borrar.
+
+<Predice
+  id="borrar-una-lista-compartida"
+  pregunta="El programa ya no quiere `(A B C)` y devuelve sus tres celdas para que se usen otra vez. Después pide celdas y escribe en ellas. ¿Qué le pasa a `(B B C)`?"
+>
+  <Opcion>Nada, porque tiene su propia copia</Opcion>
+  <Opcion correcta>Empieza por B y sigue con lo que se haya escrito en esas celdas</Opcion>
+  <Opcion>Se queda en `(B)`, porque su `cdr` pasa a ser `NIL`</Opcion>
+  <Respuesta>
+
+  La celda 103 sigue diciendo que el resto está en la 101. Nadie la ha cambiado, y en la 101 hay ahora otra cosa. En C, este error se llama usar memoria ya liberada, y está en <C id="errores-de-memoria" />.
+
+  </Respuesta>
+</Predice>
+
+Para borrar una celda hay que saber que nadie más la usa, y eso no está escrito en la celda. Tampoco lo sabe la función que la borra, que ha recibido una lista y no tiene manera de averiguar quién más la tiene. En IPL y en la biblioteca de IBM, borrar era cosa del programador.
+
+McCarthy se encontró con esto al escribir la derivada. La función eran las reglas, una detrás de otra. Al derivar se hacen listas intermedias que luego no sirven, y no quería estropear aquella definición metiéndole órdenes de borrar <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 6" />. En ese momento no vio solución, y la dejó pendiente.
+
+## Lisp escrito en Lisp
+
+<Desarrolla tema="eval-como-funcion-universal" />
+
+En <C id="que-es-calcular" /> hay una máquina de Turing que recibe la descripción de otra y hace lo que haría ella. Se llama universal, y leer su descripción cuesta mucho. McCarthy quería demostrar que su lenguaje era una manera más limpia de hablar de lo que se puede calcular, y para eso escribió la función universal de Lisp. Recibe un programa y da lo que daría ese programa, y es bastante más corta y fácil de entender que la máquina <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 9" />.
+
+Una función de Lisp solo recibe expresiones S, así que el programa tenía que ser una. Para eso eran las reglas de la tabla. McCarthy no pensaba que nadie fuera a escribir programas de verdad en esa notación.
+
+La función se llama `eval` y tiene dos argumentos. El primero es la expresión que hay que calcular. El segundo es una lista de parejas que dice cuánto vale cada nombre, y se suele llamar *lista de asociación*. En Python, buscar un nombre en ella y añadir parejas son dos funciones cortas:
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="eval.py" region="listas" />
+
+`assoc` mira las parejas en orden y se queda con la primera que tenga ese nombre. `pair` junta los nombres de los parámetros con los valores que les llegan, y los pone delante de la lista que ya hubiera.
+
+Y esto es `eval`:
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="eval.py" region="eval" />
+
+Si la expresión es un átomo, es un nombre y se busca. Si no, es una lista y se mira lo que lleva delante. `QUOTE` devuelve lo que hay detrás sin tocarlo. Las que siguen son las operaciones que ya conoces, y casi todas hacen lo mismo, que es llamar a `eval` con sus argumentos y luego operar. Si delante no hay ninguna de esas, tiene que haber una función, y de ella se ocupa `apply`:
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="eval.py" region="apply" />
+
+`apply` recibe la función y los valores ya calculados. Si la función es un nombre, la busca en la lista como cualquier otro. Si es un `LAMBDA`, añade a la lista las parejas de sus parámetros y le pide a `eval` que calcule el cuerpo. `evcon` recorre los casos de un `COND` y `evlis` calcula una fila de argumentos.
+
+`eval` llama a `apply` cuando encuentra una función, y `apply` llama a `eval` para calcular su cuerpo. En esta escena puedes seguirlo paso a paso con la función de antes, la que juntaba el `CAR` de una lista con otra:
+
+<Instrumento id="ins-eval-de-1960" escena="una-llamada" />
+
+`LABEL` sirve para que una función pueda llamarse a sí misma. Un `LAMBDA` no tiene nombre, así que dentro de él no hay manera de nombrarlo. `(LABEL FF (LAMBDA …))` pone en la lista la pareja de `FF` con la función entera, y cuando el cuerpo llame a `FF`, ahí estará. Lo ideó Nathaniel Rochester <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 9" />.
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="recursivas.lisp" />
+
+<Salida ejemplo="lisp/eval-de-1960" paso="recursivas" />
+
+En la escena siguiente, `FF` se llama a sí misma dos veces, y en la lista llega a haber tres parejas con el nombre `X`. Como se busca desde el principio, cada llamada encuentra la suya:
+
+<Instrumento id="ins-eval-de-1960" escena="se-llama-a-si-misma" />
+
+Con lo que has leído se puede ejecutar cualquier programa de este Lisp. En el artículo ocupa una página.
+
+### Un error impreso
+
+El `eval` del artículo no funciona tal como está impreso, y el propio McCarthy avisa en una nota de 1995 de que esa versión no está del todo bien <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="nota 5, p. 18" />. Cuando se llama a una función por su nombre, la fórmula de la página 17 cambia el nombre por la función, calcula los argumentos y vuelve a pasárselo todo a `eval`. Y `eval` los calcula otra vez. Con esa regla puesta en Python, los dos programas de antes acaban así:
+
+<Salida ejemplo="lisp/eval-de-1960" paso="impreso" />
+
+Cuando `FF` se llama a sí misma, el argumento vale `(A . B)`. Calculado otra vez es una llamada a una función `A`, que no existe. La explicación que hay en la página siguiente, escrita en palabras, sí está bien. En ella solo se cambia el nombre, y los argumentos se calculan más tarde y una vez.
+
+## Un programa que no iba a ejecutarse
+
+<Desarrolla tema="interprete-accidental" />
+
+El plan era hacer un compilador, y se consideraba un trabajo grande. En otoño de 1958 el grupo del MIT empezó por algo más pequeño. Escribían funciones de Lisp y las traducían a mano a ensamblador, para ir viendo qué hacía falta <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 7" />.
+
+`eval` estaba en el artículo como argumento teórico. Steve Russell vio que, traducida como las demás, sería un programa que ejecutaba Lisp. La tradujo, y lo tuvieron <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 9" />. Un programa que ejecuta otro sin traducirlo antes se llama intérprete, y harás uno en <C id="interprete" />. El compilador llegó más tarde. Un primer intento no salió adelante, y el que funcionó, de Timothy Hart y Michael Levin, estaba escrito en el propio Lisp <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 12" />.
+
+En cuanto hubo algo que funcionaba, la gente empezó a escribir programas, y cambiar el lenguaje habría sido romperlos. McCarthy cuenta que aquello congeló la forma de Lisp, con varias decisiones que se habían tomado a la ligera para el artículo <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 10" />:
+
+- La manera de escribir `COND`, que obliga a más paréntesis de los necesarios.
+- `NIL`, que era la dirección 0 y servía a la vez para la lista vacía y para «falso». Darle un significado especial a esa dirección trajo problemas en todas las versiones siguientes.
+- Las propias expresiones S. Como la notación buena iba a ser la M, nadie se preocupó de que esta fuera cómoda.
+
+## Quince mil celdas y ninguna orden de borrar
+
+<Desarrolla tema="lista-libre-y-recuperacion" />
+
+Volvamos a las celdas que nadie borra. En el sistema de la 704 había al empezar unas 15 000 para listas <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§4.c, p. 26" />, todas sin usar. Se guardan en una lista, la *lista libre*, en la que cada celda lleva la dirección de la siguiente. No gasta memoria, porque está hecha de las celdas que sobran:
+
+<Codigo ejemplo="lisp/celdas-de-la-704" archivo="celdas.c" region="libre" />
+
+`cons` quita la primera de esa lista:
+
+<Codigo ejemplo="lisp/celdas-de-la-704" archivo="celdas.c" region="cons" />
+
+Lo nuevo está en la primera línea. Si no queda ninguna, llama a `recupera`, y luego sigue como si nada. Quien ha escrito el programa que llamaba a `cons` no se entera.
+
+La idea del <Hito id="ms-1960-mccarthy-lisp-gc">artículo de 1960</Hito> es que no hace falta saber quién borra qué. Basta con saber a qué celdas puede llegar todavía el programa. Hay unos cuantos sitios fijos, los *registros base*, con las direcciones de las listas que está usando. Desde ellos, siguiendo `car` y `cdr`, se llega a todo lo que el programa puede encontrar. Si a una celda no se llega por ningún camino, ya no la puede encontrar nadie, y da igual cuándo dejó de hacer falta. La recuperación tiene dos partes <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§4.c, pp. 26 y 27" />:
+
+<Codigo ejemplo="lisp/celdas-de-la-704" archivo="celdas.c" region="recupera" />
+
+`marca` sigue los caminos y le cambia el signo a cada celda por la que pasa. El signo es uno de los bits que Lisp no usaba. Si llega a una celda que ya está marcada, se vuelve, porque por ahí ya ha pasado. Después se recorre la zona de las listas entera. Las celdas sin marca van a la lista libre, y a las demás se les quita la marca para la próxima vez.
+
+El programa de la salida tiene ocho celdas para que se agoten pronto. Suelta `(A B C)`, sigue usando `(B B C)` y pide nueve celdas más que no guarda en ningún sitio:
+
+<Codigo ejemplo="lisp/celdas-de-la-704" archivo="celdas.c" region="gasta" />
+
+Con cuatro celdas usadas quedaban cuatro, y la quinta que se pide hace saltar el ciclo. Vuelven cinco de las ocho, las cuatro que se acababan de gastar y la 102, la de la A. A las celdas 101 y 100 todavía se llega desde la otra lista, y al final de la salida `(B B C)` sigue entera.
+
+En el artículo se llama *reclamation*, recuperación. En el laboratorio ya le decían *garbage collection*, recogida de basura, y en una nota de 1995 McCarthy cuenta que no se atrevió a ponerlo, o que no le dejaron quienes corregían los textos <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="nota 7, p. 27" />.
+
+### Cuándo sale a cuenta
+
+Un ciclo tardaba varios segundos, y mientras tanto el programa estaba parado. El artículo avisa de que cada uno tiene que devolver varios miles de celdas, o la máquina se pasará casi todo el tiempo recuperando <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§4.c, p. 27" />. Se puede calcular. Marcar visita las celdas vivas, y el recorrido de después las visita todas. Lo que vuelve son las que no están vivas:
+
+<Ecuacion id="ec-coste-por-celda-recuperada" />
+
+Con 15 000 celdas sale esto:
+
+| Celdas vivas | Vuelven | Visitas por cada una que vuelve |
+|---|---|---|
+| 1500, una de cada diez | 13 500 | 1,2 |
+| 7500, la mitad | 7500 | 3 |
+| 13 500, nueve de cada diez | 1500 | 19 |
+| 14 850, noventa y nueve de cada cien | 150 | 199 |
+
+Lo que encarece un ciclo son las celdas vivas, y con la memoria casi llena el precio se dispara. En la última fila, además, 150 `cons` después hay que empezar otra vez. A los recolectores de ahora que recorren la memoria les pasa lo mismo, y por eso conviene dejarles sitio de sobra.
+
+## Que cada celda lleve su cuenta
+
+<Desarrolla tema="contar-referencias-o-recorrer" />
+
+McCarthy pensó en otra manera antes de decidirse. Cada celda puede llevar apuntado cuántos la señalan. Cuando una variable deja de apuntar a una celda, se resta uno. Si la cuenta llega a cero, la celda está libre en ese mismo momento, y no hay que parar a recorrer nada.
+
+La descartó por el sitio. En la palabra quedaban seis bits, tres en el prefijo y tres en la etiqueta, y no estaban juntos. Con seis bits se cuenta hasta 63, y para tener más había que cambiar cómo se representaban las listas. En 1960, Collins publicó un sistema con cuentas en un ordenador de CDC, que tenía palabras de 48 bits <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 8" />.
+
+Las dos ideas se reparten el trabajo de maneras opuestas:
+
+<Comparativa titulo="Contar y recorrer">
+
+| | Llevar la cuenta en cada celda | Recorrer cuando no quedan |
+|---|---|---|
+| Cuándo se trabaja | Cada vez que se cambia una dirección | De golpe, al agotarse la memoria |
+| Qué se visita | Las celdas que cambian de cuenta | Las vivas y después toda la zona |
+| Cuándo vuelve una celda | En cuanto nadie la señala | En el ciclo siguiente |
+| Qué ocupa en la celda | Una cuenta | Un bit |
+| Dos celdas que se señalan entre ellas | No llegan nunca a cero | Se recuperan igual |
+
+</Comparativa>
+
+La última fila no le preocupaba a nadie en 1960. En aquel sistema estaba prohibido que una lista acabase señalándose a sí misma, y solo con `cons` no se puede hacer <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§4.a, pp. 23 a 25" />. Hoy es la razón por la que CPython, que cuenta, lleva además un recolector que recorre. Cómo se hacen las dos cosas sin parar el programa varios segundos está en <C id="recolectar-basura" />.
+
+## La misma función, otra respuesta
+
+<Desarrolla tema="ambito-dinamico-por-accidente" />
+
+`(LAMBDA () X)` es una función sin parámetros que devuelve `X`. Esa `X` no la ha recibido ni la ha declarado ella. A un nombre así se le llama <Define id="variable-libre">variable libre</Define>, y mirando solo la función no se puede saber cuánto vale.
+
+Son corrientes. En la función de `FF`, el propio nombre `FF` es una. Lo que valen depende de en qué lista se busquen. `eval` busca en la que haya en ese momento, que tiene delante las parejas de quien ha llamado, y si alguna se llama igual, es la primera que se encuentra.
+
+En la escena, `LLAMA` es una función que recibe otra y la ejecuta. Tiene un segundo parámetro que no usa para nada y que se llama `X`. La función que se le pasa está escrita en un sitio en el que `X` vale otra cosa:
+
+<Instrumento id="ins-eval-de-1960" escena="dos-equis" />
+
+En la historia de la izquierda, la función devuelve la `X` de `LLAMA`. Quien escribió `LLAMA` no sabía que alguien iba a mirar su parámetro, y quien escribió la función no podía saber cómo se llamaban los de `LLAMA`. Cambiarle el nombre a un parámetro que no se usa cambia el resultado del programa.
+
+El `eval` de Python hace lo mismo. Este programa es el de la escena, con las funciones metidas unas dentro de otras:
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="ambito.lisp" />
+
+<Salida ejemplo="lisp/eval-de-1960" paso="ambito" />
+
+A la regla de buscar el nombre entre las variables que haya vivas, de la última a la primera, se le llama <Define id="ambito-dinamico">ámbito dinámico</Define>. Nadie la eligió. Salió de guardar los nombres en una lista y de empezar a buscar por delante, que es lo que hace falta para que una función recursiva encuentre sus propios parámetros. Mientras no se repitan los nombres va bien.
+
+## Llevarse la lista
+
+<Desarrolla tema="funarg" />
+
+El primero que tropezó fue James Slagle, «con toda inocencia», según McCarthy. Escribió una función que busca dentro de una expresión un trozo que cumpla una condición, y se quejó de que no iba bien <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 11" />. Es esta, con una condición de prueba:
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="slagle.lisp" />
+
+`TESTR` recibe una expresión `X`, la condición `P`, lo que hay que hacer si se encuentra, `F`, y lo que hay que hacer si no, `U`. Primero busca en la segunda mitad de `X`. Por si allí no está, deja preparada una función que buscaría en la primera, y se la pasa como `U` a la llamada de dentro. En lugar de `DATO` se pone la expresión en la que se busca, y en lugar de `COMO`, de momento, `QUOTE`.
+
+Con el dato `(C . B)`, la llamada de fuera tiene `X` igual a `(C . B)`, y la de dentro, igual a `B`. Como `B` no es lo que se busca y es un átomo, se ejecuta la función preparada, que pide el `CAR` de `X`. Slagle quería la `X` de fuera, y la primera de la lista es la de dentro. Se pide el `CAR` de `B`, y un átomo no tiene.
+
+McCarthy lo tomó por un error corriente del programa y dijo que Russell lo arreglaría enseguida. Russell lo arregló, y para hacerlo cambió lo que se guarda cuando se guarda una función. Antes era su texto. Ahora es el texto junto con la lista de parejas que había al escribirlo, y cuando se ejecuta, las variables libres se buscan en esa lista <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 11" />. Se escribe `FUNCTION` en lugar de `QUOTE`, y a lo que da se le llamó FUNARG. En Python son dos casos más:
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="funarg.py" region="funarg" />
+
+`eval` hace el paquete con la función y la lista de ahora, y `apply` lo abre y usa esa lista. El programa de Slagle, con tres datos y de las dos maneras:
+
+<Salida ejemplo="lisp/eval-de-1960" paso="funarg" />
+
+Con `QUOTE` falla en los tres. Con `FUNCTION` encuentra la C donde la hay y dice que no está donde no está.
+
+Hoy a ese paquete se le llama <Define id="clausura">clausura</Define>, y la regla que consigue es el <Define id="ambito-lexico">ámbito léxico</Define>. Una variable libre es la que rodea a la función en el texto del programa, la llame quien la llame. Es lo que hacen Python, Java, Rust, C++ y casi cualquier lenguaje que hayas usado. En la escena de antes es la historia de la derecha.
+
+Tiene un coste. Con la regla de 1960, al salir de una función se quitan sus parejas de la lista, y para eso basta una pila. Si una función se puede llevar la lista, las parejas tienen que seguir vivas mientras exista ella, aunque quien las creó haya acabado. Además, un programa compilado no quiere buscar nombres en una lista. Quiere saber de antemano en qué sitio está cada variable. McCarthy reconoce que la solución de Russell iba bien en el intérprete, y que en los programas compilados hubo una temporada larga de apaños para no perder velocidad <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 11" />. Qué guarda una clausura en cada lenguaje de ahora, y cuánto ocupa, es el tema de <C id="clausuras" />.
+
+## Un Lisp al que se le quitan cosas
+
+<Desarrolla tema="scheme-y-llamadas-de-cola" />
+
+En otoño de 1975, Gerald Sussman y Guy Steele intentaban entender una teoría de Carl Hewitt en la que todo eran *actores* que se mandaban mensajes. Como no acababan de verlo claro en los artículos, decidieron programar un ejemplo pequeño. Escribieron un intérprete de Lisp diminuto, con ámbito léxico porque Sussman venía de estudiar ALGOL, y le añadieron los actores. `lambda` creaba una función y `alpha`, un actor <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§2.8, p. 33" />.
+
+Cuando repasaron el programa, el trozo de `apply` que se ocupaba de las funciones y el que se ocupaba de los actores eran idénticos. Los que las creaban, también. La única diferencia estaba en lo que uno escribiera dentro. Concluyeron que un actor y una clausura eran la misma cosa <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§2.8, p. 34" />. Al lenguaje lo habían llamado Schemer, en la línea de Planner y Conniver, otros dos de la casa. El sistema en el que trabajaban no admitía nombres de archivo de más de seis letras, y se quedó en Scheme.
+
+La definición de Scheme empieza todavía hoy diciendo que un lenguaje no se debería diseñar amontonando cosas, y que hay que quitar las debilidades que hacen que parezcan necesarias <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="p. 3" />. Con las clausuras y otra regla más, Scheme se ahorra los bucles.
+
+### Llamar sin volver
+
+Aquí está la suma de los números hasta `n` de dos maneras, en C, y en ninguna hay un bucle:
+
+<Codigo ejemplo="lisp/cola" archivo="suma.c" region="con-pendiente" />
+
+<Codigo ejemplo="lisp/cola" archivo="suma.c" region="de-cola" />
+
+En la primera, cuando vuelve la llamada queda algo por hacer, sumarle `n`. Hay que guardar ese `n` en algún sitio, y ese sitio es el <T id="marco-de-llamada">marco de llamada</T>. Con cien llamadas hay cien marcos. Lo puedes ver aquí:
+
+<Instrumento id="ins-llamada-de-cola-en-espacio-constante" escena="con-algo-pendiente" />
+
+En la segunda, la suma se hace antes de llamar y se pasa como argumento. Al volver no queda nada, y lo que devuelva la llamada es lo que devuelve la función. A eso se le llama <Define id="llamada-de-cola">llamada de cola</Define>. El marco de quien llama ya no va a servir para nada, y se puede dar por terminado antes de llamar. La función nueva ocupa su sitio, y cuando acaba vuelve directamente a quien llamó a la primera:
+
+<Instrumento id="ins-llamada-de-cola-en-espacio-constante" escena="sin-nada-pendiente" />
+
+Repetir así ocupa lo mismo con cinco vueltas que con cinco millones. Es un bucle, y las variables que cambian en cada vuelta están a la vista, en los argumentos.
+
+Que se pueda hacer no quiere decir que se haga. C no obliga a nadie, y depende del compilador. Este programa llama a la segunda función con mil y después con diez millones, compilado sin optimizar:
+
+<Salida ejemplo="lisp/cola" paso="sin-optimizar" />
+
+Con mil da su suma. Con diez millones se acaba la pila y el sistema mata el programa. Ahora con `-O2`, y con diez millones para las dos funciones:
+
+<Salida ejemplo="lisp/cola" paso="optimizando" />
+
+GCC ha reutilizado el marco. Con la primera función ha ido más allá y también la ha convertido en un bucle, porque sabe que en una suma de enteros da igual en qué orden se sume. Un programa de C que dependa de esto funciona o no según las opciones con las que se compile.
+
+Scheme lo exige. Un sistema que no admita un número ilimitado de llamadas de cola a medias no es Scheme, y vale para cualquier llamada que esté en esa posición, también si es a otra función <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="§3.5, p. 11" />. Por eso el lenguaje puede prescindir de los bucles, y los que trae solo sirven para escribir menos <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="§1.1, p. 5" />. Con dos funciones que se llaman por turnos se ve bien. Prueba con el 30, y luego haz que guarde los marcos:
+
+<Instrumento id="ins-llamada-de-cola-en-espacio-constante" escena="dos-que-se-llaman" />
+
+Python no lo hace, y el límite de llamadas que has visto con `xif` se alcanza enseguida. Reutilizar el marco también se paga. Cuando hay un error, las llamadas cuyo marco se ha reutilizado no salen en la traza, y no se puede ver por dónde se ha pasado.
+
+## Programas que escriben programas
+
+<Desarrolla tema="macros-y-lenguaje-que-crece" />
+
+Falta `OR` en nuestro Lisp. `(OR A B)` tendría que dar lo que valga `A` si no es `NIL`, y si lo es, lo que valga `B`. No puede ser una función. Le pasaría lo que a `XIF`, que calcularía las dos cosas antes de empezar.
+
+Se podría añadir otro caso a `eval`, como `COND`. La otra solución aprovecha que un programa es una lista. En lugar de una función que recibe valores, se escribe una que recibe los argumentos sin calcular, tal como están en el texto, y que devuelve otro programa. `eval` ejecuta lo que haya devuelto. Se llama *macro*, y parece que la introdujo Timothy Hart en 1963 en una nota corta <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§3.3, p. 66" />. En nuestro intérprete son unas líneas más:
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="macros.py" region="expandir" />
+
+`LIST` da la lista de lo que valgan sus argumentos. `MACRO` guarda una función con su nombre en un diccionario. Las líneas que importan son las últimas. Si el nombre que hay delante es el de una macro, se llama a su función con los argumentos en crudo y se calcula lo que dé. De `NUEVO` hablaremos enseguida. Con eso, `OR` se escribe en Lisp:
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="captura.lisp" />
+
+La macro devuelve una llamada a una función con un parámetro, `V`, al que le da el valor de `UNO`. Si `V` no es `NIL` la respuesta es `V`, y si lo es, se calcula `OTRO`. La primera prueba sale bien. Mira lo que pasa con la segunda, en la que el programa usa también una variable que se llama `V`:
+
+<Salida ejemplo="lisp/eval-de-1960" paso="captura" />
+
+`(ATOM (QUOTE (A B)))` es falso, así que tendría que dar `V`, que vale `EL-SEGUNDO`. Da `NIL`. El argumento ha ido a parar dentro de la función que ha escrito la macro, y allí `V` es el parámetro de la macro, que vale `NIL`. Quien usa `OR` no tiene por qué saber qué nombres hay dentro. A esto se le llama *captura*.
+
+Hart ya lo evitaba en uno de los ejemplos de su nota <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§3.3, p. 67" />. La macro puede pedir un nombre que no haya usado nadie. Es lo que hace `(NUEVO)`, que en los Lisp de verdad se llama `gensym`:
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="con-nombre-nuevo.lisp" />
+
+<Salida ejemplo="lisp/eval-de-1960" paso="con-nombre-nuevo" />
+
+El `V1` lo ha puesto la macro y no tapa a nadie. El método funciona si uno se acuerda, y no cubre el caso contrario, en el que el programa cambia el significado de un nombre que la macro daba por seguro. A mediados de los ochenta se propusieron en el mundo de Scheme las *macros higiénicas*, que llevan apuntado de dónde viene cada nombre y los cambian solas cuando hace falta <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§3.3, pp. 76 y 77" />. Scheme fue el primer lenguaje que las tuvo <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="p. 3" />.
+
+### Subir el lenguaje
+
+Una vez definida, `OR` se usa igual que `COND`, y no se distingue de lo que ya venía con el lenguaje. Paul Graham describe cómo cambia esto la manera de trabajar. Un programa se suele escribir de arriba abajo, partiendo el problema en trozos hasta que cada uno se pueda decir en el lenguaje que hay. En Lisp se trabaja también al revés, añadiéndole al lenguaje las operaciones que uno echa en falta <F id="05-1993-graham-on-lisp" en="§1.2, p. 3" />.
+
+Se paga al leer. Un programa así está escrito en un lenguaje que solo existe en él, y antes de entender la primera página hay que aprenderse sus palabras. A un equipo que cambia de gente a menudo puede no compensarle.
+
+## Cuatro grupos en cuatro direcciones
+
+<Desarrolla tema="familia-que-se-ramifica" />
+
+Un lenguaje que se define a sí mismo en una página, y al que cualquiera le añade lo que le falta, es fácil de llevar a otra máquina y también de cambiar. Entre 1960 y 1965 Lisp apareció en muchos ordenadores, y todavía eran casi iguales. Después cada uno tiró por su lado <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§2.1, p. 6" />:
+
+<Lamina id="lam-familia-lisp-con-cuatro-fechas" />
+
+Los dos grandes de los setenta fueron MacLisp, en el MIT, e Interlisp, que hacían BBN y Xerox. Con MacLisp había un buen compilador y las herramientas iban aparte. Interlisp era un entorno en el que se escribía y se corregía el programa sin salir de él <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="p. 19" />. Los dos funcionaban en la PDP-10, que tenía palabras de 36 bits y direcciones de 18, y una celda volvía a ser una palabra, sin que sobrase nada <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§2.1, p. 6" />.
+
+Las direcciones de 18 bits se quedaron cortas a mediados de los setenta. En 1974, Richard Greenblatt empezó en el MIT a construir un ordenador hecho para Lisp, que tuvo su propio dialecto. En 1981 había dos empresas que los vendían y varios grupos más haciendo sucesores de MacLisp para otras máquinas <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="pp. 11, 22 y 36" />. Un programa hecho en un sitio no funcionaba en el de al lado.
+
+ARPA, la agencia del Departamento de Defensa que pagaba buena parte de aquella investigación, no quería financiar lo mismo varias veces, y en abril de 1981 los reunió a todos. Los de Interlisp se presentaron como un solo grupo con un objetivo. Los que venían de MacLisp salieron uno a uno a contar cada cual su plan. Cuando se puso en duda hacia dónde iban, Scott Fahlman contestó que la comunidad de MacLisp no estaba en un estado de caos, y que eran cuatro grupos bien definidos que iban en cuatro direcciones bien definidas <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="pp. 36 y 37" />.
+
+Unos meses después, varios de ellos se vieron en la universidad Carnegie Mellon y empezaron una lista de lo que tendría el Lisp de todos. Lo primero era el ámbito léxico, con clausuras completas. Del nombre no hubo manera. Se rechazaron varios, y al final se quedó el que había usado uno de ellos en un correo, al escribir «como quiera que llamemos a este Lisp común» <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="pp. 37 y 38" />. En inglés, *Common Lisp*.
+
+## Un libro que hacía de norma
+
+<Desarrolla tema="un-libro-como-norma" />
+
+El acuerdo se discutió casi todo por correo electrónico. A principios de 1983 estaban tomadas las decisiones, y casi un año después salieron en un libro de Guy Steele, *Common Lisp: The Language* <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="pp. 38 y 41" />. No era la documentación de ningún programa. Decía qué tenía que hacer cualquier sistema que quisiera llamarse Common Lisp, y muchos fabricantes lo siguieron. Sin que ninguna organización lo hubiera aprobado, funcionó como norma <F id="05-1990-steele-common-lisp-the-language-2ed-html" en="nodo 2" />.
+
+Usado como norma, se le vieron los agujeros, y el propio Steele los clasifica. En unos sitios se le había olvidado un caso raro. En otros, dos páginas decían cosas distintas. Había cosas tan sabidas por cualquiera que usase Lisp que no se acordó de escribirlas. Y había asuntos en los que el grupo no se había puesto de acuerdo y quedaron sin decidir, como los errores. En el Common Lisp de 1984 había muchas maneras de avisar de un error y ninguna de atraparlo <F id="05-1990-steele-common-lisp-the-language-2ed-html" en="nodo 2" />.
+
+En diciembre de 1985 los que lo hacían y los que lo usaban se juntaron en Boston. Steele llevó dos listas, una con las erratas, que creía que no iban a discutirse, y otra con cambios. Se equivocaba con las erratas. En la misma reunión se supo que en Europa se preparaba una norma internacional de Lisp que no sería Common Lisp <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§2.12.11, p. 56" />. Hacía falta un procedimiento, y se creó un comité dentro de ANSI, la organización de normas de Estados Unidos, con el nombre X3J13. Cada cambio se proponía por escrito, con lo que costaba hacerlo y lo que costaba no hacerlo, y se votaba. En junio de 1989 iban unos 186 aprobados <F id="05-1990-steele-common-lisp-the-language-2ed-html" en="nodo 2" />.
+
+La norma tardaba, y en <Hito id="ms-1990-haskell-cltl2-functional-standards">1990</Hito> Steele sacó una segunda edición con lo decidido hasta octubre de 1989. Es fácil tomarla por la norma, y él mismo advierte de que no tiene ninguna relación oficial con el comité ni con ANSI <F id="05-1990-steele-common-lisp-the-language-2ed-html" en="nodo 3" />.
+
+De un lenguaje se pueden tener delante tres cosas:
+
+| | Qué es | Quién la cambia | Si no coincide con la norma |
+|---|---|---|---|
+| Una implementación | Un programa que ejecuta el lenguaje | Quien la hace | Tiene un error, o una extensión |
+| Un libro | Lo que su autor entiende que es el lenguaje | El autor, en otra edición | Tiene una errata |
+| Una norma | Un texto votado, con un procedimiento para cambiarlo | El comité, votando otra vez | |
+
+Lisp empezó con la primera fila y nada más. Lo que hacía el programa de Russell era Lisp, con el ámbito dinámico incluido, y para salir de dudas había que ir a probarlo a la máquina. El mismo año en que se publicó el artículo de McCarthy salió un informe que hacía lo contrario. Definía un lenguaje entero, ALGOL 60, sin nombrar ninguna máquina ni ningún programa que lo ejecutara. Está en <C id="algol-y-bloques" />.
+
+## Ejercicios
+
+<Ejercicio id="celdas-a-mano" titulo="Contar celdas" tipo="lapiz">
+
+1. Dibuja las celdas de `((A . B) C)`. ¿Cuántas son?
+2. Escribe con `CONS`, `QUOTE` y átomos la expresión que la construye. ¿Cuántos `CONS` lleva?
+3. `(LIST X X)` da una lista de dos elementos. Si `X` vale `(A B C)`, ¿cuántas celdas hay en total, contando las de `X`?
+4. La lista del punto 3 se escribe `((A B C) (A B C))`. Si alguien la lee de una tarjeta, ¿cuántas celdas le salen?
+
+<Pista>
+
+Quita primero las abreviaturas. `((A . B) C)` es `((A . B) . (C . NIL))`.
+
+</Pista>
+
+<Solucion>
+
+1. Tres. La pareja de fuera, la pareja `(A . B)` y la que tiene la C y acaba en `NIL`.
+2. `(CONS (CONS 'A 'B) (CONS 'C NIL))`, tres, uno por celda. No puede haber menos, porque cada `CONS` crea una y solo una.
+3. Cinco. Las tres de `X` y las dos de la lista nueva, cuyos dos `CAR` son la misma dirección.
+4. Ocho. Al leer se crea una celda por cada elemento que se encuentra, y quien lee no sabe que las dos mitades eran una. Escritas no se distinguen.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="donde-se-nota-la-regla" titulo="Un programa al que le da igual" tipo="instrumento">
+
+En la escena de las dos equis se puede cambiar el programa.
+
+1. Cambia lo menos posible para que las dos historias den lo mismo.
+2. Vuelve al programa original y haz ahora que la de la izquierda se pare con un error y la de la derecha acabe.
+
+<Pista>
+
+En la segunda, la función tiene que hacer con `X` algo que solo se pueda hacer con una de las dos.
+
+</Pista>
+
+<Solucion>
+
+1. Basta con que no haya dos nombres iguales. Si la función de fuera se escribe `(LAMBDA (Y) …)` y la de dentro devuelve `Y`, en la lista hay una sola pareja con ese nombre y se encuentra con las dos reglas.
+2. Por ejemplo, `(LAMBDA () (CAR X))`, con una lista donde se escribe, como `'(A B)`, y dejando el átomo en quien llama. Con la regla de 1960 se pide el `CAR` de un átomo. Es lo que le pasó a Slagle.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="derivar" titulo="La derivada del principio" tipo="codigo">
+
+Escribe en Lisp la función que deriva respecto a `X`. Las fórmulas son átomos, `(PLUS a b)` o `(TIMES a b)`. La derivada de `X` es 1 y la de otro átomo, 0. La de una suma es la suma de las derivadas, y la de un producto es la derivada del primero por el segundo más el primero por la derivada del segundo.
+
+Al `eval` de este capítulo le falta `LIST`. Añádeselo sin tocar `eval.py`.
+
+<Pista>
+
+En el apartado de Slagle está la manera de añadir un caso. Para `LIST` ya lo tienes casi todo en `evlis`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="derivada.py" region="con-list" />
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="derivada.lisp" />
+
+<Salida ejemplo="lisp/eval-de-1960" paso="derivada" />
+
+Es 1 · x + x · 1 + 0 · x + 3 · 1, que es 2 · x + 3. Está bien, aunque nadie la escribiría así. Para quitar los productos por 1 y por 0 hace falta otra función, que reciba fórmulas y devuelva fórmulas más cortas.
+
+Hay un caso por regla, y en ninguno se habla de memoria. Las listas que se hacen y no se guardan vuelven solas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-sea-macro" titulo="Función o macro" tipo="diseno">
+
+Vas a añadir tres cosas a este Lisp. `(NOT A)` da `T` si `A` es `NIL`, y `NIL` si no lo es. `(LET X VALOR CUERPO)` calcula el cuerpo con `X` valiendo eso. `(POR-CADA X LISTA CUERPO)` da la lista de lo que vale el cuerpo con cada elemento.
+
+1. ¿Cuáles tienen que ser macros y cuáles pueden ser funciones?
+2. ¿En qué se convierte cada macro?
+3. ¿Hay peligro de captura en alguna?
+
+<Pista>
+
+Pregúntate si algún argumento no se puede calcular antes de entrar.
+
+</Pista>
+
+<Solucion>
+
+1. `NOT` puede ser una función, porque necesita el valor de su argumento. Las otras dos, no. El primer argumento de `LET` y de `POR-CADA` es un nombre que todavía no vale nada, y calcularlo daría un error. El cuerpo tampoco se puede calcular fuera, porque usa ese nombre.
+2. `(LET X VALOR CUERPO)`, en `((LAMBDA (X) CUERPO) VALOR)`. `POR-CADA`, en una llamada a una función que recorra la lista, con el cuerpo dentro de un `LAMBDA`: `(RECORRE (FUNCTION (LAMBDA (X) CUERPO)) LISTA)`. Así la macro solo escribe el `LAMBDA`, y el recorrido es una función corriente que se escribe una vez.
+3. En `LET` no, porque el único nombre que aparece lo ha puesto quien la usa. En `POR-CADA` tampoco lo hay si se hace con `FUNCTION`. Con `QUOTE` en su lugar vuelve el error de Slagle, y el cuerpo vería los nombres de `RECORRE`. Si la macro escribiera el recorrido entero con `LABEL`, habría que pedir nombres nuevos para la función y para sus parámetros.
+
+</Solucion>
+
+</Ejercicio>

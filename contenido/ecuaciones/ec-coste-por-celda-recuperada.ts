@@ -45,7 +45,7 @@ const ecuacion: Ecuacion = {
   calcular: ({ t = 15000, v = 7500 }) => (v < t ? (v + t) / (t - v) : Infinity),
   ejemplo: {
     valores: { t: 15000, v: 7500 },
-    desarrollo: ['(7500 + 15 000) / (15 000 − 7500)', '22 500 / 7500', '3'],
+    desarrollo: ['(7500 + 15 000) / (15 000 − 7500)', '22 500 / 7500', '3'],
   },
   limites:
     'Cuenta igual visitar una celda al marcar que al recorrer la memoria, y lo primero suele ser más lento. Si están todas vivas no vuelve ninguna, y la división deja de tener sentido. El programa se queda sin memoria.',

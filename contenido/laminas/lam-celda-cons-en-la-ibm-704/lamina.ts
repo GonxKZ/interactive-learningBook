@@ -13,7 +13,7 @@ const lamina: Lamina = {
   omite: [
     'Las direcciones son inventadas. Se escriben en octal, que es como se leían en aquella máquina, con cinco cifras para quince bits.',
     'La ficha de cada átomo es también una lista, con su nombre y otras cosas que se sepan de él. Aquí es una placa con la letra.',
-    'La memoria del dibujo tiene ocho celdas. La lista libre del primer LISP empezaba con unas 15 000.',
+    'La memoria del dibujo tiene ocho celdas. La lista libre del primer LISP empezaba con unas 15 000.',
     'McCarthy dibuja la dirección a la izquierda y el decremento a la derecha, para que la lista se lea en su orden. En la palabra están al revés, y así están aquí.',
   ],
   fuentes: [articulo('§4, pp. 22 a 27'), historia('p. 4 y p. 8')],

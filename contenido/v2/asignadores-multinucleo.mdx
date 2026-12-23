@@ -2,7 +2,7 @@ Un pool con un cerrojo delante ya lo pueden usar varios hilos a la vez. Quien qu
 
 <Codigo ejemplo="asignadores-multinucleo/un-cerrojo" archivo="cerrojo.c" region="un-cerrojo" />
 
-Para probarlo, cada hilo guarda 32 bloques y en cada paso libera uno y pide otro. No hace nada más. Con un hilo salen unos veinte millones de parejas de pedir y liberar por segundo.
+Para probarlo, cada hilo guarda 32 bloques y en cada paso libera uno y pide otro. No hace nada más. Con un hilo salen algo más de veinte millones de parejas de pedir y liberar por segundo. (Los tiempos de este capítulo se tomaron con el portátil ahorrando batería, a 1,4 GHz. Compáralos entre sí, porque a toda velocidad salen todos más bajos.)
 
 <Predice
   id="cuatro-en-fila"
@@ -96,7 +96,7 @@ Síguelo aquí con trozos de cuatro bloques. A la izquierda, cada hilo se queda 
 
 Emery Berger, Kathryn McKinley, Robert Blumofe y Paul Wilson presentaron <Hito id="ms-2000-scalable-multicore-allocators">Hoard en el año 2000</Hito>. Reparte la memoria en superbloques, trozos de 8 KiB en los que todos los bloques miden lo mismo. Cada superbloque pertenece a un montón, y hay un montón por procesador y otro global. Un hilo pide a su montón, con el cerrojo de ese montón, que casi nadie más quiere. Si no encuentra sitio, busca un superbloque en el global, y si tampoco lo hay, lo pide al sistema <F id="04-paper-2000-berger-hoard-2000" en="§3 y §5" />.
 
-`free` devuelve el bloque a su superbloque, lo libere quien lo libere. Con eso los bloques del productor vuelven a casa, y también se evita casi toda la compartición falsa pasiva, porque los trozos de una línea no se quedan repartidos entre los montones de quienes los liberaron.
+`free` devuelve el bloque a su superbloque, lo libere quien lo libere. Con eso los bloques del productor vuelven a casa, y también se evita casi toda la compartición falsa pasiva, porque los trozos de una línea ya no van a parar cada uno al montón de quien lo liberó.
 
 Queda otro problema, y para verlo no hace falta que nadie libere lo de otro. Haz que los dos hilos trabajen por turnos. El primero llena su montón y lo vacía entero. Cuando ha terminado empieza el segundo, y el sitio que dejó el primero no le sirve, porque está en un montón que no es el suyo. Pide memoria nueva con la otra vacía al lado. En un programa de Google eran 300 MB de más, con un `malloc` que no pasaba memoria de una arena a otra <F id="04-especificacion-2007-tcmalloc-original-2007" en="«Motivation»" />.
 
@@ -196,7 +196,7 @@ El TCMalloc de ahora tiene tres partes. Delante está la caché, que atiende cas
 
 <Lamina id="lam-tres-capas-de-un-asignador-moderno" />
 
-Lo que más ha cambiado es la parte de delante. En `lotes.c`, con lotes de 64, un hilo puede quedarse parado con 127 bloques en su lista. Mil hilos guardarían 127 000 bloques sin usar, y eso para un solo tamaño. Si se acortan las listas para evitarlo, dejan de servir <F id="04-especificacion-2024-tcmalloc-design" en="«The TCMalloc Front-end»" />. Pero en un momento dado no puede haber más hilos trabajando que procesadores. La caché que se necesita es una por procesador lógico, lo que Linux llama una CPU. Cuántas hay lo dice `lscpu` en la línea `CPU(s)`.
+Lo que más ha cambiado es la parte de delante. En `lotes.c`, con lotes de 64, un hilo puede quedarse parado con 127 bloques en su lista. Mil hilos guardarían 127 000 bloques sin usar, y eso para un solo tamaño. Si se acortan las listas para evitarlo, dejan de servir <F id="04-especificacion-2024-tcmalloc-design" en="«The TCMalloc Front-end»" />. Pero en un momento dado no puede haber más hilos trabajando que procesadores. La caché que se necesita es una por <T id="hilo-hardware" adelanto="cada uno de los hilos que un núcleo puede llevar a la vez">procesador lógico</T>, lo que Linux llama una CPU. Cuántas hay lo dice `lscpu` en la línea `CPU(s)`.
 
 Vamos a hacerlo con contadores, que son más sencillos que las listas. Hay uno por CPU, y cada hilo pregunta en cuál está y suma ahí:
 
@@ -228,7 +228,7 @@ Hay que escribirlo en ensamblador, porque el compilador no promete en qué instr
 
 <Codigo ejemplo="asignadores-multinucleo/por-cpu" archivo="por-cpu.c" region="secuencia" />
 
-Esa es la segunda línea de la salida. No falta ninguna suma, y en 64 millones hubo que volver a empezar unas decenas de veces. En TCMalloc, donde aquí hay un contador hay un array de bloques libres. Pedir es leer el último y bajar en uno la cuenta de cuántos hay, y esa resta es la única escritura.
+Esa es la segunda línea de la salida. No falta ninguna suma, y en 64 millones hubo que volver a empezar unas decenas de veces. En TCMalloc, donde aquí hay un contador hay un array de bloques libres.{/* sin enlazar: array de bloques */} Pedir es leer el último y bajar en uno la cuenta de cuántos hay, y esa resta es la única escritura.
 
 ## Tres listas para cada página
 
@@ -240,7 +240,7 @@ Reparte la memoria en páginas suyas, de 64 KiB para los objetos pequeños, que 
 
 - De la primera se pide. Solo la toca el dueño.
 - En la segunda pone el dueño lo que libera.
-- En la tercera ponen los demás hilos lo que liberan, con una operación atómica.
+- En la tercera ponen los demás hilos lo que liberan, con una <T id="operacion-atomica" adelanto="una que ningún otro hilo puede ver a medias">operación atómica</T>.
 
 Pedir es quitar el primero de la primera lista. Si está vacía, se va por el camino lento, que pasa a la primera lo que haya en las otras dos. Así, en el camino corto queda una sola pregunta, si la lista está vacía, y ninguna instrucción atómica.
 
@@ -342,7 +342,7 @@ LD_PRELOAD=libjemalloc.so.2 ./cambio 16
 
 <Salida ejemplo="asignadores-multinucleo/cambio" paso="comparar" />
 
-Con dieciséis hilos, jemalloc 5.3.0 y mimalloc 3.2.8 tardan bastante menos que glibc 2.43, y los dos ocupan más memoria que él. Con un hilo las diferencias son otras. No compares la mitad de arriba con la de abajo, porque con dieciséis hilos hay dieciséis veces más bloques vivos y la máquina tenía otros programas en marcha. Tampoco saques una clasificación. El programa lo hemos inventado nosotros y no hace nada con los bloques. En uno de verdad, pedir memoria es solo una parte del trabajo.
+Con dieciséis hilos, jemalloc 5.3.0 y mimalloc 3.2.8 tardan alrededor de la mitad que glibc 2.43 o menos, y los dos ocupan más memoria que él. Con un hilo, jemalloc sigue delante y mimalloc tarda algo más que glibc. No compares la mitad de arriba con la de abajo, porque con dieciséis hilos hay dieciséis veces más bloques vivos y la máquina tenía otros programas en marcha. Tampoco saques una clasificación. El programa lo hemos inventado nosotros y no hace nada con los bloques. En uno de verdad, pedir memoria es solo una parte del trabajo.
 
 Con el tuyo, el orden razonable es este.
 
@@ -418,7 +418,7 @@ En `productor.c`, el consumidor hace una operación atómica por cada bloque que
 
 <Pista>
 
-Una lista enlazada se engancha entera a otra con una sola escritura si guardas dónde está su último elemento.
+Una <T id="lista-enlazada" adelanto="bloques sueltos, cada uno con la dirección del siguiente">lista enlazada</T> se engancha entera a otra con una sola escritura si guardas dónde está su último elemento.
 
 </Pista>
 
@@ -458,7 +458,7 @@ En el segundo hay dos quejas distintas, y puede que no se arreglen con lo mismo.
 
 En el primero, nada. Aunque `malloc` fuera gratis se ganarían 60 milisegundos de dos segundos, y habría que repartir una biblioteca más.
 
-En el segundo hay que separar el tiempo de la memoria. El 25 % puede ser gente esperando en los cerrojos de las arenas, porque 2000 hilos no caben en 256 arenas y porque quien libera tiene que cerrar la del otro. Conviene probar uno que mande lo liberado a su dueño, como mimalloc, y uno con cachés por CPU, porque 2000 cachés por hilo son muchas. El triple de memoria puede venir de esas mismas cachés y arenas. Se comprueba enseguida bajando `MALLOC_ARENA_MAX` a 32. Si la memoria cae y el tiempo empeora, ya sabes qué estabas pagando con ella. La medida es doble, peticiones atendidas por segundo y memoria máxima, y tomada después de la primera hora.
+En el segundo hay que separar el tiempo de la memoria. El 25 % puede ser gente esperando en los cerrojos de las arenas, porque 2000 hilos no caben en 256 arenas y porque quien libera tiene que cerrar la del otro. Prueba uno que mande lo liberado a su dueño, como mimalloc, y uno con cachés por CPU, porque 2000 cachés por hilo son muchas. El triple de memoria puede venir de esas mismas cachés y arenas. Se comprueba enseguida bajando `MALLOC_ARENA_MAX` a 32. Si la memoria cae y el tiempo empeora, ya sabes qué estabas pagando con ella. La medida es doble, peticiones atendidas por segundo y memoria máxima, y tomada después de la primera hora.
 
 En el tercero importa que la memoria no crezca. Con tres hilos los cerrojos apenas cuentan. Lo primero es dejar de pedir memoria durante el funcionamiento, con pools de tamaño fijo reservados al arrancar. Si no se puede, glibc con una sola arena gasta menos que cualquiera de los otros en la prueba que hemos hecho, y hay que dejarlo semanas midiendo la memoria residente.
 

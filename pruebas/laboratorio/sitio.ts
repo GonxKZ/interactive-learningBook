@@ -4,6 +4,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getViteConfig } from 'astro/config';
 import { createViteServer } from 'vitest/node';
@@ -43,8 +44,9 @@ export async function servirMuestra(muestra: string): Promise<Sitio> {
   const pagina = await dibujar(muestra);
   const configurar = getViteConfig(
     {
-      // Aparte de la de `astro dev`: si la compartieran, cada uno invalidaría las dependencias del otro.
-      cacheDir: `${RAIZ}.cache/vite-navegador`,
+      // Aparte de la de `astro dev`, y una por muestra, que se prueban a la vez: si la compartieran, cada uno
+      // invalidaría las dependencias del otro.
+      cacheDir: `${RAIZ}.cache/vite-navegador/${basename(muestra, '.muestra.astro')}`,
       server: { middlewareMode: true, hmr: false, ws: false },
       optimizeDeps: { include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-dev-runtime'] },
       appType: 'custom',

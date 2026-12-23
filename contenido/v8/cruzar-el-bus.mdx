@@ -10,7 +10,7 @@ Este trozo de programa le da a la GPU un kernel de unos 20 milisegundos y despu�
 
 <Salida ejemplo="cruzar-el-bus/async" paso="vuelve" />
 
-La tabla está en microsegundos. Si la memoria es de `malloc`, la llamada tarda 32 milisegundos, porque el programa se queda parado hasta que acaba el kernel y además espera a la copia. Si es de `cudaMallocHost` vuelve en 28 microsegundos. El programa es el mismo, y solo cambia la función con la que se pidió el búfer.
+La tabla está en microsegundos. Si la memoria es de `malloc`, la llamada tarda 29 milisegundos, porque el programa se queda parado hasta que acaba el kernel y además espera a la copia. Si es de `cudaMallocHost` vuelve en 24 microsegundos. El programa es el mismo, y solo cambia la función con la que se pidió el búfer.
 
   </Respuesta>
 </Predice>

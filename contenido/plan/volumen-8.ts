@@ -759,7 +759,7 @@ const c08 = planificar({
     {
       id: 'async-que-no-es-async',
       compromiso:
-        'Por qué `cudaMemcpyAsync` desde memoria paginable deja el programa esperando 32 ms detrás de un kernel y desde memoria fijada vuelve en 28 µs, y qué dice la documentación de ese nombre.',
+        'Por qué `cudaMemcpyAsync` desde memoria paginable deja el programa esperando 29 ms detrás de un kernel y desde memoria fijada vuelve en 24 µs, y qué dice la documentación de ese nombre.',
     },
     {
       id: 'motores-de-copia',

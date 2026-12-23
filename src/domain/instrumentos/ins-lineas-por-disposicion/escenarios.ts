@@ -25,8 +25,8 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     fotogramas: [1, 4, 16, 32],
     prediccion: {
       segun: 'las-dos-historias',
-      pregunta: '¿Cuántas líneas menos se traen con lo de mover aparte?',
-      opciones: ['Las mismas', 'La mitad', 'Cuatro veces menos'],
+      pregunta: '¿Cuántas líneas se traen con lo de mover aparte?',
+      opciones: ['Las mismas', 'La mitad', 'La cuarta parte'],
       correcta: ([enteras, aparte]) => {
         const veces = lineasDe(enteras) / Math.max(lineasDe(aparte), 1);
         if (veces >= 4) return 2;
@@ -64,8 +64,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
   {
     id: 'libre',
     titulo: 'A tu manera',
-    invitacion:
-      'Elige cómo se guardan y qué se hace con ellas. Compara las cuentas de los cuatro trabajos.',
+    invitacion: 'Elige cómo se guardan y qué se hace con ellas. Compara las cuentas de los cuatro trabajos.',
     configuracion: { disposicion: 'bloques', recorrido: 'solo-la-x' },
     horizonte: 32,
     fotogramas: [0, 32],

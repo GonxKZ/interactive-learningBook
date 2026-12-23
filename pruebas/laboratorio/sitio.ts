@@ -52,7 +52,12 @@ export async function servirMuestra(muestra: string): Promise<Sitio> {
     },
     { logLevel: 'error' },
   );
-  const vite = await createViteServer(await configurar({ command: 'serve', mode: 'test' }));
+  const configuracion = await configurar({ command: 'serve', mode: 'test' });
+  // Sin vigilar archivos, como el banco de `pruebas/editorial/banco.ts`.
+  const vite = await createViteServer({
+    ...configuracion,
+    server: { ...configuracion.server, watch: null },
+  });
   const servidor = createServer((peticion, respuesta) => {
     if (peticion.url === '/') {
       respuesta.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(pagina);

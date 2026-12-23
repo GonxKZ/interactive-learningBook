@@ -7,6 +7,7 @@
  */
 import type { IdMotor, IdPieza } from '../compartido/identificadores.ts';
 import type { Invariante, Motor, Narracion, PiezaViva } from '../laboratorios/nucleo/motor.ts';
+import { trozoDe, type Tramo } from './posicion.ts';
 
 /** El contrato común, más la frase corta con la que se anuncia una acción antes de hacerla. */
 export type MotorDeL<Configuracion, Estado, Accion, Suceso> = Motor<Configuracion, Estado, Accion, Suceso> & {
@@ -126,4 +127,11 @@ export const pieza = (
 export function numeroDe(id: IdPieza, familia: string): number | null {
   const cifras = id.startsWith(`${familia}-`) ? id.slice(familia.length + 1) : '';
   return /^(?:0|[1-9]\d*)$/u.test(cifras) ? Number(cifras) : null;
+}
+
+const LARGO = 40;
+/** Un trozo del programa en una sola línea y sin pasarse de largo, para nombrarlo dentro de una frase. */
+export function citar(texto: string, tramo: Tramo): string {
+  const letras = Array.from(trozoDe(texto, tramo).replace(/\s+/gu, ' '));
+  return letras.length > LARGO ? `${letras.slice(0, LARGO - 1).join('')}…` : letras.join('');
 }

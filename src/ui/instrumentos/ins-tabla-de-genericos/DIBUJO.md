@@ -14,7 +14,7 @@ Siete renglones, uno por lenguaje, y tres paradas. Los dos tipos son dos etiquet
 - Cada parada sale de la anterior.
 - Donde los tipos se borran, las etiquetas llegan con la hoja, se sueltan y caen dando vueltas.
 - El texto «nueve» entra por la derecha. Donde el compilador lo para, se queda bajo el nombre y una raya lo tacha. Donde pasa, se queda dentro de la pila de números, como un dato más.
-- Al sumarle 1 cambia lo que pone en él, `nueve1` en JavaScript y `TypeError` en Python.
+- Al sumarle 1 cambia lo que pone en él, `nueve1` en JavaScript y «error» en Python, que es un `TypeError`.
 
 ## Lo que toca el lector
 

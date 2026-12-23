@@ -1,16 +1,28 @@
 {
   "id": "cpython-en-marcha/etapas",
-  "huella": "67d4e808409ae8eb1e5252dbe08c40b51359440fbf329fafc2d5b21b9c35b1a3",
+  "huella": "bd66cc7d0359868a2b417e3fa40a6f0cadd0c71dbc60b6cdaf456dcb9fca8d35",
   "huellas": {
-    "manifiesto": "e1b40cc4db7b52a2f8bada6f9917b7b5c17145ae0a27130170035e30187b251e",
+    "manifiesto": "8f7e95a66bbe466e63f442606570180934e7a35f0d8d2224fa83d50af69cc2fc",
     "archivos": [
       {
         "nombre": "mitad.py",
         "huella": "78955a1c4d5366a4767428b9001191f1232e10ecacc30b3b5a2efceaf2e6170e"
       },
       {
-        "nombre": "etapas.py",
-        "huella": "70eaa044a1c14e57cdb2bd48cd99c2e36905a367a2e1a54eb86b5ba4a278f44e"
+        "nombre": "piezas.py",
+        "huella": "36d363a083313819000842140b4145b800f11f55034be94890b113a739d89164"
+      },
+      {
+        "nombre": "arbol.py",
+        "huella": "b136e935960e79fbbbd3e248871a2f54af4edd814b6320d2a93e80221c7a11e4"
+      },
+      {
+        "nombre": "secuencia.py",
+        "huella": "f4703fa037aebc0eb8966501e95757081da48a497ca7e3ff6b067d5148db33b6"
+      },
+      {
+        "nombre": "bytecode.py",
+        "huella": "00c27cbfd1cebafd4baa0dc7c106be02f1b64388ea2178097f4a3e15ec580e87"
       },
       {
         "nombre": "guardado.py",
@@ -18,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:19:03.776Z",
+  "ejecutado": "2026-12-23T04:27:45.683Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -26,11 +38,35 @@
   },
   "pasos": [
     {
-      "id": "etapas",
-      "orden": "python3 etapas.py",
+      "id": "piezas",
+      "orden": "python3 piezas.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "PIEZAS\n['def', 'mitad', '(', 'x', ')', ':', '\\n', '    ', 'if', 'x', '>', '2', '*', '3']\nÁRBOL\nCompare(\n  left=Name(id='x', ctx=Load()),\n  ops=[\n    Gt()],\n  comparators=[\n    BinOp(\n      left=Constant(value=2),\n      op=Mult(),\n      right=Constant(value=3))])\nSECUENCIA\n  1 RESUME               \n  2 LOAD_FAST            \n  2 LOAD_CONST           \n  2 LOAD_CONST           1\n  2 BINARY_OP            5\n  2 COMPARE_OP           132\n  2 TO_BOOL              \n  2 POP_JUMP_IF_FALSE    12\n  3 LOAD_FAST            \n  3 LOAD_CONST           \n  3 BINARY_OP            11\n  3 RETURN_VALUE         \n  4 NOP                  \n  4 LOAD_CONST           2\n  4 RETURN_VALUE         \n -1 LOAD_CONST           3\n -1 RETURN_VALUE         \nBYTECODE\n  1           RESUME                   0\n\n  2           LOAD_FAST_BORROW         0 (x)\n              LOAD_SMALL_INT           6\n              COMPARE_OP             148 (bool(>))\n              POP_JUMP_IF_FALSE       10 (to L1)\n              NOT_TAKEN\n\n  3           LOAD_FAST_BORROW         0 (x)\n              LOAD_SMALL_INT           2\n              BINARY_OP               11 (/)\n              RETURN_VALUE\n\n  4   L1:     LOAD_SMALL_INT           0\n              RETURN_VALUE\n",
+      "salida": "['if', 'x', '>', '2', '*', '3', ':']\n",
+      "errores": ""
+    },
+    {
+      "id": "arbol",
+      "orden": "python3 arbol.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Compare(\n  left=Name(id='x', ctx=Load()),\n  ops=[\n    Gt()],\n  comparators=[\n    BinOp(\n      left=Constant(value=2),\n      op=Mult(),\n      right=Constant(value=3))])\n",
+      "errores": ""
+    },
+    {
+      "id": "secuencia",
+      "orden": "python3 secuencia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  1  RESUME             0\n  2  LOAD_FAST          0\n  2  LOAD_CONST         0\n  2  LOAD_CONST         1\n  2  BINARY_OP          5\n  2  COMPARE_OP         132\n  2  TO_BOOL            None\n  2  POP_JUMP_IF_FALSE  12\n  3  LOAD_FAST          0\n  3  LOAD_CONST         0\n  3  BINARY_OP          11\n  3  RETURN_VALUE       None\n  4  NOP                None\n  4  LOAD_CONST         2\n  4  RETURN_VALUE       None\n -1  LOAD_CONST         3\n -1  RETURN_VALUE       None\n",
+      "errores": ""
+    },
+    {
+      "id": "bytecode",
+      "orden": "python3 bytecode.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  1           RESUME                   0\n\n  2           LOAD_FAST_BORROW         0 (x)\n              LOAD_SMALL_INT           6\n              COMPARE_OP             148 (bool(>))\n              POP_JUMP_IF_FALSE       10 (to L1)\n              NOT_TAKEN\n\n  3           LOAD_FAST_BORROW         0 (x)\n              LOAD_SMALL_INT           2\n              BINARY_OP               11 (/)\n              RETURN_VALUE\n\n  4   L1:     LOAD_SMALL_INT           0\n              RETURN_VALUE\nconstantes: (2,)\n",
       "errores": ""
     },
     {

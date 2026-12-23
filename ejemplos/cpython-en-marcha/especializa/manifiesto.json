@@ -3,7 +3,8 @@
   "titulo": "Cuándo cambia una instrucción",
   "archivos": [
     "cuando.py",
-    "tipos.py"
+    "tipos.py",
+    "bucle.py"
   ],
   "pasos": [
     {
@@ -25,6 +26,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "[1] + [2]:   BINARY_OP"
+        }
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "Un bucle entero",
+      "orden": "python3 bucle.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LOAD_GLOBAL    LOAD_GLOBAL_MODULE\nBINARY_OP      BINARY_OP_MULTIPLY_INT"
         }
       }
     }

@@ -1,8 +1,8 @@
 {
   "id": "cpython-en-marcha/gil",
-  "huella": "d0d96c964794fd6d4e1810edafe33cfc94aa62d86d4b3158189cb33d2e4b8650",
+  "huella": "2328d1149f709e6316a9357603c7ad3cd1850ce0d07636ae7bac33e4aa322fb2",
   "huellas": {
-    "manifiesto": "0da6ad687dac47530e53a0e58d83601105dd6488468827b7a40c7eef8832230a",
+    "manifiesto": "d744482b5eaff169d5da0459055f0ed196edbf44bc8d20575bc6947840173f51",
     "archivos": [
       {
         "nombre": "cuatro.py",
@@ -11,6 +11,10 @@
       {
         "nombre": "pierde.py",
         "huella": "7f6196ed708531c5d63563bffa3ebb204e9947b2bad0df087195748e14ff43a0"
+      },
+      {
+        "nombre": "propiedad.py",
+        "huella": "6beaadb0e51fc7d730294766b6d9c340bf963443d430351ab003cf820fe89293"
       },
       {
         "nombre": "saldo.py",
@@ -22,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:19:20.401Z",
+  "ejecutado": "2026-12-23T04:35:20.929Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -33,7 +37,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 39.57
+    "carga": 47.64
   },
   "pasos": [
     {
@@ -49,7 +53,15 @@
       "orden": "python3 pierde.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "seguido, faltan:     0\ncon llamada, faltan: 393804\n",
+      "salida": "seguido, faltan:     0\ncon llamada, faltan: 546613\n",
+      "errores": ""
+    },
+    {
+      "id": "propiedad",
+      "orden": "python3 propiedad.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con una propiedad, faltan: 715237\n",
       "errores": ""
     },
     {

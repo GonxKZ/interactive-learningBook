@@ -28,6 +28,8 @@ export interface Suelo<Datos, Operacion, Paso, Resultado> {
   readonly ocupa: (datos: Datos) => readonly Tramo[];
   /** Las piezas de la estructura que tienen algún byte en un tramo, y que existen ahora. */
   readonly quienVive: (marcha: Marcha<Datos, Operacion, Paso, Resultado>, tramo: Tramo) => readonly IdPieza[];
+  /** Las cuentas que se enseñan, en orden. Si no se dice nada, las de una estructura en la que se busca. */
+  readonly contadores?: readonly IdContador[];
 }
 
 /** Cómo se llama en este laboratorio que una línea contenga los bytes de una pieza. */
@@ -276,6 +278,8 @@ function examinarMemoria<Datos, Operacion, Paso, Resultado>(
 
 interface Contador {
   readonly nombre: string;
+  /** Cómo se cuenta una y cómo se cuentan varias. */
+  readonly unidad: readonly [string, string];
   readonly valor: (cuentas: Cuentas) => number;
   readonly explicacion: string;
   readonly termino?: IdTermino;
@@ -284,11 +288,25 @@ interface Contador {
 export const CONTADORES = {
   comparaciones: {
     nombre: 'Comparaciones',
+    unidad: ['comparación', 'comparaciones'],
     valor: ({ comparaciones }) => comparaciones,
     explicacion: 'Las que deciden por dónde sigue la operación. Es lo que cuenta la O grande.',
   },
+  lecturas: {
+    nombre: 'Lecturas',
+    unidad: ['lectura', 'lecturas'],
+    valor: ({ lecturas }) => lecturas,
+    explicacion: 'Veces que ha leído un dato de la memoria. Leer dos veces el mismo cuenta dos.',
+  },
+  escrituras: {
+    nombre: 'Escrituras',
+    unidad: ['escritura', 'escrituras'],
+    valor: ({ escrituras }) => escrituras,
+    explicacion: 'Veces que ha guardado un dato en la memoria.',
+  },
   saltos: {
     nombre: 'Saltos de puntero',
+    unidad: ['salto de puntero', 'saltos de puntero'],
     termino: 'persecucion-de-punteros',
     valor: ({ saltos }) => saltos,
     explicacion:
@@ -296,12 +314,14 @@ export const CONTADORES = {
   },
   lineas: {
     nombre: 'Líneas tocadas',
+    unidad: ['línea', 'líneas'],
     termino: 'linea-de-cache',
     valor: ({ lineas }) => lineas,
     explicacion: 'Líneas distintas en las que ha leído o escrito algo.',
   },
   fallos: {
     nombre: 'Fallos de caché',
+    unidad: ['fallo', 'fallos'],
     termino: 'fallo-de-cache',
     valor: ({ fallos }) => fallos,
     explicacion: 'Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.',
@@ -309,12 +329,28 @@ export const CONTADORES = {
 } as const satisfies Readonly<Record<string, Contador>>;
 
 export type IdContador = keyof typeof CONTADORES;
-const IDS_DE_CONTADORES = [
+export const CONTADORES_DE_BUSCAR = [
   'comparaciones',
   'saltos',
   'lineas',
   'fallos',
 ] as const satisfies readonly IdContador[];
+
+/** Lo que ha costado algo, sin los fallos: «3 comparaciones, 0 saltos de puntero y 1 línea». */
+export function contarElCoste(cuentas: Cuentas, contadores: readonly IdContador[]): string {
+  return enumerar(
+    contadores.flatMap((id) => {
+      const {
+        valor,
+        unidad: [una, varias],
+      } = CONTADORES[id];
+      const cuantos = valor(cuentas);
+      // Una pregunta no escribe nada, y decir cada vez que ha escrito cero estorba.
+      if (id === 'fallos' || (id === 'escrituras' && cuantos === 0)) return [];
+      return [cuantas(cuantos, una, varias)];
+    }),
+  );
+}
 
 function sumarTodas(terminadas: readonly { readonly cuentas: Cuentas }[]): Cuentas {
   return terminadas.reduce((suma, { cuentas }) => sumarCuentas(suma, cuentas), CUENTAS_A_CERO);
@@ -358,6 +394,7 @@ function examinarContador<Datos, Operacion, Paso, Resultado>(
 
 function examinarCuentas<Datos, Operacion, Paso, Resultado>(
   marcha: Marcha<Datos, Operacion, Paso, Resultado>,
+  contadores: readonly IdContador[],
 ): PiezaViva {
   const { lecturas, escrituras, bytesUtiles, bytesTraidos } = cuentasDeAhora(marcha);
   return {
@@ -369,7 +406,7 @@ function examinarCuentas<Datos, Operacion, Paso, Resultado>(
       bytesTraidos === 0
         ? 'La operación aún no ha tocado la memoria.'
         : `La operación usa ${cuantas(bytesUtiles, 'byte', 'bytes')} de los ${numeroEscrito(bytesTraidos)} que hay en las líneas que toca.`,
-    partes: IDS_DE_CONTADORES.map((id) => `cuentas/${id}`),
+    partes: contadores.map((id) => `cuentas/${id}`),
     relaciones: [],
   };
 }
@@ -383,10 +420,11 @@ export function examinarComun<Datos, Operacion, Paso, Resultado>(
   marcha: Marcha<Datos, Operacion, Paso, Resultado>,
   id: IdPieza,
 ): PiezaViva | null {
-  if (id === 'cuentas') return examinarCuentas(marcha);
+  const { contadores = CONTADORES_DE_BUSCAR } = suelo;
+  if (id === 'cuentas') return examinarCuentas(marcha, contadores);
   if (id === 'cache') return examinarCache(marcha);
   if (id === 'memoria') return examinarMemoria(suelo, marcha);
-  const contador = IDS_DE_CONTADORES.find((uno) => id === `cuentas/${uno}`);
+  const contador = contadores.find((uno) => id === `cuentas/${uno}`);
   if (contador !== undefined) return examinarContador(marcha, contador);
   const direccion = PATRON_DE_LINEA.exec(id)?.[1];
   if (direccion === undefined) return null;

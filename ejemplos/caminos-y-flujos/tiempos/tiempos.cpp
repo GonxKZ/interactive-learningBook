@@ -40,23 +40,46 @@ double por_esquina(const ConReloj& ciudad, Esquina origen, Esquina destino, Falt
 }
 // endregion
 
-/** Las veces que se mete algo en la cola por cada esquina que se cierra. */
+struct Cola {
+    double metidas, larga;
+};
+
+/** La misma búsqueda, sin reloj. Cuenta lo que entra en la cola por cada esquina que se cierra, y lo que mide al sacar. */
 template <class Falta>
-double metidas(const Ciudad& ciudad, Esquina origen, Esquina destino, Falta falta) {
-    std::size_t veces = 0;
-    const Viaje v = buscar(ciudad, origen, destino, [&](Esquina x) { return ++veces, falta(x); });
-    return static_cast<double>(veces) / v.cerradas;
+Cola mirar_la_cola(const Ciudad& ciudad, Esquina origen, Esquina destino, Falta falta) {
+    std::vector<std::uint32_t> lejos(ciudad.esquinas(), NUNCA);
+    std::vector<char> cerrada(ciudad.esquinas());
+    using Entrada = std::pair<std::uint32_t, Esquina>;
+    std::priority_queue<Entrada, std::vector<Entrada>, std::greater<>> cola;
+    double metidas = 1, sacadas = 0, cerradas = 0, suma = 0;
+    lejos[origen] = 0;
+    cola.emplace(falta(origen), origen);
+    while (!cola.empty()) {
+        suma += cola.size(), ++sacadas;
+        const Esquina v = cola.top().second;
+        cola.pop();
+        if (cerrada[v]) continue;
+        cerrada[v] = true, ++cerradas;
+        if (v == destino) break;
+        ciudad.calles(v, [&](Esquina w, std::uint32_t segundos) {
+            if (lejos[v] + segundos >= lejos[w]) return;
+            lejos[w] = lejos[v] + segundos;
+            cola.emplace(lejos[w] + falta(w), w), ++metidas;
+        });
+    }
+    return {metidas / cerradas, suma / sacadas};
 }
 
 int main() {
     constexpr std::uint32_t LADO = 2048;
     const ConReloj ciudad(LADO, LADO, 10u, 20u, 19u);
     const Esquina a = LADO * 512 + 512, b = LADO * 1536 + 1536;
-    std::puts("            cerradas  ciclos por cerrada  metidas por cerrada  ciclos en total");
+    std::puts("            cerradas  ciclos por cerrada  metidas por cerrada  cola de media  ciclos en total");
     const auto medir = [&](const char* nombre, Esquina destino, auto falta) {
         std::size_t cerradas = 0;
         const double c = por_esquina(ciudad, a, destino, falta, cerradas);
-        std::printf("%-10s  %8zu  %18.0f  %19.2f  %11.0f mill.\n", nombre, cerradas, c, metidas(ciudad, a, destino, falta),
+        const Cola cola = mirar_la_cola(ciudad, a, destino, falta);
+        std::printf("%-10s  %8zu  %18.0f  %19.2f  %13.0f  %9.0f mill.\n", nombre, cerradas, c, cola.metidas, cola.larga,
                     c * cerradas / 1e6);
     };
     medir("Dijkstra", b, [](Esquina) { return 0u; });

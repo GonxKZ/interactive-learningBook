@@ -13,7 +13,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^A\\* +1352908 +\\d+ +1\\.38 +\\d+ mill\\.$"
+          "patron": "^A\\* +1352908 +\\d+ +1\\.38 +\\d+ +\\d+ mill\\.$"
         }
       },
       "limites": {

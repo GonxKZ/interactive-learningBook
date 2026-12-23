@@ -4,7 +4,8 @@
   "archivos": [
     "mueve.hpp",
     "formas.hpp",
-    "huellas.cpp"
+    "huellas.cpp",
+    "sitios.cpp"
   ],
   "pasos": [
     {
@@ -15,6 +16,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "03bf4be6db82a6c1  ECS"
+        }
+      }
+    },
+    {
+      "id": "sitios",
+      "titulo": "En qué byte empieza cada cosa",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror sitios.cpp -o sitios && ./sitios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fila 60 clase 40 union 44"
         }
       }
     }

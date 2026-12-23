@@ -1,8 +1,8 @@
 {
   "id": "cinco-arquitecturas/formas",
-  "huella": "89c684a6c21847d7859bcdaf05fc59888b39ae512d7e959b07fe2a713f14df08",
+  "huella": "c7b42dbb2e9af431d46db06c92b800a92d77a890660ef4139f186650d327b132",
   "huellas": {
-    "manifiesto": "9aadbed338d2fdfeae91e69586888c932013b309c7594561c1e05f14c242d9be",
+    "manifiesto": "f1e04d3cea28a89b909b50b6610d6b411312b92c0fdf8d6a64560dd9f4d5698b",
     "archivos": [
       {
         "nombre": "mueve.hpp",
@@ -15,10 +15,14 @@
       {
         "nombre": "huellas.cpp",
         "huella": "47c32da1457cd52c6ec533efb80fefe38b043c5d87b4dd8640375c43aacf19d6"
+      },
+      {
+        "nombre": "sitios.cpp",
+        "huella": "c4900955c61b7e6b8d56a16981291a81e43e5479d9d6706f95c3d01b8d9e122c"
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:42:57.595Z",
+  "ejecutado": "2026-12-23T12:03:51.268Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -31,6 +35,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "03bf4be6db82a6c1  objetos\n03bf4be6db82a6c1  objetos barajados\n03bf4be6db82a6c1  tabla de funciones\n03bf4be6db82a6c1  variant\n03bf4be6db82a6c1  un array por campo\n03bf4be6db82a6c1  ECS\n",
+      "errores": ""
+    },
+    {
+      "id": "sitios",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror sitios.cpp -o sitios && ./sitios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "objeto 56 id 8 mover 12 dibujo 40 volumen 48\nfila 60 clase 40 union 44\nvariant 60 humo 0 mide 48 la mayor 56\n",
       "errores": ""
     }
   ]

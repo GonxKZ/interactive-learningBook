@@ -1,0 +1,40 @@
+{
+  "id": "diseno-orientado-a-datos/reloj",
+  "huella": "e27847de687c78b2f1ab619f07cc38f8eb5d95bfa0972578948e9571af88a6c8",
+  "huellas": {
+    "manifiesto": "3643bbd176e48d8b4484df15cf7ee34d744a9fc363192a9856cde27f7df326b0",
+    "archivos": [
+      {
+        "nombre": "chispas.hpp",
+        "huella": "89b22cefd047c9de1b111ca87a2c17f1c9b23494f2f216eaaba34894f154db75"
+      },
+      {
+        "nombre": "reloj.cpp",
+        "huella": "209b105d3a36995216686efbe0c1f1b6716f5fe8f1fc1bde8765298cfdb7ddee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:56:39.426Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.84
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off reloj.cpp -o reloj && ./reloj",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién creados, en orden     4.2 ms\ntras un rato de batalla     19.6 ms\nobjetos seguidos             3.4 ms\nsolo lo que se usa           1.2 ms\n",
+      "errores": ""
+    }
+  ]
+}

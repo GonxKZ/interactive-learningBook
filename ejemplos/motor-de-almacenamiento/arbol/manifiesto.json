@@ -1,0 +1,34 @@
+{
+  "id": "motor-de-almacenamiento/arbol",
+  "titulo": "Un B+-Tree que se llena",
+  "archivos": [
+    "arbol.py",
+    "llenar.py",
+    "separa.py"
+  ],
+  "pasos": [
+    {
+      "id": "llenar",
+      "titulo": "En orden y revueltas",
+      "orden": "python3 llenar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2343"
+        }
+      }
+    },
+    {
+      "id": "separa",
+      "titulo": "Guías cortas",
+      "orden": "python3 separa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compu"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

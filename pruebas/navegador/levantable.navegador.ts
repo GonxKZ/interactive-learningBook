@@ -24,7 +24,6 @@ ${Array.from({ length: 34 }, (_, i) => `int linea_${String(i)} = ${String(i)};`)
 \`\`\``;
 const LAMINA = '<Lamina id="lam-celda-dram" />';
 
-test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   // Con el equipo ocupado, construir el libro lleva varios minutos.

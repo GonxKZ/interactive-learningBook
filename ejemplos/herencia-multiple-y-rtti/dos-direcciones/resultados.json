@@ -1,0 +1,29 @@
+{
+  "id": "herencia-multiple-y-rtti/dos-direcciones",
+  "huella": "bbe9378916b9c1dbc450d50e11610142eacc8314e66b91c1b65ee2242f1dc6e9",
+  "huellas": {
+    "manifiesto": "43167f1f0eb48c921965f98fd31fb6702d477c2c02d988ea67cd40b53c9f6012",
+    "archivos": [
+      {
+        "nombre": "celda.cpp",
+        "huella": "694166d805ef35c39113ce46b1d340a5fc6a88e36d05b53edb7a5c879a6a4804"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:31:07.528Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra celda.cpp -o celda && ./celda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como punteros, iguales\ncomo direcciones, distintas\n",
+      "errores": ""
+    }
+  ]
+}

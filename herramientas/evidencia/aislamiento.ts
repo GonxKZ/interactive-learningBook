@@ -32,6 +32,8 @@ export const TALLER_DENTRO = '/run/estratos/taller';
 const SUPERVISOR = fileURLToPath(new URL('supervisor.py', import.meta.url));
 /** El que ejecuta programas de Cortex-M4 con Unicorn. Es del repositorio, pero sus bibliotecas se instalan aparte. */
 const CORTEXM = fileURLToPath(new URL('cortexm/cortexm', import.meta.url));
+/** El que ejecuta programas de Rust con Miri. Viene con la versión nocturna de Rust, que se instala aparte. */
+const MIRI = fileURLToPath(new URL('miri/miri', import.meta.url));
 /** Lo que se guarda de cada canal. Lo que pase de aquí se descarta y el paso falla. */
 export const TOPE_DE_SALIDA = 1024 * 1024;
 const MAYOR_ARCHIVO = 256 * 1024 * 1024;
@@ -98,6 +100,17 @@ export async function prepararEntorno(): Promise<Entorno> {
     faltan.set(
       'cortexm',
       `usa «cortexm», que ejecuta programas de Cortex-M4 con Unicorn, y aquí no está instalado: instálalo con «${relative(process.cwd(), CORTEXM)} --instalar»`,
+    );
+  }
+  const miri = spawnSync(MIRI, ['--donde'], { encoding: 'utf8' });
+  if (miri.status === 0) {
+    montajes.push([dirname(MIRI), `${HERRAMIENTAS_DENTRO}/miri/arnes`]);
+    montajes.push([miri.stdout.trim(), `${HERRAMIENTAS_DENTRO}/miri/cadena`]);
+    rutas.push(`${HERRAMIENTAS_DENTRO}/miri/arnes`);
+  } else {
+    faltan.set(
+      'miri',
+      `usa «miri», que ejecuta programas de Rust vigilando lo indefinido, y aquí no está instalado: instálalo con «${relative(process.cwd(), MIRI)} --instalar»`,
     );
   }
   // Las mismas herramientas del sistema que ve quien ejecuta, en el mismo orden: si tiene delante el

@@ -1,0 +1,33 @@
+{
+  "id": "futuros-y-pin/proyectar",
+  "titulo": "De un Pin a uno de sus campos",
+  "archivos": [
+    "limite.rs",
+    "lista.rs"
+  ],
+  "pasos": [
+    {
+      "id": "limite",
+      "titulo": "Con un límite de veces",
+      "orden": "rustc --edition 2024 limite.rs && ./limite",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Some(\"hecho\")\nNone"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Quién espera",
+      "orden": "rustc --edition 2024 lista.rs && ./lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperan [\"Ada\", \"Grace\"]\nesperan [\"Ada\"]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

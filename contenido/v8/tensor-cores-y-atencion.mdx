@@ -32,7 +32,7 @@ Los pasos primero y tercero son multiplicaciones de matrices, y ya sabemos que <
 
 Con N posiciones, cada una de las dos multiplicaciones hace 128 operaciones por cada número de la matriz, un producto y una suma por cada uno de los 64 componentes. La softmax hace unas pocas.
 
-<Predice id="lo-que-tarda-la-softmax" pregunta="Con 32 768 posiciones, ¿qué parte del tiempo se lleva la softmax?">
+<Predice id="lo-que-tarda-la-softmax" pregunta="¿Qué parte del tiempo se lleva la softmax con 32 768 posiciones?">
   <Opcion>Menos de una vigésima parte, porque casi no hace operaciones</Opcion>
   <Opcion>La quinta parte</Opcion>
   <Opcion correcta>La mitad</Opcion>
@@ -97,7 +97,7 @@ La fórmula sale de contar vueltas. Si en la memoria rápida caben M números, u
 
 Con nuestros grupos de 64 salen 4 GiB para 32 768 posiciones. La versión de la matriz movía 8. Es la mitad, y con eso no se explica una gran diferencia de tiempo.
 
-El resto lo pone la L2. Las claves y los valores de 32 768 posiciones ocupan 8 MiB, y en los 32 de la L2 caben de sobra, así que solo el primer bloque que los pide los trae de la memoria. Los demás los encuentran en la caché. La matriz de 2 GiB no cabe en ninguna. Esta parte no está en el teorema, que solo tiene en cuenta una memoria rápida, la de cada SM.
+El resto lo pone la L2. Las claves y los valores de 32 768 posiciones ocupan 8 MiB, y en los 32 de la L2 caben de sobra, así que solo el primer bloque que los pide los trae de la memoria. Los demás los encuentran en la caché. Se nota en el kernel que viene después, que pide esos mismos 4 GiB y tarda 7 ms. Son más de 600 GB por segundo, y la memoria da 250. La matriz de 2 GiB, en cambio, no cabe en ninguna caché. Esta parte no está en el teorema, que solo tiene en cuenta una memoria rápida, la de cada SM.
 
 ## Las dos multiplicaciones, en los Tensor Cores
 
@@ -113,7 +113,7 @@ Los puntos salen en FP32 y repartidos entre los 32 carriles. Cada carril tiene n
 
 <Codigo ejemplo="atencion/fusionar" archivo="con-tensor-cores.cu" region="softmax" />
 
-Las exponenciales se hacen en FP32. Un Tensor Core solo sabe multiplicar y sumar, y la exponencial tiene su propia unidad, que hace 16 por ciclo en cada SM <F id="17-2024-shah-flashattention3-hopper" en="pág. 5" />. Los pesos se redondean a FP16 porque son una entrada de la segunda multiplicación.
+Las exponenciales se hacen en FP32. Un Tensor Core solo sabe multiplicar y sumar, y la exponencial tiene su propia unidad. Hay una en cada partición <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 10" />, y entre las cuatro de un SM hacen 16 por ciclo <F id="17-2024-shah-flashattention3-hopper" en="pág. 5" />. Los pesos se redondean a FP16 porque son una entrada de la segunda multiplicación.
 
 Y ahí hay una casualidad muy buena. Lo que sale de una `mma` está repartido entre los carriles de la misma manera en que la siguiente quiere su matriz A. No hay que escribir los pesos en la memoria compartida ni mover nada de un hilo a otro:
 
@@ -134,7 +134,9 @@ Las dos primeras columnas son del kernel que has visto. Las otras dos son del mi
   </Respuesta>
 </Predice>
 
-Las hojas tienen 64 números por fila, que son 128 bytes. Es justo la vuelta entera a los <T id="banco-de-memoria-compartida">32 bancos</T>, de modo que todas las filas empiezan en el mismo. La instrucción que carga las matrices, `ldmatrix`, lee ocho trozos de 16 bytes de ocho filas seguidas, y los ocho están en los mismos cuatro bancos. Hay que servirlos de uno en uno.
+Las hojas tienen 64 números por fila, que son 128 bytes. Es justo la vuelta entera a los <T id="banco-de-memoria-compartida">32 bancos</T>, de modo que todas las filas empiezan en el mismo. La instrucción que carga las matrices, `ldmatrix`, lee ocho trozos de 16 bytes de ocho filas seguidas, y los ocho están en los mismos cuatro bancos. Hay que servirlos de uno en uno, y cada carga ocupa la memoria compartida 32 ciclos en vez de 4.
+
+Con eso sale la cuenta. Para cada tesela, los cuatro warps de un bloque hacen 128 cargas, que son 4096 ciclos de la memoria compartida. En ese rato cada Tensor Core solo tiene trabajo para 2048, el de sus 64 `mma`. Por eso las unidades se quedaban a la mitad.
 
 El arreglo es una <T id="permutacion-xor">permutación con XOR</T>. Los ocho trozos de cada fila se guardan en otro orden, que depende de la fila, y así los de una misma columna caen en bancos distintos:
 
@@ -158,7 +160,7 @@ En la tabla hay una fila mala. Con 1024 posiciones salen 11 billones de operacio
 
 Los modelos no hacen una atención sola. Cortan los vectores en varias partes, que se llaman cabezas, y hacen una atención con cada una, con sus propias matrices. GPT-2 mediano tiene dieciséis <F id="17-2022-dao-flashattention" en="fig. 2" />. Para la GPU son más bloques.
 
-<Predice id="dos-cabezas" pregunta="Con 1024 posiciones, ¿cuánto más tardan dos cabezas que una?">
+<Predice id="dos-cabezas" pregunta="¿Cuánto más tardan dos cabezas que una, si las dos tienen 1024 posiciones?">
   <Opcion>El doble</Opcion>
   <Opcion>La mitad más</Opcion>
   <Opcion correcta>Lo mismo</Opcion>
@@ -166,7 +168,7 @@ Los modelos no hacen una atención sola. Cortan los vectores en varias partes, q
 
 <Salida ejemplo="atencion/fusionar" paso="cabezas" />
 
-Con dos cabezas son 32 bloques, y todavía hay un SM para cada uno. A partir de ahí tienen que compartirlos y el tiempo sube, aunque menos que el trabajo, porque a un SM con tres bloques dentro le cuesta más quedarse sin nada que hacer.
+Con dos cabezas son 32 bloques, y todavía hay un SM para cada uno. A partir de ahí tienen que compartirlos y el tiempo sube, al principio menos que el trabajo, porque a un SM con tres bloques dentro le cuesta más quedarse sin nada que hacer. De ocho cabezas en adelante la GPU ya está llena, y con el doble de trabajo se tarda casi el doble.
 
   </Respuesta>
 </Predice>

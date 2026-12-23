@@ -1,20 +1,20 @@
 {
   "id": "datos-y-cache/adivinar",
-  "huella": "1ad58828e6adc136f157f1130535dc43d5cf31de75fcc4449f1bb597000cb12d",
+  "huella": "f4fdfe91464684a2777d6be3b0319b18c7837018610d66eb084f5a0bdf16267b",
   "huellas": {
     "manifiesto": "f41a63806118872acfc4964c0dffd311d8a09393b2eb8c33926bcb01498a01a2",
     "archivos": [
       {
         "nombre": "ordenes.c",
-        "huella": "ac4daeb7ab27c2a6c050084d5fc5c5e58811d9d050cbe5de6db55b867e997cce"
+        "huella": "e3f07498d914ca3db6241cc74f0e9461abac85b74404fa73521881ee90f660ae"
       },
       {
         "nombre": "contar.sh",
-        "huella": "581fa95a2136d30927ef76da6b1836facaf4ba15afa99d75a2e6ae29ec068264"
+        "huella": "2ad31db7b9eeb5a11c467405d0af1551cde229e90cee9a73de6f04d0bb263d93"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:32:37.685Z",
+  "ejecutado": "2026-12-23T06:41:21.847Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,7 +26,7 @@
       "orden": "gcc -std=c23 -O1 -Wall -Wextra ordenes.c -o ordenes && sh contar.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "salto   sin él   con él\n    1    65537     2052\n   -1    65537     2055\n    2    65536    65534\n azar    65537    65537\n",
+      "salida": "salto   sin él   con él\n    1    65537     2052\n   -1    65537     2055\n    2    65537    65533\n azar    65537    65537\n",
       "errores": ""
     }
   ]

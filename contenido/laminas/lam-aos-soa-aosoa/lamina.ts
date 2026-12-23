@@ -1,6 +1,7 @@
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const SLOTIN = { recurso: 'slotin-2022-alg-02_aos_soa', lugar: 'Experiment' };
+const INTEL = { recurso: 'intel-2026-optimization-manual-vol1', lugar: 'ejemplo 5-22, p. 5-24' };
 const CHILIMBI = (lugar: string) => ({ recurso: 'chilimbi-2000-cache-conscious', lugar });
 
 const lamina: Lamina = {
@@ -12,7 +13,7 @@ const lamina: Lamina = {
     'Todos los arrays empiezan donde empieza una línea.',
     'Los campos de pintar aparecen como un solo trozo gris de 48 bytes. Son doce.',
   ],
-  fuentes: [SLOTIN, CHILIMBI('pp. 3 a 7')],
+  fuentes: [SLOTIN, INTEL, CHILIMBI('pp. 3 a 7')],
   piezas: [
     {
       id: 'particula',
@@ -110,17 +111,17 @@ const lamina: Lamina = {
       sinElla: 'Una partícula suelta estaría en cuatro páginas distintas.',
       detalle: ['Cada campo de un bloque son 64 bytes, una línea y también un registro `zmm`.'],
       termino: 'aosoa',
-      cita: SLOTIN,
+      cita: INTEL,
     },
     {
       id: 'bloques/segundo',
       padre: 'bloques',
       nombre: 'El bloque de la 21',
       categoria: 'implementacion',
-      queEs: 'El segundo, el número 1. La 21 es la quinta de dentro.',
+      queEs: 'El segundo, el número 1. La 21 es la sexta de dentro.',
       porQue: 'El bloque sale de dividir entre 16, y el sitio de dentro, del resto.',
       sinElla: 'No se vería cómo se llega a una partícula cuando están repartidas en bloques.',
-      detalle: ['21 entre 16 da 1 y sobran 5. Contando desde cero, es la que tiene el 5.'],
+      detalle: ['21 entre 16 da 1 y sobran 5. Contando desde cero, la sexta es la que tiene el 5.'],
     },
   ],
   relaciones: [

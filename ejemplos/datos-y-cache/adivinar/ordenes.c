@@ -13,10 +13,11 @@ static struct linea lineas[LINEAS];
 }
 
 int main(int, char **palabra) {
-    int paso = atoi(palabra[1]); // 0: al azar
+    int paso = atoi(palabra[1]); // 0: al azar. 2: pares y luego impares
     static unsigned orden[LINEAS];
     for (unsigned i = 0; i < LINEAS; i += 1)
-        orden[i] = i * (paso ? paso : 1) % LINEAS;
+        orden[i] = paso == 2 ? 2 * i % LINEAS + 2 * i / LINEAS
+                             : i * (paso ? paso : 1) % LINEAS;
     if (paso == 0)
         for (int i = LINEAS - 1; i > 0; i -= 1) {
             int j = rand() % (i + 1);

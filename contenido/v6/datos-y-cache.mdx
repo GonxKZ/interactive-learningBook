@@ -56,9 +56,9 @@ Lo siguiente es dónde empieza cada elemento. Si su tamaño no divide a 64, unos
 
 `malloc` promete múltiplos de 16, y ha dado uno que cae en el byte 16 de una línea. Desde ahí van todas corridas. Moverlas cuesta lo mismo, porque los cuatro campos que se usan siguen cayendo en una sola línea, pero pintar una suelta, que hace falta entera, cuesta traer dos líneas en lugar de una.
 
-`std::aligned_alloc(64, bytes)` empieza siempre en una línea. Pide que los bytes sean múltiplo de la <T id="alineacion">alineación</T> <F id="slotin-2022-alg-07_alignment" en="Aligned Allocation" />. En C++ es más cómodo decirlo en el tipo, con `alignas(64)` delante de la `struct`, como en la partícula del principio. Desde C++17, `new` y `std::vector` lo tienen en cuenta, y es lo que dice la última línea de la salida.
+`aligned_alloc(64, bytes)` empieza siempre en una línea. C11 pedía además que los bytes fueran múltiplo de la <T id="alineacion">alineación</T>, y así se sigue contando en muchos sitios <F id="slotin-2022-alg-07_alignment" en="Aligned Allocation" />. C23 ya solo pide que la alineación sea una de las que admite el sistema <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.1, pp. 364 y 365" />. En C++ es más cómodo decirlo en el tipo, con `alignas(64)` delante de la `struct`, como en la partícula del principio. Desde C++17, `new` y `std::vector` lo tienen en cuenta, y es lo que dice la última línea de la salida.
 
-Con 20 y con 48 bytes no hay principio que valga. Una de cada cuatro, o una de cada dos, estará partida siempre. Se arregla rellenando hasta 64 a costa de memoria, y solo compensa si los elementos se cogen sueltos. Quien los recorre todos seguidos iba a traer las dos líneas de todas maneras.
+Con 20 y con 48 bytes no hay principio que valga. Una de cada cuatro, o una de cada dos, estará partida siempre. Se arregla rellenando hasta 32 o hasta 64, a costa de memoria, y solo compensa si los elementos se cogen sueltos. Quien los recorre todos seguidos iba a traer las dos líneas de todas maneras.
 
 ## Una struct por partícula o un array por campo
 
@@ -108,7 +108,7 @@ Los dos bucles hacen la misma cuenta y están compilados con las mismas opciones
 
 <RayosX id="rx-integrar-en-soa" />
 
-Con las partículas enteras hay una suma por vuelta, porque las dieciséis `x` que harían falta para llenar un registro están repartidas por dieciséis líneas y a GCC no le compensa ir a juntarlas. En columnas ya vienen juntas.
+Con las partículas enteras hay una suma por vuelta. Las dieciséis `x` que harían falta para llenar un registro están repartidas por dieciséis líneas, y con `-O2`, que es la opción que lleva este, GCC no va a juntarlas. Con `-O3` sí lo hace, y para eso añade veintidós instrucciones que recolocan números entre registros. Las dieciséis líneas hay que traerlas igual, así que por ese lado no se gana nada. En columnas las `x` ya vienen juntas.
 
 ## Un array de bloques
 
@@ -118,7 +118,7 @@ Se pueden juntar las dos ideas. Se agrupan las partículas de dieciséis en diec
 
 <Codigo ejemplo="datos-y-cache/recorrer-o-coger" archivo="cuantas.cpp" region="bloques" />
 
-Es un array de estas `struct`, y cada una es por dentro una SoA pequeña. De ahí el nombre, <Define id="aosoa">AoSoA</Define>. Con `K` igual a 16, cada campo de un bloque llena una línea y también un registro `zmm` de los que salían en los rayos X.
+Es un array de estas `struct`, y cada una es por dentro una SoA pequeña. De ahí el nombre, <Define id="aosoa">AoSoA</Define>. Intel, en su manual de optimización, lo llama SoA híbrido y le ve otra ventaja. En vez de un array por campo hay uno solo que seguir, y al traer los datos por adelantado hay menos sitios que vigilar <F id="intel-2026-optimization-manual-vol1" en="ejemplo 5-22, p. 5-24" />. Con `K` igual a 16, cada campo de un bloque llena una línea y también un registro `zmm` de los que salían en los rayos X.
 
 Vuelve a la tabla. Al recorrerlas, los bloques de 16 traen lo mismo que las columnas. Al coger una suelta siguen siendo cuatro líneas, pero son vecinas y de una sola página. Con bloques de 4, los cuatro campos caben en una línea y una suelta cuesta lo mismo que con la `struct`. A cambio, leer solo las `x` trae cuatro veces más, porque en cada línea hay cuatro.
 
@@ -209,11 +209,11 @@ Contar líneas no lo dice todo. Una que ya venía de camino cuando se pide apena
 - El de *región* aprende que, después de tocar un sitio, el programa toca otros que están siempre a la misma distancia. Le sirve a quien coge una `struct` suelta de varias líneas.
 - El quinto, en la L2, decide en cada acceso si trae también la línea de al lado, la de arriba o la de abajo.
 
-Dentro de `callgrind` hay uno mucho más sencillo, que solo entiende líneas seguidas. Lo hemos usado para contar cuántas faltan al recorrer 65 536 líneas en cuatro órdenes.
+Dentro de `callgrind` hay uno mucho más sencillo, que solo entiende líneas seguidas. Lo hemos usado para contar cuántas faltan al recorrer 65 536 líneas en cuatro órdenes. En el de dos en dos van primero las pares y después las impares.
 
 <Salida ejemplo="datos-y-cache/adivinar" paso="contar" />
 
-Hacia delante y hacia atrás se arreglan casi todas. De dos en dos ya no ve nada raro que seguir, y el Zen 4 sí lo habría visto con el de paso fijo. Al azar no hay nada que ver.
+Hacia delante y hacia atrás se arreglan casi todas. De dos en dos ya no ve nada que seguir, y el Zen 4 sí lo habría visto con el de paso fijo. Al azar no hay nada que ver.
 
 Queda el caso en que el programa sabe adónde va y el circuito no puede adivinarlo, como al recorrer una lista de índices. Ahí se puede pedir a mano la línea de dentro de unas vueltas, con `__builtin_prefetch(&particulas[indices[k + 8]])`. Slotin preparó un recorrido al azar en el que la dirección siguiente se puede calcular, y pidiéndola antes tardaba casi la mitad. Avisa también de que en los programas de verdad se falla más veces de las que se acierta <F id="slotin-2022-alg-06_prefetching" en="Software Prefetching" />. Muchas veces basta con ordenar los índices antes de recorrerlos, y entonces el patrón ya se ve.
 
@@ -227,7 +227,9 @@ Este programa salta cien mil veces a una partícula cualquiera, entre un millón
 
 <Salida ejemplo="datos-y-cache/paginas" paso="contar" />
 
-El millón de partículas ocupa 16 MiB, 4096 páginas de 4 KiB. En el primer nivel falta casi siempre la traducción. En el segundo faltan una de cada cuatro, que son las 1024 páginas que no caben en 3072 entradas. En columnas hay que traducir cuatro páginas por salto y falta cuatro veces más. A Slotin, con una TLB de 2048 entradas, un recorrido a saltos se le hacía más lento justo al pasar de 8 MiB, que es lo que cubren 2048 páginas <F id="slotin-2022-alg-04_paging_tlb" en="Memory Paging" />.
+El millón de partículas ocupa 16 MiB, 4096 páginas de 4 KiB. En el primer nivel falta casi siempre la traducción. En el segundo faltan una de cada cuatro, que son las 1024 páginas que no caben en 3072 entradas. En columnas hay que traducir cuatro páginas por salto y falta cuatro veces más.
+
+Esta cuenta es la de una página por entrada. El Zen 4 puede guardar en una sola entrada cuatro páginas seguidas, si también van seguidas en la memoria física <F id="amd-2023-sog-zen4-57647" en="§2.7.1, p. 20" />, y entonces las 4096 cabrían en el segundo nivel. Que pueda hacerlo depende de los marcos que haya dado el sistema, y el simulador no sabe cuáles son. A Slotin, con una TLB de 2048 entradas, un recorrido a saltos se le hacía más lento justo al pasar de 8 MiB, que es lo que cubren 2048 páginas <F id="slotin-2022-alg-04_paging_tlb" en="Memory Paging" />.
 
 Con páginas de 2 MiB son ocho páginas y no falta ninguna. Se piden como en <C id="paginas-enormes" />:
 
@@ -353,7 +355,7 @@ En <C id="dram" a="tarda-lo-mismo-y-da-mucho-más" />, un solo hilo que leía se
 
 <Ecuacion id="ec-tiempo-de-mover-datos" />
 
-Mover las de la `struct` entera son 128 bytes por partícula. Con cuatro millones y ese <T id="ancho-de-banda">ancho de banda</T> salen 15 ms, y un juego a 60 imágenes por segundo tiene 16,7 para todo. En columnas son 24 bytes y 3 ms.
+Mover las de la `struct` entera son 128 bytes por partícula. Con cuatro millones y ese <T id="ancho-de-banda">ancho de banda</T> salen casi 16 ms, y un juego a 60 imágenes por segundo tiene 16,7 para todo. En columnas son 24 bytes y 3 ms.
 
 La cuenta también se hace al revés. Mide lo que tarda tu bucle, divide los bytes que mueve entre ese tiempo y compáralo con lo que da tu memoria. Si se parecen, el bucle está limitado por la memoria y solo irá más rápido moviendo menos <F id="williams-waterman-patterson-2008-roofline" en="p. 4" />. Cambiar las sumas por otras más baratas no servirá de nada. Si te sale mucho menos, el tiempo se va en otra cosa. Puede ser en calcular, y entonces ayudan las instrucciones vectoriales, o en esperar líneas sueltas de una en una, que gastan pocos bytes y mucho tiempo.
 

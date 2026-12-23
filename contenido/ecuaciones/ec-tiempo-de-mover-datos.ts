@@ -10,10 +10,10 @@ const ecuacion: Ecuacion = {
     {
       id: 'N',
       tex: 'N',
-      nombre: 'partículas',
+      nombre: 'las partículas, en millones',
       seLee: 'ene',
       queEs: 'Cuántos elementos trata el bucle en cada paso, en millones.',
-      unidad: ['millón', 'millones'],
+      unidad: 'millones',
       minimo: 1,
       maximo: 1000,
       paso: 1,
@@ -57,7 +57,7 @@ const ecuacion: Ecuacion = {
     queEs: 'Lo que tardan los datos en ir y volver una vez.',
     escala: 'logaritmica',
   },
-  unidadesDentro: true,
+  // Millones de partículas por sus bytes son megabytes, y 1 GB/s es 1 MB por milisegundo.
   calcular: ({ N = 4, b = 128, A = 33.73 }) => (N * b) / A,
   ejemplo: {
     valores: { N: 4, b: 24, A: 32 },

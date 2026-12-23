@@ -1630,6 +1630,8 @@ export const volumen6: PlanDeVolumen = {
         'chilimbi-2000-cache-conscious',
         'cox-2008-sparse-sets',
         '04-guia_curso-2018-floooh-handles',
+        '04-especificacion-2024-wg14-c23-n3220',
+        'intel-2026-optimization-manual-vol1',
         'amd-2023-sog-zen4-57647',
         'williams-waterman-patterson-2008-roofline',
         '07-spec-2026-wg21-cpp26-n5050',

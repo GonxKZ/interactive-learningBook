@@ -4,7 +4,7 @@ export default definirTermino({
   id: 'aosoa',
   nombre: 'AoSoA',
   ingles: 'array of structures of arrays',
-  variantes: ['array de bloques', 'array of structures of arrays', 'tiled AoS'],
+  variantes: ['array de bloques', 'array of structures of arrays', 'SoA híbrido', 'hybrid SoA'],
   necesidad:
     'Las instrucciones vectoriales quieren muchas `x` seguidas, y quien coge un objeto suelto quiere sus campos cerca.',
   definicion:
@@ -32,5 +32,5 @@ export default definirTermino({
       explicacion: 'Los bloques, entre ellos, son un array de `struct`.',
     },
   ],
-  citas: [{ recurso: 'slotin-2022-alg-02_aos_soa', lugar: 'Experiment' }],
+  citas: [{ recurso: 'intel-2026-optimization-manual-vol1', lugar: 'ejemplo 5-22, p. 5-24' }],
 });

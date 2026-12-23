@@ -13,9 +13,10 @@ export default definirTermino({
     'Es la buena cuando se cogen objetos sueltos y se usa casi todo lo que tienen. Un bucle que solo mira un campo trae también los demás, porque viajan en la misma [[linea-de-cache|línea]].',
   falsosAmigos: [
     {
-      palabra: 'array asociativo',
+      palabra: 'estructura de datos',
       idioma: 'es',
-      aclaracion: 'Se parece en las iniciales y no tiene nada que ver. Ese busca un valor por su clave.',
+      aclaracion:
+        'Es una manera de organizar muchos valores, como una lista o un árbol. Aquí la estructura es una `struct`, unos cuantos campos seguidos.',
     },
   ],
   lenguajes: null,

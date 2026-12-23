@@ -1,4 +1,5 @@
-# Las que faltan al recorrer 65 536 líneas, sin adivino y con él.
+# Las que faltan al recorrer 65 536 líneas, sin adivino y con él. El
+# salto 2 da una vuelta a las pares y otra a las impares.
 echo "salto   sin él   con él"
 for salto in 1 -1 2 0; do
     for adivino in no yes; do

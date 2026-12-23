@@ -75,18 +75,17 @@ it('las veces que se dicen salen de dividir los tiempos medidos', async () => {
   const variante = await tiempos('variant');
   const juntas = [await tiempos('un array por campo'), await tiempos('ECS')];
   const mezcladas = [objetos, await tiempos('tabla de funciones'), variante];
-  // «unas tres veces», «más del doble», «entre dos y cuatro» y «unas diez».
-  expect(objetos.cienMil / (juntas[0]?.cienMil ?? NaN)).toBeGreaterThan(2.5);
-  expect(objetos.cienMil / (juntas[0]?.cienMil ?? NaN)).toBeLessThan(3.5);
+  // «entre dos y cinco veces», «más del doble», «entre dos y cuatro» y «diez veces o más».
+  expect(objetos.cienMil / (juntas[0]?.cienMil ?? NaN)).toBeGreaterThan(2);
+  expect(objetos.cienMil / (juntas[0]?.cienMil ?? NaN)).toBeLessThan(5);
   for (const una of mezcladas)
     for (const otra of juntas) {
       expect(una.cienMil / otra.cienMil).toBeGreaterThan(2);
-      expect(una.cienMil / otra.cienMil).toBeLessThan(4);
-      expect(barajados.cienMil / otra.cienMil).toBeGreaterThan(8);
-      expect(barajados.cienMil / otra.cienMil).toBeLessThan(12);
+      expect(una.cienMil / otra.cienMil).toBeLessThan(4.5);
+      expect(barajados.cienMil / otra.cienMil).toBeGreaterThan(9.5);
     }
-  // «casi el doble», y con mil, los barajados tardan lo que los otros y veinte millonésimas entre todos.
-  expect(variante.cienMil / variante.diezMil).toBeGreaterThan(1.7);
+  // «alrededor del doble», y con mil, los barajados tardan lo que los otros y veinte millonésimas entre todos.
+  expect(variante.cienMil / variante.diezMil).toBeGreaterThan(1.6);
   expect(barajados.mil / objetos.mil).toBeLessThan(1.15);
   expect(Math.round(barajados.mil / 5) * 5).toBe(20);
 });

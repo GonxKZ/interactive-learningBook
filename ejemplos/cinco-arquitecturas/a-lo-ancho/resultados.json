@@ -1,8 +1,8 @@
 {
   "id": "cinco-arquitecturas/a-lo-ancho",
-  "huella": "bff9a3f5a386c4f6e73686e6eae3f5fcfa14c6502a4d40b1d8604f2dec5fa7f0",
+  "huella": "0edf5808ef992b4e80610b2b4cba067172985bee9622b244f6a543f35ed0befa",
   "huellas": {
-    "manifiesto": "4fa2b606a3433fde3b606532cd3f89418ceec5d8e85de7269d0dd349ac7263e7",
+    "manifiesto": "97cef4a2f27e8696a1a8dacb717ac4ec14f76880fa6b0081c597df02263f5111",
     "archivos": [
       {
         "nombre": "humo.hpp",
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "sin-saltos.cpp",
-        "huella": "a5a6975fe963f67b9c1496fe3443f66850d63504c723059625b4873212bfb2ff"
+        "huella": "e96e041a141a4de51540a0604e20b5e1c42d31ff294eeaee4f235272cb2eb5f8"
       },
       {
         "nombre": "usa.cpp",
@@ -26,9 +26,10 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:36:45.857Z",
+  "ejecutado": "2026-12-23T12:30:04.653Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
@@ -38,7 +39,7 @@
       "orden": "bash prueba.sh g++ -O2",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "rebote   compilador                    a la vez  por una   huella\ncon if   g++ -O2                       una       29,5   e300d36549544f55\nsin if   g++ -O2                       una       26,3   e300d36549544f55\n",
+      "salida": "rebote   compilador                    a la vez  por una   huella\ncon if   g++ -O2                       una       29,5   e300d36549544f55\nsin if   g++ -O2                       una       32,4   e300d36549544f55\n",
       "errores": ""
     },
     {
@@ -46,7 +47,7 @@
       "orden": "bash prueba.sh g++ -O2 -fno-trapping-math",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "rebote   compilador                    a la vez  por una   huella\ncon if   g++ -O2 -fno-trapping-math    cuatro    19,0   e300d36549544f55\nsin if   g++ -O2 -fno-trapping-math    cuatro    19,0   e300d36549544f55\n",
+      "salida": "rebote   compilador                    a la vez  por una   huella\ncon if   g++ -O2 -fno-trapping-math    cuatro    19,0   e300d36549544f55\nsin if   g++ -O2 -fno-trapping-math    cuatro    20,5   e300d36549544f55\n",
       "errores": ""
     },
     {
@@ -54,7 +55,15 @@
       "orden": "bash prueba.sh clang++ -O2",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "rebote   compilador                    a la vez  por una   huella\ncon if   clang++ -O2                   una       28,5   e300d36549544f55\nsin if   clang++ -O2                   cuatro    17,2   e300d36549544f55\n",
+      "salida": "rebote   compilador                    a la vez  por una   huella\ncon if   clang++ -O2                   una       28,5   e300d36549544f55\nsin if   clang++ -O2                   cuatro    17,5   e300d36549544f55\n",
+      "errores": ""
+    },
+    {
+      "id": "por-que",
+      "orden": "g++ -std=c++23 -O2 -fdump-tree-ifcvt-details=/dev/stdout -c sin-saltos.cpp -o /dev/null | grep -B1 'could trap'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "_93 = _91 * 5.0e-1;\ntree could trap...\n",
       "errores": ""
     }
   ]

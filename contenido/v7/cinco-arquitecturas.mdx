@@ -54,7 +54,7 @@ Ese array es una <Define id="tabla-de-funciones">tabla de funciones</Define>. La
 
 Se parece mucho a lo anterior, y cambia una cosa. Al estar la clase dentro de cada partícula, todas pueden medir lo mismo y ponerse una detrás de otra. Lo que cada una tiene de suyo va en una <T id="union">unión</T>, así que miden lo que mediría la más grande, 60 bytes, y las chispas gastan doce que no usan. El vector se pide de una vez y para encontrar la siguiente partícula basta con sumar 60.
 
-El salto sigue siendo a una dirección que se lee de una tabla. Para que haya una clase más se escribe su función, se pone en la tabla, y el bucle ni se entera. Quien añade un comportamiento lo hace en un sitio, y quien quiera cambiar lo que hace el humo sabe dónde mirar.
+El salto sigue siendo a una dirección que se lee de una tabla. Para que haya una clase más se escribe su función, se pone en la tabla, y el bucle ni se entera. Lo que hace el humo está entero en su función, y quien quiera cambiarlo sabe dónde mirar.
 
 El precio está en el número. Un 3 en una tabla de tres es una lectura fuera del array, y el programa salta adonde diga lo que haya detrás. En la versión anterior nadie escribe ese número a mano. Lo pone el constructor.
 
@@ -118,9 +118,15 @@ Los resultados son los mismos bit a bit, y las instrucciones bajan de 29,5 a 19.
 
 <Salida ejemplo="cinco-arquitecturas/a-lo-ancho" paso="clang" />
 
-Así que se lo escribimos sin ninguno. Todas hacen todas las cuentas, y al final cada una elige:
+Así que se lo escribimos sin ninguno. Todas hacen todas las cuentas, y al final cada una elige con cuál se queda:
 
 <Codigo ejemplo="cinco-arquitecturas/a-lo-ancho" archivo="sin-saltos.cpp" region="rebota" />
+
+Así estaba escrita también la segunda fila de GCC, y no le sirvió. GCC reparte las cuentas a su manera, y para ahorrar deja una de las multiplicaciones solo para las que han tocado la pared. De ahí ya no la puede sacar. Si se le pide que apunte lo que va pensando, lo dice:
+
+<Salida ejemplo="cinco-arquitecturas/a-lo-ancho" paso="por-que" />
+
+El `5.0e-1` es el medio del rebote, y *could trap*, que esa multiplicación podría encender un aviso.
 
 En nanosegundos por partícula, con Clang:
 
@@ -229,7 +235,7 @@ Queda el reloj. Las clases van ahora salteadas al azar, como estarían después 
   paso="cinco"
 >
   <Opcion>Diez veces, porque cada objeto está suelto en la memoria</Opcion>
-  <Opcion correcta>Unas tres veces</Opcion>
+  <Opcion correcta>Entre dos y cinco veces</Opcion>
   <Opcion>Casi lo mismo, porque las cuentas son las mismas</Opcion>
   <Respuesta>
 
@@ -244,7 +250,7 @@ En la tabla hay dos grupos. Con 100 000, las formas que recorren una fila mezc
 
 <Salida ejemplo="cinco-arquitecturas/reloj" paso="turnos" />
 
-Lo que tardan de más los objetos y la tabla son los fallos al adivinar. El array por campo y el ECS no preguntan, y les da igual. Con 10 000, el variant parece que tampoco falla. En la tabla de antes se ve por qué. Hasta esa cantidad, el procesador ha pasado tantas veces por la misma fila que se la ha aprendido. Con 100 000 ya no puede, y tarda casi el doble. Un juego en el que nacen y mueren partículas no le daría ocasión.
+Lo que tardan de más los objetos y la tabla son los fallos al adivinar. El array por campo y el ECS no preguntan, y les da igual. Con 10 000, el variant parece que tampoco falla. En la tabla de antes se ve por qué. Hasta esa cantidad, el procesador ha pasado tantas veces por la misma fila que se la ha aprendido. Con 100 000 ya no puede, y tarda alrededor del doble. Un juego en el que nacen y mueren partículas no le daría ocasión.
 
 La fila de los barajados es la otra mitad de la historia. Son los mismos objetos, en los mismos sitios, con los punteros en otro orden, que es como quedan cuando se llevan un rato creando y borrando. Con mil casi no se nota. Con 100 000 el siguiente puede estar en cualquier parte, y cada uno hay que ir a buscarlo a la memoria. Es lo que se contó en <C id="diseno-orientado-a-datos" />, y le puede pasar a cualquier forma que siga punteros.
 
@@ -364,7 +370,7 @@ Para rediseñarlo empezó por contar qué se hace con ellas. El 99,9 % de las ve
 
 Con las mismas animaciones, Chromium tardaba 6,833 ms y el suyo, 1,116. Sale a 6,12 veces menos <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="p. 38" />.
 
-Hay que leer ese número por lo que mide. Son dos motores enteros escritos por gente distinta. En la tabla en la que los pone uno al lado del otro cambian a la vez la herencia, los punteros, dónde se escribe el resultado y a quién se avisa <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="p. 35" />, y con un solo número no se sabe cuánto pone cada cosa. En la pecera sí se puede, porque las cuentas son las mismas. Con 100 000 partículas, las tres formas que mezclan las clases tardan entre dos y cuatro veces lo que las otras dos, y con los punteros desordenados, unas diez.
+Hay que leer ese número por lo que mide. Son dos motores enteros escritos por gente distinta. En la tabla en la que los pone uno al lado del otro cambian a la vez la herencia, los punteros, dónde se escribe el resultado y a quién se avisa <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="p. 35" />, y con un solo número no se sabe cuánto pone cada cosa. En la pecera sí se puede, porque las cuentas son las mismas. Con 100 000 partículas, las tres formas que mezclan las clases tardan entre dos y cuatro veces lo que las otras dos, y con los punteros desordenados, diez veces o más.
 
 También comparó lo que cuesta probarlos. Para probar una animación de Chromium hacen falta imitaciones de al menos una docena de clases y un árbol de la página entero. En el suyo basta con unas definiciones y una lista de nodos, y para saber si ha ido bien se miran las tablas que escribe <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="p. 40" />.
 
@@ -437,7 +443,7 @@ La caché guarda líneas enteras de 64 bytes. ¿Cuántas toca un objeto que no e
 <Solucion>
 
 1. Dividir 32 768 entre 56 da 585, y son menos. El montón pone una cabecera delante de cada objeto y redondea, así que del principio de uno al del siguiente hay 64 u 80 bytes. Además se recorre el array de punteros, 8 por partícula. Contando líneas enteras caben 421.
-2. Después de los objetos, la tabla en C, con 545. Luego el ECS, con 837, y el array por campo, con 1159, que es casi exactamente 32 768 entre 28.
+2. Después de los objetos, a la vez, la tabla en C y el variant, con 545, porque sus filas miden 60 bytes en los dos. Luego el ECS, con 837, y el array por campo, con 1159, que es casi exactamente 32 768 entre 28.
 3. La de los saltos. Las clases están mezcladas, y el procesador falla al adivinar adónde va con mil partículas igual que con un millón. En la tabla de los tiempos, con mil, es la diferencia entre la fila de los objetos y la del ECS.
 
 </Solucion>

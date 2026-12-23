@@ -41,6 +41,17 @@
           "contiene": "sin if   clang++ -O2                   cuatro"
         }
       }
+    },
+    {
+      "id": "por-que",
+      "titulo": "Lo que GCC apunta mientras decide, con el rebote sin if",
+      "orden": "g++ -std=c++23 -O2 -fdump-tree-ifcvt-details=/dev/stdout -c sin-saltos.cpp -o /dev/null | grep -B1 'could trap'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tree could trap"
+        }
+      }
     }
   ],
   "determinista": true

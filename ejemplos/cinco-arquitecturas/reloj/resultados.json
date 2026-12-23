@@ -1,6 +1,6 @@
 {
   "id": "cinco-arquitecturas/reloj",
-  "huella": "aef02c1568252aae4d8b4336830c430e005714b34107f73aff2eb420c3f0f9bb",
+  "huella": "9315de157a223e733b346c66d555700dbba7adee22b35a2c2fc8f9bf82d60b3e",
   "huellas": {
     "manifiesto": "d7b4ae53bfbef14e42fcb0a38bc85f369a25aa6dcce17ca52471702c38b5d0f7",
     "archivos": [
@@ -26,7 +26,7 @@
       },
       {
         "nombre": "sin-saltos.cpp",
-        "huella": "a5a6975fe963f67b9c1496fe3443f66850d63504c723059625b4873212bfb2ff"
+        "huella": "e96e041a141a4de51540a0604e20b5e1c42d31ff294eeaee4f235272cb2eb5f8"
       },
       {
         "nombre": "ancho.cpp",
@@ -34,7 +34,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:48:16.637Z",
+  "ejecutado": "2026-12-23T12:34:29.497Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -46,7 +46,7 @@
     "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 57.96
+    "carga": 41.06
   },
   "pasos": [
     {
@@ -54,7 +54,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cinco.cpp -o cinco && ./cinco",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "partículas                1000     10000    100000   1000000\nobjetos                   20.7      28.3      28.1      28.0\nobjetos barajados         20.8      40.5      80.2      96.5\ntabla de funciones        19.4      25.0      25.0      24.5\nvariant                   11.1      11.1      20.7      21.0\nun array por campo        12.7      10.9       9.7      10.6\nECS                       10.7       9.3       7.3       9.4\n",
+      "salida": "partículas                1000     10000    100000   1000000\nobjetos                   19.6      29.7      27.9      28.5\nobjetos barajados         22.1      38.4      89.4      96.4\ntabla de funciones        19.3      25.5      24.0      22.7\nvariant                    9.0       8.9      18.8      21.0\nun array por campo        11.4      10.6       6.8      10.9\nECS                       10.0       8.6       8.5       9.2\n",
       "errores": ""
     },
     {
@@ -62,7 +62,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cinco.cpp -o cinco && ./cinco turnos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "clases                por turnos     al azar\nobjetos                     15.6        29.1\ntabla de funciones          14.2        28.0\nvariant                     10.9        11.1\nun array por campo          11.6        11.5\nECS                         10.2        11.8\n",
+      "salida": "clases                por turnos     al azar\nobjetos                     15.0        28.4\ntabla de funciones          10.5        24.9\nvariant                      8.6         8.7\nun array por campo          11.3        11.3\nECS                          8.3         7.8\n",
       "errores": ""
     },
     {
@@ -70,7 +70,7 @@
       "orden": "clang++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror ancho.cpp con-saltos.cpp sin-saltos.cpp -o ancho && ./ancho",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "partículas     con if   sin if\n1000             7.81     3.52\n10000            9.36     3.94\n100000          10.90     3.94\n",
+      "salida": "partículas     con if   sin if\n1000             8.29     2.95\n10000            7.67     3.62\n100000           8.18     3.62\n",
       "errores": ""
     }
   ]

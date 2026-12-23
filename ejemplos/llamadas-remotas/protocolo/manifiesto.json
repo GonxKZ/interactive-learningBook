@@ -11,6 +11,7 @@
     "red.py",
     "ver.py",
     "todas.py",
+    "contar.py",
     "sondeos.py",
     "charla.py",
     "de_verdad.py"
@@ -138,6 +139,17 @@
       }
     },
     {
+      "id": "butaca-ajena",
+      "titulo": "El cliente se apaga después de una sola compra",
+      "orden": "python3 ver.py butaca-ajena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dani tiene la butaca 1"
+        }
+      }
+    },
+    {
       "id": "todas",
       "titulo": "Todo lo que se puede perder y repetir",
       "orden": "python3 todas.py",
@@ -189,6 +201,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "butaca 1"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Las cuentas del ejercicio",
+      "orden": "python3 contar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 paquetes"
         }
       }
     }

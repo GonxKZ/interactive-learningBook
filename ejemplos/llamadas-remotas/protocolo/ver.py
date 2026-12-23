@@ -66,6 +66,15 @@ def cae_el_cliente(red, taquilla, conversacion):
 # endregion
 
 
+def butaca_ajena(red, taquilla):
+    """El cliente se apaga nada más comprar, y no cambia de número."""
+    enciende(red, taquilla)
+    compra(red, enlaza(red), "ana")
+    red.espera(50)
+    red.di("el cliente se apaga y vuelve")
+    compra(red, enlaza(red), "dani")
+
+
 def normal(hace, **opciones):
     def caso(red, taquilla):
         enciende(red, taquilla, **opciones)
@@ -85,6 +94,7 @@ CASOS = {
     "sin-identificador": (partial(cae_el_servidor, comprueba=False), [4]),
     "cae-el-cliente": (partial(cae_el_cliente, conversacion=2), []),
     "sin-conversacion": (partial(cae_el_cliente, conversacion=1), []),
+    "butaca-ajena": (butaca_ajena, []),
 }
 
 if __name__ == "__main__":

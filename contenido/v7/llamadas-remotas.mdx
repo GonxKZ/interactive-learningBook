@@ -1,0 +1,591 @@
+La taquilla de un cine vende entradas con una función, `compra`, que recibe un nombre. Un buen día la taquilla se va a otra máquina. Ahora el programa manda el nombre en un paquete, espera tres décimas de segundo y, si no ha vuelto nada, se rinde:
+
+<Codigo ejemplo="llamadas-remotas/fallo" archivo="fallos.py" region="compra" />
+
+Hemos comprado cinco entradas y en cada compra hemos estropeado una cosa distinta. Esto es todo lo que sabe quien compra:
+
+<Salida ejemplo="llamadas-remotas/fallo" paso="cliente" />
+
+<Predice id="cinco-silencios" pregunta="¿En cuántas de las cinco se ha acabado vendiendo la entrada?" ejemplo="llamadas-remotas/fallo" paso="todo">
+  <Opcion>En ninguna, porque de ninguna ha llegado respuesta</Opcion>
+  <Opcion>En una</Opcion>
+  <Opcion salida="va muy despacio          no contesta           0                 1">En tres</Opcion>
+  <Opcion>En las cinco</Opcion>
+  <Respuesta>
+  En dos no se vendió nunca. En otras dos ya estaba vendida cuando el cliente se rindió. La última se vendió un rato después, cuando nadie la esperaba.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="llamadas-remotas/fallo" paso="todo" />
+
+Visto desde el cliente, las cinco son iguales. Si vuelve a intentarlo, en tres de ellas habrá pagado dos veces. Si no lo intenta, en dos se queda sin entrada. Cuando la función estaba en su misma máquina esto no podía pasar, porque un fallo que tumbara la función tumbaba también al que la había llamado.
+
+Vamos a seguir una llamada de estas paquete a paquete. Primero, lo que hay que hacer para que se parezca a una corriente, que es bastante. Después, lo que no se puede tapar de ninguna manera, y cómo se diseña una compra que se pueda repetir sin miedo.
+
+## Una función que hace de otra
+
+<Desarrolla tema="cinco-piezas-de-una-llamada" />
+
+A principios de los ochenta, en el laboratorio de Xerox en Palo Alto, los programas que hablaban por la red los escribía un grupo pequeño de expertos. Andrew Birrell y Bruce Nelson querían que pudiera hacerlo cualquiera, y su idea fue que no hubiera casi nada que aprender. Quien programa ya sabe llamar a una función <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="pp. 5-6" />.
+
+A eso se le llama <Define id="llamada-a-procedimiento-remoto">llamada a procedimiento remoto</Define>, o RPC, y en la suya hay cinco piezas <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 7" />. Están el programa que llama y, en la otra máquina, la función de verdad. Delante de cada uno hay un <Define id="cabo-de-rpc">cabo</Define>, que es una función que hace de la que falta. El cabo del cliente se llama igual que la función de verdad y recibe lo mismo, y lo que hace es guardar los argumentos en bytes. El del servidor los saca y llama a la de verdad. La quinta pieza, que está repetida en los dos lados, es la que manda los paquetes y los repite cuando se pierden.
+
+Los cabos son siempre iguales y muy aburridos, así que los escribe un programa. Le basta con la interfaz, que es la lista de funciones con los tipos de lo que reciben y devuelven:
+
+<Codigo ejemplo="llamadas-remotas/protocolo" archivo="interfaz.py" />
+
+De ahí sale esto. Arriba está el cabo del cliente y abajo, el del servidor:
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="cabos" />
+
+Por la red, el nombre de la función se queda en un número, el del sitio que ocupa en la interfaz. Quien llama a `compra` manda un 0, y el otro cabo tiene que saber que el 0 es `compra`, así que las dos mitades se tienen que generar del mismo archivo. Si alguien pone una función nueva la primera de la lista y actualiza solo el servidor, los clientes seguirán mandando un 0 para comprar y al otro lado se ejecutará la nueva, sin que nadie vea un error.
+
+Estas son las cinco piezas y los dos paquetes de una compra. Los bytes son los que manda nuestro programa:
+
+<Lamina id="lam-una-llamada-remota" />
+
+El generador de Birrell y Nelson se llamaba Lupine. En Linux se puede instalar otro, `rpcgen`, que escribe los cabos del protocolo de Sun, el que usa NFS para los archivos en red. Con gRPC, el de Google, se hace lo mismo a partir de otro archivo <F id="grpc-2026-conceptos" en="«Using the API»" />. Le hemos dado a `rpcgen` nuestra taquilla, y este es el cabo de `compra` que ha escrito, en C:
+
+<Diseccion id="dis-un-cabo-de-rpcgen" />
+
+## Encontrar la taquilla
+
+<Desarrolla tema="enlazar-por-nombre" />
+
+Antes de la primera llamada hay que saber a qué máquina hacerla. Escribir su dirección en el programa funciona hasta que la taquilla se muda. Birrell y Nelson usaron una base de datos que ya tenían, Grapevine, repartida por varias máquinas y con al menos tres copias de cada dato <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 9" />.
+
+Una interfaz se busca por un nombre que tiene dos partes. El **tipo** dice qué se ofrece y la **instancia**, cuál de los que lo ofrecen. En su ejemplo el tipo es `FileAccess.Alpine`, un servidor de archivos, y una de las instancias es `Ebbets.Alpine`. Grapevine da la dirección de esa máquina. También se puede dar solo el tipo, y entonces se prueban las instancias que haya, empezando por las que parecen más cercanas <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="pp. 9-10" />.
+
+Con la dirección en la mano, el cliente le pregunta a esa máquina por la interfaz, y ella la busca en la lista de lo que ofrece:
+
+<Codigo ejemplo="llamadas-remotas/protocolo" archivo="servidor.py" region="enlace" />
+
+La respuesta son dos números. El índice es la fila de la lista, y ahorra buscar por el nombre en cada llamada. El identificador es el que tenía esa fila en ese momento, y sale de un contador que al arrancar se pone con la hora del reloj, de manera que nunca se repite, ni siquiera después de apagar la máquina <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 10" />. El cabo se guarda los dos, y los pone en todos los paquetes. De momento el identificador parece de adorno, y dentro de dos apartados va a evitar que Bea pague dos veces.
+
+Fíjate en lo que `importa` no hace. No apunta en ningún sitio que alguien ha preguntado. Un servidor puede tener cientos de clientes y no saber que existen hasta que llaman, y si uno se apaga no deja nada que limpiar <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 12" />.
+
+## La respuesta ya dice que llegó
+
+<Desarrolla tema="dos-paquetes-por-llamada" />
+
+Un paquete se puede perder. Quien lo manda tiene que repetirlo hasta que sepa que ha llegado, y lo primero que se ocurre es contestar «recibido» a cada uno.
+
+<Predice id="paquetes-de-tres-compras" pregunta="Un cliente compra tres entradas seguidas y no se pierde nada. ¿Cuántos paquetes cruzan la red en total?" ejemplo="llamadas-remotas/protocolo" paso="seguidas">
+  <Opcion>Doce. En cada compra van la llamada, su «recibido», el resultado y su «recibido»</Opcion>
+  <Opcion salida="8 paquetes. Entradas vendidas: ana bea caro">Ocho</Opcion>
+  <Opcion>Seis, dos por compra</Opcion>
+  <Respuesta>
+  Seis son de las compras y los otros dos llegan al final. Nadie confirma el resultado de Caro, así que el servidor lo repite a los 150 milisegundos y esta vez pide que le contesten.
+  </Respuesta>
+</Predice>
+
+<Secuencia id="sec-tres-compras-seguidas" />
+
+Si llega un resultado, la llamada llegó. Y si llega otra llamada del mismo proceso, ya tenía el resultado anterior, porque mientras lo espera no puede llamar. Con llamadas cortas y seguidas salen exactamente dos paquetes por llamada, uno en cada dirección <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 14" />.
+
+Si entre una y otra pasa más tiempo, hay que gastar dos paquetes más, la repetición y su acuse. Aquí Bea compra un segundo después que Ana:
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="despacio" />
+
+Ana tiene su butaca en el milisegundo 2, igual que antes, porque los paquetes de más van cuando ella ya se ha ido. Repetir y pedir acuse son la misma cosa, y en el cliente es esta función, que se ejecuta cuando pasa un rato sin noticias:
+
+<Codigo ejemplo="llamadas-remotas/protocolo" archivo="cliente.py" region="vence" />
+
+Se podía haber usado un protocolo que ya existía, de los que mandan una fila de bytes en orden, como TCP. Birrell y Nelson lo habían probado, y calculaban que con uno hecho a propósito se podía ir diez veces más deprisa <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 13" />. Los otros están pensados para mandar archivos, y pueden gastar tiempo en ponerse de acuerdo al principio porque después van a mandar mucho. Una compra cabe en un paquete.
+
+Hasta aquí la red era de mentira, un programa que decide qué se pierde y cuándo suena cada alarma. El cliente y el servidor no lo notan, y funcionan igual en dos procesos con sockets de UDP. Son los dos paquetes de la lámina:
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="de-verdad" />
+
+## El mismo número, la misma compra
+
+<Desarrolla tema="descartar-duplicados" />
+
+Ahora se pierde un resultado. El cliente no sabe si lo que ha faltado es la ida o la vuelta, y repite la llamada. A él le da igual. A Bea le puede salir cara:
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="se-pierde-el-resultado" />
+
+La entrada de Bea se vendió en el milisegundo 3. En el 103 no se ha vendido nada, el servidor ha buscado el resultado que tenía guardado y lo ha vuelto a mandar. Lo reconoce por el número:
+
+<Codigo ejemplo="llamadas-remotas/protocolo" archivo="servidor.py" region="recibe" />
+
+Hay una fila por cada proceso que llama, con el número de su última llamada, y con ese basta, porque un proceso no hace otra hasta que acaba la anterior y los números solo crecen <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="pp. 14-15" />.
+
+<Predice id="sin-la-tabla" pregunta="Le quitamos esa tabla al servidor y se pierde el mismo paquete. ¿Qué butaca le toca a Caro, que compra detrás de Bea?" ejemplo="llamadas-remotas/protocolo" paso="sin-tabla">
+  <Opcion>La 3, como antes</Opcion>
+  <Opcion salida="caro tiene la butaca 4">La 4</Opcion>
+  <Opcion>Ninguna. El servidor da un error al ver a Bea dos veces</Opcion>
+  <Respuesta>
+  Bea ha comprado la 2 y la 3, y cree que solo tiene la 3. No ha habido ningún error, y nadie se va a dar cuenta hasta que mire la cuenta del banco.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="sin-tabla" />
+
+Que los números crezcan deja de ser verdad si una máquina se apaga, porque al volver no se acuerda de nada. Hay dos casos, y cada uno tiene su arreglo.
+
+Si se apaga el cliente, empieza a contar otra vez desde el 1, y como el servidor tiene apuntado un 3, todo lo que mande le parecerá viejo:
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="sin-conversacion" />
+
+Dani no consigue comprar y no hay nada roto. Para eso está el identificador de conversación, un número sacado del reloj que cambia cada vez que la máquina arranca. Se mira antes que el de llamada, y así la primera después de un arranque es más nueva que todas las de antes <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 15" />.
+
+Si se apaga el servidor, lo que se pierde es la tabla:
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="cae-el-servidor" />
+
+La compra de Bea estaba hecha, y el servidor que ha vuelto no lo sabe. Si la aceptara le vendería otra. La rechaza porque el paquete trae el identificador que tenía la fila antes del apagón, y al arrancar otra vez el contador se ha puesto con una hora posterior. Ahí es donde hacía falta. Sin esa comprobación, el mismo caso acaba con dos entradas para Bea.
+
+Para ver qué se puede prometer con todo esto, hemos probado todo lo que les puede pasar a los siete primeros paquetes de dos compras. Cada paquete puede llegar, perderse o llegar dos veces, y además el servidor se puede apagar en cinco momentos distintos:
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="todas" />
+
+En el primer bloque, si hay respuesta, la función se ha ejecutado una vez. Si no la hay se ha ejecutado una o ninguna, y no se dice cuál. Es palabra por palabra lo que prometen Birrell y Nelson <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 13" />. Se suele abreviar en «exactamente una vez», y al abreviar se pierde la mitad que importa.
+
+En los otros dos bloques falta una pieza, y hay compras que contestan bien y se han hecho varias veces. Sin la tabla, una llega a hacerse ocho.
+
+## Una conexión que nadie abre
+
+<Desarrolla tema="conexiones-implicitas" />
+
+TCP gasta una ida y vuelta en abrir la conexión antes de mandar nada, como se ve en <C id="pila-de-red" />. Aquí no ha hecho falta. Birrell y Nelson entienden una conexión como lo que un servidor sabe de un cliente, y eso es la fila de la tabla. La primera llamada la crea, las siguientes la van cambiando y nadie tiene que despedirse <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 15" />.
+
+Mientras no hay ninguna llamada en marcha, al servidor le queda un número por cliente. El cliente no guarda nada de cada servidor, porque le basta un contador para toda la máquina, y no importa que en cada uno se salte números si lo único que se pide es que crezcan. Tampoco hay paquetes para comprobar que la conexión sigue viva.
+
+La fila no dura para siempre. Si pasan unos cinco minutos sin saber de un cliente, el servidor la borra sin decir nada. La siguiente llamada creará otra, y el cliente ni se entera.
+
+Borrarla demasiado pronto sería un error. Imagina una repetición de la compra de Bea que se ha quedado atascada en algún sitio de la red. Si aparece cuando su fila ya no existe, parecerá la primera llamada de un cliente nuevo, y se ejecutará. Los cinco minutos son una apuesta, la de que ningún paquete tarda tanto en llegar. Es la misma cuenta que tendremos que hacer al final del capítulo con los identificadores de las compras.
+
+## Cómo saber que sigue ahí
+
+<Desarrolla tema="llamadas-largas-y-sondeos" />
+
+Una función corriente puede tardar una hora, y a nadie le extraña. Birrell y Nelson quisieron que una remota también pudiera, y no pusieron ningún plazo <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 6" />. Falta entonces una manera de distinguir al que trabaja del que se ha apagado, y la que encontraron es que el cliente pregunte de vez en cuando:
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="larga" />
+
+A los 100 milisegundos repite la llamada. El servidor ya la tiene y está en ello, y contesta con un acuse. A partir de ahí el cliente manda sondeos, unos paquetes que solo preguntan si sigue ahí, y cada vez espera el doble que la anterior, porque preguntar cada pocos milisegundos durante media hora sería un gasto absurdo para los dos. Así sale en una llamada de media hora:
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="sondeos" />
+
+En la de Xerox también se iban espaciando, y al cabo de unos diez minutos iba uno cada cinco <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 16" />.
+
+<Predice id="se-apaga-en-el-doce" pregunta="En esa misma llamada, el servidor se apaga en el minuto 12. ¿Cuándo se entera el cliente?" ejemplo="llamadas-remotas/protocolo" paso="sondeos-apagado">
+  <Opcion>En el minuto 12</Opcion>
+  <Opcion salida="a los 13 min 44,820 s, no contesta">Casi dos minutos después</Opcion>
+  <Opcion>A los 30 minutos, cuando debía llegar el resultado</Opcion>
+  <Respuesta>
+  Una máquina que se apaga no avisa. El cliente lo descubre en el sondeo siguiente, el del minuto 13 y 44 segundos, y todavía lo repite unas cuantas veces antes de creérselo. Si se hubiera apagado justo después de un sondeo habrían sido cinco minutos. Quien ya lleva doce esperando no lo nota mucho.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="sondeos-apagado" />
+
+Un sondeo contestado dice poco. Lo contesta la pieza que lleva los paquetes, y mientras tanto la función puede estar dando vueltas en un bucle que no acaba. El cliente seguiría esperando, contento, igual que esperaría a una función suya con el mismo fallo <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 16" />.
+
+En gRPC se hace de otra manera. Quien llama dice cuánto está dispuesto a esperar, y si se pasa ese plazo la llamada se da por fallida <F id="grpc-2026-conceptos" en="«Deadlines/Timeouts»" />. Es más fácil de entender, y hay que acertar con el número. En la última de las cinco compras del principio, el servidor estaba perfectamente y el cliente se rindió a las tres décimas. En <C id="resiliencia-entre-servicios" /> se ve cómo elegirlo.
+
+## Empleados esperando en la puerta
+
+<Desarrolla tema="procesos-en-reserva" />
+
+Alguien tiene que atender cada llamada, y lo más limpio es un proceso para cada una. En su sistema crear un proceso era barato, lo que diez llamadas a función, y aun así se notaba. Así que cada máquina tenía una reserva de procesos ya creados que no hacían nada. Cuando llega un paquete se despierta a uno, y al terminar vuelve a la reserva en lugar de morirse. Si después de un rato de mucho trabajo sobran, se van quitando <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 19" />.
+
+Queda el precio de pasar de un proceso a otro. El que llama se para y deja sitio a otro, y en el servidor hay que dar paso al que atiende, así que por poco que se haga son dos cambios por llamada, uno en cada máquina. Ellos tenían cuatro, porque los paquetes los recogía el programa que atiende a la tarjeta de red, y ese despertaba al proceso que los esperaba <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 20" />.
+
+Linux lleva la cuenta de los cambios de cada proceso, así que se puede ver. Dos procesos se llaman 5000 veces. Primero cada uno espera su propio paquete, y después hay en cada lado un hilo que los recibe todos y avisa a quien toca:
+
+<Codigo ejemplo="llamadas-remotas/cambios" archivo="cambios.c" region="repartidor" />
+
+<Salida ejemplo="llamadas-remotas/cambios" paso="contar" />
+
+Si sobran unas décimas son de otros programas de la máquina, que también quieren su turno. Poner a alguien a repartir hace el programa más ordenado y duplica los cambios.
+
+Con todo este cuidado, una llamada sin argumentos entre dos máquinas tardaba 1097 microsegundos, y solo 131 los pasaba en el cable. La misma llamada dentro de una máquina tardaba 9 <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 22" />. Son más de cien veces de diferencia, y es la primera cosa que un cabo no puede disimular.
+
+## Una dirección no dice nada en otra máquina
+
+<Desarrolla tema="punteros-que-no-cruzan" />
+
+La segunda es la memoria. Un <T id="puntero">puntero</T> es un número y se puede mandar como cualquier otro. Este programa le pasa a otro proceso la dirección de una butaca:
+
+<Codigo ejemplo="llamadas-remotas/punteros" archivo="puntero.c" region="puntero" />
+
+<Salida ejemplo="llamadas-remotas/punteros" paso="puntero" />
+
+El número llega entero y no sirve de nada. Cada proceso tiene su propio <T id="espacio-de-direcciones">espacio de direcciones</T>, y en el del segundo no hay nada en ese sitio. Ni siquiera ha hecho falta salir de la máquina.
+
+Lo que sí se puede mandar es lo que hay en la dirección, y es lo que hacen los cabos. Una copia a la ida y otra a la vuelta. Este cabo sirve para cualquier función de Python:
+
+<Codigo ejemplo="llamadas-remotas/punteros" archivo="copias.py" region="lejos" />
+
+Vamos a llamar a estas tres, primero de cerca y después a través de él:
+
+<Codigo ejemplo="llamadas-remotas/punteros" archivo="copias.py" region="funciones" />
+
+<Codigo ejemplo="llamadas-remotas/punteros" archivo="copias.py" region="usuario" />
+
+<Predice id="ordenar-desde-lejos" pregunta="`butacas` empieza siendo `[12, 3, 7]` y `ordena` la ordena sin devolver nada. ¿Cómo queda la de quien llama desde lejos?" ejemplo="llamadas-remotas/punteros" paso="copias">
+  <Opcion>Ordenada, igual que de cerca</Opcion>
+  <Opcion salida="después de ordenar: [12, 3, 7]">Como estaba</Opcion>
+  <Opcion>No llega a quedar de ninguna manera, porque el cabo da un error</Opcion>
+  <Respuesta>
+  Al otro lado se ha ordenado una copia, y se ha tirado al acabar. La función hizo su trabajo, el cabo hizo el suyo y el programa sigue adelante con una lista desordenada.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="llamadas-remotas/punteros" paso="copias" />
+
+Las otras dos también cambian. De cerca, la lista guardada era la misma, y lo que se le añade después aparece en los dos sitios. De lejos son dos listas que se parecían al principio.
+
+Se podría fingir que las dos máquinas comparten la memoria. Birrell y Nelson lo pensaron y lo dejaron, porque con su red una ida y vuelta costaba por lo menos 120 microsegundos de media, y cualquier lectura podía necesitar una <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 6" />. Prefirieron que una interfaz remota no admitiera direcciones, y Lupine lo comprobaba al generar los cabos <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 8" />.
+
+Jim Waldo y tres compañeros de Sun lo miraron otra vez en 1994, y su conclusión es que no hay término medio. O el sistema controla todos los accesos a memoria, o quien programa sabe que los hay de dos clases. Lo peligroso es decirle que son iguales cuando no lo son, porque usará una dirección donde no debe y creerá que ha hecho lo de siempre <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="§4.2, pp. 6-7" />.
+
+## Lo que se nota aunque se tape
+
+<Desarrolla tema="local-no-es-remoto" />
+
+El artículo de Waldo va contra una idea que entonces se vendía mucho. Se escribe el programa con sus objetos, y ya se decidirá después cuáles van en cada máquina. Según ellos sale mal por cuatro cosas, que son el tiempo, la memoria, los fallos y la concurrencia <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="§4, pp. 4-5" />.
+
+La del tiempo es la más vistosa. Calculaban que una llamada remota costaba entre diez mil y cien mil veces más que una local, y que con los años no iba a mejorar, porque los procesadores corren cada vez más y las redes no tanto <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="§4.1, p. 5" />. Un programa que no lo tenga en cuenta puede dar siempre el resultado correcto y tardar tanto que no sirva para nada. Esta es la cartelera del cine:
+
+<Codigo ejemplo="llamadas-remotas/protocolo" archivo="charla.py" region="interfaz" />
+
+Hay dos maneras de pintarla en la pantalla:
+
+<Codigo ejemplo="llamadas-remotas/protocolo" archivo="charla.py" region="dos" />
+
+<Predice id="pintar-la-cartelera" pregunta="Hay 30 películas, y entre ir y volver un paquete tarda 40 milisegundos. ¿Cuánto tarda la primera?" ejemplo="llamadas-remotas/protocolo" paso="charla">
+  <Opcion>40 milisegundos</Opcion>
+  <Opcion>Algo más de un segundo</Opcion>
+  <Opcion salida="61 llamadas,  2440 ms">Casi dos segundos y medio</Opcion>
+  <Respuesta>
+  Hace una llamada para saber cuántas hay, y otras dos por película, la hora y el título. Son 61 viajes. La otra trae lo mismo en uno.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="charla" />
+
+La primera es la que escribiría cualquiera si los datos estuvieran al lado. Ningún cabo la arregla, porque el problema está en la interfaz, que obliga a preguntar muchas veces por cosas pequeñas. Una interfaz remota se diseña al revés, pensando qué va a necesitar quien llama y dándoselo de una vez.
+
+De la concurrencia dicen algo parecido. Una función que se llama desde varias máquinas recibe llamadas a la vez, en un orden que no controla nadie, y no hay un sistema operativo común que las ponga en fila <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="§4.3, pp. 8-9" />.
+
+El tiempo y la memoria quizá se pudieran tapar algún día. Con los fallos no les parece posible ni en teoría <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="§4.3, p. 7" />.
+
+## Falla una parte y las demás siguen
+
+<Desarrolla tema="fallo-parcial" />
+
+Dentro de un programa los fallos son de todo o nada. Si el proceso muere, se mueren la función y quien la llamó, y no queda nadie para preguntarse qué ha pasado. Entre dos máquinas puede caer una y seguir la otra. Es un <Define id="fallo-parcial">fallo parcial</Define>, y lo malo es que nadie tiene a la vista las dos. Un cable cortado y una máquina apagada se ven igual desde el otro lado <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="§4.3, p. 7" />.
+
+TCP no quita el problema. La norma del protocolo de Sun lo dice sin rodeos. Con UDP y repeticiones, si hay respuesta la función se ha ejecutado al menos una vez. Con TCP, si la hay, se ha ejecutado exactamente una. Y si no la hay, con ninguno de los dos se puede suponer nada <F id="thurlow-2009-rfc5531-onc-rpc" en="§5" />. En gRPC avisan de lo mismo. El servidor puede acabar una llamada convencido de que ha ido bien, y el cliente darla por fallida porque la respuesta llegó tarde <F id="grpc-2026-conceptos" en="«RPC termination»" />.
+
+Waldo pone de ejemplo un programa que mete trabajos en una cola remota. De vez en cuando se cae, porque vence el plazo. El autor lo cambia para que insista hasta que le digan que sí, y se queda tan contento. Después descubre que algunos trabajos se hacen dos, tres y cuatro veces, y llama enfadado a quien le vendió la cola para que quite los repetidos. No se puede. Dos trabajos iguales pueden ser el mismo o ser dos, y la cola no tiene cómo saberlo. Haría falta que cada petición llevara un identificador, y como la interfaz es la misma para todos los fabricantes nadie puede añadirle un sitio donde ponerlo <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="§5, p. 9" />.
+
+NFS enseña qué ocurre cuando la interfaz se deja como estaba. Las funciones de abrir, leer y escribir archivos se pensaron para un disco que está dentro del ordenador, y un día empezaron a ir por la red. El administrador puede elegir entre dos males. En uno, si el servidor no contesta, la lectura da un error, y los programas que nunca habían visto un error ahí estropean sus archivos. En el otro el programa se queda parado hasta que el servidor vuelva, y cuando cae uno se congelan máquinas que no parecían tener nada que ver. En 1994 casi todo el mundo elegía el segundo <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="§6, p. 10" />.
+
+Una función remota tiene tres finales, el resultado, un error y «no lo sé». Quien diseña la interfaz tiene que pensar en el tercero y dar alguna salida, por ejemplo poder preguntar después o poder repetir. Hasta dónde se puede llegar con máquinas que callan se ve en <C id="limites-de-lo-distribuido" />.
+
+## Quien sabe si ha llegado bien es quien lo va a usar
+
+<Desarrolla tema="extremo-a-extremo" />
+
+Cambiamos las entradas por archivos. Cuarenta, de 300 000 bytes cada uno, tienen que cruzar tres máquinas que se los van pasando a trozos. Cada trozo lleva una suma de comprobación, y si al llegar no cuadra, la máquina se queja. La de en medio tiene una avería. Mientras copia los datos de un sitio a otro de su memoria, más o menos una vez cada millón de bytes cambia dos de orden:
+
+<Codigo ejemplo="llamadas-remotas/archivo" archivo="archivo.py" region="pasarela" />
+
+<Predice id="las-sumas-de-cada-tramo" pregunta="¿Qué dicen las sumas de comprobación?" ejemplo="llamadas-remotas/archivo" paso="archivo">
+  <Opcion>Descubren el primer cambio y se para la copia</Opcion>
+  <Opcion>Descubren casi todos, y alguno se cuela</Opcion>
+  <Opcion salida="40 archivos copiados, 11 estropeados, ningún aviso">Que todo está bien</Opcion>
+  <Respuesta>
+  Cada suma se comprueba al entrar en la máquina, y al salir se calcula otra con lo que haya. La nueva está perfecta, y es la suma de unos datos estropeados.
+  </Respuesta>
+</Predice>
+
+No es un caso inventado. Pasó en el MIT, con una avería como esa y con esa frecuencia. Los programadores sabían que la red llevaba sumas y se fiaban de ella. Por aquella máquina pasaron muchas veces los archivos fuente de un sistema operativo, y algunos acabaron mal. Sus dueños tuvieron que arreglarlos a mano, comparándolos con listados viejos <F id="16_pap_1984_saltzer_reed_clark_end_to_end_arguments_system_design" en="pp. 3-4" />.
+
+Lo cuentan Jerome Saltzer, David Reed y David Clark, y sacan de ahí una regla. Hay garantías que solo pueden dar los programas de los extremos, porque son los que saben qué significa que haya ido bien. Es el <Define id="argumento-extremo-a-extremo">argumento de extremo a extremo</Define> <F id="16_pap_1984_saltzer_reed_clark_end_to_end_arguments_system_design" en="p. 2" />. Aquí basta con comparar el archivo que salió con el que ha llegado:
+
+<Codigo ejemplo="llamadas-remotas/archivo" archivo="archivo.py" region="copia" />
+
+<Salida ejemplo="llamadas-remotas/archivo" paso="archivo" />
+
+Ha habido que repetir once copias, y ninguna ha llegado mal. Con esa comparación, además, da igual dónde estuviera la avería. El disco puede leer mal, un programa puede tener un fallo al copiar, la memoria puede cambiar un bit, la red puede perder un paquete y una máquina se puede apagar a medias. Una red perfecta quita uno de esos cinco peligros, y por los otros cuatro hay que comprobar igualmente <F id="16_pap_1984_saltzer_reed_clark_end_to_end_arguments_system_design" en="pp. 2-3" />.
+
+Con los acuses pasa lo mismo. ARPANET avisaba de que un mensaje había llegado a la otra máquina, y a los programas les servía de poco. Lo que quieren saber es si se ha hecho lo que pedían, y eso solo lo puede decir quien lo hace <F id="16_pap_1984_saltzer_reed_clark_end_to_end_arguments_system_design" en="p. 5" />. Por eso en una llamada remota el buen acuse es el resultado.
+
+## Para qué arreglar nada por el camino
+
+<Desarrolla tema="fiabilidad-por-rendimiento" />
+
+Si al final hay que comprobar de todas maneras, se podría pensar que las capas de abajo no tienen que hacer nada. Vamos a probarlo con una red que pierde un paquete de cada cien. En una columna solo se mira al final, y si falta algo se manda otra vez el archivo entero. En la última se repite cada paquete que falte:
+
+<Salida ejemplo="llamadas-remotas/archivo" paso="extremos" />
+
+Los archivos pequeños salen igual. Con 300 paquetes ya se manda veinte veces más de lo que hace falta. Con 2000, que son menos de tres megabytes, harían falta un billón de paquetes de media, y por eso esa fila no la hemos ejecutado. La columna de en medio sale de esta cuenta:
+
+<Ecuacion id="ec-comprobar-solo-al-final" />
+
+Así que conviene que la red arregle parte de lo que se pierde. Lo hace por ir más deprisa, y cambia lo que se le pide. Le basta con perder tan poco que casi nunca haya que repetir el archivo. Mejorarla a partir de ahí es tirar el dinero, porque la comprobación del final va a seguir estando <F id="16_pap_1984_saltzer_reed_clark_end_to_end_arguments_system_design" en="p. 4" />.
+
+Es lo que hace TCP con los paquetes perdidos. Quita casi todos los fallos y deja que el programa se ocupe de los que quedan.
+
+## Un servidor que no recuerda por dónde ibas
+
+<Desarrolla tema="rest-sin-estado" />
+
+Birrell y Nelson dejaron muy poco en el servidor, un número por cliente. Roy Fielding propone en su tesis, del año 2000, no dejar ni eso. Estaba explicando por qué funciona la web, y lo hizo poniendo restricciones una detrás de otra y mirando qué se gana y qué se pierde con cada una. A la lista entera la llamó <Define id="rest">REST</Define>.
+
+Una de las primeras es que cada petición lleve todo lo que hace falta para entenderla, y que el servidor no tenga que acordarse de las anteriores <F id="16_pap_2000_fielding_architectural_styles_network_software_rest_thesis" en="§5.1.3, pp. 96-97" />. Vamos a ver qué pasa si no se cumple. En esta versión del cine las butacas que vas eligiendo se guardan en el servidor:
+
+<Codigo ejemplo="llamadas-remotas/rest" archivo="cine.py" region="con" />
+
+Hay tanta gente que ponemos dos servidores iguales, y delante un programa que manda una petición a cada uno por turnos.
+
+<Predice id="tres-butacas-dos-servidores" pregunta="Ana elige las butacas 3, 4 y 5 en tres peticiones, y después pide el total dos veces. ¿Qué le dicen?" ejemplo="llamadas-remotas/rest" paso="con">
+  <Opcion>21 euros las dos veces</Opcion>
+  <Opcion salida='{"elegidas": ["4"], "euros": 7}'>7 euros la primera y 14 la segunda</Opcion>
+  <Opcion>Un error, porque el segundo servidor no la conoce</Opcion>
+  <Respuesta>
+  Cada servidor se acuerda de la parte que le tocó. Los dos hacen bien sus cuentas, y si Ana recarga la página el precio cambia.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="llamadas-remotas/rest" paso="con" />
+
+Se puede arreglar mandando a Ana siempre al mismo, y entonces lo perderá todo si ese se apaga. En la otra versión el servidor no tiene nada que perder, porque las butacas elegidas las lleva el navegador y van en cada petición:
+
+<Codigo ejemplo="llamadas-remotas/rest" archivo="cine.py" region="sin" />
+
+<Salida ejemplo="llamadas-remotas/rest" paso="sin" />
+
+Cualquiera de los dos puede contestar, y se puede apagar uno a mitad de la compra. Fielding apunta tres ventajas. Mirando una petición suelta se sabe qué pide, es más fácil recuperarse de un fallo parcial, y el servidor no gasta memoria en cada cliente que se ha quedado a medias. También dice lo que cuesta. Se repiten datos en todas las peticiones, y el servidor manda menos, porque depende de que el cliente lleve bien las cuentas <F id="16_pap_2000_fielding_architectural_styles_network_software_rest_thesis" en="§5.1.3, p. 97" />.
+
+Que no tenga estado no quiere decir que no guarde nada. Las entradas vendidas están en una base de datos, y ahí tienen que estar. Lo que no guarda es por dónde iba su conversación con Ana.
+
+## Cualquiera se puede poner en medio
+
+<Desarrolla tema="interfaz-uniforme" />
+
+El programa que reparte no sabe que detrás hay un cine. Y todavía puede hacer algo más útil:
+
+<Codigo ejemplo="llamadas-remotas/rest" archivo="intermediario.py" region="atiende" />
+
+<Predice id="cinco-veces-el-cartel" pregunta="Cinco personas piden el cartel, y la respuesta lleva `Cache-Control: public, max-age=60`. ¿Cuántas peticiones llegan a los servidores del cine?" ejemplo="llamadas-remotas/rest" paso="cartel">
+  <Opcion>Cinco, tres a uno y dos al otro</Opcion>
+  <Opcion>Dos, una a cada uno</Opcion>
+  <Opcion salida="A /cartel">Una</Opcion>
+  <Respuesta>
+  La respuesta dice que la puede guardar cualquiera y durante un minuto. El intermediario la guarda y contesta él a los otros cuatro. Ni el cine ni quien pregunta han tenido que hacer nada.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="llamadas-remotas/rest" paso="cartel" />
+
+Con nuestros paquetes de 31 bytes esto no se puede hacer. Quien los vea pasar no sabe si el procedimiento 0 vende una entrada o pregunta la hora, así que no puede arriesgarse a guardar la respuesta y dársela a otro. En la web lo sabe, porque todos hablan igual. Fielding pide cuatro cosas para eso <F id="16_pap_2000_fielding_architectural_styles_network_software_rest_thesis" en="§5.1.5, pp. 99-100" />:
+
+- Que cada cosa tenga un nombre. `/cartel` es el cartel, lo pida quien lo pida.
+- Que lo que se mande y se reciba sean representaciones de esa cosa, y no la cosa. El cartel puede estar en una base de datos y viajar en JSON.
+- Que cada mensaje se explique solo. Dice qué se quiere hacer, en qué formato va y si se puede guardar.
+- Que lo que se puede hacer a continuación venga en la respuesta, en forma de enlaces. Así funciona una página web. Un servicio que solo devuelve datos no la cumple.
+
+Con las cuatro, y con que nadie necesite ver más allá de la máquina con la que habla, se pueden poner en medio cachés, repartidores y cortafuegos sin avisar a nadie <F id="16_pap_2000_fielding_architectural_styles_network_software_rest_thesis" en="§5.1.6, pp. 100-101" />.
+
+Tampoco esto es gratis. Un formato que vale para todo ocupa más que uno hecho a medida, cada máquina que se pone en medio añade su retraso, y una respuesta guardada puede estar vieja. Durante un minuto, el cine no puede cambiar el cartel para quien pase por ese intermediario.
+
+Se llama REST a casi cualquier cosa que mande JSON por HTTP. La primera versión del cine manda JSON por HTTP, y no cumple ni la primera restricción que hemos visto.
+
+## Ponerle nombre a la compra
+
+<Desarrolla tema="reintentar-sin-duplicar" />
+
+Volvemos a las cinco compras. La tabla de los números de llamada las habría salvado mientras el cliente insistiera con la misma. Si Ana se cansa y pulsa otra vez el botón, o si su programa se cierra y lo vuelve a abrir, es otra llamada con otro número. Por debajo nadie puede saber que era la misma compra. Es otra vez el argumento de extremo a extremo, y Saltzer y sus compañeros ponen un ejemplo casi igual, el de una persona que ve que no le contestan y empieza otra sesión <F id="16_pap_1984_saltzer_reed_clark_end_to_end_arguments_system_design" en="p. 6" />.
+
+Hay peticiones que se pueden repetir sin pensarlo. Dejar un saldo en 100 euros da lo mismo una vez que diez, y borrar una entrada también. Son <Define id="operacion-idempotente">operaciones idempotentes</Define>. En HTTP lo son por norma `PUT` y `DELETE`, y un cliente puede repetirlas por su cuenta si se corta la conexión <F id="fielding-2022-rfc9110-http-semantics" en="§9.2.2" />. Sumar diez euros no lo es, ni comprar una entrada.
+
+Una compra se puede volver idempotente. En Amazon lo hacen con un identificador que pone el cliente, uno nuevo para cada compra y el mismo en todos sus intentos <F id="16_gui_2020_aws_builders_library_making_retries_safe_idempotent_apis" en="p. 4" />. No vale mirar si dos peticiones piden lo mismo. Quien pide dos máquinas iguales puede querer dos, y con las entradas pasa a diario <F id="16_gui_2020_aws_builders_library_making_retries_safe_idempotent_apis" en="p. 3" />.
+
+El servidor tiene que hacer dos cosas, vender y apuntar el identificador. Vamos a probar a hacerlas en dos <C id="transacciones">transacciones</C>, una detrás de otra. El servidor se puede morir en cualquier paso, y el cliente insiste hasta que le contestan:
+
+<Codigo ejemplo="llamadas-remotas/compra" archivo="cortes.py" region="insiste" />
+
+<Predice id="vende-y-apunta" pregunta="El servidor vende la entrada y, justo después, apunta el identificador. ¿Qué es lo peor que puede pasar?" ejemplo="llamadas-remotas/compra" paso="cortes">
+  <Opcion>Nada, para eso está el identificador</Opcion>
+  <Opcion salida="muere en el paso 2: 2 vendidas, y contesta (2, 'ana', 'vendida')">Que se vendan dos</Opcion>
+  <Opcion>Que no se venda ninguna</Opcion>
+  <Respuesta>
+  Si se muere entre las dos cosas, la entrada está vendida y no ha quedado rastro de quién la pidió. Apuntando primero es peor. Al volver, el servidor ve el identificador, cree que la compra ya está hecha y no vende nada. En la salida se ve porque contesta `None`.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="llamadas-remotas/compra" paso="cortes" />
+
+En el último grupo las dos cosas van en la misma transacción. O están las dos o no está ninguna, y en los cuatro sitios en que se puede morir acaba bien. Amazon pide exactamente eso, que apuntar el identificador y todos los cambios sean una sola operación atómica <F id="16_gui_2020_aws_builders_library_making_retries_safe_idempotent_apis" en="p. 4" />:
+
+<Codigo ejemplo="llamadas-remotas/compra" archivo="tienda.py" region="compra" />
+
+Hay otros dos detalles en esa función. Cuando la petición está repetida devuelve la entrada, igual que la primera vez. Podría contestar «ya existe» y tampoco vendería dos, pero el cliente no sabría si es suya o si se la llevó otro. Con la misma respuesta ni se entera de que ha habido un reintento <F id="16_gui_2020_aws_builders_library_making_retries_safe_idempotent_apis" en="p. 5" />. Y si el identificador es el mismo y se pide otra cosa, da un error. Lo más seguro es suponer que quería otra cosa y decírselo, porque la alternativa es contestar a Bea con la entrada de Ana <F id="16_gui_2020_aws_builders_library_making_retries_safe_idempotent_apis" en="p. 9" />.
+
+## Un repetido que llega cuando ya no toca
+
+<Desarrolla tema="peticiones-tardias" />
+
+Ana compra, insiste porque no le contestan, y uno de esos paquetes se queda atascado en algún sitio. Mientras, le llega la respuesta, se arrepiente y devuelve la entrada. Entonces aparece el paquete:
+
+<Codigo ejemplo="llamadas-remotas/compra" archivo="tarde.py" region="historia" />
+
+<Salida ejemplo="llamadas-remotas/compra" paso="tarde" />
+
+El servidor contesta con la misma entrada y dice que está devuelta. Es lo que hace EC2, el servicio de Amazon que alquila máquinas. Si se repite la petición de una que ya se ha apagado para siempre, contesta con los datos de aquella y pone que está terminada. Crear otra sería una sorpresa, y dar un error, también <F id="16_gui_2020_aws_builders_library_making_retries_safe_idempotent_apis" en="pp. 7-8" />.
+
+Para eso tiene que acordarse. Si ya había olvidado el identificador, esto es lo que ocurre:
+
+<Salida ejemplo="llamadas-remotas/compra" paso="olvida" />
+
+Ana ha comprado sin querer, un rato después de devolverla. Prueba tú a cruzar repeticiones y devoluciones, con el identificador y sin él:
+
+<Instrumento id="ins-reintentar-con-identificador" escena="llega-tras-devolver" />
+
+Guardar los identificadores para siempre no es buena idea. Ocupan, y cuantos más haya más fácil es que uno se repita por casualidad. EC2 los guarda mientras existe la máquina y un tiempo más, el que haga falta para que cualquier repetición haya llegado o ya no valga <F id="16_gui_2020_aws_builders_library_making_retries_safe_idempotent_apis" en="p. 8" />. Es la misma apuesta que los cinco minutos de 1984, y cada servicio tiene que hacer la suya.
+
+Con el identificador puesto, repetimos las cinco compras del principio. Los fallos son los mismos, y ahora el cliente insiste con la misma petición y alguien vuelve a encender el servidor si se muere:
+
+<Salida ejemplo="llamadas-remotas/fallo" paso="insiste" />
+
+Sigue sin saber qué falló en cada una, y en las cinco tiene su respuesta y hay una sola entrada vendida.
+
+## Ejercicios
+
+<Ejercicio id="contar-paquetes" titulo="Contar paquetes" tipo="lapiz">
+
+Un cliente hace tres llamadas cortas con el protocolo del capítulo. Un paquete tarda 1 milisegundo en llegar. El cliente repite si pasa 100 milisegundos sin noticias, y el servidor, si pasa 150. En las repeticiones se pide acuse.
+
+¿Cuántos paquetes cruzan la red en cada caso?
+
+1. Las tres van seguidas y no se pierde nada.
+2. Entre una y otra pasa medio segundo y no se pierde nada.
+3. Van seguidas y se pierde el primer resultado de la segunda.
+4. Entre una y otra pasa medio segundo y se pierde el primer resultado de la primera.
+
+<Pista>
+
+Apunta de cada paquete quién lo manda, a qué hora y qué otro paquete confirma. Los que nadie confirma se repiten.
+
+</Pista>
+
+<Pista>
+
+En el cuarto caso, cuando el servidor contesta a la llamada repetida, ¿sabe ya que ese resultado ha llegado?
+
+</Pista>
+
+<Solucion>
+
+1. Ocho. Dos por llamada, y al final la repetición del último resultado y su acuse.
+2. Doce. A cada resultado le pasan los 150 milisegundos sin que llegue otra llamada, y cada uno se repite y se confirma.
+3. Diez. Los ocho de antes, la llamada repetida y el resultado repetido. El perdido ya estaba contado, porque también salió.
+4. Catorce. Los doce del segundo caso, la llamada que se repite en el milisegundo 100 y el resultado con que contesta el servidor. Ese resultado tampoco lo confirma nadie, así que a los 150 milisegundos de haber mandado el primero lo repite otra vez y pide acuse.
+
+El error más fácil es no contar los paquetes que se pierden. Han salido, han ocupado la red y alguien ha tenido que esperar por ellos.
+
+Las cuatro cuentas, hechas por el programa:
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="contar" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-conversacion" titulo="Encender y apagar al cliente" tipo="instrumento">
+
+Quita el identificador de conversación. Haz una compra o varias, apaga el cliente, vuelve a encenderlo y compra para Dani. Busca dos finales malos que sean distintos, uno en que Dani no consiga comprar y otro en que se vaya con la butaca de otra persona.
+
+<Instrumento id="ins-perder-paquetes-en-una-llamada" escena="sin-conversacion" />
+
+<Pista>
+
+Lo que cambia entre uno y otro es cuántas compras había hecho el cliente antes de apagarse, y cuánto ha tardado en volver.
+
+</Pista>
+
+<Solucion>
+
+Si antes de apagarse había hecho tres compras, el servidor tiene apuntado un 3. La de Dani lleva un 1, parece vieja y se tira. El cliente la repite hasta que se rinde.
+
+Si había hecho una sola, las dos llevan el número 1. El servidor cree que la de Dani es la de Ana repetida. Cuando el cliente vuelve antes de que el servidor haya tirado el resultado, se lo manda otra vez:
+
+<Salida ejemplo="llamadas-remotas/protocolo" paso="butaca-ajena" />
+
+Dani tiene la butaca 1, que es de Ana, y no se ha vendido ninguna entrada para él. Es peor que el primer final, porque nadie ve ningún error.
+
+Con el identificador de conversación, la llamada de Dani se compara como más nueva que cualquiera de las de antes, y las dos cosas dejan de pasar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ingresos-repetidos" titulo="Ingresos que no se repiten" tipo="codigo">
+
+Un banco recibe ingresos por una red que pierde peticiones y respuestas. Su autor ha leído el artículo de 1984 y guarda, de cada cliente, el identificador de la última petición:
+
+<Codigo ejemplo="llamadas-remotas/ingresos" archivo="cuentas.py" region="ultimo" />
+
+Lo ha probado así, y le ha ido bien mientras el cliente hacía los ingresos de uno en uno. En la aplicación del móvil se pueden mandar varios a la vez, y entonces no cuadra casi nunca. Averigua por qué y escribe otra clase con la misma función `ingresa`. Tiene que cuadrar en las mil pruebas, contestar lo mismo a una repetición que a la primera, y quejarse si un identificador ya usado viene con otra cantidad.
+
+<Codigo ejemplo="llamadas-remotas/ingresos" archivo="cuentas.py" region="prueba" />
+
+<Pista>
+
+¿Por qué bastaba con recordar la última? Busca la frase en el apartado de los duplicados. Una de las dos condiciones ya no se cumple.
+
+</Pista>
+
+<Solucion>
+
+Con la última bastaba porque un proceso no hacía otra llamada hasta terminar la anterior. Con tres ingresos a la vez, el 1 se queda sin respuesta, llega el 2 y ocupa su sitio, y cuando el 1 se repite ya no hay nada que lo recuerde.
+
+Hay que guardarlos todos, y con cada uno lo que pedía y lo que se contestó:
+
+<Codigo ejemplo="llamadas-remotas/ingresos" archivo="cuentas.py" region="todas" />
+
+<Salida ejemplo="llamadas-remotas/ingresos" paso="cuentas" />
+
+Guardar solo el identificador, sin la respuesta, también cuadra el saldo. Falla en lo otro. A la segunda no sabría qué contestar, y volver a calcular «tienes 7» daría el saldo de ahora y no el de entonces.
+
+En un banco de verdad el diccionario y el saldo estarían en la misma transacción, y habría que decidir cuándo se borran los viejos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="boton-de-pagar" titulo="El botón de pagar" tipo="diseno">
+
+Diseña el pago de una tienda en el móvil. El usuario va en el metro y la conexión se corta a menudo. Puede pulsar el botón dos veces, cerrar la aplicación a mitad, o abrir el mismo carrito en el ordenador. La tienda cobra llamando a un banco que no es suyo.
+
+Di cuándo se crea el identificador y dónde se guarda, qué apunta el servidor y en qué transacción, qué ve el usuario mientras no se sabe si ha pagado, y cuánto tiempo se recuerdan las cosas. ¿Qué haces si es el banco el que no contesta?
+
+<Pista>
+
+Si el identificador se crea al pulsar el botón, ¿qué pasa al pulsarlo dos veces? ¿Y si la aplicación se cierra antes de guardarlo?
+
+</Pista>
+
+<Solucion>
+
+El identificador tiene que ser el de la compra. Se crea al preparar el carrito para pagar, antes de que haya un botón que pulsar, y se guarda en el móvil y en el servidor. Así dos pulsaciones, una aplicación que se vuelve a abrir y el ordenador de casa mandan el mismo. Si se cambia algo del carrito se crea otro, y el de antes se anula.
+
+En la primera petición el servidor apunta en una transacción el identificador, lo que se compra, el importe y que el pago está **en marcha**. Eso va antes de llamar al banco. No puede meter la llamada al banco en la transacción, porque el banco es otra máquina y su parte no se deshace.
+
+Después llama al banco con un identificador suyo, sacado del de la compra, para poder repetir también esa llamada. Si contesta, apunta el resultado. Si no contesta, el pago sigue en marcha. No se puede dar por fallido, porque a lo mejor ha cobrado. Un proceso aparte repite la petición o le pregunta al banco por ese identificador hasta que haya una respuesta. Si el banco no admite identificadores ni deja preguntar, habrá que comparar las cuentas al final del día, y conviene saberlo antes de elegir banco.
+
+El usuario ve tres cosas distintas, pagado, no se ha podido pagar y lo estamos comprobando. En la tercera no hay botón de reintentar, y se le dice que no se le va a cobrar dos veces.
+
+El identificador se guarda por lo menos mientras se pueda devolver la compra, más el rato que pueda tardar una petición atascada.
+
+Hay otras respuestas buenas. Lo que no vale es enseñar «ha fallado, inténtalo de nuevo» cuando lo que se sabe es que no se sabe.
+
+</Solucion>
+
+</Ejercicio>

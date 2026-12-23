@@ -39,7 +39,8 @@ class Cliente:
         self.red.alarma(self, espera, self.vence)
 
     def recibe(self, paquete, de):
-        if paquete.numero != self.numero:
+        if (paquete.conversacion, paquete.numero) != (
+                self.pendiente.conversacion, self.numero):
             return  # es de una llamada que ya acabó
         if self.respuesta is not None and paquete.clase != Clase.RESULTADO:
             return

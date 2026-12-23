@@ -6,9 +6,7 @@ import subprocess
 import sys
 from time import sleep
 
-MOTIVOS = ("se pierde la petición", "muere antes de vender",
-           "muere después de vender", "se pierde la respuesta",
-           "va muy despacio")
+from motivos import MOTIVOS
 
 
 # region: compra

@@ -1,20 +1,32 @@
 {
   "id": "llamadas-remotas/fallo",
-  "huella": "b363f185ef9e4e4a3124b51c9ef1b0bdefc795af3b2cb33426b8151c83195296",
+  "huella": "55b87f9611c721701ec231cd5f4d9ac0364722c580f0184f8a77cbfcfce678f0",
   "huellas": {
-    "manifiesto": "091db202cd032d2edf7ecdab2282e764529f03529286a3a5aff912fe92544f15",
+    "manifiesto": "55f79c05404a2bbaa9509e6508983b719df51e2017d869a5261e9f7de4ecd8d3",
     "archivos": [
       {
+        "nombre": "motivos.py",
+        "huella": "296e7a95eca68c45ab912fdffe2af4ab49ce0eb96791bb53cea9141177c898d4"
+      },
+      {
         "nombre": "fallos.py",
-        "huella": "c62e7a554f08ba6d6925e8e4a8ac791269c5129cbe4d02c36b74c861444a155c"
+        "huella": "8d43af088f082a5446bd34f42f14fbb3a856ec9eef9e074839223e617c370c59"
       },
       {
         "nombre": "servidor.py",
         "huella": "29be1353f6ae5b966bd9032cade14f4c29388bddf4084e315e647ab123b2ca23"
+      },
+      {
+        "nombre": "insiste.py",
+        "huella": "9b63b0cc9540a098ec6163b731697d8400e9e875c207b57f43f37d83af1fda56"
+      },
+      {
+        "nombre": "con_nombre.py",
+        "huella": "ec0d92898bb6a1b800450b4ee66007cd9969fb3e73e231d5c7a3da8947e91387"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:48:07.572Z",
+  "ejecutado": "2026-12-23T06:06:12.962Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -35,6 +47,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "                         el cliente ve  vendidas   un rato después\nnada                     tuya                  1                 1\nse pierde la petición    no contesta           0                 0\nmuere antes de vender    no contesta           0                 0\nmuere después de vender  no contesta           1                 1\nse pierde la respuesta   no contesta           1                 1\nva muy despacio          no contesta           0                 1\n",
+      "errores": ""
+    },
+    {
+      "id": "insiste",
+      "orden": "rm -f ventas.db; python3 insiste.py; rm ventas.db",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         el cliente ve  vendidas\nse pierde la petición    tuya                  1\nmuere antes de vender    tuya                  1\nmuere después de vender  tuya                  1\nse pierde la respuesta   tuya                  1\nva muy despacio          tuya                  1\n",
       "errores": ""
     }
   ]

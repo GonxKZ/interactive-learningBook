@@ -2,8 +2,11 @@
   "id": "llamadas-remotas/fallo",
   "titulo": "El mismo silencio por cinco motivos",
   "archivos": [
+    "motivos.py",
     "fallos.py",
-    "servidor.py"
+    "servidor.py",
+    "insiste.py",
+    "con_nombre.py"
   ],
   "pasos": [
     {
@@ -25,6 +28,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "muere después de vender"
+        }
+      }
+    },
+    {
+      "id": "insiste",
+      "titulo": "Lo mismo, con identificador y repitiendo",
+      "orden": "rm -f ventas.db; python3 insiste.py; rm ventas.db",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "va muy despacio          tuya                  1"
         }
       }
     }

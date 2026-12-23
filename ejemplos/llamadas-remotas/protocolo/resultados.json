@@ -1,8 +1,8 @@
 {
   "id": "llamadas-remotas/protocolo",
-  "huella": "ef72d80ae682eced84764a08cee89ac72d9830ad611486bc4dc3e491259c240c",
+  "huella": "236a4c6621fc1ee447355192890feb5c986ce9ac24c92e1af32e223b1e05bf5e",
   "huellas": {
-    "manifiesto": "e1ac8060e6c3d5134f62b2b80571389883cca140c7257d393bd58e8e0033d266",
+    "manifiesto": "228851b246407b7ee758f10cbe4e0e19389c5f5733958109e486c4ea3cd9919d",
     "archivos": [
       {
         "nombre": "interfaz.py",
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "cliente.py",
-        "huella": "326e6adf49b5c07aa75dce63f6af435c6d425efef18efd307cbab3f26b39bcba"
+        "huella": "6bfe7e8697f944c3732fb4966d4a3b2cbe1422dc1476854c1a4d41fba62b242c"
       },
       {
         "nombre": "servidor.py",
@@ -34,11 +34,15 @@
       },
       {
         "nombre": "ver.py",
-        "huella": "519ac5957b2835221eb21869dc75776f654921dc9c4d9f882832fe87130a04ca"
+        "huella": "92e98f852b903c559835c71bf639244174dcc1996ac4ac759b4e2574c2e97372"
       },
       {
         "nombre": "todas.py",
         "huella": "a7f526dcb101de85ad06ac9a503e10a0691d23349c16fd6c7a4152c3cba38fd8"
+      },
+      {
+        "nombre": "contar.py",
+        "huella": "9ae16948734192d7d300e0b16829feccd5de17a4365aa0dc8cc5c9e6a6ae9d80"
       },
       {
         "nombre": "sondeos.py",
@@ -54,7 +58,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:48:17.005Z",
+  "ejecutado": "2026-12-23T06:10:03.371Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -150,6 +154,14 @@
       "errores": ""
     },
     {
+      "id": "butaca-ajena",
+      "orden": "python3 ver.py butaca-ajena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      0 ms  cliente → servidor  llamada 1\n      1 ms  servidor → cliente  resultado 1\n      2 ms  ana tiene la butaca 1\n     52 ms  el cliente se apaga y vuelve\n     52 ms  cliente → servidor  llamada 1\n     53 ms  servidor → cliente  resultado 1\n     54 ms  dani tiene la butaca 1\n4 paquetes. Entradas vendidas: ana\n",
+      "errores": ""
+    },
+    {
       "id": "todas",
       "orden": "python3 todas.py",
       "codigoDeSalida": 0,
@@ -187,6 +199,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "cliente 31 bytes\n    01 00 00 00 00 07 00 01 00 00 00 01\n    00 00 00 01 00 00 00 00 00 00 03 e8\n    00 00 00 03 61 6e 61\nservidor 28 bytes\n    02 00 00 00 00 07 00 01 00 00 00 01\n    00 00 00 01 00 00 00 00 00 00 03 e8\n    00 00 00 01\nbutaca 1\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "python3 contar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "seguidas                             8 paquetes\ncon medio segundo en medio          12 paquetes\nseguidas, se pierde el 4            10 paquetes\ncon medio segundo, se pierde el 2   14 paquetes\n",
       "errores": ""
     }
   ]

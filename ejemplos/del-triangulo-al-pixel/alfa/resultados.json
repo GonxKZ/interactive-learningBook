@@ -1,0 +1,67 @@
+{
+  "id": "del-triangulo-al-pixel/alfa",
+  "huella": "4fa3d71be235c9886e854e5cbdab7e0856f42ec807ac1fb25e3d593e0a214d69",
+  "huellas": {
+    "manifiesto": "c23231f3aee102e0b6ee2714438c363048c2f174deea787cf86da74b2dac74ca",
+    "archivos": [
+      {
+        "nombre": "borde.cpp",
+        "huella": "5532b2e87e6e21af5d58ed9da81bc1b25960ddb6705be8a2e56a282bc5f92883"
+      },
+      {
+        "nombre": "doce.py",
+        "huella": "4e404d5469bdef36fbec8965d94176aabe5ec9da4a80c3769073072b11057471"
+      },
+      {
+        "nombre": "cristales.cpp",
+        "huella": "cba42fdceed20bb04d6a9629b4665e2427acd12afb6e20cf1ddb6f5717e0579e"
+      },
+      {
+        "nombre": "octetos.c",
+        "huella": "629339877c6da4178ef55fb6e0cb697ddc9eef792ddb0c705836178ed2ae7104"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:48:41.222Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "borde",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror borde.cpp -o borde && ./borde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "directo           (255,   0,   0)  (191, 128, 128)  (255, 255, 255)\npremultiplicado   (255,   0,   0)  (255, 128, 128)  (255, 255, 255)\n",
+      "errores": ""
+    },
+    {
+      "id": "doce",
+      "orden": "python3 doce.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nada            A               B               A sobre B\n.........       AAAAAAAAA       bbbbbbbbb       AAAAAAAAA\n.........       AAAAAAAA.       .bbbbbbbb       AAAAAAAAb\n.........       AAAAAA...       ...bbbbbb       AAAAAAbbb\n.........       AAAA.....       .....bbbb       AAAA.bbbb\n.........       AA.......       .......bb       AA.....bb\n\nB sobre A       A dentro de B   B dentro de A   A fuera de B\nbbbbbbbbb       AAAAAAAAA       bbbbbbbbb       .........\nAbbbbbbbb       .AAAAAAA.       .bbbbbbb.       A........\nAAAbbbbbb       ...AAA...       ...bbb...       AAA......\nAAAA.bbbb       .........       .........       AAAA.....\nAA.....bb       .........       .........       AA.......\n\nB fuera de A    A encima de B   B encima de A   A o B\n.........       AAAAAAAAA       bbbbbbbbb       .........\n........b       .AAAAAAAb       Abbbbbbb.       A.......b\n......bbb       ...AAAbbb       AAAbbb...       AAA...bbb\n.....bbbb       .....bbbb       AAAA.....       AAAA.bbbb\n.......bb       .......bb       AA.......       AA.....bb\n\n",
+      "errores": ""
+    },
+    {
+      "id": "cristales",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cristales.cpp -o cristales && ./cristales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el rojo delante, pintado al final (194,  41, 102)\nel rojo delante, pintado antes    (102,  41, 194)\nlo mismo, y apuntando profundidad (255, 102, 102)\n\ncada píxel por su cuenta   rrrrrrrrrrrrrrrraaaaaaaaaaaaaaaa\nprimero el rojo entero     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  16 mal\nprimero el azul entero     rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr  16 mal\n",
+      "errores": ""
+    },
+    {
+      "id": "octetos",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Werror octetos.c -o octetos && ./octetos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de 65536 productos, 0 mal\ncon a * b >> 8, 47056 mal\nsumas que no caben en 8 bits: 0\nmedio rojo sobre blanco: (255, 127, 127, 255)\nnada sobre blanco: (255, 255, 255, 255)\n",
+      "errores": ""
+    }
+  ]
+}

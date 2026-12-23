@@ -1,0 +1,81 @@
+{
+  "id": "del-triangulo-al-pixel/cauce",
+  "huella": "78e2b4331e9a7819fa1a16f302a53aeea63b2dd8720fbabda28e922fa79a6757",
+  "huellas": {
+    "manifiesto": "180e106b2744a72a95989c71e88755d416a66e568f17f3d51e76f77e5cd41a6f",
+    "archivos": [
+      {
+        "nombre": "triangulo.hpp",
+        "huella": "1539b6c871ed530c7ee6d9bedf447da4dcead0ace427d5bc81d6d3b960351395"
+      },
+      {
+        "nombre": "raster.hpp",
+        "huella": "e3f53cd0268599d1d3792a72f8d1250fb1be99c45339d6576d1168cdba42f25c"
+      },
+      {
+        "nombre": "gl.hpp",
+        "huella": "14d109e7e1eaf26f31760e7e68bb0bd2bc82f9b9300f276d78d04dd379f39d13"
+      },
+      {
+        "nombre": "entorno.sh",
+        "huella": "144a6d6d054883e6d38bc66e54814080299ce11f4f8cc0e2d2fea5923d3039cf"
+      },
+      {
+        "nombre": "etapas.cpp",
+        "huella": "65aa537d80d889e43c99495e85653691c3cc19bb8c7a69e9ec74eb874d50de03"
+      },
+      {
+        "nombre": "gpu.cpp",
+        "huella": "0cf54323836c2a5383a0ba8f8e5a1275b2d6526948841301648ca5be303dc213"
+      },
+      {
+        "nombre": "juntos.cpp",
+        "huella": "bea3fded20560e225189fc4be322f92b6e059e576b7853cfb06982b32423a21e"
+      },
+      {
+        "nombre": "caras.cpp",
+        "huella": "9a0e6658e4108c0713d9a6bb6ed680c9e154e361e869573082f50bc6329d9973"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:49:40.813Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "etapas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror etapas.cpp -o etapas && ./etapas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vértice 0\n  propio     0.00   1.00   0.00\n  mundo      0.00   1.00  -1.00\n  cámara     0.00   1.00  -3.00\n  recorte    0.00   2.40   1.44   w = 3.00\n  dividido   0.00   0.80   0.48\n  pantalla   8.00  14.40   0.74\nvértice 1\n  propio    -1.00  -0.75   0.00\n  mundo     -0.62  -0.75  -0.22\n  cámara    -0.62  -0.75  -2.22\n  recorte   -1.49  -1.80   0.49   w = 2.22\n  dividido  -0.67  -0.81   0.22\n  pantalla   2.62   1.50   0.61\nvértice 2\n  propio     1.00  -0.75   0.00\n  mundo      0.62  -0.75  -1.78\n  cámara     0.62  -0.75  -3.78\n  recorte    1.49  -1.80   2.40   w = 3.78\n  dividido   0.39  -0.48   0.63\n  pantalla  11.15   4.19   0.82\n................................\n................................\n................................\n..............RRRR..............\n..............RRRR..............\n............RRRRRR..............\n............RRRRRRRR............\n............RRRRRRRR............\n..........VVVVRRRRAA............\n..........VVVVVVAAAA............\n........VVVVVVVVAAAAAA..........\n........VVVVVVVVAAAAAA..........\n......VVVVVVVVVVAA..............\n......VVVVVV....................\n................................\n................................\n48 píxeles\n",
+      "errores": ""
+    },
+    {
+      "id": "gpu",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror gpu.cpp -o gpu && ./gpu",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "OpenGL pinta 48 píxeles, y 0 no coinciden\nla mayor diferencia de color es de 1 entre 255\n",
+      "errores": ""
+    },
+    {
+      "id": "juntos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror juntos.cpp -o juntos && ./juntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de los dos           de nadie             de uno\n.11111111111111112.  ...................  .1111111111111111..\n.11111111111111211.  ..1111111111111.1..  .1111111111111111..\n.11111111111121111.  ..11111111111.111..  .1111111111111111..\n.11111111112111111.  ..111111111.11111..  .1111111111111111..\n.11111111211111111.  ..1111111.1111111..  .1111111111111111..\n.11111121111111111.  ..11111.111111111..  .1111111111111111..\n.11112111111111111.  ..111.11111111111..  .1111111111111111..\n.11211111111111111.  ..1.1111111111111..  .1111111111111111..\n.21111111111111111.  ...................  ...................\n...................  ...................  ...................\n\n20000 triángulos pegados, 360000 píxeles\nde los dos      0 huecos   6232 repetidos\nde nadie     6232 huecos      0 repetidos\nde uno          0 huecos      0 repetidos\n",
+      "errores": ""
+    },
+    {
+      "id": "caras",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caras.cpp -o caras && ./caras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               22222222222222222222222222\n          222222222222222222222222222222222222\n      22222222222222222222222222222222222222222222\n    222222222222222222222222222222222222222222222222\n   22222222222222222222222222222222222222222222222222\n  2222222222222222222222222222222222222222222222222222\n 222222222222222242222222222222222222242222222222222222\n 222222222222222244444444444444444444442222222222222222\n 22222222222222224444444444444444444444222222222222222\n  2222222222222244422222222222222222244422222222222222\n    222222222222222222222222222222222222222222222222\n      22222222222222222222222222222222222222222222\n          222222222222222222222222222222222222\n                    2222222222222222\n4204 de 9216 triángulos están de cara\npíxeles de cara 85108, de espaldas 85108\nsitios en los que no hay los mismos de cada clase: 0\n",
+      "errores": ""
+    }
+  ]
+}

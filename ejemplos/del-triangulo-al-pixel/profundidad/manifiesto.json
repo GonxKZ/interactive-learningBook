@@ -1,0 +1,47 @@
+{
+  "id": "del-triangulo-al-pixel/profundidad",
+  "titulo": "Lo que guarda el búfer de profundidad",
+  "archivos": [
+    "gl.hpp",
+    "entorno.sh",
+    "precision.cpp",
+    "pelea.cpp",
+    "antes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "precision",
+      "titulo": "Cuánto se distingue a cada distancia",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror precision.cpp -o precision && ./precision",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "483.2325 mm"
+        }
+      }
+    },
+    {
+      "id": "pelea",
+      "titulo": "Un cartel pegado a una pared",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror pelea.cpp -o pelea && ./pelea",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plano cercano a 1 m"
+        }
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "Cuántas veces se ejecuta el sombreador",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror antes.cpp -o antes && ./antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de cerca a lejos   65536, de lejos a cerca  655360"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

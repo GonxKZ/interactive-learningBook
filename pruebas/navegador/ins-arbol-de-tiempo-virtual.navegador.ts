@@ -68,12 +68,12 @@ test('la que corre sale por la izquierda, se mete en el procesador y vuelve a en
   expect(Math.hypot(otraVez.x - salia.x, otraVez.y - salia.y)).toBeLessThan(1);
 });
 
-test('en cada instante de un giro, las ramas van de un nodo a otro', async ({ page }) => {
+test('al acabar cada paso, las ramas van de un nodo a otro', async ({ page }) => {
   const banco = await abrir(page, 'seis-iguales');
   const tira = banco.getByRole('slider', { name: 'La tira del tiempo' });
   for (let paso = 1; paso <= 4; paso += 1) {
     await tira.press('ArrowRight');
-    for (const parte of [0, 0.2, 0.3, 0.6, 0.9, 1]) {
+    for (const parte of [0, 1]) {
       await parar(banco, paso - 1 + parte);
       const sueltas = await banco
         .locator('.arb')
@@ -84,15 +84,14 @@ test('en cada instante de un giro, las ramas van de un nodo a otro', async ({ pa
             return { x: left + width / 2, y: top + height / 2 };
           });
           return [...dibujo.querySelectorAll('.arb-rama')].flatMap((rama) => {
-            // Lo que se está desenganchando de un padre y enganchando en otro no llega a ninguno.
-            if (getComputedStyle(rama).opacity !== '1') return [];
+            if (getComputedStyle(rama).opacity === '0') return [];
             const { left, right, top, bottom } = rama.getBoundingClientRect();
             const arriba = nodos.some(({ x, y }) => Math.abs(y - top) < 3 && x > left - 3 && x < right + 3);
             const abajo = nodos.some(({ x, y }) => Math.abs(y - bottom) < 3 && x > left - 3 && x < right + 3);
             return arriba && abajo ? [] : [[left, top, right, bottom].map(Math.round).join(' ')];
           });
         });
-      if (parte === 0 || parte === 1) expect(sueltas, `paso ${paso}, parte ${parte}`).toEqual([]);
+      expect(sueltas, `paso ${paso}, parte ${parte}`).toEqual([]);
     }
   }
 });

@@ -378,7 +378,10 @@ export default registrarVista(mesaDelTiempoVirtual, {
         { valor: 'eevdf', rotulo: 'EEVDF' },
       ],
       leer: ({ reparto }) => reparto,
-      poner: (configuracion, valor) => ({ ...configuracion, reparto: valor === 'cfs' ? 'cfs' : 'eevdf' }),
+      poner: (configuracion, valor): Configuracion => ({
+        ...configuracion,
+        reparto: valor === 'cfs' ? 'cfs' : 'eevdf',
+      }),
     },
     {
       clase: 'texto',
@@ -425,7 +428,7 @@ export default registrarVista(mesaDelTiempoVirtual, {
       ],
       disponible: conCfs,
       leer: ({ alDespertar }) => alDespertar,
-      poner: (configuracion, valor) => ({
+      poner: (configuracion, valor): Configuracion => ({
         ...configuracion,
         alDespertar: valor === 'el-suyo' ? 'el-suyo' : 'con-margen',
       }),

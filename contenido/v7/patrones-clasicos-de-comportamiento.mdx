@@ -262,8 +262,6 @@ Al borrarse la ayuda, la miniatura ocupa su sitio, y el bucle pasa al siguiente.
 
 Es un fallo muy desagradable, porque quien lo sufre no ha hecho nada. Y si el bucle estuviera escrito con iteradores, borrar en mitad del recorrido sería <T id="comportamiento-indefinido">comportamiento indefinido</T>. La lista enlazada se salva porque mira cuál es el siguiente antes de avisar. Tampoco es perfecta. Si la ayuda, en lugar de borrarse ella, borrase a la miniatura, el siguiente ya no estaría en la lista. Lo más sencillo que aguanta todos los casos es no borrar nada durante el recorrido. Se pone a nulo la casilla de quien se va, el bucle se salta las nulas, y al terminar se quitan.
 
-<Laboratorio id="lab11" escena="objetos/darse-de-baja-a-mitad" />
-
 ## Un panel cerrado puede seguir trabajando
 
 <Desarrolla tema="observadores-olvidados" />

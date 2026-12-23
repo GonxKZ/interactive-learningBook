@@ -1,5 +1,6 @@
 import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
 
+const ip = (lugar: string) => ({ recurso: 'postel-1981-rfc791-ip', lugar });
 const tcp = (lugar: string) => ({ recurso: 'eddy-2022-rfc9293-tcp', lugar });
 const opciones = (lugar: string) => ({ recurso: 'borman-2014-rfc7323-tcp-high-performance', lugar });
 
@@ -62,6 +63,7 @@ const diseccion: Diseccion = {
       porQue:
         'Un router no guarda nada de las conexiones. Cada paquete tiene que traer escrito todo lo que hace falta para llevarlo.',
       sinElla: 'Ningún router sabría por qué cable sacarlo.',
+      cita: ip('§3.1'),
     },
     {
       id: 'ip/version',
@@ -280,6 +282,7 @@ const diseccion: Diseccion = {
         'La opción 4. Dice que entiende confirmaciones con huecos, como «tengo hasta el 5000 y del 6460 al 9380».',
       porQue:
         'Sin ellas, quien envía solo sabe hasta dónde ha llegado todo seguido, y repite paquetes que no hacían falta.',
+      cita: { recurso: 'mathis-1996-rfc2018-tcp-sack', lugar: '§2 y §3' },
     },
     {
       id: 'tcp/opciones/tiempo',
@@ -453,7 +456,7 @@ const diseccion: Diseccion = {
       ],
     },
   ],
-  fuentes: [tcp('§3.1 y §3.5'), opciones('§2 y §3')],
+  fuentes: [ip('§3.1'), tcp('§3.1 y §3.5'), opciones('§2 y §3')],
 };
 
 export default diseccion;

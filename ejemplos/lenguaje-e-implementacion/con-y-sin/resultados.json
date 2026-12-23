@@ -1,0 +1,52 @@
+{
+  "id": "lenguaje-e-implementacion/con-y-sin",
+  "huella": "550ef8d7932e8f7a4d78523cf5746b01a9e6dc063b5d2902a1e3fd4973fa8a32",
+  "huellas": {
+    "manifiesto": "ace3d3f07b6365fe6459189561eac25626c164c9b7e3a5650455401f3c1e2f51",
+    "archivos": [
+      {
+        "nombre": "dias.js",
+        "huella": "baaba9dc97d30302a9017fe384217c97982c853163c31987abb310cf9fe4acb8"
+      },
+      {
+        "nombre": "Dias.java",
+        "huella": "25ca163fe1afa857577ede8a4a888663a758dbf498c9e1833bb2244a95848fab"
+      },
+      {
+        "nombre": "mide.sh",
+        "huella": "fa5ccff6eaaa9404b7247d10115785324962ce03355c8cb1fd94a3b1c2d947f0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:26:32.151Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.02
+  },
+  "pasos": [
+    {
+      "id": "node",
+      "orden": "sh mide.sh \"node dias.js\" \"node --jitless dias.js\" 1000 100000 50000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    vueltas   sin él se gasta\n       1000   0.2 veces lo de con él\n     100000   1.5 veces lo de con él\n   50000000   9.1 veces lo de con él\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Dias.java\nsh mide.sh \"java Dias\" \"java -Xint Dias\" 50000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    vueltas   sin él se gasta\n   50000000   6.4 veces lo de con él\n",
+      "errores": ""
+    }
+  ]
+}

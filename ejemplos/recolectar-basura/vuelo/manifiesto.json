@@ -1,0 +1,43 @@
+{
+  "id": "recolectar-basura/vuelo",
+  "titulo": "Mil partículas y la memoria que van dejando",
+  "archivos": [
+    "Vuelo.java"
+  ],
+  "pasos": [
+    {
+      "id": "registro",
+      "titulo": "Lo que apunta la máquina virtual",
+      "orden": "javac Vuelo.java && java -Xbatch -XX:+UseSerialGC -Xms64m -Xmx64m -Xlog:gc Vuelo | sed 's/^.*GC/GC/; s/ [0-9.,]*ms$//; /Using Serial/d'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "18M->1M"
+        }
+      }
+    },
+    {
+      "id": "cuantas",
+      "titulo": "Las pausas según el sitio que tenga",
+      "orden": "for cabe in 16 32 64 128; do java -Xbatch -XX:+UseSerialGC -Xms\"$cabe\"m -Xmx\"$cabe\"m -Xlog:gc Vuelo | grep -c Pause | sed \"s/^/$cabe MB, pausas: /\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "64 MB, pausas: 13"
+        }
+      }
+    },
+    {
+      "id": "paradas",
+      "titulo": "Para qué se han parado los hilos",
+      "orden": "java -Xbatch -XX:+UseSerialGC -Xms64m -Xmx64m -Xlog:safepoint Vuelo | grep -o 'Safepoint \".*Allocation\"' | sort | uniq -c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "GenCollectForAllocation"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

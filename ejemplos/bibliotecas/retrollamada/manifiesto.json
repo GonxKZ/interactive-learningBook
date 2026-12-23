@@ -1,0 +1,39 @@
+{
+  "id": "bibliotecas/retrollamada",
+  "titulo": "Meter dos kernels dentro de cuFFT",
+  "archivos": [
+    "dentro.cu",
+    "espectro.cu",
+    "reloj.h"
+  ],
+  "pasos": [
+    {
+      "id": "dentro",
+      "titulo": "Compilar las funciones a código intermedio",
+      "orden": "nvcc -std=c++20 -gencode=arch=compute_89,code=lto_89 -dc -fatbin dentro.cu -o dentro.fatbin && bin2c --name dentro --type longlong dentro.fatbin > dentro.h",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Tres llamadas o una",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 espectro.cu -lcufft -o espectro && ./espectro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con las otras dos dentro +\\d\\.\\d+ ms$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

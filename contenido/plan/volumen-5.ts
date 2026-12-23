@@ -2827,7 +2827,6 @@ export const volumen5: PlanDeVolumen = {
       hitos: ['ms-2021-rust-polonius-tree-borrows-evolution'],
       instrumentos: ['ins-regla-del-marco'],
       laminas: ['lam-familia-de-verificadores'],
-      rayosx: ['rx-pruebas-frente-a-demostracion'],
       terminos: [
         'logica-de-separacion',
         'regla-del-marco',

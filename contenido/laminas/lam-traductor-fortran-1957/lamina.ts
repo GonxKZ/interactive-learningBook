@@ -58,8 +58,7 @@ const lamina: Lamina = {
       ingles: 'level analysis',
       categoria: 'implementacion',
       queEs: 'Averigua en qué orden hay que hacer las cuentas de una fórmula.',
-      porQue:
-        'En `A + B*(E+F)` el orden no está escrito. Se sabe por costumbre, y la máquina no la tiene.',
+      porQue: 'En `A + B*(E+F)` el orden no está escrito. Se sabe por costumbre, y la máquina no la tiene.',
       sinElla:
         'Las cuentas se harían de izquierda a derecha y casi todas las fórmulas darían otro resultado.',
       detalle: [
@@ -241,8 +240,7 @@ const lamina: Lamina = {
       nombre: 'Los registros índice de la 704',
       ingles: 'index registers',
       categoria: 'implementacion',
-      queEs:
-        'Registros en los que se guarda lo que separa el principio de una lista del elemento que toca.',
+      queEs: 'Registros en los que se guarda lo que separa el principio de una lista del elemento que toca.',
       porQue: 'Con ellos se recorre una lista sin reescribir las órdenes.',
       sinElla: 'Habría que volver a los programas que se cambian solos.',
       familia: { cuantas: 3, seDistinguenPor: 'su número, que va escrito en la instrucción' },

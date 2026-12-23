@@ -13,7 +13,7 @@ El analizador sintáctico lee este programa, hace un árbol con él y no tiene n
 
 <Salida ejemplo="analisis-semantico/de-l" paso="caja" />
 
-Son fallos corrientes. Nadie multiplica un texto por un número a propósito, y un nombre que no se ha declarado suele ser una errata.
+Son fallos corrientes. En L nadie multiplica un texto por un número a propósito, y un nombre que no se ha declarado suele ser una errata.
 
   </Respuesta>
 </Predice>
@@ -86,7 +86,7 @@ Hay dos `n`. La de la línea 2 y la de la línea 14 no se ven nunca a la vez, y 
 
 <Instrumento id="ins-resolutor-de-nombres-de-l" escena="tres-ambitos" />
 
-Que primero vaya el valor y luego el nombre es una decisión, y no todos los lenguajes toman la misma. Mira este programa de C.
+Este programa de C declara dos variables que se llaman igual, y la segunda usa el nombre en su propia línea.
 
 <Codigo ejemplo="analisis-semantico/en-c" archivo="suya.c" resalta="4" />
 
@@ -100,7 +100,7 @@ Que primero vaya el valor y luego el nombre es una decisión, y no todos los len
 
 Compila con los dos, y los dos avisan de que se usa sin haberle dado un valor. El aviso de que la primera `x` no se usa dice lo mismo desde el otro lado.
 
-En C el ámbito de una variable empieza en cuanto se acaba de escribir su nombre y su tipo, antes del igual <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.1, ¶7" />. Sirve para cosas como `malloc(sizeof *p)` en la línea que declara `p`.
+Que primero vaya el valor y luego el nombre es una decisión, y C tomó otra. Allí el ámbito de una variable empieza en cuanto se acaba de escribir su nombre y su tipo, antes del igual <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.1, ¶7" />. Sirve para cosas como `malloc(sizeof *p)` en la línea que declara `p`.
 
   </Respuesta>
 </Predice>
@@ -187,7 +187,7 @@ En JavaScript y en Python, la `clima` de dentro ya es la buena en la primera lla
 
 <Salida ejemplo="analisis-semantico/clima" paso="python" />
 
-Bash tiene *ámbito dinámico*. No mira dónde está escrita la función. Mira qué variables hay vivas cuando la llaman, y eso depende de quién la llame y de en qué momento. El primer Lisp también era así, y hasta Scheme, más de diez años después, no se arregló <F id="06-2023-krishnamurthi-plai-3ed-v3-2-5" en="pág. 52" />.
+Bash tiene *ámbito dinámico*. No mira dónde está escrita la función. Mira qué variables hay vivas cuando la llaman, y eso depende de quién la llame y de en qué momento. El primer Lisp también era así. Se le puso un remedio para las funciones que se pasan a otras (<C id="ambito-y-vida" />), y el ámbito léxico para todo no llegó hasta Scheme, más de diez años después <F id="06-2023-krishnamurthi-plai-3ed-v3-2-5" en="pág. 52" />.
 
 Se puede tener la segunda columna de Bash sin querer. Un intérprete que no resuelve los nombres los busca mientras ejecuta, y si guarda cada bloque en una tabla a la que va añadiendo cosas, la segunda vez que `informa` busque `clima` encontrará en ella la nueva. Nystrom tropieza con eso en su libro y lo arregla con un resolutor como este, que busca una vez, antes de empezar, y deja apuntado lo que encuentra <F id="06-2021-nystrom-crafting-interpreters-11-resolving-and-binding" en="§11.1 y §11.2" />. De paso se ahorra trabajo, porque un nombre que está en un bucle de mil vueltas se busca una vez en lugar de mil.
 
@@ -446,7 +446,7 @@ Quien lee eso no sabe por dónde empezar. Nuestro comprobador tiene un tipo más
 
 Otra manera es suponer qué tipo se quería y seguir con ese. Si la suposición es mala salen errores que no existen, y por eso a los que vienen detrás del primero hay que hacerles menos caso <F id="06-2010-mogensen-basics-of-compiler-design" en="§6.5, pág. 136" />.
 
-Lo demás que hace falta para que un mensaje se entienda ya lo tenemos en la mano. El sitio está en el nodo. Lo que se esperaba y lo que hay son los dos tipos que no encajaron. Y qué regla se ha incumplido se sabe, porque cada `avisa` está en una premisa. «Tipos incompatibles» obliga a volver al programa y adivinar. «El argumento 1 es `Metros`, y hay `Pies`» casi dice qué hay que escribir. GCC, además, pone debajo de cada lado el tipo que tiene.
+Lo demás que hace falta para que un mensaje se entienda ya lo tenemos en la mano. El sitio está en el nodo. Lo que se esperaba y lo que hay son los dos tipos que no encajaron. Y qué regla se ha incumplido se sabe, porque cada `avisa` está en una premisa. «Tipos incompatibles» obliga a volver al programa y adivinar. «El argumento 1 es `Metros`, y hay `Pies`» casi dice qué hay que escribir. GCC, además, señala el texto dentro de la línea y pone debajo el tipo que tiene.
 
 <Salida ejemplo="analisis-semantico/tarde" paso="tres-c" />
 
@@ -490,7 +490,7 @@ Con tres personas ha ido bien. El fallo estaba desde el primer día y ha apareci
 
 <Salida ejemplo="analisis-semantico/de-l" paso="nunca" />
 
-Ese programa habría funcionado, porque la primera línea no se ejecuta. Un comprobador estático rechaza programas que irían bien, y a cambio, si acepta uno, ninguna operación se encontrará con un valor de otra clase <F id="06-2023-krishnamurthi-plai-3ed-v3-2-5" en="pág. 142" />. Que lo segundo sea verdad en L hay que demostrarlo, y lo haremos en <C id="semantica-formal">el capítulo siguiente</C>.
+Ese programa habría funcionado, porque la primera línea no se ejecuta. Un comprobador estático rechaza programas que irían bien, y a cambio querría prometer que, si acepta uno, ninguna operación se encontrará con un valor de otra clase <F id="06-2023-krishnamurthi-plai-3ed-v3-2-5" en="pág. 142" />. En C esa promesa no se cumple, porque una conversión escrita se la salta. Que en L sí se cumple hay que demostrarlo, y lo haremos en <C id="semantica-formal">el capítulo siguiente</C>.
 
 Tampoco ve todo lo que puede ir mal.
 
@@ -545,6 +545,8 @@ Empieza por abajo y por lo último que se hace. En esta expresión es el `y`, as
 <Solucion>
 
 <Salida ejemplo="analisis-semantico/de-l" paso="deriva-ejercicio" />
+
+Los paréntesis del enunciado no salen porque en L sobran. El `no` se aplica a la comparación entera, al revés que el `!` de C.
 
 Con un `9`, que es `Ent`, no hay regla para `precio < 9`. Todo el lado izquierdo del `y` sigue estando bien. El juicio de abajo no se puede escribir, porque le falta una premisa. Un comprobador que siga después del error diría que el conjunto es un `Bool`, y es razonable. Un `<` da un `Bool` sea lo que sea lo que se compara, y así el error no llega más abajo.
 

@@ -1,6 +1,6 @@
 {
   "id": "analisis-semantico/de-l",
-  "huella": "26bf11d0926f84f6679830b4b3ea291a45f04b4700cdc35da86d8f1095a2839a",
+  "huella": "5643f18a08822d4438a59e8f986e101e0be19a3caf18093422d2c5c9d0914183",
   "huellas": {
     "manifiesto": "9408e5bf7b0fa2d7ef4868203397cb3b06bed185b90f9b81d2dfd48eeaac35de",
     "archivos": [
@@ -26,7 +26,7 @@
       },
       {
         "nombre": "comprueba.ts",
-        "huella": "62d2d944d8b2d6ff03742feacf662845f78d8633298159525c9b3aee5b87e186"
+        "huella": "63959e02205647de95f3475e9e916f4a4c86fe5d8d18478ce163c6f05a1e0d99"
       },
       {
         "nombre": "decora.ts",
@@ -130,7 +130,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:35:47.081Z",
+  "ejecutado": "2026-12-23T08:55:47.580Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -142,7 +142,7 @@
       "orden": "node errores.ts caja.l",
       "codigoDeSalida": 1,
       "senal": null,
-      "salida": "línea 2, columna 23: «*» no puede con Texto y Ent\nlínea 3, columna 24: «iva» no está declarado aquí\nlínea 4, columna 3: «total» no se puede cambiar\nlínea 5, columna 10: pide 1 argumentos y hay 2\nlínea 6, columna 7: «total» ya está declarado, en la línea 3\n",
+      "salida": "línea 2, columna 23: «*» no puede con Texto y Ent\nlínea 3, columna 24: «iva» no está declarado aquí\nlínea 4, columna 3: «total» no se puede cambiar\nlínea 5, columna 10: argumentos: pide 1 y hay 2\nlínea 6, columna 7: «total» ya está declarado, en la línea 3\n",
       "errores": ""
     },
     {

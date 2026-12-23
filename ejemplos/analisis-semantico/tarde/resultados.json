@@ -1,8 +1,8 @@
 {
   "id": "analisis-semantico/tarde",
-  "huella": "78d6ee31d34bf278ab0c4e860f86b11dba1e4891d8e7f7ec7e2562238f8b0a15",
+  "huella": "810c0ce21e4a2b81570bdb1897d582aff7293e6ea66c1c39c5701a46292e7744",
   "huellas": {
-    "manifiesto": "bdf4eb03c31a629d88657dbb052914d3d3ad550d147ca94dffeb8c87490e429f",
+    "manifiesto": "cd63ea5a2c36e0ee73d851fdd58e5dae9342dbca8fe54dac281bcc469c261553",
     "archivos": [
       {
         "nombre": "tarde.py",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:28:41.880Z",
+  "ejecutado": "2026-12-23T08:55:15.310Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -53,10 +53,10 @@
     },
     {
       "id": "python",
-      "orden": "python3 tarde.py 2>&1 | sed 1d | grep -v File",
+      "orden": "python3 -u tarde.py 2>&1 | grep -v File",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Traceback (most recent call last):\n    print(avisa(300))\n          ~~~~~^^^^^\n    return 'van ' + cola + ' en la cola'\n           ~~~~~~~^~~~~~\nTypeError: can only concatenate str (not \"int\") to str\n",
+      "salida": "van pocos\nTraceback (most recent call last):\n    print(avisa(300))\n          ~~~~~^^^^^\n    return 'van ' + cola + ' en la cola'\n           ~~~~~~~^~~~~~\nTypeError: can only concatenate str (not \"int\") to str\n",
       "errores": ""
     },
     {

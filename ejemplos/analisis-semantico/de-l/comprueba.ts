@@ -166,7 +166,7 @@ export class Comprobador {
     if (!cuadran)
       this.avisa(
         nodo,
-        `pide ${parametros.length} argumentos y hay ${argumentos.length}`,
+        `argumentos: pide ${parametros.length} y hay ${argumentos.length}`,
       );
     argumentos.forEach((argumento, i) => {
       const pide = (cuadran ? parametros[i] : null) ?? ERROR;

@@ -47,7 +47,7 @@
     {
       "id": "python",
       "titulo": "Una función que falla a la segunda",
-      "orden": "python3 tarde.py 2>&1 | sed 1d | grep -v File",
+      "orden": "python3 -u tarde.py 2>&1 | grep -v File",
       "espera": {
         "clase": "exito",
         "salida": {

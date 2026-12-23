@@ -255,6 +255,8 @@
   /* Con la fila puesta van delante de los apuntes. Sin ella, los apuntes ocupan antes esta columna. */
   .caja-papel__nota > :not(.caja-papel__apunte) {
     grid-area: 1 / 1;
+    align-self: stretch;
+    align-content: center;
     color: var(--tinta-secundaria);
   }
 
@@ -663,8 +665,6 @@
     .caja-papel__nota > .caja-papel__entera {
       grid-column: 1 / 3;
       font-size: 0.75rem;
-      align-self: stretch;
-      align-content: center;
     }
 
     [data-con='hoja'] > .caja-papel__nota > :nth-child(2) {

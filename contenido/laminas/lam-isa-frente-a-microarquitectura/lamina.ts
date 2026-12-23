@@ -289,6 +289,13 @@ const lamina: Lamina = {
       explicacion: 'Cada instrucción dice en qué registro deja su resultado.',
     },
     {
+      tipo: 'describe',
+      desde: 'fichas',
+      hacia: 'ciclos',
+      explicacion:
+        'Las que avanzan a la vez son el trabajo de ese ciclo. Cuantas más, antes acaba el programa.',
+    },
+    {
       tipo: 'protege',
       desde: 'pared',
       hacia: 'isa',

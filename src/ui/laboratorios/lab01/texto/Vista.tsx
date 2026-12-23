@@ -20,6 +20,7 @@ import {
   escribirLinea,
   NOMBRES_DE_CODIFICACION,
 } from '#dominio/laboratorios/lab01/texto/textos.ts';
+import { useALaVista as useTrozoALaVista } from '#ui/instrumentos/comun/a-la-vista.ts';
 import { useEfectoDeDibujo } from '#ui/laboratorio/Lienzos.tsx';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
@@ -37,6 +38,21 @@ import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDeTexto>;
 type Parte = Pick<Props, 'estado' | 'pieza'>;
+
+/** Los emojis y las letras de las banderas traen sus colores. Aquí van a tinta, como lo demás. */
+const CON_COLORES = /([\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}]+)/u;
+
+function Escrito({ texto }: { readonly texto: string }): ReactNode {
+  return texto.split(CON_COLORES).map((trozo, cual) =>
+    CON_COLORES.test(trozo) ? (
+      <span key={cual} className="texto__emoji">
+        {trozo}
+      </span>
+    ) : (
+      trozo
+    ),
+  );
+}
 
 const sinAcentos = (codigo: string): string => codigo.replaceAll('`', '');
 const enHex = (byte: number): string => byte.toString(16).padStart(2, '0');
@@ -66,24 +82,25 @@ function Programa({ estado, pieza }: Parte) {
   useALaVista(marco, Math.min(actual + 1, lineas.length), '.texto__linea');
   return (
     <ol className="texto__programa banco__desliza" ref={marco} {...pieza('programa')}>
-      <li className="texto__linea" {...pieza('programa/entrada')}>
-        <span aria-hidden="true" />
-        <code>{escribirEntrada(entrada)}</code>
+      <li>
+        <span className="texto__linea" {...pieza('programa/entrada')}>
+          <span aria-hidden="true" />
+          <code>
+            <Escrito texto={escribirEntrada(entrada)} />
+          </code>
+        </span>
       </li>
       {lineas.map((linea, numero) => {
         const va = comoVaLaLinea(estado, numero);
         const deCuantos = linea.clase === 'escribe' ? texto.length : bytes.length;
         const aMedias = va === 'toca' && hechos > 0 && parada === null;
         return (
-          <li
-            key={numero}
-            className="texto__linea"
-            data-va={va}
-            {...pieza(`programa/linea-${String(numero + 1)}`)}
-          >
-            <span aria-hidden="true">{SENAL[va]}</span>
-            <code>{escribirLinea(linea)}</code>
-            {aMedias && <small>{`${String(hechos)} de ${String(deCuantos)}`}</small>}
+          <li key={numero}>
+            <span className="texto__linea" data-va={va} {...pieza(`programa/linea-${String(numero + 1)}`)}>
+              <span aria-hidden="true">{SENAL[va]}</span>
+              <code>{escribirLinea(linea)}</code>
+              {aMedias && <small>{`${String(hechos)} de ${String(deCuantos)}`}</small>}
+            </span>
           </li>
         );
       })}
@@ -93,15 +110,18 @@ function Programa({ estado, pieza }: Parte) {
 
 /* El texto ---------------------------------------------------------------------------------------- */
 
+/** El número de un punto sin su `U+`, que está escrito una sola vez al principio del renglón. */
+const numeroDe = (punto: number): string => codigoDe(punto).replace('U+', '');
+
 /** Un tipo de plomo: la letra en la cara y su número debajo. */
 function Tipo({ punto, sola = false }: { readonly punto: number; readonly sola?: boolean }) {
   const dibujo = dibujoDe(punto);
   return (
     <>
       <b data-valor className="texto__cara" data-sin-cara={dibujo === null ? '' : undefined}>
-        {dibujo === null ? codigoDe(punto) : dibujo.replaceAll('\\', '')}
+        {dibujo === null ? numeroDe(punto) : <Escrito texto={dibujo.replaceAll('\\', '')} />}
       </b>
-      {!sola && dibujo !== null && <small>{codigoDe(punto)}</small>}
+      {!sola && dibujo !== null && <small>{numeroDe(punto)}</small>}
     </>
   );
 }
@@ -113,7 +133,7 @@ function Texto({ estado, pieza }: Parte) {
   const hay = estado.texto.length > 0;
   return (
     <div className="texto__renglon" {...pieza('texto')}>
-      <span className="texto__nombre">t</span>
+      <span className="texto__nombre">t{hay && <small>U+</small>}</span>
       <div className="texto__letras banco__desliza" ref={marco}>
         {letrasDelTexto(estado.texto).map((lugares) => (
           <span key={lugares[0]} className="texto__letra" data-junta={lugares.length > 1 ? '' : undefined}>
@@ -312,14 +332,20 @@ function Medidas({ estado, pieza }: Parte) {
   );
 }
 
+const LO_QUE_CAMBIA = ['tipo', 'sobre', 'lleva', 'trozo']
+  .map((cosa) => `.texto__${cosa}[data-cambiada]`)
+  .join(', ');
+
 function Vista({ estado, pieza, escena, actuar }: Props): ReactNode {
   const [elegido, elegir] = useState(0);
   const seLee = estado.lineas.some(({ clase }) => clase === 'lee');
   const suelta = escena === 'libre' && actuar !== null;
   const numero = Math.min(elegido, estado.bytes.length - 1);
   const byte = estado.bytes[numero];
+  // Con la letra al doble no cabe todo a la vez: se ve el sitio donde acaba de pasar algo.
+  const hoja = useTrozoALaVista<HTMLDivElement>(LO_QUE_CAMBIA, estado);
   return (
-    <div className="texto banco__desliza" data-lee={seLee ? '' : undefined}>
+    <div className="texto banco__desliza" data-lee={seLee ? '' : undefined} ref={hoja}>
       <Programa estado={estado} pieza={pieza} />
       <Texto estado={estado} pieza={pieza} />
       <Bytes estado={estado} pieza={pieza} elegido={numero} alElegir={suelta ? elegir : null} />

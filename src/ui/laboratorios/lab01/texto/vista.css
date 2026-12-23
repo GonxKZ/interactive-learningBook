@@ -1,17 +1,25 @@
 /*
  * El camino de una letra, de arriba abajo. El programa, el texto y la bandeja miden siempre lo mismo. Los sobres se
- * quedan con el sitio que sobra y, si no caben todos, se corren hasta el que toca.
+ * quedan con el sitio que sobra y, si no caben todos, se corren hasta el que toca. Todo lo que se toca mide al menos
+ * 1.5rem por cada lado.
  */
 @layer componentes {
   .texto {
+    /* Cuántos renglones del programa se ven a la vez: los que quepan en la cuarta parte del dibujo. */
+    --alto-del-programa: max(1.5rem, round(down, var(--alto-de-dibujo, 28rem) * 0.25, 1.5rem));
+    --alto-del-lector: 4.375rem;
+
     display: grid;
     box-sizing: border-box;
-    /* Los 10 px son el margen que se toma `banco__desliza` para los contornos. */
-    block-size: calc(min(var(--alto-de-dibujo, 28rem), 32rem) + 10px);
+    block-size: min(var(--alto-de-dibujo, 28rem), 30rem);
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(4rem, 1fr) auto;
-    gap: var(--e2);
-    overflow: hidden auto;
+    grid-template-rows: max-content max-content minmax(4.5rem, 1fr) max-content;
+    gap: 5px;
+    /* Cabe entero. Solo se desliza con la letra al doble. */
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
     font: 0.8125rem / 1.35 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
 
@@ -21,6 +29,13 @@
     --relleno: var(--tinta);
     --en-el-relleno: var(--papel-elevado);
     --canto: var(--trazo);
+    --tinta-del-emoji: 0.5;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .texto {
+      --tinta-del-emoji: 1.35;
+    }
   }
 
   /* Al imprimir, y con el contraste alto del sistema, no hay fondos: el canto grueso y la tinta hacen de relleno. */
@@ -35,16 +50,19 @@
   }
 
   .texto[data-lee] {
-    grid-template-rows: auto auto minmax(4rem, 1fr) auto auto;
+    grid-template-rows: max-content max-content minmax(4.5rem, 1fr) max-content max-content;
   }
 
   .texto:has(> .texto__sitio-de-la-lupa) {
-    grid-template-rows: auto auto minmax(4rem, 1fr) auto auto auto;
+    /* Con la lupa hay que hacer sitio: del programa se queda el renglón que toca. */
+    --alto-del-programa: clamp(1.5rem, round(down, var(--alto-de-dibujo, 28rem) - 21rem, 1.5rem), 4.5rem);
+
+    grid-template-rows: max-content max-content minmax(4.5rem, 1fr) max-content max-content max-content;
   }
 
   /* Si no lee nadie, no queda un hueco en su sitio. */
   .texto:not([data-lee]) {
-    block-size: calc(min(var(--alto-de-dibujo, 28rem), 21rem) + 10px);
+    block-size: min(var(--alto-de-dibujo, 28rem), 21rem);
   }
 
   .texto :where(b, i) {
@@ -56,20 +74,30 @@
 
   .texto__programa {
     position: relative;
-    max-block-size: 6rem;
+    box-sizing: content-box;
+    max-block-size: var(--alto-del-programa);
     overflow: hidden auto;
     list-style: none;
-    font: 0.75rem / 1.4 var(--letra-codigo);
+    font: 0.75rem / 1.0625rem var(--letra-codigo);
   }
 
   .texto__linea {
     display: grid;
+    box-sizing: border-box;
     grid-template-columns: 1rem minmax(0, 1fr) auto;
-    align-items: baseline;
+    align-items: center;
+    min-block-size: 1.5rem;
     padding-inline-end: 2px;
   }
 
+  /* Los emojis traen sus colores, y no todos se leen sobre el papel. Pasados a gris oscuro, son tinta. */
+  .texto__emoji {
+    filter: grayscale(1) brightness(var(--tinta-del-emoji));
+  }
+
   .texto__linea code {
+    padding: 0;
+    background: none;
     font: inherit;
     letter-spacing: -0.03em;
     overflow-wrap: anywhere;
@@ -100,22 +128,29 @@
 
   .texto__renglon {
     display: grid;
-    grid-template-columns: 1rem minmax(0, 1fr);
+    grid-template-columns: 1.125rem minmax(0, 1fr);
     align-items: start;
   }
 
   .texto__nombre {
+    display: grid;
     padding-block-start: 0.5rem;
-    font: var(--peso-fuerte) 0.8125rem / 1.3 var(--letra-codigo);
+    font: var(--peso-fuerte) 0.8125rem / 1.5rem var(--letra-codigo);
+  }
+
+  .texto__nombre > small {
+    color: var(--tinta-secundaria);
+    font: 0.6875rem / 1 var(--letra-codigo);
+    letter-spacing: -0.05em;
   }
 
   .texto__letras {
     position: relative;
     display: flex;
-    gap: 4px;
+    gap: 3px;
     overflow: auto hidden;
-    padding-block-start: 8px;
-    block-size: 2.875rem;
+    padding-block-start: 10px;
+    block-size: 2.5rem;
     box-sizing: content-box;
   }
 
@@ -144,8 +179,8 @@
     grid-template-rows: 1fr auto;
     justify-items: center;
     align-items: center;
-    min-inline-size: 2.625rem;
-    padding: 0 2px 2px;
+    min-inline-size: 1.75rem;
+    padding: 0 1px 1px;
     border: var(--trazo) solid var(--linea-firme);
     /* El costado del plomo, que da el grueso de la pieza. */
     border-block-end-width: 3px;
@@ -153,7 +188,7 @@
   }
 
   .texto__cara {
-    font: 1.375rem / 1.2 var(--letra-prosa);
+    font: 1.25rem / 1.2 var(--letra-prosa);
   }
 
   .texto__cara[data-sin-cara] {
@@ -163,7 +198,7 @@
 
   .texto__tipo small {
     color: var(--tinta-secundaria);
-    font: 0.625rem / 1.2 var(--letra-codigo);
+    font: 0.6875rem / 1.2 var(--letra-codigo);
     letter-spacing: -0.03em;
   }
 
@@ -198,53 +233,73 @@
   }
 
   .texto__sobre {
-    --alta: 1.125rem;
     position: relative;
     display: grid;
     box-sizing: border-box;
-    grid-template-rows: var(--alta) auto auto;
+    grid-template-rows: 1.5rem 1.5rem 1.125rem;
     justify-items: center;
-    inline-size: 2.625rem;
-    font: 0.625rem / 1.2 var(--letra-codigo);
+    inline-size: 2.75rem;
+    font: 0.6875rem / 1.2 var(--letra-codigo);
   }
 
   .texto__sobre:not([data-papel]) {
-    grid-template-rows: auto;
+    grid-template-rows: 1.625rem;
   }
 
-  /* La solapa: alta si abre una letra, baja si la sigue. */
+  /* La solapa: alta si abre una letra, baja si la sigue. Se toca en todo su hueco, también por encima. */
   .texto__solapa {
+    position: relative;
+    isolation: isolate;
     display: grid;
     box-sizing: border-box;
-    align-self: end;
     justify-self: start;
     place-items: end center;
-    min-inline-size: 1.25rem;
-    block-size: 1.0625rem;
-    padding: 0 3px;
-    border: var(--canto) solid var(--tinta);
-    border-block-end: 0;
-    border-radius: 3px 3px 0 0;
-    background: var(--relleno);
+    min-inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: 0 3px 1px;
     color: var(--en-el-relleno);
     font-weight: 700;
   }
 
-  .texto__sobre[data-papel='sigue'] > .texto__solapa {
-    block-size: 0.8125rem;
-    border: var(--trazo) solid var(--linea-firme);
+  .texto__solapa::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    box-sizing: border-box;
+    block-size: 1.25rem;
+    border: var(--canto) solid var(--tinta);
     border-block-end: 0;
-    background: var(--papel-hundido);
+    border-radius: 3px 3px 0 0;
+    background: var(--relleno);
+  }
+
+  .texto__sobre[data-papel='sigue'] > .texto__solapa {
     color: var(--tinta);
   }
 
+  .texto__sobre[data-papel='sigue'] > .texto__solapa::before {
+    block-size: 0.875rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-block-end: 0;
+    background: var(--papel-hundido);
+  }
+
   .texto__sobre[data-papel='ninguno'] > .texto__solapa {
+    grid-row: 1 / span 2;
     inline-size: 100%;
+    block-size: 3rem;
+    padding: 0;
+    color: var(--tinta);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .texto__sobre[data-papel='ninguno'] > .texto__solapa::before {
+    block-size: 2.75rem;
     border-width: var(--trazo) var(--trazo) 0;
     border-style: dashed;
     background: none;
-    color: var(--tinta);
-    letter-spacing: -0.04em;
   }
 
   /* La que acaba de salir se marca en sus otras dos partes: en la solapa entintada no se leería. */
@@ -263,11 +318,14 @@
   }
 
   .texto__carga {
+    display: grid;
+    place-items: center;
     border-color: var(--tinta);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
 
   .texto__hex {
+    grid-row: -2;
     border-block-start: 0;
     background: var(--papel-hundido);
     font-size: 0.8125rem;
@@ -276,11 +334,7 @@
 
   .texto__sobre:not([data-papel]) > .texto__hex {
     border-block-start: var(--trazo) solid var(--linea-firme);
-    padding-block: 0.25rem;
-  }
-
-  .texto__sobre[data-papel='ninguno'] > .texto__hex {
-    grid-row: 2 / span 2;
+    line-height: 1.5rem;
   }
 
   /* Los de una misma letra van unidos por debajo. */
@@ -322,24 +376,27 @@
   /* — El byte elegido, para cambiarle los bits ————————————————————————————————— */
 
   .texto__sitio-de-la-lupa {
-    block-size: 1.75rem;
+    block-size: calc(2 * max(2.75rem, 44px));
   }
 
+  /* Cuatro bits en cada fila, los que hacen una cifra en hexadecimal. */
   .texto__lupa {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto repeat(4, minmax(44px, 2.75rem));
+    grid-template-rows: repeat(2, max(2.75rem, 44px));
     align-items: center;
     font-family: var(--letra-codigo);
   }
 
   .texto__lupa > span {
-    inline-size: 3.25rem;
+    grid-row: 1 / span 2;
+    padding-inline-end: var(--e2);
     font-size: 0.75rem;
   }
 
   .texto__lupa > button {
-    inline-size: 1.625rem;
-    block-size: 1.75rem;
-    margin-inline-end: calc(-1 * var(--trazo));
+    block-size: 100%;
+    margin: 0;
     padding: 0;
     border: var(--trazo) solid var(--linea-firme);
     border-radius: 0;
@@ -356,30 +413,27 @@
     font-weight: 700;
   }
 
-  .texto__lupa > button:nth-of-type(5) {
-    margin-inline-start: 5px;
-  }
-
   /* — La bandeja de quien lee ————————————————————————————————————————————— */
 
   .texto__lector {
     display: grid;
     box-sizing: border-box;
-    grid-template: 'quien espera' 2rem 'bandeja trozos' 2.375rem / 7.5rem minmax(0, 1fr);
-    gap: 2px var(--e2);
+    grid-template: 'quien espera' 2rem 'bandeja trozos' 1.875rem / 6.75rem minmax(0, 1fr);
+    gap: 1px var(--e2);
+    align-content: center;
     align-items: center;
-    padding: 3px 5px;
+    block-size: var(--alto-del-lector);
+    padding-inline: 5px;
     border: var(--trazo) solid var(--linea-firme);
     border-block-start: var(--trazo-firme) solid var(--tinta);
     background: var(--papel-hundido);
   }
 
   .texto__lector--quieto {
-    place-content: center;
-    grid-template: none;
-    block-size: calc(4.375rem + 8px + var(--trazo) + var(--trazo-firme));
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     color: var(--tinta-secundaria);
     font-style: italic;
+    text-align: center;
   }
 
   .texto__quien {
@@ -389,8 +443,10 @@
 
   .texto__espera {
     grid-area: espera;
+    display: block;
+    min-block-size: 1.5rem;
     font-size: 0.75rem;
-    line-height: 1.25;
+    line-height: 1rem;
   }
 
   .texto__bandeja {
@@ -404,6 +460,9 @@
   }
 
   .texto__lleva {
+    display: grid;
+    align-content: center;
+    min-block-size: 1.5rem;
     padding-inline: 3px;
     font: 700 0.6875rem / 1.25 var(--letra-codigo);
     letter-spacing: -0.03em;
@@ -426,7 +485,7 @@
     box-sizing: border-box;
     place-items: center;
     min-inline-size: 1.625rem;
-    block-size: 1.875rem;
+    block-size: 1.75rem;
     padding-inline: 3px;
     border: var(--trazo) solid var(--tinta);
     border-block-end-width: 3px;
@@ -458,7 +517,7 @@
   .texto__medidas {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding-block-start: var(--e1);
+    padding-block-start: 2px;
     border-block-start: var(--trazo) dashed var(--linea-firme);
   }
 
@@ -486,18 +545,29 @@
   /* — Con sitio, lo que se escribe a un lado y lo que sale, al otro ———————————————————————————— */
 
   @container vista (inline-size >= 27rem) {
+    .texto {
+      --alto-del-programa: 7.5rem;
+      --alto-del-lector: 8.75rem;
+    }
+
     .texto,
     .texto[data-lee],
     .texto:has(> .texto__sitio-de-la-lupa) {
       grid-template:
-        'programa letras' auto 'lector bytes' auto 'medidas bytes' minmax(2.75rem, 1fr)
-        'medidas lupa' auto / 12rem minmax(0, 1fr);
+        'programa letras' max-content 'programa bytes' minmax(4.5rem, 1fr) 'lector bytes' max-content
+        'medidas bytes' max-content / 12rem minmax(0, 1fr);
       column-gap: var(--e3);
+    }
+
+    .texto:has(> .texto__sitio-de-la-lupa) {
+      grid-template:
+        'programa letras' max-content 'programa bytes' minmax(1.5rem, 1fr) 'lector bytes' max-content
+        'medidas lupa' max-content / 12rem minmax(0, 1fr);
     }
 
     .texto__programa {
       grid-area: programa;
-      max-block-size: 5.25rem;
+      align-self: start;
     }
 
     .texto__renglon {
@@ -512,20 +582,12 @@
       grid-area: lupa;
     }
 
-    .texto__lupa > span {
-      inline-size: 2.25rem;
-    }
-
     .texto__lector {
       grid-area: lector;
     }
 
     .texto__lector:not(.texto__lector--quieto) {
-      grid-template: 'quien' auto 'espera' 2lh 'bandeja' 2.375rem 'trozos' 2.375rem / minmax(0, 1fr);
-    }
-
-    .texto__lector--quieto {
-      block-size: auto;
+      grid-template: 'quien' 1.25rem 'espera' 2rem 'bandeja' 2.25rem 'trozos' 2.5rem / minmax(0, 1fr);
     }
 
     .texto__medidas {
@@ -534,29 +596,19 @@
     }
   }
 
-  /* En un teléfono, cuatro renglones de programa y las piezas más juntas. */
-  @container vista (15rem <= inline-size < 27rem) {
+  /* Con la letra al doble, cada cosa en su renglón, y lo que no cabe se desliza. */
+  @container vista (inline-size < 12rem) {
     .texto {
-      row-gap: 6px;
+      margin: calc(-1 * var(--contorno));
+      padding: var(--contorno);
+      block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+      overflow: hidden auto;
     }
 
-    .texto__programa {
-      max-block-size: 4.2rem;
-    }
-  }
-
-  @container vista (inline-size < 15rem) {
-    .texto__lector {
-      grid-template-columns: 6.75rem minmax(0, 1fr);
+    .texto[data-lee] {
+      --alto-del-lector: 9.5rem;
     }
 
-    .texto__lleva {
-      font-size: 0.625rem;
-    }
-  }
-
-  /* Con la letra al doble, cada cosa en su renglón. */
-  @container vista (inline-size < 11rem) {
     .texto__medidas {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       row-gap: var(--e1);
@@ -567,7 +619,21 @@
     }
 
     .texto__lector:not(.texto__lector--quieto) {
-      grid-template: 'quien' auto 'espera' auto 'bandeja' 2.375rem 'trozos' 2.375rem / minmax(0, 1fr);
+      grid-template: 'quien' 1.5rem 'espera' 3rem 'bandeja' 2.25rem 'trozos' 2.5rem / minmax(0, 1fr);
+    }
+
+    .texto__lupa {
+      grid-template-columns: repeat(4, minmax(44px, 1fr));
+      grid-template-rows: 1.25rem repeat(2, max(2.75rem, 44px));
+    }
+
+    .texto__lupa > span {
+      grid-row: 1;
+      grid-column: 1 / -1;
+    }
+
+    .texto__sitio-de-la-lupa {
+      block-size: calc(1.25rem + 2 * max(2.75rem, 44px));
     }
   }
 }

@@ -1,18 +1,19 @@
 #include "tesela.h"
 
 // region: sitio
-template <bool RELLENO>
+template <int CADA>  // cada cuántos números se deja un hueco; con 0 no se deja ninguno
 __device__ int sitio(int i) {
-    return RELLENO ? i + i / 32 : i;
+    if constexpr (CADA == 0) return i;
+    else return i + i / CADA;
 }
 // endregion
 
 // region: kernel
-template <bool RELLENO>
+template <int CADA>
 __global__ void blelloch(const int *datos, int *salida) {
     __shared__ int s[TESELA + TESELA / 32];
     int t = threadIdx.x, inicio = blockIdx.x * TESELA;
-    int uno = sitio<RELLENO>(t), otro = sitio<RELLENO>(t + TESELA / 2);
+    int uno = sitio<CADA>(t), otro = sitio<CADA>(t + TESELA / 2);
     s[uno] = datos[inicio + t];
     s[otro] = datos[inicio + t + TESELA / 2];
     // region: subir
@@ -20,20 +21,20 @@ __global__ void blelloch(const int *datos, int *salida) {
         __syncthreads();
         if (t < TESELA / (2 * d)) {
             int i = 2 * d * t + d - 1;
-            s[sitio<RELLENO>(i + d)] += s[sitio<RELLENO>(i)];
+            s[sitio<CADA>(i + d)] += s[sitio<CADA>(i)];
         }
     }
     __syncthreads();
     // endregion
     // region: bajar
-    if (t == 0) s[sitio<RELLENO>(TESELA - 1)] = 0;
+    if (t == 0) s[sitio<CADA>(TESELA - 1)] = 0;
     for (int d = TESELA / 2; d > 0; d /= 2) {
         __syncthreads();
         if (t < TESELA / (2 * d)) {
             int i = 2 * d * t + d - 1;
-            int izquierda = s[sitio<RELLENO>(i)];
-            s[sitio<RELLENO>(i)] = s[sitio<RELLENO>(i + d)];
-            s[sitio<RELLENO>(i + d)] += izquierda;
+            int izquierda = s[sitio<CADA>(i)];
+            s[sitio<CADA>(i)] = s[sitio<CADA>(i + d)];
+            s[sitio<CADA>(i + d)] += izquierda;
         }
     }
     __syncthreads();

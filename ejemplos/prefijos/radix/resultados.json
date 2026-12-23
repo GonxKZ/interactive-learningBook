@@ -1,6 +1,6 @@
 {
   "id": "prefijos/radix",
-  "huella": "996442bda35fa67d55884975cb907d526d42ea84e1515c50e1a1c47cf7bfa9a9",
+  "huella": "1ae2986fa8202236f51f3efd19c156646cb3aa9dd29d8307f3836a8060050ab5",
   "huellas": {
     "manifiesto": "fcc0dc4a65e70f03df8cf3d4f62ca9937e9e3b1e3ff4260fa569a5a55941cf1f",
     "archivos": [
@@ -18,11 +18,11 @@
       },
       {
         "nombre": "medir.cu",
-        "huella": "afa19e633e81366043649fe5fe48556654784dc7323e3e8a4b3bc2f6112f6f81"
+        "huella": "2d90b74ccefcdada06306b36c858b430a4406e96cf559d56ed3e41a6edb7f364"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:24:28.306Z",
+  "ejecutado": "2026-12-23T04:52:39.755Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -31,10 +31,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1402,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 38.31
+    "carga": 22.32
   },
   "pasos": [
     {
@@ -74,7 +74,7 @@
       "orden": "./medir",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "2^24 claves de 32 bits, milisegundos\nbit a bit, 32 pasadas        66.3\nCUB                           2.6\nThrust                        3.2\nstd::sort, un hilo         3371.7\n",
+      "salida": "2^24 claves de 32 bits, milisegundos\nbit a bit, 32 pasadas        66.4\nCUB                           2.6\nThrust                        3.3\nstd::sort, un hilo         3219.5\n",
       "errores": ""
     }
   ]

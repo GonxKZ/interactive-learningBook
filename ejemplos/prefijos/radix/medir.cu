@@ -2,8 +2,8 @@
 #include <thrust/execution_policy.h>
 #include <thrust/sort.h>
 #include <algorithm>
-#include <chrono>
 #include <cstdio>
+#include <ctime>
 #include <functional>
 #include <vector>
 #include "separar.cu"
@@ -18,10 +18,9 @@ int main() {
     double en_la_cpu = 1e9;
     for (int vez = 0; vez < 3; vez++) {
         ordenadas = v;
-        const auto antes = std::chrono::steady_clock::now();
+        const std::clock_t antes = std::clock();  // el tiempo que ha usado este programa, no el del reloj
         std::sort(ordenadas.begin(), ordenadas.end());
-        const std::chrono::duration<double, std::milli> tardo = std::chrono::steady_clock::now() - antes;
-        en_la_cpu = std::min(en_la_cpu, tardo.count());
+        en_la_cpu = std::min(en_la_cpu, 1000.0 * (std::clock() - antes) / CLOCKS_PER_SEC);
     }
 
     unsigned *original, *claves, *salida;

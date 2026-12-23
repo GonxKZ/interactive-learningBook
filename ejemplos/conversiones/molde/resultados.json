@@ -1,0 +1,58 @@
+{
+  "id": "conversiones/molde",
+  "huella": "ab7979c0bcc8555f213eefa571f3f1ad307e3fce93074ed2d8f5b242b2f64f15",
+  "huellas": {
+    "manifiesto": "0f51a20cf79b79213cc5c10b98ce5e7f27815f6e5bab2d98f10befc1ec6bb3e0",
+    "archivos": [
+      {
+        "nombre": "moldes.cpp",
+        "huella": "e2378dd152509485c235c36670559ceae04ce3dcc05f0c046da605a909b2dd32"
+      },
+      {
+        "nombre": "con-nombre.cpp",
+        "huella": "2a2d790e37698ce5e01ed5e215e0364cda72c163ce4d078f15eb85789da46188"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:55:45.567Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "moldes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c moldes.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c moldes.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "con-nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wold-style-cast -c con-nombre.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "avisados",
+      "orden": "g++ -std=c++23 -Wold-style-cast -c moldes.cpp 2>&1 | grep -c \"use of old-style cast\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "conversiones/molde",
+  "titulo": "Diez moldes de C",
+  "archivos": [
+    "moldes.cpp",
+    "con-nombre.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "moldes",
+      "titulo": "Diez moldes de C y ningún aviso",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c moldes.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang, tampoco",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c moldes.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "con-nombre",
+      "titulo": "Los mismos con su nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wold-style-cast -c con-nombre.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "avisados",
+      "titulo": "Los que señala -Wold-style-cast",
+      "orden": "g++ -std=c++23 -Wold-style-cast -c moldes.cpp 2>&1 | grep -c \"use of old-style cast\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

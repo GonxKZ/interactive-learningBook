@@ -95,7 +95,7 @@ function ElArray({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 }
 
 function Vista({ estado, pieza }: Props) {
-  const filas = {
+  const filas: Readonly<Record<`--${string}`, number>> = {
     '--renglones': renglonesDe(estado).length,
     '--registros': estado.enJuego.length,
     '--array': casillasDe(estado).casillas.length === 0 ? 0 : 1,

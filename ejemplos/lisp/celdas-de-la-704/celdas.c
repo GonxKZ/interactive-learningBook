@@ -79,5 +79,5 @@ int main(void) {
     registros_base[0] = NIL;
     for (int i = 0; i < 9; i++) cons(A, NIL);
     // endregion
-    ensena("(B B C), después de dos ciclos", registros_base[1]);
+    ensena("(B B C), después del ciclo", registros_base[1]);
 }

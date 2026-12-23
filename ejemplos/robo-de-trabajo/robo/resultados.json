@@ -1,0 +1,100 @@
+{
+  "id": "robo-de-trabajo/robo",
+  "huella": "7947e6792f406bccdcba24ad6ca0d3d10045d2d50002c607cc1c2284caeccc63",
+  "huellas": {
+    "manifiesto": "7ac2ce1c33f4e3f480931ba2fd7df29d9162291f4c754aabbc7c3d0935f0a831",
+    "archivos": [
+      {
+        "nombre": "cola.h",
+        "huella": "29f0ce55057055c74912fa8896f0c6cecff83707ebd933cbf570f1ee890643e4"
+      },
+      {
+        "nombre": "equipo.h",
+        "huella": "cc7e7b91ccb301e2099a71d78d2165a30bf4947a285dbdb29a2026a20975329c"
+      },
+      {
+        "nombre": "dibujo.h",
+        "huella": "af5f2114bb6b9f93d338b8800f10eafa50431d721d4e9c29c77db496b0b8a699"
+      },
+      {
+        "nombre": "mapa.cpp",
+        "huella": "30aae4f43fd5fb82c58d48555b864b91707081e0b3f2234d2397634d4e8d1698"
+      },
+      {
+        "nombre": "extremos.cpp",
+        "huella": "2d13f7bb22f011f1ccc156510b70e2c2134e0a3c7baf2d109327c9fa0196eb68"
+      },
+      {
+        "nombre": "cola-con-cerrojo.h",
+        "huella": "7fa49006e616315f5d63e082282d469935c0eeda343f69ec648ae388d261db81"
+      },
+      {
+        "nombre": "precio.cpp",
+        "huella": "7f4cdef3c6f37f5ab7d5d04636ebe6a531333892c9f8314703f23e208a825648"
+      },
+      {
+        "nombre": "ordena.cpp",
+        "huella": "634cdfad26c366e6d1c730aa543c27049460c5f5cbad731a962484c1d8108e49"
+      },
+      {
+        "nombre": "pilas.cpp",
+        "huella": "2c0f6c36ab7b4837dfb6c2cfc44ec0ada7e87290932041763db6195d342b46f7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:48:11.290Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.65
+  },
+  "pasos": [
+    {
+      "id": "mapa",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000000000000000000000000000000000000000000000000000\n0000000000000000000000000000000000000000000000000000000000000000\n0000000000000000000000000000000000000000000000000000000000000000\n3333333333333333333333333333333333333333333333333333333333333333\n7777777777777777777777777777777777777777777777777777777777777777\n0000000000000000000000000000000000000000000000007777333333333333\n5555555555555555555555555555555555555555555555555555550022222222\n4444444444444444444444444444444733333333007044635555556677777777\n1111111111111111111111111111111111111111112277114444222722222222\n6666666666666666666666666666666666666666666666666666613700000000\n2222222222222222222222222222222222222222222222220000000000000000\n3333333333333333333333333333333333333333333333333333333333333333\n4444444444444444444444444444444444444444444444444444444444444444\n4444444444444444444444444444444444444444444444444444444444444444\n4444444444444444444444444444444444444444444444444444444444444444\n4444444444444444444444444444444444444444444444444444444444444444\n\n1024 trozos, 38 robos\nvueltas de cada uno   13 %   14 %   10 %   11 %   10 %   16 %   14 %    8 %\n",
+      "errores": ""
+    },
+    {
+      "id": "extremos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra extremos.cpp -o extremos && ./extremos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "roban         robos   filas por robo\npor arriba       55             28.7\npor abajo       139              3.6\npor arriba       45             20.6\npor abajo       128             11.3\npor arriba       44             36.2\npor abajo        94             12.3\n",
+      "errores": ""
+    },
+    {
+      "id": "precio",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra precio.cpp -o precio && ./precio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            sumas\nuna tarea                      14\ncon un cerrojo en la cola      33\nun hilo                     84647\n",
+      "errores": ""
+    },
+    {
+      "id": "umbral",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra ordena.cpp -o ordena && ./ordena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  umbral   tareas  con 1 cuesta   paralelismo\n       1   131071          1.34           9.0\n      16     8191          1.02           9.0\n     256      511          1.00           8.9\n    4096       31          1.00           7.7\n   32768        3          1.00           3.3\n",
+      "errores": ""
+    },
+    {
+      "id": "pilas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pilas.cpp -o pilas && ./pilas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos  llamadas en la pila más alta\n    1        10\n    8        18\n",
+      "errores": ""
+    }
+  ]
+}

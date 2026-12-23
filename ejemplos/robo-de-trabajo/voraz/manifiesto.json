@@ -1,0 +1,25 @@
+{
+  "id": "robo-de-trabajo/voraz",
+  "titulo": "Un planificador voraz",
+  "archivos": [
+    "voraz.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "turnos",
+      "titulo": "Ordenar 64 números con varios trabajadores",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra voraz.cpp -o voraz && ./voraz",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "8 +127\\.0 +144 +183\\.0 +32"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -129,7 +129,11 @@ En cada corte hay dos filas que se quedan sin suavizar, porque a una le falta la
 
 La segunda línea de la salida es la primera trampa, la de leer y escribir en la misma foto. Las dos listas son creíbles, y ese es el peligro. Nadie las distinguiría de la buena sin la prueba del principio.
 
-El arreglo es que cada franja vea una fila más por cada lado. Esas filas prestadas son su <Define id="zona-halo">halo</Define>. Con los hilos de un mismo programa no hay que copiar nada, porque la memoria es de todos. Basta con que nadie empiece a suavizar hasta que todos hayan acabado de limpiar. Entre máquinas distintas, en cambio, cada una guarda una copia de las filas vecinas, y hay que mandárselas en cada paso.
+El arreglo es que cada franja vea una fila más por cada lado. Esas filas prestadas son su <Define id="zona-halo">halo</Define>. Con los hilos de un mismo programa no hay que copiar nada, porque la memoria es de todos. Basta con que nadie empiece a suavizar hasta que todos hayan acabado de limpiar:
+
+<Secuencia id="sec-esperar-la-fila-del-vecino" />
+
+Entre máquinas distintas, en cambio, cada una guarda una copia de las filas vecinas, y hay que mandárselas en cada paso.
 
 Cortar los datos en trozos seguidos, dar uno a cada hilo y que solo se hablen por los bordes se llama <Define id="descomposicion-geometrica">descomposición geométrica</Define>. Funciona bien porque un trozo tiene mucho más dentro que borde. De una franja de 60 filas, el hilo escribe las 60 y lee 62.
 
@@ -158,12 +162,12 @@ Con números de verdad da igual. Con `float` hay que probarlo:
 
 <Salida ejemplo="patrones-paralelos/estrellas" paso="suma" />
 
-En la segunda columna cada hilo suma su trozo y luego se juntan. Cuando un `float` va por los cuatro millones solo distingue de medio en medio, y cada punto que se le suma, que vale unas decenas, se redondea. Con ocho hilos ninguna suma llega tan arriba. Lo cuenta <C id="error-numerico" />.
+En la segunda columna cada hilo suma su trozo y luego se juntan. Cuando un `float` va por los cuatro millones solo distingue de medio en medio, y cada punto que se le suma, que vale unas decenas, se redondea. Con ocho hilos, la suma de cada uno se queda en medio millón, y ahí se redondea mucho menos. Lo cuenta <C id="error-numerico" />.
 
   </Respuesta>
 </Predice>
 
-Massingill, Mattson y Sanders avisan de esto. El resultado cambia con el orden de las sumas, y elegir uno de los órdenes, por ejemplo el que tenía el programa de antes, y llamarlo «el correcto» no tiene justificación <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 8" />. Aquí el de antes es el peor de la columna.
+Massingill, Mattson y Sanders avisan de esto. El resultado cambia con el orden de las sumas, y elegir uno de los órdenes, por ejemplo el que tenía el programa de antes, y llamarlo «el correcto» no tiene justificación <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 8" />. Aquí el orden más natural, un punto detrás de otro, es el que sale peor.
 
 Aun así, un programa que da un número distinto según los núcleos que tenga la máquina es muy incómodo de probar. La última columna no tiene ese problema:
 
@@ -171,7 +175,7 @@ Aun así, un programa que da un número distinto según los núcleos que tenga l
 
 Los trozos son las filas, sean cuantos sean los hilos. Cada hilo suma las que le tocan y al final se juntan las 480 en orden, así que los paréntesis caen siempre en el mismo sitio. El programa del principio ya sumaba de esta manera, y por eso se le puede exigir el mismo resultado bit a bit.
 
-La lista de estrellas es más difícil. Todos quieren añadir al mismo vector, y si se protege con un cerrojo salen en el orden en que cada uno llegue. La salida es que cada hilo guarde las suyas aparte y las copie después. Le falta saber dónde empieza a copiar, y para eso solo necesita saber cuántas han encontrado los de delante. Si han encontrado 5, 2, 0 y 9, empiezan en 0, 5, 7 y 7. Es una suma de la que se guardan también los pasos intermedios, y se llama *escaneo* (*scan*) o <T id="suma-de-prefijos-paralela" adelanto="lista en la que cada sitio tiene lo que suman los anteriores">suma de prefijos</T>.
+La lista de estrellas es más difícil. Todos quieren añadir al mismo vector, y si se protege con un cerrojo salen en el orden en que cada uno llegue. La salida es que cada hilo guarde las suyas aparte y las copie después. Para eso tiene que saber en qué sitio empieza, y le basta con cuántas han encontrado los de delante. Si han encontrado 5, 2, 0 y 9, empiezan en 0, 5, 7 y 7. Es una suma de la que se guardan también los pasos intermedios, y se llama *escaneo* (*scan*) o <T id="suma-de-prefijos-paralela" adelanto="lista en la que cada sitio tiene lo que suman los anteriores">suma de prefijos</T>.
 
 Con ocho cuentas las acumula uno solo y no se nota. Con miles de hilos también hay que repartir esa suma, que parece imposible porque cada paso necesita el anterior, y de cómo se hace se ocupa <C id="scan-e-histograma" />. Aquí importa reconocerla. Donde haya un bucle con algo que se arrastra de una vuelta a la siguiente, si lo que se arrastra se puede juntar con una operación asociativa, hay un escaneo.
 
@@ -183,7 +187,11 @@ Uno que no se ve venir es este. El telescopio quiere saber cuánta luz hay en un
 
 <Salida ejemplo="patrones-paralelos/areas" paso="areas" />
 
-A la izquierda está la foto y a la derecha la tabla. En cada sitio pone lo que suma todo lo que hay por encima y a su izquierda. La luz de un rectángulo son cuatro lecturas, porque al quitar lo de arriba y lo de la izquierda la esquina se ha quitado dos veces y hay que devolverla. Da igual que el rectángulo tenga nueve puntos o nueve mil. La idea es de Franklin Crow, de 1984, y con ella se puede suavizar cada punto con un cuadrado de distinto tamaño sin que cueste más <F id="15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda" en="§39.3.2" />.
+A la izquierda está la foto y a la derecha la tabla. En cada sitio pone lo que suma todo lo que hay por encima y a su izquierda. La luz de un rectángulo son cuatro lecturas:
+
+<Codigo ejemplo="patrones-paralelos/areas" archivo="areas.cpp" region="rectangulo" />
+
+Al quitar lo de arriba y lo de la izquierda la esquina se ha quitado dos veces y hay que devolverla. Da igual que el rectángulo tenga nueve puntos o nueve mil. La idea es de Franklin Crow, de 1984, y con ella se puede suavizar cada punto con un cuadrado de distinto tamaño sin que cueste más <F id="15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda" en="§39.3.2" />.
 
 ## La forma de los datos dice cómo organizarse
 
@@ -354,7 +362,7 @@ Un programa de verdad tiene varios. El nuestro lleva el quinto, el séptimo y el
 
 <Desarrolla tema="que-limita-a-cada-enano" />
 
-A uno de los autores lo invitaron a una reunión con una pregunta curiosa. ¿Qué harías si tuvieras un ancho de banda infinito con la memoria? IBM pensaba que podía llegar a algo parecido. Contestaron pasando lista a los enanos, a ver a cuáles les serviría <F id="16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns" en="p. 45 (PDF 47)" />.
+A uno de los autores lo invitaron a una reunión con una pregunta curiosa. ¿Qué harías si tuvieras un ancho de banda infinito con la memoria? IBM pensaba que podía llegar a algo parecido con otra manera de empaquetar los chips. Contestaron pasando lista a los enanos, a ver a cuáles les serviría <F id="16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns" en="p. 45 (PDF 47)" />.
 
 Vamos a hacer lo mismo con cuatro cálculos pequeños. El primero compara estrellas por parejas, el segundo es una plantilla de cuatro vecinos, y los otros dos son estos:
 
@@ -439,7 +447,7 @@ Sale caro, porque cada trozo se recorre una vez por cada estado posible. Con dos
 
 <Desarrolla tema="de-sombreadores-a-calculo" />
 
-Mientras los procesadores pasaban de un núcleo a dos, la tarjeta gráfica de muchos ordenadores tenía ya más de cien. Kurt Akeley fue uno de los que hicieron OpenGL a principios de los noventa, y en 2007 contó en el prólogo de *GPU Gems 3* cómo se había llegado hasta ahí <F id="15_lib_2007_nvidia_gpugems3_foreword_index" en="«Foreword»" />.
+Mientras los procesadores pasaban de un núcleo a dos, algunas tarjetas gráficas tenían ya más de cien. Kurt Akeley fue uno de los que hicieron OpenGL a principios de los noventa, y en 2007 contó en el prólogo de *GPU Gems 3* cómo se había llegado hasta ahí <F id="15_lib_2007_nvidia_gpugems3_foreword_index" en="«Foreword»" />.
 
 Las primeras tarjetas hacían siempre los mismos pasos en el mismo orden. Se les daban triángulos y se elegían unas cuantas opciones. Lo que buscaba OpenGL era que esas operaciones se pudieran combinar, para que un programador sacara de ellas cosas que a nadie se le habían ocurrido, y en el año 2000 un artículo demostró que, dando pasada tras pasada, se podía calcular con ellas cualquier sombreador de RenderMan, el programa de las películas de Pixar. Después las tarjetas dejaron escribir programas pequeños, los <C id="del-triangulo-al-pixel">sombreadores</C>, para dos de sus pasos, los vértices y los píxeles. Y con CUDA, recién salida cuando escribe, el programa podía ser cualquiera.
 

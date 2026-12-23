@@ -1,0 +1,25 @@
+{
+  "id": "tensor-cores/redondeo",
+  "titulo": "Una suma en FP32, con FMA y con un Tensor Core",
+  "archivos": [
+    "redondeo.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un solo producto sobre 8 388 608",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 redondeo.cu -o redondeo && ./redondeo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +0\\.99 +8388609 +8388608$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

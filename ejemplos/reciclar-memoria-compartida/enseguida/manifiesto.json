@@ -1,0 +1,41 @@
+{
+  "id": "reciclar-memoria-compartida/enseguida",
+  "titulo": "Unos precios que se borran en cuanto cambian",
+  "archivos": [
+    "tarifas.h",
+    "enseguida.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cobrar",
+      "titulo": "Compilar y cobrar mientras cambian los precios",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra enseguida.cpp -o enseguida && ./enseguida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "no suman: [1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "con-asan",
+      "titulo": "Con AddressSanitizer mirando",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=address enseguida.cpp -o enseguida-a && ./enseguida-a 2>&1 | awk '/ERROR/ {print $2, $3} /^(READ|freed|previously)/ {print \"  \" $0} / #[0-9] .*(enseguida.cpp|tarifas.h)/ && !v[$4 $NF]++ {sub(/.*\\//, \"\", $NF); print \"     \", $4, $NF}' | sed -E 's/ at 0x.*//; s/(READ of size [0-9]+).*/\\1/; s/ by thread.*:/:/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "heap-use-after-free"
+        }
+      },
+      "limites": {
+        "segundos": 90,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

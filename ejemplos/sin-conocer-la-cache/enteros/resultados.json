@@ -1,0 +1,58 @@
+{
+  "id": "sin-conocer-la-cache/enteros",
+  "huella": "bf5d6f8af24ba3c46e16b4f77dc0a16ef67b7545b9ec2260783e2789e8b19d42",
+  "huellas": {
+    "manifiesto": "2d3d7d932a74c01ed1fb3f56cbe94fe0bf6627e598d450ab7f914ff15b12246c",
+    "archivos": [
+      {
+        "nombre": "emde.hpp",
+        "huella": "43a963fd558bd20fe0306aed286deb54e84d63ffc6e4d43b74f7d97677018f40"
+      },
+      {
+        "nombre": "pasos.cpp",
+        "huella": "6ae85e35f4970877236da65222cdcd83e12b2d0d6b2d7a225ec6176ab7fd97d8"
+      },
+      {
+        "nombre": "sacar.cpp",
+        "huella": "04978d0293d6898c3000f27217a73987c3acc83a933bb765b75c9ccf98c9f4ca"
+      },
+      {
+        "nombre": "prefijos.py",
+        "huella": "0dec861f023be643706c99ca924ca7c32dd76a8af5ee91d1e72eeba57d738ce4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:27:47.319Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "pasos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pasos.cpp -o pasos && ./pasos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bits  claves  como mucho   media  dicotómica\n   8      85           4     3.4           7\n  16   17142           5     4.3          15\n  32   20000           6     4.8          15\n  64   20000           7     5.8          15\n",
+      "errores": ""
+    },
+    {
+      "id": "prefijos",
+      "orden": "python3 prefijos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10000 claves de 32 bits\ntablas que se miran, como mucho: 6 de 33\napuntes en las tablas: 198341, 20 por clave\nsi solo entra una de cada 32: 8022, 0.8 por clave\n",
+      "errores": ""
+    },
+    {
+      "id": "sacar",
+      "orden": "g++ -std=c++23 -O1 -Wall -Wextra -fsanitize=address,undefined sacar.cpp -o sacar && ./sacar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iguales, y al final quedan 32796\n",
+      "errores": ""
+    }
+  ]
+}

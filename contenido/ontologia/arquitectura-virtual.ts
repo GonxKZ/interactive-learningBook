@@ -23,8 +23,8 @@ export default definirTermino({
   vecinos: [
     {
       termino: 'arquitectura-real',
-      vinculo: 'se-distingue-de',
-      explicacion: 'La virtual dice lo que el programa necesita, y la real, qué instrucciones se escriben.',
+      vinculo: 'se-implementa-con',
+      explicacion: 'La virtual dice lo que el programa necesita, y la real es una GPU que sabe hacerlo.',
     },
     {
       termino: 'representacion-intermedia',

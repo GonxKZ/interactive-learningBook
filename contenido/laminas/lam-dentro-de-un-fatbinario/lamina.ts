@@ -165,9 +165,15 @@ const lamina: Lamina = {
     },
     {
       tipo: 'copia',
-      desde: 'controlador/jit',
-      hacia: 'cache',
-      explicacion: 'Lo que sale se guarda para la próxima vez.',
+      desde: 'cache',
+      hacia: 'controlador/jit',
+      explicacion: 'Guarda lo que ha salido de él, para la próxima vez.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'cache',
+      hacia: 'controlador',
+      explicacion: 'La segunda vez, lo que se carga sale de aquí.',
     },
     {
       tipo: 'alimenta',

@@ -23,7 +23,7 @@ export default definirTermino({
     { termino: 'cubin', vinculo: 'presupone', explicacion: 'Es una de las dos cosas que puede devolver.' },
     {
       termino: 'compute-cache',
-      vinculo: 'se-implementa-con',
+      vinculo: 'presupone',
       explicacion:
         'Desde CUDA 12.9, NVRTC también la usa. Si encuentra ahí lo que le piden, se ahorra la última parte del trabajo.',
     },

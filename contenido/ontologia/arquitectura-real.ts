@@ -23,7 +23,7 @@ export default definirTermino({
   vecinos: [
     {
       termino: 'arquitectura-virtual',
-      vinculo: 'se-implementa-con',
+      vinculo: 'presupone',
       explicacion: 'Tiene que saber hacer todo lo que pide la virtual.',
     },
     { termino: 'cubin', vinculo: 'presupone', explicacion: 'Un cubin se hace para una arquitectura real.' },

@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'inline PTX',
   variantes: ['inline PTX', 'PTX dentro de C++'],
   necesidad:
-    'Hay instrucciones de la GPU que no tienen ninguna función de CUDA, y leer el número de carril o el reloj son casos de todos los días.',
+    'Hay instrucciones de la GPU que no tienen ninguna función de CUDA, y otras que la tienen y por dentro son una línea de estas.',
   definicion:
     'Instrucciones de PTX escritas dentro del código de C++ con `asm`. Detrás de los dos puntos se dice qué variables entran y salen, y el compilador les busca registros.',
   frontera:

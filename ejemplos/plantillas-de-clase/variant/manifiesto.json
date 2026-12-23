@@ -1,0 +1,78 @@
+{
+  "id": "plantillas-de-clase/variant",
+  "titulo": "Uno de varios, y cuál",
+  "determinista": true,
+  "archivos": [
+    "variant.cpp",
+    "visitar.cpp",
+    "silencio.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "variant",
+      "titulo": "Los dieciséis bytes, según lo que guarda, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra variant.cpp -o variant && ./variant",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "index 1"
+        }
+      }
+    },
+    {
+      "id": "variant-clang",
+      "titulo": "Los dieciséis bytes, según lo que guarda, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra variant.cpp -o variant && ./variant",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "index 1"
+        }
+      }
+    },
+    {
+      "id": "visitar",
+      "titulo": "Una función para cada caso, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra visitar.cpp -o visitar && ./visitar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un texto de 5 letras"
+        }
+      }
+    },
+    {
+      "id": "visitar-clang",
+      "titulo": "Una función para cada caso, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra visitar.cpp -o visitar && ./visitar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un texto de 5 letras"
+        }
+      }
+    },
+    {
+      "id": "silencio",
+      "titulo": "Un 2.75 y una función de enteros, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra silencio.cpp -o silencio && ./silencio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un entero, 2"
+        }
+      }
+    },
+    {
+      "id": "silencio-clang",
+      "titulo": "Un 2.75 y una función de enteros, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra silencio.cpp -o silencio && ./silencio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un entero, 2"
+        }
+      }
+    }
+  ]
+}

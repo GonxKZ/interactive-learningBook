@@ -1,0 +1,43 @@
+{
+  "id": "herencia-y-despacho/tabla",
+  "titulo": "El puntero que no se ve",
+  "archivos": [
+    "tabla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer los ocho primeros bytes",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el mismo puntero"
+        }
+      }
+    },
+    {
+      "id": "volcado",
+      "titulo": "La tabla de Variable",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c tabla.cpp && sed -n '/^Vtable for Variable/,/^$/p' tabla.cpp.*.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Nodo::escribir"
+        }
+      }
+    },
+    {
+      "id": "clase",
+      "titulo": "La disposición de Nodo",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c tabla.cpp && sed -n '/^Class Nodo/,/^$/p' tabla.cpp.*.class | grep size",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "base size=12"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

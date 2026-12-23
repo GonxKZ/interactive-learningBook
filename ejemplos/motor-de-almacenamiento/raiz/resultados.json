@@ -1,0 +1,29 @@
+{
+  "id": "motor-de-almacenamiento/raiz",
+  "huella": "b324444f003c8690876d4b95dca94da19d35fe19476451f957b43ace92486e0f",
+  "huellas": {
+    "manifiesto": "69a8192671bb3d5c8b92c047f554b6f57962e29b182d9f72f8c5b2f80c607d50",
+    "archivos": [
+      {
+        "nombre": "copia.py",
+        "huella": "9135a5e0e99806008d14ef78d46db25f09ac3d682e19c84e1f31332535027ea5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:23:35.196Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "copia",
+      "orden": "python3 copia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Un cambio escribe 3 nodos y la raíz.\nal volver la luz, el árbol es   el viejo   el nuevo   no se lee\nsin esperar a los nodos                8          1           7\ncon fsync                              8          1           0\n1000 claves y 10000 cambios dejan 146668 nodos, y se usan 1000.\n",
+      "errores": ""
+    }
+  ]
+}

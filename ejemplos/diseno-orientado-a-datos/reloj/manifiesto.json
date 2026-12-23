@@ -1,0 +1,22 @@
+{
+  "id": "diseno-orientado-a-datos/reloj",
+  "titulo": "Lo que tardan cuatrocientas mil chispas",
+  "archivos": [
+    "chispas.hpp",
+    "reloj.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "El mejor de cuarenta fotogramas de cada manera",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off reloj.cpp -o reloj && ./reloj",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^solo lo que se usa +\\d\\.\\d ms"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

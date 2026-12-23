@@ -1,0 +1,12 @@
+{
+  "id": "idiomas-de-cpp-y-rust/valor",
+  "titulo": "Copiar un objeto que está en otro sitio",
+  "archivos": ["sin-destructor.hpp", "nivel.cpp", "copia.cpp", "constante.cpp", "indirecto.hpp", "emisor.hpp", "emisor.cpp", "usa.cpp"],
+  "pasos": [
+    {"id": "sin-destructor", "titulo": "Sin escribir el destructor", "orden": "g++ -std=c++23 -c nivel.cpp", "espera": {"clase": "no-compila", "diagnostico": "incomplete type"}, "limites": {"segundos": 300}},
+    {"id": "copia", "titulo": "Copiar un emisor", "orden": "g++ -std=c++23 -fmax-errors=1 -c copia.cpp", "espera": {"clase": "no-compila", "diagnostico": "use of deleted function"}, "limites": {"segundos": 300}},
+    {"id": "constante", "titulo": "Una función const que cambia lo de dentro", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror constante.cpp -o constante && ./constante", "espera": {"clase": "exito", "salida": {"contiene": "después 0"}}, "limites": {"segundos": 300}},
+    {"id": "indirecto", "titulo": "Con un puntero que se copia", "orden": "g++ -std=c++26 -Wall -Wextra -Wpedantic -Werror usa.cpp emisor.cpp -o usa && ./usa", "espera": {"clase": "exito", "salida": {"contiene": "uno 7, otro 0"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

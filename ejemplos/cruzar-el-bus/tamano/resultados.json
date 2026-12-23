@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/tamano",
+  "huella": "0151ba0e03b49052302650e3e862bf2013a2962e70ceaf9f4ddfd97f9234d7be",
+  "huellas": {
+    "manifiesto": "3967bff35d6ca835ebf3b99a6b1be6aa65a2f8edfdd0bf4c877a85cdab9bc860",
+    "archivos": [
+      {
+        "nombre": "tamano.cu",
+        "huella": "635fb2a8efb4aa51454362d682b12f412a01fdd87010a10e1a7c57925bf81d8b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:18:49.055Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.28
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 tamano.cu -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de la CPU a la GPU\n                       malloc     cudaMallocHost\n     bytes         us    GB/s         us    GB/s\n         4        9.0    0.00       10.0    0.00\n      4096       10.4    0.39       11.8    0.35\n     65536       20.6    3.18       17.1    3.82\n   1048576      186.0    5.64       98.2   10.68\n  16777216     3129.0    5.36     1515.6   11.07\n 268435456    44509.2    6.03    20026.8   13.40\n\nde la GPU a la CPU\n                       malloc     cudaMallocHost\n     bytes         us    GB/s         us    GB/s\n         4       11.2    0.00        9.4    0.00\n      4096       12.0    0.34        9.5    0.43\n     65536       22.8    2.87       13.6    4.83\n   1048576      203.0    5.17       93.0   11.27\n  16777216     1801.7    9.31     1298.4   12.92\n 268435456    47874.7    5.61    20424.1   13.14\n",
+      "errores": ""
+    }
+  ]
+}

@@ -485,6 +485,12 @@
       --bajo-la-caja: 1.5rem;
     }
 
+    /* Con el cajón debajo, el dibujo cede sitio para seguir en la página de su título. */
+    .cabe__lienzo:has(~ .cabe__cajon) {
+      --alto-de-tira: 2.5rem;
+      --aire: 0.75rem;
+    }
+
     .cabe__dato > b {
       font-size: 1.125rem;
       line-height: 1.25rem;
@@ -590,6 +596,17 @@
 
     .cabe__lienzo {
       --alto-de-tira: 1.75rem;
+    }
+
+    /* Debajo del bloque queda libre el renglón en el que se lee «montón». */
+    .cabe__bloque {
+      grid-template-rows: var(--alto-de-tira);
+      align-content: start;
+      align-self: start;
+    }
+
+    .cabe__bloque > small {
+      display: none;
     }
 
     /* Un entero mide lo que un dedo, aunque haya que correr la regla. */

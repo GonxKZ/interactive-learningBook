@@ -14,7 +14,7 @@ const quienPide = ([una, otra]: readonly [Final<Estado>, Final<Estado>]): number
   pide(una) ? (pide(otra) ? 0 : 1) : pide(otra) ? 3 : 2;
 
 const QUIEN_PIDE = ['Las dos', 'Solo `std::function`', 'Ninguna'] as const;
-const LAS_DOS_CAJAS = ['En `std::function`', 'En `std::move_only_function`'] as const;
+const LAS_DOS_CAJAS = ['En `std::function`', 'En la que solo se mueve'] as const;
 
 export const mesaDeLasCajas: Mesa<Configuracion, Estado, Accion, Suceso> = {
   ficha: {
@@ -139,7 +139,7 @@ export const mesaDeLasCajas: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'libre',
       titulo: 'A tu aire',
-      invitacion: 'Pon y quita capturas. ¿Cuál es la lambda más grande que `std::function` guarda dentro?',
+      invitacion: '¿Cuál es la lambda más grande que cabe dentro?',
       configuracion: { capturas: ['largo', 'entero'], caja: 'function' },
       horizonte: PASOS,
       fotogramas: [0, 4],

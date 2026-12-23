@@ -1696,12 +1696,13 @@ const contenedores = planificar({
   dialogaCon: ['nucleo-y-privilegios', 'memoria-virtual', 'llamadas-al-sistema'],
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
   laminas: ['lam-tres-formas-de-aislar'],
-  rayosx: ['rx-filtros-seccomp-en-marcha', 'rx-espacio-de-nombres-denegado'],
   terminos: ['espacio-de-nombres-de-linux', 'contenedor-de-linux'],
   fuentes: [
     '03-especificacion-2025-man-man2_clone',
     '03-especificacion-2025-man-man5_proc_pid_status',
     '03-especificacion-2025-kdoc-psi',
+    '16_pap_2015_verma_borg_cluster_management_google_eurosys',
+    'linux-2025-control-group-v2-6-18',
   ],
 });
 

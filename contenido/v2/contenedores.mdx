@@ -1,0 +1,502 @@
+Cinco líneas que preguntan dónde están.
+
+<Codigo ejemplo="contenedores/donde-estoy" archivo="donde.sh" />
+
+`$(…)` ejecuta lo que hay dentro y pone en su sitio lo que escriba. `$$` es el número del propio proceso. En `/proc` hay una carpeta por cada proceso, con su número por nombre, y `/proc/[0-9]*` las encuentra todas, porque se escribe con un patrón que quiere decir «una cifra y lo que venga detrás».
+
+En la terminal del portátil donde se escribe este libro contesta con el nombre de quien lo escribe, el del portátil, un número de proceso de siete cifras y casi seiscientos procesos en marcha.
+
+<Predice
+  id="donde-estoy"
+  pregunta="Los programas del libro se ejecutan en ese mismo portátil, sin ninguna máquina virtual. ¿Qué escribe este cuando lo ejecuta el libro?"
+  ejemplo="contenedores/donde-estoy"
+  paso="ejecutar"
+>
+  <Opcion>Lo mismo, con otro número de proceso</Opcion>
+  <Opcion correcta>Otro usuario, otra máquina, un número de proceso de una cifra y menos de diez procesos</Opcion>
+  <Opcion>Solo errores</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="contenedores/donde-estoy" paso="ejecutar" />
+
+No existe ningún portátil que se llame `estratos`. La única línea que coincide con la de la terminal es la última.
+
+  </Respuesta>
+</Predice>
+
+Todos los programas de este libro se han ejecutado así, también los de los capítulos que ya has leído. Quien los escribe se equivoca, y un programa equivocado podría borrar un archivo, llenar la memoria o dejar en la página el nombre de una persona. Encerrarlos en una <T id="maquina-virtual-de-sistema">máquina virtual</T> funcionaría, y habría que arrancar un sistema operativo entero para cada uno. Lo que se hace es más barato. Son procesos corrientes de ese Linux, y Linux les cuenta otra cosa.
+
+## Un proceso al que se le esconden cosas
+
+<Desarrolla tema="un-contenedor-por-dentro" />
+
+En <C id="virtualizacion" /> había un <T id="hipervisor">hipervisor</T> que fingía un procesador, una memoria y unos dispositivos, y dentro arrancaba otro sistema operativo que se lo creía. Aquí no hay nada fingido por debajo. La última línea del programa dice la misma versión del núcleo dentro y fuera porque es el mismo núcleo. Hay uno solo, y atiende las <T id="llamada-al-sistema">llamadas al sistema</T> de todos.
+
+Lo que cambia es qué contesta. El núcleo es quien decide qué ve un <T id="proceso">proceso</T>. Cuando un programa pregunta cómo se llama la máquina, qué procesos hay o qué contiene `/home`, la respuesta la da él, y puede dar una distinta a cada uno.
+
+{/* sin enlazar: espacios de nombres */}
+
+Un <Define id="contenedor-de-linux">contenedor</Define> es un grupo de procesos con tres cosas puestas.
+
+- Una vista propia de lo que hay, hecha con *espacios de nombres*.
+- Un tope de lo que pueden gastar, hecho con <T id="grupo-de-control">grupos de control</T>.
+- Una lista de lo que pueden pedirle al núcleo, hecha con un *filtro de llamadas*.
+
+Son tres mecanismos separados. Se inventaron en años distintos y se pueden usar por separado, y para el núcleo no hay nada que se llame contenedor. No existe ninguna llamada al sistema que cree uno. La palabra es de los programas que ponen las tres cosas a la vez, como Docker o Podman.
+
+Suelen poner una cuarta, que es una carpeta. Un servicio necesita su ejecutable, sus bibliotecas y sus archivos de configuración, y se llevan todos juntos en lo que se llama una *imagen*. El proceso arranca con esa carpeta como raíz y encuentra ahí las versiones que esperaba, sean las que sean las del resto de la máquina. Para mucha gente esta es la parte que importa.
+
+Google llevaba años trabajando así cuando lo contó. En un artículo de 2015 explica que cada tarea de sus centros de datos era un grupo de procesos en un contenedor y que casi ninguna corría en una máquina virtual <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§2.3" />. En la mitad de sus máquinas había nueve tareas o más a la vez <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§6" />. Con nueve sistemas operativos de más en cada una, la cuenta sale muy distinta.
+
+## Qué números y qué nombres existen para cada uno
+
+<Desarrolla tema="espacios-de-nombres" />
+
+Un <Define id="espacio-de-nombres-de-linux">espacio de nombres</Define> es una tabla que da sentido a los nombres de una clase de cosas. El número de proceso 3 es un nombre. `/home` es un nombre. El usuario 1000 también. Cada proceso está apuntado a un espacio de cada clase, y cuando usa un nombre, el núcleo lo busca en el suyo. (No tiene que ver con el `namespace` de C++, que agrupa identificadores de un programa y desaparece al compilar.)
+
+Hasta 2002 había uno de cada clase para toda la máquina y nadie hablaba de espacios. Se fueron partiendo de uno en uno. Estos son los que se pueden separar al crear un proceso, con la versión de Linux en la que apareció cada uno <F id="03-especificacion-2025-man-man2_clone" en="CLONE_NEWNS a CLONE_NEWUTS" />.
+
+<Comparativa id="tab-espacios-de-nombres" titulo="Lo que se puede separar">
+
+| Espacio | Qué nombres reparte | Qué deja de ver quien está dentro | Desde |
+|---|---|---|---|
+| Montajes (`mnt`) | Las rutas de los archivos | Los discos y las carpetas que no le pongas | 2.4.19 |
+| UTS (`uts`) | El nombre de la máquina | El de verdad | 2.6.19 |
+| IPC (`ipc`) | Las colas y la memoria compartida con nombre | Las de los demás procesos | 2.6.19 |
+| PID (`pid`) | Los números de proceso | Los procesos de fuera | 2.6.24 |
+| Red (`net`) | Tarjetas, direcciones y puertos | La red de la máquina | 2.6.24 |
+| Usuarios (`user`) | Los números de usuario y de grupo | Quién es quién fuera | 3.8 |
+| Grupos de control (`cgroup`) | La ruta de su grupo | En qué parte del árbol está | 4.6 |
+
+</Comparativa>
+
+En qué espacio está cada proceso se puede preguntar. Los archivos de `/proc/self/ns` son enlaces con el tipo de espacio y un número que lo identifica. Dos procesos que tengan el mismo número comparten ese espacio.
+
+<Codigo ejemplo="contenedores/espacios" archivo="espacios.sh" />
+
+<Salida ejemplo="contenedores/espacios" paso="ejecutar" />
+
+Hay uno que no estaba en la tabla, `time`, que se añadió después y da a cada uno su propio reloj de tiempo encendido. <Epi c="observacion">De los ocho, es el único cuyo número coincide con el que sale en la terminal del portátil.</Epi> Quien montó este contenedor separó siete y dejó ese. Dentro de un momento veremos qué se nota.
+
+### Un proceso con dos números
+
+El programa del principio era el proceso 3. Para el resto de la máquina tiene otro número, de siete cifras, y con él lo encuentra quien mire desde fuera. Los dos son suyos. El núcleo le da uno en cada espacio de PID en el que está, porque los espacios se meten unos dentro de otros, y los apunta todos en la línea `NSpid` de `/proc/PID/status` <F id="03-especificacion-2025-man-man5_proc_pid_status" en="NSpid" />. <Epi c="observacion">Al buscar desde la terminal un proceso de un contenedor nuestro, la línea decía `2210106 2`.</Epi> Es el 2210106 de la máquina y el 2 de su contenedor.
+
+La vista solo está recortada en un sentido. Desde fuera se ve todo lo que hay dentro, y el administrador de la máquina puede terminar cualquiera de esos procesos. Desde dentro no se puede ni nombrar a los de fuera, porque no tienen número.
+
+El 1 es especial. En <C id="procesos" /> viste que los huérfanos pasan a ser hijos del proceso 1, que se encarga de recogerlos. En un espacio nuevo, el 1 es el primero que entra, y hereda el cargo quiera o no. Si es un servicio que no espera a nadie, los zombis se le van acumulando. Y cuando el 1 termina, el núcleo termina con todos los demás del espacio.
+
+### El dueño del archivo no es nadie
+
+Los usuarios también son números, y la tabla que los traduce está en `/proc/self/uid_map`. En la salida de antes son las tres cifras del final, `1000 0 1`. Se leen así. A partir del usuario 1000 de aquí dentro, y del 0 del espacio que lo rodea, se corresponde un usuario. No hay nada más apuntado. (Ese 0 no es el `root` de la máquina. El programa que monta el contenedor mete un espacio dentro de otro, y el de en medio traduce su 0 al usuario corriente que lo puso en marcha.)
+
+Todos los demás usuarios de la máquina no tienen nombre aquí. Y sin embargo hay archivos suyos a la vista. Este programa crea uno y pregunta de quién es ese, de quién es `ls`, que en cualquier Linux es de `root`, y de quién es el proceso 1.
+
+<Codigo ejemplo="contenedores/de-quien-es" archivo="dueno.sh" />
+
+`stat -c` escribe lo que se le pida de cada archivo. `%n` es el nombre, `%U` el dueño y `%u` su número.
+
+<Predice
+  id="de-quien-es"
+  pregunta="¿De quién dice que es `/usr/bin/ls`?"
+  ejemplo="contenedores/de-quien-es"
+  paso="ejecutar"
+>
+  <Opcion salida="/usr/bin/ls es de root, el 0">De `root`, el 0</Opcion>
+  <Opcion salida="/usr/bin/ls es de usuario, el 1000">De `usuario`, el 1000</Opcion>
+  <Opcion salida="/usr/bin/ls es de nobody, el 65534">De `nobody`, el 65534</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="contenedores/de-quien-es" paso="ejecutar" />
+
+El núcleo no puede dar un número que no existe aquí y da siempre el mismo, el 65 534. A ese número se le llama `nobody`.
+
+  </Respuesta>
+</Predice>
+
+El archivo sigue siendo de `root`, y las comprobaciones se hacen con el dueño de verdad. Que aquí se vea otro nombre no te da ningún permiso sobre él. Por la misma razón, un proceso que sea el usuario 0 dentro de un contenedor puede ser cualquiera fuera, y es lo segundo lo que cuenta cuando toca algo de la máquina.
+
+Con esto se entiende qué ventaja tiene separar los usuarios. Un servicio que se empeñe en ser `root` puede serlo en su contenedor. Si alguien lo engaña y consigue salir, sale como un usuario corriente.
+
+## Ve la máquina entera y puede gastar un trozo
+
+<Desarrolla tema="limites-de-un-contenedor" />
+
+Un espacio de nombres quita cosas de la vista y no quita ni un byte. El proceso 3 del contenedor podría pedir toda la memoria del portátil. De eso se ocupan los <T id="grupo-de-control">grupos de control</T>, que ya conoces de <C id="medir-la-memoria" />. El contenedor va en un grupo, y en los archivos de ese grupo están sus topes. `memory.max` es la memoria y `pids.max`, el número de procesos <F id="linux-2025-control-group-v2-6-18" en="«Memory Interface Files» y «PID Interface Files»" />.
+
+Este programa pregunta por las dos cosas. Primero le pide al sistema cuánta memoria y cuántos procesadores tiene la máquina, con `sysconf`, que es como lo pregunta casi todo el mundo. Después lee los dos archivos de su grupo. La función `del_grupo` abre el archivo que se le diga y saca de él un número.
+
+<Codigo ejemplo="contenedores/cuanta-maquina-ve" archivo="cuanta.c" />
+
+<Predice
+  id="cuanta-memoria"
+  pregunta="El contenedor tiene un máximo de 256 MiB. ¿Qué memoria le dice `sysconf` que tiene la máquina?"
+  ejemplo="contenedores/cuanta-maquina-ve"
+  paso="ejecutar"
+>
+  <Opcion salida="memoria de la máquina    256 MiB">256 MiB</Opcion>
+  <Opcion salida="memoria de la máquina  30816 MiB">Los 30 816 MiB del portátil</Opcion>
+  <Opcion salida="memoria de la máquina     -1 MiB">Un error</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="contenedores/cuanta-maquina-ve" paso="ejecutar" />
+
+Nadie separa la cantidad de memoria. No es un nombre y no hay ningún espacio que la recorte.
+
+  </Respuesta>
+</Predice>
+
+Las dos parejas de números son ciertas y contestan a preguntas distintas. La máquina tiene 30 816 MiB. A ti te dejan 256, y si te pasas, el núcleo termina un proceso del grupo, como viste con `llenar`.
+
+De esa diferencia salen averías que cuesta entender la primera vez. Un programa que al arrancar mira cuánta memoria hay y se reserva una cuarta parte pide 7700 MiB donde tiene 256. Otro que crea un hilo por procesador crea 16 aunque le dejen usar medio. En los dos casos el programa funciona en el portátil de quien lo escribió y muere en el contenedor, y el mensaje, si hay alguno, solo dice que lo han matado. Los que están pensados para vivir en contenedores leen los archivos del grupo.
+
+Con el reloj de la máquina pasa lo mismo, y es lo que se nota de no haber separado el espacio `time`.
+
+<Codigo ejemplo="contenedores/cuanta-maquina-ve" archivo="lleva.sh" />
+
+<Salida ejemplo="contenedores/cuanta-maquina-ve" paso="lleva" />
+
+El contenedor acaba de nacer y le han dicho que la máquina lleva más de un día encendida.
+
+El tope de procesos evita otra clase de accidente, la del programa que crea hijos sin parar.
+
+<Codigo ejemplo="contenedores/hijos-hasta-el-tope" archivo="hijos.c" />
+
+`fork` devuelve un número negativo cuando no puede crear al hijo, y ahí se acaba el bucle. Al final, `kill` con un 0 manda la señal a todos los procesos de su grupo de señales, que son él y sus hijos, y él la ignora.
+
+<Salida ejemplo="contenedores/hijos-hasta-el-tope" paso="ejecutar" />
+
+El tope son 512. Los cuatro que faltan son el propio programa y los tres que lo han puesto en marcha. Fuera del contenedor el resto de la máquina no ha notado nada.
+
+El procesador se reparte de otra manera, porque se puede dar y quitar. En `cpu.max` hay dos números, un tiempo permitido y cada cuánto se renueva <F id="linux-2025-control-group-v2-6-18" en="«CPU Interface Files»" />. <Epi c="observacion">Al lanzar un grupo con un tope del 50 %, `systemd` escribe `50000 100000`.</Epi> Son microsegundos. En cada décima de segundo, los procesos del grupo pueden usar 50 ms de procesador entre todos, y cuando los gastan se quedan parados hasta la décima siguiente. Un programa con 16 hilos en 16 núcleos consume los 50 ms en poco más de tres, y después está 97 sin hacer nada. Si alguien esperaba una respuesta en ese rato, la recibe tarde, y la máquina está casi vacía.
+
+Google distingue por eso dos clases de recursos. A quien se pasa de procesador se le frena, y sigue vivo. La memoria no se puede quitar poco a poco, y a quien se pasa hay que terminarlo <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§6.2" />. Linux deja poner un aviso antes, `memory.high`. Quien lo pasa va más despacio, porque el núcleo se dedica a quitarle páginas, y no muere <F id="linux-2025-control-group-v2-6-18" en="«Memory Interface Files»" />. Para saber si un contenedor va justo sin esperar a que muera, cada grupo tiene sus archivos `memory.pressure`, `cpu.pressure` e `io.pressure`, con el mismo formato que los de toda la máquina <F id="03-especificacion-2025-kdoc-psi" en="«Cgroup2 interface»" />.
+
+## Lo que se le puede pedir al núcleo
+
+<Desarrolla tema="seccomp" />
+
+Queda un agujero, y es el más grande. El núcleo es el mismo para todos, y lo que separa a un contenedor de los demás son las comprobaciones que hace. Si alguna falla, no hay nada detrás. ¿Por cuántos sitios se le puede hablar?
+
+<Salida ejemplo="contenedores/cuantas-llamadas" paso="contar" />
+
+Un servicio que lee peticiones de la red y contesta usa unas decenas. Las otras trescientas están a su alcance igual, con todo su código detrás, y alguna no se ha usado en serio en diez años. Un error en cualquiera de ellas le sirve a quien se haya hecho con el servicio.
+
+*seccomp* es la manera de renunciar a ellas. La versión más antigua deja al proceso con cuatro, `read`, `write`, `_exit` y la que hace falta para volver de una señal. Se pide con `prctl`, una llamada que cambia ajustes del propio proceso.
+
+<Codigo ejemplo="contenedores/filtro-estricto" archivo="estricto.c" />
+
+<Predice
+  id="estricto"
+  pregunta="`getppid` devuelve el número del padre. ¿Qué escribe el programa?"
+  ejemplo="contenedores/filtro-estricto"
+  paso="ejecutar"
+>
+  <Opcion>Las dos líneas</Opcion>
+  <Opcion correcta>Solo la primera</Opcion>
+  <Opcion>Ninguna de las dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="contenedores/filtro-estricto" paso="ejecutar" />
+
+Un código por encima de 128 quiere decir que lo mató una señal. 137 es 128 más 9, y la 9 es `SIGKILL`.
+
+  </Respuesta>
+</Predice>
+
+Con cuatro llamadas no se puede ni pedir memoria. Solo sirve para un proceso que reciba datos por un descriptor ya abierto, haga cuentas y devuelva el resultado.
+
+### Un filtro a medida
+
+Desde 2012 se puede decidir llamada por llamada. El proceso le da al núcleo un programa muy corto, y el núcleo lo ejecuta cada vez que el proceso llama al sistema, antes de hacerle caso. El programa recibe el número de la llamada y sus argumentos, y contesta qué hacer.
+
+Se escribe en BPF, que es un lenguaje de máquina inventado para que el núcleo ejecute código ajeno sin peligro. Este no tiene bucles, y por eso acaba siempre. Las macros de Linux son difíciles de leer, así que las hemos envuelto en tres con nombre.
+
+<Codigo ejemplo="contenedores/filtro" archivo="filtro.c" region="reglas" />
+
+`LEE` trae un campo de lo que ha pedido el proceso. `SI_ES` lo compara y dice cuántas líneas hay que saltarse, primero si es igual y después si no lo es. `CONTESTA` acaba.
+
+Síguelo con una llamada a `socket`, que es la que pide un extremo de una conexión de red. En la línea 0 se lee la arquitectura. En la 1 se compara con la de x86-64, es igual y se salta una, la que mata. La 3 lee el número de la llamada. En la 4 coincide con el de `socket`, no se salta ninguna y la línea siguiente contesta con un error, `EPERM`. Cualquier otra llamada se salta esa línea y llega a la última, que la deja pasar.
+
+La comprobación de la arquitectura parece de más y es la que cierra la puerta de atrás. Un proceso de 64 bits puede hacer también llamadas de las de 32, y allí los números son otros. El 41, que aquí es `socket`, es allí `dup`.
+
+<Codigo ejemplo="contenedores/filtro" archivo="filtro.c" region="poner" />
+
+`red` es otro programa. Pide un socket, dice qué ha pasado y escribe las líneas de su propio `/proc/self/status` que hablan de filtros. No sabe nada de que le hayan puesto uno. Ejecutado a secas:
+
+<Salida ejemplo="contenedores/filtro" paso="sin" />
+
+Y arrancado desde `filtro`:
+
+<Salida ejemplo="contenedores/filtro" paso="con" />
+
+El filtro ha sobrevivido al `execl`, y lo heredarían sus hijos. No hay ninguna manera de quitarlo. Se pueden añadir más, y entonces se ejecutan todos y gana el más severo. De esa forma, quien monta el contenedor pone el filtro y después arranca el servicio, que nace ya con él.
+
+`PR_SET_NO_NEW_PRIVS` es una condición. Quien la activa promete que ni él ni nadie que descienda de él ganará permisos al ejecutar un programa. Sin ella habría una trampa. Recuerda los ejecutables con *set-user-ID* de <C id="procesos" />, que corren como `root` los arranque quien los arranque. Podrías ponerte un filtro que conteste mal a una llamada concreta, arrancar uno de esos y hacer que `root` crea que ha renunciado a sus permisos cuando no lo ha hecho.
+
+El filtro ve los argumentos y no puede seguir los punteros. Puede dejar `write` solo en el descriptor 1. No puede dejar `open` solo en una carpeta, porque la ruta está en la memoria del proceso, y aunque la leyera, otro hilo podría cambiarla antes de que la leyera el núcleo.
+
+### Quién lleva uno puesto
+
+En `/proc/PID/status`, `Seccomp` vale 0 si no hay filtro, 1 con el modo estricto y 2 con un programa, y `Seccomp_filters` dice cuántos hay <F id="03-especificacion-2025-man-man5_proc_pid_status" en="Seccomp y Seccomp_filters" />. Con una línea se pregunta a toda la máquina:
+
+```sh
+grep -l '^Seccomp:.*2' /proc/[0-9]*/status | wc -l
+```
+
+`-l` hace que `grep` escriba los nombres de los archivos en los que encuentra algo, y `wc -l` los cuenta. <Epi c="observacion">En nuestro portátil, sin Docker en marcha, tenían filtro 40 procesos de 552.</Epi> Quince eran de Chrome, que mete cada pestaña en un proceso con filtro porque ejecuta código de cualquiera. Casi todos los demás eran servicios que arranca `systemd`. Pruébalo en el tuyo. Es fácil que lleves años usando dos de los tres ingredientes de un contenedor sin haber instalado ninguno.
+
+## Pedirlo sin ser nadie
+
+<Desarrolla tema="espacios-sin-privilegio" />
+
+Separar espacios es cosa del administrador. Si cualquiera pudiera cambiar lo que hay en `/etc`, aunque fuera solo para sí mismo, podría arrancar `passwd` con un archivo de contraseñas a su gusto. El manual pide para casi todos los de la tabla el permiso `CAP_SYS_ADMIN`.
+
+La excepción es el de usuarios, que desde Linux 3.8 puede crear cualquiera <F id="03-especificacion-2025-man-man2_clone" en="CLONE_NEWUSER" />. El que lo crea es dentro el amo, con todos los permisos, y solo sobre lo que cuelgue de ese espacio. Como los demás espacios cuelgan de uno de usuarios, basta con crear primero ese y pedir después los otros. Así se montan contenedores sin ser `root`.
+
+Es una buena idea con un efecto que no se vio venir. En el núcleo hay mucho código al que antes solo llegaba el administrador, como el que monta sistemas de archivos o configura la red. Nadie lo había escrito pensando en un usuario con malas intenciones. De pronto, cualquiera podía llegar a él con solo pedir un espacio nuevo, y los errores que tuviera pasaban a ser una manera de hacerse con la máquina.
+
+Por eso Ubuntu, y es la que lleva nuestro portátil, le ha puesto una condición. El ajuste se lee con `sysctl`, que enseña y cambia los del núcleo.
+
+```sh
+sysctl kernel.apparmor_restrict_unprivileged_userns
+```
+
+<Epi c="observacion">Contesta que vale 1.</Epi> AppArmor es la parte del núcleo que aplica reglas por programa, y con ese 1 hace lo siguiente. Un usuario corriente puede crear el espacio, y al hacerlo se queda sin los permisos que ganaría dentro. La orden que lo intenta es `unshare`, que crea espacios nuevos y ejecuta un programa en ellos.
+
+<Diseccion id="dis-un-contenedor-con-unshare" />
+
+<Epi c="observacion">Con todas esas opciones, en nuestro portátil falla en `/proc/self/uid_map` con «Operación no permitida».</Epi> El espacio de usuarios se ha creado, y `unshare` intenta escribir la tabla que lo convertiría en `root` de dentro. Escribirla necesita un permiso que AppArmor le acaba de quitar. Es un mensaje que despista, porque habla de un archivo tuyo.
+
+Se puede apagar el ajuste, y hay guías que lo recomiendan. Hazlo sabiendo lo que haces. Lo apagas para todos los programas de la máquina, incluido el que no conoces. La otra salida es que la regla permita un programa concreto, y es lo que hace Ubuntu con `bwrap`, de *bubblewrap*, el que usa Flatpak para encerrar aplicaciones y con el que se ejecutan los programas de este libro.
+
+La regla no se hereda. Dentro del contenedor del libro, pedir otro acaba así:
+
+<Codigo ejemplo="contenedores/otro-dentro" archivo="otro.sh" />
+
+<Salida ejemplo="contenedores/otro-dentro" paso="ejecutar" />
+
+## Hacer uno pieza a pieza
+
+<Desarrolla tema="montar-un-contenedor-a-mano" />
+
+Vamos a montar uno desde una carpeta vacía, con un usuario corriente y en una carpeta tuya. Lo que sigue lo hemos hecho en una terminal del portátil, porque dentro del contenedor del libro ya has visto que no se puede.
+
+Empieza por lo que `unshare` sí consigue en Ubuntu.
+
+```sh
+unshare --user --pid --fork sh -c 'echo $$'
+```
+
+<Epi c="observacion">Escribe 1.</Epi> Es el primer proceso de un espacio que acaba de nacer. Si ahí mismo ejecutas `ps ax`, <Epi c="observacion">salen los seiscientos procesos de la máquina</Epi>, y parece una contradicción. `ps` no le pregunta al núcleo qué procesos hay. Lee `/proc`, que es una carpeta, y esa carpeta sigue siendo la de fuera. Hay que montar otra, y ese permiso es de los que faltan. Quien solo separa los números de proceso no ha escondido nada.
+
+Con `--net` en vez de `--pid`, `ip link` <Epi c="observacion">enseña una sola tarjeta, `lo`, y está apagada</Epi>. Un espacio de red nuevo nace vacío. Quien quiera que su contenedor tenga conexión le tiene que pasar un cable desde fuera, que es una pareja de tarjetas inventadas, una a cada lado.
+
+Para lo demás hace falta `bwrap`. Primero, una carpeta que haga de raíz, con algo que ejecutar. `busybox` es un solo archivo que hace de `sh`, de `ls` y de doscientas órdenes más según el nombre con el que se le llame, y no necesita bibliotecas.
+
+```sh
+mkdir -p caja/bin
+cp /usr/bin/busybox caja/bin/
+for orden in sh ls ps hostname id; do
+    ln -s busybox caja/bin/$orden
+done
+```
+
+Eso es una imagen de contenedor. Las de verdad traen más archivos. Ahora se arranca una terminal dentro.
+
+```sh
+bwrap --bind caja / /bin/sh
+```
+
+`--bind caja /` crea un espacio de montajes en el que la raíz es la carpeta `caja`. <Epi c="observacion">`ls /` enseña `bin` y nada más.</Epi> No es que falten permisos para ver el resto del disco. Para ese proceso el resto del disco no tiene nombre. Si le pides `ps`, <Epi c="observacion">contesta que no puede abrir `/proc`</Epi>, porque tampoco está. Se pone, y de paso se separa lo demás.
+
+```sh
+bwrap --bind caja / --proc /proc --dev /dev \
+      --unshare-all --hostname caja --uid 0 --gid 0 /bin/sh
+```
+
+Ahora sí. <Epi c="observacion">`hostname` contesta `caja`, `id` dice que eres el usuario 0 y `ps` enseña tres procesos, con `bwrap` en el número 1.</Epi> Es lo mismo que contestaba el programa del principio del capítulo.
+
+Prueba a comportarte como el `root` que dices ser.
+
+<Predice
+  id="root-de-dentro"
+  pregunta="Dentro de esa caja, siendo el usuario 0, escribes `echo hola > /nota` y después `hostname otra`. ¿Qué pasa?"
+>
+  <Opcion>Las dos cosas funcionan</Opcion>
+  <Opcion correcta>El archivo se crea y el nombre no cambia</Opcion>
+  <Opcion>Ninguna funciona</Opcion>
+  <Respuesta>
+
+<Epi c="observacion">`hostname` contesta «Operation not permitted», y tampoco deja montar nada.</Epi> Ser el 0 es un número, y los permisos van aparte. `bwrap` los suelta antes de darte el control, y AppArmor se los quita a lo que arranque.
+
+El archivo se crea porque la carpeta `caja` es tuya. <Epi c="observacion">Al salir, `nota` está ahí y su dueño es tu usuario de siempre.</Epi>
+
+  </Respuesta>
+</Predice>
+
+`bwrap` no ha hecho nada que no pudiera hacer un programa tuyo de cien líneas. Pide los espacios con `clone`, escribe la tabla de usuarios, monta lo que le has dicho, cambia la raíz, suelta los permisos y ejecuta el programa. Falta el tope de memoria, que se pone como en <C id="medir-la-memoria" />, con `systemd-run` delante, y el filtro. Con los dos tienes lo que ejecuta los programas de este libro.
+
+## Qué se rompe cuando se rompe
+
+<Desarrolla tema="que-comparte-cada-forma" />
+
+Ya puedes contestar a qué se diferencian. Mira la lámina de abajo arriba. Lo que está debajo de una raya es de todos los que hay encima.
+
+<Lamina id="lam-tres-formas-de-aislar" />
+
+<Comparativa id="tab-procesos-contenedores-y-maquinas" titulo="Qué comparten y qué los separa">
+
+| | Dos procesos | Dos contenedores | Dos máquinas virtuales |
+|---|---|---|---|
+| Núcleo del sistema operativo | El mismo | El mismo | Uno cada una |
+| Lo que ve cada uno | Los mismos archivos, procesos y red | Lo que se le haya dejado | Una máquina entera, fingida |
+| Memoria física, cachés y procesador | Compartidos | Compartidos, con un tope | Compartidos, con un tope |
+| Qué hay que romper para pasar de uno a otro | Los permisos de usuario | El núcleo, por cualquiera de las llamadas que deje el filtro | El hipervisor, por los dispositivos que finge |
+| Qué cuesta poner uno más | Un proceso | Un proceso y unas cuantas estructuras del núcleo | Arrancar un sistema operativo y darle memoria |
+
+</Comparativa>
+
+La penúltima fila es la que decide casi siempre. Un error en el núcleo que se pueda alcanzar desde un contenedor abre a la vez todos los contenedores de la máquina, porque el núcleo es de todos. El mismo error dentro de una máquina virtual abre esa máquina. Para salir hace falta otro, en el hipervisor, que tiene mucha menos superficie que ofrecer. Un filtro acorta esa diferencia y no la quita.
+
+Y hay cosas que ninguna de las tres separa. El procesador es el mismo, y las cachés también. Un vecino que lee memoria sin parar te quita ancho de banda estés donde estés. Los de Google lo cuentan con sus contenedores <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§6.2" />, y con máquinas virtuales pasaría igual.
+
+Lo que hacen en Google con las tres sirve de regla. Sus propios programas, que se fían unos de otros, van en contenedores. El código de sus clientes va en máquinas virtuales. Cada una es un proceso de KVM, como los que escribiste en el capítulo anterior, y ese proceso va dentro de un contenedor <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§6.1" />.
+
+Así que la pregunta de si un contenedor es seguro no tiene respuesta hasta saber de quién es el código. Si lo has escrito tú y quieres que un accidente no se lleve por delante lo demás, sobra. Si lo ha escrito alguien que quiere salir, lo que te separa de él son 385 llamadas menos las que hayas tachado.
+
+## Ejercicios
+
+<Ejercicio id="numeros-de-usuario" titulo="Quién es quién" tipo="lapiz">
+
+Un contenedor tiene en `/proc/self/uid_map` esta línea:
+
+```txt
+         0     100000      65536
+```
+
+1. ¿Quién es fuera el usuario 0 de dentro? ¿Y el 1000?
+2. Dentro se ve un archivo de `nobody`. ¿Qué se puede decir de su dueño?
+3. En la máquina hay otro contenedor con la línea `0 100000 65536`, igual. Los dos comparten una carpeta del disco. ¿Qué problema hay, y cómo se evita?
+
+<Pista>
+
+Los tres números son el primero de dentro, el primero de fuera y cuántos hay seguidos.
+
+</Pista>
+
+<Solucion>
+
+1. El 100 000 y el 101 000. Se suma lo mismo a todos, mientras el número sea menor de 65 536.
+2. Que su número de fuera no está entre el 100 000 y el 165 535. Puede ser el `root` de verdad o cualquier usuario de la máquina. Desde dentro no se distinguen.
+3. El usuario 1000 de uno y el 1000 del otro son el mismo, el 101 000, y pueden tocarse los archivos. Y si uno de los procesos se escapa, tiene permiso sobre los del otro. Se evita dándole a cada contenedor un tramo distinto, por ejemplo `0 165536 65536` al segundo.
+
+El error habitual en la segunda es contestar que el archivo no tiene dueño o que cualquiera puede escribirlo. Tiene dueño y permisos. Lo que falta es un nombre para él.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-numeros" titulo="Un proceso con tres números" tipo="lapiz">
+
+En la terminal de una máquina, `/proc/48120/status` tiene esta línea:
+
+```txt
+NSpid:  48120   17   1
+```
+
+1. ¿En cuántos espacios de PID está ese proceso? ¿Cómo se ha llegado a eso?
+2. Un proceso que está en el espacio de en medio ejecuta `kill 17`. ¿Qué pasa? ¿Y si lo ejecuta uno del espacio de más adentro?
+3. ¿Qué ocurre con el espacio de más adentro cuando ese proceso termina?
+
+<Pista>
+
+Los números van de fuera adentro. ¿Qué tiene de particular el último?
+
+</Pista>
+
+<Solucion>
+
+1. En tres, uno dentro de otro. Hay un contenedor dentro de un contenedor. Es lo corriente cuando un servicio que compila programas de otros monta un contenedor para cada compilación y él mismo vive en uno.
+2. El primero manda la señal a este proceso, porque en su espacio es el 17. El de más adentro no lo conoce por ese número. Si allí hay un 17, le llegará a ese, y si no, `kill` contesta que no existe.
+3. Es el número 1 de ese espacio, así que el núcleo termina todos los que queden en él. Los del espacio de en medio siguen.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="prohibir-hijos" titulo="Que no pueda crear procesos" tipo="codigo">
+
+Cambia el filtro del capítulo para que el programa que arranque no pueda crear ningún proceso. Pruébalo con uno que llame a `fork` y diga si lo ha conseguido.
+
+<Pista>
+
+Empieza por prohibir `SYS_fork` y comprueba si de verdad lo has conseguido. Después mira con `strace` qué llamada hace la función `fork` de la biblioteca de C.
+
+</Pista>
+
+<Solucion>
+
+Con `SYS_fork` prohibida, el programa contesta esto:
+
+<Salida ejemplo="contenedores/prohibir-hijos" paso="solo-fork" />
+
+La función `fork` de glibc no usa la llamada `fork`. Usa `clone`, que hace lo mismo y más cosas. Hay cuatro llamadas que crean procesos, y hay que cerrar las cuatro.
+
+<Codigo ejemplo="contenedores/prohibir-hijos" archivo="todas.c" region="reglas" />
+
+<Salida ejemplo="contenedores/prohibir-hijos" paso="todas" />
+
+Los saltos van menguando porque cada línea está una más cerca de la última.
+
+Este filtro tiene un precio. Los hilos se crean también con `clone`, así que el programa se queda sin ellos. Y tiene un defecto que comparten todos los que hacen una lista de lo prohibido. Una versión nueva de Linux puede traer una quinta llamada que cree procesos y el filtro la dejará pasar. Los que se usan en serio van al revés. Hacen la lista de lo permitido y contestan que no a lo demás.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="muere-al-arrancar" titulo="Funciona en mi portátil" tipo="lapiz">
+
+Un servicio crea al arrancar un hilo por procesador y le da a cada uno 64 MiB para trabajar, que estrena enteros. En el portátil de quien lo escribió, con 8 procesadores y 16 GiB, va bien. En producción lo ponen en un contenedor con un tope de 2 GiB de memoria y de dos procesadores, en una máquina de 64.
+
+1. ¿Qué ocurre?
+2. Quien lo mantiene sube el tope de memoria a 6 GiB y ya no muere. Pero contesta despacio, y a ratos. ¿Por qué?
+3. ¿Qué habría que cambiar en el servicio?
+
+<Pista>
+
+¿Qué contesta `sysconf` dentro del contenedor? Para la segunda, piensa cuánto tardan 64 hilos en gastar lo que les toca de cada décima de segundo.
+
+</Pista>
+
+<Solucion>
+
+1. Pregunta cuántos procesadores hay y le dicen 64. Crea 64 hilos con 64 MiB cada uno, 4 GiB. Al pasar de 2, el núcleo termina el proceso. Como ocurre al arrancar, parece que no arranca.
+2. Dos procesadores son 200 ms de cada 100. Si los 64 hilos tienen trabajo a la vez, los gastan en $200 / 64 \approx 3$ ms y se quedan los otros 97 parados. La petición que llega en ese rato espera hasta la décima siguiente. La máquina mientras tanto puede estar casi vacía.
+3. Que mire lo que le dejan usar, en `cpu.max` y `memory.max`, y no lo que tiene la máquina. Con dos o tres hilos gastaría lo mismo repartido en el tiempo. Subir los topes esconde el error hasta que lo pongan en una máquina con 128.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="elegir" titulo="Dónde pondrías cada uno" tipo="diseno">
+
+Elige proceso, contenedor o máquina virtual para cada caso y di qué te haría cambiar de opinión.
+
+1. Una página que compila y ejecuta el código que le manden los visitantes.
+2. Tres servicios de tu empresa que necesitan versiones distintas de la misma biblioteca.
+3. Un programa de Windows que hace falta una vez al mes, en un servidor con Linux.
+4. Un programa que convierte imágenes subidas por los usuarios, y al que solo le llegan bytes por un descriptor y tiene que devolver bytes por otro.
+
+<Solucion>
+
+1. Es código de alguien que puede querer salir. Una máquina virtual por visitante, o un contenedor con un filtro muy corto dentro de una máquina virtual que no tenga nada más. Con un contenedor a secas, un error del núcleo le da la máquina. Cambiaría de opinión si los visitantes fueran los alumnos de una clase.
+2. Contenedores. Lo que hace falta es que cada uno vea su carpeta de bibliotecas, y se fían unos de otros. Si solo chocaran en una biblioteca, también vale dar a cada uno la ruta de la suya, sin contenedor.
+3. Máquina virtual. Un contenedor no puede traer otro núcleo, y ese programa necesita el de Windows.
+4. Un proceso con un filtro casi tan corto como el estricto. El código que lee formatos de imagen tiene fama de fallar con archivos preparados para ello. Si el proceso solo puede leer, escribir, pedir memoria y acabar, quien lo engañe no tiene adónde ir. Es más barato que un contenedor y cierra más puertas.
+
+En el primero, el error corriente es pensar que basta con que el contenedor no tenga red ni archivos. Lo que se alcanza desde dentro es el núcleo, y para eso no hace falta ninguna de las dos cosas.
+
+</Solucion>
+
+</Ejercicio>

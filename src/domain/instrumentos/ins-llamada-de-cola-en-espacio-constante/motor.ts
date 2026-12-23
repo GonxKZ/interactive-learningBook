@@ -94,9 +94,9 @@ function examinarMarco({ pila, devuelto }: Estado, lugar: number): PiezaViva | n
           tipo: 'espera',
           hacia: marcoDe(lugar + 1),
           explicacion:
-            espera?.suma == null
-              ? 'Cuando llegue su resultado, lo pasará tal cual.'
-              : `Cuando llegue su resultado, le sumará ${espera.suma}.`,
+            typeof espera?.suma === 'number'
+              ? `Cuando llegue su resultado, le sumará ${espera.suma}.`
+              : 'Cuando llegue su resultado, lo pasará tal cual.',
         },
       ];
   return {
@@ -300,9 +300,9 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         const { quien, llega, da, piezas } = suceso;
         return {
           texto:
-            quien.espera?.suma == null
-              ? `${llamada(quien)} recibe \`${escribir(llega)}\` y lo devuelve sin tocarlo. Su marco se va.`
-              : `${llamada(quien)} recibe \`${escribir(llega)}\`, le suma ${quien.espera.suma} y devuelve \`${escribir(da)}\`. Su marco se va.`,
+            typeof quien.espera?.suma === 'number'
+              ? `${llamada(quien)} recibe \`${escribir(llega)}\`, le suma ${quien.espera.suma} y devuelve \`${escribir(da)}\`. Su marco se va.`
+              : `${llamada(quien)} recibe \`${escribir(llega)}\` y lo devuelve sin tocarlo. Su marco se va.`,
           piezas,
         };
       }

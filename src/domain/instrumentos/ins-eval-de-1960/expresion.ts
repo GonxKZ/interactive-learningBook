@@ -47,9 +47,9 @@ export const limpiar = (texto: string): string =>
 export function leer(texto: string): Expresion | NoSeLee {
   const fichas = limpiar(texto).match(/[()']|[^\s()']+/gu) ?? [];
   let lugar = 0;
-  let fallo: NoSeLee | null = null;
+  const fallos: NoSeLee[] = [];
   const falla = (porque: string): Expresion => {
-    fallo ??= { tipo: 'no-se-lee', porque };
+    fallos.push({ tipo: 'no-se-lee', porque });
     return NIL;
   };
 
@@ -66,7 +66,7 @@ export function leer(texto: string): Expresion | NoSeLee {
   const resto = (nivel: number): Expresion => {
     const partes: Expresion[] = [];
     let final: Expresion = NIL;
-    while (fallo === null && fichas[lugar] !== ')') {
+    while (fallos.length === 0 && fichas[lugar] !== ')') {
       if (fichas[lugar] === '.' && partes.length > 0) {
         lugar += 1;
         final = una(nivel);
@@ -80,8 +80,8 @@ export function leer(texto: string): Expresion | NoSeLee {
   };
 
   const leida = una(0);
-  if (fallo === null && lugar < fichas.length) falla('Sobra algo detrás de la expresión');
-  return fallo ?? leida;
+  if (fallos.length === 0 && lugar < fichas.length) falla('Sobra algo detrás de la expresión');
+  return fallos[0] ?? leida;
 }
 
 export const seLee = (leida: Expresion | NoSeLee): leida is Expresion =>

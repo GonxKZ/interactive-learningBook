@@ -45,7 +45,8 @@ test.prop([expresion])('lo que se escribe se vuelve a leer igual', (e) => {
 const da = ({ apuntes }: Historia): string => {
   const final = apuntes.at(-1);
   if (final?.hecho.tipo === 'falla') return final.hecho.fallo.tipo;
-  return final?.ultimo == null ? '' : escribir(comoExpresion(final.ultimo));
+  const valor = final?.ultimo ?? null;
+  return valor === null ? '' : escribir(comoExpresion(valor));
 };
 
 test.prop([expresion, expresion])('CAR y CDR deshacen un CONS', (a, d) => {

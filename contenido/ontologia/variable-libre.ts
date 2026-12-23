@@ -19,9 +19,7 @@ export default definirTermino({
     },
   ],
   lenguajes: null,
-  vecinos: [
-    { termino: 'ambito', vinculo: 'presupone', explicacion: 'Dice a qué se refiere el nombre.' },
-  ],
+  vecinos: [{ termino: 'ambito', vinculo: 'presupone', explicacion: 'Dice a qué se refiere el nombre.' }],
   citas: [
     { recurso: '05-1960-mccarthy-recursive-functions-symbolic-expressions', lugar: '§2.e, p. 7' },
     { recurso: '05-1979-mccarthy-hopl1-history-of-lisp', lugar: '«Free variables», p. 11' },

@@ -214,7 +214,8 @@ const lamina: Lamina = {
         { pieza: 'celda-a', texto: 'A esta no ha llegado nadie. Su registro base ya no la tiene.' },
         {
           pieza: 'libres',
-          texto: 'Se recorre la memoria entera. Lo que no tiene marca vuelve a la lista libre, y a lo demás se le quita.',
+          texto:
+            'Se recorre la memoria entera. Lo que no tiene marca vuelve a la lista libre, y a lo demás se le quita.',
         },
       ],
     },

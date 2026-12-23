@@ -1,6 +1,6 @@
 {
   "id": "generar-codigo/registros",
-  "huella": "3256fc0c3985de3e031c46e1868b16f1488f29a4c3841110e792c36307549fb1",
+  "huella": "767a46a5d71251fe9c849de0d61c1f08c1a924c813b41b7f7d718e2d82f3e920",
   "huellas": {
     "manifiesto": "4b6d7e8fadf131262e6efc42232bea5451f7c5ec1f0f5a98a4e77703ca4a3273",
     "archivos": [
@@ -34,7 +34,7 @@
       },
       {
         "nombre": "genera.ts",
-        "huella": "4e34c0cfc23f5f48f93469c2a20f8cfe7b41f0304802991d6e0f898ac8f6043f"
+        "huella": "b22bd32f6018c6124151200d2f2a2bb269375c60f141e58a5c5e5be8f2485a46"
       },
       {
         "nombre": "corro.ir",
@@ -86,7 +86,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:30:31.107Z",
+  "ejecutado": "2026-12-23T05:43:49.842Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

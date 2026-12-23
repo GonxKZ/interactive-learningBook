@@ -6,7 +6,7 @@
     "baldosas.ts",
     "cubre.ts",
     "ver.ts",
-    "nueve.diff"
+    "nueve.ts"
   ],
   "pasos": [
     {
@@ -23,7 +23,7 @@
     {
       "id": "nueve",
       "titulo": "Con las baldosas nuevas",
-      "orden": "patch -s -o con.ts baldosas.ts nueve.diff\nfor arbol in 'mul(a, 9)' 'mul(a, 45)' 'mul(mul(a, 9), 5)'; do\n  echo \"$arbol\"\n  TABLA=./con.ts node ver.ts optima skylake \"$arbol\"\ndone",
+      "orden": "for arbol in 'mul(a, 9)' 'mul(a, 45)' 'mul(mul(a, 9), 5)'; do\n  echo \"$arbol\"\n  TABLA=./nueve.ts node ver.ts optima skylake \"$arbol\"\n  echo\ndone",
       "espera": {
         "clase": "exito",
         "salida": {

@@ -11,7 +11,7 @@ export type Baldosa = {
 /** Lo que queda sin cubrir debajo de una baldosa, o el número que lleva. */
 export type Pendientes = Map<string, Arbol>;
 
-const baldosa = (
+export const baldosa = (
   patron: string,
   coste: number,
   instruccion: string,

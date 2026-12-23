@@ -9,14 +9,20 @@ const REGISTROS = ['rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9', 'r10', 'r11'];
 const [archivo = '', cuantos = '8'] = process.argv.slice(2);
 const funcion = leer(readFileSync(archivo, 'utf8'));
 
+const leidos = funcion.bloques.flatMap(({ instrucciones }) =>
+  instrucciones.flatMap(({ operandos }) => operandos),
+);
+
 // region: anida
-/** Si el salto lee la comparación de justo encima, se la lleva. */
+/** Si solo el salto lee la comparación de justo encima, se la lleva. */
 function anida(instrucciones: Instruccion[]): Instruccion[] {
   const compara = instrucciones.at(-2);
   const salto = instrucciones.at(-1);
   if (salto?.operacion !== 'si' || compara?.operacion !== 'menor_e')
     return instrucciones;
   if (compara.destino !== salto.operandos[0]) return instrucciones;
+  const veces = leidos.filter((leido) => leido === compara.destino);
+  if (veces.length > 1) return instrucciones;
   const junta = {
     destino: null,
     operacion: 'si_menor',

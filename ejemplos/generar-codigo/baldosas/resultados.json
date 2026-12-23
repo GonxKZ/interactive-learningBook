@@ -1,8 +1,8 @@
 {
   "id": "generar-codigo/baldosas",
-  "huella": "0cd609d5f67d7d16343a66b9859edc8184a05a999dc290e4a31822e96bff956b",
+  "huella": "c2c2d7919d844ec7a0fba37f0c6985344f409f3044d0ff85b3c963187c08c5f5",
   "huellas": {
-    "manifiesto": "c15e438f50e8c3281c678a2bd3481bddb2d43bb5ca3854f7e86c9323033ae7cc",
+    "manifiesto": "41a589241f664013174c2a561755740a7a2465958726ae3562d448fa6f393305",
     "archivos": [
       {
         "nombre": "arbol.ts",
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "baldosas.ts",
-        "huella": "74896cf1c7bd57a0beb6e177baa5741c592bdbb134d24d5f79bca1c1c026c1fd"
+        "huella": "1d7c7238cc63bfbacc0e12b136c62da1105c814b81dd5a0886d77d1b0c0a85f8"
       },
       {
         "nombre": "cubre.ts",
@@ -21,12 +21,12 @@
         "huella": "2a27c8fc7f3b84bfd0bf0e09a364fb4b6eccaa40405c9c7a0a5e7e1cf88975ac"
       },
       {
-        "nombre": "nueve.diff",
-        "huella": "f53a69a4758b483af0f4d513b77090ba0aa1957fba1146b6ca6ee10a7e4ccdf9"
+        "nombre": "nueve.ts",
+        "huella": "c00f94bd39691e92d1babdf7068936b41ed4368218200714c0e402b8612875d3"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:30:00.653Z",
+  "ejecutado": "2026-12-23T05:42:11.258Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -43,10 +43,10 @@
     },
     {
       "id": "nueve",
-      "orden": "patch -s -o con.ts baldosas.ts nueve.diff\nfor arbol in 'mul(a, 9)' 'mul(a, 45)' 'mul(mul(a, 9), 5)'; do\n  echo \"$arbol\"\n  TABLA=./con.ts node ver.ts optima skylake \"$arbol\"\ndone",
+      "orden": "for arbol in 'mul(a, 9)' 'mul(a, 45)' 'mul(mul(a, 9), 5)'; do\n  echo \"$arbol\"\n  TABLA=./nueve.ts node ver.ts optima skylake \"$arbol\"\n  echo\ndone",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "mul(a, 9)\nleaq (a,a,8), t1\ncoste 11\nmul(a, 45)\nimulq $45, a, t1\ncoste 31\nmul(mul(a, 9), 5)\nleaq (a,a,8), t1\nleaq (t1,t1,4), t2\ncoste 22\n",
+      "salida": "mul(a, 9)\nleaq (a,a,8), t1\ncoste 11\n\nmul(a, 45)\nimulq $45, a, t1\ncoste 31\n\nmul(mul(a, 9), 5)\nleaq (a,a,8), t1\nleaq (t1,t1,4), t2\ncoste 22\n\n",
       "errores": ""
     },
     {

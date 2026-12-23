@@ -1,0 +1,365 @@
+/*
+ * El mapa es una tira larga con pliegues, y los archivos, las hojas de las que se ha copiado. La trama del canto dice
+ * de qué archivo sale cada región.
+ */
+@layer componentes {
+  .mapa {
+    --papel-puesto: 0 0 0 1px var(--sombra-leve), 0 2px 4px -2px var(--sombra-de-papel);
+    display: grid;
+    gap: 0.5rem;
+    grid-template:
+      'archivos' minmax(1.75rem, auto)
+      'regiones' minmax(5.25rem, 1fr)
+      'pie' auto / minmax(0, 1fr);
+    block-size: min(var(--alto-de-dibujo), 38rem);
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+
+  .mapa,
+  .mapa * {
+    box-sizing: border-box;
+  }
+
+  .mapa p {
+    margin: 0;
+  }
+
+  .mapa em {
+    font-family: var(--letra-prosa);
+    font-style: italic;
+  }
+
+  /* La trama de cada dueño, la misma en su archivo y en sus regiones. */
+  .mapa [data-dueno] {
+    --trama: linear-gradient(var(--papel-hundido) 0 0);
+  }
+
+  .mapa [data-dueno='programa'] {
+    --trama: linear-gradient(var(--acento) 0 0);
+  }
+
+  .mapa [data-dueno='biblioteca'] {
+    --trama: repeating-linear-gradient(135deg, var(--tinta) 0 1.5px, transparent 1.5px 4px);
+  }
+
+  .mapa [data-dueno='enlazador'] {
+    --trama: repeating-linear-gradient(0deg, var(--tinta-secundaria) 0 2px, transparent 2px 5px);
+  }
+
+  .mapa__archivo,
+  .mapa__region {
+    background: var(--trama, none) 0 0 / 0.5rem 100% no-repeat;
+    print-color-adjust: exact;
+  }
+
+  /* — Lo que hay en el disco ————————————————————————————————————————————————— */
+
+  .mapa .mapa__archivos {
+    --contorno: 0px;
+    display: grid;
+    grid-area: archivos;
+    align-content: start;
+    gap: 0.25rem;
+    overflow: hidden auto;
+    background: none;
+  }
+
+  .mapa__archivo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(4, minmax(1.5625rem, 2.25rem));
+    align-items: center;
+    padding-inline-start: 0.875rem;
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  .mapa__archivo > strong {
+    font-size: 0.75rem;
+    font-weight: var(--peso-fuerte);
+    white-space: nowrap;
+  }
+
+  .mapa__segmento {
+    display: grid;
+    place-content: center;
+    block-size: 1.5625rem;
+    border-inline-start: 1px solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .mapa__segmento > b {
+    font-weight: var(--peso-normal);
+  }
+
+  .mapa__segmento > small {
+    display: none;
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  /* — El mapa ——————————————————————————————————————————————————————————————— */
+
+  .mapa .mapa__regiones {
+    --contorno: 0px;
+    position: relative;
+    display: grid;
+    grid-area: regiones;
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow: hidden auto;
+    padding: 1px;
+    background: var(--papel);
+    box-shadow: var(--papel-puesto);
+  }
+
+  .mapa__region {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    /* Un píxel más de los 24 que hacen falta: a mitad de un píxel, Chrome responde en uno menos. */
+    min-block-size: 1.5625rem;
+    padding-inline: 0.75rem 0.25rem;
+    border-block-end: 1px solid var(--linea);
+    white-space: nowrap;
+  }
+
+  .mapa__region > b {
+    flex: 1 0 auto;
+    font-weight: var(--peso-normal);
+    text-align: end;
+  }
+
+  .mapa__region > em {
+    flex: 0 0 3.5rem;
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  /* Lo que acaba de cambiar. */
+  .mapa__region[data-nueva] {
+    background:
+      var(--trama, none) 0 0 / 0.5rem 100% no-repeat,
+      var(--acento-suave);
+  }
+
+  .mapa__region[data-preguntada] {
+    box-shadow: inset 0 0 0 1.5px var(--tinta);
+  }
+
+  .mapa
+    :is(.mapa__region, .mapa__archivo, .mapa__segmento):is(
+      [data-senalada],
+      [data-elegida],
+      [data-vecina],
+      :focus-visible
+    ) {
+    outline-offset: -2px;
+  }
+
+  /* El papel plegado: ahí en medio no hay nada que ir a ver. */
+  .mapa__hueco {
+    display: grid;
+    place-items: center;
+    block-size: 1.125rem;
+    border-block-end: 1px solid var(--linea);
+    background: linear-gradient(var(--papel-hundido), var(--papel-elevado) 45%, var(--papel-hundido));
+    color: var(--tinta-secundaria);
+  }
+
+  /* — La llamada, como sale en `strace` ——————————————————————————————————————————— */
+
+  .mapa__llamada {
+    grid-area: pie;
+    /* La más larga tiene 110 letras: en un teléfono son cuatro renglones, y en papel no va en uno solo. */
+    max-inline-size: 78ch;
+    block-size: 4.25rem;
+    overflow: hidden;
+    line-height: 1.0625rem;
+    overflow-wrap: anywhere;
+  }
+
+  .mapa__llamada > b {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .mapa__llamada > em {
+    color: var(--tinta-secundaria);
+    font-size: 0.8125rem;
+  }
+
+  /* — De quién es ——————————————————————————————————————————————————————————— */
+
+  .mapa__nombres {
+    display: grid;
+    grid-area: pie;
+    grid-template-columns: repeat(4, minmax(2.75rem, 1fr));
+    gap: 0.25rem;
+  }
+
+  .mapa__nombres > p {
+    grid-column: 1 / -1;
+    font-family: var(--letra-prosa);
+    font-size: 0.875rem;
+  }
+
+  .mapa__nombres b {
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    font-weight: var(--peso-normal);
+  }
+
+  .mapa__nombres > button {
+    min-block-size: 2.8125rem;
+    padding: 0;
+    border: 1px dashed var(--linea-firme);
+    background: var(--papel);
+    color: inherit;
+    font: italic 0.75rem / 1 var(--letra-prosa);
+    cursor: pointer;
+  }
+
+  .mapa__nombres > button:hover:enabled {
+    border-style: solid;
+    background: var(--papel-elevado);
+  }
+
+  .mapa__nombres > button:disabled {
+    color: var(--tinta-tenue);
+    cursor: default;
+  }
+
+  /* — En papel ————————————————————————————————————————————————————————————— */
+
+  .mapa[data-en-papel] {
+    grid-template-rows: auto;
+    block-size: auto;
+  }
+
+  .mapa[data-en-papel] .banco__desliza {
+    overflow: visible;
+  }
+
+  /* — Con la letra al doble en un teléfono: cada región, en dos renglones ————————————————— */
+
+  @container vista (max-width: 13.5rem) {
+    .mapa {
+      gap: 0.25rem;
+      grid-template-rows: minmax(1.75rem, auto) minmax(5rem, 1fr) auto;
+    }
+
+    .mapa__region {
+      flex-wrap: wrap;
+      gap: 0.125rem 0.375rem;
+      align-content: center;
+      min-block-size: 2.25rem;
+    }
+
+    .mapa__region > b {
+      flex: 0 0 auto;
+      text-align: start;
+    }
+
+    .mapa__region > em {
+      flex: 1;
+    }
+
+    .mapa__archivo {
+      grid-template: 1rem auto / repeat(4, minmax(0, 1fr));
+    }
+
+    .mapa__archivo > strong {
+      grid-column: 1 / -1;
+    }
+
+    .mapa__llamada {
+      overflow: hidden auto;
+    }
+
+    .mapa__nombres {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.125rem;
+    }
+
+    .mapa__nombres > p {
+      font-size: 0.6875rem;
+    }
+
+    .mapa__nombres b {
+      font-size: inherit;
+    }
+
+    .mapa__nombres > button {
+      min-block-size: 45px;
+      font-size: 0.625rem;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  /* — A lo ancho de la página: los archivos, de pie al lado ———————————————————————————— */
+
+  @container vista (min-width: 26rem) {
+    .mapa {
+      gap: 0.5rem 1rem;
+      grid-template:
+        'regiones archivos' minmax(7rem, 1fr)
+        'pie pie' auto / minmax(0, 1fr) 9.5rem;
+      font-size: 0.75rem;
+    }
+
+    .mapa .mapa__archivos {
+      gap: 0.5rem;
+    }
+
+    .mapa__archivo {
+      grid-template: 1.5rem repeat(4, 1.5625rem) / minmax(0, 1fr);
+      padding-inline-start: 0.5rem;
+    }
+
+    .mapa__archivo > strong {
+      padding-inline-start: 0.5rem;
+      font-size: 0.8125rem;
+    }
+
+    .mapa__segmento {
+      grid-template-columns: 1.5rem 1fr;
+      align-items: center;
+      place-content: stretch;
+      padding-inline: 0.5rem;
+      border-block-start: 1px solid var(--linea-firme);
+      border-inline-start: 0;
+    }
+
+    .mapa__segmento > small {
+      display: block;
+      font-size: 0.6875rem;
+      text-align: end;
+      white-space: nowrap;
+    }
+
+    .mapa__region {
+      gap: 0.75rem;
+      padding-inline: 1rem 0.5rem;
+    }
+
+    .mapa__region > em {
+      flex-basis: 4.5rem;
+      font-size: 0.875rem;
+    }
+
+    .mapa__llamada {
+      block-size: 2.25rem;
+      line-height: 1.125rem;
+    }
+
+    .mapa__nombres {
+      grid-template-columns: repeat(7, auto);
+    }
+
+    .mapa__nombres > button {
+      font-size: 0.875rem;
+    }
+  }
+}

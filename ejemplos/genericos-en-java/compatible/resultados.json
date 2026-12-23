@@ -1,0 +1,58 @@
+{
+  "id": "genericos-en-java/compatible",
+  "huella": "9f058e71951b199e28213ba847f722a5e371f8f39663f3d75143625f3206e4a1",
+  "huellas": {
+    "manifiesto": "2b8afcf28f4810b5eba93f2caf11c9854002c1a897043a130b914ab20934286d",
+    "archivos": [
+      {
+        "nombre": "vieja/Mayor.java",
+        "huella": "079d196568d1912aff56c9c08e579fcd15904403557ccb0c0eb4996209257ceb"
+      },
+      {
+        "nombre": "estrecha/Mayor.java",
+        "huella": "f7e03743cbd943906b0cd947ce1a5ecd9bbe1403c140bf97069059284cde766c"
+      },
+      {
+        "nombre": "nueva/Mayor.java",
+        "huella": "174c9b27c0240389bf64667e1acf292795de6e125aa7ae881a8c94d2fe589140"
+      },
+      {
+        "nombre": "Usa.java",
+        "huella": "d972251664782d6ec70d9f149aadefb3674b9b3fe6d4237de21ab1214e5eb989"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:32:25.431Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "prepara",
+      "orden": "for v in vieja estrecha nueva; do javac -Xlint:none -d $v $v/Mayor.java 2>/dev/null; done; javac -Xlint:none -cp vieja -d . Usa.java 2>/dev/null; java -cp .:vieja Usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ENIAC\n",
+      "errores": ""
+    },
+    {
+      "id": "estrecha",
+      "orden": "java -cp .:estrecha Usa",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Exception in thread \"main\" java.lang.NoSuchMethodError: 'java.lang.Object Mayor.de(java.util.Collection)'\n\tat Usa.main(Usa.java:5)\n"
+    },
+    {
+      "id": "nueva",
+      "orden": "java -cp .:nueva Usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ENIAC\n",
+      "errores": ""
+    }
+  ]
+}

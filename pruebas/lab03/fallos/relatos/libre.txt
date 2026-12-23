@@ -1,5 +1,5 @@
 A TU AIRE
-Dos procesos, ocho marcos y un archivo. Reserva, lee, escribe, crea hijos y suelta memoria. Prueba a quedarte sin marcos y mira a quién le toca.
+Dos procesos, ocho marcos y un archivo. Lee, escribe, crea hijos y suelta memoria. Prueba a quedarte sin marcos y mira a quién le toca.
 
 
 1. El proceso A reserva 4 páginas privadas, en `datos` (0 fallos)

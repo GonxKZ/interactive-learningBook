@@ -1,0 +1,45 @@
+{
+  "id": "modelos-de-memoria-reales/gpu",
+  "huella": "620d84acd2432f8f872b2222a4d5791e51daf6d3ca022e5f549320e8d59e2e77",
+  "huellas": {
+    "manifiesto": "6d802871bd526a95dcb1a474d9d0e98e0f2b44d67230120d2d530a8f9fbaa7dc",
+    "archivos": [
+      {
+        "nombre": "aviso.cu",
+        "huella": "b8bfceb198bc255e65ae15176f0f2724b9e4e85925c1609ceee670ff16572bfb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:15:11.105Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 58.22
+  },
+  "pasos": [
+    {
+      "id": "aviso",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 aviso.cu -o aviso && ./aviso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "131072000 avisos      ni uno ni otro  solo dato  solo aviso  los dos\nsin vallas         69769954    4061588       1765   57238693\nen el bloque       70470453    9451821        107   51149619\nen toda la GPU     66439734   17724996          0   46907270\n",
+      "errores": ""
+    },
+    {
+      "id": "ptx",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -ptx aviso.cu -o - | grep -E '\\.entry|^\\s(ld|st)\\.relaxed|^\\s+fence' | sed -E 's/^\\s+/    /; s/\\s+/ /g; s/^ /    /' | awk '/entry/ { n = 0 } n < 2; /ld/ { ++n }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".visible .entry _Z6pruebaIL5Valla0EEvPiS1_Pyi(\n    st.relaxed.gpu.b32 [%rd12],%r6;\n    st.relaxed.gpu.b32 [%rd13],%r6;\n    ld.relaxed.gpu.b32 %r27,[%rd14];\n    ld.relaxed.gpu.b32 %r28,[%rd15];\n.visible .entry _Z6pruebaIL5Valla1EEvPiS1_Pyi(\n    st.relaxed.gpu.b32 [%rd12],%r6;\n    fence.acq_rel.cta;\n    st.relaxed.gpu.b32 [%rd13],%r6;\n    ld.relaxed.gpu.b32 %r27,[%rd14];\n    fence.acq_rel.cta;\n    ld.relaxed.gpu.b32 %r28,[%rd15];\n.visible .entry _Z6pruebaIL5Valla2EEvPiS1_Pyi(\n    st.relaxed.gpu.b32 [%rd12],%r6;\n    fence.acq_rel.gpu;\n    st.relaxed.gpu.b32 [%rd13],%r6;\n    ld.relaxed.gpu.b32 %r27,[%rd14];\n    fence.acq_rel.gpu;\n    ld.relaxed.gpu.b32 %r28,[%rd15];\n",
+      "errores": ""
+    }
+  ]
+}

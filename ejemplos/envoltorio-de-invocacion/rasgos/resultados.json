@@ -1,0 +1,38 @@
+{
+  "id": "envoltorio-de-invocacion/rasgos",
+  "huella": "8c958deec223aeb8251a21856b77b3568a755cbeee9b6f2fed98974a4682702d",
+  "huellas": {
+    "manifiesto": "228c2b19b465d925dea55756115d4744a77faa67605e905dcc98b6d5bba5b36b",
+    "archivos": [
+      {
+        "nombre": "rasgos.cpp",
+        "huella": "70263e2dca7907bfc8f6459b26aebfa65bf8bc15f83c07976726b43a582e72da"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:55:06.880Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "rasgos",
+      "orden": "g++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\ntrue\nfalse\ntrue\nfalse\n",
+      "errores": ""
+    },
+    {
+      "id": "rasgos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\ntrue\nfalse\ntrue\nfalse\n",
+      "errores": ""
+    }
+  ]
+}

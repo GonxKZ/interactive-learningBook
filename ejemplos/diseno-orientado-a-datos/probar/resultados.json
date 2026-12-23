@@ -1,0 +1,29 @@
+{
+  "id": "diseno-orientado-a-datos/probar",
+  "huella": "7b341aa2a89113698eef4ac5fad58e02ef0ea1a417e86689b57ff6b8f22f8447",
+  "huellas": {
+    "manifiesto": "c33f4cc83fc8fc0323dc60830363e758aa3d78111618b02311665164ebddb08b",
+    "archivos": [
+      {
+        "nombre": "probar.cpp",
+        "huella": "9260b628d9343a8adf124686775aeb71ea20f7643634894fd5b9b11e0bc2f3b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:52:09.839Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror probar.cpp -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no arde ninguna         bien\narde una                bien\nse apagan dos seguidas  bien\n\nsin borrar sus filas    huérfanas 1, la nave nueva tiene 96 de vida\nborrando sus filas      huérfanas 0, la nave nueva tiene 100 de vida\n",
+      "errores": ""
+    }
+  ]
+}

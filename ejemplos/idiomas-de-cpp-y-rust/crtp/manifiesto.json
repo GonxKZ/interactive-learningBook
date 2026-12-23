@@ -1,0 +1,15 @@
+{
+  "id": "idiomas-de-cpp-y-rust/crtp",
+  "titulo": "Tres curvas y una media",
+  "archivos": ["curvas.hpp", "tres.cpp", "cuesta.sh", "juntas.sh", "equivocada.cpp", "por-la-base.cpp", "pasos.cpp", "pasos-antes.cpp", "copias.cpp"],
+  "pasos": [
+    {"id": "cuesta", "titulo": "Con tabla virtual, con CRTP y con objeto explícito", "orden": "bash cuesta.sh", "espera": {"clase": "exito", "salida": {"contiene": "objeto explícito"}}, "limites": {"segundos": 900}},
+    {"id": "juntas", "titulo": "Con todo en un solo archivo", "orden": "bash juntas.sh", "espera": {"clase": "exito", "salida": {"contiene": "objeto explícito"}}, "limites": {"segundos": 300}},
+    {"id": "equivocada", "titulo": "Una curva con la base de otra", "orden": "g++ -std=c++23 -c equivocada.cpp", "espera": {"clase": "no-compila", "diagnostico": "private within this context"}, "limites": {"segundos": 300}},
+    {"id": "por-la-base", "titulo": "Una función que recibe la base", "orden": "g++ -std=c++23 -c por-la-base.cpp", "espera": {"clase": "no-compila", "diagnostico": "has no member named"}, "limites": {"segundos": 300}},
+    {"id": "pasos-antes", "titulo": "Una receta que se olvida de lo que es", "orden": "g++ -std=c++23 -c pasos-antes.cpp", "espera": {"clase": "no-compila", "diagnostico": "has no member named"}, "limites": {"segundos": 300}},
+    {"id": "pasos", "titulo": "La misma receta en C++23", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror pasos.cpp -o pasos && ./pasos", "espera": {"clase": "exito", "salida": {"contiene": "humo.png"}}, "limites": {"segundos": 300}},
+    {"id": "copias", "titulo": "Cuántas funciones salen de una", "orden": "g++ -std=c++23 -c copias.cpp && nm -C copias.o | grep media | cut -c20-", "espera": {"clase": "exito", "salida": {"contiene": "Recta const&"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

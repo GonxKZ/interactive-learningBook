@@ -1,0 +1,58 @@
+{
+  "id": "modelos-de-memoria-reales/traducir",
+  "titulo": "De C a las instrucciones de cuatro procesadores",
+  "archivos": [
+    "vallas.c",
+    "vallas.sh",
+    "dependencias.c",
+    "cerrojo.c",
+    "nucleo.sh"
+  ],
+  "pasos": [
+    {
+      "id": "vallas",
+      "titulo": "Las cuatro vallas",
+      "orden": "sh vallas.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "seq_cst +lock orl"
+        }
+      }
+    },
+    {
+      "id": "cerrojo-power",
+      "titulo": "Un cerrojo en Power",
+      "orden": "clang -std=c23 -O2 -ffreestanding --target=powerpc64le-linux-gnu -S -o - cerrojo.c | grep -vE '^\\s+\\.|^\\.L(func|tmp)|^\\s*(#|//|$)' | sed -E 's/\\s*(#|\\/\\/) .*//; s/\\t/    /; s/\\t/ /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "lwsync"
+        }
+      }
+    },
+    {
+      "id": "dependencias",
+      "titulo": "Las dependencias que quedan",
+      "orden": "clang -std=c23 -O2 -ffreestanding --target=aarch64-linux-gnu -S -o - dependencias.c | grep -vE '^\\s+\\.|^\\.L(func|tmp)|^\\s*(#|//|$)' | sed -E 's/\\s*(#|\\/\\/) .*//; s/\\t/    /; s/\\t/ /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ldr wzr"
+        }
+      }
+    },
+    {
+      "id": "nucleo",
+      "titulo": "Las barreras del núcleo de Linux en este ordenador",
+      "orden": "sh nucleo.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "dmb\\(ishld\\)"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,78 @@
+{
+  "id": "cadenas-en-java/cortar",
+  "huella": "95920eef3206ca4573f1e02cc2342683d385a1124e130f3ec7d701df3b2a45a4",
+  "huellas": {
+    "manifiesto": "24d14de616389a286b883e9d65c34278eecd006f795e811ba744edafdf7b43bb",
+    "archivos": [
+      {
+        "nombre": "Cortar.java",
+        "huella": "352b5ffc5ccb10fa3b559d27dcfec72cb1d4254dfe021af5314b6483bfbe1d16"
+      },
+      {
+        "nombre": "Enteros.java",
+        "huella": "f59514609bc9cbd7dcf2403bc07f80f2c4f56640f6e2576951a80a336c6a7896"
+      },
+      {
+        "nombre": "Recorre.java",
+        "huella": "e9662311c954a231d0eb868c7eff62f4795feae9a54466d0b56241120489bfb4"
+      },
+      {
+        "nombre": "Letra.java",
+        "huella": "fcbe48425654a0fa9ba5030255b31133f6380e5c0a95ffaa3f862b2b1e0ca4ea"
+      },
+      {
+        "nombre": "Figuras.java",
+        "huella": "0b7a889d0e92189a731cebb7d4c29cc8aa304200755fd4cc368d69b949c33cb9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:31:07.798Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "corta",
+      "orden": "java Cortar.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Solfeo en ?]\n",
+      "errores": ""
+    },
+    {
+      "id": "recorre",
+      "orden": "java Recorre.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "65 6e 20 d834 dd1e \n65 6e 20 1d11e \n",
+      "errores": ""
+    },
+    {
+      "id": "letra",
+      "orden": "javac Letra.java && java Letra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "d834\n",
+      "errores": ""
+    },
+    {
+      "id": "enteros",
+      "orden": "java Enteros.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Solfeo en 𝄞]\n[Solfeo en ]\n[𝄞𝄞]\n",
+      "errores": ""
+    },
+    {
+      "id": "figuras",
+      "orden": "java Figuras.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "𝄞 length 2, puntos 1, figuras 1\n👩‍🚀 length 5, puntos 3, figuras 1\n",
+      "errores": ""
+    }
+  ]
+}

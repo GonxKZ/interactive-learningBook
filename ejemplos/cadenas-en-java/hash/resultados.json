@@ -1,0 +1,76 @@
+{
+  "id": "cadenas-en-java/hash",
+  "huella": "da4a8bcf2d5546501d39291f41d4031bb2aeeeb20c15d474404233506613dfd2",
+  "huellas": {
+    "manifiesto": "96211b468bc6f0f3683ac1f7197666c3727310f0487f07ace4516f8200e8635a",
+    "archivos": [
+      {
+        "nombre": "Hash.java",
+        "huella": "93c07a4f36a30368900df395eff45e3cf4119f6d8fe4071ba6d339c7ad307350"
+      },
+      {
+        "nombre": "Guarda.java",
+        "huella": "80c3ca4148a94925605f87cd2cf03a03cdba51537bf320734b8023f1befd8dcc"
+      },
+      {
+        "nombre": "Elige.java",
+        "huella": "2daa0c5bb8317f09d877acc39b3b06f7d794d2e94e3e8e3a8b6a115e023756d4"
+      },
+      {
+        "nombre": "Chocan.java",
+        "huella": "b2f90933b8973c543e6ad530be4679ad4c21ba3e17c69182751f0467ce7bc278"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:31:29.217Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "hash",
+      "orden": "javac *.java && java Hash",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "do: 3211 y 3211\nAa: 2112 y 2112\nBB: 2112 y 2112\nuna negra con puntillo: 1039697096 y 1039697096\n",
+      "errores": ""
+    },
+    {
+      "id": "guarda",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED Guarda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "semifusa recién hecho: hash 0, hashIsZero false\nsemifusa tras pedirlo: hash 1223986123, hashIsZero false\nf5a5a608 recién hecho: hash 0, hashIsZero false\nf5a5a608 tras pedirlo: hash 0, hashIsZero true\n",
+      "errores": ""
+    },
+    {
+      "id": "elige",
+      "orden": "java Elige && javap -c Elige | grep -A 3 -m 1 lookupswitch | sed -E 's/^ +//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "blanca -1386571627, redonda 1083516589\n4\n8: lookupswitch  { // 2\n-1386571627: 36\n1083516589: 50\ndefault: 61\n",
+      "errores": ""
+    },
+    {
+      "id": "chocan",
+      "orden": "java Chocan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1024 textos distintos, 1 hash\nAaAaAaAaAaAaAaAaAaAa y BBBBBBBBBBBBBBBBBBBB\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 -c 'print(hash(\"do\") == hash(\"do\"))' && test \"$(python3 -c 'print(hash(\"do\"))')\" != \"$(python3 -c 'print(hash(\"do\"))')\" && echo \"distinto en cada ejecución\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "True\ndistinto en cada ejecución\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "cadenas-en-java/iguales",
+  "huella": "67d88849d704095e62ad34930008629b35946a09be95f0f86fd39a07d69bd235",
+  "huellas": {
+    "manifiesto": "6aaf87f58775a861308b50bfc75c58f488208ce14ae11fa7e20b37927d99d60d",
+    "archivos": [
+      {
+        "nombre": "Iguales.java",
+        "huella": "3049ac96d59c8038eb88258a886ed69de97597c207e833d3a63ab5ca74af29cb"
+      },
+      {
+        "nombre": "Pentagrama.java",
+        "huella": "8e482064cf236f44f4686c3be3edd316988596ec098bb728270d233c9535587a"
+      },
+      {
+        "nombre": "Fijo.java",
+        "huella": "dead826cc8af1f717424ed2e29e622141b47000b7e48879f70058bbbdd5fbc0e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:31:31.183Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "iguales",
+      "orden": "javac *.java && java Iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "fijo",
+      "orden": "java Fijo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "bytecode",
+      "orden": "javap -c Fijo | grep -E 'ldc|invokedynamic' | sed -E 's/^ +//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0: ldc           #7                  // String sol\n3: ldc           #9                  // String so\n11: invokedynamic #17,  0             // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;\n31: ldc           #7                  // String sol\n",
+      "errores": ""
+    }
+  ]
+}

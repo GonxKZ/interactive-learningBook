@@ -1,0 +1,69 @@
+{
+  "id": "cadenas-en-java/tabla",
+  "huella": "c3671e054a918286b17dd0b3cab2e359b1495af22b881b6ae434417bd2cfaafa",
+  "huellas": {
+    "manifiesto": "0aebca90abbd642fb2f0d3301c250b0efbf7d4aa6ae289b031d8f704c6153390",
+    "archivos": [
+      {
+        "nombre": "Interna.java",
+        "huella": "258c0e066eb1ae385b24d3f5acc2340bab13c22e6adeb043e8c945e31cdddb18"
+      },
+      {
+        "nombre": "Repetidos.java",
+        "huella": "a63563a0016b2d9053673641b502ca563cf29ed9082ccbade2ccdd00e4bdf2ba"
+      },
+      {
+        "nombre": "Recolector.java",
+        "huella": "b8ef54d1e07a8095d56df0645768525d680ded1c1efc19184e31731fa460f95a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:35:04.988Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.15
+  },
+  "pasos": [
+    {
+      "id": "vacia",
+      "orden": "javac *.java && java -XX:+PrintStringTableStatistics Interna 0 | sed -n '/^StringTable/,/^Total/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "StringTable statistics:\nNumber of buckets       :     65536 =    524288 bytes, each 8\nNumber of entries       :         7 =       112 bytes, each 16\nNumber of literals      :         7 =       456 bytes, avg  65.000\nTotal footprint         :           =    524856 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "llena",
+      "orden": "java -XX:+PrintStringTableStatistics Interna 1000000 | sed -n '/^StringTable/,/^Average/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "StringTable statistics:\nNumber of buckets       :    262144 =   2097152 bytes, each 8\nNumber of entries       :   1000020 =  16000320 bytes, each 16\nNumber of literals      :   1000020 =  55993488 bytes, avg  55.000\nTotal footprint         :           =  74090960 bytes\nAverage bucket size     :     3.815\n",
+      "errores": ""
+    },
+    {
+      "id": "repetidos",
+      "orden": "java -XX:+UseSerialGC Repetidos | tail -n 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin hacer nada: 55 MB, 1000000 obras\ncon intern():   0 MB, 1000000 obras\ncon un mapa:    0 MB, 1000000 obras\n",
+      "errores": ""
+    },
+    {
+      "id": "recolector",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED -XX:+UseStringDeduplication Recolector",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes:   == false, un array false\ndespués: == false, un array true\n",
+      "errores": ""
+    }
+  ]
+}

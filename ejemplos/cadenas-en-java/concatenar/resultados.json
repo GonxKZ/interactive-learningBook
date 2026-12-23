@@ -1,0 +1,95 @@
+{
+  "id": "cadenas-en-java/concatenar",
+  "huella": "8c1eafe5dbbc35071cdcf533f3ebe2c7eefa7e2b7adfb3ecbcceedd2b7a58407",
+  "huellas": {
+    "manifiesto": "f09e40e2be1651a4bc893f93f4ba82af5a4f31650ee4b866fa4adb1a2f759eb7",
+    "archivos": [
+      {
+        "nombre": "Une.java",
+        "huella": "6a4a2f2b5a24d95af73e78de2d963ff2c674a6b6694d0f0ba5768b2251d069bd"
+      },
+      {
+        "nombre": "Bytes.java",
+        "huella": "6d1ab08946f50d6f1baa78a28eb2ccf33c29c7f6f79a32a7b608464a0b809d83"
+      },
+      {
+        "nombre": "Medida.java",
+        "huella": "810e77ae836cd01a2330139f2a78396ee289bca25aa7dc952637427d80df25f4"
+      },
+      {
+        "nombre": "Bucle.java",
+        "huella": "cd1ce372eddc178fbe2a9f0c9d321689f264459d986e95ff731ad1a7e468324f"
+      },
+      {
+        "nombre": "Informe.java",
+        "huella": "0e7539be62f5b626f518dac83a09d947a670e2be29e8289166ea7e987701268d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:31:16.962Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bytecode",
+      "orden": "javac *.java && javap -c Une | sed -n '/une/,/areturn/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static java.lang.String une(java.lang.String, int);\n    Code:\n       0: aload_0\n       1: iload_1\n       2: invokedynamic #7,  0              // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;I)Ljava/lang/String;\n       7: areturn\n",
+      "errores": ""
+    },
+    {
+      "id": "receta",
+      "orden": "javap -v Une | grep -A 1 'Method arguments'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    Method arguments:\n      #19 \\u0001 (\\u0001)\n",
+      "errores": ""
+    },
+    {
+      "id": "antes",
+      "orden": "javac -XDstringConcat=inline -d antes *.java && javap -c -cp antes Une | sed -n '/une/,/areturn/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static java.lang.String une(java.lang.String, int);\n    Code:\n       0: new           #7                  // class java/lang/StringBuilder\n       3: dup\n       4: invokespecial #9                  // Method java/lang/StringBuilder.\"<init>\":()V\n       7: aload_0\n       8: invokevirtual #10                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;\n      11: ldc           #14                 // String  (\n      13: invokevirtual #10                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;\n      16: iload_1\n      17: invokevirtual #16                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;\n      20: ldc           #19                 // String )\n      22: invokevirtual #10                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;\n      25: invokevirtual #21                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;\n      28: areturn\n",
+      "errores": ""
+    },
+    {
+      "id": "bytes",
+      "orden": "java Bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "negra (12): 56 bytes\nsemicorchea con puntillo (12): 72 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "bytes-antes",
+      "orden": "java -cp antes Bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "negra (12): 112 bytes\nsemicorchea con puntillo (12): 184 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "java Bucle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " letras       con +=  StringBuilder\n    100         9384            504\n   1000       543976           3464\n  10000     50439976          47088\n",
+      "errores": ""
+    },
+    {
+      "id": "informe",
+      "orden": "java Informe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letras:            200000\nsolo las líneas:   640024\ncon StringBuilder: 1430112\ncon +=:            1001159960\n",
+      "errores": ""
+    }
+  ]
+}

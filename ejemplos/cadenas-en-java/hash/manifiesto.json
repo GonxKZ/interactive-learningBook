@@ -1,0 +1,68 @@
+{
+  "id": "cadenas-en-java/hash",
+  "titulo": "El número que sale de un texto",
+  "archivos": [
+    "Hash.java",
+    "Guarda.java",
+    "Elige.java",
+    "Chocan.java"
+  ],
+  "pasos": [
+    {
+      "id": "hash",
+      "titulo": "La cuenta a mano y la de Java",
+      "orden": "javac *.java && java Hash",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Aa: 2112 y 2112"
+        }
+      }
+    },
+    {
+      "id": "guarda",
+      "titulo": "Antes y después de pedirlo",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED Guarda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f5a5a608 tras pedirlo: hash 0, hashIsZero true"
+        }
+      }
+    },
+    {
+      "id": "elige",
+      "titulo": "Los números que quedan en el archivo",
+      "orden": "java Elige && javap -c Elige | grep -A 3 -m 1 lookupswitch | sed -E 's/^ +//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1083516589: 50"
+        }
+      }
+    },
+    {
+      "id": "chocan",
+      "titulo": "Mil textos con el mismo número",
+      "orden": "java Chocan",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1024 textos distintos, 1 hash"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "El mismo texto en dos ejecuciones de Python",
+      "orden": "python3 -c 'print(hash(\"do\") == hash(\"do\"))' && test \"$(python3 -c 'print(hash(\"do\"))')\" != \"$(python3 -c 'print(hash(\"do\"))')\" && echo \"distinto en cada ejecución\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distinto en cada ejecución"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

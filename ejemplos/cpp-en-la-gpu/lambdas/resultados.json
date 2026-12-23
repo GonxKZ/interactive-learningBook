@@ -1,0 +1,62 @@
+{
+  "id": "cpp-en-la-gpu/lambdas",
+  "huella": "526e73a92869cb0b44ee68b5cf886a8e01d0e066eaed5af349ecea747ede1ea0",
+  "huellas": {
+    "manifiesto": "c4df218580b74914e64d3529f0eae2f81b0785961a461e8255f9cb303c7b376c",
+    "archivos": [
+      {
+        "nombre": "para-cada.cu",
+        "huella": "94cb998e6bf2a25f61fd3f63cb5396a90baf870b13fb20350323134d9c583b06"
+      },
+      {
+        "nombre": "referencia.cu",
+        "huella": "b7f3a37d01a368e517138c4562525f2fb5704a56ed59abbce0feaedf3120d097"
+      },
+      {
+        "nombre": "miembro.cu",
+        "huella": "facb222f74b7a4070fa50b8d63a0af441e8d985694e72e215624c7744a57da68"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:43:21.149Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "sin-opcion",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -c para-cada.cu",
+      "codigoDeSalida": 2,
+      "senal": null,
+      "salida": "",
+      "errores": "para-cada.cu(17): error: __host__ or __device__ annotation on lambda requires --extended-lambda nvcc flag\n      para_cada<<<1, 256>>>(4, [=] __attribute__((device))(int i) { v[i] -= gravedad * dt; });\n                                                          ^\n\n1 error detected in the compilation of \"para-cada.cu\".\n"
+    },
+    {
+      "id": "con-opcion",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --extended-lambda para-cada.cu -o para-cada\n./para-cada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-5 -4 -3 -2\n",
+      "errores": ""
+    },
+    {
+      "id": "referencia",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --extended-lambda -c referencia.cu",
+      "codigoDeSalida": 2,
+      "senal": null,
+      "salida": "",
+      "errores": "referencia.cu(8): error: An extended __device__ lambda cannot capture variables by reference\n      para_cada<<<1, 256>>>(n, [v, &gravedad] __attribute__((device))(int i) { v[i] -= gravedad; });\n                                    ^\n\n1 error detected in the compilation of \"referencia.cu\".\n"
+    },
+    {
+      "id": "miembro",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --extended-lambda miembro.cu -o miembro\n./miembro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con this:  la gravedad de la CPU\ncon *this: una copia\n",
+      "errores": ""
+    }
+  ]
+}

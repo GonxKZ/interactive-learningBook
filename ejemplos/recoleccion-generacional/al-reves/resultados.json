@@ -1,0 +1,65 @@
+{
+  "id": "recoleccion-generacional/al-reves",
+  "huella": "0bd36a6874dea3a864bf14375f42ce63e2225e32cbeffe7a2e51025cd514f4ae",
+  "huellas": {
+    "manifiesto": "23773356daa0bdf5ecb75d456f7dad90160b18576609172d5314b40628947d9b",
+    "archivos": [
+      {
+        "nombre": "Cola.java",
+        "huella": "2f5c5de4c5931c960055e6c61a90e01b04ee9f299fd446690798950236ace2e8"
+      },
+      {
+        "nombre": "copiado.py",
+        "huella": "9fb81f32660ad43e6fa13d3c75c80c3dc69fec69edac484f41910bd4cb26563f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:17:23.279Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.65
+  },
+  "pasos": [
+    {
+      "id": "corta",
+      "orden": "javac Cola.java\njava -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc Cola 1000 | sed -E 's/^(\\[[^]]*\\])+ *//' | sed -n '2,5p;$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GC(0) Pause Young (Allocation Failure) 13M->1M(254M) 3.813ms\nGC(1) Pause Young (Allocation Failure) 14M->1M(254M) 3.347ms\nGC(2) Pause Young (Allocation Failure) 14M->1M(254M) 0.930ms\nGC(3) Pause Young (Allocation Failure) 14M->1M(254M) 0.693ms\nquedan 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "larga",
+      "orden": "java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc Cola 200000 | sed -E 's/^(\\[[^]]*\\])+ *//' | sed -n '2,5p;$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GC(0) Pause Young (Allocation Failure) 13M->13M(254M) 35.756ms\nGC(1) Pause Young (Allocation Failure) 25M->24M(254M) 39.074ms\nGC(2) Pause Young (Allocation Failure) 37M->35M(254M) 35.031ms\nGC(3) Pause Young (Allocation Failure) 48M->45M(254M) 34.697ms\nquedan 200000\n",
+      "errores": ""
+    },
+    {
+      "id": "copiado",
+      "orden": "for n in 1000 200000; do echo \"$n en la cola: $(java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc+heap Cola $n | python3 copiado.py)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 en la cola: 14 recogidas, 2 MB copiados\n200000 en la cola: 14 recogidas, 172 MB copiados\n",
+      "errores": ""
+    },
+    {
+      "id": "mas-sitio",
+      "orden": "for m in 16 32 64 128; do echo \"$m MB: $(java -XX:+UseSerialGC -Xmn\"$m\"m -Xms640m -Xmx640m -Xlog:gc+heap Cola 200000 | python3 copiado.py)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 MB: 14 recogidas, 172 MB copiados\n32 MB: 7 recogidas, 87 MB copiados\n64 MB: 3 recogidas, 38 MB copiados\n128 MB: 1 recogida, 13 MB copiados\n",
+      "errores": ""
+    }
+  ]
+}

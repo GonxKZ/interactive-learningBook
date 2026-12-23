@@ -1,0 +1,41 @@
+{
+  "id": "grafos/sentido",
+  "huella": "cd5f3ef358a32741d67f4e8cdc135529d7d118c011d6eb48abc7b7b4c8277531",
+  "huellas": {
+    "manifiesto": "cf1542430783de8d64e52e9466175607af8015fd011ab39dd2ab88f31450ab15",
+    "archivos": [
+      {
+        "nombre": "grafo.hpp",
+        "huella": "b6c5ffdafd999b412d67aac553fd75c8159bb377e7617f6f534dd134e3b9bb34"
+      },
+      {
+        "nombre": "ciudad.hpp",
+        "huella": "c9c57dddf69889304f55d050f88496dfcb6d429a018480e22de5665982548b71"
+      },
+      {
+        "nombre": "azar.hpp",
+        "huella": "a9f26d7208f2dfbbfce98f77651b49baeb22650137a08a1180ffdbcdd499adaf"
+      },
+      {
+        "nombre": "sentido.cpp",
+        "huella": "e83473a9793c569183cac23ef4356f32efc2b4db7a031c1cde00f9c24de38417"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:22:46.335Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 sentido.cpp -o sentido && ./sentido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de vértices y 16 millones de aristas al azar\nnivel   frontera   hacia abajo  hacia arriba\n    0          1            11      16777119\n    1         11           170      16775788\n    2        159          2596      16755284\n    3       2434         41361      16424955\n    4      38111        646814      12198730\n    5     444147       7417228       1280279\n    6     563040       8663257           673\n    7        672          5779             0\nsiempre hacia abajo 16777216, siempre hacia arriba 80212828, eligiendo 1977683\n\nuna ciudad de 256 por 256 esquinas\nsiempre hacia abajo 261120, siempre hacia arriba 66390017, eligiendo 261120\n",
+      "errores": ""
+    }
+  ]
+}

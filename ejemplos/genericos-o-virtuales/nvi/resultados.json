@@ -1,0 +1,38 @@
+{
+  "id": "genericos-o-virtuales/nvi",
+  "huella": "32a4bffd32b5fcdc14136b861a435c6e83abecfb707e5aac70abcb7bf69a1b98",
+  "huellas": {
+    "manifiesto": "c020c7956aee7ee9bd9c510a960896ec34d06650ed10b36f2f703f9560f12b7d",
+    "archivos": [
+      {
+        "nombre": "filtro.cpp",
+        "huella": "4e0423389c145740f9ab867f775f60695a6fa0615b3517f0edc9b83a84d3f04b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:04:30.921Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "filtro",
+      "orden": "g++ -std=c++23 -Wall -Wextra filtro.cpp -o filtro && ./filtro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "HOLA, 1 uso(s)\nerror: texto vacío, 1 uso(s)\nerror: ha crecido, 0 uso(s)\n",
+      "errores": ""
+    },
+    {
+      "id": "filtro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra filtro.cpp -o filtro && ./filtro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "HOLA, 1 uso(s)\nerror: texto vacío, 1 uso(s)\nerror: ha crecido, 0 uso(s)\n",
+      "errores": ""
+    }
+  ]
+}

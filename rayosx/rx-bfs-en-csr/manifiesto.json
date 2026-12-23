@@ -1,0 +1,40 @@
+{
+  "id": "rx-bfs-en-csr",
+  "titulo": "Mirar a los vecinos",
+  "archivo": "vecinos.cpp",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "gcc-o2",
+      "contiene": "cmpl $-1, (%r9,%r8,4)",
+      "texto": "Aquí se va el tiempo. `r8` es el número del vecino, y la casilla que se lee puede estar en cualquier parte de la memoria."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jne .L3",
+      "texto": "Si ya se había visto, se salta el resto. Es el otro coste de la vuelta, porque el procesador tiene que adivinar qué hará antes de que llegue el dato."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movl (%rsi), %r8d",
+      "texto": "El vecino siguiente. Esta lectura va seguida, de cuatro en cuatro bytes, y casi siempre está en la línea de la anterior."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movl %r8d, -4(%rax)",
+      "texto": "Entra en la cola, detrás del último."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jb .L4",
+      "texto": "Vuelta al principio. La comparación de encima lee otra vez `inicio[v + 1]`, aunque sea el de siempre. Como se escribe en `lejos` y las dos cosas son enteros, el compilador no puede jurar que no haya cambiado."
+    }
+  ]
+}

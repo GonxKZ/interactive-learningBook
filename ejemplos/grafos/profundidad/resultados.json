@@ -1,0 +1,33 @@
+{
+  "id": "grafos/profundidad",
+  "huella": "1eaefdb9ccc7553f24c10a18e8264deb020f8325b1a0b9a99747e49897051880",
+  "huellas": {
+    "manifiesto": "88011deddf9286ec55c43a414f24fd16d04d753ed6c716839ac2282ef267624a",
+    "archivos": [
+      {
+        "nombre": "wiki.hpp",
+        "huella": "91b28cafe57abdcae5ee7c2c81bdfec6a2ca6f7856617438f733b71171a2d702"
+      },
+      {
+        "nombre": "profundidad.cpp",
+        "huella": "10544b0dce6484ae924ac039ab2a1c1f49e63ce7141d8e9140358dac90fc714d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:20:02.151Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 profundidad.cpp -o profundidad && ./profundidad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "        1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16\ninicio  |--------------------------------------------|\ncafé       |--------------------------|\ngrano         |--------|\nmolino           |--|\nagua                      |--------|\ntaza                         |--|\nté                                       |--------|\nhoja                                        |--|\n\ninicio -> café    del árbol\ninicio -> té      del árbol\ncafé   -> grano   del árbol\ncafé   -> molino  hacia delante\ncafé   -> agua    del árbol\ngrano  -> molino  del árbol\nmolino -> café    hacia atrás\nagua   -> taza    del árbol\nté     -> hoja    del árbol\nté     -> agua    de lado\nhoja   -> té      hacia atrás\nhoja   -> taza    de lado\n",
+      "errores": ""
+    }
+  ]
+}

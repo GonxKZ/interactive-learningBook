@@ -119,7 +119,7 @@ De los bloques de `malloc` sabe dónde acaba cada uno, porque pone su propio `ma
 
 (Lo normal es que AddressSanitizer se pare en el primer error. Con `-fsanitize-recover=address` y `halt_on_error=0` le hemos pedido que siga.)
 
-## Cuatro maneras de perder un bloque
+## Perdido, o todavía a mano
 
 <Desarrolla tema="clases-de-fuga" />
 
@@ -347,7 +347,7 @@ Sacar las comprobaciones del compilador tiene una consecuencia que con ASan apen
 
 <Codigo ejemplo="detectores-de-memoria/codigo-ajeno" archivo="ajeno.c" />
 
-`ajeno.c` lo compilamos sin MemorySanitizer, como si fuera una biblioteca que nos han dado hecha, y `principal.c`, con él.
+`ajeno.c` lo compilamos sin MemorySanitizer, igual que una biblioteca que nos hubieran dado hecha, y `principal.c`, con él.
 
 <Predice
   id="la-mitad-vigilada"
@@ -421,10 +421,10 @@ Tres de las cinco dan 2000, que es lo correcto. Un error que solo se ve a ratos 
   pregunta="Con ThreadSanitizer, una de las ejecuciones acaba escribiendo `2000 visitas`. ¿Qué dice el detector en esa?"
 >
   <Opcion>Nada</Opcion>
-  <Opcion correcta>Que hay una carrera de datos en la línea 8</Opcion>
+  <Opcion correcta>Que los dos hilos se pisan en la línea 8</Opcion>
   <Opcion>Que falta sumar alguna visita</Opcion>
   <Respuesta>
-  Avisa de la carrera, y dos líneas más abajo está el 2000.
+  Avisa de la <T id="carrera-de-datos" adelanto="dos hilos que tocan el mismo dato a la vez, y uno al menos escribe">carrera de datos</T>, y dos líneas más abajo está el 2000.
 
   <Salida ejemplo="detectores-de-memoria/contador" paso="con-tsan" />
   </Respuesta>
@@ -518,11 +518,11 @@ El artículo de AddressSanitizer da una media, un 73 % más de tiempo <F id="04-
 
 <Salida ejemplo="detectores-de-memoria/costes" paso="medir" />
 
-Son milisegundos de procesador y, detrás de la `x`, cuántas veces lo que tarda el programa sin vigilar. MemorySanitizer se compara con Clang, que es quien lo trae.
+Son milisegundos de procesador y, detrás de la `x`, cuántas veces lo que tarda el programa sin vigilar. MemorySanitizer se compara con Clang, que es quien lo trae. (El portátil iba ahorrando batería, a 1,4 GHz. A toda velocidad todo tarda menos, y lo que hay que mirar son las veces.)
 
-Con ASan, leer en cadena cuesta lo mismo que sin él, y eso que hay una comprobación delante de cada lectura. Ahí cada lectura espera a la anterior, porque de ella sale la casilla siguiente, y al procesador le da tiempo a mirar el byte de sombra mientras tanto. Las seguidas no esperan a nadie. Sin vigilar tardan más de diez veces menos que las otras, y la misma comprobación les sube el tiempo a más del doble.
+Con ASan, leer en cadena cuesta poco más que sin él, y eso que hay una comprobación delante de cada lectura. Ahí cada lectura espera a la anterior, porque de ella sale la casilla siguiente, y al procesador le da tiempo a mirar el byte de sombra mientras tanto. Las seguidas no esperan a nadie. Sin vigilar tardan más de diez veces menos que las otras, y la misma comprobación les sube el tiempo a más del doble.
 
-Con los bloques pequeños cambia todo. Cada `malloc` de ASan pinta dos zonas rojas y apunta por qué llamadas se ha llegado hasta él, y cada `free` vuelve a pintar el bloque y lo pone a la cola de la cuarentena. Por treinta y dos bytes es mucho trabajo, y sale unas treinta veces más caro. Memcheck hace algo parecido y además traduce el programa entero.
+Con los bloques pequeños cambia todo. Cada `malloc` de ASan pinta dos zonas rojas y apunta por qué llamadas se ha llegado hasta él, y cada `free` vuelve a pintar el bloque y lo pone a la cola de la cuarentena. Por treinta y dos bytes es mucho trabajo, y sale más de treinta veces más caro. Memcheck hace algo parecido y además traduce el programa entero.
 
 Así que el 73 % del artículo tampoco será el tuyo. Depende sobre todo de cuántos bloques pidas. Un programa que reserva un nodo por cada palabra de un texto se parece a la tercera columna, y uno que pide un bloque grande y trabaja en él, a las dos primeras.
 
@@ -664,7 +664,7 @@ ASan y UBSan van juntos en un ejecutable y se pueden pasar en cada cambio, si el
 
 TSan necesita otro ejecutable y una noche. Con el motor sin recompilar puede dar avisos falsos, porque no ve los cerrojos que use por dentro si no son los del sistema, y habrá que apuntarlos en una lista para que los calle.
 
-MSan no se puede usar. Todo lo que escriba el motor le parecería sin valor. Ese hueco lo cubre Memcheck, que vigila también el código ajeno porque trabaja con el ejecutable. Va tan despacio que conviene elegir para él unas pocas pruebas, y pasarlo una vez por semana.
+MSan no se puede usar. Todo lo que escriba el motor le parecería sin valor. Ese hueco lo cubre Memcheck, que vigila también el código ajeno porque trabaja con el ejecutable. Va tan despacio que habrá que elegir para él unas pocas pruebas, y pasarlo una vez por semana.
 
 Quedan fuera los desbordamientos de un miembro a otro, los saltos de bloque a bloque y lo que las pruebas no ejecuten. El error más probable al contestar es fiarse de ASan para el motor, porque el ejecutable «lleva ASan puesto».
 
@@ -696,7 +696,7 @@ Mira qué relación hay entre las dos primeras filas. Y piensa si la última dic
 
 Las dos primeras filas son seguramente un solo error. Hay dos bloques a los que no llega nadie, y de ellos cuelgan otros doscientos, cien de cada uno si están repartidos. Podrían ser dos listas de cien nodos cuyo principio se perdió. Bastará con una función que recorra la lista y la libere entera, llamada en el sitio en el que se perdía el puntero.
 
-La fila que da miedo es la última. Son 50 MB en 12 800 bloques de 4096 bytes, y todos siguen a mano al cabo de una hora. Memcheck no los llama fuga, y en un programa corto no lo serían. En un servidor hay que preguntarse si a las dos horas serán 100. Se comprueba parándolo a los diez minutos y a los veinte y comparando las cifras. Si crecen, hay una tabla o una caché de la que nunca se borra nada.
+La fila que da miedo es la última. Son 50 MB en 12&#8239;800 bloques de 4096 bytes, y todos siguen a mano al cabo de una hora. Memcheck no los llama fuga, y en un programa corto no lo serían. En un servidor hay que preguntarse si a las dos horas serán 100. Se comprueba parándolo a los diez minutos y a los veinte y comparando las cifras. Si crecen, hay una tabla o una caché de la que nunca se borra nada.
 
 Quien arregla solo `definitely lost`, porque es la fila que lleva el nombre más grave, deja el servidor cayéndose cada pocos días.
 

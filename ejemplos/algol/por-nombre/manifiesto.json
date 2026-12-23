@@ -1,13 +1,19 @@
 {
   "id": "algol/por-nombre",
   "titulo": "Una suma que recibe la fórmula",
-  "archivos": ["suma.c"],
+  "archivos": ["suma.c", "efecto.c"],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Por valor y por nombre",
       "orden": "gcc -std=c23 -Wall -Wextra suma.c -o suma && ./suma",
       "espera": { "clase": "exito", "salida": { "contiene": "por nombre: 100" } }
+    },
+    {
+      "id": "con-efecto",
+      "titulo": "Con un argumento que cambia algo",
+      "orden": "gcc -std=c23 -Wall -Wextra efecto.c -o efecto && ./efecto",
+      "espera": { "clase": "exito", "salida": { "contiene": "por nombre: 10" } }
     }
   ],
   "determinista": true

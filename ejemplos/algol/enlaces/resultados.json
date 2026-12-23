@@ -1,6 +1,6 @@
 {
   "id": "algol/enlaces",
-  "huella": "82f67e63d85b0b1f3c9aaf6fb377c191a5d2c481bffa6f8624d48898ff175b44",
+  "huella": "f3af35d34beab1909bf3e4921640721715348526c159c1ceb4965d1d52e2fffb",
   "huellas": {
     "manifiesto": "a6a99b0cf157e3b99f938d5f6266c3ed33685430171b4c6ba8fb9d1e0303ade6",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "anidado.c",
-        "huella": "f07b21e4cfdfd18e78df9ef0c28f50eb8d3e2365dfbd265512c4c6492de79ff8"
+        "huella": "077dc7a46dc67b416469c4c3d0a18a909aec316caa5caa3b45797ff120624bde"
       },
       {
         "nombre": "anidado.py",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:05:42.639Z",
+  "ejecutado": "2026-12-23T05:26:02.066Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

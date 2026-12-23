@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-// region activacion
+// region: activacion
 /* Lo que hay que apuntar cada vez que se entra en un procedimiento. */
 struct activacion {
   const char *de;
@@ -16,7 +16,7 @@ struct procedimiento {
 };
 // endregion
 
-// region escribe
+// region: escribe
 static void escribe(const struct activacion *control, const struct activacion *acceso) {
   const struct activacion yo = {.de = "escribe", .control = control, .acceso = acceso};
   /* `n` no es suya. Está en la activación de `baja` a la que lleva el enlace de acceso. */
@@ -31,7 +31,7 @@ static void nada(const struct activacion *control, const struct activacion *acce
   (void)acceso;
 }
 
-// region baja
+// region: baja
 static void baja(const struct activacion *control, const struct activacion *acceso, int n,
                  struct procedimiento hazlo) {
   const struct activacion yo = {"baja", control, acceso, n};

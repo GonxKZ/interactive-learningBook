@@ -2,7 +2,7 @@
 <entero sin signo> ::= <cifra> | <entero sin signo> <cifra>
 <entero> ::= <entero sin signo> | + <entero sin signo> | - <entero sin signo>
 <parte decimal> ::= . <entero sin signo>
-<parte exponencial> ::= ⏨ <entero>
+<parte exponencial> ::= ₁₀ <entero>
 <número decimal> ::= <entero sin signo> | <parte decimal> | <entero sin signo> <parte decimal>
 <número sin signo> ::= <número decimal> | <parte exponencial> | <número decimal> <parte exponencial>
 <número> ::= <número sin signo> | + <número sin signo> | - <número sin signo>

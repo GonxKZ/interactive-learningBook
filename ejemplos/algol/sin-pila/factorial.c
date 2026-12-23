@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-// region fija
+// region: fija
 /* Un solo sitio para `n` y otro para `resto`, los mismos en todas las llamadas. */
 int con_sitio_fijo(int m) {
   static int n, resto;
@@ -11,7 +11,7 @@ int con_sitio_fijo(int m) {
 }
 // endregion
 
-// region nueva
+// region: nueva
 /* Cada llamada tiene su `n` y su `resto`. */
 int con_sitio_nuevo(int m) {
   int n, resto;

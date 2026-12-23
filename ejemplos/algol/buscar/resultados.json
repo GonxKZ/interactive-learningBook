@@ -1,20 +1,20 @@
 {
   "id": "algol/buscar",
-  "huella": "5d2c43bb6bdab380ccd9fba61be3d03e82ce7d4a1d0b02e84d59bddcbd0f4009",
+  "huella": "8b48910da8f74bf5c5679af5a6b4289d31ee98c165efb529bac8d4786b96ab98",
   "huellas": {
     "manifiesto": "6184321ad49489d0610fbef18f807ee23a22f514cb29f8ab2c71af3de5c09705",
     "archivos": [
       {
         "nombre": "buscar.c",
-        "huella": "c46c23d131e91bb2351ead94bbb2dea428a09223604ec04cfb934499833196ed"
+        "huella": "56addbb8224ec31a6e700870f2c9b8c224d720787c0f9cc4954c927530b12910"
       },
       {
         "nombre": "buscar.rs",
-        "huella": "ddf224c048216c768b70e9d3fca3184f2a1cbea7461633430aefe5b25f3ac0b3"
+        "huella": "907a3139bdd588a2eb3fff786c97d7a20fe2ba0854921dcb00ddcb95091b6bf3"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:04:36.119Z",
+  "ejecutado": "2026-12-23T05:26:03.095Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

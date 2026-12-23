@@ -1,20 +1,20 @@
 {
   "id": "algol/gramaticas",
-  "huella": "3cf30aea7f931f239347a996876c9058bc7e1246946134849af9574dd8b234d4",
+  "huella": "6cc781c2eda4685921cd795af7515bb285e23315051595c3c0ecb46171cbb4ba",
   "huellas": {
     "manifiesto": "b27990a8d38b4a6770cac5819c066cf658d2e8d0aed5b6bd5afe8493e1399488",
     "archivos": [
       {
         "nombre": "bnf.py",
-        "huella": "c7d1d3392f8e3917542305bd316a76b78e8c67ba49b319621586d92f7be77618"
+        "huella": "b46528e32732d822fd0a2f5bf85b17a5e1dd0a92122a218e3892ea3acf90acd7"
       },
       {
         "nombre": "numeros.bnf",
-        "huella": "c7839bfd9dbf33d8af272ea21f4c01b58aa27d21c8950c663a9f0014b4aa4e2c"
+        "huella": "1d7a410d693f1b2b5ba556cfe24f5d9a99d73e5f9771ceb4f3907c3c08d2b0c5"
       },
       {
         "nombre": "numeros.txt",
-        "huella": "17365d2faaacc7c72176d8dc50c8f0fc4fc79a9baa6e3acf5ee458f60d18197d"
+        "huella": "8fe72430e66ac906e6bedf4cef7ab7beca5af164dfbc0910288c8caf70f9fd24"
       },
       {
         "nombre": "si-1960.bnf",
@@ -30,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:04:35.922Z",
+  "ejecutado": "2026-12-23T05:26:04.442Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -42,7 +42,7 @@
       "orden": "python3 bnf.py numeros.bnf '<número>' numeros.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "1  177\n1  -200.084\n1  +07.43⏨8\n1  .5384\n1  ⏨-4\n0  5.\n0  1,5\n0  --3\n",
+      "salida": "1  177\n1  -200.084\n1  +07.43₁₀8\n1  .5384\n1  ₁₀-4\n0  5.\n0  1,5\n0  --3\n",
       "errores": ""
     },
     {

@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-// region programa
+// region: programa
 /* Las variables del bloque que llama. */
 struct activacion {
   int i;
@@ -18,7 +18,7 @@ static double suma(int *k, double (*x)(const struct activacion *), int n,
 }
 // endregion
 
-// region thunks
+// region: thunks
 /* Un trozo de código por cada argumento que se pasa por nombre. */
 static double elemento(const struct activacion *a) {
   ++veces;
@@ -31,7 +31,7 @@ static double cuadrado(const struct activacion *a) {
 }
 // endregion
 
-// region por-valor
+// region: por-valor
 /* real procedure suma(k, x, n); value x, n; */
 static double suma_por_valor(int *k, double x, int n) {
   double s = 0;

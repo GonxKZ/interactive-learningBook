@@ -4,7 +4,7 @@ static int a[8] = {0, 30, 10, 20}; /* a[1] a a[m] */
 static int b[8];                   /* cuántas veces se ha buscado cada uno */
 static int m = 3;
 
-// region salto
+// region: salto
 static void busca(int x) {
   int i;
   for (i = 1; i <= m; ++i)

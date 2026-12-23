@@ -1,16 +1,20 @@
 {
   "id": "algol/por-nombre",
-  "huella": "9f055bbb55308f5285a3304e86aa6f8b213efce7a42f5900e36c829a3891ae84",
+  "huella": "c0c9f47fd61735217ed8770ee557ca4a25672a93c2cc890df4a452b04efdebed",
   "huellas": {
-    "manifiesto": "27c811c0306b82825507600d144a4122cd9498862c4e8523fc1b3b975de80a65",
+    "manifiesto": "b0304cb2f817419ad15593b08c5d1a2f0b5f7e9bbf044e07f4098542279e605b",
     "archivos": [
       {
         "nombre": "suma.c",
-        "huella": "60aee313320846ce4fd72548917733149ad03294cd4a31a684aa4c442c09d836"
+        "huella": "bf9669429561270c4f1530b7f8d3ccedb35e4bbe09cb6fa5928fe889f9a6b4c8"
+      },
+      {
+        "nombre": "efecto.c",
+        "huella": "1a5d68563df2f8731fd2562988aa72893ee838f82a694148eadc0d9546f6ba60"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:04:36.831Z",
+  "ejecutado": "2026-12-23T05:26:05.007Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -23,6 +27,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "suma(i, v[i], 4) por valor:  120\nsuma(i, v[i], 4) por nombre: 100, y el argumento se ha calculado 4 veces\nsuma(i, i * i, 4) por nombre: 30\n",
+      "errores": ""
+    },
+    {
+      "id": "con-efecto",
+      "orden": "gcc -std=c23 -Wall -Wextra efecto.c -o efecto && ./efecto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por nombre: 10, y ha entregado 4\npor valor: 4, y ha entregado 1\ncomparando antes: 20, y ha entregado 8\n",
       "errores": ""
     }
   ]

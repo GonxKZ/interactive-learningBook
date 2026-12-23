@@ -5,7 +5,7 @@ import sys
 from functools import cache
 
 
-# region leer
+# region: leer
 def lee(texto):
     reglas = {}
     for nombre, cuerpo in re.findall(r"<([^>]+)> ::= (.*?)(?=\n<[^>]+> ::=|\Z)", texto, re.S):
@@ -15,7 +15,7 @@ def lee(texto):
 # endregion
 
 
-# region contar
+# region: contar
 def maneras(reglas, simbolo, piezas):
     @cache
     def una(que, desde, hasta):
@@ -41,6 +41,6 @@ if __name__ == "__main__":
     with open(archivo, encoding="utf-8") as gramatica, open(textos, encoding="utf-8") as lineas:
         reglas = lee(gramatica.read().strip())
         for texto in lineas.read().splitlines():
-            # En los números cada carácter es una pieza. En las sentencias, cada palabra.
-            piezas = texto.split() if " " in texto else list(texto)
+            # En las sentencias cada palabra es una pieza. En los números, cada carácter, y el ₁₀ es uno solo.
+            piezas = texto.split() if " " in texto else re.findall("₁₀|.", texto)
             print(f"{maneras(reglas, simbolo, tuple(piezas))}  {texto}")

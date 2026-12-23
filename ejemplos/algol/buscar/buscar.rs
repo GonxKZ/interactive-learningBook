@@ -1,4 +1,4 @@
-// region bloque
+// region: bloque
 fn busca(a: &mut Vec<i32>, b: &mut Vec<u32>, x: i32) {
     let i = 'encontrado: {
         for i in 0..a.len() {

@@ -1,0 +1,29 @@
+{
+  "id": "arboles-equilibrados/versiones",
+  "huella": "4205e7e5f0b7793597e460f026359fcd63c831db225a49a115cdbe8746463c94",
+  "huellas": {
+    "manifiesto": "2057010a6d7a4bf41c0031ed22d11e8ef0316b2cade2df101c98fd4a2d21da14",
+    "archivos": [
+      {
+        "nombre": "versiones.cpp",
+        "huella": "b89f29a34b5fa5b602e8ce2b5f4780152425a78df7ffa6880106e68b2c7f03a7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:42:19.158Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 versiones.cpp -o versiones && ./versiones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cien mil inserciones, y se guardan las cien mil versiones\nnodos creados        2266493, 22.7 por inserción\ncopiándolo todo   5000050000\nclaves que están en su versión y no en la anterior  100000\n",
+      "errores": ""
+    }
+  ]
+}

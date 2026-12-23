@@ -1,0 +1,259 @@
+{
+  "id": "generar-codigo/registros",
+  "huella": "6854e3447edcc79d3769d0dbe34489db5150f060afe91beccedd44045f23dbeb",
+  "huellas": {
+    "manifiesto": "4b6d7e8fadf131262e6efc42232bea5451f7c5ec1f0f5a98a4e77703ca4a3273",
+    "archivos": [
+      {
+        "nombre": "ir.ts",
+        "huella": "3881dfc71f36e988248fa5f65ca93046267b3c783861c7c21d957be971d665ab"
+      },
+      {
+        "nombre": "vivos.ts",
+        "huella": "e904182c19ca6414777afc639a0c6a3ff3f00f2350304fb961b0bca8870e579b"
+      },
+      {
+        "nombre": "colorea.ts",
+        "huella": "61472b395f77f628e72e14701720567dcbc03d45a695b968e801ba0d08c23a3c"
+      },
+      {
+        "nombre": "fusiona.ts",
+        "huella": "0940200f3115d3e9f146a3176bf096c29cc8a2d414394cd93c573b8601eac3ab"
+      },
+      {
+        "nombre": "derrama.ts",
+        "huella": "5f12846f208c1d2ff1df8c794bcd306a358139897e0abeaa436be71adc96b4d4"
+      },
+      {
+        "nombre": "barrido.ts",
+        "huella": "d9c8bb3c9bee3f33d65053ba1296b3b84e50850773c271fddd1d545c6ac83df5"
+      },
+      {
+        "nombre": "ver.ts",
+        "huella": "b3abb288cdda12caec7dc25aa0b5ed1c4d82c3b22c33459b0d1858675df28fc9"
+      },
+      {
+        "nombre": "genera.ts",
+        "huella": "d691379606ed1426817e7c2c6bc47703e3072fb58f665487db52afd155eda47f"
+      },
+      {
+        "nombre": "corro.ir",
+        "huella": "50d2de9c95fa8d29af9257fc9eca994615e8bc8e796df59c458e766adfd10eb8"
+      },
+      {
+        "nombre": "corro-ssa.ir",
+        "huella": "03db9c2a29a2ae89a50c0c9f62cb19632d28a113559b945c417560fa41d680d6"
+      },
+      {
+        "nombre": "prisa.ir",
+        "huella": "4529660d8f4fb6db8dab6d835da83395da35a21eff307a0ebb40155022fee38f"
+      },
+      {
+        "nombre": "paciencia.ir",
+        "huella": "b54b59ad5391221341270220ffba865a5cf39fa461eeb921179ec14556b28507"
+      },
+      {
+        "nombre": "escala.ir",
+        "huella": "eee2931e477b6a65b1545ebf0e45edec7bd87e574f1498385d2b8be2be70daee"
+      },
+      {
+        "nombre": "ramas.ir",
+        "huella": "e4274e3e77049251db9bc4c48dbcba818fb0759da2845d2be31ea9ff084cd8ec"
+      },
+      {
+        "nombre": "suma.l",
+        "huella": "e79e534c59d9cf6cebef536c325498f769fc4afe2b631870a50d539ba3f884b2"
+      },
+      {
+        "nombre": "suma.ir",
+        "huella": "b8e6aece2efbffdb233859e319b0cf5f58f07be8387ab87506952442f7ef1c0f"
+      },
+      {
+        "nombre": "suma.ll",
+        "huella": "1004a7f0e9fee39cf48f3e81388995b275775b827f427d0ad14e6e0455a3efe2"
+      },
+      {
+        "nombre": "anfitrion.c",
+        "huella": "1fb5d0aca8c04b104d04abae797e9d2c5930cf24aca8f4dba9db8001e40480ab"
+      },
+      {
+        "nombre": "tarifa.l",
+        "huella": "e0c8168a095baa2ce45ad6fb444ae2ce01006095de46db875140708d620d8e65"
+      },
+      {
+        "nombre": "tarifa.ir",
+        "huella": "6e01fb76d66de94c84b1f7e2903c8af0ed6f296f05e6c6ead8ed4d0a1d774f2a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:24:21.437Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llc": "Ubuntu LLVM version 21.1.8",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "vivos",
+      "orden": "node ver.ts vivos corro.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c = suma_e a, 1              a b\nd = suma_e b, 1              b c\na = suma_e c, 1              c d\ne = suma_e d, a              a d\ndevuelve e                   e\n",
+      "errores": ""
+    },
+    {
+      "id": "grafo",
+      "orden": "node ver.ts grafo corro.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a     b d\nb     a c\nc     b d\nd     a c\ne     \n",
+      "errores": ""
+    },
+    {
+      "id": "colorea",
+      "orden": "node ver.ts colorea corro.ir 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuera e\nfuera b, con demasiados vecinos\nfuera a\nfuera c\nfuera d\na: r1  b: r0  c: r1  d: r0  e: r0\n",
+      "errores": ""
+    },
+    {
+      "id": "ssa",
+      "orden": "cat corro-ssa.ir\necho\nnode ver.ts grafo corro-ssa.ir\necho\nnode ver.ts colorea corro-ssa.ir 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "corro(a.1, b)\n  c = suma_e a.1, 1\n  d = suma_e b, 1\n  a.2 = suma_e c, 1\n  e = suma_e d, a.2\n  devuelve e\n\na.1   b\nb     a.1 c\nc     b d\nd     a.2 c\na.2   d\ne     \n\nfuera a.1\nfuera b\nfuera c\nfuera d\nfuera a.2\nfuera e\na.1: r0  a.2: r0  b: r1  c: r0  d: r1  e: r0\n",
+      "errores": ""
+    },
+    {
+      "id": "prisa",
+      "orden": "cat prisa.ir\necho\nnode ver.ts grafo prisa.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "prisa(a, b)\n  c = copia b\n  d = copia b\n  e = suma_e a, c\n  f = suma_e a, b\n  g = suma_e d, e\n  h = suma_e g, f\n  devuelve h\n\na     b c d e\nb     a e\nc     a d\nd     a c e f\ne     a b d f\nf     d e g\ng     f\nh     \n",
+      "errores": ""
+    },
+    {
+      "id": "imprudente",
+      "orden": "node ver.ts imprudente prisa.ir 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c y b son uno\nfuera g\nfuera f\nfuera h\nfuera a, con demasiados vecinos\nfuera c\nfuera d\nfuera e\na: pila  b: r2  c: r2  d: r1  e: r0  f: r2  g: r0  h: r0\n",
+      "errores": ""
+    },
+    {
+      "id": "prudente",
+      "orden": "node ver.ts prudente prisa.ir 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuera b\nfuera c\nfuera a\nfuera d\nfuera e\nfuera f\nfuera g\nfuera h\na: r1  b: r2  c: r0  d: r2  e: r0  f: r1  g: r0  h: r0\n",
+      "errores": ""
+    },
+    {
+      "id": "antes-de-simplificar",
+      "orden": "cat paciencia.ir\necho\nnode ver.ts prudente paciencia.ir 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paciencia(a, b)\n  c = suma_e b, a\n  d = copia c\n  e = suma_e b, 1\n  f = suma_e b, e\n  g = suma_e d, e\n  h = suma_e g, f\n  devuelve h\n\nfuera a\nfuera c\nfuera b\nfuera d\nfuera e\nfuera f\nfuera g\nfuera h\na: r0  b: r1  c: r0  d: r2  e: r0  f: r1  g: r0  h: r0\n",
+      "errores": ""
+    },
+    {
+      "id": "iterada",
+      "orden": "node ver.ts iterada paciencia.ir 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuera a\nfuera g\nfuera f\nfuera e\nfuera b\nfuera h\nd y c son uno\nfuera d\na: r0  b: r1  c: r0  d: r0  e: r2  f: r1  g: r0  h: r0\n",
+      "errores": ""
+    },
+    {
+      "id": "vivos-escala",
+      "orden": "node ver.ts vivos escala.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "s = copia 0                  n x\ni = copia 0                  n s x\nsalta mira                   i n s x\n%1 = menor_e i, n            i n s x\nsi %1, vuelta, fin           %1 i n s x\ns = suma_e s, i              i n s x\ni = suma_e i, 1              i n s x\nsalta mira                   i n s x\nr = mul_e s, x               s x\ndevuelve r                   r\n",
+      "errores": ""
+    },
+    {
+      "id": "derrama",
+      "orden": "node ver.ts derrama escala.ir 4\necho\nnode ver.ts derrama escala.ir 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a la pila: x\nentrada:\n  guarda [x], x\n  s = copia 0\n  i = copia 0\n  salta mira\nmira:\n  %1 = menor_e i, n\n  si %1, vuelta, fin\nvuelta:\n  s = suma_e s, i\n  i = suma_e i, 1\n  salta mira\nfin:\n  x.1 = carga [x]\n  r = mul_e s, x.1\n  devuelve r\n\na la pila: n x\nentrada:\n  guarda [x], x\n  guarda [n], n\n  s = copia 0\n  i = copia 0\n  salta mira\nmira:\n  n.1 = carga [n]\n  %1 = menor_e i, n.1\n  si %1, vuelta, fin\nvuelta:\n  s = suma_e s, i\n  i = suma_e i, 1\n  salta mira\nfin:\n  x.1 = carga [x]\n  r = mul_e s, x.1\n  devuelve r\n",
+      "errores": ""
+    },
+    {
+      "id": "entero",
+      "orden": "node ver.ts entero corro.ir 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a     ========.. pila\nb     ====...... r1\nc     ..====.... r0\nd     ....====.. r1\ne     ........== r0\n",
+      "errores": ""
+    },
+    {
+      "id": "huecos",
+      "orden": "node ver.ts huecos corro.ir 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a     ==....==.. r0\nb     ====...... r1\nc     ..====.... r0\nd     ....====.. r1\ne     ........== r0\n",
+      "errores": ""
+    },
+    {
+      "id": "ramas",
+      "orden": "cat ramas.ir\necho\nnode ver.ts entero ramas.ir 3\necho\nnode ver.ts huecos ramas.ir 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ramas(n, x)\n  %1 = menor_e n, 10\n  si %1, muchas, pocas\nmuchas:\n  a = suma_e n, 1\n  b = suma_e n, 2\n  c = suma_e a, b\n  d = mul_e a, b\n  e = suma_e c, d\n  devuelve e\npocas:\n  devuelve x\n\nn     ========.......... r0\nx     ================== pila\n%1    ..==.............. r2\na     ......======...... r2\nb     ........====...... r0\nc     ..........====.... r1\nd     ............==.... r0\ne     ..............==.. r0\n\nn     ========.......... r0\nx     ====............== r1\n%1    ..==.............. r2\na     ......======...... r1\nb     ........====...... r0\nc     ..........====.... r2\nd     ............==.... r0\ne     ..............==.. r0\n",
+      "errores": ""
+    },
+    {
+      "id": "genera",
+      "orden": "node genera.ts suma.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\t.globl suma_cuadrados\nsuma_cuadrados:\n\tmovq $0, %rsi\n\tmovq $1, %rdx\n.Lpara.1.mira:\n\tcmpq %rdi, %rdx\n\tjge .Lpara.1.fin\n.Lpara.1.vuelta:\n\tcmpq $0, l_presupuesto(%rip)\n\tje .Lagotado\n\tsubq $1, l_presupuesto(%rip)\n\tmovq %rdx, %rcx\n\timulq %rcx, %rcx\n\tjo .Lno_cabe\n\taddq %rcx, %rsi\n\tjo .Lno_cabe\n\taddq $1, %rdx\n\tjo .Lno_cabe\n\tjmp .Lpara.1.mira\n.Lpara.1.fin:\n\tmovq %rsi, %rax\n\tret\n.Lno_cabe:\n\tsubq $8, %rsp\n\tcall l_no_cabe\n.Lagotado:\n\tsubq $8, %rsp\n\tcall l_agotado\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecuta",
+      "orden": "node genera.ts suma.ir > suma.s\nclang -std=gnu23 suma.s anfitrion.c -o suma\n./suma 0 10 1000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n285\n332833500\n",
+      "errores": ""
+    },
+    {
+      "id": "genera-dos",
+      "orden": "node genera.ts suma.ir 2 | sed -n '/mira:/,/jmp/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".Lpara.1.mira:\n\tcmpq -16(%rsp), %rsi\n\tjge .Lpara.1.fin\n.Lpara.1.vuelta:\n\tcmpq $0, l_presupuesto(%rip)\n\tje .Lagotado\n\tsubq $1, l_presupuesto(%rip)\n\tmovq %rsi, %rdi\n\timulq %rdi, %rdi\n\tjo .Lno_cabe\n\tmovq -8(%rsp), %rax\n\taddq %rdi, %rax\n\tjo .Lno_cabe\n\tmovq %rax, -8(%rsp)\n\taddq $1, %rsi\n\tjo .Lno_cabe\n\tjmp .Lpara.1.mira\n",
+      "errores": ""
+    },
+    {
+      "id": "llc",
+      "orden": "llc suma.ll -o - | sed 's/ *#.*//' | sed -n '/^suma_cuadrados:/,/retq/p' | grep '^[a-z]\\|^\\s[a-z]\\|^\\.LBB'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma_cuadrados:\n\tpushq\t%rax\n\tmovl\t$1, %ecx\n\txorl\t%eax, %eax\n\tmovq\tl_presupuesto@GOTPCREL(%rip), %rdx\n\tcmpq\t%rdi, %rcx\n\tjge\t.LBB0_6\n.LBB0_2:\n\tmovq\t(%rdx), %rsi\n\ttestq\t%rsi, %rsi\n\tje\t.LBB0_8\n\tdecq\t%rsi\n\tmovq\t%rsi, (%rdx)\n\tmovq\t%rcx, %rsi\n\timulq\t%rcx, %rsi\n\tjo\t.LBB0_7\n\taddq\t%rsi, %rax\n\tjo\t.LBB0_7\n\tincq\t%rcx\n\tcmpq\t%rdi, %rcx\n\tjl\t.LBB0_2\n.LBB0_6:\n\tpopq\t%rcx\n\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-registros",
+      "orden": "llc -regalloc=fast suma.ll -o - | sed 's/ *#.*//' | sed -n '/^\\.LBB0_1:/,/jmp/p' | grep '^\\s[a-z]'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmovq\t8(%rsp), %rax\n\tmovq\t48(%rsp), %rcx\n\tcmpq\t%rcx, %rax\n\tjge\t.LBB0_6\n\tmovq\t32(%rsp), %rax\n\tmovq\t(%rax), %rax\n\tmovq\t%rax, 24(%rsp)\n\ttestq\t%rax, %rax\n\tje\t.LBB0_8\n\tmovq\t8(%rsp), %rax\n\tmovq\t32(%rsp), %rcx\n\tmovq\t24(%rsp), %rdx\n\tdecq\t%rdx\n\tmovq\t%rdx, 24(%rsp)\n\tmovq\t%rdx, (%rcx)\n\timulq\t%rax, %rax\n\tmovq\t%rax, 40(%rsp)\n\tjo\t.LBB0_7\n\tmovq\t16(%rsp), %rax\n\tmovq\t40(%rsp), %rcx\n\taddq\t%rcx, %rax\n\tmovq\t%rax, 16(%rsp)\n\tjo\t.LBB0_7\n\tmovq\t8(%rsp), %rax\n\tincq\t%rax\n\tmovq\t%rax, 8(%rsp)\n\tjmp\t.LBB0_1\n",
+      "errores": ""
+    },
+    {
+      "id": "tarifa",
+      "orden": "node ver.ts entero tarifa.ir 4\necho\nnode ver.ts colorea tarifa.ir 4 | tail -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n     ================.... r0\nfijo  ==================== pila\n%2    ..==................ r2\na     ......======........ r2\nb     ........====........ r3\nc     ..........====...... r1\n%6    ............==...... r2\n%7    ..............==.... r1\n%8    ................==.. r0\n\n%2: r0  %6: r0  %7: r0  %8: r0  a: r3  b: r0  c: r1  fijo: r1  n: r2\n",
+      "errores": ""
+    }
+  ]
+}

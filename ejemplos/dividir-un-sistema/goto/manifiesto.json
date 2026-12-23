@@ -1,0 +1,14 @@
+{
+  "id": "dividir-un-sistema/goto",
+  "titulo": "Un bucle con goto y sin él",
+  "archivos": ["contar.h", "con-goto.c", "con-bucle.c", "comparar.sh"],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Comparar el código máquina de los dos",
+      "orden": "bash comparar.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "clang -O2: los mismos" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "categorias-de-valor/nacer",
+  "huella": "fb6205479f1446e4e45e3773eeade41212fd0fe3062e018155e5e65cf2bceaca",
+  "huellas": {
+    "manifiesto": "101b53ccc136bd0a599e407f808f74643d05c3207e35d291e889def6b9369116",
+    "archivos": [
+      {
+        "nombre": "nacer.cpp",
+        "huella": "a7d5c04eb01c173ca4177d94b8bd89372d17ab8e1a753a1a4b721987b2058351"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:59.400Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra nacer.cpp -o nacer && ./nacer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una variable\n  nace\nuna llamada suelta\n  nace\n  muere\nun miembro\n  nace\n  muere\nuna referencia\n  nace\nsolo su tipo\nse acaba main, con 14\n  muere\n  muere\n",
+      "errores": ""
+    }
+  ]
+}

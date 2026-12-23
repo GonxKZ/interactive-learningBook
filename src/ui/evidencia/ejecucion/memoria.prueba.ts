@@ -88,6 +88,16 @@ describe('el índice de un instante', () => {
     expect(mismoSitio(memoria, 'm1:s', 'm1:s[1]')).toBe(false);
     expect(mismoSitio(memoria, 'perdido', 'perdido')).toBe(true);
   });
+
+  it('si no se sabe dónde está un objeto, un atributo suyo no es el mismo sitio que él', () => {
+    const sinSaber = { desplazamiento: null, bytes: null } as const;
+    const partes = ['x', 'y'].map((nombre) => dato(`p/0.${nombre}`, { nombre, valor: '1', ...sinSaber }));
+    const objeto = dato('p/0', { partes, ...sinSaber });
+    const suya = indexar(instante({ bloques: [{ ...bloque('p', 0, [objeto]), bytes: null }] }));
+    expect(mismoSitio(suya, 'p', 'p/0')).toBe(true);
+    expect(mismoSitio(suya, 'p/0', 'p/0.x')).toBe(false);
+    expect(mismoSitio(suya, 'p/0.x', 'p/0.y')).toBe(false);
+  });
 });
 
 describe('cómo se nombra cada cosa', () => {

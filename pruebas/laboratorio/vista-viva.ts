@@ -7,6 +7,9 @@ export const ANCHOS = [320, 390, 1366] as const;
 
 export const pieza = (donde: Locator, id: string): Locator => donde.locator(`[data-pieza="${id}"]`).first();
 
+/** Lo que el banco dice en voz alta de cada paso. La respuesta de una apuesta también es un aviso, y no es este. */
+export const loDicho = (mesa: Locator): Locator => mesa.locator('p.solo-lector[role="status"]');
+
 /** La historia de una escena que enseña dos a la vez. */
 export const historia = (mesa: Locator, cual: number): Locator => mesa.locator('.banco__historia').nth(cual);
 
@@ -58,6 +61,17 @@ export async function abreSuNota(mesa: Locator, suya: Locator, dice: string | Re
   expect((caja?.x ?? 0) + (caja?.width ?? 0)).toBeLessThanOrEqual(ancho);
 }
 
+/**
+ * Cuántos píxeles se sale un dibujo a lo ancho. Lo que se desliza (`banco__desliza`) sobresale a propósito lo que mide
+ * su margen, que está vacío: así no se corta el borde de lo que se toca. Eso se descuenta.
+ */
+export function loQueSeSale(dibujo: Element): number {
+  const margenes = [...dibujo.querySelectorAll('.banco__desliza')].map(
+    (uno) => -Number.parseFloat(getComputedStyle(uno).marginInlineEnd),
+  );
+  return dibujo.scrollWidth - dibujo.clientWidth - Math.max(0, ...margenes);
+}
+
 /** Lleva el tiempo de un lado a otro con el ratón y lo suelta. Ni falla nada ni se sale nada. */
 export async function arrastrarLaTira(pagina: Page, mesa: Locator): Promise<void> {
   const errores: string[] = [];
@@ -74,6 +88,6 @@ export async function arrastrarLaTira(pagina: Page, mesa: Locator): Promise<void
   await pagina.mouse.up();
   await expect.poll(() => mesa.locator('.banco-dato').count()).toBe(0);
   for (const dibujo of await mesa.locator('.banco__dibujo').all())
-    expect(await dibujo.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0);
+    expect(await dibujo.evaluate(loQueSeSale)).toBeLessThanOrEqual(0);
   expect(errores).toEqual([]);
 }

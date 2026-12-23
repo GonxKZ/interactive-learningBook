@@ -1,0 +1,33 @@
+{
+  "id": "mover/descriptor",
+  "huella": "cfefaac3372d02e32d601d315262344bb6a8476bbf1d0208886c8262daaa528c",
+  "huellas": {
+    "manifiesto": "502ac84fb34ca966db999264f41fde107ec81cef1a1f9f406b0e8059bda6452f",
+    "archivos": [
+      {
+        "nombre": "descriptor.hpp",
+        "huella": "9b1f3bcd100c623ce01baec5e98019a32eccf13ca7bb5628dbf95fd0cb52a4fa"
+      },
+      {
+        "nombre": "relevo.cpp",
+        "huella": "32b9066a457f4a9396bc93cf58bbf175df17a225d93f6bc7c2be3b142d8a18a8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:02:46.533Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address,undefined relevo.cpp -o relevo && ./relevo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abrir() ha abierto el 3\nuno tiene ahora el -1\nel vector tiene el 3\n    se cierra el 3\n",
+      "errores": ""
+    }
+  ]
+}

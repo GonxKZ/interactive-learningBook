@@ -1,0 +1,10 @@
+{
+  "id": "rx-arbol-de-clang-para-una-resta",
+  "titulo": "Tres números y dos restas",
+  "archivo": "resta.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2 -fno-pic" }
+  ],
+  "notas": []
+}

@@ -1,0 +1,198 @@
+{
+  "id": "simbolos-y-contexto/atlas",
+  "huella": "08f9b4896de2fd78c0911d3bd59c312dcd8b65561088786825c67602004b3f6e",
+  "huellas": {
+    "manifiesto": "dcf6991e2acc85b05f65a5a142302918496783e98693442deaae8f506b378b0f",
+    "archivos": [
+      {
+        "nombre": "asterisco.cpp",
+        "huella": "50f52618fedba5f382dc24d4db0f69b3821805edb8ee2764c3d8c33fc3534191"
+      },
+      {
+        "nombre": "ampersand.cpp",
+        "huella": "97167697d3b3ad27b03e9d86ef4f3052447542f3d060edf3755a57041f350a36"
+      },
+      {
+        "nombre": "angulos.cpp",
+        "huella": "d4250d4e72ce29c917ccd78370ae1d3a82dedc6dd348fa18cd4ba8410f642aeb"
+      },
+      {
+        "nombre": "corchetes.cpp",
+        "huella": "797344d9fc5477a2e0d6a7c5c3c5af482612a02594c5999edfdc86aa2cb8ad3b"
+      },
+      {
+        "nombre": "parentesis.cpp",
+        "huella": "78f57652f0cb412ec008ee22af46c5818c3852fbe319a21a7b405aed54395ef4"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "efd02e969c392343f6105abb2bbed508d06a98a937a37a87620d5bd5dfdf900d"
+      },
+      {
+        "nombre": "dos-puntos.cpp",
+        "huella": "85d37ec1e4344b867aa4e2546381bc171a89441a8e37240fedf7df02ec251734"
+      },
+      {
+        "nombre": "flecha.cpp",
+        "huella": "b9697874dc1f0c00f82fe02f33e6ae6a29e830b667f115b56569f44779d53f54"
+      },
+      {
+        "nombre": "puntos.cpp",
+        "huella": "c3fc2a4abef17d16a989d0c41ce272cdbef95ddc01b1a3afd809cb3af0255157"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:41:20.311Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "asterisco",
+      "orden": "g++ -std=c++23 -Wall -Wextra asterisco.cpp -o asterisco && ./asterisco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n42\n36\n11\n4 8\n",
+      "errores": ""
+    },
+    {
+      "id": "asterisco-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra asterisco.cpp -o asterisco && ./asterisco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n42\n36\n11\n4 8\n",
+      "errores": ""
+    },
+    {
+      "id": "ampersand",
+      "orden": "g++ -std=c++23 -Wall -Wextra ampersand.cpp -o ampersand && ./ampersand",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12 42\n8 false\n13\ntiene nombre\nestá de paso\n",
+      "errores": ""
+    },
+    {
+      "id": "ampersand-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ampersand.cpp -o ampersand && ./ampersand",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12 42\n8 false\n13\ntiene nombre\nestá de paso\n",
+      "errores": ""
+    },
+    {
+      "id": "angulos",
+      "orden": "g++ -std=c++23 -Wall -Wextra angulos.cpp -o angulos && ./angulos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false\n16 10\n8\n15\n",
+      "errores": ""
+    },
+    {
+      "id": "angulos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra angulos.cpp -o angulos && ./angulos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false\n16 10\n8\n15\n",
+      "errores": ""
+    },
+    {
+      "id": "corchetes",
+      "orden": "g++ -std=c++23 -Wall -Wextra corchetes.cpp -o corchetes && ./corchetes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n7\n25\n5 8 10\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "corchetes-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra corchetes.cpp -o corchetes && ./corchetes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n7\n25\n5 8 10\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "parentesis",
+      "orden": "g++ -std=c++23 -Wall -Wextra parentesis.cpp -o parentesis && ./parentesis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n6\n3\n8 2\ntrue false\n",
+      "errores": ""
+    },
+    {
+      "id": "parentesis-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra parentesis.cpp -o parentesis && ./parentesis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n6\n3\n8 2\ntrue false\n",
+      "errores": ""
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "15 true\n2\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "15 true\n2\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-puntos",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-puntos.cpp -o dos-puntos && ./dos-puntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 100\nen su casa\nha salido\nblancas\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-puntos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dos-puntos.cpp -o dos-puntos && ./dos-puntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 100\nen su casa\nha salido\nblancas\n",
+      "errores": ""
+    },
+    {
+      "id": "flecha",
+      "orden": "g++ -std=c++23 -Wall -Wextra flecha.cpp -o flecha && ./flecha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n3 4\n2 veces\n3.5\n4 true\n",
+      "errores": ""
+    },
+    {
+      "id": "flecha-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra flecha.cpp -o flecha && ./flecha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n3 4\n2 veces\n3.5\n4 true\n",
+      "errores": ""
+    },
+    {
+      "id": "puntos",
+      "orden": "g++ -std=c++23 -Wall -Wextra puntos.cpp -o puntos && ./puntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "60\n3 valores\n60.5\n2 valores\n6\nlo que sea\n",
+      "errores": ""
+    },
+    {
+      "id": "puntos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra puntos.cpp -o puntos && ./puntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "60\n3 valores\n60.5\n2 valores\n6\nlo que sea\n",
+      "errores": ""
+    }
+  ]
+}

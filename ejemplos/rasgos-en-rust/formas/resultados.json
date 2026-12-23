@@ -1,0 +1,50 @@
+{
+  "id": "rasgos-en-rust/formas",
+  "huella": "d3d56ba2cbcf647cf0160a9de64b2c65132e2ea03de6beadb10e1f269efcd2e2",
+  "huellas": {
+    "manifiesto": "de38089dbca4acd0e426df0e09964c975b781b3688b49b9e2eba79caf868a339",
+    "archivos": [
+      {
+        "nombre": "formas.rs",
+        "huella": "026af6dae91c6577a1e867416bfc34d9a5b562a6d20190991598f313d5d555c9"
+      },
+      {
+        "nombre": "mezcla.rs",
+        "huella": "1197747c41ea1a8895735f64a4dd2b9b4dd3956bc068d51865b30916374f5d16"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:45:18.643Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "formas",
+      "orden": "rustc --edition 2024 formas.rs && ./formas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11\n11\n",
+      "errores": ""
+    },
+    {
+      "id": "simbolos",
+      "orden": "rustc --edition 2024 formas.rs && nm -C -S -t d formas | awk '/formas::total/ {print $2+0, $4}' | sort -k 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "145 formas::total_dyn\n140 formas::total_generico::<formas::Cuadrado>\n140 formas::total_generico::<formas::Rectangulo>\n",
+      "errores": ""
+    },
+    {
+      "id": "mezcla",
+      "orden": "rustc --edition 2024 mezcla.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n  --> mezcla.rs:25:50\n   |\n25 |     println!(\"{}\", total_generico(&[Cuadrado(1), Rectangulo(2, 3)]));\n   |                                                  ^^^^^^^^^^^^^^^^ expected `Cuadrado`, found `Rectangulo`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    }
+  ]
+}

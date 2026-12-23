@@ -414,35 +414,43 @@ function Elementos({
   );
 }
 
+/** De qué vínculo es algo. Lo llevan su línea y su verbo, que se pintan por separado y se encienden a la vez. */
+const senasDe = ({ tipo, vista, relacion, desde, hacia }: VinculoPintado) => ({
+  'data-vista': vista ?? '',
+  'data-relacion': relacion,
+  'data-tipo': tipo,
+  'data-desde': desde,
+  'data-hacia': hacia,
+});
+
 function Vinculo({ vinculo, prefijo }: { readonly vinculo: VinculoPintado; readonly prefijo: string }) {
   return (
-    <g
-      className={`vinculo vinculo--${vinculo.tipo}`}
-      data-vista={vinculo.vista ?? ''}
-      data-relacion={vinculo.relacion}
-      data-tipo={vinculo.tipo}
-      data-desde={vinculo.desde}
-      data-hacia={vinculo.hacia}
-    >
+    <g className={`vinculo vinculo--${vinculo.tipo}`} {...senasDe(vinculo)}>
       <polyline className="vinculo__toque" points={puntosComoTexto(vinculo.puntos)} />
       <polyline
         className="vinculo__linea"
         points={puntosComoTexto(vinculo.puntos)}
         {...marcasDe(prefijo, vinculo.inicio, vinculo.fin, true)}
       />
-      {vinculo.verbo === null ? null : (
-        <>
-          <rect
-            className="verbo__fondo"
-            x={redondo(vinculo.verbo.caja.x)}
-            y={redondo(vinculo.verbo.caja.y)}
-            width={redondo(vinculo.verbo.caja.ancho)}
-            height={redondo(vinculo.verbo.caja.alto)}
-            rx={redondo(vinculo.verbo.caja.alto / 2)}
-          />
-          <Rotulo rotulo={vinculo.verbo} />
-        </>
-      )}
+    </g>
+  );
+}
+
+function Verbo({ vinculo }: { readonly vinculo: VinculoPintado }) {
+  const { verbo } = vinculo;
+  if (verbo === null) return null;
+  const { x, y, ancho, alto } = verbo.caja;
+  return (
+    <g className={`verbo verbo--${vinculo.tipo}`} {...senasDe(vinculo)}>
+      <rect
+        className="verbo__fondo"
+        x={redondo(x)}
+        y={redondo(y)}
+        width={redondo(ancho)}
+        height={redondo(alto)}
+        rx={redondo(alto / 2)}
+      />
+      <Rotulo rotulo={verbo} />
     </g>
   );
 }
@@ -503,6 +511,10 @@ export function Dibujo({ escena, prefijo, vinculos = [] }: PropsDibujo) {
           <g className="dibujo__vinculos" aria-hidden="true">
             {vinculos.map((vinculo, i) => (
               <Vinculo key={i} vinculo={vinculo} prefijo={prefijo} />
+            ))}
+            {/* Los verbos, cuando ya están todas las líneas: si no, la de uno cruzaría el de otro. */}
+            {vinculos.map((vinculo, i) => (
+              <Verbo key={i} vinculo={vinculo} />
             ))}
           </g>
         )}

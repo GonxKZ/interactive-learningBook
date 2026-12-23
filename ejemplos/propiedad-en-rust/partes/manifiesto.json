@@ -1,0 +1,53 @@
+{
+  "id": "propiedad-en-rust/partes",
+  "titulo": "Sacar una parte de un valor",
+  "archivos": [
+    "campo.rs",
+    "entera.rs",
+    "casilla.rs",
+    "cambiar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "campo",
+      "titulo": "Sacar un campo",
+      "orden": "rustc --edition 2024 campo.rs && ./campo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada tiene 2 notas"
+        }
+      }
+    },
+    {
+      "id": "entera",
+      "titulo": "Usar después la estructura entera",
+      "orden": "rustc --edition 2024 entera.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0382]"
+      }
+    },
+    {
+      "id": "casilla",
+      "titulo": "Sacar un elemento de un vector",
+      "orden": "rustc --edition 2024 casilla.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0507]"
+      }
+    },
+    {
+      "id": "cambiar",
+      "titulo": "Dejar otro en su sitio",
+      "orden": "rustc --edition 2024 cambiar.rs && ./cambiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada, y queda [\"\", \"Grace\"]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

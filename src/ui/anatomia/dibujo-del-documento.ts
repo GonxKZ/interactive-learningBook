@@ -19,9 +19,13 @@ type Elemento = HTMLElement | SVGElement;
 /** Un mismo vínculo se traza una vez por cada vista desde la que se ve: los de las demás, apagados. */
 const APAGADO: MarcasDeRelacion = { 'data-encendida': undefined, 'data-tocada': undefined };
 
-/** Por dónde pasa ahora mismo la línea de un vínculo, en píxeles de la ventana. */
-function lineaEnPantalla(vinculo: Element): readonly Punto[] {
-  const linea = vinculo.querySelector<SVGPolylineElement>('.vinculo__linea');
+/** Por dónde pasa ahora mismo la línea de un vínculo, en píxeles de la ventana. Se puede preguntar por su verbo. */
+function lineaEnPantalla({
+  parentElement,
+  dataset: { relacion = '', vista = '' },
+}: Elemento): readonly Punto[] {
+  const suya = `.vinculo[data-relacion="${CSS.escape(relacion)}"][data-vista="${CSS.escape(vista)}"]`;
+  const linea = parentElement?.querySelector<SVGPolylineElement>(`${suya} .vinculo__linea`) ?? null;
   const matriz = linea?.getScreenCTM() ?? null;
   return linea === null || matriz === null
     ? []
@@ -88,7 +92,7 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
       const cortado = (algo: Element): boolean =>
         quieta &&
         vista?.contains(algo) === false &&
-        algo.closest('.vinculo') === null &&
+        algo.closest('.verbo') === null &&
         !contiene(marco, cajaDeElemento(algo));
       rotulo.toggleAttribute('data-ilegible', pequeno || cortado(rotulo));
       if (!rotulo.matches('.rotulo--nombre')) continue;
@@ -160,9 +164,9 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
       const porUnidad = pixelesPorUnidad();
       return [...svg.querySelectorAll<SVGElement>('.rotulo:not([data-ilegible])')].flatMap(
         (rotulo): readonly RotuloVisto[] => {
-          const vinculo = rotulo.closest('.vinculo');
+          const verbo = rotulo.closest('.verbo');
           const caja = envolvente([...rotulo.querySelectorAll('text')].map(cajaDeElemento));
-          if (caja === null || (vinculo !== null && !vinculo.hasAttribute('data-encendida'))) return [];
+          if (caja === null || (verbo !== null && !verbo.hasAttribute('data-encendida'))) return [];
           return [
             {
               texto: [...rotulo.querySelectorAll(':scope > text')].map((uno) => uno.textContent).join(' '),

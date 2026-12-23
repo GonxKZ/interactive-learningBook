@@ -287,6 +287,10 @@ class Levantable {
     return this.turno;
   }
 
+  get enElAire(): boolean {
+    return this.aire !== null;
+  }
+
   /**
    * Vuelve al papel, y se cumple cuando ya está impresa otra vez. Con prisa, porque se va a pasar la página, no hay
    * viaje de vuelta: lo levantado se deshace encima del grabado. Tampoco lo hay si no había llegado a verse.
@@ -1364,7 +1368,10 @@ export function prepararLevantables(): void {
     // El aviso se da en el libro y no sube de ahí.
     const libro = raiz.closest<HTMLElement>('[data-libro]');
     libro?.addEventListener('libro:antes-de-pasar', ({ detail }) => {
-      detail.esperar(lamina.posar(AL_PASAR));
+      const { enElAire } = lamina;
+      const recogida = lamina.posar(AL_PASAR);
+      // Si estaba en el papel no hay nada que recoger, y la hoja pasa en el momento.
+      if (enElAire) detail.esperar(recogida);
     });
     libro?.addEventListener('libro:pagina-quieta', () => {
       lamina.amoldar(true);

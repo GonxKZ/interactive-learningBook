@@ -1,0 +1,57 @@
+{
+  "id": "gramaticas/python",
+  "huella": "e6f114a23f5e87cdf5cc33704ac58f68d27f3d0ba7994bbafa4ec830d3664213",
+  "huellas": {
+    "manifiesto": "25c9672336afeb53056b8521c8234bd1af0185931dfa28e60b05e17984a40ef1",
+    "archivos": [
+      {
+        "nombre": "blandas.py",
+        "huella": "eda5897ad95cf63697b3b5adadd5987323877e7e2845470569184a125f8047cc"
+      },
+      {
+        "nombre": "retroceso.py",
+        "huella": "3b65239b02f9fa1e94a5c2f270b6130f5686c5b56bfe4fa752b7e791165cd281"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:44:33.728Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "blandas",
+      "orden": "python3 blandas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n(1, 0) NAME match\n(1, 6) OP =\n(2, 0) NAME match\n(2, 6) NAME match\n(3, 4) NAME case\n['_', 'case', 'match', 'type']\n",
+      "errores": ""
+    },
+    {
+      "id": "veinte",
+      "orden": "python3 retroceso.py 20",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "None\n",
+      "errores": ""
+    },
+    {
+      "id": "cuarenta",
+      "orden": "timeout 5 python3 retroceso.py 40",
+      "codigoDeSalida": 124,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "con-grep",
+      "orden": "python3 -c 'print(\"a\" * 40)' | grep -cE '(a+)+b'",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
+    }
+  ]
+}

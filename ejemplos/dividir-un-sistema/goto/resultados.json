@@ -1,0 +1,41 @@
+{
+  "id": "dividir-un-sistema/goto",
+  "huella": "9583340105785af0e870c050f04e7cd9d10bc5106145215295baab7fa8d12e2a",
+  "huellas": {
+    "manifiesto": "18e767010e11fbd901651607c9c535f831ea4af52c4cb8e8af5cf56e6bd64a67",
+    "archivos": [
+      {
+        "nombre": "contar.h",
+        "huella": "261b2bb2396e3c23f499a77fde7ef67dc33b555a08d40582e32fe0c2e8c7c24c"
+      },
+      {
+        "nombre": "con-goto.c",
+        "huella": "bd2c620f874365bb182fdcf42bba1ac97de6601340eb0756949be9702385b4f5"
+      },
+      {
+        "nombre": "con-bucle.c",
+        "huella": "a4e8c2f58508420fdf2693c3f6ba4b740d37b2d746994074f5fb084e9467964c"
+      },
+      {
+        "nombre": "comparar.sh",
+        "huella": "1d4d44b25b0bbdb3fd0141f16a52f13f7dc8ddb790d7c3dd1a8abcc93c2439ed"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:41:31.663Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "bash comparar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O2: los mismos 59 bytes\nclang -O2: los mismos 200 bytes\n",
+      "errores": ""
+    }
+  ]
+}

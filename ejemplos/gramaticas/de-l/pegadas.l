@@ -1,0 +1,1 @@
+si sino sinónimo siesta 1..5 1.5 a->b a-->b a<=b a<-b

@@ -1,0 +1,33 @@
+{
+  "id": "arboles-equilibrados/quitar-del-treap",
+  "huella": "f9084b59b525335566f0e94e151a20ee0c0b8910691905af331ee30c7827eef5",
+  "huellas": {
+    "manifiesto": "109db5fa6436bd34a5b0269ee9a1df0885e667b4ec8c9c80277e4038ed70020c",
+    "archivos": [
+      {
+        "nombre": "nodo.hpp",
+        "huella": "1d43edccfb2d3879e60cc5f79b6584affa8ce9041ff074334ebc36ac68addfc6"
+      },
+      {
+        "nombre": "quitar.cpp",
+        "huella": "d50377c307efc90f13cb4cb9f3a09a2304b46dd74178743257a30074a626acb2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:47:45.614Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 quitar.cpp -o quitar && ./quitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "49921 claves quitadas, y el treap sigue cumpliendo sus dos reglas\n",
+      "errores": ""
+    }
+  ]
+}

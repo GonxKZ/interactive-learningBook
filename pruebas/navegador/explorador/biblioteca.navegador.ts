@@ -295,7 +295,12 @@ async function centroDeLaElegida(pagina: Page): Promise<{ readonly x: number; re
 async function vinculosDelMapa(
   pagina: Page,
 ): Promise<{ readonly respuestas: number; readonly sucesiones: number }> {
-  const datos: unknown = await (await pagina.request.get('/biblioteca/mapa.json')).json();
+  // Desde la página, que es quien pasa por el sitio de prueba.
+  const datos = await pagina.evaluate(async (): Promise<unknown> => {
+    const respuesta = await fetch('/biblioteca/mapa.json');
+    const leido: unknown = await respuesta.json();
+    return leido;
+  });
   const cuantas = (cuales: string): number => {
     const lista: unknown = typeof datos === 'object' && datos !== null ? Reflect.get(datos, cuales) : null;
     if (!Array.isArray(lista) || lista.length === 0) throw new Error(`mapa.json no trae ${cuales}`);

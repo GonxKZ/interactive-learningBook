@@ -1,6 +1,6 @@
 /**
- * Dónde cae cada lámina en los capítulos de verdad. Ocupa las dos páginas del libro abierto, así que si empezara en una
- * derecha se vería la mitad. Se mira en el sitio ya construido, que es lo que se publica.
+ * Dónde cae cada lámina en los capítulos de verdad, y si cabe en su sitio. Ocupa las dos páginas del libro abierto, así
+ * que si empezara en una derecha se vería la mitad. Se mira en el sitio ya construido, que es lo que se publica.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +30,9 @@ test.beforeAll(async () => {
 test.afterAll(() => servidor?.cerrar());
 
 for (const capitulo of conLamina) {
-  test(`en «${capitulo}» ninguna lámina empieza en una página derecha`, async ({ page }) => {
+  test(`en «${capitulo}» ninguna lámina empieza en una página derecha, y su dibujo entra entero con su pie`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto(`${servidor?.origen ?? ''}/libro/${capitulo}/`);
     const repartos: string[] = [];
@@ -44,16 +46,29 @@ for (const capitulo of conLamina) {
         if (paginas === null || libro === null) throw new Error('No hay libro');
         const hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
         const ancho = paginas.clientWidth / hojas;
-        const { left: principio } = paginas.getBoundingClientRect();
+        const { left: principio, bottom } = paginas.getBoundingClientRect();
+        const suelo = bottom - Number.parseFloat(getComputedStyle(paginas).paddingBottom);
         return [...paginas.querySelectorAll<HTMLElement>(':scope > .levantable')].map((lamina) => {
-          const { left } = lamina.getBoundingClientRect();
-          const cual = Math.floor((left - principio + paginas.scrollLeft) / ancho) + 1;
-          return { id: lamina.dataset['lamina'], cual, aLaDerecha: hojas === 2 && cual % 2 === 0 };
+          const marco = lamina.getBoundingClientRect();
+          const cual = Math.floor((marco.left - principio + paginas.scrollLeft) / ancho) + 1;
+          const seSalen = ['.vista', 'figcaption'].filter((parte) => {
+            const vistas = [...lamina.querySelectorAll(parte)].map((una) => una.getBoundingClientRect());
+            const suya = vistas.find(({ width }) => width > 0);
+            return (
+              suya === undefined ||
+              suya.width < 100 ||
+              suya.left < marco.left - 1 ||
+              suya.right > marco.right + 1 ||
+              suya.top < marco.top - 1 ||
+              suya.bottom > Math.min(marco.bottom, suelo) + 1
+            );
+          });
+          return { id: lamina.dataset['lamina'], cual, aLaDerecha: hojas === 2 && cual % 2 === 0, seSalen };
         });
       });
       expect(laminas.length).toBeGreaterThan(0);
       expect(
-        laminas.filter(({ aLaDerecha }) => aLaDerecha),
+        laminas.filter(({ aLaDerecha, seSalen }) => aLaDerecha || seSalen.length > 0),
         `a ${String(ventana.width)} × ${String(ventana.height)}`,
       ).toEqual([]);
       repartos.push(laminas.map(({ cual }) => cual).join());

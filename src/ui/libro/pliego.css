@@ -51,6 +51,15 @@
     }
   }
 
+  /* La que aún no tiene dibujo no ocupa un pliego. En una rejilla, su título se puede quedar solo al final de una página. */
+  .paginas .lamina:has(> .lamina__sin-dibujo) {
+    display: block;
+  }
+
+  .paginas .lamina:has(> .lamina__sin-dibujo) > * + * {
+    margin-block-start: var(--e4);
+  }
+
   .paginas > .a-la-lamina {
     margin-block: calc(var(--renglon) / 2);
     text-indent: 0;

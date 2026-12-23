@@ -1,50 +1,73 @@
 # Cómo se dibuja `lab03/reemplazo`
 
-Es una lámina de papel que cabe en la página del libro. Arriba está el disco, abajo la memoria, y en medio la historia, que se lee de arriba abajo como un pentagrama puesto de pie.
+Diseño por escrito, según `DIRECCION.md`: es una lámina de un libro, y lo que no tiene cuerpo se hace de papel. Cada sólido lleva el identificador de una pieza que ya existe en el motor o sale de un dato de `atendidas`.
 
 ## La idea
 
-**Cada página es un hilo que sale de su carrete, en el disco, y baja con el tiempo.** Cada petición es un nudo en el hilo de su página. Mientras la página está en la memoria, sobre el hilo va pegada una tira de papel, y donde la echan la tira se corta y queda el hilo solo. Como el tiempo baja, las tiras que cruzan el renglón de ahora son justo las páginas que hay en los marcos de abajo.
+**La memoria es una cuerda de tender con tantas pinzas como marcos, y la historia, un pautado de hilos sobre la página.** Cada página es un hilo horizontal y el tiempo corre de izquierda a derecha. Cada petición es un nudo en el hilo de su página. Mientras la página está en la memoria, sobre su hilo va pegada una tira de papel; cuando sale, la tira se corta con tijera y queda solo el hilo. Una línea vertical marca el ahora, y por ella pasan como mucho tantas tiras como pinzas hay.
 
-**Cada política es una manera de mirar ese dibujo**, y en el renglón de ahora se ve lo que mide para elegir, con la que sale en el color de los datos:
+Con un solo dibujo se entiende cada política, porque cada una es una manera de mirarlo:
 
-- **FIFO** mide cuánto hace que empezó cada tira.
-- **LRU** mide cuánto hace del último nudo.
-- **La óptima** mide cuánto falta para el siguiente, que está a lápiz porque aún no ha llegado.
-- **El conjunto de trabajo** pone un papel vegetal sobre las últimas peticiones: la tira que no tiene ningún nudo debajo se acaba.
-- **El reloj** no mide nada: mira los bits de uso de los marcos, uno a uno, con la aguja.
+- **FIFO** corta la tira que empezó más a la izquierda.
+- **LRU** corta la que tiene su último nudo más a la izquierda.
+- **La óptima** corta la que tiene su próximo nudo más a la derecha. Los nudos que faltan están a la vista, a lápiz.
+- **El conjunto de trabajo** es una hoja de papel vegetal detrás del ahora: una tira sin ningún nudo debajo del vegetal se despega sola.
+- **El reloj** no mira el dibujo entero, y por eso existe: solo tiene una pestaña por tira. En la línea del ahora, las tiras entran en una rueda de cartulina con tantas ranuras como marcos, y la aguja va de ranura en ranura.
 
-La anomalía de Belady y la hiperpaginación se ven de lejos: tiras largas a un lado y papelitos al otro.
+La anomalía de Belady se ve sin leer nada: con cuatro marcos, cada tira se corta justo antes de su nudo siguiente. La hiperpaginación es un pautado hecho trizas al lado de otro entero.
+
+Los datos son lo único con luz: brillan el nudo que se está atendiendo y el contenido que baja del disco.
 
 ## Qué hay en la lámina
 
-| Pieza | Cómo se ve |
+| Pieza | De qué está hecha |
 |---|---|
-| `politica` | El nombre y, en una frase, a quién echa. |
-| `cuentas` | Los fallos de cuántas peticiones, un taco por cada espera al disco y el tiempo. Si no se guardan las páginas escritas, cuántas escrituras se han perdido. |
-| `proceso-a` y `/conjunto-de-trabajo` | El nombre encima de sus carretes y las páginas que ha usado hace poco. Suspendido, el nombre va tachado. |
-| `disco` y `disco/a-1` | Los carretes. Si a la copia le falta lo último que se escribió, lleva una raya a lápiz por cada escritura; si la ha perdido, el carrete va tachado. Mientras el disco no tenga ninguna copia, es de puntos. |
-| `proceso-a/peticion-3` | Un renglón: qué se pide y su nudo. Con arandela si falló, cuadrado si escribe, a lápiz si está por llegar. |
-| `peticion` | Lo que se está atendiendo cuando la escena va paso a paso. |
-| `memoria`, `memoria/marco-0` | Los marcos, con la página que hay en cada uno. |
-| `…/bit-de-uso`, `…/bit-de-modificada` | Escritos dentro de su marco, solo cuando a la política le importan. |
-| `manecilla` | La aguja, debajo del marco al que le toca. Una línea la devuelve del último al primero. |
+| `proceso-a/peticion-3` | Nudo en el hilo. Prieto si acertó, con una arandela si falló, a lápiz si está por llegar, con un cabo hacia abajo si es para escribir. |
+| `memoria/marco-0` | La pinza que sujeta la tira en la línea del ahora, con el número del marco. Un marco libre es una pinza vacía. |
+| `…/bit-de-uso` | Una pestaña en la punta de la tira: levantada a 1, plana a 0. |
+| `…/bit-de-modificada` | La tira va rayada a lápiz desde la petición que escribió hasta que se guarda. |
+| `disco/a-1` | El carrete del que sale el hilo, en el margen izquierdo. Si le falta lo último escrito, el rayado aparece solo en contorno; si lo ha perdido, una rotura en el papel y el rótulo «Ha perdido 1 escritura». |
+| `manecilla` | Aguja de papel de la rueda. Solo con los dos relojes. |
+| `proceso-a/conjunto-de-trabajo` | El papel vegetal detrás del ahora. Se estira por su borde izquierdo. |
+| `cuentas` | Al pie, una sola tira de tiempo a escala: un acceso a memoria mide 100 ns y una espera al disco, 10 ms. A esa escala los accesos no se ven, y un rótulo lo dice. |
 
-El rayado de una tira empieza en la petición que escribió en la página y acaba cuando se guarda.
+## Cómo se descompone
+
+Al tocar la lámina se levanta en este orden, y cada pieza trae su texto (la `explicacion` de `examinar`):
+
+1. El pautado se despega de la página y las tiras quedan por encima de los hilos.
+2. La línea del ahora se abre como un corte: se ven de frente las pinzas, cada una con la punta de su tira.
+3. Cada tira separa lo que lleva encima: la pestaña de uso, el rayado de modificada y el número de la página.
+4. Con reloj, las puntas se cierran en rueda y la aguja se coloca en su ranura.
+5. Al fondo salen los carretes del disco. Tocar uno enseña qué guarda y si le falta algo.
+
+Tocar una pieza suelta dice qué es, de qué depende (`relaciones`) y qué le hizo estar así: la petición que la trajo, la última que la usó y, si ha salido, cuál ocupó su sitio.
+
+## Qué se mueve
+
+- **Un fallo**: la página baja por su hilo desde el carrete hasta el ahora y la tira empieza ahí. Dura lo que la espera al disco en la tira de tiempo.
+- **Una salida**: la tira se corta. Si estaba sucia, antes el rayado vuelve por el hilo hasta el carrete.
+- **Una página de ceros**: la tira empieza en el ahora, en blanco, sin que baje nada del carrete.
+- **La aguja**: gira una ranura por paso y baja la pestaña al pasar.
+
+Los resortes se interrumpen si el lector da otro paso. Con movimiento reducido el estado cambia de golpe y el último cambio queda marcado con un contorno.
 
 ## Qué se toca
 
-Todo abre su nota. Además, en `libre`:
+- Cualquier hilo, a la derecha del ahora: pide esa página (`pedir`). Mantener pulsado o la tecla `e`, para escribir.
+- El borde del papel vegetal: `cambiar-ventana`.
+- El nombre de un proceso, delante de sus hilos: `suspender` y `reanudar`. Sus hilos quedan atenuados y sus nudos dejan de llegar.
+- En `libre`, una pinza más o una menos en la línea del ahora, y la lista de peticiones, que se escribe a lápiz como en los libros: `1,2w,3`. Las dos cosas empiezan una historia nueva.
+- Antes de revelar, en `contra-el-que-sabe-el-futuro`, el lector corta él mismo la tira que echaría: es su apuesta.
 
-- Tocar un carrete pide esa página.
-- Se eligen la política, los marcos, la ventana, si se guardan las páginas escritas y la lista de peticiones, escrita como en los libros: `1,2w,3`.
-- Con varios procesos, se puede parar uno y volver a ponerlo en marcha.
+## Medidas
 
-## Según el sitio
+**1440 px**, doble página con 1120 px útiles. Carretes de 72 px en el margen, pautado de 880 px y rueda o columna de pinzas de 168 px. Hilos cada 40 px con uno a seis; cada 18 px en `todo-el-dia-moviendo-paginas`, con dieciséis. Tira de 20 px (10 px con dieciséis), nudos de 12 px (8 px), peticiones cada 56 px (18 px con cuarenta y ocho). En las comparaciones, los dos pautados van uno encima del otro y comparten el eje del tiempo: así los nudos coinciden en vertical y solo cambian las tiras. Con reloj, la rueda mide 168 px de lado.
 
-- **Más de seis páginas**: los carretes van en dos alturas, para que no se junten los números.
-- **Más de veinte peticiones**: encima sale la historia entera en miniatura, con una raya en el ahora.
-- **Más de seis marcos**: van en dos filas.
-- **Hasta 13 rem** (letra al 200 % en un teléfono): el disco y la memoria dejan de estar fijos y se recorre todo.
+**320 px**, una página con 288 px útiles. Carretes de 40 px y pautado de 248 px con seis peticiones a la vista, 41 px cada una, que sigue al ahora; una miniatura de 24 px de alto encima enseña la historia entera y se arrastra. Hilos cada 44 px, que es también la zona táctil. Con dieciséis hilos se agrupan por proceso, cada grupo de 44 px con cuatro tiras de 8 px, y pulsar uno lo abre a tamaño completo. La rueda va debajo, de 200 px. Las comparaciones van una debajo de otra.
 
-Si no cabe a lo alto, se recorre la historia entre el disco, que se queda arriba, y la memoria, que se queda abajo. Se va sola al ahora y deja a la vista las tres peticiones siguientes. En papel sale entera.
+## En reposo, en papel y sin ver
+
+En reposo es un grabado del pautado entero, que ya cuenta la historia completa. La tira, el rayado, la arandela y el nudo a lápiz bastan en blanco y negro. El color solo dice de qué proceso es cada hilo, que además lleva su letra. Con teclado, las flechas arriba y abajo cambian de hilo, izquierda y derecha cambian de petición, e Intro abre la ficha. Quien no lo ve recibe los textos de `pruebas/lab03/reemplazo/relatos/`.
+
+Como mucho hay 48 peticiones, 16 carretes y 12 marcos con sus bits a la vista: menos de 200 piezas.

@@ -1,3 +1,5 @@
+import { escritor } from '#dominio/texto/numeros.ts';
+
 /** Cuánto mide lo que dibuja una lámina, escrito como lo diría una persona: «32 µm», «1,2 m». */
 const UNIDADES = [
   { unidad: 'km', metros: 1e3 },
@@ -8,10 +10,11 @@ const UNIDADES = [
   { unidad: 'nm', metros: 1e-9 },
 ] as const;
 
+const conTresCifras = escritor({ maximumSignificantDigits: 3 });
+
 export function escribirMetros(metros: number): string {
   if (!(metros > 0) || !Number.isFinite(metros))
     throw new RangeError(`Un tamaño no puede ser ${String(metros)} m`);
   const { unidad, metros: base } = UNIDADES.find((candidata) => metros >= candidata.metros) ?? UNIDADES[5];
-  const cifra = new Intl.NumberFormat('es-ES', { maximumSignificantDigits: 3 }).format(metros / base);
-  return `${cifra} ${unidad}`;
+  return `${conTresCifras(metros / base)} ${unidad}`;
 }

@@ -355,8 +355,7 @@ const leerUnPrograma = planificar({
 const loIndecidible = planificar({
   id: 'lo-indecidible',
   titulo: 'Lo que ninguna máquina puede decidir',
-  pregunta:
-    '¿Por qué el compilador me avisa de una variable que «puede» usarse sin valor cuando no es así, y calla ante otra que sí lee basura?',
+  pregunta: '¿Puede un compilador avisarme siempre que use una variable sin valor, y solo entonces?',
   promesa:
     'Sabrás explicar qué es una máquina de Turing, por qué ningún programa puede decidir si otro termina y por qué, según el teorema de Rice, cualquier analizador que siempre acaba tiene que avisar de más o callar de más.',
   bloques: ['A'],
@@ -449,6 +448,10 @@ const loIndecidible = planificar({
     'erickson-2018-turing-machines',
     'erickson-2018-undecidable',
     '06-1969-hoare-axiomatic-basis-computer-programming',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    '09-2026-jls27',
+    '04-paper-2015-stepanov-msan-2015',
+    '04-especificacion-2024-wg14-c23-n3220',
   ],
   lecturas: ['ref-rice-1953-recursively-enumerable', 'ref-sipser-2012-theory-computation'],
   hilos: ['mini-lenguaje'],
@@ -549,8 +552,10 @@ const costeYComplejidad = planificar({
   fuentes: [
     'dpv-2006-ch00',
     'dpv-2006-ch01',
+    'dpv-2006-ch02',
     'dpv-2006-ch08',
     'erickson-algorithms-2019',
+    'shaffer-2013-dsa-cpp-3ed',
     'slotin-2022-alg-08_external_memory_model',
     'mit-6851-lec7',
   ],
@@ -643,7 +648,7 @@ const enteros = planificar({
     {
       id: 'desbordar-con-signo-en-c',
       compromiso:
-        'Por qué desbordar un entero con signo en C es comportamiento indefinido y cómo eso permite a GCC 15.2 con `-O2` convertir `x + 1 > x` en «devuelve 1», mientras que con `-fwrapv` la misma línea devuelve 0 para `INT_MAX`.',
+        'Por qué desbordar un entero con signo en C es comportamiento indefinido y cómo eso permite a GCC 15.2, incluso con `-O0`, y a Clang 21 cuando optimiza convertir `x + 1 > x` en «devuelve 1», mientras que con `-fwrapv` la misma línea devuelve 0 para `INT_MAX`.',
     },
     {
       id: 'escribir-el-minimo',
@@ -686,6 +691,20 @@ const enteros = planificar({
     'system-v-2025-amd64-psabi',
     'riscv-2026-isa-spec',
     'intel-2025-sdm-vol2a',
+    '06-2013-wang-et-al-optimization-safe-systems-stack',
+    '05-1975-ritchie-c-reference-manual',
+    '05-1993-ritchie-hopl2-development-of-c-language-pdf',
+    'intel-2026-sdm-vol1',
+    '09-2026-python-library-stdtypes',
+    'von-neumann-1945-edvac',
+    'arm-2010-cortex-m4-dgug',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    'arm-2026-aapcs64',
+    '04-guia_curso-2010-regehr-ub',
+    '04-guia_curso-2011-lattner-ub',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '09-2026-jls27',
+    '10-2026-the-rust-reference-print',
   ],
   lecturas: ['jorgensen-2020-x86-64-assembly-ubuntu', 'carter-2019-pc-assembly-language'],
 });
@@ -736,7 +755,7 @@ const transistoresYPuertas = planificar({
     {
       id: 'nand-y-nor',
       compromiso:
-        'Cómo se construyen las puertas NAND y NOR con transistores CMOS y por qué la NAND es la más barata.',
+        'Cómo se construyen las puertas NAND y NOR con cuatro transistores CMOS, por qué los pMOS van arriba y los nMOS abajo, qué se estropea si se cambian de sitio y por qué una Y cuesta dos transistores más que una NAND.',
     },
     {
       id: 'universalidad',
@@ -756,7 +775,7 @@ const transistoresYPuertas = planificar({
     {
       id: 'ley-de-moore',
       compromiso:
-        'Qué observó Moore sobre cuántos transistores caben en un chip, con sus palabras tal como las cita Intel, y cuántos tienen los chips de los últimos años.',
+        'Qué observó Moore sobre cuántos transistores caben en un chip, con sus palabras tal como las cita Intel, cada cuánto se duplicaron de verdad según la tabla del propio manual y cuántos tienen los chips de los últimos años.',
     },
   ],
   prerrequisitos: ['enteros'],
@@ -781,6 +800,8 @@ const transistoresYPuertas = planificar({
     'shannon-1948-mathematical-theory-communication',
     'intel-2026-sdm-vol1',
     '02-bakhvalov-2024-perf-book-2ed',
+    '17-2025-eijkhout-intro-hpc-vol1',
+    '17-2025-nvidia-rtx-blackwell-whitepaper',
   ],
 });
 
@@ -871,7 +892,10 @@ const sumarConPuertas = planificar({
     'shannon-1938-relay-switching',
     'valvano-2014-ebook-c04-digital-logic',
     'dive-into-systems-2020-c5-cpu',
-    'dive-into-systems-2020-c5-gates',
+    'dpv-2006-ch01',
+    'intel-2026-sdm-vol1',
+    'agner-fog-2026-microarchitecture',
+    'arm-2010-cortex-m4-dgug',
   ],
   lecturas: ['cmu-15213-2015-02-bits-ints', 'ref-nisan-schocken-2021-nand2tetris'],
 });
@@ -923,7 +947,7 @@ const circuitosConMemoria = planificar({
     {
       id: 'medir-un-ciclo',
       compromiso:
-        'Cómo se mide un ciclo de reloj desde un programa con una cadena de sumas dependientes, que en el anfitrión tarda unos 0,26 ns por suma, o sea, unos 3,9 GHz.',
+        'Cómo se mide un ciclo de reloj desde un programa con una cadena de sumas dependientes, que en el anfitrión tarda unos 0,25 ns por suma, o sea, unos 4 GHz.',
     },
     {
       id: 'maquina-de-estados-en-hardware',
@@ -966,13 +990,17 @@ const circuitosConMemoria = planificar({
     'celda-sram',
   ],
   fuentes: [
+    'von-neumann-1945-edvac',
     'valvano-2014-ebook-c04-digital-logic',
     'valvano-2014-ebook-c10-fsm',
+    'dive-into-systems-2020-c5-cpu',
+    'patterson-ditzel-1980-case-for-risc',
+    'agner-fog-2025-instruction-tables',
+    'riscv-2026-isa-spec',
     'drepper-2007-memory',
     'shannon-1948-mathematical-theory-communication',
     'lee-seshia-2025-embedded-systems-2ed',
   ],
-  lecturas: ['dive-into-systems-2020-c5-cpu'],
 });
 
 const programaAlmacenado = planificar({
@@ -987,7 +1015,7 @@ const programaAlmacenado = planificar({
     {
       id: 'programar-era-cablear',
       compromiso:
-        'Qué problema tenían en 1945 en la Moore School, donde cambiar de cálculo obligaba a recablear la máquina, y qué propuso von Neumann en el «First Draft» que firmó el 30 de junio de 1945.',
+        'Cómo se le daban las órdenes a una máquina de calcular en 1945, en tarjetas, en cinta o cableadas en paneles, y qué propuso von Neumann en el «First Draft» que firmó el 30 de junio de aquel año.',
     },
     {
       id: 'memoria-y-direccion',
@@ -1027,7 +1055,7 @@ const programaAlmacenado = planificar({
     {
       id: 'codigo-que-se-modifica',
       compromiso:
-        'Por qué con un programa almacenado una instrucción puede reescribir otra, cómo se usaba eso para recorrer vectores antes de que existieran los registros índice y cómo lo impide hoy el sistema operativo por defecto, comprobado en el anfitrión.',
+        'Por qué con un programa almacenado una instrucción puede reescribir otra, cómo se usaba eso para recorrer una lista antes de que existieran los registros índice, cómo lo impide hoy el sistema operativo por defecto y cómo se le pide que lo permita, comprobado en el anfitrión.',
     },
     {
       id: 'cuello-de-botella',
@@ -1067,10 +1095,19 @@ const programaAlmacenado = planificar({
     'von-neumann-1945-edvac',
     'bartlett-2004-programming-ground-up',
     '05-1978-backus-liberated-from-von-neumann-style',
-    'cmu-15213-2015-05-machine-basics',
     'dive-into-systems-2020-c5-cpu',
+    '05-2005-wirth-good-ideas-through-the-looking-glass',
+    'lee-seshia-2025-embedded-systems-2ed',
+    'arm-2010-cortex-m4-dgug',
+    'amd-2023-sog-zen4-57647',
+    'intel-2025-sdm-vol2a',
+    'intel-2026-sdm-vol3a',
+    '03-especificacion-2025-man-man2_mprotect',
+    '05-2003-aycock-brief-history-of-jit',
+    'turing-1936-computable-numbers',
+    '04-especificacion-2024-wg14-c23-n3220',
   ],
-  lecturas: ['carter-2019-pc-assembly-language'],
+  lecturas: ['cmu-15213-2015-05-machine-basics', 'carter-2019-pc-assembly-language'],
 });
 
 const comaFlotante = planificar({
@@ -1196,14 +1233,19 @@ const errorNumerico = planificar({
         'Por qué cada operación redondea una vez y cómo crece el error al encadenar operaciones, con diez millones de sumas de 0,1 en `float` que dan 1 087 937 en lugar de un millón.',
     },
     {
+      id: 'cota-de-una-suma',
+      compromiso:
+        'Cómo se acota el error de una suma de n términos antes de hacerla: el factor (1 + δ) de cada redondeo, el paso de muchos factores a γ_n = nu / (1 − nu), la cota γ_n · Σ|x|, comprobada a mano con tres cifras decimales, y cuándo deja de servir.',
+    },
+    {
       id: 'la-suma-no-es-asociativa',
       compromiso:
-        'Por qué (x + y) + z y x + (y + z) pueden dar resultados distintos en coma flotante, con el ejemplo en binary32 de la documentación de NVIDIA y la misma suma hecha en otro orden en el laboratorio de representación.',
+        'Por qué (x + y) + z y x + (y + z) pueden dar resultados distintos en coma flotante, con tres `float` que suman 1,5 o 1,5000001 según el orden y la misma suma hecha en otro orden en el laboratorio de representación.',
     },
     {
       id: 'cancelacion-catastrofica',
       compromiso:
-        'Qué es la cancelación catastrófica (al restar dos números casi iguales que ya traían error, solo queda el error), con el b² − 4ac de Goldberg que se equivoca en 70 ulps, y en qué se diferencia de la cancelación benigna.',
+        'Qué es la cancelación catastrófica (al restar dos números casi iguales que ya traían error, solo queda el error), con el b² − 4ac de Goldberg, que se equivoca en 70 o en 700 ulps según cuál se tome, y en qué se diferencia de la cancelación benigna.',
     },
     {
       id: 'reescribir-para-no-cancelar',
@@ -1218,7 +1260,7 @@ const errorNumerico = planificar({
     {
       id: 'sumar-bien',
       compromiso:
-        'Cómo se suma mejor por parejas y con la suma compensada de Kahan, y qué cota de error garantiza para esta el teorema 8 de Goldberg.',
+        'Cómo se suma mejor por parejas y con la suma compensada de Kahan, qué cota de error garantiza para esta el teorema 8 de Goldberg y con qué listas falla.',
     },
     {
       id: 'fma',
@@ -1233,7 +1275,7 @@ const errorNumerico = planificar({
     {
       id: 'reproducibilidad',
       compromiso:
-        'Por qué el mismo programa da bits distintos según el orden de las sumas, el número de hilos, el uso de FMA o la precisión extendida del x87, y qué cambia en una GPU de NVIDIA, donde cada instrucción lleva su modo de redondeo y no hay banderas de excepción de IEEE 754.',
+        'Por qué el mismo programa da bits distintos según el orden de las sumas, el número de hilos, el uso de FMA, la precisión extendida del x87 o la biblioteca que calcula los senos, y qué cambia en una GPU de NVIDIA, donde cada instrucción lleva su modo de redondeo y no hay banderas de excepción de IEEE 754.',
     },
     {
       id: 'formatos-pequenos',
@@ -1261,6 +1303,7 @@ const errorNumerico = planificar({
   terminos: [
     'error-relativo',
     'epsilon-de-maquina',
+    'cota-de-error',
     'cancelacion-catastrofica',
     'condicionamiento',
     'estabilidad-numerica',
@@ -1341,7 +1384,7 @@ const bytesYTexto = planificar({
     {
       id: 'secuencias-invalidas',
       compromiso:
-        'Qué son las secuencias UTF-8 inválidas, como la forma demasiado larga `C0 80`, y qué problemas trae aceptarlas.',
+        'Qué son las secuencias UTF-8 inválidas, como la forma demasiado larga `c0 ae`, y qué problemas trae aceptarlas.',
     },
     {
       id: 'longitud-y-normalizacion',
@@ -1393,6 +1436,13 @@ const bytesYTexto = planificar({
     'pike-thompson-1993-utf8-plan9',
     'pike-2003-utf8-history',
     'yergeau-2003-rfc3629-utf8',
+    'carter-2019-pc-assembly-language',
+    '05-1975-ritchie-c-reference-manual',
+    'slotin-2022-alg-07_alignment',
+    '09-2026-jls27',
+    '09-2017-jep-254-compact-strings',
+    '16_esp_2026_protobuf_binary_wire_encoding',
+    '06-2026-gcc-using-gnu-compiler-collection',
   ],
 });
 
@@ -1777,7 +1827,7 @@ const segmentacion = planificar({
     {
       id: 'riesgo-de-control',
       compromiso:
-        'Qué es un riesgo de control (después de un salto no se sabe qué buscar) y las cuatro salidas que enumera Mutlu: esperar, adivinar, usar un hueco de retardo o intercalar hilos.',
+        'Qué es un riesgo de control (después de un salto no se sabe qué buscar) y las seis salidas que enumera Mutlu: esperar, adivinar, usar un hueco de retardo, intercalar hilos, quitar el salto o seguir por los dos caminos, con el hueco de retardo visto en código MIPS.',
     },
     {
       id: 'riesgo-estructural',
@@ -1839,6 +1889,13 @@ const segmentacion = planificar({
     'cmu-15213-2015-10-optimization',
     'travisdowns-2019-speed-limits',
     'valvano-2014-ebook-c10-fsm',
+    'mit-6172-2018-lec01',
+    'mit-6172-2018-lec10',
+    '17-2025-eijkhout-intro-hpc-vol1',
+    'agner-fog-2025-instruction-tables',
+    'agner-fog-2026-microarchitecture',
+    'amd-2023-sog-zen4-57647',
+    'riscv-2026-isa-spec',
   ],
   lecturas: [
     'ref-hennessy-patterson-2017-caqa-6ed',
@@ -2510,7 +2567,7 @@ const coherencia = planificar({
     {
       id: 'dos-contadores',
       compromiso:
-        'Por qué dos hilos que incrementan cada uno su propio contador tardan entre 0,22 y 0,30 s si los contadores están en la misma línea de 64 bytes y entre 0,07 y 0,11 s si están en líneas distintas, en el anfitrión, y cómo se lee ese programa: `pthread_create` pone una función a correr en otro hilo y `pthread_join` espera a que termine.',
+        'Por qué dos hilos que incrementan cada uno su propio contador tardan unos 1,6 nanosegundos por suma si los contadores están en la misma línea de 64 bytes y unos 0,5 si están en líneas distintas, en el anfitrión, y cómo se lee ese programa: `pthread_create` pone una función a correr en otro hilo y `pthread_join` espera a que termine.',
     },
     {
       id: 'copias-que-envejecen',
@@ -2610,7 +2667,7 @@ const ordenDeLaMemoria = planificar({
     {
       id: 'los-dos-leen-cero',
       compromiso:
-        'Por qué en el anfitrión, en 407 805 de 2 000 000 de rondas de la prueba SB los dos hilos leyeron 0, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
+        'Por qué en el anfitrión los dos hilos leyeron 0 en decenas de miles de los dos millones de rondas de la prueba SB, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
     },
     {
       id: 'modelo-de-consistencia',
@@ -2754,7 +2811,7 @@ const dram = planificar({
     {
       id: 'latencia-frente-a-ancho-de-banda',
       compromiso:
-        'Por qué la memoria del anfitrión tarda unos 185 ns en un acceso aleatorio y aun así se lee de seguido a unos 47 GB/s, y qué parte de esa diferencia es paralelismo.',
+        'Por qué la memoria del anfitrión tarda más de 100 ns en un acceso aleatorio (unos 185 con páginas de 4 KiB, porque entonces cuenta también traducir la dirección) y aun así entrega decenas de gigabytes por segundo leyendo de seguido, y qué parte de esa diferencia es paralelismo.',
     },
     {
       id: 'subarrays',
@@ -2898,7 +2955,7 @@ const sinSistemaOperativo = planificar({
     {
       id: 'el-memcpy-que-nadie-pidio',
       compromiso:
-        'Por qué una función que solo copia una estructura de 256 bytes, compilada con Clang 21 para Cortex-M4 sin biblioteca estándar, no enlaza («undefined symbol: __aeabi_memcpy») aunque el programa nunca llame a `memcpy`.',
+        'Por qué una función que solo copia una estructura de 256 bytes, compilada con Clang 21 para Cortex-M4 sin biblioteca estándar, no enlaza («undefined symbol: __aeabi_memcpy4») aunque el programa nunca llame a `memcpy`.',
     },
     {
       id: 'lo-que-hace-un-sistema-operativo',
@@ -2918,7 +2975,7 @@ const sinSistemaOperativo = planificar({
     {
       id: 'lo-que-el-compilador-da-por-hecho',
       compromiso:
-        'Qué funciones da por hechas el compilador aunque no haya biblioteca (`memcpy`, `memset` y las funciones de ayuda de la ABI de Arm, como `__aeabi_memcpy`) y quién tiene que escribirlas.',
+        'Qué funciones da por hechas el compilador aunque no haya biblioteca (`memcpy`, `memset` y las funciones de ayuda de la ABI de Arm, como `__aeabi_memcpy4`) y quién tiene que escribirlas.',
     },
     {
       id: 'autonomo-en-cpp-y-en-rust',
@@ -2938,7 +2995,7 @@ const sinSistemaOperativo = planificar({
     {
       id: 'bit-banding',
       compromiso:
-        'Qué es el bit-banding del Cortex-M4, que da a cada bit de ciertas zonas su propia palabra de dirección para cambiarlo sin leer, modificar y escribir la palabra entera.',
+        'Qué es el bit-banding del Cortex-M4, que da a cada bit de ciertas zonas una palabra propia, y por qué escribir en ella cambia el bit sin dejar sitio a una interrupción aunque el hardware siga leyendo y escribiendo la palabra entera.',
     },
     {
       id: 'mpu',
@@ -2972,30 +3029,34 @@ const sinSistemaOperativo = planificar({
   ],
   fuentes: [
     '04-especificacion-2024-wg14-c23-n3220',
-    'arm-2010-cortex-m4-dgug',
-    'st-2020-pm0214-stm32-cortex-m4',
+    '07-spec-2018-wg14-c17-n2310',
+    '07-spec-2020-wg21-cpp20-n4861',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '07-spec-2026-wg21-cpp26-n5050',
     '07-spec-2006-iso-tr18015',
-    'rust-2026-embedonomicon',
-  ],
-  lecturas: [
     'wg21-2019-p0829r4-freestanding',
     'wg21-2022-p1642r11-freestanding-easy',
     'wg21-2023-p2338r4-freestanding-char-clib',
     'wg21-2023-p2407r5-freestanding-partial-classes',
     'wg21-2024-p2976r1-freestanding-algorithms',
-    'rust-2026-embedded-book',
+    'arm-2010-cortex-m4-dgug',
+    'arm-2026-aapcs32',
+    'system-v-2025-amd64-psabi',
+    'st-2020-pm0214-stm32-cortex-m4',
+    'rust-2026-embedonomicon',
     'cpq-2026-bare-metal-guide',
     'brown-2016-discovering-stm32',
     'valvano-2014-ebook-c02-fundamental-concepts',
     'lee-seshia-2025-embedded-systems-2ed',
   ],
+  lecturas: ['rust-2026-embedded-book'],
 });
 
 const arranqueSinSistema = planificar({
   id: 'arranque-sin-sistema',
   titulo: 'Del botón de encendido a main',
   pregunta:
-    '¿Qué hace un microcontrolador desde que le llega corriente hasta que ejecuta la primera línea de `main`?',
+    '¿Qué hace un microcontrolador desde que le llega corriente hasta que ejecuta la primera línea de main?',
   promesa:
     'Sabrás leer la tabla de vectores de un binario para Cortex-M4, escribir un manejador de reinicio que prepare `.data` y `.bss`, explicar la diferencia entre la dirección donde se carga una sección y la dirección donde vive, y leer y escribir un guion de enlazado.',
   bloques: ['R'],
@@ -3003,7 +3064,7 @@ const arranqueSinSistema = planificar({
     {
       id: 'ocho-bytes',
       compromiso:
-        'Qué dicen los ocho primeros bytes de un programa para Cortex-M4 (`00 00 02 20 21 00 00 08`): leídos como dos palabras little-endian, dónde empieza la pila y dónde está la primera instrucción, con un 1 final que no es un error.',
+        'Qué dicen los ocho primeros bytes de un programa para Cortex-M4 (`00 20 00 20 8d 00 00 08`): leídos como dos palabras little-endian, dónde empieza la pila y dónde está la primera instrucción, con un 1 final que no es un error.',
     },
     {
       id: 'salir-del-reinicio',
@@ -3023,7 +3084,7 @@ const arranqueSinSistema = planificar({
     {
       id: 'manejador-de-reinicio',
       compromiso:
-        'Qué hace el manejador de reinicio, lo primero que se ejecuta, y por qué puede escribirse en C con muy poco ensamblador.',
+        'Qué hace el manejador de reinicio, lo primero que se ejecuta, por qué puede escribirse en C y qué encuentra `main` si solo la llama.',
     },
     {
       id: 'secciones',
@@ -3043,17 +3104,17 @@ const arranqueSinSistema = planificar({
     {
       id: 'constructores-antes-de-main',
       compromiso:
-        'Qué son `.init_array` y los constructores que C++ y `__attribute__((constructor))` necesitan ejecutar antes de `main`, y cómo los ordena el enlazador por prioridad.',
+        'Qué son `.init_array` y los constructores que C++ y `[[gnu::constructor]]` necesitan ejecutar antes de `main`, y cómo los ordena el enlazador por prioridad.',
     },
     {
       id: 'guion-de-enlazado',
       compromiso:
-        'Cómo se escribe un guion de enlazado con `MEMORY` y `SECTIONS`, qué significa `> SRAM AT > FLASH` y cómo exporta los símbolos (`_sidata`, `_sdata` y los demás) que usa el manejador de reinicio.',
+        'Cómo se escribe un guion de enlazado con `MEMORY` y `SECTIONS`, qué significa `> SRAM AT > FLASH`, cómo da nombre a las direcciones que usa el manejador de reinicio y por qué suponer que `.data` va detrás de `.text` falla el día que alguien añade una tabla con `const`.',
     },
     {
       id: 'leer-el-binario',
       compromiso:
-        'Cómo se comprueba el resultado con `readelf -S -l`, el mapa del enlazador y los bytes de la tabla: en el experimento, la tabla en 0x08000000 y `.data` con VMA 0x20000000 y LMA 0x080000ac.',
+        'Cómo se comprueba el resultado con `readelf -S -l`, el mapa del enlazador y los bytes de la tabla: en el experimento, la tabla en 0x08000000 y `.data` con VMA 0x20000000 y LMA 0x080000e4.',
     },
     {
       id: 'antes-de-main',
@@ -3079,18 +3140,17 @@ const arranqueSinSistema = planificar({
   rayosx: ['rx-tabla-de-vectores'],
   terminos: ['tabla-de-vectores', 'manejador-de-reinicio', 'seccion', 'vma', 'lma', 'guion-de-enlazado'],
   fuentes: [
+    '04-especificacion-2024-wg14-c23-n3220',
     'arm-2010-cortex-m4-dgug',
     'memfault-2019-zero-to-main-1',
     'memfault-2019-linker-scripts',
     '06-2026-gnu-ld-linker-manual',
-  ],
-  lecturas: [
-    'rust-2026-embedonomicon',
-    'rust-2026-embedded-book',
+    'brown-2016-discovering-stm32',
     'cpq-2026-bare-metal-guide',
-    'arm-2026-aapcs32',
-    'memfault-2019-cortex-m-hardfault',
+    'rust-2026-embedonomicon',
+    'samek-2009-uml-statecharts-cpp-2ed',
   ],
+  lecturas: ['rust-2026-embedded-book', 'arm-2026-aapcs32', 'memfault-2019-cortex-m-hardfault'],
 });
 
 const registrosDelHardware = planificar({
@@ -3144,7 +3204,8 @@ const registrosDelHardware = planificar({
     },
     {
       id: 'volatile-en-cpp',
-      compromiso: 'Qué usos de `volatile` retiró C++20 con la propuesta P1152 de JF Bastien, y por qué.',
+      compromiso:
+        'Qué usos de `volatile` declaró obsoletos C++20 con la propuesta P1152 de JF Bastien, por qué, y cuál de ellos rehabilitó C++23.',
     },
     {
       id: 'tipos-de-memoria-y-barreras',
@@ -3209,7 +3270,7 @@ const interrupciones = planificar({
     {
       id: 'sumas-que-desaparecen',
       compromiso:
-        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, de 3028 sumas que hizo el manejador sobre una variable compartida solo sobrevivió una, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
+        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, desaparecen más de nueve de cada diez sumas que hace el manejador sobre una variable compartida, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
     },
     {
       id: 'sondeo-o-aviso',
@@ -3249,7 +3310,7 @@ const interrupciones = planificar({
     {
       id: 'seccion-critica',
       compromiso:
-        'Qué es una sección crítica y por qué se desactivan las interrupciones el menor tiempo posible, con el mismo experimento del principio: con la señal bloqueada durante la suma no se pierde ninguna en 20 millones de vueltas.',
+        'Qué es una sección crítica y por qué se desactivan las interrupciones el menor tiempo posible, con el mismo experimento del principio: con la señal bloqueada durante la suma no se pierde ninguna en dos millones de vueltas.',
     },
     {
       id: 'compartir-datos-con-un-manejador',
@@ -3413,7 +3474,7 @@ const tiempoReal = planificar({
     {
       id: 'pathfinder',
       compromiso:
-        'Qué le pasó a la Mars Pathfinder en julio de 1997: aterrizó sin problemas y a los pocos días su ordenador empezó a reiniciarse solo, perdiendo datos cada vez.',
+        'Qué le pasó a la Mars Pathfinder en julio de 1997: aterrizó sin problemas y a los pocos días su ordenador empezó a reiniciarse solo, y cada vez se quedaba sin hacer lo que faltaba de ese día.',
     },
     {
       id: 'que-es-tiempo-real',
@@ -3458,7 +3519,7 @@ const tiempoReal = planificar({
     {
       id: 'inversion-de-prioridades',
       compromiso:
-        'Qué es la inversión de prioridades, paso a paso con el caso de la Pathfinder: una tarea de baja prioridad con un mutex, una de alta que lo espera y una de media que no deja correr a la baja, hasta que el perro guardián reinicia todo.',
+        'Qué es la inversión de prioridades, paso a paso con el caso de la Pathfinder: una tarea de baja prioridad con un mutex, una de alta que lo espera y unas de media que no dejan correr a la baja, hasta que la tarea que vigila el bus da el ciclo por perdido y reinicia el ordenador.',
     },
     {
       id: 'herencia-y-techo',
@@ -3478,7 +3539,7 @@ const tiempoReal = planificar({
     {
       id: 'linux-no-acota',
       compromiso:
-        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 58 µs de retraso en la mediana y con 4,8 ms en el peor de 10 000 intentos.',
+        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 82 µs de retraso en la mediana y con 6,9 ms en el peor de 10 000 intentos.',
     },
   ],
   prerrequisitos: ['rtos-por-dentro'],

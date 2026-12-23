@@ -1,0 +1,45 @@
+{
+  "id": "coma-flotante/tres-lenguajes",
+  "titulo": "Tres lenguajes y la misma cuenta",
+  "archivos": [
+    "decimo.c",
+    "decimo.py",
+    "decimo.js"
+  ],
+  "pasos": [
+    {
+      "id": "en-c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 decimo.c -o decimo && ./decimo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.30000000000000004"
+        }
+      }
+    },
+    {
+      "id": "en-python",
+      "titulo": "En Python",
+      "orden": "python3 decimo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.30000000000000004"
+        }
+      }
+    },
+    {
+      "id": "en-javascript",
+      "titulo": "En JavaScript, con Node",
+      "orden": "node decimo.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.30000000000000004"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

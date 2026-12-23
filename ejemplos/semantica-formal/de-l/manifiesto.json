@@ -1,0 +1,402 @@
+{
+  "id": "semantica-formal/de-l",
+  "titulo": "Las reglas de ejecución de L",
+  "archivos": [
+    "antes.ts",
+    "arbol.ts",
+    "azar.ts",
+    "corta.l",
+    "cuadrados.l",
+    "denota.ts",
+    "derecha.diff",
+    "deriva.ts",
+    "division.l",
+    "dos-x.l",
+    "expresiones.ts",
+    "fichas.ts",
+    "flechas.l",
+    "grande.ts",
+    "iguales.ts",
+    "invariante.ts",
+    "lector.ts",
+    "lee.ts",
+    "mengua.l",
+    "pasos.ts",
+    "pequeno.ts",
+    "progreso.ts",
+    "recupera.ts",
+    "sentencias.ts",
+    "siete.l",
+    "texto.ts",
+    "tipos.ts",
+    "valida.ts",
+    "valores.ts"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "deriva",
+      "titulo": "Una expresión, con paso grande",
+      "orden": "node deriva.ts 'precio * 2 > 10' precio=7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cierto"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "deriva-si",
+      "titulo": "Un «si», con paso grande",
+      "orden": "node deriva.ts 'si x > 2 { y = x * 2; }' x=7 y=0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y: 14"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "deriva-dos",
+      "titulo": "Dos sentencias seguidas",
+      "orden": "node deriva.ts 'r = r - b; q = q + 1;' r=7 b=3 q=0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "q: 1"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "deriva-corto",
+      "titulo": "Una división que no hace falta",
+      "orden": "node deriva.ts 'n != 0 y 10 / n > 2' n=0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "falso"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "pasos",
+      "titulo": "Una expresión, con paso pequeño",
+      "orden": "node pasos.ts 'precio * 2 > 10' precio=7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cierto"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "corto",
+      "titulo": "Una división que no llega a hacerse",
+      "orden": "node pasos.ts 'n != 0 y 10 / n > 2' n=0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "falso"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "atasco",
+      "titulo": "Una suma sin sentido",
+      "orden": "node pasos.ts '2 * 3 + cierto'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "atascado"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "desborda",
+      "titulo": "El número más alto y uno más",
+      "orden": "node pasos.ts 'cola + 1 > 0' cola=9223372036854775807",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "desbordamiento"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "para",
+      "titulo": "Un «para» de dos vueltas",
+      "orden": "node pasos.ts --programa --32 'var s = 0; para i en 1..3 { s = s + i; }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "para acaba"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "una-tabla",
+      "titulo": "Dos variables que se llaman igual, con una sola tabla",
+      "orden": "node pasos.ts --programa --una-tabla dos-x.l | tail -n 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "escribe"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "celdas",
+      "titulo": "Las mismas dos, con nombres por un lado y celdas por otro",
+      "orden": "node pasos.ts --programa --celdas --32 dos-x.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "escribe: 1"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "iguales",
+      "titulo": "Los mismos programas con las dos clases de reglas",
+      "orden": "node iguales.ts 20000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dan algo distinto: 0"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "progreso",
+      "titulo": "Programas que acepta el comprobador",
+      "orden": "node progreso.ts 100000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "incumplen algo               0"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "si-con-entero",
+      "titulo": "Los mismos, con una regla de tipos más blanda",
+      "orden": "node progreso.ts 100000 --si-con-entero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se atasca"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "siete",
+      "titulo": "Los pasos de una división entera",
+      "orden": "node pasos.ts --programa --38 siete.l > pasos.txt\nhead -n 7 pasos.txt; echo …; tail -n 4 pasos.txt\necho \"$(($(wc -l < pasos.txt) - 1)) pasos\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasos"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "denota",
+      "titulo": "Las aproximaciones de un «mientras»",
+      "orden": "node denota.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f5"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "antes-uno",
+      "titulo": "El axioma, con una asignación",
+      "orden": "node antes.ts 'x = x + 1;' 'x == 5'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x + 1 == 5"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "El axioma, con las dos asignaciones de la división",
+      "orden": "node antes.ts 'r = r - b; q = q + 1;' 'a == r + b * q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "r - b"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "cambio",
+      "titulo": "El axioma, con un intercambio sin variable de más",
+      "orden": "node antes.ts 'x = x + y; y = x - y; x = x - y;' 'x == v y y == u'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x + y"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "debil",
+      "titulo": "Un invariante al que le falta algo",
+      "orden": "node invariante.ts division.l 'b >= 1 y a >= 0' \\\n  'a == r + b * q' 'a == r + b * q y r < b'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no, con"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "fuerte",
+      "titulo": "El invariante de la división",
+      "orden": "node invariante.ts division.l 'b >= 1 y a >= 0' \\\n  'a == r + b * q y r >= 0 y (r < b o r <= a - vuelta)' \\\n  'a == r + b * q y r < b'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al acabar basta           sí"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "corta",
+      "titulo": "El mismo, con la mitad de vueltas",
+      "orden": "node invariante.ts corta.l 'b >= 1 y a >= 0' \\\n  'a == r + b * q y r >= 0 y (r < b o r <= a - vuelta)' \\\n  'a == r + b * q y r < b'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no, con"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "cuadrados",
+      "titulo": "Un invariante para la suma de cuadrados",
+      "orden": "node invariante.ts cuadrados.l 'n >= 0' \\\n  '6 * s == (i - 1) * i * (2 * i - 1)' \\\n  '6 * s == (n - 1) * n * (2 * n - 1)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al acabar basta           sí"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "mengua",
+      "titulo": "Un bucle que cambia su propia cota",
+      "orden": "node invariante.ts mengua.l 'n >= 0' 'a + i == n' 'a + a == n'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no vale"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Con la derecha primero",
+      "orden": "mkdir -p otro && cp *.ts otro && patch -s otro/pequeno.ts derecha.diff\nfor d in . otro; do\n  node $d/pasos.ts 'cola + 1 + 1 / cero' cola=9223372036854775807 cero=0 | tail -n 1\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "division-por-cero"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "valida",
+      "titulo": "Un optimizador con quien lo revise",
+      "orden": "node valida.ts 'doble = precio * 2;' 'resto = total - pagado - fianza;' 'uno = n / 1;'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no lo firma"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    }
+  ]
+}

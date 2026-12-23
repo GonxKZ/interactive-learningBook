@@ -1,0 +1,38 @@
+{
+  "id": "errores-de-memoria/luz",
+  "titulo": "Una luz que no está ni encendida ni apagada",
+  "archivos": ["luz.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 luz.c -o luz && ./luz",
+      "espera": { "clase": "exito", "salida": { "contiene": "la luz está apagada" } }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Con Clang y -O2",
+      "orden": "clang -std=c23 -O2 luz.c -o luz && ./luz",
+      "espera": { "clase": "termina-con", "codigo": 232 }
+    },
+    {
+      "id": "simbolos",
+      "titulo": "Dónde ha quedado main",
+      "orden": "nm luz | grep -E ' (main|_fini)$'",
+      "espera": { "clase": "exito", "salida": { "contiene": "main" } }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Los avisos de Clang",
+      "orden": "clang -std=c23 -Wall luz.c -o luz",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wuninitialized]" }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "Lo que ve MemorySanitizer",
+      "orden": "clang -std=c23 -g -fsanitize=memory luz.c -o vigilada && ./vigilada 2>&1 | grep -E 'WARNING|luz.c' >&2",
+      "espera": { "clase": "detectado-por", "herramienta": "memory", "aviso": "use-of-uninitialized-value" }
+    }
+  ],
+  "determinista": true
+}

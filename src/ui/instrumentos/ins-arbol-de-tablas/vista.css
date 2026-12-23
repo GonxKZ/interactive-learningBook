@@ -1,0 +1,431 @@
+@layer componentes {
+  /*
+   * Todas las hojas miden lo mismo, porque todas son 4 KiB: las de tablas, con el color de acento, y las de datos, en
+   * gris. Los altos van en renglones y los anchos, en columnas. Cada columna tiene su hoja a la izquierda, y a la
+   * derecha, los números de sus líneas, pegados a la hoja a la que llevan.
+   */
+  .arb {
+    --columna-de-piso: clamp(50px, 17.5cqi, 88px);
+    --columnas-del-arbol: repeat(4, var(--columna-de-piso)) minmax(0, 1fr);
+    --nombres: max(24px, 1.7em);
+    --debajo: max(28px, 2.4em);
+    --pie: calc(3em + 9px);
+    --separacion: 6px;
+    --alto-total: min(var(--alto-de-dibujo, 24rem), var(--tope, 20rem));
+    --renglon-mayor: 46px;
+    --renglon: clamp(
+      var(--renglon-menor, 25px),
+      (var(--alto-total) - var(--nombres) - var(--debajo) - var(--pie) - 2 * var(--separacion)) /
+        var(--renglones),
+      var(--renglon-mayor)
+    );
+
+    display: flex;
+    flex-direction: column;
+    block-size: var(--alto-total);
+    font: clamp(11px, 4.3cqi, var(--cuerpo-rotulo)) / 1.2 var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .arb[data-muchas] {
+    --tope: 34rem;
+    /* Con 64 páginas cabe entero en la página más pequeña. */
+    --renglon-menor: 24px;
+    --separacion: 3px;
+    --renglon-mayor: 56px;
+  }
+
+  .arb[data-libre] {
+    --tope: 24rem;
+  }
+
+  .arb[data-medio='papel'] {
+    --renglon: 32px;
+
+    block-size: auto;
+  }
+
+  .arb :is(.arb-direccion, .arb-linea, .arb-numero) {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-normal);
+  }
+
+  .arb b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .arb i {
+    font-style: normal;
+  }
+
+  .arb [data-pieza]:is([data-senalada], [data-elegida], [data-vecina]) {
+    outline-offset: -1px;
+  }
+
+  /* — La cabecera ———————————————————————————————————————————————————————————— */
+
+  .arb-cabeza {
+    flex: none;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .arb :is(.arb-nombres, .arb-debajo, .arb-entra) {
+    display: grid;
+    grid-template-columns: var(--columnas-del-arbol);
+    align-items: center;
+    text-align: center;
+  }
+
+  .arb-nombres > b {
+    display: grid;
+    place-content: center;
+    block-size: var(--nombres);
+  }
+
+  .arb :is(.arb-debajo, .arb-entra) {
+    block-size: var(--debajo);
+  }
+
+  .arb-debajo {
+    color: var(--tinta-secundaria);
+    line-height: 1.05;
+  }
+
+  .arb-debajo[data-cuentas] {
+    color: var(--tinta);
+  }
+
+  /* La dirección, cortada en sus cuatro números. Cada uno está encima de donde se va a apuntar. */
+  .arb-numero {
+    box-sizing: border-box;
+    justify-self: end;
+    display: grid;
+    place-content: center;
+    inline-size: calc((1 - var(--numero)) * var(--columna-de-piso));
+    block-size: calc(var(--debajo) - 4px);
+    border: var(--trazo) dashed var(--linea-firme);
+  }
+
+  .arb-numero[data-vez='toca'] {
+    border-style: solid;
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .arb-numero[data-vez='usado'] {
+    border-color: transparent;
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  /* — El árbol ——————————————————————————————————————————————————————————————— */
+
+  .arb-rollo {
+    flex: 1 1 auto;
+  }
+
+  .arb .arb-rollo {
+    --contorno: 0px;
+
+    margin-block: var(--separacion);
+  }
+
+  .arb-arbol {
+    position: relative;
+    block-size: calc(var(--renglones) * var(--renglon));
+  }
+
+  .arb-hilos {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: calc(4 * var(--columna-de-piso));
+    block-size: calc(var(--alto) * var(--renglon));
+    overflow: visible;
+    fill: none;
+    stroke: var(--linea-firme);
+    pointer-events: none;
+  }
+
+  .arb-hilos > path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .arb-hilos > [data-clase='pasado'] {
+    stroke: var(--acento);
+    stroke-width: 2.5px;
+  }
+
+  .arb-hilos > [data-clase='vacio'] {
+    stroke: var(--acento);
+    stroke-width: 1.5px;
+    stroke-dasharray: 3 3;
+  }
+
+  .arb :is(.arb-tabla, .arb-linea, .arb-pagina, .arb-hueco, .arb-mazo) {
+    position: absolute;
+    box-sizing: border-box;
+    inset-block-start: calc(var(--y) * var(--renglon));
+    inset-inline-start: calc(var(--columna, 4) * var(--columna-de-piso));
+    block-size: var(--renglon);
+  }
+
+  .arb-mazo {
+    inline-size: calc(var(--numero) * var(--columna-de-piso));
+  }
+
+  .arb :is(.arb-mazo, .arb-hueco) {
+    block-size: calc(var(--alto) * var(--renglon));
+  }
+
+  .arb-mazo > :is(.arb-tabla, .arb-pagina) {
+    inset-inline-start: 0;
+  }
+
+  .arb-mazo:has(> .arb-pagina),
+  .arb-pagina {
+    inline-size: calc(100% - 4 * var(--columna-de-piso));
+  }
+
+  .arb-mazo > .arb-pagina {
+    inline-size: 100%;
+  }
+
+  .arb-tabla {
+    inline-size: calc(var(--numero) * var(--columna-de-piso));
+  }
+
+  /* Una hoja, con la esquina doblada. Mide un renglón menos el aire que la separa de la siguiente. */
+  .arb-hoja {
+    --borde: var(--linea-firme);
+    --fondo: var(--papel-hundido);
+    --esquina: 5px;
+
+    position: absolute;
+    inset-block-start: calc(0.0625 * var(--renglon));
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: calc(var(--canto) * var(--columna-de-piso));
+    block-size: calc(0.875 * var(--renglon));
+    border: var(--trazo) solid var(--borde);
+    background:
+      linear-gradient(
+          45deg,
+          var(--fondo) calc(50% - 1px),
+          var(--borde) calc(50% - 1px) 50%,
+          var(--papel-elevado) 50%
+        )
+        top right / var(--esquina) var(--esquina) no-repeat,
+      var(--fondo);
+  }
+
+  .arb-tabla > .arb-hoja {
+    --borde: var(--acento);
+    --fondo: var(--acento-tenue);
+  }
+
+  .arb-tabla[data-nueva] > .arb-hoja {
+    --fondo: var(--acento-suave);
+
+    border-width: 2px;
+  }
+
+  /* En un mazo solo asoma el borde de arriba. La línea va más fina, para que se vea lo vacía que está la hoja. */
+  .arb-mazo .arb-tabla:not([data-pieza]) > .arb-hoja > i {
+    block-size: max(min(2px, 0.04 * var(--renglon)), var(--cuantas) / 512 * 100%);
+  }
+
+  .arb-mazo .arb-tabla:not([data-pieza]) > .arb-hoja {
+    --borde: color-mix(in oklch, var(--acento) 55%, var(--papel-elevado));
+
+    border-width: 1px;
+  }
+
+  .arb-mazo :is(.arb-tabla, .arb-pagina):not([data-pieza]) > .arb-hoja {
+    --esquina: 0px;
+  }
+
+  .arb-tabla[data-toca] > .arb-hoja {
+    box-shadow: 0 0 0 1px var(--acento);
+  }
+
+  /* Las líneas ocupadas, a la altura que tienen entre las 512. */
+  .arb-hoja > i {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(var(--desde) / 512 * (100% - 2px));
+    block-size: max(2px, var(--cuantas) / 512 * 100%);
+    background: var(--acento);
+  }
+
+  .arb-pagina {
+    display: flex;
+    align-items: center;
+    padding-inline-start: calc(var(--canto) * var(--columna-de-piso) + 4px);
+    white-space: nowrap;
+  }
+
+  .arb-pagina[data-nueva] > .arb-hoja {
+    --borde: var(--tinta-secundaria);
+    --fondo: var(--linea);
+  }
+
+  .arb-pagina[data-entra] {
+    color: var(--tinta-secundaria);
+  }
+
+  .arb-pagina[data-entra] > .arb-hoja {
+    --fondo: transparent;
+
+    border-style: dashed;
+    background: none;
+  }
+
+  /* — Los números de las líneas ————————————————————————————————————————————— */
+
+  .arb .arb-linea {
+    display: flex;
+    align-items: center;
+    inset-inline-start: calc((var(--columna) + var(--numero)) * var(--columna-de-piso));
+    inline-size: calc((1 - var(--numero)) * var(--columna-de-piso));
+  }
+
+  .arb-linea > b {
+    box-sizing: border-box;
+    flex: 1;
+    display: grid;
+    place-content: center;
+    block-size: max(1.6em, 0.5 * var(--renglon));
+    border: var(--trazo) solid var(--linea-firme);
+    border-inline-end: 0;
+    background: var(--papel-elevado);
+    font-weight: var(--peso-normal);
+  }
+
+  .arb-linea[data-pasada] > b {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .arb-linea[data-toca] > b {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .arb-vacia > b {
+    border: 1.5px dashed var(--acento);
+  }
+
+  /* — Lo que no se usa ——————————————————————————————————————————————————————— */
+
+  .arb :is(.arb-medio, .arb-principio, .arb-libres) {
+    display: none;
+  }
+
+  .arb :is(.arb-hueco, .arb-ninguna) {
+    padding-inline-start: 2px;
+    color: var(--tinta-secundaria);
+  }
+
+  .arb-hueco {
+    display: flex;
+    align-items: center;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .arb-libres {
+    white-space: pre;
+  }
+
+  .arb-ninguna {
+    position: absolute;
+    inset-inline: calc(4 * var(--columna-de-piso)) 0;
+  }
+
+  /* — La cuenta —————————————————————————————————————————————————————————————— */
+
+  .arb-cuentas {
+    flex: none;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 var(--e2);
+    align-items: center;
+    block-size: var(--pie);
+    padding-block: 4px;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+    line-height: 1.5;
+  }
+
+  .arb-cuentas > :nth-child(3n) {
+    text-align: end;
+  }
+
+  .arb-monton {
+    block-size: 0.9em;
+  }
+
+  /* Cada hoja son 4 KiB, sea de datos o de tablas. */
+  .arb-monton > i {
+    --hoja: calc(100% / var(--cuantas));
+
+    display: block;
+    inline-size: calc(var(--cuantas) / var(--tope) * 100%);
+    block-size: 100%;
+    background: repeating-linear-gradient(
+      to right,
+      var(--color-de-hoja) 0 calc(var(--hoja) - 1px),
+      transparent calc(var(--hoja) - 1px) var(--hoja)
+    );
+  }
+
+  .arb-monton > i[data-juntas] {
+    background: var(--color-de-hoja);
+  }
+
+  .arb-de-datos {
+    --color-de-hoja: var(--linea-firme);
+  }
+
+  .arb-de-tablas {
+    --color-de-hoja: var(--acento);
+  }
+
+  /* — Según el sitio ————————————————————————————————————————————————————————— */
+
+  /* Con la letra al doble, los márgenes del papel también crecen, y a las columnas les falta sitio. Se toma de ahí. */
+  @container vista (inline-size < 228px) {
+    .arb {
+      margin-inline: calc((100cqi - 230px) / 2);
+    }
+  }
+
+  @container vista (inline-size < 15.5rem) {
+    .arb-pagina > .arb-direccion,
+    .arb-entra .arb-sigue {
+      display: none;
+    }
+  }
+
+  @container vista (inline-size >= 17.25rem) {
+    .arb .arb-medio {
+      display: inline;
+    }
+  }
+
+  @container vista (inline-size >= 26rem) {
+    .arb :is(.arb-principio, .arb-libres) {
+      display: inline;
+    }
+
+    .arb .arb-sigue {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "inmutabilidad/al-escribir",
+  "titulo": "Copiar solo cuando hace falta",
+  "archivos": [
+    "Copia.java",
+    "rc.rs"
+  ],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "La copia de una copia",
+      "orden": "javac Copia.java && java Copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la copia de la copia es la misma: true"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Separarse al escribir",
+      "orden": "rustc --edition 2024 rc.rs && ./rc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al escribir se separan"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,30 @@
+{
+  "id": "tensor-cores/formatos",
+  "huella": "c1b9766b3f8abd7676c628057d27ba4fa059d2ae902d0d46209f769b99bb744f",
+  "huellas": {
+    "manifiesto": "16e8363f00dbe9d22059166e03a7cb377be8601975a6314f50f34a0fcb26b939",
+    "archivos": [
+      {
+        "nombre": "formatos.cu",
+        "huella": "ad3fee2e46eb7bc0e8de899722b416796240f3e1f47b7d6476abbda832cb2458"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:19:39.843Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 formatos.cu -o formatos && ./formatos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            bits expon.  mantisa     el mayor   tras el 1 va   el menor > 0\nFP32          32      8       23  3.40282e+38      1.0000001        1.4e-45\nTF32          19      8       10  3.40116e+38      1.0009766       1.15e-41\nBF16          16      8        7  3.38953e+38      1.0078125       9.18e-41\nFP16          16      5       10        65504      1.0009766       5.96e-08\nFP8 e5m2       8      5        2        57344           1.25       1.53e-05\nFP8 e4m3       8      4        3          448          1.125        0.00195\nFP6 e3m2       6      3        2           28           1.25         0.0625\nFP6 e2m3       6      2        3          7.5          1.125          0.125\nFP4 e2m1       4      2        1            6            1.5            0.5\n\ncontra las conversiones de CUDA, código a código\nFP8 e5m2   248 de 256 iguales, y 8 que no son números\nFP8 e4m3   254 de 256 iguales, y 2 que no son números\nFP6 e3m2    64 de  64 iguales, y 0 que no son números\nFP6 e2m3    64 de  64 iguales, y 0 que no son números\nFP4 e2m1    16 de  16 iguales, y 0 que no son números\n",
+      "errores": ""
+    }
+  ]
+}

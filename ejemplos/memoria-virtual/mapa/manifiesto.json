@@ -1,0 +1,14 @@
+{
+  "id": "memoria-virtual/mapa",
+  "titulo": "El mapa del espacio de direcciones de un proceso, contado por él mismo",
+  "archivos": ["mapa.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar con las direcciones sin sortear",
+      "orden": "gcc -std=c23 -Wall -Wextra mapa.c -o mapa && setarch -R ./mapa",
+      "espera": { "clase": "exito", "salida": { "contiene": "[stack]" } }
+    }
+  ],
+  "determinista": true
+}

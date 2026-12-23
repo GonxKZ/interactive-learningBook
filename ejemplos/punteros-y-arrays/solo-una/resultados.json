@@ -1,0 +1,49 @@
+{
+  "id": "punteros-y-arrays/solo-una",
+  "huella": "d1871efdd1c394f267cef4740e3b3884373cf51606bd701d0a0fda164415df40",
+  "huellas": {
+    "manifiesto": "acaf602fc1cee6223832c0ee8d2159288ddfaf3501c81ca09cae3e98e599d14f",
+    "archivos": [
+      {
+        "nombre": "solo-una.c",
+        "huella": "d71f14dc707d69acb1b2606dfb0c39c4503c7dec09693b512422d5b53dd9156c"
+      },
+      {
+        "nombre": "con-n.c",
+        "huella": "5d170c9d4c89a762668c3b26f2bd5c3901a24f48531331f1e84f36d617fde8a3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:53.712Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 solo-una.c -o solo-una 2> avisos.txt; ./solo-una",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 3 5 6 8 \n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "cat avisos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "solo-una.c: In function ‘avanzar’:\nsolo-una.c:11:18: warning: ‘sizeof’ on array function parameter ‘caja’ will return size of ‘struct particula *’ [-Wsizeof-array-argument]\n   11 |   int n = sizeof caja / sizeof caja[0];\n      |                  ^~~~\nsolo-una.c:10:31: note: declared here\n   10 | void avanzar(struct particula caja[]) {\n      |              ~~~~~~~~~~~~~~~~~^~~~~~\n",
+      "errores": ""
+    },
+    {
+      "id": "con-n",
+      "orden": "gcc -std=c23 -Wall -Wextra con-n.c -o con-n && ./con-n",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 4 6 7 9 \n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/unico",
+  "huella": "5415d2d4cbccbae81cc3575f1657c0e973e8cb70b37833f15cd4ff04eb912e9d",
+  "huellas": {
+    "manifiesto": "b03184f5f8ca143327fb4a3ded6d093809b5313e2f5d2572800f3008c61e5b93",
+    "archivos": [
+      {
+        "nombre": "registro.hpp",
+        "huella": "7a0c5e6f4212a8a0099b795a10a58c86b6e28801e59e908050f38142ca9c83ff"
+      },
+      {
+        "nombre": "registro.cpp",
+        "huella": "4235f1dd5a86a0d9331505a600497402b62880a5353272632982878fca5ae473"
+      },
+      {
+        "nombre": "mapa.cpp",
+        "huella": "068f84e907bce24b90abdd14e268b2727ae0f07b297ff78b070c86139952b94f"
+      },
+      {
+        "nombre": "orden.sh",
+        "huella": "7c90ab31f9434e09358858d20ec27b453877deb75557b9a0e26dd815c02f2235"
+      },
+      {
+        "nombre": "guarda.sh",
+        "huella": "f11a42c176535978f9f776c2edeb162e459ac525c0cb8d9b3857625ab707cbe2"
+      },
+      {
+        "nombre": "pruebas.py",
+        "huella": "7ea951890561cdc5592db523537c5c10baa8f14605488b12b98052ba78f30e28"
+      },
+      {
+        "nombre": "pasado.cpp",
+        "huella": "e5e9026b473392e8c7f8d22ff556e876a7ab772b61b4edd1890733d7cad23148"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:24:02.699Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "bash orden.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con una variable global\n  registro y mapa: el mapa tiene el número 100 y el siguiente será el 101\n  mapa y registro: el mapa tiene el número 0 y el siguiente será el 100\ncon una variable dentro de una función\n  registro y mapa: el mapa tiene el número 100 y el siguiente será el 101\n  mapa y registro: el mapa tiene el número 100 y el siguiente será el 101\n",
+      "errores": ""
+    },
+    {
+      "id": "guarda",
+      "orden": "bash guarda.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   endbr64\n   movzbl (%rip),%eax        \n   test   %al,%al\n   je     <el_registro()+0x20>\n   lea    (%rip),%rax        \n   ret\n",
+      "errores": ""
+    },
+    {
+      "id": "pruebas",
+      "orden": "python3 pruebas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el único      en orden: bien, bien   al revés: bien, MAL\ncon un parámetro  en orden: bien, bien   al revés: bien, bien\n",
+      "errores": ""
+    },
+    {
+      "id": "pasado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror pasado.cpp -o pasado && ./pasado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la partida de Ana, 100 y 101\nen la de Luis, 100\n",
+      "errores": ""
+    }
+  ]
+}

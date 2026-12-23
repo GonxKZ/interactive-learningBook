@@ -1,0 +1,26 @@
+{
+  "id": "leer-otros-lenguajes/a-mano",
+  "titulo": "Pedir una partícula con new y destruirla con delete",
+  "archivos": ["a-mano.cpp", "sin-delete.cpp"],
+  "pasos": [
+    {
+      "id": "con-delete",
+      "titulo": "Con delete",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "espera": {"clase": "exito", "salida": {"contiene": "muere en x = 3\nfin"}}
+    },
+    {
+      "id": "sin-delete",
+      "titulo": "Sin delete",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-delete.cpp -o sin-delete && ./sin-delete",
+      "espera": {"clase": "exito", "salida": {"contiene": "fin"}}
+    },
+    {
+      "id": "detectar",
+      "titulo": "Sin delete, vigilado por LeakSanitizer",
+      "orden": "g++ -std=c++23 -g -fsanitize=address sin-delete.cpp -o vigilado && ./vigilado",
+      "espera": {"clase": "detectado-por", "herramienta": "leak", "aviso": "detected memory leaks"}
+    }
+  ],
+  "determinista": true
+}

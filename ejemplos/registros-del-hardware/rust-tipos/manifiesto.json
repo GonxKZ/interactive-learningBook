@@ -1,0 +1,32 @@
+{
+  "id": "registros-del-hardware/rust-tipos",
+  "titulo": "Un registro que solo se puede leer",
+  "archivos": [
+    "puerto.rs",
+    "encender.rs",
+    "confundirse.rs"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar para x86-64 y mirar las instrucciones",
+      "orden": "rustc --edition 2024 --crate-type lib -O --emit obj encender.rs -o encender.o && objdump -d --no-show-raw-insn encender.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movl"
+        }
+      }
+    },
+    {
+      "id": "confundirse",
+      "titulo": "Escribir en el registro de entrada",
+      "orden": "rustc --edition 2024 --crate-type lib -O confundirse.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0599]"
+      }
+    }
+  ],
+  "determinista": true
+}

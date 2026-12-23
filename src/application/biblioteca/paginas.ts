@@ -14,9 +14,10 @@ import type {
 } from '#dominio/compartido/identificadores.ts';
 import type { Elemento, IndiceDeConexiones } from '#dominio/conexiones/conexiones.ts';
 import type { Carpeta } from '#dominio/hipergrafo/hipergrafo.ts';
+import { escritor } from '#dominio/texto/numeros.ts';
 import type { Biblioteca } from '../libro/libro.ts';
 import type { Rotulo } from '../libro/rotulos.ts';
-import { sePublica } from './catalogo.ts';
+import { esDeLaBiblioteca, sePublica } from './catalogo.ts';
 import { autoresBreves } from './fila.ts';
 import type { Fila } from './fila.ts';
 import { ordenDeLectura } from './lectura.ts';
@@ -77,7 +78,7 @@ export interface PaginaDeObra {
   readonly acceso: FichaDeAcceso;
   readonly carpeta: EnlaceDeCarpeta;
   readonly original: { readonly id: IdRecurso; readonly titulo: string } | null;
-  /** Solo existe cuando la obra no es comercial y tiene copia local. */
+  /** Solo si la obra no es comercial y su documento está en la máquina en la que se construye. */
   readonly enlaceLocal: string | null;
   readonly enlaceOficial: string | null;
   readonly formato: string | null;
@@ -123,13 +124,13 @@ const nombreDeFormato = (formato: string): string =>
 const esDePago = (recurso: Pick<Recurso, 'acceso' | 'tipo'>): boolean =>
   recurso.acceso === 'referencia-comercial' || recurso.tipo === 'comercial';
 
-const decimal = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+const conUnDecimal = escritor({ maximumFractionDigits: 1 });
 
 /** Un tamaño en bytes, legible y en potencias de 1024: «840 B», «12,5 KiB», «2,5 MiB». */
 export function tamanoLegible(bytes: number): string {
   if (bytes < 1024) return `${cifra(bytes)} B`;
-  if (bytes < 1024 * 1024) return `${decimal.format(bytes / 1024)} KiB`;
-  return `${decimal.format(bytes / (1024 * 1024))} MiB`;
+  if (bytes < 1024 * 1024) return `${conUnDecimal(bytes / 1024)} KiB`;
+  return `${conUnDecimal(bytes / (1024 * 1024))} MiB`;
 }
 
 /** Ruta local segura bajo `/documentos/`, o `null` en obras comerciales o sin copia. */
@@ -142,9 +143,18 @@ function enlaceDeArchivo(archivo: ArchivoLocal | null, dePago: boolean, base: st
     .join('/')}`;
 }
 
-/** Todas las obras que tienen página pública en `/biblioteca/<obra>/`. */
+/** Las obras de la biblioteca que tienen página pública en `/biblioteca/<obra>/`. */
 export function obrasPublicables(biblioteca: Pick<Biblioteca, 'recursos'>): readonly Recurso[] {
-  return [...biblioteca.recursos.values()].filter(sePublica);
+  return [...biblioteca.recursos.values()].filter((obra) => sePublica(obra) && esDeLaBiblioteca(obra));
+}
+
+const colacion = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+
+/** Las que el libro cita y no están descargadas, por título. También tienen página, y se cuentan aparte. */
+export function obrasAnadidas(biblioteca: Pick<Biblioteca, 'recursos'>): readonly Recurso[] {
+  return [...biblioteca.recursos.values()]
+    .filter((obra) => !esDeLaBiblioteca(obra))
+    .sort((una, otra) => colacion.compare(una.titulo, otra.titulo));
 }
 
 /** Todas las carpetas que tienen obras publicables, en orden numérico. */
@@ -169,7 +179,7 @@ function citasDeObra(id: IdRecurso, opciones?: OpcionesDeObra): readonly CitaEnL
 }
 
 export function prepararObra(
-  biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'>,
+  biblioteca: Pick<Biblioteca, 'modo' | 'recursos' | 'hipergrafo'>,
   id: IdRecurso,
   opciones?: OpcionesDeObra,
 ): PaginaDeObra | null {
@@ -199,7 +209,9 @@ export function prepararObra(
       copiaOriginal === undefined || !sePublica(copiaOriginal)
         ? null
         : { id: copiaOriginal.id, titulo: copiaOriginal.titulo },
-    enlaceLocal: enlaceDeArchivo(archivoLocal, dePago, opciones?.base ?? '/'),
+    // En las demás máquinas el documento no está, y el enlace no llevaría a ninguna parte.
+    enlaceLocal:
+      biblioteca.modo === 'completa' ? enlaceDeArchivo(archivoLocal, dePago, opciones?.base ?? '/') : null,
     enlaceOficial: recurso.url.trim() === '' ? null : recurso.url,
     formato: archivoLocal === null ? null : nombreDeFormato(archivoLocal.formato),
     paginas: archivoLocal?.paginas ?? null,

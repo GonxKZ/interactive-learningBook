@@ -1,0 +1,12 @@
+{
+  "id": "idiomas-de-cpp-y-rust/pin",
+  "titulo": "Un pin que sabe si es de entrada",
+  "archivos": ["pin.rs", "usa.rs", "transicion.rs", "transicion.sh", "vacios.cpp"],
+  "pasos": [
+    {"id": "usa", "titulo": "De entrada a salida", "orden": "rustc --edition 2024 -D warnings --check-cfg 'cfg(sin_cambiar)' usa.rs && ./usa", "espera": {"clase": "exito", "salida": {"contiene": "0 bytes"}}, "limites": {"segundos": 300}},
+    {"id": "sin-cambiar", "titulo": "Leer un pin que ya es de salida", "orden": "rustc --edition 2024 -D warnings --cfg sin_cambiar usa.rs", "espera": {"clase": "no-compila", "diagnostico": "error[E0599]"}, "limites": {"segundos": 300}},
+    {"id": "transicion", "titulo": "Lo que queda del cambio de estado", "orden": "bash transicion.sh", "espera": {"clase": "exito", "salida": {"contiene": "con_tipos = a_mano"}}, "limites": {"segundos": 300}},
+    {"id": "vacios", "titulo": "Un miembro vacío en C++", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror vacios.cpp -o vacios && ./vacios", "espera": {"clase": "exito", "salida": {"contiene": "con el atributo 8"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

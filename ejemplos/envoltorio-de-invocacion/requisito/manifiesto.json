@@ -1,0 +1,88 @@
+{
+  "id": "envoltorio-de-invocacion/requisito",
+  "titulo": "Dónde sale el error",
+  "determinista": true,
+  "archivos": [
+    "sin.cpp",
+    "con.cpp",
+    "pregunta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Sin requisito, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘invoke("
+      }
+    },
+    {
+      "id": "sin-clang",
+      "titulo": "Sin requisito, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'invoke'"
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con requisito, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c con.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘invocar("
+      }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "Con requisito, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c con.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'invocar'"
+      }
+    },
+    {
+      "id": "pregunta",
+      "titulo": "Preguntar con requisito, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra pregunta.cpp -o pregunta && ./pregunta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false"
+        }
+      }
+    },
+    {
+      "id": "pregunta-clang",
+      "titulo": "Preguntar con requisito, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pregunta.cpp -o pregunta && ./pregunta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false"
+        }
+      }
+    },
+    {
+      "id": "pregunta-sin",
+      "titulo": "Preguntar sin requisito, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_REQUISITO pregunta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘invoke("
+      }
+    },
+    {
+      "id": "pregunta-sin-clang",
+      "titulo": "Preguntar sin requisito, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_REQUISITO pregunta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'invoke'"
+      }
+    }
+  ]
+}

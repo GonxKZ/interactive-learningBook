@@ -1,0 +1,32 @@
+{
+  "id": "envoltorio-de-invocacion/vuelta",
+  "titulo": "Devolver una referencia",
+  "determinista": true,
+  "archivos": [
+    "mayor.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mayor",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 9\n3 0"
+        }
+      }
+    },
+    {
+      "id": "mayor-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 9\n3 0"
+        }
+      }
+    }
+  ]
+}

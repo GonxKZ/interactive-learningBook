@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/modos",
+  "huella": "8c0abac3dbf207db389baf619f6e7a9997c61e374e87d8095f8e0794ebd7fb15",
+  "huellas": {
+    "manifiesto": "eb068369cdda9980d3aebcf7e3dc76dde7b6b06a2475293e60f6c146479838d4",
+    "archivos": [
+      {
+        "nombre": "modos.c",
+        "huella": "ff63b19267c01d165f08f18ada51c565312fe4814083d8364a312ae300f2435a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:07:38.836Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -frounding-math modos.c -o modos -lm && ./modos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al más cercano\n  0.1 + 0.2 da 0.30000000000000004, igual a 0.3: 0\n  0.1 + 0.3 da 0.40000000000000002, igual a 0.4: 1\nhacia cero\n  0.1 + 0.2 da 0.29999999999999999, igual a 0.3: 1\n  0.1 + 0.3 da 0.39999999999999997, igual a 0.4: 0\nhacia arriba\n  0.1 + 0.2 da 0.30000000000000004, igual a 0.3: 0\n  0.1 + 0.3 da 0.40000000000000002, igual a 0.4: 1\nhacia abajo\n  0.1 + 0.2 da 0.29999999999999999, igual a 0.3: 1\n  0.1 + 0.3 da 0.39999999999999997, igual a 0.4: 0\n",
+      "errores": ""
+    }
+  ]
+}

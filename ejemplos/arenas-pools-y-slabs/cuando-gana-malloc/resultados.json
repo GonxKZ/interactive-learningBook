@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/cuando-gana-malloc",
+  "huella": "0032faf0f8eecb56f743b1d5b05a177b38bf13e8873b677629d150d2f6a8ba61",
+  "huellas": {
+    "manifiesto": "dd2aceedf827f2397dca416c25323679bc9da25774de2fdee4ec9808cba893df",
+    "archivos": [
+      {
+        "nombre": "pares.c",
+        "huella": "34c7dcc56ddb3976d067e033a8acd18467eb2403c624282e38c0dbadb095c7da"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:12:54.973Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 pares.c -o pares && ./pares",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ns por objeto   malloc y free   arena sin vaciar   vaciada cada 8\n  64 bytes               9.1                2.9              2.9\n 256 bytes               9.1               11.7              3.4\n1024 bytes              15.2               47.0              9.7\n4096 bytes              61.2              195.5             43.6\n",
+      "errores": ""
+    }
+  ]
+}

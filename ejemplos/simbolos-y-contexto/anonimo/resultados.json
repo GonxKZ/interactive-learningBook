@@ -1,0 +1,58 @@
+{
+  "id": "simbolos-y-contexto/anonimo",
+  "huella": "af07193f88479bc19bd906fc271b4ef55b1441b3dfcf2600cf193bcdfe7a0407",
+  "huellas": {
+    "manifiesto": "248cf194090dc7223436ce5cc1114be4e6a2cc92fafbc9581c271574de1fc1ef",
+    "archivos": [
+      {
+        "nombre": "menu.cpp",
+        "huella": "584c3a4815994e0332701be9c7b1c8d4cce9631e18885e91d0037e8cb3b598aa"
+      },
+      {
+        "nombre": "tienda.cpp",
+        "huella": "733049923f6b5ee0573c057301707d8a37f0c9bdf897bd63e6d75cdd6c507562"
+      },
+      {
+        "nombre": "menu-anonimo.cpp",
+        "huella": "6d550fa3997af764f6f39bc28299dc46bab18211396668c02d3b6d35d90b5a5a"
+      },
+      {
+        "nombre": "tienda-anonimo.cpp",
+        "huella": "8c484b09f44aedf728402c38df441fd8eee4b04411acc7fe9e04a5c568d9e471"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:38:58.130Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "chocan",
+      "orden": "LC_ALL=C g++ -std=c++23 menu.cpp tienda.cpp -o tienda",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o:(.bss+0x0): multiple definition of `veces'; ‹temporal 2›.o:(.bss+0x0): first defined here\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "anonimos",
+      "orden": "g++ -std=c++23 -Wall -Wextra menu-anonimo.cpp tienda-anonimo.cpp -o tienda && ./tienda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "menú: 1\ntienda: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "anonimos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra menu-anonimo.cpp tienda-anonimo.cpp -o tienda && ./tienda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "menú: 1\ntienda: 1\n",
+      "errores": ""
+    }
+  ]
+}

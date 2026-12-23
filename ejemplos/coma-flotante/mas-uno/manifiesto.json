@@ -1,0 +1,21 @@
+{
+  "id": "coma-flotante/mas-uno",
+  "titulo": "Sumar 1 veinte millones de veces en un float",
+  "archivos": [
+    "contador.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 contador.c -o contador && ./contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16777216"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/mapeada",
+  "huella": "e66df6a31c1d9fcbdd90e68789ebd64fe48bad471485a65e604198e0455c59a0",
+  "huellas": {
+    "manifiesto": "124fdee474eae4df19f9aa7bf78dd77b5f7360b25c1f5aaa01f3f19844aada9f",
+    "archivos": [
+      {
+        "nombre": "mapeada.cu",
+        "huella": "79fd5af5aa3795b868a9cf4a81caae0d985449ca87866b5a9113360092a14af1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:23:42.186Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.02
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 mapeada.cu -o mapeada && ./mapeada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                       leer de la CPU, ms  copiar y leer, ms\ntodos, una vez                      20.75              25.07\ntodos, dos veces                    43.77              26.14\ntodos, diez veces                  254.88              35.01\nuno de cada 8                       22.10              25.02\nuno de cada 16                      16.85              20.65\nuno de cada 64                       4.73              20.32\nuno de cada 1024                     1.21              23.93\n",
+      "errores": ""
+    }
+  ]
+}

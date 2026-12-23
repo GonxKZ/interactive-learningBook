@@ -1,0 +1,21 @@
+{
+  "id": "sistemas-de-archivos/grupos",
+  "titulo": "Un disco repartido en cuatro grupos",
+  "archivos": [
+    "grupos.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Fabricar un disco de 32 MiB y ver cómo se reparte",
+      "orden": "bash grupos.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Group 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

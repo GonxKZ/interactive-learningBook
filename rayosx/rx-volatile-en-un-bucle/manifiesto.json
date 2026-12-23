@@ -1,0 +1,33 @@
+{
+  "id": "rx-volatile-en-un-bucle",
+  "titulo": "La lectura que se sale del bucle",
+  "archivo": "bucle.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23" },
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "x86-o0", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O0" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" },
+    {
+      "id": "arm-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -ffreestanding"
+    },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "while ((*memoria & 32) == 0) {",
+      "contiene": "testb",
+      "texto": "La única lectura de toda la función. Si el bit está a 0, lo que viene después es un salto a sí mismo."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "while ((*registro & 32) == 0) {",
+      "contiene": "(%rdi)",
+      "texto": "La misma lectura, y ahora el salto del final del bucle vuelve a ella."
+    }
+  ]
+}

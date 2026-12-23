@@ -1,0 +1,32 @@
+{
+  "id": "plantillas-de-clase/arbol",
+  "titulo": "El árbol de una fórmula",
+  "determinista": true,
+  "archivos": [
+    "arbol.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "arbol",
+      "titulo": "Escribir la fórmula a partir del árbol, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(2 * (x + 1))"
+        }
+      }
+    },
+    {
+      "id": "arbol-clang",
+      "titulo": "Escribir la fórmula a partir del árbol, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(2 * (x + 1))"
+        }
+      }
+    }
+  ]
+}

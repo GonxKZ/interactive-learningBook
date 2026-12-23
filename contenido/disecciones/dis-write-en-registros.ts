@@ -80,7 +80,7 @@ const diseccion: Diseccion = {
       porQue:
         'Un texto no cabe en un registro. Se manda dónde empieza, y el núcleo va a buscarlo a la memoria del programa.',
       sinElla:
-        'Con una dirección que no es del programa, el núcleo contesta −14, `EFAULT`, y no escribe nada.',
+        'Con una dirección en la que no hay nada, el núcleo contesta −14, `EFAULT`, en cuanto intenta copiar.',
       detalle: [
         '`leaq` calcula una dirección y no lee la memoria. `texto(%rip)` quiere decir «donde esté `texto`, contado desde esta instrucción», y así el programa funciona se cargue donde se cargue.',
       ],
@@ -163,7 +163,8 @@ const diseccion: Diseccion = {
       tipo: 'alimenta',
       desde: 'escribir/que',
       hacia: 'escribir/cruzar',
-      explicacion: 'El núcleo comprueba que la dirección sea del programa y va a buscar allí los bytes.',
+      explicacion:
+        'El núcleo mira que la dirección no sea de su mitad de la memoria y va a buscar allí los bytes.',
     },
     {
       tipo: 'describe',
@@ -213,7 +214,7 @@ const diseccion: Diseccion = {
           pieza: 'escribir/donde',
           texto: 'Con el 1 busca en la lista de descriptores y encuentra la terminal.',
         },
-        { pieza: 'escribir/que', texto: 'Comprueba que la dirección sea de este programa.' },
+        { pieza: 'escribir/que', texto: 'Mira que la dirección no sea de la memoria del núcleo.' },
         { pieza: 'escribir/cuantos', texto: 'Copia cinco bytes desde ahí y contesta con un 5.' },
       ],
     },

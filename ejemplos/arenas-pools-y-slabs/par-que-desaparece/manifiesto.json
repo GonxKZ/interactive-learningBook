@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/par-que-desaparece",
+  "titulo": "El compilador conoce malloc",
+  "archivos": [
+    "par.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -O2 -c par.c && objdump -d -M intel --no-show-raw-insn par.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_malloc"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

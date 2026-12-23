@@ -1,0 +1,84 @@
+{
+  "id": "registros-del-hardware/hilos",
+  "huella": "bc5ede63b1ee96431b204e22b7f661d0315f963b72af9a654adeb7d4603a21f3",
+  "huellas": {
+    "manifiesto": "b5bd9cf8e47213195bd5ef4b0c38ac64543a47143d9c809daa9c1db58abb7917",
+    "archivos": [
+      {
+        "nombre": "avisar.c",
+        "huella": "ff0f09b39f1a3876662f1fd63b0b844565b5a4858f8de16cf28d62e9da014719"
+      },
+      {
+        "nombre": "sumar.c",
+        "huella": "426b3b156ac68eda0c7f3a93e46e491b9fa3dbbf3419961eab0a5b5bc7279bbe"
+      },
+      {
+        "nombre": "dos-hilos.c",
+        "huella": "ca1af98a4ad3538ae0034fe131cff0105efcdce43317992438849c7bf867579f"
+      },
+      {
+        "nombre": "dos-hilos-atomico.c",
+        "huella": "b6125f6369c583c10b0898fd0a7f79bc4690931abe74e5dfe202dcaa4fd6a5ab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:06:36.228Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "avisar-aarch64",
+      "orden": "clang --target=aarch64-linux-gnu -std=c23 -Wall -Wextra -O2 -ffreestanding -mno-outline-atomics -c avisar.c -o avisar.o && llvm-objdump -d --no-show-raw-insn avisar.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\navisar.o:\tfile format elf64-littleaarch64\n\nDisassembly of section .text:\n\n0000000000000000 <avisar_volatile>:\n       0:      \tadrp\tx8, 0x0 <avisar_volatile>\n       4:      \tmov\tw9, #0x2a               // =42\n       8:      \tadrp\tx10, 0x0 <avisar_volatile>\n       c:      \tmov\tw11, #0x1               // =1\n      10:      \tstr\tw9, [x8]\n      14:      \tstr\tw11, [x10]\n      18:      \tret\n\n000000000000001c <avisar_atomico>:\n      1c:      \tadrp\tx8, 0x0 <avisar_volatile>\n      20:      \tmov\tw9, #0x2a               // =42\n      24:      \tmov\tw10, #0x1               // =1\n      28:      \tstr\tw9, [x8]\n      2c:      \tadrp\tx8, 0x0 <avisar_volatile>\n      30:      \tadd\tx8, x8, #0x0\n      34:      \tstlr\tw10, [x8]\n      38:      \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "avisar-x86",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none -c avisar.c -o avisar.o && objdump -d --no-show-raw-insn avisar.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\navisar.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000000000 <avisar_volatile>:\n   0:\tmovl   $0x2a,0x0(%rip)        # a <avisar_volatile+0xa>\n   a:\tmovl   $0x1,0x0(%rip)        # 14 <avisar_volatile+0x14>\n  14:\tret\n  15:\tdata16 cs nopw 0x0(%rax,%rax,1)\n\n0000000000000020 <avisar_atomico>:\n  20:\tmovl   $0x2a,0x0(%rip)        # 2a <avisar_atomico+0xa>\n  2a:\tmovl   $0x1,0x0(%rip)        # 34 <avisar_atomico+0x14>\n  34:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "avisar-m4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -ffreestanding -c avisar.c -o avisar.o && llvm-objdump -d --no-show-raw-insn avisar.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\navisar.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <avisar_volatile>:\n       0:      \tmovw\tr0, #0x0\n       4:      \tmovt\tr0, #0x0\n       8:      \tmovs\tr1, #0x2a\n       a:      \tstr\tr1, [r0]\n       c:      \tmovw\tr0, #0x0\n      10:      \tmovt\tr0, #0x0\n      14:      \tmovs\tr1, #0x1\n      16:      \tstr\tr1, [r0]\n      18:      \tbx\tlr\n      1a:      \tnop\n\n0000001c <avisar_atomico>:\n      1c:      \tmovw\tr0, #0x0\n      20:      \tmovt\tr0, #0x0\n      24:      \tmovs\tr1, #0x2a\n      26:      \tstr\tr1, [r0]\n      28:      \tmovw\tr0, #0x0\n      2c:      \tmovt\tr0, #0x0\n      30:      \tmovs\tr1, #0x1\n      32:      \tdmb\tsy\n      36:      \tstr\tr1, [r0]\n      38:      \tbx\tlr\n",
+      "errores": ""
+    },
+    {
+      "id": "sumar-m4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -ffreestanding -c sumar.c -o sumar.o && llvm-objdump -d --no-show-raw-insn sumar.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nsumar.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <sumar_volatile>:\n       0:      \tmovw\tr0, #0x0\n       4:      \tmovt\tr0, #0x0\n       8:      \tldr\tr1, [r0]\n       a:      \tadds\tr1, #0x1\n       c:      \tstr\tr1, [r0]\n       e:      \tbx\tlr\n\n00000010 <sumar_atomico>:\n      10:      \tmovw\tr0, #0x0\n      14:      \tmovt\tr0, #0x0\n      18:      \tdmb\tsy\n      1c:      \tldrex\tr1, [r0]\n      20:      \tadds\tr1, #0x1\n      22:      \tstrex\tr2, r1, [r0]\n      26:      \tcmp\tr2, #0x0\n      28:      \tbne\t0x1c <sumar_atomico+0xc> @ imm = #-0x10\n      2a:      \tdmb\tsy\n      2e:      \tbx\tlr\n",
+      "errores": ""
+    },
+    {
+      "id": "detector-volatile",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O1 -fsanitize=thread dos-hilos.c -o dos-hilos && ./dos-hilos",
+      "codigoDeSalida": 66,
+      "senal": null,
+      "salida": "dato = 42\n",
+      "errores": "==================\nWARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Read of size 4 at ‹A› by main thread:\n    #0 main dos-hilos.c:16 (dos-hilos+0x1300) (BuildId: 066a34d190f6dc3b401238ace2f8a7939488d42a)\n\n  Previous write of size 4 at ‹A› by thread T1:\n    #0 escribir dos-hilos.c:9 (dos-hilos+0x129c) (BuildId: 066a34d190f6dc3b401238ace2f8a7939488d42a)\n\n  Location is global 'listo' of size 4 at ‹A› (dos-hilos+0x4014)\n\n  Thread T1 (tid=‹tid›, finished) created by main thread at:\n    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1078 (libtsan.so.2+0x5cb02) (BuildId: 2166df8c8dbf4187aab26ede687581333ee4fcec)\n    #1 main dos-hilos.c:15 (dos-hilos+0x12f1) (BuildId: 066a34d190f6dc3b401238ace2f8a7939488d42a)\n\nSUMMARY: ThreadSanitizer: data race dos-hilos.c:16 in main\n==================\n==================\nWARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Read of size 4 at ‹A+0x4› by main thread:\n    #0 main dos-hilos.c:18 (dos-hilos+0x1316) (BuildId: 066a34d190f6dc3b401238ace2f8a7939488d42a)\n\n  Previous write of size 4 at ‹A+0x4› by thread T1:\n    #0 escribir dos-hilos.c:8 (dos-hilos+0x1286) (BuildId: 066a34d190f6dc3b401238ace2f8a7939488d42a)\n\n  Location is global 'dato' of size 4 at ‹A+0x4› (dos-hilos+0x4018)\n\n  Thread T1 (tid=‹tid›, finished) created by main thread at:\n    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1078 (libtsan.so.2+0x5cb02) (BuildId: 2166df8c8dbf4187aab26ede687581333ee4fcec)\n    #1 main dos-hilos.c:15 (dos-hilos+0x12f1) (BuildId: 066a34d190f6dc3b401238ace2f8a7939488d42a)\n\nSUMMARY: ThreadSanitizer: data race dos-hilos.c:18 in main\n==================\nThreadSanitizer: reported 2 warnings\n"
+    },
+    {
+      "id": "detector-atomico",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O1 -fsanitize=thread dos-hilos-atomico.c -o dos-hilos && ./dos-hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dato = 42\n",
+      "errores": ""
+    }
+  ]
+}

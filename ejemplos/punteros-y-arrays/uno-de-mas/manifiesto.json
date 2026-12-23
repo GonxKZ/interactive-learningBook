@@ -1,0 +1,21 @@
+{
+  "id": "punteros-y-arrays/uno-de-mas",
+  "titulo": "Un `<=` de más, y el compilador decide que siempre hay alguien",
+  "archivos": [
+    "uno-de-mas.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 uno-de-mas.c -o uno-de-mas && ./uno-de-mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "casilla 5: vacia"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "punteros-y-arrays/recorrer",
+  "huella": "5b10b90832e9473d77e2e8b1ae0e628acfe86bebb04030ef01c324f19f15e54f",
+  "huellas": {
+    "manifiesto": "293838b7376f7250d34840c3788f932d061143874692986136ea667b1d43aca2",
+    "archivos": [
+      {
+        "nombre": "recorrer.c",
+        "huella": "3768895095fa439d7d5882677b9474be422dd6d561287ca1c473b8508f12ce23"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:51.023Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra recorrer.c -o recorrer && ./recorrer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma 27\n",
+      "errores": ""
+    }
+  ]
+}

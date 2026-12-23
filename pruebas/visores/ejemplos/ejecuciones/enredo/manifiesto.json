@@ -1,0 +1,23 @@
+{
+  "id": "ejecuciones/enredo",
+  "titulo": "Treinta y dos nodos con sesenta y cuatro punteros que se cruzan",
+  "archivos": ["enredo.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 enredo.c -o enredo && ./enredo",
+      "espera": { "clase": "exito", "salida": { "contiene": "0 5 6 19" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -Wall -Wextra -g -O0 enredo.c -o enredo",
+    "programa": "./enredo",
+    "region": "recorrido",
+    "comentarios": [
+      { "en": "p = p->salto", "texto": "Cada vuelta sigue el puntero salto del nodo actual, que lleva lejos en el arreglo." }
+    ]
+  }
+}

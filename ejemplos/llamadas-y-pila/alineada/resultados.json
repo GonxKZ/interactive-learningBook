@@ -1,0 +1,37 @@
+{
+  "id": "llamadas-y-pila/alineada",
+  "huella": "4203ae635fb4b28c4a6dfe2615661926c9bf8380e0b4af31562c56c6558fea47",
+  "huellas": {
+    "manifiesto": "f8b3b50455a0c56ef0a7cf890297350b7243c18de0806e8a7aea1009333f0103",
+    "archivos": [
+      {
+        "nombre": "escribe.S",
+        "huella": "441523844f363303ad3ceeb8f5fbf24cf25262dbebfcbd8497e7263cfe7ee6a5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:06:32.013Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mal",
+      "orden": "gcc escribe.S -o mal && ./mal",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "bien",
+      "orden": "gcc -DALINEAR escribe.S -o bien && ./bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1.5\n",
+      "errores": ""
+    }
+  ]
+}

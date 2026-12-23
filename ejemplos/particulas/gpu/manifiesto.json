@@ -1,0 +1,44 @@
+{
+  "id": "particulas/gpu",
+  "titulo": "La misma caja en la GPU, con los mismos bits",
+  "archivos": ["particulas.cu", "comun.hpp"],
+  "pasos": [
+    {
+      "id": "exacta",
+      "titulo": "Sin juntar multiplicaciones y sumas, la huella es la de la CPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 --fmad=false -Xcompiler -O2,-ffp-contract=off particulas.cu -o exacta && ./exacta 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472" }
+      }
+    },
+    {
+      "id": "otros-tamanos",
+      "titulo": "Con 1, 33 y 1000 partículas, que no llenan los bloques, también",
+      "orden": "for partida in '1 500' '33 3000' '1000 300'; do ./exacta $partida 2026; done | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "5558fb8c8279fc9d54cdbead33b64a286a05c63a882a015ada4359355b457670" }
+      }
+    },
+    {
+      "id": "con-fma",
+      "titulo": "Con las opciones de siempre, la huella es otra",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -Xcompiler -O2,-ffp-contract=off particulas.cu -o con-fma && ./con-fma 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "0d29c14e7972b9c9af7b86d17eff9bd7db98867c14b20656459931404c71fb70" }
+      }
+    },
+    {
+      "id": "cuantas-cambian",
+      "titulo": "Cuántas partículas cambian después de 1 y de 100 pasos",
+      "orden": "for pasos in 1 100; do echo \"$pasos: $(diff <(./exacta 16384 $pasos 2026) <(./con-fma 16384 $pasos 2026) | grep -c '^<') de 16384\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "^1: 11918 de 16384\\n100: 16384 de 16384\\n$" }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "trabajos-del-fotograma/esperar",
+  "huella": "19522ec7d097b31349bd3635d3857f3a3253205bcc474c9dea542c70324b86ac",
+  "huellas": {
+    "manifiesto": "a010ec44af3a212c1ae730c038525933fa425e92074390a3e7b97719c4f11bc9",
+    "archivos": [
+      {
+        "nombre": "bloquea.cpp",
+        "huella": "2aeda7ac6e74bd6c60a393f195ca097751c5f1d757eff0231d1132b85d9f4a72"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:14:10.205Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bloquea",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bloquea.cpp -o bloquea && ./bloquea",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 hilos, 1 trabajos que esperan: 2 hijos hechos\n6 hilos, 5 trabajos que esperan: 10 hijos hechos\n6 hilos, 6 trabajos que esperan: 6 hilos dormidos y 12 hijos en la cola\n",
+      "errores": ""
+    }
+  ]
+}

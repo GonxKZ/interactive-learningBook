@@ -1,0 +1,26 @@
+reparte(n)
+entrada:
+  total = copia 0
+  resto = copia 0
+  tercio = copia 0
+  i.cuenta = copia 0
+  i.limite = copia n
+  salta para.1.mira
+para.1.mira:
+  %6 = menor_e i.cuenta, i.limite
+  si %6, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta
+  i = copia i.cuenta
+  resto = mod_e i, 3
+  tercio = div_e i, 3
+  %8 = igual_e resto, 0
+  si %8, si.1.cierto, si.1.fin
+si.1.cierto:
+  total = suma_e total, tercio
+  salta si.1.fin
+si.1.fin:
+  i.cuenta = suma_e i.cuenta, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve total

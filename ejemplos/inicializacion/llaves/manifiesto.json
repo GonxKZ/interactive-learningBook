@@ -1,0 +1,93 @@
+{
+  "id": "inicializacion/llaves",
+  "titulo": "A quién prefieren las llaves",
+  "archivos": [
+    "elige.cpp",
+    "cabezona.cpp",
+    "textos.cpp",
+    "doble.cpp",
+    "copias.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "elige",
+      "titulo": "A cuál llama cada una",
+      "orden": "g++ -std=c++23 -Wall -Wextra elige.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos enteros\nuna lista de 2\nnada\nuna lista de 1"
+        }
+      }
+    },
+    {
+      "id": "elige-clang",
+      "titulo": "A cuál llama cada una, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra elige.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos enteros\nuna lista de 2\nnada\nuna lista de 1"
+        }
+      }
+    },
+    {
+      "id": "cabezona",
+      "titulo": "Un constructor que encajaba",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cabezona.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot be narrowed to 'bool'"
+      }
+    },
+    {
+      "id": "cabezona-gcc",
+      "titulo": "Un constructor que encajaba, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cabezona.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "narrowing conversion"
+      }
+    },
+    {
+      "id": "textos",
+      "titulo": "Cuántos hay en cada uno",
+      "orden": "g++ -std=c++23 -Wall -Wextra textos.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 10 1"
+        }
+      }
+    },
+    {
+      "id": "doble",
+      "titulo": "Con las llaves dos veces, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra doble.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    },
+    {
+      "id": "doble-gcc",
+      "titulo": "Con las llaves dos veces, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra doble.cpp -o p && ./p",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "copias",
+      "titulo": "Una lista de lo que no se copia",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c copias.cpp 2>&1 | grep -E \"error|note: in instantiation\" | tail -1",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

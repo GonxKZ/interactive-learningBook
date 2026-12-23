@@ -20,6 +20,13 @@ const CARPETA_DE_BIBLIOTECA = /^(?:0\d|1[0-7])_[a-z]/u;
 const DOMINIOS_DE_CORREO_PERMITIDOS =
   /@(?:users\.noreply\.github\.com|noreply\.github\.com|example\.(?:com|org|net))$/iu;
 const CORREO = /\b[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/giu;
+/**
+ * Así llama rustc a una clausura, con el sitio donde está escrita: «{closure@pila.rs:22:71: 22:74}». A un bloque asíncrono
+ * y a una corutina, igual: «{async block@pila.rs:2:61: 2:66}», «{coroutine@pila.rs:1:36: 1:45 (#0)}». Parecen correos de
+ * Serbia. Solo se descarta esta forma entera, y el nombre del archivo no puede llevar puntos ni otra arroba.
+ */
+const CLAUSURA_DE_RUST =
+  /\{(?:closure|async closure(?: body)?|async block|coroutine)@[\w-]+\.rs:\d+:\d+: \d+:\d+(?: \(#\d+\))?\}/gu;
 
 /**
  * Dirección de un servidor ajeno, hasta donde empiezan sus parámetros. «/home/…» dentro de ella es una
@@ -59,7 +66,7 @@ export function defectosDePublicacion(archivo: ArchivoInspeccionable): readonly 
     for (const { patron, motivo } of PATRONES_PROHIBIDOS) {
       if (patron.test(archivo.texto)) defectos.push(`contiene ${motivo}`);
     }
-    const correos = archivo.texto.match(CORREO) ?? [];
+    const correos = archivo.texto.replaceAll(CLAUSURA_DE_RUST, '{}').match(CORREO) ?? [];
     const expuestos = correos.filter((correo) => !DOMINIOS_DE_CORREO_PERMITIDOS.test(correo));
     if (expuestos.length > 0) defectos.push(`contiene ${expuestos.length} correo(s) electrónico(s)`);
   }

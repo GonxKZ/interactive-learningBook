@@ -1,0 +1,14 @@
+{
+  "id": "bucle-del-juego/lo-que-se-dibuja",
+  "titulo": "Dónde se ve una bola de fuego si se dibuja el último tic o un sitio entre los dos últimos",
+  "archivos": ["bola.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bola.cpp -o bola && ./bola",
+      "espera": { "clase": "exito", "salida": { "contiene": "  12          70      60.00     5.83" } }
+    }
+  ],
+  "determinista": true
+}

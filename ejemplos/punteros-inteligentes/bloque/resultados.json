@@ -1,0 +1,41 @@
+{
+  "id": "punteros-inteligentes/bloque",
+  "huella": "23cb77bff1a6339cd85aa14c7a32e5737db868577817364d2d9ae74bcd017c1f",
+  "huellas": {
+    "manifiesto": "fecda129ed2696afa9e64511e9e61fbda7388b018904e9320f102207890000f8",
+    "archivos": [
+      {
+        "nombre": "bloque.cpp",
+        "huella": "4a19a28b7c7111bc212444046c408c5adf53a26a1f18ed1b2ae28adfdcc65637"
+      },
+      {
+        "nombre": "mirar.cpp",
+        "huella": "56c7bb64903484f7bac63826e2276acb85279e85e64a0832e7bf0bb07ef2d434"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:35:36.659Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra bloque.cpp -o bloque && ./bloque",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿queda alguien? no\n",
+      "errores": ""
+    },
+    {
+      "id": "mirar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mirar.cpp -o mirar && ./mirar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un shared_ptr              1 y 1\ndos                        2 y 1\ndos y un weak_ptr          2 y 2\nuno y un weak_ptr          1 y 2\nsolo el weak_ptr           0 y 1\n",
+      "errores": ""
+    }
+  ]
+}

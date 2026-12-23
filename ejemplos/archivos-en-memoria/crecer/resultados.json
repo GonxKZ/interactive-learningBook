@@ -1,0 +1,29 @@
+{
+  "id": "archivos-en-memoria/crecer",
+  "huella": "8519d88a5797f9a578fce24bcae0200f98fea731bb3e668d4912e2b3744daa82",
+  "huellas": {
+    "manifiesto": "324ecbf196e54f2bef1d7d359848557d9cc50f0a31f41abd7f7999f937d3a73a",
+    "archivos": [
+      {
+        "nombre": "crecer.c",
+        "huella": "f64e620a761028071fc91334e9dc865f56ae8bdd9f69c3c7d8641cbec56267a4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:10:00.455Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 crecer.c -o crecer && ./crecer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pedir y copiar: 222.60 ms, último byte 'a'\nmremap:           0.07 ms, último byte 'c', en otras direcciones\n",
+      "errores": ""
+    }
+  ]
+}

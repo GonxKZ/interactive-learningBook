@@ -1,0 +1,29 @@
+{
+  "id": "traducir-direcciones/sv39",
+  "huella": "a7c94db0f1b4651bef777e82fe8275c7a2f8d12645c2dc085e591558ef43fb40",
+  "huellas": {
+    "manifiesto": "dff222dacc7745280c2574bbb33f4c060281442fd0fecfd5491b5e3fd5f0ca95",
+    "archivos": [
+      {
+        "nombre": "walk.c",
+        "huella": "9671657a80633f84e10c521e99c70869abac7385e2b2bcd5a41e2852b48c60b0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:55:16.790Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra walk.c -o walk && ./walk",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "va 0000000000: líneas   0,   0,   0\nva 3ffffff000: líneas 255, 511, 511\npte 21fcf45b: marco 87f3d, pa 87f3d000, permisos -A-UX-RV\n",
+      "errores": ""
+    }
+  ]
+}

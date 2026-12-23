@@ -1,0 +1,29 @@
+{
+  "id": "memoria-virtual/dos-direcciones",
+  "huella": "e10c76ea1cc806c6a050d724f71be0ce4aa538bc239317b92274f325a5a72654",
+  "huellas": {
+    "manifiesto": "1019e1e5b4fa9c44b9b2ec1c80d0234077abdee4e8b7458ef09587cd9d448478",
+    "archivos": [
+      {
+        "nombre": "doble.c",
+        "huella": "206b95034e43ed38839188d5d56b1f60c4e5e2610c67ce5ef20e318c3eb43093"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:14.991Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra doble.c -o doble && ./doble",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p = ‹A›, *p = 7\nq = ‹A-0x1000›, *q = 7\n",
+      "errores": ""
+    }
+  ]
+}

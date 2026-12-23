@@ -68,6 +68,7 @@ describe('almacén del navegador', () => {
     expect(await almacen.todas()).toEqual([marca(2)]);
     expect([...filas.values()]).toEqual([marca(2)]);
     expect(await almacen.persistente()).toBe(true);
+    expect(await almacen.completo()).toBe(true);
     await almacen.vaciar();
     expect(filas.size).toBe(0);
   });
@@ -97,6 +98,8 @@ describe('almacén del navegador', () => {
     await almacen.guardar(marca(1));
     await almacen.guardar(marca(2));
     await almacen.quitar('leido', 'seccion:pila#s2');
+    // Puede haber algo en la base que no se ha podido leer.
+    expect(await almacen.completo()).toBe(false);
     expect(await almacen.todas()).toEqual([marca(1)]);
     expect(await almacen.persistente()).toBe(false);
     await almacen.vaciar();

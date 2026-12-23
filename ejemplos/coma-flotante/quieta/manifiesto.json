@@ -1,0 +1,21 @@
+{
+  "id": "coma-flotante/quieta",
+  "titulo": "Una partícula que no se mueve porque está lejos",
+  "archivos": [
+    "quieta.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 quieta.c -o quieta && ./quieta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "104.9805 y 10000.0000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

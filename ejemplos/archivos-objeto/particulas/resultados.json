@@ -1,0 +1,144 @@
+{
+  "id": "archivos-objeto/particulas",
+  "huella": "06235e9d63de961d505a33f7b4d4790f7a93fe2d0cc65ab2e6c6984658fd7b05",
+  "huellas": {
+    "manifiesto": "3e3e914e5dcd49b90f82488a3b32060cd1c0d1b59b07ad23b56ee862df4ee1c6",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:40:54.298Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "no-se-ejecuta",
+      "orden": "clang -std=c23 -O2 -c fisica.c\nchmod +x fisica.o\n./fisica.o",
+      "codigoDeSalida": 126,
+      "senal": null,
+      "salida": "",
+      "errores": "bash: line 3: ./fisica.o: cannot execute binary file: Exec format error\n"
+    },
+    {
+      "id": "comparados",
+      "orden": "clang -std=c23 -O2 principal.c fisica.o -lm -o particulas\nfor f in fisica.o particulas; do\n  echo \"$f:\"; readelf -h $f | grep -E 'Type|Entry|Number'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fisica.o:\n  Type:                              REL (Relocatable file)\n  Entry point address:               0x0\n  Number of program headers:         0\n  Number of section headers:         12\nparticulas:\n  Type:                              DYN (Position-Independent Executable file)\n  Entry point address:               0x1060\n  Number of program headers:         14\n  Number of section headers:         31\n",
+      "errores": ""
+    },
+    {
+      "id": "tipo",
+      "orden": "cp particulas otro\nprintf '\\1' | dd of=otro bs=1 seek=16 conv=notrunc status=none\n./otro",
+      "codigoDeSalida": 126,
+      "senal": null,
+      "salida": "",
+      "errores": "bash: line 3: ./otro: cannot execute binary file: Exec format error\n"
+    },
+    {
+      "id": "secciones",
+      "orden": "readelf -SW fisica.o | grep '^  \\[' | cut -c1-41,58-72,75-79",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  [Nr] Name              Type             Off    Size    Flg \n  [ 0]                   NULL             000000 000000      \n  [ 1] .strtab           STRTAB           000298 0000a1      \n  [ 2] .text             PROGBITS         000040 00007f   AX \n  [ 3] .rela.text        RELA             000208 000060    I \n  [ 4] .rodata.cst4      PROGBITS         0000c0 000008   AM \n  [ 5] .bss              NOBITS           0000c8 000004   WA \n  [ 6] .comment          PROGBITS         0000c8 000028   MS \n  [ 7] .note.GNU-stack   PROGBITS         0000f0 000000      \n  [ 8] .eh_frame         X86_64_UNWIND    0000f0 000040    A \n  [ 9] .rela.eh_frame    RELA             000268 000030    I \n  [10] .llvm_addrsig     LLVM_ADDRSIG     000298 000000    E \n  [11] .symtab           SYMTAB           000130 0000d8      \n",
+      "errores": ""
+    },
+    {
+      "id": "reparto",
+      "orden": "stat -c '%s bytes' fisica.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1600 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "simbolos",
+      "orden": "readelf -sW fisica.o | sed 1,2d",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   Num:    Value          Size Type    Bind   Vis      Ndx Name\n     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND \n     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS fisica.c\n     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    2 .text\n     3: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT    4 .LCPI0_0\n     4: 0000000000000004     0 NOTYPE  LOCAL  DEFAULT    4 .LCPI0_1\n     5: 0000000000000000    97 FUNC    GLOBAL DEFAULT    2 avanza\n     6: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    5 pasos_dados\n     7: 0000000000000070    15 FUNC    GLOBAL DEFAULT    2 rapidez\n     8: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND hypotf\n",
+      "errores": ""
+    },
+    {
+      "id": "entrada",
+      "orden": "xxd -s 0x1a8 -l 24 -g 1 fisica.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "000001a8: 7b 00 00 00 12 00 02 00 00 00 00 00 00 00 00 00  {...............\n000001b8: 61 00 00 00 00 00 00 00                          a.......\n",
+      "errores": ""
+    },
+    {
+      "id": "notas",
+      "orden": "readelf -rW fisica.o | sed -n '3,7p' | cut -c1-54,75-",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    Offset             Info             Type           Symbol's Name + Addend\n000000000000000a  0000000300000002 R_X86_64_PC32       .LCPI0_0 - 4\n000000000000004e  0000000400000002 R_X86_64_PC32       .LCPI0_1 - 4\n000000000000005c  0000000600000002 R_X86_64_PC32       pasos_dados - 4\n000000000000007b  0000000800000004 R_X86_64_PLT32      hypotf - 4\n",
+      "errores": ""
+    },
+    {
+      "id": "nota",
+      "orden": "xxd -s 0x250 -l 24 -g 1 fisica.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000250: 7b 00 00 00 00 00 00 00 04 00 00 00 08 00 00 00  {...............\n00000260: fc ff ff ff ff ff ff ff                          ........\n",
+      "errores": ""
+    },
+    {
+      "id": "huecos",
+      "orden": "objdump -d -w fisica.o | grep -E 'rip|jmp'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   6:\tf3 0f 10 0d 00 00 00 00 \tmovss  0x0(%rip),%xmm1        # e <avanza+0xe>\n  4a:\tf3 0f 59 0d 00 00 00 00 \tmulss  0x0(%rip),%xmm1        # 52 <avanza+0x52>\n  5a:\tff 05 00 00 00 00    \tincl   0x0(%rip)        # 60 <avanza+0x60>\n  7a:\te9 00 00 00 00       \tjmp    7f <rapidez+0xf>\n",
+      "errores": ""
+    },
+    {
+      "id": "sitios",
+      "orden": "nm particulas | grep -E ' (avanza|rapidez|pasos_dados)$'\nobjdump -d particulas | grep '<hypotf@plt>:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000000012b0 T avanza\n0000000000004024 B pasos_dados\n0000000000001320 T rapidez\n0000000000001040 <hypotf@plt>:\n",
+      "errores": ""
+    },
+    {
+      "id": "rellenos",
+      "orden": "objdump -d -w particulas | sed -n '/<avanza>:/,/^$/p; /<rapidez>:/,/^$/p' | grep -E 'rip|jmp'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    12b6:\tf3 0f 10 0d 4a 0d 00 00 \tmovss  0xd4a(%rip),%xmm1        # 2008 <_IO_stdin_used+0x8>\n    12fa:\tf3 0f 59 0d 0a 0d 00 00 \tmulss  0xd0a(%rip),%xmm1        # 200c <_IO_stdin_used+0xc>\n    130a:\tff 05 14 2d 00 00    \tincl   0x2d14(%rip)        # 4024 <pasos_dados>\n    132a:\te9 11 fd ff ff       \tjmp    1040 <hypotf@plt>\n",
+      "errores": ""
+    },
+    {
+      "id": "printf",
+      "orden": "objdump -d -w particulas | grep -m 1 'call.*printf@plt'\nobjdump -d particulas | grep '<printf@plt>:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    11ce:\te8 5d fe ff ff       \tcall   1030 <printf@plt>\n0000000000001030 <printf@plt>:\n",
+      "errores": ""
+    },
+    {
+      "id": "idioma",
+      "orden": "for l in C es_ES.UTF-8; do LC_ALL=$l readelf -h fisica.o | grep REL; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  Type:                              REL (Relocatable file)\n  Tipo:                              REL (Fichero reubicable)\n",
+      "errores": ""
+    }
+  ]
+}

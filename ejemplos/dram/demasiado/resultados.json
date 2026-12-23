@@ -1,0 +1,37 @@
+{
+  "id": "dram/demasiado",
+  "huella": "d514e02f02e2189d8b1b0467049a6569f81c435acbf6fe88513dfa61657442fd",
+  "huellas": {
+    "manifiesto": "29de8700211dedd481621957c2083bbcc4afe9c79055bb3de5a9849e4eba3bde",
+    "archivos": [
+      {
+        "nombre": "demasiado.c",
+        "huella": "5b1f6553384d1a39f5526568d25d4cfda7307ae6155c22d214a13ff5029ea2e4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:23:41.563Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -march=native demasiado.c -o demasiado && ./demasiado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "102.3 GB/s\n",
+      "errores": ""
+    },
+    {
+      "id": "sumas",
+      "orden": "gcc -std=gnu23 -O2 -march=native -masm=intel -S -o - demasiado.c | grep 'vpaddq.*PTR'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tvpaddq\tymm3, ymm3, QWORD PTR [rbx]{1to4}\n\tvpaddq\tymm0, ymm0, QWORD PTR 8[rbx]{1to4}\n\tvpaddq\tymm2, ymm2, QWORD PTR 16[rbx]{1to4}\n\tvpaddq\tymm1, ymm1, QWORD PTR 24[rbx]{1to4}\n",
+      "errores": ""
+    }
+  ]
+}

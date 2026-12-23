@@ -1,0 +1,21 @@
+{
+  "id": "bytes-y-texto/sustitutos",
+  "titulo": "Una letra y una cara en UTF-16",
+  "archivos": [
+    "sustitutos.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los bytes de las dos letras",
+      "orden": "python3 sustitutos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "big-endian:    0061 d83d de00"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

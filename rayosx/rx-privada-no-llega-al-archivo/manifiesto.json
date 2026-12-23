@@ -1,0 +1,31 @@
+{
+  "id": "rx-privada-no-llega-al-archivo",
+  "titulo": "Dos escrituras iguales que acaban en sitios distintos",
+  "archivo": "escribir.c",
+  "capas": [
+    { "id": "ir-o2", "genera": "llvm-ir", "opciones": "-O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-O2" }
+  ],
+  "explicadas": [
+    {
+      "id": "tabla",
+      "explica": "maquina",
+      "variante": "Linux, la primera escritura en cada proyección",
+      "categoria": "implementacion",
+      "cita": { "recurso": "03-especificacion-2025-man-man2_mmap", "lugar": "MAP_SHARED y MAP_PRIVATE" },
+      "lineas": [
+        {
+          "texto": "La entrada lleva al marco de la caché, pero todavía no permite escribir. El procesador se detiene con un fallo de página, el sistema operativo apunta que la página está sucia, da el permiso y repite la instrucción. El byte cambia en la caché, y lo ven los demás procesos.",
+          "en": "comun[0] = 'C'",
+          "sigueEn": ["termino:cache-de-paginas"]
+        },
+        {
+          "texto": "La entrada lleva al mismo marco y tampoco permite escribir. Hay otro fallo, y esta vez el sistema operativo copia la página en un marco nuevo, cambia la entrada para que lleve a él y repite la instrucción, que ahora escribe en la copia.",
+          "en": "privada[0] = 'P'",
+          "sigueEn": ["termino:copia-en-escritura"]
+        }
+      ]
+    }
+  ]
+}

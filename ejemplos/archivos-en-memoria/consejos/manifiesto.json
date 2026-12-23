@@ -1,0 +1,56 @@
+{
+  "id": "archivos-en-memoria/consejos",
+  "titulo": "Decirle al sistema cómo vas a leer, y qué puede olvidar",
+  "archivos": [
+    "saltos.c",
+    "orden.c",
+    "olvidar.c"
+  ],
+  "pasos": [
+    {
+      "id": "preparar",
+      "titulo": "Crear un archivo de 128 MiB en un disco",
+      "orden": "stat -f -c %T . && head -c 128M /dev/urandom > datos && sync datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ext2/ext3"
+        }
+      }
+    },
+    {
+      "id": "saltos",
+      "titulo": "Leer 500 páginas al azar, sin consejo y con MADV_RANDOM",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 saltos.c -o saltos && ./saltos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MADV_RANDOM"
+        }
+      }
+    },
+    {
+      "id": "en-orden",
+      "titulo": "Recorrer el archivo entero en orden, con los mismos dos consejos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 orden.c -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MADV_RANDOM"
+        }
+      }
+    },
+    {
+      "id": "olvidar",
+      "titulo": "Compilar y ejecutar olvidar.c",
+      "orden": "gcc -std=gnu23 -Wall -Wextra olvidar.c -o olvidar && ./olvidar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "archivo[0] vale 98; anonima[0] vale 0"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

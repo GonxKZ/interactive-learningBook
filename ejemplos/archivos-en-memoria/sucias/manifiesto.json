@@ -1,0 +1,44 @@
+{
+  "id": "archivos-en-memoria/sucias",
+  "titulo": "Lo escrito que aún no está en el disco",
+  "archivos": [
+    "proyectadas.c",
+    "tiempos.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Contar los kilobytes sucios de una proyección",
+      "orden": "gcc -std=gnu23 -Wall -Wextra proyectadas.c -o proyectadas && ./proyectadas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tras msync: 0 kB sucios"
+        }
+      }
+    },
+    {
+      "id": "sin-sitio",
+      "titulo": "Dónde está en el disco un archivo recién escrito, antes y después de esperar",
+      "orden": "head -c 4M /dev/urandom > reciente && /usr/sbin/filefrag -e reciente | sed 1d && sync reciente && /usr/sbin/filefrag -e reciente | sed 1d",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "delalloc"
+        }
+      }
+    },
+    {
+      "id": "tiempos",
+      "titulo": "Cronometrar write y fsync",
+      "orden": "gcc -std=gnu23 -Wall -Wextra tiempos.c -o tiempos && ./tiempos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^página 3: write \\d+ us, fsync \\d+ us$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

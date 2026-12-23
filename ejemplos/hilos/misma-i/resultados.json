@@ -1,0 +1,41 @@
+{
+  "id": "hilos/misma-i",
+  "huella": "73d513363eb3a2d79eabc47cc605fb55689a0046ad8c6276eff8947f3e37696b",
+  "huellas": {
+    "manifiesto": "65607586a6a6e2c99a476c89d33068e9e0d500a8efe091448d0b85e83d3cc192",
+    "archivos": [
+      {
+        "nombre": "cuatro.c",
+        "huella": "3d4566f729a3cde7d404e7c33cd71c665a083cba09e8700cb03b2e9837e3ce56"
+      },
+      {
+        "nombre": "numeros.c",
+        "huella": "eeb4223f317df166b4342200a32dba1ee8e4eb3eae172ba408029a0bb0cfd80b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:39:58.551Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuatro",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cuatro.c -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "soy el hilo 2\nsoy el hilo 4\nsoy el hilo 4\nsoy el hilo 4\n",
+      "errores": ""
+    },
+    {
+      "id": "numeros",
+      "orden": "gcc -std=gnu23 -Wall -Wextra numeros.c -o numeros && ./numeros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "soy el hilo 1\nsoy el hilo 3\nsoy el hilo 2\nsoy el hilo 0\n",
+      "errores": ""
+    }
+  ]
+}

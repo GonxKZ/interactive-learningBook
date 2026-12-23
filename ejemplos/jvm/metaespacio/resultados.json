@@ -1,0 +1,54 @@
+{
+  "id": "jvm/metaespacio",
+  "huella": "3f878b0d3979eab063d6f0f8a521031b7ae6579ddb64d814f053026db2b5053f",
+  "huellas": {
+    "manifiesto": "22acd40a3addfeed4accfb0cd91c15c7c63ed7c3c0dddf820150afddc87cb458",
+    "archivos": [
+      {
+        "nombre": "Llena.java",
+        "huella": "47d04f2e454a0039bb4d74f0554bc029093b0d27badcbdace8ab2ffd61032e1b"
+      },
+      {
+        "nombre": "Clase.java",
+        "huella": "4a7724a164af4c3dcbb7c84d8a4c564db8af8a80ff37032f5a63c26b2f777aef"
+      },
+      {
+        "nombre": "Zonas.java",
+        "huella": "2dbd7b512aebb1368f0364e59a0a685f872d685fb0d9ce13bd7572ac7eb6f4a5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:36:44.106Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "zonas",
+      "orden": "javac *.java && java Zonas | sort -k2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Metaspace                          Non-heap memory\nCodeHeap 'non-nmethods'            Non-heap memory\nCodeHeap 'non-profiled nmethods'   Non-heap memory\nCodeHeap 'profiled nmethods'       Non-heap memory\nCompressed Class Space             Non-heap memory\nG1 Eden Space                      Heap memory\nG1 Old Gen                         Heap memory\nG1 Survivor Space                  Heap memory\n",
+      "errores": ""
+    },
+    {
+      "id": "guarda",
+      "orden": "java -XX:MaxMetaspaceSize=40m Llena guarda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a las 6 mil y pico, java.lang.OutOfMemoryError: Metaspace\n",
+      "errores": ""
+    },
+    {
+      "id": "suelta",
+      "orden": "java -XX:MaxMetaspaceSize=40m Llena suelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cargada 30000 veces\n",
+      "errores": ""
+    }
+  ]
+}

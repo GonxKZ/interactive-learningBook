@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/lista-que-recuerda",
+  "titulo": "Los números de Fibonacci, sin repetir ninguna suma",
+  "archivos": [
+    "lista.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar las sumas",
+      "orden": "python3 lista.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 89"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,110 @@
+{
+  "id": "paquetes-y-lambdas/indice",
+  "huella": "e6e7da9e3eeb3fefea12d19a6d71a21f822182bafc743a37b409081ce0fbc71a",
+  "huellas": {
+    "manifiesto": "176d205b9a73f2ebd2c072c2ac12de3cd487459cc9ff29d047889b12d84e8bd4",
+    "archivos": [
+      {
+        "nombre": "ultimo.cpp",
+        "huella": "ed09a0aea12fafaa21c0e43c58ecc05d8c96d3c8389354c060682419084c1bce"
+      },
+      {
+        "nombre": "en-la-firma.cpp",
+        "huella": "1d270f01fb7884d514ea3dcc3409332b9e863d25814e5e8c1f78e804bb6572c1"
+      },
+      {
+        "nombre": "antes.cpp",
+        "huella": "b071b590a3c5ffe16426a9a6124ad4d6626919a7e5dccca17f8a8f623c5d359f"
+      },
+      {
+        "nombre": "fuera.cpp",
+        "huella": "18119b72b9492dd2539ec1f5d4b11b2e310f84b3629cd11b67ec2b9b756a4724"
+      },
+      {
+        "nombre": "variable.cpp",
+        "huella": "6787507c311c6981573d0aec8282fae83943e41df7d0b77e5ceda6748aebf87e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:17:22.273Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ultimo",
+      "orden": "g++ -std=c++26 -Wall -Wextra ultimo.cpp -o ultimo && ./ultimo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola x\n",
+      "errores": ""
+    },
+    {
+      "id": "ultimo-clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra ultimo.cpp -o ultimo && ./ultimo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola x\n",
+      "errores": ""
+    },
+    {
+      "id": "en-la-firma",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c en-la-firma.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "en-la-firma.cpp: In instantiation of ‘Ts ...[(sizeof... (Ts) - 1)] ultimo(Ts ...) [with Ts = {double, int}]’:\nen-la-firma.cpp:2:6: sorry, unimplemented: mangling type pack index\n    2 | auto ultimo(Ts... n) -> Ts...[sizeof...(Ts) - 1] {\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "en-la-firma-clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c en-la-firma.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++23 -Wall -Wextra antes.cpp -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    },
+    {
+      "id": "fuera",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c fuera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuera.cpp: In instantiation of ‘int quinto(Ts ...) [with Ts = {int, int, int}]’:\nfuera.cpp:4:27:   required from here\n    4 | int main() { return quinto(1, 2, 3); }\n      |                     ~~~~~~^~~~~~~~~\nfuera.cpp:2:36: error: pack index is out of range\n    2 | int quinto(Ts... n) { return n...[5]; }\n      |                                    ^\n"
+    },
+    {
+      "id": "fuera-clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c fuera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuera.cpp:2:30: error: invalid index 5 for pack 'n' of size 3\n    2 | int quinto(Ts... n) { return n...[5]; }\n      |                              ^\nfuera.cpp:4:21: note: in instantiation of function template specialization 'quinto<int, int, int>' requested here\n    4 | int main() { return quinto(1, 2, 3); }\n      |                     ^\n1 error generated.\n"
+    },
+    {
+      "id": "variable",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c variable.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "variable.cpp:2:45: error: array size is not a constant expression\n    2 | int elegir(int cual, Ts... n) { return n...[cual]; }\n      |                                             ^~~~\nvariable.cpp:2:45: note: function parameter 'cual' with unknown value cannot be used in a constant expression\nvariable.cpp:2:16: note: declared here\n    2 | int elegir(int cual, Ts... n) { return n...[cual]; }\n      |                ^\n1 error generated.\n"
+    },
+    {
+      "id": "variable-gcc",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c variable.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "variable.cpp: In function ‘int elegir(int, Ts ...)’:\nvariable.cpp:2:45: error: ‘cual’ is not a constant expression [-Wtemplate-body]\n    2 | int elegir(int cual, Ts... n) { return n...[cual]; }\n      |                                             ^~~~\nvariable.cpp: In instantiation of ‘int elegir(int, Ts ...) [with Ts = {int, int, int}]’:\nvariable.cpp:4:27:   required from here\n    4 | int main() { return elegir(1, 10, 20, 30); }\n      |                     ~~~~~~^~~~~~~~~~~~~~~\nvariable.cpp:2:49: error: pack index is not an integral constant\n    2 | int elegir(int cual, Ts... n) { return n...[cual]; }\n      |                                                 ^\n"
+    }
+  ]
+}

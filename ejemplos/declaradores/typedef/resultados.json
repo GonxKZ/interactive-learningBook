@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/typedef",
+  "huella": "765c8aa38ca29fb392c646fc6e318fd07b6e94ad8c7416d3048e0a24058a2032",
+  "huellas": {
+    "manifiesto": "2140d4b98a2854c77ba5b2ec1af63baba207b26301f5b9ce658c7ea8a947f0a7",
+    "archivos": [
+      {
+        "nombre": "typedef.cpp",
+        "huella": "eb5eb1fadeb48915a777281d78bca3e1168be24f24c1953e29c4c7613a77a4a6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:33:39.375Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c typedef.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c typedef.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

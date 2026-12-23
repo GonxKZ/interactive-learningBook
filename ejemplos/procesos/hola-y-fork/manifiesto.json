@@ -1,0 +1,38 @@
+{
+  "id": "procesos/hola-y-fork",
+  "titulo": "Un printf, un fork y dos salidas",
+  "archivos": ["hola.c", "vaciar.c"],
+  "pasos": [
+    {
+      "id": "terminal",
+      "titulo": "En una terminal",
+      "orden": "gcc -std=gnu23 -Wall -Wextra hola.c -o hola && script -qec ./hola /dev/null | tr -d '\\r'",
+      "espera": { "clase": "exito", "salida": { "patron": "^hola\\n$(?![\\s\\S])" } }
+    },
+    {
+      "id": "archivo",
+      "titulo": "A un archivo",
+      "orden": "./hola > salida.txt; cat salida.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "hola\nhola" } }
+    },
+    {
+      "id": "traza-terminal",
+      "titulo": "Lo que pide al núcleo con la salida en una terminal",
+      "orden": "script -qec 'strace -f -q -q -o traza.txt -e signal=none -e trace=write,clone ./hola' /dev/null > salida.txt; cat traza.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "SIGCHLD" } }
+    },
+    {
+      "id": "traza-archivo",
+      "titulo": "Lo que pide al núcleo con la salida en un archivo",
+      "orden": "strace -f -q -q -o traza.txt -e signal=none -e trace=write,clone ./hola > salida.txt; cat traza.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "SIGCHLD" } }
+    },
+    {
+      "id": "vaciar",
+      "titulo": "Vaciando el búfer antes de fork",
+      "orden": "gcc -std=gnu23 -Wall -Wextra vaciar.c -o vaciar && ./vaciar > salida.txt; cat salida.txt",
+      "espera": { "clase": "exito", "salida": { "patron": "^hola\\n$(?![\\s\\S])" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,33 @@
+{
+  "id": "raii/disco-lleno",
+  "titulo": "Escribir en un disco sin sitio",
+  "archivos": [
+    "lleno.cpp",
+    "registro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con y sin preguntar",
+      "orden": "g++ -std=c++23 -Wall -Wextra lleno.cpp -o lleno && ./lleno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "/dev/full: No space left on device"
+        }
+      }
+    },
+    {
+      "id": "registro",
+      "titulo": "Cerrar a tiempo",
+      "orden": "g++ -std=c++23 -Wall -Wextra registro.cpp -o registro && ./registro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno cerrado a tiempo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

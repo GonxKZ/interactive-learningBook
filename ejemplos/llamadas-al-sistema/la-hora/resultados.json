@@ -1,8 +1,8 @@
 {
   "id": "llamadas-al-sistema/la-hora",
-  "huella": "4fa142d94da2b63f8c2174741207ea65d469b3fdb89a751c808cdb0f5cdca525",
+  "huella": "6e814b6ea166bec48da258711de767da17ff63e010fc84aa0d817e643297d3c8",
   "huellas": {
-    "manifiesto": "b98e8b924e5d718de58e0ac767fdc72794ab9116a95f409958f07de6b6b29994",
+    "manifiesto": "771ed56f72cb1350c2f27533640edddf75706f53a6c8f8b5cbb160c828221956",
     "archivos": [
       {
         "nombre": "hora.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:16:51.783Z",
+  "ejecutado": "2026-12-22T06:58:57.980Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -32,6 +32,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "[vdso]\n\tlinux-vdso.so.1 (‹A›)\n\tlibc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (‹B›)\n\t/lib64/ld-linux-x86-64.so.2 (‹A+0x2000›)\n",
+      "errores": ""
+    },
+    {
+      "id": "funciones",
+      "orden": "grep -a -o '__vdso_[a-z_]*' /usr/lib/modules/$(uname -r)/vdso/vdso64.so | sort -u",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "__vdso_clock_getres\n__vdso_clock_gettime\n__vdso_getcpu\n__vdso_getrandom\n__vdso_gettimeofday\n__vdso_sgx_enter_enclave\n__vdso_time\n",
       "errores": ""
     }
   ]

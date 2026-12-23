@@ -1,0 +1,65 @@
+{
+  "id": "rasgos-en-rust/errores",
+  "huella": "d55219aaa743363f2a17dc99cfb0489c5b035e2179c28ad4c5537b36161622ff",
+  "huellas": {
+    "manifiesto": "52e4536f33ad2b775611ca81de8fa4dc8b6a9ed16cec38bb2cf53de48c2b76f1",
+    "archivos": [
+      {
+        "nombre": "leer.rs",
+        "huella": "2646f92344bef3ea11b90a112cbb4cc35e0051d66dfc2f36f2786a8579fc9c50"
+      },
+      {
+        "nombre": "sin-from.rs",
+        "huella": "37dff4c2692e134b7832cb7868125425fa17b96158815903a72a87614b383f65"
+      },
+      {
+        "nombre": "caja.rs",
+        "huella": "c92f7ebde9010ae79e5eabb05765f0f4c6fe4ba63e5884564bf51e5f90c261cf"
+      },
+      {
+        "nombre": "preguntar.rs",
+        "huella": "4dc61d9ef3cc7421bc1d7f7453216a8470dd55ab96391989c3c93ad3e0754483"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:11:30.103Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "leer",
+      "orden": "rustc --edition 2024 leer.rs && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\nno es un número: invalid digit found in string\nun 70 se pasa de 10\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-from",
+      "orden": "rustc --edition 2024 sin-from.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `?` couldn't convert the error to `ErrorDeNota`\n --> sin-from.rs:5:36\n  |\n4 | fn leer(texto: &str) -> Result<u32, ErrorDeNota> {\n  |                         ------------------------ expected `ErrorDeNota` because of this\n5 |     let nota = texto.parse::<u32>()?;\n  |                      --------------^ the trait `From<ParseIntError>` is not implemented for `ErrorDeNota`\n  |                      |\n  |                      this can't be annotated with `?` because it has type `Result<_, ParseIntError>`\n  |\nnote: `ErrorDeNota` needs to implement `From<ParseIntError>`\n --> sin-from.rs:2:1\n  |\n2 | struct ErrorDeNota;\n  | ^^^^^^^^^^^^^^^^^^\n  = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    },
+    {
+      "id": "caja",
+      "orden": "rustc --edition 2024 caja.rs && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 bytes\nbien.txt: Ok(7)\nmal.txt: Err(ParseIntError { kind: InvalidDigit })\nno-existe.txt: Err(Os { code: 2, kind: NotFound, message: \"No such file or directory\" })\n",
+      "errores": ""
+    },
+    {
+      "id": "preguntar",
+      "orden": "rustc --edition 2024 preguntar.rs && ./preguntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mal.txt: el número está mal, InvalidDigit\nno-existe.txt: es cosa del archivo\n",
+      "errores": ""
+    }
+  ]
+}

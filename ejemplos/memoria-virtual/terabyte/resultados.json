@@ -1,0 +1,29 @@
+{
+  "id": "memoria-virtual/terabyte",
+  "huella": "5bc3cc23c09332e6e1568b94dbd4c926ec8583f8e1b6dab10a5fe3f23447a486",
+  "huellas": {
+    "manifiesto": "cafd493747d0a7ce045cc77f6894f7c781786a0e43b18508ebe7f982f79967ef",
+    "archivos": [
+      {
+        "nombre": "terabyte.c",
+        "huella": "af8451381e6d7c32487e1ac43c22cf1501a3ae909452e9706afe823a9c92ba3d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:57.156Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra terabyte.c -o terabyte && ./terabyte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "direcciones nuevas: 1073741824 KiB\nRAM nueva: 8 KiB\ndisco nuevo: 0 KiB\n",
+      "errores": ""
+    }
+  ]
+}

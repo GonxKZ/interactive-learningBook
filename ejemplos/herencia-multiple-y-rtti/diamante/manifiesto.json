@@ -1,0 +1,58 @@
+{
+  "id": "herencia-multiple-y-rtti/diamante",
+  "titulo": "Una celda con dos números",
+  "archivos": [
+    "repetida.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar por los dos lados",
+      "orden": "g++ -std=c++23 -Wall -Wextra repetida.cpp -o repetida && ./repetida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aviso al 2"
+        }
+      }
+    },
+    {
+      "id": "ambiguo",
+      "titulo": "Pedir el id a secas",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DA_SECAS -c repetida.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -DA_SECAS -c repetida.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "multiple base-class subobjects"
+      }
+    },
+    {
+      "id": "con-nombre",
+      "titulo": "Decir cuál",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_NOMBRE -c repetida.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "volcado",
+      "titulo": "Cómo queda una Celda",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c repetida.cpp && sed -n '/^Class Celda/,/^$/p' repetida.cpp.*.class | grep -vE 'vptr|primary-for' | sed -E 's/ [(]0x[^)]*[)]//; s/ nearly-empty//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Numerado 24"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

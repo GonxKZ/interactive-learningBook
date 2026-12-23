@@ -1,0 +1,29 @@
+{
+  "id": "archivos-en-memoria/dos-procesos",
+  "huella": "6ea3edd688d6163c792fcc5d731f638c8a3a10e4f25137d3c8eec0c13c450c15",
+  "huellas": {
+    "manifiesto": "f818058d53df613c8261d4af23bf579df785243841a764d41131a180a84faaa5",
+    "archivos": [
+      {
+        "nombre": "contar.c",
+        "huella": "0187a10598a933fc144713611737cd8e2ffe28322d1099e7b2d89b6134dd8d4f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:10:00.796Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra contar.c -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suya = 1, *comun = 2\n",
+      "errores": ""
+    }
+  ]
+}

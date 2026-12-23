@@ -1,0 +1,29 @@
+{
+  "id": "punteros-y-arrays/cuenta-strlen",
+  "huella": "3e0eeb6f4e4caa83b318009774017f7b1b033bb1f4b82955634bbb18db74d67c",
+  "huellas": {
+    "manifiesto": "38d706efbeb5c0b71bfa93af39b53e4e7797a95be3cfa69676e78bf1ffb93d29",
+    "archivos": [
+      {
+        "nombre": "cuenta.c",
+        "huella": "b6e0e00f4f52b2f0d2a373f81a0dcd85a46d873b663408ca723ae0380b17bf27"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:47.861Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra cuenta.c -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llamando en cada vuelta: 1002001 bytes mirados\nllamando una vez:        1001 bytes mirados\n",
+      "errores": ""
+    }
+  ]
+}

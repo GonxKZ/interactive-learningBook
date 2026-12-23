@@ -1,0 +1,14 @@
+{
+  "id": "memoria-virtual/base-y-limite",
+  "titulo": "Una traducción con base y límite que no se deja engañar",
+  "archivos": ["base.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra base.c -o base && ./base",
+      "espera": { "clase": "exito", "salida": { "contiene": "4294967294, 4 bytes: no" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "procesos/misma-posicion",
+  "titulo": "Padre e hijo leen del mismo archivo abierto",
+  "archivos": ["letras.txt", "compartida.c", "por-separado.c"],
+  "pasos": [
+    {
+      "id": "compartida",
+      "titulo": "Abierto antes de fork",
+      "orden": "gcc -std=gnu23 -Wall -Wextra compartida.c -o compartida && ./compartida",
+      "espera": { "clase": "exito", "salida": { "contiene": "padre: def" } }
+    },
+    {
+      "id": "por-separado",
+      "titulo": "Abierto después, una vez cada uno",
+      "orden": "gcc -std=gnu23 -Wall -Wextra por-separado.c -o por-separado && ./por-separado",
+      "espera": { "clase": "exito", "salida": { "contiene": "padre: abc" } }
+    }
+  ],
+  "determinista": true
+}

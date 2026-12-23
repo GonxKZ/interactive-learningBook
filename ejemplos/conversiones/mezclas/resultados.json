@@ -1,0 +1,42 @@
+{
+  "id": "conversiones/mezclas",
+  "huella": "dcdfa37e50bd9e06318c1d05d285b7de3fb133fc7ddb27df52e536a2dac1ba8e",
+  "huellas": {
+    "manifiesto": "f256a97920b483baa5a26fa3a1618a69a704b1c7ae0e5a77119854b15d4c23de",
+    "archivos": [
+      {
+        "nombre": "tipo.hpp",
+        "huella": "1a1e00443b3786d911186e39908f710c0acba8d1a3d6a4fdf3d434a46ba5169d"
+      },
+      {
+        "nombre": "mezclas.cpp",
+        "huella": "abc160c8deb02d5f68bc918a148ac30253e02541358f0774956960f908c1e452"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:53:08.390Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -w mezclas.cpp -o mezclas && ./mezclas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "i + u             unsigned       4294967295\nl + u             long           -1\nl + ul            unsigned long  18446744073709551615\ngrande + f        float          16777216\ngrande + 0.0      double         16777217\ntrue ? 'a' : 0    int            97\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -w mezclas.cpp -o mezclas && ./mezclas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "i + u             unsigned       4294967295\nl + u             long           -1\nl + ul            unsigned long  18446744073709551615\ngrande + f        float          16777216\ngrande + 0.0      double         16777217\ntrue ? 'a' : 0    int            97\n",
+      "errores": ""
+    }
+  ]
+}

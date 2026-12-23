@@ -1,0 +1,65 @@
+{
+  "id": "trabajos-del-fotograma/cerrojos",
+  "huella": "410a4cd6b9fc179367e6b3c0953bb1cdd77247812d683b7490ec42ffb4bc90f7",
+  "huellas": {
+    "manifiesto": "6f7ded4dad9dfaa1cd636569af7c7b13533e7949db40ff7bcab5b1caa922af01",
+    "archivos": [
+      {
+        "nombre": "turnos.hpp",
+        "huella": "fdb55298782f4612dc2982f68c8a1b4d5c9db7214cbe03a69587f2ed443d9263"
+      },
+      {
+        "nombre": "cambia.S",
+        "huella": "8ff5056cbe98130db5e69660080ccb359a5e85a0cc59882ff9dac5db72984f7f"
+      },
+      {
+        "nombre": "cerrojos.cpp",
+        "huella": "f1401c0f9146f8959990701d2a645d3eabb70b4a17b6359f5795f247e432195d"
+      },
+      {
+        "nombre": "local.cpp",
+        "huella": "e45388ef6e4c67a409b063d1b2faf03863514d39f078b99f8f2bf729eac2c52f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:36:33.448Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "normal",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cerrojos.cpp cambia.S -o cerrojos && ./cerrojos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el mismo hilo\n  uno lo coge: bien\n  dos lo coge: Resource deadlock avoided\nel trabajo uno sigue en otro hilo\n  uno lo suelta: Operation not permitted\n",
+      "errores": ""
+    },
+    {
+      "id": "recursivo",
+      "orden": "./cerrojos recursivo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el mismo hilo\n  uno lo coge: bien\n  dos lo coge: bien\n  hay 2 dentro\nel trabajo uno sigue en otro hilo\n  uno lo suelta: Operation not permitted\n",
+      "errores": ""
+    },
+    {
+      "id": "local",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror local.cpp cambia.S -o local && ./local",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza en el hilo 1 y cree que sigue en el 1\n",
+      "errores": ""
+    },
+    {
+      "id": "noipa",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -DNOIPA local.cpp cambia.S -o local && ./local",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza en el hilo 1 y cree que sigue en el 2\n",
+      "errores": ""
+    }
+  ]
+}

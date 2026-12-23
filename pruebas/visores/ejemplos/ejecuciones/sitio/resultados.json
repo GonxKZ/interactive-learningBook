@@ -1,0 +1,18 @@
+{
+  "id": "ejecuciones/sitio",
+  "huella": "02e0498953e25ff3afdf51dd46844702bad69c662500462546672603fe467185",
+  "ejecutado": "2026-12-21T22:59:57.131Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 sitio.c -o sitio && ./sitio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el mismo sitio\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "registros-del-hardware/cpp",
+  "titulo": "Lo que C++ desaconseja hacer con volatile",
+  "archivos": [
+    "avisos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp17",
+      "titulo": "GCC en modo C++17",
+      "orden": "g++ -std=c++17 -Wall -Wextra -c avisos.cpp && echo 'sin avisos'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin avisos"
+        }
+      }
+    },
+    {
+      "id": "cpp20",
+      "titulo": "GCC en modo C++20",
+      "orden": "g++ -std=c++20 -Wall -Wextra -c avisos.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wvolatile]"
+      }
+    },
+    {
+      "id": "cpp23",
+      "titulo": "Clang en modo C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c avisos.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wdeprecated-volatile]"
+      }
+    }
+  ],
+  "determinista": true
+}

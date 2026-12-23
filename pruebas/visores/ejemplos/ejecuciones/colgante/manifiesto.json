@@ -1,0 +1,24 @@
+{
+  "id": "ejecuciones/colgante",
+  "titulo": "Una copia del puntero sobrevive al bloque",
+  "archivos": ["colgante.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 colgante.c -o colgante && ./colgante",
+      "espera": { "clase": "exito", "salida": { "contiene": "apunta a un bloque liberado" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -Wall -Wextra -g -O0 colgante.c -o colgante",
+    "programa": "./colgante",
+    "comentarios": [
+      { "en": "struct cuenta *copia = cuenta;", "texto": "Dos punteros, un solo bloque." },
+      { "en": "free(cuenta);", "texto": "Liberar el bloque no cambia lo que guardan los punteros." },
+      { "en": "cuenta = NULL;", "texto": "cuenta ya no apunta al bloque; copia, sí, y el bloque ya no es del programa." }
+    ]
+  }
+}

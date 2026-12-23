@@ -1,0 +1,21 @@
+{
+  "id": "traducir-direcciones/cuenta-tablas",
+  "titulo": "Cuántas tablas de páginas hacen falta para llegar a la memoria de un proceso",
+  "archivos": [
+    "cuenta.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar con las direcciones sin sortear",
+      "orden": "gcc -std=c23 -Wall -Wextra cuenta.c -o cuenta && setarch -R ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "VmPTE"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

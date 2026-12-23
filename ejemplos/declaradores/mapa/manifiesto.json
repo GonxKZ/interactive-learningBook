@@ -1,0 +1,51 @@
+{
+  "id": "declaradores/mapa",
+  "titulo": "Un array de arrays y quien lo recibe",
+  "determinista": true,
+  "archivos": [
+    "mapa.cpp",
+    "doble.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pintar",
+      "titulo": "Un puntero a una fila, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24 12 4"
+        }
+      }
+    },
+    {
+      "id": "pintar-clang",
+      "titulo": "Un puntero a una fila, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24 12 4"
+        }
+      }
+    },
+    {
+      "id": "doble",
+      "titulo": "Un puntero a puntero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c doble.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot convert ‘int (*)[3]’ to ‘int**’"
+      }
+    },
+    {
+      "id": "doble-clang",
+      "titulo": "Un puntero a puntero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c doble.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function"
+      }
+    }
+  ]
+}

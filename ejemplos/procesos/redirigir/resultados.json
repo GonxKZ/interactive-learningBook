@@ -1,0 +1,54 @@
+{
+  "id": "procesos/redirigir",
+  "huella": "b3bad034ca02b70dbee501f822a270dc9432eaf661c75c3d8db2e672d45e02a6",
+  "huellas": {
+    "manifiesto": "0fdcb182df5c67e76324d04fdd01f7ce86be5cb9d13e23b1230304cd144f50c9",
+    "archivos": [
+      {
+        "nombre": "redirige.c",
+        "huella": "62d289fb31022c5dab548ab3210a1757585cbba301bbf7a9c1babd65c9fce728"
+      },
+      {
+        "nombre": "mira.sh",
+        "huella": "95f6eb8c33cc43a35b9a55ff866a9497e0ef3009815c556eeae2268adabaa845"
+      },
+      {
+        "nombre": "ordena.sh",
+        "huella": "5d088bb517d4fe360287a52a7bfcf100dcfb67165016abe4f970a3632b58660f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:14:21.157Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra redirige.c -o redirige && ./redirige && cat lista.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    },
+    {
+      "id": "interprete",
+      "orden": "bash mira.sh 'ls > b.txt; true'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bash (proceso 6)\n    clone(…, SIGCHLD, child_tidptr=‹A›) = 7\n    wait4(-1, [{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 7\nsu hijo (proceso 7)\n    openat(AT_FDCWD, \"b.txt\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3\n    dup2(3, 1)                              = 1\n    close(3)                                = 0\n    execve(\"/usr/bin/ls\", [\"ls\"], ‹B› /* 11 vars */) = 0\n",
+      "errores": ""
+    },
+    {
+      "id": "ordena",
+      "orden": "bash ordena.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 notas.txt\n",
+      "errores": ""
+    }
+  ]
+}

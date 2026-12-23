@@ -1,0 +1,29 @@
+{
+  "id": "memoria-virtual/mapa",
+  "huella": "fc4da8be5deb8b9f16078bfe1e1131a9740c6fbf24a23aebac6183ebd1f58f65",
+  "huellas": {
+    "manifiesto": "40c0ecce81cf95199227267fb8b17670c47b3e09f796c6aa6c9f6032774e4fc6",
+    "archivos": [
+      {
+        "nombre": "mapa.c",
+        "huella": "bc4898b10ca8026cc5a41df292d28bf14efe462ac236e847acf802e288c1f9b3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:39.368Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra mapa.c -o mapa && setarch -R ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main       555555555306\nconstante  555555556004\ncon_valor  555555558010\nsin_valor  555555558018\n*pedido    555555559010\nprintf     7ffff7c64080\nlocal      7fffffffeb0c\n\n555555554000-555555555000          r--p  mapa\n555555555000-555555556000          r-xp  mapa\n555555556000-555555557000          r--p  mapa\n555555557000-555555558000          r--p  mapa\n555555558000-555555559000          rw-p  mapa\n555555559000-55555557a000          rw-p  [heap]\n7ffff7c00000-7ffff7c28000          r--p  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7c28000-7ffff7dc0000          r-xp  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7dc0000-7ffff7e0e000          r--p  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e0e000-7ffff7e12000          r--p  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e12000-7ffff7e14000          rw-p  /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7e14000-7ffff7e21000          rw-p  \n7ffff7f9a000-7ffff7f9d000          rw-p  \n7ffff7fb6000-7ffff7fb8000          rw-p  \n7ffff7fb8000-7ffff7fbc000          r--p  [vvar]\n7ffff7fbc000-7ffff7fbe000          r--p  [vvar_vclock]\n7ffff7fbe000-7ffff7fc0000          r-xp  [vdso]\n7ffff7fc0000-7ffff7fc1000          r--p  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7fc1000-7ffff7ff0000          r-xp  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ff0000-7ffff7ffb000          r--p  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffb000-7ffff7ffd000          r--p  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffd000-7ffff7ffe000          rw-p  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\n7ffff7ffe000-7ffff7fff000          rw-p  \n7ffffffde000-7ffffffff000          rw-p  [stack]\nffffffffff600000-ffffffffff601000  --xp  [vsyscall]\n",
+      "errores": ""
+    }
+  ]
+}

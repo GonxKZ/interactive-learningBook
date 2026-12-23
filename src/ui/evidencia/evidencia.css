@@ -483,10 +483,14 @@
   }
 
   .evidencia-pie li + li,
-  .evidencia-pie ul + p {
+  .evidencia-pie ul + p,
+  .evidencia-pie p + p {
     margin-block-start: var(--e1);
   }
 
+  .junto {
+    white-space: nowrap;
+  }
   /* Una orden se parte entre argumentos, nunca dentro de uno, salvo que no quepa entero. */
   .argumento {
     display: inline-block;
@@ -534,6 +538,8 @@
 
   .salida-marco {
     min-block-size: 2.75rem;
+    /* Lo que mide de ancho decide si una tabla cabe. */
+    container-type: inline-size;
   }
 
   .salida-nada {
@@ -567,7 +573,6 @@
     margin: 0;
     padding: var(--e2) var(--margen-codigo);
     font-family: var(--letra-codigo);
-    font-size: var(--cuerpo-nota);
     line-height: var(--interlinea-interfaz);
     font-variant-ligatures: none;
     font-feature-settings: 'calt' 0;
@@ -577,24 +582,180 @@
   }
 
   /*
-   * Lo que es prosa (titulares, notas, contexto) se parte al ancho de la columna, y lo que pasa a la
-   * línea de abajo queda dos columnas más adentro que el texto de la primera, sea cual sea su sangría.
-   * El código citado, sus marcas y lo que va en columnas no se parten nunca: perderían la columna a la
-   * que señalan. Las rayas de adorno se cortan.
+   * Una tabla tiene que caber sin partir ninguna fila. Primero se encogen los blancos que son comunes a todas. Si no
+   * basta, baja la letra, hasta 11 px. Y si tampoco, la hoja se dobla detrás de la última columna que cabe entera y
+   * la letra vuelve a su tamaño, que encogerla ya no servía de nada.
+   *
+   * Sale todo de lo que mide la caja: `--letras` es el ancho de la tabla ya junta y `--sobran`, los blancos que se
+   * han podido quitar. Lo de `* 9999` hace de «si»: da algo enorme cuando la resta es positiva, y nada cuando no.
+   */
+  .salida-texto,
+  .hoja-suelta-texto {
+    /* Lo que avanza una letra de esta familia, en emes. */
+    --avance: 0.5;
+    --letra-minima: 0.6875rem;
+    --hay: calc(100cqi - 2 * var(--margen-codigo));
+    --justa: calc((var(--hay) - 1px) / (var(--letras, 1) * var(--avance)));
+    --holgura: calc(var(--hay) - var(--letras, 1) * 1ch);
+  }
+
+  .salida-texto {
+    --llega: calc(var(--hay) - 2rem);
+    font-size: min(
+      var(--cuerpo-de-salida, var(--cuerpo-nota)),
+      max(var(--justa), (var(--letra-minima) - var(--justa)) * 9999)
+    );
+  }
+
+  /*
+   * Lo que es prosa (titulares, notas, contexto) se parte al ancho de la columna, y lo que pasa a la línea de abajo
+   * queda dos columnas más adentro que el texto de la primera, sea cual sea su sangría, sin comerse la hoja. El código
+   * citado y sus marcas no se parten: perderían la columna a la que señalan. Las rayas de adorno se cortan.
    */
   .sl {
     --sangria: 0;
+    --cuelga: min(calc((var(--sangria) + 2) * 1ch), 40cqi);
     display: block;
     min-block-size: 1lh;
-    padding-inline-start: calc((var(--sangria) + 2) * 1ch);
-    text-indent: calc((var(--sangria) + 2) * -1ch);
+    padding-inline-start: var(--cuelga);
+    text-indent: calc(-1 * var(--cuelga));
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
+  .sl-blanco {
+    --s: 0;
+    display: inline-block;
+    inline-size: calc(
+      var(--f) * 1ch + clamp(0px, var(--holgura) * var(--s) / var(--sobran, 1), var(--s) * 1ch)
+    );
+    block-size: 1lh;
+    vertical-align: bottom;
+    overflow: clip;
+    font-style: normal;
+    text-indent: 0;
+    white-space: pre;
+  }
+
+  .sl[data-fila] {
+    position: relative;
+    padding-inline-start: 0;
+    text-indent: 0;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: clip;
+  }
+
+  /*
+   * El doblez: el dorso de la parte de la hoja que no cabe, vuelto sobre ella, con su sombra. Va fila a fila para que
+   * la tabla pueda seguir en la página siguiente. Cuando la tabla cabe se queda sin ancho, en el borde de la fila.
+   * De ahí no puede pasar: aunque la fila recorte lo que se sale, el libro lo cuenta para saber cuántas páginas tiene.
+   */
+  .salida-texto .sl[data-fila]::after,
+  .sl-doblez {
+    --asoma: 0rem;
+    --aqui: min(100%, max(var(--dobla), (var(--holgura) + 0.5px) * 9999) - var(--asoma));
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--aqui) 0;
+  }
+
+  .salida-texto .sl[data-fila]::after {
+    /* De noche, lo que se levanta de la página coge más luz que ella. */
+    --dorso: light-dark(
+      color-mix(in oklab, var(--fondo) 93%, var(--sombra-de-papel)),
+      color-mix(in oklab, var(--papel-elevado) 88%, var(--tinta))
+    );
+    --sombra-de-papel: light-dark(oklch(35% 0.03 80), oklch(8% 0.01 80));
+    content: '';
+    /* La sombra cae sobre lo que se lee, delante del borde. */
+    --asoma: 0.5rem;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--sombra-de-papel) 26%, transparent) 0.5rem,
+      color-mix(in oklab, var(--dorso) 70%, var(--papel-elevado)) 0.5rem,
+      var(--dorso) 1.1rem,
+      var(--dorso) calc(100% - 0.6rem),
+      color-mix(in oklab, var(--dorso) 82%, var(--sombra-de-papel))
+    );
+    cursor: pointer;
+    transition: inset-inline-start 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  .salida-texto:is(:hover, :has(.sl-doblez:focus-visible)) .sl[data-fila]::after {
+    --asoma: 0.25rem;
+  }
+
+  /* El botón de verdad está en las dos primeras filas; el resto del doblez también abre la hoja (desplegar.ts). */
+  .sl[data-fila]:has(> .sl-doblez) {
+    z-index: 1;
+    break-after: avoid;
+  }
+
+  .sl-doblez {
+    z-index: 1;
+    block-size: 2lh;
+    padding: 0;
+    border: 0;
+    background: none;
+    /* Con la letra de los botones, el ancho de una columna sería otro. */
+    font: inherit;
+    color: var(--acento);
+    cursor: pointer;
+  }
+
+  /* Dos puntas de flecha hacia fuera y, si el doblez es ancho, lo que se hace con él. */
+  .sl-doblez {
+    display: flex;
+    flex-flow: row-reverse wrap;
+    align-content: flex-start;
+    justify-content: flex-start;
+    column-gap: 0.5rem;
+    /* En el doblez más estrecho, de 2 rem, la flecha cabe justa. Si no hay doblez, los márgenes se quedan en nada. */
+    --suyo: calc(100% - var(--aqui));
+    padding-inline: clamp(0rem, var(--suyo) - 1.5rem, 0.9rem) clamp(0rem, var(--suyo) - 1.5rem, 0.5rem);
+    overflow: hidden;
+    text-indent: 0;
+  }
+
+  .sl-doblez::before,
+  .sl-doblez::after {
+    block-size: 2lh;
+  }
+
+  .sl-doblez::before {
+    content: '';
+    flex: none;
+    inline-size: 1rem;
+    background: currentColor;
+    clip-path: polygon(
+      0 50%,
+      0.35rem calc(50% - 0.35rem),
+      0.35rem calc(50% - 0.12rem),
+      0.65rem calc(50% - 0.12rem),
+      0.65rem calc(50% - 0.35rem),
+      1rem 50%,
+      0.65rem calc(50% + 0.35rem),
+      0.65rem calc(50% + 0.12rem),
+      0.35rem calc(50% + 0.12rem),
+      0.35rem calc(50% + 0.35rem)
+    );
+  }
+
+  .sl-doblez::after {
+    content: 'Desplegar' / '';
+    font: var(--cuerpo-nota) / 2lh var(--letra-interfaz);
+    white-space: nowrap;
+  }
+
+  .sl-doblez:focus-visible {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: -3px;
+  }
+
   .sl[data-clase='extracto'],
-  .sl[data-clase='marca'],
-  .sl[data-columnas] {
+  .sl[data-clase='marca'] {
     inline-size: max-content;
     padding-inline-start: 0;
     text-indent: 0;
@@ -664,6 +825,21 @@
     padding: var(--e2) var(--margen-codigo);
     cursor: pointer;
     list-style: none;
+    break-inside: avoid;
+  }
+
+  /*
+   * Siete líneas también van enteras en la página: las tres primeras y las tres últimas no se separan de las de al
+   * lado, no queda por dónde partirlas y Chrome dejaba la última sola en la página siguiente.
+   */
+  .paginas :is(.codigo, .salida):not(:has(:is(.linea, .sl):nth-child(8))) :is(.codigo-marco, .salida-marco) {
+    break-inside: avoid;
+  }
+
+  /* Al pie de una página, el botón se va con lo que abre: si no, se pulsa y parece que no ha salido nada. */
+  .salida-bloque[open] > summary,
+  .salida-resto[open] > summary {
+    break-after: avoid;
   }
 
   .salida-bloque > summary::-webkit-details-marker,
@@ -787,6 +963,174 @@
     color: var(--acento);
   }
 
+  /*
+   * — La hoja suelta: la salida entera, desplegada como un mapa ——————————————
+   * En un teléfono de pie sale tumbada (desplegar.ts). Si ni así cabe, se mueve dentro de su marco, nunca la página.
+   */
+  .hoja-suelta {
+    --margen-codigo: var(--e4);
+    --cuerpo-de-hoja: 0.9375rem;
+    --ancho-maximo: calc(100vw - 2rem);
+    --alto-maximo: calc(100dvh - 2rem);
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    inline-size: min(
+      var(--ancho-maximo),
+      max(
+        20rem,
+        calc((var(--letras) + var(--sobran)) * 0.5 * var(--cuerpo-de-hoja) + 2 * var(--margen-codigo) + 4px)
+      )
+    );
+    max-inline-size: none;
+    max-block-size: var(--alto-maximo);
+    margin: 0;
+    padding: 0;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    box-shadow: var(--sombra-panel);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-interfaz);
+    line-height: var(--interlinea-interfaz);
+    overflow: hidden;
+    text-align: start;
+  }
+
+  .hoja-suelta:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hoja-suelta[data-tumbada] {
+    --ancho-maximo: calc(100dvh - 1.25rem);
+    --alto-maximo: calc(100vw - 1.25rem);
+    rotate: 90deg;
+  }
+
+  .hoja-suelta::backdrop {
+    background: color-mix(in oklch, var(--sombra) 45%, transparent);
+  }
+
+  .hoja-suelta-cabecera {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    gap: var(--e3);
+    padding: var(--e3) var(--margen-codigo) var(--e2);
+  }
+
+  .hoja-suelta-titulo {
+    min-inline-size: 0;
+    font: 600 1.05em / 1.35 var(--letra-prosa);
+    overflow-wrap: anywhere;
+  }
+
+  .hoja-suelta-marco {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    container-type: inline-size;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-block-start: var(--trazo) solid var(--linea);
+    /* Las marcas de haber estado doblada: cada pliegue, un filo de luz y otro de sombra. */
+    background: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--sombra) 9%, transparent),
+        transparent 1.25rem calc(100% - 1.5rem),
+        color-mix(in oklab, var(--sombra) 4%, transparent)
+      )
+      0 0 / calc(100% / 3) 100%;
+  }
+
+  .hoja-suelta-marco:focus-visible {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: -3px;
+  }
+
+  .hoja-suelta-texto {
+    box-sizing: border-box;
+    inline-size: max(100%, calc(var(--letras) * 1ch + 2 * var(--margen-codigo)));
+    margin: 0;
+    padding: var(--e3) var(--margen-codigo) var(--e4);
+    font-family: var(--letra-codigo);
+    font-size: max(var(--letra-minima), min(var(--cuerpo-de-hoja), var(--justa)));
+    line-height: 1.6;
+    font-variant-ligatures: none;
+    font-feature-settings: 'calt' 0;
+    tab-size: 8;
+  }
+
+  .hoja-suelta-texto .sl[data-fila]:hover {
+    background: color-mix(in oklab, var(--acento) 9%, transparent);
+  }
+
+  /* Mientras se abre, lo que se mueve son copias de la hoja partida en paños. */
+  .hoja-suelta[data-abriendose] {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  /* Con `visibility` perdería el foco, que ya está en el botón de doblarla. */
+  .hoja-suelta[data-abriendose] > :not(.panos) {
+    opacity: 0;
+  }
+
+  .panos {
+    position: absolute;
+    inset: 0;
+    perspective: 90rem;
+  }
+
+  .panos,
+  .pano {
+    transform-style: preserve-3d;
+  }
+
+  .pano {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    transform-origin: 0 50%;
+  }
+
+  .pano-cara {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--papel-elevado);
+    box-shadow: var(--sombra-panel);
+  }
+
+  .pano-cara > .pano-hoja {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+
+  .pano-luz {
+    position: absolute;
+    inset: 0;
+    background: var(--sombra);
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hoja-suelta {
+      transition:
+        opacity 140ms,
+        scale 140ms,
+        display 140ms allow-discrete,
+        overlay 140ms allow-discrete;
+    }
+
+    .hoja-suelta:not(:popover-open) {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+
   /* — Al imprimir no hay desplazamiento: lo largo se parte, y lo plegado se abre. ———— */
   @media print {
     .codigo,
@@ -812,11 +1156,25 @@
     }
 
     .sl[data-clase='extracto'],
-    .sl[data-clase='marca'],
-    .sl[data-columnas] {
+    .sl[data-clase='marca'] {
       inline-size: auto;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+    }
+
+    /* En papel no hay nada que tocar: la tabla sale sin doblar, con la letra que haga falta para que quepa. */
+    .salida-texto {
+      font-size: max(5pt, min(var(--cuerpo-de-salida, var(--cuerpo-nota)), var(--justa)));
+    }
+
+    .sl[data-fila] {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .salida-texto .sl[data-fila]::after,
+    .sl-doblez {
+      display: none;
     }
 
     .salida-bloque::details-content,
@@ -830,6 +1188,7 @@
     }
 
     .boton-copiar,
+    .hoja-suelta,
     .lugar-emergente {
       display: none;
     }

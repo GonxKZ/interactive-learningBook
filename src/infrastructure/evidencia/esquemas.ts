@@ -14,6 +14,7 @@ import {
   CAPAS_GENERABLES,
   DETECTORES,
   LENGUAJES_OBSERVABLES,
+  PROFUNDIDADES,
   PROFUNDIDADES_EXPLICADAS,
 } from '#dominio/evidencia/evidencia.ts';
 import type {
@@ -21,6 +22,8 @@ import type {
   Ejecucion,
   ManifiestoDeEjemplo,
   ManifiestoDeRayosX,
+  Medicion,
+  RayosX,
   ResultadoDeEjemplo,
 } from '#dominio/evidencia/evidencia.ts';
 
@@ -145,6 +148,15 @@ export const esquemaDeResultado = z.strictObject({
   huellas: z.exactOptional(huellas),
   ejecutado: z.iso.datetime(),
   herramientas: z.record(z.string(), z.string()),
+  estado: z.exactOptional(
+    z.strictObject({
+      perfil: z.string().nullable(),
+      megahercios: z.int().nullable(),
+      megaherciosPermitidos: z.int().nullable(),
+      turbo: z.boolean().nullable(),
+      carga: z.number().nullable(),
+    }),
+  ),
   pasos: z.array(
     z.strictObject({
       id: algo,
@@ -161,8 +173,8 @@ const dato: z.ZodType<DatoEnMemoria, DatoEnMemoria> = z.strictObject({
   id: algo,
   nombre: z.string(),
   tipo: z.string(),
-  desplazamiento: z.int(),
-  bytes: z.int().min(0),
+  desplazamiento: z.int().nullable(),
+  bytes: z.int().min(0).nullable(),
   valor: z.string(),
   representacion: z.string().nullable(),
   get partes() {
@@ -199,7 +211,7 @@ const instante = z.strictObject({
     z.strictObject({
       id: algo,
       desplazamiento: z.exactOptional(z.int().min(0)),
-      bytes: z.int().min(0),
+      bytes: z.int().min(0).nullable(),
       estado: z.enum(['reservado', 'liberado']),
       contenido: z.array(dato),
     }),
@@ -226,6 +238,34 @@ export const esquemaDeEjecucion = z.strictObject({
   desenlace: z.exactOptional(desenlace),
 });
 
+const punto = z.strictObject({
+  x: z.union([z.number(), algo]),
+  repeticiones: z.tuple([z.number()], z.number()),
+});
+const serie = z.strictObject({ nombre: algo, puntos: z.tuple([punto], punto) });
+
+export const esquemaDeMedicion = z.strictObject({
+  id: idEjemplo,
+  huella: algo,
+  huellas: z.exactOptional(huellas),
+  pregunta: algo,
+  magnitud: algo,
+  unidad: algo,
+  variable: algo,
+  entorno: z.strictObject({
+    procesador: algo,
+    sistema: algo,
+    compilador: algo,
+    opciones: z.string(),
+    aislamiento: algo,
+    megahercios: z.exactOptional(z.number().positive()),
+    cargaInicial: z.number().nonnegative(),
+    fecha: z.iso.date(),
+  }),
+  series: z.tuple([serie], serie),
+  amenazas: textos('di al menos una amenaza'),
+});
+
 const idRayosX = z.custom<IdRayosX>(
   (valor) => typeof valor === 'string' && valor.startsWith('rx-'),
   'unos rayos X se nombran «rx-nombre»',
@@ -244,6 +284,9 @@ const capaGenerada = z.strictObject({
   compilador: z.exactOptional(z.enum(['gcc', 'clang'])),
   arquitectura: z.exactOptional(z.enum(ARQUITECTURAS)),
   opciones: z.exactOptional(algo),
+  fichas: z.exactOptional(
+    z.array(z.string().regex(/^[a-z][\w.]*$/u, 'una ficha se nombra sin el «!», como «tbaa»')).min(1),
+  ),
 });
 
 const lineaExplicada = z.strictObject({
@@ -285,6 +328,32 @@ export const esquemaDeManifiestoDeRayosX = z.strictObject({
   notas: z.exactOptional(z.array(nota)),
 });
 
+const tramo = z.strictObject({
+  linea: z.int().min(1),
+  columna: z.int().min(1),
+  lineaFinal: z.int().min(1),
+  columnaFinal: z.int().min(1),
+});
+
+/** Lo generado. No lleva notas ni capas explicadas: esas se leen del manifiesto cada vez. */
+export const esquemaDeCapas = z.strictObject({
+  id: idRayosX,
+  huella: algo,
+  huellas: z.exactOptional(huellas),
+  generado: algo,
+  herramientas: z.record(z.string(), z.string()),
+  capas: z.array(
+    z.strictObject({
+      id: algo,
+      profundidad: z.enum(PROFUNDIDADES),
+      variante: algo,
+      gramatica: algo,
+      procedencia: z.strictObject({ clase: z.literal('generada'), orden: algo }),
+      lineas: z.array(z.strictObject({ texto: z.string(), origenes: z.array(tramo) })),
+    }),
+  ),
+});
+
 /** Resumen corto de por qué un dato no encaja: «pasos.0.espera.clase: …». */
 export function explicarFallo(error: z.ZodError): string {
   return error.issues
@@ -319,8 +388,22 @@ export function leerResultado(datos: unknown): Lectura<ResultadoDeEjemplo> {
     : { bien: false, motivo: explicarFallo(leido.error) };
 }
 
+export function leerMedidas(datos: unknown): Lectura<Medicion> {
+  const leidas = esquemaDeMedicion.safeParse(datos, enCastellano);
+  return leidas.success
+    ? { bien: true, valor: leidas.data }
+    : { bien: false, motivo: explicarFallo(leidas.error) };
+}
+
 export function leerManifiestoDeRayosX(datos: unknown): Lectura<ManifiestoDeRayosX> {
   const leido = esquemaDeManifiestoDeRayosX.safeParse(datos, enCastellano);
+  return leido.success
+    ? { bien: true, valor: leido.data }
+    : { bien: false, motivo: explicarFallo(leido.error) };
+}
+
+export function leerCapas(datos: unknown): Lectura<RayosX> {
+  const leido = esquemaDeCapas.safeParse(datos, enCastellano);
   return leido.success
     ? { bien: true, valor: leido.data }
     : { bien: false, motivo: explicarFallo(leido.error) };

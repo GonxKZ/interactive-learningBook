@@ -381,12 +381,14 @@ const lugaresDe = (piezas: readonly Pieza[], viva: boolean): readonly Lugar[] =>
 /**
  * La pieza a la que apunta una dirección. Si varias empiezan ahí, como una estructura y su primer campo,
  * es la que tiene el tamaño de lo que dice el tipo del puntero; si no dice nada, la más grande. Si no
- * empieza ninguna, la más pequeña que la contiene. Lo que sigue vivo va antes que un bloque liberado.
+ * empieza ninguna, la más pequeña que la contiene. Lo que sigue vivo va antes que un bloque liberado, y si
+ * en esa dirección ha habido varios bloques y no queda ninguno, es el último que hubo.
  */
 function destinoDe({ a, bytes }: PunteroObservado, lugares: readonly Lugar[]): string | null {
   const contienen = lugares.filter((lugar) => a >= lugar.inicio && a < lugar.inicio + lugar.bytes);
   const vivas = contienen.filter(({ viva }) => viva);
-  const candidatos = vivas.length > 0 ? vivas : contienen;
+  // Los bloques llegan en el orden en que se reservaron.
+  const candidatos = vivas.length > 0 ? vivas : contienen.slice(-1);
   const empiezan = candidatos.filter(({ inicio }) => inicio === a);
   const delTamano = empiezan.find((lugar) => lugar.bytes === bytes);
   if (delTamano !== undefined) return delTamano.id;
@@ -512,7 +514,7 @@ export function componerInstantes(
         id: pieza.id,
         nombre: pieza.nombre,
         tipo: tipoLegible(dato.tipo),
-        desplazamiento: dato.direccion === null ? 0 : dato.direccion - pieza.origen,
+        desplazamiento: dato.direccion === null ? null : dato.direccion - pieza.origen,
         bytes: dato.bytes,
         partes,
       };

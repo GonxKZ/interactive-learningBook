@@ -1,0 +1,88 @@
+{
+  "id": "atencion/fusionar",
+  "titulo": "La misma atención, con la matriz escrita y sin escribirla",
+  "archivos": [
+    "entera.cu",
+    "sencilla.cu",
+    "con-tensor-cores.cu",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "pasos",
+      "titulo": "Los tres pasos por separado, en FP16 y con cuBLAS",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -lcublas -o medir && ./medir pasos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 32768 +2048 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "fusionada",
+      "titulo": "La versión sencilla, sin Tensor Cores",
+      "orden": "./medir fusionada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  65536 +no cabe +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "tensor-cores",
+      "titulo": "Con Tensor Cores, y barajando las hojas",
+      "orden": "./medir tensor-cores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 131072 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "softmax",
+      "titulo": "Lo que tarda de más por la softmax",
+      "orden": "./medir softmax",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^solo las dos multiplicaciones +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "cabezas",
+      "titulo": "1024 posiciones, con más y más cabezas",
+      "orden": "./medir cabezas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +32 +512 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    }
+  ],
+  "determinista": false
+}

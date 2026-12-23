@@ -1,0 +1,30 @@
+{
+  "id": "hilos-en-rust/ej-arreglos",
+  "huella": "658b35271b6fab16205d35ef70746214e50f80d216e7b7231ea773f59faee5d4",
+  "huellas": {
+    "manifiesto": "e2642028aef4bda805fad341ff88c4cd1f2e0396d4aef8fa5e356d1c49fe7df5",
+    "archivos": [
+      {
+        "nombre": "Arreglos.java",
+        "huella": "47b1d4c10e2739781c6307dbd7e05fe5fd12527831deaa6817f033e40f56d6dc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:44:40.018Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "arreglos",
+      "orden": "javac Arreglos.java && java Arreglos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿está entero con volatile? false\n¿y con AtomicInteger? true\n",
+      "errores": ""
+    }
+  ]
+}

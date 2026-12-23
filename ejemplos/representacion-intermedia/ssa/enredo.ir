@@ -1,0 +1,13 @@
+enredo(n)
+entrada:
+  si n, b, a
+a:
+  salta e
+b:
+  si n, c, d
+c:
+  salta d
+d:
+  si n, e, c
+e:
+  salta d

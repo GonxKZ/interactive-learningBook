@@ -1,0 +1,29 @@
+{
+  "id": "structs-por-dentro/campo-nuevo",
+  "huella": "683599332552c2780c00c782b28d85af47209b36ba3dc2309d1b41026d4799f2",
+  "huellas": {
+    "manifiesto": "403f54b65786a09f3bef4c8008489dea17d24833e39beb09b639f80514505c90",
+    "archivos": [
+      {
+        "nombre": "ajustes.c",
+        "huella": "506c9296c40a35bc1efe6697db0c02f737a8f5761c89c9f5f3545e41d6cbaa13"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:04:08.472Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 ajustes.c -o ajustes && ./ajustes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sigue en 24 bytes, con idioma en 4\n",
+      "errores": ""
+    }
+  ]
+}

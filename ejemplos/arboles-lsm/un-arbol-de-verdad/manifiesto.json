@@ -1,0 +1,43 @@
+{
+  "id": "arboles-lsm/un-arbol-de-verdad",
+  "titulo": "El mismo millón de movimientos, por hora y por cuenta",
+  "archivos": [
+    "historia.c"
+  ],
+  "pasos": [
+    {
+      "id": "por-hora",
+      "titulo": "Compilar, y guardar con la hora delante",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra historia.c -lsqlite3 -o historia && ./historia 'hora, cuenta' && stat -c '%s bytes de archivo' historia.db",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clave (hora, cuenta)"
+        }
+      }
+    },
+    {
+      "id": "por-cuenta",
+      "titulo": "Guardar lo mismo con la cuenta delante",
+      "orden": "./historia 'cuenta, hora' && stat -c '%s bytes de archivo' historia.db",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clave (cuenta, hora)"
+        }
+      }
+    },
+    {
+      "id": "buscar",
+      "titulo": "Diez mil búsquedas en el árbol",
+      "orden": "./historia 'cuenta, hora' buscar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "si no están"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

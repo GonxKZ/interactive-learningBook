@@ -7,11 +7,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { informar } from '#herramientas/contenido/informe.ts';
 import { leerContenido } from '#infra/contenido/contenido.ts';
 import type { Lectura } from '#infra/contenido/contenido.ts';
 import { mapaDeDependencias, revisarContenido } from '#infra/contenido/revision.ts';
 import type { Hallazgo, Revision } from '#infra/contenido/revision.ts';
-import { bibliotecaDePrueba } from './biblioteca.ts';
+import { bibliotecaDePrueba, obraDePrueba } from './biblioteca.ts';
 
 const LIMPIO = fileURLToPath(new URL('./limpio/', import.meta.url));
 
@@ -59,6 +60,10 @@ Una obra <F id="r-c32" en="§1" />, una sin lugar <F id="r-c23" /> y una copia <
 <RayosX id="rx-nombre" capa="0" />
 
 <Laboratorio id="lab01" escena="conflictos" />
+
+<Laboratorio id="lab01" escena="tlb/entera" />
+
+<Laboratorio id="lab01" escena="tbl/entera" />
 
 <Instrumento id="ins-texto" escena="lunar" />
 
@@ -126,6 +131,11 @@ async function cambiado(archivo: string, antes: string, despues: string): Promis
 }
 
 const CAMBIOS: Readonly<Record<string, string>> = {
+  'src/domain/laboratorios/lab01/laboratorio.ts': await cambiado(
+    'src/domain/laboratorios/lab01/laboratorio.ts',
+    "mesas: ['cache'],",
+    "mesas: ['cache'],\n  previstas: ['tlb'],",
+  ),
   'contenido/v1/ambito.mdx': AMBITO,
   'contenido/v1/suelto/nota.mdx': 'Un texto fuera de sitio.\n',
   'contenido/v1/de-mas.mdx': '## Uno\n\nNo está en el plan.\n',
@@ -200,7 +210,11 @@ const ESPERADOS = [
     ['ambito/colgantes', 'No existe el ejemplo «ambito/colgantes»'],
     ['<Medicion', 'El ejemplo «ambito/colgante» no tiene medidas'],
     ['capa="0"', '<RayosX> no admite «capa»'],
-    ['conflictos', 'En «lab01» no hay ninguna escena que se llame «conflictos»'],
+    [
+      'conflictos',
+      'En «lab01» no hay ninguna escena que se llame «conflictos». Si es de una mesa prevista, escribe «tlb/conflictos»',
+    ],
+    ['tbl/entera', '«lab01» no tiene ninguna mesa que se llame «tbl»'],
     ['lunar', '«ins-texto» no tiene ninguna escena que se llame «lunar»'],
     ['<Grafica', '<Grafica> no es un componente del libro'],
     ['id="memorias"', 'No existe el capítulo «memorias»'],
@@ -208,7 +222,7 @@ const ESPERADOS = [
     ['n={7}', 'No existe el mito «7»'],
     ['c="opinion"', '<Epi> no admite «opinion» en «c»'],
     ['id="Sombra"', 'El id «Sombra» no sirve como dirección'],
-    ['Repetido.', 'Ya hay un ejercicio «tapar» en la línea 54'],
+    ['Repetido.', 'Ya hay un ejercicio «tapar» en la línea 58'],
     [null, 'Promete mito:6 y no aparece en su texto'],
     [null, 'Promete recurso:r-cpp23 y no aparece en su texto'],
   ]),
@@ -263,8 +277,19 @@ describe('un libro con defectos puestos a propósito', () => {
     expect(deClase('en-espera')).toEqual(
       esperar('contenido/v1/ambito.mdx', [
         ['id="hilo"', 'Todavía no existe el término «hilo»'],
+        ['tlb/entera', 'Todavía no existe la mesa «tlb» de «lab01»'],
         ['id="sin-escribir"', 'Todavía no existe el apartado «crear» de «sin-escribir»'],
       ]).toSorted(),
+    );
+  });
+
+  test('la mesa prevista la harán otros, y para publicar tiene que estar', () => {
+    const elegidos = new Set(['ambito']);
+    expect(informar(revision, { elegidos, publicar: false }).texto).toContain(
+      'laboratorio lab01#tlb · Lo hará el equipo de los laboratorios',
+    );
+    expect(informar(revision, { elegidos, publicar: true }).texto).toContain(
+      'Todavía no existe la mesa «tlb» de «lab01»\n  → Lo hará el equipo de los laboratorios',
     );
   });
 
@@ -312,6 +337,31 @@ describe('el libro limpio', () => {
   test('no tiene ningún hilo suelto', async () => {
     const limpio = await leerContenido(biblioteca, { raiz: LIMPIO });
     expect(revisarContenido(limpio, biblioteca).hallazgos).toEqual([]);
+  });
+
+  test('una obra añadida la tiene que citar alguien, y espera si su capítulo está sin escribir', async () => {
+    const con = async (id: string, ...capitulos: readonly string[]) => {
+      const obra = { ...obraDePrueba(id), anadida: { edicion: 'la 1', abierta: '2026-12-22', capitulos } };
+      const sumada = { ...biblioteca, recursos: new Map([...biblioteca.recursos, [id, obra]]) };
+      const suya = await leerContenido(sumada, { raiz: LIMPIO });
+      return revisarContenido(suya, sumada).hallazgos.map(({ clase, capitulo, archivo, que }) => ({
+        clase,
+        capitulo,
+        archivo,
+        que,
+      }));
+    };
+    const archivo = 'datos/anadidas/r-nueva.json';
+    expect(await con('r-c23', 'memoria')).toEqual([]);
+    expect(await con('r-nueva', 'memoria')).toEqual([
+      { clase: 'error', capitulo: null, archivo, que: 'Nadie cita «r-nueva»' },
+    ]);
+    expect(await con('r-nueva', 'memoria', 'sin-escribir')).toEqual([
+      { clase: 'en-espera', capitulo: 'sin-escribir', archivo, que: 'Nadie cita todavía «r-nueva»' },
+    ]);
+    expect(await con('r-nueva', 'memorias')).toEqual([
+      { clase: 'error', capitulo: null, archivo, que: 'La pide «memorias», que no es ningún capítulo' },
+    ]);
   });
 
   test('el mapa dice qué hay que haber leído antes de cada capítulo y qué abre', async () => {

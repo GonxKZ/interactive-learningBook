@@ -3,7 +3,7 @@
  * código que señalan las notas. Lo que depende de las capas generadas se mira al leer `capas.json`.
  */
 import { esNombreEstable } from '../compartido/identificadores.ts';
-import type { CapaGenerable, ManifiestoDeRayosX } from './evidencia.ts';
+import type { CapaGenerable, CapaGeneradaPedida, ManifiestoDeRayosX } from './evidencia.ts';
 import { analizarRegiones } from './region.ts';
 import { buscarTrozo, describirHallazgo } from './trozo.ts';
 
@@ -58,6 +58,19 @@ const SEGUN_ARQUITECTURA: ReadonlySet<CapaGenerable> = new Set([
   'disposicion',
 ]);
 
+/** Qué se genera y con cuánta depuración lo decide la clase de la capa. */
+const LAS_PONE_LA_HERRAMIENTA =
+  /^(?:-[cdSEo]|-g.*|-emit-llvm|--emit.*|(?:-C)?debuginfo=.*|-Xjcov|--target=.*|--target|-target|-fsyntax-only)$/u;
+
+/** El procesador de quien genera, que no es el de quien lee. */
+const DE_ESTA_MAQUINA = /^-m(?:arch|tune|cpu)=native$/u;
+/** Dice que las líneas que siguen son otras, y el compilador se lo cree. */
+const CAMBIA_DE_LINEA = /^[ \t]*(?:#|%:)[ \t]*(?:line\b|\d)/mu;
+
+/** Quién compila una capa de C o de C++. */
+export const compiladorDe = ({ genera, compilador, arquitectura }: CapaGeneradaPedida): 'gcc' | 'clang' =>
+  compilador ?? (SOLO_CLANG.has(genera) || (arquitectura ?? 'x86-64') !== 'x86-64' ? 'clang' : 'gcc');
+
 export const ARCHIVOS_DE_RAYOSX = ['manifiesto.json', 'capas.json'] as const;
 /** La capa que muestra el propio código. Siempre existe y nadie la pide. */
 export const CAPA_DEL_CODIGO = 'fuente';
@@ -98,6 +111,36 @@ function defectosDeLasCapas(manifiesto: ManifiestoDeRayosX, lenguaje: LenguajeDe
     } else if (capa.compilador === 'gcc' && SOLO_CLANG.has(capa.genera)) {
       defectos.push(
         `la capa «${capa.id}» pide «${capa.genera}» a GCC, pero solo lo da Clang: quita «compilador»`,
+      );
+    }
+    if (capa.compilador === 'gcc' && (capa.arquitectura ?? 'x86-64') !== 'x86-64') {
+      defectos.push(
+        `la capa «${capa.id}» pide GCC para ${String(capa.arquitectura)}, y solo Clang sabe compilar para otra arquitectura: quita «compilador»`,
+      );
+    }
+    const propias = (capa.opciones ?? '')
+      .split(/\s+/u)
+      .filter((opcion) => LAS_PONE_LA_HERRAMIENTA.test(opcion));
+    if (propias.length > 0) {
+      defectos.push(
+        `la capa «${capa.id}» pasa ${enumerar(propias, 'y')}, y eso lo decide la herramienta según la capa: quítalo de «opciones»`,
+      );
+    }
+    const nativas = (capa.opciones ?? '').split(/\s+/u).filter((opcion) => DE_ESTA_MAQUINA.test(opcion));
+    if (nativas.length > 0) {
+      defectos.push(
+        `la capa «${capa.id}» pasa ${enumerar(nativas, 'y')}, que compila para el procesador de esta máquina, y quien copie la orden verá otra cosa: di cuál, como «-march=x86-64-v4»`,
+      );
+    }
+    if (capa.fichas !== undefined && capa.genera !== 'llvm-ir') {
+      defectos.push(`la capa «${capa.id}» pide fichas, y solo las hay en el LLVM IR: quita «fichas»`);
+    } else if (capa.fichas !== undefined && manifiesto.region !== undefined) {
+      defectos.push(
+        `la capa «${capa.id}» pide fichas, que no salen de ninguna línea del código, y con «region» no se verían: quita una de las dos`,
+      );
+    } else if (capa.fichas?.includes('dbg') === true) {
+      defectos.push(
+        `la capa «${capa.id}» pide las fichas «dbg», que son las de la depuración, y con tus opciones no están: quítala de «fichas»`,
       );
     }
     if (capa.arquitectura !== undefined && !SEGUN_ARQUITECTURA.has(capa.genera)) {
@@ -172,6 +215,15 @@ export function defectosDeRayosX(carpeta: CarpetaDeRayosX): readonly string[] {
   }
   defectos.push(...defectosDeLasCapas(manifiesto, lenguaje));
   if (codigo !== null) {
+    const directiva = DE_C.some((capa) => lenguaje?.capas.includes(capa))
+      ? CAMBIA_DE_LINEA.exec(codigo)
+      : null;
+    if (directiva !== null) {
+      const linea = codigo.slice(0, directiva.index).split('\n').length;
+      defectos.push(
+        `${archivo} lleva una directiva #line (línea ${String(linea)}): con ella el compilador dice que el código sale de otras líneas, y los orígenes serían falsos. Quítala`,
+      );
+    }
     if (manifiesto.region !== undefined)
       defectos.push(...defectosDeLaRegion(archivo, codigo, manifiesto.region));
     defectos.push(...defectosDeLosTrozos(manifiesto, codigo));

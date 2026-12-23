@@ -41,6 +41,24 @@ const errores = (rondas: Ejecutado['rondas'], cambio: Partial<Ejecutado> = {}): 
 };
 
 describe('juzgar dos ejecuciones de un ejemplo', () => {
+  it('apunta cómo estaba la máquina solo si el resultado puede depender de ello', () => {
+    const estado = {
+      perfil: 'low-power',
+      megahercios: 1397,
+      megaherciosPermitidos: 4001,
+      turbo: true,
+      carga: 0.5,
+    };
+    const guardado = (cambio: Partial<Ejecutado>): unknown => {
+      const veredicto = juzgarEjemplo(ejecutado([[bien], [bien]], cambio));
+      return veredicto.bien && 'estado' in veredicto.resultado ? veredicto.resultado.estado : 'nada';
+    };
+    const azaroso = { ...manifiesto, determinista: false };
+    expect(guardado({ estado, manifiesto: azaroso })).toEqual(estado);
+    expect(guardado({ manifiesto: azaroso })).toBe('nada');
+    expect(guardado({ estado })).toBe('nada');
+  });
+
   it('si todo va bien, guarda la primera, limpia y con la huella', () => {
     const veredicto = juzgarEjemplo(
       ejecutado([[{ ...bien, errores: '/tmp/ejemplo/colgante.c:3: aviso' }], [bien]]),

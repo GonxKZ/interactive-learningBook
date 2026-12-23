@@ -1,0 +1,37 @@
+{
+  "id": "mapa-de-lenguajes/dos-barras",
+  "huella": "1fc4c08aef61ac833d4f484b5c427d35419d4c7cf0a447ba86044aa241281dcf",
+  "huellas": {
+    "manifiesto": "7b3a629d34e3b40bf1f371af0f0191c4ab9d3bb415ce9401a12b8639db3e7c44",
+    "archivos": [
+      {
+        "nombre": "ocho.c",
+        "huella": "145055e56aa88db55bfbd01b34ff55a2abed55549bcfc54eb96c282b8eea7b26"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:05:36.521Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c90",
+      "orden": "gcc -std=c90 ocho.c -o ocho",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ocho.c: In function ‘main’:\nocho.c:4:24: error: C++ style comments are not allowed in ISO C90\n    4 |   int particulas = 8;  // las que caben en una línea de caché\n      |                        ^\nocho.c:4:24: note: (this will be reported only once per input file)\n"
+    },
+    {
+      "id": "c99",
+      "orden": "gcc -std=c99 -Wall -Wextra -pedantic ocho.c -o ocho && ./ocho",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n",
+      "errores": ""
+    }
+  ]
+}

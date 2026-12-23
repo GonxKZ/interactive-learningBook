@@ -1,0 +1,93 @@
+{
+  "id": "unidades-de-traduccion/con-make",
+  "huella": "78a6eecfbbe92bdc8635caa92f0396238c7c735f83ee29f60e1f6f7d76edc9e0",
+  "huellas": {
+    "manifiesto": "093278c19af4c87fa7ececd2e72648d84631b86e3faeeeb5ca8f57350bb81121",
+    "archivos": [
+      {
+        "nombre": "a-mano.mk",
+        "huella": "982cbab2c2c7595076dc48c5888b080b0f46afaba3bfe8674a5433e8d8129d1a"
+      },
+      {
+        "nombre": "solas.mk",
+        "huella": "f8134eabb753f30bee10ac208666a85896706a40a49d74486d9701b925f77e02"
+      },
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:44:28.107Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "make": "GNU Make 4.4.1"
+  },
+  "pasos": [
+    {
+      "id": "a-mano",
+      "orden": "make -f a-mano.mk\nmake -f a-mano.mk",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -std=c23 -c principal.c\ngcc -std=c23 -c fisica.c\ngcc principal.o fisica.o -lm -o particulas\nmake: 'particulas' is up to date.\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano-fisica",
+      "orden": "touch fisica.c\nmake -f a-mano.mk",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -std=c23 -c fisica.c\ngcc principal.o fisica.o -lm -o particulas\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano-cabecera",
+      "orden": "touch particulas.h\nmake -f a-mano.mk",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "make: 'particulas' is up to date.\n",
+      "errores": ""
+    },
+    {
+      "id": "solas",
+      "orden": "rm *.o particulas\nmake -f solas.mk\ncat fisica.d",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -std=c23 -MMD -MP   -c -o principal.o principal.c\ngcc -std=c23 -MMD -MP   -c -o fisica.o fisica.c\ngcc principal.o fisica.o -lm -o particulas\nfisica.o: fisica.c particulas.h\nparticulas.h:\n",
+      "errores": ""
+    },
+    {
+      "id": "solas-fisica",
+      "orden": "touch fisica.c\nmake -f solas.mk",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -std=c23 -MMD -MP   -c -o fisica.o fisica.c\ngcc principal.o fisica.o -lm -o particulas\n",
+      "errores": ""
+    },
+    {
+      "id": "solas-cabecera",
+      "orden": "touch particulas.h\nmake -f solas.mk",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -std=c23 -MMD -MP   -c -o principal.o principal.c\ngcc -std=c23 -MMD -MP   -c -o fisica.o fisica.c\ngcc principal.o fisica.o -lm -o particulas\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-mp",
+      "orden": "sed 's/ -MP//' solas.mk > sin-mp.mk; rm *.o\nmake -f sin-mp.mk > /dev/null\nmv particulas.h movimiento.h; sed -i 's/particulas.h/movimiento.h/' fisica.c principal.c\nmake -f sin-mp.mk 2>&1",
+      "codigoDeSalida": 2,
+      "senal": null,
+      "salida": "make: *** No rule to make target 'particulas.h', needed by 'principal.o'.  Stop.\n",
+      "errores": ""
+    }
+  ]
+}

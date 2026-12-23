@@ -1,0 +1,4 @@
+if B1 then if B2 then S1 else S2
+if B1 then begin if B2 then S1 end else S2
+if B1 then begin if B2 then S1 else S2 end
+if B1 then for..do if B2 then S1 else S2

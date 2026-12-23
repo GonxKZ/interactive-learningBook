@@ -1,0 +1,47 @@
+m............... m...............
+— El proceso escribe en la página 0 de la región A
+  Fallo de página. El sistema aparta el bloque 0 para la región A y entrega solo el marco de la página 0, después de mover 1 página mientras el proceso esperaba. (proceso, memoria, region-0, bloque-0, bloque-1, marco-0, marco-1, marco-2, marco-3, marco-4, marco-5, marco-6, marco-7, marco-8, marco-9, marco-10, marco-11, marco-12, marco-13, marco-14, marco-15, marco-31, otro-1, tuya-0-0)
+t............... m..............m
+
+[proceso] El proceso que miramos · 1 marco, 1 página usada · Va escribiendo en sus páginas. Los marcos que tiene son su memoria residente, los haya usado o no. · Marcos que tiene: 1; Páginas que ha tocado: 1; Fallos de página: 1
+  [region-0] Región A · 1 de 16 en un bloque reservado · Cada página va cayendo en el marco que le toca. Cuando estén todas, se juntarán en una.
+    → apunta bloque-0: Es el bloque que tiene guardado.
+    → posee tuya-0-0: Es una de las páginas que ocupan memoria.
+[memoria] La memoria física · 29 marcos libres, 0 bloques enteros · Una fila de marcos. Para una página pequeña vale cualquiera que esté libre. Para una enorme hace falta un bloque entero. · Marcos libres: 29; Bloques libres enteros: 0; Páginas copiadas: 1
+  [bloque-0] Bloque 0 · reservado, 15 libres de 16 · El sistema lo guarda para la región A y solo entrega los marcos que toca.
+    [marco-0] Marco 0 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-0] Página 0 de la región A · usada · El proceso ha escrito en ella.
+    [marco-1] Marco 1 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-2] Marco 2 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-3] Marco 3 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-4] Marco 4 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-5] Marco 5 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-6] Marco 6 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-7] Marco 7 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-8] Marco 8 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-9] Marco 9 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-10] Marco 10 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-11] Marco 11 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-12] Marco 12 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-13] Marco 13 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-14] Marco 14 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+    [marco-15] Marco 15 · guardado para la región A · Un trozo de memoria física que no usa nadie.
+  [bloque-1] Bloque 1 · 14 libres de 16 · Aquí no cabe una página enorme mientras quede un solo marco ocupado. Si hay huecos en otros bloques, compactar puede vaciarlo.
+    [marco-16] Marco 16 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-2] Página 2 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-17] Marco 17 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-18] Marco 18 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-19] Marco 19 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-20] Marco 20 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-21] Marco 21 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-22] Marco 22 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-23] Marco 23 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-24] Marco 24 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-25] Marco 25 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-26] Marco 26 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-27] Marco 27 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-28] Marco 28 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-29] Marco 29 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-30] Marco 30 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-31] Marco 31 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-1] Página 1 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.

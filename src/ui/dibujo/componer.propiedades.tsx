@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { contiene, seSolapan } from '#dominio/anatomia/geometria.ts';
 import { componer } from './componer.ts';
 import { piezasDe, rotulosDe } from './escena.ts';
@@ -104,7 +105,7 @@ const componerPlanos = (lista: readonly Plano[]) => {
 };
 
 describe('leyes del juego de dibujo', () => {
-  test.prop([planos], { numRuns: 400 })(
+  test.prop([planos], { numRuns: casos(400) })(
     'si no avisa de nada, ningún rótulo se sale, se pisa con otro ni tapa una pieza ajena',
     (lista) => {
       const { escena, problemas } = componerPlanos(lista);

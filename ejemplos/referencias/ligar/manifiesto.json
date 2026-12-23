@@ -1,0 +1,32 @@
+{
+  "id": "referencias/ligar",
+  "titulo": "Ligar y asignar",
+  "determinista": true,
+  "archivos": [
+    "ligar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los tres números, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ligar.cpp -o ligar && ./ligar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20 99 20\ntrue false"
+        }
+      }
+    },
+    {
+      "id": "ejecutar-clang",
+      "titulo": "Los tres números, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ligar.cpp -o ligar && ./ligar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20 99 20\ntrue false"
+        }
+      }
+    }
+  ]
+}

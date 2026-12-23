@@ -1,0 +1,19 @@
+{
+  "id": "arenas-pools-y-slabs/pool-roto",
+  "titulo": "Escribir en una casilla ya liberada",
+  "archivos": [
+    "roto.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres peticiones después de escribir donde no se debe",
+      "orden": "gcc -std=c23 -Wall -Wextra roto.c -o roto && ./roto",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

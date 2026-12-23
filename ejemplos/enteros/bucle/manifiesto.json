@@ -1,0 +1,20 @@
+{
+  "id": "enteros/bucle",
+  "titulo": "Un bucle que el compilador puede quitar",
+  "archivos": ["vueltas.c"],
+  "pasos": [
+    {
+      "id": "suponer",
+      "titulo": "Con las reglas de C",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c vueltas.c && objdump -d -M intel --no-show-raw-insn vueltas.o | tail -n +7",
+      "espera": { "clase": "exito", "salida": { "contiene": "cmovs" } }
+    },
+    {
+      "id": "fwrapv",
+      "titulo": "Con `-fwrapv`",
+      "orden": "gcc -std=c23 -O2 -fwrapv -fcf-protection=none -c vueltas.c && objdump -d -M intel --no-show-raw-insn vueltas.o | tail -n +7",
+      "espera": { "clase": "exito", "salida": { "contiene": "jge" } }
+    }
+  ],
+  "determinista": true
+}

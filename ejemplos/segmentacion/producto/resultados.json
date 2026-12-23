@@ -1,0 +1,45 @@
+{
+  "id": "segmentacion/producto",
+  "huella": "b213efcd1bb74dfe694da18f54d0e091edef7442af0eacb35311b107d3c1864d",
+  "huellas": {
+    "manifiesto": "30c8e937fa7ed93111a8dd84557badb62be14f26a82993ad2f901a1f36f278e1",
+    "archivos": [
+      {
+        "nombre": "producto.c",
+        "huella": "c615cfbba896939bd04c84465bd5ce0bcf8a37745e1f6ae5b2a045908ecdfeaf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:15:04.251Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -O1 producto.c -o producto && ./producto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en una fila:     0.76 ns por número, producto 5855008013113991169\nen cuatro filas: 0.26 ns por número, producto 5855008013113991169\n",
+      "errores": ""
+    },
+    {
+      "id": "bucles",
+      "orden": "for f in en_fila en_cuatro_filas; do objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=$f producto | sed -n \"/^<$f>:/,/ret/p\" | grep -v nop; echo; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<en_fila>:\n\tendbr64\n\tlea    rdx,[rdi+0x4000]\n\tmov    eax,0x1\n\timul   rax,QWORD PTR [rdi]\n\tadd    rdi,0x8\n\tcmp    rdi,rdx\n\tjne    <en_fila+0x10>\n\tret\n\n<en_cuatro_filas>:\n\tendbr64\n\tlea    r8,[rdi+0x4000]\n\tmov    edx,0x1\n\tmov    ecx,0x1\n\tmov    esi,0x1\n\tmov    eax,0x1\n\timul   rax,QWORD PTR [rdi]\n\timul   rsi,QWORD PTR [rdi+0x8]\n\timul   rcx,QWORD PTR [rdi+0x10]\n\timul   rdx,QWORD PTR [rdi+0x18]\n\tadd    rdi,0x20\n\tcmp    rdi,r8\n\tjne    <en_cuatro_filas+0x22>\n\timul   rax,rsi\n\timul   rax,rcx\n\timul   rax,rdx\n\tret\n\n",
+      "errores": ""
+    },
+    {
+      "id": "otras-opciones",
+      "orden": "for con in 'gcc -O2' 'gcc -O3' 'clang -O2'; do echo \"$con\"; $con -std=c23 producto.c -o otro && ./otro; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O2\nen una fila:     0.76 ns por número, producto 5855008013113991169\nen cuatro filas: 0.26 ns por número, producto 5855008013113991169\ngcc -O3\nen una fila:     0.76 ns por número, producto 5855008013113991169\nen cuatro filas: 0.26 ns por número, producto 5855008013113991169\nclang -O2\nen una fila:     0.76 ns por número, producto 5855008013113991169\nen cuatro filas: 0.26 ns por número, producto 5855008013113991169\n",
+      "errores": ""
+    }
+  ]
+}

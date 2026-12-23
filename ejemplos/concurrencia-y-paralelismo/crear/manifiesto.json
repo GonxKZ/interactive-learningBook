@@ -1,0 +1,45 @@
+{
+  "id": "concurrencia-y-paralelismo/crear",
+  "titulo": "Lo que cuesta un hilo nuevo",
+  "archivos": [
+    "uno.cpp",
+    "crear.cpp",
+    "vacio.c"
+  ],
+  "pasos": [
+    {
+      "id": "traza",
+      "titulo": "Las llamadas al sistema de un hilo vacío",
+      "orden": "g++ -std=c++23 -O2 uno.cpp -o uno && strace -f -o traza.txt ./uno && sed -n '/clone3/,$p' traza.txt | grep -oP '^\\d+ +\\K\\w+(?=\\()' | sort | uniq -c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clone3"
+        }
+      }
+    },
+    {
+      "id": "traza-en-c",
+      "titulo": "Las mismas, con un hilo de C que no toca malloc",
+      "orden": "gcc -std=gnu23 -O2 vacio.c -o vacio && strace -f -o traza.txt ./vacio && sed -n '/clone3/,$p' traza.txt | grep -oP '^\\d+ +\\K\\w+(?=\\()' | sort | uniq -c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +1 clone3\\n +1 exit\\n +1 exit_group\\n +1 futex\\n +1 madvise\\n +1 rseq"
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Llamar, encargar o crear",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra crear.cpp -o crear && ./crear",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "crear un hilo"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

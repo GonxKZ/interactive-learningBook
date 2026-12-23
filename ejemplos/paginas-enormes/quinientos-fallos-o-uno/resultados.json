@@ -1,0 +1,37 @@
+{
+  "id": "paginas-enormes/quinientos-fallos-o-uno",
+  "huella": "251cbe2105ca43b42b66325688e693c993f91a05fccb87d9391de005539da338",
+  "huellas": {
+    "manifiesto": "1cf743fab505de32461fdc1a27dcb3429f86924fb3d202ff7c3d8917f8c4ea91",
+    "archivos": [
+      {
+        "nombre": "fallos.c",
+        "huella": "72cb93fbba10040b8eb0c464ee725c100790bef1cc9e03070dce0d2930d54cf0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:07:53.043Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "modo",
+      "orden": "cat /sys/kernel/mm/transparent_hugepage/enabled",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "always [madvise] never\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra fallos.c -o fallos && ./fallos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "MADV_NOHUGEPAGE: 512 fallos, AnonHugePages 0 kB\nMADV_HUGEPAGE  : 1 fallos, AnonHugePages 2048 kB\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "registros-del-hardware/mal-puesto",
+  "titulo": "La palabra volatile en el lado equivocado del asterisco",
+  "archivos": [
+    "tirar-un-byte.c"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con todos los avisos",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -c tirar-un-byte.c -o tirar.o",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wunused-value]"
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "Lo que hace cada función",
+      "orden": "llvm-objdump -d --no-show-raw-insn tirar.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tirar_bien"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

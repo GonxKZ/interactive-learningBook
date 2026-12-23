@@ -1,0 +1,15 @@
+GET /ws HTTP/1.1
+Host: localhost:8081
+Connection: Upgrade
+Pragma: no-cache
+Cache-Control: no-cache
+User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+Upgrade: websocket
+Origin: http://localhost:8081
+Sec-WebSocket-Version: 13
+Accept-Encoding: gzip, deflate, br, zstd
+Accept-Language: es-ES,es;q=0.9
+Cookie: sesion=5f2b7c1e9a4d4e0c8b6a3f1d2e7c9b0a
+Sec-WebSocket-Key: TtPi7BlK5UlVnhVUXqpV1w==
+Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+

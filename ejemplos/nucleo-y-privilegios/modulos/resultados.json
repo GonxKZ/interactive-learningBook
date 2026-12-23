@@ -1,8 +1,8 @@
 {
   "id": "nucleo-y-privilegios/modulos",
-  "huella": "0b3e416213a4e8c334f8b64944670c4f906ea03e1a3c94b38d5f02b6fe3b1fc8",
+  "huella": "ca74a143c964c9900e8686ac4f57b9254a37095f288a68c6eb9d0de072cf30b3",
   "huellas": {
-    "manifiesto": "d2947e310db85efe24dfe0b0c35e23663f8d9cdfbb6dd2a67c5d1ce7f44cf22d",
+    "manifiesto": "24094c6fa01ff90508038bdccb178886b2acc5b5f3dee4cc9f8b352a59f7b131",
     "archivos": [
       {
         "nombre": "contar.sh",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:55:01.482Z",
+  "ejecutado": "2026-12-22T06:59:08.786Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -23,6 +23,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "187 módulos, 56 MiB\n",
+      "errores": ""
+    },
+    {
+      "id": "mayores",
+      "orden": "sort -k2 -n -r /proc/modules | head -n 2 | cut -d' ' -f1,2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "amdgpu 21635072\nnvidia 14848000\n",
       "errores": ""
     }
   ]

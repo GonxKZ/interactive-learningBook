@@ -1,0 +1,102 @@
+{
+  "id": "teoria-de-tipos/ejercicios",
+  "huella": "cfcdc5a756063817126dde0efa94b0775deb9a31a30859a53ba9f7627f44a24f",
+  "huellas": {
+    "manifiesto": "761fb1de0527a966cbac62f9153a9e8ba6441f1b1bd8f0bdaff1aa6ea4520cac",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "5b0e463d41e049e6c428e96de32418312e0d93dd3d0fd715af159b6556b2fa15"
+      },
+      {
+        "nombre": "romper.cpp",
+        "huella": "552d4a15df589b64e3d9f7b144336307517d3e9059d194f57f126a84a9ed965b"
+      },
+      {
+        "nombre": "cuantos.cpp",
+        "huella": "25bdf8fc2dfb5d8027de09b655ac9b31221bd0975528bc881cfb85436c6d132f"
+      },
+      {
+        "nombre": "cuales.cpp",
+        "huella": "04219bab590d3cf4a144afeb566017b845fe5fd03c43a591bcf1abd34dc5b3c3"
+      },
+      {
+        "nombre": "pedido.cpp",
+        "huella": "6c5eafee68a4232c1a5d9c8eda61349bcf085f2e72268669b6459ad669f6a0f6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:25:30.971Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "romper",
+      "orden": "g++ -std=c++23 -Wall -Wextra romper.cpp -o romper && ./romper",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "['a', 'c']\n[42]\n",
+      "errores": ""
+    },
+    {
+      "id": "romper-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra romper.cpp -o romper && ./romper",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "['a', 'c']\n[42]\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantos",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuantos.cpp -o cuantos && ./cuantos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n20\n2\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuantos.cpp -o cuantos && ./cuantos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n20\n2\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "cuales",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuales.cpp -o cuales && ./cuales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sí  1. Perro* a Animal*\nno  2. vector<Perro*> a vector<Animal*>\nsí  3. unique_ptr<Perro> a unique_ptr<Animal>\nno  4. Perro** a Animal**\nsí  5. void(Animal*) a void(Perro*)\nno  6. void(Perro*) a void(Animal*)\nno  7. int** a int const**\nsí  8. void() noexcept a void()\n",
+      "errores": ""
+    },
+    {
+      "id": "cuales-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuales.cpp -o cuales && ./cuales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sí  1. Perro* a Animal*\nno  2. vector<Perro*> a vector<Animal*>\nsí  3. unique_ptr<Perro> a unique_ptr<Animal>\nno  4. Perro** a Animal**\nsí  5. void(Animal*) a void(Perro*)\nno  6. void(Perro*) a void(Animal*)\nno  7. int** a int const**\nsí  8. void() noexcept a void()\n",
+      "errores": ""
+    },
+    {
+      "id": "pedido",
+      "orden": "g++ -std=c++23 -Wall -Wextra pedido.cpp -o pedido && ./pedido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ES-4471\n",
+      "errores": ""
+    },
+    {
+      "id": "pedido-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pedido.cpp -o pedido && ./pedido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ES-4471\n",
+      "errores": ""
+    }
+  ]
+}

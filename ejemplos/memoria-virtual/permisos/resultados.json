@@ -1,0 +1,60 @@
+{
+  "id": "memoria-virtual/permisos",
+  "huella": "90a10e3b20649091fac58d4fec30b1f4ba747027cc9266420f1c4e6a4d1e3f32",
+  "huellas": {
+    "manifiesto": "5d45a4cbf78b6a7ea40f5a11fb8e47c8c8b9c503dde0e4cb40b67763db6004a6",
+    "archivos": [
+      {
+        "nombre": "escribe.c",
+        "huella": "db05c94844c40866167d53b04386bc6c4904abaf5d12179d1cceebfde9d20eae"
+      },
+      {
+        "nombre": "ejecuta.c",
+        "huella": "0bc34b13550553b955b2b6e5b62caca282403d6b1f10ab4f8b71eef04f82908d"
+      },
+      {
+        "nombre": "lee.c",
+        "huella": "dd629767d5caafc3a9c5e1aba6d36bde4f1f503fc369aea525051136a5c3860e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:41.427Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "for p in escribe ejecuta lee; do gcc -std=c23 -Wall -Wextra $p.c -o $p; done; ls",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ejecuta\nejecuta.c\nescribe\nescribe.c\nlee\nlee.c\n",
+      "errores": ""
+    },
+    {
+      "id": "escribe",
+      "orden": "./escribe",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecuta",
+      "orden": "./ejecuta",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "lee",
+      "orden": "./lee",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

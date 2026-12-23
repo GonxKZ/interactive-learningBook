@@ -1,0 +1,14 @@
+{
+  "id": "tlb/una-pagina-de-mas",
+  "titulo": "Una TLB de 72 entradas que da vueltas a 73 páginas",
+  "archivos": ["turnos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Simular dos maneras de elegir a quién se echa",
+      "orden": "gcc -std=gnu23 -Wall -O2 turnos.c -o turnos && ./turnos",
+      "espera": { "clase": "exito", "salida": { "patron": "^ +73 +0\\.0 %" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,106 @@
+{
+  "id": "gramaticas/c",
+  "huella": "8357c1cc08a806cf21f536d56de2011336a6cfa4508c98fcdd1e5a3058831af6",
+  "huellas": {
+    "manifiesto": "90a7414a0cb075d1a2b1ff9bf02c291b54cfc4c2cf2991d663dbe9489d964dce",
+    "archivos": [
+      {
+        "nombre": "cinco-mas.c",
+        "huella": "cafc4b23999b4eac8d447fdd351bc6fa2d176eb5a3aa63b8bcad87b12d17c459"
+      },
+      {
+        "nombre": "con-espacios.c",
+        "huella": "10796599ac70fc719f69cfdfcff1031fe0471ae423fb8e74be16823f87bbd9e8"
+      },
+      {
+        "nombre": "numero.c",
+        "huella": "c78fb1733a70d7e36e32d4586cc0305637195d2c64b5e18548a3b6d59f9257ad"
+      },
+      {
+        "nombre": "producto.c",
+        "huella": "c353d65dbec1e0b2d8f6f72327c2a4aa54a8b2c97df6f2291d00032b589cb352"
+      },
+      {
+        "nombre": "puntero.c",
+        "huella": "d36c276ab13725660d1f8f7c36d0ab061987f854d5955c1bf473407dd2d72935"
+      },
+      {
+        "nombre": "tres-mas.c",
+        "huella": "db301dd7acc59207f65695b4602f0e0a20f773c3b11c979d095d829f229c2227"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:44:19.346Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tres-mas",
+      "orden": "clang -std=c23 tres-mas.c -o tres-mas\n./tres-mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = 2, b = 10, c = 11\n",
+      "errores": ""
+    },
+    {
+      "id": "cinco-mas",
+      "orden": "clang -std=c23 -fsyntax-only cinco-mas.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cinco-mas.c:2:13: error: expression is not assignable\n    2 |   return a+++++b;\n      |          ~~~^\n1 error generated.\n"
+    },
+    {
+      "id": "cinco-mas-gcc",
+      "orden": "gcc -std=c23 -fsyntax-only cinco-mas.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cinco-mas.c: In function ‘suma’:\ncinco-mas.c:2:13: error: lvalue required as increment operand\n    2 |   return a+++++b;\n      |             ^~\n"
+    },
+    {
+      "id": "fichas",
+      "orden": "clang -fsyntax-only -Xclang -dump-tokens cinco-mas.c 2>&1 | grep c:2 | cut -d\"'\" -f1,2,3 | sed 's/ *\\[.*//; s/[ \\t]*Loc.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "return 'return'\t\nidentifier 'a'\t\nplusplus '++'\nplusplus '++'\nplus '+'\nidentifier 'b'\nsemi ';'\n",
+      "errores": ""
+    },
+    {
+      "id": "con-espacios",
+      "orden": "clang -std=c23 con-espacios.c -o con-espacios\n./con-espacios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = 2, b = 11, c = 12\n",
+      "errores": ""
+    },
+    {
+      "id": "numero",
+      "orden": "clang -std=c23 -fsyntax-only numero.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "numero.c:2:13: error: invalid suffix '+1' on integer constant\n    2 |   return 0xe+1;\n      |             ^\n1 error generated.\n"
+    },
+    {
+      "id": "producto",
+      "orden": "clang -std=c23 -w -fsyntax-only -Xclang -ast-dump -fno-color-diagnostics producto.c | sed -n '/CompoundStmt/,$p' | sed -E 's/ 0x[0-9a-f]+//g; s/ <[^>]*>//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  `-CompoundStmt\n    `-BinaryOperator 'int' '*'\n      |-ImplicitCastExpr 'int' <LValueToRValue>\n      | `-DeclRefExpr 'int' lvalue ParmVar 'T' 'int'\n      `-ImplicitCastExpr 'int' <LValueToRValue>\n        `-DeclRefExpr 'int' lvalue ParmVar 'x' 'int'\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero",
+      "orden": "clang -std=c23 -w -fsyntax-only -Xclang -ast-dump -fno-color-diagnostics puntero.c | sed -n '/CompoundStmt/,$p' | sed -E 's/ 0x[0-9a-f]+//g; s/ <[^>]*>//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  `-CompoundStmt\n    `-DeclStmt\n      `-VarDecl col:7 x 'T *'\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "id": "orden-de-la-memoria/dos-ceros",
+  "huella": "23fc709c264d2611655e05709c7a6066163b0fe5f4841a481d5ecaf9b3813860",
+  "huellas": {
+    "manifiesto": "85fc4ad1ab729d58abd3dfc4210da4853996d64fd50c4d4001178fc0b37b06f2",
+    "archivos": [
+      {
+        "nombre": "dos-ceros.c",
+        "huella": "d698d74dc32be804dd776a24bd3a78e17af7d1a125f8666c2692832a3ec4ff35"
+      },
+      {
+        "nombre": "con-barrera.c",
+        "huella": "eeef64162712bbe905c70d545d20191f9d83635f6f2b0c52693e97d10a955b96"
+      },
+      {
+        "nombre": "reenvio.c",
+        "huella": "b801dbc0bbc9bada1d11c27bfc48ce5987dec5083252d5c4f1aa7ae2d067f08e"
+      },
+      {
+        "nombre": "aviso.c",
+        "huella": "cac483e2c24c2f3ce47f09ff176198443c3ad9ee737fe61a8e65689e9c426cd8"
+      },
+      {
+        "nombre": "del-futuro.c",
+        "huella": "c1565a79686eb3a1e372b073f1d5736760bde1e04ca8c726cd65e4452fb8cd2d"
+      },
+      {
+        "nombre": "misma-linea.c",
+        "huella": "cd7637dad16dc2f919e6267a4af53aa6692930c3f52e9b19ace5ebdd56f5d452"
+      },
+      {
+        "nombre": "misma-direccion.c",
+        "huella": "658cc8bcda61ef2d390deeb6e20924021bd32d10d2f83595691f8bbc03868ac8"
+      },
+      {
+        "nombre": "seq-cst.c",
+        "huella": "7dd78ff682535963f91781d4a491ac74141c522db66104122888d0b464910e93"
+      },
+      {
+        "nombre": "una-barrera.c",
+        "huella": "223525f0fa83a11255786cd4d89898b4e041533b7178abf09eb606b6097e6791"
+      },
+      {
+        "nombre": "tornasol.h",
+        "huella": "42d5f23952f6d2dd895ad92ceee5bf113d0cc31440e9bfc17cfd20f5cca1c9cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:07:00.783Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dos-ceros",
+      "orden": "gcc -std=c23 -Wall -O2 dos-ceros.c -o dos-ceros -pthread && ./dos-ceros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1 r2     rondas\n 0  0      58811  <-\n 0  1     656348\n 1  0    1226599\n 1  1      58242\nha salido en 1 de cada 34 rondas\n",
+      "errores": ""
+    },
+    {
+      "id": "con-barrera",
+      "orden": "gcc -std=c23 -Wall -O2 con-barrera.c -o con-barrera -pthread && ./con-barrera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1 r2     rondas\n 0  0          0  <-\n 0  1     487057\n 1  0    1324648\n 1  1     188295\nno ha salido en ninguna\n",
+      "errores": ""
+    },
+    {
+      "id": "reenvio",
+      "orden": "gcc -std=c23 -Wall -O2 reenvio.c -o reenvio -pthread && ./reenvio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1 r2 r3 r4     rondas\n 1  0  1  0      33849  <-\n 1  0  1  1     540050\n 1  1  1  0    1320413\n 1  1  1  1     105688\nha salido en 1 de cada 59 rondas\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -Wall -O2 aviso.c -o aviso -pthread && ./aviso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1 r2     rondas\n 0  0    1300882\n 0  1     189559\n 1  0          0  <-\n 1  1     509559\nno ha salido en ninguna\n",
+      "errores": ""
+    },
+    {
+      "id": "del-futuro",
+      "orden": "gcc -std=c23 -Wall -O2 del-futuro.c -o del-futuro -pthread && ./del-futuro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1 r2     rondas\n 0  0     425940\n 0  1     579771\n 1  0     994289\n 1  1          0  <-\nno ha salido en ninguna\n",
+      "errores": ""
+    },
+    {
+      "id": "misma-linea",
+      "orden": "gcc -std=c23 -Wall -O2 misma-linea.c -o misma-linea -pthread && ./misma-linea",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1 r2     rondas\n 0  0     117970  <-\n 0  1     241088\n 1  0    1640866\n 1  1         76\nha salido en 1 de cada 17 rondas\n",
+      "errores": ""
+    },
+    {
+      "id": "misma-direccion",
+      "orden": "gcc -std=c23 -Wall -O2 misma-direccion.c -o misma-direccion -pthread && ./misma-direccion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1 r2     rondas\n 0  0    1707841\n 0  1        517\n 1  0          0  <-\n 1  1     291642\nno ha salido en ninguna\n",
+      "errores": ""
+    },
+    {
+      "id": "seq-cst",
+      "orden": "gcc -std=c23 -Wall -O2 seq-cst.c -o seq-cst -pthread && ./seq-cst",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1 r2     rondas\n 0  0          0  <-\n 0  1     516749\n 1  0    1401143\n 1  1      82108\nno ha salido en ninguna\n",
+      "errores": ""
+    },
+    {
+      "id": "una-barrera",
+      "orden": "gcc -std=c23 -Wall -O2 una-barrera.c -o una-barrera -pthread && ./una-barrera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1 r2     rondas\n 0  0      27210  <-\n 0  1     480605\n 1  0    1296943\n 1  1     195242\nha salido en 1 de cada 74 rondas\n",
+      "errores": ""
+    }
+  ]
+}

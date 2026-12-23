@@ -1,0 +1,33 @@
+{
+  "id": "archivos-en-memoria/un-array-en-disco",
+  "titulo": "Un archivo que se usa como un array",
+  "archivos": [
+    "guardar.c",
+    "mover.c"
+  ],
+  "pasos": [
+    {
+      "id": "guardar",
+      "titulo": "Guardar cuatro partículas y mirar los bytes del archivo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra guardar.c -o guardar && ./guardar && od -A d -t d4 -w8 caja.bin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0000008           3          -1"
+        }
+      }
+    },
+    {
+      "id": "mover",
+      "titulo": "Mover las partículas dentro del archivo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra mover.c -o mover && ./mover && od -A d -t d4 -w8 caja.bin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0000008           2          -1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/lo-que-habia",
+  "titulo": "La memoria que da `malloc` no llega limpia",
+  "archivos": [
+    "lo-que-habia.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer un trozo recién pedido",
+      "orden": "gcc -std=c23 -Wall -Wextra lo-que-habia.c -o lo-que-habia && ./lo-que-habia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "verde-1984"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "El mismo programa con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 lo-que-habia.c -o lo-que-habia && ./lo-que-habia",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,22 @@
+{
+  "id": "ejecuciones/estaticas",
+  "titulo": "Lo que vive fuera de la pila: globales y estáticas",
+  "archivos": ["contador.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 contador.c -o contador && ./contador",
+      "espera": { "clase": "exito", "salida": { "contiene": "vuelta 3" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -Wall -Wextra -g -O0 contador.c -o contador",
+    "programa": "./contador",
+    "comentarios": [
+      { "en": "contador++;", "texto": "contador no está en el marco de siguiente: vive en .bss y conserva su valor de una llamada a otra." }
+    ]
+  }
+}

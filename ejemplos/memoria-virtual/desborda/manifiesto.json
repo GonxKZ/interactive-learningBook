@@ -1,0 +1,20 @@
+{
+  "id": "memoria-virtual/desborda",
+  "titulo": "Diez bytes pedidos, y cuánto hay que pasarse para que algo proteste",
+  "archivos": ["desborda.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar sin avisos y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra desborda.c -o desborda && ./desborda",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "El mismo programa con AddressSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address desborda.c -o desborda && ./desborda",
+      "espera": { "clase": "detectado-por", "herramienta": "address", "aviso": "heap-buffer-overflow" }
+    }
+  ],
+  "determinista": true
+}

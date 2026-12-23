@@ -1,0 +1,22 @@
+{"id":"rx-dos-structs-con-el-mismo-nombre","huella":"5c9b42f6e54825eecca6a323c24760f5d6b31c1bb8af4a7550c5653b49e041ee","huellas":{"manifiesto":"7fa2c7926e8084c8d83d406ca6af56e383a12cd60505fd0d06da2f63007e2029","archivos":[{"nombre":"pantalla.cpp","huella":"3628146c6fd10f1c04a56f0956e233047fa6fa9f713ffa34b89d526467980563"}]},"generado":"2026-12-23T07:33:29.041Z","herramientas":{"g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"o0","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O0 -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O0 -fcf-protection=none -S -o - pantalla.cpp"},"lineas":[
+{"texto":"_Z3tamv:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tpushq\t%rbp","origenes":[{"linea":3,"columna":18,"lineaFinal":3,"columnaFinal":19}]},
+{"texto":"\tmovq\t%rsp, %rbp","origenes":[{"linea":3,"columna":18,"lineaFinal":3,"columnaFinal":19}]},
+{"texto":"\tmovl\t$40, %eax","origenes":[{"linea":3,"columna":27,"lineaFinal":3,"columnaFinal":44}]},
+{"texto":"\tpopq\t%rbp","origenes":[{"linea":3,"columna":46,"lineaFinal":3,"columnaFinal":47}]},
+{"texto":"\tret","origenes":[{"linea":3,"columna":46,"lineaFinal":3,"columnaFinal":47}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z11en_pantallav:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":18}]},
+{"texto":"\tpushq\t%rbp","origenes":[{"linea":5,"columna":19,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"\tmovq\t%rsp, %rbp","origenes":[{"linea":5,"columna":19,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"\tcall\t_Z3tamv","origenes":[{"linea":5,"columna":28,"lineaFinal":5,"columnaFinal":33}]},
+{"texto":"\tpopq\t%rbp","origenes":[{"linea":5,"columna":35,"lineaFinal":5,"columnaFinal":36}]},
+{"texto":"\tret","origenes":[{"linea":5,"columna":35,"lineaFinal":5,"columnaFinal":36}]}
+]},
+{"id":"o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -fcf-protection=none -S -o - pantalla.cpp"},"lineas":[
+{"texto":"_Z11en_pantallav:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":18}]},
+{"texto":"\tmovl\t$40, %eax","origenes":[{"linea":5,"columna":35,"lineaFinal":5,"columnaFinal":36}]},
+{"texto":"\tret","origenes":[{"linea":5,"columna":35,"lineaFinal":5,"columnaFinal":36}]}
+]}
+]}

@@ -678,7 +678,7 @@ const memoriaVirtual = planificar({
   hiperaristas: ['he-os-virtual-memory-and-isolation', 'he-causal-evolutionary-spine-1936-2026'],
   mitos: [8],
   laboratorios: ['lab03'],
-  laminas: ['lam-dos-espacios-una-memoria'],
+  laminas: ['lam-dos-espacios-una-memoria', 'lam-mapa-de-un-espacio'],
   instrumentos: ['ins-base-y-limite'],
   rayosx: ['rx-misma-direccion-dos-valores'],
   terminos: [
@@ -702,12 +702,12 @@ const memoriaVirtual = planificar({
     '03-especificacion-2025-kdoc-memory-model',
     '03-especificacion-2025-kdoc-mm_process_addrs',
     '03-guia_curso-2009-duarte-anatomy',
-  ],
-  lecturas: [
+    '03-especificacion-2025-man-man5_proc_pid_maps',
+    '03-especificacion-2025-man-man2_mmap',
     '03-ref-1962-kilburn-atlas-one-level-storage',
-    '03-ref-1970-denning-virtual-memory',
-    '03-libro-2023-ostep-12-vm-dialogue',
+    'intel-2026-sdm-vol3a',
   ],
+  lecturas: ['03-ref-1970-denning-virtual-memory', '03-libro-2023-ostep-12-vm-dialogue'],
 });
 
 const traducirDirecciones = planificar({
@@ -795,7 +795,7 @@ const traducirDirecciones = planificar({
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
   laboratorios: ['lab03'],
   laminas: ['lam-arbol-de-tablas-de-paginas', 'lam-entrada-de-tabla-de-paginas'],
-  instrumentos: ['ins-traductor-de-direcciones'],
+  instrumentos: ['ins-arbol-de-tablas'],
   rayosx: ['rx-escribir-en-solo-lectura'],
   terminos: ['tabla-de-paginas', 'entrada-de-tabla-de-paginas', 'recorrido-de-tablas'],
   fuentes: [
@@ -808,15 +808,18 @@ const traducirDirecciones = planificar({
     '03-guia_curso-2024-mit-61810-l-vm',
     '03-especificacion-2019-arm-mmu-guide-2020',
     '03-especificacion-2025-linux-page-tables',
+    '03-especificacion-2025-kdoc-x86_64_mm_memory_map',
     '03-especificacion-2025-kdoc-x86_64_5level_paging',
     '03-especificacion-2017-intel-5level-wp',
     '03-guia_curso-2005-lwn-4level',
     '03-guia_curso-2017-lwn-5level',
+  ],
+  lecturas: [
     '03-guia_curso-2023-ostep-hw-vm-paging',
     '03-guia_curso-2023-ostep-hw-vm-smalltables',
     '03-libro-2004-gorman-understand',
+    '03-ref-2005-bovet-cesati-understanding-linux-kernel',
   ],
-  lecturas: ['03-ref-2005-bovet-cesati-understanding-linux-kernel'],
 });
 
 const tlb = planificar({
@@ -1014,6 +1017,11 @@ const fallosDePagina = planificar({
     '03-especificacion-2025-man-man2_getrusage',
     '03-especificacion-2025-man-man2_mmap',
     '03-especificacion-2025-man-man2_mprotect',
+    '03-especificacion-2025-man-man2_madvise',
+    '03-especificacion-2025-man-man2_fork',
+    '03-especificacion-2025-man-man5_proc_meminfo',
+    '03-especificacion-2025-man-man5_proc_pid_smaps',
+    '03-especificacion-2025-man-man5_proc_pid_status',
     '03-especificacion-2025-kdoc-mm_overcommit_accounting',
     '03-especificacion-2025-kdoc-admin_sysctl_vm',
     '03-especificacion-2025-kdoc-admin_mm_userfaultfd',
@@ -1119,6 +1127,12 @@ const archivosEnMemoria = planificar({
     '03-especificacion-2025-man-man2_mremap',
     '03-especificacion-2025-kdoc-mm_page_cache',
     '03-especificacion-2025-freebsd-arch-vm',
+    '03-paper-1974-ritchie-unix-1974',
+    '03-libro-2023-ostep-39-file-intro',
+    '03-especificacion-2025-kdoc-mm-api',
+    '03-especificacion-2025-kdoc-admin_sysctl_vm',
+    '03-especificacion-2025-man-man5_proc_pid_smaps',
+    '16_gui_2024_cmu_15445_03_database_storage_notes',
   ],
 });
 
@@ -1208,8 +1222,6 @@ const reemplazoDePaginas = planificar({
   hiperaristas: ['he-causal-evolutionary-spine-1936-2026', 'he-full-stack-memory-and-ownership'],
   laboratorios: ['lab03'],
   laminas: ['lam-memoria-como-cache-de-paginas'],
-  instrumentos: ['ins-politicas-de-reemplazo'],
-  rayosx: ['rx-un-proceso-que-no-cabe'],
   terminos: ['conjunto-de-trabajo', 'hiperpaginacion', 'espacio-de-intercambio'],
   fuentes: [
     '03-libro-2023-ostep-21-vm-beyondphys',
@@ -1322,7 +1334,10 @@ const paginasEnormes = planificar({
     '03-especificacion-2025-kdoc-admin_mm_transhuge',
     '03-especificacion-2025-kdoc-admin_mm_hugetlbpage',
     '03-especificacion-2025-linux-mm-concepts',
+    '03-especificacion-2025-linux-proc',
+    '03-especificacion-2025-man-man2_madvise',
     'intel-2026-sdm-vol3a',
+    'amd-2023-sog-zen4-57647',
     '03-especificacion-2019-arm-mmu-guide-2020',
     '03-paper-2016-kwon-ingens-2016',
     '03-paper-2013-basu-directseg-2013',
@@ -1425,6 +1440,7 @@ const medirLaMemoria = planificar({
     '03-especificacion-2025-kdoc-mm_numa',
     '03-especificacion-2025-kdoc-admin_mm_numa_policy',
     '03-especificacion-2025-kdoc-mm_physical_memory',
+    'drepper-2007-memory',
   ],
   lecturas: ['03-ref-2020-gregg-systems-performance-2e'],
 });
@@ -1483,10 +1499,10 @@ const sistemasDeArchivos = planificar({
   dialogaCon: ['procesos', 'sobrevivir-a-un-apagon', 'motor-de-almacenamiento'],
   hiperaristas: ['he-distributed-systems-and-system-design'],
   laminas: ['lam-capas-de-un-sistema-de-archivos'],
-  instrumentos: ['ins-inodo-y-sus-punteros'],
-  rayosx: ['rx-archivo-borrado-pero-abierto'],
+  instrumentos: ['ins-del-nombre-al-byte', 'ins-inodo-y-sus-punteros', 'ins-memoria-flash'],
   terminos: ['sistema-de-archivos', 'inodo'],
   fuentes: [
+    '03-paper-1974-ritchie-unix-1974',
     '03-libro-2023-ostep-37-file-disks',
     '03-libro-2023-ostep-39-file-intro',
     '03-libro-2023-ostep-40-file-implementation',
@@ -1553,9 +1569,9 @@ const sobrevivirAUnApagon = planificar({
   dialogaCon: ['archivos-en-memoria', 'motor-de-almacenamiento', 'arboles-lsm', 'transacciones'],
   hiperaristas: ['he-distributed-systems-and-system-design'],
   instrumentos: ['ins-corte-de-luz-en-el-diario'],
-  rayosx: ['rx-guardar-sin-fsync'],
   terminos: ['registro-por-diario'],
   fuentes: [
+    '03-especificacion-2025-kdoc-vfs',
     '03-libro-2023-ostep-39-file-intro',
     '03-libro-2023-ostep-42-file-journaling',
     '03-libro-2023-ostep-43-file-lfs',
@@ -1680,12 +1696,14 @@ const contenedores = planificar({
   dialogaCon: ['nucleo-y-privilegios', 'memoria-virtual', 'llamadas-al-sistema'],
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
   laminas: ['lam-tres-formas-de-aislar'],
-  rayosx: ['rx-filtros-seccomp-en-marcha', 'rx-espacio-de-nombres-denegado'],
   terminos: ['espacio-de-nombres-de-linux', 'contenedor-de-linux'],
   fuentes: [
     '03-especificacion-2025-man-man2_clone',
     '03-especificacion-2025-man-man5_proc_pid_status',
     '03-especificacion-2025-kdoc-psi',
+    '16_pap_2015_verma_borg_cluster_management_google_eurosys',
+    'linux-2025-control-group-v2-6-18',
+    '16_pap_2019_axboe_efficient_io_with_io_uring',
   ],
 });
 
@@ -1743,6 +1761,11 @@ const leerOtrosLenguajes = planificar({
         'Leer la partícula en Rust: `fn`, `let` y `let mut`, el tipo detrás del nombre (`x: i32`), `impl Particula` para las funciones del tipo, `&self` y `&mut self`, el `&p` que presta la partícula a `informar`, el `!` de `println!`, que avisa de que es una macro, y el rango `1..=3`, que incluye el 3.',
     },
     {
+      id: 'buscar-y-no-encontrar',
+      compromiso:
+        'Leer en Java, en Python y en Rust la función `buscar`, que recorre una lista y puede no encontrar nada: los arrays y las listas, el `for` que pasa por todos los elementos, `if` y `else`, `null`, `None` y `Option`, `match`, y qué pasa en cada uno cuando se usa el resultado sin comprobarlo.',
+    },
+    {
       id: 'typescript',
       compromiso:
         'Leer la partícula en TypeScript: los tipos escritos tras dos puntos, que se borran antes de ejecutar, `const` y `let`, la flecha `=>` de una función sin nombre, `new` y `this` como en Java y el texto entre comillas invertidas con `${}`.',
@@ -1750,17 +1773,12 @@ const leerOtrosLenguajes = planificar({
     {
       id: 'bash',
       compromiso:
-        'Leer la partícula en Bash: la primera línea `#!`, que elige el intérprete, variables sin tipo que se leen con `$`, `x=0` sin espacios junto al igual, `local`, `$1` y `$2` dentro de una función, `$(( x + v ))` para la cuenta, `$( … )` para recoger lo que imprime una orden, `do … done` donde C pone llaves y una función que entrega su resultado imprimiéndolo, porque su `return` solo da el estado de salida.',
+        'Leer la partícula en Bash: la primera línea `#!`, que elige el intérprete, variables sin tipo que se leen con `$`, `x=0` sin espacios junto al igual, `local`, `$1` y `$2` dentro de una función, `$(( x + v ))` para la cuenta, `$( … )` para recoger lo que imprime una orden, `do … done` donde C pone llaves y una función que entrega su resultado imprimiéndolo, porque su `return` solo da el código de salida, que tiene 8 bits.',
     },
     {
       id: 'lo-que-no-se-escribe',
       compromiso:
         'Señalar en cada versión lo que ocurre sin estar escrito (el objeto que llega a `mover` sin aparecer entre los paréntesis, la llamada al destructor dentro de `delete`, la conversión de los números a texto en el `+` de Java, los tipos que TypeScript borra antes de ejecutar y el proceso hijo que Bash crea para cada `$( … )`) y comprobar cada cosa con la herramienta que la enseña.',
-    },
-    {
-      id: 'falsos-amigos',
-      compromiso:
-        'Separar los signos que se escriben igual y significan otra cosa según el lenguaje: `&` en C, en C++, en Rust y en Bash, `const` en C++ y en TypeScript, `new` en C++ y en Java, `let` en Rust y en TypeScript, y los dos puntos de C++, Python, Rust y TypeScript.',
     },
     {
       id: 'lo-que-contesta-el-compilador',
@@ -1770,7 +1788,12 @@ const leerOtrosLenguajes = planificar({
     {
       id: 'tabla-de-construcciones',
       compromiso:
-        'Terminar con la tabla de todas las construcciones que han salido y, al lado de cada una, el capítulo del libro que la desmonta entera, para volver a ella cuando un programa posterior traiga algo que no se reconoce.',
+        'Reunir en una tabla todas las construcciones que han salido y, al lado de cada una, el capítulo del libro que la desmonta entera, para volver a ella cuando un programa posterior traiga algo que no se reconoce.',
+    },
+    {
+      id: 'falsos-amigos',
+      compromiso:
+        'Separar los signos que se escriben igual y significan otra cosa según el lenguaje: `&` en C, en C++, en Rust y en Bash, `const` en C++ y en TypeScript, `new` en C++ y en Java, `let` en Rust y en TypeScript, los dos puntos de C++, Python, Rust y TypeScript, y el `=` entre dos partículas, que en C y en C++ copia, en Java y en Python hace que dos nombres lleven a la misma y en Rust la cambia de dueña.',
     },
   ],
   prerrequisitos: ['leer-un-programa'],
@@ -1794,7 +1817,6 @@ const leerOtrosLenguajes = planificar({
     'nombres-en-python',
     'prestamos',
   ],
-  laminas: ['lam-construcciones-y-capitulos'],
   instrumentos: ['ins-lo-que-no-se-escribe'],
   terminos: [],
   fuentes: [
@@ -1927,7 +1949,7 @@ const formasDeLlegarAUnObjeto = planificar({
     {
       id: 'identidad-e-igualdad',
       compromiso:
-        'Distinguir identidad de igualdad, y explicar por qué en CPython dos enteros iguales calculados por separado son el mismo objeto si valen 256 y dos objetos distintos si valen 257, un detalle de CPython que el lenguaje no promete.',
+        'Distinguir identidad de igualdad, y explicar por qué en CPython dos enteros iguales calculados por separado son el mismo objeto si son pequeños y dos objetos distintos si no, con una frontera que cambia con la versión y que el lenguaje no promete.',
     },
     {
       id: 'objeto-en-otros-lenguajes',
@@ -1946,6 +1968,7 @@ const formasDeLlegarAUnObjeto = planificar({
   mitos: [3],
   laboratorios: ['lab04'],
   laminas: ['lam-cinco-formas-de-llegar'],
+  instrumentos: ['ins-cinco-maneras-de-llegar'],
   rayosx: ['rx-identidad-o-igualdad'],
   terminos: ['puntero', 'handle', 'indice'],
   fuentes: [
@@ -2155,7 +2178,7 @@ const delArchivoAlProceso = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-de-secciones-a-segmentos'],
   instrumentos: ['ins-mapa-del-proceso'],
-  rayosx: ['rx-dos-ejecuciones-dos-mapas', 'rx-una-variable-por-hilo'],
+  rayosx: ['rx-codigo-en-cualquier-direccion', 'rx-una-variable-por-hilo'],
   terminos: [
     'cargador',
     'biblioteca-compartida',
@@ -2255,8 +2278,8 @@ const structsPorDentro = planificar({
   hiperaristas: ['he-compilation-lowering-linking-and-abi'],
   laboratorios: ['lab04'],
   laminas: ['lam-struct-en-bytes'],
-  instrumentos: ['ins-ordenar-campos', 'ins-campos-de-bits'],
-  rayosx: ['rx-24-16-y-10-bytes'],
+  instrumentos: ['ins-campos-de-bits', 'ins-leida-en-otra-maquina'],
+  rayosx: ['rx-tres-tamanos-de-struct'],
   terminos: ['relleno', 'campo-de-bits', 'union', 'miembro-de-array-flexible'],
   fuentes: [
     '04-especificacion-2024-wg14-c23-n3220',
@@ -2272,7 +2295,7 @@ const structsPorDentro = planificar({
 const punterosYArrays = planificar({
   id: 'punteros-y-arrays',
   titulo: 'Punteros y arrays en C',
-  pregunta: '¿Por qué sizeof de mi array da 40 en main y 8 dentro de la función a la que se lo paso?',
+  pregunta: '¿Por qué una función no sabe cuántos elementos tiene el array que le paso?',
   promesa:
     'Sabrás explicar cuándo un array se convierte en un puntero y cuándo no, hacer aritmética de punteros sin salirte de lo permitido, recorrer arrays de varias dimensiones y cadenas, y decir qué promete `restrict`.',
   bloques: ['G'],
@@ -2661,7 +2684,7 @@ const asignadorPorDentro = planificar({
     {
       id: 'dlmalloc-y-glibc',
       compromiso:
-        'Recorrer las piezas del asignador de glibc, que deriva de ptmalloc y este de dlmalloc: contenedores por tamaño, el trozo superior, varias arenas para los hilos y las listas que no fusionan al liberar (los fastbins de `mallopt` y la caché por hilo que nombra el mensaje «double free detected in tcache 2»), por las que un bloque liberado puede seguir ocupando memoria.',
+        'Recorrer las piezas del asignador de glibc, que deriva de ptmalloc y este de dlmalloc: contenedores por tamaño, el trozo superior, varias arenas para los hilos y la caché por hilo, que no fusiona al liberar y a la que nombra el mensaje «double free detected in tcache 2». Decir que los fastbins de `mallopt` ya no están en glibc 2.43.',
     },
     {
       id: 'brk-o-mmap',
@@ -2671,12 +2694,12 @@ const asignadorPorDentro = planificar({
     {
       id: 'viaje-de-un-malloc',
       compromiso:
-        'Seguir un `malloc` entero, desde la llamada hasta el marco que pone el núcleo del sistema operativo en el primer acceso, y comprobar con `strace` y `getrusage` que un millón de `malloc` y `free` le cuestan dos llamadas al sistema (una para preguntar dónde acaba el montón y otra para ampliarlo) y unas decenas de fallos de página.',
+        'Seguir un `malloc` entero, desde la llamada hasta el marco que pone el núcleo del sistema operativo en el primer acceso, y comprobar con `strace` y `getrusage` que un millón de `malloc` y `free` le cuestan dos llamadas al sistema (una para preguntar dónde acaba el montón y otra para ampliarlo) y muy pocos fallos de página, porque se reutiliza el mismo bloque.',
     },
     {
       id: 'free-y-el-sistema',
       compromiso:
-        'Refutar el mito 7 con sus tres casos: un bloque servido con `mmap` vuelve al sistema operativo en el acto con `munmap`. Uno pequeño se queda en las listas del asignador, y solo cuando el hueco libre de la cima del montón pasa de `M_TRIM_THRESHOLD` lo recorta el propio `free` con `brk`. Y un solo bloque vivo en la cima, como el de un `fopen`, retiene todo lo de debajo, que únicamente sale con `malloc_trim`.',
+        'Refutar el mito 7 con sus tres casos: un bloque servido con `mmap` vuelve al sistema operativo en el acto con `munmap`. Uno pequeño se queda en las listas del asignador, y solo cuando el hueco libre de la cima del montón pasa de `M_TRIM_THRESHOLD` lo recorta el propio `free` con `brk`. Y un solo bloque ocupado en la cima retiene todo lo de debajo, que únicamente sale con `malloc_trim`. Puede ser uno que nadie ha pedido a propósito, como el de un `fopen` o las tablas de la propia caché por hilo.',
     },
     {
       id: 'soltar-paginas-tambien-cuesta',
@@ -2799,7 +2822,7 @@ const arenasPoolsYSlabs = planificar({
     {
       id: 'cinco-asignadores-una-secuencia',
       compromiso:
-        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y tiempo.',
+        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y páginas ocupadas.',
     },
   ],
   prerrequisitos: ['asignador-por-dentro'],
@@ -2970,7 +2993,7 @@ const tipoEfectivoYAliasing = planificar({
     {
       id: 'el-memset-de-lattner',
       compromiso:
-        'Explicar el ejemplo de Lattner en el que un bucle que pone ceros se convierte en una llamada a `memset` solo porque la regla lo permite.',
+        'Explicar cómo un bucle que pone ceros se convierte en una llamada a `memset` solo porque la regla lo permite, y qué pasa si el puntero cae sobre el contador.',
     },
     {
       id: 'por-que-existe-la-regla',
@@ -3120,7 +3143,7 @@ const procedenciaDePunteros = planificar({
     {
       id: 'optimizaciones-que-chocan',
       compromiso:
-        'Seguir el ejemplo de Ralf Jung en el que tres optimizaciones correctas por separado producen juntas un programa que imprime lo que el original no podía imprimir.',
+        'Cambiar en un programa un entero por otro que vale lo mismo, ver que imprime otra cosa y explicar por qué dos optimizaciones que parecen correctas no pueden estar permitidas a la vez, como contó Ralf Jung.',
     },
     {
       id: 'procedencia-en-llvm',
@@ -3263,7 +3286,11 @@ const erroresDeMemoria = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-mapa-de-errores-de-memoria', 'lam-la-misma-direccion-otro-objeto'],
   instrumentos: ['ins-errores-paso-a-paso'],
-  rayosx: ['rx-uso-tras-liberar-lee-otro-dueno', 'rx-desbordamiento-con-mensaje-enganoso'],
+  rayosx: [
+    'rx-uso-tras-liberar-lee-otro-dueno',
+    'rx-desbordamiento-con-mensaje-enganoso',
+    'rx-luz-sin-valor',
+  ],
   terminos: [
     'error-espacial',
     'error-temporal',
@@ -3448,7 +3475,7 @@ const dificultarElAtaque = planificar({
   laminas: ['lam-defensas-sobre-un-marco-de-llamada'],
   rayosx: ['rx-tres-finales-para-un-desbordamiento'],
   terminos: ['canario'],
-  fuentes: ['04-paper-2013-szekeres-sok-2013', '04-paper-2024-whitehouse-oncd-2024'],
+  fuentes: ['04-paper-2013-szekeres-sok-2013', '04-paper-2024-whitehouse-oncd-2024', 'intel-2026-sdm-vol1'],
 });
 
 const defensasDeMemoria = planificar({
@@ -3519,7 +3546,7 @@ const defensasDeMemoria = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-una-capacidad-cheri'],
   instrumentos: ['ins-etiquetas-de-memoria'],
-  rayosx: ['rx-handle-caducado'],
+  rayosx: ['rx-limites-que-sobran', 'rx-handle-caducado', 'rx-etiquetar-y-leer'],
   terminos: ['etiquetado-de-memoria', 'handle-con-generacion', 'capacidad-de-cheri'],
   fuentes: [
     '04-paper-2018-serebryany-mte-2018',
@@ -3534,6 +3561,7 @@ const defensasDeMemoria = planificar({
     '04-paper-2024-whitehouse-oncd-2024',
     '04-guia_curso-2024-chromium-memsafety',
     '04-guia_curso-2018-floooh-handles',
+    '07-spec-2026-wg21-cpp26-n5050',
   ],
   lecturas: ['04-paper-2014-woodruff-cheri-tr850-2014', '04-paper-2015-chisnall-cheri-tr876-2015'],
 });
@@ -3674,21 +3702,27 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
   {
     capitulo: 'del-archivo-al-proceso',
     laboratorio: 'lab04',
-    escena: 'mapa-del-proceso',
+    escena: 'mapa/donde-cae-cada-una',
     queEnsena:
-      'El mapa de memoria de un proceso con su código, sus datos, el TLS, la pila con sus marcos de llamada y el montón.',
+      'Variables de todas las clases y la región del mapa en la que cae cada una: código, datos, TLS, pila o montón.',
   },
   {
     capitulo: 'structs-por-dentro',
     laboratorio: 'lab04',
-    escena: 'relleno-por-alineacion',
-    queEnsena: 'De dónde sale cada byte de relleno de una struct.',
+    escena: 'struct/libre',
+    queEnsena: 'De dónde sale cada byte de relleno de una struct, y cuánto se ahorra al mover sus miembros.',
   },
   {
     capitulo: 'structs-por-dentro',
     laboratorio: 'lab04',
-    escena: 'reordenar-campos',
-    queEnsena: 'Mover los campos de una struct y ver al momento cuánto relleno se ahorra.',
+    escena: 'struct/un-millon-de-estas',
+    queEnsena: 'Cuántas líneas de caché hay que traer para recorrer un millón de structs, según su orden.',
+  },
+  {
+    capitulo: 'structs-por-dentro',
+    laboratorio: 'lab04',
+    escena: 'struct/la-union',
+    queEnsena: 'Los miembros de una unión en el mismo sitio, y de quién es su tamaño y su alineación.',
   },
   {
     capitulo: 'pedir-y-devolver-memoria',
@@ -3760,6 +3794,7 @@ export const diseccionesDelVolumen2: Readonly<Partial<Record<IdCapitulo, readonl
   ],
   'llamadas-al-sistema': ['dis-write-en-registros'],
   'ambito-y-vida': ['dis-static'],
+  'punteros-y-arrays': ['dis-array-de-punteros-y-puntero-a-array'],
 };
 
 /**

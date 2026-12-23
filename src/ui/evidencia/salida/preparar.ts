@@ -3,7 +3,7 @@
  * se pueden plegar, con la orden, las versiones y cómo terminó, y las líneas de nuestro código que
  * señalan sus errores.
  */
-import type { Evidencia } from '#aplicacion/libro/libro.ts';
+import type { EjemploComprobado, Evidencia } from '#aplicacion/libro/libro.ts';
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
 import { comoTermino, describirPaso, fechaDe } from '../comprobacion.ts';
 import type { PasoComprobado } from '../comprobacion.ts';
@@ -63,8 +63,10 @@ export interface SalidaPreparada {
   readonly fecha: string;
 }
 
-/** A partir de aquí, una salida se lee mejor plegada por partes. */
-const LINEAS_SIN_PLEGAR = 24;
+/** Cuántas se ven de una salida larga antes de plegar el resto. */
+export const LINEAS_A_LA_VISTA = 24;
+/** A partir de aquí, una salida se lee mejor plegada por partes. Por tres líneas no compensa: es lo que ocupa abrirlas. */
+const LINEAS_SIN_PLEGAR = LINEAS_A_LA_VISTA + 3;
 /** Líneas que se enseñan a cada lado de la señalada. */
 const ALREDEDOR = 2;
 
@@ -94,19 +96,34 @@ const SUSTITUCION = /‹[^›\n]+›/u;
 
 const lineasDe = (texto: string): number => (texto === '' ? 0 : texto.replace(/\n$/u, '').split('\n').length);
 
-export async function prepararSalida(
-  evidencia: Evidencia,
+interface PasoElegido {
+  readonly pedido: EjemploComprobado['manifiesto']['pasos'][number];
+  readonly obtenido: EjemploComprobado['resultado']['pasos'][number];
+}
+
+/** El paso que pide un `<Salida>`, o un error con los que hay. Lo usa también `pnpm contenido:comprobar`. */
+export function elegirPaso(
+  { manifiesto, resultado }: EjemploComprobado,
   peticion: PeticionDeSalida,
-): Promise<SalidaPreparada> {
-  const ejemplo = idDeEjemplo(peticion.ejemplo);
-  const { manifiesto, resultado, fuentes } = await evidencia.ejemplo(ejemplo);
+): PasoElegido {
   const ids = manifiesto.pasos.map(({ id }) => id);
   const id = peticion.paso ?? ids.at(-1) ?? '';
   const pedido = manifiesto.pasos.find((paso) => paso.id === id);
   const obtenido = resultado.pasos.find((paso) => paso.id === id);
   if (pedido === undefined || obtenido === undefined) {
-    throw new Error(`${ejemplo} no tiene el paso «${id}». Sus pasos son: ${ids.join(', ')}`);
+    throw new Error(`${peticion.ejemplo} no tiene el paso «${id}». Sus pasos son: ${ids.join(', ')}`);
   }
+  return { pedido, obtenido };
+}
+
+export async function prepararSalida(
+  evidencia: Evidencia,
+  peticion: PeticionDeSalida,
+): Promise<SalidaPreparada> {
+  const ejemplo = idDeEjemplo(peticion.ejemplo);
+  const comprobado = await evidencia.ejemplo(ejemplo);
+  const { manifiesto, resultado, fuentes } = comprobado;
+  const { pedido, obtenido } = elegirPaso(comprobado, peticion);
   const paso = describirPaso(pedido, resultado);
 
   const flujos: FlujoPreparado[] = (['salida', 'errores'] as const)

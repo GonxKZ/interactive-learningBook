@@ -1,0 +1,20 @@
+{
+  "id": "sobrevivir-a-un-apagon/renombrar-a-medias",
+  "titulo": "Un rename que se corta en un disco sin diario",
+  "archivos": ["fabricar.sh", "cortes.sh"],
+  "pasos": [
+    {
+      "id": "que-cambia",
+      "titulo": "Los bloques que cambia un rename",
+      "orden": "bash fabricar.sh && cmp -l antes.img despues.img | awk '{ print int(($1 - 1) / 4096) }' | sort -n | uniq -c",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "cortes",
+      "titulo": "Lo que queda después de cada corte, con el disco ya reparado",
+      "orden": "bash cortes.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "no existe" } }
+    }
+  ],
+  "determinista": true
+}

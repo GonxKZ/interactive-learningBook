@@ -2,11 +2,12 @@
  * El catálogo del explorador, reducido a lo que hace falta para filtrar y pintar la lista: cabe en un
  * JSON pequeño que el navegador pide solo cuando el lector empieza a explorar.
  *
- * Cada documento sale una vez. El catálogo archiva 85 documentos en dos carpetas, como dos entradas:
+ * Cada documento sale una vez. El catálogo tiene 85 copias, de obras archivadas en más de una carpeta:
  * aquí la copia suma al original su carpeta, sus temas y sus rutas, y todo lo que solo admite un valor
  * (título, año, tipo, nivel, acceso, licencia) lo pone el original.
  *
- * Los documentos de origen, el material de partida del proyecto, no se publican: no salen ni cuentan.
+ * Los documentos de origen, el material de partida del proyecto, no se publican: no salen ni cuentan. Las obras
+ * añadidas tampoco están aquí, porque no son de la biblioteca (`obrasAnadidas`, en `paginas.ts`).
  *
  * Las obras se guardan en orden de lectura: carpeta a carpeta, en el orden en que se apoyan unas en
  * otras, y dentro de cada carpeta como dice `ordenDeLectura`. Así una obra es un número, su posición.
@@ -14,6 +15,8 @@
 import { ACCESOS, FICHAS_DE_ACCESO } from '#dominio/catalogo/recurso.ts';
 import type { Recurso } from '#dominio/catalogo/recurso.ts';
 import type { IdHiperarista, IdRecurso, IdRuta } from '#dominio/compartido/identificadores.ts';
+import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
+import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
 import type { Biblioteca } from '../libro/libro.ts';
 import { porFaceta } from './filtro.ts';
@@ -119,8 +122,21 @@ export function sePublica(recurso: Pick<Recurso, 'acceso'>): boolean {
   return recurso.acceso !== 'documento-de-origen';
 }
 
-export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'>): CatalogoCompacto {
-  const { recursos, hipergrafo } = biblioteca;
+/** Si una obra es de la biblioteca descargada. Las añadidas se citan, pero no se cuentan con ella. */
+export function esDeLaBiblioteca(recurso: Pick<Recurso, 'anadida'>): boolean {
+  return recurso.anadida === undefined;
+}
+
+/**
+ * El plan del libro añade una faceta más: la pregunta que contesta cada capítulo, con las obras en las
+ * que se apoya y las que propone para seguir. Sin plan, no hay preguntas.
+ */
+export function compactar(
+  biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'>,
+  plan: readonly PlanDeVolumen[] = [],
+): CatalogoCompacto {
+  const { hipergrafo } = biblioteca;
+  const recursos = new Map([...biblioteca.recursos].filter(([, recurso]) => esDeLaBiblioteca(recurso)));
 
   /**
    * El documento del que `id` es copia, siguiendo la cadena. Si no es copia de nada que exista, o la
@@ -150,6 +166,8 @@ export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'
 
   const posicionDe = new Map(enOrden.map((documento, posicion) => [documento.id, posicion]));
   const posicion = (id: IdRecurso): number | undefined => posicionDe.get(originalDe(id));
+  const deMenorAMayor = (ids: readonly IdRecurso[]): readonly number[] =>
+    [...new Set(ids.flatMap((id) => posicion(id) ?? []))].sort((a, b) => a - b);
   const cuantas = enOrden.length;
   const obra = (p: number): Recurso | undefined => enOrden[p];
 
@@ -198,7 +216,7 @@ export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'
     tema: sinVacias(
       hipergrafo.hiperaristas.map((tema) => ({
         opcion: { clave: claveDeTema(tema.id), etiqueta: tema.titulo },
-        posiciones: [...new Set(tema.recursos.flatMap((id) => posicion(id) ?? []))].sort((a, b) => a - b),
+        posiciones: deMenorAMayor(tema.recursos),
       })),
     ),
     ruta: sinVacias(
@@ -210,6 +228,12 @@ export function compactar(biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'
       opcion: { ...opcion, clave: reservar(opcion.clave, usadasEnRutas) },
       posiciones,
     })),
+    capitulo: sinVacias(
+      capitulosDe(plan).map(({ id, pregunta, fuentes, lecturas }) => ({
+        opcion: { clave: id, etiqueta: pregunta },
+        posiciones: deMenorAMayor([...fuentes, ...lecturas]),
+      })),
+    ),
   };
 
   const aniosOriginales = enOrden.map(({ anioOriginal }) => anioOriginal);

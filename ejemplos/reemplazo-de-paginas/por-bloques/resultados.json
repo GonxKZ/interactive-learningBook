@@ -1,0 +1,37 @@
+{
+  "id": "reemplazo-de-paginas/por-bloques",
+  "huella": "a6368e88304bb467c6d6c49aaac0950f55866a956dc931df5b1d1695482c87f3",
+  "huellas": {
+    "manifiesto": "217a683d240c146f3a9fd31bac5d0221d7bd986453e59d64d424296fedd2c4de",
+    "archivos": [
+      {
+        "nombre": "bloques.c",
+        "huella": "88c58c4e07d0baec1b32acb1c586f17696744b9f51861604d7763fce0958534e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:57:39.010Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "preparar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 bloques.c -o bloques && stat -f -c %T . && head -c 144M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2/ext3\n   0B 0  144M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./bloques",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "110592 accesos, 36864 fallos mayores\n",
+      "errores": ""
+    }
+  ]
+}

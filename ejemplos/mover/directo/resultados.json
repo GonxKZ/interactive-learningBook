@@ -1,0 +1,37 @@
+{
+  "id": "mover/directo",
+  "huella": "51fd0c0d19d4a6814f06a2888b678ad2b1f523f61652e486de1db7f12e9e9957",
+  "huellas": {
+    "manifiesto": "cf31d28d4a94920d1905b9389e3e3c002171790904840570ae034759f8f33225",
+    "archivos": [
+      {
+        "nombre": "directo.cpp",
+        "huella": "6d307d6a1bc78a3f30088a78de36ce8296c2c4faf50ae5e8d025669bd939d316"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:02:45.110Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp14",
+      "orden": "g++ -std=c++14 -fno-elide-constructors directo.cpp -o directo && ./directo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace uno\nse mueve\nse mueve\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp17",
+      "orden": "g++ -std=c++17 -fno-elide-constructors directo.cpp -o directo && ./directo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace uno\n",
+      "errores": ""
+    }
+  ]
+}

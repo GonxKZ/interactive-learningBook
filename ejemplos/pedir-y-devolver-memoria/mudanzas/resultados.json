@@ -1,0 +1,38 @@
+{
+  "id": "pedir-y-devolver-memoria/mudanzas",
+  "huella": "4042036b11ad13ef8425f3d9648bcc778d1fb9b9c0ad848e249dcf9baa18abdc",
+  "huellas": {
+    "manifiesto": "ab4040bec80e190226178ec299473fc5a8eaac2a277de7c02527be867a244868",
+    "archivos": [
+      {
+        "nombre": "mudanzas.c",
+        "huella": "b27f363f55344ef4adb6d1cced50865d97d49ea2fd7e97a33adf679a33de9765"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:16:58.074Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra mudanzas.c -o mudanzas && ./mudanzas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      32 sigue ahi\n      64 se ha mudado\n     128 sigue ahi\n     256 sigue ahi\n     512 sigue ahi\n    1024 sigue ahi\n    2048 sigue ahi\n    4096 sigue ahi\n    8192 sigue ahi\n   16384 sigue ahi\n   32768 sigue ahi\n   65536 sigue ahi\n  131072 se ha mudado\n  262144 se ha mudado\n  524288 se ha mudado\n 1048576 se ha mudado\n 2097152 se ha mudado\n 4194304 se ha mudado\n 8388608 se ha mudado\n16777216 se ha mudado\n",
+      "errores": ""
+    },
+    {
+      "id": "nucleo",
+      "orden": "strace -e trace=mremap ./mudanzas 2>&1 > /dev/null",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mremap(‹A›, 135168, 266240, MREMAP_MAYMOVE) = ‹B›\nmremap(‹B›, 266240, 528384, MREMAP_MAYMOVE) = ‹C›\nmremap(‹C›, 528384, 1052672, MREMAP_MAYMOVE) = ‹D›\nmremap(‹D›, 1052672, 2101248, MREMAP_MAYMOVE) = ‹E›\nmremap(‹E›, 2101248, 4198400, MREMAP_MAYMOVE) = ‹F›\nmremap(‹F›, 4198400, 8392704, MREMAP_MAYMOVE) = ‹G›\nmremap(‹G›, 8392704, 16781312, MREMAP_MAYMOVE) = ‹H›\n+++ exited with 0 +++\n",
+      "errores": ""
+    }
+  ]
+}

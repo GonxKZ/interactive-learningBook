@@ -1,0 +1,297 @@
+{
+  "id": "maquina-virtual/de-l",
+  "huella": "f94b3bd4984b04adaea2da140b9c845a0317dd58e2fe0191a628763518990cad",
+  "huellas": {
+    "manifiesto": "83dda41c6ec4e726a2cd4865d66a8dfe1f9035939daa5ae29ff95cd80c551ef8",
+    "archivos": [
+      {
+        "nombre": "arbol.ts",
+        "huella": "75987c5fe64e0abee15feb3fc856c85ac1040da2e1ce1d6a9c82c954756d2819"
+      },
+      {
+        "nombre": "leer.ts",
+        "huella": "4bbb39695a33fd6f1e0c55f2c3a91aa36b2018d0d00a3343f9f5b5f02cde22f0"
+      },
+      {
+        "nombre": "codigo.ts",
+        "huella": "8d52641db8b6290e4fa100fb74ec6beb46c9da9b327bf73de5719f6db8454ac3"
+      },
+      {
+        "nombre": "compilador.ts",
+        "huella": "00d54ad3a629218181b33fc7b8a93fb491adacaec00b128d0c999495a2fb1172"
+      },
+      {
+        "nombre": "maquina.ts",
+        "huella": "12bdafe06e9a7db7140dd4f0bc73b1468de8362b8de0120bfdec115188b7bc53"
+      },
+      {
+        "nombre": "ejecuta.ts",
+        "huella": "95edc46bbabc467088b4ac869f9f7371360cad999c35e3206f309457846dbd23"
+      },
+      {
+        "nombre": "predictor.ts",
+        "huella": "d0aa77b889a025972705ef2c333aa7655de40b1d99ec6fd03029e454e4821794"
+      },
+      {
+        "nombre": "interprete.ts",
+        "huella": "a54cba3472101eb9d4b9723eaa606f7ddbeaec4175d06e3c86160b12bf8e3f37"
+      },
+      {
+        "nombre": "azar.ts",
+        "huella": "609757e730091068499c63767b847b6ee3195d5c003ac67338e32d73fb5dbcbb"
+      },
+      {
+        "nombre": "compara.ts",
+        "huella": "515a1538265ebde82599bbd7386571a79e7607df422bdbcf0ff94b8773d3048f"
+      },
+      {
+        "nombre": "nan.diff",
+        "huella": "40a77740bb50c68e086ebe2296daee2b09a7fe87f7af90b6b9a40b590b0dda2a"
+      },
+      {
+        "nombre": "dos-locales.diff",
+        "huella": "022cbf5a31b2a517a94662a65a362a42a5d26bfaba90c1f750232cc815550b56"
+      },
+      {
+        "nombre": "principio.l",
+        "huella": "24f421dc5095bc14f2148e6479d9cb326fa0b43bbc078eb8677e99331b634eef"
+      },
+      {
+        "nombre": "cuadrados.l",
+        "huella": "e2e8d71b7983ec0347753be8669e444e86513acdc18bbc0627cf1a1b9f4d16aa"
+      },
+      {
+        "nombre": "hola.l",
+        "huella": "0974f5bd01f0ae7f6efe0edc469bd5bff715b11dbdabaa5a369f4e0a6043a43d"
+      },
+      {
+        "nombre": "division.l",
+        "huella": "153c5413cdd555c8ee09d72adb5f09e129100c304cd395453e014ae24da42b03"
+      },
+      {
+        "nombre": "busca.l",
+        "huella": "31418506a5d4c32b74adb724e5ed0cb67bcf14c6ce17884ec83f0cf1415a19b3"
+      },
+      {
+        "nombre": "contador.l",
+        "huella": "45326adfdc5b5ce7af132eadc30ed140e2f60719e529b4f18fd346a8207b6904"
+      },
+      {
+        "nombre": "comparte.l",
+        "huella": "e2039b326fe4624a67a8f9f4041df47b1f87880bab73d03f9623a3762c9fdcde"
+      },
+      {
+        "nombre": "escapa.l",
+        "huella": "229e7f032634c8c0a016711589e934c6c7dc5285aeab5a2cfc12bf942f29e134"
+      },
+      {
+        "nombre": "par.l",
+        "huella": "918472c65d0e5f0443f6197f7baf03a3d7c28981698c1c982f5f3b56ab23ee60"
+      },
+      {
+        "nombre": "punto.l",
+        "huella": "4b0eea1380f8ce2095499b00da7d4923c9e1493fcf0c78c9e9c1f719769dfef9"
+      },
+      {
+        "nombre": "mayor.l",
+        "huella": "c7666a9492de86a7aa7d1783ca99a6f6e660d8496f410eab465108abcdf8a951"
+      },
+      {
+        "nombre": "desborda.l",
+        "huella": "0ff452ad957e10665e4f85682f2bdfb14d65a6cc3358acf8ba2f9b8cbb67d445"
+      },
+      {
+        "nombre": "justo.l",
+        "huella": "f4f6c7a40c2fb8ae9d423f7af7c81bf5aaacbecac2b74f17616b49d453f6babc"
+      },
+      {
+        "nombre": "agota.l",
+        "huella": "816fc58b746d62bcafcd34657c35b582a4adc43d04537c210da18b6404525f14"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:13:18.312Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "principio-codigo",
+      "orden": "node ejecuta.ts principio.l --codigo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "principal:\n   0    2  CONST 0             1\n   3       CONST 1             2\n   6       CONST 2             3\n   9       MUL_E\n  10       SUMA_E\n  11       NATIVA 5 1          texto_e\n  14       NATIVA 0 1          escribe\n  17       SACA\n  18    3  NADA\n  19       DEVUELVE\n\n",
+      "errores": ""
+    },
+    {
+      "id": "principio-pasos",
+      "orden": "node ejecuta.ts principio.l --pasos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0  CONST           principal:\n   3  CONST           principal: | 1\n   6  CONST           principal: | 1 | 2\n   9  MUL_E           principal: | 1 | 2 | 3\n  10  SUMA_E          principal: | 1 | 6\n  11  NATIVA          principal: | 7\n  14  NATIVA          principal: | \"7\"\n7\n  17  SACA            principal: | nada\n  18  NADA            principal:\n  19  DEVUELVE        principal: | nada\n",
+      "errores": ""
+    },
+    {
+      "id": "cuanto-ocupan",
+      "orden": "wc -l compilador.ts maquina.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  417 compilador.ts\n  443 maquina.ts\n  860 total\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrados-codigo",
+      "orden": "node ejecuta.ts cuadrados.l --codigo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "principal:\n   0    2  CONST 0             0\n   3    3  CONST 0             0\n   6       CONST 1             1000\n   9       LOCAL_CARGA 1\n  12       LOCAL_CARGA 2\n  15       MENOR_E\n  16       SALTA_SI_FALSO 32   a 51\n  19       GASTA\n  20       LOCAL_CARGA 1\n  23    4  LOCAL_CARGA 0\n  26       LOCAL_CARGA 3\n  29       LOCAL_CARGA 3\n  32       MUL_E\n  33       SUMA_E\n  34       LOCAL_GUARDA 0\n  37    5  SACA\n  38    3  LOCAL_CARGA 1\n  41       CONST 2             1\n  44       SUMA_E\n  45       LOCAL_GUARDA 1\n  48       VUELTA 42           a 9\n  51    5  SACA\n  52       SACA\n  53    6  LOCAL_CARGA 0\n  56       NATIVA 5 1          texto_e\n  59       NATIVA 0 1          escribe\n  62       SACA\n  63    7  NADA\n  64       DEVUELVE\n\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrados-cuenta",
+      "orden": "node ejecuta.ts cuadrados.l --cuenta | tail -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "18015  en total\n",
+      "errores": ""
+    },
+    {
+      "id": "hola-pasos",
+      "orden": "node ejecuta.ts hola.l --pasos | sed -n '10,20p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  23  LOCAL_CARGA     principal: | 0 | 1 | 11 | 1\n  26  GLOBAL_CARGA    principal: | 0 | 1 | 11 | 1 | 0\n  29  LOCAL_CARGA     principal: | 0 | 1 | 11 | 1 | 0 | cuadrado\n  32  LLAMA           principal: | 0 | 1 | 11 | 1 | 0 | cuadrado | 1\n   0  LOCAL_CARGA     principal: | 0 | 1 | 11 | 1 | 0 | cuadrado: | 1\n   3  LOCAL_CARGA     principal: | 0 | 1 | 11 | 1 | 0 | cuadrado: | 1 | 1\n   6  MUL_E           principal: | 0 | 1 | 11 | 1 | 0 | cuadrado: | 1 | 1 | 1\n   7  DEVUELVE        principal: | 0 | 1 | 11 | 1 | 0 | cuadrado: | 1 | 1\n  34  SUMA_E          principal: | 0 | 1 | 11 | 1 | 0 | 1\n  35  LOCAL_GUARDA    principal: | 0 | 1 | 11 | 1 | 1\n  38  SACA            principal: | 1 | 1 | 11 | 1\n",
+      "errores": ""
+    },
+    {
+      "id": "hola",
+      "orden": "node ejecuta.ts hola.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma de cuadrados: 385\n7 / -2 = -3, 7 % -2 = 1\n0.1 + 0.2 = 0.30000000000000004\n1.0 / 0.0 = inf\n",
+      "errores": ""
+    },
+    {
+      "id": "division-codigo",
+      "orden": "node ejecuta.ts division.l --codigo | sed 13q",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "reparte:\n   0    2  LOCAL_CARGA 1\n   3       CONST 0             0\n   6       IGUAL_E\n   7       NO\n   8       SALTA_SI_FALSO_QUEDA 12  a 23\n  11       SACA\n  12       LOCAL_CARGA 0\n  15       LOCAL_CARGA 1\n  18       DIV_E\n  19       CONST 1             10\n  22       MAYOR_E\n  23       SALTA_SI_FALSO 4    a 30\n",
+      "errores": ""
+    },
+    {
+      "id": "contador-codigo",
+      "orden": "node ejecuta.ts contador.l --codigo | sed 13q",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fn:\n   0    4  CAPTURA_CARGA 0\n   3       CONST 0             1\n   6       SUMA_E\n   7       CAPTURA_GUARDA 0\n  10    5  CAPTURA_CARGA 0\n  13       DEVUELVE\n\ncontador:\n   0    2  CONST 0             0\n   3    3  CLAUSURA 1          local 0\n   9       DEVUELVE\n\n",
+      "errores": ""
+    },
+    {
+      "id": "contador",
+      "orden": "node ejecuta.ts contador.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a: 3, b: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "comparte-pasos",
+      "orden": "node ejecuta.ts comparte.l --pasos | sed -n '2,12p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   3  CLAUSURA        principal: | 0\n   9  LOCAL_CARGA     principal: | 0 | fn[→1]\n  12  LLAMA           principal: | 0 | fn[→1] | fn[→1]\n   0  CAPTURA_CARGA   principal: | 0 | fn[→1] | fn[→1]:\n   3  CONST           principal: | 0 | fn[→1] | fn[→1]: | 0\n   6  SUMA_E          principal: | 0 | fn[→1] | fn[→1]: | 0 | 1\n   7  CAPTURA_GUARDA  principal: | 0 | fn[→1] | fn[→1]: | 1\n  10  NADA            principal: | 1 | fn[→1] | fn[→1]:\n  11  DEVUELVE        principal: | 1 | fn[→1] | fn[→1]: | nada\n  14  SACA            principal: | 1 | fn[→1] | nada\n  15  LOCAL_CARGA     principal: | 1 | fn[→1]\n",
+      "errores": ""
+    },
+    {
+      "id": "escapa-pasos",
+      "orden": "node ejecuta.ts escapa.l --pasos | tail -n 11 | head -n 6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  40  DEVUELVE        principal: | busca: | 100 | 8 | 100 | 8 | fn[→5]\n   8  LOCAL_CARGA     principal: | fn[8]\n  11  LLAMA           principal: | fn[8] | fn[8]\n   0  CAPTURA_CARGA   principal: | fn[8] | fn[8]:\n   3  DEVUELVE        principal: | fn[8] | fn[8]: | 8\n  13  NATIVA          principal: | fn[8] | 8\n",
+      "errores": ""
+    },
+    {
+      "id": "punto-codigo",
+      "orden": "node ejecuta.ts punto.l --codigo | sed 9q",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "principal:\n   0    4  NUEVO 1\n   3       CONST 0             1\n   6       FIJA 0\n   9       CONST 1             2\n  12       FIJA 1\n  15    5  LOCAL_CARGA 0\n  18       COPIA\n  19       CONST 2             9\n",
+      "errores": ""
+    },
+    {
+      "id": "punto-pasos",
+      "orden": "node ejecuta.ts punto.l --pasos | sed -n '6,10p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  15  LOCAL_CARGA     principal: | {1 2}\n  18  COPIA           principal: | {1 2} | {1 2}\n  19  CONST           principal: | {1 2} | {1 2}\n  22  FIJA            principal: | {1 2} | {1 2} | 9\n  25  LOCAL_CARGA     principal: | {1 2} | {1 9}\n",
+      "errores": ""
+    },
+    {
+      "id": "mayor-codigo",
+      "orden": "node ejecuta.ts mayor.l --codigo | sed 10q",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mayor:\n   0    2  LOCAL_CARGA 0\n   3       LOCAL_CARGA 1\n   6       MAYOR_E\n   7       SALTA_SI_FALSO 4    a 14\n  10    3  LOCAL_CARGA 0\n  13       DEVUELVE\n  14    5  LOCAL_CARGA 1\n  17       DEVUELVE\n\n",
+      "errores": ""
+    },
+    {
+      "id": "par",
+      "orden": "node ejecuta.ts par.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    },
+    {
+      "id": "mismos-limites",
+      "orden": "for p in desborda justo agota; do node ejecuta.ts $p.l --gasto; echo; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9223372036854775807\ndesbordamiento (línea 4, columna 25)\ngastado: 1\n\n998000\ngastado: 999001\n\npresupuesto-agotado (línea 4, columna 9)\ngastado: 1000000\n\n",
+      "errores": ""
+    },
+    {
+      "id": "predictor",
+      "orden": "node predictor.ts cuadrados.l | tail -n 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un salto para todas:  22 %\nuno por instrucción:  61 %\n",
+      "errores": ""
+    },
+    {
+      "id": "compara",
+      "orden": "node compara.ts 5000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "programas: 5000, distintos: 0\nfallo conversion-invalida: 948\nfallo ninguno: 3086\nfallo division-por-cero: 633\nfallo desbordamiento: 333\n",
+      "errores": ""
+    },
+    {
+      "id": "compara-nan",
+      "orden": "patch -s -o nan.ts compilador.ts nan.diff\nnode compara.ts 1000 nan.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "programas: 1000, distintos: 48\n\nel más corto de los distintos:\nfn principal() {\n    var n = 1;\n    var x = 0.5;\n    sea suma = fn(a: Ent) -> Ent { n = n + a; devuelve n; };\n    escribe(texto((no (raiz(-2.0) <= raiz(0.5)))));\n    escribe(texto(n) ++ \" \" ++ texto(x));\n}\n\nárbol:   [ 'cierto', '1 0.5' ]\nmáquina: [ 'falso', '1 0.5' ]\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-locales",
+      "orden": "mkdir otra && cp *.ts *.l otra && patch -s -d otra -p0 < dos-locales.diff\ncd otra\nnode ejecuta.ts cuadrados.l --cuenta | tail -n 1\nnode compara.ts 5000 | head -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "15014  en total\nprogramas: 5000, distintos: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-cuidado",
+      "orden": "mkdir mal && cp *.ts mal && patch -s -d mal -p0 < dos-locales.diff\ncd mal && sed -i '/aquí llega un salto/d' compilador.ts\nnode compara.ts 1000 | head -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "programas: 1000, distintos: 4\n",
+      "errores": ""
+    }
+  ]
+}

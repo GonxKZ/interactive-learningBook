@@ -1,0 +1,93 @@
+{
+  "id": "logica-flujos-y-actores/motor-logico",
+  "titulo": "Un motor lógico y cuatro programas",
+  "archivos": [
+    "junta.pl",
+    "familia.pl",
+    "sin-fin.pl",
+    "ordena.pl",
+    "al-reves.pl",
+    "motor.py",
+    "unificar.py"
+  ],
+  "pasos": [
+    {
+      "id": "ida",
+      "titulo": "Juntar dos listas",
+      "orden": "python3 motor.py junta.pl 'junta([a, b], [c], Z)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Z = [a, b, c]"
+        }
+      }
+    },
+    {
+      "id": "vuelta",
+      "titulo": "Preguntar qué dos listas dan una",
+      "orden": "python3 motor.py junta.pl 'junta(X, Y, [a, b, c])'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "X = [a, b, c]  Y = []"
+        }
+      }
+    },
+    {
+      "id": "unificar",
+      "titulo": "Cuatro parejas de expresiones",
+      "orden": "python3 unificar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "X = a"
+        }
+      }
+    },
+    {
+      "id": "traza",
+      "titulo": "Los objetivos, paso a paso",
+      "orden": "python3 motor.py familia.pl 'antepasado(ana, Y)' --traza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Y = elena"
+        }
+      }
+    },
+    {
+      "id": "sin-fin",
+      "titulo": "La misma pregunta con las llamadas cambiadas de orden",
+      "orden": "python3 motor.py sin-fin.pl 'antepasado(ana, Y)' --tope 2>&1 | cat",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "parado en el paso 1000"
+        }
+      }
+    },
+    {
+      "id": "ordena",
+      "titulo": "Ordenar probando permutaciones",
+      "orden": "python3 motor.py ordena.pl 'ordena([6, 5, 4, 3, 2, 1], Y)' --una",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Y = [1, 2, 3, 4, 5, 6]"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Ordenar probando listas ordenadas",
+      "orden": "python3 motor.py al-reves.pl 'ordena([6, 5, 4, 3, 2, 1], Y)' --una",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Y = [1, 2, 3, 4, 5, 6]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

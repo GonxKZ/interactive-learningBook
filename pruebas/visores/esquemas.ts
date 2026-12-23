@@ -7,23 +7,16 @@
  * confirmar que cada esquema produce exactamente el tipo del dominio.
  */
 import { z } from 'zod';
-import { CLASES_DE_ELEMENTO } from '#dominio/conexiones/conexiones.ts';
-import { CATEGORIAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
-import { PROFUNDIDADES } from '#dominio/evidencia/evidencia.ts';
 import type {
   DatoEnMemoria,
   Ejecucion,
   ManifiestoDeEjemplo,
-  Medicion,
-  RayosX,
   ResultadoDeEjemplo,
 } from '#dominio/evidencia/evidencia.ts';
 
 const texto = z.string();
 const noVacio = z.string().min(1);
 const idEjemplo = z.templateLiteral([z.string().min(1), '/', z.string().min(1)]);
-const idRayosX = z.templateLiteral(['rx-', z.string().min(1)]);
-const elemento = z.templateLiteral([z.enum(CLASES_DE_ELEMENTO), ':', z.string().min(1)]);
 const herramientas = z.record(z.string(), z.string());
 const entero = z.number().int();
 
@@ -50,6 +43,19 @@ const expectativa = z.discriminatedUnion('clase', [
   }),
 ]);
 
+/** Cómo seguir un ejemplo con el depurador: `ConfiguracionDeEjecucion`. */
+export const esquemaDeConfiguracionDeEjecucion = z.strictObject({
+  lenguaje: z.enum(['c', 'cpp', 'rust', 'python', 'java']),
+  preparar: z.exactOptional(noVacio),
+  programa: noVacio,
+  funciones: z.exactOptional(z.array(noVacio)),
+  region: z.exactOptional(noVacio),
+  instantes: z.exactOptional(z.int().min(1).max(5000)),
+  comentarios: z.exactOptional(
+    z.array(z.strictObject({ en: noVacio, archivo: z.exactOptional(noVacio), texto: noVacio })),
+  ),
+});
+
 export const esquemaDeManifiesto = z.strictObject({
   id: idEjemplo,
   titulo: noVacio,
@@ -59,6 +65,7 @@ export const esquemaDeManifiesto = z.strictObject({
     z.strictObject({ id: noVacio, titulo: noVacio, orden: noVacio, espera: expectativa }),
   ),
   determinista: z.boolean(),
+  ejecucion: z.exactOptional(esquemaDeConfiguracionDeEjecucion),
 });
 
 export const esquemaDeResultado = z.strictObject({
@@ -98,7 +105,12 @@ export const esquemaDeDato: z.ZodType<DatoEnMemoria> = z.strictObject({
 const marco = z.strictObject({
   id: noVacio,
   funcion: noVacio,
+  archivo: z.exactOptional(noVacio),
   linea: entero.positive(),
+  tramo: z.exactOptional(z.strictObject({ desde: entero, hasta: entero })),
+  guardados: z.exactOptional(
+    z.array(z.strictObject({ registro: noVacio, desplazamiento: entero, bytes: entero.positive() })),
+  ),
   datos: z.array(esquemaDeDato),
 });
 
@@ -118,11 +130,13 @@ const instante = z.strictObject({
   dinamica: z.array(
     z.strictObject({
       id: noVacio,
+      desplazamiento: z.exactOptional(entero.nonnegative()),
       bytes: entero.nonnegative(),
       estado: z.enum(['reservado', 'liberado']),
       contenido: z.array(esquemaDeDato),
     }),
   ),
+  devuelto: z.exactOptional(z.strictObject({ marco: noVacio, valor: texto, apuntaA: noVacio.nullable() })),
   salida: texto,
   comentario: texto.nullable(),
 });
@@ -133,74 +147,13 @@ export const esquemaDeEjecucion = z.strictObject({
   generado: noVacio,
   herramientas,
   instantes: z.tuple([instante], instante),
-});
-
-const tramo = z.strictObject({
-  linea: entero.positive(),
-  columna: entero.positive(),
-  lineaFinal: entero.positive(),
-  columnaFinal: entero.positive(),
-});
-
-const procedencia = z.discriminatedUnion('clase', [
-  z.strictObject({ clase: z.literal('generada'), orden: noVacio }),
-  z.strictObject({
-    clase: z.literal('explicada'),
-    categoria: z.enum(CATEGORIAS_EPISTEMICAS),
-    cita: z.strictObject({ recurso: noVacio, lugar: noVacio }),
-  }),
-]);
-
-export const esquemaDeRayosX = z.strictObject({
-  id: idRayosX,
-  huella: z.string().regex(/^[0-9a-f]{64}$/u),
-  generado: noVacio,
-  herramientas,
-  capas: z.array(
-    z.strictObject({
-      id: noVacio,
-      profundidad: z.enum(PROFUNDIDADES),
-      variante: noVacio,
-      gramatica: noVacio,
-      procedencia,
-      lineas: z.array(
-        z.strictObject({
-          texto,
-          origenes: z.array(tramo),
-          nota: z.exactOptional(noVacio),
-          sigueEn: z.exactOptional(z.array(elemento)),
-        }),
-      ),
-    }),
+  desenlace: z.exactOptional(
+    z.discriminatedUnion('clase', [
+      z.strictObject({ clase: z.literal('termina'), codigo: entero }),
+      z.strictObject({ clase: z.literal('muere-por'), senal: noVacio }),
+      z.strictObject({ clase: z.literal('se-corta') }),
+    ]),
   ),
-});
-
-const punto = z.strictObject({
-  x: z.union([z.number(), noVacio]),
-  repeticiones: z.tuple([z.number()], z.number()),
-});
-
-export const esquemaDeMedicion = z.strictObject({
-  id: idEjemplo,
-  huella: z.string().regex(/^[0-9a-f]{64}$/u),
-  pregunta: noVacio,
-  magnitud: noVacio,
-  unidad: noVacio,
-  variable: noVacio,
-  entorno: z.strictObject({
-    procesador: noVacio,
-    sistema: noVacio,
-    compilador: noVacio,
-    opciones: noVacio,
-    aislamiento: noVacio,
-    cargaInicial: z.number().nonnegative(),
-    fecha: noVacio,
-  }),
-  series: z.tuple(
-    [z.strictObject({ nombre: noVacio, puntos: z.tuple([punto], punto) })],
-    z.strictObject({ nombre: noVacio, puntos: z.tuple([punto], punto) }),
-  ),
-  amenazas: z.tuple([noVacio], noVacio),
 });
 
 // Si un esquema se aparta del tipo del dominio, estas líneas dejan de compilar.
@@ -208,5 +161,3 @@ export const esManifiesto: (dato: z.infer<typeof esquemaDeManifiesto>) => Manifi
   dato;
 export const esResultado: (dato: z.infer<typeof esquemaDeResultado>) => ResultadoDeEjemplo = (dato) => dato;
 export const esEjecucion: (dato: z.infer<typeof esquemaDeEjecucion>) => Ejecucion = (dato) => dato;
-export const esRayosX: (dato: z.infer<typeof esquemaDeRayosX>) => RayosX = (dato) => dato;
-export const esMedicion: (dato: z.infer<typeof esquemaDeMedicion>) => Medicion = (dato) => dato;

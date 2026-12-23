@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/contar-fallos",
+  "huella": "1139692718186f519438b72bfdabad5c5d3e1ee00857eb7dd2d16616b05bacb1",
+  "huellas": {
+    "manifiesto": "28fbd23ad090ddbb2b2815eafb89d659c97e0792a30c2f9ffc9f00c04138482a",
+    "archivos": [
+      {
+        "nombre": "contar.c",
+        "huella": "2a706ae2397a518328047fb15caaf84597802e2deade12bd18479b9107456c32"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:34.662Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 contar.c -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer               1000 fallos\nvolver a leer         0 fallos\nescribir           1000 fallos\nvolver a escribir     0 fallos\n",
+      "errores": ""
+    }
+  ]
+}

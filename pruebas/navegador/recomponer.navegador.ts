@@ -48,14 +48,17 @@ test.beforeAll(async () => {
 test.afterAll(() => servidor.cerrar());
 
 async function abrir(pagina: Page, ancho = 1440, alto = 900): Promise<void> {
-  // Cada reparto empieza quitando las hojas de más que se añadieron la vez anterior.
+  // Cada reparto empieza poniendo a cero las hojas de más, y acaba poniendo las que hacen falta.
   await pagina.addInitScript(() => {
     globalThis.repartos = 0;
-    const poner = CSSStyleDeclaration.prototype.setProperty;
-    CSSStyleDeclaration.prototype.setProperty = function (nombre, valor, ...resto) {
-      if (nombre === '--pliegos' && valor === '0') globalThis.repartos += 1;
-      poner.call(this, nombre, valor, ...resto);
-    };
+    new MutationObserver((cambios) => {
+      globalThis.repartos += cambios.filter(({ oldValue }) => /--pliegos: ?0;/u.test(oldValue ?? '')).length;
+    }).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style'],
+      attributeOldValue: true,
+    });
   });
   await pagina.emulateMedia({ reducedMotion: 'reduce' });
   await pagina.setViewportSize({ width: ancho, height: alto });

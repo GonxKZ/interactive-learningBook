@@ -1,0 +1,21 @@
+{
+  "id": "concurrencia-y-paralelismo/sumas",
+  "titulo": "Dos hilos que suman en dos pasos",
+  "archivos": [
+    "sumas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sumar",
+      "titulo": "Cinco intentos de cada",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra sumas.cpp -o sumas && ./sumas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^dos núcleos, relaxed +1\\d{7} +\\d{1,4}$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,57 @@
+{
+  "id": "concurrencia-y-paralelismo/pelota",
+  "huella": "5ba13291767e01a67a98b55a37b8f1176a9d7c837d4c2339c04d2c5312d76a63",
+  "huellas": {
+    "manifiesto": "b6f2b8b771a433c83212dbf02b6b5c57cdb434650c0be1af448c48fa27c92881",
+    "archivos": [
+      {
+        "nombre": "pelota.cpp",
+        "huella": "85527443d97abb81856f3db177872bd9920efd319934734e9b41ef74f6b8ab0c"
+      },
+      {
+        "nombre": "giro.cpp",
+        "huella": "947e43e2a884379a18067d2ea00067080f9559a08ecbcec0d470208ca2c78c73"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:25:53.340Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 57.7
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pelota.cpp -o pelota && ./pelota",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un procesador             14.92 µs\ndos del mismo núcleo       1.92 µs\ndos de núcleos distintos   1.66 µs\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "g++ -std=c++23 -O2 -DTANDAS=4 pelota.cpp -o corta && strace -f -e trace=futex -o traza.txt ./corta > medidas.txt; grep -c 'FUTEX_WAKE,' traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2400\n",
+      "errores": ""
+    },
+    {
+      "id": "girar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra giro.cpp -o giro && ./giro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         sin pausa  con pausa\ndos del mismo núcleo        160 ns      53 ns\ndos de núcleos distintos    132 ns     146 ns\n",
+      "errores": ""
+    }
+  ]
+}

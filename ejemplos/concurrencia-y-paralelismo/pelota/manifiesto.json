@@ -1,0 +1,44 @@
+{
+  "id": "concurrencia-y-paralelismo/pelota",
+  "titulo": "Una ida y vuelta entre dos hilos",
+  "archivos": [
+    "pelota.cpp",
+    "giro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Tres sitios donde poner a los dos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pelota.cpp -o pelota && ./pelota",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos de núcleos distintos"
+        }
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Las veces que se avisa al núcleo en 1200 idas y vueltas",
+      "orden": "g++ -std=c++23 -O2 -DTANDAS=4 pelota.cpp -o corta && strace -f -e trace=futex -o traza.txt ./corta > medidas.txt; grep -c 'FUTEX_WAKE,' traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^2\\d{3}$"
+        }
+      }
+    },
+    {
+      "id": "girar",
+      "titulo": "Lo mismo sin pasar por el núcleo del sistema",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra giro.cpp -o giro && ./giro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos del mismo núcleo"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

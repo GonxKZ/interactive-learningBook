@@ -1,0 +1,36 @@
+{
+  "id": "concurrencia-y-paralelismo/sumas",
+  "huella": "4bdf01ef5f12a055195302a7c5b25c1dbf675515e8f933ee4e4f626b307bddb1",
+  "huellas": {
+    "manifiesto": "31ea555e71e29ad50e7a090c3f6ea965da7ea93825e2a863b12715b963353e53",
+    "archivos": [
+      {
+        "nombre": "sumas.cpp",
+        "huella": "e29bd9fa2c4d5a361383c5221ede1be5c19ac38064d6ea3c6732faf613016a98"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:19:34.626Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.37
+  },
+  "pasos": [
+    {
+      "id": "sumar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra sumas.cpp -o sumas && ./sumas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                el peor         ajenos\ndos núcleos, relaxed           10054261            196\ndos núcleos, seq_cst           18289429           1366\nun procesador, relaxed         10000000              2\n",
+      "errores": ""
+    }
+  ]
+}

@@ -2377,7 +2377,7 @@ const c23 = planificar({
     {
       id: 'la-cpu-y-la-gpu-a-la-vez',
       compromiso:
-        'Cómo se reparte un trabajo entre la CPU y la GPU de esta máquina con los datos en la memoria del anfitrión, y por qué el reparto a medias (de 14 a 17 ms) gana a cada procesador por separado (de 19 a 23 y 25 ms).',
+        'Cómo se reparte un trabajo entre la CPU y la GPU de esta máquina con los datos en la memoria del anfitrión, y por qué el mejor reparto es el que hace que los dos acaben a la vez, contando las copias.',
     },
     {
       id: 'repartir-sobre-la-marcha',

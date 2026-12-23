@@ -339,7 +339,7 @@ La solución es no decidirlo. El trabajo se corta en trozos, y el que está libr
 
 <Codigo ejemplo="varias-gpu/dos-velocidades" archivo="repartir.cpp" region="cola" />
 
-Con las velocidades previstas tarda medio milisegundo más que el reparto perfecto. Cuando una de las dos falla, gana de largo, y nadie le ha dicho nada. El que va lento vuelve menos veces a por trabajo, y eso ya es el ajuste. Es lo que hacen también los hilos de una CPU cuando <C id="robo-de-trabajo">se roban las tareas</C>.
+Con las velocidades previstas tarda seis décimas de milisegundo más que el reparto perfecto. Cuando una de las dos falla, gana de largo, y nadie le ha dicho nada. El que va lento vuelve menos veces a por trabajo, y eso ya es el ajuste. Es lo que hacen también los hilos de una CPU cuando <C id="robo-de-trabajo">se roban las tareas</C>.
 
 Queda elegir el tamaño del trozo, y se ve en la segunda tabla. De uno en uno hay que ir 1024 veces a por trabajo, y se va más tiempo en pedir que en esperar. De 256 en 256 pasa lo contrario. Hay un momento en que uno coge el último trozo, que es enorme, y el otro se queda sin nada que hacer durante más de cuatro milisegundos. Entre 16 y 64 da casi igual.
 

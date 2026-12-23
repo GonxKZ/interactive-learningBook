@@ -87,7 +87,7 @@ export function Dentro({ mirada, anterior, ruta, modo, pieza, planoDe, poner, al
             <b>{nombre}</b> <span data-valor>{viva?.valor}</span>
           </span>
         </div>
-        <div className="puertas__hoja">
+        <div className="puertas__hoja banco__desliza">
           <div className="puertas__plano">
             <svg className="puertas__dibujo" viewBox={`0 0 ${plano.ancho * PISTA} ${plano.alto * PISTA}`}>
               <Hilos mirada={mirada} ruta={ruta} plano={plano} pieza={pieza} conLetreros={false} />

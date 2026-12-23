@@ -109,11 +109,16 @@ class Cola {
   }
 }
 
+/** No puede ser el nombre de ningún hilo. */
+const DE_VARIOS = ' ';
+
 class Tendido {
   readonly #ancho: number;
   readonly #alto: number;
   readonly #tapado: Uint8Array;
   readonly #usos: (ReadonlyMap<string, Uso> | undefined)[] = [];
+  /** De quién es cada punto, para no abrir su mapa en cada pregunta. Los cruces son de varios. */
+  readonly #duenos: (string | undefined)[] = [];
   /** De quién es la toma que tiene su salida en este punto. */
   readonly #salidas = new Map<number, string>();
   /** El único rumbo por el que se sale de algunos puntos. */
@@ -155,6 +160,7 @@ class Tendido {
     const previos = this.#usos[indice];
     const suyo = previos?.get(red);
     this.#usos[indice] = new Map(previos).set(red, suyo === undefined || suyo === uso ? uso : 'nudo');
+    this.#duenos[indice] = (this.#duenos[indice] ?? red) === red ? red : DE_VARIOS;
   }
 
   /** Lo que cuesta pasar por un punto yendo en ese rumbo, o `null` si no se puede. */
@@ -170,8 +176,7 @@ class Tendido {
     }
     const salida = this.#salidas.get(indice);
     if (salida !== undefined && salida !== red) coste += POR_DELANTE;
-    const deOtro = (lugar: number): boolean =>
-      [...(this.#usos[lugar]?.keys() ?? [])].some((otra) => otra !== red);
+    const deOtro = (lugar: number): boolean => (this.#duenos[lugar] ?? red) !== red;
     const arriba = this.#ancho;
     for (const lado of horizontal ? [-arriba, arriba] : [-1, 1])
       if (deOtro(indice + lado) || this.#tapado[indice + lado] === 1) coste += PEGADO;
@@ -208,7 +213,7 @@ class Tendido {
       const rumbo = estado & 3;
       const [x, y] = [indice % this.#ancho, Math.floor(indice / this.#ancho)];
       if (metas.has(indice)) return this.#desandar(estado, venia);
-      const enCruce = [...(this.#usos[indice]?.keys() ?? [])].some((otra) => otra !== red);
+      const enCruce = (this.#duenos[indice] ?? red) !== red;
       for (const [nuevo, [dx, dy]] of RUMBOS.entries()) {
         if ((nuevo + 2) % 4 === rumbo && coste > 0) continue;
         if (enCruce && nuevo !== rumbo) continue;

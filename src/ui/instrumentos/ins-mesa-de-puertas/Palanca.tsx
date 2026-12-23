@@ -21,11 +21,13 @@ interface Props {
   readonly mv: number;
   /** Fuera del tablero: en fila, al pie de una caja abierta. */
   readonly suelta?: boolean;
+  /** Impresa no hay nada que mover: queda el dibujo. */
+  readonly enPapel?: boolean;
   /** `null` si ahora no se puede tocar. */
   readonly poner: ((mv: number) => void) | null;
 }
 
-export function Palanca({ puerto, mv, suelta = false, poner }: Props) {
+export function Palanca({ puerto, mv, suelta = false, enPapel = false, poner }: Props) {
   const gesto = useRef<{ readonly y: number; readonly mv: number; movido: boolean } | null>(null);
   const campo = useRef<HTMLInputElement>(null);
   const [enLaMano, coger] = useState<number | null>(null);
@@ -93,26 +95,28 @@ export function Palanca({ puerto, mv, suelta = false, poner }: Props) {
           {visto === 0 ? '0' : visto === TENSIONES.vdd ? '1' : String(visto / 1000).replace('.', ',')}
         </span>
       </span>
-      <input
-        ref={campo}
-        type="range"
-        aria-label={`Entrada ${nombre}`}
-        aria-orientation="vertical"
-        aria-valuetext={decirLectura({ mv: visto, estado: 'alimentado' })}
-        min={0}
-        max={TENSIONES.vdd}
-        step={SALTO}
-        value={visto}
-        disabled={poner === null}
-        onChange={({ currentTarget }) => {
-          poner?.(Number(currentTarget.value));
-        }}
-        onKeyDown={(evento: KeyboardEvent) => {
-          if (evento.key !== ' ' && evento.key !== 'Enter') return;
-          evento.preventDefault();
-          cambiar();
-        }}
-      />
+      {!enPapel && (
+        <input
+          ref={campo}
+          type="range"
+          aria-label={`Entrada ${nombre}`}
+          aria-orientation="vertical"
+          aria-valuetext={decirLectura({ mv: visto, estado: 'alimentado' })}
+          min={0}
+          max={TENSIONES.vdd}
+          step={SALTO}
+          value={visto}
+          disabled={poner === null}
+          onChange={({ currentTarget }) => {
+            poner?.(Number(currentTarget.value));
+          }}
+          onKeyDown={(evento: KeyboardEvent) => {
+            if (evento.key !== ' ' && evento.key !== 'Enter') return;
+            evento.preventDefault();
+            cambiar();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -31,7 +31,8 @@ type Props = PropsDeVista<typeof mesaDePuertas>;
 const ENTRE_PASOS = 750;
 
 const planos = new WeakMap<Tablero, Map<string, Plano>>();
-const montandose = new WeakMap<Estado, Plano>();
+/** Lo que se monta a la vista acaba siempre igual, y son pocos circuitos: se guardan por lo que llevan. */
+const montajes = new Map<string, Plano>();
 
 /** Tender los cables cuesta, y un tablero no cambia mientras no se construya nada en él. */
 function planoDe(tablero: Tablero, estado: Estado, opciones: Opciones): Plano {
@@ -61,19 +62,23 @@ function yaMontado(estado: Estado): Tablero {
 /** El plano de la mesa, con solo lo que ya está puesto. */
 function planoDeLaMesa(estado: Estado, seMonta: boolean): Plano {
   if (!seMonta) return planoDe(estado.tablero, estado, { bordes: 'mandos' });
-  const guardado = montandose.get(estado);
-  if (guardado !== undefined) return guardado;
-  const plano = componer(yaMontado(estado), cajonDe(estado.cajas), { bordes: 'mandos', enOrden: true });
+  const final = yaMontado(estado);
+  const clave = JSON.stringify([final, estado.cajas]);
+  const plano =
+    montajes.get(clave) ?? componer(final, cajonDe(estado.cajas), { bordes: 'mandos', enOrden: true });
+  montajes.set(clave, plano);
   const puestas = new Set(estado.tablero.piezas.map(({ id }) => id));
   const cables = new Set(estado.tablero.cables.map(([desde, hasta]) => idDeCable(desde, hasta)));
-  const suyo = {
+  return {
     ...plano,
     piezas: plano.piezas.filter(({ puesta }) => puestas.has(puesta.id)),
     ramales: plano.ramales.filter(({ id }) => cables.has(id)),
   };
-  montandose.set(estado, suyo);
-  return suyo;
 }
+
+/** Si a media historia el circuito se mete en una caja, la mesa pasa a medir otra cosa. */
+const seEncierra = ({ guion }: Props['configuracion']): boolean =>
+  guion.some(({ tipo }) => tipo === 'encierra');
 
 /** La fila de la tabla que forman las entradas, o `null` si alguna no es ni 0 ni 1. */
 function filaActual({ tablero, entradas }: Estado): number | null {
@@ -108,6 +113,21 @@ function useQueSiga({ estado, paso, irA }: Props): () => void {
   };
 }
 
+/** Lo que puede fallar un dedo al ir a un cable, en píxeles. */
+const PUNTERIA = [4, 8, 12];
+
+/** Un cable es estrecho para un dedo: el toque que cae al lado va al que esté más cerca. */
+function cableCercano(raiz: Element, x: number, y: number): Element | null {
+  for (const lejos of PUNTERIA)
+    for (let vuelta = 0; vuelta < 8; vuelta += 1) {
+      const angulo = (vuelta * Math.PI) / 4;
+      const alli = document.elementFromPoint(x + lejos * Math.cos(angulo), y + lejos * Math.sin(angulo));
+      const cable = alli?.closest('.puertas__hilo');
+      if (cable !== undefined && cable !== null && raiz.contains(cable)) return cable;
+    }
+  return null;
+}
+
 /** Desde aquí caben la mesa y la hoja abierta una al lado de la otra. */
 const CABEN_LAS_DOS = 576;
 
@@ -119,7 +139,7 @@ interface Abierta {
 }
 
 function Vista(props: Props) {
-  const { estado, anterior, configuracion, paso, pieza, actuar } = props;
+  const { estado, anterior, configuracion, paso, medio, pieza, actuar } = props;
   const [abierta, abrir] = useState<Abierta | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
   const queSiga = useQueSiga(props);
@@ -164,8 +184,12 @@ function Vista(props: Props) {
       if (suya === enVigor?.ruta) abrir(null);
       else levantar(suya);
       evento.preventDefault();
-    } else if (evento.target.closest('.puertas__abierta, .puertas__palanca, [data-pieza]') === null)
-      abrir(null);
+    } else if (evento.target.closest('.puertas__abierta, .puertas__palanca, [data-pieza]') === null) {
+      const cercano = cableCercano(evento.currentTarget, evento.clientX, evento.clientY);
+      if (cercano === null) abrir(null);
+      else
+        cercano.dispatchEvent(new globalThis.MouseEvent('click', { bubbles: true, detail: evento.detail }));
+    }
   };
   const alTeclear = (evento: KeyboardEvent<HTMLDivElement>): void => {
     if (evento.key !== 'Escape' || enVigor === null) return;
@@ -182,6 +206,7 @@ function Vista(props: Props) {
         };
   const medidas: Medidas = {
     ...medidasDe(plano),
+    '--renglones': estado.tablero.entradas.length + estado.tablero.salidas.length,
     '--t': `clamp(0, calc(var(--paso, ${paso}) - ${Math.max(0, paso - 1)}), 1)`,
     ...(enVigor !== null && { '--cabe': `${enVigor.alto}px` }),
   };
@@ -192,40 +217,44 @@ function Vista(props: Props) {
       style={medidas}
       data-tabla={hayTabla(estado) ? '' : undefined}
       data-con-cajas={mirada.red.cajas.length > 0 ? '' : undefined}
+      data-se-monta={seEncierra(configuracion) ? '' : undefined}
       data-abierta={enVigor?.modo}
       onClick={alTocar}
       onKeyDown={alTeclear}
     >
-      <div className="puertas__mesa">
-        <div className="puertas__tablero puertas__plano">
-          <svg className="puertas__dibujo" viewBox={`0 0 ${plano.ancho * PISTA} ${plano.alto * PISTA}`}>
-            <Hilos mirada={mirada} ruta="" plano={plano} pieza={pieza} conLetreros />
-            <Piezas
-              mirada={mirada}
-              anterior={anterior}
-              ruta=""
-              plano={plano}
-              pieza={pieza}
-              abierta={enVigor?.ruta.split('/')[0] ?? null}
-            />
-          </svg>
-          {plano.entradas.map((puerto) => (
-            <Palanca
-              key={puerto.nombre}
-              puerto={puerto}
-              mv={estado.entradas[puerto.nombre] ?? 0}
-              poner={
-                poner === null
-                  ? null
-                  : (mv) => {
-                      poner(puerto.nombre, mv);
-                    }
-              }
-            />
-          ))}
+      <div className="puertas__campo banco__desliza">
+        <div className="puertas__mesa">
+          <div className="puertas__tablero puertas__plano">
+            <svg className="puertas__dibujo" viewBox={`0 0 ${plano.ancho * PISTA} ${plano.alto * PISTA}`}>
+              <Hilos mirada={mirada} ruta="" plano={plano} pieza={pieza} conLetreros />
+              <Piezas
+                mirada={mirada}
+                anterior={anterior}
+                ruta=""
+                plano={plano}
+                pieza={pieza}
+                abierta={enVigor?.ruta.split('/')[0] ?? null}
+              />
+            </svg>
+            {plano.entradas.map((puerto) => (
+              <Palanca
+                key={puerto.nombre}
+                puerto={puerto}
+                mv={estado.entradas[puerto.nombre] ?? 0}
+                enPapel={medio === 'papel'}
+                poner={
+                  poner === null
+                    ? null
+                    : (mv) => {
+                        poner(puerto.nombre, mv);
+                      }
+                }
+              />
+            ))}
+          </div>
         </div>
+        {hayTabla(estado) && <Tabla estado={estado} pieza={pieza} actual={filaActual(estado)} />}
       </div>
-      {hayTabla(estado) && <Tabla estado={estado} pieza={pieza} actual={filaActual(estado)} />}
       {enVigor?.modo === 'lupa' && <Lineas ruta={enVigor.ruta} />}
       {enVigor !== null && (
         <Dentro
@@ -246,6 +275,10 @@ function Vista(props: Props) {
 
 export default registrarVista(mesaDePuertas, {
   Vista,
+  guardadaEn: (id, estado) => {
+    const padre = mesaDePuertas.motor.examinar(estado, id)?.padre ?? null;
+    return padre === 'tabla' ? null : padre;
+  },
   viajes: ({ sucesos, estado }) =>
     sucesos.flatMap((suceso) => {
       if (suceso.tipo !== 'apuntada') return [];

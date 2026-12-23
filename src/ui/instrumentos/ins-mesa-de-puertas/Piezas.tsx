@@ -136,6 +136,7 @@ function DeResistencia({ mirada, anterior, ruta, colocada, pieza }: PropsDePieza
       <Tubo mirada={mirada} nodo={suya.abajo} d="M0 14V24" />
       {esBombilla ? (
         <>
+          <circle className="puertas__alrededor" r={20} />
           <circle className="puertas__cristal" r={16} />
           {(luceAhora || lucia) && (
             <g
@@ -184,11 +185,9 @@ function DeCaja({ mirada, ruta, colocada, pieza, abierta }: PropsDeCaja) {
     return Math.abs(x) > ancho ? `M${x} ${y}H${Math.sign(x) * 10}` : `M${x} ${y}V${Math.sign(y) * 10}`;
   });
   const cifra = /^suma-(\d)$/u.exec(puesta.id)?.[1];
-  const generico = puesta.id.startsWith(`${puesta.clase}-`);
+  // «NAND» y debajo «1»: de `nand-1`, o de `puerta-1`, solo dice algo la cifra.
   const suyo =
-    cifra === undefined
-      ? puesta.id.slice(generico ? puesta.clase.length + 1 : 0)
-      : `${Number(cifra) + 1}.ª cifra`;
+    cifra === undefined ? (/-(\d+)$/u.exec(puesta.id)?.[1] ?? puesta.id) : `${Number(cifra) + 1}.ª cifra`;
   const niega = silueta === null ? undefined : NIEGAN[silueta];
   const textos = [...renglonesDe(nombre), ...(silueta === 'no' ? [] : [suyo])];
   return (
@@ -210,7 +209,7 @@ function DeCaja({ mirada, ruta, colocada, pieza, abierta }: PropsDeCaja) {
           key={texto}
           className={lugar === textos.length - 1 && silueta !== 'no' ? 'puertas__rotulo' : 'puertas__titulo'}
           x={silueta === 'no' ? -11 : silueta === 'caja' ? 0 : -3}
-          y={(lugar - (textos.length - 1) / 2) * 14}
+          dy={`${(lugar - (textos.length - 1) / 2) * 0.95}em`}
         >
           {texto}
         </text>

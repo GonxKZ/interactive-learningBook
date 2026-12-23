@@ -44,7 +44,12 @@ export function Tabla({ estado, pieza, actual }: Props) {
             {salidas.map((nombre, lugar) => {
               const leido = apuntada?.salidas[lugar];
               return (
-                <b key={nombre} data-sale="" data-floja={leido?.firme === false ? '' : undefined} data-valor>
+                <b
+                  key={nombre}
+                  data-sale=""
+                  data-floja={leido?.firme === false ? '' : undefined}
+                  data-valor={lugar === 0 ? '' : undefined}
+                >
                   {leido === undefined ? '\u00a0' : cifra(leido.bit)}
                 </b>
               );

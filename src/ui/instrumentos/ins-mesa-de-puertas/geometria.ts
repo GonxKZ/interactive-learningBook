@@ -125,10 +125,10 @@ function hechuraDeCaja(clase: string, cajon: Cajon): Hechura {
   const alto = Math.max(
     silueta === 'no' ? 2 : 3,
     enVertical + 1,
-    silueta === 'caja' ? renglones.length + 1 : 0,
+    silueta === 'caja' && renglones.length > 1 ? renglones.length + 2 : 0,
   );
   const ancho =
-    silueta === 'caja' ? Math.max(4, Math.ceil((largo * 7.4 + 14) / (2 * PISTA))) : silueta === 'no' ? 3 : 4;
+    silueta === 'caja' ? Math.max(4, Math.ceil((largo * 8.8 + 14) / (2 * PISTA))) : silueta === 'no' ? 3 : 4;
   const tomas = [...porLado].flatMap(([lado, puertos]) => {
     const paso = lado === 'arriba' || lado === 'abajo' ? 5 : 2;
     return enFila(puertos.length, paso).map((desplazado, lugar): Toma => {

@@ -2,6 +2,7 @@
  * Los cables. Cada uno es un tubo: con 3,3 V va lleno, con 0 V está vacío y con 2,6 V se queda a medias. Si nadie lo
  * sujeta, lo que queda dentro está partido, y si tiran de él hacia los dos lados, va a rayas.
  */
+import type { ReactNode } from 'react';
 import { GND, VDD, type Nodo } from '#dominio/circuitos/red.ts';
 import { cifra, voltios } from '#dominio/instrumentos/ins-mesa-de-puertas/textos.ts';
 import type { AtributosDePieza } from '../../laboratorio/vista.ts';
@@ -128,13 +129,12 @@ interface PropsDeHilo {
   readonly mirada: Mirada;
   readonly ruta: string;
   readonly hilo: HiloEnTablero;
-  readonly pieza: Tocable;
   /** El letrero de este hilo, si es una salida. */
   readonly letrero: Puerto | undefined;
   readonly conCifra: boolean;
 }
 
-function Hilo({ mirada, ruta, hilo, pieza, letrero, conCifra }: PropsDeHilo) {
+function Hilo({ mirada, ruta, hilo, letrero, conCifra }: PropsDeHilo) {
   const { nodo, ramales, tomas } = hilo;
   const lectura = mirada.estado.lecturas[nodo];
   const aspecto = aspectoDe(lectura);
@@ -159,9 +159,9 @@ function Hilo({ mirada, ruta, hilo, pieza, letrero, conCifra }: PropsDeHilo) {
         !tomas.some(({ en }) => en[0] === punto[0] && en[1] === punto[1]),
     );
   const cartel = conCifra && letrero === undefined ? dondeEscribir(tramos) : null;
-  const sueltas = ramales.length === 0 ? tomas.filter(({ terminal }) => terminal.includes('/')) : [];
+  const sueltas = ramales.length === 0 ? tomas : [];
   return (
-    <g className="puertas__hilo" {...pieza(nodo)}>
+    <>
       <path className="puertas__toque" d={entero} />
       {nodo !== VDD && nodo !== GND && <path className="puertas__halo" d={entero} />}
       <path className="puertas__realce" d={entero} />
@@ -213,7 +213,7 @@ function Hilo({ mirada, ruta, hilo, pieza, letrero, conCifra }: PropsDeHilo) {
         </g>
       )}
       {letrero !== undefined && <Letrero mirada={mirada} nodo={nodo} puerto={letrero} />}
-    </g>
+    </>
   );
 }
 
@@ -255,43 +255,15 @@ function Letrero({
       data-pendiente={pendiente ? '' : undefined}
       transform={`translate(${x * PISTA + dx} ${y * PISTA + dy})`}
     >
-      <rect x={-24} y={-27} width={48} height={54} rx={3} />
-      <text className="puertas__nombre" y={-17} {...(puerto.nombre.length > 6 && APRETADO)}>
+      <rect x={-24} y={-28} width={48} height={56} rx={3} />
+      <text className="puertas__nombre" y={-14.5} {...(puerto.nombre.length > 6 && APRETADO)}>
         {puerto.nombre}
       </text>
-      <text className="puertas__leido" y={1} data-valor>
+      <text className="puertas__leido" y={2.5} data-valor>
         {cifra(bitEn(mirada, nodo))}
       </text>
-      <text className="puertas__voltios" y={19}>
+      <text className="puertas__voltios" y={19.5} {...(debajo.length > 6 && APRETADO)}>
         {debajo}
-      </text>
-    </g>
-  );
-}
-
-function Carril({
-  plano,
-  nodo,
-  pieza,
-}: {
-  readonly plano: Plano;
-  readonly nodo: typeof VDD | typeof GND;
-  readonly pieza: Tocable;
-}) {
-  const { x0, x1, arriba, abajo } = plano.carriles;
-  const y = (nodo === VDD ? arriba : abajo) * PISTA;
-  return (
-    <g className="puertas__carril" data-lleno={nodo === VDD ? '' : undefined} {...pieza(nodo)}>
-      <rect
-        className="puertas__toque-de-carril"
-        x={x0 * PISTA}
-        y={y - 12}
-        width={(x1 - x0) * PISTA}
-        height={24}
-      />
-      <rect x={x0 * PISTA} y={y - 4.5} width={(x1 - x0) * PISTA} height={9} rx={2} />
-      <text x={x0 * PISTA - 5} y={y}>
-        {nodo === VDD ? '3,3 V' : '0 V'}
       </text>
     </g>
   );
@@ -306,32 +278,81 @@ interface Props {
   readonly conLetreros: boolean;
 }
 
+/** Lo que se le perdona a un cable en la revisión visual, y por qué. */
+const ES_UN_CABLE = [
+  'permite-tapado: se toca en todo su recorrido, y en el centro de su caja casi nunca hay cable',
+  'permite-blanco-pequeno: el toque que cae al lado se va al cable más cercano',
+  'permite-blancos-juntos: un cable llega hasta sus piezas, y las toca',
+].join('; ');
+
 export function Hilos({ mirada, ruta, plano, pieza, conLetreros }: Props) {
   const conCajas = plano.piezas.some(({ silueta }) => silueta !== null);
   const letreros = new Map(
     conLetreros ? plano.salidas.map((puerto) => [nodoEn(mirada, ruta, puerto.nombre), puerto]) : [],
   );
   const puertos = new Set(plano.entradas.map(({ nombre }) => nodoEn(mirada, ruta, nombre)));
+  const hilos = hilosDe(mirada, ruta, plano);
+  const deCadaUno = (hilo: HiloEnTablero) => (
+    <Hilo
+      key={hilo.nodo}
+      mirada={mirada}
+      ruta={ruta}
+      hilo={hilo}
+      letrero={letreros.get(hilo.nodo)}
+      conCifra={conCajas && !puertos.has(hilo.nodo)}
+    />
+  );
   return (
     <>
-      <Carril plano={plano} nodo={VDD} pieza={pieza} />
-      <Carril plano={plano} nodo={GND} pieza={pieza} />
-      {hilosDe(mirada, ruta, plano).map((hilo) => (
-        <Hilo
-          key={hilo.nodo}
-          mirada={mirada}
-          ruta={ruta}
-          hilo={hilo}
-          pieza={hilo.nodo === VDD || hilo.nodo === GND ? sinTocar(pieza) : pieza}
-          letrero={letreros.get(hilo.nodo)}
-          conCifra={conCajas && !puertos.has(hilo.nodo)}
-        />
+      {([VDD, GND] as const).map((nodo) => (
+        <Carril key={nodo} plano={plano} nodo={nodo} pieza={pieza}>
+          {hilos.filter((hilo) => hilo.nodo === nodo).map(deCadaUno)}
+        </Carril>
       ))}
+      {hilos
+        .filter(({ nodo }) => nodo !== VDD && nodo !== GND)
+        .map((hilo) => (
+          <g key={hilo.nodo} className="puertas__hilo" data-auditoria={ES_UN_CABLE} {...pieza(hilo.nodo)}>
+            {deCadaUno(hilo)}
+          </g>
+        ))}
     </>
   );
 }
 
-/** Los cables que bajan de un carril son el carril: se señalan con él, pero la pieza se dibuja una sola vez. */
-const sinTocar =
-  (pieza: Tocable): Tocable =>
-  (id) => ({ ...pieza(id), role: undefined, tabIndex: undefined, 'aria-label': undefined });
+/** Un carril de la pila, con los cables que salen de él. */
+function Carril({
+  plano,
+  nodo,
+  pieza,
+  children,
+}: {
+  readonly plano: Plano;
+  readonly nodo: typeof VDD | typeof GND;
+  readonly pieza: Tocable;
+  readonly children: ReactNode;
+}) {
+  const { x0, x1, arriba, abajo } = plano.carriles;
+  const y = (nodo === VDD ? arriba : abajo) * PISTA;
+  return (
+    <g
+      className="puertas__carril puertas__hilo"
+      data-lleno={nodo === VDD ? '' : undefined}
+      data-auditoria={ES_UN_CABLE}
+      {...pieza(nodo)}
+    >
+      <rect
+        className="puertas__toque-de-carril"
+        x={x0 * PISTA}
+        y={y - 20}
+        width={(x1 - x0) * PISTA}
+        height={40}
+      />
+      <rect x={x0 * PISTA} y={y - 4.5} width={(x1 - x0) * PISTA} height={9} rx={2} />
+      <text x={x0 * PISTA - 5} y={y}>
+        {nodo === VDD ? '3,3 V' : '0 V'}
+      </text>
+      {children}
+    </g>
+  );
+}

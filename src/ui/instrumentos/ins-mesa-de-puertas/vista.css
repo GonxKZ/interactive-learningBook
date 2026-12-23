@@ -6,56 +6,95 @@
  */
 @layer componentes {
   .puertas {
-    position: relative;
-    display: grid;
-    gap: var(--e3) var(--e4);
-    justify-items: center;
-    align-items: center;
-    font-family: var(--letra-interfaz);
-    line-height: 1;
     --tubo: 6.4;
     --lleno: var(--acento);
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    font-family: var(--letra-interfaz);
+    line-height: 1;
   }
 
   /* Las cajas se abren dentro del dibujo, y en un teléfono hace falta sitio para ver un transistor. */
   .puertas[data-con-cajas] {
-    align-content: center;
     min-block-size: min(19rem, var(--alto-de-dibujo, 34rem));
   }
 
+  /* Aquí la mesa cambia a media historia, y lo que hay debajo no se mueve. */
+  .puertas[data-se-monta] {
+    block-size: var(--alto-de-dibujo, 34rem);
+  }
+
+  /*
+   * El tablero mide lo que deja la página, y nunca tan poco que una letra baje de once píxeles. Lo que no quepa se
+   * recorre por dentro, y con la letra del navegador al doble se recorre más.
+   */
+  .puertas__campo {
+    --contorno: 0.5rem;
+    --minimo: calc(var(--ancho) * 0.69rem / var(--letra));
+
+    display: grid;
+    gap: var(--e3) var(--e4);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: safe center;
+    align-items: center;
+    max-block-size: calc(var(--alto-de-dibujo, 34rem) + 2 * var(--contorno));
+    background: none;
+  }
+
+  .puertas[data-tabla] {
+    --alto-de-tabla: calc(var(--renglones) * 1.25rem + 0.75rem + var(--e3));
+  }
+
   .puertas__mesa {
-    container-type: inline-size;
-    inline-size: min(
-      100%,
-      calc(var(--ancho) * 1.45px),
-      calc((var(--alto-de-dibujo, 34rem) - 6rem) * var(--ancho) / var(--alto))
+    --alto-de-mesa: calc(var(--alto-de-dibujo, 34rem) - var(--alto-de-tabla, 0rem) - 0.5rem);
+
+    inline-size: max(
+      var(--minimo),
+      min(100%, var(--ancho) * 0.09rem, var(--alto-de-mesa) * var(--ancho) / var(--alto))
     );
-    padding-block-end: 7px;
+    /* El canto del tablero. */
+    padding-block-end: 0.5rem;
+  }
+
+  .puertas__plano {
+    position: relative;
+    container-type: inline-size;
+    inline-size: 100%;
+    aspect-ratio: var(--ancho) / var(--alto);
   }
 
   /* Lo que mide en pantalla una unidad del dibujo, para las palancas, que van encima. */
-  .puertas__plano {
+  .puertas__plano::before,
+  .puertas__plano > * {
     --u: calc(100cqi / var(--ancho));
-    position: relative;
-    aspect-ratio: var(--ancho) / var(--alto);
   }
 
   .puertas__tablero {
     border-radius: 3px;
-    background:
-      radial-gradient(circle, var(--linea) 0.7px, transparent 1.1px) 0 0 / calc(16 * var(--u))
-        calc(16 * var(--u)),
-      var(--papel);
+    background: var(--papel);
     /* El canto del tablero, rayado como en un grabado, y la sombra que deja en la página. */
     box-shadow:
       inset 0 1px 0 var(--brillo-de-papel),
       0 0 0 1px var(--linea-firme),
-      0 7px 0 0 var(--canto-hondo),
-      0 7px 0 1px var(--linea-firme),
-      0 14px 12px -4px var(--sombra-de-papel);
+      0 6px 0 0 var(--canto-hondo),
+      0 6px 0 1px var(--linea-firme);
+    filter: drop-shadow(0 5px 5px var(--sombra-de-papel));
+  }
+
+  /* Los agujeros de la placa, uno cada dos pistas. */
+  .puertas__tablero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, var(--linea) 0.7px, transparent 1.1px) 0 0 / calc(16 * var(--u))
+      calc(16 * var(--u));
   }
 
   .puertas__dibujo {
+    position: relative;
     display: block;
     inline-size: 100%;
     block-size: 100%;
@@ -74,6 +113,11 @@
 
   .puertas path {
     fill: none;
+  }
+
+  .puertas .puertas__alrededor {
+    fill: transparent;
+    stroke: none;
   }
 
   .puertas__toque {
@@ -403,7 +447,7 @@
   }
 
   .puertas .puertas__leido {
-    font-size: calc(var(--letra) * 1.4px);
+    font-size: min(var(--letra) * 1.4px, 22px);
   }
 
   .puertas .puertas__voltios {
@@ -446,7 +490,7 @@
   }
 
   .puertas__palanca[data-suelta] {
-    --u: 0.92px;
+    --u: 0.0575rem;
     --letra: 14;
     position: relative;
     inset: auto;
@@ -458,7 +502,7 @@
 
   .puertas__palanca .puertas__nombre[data-largo] {
     font-family: var(--letra-interfaz);
-    font-size: 0.9em;
+    letter-spacing: -0.04em;
   }
 
   .puertas__ranura {
@@ -496,11 +540,12 @@
     color: var(--sobre-acento);
   }
 
+  /* Solo está para el teclado y el lector de pantalla: con el dedo se mueve la palanca. */
   .puertas__palanca input {
     position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
+    inset: auto 0 0 auto;
+    inline-size: 1px;
+    block-size: 1px;
     margin: 0;
     opacity: 0;
     pointer-events: none;
@@ -515,6 +560,7 @@
 
   .puertas__tabla {
     display: flex;
+    inline-size: max-content;
     padding: 0.375rem;
     background: var(--papel);
     box-shadow:
@@ -563,30 +609,26 @@
   }
 
   @container vista (min-width: 30rem) {
-    .puertas[data-tabla]:not([data-abierta='lupa']) {
+    .puertas[data-tabla]:not([data-abierta='lupa']) > .puertas__campo {
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .puertas:not([data-abierta='lupa']) > .puertas__mesa {
-      inline-size: min(
-        100%,
-        calc(var(--ancho) * 1.45px),
-        calc((var(--alto-de-dibujo, 34rem) - 1.5rem) * var(--ancho) / var(--alto))
-      );
+    .puertas:not([data-abierta='lupa']) {
+      --alto-de-tabla: 0rem;
     }
 
-    .puertas:not([data-abierta='lupa']) > .puertas__tabla {
+    .puertas:not([data-abierta='lupa']) .puertas__tabla {
       display: block;
       font-size: 0.9375rem;
     }
 
-    .puertas:not([data-abierta='lupa']) > .puertas__tabla > :is(.puertas__cabecera, .puertas__fila) {
+    .puertas:not([data-abierta='lupa']) .puertas__tabla > :is(.puertas__cabecera, .puertas__fila) {
       grid-auto-flow: column;
       grid-auto-columns: 1.75rem;
       grid-auto-rows: 1.625rem;
     }
 
-    .puertas:not([data-abierta='lupa']) > .puertas__tabla > .puertas__cabecera {
+    .puertas:not([data-abierta='lupa']) .puertas__tabla > .puertas__cabecera {
       justify-items: center;
       align-items: end;
       padding: 0;
@@ -594,23 +636,23 @@
     }
 
     /* Un nombre largo no cabe en su columna: se escribe de pie. */
-    .puertas:not([data-abierta='lupa']) > .puertas__tabla > .puertas__cabecera > span {
+    .puertas:not([data-abierta='lupa']) .puertas__tabla > .puertas__cabecera > span {
       writing-mode: vertical-rl;
       rotate: 180deg;
       padding-block: 0.375rem;
     }
 
-    .puertas:not([data-abierta='lupa']) > .puertas__tabla > .puertas__cabecera > span:is([data-sale]) {
+    .puertas:not([data-abierta='lupa']) .puertas__tabla > .puertas__cabecera > span:is([data-sale]) {
       block-size: auto;
       inline-size: auto;
       border: 0;
     }
 
-    .puertas:not([data-abierta='lupa']) > .puertas__tabla > .puertas__fila [data-sale] {
+    .puertas:not([data-abierta='lupa']) .puertas__tabla > .puertas__fila [data-sale] {
       border-block-start: 0;
     }
 
-    .puertas:not([data-abierta='lupa']) > .puertas__tabla > .puertas__fila > :nth-child(1 of [data-sale]) {
+    .puertas:not([data-abierta='lupa']) .puertas__tabla > .puertas__fila > :nth-child(1 of [data-sale]) {
       border-inline-start: 1px solid var(--linea-firme);
     }
   }
@@ -636,7 +678,7 @@
     grid-template-rows: var(--barra) minmax(0, 1fr) auto;
     inline-size: min(
       100cqi,
-      calc(var(--ancho) * 1.45px),
+      calc(var(--ancho) * 0.09rem),
       calc((100cqb - var(--barra) - 1rem) * var(--ancho) / var(--alto))
     );
     min-inline-size: min(100cqi, 14rem);
@@ -649,11 +691,19 @@
   }
 
   .puertas__hoja {
-    container-type: inline-size;
+    --minimo: calc(var(--ancho) * 0.69rem / var(--letra));
+
     align-self: center;
     justify-self: center;
-    inline-size: calc(100% - 0.75rem);
-    margin-block: 0.375rem;
+    inline-size: 100%;
+    max-block-size: 100%;
+    margin: 0;
+    padding: 0.375rem;
+    background: none;
+  }
+
+  .puertas__hoja > .puertas__plano {
+    inline-size: max(100%, var(--minimo));
   }
 
   .puertas__pie {
@@ -682,8 +732,9 @@
 
   .puertas__encima[data-modo='entera'] .puertas__hoja {
     inline-size: min(
-      calc(100cqi - 0.75rem),
-      calc((100cqb - var(--barra) - var(--pie) - 0.75rem) * var(--ancho) / var(--alto))
+      100cqi,
+      max(var(--minimo), (100cqb - var(--barra) - var(--pie) - 0.75rem) * var(--ancho) / var(--alto)) +
+        0.75rem
     );
   }
 
@@ -699,19 +750,14 @@
 
   .puertas[data-abierta='lupa'] {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    align-content: center;
+    align-items: center;
     column-gap: var(--e5);
-  }
-
-  .puertas[data-abierta='lupa'] > :is(.puertas__mesa, .puertas__tabla) {
-    grid-column: 1;
   }
 
   .puertas__encima[data-modo='lupa'] {
     position: relative;
     inset: auto;
-    grid-area: 1 / 2 / span 2 / auto;
+    grid-column: 2;
     align-self: stretch;
     inline-size: 100%;
   }

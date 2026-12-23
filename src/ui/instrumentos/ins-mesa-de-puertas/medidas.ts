@@ -5,13 +5,23 @@ import type { Plano } from './geometria.ts';
 
 export type Medidas = CSSProperties & Readonly<Record<`--${string}`, number | string>>;
 
-/** Lo ancho que es el dibujo en el teléfono más estrecho. Ahí ninguna letra puede bajar de 9 px. */
-const EN_ESTRECHO = 236;
+/** Lo que tiene que medir en pantalla la letra más pequeña. */
+const EN_PANTALLA = 11;
+/** Lo ancho que es el dibujo en un teléfono pequeño y en uno corriente. */
+const [PEQUENO, CORRIENTE] = [236, 300];
+/** Más grande ya no cabría en los letreros. */
+const LA_MAYOR = 18.5;
 
-export function medidasDe({ ancho, alto }: Plano, estrecho = EN_ESTRECHO): Medidas {
-  return {
-    '--ancho': ancho * PISTA,
-    '--alto': alto * PISTA,
-    '--letra': Math.min(17, Math.max(13, Math.round((92 * ancho * PISTA) / estrecho) / 10)),
-  };
+/**
+ * El tamaño del dibujo y el de su letra. La letra crece con el tablero para que quepa entero en el teléfono más pequeño.
+ * Si ni así cabe, se ajusta a uno corriente, y en el pequeño se desliza.
+ */
+export function medidasDe({ ancho, alto }: Plano, pequeno = PEQUENO): Medidas {
+  const unidades = ancho * PISTA;
+  const paraCaber = (EN_PANTALLA * unidades) / pequeno;
+  const letra =
+    paraCaber <= LA_MAYOR
+      ? Math.max(13, paraCaber)
+      : Math.min(LA_MAYOR, Math.max(17, (EN_PANTALLA * unidades) / CORRIENTE));
+  return { '--ancho': unidades, '--alto': alto * PISTA, '--letra': Math.ceil(letra * 10) / 10 };
 }

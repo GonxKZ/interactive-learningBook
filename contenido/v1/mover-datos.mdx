@@ -17,7 +17,9 @@ De cada una se apuntan dos tiempos, el que pasa en el reloj de la pared y el que
 
 <Salida ejemplo="mover-datos/a-la-gpu" paso="ejecutar" />
 
-En la primera línea trabaja de principio a fin. En la tercera, unas décimas de milisegundo. Medio gigabyte ha cruzado el ordenador y el procesador no ha visto ni un byte.
+En la primera línea trabaja de principio a fin. En la tercera, una décima de milisegundo. Medio gigabyte ha cruzado el ordenador y el procesador no ha visto ni un byte.
+
+<Epi c="observacion">El portátil ahorraba energía cuando hicimos las medidas de este capítulo, con los núcleos a 1,4 GHz y otros programas trabajando.</Epi> A su velocidad, las dos primeras líneas irían más deprisa, porque los bytes los mueve un núcleo. Las dos últimas dependen de la tarjeta y del cable.
 
   </Respuesta>
 </Predice>
@@ -49,7 +51,7 @@ Antes conviene ponerse de acuerdo en las palabras, porque en este tema se mezcla
 
 </Comparativa>
 
-Transferir es lo que hace el cable. Los otros tres dicen qué significa para el programa. Una copia deja dos ejemplares, y si cambias uno, el otro no se entera. Mover habla de a quién pertenece un dato, y muchas veces no transfiere casi nada. Al mover un `std::vector` de un gigabyte cambian de dueño 24 bytes, tres direcciones que dicen dónde está, y el gigabyte se queda en su sitio. Lo contaremos en <C id="mover">Mover un objeto</C>. Migrar es lo que hace el sistema operativo cuando cambia una página de memoria física. El programa sigue usando la misma dirección y encuentra allí lo mismo.
+Transferir es lo que hace el cable. Los otros tres dicen qué significa para el programa. Una copia deja dos ejemplares, y si cambias uno, el otro no se entera. Mover habla de a quién pertenece un dato, y muchas veces no transfiere casi nada. Al mover un `std::vector` de un gigabyte cambian de dueño 24 bytes, tres direcciones que dicen dónde está, y el gigabyte se queda en su sitio. Lo contaremos en <C id="mover">Mover un objeto</C>. Migrar es lo que hace el <T id="sistema-operativo" adelanto="el programa que reparte la máquina entre todos los demás">sistema operativo</T> cuando cambia una página de memoria física. El programa sigue usando la misma dirección y encuentra allí lo mismo.
 
 Las cuatro líneas del programa del principio son copias. Al terminar, los bytes están en los dos lados.
 
@@ -103,7 +105,7 @@ Las dos copias se diferencian en una instrucción y en la última línea. `_mm25
 
 <Salida ejemplo="mover-datos/copia" paso="ejecutar" />
 
-La corriente va a la mitad de lo que se leía, y la otra se queda cerca de la lectura. Contando viajes salía un tercio menos, y el ahorro es mayor. De dónde sale lo demás no lo dice esta medida.
+La corriente no llega a la mitad de lo que se leía, y la otra se queda cerca de la lectura. (Leer va aquí a 13 GB/s, y no a los 33,7 de antes, porque los núcleos iban a 1,4 GHz y la memoria estaba ocupada). Contando viajes salía un tercio menos, y el ahorro es mayor. De dónde sale lo demás no lo dice esta medida.
 
   </Respuesta>
 </Predice>
@@ -116,11 +118,11 @@ La biblioteca de C ya cuenta con esto. `memcpy` mira cuánto hay que copiar y el
 
 `0x1000000` son los 16 MiB de la última caché de este ordenador, y `0xc00000`, doce, sus tres cuartas partes. Una copia de más de 12 MiB echaría de la caché casi todo lo que hubiera, así que desde ahí `memcpy` usa las escrituras no temporales.
 
-Vuelve ahora a la última línea de la tabla. Con 128 MiB, `memcpy` ya ha pasado el límite, usa las escrituras no temporales y aun así va como la copia corriente. Con 1 GiB ocurre lo mismo, porque tarda 58 milisegundos, que son 18,5 GB/s, poco más de la mitad de los 33,7 de la lectura. Hemos probado a subirle el límite hasta que no las use nunca.
+Vuelve ahora a la última línea de la tabla. Con 128 MiB, `memcpy` ya ha pasado el límite, usa las escrituras no temporales y aun así va poco mejor que la copia corriente. Hemos probado a subirle el límite hasta que no las use nunca.
 
 <Salida ejemplo="mover-datos/copia" paso="sin-umbral" />
 
-La última línea ha mejorado mucho. Lo que a nuestro bucle le viene bien, a `memcpy` le estorba en esta máquina, y no hemos averiguado por qué. El límite sale de una cuenta que tiene que servir para muchos procesadores. Si en tu programa pesa una copia grande, mídela de las dos maneras.
+La última línea ha mejorado mucho, y ahora va casi como la copia sin caché. Lo que a nuestro bucle le viene bien, a `memcpy` le estorba en esta máquina, y no hemos averiguado por qué. El límite sale de una cuenta que tiene que servir para muchos procesadores. Si en tu programa pesa una copia grande, mídela de las dos maneras.
 
 Escribir sin caché tiene su precio. Lo que se escribe así no queda en ninguna, y si alguien lo lee a continuación, tiene que ir a buscarlo a la memoria. Para un bloque de 4 KiB que se va a procesar enseguida, la copia corriente deja los datos en la L1 y gana de largo. Las escrituras no temporales convienen cuando el bloque no cabe en las cachés y nadie va a mirarlo pronto. Llenar una imagen que recogerá la tarjeta gráfica es un caso de libro.
 
@@ -145,7 +147,7 @@ La primera ha tardado varias veces más que las otras dos, y entre esas dos no h
 
 El origen no estaba en la caché en ninguna de las tres, porque ocupa 32 veces más que la última. Lo que delata a la primera es la otra columna que escribe el programa.
 
-Medio gibibyte son 131 072 páginas de 4096 bytes, y la primera copia ha tenido ese mismo número de fallos de página, con alguno de propina. `malloc` no había dado memoria. Había dado direcciones. El sistema operativo entrega cada página la primera vez que alguien la toca y, antes de entregarla, la llena de ceros, para que no puedas leer lo que dejó otro programa. Así que la primera copia ha parado más de cien mil veces, y cada página se ha escrito dos. Verás cómo funciona en <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>.
+Medio gibibyte son 131 072 páginas de 4096 bytes, y la primera copia ha tenido ese mismo número de <T id="fallo-de-pagina" adelanto="una parada en la que el procesador avisa al sistema de que la página que se acaba de tocar no tiene todavía memoria detrás">fallos de página</T>, con alguno de propina. `malloc` no había dado memoria. Había dado direcciones. El sistema operativo entrega cada página la primera vez que alguien la toca y, antes de entregarla, la llena de ceros, para que no puedas leer lo que dejó otro programa, así que la primera copia ha parado más de cien mil veces, y cada página se ha escrito dos. Verás cómo funciona en <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>.
 
 Para medir una copia hay que tocar antes el destino. Y para que un programa no tartamudee, también. Un juego que reserva su memoria al arrancar y no la toca paga esas paradas en mitad de la partida.
 
@@ -157,7 +159,7 @@ Mandar un dato al núcleo de al lado parece un viaje más corto. No hay ninguna 
 
 Lo que hay en medio es una red. Une los núcleos, la caché compartida, el controlador de la memoria y la salida hacia los dispositivos, y por ella pasan peticiones, líneas de 64 bytes y avisos de que una copia ya no vale. Lo ideal sería un cable entre cada dos, y con pocos se puede hacer.
 
-<Comparativa titulo="Tres maneras de unir núcleos">
+<Comparativa titulo="Cuántos cables hacen falta para unir los núcleos">
 
 | Cómo se unen | Cables con 8 | Tramos por viaje con 8 | Cables con 32 | Tramos por viaje con 32 |
 |---|---:|---:|---:|---:|
@@ -179,7 +181,7 @@ El dibujo no lo es todo. El mismo anillo que da un viaje corto tiene que llevar 
 
 Un ordenador con dos procesadores en la misma placa tiene un problema de colas. Si la memoria cuelga de un solo controlador, todos pasan por él. La solución que se impuso fue dar a cada procesador su controlador y sus módulos, y unirlos con una conexión directa para que cada uno pueda usar también los del otro. Así hay el doble de ancho de banda, y la memoria deja de estar igual de lejos de todos. Eso es <Define id="numa">NUMA</Define>, acceso no uniforme a la memoria.
 
-El programa no lo nota en el resultado. Lee cualquier dirección con la misma instrucción, y las cachés siguen de acuerdo. Lo nota en el tiempo.
+El programa no lo nota en el resultado, porque lee cualquier dirección con la misma instrucción y las cachés siguen de acuerdo. Lo nota en el tiempo.
 
 <Lamina id="lam-caminos-de-un-byte" recorrido="leer-lejos" />
 
@@ -206,11 +208,11 @@ En este portátil hay un procesador y un nodo, y toda la memoria está igual de 
 
 <Desarrolla tema="dma" />
 
-Queda por explicar lo que viste al principio. Medio gigabyte cruzó el ordenador y al procesador le costó unas décimas de milisegundo. En los primeros PC no habría podido ser, porque hasta lo que iba al disco pasaba por él <F id="drepper-2007-memory" en="§2, p. 3" />. De 8 bytes en 8 bytes, medio gigabyte son 67 millones de lecturas y otras tantas escrituras. Son todas iguales, no hay nada que decidir en ninguna, y mientras las hace no hace otra cosa.
+Queda por explicar lo que viste al principio. Medio gigabyte cruzó el ordenador y al procesador le costó una décima de milisegundo. En los primeros PC no habría podido ser, porque hasta lo que iba al disco pasaba por él <F id="drepper-2007-memory" en="§2, p. 3" />. De 8 bytes en 8 bytes, medio gigabyte son 67 millones de lecturas y otras tantas escrituras. Son todas iguales, no hay nada que decidir en ninguna, y mientras las hace no hace otra cosa.
 
-En esas décimas de milisegundo, el programa escribió un encargo. Decía de dónde a dónde y cuántos bytes. Los 67 millones de lecturas las hizo la tarjeta por su cuenta, y a eso se le llama <Define id="dma">DMA</Define>, *direct memory access*. Nuestro programa se quedó esperando porque no tenía otra cosa que hacer. Uno que sí la tenga puede dejar el encargo, seguir con lo suyo y enterarse del final por una interrupción <F id="03-libro-2023-ostep-36-file-devices" en="§36.5, pp. 6-7" />.
+En esa décima de milisegundo, el programa escribió un encargo que decía de dónde a dónde y cuántos bytes, y los 67 millones de lecturas las hizo la tarjeta por su cuenta. A eso se le llama <Define id="dma">DMA</Define>, *direct memory access*. Nuestro programa se quedó esperando porque no tenía otra cosa que hacer. Uno que sí la tenga puede dejar el encargo, seguir con lo suyo y enterarse del final por una interrupción <F id="03-libro-2023-ostep-36-file-devices" en="§36.5, pp. 6-7" />.
 
-Una tarjeta de red lo tiene más difícil que un disco, porque los paquetes llegan sin que nadie los pida. Hay que dejarle los huecos preparados de antemano. Se hace con una tabla circular en la memoria, el *anillo de fichas*. En cada ficha pone dónde hay un búfer libre y cuánto cabe, y la tarjeta va gastando fichas a medida que llegan paquetes. El procesador va detrás, vaciando búferes y reponiendo.
+Una tarjeta de red lo tiene más difícil que un disco, porque los paquetes llegan sin que nadie los pida y hay que dejarle los huecos preparados de antemano, antes de saber cuántos van a venir. Se hace con una tabla circular en la memoria, el *anillo de fichas*. En cada ficha pone dónde hay un búfer libre y cuánto cabe, y la tarjeta va gastando fichas a medida que llegan paquetes. El procesador va detrás, vaciando búferes y reponiendo.
 
 <Secuencia id="sec-recibir-un-paquete" />
 
@@ -269,7 +271,7 @@ Un controlador de Linux no toca esas tablas. Pide la dirección con una llamada,
 
 <Diseccion id="dis-pedir-una-direccion-de-bus" />
 
-Queda un detalle. El sistema operativo puede llevarse una página al disco cuando le falta memoria, y dar ese hueco a otro. Si lo hiciera a mitad de una transferencia, el dispositivo seguiría escribiendo en la dirección que tiene, y destrozaría la página del nuevo dueño. Por eso la memoria que se usa para DMA se *fija*, se marca para que no se la pueda llevar. Es la «memoria fijada» del programa del principio.
+Queda un detalle. El sistema operativo puede llevarse una página al disco cuando le falta memoria, y dar ese hueco a otro. Si lo hiciera a mitad de una transferencia, el dispositivo seguiría escribiendo en la dirección que tiene, y destrozaría la página del nuevo dueño. Por eso la memoria que se usa para DMA se *fija*, se marca para que no se la pueda llevar. Es la «<T id="memoria-fijada" adelanto="memoria que el sistema operativo promete no mover de sitio mientras dure el uso">memoria fijada</T>» del programa del principio.
 
 ## Y si el dato bueno está en una caché
 
@@ -321,7 +323,7 @@ Y aunque los dos vean la misma memoria, falta el orden. La ficha tiene que estar
 
 La tarjeta gráfica, la de red y los discos rápidos se conectan hoy con <Define id="pcie">PCIe</Define>. Le estamos llamando cable, y en un ordenador de mesa suelen ser pistas de cobre dibujadas en la placa. Un enlace une a dos y está hecho de *carriles*, y cada carril son dos pares de cables, uno para ir y otro para volver. Por cada par pasa un bit detrás de otro, muy deprisa. Los 512 MiB del principio se repartieron entre ocho.
 
-El ritmo lo marca la generación. Linux dice que la gráfica de este ordenador puede ir a 16 GT/s, de gigatransferencias. Son 16 000 millones de bits por segundo en cada par, y es lo que alcanza la cuarta generación. Con 16 carriles saldrían 16 × 16 = 256 gigabits, que son 32 GB por segundo.
+El ritmo lo marca la generación. Linux dice que la gráfica de este ordenador puede ir a 16 GT/s, de gigatransferencias. Son 16 000 millones de bits por segundo en cada par, y es lo que alcanza la cuarta generación. Con 16 carriles saldrían 16 × 16 = 256 gigabits, que son 32 GB por segundo.
 
 NVIDIA da para la A100, con esos 16 carriles, 31,5 GB/s en cada sentido <F id="17-2020-nvidia-ampere-a100-whitepaper" en="p. 53" />. El medio gigabyte que falta son bits que el enlace añade por su cuenta y que no son datos tuyos. Para la generación anterior da la mitad, 15,75 <F id="17-2020-nvidia-ampere-a100-whitepaper" en="p. 17" />.
 
@@ -356,13 +358,13 @@ La segunda y la tercera línea del programa hacen esa copia y solo cambian en el
 
 Dan ganas de pedir así toda la memoria. El sistema, sin embargo, reparte la que hay contando con que puede quitártela. Si un programa fija 16 de los 32 GB de este ordenador, los demás se apañan con los otros 16, aunque el primero lleve una hora sin tocar los suyos. NVIDIA pide no abusar <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.1, p. 32" />. Con un par de búferes que se fijan al arrancar y se reutilizan se puede llevar todo, por turnos.
 
-Con un par, además, se puede hacer otra cosa. La GPU tiene motores de copia aparte de las unidades que calculan. Mientras calcula con un lote, el motor puede ir trayendo el siguiente. Hacen falta memoria fijada y dos colas de órdenes, porque dentro de una cola las cosas van en fila <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.2, pp. 32-33" />.
+Con un par, además, se puede hacer otra cosa. La GPU tiene <T id="motor-de-copia" adelanto="la pieza de la tarjeta gráfica que solo lleva datos de un lado a otro">motores de copia</T> aparte de las unidades que calculan. Mientras calcula con un lote, el motor puede ir trayendo el siguiente. Hacen falta memoria fijada y dos colas de órdenes, porque dentro de una cola las cosas van en fila <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.2, pp. 32-33" />.
 
 <Instrumento id="ins-calculadora-de-transferencias" escena="solapar" />
 
 Solapar no hace nada más rápido. Aprovecha un rato en el que alguien estaba parado, y lo más que puede ahorrar es la mitad, cuando las dos partes tardan lo mismo.
 
-Desde hace años CUDA ofrece también *memoria unificada*, con un puntero que vale en los dos lados. Leyendo el programa parece que las copias han desaparecido. Lo que pasa es que las páginas migran. Cuando la GPU toca una que está en el lado del procesador, la página se transfiere, y si luego la toca el procesador, vuelve <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.2 y §2.6.3.1" />. Los bytes cruzan el mismo cable. Se escribe menos código, y a cambio cuesta más ver cuándo se transfiere. Los dos últimos volúmenes vuelven a esto en <C id="memoria-unificada">Memoria unificada</C>.
+Desde hace años CUDA ofrece también <T id="memoria-gestionada" adelanto="memoria con un solo puntero para los dos lados, que el controlador va llevando adonde se usa">memoria unificada</T>, con un puntero que vale en los dos lados. Leyendo el programa parece que las copias han desaparecido. Lo que pasa es que las páginas migran. Cuando la GPU toca una que está en el lado del procesador, la página se transfiere, y si luego la toca el procesador, vuelve <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.2 y §2.6.3.1" />. Los bytes cruzan el mismo cable. Se escribe menos código, y a cambio cuesta más ver cuándo se transfiere. Los dos últimos volúmenes vuelven a esto en <C id="memoria-unificada">Memoria unificada</C>.
 
 ## ¿Merece la pena el viaje?
 
@@ -392,7 +394,7 @@ La tarjeta ha hecho la cuenta enseguida. Lo que ha tardado es en recibir los nú
   </Respuesta>
 </Predice>
 
-La columna de la tarjeta casi no cambia en toda la tabla, porque lo que se está midiendo es el cable. La del núcleo se mueve poco al principio, mientras lo que espera es la memoria, y después crece con las vueltas. Se cruzan cuando a cada byte se le hace bastante trabajo como para pagar su viaje.
+La columna de la tarjeta casi no cambia en toda la tabla, porque lo que se está midiendo es el cable. La del núcleo ni siquiera se dobla al pasar de una vuelta a cuatro, porque lo que espera es la memoria, y después crece con las vueltas. Se cruzan cuando a cada byte se le hace bastante trabajo como para pagar su viaje.
 
 Esa cuenta, operaciones por byte transferido, sirve para cualquier camino, también para el que va de la memoria al núcleo. Con dos números de la máquina se sabe cuál de los dos manda, el cálculo o el transporte.
 
@@ -555,7 +557,7 @@ Uno es algo que falta comprobar, otro es de orden entre dos escrituras y el terc
 
 <Solucion>
 
-`dma_map_single` puede fallar, y nadie mira el resultado con `dma_mapping_error`. El día que falle, la tarjeta recibirá un código de error como si fuera una dirección. Con IOMMU se verá un aviso del sistema y se perderá el paquete. Sin él, se escribirá en la memoria de otro.
+`dma_map_single` puede fallar, y nadie mira el resultado con `dma_mapping_error`. El día que falle, la tarjeta recibirá un código de error como si fuera una dirección. {/* sin enlazar: código de error; como si */} Con IOMMU se verá un aviso del sistema y se perderá el paquete. Sin él, se escribirá en la memoria de otro.
 
 Entre la dirección y la marca de lista no hay barrera. El procesador puede hacer visible la marca antes, y la tarjeta leería la dirección de la vuelta anterior. El paquete aparecería en un búfer que ya se había entregado a un programa.
 

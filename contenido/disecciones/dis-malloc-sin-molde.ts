@@ -80,7 +80,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'Un molde. Dice que esa dirección se va a usar como la de un `int`.',
       porQue: 'C++ quiere que quede escrito quién ha tomado esa decisión, porque él no la puede comprobar.',
-      sinElla: 'GCC, como C++, dice «invalid conversion from void* to int*».',
+      sinElla: 'GCC, como C++, dice «`invalid conversion from void* to int*`».',
       detalle: [
         'En C++ se escribe mejor `static_cast<int*>(…)`, que no sirve para otras conversiones más peligrosas.',
       ],

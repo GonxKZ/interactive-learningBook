@@ -8,7 +8,7 @@ const texto = `int* m[2][3];
 const diseccion: Diseccion = {
   id: 'dis-espiral-falla',
   titulo: 'Dos corchetes seguidos',
-  pregunta: '¿Qué hay que leer después de [2]?',
+  pregunta: '¿Qué hay que leer después de `[2]`?',
   gramatica: 'cpp',
   texto,
   seLee: 'M es un array de dos arrays de tres punteros a int.',

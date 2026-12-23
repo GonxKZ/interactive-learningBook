@@ -9,6 +9,7 @@ struct Orden {
     virtual void haz(Lienzo& l) = 0;
     virtual void deshaz(Lienzo& l) = 0;
     virtual std::size_t ocupa() const = 0;
+    virtual std::unique_ptr<Orden> copia() const = 0;
 };
 // endregion
 
@@ -33,6 +34,9 @@ struct Pintar : Orden {
         return sizeof(*this) + sitios.size() * (sizeof(std::uint32_t) +
                                                 sizeof(Color));
     }
+    std::unique_ptr<Orden> copia() const override {
+        return std::make_unique<Pintar>(*this);
+    }
 
 private:
     std::vector<std::uint32_t> sitios;
@@ -51,6 +55,9 @@ struct ConCopia : Orden {
     void deshaz(Lienzo& l) override { l.pixeles = foto; }
     std::size_t ocupa() const override {
         return sizeof(*this) + foto.size() * sizeof(Color);
+    }
+    std::unique_ptr<Orden> copia() const override {
+        return std::make_unique<ConCopia>(orden->copia());
     }
 
 private:
@@ -79,7 +86,9 @@ public:
         return true;
     }
     void repite(Lienzo& otro) const {
-        for (const auto& o : ordenes) o->haz(otro);
+        // Con copias, porque hacerlas cambia lo que recuerdan.
+        for (std::size_t i = 0; i < hechas; ++i)
+            ordenes[i]->copia()->haz(otro);
     }
     std::size_t ocupa() const {
         std::size_t suma = 0;

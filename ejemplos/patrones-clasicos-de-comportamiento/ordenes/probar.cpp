@@ -33,9 +33,14 @@ int main() {
     // endregion
     std::println("{} pasos entre hacer, deshacer y rehacer, y siempre igual",
                  comprobadas);
-    while (historial.rehaz(lienzo)) continue;
-    Lienzo otro{64, 48};
+    // La macro, en un lienzo en blanco y en otro de color 7.
+    Lienzo blanco{64, 48}, otro{64, 48};
+    std::ranges::fill(otro.pixeles, 7);
+    historial.repite(blanco);
     historial.repite(otro);
-    std::println("las mismas órdenes en otro lienzo dejan la misma imagen: {}",
-                 otro == lienzo ? "sí" : "no");
+    std::println("la macro deja la misma imagen en otro lienzo: {}",
+                 blanco == lienzo ? "sí" : "no");
+    while (historial.deshaz(lienzo)) continue;
+    std::println("y después el primero se deshace entero: {}",
+                 lienzo == Lienzo{64, 48} ? "sí" : "no");
 }

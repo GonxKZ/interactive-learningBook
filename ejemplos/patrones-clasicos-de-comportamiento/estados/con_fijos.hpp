@@ -6,7 +6,7 @@ class RatonConFijos;
 // region: estado
 struct Fijo {
     virtual ~Fijo() = default;
-    virtual void entra(Punto) {}
+    virtual void entra(RatonConFijos&, Punto) {}
     virtual Fijo* ocurre(RatonConFijos&, Suceso, Punto, Diario&) = 0;
 };
 // endregion
@@ -16,21 +16,16 @@ struct QuietoFijo : Fijo {
 };
 
 struct ApretadoFijo : Fijo {
-    void entra(Punto p) override { desde = p; }
+    void entra(RatonConFijos&, Punto p) override { desde = p; }
     Fijo* ocurre(RatonConFijos&, Suceso, Punto, Diario&) override;
     Punto desde{};
 };
 
-// region: trazando
 struct TrazandoFijo : Fijo {
-    void entra(Punto p) override {
-        puntos.clear();
-        puntos.push_back(p);
-    }
+    void entra(RatonConFijos& raton, Punto p) override;
     Fijo* ocurre(RatonConFijos&, Suceso, Punto, Diario&) override;
     std::vector<Punto> puntos;
 };
-// endregion
 
 // region: raton
 class RatonConFijos {
@@ -38,7 +33,7 @@ public:
     void ocurre(Suceso s, Punto p, Diario& diario) {
         if (Fijo* otro = ahora->ocurre(*this, s, p, diario)) {
             ahora = otro;
-            ahora->entra(p);
+            ahora->entra(*this, p);
         }
     }
     QuietoFijo quieto;
@@ -48,6 +43,12 @@ public:
 private:
     Fijo* ahora = &quieto;
 };
+// endregion
+
+// region: trazando
+inline void TrazandoFijo::entra(RatonConFijos& raton, Punto p) {
+    puntos = {raton.apretado.desde, p};  // borra lo del trazo anterior
+}
 // endregion
 
 inline Fijo* QuietoFijo::ocurre(RatonConFijos& r, Suceso s, Punto, Diario&) {
@@ -69,6 +70,6 @@ inline Fijo* TrazandoFijo::ocurre(RatonConFijos& r, Suceso s, Punto p,
         puntos.push_back(p);
         return nullptr;
     }
-    if (s == Suceso::suelta) diario.apunta(un_trazo(puntos.size() + 1));
+    if (s == Suceso::suelta) diario.apunta(puntos);
     return &r.quieto;
 }

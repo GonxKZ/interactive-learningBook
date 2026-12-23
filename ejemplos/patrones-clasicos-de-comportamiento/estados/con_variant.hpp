@@ -23,8 +23,7 @@ public:
                   },
                   [&](Trazando& e) -> Estado {
                       if (s == Suceso::mueve) e.puntos.push_back(p);
-                      if (s == Suceso::suelta)
-                          diario.apunta(un_trazo(e.puntos.size()));
+                      if (s == Suceso::suelta) diario.apunta(e.puntos);
                       if (s == Suceso::suelta || s == Suceso::escape)
                           return Quieto{};
                       return std::move(e);

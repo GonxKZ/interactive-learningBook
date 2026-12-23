@@ -26,24 +26,28 @@ private:
 // region: lienzo
 class LienzoEnlazado {
 public:
-    void apunta(Enlazado& o) {
-        o.borrate();
-        o.anterior = cabeza.anterior;
-        o.siguiente = &cabeza;
-        cabeza.anterior->siguiente = &o;
-        cabeza.anterior = &o;
-    }
+    void apunta(Enlazado& o) { ponla_antes(o, cabeza); }
     void pinta(const Zona& zona) {
-        for (Enlazado* o = cabeza.siguiente; o != &cabeza;) {
-            Enlazado* otro = o->siguiente;  // por si `o` se borra
-            o->ha_cambiado(zona);
-            o = otro;
+        Marca aqui;  // va por la lista, justo antes del siguiente
+        ponla_antes(aqui, *cabeza.siguiente);
+        while (aqui.siguiente != &cabeza) {
+            Enlazado& o = *aqui.siguiente;
+            ponla_antes(aqui, *o.siguiente);
+            o.ha_cambiado(zona);
         }
     }
 
 private:
-    struct Cabeza : Enlazado {
-        void ha_cambiado(const Zona&) override {}
-    } cabeza;
+    static void ponla_antes(Enlazado& o, Enlazado& de) {
+        o.borrate();
+        o.anterior = de.anterior;
+        o.siguiente = &de;
+        de.anterior->siguiente = &o;
+        de.anterior = &o;
+    }
+    struct Marca : Enlazado {
+        void ha_cambiado(const Zona&) override {}  // no es de nadie
+    };
+    Marca cabeza;
 };
 // endregion

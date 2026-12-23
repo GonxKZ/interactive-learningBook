@@ -56,7 +56,7 @@ inline std::unique_ptr<Estado> Apretado::ocurre(Suceso s, Punto p,
 inline std::unique_ptr<Estado> Trazando::ocurre(Suceso s, Punto p,
                                                 Diario& diario) {
     if (s == Suceso::mueve) puntos.push_back(p);
-    if (s == Suceso::suelta) diario.apunta(un_trazo(puntos.size()));
+    if (s == Suceso::suelta) diario.apunta(puntos);
     if (s == Suceso::mueve || s == Suceso::pulsa) return nullptr;
     return std::make_unique<Quieto>();
 }

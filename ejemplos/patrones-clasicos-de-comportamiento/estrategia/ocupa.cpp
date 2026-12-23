@@ -36,6 +36,14 @@ int main() {
           [&] { Cualquiera m = opacidad; });
     anota("std::function, con una curva", sizeof(Cualquiera),
           [&] { Cualquiera m = con_curva; });
+    // region: contada
+    const auto compartida = std::make_shared<std::array<Canal, 256>>(curva);
+    const auto con_compartida = [compartida](Canal, Canal t) {
+        return (*compartida)[t];
+    };
+    // endregion
+    anota("std::function, con un shared_ptr", sizeof(Cualquiera),
+          [&] { Cualquiera m = con_compartida; });
     anota("lambda, con la opacidad", sizeof(opacidad), [&] {
         [[maybe_unused]] auto m = opacidad;
     });

@@ -1,6 +1,6 @@
 {
   "id": "patrones-clasicos-de-comportamiento/estados",
-  "huella": "15150413ad5198a97c86c59a34e385b4b4cd2ca2c0b518904cfc45d9e9b4a104",
+  "huella": "8daef1d5bdba8713fb5a830f790b4a3be7202b1d4c24b889efd0fee104ffab77",
   "huellas": {
     "manifiesto": "c85b785e6c1767a17e1d4cc341eedd008f75576282add72a97da16f9264e5fae",
     "archivos": [
@@ -10,27 +10,27 @@
       },
       {
         "nombre": "comun.hpp",
-        "huella": "ce58ceb81456b8d47b6cc86142b8f6c6170bd6ff0b2102d625c33bf8001c2144"
+        "huella": "82b42b65d07254c93c8cd4528863aab652b15ea52187240c2233c5f4146c7b39"
       },
       {
         "nombre": "con_switch.hpp",
-        "huella": "88b3883162468c554d3b63b53557988e24b51805f7cbb9191bfb9656c0b7196f"
+        "huella": "ed5acc52eca0360c6e0a12579cbe8a314050a47bfa5aaa0b98ff0feff597fa82"
       },
       {
         "nombre": "con_objetos.hpp",
-        "huella": "6975dd47d7324fffcdd2661f3dbe241db4342a4711c2652de63c58b471a328f4"
+        "huella": "ea5ec0a3a2015d58a865724c514f80e4b07187abee1d4c7bf649f1c67de262b7"
       },
       {
         "nombre": "con_fijos.hpp",
-        "huella": "718496900ae3e8f8648eb55589dba319a1e933edc0768935ab2dbace5c270e37"
+        "huella": "91bf52db0ad22ddf24c791a876c039296949f582a2bb81b86bf941ed85d1f905"
       },
       {
         "nombre": "con_variant.hpp",
-        "huella": "daf7845a5e79256d07c1beb79f5955a84fd6bb02108da2cedce017ca0340b969"
+        "huella": "9edc727880e90326f0d45a3387176b9db4a60d94ac71a9c884ca4d09f46b899f"
       },
       {
         "nombre": "comparar.cpp",
-        "huella": "7c5f20417d7dda8d7c35648c6d60448bdb27c8dc8ee5d3593aad5a71977f5282"
+        "huella": "54d34e275543506559718094d8890368ee1812727fce6654d4ffd37ad7477758"
       },
       {
         "nombre": "pila.py",
@@ -42,7 +42,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:48:39.687Z",
+  "ejecutado": "2026-12-23T06:33:29.707Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -56,7 +56,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror comparar.cpp -o comparar && ./comparar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "switch          40 bytes     0 peticiones por trazo\nobjetos          8 bytes     7 peticiones por trazo\nobjetos fijos   64 bytes     0 peticiones por trazo\nvariant         32 bytes     4 peticiones por trazo\ncon cien mil sucesos al azar, 8244 apuntes y los cuatro iguales\n",
+      "salida": "switch          40 bytes     0 peticiones por trazo\nobjetos          8 bytes     7 peticiones por trazo\nobjetos fijos   64 bytes     0 peticiones por trazo\nvariant         32 bytes     4 peticiones por trazo\ncon cien mil sucesos al azar, 8244 trazos y puntos, y los cuatro iguales\n",
       "errores": ""
     },
     {

@@ -5,6 +5,7 @@
     "contar.hpp",
     "lienzo.hpp",
     "enlazado.hpp",
+    "con_huecos.hpp",
     "registrar.cpp",
     "a_mitad.cpp",
     "colgado.cpp",
@@ -34,6 +35,20 @@
         "clase": "exito",
         "salida": {
           "contiene": "ventana ayuda copia"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "aguantan",
+      "titulo": "Tres recorridos que aguantan las bajas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror a_mitad.cpp -o a_mitad && ./a_mitad bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "borra a la miniatura"
         }
       },
       "limites": {

@@ -1,6 +1,6 @@
 {
   "id": "patrones-clasicos-de-comportamiento/ordenes",
-  "huella": "613639bf46028a25bd7e80065473a9f21898554972d90f5c6c98eb92b52ffe00",
+  "huella": "01133ed6deef8ae656a5f0f73d63d26a0e53463bbfb81cc11dcc4a4c61cd28fa",
   "huellas": {
     "manifiesto": "73ca254aada032f4edcbcd3b7458a0804c7b30388d69211b81c365837a46717f",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "orden.hpp",
-        "huella": "6ee8d962c96c1f18275cce83fb99da6682d399a887a175d7a29fb1d209b91f7c"
+        "huella": "2244cc93a53d8f04d308c89d1fd4f65cf2a581ccc7696a3c69c52289fabd9a6b"
       },
       {
         "nombre": "trazos.hpp",
@@ -22,11 +22,11 @@
       },
       {
         "nombre": "probar.cpp",
-        "huella": "4247e4e209e846598ee498b9d711310076b62769174a44113f0844e1b21317da"
+        "huella": "09552b22f322fb4e60b9dfc04a6e97e73e1a32514b974efbbc04e3c801e298af"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:42:35.766Z",
+  "ejecutado": "2026-12-23T06:35:19.152Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -46,7 +46,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror probar.cpp -o probar && ./probar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "20000 pasos entre hacer, deshacer y rehacer, y siempre igual\nlas mismas órdenes en otro lienzo dejan la misma imagen: sí\n",
+      "salida": "20000 pasos entre hacer, deshacer y rehacer, y siempre igual\nla macro deja la misma imagen en otro lienzo: sí\ny después el primero se deshace entero: sí\n",
       "errores": ""
     }
   ]

@@ -27,7 +27,7 @@ public:
                 if (s == Suceso::mueve) {
                     puntos.push_back(p);
                 } else if (s == Suceso::suelta) {
-                    diario.apunta(un_trazo(puntos.size()));
+                    diario.apunta(puntos);
                     estado = Estado::quieto;
                 } else if (s == Suceso::escape) {
                     estado = Estado::quieto;

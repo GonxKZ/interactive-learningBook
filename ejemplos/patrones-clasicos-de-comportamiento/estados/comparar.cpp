@@ -11,7 +11,8 @@ template <class Raton>
 Diario prueba(const char* nombre) {
     Raton raton;
     Diario diario;
-    diario.lineas.reserve(2000);
+    diario.lineas.reserve(1000);
+    diario.puntos.reserve(11'000);
     peticiones = 0;
     for (int k = 0; k < 1000; ++k) {
         raton.ocurre(Suceso::pulsa, {k, 0}, diario);
@@ -26,14 +27,14 @@ Diario prueba(const char* nombre) {
 
 // Cien mil sucesos al azar tienen que dejar el mismo diario.
 template <class Raton>
-std::vector<std::string> al_azar() {
+Diario al_azar() {
     std::mt19937 azar{18};
     Raton raton;
     Diario diario;
     for (int i = 0; i < 100'000; ++i)
         raton.ocurre(static_cast<Suceso>(azar() % 4),
                      {static_cast<int>(azar() % 99), 0}, diario);
-    return diario.lineas;
+    return diario;
 }
 
 int main() {
@@ -45,6 +46,7 @@ int main() {
     const bool iguales = a == al_azar<RatonConObjetos>() &&
                          a == al_azar<RatonConFijos>() &&
                          a == al_azar<RatonConVariant>();
-    std::println("con cien mil sucesos al azar, {} apuntes y {}", a.size(),
+    std::println("con cien mil sucesos al azar, {} trazos y puntos, y {}",
+                 a.lineas.size(),
                  iguales ? "los cuatro iguales" : "NO COINCIDEN");
 }

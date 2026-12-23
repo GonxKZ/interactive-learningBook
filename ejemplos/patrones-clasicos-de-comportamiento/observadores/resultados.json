@@ -1,8 +1,8 @@
 {
   "id": "patrones-clasicos-de-comportamiento/observadores",
-  "huella": "6b9a8bd4102281c1c79b3680a5154a207221226d24b9745569e5e441cb23e1cc",
+  "huella": "1ecca83f5942d2c41018bfd2b868469a29c41bc3fb9ed0c859532bdca48d430e",
   "huellas": {
-    "manifiesto": "57f9bc76d81d303f016bbdf700459221cdd6c0e9779574ef2276a25a4ea813a3",
+    "manifiesto": "151a0980a6b65d9c3b9a537e7e8630080b3f9d00be8229ad05ef47c769352352",
     "archivos": [
       {
         "nombre": "contar.hpp",
@@ -14,7 +14,11 @@
       },
       {
         "nombre": "enlazado.hpp",
-        "huella": "dd2928e7a23288be79ab893ecc532ad15a83f7ffae6ebb0ad2b2972fb9593e87"
+        "huella": "5048c06ca6315d898598c1b4a34a52fe798adc06d6dc90b289cb46f7046c9266"
+      },
+      {
+        "nombre": "con_huecos.hpp",
+        "huella": "fb521eef825c721d01509b5c3021b6e1c149e4886c8275aefd4edd522266e9a9"
       },
       {
         "nombre": "registrar.cpp",
@@ -22,7 +26,7 @@
       },
       {
         "nombre": "a_mitad.cpp",
-        "huella": "1c621b85691fa3e8a4b40a9ed8d125ea54acfd96594200ed22c1125a1a670630"
+        "huella": "1a4eef0c82b72506ef727a6c8494b0f4da2ab29f7b90e11c281fb454d4736bc2"
       },
       {
         "nombre": "colgado.cpp",
@@ -38,7 +42,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:41:36.702Z",
+  "ejecutado": "2026-12-23T06:34:17.946Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -60,7 +64,15 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror a_mitad.cpp -o a_mitad && ./a_mitad",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "con el vector\n  trazo 1, se enteran: ventana ayuda copia\n  trazo 2, se enteran: ventana miniatura copia\ncon la lista por dentro\n  trazo 1, se enteran: ventana ayuda miniatura copia\n  trazo 2, se enteran: ventana miniatura copia\n",
+      "salida": "con el vector\n  trazo 1, se enteran: ventana ayuda copia\n  trazo 2, se enteran: ventana miniatura copia\n",
+      "errores": ""
+    },
+    {
+      "id": "aguantan",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror a_mitad.cpp -o a_mitad && ./a_mitad bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el vector y sus huecos\n  trazo 1, se enteran: ventana ayuda miniatura copia\n  trazo 2, se enteran: ventana miniatura copia\ncon la lista por dentro\n  trazo 1, se enteran: ventana ayuda miniatura copia\n  trazo 2, se enteran: ventana miniatura copia\ncon la lista, y la ayuda borra a la miniatura\n  trazo 1, se enteran: ventana ayuda copia\n  trazo 2, se enteran: ventana ayuda copia\n",
       "errores": ""
     },
     {

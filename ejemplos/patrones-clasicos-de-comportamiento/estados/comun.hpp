@@ -9,15 +9,18 @@
 
 struct Punto {
     int x, y;
+    bool operator==(const Punto&) const = default;
 };
 
 enum class Suceso { pulsa, mueve, suelta, escape };
 
-inline std::string un_trazo(std::size_t puntos) {
-    return std::format("un trazo de {}", puntos);
-}
-
 struct Diario {
     std::vector<std::string> lineas;
+    std::vector<Punto> puntos;  // los de todos los trazos, seguidos
     void apunta(std::string l) { lineas.push_back(std::move(l)); }
+    void apunta(const std::vector<Punto>& trazo) {
+        lineas.push_back(std::format("un trazo de {}", trazo.size()));
+        puntos.insert(puntos.end(), trazo.begin(), trazo.end());
+    }
+    bool operator==(const Diario&) const = default;
 };

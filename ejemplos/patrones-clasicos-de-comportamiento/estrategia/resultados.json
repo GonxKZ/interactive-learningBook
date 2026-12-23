@@ -1,6 +1,6 @@
 {
   "id": "patrones-clasicos-de-comportamiento/estrategia",
-  "huella": "848f2c3461c89bdb091c30dedd95c071da12d074db74d1fa4f9e5d8989de2d95",
+  "huella": "2ed0d24c104ba5ff56a9fef165592e055e3cedafe295b1aefa4fc145e0bd8f29",
   "huellas": {
     "manifiesto": "67db9e6337b281cb0331b3fdaba6671b6a469813c4d62d2b8aef161809e6da2c",
     "archivos": [
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "ocupa.cpp",
-        "huella": "1f1c55ae384d2ff944aafdd1438c03a084c9841d3eacd0465b6f7ad388eb13b1"
+        "huella": "21d72d517b3cd7a5d228994c2bbe9284addbc23003868021ecc940b87fce37e7"
       },
       {
         "nombre": "memoria.cpp",
@@ -30,7 +30,7 @@
       },
       {
         "nombre": "llamadas.sh",
-        "huella": "f9132e600e45a3abc1f8bd8101a76a21cfa15b8838cb1c380b4d568ec48a535d"
+        "huella": "c71defee5692d08b8d28a79ab9b3570a72cc137e0f2f1fffe0c7f137e42006a3"
       },
       {
         "nombre": "bucle.sh",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:50:54.241Z",
+  "ejecutado": "2026-12-23T06:35:41.080Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -51,7 +51,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupa.cpp filas.cpp -o ocupa && ./ocupa",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                    guarda  peticiones   bytes\nobjeto virtual, sin datos                8           1       8\nobjeto virtual, con la opacidad          8           1      16\npuntero a función                        8           0       0\nstd::function, con la opacidad          32           0       0\nstd::function, con una curva            32           1     256\nlambda, con la opacidad                  4           0       0\nlambda, con una curva                  256           0       0\nenum                                     1           0       0\n",
+      "salida": "                                    guarda  peticiones   bytes\nobjeto virtual, sin datos                8           1       8\nobjeto virtual, con la opacidad          8           1      16\npuntero a función                        8           0       0\nstd::function, con la opacidad          32           0       0\nstd::function, con una curva            32           1     256\nstd::function, con un shared_ptr        32           1      16\nlambda, con la opacidad                  4           0       0\nlambda, con una curva                  256           0       0\nenum                                     1           0       0\n",
       "errores": ""
     },
     {
@@ -83,7 +83,7 @@
       "orden": "bash llamadas.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "forma                por color\nvirtual                   19,0\npuntero                   17,0\nfunction                  23,0\nenum                       1,3\nplantilla                  1,3\nvirtual-por-filas          1,4\n",
+      "salida": "forma               por color   de uno en uno\nvirtual                  19,0            19,0\npuntero                  17,0            17,0\nfunction                 23,0            23,0\nenum                      1,3             9,0\nplantilla                 1,3             9,0\nvirtual-por-filas         1,4             9,0\n",
       "errores": ""
     }
   ]

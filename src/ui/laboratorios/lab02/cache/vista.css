@@ -8,8 +8,6 @@
     flex-direction: column;
     gap: var(--e2);
     max-block-size: var(--alto-de-dibujo, none);
-    overflow: hidden auto;
-    scrollbar-width: none;
     font-size: var(--cuerpo-nota);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
@@ -25,9 +23,9 @@
     --canto: max(18px, min(1.5rem, 6cqi));
     --puesto: max(22px, min(2.25rem, 9cqi));
     --cifra: min(0.875rem, calc((100cqi - 40px) / var(--columnas) * 0.44));
-    --fila: max(24px, calc(1.75 * var(--cifra)));
-    --rotulo: clamp(10px, 5cqi, var(--cuerpo-rotulo));
-    --renglon-de-codigo: max(24px, calc(1.35 * var(--rotulo)));
+    --fila: max(26px, calc(1.75 * var(--cifra)));
+    --rotulo: clamp(11px, 5cqi, var(--cuerpo-rotulo));
+    --renglon-de-codigo: max(25px, calc(1.35 * var(--rotulo)));
     --titulo: calc(1.2 * var(--rotulo));
     display: flex;
     flex: 0 1 auto;
@@ -163,7 +161,7 @@
     align-items: center;
     gap: 0 var(--e2);
     min-block-size: 24px;
-    font-size: clamp(10px, 5.4cqi, var(--cuerpo-nota));
+    font-size: clamp(11px, 5.4cqi, var(--cuerpo-nota));
     white-space: nowrap;
   }
 
@@ -359,7 +357,7 @@
     justify-self: center;
     padding-inline: 2px;
     color: var(--tinta-secundaria);
-    font-size: min(0.6875rem, 4.1cqi);
+    font-size: max(11px, min(0.6875rem, 4.1cqi));
   }
 
   .cache-titulo i[data-ahora] {
@@ -645,7 +643,7 @@
     --bloque: 49px;
     --renglones: 1;
     --puesto: 22px;
-    --fila: 24px;
+    --fila: 26px;
   }
 
   .cache-memoria[data-forma='mapa'] :is(.cache-ventana, .cache-nombres) {
@@ -672,7 +670,6 @@
   }
 
   .cache-memoria[data-forma='mapa'] .cache-linea {
-    min-block-size: 24px;
     padding-block: 3px;
   }
 
@@ -753,7 +750,7 @@
     gap: 0 var(--e3);
     list-style: none;
     color: var(--tinta-secundaria);
-    font-size: clamp(10px, 4.6cqi, 0.6875rem);
+    font-size: 0.6875rem;
   }
 
   @container (17rem <= width < 22rem) {
@@ -833,7 +830,7 @@
     gap: var(--e2);
     align-items: center;
     min-block-size: 24px;
-    font-size: clamp(10px, 4cqi, var(--cuerpo-rotulo));
+    font-size: clamp(11px, 4cqi, var(--cuerpo-rotulo));
   }
 
   .cache-corredor > .cache-accesos {
@@ -851,8 +848,6 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
     grid-auto-rows: max-content;
     min-block-size: 0;
-    overflow: hidden auto;
-    scrollbar-width: none;
   }
 
   .cache-calles > .cache-calle {

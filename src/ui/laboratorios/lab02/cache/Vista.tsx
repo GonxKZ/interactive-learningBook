@@ -640,7 +640,7 @@ export function Vista({ estado, anterior, sucesos, pieza, medio }: Props) {
   return (
     <div className="cache" data-varias="" data-medio={medio}>
       <Carrera calles={calles} pieza={pieza} />
-      <div className="cache-calles banco__desliza">{dibujadas}</div>
+      <div className="cache-calles">{dibujadas}</div>
     </div>
   );
 }

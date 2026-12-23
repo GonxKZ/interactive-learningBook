@@ -1,0 +1,21 @@
+{
+  "id": "tres-dimensiones-sin-gpu/textura",
+  "titulo": "Una pared de tablas que se aleja",
+  "archivos": [
+    "textura.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres maneras de estirarla",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror textura.cpp -o textura && ./textura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "| 0.22"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

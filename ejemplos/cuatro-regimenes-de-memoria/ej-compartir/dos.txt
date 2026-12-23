@@ -1,0 +1,2 @@
+Rc: ./compartir
+Box: ./copiar

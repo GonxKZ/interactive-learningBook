@@ -1,0 +1,115 @@
+{
+  "id": "recoleccion-generacional/parar",
+  "huella": "b27237f09de4d78703c56465ff300e6d9ee961fa222bac29c1e7a8c12a40f684",
+  "huellas": {
+    "manifiesto": "002bb88958aa75eea495e503444811ee50540c3619535b38700f01ca9b166aa8",
+    "archivos": [
+      {
+        "nombre": "Parar.java",
+        "huella": "f4feb8b0a69ffd5b4b133a03877e5d1464289fe463507859aaffbaa3a1a8620e"
+      },
+      {
+        "nombre": "bucle.py",
+        "huella": "19276b81d5bad72636006dcdeac0c3a0173d8f1803fe847b24b9bb6110217ecb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:47:26.637Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "strace": "strace -- version 6.19"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.47
+  },
+  "pasos": [
+    {
+      "id": "serial-int",
+      "orden": "javac Parar.java && java -XX:+UseSerialGC Parar int",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma: 20.790\nha esperado a que acabara el bucle\n",
+      "errores": ""
+    },
+    {
+      "id": "g1-int",
+      "orden": "java -XX:+UseG1GC Parar int",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma: 20.790\nno ha esperado\n",
+      "errores": ""
+    },
+    {
+      "id": "serial-otros",
+      "orden": "for c in long paso; do echo \"$c: $(java -XX:+UseSerialGC Parar $c | tail -n 1)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "long: ha esperado a que acabara el bucle\npaso: no ha esperado\n",
+      "errores": ""
+    },
+    {
+      "id": "long-largo",
+      "orden": "java -XX:+UseSerialGC Parar long 6000000000 | tail -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no ha esperado\n",
+      "errores": ""
+    },
+    {
+      "id": "sondeos",
+      "orden": "for g in Serial G1; do for c in Int Long Paso; do\n  sondeos=$(java -XX:+Use\"$g\"GC -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand=dontinline,Parar::con$c -XX:CompileCommand=print,Parar::con$c Parar $(echo $c | tr A-Z a-z) 2>/dev/null | grep -c '{poll}')\n  echo \"$g con$c: $([ \"$sondeos\" -gt 0 ] && echo sí || echo no)\"\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Serial conInt: no\nSerial conLong: sí\nSerial conPaso: sí\nG1 conInt: sí\nG1 conLong: sí\nG1 conPaso: sí\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "java -XX:+UseSerialGC -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand=dontinline,Parar::conPaso -XX:CompileCommand=print,Parar::conPaso Parar paso 2>/dev/null | python3 bucle.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mov    r10,QWORD PTR [r15+0x458]\nlea    r8d,[r14+rbx*1]\nvmovd  xmm1,r14d\nvcvtdq2pd xmm1,xmm1\nvdivsd xmm1,xmm0,xmm1\nvmovq  xmm2,r13\nvaddsd xmm1,xmm2,xmm1\ntest   DWORD PTR [r10],eax\nmov    r14d,r8d\nvmovq  r13,xmm1\ncmp    r14d,ebp\njl     0x60\n",
+      "errores": ""
+    },
+    {
+      "id": "senal",
+      "orden": "strace -f -o senales -e trace=none -e signal=SIGSEGV java -XX:+UseSerialGC Parar paso | tail -n 1\ngrep ACCERR senales | cut -d ' ' -f 2-",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no ha esperado\n   --- SIGSEGV {si_signo=SIGSEGV, si_code=SEGV_ACCERR, si_addr=‹A›} ---\n",
+      "errores": ""
+    },
+    {
+      "id": "espera",
+      "orden": "for g in Serial G1; do\n  java -XX:+Use\"$g\"GC -Xlog:gc,safepoint Parar int | tr '\\n' ' ' | sed -E \"s/.*Pause Full \\(System.gc\\(\\)\\)[^m]* ([0-9.,]+)ms.*Reaching safepoint: ([0-9]+) ns.*At safepoint.*/$g \\2 \\1/\" | awk '{printf \"%s: %.1f ms hasta que paran todos, %.1f ms de pausa\\n\", $1, $2 / 1e6, $3}'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Serial: 2352.5 ms hasta que paran todos, 7.2 ms de pausa\nG1: 0.1 ms hasta que paran todos, 40.3 ms de pausa\n",
+      "errores": ""
+    },
+    {
+      "id": "opciones",
+      "orden": "for g in Serial G1; do echo \"$g: $(java -XX:+Use\"$g\"GC -XX:+PrintFlagsFinal -version 2>/dev/null | grep -w -E 'UseCountedLoopSafepoints|LoopStripMiningIter' | awk '{printf \"%s=%s \", $2, $4}')\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Serial: LoopStripMiningIter=0 UseCountedLoopSafepoints=false \nG1: LoopStripMiningIter=1000 UseCountedLoopSafepoints=true \n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "java -XX:+UseSerialGC -XX:+UseCountedLoopSafepoints -XX:LoopStripMiningIter=1000 Parar int | tail -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no ha esperado\n",
+      "errores": ""
+    }
+  ]
+}

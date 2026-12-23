@@ -85,7 +85,7 @@ Un salto que no llega se ve entero: el arco de huellas pasa por debajo del canto
 | `entre-dos-pasos` | Arriba, el personaje quieto tres o cuatro imágenes y luego un salto; abajo, resbalando |
 | `no-da-tiempo` | La tira amontonándose en la ranura. Con el tope, los pedazos rasgados en el suelo |
 | `una-decima-de-mas` | Arriba, dos trozos y el dibujo que caben en la imagen por el canto de un papel. Abajo, los mismos asoman un poco y la imagen siguiente se la salta |
-| `libre` | Las cinco maneras de cortar son cinco lengüetas. Cambiar de una a otra vuelve a jugar la misma partida. Lleva además lo que dura el paso, lo que cuesta calcularlo, lo que cuesta dibujar y el tope |
+| `libre` | Las cinco maneras de cortar son cinco lengüetas. Cambiar de una a otra vuelve a jugar la misma partida. Lleva además lo que dura el paso, lo que cuesta calcularlo, lo que cuesta dibujar, el monitor y el tope |
 
 Con dos historias, los escenarios van uno encima de otro con la misma escala y el mismo cero, para que se puedan comparar los arcos.
 

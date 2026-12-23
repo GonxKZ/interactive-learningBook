@@ -1,0 +1,406 @@
+@layer componentes {
+  .versiones {
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+
+    container: versiones / inline-size;
+    box-sizing: border-box;
+    inline-size: min(100%, 34rem);
+    margin-inline: auto;
+    font-family: var(--letra-interfaz);
+    font-size: 11px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .versiones :is(p, b, i, small) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .versiones b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .versiones [data-celda='0'] {
+    --suya: var(--acento-v2);
+  }
+
+  .versiones [data-celda='1'] {
+    --suya: var(--acento-v4);
+  }
+
+  .versiones [data-celda='2'] {
+    --suya: var(--acento-v1);
+  }
+
+  .versiones [data-celda='3'] {
+    --suya: var(--acento-v5);
+  }
+
+  /* El reparto. */
+  .reparto {
+    display: grid;
+    gap: 6px;
+  }
+
+  .reparto-fases {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    min-block-size: 24px;
+    text-align: center;
+  }
+
+  .reparto-fases > span {
+    align-content: center;
+    border-block-end: var(--trazo-firme) solid var(--linea);
+    color: var(--tinta-secundaria);
+  }
+
+  .reparto-fases > span[data-hecha] {
+    border-color: var(--tinta-secundaria);
+  }
+
+  .reparto-fases > span[data-ahora] {
+    border-color: var(--acento);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .reparto-tramo > p,
+  .carriles-registro > p {
+    margin-block-end: 2px;
+    color: var(--tinta-secundaria);
+  }
+
+  .reparto-fila,
+  .carriles-fila {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .reparto-ficha,
+  .reparto-sitio {
+    display: grid;
+    box-sizing: border-box;
+    block-size: 30px;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    text-align: center;
+  }
+
+  .reparto-ficha {
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    border-color: var(--suya);
+  }
+
+  .reparto-ficha[data-otro-hilo] {
+    border-block-end-width: 3px;
+  }
+
+  .reparto-ficha[data-ahora] {
+    box-shadow: inset 0 0 0 2px var(--tinta);
+  }
+
+  .reparto-ficha[data-pasada] {
+    border-style: dashed;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  /* La caja de cuatro celdas, con la suya rellena. */
+  .reparto-celda {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 11px;
+    block-size: 11px;
+    border: 1px solid var(--suya);
+    background: linear-gradient(var(--suya) 0 0) no-repeat 0 100% / 50% 50%;
+  }
+
+  .reparto-celda[data-celda='1'] {
+    background-position: 100% 100%;
+  }
+
+  .reparto-celda[data-celda='2'] {
+    background-position: 0 0;
+  }
+
+  .reparto-celda[data-celda='3'] {
+    background-position: 100% 0;
+  }
+
+  .reparto-cuentas {
+    display: grid;
+    grid-template-columns: 3.4rem repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 3px;
+  }
+
+  .reparto-cuenta {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    box-sizing: border-box;
+    block-size: 30px;
+    border-block-end: var(--trazo-firme) solid var(--suya);
+    background: var(--papel-hundido);
+    font-size: 13px;
+  }
+
+  /* Ya no es una cuenta: es un sitio de abajo, y lleva una punta. */
+  .reparto-cuenta[data-sitio] {
+    background: var(--papel-elevado);
+    box-shadow: inset 0 0 0 1px var(--suya);
+  }
+
+  .reparto-cuenta[data-sitio]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: calc(50% - 6px);
+    border: 6px solid transparent;
+    border-block-end: 0;
+    border-block-start-color: var(--suya);
+  }
+
+  .reparto-sitio {
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    block-size: 34px;
+    border-style: dashed;
+    background: none;
+  }
+
+  .reparto-sitio[data-celda] {
+    border-color: var(--suya);
+    border-block-end-width: 3px;
+  }
+
+  .reparto-sitio[data-lleno] {
+    border-style: solid;
+    background: var(--papel-elevado);
+  }
+
+  .reparto-sitio > small {
+    color: var(--tinta-secundaria);
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  /* Los carriles. */
+  .carriles {
+    --alto-de-la-caja: clamp(9.5rem, var(--alto-de-dibujo, 100rem) - 8.75rem, 17rem);
+
+    display: grid;
+    gap: 6px;
+  }
+
+  .carriles-arriba {
+    display: grid;
+    grid-template-columns: min(var(--alto-de-la-caja), 58cqi) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+
+  .carriles-caja > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .carriles-celda {
+    fill: none;
+    stroke: var(--linea);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .carriles-celda[data-mira] {
+    fill: var(--papel-hundido);
+    stroke: var(--linea-firme);
+  }
+
+  .carriles-celda[data-suya] {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta);
+    stroke-width: 2px;
+  }
+
+  .carriles-pasa {
+    translate: calc(var(--viene-x) * (1 - var(--parte))) calc(var(--viene-y) * (1 - var(--parte)));
+  }
+
+  .carriles-alcance {
+    fill: color-mix(in oklab, var(--acento) 12%, transparent);
+    stroke: var(--acento);
+    stroke-width: 1px;
+    stroke-dasharray: 4 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .carriles-halo {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .carriles-empuje {
+    stroke: var(--acento);
+    stroke-width: 0.03;
+    stroke-dasharray: 1;
+    stroke-dashoffset: clamp(0, 2 - 2 * var(--parte), 1);
+  }
+
+  .carriles-punto {
+    fill: var(--linea-firme);
+    stroke: none;
+  }
+
+  .carriles-punto[data-papel='vecina'] {
+    fill: var(--tinta-secundaria);
+  }
+
+  .carriles-punto[data-papel='en-el-registro'] {
+    fill: var(--tinta);
+  }
+
+  .carriles-punto:is([data-papel='en-la-celda'], [data-papel='apagada']) {
+    fill: var(--papel-elevado);
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .carriles-punto[data-papel='en-la-celda'] {
+    stroke: var(--tinta);
+  }
+
+  .carriles-cuenta {
+    display: grid;
+    gap: 4px;
+  }
+
+  .carriles-cuenta > p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 6px;
+    min-block-size: 24px;
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .carriles-cuenta > p > span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Lo que ha sumado, lo que ha pasado sin sumar y lo que falta. */
+  .carriles-barra {
+    display: block;
+    block-size: 8px;
+    border: var(--trazo) solid var(--linea-firme);
+    background:
+      linear-gradient(var(--acento) 0 0) no-repeat 0 0 / calc(100% * var(--suman) / var(--todos)) 100%,
+      linear-gradient(var(--linea) 0 0) no-repeat 0 0 / calc(100% * var(--pasados) / var(--todos)) 100%;
+  }
+
+  .carriles-memoria {
+    --cuadro: calc(100% / var(--sitios));
+
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--sitios), 1fr);
+    block-size: 12px;
+    margin-block-end: 6px;
+  }
+
+  .carriles-memoria > i {
+    border: 1px solid var(--papel);
+    background: var(--linea);
+  }
+
+  .carriles-memoria > i[data-suyo] {
+    background: var(--tinta);
+  }
+
+  .carriles-memoria > i[data-empieza] {
+    border-inline-start: 2px solid var(--tinta);
+  }
+
+  /* Lo que hay en el registro, con un marco que se corre al pasar de un bloque a otro. */
+  .carriles-memoria::after {
+    content: '';
+    position: absolute;
+    inset-block: -3px;
+    inset-inline-start: calc(var(--desde) * var(--cuadro));
+    inline-size: calc(var(--cuantos) * var(--cuadro));
+    box-sizing: border-box;
+    border: 2px solid var(--acento);
+    border-radius: 3px;
+  }
+
+  .carriles-carril {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    place-items: center;
+    box-sizing: border-box;
+    block-size: 32px;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .carriles-carril[data-como='vacio'] {
+    border-style: dashed;
+    border-color: var(--linea);
+    background: none;
+  }
+
+  .carriles-carril:is([data-como='de-otra-celda'], [data-como='es-ella'], [data-como='lejos']) {
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .carriles-carril[data-como='de-otra-celda'] {
+    border-style: dotted;
+  }
+
+  .carriles-carril[data-como='es-ella'] {
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .carriles-carril[data-como='suma'] {
+    border-color: var(--acento);
+    background: color-mix(in oklab, var(--acento) calc(16% * var(--parte)), var(--papel-elevado));
+    box-shadow: inset 0 -3px 0 0 var(--acento);
+    color: var(--tinta);
+  }
+
+  @container versiones (min-width: 26rem) {
+    .reparto-fila,
+    .carriles-fila {
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    .reparto-ficha {
+      grid-auto-flow: row;
+      block-size: 40px;
+    }
+
+    .reparto {
+      gap: 10px;
+    }
+  }
+}

@@ -1,8 +1,8 @@
 {
   "id": "cadenas-en-java/tabla",
-  "huella": "c3671e054a918286b17dd0b3cab2e359b1495af22b881b6ae434417bd2cfaafa",
+  "huella": "d6ac5ca793b6f7a849c75b3e9d04b6e12e284f676a11b2f06087731f81851bc6",
   "huellas": {
-    "manifiesto": "0aebca90abbd642fb2f0d3301c250b0efbf7d4aa6ae289b031d8f704c6153390",
+    "manifiesto": "53161334837cd30c38396a887db61d97cf55480d1569df34968a262704c6679e",
     "archivos": [
       {
         "nombre": "Interna.java",
@@ -15,10 +15,14 @@
       {
         "nombre": "Recolector.java",
         "huella": "b8ef54d1e07a8095d56df0645768525d680ded1c1efc19184e31731fa460f95a"
+      },
+      {
+        "nombre": "Suelta.java",
+        "huella": "e3a2ab035559cf0aa4736a9f6318ec3d688f77598756dce54c5ac9c0cb72728e"
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:35:04.988Z",
+  "ejecutado": "2026-12-23T09:08:55.894Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -27,10 +31,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 44.15
+    "carga": 48.88
   },
   "pasos": [
     {
@@ -63,6 +67,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "antes:   == false, un array false\ndespués: == false, un array true\n",
+      "errores": ""
+    },
+    {
+      "id": "suelta",
+      "orden": "java Suelta.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con intern(): null\ncon el mapa:  obra 2\nmapa vacío:   null\n",
       "errores": ""
     }
   ]

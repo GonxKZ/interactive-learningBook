@@ -4,7 +4,8 @@
   "archivos": [
     "Interna.java",
     "Repetidos.java",
-    "Recolector.java"
+    "Recolector.java",
+    "Suelta.java"
   ],
   "pasos": [
     {
@@ -48,6 +49,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "después: == false, un array true"
+        }
+      }
+    },
+    {
+      "id": "suelta",
+      "titulo": "Lo que queda cuando nadie más usa el texto",
+      "orden": "java Suelta.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con intern(): null"
         }
       }
     }

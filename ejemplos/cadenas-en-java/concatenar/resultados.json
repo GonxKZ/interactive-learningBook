@@ -1,8 +1,8 @@
 {
   "id": "cadenas-en-java/concatenar",
-  "huella": "8c1eafe5dbbc35071cdcf533f3ebe2c7eefa7e2b7adfb3ecbcceedd2b7a58407",
+  "huella": "6d66684baf8218108dd2a424ec509508e77b8e74f2fd841de9f429e0ff678dd5",
   "huellas": {
-    "manifiesto": "f09e40e2be1651a4bc893f93f4ba82af5a4f31650ee4b866fa4adb1a2f759eb7",
+    "manifiesto": "e45e0899eca9c046a4e120683eaa21a2c34a878a96d2691dab26fdff48ae2953",
     "archivos": [
       {
         "nombre": "Une.java",
@@ -23,10 +23,22 @@
       {
         "nombre": "Informe.java",
         "huella": "0e7539be62f5b626f518dac83a09d947a670e2be29e8289166ea7e987701268d"
+      },
+      {
+        "nombre": "Registro.java",
+        "huella": "076226a68580a78ee38495c2d16a182c83ac286d56da6cca5181951d54fa6e12"
+      },
+      {
+        "nombre": "Orden.java",
+        "huella": "058e0ce6ed2f4dc3ed97f64a3b7de4110032f4e8f66473ca04b35b0524d398cb"
+      },
+      {
+        "nombre": "Capacidad.java",
+        "huella": "eb4687c36db94a1aa0750d42a53e6eee289f86396a7ce5c752ac8e6fa2c98ef5"
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:31:16.962Z",
+  "ejecutado": "2026-12-23T08:57:41.936Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -89,6 +101,30 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "letras:            200000\nsolo las líneas:   640024\ncon StringBuilder: 1430112\ncon +=:            1001159960\n",
+      "errores": ""
+    },
+    {
+      "id": "registro",
+      "orden": "java Registro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con €:   160 bytes\ncon EUR: 104 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "java Orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 compases\ncompases: 32\ncompases: 5\nde null\n211\ndo\n",
+      "errores": ""
+    },
+    {
+      "id": "capacidad",
+      "orden": "java Capacidad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 34 70 142 286 574 1150 \n",
       "errores": ""
     }
   ]

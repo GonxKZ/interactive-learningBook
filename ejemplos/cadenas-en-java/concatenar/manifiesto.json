@@ -7,7 +7,9 @@
     "Medida.java",
     "Bucle.java",
     "Informe.java",
-    "Registro.java"
+    "Registro.java",
+    "Orden.java",
+    "Capacidad.java"
   ],
   "pasos": [
     {
@@ -95,6 +97,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "160 bytes"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "De izquierda a derecha",
+      "orden": "java Orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compases: 32"
+        }
+      }
+    },
+    {
+      "id": "capacidad",
+      "titulo": "El sitio que va pidiendo un StringBuilder",
+      "orden": "java Capacidad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 34 70 142"
         }
       }
     }

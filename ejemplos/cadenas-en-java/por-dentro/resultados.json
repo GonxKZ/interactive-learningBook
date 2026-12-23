@@ -1,8 +1,8 @@
 {
   "id": "cadenas-en-java/por-dentro",
-  "huella": "4f14c2f0a95ef8b60730ee953b791fb00a77d1269b4cb77f42924d98adbfbca0",
+  "huella": "bc5595685f517fe58a66d18c56cae6ff7b68d7bb9d757530cf9eaf40bdb0da17",
   "huellas": {
-    "manifiesto": "10e6df6ebccb2bbdec79d0d87b8f7bcc8cecf72646bddff3c90676f533459cd4",
+    "manifiesto": "c5c92896d896e19ddbad35344c6c08db41b919db12c5740dddbc026b4488f4d8",
     "archivos": [
       {
         "nombre": "Campos.java",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:32:01.938Z",
+  "ejecutado": "2026-12-23T08:49:23.169Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -36,10 +36,10 @@
   "pasos": [
     {
       "id": "cerrado",
-      "orden": "javac Campos.java Dentro.java Euro.java Comparte.java && java Dentro 2>&1 | grep -oE '[A-Za-z]+Exception|module java.base does not .*java.lang.'",
+      "orden": "javac Campos.java Dentro.java Euro.java Comparte.java && java Dentro 2>&1 | head -n 1 | grep -oE 'InaccessibleObjectException|module java.base does not .opens java.lang.'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "InaccessibleObjectException\nmodule java.base does not \"opens java.lang\"\nthrowInaccessibleObjectException\n",
+      "salida": "InaccessibleObjectException\nmodule java.base does not \"opens java.lang\"\n",
       "errores": ""
     },
     {

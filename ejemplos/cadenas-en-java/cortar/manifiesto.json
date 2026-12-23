@@ -6,7 +6,8 @@
     "Enteros.java",
     "Recorre.java",
     "Letra.java",
-    "Figuras.java"
+    "Figuras.java",
+    "Sale.java"
   ],
   "pasos": [
     {
@@ -61,6 +62,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "puntos 3, figuras 1"
+        }
+      }
+    },
+    {
+      "id": "sale",
+      "titulo": "Lo que sale al convertirlo en bytes",
+      "orden": "java Sale.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f0 9d 84 9e"
         }
       }
     }

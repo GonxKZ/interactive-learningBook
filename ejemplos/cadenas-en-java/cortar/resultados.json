@@ -1,8 +1,8 @@
 {
   "id": "cadenas-en-java/cortar",
-  "huella": "95920eef3206ca4573f1e02cc2342683d385a1124e130f3ec7d701df3b2a45a4",
+  "huella": "a967a37c7d754a9d58fcadf65fb2f4f8fa7a85df110df254c5ce64b6c4d63906",
   "huellas": {
-    "manifiesto": "24d14de616389a286b883e9d65c34278eecd006f795e811ba744edafdf7b43bb",
+    "manifiesto": "f59f62c16fbe1beca05527b2aa4ef750dbe9481d130dd6d63054aab1466b816f",
     "archivos": [
       {
         "nombre": "Cortar.java",
@@ -23,10 +23,14 @@
       {
         "nombre": "Figuras.java",
         "huella": "0b7a889d0e92189a731cebb7d4c29cc8aa304200755fd4cc368d69b949c33cb9"
+      },
+      {
+        "nombre": "Sale.java",
+        "huella": "854108c24223c054df6351607860547dd6197f977f3201ce82de265eec58caac"
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:31:07.798Z",
+  "ejecutado": "2026-12-23T08:56:47.144Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -72,6 +76,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "𝄞 length 2, puntos 1, figuras 1\n👩‍🚀 length 5, puntos 3, figuras 1\n",
+      "errores": ""
+    },
+    {
+      "id": "sale",
+      "orden": "java Sale.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la clave, en UTF-8:  f0 9d 84 9e\nmedia, en UTF-8:     3f\n«año», en UTF-8:     61 c3 b1 6f\n«año», en ASCII:     61 3f 6f\nuna interrogación:   3f\n",
       "errores": ""
     }
   ]

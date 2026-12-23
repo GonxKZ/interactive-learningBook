@@ -1,0 +1,612 @@
+Un recibo con dos precios, el de un café y el de un grano de azúcar:
+
+<Codigo ejemplo="cpp26/cifras" archivo="recibo.cpp" />
+
+Se compila con GCC 15.2 y `-std=c++23`, sin un solo aviso, y escribe esto:
+
+<Salida ejemplo="cpp26/cifras" paso="veintitres" />
+
+<Predice id="el-mismo-recibo" pregunta="¿Qué escribe si lo único que se cambia es `-std=c++23` por `-std=c++26`?" ejemplo="cpp26/cifras" paso="veintiseis">
+  <Opcion>Lo mismo</Opcion>
+  <Opcion>1.50 € y 0.0000001 €</Opcion>
+  <Opcion salida="1e-07 €">1.5 € y 1e-07 €</Opcion>
+  <Opcion>1.500000 € y 0.0000001 €</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cpp26/cifras" paso="veintiseis" />
+
+`std::to_string` pone ahora las cifras que hacen falta y ninguna más. El azúcar ya no cuesta cero, a cambio de un recibo más feo. N5050 lo tiene en la lista de lo que cambia desde C++23 <F id="07-spec-2026-wg21-cpp26-n5050" en="§C.1.9" />, y el compilador no ha dicho nada.
+
+  </Respuesta>
+</Predice>
+
+Así que una parte de C++26 ya está en el compilador que tienes instalado, y otra no, porque los <T id="contrato">contratos</T> salen en el mismo documento que este `to_string` y GCC 15.2 los recibe con un error, aunque la opción sea la misma. De cada novedad hay que averiguar dónde está, porque puede estar en el texto y no en el compilador, o en el compilador y no en la biblioteca. En este capítulo se prueban unas cuarenta.
+
+## El texto está cerrado
+
+<Desarrolla tema="estado-normativo" />
+
+Hasta ser C++ del todo, una idea pasa por cuatro papeles:
+
+<Comparativa titulo="De una idea a una norma">
+
+| Papel | Ejemplo | Qué es |
+|---|---|---|
+| Una propuesta | P2169R4 | Lo que quieren cambiar dos personas, en su quinta versión <F id="08-paper-2023-jabot-p2169r4-placeholder" en="p. 1" /> |
+| Un borrador de trabajo | N5046 | La norma entera, con todo lo que se ha ido votando <F id="07-spec-2026-wg21-n5055-editors-report" en="«New papers»" /> |
+| El borrador que se somete a los países | N5050 | El texto de C++26 <F id="07-spec-2026-wg21-n5051-editors-report" en="«New papers»" /> |
+| La norma | ISO/IEC 14882 | Lo que publica ISO al final. N5050 cita las seis ediciones que ha habido desde 2003 <F id="07-spec-2026-wg21-cpp26-n5050" en="«Bibliography», [2] a [7]" /> |
+
+</Comparativa>
+
+<Hito id="ms-2026-cpp26-dis-reflection-contracts">N5050</Hito> es del 1 de junio de 2026. Sus editores lo presentan como el borrador final de C++26, y dicen que sus últimos cambios se hicieron «preparando la votación del borrador de norma internacional», que en inglés se abrevia DIS <F id="07-spec-2026-wg21-n5051-editors-report" en="«Editorial changes»" />. Ya no entran novedades. Falta que los países voten y que ISO lo publique con su número. Los documentos que se han consultado para este capítulo llegan hasta julio de 2026, y en ellos eso no ha pasado todavía.
+
+Mientras tanto se cita el borrador, y conviene hacerlo bien. Un sitio de la norma tiene un número y un nombre. Esta es la regla sobre leer una variable a la que no se ha dado valor, en dos ediciones:
+
+<Comparativa titulo="La misma regla en dos borradores">
+
+| Edición | Número | Nombre |
+|---|---|---|
+| C++23, en N4950 | §6.7.4 <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.4" /> | `[basic.indet]` |
+| C++26, en N5050 | §6.8.5 <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.8.5" /> | `[basic.indet]` |
+
+</Comparativa>
+
+El número cambia en cuanto alguien añade un apartado delante, así que para saltar de una edición a otra hay que buscar el nombre entre corchetes, que casi siempre se conserva. Al citar hacen falta el documento, el número y el párrafo. «§6.8.5» a secas no se puede comprobar, porque no se sabe de qué papel habla.
+
+De dónde salieron las ediciones anteriores, y qué hace el comité entre una y otra, se cuenta en <C id="historia-de-cpp">la historia de C++</C>.
+
+## Veintiún archivos pequeños
+
+<Desarrolla tema="novedades-que-ya-compilan" />
+
+GCC <F id="07-spec-2026-gcc-cxx-status" en="«C++26 Language Features»" />, Clang <F id="07-spec-2026-clang-cxx-status" en="«C++2c implementation status»" /> y cppreference <F id="07-spec-2026-cppreference-compiler-support" en="«C++26 core language features»" /> publican tablas con lo que admite cada versión. Son la primera parada, y aun así lo seguro es probar. Para este capítulo se ha escrito un archivo por novedad del lenguaje, con lo mínimo para usarla. Son veintiuno, y este es uno de los más cortos:
+
+<Codigo ejemplo="cpp26/lenguaje" archivo="sin-nombre.cpp" />
+
+Los dos cerrojos hacen falta y sus nombres no, porque nadie los va a volver a escribir. En C++26 una variable local que se llame `_` se puede declarar varias veces en el mismo bloque <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.4.1, párr. 5" />. Si hay una sola se puede leer como cualquier otra, y así los programas que ya usaban ese nombre siguen funcionando, pero con dos es un error, porque no se sabría cuál. La propuesta pensaba justo en esto, en cerrojos y en las partes de un objeto que no interesan <F id="08-paper-2023-jabot-p2169r4-placeholder" en="«Tony tables» y «Motivation»" />.
+
+<Predice id="cuantas-de-veintiuna" pregunta="De las veintiuna, ¿cuántas compilan con los dos compiladores?" ejemplo="cpp26/lenguaje" paso="tabla">
+  <Opcion>Cuatro</Opcion>
+  <Opcion salida="con los dos: 10 de 21">Diez</Opcion>
+  <Opcion>Diecisiete</Opcion>
+  <Opcion>Todas, porque los dos admiten `-std=c++26`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cpp26/lenguaje" paso="tabla" />
+
+Diez, y dos más solo con Clang. Las que compilan son pequeñas y quitan una molestia cada una. Las tres del final son las más sonadas, y no las tiene ninguno.
+
+  </Respuesta>
+</Predice>
+
+Unas cuantas caben en un programa corriente. Este es el plano de un cine, en un archivo de texto con una `o` por butaca:
+
+<Codigo ejemplo="cpp26/pequenas" archivo="plano.txt" />
+
+Y así entra en el programa:
+
+<Codigo ejemplo="cpp26/pequenas" archivo="sala.cpp" region="plano" />
+
+`#embed` mete en el array los bytes del archivo, como si alguien los hubiera escrito uno detrás de otro separados por comas <F id="07-spec-2026-wg21-cpp26-n5050" en="§15.4" />. Viene de C23, que se cuenta en <C id="historia-de-c">Quién decide qué es C</C>. Como el array es `constexpr`, el compilador puede contar las butacas, y `static_assert` compara la cuenta con el aforo.
+
+El mensaje de `static_assert` tenía que ser un texto fijo. Ahora sirve cualquier cosa que se calcule al compilar y tenga `size()` y `data()` <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.1, párr. 12" />, como un `std::string` hecho en el momento. Esto dice GCC si el aforo es 12:
+
+<Salida ejemplo="cpp26/pequenas" paso="aforo" />
+
+La propuesta lo pedía para las bibliotecas que hacen mucho trabajo al compilar y solo podían decir «esto está mal» <F id="08-paper-2023-jabot-p2741r3-static-assert-msg" en="«Motivation»" />.
+
+Quedan otras tres novedades en la segunda mitad:
+
+<Codigo ejemplo="cpp26/pequenas" archivo="sala.cpp" region="buscar" />
+
+<Codigo ejemplo="cpp26/pequenas" archivo="sala.cpp" region="usar" />
+
+El `if` reparte la butaca en `fila` y `sitio`, y quien decide si se entra es el objeto entero, con su `operator bool` <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.7, párr. 4" />. Los dos nombres solo existen dentro del `if` y del `else`. Más abajo, `_` recoge el sitio de la butaca 8, que no hace falta para nada.
+
+<Salida ejemplo="cpp26/pequenas" paso="gcc" />
+
+La tercera está en `= delete`, que ya servía para prohibir una llamada. Lo nuevo es el texto entre paréntesis <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.6.3" />, y es el sitio para decirle a quien se equivoca qué tenía que haber hecho <F id="08-paper-2024-revzin-p2573r2-delete-reason" en="§2" />. Al pedir la butaca 2.5:
+
+<Salida ejemplo="cpp26/pequenas" paso="motivo" />
+
+El resto se entiende por el nombre o tiene su sitio en otro capítulo. `cosas...[0]` se usa en <C id="paquetes-y-lambdas">Paquetes y lambdas</C>, y lo que se puede hacer al compilar, en <C id="evaluar-al-compilar">Calcular al compilar</C>. `friend Ts...;` hace amigas de golpe a todas las clases de un paquete.
+
+<Nota titulo="Clang y #embed">
+
+Clang 21.1 acepta `#embed` en C++ y avisa de que es una extensión suya. No define `__cpp_pp_embed`, la macro que sirve para preguntar por él. Un programa prudente, que pregunte antes de usarlo, pensará que no lo tiene.
+
+</Nota>
+
+## Una ficha que dice demasiado
+
+<Desarrolla tema="comportamiento-erroneo" />
+
+Este programa comprueba una clave y después guarda una ficha. A la ficha le pone el nombre, y de la nota se ha olvidado:
+
+<Codigo ejemplo="cpp26/erronea" archivo="fuga.cpp" region="fuga" />
+
+La clave es `tortuga-verde-42`, y se compila con GCC, con `-O2` y todos los avisos.
+
+<Predice id="que-hay-en-la-nota" pregunta="¿Qué se guarda en los 24 bytes de la nota?" ejemplo="cpp26/erronea" paso="fuga">
+  <Opcion>Ceros</Opcion>
+  <Opcion salida="tortuga-">La clave</Opcion>
+  <Opcion>Números sueltos que no dicen nada</Opcion>
+  <Opcion>Nada, porque el programa no compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cpp26/erronea" paso="fuga" />
+
+Está entera, porque `guardar_ficha` ha puesto su `ficha` en el trozo de la pila en el que `entrar` había tenido su `copia`, y nadie lo había borrado. El compilador no ha avisado, y en el archivo hay ahora una clave que cualquiera puede leer.
+
+  </Respuesta>
+</Predice>
+
+En C++23 esos bytes tienen un valor indeterminado, y usarlos es casi siempre <T id="comportamiento-indefinido">comportamiento indefinido</T>. C++26 estrena una clase aparte para este descuido, el <Define id="comportamiento-erroneo">comportamiento erróneo</Define>, que es un «comportamiento bien definido que se recomienda a la implementación que diagnostique» <F id="07-spec-2026-wg21-cpp26-n5050" en="§3.21" />. El programa sigue estando mal, y lo que puede ocurrir queda acotado:
+
+- Cada byte de una variable local sin valor inicial tiene el que elija la implementación, «con independencia del estado del programa» <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.8.5, párr. 1" />. La clave ya no puede salir por ahí.
+- Leerlo da ese valor, y volver a leerlo da el mismo <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.8.5, párr. 2" />.
+- El programa puede avisar al hacerlo, y también pararse ahí <F id="07-spec-2026-wg21-cpp26-n5050" en="§4.1.2, párr. 6 y 7" />.
+
+Parecería más fácil decir que toda variable sin valor vale cero. Quien trajo la idea contesta que entonces habría gente que escribiría `int x;` queriendo decir cero, y al leerlo no se sabría si el cero está pensado o es un olvido. Para el cero ya se puede escribir `int x = 0;` <F id="07-paper-2024-koppe-p2795r5-erroneous-behavior" en="«Questions and answers»" />. Con la regla nueva el olvido sigue siendo un fallo, y una herramienta puede señalarlo sin miedo a equivocarse.
+
+<Epi c="implementacion">GCC lo tiene desde la versión 16 <F id="07-spec-2026-gcc-cxx-status" en="«C++26 Language Features», P2795R5" />, y Clang no lo tiene en ninguna <F id="07-spec-2026-clang-cxx-status" en="«C++2c implementation status», P2795R5" />.</Epi> Con los de hoy se puede ver algo muy parecido. La opción `-ftrivial-auto-var-init=pattern`, que ya salió en <C id="inicializacion">el capítulo de la inicialización</C>, rellena cada variable local con un byte repetido. En GCC es `FE`, y la ficha queda así:
+
+<Salida ejemplo="cpp26/erronea" paso="relleno" />
+
+También se han tapado los dos bytes que sobraban detrás de «Marta».
+
+### Una pregunta que ya no sobra
+
+El otro cambio no se ve en la salida. Esta función devuelve los puntos de descuento, y a quien no es socio no le pone ninguno. Mira qué hace Clang con ella, primero tal cual y luego con el relleno:
+
+<RayosX id="rx-comportamiento-erroneo" />
+
+En la primera capa ha supuesto que una variable sin valor no se lee nunca, y si eso es verdad, `socio` tiene que ser verdadero y la pregunta sobra. Con el relleno, el camino de quien no es socio tiene un valor, y Clang ya no puede borrarlo. Con la regla de C++26 tampoco podría hacer como que no existe.
+
+Aun con ella quedan maneras de hacerse daño. Un puntero sin valor no apunta a nada bueno, y seguirlo es tan indefinido como antes, igual que usar un `bool` cuyo byte no es ni verdadero ni falso <F id="07-paper-2024-koppe-p2795r5-erroneous-behavior" en="«Performance and security implications»" />. Y la regla es de variables locales. Lo que se pide con `new` y no se rellena sigue como estaba <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.8.5, párr. 1" />.
+
+### Cuando no se quiere el relleno
+
+Rellenar 4096 bytes que se van a escribir enseguida es trabajo tirado, y para esos casos hay un atributo:
+
+<Codigo ejemplo="cpp26/erronea" archivo="letras.cpp" resalta="8,13,15" />
+
+`[[indeterminate]]` le devuelve a esa variable la regla de antes, con todos sus peligros <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.13.6" />. Los dos compiladores lo leen, dicen que no lo conocen y siguen adelante:
+
+<Salida ejemplo="cpp26/erronea" paso="avisos" />
+
+Lo mismo se consigue hoy con el atributo propio de cada uno, que es lo que usa la tercera función. Se compila todo con el relleno activado, y en el código máquina se busca si lo hay:
+
+<Salida ejemplo="cpp26/erronea" paso="letras" />
+
+## La biblioteca que se para
+
+<Desarrolla tema="biblioteca-endurecida" />
+
+La segunda defensa está en la biblioteca. Un `std::vector` de tres elementos sabe de sobra que `v[3]` está fuera, y la norma se limitaba a decir que eso no se hace. N5050 separa las condiciones de cada función en dos grupos. Unas se siguen dando por cumplidas. Las otras llevan delante *Hardened preconditions*, y en una <Define id="implementacion-endurecida">implementación endurecida</Define> se miran al ejecutar, antes de que la función haga nada <F id="07-spec-2026-wg21-cpp26-n5050" en="§16.3.2.4, párr. 3.5" />. Cada biblioteca decide si es endurecida o no, y tiene que decirlo <F id="07-spec-2026-wg21-cpp26-n5050" en="§4.1.1, párr. 8" />.
+
+En el documento aparecen setenta veces, y casi todas dicen una de estas dos cosas: que un índice sea menor que un tamaño, o que haya algo dentro. La biblioteca ya tiene a mano lo que necesita para mirarlas.
+
+libstdc++ 15 no se declara endurecida, porque no define las macros que lo anunciarían. Lo que sí tiene es la opción `_GLIBCXX_ASSERTIONS`, que se presentó en <C id="defensas-de-memoria">las defensas de la memoria</C>. Estos son dieciséis descuidos, y los dieciséis están en la lista de N5050:
+
+<Codigo ejemplo="cpp26/endurecida" archivo="casos.cpp" region="casos" />
+
+<Predice id="cuantos-se-paran" pregunta="¿En cuántos se para el programa si se compila con `-O2` y sin ninguna opción más?" ejemplo="cpp26/endurecida" paso="sin">
+  <Opcion salida="se paran 0 de 16">En ninguno</Opcion>
+  <Opcion>En los de los corchetes</Opcion>
+  <Opcion>En los que miran algo vacío</Opcion>
+  <Opcion>En todos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cpp26/endurecida" paso="sin" />
+
+Hace dieciséis cosas que no debe, y sigue como si nada. Con `-D_GLIBCXX_ASSERTIONS` cambia bastante:
+
+<Salida ejemplo="cpp26/endurecida" paso="con" />
+
+  </Respuesta>
+</Predice>
+
+Queda uno. Preguntar por el bit 8 de un `bitset` de ocho está en la lista <F id="07-spec-2026-wg21-cpp26-n5050" en="§22.9.2.3, párrs. 30 y 33" />, y libstdc++ 15 no lo mira.
+
+La norma no describe con palabras nuevas lo que pasa al fallar. Dice que se ha incumplido un contrato, y que se ha evaluado con una de las <T id="semantica-de-evaluacion">semánticas</T> que terminan el programa <F id="07-spec-2026-wg21-cpp26-n5050" en="§16.3.2.4, párr. 3.5.1" />. Es la maquinaria que se vio en <C id="contratos">Contratos</C>, usada por la propia biblioteca.
+
+## Cuatro fallos que siguen ahí
+
+<Desarrolla tema="seguridad-de-memoria" />
+
+Con las variables rellenas y una biblioteca que mira, todavía quedan fallos de memoria. Aquí hay cuatro muy corrientes:
+
+<Codigo ejemplo="cpp26/fuera" archivo="fallos.cpp" region="fallos" />
+
+<Predice id="cuales-ve" pregunta="¿En cuáles se para la biblioteca endurecida?" ejemplo="cpp26/fuera" paso="probar">
+  <Opcion correcta>Solo en el primero</Opcion>
+  <Opcion>En los dos del vector</Opcion>
+  <Opcion>En los tres que usan la biblioteca</Opcion>
+  <Opcion>En los cuatro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cpp26/fuera" paso="probar" />
+
+`primera` es una referencia corriente. Después del `push_back` apunta al sitio en el que estaban las notas antes de mudarse, y leerla no llama a ninguna función de la biblioteca. `texto` sí se recorre con la biblioteca, y su tamaño es correcto, pero el `std::string` al que apuntaba ha desaparecido, y eso un `string_view` no tiene manera de saberlo. El último array no es de la biblioteca.
+
+  </Respuesta>
+</Predice>
+
+AddressSanitizer ve los cuatro, porque vigila cada acceso y no cada función. Se usa para probar el programa antes de entregarlo, y se explica en el <C id="errores-de-memoria">catálogo de errores de memoria</C>.
+
+Juntando los <C id="contratos">contratos</C>, estas son las tres ayudas que pone C++26:
+
+<Comparativa titulo="Tres defensas de C++26">
+
+| Defensa | Lo que evita | Lo que no ve |
+|---|---|---|
+| Valor erróneo | Que salga lo que había en la pila, y que el compilador borre código por un olvido <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.8.5" /> | Lo que se pide con `new`, y lo que se haga después con un puntero sin valor |
+| Biblioteca endurecida | Salirse de un contenedor o abrir un `optional` vacío <F id="07-spec-2026-wg21-cpp26-n5050" en="§16.3.2.4, párr. 3.5" /> | Referencias a algo que ya no está, y arrays corrientes |
+| Contratos | Lo que el autor de la función haya escrito en `pre` y `post` <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.4.1" /> | Lo que no haya escrito, y todo si se compila sin comprobarlos |
+
+</Comparativa>
+
+Las tres encuentran el fallo al ejecutar, y solo si ese día se pasa por ahí. Ninguna hace que `vector_que_crece` deje de compilar. Había ideas para eso. Los *perfiles* de Stroustrup, que se explican en <C id="punteros-inteligentes">Punteros inteligentes</C>, lo rechazarían, y no han entrado. En las 2679 páginas de N5050 la palabra *profile* sale una vez, y es el nombre de un archivo en un ejemplo.
+
+## Una cadena de trabajo
+
+<Desarrolla tema="std-execution" />
+
+Desde C++11 se puede pedir un trabajo a otro hilo y esperar el resultado con un <T id="futuro" adelanto="un objeto al que se le pide el resultado y que espera si todavía no está">futuro</T>. Lo que no se le puede decir a un `std::future` es «cuando lo tengas, haz esto otro». Los autores de P2300 dicen que `std::async` y `std::future` son poco eficientes, difíciles de usar bien y muy poco generales <F id="08-paper-2024-dominiak-p2300r10-std-execution" en="§1.1" />, y proponen otra cosa, que ha entrado en C++26 con el nombre de `std::execution`. Su primer ejemplo, un poco recortado, es este. Ve señalando sus partes:
+
+<Diseccion id="dis-cadena-de-emisores" />
+
+No se puede ejecutar aquí, porque libstdc++ 15 no lo trae:
+
+<Salida ejemplo="cpp26/emisores" paso="con-la-norma" />
+
+Para verlo en marcha se ha escrito una versión de juguete, con los mismos nombres y en menos de cien líneas. La cadena es la misma, y cada paso dice en qué hilo está:
+
+<Codigo ejemplo="cpp26/emisores" archivo="cadena.cpp" region="cadena" />
+
+<Predice id="que-sale-primero" pregunta="¿Cuál es la primera línea que se escribe?" ejemplo="cpp26/emisores" paso="gcc">
+  <Opcion>`cuento en otro hilo`</Opcion>
+  <Opcion>`cuento en el hilo de main`</Opcion>
+  <Opcion salida="todo preparado en el hilo de main">`todo preparado en el hilo de main`</Opcion>
+  <Opcion>`55, de vuelta en el hilo de main`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cpp26/emisores" paso="gcc" />
+
+La función que escribe «cuento» está dos líneas más arriba y se ejecuta después. `then` no llama a nadie. Devuelve un objeto que recuerda el emisor de antes y la función que le has dado. (Las dos últimas líneas son de más abajo.)
+
+  </Respuesta>
+</Predice>
+
+Los nombres son tres:
+
+- Un **emisor** describe un trabajo que acabará dando algo. N5050 dice que es «una fábrica» de operaciones <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.3, párr. 9" />. `empieza`, `trece` y `suma` son emisores.
+- Un **receptor** sabe qué hacer cuando ese trabajo acabe. Tiene tres entradas, una para un valor, otra para un error y otra por si lo cancelan <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.3, párr. 5" />.
+- Un **planificador** representa el sitio en el que se trabaja. Puede ser un hilo concreto, un grupo de hilos o un acelerador <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.3, párr. 1" />.
+
+Quien une un emisor con un receptor es `connect`, y de ahí sale una operación que se puede poner en marcha con `start`. Así es el `then` del juguete:
+
+<Codigo ejemplo="cpp26/emisores" archivo="emisores.hpp" region="then" />
+
+`Despues` solo guarda cosas. Al llamar a su `connect` recibe el receptor del eslabón siguiente, lo mete dentro del suyo y conecta el conjunto con el eslabón anterior. La cadena se construye hacia delante y se conecta hacia atrás. Cuando el hilo acaba el primer paso llama a `set_value`, que llama a tu función y pasa el resultado al `set_value` de dentro, y ese al suyo, así que entre un paso y otro no hace falta ningún cerrojo.
+
+Al final está quien espera:
+
+<Codigo ejemplo="cpp26/emisores" archivo="emisores.hpp" region="esperar" />
+
+El `sync_wait` de la norma hace esto mismo. Conecta con un receptor suyo, llama a `start` y se queda esperando <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.9.13.1, párr. 10" />.
+
+### Un error que baja por la cadena
+
+A la cadena de antes se le añaden dos pasos, y el primero falla:
+
+<Codigo ejemplo="cpp26/emisores" archivo="cadena.cpp" region="falla" />
+
+Vuelve a mirar la salida. «Por aquí no se pasa» no está. `then` solo atiende a los valores, y todo lo demás lo deja pasar tal como llega <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.9.12.9, párr. 6" />. La excepción saltó en otro hilo, bajó por los `set_error` y se recogió en el `catch` de `main`.
+
+<Nota titulo="Un juguete incompleto">
+
+No sabe cancelar, porque sus receptores no tienen `set_stopped`. Tampoco sabe esperar a varias cadenas a la vez, que es `when_all` <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.9.12.12" />, y abre un hilo nuevo para cada trabajo, cuando `get_parallel_scheduler` da un planificador ya hecho <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.15" />. Y una cadena también se puede escribir como una <T id="corutina">corutina</T>, con el tipo `task` del que se habla en <C id="corutinas-en-cpp">Corutinas en C++</C>.
+
+</Nota>
+
+## Veinte piezas de la biblioteca
+
+<Desarrolla tema="biblioteca-nueva" />
+
+La biblioteca va a su paso. Estas son veinte de sus piezas nuevas o cambiadas. De cada una se mira si está el archivo que hay que incluir y cuánto vale la macro que la anuncia:
+
+<Salida ejemplo="cpp26/biblioteca" paso="gcc" />
+
+Una pieza puede faltar de dos maneras. Si el archivo es nuevo, como `<inplace_vector>`, el compilador dice que no lo encuentra, y si ya existía, como `<functional>`, el archivo está y dentro no hay nada con ese nombre. Con Clang la tabla sale igual, porque aquí usa la misma biblioteca.
+
+Cuatro ya están. Aquí se ven dos de ellas, `views::concat`, que recorre varias listas como si fueran una sola, y `text_encoding`, que dice en qué codificación está el texto:
+
+<Codigo ejemplo="cpp26/biblioteca" archivo="hay.cpp" region="hay" />
+
+<Salida ejemplo="cpp26/biblioteca" paso="hay" />
+
+La última línea es de haberlo ejecutado otra vez con `LC_ALL=C`.
+
+La suma que no se pasa del tope es la cuarta, y tiene trampa:
+
+<Codigo ejemplo="cpp26/tope" archivo="brillo.cpp" />
+
+<Salida ejemplo="cpp26/tope" paso="viejo" />
+
+En N5050 esa función no se llama `add_sat`. Se llama `saturating_add` <F id="07-spec-2026-wg21-cpp26-n5050" en="§26.10.17" />, y con ese nombre no la encuentra:
+
+<Salida ejemplo="cpp26/tope" paso="nuevo" />
+
+libstdc++ 15 la tiene con otro nombre y con la macro en 202311. En N5050 la macro ya va por 202603. Es lo que cuesta llegar pronto, y la razón de que las macros lleven una fecha. Uno de los ejercicios trata de vivir con los dos nombres.
+
+Las que faltan sirven para esto:
+
+<Comparativa titulo="Piezas que vienen de camino">
+
+| Pieza | Para qué sirve | En libstdc++ <F id="07-spec-2026-cppreference-compiler-support" en="«C++26 library features»" /> |
+|---|---|---|
+| `inplace_vector<T, N>` | Un vector que lleva dentro sitio para N y no pide memoria <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.3.16.1, párr. 1" /> | 16 |
+| `function_ref<int(int)>` | Recibir cualquier función sin copiarla <F id="07-spec-2026-wg21-cpp26-n5050" en="§22.10.17.6" /> | 16 |
+| `copyable_function` | Guardar una función que se pueda copiar, con más cuidado que `std::function` <F id="07-spec-2026-wg21-cpp26-n5050" en="§22.10.17.5" /> | 16 |
+| `optional<T&>` | Una referencia que puede faltar <F id="07-spec-2026-wg21-cpp26-n5050" en="§22.5.4" /> | 16 |
+| `indirect<T>` y `polymorphic<T>` | Un objeto que está en otro sitio y se copia como un valor <F id="07-paper-2025-coe-parent-p3019r14" en="p. 1" /> | 16 |
+| `simd::vec<T>` | Varias sumas con una sola instrucción <F id="07-spec-2026-wg21-cpp26-n5050" en="§29.10.1, párr. 1" /> | 16 |
+| `breakpoint()` | Que el propio programa llame al depurador <F id="07-spec-2026-wg21-cpp26-n5050" en="§19.7.3, párr. 1" /> | 16 |
+| `hive<T>` | Borrar un elemento sin mover a los demás <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.3.9.1, párrs. 1 y 3" /> | No |
+| `<linalg>` | Multiplicar matrices que se miran con `mdspan` <F id="07-spec-2026-wg21-cpp26-n5050" en="§29.9.1, párr. 1" /> | No |
+| `hazard_pointer` | Avisar de que se está leyendo algo, para que otro hilo no lo libere <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.11.3.1, párr. 1" /> | No |
+| `rcu_domain` | Dejar un borrado para cuando no quede nadie leyendo <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.11.2.1, párr. 1" /> | No |
+
+</Comparativa>
+
+`function_ref`, `copyable_function`, `indirect` y `polymorphic` se cuentan con más calma en <C id="borrado-de-tipos">Borrar el tipo</C>, y las dos últimas de la tabla, en <C id="reciclar-memoria-compartida">Reciclar memoria compartida</C>.
+
+## Lo que entró y volvió a salir
+
+<Desarrolla tema="lo-que-salio" />
+
+Un vector de `unique_ptr` que crece tiene que llevarse sus elementos a otro sitio. Mueve cada uno, pone a cero el de antes y lo destruye, y todo ese trabajo acaba siendo lo mismo que copiar 8 bytes y olvidarse de los de antes. A eso se le llama <Define id="reubicacion-trivial">reubicación trivial</Define>. Hace falta que el tipo lo permita, porque un objeto que guarde su propia dirección no se puede mudar así.
+
+P2786 proponía que cada clase pudiera decirlo, y llegó a entrar en el borrador de C++26. Se nota en otro documento. P2996, el de la reflexión, se rehízo sobre el borrador de abril de 2025 y añadió a sus preguntas las de P2786 <F id="08-paper-2025-childers-p2996r13-reflection" en="«Since P2996R10»" />. En N5050 ya no están ni la palabra ni las preguntas.
+
+Clang 21.1 la hizo mientras estuvo, y la conserva:
+
+<Codigo ejemplo="cpp26/reubicar" archivo="dueno.cpp" region="dueno" />
+
+<Salida ejemplo="cpp26/reubicar" paso="clang" />
+
+GCC 15.2 no conoce la palabra, y la toma por el nombre de una variable:
+
+<Salida ejemplo="cpp26/reubicar" paso="gcc" />
+
+Que un programa compile con `-std=c++26` no lo convierte en C++26. Este no lo es, y Clang no da ningún aviso. La idea sigue viva, y entre los documentos del comité de 2026 hay uno que se titula «Preguntas de diseño para la reubicación trivial en C++29» <F id="07-spec-2026-wg21-papers-index" en="P4197R0" />. A los <C id="contratos">contratos</C> les pasó algo parecido con C++20, y han vuelto dos ediciones después.
+
+## La matriz
+
+<Desarrolla tema="matriz-de-estado" />
+
+Otra vez las veintiuna, ahora con su documento, su sitio en N5050 y el valor de su macro en los tres lados:
+
+<Salida ejemplo="cpp26/lenguaje" paso="matriz" />
+
+La <T id="macro-de-prueba-de-rasgo">macro</T> es lo único de la tabla que puede leer un programa. Se pregunta con una fecha, como en `#if __cpp_pack_indexing >= 202311`, y conviene fijarse en tres casos:
+
+- `__cpp_structured_bindings` vale 202403 en GCC 15.2 y 202411 en N5050. GCC tiene una parte, y lo que no compila, el paquete en una ligadura, es de lo que llegó después.
+- `__cpp_pp_embed` no existe en Clang 21.1, y `#embed` funciona. La macro puede pecar de prudente.
+- Cuatro no tienen ninguna. Para un atributo hay otra pregunta, `__has_cpp_attribute(indeterminate)`. Para las demás solo queda probar.
+
+En el instrumento se elige un compilador y una versión, y se ve qué sabe hacer:
+
+<Instrumento id="ins-estado-de-cpp-en-compiladores" />
+
+Y aquí están las más importantes, repartidas según lo que se puede hacer hoy con ellas:
+
+<Lamina id="lam-cpp26-por-estado" recorrido="lo-que-se-puede" />
+
+## Encontrar algo en 2679 páginas
+
+<Desarrolla tema="leer-n5050" />
+
+N5050 no se lee de principio a fin. Se entra por una de estas tres puertas:
+
+- Por el nombre. Si alguien habla de `[basic.indet]`, se busca eso, con los corchetes, y vale también en el borrador siguiente.
+- Por la macro. La tabla 22 las tiene todas <F id="07-spec-2026-wg21-cpp26-n5050" en="§15.12, tabla 22" />. Si un compilador dice que `__cpp_contracts` vale algo, ahí está la fecha que le corresponde en C++26.
+- Por el anexo C, que dice qué ha cambiado desde C++23, en cinco páginas y con el nombre `[diff.cpp23]` <F id="07-spec-2026-wg21-cpp26-n5050" en="§C.1" />. Cada entrada cuenta el cambio, el motivo y a qué programas afecta, casi siempre con un ejemplo.
+
+Por la tercera se entra cuando toca pasar un programa de una edición a otra. El recibo del principio está ahí. Hay además programas que dejan de ser C++, y aquí se han escrito ocho. Uno es este:
+
+<Codigo ejemplo="cpp26/romper" archivo="arrays.cpp" />
+
+La comparación de dos arrays mira sus direcciones y no lo que hay dentro, así que `a == b` es siempre falso y nadie la escribe queriendo eso. N5050 la prohíbe <F id="07-spec-2026-wg21-cpp26-n5050" en="§C.1.3, párr. 2" />. Los otros siete tienen otras costumbres que también se acaban.
+
+<Predice id="quien-lo-sabe" pregunta="De los ocho, ¿cuántos rechaza GCC 15.2 con `-std=c++26`?" ejemplo="cpp26/romper" paso="tabla">
+  <Opcion>Ninguno</Opcion>
+  <Opcion correcta>Tres</Opcion>
+  <Opcion>Seis</Opcion>
+  <Opcion>Los ocho</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cpp26/romper" paso="tabla" />
+
+GCC rechaza tres, y Clang, cuatro. De otros da el mismo aviso que ya daba en C++23. Y dos pasan sin que nadie diga nada, porque ninguno de los dos compiladores conoce todavía `contract_assert` ni el operador `^^`.
+
+  </Respuesta>
+</Predice>
+
+De las filas con error, ninguna es una sorpresa para quien leyera los avisos, que estaban todos en C++23. Las dos que no dicen nada son peores, porque hoy compilan y dejarán de hacerlo el día en que el compilador aprenda contratos y reflexión, sin que nadie haya tocado el programa.
+
+Con cada borrador se publica también el informe de quienes lo editan. El de N5050 es N5051, y contesta deprisa a la pregunta de qué ha cambiado desde el anterior. Entre los dos no hubo votaciones. Se arregló la redacción y `__cplusplus` pasó a valer `202603L` <F id="07-spec-2026-wg21-n5051-editors-report" en="«Editorial changes»" />.
+
+## Y ahora, C++29
+
+<Desarrolla tema="hacia-cpp29" />
+
+N5054, de julio de 2026, es ya el borrador de C++29 <F id="07-spec-2026-wg21-n5055-editors-report" en="«New papers»" />. Lo que se votó en junio está ahí y no en N5050. Por ejemplo:
+
+<Comparativa titulo="Votado en junio de 2026">
+
+| Documento | Qué añade |
+|---|---|
+| P3097R3 | `pre` y `post` en funciones virtuales <F id="07-spec-2026-wg21-n5055-editors-report" en="«Core working group polls»" /> |
+| P2287R6 | Dar valor por su nombre también a los campos de la clase base <F id="07-spec-2026-wg21-n5055-editors-report" en="«Core working group polls»" /> |
+| P3668R4 | `= default` para `x++` <F id="07-spec-2026-wg21-n5055-editors-report" en="«Core working group polls»" /> |
+| P3596R3 | Dos anexos, y uno es la lista de todo lo que es comportamiento indefinido <F id="07-spec-2026-wg21-n5055-editors-report" en="«Undefined behaviour and IFNDR»" /> |
+
+</Comparativa>
+
+Por detrás van las propuestas. P3294 quiere que un programa fabrique código a partir de trozos escritos entre `^{` y `}`, y que los meta en una clase mientras se compila <F id="08-paper-2024-katz-p3294r2-code-injection" en="§4.1 y §4.4" />. Está pensada encima de la <C id="reflexion">reflexión</C> de C++26. Es un documento de octubre de 2024 con una idea dentro. No está en N5050, y puede acabar siendo otra cosa o ninguna.
+
+La próxima vez que alguien diga que C++26 «ya tiene» algo, se le pueden hacer cuatro preguntas. En qué papel está, con su número. Qué versión de tu compilador lo compila. Si depende de la biblioteca, cuál trae. Y qué macro lo dice. Si falta alguna de las cuatro, un archivo de cinco líneas las contesta casi todas.
+
+## Ejercicios
+
+<Ejercicio id="cuatro-frases" titulo="Cuatro frases sobre C++26" tipo="lapiz">
+
+De cada frase, di si es verdad y si habla de la norma, de un compilador, de una biblioteca o de una propuesta:
+
+1. «En C++26, `auto [... partes] = punto;` hace un paquete con los campos.»
+2. «`std::inplace_vector` funciona con `-std=c++26`.»
+3. «`trivially_relocatable_if_eligible` es de C++26, porque Clang lo compila.»
+4. «C++26 deja poner `pre` en una función virtual.»
+
+<Pista>
+
+La primera frase puede ser cierta y que tu programa no compile.
+
+</Pista>
+
+<Solucion>
+
+1. Es verdad, y habla de la norma. Está en N5050 y lo compila Clang 21.1. Con GCC 15.2 no se puede usar.
+2. Depende de la biblioteca, y la opción no la cambia. Con libstdc++ 15 es falso, y según cppreference llega con la 16.
+3. Es falso. Que Clang lo compile habla de Clang. En N5050 no está esa palabra.
+4. Es falso en C++26. Se votó en junio de 2026, y es de N5054, el borrador de C++29.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-ve-cada-una" titulo="Quién lo ve" tipo="lapiz">
+
+Supón un compilador que ya tenga el valor erróneo y una biblioteca endurecida. ¿Qué pasa con cada una de estas líneas? Las variables son locales.
+
+1. `int total; total += 5;`
+2. `std::vector<int> v; v.pop_back();`
+3. `int* p = new int; std::printf("%d", *p);`
+4. `std::string_view s = std::string("hola"); std::putchar(s[0]);`
+5. `std::optional<int> o; std::printf("%d", *o);`
+
+<Pista>
+
+Mira primero de quién es la memoria que se lee, y luego si por medio hay una función de la biblioteca que sepa algo.
+
+</Pista>
+
+<Solucion>
+
+1. Es comportamiento erróneo. `total` tiene el valor que haya elegido la implementación, y se le suman 5. El programa puede avisar o pararse.
+2. Se para. `pop_back` pide que no esté vacío, y es una de las condiciones que se miran.
+3. Es comportamiento indefinido, como siempre. La memoria de `new` no entra en la regla nueva.
+4. También es indefinido, y no se para nadie. El índice 0 es menor que 4, que es lo que la biblioteca puede mirar. El texto al que apunta ya no existe.
+5. Se para. `*o` pide que haya algo dentro.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="tope-con-dos-nombres" titulo="Una función con dos nombres" tipo="codigo">
+
+Escribe `saturating_add` para que tu programa la use siempre con ese nombre. Tiene que ser la de la biblioteca si está, la de libstdc++ 15 si solo tiene el nombre viejo, y una tuya si no hay ninguna. Compruébalo con `static_assert`, compilando con `-std=c++23` y con `-std=c++26`.
+
+<Pista>
+
+La macro es `__cpp_lib_saturation_arithmetic`, y su número distingue los dos nombres. Para la tuya, GCC y Clang tienen `__builtin_add_overflow`, que suma y dice si se ha pasado.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="cpp26/ejercicios" archivo="tope.cpp" region="tope" />
+
+<Salida ejemplo="cpp26/ejercicios" paso="tope" />
+
+Si la macro no está definida, el preprocesador la cuenta como un cero, y las dos primeras preguntas dan falso. El día que se compile con una biblioteca nueva se usará la suya sin tocar nada, y entonces se podrán borrar las otras dos ramas.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="un-recambio" titulo="Un valor de recambio" tipo="codigo">
+
+Añade al juguete `upon_error`. Recibe un emisor y una función. Si llega un valor lo deja pasar, y si llega un error llama a la función y manda como valor lo que devuelva. Pruébalo con un primer paso que falle.
+
+<Pista>
+
+Es `Despues` con los papeles cambiados. Lo que hacía `set_value` lo hace ahora `set_error`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="cpp26/ejercicios" archivo="recoger.cpp" region="upon-error" />
+
+<Codigo ejemplo="cpp26/ejercicios" archivo="recoger.cpp" region="usar" />
+
+<Salida ejemplo="cpp26/ejercicios" paso="recoger" />
+
+El error sale de la primera función y no llega más allá de `con_recambio`. El paso siguiente recibe un 100 y no se entera de que ha habido un problema. La de la norma se llama igual <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.9.12.9, párr. 1" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="realloc-a-cero" titulo="Leer una entrada del anexo C" tipo="lapiz">
+
+El anexo C dice de `realloc`: el cambio es que «llamar a `realloc` con un puntero que no sea nulo y tamaño cero tiene comportamiento erróneo», y el motivo, que «la biblioteca estándar de C no define este comportamiento» <F id="07-spec-2026-wg21-cpp26-n5050" en="§C.1.8, párr. 1" />. Un programa vacía así una lista: `datos = realloc(datos, 0);`. ¿Deja de compilar en C++26? ¿Está bien? ¿Qué escribirías tú?
+
+<Pista>
+
+Busca en este capítulo qué se puede esperar de un comportamiento erróneo.
+
+</Pista>
+
+<Solucion>
+
+Sigue compilando, porque el tamaño puede no saberse hasta ejecutar. No está bien. El programa puede avisar o pararse al llegar ahí, y lo que haga una biblioteca no se puede dar por hecho en otra.
+
+Para liberar está `free`:
+
+```cpp
+std::free(datos);
+datos = nullptr;
+```
+
+Con un `std::vector` no haría falta nada de esto.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-adoptar" titulo="Qué se adopta el lunes" tipo="diseno">
+
+Un equipo mantiene una biblioteca que se tiene que compilar con GCC 15 y con Clang 21, los dos con libstdc++ 15. Hay quien quiere pasar a `-std=c++26` ya. Decide qué novedades se pueden usar, cuáles se prohíben y qué se hace con lo que cambia sin avisar. Escribe las reglas en media página.
+
+<Pista>
+
+Separa lo que solo afecta a cómo se escribe el código de lo que se ve desde fuera de la biblioteca. Quien la use puede estar compilando con otra edición.
+
+</Pista>
+
+<Solucion>
+
+Una respuesta razonable:
+
+- Dentro de los `.cpp` se admiten las que compilan con los dos y no dan avisos: `_`, el motivo de `= delete`, los mensajes de `static_assert`, repartir en un `if`, `cosas...[0]`. `#embed` da un aviso en Clang, y se deja fuera o se acepta apagándolo a propósito.
+- En las cabeceras públicas, nada de C++26. Quien las incluya puede estar en C++20, y no compilarían.
+- No se usa nada que solo tenga un compilador. Eso incluye `trivially_relocatable_if_eligible`, que además no está en la norma.
+- Antes de cambiar la opción se compila en C++23 con todos los avisos y se arreglan los del anexo C. Los nombres `contract_assert`, `pre` y `post` se dejan libres.
+- Lo que cambia sin avisar se busca a mano. `to_string` con decimales es lo primero, porque puede estar en un archivo que lee otro programa. Donde importe el formato, `std::format("{:.2f}", precio)`.
+- `_GLIBCXX_ASSERTIONS` no depende de la edición. Se puede poner hoy mismo, con C++23, y es probablemente lo que más fallos va a encontrar.
+
+La respuesta contraria también se defiende. Si lo único que se gana son cinco comodidades, se puede esperar a que los dos compiladores tengan los contratos y hacer el cambio una sola vez.
+
+</Solucion>
+</Ejercicio>

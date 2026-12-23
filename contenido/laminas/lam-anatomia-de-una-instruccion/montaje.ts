@@ -270,8 +270,8 @@ function bandeja(fila: Fila, estado: Estado): readonly Solido[] {
       mide: [ancho, BANDEJA, 7],
       material: 'carton',
       impresos: [
-        { texto: fila.rotulo, en: [-ancho / 2 + 2.7, 2.5], cuerpo: ROTULO },
-        { texto, en: [2.4, 2.5], cuerpo: ROTULO, letra: 'codigo' },
+        { texto: fila.rotulo, en: [-ancho / 2 + 2.7, 2.75], cuerpo: ROTULO },
+        { texto, en: [2.4, 2.75], cuerpo: ROTULO, letra: 'codigo' },
       ],
     },
     ...bytes.map((byte, cual): Solido => {

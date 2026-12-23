@@ -1,0 +1,22 @@
+{
+  "id": "grafos/conjuntos",
+  "titulo": "Juntar conjuntos",
+  "archivos": [
+    "conjuntos.hpp",
+    "alturas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "alturas",
+      "titulo": "Con cuidados y sin ellos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 alturas.cpp -o alturas && ./alturas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las dos cosas                       0.94                 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

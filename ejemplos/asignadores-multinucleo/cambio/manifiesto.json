@@ -1,0 +1,33 @@
+{
+  "id": "asignadores-multinucleo/cambio",
+  "titulo": "El mismo programa con tres asignadores",
+  "archivos": [
+    "cambio.c"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Tiempo y memoria con glibc, jemalloc y mimalloc",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cambio.c -o cambio && for hilos in 1 16; do ./cambio $hilos; LD_PRELOAD=libjemalloc.so.2 ./cambio $hilos; LD_PRELOAD=libmimalloc.so.3 ./cambio $hilos; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^libjemalloc.so.2 +16 hilos"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "comparar",
+    "pregunta": "¿Cuánto tarda y cuánta memoria ocupa el mismo programa con cada asignador?",
+    "magnitud": "tiempo de la mejor vuelta",
+    "unidad": "ms",
+    "variable": "asignador",
+    "amenazas": [
+      "La máquina estaba compartida con otros programas. Se guarda la mejor de 25 vueltas, que es la que menos estorbos tuvo.",
+      "El programa solo pide y libera. En uno que haga algo con los bloques, las diferencias pesan menos y la localidad pesa más.",
+      "La memoria es la mayor de todo el proceso, e incluye el código de cada biblioteca."
+    ]
+  }
+}

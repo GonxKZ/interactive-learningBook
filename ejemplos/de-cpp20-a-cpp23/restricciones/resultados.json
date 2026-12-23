@@ -1,0 +1,42 @@
+{
+  "id": "de-cpp20-a-cpp23/restricciones",
+  "huella": "d8ff21f6170f330e235ce0b08ea811ed9cd71ca37e6ceb8666e13b12a6333c89",
+  "huellas": {
+    "manifiesto": "5ff418ad38385ca1bb9eae01d78d6c61214d1cbe90748865020b4063d7f5f872",
+    "archivos": [
+      {
+        "nombre": "no-se-puede.cpp",
+        "huella": "eb3e1e29053a0fd24b7d03378d5b28a66733c8ea2f9631dd6a92829c7af8c2c1"
+      },
+      {
+        "nombre": "punteros.cpp",
+        "huella": "24cb5caff19900fab2e70582457f6cf223bf15fdcbbc8d018439bd85c7b87db4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:10:58.821Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "no-se-puede",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c no-se-puede.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-se-puede.cpp:5:33: error: explicit object member function cannot have 'const' qualifier\nno-se-puede.cpp:6:18: error: an explicit object parameter cannot appear in a static function\nno-se-puede.cpp:7:19: error: an explicit object parameter cannot appear in a virtual function\nno-se-puede.cpp:9:41: error: an explicit object parameter can only appear as the first parameter of the function\nno-se-puede.cpp:8:42: error: invalid use of member 'x' in explicit object member function\n"
+    },
+    {
+      "id": "punteros",
+      "orden": "g++ -std=c++23 -Wall -Wextra punteros.cpp -o punteros && ./punteros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 6\n6 6\nocupan 16 y 8 bytes\n",
+      "errores": ""
+    }
+  ]
+}

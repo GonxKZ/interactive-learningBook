@@ -1,0 +1,20 @@
+{
+  "id": "detectores-de-memoria/silencio",
+  "titulo": "Copiar y sumar un valor que nadie ha escrito",
+  "archivos": [
+    "vidas.c"
+  ],
+  "pasos": [
+    {
+      "id": "con-memcheck",
+      "titulo": "Con Memcheck",
+      "orden": "gcc -std=c23 -g vidas.c -o vidas && valgrind ./vidas 2>&1 >salida.bin | grep -vE 'HEAP|heap|in use|leaks|rerun' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "valgrind",
+        "aviso": "Syscall param write(buf) points to uninitialised byte(s)"
+      }
+    }
+  ],
+  "determinista": true
+}

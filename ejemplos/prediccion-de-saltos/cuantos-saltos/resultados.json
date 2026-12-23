@@ -1,0 +1,43 @@
+{
+  "id": "prediccion-de-saltos/cuantos-saltos",
+  "huella": "445291a3cbd66156621dd497559a74516e3fa07ca93f673b1ac8a231ea41fc19",
+  "huellas": {
+    "manifiesto": "034cc4284f673078d6a5ad8a03ee872e08ef0e0154a8c7bdc0e74ae9fba0744b",
+    "archivos": [
+      {
+        "nombre": "cadena.s",
+        "huella": "78cc21a0d21706e4965426e64463999eaa437226f401acbeac5e6295eb9eb5fb"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "240755c74a954e94136bc1863bb4b45929d7c3468e2bb3c2812320afbe0a654b"
+      },
+      {
+        "nombre": "ciclos.h",
+        "huella": "0a871e0988a5eb5744db97f113ae4c047069c13034c168cbb141d44146395b68"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:36:07.294Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.02
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "for n in 512 1024 1536 1792 2048 2560 3072 4096 7680 9216 10240 12288; do gcc -std=c23 -Wall -O1 -DSALTOS=$n -Wa,--defsym,SALTOS=$n medir.c cadena.s -o saltos && ./saltos; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   512 saltos:  1.7 ciclos cada uno\n  1024 saltos:  1.6 ciclos cada uno\n  1536 saltos:  1.5 ciclos cada uno\n  1792 saltos:  1.6 ciclos cada uno\n  2048 saltos:  1.7 ciclos cada uno\n  2560 saltos:  2.5 ciclos cada uno\n  3072 saltos:  2.8 ciclos cada uno\n  4096 saltos:  2.7 ciclos cada uno\n  7680 saltos:  2.9 ciclos cada uno\n  9216 saltos:  2.8 ciclos cada uno\n 10240 saltos:  3.2 ciclos cada uno\n 12288 saltos:  8.8 ciclos cada uno\n",
+      "errores": ""
+    }
+  ]
+}

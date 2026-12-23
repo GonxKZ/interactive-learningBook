@@ -1,0 +1,74 @@
+{
+  "id": "de-cpp20-a-cpp23/import-std",
+  "huella": "6eb4a62f0607f096b10639d3af314d33064a7a3e8d38120a3db46a4c676cfdb7",
+  "huellas": {
+    "manifiesto": "d45010ffaf13b29cffe47eee7af2dcf5dfeea78b44fb7af0399024f40a06ad87",
+    "archivos": [
+      {
+        "nombre": "saludo.cpp",
+        "huella": "4677e168d3a67ac6d1a2bc3c111d7f9f885da71ddf7359cc79163117bf5d8db2"
+      },
+      {
+        "nombre": "con-include.cpp",
+        "huella": "963eaded76d0c360e330751040626ccbf245dc8ed680c49df31d98d4856d5965"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:15:37.154Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-sin-opcion",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c saludo.cpp 2>&1 | head -n 2; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "saludo.cpp:2:1: error: ‘import’ does not name a type\nsaludo.cpp:2:1: note: C++20 ‘import’ only available with ‘-fmodules’, which is not yet enabled with ‘-std=c++20’\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-sin-preparar",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -fmodules -c saludo.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "std: error: failed to read compiled module: No such file or directory\nstd: fatal error: returning to the gate for a mechanical issue\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -fmodules -fsearch-include-path -c bits/std.cc && g++ -std=c++23 -Wall -Wextra -fmodules saludo.cpp std.o -o saludo && ./saludo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola, Ana\nhola, Luis\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-sin-preparar",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c saludo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "saludo.cpp:2:8: fatal error: module 'std' not found\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wno-reserved-module-identifier -x c++-module /usr/include/c++/15/bits/std.cc --precompile -o std.pcm && clang++ -std=c++23 -fprebuilt-module-path=. saludo.cpp std.pcm -o saludo && ./saludo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola, Ana\nhola, Luis\n",
+      "errores": ""
+    },
+    {
+      "id": "texto",
+      "orden": "g++ -std=c++23 -fmodules -fsearch-include-path -c bits/std.cc && for programa in con-include saludo; do printf \"%-14s\" $programa && g++ -std=c++23 -fmodules -E -P $programa.cpp | wc -l; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con-include   51514\nsaludo        5\n",
+      "errores": ""
+    }
+  ]
+}

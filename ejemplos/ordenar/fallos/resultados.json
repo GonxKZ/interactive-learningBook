@@ -1,0 +1,49 @@
+{
+  "id": "ordenar/fallos",
+  "huella": "328732752323654f8dc11cb28912eda8dbc41aa907181685a2d70381b627a073",
+  "huellas": {
+    "manifiesto": "3d37c8ae5aef76ceee76f144f4492b49d63b1f1c4812e6ebc65349e442093596",
+    "archivos": [
+      {
+        "nombre": "entera.cpp",
+        "huella": "70bb4ecaac9fec27681e4965cf2cc6d49e3fc524de2dbdc3ec0aede0b05c0e26"
+      },
+      {
+        "nombre": "entera.rs",
+        "huella": "91625a0d717c5da72e1ca2c94141d4f0655c725249d72b09ae9cfade59b1688b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:02:00.250Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.13
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 entera.cpp -o entera-cpp && fallos() { valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./entera-cpp $1 2>&1 | awk '{ gsub(\",\", \"\") } /Mispredicts/ { print $3 }'; }; awk -v a=\"$(fallos nada)\" -v b=\"$(fallos ordena)\" 'BEGIN { printf \"std::sort: %.1f saltos mal adivinados por número\\n\", (b - a) / 1048576 }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "std::sort: 8.7 saltos mal adivinados por número\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 -O entera.rs -o entera-rs && fallos() { valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./entera-rs $1 2>&1 | awk '{ gsub(\",\", \"\") } /Mispredicts/ { print $3 }'; }; awk -v a=\"$(fallos nada)\" -v b=\"$(fallos ordena)\" 'BEGIN { printf \"sort_unstable: %.1f saltos mal adivinados por número\\n\", (b - a) / 1048576 }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sort_unstable: 0.5 saltos mal adivinados por número\n",
+      "errores": ""
+    }
+  ]
+}

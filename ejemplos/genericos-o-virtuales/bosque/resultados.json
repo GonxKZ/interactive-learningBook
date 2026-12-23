@@ -1,0 +1,53 @@
+{
+  "id": "genericos-o-virtuales/bosque",
+  "huella": "f4e68929d8aa960f7ea39668ae8a0d8ffa0c6bff1d0562e3bff9ab1fbbb951bd",
+  "huellas": {
+    "manifiesto": "1a5367555e449cd177776d39ec379a8334a3999705ef48d1cf38245858c2401e",
+    "archivos": [
+      {
+        "nombre": "medir.hpp",
+        "huella": "f816e8fe34a9f505b8ba00477d5f37f2759f57fe4bb4b36a838927c23b896f0e"
+      },
+      {
+        "nombre": "virtual.cpp",
+        "huella": "e4a24d6be18a94f828c5b40bb8437730faa89f9352bf5986ca7c82ee1017a4e2"
+      },
+      {
+        "nombre": "variante.cpp",
+        "huella": "c407ddafbc278e751fcb7b5e964cf4750f498aa04b472831ce6bc4c89e1aa57a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:15:16.000Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 34.69
+  },
+  "pasos": [
+    {
+      "id": "bosque",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp -o virtual && g++ -std=c++23 -Wall -Wextra -O2 variante.cpp -o variante && (./virtual; ./variante) | awk '{print $1, $2, \"peticiones\"; t[NR] = $3} END {printf \"tiempo de variant entre el de virtual %.1f\\n\", t[2] / t[1]}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "virtual 199999 peticiones\nvariant 99999 peticiones\ntiempo de variant entre el de virtual 1.1\n",
+      "errores": ""
+    },
+    {
+      "id": "bosque-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 virtual.cpp -o virtual && clang++ -std=c++23 -Wall -Wextra -O2 variante.cpp -o variante && (./virtual; ./variante) | awk '{print $1, $2, \"peticiones\"; t[NR] = $3} END {printf \"tiempo de variant entre el de virtual %.1f\\n\", t[2] / t[1]}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "virtual 199999 peticiones\nvariant 99999 peticiones\ntiempo de variant entre el de virtual 0.7\n",
+      "errores": ""
+    }
+  ]
+}

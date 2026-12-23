@@ -1,0 +1,31 @@
+{
+  "id": "de-cpp20-a-cpp23/restricciones",
+  "titulo": "Lo que no admite un objeto explícito",
+  "archivos": [
+    "no-se-puede.cpp",
+    "punteros.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "no-se-puede",
+      "titulo": "Cinco maneras de equivocarse",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c no-se-puede.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "explicit object"
+      }
+    },
+    {
+      "id": "punteros",
+      "titulo": "Los punteros a cada una",
+      "orden": "g++ -std=c++23 -Wall -Wextra punteros.cpp -o punteros && ./punteros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupan 16 y 8 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

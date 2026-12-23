@@ -1,0 +1,40 @@
+{
+  "id": "ordenar/insercion",
+  "huella": "ea9512f383caaff641476e09bfa0eae581080e846ab35d5f50d6b97c8c191a81",
+  "huellas": {
+    "manifiesto": "57215a54149ef78d0b66d8f19c894306dbadf08a5f32ba7d2f3fd111a26989d1",
+    "archivos": [
+      {
+        "nombre": "espia.hpp",
+        "huella": "c2f373177de2fa2d1d89fe50920948bafdde107704f2afd5ab9b931f6d197236"
+      },
+      {
+        "nombre": "lineas.cpp",
+        "huella": "dfc41caa4fa6cbce8b41f1549d447bb6e4d58de8a7f63479335da4b5483d92cb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:04:07.992Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1248,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.3
+  },
+  "pasos": [
+    {
+      "id": "lineas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 lineas.cpp -o lineas && ./lineas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "líneas que se traen por cada mil números\nuna pasada al final           661\ncada trozo, en el momento     599\n",
+      "errores": ""
+    }
+  ]
+}

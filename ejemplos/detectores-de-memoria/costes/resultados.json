@@ -1,0 +1,39 @@
+{
+  "id": "detectores-de-memoria/costes",
+  "huella": "346961fcd472f684d4f1bd5f9e6100c493f0b9e7b8726ab9ec8a581a1427d4fe",
+  "huellas": {
+    "manifiesto": "0e5dbb842bddb4e25b8fe8407fa0c4dd1e0cb7e52279f927dd8e80daee881f87",
+    "archivos": [
+      {
+        "nombre": "costes.c",
+        "huella": "139345bf84b0036ed60242aec5646a30b58e95c0bf2bd11cddbc0339e2892412"
+      },
+      {
+        "nombre": "medir.sh",
+        "huella": "3476a1cee7f51708847fd64b8209b4df5d44877a3bfe364835614d01484785d7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:31:08.003Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.56
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "sh medir.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                en cadena           seguidas        malloc y free\nGCC             15.8 ms    x1.0       1.3 ms    x1.0      18.2 ms    x1.0\n  UBSan         19.0 ms    x1.2       2.9 ms    x2.1      20.5 ms    x1.1\n  ASan          16.6 ms    x1.1       3.5 ms    x2.6     590.9 ms   x32.5\n  TSan          24.4 ms    x1.5      11.8 ms    x8.7     429.5 ms   x23.7\n  Memcheck      38.5 ms    x2.4      24.5 ms   x18.2    3150.6 ms  x173.5\nClang           16.9 ms    x1.0       1.1 ms    x1.0      20.8 ms    x1.0\n  MSan          30.7 ms    x1.8       4.2 ms    x3.7     245.4 ms   x11.8\n",
+      "errores": ""
+    }
+  ]
+}

@@ -8,7 +8,7 @@
     /* Lo que necesita un dedo: 24 px con la letra más pequeña. */
     --toque: 2.2em;
     --maquina: max(19.4em, calc(var(--nucleos) * 5.75em));
-    --tablero: max(19.4em, calc(var(--columnas) * (var(--toque) + 2px) + 5em));
+    --tablero: calc(var(--columnas) * (var(--toque) + 0.25em) + 4em);
     --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
     /* De 0 a 1 en el último décimo del paso, que es cuando llega lo que viaja. */
     --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
@@ -226,7 +226,7 @@
   }
 
   /* Con cuatro núcleos cada uno tiene la mitad de sitio. */
-  @container vista (max-width: 20rem) {
+  @container vista (max-width: 20rem) or ((min-width: 26rem) and (max-width: 42rem)) {
     .ord[data-nucleos='4'] .ord-nucleo {
       padding-inline: 0.2em;
     }
@@ -583,17 +583,24 @@
 
   /* — Dónde va el tablero ————————————————————————————————————————————————— */
 
-  @container vista (min-width: 25rem) {
-    .ord[data-al-lado] {
-      grid-template-columns: minmax(0, 1.65fr) minmax(max-content, 1fr);
-      align-items: start;
+  /* A media página, un poco más juntos. */
+  @container vista (max-width: 15.5rem) {
+    .ord {
+      --caida: 1.1em;
+      gap: 0.5em;
+    }
+
+    .ord :is(.ord-nucleo, .ord-finales) {
+      gap: 0.2em;
     }
   }
 
-  @container vista (min-width: 36rem) {
+  /* En una página de dos, al lado: en un portátil no hay altura para ponerlo debajo. */
+  @container vista (min-width: 26rem) {
     .ord {
-      grid-template-columns: minmax(0, 1.65fr) minmax(max-content, 1fr);
+      grid-template-columns: minmax(var(--maquina), 1.65fr) minmax(var(--tablero), 1fr);
       align-items: start;
+      font-size: clamp(0.6875rem, 2.5cqi, 0.9375rem);
     }
   }
 
@@ -602,7 +609,7 @@
    * letra al doble, y con un tablero de muchas filas en cualquier pantalla estrecha. El tablero asoma por el borde.
    */
 
-  @container vista (max-width: 36rem) {
+  @container vista (max-width: 26rem) {
     .ord[data-grande] {
       grid-template-columns: max(94%, var(--maquina)) max(94%, var(--tablero));
       align-items: start;

@@ -1,0 +1,502 @@
+Esta es una búsqueda binaria en un array ordenado. Donde casi todas tienen un `if`, esta tiene una multiplicación.
+
+<Codigo ejemplo="arboles-para-la-cache/busquedas" archivo="busquedas.hpp" region="sin-saltos" />
+
+La comparación da un 1 o un 0, y `base` avanza media lista o se queda donde está. En un array de mil claves tarda unos 85 ciclos. `std::lower_bound`, que hace las mismas preguntas, tarda casi el doble.
+
+<Predice
+  id="con-diez-millones"
+  pregunta="¿Y en un array de diez millones?"
+>
+  <Opcion>También la mitad que `std::lower_bound`</Opcion>
+  <Opcion>Las dos lo mismo, porque lo que cuenta es la memoria</Opcion>
+  <Opcion correcta>Casi el doble que `std::lower_bound`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arboles-para-la-cache/busquedas" paso="resumen" />
+
+Son ciclos por búsqueda. `con-saltos` es `std::lower_bound` y `sin-saltos`, la de arriba.
+
+  </Respuesta>
+</Predice>
+
+La misma función gana casi por el doble en la primera columna y pierde casi por el doble en la última. Las otras filas son maneras de arreglarlo, y la de abajo del todo les gana a las dos en todas las columnas con las mismas claves puestas en otro sitio.
+
+Todas salen de una cuenta que no se hace con pasos. En el capítulo anterior, buscar en un `std::map` de un millón de claves eran veinte comparaciones y más de tres mil ciclos, casi todos de espera. Una comparación cuesta un ciclo, y traer de la memoria una <T id="linea-de-cache">línea de caché</T>, cientos. Con esos precios, lo que hay que contar son los viajes.
+
+## Nueve transacciones por segundo
+
+<Desarrolla tema="nueve-transacciones-por-segundo" />
+
+En 1970, Rudolf Bayer y Edward McCreight tenían el mismo problema en los laboratorios de Boeing, con otros números. Su índice no cabía en la memoria y estaba en un disco, un IBM 2311. Llevar el brazo hasta los datos costaba unos 50 ms de media. Después, cada entrada del índice, de catorce caracteres, tardaba 90 µs en pasar <F id="bayer-mccreight-1970-btrees" en="p. 137" />.
+
+Leer una clave son 50,09 ms. Leer ciento veinte que estén seguidas, 60,8. Un árbol con una clave por nodo pagaría los 50 ms en cada uno de sus pisos para traer una sola, y con cien mil claves son diecisiete pisos, casi un segundo por búsqueda. Si va a haber que esperar igual, conviene traer muchas y que cada lectura sirva para descartar mucho más que la mitad.
+
+Eso es lo que hicieron. Con quince mil claves, su índice aguantaba nueve transacciones por segundo entre búsquedas, inserciones y borrados, y con cien mil, al menos cuatro <F id="bayer-mccreight-1970-btrees" en="resumen" />. Lo llamaron *B-tree* y no dijeron por qué. Nueve años después, Douglas Comer repasa las explicaciones que corrían (*balanced*, *broad*, *bushy*, Boeing) y opina que lo justo sería leer la B como la de Bayer <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="p. 123" />. En la cronología está en un <Hito id="ms-1970-dijkstra-graphs-btrees">hito de 1970</Hito> que comparte con los grafos.
+
+Una caché tiene el mismo problema a otra escala. La página son 64 bytes, el brazo son unos cuantos cientos de ciclos y nadie programa las lecturas, porque las hace el procesador cuando le falta algo. La solución sirve igual.
+
+## Contar viajes
+
+<Desarrolla tema="modelo-de-memoria-externa" />
+
+En <C id="coste-y-complejidad">Cuánto cuesta calcular</C> hay un modelo para esto, el de memoria externa. Los N datos están en una memoria grande y lejana. Hay otra pequeña donde caben M, y entre las dos se mueven bloques de B. Solo se cuentan los bloques que se mueven, y todo lo que se calcule entre un viaje y otro es gratis <F id="slotin-2022-alg-08_external_memory_model" en="«Cache-Aware Model»" />.
+
+Recorrer los N datos son N/B viajes. Buscar en un árbol binario son log₂ N, si cada nodo está en un bloque distinto. En un nodo donde quepan B claves se puede elegir entre B + 1 caminos, y entonces la búsqueda son log N en base B + 1. Con un millón de claves y cien por bloque, tres viajes en lugar de veinte.
+
+El modelo supone que un bloque cuesta lo mismo sea del tamaño que sea, y eso solo es verdad mientras la espera pese mucho más que los datos. Bayer y McCreight echaron la cuenta completa para elegir cuántas claves ponían en cada página:
+
+<Ecuacion id="ec-tiempo-de-bajar-por-paginas" />
+
+Con los números de su disco, el tiempo cae deprisa hasta unas ochenta claves y después casi no se mueve. Al otro lado del mínimo, que está en unas 140, vuelve a subir muy despacio, porque las páginas grandes ahorran cada vez menos pisos y cuestan cada vez más de leer. Entre 80 y 250 claves la diferencia no llega a un 5 %. Ellos dieron por buenas las de 128 a 256 y se quedaron con 120, por comodidad al programar <F id="bayer-mccreight-1970-btrees" en="p. 135" />.
+
+Los viajes se pueden contar en un programa, apuntando las direcciones que mira cada búsqueda. Este lo hace con un millón de enteros en cuatro estructuras, y con bloques de dos tamaños. Las filas que dicen B+ son de un árbol que se explica dentro de dos secciones.
+
+<Salida ejemplo="arboles-para-la-cache/bloques" paso="contar" />
+
+`std::set` toca más o menos una línea por piso. En el array ordenado son algo menos, porque las cuatro últimas preguntas caen ya en la misma línea. La última fila es la que más enseña. Un nodo de 4 KiB hace que se toquen tres páginas, menos que nadie, y 192 líneas, diez veces más que nadie. El tamaño de un nodo se elige para un bloque concreto, y el que es bueno para un disco puede ser malísimo para una caché.
+
+## Un nodo que se parte por la mitad
+
+<Desarrolla tema="arbol-b" />
+
+Un <Define id="arbol-b">árbol B</Define> tiene muchas claves en cada nodo, ordenadas, y un hijo más que claves. Entre cada dos claves cuelga todo lo que esté entre ellas. Se fija un número k, y cada nodo tiene entre k y 2k claves. Solo la raíz puede tener menos. Y todas las hojas están a la misma profundidad <F id="bayer-mccreight-1970-btrees" en="pp. 112 y 113" />.
+
+Buscar es lo de siempre, con más caminos. En cada nodo se busca entre sus claves, y si no está, se sigue por el hueco que le toca. Insertar es bajar hasta una hoja y meterla allí. Si la hoja ya tenía 2k, con la nueva son 2k + 1 y no cabe, así que se parte:
+
+<Codigo ejemplo="arboles-para-la-cache/partir" archivo="arbol-b.hpp" region="partir" />
+
+Las k primeras se quedan, las k últimas van a un nodo nuevo y la de en medio sube al padre, donde hace falta para separar a los dos. Si el padre estaba lleno, se parte también. En este árbol k es 2, y se ve llegar cada clave. El segundo número son los nodos que ha habido que escribir:
+
+<Salida ejemplo="arboles-para-la-cache/partir" paso="insertar" />
+
+Casi siempre es uno. Con el 20 la raíz tenía ya cuatro claves y se parte. Con el 5, que es la última, se parten la hoja y la raíz, y se escriben cinco nodos, que es lo más que puede pasar en un árbol de dos pisos. En general son 2h + 1 <F id="bayer-mccreight-1970-btrees" en="p. 122" />.
+
+Las hojas están a la misma profundidad sin que nadie lo vigile. Ningún nodo cuelga otro debajo. Un piso nuevo aparece solo cuando se parte la raíz, y entonces todas las hojas bajan uno a la vez.
+
+<Laboratorio id="lab08" escena="arboles/partir-un-nodo" />
+
+Que ningún nodo baje de la mitad se demuestra mirando qué lo puede cambiar. Un nodo nace al partirse otro, y nace con k claves. Insertar solo añade. Falta lo que pasa al quitar.
+
+### Quitar una clave
+
+Si la clave está en una hoja, se quita. Si está más arriba, se pone en su lugar la siguiente, que siempre está en una hoja, y se quita de allí. En los dos casos es una hoja la que pierde una clave y puede quedarse con k − 1.
+
+Entonces mira a un hermano. Si le sobra alguna, se la pide, pero no la puede coger directamente, porque la clave que hay en el padre las separa. La del hermano sube al padre y la del padre baja. Si al hermano no le sobra ninguna, tiene k justas, y k − 1 más k más la que los separa son 2k. Caben en un nodo.
+
+<Codigo ejemplo="arboles-para-la-cache/partir" archivo="arbol-b.hpp" region="arreglar" />
+
+<Salida ejemplo="arboles-para-la-cache/partir" paso="quitar" />
+
+Al quitar el 90 se funden dos hojas, el padre se queda corto y se funde también, y el árbol pierde un piso. Al quitar el 80 no pasa nada más. Al quitar el 50, su hoja se queda solo con el 55. A la hermana de la derecha le sobra una, así que el 60 baja del padre a juntarse con el 55 y el 65 sube a ocupar su sitio.
+
+<Laboratorio id="lab08" escena="arboles/pedir-prestado" />
+
+En ningún caso queda un nodo con menos de k. Así que todos, menos la raíz, están llenos por lo menos a medias, y con eso se sabe lo alto que puede llegar a ser el árbol:
+
+<Ecuacion id="ec-altura-de-un-arbol-b" />
+
+<Salida ejemplo="arboles-para-la-cache/ocupacion" paso="alturas" />
+
+Con las páginas de 120 de Boeing, hacen falta más de veintisiete millones de claves para que un árbol pueda llegar a los cinco pisos. Y en cuatro, si están llenos, caben doscientos catorce.
+
+### Cómo de llenas quedan las páginas
+
+La mitad es lo peor que puede pasar. Lo que pasa depende de cómo lleguen las claves.
+
+<Predice
+  id="paginas-llenas"
+  pregunta="Se mete un millón de claves de menor a mayor, en páginas de 120. ¿Cómo de llenas quedan?"
+>
+  <Opcion>Casi del todo, porque se van llenando una detrás de otra</Opcion>
+  <Opcion>Al 70 %, más o menos</Opcion>
+  <Opcion correcta>A la mitad justa, que es lo peor que puede pasar</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arboles-para-la-cache/ocupacion" paso="ocupar" />
+
+  </Respuesta>
+</Predice>
+
+Cada clave nueva es mayor que todas y va a la última hoja. Cuando se llena se parte, la mitad izquierda se queda con sesenta claves, y ahí ya no va a llegar ninguna más. Se van dejando atrás páginas a medio llenar.
+
+Con las claves revueltas todas las páginas siguen recibiendo, y la media sube a un 69 %. Es lo que sale en teoría, el logaritmo neperiano de 2, que calculó Andrew Yao <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="p. 133" />. Uno de los experimentos de 1970 es igual que la segunda fila, cinco mil claves al azar en páginas de 120. A ellos les salió un 67,1 % <F id="bayer-mccreight-1970-btrees" en="p. 140" />.
+
+También probaron a no partir una página sin mirar antes si a la hermana le quedaba sitio. Con las claves en orden la ocupación pasa del 99 % <F id="bayer-mccreight-1970-btrees" en="p. 140" />. Cada inserción mira más páginas a cambio, y en un árbol que se llena de golpe merece la pena.
+
+<Instrumento id="ins-arbol-b-division" />
+
+## Las claves, todas abajo
+
+<Desarrolla tema="arbol-b-mas" />
+
+Un árbol B no hace fácil leer mil claves seguidas. Están repartidas entre todos los pisos, y para ir de una a la siguiente hay que subir y bajar. En una base de datos eso se pide a todas horas, con preguntas como las facturas de marzo.
+
+El <Define id="arbol-b-mas">árbol B+</Define> deja todas las claves en las hojas. En los nodos de arriba hay copias de algunas, puestas como letreros que dicen por dónde bajar. Y cada hoja lleva la dirección de la siguiente <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="p. 129" />. Para leer un intervalo se baja una vez, hasta la primera, y después se va de hoja en hoja.
+
+<Codigo ejemplo="arboles-para-la-cache/mas" archivo="arbol-mas.hpp" region="recorrer" />
+
+La segunda parte de la tabla de los bloques leía mil claves seguidas. `std::set` toca mil líneas, y casi todas están en páginas distintas. El árbol B+ toca 127, y el array, donde están pegadas, 75.
+
+Hay más ganancias. Los valores que acompañan a las claves van solo en las hojas, así que los nodos de arriba se quedan con lo que hace falta para elegir, caben más letreros en cada uno y el árbol sale más bajo. Y borrar es más sencillo, porque la clave está siempre en una hoja. Si había una copia suya arriba se puede dejar, ya que para separar sirve igual aunque la clave no exista. A cambio, una búsqueda no acaba nunca antes de tiempo. Hay que bajar hasta el final aunque el letrero ponga justo la clave que se busca.
+
+Las bases de datos que guardan sus tablas en disco usan casi todas esta variante, y en <C id="motor-de-almacenamiento">Páginas, buffer pool y B+-Tree en disco</C> hay una entera.
+
+## Cuántas líneas por nodo
+
+<Desarrolla tema="tamano-de-nodo-en-memoria" />
+
+Si el bloque es la línea de caché, parece que el nodo tendría que medir 64 bytes. En el año 2000, Jun Rao y Kenneth Ross daban por bueno que con eso se quedaba cerca de lo mejor, en las máquinas de entonces <F id="rao-ross-2000-csb" en="p. 3" />.
+
+<Predice
+  id="tamano-del-nodo"
+  pregunta="Un árbol B+ con un millón de enteros, en la memoria de este ordenador. ¿Con qué nodo se busca más deprisa?"
+>
+  <Opcion>Con el de 64 bytes, que es una línea</Opcion>
+  <Opcion correcta>Con el de 512, que son ocho</Opcion>
+  <Opcion>Con el de 4 KiB, que es una página</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arboles-para-la-cache/nodo" paso="resumen" />
+
+De 256 bytes a 1024 la diferencia es pequeña. El de 64 tarda más del doble que ellos.
+
+  </Respuesta>
+</Predice>
+
+Hay dos razones. La primera se ve abriendo el nodo. Cada hijo necesita un puntero de 8 bytes y cada clave ocupa 4, así que en 64 bytes caben cuatro claves y cinco hijos. Con cinco caminos por nodo el árbol tiene diez pisos. Con 256 bytes caben veinte claves.
+
+<Lamina id="lam-nodo-arbol-b-en-lineas" recorrido="buscar" />
+
+La segunda es que las líneas de un nodo no se esperan una detrás de otra. En cuanto se sabe dónde empieza, se sabe dónde están todas, y el procesador las pide a la vez. Ir a buscar cuatro cuesta poco más que ir a buscar una. Lo que no se puede adelantar es el nodo siguiente, porque su dirección está escrita en este. El modelo de los viajes cuenta líneas, y lo que de verdad hace esperar son los pisos.
+
+Es la cuenta de Bayer y McCreight con otros números, una espera larga al principio y después cada cosa barata. Por eso sale parecida, con un mínimo ancho y bastantes claves por nodo. Pasado el mínimo, el de 4 KiB vuelve a perder, porque leer sesenta y cuatro líneas y comparar cientos de claves también es trabajo.
+
+<Laboratorio id="lab08" escena="arboles/arbol-b-frente-a-binario" />
+
+`std::set` tarda entre cuatro y ocho veces más que el nodo de 512, según cuántas claves haya, y al insertar, unas seis. Mover las claves de una hoja para hacer sitio parecía un gasto, pero están juntas y ya se han traído. `std::set` se ahorra ese trabajo, y a cambio busca el sitio igual de despacio que antes y tiene que pedir memoria para cada clave.
+
+<Laboratorio id="lab08" escena="arboles/lo-mismo-con-menos-saltos" />
+
+## Un puntero para todos los hijos
+
+<Desarrolla tema="csb-mas" />
+
+En un nodo de 256 bytes, 168 son punteros, y en cada búsqueda se usa uno. Rao y Ross vieron que sobraban casi todos. Si los hijos de un nodo se guardan seguidos en la memoria, basta con saber dónde empieza el primero. El tercero está a dos nodos de ahí <F id="rao-ross-2000-csb" en="p. 4" />.
+
+<Codigo ejemplo="arboles-para-la-cache/csb" archivo="arbol-csb.hpp" region="nodo" />
+
+Lo llamaron CSB+, *Cache-Sensitive B+-Tree*. En 64 bytes caben ahora trece claves donde había cuatro:
+
+<Salida ejemplo="arboles-para-la-cache/csb" paso="comparar" />
+
+Con el mismo tamaño de nodo tiene tres pisos menos, y en la medida de antes es la fila `CSB+64`, que tarda más o menos la mitad que `B+64`. Parte de la ventaja es que este se ha construido de una vez y sus hojas están en orden en la memoria.
+
+Se paga al partir un nodo. Los hermanos tienen que seguir juntos, y entre dos nodos pegados no se puede meter otro. Hay que reservar sitio para el grupo entero con uno más y copiarlo <F id="rao-ross-2000-csb" en="p. 5" />. Aquí un grupo puede tener catorce nodos, 896 bytes que se copian donde el B+ escribía dos nodos de 64. Ellos proponen dos arreglos. Uno es dividir el grupo en segmentos, cada uno con su puntero, para copiar solo uno. El otro es dejar sitio libre desde el principio.
+
+## Si las claves no van a cambiar
+
+<Desarrolla tema="busqueda-sin-saltos" />
+
+Quitar punteros se puede llevar hasta el final si el árbol no va a cambiar. Un array ordenado es un árbol binario sin ningún puntero, y hay muchos datos que se escriben una vez y se consultan millones, como un diccionario o las tablas de un compilador. Con ellos se puede hacer lo que se quiera antes de empezar a buscar. Sergey Slotin cuenta tres mejoras seguidas para ese caso, y son las que se miden aquí <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Binary Search»" />.
+
+La primera es la del principio, quitar el salto. Con mil claves todo está en la <T id="cache">caché</T> y no se espera a nadie. Lo que cuesta es fallar los saltos. En cada vuelta de `std::lower_bound` hay uno, sale a un lado o al otro con la misma probabilidad, y el procesador falla la mitad. En <C id="prediccion-de-saltos">Adivinar el camino</C> se explica qué cuesta cada fallo.
+
+<Diseccion id="dis-avanzar-sin-saltar" />
+
+Sin el `if`, GCC hace las dos cosas con una instrucción que elige un número u otro, un <T id="movimiento-condicional">movimiento condicional</T>. No hay nada que adivinar. Los 85 ciclos son diez vueltas a unos ocho cada una.
+
+<RayosX id="rx-busqueda-sin-saltos" />
+
+Mira la segunda columna. Clang hace justo lo contrario. En `std::lower_bound` pone el movimiento condicional, y en la función que no tiene ningún `if` pone un salto. El resultado es correcto, porque la norma no habla de saltos y el compilador elige lo que cree mejor. Si se compila la misma medida con él, las dos filas se cambian el sitio:
+
+<Salida ejemplo="arboles-para-la-cache/busquedas" paso="clang" />
+
+Slotin avisa de que el truco es frágil <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Removing Branches»" />. Escribir la función sin `if` es una sugerencia. Para saber qué ha salido hay que mirar el ensamblador, o medir. Y la segunda tabla sirve también de prueba de que la diferencia la hacen los saltos, porque lo único que ha cambiado es quién los tiene.
+
+## Equivocarse la mitad de las veces y ganar
+
+<Desarrolla tema="la-especulacion-como-prebusqueda" />
+
+Con diez millones de claves las que no saltan son las lentas, en los dos compiladores. Las dos búsquedas tocan casi las mismas líneas y hacen las mismas preguntas. La que falla los saltos tarda menos.
+
+Hay que mirar qué hace el procesador mientras espera. Ha pedido la clave del centro, tardará cientos de ciclos, y hasta que llegue no se sabe a qué lado seguir. En la búsqueda con saltos no se queda quieto. Adivina un lado y sigue, y lo siguiente que hay que hacer es leer la clave del centro de esa mitad, así que la pide. Si ha acertado, cuando llega la primera la segunda ya viene de camino. Si ha fallado tira lo que ha hecho, y ha perdido poco, porque de todas formas estaba esperando. Una de cada dos veces se ahorra una espera entera, y algunas, dos seguidas.
+
+Con el movimiento condicional no hay ningún lado que adivinar. La instrucción necesita el resultado de la comparación para dar la dirección siguiente, la comparación necesita la clave, y la clave está de viaje. Las esperas van una detrás de otra sin que se solape ninguna.
+
+Con arrays pequeños, un fallo cuesta más que la línea que adelanta. Con arrays grandes pasa al revés. En esta máquina cambian de orden entre cien mil claves y un millón.
+
+Si es esto lo que pasa, a la búsqueda sin saltos le tiene que bastar con pedir antes de tiempo las dos claves que pueden tocar, la del centro de cada mitad:
+
+<Codigo ejemplo="arboles-para-la-cache/busquedas" archivo="busquedas.hpp" region="pidiendo-las-dos" />
+
+La fila `sin-saltos-pidiendo` tarda la mitad que `sin-saltos` con diez millones, y se pone algo por delante de la que adivina. No adivina, pide las dos, y una de las dos sobra siempre.
+
+## El orden de un árbol de familia
+
+<Desarrolla tema="disposicion-de-eytzinger" />
+
+Pedir más pisos por adelantado se pone caro enseguida. Dos más abajo hay cuatro claves posibles, tres más abajo, ocho, y en un array ordenado cada una está en una línea. Lo que hace falta es que todas las que pueden tocar estén juntas.
+
+En el siglo XVI, el austriaco Michaël Eytzinger numeró a los antepasados de una persona sin dibujar el árbol. La persona es el 1. El padre del número k es el 2k y la madre, el 2k + 1 <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Eytzinger Layout»" />. Con esos números se puede guardar un árbol binario en un array, y las cuentas hacen de punteros. Es la <Define id="disposicion-de-eytzinger">disposición de Eytzinger</Define>.
+
+<Lamina id="lam-eytzinger" recorrido="colocar" />
+
+Para colocar las claves se recorre el árbol en orden, con los números, y se van sacando del array ordenado una detrás de otra:
+
+<Codigo ejemplo="arboles-para-la-cache/eytzinger" archivo="eytzinger.hpp" region="colocar" />
+
+Buscar es más corto que antes. Se empieza en k = 1 y se pasa a 2k o a 2k + 1 hasta salirse del array.
+
+<Codigo ejemplo="arboles-para-la-cache/eytzinger" archivo="eytzinger.hpp" region="buscar" />
+
+La última línea parece un truco de magia y se puede razonar. En k está escrito el camino entero, porque cada paso le ha añadido un bit por la derecha, un 0 si se fue a la izquierda y un 1 si se fue a la derecha. La respuesta es la última clave que no era menor que la buscada, o sea, el último sitio donde se fue a la izquierda. Para volver a él hay que quitar todos los unos del final, que son los pasos a la derecha que vinieron después, y también el cero.
+
+<Salida ejemplo="arboles-para-la-cache/eytzinger" paso="ejecutar" />
+
+Buscando el 13 se acaba en 10110. No hay unos al final, se quita el cero y queda 1011, la casilla 11, donde está el 14. Con el 31 todos los pasos fueron a la derecha, al quitarlos no queda nada y la respuesta es que no hay ninguna.
+
+Ahora las claves que más se miran están juntas al principio. Aun así, en la medida la fila `eytzinger` tarda más o menos lo mismo que `sin-saltos`. En el array ordenado las cuatro últimas preguntas caían en la misma línea y salían gratis, y aquí cada una va a una línea distinta. Lo que se gana por arriba se pierde por abajo.
+
+## Pedir la línea antes de saber cuál es
+
+<Desarrolla tema="prebusqueda-por-software" />
+
+Los dos hijos de la casilla k están juntos, en la 2k y la 2k + 1. Sus cuatro nietos, de la 4k a la 4k + 3. Los dieciséis descendientes que hay cuatro pisos más abajo van de la 16k a la 16k + 15, y dieciséis enteros de 4 bytes son 64 bytes. Si el array empieza en un múltiplo de 64, son una línea entera. No se sabe cuál de los dieciséis hará falta dentro de cuatro pasos, y da igual, porque están todos en ella.
+
+<Codigo ejemplo="arboles-para-la-cache/busquedas" archivo="busquedas.hpp" region="eytzinger-pidiendo" />
+
+`__builtin_prefetch` pide una línea y sigue sin esperarla. Es la <Define id="prebusqueda-por-software">prebúsqueda por software</Define> <F id="slotin-2022-alg-06_prefetching" en="«Software Prefetching»" />. Mientras se hacen los cuatro pasos siguientes la línea viene de camino, y en todo momento hay cuatro peticiones en marcha en lugar de una.
+
+Las filas `eytzinger-pide-1` a `eytzinger-pide-6` son la misma función con distinta antelación. Con un piso, la petición sale tan tarde que ahorra solo parte de la espera. Con dos y con tres mejora. Con cuatro tarda menos de la tercera parte que sin pedir, y con diez millones de claves, más o menos la mitad que `std::lower_bound`. Con seis vuelve a empeorar. Los descendientes son ya sesenta y cuatro, ocupan cuatro líneas y se pide solo la primera, así que tres de cada cuatro veces se ha traído una que no se va a usar.
+
+Con mil claves todo está en la caché y pedir no sirve de nada, ni tampoco molesta. Y nada de esto es gratis para los demás. Una petición sin usar ocupa la memoria lo mismo que una buena, y si hay otro núcleo leyendo a la vez, lo nota <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Prefetching»" />. La última petición de cada búsqueda cae incluso fuera del array. Es solo una sugerencia al procesador, y una dirección que no existe la descarta sin protestar.
+
+## Dieciséis comparaciones a la vez
+
+<Desarrolla tema="s-tree" />
+
+La búsqueda anterior trae una línea entera en cada paso y usa una clave de las dieciséis. Si se comparan todas, un paso descarta dieciséis de cada diecisiete claves, y en lugar de cuatro líneas por cada cuatro pisos basta con una. Es otra vez un árbol B, con nodos de una línea y sin punteros, porque el array no cambia y las cuentas dicen dónde está cada hijo:
+
+<Codigo ejemplo="arboles-para-la-cache/s-arbol" archivo="s-arbol.hpp" region="hijo" />
+
+Comparar dieciséis claves de una en una se comería la ganancia. Con las instrucciones vectoriales de <C id="simd">Una instrucción, muchos datos</C> se hace de un golpe. Una compara los dieciséis enteros de la línea y deja un bit por cada uno. Como están ordenados, contar los bits es saber por qué hijo seguir.
+
+<Codigo ejemplo="arboles-para-la-cache/s-arbol" archivo="s-arbol.hpp" region="menores" />
+
+<Salida ejemplo="arboles-para-la-cache/s-arbol" paso="probar" />
+
+Slotin lo llama *S-tree* <F id="slotin-2022-alg-11_static_btrees" en="«B-Tree Layout»" />. Es la última fila de la primera tabla. Con arrays que caben en la caché es la más rápida de todas, y con diez millones empata con Eytzinger, que trae una línea por piso donde esta trae una cada cuatro. Si la memoria hay que compartirla con otros, esta gana.
+
+Con diez millones es dos veces más rápida que `std::lower_bound`. En su procesador él llega a ocho, y a quince con un árbol B+ que gasta un 6 o un 7 % más de memoria <F id="slotin-2022-alg-11_static_btrees" en="«Static B-Trees»" />. Su código está mucho más trabajado que este, y su ordenador y su manera de medir son otros. Las cifras de aquí son de aquí.
+
+## También hay que encontrar la dirección
+
+<Desarrolla tema="tlb-en-busquedas-grandes" />
+
+Falta una parte de la espera. El programa usa direcciones virtuales, y antes de leer cada clave el procesador tiene que saber en qué página de memoria está de verdad. Las últimas traducciones se guardan en la <T id="tlb">TLB</T>, que tiene su capítulo en <C id="tlb">Una caché para las traducciones</C>. La grande de este procesador guarda 3072 <F id="amd-2023-sog-zen4-57647" en="§2.7.2" />. Con páginas de 4 KiB, eso son 12 MiB.
+
+Un array de diez millones de enteros ocupa 38. En la tabla de los bloques se ve qué supone. Con un millón de claves, la búsqueda binaria tocaba diez páginas distintas. Con diez millones son trece o catorce, y las de los últimos pasos cambian en cada búsqueda y no están ni en la TLB. Para cada una hay que bajar por la tabla de páginas, que también es un árbol, también está en la memoria, y cuyos nodos pueden no estar en la caché. Se paga un árbol para bajar un piso del otro.
+
+La salida es la misma que en el resto del capítulo, bloques más grandes. Con <T id="pagina-enorme">páginas enormes</T>, de 2 MiB, el array entero son veinte páginas y caben todas hasta en la TLB pequeña. En <C id="paginas-enormes">Páginas enormes</C> hay un programa que separa lo que cuesta traducir de lo que cuesta leer. Salta al azar por una región de memoria tocando una línea en cada página, y hace el mismo recorrido con los dos tamaños:
+
+<Salida ejemplo="paginas-enormes/el-mismo-recorrido" />
+
+Son nanosegundos por salto. Con 32 MiB, que es casi lo que mide nuestro array, un salto pasa de 25,8 a 6,5. Ahí las líneas que se tocan caben en la caché y todo lo que se ahorra es de traducir. Desde 64 MiB las líneas tampoco caben, la espera de la memoria se suma en las dos columnas y la ventaja es menor. Los últimos pasos de una búsqueda se parecen más a estas filas.
+
+Slotin reserva así la memoria de su *S-tree* y gana un poco con los tamaños grandes. Cree que a las búsquedas que piden por adelantado les hace menos falta <F id="slotin-2022-alg-11_static_btrees" en="«Optimization»" />, porque la traducción también se hace mientras la línea viene de camino.
+
+## Bajar por los bytes de la clave
+
+<Desarrolla tema="arbol-radix-adaptativo" />
+
+Todos los árboles anteriores comparan claves enteras. Si las claves son rutas de archivos, que empiezan casi todas igual, en cada nodo se vuelven a leer las mismas letras. Un <Define id="arbol-radix">árbol radix</Define> no compara claves. Baja por ellas, un byte en cada piso, y al llegar a un nodo ya se sabe cómo empieza todo lo que cuelga de él.
+
+La altura depende de lo larga que sea la clave y no de cuántas haya. Con enteros de 32 bits son cuatro pisos como mucho, haya mil o mil millones. El problema es qué se pone en cada nodo. Lo más rápido es un array de 256 punteros y que el byte sea el índice, pero son 2 KiB, y si solo tiene tres hijos se tiran casi todos.
+
+Viktor Leis, Alfons Kemper y Thomas Neumann publicaron en 2013 el ART, *Adaptive Radix Tree*, que tiene nodos de cuatro clases y usa en cada sitio la más pequeña que sirva <F id="leis-2013-art" en="p. 4" />.
+
+| Clase | Cómo encuentra al hijo | Bytes |
+| --- | --- | --- |
+| Hasta 4 hijos | mira las claves de una en una | 52 |
+| Hasta 16 | igual, y con una instrucción vectorial las compara todas | 160 |
+| Hasta 48 | el byte da una casilla, y en ella está el número del hijo | 656 |
+| Hasta 256 | el byte es la casilla | 2064 |
+
+<Codigo ejemplo="arboles-para-la-cache/radix" archivo="radix.hpp" region="cuatro-nodos" />
+
+Cuando un nodo se llena se cambia por uno de la clase siguiente, y nada más se mueve. No hay que equilibrar, porque la forma del árbol la deciden las claves y no el orden en que llegan. Con cien mil claves de tres maneras sale esto, contando para cada nodo los bytes que dan ellos <F id="leis-2013-art" en="tabla I, p. 7" />:
+
+<Salida ejemplo="arboles-para-la-cache/radix" paso="contar" />
+
+Los números seguidos llenan los nodos grandes, y salen a 8,1 bytes por clave, poco más que un puntero. Al azar hay muchos nodos con dos o tres hijos, y con una sola clase, y sin los atajos que vienen ahora, costarían más de tres mil bytes por clave.
+
+Las rutas tienen unas cuarenta letras y se encuentran mirando menos de seis nodos. Son dos atajos. Si todo lo que cuelga de un nodo sigue igual durante un trecho, no se pone un nodo por letra. El nodo apunta ese trozo y se salta de una vez, y se llama compresión de caminos. Y si por un camino solo queda una clave, no se baja más. Se cuelga ahí la clave entera, y ya se harán nodos si llega otra que se le parezca. Ellos lo llaman expansión perezosa <F id="leis-2013-art" en="p. 5" />. Los dos se ven con pocas palabras:
+
+<Salida ejemplo="arboles-para-la-cache/radix" paso="palabras" />
+
+«Tronco» cuelga de la raíz sin ningún nodo en medio, porque es la única que empieza por te. El nodo de la hache salta «oja». Guarda las letras que se salta, y al pasar por él se comparan las tres de una vez con las de la palabra que se busca.
+
+Las claves salen en orden si sus bytes se ordenan igual que ellas. Con un entero de un PC no pasa, porque se guarda empezando por el byte que menos pesa, y hay que darle la vuelta antes de meterlo.
+
+<Codigo ejemplo="arboles-para-la-cache/radix" archivo="contar.cpp" region="al-reves" />
+
+## Cambiar `std::map` por un árbol B
+
+<Desarrolla tema="btree-map-de-abseil" />
+
+Después de estas tablas, lo raro es que `std::map` siga siendo un rojinegro. No es por descuido. La norma promete que insertar una clave no estropea las referencias ni los iteradores a las demás <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.2.7.1, párr. 175" />, y un árbol B no lo puede prometer, porque para hacer sitio mueve las claves dentro del nodo y al partirlo se lleva la mitad a otro.
+
+<Codigo ejemplo="arboles-para-la-cache/punteros" archivo="mover.cpp" region="mover" />
+
+<Salida ejemplo="arboles-para-la-cache/punteros" paso="ejecutar" />
+
+En el árbol B la dirección sigue siendo buena y lo que hay en ella es otra clave. Nada avisa. Un programa que guarde punteros o iteradores a los elementos funciona durante meses y un día, después de una inserción cualquiera, lee lo que no es.
+
+Abseil, la biblioteca de C++ que publica Google, trae `absl::btree_map` y `absl::btree_set`. Se usan casi igual que los de la biblioteca, y su documentación los presenta como un cambio que en la mayoría de los casos ahorra memoria y tiempo <F id="abseil-2026-containers" en="«B-tree Ordered Containers»" />. La misma página avisa de que los suyos no conservan la dirección de los elementos y de que no son un repuesto sin más <F id="abseil-2026-containers" en="«Abseil Containers»" />. En Rust el mapa ordenado de la biblioteca es un árbol B y nadie se lleva una sorpresa, porque el compilador no deja guardar una referencia a un elemento mientras se inserta otro.
+
+Antes de cambiar uno por otro hay que buscar en el programa quién guarda direcciones. Si no las guarda nadie, el cambio es una línea.
+
+## Ejercicios
+
+<Ejercicio id="ocho-millones" titulo="Ocho millones de claves" tipo="lapiz">
+
+Hay ocho millones de enteros de 4 bytes. ¿Cuántos nodos mira una búsqueda, como mucho, en cada uno de estos árboles, si todos los nodos están llenos?
+
+1. Uno binario.
+2. Un árbol B con nodos de 64 bytes, cuatro claves y cinco punteros.
+3. Un CSB+ con trece claves por nodo.
+4. Un árbol sin punteros con dieciséis claves por nodo.
+
+Después di en cuál de ellos importa más que los nodos no estén llenos.
+
+<Pista>
+
+Con m claves por nodo, en h pisos caben (m + 1)ʰ − 1.
+
+</Pista>
+
+<Solucion>
+
+Hay que buscar la primera potencia de m + 1 que pase de ocho millones.
+
+1. 2²³ = 8 388 608. Son 23.
+2. 5⁹ son casi dos millones y 5¹⁰, casi diez. Son 10.
+3. 14⁶ son siete millones y medio, y no llega. Son 7.
+4. 17⁶ son 24 millones. Son 6.
+
+El más sensible es el segundo. A dos tercios, un nodo de cuatro claves tiene dos o tres, y con cuatro caminos en vez de cinco los pisos pasan de 10 a 12. El último no tiene ese problema, porque se construye una vez y se llenan todos.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="crecer-un-piso" titulo="Una clave que levanta el árbol" tipo="instrumento">
+
+En un árbol B con k = 2, encuentra una lista de claves en la que la última haga crecer el árbol de dos pisos a tres. Intenta que sea lo más corta posible. ¿Cuántas claves lleva, y cuántos nodos escribe la última?
+
+<Instrumento id="ins-arbol-b-division" />
+
+<Pista>
+
+La raíz tiene que tener cuatro claves cuando se parta la hoja. ¿Qué orden deja las hojas lo más vacías posible?
+
+</Pista>
+
+<Solucion>
+
+Hacen falta 17. Para que la raíz esté llena tiene que haber cuatro separadores y cinco hojas, y la que se va a partir tiene que tener cuatro claves. Las otras cuatro hojas tienen como poco dos. Son 4 + 4 + 8 = 16, y la siguiente que caiga en la hoja llena la parte, sube una clave a la raíz y la parte también.
+
+Se consigue metiéndolas de menor a mayor, que deja las hojas de la izquierda a la mitad. La última escribe cinco nodos, las dos mitades de la hoja, las dos de la raíz y la raíz nueva. Es el 2h + 1 del texto con h = 2.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="de-un-sitio-a-otro" titulo="De un sitio a otro sin recorrer el árbol" tipo="codigo">
+
+`colocar` recorre todo el árbol. Escribe una función que, con n = 2ʰ − 1 claves, diga a qué casilla de la disposición de Eytzinger va la clave que está en el puesto i del array ordenado, contando desde 1. Sin bucles.
+
+<Pista>
+
+Con quince claves, los puestos impares van al último piso, el 2, el 6, el 10 y el 14 al anterior, y el 8 a la raíz. ¿Qué tienen en común los números de cada piso si se escriben en binario?
+
+</Pista>
+
+<Solucion>
+
+Los ceros que tenga i al final dicen a cuántos pisos del último está. Dentro de su piso va en el mismo orden que en el array, y la primera casilla del piso es una potencia de dos.
+
+<Codigo ejemplo="arboles-para-la-cache/eytzinger" archivo="posicion.cpp" region="casilla" />
+
+<Salida ejemplo="arboles-para-la-cache/eytzinger" paso="posicion" />
+
+Si n no es una potencia de dos menos uno, el último piso está a medias y la cuenta hay que hacerla de dos maneras, según si la clave está en él.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="un-millon-justo" titulo="Un millón justo" tipo="lapiz">
+
+En la primera tabla hay una columna con 1 000 000 de claves y otra con 1 048 576, que es 2²⁰. Son un 5 % más de claves y las mismas veinte preguntas. La fila `sin-saltos` sube bastante más que eso. ¿Por qué? ¿Y por qué no le pasa a `s-arbol`?
+
+<Pista>
+
+La primera caché tiene 64 conjuntos. ¿En qué direcciones están las claves de las primeras preguntas cuando el array mide 2²⁰?
+
+</Pista>
+
+<Solucion>
+
+La primera pregunta va al centro, la segunda a un cuarto o a tres, y así. Si el tamaño es 2²⁰, los puestos son múltiplos de potencias de dos muy grandes, y sus direcciones acaban todas en los mismos bits. Todas las claves de los pisos de arriba quieren entrar en el mismo conjunto de la primera caché y en unos pocos de la segunda, y se echan unas a otras. Son justo las que habría que tener siempre a mano. Es lo que pasaba con los nodos metidos en orden en <C id="arboles-equilibrados">Árboles que se equilibran</C>.
+
+En `s-arbol` y en Eytzinger las claves que más se piden están seguidas al principio del array, cada línea en un conjunto distinto, mida lo que mida.
+
+Slotin encontró lo mismo en su máquina, y lo arregla sumando 123 claves <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Optimizing the Layout»" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="sin-avx" titulo="Sin las instrucciones de un procesador concreto" tipo="codigo">
+
+`menores` usa una instrucción de AVX-512, y en un ordenador que no la tenga el programa muere. Escríbela de modo que valga para cualquiera y que el compilador pueda usar las instrucciones vectoriales que haya. ¿Qué tienes que evitar dentro del bucle?
+
+<Pista>
+
+No hace falta saber cuáles son menores. Basta con cuántas.
+
+</Pista>
+
+<Solucion>
+
+Hay que evitar salir del bucle antes de tiempo. Si se para en la primera clave que no es menor, el número de vueltas depende de los datos y el compilador no puede hacer varias de una vez. Contándolas todas, sí. Es la que usan los nodos del árbol B+ de este capítulo:
+
+<Codigo ejemplo="arboles-para-la-cache/mas" archivo="arbol-mas.hpp" region="cuantas-menores" />
+
+Con `-O3 -mavx2`, GCC compara de ocho en ocho y al final suma los resultados. Es algo más de trabajo que contar bits, y funciona en cualquier máquina.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cual-para-cada-cosa" titulo="Qué árbol para cada cosa" tipo="diseno">
+
+Elige una estructura de este capítulo o del anterior para cada caso, y di qué te haría cambiar de opinión.
+
+1. Un corrector ortográfico con trescientas mil palabras que se cargan al arrancar.
+2. El índice por fecha de una tabla de pedidos que no cabe en la memoria.
+3. Las reglas de un cortafuegos, que buscan una dirección IP de 32 bits entre un millón, y cambian un par de veces por minuto.
+4. Un `std::map` con cien mil elementos en un programa que guarda iteradores en otros sitios.
+
+<Pista>
+
+Pregunta en cada uno si las claves cambian, dónde están, si hacen falta en orden y quién más sabe sus direcciones.
+
+</Pista>
+
+<Solucion>
+
+1. No cambia nunca, así que sirve cualquiera de las disposiciones sin punteros. Pero las claves son palabras de distinto largo y no caben dieciséis en una línea, y eso les quita casi toda la ventaja. Un árbol radix aprovecha que muchas empiezan igual. Si no hacen falta en orden, una tabla hash.
+2. Un árbol B+ con nodos de una página. Las consultas por fecha son intervalos y las hojas están enlazadas. Si todos los pedidos llegan en orden de fecha, las páginas quedarán a medias, y conviene partir la última de otra manera.
+3. Un ART. La clave tiene cuatro bytes y nunca se miran más de cuatro nodos, y cambiar una regla toca uno o dos. Con cambios tan raros, también se podría reconstruir un árbol sin punteros cada vez.
+4. El `std::map`. Hasta que nadie guarde iteradores no se puede cambiar por un árbol B, por mucho que tarde. Si es lento y se puede tocar el programa, se guardan claves en lugar de iteradores, y entonces sí.
+
+</Solucion>
+</Ejercicio>

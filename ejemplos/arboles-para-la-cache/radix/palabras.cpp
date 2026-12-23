@@ -10,7 +10,7 @@ void dibujar(Enlace& e, const std::string& sangria) {
     constexpr const char* clases[]{"4", "16", "48", "256"};
     Nodo& n = *std::get<std::unique_ptr<Nodo>>(e);
     std::cout << "  (nodo de " << clases[n.hijos.index()] << ")";
-    if (!n.salto.empty()) std::cout << " salta «" << n.salto << '»';
+    if (!n.salto.empty()) std::cout << " salta «" << n.salto << "»";
     std::cout << '\n';
     std::visit([&](auto& h) {
         h.cada_uno([&](std::uint8_t b, Enlace& hijo) {

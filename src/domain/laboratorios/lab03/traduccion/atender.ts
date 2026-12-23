@@ -159,6 +159,12 @@ function fallar(
   };
 }
 
+/** Si las tablas, leídas ahora y sin recordar nada, dejan hacer lo que se acaba de prohibir. */
+function yaLoPermiten(estado: EstadoDeTraduccion, orden: OrdenDeAcceso): boolean {
+  const { final } = recorrer(estado, estado.nucleos[orden.nucleo]?.proceso ?? '', orden.direccion);
+  return final.clase === 'pagina' && permite(final.permisos, orden, reglasDe(estado));
+}
+
 type Fase = TareaDeAcceso['fase'];
 
 /** La primera consulta que tiene este procesador a partir de `fase`: una memoria de cero entradas no existe. */
@@ -223,9 +229,7 @@ function mirarTlb(estado: EstadoDeTraduccion, tarea: TareaDeAcceso, cual: 1 | 2)
   }
   if (!permite(entrada.permisos, orden, reglas)) {
     const nivel = arquitecturaDe(estado).niveles.findIndex(({ pagina }) => pagina === entrada.bits);
-    const { final } = recorrer(estado, nucleo?.proceso ?? '', direccion);
-    const yaSePermite = final.clase === 'pagina' && permite(final.permisos, orden, reglas);
-    return fallar(estado, tarea, { motivo: 'permiso', nivel }, null, yaSePermite);
+    return fallar(estado, tarea, { motivo: 'permiso', nivel }, null, yaLoPermiten(estado, orden));
   }
   if (clase === 'escribir' && !entrada.modificada) {
     return {
@@ -374,8 +378,9 @@ function mirarTabla(estado: EstadoDeTraduccion, tarea: TareaDeAcceso): Paso {
   if (arquitectura.id === 'aarch64' && !lectura.usada) {
     return fallar(contado, trasLeer, { motivo: 'sin-usar', nivel }, leida);
   }
-  if (!permite(permisos, orden, reglas))
-    return fallar(contado, trasLeer, { motivo: 'permiso', nivel }, leida);
+  if (!permite(permisos, orden, reglas)) {
+    return fallar(contado, trasLeer, { motivo: 'permiso', nivel }, leida, yaLoPermiten(estado, orden));
+  }
   const escribe = orden.clase === 'escribir';
   const marcada = marcar(arquitectura, linea, { esPagina: true, escribe });
   const bits = donde?.pagina ?? 12;

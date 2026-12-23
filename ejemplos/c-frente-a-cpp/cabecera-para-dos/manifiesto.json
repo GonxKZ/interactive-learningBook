@@ -1,0 +1,45 @@
+{
+  "id": "c-frente-a-cpp/cabecera-para-dos",
+  "titulo": "Un programa de C++ que usa una biblioteca de C",
+  "archivos": [
+    "marcador.h",
+    "marcador.c",
+    "juego.cpp",
+    "sin-extern.h",
+    "juego-sin.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Con una cabecera que solo piensa en C",
+      "orden": "gcc -std=c23 -Wall -Wextra -c marcador.c && g++ -std=c++23 -Wall -Wextra -c juego-sin.cpp && g++ juego-sin.o marcador.o -o p",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "undefined reference to `sumar_puntos(int)"
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "El nombre que busca uno y el que ofrece el otro",
+      "orden": "gcc -std=c23 -c marcador.c && g++ -std=c++23 -c juego-sin.cpp juego.cpp && for f in marcador juego-sin juego; do printf \"%-12s\" $f.o; nm $f.o | grep sumar_puntos; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "juego.o                      U sumar_puntos"
+        }
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con extern \"C\"",
+      "orden": "gcc -std=c23 -Wall -Wextra -c marcador.c && g++ -std=c++23 -Wall -Wextra -c juego.cpp && g++ juego.o marcador.o -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

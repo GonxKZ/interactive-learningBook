@@ -1,0 +1,48 @@
+{
+  "id": "c-frente-a-cpp/solo-en-c",
+  "titulo": "Cinco cosas de C, compiladas como C++",
+  "archivos": [
+    "restrict.c",
+    "generic.c",
+    "complex.c",
+    "flexible.c",
+    "variable.c",
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "Las cinco, como C",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c restrict.c -c generic.c -c complex.c -c flexible.c -c variable.c && echo \"$c las acepta\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc las acepta\nclang las acepta"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Las cinco, como C++",
+      "orden": "bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "generic      no         extensión"
+        }
+      }
+    },
+    {
+      "id": "con-guiones",
+      "titulo": "restrict con dos guiones delante",
+      "orden": "sed \"s/restrict/__restrict/g\" restrict.c > r.cpp && for c in g++ clang++; do $c -std=c++23 -pedantic-errors -Wall -Wextra -c r.cpp && echo \"$c lo acepta\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++ lo acepta\nclang++ lo acepta"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

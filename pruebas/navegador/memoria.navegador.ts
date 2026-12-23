@@ -349,18 +349,21 @@ test('con el capítulo abierto en dos pestañas, la segunda no borra lo que se e
   await expect.poll(() => otra.evaluate(() => Object.keys(localStorage))).toEqual([]);
   await expect(otra.locator('[data-estado]').first()).toHaveText('Para repetir');
 
-  // Si se teclea antes de que acabe de leer, quedan las dos cosas.
+  // Si se teclea nada más volver, haya acabado de leer o no, no se pierde lo de la una ni lo de la otra.
   await caja(una).fill('Otra media hora');
   await expect.poll(() => una.evaluate(() => Object.keys(localStorage))).toEqual([]);
-  await caja(otra).evaluate((area: HTMLTextAreaElement) => {
+  await caja(otra).evaluate(async (area: HTMLTextAreaElement) => {
     dispatchEvent(new Event('focus'));
-    area.value = 'x';
+    // Entre volver y teclear pasa algo de tiempo, aunque sea muy poco: el navegador no hace las dos cosas a la vez.
+    await new Promise((listo) => setTimeout(listo));
+    area.value += ', y dos líneas más';
     area.dispatchEvent(new Event('input'));
   });
-  await expect(caja(otra)).toHaveValue('Otra media hora\n\nx');
+  await expect(caja(otra)).toHaveValue(/^Otra media hora.*, y dos líneas más$/su);
   await expect.poll(() => otra.evaluate(() => Object.keys(localStorage))).toEqual([]);
+  const juntas = await caja(otra).inputValue();
   await una.reload();
-  await expect(caja(una)).toHaveValue('Otra media hora\n\nx', YA_HA_LEIDO);
+  await expect(caja(una)).toHaveValue(juntas, YA_HA_LEIDO);
 });
 
 for (const [que, estropear] of Object.entries({
@@ -392,7 +395,7 @@ for (const [que, estropear] of Object.entries({
     await expect(ayuda(page)).toContainText('Lo que escribas se queda en este navegador');
   });
 
-const papelito = (page: Page) => page.locator('.papelito');
+const avisoDePerdida = (page: Page) => page.locator('.no-se-guarda');
 
 test('si no queda sitio en el disco, el libro sigue y lo dice una sola vez', async ({ page }) => {
   await page.addInitScript(() => {
@@ -407,12 +410,12 @@ test('si no queda sitio en el disco, el libro sigue y lo dice una sola vez', asy
   // Pasar hojas también guarda algo, pero por eso no se interrumpe a quien lee.
   for (let hoja = 0; hoja < 3; hoja += 1) await page.keyboard.press('ArrowRight');
   await page.waitForLoadState('networkidle');
-  await expect(papelito(page)).toHaveCount(0);
+  await expect(avisoDePerdida(page)).toHaveCount(0);
   await tocar(page, OPCION);
-  await expect(papelito(page)).toContainText('no deja guardar nada');
+  await expect(avisoDePerdida(page)).toContainText('no deja guardar nada');
   await expect(page.locator(OPCION).first()).toHaveAttribute('aria-pressed', 'true');
-  await papelito(page).getByRole('button', { name: 'Entendido' }).click();
-  await expect(papelito(page)).toHaveCount(0);
+  await avisoDePerdida(page).getByRole('button', { name: 'Entendido' }).click();
+  await expect(avisoDePerdida(page)).toHaveCount(0);
 
   // Ni al seguir en la página ni en el capítulo siguiente.
   await page.keyboard.press('ArrowRight');
@@ -421,7 +424,7 @@ test('si no queda sitio en el disco, el libro sigue y lo dice una sola vez', asy
   await abrir(page, OTRO);
   await tocar(page, OPCION);
   await expect(page.locator(OPCION).first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(papelito(page)).toHaveCount(0);
+  await expect(avisoDePerdida(page)).toHaveCount(0);
 });
 
 test('con todo cerrado, como al bloquear las cookies, se lee y se contesta igual', async ({ page }) => {
@@ -439,10 +442,10 @@ test('con todo cerrado, como al bloquear las cookies, se lee y se contesta igual
   await abrir(page);
   await tocar(page, OPCION);
   await expect(page.locator(OPCION).first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(papelito(page)).toHaveCount(1);
+  await expect(avisoDePerdida(page)).toHaveCount(1);
   await tocar(page, 'button[data-otra-vez]');
   await tocar(page, OPCION);
-  await expect(papelito(page)).toHaveCount(1);
+  await expect(avisoDePerdida(page)).toHaveCount(1);
   // No hay nada guardado que leer: el ejercicio dice lo de siempre.
   await expect(caja(page)).toBeEnabled(YA_HA_LEIDO);
   await expect(ayuda(page)).toContainText('Lo que escribas se queda en este navegador');

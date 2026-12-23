@@ -1,0 +1,603 @@
+<Salida ejemplo="del-triangulo-al-pixel/triangulo" paso="ver" />
+
+Los 48 bytes de arriba son un triángulo. Cada fila es un vértice, con tres números para decir dónde está y cuatro bytes para el color. Debajo están los mismos bytes, leídos.
+
+En el primer vértice, la segunda tanda es `00 00 80 3f`. Se guarda al revés, con el byte de menos valor delante, y es un 1 en <C id="coma-flotante">coma flotante</C>. Cambia algún bit y mira cuánto se mueve la punta del triángulo:
+
+<Bytes valor={1} tipo="float32" editable />
+
+En <C id="tres-dimensiones-sin-gpu">Tres dimensiones sin GPU</C> cada píxel de la pantalla lo escribía un bucle hecho a mano. Una tarjeta gráfica hace ese trabajo con circuitos, en unas etapas fijas, y a cambio pide las cosas de una manera concreta. Le das bytes, le dices cómo leerlos, y en dos sitios del camino te deja poner un programa tuyo, que ella ejecuta una vez por vértice o una vez por píxel sin que tú escribas el bucle.
+
+Este capítulo sigue a esos 48 bytes hasta que son píxeles. Cada etapa está hecha también con un programa corriente de C++, que se puede parar y mirar por dentro. Al final los dos caminos se comparan píxel a píxel.
+
+## Un vértice es un paso y unos desplazamientos
+
+<Desarrolla tema="bytes-de-un-vertice" />
+
+El programa que ha escrito los bytes los tenía en esta estructura:
+
+<Codigo ejemplo="del-triangulo-al-pixel/triangulo" archivo="bytes.cpp" region="vertice" />
+
+La tarjeta no sabe nada de `Vertice`. Ve un búfer, que es un trozo de memoria sin tipo. Para sacar la posición del vértice 2 necesita dos números, cuántos bytes hay de un vértice al siguiente y a cuántos del principio de cada uno está la posición. El primero se llama paso, *stride*, y el segundo, desplazamiento, *offset*. A cada dato del vértice se le llama atributo:
+
+<Codigo ejemplo="del-triangulo-al-pixel/triangulo" archivo="bytes.cpp" region="atributo" />
+
+<Codigo ejemplo="del-triangulo-al-pixel/triangulo" archivo="bytes.cpp" region="leer" />
+
+La posición está en el 0 y el color en el 12, y los dos avanzan de 16 en 16. En OpenGL se dice lo mismo con una llamada por atributo, que además lleva el tipo y cuántos números son <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 5, p. 34" />:
+
+<Codigo ejemplo="del-triangulo-al-pixel/cauce" archivo="gpu.cpp" region="atributos" />
+
+El 1 que lleva el color y no lleva la posición pide que los bytes lleguen repartidos entre 0 y 1, de manera que un 255 llega como 1,0. El color cabe así en cuatro bytes, y con decimales ocuparía dieciséis.
+
+### El mismo triángulo en un archivo
+
+Un programa de modelado y un juego no se han visto nunca, y uno tiene que entender los bytes del otro. El formato glTF deja los bytes en un archivo aparte y los describe en otro de texto <F id="15_esp_2021_khronos_gltf_2_0_specification" en="§ 3.6.1 y § 3.6.2" />:
+
+<Codigo ejemplo="del-triangulo-al-pixel/triangulo" archivo="triangulo.gltf" />
+
+Son tres pasos. El búfer dice qué archivo es y cuánto mide. La vista, `bufferView`, marca un trozo y da el paso. Y el `accessor` dice qué hay en cada salto, desde dónde y cuántas veces. El 5126 es un `float` y el 5121, un byte sin signo. Para leerlo se hace la misma multiplicación de antes:
+
+<Codigo ejemplo="del-triangulo-al-pixel/triangulo" archivo="leer.py" region="seguir" />
+
+<Salida ejemplo="del-triangulo-al-pixel/triangulo" paso="gltf" />
+
+La norma obliga a que cada atributo empiece en un múltiplo de cuatro <F id="15_esp_2021_khronos_gltf_2_0_specification" en="§ 3.6.2.4" />. Si el color tuviera solo tres bytes, el cuarto habría que dejarlo vacío.
+
+## Cada etapa deja trabajo para la siguiente
+
+<Desarrolla tema="etapas-del-cauce" />
+
+El camino entero se llama <Define id="cauce-grafico">cauce gráfico</Define>, y es este. Toca una etapa para ver qué le llega y qué deja:
+
+<Lamina id="lam-cauce-grafico" />
+
+Entran tres vértices y salen 48 píxeles. En un juego, un triángulo que se ve de cerca puede dar un millón y otro que está lejos puede no dar ninguno, así que el trabajo de las etapas del principio se cuenta por vértices, el de las del final se cuenta por píxeles, y entre los dos no hay ninguna relación fija.
+
+Un <Define id="sombreador">sombreador</Define> es el programa que se pone en una etapa. Hay que escribir dos como mínimo, el de vértices y el de fragmentos. Un fragmento es lo que hay antes de que haya un píxel. Trae todo lo que hace falta para pintarlo, y todavía puede perder contra otro que esté delante <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 5, p. 27" />.
+
+<Comparativa id="tab-etapas-del-cauce" titulo="Lo que entra, lo que sale y quién manda en cada etapa">
+
+| | Qué le llega | Qué deja | Quién decide lo que hace |
+|---|---|---|---|
+| **Leer vértices** | Direcciones de memoria | Los atributos, ya como números | Una descripción del búfer |
+| **Sombreador de vértices** | Un vértice | Dónde cae, y qué se mezcla después | Un programa tuyo |
+| **Recortar y rasterizar** | Tres vértices | Un fragmento por píxel cubierto | Un circuito |
+| **Sombreador de fragmentos** | Un fragmento | Un color | Un programa tuyo |
+| **Pruebas y mezcla** | Un color y su distancia | Un píxel, o nada | Un circuito con botones |
+
+</Comparativa>
+
+En una tarjeta todo esto pasa a la vez. Mientras se colorea un triángulo, el siguiente se está rasterizando y se leen los vértices de otro. Aun así, el resultado tiene que ser el mismo que si fueran de uno en uno y en el orden en que se pidieron.
+
+## Cuatro números para poder dividir al final
+
+<Desarrolla tema="espacios-de-coordenadas" />
+
+Este es el primero de los dos programas. Se ejecuta tres veces, una por vértice:
+
+<Diseccion id="dis-sombreador-de-vertices" />
+
+La línea que importa multiplica por tres matrices, y cada una cambia el sitio desde el que se mide <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 9, pp. 82-87" />. El triángulo se ha dibujado alrededor de su propio centro. La primera lo gira y lo pone en su sitio del mundo. La segunda mide desde la cámara, que aquí está a dos metros. La tercera lo prepara para la perspectiva.
+
+Una matriz de cuatro por cuatro multiplica así:
+
+<Codigo ejemplo="del-triangulo-al-pixel/cauce" archivo="triangulo.hpp" region="por" />
+
+Cada columna dice a dónde va a parar una cosa. La primera, un paso en la `x`; la segunda, uno en la `y`; la tercera, uno en la `z`, y la cuarta es lo que se suma siempre, porque la `w` del punto vale 1. Mira las tres de este triángulo:
+
+<Codigo ejemplo="del-triangulo-al-pixel/cauce" archivo="triangulo.hpp" region="matrices" />
+
+En `modelo` se ve un giro en la primera y en la tercera columna, y el sitio en la cuarta. En `proyeccion` hay algo raro, un −1 al final de la tercera. Con él, la `w` que sale es la `z` cambiada de signo, o sea, lo lejos que está el punto. La perspectiva consiste en dividir entre esa distancia, y una matriz solo sabe multiplicar y sumar. Lo que hace es dejar el divisor preparado en el cuarto número.
+
+A esas cuatro coordenadas se las llama <Define id="espacio-de-recorte">espacio de recorte</Define>, porque ahí se quita lo que no cabe. Un punto se ve si su `x`, su `y` y su `z` están entre `-w` y `w`. Se compara antes de dividir por la razón que ya tenía Quake, y es que un punto que está detrás de la cámara tiene la `w` negativa, y al dividir entre ella saldría del revés en mitad de la imagen.
+
+Después sí se divide, y lo que cabe queda entre −1 y 1. Falta estirarlo hasta el tamaño de la imagen:
+
+<Codigo ejemplo="del-triangulo-al-pixel/cauce" archivo="etapas.cpp" region="a-la-pantalla" />
+
+<Salida ejemplo="del-triangulo-al-pixel/cauce" paso="etapas" />
+
+Sigue los vértices 1 y 2. En el triángulo estaban a la misma altura, a −0,75. Al girarlo, el 1 ha quedado a 2,22 metros de la cámara y el 2, a 3,78. Tras dividir, uno está en la fila 1,5 y el otro en la 4,19. Esa cuesta es la perspectiva.
+
+Las letras de la imagen dicen qué vértice manda en cada píxel. La `R` es el rojo, la `V` el verde y la `A` el azul.
+
+## Tres cuentas dicen si un píxel está dentro
+
+<Desarrolla tema="funciones-de-arista" />
+
+De un triángulo solo se sabe dónde están las esquinas. Buscar sus píxeles es la <Define id="rasterizacion">rasterización</Define>, y se puede hacer con una cuenta que ya salió para repartir paredes. Dice a qué lado de una recta está un punto:
+
+<Codigo ejemplo="del-triangulo-al-pixel/cauce" archivo="raster.hpp" region="arista" />
+
+Pon una flecha en cada lado, dando la vuelta al triángulo en sentido contrario al de las agujas del reloj. El interior queda a la izquierda de las tres. Si en el centro de un píxel las tres cuentas dan positivo, el píxel es del triángulo. Se llaman funciones de arista:
+
+<Codigo
+  ejemplo="del-triangulo-al-pixel/cauce"
+  archivo="raster.hpp"
+  region="pixel"
+  llamadas={['k * 256 + 128', 'arista(b, c, px, py)', 'double(doble)']}
+>
+  1. El centro de la columna `k`. Las coordenadas son enteros, en 256 partes de píxel, y el centro está en la 128.
+  2. El lado de enfrente del vértice `a`. Cuanto más lejos esté el punto de ese lado, más cerca está de `a`.
+  3. La función de arista de dos vértices con el tercero, que es el doble de la superficie del triángulo.
+</Codigo>
+
+Con esos números se sabe algo más que si está dentro. Cada cuenta es el doble de la superficie del triángulo pequeño que forman el punto y un lado. Los tres pequeños llenan el grande, así que al dividir entre él salen tres pesos que suman 1. Son las <Define id="coordenadas-baricentricas">coordenadas baricéntricas</Define>, y dicen cuánto cuenta cada vértice en ese punto. Sirven para mezclar el color, la profundidad, la posición en una textura o lo que lleven los vértices:
+
+<Lamina id="lam-triangulo-rasterizado" />
+
+Falta la perspectiva. En la pantalla, lo que cambia a ritmo constante es 1/z y lo que se haya partido por z, igual que pasaba en una pared de Quake. Cada peso se divide entre la `w` de su vértice, y luego se arregla para que vuelvan a sumar 1:
+
+<Codigo ejemplo="del-triangulo-al-pixel/cauce" archivo="etapas.cpp" region="mezclar" />
+
+<Instrumento id="ins-rasterizador" />
+
+### Una fila entera sin multiplicar
+
+Al pasar al píxel de al lado, cada cuenta cambia siempre lo mismo, porque es la ecuación de una recta, así que en lugar de multiplicar otra vez basta con sumar. Y como lo de un píxel no depende de lo que haya salido en otro, se pueden hacer muchos a la vez. Este bucle cuenta los píxeles de una fila que están dentro:
+
+<RayosX id="rx-funcion-de-arista" />
+
+En la columna de AVX2 las instrucciones son casi las mismas y cada una trabaja con ocho píxeles. Un circuito hecho solo para esto lleva la idea mucho más lejos, y además descarta de golpe los bloques de píxeles que caen enteros al otro lado de una arista.
+
+## El píxel del borde es de uno solo
+
+<Desarrolla tema="regla-de-relleno" />
+
+Las superficies se hacen con triángulos pegados. Dos vecinos comparten un lado, y habrá píxeles con el centro justo encima, en los que la cuenta da 0. ¿Son de los dos, o de ninguno?
+
+Este programa rellena un rectángulo hecho con dos triángulos, y pone en cada píxel las veces que se ha pintado:
+
+<Salida ejemplo="del-triangulo-al-pixel/cauce" paso="juntos" />
+
+Si se aceptan los ceros, la diagonal se pinta dos veces. Con colores opacos no pasa nada, pero en un cristal el color se mezcla dos veces y aparece una raya más oscura que cruza la ventana de esquina a esquina. Si no se aceptan, la diagonal queda sin pintar y por la rendija se ve lo que haya detrás.
+
+Hace falta una regla que se lo dé a uno. Abrash usaba la más corriente. Son del triángulo los puntos que caen en sus lados de la izquierda y en los horizontales de arriba <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 38, «How Do You Fit Polygons Together?»" />. El lado que comparten dos triángulos está a la derecha de uno y a la izquierda del otro, así que nunca es de los dos:
+
+<Codigo ejemplo="del-triangulo-al-pixel/cauce" archivo="raster.hpp" region="regla" />
+
+En las últimas filas de la salida hay 20 000 triángulos pegados al azar. Con la regla no queda ningún hueco, y no hay nada repetido.
+
+Todo se apoya en que el 0 sea un 0. Los dos vecinos hacen la cuenta con el lado al revés, y con enteros sale justo el mismo número con el signo cambiado. Con decimales redondeados podría dar un poco más de cero en los dos, o un poco menos, y por eso los vértices se llevan antes a una rejilla de enteros más fina que la de los píxeles, que aquí los parte en 256.
+
+Ya se puede comparar. Este es el mismo triángulo, dibujado con nuestro programa y con OpenGL:
+
+<Salida ejemplo="del-triangulo-al-pixel/cauce" paso="gpu" />
+
+<Epi c="observacion">Aquí no hay una tarjeta. OpenGL lo ejecuta la GPU por software de la biblioteca Mesa, que pasa por las mismas etapas. En una de verdad los píxeles de los bordes podrían ser otros si redondea los vértices de otra manera.</Epi>
+
+## La profundidad gasta casi todos sus números cerca del ojo
+
+<Desarrolla tema="profundidad-en-la-gpu" />
+
+Los triángulos llegan en cualquier orden. Para que se vea el que está delante, la tarjeta lleva un <T id="bufer-de-profundidad">búfer de profundidad</T>, con una distancia por píxel. Un fragmento que está más lejos que lo guardado se tira. Si está más cerca, se escribe su color y su distancia.
+
+Lo más corriente es guardarla en 24 bits, que son 16,8 millones de números. La cámara tiene un plano cercano y otro lejano, y hay que repartir los números entre los dos.
+
+<Predice
+  id="el-primer-metro"
+  pregunta="El plano cercano está a 10 centímetros y el lejano, a un kilómetro. ¿Qué parte de los números se gasta en el primer metro?"
+  ejemplo="del-triangulo-al-pixel/profundidad"
+  paso="precision"
+>
+  <Opcion>Una milésima, porque es la milésima parte de un kilómetro</Opcion>
+  <Opcion>Una cuarta parte, más o menos</Opcion>
+  <Opcion correcta>Nueve de cada diez</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="del-triangulo-al-pixel/profundidad" paso="precision" />
+
+Para lo que hay entre 10 metros y un kilómetro queda uno de cada cien. A 900 metros, dos cosas que estén a menos de medio metro una de otra pueden tener el mismo número.
+
+  </Respuesta>
+</Predice>
+
+Lo que se guarda no es la distancia. Es algo que cambia con 1/z, porque eso es lo que se puede mezclar en línea recta por la pantalla <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 22, pp. 176 y 177" />:
+
+<Ecuacion id="ec-profundidad-guardada" />
+
+Sube el plano cercano de 0,1 a 1 y luego lleva `z` hasta 100. El plano que cambia las cosas es el cercano, porque del lejano solo entra 1/1000 o 1/10 000, y los dos son casi cero al lado de 1/0,1. Con el cercano a un metro se distingue diez veces mejor, y a cambio se corta lo que esté a menos de un metro del ojo.
+
+Este es un cartel puesto dos centímetros por delante de una pared. Donde gana el cartel hay un `#`:
+
+<Salida ejemplo="del-triangulo-al-pixel/profundidad" paso="pelea" />
+
+A 50 metros se ve entero. A 200 empieza a tener agujeros, y a 800 manda casi siempre la pared, porque en caso de empate se queda lo que estaba. Al mover la cámara los agujeros cambian de sitio y el cartel parpadea. Se llama *z-fighting*, la pelea por la z. Se arregla separando las dos cosas, alejando el plano cercano o usando más bits.
+
+<Instrumento id="ins-precision-de-profundidad" />
+
+### Preguntar antes de colorear
+
+La comparación va al final del cauce, detrás del sombreador de fragmentos. Colorear es caro, y hacerlo para algo que se va a tirar no tiene sentido. Las tarjetas adelantan la prueba siempre que pueden <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 22, p. 174" />.
+
+<Predice
+  id="diez-paredes"
+  pregunta="Hay diez paredes opacas, una detrás de otra, y cada una tapa la pantalla entera. Se dibujan de cerca a lejos. ¿Cuántas veces se ejecuta el sombreador en cada píxel?"
+  ejemplo="del-triangulo-al-pixel/profundidad"
+  paso="antes"
+>
+  <Opcion>Diez, porque todas las paredes pasan por él</Opcion>
+  <Opcion correcta>Una</Opcion>
+  <Opcion>Cinco de media, según la pared</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="del-triangulo-al-pixel/profundidad" paso="antes" />
+
+La pantalla tiene 65 536 píxeles. De cerca a lejos, la primera pared se lleva todos y las otras nueve se quedan en la prueba. De lejos a cerca cada una gana a la anterior, y se colorea todo.
+
+  </Respuesta>
+</Predice>
+
+Las dos últimas cuentas son del mismo dibujo con una línea más en el sombreador:
+
+<Codigo ejemplo="del-triangulo-al-pixel/profundidad" archivo="antes.cpp" region="escribe" />
+
+Escribe la misma profundidad que ya había, y la imagen no cambia en nada. Pero ahora el programa puede decidirla, y hasta que no acabe no se sabe qué comparar. Se pierde la ventaja entera por una línea que no hace nada.
+
+## La mitad de un objeto cerrado está de espaldas
+
+<Desarrolla tema="caras-traseras" />
+
+De una pelota no se ve nunca la parte de atrás. Sus triángulos se dibujan igual, y como luego los tapan los de delante, lo mejor es tirarlos en cuanto se sepa que están de espaldas, antes de buscar un solo píxel.
+
+Para saber cuáles son, el orden de los vértices tiene que significar algo. El convenio más usado es escribirlos en sentido contrario al de las agujas del reloj, mirando el triángulo desde fuera del objeto. Cuando se ve por detrás, en la pantalla quedan al revés <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 25, pp. 196 y 197" />. Es como leer un rótulo pegado por el otro lado de un escaparate. Y la cuenta que lo dice ya está hecha, porque es el signo de la superficie:
+
+<Codigo ejemplo="del-triangulo-al-pixel/cauce" archivo="caras.cpp" region="cual" />
+
+<Predice
+  id="el-rosco"
+  pregunta="Un rosco se mira de lado, y la parte de delante tapa un trozo de la de atrás. De todos los píxeles que dan sus triángulos, ¿cuántos son de caras que están de espaldas?"
+  ejemplo="del-triangulo-al-pixel/cauce"
+  paso="caras"
+>
+  <Opcion>Menos de la mitad, porque hay más triángulos de cara</Opcion>
+  <Opcion correcta>La mitad justa</Opcion>
+  <Opcion>Depende de desde dónde se mire</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="del-triangulo-al-pixel/cauce" paso="caras" />
+
+Los números de la imagen son las capas que hay en cada sitio, y siempre son pares. Si una línea recta entra en un objeto cerrado, tiene que salir. Entra por una cara que la mira y sale por otra que le da la espalda, y si vuelve a entrar vuelve a salir.
+
+Los triángulos de cara son 4204 de 9216, menos de la mitad, y dan los mismos píxeles porque cada uno sale, de media, un poco más grande.
+
+  </Respuesta>
+</Predice>
+
+A tirarlos se le llama <Define id="descarte-de-caras-traseras">descarte de caras traseras</Define>. En OpenGL viene apagado, y se enciende con una llamada. Quita la mitad de los fragmentos, y eso no quiere decir que el sombreador de fragmentos trabaje la mitad. Si las caras de delante se hubieran dibujado antes, la prueba de profundidad ya habría parado a muchas de las otras <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 25, p. 198" />. Lo que se ahorra siempre es buscar los píxeles.
+
+Con una hoja de papel, o con un objeto de cristal, hay que dejarlo apagado.
+
+## Medio píxel tapado se guarda como un cuarto número
+
+<Desarrolla tema="canal-alfa-y-porter-duff" />
+
+En 1984, Thomas Porter y Tom Duff trabajaban en el grupo de gráficos de Lucasfilm. Hacían cada imagen por partes, con un programa para cada una, y luego había que juntarlas sin que se notaran los bordes. Un píxel del borde está tapado a medias, y con un color no se puede decir. Le añadieron un cuarto número con la parte del píxel que tapa la figura, de 0 a 1. Es el <Define id="canal-alfa">canal alfa</Define> <F id="15_pap_1984_porter_duff_compositing_digital_images" en="§ 2, p. 254" />.
+
+Poner una figura encima de un fondo es quedarse con su color en la parte que tapa y con el del fondo en la que deja libre:
+
+<Codigo ejemplo="del-triangulo-al-pixel/alfa" archivo="borde.cpp" region="pixel" />
+
+Las dos funciones hacen lo mismo con dos maneras de guardar el color. En la primera, medio píxel de rojo es (1, 0, 0, 0,5). En la segunda el color va ya multiplicado, y es (0,5, 0, 0, 0,5). A esto se le llama <Define id="alfa-premultiplicado">alfa premultiplicado</Define>, y es lo que propusieron Porter y Duff para ahorrarse tres productos en cada mezcla.
+
+Hay una razón mejor. Una fila de seis píxeles cruza el borde de una figura roja, tres dentro y tres fuera. Se reduce a la mitad, haciendo la media de cada pareja, y se pone sobre un fondo blanco:
+
+<Salida ejemplo="del-triangulo-al-pixel/alfa" paso="borde" />
+
+El de en medio debería ser rosa, y con el color directo sale (191, 128, 128), más oscuro. El píxel de fuera estaba vacío y tenía guardado un negro que nadie veía, pero al hacer la media de los colores por un lado y la de los alfas por otro, ese negro ha entrado en la cuenta como si se viera. Premultiplicado, un píxel vacío es (0, 0, 0, 0) y no pone nada. De ahí sale el cerco oscuro que se ve alrededor de muchas figuras recortadas, porque reducir, ampliar y girar una imagen son medias de píxeles vecinos.
+
+### Dos números bastan para cualquier mezcla
+
+Dentro de un píxel, dos figuras dejan cuatro zonas. Hay una sin nada, otra solo con A, otra solo con B y otra con las dos. En la primera no hay nada que decidir. En las dos siguientes se deja la figura o se quita, y en la última puede quedar A, B o nada, así que salen doce combinaciones. Todas se escriben con dos números, qué parte de A sobrevive y qué parte de B:
+
+<Codigo ejemplo="del-triangulo-al-pixel/alfa" archivo="doce.py" region="doce" />
+
+<Salida ejemplo="del-triangulo-al-pixel/alfa" paso="doce" />
+
+«A sobre B» es la de siempre. «A dentro de B» recorta una figura con la forma de otra, y «A fuera de B» le hace un agujero con esa forma. El artículo las pone en una tabla con esos dos números <F id="15_pap_1984_porter_duff_compositing_digital_images" en="§ 4.2 y § 4.3, pp. 255 y 256" />. La etapa de mezcla de una tarjeta tiene dos botones que son justo esos. Se ponen con `glBlendFunc`, y para «A sobre B» con el color premultiplicado son `GL_ONE` y `GL_ONE_MINUS_SRC_ALPHA` <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 24, pp. 191 y 192" />.
+
+<Instrumento id="ins-composicion-porter-duff" />
+
+## Los cristales se pintan los últimos y en orden
+
+<Desarrolla tema="orden-de-las-transparencias" />
+
+Con objetos opacos el orden daba igual, porque la profundidad deja siempre el mismo. Con un cristal rojo y otro azul que dejan pasar la misma luz ya no da igual:
+
+<Salida ejemplo="del-triangulo-al-pixel/alfa" paso="cristales" />
+
+El cristal que se mezcla el último es el que más se nota, y tiene que ser el de delante. La tercera línea es peor. Se ha pintado antes el rojo, que está delante, y se ha apuntado su profundidad. Cuando llega el azul pierde la comparación y se tira. Debería verse a través del rojo y no está.
+
+De ahí sale el orden de siempre <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 24, p. 194" />:
+
+1. Se dibujan los objetos opacos, mejor de cerca a lejos.
+2. Se deja de escribir en el búfer de profundidad. Se sigue comparando, porque una pared sí tapa a un cristal.
+3. Se dibujan los transparentes de lejos a cerca.
+
+Se ordenan objetos enteros, y a veces no hay ningún orden bueno. Los dos cristales de las últimas líneas se cruzan, y como a la izquierda está delante el rojo y a la derecha el azul, da lo mismo cuál se pinte primero, porque en una mitad de la pantalla quedará delante el que no es. Habría que partirlos, como hacía el árbol de DOOM con las paredes, o guardar los fragmentos de cada píxel y ordenarlos después. Para una hoja con agujeros hay otra salida, que es no mezclar. El sombreador mira el alfa, y si es bajo tira el fragmento con `discard`.
+
+## Los botones se cambiaron por programas
+
+<Desarrolla tema="de-la-funcion-fija-a-los-sombreadores" />
+
+Las primeras tarjetas no tenían sombreadores. OpenGL traía una fórmula para la luz y otra para la niebla, y el programa ponía los números. Era fácil de usar, y lo que no estuviera previsto no se podía hacer. De Vries lo cuenta como un modo que se quedó antiguo, y que desde la versión 3.2 se animó a dejar <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 2, p. 10" />.
+
+En lugar de añadir botones, las tarjetas dejaron poner programas. Este es el de fragmentos del triángulo, entero:
+
+```glsl
+in vec4 tinte;
+out vec4 pixel;
+void main() { pixel = tinte; }
+```
+
+`tinte` es lo que el sombreador de vértices dejó con ese nombre, ya mezclado. El programa no dice en ninguna parte qué píxel es ni cuántos hay. Tampoco puede preguntar qué ha salido en el de al lado, porque quizá se esté calculando en ese momento, o no haya empezado. Gracias a que nadie puede hacer esa pregunta, la tarjeta reparte los fragmentos entre todos los procesadores que tenga y los ejecuta en el orden que le venga bien, sin que ninguno espere el resultado de otro.
+
+Durante unos años los circuitos que ejecutaban el programa de vértices y los del programa de fragmentos fueron distintos. Había tantos de unos y tantos de otros. Con un objeto de muchos triángulos pequeños faltaban de los primeros y sobraban de los segundos, y con una pared enorme, al revés. En noviembre de 2006 salió la G80 de NVIDIA, con un solo tipo de procesador para todo. NVIDIA dice que fue la primera GPU que lo hizo <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="p. 4" />. Un procesador que igual le da un vértice que un píxel sirve también para otras cosas, y de eso trata <C id="de-dibujar-a-calcular">De dibujar a calcular</C>.
+
+## Unos pocos huesos mueven miles de vértices
+
+<Desarrolla tema="animacion-esqueletica" />
+
+El sombreador de vértices puede hacer más que colocar el objeto. Puede doblarlo. Un personaje lleva dentro un esqueleto de unas decenas de huesos, y cada hueso es una matriz. En la <Define id="animacion-esqueletica">animación esquelética</Define>, cada vértice dice a qué huesos sigue y cuánto a cada uno:
+
+<Codigo ejemplo="del-triangulo-al-pixel/esqueleto" archivo="brazo.cpp" region="mezclar" />
+
+En un archivo glTF son dos atributos más, con cuatro huesos y cuatro pesos por vértice. Los pesos tienen que sumar 1 <F id="15_esp_2021_khronos_gltf_2_0_specification" en="§ 3.7.3.3" />. En medio del brazo un vértice sigue a un solo hueso. Cerca del codo se reparte entre los dos, para que la piel no se rompa:
+
+<Codigo ejemplo="del-triangulo-al-pixel/esqueleto" archivo="brazo.cpp" region="pesos" />
+
+Un hueso gira alrededor de su articulación, y el vértice está medido desde el centro del personaje. Hay que restarle antes el sitio del codo, girar, y volver a sumarlo:
+
+<Codigo ejemplo="del-triangulo-al-pixel/esqueleto" archivo="brazo.cpp" region="hueso" />
+
+La primera de esas operaciones no cambia nunca, porque depende de dónde estaba el hueso cuando se le pegó la piel. Se guarda como una matriz por hueso, la inversa de la de ligadura, y en glTF están todas en `inverseBindMatrices` <F id="15_esp_2021_khronos_gltf_2_0_specification" en="§ 3.7.3.1" />.
+
+Ahora se retuerce el antebrazo, como al girar una llave:
+
+<Salida ejemplo="del-triangulo-al-pixel/esqueleto" paso="retorcer" />
+
+Un vértice del codo sigue a los dos huesos a partes iguales. Uno lo deja donde estaba y el otro lo lleva al lado opuesto del brazo. La media de los dos sitios está en el centro, y todos los vértices del codo acaban en un punto. Pasa lo mismo, con menos fuerza, en cualquier giro. Al doblar el brazo, el pico del codo se queda corto:
+
+<Salida ejemplo="del-triangulo-al-pixel/esqueleto" paso="doblar" />
+
+A esta manera de mezclar se le llama lineal. Es la que trae glTF, porque son cuatro productos y una suma y cabe en cualquier sombreador de vértices. El defecto se disimula repartiendo el giro. Si los 180 grados se hacen entre dos articulaciones, en cada una son 90, y el brazo se queda en 0,71 de su grosor en lugar de en nada.
+
+<Instrumento id="ins-esqueleto-y-pesos" />
+
+## Un `if` lo pagan todos los del grupo
+
+<Desarrolla tema="ramificar-en-la-gpu" />
+
+En un sombreador se puede escribir un `if`. En una CPU, si la condición es falsa, lo de dentro no se ejecuta. En una tarjeta los fragmentos van en grupos, y los del mismo grupo comparten el circuito que lee las instrucciones:
+
+<Secuencia id="sec-un-if-para-cuatro" />
+
+Si todos los del grupo van por la misma rama, la otra no cuesta nada. En cuanto uno se separa hay que leer las instrucciones de las dos, primero unas y después otras, y mientras se ejecuta la rama de unos los demás esperan sin hacer nada. En las tarjetas de NVIDIA el grupo es de 32 <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="p. 7" />.
+
+<Predice
+  id="un-decimo-al-azar"
+  pregunta="Una rama tiene 100 instrucciones y la otra, 10. Uno de cada diez fragmentos va por la cara, y están repartidos al azar por la pantalla. ¿Cuánto se trabaja, comparado con hacer las dos ramas en todos?"
+  ejemplo="del-triangulo-al-pixel/ramas"
+  paso="ejecutar"
+>
+  <Opcion>Un 17 %, que es lo que suman sus instrucciones</Opcion>
+  <Opcion>La mitad, más o menos</Opcion>
+  <Opcion correcta>Casi lo mismo, un 97 %</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="del-triangulo-al-pixel/ramas" paso="ejecutar" />
+
+Para que un grupo se libre de la rama cara, sus 32 fragmentos tienen que ir todos por la barata. Con uno de cada diez al azar eso pasa en tres grupos de cada cien. Los mismos fragmentos juntos en una mancha solo estropean los grupos del borde.
+
+  </Respuesta>
+</Predice>
+
+En 2005, Mark Harris e Ian Buck repasaron lo que se puede hacer <F id="15_lib_2005_nvidia_gpugems2_ch34_gpu_flow_control_idioms" en="§ 34.2" />:
+
+- Hacer las dos cosas y quedarse con una. Se llama predicación, y con dos o cuatro instrucciones es lo más rápido.
+- Decidir antes. Si lo que distingue a los fragmentos se sabe al dibujar, se hacen dos dibujos con dos programas sin `if`. En una rejilla, uno para el interior y otro para el borde.
+- Que lo decida la profundidad. Una primera pasada escribe una distancia de 0 donde no hay nada que hacer. En la siguiente, la prueba adelantada tira esos fragmentos y el programa ni empieza. También va por bloques, así que tampoco sirve si están salteados.
+- Contar los que quedan. Una <T id="consulta-de-oclusion" adelanto="una pregunta a la tarjeta, cuántos píxeles de este dibujo han pasado la prueba de profundidad">consulta de oclusión</T> dice cuántos fragmentos han pasado. Con ella la CPU sabe si hay que dar otra vuelta a un cálculo que se repite hasta que todos acaben.
+
+Por qué los grupos son así, y qué hace la tarjeta con los que esperan, está en <C id="simt">SIMT</C>.
+
+## Dibujar en una imagen que luego se va a leer
+
+<Desarrolla tema="dibujar-en-una-textura" />
+
+El resultado no tiene que ir a la ventana. Se puede dibujar en una textura, y las texturas se pueden leer en el dibujo siguiente. Hay que juntar las imágenes en las que se va a escribir, una para el color y quizá otra para la profundidad. A ese juego de imágenes se le llama *framebuffer*. La ventana trae uno, y se pueden crear más <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 26, pp. 200 y 201" />.
+
+Así se salta la prohibición de mirar al vecino, porque un fragmento no puede ver lo que se está calculando a su lado, pero sí todo lo que se calculó en la pasada anterior, que ya está quieto en una textura. Para desenfocar una imagen se dibuja la escena en una textura y luego un triángulo que tapa toda la pantalla, con un sombreador que lee varios téxeles alrededor del suyo y hace la media.
+
+Con eso se hace casi todo lo que se le añade a una imagen al final, como el brillo de las luces o el tono de los colores. Las sombras salen también de ahí. Se dibuja la escena desde la lámpara, se guarda solo la profundidad, y al dibujarla desde la cámara se mira si había algo delante. Un fotograma puede tener decenas de pasadas que escriben imágenes para otras, y ordenarlas es el trabajo de <C id="grafo-del-fotograma">El grafo del fotograma</C>.
+
+Leer y escribir la misma textura en un mismo dibujo no vale, porque no se sabe si un fragmento verá lo de antes o lo de después. Se usan dos, y se cambian en cada pasada.
+
+## Un millón de números en diez dibujos
+
+<Desarrolla tema="calcular-con-el-cauce" />
+
+Una textura es una tabla de números. Un sombreador de fragmentos es una función que se aplica a muchos sitios a la vez. En 2004 un Pentium 4 a 3 GHz hacía, en teoría, unos seis mil millones de multiplicaciones por segundo, y una GeForce FX 5900 Ultra pasaba de veinte mil millones <F id="15_lib_2004_nvidia_gpugems1_ch37_toolkit_computation_gpus" en="§ 37.1" />. Había quien quería usarla para calcular, y la única manera de hablar con ella era dibujar.
+
+Ian Buck y Tim Purcell explicaron cómo buscar el mayor de una tabla <F id="15_lib_2004_nvidia_gpugems1_ch37_toolkit_computation_gpus" en="§ 37.2" />. Los datos van en una textura cuadrada. Se dibuja otra con la mitad de lado, y cada fragmento lee cuatro casillas y se queda con la mayor:
+
+<Codigo ejemplo="del-triangulo-al-pixel/reduccion" archivo="maximo.cpp" region="el-mayor" />
+
+Se repite hasta que queda un solo píxel:
+
+<Codigo ejemplo="del-triangulo-al-pixel/reduccion" archivo="maximo.cpp" region="pasadas" />
+
+<Salida ejemplo="del-triangulo-al-pixel/reduccion" paso="ejecutar" />
+
+Con 1024 de lado hacen falta diez pasadas, porque cada una lo parte por la mitad. Un bucle corriente mira los números de uno en uno. En la primera pasada hay más de un cuarto de millón de fragmentos que no dependen unos de otros, así que pueden ir todos a la vez.
+
+Era una manera incómoda de trabajar. El problema había que contarlo con triángulos, coordenadas y texturas. Un fragmento solo podía escribir en su propio sitio, así que nada de repartir resultados por la memoria. Y al acabar había que traer la respuesta a la CPU, por un camino que entonces era lento <F id="15_lib_2004_nvidia_gpugems1_ch37_toolkit_computation_gpus" en="§ 37.4" />. NVIDIA cuenta estas mismas quejas para explicar por qué hizo CUDA <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="p. 3" />. El mismo cálculo, sin disfraces, está en <C id="reduccion">Sumar un vector entre miles de hilos</C>.
+
+## La etapa lenta se encuentra cambiando la carga
+
+<Desarrolla tema="encontrar-el-cuello-de-botella" />
+
+Un fotograma tarda 19 milisegundos y se quieren 16. Lo primero que se le ocurre a cualquiera es quitar triángulos.
+
+Este programa tiene un fotograma de mentira, con precios inventados. Son estos:
+
+<Codigo ejemplo="del-triangulo-al-pixel/cuello" archivo="cuello.cpp" region="tarda" />
+
+<Predice
+  id="menos-triangulos"
+  pregunta="Se deja la escena en la mitad de triángulos. De los 19 milisegundos, ¿en cuántos se queda?"
+  ejemplo="del-triangulo-al-pixel/cuello"
+  paso="ejecutar"
+>
+  <Opcion>En 9,5</Opcion>
+  <Opcion>En 14, porque los píxeles siguen siendo los mismos</Opcion>
+  <Opcion correcta>En 19</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="del-triangulo-al-pixel/cuello" paso="ejecutar" />
+
+Las etapas trabajan a la vez, y el fotograma tarda lo que la más lenta, que aquí es la de colorear. Con menos triángulos, la de los vértices acaba antes y espera más rato.
+
+  </Respuesta>
+</Predice>
+
+En un fotograma de verdad no se sabe cuál es la lenta. Cem Cebenoyan, de NVIDIA, propuso averiguarlo así. Se cambia la carga de una etapa y se mira si cambia el tiempo. Si cambia, la limita ella. Si no cambia nada, se prueba con otra, empezando por el final del cauce <F id="15_lib_2004_nvidia_gpugems1_ch28_graphics_pipeline_performance" en="§ 28.1.2 y § 28.2" />:
+
+1. Menos bits por color o por profundidad. Si va más rápido, el límite es la memoria de la imagen.
+2. Texturas mucho más pequeñas. Si va más rápido, es leer texturas.
+3. Menos resolución. Si va más rápido y no era ninguna de las anteriores, es el sombreador de fragmentos.
+4. Un sombreador de vértices más corto, y después vértices con menos bytes.
+5. Si nada ha cambiado el tiempo, el límite está en la CPU.
+
+El programa hace algo parecido. En la primera tanda, el tiempo solo baja al tocar los fragmentos. Se acorta su sombreador hasta 100 pasos y en la segunda tanda ya no sirve de nada acortarlo más, porque ahora el fotograma espera a que la CPU acabe de hacer sus llamadas. Después de cada arreglo hay que volver a medir, porque la etapa lenta es otra.
+
+El modelo tiene un truco. En una tarjeta moderna los vértices y los fragmentos usan los mismos procesadores, y quitar trabajo de un lado deja sitio al otro. Dentro de un fotograma además no hay un solo límite. El cielo se atasca en los píxeles, y una multitud a lo lejos, en los vértices. Se mide pasada a pasada.
+
+Casi todo lo de este capítulo se puede leer en <Hito id="ms-2020-nbody-gpugems-learnopengl-rtweekend">libros que están enteros en la web</Hito>. *GPU Gems* reunió, desde 2004, las recetas de quienes hacían los juegos y las tarjetas, y *Learn OpenGL* empieza por un triángulo como este y llega hasta un juego pequeño. Los dos se quedan en OpenGL y en sus parientes, que esconden cuándo se mueve la memoria y quién espera a quién. De eso se encarga otra clase de interfaz, y sale en <C id="grafo-del-fotograma">El grafo del fotograma</C>.
+
+De 48 bytes a 48 píxeles se han usado cuatro circuitos y dos programas, y el de fragmentos se ha limitado a copiar el color que le llegaba. Decidir de qué color es un píxel según la luz que le da es lo que falta, y es para lo que se inventaron los sombreadores. Está en <C id="luz-y-materiales">Luz creíble</C>. Cómo conseguir que a todo esto le lleguen menos triángulos es el asunto de <C id="dibujar-menos">Dibujar menos</C>.
+
+## Ejercicios
+
+<Ejercicio id="cuatro-pixeles" titulo="Cuatro píxeles a mano" tipo="lapiz">
+
+Un triángulo tiene los vértices A en (1, 1), rojo, B en (9, 1), verde, y C en (1, 9), azul, con la `y` hacia arriba. Escribe sus tres funciones de arista. Di cuáles de estos centros de píxel son suyos: (3,5, 3,5), (5,5, 4,5), (7,5, 5,5) y (0,5, 2,5). En el primero, calcula cuánto le toca de cada color, si los tres vértices están igual de lejos.
+
+<Pista>
+
+Empieza por A y B, que están a la misma altura. La función se queda en 8 (y − 1).
+
+</Pista>
+
+<Pista>
+
+Uno de los cuatro cae justo encima de un lado. Mira si ese lado está a la izquierda o a la derecha del triángulo.
+
+</Pista>
+
+<Solucion>
+
+De A a B sale 8 (y − 1). De B a C, 80 − 8x − 8y. De C a A, 8 (x − 1).
+
+| Punto | De A a B | De B a C | De C a A | |
+|---|---|---|---|---|
+| (3,5, 3,5) | 20 | 24 | 20 | Dentro |
+| (5,5, 4,5) | 28 | 0 | 36 | En el lado de B a C |
+| (7,5, 5,5) | 36 | −24 | 52 | Fuera |
+| (0,5, 2,5) | 12 | 56 | −4 | Fuera |
+
+El segundo está encima de un lado que queda a la derecha del triángulo, y con la regla no es suyo. Si hay otro triángulo pegado, con el tercer vértice en (9, 9), para él es un lado de la izquierda y se lo queda.
+
+En el primero, las tres suman 64, que es el doble de la superficie. El peso de A sale del lado de enfrente, el de B a C, y es 24/64 = 0,375. Los de B y C son 20/64 = 0,3125. Le toca un 37,5 % de rojo y un 31,25 % de verde y de azul. Como están igual de lejos no hay nada que corregir.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="estropear-un-cristal" titulo="Dos cristales mal puestos" tipo="instrumento">
+
+En el instrumento de Porter y Duff, pon dos figuras que tapen un 60 %, una roja y otra azul, sobre un fondo blanco. Consigue que se vea delante la que has decidido que está detrás. Después déjalo bien de dos maneras, cambiando el orden y cambiando el operador. ¿Qué pasa si las dos tapan del todo? ¿Y si tapan muy poco?
+
+<Pista>
+
+«A sobre B» y «B sobre A» son dos operadores distintos. Cambiar el orden de los dibujos y cambiar uno por otro es lo mismo.
+
+</Pista>
+
+<Solucion>
+
+Con la roja delante tiene que salir (194, 41, 102). Si se mezcla antes que la azul sale (102, 41, 194), con el rojo y el azul cambiados. Se arregla dibujando la azul primero, o dejando el orden como estaba y usando «B sobre A».
+
+Si tapan del todo, un orden da rojo y el otro da azul, y la diferencia es la mayor posible. Con un 5 % casi no se distinguen. El verde sale igual en los dos, porque a ese canal los dos cristales le quitan lo mismo. Por eso el humo muy fino se puede dibujar sin ordenar y nadie lo nota.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sobre-con-bytes" titulo="La mezcla con enteros de 8 bits" tipo="codigo">
+
+Escribe en C la operación «sobre» con colores premultiplicados de cuatro bytes. No uses decimales. El producto de dos bytes que valen de 0 a 1 hay que dividirlo entre 255 y redondearlo al más cercano. Comprueba los 65 536 productos posibles, y que poner blanco sobre blanco siga dando blanco.
+
+<Pista>
+
+Dividir entre 256 es correr ocho lugares, y no es lo mismo que dividir entre 255. Prueba a sumar una corrección antes.
+
+</Pista>
+
+<Pista>
+
+Con `t = a * b + 128`, lo que falta para pasar de 256 a 255 es sumarle a `t` lo que vale `t / 256`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="del-triangulo-al-pixel/alfa" archivo="octetos.c" region="por" />
+
+<Codigo ejemplo="del-triangulo-al-pixel/alfa" archivo="octetos.c" region="sobre" />
+
+<Salida ejemplo="del-triangulo-al-pixel/alfa" paso="octetos" />
+
+Con `a * b >> 8` fallan más de dos tercios, y entre ellos el peor, porque 255 por 255 da 254. Al ponerle encima un cristal del todo transparente, el blanco se oscurecería un poco, y con cien cristales se vería. La suma del final cabe siempre en ocho bits, porque el color no puede ser mayor que su alfa.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cien-mil-particulas" titulo="El vértice de cien mil partículas" tipo="diseno">
+
+Hay que dibujar cien mil chispas que se mueven en cada imagen, a 60 por segundo. Cada una es un cuadrado que mira siempre a la cámara, con un color, un tamaño y una transparencia. La CPU las mueve y sube los datos en cada fotograma. Decide qué atributos lleva cada una, con qué tipos y con qué paso. Calcula cuántos bytes por segundo se suben, y compáralo con lo primero que se le ocurriría a cualquiera.
+
+<Pista>
+
+Un cuadrado tiene cuatro esquinas. ¿Qué tienen en común y qué puede calcular cada una por su cuenta?
+
+</Pista>
+
+<Pista>
+
+Mira cuántos valores distintos de tamaño, de color y de posición se llegan a distinguir en la pantalla.
+
+</Pista>
+
+<Solucion>
+
+Lo primero que sale es dar a cada esquina su posición, su color y su sitio en la textura, todo con decimales. Son 12 + 16 + 8 = 36 bytes, por cuatro esquinas, 144 por chispa. En cada imagen son 14,4 MB, y a 60 por segundo, 864 MB/s.
+
+Las cuatro esquinas solo se distinguen en hacia qué lado están del centro, y eso lo sabe el sombreador por el número de vértice. Se manda una ficha por chispa y se dibujan con <T id="dibujo-por-instancias" adelanto="una sola orden que dibuja la misma malla muchas veces, con unos datos distintos cada vez">instancias</T>:
+
+| Atributo | Tipo | Desde |
+|---|---|---|
+| Centro | 3 `float` | 0 |
+| Color y alfa | 4 bytes | 12 |
+
+Son 16 bytes, 96 MB/s, nueve veces menos. El tamaño puede ir en el alfa, si las chispas pequeñas son también las que se apagan. Si no, hay que añadir cuatro bytes, porque conviene que cada atributo empiece en un múltiplo de cuatro.
+
+Se puede apretar más. Si todas caben en una caja, el centro se guarda con tres enteros de 16 bits y la caja se manda aparte. El tamaño va de cuarto número en ese mismo atributo, y la ficha entera ocupa 12. En una caja de diez metros la posición se redondea a menos de dos décimas de milímetro.
+
+Falta pensar en lo transparente. Las chispas se mezclan, y en principio habría que ordenarlas de lejos a cerca en cada imagen. Si en lugar de «sobre» se suman los colores, que para una chispa que brilla es lo natural, el orden da igual y te lo ahorras. Y antes de elegir el formato conviene medir. Si el fotograma está limitado por los fragmentos, porque las chispas se tapan unas a otras por miles, recortar bytes no cambiará nada.
+
+</Solucion>
+
+</Ejercicio>

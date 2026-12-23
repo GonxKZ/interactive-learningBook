@@ -22,11 +22,11 @@ Tres de las cinco escrituras no se notan. Y las dos muertes no se parecen.
   </Respuesta>
 </Predice>
 
-Con el 5 sale `SIGABRT`. El programa se ha dado cuenta de que alguien había escrito donde no debía y se ha parado él mismo.
+Con el 5 sale `SIGABRT`, que es la señal que se manda un programa a sí mismo cuando se da cuenta de que algo va mal y prefiere pararse.
 
-Con el 7 sale `SIGSEGV`, y ahí nadie se ha dado cuenta de nada. El 1 ha caído encima de la <T id="direccion-de-vuelta">dirección de vuelta</T> de `apunta`. Al terminar, el procesador ha seguido por la dirección 1, donde no hay nada, y Linux lo ha matado. Lo que ha salvado al programa es que el 1 es una dirección malísima. Quien quisiera entrar habría escrito otra.
+Con el 7 sale `SIGSEGV`, y ahí nadie se ha dado cuenta de nada. El 1 ha caído encima de la <T id="direccion-de-vuelta">dirección de vuelta</T> de `apunta`. Al terminar, el procesador ha seguido por la dirección 1, donde no hay nada, y Linux lo ha matado. Al programa lo ha salvado que el 1 sea una dirección malísima, y quien quisiera entrar habría escrito otra.
 
-Entonces, ¿por qué no entra un atacante en cada programa que tiene un fallo así? Porque entre escribir fuera de sitio y mandar en el programa hay varios pasos, y a casi todos les han ido poniendo estorbos.
+Hay miles de programas con un fallo así y no entran en todos, porque entre escribir fuera de sitio y mandar en el programa hay varios pasos, y a casi todos les han ido poniendo estorbos.
 
 ## Los pasos que tienen que salirle bien
 
@@ -46,9 +46,9 @@ Quien ataca quiere acabar ejecutando lo que él elija. Szekeres y otros ordenaro
 
 </Comparativa>
 
-Basta con que falle uno. Pero no da igual cuál. Si se corta el primero, la escritura no ocurre y el dato que había al lado sigue como estaba. Esa defensa *impide* el error. Las demás llegan cuando ya se ha escrito. Dejan que el error ocurra y hacen que sea más difícil sacarle provecho.
+Basta con que falle uno, pero no da igual cuál. Si se corta el primero, la escritura no ocurre y el dato que había al lado sigue como estaba, así que esa defensa *impide* el error. Las demás llegan cuando ya se ha escrito, y lo que hacen es que sea más difícil sacarle provecho a un error que ha ocurrido igual.
 
-La diferencia se nota en dos sitios. Uno es que el programa muere. A un servicio que muere cada vez que le mandan un nombre largo lo puede tirar cualquiera, tantas veces como quiera. Es mejor que dejarlo entrar, y sigue siendo una avería.
+La diferencia se nota en dos sitios. Uno es que el programa muere. A un servicio que muere cada vez que le mandan un nombre largo lo puede tirar cualquiera, tantas veces como quiera, y aunque sea mejor que dejarlo entrar sigue siendo una avería.
 
 El otro es que hay ataques que no recorren esos pasos. En <C id="errores-de-memoria" /> un apodo de 25 letras convertía a un jugador en administrador sin tocar ninguna dirección. Para ese, las cuatro filas de abajo no existen.
 
@@ -64,7 +64,7 @@ En <C id="llamadas-y-pila" /> lo viste parar un desbordamiento. Aquí está lo q
 
 <RayosX id="rx-tres-finales-para-un-desbordamiento" />
 
-El número sale de `fs:40`, que es un sitio propio de cada <T id="hilo">hilo</T>. Allí lo dejó la biblioteca de C al arrancar, y es distinto en cada ejecución. Si fuera siempre el mismo no serviría, porque quien desborda el array podría escribir encima el valor correcto y seguir.
+El número sale de `fs:40`, que es un sitio propio de cada <T id="hilo">hilo</T>. Allí lo dejó la biblioteca de C al arrancar, y es distinto en cada ejecución, porque si fuera siempre el mismo quien desborda el array podría escribir encima el valor correcto y seguir.
 
 Mira también lo que no cambia. `donde_me_digan` sale igual en las dos capas. <Epi c="implementacion">La opción que usa Ubuntu, `-fstack-protector-strong`, solo pone canario en las funciones que tienen un array propio o que le dan a otra la dirección de una variable suya.</Epi> Con esa regla cuesta muy poco, menos de un 1 % de media según los datos que reunieron Szekeres y sus coautores <F id="04-paper-2013-szekeres-sok-2013" en="pág. 12, §VIII.B" />.
 
@@ -88,7 +88,7 @@ Vuelve a la salida del principio y mira los puestos con el canario en la cabeza.
 
 El 4 y el 6 son huecos que GCC ha dejado para que las direcciones queden alineadas. No se ha estropeado nada, y el error está ahí igual, esperando a que otro compilador ponga algo en ellos.
 
-El 7 es la dirección de vuelta. El canario está en el 5 y sigue intacto, porque nadie ha pasado por encima. Para llegar a la dirección de vuelta copiando un texto hay que pisar todo lo que queda en medio. Con un índice se salta. Es una de las dos maneras corrientes de esquivarlo, y la otra es averiguar cuánto vale <F id="04-paper-2013-szekeres-sok-2013" en="pág. 12, §VIII.B" />.
+El 7 es la dirección de vuelta. El canario está en el 5 y sigue intacto, porque nadie ha pasado por encima. Para llegar a la dirección de vuelta copiando un texto hay que pisar todo lo que queda en medio, mientras que con un índice se va derecho a la casilla que se quiera. Es una de las dos maneras corrientes de esquivarlo, y la otra es averiguar cuánto vale <F id="04-paper-2013-szekeres-sok-2013" en="pág. 12, §VIII.B" />.
 
 El 8 ya es del <T id="marco-de-llamada">marco</T> de `main`. `apunta` ha vuelto tan tranquila y ha dejado estropeado a quien la llamó.
 
@@ -160,7 +160,7 @@ gcc -dM -E -O2 - < /dev/null | grep -E 'SSP|FORTIFY'
 
 <Desarrolla tema="escribir-o-ejecutar" />
 
-Supón que ha llegado hasta la dirección de vuelta. ¿Adónde la apunta? Lo más directo era meter unas instrucciones en el mismo texto que desbordaba el array y saltar a ellas. Contra eso está la regla de que ninguna página se pueda a la vez escribir y ejecutar. Se escribe W⊕X, con el signo del «o» exclusivo entre la W de *write* y la X de *execute*. En Windows se llama DEP.
+Supón que ha llegado hasta la dirección de vuelta. ¿Adónde la apunta? Lo más directo era meter unas instrucciones en el mismo texto que desbordaba el array y saltar a ellas, y por eso se puso la regla de que ninguna página se pueda a la vez escribir y ejecutar. Se escribe W⊕X, con el signo del «o» exclusivo entre la W de *write* y la X de *execute*. En Windows se llama DEP.
 
 La hace cumplir el procesador con los permisos de cada <T id="pagina">página</T>, así que no cuesta tiempo. En <C id="del-archivo-al-proceso" /> viste morir a un programa que saltaba a su propia pila.
 
@@ -222,7 +222,7 @@ Los que sobran están dentro de otras instrucciones.
   </Respuesta>
 </Predice>
 
-Una función que devuelve 50 009 no tiene nada de raro:
+Una función que devuelve 50 009 no tiene nada de raro:
 
 <Salida ejemplo="dificultar-el-ataque/trozos" paso="entera" />
 
@@ -277,7 +277,7 @@ Y leer una es más fácil de lo que suena. Vale un <T id="desbordamiento-de-bufe
 
 <Desarrolla tema="flujo-de-control" />
 
-Queda el momento de saltar. En un programa hay dos clases de saltos cuyo destino sale de la memoria, los `ret` y las llamadas a través de un <T id="puntero-a-funcion">puntero a función</T>. Las demás llevan el destino escrito en la propia instrucción, en una página que no se puede cambiar. Comprobar esos dos antes de saltar se llama *integridad del flujo de control*, y por sus siglas en inglés, CFI.
+Queda el momento de saltar. En un programa hay dos clases de saltos cuyo destino sale de la memoria, los `ret` y las llamadas a través de un <T id="puntero-a-funcion">puntero a función</T>. Las demás llevan el destino escrito en la propia instrucción, en una página que no se puede cambiar, así que ahí no hay nada que se pueda estropear con una escritura. Comprobar esas dos clases antes de saltar se llama *integridad del flujo de control*, y por sus siglas en inglés, CFI.
 
 ### Una segunda pila para las vueltas
 
@@ -299,7 +299,7 @@ Que el procesador sepa hacerlo no quiere decir que se use. <Epi c="observacion">
 
 ### Una lista de destinos para las llamadas
 
-Con un puntero a función no hay un solo destino bueno. Un botón puede llamar a cualquiera de las funciones que alguien le haya podido asignar. Lo que se hace es calcular el conjunto antes de ejecutar y comprobar que el destino está dentro.
+Con un puntero a función no hay un solo destino bueno. Un botón puede llamar a cualquiera de las funciones que alguien le haya podido asignar. Lo que se hace es calcular antes de ejecutar cuáles son esas funciones y comprobar en cada llamada que el destino es una de ellas. Si no lo es, el programa se para sin saltar.
 
 <Codigo ejemplo="dificultar-el-ataque/destinos" archivo="pulsar.c" />
 
@@ -447,9 +447,9 @@ Para la tercera, ¿cuántos intentos hacen falta para el primer byte? Una vez qu
 <Solucion>
 
 1. `fork` copia el proceso entero, con su canario y con todo en la misma dirección. El azar se echa una vez, al arrancar el programa.
-2. Siete bytes, o sea $2^{56}$, unos 72 000 billones.
+2. Siete bytes, o sea $2^{56}$, unos 72 000 billones.
 3. Cada byte se prueba por separado, con 256 valores como mucho. Son $7 \times 256 = 1792$ clientes. El hijo solo contesta si ha muerto o no, y preguntado byte a byte basta para sacarle el número entero.
-4. Que cada hijo vuelva a ejecutar el programa con `exec` después del `fork`. Así tiene su propio canario y sus propias direcciones, y lo averiguado con uno no vale para el siguiente. Cuesta el arranque de un programa por cliente. También ayuda hacer esperar cada vez más a los nuevos cuando mueren muchos hijos seguidos.
+4. Que cada hijo vuelva a ejecutar el programa con `exec` después del `fork`, porque así tiene su propio canario y sus propias direcciones, y lo averiguado con uno no vale para el siguiente. Cuesta el arranque de un programa por cliente. También ayuda hacer esperar cada vez más a los nuevos cuando mueren muchos hijos seguidos.
 
 Contestar $2^{56}$ a la tercera es suponer que hay que acertarlo de una vez.
 

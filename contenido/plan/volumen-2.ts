@@ -3473,7 +3473,7 @@ const dificultarElAtaque = planificar({
   laminas: ['lam-defensas-sobre-un-marco-de-llamada'],
   rayosx: ['rx-tres-finales-para-un-desbordamiento'],
   terminos: ['canario'],
-  fuentes: ['04-paper-2013-szekeres-sok-2013', '04-paper-2024-whitehouse-oncd-2024'],
+  fuentes: ['04-paper-2013-szekeres-sok-2013', '04-paper-2024-whitehouse-oncd-2024', 'intel-2026-sdm-vol1'],
 });
 
 const defensasDeMemoria = planificar({

@@ -1,0 +1,41 @@
+{
+  "id": "limites-de-lo-distribuido/mensajes",
+  "huella": "7e0ee851a5c11f1889a8b2e7a863ac6394303dcf7240c64863213a0cd926ae41",
+  "huellas": {
+    "manifiesto": "fad156315d0dbca0cd67cbe491693cd1c273ed2c3801a1d80e2eddf68d41777f",
+    "archivos": [
+      {
+        "nombre": "generales.py",
+        "huella": "bad0a0b8f8e76e6bcc2abc3fc90099f037186af185612a43afff706932af959d"
+      },
+      {
+        "nombre": "enlace.py",
+        "huella": "e78b8510976fd008fa8edd576032be75c37e579d7cc2d0a0c602cbab041e7d03"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:05:00.531Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "generales",
+      "orden": "python3 generales.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mensajes   planes   nadie va sola   y con todo entregado, atacan\n       1        8               2                              0\n       2       16               2                              0\n       3       32               2                              0\n       4       64               2                              0\n       5      128               2                              0\n       6      256               2                              0\n       7      512               2                              0\n       8     1024               2                              0\n       9     2048               2                              0\n      10     4096               2                              0\n      11     8192               2                              0\n      12    16384               2                              0\n",
+      "errores": ""
+    },
+    {
+      "id": "enlace",
+      "orden": "python3 enlace.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                             ninguna  una vez  de más\nsin reintentar                    19       46       0\nreintentando                       0       40      25\ny apuntando lo ya cobrado          0       65       0\n  si el banco se reinicia          0      154      41\n  y lo apunta en el disco          0      195       0\n",
+      "errores": ""
+    }
+  ]
+}

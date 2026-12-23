@@ -1,0 +1,51 @@
+{
+  "id": "declaradores/coma",
+  "titulo": "Dos nombres detrás de un asterisco",
+  "determinista": true,
+  "archivos": [
+    "notas.cpp",
+    "arreglo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "La línea de los dos nombres, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c notas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion from ‘int*’ to ‘int’"
+      }
+    },
+    {
+      "id": "gcc-clang",
+      "titulo": "La línea de los dos nombres, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c notas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incompatible pointer to integer conversion"
+      }
+    },
+    {
+      "id": "arreglo",
+      "titulo": "Con un asterisco para cada uno, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglo.cpp -o arreglo && ./arreglo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "arreglo-clang",
+      "titulo": "Con un asterisco para cada uno, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arreglo.cpp -o arreglo && ./arreglo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    }
+  ]
+}

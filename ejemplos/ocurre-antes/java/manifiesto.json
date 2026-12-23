@@ -1,0 +1,33 @@
+{
+  "id": "ocurre-antes/java",
+  "titulo": "Variables corrientes y volatile, en Java",
+  "archivos": [
+    "Espera.java",
+    "Banderas.java"
+  ],
+  "pasos": [
+    {
+      "id": "espera",
+      "titulo": "Esperar una bandera",
+      "orden": "java Espera.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^corriente  sigue$"
+        }
+      }
+    },
+    {
+      "id": "banderas",
+      "titulo": "Levantar una bandera y mirar la otra",
+      "orden": "java Banderas.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^volatile   0$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

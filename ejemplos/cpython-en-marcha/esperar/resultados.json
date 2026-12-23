@@ -1,0 +1,29 @@
+{
+  "id": "cpython-en-marcha/esperar",
+  "huella": "0cc72a7b71c83372c3b277526772afbd107ed66ea7b0282940910352c4371e16",
+  "huellas": {
+    "manifiesto": "1b31225115bae94a74874b08b142c7937656acfb35548ff7b77c042a49946f86",
+    "archivos": [
+      {
+        "nombre": "diez.py",
+        "huella": "a3b60c51a73e04b2e3c6f110e092435a05ee81601e26233309d916a46b70263f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:19:01.711Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 diez.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "diez esperas de 0,3 s, en menos de 1 s: True\n",
+      "errores": ""
+    }
+  ]
+}

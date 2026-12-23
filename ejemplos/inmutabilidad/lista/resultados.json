@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/lista",
+  "huella": "1cfbe100f84d335fbf36f8cadd2e1a1f8ad8d2257f5f84c3b6a807641274d316",
+  "huellas": {
+    "manifiesto": "78dcb39adfa933ef7f854819f3564118e468dadfe3cc97bd6321b22d928b328d",
+    "archivos": [
+      {
+        "nombre": "lista.py",
+        "huella": "2cd06eb74dd41fb2f2e925c2b7829ea95b3b680ad9bd14b15198e27d988d0c23"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:25.730Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 lista.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vieja: (1, (2, (3, None)))\nnueva: (0, (1, (2, (3, None))))\nel resto de la nueva es la vieja: True\nlarga: (1, (2, (3, (4, None))))\ncomparten algún nodo: False\n",
+      "errores": ""
+    }
+  ]
+}

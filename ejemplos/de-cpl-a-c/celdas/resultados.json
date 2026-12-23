@@ -1,0 +1,29 @@
+{
+  "id": "de-cpl-a-c/celdas",
+  "huella": "1834cae1d8f3e2e9973e39bc2e6e35e821b16354e6e188fb223600a386a5b74c",
+  "huellas": {
+    "manifiesto": "98eed566f0157fc4a364233fb61e7df3dbe3a06dae93a0eb26b3db1c980d0d66",
+    "archivos": [
+      {
+        "nombre": "celdas.c",
+        "huella": "1c7ba4cc8fece90b4da584cc0c8c3418d5cb71b0cbfed54484c25437da8637a2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:36:55.384Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra celdas.c -o celdas && ./celdas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "v es la celda 20 y guarda un 21\nv[2] es la celda 23 y guarda un 30\ndespués de v = v + 1, v[2] guarda un 40\n\ncomo número: 18760\ncomo letras: HI\ncomo dirección: la celda 18760\nsumada con v, que es una dirección: 18782\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "nombres-en-python/por-defecto",
+  "huella": "bc034a378fa374f740191cb279e124fb7505fa907aaef4bb49c0ca7e1415f811",
+  "huellas": {
+    "manifiesto": "ef99232c06f9428583eaa8f5a2992be9b6c056a01a41b779905d5c8c65ef8b77",
+    "archivos": [
+      {
+        "nombre": "anotar.py",
+        "huella": "e0acd62d1db948610a7180b780021df1253f8770be313008a7b160f7577b6657"
+      },
+      {
+        "nombre": "cuando.py",
+        "huella": "cb3f9a9b82b0c8e69e229f3d4f4e222ccdf75d153eec349cfb6ad62ff21257ee"
+      },
+      {
+        "nombre": "arreglada.py",
+        "huella": "61afa10c6db8dc5043c349fdec0b05c28d4893609127b73d5aa2c3243ad55b4b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:45.372Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "anotar",
+      "orden": "python3 anotar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[0, 3] [0, 3]\n",
+      "errores": ""
+    },
+    {
+      "id": "cuando",
+      "orden": "python3 cuando.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes del def\nse hace una caja\ndespués del def\nguardado en la función: ([0],)\nguardado en la función: ([0, 3],)\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglada",
+      "orden": "python3 arreglada.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[0] [3]\n[0, 3, 8]\n",
+      "errores": ""
+    }
+  ]
+}

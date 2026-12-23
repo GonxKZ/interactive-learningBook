@@ -1,0 +1,54 @@
+{
+  "id": "simbolos-y-contexto/indices",
+  "huella": "32b9d17fe28c44fbab04e536aa180d49713fbb3f2eb0ee4e89fb5c1b03743905",
+  "huellas": {
+    "manifiesto": "2073446f36e196a2777ddf0447da514482f714b555ee83e7b16ce4b93c227305",
+    "archivos": [
+      {
+        "nombre": "coma.cpp",
+        "huella": "a2a576887fe7e0ec94d429b8be1a555bcd879b8844d7c6c6c877af73df8052ba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:02.378Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp17",
+      "orden": "g++ -std=c++17 coma.cpp -o coma && ./coma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp20",
+      "orden": "g++ -std=c++20 -c coma.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "coma.cpp: In function ‘int main()’:\ncoma.cpp:5:26: warning: top-level comma expression in array subscript is deprecated [-Wcomma-subscript]\n    5 |     std::cout << *notas[1, 0] << '\\n';\n      |                          ^\n"
+    },
+    {
+      "id": "cpp23",
+      "orden": "clang++ -std=c++23 -c coma.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "coma.cpp:5:24: error: type 'int[2][3]' does not provide a subscript operator\n    5 |     std::cout << *notas[1, 0] << '\\n';\n      |                   ~~~~~^~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "cpp23-gcc",
+      "orden": "g++ -std=c++23 coma.cpp -o coma && ./coma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": "coma.cpp: In function ‘int main()’:\ncoma.cpp:5:24: warning: top-level comma expression in array subscript changed meaning in C++23 [-Wcomma-subscript]\n    5 |     std::cout << *notas[1, 0] << '\\n';\n      |                        ^\n"
+    }
+  ]
+}

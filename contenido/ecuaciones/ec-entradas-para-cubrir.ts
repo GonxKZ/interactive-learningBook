@@ -27,7 +27,7 @@ const ecuacion: Ecuacion = {
       seLee: 'pe',
       queEs:
         'Cuántos bits de la dirección se quedan dentro de la página. En x86-64 son 12 con páginas de 4 KiB, 21 con las de 2 MiB y 30 con las de 1 GiB. Los valores intermedios enseñan la forma de la curva y no son páginas de x86-64.',
-      unidad: 'bits',
+      unidad: ['bit', 'bits'],
       minimo: 12,
       maximo: 30,
       paso: 1,
@@ -41,6 +41,7 @@ const ecuacion: Ecuacion = {
     seLee: 'e',
     unidad: null,
     queEs: 'Las traducciones distintas que hay que recordar para no volver a recorrer las tablas.',
+    escala: 'logaritmica',
   },
   calcular: ({ M = 0, p = 12 }) => Math.ceil((M * 2 ** 20) / 2 ** p),
   ejemplo: {

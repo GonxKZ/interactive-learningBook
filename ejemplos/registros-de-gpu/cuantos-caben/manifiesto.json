@@ -1,0 +1,25 @@
+{
+  "id": "registros-de-gpu/cuantos-caben",
+  "titulo": "Cuántos bloques caben en un SM según los registros de cada hilo",
+  "archivos": [
+    "caben.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los bloques de 128 y de 256 hilos que caben, y entre paréntesis los warps",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 caben.cu -o caben && ./caben",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +65 +65 +7 \\(28\\) +3 \\(24\\)$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

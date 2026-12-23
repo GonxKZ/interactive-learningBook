@@ -1,6 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
+import { bloqueNecesario, escalonesDe } from './camino.ts';
 import type { Accion, Estado } from './camino.ts';
 import { instrumento } from './instrumento.ts';
 
@@ -67,3 +68,26 @@ test.prop([configuracion])('el núcleo termina siempre, y sin leer dos veces el 
   expect(estado.desenlace).not.toBeNull();
   expect(estado.lecturas).toBe(estado.enMemoria.length);
 });
+
+test.prop([configuracion, fc.array(accion, { maxLength: 40 })])(
+  'el camino dice siempre a dónde ha llegado el núcleo y qué le falta',
+  (inicio, acciones) => {
+    let estado = motor.iniciar(inicio);
+    for (const pedida of acciones) {
+      estado = dar(estado, pedida);
+      const { necesita, desenlace, recorrido, pendientes, abierto, enMemoria } = estado;
+      const escalones = escalonesDe(estado);
+      const hallados = escalones.filter(({ inodo }) => inodo !== null);
+      expect(escalones).toHaveLength(Math.max(1, recorrido.length) + pendientes.length);
+      expect(hallados.at(-1)?.inodo).toBe(recorrido.at(-1)?.inodo ?? 2);
+      if (necesita?.que === 'nombre' || necesita?.que === 'datos') {
+        expect(hallados.at(-1)?.contenido).toEqual({ clase: 'bloque', bloque: bloqueNecesario(estado) });
+      }
+      if (desenlace?.clase === 'encontrado') {
+        expect(escalones.at(-1)?.contenido).toEqual({ clase: 'bloque', bloque: desenlace.bloque });
+      }
+      expect(escalones.filter(({ falta }) => falta)).toHaveLength(desenlace?.clase === 'no-existe' ? 1 : 0);
+      if (abierto !== null) expect(enMemoria).toContain(abierto);
+    }
+  },
+);

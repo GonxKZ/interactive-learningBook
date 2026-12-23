@@ -1,0 +1,29 @@
+{
+  "id": "_modelos/nombres-en-python",
+  "huella": "9026960ce3a131bcc75cf96b01bfba03610f7e8f7f1c83c0f75064a4b4671fcc",
+  "huellas": {
+    "manifiesto": "baf2439f1f8c86629842ab81ad559800119ecbea69c01089b48cac80f96a03be",
+    "archivos": [
+      {
+        "nombre": "nombres.py",
+        "huella": "f4da273bd485eb54afe529e49e9196628ae07382950bc21f7713023b738d7516"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T16:53:29.988Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 nombres.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[30]\nfin\n",
+      "errores": ""
+    }
+  ]
+}

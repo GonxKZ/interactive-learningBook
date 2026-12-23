@@ -1,0 +1,21 @@
+{
+  "id": "rasgos-en-rust/nicho",
+  "titulo": "Lo que ocupa un Option",
+  "archivos": [
+    "nicho.rs"
+  ],
+  "pasos": [
+    {
+      "id": "nicho",
+      "titulo": "Sin Option y con él",
+      "orden": "rustc --edition 2024 nicho.rs && ./nicho",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "None es el byte 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

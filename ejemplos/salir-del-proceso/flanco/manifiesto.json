@@ -1,0 +1,32 @@
+{
+  "id": "salir-del-proceso/flanco",
+  "titulo": "El mismo descriptor, avisado por nivel y por flanco",
+  "archivos": [
+    "flanco.c"
+  ],
+  "pasos": [
+    {
+      "id": "nivel",
+      "titulo": "Diez bytes, leídos de cuatro en cuatro",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 flanco.c -o flanco && ./flanco nivel",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "avisos 1, leo 2\navisos 0, leo 0"
+        }
+      }
+    },
+    {
+      "id": "flanco",
+      "titulo": "Lo mismo, con EPOLLET",
+      "orden": "./flanco flanco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "avisos 1, leo 4\navisos 0, leo 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

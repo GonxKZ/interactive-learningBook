@@ -1,0 +1,40 @@
+{
+  "id": "arrays-vectores-y-listas/cada-insercion",
+  "huella": "21d2e73cb5a094f34f8c02881535e2bb3b9a8d4c1304bebc1beedd11ac71e872",
+  "huellas": {
+    "manifiesto": "a4359412e0a4d3239a24bc6cafe24d8179fafcba2a6fa12f488e3edd1218339c",
+    "archivos": [
+      {
+        "nombre": "insercion.cpp",
+        "huella": "7a5d9f911bb59c567de4c41459919d47b41fdeea2baa39e2f7096bfb66adcb76"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:51:08.479Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.22
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 insercion.cpp -o insercion && ./insercion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin reserve\n  media 47.5 ciclos por push_back, mediana 17.5\n  la peor tanda: 47388, con 4099 fallos de página y una mudanza\n  13 tandas con mudanza, el 56 % del tiempo; 16393 fallos de página\ncon reserve\n  media 20.7 ciclos por push_back, mediana 17.8\n  la peor tanda: 1530, con 2 fallos de página y ninguna mudanza\n  0 tandas con mudanza, el 0 % del tiempo; 8192 fallos de página\ncon reserve y ya usado\n  media 3.2 ciclos por push_back, mediana 3.0\n  la peor tanda: 76, con 0 fallos de página y ninguna mudanza\n  0 tandas con mudanza, el 0 % del tiempo; 0 fallos de página\n",
+      "errores": ""
+    }
+  ]
+}

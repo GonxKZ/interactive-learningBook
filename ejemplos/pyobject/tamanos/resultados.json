@@ -1,0 +1,101 @@
+{
+  "id": "pyobject/tamanos",
+  "huella": "71efc9441a8dbfac7c36ac72df773bf2b4cd40d810c3048a7f19c267ee77a78d",
+  "huellas": {
+    "manifiesto": "24c083bde6e407286d226e378d3a403c16e9c096e9d41d537e9ba4767e95560d",
+    "archivos": [
+      {
+        "nombre": "tabla.py",
+        "huella": "abf8330ae8caad11aa535a3b9d540326fa9410e21d259c60c44912a2fd28050c"
+      },
+      {
+        "nombre": "digitos.py",
+        "huella": "1f321d397334494deeee84f821c23a39556bbe47fcc53b4c33337cf80308e0c4"
+      },
+      {
+        "nombre": "texto.py",
+        "huella": "0abead1ea836f82ceb756edaf6e321946a8d6ca6245c3efcf9554bb3fe9cea05"
+      },
+      {
+        "nombre": "lista.py",
+        "huella": "774f2dbf3814af55ae7421f65db3cd2388e22cd75062d5c19952ccd617cc9e09"
+      },
+      {
+        "nombre": "instancia.py",
+        "huella": "c8148953620c863df25c895dbd384a0d906bb7523a774f2c54f62313cf07d036"
+      },
+      {
+        "nombre": "hueco.py",
+        "huella": "c605f432a9eed52f89cafb974904aa7d1886d2300780bff2ee1e0d8a015a39fa"
+      },
+      {
+        "nombre": "sitio.py",
+        "huella": "84a461bf8fc68f9a409ce33e6fad3bac38f7196c185593ebf1047e5e57a8fdc1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:00:48.704Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "python3 tabla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 16  object()\n 24  1.5\n 28  5\n 32  1073741824\n 36  1152921504606846976\n 41  ''\n 45  'hola'\n 48  ()\n 64  (5, 5)\n 56  []\n 72  [5, 5]\n 64  {}\n184  {'x': 5}\n",
+      "errores": ""
+    },
+    {
+      "id": "digitos",
+      "orden": "python3 digitos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bits por dígito: 30\ndígitos de 5:    [5]\ndígitos de n:    [7, 5]\n",
+      "errores": ""
+    },
+    {
+      "id": "texto",
+      "orden": "python3 texto.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a 100 caracteres, 141 bytes\nñ 100 caracteres, 157 bytes\n€ 100 caracteres, 258 bytes\n😀 100 caracteres, 460 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "python3 lista.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caja: 64\nfila: 8056\nfila con sus números: 36056\n",
+      "errores": ""
+    },
+    {
+      "id": "instancia",
+      "orden": "python3 instancia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con lo de delante: 48\nsin lo de delante: 16\na -32, la referencia débil: True\na -24, el diccionario:      True\n",
+      "errores": ""
+    },
+    {
+      "id": "hueco",
+      "orden": "python3 hueco.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "object getsizeof: 16 cada una ocupa: 16\nParticula getsizeof: 48 cada una ocupa: 96\nApretada getsizeof: 48 cada una ocupa: 48\n",
+      "errores": ""
+    },
+    {
+      "id": "sitio",
+      "orden": "python3 sitio.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la primera:    29\nlas siguientes: 28 27 26 25 24\nla última:     3\n",
+      "errores": ""
+    }
+  ]
+}

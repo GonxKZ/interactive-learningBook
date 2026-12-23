@@ -1,0 +1,42 @@
+{
+  "id": "mover/devolver",
+  "titulo": "Cuatro maneras de devolver",
+  "archivos": [
+    "espia.hpp",
+    "devolver.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar lo que pasa en cada una",
+      "orden": "g++ -std=c++23 -w devolver.cpp -o devolver && ./devolver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "condicional\n    se copia"
+        }
+      }
+    },
+    {
+      "id": "sin-elidir",
+      "titulo": "Sin dejar que se ahorre nada",
+      "orden": "g++ -std=c++23 -w -fno-elide-constructors devolver.cpp -o devolver && ./devolver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una\n    se mueve"
+        }
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Lo que avisa GCC",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -Wall -Wnrvo -c devolver.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "prevents copy elision"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "cpython-en-marcha/ej-mezcla",
+  "titulo": "Dos tipos que se turnan",
+  "archivos": [
+    "mezcla.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Mil llamadas",
+      "orden": "python3 mezcla.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llamada 107 BINARY_OP_ADD_INT\nllamada 212 BINARY_OP_ADD_FLOAT"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,26 @@
+{
+  "id": "de-cpl-a-c/hilos",
+  "titulo": "Un programa que es una lista de direcciones",
+  "archivos": ["hilos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La misma cuenta de las dos maneras",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 hilos.c -o hilos && ./hilos",
+      "espera": { "clase": "exito", "salida": { "contiene": "con la lista: 107" } }
+    },
+    {
+      "id": "trozo",
+      "titulo": "Lo que hace el trozo que suma",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -S hilos.c -o - | sed -n '/^mas:/,/jmp/p' | grep -v -e cfi -e LFB",
+      "espera": { "clase": "exito", "salida": { "contiene": "jmp" } }
+    },
+    {
+      "id": "directo",
+      "titulo": "La cuenta entera, con instrucciones",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -S hilos.c -o - | sed -n '/^directo:/,/ret/p' | grep -v -e cfi -e LFB",
+      "espera": { "clase": "exito", "salida": { "contiene": "ret" } }
+    }
+  ],
+  "determinista": true
+}

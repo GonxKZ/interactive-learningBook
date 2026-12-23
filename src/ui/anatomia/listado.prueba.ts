@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Trozo } from '#dominio/anatomia/trocear.ts';
 import type { LineaColoreada } from '../evidencia/codigo/colorear.ts';
-import { listadoHtml } from './listado.ts';
+import { cortesDe, listadoHtml, PALABRA_LARGA } from './listado.ts';
 
 /** `int a;` y, en la línea de abajo, `a < 1`. */
 const LINEAS: readonly LineaColoreada[] = [
@@ -96,6 +96,42 @@ describe('listadoHtml', () => {
           6,
         ),
     );
+  });
+
+  it('una palabra que no cabe en un móvil se parte detrás de una barra, de un paréntesis o del «<» de una plantilla', () => {
+    const partida = (programa: string): string =>
+      listadoHtml([texto(0, programa.length)], enNegro(programa))
+        .replaceAll('<wbr>', '·')
+        .replace(/<[^>]+>/gu, '');
+    expect(partida('/usr/lib/gcc/x86_64-linux-gnu/15/crtbeginS.o')).toBe(
+      '/·usr/·lib/·gcc/·x86_64-linux-gnu/·15/·crtbeginS.o',
+    );
+    expect(partida('std::launder(reinterpret_cast<Carta*>(bytes_));')).toBe(
+      'std::launder(·reinterpret_cast&lt;·Carta*&gt;(·bytes_));',
+    );
+    expect(partida('std::chrono::duration_cast<std::chrono::milliseconds>(fotograma);')).toBe(
+      'std::chrono::duration_cast&lt;·std::chrono::milliseconds&gt;(·fotograma);',
+    );
+    expect(partida('valor_de_la_izquierda<<=desplazamiento<=que_cabe')).toBe(
+      'valor_de_la_izquierda&lt;&lt;=desplazamiento&lt;=que_cabe',
+    );
+    expect(partida('mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32')).toBe(
+      'mma.·sync.·aligned.·m16n8k16.·row.·col.·f32.·f16.·f16.·f32',
+    );
+    expect(partida('accepted_proposals=self.accepted_proposals==otras')).toBe(
+      'accepted_proposals=·self.accepted_proposals==otras',
+    );
+    expect(partida('/usr/lib/crti.o -> f(1)')).toBe('/usr/lib/crti.o ·-&gt; ·f(1)');
+  });
+
+  it('una palabra que cabe justa se parte también si la línea empieza muy adentro', () => {
+    const palabra = '!record.compare_exchange(visto,x';
+    const cortes = (sangria: string): readonly number[] =>
+      [...cortesDe(`a\n${sangria}${palabra}`)].filter((corte) => corte > sangria.length + 2);
+    expect(palabra).toHaveLength(PALABRA_LARGA);
+    expect(cortes('    ')).toEqual([]);
+    expect(cortes('       ')).toEqual([9 + palabra.indexOf('visto')]);
+    expect(cortes('\t\t')).toEqual([4 + palabra.indexOf('visto')]);
   });
 
   it('no parte una línea por la sangría, y cuenta un tabulador como cuatro', () => {

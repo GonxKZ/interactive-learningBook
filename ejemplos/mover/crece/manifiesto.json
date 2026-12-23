@@ -1,0 +1,21 @@
+{
+  "id": "mover/crece",
+  "titulo": "Un vector que crece",
+  "archivos": [
+    "crece.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Mil elementos, con noexcept y sin él",
+      "orden": "g++ -std=c++23 -Wall -Wextra crece.cpp -o crece && ./crece",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1023 copias"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

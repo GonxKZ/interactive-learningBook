@@ -1,0 +1,29 @@
+{
+  "id": "que-es-un-tipo/error-atrapado",
+  "huella": "7d8a7106571bae8b5b6e8308bdc40b314e375d0f8103073045a4c456c3e42e84",
+  "huellas": {
+    "manifiesto": "1dfe60b0d7332dfd2c18009ec556d3d28660577a45376fdfeed427943e1fab6a",
+    "archivos": [
+      {
+        "nombre": "cero.cpp",
+        "huella": "bc9240fa4c6a23ecacd65e6e25eef5934f87485238187d24ca6de5c0539d0502"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:51:52.225Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cero.cpp -o cero && ./cero",
+      "codigoDeSalida": null,
+      "senal": "SIGFPE",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

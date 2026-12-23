@@ -1,0 +1,41 @@
+{
+  "id": "matrices/doble-bufer",
+  "huella": "be25881820a322dfdd0ae8494ab3623a930802f99adaa83efca9f80dea1b3a53",
+  "huellas": {
+    "manifiesto": "6538f346ab7a93126ab6aaeb31a2c82d309c3ae5fe5b9c1857d98154cd22d82b",
+    "archivos": [
+      {
+        "nombre": "kernels.cu",
+        "huella": "243ae57e516bf94b4cc6ff5ae01a20ee5b9f1536233dc50198a6ac374fc67bd3"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "2bd71e839f20a69a5b15807b49ed4b5052b2248419552aea8f92c01cff7c4ca4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:14:51.494Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 35.82
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  registros   compartida   bloques por SM       ms\nun bufer                127        8 KiB                2     12.1\ndos buferes             127       16 KiB                2     11.0\nun bufer                127       50 KiB                1     23.4\ndos buferes             127       58 KiB                1     15.4\n",
+      "errores": ""
+    }
+  ]
+}

@@ -163,6 +163,11 @@ export async function colorear(fuente: string, lenguaje: Lenguaje): Promise<read
   ).codeToHast(fuente.replaceAll('\r\n', '\n'), lenguaje, {
     transformers: [
       {
+        // Shiki deja una línea a medias si tarda más de medio segundo, y con la máquina cargada pasa.
+        preprocess(codigo, opciones) {
+          opciones.tokenizeTimeLimit = 0;
+          return codigo;
+        },
         tokens(recibidas) {
           recogidas.push(recibidas);
         },

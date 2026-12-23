@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/imita-al-uso",
+  "huella": "16b670ae79d13266115564069c96c7a3f44f0088efd24f5961cb48a0681a879d",
+  "huellas": {
+    "manifiesto": "1012ce0bd873030a43576594d79b2d755cd0c627bee1d63ab4ed939b588fc14b",
+    "archivos": [
+      {
+        "nombre": "uso.cpp",
+        "huella": "ee63ca5ff12fc1ee6a904bbb7bf89821a35cb528395fb5371b41fb70ad486474"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:26:55.574Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "usar",
+      "orden": "g++ -std=c++23 -Wall -Wextra uso.cpp -o uso && ./uso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "127\n",
+      "errores": ""
+    },
+    {
+      "id": "usar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra uso.cpp -o uso && ./uso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "127\n",
+      "errores": ""
+    }
+  ]
+}

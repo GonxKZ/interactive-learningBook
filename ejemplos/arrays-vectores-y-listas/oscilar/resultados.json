@@ -1,0 +1,29 @@
+{
+  "id": "arrays-vectores-y-listas/oscilar",
+  "huella": "3a37ed6a776f5d347edc52a74830da2fb285819cd00a62af055ff926b7dc9ab8",
+  "huellas": {
+    "manifiesto": "74f3bd8d86be6b14c472e6f16619711571cff094da5e9b18f7bbf9ec9f492e3e",
+    "archivos": [
+      {
+        "nombre": "oscilar.cpp",
+        "huella": "c987c221448180724894bcf266ea5eb8c26aea14d1eb95fae8fa34f58930e8c0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:54.772Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 oscilar.cpp -o oscilar && ./oscilar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "encoger a 1/2: 2048000 copias en 2000 operaciones\nencoger a 1/4: 0 copias en 2000 operaciones\n",
+      "errores": ""
+    }
+  ]
+}

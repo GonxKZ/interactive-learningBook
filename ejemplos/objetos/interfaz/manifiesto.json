@@ -1,0 +1,78 @@
+{
+  "id": "objetos/interfaz",
+  "titulo": "La misma interfaz en tres lenguajes",
+  "archivos": [
+    "figura.h",
+    "figura.c",
+    "falta.c",
+    "Figuras.java",
+    "Falta.java",
+    "figura.py",
+    "falta.py"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -Wall -Wextra figura.c -o figura && ./figura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuadrado de 9"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Figuras.java && java Figuras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuadrado de 9.0"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 figura.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuadrado de 9"
+        }
+      }
+    },
+    {
+      "id": "falta-java",
+      "titulo": "En Java, sin `nombre`",
+      "orden": "javac Falta.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not override abstract method nombre()"
+      }
+    },
+    {
+      "id": "falta-python",
+      "titulo": "En Python, sin `nombre`",
+      "orden": "python3 falta.py 2>&1 | grep -v '^ '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "has no attribute 'nombre'"
+        }
+      }
+    },
+    {
+      "id": "falta-c",
+      "titulo": "En C, sin `nombre`",
+      "orden": "gcc -std=c23 -Wall -Wextra falta.c -o falta && ./falta",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

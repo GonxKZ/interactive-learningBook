@@ -261,6 +261,8 @@ export type SucesoDeCarga =
       /** Encargos que se pierden al apagarse. */
       readonly perdidos: number;
     }
+  /** Llega la hora de una avería prevista y el servicio ya estaba así, porque el lector se ha adelantado. */
+  | { readonly tipo: 'ya-estaba'; readonly destino: Destino; readonly salud: Salud }
   | {
       readonly tipo: 'pasa-el-tiempo';
       readonly desde: number;

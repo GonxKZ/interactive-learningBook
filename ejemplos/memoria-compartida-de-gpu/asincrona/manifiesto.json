@@ -1,0 +1,48 @@
+{
+  "id": "memoria-compartida-de-gpu/asincrona",
+  "titulo": "Copiar de la memoria global a la compartida sin pasar por los registros",
+  "archivos": [
+    "copiar.cu",
+    "tramos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "de-siempre",
+      "titulo": "La copia con una carga y una escritura",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin copiar.cu -o copiar.cubin && cuobjdump -sass -fun '_Z10de_siemprePK6float4PS_' copiar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "STS.128 [R6.X16], R8 ;"
+        }
+      }
+    },
+    {
+      "id": "asincrona",
+      "titulo": "La copia asíncrona",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin copiar.cu -o copiar.cubin && cuobjdump -sass -fun '_Z9asincronaPK6float4PS_' copiar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDGSTS.E.BYPASS.128 [R7], [R2.64] ;"
+        }
+      }
+    },
+    {
+      "id": "tramos",
+      "titulo": "Calcular un tramo mientras llega el siguiente",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 tramos.cu -o tramos && ./tramos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^dos hojas y asincrona"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

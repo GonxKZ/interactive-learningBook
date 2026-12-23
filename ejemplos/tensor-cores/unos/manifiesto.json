@@ -1,0 +1,41 @@
+{
+  "id": "tensor-cores/unos",
+  "titulo": "Matrices de unos, sumando en FP16",
+  "archivos": [
+    "unos.cu",
+    "dos-mitades.cu"
+  ],
+  "pasos": [
+    {
+      "id": "unos",
+      "titulo": "La misma suma en FP16 y en FP32",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 unos.cu -o unos && ./unos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +262144 +16384 +262144$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "dos-mitades",
+      "titulo": "Una sola instrucción, con 16 384 ya sumados",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 dos-mitades.cu -o dos-mitades && ./dos-mitades",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ocho unos .* 16400 \\+ +8 = 16416$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,45 @@
+{
+  "id": "de-cpl-a-c/hilos",
+  "huella": "de93cb76e96c33c047363c747e2366768629e1fca095b36af613501e296945a4",
+  "huellas": {
+    "manifiesto": "34ac42e5a31e830e9a0c5284ad4264933f0309dea9a7a1b57782340dfef5a865",
+    "archivos": [
+      {
+        "nombre": "hilos.c",
+        "huella": "a74ec203b90b91ba81b38a5421f8369fddf5c9403b83f53164c22654930b9724"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:36:57.912Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 hilos.c -o hilos && ./hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con la lista: 107\ncon instrucciones: 107\n",
+      "errores": ""
+    },
+    {
+      "id": "trozo",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -S hilos.c -o - | sed -n '/^mas:/,/jmp/p' | grep -v -e cfi -e LFB",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mas:\n\tmovq\t-8(%rsi), %rax\n\taddq\t%rax, -16(%rsi)\n\tsubq\t$8, %rsi\n\tleaq\t8(%rdi), %rcx\n\tmovq\t(%rdi), %rax\n\tmovq\t%rcx, %rdi\n\tjmp\t*%rax\n",
+      "errores": ""
+    },
+    {
+      "id": "directo",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -S hilos.c -o - | sed -n '/^directo:/,/ret/p' | grep -v -e cfi -e LFB",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "directo:\n\tmovq\t8(%rdi), %rax\n\taddq\t$100, %rax\n\tmovq\t%rax, (%rdi)\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

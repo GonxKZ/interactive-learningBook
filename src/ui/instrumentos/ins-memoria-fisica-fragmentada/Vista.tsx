@@ -57,7 +57,7 @@ function loQueTiene({ marcos, regiones, fallos }: Props['estado']): string {
 function rotuloDe(regiones: readonly Region[], bloque: number): string {
   const region = regiones.findIndex((una) => una.bloque === bloque);
   const forma = regiones[region]?.forma;
-  if (forma === 'enorme') return `una enorme, ${letraDe(region)}`;
+  if (forma === 'enorme') return `enorme, ${letraDe(region)}`;
   return forma === 'reservada' ? `para ${letraDe(region)}` : '';
 }
 

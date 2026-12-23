@@ -115,7 +115,7 @@
 
   .fragmentos__bandeja > small > i {
     color: var(--tinta);
-    font: italic 0.8125rem / var(--rotulo) var(--letra-prosa);
+    font: italic min(0.8125rem, 5.6cqi) / var(--rotulo) var(--letra-prosa);
   }
 
   .fragmentos__marco {
@@ -255,6 +255,17 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 7rem));
     gap: var(--e2) var(--e3);
+  }
+
+  /* Con dos regiones, cada hoja lleva su nombre y su flecha encima, y no se pisan. */
+  .fragmentos[data-regiones='2'] .fragmentos__regiones {
+    grid-template-columns: repeat(2, minmax(0, 5.5rem));
+  }
+
+  @container vista (max-width: 18rem) {
+    .fragmentos__region > p {
+      font-size: 0.75rem;
+    }
   }
 
   .fragmentos__region > p {

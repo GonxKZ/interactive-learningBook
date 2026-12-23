@@ -1,0 +1,97 @@
+{
+  "id": "motor-de-almacenamiento/archivo",
+  "huella": "90d3247236f232beaa1949b2e32f515847e972216ffd235613e0c2a7a1aa9c70",
+  "huellas": {
+    "manifiesto": "16cb3519187026523125db045dec35960f79e4da372abe153032e900a435afd7",
+    "archivos": [
+      {
+        "nombre": "reservas.py",
+        "huella": "023be2483bedb79f1f496bd0b172da8380e84914d13cd42124803dca279f5fed"
+      },
+      {
+        "nombre": "agrupa.py",
+        "huella": "55f896b3f59bd30fd8aa38b49467017c754f4a69dfb2ff76bbe58f50283834dc"
+      },
+      {
+        "nombre": "lector.py",
+        "huella": "7041509a35dc7b31536ec86c3702dc7f69139f425a210ba8e37dee30c2125f8b"
+      },
+      {
+        "nombre": "una.py",
+        "huella": "b043b26635b42d106f32a0d3a6ca44df143329805268f7e342f032a7810206b1"
+      },
+      {
+        "nombre": "consulta.py",
+        "huella": "7eb6ece568cc88025f3ccd4fd8db433ec1bb0179ca5ae9998b5659eaf4a56031"
+      },
+      {
+        "nombre": "fijar.py",
+        "huella": "d067df11e0ab8136e093c4d683df2d4476b19a3c20f534c69fe581b771d25c9f"
+      },
+      {
+        "nombre": "marcos.py",
+        "huella": "a858ae4fd5941cd209bf4c9c0fe90566dabcdff3e7102e9e98eb471d4aec3828"
+      },
+      {
+        "nombre": "politicas.py",
+        "huella": "344edb90d2f7b02a784f161f3854774959d54b396c9c9f6e0e40b214aca0b71f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:08:13.327Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "crear",
+      "orden": "python3 reservas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000 reservas en 12352 páginas de 4096 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "una",
+      "orden": "python3 una.py 738214",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "página     2  nodo con 21 ranuras\npágina  6572  nodo con 397 ranuras\npágina  6408  hoja con 113 ranuras\nranura 3, byte 3969: 738214 EX3520 23E Pablo Gil None\n",
+      "errores": ""
+    },
+    {
+      "id": "agrupar",
+      "orden": "python3 agrupa.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8714 páginas\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "python3 consulta.py EX3520",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los pasajeros del EX3520       salen   lecturas   páginas\nleyendo toda la tabla           200       8680      8680\ncon el índice                   200        605       226\ncon la tabla agrupada           200          6         6\n",
+      "errores": ""
+    },
+    {
+      "id": "fijar",
+      "orden": "python3 fijar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Es la   738214 EX3520 23E Pablo Gil\nY ahora 691225 EX3262 29E Javi Navarro\nFijada  738214 EX3520 23E Pablo Gil\nCon las tres fijadas no cabe la 6000\n",
+      "errores": ""
+    },
+    {
+      "id": "politicas",
+      "orden": "python3 politicas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "páginas del disco por lista   sin repasar  con repasos  en dos días\nLRU                                    19           42           27\nCLOCK                                  21           42           30\nLRU-2                                  19           19           49\nLRU-2 que recuerda                     19           19           28\ndos listas                             19           21           27\nLRU, y el repaso aparte                19           19           27\n",
+      "errores": ""
+    }
+  ]
+}

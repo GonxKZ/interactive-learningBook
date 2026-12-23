@@ -124,7 +124,7 @@ const lamina: Lamina = {
       ingles: 'warp tiling',
       categoria: 'implementacion',
       queEs: 'Los 32 hilos de un warp forman 8 filas y 4 columnas, en lugar de 2 y 16.',
-      porQue: 'Cambia qué números piden a la vez los 32 hilos. Aquí ganó un poco, y no está claro por qué.',
+      porQue: 'Ocho hilos seguidos piden a bancos distintos, y cada carga de B ocupa casi la mitad.',
       cifras: [enLaA6000('21 779,3'), porCarga('16', EN_COMPARTIDA)],
       termino: 'tesela-de-warp',
       cita: boehm('§Kernel 10'),

@@ -136,7 +136,7 @@ Al desplegar el bucle, el compilador vuelve a encontrar números seguidos y desa
 
 <Epi c="observacion">El cambio que más quita es desplegar el bucle, que no lo ha escrito nadie.</Epi> Y trasponer A mejora un poco sin quitar cargas. Puede ser porque, sin trasponer, cada carga trae números de cuatro vueltas distintas, y los tres que todavía no hacen falta ocupan un registro hasta que les toca. No lo hemos podido comprobar.
 
-Quedan 512 `FFMA` y 32 cargas, dieciséis por cada una. Un warp pide 512 bytes con cada `LDS.128`, y con cargas anchas un SM saca unos 125 por ciclo. Las cuatro cargas de una vuelta ocupan entonces dieciséis ciclos, si no se ahorra nada cuando varios hilos piden lo mismo. Las 64 `FFMA` de esa vuelta ocupan otros dieciséis. Para llegar al techo, la memoria compartida y las unidades tendrían que ir a la vez y sin un hueco.
+Quedan 512 `FFMA` y 32 cargas, dieciséis por cada una. Un warp pide 512 bytes con cada `LDS.128`, y con cargas anchas un SM saca unos 125 por ciclo, así que las cuatro cargas de una vuelta ocuparían dieciséis ciclos. Las 64 `FFMA` de esa vuelta ocupan otros dieciséis. Para llegar al techo, la memoria compartida y las unidades tendrían que ir a la vez y sin un hueco. Y eso si los hilos no se estorban al pedir. En esta versión se estorban, como verás al hablar de los warps.
 
 ## Pocos warps y muchos registros
 
@@ -194,9 +194,23 @@ para cada tesela de bloque              a la vez, en distintos bloques
 
 Cada nivel tiene su memoria y algo que le pone límite. La tesela de bloque decide cuánto se lee de la memoria global. Si es grande se lee menos, y a cambio ocupa más memoria compartida y salen menos bloques para repartir. La de hilo decide cuántas cargas de la memoria compartida hacen falta, y la limitan los registros. La de warp decide qué números piden a la vez los 32 hilos.
 
-De esta última se esperaría que ganase la más cuadrada. Una tesela de 64 × 32 necesita en cada vuelta 64 números de A y 32 de B, que son 96. Una de 16 × 128 necesita 144, y los otros hilos repiten lo que ya ha pedido alguien. En la tabla de antes están las cuatro formas. <Epi c="observacion">La de 64 × 32 va algo mejor que la de 16 × 128. La de 32 × 64, que lee los mismos 96, no mejora, y la de 128 × 16, que lee 144, va tan bien como la mejor.</Epi> Aquí ganan las altas, y no sabemos por qué.
+De esta última se esperaría que ganase la más cuadrada. Una tesela de 64 × 32 necesita en cada vuelta 64 números de A y 32 de B, que son 96. Una de 16 × 128 necesita 144, y los otros hilos repiten lo que ya ha pedido alguien. En la tabla de antes están las cuatro formas. <Epi c="observacion">La de 64 × 32 va algo mejor que la de 16 × 128. La de 32 × 64, que lee los mismos 96, no mejora, y la de 128 × 16, que lee 144, va tan bien como la mejor.</Epi> Aquí ganan las altas.
 
-A Boehm le ocurrió algo parecido. Probó unas 400 combinaciones de tamaños con un programa, encontró que la mejor cambiaba de una GPU a otra y escribió que no sabía explicar por qué ganaban justo esas <F id="17-2022-boehm-cuda-matmul-worklog" en="§Kernel 9" />. En <C id="programar-por-teselas">un capítulo posterior</C> verás herramientas que hacen esa búsqueda por ti.
+La razón está en cómo atiende la memoria compartida una `LDS.128`. No sirve a los 32 hilos de golpe. Va <C id="memoria-compartida-de-gpu">de ocho en ocho</C>, y si dentro de un grupo dos hilos piden cosas distintas del mismo banco, ese grupo tarda el doble. En los warps anchos, ocho hilos seguidos llevan ocho columnas de cuadrados. Cada uno pide unos números de B que están ocho más allá que los de su vecino, y como hay 32 bancos, el quinto vuelve a caer en los del primero. En los altos, esos mismos ocho hilos son dos filas de cuatro, piden solo cuatro cosas distintas y no chocan. Esto es lo que ocupa cada carga:
+
+<Salida ejemplo="matrices/choques" paso="cargas" />
+
+En una vuelta hay dos cargas de A y dos de B. Con los warps de 16 × 128 suman 22 ciclos, mientras que las `FFMA` siguen siendo 16, así que la sexta versión no podía pasar de tres cuartas partes del techo por bien que fuera todo lo demás. En la séptima son menos de 15.
+
+La última columna sirve para comprobar la explicación. Si la culpa es de los bancos, se tiene que poder arreglar sin tocar la forma del warp. Basta con guardar cada fila de B en otro orden, primero los cuartetos pares y detrás los impares, para que ocho hilos seguidos pidan ocho cuartetos seguidos:
+
+<Codigo ejemplo="matrices/choques" archivo="recolocar.cu" region="sitio" />
+
+<Salida ejemplo="matrices/choques" paso="multiplicar" />
+
+Con B recolocada, los warps anchos recuperan más de la mitad de lo que les sacaban los altos.
+
+Boehm vio los mismos choques en su sexta versión <F id="17-2022-boehm-cuda-matmul-worklog" en="§Kernel 6" />, y las dos que escribió para quitarlos iban más despacio. Más tarde probó unas 400 combinaciones de tamaños con un programa, encontró que la mejor cambiaba de una GPU a otra y escribió que no sabía explicar por qué ganaban justo esas <F id="17-2022-boehm-cuda-matmul-worklog" en="§Kernel 9" />. En <C id="programar-por-teselas">un capítulo posterior</C> verás herramientas que hacen esa búsqueda por ti.
 
 La lámina reúne las siete versiones, con lo que cambia en cada una y lo que le dieron a él.
 
@@ -208,7 +222,7 @@ La lámina reúne las siete versiones, con lo que cambia en cada una y lo que le
 
 Las teselas de la misma fila usan el mismo trozo de A. Las de la misma columna, el mismo de B. Si se calculan a la vez, el primer bloque que pide un trozo lo trae de la memoria y los demás lo encuentran en la L2, porque la L2 es una sola para toda la GPU.
 
-En esta caben 72 bloques nuestros a la vez, dos en cada uno de los 36 SM. Hemos lanzado la séptima versión en tres órdenes. Con las teselas por filas, los 72 comparten una o dos filas de A. En cuadros de 8 × 8 comparten filas y columnas. En el tercero las repartimos aposta para que casi nunca coincidan:
+En esta caben 72 bloques nuestros a la vez, dos en cada uno de los 36 SM. Hemos lanzado la séptima versión en tres órdenes. Con las teselas por filas, los 72 se reparten unas pocas filas de A. En cuadros de 8 × 8 comparten filas y columnas. En el tercero las repartimos aposta para que casi nunca coincidan:
 
 <Salida ejemplo="matrices/orden" paso="medir" />
 
@@ -271,7 +285,7 @@ A 2490 MHz, las 9216 operaciones por ciclo son 22,9 TFLOP/s. El kernel llega al 
   </Respuesta>
 </Predice>
 
-Tampoco se queda quieto. Tras 3000 lanzamientos la GPU está más caliente y ha bajado a 2445 MHz. Por eso conviene medir el techo en la misma tanda que lo demás. Así salen las siete versiones, cuBLAS y el kernel de solo `FFMA`, lanzados por turnos:
+Tampoco se queda quieto. Tras 3000 lanzamientos la GPU está más caliente y ha bajado a 2445 MHz. Por eso conviene medir el techo en la misma tanda que lo demás, y por eso la quinta versión y cuBLAS no tardan lo mismo en todas las tablas de este capítulo. Lo que se puede comparar es lo que va en la misma tabla. Así salen las siete versiones, cuBLAS y el kernel de solo `FFMA`, lanzados por turnos:
 
 <Salida ejemplo="matrices/versiones" paso="todas" />
 
@@ -293,7 +307,7 @@ Con matrices de 512 lo hemos comparado con un bucle normal, en la CPU, que tambi
 
 <Salida ejemplo="matrices/precision" paso="bits" />
 
-En la lista de kernels, con matrices de 512 la rejilla era de 4 × 8 × 2. Ese 2 son dos bloques por tesela. Si el bucle de la CPU parte cada suma en dos tramos de 256 y los junta al final, coinciden todos.
+En la lista de kernels, con matrices de 512 la rejilla era de 4 × 8 × 2. Ese 2 son dos bloques por tesela. Si el bucle de la CPU parte cada suma en dos tramos de 256 y los junta al final, coinciden todos. Quién suma las dos partes no lo sabemos, porque con ese tamaño no sale ningún kernel detrás.
 
   </Respuesta>
 </Predice>
@@ -312,7 +326,7 @@ En la tabla de las siete versiones sobra una fila. `cuBLAS con TF32` va por enci
 
 <Codigo ejemplo="matrices/versiones" archivo="medir.cu" region="cublas" />
 
-Esa línea deja que la biblioteca redondee A y B a <T id="tf32" adelanto="un formato de 32 bits que solo usa 19">TF32</T>, un formato con el rango de un `float` y menos cifras, antes de multiplicar <F id="17-2026-nvidia-cublas-13-5" en="§2.2.10" />. Con números más cortos puede usar los <T id="tensor-core" adelanto="la unidad de la GPU que multiplica matrices pequeñas">Tensor Cores</T>, unas unidades que multiplican matrices pequeñas enteras. En la lista aparece con otro nombre, `cutlass_80_tensorop_s1688gemm_128x128_32x3`, y ya sabes leer casi todo. Es un kernel hecho con CUTLASS, con teselas de bloque de 128 × 128, tramos de K de 32 y tres búferes. Las cuentas salen, porque (128 + 128) · 32 · 3 números de cuatro bytes son los 96 KiB que pide.
+Esa línea deja que la biblioteca redondee A y B a <T id="tf32" adelanto="un formato de 32 bits que solo usa 19">TF32</T>, un formato con el rango de un `float` y menos cifras, antes de multiplicar <F id="17-2026-nvidia-cublas-13-5" en="§2.2.10" />. Con números más cortos puede usar los <T id="tensor-core" adelanto="la unidad de la GPU que multiplica matrices pequeñas">Tensor Cores</T>, unas unidades que multiplican matrices pequeñas enteras. En esta GPU no van más deprisa que las otras. NVIDIA da para los dos el mismo máximo cuando los números son TF32 <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 30" />. Lo que cambia es que una sola instrucción hace 1024 multiplicaciones, y tenerlos ocupados cuesta mucho menos. En la lista aparece con otro nombre, `cutlass_80_tensorop_s1688gemm_128x128_32x3`, y ya sabes leer casi todo. Es un kernel hecho con CUTLASS, con teselas de bloque de 128 × 128, tramos de K de 32 y tres búferes. Las cuentas salen, porque (128 + 128) · 32 · 3 números de cuatro bytes son los 96 KiB que pide.
 
 El precio está en la tabla de errores. Con números entre 0 y 1 el resultado se aparta como mucho dos diezmilésimas. Con números de los dos signos, cerca de un 1 %, porque los productos se cancelan entre ellos y el error se queda. Que te valga depende de lo que hagas con esas matrices, y de eso trata <C id="tensor-cores">el capítulo siguiente</C>.
 
@@ -320,7 +334,7 @@ El precio está en la tabla de errores. Con números entre 0 y 1 el resultado se
 
 <Desarrolla tema="cuando-escribir-tu-gemm" />
 
-Para multiplicar dos matrices y ya está, llama a cuBLAS. Nuestra séptima versión empata con ella en un tamaño y pierde en casi todos los demás:
+Para multiplicar dos matrices y ya está, llama a cuBLAS. Nuestra séptima versión empata con ella en un tamaño y pierde en los demás:
 
 <Salida ejemplo="matrices/tamanos" paso="medir" />
 
@@ -438,7 +452,7 @@ Con cuentas de 1000 ciclos, el tramo siguiente se pide al empezar y llega en el 
 
 Con cuentas de 250, el tramo que se pidió al empezar no ha llegado cuando se acaban. Faltan 450 ciclos, y en ese rato el SM no hace nada. Con un tercer búfer se puede pedir también el tramo de después, así que hay dos de camino a la vez. Cada 700 ciclos se pueden hacer entonces dos tramos en vez de uno, 500 de cuentas y 200 de espera. Para no esperar nada harían falta cuatro, porque tres tramos de 250 ya cubren los 700.
 
-Es lo que les pasa a los Tensor Cores. Multiplican tan deprisa que las cuentas de un tramo duran mucho menos que la lectura del siguiente. En esta GPU el tercer búfer cabe por poco, porque los tres ocupan 96 de los 100 KB que tiene cada SM <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="tabla 34" />, y no queda sitio para otro bloque.
+En esta GPU el tercero sobra. Un tramo de ese kernel son 128 × 128 × 32 multiplicaciones, y con TF32 cada SM hace 128 por ciclo <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 30" />. Dura 4096 ciclos, bastante más que la lectura. El número del nombre, `cutlass_80`, es el de la arquitectura de la A100, que hace 512 por ciclo <F id="17-2022-sun-dissecting-tensor-cores" en="pág. 7" />, y ahí el tramo se queda en 1024. Puede que los tres búferes se eligieran para ella. No hemos encontrado dónde lo diga NVIDIA.
 
 </Solucion>
 

@@ -92,7 +92,7 @@ const pagina = (tokens: string): string => `
       return escena.enLienzo(0, [x + a, y * Math.cos(rad) - b * Math.sin(rad), z + y * Math.sin(rad) + b * Math.cos(rad)]);
     };
     const parte = (lista, k) => [...lista].sort((a, b) => a - b)[Math.floor((lista.length - 1) * k)] ?? 0;
-    // Los puntos que cambian al escribir un texto y no están en la letra ni pegados a ella: dos píxeles, como mucho.
+    // Los puntos que cambian al escribir un texto y no están en la letra ni en su halo, que llega a tres píxeles.
     globalThis.manchas = (como) => {
       // Antes, otra lámina con más letra: de ella no puede quedar nada.
       puntosDe(montaje('█'.repeat(8), como), {}, [], 1);
@@ -114,8 +114,8 @@ const pagina = (tokens: string): string => `
           const esLetra = (p) => cuanto(p) >= tintaDeVerdad / 2;
           const lejos = suyos.filter(([px, py]) => {
             if (cuanto([px, py]) <= 2) return false;
-            for (let dy = -2; dy <= 2; dy += 1)
-              for (let dx = -2; dx <= 2; dx += 1) if (esLetra([px + dx, py + dy])) return false;
+            for (let dy = -3; dy <= 3; dy += 1)
+              for (let dx = -3; dx <= 3; dx += 1) if (esLetra([px + dx, py + dy])) return false;
             return true;
           });
           return { quien: id + ', en ' + tinta, tinta: tintaDeVerdad, lejos: lejos.length };

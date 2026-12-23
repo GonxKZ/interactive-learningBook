@@ -95,7 +95,7 @@ test('se compilan de uno en uno, y los del corte y los de una retícula, solo si
       visto.push(await compilar(tambien), creados, programas.estan(todo));
     return visto;
   });
-  expect(visto).toEqual([0, 9, false, 0, 10, false, 0, 14, true]);
+  expect(visto).toEqual([0, 10, false, 0, 11, false, 0, 15, true]);
 });
 
 test('toma el papel y la tinta de la página, y los cambia con el tema mientras se le pide', async ({

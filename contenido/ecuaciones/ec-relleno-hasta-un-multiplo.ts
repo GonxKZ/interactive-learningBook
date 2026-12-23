@@ -14,7 +14,7 @@ const ecuacion: Ecuacion = {
       seLee: 'de',
       queEs:
         'Los bytes que llevas ocupados. Es también el número del primero que queda libre, porque se cuentan desde 0.',
-      unidad: 'byte',
+      unidad: ['byte', 'bytes'],
       minimo: 0,
       maximo: 64,
       paso: 1,
@@ -28,7 +28,7 @@ const ecuacion: Ecuacion = {
       seLee: 'a mayúscula',
       queEs:
         'La del miembro que quieres colocar o, para el hueco del final, la de la `struct` entera. Siempre es una potencia de dos.',
-      unidad: 'byte',
+      unidad: ['byte', 'bytes'],
       minimo: 1,
       maximo: 64,
       paso: 1,
@@ -40,7 +40,7 @@ const ecuacion: Ecuacion = {
     tex: 'r',
     nombre: 'relleno',
     seLee: 'erre',
-    unidad: 'byte',
+    unidad: ['byte', 'bytes'],
     queEs: 'Los bytes que hay que saltarse. Nunca llega a valer la alineación entera.',
   },
   calcular: ({ d = 0, A = 1 }) => (A - (d % A)) % A,

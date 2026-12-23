@@ -2,7 +2,7 @@ Cuatro hilos se reparten una suma. Cada uno guarda su parte en su hueco de un ar
 
 <Codigo ejemplo="acquire-y-release/terminan" archivo="terminan.cpp" />
 
-Lo compilamos con `-DRELAJADO`, y sale bien siempre.
+Lo compilamos con `-DRELAJADO`. Aquí sale bien.
 
 <Salida ejemplo="acquire-y-release/terminan" paso="cuenta" />
 
@@ -149,7 +149,7 @@ El 6 lo ha escrito el hilo 2 y el dato llega igual. Un `store`, en cambio, corta
 
 <Laboratorio id="lab09" escena="intercalar/secuencia-de-liberacion" />
 
-La regla ha cambiado. En la norma de 2011, las escrituras corrientes del mismo hilo también seguían la secuencia <F id="batty-2011-mathematizing" en="p. 5" />. Este programa avisa dos veces, con `release` y después con `relaxed`:
+En la norma de 2011, las escrituras corrientes del mismo hilo también seguían la secuencia <F id="batty-2011-mathematizing" en="p. 5" />. Después se quitaron. Este programa avisa dos veces, con `release` y después con `relaxed`:
 
 <Codigo ejemplo="acquire-y-release/finales" archivo="se-rompe.txt" />
 
@@ -220,7 +220,15 @@ Son tres preguntas distintas, y conviene no mezclarlas:
 
 </Comparativa>
 
-La tercera fila es la que engaña. En un x86, GCC paga todo el precio en la escritura, y con eso ya no pueden salir los dos ceros. El programa funciona en este ordenador y en todos los que tengan un procesador como este. La norma no lo promete, así que en Arm, o en otro compilador, puede fallar. Las veces que ha salido en las dos primeras filas tampoco dicen nada de cuál es más peligrosa. Las dos hacen las mismas instrucciones, y el número cambia cada vez que se ejecuta.
+La tercera fila es la que engaña. En un x86, GCC paga todo el precio en la escritura, y con eso ya no pueden salir los dos ceros. El programa funciona en este ordenador y en todos los que tengan un procesador como este.
+
+La norma no lo promete, y que falle en otro sitio depende de las instrucciones. Esto escribe Clang para los dos accesos en un Arm de los primeros de 64 bits, en uno de los de ARMv8.3 en adelante y en un Power:
+
+<Salida ejemplo="acquire-y-release/banderas" paso="en-otras" />
+
+En el primero no puede salir, porque un `ldar` no se adelanta a un `stlr` anterior. `ldapr` es una lectura `acquire` sin esa espera <F id="pulte-sewell-2018-armv8" en="p. 3 y §7" />, y con ella los dos ceros están permitidos. En Power, entre la escritura (`stw`) y la lectura (`lwz`) no hay nada que las sujete. Un programa que solo se ha probado en un x86, o en un Arm con la primera traducción, puede empezar a fallar por cambiar una opción del compilador.
+
+Las veces que ha salido en las dos primeras filas tampoco dicen nada de cuál es más peligrosa. Las dos hacen las mismas instrucciones, y el número cambia cada vez que se ejecuta.
 
 ## Vallas sueltas
 
@@ -232,7 +240,7 @@ El orden puede ir suelto, sin colgar de ninguna operación. Es una <Define id="v
 
 <Salida ejemplo="acquire-y-release/finales" paso="vallas" />
 
-Una valla sola no se comunica con nadie. Lo que hace es apoyarse en las atómicas que tiene cerca. La de `release` sincroniza con la de `acquire` si alguna escritura que va detrás de la primera la lee alguna lectura que va delante de la segunda <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.11, párr. 2" />. En el programa que recorre los finales es la parte que hemos añadido:
+Una valla sola no se comunica con nadie. Lo que hace es apoyarse en las atómicas que tiene cerca. La de `release` sincroniza con la de `acquire` si alguna escritura que va detrás de la primera la lee alguna lectura que va delante de la segunda <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.11, párr. 2" />. También se puede poner la valla en un solo lado. Una valla `release` sincroniza con una lectura `acquire`, y una escritura `release`, con una valla `acquire`, con la misma condición de que se lea lo escrito <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.11, párr. 3 y 4" />. En el programa que recorre los finales es la parte que hemos añadido:
 
 <Codigo ejemplo="acquire-y-release/finales" archivo="finales.py" region="sincroniza" />
 
@@ -262,7 +270,7 @@ La línea `probar 42` le dice al programa que tenga en cuenta también ese valor
 
 El hilo 1 escribe un 42 en `x` porque lo ha leído de `y`. El 2 lo ha escrito en `y` porque lo ha leído de `x`. Cada paso se justifica con el otro, y ninguna regla de las que has visto se queja. Son los <Define id="valor-de-la-nada">valores de la nada</Define>, y en vez de un 42 podría ser cualquier número.
 
-No hay procesador que haga eso. Es un fallo de las reglas, y todavía no tiene arreglo <F id="10-2023-bos-memory-ordering" en="«Out-of-Thin-Air Values»" />. Si se prohíbe que una escritura dependa de una lectura que depende de ella, hay que decir otra vez qué es depender, y ya hemos visto cómo acaba. Si se prohíbe que ninguna escritura se adelante a una lectura anterior, se puede, y entonces hay que pagar algo en Arm o en Power por cada lectura `relaxed` <F id="lahav-2017-repairing-sc" en="p. 2" />. La norma lo ha dejado en una recomendación, que las implementaciones no deberían producir valores que dependan de sí mismos <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.4, párr. 8" />. Quien escribe programas puede no pensar en ello. Quien quiere demostrar que uno es correcto tropieza ahí.
+No hay procesador que haga eso. Es un fallo de las reglas, y todavía no tiene arreglo <F id="10-2023-bos-memory-ordering" en="«Out-of-Thin-Air Values»" />. Si se prohíbe que una escritura dependa de una lectura que depende de ella, hay que decir otra vez qué es depender, y ya hemos visto cómo acaba. Prohibir que una escritura se adelante a las lecturas anteriores sí se puede, y entonces hay que pagar algo en Arm o en Power por cada lectura `relaxed` <F id="lahav-2017-repairing-sc" en="p. 2" />. La norma lo ha dejado en una recomendación, que las implementaciones no deberían producir valores que dependan de sí mismos <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.4, párr. 8" />. Quien escribe programas puede no pensar en ello. Quien quiere demostrar que uno es correcto tropieza ahí.
 
 ## La fila que pedía demasiado
 
@@ -300,7 +308,7 @@ Cada orden se convierte en instrucciones, y son distintas en cada procesador.
 
 Las traducciones de cada orden a varios procesadores están recogidas en una tabla de la Universidad de Cambridge <F id="cambridge-2016-cpp11-mappings" en="tablas de x86 y de ARMv8" />.
 
-En x86, las cuatro lecturas son el mismo `mov`. `store` con `relaxed` y con `release` también lo son, y solo cambia el de `seq_cst`, que es un `xchg`. En Arm hay instrucciones hechas para esto, `ldar` y `stlr`, y sirven a la vez para `acquire` o `release` y para `seq_cst`. En RISC-V se ven las piezas sueltas, y cada orden añade una valla al anterior. Todo un programa tiene que usar la misma traducción. En x86 hay otra que paga en la lectura y no en la escritura, y si se enlazan dos archivos compilados cada uno con la suya, el programa puede salir mal.
+En x86, las cuatro lecturas son el mismo `mov`. `store` con `relaxed` y con `release` también lo son, y solo cambia el de `seq_cst`, que es un `xchg`. En Arm hay instrucciones hechas para esto, `ldar` y `stlr`, y sirven a la vez para `acquire` o `release` y para `seq_cst`. Al usarlas para lo primero dan algo de más, que es no dejar que un `ldar` adelante a un `stlr`, y por eso se añadió `ldapr`. En RISC-V se ven las piezas sueltas, y cada orden añade una valla al anterior. Todo un programa tiene que usar la misma traducción. En x86 hay otra que paga en la lectura y no en la escritura, y si se enlazan dos archivos compilados cada uno con la suya, el programa puede salir mal.
 
 Que en x86 no se vea nada no quiere decir que dé igual. El compilador sí tiene en cuenta el orden, y sin `release` puede cambiar de sitio lo que iba antes, como en <C id="orden-de-la-memoria" a="el-compilador-también-cruza-accesos-y-elige-la-barrera" />.
 
@@ -322,7 +330,7 @@ La unidad es una suma de dos registros que espera a la anterior. La variable no 
 
 Leer cuesta lo mismo con cualquiera, porque es la misma instrucción. Guardar cuesta poco con `relaxed` y con `release`, y unas nueve sumas con `seq_cst`. Es el precio del `lock` que lleva `xchg` sin escribirlo, que es esperar a que se vacíe el búfer. La suma lo lleva siempre, porque sin él no sería indivisible, y por eso no hay nada que ahorrar. La valla `release` no es ninguna instrucción, y `seq_cst` vuelve a ser un `lock`.
 
-En un x86, entonces, cambiar `seq_cst` por `release` solo se nota si guardas mucho. Y si la variable la usan varios hilos a la vez, el orden casi da igual, porque lo que manda es traer la línea de otro núcleo, que en <C id="coherencia" /> costaba mucho más que nueve sumas. En Arm y en RISC-V se ahorra en más sitios.
+En un x86, entonces, cambiar `seq_cst` por `release` solo se nota si guardas mucho. Y si la variable la usan varios hilos a la vez, el orden casi da igual, porque lo que manda es traer la línea de otro núcleo, que en <C id="coherencia" /> costaba mucho más que nueve sumas. En Arm, guardar con `release` y con `seq_cst` es la misma instrucción, y lo que se ahorra está en bajar a `relaxed`. En RISC-V, cada escalón que se baja es una valla menos.
 
 ## El último cierra la puerta
 
@@ -334,7 +342,7 @@ Un valor que comparten varios hilos y que hay que destruir cuando ya no lo use n
 
 Copiar va con `relaxed`. Quien copia ya tenía el valor, así que nadie lo puede estar destruyendo y no hay nada que anunciar <F id="10-2023-bos-building-arc" en="«Building Arc», `Clone`" />.
 
-Soltar es distinto. El que destruye tiene que ver terminado todo lo que hicieron los demás con el valor. Cada uno suelta con `release`, y las restas forman una secuencia de liberación, igual que las sumas de `hechos`. El último la recoge con una valla `acquire`. Los demás se marchan sin mirar nada, y no pagan el `acquire` que no necesitan <F id="10-2023-bos-building-arc" en="«Building Arc», `Drop`" />.
+Soltar es distinto. El que destruye tiene que ver terminado todo lo que hicieron los demás con el valor. Cada uno suelta con `release`, y las restas forman una secuencia de liberación, igual que las sumas de `hechos`. El último la recoge con una valla `acquire`, que aquí hace pareja con escrituras `release` y no con otra valla. Los demás se marchan sin mirar nada, y no pagan el `acquire` que no necesitan <F id="10-2023-bos-building-arc" en="«Building Arc», `Drop`" />.
 
 En un x86 la valla no cuesta nada, y `fetch_sub` cuesta igual con cualquier orden. En Arm, con `acq_rel` se pagaría en cada resta.
 

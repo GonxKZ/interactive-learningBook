@@ -1,27 +1,32 @@
 {
   "id": "acquire-y-release/banderas",
-  "huella": "f7d116df43370fa7993c708aa9b14bd08c7473f8406e65096b1d3cbeefb4eae6",
+  "huella": "5b52dbf4e61e8e73aab121d1b406e5b22b9e5ff5be793856bc7cb7a169b143a9",
   "huellas": {
-    "manifiesto": "41d574cd3aa39a808971777bcb85c89aa16fa5041e1a1e18986071c6f54d32ce",
+    "manifiesto": "eee63f7706183f7be59db19ca8fbaf64405a0cb4ceee037050f9bd13ad481163",
     "archivos": [
       {
         "nombre": "banderas.cpp",
         "huella": "00062b725e6d687fcae14d2a248b1c0fceed0aff981a822a2bc98b8378435023"
+      },
+      {
+        "nombre": "una.c",
+        "huella": "8d11a5ac61ef1eb9661ffdfb123aa0ba9e1c25c60690152c6e26489ddd41e9e8"
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:45:07.119Z",
+  "ejecutado": "2026-12-23T09:13:35.660Z",
   "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 30.39
+    "carga": 44.32
   },
   "pasos": [
     {
@@ -29,7 +34,7 @@
       "orden": "g++ -std=c++23 -O2 banderas.cpp -o banderas && ./banderas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "de un millón de rondas, los dos ceros salen en\nrelaxed             101621\nrelease, acquire    566034\nseq_cst, acquire         0\nseq_cst                  0\nrelaxed y valla          0\n",
+      "salida": "de un millón de rondas, los dos ceros salen en\nrelaxed             522778\nrelease, acquire    599565\nseq_cst, acquire         0\nseq_cst                  0\nrelaxed y valla          0\n",
       "errores": ""
     },
     {
@@ -37,7 +42,15 @@
       "orden": "g++ -std=c++23 -O2 banderas.cpp -o banderas && taskset -c $(cat /sys/devices/system/cpu/cpu2/topology/thread_siblings_list) ./banderas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "de un millón de rondas, los dos ceros salen en\nrelaxed             112258\nrelease, acquire    104059\nseq_cst, acquire         0\nseq_cst                  0\nrelaxed y valla          0\n",
+      "salida": "de un millón de rondas, los dos ceros salen en\nrelaxed             107829\nrelease, acquire    105812\nseq_cst, acquire         0\nseq_cst                  0\nrelaxed y valla          0\n",
+      "errores": ""
+    },
+    {
+      "id": "en-otras",
+      "orden": "for a in 'aarch64-linux-gnu' 'aarch64-linux-gnu -march=armv8.3-a' 'powerpc64le-linux-gnu'; do echo \"$a\"; clang -std=c23 -O2 -ffreestanding -S -o - una.c --target=$a | grep -E '^\\s+(stlr|ldap?r\\s+w0|sync|stw|lwz|cmpd|isync)' | sed 's/^\\s*/    /; s/\\t/ /g'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aarch64-linux-gnu\n    stlr w9, [x8]\n    ldar w0, [x10]\naarch64-linux-gnu -march=armv8.3-a\n    stlr w9, [x8]\n    ldapr w0, [x10]\npowerpc64le-linux-gnu\n    sync\n    stw 4, 0(3)\n    lwz 3, 0(3)\n    cmpd 7, 3, 3\n    isync\n",
       "errores": ""
     }
   ]

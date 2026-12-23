@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Orden de memoria que no va en ninguna operación, sino suelto entre dos. En C++ es `std::atomic_thread_fence`, y vale para todas las atómicas que haya a su lado en el mismo [[hilo|hilo]].',
   frontera:
-    'Sola no sincroniza con nadie. Hace falta que la escritura de detrás de una la lea la lectura de delante de la otra.',
+    'Sola no sincroniza con nadie. Hace falta que la lectura que recoge encuentre lo que dejó la escritura que avisa. La pareja puede ser otra valla, o una operación con `release` o `acquire`.',
   falsosAmigos: [
     {
       palabra: 'barrera',

@@ -1,4 +1,5 @@
 import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
+import type { Tramo } from '#dominio/evidencia/evidencia.ts';
 
 const PB = (lugar: string) => ({ recurso: '16_esp_2026_protobuf_binary_wire_encoding', lugar });
 
@@ -10,21 +11,18 @@ const texto = `08 07 15 00 00 c0 3f 1d 00 00 10 c0
 02
 `;
 
-const bytes = (desde: number, cuantos: number) => {
-  const tramos = [];
-  for (let hechos = 0; hechos < cuantos;) {
-    const columna = (desde + hechos) % POR_LINEA;
-    const aqui = Math.min(cuantos - hechos, POR_LINEA - columna);
-    const linea = Math.floor((desde + hechos) / POR_LINEA) + 1;
-    tramos.push({
-      linea,
-      columna: 1 + 3 * columna,
-      lineaFinal: linea,
-      columnaFinal: 3 * (columna + aqui),
-    });
-    hechos += aqui;
-  }
-  return tramos;
+/** Dónde están esos bytes en el volcado: un tramo por cada línea que tocan. */
+const bytes = (desde: number, cuantos: number): readonly [Tramo, ...Tramo[]] => {
+  const columna = desde % POR_LINEA;
+  const aqui = Math.min(cuantos, POR_LINEA - columna);
+  const linea = Math.floor(desde / POR_LINEA) + 1;
+  const tramo = {
+    linea,
+    columna: 1 + 3 * columna,
+    lineaFinal: linea,
+    columnaFinal: 3 * (columna + aqui),
+  };
+  return aqui < cuantos ? [tramo, ...bytes(desde + aqui, cuantos - aqui)] : [tramo];
 };
 
 const diseccion: Diseccion = {

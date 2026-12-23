@@ -55,7 +55,7 @@
     },
     {
       "id": "por-niveles",
-      "titulo": "p.vy - G * dt, por niveles",
+      "titulo": "`p.vy - G * dt`, por niveles",
       "orden": "node niveles.ts 'p.vy - G * dt'",
       "espera": {
         "clase": "exito",
@@ -181,7 +181,7 @@
     },
     {
       "id": "pratt-lamina",
-      "titulo": "p.vy - G * dt, paso a paso",
+      "titulo": "`p.vy - G * dt`, paso a paso",
       "orden": "node pratt.ts 'p.vy - G * dt'",
       "espera": {
         "clase": "exito",

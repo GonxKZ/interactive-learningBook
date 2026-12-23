@@ -255,7 +255,12 @@ const LA_TABLA: readonly Solido[] = [
         pieza: 'objetos/tabla',
         forma: 'hilo',
         en: [x - BLOQUE.lado / 2, BASE + 3.5 * BLOQUE.alto, z - 0.6],
-        hasta: [EN_LA_TABLA[0] + 1.6 - cual * 0.3, BASE + 0.5, EN_LA_TABLA[2] + (cual === RAIZ ? 0.2 : 0.9)],
+        // Llegan al canto de la derecha, y no pisan la palabra.
+        hasta: [
+          EN_LA_TABLA[0] + 2.3,
+          BASE + 0.3,
+          EN_LA_TABLA[2] + (cual === RAIZ ? -0.7 : cual === 5 ? 0 : 0.7),
+        ],
         radio: 0.08,
         arco: 1,
         material: 'oro',

@@ -1,10 +1,20 @@
 /** Todo lo que se puede señalar en el instrumento, y qué contesta cada cosa. */
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { LINEAS, PAGINA, PISOS, cubreUnaLinea, lineaDe, lineaEnLaDeEncima, tablaDe } from './arbol.ts';
+import {
+  LINEAS,
+  PAGINA,
+  PISOS,
+  RAIZ,
+  cubreUnaLinea,
+  existe,
+  lineaDe,
+  lineaEnLaDeEncima,
+  tablaDe,
+} from './arbol.ts';
 import type { Piso, Tabla } from './arbol.ts';
-import type { Estado } from './estado.ts';
-import { idDeLinea, idDePagina, idDeTabla } from './identificadores.ts';
-import { cuantas, direccion, nombreDeTabla, tamano } from './textos.ts';
+import type { Estado, Tarea } from './estado.ts';
+import { LA_QUE_ENTRA, idDeLinea, idDeNumero, idDePagina, idDeTabla } from './identificadores.ts';
+import { SIGLAS, cuantas, direccion, nombreDeTabla, tamano } from './textos.ts';
 
 const conMayuscula = (texto: string): string => `${texto.charAt(0).toUpperCase()}${texto.slice(1)}`;
 
@@ -123,14 +133,62 @@ function examinarPagina(pagina: number): PiezaViva {
   };
 }
 
-export const piezas = ({ tablas, paginas }: Estado): readonly string[] => [
+function examinarLaQueEntra({ pagina, piso }: Tarea): PiezaViva {
+  const linea = lineaDe(pagina, piso);
+  return {
+    id: LA_QUE_ENTRA,
+    padre: null,
+    nombre: `La página ${direccion(pagina)}, a medio poner`,
+    valor:
+      piso === 0
+        ? `toca apuntarla en la línea ${linea} de la PT`
+        : `toca mirar la línea ${linea} de la ${SIGLAS[piso]}`,
+    explicacion:
+      'Su dirección se parte en cuatro números, uno por piso. Cada uno dice qué línea hay que mirar en la tabla de ese piso.',
+    partes: PISOS.toReversed().map(idDeNumero),
+    relaciones: [],
+  };
+}
+
+/** Qué bits de la dirección forman el número de un piso. */
+const bitsDe = (piso: Piso): string => {
+  const primero = Math.log2(PAGINA) + Math.log2(LINEAS) * piso;
+  return `del ${primero + Math.log2(LINEAS) - 1} al ${primero}`;
+};
+
+function examinarNumero({ tablas }: Estado, { pagina, piso: actual }: Tarea, piso: Piso): PiezaViva {
+  const linea = lineaDe(pagina, piso);
+  const tabla = tablaDe(pagina, piso);
+  const falta = piso === actual ? 'el que toca ahora' : piso > actual ? 'ya usado' : 'sin usar todavía';
+  return {
+    id: idDeNumero(piso),
+    padre: LA_QUE_ENTRA,
+    nombre: `El número de la ${SIGLAS[piso]}`,
+    valor: `${linea}, ${falta}`,
+    explicacion: `Son los bits ${bitsDe(piso)} de la dirección. Otra página con el mismo número aquí${
+      piso === RAIZ ? '' : ' y en los pisos de encima'
+    } pasa por esta misma línea.`,
+    partes: [],
+    relaciones: existe(tablas, tabla)
+      ? [{ tipo: 'apunta', hacia: idDeTabla(tabla), explicacion: 'Dice qué línea mirar en esta tabla.' }]
+      : [],
+  };
+}
+
+export const piezas = ({ tablas, paginas, tarea }: Estado): readonly string[] => [
   'cuentas',
+  ...(tarea === null ? [] : [LA_QUE_ENTRA]),
   ...tablas.map(idDeTabla),
   ...paginas.map(idDePagina),
 ];
 
 export function examinar(estado: Estado, id: string): PiezaViva | null {
   if (id === 'cuentas') return examinarCuentas(estado);
+  if (estado.tarea !== null) {
+    if (id === LA_QUE_ENTRA) return examinarLaQueEntra(estado.tarea);
+    const piso = PISOS.find((uno) => idDeNumero(uno) === id);
+    if (piso !== undefined) return examinarNumero(estado, estado.tarea, piso);
+  }
   const pagina = estado.paginas.find((otra) => idDePagina(otra) === id);
   if (pagina !== undefined) return examinarPagina(pagina);
   const [deTabla] = id.split('/');

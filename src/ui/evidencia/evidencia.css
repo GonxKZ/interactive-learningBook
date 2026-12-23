@@ -488,6 +488,9 @@
     margin-block-start: var(--e1);
   }
 
+  .junto {
+    white-space: nowrap;
+  }
   /* Una orden se parte entre argumentos, nunca dentro de uno, salvo que no quepa entero. */
   .argumento {
     display: inline-block;
@@ -665,6 +668,21 @@
     padding: var(--e2) var(--margen-codigo);
     cursor: pointer;
     list-style: none;
+    break-inside: avoid;
+  }
+
+  /*
+   * Siete líneas también van enteras en la página: las tres primeras y las tres últimas no se separan de las de al
+   * lado, no queda por dónde partirlas y Chrome dejaba la última sola en la página siguiente.
+   */
+  .paginas :is(.codigo, .salida):not(:has(:is(.linea, .sl):nth-child(8))) :is(.codigo-marco, .salida-marco) {
+    break-inside: avoid;
+  }
+
+  /* Al pie de una página, el botón se va con lo que abre: si no, se pulsa y parece que no ha salido nada. */
+  .salida-bloque[open] > summary,
+  .salida-resto[open] > summary {
+    break-after: avoid;
   }
 
   .salida-bloque > summary::-webkit-details-marker,

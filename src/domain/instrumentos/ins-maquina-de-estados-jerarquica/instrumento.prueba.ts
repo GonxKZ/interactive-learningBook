@@ -118,6 +118,60 @@ describe('lo que se lee al señalar cada pieza', () => {
     expect(cifras(inicio, 'cola')).toEqual(['8']);
   });
 
+  it('un evento dice en qué ha quedado', () => {
+    expect(motor.examinar(inicio, 'cola')?.partes).toEqual(['evento-1', 'evento-2', 'evento-3']);
+    expect(leer(inicio, 'evento-2')).toEqual([
+      'Evento 2: «avería»',
+      'espera en la cola',
+      'No se saca de la cola hasta que se haya acabado con los de antes.',
+    ]);
+    expect(leer(enElPaso('noche', 0, 1), 'evento-1')?.[1]).toBe('se está preguntando por él');
+    expect(leer(final('noche', 0), 'evento-2')).toEqual([
+      'Evento 2: «avería»',
+      'lo trató «encendido»',
+      'Fue el primero, de dentro afuera, que lo tenía escrito.',
+    ]);
+    expect(leer(final('averia', 0), 'evento-2')?.[1]).toBe('olvidado');
+    expect(leer(inicio, 'evento-4')).toBeNull();
+    expect(leer(inicio, 'evento-0')).toBeNull();
+  });
+
+  it('una transición dice de dónde se sale y dónde se entra', () => {
+    const [verde, noche] = [inicio, final('noche', 0)];
+    expect(leer(verde, 'estado-encendido/transicion-1')).toEqual([
+      'Con «avería»',
+      'se pasa a «averiado»',
+      'Estando en «verde», se sale de «verde», «funcionando» y «encendido» y se entra en «averiado», en ese orden.',
+    ]);
+    expect(leer(verde, 'estado-averiado/transicion-1')?.[2]).toBe(
+      'Estando en «averiado», se sale de «averiado» y se entra en «encendido», «funcionando» y «rojo», en ese orden.',
+    );
+    expect(leer(noche, 'estado-verde/transicion-1')?.[1]).toBe('se pasa a «ámbar»');
+    for (const id of [
+      'estado-verde/transicion-2',
+      'estado-verde/transicion-0',
+      'estado-verde/otra',
+      'estado-lluvia/transicion-1',
+    ]) {
+      expect(leer(verde, id)).toBeNull();
+    }
+  });
+
+  it('una transición de un estado a sí mismo no mueve nada', () => {
+    const { estado } = reducir(
+      motor.iniciar({
+        maquina: {
+          inicial: 'a',
+          estados: [{ id: 'a', nombre: 'a', madre: null, inicial: null }],
+          transiciones: [{ desde: 'a', evento: 'x', hacia: 'a' }],
+        },
+        llegan: [],
+      }),
+      { tipo: 'seguir' },
+    );
+    expect(leer(estado, 'estado-a/transicion-1')?.[2]).toBe('Estando en «a», no se mueve de donde está.');
+  });
+
   it('un estado que contiene a otros', () => {
     expect(leer(inicio, 'estado-funcionando')).toEqual([
       'Estado «funcionando»',
@@ -126,7 +180,12 @@ describe('lo que se lee al señalar cada pieza', () => {
     ]);
     const pieza = motor.examinar(inicio, 'estado-funcionando');
     expect(pieza?.padre).toBe('estado-encendido');
-    expect(pieza?.partes).toEqual(['estado-verde', 'estado-ambar', 'estado-rojo']);
+    expect(pieza?.partes).toEqual([
+      'estado-funcionando/transicion-1',
+      'estado-verde',
+      'estado-ambar',
+      'estado-rojo',
+    ]);
     expect(pieza?.termino).toBe('maquina-de-estados-jerarquica');
     expect(pieza?.relaciones).toEqual([
       { tipo: 'precede', hacia: 'estado-noche', explicacion: 'Con «anochece» se pasa a «noche».' },

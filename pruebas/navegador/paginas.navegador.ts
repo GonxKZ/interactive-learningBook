@@ -1,7 +1,10 @@
 /**
  * Tres capítulos del libro, página a página: lo que está cerrado va entero en una, abrirlo no mueve la hoja
- * que se lee, un título no se queda sin lo que titula y la dirección de cada página vuelve a ella.
+ * que se lee, un título no se queda sin lo que titula y la dirección de cada página vuelve a ella. Otro lleva
+ * las láminas que aún no tienen dibujo, cada una a una altura distinta de la hoja. Las que lo tienen ocupan su propio
+ * pliego: eso se mira en `pliegos.navegador.ts`.
  */
+import { existsSync, readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -15,6 +18,13 @@ const RAIZ = new URL('../../', import.meta.url);
 const CAPITULOS = ['v1/dram', 'v2/ambito-y-vida', 'v2/memoria-virtual'] as const;
 /** Uno de prueba, porque todos los del libro llevan alguna lámina. */
 const SIN_LAMINA = 'v2/procesos';
+const CARPETA = fileURLToPath(new URL('contenido/laminas/', RAIZ));
+/** Delante de cada una van tantas frases como le tocan por su sitio entre todas. */
+const SIN_MONTAJE = readdirSync(CARPETA)
+  .filter((id) => id.startsWith('lam-'))
+  .map((id, cual) => ({ id, frases: 1 + ((cual * 5) % 9) }))
+  .filter(({ id }) => !existsSync(`${CARPETA}${id}/montaje.ts`));
+const PARRAFO = 'Un párrafo del capítulo, para que cada lámina empiece a una altura distinta de la hoja. ';
 const VENTANAS = [
   { width: 1366, height: 768, abrir: true },
   { width: 390, height: 844, abrir: true },
@@ -25,14 +35,20 @@ const VENTANAS = [
 test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   const textos = await Promise.all(
     [...CAPITULOS, SIN_LAMINA].map(async (ruta) => {
       const carpeta = ruta === SIN_LAMINA ? 'pruebas/pagina' : 'contenido';
       return [`${ruta}.mdx`, await readFile(new URL(`${carpeta}/${ruta}.mdx`, RAIZ), 'utf8')] as const;
     }),
   );
-  const { bien, avisos } = await construir('paginas', Object.fromEntries(textos));
+  const conTodas = SIN_MONTAJE.map(
+    ({ id, frases }) => `${PARRAFO.repeat(frases)}\n\n<Lamina id="${id}" />\n`,
+  );
+  const { bien, avisos } = await construir('paginas', {
+    ...Object.fromEntries(textos),
+    'v2/hilos.mdx': conTodas.join('\n'),
+  });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/paginas/dist/', RAIZ)));
 });
@@ -41,7 +57,7 @@ test.afterAll(() => servidor.cerrar());
 interface Medida {
   /** La portadilla y lo cerrado, si ocupan más de una página. */
   readonly partidas: readonly string[];
-  /** Los títulos que se quedan en una página con su tabla en la siguiente. */
+  /** Los títulos que se quedan en una página con su tabla o su dibujo en la siguiente. */
   readonly solos: readonly string[];
   /** Los rótulos que cambian de sitio al abrir lo que nombran. */
   readonly movidas: readonly string[];
@@ -70,9 +86,12 @@ const medir = (page: Page, abrir: boolean): Promise<Medida> =>
       (cosa) => hojasDe(cosa).length > 0,
     );
     const partidas = [...enteras, ...cerradas].filter((cosa) => hojasDe(cosa).length > 1).map(nombre);
-    const solos = [...paginas.querySelectorAll('.ed-comparativa-marco')].flatMap((marco) => {
-      const titulo = marco.parentElement?.querySelector('.ed-comparativa-titulo') ?? marco;
-      return hojasDe(titulo)[0] === hojasDe(marco)[0] ? [] : [nombre(titulo)];
+    const solos = [
+      ...paginas.querySelectorAll('.ed-comparativa-marco, .lamina__dibujo, .lamina__sin-dibujo'),
+    ].flatMap((cosa) => {
+      const suyo = '.ed-comparativa-titulo, .lamina__cabecera';
+      const titulo = cosa.closest('.lamina, ed-comparativa')?.querySelector(suyo) ?? cosa;
+      return hojasDe(titulo).at(-1) === hojasDe(cosa)[0] ? [] : [nombre(titulo)];
     });
     const forma = (cosa: Element): string => getComputedStyle(cosa).display;
     const enLinea = [...paginas.children]
@@ -114,6 +133,74 @@ test('las portadas del índice y de cada volumen caben en su página', async ({ 
   }
 });
 
+test('el título de una lámina que aún no tiene dibujo va en la página de su texto', async ({ page }) => {
+  test.setTimeout(180_000);
+  for (const ventana of [
+    ...VENTANAS,
+    { width: 1440, height: 900 },
+    { width: 1366, height: 641 },
+    { width: 390, height: 664 },
+  ]) {
+    await page.setViewportSize(ventana);
+    await page.goto(`${servidor.origen}/libro/hilos/`);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.lamina')).toHaveCount(SIN_MONTAJE.length);
+    // Con el teléfono tumbado, lo que hay se queda con la página entera y el título va en la de antes.
+    if (ventana.height > 512)
+      expect((await medir(page, false)).solos, `a ${ventana.width} × ${ventana.height}`).toEqual([]);
+  }
+});
+
+test('en la página de una lámina, con el dedo, una línea dice qué une sin quitarle el sitio a una pieza', async ({
+  browser,
+}) => {
+  test.slow();
+  const contexto = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce',
+  });
+  const page = await contexto.newPage();
+  await page.goto(`${servidor.origen}/laminas/lam-tres-puertas-al-nucleo/`);
+  const puertas = page.locator('.lamina');
+  await expect(puertas).toHaveAttribute('data-viva', '');
+  const elegida = puertas.locator('.ficha[data-elegida]');
+  await puertas.locator('svg .pieza[data-pieza="scause"]').dispatchEvent('click');
+  await expect(elegida).toHaveAttribute('data-pieza', 'scause');
+  /** Lo que se ve de la línea que va de una petición a `scause`: su mitad y su punta. */
+  const linea = await puertas
+    .locator('.vinculo[data-encendida][data-desde="peticion"] .vinculo__linea')
+    .evaluate((una) => {
+      const { x, y, width, height } = una.getBoundingClientRect();
+      return { x: x + width / 2, mitad: y + height / 2, punta: y + height };
+    });
+  // Dentro de una pieza, aunque la punta de la línea esté a 6 px, no se toca la línea.
+  const tocada = puertas.locator('.vinculo[data-tocada]');
+  await page.touchscreen.tap(linea.x, linea.punta + 6);
+  await page.evaluate(
+    () => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo))),
+  );
+  await expect(tocada).toHaveCount(0);
+  await expect(elegida).toHaveAttribute('data-pieza', 'scause');
+  // A 10 px de la línea, sobre el fondo, se toca la línea. Al lado hay otra: gana la más cercana.
+  const masCerca = await puertas.locator('.vinculo[data-encendida] .vinculo__linea').evaluateAll(
+    (lineas, dedo) =>
+      lineas
+        .map((una) => {
+          const { x, width } = una.getBoundingClientRect();
+          const suya = una.closest<SVGElement>('.vinculo')?.dataset['relacion'] ?? '';
+          return { suya, lejos: Math.abs(x + width / 2 - dedo) };
+        })
+        .sort((a, b) => a.lejos - b.lejos)[0]?.suya,
+    linea.x - 22,
+  );
+  await page.touchscreen.tap(linea.x - 22, linea.mitad);
+  await expect(tocada).toHaveAttribute('data-relacion', masCerca ?? '');
+  await expect(puertas.locator('.lamina__estado')).toContainText('entrega datos a');
+  await contexto.close();
+});
+
 test('al pasar la hoja se cierra la ficha abierta, y el foco no devuelve el libro a ella', async ({
   page,
 }) => {
@@ -144,7 +231,8 @@ test('al pasar la hoja se cierra la ficha abierta, y el foco no devuelve el libr
 test('la dirección de algo que sigue en la página siguiente abre su pliego y no se mueve de él', async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  // Abre veinte veces un capítulo con sus láminas.
+  test.setTimeout(300_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const capitulo = `${servidor.origen}/libro/memoria-virtual/`;
   /** Por qué página está abierto el libro, contando desde la primera, y con fracción si se ha quedado a medias. */

@@ -1,0 +1,127 @@
+{
+  "id": "cadenas-en-java/concatenar",
+  "titulo": "Pegar textos con +",
+  "archivos": [
+    "Une.java",
+    "Bytes.java",
+    "Medida.java",
+    "Bucle.java",
+    "Informe.java",
+    "Registro.java",
+    "Orden.java",
+    "Capacidad.java"
+  ],
+  "pasos": [
+    {
+      "id": "bytecode",
+      "titulo": "Lo que deja el compilador",
+      "orden": "javac *.java && javap -c Une | sed -n '/une/,/areturn/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "makeConcatWithConstants"
+        }
+      }
+    },
+    {
+      "id": "receta",
+      "titulo": "La receta",
+      "orden": "javap -v Une | grep -A 1 'Method arguments'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\\u0001 (\\u0001)"
+        }
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "Como se hacía hasta Java 8",
+      "orden": "javac -XDstringConcat=inline -d antes *.java && javap -c -cp antes Une | sed -n '/une/,/areturn/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "StringBuilder.append"
+        }
+      }
+    },
+    {
+      "id": "bytes",
+      "titulo": "Lo que pide cada vez",
+      "orden": "java Bytes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "56 bytes"
+        }
+      }
+    },
+    {
+      "id": "bytes-antes",
+      "titulo": "Lo que pedía antes",
+      "orden": "java -cp antes Bytes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "112 bytes"
+        }
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "Letra a letra",
+      "orden": "java Bucle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "50439976"
+        }
+      }
+    },
+    {
+      "id": "informe",
+      "titulo": "Diez mil líneas",
+      "orden": "java Informe",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1001159960"
+        }
+      }
+    },
+    {
+      "id": "registro",
+      "titulo": "La misma línea con € y con EUR",
+      "orden": "java Registro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "160 bytes"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "De izquierda a derecha",
+      "orden": "java Orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compases: 32"
+        }
+      }
+    },
+    {
+      "id": "capacidad",
+      "titulo": "El sitio que va pidiendo un StringBuilder",
+      "orden": "java Capacidad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 34 70 142"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

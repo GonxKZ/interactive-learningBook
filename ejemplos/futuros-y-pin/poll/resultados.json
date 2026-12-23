@@ -1,0 +1,29 @@
+{
+  "id": "futuros-y-pin/poll",
+  "huella": "44072e484bf0e0be413beb7bc050391f5bef44e4f3c118344eb42c15efebeab9",
+  "huellas": {
+    "manifiesto": "1c5aa5cfbf521837eaa939c9368baa9d82411b2107d744d6e8337c6293741d49",
+    "archivos": [
+      {
+        "nombre": "poll.rs",
+        "huella": "4d9ce8a423995ec9a8ef7018419d770f820f75de728a6cae5564d25c0e4b27fd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:11:02.140Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 poll.rs && ./poll",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el futuro está hecho\n  empieza\nPending\naquí main hace otra cosa\n  sigue\nReady(42)\n",
+      "errores": ""
+    }
+  ]
+}

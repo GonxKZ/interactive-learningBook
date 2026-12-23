@@ -24,6 +24,24 @@ export function desplazamiento(ahora: number, visible: number, { desde, hasta }:
 }
 
 /**
+ * Dónde empieza una pieza dentro de la caja que se desplaza. Sale del sitio que le da el dibujo y no de lo que se ve:
+ * mientras una pieza viaja, en pantalla está todavía en otra parte.
+ */
+function sitioEn(caja: HTMLElement, pieza: HTMLElement): { readonly x: number; readonly y: number } {
+  let [x, y] = [0, 0];
+  let una: Element | null = pieza;
+  while (una instanceof HTMLElement && una !== caja && caja.contains(una)) {
+    x += una.offsetLeft;
+    y += una.offsetTop;
+    una = una.offsetParent;
+  }
+  // Una caja sin posición no cuenta para sus piezas, que se miden desde la misma que ella.
+  return una === caja
+    ? { x, y }
+    : { x: x - caja.offsetLeft - caja.clientLeft, y: y - caja.offsetTop - caja.clientTop };
+}
+
+/**
  * Para el elemento que se desplaza. `cual` elige dentro de él lo que tiene que verse, y `clave` cambia cuando cambia
  * lo que se cuenta. Lo que lleve `data-fijo` se queda arriba y tapa lo de debajo.
  */
@@ -36,7 +54,7 @@ export function useAsomar<Elemento extends HTMLElement>(
     const caja = lista.current;
     const suyo = caja?.querySelector<HTMLElement>(cual);
     if (caja === null || suyo === null || suyo === undefined || clave === null) return;
-    const arriba = suyo.getBoundingClientRect().top - caja.getBoundingClientRect().top + caja.scrollTop;
+    const arriba = sitioEn(caja, suyo).y;
     caja.scrollTop = desplazamiento(
       caja.scrollTop,
       caja.clientHeight,
@@ -47,7 +65,10 @@ export function useAsomar<Elemento extends HTMLElement>(
   return lista;
 }
 
-/** Para una tira que se desplaza a lo ancho: lo elegido queda siempre en el centro, también si cambia el papel. */
+/**
+ * Para una tira que se desplaza a lo ancho: lo elegido queda siempre en el centro, también si cambia el papel. Le pone
+ * `data-se-corre` para que su hoja de estilo sepa que ya hay un programa que la mueve.
+ */
 export function useCentrar<Elemento extends HTMLElement>(
   cual: string,
   clave: string | number,
@@ -56,11 +77,10 @@ export function useCentrar<Elemento extends HTMLElement>(
   useEfectoDeDibujo(() => {
     const caja = tira.current;
     if (caja === null) return;
+    caja.dataset['seCorre'] = '';
     const centrar = (): void => {
-      const suyo = caja.querySelector<HTMLElement>(cual)?.getBoundingClientRect();
-      if (suyo === undefined) return;
-      const { left, width } = caja.getBoundingClientRect();
-      caja.scrollLeft += suyo.left + suyo.width / 2 - left - width / 2;
+      const suyo = caja.querySelector<HTMLElement>(cual);
+      if (suyo !== null) caja.scrollLeft = sitioEn(caja, suyo).x + (suyo.offsetWidth - caja.clientWidth) / 2;
     };
     centrar();
     const alCambiarElPapel = new ResizeObserver(centrar);

@@ -1,0 +1,37 @@
+{
+  "id": "herencia-y-despacho/abstracta",
+  "huella": "2975829d17600b79fa7d47999e2bbcd4f43e5270809499f87451ece0fd9340db",
+  "huellas": {
+    "manifiesto": "910b8e0d121ad53ba7137cb6466eddde8850ff66ff90079389b38e14d692bbf7",
+    "archivos": [
+      {
+        "nombre": "arbol.cpp",
+        "huella": "5b71ea29f455ca0e79165371bad6b996282b6fcd3b762654ad4a668914bce58e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:26.491Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x v 0.5 * + vale 12\ny ahora, 102\n",
+      "errores": ""
+    },
+    {
+      "id": "suelto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DSUELTO -c arbol.cpp 2>&1 | grep -E \"error|note\"; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "arbol.cpp:70:13: error: cannot declare variable ‘suelto’ to be of abstract type ‘Binario’\narbol.cpp:31:8: note:   because the following virtual functions are pure within ‘Binario’:\narbol.cpp:7:20: note:     ‘virtual double Nodo::valor() const’\narbol.cpp:37:6: note:     ‘virtual void Binario::escribir() const’\n",
+      "errores": ""
+    }
+  ]
+}

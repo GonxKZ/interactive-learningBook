@@ -1,0 +1,45 @@
+{
+  "id": "enlazador/crece",
+  "huella": "a00cbc2429d9375966d66a25aa7b47ef5f39642e785e392ab56841cae45c6cfb",
+  "huellas": {
+    "manifiesto": "2d056dd927f9465dcf256f80e3d052a7fdb03ae98e59c498f02d5771ce6d88f4",
+    "archivos": [
+      {
+        "nombre": "uno.c",
+        "huella": "546fa8a5bcc154686324181e3e2793ad695bc4d54a4f896dfb968fa3ad26d7f8"
+      },
+      {
+        "nombre": "cuatro.c",
+        "huella": "be1ff79e8a2f5e1b7bf587aaaf405e131af22123dff7d98514280eee1cd1b984"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "334bdd7f15713c916faebeb17143a299f2ee2452b1f5b0734a2ca533be330443"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:18:13.825Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared uno.c -o libpasos.so\ngcc -std=c23 -Wall -Wextra -O2 principal.c -L. -lpasos -Wl,-rpath,'$ORIGIN' -o programa && ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pasos dados: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "despues",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared cuatro.c -o libpasos.so\n./programa 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "./programa: Symbol `pasos_dados' has different size in shared object, consider re-linking\npasos dados: 2\n",
+      "errores": ""
+    }
+  ]
+}

@@ -27,7 +27,7 @@ Lo hemos comprobado con el programa de las partículas, en una versión pequeña
 
 <Salida ejemplo="arquitecturas-de-software/vistas" paso="vistas" />
 
-Fuerzas y Mundo han desaparecido. Eran dos cajas para quien escribe el código, y el compilador, que optimiza todos los archivos juntos con `-flto`, ha metido el cuerpo de sus funciones en `main`. `guardar` es un hilo, y `dibujo`, otro proceso, al que nadie incluye y que en el primer dibujo está suelto.
+Fuerzas y Mundo han desaparecido. Eran dos cajas para quien escribe el código, y el compilador, que optimiza todos los archivos juntos con `-flto`, ha metido el cuerpo de sus funciones en `main`. La función `guardar` tampoco está, pero queda el hilo que arrancó, y `dibujo`, otro proceso, al que nadie incluye y que en el primer dibujo está suelto.
 
   </Respuesta>
 </Predice>
@@ -178,7 +178,7 @@ Quien admite complementos suele pedir más de una función, y las junta en una e
 
 <Salida ejemplo="arquitecturas-de-software/pila" paso="pila" />
 
-Se pregunta al de arriba, y si no sabe, al siguiente. Antes de arrancar solo está el ejecutable, y `vidas[1]` vale lo que se escribió en el código. Con el programa en marcha se apila el proceso, y cuando acaba se quita y vuelve a contestar el de abajo. El resto de GDB pregunta siempre igual y no sabe quién le ha contestado.
+Se pregunta al de arriba, y si no sabe, al siguiente. Antes de arrancar solo está el ejecutable, y `vidas[1]` vale lo que se escribió en el código. Con el programa en marcha se apila el proceso. GDB también puede grabar lo que va pasando y volver atrás, y entonces pone encima otra más. La nuestra solo guardó que `vidas[1]` había sido 7, así que contesta a eso y todo lo demás lo deja pasar al proceso. Cuando el programa acaba se quitan las dos y vuelve a contestar el de abajo. El resto de GDB pregunta siempre igual y no sabe quién le ha contestado.
 
 El propio capítulo avisa de que la pila no lo es del todo. Hay cosas que no tiene sentido poner encima de otras, y tuvieron que darles alturas fijas. Añade que a quienes mantienen GDB no les gusta mucho, y que nadie ha propuesto nada mejor.
 
@@ -358,25 +358,25 @@ Podría ser un programa con tres funciones. Son tres procesos que se hablan por 
 
 <Predice
   id="se-va-la-luz"
-  pregunta="Ana se muere mientras prueba c3. Al acabar el tercer cambio se muere el repartidor. ¿Cuál de las dos cosas hace que se pierda trabajo?"
+  pregunta="Hay cuatro cambios. Ana se apaga mientras prueba el tercero, y el repartidor, nada más terminar ese. ¿Cuál de las dos cosas hace que se pierda un cambio?"
   ejemplo="arquitecturas-de-software/ci"
   paso="ci"
 >
   <Opcion>Las dos</Opcion>
-  <Opcion>La muerte de Ana, porque nadie sabe que tenía c3</Opcion>
-  <Opcion correcta>La del repartidor</Opcion>
+  <Opcion>Que se apague Ana, porque nadie sabe que tenía c3</Opcion>
+  <Opcion correcta>Que se apague el repartidor</Opcion>
   <Respuesta>
 
 <Salida ejemplo="arquitecturas-de-software/ci" paso="ci" />
 
-El repartidor apunta el cambio como hecho cuando le contestan, no cuando lo entrega. Al cerrarse la conexión de Ana, c3 sigue el primero de la lista. En cambio la lista solo la tiene él, y con él se pierde.
+El repartidor apunta el cambio como hecho cuando le contestan, no cuando lo entrega. Al cerrarse la conexión de Ana, c3 sigue el primero de la lista y se lo lleva Blas. La lista, en cambio, solo la tiene él, y d4 estaba en ella. El día que alguien vuelva a arrancarlo no sabrá que ese cambio está sin probar.
 
   </Respuesta>
 </Predice>
 
 <Secuencia id="sec-un-ejecutor-que-se-apaga" />
 
-Que Ana se muera no se nota, y que se muera el repartidor lo para todo. Los ejecutores ven que se ha cerrado la conexión y se van, y el vigilante encuentra la puerta cerrada. En el de Das pasa lo mismo, y ella propone como mejora que un ejecutor que esté a medias termine y espere a que vuelva el repartidor <F id="16_lib_2016_aosa_500l_continuous_integration" en="«Error Handling» y «Smarter Test Runners»" />. En el dibujo son cuatro cajas iguales, y de unas se puede prescindir y de otra no.
+Que se apague Ana no se nota, y que se apague el repartidor lo para todo. Los ejecutores ven que se ha cerrado la conexión y se van, y el vigilante encuentra la puerta cerrada. En el de Das pasa lo mismo, y ella propone como mejora que un ejecutor que esté a medias termine y espere a que vuelva el repartidor <F id="16_lib_2016_aosa_500l_continuous_integration" en="«Error Handling» y «Smarter Test Runners»" />. En el dibujo son cuatro cajas iguales, y de unas se puede prescindir y de otra no.
 
 Este ejemplo tiene trampa, porque en la misma máquina el sistema avisa enseguida de que un proceso ha muerto. Entre dos máquinas, un cable desenchufado no dice nada. Por eso en el artículo el repartidor pregunta cada pocos segundos a todos si siguen ahí.
 
@@ -406,12 +406,12 @@ Entre 2000 y 2011 se puso nombre a <Hito id="ms-2005-rest-hexagonal-fowler-cloud
 
 | Estilo                          | Se cuenta en | Qué estaba pegado                                      | Cómo lo separa                                                                       |
 | ------------------------------- | ------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| REST                            | 2000         | El servidor y lo que recuerda de cada cliente          | Cada petición lleva todo lo que hace falta. Está en <C id="llamadas-remotas" />      |
-| Etapas con colas (SEDA)         | 2001         | Un hilo y una petición                                 | Una cola delante de cada etapa. En <C id="colas-y-contrapresion" />                  |
-| Inyección de dependencias       | 2004         | Una clase y la pieza concreta que usa                  | Otro rellena el campo                                                                |
-| Puertos y adaptadores           | 2005         | Las reglas y los aparatos                              | Todo lo de fuera se traduce                                                          |
-| Almacenar los eventos           | 2005         | Lo que pasó y cómo quedó                               | Se guarda lo que pasó, y lo otro se calcula. En <C id="patrones-de-la-nube" />       |
-| CQRS                            | 2011         | La forma de escribir los datos y la de leerlos         | Dos modelos, uno para cada cosa. También en <C id="patrones-de-la-nube" />           |
+| REST                            | 2000         | El servidor y lo que recuerda de cada cliente          | Cada petición lleva todo lo que hace falta. Está en <C id="llamadas-remotas" /> <F id="16_pap_2000_fielding_architectural_styles_network_software_rest_thesis" en="§3.4.3 y §5.1.3" /> |
+| Etapas con colas (SEDA)         | 2001         | Un hilo y una petición                                 | Una cola delante de cada etapa. En <C id="colas-y-contrapresion" /> <F id="16_pap_2001_welsh_culler_brewer_seda_sosp" en="§3" /> |
+| Inyección de dependencias       | 2004         | Una clase y la pieza concreta que usa                  | Otro rellena el campo <F id="16_gui_2004_fowler_inversion_of_control_dependency_injection" en="«Forms of Dependency Injection»" /> |
+| Puertos y adaptadores           | 2005         | Las reglas y los aparatos                              | Todo lo de fuera se traduce <F id="16_gui_2005_cockburn_hexagonal_architecture" en="«Intent»" /> |
+| Almacenar los eventos           | 2005         | Lo que pasó y cómo quedó                               | Se guarda lo que pasó, y lo otro se calcula. En <C id="patrones-de-la-nube" /> <F id="16_gui_2005_fowler_event_sourcing" en="«How it Works»" /> |
+| CQRS                            | 2011         | La forma de escribir los datos y la de leerlos         | Dos modelos, uno para cada cosa. También en <C id="patrones-de-la-nube" /> <F id="16_gui_2011_fowler_cqrs" en="«CQRS»" /> |
 
 </Comparativa>
 
@@ -477,7 +477,7 @@ Mira cuál de los dos sumandos manda en cada caso. Los viajes no dependen de los
 1. Por Dibujo, un viaje y 8 KB, que son 0,108 ms. Por Rejilla, mil viajes y 46 KB, algo más de 100 ms. No llega ni a diez fotogramas por segundo.
 2. 167, y solo si no se hiciera nada más.
 3. Un viaje y 46 KB son 0,146 ms. Llega de sobra. Mundo tiene que preguntar por todas antes de empezar a mover, y es un cambio en cómo está escrito Mundo. En la pizarra no se vería.
-4. Con una sola pregunta, los bytes. Dibujo pasa a 800 KB por fotograma, 0,8 ms, y todavía cabe. A partir de ahí conviene mandar menos. Con 16 bits por coordenada es la mitad, y en una pantalla no se nota. Otra manera es mandar cuántos hay en cada celda, porque con cien mil puntos los de una misma zona acaban en el mismo píxel.
+4. Con una sola pregunta, los bytes. Los de Rejilla son los que más crecen. Si la sala es la misma hay cien veces más partículas y cada una tiene cien veces más cerca, así que se pasa de 46 KB a unos 340 MB por fotograma, y por ahí ya no se puede cortar. Dibujo pasa a 800 KB por fotograma, 0,8 ms, y todavía cabe. A partir de ahí conviene mandar menos. Con 16 bits por coordenada es la mitad, y en una pantalla no se nota. Otra manera es mandar cuántos hay en cada celda, porque con cien mil puntos los de una misma zona acaban en el mismo píxel.
 
 </Solucion>
 

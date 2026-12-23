@@ -24,7 +24,7 @@ def ejecuta(nombre, puerto, muere_en=None):
 # endregion
 
 # region: reparte
-def reparte(escucha, cambios):
+def reparte(escucha, cambios, muere_tras):
     libres = []
     for _ in range(2):
         conexion, _ = escucha.accept()
@@ -40,24 +40,26 @@ def reparte(escucha, cambios):
             dice("repartidor", f"{cambio} pasa las pruebas, dice {nombre}")
             cambios.pop(0)
             libres.append((nombre, conexion, mensajes))
+            if cambio == muere_tras:
+                dice("repartidor",
+                     f"se apaga, y en su lista queda {cambios[0]}")
+                os._exit(1)
         else:
             dice("repartidor",
                  f"{nombre} ha muerto con {cambio}, que vuelve a la cola")
 # endregion
-    dice("repartidor", "se muere")
-    os._exit(1)
 
 def vigila(puerto):
     try:
         socket.create_connection(("localhost", puerto)).close()
     except ConnectionRefusedError:
-        dice("vigilante", "hay un cambio nuevo, d4, y nadie a quien contárselo")
+        dice("vigilante", "hay otro cambio, e5, y nadie a quien contárselo")
 
 if __name__ == "__main__":
     escucha = socket.create_server(("localhost", 0))
     puerto = escucha.getsockname()[1]
     ana = fork.Process(target=ejecuta, args=("ana", puerto, "c3"))
-    reparto = fork.Process(target=reparte, args=(escucha, ["a1", "b2", "c3"]))
+    reparto = fork.Process(target=reparte, args=(escucha, ["a1", "b2", "c3", "d4"], "c3"))
     blas = fork.Process(target=ejecuta, args=("blas", puerto))
     reparto.start(); ana.start(); blas.start()
     escucha.close()

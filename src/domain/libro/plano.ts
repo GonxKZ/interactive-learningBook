@@ -194,12 +194,25 @@ export function planoDe(
     return null;
   };
 
-  /** Hasta dónde hay que acercarse para leer lo que lleva escrito una pieza. Nada, si ya se lee o no lleva nada. */
+  /**
+   * Hasta dónde hay que acercarse para leer lo que lleva escrito una pieza. Nada, si ya se lee o no lleva nada. Si son
+   * varias iguales y con todas a la vista no se llega, se lee una sola y las demás asoman.
+   */
   const paraLeer = (
     { cual, puntos }: { readonly cual: IdPieza; readonly puntos: readonly V3[] },
     letreros: readonly Letrero[],
     relacionadas: ReadonlySet<IdPieza>,
-    { abierta, tamano, tope }: { readonly abierta: Pose; readonly tamano: Tamano; readonly tope: number },
+    {
+      abierta,
+      tamano,
+      tope,
+      unaSola = [],
+    }: {
+      readonly abierta: Pose;
+      readonly tamano: Tamano;
+      readonly tope: number;
+      readonly unaSola?: readonly Letrero[];
+    },
   ): Acercarse | null => {
     const suyos = letrerosDePieza(letreros, { pieza: cual, puntos, deDentro: descendientes(cual) });
     const papel = PAPELES[tamano];
@@ -216,7 +229,7 @@ export function planoDe(
         ...letreros.filter(({ pieza }) => pieza !== undefined && relacionadas.has(pieza)),
       ]),
     ];
-    let mejor: { readonly pose: Pose; readonly mide: number } = { pose: abierta, mide: lejos };
+    let mejor = { pose: abierta, mide: lejos, lejos };
     const intentos: readonly (readonly [readonly V3[], readonly Letrero[], number])[] = [
       [conLasSuyas.flatMap(esquinasDelLetrero), conLasSuyas, abierta.altura],
       [[...puntos, ...esquinas], suyos, abierta.altura],
@@ -229,15 +242,23 @@ export function planoDe(
       const pose = encuadrar(caben, { ...abierta, altura }, papel, PARA_LEER);
       if (pose === null) continue;
       const mide = mideDesde(pose, cuales);
-      if (mide > mejor.mide) mejor = { pose, mide: mideDesde(pose) };
+      if (mide > mejor.mide) mejor = { pose, mide: mideDesde(pose), lejos };
       if (mide >= minimo) break;
+    }
+    if (mejor.mide < minimo && unaSola.length > 0) {
+      for (const altura of [abierta.altura, ...DESDE_ARRIBA.filter((una) => una > abierta.altura)]) {
+        const pose = encuadrar(unaSola.flatMap(esquinasDelLetrero), { ...abierta, altura }, papel, PARA_LEER);
+        const mide = pose === null ? 0 : mideDesde(pose, unaSola);
+        if (pose !== null && mide > mejor.mide) mejor = { pose, mide, lejos: mideDesde(abierta, unaSola) };
+        if (mide >= minimo) break;
+      }
     }
     const { pose, mide } = mejor;
     if (pose === abierta) return null;
     const desde = Math.min(1, (abierta.distancia - tope) / (abierta.distancia - pose.distancia));
     return {
       pose: poseCorta(pose),
-      letra: [redondo(lejos), redondo(mide)],
+      letra: [redondo(mejor.lejos), redondo(mide)],
       ...(desde > 0 && Number.isFinite(desde) ? { desde: redondo(desde) } : {}),
     };
   };
@@ -248,6 +269,12 @@ export function planoDe(
     const hallada = dondeEsta(id, como, suyos);
     const piso = suyos[hallada?.nivel ?? 0];
     if (hallada === null || piso === undefined) return { pieza: id, nivel: 0, despiece };
+    // En un paso de un caso importan todas: es ahí donde se ve que no son la misma.
+    const iguales =
+      paso === undefined
+        ? piso.solidos.filter((uno) => uno.pieza === id && letrerosDe([uno]).length > 0)
+        : [];
+    const unaSola = iguales.length > 1 ? letrerosDe(iguales.slice(0, 1), como) : [];
     const poseEn = (tamano: Tamano): { readonly pose: Pose; readonly acercarse: Acercarse | null } => {
       const papel = PAPELES[tamano];
       const enSuPapel = hallada.nivel === 0 ? reposo[tamano] : piso.pose;
@@ -271,7 +298,12 @@ export function planoDe(
       // Dentro de una pieza siempre hay filete: se puede acercar cualquier cosa.
       const tope = hallada.nivel === 0 ? enSuPapel.distancia / DE_CERCA.hasta : Infinity;
       const relacionadas = paso?.relacionadas ?? new Set<IdPieza>();
-      const acercarse = paraLeer(hallada, piso.letreros[como], relacionadas, { abierta, tamano, tope });
+      const acercarse = paraLeer(hallada, piso.letreros[como], relacionadas, {
+        abierta,
+        tamano,
+        tope,
+        unaSola,
+      });
       return { pose: poseCorta(abierta), acercarse };
     };
     const enCada = { ancho: poseEn('ancho'), estrecho: poseEn('estrecho') };

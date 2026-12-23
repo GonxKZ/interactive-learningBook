@@ -41,65 +41,14 @@ const guiones = import.meta.glob<Guion>('/contenido/laminas/*/guion.ts', { eager
  * ocupe todo el marco. Hay que tocar su montaje. Cuando una cumple, se quita de aquí.
  */
 const PENDIENTES: Readonly<Record<string, readonly string[]>> = {
-  'lam-array-y-puntero-al-primero': [
-    '320 del-array-a-la-funcion 1',
-    '390 del-array-a-la-funcion 1',
-    '768 del-array-a-la-funcion 1',
-  ],
-  'lam-bufer-de-almacenamiento': ['320 con-barrera 3'],
-  'lam-cache-asociativa-por-conjuntos': [
-    '320 un-fallo 6',
-    '320 un-fallo 7',
-    '390 un-fallo 6',
-    '390 un-fallo 7',
-    '768 un-fallo 7',
-  ],
-  'lam-cadena-de-cinco-etapas': [
-    '320 carga-y-uso 7',
-    '320 el-resultado-de-la-anterior 2',
-    '320 el-resultado-de-la-anterior 7',
-    '320 sin-riesgos 4',
-    '390 carga-y-uso 7',
-    '390 el-resultado-de-la-anterior 7',
-    '768 carga-y-uso 7',
-    '768 el-resultado-de-la-anterior 7',
-  ],
-  'lam-cambio-de-tarea-cortex-m': ['320 tercer-tic 6'],
   'lam-cpu-minima': ['320 hasta-las-puertas 4', '320 un-load 2', '390 hasta-las-puertas 4', '390 un-load 2'],
-  'lam-direccion-y-procedencia': ['320 desmontar 1'],
-  'lam-memoria-como-cache-de-paginas': [
-    '320 falta-un-marco 3',
-    '320 no-queda-nada 1',
-    '390 falta-un-marco 3',
-    '390 no-queda-nada 1',
-    '768 falta-un-marco 3',
-    '768 no-queda-nada 1',
-  ],
   // Los ocho chips se levantan a la vez, y de cerca no se vería. Lo que llevan escrito está en su ficha.
   'lam-organizacion-de-la-dram': ['1366 el hilo 5', '320 el hilo 5', '390 el hilo 5', '768 el hilo 5'],
-  'lam-rueda-del-complemento-a-dos': [
-    '320 quince-mas-uno 3',
-    '320 quince-mas-uno 5',
-    '320 restar-es-avanzar 3',
-    '320 restar-es-avanzar 6',
-    '320 siete-mas-uno 3',
-    '320 siete-mas-uno 4',
-  ],
-  'lam-slab-con-colores': [
-    '1366 dos-primeros-objetos 2',
-    '320 dos-primeros-objetos 2',
-    '390 dos-primeros-objetos 2',
-    '768 dos-primeros-objetos 2',
-  ],
-  'lam-tabla-de-renombrado': ['320 poner-a-cero 2'],
-  'lam-tres-modelos-de-coste': ['320 a-saltos 1', '320 un-numero 1', '320 uno-detras-de-otro 1'],
-  'lam-vida-de-un-bloque': ['320 una-vida-entera 8'],
 };
 
 /** Las que tienen un letrero que se borra y no hay cámara que lo salve. */
 const SE_VAN: Readonly<Record<string, readonly string[]>> = {
-  'lam-cache-asociativa-por-conjuntos': ['768 un-fallo 7: decodificador 6 bits 0'],
-  'lam-slab-con-colores': ['1366 dos-primeros-objetos 2: indice 24 0'],
+  'lam-carrera-con-un-manejador': ['768 en-medio 6: manejador SysTick_Handler 0'],
 };
 
 interface Corta {
@@ -115,6 +64,8 @@ interface EnPantalla {
   readonly nivel: number;
   /** La lámina entera, tal como está en el papel: de ella se lee lo que quepa. */
   readonly entera?: boolean;
+  /** Pieza a pieza, cada una se mira apartada de las demás. */
+  readonly separadas?: boolean;
   readonly pieza: string;
   readonly solidos: readonly Solido[];
   readonly pose: Pose;
@@ -126,12 +77,15 @@ type EnCadaPaso = (tamano: Tamano, alto: number) => readonly EnPantalla[];
 function conPlano(lamina: Lamina, modulo: Exportado): EnCadaPaso {
   const dibujo = leerMontaje(modulo, lamina.recorridos);
   if (dibujo === null) return () => [];
-  const { casos } = planoDe(lamina, dibujo);
+  const { casos, paradas: hilo } = planoDe(lamina, dibujo);
   return (tamano, alto) =>
-    Object.entries(casos).flatMap(([caso, paradas]) =>
+    Object.entries({ 'el hilo': hilo, ...casos }).flatMap(([caso, paradas]) =>
       aSuTamano(paradas, tamano, alto / PAPELES[tamano].alto).flatMap(({ pieza, nivel, pose }, i) => {
-        const { solidos = [] } = niveles(dibujo.enElPaso(caso, i))[nivel] ?? {};
-        return pose === undefined ? [] : [{ caso, numero: i + 1, nivel, pieza, solidos, pose }];
+        const separadas = caso === 'el hilo';
+        const { solidos = [] } = niveles(separadas ? dibujo.enReposo : dibujo.enElPaso(caso, i))[nivel] ?? {};
+        return pose === undefined
+          ? []
+          : [{ caso, numero: i + 1, nivel, pieza, solidos, pose, separadas, entera: separadas && i === 0 }];
       }),
     );
 }
@@ -156,29 +110,42 @@ function lasQueNoSeLeen({ piezas }: Lamina, enCadaPaso: EnCadaPaso): readonly Co
   const deDentro = (id: string): readonly string[] =>
     piezas.filter(({ padre }) => padre === id).flatMap((una) => [una.id, ...deDentro(una.id)]);
   return Object.entries(ANCHOS).flatMap(([ventana, { tamano, ancho, alto }]) =>
-    enCadaPaso(tamano, alto).flatMap(({ caso, numero, entera = false, pieza, solidos, pose }) => {
+    enCadaPaso(tamano, alto).flatMap(({ caso, numero, entera = false, separadas = false, ...una }) => {
+      const { pieza, solidos, pose } = una;
       const hijas = deDentro(pieza);
-      const esquinas = esquinasDe(solidos, 0);
+      const esquinas = esquinasDe(solidos, separadas ? 1 : 0);
       const propias = esquinas.filter(({ solido }) => solido.pieza === pieza);
       const suyas =
         propias.length > 0
           ? propias
           : esquinas.filter(({ solido }) => solido.pieza !== undefined && hijas.includes(solido.pieza));
-      const puntos = suyas.flatMap((una) => una.puntos);
-      if (puntos.length === 0 || entera) return [];
+      if (suyas.length === 0 || entera) return [];
       const mirada = miradaDe(camaraDeEstampa(conPasoAdelante(pose), ancho, alto));
       const dentro = (uno: Letrero): boolean =>
         esquinasDelLetrero(uno)
           .map(mirada.proyector)
           .every(({ x, y }) => x > -1 && y > -1 && x < ancho + 1 && y < alto + 1);
-      return letrerosDePieza(letrerosDe(solidos), { pieza, puntos, deDentro: hijas })
-        .filter((uno) => daLaCara(uno, mirada))
-        .map((uno) => ({
-          donde: `${ventana} ${caso} ${String(numero)}`,
-          texto: uno.texto,
-          mide: dentro(uno) ? altoDeLetra(uno, mirada) : 0,
-        }))
-        .filter(({ mide }) => mide < LEGIBLE);
+      const cortas = (letreros: readonly Letrero[]): readonly Corta[] =>
+        letreros
+          .filter((uno) => daLaCara(uno, mirada))
+          .map((uno) => ({
+            donde: `${ventana} ${caso} ${String(numero)}`,
+            texto: uno.texto,
+            mide: dentro(uno) ? altoDeLetra(uno, mirada) : 0,
+          }))
+          .filter(({ mide }) => mide < LEGIBLE);
+      const como = separadas ? 'separadas' : 'juntas';
+      const puntos = suyas.flatMap((suya) => suya.puntos);
+      // Lo que está dentro de otra pieza tiene, en el hilo, su propio paso: se lee al llegar a él.
+      const deEllas = separadas ? [] : hijas;
+      const todas = cortas(letrerosDePieza(letrerosDe(solidos, como), { pieza, puntos, deDentro: deEllas }));
+      // De varias iguales, en el hilo basta con que se lea una.
+      const iguales = propias
+        .map(({ solido }) => letrerosDe([solido], como))
+        .filter((letreros) => letreros.some((uno) => daLaCara(uno, mirada)));
+      const seLeeUna =
+        separadas && iguales.length > 1 && iguales.some((letreros) => cortas(letreros).length === 0);
+      return seLeeUna ? [] : todas;
     }),
   );
 }
@@ -189,7 +156,8 @@ const losQueSeVan = (enCadaPaso: EnCadaPaso): readonly string[] =>
     const pasos = enCadaPaso(tamano, alto);
     return pasos.flatMap((ahora, i) => {
       const antes = pasos[i - 1];
-      if (antes?.caso !== ahora.caso || antes.nivel !== ahora.nivel) return [];
+      // De una pieza a la siguiente se cambia de asunto. Dentro de un caso, no.
+      if (antes?.caso !== ahora.caso || antes.nivel !== ahora.nivel || ahora.separadas === true) return [];
       const [deAntes, deAhora] = [antes, ahora].map(({ solidos, pose }) => ({
         letreros: letrerosDe(solidos),
         pose,

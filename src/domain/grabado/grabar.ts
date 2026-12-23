@@ -392,11 +392,7 @@ interface ComoSeImprime {
  * pieza encendida cambia de color para que se lea, también la de acento, que sería del color de la pieza. El trazo es el
  * hueco que deja en el rayado, más estrecho si al lado está el borde de la pieza.
  */
-function letrero(
-  c: Camara,
-  letra: Letra,
-  { caras, ventanas, luz, desdeQueAncho }: ComoSeImprime,
-): string {
+function letrero(c: Camara, letra: Letra, { caras, ventanas, luz, desdeQueAncho }: ComoSeImprime): string {
   const { impreso, centro, derecha, abajo, normal } = letra;
   if (punto(normal, mas(c.ojo, centro, -1)) <= 0) return '';
   const [o, x, z] = [

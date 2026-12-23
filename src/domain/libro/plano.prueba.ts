@@ -5,6 +5,7 @@ import { conSuMontaje, esPlano } from './con-su-montaje.ts';
 import type { MontajeLeido } from '../montaje/contrato.ts';
 import { PAPELES } from './estampas.ts';
 import type { Tamano } from './estampas.ts';
+import { altoDeLetra, letrerosDe } from './legible.ts';
 import { esquinasDe, miradaDe } from './llamadas.ts';
 import { planoDe } from './plano.ts';
 
@@ -155,6 +156,31 @@ describe('planoDe', () => {
     expect(ancla?.[1]).toBeCloseTo(1 + 5 + 1, 3);
     expect(ancla?.[0]).toBeGreaterThan(8);
     expect(ancla?.[0]).toBeLessThan(12);
+  });
+
+  it('de varias iguales que no se leen todas a la vez, en el hilo se lee una; en un recorrido se ven todas', () => {
+    const tarjetas = [-40, -20, 0, 20, 40].map((x, i): Solido => ({
+      ...caja('chip', [x, 1, 0], [8, 1, 8]),
+      id: `chip-${String(i)}`,
+      impresos: [{ texto: `add t${String(i)}`, en: [0, 0], cuerpo: 1.2 }],
+    }));
+    const solo: Montaje = {
+      metros: 1,
+      pose: { ...montaje.pose, grados: 0, altura: 60 },
+      solidos: [caja('placa', [0, 0, 0], [96, 1, 12]), ...tarjetas],
+    };
+    const suyo = planoDe(lamina, { enReposo: solo, enElPaso: () => solo });
+    const { acercarseEnEstrecho } = suyo.paradas.find((una) => una.pieza === 'chip') ?? {};
+    const { ancho, alto } = PAPELES.estrecho;
+    if (acercarseEnEstrecho === undefined) throw new Error('No se acerca');
+    const mirada = miradaDe(camaraDeEstampa(acercarseEnEstrecho.pose, ancho, alto));
+    const mide = letrerosDe(tarjetas.slice(0, 1)).map((uno) => altoDeLetra(uno, mirada));
+    // Al tamaño más pequeño, un punto del papel son 0,65 píxeles.
+    expect(Math.min(...mide) * 0.65).toBeGreaterThan(9);
+    expect(acercarseEnEstrecho.letra[1]).toBeCloseTo(Math.min(...mide), 1);
+
+    const enElCaso = suyo.casos['leer']?.[0]?.acercarseEnEstrecho;
+    expect(enElCaso?.letra[1] ?? 0).toBeLessThan(acercarseEnEstrecho.letra[1] / 2);
   });
 
   it('una pieza se coge con la mano y se lleva lo que tiene dentro; la lámina entera, no', () => {

@@ -1,0 +1,38 @@
+{
+  "id": "subsuncion-de-restricciones/parametro",
+  "huella": "3a134e684bd58f62080f1e1ace774d3ed87f6cff72d26020fb6ce4e1318c2c8f",
+  "huellas": {
+    "manifiesto": "aabc54f292f47f6bf7ba1d839a327ba449d0371583be6f510a95236efbea661c",
+    "archivos": [
+      {
+        "nombre": "parametro.cpp",
+        "huella": "191cd5d19bb142b9ba174b0cd9ab93962fcb270ae86fe872a5cdaf847ff02e2b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:42:27.740Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "parametro",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c parametro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "parametro.cpp:4:43: error: expected ‘class’ or ‘typename’ before ‘concept’\n    4 | template <typename T, template <typename> concept C>\n      |                                           ^~~~~~~\nparametro.cpp:4:43: error: expected identifier before ‘concept’\nparametro.cpp:4:43: error: expected ‘>’ before ‘concept’\nparametro.cpp:6:47: error: expected ‘class’ or ‘typename’ before ‘concept’\n    6 | template <typename... Ts, template <typename> concept C>\n      |                                               ^~~~~~~\nparametro.cpp:6:47: error: expected identifier before ‘concept’\nparametro.cpp:6:47: error: expected ‘>’ before ‘concept’\nparametro.cpp:7:43: error: ‘C’ was not declared in this scope\n    7 | constexpr bool cumplen<std::tuple<Ts...>, C> = (C<Ts> && ...);\n      |                                           ^\nparametro.cpp:7:44: error: template argument 2 is invalid\n    7 | constexpr bool cumplen<std::tuple<Ts...>, C> = (C<Ts> && ...);\n      |                                            ^\nparametro.cpp:9:51: error: expected ‘auto’ or ‘decltype(auto)’ after ‘integral’\n    9 | static_assert(cumplen<std::tuple<int, long>, std::integral>);\n      |                                                   ^~~~~~~~\nparametro.cpp:9:51: error: invalid use of ‘auto’ in template argument\nparametro.cpp:9:59: error: template argument 2 is invalid\n    9 | static_assert(cumplen<std::tuple<int, long>, std::integral>);\n      |                                                           ^\n"
+    },
+    {
+      "id": "parametro-clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c parametro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "parametro.cpp:4:43: error: template template parameter requires 'class' or 'typename' after the parameter list\n    4 | template <typename T, template <typename> concept C>\n      |                                           ^\nparametro.cpp:4:43: error: expected identifier\nparametro.cpp:6:47: error: template template parameter requires 'class' or 'typename' after the parameter list\n    6 | template <typename... Ts, template <typename> concept C>\n      |                                               ^\nparametro.cpp:6:47: error: expected identifier\nparametro.cpp:7:43: error: use of undeclared identifier 'C'\n    7 | constexpr bool cumplen<std::tuple<Ts...>, C> = (C<Ts> && ...);\n      |                                           ^\nparametro.cpp:9:51: error: too few template arguments for concept 'integral'\n    9 | static_assert(cumplen<std::tuple<int, long>, std::integral>);\n      |                                                   ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/concepts:109:13: note: template is declared here\n  108 |   template<typename _Tp>\n      |   ~~~~~~~~~~~~~~~~~~~~~~\n  109 |     concept integral = is_integral_v<_Tp>;\n      |             ^\n6 errors generated.\n"
+    }
+  ]
+}

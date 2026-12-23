@@ -1,0 +1,54 @@
+{
+  "id": "subsuncion-de-restricciones/forma",
+  "huella": "508dc386b40374dc2328ce2f404a4072faa01f3d3cc67f4ce513c4b07c9fdb2e",
+  "huellas": {
+    "manifiesto": "d9bff9f4236cd223b0aef0fd117ddb1ce051300df492b526e51268dad842b7d9",
+    "archivos": [
+      {
+        "nombre": "forma.cpp",
+        "huella": "37ac2743c3cdd97b9bb3bc88809795eadb98919ede7c6d262aca8ea0f21e08e6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:40:33.326Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "forma",
+      "orden": "g++ -std=c++23 -Wall -Wextra forma.cpp -o forma && ./forma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "número\nnúmero corto\nnúmero corto\n",
+      "errores": ""
+    },
+    {
+      "id": "forma-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra forma.cpp -o forma && ./forma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "número\nnúmero corto\nnúmero corto\n",
+      "errores": ""
+    },
+    {
+      "id": "con-entero",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_ENTERO forma.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "forma.cpp: In function ‘int main()’:\nforma.cpp:22:8: error: call of overloaded ‘ver(int)’ is ambiguous\n   22 |     ver(7);\n      |     ~~~^~~\nforma.cpp:22:8: note: there are 3 candidates\nforma.cpp:13:6: note: candidate 1: ‘void ver(auto:11) [with auto:11 = int]’\n   13 | void ver(Numero auto) { std::println(\"número\"); }\n      |      ^~~\nforma.cpp:14:6: note: candidate 2: ‘void ver(auto:12) [with auto:12 = int]’\n   14 | void ver(Corto auto) { std::println(\"número corto\"); }\n      |      ^~~\nforma.cpp:16:6: note: candidate 3: ‘void ver(auto:13) [with auto:13 = int]’\n   16 | void ver(Entero auto) { std::println(\"entero\"); }\n      |      ^~~\n"
+    },
+    {
+      "id": "con-entero-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_ENTERO forma.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "forma.cpp:22:5: error: call to 'ver' is ambiguous\n   22 |     ver(7);\n      |     ^~~\nforma.cpp:14:6: note: candidate function [with auto:1 = int]\n   14 | void ver(Corto auto) { std::println(\"número corto\"); }\n      |      ^\nforma.cpp:16:6: note: candidate function [with auto:1 = int]\n   16 | void ver(Entero auto) { std::println(\"entero\"); }\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "subsuncion-de-restricciones/forma",
+  "titulo": "Un concepto hecho de otros",
+  "determinista": true,
+  "archivos": [
+    "forma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "forma",
+      "titulo": "Tres números, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra forma.cpp -o forma && ./forma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "número\nnúmero corto\nnúmero corto"
+        }
+      }
+    },
+    {
+      "id": "forma-clang",
+      "titulo": "Tres números, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra forma.cpp -o forma && ./forma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "número\nnúmero corto\nnúmero corto"
+        }
+      }
+    },
+    {
+      "id": "con-entero",
+      "titulo": "Con una tercera función, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_ENTERO forma.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "con-entero-clang",
+      "titulo": "Con una tercera función, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_ENTERO forma.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    }
+  ]
+}

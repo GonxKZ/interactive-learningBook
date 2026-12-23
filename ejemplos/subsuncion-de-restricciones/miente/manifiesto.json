@@ -1,0 +1,50 @@
+{
+  "id": "subsuncion-de-restricciones/miente",
+  "titulo": "Dos cajas que se comparan",
+  "determinista": true,
+  "archivos": [
+    "miente.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "miente",
+      "titulo": "Lo que contesta el concepto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra miente.cpp -o miente && ./miente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\nfalse"
+        }
+      }
+    },
+    {
+      "id": "miente-clang",
+      "titulo": "Lo que contesta el concepto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra miente.cpp -o miente && ./miente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\nfalse"
+        }
+      }
+    },
+    {
+      "id": "comparar",
+      "titulo": "Y al comparar, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOMPARAR miente.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator==’"
+      }
+    },
+    {
+      "id": "comparar-clang",
+      "titulo": "Y al comparar, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCOMPARAR miente.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    }
+  ]
+}

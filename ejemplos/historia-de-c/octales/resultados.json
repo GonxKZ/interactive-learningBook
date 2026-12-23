@@ -1,0 +1,38 @@
+{
+  "id": "historia-de-c/octales",
+  "huella": "f056ee30edc80c8ff8cab2b53cceb7eec3f54f353bf6c7bce8304837679bf5d4",
+  "huellas": {
+    "manifiesto": "81644a7d3cbac12f50202c060cb060f17410c224e4bd371e70eac76c8c0e47d8",
+    "archivos": [
+      {
+        "nombre": "cuadrar.c",
+        "huella": "ba0c495e660025ac168043ccfc5cfe8f622863768902d3a14d053b4359010d21"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:37:12.859Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c2y -Wall -Wextra -pedantic cuadrar.c -o cuadrar && ./cuadrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "125 8 8\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c2y cuadrar.c -o cuadrar && ./cuadrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "125 8 8\n",
+      "errores": "cuadrar.c:4:28: warning: octal literals without a '0o' prefix are deprecated [-Wdeprecated-octal-literals]\n    4 |     int precios[] = { 125, 010, 0o10 };\n      |                            ^\n1 warning generated.\n"
+    }
+  ]
+}

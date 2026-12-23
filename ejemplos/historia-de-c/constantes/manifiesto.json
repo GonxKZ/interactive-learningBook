@@ -3,7 +3,8 @@
   "titulo": "Una constante con const y otra con constexpr",
   "archivos": [
     "con-const.c",
-    "con-constexpr.c"
+    "con-constexpr.c",
+    "con-static.c"
   ],
   "pasos": [
     {
@@ -33,6 +34,24 @@
         "salida": {
           "contiene": "5\n5"
         }
+      }
+    },
+    {
+      "id": "c2y-gcc",
+      "titulo": "Con static const y el borrador de C2y, en GCC",
+      "orden": "gcc -std=c2y con-static.c -o lados",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "variably modified"
+      }
+    },
+    {
+      "id": "c2y-clang",
+      "titulo": "Lo mismo en Clang",
+      "orden": "clang -std=c2y con-static.c -o lados && ./lados",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "as an extension"
       }
     }
   ],

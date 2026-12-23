@@ -126,7 +126,13 @@ function Copias({ estado, pieza }: DeEstado) {
   const { procesos, partes } = estado;
   const ventana = useLasUltimas(procesos.length);
   return (
-    <div className="numero-ventana banco__desliza" ref={ventana}>
+    <div
+      className="numero-ventana banco__desliza"
+      ref={ventana}
+      role="group"
+      tabIndex={0}
+      aria-label="Las copias y los trozos de la tabla que ve cada una"
+    >
       <div className="numero-copias" style={medidas({ '--copias': procesos.length })}>
         <p className="numero-cabeza" aria-hidden>
           <span>copia</span>

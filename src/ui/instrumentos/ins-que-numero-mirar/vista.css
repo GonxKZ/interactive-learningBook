@@ -3,6 +3,7 @@
   .numero {
     --trozo: clamp(24px, calc((100cqi - 14rem) / (var(--partes) + var(--suya))), 2.25rem);
     --fila: 24px;
+    --primera: 28px;
     --rotulo: max(11px, min(3.9cqi, var(--cuerpo-rotulo)));
     display: flex;
     flex-direction: column;
@@ -135,7 +136,7 @@
   .numero-filas {
     display: grid;
     grid-template-columns:
-      minmax(24px, 1fr) calc(var(--trozo) * var(--suya))
+      minmax(var(--primera), 1fr) calc(var(--trozo) * var(--suya))
       repeat(var(--partes), var(--trozo));
   }
 
@@ -174,6 +175,14 @@
 
   .numero-filas {
     grid-template-rows: repeat(var(--copias), var(--fila));
+  }
+
+  /* Si no caben todos los trozos, la ventana acaba donde acaba uno: así no queda ningún número a medias. */
+  @container (width < 28rem) {
+    .numero-ventana {
+      --antes: calc(var(--primera) + var(--suya) * 24px);
+      max-inline-size: calc(var(--antes) + round(down, 100cqi - var(--antes), 24px));
+    }
   }
 
   .numero-copia {
@@ -346,7 +355,7 @@
     white-space: nowrap;
   }
 
-  /* — Con ancho, las cuentas van al lado y las preguntas, de dos en dos ——————————————————————————————— */
+  /* — Con ancho, las cuentas van al lado, y con más, las preguntas de dos en dos ————————————————————————— */
 
   @container (min-width: 28rem) {
     .numero {
@@ -357,10 +366,21 @@
       grid-template-columns: minmax(0, max-content) minmax(10rem, 1fr);
       align-items: start;
     }
+  }
 
+  @container (min-width: 40rem) {
     .numero-preguntas {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--e4);
+    }
+  }
+
+  /* En una pantalla muy baja no cabe entera, y se mueve ella. En las demás no recorta nada. */
+  @media (height < 600px) {
+    .numero:not([data-medio='papel']) {
+      max-block-size: var(--alto-de-dibujo, none);
+      overflow: hidden auto;
+      scrollbar-width: none;
     }
   }
 

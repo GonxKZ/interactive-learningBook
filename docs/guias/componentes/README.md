@@ -307,3 +307,5 @@ Las que nadie ha tocado se siguen compartiendo.
 ## Texto dentro de los datos
 
 Las fichas, relaciones, términos y mitos admiten un marcado mínimo: `` `código` ``, `*énfasis*`, `**fuerza**` y `[[linea-de-cache|las líneas]]` para enlazar con la ontología. Los vínculos `presupone` y `es-un` de un término dicen también en qué estrato del glosario va: cada palabra descansa sobre las que declara así. Para escribir una de esas marcas tal cual se le pone delante una barra invertida.
+
+Los textos que van en un atributo (`titulo`, `pregunta`, `adelanto`) no pasan por Markdown, pero entienden esas mismas marcas: `` titulo="Al `recibir` le falta algo" `` sale con su código. El lugar de una cita, `en`, también; como se copia de la obra, un corchete o un asterisco sueltos se quedan como están.

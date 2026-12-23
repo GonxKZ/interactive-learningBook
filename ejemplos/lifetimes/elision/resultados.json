@@ -1,0 +1,65 @@
+{
+  "id": "lifetimes/elision",
+  "huella": "1379031c851f2f2f5cab26e50d068647664587aa2d8a92225d9ed9fa95f07e80",
+  "huellas": {
+    "manifiesto": "1ebb6188a08cdcf4ac1e8b25fb5fd22b05209482f3f18aad41b11f0ef8820a05",
+    "archivos": [
+      {
+        "nombre": "metodo.rs",
+        "huella": "0c08a95665730c46e704f7f85650742cac511097e7aa6ffd4c01a0ddecd5b0e6"
+      },
+      {
+        "nombre": "ayuda.rs",
+        "huella": "d802663d503a29b2fbf798241760c85879a1340bd77c0de831813f4a028ac781"
+      },
+      {
+        "nombre": "ambas.rs",
+        "huella": "655decb764c2cf5a4b2a46b090a699988281cd9db83ecb64a996c86933517dd2"
+      },
+      {
+        "nombre": "escondido.rs",
+        "huella": "6ba6193b2cd978912afe25a0d899a1ea06705029c1fbae8ac86a67b6b2ac9a8b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:59:46.984Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "metodo",
+      "orden": "rustc --edition 2024 metodo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: lifetime may not live long enough\n  --> metodo.rs:12:9\n   |\n 6 |     fn buscar(&self, clave: &str) -> &str {\n   |               -             - let's call the lifetime of this reference `'1`\n   |               |\n   |               let's call the lifetime of this reference `'2`\n...\n12 |         clave\n   |         ^^^^^ method was supposed to return data with lifetime `'2` but it is returning data with lifetime `'1`\n   |\nhelp: consider introducing a named lifetime parameter and update trait if needed\n   |\n 6 |     fn buscar<'a>(&self, clave: &'a str) -> &'a str {\n   |              ++++                ++          ++\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "ayuda",
+      "orden": "rustc --edition 2024 ayuda.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: lifetime may not live long enough\n --> ayuda.rs:9:24\n  |\n6 |     fn buscar<'a>(&self, clave: &'a str) -> &'a str {\n  |               --  - let's call the lifetime of this reference `'1`\n  |               |\n  |               lifetime `'a` defined here\n...\n9 |                 return nombre;\n  |                        ^^^^^^ method was supposed to return data with lifetime `'a` but it is returning data with lifetime `'1`\n  |\nhelp: consider reusing a named lifetime parameter and update trait if needed\n  |\n6 |     fn buscar<'a>(&'a self, clave: &'a str) -> &'a str {\n  |                    ++\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "ambas",
+      "orden": "rustc --edition 2024 ambas.rs && ./ambas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada Lovelace\n",
+      "errores": ""
+    },
+    {
+      "id": "escondido",
+      "orden": "rustc --edition 2024 escondido.rs && ./escondido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola a\n",
+      "errores": "warning: hiding a lifetime that's elided elsewhere is confusing\n --> escondido.rs:5:17\n  |\n5 | fn mitad(texto: &str) -> Trozo {\n  |                 ^^^^     ^^^^^ the same lifetime is hidden here\n  |                 |\n  |                 the lifetime is elided here\n  |\n  = help: the same lifetime is referred to in inconsistent ways, making the signature confusing\n  = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default\nhelp: use `'_` for type paths\n  |\n5 | fn mitad(texto: &str) -> Trozo<'_> {\n  |                               ++++\n\nwarning: 1 warning emitted\n\n"
+    }
+  ]
+}

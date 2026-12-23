@@ -240,7 +240,7 @@ function programa(estado: EstadoDeLaCarrera): readonly Solido[] {
         tono: i < hechas ? -0.25 : 0.2,
         aparte: [0, 3.5, 0],
         turno: i * 0.1,
-        impresos: [codigo(texto, [0, 0.6], 0.6)],
+        impresos: [codigo(texto, [0, 0.6], 0.62)],
       };
     }),
     {
@@ -434,7 +434,7 @@ function pila({ guardada }: EstadoDeLaCarrera): readonly Solido[] {
     material: 'carton',
     aparte: [0, 1, 0],
     turno: 0.8,
-    impresos: [codigo('Pila', [0, 2.35], 1)],
+    impresos: [codigo('Pila', [0, 2.35], 1.05)],
   };
   if (guardada === null) return [bandeja];
   const arriba = SOBRE_LA_TARJETA + 7 * PALABRA;

@@ -1,0 +1,29 @@
+{
+  "id": "limites-de-lo-distribuido/sesiones",
+  "huella": "8f58a20f61d020268623cd561da7aad8a28b3a06f1ca36bd06cbe1532e6c39b8",
+  "huellas": {
+    "manifiesto": "0945611ee4c316a38cb6a7920a31fb52737ab21736488dbb96d3eb08ac316094",
+    "archivos": [
+      {
+        "nombre": "sesion.py",
+        "huella": "0a635cd9ea7e50be68f41395cca85a426b0b81bb334b056007875d81dcf75a7e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:05:01.335Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "promesas",
+      "orden": "python3 sesion.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin decir nada (256 recorridos)\n  lecturas monótonas         falla en   4\n  leer lo que uno escribió   falla en  80\n  escrituras monótonas       falla en  64\n  escribir después de leer   falla en  20\n  tiene que esperar en                  0\n\nenseñando lo que ya conoce (256 recorridos)\n  lecturas monótonas         falla en   0\n  leer lo que uno escribió   falla en   0\n  escrituras monótonas       falla en   0\n  escribir después de leer   falla en   0\n  tiene que esperar en                121\n\n",
+      "errores": ""
+    }
+  ]
+}

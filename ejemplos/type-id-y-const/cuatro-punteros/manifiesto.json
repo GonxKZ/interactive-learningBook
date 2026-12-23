@@ -1,0 +1,28 @@
+{
+  "id": "type-id-y-const/cuatro-punteros",
+  "titulo": "Qué deja hacer cada puntero",
+  "determinista": true,
+  "archivos": [
+    "tabla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Las ocho asignaciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tabla.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "assignment of read-only"
+      }
+    },
+    {
+      "id": "tabla-clang",
+      "titulo": "Las ocho asignaciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tabla.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "read-only variable is not assignable"
+      }
+    }
+  ]
+}

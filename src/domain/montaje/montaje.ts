@@ -175,6 +175,8 @@ export interface Montaje {
   /** Metros que mide una unidad. Con esto se encaja un nivel dentro de otro y se dibuja la escala. */
   readonly metros: number;
   readonly solidos: readonly Solido[];
+  /** Los turnos del despiece, por orden, si no son los de sus sólidos: al quitar uno, los demás siguen saliendo igual. */
+  readonly turnos?: readonly number[];
   /** La pose del grabado impreso, y a la que se vuelve. */
   readonly pose: Pose;
   readonly corte?: Corte;

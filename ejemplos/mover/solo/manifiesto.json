@@ -1,0 +1,30 @@
+{
+  "id": "mover/solo",
+  "titulo": "Lo que se mueve y no se copia",
+  "archivos": [
+    "solo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar por tres tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra solo.cpp -o solo && ./solo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::thread"
+        }
+      }
+    },
+    {
+      "id": "copiar",
+      "titulo": "Copiar un archivo abierto",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DCOPIAR -c solo.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    }
+  ],
+  "determinista": true
+}

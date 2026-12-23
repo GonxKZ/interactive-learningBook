@@ -8,7 +8,7 @@ import { escribirEnC } from '#dominio/laboratorios/lab04/errores/programa.ts';
 import { useALaVista } from '#ui/instrumentos/comun/a-la-vista.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
-import { curva, dibujar, vuelta } from './geometria.ts';
+import { altosDe, curva, dibujar, enTramos, vuelta } from './geometria.ts';
 import type { Hilo, PuestoDibujado, TrozoEnSuSitio, VariableEnSuSitio } from './geometria.ts';
 import { ajustesDeErrores, lineasPosibles, viajesDe } from './gestos.ts';
 import type { Byte, Renglon } from './trozos.ts';
@@ -98,11 +98,14 @@ function Programa({
 
 /* — La memoria ———————————————————————————————————————————————————————————— */
 
+/** La letra en un renglón y las cifras en otro: con miles de bytes en la página, un solo elemento para cada uno. */
 function ByteDibujado({
   byte: { cifras, letra, como, tocado },
+  cuantos,
   nuevo,
 }: {
   readonly byte: Byte;
+  readonly cuantos: number;
   readonly nuevo: boolean;
 }) {
   return (
@@ -111,9 +114,9 @@ function ByteDibujado({
       data-como={como}
       data-tocado={tocado ?? undefined}
       data-nuevo={nuevo ? '' : undefined}
+      style={cuantos === 1 ? undefined : conNumeros({ '--cuantos': cuantos })}
     >
-      <b>{letra ?? ' '}</b>
-      <i>{cifras}</i>
+      {`${letra ?? ' '}\n${cifras}`}
     </span>
   );
 }
@@ -151,12 +154,14 @@ function TrozoDibujado({
         const previa = antes?.get(fila.id);
         return (
           <span key={fila.id} className="defensas-fila" {...pieza(fila.id)}>
-            {fila.bytes.map((byte, i) => (
+            {enTramos(fila.bytes).map(({ desde, cuantos, byte }) => (
               <ByteDibujado
-                key={i}
+                key={desde}
                 byte={byte}
+                cuantos={cuantos}
                 nuevo={
-                  previa !== undefined && (previa[i]?.cifras !== byte.cifras || previa[i].como !== byte.como)
+                  previa !== undefined &&
+                  (previa[desde]?.cifras !== byte.cifras || previa[desde].como !== byte.como)
                 }
               />
             ))}
@@ -342,11 +347,16 @@ const antesDe = (anterior: EstadoDeErrores | null, clase: Clase): Antes | null =
   );
 };
 
-function Vista({ estado, anterior, pieza, relacion }: Props) {
+function Vista({ estado, configuracion, anterior, pieza, relacion }: Props) {
   const { puestos, hechas } = estado;
+  const { programa, memoria } = altosDe(configuracion);
   const trozo = useALaVista<HTMLDivElement>('[data-tocado], [data-nuevo]', hechas);
   return (
-    <div className="defensas" data-varias={puestos.length > 1 ? '' : undefined}>
+    <div
+      className="defensas"
+      data-varias={puestos.length > 1 ? '' : undefined}
+      style={conNumeros({ '--programa': programa, '--memoria': memoria })}
+    >
       <Programa estado={estado} pieza={pieza} />
       <div className="defensas-puestos banco__desliza" ref={trozo}>
         {puestos.map((puesto) => (

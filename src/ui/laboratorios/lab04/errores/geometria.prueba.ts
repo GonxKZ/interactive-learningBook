@@ -9,7 +9,7 @@ import type {
 import { examinarPieza } from '#dominio/laboratorios/lab04/errores/piezas.ts';
 import { escribirEnC } from '#dominio/laboratorios/lab04/errores/programa.ts';
 import type { Instruccion } from '#dominio/laboratorios/lab04/errores/programa.ts';
-import { dibujar } from './geometria.ts';
+import { altosDe, dibujar, enTramos } from './geometria.ts';
 import type { PuestoDibujado } from './geometria.ts';
 import { ajustesDeErrores, lineasPosibles, viajesDe } from './gestos.ts';
 import { LINEAS_COMO_MUCHO, leerPrograma } from './leer.ts';
@@ -75,6 +75,32 @@ describe('la memoria de cada protección', () => {
         expect(
           Math.max(...cajas.map(({ hasta }) => hasta), ...variables.map(({ y }) => y + 1.5)),
         ).toBeLessThanOrEqual(alto);
+      }
+    }
+  });
+
+  it.each(TODAS)('en «%s» el alto de la lámina sirve para todos sus pasos', (_, configuracion) => {
+    const { programa, memoria } = altosDe(configuracion);
+    const pasos = historia(configuracion);
+    const ocupa = pasos.map(({ estado }) => dibujados(estado).reduce((suma, { alto }) => suma + alto, 0));
+    expect(memoria).toBeGreaterThan(Math.max(...ocupa));
+    expect(programa).toBeGreaterThanOrEqual(configuracion.programa.length * 1.5);
+    expect(altosDe(configuracion)).toBe(altosDe(configuracion));
+  });
+
+  it.each(TODAS)('en «%s» los tramos de una fila son sus ocho bytes, en orden', (_, configuracion) => {
+    for (const { estado } of historia(configuracion)) {
+      for (const { bytes } of dibujados(estado).flatMap(({ trozos }) =>
+        trozos.flatMap(({ filas }) => filas),
+      )) {
+        const tramos = enTramos(bytes);
+        expect(tramos.flatMap(({ byte, cuantos }) => Array.from({ length: cuantos }, () => byte))).toEqual(
+          bytes,
+        );
+        for (const { desde, cuantos, byte } of tramos) {
+          expect(bytes[desde]).toBe(byte);
+          if (cuantos > 1) expect([byte.como, byte.tocado]).toEqual(['fuera', null]);
+        }
       }
     }
   });

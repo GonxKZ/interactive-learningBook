@@ -5,11 +5,15 @@
 @layer componentes {
   .defensas {
     --fila: 1.5rem;
+    --hueco: 0.625rem;
+    --alto-del-programa: calc(var(--programa) * 1rem);
+    --alto-de-la-memoria: calc(var(--memoria) * 1rem);
     display: grid;
-    grid-template: 6.5rem minmax(0, 1fr) / minmax(0, 1fr);
-    gap: 0.625rem var(--e4);
+    /* La memoria ocupa lo suyo y el programa lo que quede, y nunca menos de cuatro líneas. */
+    grid-template: minmax(6.5rem, 1fr) minmax(0, var(--alto-de-la-memoria)) / minmax(0, 1fr);
+    gap: var(--hueco) var(--e4);
     /* Lo mismo en todos los pasos: la memoria crece por dentro. */
-    block-size: 24rem;
+    block-size: min(24rem, var(--alto-del-programa) + var(--hueco) + var(--alto-de-la-memoria));
     max-block-size: var(--alto-de-dibujo);
     font-family: var(--letra-codigo);
     font-size: 0.6875rem;
@@ -18,7 +22,7 @@
   }
 
   .defensas[data-varias] {
-    grid-template-rows: 9rem minmax(0, 1fr);
+    grid-template-rows: minmax(9rem, 1fr) minmax(0, var(--alto-de-la-memoria));
   }
 
   .banco-fotogramas .defensas {
@@ -212,8 +216,12 @@
   }
 
   .defensas-variable[data-vieja] > span {
-    text-decoration: underline wavy 1px;
-    text-underline-offset: 1px;
+    text-decoration: line-through 1px;
+  }
+
+  .defensas-variable[data-vieja] > * {
+    justify-self: start;
+    background: var(--papel-elevado);
   }
 
   /* El lacre de una capacidad. */
@@ -320,22 +328,18 @@
   }
 
   .defensas-byte {
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    font-size: 0.6875rem;
-    line-height: 0.75rem;
+    grid-column: span var(--cuantos, 1);
+    padding-block-start: 0.0625rem;
+    overflow: hidden;
+    font-size: 0.5625rem;
+    line-height: 0.6875rem;
+    letter-spacing: -0.03em;
+    text-align: center;
     white-space: pre;
   }
 
-  .defensas-byte b {
-    block-size: 0.75rem;
-  }
-
-  .defensas .defensas-byte i {
-    font-size: 0.5625rem;
-    line-height: 0.625rem;
-    letter-spacing: -0.03em;
+  .defensas-byte::first-line {
+    font-size: 0.6875rem;
   }
 
   /* Liberado: el recorte ya no está, y lo que había escrito se sigue leyendo. */
@@ -398,8 +402,8 @@
       );
   }
 
-  .defensas-byte[data-tocado='no'] > * {
-    visibility: hidden;
+  .defensas-byte[data-tocado='no'] {
+    color: transparent;
   }
 
   .defensas-limite {
@@ -485,11 +489,12 @@
   @container vista (min-width: 28rem) {
     .defensas:not([data-varias]) {
       grid-template: minmax(0, 1fr) / minmax(0, 0.8fr) minmax(0, 1fr);
-      block-size: 21rem;
+      block-size: min(22rem, max(var(--alto-del-programa), var(--alto-de-la-memoria)));
     }
 
     .defensas[data-varias] {
       grid-template-rows: 11.5rem minmax(0, 1fr);
+      block-size: 24rem;
     }
 
     .defensas[data-varias] .defensas-puestos {
@@ -510,6 +515,7 @@
   @container vista (max-width: 13rem) {
     .defensas {
       grid-template-rows: 5.5rem minmax(0, 1fr);
+      block-size: 24rem;
     }
 
     .defensas-cuerpo {

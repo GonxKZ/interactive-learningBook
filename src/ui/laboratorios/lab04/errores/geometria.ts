@@ -3,12 +3,17 @@
  * a la derecha, lo que solo sigue el asignador. A lo alto se mide en `rem`.
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
-import type { EstadoDeErrores, Puesto } from '#dominio/laboratorios/lab04/errores/motor.ts';
+import { motorDeErrores } from '#dominio/laboratorios/lab04/errores/motor.ts';
+import type {
+  ConfiguracionDeErrores,
+  EstadoDeErrores,
+  Puesto,
+} from '#dominio/laboratorios/lab04/errores/motor.ts';
 import type { Clase } from '#dominio/laboratorios/lab04/errores/narrar.ts';
 import { examinarPieza } from '#dominio/laboratorios/lab04/errores/piezas.ts';
 import { GRANULO } from '#dominio/laboratorios/lab04/errores/sombra.ts';
 import { contenidoDe } from './trozos.ts';
-import type { Fila, Guardado, Renglon, Trozo } from './trozos.ts';
+import type { Byte, Fila, Guardado, Renglon, Trozo } from './trozos.ts';
 
 /** Lo que se toca con el dedo mide al menos esto. */
 export const FILA = 1.5;
@@ -145,6 +150,65 @@ export function dibujar(estado: EstadoDeErrores, puesto: Puesto): PuestoDibujado
           ];
     }),
   };
+}
+
+/** Lo que ocupan de alto el programa y la memoria cuando más ocupan. */
+export interface Altos {
+  readonly programa: number;
+  readonly memoria: number;
+}
+
+/** El nombre de una protección, con su raya, y lo que hay de una a la siguiente. */
+const NOMBRE = 1.375;
+const ENTRE_PUESTOS = 0.75;
+/** Lo que está mal, escrito debajo de su línea. */
+const FALTA = 0.9375;
+
+const yaMedidas = new WeakMap<ConfiguracionDeErrores, Altos>();
+
+/** Se ejecuta el programa entero, para que la lámina mida lo mismo en todos sus pasos y no le sobre papel. */
+export function altosDe(configuracion: ConfiguracionDeErrores): Altos {
+  const medida = yaMedidas.get(configuracion);
+  if (medida !== undefined) return medida;
+  let estado = motorDeErrores.iniciar(configuracion);
+  let memoria = 0;
+  for (;;) {
+    const { puestos } = estado;
+    const deTodos = puestos.map((puesto) => NOMBRE + dibujar(estado, puesto).alto);
+    memoria = Math.max(
+      memoria,
+      deTodos.reduce((suma, alto) => suma + alto + ENTRE_PUESTOS, -ENTRE_PUESTOS),
+    );
+    const accion = motorDeErrores.siguiente(estado);
+    if (accion === null) break;
+    ({ estado } = motorDeErrores.reducir(estado, accion));
+  }
+  const altos = { programa: estado.programa.length * FILA + estado.faltas.length * FALTA, memoria };
+  yaMedidas.set(configuracion, altos);
+  return altos;
+}
+
+/** Un trozo de fila: bytes seguidos que se dibujan de una vez porque no tienen nada escrito. */
+export interface Tramo {
+  readonly desde: number;
+  readonly cuantos: number;
+  readonly byte: Byte;
+}
+
+/** Las zonas rojas y los huecos sin escribir son una sola mancha, y así no hay un elemento por cada byte. */
+export function enTramos(bytes: readonly Byte[]): readonly Tramo[] {
+  const tramos: Tramo[] = [];
+  for (const [i, byte] of bytes.entries()) {
+    const ultimo = tramos.at(-1);
+    const sigue =
+      byte.como === 'fuera' &&
+      byte.tocado === null &&
+      ultimo?.byte.como === 'fuera' &&
+      ultimo.byte.tocado === null;
+    if (sigue) tramos.splice(-1, 1, { ...ultimo, cuantos: ultimo.cuantos + 1 });
+    else tramos.push({ desde: i, cuantos: 1, byte });
+  }
+  return tramos;
 }
 
 /** La curva de un hilo entre dos orillas, en un dibujo de 100 de ancho. */

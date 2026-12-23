@@ -151,9 +151,14 @@ test('en la mesa libre se pide una línea del mismo conjunto, y es la que entra'
   await expect(pieza(mesa, 'direccion')).toContainText('0x080');
 });
 
-for (const ancho of [390, 1366]) {
-  test(`a ${ancho} px, tocar a uno de los cuatro que corren trae su caché a la vista`, async ({ page }) => {
-    const mesa = await abrir(page, CUATRO_RECORRIDOS, ancho);
+for (const [ancho, alto] of [
+  [390, 844],
+  [1366, 768],
+] as const) {
+  test(`a ${ancho} × ${alto} px, tocar a uno de los cuatro que corren trae su caché a la vista`, async ({
+    page,
+  }) => {
+    const mesa = await abrir(page, CUATRO_RECORRIDOS, ancho, alto);
     const seVe = (id: string) =>
       pieza(mesa, id).evaluate((suya) => {
         const [caja, marco] = [suya, suya.closest('.cache-calles')].map((una) =>

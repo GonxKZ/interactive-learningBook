@@ -1,0 +1,41 @@
+{
+  "id": "comportamiento-indefinido/tiempo",
+  "titulo": "Una luz que se enciende antes de dividir",
+  "archivos": ["reparte.c", "principal.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "normal",
+      "titulo": "reparte, con GCC y -O2",
+      "orden": "gcc -O2 -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - reparte.c | sed -n '/^reparte:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb' | sed 's/ *# .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "div"
+        }
+      }
+    },
+    {
+      "id": "atom",
+      "titulo": "La misma, preparada para un Atom",
+      "orden": "gcc -O2 -mtune=atom -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - reparte.c | sed -n '/^reparte:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb' | sed 's/ *# .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "div"
+        }
+      }
+    },
+    {
+      "id": "depurador",
+      "titulo": "Lo que queda en luz cuando el programa muere",
+      "orden": "for para in generic atom; do\n  gcc -std=c23 -O2 -mtune=$para reparte.c principal.c -o reparte\n  gdb -q -batch -ex run -ex 'print (int)luz' ./reparte 2>&1 |\n    grep 'SIG\\|^\\$1' | sed \"s/^/$para: /\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "atom: $1 = 0"
+        }
+      }
+    }
+  ]
+}

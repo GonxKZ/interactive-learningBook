@@ -1,10 +1,10 @@
 /** Las cuentas del dibujo: a qué escala va el tiempo, qué se ve en cada carril y cuándo llega cada ficha a su sitio. */
 import {
+  alternativas,
   avanzar,
   deTiron,
   iniciar,
   leQueda,
-  siguiente,
 } from '#dominio/instrumentos/ins-simulador-de-planificacion/maquina.ts';
 import type {
   Configuracion,
@@ -18,21 +18,28 @@ import { conComa, enMs } from '#dominio/instrumentos/ins-simulador-de-planificac
 import { escalaPara, parteDe, VUELO } from '../linea-de-tiempo/tiempo.ts';
 import type { Escala, Trecho } from '../linea-de-tiempo/tiempo.ts';
 
-function hastaElFinal(configuracion: Configuracion, pasos: number): Estado {
-  let estado = iniciar(configuracion);
-  for (let paso = 0; paso < pasos; paso += 1) {
-    const accion = siguiente(estado);
-    if (accion === null) break;
-    ({ estado } = avanzar(estado, accion));
+/** Con seis trabajos y eligiendo a mano salen unos dos mil momentos. Con más, la cuenta dejaría de ser instantánea. */
+const MOMENTOS = 2000;
+
+/** Todos los momentos por los que puede pasar una historia. Si elige quien lee, los de cada orden posible. */
+function momentosDe(configuracion: Configuracion, pasos: number): readonly Estado[] {
+  const momentos: Estado[] = [];
+  const pendientes = [{ estado: iniciar(configuracion), dados: 0 }];
+  for (let uno = pendientes.pop(); uno !== undefined && momentos.length < MOMENTOS; uno = pendientes.pop()) {
+    const { estado, dados } = uno;
+    momentos.push(estado);
+    if (dados < pasos)
+      for (const accion of alternativas(estado))
+        pendientes.push({ estado: avanzar(estado, accion).estado, dados: dados + 1 });
   }
-  return estado;
+  return momentos;
 }
 
-/** La escala de una escena, con las historias corridas hasta el final. */
+/** La escala de una escena, para que cada trozo se pueda tocar en cualquier momento de sus historias. */
 export const escalaDe = (historias: readonly Configuracion[], pasos: number): Escala =>
   escalaPara(
     historias
-      .map((una) => hastaElFinal(una, pasos))
+      .flatMap((una) => momentosDe(una, pasos))
       .map((estado) => ({ trozos: trozosDe(estado), hasta: estado.ahora })),
   );
 

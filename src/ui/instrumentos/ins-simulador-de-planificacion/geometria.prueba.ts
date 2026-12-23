@@ -52,8 +52,10 @@ describe('a qué escala va el tiempo', () => {
     (_, { configuracion, comparar, horizonte }) => {
       const historias = comparar === undefined ? [configuracion] : [configuracion, comparar.configuracion];
       const { minima, ventana, salto } = escalaDe(historias, horizonte);
-      for (const historia of historias) {
-        const estado = correr(historia, horizonte);
+      for (const [historia, hasta] of historias.flatMap((una) =>
+        Array.from({ length: horizonte + 1 }, (_, paso) => [una, paso] as const),
+      )) {
+        const estado = correr(historia, hasta);
         expect(estado.ahora).toBeLessThanOrEqual(ventana);
         const trozos = trozosDe(estado);
         for (const [lugar, zona] of zonasDe(trozos, DEDO / minima).entries()) {
@@ -67,6 +69,22 @@ describe('a qué escala va el tiempo', () => {
       expect(numerosDelEje(ventana, salto).length).toBeGreaterThan(2);
     },
   );
+
+  it('si elige quien lee, también en el orden que menos sitio deja', () => {
+    const { configuracion, horizonte } = escena('el-mejor-orden');
+    const { minima } = escalaDe([configuracion], horizonte);
+    let estado = iniciar(configuracion);
+    for (const elige of ['C', 'B', 'A']) {
+      ({ estado } = avanzar(estado, { elige }));
+      const trozos = trozosDe(estado);
+      for (const [lugar, zona] of zonasDe(trozos, DEDO / minima).entries()) {
+        const { desde = 0, hasta = 0 } = trozos[lugar] ?? {};
+        expect(zona.desde).toBeLessThanOrEqual((desde + hasta) / 2);
+        expect(zona.hasta).toBeGreaterThanOrEqual((desde + hasta) / 2);
+      }
+    }
+    expect(minima).toBeGreaterThan(escalaDe([{ ...configuracion, politica: 'fifo' }], horizonte).minima);
+  });
 
   it('sin ningún trozo, se ven diez milisegundos', () => {
     expect(escalaDe([escena('convoy').configuracion], 0)).toEqual({ minima: 0.5, ventana: 10, salto: 2 });

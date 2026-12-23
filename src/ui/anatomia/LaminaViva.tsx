@@ -328,6 +328,24 @@ interface PropsMesa {
   readonly verbos: readonly TipoDeRelacion[];
 }
 
+interface PropsMandoDelPaso {
+  readonly orden: 'anterior' | 'siguiente' | 'terminar';
+  readonly trazo: string;
+  readonly children: string;
+}
+
+/** Un botón del paso. Donde no caben las palabras se ve su dibujo, y las palabras siguen siendo su nombre. */
+function MandoDelPaso({ orden, trazo, children }: PropsMandoDelPaso) {
+  return (
+    <button type="button" className="lamina__boton lamina__mando-del-paso" data-mando={orden}>
+      <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true">
+        <path d={trazo} fill="none" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+      <span>{children}</span>
+    </button>
+  );
+}
+
 /** El dibujo con sus mandos. */
 function Mesa({ lamina, estampa, verbos }: PropsMesa) {
   const estilo: CSSProperties & Readonly<Record<'--ancho-minimo', string>> = {
@@ -368,18 +386,18 @@ function Mesa({ lamina, estampa, verbos }: PropsMesa) {
         )}
       </div>
       <div className="lamina__paso" hidden>
+        <p className="lamina__paso-numero" />
         <p className="lamina__paso-texto" aria-live="polite" />
         <div className="lamina__mandos-del-paso">
-          <button type="button" className="lamina__boton" data-mando="anterior">
+          <MandoDelPaso orden="anterior" trazo="M10 3 5 8l5 5">
             Paso anterior
-          </button>
-          <span className="lamina__paso-numero" />
-          <button type="button" className="lamina__boton" data-mando="siguiente">
+          </MandoDelPaso>
+          <MandoDelPaso orden="siguiente" trazo="m6 3 5 5-5 5">
             Paso siguiente
-          </button>
-          <button type="button" className="lamina__boton" data-mando="terminar">
+          </MandoDelPaso>
+          <MandoDelPaso orden="terminar" trazo="m4 4 8 8m0-8-8 8">
             Terminar el recorrido
-          </button>
+          </MandoDelPaso>
         </div>
       </div>
       <div

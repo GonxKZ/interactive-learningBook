@@ -263,23 +263,22 @@ function Carril(
   const { estado, anterior, sucesos, trabajo, pieza } = props;
   const { nombre, llega, situacion, acabo } = trabajo;
   return (
-    <div className="pla-fila" data-tinte={estado.trabajos.indexOf(trabajo)}>
-      <div
-        className="pla-carril"
-        data-acabado={acabo === null ? undefined : ''}
-        {...pieza(idDeCuenta(trabajo))}
-      >
-        <span className="pla-cuenta">
-          <b>{nombre}</b>
-          <span data-valor>{conComa(lleva(estado, trabajo))}</span>
-        </span>
-        <span className="tiempo-tira">
-          {ratosDe(estado, trabajo).map((rato) => (
-            <i key={rato.desde} className="pla-rato" data-que={rato.que} style={enElTiempo(rato)} />
-          ))}
-        </span>
-        <i className="pla-llegada" style={enElInstante(llega)} />
-      </div>
+    <div
+      className="pla-carril"
+      data-tinte={estado.trabajos.indexOf(trabajo)}
+      data-acabado={acabo === null ? undefined : ''}
+      {...pieza(idDeCuenta(trabajo))}
+    >
+      <span className="pla-cuenta">
+        <b>{nombre}</b>
+        <span data-valor>{conComa(lleva(estado, trabajo))}</span>
+      </span>
+      <span className="tiempo-tira">
+        {ratosDe(estado, trabajo).map((rato) => (
+          <i key={rato.desde} className="pla-rato" data-que={rato.que} style={enElTiempo(rato)} />
+        ))}
+      </span>
+      <i className="pla-llegada" style={enElInstante(llega)} />
       {situacion !== 'listo' && (
         <Ficha
           {...{ estado, anterior, sucesos, trabajo, pieza }}
@@ -343,7 +342,7 @@ function Vista(props: Props) {
   const impulsos =
     porColas(estado) && impulso !== null ? numerosDelEje(ancho, impulso).filter((cuando) => cuando > 0) : [];
   return (
-    <div className="tiempo pla" style={medidas}>
+    <div className="tiempo pla banco__desliza" style={medidas}>
       <Colas {...props} />
       <Rollo ancho={ancho}>
         <Procesador {...{ estado, pieza, escala, ancho, impulsos }} />

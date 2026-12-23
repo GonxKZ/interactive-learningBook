@@ -23,7 +23,8 @@
 
   /* Es lo único que cede si no cabe todo: se desliza hacia los lados y, en una página baja, también hacia abajo. */
   .tiempo > .tiempo-rollo {
-    flex: 0 1 auto;
+    display: grid;
+    flex: 1 1 auto;
     min-block-size: 5.5rem;
     margin: 0;
     padding: 0;
@@ -35,6 +36,8 @@
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    /* El dedo del último trozo cabe en el margen de la derecha. Que sobresalga no es motivo para deslizar. */
+    overflow-x: clip;
     inline-size: max(100%, var(--cuenta) + var(--ancho) * var(--ms) + 1.75rem);
   }
 

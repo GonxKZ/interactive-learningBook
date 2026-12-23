@@ -95,8 +95,8 @@
   }
 
   .pla-ficha > span {
-    font-size: 0.625rem;
-    line-height: 0.625rem;
+    font-size: 0.6875rem;
+    line-height: 0.6875rem;
   }
 
   /* Por donde ya se ha cortado, el papel queda dentado. */
@@ -130,13 +130,19 @@
   .pla-estante > .pla-ficha {
     /* Tan larga como lo que le queda, a la escala del tiempo. Si no caben todas, encogen a la vez. */
     flex: 0 1 calc(var(--peso) * var(--ms));
-    min-inline-size: 1.75rem;
+    min-inline-size: min-content;
+    padding-inline: 2px;
     /* Por dónde se cortará, con una muesca arriba y otra abajo: de lado a lado cruzaría lo que pone. */
     --muesca: linear-gradient(90deg, transparent calc(100% - 1px), var(--sobre-la-suya) 0);
     background:
       var(--muesca) 0 0 / calc(var(--corte) * 100%) 3px repeat-x,
       var(--muesca) 0 100% / calc(var(--corte) * 100%) 3px repeat-x,
       var(--suya);
+  }
+
+  .pla-estante > .pla-ficha > b {
+    min-inline-size: 1.5rem;
+    text-align: center;
   }
 
   .pla-nivel {
@@ -243,16 +249,14 @@
   .pla-carriles {
     position: relative;
     z-index: 0;
-  }
-
-  .pla-fila {
-    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(var(--alto-de-carril), 1fr);
   }
 
   .pla-carril {
     position: relative;
     display: block;
-    block-size: var(--alto-de-carril);
     border-block-start: var(--trazo) solid var(--linea);
     outline-offset: -2px;
   }
@@ -321,10 +325,10 @@
   }
 
   /* La de quien no está en la cola va clavada en su instante. */
-  .pla-fila > .pla-ficha {
+  .pla-carril > .pla-ficha {
     position: absolute;
     z-index: 1;
-    inset-block-start: 0;
+    inset-block-start: calc(50% - var(--alto-de-carril) / 2);
     inset-inline-start: calc(var(--cuenta) + var(--desde) * var(--ms));
     inline-size: var(--dedo);
     block-size: var(--alto-de-carril);
@@ -346,8 +350,7 @@
 
   /* — Dónde está cada uno, y las medidas ————————————————————————————————————— */
 
-  .pla-sitios,
-  .pla-medidas {
+  .pla-sitios {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -369,14 +372,60 @@
     color: var(--tinta);
   }
 
+  /* Cada medida, en su renglón: si a veces cupieran las dos en uno, el dibujo cambiaría de alto al acabar el primero. */
   .pla-medidas {
     border-block-start: var(--trazo) solid var(--linea-firme);
   }
 
-  /* Lo que se mide tiene que caber siempre en un renglón, o el dibujo cambiaría de alto al acabar el primero. */
-  @container vista (inline-size < 26rem) {
+  .pla-de-sobra {
+    display: none;
+  }
+
+  @container vista (inline-size >= 22rem) {
+    .pla-medidas {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      justify-content: space-between;
+      gap: 0 var(--e3);
+    }
+  }
+
+  @container vista (inline-size >= 28rem) {
     .pla-de-sobra {
-      display: none;
+      display: inline;
+    }
+  }
+
+  /* Con la letra al doble no cabe todo a la vez: se desliza el dibujo entero, y su alto no cambia. En papel sale todo. */
+  @container vista (inline-size < 13rem) {
+    .tiempo.pla:not(.banco-fotogramas *) {
+      box-sizing: border-box;
+      block-size: var(--alto-de-dibujo);
+    }
+
+    .tiempo.pla > .tiempo-rollo {
+      flex: none;
+    }
+
+    .pla-titulo {
+      max-inline-size: 100%;
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .pla-medida {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+  }
+
+  @container vista (inline-size >= 13rem) {
+    .tiempo.pla {
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      background: none;
+      touch-action: auto;
     }
   }
 

@@ -1,172 +1,200 @@
 /*
- * Una caja de imprenta vista desde arriba. Los huecos están hundidos en la bandeja y las piezas, levantadas. Las
- * medidas salen del lado de un hueco: así la misma caja sirve para tres bandejas y para seis.
+ * Una cajonera vista de frente. Los huecos están hundidos y las fichas, apoyadas en ellos. Las regiones del proceso
+ * llevan la misma cuadrícula, con el mismo margen a la izquierda, para que cada columna siga siendo la misma.
  */
 @layer componentes {
-  .fragmentos {
-    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
-    --pagina: var(--alto-de-dibujo, 100rem);
-    /* Bandejas por fila, el papel que tienen para ellas y el lado de un hueco. */
-    --por-fila: 3;
-    --papel-de-la-caja: 100cqi;
-    --entre: 0.5rem;
-    --rotulo: 1.0625rem;
-    --lado: min(
-      2.25rem,
-      calc((var(--papel-de-la-caja) - (var(--por-fila) - 1) * var(--entre)) / (4 * var(--por-fila)))
+  .marcos {
+    --por-fila: 8;
+    --margen: 1.5rem;
+    --entre: 0.4375rem;
+    /* Lo que mide un hueco, y lo que miden entonces todos los cajones. */
+    --hueco-mayor: 2.25rem;
+    --todos: calc(
+      var(--cajones) * 16 / var(--por-fila) * var(--hueco-mayor) + (var(--cajones) - 1) * var(--entre) + 4px
     );
     display: grid;
-    gap: var(--e3);
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    box-sizing: content-box;
-    max-block-size: var(--pagina);
-    font-size: 0.875rem;
-    line-height: 1.35;
+    gap: 0.5rem;
+    grid-template: auto minmax(3.25rem, 1fr) auto / minmax(0, 1fr);
+    /* Con los cajones abiertos del todo y, debajo, una hoja por región. Si no caben, los cajones encogen. */
+    block-size: min(var(--alto-de-dibujo), var(--todos) + 3.75rem + var(--regiones) * 2.625rem);
+    font-family: var(--letra-codigo);
+    font-size: 0.8125rem;
+    line-height: 1.25;
   }
 
-  .fragmentos[data-bloques='4'] {
-    --por-fila: 2;
+  .marcos,
+  .marcos * {
+    box-sizing: border-box;
   }
 
-  .fragmentos :is(p, small, b, i) {
+  .marcos :is(p, i) {
     margin: 0;
-    font-size: inherit;
-    line-height: inherit;
+    font-style: normal;
   }
 
-  .fragmentos [data-valor] {
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-
-  .fragmentos :is(.fragmentos__memoria, .fragmentos__proceso) > p {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.5rem;
-    justify-content: space-between;
-    min-block-size: 1lh;
-  }
-
-  .fragmentos .fragmentos__proceso > p {
-    justify-content: start;
-  }
-
-  .fragmentos b {
+  .marcos b {
     font-weight: var(--peso-fuerte);
   }
 
-  /* — La caja —————————————————————————————————————————————————————————————— */
-
-  .fragmentos__caja {
-    /* Lo que ocupa una bandeja con su rótulo y su separación, a lo ancho y a lo alto. */
-    --salto-x: calc(4 * var(--lado) + var(--entre));
-    --salto-y: calc(4 * var(--lado) + var(--rotulo) + 0.375rem);
-    position: relative;
-    inline-size: calc(var(--por-fila) * var(--salto-x) - var(--entre));
-    block-size: calc(var(--filas, 1) * var(--salto-y) - 0.375rem);
-    margin-inline: auto;
+  .marcos__memoria {
+    display: grid;
+    grid-row: span 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
   }
 
-  .fragmentos[data-bloques='4'] .fragmentos__caja,
-  .fragmentos[data-bloques='6'] .fragmentos__caja {
-    --filas: 2;
-  }
-
-  .fragmentos :is(.fragmentos__bandeja, .fragmentos__pieza, .fragmentos__busca) {
-    --x: calc(mod(var(--bloque), var(--por-fila)) * var(--salto-x));
-    --y: calc(round(down, var(--bloque) / var(--por-fila), 1) * var(--salto-y));
-    position: absolute;
-    inset-block-start: var(--y);
-    inset-inline-start: var(--x);
-  }
-
-  .fragmentos__bandeja {
-    inline-size: calc(4 * var(--lado));
-    block-size: calc(4 * var(--lado) + var(--rotulo));
-  }
-
-  .fragmentos__bandeja::before {
-    content: '';
-    position: absolute;
-    inset: var(--rotulo) 0 0;
-    outline: 1.5px solid var(--linea-firme);
-    background: var(--papel-hundido);
-    box-shadow: 0 2px 4px -1px var(--sombra-de-papel);
-  }
-
-  /* Un bloque libre entero: es lo que hace falta, y se ve sin contar. */
-  .fragmentos__bandeja[data-entera]::before {
-    outline: 2px solid var(--tinta);
-  }
-
-  /* Guardado para una región: la cinta lo cierra, aunque esté casi vacío. */
-  .fragmentos__bandeja[data-forma='reservada']::before {
-    outline: 2px dashed var(--tinta);
-  }
-
-  .fragmentos__bandeja > small {
+  .marcos__cabeza > p,
+  .marcos__proceso > p {
     display: flex;
-    gap: 0.25rem;
-    block-size: var(--rotulo);
-    color: var(--tinta-secundaria);
-    font: 0.75rem / var(--rotulo) var(--letra-codigo);
+    gap: 0 0.5rem;
+    justify-content: space-between;
     white-space: nowrap;
   }
 
-  .fragmentos__bandeja > small > i {
-    color: var(--tinta);
-    font: italic min(0.8125rem, 5.6cqi) / var(--rotulo) var(--letra-prosa);
+  .marcos p > span {
+    color: var(--tinta-secundaria);
   }
 
-  .fragmentos__marco {
-    position: absolute;
-    inset-block-start: calc(var(--rotulo) + var(--fila) * var(--lado));
-    inset-inline-start: calc(var(--columna) * var(--lado));
-    inline-size: var(--lado);
-    block-size: var(--lado);
+  /* — Los cajones ——————————————————————————————————————————————————————————— */
+
+  .marcos__cajones {
+    container: cajones / size;
   }
 
-  .fragmentos__marco::before {
-    content: '';
-    position: absolute;
-    inset: 1.5px;
-    border-radius: 1px;
-    background: var(--papel-hundido);
-    box-shadow:
-      inset 0 1px 2px var(--sombra-de-papel),
-      0 0 0 0.5px var(--linea);
+  .marcos .marcos__cajones {
+    display: grid;
+    row-gap: var(--entre);
+    align-content: start;
+    padding-block: calc(var(--contorno) + 2px);
   }
 
-  /* — Las piezas ———————————————————————————————————————————————————————————— */
-
-  .fragmentos .fragmentos__pieza,
-  .fragmentos .fragmentos__busca {
-    inset-block-start: calc(var(--y) + var(--rotulo) + var(--fila) * var(--lado));
-    inset-inline-start: calc(var(--x) + var(--columna) * var(--lado));
-    inline-size: var(--lado);
-    block-size: var(--lado);
+  .marcos__cajon {
+    --alto: max(
+      24px,
+      min(
+        var(--hueco-mayor),
+        (100cqb - (var(--cajones) - 1) * var(--entre)) / (var(--cajones) * 16 / var(--por-fila))
+      )
+    );
+    display: grid;
+    grid-template-columns: var(--margen) minmax(0, 1fr);
   }
 
-  .fragmentos__pieza {
-    z-index: 1;
+  .marcos__numero {
+    display: grid;
+    gap: 0.1875rem;
+    align-content: center;
+    justify-items: start;
+    color: var(--tinta-secundaria);
+    line-height: 1;
+  }
+
+  /* La etiqueta de la región: en el cajón y al lado de su hoja, la misma. */
+  .marcos :is(.marcos__numero > i, .marcos__region > i) {
     display: grid;
     place-items: center;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel);
+    color: var(--tinta);
+    font-size: 0.75rem;
+    line-height: 1;
   }
 
-  .fragmentos__pieza::before {
+  .marcos [data-forma='reservada'] > i,
+  .marcos [data-forma='reservada'] > .marcos__numero > i {
+    border: 1px dashed var(--tinta);
+  }
+
+  .marcos [data-forma='enorme'] > i,
+  .marcos [data-forma='enorme'] > .marcos__numero > i {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+    print-color-adjust: exact;
+  }
+
+  .marcos__huecos {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--por-fila), minmax(0, 1fr));
+    grid-auto-rows: var(--alto);
+    background: var(--papel-hundido);
+    box-shadow:
+      0 0 0 1px var(--linea-firme),
+      0 3px 5px -2px var(--sombra-de-papel);
+  }
+
+  /* El canto del cajón. No tapa lo que hay dentro ni recoge el dedo. */
+  .marcos__huecos::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 0 solid var(--tinta);
+    pointer-events: none;
+  }
+
+  /* Un bloque libre entero: es lo que hace falta, y se ve sin contar. */
+  .marcos__cajon[data-entero] > .marcos__huecos {
+    background: var(--papel);
+  }
+
+  .marcos__cajon[data-entero] > .marcos__huecos::after {
+    border-width: 2px;
+  }
+
+  /* Guardado para una región, aunque esté casi vacío. */
+  .marcos__cajon[data-forma='reservada'] > .marcos__huecos::after {
+    border-width: 2px;
+    border-style: dashed;
+  }
+
+  /* Una página enorme: una sola hoja, un poco más grande que el cajón. */
+  .marcos__cajon[data-forma='enorme'] > .marcos__huecos::after {
+    inset: -3px;
+    border: 2.5px solid var(--acento);
+    box-shadow: 0 4px 8px -2px var(--sombra-de-papel);
+  }
+
+  .marcos__marco {
+    position: relative;
+    min-inline-size: 0;
+    border: solid var(--linea);
+    border-width: 0 1px 1px 0;
+    box-shadow: inset 0 2px 2px -1px var(--sombra-de-papel);
+  }
+
+  /* — Las fichas ———————————————————————————————————————————————————————————— */
+
+  .marcos__ficha {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+
+  .marcos__ficha::before {
     content: '';
     position: absolute;
     z-index: -1;
-    inset: 1.5px;
-    border: 1px solid var(--tinta);
-    border-radius: 1.5px;
+    inset: 1px 0 0 1px;
+    border: 1px solid var(--tinta-secundaria);
     background: var(--papel-elevado);
     box-shadow: 0 1.5px 2px var(--sombra-de-papel);
     print-color-adjust: exact;
   }
 
+  .marcos__ficha {
+    isolation: isolate;
+  }
+
   /* De otro proceso: papel rayado. */
-  .fragmentos__pieza[data-de='otro']::before {
+  .marcos__ficha[data-de='otro']::before,
+  .marcos__clave > [data-de='otro'] > i {
     background-image: repeating-linear-gradient(
       -45deg,
       color-mix(in oklab, var(--tinta) 38%, transparent) 0 1px,
@@ -174,109 +202,14 @@
     );
   }
 
-  /* Del sistema: oscura y clavada. No se mueve. */
-  .fragmentos__pieza[data-de='sistema']::before {
+  /* Del sistema: oscura y clavada. */
+  .marcos__ficha[data-de='sistema']::before,
+  .marcos__clave > [data-de='sistema'] > i {
+    border-color: var(--tinta);
     background: var(--tinta);
-    box-shadow: none;
   }
 
-  .fragmentos__pieza > svg {
-    inline-size: 80%;
-    fill: var(--papel);
-    stroke: var(--tinta);
-    stroke-width: 1.6;
-  }
-
-  .fragmentos__pieza > b {
-    font: var(--peso-fuerte) max(9px, calc(var(--lado) * 0.4)) / 1 var(--letra-codigo);
-    letter-spacing: -0.04em;
-  }
-
-  /* Vino con el bloque y nadie la ha pedido: papel en blanco. */
-  .fragmentos__pieza[data-esta='sin-usar'] > b {
-    color: var(--tinta-secundaria);
-    font-weight: inherit;
-  }
-
-  .fragmentos__pieza[data-esta='usada']::before {
-    background: var(--acento-tenue, var(--papel-elevado));
-    border-width: 1.5px;
-  }
-
-  /* Una página enorme es una sola hoja: las dieciséis piezas se tocan y no se ve la junta. */
-  .fragmentos__pieza[data-forma='enorme']::before {
-    inset: 0;
-    border-color: transparent;
-    border-radius: 0;
-    background-clip: padding-box;
-    box-shadow: 0 0 0 0.5px var(--papel-elevado);
-  }
-
-  .fragmentos__pieza[data-forma='enorme'][data-esta='usada']::before {
-    box-shadow: inset 0 0 0 1px var(--linea-firme);
-  }
-
-  .fragmentos__bandeja[data-forma='enorme']::before {
-    outline: 2.5px solid var(--acento);
-    outline-offset: 0;
-    box-shadow: 0 4px 8px -2px var(--sombra-de-papel);
-  }
-
-  /* — Las dos búsquedas de la compactación ————————————————————————————————————— */
-
-  .fragmentos__busca {
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  .fragmentos__busca::before {
-    content: '';
-    position: absolute;
-    inset: -1.5px;
-    border: 2px solid var(--acento);
-    border-radius: 3px;
-  }
-
-  .fragmentos__busca[data-que='hueco']::before {
-    border-style: dashed;
-  }
-
-  /* — El proceso ———————————————————————————————————————————————————————————— */
-
-  .fragmentos__proceso {
-    align-self: start;
-  }
-
-  .fragmentos__proceso > p > .toque {
-    margin-inline-start: 0.75rem;
-  }
-
-  .fragmentos__regiones {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 7rem));
-    gap: var(--e2) var(--e3);
-  }
-
-  /* Con dos regiones, cada hoja lleva su nombre y su flecha encima, y no se pisan. */
-  .fragmentos[data-regiones='2'] .fragmentos__regiones {
-    grid-template-columns: repeat(2, minmax(0, 5.5rem));
-  }
-
-  @container vista (max-width: 18rem) {
-    .fragmentos__region > p {
-      font-size: 0.75rem;
-    }
-  }
-
-  .fragmentos__region > p {
-    display: inline-flex;
-    gap: 0.375rem;
-    align-items: center;
-    white-space: nowrap;
-  }
-
-  .fragmentos__region > p > svg {
-    inline-size: 1rem;
+  .marcos svg {
     fill: none;
     stroke: var(--tinta-secundaria);
     stroke-width: 1.4;
@@ -284,118 +217,400 @@
     stroke-linejoin: round;
   }
 
-  .fragmentos__region [data-encendida] {
+  .marcos :is(.marcos__ficha, .marcos__clave) svg {
+    inline-size: min(1rem, 80%);
+    fill: var(--papel);
+    stroke: var(--tinta);
+  }
+
+  .marcos__ficha[data-esta='usada']::before {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* Llegó con el bloque y nadie la ha pedido: papel en blanco. */
+  .marcos__ficha[data-esta='sin-usar'] > b {
+    color: var(--tinta-secundaria);
+    font-weight: var(--peso-normal);
+  }
+
+  /* En una enorme no hay fichas: son dieciséis trozos de la misma hoja, y solo se ven los dobleces. */
+  [data-forma='enorme'] .marcos__marco {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  [data-forma='enorme'] .marcos__ficha::before {
+    inset: 0 -1px -1px 0;
+    border: 1px dotted var(--linea-firme);
+    border-width: 0 1px 1px 0;
+    box-shadow: none;
+  }
+
+  [data-forma='enorme'] .marcos__ficha[data-esta='usada']::before {
+    border-color: var(--acento);
+  }
+
+  /* — Las dos búsquedas de la compactación: la página que se lleva y el hueco en el que la deja ——————— */
+
+  .marcos__marco[data-busca]::after {
+    content: '';
+    position: absolute;
+    inset: -1px 0 0 -1px;
+    border: 2px solid var(--acento);
+    pointer-events: none;
+  }
+
+  .marcos__marco[data-busca='hueco']::after {
+    border-style: dashed;
+  }
+
+  .marcos__clave {
+    font-family: var(--letra-prosa);
+    font-style: italic;
+  }
+
+  .marcos__clave > span {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+  }
+
+  .marcos__clave > span > i {
+    display: grid;
+    place-items: center;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: 1px solid var(--tinta-secundaria);
+    background-color: var(--papel-elevado);
+    print-color-adjust: exact;
+  }
+
+  .marcos .marcos__clave > [data-busca] > i {
+    border: 2px solid var(--acento);
+  }
+
+  .marcos .marcos__clave > [data-busca='hueco'] > i {
+    border-style: dashed;
+  }
+
+  /* — El proceso ———————————————————————————————————————————————————————————— */
+
+  .marcos__lado {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    align-content: start;
+  }
+
+  .marcos__proceso {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+  }
+
+  .marcos__region {
+    display: grid;
+    grid-template-columns: var(--margen) minmax(0, 1fr);
+    row-gap: 0.125rem;
+    align-items: center;
+  }
+
+  .marcos__donde {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .marcos__donde > svg {
+    inline-size: 1rem;
+    flex: none;
+  }
+
+  .marcos__donde [data-encendida] {
     stroke: var(--tinta);
     stroke-width: 2.4;
   }
 
-  .fragmentos__hoja {
+  .marcos__hoja {
+    grid-column: 2;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border: 1px solid var(--tinta);
-    background: var(--papel);
-    box-shadow: 0 2px 4px -1px var(--sombra-de-papel);
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-rows: 1.125rem;
+    border: solid var(--linea-firme);
+    border-width: 1px 0 0 1px;
+    background: var(--papel-hundido);
   }
 
-  .fragmentos__hoja > :is(button, span) {
+  .marcos__hoja > span {
     display: grid;
     place-items: center;
-    min-inline-size: 0;
-    aspect-ratio: 1.15;
-    margin: 0;
-    border: 0 solid var(--linea);
+    border: solid var(--linea-firme);
     border-width: 0 1px 1px 0;
-    padding: 0;
-    background: none;
     color: var(--tinta-secundaria);
-    font: max(9px, 0.6875rem) / 1 var(--letra-codigo);
-    cursor: pointer;
+    font-size: 0.6875rem;
+    line-height: 1;
   }
 
-  .fragmentos__hoja > button:disabled {
-    cursor: default;
+  /* Con marco hay papel, y escrita se le nota. */
+  .marcos__hoja > [data-esta='sin-usar'] {
+    background: var(--papel-elevado);
   }
 
-  /* Escrita: se ve lo escrito. */
-  .fragmentos__hoja > [data-esta='usada'] {
-    background: var(--acento-tenue, var(--papel-elevado));
+  .marcos__hoja > [data-esta='usada'] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1px var(--acento);
     color: var(--tinta);
-    box-shadow: inset 0 0 0 1.5px var(--tinta);
     font-weight: var(--peso-fuerte);
     print-color-adjust: exact;
   }
 
-  .fragmentos__hoja > [data-esta='sin-usar'] {
-    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  .marcos__hoja > [data-apuntada] {
+    outline: 2px solid var(--tinta);
+    outline-offset: -1px;
   }
 
-  .fragmentos__hoja > [data-esta='sin-marco'] {
-    background: var(--papel-hundido);
+  /* — Lo que se le puede pedir ———————————————————————————————————————————————— */
+
+  .marcos__mandos {
+    display: grid;
+    gap: 0.25rem;
   }
 
-  /* — Lo que el lector pone a mano ———————————————————————————————————————————— */
-
-  .fragmentos__cajetin {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.75rem;
+  .marcos__escribir {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
   }
 
-  .fragmentos__cajetin > [aria-pressed='true'] {
-    background: var(--tinta);
-    color: var(--papel);
-    text-decoration: none;
+  .marcos__escribir > button {
+    min-inline-size: 7rem;
+    min-block-size: 2.8125rem;
+    font-family: var(--letra-prosa);
+    white-space: nowrap;
   }
 
-  .fragmentos[data-mano] .fragmentos__caja [data-pieza] {
-    cursor: copy;
+  .marcos__poner {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(2.75rem, auto));
+    gap: 0.125rem 0.25rem;
   }
 
-  .fragmentos[data-mano='nada'] .fragmentos__caja [data-pieza] {
+  .marcos__poner > span {
+    grid-column: 1 / -1;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+    font-size: 0.75rem;
+    font-style: italic;
+  }
+
+  .marcos__poner > button {
+    min-block-size: 2.8125rem;
+    padding: 0;
+    border: 1px dashed var(--linea-firme);
+    background: var(--papel);
+    color: inherit;
+    font: inherit;
+    font-size: 0.75rem;
     cursor: pointer;
   }
 
-  /* Media página de un libro abierto es ancha y baja: el proceso va al lado de la memoria. */
-  @container vista (min-width: 26rem) {
-    .fragmentos {
-      --papel-de-la-caja: 57cqi;
-      gap: var(--e2) var(--e4);
-      grid-template-columns: 57cqi minmax(0, 1fr);
-    }
-
-    .fragmentos__cajetin {
-      grid-row: 2;
-      grid-column: 1 / -1;
-    }
-
-    .fragmentos__regiones {
-      grid-template-columns: repeat(2, minmax(0, 6rem));
-    }
-
-    /* Con cuatro bandejas caben en fila, y el proceso debajo. */
-    .fragmentos[data-bloques='4'] {
-      --por-fila: 4;
-      --papel-de-la-caja: 100cqi;
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .fragmentos[data-bloques='4'] .fragmentos__caja {
-      --filas: 1;
-    }
+  .marcos__poner > button:hover:enabled {
+    border-style: solid;
+    background: var(--papel-elevado);
   }
 
-  @container vista (min-width: 36rem) {
-    .fragmentos {
-      font-size: 1rem;
-    }
-
-    .fragmentos__regiones {
-      grid-template-columns: repeat(2, minmax(0, 8rem));
-    }
+  .marcos__poner > [aria-pressed='true'] {
+    border: 1px solid var(--tinta);
+    background: var(--tinta);
+    color: var(--papel);
   }
 
-  .fragmentos[data-medio='papel'] {
-    max-block-size: none;
+  .marcos__poner > [aria-pressed='true']:hover:enabled {
+    background: var(--tinta);
+  }
+
+  .marcos__mandos button:disabled {
+    color: var(--tinta-tenue);
+    text-decoration-color: transparent;
+    cursor: default;
+  }
+
+  .marcos[data-con-mano] .marcos__cajones [data-pieza] {
+    cursor: copy;
+  }
+
+  /* Un clip de papel que corre por un canto. */
+  .marcos__escribir > input {
+    appearance: none;
+    inline-size: 100%;
+    block-size: 2.8125rem;
+    margin: 0;
+    background: linear-gradient(var(--linea-firme) 0 0) center / 100% 1px no-repeat;
+    cursor: pointer;
+  }
+
+  .marcos__escribir > input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 1.75rem;
+    block-size: 1.5rem;
+    border: 1px solid var(--tinta);
+    border-block-start-width: 0.375rem;
+    border-radius: 0;
+    background: var(--papel-elevado);
+    box-shadow: 0 2px 3px -1px var(--sombra-de-papel);
+  }
+
+  .marcos__escribir > input::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: 1.75rem;
+    block-size: 1.5rem;
+    border: 1px solid var(--tinta);
+    border-block-start-width: 0.375rem;
+    border-radius: 0;
+    background: var(--papel-elevado);
+    box-shadow: 0 2px 3px -1px var(--sombra-de-papel);
+  }
+
+  .marcos__escribir > input:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  /* — En papel ————————————————————————————————————————————————————————————— */
+
+  .marcos[data-en-papel] {
+    grid-template-rows: auto;
+    block-size: auto;
+  }
+
+  .marcos[data-en-papel] .marcos__cajones {
+    container-type: inline-size;
     overflow: visible;
+    background: none;
+  }
+
+  .marcos[data-en-papel] .marcos__cajon {
+    --alto: 1.625rem;
+  }
+
+  /* — En un teléfono, la región va en un renglón ———————————————————————————————————— */
+
+  @container vista (max-width: 25.99rem) {
+    .marcos {
+      --entre: 0.3125rem;
+    }
+  }
+
+  @container vista (min-width: 15.5rem) and (max-width: 25.99rem) {
+    .marcos__hoja {
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+    }
+
+    /* Con los mandos debajo, dónde está cada una lo dice la letra de su cajón. */
+    [data-con-mandos] .marcos__donde {
+      display: none;
+    }
+  }
+
+  /* — Con la letra al doble en un teléfono —————————————————————————————————————————— */
+
+  @container vista (max-width: 13.5rem) {
+    .marcos {
+      --margen: 0.9375rem;
+      --hueco-mayor: 1.25rem;
+      gap: 0.25rem;
+      font-size: 0.625rem;
+    }
+
+    .marcos:not([data-en-papel]) {
+      --por-fila: 4;
+    }
+
+    .marcos__cabeza > p,
+    .marcos__proceso > p {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .marcos :is(.marcos__ficha, .marcos__hoja > span, .marcos__donde, .marcos__poner > :is(button, span)) {
+      font-size: 0.5625rem;
+    }
+
+    .marcos :is(.marcos__numero > i, .marcos__region > i) {
+      inline-size: 0.8125rem;
+      block-size: 0.8125rem;
+      font-size: 0.5625rem;
+    }
+
+    /* Un borde discontinuo dice que está reservado, y uno de color, que es enorme. */
+    .marcos__donde i,
+    [data-con-mandos] .marcos__donde {
+      display: none;
+    }
+
+    .marcos__clave {
+      font-size: 0.5625rem;
+    }
+
+    .marcos__clave > span > i {
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+    }
+
+    .marcos__hoja {
+      grid-auto-rows: 0.6875rem;
+    }
+
+    .marcos__escribir > input::-webkit-slider-thumb {
+      inline-size: 28px;
+      block-size: 24px;
+    }
+
+    .marcos__escribir > input::-moz-range-thumb {
+      inline-size: 28px;
+      block-size: 24px;
+    }
+
+    .marcos__escribir > button {
+      min-inline-size: 0;
+      font-size: 0.625rem;
+    }
+
+    .marcos__poner {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .marcos__poner > button,
+    .marcos__escribir > :is(input, button) {
+      min-block-size: 45px;
+      block-size: 45px;
+    }
+  }
+
+  /* — A lo ancho de la página, el proceso va al lado ———————————————————————————————————— */
+
+  @container vista (min-width: 26rem) {
+    .marcos {
+      column-gap: 1.25rem;
+      grid-template: auto minmax(3.25rem, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr);
+      block-size: min(var(--alto-de-dibujo), var(--todos) + 2rem);
+    }
+
+    .marcos__lado {
+      grid-row: span 2;
+    }
+
+    .marcos__proceso {
+      gap: 0.75rem;
+    }
+
+    .marcos__hoja {
+      grid-auto-rows: 1.375rem;
+    }
   }
 }

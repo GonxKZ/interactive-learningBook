@@ -1,9 +1,10 @@
 /**
- * La memoria física como una caja de imprenta: cada bloque es una bandeja con dieciséis huecos, y cada página, una
- * pieza que encaja en cualquiera. Una página enorme es una sola hoja que tapa la bandeja entera.
+ * La memoria física como una cajonera: cada bloque es un cajón con dieciséis huecos, y cada página, una ficha que
+ * encaja en cualquiera. Una página enorme es una sola hoja que tapa el cajón entero. Debajo están las regiones del
+ * proceso, con la misma cuadrícula, así que cada página reservada cae en su columna.
  */
 import { useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import { mesaDeLaMemoriaFragmentada } from '#dominio/instrumentos/ins-memoria-fisica-fragmentada/instrumento.ts';
 import { MARCOS_POR_BLOQUE } from '#dominio/instrumentos/ins-memoria-fisica-fragmentada/memoria.ts';
 import type { Ocupante } from '#dominio/instrumentos/ins-memoria-fisica-fragmentada/memoria.ts';
@@ -12,26 +13,32 @@ import type {
   Configuracion,
   Politica,
   Region,
-  Suceso,
 } from '#dominio/instrumentos/ins-memoria-fisica-fragmentada/motor.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
-import type { PropsDeVista, Viaje } from '../../laboratorio/vista.ts';
-import { alTocar, comoEsta, idDeOcupante, letraDe, loQueSeMoveria, sitioDelMarco } from './bandejas.ts';
-import type { ComoEsta } from './bandejas.ts';
+import type { PropsDeVista } from '../../laboratorio/vista.ts';
+import {
+  apuntadaEn,
+  comoEsta,
+  dondeEsta,
+  idDeOcupante,
+  letraDe,
+  loQueSeMoveria,
+  viajesDe,
+} from './cajones.ts';
+import type { Apuntada } from './cajones.ts';
 
 type Props = PropsDeVista<typeof mesaDeLaMemoriaFragmentada>;
-type Medidas = CSSProperties & Readonly<Record<`--${string}`, number>>;
 type Mano = Extract<Accion, { tipo: 'colocar' }>['que'];
+/** Con una ficha en la mano, tocar un marco la deja en él. */
+type AlPoner = ((marco: number, evento: MouseEvent) => void) | undefined;
+type Medidas = CSSProperties & Readonly<Record<'--cajones' | '--regiones', number>>;
 
 const PAGINAS = Array.from({ length: MARCOS_POR_BLOQUE }, (_, pagina) => pagina);
-const { describir } = mesaDeLaMemoriaFragmentada.motor;
-
-const enSuHueco = (marco: number): Medidas => {
-  const { bloque, columna, fila } = sitioDelMarco(marco);
-  return { '--bloque': bloque, '--columna': columna, '--fila': fila };
-};
 
 // — La memoria ————————————————————————————————————————————————————————————————
+
+const cuantos = (numero: number, uno: string, varios: string): string =>
+  `${numero} ${numero === 1 ? uno : varios}`;
 
 /** Lo que queda libre, contado de las dos maneras: por marcos y por bloques en los que cabe una página enorme. */
 function loQueQueda({ marcos, regiones }: Props['estado']): string {
@@ -43,96 +50,36 @@ function loQueQueda({ marcos, regiones }: Props['estado']): string {
         .slice(bloque * MARCOS_POR_BLOQUE, (bloque + 1) * MARCOS_POR_BLOQUE)
         .every((ocupante) => ocupante === null),
   ).length;
-  return `${libres} ${libres === 1 ? 'libre' : 'libres'}, ${enteros} ${enteros === 1 ? 'bloque entero' : 'bloques enteros'}`;
+  return `${cuantos(libres, 'libre', 'libres')}, ${cuantos(enteros, 'bloque entero', 'bloques enteros')}`;
 }
 
 /** Lo que cuesta el proceso: los marcos que ocupa, los que ha usado de verdad y los fallos que lleva. */
 function loQueTiene({ marcos, regiones, fallos }: Props['estado']): string {
   const suyos = marcos.filter((ocupante) => ocupante?.de === 'tuya').length;
   const usados = regiones.reduce((suma, { tocadas }) => suma + tocadas.length, 0);
-  return `${suyos} ${suyos === 1 ? 'marco' : 'marcos'}, usa ${usados}, ${fallos} ${fallos === 1 ? 'fallo' : 'fallos'}`;
+  return `${cuantos(suyos, 'marco', 'marcos')}, usa ${usados}, ${cuantos(fallos, 'fallo', 'fallos')}`;
 }
 
-/** Para quién está la bandeja, si es de alguien. */
-function rotuloDe(regiones: readonly Region[], bloque: number): string {
-  const region = regiones.findIndex((una) => una.bloque === bloque);
-  const forma = regiones[region]?.forma;
-  if (forma === 'enorme') return `enorme, ${letraDe(region)}`;
-  return forma === 'reservada' ? `para ${letraDe(region)}` : '';
-}
+/** Clavada: un clavo visto desde arriba. */
+const Clavo = () => (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <circle cx="8" cy="8" r="4.6" />
+    <path d="M5 8.4 11 7.6" />
+  </svg>
+);
 
-function Bandeja({
-  bloque,
-  estado,
-  pieza,
-  alPoner,
-}: Pick<Props, 'estado' | 'pieza'> & {
-  readonly bloque: number;
-  /** Con una pieza en la mano, tocar un hueco la deja en él. */
-  readonly alPoner: ((marco: number) => void) | null;
-}) {
-  const primero = bloque * MARCOS_POR_BLOQUE;
-  const suyos = estado.marcos.slice(primero, primero + MARCOS_POR_BLOQUE);
-  const forma = estado.regiones.find((region) => region.bloque === bloque)?.forma;
-  const medidas: Medidas = { '--bloque': bloque };
-  return (
-    <div
-      className="fragmentos__bandeja"
-      data-entera={suyos.every((ocupante) => ocupante === null) && forma === undefined ? '' : undefined}
-      data-forma={forma}
-      style={medidas}
-      {...pieza(`bloque-${bloque}`)}
-    >
-      <small>
-        {bloque} <i>{rotuloDe(estado.regiones, bloque)}</i>
-      </small>
-      {suyos.map((_, lugar) => (
-        <span
-          key={lugar}
-          className="fragmentos__marco"
-          style={enSuHueco(primero + lugar)}
-          onClick={
-            alPoner === null
-              ? undefined
-              : () => {
-                  alPoner(primero + lugar);
-                }
-          }
-          {...pieza(`marco-${primero + lugar}`)}
-        />
-      ))}
-    </div>
-  );
-}
-
-/** Lo que se ve de una página: de quién es y si se puede mover. */
-function Pieza({
+function Ficha({
   ocupante,
-  marco,
-  estado,
+  regiones,
   pieza,
-  alPoner,
-}: Pick<Props, 'estado' | 'pieza'> & {
-  readonly ocupante: Ocupante;
-  readonly marco: number;
-  readonly alPoner: ((marco: number) => void) | null;
-}) {
-  const region = ocupante.de === 'tuya' ? estado.regiones[ocupante.region] : undefined;
+}: Pick<Props, 'pieza'> & { readonly ocupante: Ocupante; readonly regiones: readonly Region[] }) {
+  const region = ocupante.de === 'tuya' ? regiones[ocupante.region] : undefined;
   return (
     <span
-      className="fragmentos__pieza"
+      className="marcos__ficha"
       data-de={ocupante.de}
-      data-forma={region?.forma}
       data-esta={
         ocupante.de === 'tuya' && region !== undefined ? comoEsta(region, ocupante.pagina) : undefined
-      }
-      style={enSuHueco(marco)}
-      onClick={
-        alPoner === null
-          ? undefined
-          : () => {
-              alPoner(marco);
-            }
       }
       {...pieza(idDeOcupante(ocupante))}
     >
@@ -142,63 +89,111 @@ function Pieza({
           {ocupante.pagina}
         </b>
       )}
-      {ocupante.de === 'sistema' && (
-        // Clavada: un clavo visto desde arriba.
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="8" cy="8" r="4.6" />
-          <path d="M5 8.4 11 7.6" />
-        </svg>
-      )}
+      {ocupante.de === 'sistema' && <Clavo />}
     </span>
   );
 }
 
-/** Las dos búsquedas: una mano coge por abajo y la otra ya tiene elegido el hueco. */
-function Busquedas({ estado }: Pick<Props, 'estado'>) {
-  const va = loQueSeMoveria(estado);
-  if (va === null) return null;
+function Cajon({
+  bloque,
+  estado: { marcos, regiones },
+  va,
+  pieza,
+  alPoner,
+}: Pick<Props, 'estado' | 'pieza'> & {
+  readonly bloque: number;
+  /** De dónde a dónde iría la siguiente copia de la compactación. */
+  readonly va: ReturnType<typeof loQueSeMoveria>;
+  readonly alPoner: AlPoner;
+}) {
+  const primero = bloque * MARCOS_POR_BLOQUE;
+  const suyos = marcos.slice(primero, primero + MARCOS_POR_BLOQUE);
+  const dueno = regiones.findIndex((region) => region.bloque === bloque);
+  const forma = regiones[dueno]?.forma;
+  const entero = forma === undefined && suyos.every((ocupante) => ocupante === null);
   return (
-    <>
-      <span className="fragmentos__busca" data-que="pagina" style={enSuHueco(va.de)} aria-hidden="true" />
-      <span className="fragmentos__busca" data-que="hueco" style={enSuHueco(va.a)} aria-hidden="true" />
-    </>
+    <div
+      className="marcos__cajon"
+      data-forma={forma}
+      data-entero={entero ? '' : undefined}
+      {...pieza(`bloque-${bloque}`)}
+    >
+      <span className="marcos__numero">
+        {bloque}
+        {forma !== undefined && <i>{letraDe(dueno)}</i>}
+      </span>
+      <span className="marcos__huecos">
+        {suyos.map((ocupante, lugar) => {
+          const marco = primero + lugar;
+          const busca = va?.de === marco ? 'pagina' : va?.a === marco ? 'hueco' : undefined;
+          return (
+            <span
+              key={marco}
+              className="marcos__marco"
+              data-busca={busca}
+              onClick={
+                alPoner === undefined
+                  ? undefined
+                  : (evento) => {
+                      alPoner(marco, evento);
+                    }
+              }
+              {...pieza(`marco-${marco}`)}
+            >
+              {ocupante !== null && <Ficha ocupante={ocupante} regiones={regiones} pieza={pieza} />}
+            </span>
+          );
+        })}
+      </span>
+    </div>
   );
 }
 
 function Memoria({
   estado,
+  configuracion,
   pieza,
   escena,
   alPoner,
-}: Pick<Props, 'estado' | 'pieza' | 'escena'> & { readonly alPoner: ((marco: number) => void) | null }) {
+}: Pick<Props, 'estado' | 'configuracion' | 'pieza' | 'escena'> & { readonly alPoner: AlPoner }) {
   const { marcos, pendientes, copias } = estado;
-  const bloques = marcos.length / MARCOS_POR_BLOQUE;
-  const compacta = pendientes.some(({ tipo }) => tipo === 'mover') || escena === 'libre';
+  const compacta = escena === 'libre' || pendientes.some(({ tipo }) => tipo === 'mover');
+  const va = compacta ? loQueSeMoveria(estado) : null;
   return (
-    <div className="fragmentos__memoria" {...pieza('memoria')}>
-      <p>
-        <b data-valor>{loQueQueda(estado)}</b>
-        {copias > 0 && <span>{`${copias} ${copias === 1 ? 'copiada' : 'copiadas'}`}</span>}
-      </p>
-      <div className="fragmentos__caja">
-        {Array.from({ length: bloques }, (_, bloque) => (
-          <Bandeja key={bloque} bloque={bloque} estado={estado} pieza={pieza} alPoner={alPoner} />
-        ))}
-        {marcos.map(
-          (ocupante, marco) =>
-            ocupante !== null && (
-              // La misma página sigue siendo la misma aunque cambie de marco: por eso se la ve ir de uno a otro.
-              <Pieza
-                key={idDeOcupante(ocupante)}
-                ocupante={ocupante}
-                marco={marco}
-                estado={estado}
-                pieza={pieza}
-                alPoner={alPoner}
-              />
-            ),
+    <div className="marcos__memoria" {...pieza('memoria')}>
+      <div className="marcos__cabeza">
+        <p>
+          <b data-valor>{loQueQueda(estado)}</b>
+          {copias > 0 && <span>{cuantos(copias, 'copia', 'copias')}</span>}
+        </p>
+        {configuracion.memoria.includes('f') && (
+          <p className="marcos__clave">
+            <span data-de="otro">
+              <i /> se mueve
+            </span>
+            <span data-de="sistema">
+              <i>
+                <Clavo />
+              </i>{' '}
+              no se mueve
+            </span>
+          </p>
         )}
-        {compacta && <Busquedas estado={estado} />}
+        {escena === 'compactar' && (
+          <p className="marcos__clave">
+            <span data-busca="pagina">
+              <i /> la que se lleva
+            </span>
+            <span data-busca="hueco">
+              <i /> adonde va
+            </span>
+          </p>
+        )}
+      </div>
+      <div className="marcos__cajones banco__desliza">
+        {Array.from({ length: marcos.length / MARCOS_POR_BLOQUE }, (_, bloque) => (
+          <Cajon key={bloque} bloque={bloque} estado={estado} va={va} pieza={pieza} alPoner={alPoner} />
+        ))}
       </div>
     </div>
   );
@@ -206,29 +201,22 @@ function Memoria({
 
 // — El proceso ————————————————————————————————————————————————————————————————
 
-const COMO: Readonly<Record<ComoEsta, string>> = {
-  usada: 'escrita',
-  'sin-usar': 'traída sin pedirla',
-  'sin-marco': 'sin marco',
-};
-
 function UnaRegion({
   region,
   lugar,
-  estado,
+  apuntada,
   pieza,
   relacion,
-  actuar,
-  medio,
-}: Pick<Props, 'estado' | 'pieza' | 'relacion' | 'actuar' | 'medio'> & {
+}: Pick<Props, 'pieza' | 'relacion'> & {
   readonly region: Region;
   readonly lugar: number;
+  readonly apuntada: Apuntada | null;
 }) {
-  const letra = letraDe(lugar);
+  const { donde, como } = dondeEsta(region);
   return (
-    <div className="fragmentos__region" data-forma={region.forma}>
-      <p {...pieza(`region-${lugar}`)}>
-        Región {letra}
+    <div className="marcos__region" data-forma={region.forma} {...pieza(`region-${lugar}`)}>
+      <i>{letraDe(lugar)}</i>
+      <span className="marcos__donde">
         {region.bloque !== null && (
           <svg viewBox="0 0 16 12" aria-hidden="true">
             <path
@@ -237,129 +225,165 @@ function UnaRegion({
             />
           </svg>
         )}
-      </p>
-      <div className="fragmentos__hoja">
-        {PAGINAS.map((pagina) => {
-          const esta = comoEsta(region, pagina);
-          const accion = alTocar(lugar, pagina, esta);
-          return medio === 'papel' ? (
-            <span key={pagina} data-esta={esta}>
-              {pagina}
-            </span>
-          ) : (
-            <button
-              key={pagina}
-              type="button"
-              data-esta={esta}
-              disabled={actuar === null}
-              aria-label={`${describir(accion, estado)}. Ahora está ${COMO[esta]}.`}
-              onClick={() => {
-                actuar?.(accion);
-              }}
-            >
-              {pagina}
-            </button>
-          );
-        })}
-      </div>
+        <span>
+          <span data-valor>{donde}</span>
+          {como !== null && <i>, {como}</i>}
+        </span>
+      </span>
+      <span className="marcos__hoja">
+        {PAGINAS.map((pagina) => (
+          <span
+            key={pagina}
+            data-esta={comoEsta(region, pagina)}
+            data-apuntada={apuntada?.region === lugar && apuntada.pagina === pagina ? '' : undefined}
+          >
+            <span>{pagina}</span>
+          </span>
+        ))}
+      </span>
     </div>
   );
 }
 
-function Proceso({ estado, pieza, relacion, actuar, escena, medio }: Props) {
-  const sueltas = estado.regiones.findIndex(({ forma }) => forma === 'pequenas');
+function Proceso({
+  estado,
+  pieza,
+  relacion,
+  apuntada,
+}: Pick<Props, 'estado' | 'pieza' | 'relacion'> & { readonly apuntada: Apuntada | null }) {
   return (
-    <div className="fragmentos__proceso" {...pieza('proceso')}>
+    <div className="marcos__proceso" {...pieza('proceso')}>
       <p>
-        <span>El proceso:</span> <b data-valor>{loQueTiene(estado)}</b>
-        {escena === 'libre' && actuar !== null && sueltas !== -1 && (
+        <b data-valor>{loQueTiene(estado)}</b>
+      </p>
+      {estado.regiones.map((region, lugar) => (
+        <UnaRegion
+          key={lugar}
+          region={region}
+          lugar={lugar}
+          apuntada={apuntada}
+          pieza={pieza}
+          relacion={relacion}
+        />
+      ))}
+    </div>
+  );
+}
+
+// — Lo que se puede pedir en la escena libre ——————————————————————————————————————
+
+const EN_LA_MANO: Readonly<Record<Mano, string>> = {
+  otro: 'de otro',
+  sistema: 'del sistema',
+  nada: 'ninguna',
+};
+const esMano = (valor: string): valor is Mano => valor in EN_LA_MANO;
+
+/** Las flechas mueven la tira, y no pasan de una pieza a otra. */
+const conSusFlechas = (evento: KeyboardEvent<HTMLInputElement>): void => {
+  if (/^(?:Arrow|Home|End|Page)/u.test(evento.key)) evento.stopPropagation();
+};
+
+function Mandos({
+  estado: { regiones },
+  actuar,
+  apuntada,
+  mano,
+  alApuntar,
+  alCoger,
+}: Pick<Props, 'estado' | 'actuar'> & {
+  readonly apuntada: Apuntada;
+  readonly mano: Mano | null;
+  readonly alApuntar: (lugar: number) => void;
+  readonly alCoger: (mano: Mano | null) => void;
+}) {
+  const { region, pagina, accion, rotulo } = apuntada;
+  return (
+    <div className="marcos__mandos">
+      <div className="marcos__escribir">
+        <input
+          type="range"
+          min={0}
+          max={regiones.length * MARCOS_POR_BLOQUE - 1}
+          value={region * MARCOS_POR_BLOQUE + pagina}
+          disabled={actuar === null}
+          aria-label="Qué página del proceso"
+          aria-valuetext={`página ${pagina} de la región ${letraDe(region)}`}
+          onKeyDown={conSusFlechas}
+          onChange={(evento) => {
+            alApuntar(evento.target.valueAsNumber);
+          }}
+        />
+        <button
+          type="button"
+          className="toque"
+          disabled={actuar === null}
+          onClick={() => {
+            actuar?.(accion);
+          }}
+        >
+          {rotulo}
+        </button>
+      </div>
+      <div className="marcos__poner" role="group" aria-label="Al tocar un marco, pon una página">
+        <span>al tocar un marco, pon una página</span>
+        {Object.entries(EN_LA_MANO).map(([valor, nombre]) => (
           <button
+            key={valor}
             type="button"
-            className="toque"
+            disabled={actuar === null}
+            aria-pressed={mano === valor}
             onClick={() => {
-              actuar({ tipo: 'juntar', region: sueltas });
+              alCoger(esMano(valor) && valor !== mano ? valor : null);
             }}
           >
-            junta la {letraDe(sueltas)}
+            {nombre}
           </button>
-        )}
-      </p>
-      <div className="fragmentos__regiones">
-        {estado.regiones.map((region, lugar) => (
-          <UnaRegion
-            key={lugar}
-            region={region}
-            lugar={lugar}
-            estado={estado}
-            pieza={pieza}
-            relacion={relacion}
-            actuar={actuar}
-            medio={medio}
-          />
         ))}
       </div>
     </div>
   );
 }
 
-// — Todo junto ————————————————————————————————————————————————————————————————
-
-const EN_LA_MANO: Readonly<Record<Mano, string>> = {
-  otro: 'una de otro proceso',
-  sistema: 'una del sistema',
-  nada: 'quitar',
-};
-const esMano = (valor: string): valor is Mano => valor in EN_LA_MANO;
-
-/** En la escena libre, el lector llena los huecos a mano: elige qué pone y toca dónde. */
-function Cajetin({
-  mano,
-  elegir,
-}: {
-  readonly mano: Mano | null;
-  readonly elegir: (mano: Mano | null) => void;
-}) {
-  return (
-    <p className="fragmentos__cajetin">
-      Pon en un hueco:
-      {Object.entries(EN_LA_MANO).map(([valor, rotulo]) => (
-        <button
-          key={valor}
-          type="button"
-          className="toque"
-          aria-pressed={mano === valor}
-          onClick={() => {
-            elegir(esMano(valor) && valor !== mano ? valor : null);
-          }}
-        >
-          {rotulo}
-        </button>
-      ))}
-    </p>
-  );
-}
-
 function Vista(props: Props) {
-  const { estado, pieza, escena, actuar, medio } = props;
-  const [mano, ponerMano] = useState<Mano | null>(null);
-  const conMano = escena === 'libre' && actuar !== null;
-  const alPoner =
-    conMano && mano !== null
-      ? (marco: number): void => {
+  const { estado, escena, actuar, medio } = props;
+  const [mano, coger] = useState<Mano | null>(null);
+  const [lugar, apuntar] = useState(0);
+  const apuntada = escena === 'libre' && medio === 'pantalla' ? apuntadaEn(estado, lugar) : null;
+  const alPoner: AlPoner =
+    apuntada === null || actuar === null || mano === null
+      ? undefined
+      : (marco, evento) => {
+          // Aquí tocar el marco es poner la ficha, y no preguntar por él.
+          evento.preventDefault();
           actuar({ tipo: 'colocar', marco, que: mano });
-        }
-      : null;
+        };
+  const medidas: Medidas = {
+    '--cajones': estado.marcos.length / MARCOS_POR_BLOQUE,
+    '--regiones': estado.regiones.length,
+  };
   return (
     <div
-      className="fragmentos banco__desliza"
-      data-bloques={estado.marcos.length / MARCOS_POR_BLOQUE}
-      data-regiones={estado.regiones.length}
-      data-mano={mano ?? undefined}
-      data-medio={medio}
+      className="marcos"
+      style={medidas}
+      data-con-mandos={apuntada === null ? undefined : ''}
+      data-con-mano={alPoner === undefined ? undefined : ''}
+      data-en-papel={medio === 'papel' ? '' : undefined}
     >
-      <Memoria estado={estado} pieza={pieza} escena={escena} alPoner={alPoner} />
-      {escena === 'libre' && medio === 'pantalla' && <Cajetin mano={mano} elegir={ponerMano} />}
-      <Proceso {...props} />
+      <Memoria {...props} alPoner={alPoner} />
+      <div className="marcos__lado">
+        <Proceso {...props} apuntada={apuntada} />
+        {apuntada !== null && (
+          <Mandos
+            estado={estado}
+            actuar={actuar}
+            apuntada={apuntada}
+            mano={mano}
+            alApuntar={apuntar}
+            alCoger={coger}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -370,26 +394,10 @@ const POLITICAS = {
   reservar: 'Reservar y promover',
 } as const satisfies Readonly<Record<Politica, string>>;
 const esPolitica = (valor: string): valor is Politica => valor in POLITICAS;
-const MOVER: Accion = { tipo: 'mover' };
-const CERRAR: Accion = { tipo: 'cerrar-otro' };
-
-/** Una página va a su marco, o un bloque entero pasa a ser de la región. */
-function viajesDe(suceso: Suceso): readonly Viaje[] {
-  if (suceso.tipo === 'pagina-pequena' || suceso.tipo === 'en-su-sitio') {
-    const { region, marco, pagina } = suceso;
-    return [{ desde: `region-${region}`, hacia: `marco-${marco}`, que: `página ${pagina}` }];
-  }
-  if (suceso.tipo === 'pagina-enorme' || suceso.tipo === 'reserva') {
-    const { bloque, region, tipo } = suceso;
-    const que = tipo === 'reserva' ? 'guardado' : `${MARCOS_POR_BLOQUE} marcos`;
-    return [{ desde: `bloque-${bloque}`, hacia: `region-${region}`, que }];
-  }
-  return [];
-}
 
 export default registrarVista(mesaDeLaMemoriaFragmentada, {
   Vista,
-  viajes: ({ sucesos }) => sucesos.flatMap(viajesDe),
+  viajes: ({ sucesos }) => viajesDe(sucesos),
   ajustables: ['libre'],
   ajustes: [
     {
@@ -410,8 +418,18 @@ export default registrarVista(mesaDeLaMemoriaFragmentada, {
       poner: (configuracion, compacta): Configuracion => ({ ...configuracion, compacta }),
     },
   ],
-  acciones: (estado) => [
-    ...(loQueSeMoveria(estado) === null ? [] : [MOVER]),
-    ...(estado.marcos.some((ocupante) => ocupante?.de === 'otro') ? [CERRAR] : []),
-  ],
+  acciones: (estado) => {
+    const sueltas = estado.regiones.findIndex(({ forma }) => forma === 'pequenas');
+    const pedibles: readonly Accion[] = [
+      { tipo: 'mover' },
+      { tipo: 'cerrar-otro' },
+      { tipo: 'juntar', region: sueltas },
+    ];
+    // Se ofrece lo que ahora cambiaría algo.
+    return pedibles.filter((accion) =>
+      mesaDeLaMemoriaFragmentada.motor
+        .reducir(estado, accion)
+        .sucesos.some(({ piezas }) => piezas.length > 0),
+    );
+  },
 });

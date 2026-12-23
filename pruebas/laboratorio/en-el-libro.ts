@@ -113,6 +113,24 @@ export function laminasQueNoCaben(): readonly string[] {
   const seTocan = (uno: DOMRect, otro: DOMRect): boolean =>
     uno.left < otro.right && otro.left < uno.right && uno.top < otro.bottom && otro.top < uno.bottom;
 
+  /** La caja de un elemento, sin lo que le tapan los que se deslizan. */
+  const loQueSeVe = (elemento: Element): DOMRect => {
+    const { left, right, top, bottom } = elemento.getBoundingClientRect();
+    const borde = { left, right, top: top + MARGEN, bottom: bottom - MARGEN };
+    for (let padre = elemento.parentElement; padre !== null; padre = padre.parentElement) {
+      if (getComputedStyle(padre).overflowY !== 'visible') {
+        const suya = padre.getBoundingClientRect();
+        borde.left = Math.max(borde.left, suya.left);
+        borde.right = Math.min(borde.right, suya.right);
+        borde.top = Math.max(borde.top, suya.top);
+        borde.bottom = Math.min(borde.bottom, suya.bottom);
+      }
+      if (padre.matches('.banco__dibujo')) break;
+    }
+    const alto = Math.max(0, borde.bottom - borde.top);
+    return new DOMRect(borde.left, borde.top, Math.max(0, borde.right - borde.left), alto);
+  };
+
   return [...libro.querySelectorAll('.banco-marco')].flatMap((lamina) => {
     const defectos: string[] = [];
     const vistos = [...lamina.querySelectorAll('*')].filter((elemento) =>
@@ -143,6 +161,22 @@ export function laminasQueNoCaben(): readonly string[] {
     const [suTira] = vistos.find((uno) => uno.matches('.tira'))?.getClientRects() ?? [];
     if (suTira !== undefined && suCaja !== undefined && paginaDe(suTira) !== paginaDe(suCaja))
       defectos.push('el dibujo y su tira están en páginas distintas');
+    // Un título y una frase no se quedan solos: el dibujo les deja sitio, salvo que la ventana sea baja.
+    const cabeza = vistos.find((uno) => uno.matches('.banco[data-breve] > .banco__cabeza'));
+    if (cabeza !== undefined && getComputedStyle(cabeza).breakAfter === 'avoid' && suCaja !== undefined) {
+      const suyas = [...cabeza.getClientRects()].map(paginaDe);
+      if (suyas.some((pagina) => pagina !== paginaDe(suCaja)))
+        defectos.push('el título y el dibujo están en páginas distintas');
+    }
+
+    // Lo que se sale por debajo de un dibujo va a parar encima de la tira.
+    const pisan = vistos.filter((uno) => uno.matches('.banco__dibujo *') && tieneTinta(uno));
+    const pisa = pisan.find((uno) => {
+      const caja = loQueSeVe(uno);
+      return suTira !== undefined && caja.width * caja.height > 0 && seTocan(caja, suTira);
+    });
+    if (pisa !== undefined)
+      defectos.push(`«${pisa.textContent.trim().slice(0, 40)}», del dibujo, pisa la tira`);
 
     const sobra = Math.max(
       0,

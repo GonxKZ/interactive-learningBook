@@ -17,8 +17,9 @@ Todo se mide en renglones (`--r`, de 24 px o más), y las cuentas van en `geomet
 
 - Desde 28 rem, los archivos y el guion van a la izquierda y el chip a la derecha. Cada sección tiene su cabecera en un renglón y sus trozos debajo.
 - En un teléfono, el chip va abajo. Lo de dentro de una sección va al lado de su cabecera, un trozo lleva solo la inicial de su archivo, que está en negrita en la lista de arriba, y el procesador se mete en el hueco que deja la flash.
-- `geometria.ts` calcula las dos maneras de colocar y la hoja de estilos elige una. Así el dibujo sale bien en papel y antes de que el banco despierte.
-- La lámina entera solo se desliza si la página es muy baja (320 × 568 con dos historias) o la letra muy grande. Entonces va sola hasta lo que acaba de cambiar (`dondeMirar`).
+- Con dos historias en una página de portátil, cada lámina tiene unos 215 px de ancho. Se coloca como en un teléfono, y lo que no cabe a lo ancho ocupa más renglones: los nombres que valen lo mismo van uno debajo de otro, y `.bss` es algo más alta para que quepa «no se puede saber». En el procesador también se escriben solo las cuatro últimas cifras.
+- `geometria.ts` calcula las tres maneras de colocar (`alto`, `corto` y `estrecho`) y la hoja de estilos elige una. Así el dibujo sale bien en papel y antes de que el banco despierte.
+- La lámina entera solo se desliza si la página es muy baja (320 × 568 con dos historias), si cada historia tiene menos de 13 rem de ancho o si la letra es muy grande. Entonces va sola hasta lo que acaba de cambiar (`dondeMirar`). Cada anchura tiene su propio alto mínimo (`--enlazado-cabe`, `--enlazado-cabe-ancho` y `--enlazado-caben-dos`), que es lo que ocupa el momento que más pide. Si cambia el dibujo, hay que volver a medirlo.
 - La pieza de una sección es su cabecera. Lo de dentro son otras piezas y van a su lado, no encima. La caja son 2 × 2 casillas.
 - El sitio de cada sección se calcula con el programa ya enlazado, así que nada se mueve cuando llega la siguiente.
 - Los nombres que usa el arranque son una marca en la dirección que valen, y los que valen lo mismo comparten marca. Todos los nombres, con su valor, están en su línea del guion.

@@ -1,0 +1,53 @@
+{
+  "id": "comportamiento-indefinido/vueltas",
+  "huella": "3b299dd8ae1b441dba2fb6cdaf355421f03aab0101cf70dd5893a742683c857f",
+  "huellas": {
+    "manifiesto": "6633e7756c66de044e852f6fb75adf8a9abf175f44ee3a9eb431a7f132248a6f",
+    "archivos": [
+      {
+        "nombre": "vueltas.c",
+        "huella": "e8c3ecceb93eec987ca1f6369fd253b3a5c4fe4a9ac947359712b36afee64e1c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:13:41.162Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "niveles",
+      "orden": "for nivel in -O0 -O2; do\n  clang -std=c23 $nivel vueltas.c -o vueltas\n  echo \"$nivel: $(timeout 3 ./vueltas || echo 'tres segundos después sigue dando vueltas')\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O0: tres segundos después sigue dando vueltas\n-O2: 2147483648\n",
+      "errores": ""
+    },
+    {
+      "id": "fwrapv",
+      "orden": "for cc in gcc clang; do\n  $cc -std=c23 -O2 -fwrapv vueltas.c -o vueltas\n  echo \"$cc: $(timeout 3 ./vueltas || echo 'tres segundos después sigue dando vueltas')\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc: tres segundos después sigue dando vueltas\nclang: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-fwrapv",
+      "orden": "clang -O2 -fwrapv -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - vueltas.c | sed -n '/^vueltas:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb'| grep -v 'Lfunc\\|kill' | sed 's/ *# .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vueltas:\n\tlea\teax, [rdi + 1]\n\tcmp\teax, 2\n\tmov\tecx, 1\n\tcmovge\tecx, eax\n\txor\teax, eax\n\ttest\tedi, edi\n\tcmovns\teax, ecx\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-suponerlo",
+      "orden": "clang -std=c23 -O2 -fwrapv -fno-finite-loops vueltas.c -o vueltas\ntimeout 3 ./vueltas || echo 'tres segundos después sigue dando vueltas'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres segundos después sigue dando vueltas\n",
+      "errores": ""
+    }
+  ]
+}

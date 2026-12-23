@@ -1,0 +1,61 @@
+{
+  "id": "dos-streams/paralelo",
+  "huella": "714c51fdcff2248654498edc216adb714d50154216a761039bf17f5a29770005",
+  "huellas": {
+    "manifiesto": "2d7240c93240911499a710c364cd45092ba738c15de8b633fe4537974261e985",
+    "archivos": [
+      {
+        "nombre": "Quien.java",
+        "huella": "def85af51ba1d7b2868ab4cdaf516a66bf9fca354de996ed2ffac44a09062fae"
+      },
+      {
+        "nombre": "Orden.java",
+        "huella": "e74d99fcc21d5e7c54f3892bb7d1de656b533c4f9c4f8c8891c900376bf46354"
+      },
+      {
+        "nombre": "Interfiere.java",
+        "huella": "b1ec6d7a17b3ab463652b5127df66c5d4f0fddb07804bd191d87a37e47fae0df"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:07:17.316Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.94
+  },
+  "pasos": [
+    {
+      "id": "quien",
+      "orden": "javac Quien.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Quien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 en ForkJoinPool.commonPool-worker-2\n6 en ForkJoinPool.commonPool-worker-2\n4 en ForkJoinPool.commonPool-worker-2\n1 en ForkJoinPool.commonPool-worker-3\n0 en ForkJoinPool.commonPool-worker-3\n3 en ForkJoinPool.commonPool-worker-2\n2 en ForkJoinPool.commonPool-worker-1\n5 en main\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "javac Orden.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 6 5 4 3 7 9 0 2 1 \n0 1 2 3 4 5 6 7 8 9 \n[0, 1, 4, 9, 16, 25, 36, 49, 64, 81]\n",
+      "errores": ""
+    },
+    {
+      "id": "interfiere",
+      "orden": "javac Interfiere.java && java Interfiere 2>&1 | grep -v 'at java.base'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "do\nre\nmi\nException in thread \"main\" java.util.ConcurrentModificationException\n\tat Interfiere.main(Interfiere.java:7)\n",
+      "errores": ""
+    }
+  ]
+}

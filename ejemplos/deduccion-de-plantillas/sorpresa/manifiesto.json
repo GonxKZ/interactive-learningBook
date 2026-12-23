@@ -1,0 +1,32 @@
+{
+  "id": "deduccion-de-plantillas/sorpresa",
+  "titulo": "Un vector dentro de unas llaves, y dos",
+  "determinista": true,
+  "archivos": [
+    "sorpresa.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sorpresa",
+      "titulo": "Con uno y con dos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra sorpresa.cpp -o sorpresa && ./sorpresa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 9]\n[[7, 9], [7, 9]]"
+        }
+      }
+    },
+    {
+      "id": "sorpresa-clang",
+      "titulo": "Con uno y con dos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sorpresa.cpp -o sorpresa && ./sorpresa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 9]\n[[7, 9], [7, 9]]"
+        }
+      }
+    }
+  ]
+}

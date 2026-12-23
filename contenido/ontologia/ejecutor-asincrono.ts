@@ -13,7 +13,7 @@ export default definirTermino({
     'No sabe nada de la red ni del reloj. Quien espera por ellos y avisa es otra pieza, que casi todas las bibliotecas traen en el mismo paquete.',
   falsosAmigos: [
     {
-      palabra: '`Executor`',
+      palabra: 'Executor',
       idioma: 'en',
       aclaracion:
         'El de Java reparte funciones entre hilos, y cada una corre hasta el final. El de Rust reparte ratos de una función que se para.',

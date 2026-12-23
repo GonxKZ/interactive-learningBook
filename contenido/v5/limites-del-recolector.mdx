@@ -1,0 +1,516 @@
+Este método de Java abre un archivo, lee el primer byte y no lo cierra:
+
+<Codigo ejemplo="limites-del-recolector/archivos" archivo="Abre.java" region="abre" />
+
+El programa lo llama mil veces, con el mismo archivo:
+
+<Codigo ejemplo="limites-del-recolector/archivos" archivo="Abre.java" region="mil" />
+
+Al sistema se le ha puesto antes un límite con `ulimit -n 256`, y no deja que un proceso tenga más archivos abiertos a la vez.
+
+<Mito n={9} />
+
+## Cuándo se pone a trabajar
+
+<Desarrolla tema="recursos-que-no-son-memoria" />
+
+Un `FileInputStream` abierto tiene dos partes. Una es el objeto, que ocupa unas decenas de bytes en el montón de Java. La otra es un <T id="descriptor-de-archivo">descriptor</T>, que está en el núcleo y del que el objeto solo guarda el número. El recolector solo mide lo primero, y como doscientos cincuenta objetos así no son nada para la memoria que tiene, no encuentra ningún motivo para ponerse. La JVM apunta cada recolección si se le pide, y aquí no ha apuntado ninguna:
+
+<Salida ejemplo="limites-del-recolector/archivos" paso="registro" />
+
+La primera línea es su saludo.
+
+Se le puede pedir que pase con `System.gc()`:
+
+<Codigo ejemplo="limites-del-recolector/archivos" archivo="Recoge.java" region="recoge" />
+
+El programa se ejecuta cinco veces recogiendo cada cien archivos, y otras cinco recogiendo cada doscientos:
+
+<Salida ejemplo="limites-del-recolector/archivos" paso="a-mano" />
+
+Con cien ha ido bien las cinco. Con doscientos, el mismo programa unas veces acaba y otras no. El recolector no cierra nada él mismo. Descubre qué objetos sobran, y otro hilo se encarga después de cerrar sus archivos. Mientras ese hilo empieza, `main` sigue abriendo, y como ya había gastado doscientos, le bastan unos cincuenta más para llegar al límite antes de que se cierre el primero. Un documento de Java que veremos más abajo avisa de las dos cosas, de que el recolector solo suele pasar cuando se pide memoria y no queda, y de que el programa puede gastar recursos más deprisa de lo que se recuperan <F id="09-2022-jep-421-deprecate-finalization" en="«Real-world consequences»" />.
+
+En la mesa del laboratorio hay cinco archivos y sitio para tres. El momento en que pasa el recolector lo eliges tú.
+
+<Laboratorio id="lab07" escena="cuatro-maneras/recurso-sin-cerrar" />
+
+Con las conexiones de red, las ventanas y la memoria de la GPU ocurre lo mismo. El caso más claro es un cerrojo, lo que echa un hilo para que nadie más toque algo mientras lo cambia. Que se quede echado no ocupa ni un byte más, y puede haber veinte hilos esperándolo.
+
+## El mismo programa en Python
+
+<Desarrolla tema="conteo-y-recursos" />
+
+<Codigo ejemplo="limites-del-recolector/archivos" archivo="abre.py" />
+
+Se ejecuta con el mismo límite de 256:
+
+<Salida ejemplo="limites-del-recolector/archivos" paso="python" />
+
+CPython <C id="pyobject">cuenta las referencias</C> de cada objeto. Al volver de `lee` desaparece la variable `archivo`, el contador llega a cero y el objeto se destruye en ese momento, con su descriptor. Nadie tiene que descubrir nada después.
+
+Es fácil acostumbrarse, y es cosa de CPython. La referencia del lenguaje dice que no está garantizado que un objeto se llegue a recoger, y recomienda con mucha insistencia cerrar a mano todo lo que tenga un recurso de fuera <F id="08-guide-2026-python-datamodel" en="§3.1" />. El propio intérprete avisa si se ejecuta con `-X dev`:
+
+<Salida ejemplo="limites-del-recolector/archivos" paso="aviso" />
+
+En esta otra versión, el objeto del archivo se guarda a sí mismo en un atributo:
+
+<Codigo ejemplo="limites-del-recolector/archivos" archivo="guarda.py" region="guarda" />
+
+<Predice
+  id="un-archivo-que-se-tiene"
+  pregunta="¿Cuántos abre ahora, con el mismo límite de 256?"
+  ejemplo="limites-del-recolector/archivos"
+  paso="en-circulo"
+>
+  <Opcion salida="abiertos los 1000">Los mil, porque la variable sigue desapareciendo al volver</Opcion>
+  <Opcion salida="abiertos 253, y el siguiente falla: [Errno 24] Too many open files: 'saludo.txt'">Unos 250, como el de Java</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="limites-del-recolector/archivos" paso="en-circulo" />
+
+  </Respuesta>
+</Predice>
+
+La variable desaparece y el contador se queda en 1, por la referencia que el objeto tiene a sí mismo. Ahora depende del <T id="recolector-de-ciclos" adelanto="la parte de CPython que busca grupos de objetos que solo se sostienen entre ellos">recolector de ciclos</T>, que se pone en marcha cuando hay unos miles de objetos nuevos, y doscientos cincuenta archivos no lo despiertan. Nadie escribe `archivo.yo = archivo` a propósito, pero un ciclo sale solo en cuanto un objeto guarda una función suya o una excepción.
+
+## Un final que se puede señalar
+
+<Desarrolla tema="cerrar-con-bloques" />
+
+El arreglo es una línea:
+
+<Codigo ejemplo="limites-del-recolector/archivos" archivo="Cierra.java" region="cierra" />
+
+<Salida ejemplo="limites-del-recolector/archivos" paso="cierra" />
+
+Al salir de las llaves del `try` se llama a `close()`, también si `read` lanza una excepción. En Python se escribe con `with`, y en C++ y en Rust lo hace el destructor sin que nadie lo pida. En <C id="raii" /> están los cuatro. Tienen en común que el cierre ocurre en un sitio del programa que se puede señalar, y que no depende de cuánta memoria quede.
+
+Java ha aplicado la misma idea a la memoria. A veces hace falta un trozo fuera del montón, por ejemplo para dárselo a una biblioteca escrita en C, y de ese el recolector no se ocupa. Desde Java 22 se le puede pedir a una <T id="arena">arena</T>. El programa se ejecuta con Java 25:
+
+<Codigo ejemplo="limites-del-recolector/arena" archivo="Prestada.java" region="arena" />
+
+<Salida ejemplo="limites-del-recolector/arena" paso="fuera" />
+
+El millón de números se libera en la llave, y usarlos después lanza una excepción, porque cada acceso comprueba antes si la arena sigue abierta. En C habría sido un <T id="uso-tras-liberar">uso tras liberar</T>. Hay también una arena automática, que dura hasta que el recolector vea que nadie la usa. Quienes la diseñaron advierten de que no siempre sirve, y ponen de ejemplo un archivo proyectado en memoria, que no conviene tener abierto hasta que al recolector le toque pasar <F id="09-2024-jep-454-foreign-function-memory-api" en="«Memory segments and arenas»" />.
+
+## Una caché que solo crece
+
+<Desarrolla tema="alcanzable-pero-inutil" />
+
+Con la memoria también se puede fallar. Este servidor guarda cada página que compone, por si se la vuelven a pedir:
+
+<Codigo ejemplo="limites-del-recolector/fuga" archivo="Escaparate.java" region="servidor" />
+
+<Codigo ejemplo="limites-del-recolector/fuga" archivo="Escaparate.java" region="visitas" />
+
+La dirección lleva el número de la visita, así que no se repite ninguna. Con 64 MiB para el montón:
+
+<Salida ejemplo="limites-del-recolector/fuga" paso="fuga" />
+
+El recolector ha trabajado hasta el final. Estas son algunas de sus pausas. Los dos primeros números de cada línea son lo que había antes y lo que ha quedado:
+
+<Salida ejemplo="limites-del-recolector/fuga" paso="registro" />
+
+En las de 61 M lo recorre todo y no puede llevarse nada. A cada página se llega desde la variable `static`, pasando por el mapa. La última recupera el montón entero porque el `catch` ha vaciado el mapa para tener sitio donde escribir el mensaje.
+
+Nadie va a volver a pedir la visita 17. Nosotros lo sabemos porque hemos leído el programa. Robert Nystrom lo cuenta así. La memoria hace falta si se va a leer en el futuro, y una máquina virtual no puede viajar al futuro, de modo que se conforma con conservar todo lo que se podría leer <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.1" />. Lo que se queda por esa diferencia es una <Define id="fuga-logica">fuga lógica</Define>.
+
+Para encontrarla hay que mirar qué queda *después* de recolectar. La JVM sabe hacer un recuento por clases:
+
+<Salida ejemplo="limites-del-recolector/fuga" paso="quien" />
+
+`[B` es como la JVM llama por dentro a un `byte[]`. Son las páginas, y se llevan casi 52 millones de bytes. Lo que no dice el recuento es quién las sujeta. Hay una pista en la tercera línea, porque más de seis mil nodos de `HashMap` son muchos para un programa tan corto. En un servidor de verdad se hacen dos recuentos separados unos minutos y se mira qué clase ha crecido. Si aún no se sabe de quién son, se escribe en un archivo una copia del montón entero, en la que se puede seguir el camino hacia atrás desde una página hasta su raíz.
+
+El arreglo es decidir cuándo sobra una página, que es lo que el recolector no podía saber. Aquí sobra la que haga más de mil:
+
+<Codigo ejemplo="limites-del-recolector/fuga" archivo="ConTope.java" region="tope" />
+
+<Salida ejemplo="limites-del-recolector/fuga" paso="tope" />
+
+El `true` le dice a `LinkedHashMap` que ordene por la última vez que se usó cada una. La más vieja es entonces la que lleva más tiempo sin que nadie la pida.
+
+<Laboratorio id="lab07" escena="cuatro-maneras/cache-que-nunca-olvida" />
+
+## La última oportunidad de un objeto
+
+<Desarrolla tema="finalizacion" />
+
+El recolector es quien sabe que un objeto se va a perder. Parece natural pedirle que avise antes, para que el objeto cierre lo que tenga abierto. Java lo permite desde su primera versión. Si una clase tiene un método `finalize`, se llama a ese método antes de recuperar la memoria. Es un <Define id="finalizador">finalizador</Define>.
+
+El de esta clase, además de escribir quién es, guarda su objeto en una variable `static`:
+
+<Codigo ejemplo="limites-del-recolector/finalizar" archivo="Vuelve.java" region="finalize" />
+
+`recoge` llama al recolector y espera un segundo. `main` crea un objeto, no se lo queda y recoge dos veces:
+
+<Codigo ejemplo="limites-del-recolector/finalizar" archivo="Vuelve.java" region="main" />
+
+<Salida ejemplo="limites-del-recolector/finalizar" paso="vuelve" />
+
+Después de la primera vez, el objeto que sobraba está otra vez en uso. Se llama <Define id="resurreccion-de-objeto">resurrección</Define>, y obliga a trabajar dos veces, porque la memoria de un objeto con finalizador no se puede recuperar hasta haberlo ejecutado y haber vuelto a mirar si se llega a él. La segunda vez no se le llama, porque Java lo hace una sola vez por objeto.
+
+El documento con el que Java 18 empezó a retirarlo da cuatro motivos <F id="09-2022-jep-421-deprecate-finalization" en="«Finalization — and its flaws»" />:
+
+- No se sabe cuándo se ejecutará, ni si se ejecutará.
+- Puede hacer cualquier cosa, también resucitar el objeto.
+- Lo pagan todos los objetos de la clase, aunque ya se hayan cerrado bien.
+- No se sabe en qué hilo ni en qué orden.
+
+Del precio había hablado Hans Boehm en 2003. Según él, crear y recoger un objeto con finalizador podía costar el triple <F id="09-2003-boehm-destructors-finalizers-and-synchronization-slides" en="«Myth #1»" />.
+
+Desde Java 18, `finalize` está marcado para desaparecer. Mientras tanto se puede apagar, y así se averigua si un programa depende de alguno sin saberlo:
+
+<Salida ejemplo="limites-del-recolector/finalizar" paso="apagado" />
+
+## Un encargo para cuando ya no esté
+
+<Desarrolla tema="cleaner" />
+
+`Cleaner`, que llegó con Java 9, separa el objeto de lo que hay que hacer cuando falte. Se registran los dos, y la acción se ejecuta en otro hilo cuando al objeto ya no se llega. También se puede adelantar llamando a `clean()`, y entonces no se repite.
+
+<Codigo ejemplo="limites-del-recolector/finalizar" archivo="Limpia.java" region="bien" />
+
+Esta otra clase hace casi lo mismo, pero guarda el nombre en un campo:
+
+<Codigo ejemplo="limites-del-recolector/finalizar" archivo="Limpia.java" region="mal" />
+
+El programa usa una de las primeras con `try`, y después crea una de cada y no se las queda:
+
+<Codigo ejemplo="limites-del-recolector/finalizar" archivo="Limpia.java" region="main" />
+
+<Predice
+  id="cuales-se-cierran"
+  pregunta="¿Cuáles de las tres escriben que se cierran?"
+  ejemplo="limites-del-recolector/finalizar"
+  paso="limpia"
+>
+  <Opcion>Solo `a`, la del `try`</Opcion>
+  <Opcion correcta>`a` y `b`</Opcion>
+  <Opcion>Las tres</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="limites-del-recolector/finalizar" paso="limpia" />
+
+  </Respuesta>
+</Predice>
+
+La de `c` lee `this.nombre`, y para eso ha <T id="captura">capturado</T> `this`. El `Cleaner` tiene que guardar la acción, la acción guarda el objeto y al objeto se llega siempre. Es una fuga lógica dentro del código que se escribió para evitarlas, y no da ningún error. La acción solo puede llevarse lo que haga falta para limpiar.
+
+Con eso ya no hay resurrección, porque la acción no recibe el objeto. Lo que no cambia es la hora. La acción sale cuando pasa el recolector, así que el mismo documento pide no usarla si el recurso hace falta pronto <F id="09-2022-jep-421-deprecate-finalization" en="«Alternative techniques»" />. Es lo que cerraba los archivos del principio, cuando los cerraba. En una biblioteca es una red por si alguien olvida el `try`.
+
+## En qué línea y en qué hilo
+
+<Desarrolla tema="destructores-frente-a-finalizadores" />
+
+A un finalizador se le ha llamado muchas veces destructor, y en C# hasta se escribe igual que en C++, con la virgulilla. Boehm, que ha hecho un recolector para programas de C, dedicó una charla a separarlos <F id="09-2003-boehm-destructors-finalizers-and-synchronization-slides" en="«Object cleanup» y «Conclusions»" />:
+
+| | Destructor de C++ | Finalizador |
+|---|---|---|
+| Cuándo | En un punto conocido del programa | Cuando el recolector se da cuenta |
+| Quién lo ejecuta | El hilo que sale del bloque | Otro |
+| Para qué objetos | Los que tienen un final previsto | Los que no se sabe cuánto durarán |
+| Cuánto se usa | En todas partes | Muy poco |
+
+Una idea frecuente es que los finalizadores irían bien si se ejecutaran al momento, en cuanto se pierde la última referencia. Boehm explica por qué sería peor. Quien borra esa última referencia puede tener echado un <T id="cerrojo" adelanto="lo que un hilo echa para que los demás no toquen algo mientras lo cambia">cerrojo</T>, y si el finalizador necesita el mismo, el hilo se queda esperándose a sí mismo o encuentra los datos a medio cambiar <F id="09-2003-boehm-destructors-finalizers-and-synchronization-slides" en="«Myth #4»" />. De ahí el hilo `Finalizer` que salía antes. Tiene su precio, porque un programa que parecía de un solo hilo pasa a tener dos, y lo que toque el finalizador hay que protegerlo.
+
+`__del__`, en CPython, se queda en medio. Se ejecuta en la línea en que se va la última referencia y en el hilo que la tenía, con el riesgo que contaba Boehm. Y si hay un ciclo, le pasa lo que a los de Java.
+
+## Dentro de su propio método
+
+<Desarrolla tema="alcanzabilidad-hasta-el-ultimo-uso" />
+
+`Lector` cierra lo suyo con un `Cleaner`. Mientras `lee` trabaja, en otro hilo se llena la memoria y pasa el recolector. Aquí se le llama a mano para no tener que esperar:
+
+<Codigo ejemplo="limites-del-recolector/ultimo" archivo="Cierre.java" region="lector" />
+
+`main` crea un `Lector` y llama a `lee`. La otra clase, `LectorConValla`, la veremos enseguida. Con el intérprete de Java no pasa nada raro:
+
+<Salida ejemplo="limites-del-recolector/ultimo" paso="interpretado" />
+
+<Predice
+  id="a-mitad-de-leer"
+  pregunta="El mismo programa, compilado entero antes de empezar, con `-Xcomp`. ¿Qué escribe la primera línea?"
+  ejemplo="limites-del-recolector/ultimo"
+  paso="compilado"
+>
+  <Opcion>Lo mismo, porque el objeto está en uso mientras no termine su método</Opcion>
+  <Opcion correcta>Que se ha cerrado a mitad de leer</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="limites-del-recolector/ultimo" paso="compilado" />
+
+  </Respuesta>
+</Predice>
+
+La primera línea de `lee` copia el campo en una variable. Desde ahí nadie vuelve a leer `this`. Como el compilador lo sabe, deja de guardarlo, y entonces el recolector no lo encuentra y el `Cleaner` cierra el estado que el método todavía va a mirar. En <C id="recolectar-basura" /> el mismo ahorro soltaba antes una foto, y era una ventaja.
+
+Aleksey Shipilëv lo resume diciendo que una variable local sujeta su objeto por lo menos hasta el último uso, y puede que exactamente hasta ahí <F id="09-2020-shipilev-quark-08-local-var-reachability" en="«Observations»" />. Los bloques del texto no cuentan. Se nota solo si algo se ejecuta al morir el objeto, y lo peor es que depende de si el método ya se ha compilado. Un programa puede fallar después de una hora funcionando bien.
+
+Java tiene una llamada para estos casos:
+
+<Codigo ejemplo="limites-del-recolector/ultimo" archivo="Cierre.java" region="valla" />
+
+`reachabilityFence` no hace nada con el objeto. Que aparezca ahí ya cuenta como un uso, y en un `finally` vale para todas las salidas. Con `try` y el recurso entre paréntesis no hace falta, porque la llamada a `close()` del final es también un uso.
+
+## Apuntar sin sujetar
+
+<Desarrolla tema="fuerza-de-las-referencias" />
+
+Hasta aquí, tener una referencia a un objeto era impedir que se fuera. Java tiene tres clases de referencia que sujetan menos. Este programa crea cuatro trozos de un megabyte y apunta a cada uno de una manera:
+
+<Codigo ejemplo="limites-del-recolector/referencias" archivo="Fuerzas.java" region="cuatro" />
+
+`llena` pide memoria hasta que no queda, y la suelta. `mira` escribe qué contesta cada referencia:
+
+<Salida ejemplo="limites-del-recolector/referencias" paso="fuerzas" />
+
+La <Define id="referencia-debil">referencia débil</Define> da el objeto mientras alguien más lo sujete. La primera recolección que no encuentre a nadie la borra, y desde entonces da `null`.
+
+La <Define id="referencia-blanda">referencia blanda</Define> ha aguantado esa recolección, porque sobraba memoria. Se ha borrado al faltar. Qué es faltar lo decide el recolector <F id="09-2026-java-lang-ref-package-javadoc" en="«Classes and Interfaces»" />.
+
+La <Define id="referencia-fantasma">referencia fantasma</Define> da `null` hasta con el objeto recién creado. No sirve para llegar a él. Sirve para saber que se ha ido, porque el recolector la deja en una cola que el programa mira cuando quiere <F id="09-2026-java-lang-ref-package-javadoc" en="«Notification»" />. En el JDK, `Cleaner` está hecho con ellas.
+
+A un objeto se puede llegar por varios caminos. Cada camino vale lo que su flecha más floja, y el objeto, lo que su mejor camino. Una foto con diez referencias débiles y una corriente se queda <F id="09-2026-java-lang-ref-package-javadoc" en="«Reachability»" />.
+
+<Lamina id="lam-fuerza-de-las-referencias" />
+
+## Un mapa que olvida
+
+<Desarrolla tema="caches-con-referencias-debiles" />
+
+Las débiles van bien para apuntar cosas sobre objetos que son de otro. Un visor tiene abiertas unas fotos y queremos recordar dónde se hizo cada una mientras estén abiertas. `WeakHashMap` guarda sus claves con referencias débiles y quita la entrada cuando la clave se ha ido.
+
+Aquí hay dos con mil fotos cada uno, que no guarda nadie más. El primero lleva de la foto al lugar. El segundo, de la foto a una ficha:
+
+<Codigo ejemplo="limites-del-recolector/debiles" archivo="Mapa.java" region="mapas" />
+
+<Predice
+  id="cuantas-fichas-quedan"
+  pregunta="¿Cuántas entradas quedan en cada uno después de recolectar?"
+  ejemplo="limites-del-recolector/debiles"
+  paso="mapa"
+>
+  <Opcion salida={'con el lugar: quedan 0\ncon la ficha: quedan 0'}>Ninguna en los dos</Opcion>
+  <Opcion salida={'con el lugar: quedan 0\ncon la ficha: quedan 1000'}>Ninguna en el primero y mil en el segundo</Opcion>
+  <Opcion salida={'con el lugar: quedan 1000\ncon la ficha: quedan 1000'}>Mil en los dos</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="limites-del-recolector/debiles" paso="mapa" />
+
+  </Respuesta>
+</Predice>
+
+Débiles son las claves. A los valores se llega desde el mapa con flechas corrientes, y cada ficha apunta a su foto. Por ese camino la foto se queda, y con ella su entrada. Se arregla quitando de la ficha lo que ya dice la clave.
+
+En Python se puede hacer al revés, con los valores débiles. Así, dos partes del programa que piden la misma foto reciben la misma:
+
+<Codigo ejemplo="limites-del-recolector/debiles" archivo="debil.py" region="debil" />
+
+<Salida ejemplo="limites-del-recolector/debiles" paso="python" />
+
+Mientras alguien la tenga, no se vuelve a leer del disco. En cuanto la sueltan todos, se va. Su documentación habla de cachés <F id="09-2026-python-library-weakref" en="introducción" />, y hay que entender cuáles. Vale para no tener dos veces lo mismo. Para guardar algo que ahora no usa nadie, por si vuelve a hacer falta, no vale, porque eso es justo lo que suelta. Ahí hacen falta referencias corrientes y un tope, como el de las mil páginas.
+
+Las blandas parecen hechas para eso, y la documentación de Java las recomienda para cachés que dependan de la memoria que haya <F id="09-2026-java-lang-ref-package-javadoc" en="«Reference Objects»" />. Tienen el inconveniente de que nadie elige qué se borra ni cuándo. Como solo se borran al faltar sitio, el montón se queda lleno, y con poco sitio libre el recolector pasa más a menudo.
+
+| Para… | En Java |
+|---|---|
+| Cerrar algo al terminar con ello | `try` con el recurso entre paréntesis |
+| Cerrarlo si alguien se olvida | `Cleaner`, además de `close()` |
+| Guardar resultados por si se repiten | Un mapa corriente con tope |
+| Guardarlos solo mientras sobre memoria | `SoftReference` |
+| Apuntar algo sobre un objeto de otro | `WeakHashMap` |
+| Saber que un objeto se ha ido | `PhantomReference` y su cola |
+
+## Dos que se despiden a la vez
+
+<Desarrolla tema="finalizar-ciclos-en-python" />
+
+En este programa cada nodo escribe algo al morir y nombra a su compañero. El recolector de ciclos está apagado hasta la última línea:
+
+<Codigo ejemplo="limites-del-recolector/python" archivo="ciclo.py" region="ciclo" />
+
+<Salida ejemplo="limites-del-recolector/python" paso="ciclo" />
+
+El suelto se despide en su línea. Los otros dos, cuando pasa el recolector, que se encuentra con un problema de orden. Si deshace primero `a`, el `__del__` de `b` llegará a un objeto a medio destruir. Durante años CPython no eligió. Esos objetos se quedaban sin recoger, y la recomendación era no poner `__del__` en nada que pudiera formar un ciclo <F id="09-2013-pep-0442-safe-object-finalization" en="«Impact» y «Benefits»" />.
+
+Desde la versión 3.4 lo hace en otro orden. Llama a los finalizadores de todos mientras siguen enteros, comprueba que ninguno haya resucitado al grupo y solo entonces empieza a cortar referencias <F id="09-2013-pep-0442-safe-object-finalization" en="«Disposal of cyclic isolates»" />. Por eso en la salida `b` todavía llega a `a`, que ya se había despedido.
+
+## Un recolector para L
+
+<Desarrolla tema="mini-recolector" />
+
+La <C id="maquina-virtual">máquina de L</C> crea estructuras y funciones, y no libera ninguna. No hacía falta, porque está escrita en TypeScript y de eso se ocupa otro recolector. Vamos a ponerle uno propio, de <T id="marcado-y-barrido">marcado y barrido</T>. En JavaScript no se puede liberar un objeto a mano, así que aquí será vaciarlo. Si alguien lo sigue usando se encontrará con un objeto sin campos y el programa se parará, que es más de lo que se puede esperar en C.
+
+Estas son las cosas que puede haber en su montón:
+
+<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="objetos" />
+
+Lo primero es saber desde dónde se llega. Un programa de L parado en una instrucción puede usar lo que haya en la pila, las declaraciones de fuera, las funciones que están a medias y las celdas de las variables capturadas:
+
+<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="marcar" />
+
+`vecinos` dice a quién apunta cada clase de objeto. Con eso, recoger es lo de siempre. Se vacía la lista de pendientes y se libera lo que no tenga marca:
+
+<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="recoge" />
+
+El límite es el de Nystrom, el doble de lo que ha quedado. Solo falta enterarse de lo que se crea:
+
+<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="nace" />
+
+Este programa estira un tramo veinte veces, y en cada una crea un punto y un tramo nuevos:
+
+<Codigo ejemplo="limites-del-recolector/mini" archivo="camino.l" />
+
+<Salida ejemplo="limites-del-recolector/mini" paso="camino" />
+
+Los siete que quedan casi todas las veces son las dos funciones, `casa`, el tramo `t` con sus dos puntos y el tramo que `sigue` tiene a medio hacer.
+
+De los textos hay una tabla, para que los que tienen las mismas letras sean uno solo (<T id="internado-de-cadenas">internado</T>). La tabla los tiene que conocer todos, y si contara como raíz no se iría ninguno. Tampoco se puede ignorar, porque se quedaría con textos que ya no existen. Lo que hace falta es que apunte sin sujetar, y en un recolector propio eso son tres líneas entre marcar y barrer <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.5.1" />:
+
+<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="textos" />
+
+En el instrumento se ve cada paso sobre la memoria de un programa de L, desde las raíces hasta lo que se vacía. Puedes escribir el programa y decidir en qué instrucción se recoge.
+
+<Instrumento id="ins-mini-recolector" escena="camino" />
+
+## Una mejora que parece inocente
+
+<Desarrolla tema="probar-un-recolector" />
+
+`mete` pone el objeto en la pila y después mira si toca recoger. Parece mejor hacerlo antes, y así tener sitio para el que llega:
+
+<Codigo ejemplo="limites-del-recolector/mini" archivo="con-prisa.ts" region="prisa" />
+
+`camino.l` da lo mismo, y `contador.l`, el de las dos funciones que cuentan cada una por su lado, también:
+
+<Salida ejemplo="limites-del-recolector/mini" paso="con-prisa" />
+
+Está mal, y con estos programas podría tardar meses en saberse, porque solo falla si toca recoger en un momento muy concreto y con un límite que va cambiando es difícil que coincidan. Nystrom añade a su máquina un modo que recoge en cada oportunidad que tiene. Es lentísimo, y saca a la luz los errores que dependen del momento <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.2.1" />. Con las dos versiones:
+
+<Salida ejemplo="limites-del-recolector/mini" paso="estres" />
+
+El momento es el final de una función. `DEVUELVE` saca el resultado de la pila, la corta por debajo de la función y vuelve a poner el resultado encima. Entre lo primero y lo último, el tramo que devuelve `sigue` está solo en una variable de la máquina. El recolector no mira ahí, lo vacía, y el error sale en la vuelta siguiente y en otra línea. `contador` devuelve una función, y le pasa lo mismo.
+
+Nystrom dice que es la causa más corriente de estos errores, un objeto recién sacado o recién hecho que solo conoce una variable de la máquina, y no de L. Lo arregla dejándolo en la pila hasta que tenga otro sitio <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.7" />. En la nuestra bastaba con el orden que tenía.
+
+## Ejercicios
+
+<Ejercicio id="cinco-objetos" titulo="Quién se queda" tipo="lapiz">
+
+Una variable tiene una referencia corriente a A y otra variable, una débil a B. A tiene una blanda a C. C tiene una corriente a D. B tiene dos corrientes, una a D y otra a E. No hay más. {/* sin enlazar: a A */}¿Quién queda después de una recolección con memoria de sobra? ¿Y después de otra con la memoria llena?
+
+<Pista>
+
+Busca el mejor camino hasta cada uno, y en él la flecha más floja.
+
+</Pista>
+
+<Solucion>
+
+A está sujeto. Hasta C se llega por una blanda. Hasta D, por dos caminos. El que pasa por C es blando y el que pasa por B, débil, así que cuenta el primero. Hasta B y hasta E solo se llega pasando por la débil.
+
+En Java, con los nombres apuntados aparte:
+
+<Codigo ejemplo="limites-del-recolector/ej-fuerzas" archivo="Grafo.java" region="grafo" />
+
+<Salida ejemplo="limites-del-recolector/ej-fuerzas" paso="grafo" />
+
+La segunda vez se borra la blanda y C se va. D tenía una referencia corriente, pero era de C.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cien-archivos" titulo="Las veces justas" tipo="instrumento">
+
+En la mesa de los archivos hay sitio para tres abiertos, y con cinco basta que el recolector pase una vez en buen momento. Busca ese momento. Si fueran cien, y pudieras elegir cuándo pasa, ¿cuántas veces haría falta como poco?
+
+<Laboratorio id="lab07" escena="cuatro-maneras/recurso-sin-cerrar" />
+
+<Pista>
+
+Cuando pasa, ¿los cierra todos?
+
+</Pista>
+
+<Solucion>
+
+El último que se ha abierto lo tiene todavía `f`, así que ese se queda. Cada vez que pasa con los tres sitios ocupados deja libres dos.
+
+Los tres primeros se abren sin ayuda. Quedan 97, de dos en dos, y son 49 veces. Con cinco archivos quedan dos, y es la única vez de la mesa, entre el tercero y el cuarto. Si pasa antes, cierra menos, y si pasa después ya se ha fallado.
+
+El recolector de verdad no sabe nada de los tres sitios y no elegiría ninguno de esos momentos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ventanas-que-se-quedan" titulo="Mil ventanas cerradas" tipo="codigo">
+
+Una tienda avisa a quien se lo pida cada vez que cambia un precio. Cada ventana se apunta al abrirse, y tiene un fondo de un millón de bytes:
+
+<Codigo ejemplo="limites-del-recolector/ej-oyentes" archivo="Oyentes.java" region="tienda" />
+
+<Codigo ejemplo="limites-del-recolector/ej-oyentes" archivo="Oyentes.java" region="main" />
+
+Con 64 MiB no llega a las mil:
+
+<Salida ejemplo="limites-del-recolector/ej-oyentes" paso="fuga" />
+
+Di qué camino lleva a una ventana cerrada y arréglalo. Con guardar los oyentes en referencias débiles no vale. ¿Por qué?
+
+<Pista>
+
+¿Quién más tiene la función `this::repinta`?
+
+</Pista>
+
+<Solucion>
+
+`tienda` tiene la lista, la lista tiene la función, y `this::repinta` ha capturado la ventana.
+
+Con una referencia débil a la función habría el problema contrario. Nadie más la guarda, así que se iría en la primera recolección y las ventanas abiertas dejarían de enterarse de los precios.
+
+La ventana sabe cuándo se cierra, y es quien puede decirlo. Apuntarse devuelve algo que se cierra para dejar de escuchar, y la ventana lo cierra con ella:
+
+<Codigo ejemplo="limites-del-recolector/ej-oyentes" archivo="ConBaja.java" region="baja" />
+
+<Salida ejemplo="limites-del-recolector/ej-oyentes" paso="baja" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tabla-de-textos" titulo="La tabla que lo guarda todo" tipo="codigo">
+
+Este programa de L hace cien textos y se queda con el último:
+
+<Codigo ejemplo="limites-del-recolector/mini" archivo="nombres.l" />
+
+Con el recolector del capítulo, las últimas recogidas dejan tres:
+
+<Salida ejemplo="limites-del-recolector/mini" paso="textos" />
+
+Haz que la tabla de textos cuente como raíz. ¿Cuántos quedarán al final? ¿Qué fallaría en una máquina escrita en C si, en lugar de eso, la tabla no fuera raíz y nadie le quitara nada?
+
+<Pista>
+
+En cada vuelta se hacen dos textos, el del número y el del saludo.
+
+</Pista>
+
+<Solucion>
+
+Es una clase con un método:
+
+<Codigo ejemplo="limites-del-recolector/mini" archivo="guarda-textos.ts" region="raiz" />
+
+<Salida ejemplo="limites-del-recolector/mini" paso="textos-raiz" />
+
+Quedan los que se han hecho hasta ese momento, y el número crece mientras el programa siga. A Java le pasó. Durante años la tabla de sus textos internados tuvo un tamaño fijo y de ella no se quitaba ninguno, y con muchos `intern()` se acababa la memoria <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.5.1" />.
+
+En C, la tabla se quedaría con la dirección de un texto liberado. La siguiente vez que alguien hiciera uno con el mismo resumen, se compararían sus letras con lo que hubiera ahora en ese sitio.
+
+</Solucion>
+
+</Ejercicio>

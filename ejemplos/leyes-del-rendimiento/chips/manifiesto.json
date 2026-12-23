@@ -1,0 +1,14 @@
+{
+  "id": "leyes-del-rendimiento/chips",
+  "titulo": "Repartir 256 piezas en un chip",
+  "archivos": ["chips.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El mejor reparto para cada programa",
+      "orden": "python3 chips.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "asimetrico" } }
+    }
+  ],
+  "determinista": true
+}

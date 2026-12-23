@@ -1,0 +1,40 @@
+{
+  "id": "leyes-del-rendimiento/cadenas",
+  "huella": "b2e1aa4f7d38facd51c0e7dc5bb49207217fe570c7e225c976d0707710225677",
+  "huellas": {
+    "manifiesto": "0bd6f6829d87ec04cab91f4bf21462808036404cc48d7aa404a69e999776e972",
+    "archivos": [
+      {
+        "nombre": "cadenas.cpp",
+        "huella": "d856a0c9ee36be61222bddc95c9ea99c9d96e216f7cbceb15846f9ec048fdc6e"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:37:50.093Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.41
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cadenas.cpp -o cadenas && ./cadenas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cadenas  ciclos por lectura  a la vez\n      1                 395       1.0\n      2                 196       2.0\n      4                  96       4.1\n      8                  49       8.1\n     16                  28      13.9\n     32                  25      16.1\n     64                  24      16.2\n",
+      "errores": ""
+    }
+  ]
+}

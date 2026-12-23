@@ -1,0 +1,21 @@
+{
+  "id": "parametrizar/grandes",
+  "titulo": "Ordenar elementos de tres tamaños",
+  "determinista": false,
+  "archivos": [
+    "grandes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "grandes",
+      "titulo": "Un millón de cada",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra grandes.cpp -o grandes && ./grandes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ficha, 64 bytes"
+        }
+      }
+    }
+  ]
+}

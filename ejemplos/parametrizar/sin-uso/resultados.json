@@ -1,0 +1,79 @@
+{
+  "id": "parametrizar/sin-uso",
+  "huella": "ba158ef7fd442163390fe1ac5ae8f61d2fe7a1041e3a2b65cb146302c2fac685",
+  "huellas": {
+    "manifiesto": "7a9a08ba4e5072f78efe52b914d495090636bc736881a0821795f01f4d6aa498",
+    "archivos": [
+      {
+        "nombre": "nunca.cpp",
+        "huella": "d23a515b458b422fcf299a90e45ee8317aa5bf88f782586b1085f68d5d903fb9"
+      },
+      {
+        "nombre": "siempre.cpp",
+        "huella": "819c842971ce8ce6276951a070e2401ddf5f118c70851de37711ee58268323c8"
+      },
+      {
+        "nombre": "imposible.cpp",
+        "huella": "5f6d82a758dc444a9a938ab28c6ae04aba0dd7ea1de5a25e93cc1a50b4e033cc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:14:04.387Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "nunca",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c nunca.cpp && nm -C nunca.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000023 T usa(double, double)\n0000000000000000 T usa(int, int)\n0000000000000000 W double maximo<double>(double, double)\n0000000000000000 W int maximo<int>(int, int)\n",
+      "errores": ""
+    },
+    {
+      "id": "nunca-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c nunca.cpp && nm -C nunca.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000020 T usa(double, double)\n0000000000000000 T usa(int, int)\n0000000000000000 W double maximo<double>(double, double)\n0000000000000000 W int maximo<int>(int, int)\n",
+      "errores": ""
+    },
+    {
+      "id": "siempre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c siempre.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "siempre.cpp: In function ‘void nunca(T)’:\nsiempre.cpp:3:5: error: there are no arguments to ‘esto_no_existe’ that depend on a template parameter, so a declaration of ‘esto_no_existe’ must be available [-Wtemplate-body]\n    3 |     esto_no_existe();\n      |     ^~~~~~~~~~~~~~\nsiempre.cpp:3:5: note: (if you use ‘-fpermissive’, G++ will accept your code, but allowing the use of an undeclared name is deprecated)\n"
+    },
+    {
+      "id": "siempre-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c siempre.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "siempre.cpp:3:5: error: use of undeclared identifier 'esto_no_existe'\n    3 |     esto_no_existe();\n      |     ^~~~~~~~~~~~~~\nsiempre.cpp:2:14: warning: unused parameter 'x' [-Wunused-parameter]\n    2 | void nunca(T x) {\n      |              ^\n1 warning and 1 error generated.\n"
+    },
+    {
+      "id": "imposible",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c imposible.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "imposible-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c imposible.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

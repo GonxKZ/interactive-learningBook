@@ -3,6 +3,7 @@
   "titulo": "Un archivo .class leído, ejecutado y comprobado a mano",
   "archivos": [
     "Suma.java",
+    "Vuelta.java",
     "Prueba.java",
     "clase.py",
     "instrucciones.py",
@@ -169,6 +170,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "5 0 5"
+        }
+      }
+    },
+    {
+      "id": "vuelta",
+      "titulo": "Un bucle, y lo que el compilador deja escrito para su principio",
+      "orden": "javac Vuelta.java && java Vuelta && javap -v Vuelta | sed -n '/int suma/,/same/p' | grep -vE 'line|Line|flags|descriptor'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^5$"
+        }
+      }
+    },
+    {
+      "id": "mira-vuelta",
+      "titulo": "El bucle, con el verificador pequeño",
+      "orden": "python3 verifica.py Vuelta.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale"
         }
       }
     },

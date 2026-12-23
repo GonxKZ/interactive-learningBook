@@ -30,6 +30,8 @@ def mapa(clase, en, largo, primero):
 
 def verifica(codigo, variables, cuantas, limite, marcos):
     completa = lambda lista: lista + ["nada"] * (cuantas - len(lista))
+    if len(variables) > cuantas:
+        raise NoVale("no hay sitio ni para los parámetros")
     variables, pila, en = completa(variables), [], 0
 
     # region: comprueba
@@ -52,8 +54,11 @@ def verifica(codigo, variables, cuantas, limite, marcos):
     def llega(a):
         if a not in marcos:
             raise NoVale(f"{en}: {nombre} salta al {a}, y para ese sitio no hay ningún marco escrito")
-        if (variables, pila) != (completa(marcos[a][0]), marcos[a][1]):
-            raise NoVale(f"al {a} se llega con {variables} y {pila}, y no es lo que está escrito")
+        escritas, pila_escrita = completa(marcos[a][0]), marcos[a][1]
+        caben = len(escritas) == cuantas and all(e in ("nada", v) for e, v in zip(escritas, variables))
+        if not caben or pila != pila_escrita:
+            raise NoVale(f"al {a} se llega con {variables} y {pila}, y no cabe en lo que está escrito")
+        return escritas, list(pila_escrita)
     # endregion
 
     # region: casos
@@ -86,9 +91,11 @@ def verifica(codigo, variables, cuantas, limite, marcos):
                 if siguiente not in marcos:
                     raise NoVale(f"{siguiente}: a este sitio no se llega desde ninguna parte")
                 variables, pila[:] = completa(marcos[siguiente][0]), marcos[siguiente][1]
+        if any(en < sitio < siguiente for sitio in marcos):
+            raise NoVale(f"{en}: hay un marco escrito para la mitad de esta instrucción")
         en = siguiente
         if en in marcos:
-            llega(en)
+            variables, pila[:] = llega(en)            # desde aquí solo vale lo que pone la nota
     raise NoVale("se acaba el código sin haber vuelto")
     # endregion
 

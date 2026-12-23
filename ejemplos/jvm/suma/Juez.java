@@ -1,10 +1,10 @@
 import java.io.IOException;
 import java.nio.file.*;
 
-/** Pide a la JVM que inicialice cada clase `Suma` de una carpeta, y apunta si la acepta. */
+/** Pide a la JVM que inicialice cada clase de una carpeta, y apunta si la acepta. */
 public class Juez {
     static class Cargador extends ClassLoader {
-        Class<?> define(byte[] datos) { return defineClass("Suma", datos, 0, datos.length); }
+        Class<?> define(byte[] datos) { return defineClass(null, datos, 0, datos.length); }
     }
 
     public static void main(String[] args) throws IOException {
@@ -17,7 +17,8 @@ public class Juez {
 
     static boolean vale(byte[] datos) {
         try {
-            Class.forName("Suma", true, new Cargador().define(datos).getClassLoader());
+            Class<?> clase = new Cargador().define(datos);
+            Class.forName(clase.getName(), true, clase.getClassLoader());
             return true;
         } catch (LinkageError | ClassNotFoundException e) {
             return false;

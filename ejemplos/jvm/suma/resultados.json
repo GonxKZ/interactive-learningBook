@@ -1,12 +1,16 @@
 {
   "id": "jvm/suma",
-  "huella": "e52c483b7c64873bfefa4ae89c3dbdfcebcc8f169b67141efbfc4fffdf2c01f0",
+  "huella": "c4f9942be05572335a4831335feb32888c4447e0928e3c9444d0c653f7b6a198",
   "huellas": {
-    "manifiesto": "72167f0b3358bad883b838a5915cc7eedff436187645ded0282fb13d14b77267",
+    "manifiesto": "fa8141dfb7d37080171b71a75703024b25b9d641439be6d4b400459f3caf298f",
     "archivos": [
       {
         "nombre": "Suma.java",
         "huella": "762d3c9b845e6bf18a61f0d23bdd27bda60703be53d631f3e2f43624f179af0b"
+      },
+      {
+        "nombre": "Vuelta.java",
+        "huella": "78b0ebcb651a47907fe5a769dc78c87c5c83c7e6935d16b7d363c328ca13a8dc"
       },
       {
         "nombre": "Prueba.java",
@@ -26,7 +30,7 @@
       },
       {
         "nombre": "verifica.py",
-        "huella": "f98a3e68d6f04d85acd27577b054667d4886e0477a0214c66a59583731e6be4f"
+        "huella": "b52bb57126745666251e8cf22421d287f3962adeda239a6c2f2a4daa37c2647e"
       },
       {
         "nombre": "retoca.py",
@@ -34,15 +38,15 @@
       },
       {
         "nombre": "compara.py",
-        "huella": "4252054f377fc60db743db144116376ff3c3b8406004e5dd44842ed3b9eff0e4"
+        "huella": "ba57811ac5d7df3daf50c5503a359b2b70ec588d31df91d2e67efb4e6efb89af"
       },
       {
         "nombre": "Juez.java",
-        "huella": "e5f675e6e448ccee836516ee652f601cf9af5099b4836ad14df4104429d73293"
+        "huella": "03231a1dc56515c1fa696879807372065e19d6898887b92224738111082b5563"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:53:38.129Z",
+  "ejecutado": "2026-12-23T07:25:47.224Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -173,11 +177,27 @@
       "errores": ""
     },
     {
+      "id": "vuelta",
+      "orden": "javac Vuelta.java && java Vuelta && javap -v Vuelta | sed -n '/int suma/,/same/p' | grep -vE 'line|Line|flags|descriptor'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n  static int suma(int, int);\n    Code:\n      stack=2, locals=3, args_size=2\n         0: iload_0\n         1: iload_1\n         2: iadd\n         3: istore_2\n         4: iload_2\n         5: istore_0\n         6: iload_0\n         7: iload_1\n         8: if_icmple     0\n        11: iload_0\n        12: ireturn\n      StackMapTable: number_of_entries = 1\n        frame_type = 0 /* same */\n",
+      "errores": ""
+    },
+    {
+      "id": "mira-vuelta",
+      "orden": "python3 verifica.py Vuelta.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vale\n",
+      "errores": ""
+    },
+    {
       "id": "compara",
       "orden": "python3 compara.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "los dos dicen que vale:    402\nlos dos dicen que no vale: 3598\nno están de acuerdo:       0\n",
+      "salida": "los dos dicen que vale:    257\nlos dos dicen que no vale: 3743\nno están de acuerdo:       0\n",
       "errores": ""
     }
   ]

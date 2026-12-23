@@ -1,0 +1,60 @@
+{
+  "id": "raii/asignar",
+  "huella": "d90373ecb2e9b7162db7ef2c5a4bef0cb0e4091c68f83a532d78ff8533d83cfd",
+  "huellas": {
+    "manifiesto": "c99391d2e8eba3ddb8cf9c0c70c89346b8af317a3461476b0b0db3fd733601d8",
+    "archivos": [
+      {
+        "nombre": "falla.hpp",
+        "huella": "a39445f01fd4ea48a2aeca926f3e4807bbfb6d1e5deefa7de4bfc3913f3c5141"
+      },
+      {
+        "nombre": "nube.cpp",
+        "huella": "11f9f42cc22335cce7be2bf97555eda31b46c452bd773ea705d24a441ee19e77"
+      },
+      {
+        "nombre": "coste.cpp",
+        "huella": "75e52e51e7df43b007433b128e9ad72cd5767c05ed25eec10a2c623f51ab51b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:11:25.362Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 58.62
+  },
+  "pasos": [
+    {
+      "id": "borrar-primero",
+      "orden": "g++ -std=c++23 -w nube.cpp -o nube && stdbuf -oL ./nube",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "no había memoria\nhoy empieza por 1.‹A›-313\n",
+      "errores": "free(): double free detected in tcache 2\n"
+    },
+    {
+      "id": "intercambiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DINTERCAMBIANDO nube.cpp -o nube && ./nube",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no había memoria\nhoy empieza por 1.5\n",
+      "errores": ""
+    },
+    {
+      "id": "coste",
+      "orden": "g++ -std=c++23 -Wall -Wextra coste.cpp -o coste && ./coste",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = b                  pide 0 bytes\ncopiar e intercambiar  pide 8000 bytes\n",
+      "errores": ""
+    }
+  ]
+}

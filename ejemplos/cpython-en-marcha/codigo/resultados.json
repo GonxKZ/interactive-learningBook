@@ -1,0 +1,41 @@
+{
+  "id": "cpython-en-marcha/codigo",
+  "huella": "7058fd0736c494bdbe97196b6126ad5370340ecf485bc45510a52dfde09e3539",
+  "huellas": {
+    "manifiesto": "59f696a3421755d24a4fe8659143733c2d2fc608f0e69687a6c0d5ca5720067f",
+    "archivos": [
+      {
+        "nombre": "objeto.py",
+        "huella": "b460c5a974e3003b68373ab42ebb223340c2b6949d556300a27d20705dc59bb4"
+      },
+      {
+        "nombre": "compartido.py",
+        "huella": "dacfc279885f956d90ba95a836476e63020b3b4ee96a0b89af7258ea813c0564"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:18:55.763Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "objeto",
+      "orden": "python3 objeto.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nombre:      avanzar\nlocales:     ('x',)\nde fuera:    ('paso',)\nconstantes:  (1000,)\npila:        3\nbytes:       36\n",
+      "errores": ""
+    },
+    {
+      "id": "compartido",
+      "orden": "python3 compartido.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la misma función: False\nel mismo código:  True\nuno: BINARY_OP_ADD_INT\ndos: BINARY_OP_ADD_INT\n",
+      "errores": ""
+    }
+  ]
+}

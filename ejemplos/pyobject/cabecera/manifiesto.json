@@ -1,0 +1,33 @@
+{
+  "id": "pyobject/cabecera",
+  "titulo": "Las dos primeras palabras de un objeto",
+  "archivos": [
+    "mirar.py",
+    "plano.py"
+  ],
+  "pasos": [
+    {
+      "id": "mirar",
+      "titulo": "Leer la memoria",
+      "orden": "python3 mirar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "primera palabra: 1\nprimera palabra: 2\nla segunda es su tipo: True"
+        }
+      }
+    },
+    {
+      "id": "plano",
+      "titulo": "Qué hay detrás de la cabecera",
+      "orden": "python3 plano.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sitio para 3 y ocupados 2\na +24 está v: True\na +32 está x: 0.5\na +40, nada: 0\nmarcas del 5: 5\netiqueta del 5: 12"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

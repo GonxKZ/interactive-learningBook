@@ -1,0 +1,151 @@
+---
+/**
+ * La historia entera como el testigo de un sondeo, con lo más antiguo abajo. Cada veta es un volumen del libro y
+ * cada punto, un hito a la altura de su año.
+ *
+ * Una lupa recorre el testigo: a su lado pasan los nombres de lo que coge, y del que queda en el centro se
+ * encienden los hilos que lo unen con los demás. Los nombres están ya en la página y solo cambia lo que dicen: si
+ * se pusieran y se quitaran, el libro volvería a componer sus hojas a cada paso. Sin JavaScript queda impreso con
+ * las épocas al lado, y la lista de debajo lleva a cada hito.
+ */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Testigo } from '#aplicacion/historia/testigo.ts';
+import { ROMANOS } from '#aplicacion/lectura/volumenes.ts';
+import { hilo } from './lupa.ts';
+import './testigo.css';
+
+interface Props {
+  readonly testigo: Testigo;
+  /** El hito en el que se abre. */
+  readonly abierto: string;
+}
+const { testigo, abierto } = Astro.props;
+const { vetas, alto, puntos, hilos, decadas, eras } = testigo;
+/** Más nombres de los que caben en la página más alta con la letra más pequeña. */
+const NOMBRES = 24;
+/** Lo que se aparta un hilo que une dos puntos de la misma veta, en vetas. */
+const PANZA = 1.2;
+const parte = (y: number): string => `${Math.round((10000 * y) / alto) / 100}%`;
+const trazos = (causa: boolean): string =>
+  hilos
+    .filter((uno) => uno.causa === causa)
+    .map(({ desde, hacia }) => {
+      const [a, b] = [puntos[desde], puntos[hacia]];
+      return a === undefined || b === undefined ? '' : hilo(a, b, PANZA);
+    })
+    .join('');
+const inicial = Math.max(
+  0,
+  puntos.findIndex(({ id }) => id === abierto),
+);
+const datos = JSON.stringify({
+  puntos: puntos.map(({ id, anio, titulo, volumen, x, y }) => [
+    direccionDe(`hito:${id}`, import.meta.env.BASE_URL),
+    anio,
+    titulo,
+    volumen,
+    Math.round(x * 1000) / 1000,
+    y,
+  ]),
+  hilos: hilos.map(({ desde, hacia, causa }) => [desde, hacia, causa ? 1 : 0]),
+});
+---
+
+<his-testigo class="his-testigo" data-testigo={datos} data-inicial={inicial}>
+  <p class="his-testigo__aviso">
+    Lo más antiguo está abajo. Cada veta es un volumen del libro y cada punto, un momento.
+    <span data-solo-js>Mueve la lupa y verás qué es cada uno y con cuáles está unido.</span>
+  </p>
+  <div class="his-testigo__tierra">
+    <div class="his-testigo__anios" aria-hidden="true">
+      {decadas.map(({ anio, y }) => (
+        <span data-decada style={`--y: ${parte(y)}`}>
+          {anio}
+        </span>
+      ))}
+      {Array.from({ length: 12 }, () => (
+        <span class="his-testigo__extremo" data-extremo>
+          {' '}
+        </span>
+      ))}
+    </div>
+    <div
+      class="his-testigo__columna"
+      data-columna
+      role="slider"
+      tabindex="0"
+      aria-orientation="vertical"
+      aria-label="Los momentos de la historia, por años"
+      aria-valuemin={1}
+      aria-valuemax={puntos.length}
+      aria-valuenow={inicial + 1}
+      aria-valuetext={`${puntos[inicial]?.anio ?? ''}, ${puntos[inicial]?.titulo ?? ''}`}
+    >
+      {vetas.map(({ volumen }) => (
+        <span class="his-testigo__veta" data-volumen={volumen}>
+          <span data-trama />
+        </span>
+      ))}
+      <svg viewBox={`0 0 ${vetas.length} ${alto}`} preserveAspectRatio="none" aria-hidden="true">
+        <path class="his-testigo__hilos" d={trazos(true)} />
+        <g data-encendidos>
+          <path class="his-testigo__hilo" data-causa />
+          <path class="his-testigo__hilo" />
+        </g>
+        {vetas.map(({ volumen }) => (
+          <path
+            class="his-testigo__puntos"
+            data-volumen={volumen}
+            d={puntos
+              .filter((punto) => punto.volumen === volumen)
+              .map(({ x, y }) => `M${Math.round(x * 100) / 100} ${y}h0`)
+              .join('')}
+          />
+        ))}
+        <path class="his-testigo__unidos" />
+        <path class="his-testigo__elegido" />
+      </svg>
+      <span class="his-testigo__lupa" data-lupa aria-hidden="true"></span>
+    </div>
+    <div class="his-testigo__vetas" aria-hidden="true">
+      {vetas.map(({ volumen }) => (
+        <span data-volumen={volumen}>{ROMANOS[volumen]}</span>
+      ))}
+    </div>
+    <div class="his-testigo__lado">
+      <ol class="his-testigo__eras">
+        {eras.map(({ desde, hasta, nombre, y, alto: suyo }) => (
+          <li style={`--y: ${parte(y)}; --alto: ${parte(suyo)}`}>
+            <b>
+              {desde} a {hasta}
+            </b>
+            {nombre}
+          </li>
+        ))}
+      </ol>
+      <svg class="his-testigo__guias" aria-hidden="true">
+        <path />
+      </svg>
+      <ol class="his-testigo__nombres" data-solo-js>
+        {Array.from({ length: NOMBRES }, () => (
+          <li>
+            <a href={puntos[inicial] && direccionDe(`hito:${puntos[inicial].id}`, import.meta.env.BASE_URL)}>
+              <b>{puntos[inicial]?.anio}</b> <span>{puntos[inicial]?.titulo}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+  <p class="his-testigo__leyenda">
+    {vetas.map(({ volumen, nombre }) => (
+      <span data-volumen={volumen}>
+        {ROMANOS[volumen]} {nombre}
+      </span>
+    ))}
+  </p>
+</his-testigo>
+
+<script>
+  import './testigo.ts';
+</script>

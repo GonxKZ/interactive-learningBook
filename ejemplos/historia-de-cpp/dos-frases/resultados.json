@@ -1,0 +1,66 @@
+{
+  "id": "historia-de-cpp/dos-frases",
+  "huella": "8637cd53fcdbbf5654d15d8e57c12f3a4f5fb3f59d8b99975f1c41306caf349a",
+  "huellas": {
+    "manifiesto": "2fdd51fee0d065ca657584e9031d8519bed141b71a7b89c0109e988c3308f4b9",
+    "archivos": [
+      {
+        "nombre": "primera.cpp",
+        "huella": "fb986661337c1d1c30d5240ddb95da6990da186c71781726f532d5c306faad9a"
+      },
+      {
+        "nombre": "turno.cpp",
+        "huella": "7f3a39b2df74c59371af7554cc1682fdca476853e690be56537c4135f2228cdf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:52:33.945Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "primera-gcc",
+      "orden": "g++ -std=c++26 -Wall -Wextra primera.cpp -o primera && ./primera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "primera-clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra primera.cpp -o primera && ./primera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "primera-23",
+      "orden": "g++ -std=c++23 -Wall -Wextra primera.cpp -o primera && ./primera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": "primera.cpp: In function ‘void la_primera(Cosas ...)’:\nprimera.cpp:5:29: warning: pack indexing only available with ‘-std=c++2c’ or ‘-std=gnu++2c’ [-Wc++26-extensions]\n    5 |     std::println(\"{}\", cosas...[0]);\n      |                             ^~~\n"
+    },
+    {
+      "id": "turno-gcc",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c turno.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "turno.cpp:7:29: error: ‘Turno Turno::operator++(int)’ cannot be defaulted\n    7 |     Turno operator++(int) = default;\n      |                             ^~~~~~~\n"
+    },
+    {
+      "id": "turno-clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c turno.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "turno.cpp:7:29: error: only special member functions and comparison operators may be defaulted\n    7 |     Turno operator++(int) = default;\n      |                             ^\n1 error generated.\n"
+    }
+  ]
+}

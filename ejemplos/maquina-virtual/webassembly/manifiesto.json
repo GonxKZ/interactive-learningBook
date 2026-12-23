@@ -1,0 +1,41 @@
+{
+  "id": "maquina-virtual/webassembly",
+  "titulo": "Un bucle de C en WebAssembly",
+  "archivos": ["restos.c", "usa.mjs", "valida.mjs"],
+  "pasos": [
+    {
+      "id": "texto",
+      "titulo": "El bucle que escribe Clang",
+      "orden": "clang --target=wasm32 -std=c23 -O2 -fno-unroll-loops -S restos.c -o - |\n  sed -n '/loop/,/end_loop/p' | sed 's/ *#.*//' | grep -v '^\\.L'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i64.rem_u"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutarlo en Node",
+      "orden": "clang --target=wasm32 -std=c23 -O2 -nostdlib -Wl,--no-entry -Wl,--export=restos \\\n  restos.c -o restos.wasm\nnode usa.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2001n"
+        }
+      }
+    },
+    {
+      "id": "valida",
+      "titulo": "Un módulo mal hecho",
+      "orden": "node valida.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "not enough arguments"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

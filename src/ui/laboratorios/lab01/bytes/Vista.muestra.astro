@@ -1,0 +1,12 @@
+---
+/** Las escenas de la tira de memoria, cada una como sale en el capítulo. */
+import { mesaDeBytes } from '#dominio/laboratorios/lab01/bytes/mesa.ts';
+import Mesa from '../../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-bytes">
+  <h2 id="muestra-bytes">Quién va primero en la memoria</h2>
+  {mesaDeBytes.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeBytes.ficha.id} escena={id} />
+  ))}
+</section>

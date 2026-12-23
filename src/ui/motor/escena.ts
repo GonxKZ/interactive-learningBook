@@ -175,10 +175,36 @@ const LO_QUE_FUNDE = 0.18;
 const DE_SOBRA = 10;
 const esMando = (nombre: string): nombre is Mando => nombre in RESORTES;
 
+/** Los grados entre los que se mueve la cámara: ni por debajo del suelo ni justo encima, donde se daría la vuelta. */
+const [MAS_BAJA, MAS_ALTA] = [2, 89];
+/** El sitio de la altura en `enLista`. */
+const ALTURA_DE_LA_POSE = 5;
+
+/** Una pieza que lleva el lector: por dónde la ha cogido y dónde tiene ahora el dedo. */
+interface Agarrada {
+  readonly quien: string;
+  readonly numeros: readonly number[];
+  /** En píxeles de la ventana. */
+  dedo: { readonly x: number; readonly y: number };
+  /** Del dedo al centro de la pieza, en píxeles del lienzo, y lo que medía de ancho el lienzo entonces. */
+  readonly desvio: readonly [x: number, y: number];
+  readonly ancho: number;
+  /** Lo lejos que está del ojo: se mueve en paralelo a la página. */
+  readonly fondo: number;
+  readonly desde: V3;
+  readonly unidas: readonly {
+    readonly numeros: readonly number[];
+    readonly parte: number;
+    readonly desde: V3;
+  }[];
+}
+
 /** Lo que una escena le pide a quien la pinta. */
 export interface Pintor extends Pick<Taller, 'gl' | 'mallas'> {
   readonly lienzo: HTMLCanvasElement;
   readonly sinMovimiento: boolean;
+  /** Si la tarjeta no puede con los cortes. */
+  readonly sinCorte: boolean;
   /** Que la pinte cuando toque. */
   readonly pedir: () => void;
   readonly pintarAhora: (escena: Escena, muestras: number, en: ((fraccion: number) => void) | null) => void;
@@ -221,6 +247,8 @@ export class Escena {
     number,
     { readonly ejes: readonly [Movil, Movil, Movil]; resorte: Resorte }
   >();
+  /** Las que se tienen cogidas: con dos dedos se pueden llevar dos. */
+  private readonly enManos: Agarrada[] = [];
   private readonly taller: Taller;
   readonly margen: number | 'ventana';
   private readonly puntos: number | null;
@@ -334,38 +362,78 @@ export class Escena {
   }
 
   /**
-   * La coge el lector por el punto que ha tocado. Mientras la lleva, sigue al dedo con su inercia, y las que lleva
-   * unidas van detrás en la medida que diga `unidas` (0 se quedan, 1 van con ella).
+   * La coge el lector por el punto que ha tocado. Mientras la lleva, sigue al dedo con su inercia, aunque el dibujo cambie
+   * de tamaño o se mueva por debajo, y las que lleva unidas van detrás en la medida que diga `unidas` (0 se quedan, 1 van
+   * con ella). `null` si no se ve, o si ya la lleva otro dedo.
    */
   coger(quien: string, x: number, y: number, unidas: Readonly<Record<string, number>> = {}): Agarre | null {
     const hallada = this.centroDe(quien);
-    if (hallada === null) return null;
-    const { k, fondo } = hallada;
-    const { ejes, niveles } = this.situacion;
-    const { s, q } = niveles[k] ?? SIN_SITIO;
-    const { semi, ancho, alto } = this.motor.encuadre(this);
-    const juntas = Object.entries({ ...unidas, [quien]: 1 }).map(([una, parte]) => ({
-      parte,
-      numeros: this.elegidas(una),
-      desde: this.manoDe(this.elegidas(una)[0] ?? 0),
-    }));
-    const llevar = (dx: number, dy: number, resorte: Resorte): void => {
-      const enElAire = suma(
-        por(ejes.derecha, (dx * 2 * semi[0] * fondo) / ancho),
-        por(ejes.arriba, (-dy * 2 * semi[1] * fondo) / alto),
-      );
-      const paso = girar(por(enElAire, 1 / s), alReves(q));
-      for (const { parte, numeros, desde } of juntas)
-        this.llevar(numeros, suma(desde, por(paso, parte)), resorte, this.motor.sinMovimiento);
+    const suyos = this.elegidas(quien);
+    if (hallada === null || this.enManos.some(({ numeros }) => numeros.some((i) => suyos.includes(i))))
+      return null;
+    const desde = this.manoDe(suyos[0] ?? 0);
+    const centro = this.enLienzo(hallada.k, suma(hallada.centro, desde));
+    const dedo = this.enElDibujo(x, y);
+    const agarrada: Agarrada = {
+      quien,
+      numeros: suyos,
+      dedo: { x, y },
+      desvio: [centro.x - dedo[0], centro.y - dedo[1]],
+      ancho: this.motor.encuadre(this).ancho,
+      fondo: centro.fondo,
+      desde,
+      unidas: Object.entries(unidas)
+        .filter(([una]) => una !== quien)
+        .map(([una, parte]) => {
+          const numeros = this.elegidas(una);
+          return { numeros, parte, desde: this.manoDe(numeros[0] ?? 0) };
+        }),
     };
+    this.enManos.push(agarrada);
     return {
-      mover: (hastaX, hastaY) => llevar(hastaX - x, hastaY - y, DE_MANO),
+      mover: (hastaX, hastaY) => {
+        agarrada.dedo = { x: hastaX, y: hastaY };
+        this.seguirAlDedo(agarrada);
+      },
       soltar: (vuelve = true) => {
-        if (vuelve)
-          for (const { numeros } of juntas)
-            this.llevar(numeros, [0, 0, 0], DE_VUELTA, this.motor.sinMovimiento);
+        const cual = this.enManos.indexOf(agarrada);
+        if (cual === -1) return;
+        this.enManos.splice(cual, 1);
+        if (!vuelve) return;
+        for (const { numeros } of [agarrada, ...agarrada.unidas])
+          this.llevar(numeros, [0, 0, 0], DE_VUELTA, this.motor.sinMovimiento);
       },
     };
+  }
+
+  /** Lleva una pieza a donde está ahora el dedo que la sujeta, con la cámara y el tamaño que tiene ahora el dibujo. */
+  private seguirAlDedo({ quien, numeros, dedo, desvio, ancho, fondo, desde, unidas }: Agarrada): void {
+    const hallada = this.centroDe(quien);
+    if (hallada === null) return;
+    const ahora = this.motor.encuadre(this);
+    const [x, y] = this.enElDibujo(dedo.x, dedo.y);
+    const escala = ahora.ancho / ancho;
+    const donde = this.enElAire(x + desvio[0] * escala, y + desvio[1] * escala, fondo);
+    const va = resta(this.enNivel(hallada.k, donde), hallada.centro);
+    this.llevar(numeros, va, DE_MANO, this.motor.sinMovimiento);
+    const paso = resta(va, desde);
+    for (const una of unidas)
+      this.llevar(una.numeros, suma(una.desde, por(paso, una.parte)), DE_MANO, this.motor.sinMovimiento);
+  }
+
+  /** Un punto de la ventana, en píxeles del lienzo. */
+  private enElDibujo(x: number, y: number): readonly [x: number, y: number] {
+    const { left, top } = this.motor.lienzo.getBoundingClientRect();
+    return [x - left, y - top];
+  }
+
+  /** Lo que hay en un punto del lienzo a esa distancia, visto desde el ojo. Es lo contrario de `enLienzo`. */
+  private enElAire(x: number, y: number, fondo: number): V3 {
+    const { ejes } = this.situacion;
+    const { semi, desvio, ancho, alto } = this.motor.encuadre(this);
+    const derecha = ((x / ancho) * 2 - 1 - desvio[0]) * semi[0] * fondo;
+    const arriba = (1 - (y / alto) * 2 - desvio[1]) * semi[1] * fondo;
+    return suma(por(ejes.adelante, fondo), suma(por(ejes.derecha, derecha), por(ejes.arriba, arriba)));
   }
 
   /** Qué hay en un punto de la ventana. */
@@ -521,6 +589,7 @@ export class Escena {
       mover(nivel.gradosDeCorte, RESORTES.gradosDeCorte);
     }
     for (const nivel of this.niveles) if (nivel.avanzar(dt)) vivo = true;
+    for (const una of this.enManos) this.seguirAlDedo(una);
     for (const [i, { ejes, resorte }] of this.manos) {
       ejes.forEach((movil, eje) => {
         mover(movil, resorte);
@@ -558,8 +627,14 @@ export class Escena {
     );
   }
 
+  /** Si algún montaje de los que hay dice por dónde se corta. */
+  get sePuedeCortar(): boolean {
+    return this.niveles.some(({ montaje }) => montaje.corte !== undefined);
+  }
+
   /** Plano de corte de un nivel para una clase de sólidos, visto desde el ojo. */
   plano(k: number, corta: Corta): readonly [number, number, number, number] | null {
+    if (this.motor.sinCorte) return null;
     const corte = this.niveles[k]?.montaje.corte;
     const sitio = this.situacion.niveles[k];
     const mandos = this.porNivel[k];
@@ -656,8 +731,15 @@ export class Escena {
     for (const cual of Object.keys(RESORTES)) {
       if (!esMando(cual) || cual === 'hondura') continue;
       const valor = resto[cual];
-      if (valor !== undefined) yield [this.movilDe(cual, nivel), valor];
+      if (valor !== undefined)
+        yield [this.movilDe(cual, nivel), cual === 'sube' ? this.sinPasarse(valor) : valor];
     }
+  }
+
+  /** Lo que puede subir la cámara desde donde la deja la pose. Al volver atrás, el dibujo responde en el acto. */
+  private sinPasarse(sube: number): number {
+    const altura = this.porNivel[this.nivelActual()]?.pose[ALTURA_DE_LA_POSE]?.destino ?? 0;
+    return limitar(sube, MAS_BAJA - altura, MAS_ALTA - altura);
   }
 
   private colocar(montaje: Montaje, deGolpe: boolean): void {
@@ -706,6 +788,13 @@ export class Escena {
   }
 
   private llevar(numeros: readonly number[], donde: V3, resorte: Resorte, deGolpe: boolean): void {
+    // Con el dedo quieto se vuelve a pedir lo mismo en cada imagen: el dibujo tiene que poder pararse.
+    const yaVa = numeros.every((i) =>
+      this.manos
+        .get(i)
+        ?.ejes.every(({ valor, destino }, eje) => destino === donde[eje] && (!deGolpe || valor === destino)),
+    );
+    if (yaVa) return;
     for (const i of numeros) {
       const [x, y, z] = this.manoDe(i);
       const mano = this.manos.get(i) ?? { ejes: [quieto(x), quieto(y), quieto(z)], resorte };
@@ -865,7 +954,7 @@ export class Escena {
         mira,
         distancia,
         grados: grados + this.mandos.gira.valor,
-        altura: this.camara?.altura ?? limitar(altura + this.mandos.sube.valor, 2, 89),
+        altura: this.camara?.altura ?? limitar(altura + this.mandos.sube.valor, MAS_BAJA, MAS_ALTA),
       },
       this.medida,
     );

@@ -11,7 +11,7 @@
  * Contar algo es verlo ocurrir, y mover la cámara no lo es. Si en un recorrido no cambia nada de un paso a otro, hay que
  * decir por qué en `SIN_CAMBIO`. Desde dónde se mira cada paso no va aquí: va en `guion.ts`. Todo esto se comprueba con todas las láminas en `pruebas/laminas/contrato.prueba.ts`.
  */
-import type { Recorrido } from '../anatomia/anatomia.ts';
+import type { PasoDeRecorrido, Recorrido } from '../anatomia/anatomia.ts';
 import { niveles } from './montaje.ts';
 import type { Montaje } from './montaje.ts';
 
@@ -87,9 +87,10 @@ const repetidos = (montaje: Montaje): readonly string[] =>
 /** Un nombre que ninguna lámina le pone a un recorrido. */
 const NINGUNO = 'un-recorrido-que-no-existe';
 
-function loDibujaTodo({ enElPaso }: MontajeLeido): boolean {
+/** Si dibuja algo para ese paso, sin quejarse. Lo que no existe no se puede dibujar. */
+function dibuja({ enElPaso }: MontajeLeido, recorrido: string, paso: number): boolean {
   try {
-    enElPaso(NINGUNO, 0);
+    enElPaso(recorrido, paso);
     return true;
   } catch {
     return false;
@@ -109,7 +110,8 @@ export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recor
     .filter((nombre) => !recorridos.some(({ id }) => id === nombre))
     .map((nombre) => `\`SIN_CAMBIO\` explica «${nombre}», que no es ningún recorrido`);
   const conDosIguales = new Set(repetidos(leido.enReposo));
-  if (modulo['estadoDelPaso'] !== undefined && loDibujaTodo(leido))
+  const cambiaDeEstado = modulo['estadoDelPaso'] !== undefined;
+  if (cambiaDeEstado && dibuja(leido, NINGUNO, 0))
     defectos.push('`estadoDelPaso` contesta a un recorrido que no existe: pásalo por `suRecorrido`');
   for (const { id, pasos } of recorridos) {
     const dibujos: string[] = [];
@@ -123,6 +125,10 @@ export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recor
       defectos.push(elError(error));
       continue;
     }
+    if (cambiaDeEstado && dibuja(leido, id, pasos.length))
+      defectos.push(
+        `En «${id}» dibuja un paso ${String(pasos.length + 1)}, y tiene ${String(pasos.length)}: pásalo por \`suPaso\` o por \`suNumero\``,
+      );
     const cambia = new Set(dibujos).size > 1;
     const motivo = motivos[id];
     if (cambia && motivo !== undefined) defectos.push(`En «${id}» sí cambia algo: quítalo de \`SIN_CAMBIO\``);
@@ -156,4 +162,16 @@ export function suPaso<Uno>(pasos: readonly Uno[], paso: number): Uno {
   const suyo = pasos[paso];
   if (suyo === undefined) throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)}`);
   return suyo;
+}
+
+/** Los pasos de un recorrido, tal como los cuenta su lámina. De uno que no tiene, ninguno. */
+export const pasosDe = (
+  { recorridos }: { readonly recorridos: readonly Recorrido[] },
+  cual: string,
+): readonly PasoDeRecorrido[] => recorridos.find(({ id }) => id === cual)?.pasos ?? [];
+
+/** El número de un paso, para el montaje que los lleva por su número. Uno de más es un error, como en `suPaso`. */
+export function suNumero(pasos: readonly unknown[], paso: number): number {
+  suPaso(pasos, paso);
+  return paso;
 }

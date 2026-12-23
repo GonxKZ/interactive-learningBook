@@ -1,0 +1,36 @@
+{
+  "id": "robo-de-trabajo/crece",
+  "huella": "f4efa423e472ee86ef64d9f5933b69e2b89843e8af2d15af8a9a66c51be24682",
+  "huellas": {
+    "manifiesto": "cb34ba89a9ca04abd61be99741281ce923f4028146a75eb03b9f3142979da82d",
+    "archivos": [
+      {
+        "nombre": "crece.cpp",
+        "huella": "1daf2950eb18359e78991624af5f3412c78492b70f44732d9d1262774657fa53"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:42:24.324Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 35.18
+  },
+  "pasos": [
+    {
+      "id": "crece",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra crece.cpp -o crece && ./crece",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hechas una vez 3000000 de 3000000\nla cola ha acabado con 262144 casillas\n",
+      "errores": ""
+    }
+  ]
+}

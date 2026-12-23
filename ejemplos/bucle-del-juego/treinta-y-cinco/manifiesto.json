@@ -1,0 +1,21 @@
+{
+  "id": "bucle-del-juego/treinta-y-cinco",
+  "titulo": "Qué paso se ve en cada imagen si el mundo da 35 por segundo y la pantalla enseña 60",
+  "archivos": [
+    "pasos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror pasos.cpp -o pasos && ./pasos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "35 imágenes distintas de 60"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-constexpr int APUNTES = 1'000'000;
+constexpr int MOVIMIENTOS = 1'000'000;
 constexpr int CUENTAS = 100'000'000;
 
 static sqlite3 *base;
@@ -30,7 +30,7 @@ static int cuenta_al_azar(void) {
     return (int)(x % CUENTAS);
 }
 
-static int cuentas[APUNTES];  // la cuenta de cada hora
+static int cuentas[MOVIMIENTOS];  // la cuenta de cada hora
 
 // Cuántas páginas se leen en diez mil búsquedas.
 static int leidas_al_buscar(bool estan) {
@@ -41,9 +41,9 @@ static int leidas_al_buscar(bool estan) {
                        -1, &busca, nullptr);
     cuantas(SQLITE_DBSTATUS_CACHE_MISS);
     for (int i = 0; i < 10'000; ++i) {
-        const int hora = cuenta_al_azar() % APUNTES;
+        const int hora = cuenta_al_azar() % MOVIMIENTOS;
         sqlite3_bind_int(busca, 1, cuentas[hora]);
-        sqlite3_bind_int(busca, 2, estan ? hora : hora + APUNTES);
+        sqlite3_bind_int(busca, 2, estan ? hora : hora + MOVIMIENTOS);
         if ((sqlite3_step(busca) == SQLITE_ROW) != estan) exit(1);
         sqlite3_reset(busca);
     }
@@ -66,12 +66,12 @@ int main(int cuantos, char **orden) {
     haz(crear);
     // endregion
 
+    haz("BEGIN");
+    // region: poner
     sqlite3_stmt *pon;
     sqlite3_prepare_v2(base, "INSERT INTO historia VALUES (?, ?)", -1,
                        &pon, nullptr);
-    haz("BEGIN");
-    // region: poner
-    for (int hora = 0; hora < APUNTES; ++hora) {
+    for (int hora = 0; hora < MOVIMIENTOS; ++hora) {
         cuentas[hora] = cuenta_al_azar();
         sqlite3_bind_int(pon, 1, cuentas[hora]);
         sqlite3_bind_int(pon, 2, hora);

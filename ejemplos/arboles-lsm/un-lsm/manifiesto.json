@@ -5,7 +5,7 @@
   "pasos": [
     {
       "id": "escribir",
-      "titulo": "El millón de apuntes, con las dos maneras de fundir",
+      "titulo": "El millón de movimientos, con las dos maneras de fundir",
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra medir.cpp -o medir && ./medir escribir",
       "espera": { "clase": "exito", "salida": { "contiene": "por tamaños:" } }
     },
@@ -35,7 +35,7 @@
     },
     {
       "id": "recorrer",
-      "titulo": "Los apuntes de una cuenta",
+      "titulo": "Los movimientos de una cuenta",
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra recorrer.cpp -o recorrer && ./recorrer",
       "espera": { "clase": "exito", "salida": { "contiene": "bloques por consulta" } }
     }

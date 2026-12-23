@@ -1,6 +1,6 @@
 {
   "id": "arboles-lsm/un-lsm",
-  "huella": "e659a8061a2181224d09427c8768b0fb799b6afbf55c4531da2a1d8f2c769461",
+  "huella": "3948fcb41c4982e9c406abe0ff5df7a04822e09aaad0f5c9e20d2afa132702a2",
   "huellas": {
     "manifiesto": "c6cd048ecd652e0efb71e7cecb178fcf896dd9738d296434b7d79f932cba30cf",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "medir.cpp",
-        "huella": "3048de8ede5ddf7a511bee85ff17161bd010a51226f045b2598b0b10916f2e47"
+        "huella": "df5da5cea67f5fc9990313cfcf5c6c2900e4fdc983871acdcac94eca92276ab3"
       },
       {
         "nombre": "crecer.cpp",
@@ -26,11 +26,11 @@
       },
       {
         "nombre": "recorrer.cpp",
-        "huella": "820f5dfc27828eb5b1d9fbc37645e851f3931f2ad2cdd2c6c1b0789d3b59355b"
+        "huella": "64d00de9573a150f35b4652a2902c6236e90f775b2393d8eb5686f583d421438"
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:04:56.131Z",
+  "ejecutado": "2026-12-23T03:13:26.247Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -82,7 +82,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra recorrer.cpp -o recorrer && ./recorrer",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "por niveles: 49 apuntes por cuenta, 3.2 bloques por consulta\npor tamaños: 49 apuntes por cuenta, 7.2 bloques por consulta\n",
+      "salida": "por niveles: 49 movimientos por cuenta, 3.2 bloques por consulta\npor tamaños: 49 movimientos por cuenta, 7.2 bloques por consulta\n",
       "errores": ""
     }
   ]

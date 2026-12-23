@@ -1,16 +1,16 @@
 {
   "id": "arboles-lsm/un-arbol-de-verdad",
-  "huella": "66f8182adb0dde3b2f0180507c4a91a28cb5632d243d32d75e19458711aac3b6",
+  "huella": "cb90037fa06fecd6af7f400c98844315eb63f462cdb13e83f9ef20888f3a45b7",
   "huellas": {
     "manifiesto": "9fd8a4c50289ecf6da732965c5a46472e665cd460279026e49525bd7776c250d",
     "archivos": [
       {
         "nombre": "historia.c",
-        "huella": "ed34b645230b008e41e85d7352b46687799cb7e84095a6c1b1ad8f7d46893055"
+        "huella": "d1d1a7d08e8e636785a05fc170aa1d493a3e4e9911ba6e69ffc4875b95bb8edc"
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:07:13.144Z",
+  "ejecutado": "2026-12-23T03:11:36.881Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

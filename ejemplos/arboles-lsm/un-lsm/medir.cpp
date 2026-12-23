@@ -6,7 +6,7 @@
 using Lista = std::vector<Clave>;
 
 // La cuenta en la mitad alta de la clave y la hora en la baja.
-Lista un_millon_de_apuntes() {
+Lista un_millon_de_movimientos() {
     std::mt19937_64 azar(1995);
     Lista claves;
     for (Clave hora = 0; hora < 1'000'000; ++hora)
@@ -23,7 +23,7 @@ long bloques_al_buscar(const Lsm& lsm, const Lista& claves) {
 }
 
 int main(int, char** que) {
-    const Lista claves = un_millon_de_apuntes();
+    const Lista claves = un_millon_de_movimientos();
     Lista otras = claves;  // con una hora que no ha llegado
     for (Clave& c : otras) c |= 0x8000'0000;
 

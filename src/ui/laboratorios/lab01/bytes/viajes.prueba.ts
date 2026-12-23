@@ -42,7 +42,10 @@ describe('lo que se mueve en cada paso', () => {
     expect(conHtons('big')).toEqual([]);
   });
 
-  test.prop([fc.constantFrom('little', 'big'), fc.nat({ max: 12 }), fc.nat({ max: 12 }), fc.boolean()], CON_CALMA)(
+  test.prop(
+    [fc.constantFrom('little', 'big'), fc.nat({ max: 12 }), fc.nat({ max: 12 }), fc.boolean()],
+    CON_CALMA,
+  )(
     'todo sale de una pieza que estaba y llega a una que está',
     (orden, en, desde, aMano) => {
       const configuracion = configurar(

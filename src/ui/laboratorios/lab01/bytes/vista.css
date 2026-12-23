@@ -14,8 +14,6 @@
     overflow: hidden auto;
     font: 0.8125rem / 1.35 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
-    /* Impreso, lo que va en tinta sigue en tinta aunque el navegador quite los fondos. */
-    print-color-adjust: exact;
   }
 
   .bytes :is(p, ol) {
@@ -312,7 +310,7 @@
     font-weight: 700;
   }
 
-  /* Los ocho bits, como agujeros: el 1, relleno. Una fila por cada cifra hexadecimal. */
+  /* Los ocho bits, como agujeros: el 1, relleno con el propio borde, que se imprime siempre. Una fila por cifra. */
   .bytes__bits {
     display: grid;
     align-self: center;
@@ -327,8 +325,7 @@
   }
 
   .bytes__bits > i[data-bit='1'] {
-    border-color: var(--tinta);
-    background: var(--tinta);
+    border: 2.5px solid var(--tinta);
   }
 
   .bytes__casilla > small {

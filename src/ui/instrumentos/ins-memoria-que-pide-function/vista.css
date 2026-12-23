@@ -1,0 +1,552 @@
+@layer componentes {
+  .cabe {
+    max-block-size: var(--alto-de-dibujo);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--e2);
+    font-family: var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+    /* Los bytes que caben a lo ancho. Todo lo demás se coloca contando bytes. */
+    --en-total: 40;
+    --byte: calc(100cqi / var(--en-total));
+    /* Cuánto lleva hecho el paso que se está viendo, de 0 a 1. */
+    --t: clamp(0, calc(var(--paso) - var(--llega-en) + 1), 1);
+  }
+
+  .cabe__codigo {
+    padding: 0;
+    background: none;
+    /* El nombre de una de las cajas ocupa dos renglones, y con las otras no se mueve lo de debajo. */
+    min-block-size: 2lh;
+    font: 0.75rem / 1.25rem var(--letra-codigo);
+    overflow-wrap: anywhere;
+  }
+
+  /* — El dibujo ——————————————————————————————————————————————————————————— */
+
+  /* La regla, la tira, la caja y el montón, cada uno en su renglón, y todos con el byte 0 en el mismo filo. */
+  .cabe__lienzo {
+    --alto-de-tira: 2.5rem;
+    --alto-del-rotulo: 1rem;
+    --aire: 1rem;
+    --bajo-la-caja: 1.375rem;
+    --hasta-el-hueco: calc(var(--alto-de-tira) + var(--aire));
+    --hasta-el-monton: calc(
+      2 * var(--alto-de-tira) + var(--aire) + var(--alto-del-rotulo) + var(--bajo-la-caja)
+    );
+
+    display: grid;
+    grid-template:
+      'regla' 1rem 'tira' var(--alto-de-tira) 'aire' var(--aire)
+      'caja' calc(var(--alto-de-tira) + var(--alto-del-rotulo))
+      'titulo' var(--bajo-la-caja) 'monton' calc(var(--alto-de-tira) + var(--alto-del-rotulo)) / minmax(
+        0,
+        1fr
+      );
+  }
+
+  /* Lo que se coloca por bytes. */
+  .cabe__lienzo [style*='--bytes'] {
+    margin-inline-start: calc(var(--desde) * var(--byte));
+    inline-size: calc(var(--bytes) * var(--byte));
+  }
+
+  .cabe__regla {
+    grid-area: regla;
+    position: relative;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font: 0.6875rem / 1 var(--letra-interfaz);
+  }
+
+  .cabe__lienzo .cabe__regla > i {
+    position: absolute;
+    inset-block: 0;
+    inline-size: auto;
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    padding-inline-start: 0.1875rem;
+    font-style: normal;
+  }
+
+  /* La última cifra va a la izquierda de su raya, para no salirse. */
+  .cabe__lienzo .cabe__regla > i:last-child {
+    padding-inline: 0 0.1875rem;
+    border-inline-start: 0;
+    border-inline-end: var(--trazo) solid var(--linea-firme);
+    translate: -100%;
+  }
+
+  /* — La tira: la lambda, byte a byte ————————————————————————————————————————— */
+
+  .cabe__tira {
+    grid-area: tira;
+    position: relative;
+    z-index: 2;
+    border-radius: var(--radio);
+    background: var(--papel-elevado);
+    box-shadow: 0 2px 4px -1px var(--sombra-de-papel);
+    translate: 0 calc(var(--sale-de) + (var(--llega-a) - var(--sale-de)) * var(--t));
+  }
+
+  [data-de='suelta'] {
+    --sale-de: 0rem;
+  }
+  [data-de='hueco'] {
+    --sale-de: var(--hasta-el-hueco);
+  }
+  [data-de='bloque'] {
+    --sale-de: var(--hasta-el-monton);
+  }
+  [data-a='suelta'] {
+    --llega-a: 0rem;
+  }
+  [data-a='hueco'] {
+    --llega-a: var(--hasta-el-hueco);
+  }
+  [data-a='bloque'] {
+    --llega-a: var(--hasta-el-monton);
+  }
+
+  /* Al montón se va por detrás de la caja. */
+  [data-a='bloque'] > .cabe__tira {
+    z-index: 0;
+  }
+
+  .cabe__dato,
+  .cabe__relleno {
+    position: absolute;
+    inset-block: 0;
+    box-sizing: border-box;
+  }
+
+  .cabe__dato {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    overflow: clip;
+    border-radius: var(--radio);
+    background: var(--acento-tenue);
+    box-shadow: inset 0 0 0 var(--trazo) var(--linea-firme);
+    color: var(--tinta);
+    line-height: 0.875rem;
+    text-align: center;
+  }
+
+  .cabe__dato > b {
+    font: var(--peso-fuerte) 0.875rem / 1rem var(--letra-codigo);
+  }
+
+  .cabe__dato > i {
+    font: 0.6875rem / 0.75rem var(--letra-codigo);
+  }
+
+  .cabe__dato[data-nuevo] {
+    clip-path: inset(0 calc(100% * (1 - var(--t))) 0 0);
+  }
+
+  /* No es de nadie: se ve el papel de debajo, rayado. */
+  .cabe__relleno {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--linea-firme) 0 1px,
+      var(--papel-hundido) 1px 0.3125rem
+    );
+  }
+
+  /* Lo que no se puede copiar por bytes lleva un lacre: al mirarla se ve. */
+  .cabe__tira[data-mirada] .cabe__dato:not([data-copia='los-bytes']) {
+    box-shadow: inset 0 0 0 var(--trazo-firme) var(--acento);
+  }
+
+  .cabe[data-llega='mirada'] .cabe__dato:not([data-copia='los-bytes']),
+  .cabe[data-llega='rechazada'] .cabe__dato[data-copia='no-se-puede'] {
+    box-shadow: inset 0 0 0 calc(var(--trazo-firme) * (3 - 2 * var(--t))) var(--acento);
+  }
+
+  /* El sitio del que ha salido. */
+  .cabe__molde {
+    grid-area: tira;
+    border-radius: var(--radio);
+    outline: var(--trazo) dashed var(--linea-firme);
+    outline-offset: -1px;
+  }
+
+  /* — La caja ————————————————————————————————————————————————————————————— */
+
+  .cabe__caja {
+    grid-area: caja;
+    position: relative;
+    z-index: 1;
+    border-radius: var(--radio);
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 var(--trazo-firme) var(--linea-firme),
+      0 3px 6px -1px var(--sombra-de-papel);
+  }
+
+  .cabe__caja > span {
+    position: absolute;
+    inset-block: 0;
+    display: grid;
+    grid-template-rows: var(--alto-de-tira) var(--alto-del-rotulo);
+    justify-items: center;
+    align-items: center;
+  }
+
+  .cabe__caja small,
+  .cabe__bloque small {
+    grid-row: 2;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  /* Recortado en el papel de la caja: se ve más hondo que ella. */
+  .cabe__hueco::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 var(--alto-del-rotulo);
+    z-index: -1;
+    border-radius: var(--radio);
+    background: var(--papel-hundido);
+    box-shadow:
+      inset 0 0 0 var(--trazo) var(--linea-firme),
+      inset 0 3px 4px -2px var(--sombra-de-papel);
+  }
+
+  .cabe__funcion {
+    box-shadow: inset var(--trazo) 0 0 var(--linea-firme);
+  }
+
+  /* Una dirección es un punto del que sale un hilo. */
+  .cabe__direccion {
+    grid-row: 1;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: 50%;
+    background: var(--acento);
+    scale: min(1, 3 * var(--t));
+  }
+
+  /* La dirección ocupa los ocho primeros bytes. */
+  .cabe__hueco > .cabe__direccion {
+    justify-self: start;
+    margin-inline-start: calc(4 * var(--byte) - 0.3125rem);
+  }
+
+  /* El sello del compilador, que estampa quien no la acepta. */
+  .cabe__sello {
+    grid-row: 1;
+    padding: 0 0.25rem;
+    border: var(--trazo-firme) solid var(--acento);
+    border-radius: var(--radio);
+    color: var(--acento);
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: var(--peso-fuerte);
+    line-height: 1.125rem;
+    white-space: nowrap;
+    rotate: -4deg;
+    scale: calc(1 + 0.6 * (1 - var(--t)));
+    opacity: clamp(0, calc(3 * var(--t) - 0.5), 1);
+  }
+
+  .cabe[data-llega='guardada'] .cabe__direccion {
+    scale: clamp(0, calc(4 * var(--t) - 3), 1);
+  }
+
+  .cabe__titulo {
+    grid-area: titulo;
+    justify-self: end;
+    align-self: center;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .cabe__titulo > code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+  }
+
+  .cabe[data-fase='rechazada'] .cabe__caja {
+    background: var(--papel-hundido);
+  }
+
+  /* — Los filos del hueco, sobre la tira ——————————————————————————————————————— */
+
+  .cabe__plomadas {
+    grid-row: tira / aire;
+    grid-column: 1;
+    z-index: 3;
+    box-sizing: border-box;
+    border-inline: var(--trazo-firme) dashed var(--acento);
+    pointer-events: none;
+  }
+
+  .cabe[data-llega='medida'] .cabe__plomadas {
+    clip-path: inset(calc(100% * (1 - var(--t))) 0 0 0);
+  }
+
+  .cabe__sobra {
+    grid-area: tira;
+    z-index: 3;
+    border-block-end: 0.1875rem solid var(--acento);
+    pointer-events: none;
+  }
+
+  .cabe[data-llega='medida'] .cabe__sobra {
+    scale: clamp(0, calc(2 * var(--t) - 1), 1) 1;
+    transform-origin: 0 0;
+  }
+
+  /* — El montón ——————————————————————————————————————————————————————————— */
+
+  .cabe__monton {
+    grid-area: monton;
+    display: grid;
+    align-content: end;
+    justify-content: end;
+    padding-inline-end: var(--e1);
+    border-radius: var(--radio);
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+
+  .cabe__bloque {
+    grid-area: monton;
+    display: grid;
+    grid-template-rows: var(--alto-de-tira) var(--alto-del-rotulo);
+    padding-inline-start: var(--e1);
+    box-sizing: border-box;
+    border-radius: var(--radio);
+    background: var(--papel-elevado);
+    box-shadow: 0 0 0 var(--trazo) var(--linea-firme);
+  }
+
+  .cabe[data-llega='guardada'] .cabe__bloque {
+    clip-path: inset(0 calc(100% * (1 - min(1, 2 * var(--t)))) 0 0);
+  }
+
+  /* El hilo de la dirección: baja del hueco al bloque, o sube a la lambda que sigue en su sitio. */
+  .cabe__hilo {
+    grid-row: caja / titulo;
+    grid-column: 1;
+    z-index: 2;
+    margin-block-start: calc(var(--alto-de-tira) / 2);
+    margin-inline-start: calc(4 * var(--byte) - 1px);
+    inline-size: 0;
+    border-inline-start: var(--trazo-firme) solid var(--acento);
+    pointer-events: none;
+  }
+
+  .cabe__hilo[data-sube] {
+    grid-row: aire / caja;
+    margin-block: 0 calc(var(--alto-de-tira) / 2 + var(--alto-del-rotulo));
+  }
+
+  .cabe[data-llega='guardada'] .cabe__hilo {
+    scale: 1 clamp(0, calc(4 * var(--t) - 3), 1);
+    transform-origin: 0 0;
+  }
+
+  .cabe[data-llega='guardada'] .cabe__hilo[data-sube] {
+    transform-origin: 0 100%;
+  }
+
+  /* La punta de la flecha. */
+  .cabe__hilo::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc(-0.25rem - 1px);
+    border: 0.25rem solid transparent;
+    border-block-end-width: 0;
+    border-block-start-color: var(--acento);
+  }
+
+  .cabe__hilo[data-sube]::after {
+    inset-block: 0 auto;
+    border-block-width: 0 0.25rem;
+    border-block-end-color: var(--acento);
+  }
+
+  /* — Las preguntas ——————————————————————————————————————————————————————— */
+
+  .cabe__cuentas {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    border-block: var(--trazo) solid var(--linea-firme);
+  }
+
+  .cabe__preguntas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Las tres respuestas, a la misma altura, aunque una pregunta ocupe dos renglones. */
+  .cabe__preguntas > .cabe__cuenta {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+
+  .cabe__cuenta {
+    display: grid;
+    align-content: start;
+    padding: 0.125rem 0.1875rem;
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .cabe__preguntas > .cabe__cuenta {
+    border-inline-end: var(--trazo) solid var(--linea);
+  }
+
+  .cabe__cuenta > b {
+    color: var(--tinta);
+    font-size: 1rem;
+    font-weight: var(--peso-fuerte);
+    line-height: 1.125rem;
+  }
+
+  .cabe__cuenta > b[data-no] {
+    color: var(--acento);
+  }
+
+  /* — El cajón de las capturas —————————————————————————————————————————————— */
+
+  .cabe__cajon {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.125rem;
+  }
+
+  .cabe__cajon > button {
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: var(--radio);
+    background: var(--papel-elevado);
+    box-shadow: 0 1px 2px var(--sombra-leve);
+    color: var(--tinta);
+    font: 0.6875rem / 0.875rem var(--letra-codigo);
+    cursor: pointer;
+  }
+
+  .cabe__cajon > button:hover {
+    background: var(--acento-tenue);
+  }
+
+  .cabe__cajon > button:active {
+    box-shadow: none;
+    translate: 0 1px;
+  }
+
+  /* — Según el ancho ———————————————————————————————————————————————————————— */
+
+  @container vista (min-width: 26rem) {
+    .cabe {
+      gap: var(--e4);
+    }
+
+    .cabe__codigo {
+      min-block-size: 0;
+      font-size: 0.875rem;
+      line-height: 1.5rem;
+    }
+
+    .cabe__lienzo {
+      --alto-de-tira: 3.25rem;
+      --alto-del-rotulo: 1.25rem;
+      --aire: 1.5rem;
+      --bajo-la-caja: 1.75rem;
+    }
+
+    .cabe__dato > b {
+      font-size: 1.125rem;
+      line-height: 1.25rem;
+    }
+
+    .cabe__dato > i,
+    .cabe__caja small,
+    .cabe__bloque small,
+    .cabe__monton {
+      font-size: 0.75rem;
+    }
+
+    .cabe__cuenta {
+      padding: var(--e1) var(--e2);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+
+    .cabe__cuenta > b {
+      font-size: 1.25rem;
+      line-height: 1.5rem;
+    }
+
+    .cabe__titulo,
+    .cabe__cajon > button {
+      font-size: 0.8125rem;
+    }
+  }
+
+  /* A media página, las peticiones van en su propio renglón. */
+  @container vista (max-width: 15rem) {
+    .cabe__cuentas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cabe__preguntas {
+      border-block-end: var(--trazo) solid var(--linea);
+    }
+
+    .cabe__cuentas > .cabe__cuenta {
+      grid-template-columns: auto auto 1fr;
+      align-items: baseline;
+      gap: var(--e2);
+      min-block-size: 1.5rem;
+    }
+
+    /* Un entero en una regla de 40 bytes sería más estrecho que un dedo. Si no hacen falta, sobran ocho. */
+    .cabe[data-enteros][data-corta]:not([data-caja='solo-mover']) {
+      --en-total: 32;
+    }
+
+    .cabe[data-enteros][data-corta]:not([data-caja='solo-mover']) .cabe__regla > i {
+      &:last-child {
+        display: none;
+      }
+
+      &:nth-last-child(2) {
+        padding-inline: 0 0.1875rem;
+        border-inline-start: 0;
+        border-inline-end: var(--trazo) solid var(--linea-firme);
+        translate: -100%;
+      }
+    }
+  }
+
+  /* Con la letra al doble en un teléfono. */
+  @container vista (max-width: 12rem) {
+    .cabe__cajon {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .cabe__cuenta {
+      font-size: 0.6875rem;
+    }
+
+    /* Solo se escribe el tipo si entra en ocho bytes. Los demás se leen en su nota. */
+    .cabe__dato:not([data-breve]) > i,
+    .cabe__titulo span {
+      display: none;
+    }
+  }
+}

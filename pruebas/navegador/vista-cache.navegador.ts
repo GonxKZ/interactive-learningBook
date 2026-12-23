@@ -138,11 +138,9 @@ for (const ancho of [320, 390, 1366]) {
 
 test('en la mesa libre se pide una línea del mismo conjunto, y es la que entra', async ({ page }) => {
   const mesa = await abrir(page, LIBRE, 1366);
-  await avanzar(mesa, 0, 7);
-  const pedir = mesa.getByRole('button', { name: /^Tú lees/u }).first();
-  await expect(pedir).toBeVisible();
-  await pedir.click();
-  await llegarA(mesa, 8);
-  await expect(mesa.locator('.cache-direccion')).toHaveAttribute('data-pieza', 'direccion');
-  await expect(pieza(mesa, 'programa/linea-5')).toBeVisible();
+  // Se puede pedir algo cuando el núcleo ya tiene lo que leía: en la primera lectura, al octavo movimiento.
+  await avanzar(mesa, 0, 8);
+  await mesa.getByRole('button', { name: 'Tú lees a[2][0]' }).click();
+  await llegarA(mesa, 9);
+  await expect(pieza(mesa, 'direccion')).toContainText('0x080');
 });

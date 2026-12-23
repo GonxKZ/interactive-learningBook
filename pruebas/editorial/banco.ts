@@ -55,7 +55,13 @@ export async function abrirBanco(): Promise<Banco> {
     { server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' },
     { logLevel: 'error' },
   );
-  const servidor = await createViteServer(await configurar({ command: 'serve', mode: 'test' }));
+  const configuracion = await configurar({ command: 'serve', mode: 'test' });
+  // Y sin vigilar archivos: son miles, con los del sitio construido, y varios bancos a la vez agotan los que Linux deja
+  // vigilar. Va aquí porque, al juntar configuraciones, Vite no hace caso de un `null`.
+  const servidor = await createViteServer({
+    ...configuracion,
+    server: { ...configuracion.server, watch: null },
+  });
   const contenedor = await experimental_AstroContainer.create();
   const react = porDefecto(await servidor.ssrLoadModule('@astrojs/react/server.js'));
   if (!esRenderizador(react)) throw new Error('No se ha podido cargar el dibujante de React.');

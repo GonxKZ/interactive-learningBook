@@ -13,7 +13,7 @@ import { seCuentanJuntas } from './cambios.ts';
 import type { Historia } from './cambios.ts';
 import { filasDe, PALABRA } from './filas.ts';
 import type { Fila } from './filas.ts';
-import { destinoDe, esRaizDeBloque, hojas } from './memoria.ts';
+import { destinoDe, esRaizDeBloque, hojas, sinLasQueEsperanSuSitio } from './memoria.ts';
 import type { Ficha, Memoria } from './memoria.ts';
 
 export interface Caja {
@@ -265,11 +265,11 @@ const SIN_ENFOQUE: Enfoque = {
 
 /**
  * Lo que se va dejando de ver en una hoja doblada si aún así no cabe. Primero, lo que se va a escribir y de dónde sale.
- * Después, si la frase solo dice cuántas casillas han cambiado, de cada compuesto queda una fila y cuántas faltan.
+ * Después, filas de cada compuesto, hasta quedarse en una y cuántas faltan.
  */
 const conMenosALaVista = (enfoque: Enfoque): readonly Enfoque[] => {
   const soloLoEscrito = { ...enfoque, aLaVista: enfoque.recien };
-  return enfoque.juntas ? [soloLoEscrito, { ...soloLoEscrito, filas: 1 }] : [soloLoEscrito];
+  return [soloLoEscrito, { ...soloLoEscrito, filas: 2 }, { ...soloLoEscrito, filas: 1 }];
 };
 
 /** De enseñar menos a enseñar más. */
@@ -612,7 +612,7 @@ export class Disposicion {
     );
     const tramo = marco.tramo === undefined ? undefined : { desde: marco.tramo.desde, hasta: cima };
     const doblada = detalle === 'doblada';
-    const todas = filasDe(marco.datos, {
+    const todas = filasDe(sinLasQueEsperanSuSitio(marco.datos), {
       tramo,
       maximo: doblada ? (enfoque.filas ?? this.#seguidas) : this.#seguidas,
       interes: enfoque.interes,
@@ -686,9 +686,21 @@ export class Disposicion {
     if (holgura === 'sin-doblar') return reparto;
     for (const menos of conMenosALaVista(enfoque)) {
       if (suma(reparto.map(({ alto }) => alto)) <= hueco) break;
-      reparto = this.#repartirCon(pila, hueco, menos, holgura);
+      const otro = this.#repartirCon(pila, hueco, menos, holgura);
+      if (this.#seVeLoEscrito(otro)) reparto = otro;
     }
     return reparto;
+  }
+
+  /** Lo que nombra la frase no se esconde nunca. Si solo dice cuántas casillas han cambiado, basta con ver alguna. */
+  #seVeLoEscrito(reparto: readonly MarcoRepartido[]): boolean {
+    return reparto.every(({ marco, detalle, enfoque }) => {
+      const escritas = marco.datos.flatMap(hojas).filter(({ id }) => enfoque.recien.has(id));
+      if (enfoque.juntas || escritas.length === 0) return true;
+      const { impresos } = this.#imprimirMarco(marco, detalle, enfoque, null);
+      const vistas = new Set(impresos.flatMap((uno) => (uno.clase === 'casilla' ? [uno.dato.id] : [])));
+      return escritas.every(({ id }) => vistas.has(id));
+    });
   }
 
   /**

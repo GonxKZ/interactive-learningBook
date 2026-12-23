@@ -191,6 +191,26 @@ export function esPuntero(dato: DatoEnMemoria): boolean {
 export const esNulo = ({ apuntaA, valor }: Pick<DatoEnMemoria, 'apuntaA' | 'valor'>): boolean =>
   apuntaA === null && /^(?:0x0|0|nullptr|NULL|\(nil\)|nulo)$/iu.test(valor);
 
+const sePisan = (uno: DatoEnMemoria, otro: DatoEnMemoria): boolean =>
+  uno.desplazamiento !== null &&
+  otro.desplazamiento !== null &&
+  uno.desplazamiento < otro.desplazamiento + (otro.bytes ?? 0) &&
+  otro.desplazamiento < uno.desplazamiento + (uno.bytes ?? 0);
+
+/**
+ * Las variables de una función, sin las que aún no han nacido y tienen reservado el sitio de otra. El compilador da los
+ * mismos bytes a dos que nunca coinciden, y el depurador las nombra a las dos desde el principio.
+ */
+export const sinLasQueEsperanSuSitio = (datos: readonly DatoEnMemoria[]): readonly DatoEnMemoria[] =>
+  datos.filter(
+    (dato, lugar) =>
+      dato.estado !== 'sin-inicializar' ||
+      !datos.some(
+        (otro, suyo) =>
+          suyo !== lugar && sePisan(dato, otro) && (otro.estado !== 'sin-inicializar' || suyo < lugar),
+      ),
+  );
+
 /** La línea en la que se declara una variable, que es parte de su identidad: `marco-1/i:5`. */
 export function naceEn(id: string): number | null {
   const linea = /:(\d+)(?:-\d+)?$/u.exec(id)?.[1];

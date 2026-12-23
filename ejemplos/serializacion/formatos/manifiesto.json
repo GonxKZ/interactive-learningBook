@@ -1,0 +1,154 @@
+{
+  "id": "serializacion/formatos",
+  "titulo": "La misma partícula en cinco formatos",
+  "archivos": [
+    "particula.py",
+    "vista.py",
+    "proto.py",
+    "flat.py",
+    "capn.py",
+    "arrow.py",
+    "texto.py",
+    "compara.py",
+    "columna.py",
+    "validez.py",
+    "masa.py",
+    "cambia.py",
+    "limite.py"
+  ],
+  "pasos": [
+    {
+      "id": "json",
+      "titulo": "En JSON",
+      "orden": "python3 -c 'import texto; from particula import UNA; print(texto.nube([UNA])[1:-1].decode())'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\"edad\":300}"
+        }
+      }
+    },
+    {
+      "id": "proto",
+      "titulo": "En Protobuf",
+      "orden": "python3 proto.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "25 bytes"
+        }
+      }
+    },
+    {
+      "id": "flat",
+      "titulo": "En FlatBuffers",
+      "orden": "python3 flat.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "52 bytes"
+        }
+      }
+    },
+    {
+      "id": "capn",
+      "titulo": "En Cap'n Proto",
+      "orden": "python3 capn.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empaquetado: 19 bytes"
+        }
+      }
+    },
+    {
+      "id": "arrow",
+      "titulo": "Tres en Arrow",
+      "orden": "python3 arrow.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "952 bytes"
+        }
+      }
+    },
+    {
+      "id": "ocupan",
+      "titulo": "Lo que ocupan mil",
+      "orden": "python3 compara.py ocupan",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Arrow          28840"
+        }
+      }
+    },
+    {
+      "id": "leer",
+      "titulo": "Lo que cuesta leer un campo",
+      "orden": "python3 compara.py leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Arrow              1021"
+        }
+      }
+    },
+    {
+      "id": "columna",
+      "titulo": "Una columna, sin copiarla",
+      "orden": "python3 columna.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿son los bytes del lote? sí"
+        }
+      }
+    },
+    {
+      "id": "validez",
+      "titulo": "Columnas en las que falta algo",
+      "orden": "python3 validez.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sitios   0 6 6 6 10"
+        }
+      }
+    },
+    {
+      "id": "masa",
+      "titulo": "Un campo nuevo, leído por el programa nuevo",
+      "orden": "python3 masa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guarda 00 00 a0 7f, masa 2.5"
+        }
+      }
+    },
+    {
+      "id": "cambia",
+      "titulo": "Cambiar un número en su sitio",
+      "orden": "python3 cambia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa distinto"
+        }
+      }
+    },
+    {
+      "id": "limite",
+      "titulo": "Mensajes con mala intención",
+      "orden": "python3 limite.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha recorrido más de lo que se le permite"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

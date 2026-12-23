@@ -1,0 +1,49 @@
+{
+  "id": "serializacion/varint",
+  "huella": "5bf0f088e6577fc14fc30101f5131d96588662a56590fa96e291dc6b22f70e5d",
+  "huellas": {
+    "manifiesto": "e7b03eb5d23129c2110049f36117c884e7f27a93e007ca8dbd6d0879005206ea",
+    "archivos": [
+      {
+        "nombre": "numero.proto",
+        "huella": "1f5fbddd3d431a864174749df7c1268c2f4fec0c839f78eafff569ef6b4c0429"
+      },
+      {
+        "nombre": "varint.py",
+        "huella": "0d68ba9a606bf1de59133ecd0c354a91606b6c82925bd6e45d5045315524b40f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:53:32.048Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tres-bytes",
+      "orden": "echo 'normal: 150' | protoc --encode=Numero numero.proto | xxd -g1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 08 96 01                                         ...\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "python3 varint.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              número  bytes\n                   0      1  00\n                   1      1  01\n                 127      1  7f\n                 128      2  80 01\n                 150      2  96 01\n               16383      2  ff 7f\n               16384      3  80 80 01\n           268435456      5  80 80 80 80 01\n          4294967295      5  ff ff ff ff 0f\n18446744073709551615     10  ff ff ff ff ff ff ff ff ff 01\n\nnúmero   como int32                     como sint32\n    -1   ff ff ff ff ff ff ff ff ff 01  01\n     1   01                             02\n    -2   fe ff ff ff ff ff ff ff ff 01  03\n    63   3f                             7e\n   -64   c0 ff ff ff ff ff ff ff ff 01  7f\n    64   40                             80 01\n  -500   8c fc ff ff ff ff ff ff ff 01  e7 07\n",
+      "errores": ""
+    },
+    {
+      "id": "menos-dos",
+      "orden": "for campo in normal zigzag fijo; do echo \"$campo\"; echo \"$campo: -2\" | protoc --encode=Numero numero.proto | xxd -g1; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "normal\n00000000: 08 fe ff ff ff ff ff ff ff ff 01                 ...........\nzigzag\n00000000: 10 03                                            ..\nfijo\n00000000: 1d fe ff ff ff                                   .....\n",
+      "errores": ""
+    }
+  ]
+}

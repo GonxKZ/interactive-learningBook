@@ -1,0 +1,49 @@
+{
+  "id": "serializacion/xml",
+  "huella": "f2662e4440558233f48155a5be93e01b458d2f83b4d79f387ed6278835f775b3",
+  "huellas": {
+    "manifiesto": "c6fc273aeb6d30677414150e6a423d49e067975ae96ae9c7cf9afad4825e758b",
+    "archivos": [
+      {
+        "nombre": "xml.h",
+        "huella": "f362f15a6eec90391401b0f29ba7212730d4caa83362aeedbc3172e65e883373"
+      },
+      {
+        "nombre": "xml.c",
+        "huella": "7abaffe79def2e01511fd7ecb237bf6060f8c5cd78db8f91760c2ee3cb86ff38"
+      },
+      {
+        "nombre": "chispa.c",
+        "huella": "2723b0bc15b48f5175601746aae8b26b73cb2b652c2264904eaac9b72563b6b8"
+      },
+      {
+        "nombre": "archivo.c",
+        "huella": "b2e37d74e0d23479a232b58699b8471a8fcdbf85c108025fa869c4a475703f76"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:53:46.368Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "chispa",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 chispa.c xml.c -o chispa && ./chispa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes\n   0  <chispa><id>7</id><nota>x &lt; 3 &amp;&a\n  40  mp; y &gt; 2</nota><edad>300</edad></chi\n  80  spa>\n\ndespués, con _ donde hay un cero\n   0  <chispa_<id_7_/id><nota_x < 3 && y > 2_a\n  40  mp; y &gt; 2_/nota><edad_300_/edad>_/chi\n  80  spa>\n\nchispa, en el 1\n    id, en el 9, y su texto en el 12: 7\n    nota, en el 19, y su texto en el 24: x < 3 && y > 2\n    edad, en el 60, y su texto en el 65: 300\n\nel último hijo es edad. 4 nodos de 40 bytes, y 1 petición\n",
+      "errores": ""
+    },
+    {
+      "id": "archivo",
+      "orden": "gcc -std=c23 -D_DEFAULT_SOURCE -Wall -Wextra -O1 archivo.c xml.c -o archivo && ./archivo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el archivo ocupa 4887 páginas de 4096 bytes\nse han copiado 1001, las que ha habido que cambiar\nla nota 1 acaba en «def<»\nel archivo sigue empezando por <notas><nota>\n",
+      "errores": ""
+    }
+  ]
+}

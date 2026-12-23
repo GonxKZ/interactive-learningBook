@@ -144,6 +144,30 @@ describe.skipIf(!disponible)('grabar una ejecución', () => {
   );
 
   it(
+    'en un bucle escrito en una línea, lo que se declara dentro no tiene valor hasta que se le da',
+    async () => {
+      const codigo = [
+        'int main(void) {',
+        '    int suma = 0;',
+        '    for (int i = 1; i < 3; i++) { int doble = i * 2; suma += doble; }',
+        '    return suma;',
+        '}',
+      ].join('\n');
+      expect(await grabar('una-linea', 'una.c', codigo)).toMatchObject({ clase: 'guardado' });
+      const grabada = await leer('una-linea');
+      const enElBucle = grabada.instantes
+        .filter(({ hilos }) => hilos[0].linea === 3)
+        .map(({ hilos }) => hilos[0].pila[0].datos.map(({ nombre, valor }) => `${nombre} ${valor}`.trim()));
+      expect(enElBucle).toEqual([
+        ['suma 0', 'i'],
+        ['suma 0', 'doble', 'i 1'],
+        ['suma 2', 'doble', 'i 2'],
+      ]);
+    },
+    PACIENCIA,
+  );
+
+  it(
     'en C++, un objeto se construye, se mueve y se destruye',
     async () => {
       const codigo = [

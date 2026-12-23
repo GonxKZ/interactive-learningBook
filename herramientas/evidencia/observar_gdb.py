@@ -1344,8 +1344,7 @@ class Pilas:
             return self.variables_de_rust(marco, activacion)
         pc = marco.pc()
         linea = marco.find_sal().line
-        # Solo al comienzo de una línea se sabe que la línea no ha escrito nada todavía.
-        a_tiempo = marco == gdb.newest_frame() and self.al_comienzo
+        el_ultimo = marco == gdb.newest_frame()
         suya = self.funciones.get(inicio_de(marco))
         # Una declaración sin valor inicial, como «int x;», no tiene código y se da por pasada al ir más allá.
         # Las demás hay que verlas: si no se ha estado en su línea es que un salto la ha evitado.
@@ -1377,7 +1376,8 @@ class Pilas:
                 recien_nacida = not ha_nacido and (linea == simbolo.line or pasada)
                 if recien_nacida:
                     ha_nacido = activacion.vistas[clave] = True
-                    if a_tiempo and (se_conocia or empieza):
+                    # Al comienzo de su bloque o de su línea, nadie le ha dado valor todavía.
+                    if el_ultimo and (empieza or (self.al_comienzo and se_conocia)):
                         self.nacer(simbolo, marco)
                     else:
                         recien_nacida = False

@@ -1,0 +1,50 @@
+{
+  "id": "compiladores-que-se-compilan/reproduce",
+  "huella": "0827d6874cb8fff7d3dec870c6c3e24ab7c95f8db20e70dcb2eca9d30de4e68a",
+  "huellas": {
+    "manifiesto": "baa1d96d873808e9ab589a4c3049c2dcc419aaaeefc5fc9dd2cbfdf0115df19a",
+    "archivos": [
+      {
+        "nombre": "copia.c",
+        "huella": "ac65105b61c8fb78c742b02789b33716c3a1b428342513fd8966ed055bc59b73"
+      },
+      {
+        "nombre": "equipaje.c",
+        "huella": "70d61a53cc70921f0adde0fc3813cb7d318a194012d4dda031d10ffe2cc3ee95"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:55:55.753Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "copia",
+      "orden": "gcc copia.c -o copia && ./copia > otra.c && cmp copia.c otra.c && echo \"son iguales, y miden $(wc -c < otra.c) bytes\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "son iguales, y miden 146 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "generaciones",
+      "orden": "clang otra.c -o copia && ./copia | cmp - copia.c && echo iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "iguales\n",
+      "errores": ""
+    },
+    {
+      "id": "equipaje",
+      "orden": "gcc equipaje.c -o copia && ./copia > otra.c && cmp otra.c equipaje.c && head -1 otra.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "// Con equipaje.\n",
+      "errores": ""
+    }
+  ]
+}

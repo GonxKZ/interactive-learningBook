@@ -1,0 +1,56 @@
+---
+/**
+ * `/buscar/?q=…`: el índice alfabético del libro. Se puede enlazar una búsqueda, y sin JavaScript está el
+ * índice entero.
+ *
+ * Tiene su propia cabeza y su propio pliego hasta que el libro componga todas sus páginas igual.
+ */
+import { indiceAlfabetico } from '#aplicacion/busqueda/alfabetico.ts';
+import buscador from '#ui/buscador/buscador.css?inline';
+import IndiceGeneral from '#ui/buscador/IndiceGeneral.astro';
+import { marcoDelIndice } from '#ui/buscador/marco.ts';
+import pagina from '#ui/buscador/pagina.css?inline';
+import { nombradosDelSitio } from '#ui/composicion/nombrados.ts';
+import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
+import tokens from '#ui/estilo/tokens.css?inline';
+
+const SITIO_DEL_INDICE = '<!-- general -->';
+const [antes = '', despues = ''] = marcoDelIndice({ modo: 'pagina', general: SITIO_DEL_INDICE }).split(
+  SITIO_DEL_INDICE,
+);
+const indice = indiceAlfabetico(await nombradosDelSitio());
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Índice alfabético · Estratos</title>
+    <meta
+      name="description"
+      content="Todos los términos, capítulos, láminas y laboratorios de Estratos por orden alfabético. Escribe una palabra y te lleva a su página."
+    />
+    <script is:inline>
+      document.documentElement.dataset.js = '';
+      try {
+        const tema = localStorage.getItem('estratos:tema');
+        if (tema === 'claro' || tema === 'oscuro') document.documentElement.dataset.tema = tema;
+      } catch {
+        // El navegador no deja leer lo guardado: la página sigue el tema del sistema.
+      }
+    </script>
+    <PrecargaDeLetra />
+    <style is:inline set:html={[tokens, buscador, pagina].join('\n')}></style>
+  </head>
+  <body>
+    <main data-pagefind-ignore="all">
+      <Fragment set:html={antes} />
+      <IndiceGeneral indice={indice} />
+      <Fragment set:html={despues} />
+    </main>
+    <script>
+      import '#ui/composicion/pagina-de-buscar.ts';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+{"actividad":"asignar","lenguaje":"cpp","texto":"struct S { int n; };\nextern volatile S *const (&a)[2];"}
+[Probar `a[0] = …;`] `a[0] = …;` no compila: `a[0]` es de tipo `volatile S *const`, y ese `const` lo cierra.
+     · objeto-2 declaracion
+[Probar `a[0] = …;`] Ya has intentado escribir en `a[0]`.
+[Probar con otro objeto] Desde ese nombre no se llega a ningún otro objeto.
+[Escribir una capa] Aquí se intenta escribir en los objetos a los que llega el nombre.
+[Probar con el objeto siguiente] `a = …;` no compila: `a` es de tipo `volatile S *const[2]`, y un array no se asigna entero, solo elemento a elemento.
+     · objeto-1 declaracion
+[Probar con el objeto siguiente] `*a[0] = …;` no compila: `*a[0]` es de tipo `volatile S`, y el `operator=` de su clase no admite objetos `volatile`.
+     · objeto-3 declaracion
+[Probar con el objeto siguiente] Ya has probado con todos los objetos.
+declaracion · La declaración = 3 de 3 objetos probados
+  En `extern volatile S *const (&a)[2];`, cada capa lleva a un objeto distinto, y cada uno tiene su propio permiso para cambiar.
+  objeto-1 · El objeto `a` = No se puede escribir
+    Es de tipo `volatile S *const[2]`. No se puede escribir en él porque un array no se asigna entero, solo elemento a elemento.
+    # `sizeof`: 16 bytes (abi; En x86-64 con Linux)
+    → posee objeto-2: El primer elemento está dentro del array.
+  objeto-2 · El objeto `a[0]` = No se puede escribir
+    Es de tipo `volatile S *const`. No se puede escribir en él porque ese `const` lo cierra.
+    # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+    → apunta objeto-3: Guarda su dirección. El `const` de uno no dice nada del otro.
+  objeto-3 · El objeto `*a[0]` = No se puede escribir
+    Es de tipo `volatile S`. No se puede escribir en él porque el `operator=` de su clase no admite objetos `volatile`.
+
+{"actividad":"asignar","lenguaje":"cpp","texto":"struct Q;\nextern Q *const p;"}
+[Probar con todos los que faltan] Probados todos: no se puede escribir en ninguno.
+     · declaracion objeto-1 objeto-2
+declaracion · La declaración = 2 de 2 objetos probados
+  En `extern Q *const p;`, cada capa lleva a un objeto distinto, y cada uno tiene su propio permiso para cambiar.
+  objeto-1 · El objeto `p` = No se puede escribir
+    Es de tipo `Q *const`. No se puede escribir en él porque ese `const` lo cierra.
+    # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+    → apunta objeto-2: Guarda su dirección. El `const` de uno no dice nada del otro.
+  objeto-2 · El objeto `*p` = No se puede escribir
+    Es de tipo `Q`. No se puede escribir en él porque de `Q` solo se conoce el nombre.
+
+{"actividad":"asignar","lenguaje":"c","texto":"struct S { int n; };\nextern volatile struct S **p;"}
+[Probar con todos los que faltan] Probados todos. Se puede escribir en `p`, `*p` y `**p`.
+     · declaracion objeto-1 objeto-2 objeto-3
+declaracion · La declaración = 3 de 3 objetos probados
+  En `extern volatile struct S **p;`, cada capa lleva a un objeto distinto, y cada uno tiene su propio permiso para cambiar.
+  objeto-1 · El objeto `p` = Se puede escribir
+    Es de tipo `volatile struct S **`.
+    # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+    → apunta objeto-2: Guarda su dirección. El `const` de uno no dice nada del otro.
+  objeto-2 · El objeto `*p` = Se puede escribir
+    Es de tipo `volatile struct S *`.
+    # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+    → apunta objeto-3: Guarda su dirección. El `const` de uno no dice nada del otro.
+  objeto-3 · El objeto `**p` = Se puede escribir
+    Es de tipo `volatile struct S`.
+
+{"actividad":"asignar","lenguaje":"cpp","texto":"void f();"}
+[Probar con el objeto siguiente] Desde ese nombre no se llega a ningún objeto en el que escribir.
+declaracion · La declaración = 0 de 0 objetos probados
+  En `void f();`, cada capa lleva a un objeto distinto, y cada uno tiene su propio permiso para cambiar.

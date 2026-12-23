@@ -63,7 +63,7 @@ function Programa({ estado, pieza }: Parte) {
   // Delante de todas va la que da el texto o los bytes.
   useALaVista(marco, Math.min(actual + 1, lineas.length), '.texto__linea');
   return (
-    <ol className="texto__programa" ref={marco} {...pieza('programa')}>
+    <ol className="texto__programa banco__desliza" ref={marco} {...pieza('programa')}>
       <li className="texto__linea" {...pieza('programa/entrada')}>
         <span aria-hidden="true" />
         <code>{escribirEntrada(entrada)}</code>
@@ -112,7 +112,7 @@ function Texto({ estado, pieza }: Parte) {
   return (
     <div className="texto__renglon" {...pieza('texto')}>
       <span className="texto__nombre">t</span>
-      <div className="texto__letras" ref={marco}>
+      <div className="texto__letras banco__desliza" ref={marco}>
         {letrasDelTexto(estado.texto).map((lugares) => (
           <span key={lugares[0]} className="texto__letra" data-junta={lugares.length > 1 ? '' : undefined}>
             {lugares.map((lugar) => (
@@ -153,7 +153,7 @@ function Bytes({ estado, pieza, elegido, alElegir }: PropsDeBytes) {
     <div className="texto__renglon texto__renglon--bytes" {...pieza('bytes')}>
       <span className="texto__nombre">b</span>
       <div
-        className="texto__sobres"
+        className="texto__sobres banco__desliza"
         ref={marco}
         data-de-dos={conQueSeMiran(estado) === 'utf-16-le' ? '' : undefined}
       >
@@ -265,7 +265,7 @@ function Lector({ estado, pieza }: Parte) {
           </span>
         )}
       </span>
-      <span className="texto__trozos" ref={marco}>
+      <span className="texto__trozos banco__desliza" ref={marco}>
         {leidos.map(({ punto, desde, hasta }, cual) => (
           <span
             key={cual}
@@ -317,7 +317,7 @@ function Vista({ estado, pieza, escena, actuar }: Props): ReactNode {
   const numero = Math.min(elegido, estado.bytes.length - 1);
   const byte = estado.bytes[numero];
   return (
-    <div className="texto" data-lee={seLee ? '' : undefined}>
+    <div className="texto banco__desliza" data-lee={seLee ? '' : undefined}>
       <Programa estado={estado} pieza={pieza} />
       <Texto estado={estado} pieza={pieza} />
       <Bytes estado={estado} pieza={pieza} elegido={numero} alElegir={suelta ? elegir : null} />

@@ -73,7 +73,7 @@
     },
     {
       "id": "producto",
-      "titulo": "El árbol de T * x cuando T es una variable",
+      "titulo": "El árbol de `T * x` cuando T es una variable",
       "orden": "clang -std=c23 -w -fsyntax-only -Xclang -ast-dump -fno-color-diagnostics producto.c | sed -n '/CompoundStmt/,$p' | sed -E 's/ 0x[0-9a-f]+//g; s/ <[^>]*>//'",
       "espera": {
         "clase": "exito",
@@ -84,7 +84,7 @@
     },
     {
       "id": "puntero",
-      "titulo": "El árbol de T * x cuando T es un tipo",
+      "titulo": "El árbol de `T * x` cuando T es un tipo",
       "orden": "clang -std=c23 -w -fsyntax-only -Xclang -ast-dump -fno-color-diagnostics puntero.c | sed -n '/CompoundStmt/,$p' | sed -E 's/ 0x[0-9a-f]+//g; s/ <[^>]*>//'",
       "espera": {
         "clase": "exito",

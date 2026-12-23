@@ -1,17 +1,16 @@
-/** Un paisaje de 10 × 8 píxeles que solo guarda números, y las dieciséis casillas que dicen de qué color son. */
+/** Un paisaje de 9 × 7 píxeles que solo guarda números, y las dieciséis casillas que dicen de qué color son. */
 
-export const COLUMNAS = 10;
-export const LINEAS = 8;
+export const COLUMNAS = 9;
+export const LINEAS = 7;
 export const CASILLAS = 16;
 /** Las primeras casillas son las del río, del tono más oscuro al más claro. */
 export const DEL_RIO = 8;
 
 const TIERRA: readonly (readonly number[])[] = [
-  [12, 12, 12, 13, 12, 12, 12, 14, 14, 12],
-  [12, 13, 12, 12, 12, 8, 12, 14, 14, 12],
-  [12, 12, 12, 12, 8, 8, 8, 12, 12, 13],
-  [12, 12, 9, 9, 9, 9, 9, 9, 12, 12],
-  [15, 15, 15, 11, 15, 10, 10, 10, 10, 10],
+  [12, 13, 12, 12, 12, 12, 12, 14, 14],
+  [12, 12, 12, 8, 8, 12, 12, 14, 14],
+  [13, 12, 9, 9, 9, 9, 9, 12, 12],
+  [15, 15, 15, 11, 15, 10, 10, 10, 10],
 ];
 
 const enDiagonal = (linea: number): readonly number[] =>

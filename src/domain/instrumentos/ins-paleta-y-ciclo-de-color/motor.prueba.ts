@@ -20,15 +20,15 @@ const tonos = ({ leido }: Estado, linea: number): readonly number[] =>
 
 describe('el río', () => {
   it('avanza una columna en cada imagen, y los tonos son los mismos', () => {
-    const [una, otra] = [tonos(tras(RIO, 8), 5), tonos(tras(RIO, 18), 5)];
-    expect(una).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 0, 1]);
+    const [una, otra] = [tonos(tras(RIO, 7), 4), tonos(tras(RIO, 16), 4)];
+    expect(una).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 0]);
     expect(otra.slice(1)).toEqual(una.slice(0, -1));
   });
 
   it('cada cambio son 25 `OUT`, y al cabo de ocho vuelve a estar como al principio', () => {
-    expect(tras(RIO, 10).outs).toBe(25);
-    expect(tras(RIO, 80).outs).toBe(200);
-    expect(tonos(tras(RIO, 88), 5)).toEqual(tonos(tras(RIO, 8), 5));
+    expect(tras(RIO, 9).outs).toBe(25);
+    expect(tras(RIO, 72).outs).toBe(200);
+    expect(tonos(tras(RIO, 79), 5)).toEqual(tonos(tras(RIO, 7), 5));
   });
 
   it('no toca las casillas de los demás', () => {
@@ -45,20 +45,20 @@ describe('escribir mientras se manda la imagen', () => {
 
   it('en una línea no puede haber más puntos que píxeles', () => {
     expect(nieveEn(2, { primera: 0, ultima: 15, outs: 0, acaba: true })).toEqual([
-      20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+      18, 19, 20, 21, 22, 23, 24, 25, 26,
     ]);
   });
 });
 
 describe('cuando no cabe en la vuelta', () => {
   it('sale una imagen con doce casillas nuevas y cuatro viejas', () => {
-    expect(tras(TINTE, 10)).toMatchObject({ toca: 12, mezcladas: 0 });
-    expect(tras(TINTE, 18)).toMatchObject({ mezcladas: 1, nevadas: 0, ultima: { nieve: 0, mezclada: true } });
+    expect(tras(TINTE, 9)).toMatchObject({ toca: 12, mezcladas: 0 });
+    expect(tras(TINTE, 16)).toMatchObject({ mezcladas: 1, nevadas: 0, ultima: { nieve: 0, mezclada: true } });
   });
 
   it('al seguir en la otra vuelta hay que decir otra vez por qué casilla se va', () => {
     // 19 y 18 en la primera, y 13 en la segunda: dos `OUT` de casilla y 48 de colores.
-    expect(tras(TINTE, 20).outs).toBe(50);
+    expect(tras(TINTE, 18).outs).toBe(50);
   });
 });
 
@@ -73,13 +73,13 @@ it('lo cuenta en orden: primero el programa y después el monitor', () => {
       .reducir(tras(configuracion, turno), { tipo: 'turno' })
       .sucesos.map((suceso) => motor.narrar(suceso).texto)
       .join(' ');
-  expect(textoDe(RIO, 9)).toBe(
+  expect(textoDe(RIO, 8)).toBe(
     'El programa escribe las casillas 4 a 7, 12 `OUT`, y acaba el cambio. El monitor vuelve arriba.',
   );
   expect(textoDe({ ...RIO, cuando: 'en-cuanto-puede' }, 0)).toBe(
     'El programa escribe las casillas 0 a 3, 13 `OUT`. Se manda la línea 0, y salen 4 puntos de nieve.',
   );
-  expect(textoDe(TINTE, 17)).toBe(
-    'El programa espera a la vuelta con el cambio a medias. Se manda la línea 7. La imagen acaba con unos colores nuevos y otros viejos.',
+  expect(textoDe(TINTE, 15)).toBe(
+    'El programa espera a la vuelta con el cambio a medias. Se manda la línea 6. La imagen acaba con unos colores nuevos y otros viejos.',
   );
 });

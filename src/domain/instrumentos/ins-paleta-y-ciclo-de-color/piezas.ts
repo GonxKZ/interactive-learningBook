@@ -108,8 +108,8 @@ function laImagen({ leido, ultima, imagenes }: Estado): PiezaViva {
       lineas === LINEAS ? `la ${imagenes}, acabada` : `la ${imagenes + 1}, ${lineas} de ${LINEAS} líneas`,
     explicacion:
       ultima === null
-        ? 'Son 80 bytes con números del 0 al 15. El programa los pintó al empezar y ya no los toca.'
-        : `La última acabó ${comoHaSalido(ultima)}. Sus 80 bytes son los mismos que al empezar.`,
+        ? `Son ${PIXELES.length} bytes con números del 0 al 15. El programa los pintó al empezar y ya no los toca.`
+        : `La última acabó ${comoHaSalido(ultima)}. Sus ${PIXELES.length} bytes son los mismos que al empezar.`,
     partes: PIXELES.map((_, pixel) => `imagen/${Math.floor(pixel / COLUMNAS)}-${pixel % COLUMNAS}`),
   };
 }
@@ -131,7 +131,7 @@ function laLectura(estado: Estado): PiezaViva {
 }
 
 export function examinar(estado: Estado, id: string): PiezaViva | null {
-  const pixel = /^imagen\/([0-7])-(\d)$/u.exec(id);
+  const pixel = /^imagen\/([0-6])-([0-8])$/u.exec(id);
   if (pixel !== null) return elPixel(estado, Number(pixel[1]), Number(pixel[2]));
   const casilla = /^paleta\/(\d|1[0-5])$/u.exec(id)?.[1];
   if (casilla !== undefined) return laCasilla(estado, Number(casilla));

@@ -1,0 +1,469 @@
+Este programa tiene dos partes. La primera la hace un hilo solo mientras los demás esperan, y luego se reparten la segunda entre todos.
+
+<Codigo ejemplo="leyes-del-rendimiento/hilos" archivo="repartir.cpp" region="trabajo" />
+
+Con un hilo, la parte de uno solo es el 10 % del tiempo. El otro 90 % se reparte sin que nadie estorbe a nadie, y `tandas` se encarga de que cada hilo tenga un núcleo para él.
+
+<Predice id="ocho-hilos" pregunta="¿Cuántas veces más rápido va con ocho hilos?">
+  <Opcion>Algo más de siete</Opcion>
+  <Opcion>Unas seis</Opcion>
+  <Opcion correcta>Menos de cinco</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="leyes-del-rendimiento/hilos" paso="repartir" />
+
+En la columna «mismo trabajo» sale 4,68. De las otras tres hablaremos enseguida.
+
+  </Respuesta>
+</Predice>
+
+Hemos puesto siete núcleos más y han servido como tres y medio, aunque nadie estorba a nadie y el 90 % del programa se reparte entero. Eso se podía saber antes de escribir el programa, con una cuenta de una línea. En este capítulo hay cinco cuentas así, y cada una dice cuánto se puede ganar como mucho por un camino.
+
+## La parte que no se reparte
+
+<Desarrolla tema="ley-de-amdahl" />
+
+Digamos que con un hilo se tarda 10. La parte de uno solo es 1 y no va a bajar. La otra es 9, y entre ocho hilos se queda en 1,125. En total son 2,125, y 10 entre 2,125 son 4,7.
+
+A esa cuenta se le llama <Define id="ley-de-amdahl">ley de Amdahl</Define>. Gene Amdahl defendió en 1967 que un solo procesador rápido era mejor que muchos, y lo hizo sin escribir ninguna ecuación <F id="hill-marty-2008-amdahl-multicore" en="p. 34, recuadro «Amdahl’s Law»" />. La fórmula se la pusieron otros:
+
+<Ecuacion id="ec-amdahl" />
+
+Lleva los procesadores hasta el final y fíjate en dónde se para. Con una décima parte en serie no se pasa nunca de diez veces, aunque haya mil. El límite es uno partido por la parte en serie.
+
+| En serie | Con 8 | Con 64 | Con todos los que quieras |
+| -------- | ----- | ------ | ------------------------- |
+| 1 %      | 7,5   | 39,3   | 100                       |
+| 5 %      | 5,9   | 15,4   | 20                        |
+| 10 %     | 4,7   | 8,8    | 10                        |
+| 25 %     | 2,9   | 3,8    | 4                         |
+
+La cuenta sirve para cualquier mejora que toque solo una parte. Si una función se lleva el 30 % del tiempo y la haces diez veces más rápida, el programa entero va 1,37 veces más rápido, y si la quitas del todo, 1,43. Por eso se perfila antes de tocar nada, como en <C id="perfilar" />.
+
+El programa y la fórmula se separan muy poco. Con ocho hilos falta algo, porque avisar a los demás de que ya pueden empezar también cuesta, y Amdahl no lo cuenta.
+
+## Más trabajo en el mismo rato
+
+<Desarrolla tema="ley-de-gustafson" />
+
+En 1988, en los laboratorios Sandia, tenían una máquina con 1024 procesadores y tres programas de física. Medían entre un 0,4 y un 0,8 % de trabajo en serie, y con eso la ley de Amdahl promete unas 200 veces en el mejor caso. Ellos decían haber conseguido 1021, 1020 y 1016 <F id="gustafson-1988-amdahl" en="«The steepness of the graph…»" />.
+
+No había trampa, y John Gustafson explicó de dónde salía. Nadie compra una máquina mil veces mayor para hacer el cálculo de antes en un rato más corto. La compra para hacer uno mayor, con una rejilla más fina o más pasos, en el rato de siempre. Lo que crece es la parte repartible. Cargar el programa y repartir el trabajo siguen costando lo mismo <F id="gustafson-1988-amdahl" en="«The expression and graph…» y «As a first approximation…»" />.
+
+La cuenta se hace entonces desde el otro lado. Una máquina con ocho hilos ha estado diez segundos, uno en serie y nueve con todos trabajando. Un hilo solo habría necesitado 1 más 9 · 8, que son 73 segundos. Ha hecho 7,3 veces más trabajo que uno solo en el mismo tiempo. Es la <Define id="ley-de-gustafson">ley de Gustafson</Define>, y crece en línea recta.
+
+En el programa se cambia un número. Cada hilo trae sus propias vueltas, en vez de repartirse las de siempre:
+
+<Codigo ejemplo="leyes-del-rendimiento/hilos" archivo="repartir.cpp" region="preguntas" />
+
+Esas son las dos últimas columnas de la tabla de antes, con 7,29 medido y 7,3 calculado.
+
+<Instrumento id="ins-escalabilidad" escena="el-mismo-tiempo" />
+
+Las dos leyes hablan de la misma máquina y no se contradicen. Una pregunta cuánto antes acabas y la otra cuánto más te da tiempo a hacer. Lo que confunde es que las dos hablan de «la parte en serie» y no es la misma. Amdahl la mide sobre el tiempo de un procesador solo. Gustafson, sobre el tiempo de la máquina grande, donde la parte repartida ya ha encogido y la otra pesa más.
+
+Así que hace falta saber qué se quiere. Quien espera una respuesta quiere que llegue antes, y le toca Amdahl. Quien tiene toda la noche y busca más detalle, Gustafson.
+
+## Un núcleo grande o muchos pequeños
+
+<Desarrolla tema="amdahl-en-el-chip" />
+
+Mark Hill y Michael Marty llevaron la cuenta al diseño de un procesador <F id="hill-marty-2008-amdahl-multicore" en="pp. 34 a 36" />. Imagina que en el chip caben 256 piezas y que con cada pieza se puede hacer un núcleo sencillo. También se pueden juntar varias para hacer uno mejor. Suponen que cuesta cada vez más. Con cuatro piezas sale un núcleo el doble de rápido, y con nueve, el triple. Es decir, la raíz cuadrada de las piezas.
+
+Hay dos maneras de repartirlas. O todos los núcleos iguales, o uno grande para la parte en serie y los demás pequeños:
+
+<Codigo ejemplo="leyes-del-rendimiento/chips" archivo="chips.py" region="modelos" />
+
+El programa busca el mejor reparto para cuatro programas distintos:
+
+<Salida ejemplo="leyes-del-rendimiento/chips" paso="ejecutar" />
+
+En la tercera pareja, con el 97,5 % repartible, lo mejor son 36 núcleos de siete piezas cada uno, y dan 51,2. Poner los 256 pequeños daría 35, porque la parte en serie la haría un núcleo muy lento y mientras tanto los otros 255 no tendrían nada que hacer. Con uno grande y el resto pequeños se llega a 125, y sigue haciendo falta que el programa tenga muy poco en serie.
+
+El modelo deja fuera muchas cosas, y sus autores lo avisan. No cuenta la caché ni las conexiones entre núcleos, y supone que lo que limita es el sitio en el chip y no el calor <F id="hill-marty-2008-amdahl-multicore" en="p. 35, figura 1" />. Sirve para entender por qué hay procesadores con núcleos de dos tamaños. El de este portátil tiene ocho iguales.
+
+## Un hilo más que estorba
+
+<Desarrolla tema="ley-universal-de-escalabilidad" />
+
+Hasta aquí un hilo más nunca hace daño. Puede servir de poco, y ya está. Este programa atiende pedidos, y con cada uno hace una cuenta por su lado y luego suma en ocho totales que son de todos.
+
+<Codigo ejemplo="leyes-del-rendimiento/hilos" archivo="totales.cpp" region="sumar" />
+
+<Codigo ejemplo="leyes-del-rendimiento/hilos" archivo="totales.cpp" region="pedidos" />
+
+<Mito n={16} />
+
+Con la ley de Amdahl no se puede hacer una curva que baje, porque en ella un hilo que no ayuda se queda al margen y no molesta a los demás. Neil Gunther le añadió un término que sí molesta, y a la fórmula la llamó <Define id="ley-universal-de-escalabilidad">ley universal de escalabilidad</Define> <F id="gunther-2008-usl" en="§2.3, p. 3" />.
+
+<Ecuacion id="ec-ley-universal" />
+
+Lo que hay debajo de la raya es lo que cuesta un pedido con $p$ hilos, si con uno cuesta 1. El término de σ es esperar turno, y crece con los otros hilos que hay. Con κ a cero queda la ley de Amdahl. El de κ es ponerse de acuerdo. Cada hilo tiene que enterarse de lo que han hecho los otros, y eso son parejas. Con cuatro hilos hay 6, y con ocho, 28.
+
+En nuestro programa las parejas se ven, porque para sumar en un total un núcleo necesita <C id="coherencia">su línea de caché para él solo</C>, y si la tiene otro se la tiene que quitar y esperar a que llegue. Si cada hilo tiene sus ocho totales, no hay nada que quitarle a nadie:
+
+<Salida ejemplo="leyes-del-rendimiento/hilos" paso="propios" />
+
+Los dos programas hacen las mismas sumas. Con ocho hilos, el de los totales propios rinde más del triple. Al final habría que juntar los de cada uno, pero eso se hace una sola vez y no en cada pedido, como en <C id="patologias-concurrentes" />.
+
+Compara en el instrumento un programa que solo espera turno con otro que además tiene que ponerse de acuerdo.
+
+<Instrumento id="ins-escalabilidad" escena="ponerse-de-acuerdo" />
+
+El máximo cae en la raíz de (1 − σ) / κ hilos <F id="gunther-2008-usl" en="§2.3, ecuación 6, p. 3" />. Con el segundo programa del instrumento son 6,9. Por encima de siete hilos, cada uno que se pone resta.
+
+## Cuatro medidas para adivinar la quinta
+
+<Desarrolla tema="ajustar-la-ley-universal" />
+
+σ y κ no se leen en el código. Se sacan midiendo con pocos hilos y buscando los dos números que hacen pasar la curva lo más cerca posible de lo medido. «Lo más cerca» quiere decir que la suma de las diferencias al cuadrado sea la menor, y se le llama ajustar por mínimos cuadrados.
+
+Hay métodos rápidos para eso. Con dos números y tres decimales basta con probar todas las parejas, que son unas doscientas mil:
+
+<Codigo ejemplo="leyes-del-rendimiento/hilos" archivo="ajusta.py" region="ajusta" />
+
+Le hemos dado las ocho medidas de los totales compartidos. Luego solo las cuatro primeras, para ver si con ellas adivina las demás.
+
+<Instrumento id="ins-escalabilidad" escena="cuatro-puntos" />
+
+<Salida ejemplo="leyes-del-rendimiento/hilos" paso="ajustar" />
+
+Con lo medido hasta cuatro hilos, la curva ya sabe que con ocho se va a bajar, y falla por menos de una décima. <Epi c="observacion">Los dos números se parecen, y no pesan lo mismo.</Epi> Con ocho hilos el de σ se multiplica por 7 y le suma 0,34 a cada pedido. El de κ se multiplica por 56 y le suma 2,35. Lo que se pierde es sobre todo pasarse líneas de caché.
+
+Conviene desconfiar de dos cosas. La primera es ajustar con pocos puntos que además bailan. En un portátil con otros programas en marcha hemos medido cada punto hasta quinientas veces y nos hemos quedado con la mediana. La segunda es estirar la curva hasta donde cambia la máquina. Si con medidas de uno a ocho hilos quisieras saber qué pasa con dieciséis, la curva te daría un número, pero no sabe que en este portátil los ocho siguientes comparten núcleo con los primeros.
+
+Prueba a hacerlo a mano. Es difícil ver a la primera cuál de los dos números hay que tocar, porque subir uno y bajar el otro da curvas muy parecidas.
+
+<Instrumento id="ins-escalabilidad" escena="libre" />
+
+Amdahl, Gustafson y Gunther están juntos en <Hito id="ms-1988-amdahl-gustafson-usl">la cronología</Hito>. Entre el primero y el último hay cuarenta años, y siguen siendo tres maneras de contestar a quien pide más máquinas sin haber mirado qué hacen las que tiene.
+
+## Cuántas cosas hay a medias
+
+<Desarrolla tema="ley-de-little" />
+
+Una cadena de punteros es lo peor que se le puede hacer a la memoria. Hasta que no llega una casilla no se sabe cuál es la siguiente, así que el núcleo espera un viaje entero cada vez y no tiene nada que adelantar mientras tanto. Este bucle sigue varias a la vez:
+
+<Codigo ejemplo="leyes-del-rendimiento/cadenas" archivo="cadenas.cpp" region="seguir" />
+
+Está escrito en un solo hilo, sin nada especial. Las lecturas de cadenas distintas no se esperan unas a otras, y el núcleo <T id="ejecucion-fuera-de-orden">empieza las que puede</T> sin que se lo pidan.
+
+<Predice id="sesenta-y-cuatro" pregunta="Una lectura suelta cuesta unos 400 ciclos. ¿Cuántas veces más lecturas por ciclo salen siguiendo 64 cadenas en vez de una?">
+  <Opcion>Las mismas, porque hay un solo hilo</Opcion>
+  <Opcion correcta>Unas dieciséis</Opcion>
+  <Opcion>Sesenta y cuatro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="leyes-del-rendimiento/cadenas" paso="ejecutar" />
+
+Hasta ocho cadenas va el doble de bien con el doble. De dieciséis en adelante casi no mejora. El portátil iba a 1,4 GHz mientras medíamos, porque estaba en modo de ahorro. A más velocidad cada viaje serían más ciclos, y la última columna quedaría parecida.
+
+  </Respuesta>
+</Predice>
+
+La última columna sale de una cuenta que ya conoces si has pasado por <C id="colas-y-contrapresion" />. Si en una tienda entra una persona cada minuto y cada una se queda diez, dentro hay diez. Los que hay dentro son los que entran por lo que se quedan, y a eso se le llama <Define id="ley-de-little">ley de Little</Define>. Vale para las peticiones de un servidor <F id="09-2023-jep-444-virtual-threads" en="«The thread-per-request style»" /> y vale para las lecturas de un núcleo. Con una cadena entra una cada 395 ciclos y hay una dentro. Con ocho entra una cada 49, y como cada una sigue tardando 395, tiene que haber ocho a la vez.
+
+Leída al revés dice qué hace falta para ir más rápido. Como el viaje a la DRAM no se puede acortar desde el programa, la única manera de leer más por segundo es tener más lecturas a medias, y para eso no pueden esperarse unas a otras. Eso es lo que hacen el <T id="prebusqueda-por-hardware">prebuscador</T>, la ejecución fuera de orden y los hilos.
+
+Y siempre hay un tope. <Epi c="implementacion">Un núcleo Zen 4 apunta cada fallo de caché en una lista con 24 sitios</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 40" />. Cuando se llena, la lectura siguiente espera, aunque se sepa la dirección. A nosotros nos salen 16. O no llegamos a llenar la lista, o con 24 a la vez cada viaje se alarga y tarda 24 · 24 = 576 ciclos. Con lo que hemos medido no se puede distinguir.
+
+## Lo más que sabe hacer un núcleo
+
+<Desarrolla tema="techo-de-calculo" />
+
+Hasta ahora la unidad era «lo que hace un hilo». Falta saber cuánto es eso, y si es mucho o poco para lo que podría dar el núcleo.
+
+Este bucle lee números seguidos y con cada uno hace tantas multiplicaciones y sumas como se le pida. `V` es el tipo del registro, y puede llevar uno, cuatro, ocho o dieciséis `float`.
+
+<Codigo ejemplo="leyes-del-rendimiento/tejado" archivo="bucle.hpp" region="bucle" />
+
+Lleva doce sumas a la vez por lo del apartado anterior. En una sola, cada cuenta esperaría a la de antes. Esto es lo que pasa al repartir el mismo trabajo entre más y menos cadenas de cuentas:
+
+<Salida ejemplo="leyes-del-rendimiento/huecos" paso="uno" />
+
+Con una cadena empieza una cuenta cada cuatro ciclos, que es lo que tarda en estar lista. Con ocho empiezan casi dos por ciclo, y ya no hay manera de que empiecen más porque hay dos unidades. Es otra vez la ley de Little, con 2 por ciclo y 4 ciclos cada una, que son ocho a medias.
+
+Con dieciséis vueltas por dato la memoria no se nota, y salen estas cuentas por ciclo:
+
+<Salida ejemplo="leyes-del-rendimiento/tejado" paso="techos" />
+
+Se pueden predecir sin medir. Cada multiplicación con suma son dos cuentas, y empiezan dos por ciclo. De uno en uno son 2 · 2 = 4. De cuatro en cuatro, 16, y de ocho en ocho, 32. Pero de dieciséis en dieciséis deberían ser 64, y salen las mismas 31.
+
+<RayosX id="rx-fma-partida" />
+
+La primera capa hace con una instrucción lo que la segunda hace con dos. <Epi c="implementacion">En Zen 4 las unidades tienen 256 bits de ancho, y una operación de 512 las ocupa dos ciclos seguidos. El propio manual avisa de que el máximo es el mismo</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.11, p. 34" />. Lo que se gana es que hay la mitad de instrucciones que leer, decodificar y apuntar, y eso se nota en los programas en que esa parte iba justa <F id="amd-2023-sog-zen4-57647" en="§2.11.2, p. 36" />. En otros procesadores las unidades son de 512 y sí es el doble.
+
+La tercera capa multiplica y suma por separado, y son el doble de instrucciones que en la segunda. Parece que tendría que ir a la mitad:
+
+<Salida ejemplo="leyes-del-rendimiento/tejado" paso="sin-juntar" />
+
+Pierde muy poco, porque este núcleo tiene dos unidades que multiplican y otras dos que solo suman <F id="amd-2023-sog-zen4-57647" en="tabla 2, p. 36" />. Si el programa hace tantas sumas como multiplicaciones, las cuatro están ocupadas. La <T id="fma">FMA</T> ahorra instrucciones y redondea una vez menos. Lo que no hace es subir el máximo de esta máquina, y uno que solo sumara se quedaría en la mitad.
+
+## Lo más que trae la memoria
+
+<Desarrolla tema="techo-de-memoria" />
+
+Para medir lo que entrega la memoria se usa desde los años noventa STREAM, un programa de John McCalpin con cuatro bucles tan cortos que casi no hay nada que calcular. El más conocido es la **tríada**, `a[i] = b[i] + q * c[i]`:
+
+<Codigo ejemplo="leyes-del-rendimiento/tejado" archivo="colocar.cpp" region="bucles" />
+
+`directa` hace lo mismo y deja en la memoria lo mismo. Escribe con una de las instrucciones de <C id="mover-datos" /> que no pasan por la caché.
+
+<Predice id="escribir-directo" pregunta="Con listas que no caben en ninguna caché, ¿qué le pasa a la tríada si escribe sin pasar por la caché?">
+  <Opcion>Va igual, porque mueve los mismos datos</Opcion>
+  <Opcion>Va más lenta, porque la caché ya no la ayuda</Opcion>
+  <Opcion correcta>Va vez y media más rápida</Opcion>
+  <Respuesta>
+
+La normal hace 2,2 cuentas por ciclo, y la directa, 3,3.
+
+  </Respuesta>
+</Predice>
+
+La memoria se mueve por líneas de 64 bytes, y eso también vale para escribir. Cuando la tríada escribe un número en `a`, el núcleo no sabe que va a escribir también los quince de al lado, así que primero <T id="linea-de-cache">trae la línea</T> y luego la cambia. En el código hay dos listas que se leen. En los cables hay tres. Cada vuelta lee 12 bytes, ocho que se han pedido y cuatro que no.
+
+McCalpin avisa de que hay al menos tres maneras de contar los bytes de estos bucles, y que las tres se usan <F id="mccalpin-2007-stream" en="«Counting Bytes and FLOPS»" />. Con números de cuatro bytes, la tríada son 12 por vuelta si cuentas lo que pide el programa, que es lo que hace STREAM, y 16 si cuentas lo que pasa por los cables. Antes de comparar los gigabytes por segundo de dos sitios hay que mirar cuál de las dos ha usado cada uno.
+
+En el portátil, con un núcleo, lo que se llena antes son las lecturas, y a la escritura le queda hueco. Este núcleo lee 13,7 bytes por ciclo, que a 1,4 GHz son unos 19 gigabytes por segundo.
+
+## Cuentas por cada byte
+
+<Desarrolla tema="intensidad-aritmetica" />
+
+Ya hay dos límites. El núcleo hace 32 cuentas por ciclo, y la memoria le trae 13,7 bytes. Cuál de los dos manda depende del programa, y más concretamente de cuántas cuentas haga con cada byte que llega. Se llama <Define id="intensidad-aritmetica">intensidad aritmética</Define>.
+
+El producto escalar multiplica dos números y suma el resultado. Son dos cuentas por cada ocho bytes, 0,25. La tríada hace otras dos y lee doce, 0,17. El bucle del apartado anterior, con dieciséis vueltas, hace 32 por cada cuatro bytes, que son 8.
+
+Hay que contar lo que viaja entre la memoria y las cachés, y no lo que se lee en el código <F id="williams-waterman-patterson-2008-roofline" en="§3, p. 3 del PDF" />. Por eso el mismo cálculo puede tener dos intensidades. La tríada directa hace dos cuentas por cada ocho bytes leídos, y ha pasado de 0,17 a 0,25 sin cambiar el resultado.
+
+Con las matrices se ve mejor. En <C id="bloques-y-teselas" />, una multiplicación con teselas de lado $s$ hace $2s^3$ cuentas y trae tres teselas de $8s^2$ bytes. Son $s/12$ cuentas por byte. Con teselas de 4 hay 0,33, y con teselas de 48, 4. No se ha quitado ni una multiplicación. Se han aprovechado más los números que ya estaban en casa.
+
+## El tejado
+
+<Desarrolla tema="el-modelo-roofline" />
+
+Con esos tres números, lo más que puede hacer un bucle es una cuenta. Si la memoria trae 13,7 bytes por ciclo y el programa hace 0,25 cuentas con cada uno, no hay manera de pasar de 3,4 por ciclo. Y si la cuenta diera más de 32, mandaría el 32.
+
+<Ecuacion id="ec-tejado" />
+
+Samuel Williams, Andrew Waterman y David Patterson lo dibujaron en 2008 <F id="williams-waterman-patterson-2008-roofline" en="§3, pp. 3 y 4 del PDF" />. En horizontal, la intensidad, y en vertical, lo que se hace por segundo. La línea sube mientras manda la memoria y se queda plana cuando manda el cálculo. Lo llamaron *Roofline*, y aquí es el <Define id="modelo-roofline">modelo de tejado</Define>. En la cronología está junto a <Hito id="ms-2008-williams-roofline-gotoblas">la multiplicación de matrices de GotoBLAS</Hito>, del mismo año, que se escribió para acercarse a la parte plana.
+
+El programa calcula el tejado de cuatro bucles y luego los mide:
+
+<Codigo ejemplo="leyes-del-rendimiento/tejado" archivo="colocar.cpp" region="colocar" />
+
+<Salida ejemplo="leyes-del-rendimiento/tejado" paso="colocar" />
+
+Los cuatro se quedan a una décima de su límite. El producto escalar hace la décima parte de lo que sabe hacer el núcleo y está bien escrito. No se le puede pedir más sin cambiar los datos.
+
+<Lamina id="lam-techo-de-esta-maquina" recorrido="donde-cae-cada-uno" />
+
+Con el dibujo delante se decide qué hacer. A un bucle pegado a la parte inclinada no le sirve de nada una instrucción mejor. Hay que hacerle leer menos, con teselas, con tipos más pequeños o con escrituras directas. A uno pegado a la parte plana le da igual la memoria. Y a uno que está lejos de las dos le falta algo que el tejado no dice.
+
+La esquina está en 32 / 13,7 = 2,3 cuentas por byte. Es la misma para cualquier programa, y cambia con la velocidad a la que vaya el núcleo. A 4 GHz haría casi el triple de cuentas por segundo mientras la DRAM trae más o menos lo mismo, así que en cada ciclo le llegarían menos bytes y la esquina se iría hacia la derecha. En una tarjeta gráfica está mucho más allá, como se ve en <C id="ocupacion-y-techos" />.
+
+## Los techos de debajo
+
+<Desarrolla tema="techos-intermedios" />
+
+Cuando un bucle se queda por debajo del tejado, el mismo dibujo ayuda a saber por qué. Los autores ponen líneas más bajas, los techos, y cada uno es lo más que se consigue sin una mejora <F id="williams-waterman-patterson-2008-roofline" en="§4, p. 5 del PDF" />. Los de cálculo ya los hemos medido. Sin SIMD el techo es 4, y con registros de cuatro números, 16. Quitar la FMA lo baja muy poco en este procesador.
+
+Para pasar un techo hay que haber pasado los de abajo, y lo que hay entre uno y el siguiente es lo que se puede ganar. Entre 4 y 32 hay ocho veces. Eso si la memoria deja, claro. A la izquierda de 4 / 13,7 = 0,3 cuentas por byte, la parte inclinada pasa por debajo del primer techo. El producto escalar está ahí, y si sus datos vienen de la DRAM el SIMD no le da nada, porque de uno en uno ya haría las cuentas más deprisa de lo que llegan los números.
+
+<Lamina id="lam-techo-de-esta-maquina" recorrido="los-techos" />
+
+La parte inclinada también tiene los suyos, uno por cada sitio donde pueden estar los datos. Este es el bucle de antes, con más y menos vueltas y con cuatro tamaños de lista:
+
+<Codigo ejemplo="leyes-del-rendimiento/tejado" archivo="tejado.cpp" region="mejor" />
+
+<Salida ejemplo="leyes-del-rendimiento/tejado" paso="tejado" />
+
+Mira la última columna de arriba abajo. Cada vez que se hace el doble de cuentas con el mismo byte se hace casi el doble por ciclo, hasta que se llega a 32. En las otras se llega antes. Con los datos en L2, dos cuentas por byte ya bastan.
+
+Y ahora mira la segunda fila de izquierda a derecha. El mismo bucle, con las mismas instrucciones, hace 27 si los datos están en L1 y 13 si están en la DRAM. En la última fila da igual dónde estén.
+
+A 1,4 GHz la DRAM sale mejor parada de lo que es normal, porque en cada ciclo de los lentos le da tiempo a traer más. A la velocidad de siempre habría más distancia entre la tercera columna y la cuarta.
+
+En <C id="bloques-y-teselas" /> quedó pendiente una columna, la que decía qué parte de la máquina usaba cada versión de una multiplicación de matrices. Se calculaba con la parte plana. La versión en Python usaba el 0,001 %, y la mejor, el 42. Con el tejado se sabe algo más. Una multiplicación con teselas grandes está muy a la derecha, así que lo que le falta hasta el 100 % no es culpa de la memoria.
+
+## Los julios
+
+<Desarrolla tema="energia" />
+
+Queda otra medida, que en un portátil es la batería y en un centro de datos la factura. El procesador tiene un sensor que da los vatios que gasta el chip entero. Un vatio son un julio por segundo, así que basta con ir sumando y dividir entre las cuentas que se han hecho:
+
+<Codigo ejemplo="leyes-del-rendimiento/energia" archivo="energia.cpp" region="gasto" />
+
+Los ocho hilos hacen lo mismo que en el apartado de los techos, unas veces de uno en uno y otras de ocho en ocho.
+
+<Salida ejemplo="leyes-del-rendimiento/energia" paso="ejecutar" />
+
+La potencia es la misma en los dos casos, porque con el portátil en ahorro el chip no pasa de 10 vatios. Lo que cambia es cuántas cuentas salen de cada julio, casi ocho veces más con SIMD. Es también lo que se gana en velocidad, y no por casualidad. A los mismos vatios, quien acaba en la octava parte del tiempo gasta la octava parte.
+
+<Epi c="observacion">La medida es basta.</Epi> El sensor da el gasto de todo el chip, con la gráfica integrada y con lo que estuvieran haciendo otros programas. Para una diferencia de ocho veces sirve, y para una del 10 % no.
+
+El manual de AMD promete algo más. Con registros anchos hay menos instrucciones que leer y que llevar de un sitio a otro dentro del núcleo, y espera que con eso baje también la potencia <F id="amd-2023-sog-zen4-57647" en="§2.11.2, p. 36" />. Aquí no se puede ver, porque el límite del portátil lo tapa. Y acabar antes no siempre es gastar menos. Con ocho hilos, el programa de los totales tiene el doble de núcleos en marcha que con cuatro, y atiende menos pedidos.
+
+## Más no es menos tiempo
+
+<Desarrolla tema="mas-no-es-menos-tiempo" />
+
+El último programa tiene tres bucles. En uno cada multiplicación espera a la anterior. Otro llena las unidades de cálculo. El tercero suma datos que están en la DRAM.
+
+<Codigo ejemplo="leyes-del-rendimiento/hilos" archivo="compartir.cpp" region="tres-bucles" />
+
+Se ejecuta cada uno con dos hilos en el mismo núcleo, con dos en núcleos distintos y con cuatro. Las cifras son las veces que rinde un hilo solo.
+
+<Predice id="el-mismo-nucleo" pregunta="Dos hilos en un mismo núcleo, con el bucle que llena las unidades de cálculo. ¿Cuánto rinden entre los dos?">
+  <Opcion>El doble que uno</Opcion>
+  <Opcion>Una vez y media lo que uno</Opcion>
+  <Opcion correcta>Lo mismo que uno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="leyes-del-rendimiento/hilos" paso="compartir" />
+
+Y con el bucle de la cadena rinden el doble, sin poner ningún núcleo más.
+
+  </Respuesta>
+</Predice>
+
+En el sistema salen dieciséis procesadores, y dentro del chip hay ocho núcleos con dos <T id="hilo-hardware">hilos de hardware</T> cada uno. Los dos comparten las unidades de cálculo y las cachés. Si uno deja huecos porque espera, el otro los llena, y la cadena de multiplicaciones deja muchos. Si uno ya no deja ninguno, el segundo solo puede quitarle sitio, y entre los dos hacen lo mismo que hacía uno. El monitor pinta los dos al 100 % en los dos casos, porque lo único que mira es si hay un hilo puesto.
+
+La tercera columna es la de la memoria. Con cuatro núcleos enteros no se llega a leer el doble que con uno, porque los cables son los mismos para todos.
+
+<Epi c="observacion">La máquina estaba compartida con otros programas que también leen de la DRAM, y eso mueve esta columna más que las otras.</Epi> En las veces que lo hemos repetido, cuatro hilos han leído entre 1,1 y 1,5 veces lo que uno.
+
+Con los gigahercios pasa algo parecido. A la primera fila de `tejado` le sirven de poco cuando los datos están en la DRAM, y a la última, del todo.
+
+Antes de poner más de algo conviene saber qué falta. Si es memoria, más núcleos se estorban. Si es una línea que se pasan de mano en mano, cada hilo nuevo la aleja un poco más de los otros. Si es la parte en serie, no hay nada que poner, y toca acortarla.
+
+| Lo que vas a añadir | Lo más que ganas | Cuándo se queda en nada |
+| --- | --- | --- |
+| Hilos, con el mismo trabajo | uno partido por la parte en serie | Cuando la parte en serie ya es casi todo |
+| Hilos, con más trabajo | casi uno por hilo | Cuando no hay más trabajo que hacer |
+| Hilos que comparten datos | el máximo de la curva de Gunther | Pasado el máximo, y además se pierde |
+| Lecturas a la vez | los sitios de la lista de fallos | Cuando está llena |
+| SIMD | los números que caben en un registro | A la izquierda, donde manda la memoria |
+
+## Ejercicios
+
+<Ejercicio id="cuantos-hilos" titulo="¿Cuántos hilos pongo?" tipo="lapiz">
+
+Has medido un servicio y el ajuste da σ = 0,05 y κ = 0,001.
+
+1. ¿Con cuántos hilos rinde más, y cuánto?
+2. Consigues que κ baje a la cuarta parte. ¿Dónde queda ahora el máximo?
+3. En vez de eso podrías haber bajado σ a la mitad. ¿Qué habría dado más?
+
+<Pista>
+
+El máximo está en la raíz de (1 − σ) / κ. Para saber cuánto rinde hay que meter ese número en la fórmula.
+
+</Pista>
+
+<Solucion>
+
+1. La raíz de 0,95 / 0,001 es 30,8, así que 31 hilos. El coste de un pedido es 1 + 0,05 · 30 + 0,001 · 31 · 30 = 3,43, y rinden como 31 / 3,43 = 9,0.
+2. Con κ = 0,00025 la raíz es 61,6. Con 62 hilos el coste es 1 + 3,05 + 0,95 = 5,0, y rinden como 12,4. El máximo está el doble de lejos y solo es un tercio más alto, porque para llegar hasta ahí hay que pagar también más turnos.
+3. Con σ = 0,025 y κ = 0,001 el máximo está en 31 hilos, casi donde estaba, y el coste es 1 + 0,75 + 0,93 = 2,68. Rinden como 11,6. Da un poco menos que lo otro, y con la mitad de hilos. Si los hilos cuestan dinero, es mejor.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="las-dos-leyes" titulo="La misma medida con las dos leyes" tipo="lapiz">
+
+Un programa ha tardado 10 segundos en una máquina con ocho hilos. En uno de ellos solo trabajaba un hilo, y en los otros nueve, todos.
+
+1. ¿Cuánto habría tardado con un hilo solo, y cuántas veces más rápido ha ido?
+2. ¿Qué parte del tiempo con un hilo es la parte en serie? Mete ese número en la ley de Amdahl.
+3. Un compañero mete en la ley de Amdahl un 10 % y dice que el programa no puede haber ido más de 4,7 veces más rápido. ¿Dónde se equivoca?
+
+<Pista>
+
+En los nueve segundos en que trabajaban los ocho se ha hecho el trabajo de 72 segundos de uno.
+
+</Pista>
+
+<Solucion>
+
+1. 1 + 9 · 8 = 73 segundos. Ha ido 7,3 veces más rápido.
+2. La parte en serie es 1 de 73, un 1,37 %. Con Amdahl, 1 / (0,0137 + 0,9863 / 8) = 7,3. Sale lo mismo, como tenía que ser, porque es la misma ejecución.
+3. El 10 % está medido en la máquina de ocho hilos, y la ley de Amdahl pide el que hay con uno. Es el error más común con estas dos leyes, y aparece cada vez que se saca la parte en serie de un perfil del programa ya repartido.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-tesela" titulo="Teselas para llegar a la parte plana" tipo="lapiz">
+
+El núcleo de este capítulo lee 13,7 bytes por ciclo y hace 32 cuentas con `float`, o 16 con `double`. Una multiplicación de matrices con teselas de lado $s$ hace $2s^3$ cuentas y trae tres teselas de $s^2$ números.
+
+1. ¿Cuántas cuentas por byte hace con `double`? ¿Y con `float`?
+2. ¿Desde qué lado de tesela deja de mandar la memoria en cada caso?
+3. En la L1 caben 32 KiB. ¿Caben esas tres teselas?
+
+<Pista>
+
+Busca primero la esquina de cada tejado. Con `double` la parte plana está a la mitad de altura, y la inclinada, en el mismo sitio.
+
+</Pista>
+
+<Solucion>
+
+1. Con `double` son $2s^3 / (3 \cdot 8 s^2) = s/12$. Con `float` son $s/6$, el doble, porque los números ocupan la mitad.
+2. La esquina de `double` está en 16 / 13,7 = 1,17 cuentas por byte, y $s/12$ llega ahí con $s$ = 14. La de `float` está en 2,34, y $s/6$ llega con $s$ = 14 también. Los números ocupan la mitad y caben el doble en un registro, y las dos cosas se compensan.
+3. Tres teselas de 14 × 14 `double` son 4704 bytes, y las de `float`, la mitad. Caben muchas veces. Se puede usar una mayor, y conviene, porque el modelo supone que las lecturas y las cuentas no se estorban y siempre hay algo que se pierde.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="los-hilos-que-sobran" titulo="El segundo hilo de cada núcleo" tipo="codigo">
+
+En `compartir.cpp` hay un bucle con el que un segundo hilo en el mismo sitio dobla lo que se hace, y otro con el que no sirve de nada. Entre los dos hay más casos.
+
+1. Con la tabla de las cadenas delante, di cuánto rendirán dos hilos en el mismo núcleo si cada uno lleva cuatro. ¿Y con seis? ¿Y con ocho?
+2. Compruébalo con `huecos.cpp`, que lo mide si se le pasa un argumento cualquiera.
+
+<Pista>
+
+En cada ciclo pueden empezar dos. Con seis cadenas uno solo empieza 1,5. ¿Cuánto hueco le queda al otro?
+
+</Pista>
+
+<Solucion>
+
+Con cuatro cadenas uno solo usa la mitad del núcleo, y los dos juntos rinden el doble. Con seis empieza 1,5 por ciclo y quedan 0,5. Entre los dos llenan las unidades, y 2 / 1,5 son 1,33 veces lo que hace uno. Con ocho uno solo ya las llena, y el otro no añade nada.
+
+<Salida ejemplo="leyes-del-rendimiento/huecos" paso="dos" />
+
+Si escribes tú el bucle, comprueba que GCC no haya juntado las cadenas. Cuando todas empiezan con el mismo número se da cuenta de que hacen lo mismo y deja una sola, y entonces el segundo hilo parece servir de mucho. Nos pasó al preparar el programa, y por eso cada cadena empieza con un dato distinto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mide-tu-tejado" titulo="El tejado de tu máquina" tipo="codigo">
+
+Ejecuta `techos.cpp`, `tejado.cpp` y `colocar.cpp` en tu ordenador. Con lo que salga, dibuja el tejado en un papel cuadriculado, de doble en doble en los dos ejes, y coloca los cuatro bucles.
+
+1. ¿Dónde está la esquina? ¿Más a la derecha o más a la izquierda que la nuestra?
+2. ¿De 16 en 16 hace el doble que de 8 en 8?
+3. Coloca un bucle tuyo. ¿Cuál de los dos límites tiene encima?
+
+<Pista>
+
+`rdpru` es de AMD. En un procesador de Intel puedes cambiar `ciclos()` por `__rdtsc()`, que cuenta marcas de un reloj fijo. Entonces las cifras son por marca y no por ciclo, y la forma del dibujo no cambia.
+
+</Pista>
+
+<Solucion>
+
+1. Depende mucho de la velocidad del núcleo. Con el nuestro a 4 GHz en vez de a 1,4, cada ciclo duraría casi la tercera parte y llegarían menos bytes en cada uno. Si tu procesador va a su velocidad normal, lo más fácil es que tu esquina esté más a la derecha.
+2. En un Zen 4, no. En un procesador con unidades de 512 bits, sí. Si el tuyo no tiene AVX-512, el compilador parte los registros de 16 en dos y sale lo mismo que con los de 8.
+3. Cuenta las sumas y las multiplicaciones de una vuelta y divídelas entre los bytes que lee de la memoria. Si escribe en una lista que no ha leído, acuérdate de contar también esa.
+
+</Solucion>
+
+</Ejercicio>

@@ -164,7 +164,7 @@ function Listado({ estado, sucesos, pieza, medio }: Props) {
     const hoja = ventana.current;
     if (hoja === null) return;
     const sitios = renglones
-      .filter(({ sangria, texto }) => sangria === 0 && texto.endsWith('{'))
+      .filter(({ sangria, texto }) => sangria === 0 && texto.endsWith(') {'))
       .map(({ numero }) => hoja.querySelector<HTMLElement>(`[data-numero="${numero}"]`)?.offsetTop ?? 0);
     hoja.scrollTop = sitios.find((sitio) => sitio > hoja.scrollTop + 1) ?? sitios[0] ?? 0;
   };

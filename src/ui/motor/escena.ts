@@ -827,7 +827,7 @@ export class Escena {
 
   /** Lo que puede subir la cámara desde donde la deja la pose. Al volver atrás, el dibujo responde en el acto. */
   private sinPasarse(sube: number): number {
-    const altura = this.porNivel[this.nivelActual()]?.pose[ALTURA_DE_LA_POSE]?.destino ?? 0;
+    const altura = this.porNivel[this.nivelActual()]?.pose.at(ALTURA_DE_LA_POSE)?.destino ?? 0;
     return limitar(sube, MAS_BAJA - altura, MAS_ALTA - altura);
   }
 

@@ -2,7 +2,7 @@ Un pool con un cerrojo delante ya lo pueden usar varios hilos a la vez. Quien qu
 
 <Codigo ejemplo="asignadores-multinucleo/un-cerrojo" archivo="cerrojo.c" region="un-cerrojo" />
 
-Para probarlo, cada hilo guarda 32 bloques y en cada paso libera uno y pide otro. No hace nada más. Con un hilo salen algo más de veinte millones de parejas de pedir y liberar por segundo. (Los tiempos de este capítulo se tomaron con el portátil ahorrando batería, a 1,4 GHz. Compáralos entre sí, porque a toda velocidad salen todos más bajos.)
+Para probarlo, cada hilo guarda 32 bloques y en cada paso libera uno y pide otro. No hace nada más. Con un hilo salen algo más de veinte millones de parejas de pedir y liberar por segundo. (Las medidas de este capítulo se tomaron con el portátil ahorrando batería, a 1,4 GHz. Compáralas entre sí, porque a toda velocidad los tiempos bajan y las parejas por segundo suben.)
 
 <Predice
   id="cuatro-en-fila"
@@ -94,7 +94,7 @@ Síguelo aquí con trozos de cuatro bloques. A la izquierda, cada hilo se queda 
 
 <Desarrolla tema="hoard" />
 
-Emery Berger, Kathryn McKinley, Robert Blumofe y Paul Wilson presentaron <Hito id="ms-2000-scalable-multicore-allocators">Hoard en el año 2000</Hito>. Reparte la memoria en superbloques, trozos de 8 KiB en los que todos los bloques miden lo mismo. Cada superbloque pertenece a un montón, y hay un montón por procesador y otro global. Un hilo pide a su montón, con el cerrojo de ese montón, que casi nadie más quiere. Si no encuentra sitio, busca un superbloque en el global, y si tampoco lo hay, lo pide al sistema <F id="04-paper-2000-berger-hoard-2000" en="§3 y §5" />.
+Emery Berger, Kathryn McKinley, Robert Blumofe y Paul Wilson presentaron <Hito id="ms-2000-scalable-multicore-allocators">Hoard en el año 2000</Hito>. Reparte la memoria en superbloques, trozos de 8 KiB en los que todos los bloques miden lo mismo. Cada superbloque pertenece a un montón, y hay un montón por procesador y otro global. (Al programarlo pusieron dos por procesador.) Un hilo pide a su montón, con el cerrojo de ese montón, que casi nadie más quiere. Si no encuentra sitio, busca un superbloque en el global, y si tampoco lo hay, lo pide al sistema <F id="04-paper-2000-berger-hoard-2000" en="§3 y §5" />.
 
 `free` devuelve el bloque a su superbloque, lo libere quien lo libere. Con eso los bloques del productor vuelven a casa, y también se evita casi toda la compartición falsa pasiva, porque los trozos de una línea ya no van a parar cada uno al montón de quien lo liberó.
 
@@ -182,7 +182,7 @@ Por eso su memoria no crece.
 
 <Desarrolla tema="jemalloc" />
 
-Jason Evans escribió jemalloc para FreeBSD y lo contó en 2006. El `malloc` que había era muy bueno con un hilo, y FreeBSD acababa de aprender a repartir bien el trabajo entre varios procesadores. Su asignador no espera a que haga falta una arena para crearla, como glibc. Tiene un número fijo, cuatro por procesador, y a cada hilo nuevo le toca la siguiente. En un equipo de 16 procesadores serían 64, y 64 hilos estarían cada uno en la suya. Lo habitual entonces era sacar la arena del identificador del hilo con una cuenta, que viene a ser como echarla a suertes. Si se echan a suertes 64 hilos entre 64 arenas, lo normal es que más de un tercio de las arenas se queden vacías y que en otras se junten dos o tres hilos <F id="04-paper-2006-evans-jemalloc-2006" en="pp. 3 y 4" />.
+Jason Evans escribió jemalloc para FreeBSD y lo contó en 2006. El `malloc` que había era muy bueno con un hilo, y FreeBSD acababa de aprender a repartir bien el trabajo entre varios procesadores. Su asignador no espera a que haga falta una arena para crearla, como glibc. Tiene un número fijo, cuatro por procesador, y a cada hilo nuevo le toca la siguiente. En un equipo de 16 procesadores serían 64, y 64 hilos estarían cada uno en la suya. Lo habitual entonces era sacar la arena del identificador del hilo con una cuenta, que viene a ser como echarla a suertes <F id="04-paper-2006-evans-jemalloc-2006" en="pp. 3 y 4" />. Haz la cuenta con 64 hilos y 64 arenas. Cada hilo deja sin tocar una arena concreta 63 veces de cada 64, y los 64 la dejan con probabilidad (63/64)<sup>64</sup>, que es 0,37. Más de un tercio se quedarían vacías, y en otras se juntarían dos o tres hilos.
 
 Dentro de una arena, los tamaños se redondean a unas clases fijas, muy juntas entre los pequeños, de 16 en 16 bytes hasta 512. Cada grupo de páginas sirve una sola clase. Qué huecos están libres se apunta en un mapa de bits al principio del grupo, aparte de los datos, y así un programa que escribe fuera de sitio tiene menos probabilidades de estropearlo <F id="04-paper-2006-evans-jemalloc-2006" en="p. 5" />.
 
@@ -460,7 +460,7 @@ En el primero, nada. Aunque `malloc` fuera gratis se ganarían 60 milisegundos d
 
 En el segundo hay que separar el tiempo de la memoria. El 25 % puede ser gente esperando en los cerrojos de las arenas, porque 2000 hilos no caben en 256 arenas y porque quien libera tiene que cerrar la del otro. Prueba uno que mande lo liberado a su dueño, como mimalloc, y uno con cachés por CPU, porque 2000 cachés por hilo son muchas. El triple de memoria puede venir de esas mismas cachés y arenas. Se comprueba enseguida bajando `MALLOC_ARENA_MAX` a 32. Si la memoria cae y el tiempo empeora, ya sabes qué estabas pagando con ella. La medida es doble, peticiones atendidas por segundo y memoria máxima, y tomada después de la primera hora.
 
-En el tercero importa que la memoria no crezca. Con tres hilos los cerrojos apenas cuentan. Lo primero es dejar de pedir memoria durante el funcionamiento, con pools de tamaño fijo reservados al arrancar. Si no se puede, glibc con una sola arena gasta menos que cualquiera de los otros en la prueba que hemos hecho, y hay que dejarlo semanas midiendo la memoria residente.
+En el tercero importa que la memoria no crezca. Con tres hilos los cerrojos apenas cuentan. Lo primero es dejar de pedir memoria durante el funcionamiento, con pools de tamaño fijo reservados al arrancar. Si no se puede, en la prueba que hemos hecho glibc es el que menos memoria ocupa, y hay que dejarlo semanas midiendo la residente.
 
 Es fácil equivocarse eligiendo el mismo asignador para los tres porque salió primero en una gráfica.
 

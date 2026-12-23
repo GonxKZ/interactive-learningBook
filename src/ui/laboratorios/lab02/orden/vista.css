@@ -406,7 +406,7 @@
     color: var(--tinta-secundaria);
   }
 
-  .ord-hoja[data-caducada] b {
+  .ord-hoja[data-caducada] > .ord-valor > b {
     font-weight: var(--peso-normal);
     text-decoration: line-through;
   }
@@ -415,7 +415,7 @@
     background: var(--papel-hundido);
   }
 
-  .ord-hoja[data-caducada] .ord-valor > * {
+  .ord-hoja[data-caducada] > .ord-valor > * {
     padding-inline: 0.1em;
     background: var(--papel-hundido);
   }
@@ -458,6 +458,11 @@
     block-size: 0.6em;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, var(--acento-suave) 0 18%, var(--acento) 22%);
+  }
+
+  /* Y no se clava hasta que la escritura ha bajado. */
+  .ord-variable:has(> .ord-antes) > .ord-cuartilla::before {
+    opacity: var(--llega);
   }
 
   .ord-valor[data-atrasada] {

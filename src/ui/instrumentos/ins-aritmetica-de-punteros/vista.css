@@ -49,7 +49,7 @@
     color: var(--papel-elevado);
   }
 
-  .aritmetica-cuenta[data-parada] > span {
+  .aritmetica .aritmetica-cuenta[data-parada] > :is(span, [data-valor]) {
     color: inherit;
   }
 
@@ -66,6 +66,7 @@
   .aritmetica-mandos {
     display: flex;
     gap: 0.75rem;
+    justify-content: space-between;
   }
 
   .aritmetica-mandos > span {
@@ -73,10 +74,10 @@
   }
 
   .aritmetica-mandos button {
-    min-inline-size: 2rem;
-    min-block-size: 1.5rem;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
     margin: 0;
-    padding: 0 0.375rem;
+    padding: 0 0.25rem;
     border: var(--trazo) solid var(--linea-firme);
     border-inline-start-width: 0;
     background: var(--papel-elevado);
@@ -104,10 +105,11 @@
     --por-fila: 8;
     --filas: var(--filas-de-ocho);
     --margen: 1.25rem;
-    --banderas: 1.125rem;
+    /* Tres renglones de 24 px, que es lo menos que se acierta con el dedo: banderas, casillas y lo de debajo. */
+    --banderas: 1.5rem;
     --casillas: 1.5rem;
     --rail: 0.625rem;
-    --letrero: 0.75rem;
+    --letrero: 0.875rem;
     --alto-de-fila: calc(var(--banderas) + var(--casillas) + var(--rail) + var(--letrero));
     /* A la derecha, sitio para la última parada de un array que acaba donde la fila. */
     --ancho-de-byte: calc((100% - var(--margen)) / var(--por-fila));
@@ -144,7 +146,7 @@
   .aritmetica-elemento {
     --baja: var(--banderas);
     inline-size: calc(var(--bytes) * var(--ancho-de-byte));
-    block-size: calc(var(--casillas) + var(--rail));
+    block-size: var(--casillas);
     line-height: var(--casillas);
     text-align: center;
   }
@@ -169,9 +171,10 @@
     content: '';
     position: absolute;
     inset-inline: 0;
-    inset-block-end: calc(var(--rail) / 2 - 1px);
+    inset-block-start: calc(var(--casillas) + var(--rail) / 2 - 1px);
     block-size: 2px;
     background: var(--tinta-secundaria);
+    pointer-events: none;
   }
 
   /* La parada de cada elemento. */
@@ -181,21 +184,22 @@
     position: absolute;
     z-index: 2;
     inset-inline-start: -0.21875rem;
-    inset-block-end: calc(var(--rail) / 2 - 0.21875rem);
+    inset-block-start: calc(var(--casillas) + var(--rail) / 2 - 0.21875rem);
     box-sizing: border-box;
     inline-size: 0.4375rem;
     block-size: 0.4375rem;
     border: 1.5px solid var(--tinta-secundaria);
     border-radius: 50%;
     background: var(--tinta-secundaria);
+    pointer-events: none;
   }
 
   /* La última baja del raíl y está hueca: se llega, y no hay nada que leer. */
   .aritmetica-final {
-    --baja: calc(var(--banderas) + var(--casillas) + var(--rail) / 2);
-    block-size: calc(var(--rail) / 2 + var(--letrero));
-    min-inline-size: 0.75rem;
-    padding-block-start: calc(var(--rail) / 2);
+    --baja: calc(var(--banderas) + var(--casillas));
+    block-size: calc(var(--rail) + var(--letrero));
+    min-inline-size: 1.5rem;
+    padding-block-start: var(--rail);
     padding-inline-start: 0.375rem;
     color: var(--tinta-secundaria);
     font-size: 0.5625rem;
@@ -205,27 +209,25 @@
   .aritmetica-final::before {
     content: '';
     position: absolute;
-    inset-block: 0 0.5rem;
+    inset-block: calc(var(--rail) / 2) 0.5rem;
     inset-inline-start: -1px;
     inline-size: 2px;
     background: var(--tinta-secundaria);
   }
 
   .aritmetica-final::after {
-    inset-block-end: 0.15625rem;
+    inset-block: auto 0.21875rem;
     background: var(--papel-elevado);
   }
 
   .aritmetica-nombre {
-    --baja: calc(var(--banderas) + var(--casillas) + var(--rail));
-    padding-inline: 0.125rem;
+    --baja: calc(var(--banderas) + var(--casillas));
+    block-size: calc(var(--rail) + var(--letrero));
+    padding: var(--rail) 0.125rem 0;
+    /* Donde acaba otro array ya hay algo escrito. */
+    margin-inline-start: calc(var(--escrito) * 1ch + min(var(--escrito), 1) * 0.75rem);
     font-size: 0.5625rem;
     line-height: var(--letrero);
-  }
-
-  /* Donde acaba otro array ya hay algo escrito. */
-  .aritmetica-nombre[data-tras-otro] {
-    margin-inline-start: 2.75rem;
   }
 
   /* — Los punteros ———————————————————————————————————————————————————————— */
@@ -233,14 +235,17 @@
   /* El mástil baja hasta su parada. */
   .aritmetica-bandera {
     z-index: 3;
+    display: grid;
+    align-content: end;
+    min-inline-size: 1.5rem;
     block-size: var(--banderas);
+    padding-block-end: 0.125rem;
     font-size: 0.625rem;
-    line-height: calc(var(--banderas) - 0.125rem);
+    line-height: 1rem;
   }
 
   .aritmetica-bandera code {
     display: block;
-    block-size: calc(var(--banderas) - 0.125rem);
     padding-inline: 0.25rem;
     background: var(--tinta);
     color: var(--papel-elevado);
@@ -253,10 +258,10 @@
   .aritmetica-bandera::before {
     content: '';
     position: absolute;
-    inset-block-start: 0;
+    inset-block-start: 0.375rem;
     inset-inline-start: 0;
     inline-size: 2px;
-    block-size: calc(var(--banderas) + var(--casillas) + var(--rail) / 2);
+    block-size: calc(var(--banderas) - 0.375rem + var(--casillas) + var(--rail) / 2);
     background: var(--tinta);
     pointer-events: none;
   }
@@ -266,7 +271,7 @@
   }
 
   .aritmetica-bandera[data-al-final]::before {
-    block-size: calc(var(--banderas) + var(--casillas) + var(--rail) + var(--letrero) / 2);
+    block-size: calc(var(--banderas) - 0.375rem + var(--casillas) + var(--rail) + var(--letrero) / 2);
   }
 
   .aritmetica-bandera[data-al-final] code {
@@ -282,14 +287,19 @@
     inline-size: calc(var(--bytes) * var(--ancho-de-byte));
     block-size: var(--rail);
     background:
-      repeating-linear-gradient(90deg, var(--papel-elevado) 0 1px, transparent 1px calc(100% / var(--bytes)))
-        bottom / 100% 0.1875rem no-repeat,
+      repeating-linear-gradient(90deg, var(--papel-elevado) 0 1px, transparent 1px calc(100% / var(--bytes))),
       var(--acento);
     color: var(--sobre-acento);
     font-size: 0.5625rem;
     line-height: var(--rail);
     text-align: center;
     pointer-events: none;
+  }
+
+  .aritmetica-salto > span {
+    display: inline-block;
+    padding-inline: 0.25rem;
+    background: var(--acento);
   }
 
   /* — Donde se para ——————————————————————————————————————————————————————— */
@@ -324,38 +334,14 @@
 
   /* — Dieciséis bytes por fila —————————————————————————————————————————————— */
 
-  @container vista (min-width: 14rem) {
+  @container vista (min-width: 28rem) {
     .aritmetica-memoria[data-por-fila='16'] {
       --por-fila: 16;
       --filas: var(--filas-anchas);
-      --banderas: 1rem;
-      --casillas: 1.25rem;
-      --rail: 0.5625rem;
-      --letrero: 0.625rem;
     }
 
     .aritmetica-memoria[data-por-fila='16'] .aritmetica-lugar[data-impar] {
       display: none;
-    }
-  }
-
-  @container vista (min-width: 28rem) {
-    .aritmetica-memoria:not([data-por-fila='16']) {
-      --banderas: 1.25rem;
-      --casillas: 1.75rem;
-      --rail: 0.75rem;
-      --letrero: 0.875rem;
-    }
-  }
-
-  /* Aquí no caben ni las comillas ni lo que mide cada uno en su nombre: lo dice la ficha. */
-  @container vista (max-width: 27.99rem) {
-    .aritmetica-memoria[data-por-fila='16'] :is(.aritmetica-final > span, .aritmetica-elemento i) {
-      display: none;
-    }
-
-    .aritmetica-memoria[data-por-fila='16'] .aritmetica-nombre[data-tras-otro] {
-      margin-inline-start: 0.5rem;
     }
   }
 }

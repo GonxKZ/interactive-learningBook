@@ -4,6 +4,7 @@ import type { Accion, Suceso } from '#dominio/instrumentos/ins-aritmetica-de-pun
 import { describir, PROGRAMA } from '#dominio/instrumentos/ins-aritmetica-de-punteros/textos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import { useALaVista } from '../comun/a-la-vista.ts';
 import { memoriaDe } from './geometria.ts';
 import type { ArrayDibujado, Bandera, Memoria, Salto, Tropiezo } from './geometria.ts';
 import { cuentasPosibles, losQueSeMueven, viajesDe } from './gestos.ts';
@@ -91,11 +92,14 @@ function Mandos({ punteros, actuar }: { readonly punteros: readonly string[] } &
 
 /* — La memoria ———————————————————————————————————————————————————————————— */
 
+const finalDe = ({ nombre, cuantos }: ArrayDibujado): string => `${nombre} + ${String(cuantos)}`;
+
 function ArrayEnSuSitio({
-  array: { id, nombre, cuantos, byte, elementos, final },
-  trasOtro,
+  array,
+  otro,
   pieza,
-}: { readonly array: ArrayDibujado; readonly trasOtro: boolean } & ConPieza) {
+}: { readonly array: ArrayDibujado; readonly otro: ArrayDibujado | undefined } & ConPieza) {
+  const { id, nombre, cuantos, byte, elementos, final } = array;
   return (
     <>
       {elementos.map((elemento) => (
@@ -111,8 +115,7 @@ function ArrayEnSuSitio({
       ))}
       <span
         className="aritmetica-en aritmetica-nombre"
-        data-tras-otro={trasOtro ? '' : undefined}
-        style={conNumeros({ '--byte': byte })}
+        style={conNumeros({ '--byte': byte, '--escrito': otro === undefined ? 0 : finalDe(otro).length })}
         {...pieza(id)}
       >
         {`${nombre}[${String(cuantos)}]`}
@@ -122,7 +125,7 @@ function ArrayEnSuSitio({
         style={conNumeros({ '--byte': final.byte })}
         {...pieza(final.id)}
       >
-        <span>{`${nombre} + ${String(cuantos)}`}</span>
+        {finalDe(array)}
       </span>
     </>
   );
@@ -190,10 +193,15 @@ const TropiezoDibujado = ({ tropiezo: { byte, calculando } }: { readonly tropiez
   </span>
 );
 
-function MemoriaDibujada({ memoria, pieza }: { readonly memoria: Memoria } & ConPieza) {
+function MemoriaDibujada({
+  memoria,
+  paso,
+  pieza,
+}: { readonly memoria: Memoria } & Pick<Props, 'paso' | 'pieza'>) {
+  const trozo = useALaVista<HTMLDivElement>('[data-salta], [data-leido], .aritmetica-tropiezo', paso);
   const { porFila, filas, filasDeOcho, arrays, ajenos, banderas, saltos, tropiezo } = memoria;
   return (
-    <div className="aritmetica-desliza banco__desliza">
+    <div ref={trozo} className="aritmetica-desliza banco__desliza">
       <div
         className="aritmetica-memoria"
         data-por-fila={porFila}
@@ -221,7 +229,7 @@ function MemoriaDibujada({ memoria, pieza }: { readonly memoria: Memoria } & Con
           <ArrayEnSuSitio
             key={array.id}
             array={array}
-            trasOtro={arrays.some(({ final }) => final.byte === array.byte)}
+            otro={arrays.find(({ final }) => final.byte === array.byte)}
             pieza={pieza}
           />
         ))}
@@ -242,7 +250,7 @@ function MemoriaDibujada({ memoria, pieza }: { readonly memoria: Memoria } & Con
   );
 }
 
-function Vista({ estado, anterior, sucesos, configuracion, pieza, actuar, medio }: Props) {
+function Vista({ estado, anterior, sucesos, configuracion, paso, pieza, actuar, medio }: Props) {
   const movibles = losQueSeMueven(configuracion);
   return (
     <div className="aritmetica">
@@ -250,7 +258,7 @@ function Vista({ estado, anterior, sucesos, configuracion, pieza, actuar, medio 
       {medio === 'pantalla' && movibles.length < 3 && (
         <Mandos punteros={movibles} actuar={estado.parada === null ? actuar : null} />
       )}
-      <MemoriaDibujada memoria={memoriaDe(estado, anterior)} pieza={pieza} />
+      <MemoriaDibujada memoria={memoriaDe(estado, anterior)} paso={paso} pieza={pieza} />
     </div>
   );
 }

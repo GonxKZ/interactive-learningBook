@@ -92,10 +92,13 @@
     font-style: italic;
   }
 
+  /* En bloque, como los ajustes: detrás de una rejilla partida, Chrome deja una página en blanco. */
   .banco-apuesta {
-    display: grid;
-    gap: var(--e2);
     max-inline-size: 38rem;
+  }
+
+  .banco-apuesta > * + * {
+    margin-block-start: var(--e2);
   }
 
   .banco-apuesta__opciones {

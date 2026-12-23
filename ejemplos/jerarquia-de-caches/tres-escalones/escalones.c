@@ -1,9 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/mman.h>
 #include <time.h>
+#include <unistd.h>
 
-enum { TANDAS = 400, PASOS = 20'000, DATOS = 16, BYTES = 4 << 20 };
+enum { TANDAS = 400, PASOS = 20'000, DATOS = 16, BYTES = 2 << 20 };
 
 static void *volatile ultimo;
 
@@ -34,9 +36,15 @@ static double nanosegundos_por_paso(void **aqui) {
 
 int main(void) {
     /* En una página de 2 MiB, los 21 bits de abajo de una dirección son también los de la memoria. */
-    char *memoria = aligned_alloc(1 << 21, BYTES);
+    char *memoria = aligned_alloc(BYTES, BYTES);
     if (memoria == NULL || madvise(memoria, BYTES, MADV_HUGEPAGE) != 0) return 1;
-    for (int i = 0; i < BYTES; i += 4096) memoria[i] = 0;
+    memset(memoria, 0, BYTES);
+    /* Si Linux no tenía ninguna libre, la ha dado en trozos. Se le pide que la junte, y si no puede, no se mide. */
+    int intentos = 0;
+    while (madvise(memoria, BYTES, MADV_COLLAPSE) != 0) {
+        if (++intentos == 200) return 1;
+        usleep(50'000);
+    }
 
     static const int separaciones[] = {4096 + 64, 4096, 131'072};
     double regla = nanosegundos_por_paso(enlazar(memoria, separaciones[0])) / 4;

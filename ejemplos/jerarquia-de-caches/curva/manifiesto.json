@@ -13,7 +13,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^al-azar-2MiB 262144( \\d+\\.\\d\\d){7}$"
+          "patron": "^al-azar 262144( \\d+\\.\\d\\d){7}$"
         }
       },
       "limites": {
@@ -43,8 +43,7 @@
     "amenazas": [
       "La máquina ahorraba energía y sus núcleos no pasaban de 1,4 GHz, así que un ciclo dura 0,72 ns. A 4 GHz, los escalones de la L1 y de la L2 bajan casi a la tercera parte.",
       "Otros programas usaban los demás núcleos y la L3, que es de todos. Por eso no se ve el escalón de la L3 y la subida empieza al salir de la L2.",
-      "Cada medida es la más rápida de veinte tandas de 50 000 saltos. En las listas grandes, una tanda recorre solo un trozo.",
-      "En la serie de páginas de 2 MiB el programa las pide, y Linux puede dárselas solo en parte."
+      "Cada medida es la más rápida de veinte tandas de 50 000 saltos. En las listas grandes, una tanda recorre solo un trozo."
     ]
   }
 }

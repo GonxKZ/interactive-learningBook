@@ -1,20 +1,27 @@
 {
   "id": "jerarquia-de-caches/tres-escalones",
-  "huella": "cd0733a37622c92e9f277e483f2b8cb769354cd25aa84ba089d2990268674a68",
+  "huella": "6c03b33abb5878cfdfbb04fb50605f973f7cdcb2ba40259be7fd715fd9f82a3c",
   "huellas": {
     "manifiesto": "d73010d69fc06a880343611ef81f375fbb130eb8aca80bda5da904d84671bbdc",
     "archivos": [
       {
         "nombre": "escalones.c",
-        "huella": "60d0d76805d28ca7437d8336f8ac423577026c92ceb38362689250b944f4a429"
+        "huella": "233186e13afa57c36816c0d7539dd161a9183260504f4e33923cbf7234df1307"
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:06:51.416Z",
+  "ejecutado": "2026-12-23T16:15:11.438Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 83.16
   },
   "pasos": [
     {
@@ -22,7 +29,7 @@
       "orden": "gcc -Wall -Wextra -O2 escalones.c -o escalones && ./escalones",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "cada   4160 bytes    2.9 ns    4 ciclos\ncada   4096 bytes   12.5 ns   17 ciclos\ncada 131072 bytes   32.3 ns   45 ciclos\n",
+      "salida": "cada   4160 bytes    2.9 ns    4 ciclos\ncada   4096 bytes   12.4 ns   17 ciclos\ncada 131072 bytes   32.8 ns   45 ciclos\n",
       "errores": ""
     }
   ]

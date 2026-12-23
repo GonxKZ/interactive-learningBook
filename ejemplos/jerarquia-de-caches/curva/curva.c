@@ -47,27 +47,23 @@ static double nanosegundos_por_salto(struct nodo *nodos, size_t cuantos) {
 // endregion
 
 int main(void) {
-    static const struct { const char *nombre; bool barajar; int paginas; } series[] = {
-        {"en-orden", false, MADV_NOHUGEPAGE},
-        {"al-azar", true, MADV_NOHUGEPAGE},
-        {"al-azar-2MiB", true, MADV_HUGEPAGE},
-    };
-    static double medida[3][64][PASADAS];
+    static const char *const series[] = {"en-orden", "al-azar"};
+    static double medida[2][64][PASADAS];
     for (int pasada = 0; pasada < PASADAS; pasada++)
-        for (int s = 0; s < 3; s++) {
+        for (int s = 0; s < 2; s++) {
             struct nodo *nodos = aligned_alloc(1 << 21, MAYOR);
-            if (nodos == NULL || madvise(nodos, MAYOR, series[s].paginas) != 0) return 1;
+            if (nodos == NULL || madvise(nodos, MAYOR, MADV_NOHUGEPAGE) != 0) return 1;
             int k = 0;
             for (size_t bytes = MENOR; bytes <= MAYOR; bytes = bytes & (bytes - 1) ? bytes / 3 * 4 : bytes / 2 * 3) {
-                enlazar(nodos, bytes / sizeof *nodos, series[s].barajar);
+                enlazar(nodos, bytes / sizeof *nodos, s == 1);
                 medida[s][k++][pasada] = nanosegundos_por_salto(nodos, bytes / sizeof *nodos);
             }
             free(nodos);
         }
-    for (int s = 0; s < 3; s++) {
+    for (int s = 0; s < 2; s++) {
         int k = 0;
         for (size_t bytes = MENOR; bytes <= MAYOR; bytes = bytes & (bytes - 1) ? bytes / 3 * 4 : bytes / 2 * 3) {
-            printf("%s %zu", series[s].nombre, bytes / 1024);
+            printf("%s %zu", series[s], bytes / 1024);
             for (int pasada = 0; pasada < PASADAS; pasada++) printf(" %.2f", medida[s][k][pasada]);
             puts("");
             k++;

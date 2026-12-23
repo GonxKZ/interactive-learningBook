@@ -426,7 +426,7 @@ El último bloque es la cuenta con mil naves de cuatro cañones. Con la pareja, 
 
 <Desarrolla tema="arquetipos-o-dispersos" />
 
-Las tablas recorren mejor y los almacenes cambian mejor. Con el reloj se puede decir a partir de cuántos cambios por fotograma compensa una cosa u otra. Aquí se mueven tres de cada diez y la consulta se hace una vez:
+Nuestras tablas recorren mejor y nuestros almacenes cambian mejor. Con el reloj se puede decir a partir de cuántos cambios por fotograma compensa una cosa u otra. Aquí se mueven tres de cada diez y la consulta se hace una vez:
 
 <Salida ejemplo="ecs/reloj" paso="cruce" />
 
@@ -468,7 +468,7 @@ Hay dos filas que se mueven, y no siempre miden lo mismo.
 
 </Ejercicio>
 
-<Ejercicio id="donde-ganan-las-tablas" titulo="El cambio en el que ganan las tablas" tipo="instrumento">
+<Ejercicio id="donde-ganan-las-tablas" titulo="Un cambio en el que ganan las tablas" tipo="instrumento">
 
 <Laboratorio id="lab10" escena="componentes/libre" />
 
@@ -480,15 +480,15 @@ Hay un grupo con la posición y la velocidad.
 
 <Pista>
 
-Salir del grupo intercambia dos datos en cada uno de sus almacenes. ¿Qué se ahorra una tabla en la que solo hay una fila?
+Hay más de uno. Salir del grupo intercambia dos datos en cada uno de sus almacenes. ¿Qué se ahorra una tabla cuando la fila que se va es la última? ¿Y si lo que se quita mide más que lo que se queda?
 
 </Pista>
 
 <Solucion>
 
-1. Al empezar, la entidad 3 es la única que tiene posición, velocidad y dibujo y nada más. Si se le quita la velocidad, las tablas copian 24 bytes, los de su posición y su dibujo, y no hay hueco que tapar. Los almacenes copian 32. Para sacarla del grupo se cambian dos posiciones de sitio, que son 16 bytes, y dos velocidades, que son otros 16.
+1. Al empezar hay tres. Dos son de la entidad 3, la única que tiene posición, velocidad y dibujo y nada más. Si se le quita la velocidad, las tablas copian 24 bytes, los de su posición y su dibujo, y no hay hueco que tapar. Los almacenes copian 32, porque para sacarla del grupo se cambian dos posiciones de sitio, que son 16 bytes, y dos velocidades, que son otros 16. Quitarle la posición también la saca del grupo, y son 24 contra 40. En el tercero el grupo no pinta nada. A la 14 se le quita el dibujo y se queda solo con la posición, que son 8 bytes. Es la última de su tabla y no deja hueco. En el almacén de los dibujos sí lo deja, y lo tapa otro dibujo, de 16.
 2. El veneno no está en el grupo. Quitarlo copia 4 bytes como mucho y ponerlo no copia ninguno, y no hay ninguna fila que mida menos que eso.
-3. Que el grupo fuera de componentes que se ponen y se quitan todo el rato. Con el veneno dentro del grupo, cada cambio mueve también la posición. Los grupos se hacen con lo que se recorre mucho y cambia poco.
+3. Que el grupo fuera de componentes que se ponen y se quitan todo el rato. Con el veneno dentro del grupo, cada cambio mueve también la posición. Los grupos se hacen con lo que se recorre mucho y cambia poco. Lo de la 14 es más raro. Hace falta un componente que mida más que todos los demás juntos y que la entidad sea la última de su tabla, porque si no lo es, la fila que tapa el hueco también lo lleva.
 
 </Solucion>
 

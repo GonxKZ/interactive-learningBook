@@ -2,9 +2,12 @@
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
 import lamina from '../contenido/laminas/lam-arquetipos-y-dispersos/lamina.ts';
-import { medidas } from '#dominio/laboratorios/lab10/componentes/componentes.ts';
+import { COMPONENTES, medidas } from '#dominio/laboratorios/lab10/componentes/componentes.ts';
 import type { Componente } from '#dominio/laboratorios/lab10/componentes/componentes.ts';
 import { dispersosVacios, poner } from '#dominio/laboratorios/lab10/componentes/dispersos.ts';
+import { escenas } from '#dominio/laboratorios/lab10/componentes/escenas.ts';
+import { iniciar } from '#dominio/laboratorios/lab10/componentes/estado.ts';
+import { motor } from '#dominio/laboratorios/lab10/componentes/motor.ts';
 import { mudar, sinTablas } from '#dominio/laboratorios/lab10/componentes/tablas.ts';
 
 const salida = async (ejemplo: string): Promise<string> =>
@@ -103,4 +106,28 @@ it('con más entidades hacen falta más cambios para que ganen los almacenes', a
     expect(recorreTablas).toBeLessThan(recorreAlmacenes);
     expect(cambiaAlmacenes).toBeLessThan(cambiaTablas);
   }
+});
+
+it('al empezar «Tus entidades», las tablas copian menos en tres cambios', async () => {
+  const libre = escenas.find(({ id }) => id === 'libre');
+  if (libre === undefined) throw new Error('No está la escena');
+  const estado = iniciar(libre.configuracion);
+  const ganan = estado.entidades.lista.flatMap(({ indice }) =>
+    (['poner', 'quitar'] as const).flatMap((tipo) =>
+      COMPONENTES.flatMap((componente) => {
+        const { gasto } = motor.reducir(estado, { tipo, indice, componente }).estado;
+        const tablas = gasto.tablas.bytes - estado.gasto.tablas.bytes;
+        const almacenes = gasto.dispersos.bytes - estado.gasto.dispersos.bytes;
+        return tablas < almacenes ? [`${tipo} ${componente} ${indice}: ${tablas} y ${almacenes}`] : [];
+      }),
+    ),
+  );
+  expect(ganan).toEqual([
+    'quitar posicion 3: 24 y 40',
+    'quitar velocidad 3: 24 y 32',
+    'quitar dibujo 14: 8 y 16',
+  ]);
+  const texto = await capitulo();
+  expect(texto).toContain('son 24 contra 40');
+  expect(texto).toContain('las tablas copian 24 bytes');
 });

@@ -1,8 +1,8 @@
 {
   "id": "colas-y-contrapresion/anillo",
-  "huella": "a6510d6679457e097fd488efeb0ea332764f17d58940121384f14d47535f0fc0",
+  "huella": "d62ced888f9d40b622dbb8da6cc56eee78e754a0c935c765439861984eca466b",
   "huellas": {
-    "manifiesto": "3b6e5c5bfd41e357250f7032014b3b373ffa9bac429492743e7946b088ab0680",
+    "manifiesto": "67b6ece2507481a21ad0234dc9632e3284e504cf40c1e890323824c7e570a338",
     "archivos": [
       {
         "nombre": "anillo.hpp",
@@ -18,11 +18,15 @@
       },
       {
         "nombre": "rombo.cpp",
-        "huella": "11927d2fa6d83179a663cf3fdcb2c36ba58648ce65d4cbdc21397e3e6efa8fe5"
+        "huella": "ebd686384a4165ab6942764bdadcfa94b0a0c1c3981244cf537564bf92f7a8ec"
+      },
+      {
+        "nombre": "tandas.cpp",
+        "huella": "7dab4f420fd2b91e876da00a5b8ac5fef7ccbdcff7fa535b24cddc1df9932acb"
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:35:11.931Z",
+  "ejecutado": "2026-12-23T07:51:37.503Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -50,7 +54,15 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread rombo.cpp -o rombo && ./rombo",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "200000 órdenes, con un total de 9900000\naplicadas antes de estar en el diario y en la copia: 0\nmemoria del anillo: 262144 bytes para 1024 órdenes\n",
+      "salida": "200000 órdenes, con un total de 9900000\naplicadas antes de estar en el diario y en la copia: 0\nmemoria del anillo: 196608 bytes para 1024 órdenes\n",
+      "errores": ""
+    },
+    {
+      "id": "tandas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread tandas.cpp -o tandas && ./tandas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de    1 en    1: 200000 avisos, y llegan todas\nde   10 en   10:  20000 avisos, y llegan todas\nde 1000 en 1000:    200 avisos, y llegan todas\n",
       "errores": ""
     }
   ]

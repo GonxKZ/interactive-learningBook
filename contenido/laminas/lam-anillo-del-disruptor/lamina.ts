@@ -2,7 +2,7 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const th = (lugar: string) => ({ recurso: '16_gui_2011_thompson_lmax_disruptor_whitepaper', lugar });
 
-const LINEA = 'línea de caché de 64 bytes';
+const SECUENCIAS = 'bytes de las cuatro secuencias, una línea para cada una';
 
 /** El anillo es el del ejemplo `anillo`, con ocho entradas para que se vean todas. */
 const lamina: Lamina = {
@@ -47,7 +47,7 @@ const lamina: Lamina = {
       queEs: 'El número de la última entrada publicada. Solo lo escribe quien produce.',
       porQue: 'Al subirlo se avisa de que la entrada ya está completa.',
       sinElla: 'Quien consume podría leer una entrada a medio escribir.',
-      ocupa: { regla: LINEA, desde: 0, hasta: 63 },
+      ocupa: { regla: SECUENCIAS, desde: 0, hasta: 63 },
       cita: th('«Sequencing»'),
     },
     {
@@ -67,7 +67,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Hasta qué entrada ha apuntado en el disco. Solo la escribe el hilo del diario.',
       porQue: 'Cada etapa dice por dónde va con un número suyo, sin quitar nada del anillo.',
-      ocupa: { regla: LINEA, desde: 0, hasta: 63 },
+      ocupa: { regla: SECUENCIAS, desde: 64, hasta: 127 },
       cita: th('«Sequencing»'),
     },
     {
@@ -77,7 +77,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Hasta qué entrada ha mandado a la otra máquina. Solo la escribe su hilo.',
       porQue: 'Va a la vez que el diario y puede ir por delante o por detrás de él.',
-      ocupa: { regla: LINEA, desde: 0, hasta: 63 },
+      ocupa: { regla: SECUENCIAS, desde: 128, hasta: 191 },
       cita: th('«Dependency Graphs»'),
     },
     {
@@ -87,7 +87,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Hasta qué entrada ha aplicado. Solo la escribe su hilo.',
       porQue: 'Es la última etapa. Lo que ella ha pasado ya no le hace falta a nadie.',
-      ocupa: { regla: LINEA, desde: 0, hasta: 63 },
+      ocupa: { regla: SECUENCIAS, desde: 192, hasta: 255 },
       cita: th('«Dependency Graphs»'),
     },
   ],

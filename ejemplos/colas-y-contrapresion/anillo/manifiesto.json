@@ -1,11 +1,58 @@
 {
   "id": "colas-y-contrapresion/anillo",
   "titulo": "El anillo del Disruptor",
-  "archivos": ["anillo.hpp", "sitios.cpp", "lotes.cpp", "rombo.cpp"],
+  "archivos": [
+    "anillo.hpp",
+    "sitios.cpp",
+    "lotes.cpp",
+    "rombo.cpp",
+    "tandas.cpp"
+  ],
   "pasos": [
-    { "id": "sitios", "titulo": "Dónde cae cada número", "orden": "g++ -std=c++23 -O2 -Wall -Wextra sitios.cpp -o sitios && ./sitios", "espera": { "clase": "exito", "salida": { "contiene": "la 100 va al 4" } } },
-    { "id": "lotes", "titulo": "Ponerse al día", "orden": "g++ -std=c++23 -O2 -Wall -Wextra lotes.cpp -o lotes && ./lotes", "espera": { "clase": "exito", "salida": { "contiene": "1024" } } },
-    { "id": "rombo", "titulo": "Tres etapas y un anillo", "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread rombo.cpp -o rombo && ./rombo", "espera": { "clase": "exito", "salida": { "contiene": "en la copia: 0" } } }
+    {
+      "id": "sitios",
+      "titulo": "Dónde cae cada número",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la 100 va al 4"
+        }
+      }
+    },
+    {
+      "id": "lotes",
+      "titulo": "Ponerse al día",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra lotes.cpp -o lotes && ./lotes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1024"
+        }
+      }
+    },
+    {
+      "id": "rombo",
+      "titulo": "Tres etapas y un anillo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread rombo.cpp -o rombo && ./rombo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en la copia: 0"
+        }
+      }
+    },
+    {
+      "id": "tandas",
+      "titulo": "Avisar una vez por tanda",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread tandas.cpp -o tandas && ./tandas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "200 avisos, y llegan todas"
+        }
+      }
+    }
   ],
   "determinista": true
 }

@@ -3,7 +3,8 @@
 
 // region: orden
 struct Orden {
-    alignas(64) long numero, importe;    // lo escribe quien produce
+    alignas(64) long numero;             // los dos primeros, quien produce
+    long importe;
     alignas(64) long apuntada_en = -1;   // lo escribe el diario
     alignas(64) long copiada_en = -1;    // lo escribe la copia
 };

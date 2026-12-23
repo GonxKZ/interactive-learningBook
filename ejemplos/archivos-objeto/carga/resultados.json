@@ -1,0 +1,38 @@
+{
+  "id": "archivos-objeto/carga",
+  "huella": "2f8d396c626d573a2d375858882655c646b7cd7079c5b88745b764eb67fe31f6",
+  "huellas": {
+    "manifiesto": "13fb1cc39031fac417cdb1cf74f065178da1c8f79b2d2f9a87e038cbd3d47b9a",
+    "archivos": [
+      {
+        "nombre": "carga.c",
+        "huella": "74852a74cbdf9d1b64fc36f119ef4acfac7a28f66bef2b3f0cb18d19e765e57b"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:30:23.953Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "clang -std=c23 -O2 -c fisica.c\ngcc -std=c23 -Wall -Wextra carga.c -lm -o carga && ./carga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x=0.2500 y=0.3875 rapidez=2.6462\npaso 2: x=0.5000 y=0.0000 rapidez=4.5220\npaso 3: x=0.7500 y=0.4900 rapidez=2.2004\npasos dados: 3\n",
+      "errores": ""
+    }
+  ]
+}

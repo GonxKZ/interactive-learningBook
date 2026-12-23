@@ -1,0 +1,635 @@
+`fisica.o` ocupa 1600 bytes. Dentro está `avanza` traducida hasta la última instrucción, con los bytes que leerá el procesador. Le damos permiso de ejecución y lo lanzamos.
+
+<Salida ejemplo="archivos-objeto/particulas" paso="no-se-ejecuta" />
+
+Quien se niega es Linux, al leer el principio del archivo. Tiene motivos. Hay cuatro instrucciones a las que les falta un número, una de ellas salta a una función que está en otro sitio, y nadie ha dicho por cuál hay que empezar.
+
+Con abrirlo se ve todo lo que le falta, byte a byte. Cuando lo sepamos se lo daremos nosotros, sin enlazador, y `avanza` funcionará.
+
+## Un programa a medias
+
+<Desarrolla tema="un-programa-a-medias" />
+
+Lo que sale de compilar una <T id="unidad-de-traduccion">unidad de traducción</T> es un <Define id="archivo-objeto">archivo objeto</Define>. Lleva cinco cosas, el código, los datos, los nombres que define, los nombres que usa y no tiene, y una lista de huecos con lo que hay que escribir en cada uno.
+
+En <C id="antes-de-los-lenguajes" /> viste nacer esa lista. Cuando los programas se empezaron a juntar por trozos, alguien tuvo que apuntar qué celdas dependían del lugar en que acabara cada uno. Aquí es lo mismo. El compilador ha traducido `fisica.c` sin saber dónde quedará `avanza`, y tampoco dónde estarán `pasos_dados` o `hypotf`. Donde necesitaba una de esas direcciones ha puesto ceros y ha dejado una nota.
+
+De la palabra *objeto* no hay que fiarse. Viene de *código objeto*, el que sale del compilador, y no tiene que ver con los <T id="objeto">objetos</T> de C ni con los de otros lenguajes.
+
+<Lamina id="lam-dentro-de-un-objeto" />
+
+Quien termina el trabajo es el <T id="enlazador" adelanto="el programa que junta los objetos, les da direcciones y rellena los huecos">enlazador</T>, y tiene su propio capítulo. Todo lo que él necesita saber está en el objeto, así que leyendo el objeto se entiende casi todo lo que hará.
+
+## La cabecera avisa de que falta algo
+
+<Desarrolla tema="cabecera-elf" />
+
+El archivo empieza por los mismos 64 bytes que abriste en <C id="del-archivo-al-proceso" />, la cabecera de un ELF. Es el mismo formato para el objeto, para el ejecutable y para una biblioteca. Se distinguen por un número.
+
+<Salida ejemplo="archivos-objeto/particulas" paso="comparados" />
+
+`REL` es un 1 en los bytes 16 y 17, y quiere decir *relocatable*, que todavía se puede poner en cualquier sitio. El ejecutable de las partículas lleva un 3, `DYN`. Un 2, `EXEC`, es un ejecutable que solo vale para una dirección, y un 4, `CORE`, la memoria de un proceso que ha muerto <F id="06-1998-elf64-object-file-format-v1-5" en="tabla 6, p. 5" />.
+
+Linux solo ejecuta los que llevan un 2 o un 3. Lo comprobamos con el ejecutable, que funciona, cambiando ese byte y ninguno más.
+
+<Salida ejemplo="archivos-objeto/particulas" paso="tipo" />
+
+Al objeto le faltan más cosas. El punto de entrada vale 0 y no hay segmentos, que son los que dicen qué bytes hay que llevar a la memoria. A cambio tiene secciones, y para un objeto son obligatorias. En un ejecutable se pueden borrar <F id="06-1998-elf64-object-file-format-v1-5" en="§1, p. 1" />.
+
+El resto de la cabecera es igual en los dos archivos, 64 bits, el byte pequeño delante y x86-64. Conviene mirar ese último campo cuando un enlace falla después de haber compilado para otra máquina. La especificación de ELF-64, que escribieron HP e Intel en 1998, no cuenta nada de ningún procesador en particular. Cómo se numeran las relocalizaciones o qué secciones añade cada uno se deja a un documento aparte <F id="06-1998-elf64-object-file-format-v1-5" en="p. 1" />. El de x86-64 es un suplemento de la ABI de System V, que se sigue corrigiendo. La versión que citamos es de marzo de 2025.
+
+## En qué se va el espacio
+
+<Desarrolla tema="secciones" />
+
+Detrás de la cabecera van las <T id="seccion">secciones</T>, una detrás de otra, y al final una tabla que dice dónde empieza cada una.
+
+<Salida ejemplo="archivos-objeto/particulas" paso="secciones" />
+
+`Off` es la posición en el archivo y `Size`, el tamaño, los dos en hexadecimal. De las doce entradas, la 0 está vacía a propósito, para que ese número pueda significar «ninguna» <F id="06-1998-elf64-object-file-format-v1-5" en="§4, p. 6" />. Estas son las otras.
+
+<Comparativa titulo="Las secciones de `fisica.o`">
+
+| Sección | Bytes | Qué guarda |
+|---|---|---|
+| `.text` | <Epi c="observacion">127</Epi> | Las instrucciones de `avanza` y `rapidez` |
+| `.rodata.cst4` | <Epi c="observacion">8</Epi> | Dos constantes de 4 bytes, −9,8 y −0,9 |
+| `.bss` | <Epi c="observacion">4, y 0 en el archivo</Epi> | El sitio de `pasos_dados` |
+| `.symtab` | <Epi c="observacion">216</Epi> | La tabla de símbolos |
+| `.strtab` | <Epi c="observacion">161</Epi> | Los nombres, escritos letra a letra |
+| `.rela.text` | <Epi c="observacion">96</Epi> | Las notas de los huecos de `.text` |
+| `.eh_frame` | <Epi c="observacion">64</Epi> | Cómo deshacer el marco de llamada de cada función, para las excepciones y los depuradores <F id="system-v-2025-amd64-psabi" en="§4.2.4" /> |
+| `.rela.eh_frame` | <Epi c="observacion">48</Epi> | Las notas de los huecos de la anterior |
+| `.comment` | <Epi c="observacion">40</Epi> | Qué compilador lo ha hecho |
+| `.note.GNU-stack` | <Epi c="observacion">0</Epi> | Con existir basta. Dice que este código no necesita ejecutar nada en la pila <F id="06-2026-gnu-ld-linker-manual" en="§2.1, «--warn-execstack»" /> |
+| `.llvm_addrsig` | <Epi c="observacion">0</Epi> | Es cosa de LLVM, y aquí está vacía |
+
+</Comparativa>
+
+Suma y verás que faltan bytes. La cabecera son 64, la tabla de secciones otros 768 y el resto es relleno. De los 1600, solo 127 son código. El objeto dedica casi todo su espacio a contar cómo está hecho.
+
+`.bss` empieza en `c8`, igual que `.comment`, que va detrás. No ha gastado ni un byte, porque el tipo `NOBITS` significa que solo se apunta cuánta memoria hará falta <F id="06-1998-elf64-object-file-format-v1-5" en="tabla 8, p. 7" />.
+
+La columna `Flg` lleva los permisos. `A` es que la sección acaba en la memoria del programa, `X` que se ejecuta y `W` que se escribe. `.symtab` y `.strtab` no tienen ninguna letra, así que se quedan en el archivo. La `M` de las constantes permite al enlazador juntar las que sean iguales. Si otro objeto trae también un −9,8, basta con guardarlo una vez.
+
+## Dónde están los nombres
+
+<Desarrolla tema="tabla-de-simbolos-elf" />
+
+A cada nombre del objeto le corresponde una entrada en `.symtab`, y a esa entrada se la llama <Define id="simbolo">símbolo</Define>. `readelf` las enseña con todos sus campos.
+
+<Salida ejemplo="archivos-objeto/particulas" paso="simbolos" />
+
+`Ndx` es el número de la sección donde está, la 2 para el código y la 5 para `.bss`. `Value` es la distancia desde el principio de esa sección. `rapidez` empieza en el byte `70` de `.text` y mide 15 bytes, y `avanza` está en el 0. `hypotf` tiene `UND` en vez de un número, y por eso el resto de su fila no dice nada.
+
+`.LCPI0_0` y `.LCPI0_1` son las dos constantes, que no tenían nombre en tu código y a las que Clang ha puesto uno. `FILE` y `SECTION` los usan las herramientas. Los otros cuatro son los que has escrito tú.
+
+En el archivo, cada entrada son 24 bytes. Estos son los de `avanza`. Toca los que quieras.
+
+<Diseccion id="dis-entrada-de-un-simbolo" />
+
+El nombre no está en la entrada, porque los nombres miden lo que miden y las entradas tienen que ser iguales. Lo que hay es una posición dentro de `.strtab`, donde están todos seguidos y separados por un byte a cero. El sistema da pie a un ahorro. `.text` no aparece escrito en `.strtab`. Aparece `.rela.text`, y la entrada de `.text` señala a la mitad de esa palabra.
+
+Con esto ya se puede escribir un `nm`. La cabecera `<elf.h>` trae cada tabla convertida en una `struct`, y basta con poner un puntero en el byte adecuado.
+
+<Codigo ejemplo="archivos-objeto/lee" archivo="lee.c" region="secciones" llamadas={['Elf64_Ehdr', 'Elf64_Shdr', 'SHT_SYMTAB']}>
+  1. `objeto` es el archivo entero, leído de una vez. Al principio está la cabecera.
+  2. La cabecera dice en qué byte empieza la tabla de secciones.
+  3. Se busca la sección que lleva los símbolos por su tipo, sin mirar cómo se llama.
+</Codigo>
+
+<Codigo ejemplo="archivos-objeto/lee" archivo="lee.c" region="simbolos" llamadas={['Elf64_Sym', 'char *nombres', 'size_t n = 1']}>
+  1. El mismo truco, ahora con las entradas de 24 bytes.
+  2. `sh_link` es el número de la sección que tiene los nombres de esta tabla.
+  3. Se empieza por el símbolo 1, porque el 0 también está vacío a propósito.
+</Codigo>
+
+<Salida ejemplo="archivos-objeto/lee" paso="leer" />
+
+El 65521 de la primera línea es `fff1` en hexadecimal, un número reservado que quiere decir que el símbolo no pertenece a ninguna sección. `readelf` lo escribe `ABS`.
+
+En <C id="analisis-semantico" /> había otra <T id="tabla-de-simbolos">tabla de símbolos</T>, y no hay que confundirlas. Aquella existe mientras el compilador trabaja. Guarda el tipo de cada nombre, también el de las variables locales, y se tira al acabar. Esta se escribe en el archivo para otro programa. Solo tiene lo que hace falta para encontrar un nombre desde fuera, y de `avanza` no dice qué recibe ni qué devuelve.
+
+## Qué nombres llegan y cuáles no
+
+<Desarrolla tema="definidos-e-indefinidos" />
+
+Este archivo tiene nombres de muchas clases.
+
+<Codigo ejemplo="archivos-objeto/nombres" archivo="nombres.c" llamadas={['int nadie', 'static int veces', 'static int doble', 'visibility', 'static int llamadas']}>
+  1. Una función de otro archivo que aquí nadie llama.
+  2. Una variable con <T id="enlace">enlace interno</T>. No se ve desde fuera.
+  3. Una función que tampoco se ve desde fuera, y que se usa una vez.
+  4. `visibility("hidden")` es una petición para ELF. La función se puede usar en todo el programa o la biblioteca que se esté construyendo, y no sale de ahí.
+  5. Esta variable está dentro de una función y vive todo el programa.
+</Codigo>
+
+<Predice id="que-queda" pregunta="Lo compilamos con `-O2`. ¿Cuál de estos cuatro nombres tiene una entrada en la tabla de símbolos?">
+  <Opcion>`nadie`</Opcion>
+  <Opcion>`doble`</Opcion>
+  <Opcion correcta>`llamadas`</Opcion>
+  <Opcion>`n`, el parámetro de `suma`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="archivos-objeto/nombres" paso="optimizado" />
+
+`llamadas` es `llamadas.0`. GCC le pone un número detrás, porque otra función podría tener su propia `llamadas`.
+
+  </Respuesta>
+</Predice>
+
+Declarar algo no deja rastro en el objeto. `falta` y `nadie` están declaradas igual, y solo la que se usa le hace falta a alguien. Los parámetros viven en registros o en la pila, así que tampoco tienen un sitio que apuntar. `llamadas` sí, porque una variable `static` ocupa siempre la misma memoria. Con `doble` hay que saber qué ha hecho el optimizador. Copió su cuenta dentro de `suma`, comprobó que nadie más podía llamarla y la quitó. Sin optimizar, sigue ahí.
+
+<Salida ejemplo="archivos-objeto/nombres" paso="sin-optimizar" />
+
+La letra de `nm` dice en qué sección está el nombre. `T` es código, `D`, datos con valor, `B`, datos que empiezan a cero, y `U`, que no está. Las minúsculas son nombres locales <F id="06-2026-gnu-binutils-manual" en="§3" />. Dos objetos pueden tener cada uno su `t doble` y el enlazador no las mezcla. Dos `T suma` en el mismo programa son un error.
+
+Hay una cosa que `nm` no enseña. Para verla hace falta `readelf`.
+
+<Salida ejemplo="archivos-objeto/nombres" paso="visibilidad" />
+
+`Bind`, la *ligadura* del símbolo, es `LOCAL` o `GLOBAL`, y es la forma que tiene ELF de guardar el enlace de C. `Vis` es otra cosa. `interna` es global, y cualquier objeto del programa la puede usar, pero `HIDDEN` hace que no salga de él <F id="03-especificacion-2025-man-man5_elf" en="«STV_HIDDEN»" />. En C no hay manera de decir eso. Sirve sobre todo en las bibliotecas, y en <C id="enlazador" /> verás cuánto trabajo ahorra.
+
+## Una nota por cada hueco
+
+<Desarrolla tema="relocalizaciones" />
+
+Faltan los apuntes. Cada uno es una <Define id="relocalizacion">relocalización</Define>, y los del código de `fisica.o` están en `.rela.text`.
+
+<Salida ejemplo="archivos-objeto/particulas" paso="notas" />
+
+La última dice que en el byte `7b` de `.text` hay un hueco, que tiene que ver con `hypotf`, que es de la clase `R_X86_64_PLT32` y que al calcularlo hay que restar 4. También son 24 bytes.
+
+<Diseccion id="dis-nota-de-relocalizacion" />
+
+La clase dice qué cuenta hay que hacer y cuántos bytes ocupa el resultado. En x86-64 hay unas cincuenta, y las que ves a diario son pocas. S es la dirección del símbolo, A el sumando de la nota y P la dirección del hueco.
+
+<Comparativa titulo="Cuatro clases de relocalización en x86-64">
+
+| Clase | Qué se escribe | Cuándo aparece |
+|---|---|---|
+| `R_X86_64_PC32` | S + A − P, en 4 bytes <F id="system-v-2025-amd64-psabi" en="tabla 4.9, p. 74" /> | Una instrucción que usa un dato de este mismo objeto o de este programa |
+| `R_X86_64_PLT32` | L + A − P, en 4 bytes <F id="system-v-2025-amd64-psabi" en="tabla 4.9, p. 74" /> | Una llamada o un salto a una función que puede estar en una biblioteca |
+| `R_X86_64_64` | S + A, en 8 bytes <F id="system-v-2025-amd64-psabi" en="tabla 4.9, p. 74" /> | Un puntero global que empieza apuntando a algo, como `int *quien = &contador;` |
+| `R_X86_64_REX_GOTPCRELX` | G + GOT + A − P, en 4 bytes <F id="system-v-2025-amd64-psabi" en="tabla 4.9, p. 74" /> | Una variable global que quizá esté en una biblioteca |
+
+</Comparativa>
+
+La primera es una resta, y por eso el resultado no cambia si el programa entero se mueve. En la última, G y GOT llevan a una casilla de la <T id="got" adelanto="la tabla con las direcciones de lo que está en otros archivos">GOT</T>, que es cosa de <C id="enlazador" />.
+
+<Ecuacion id="ec-relocalizacion" />
+
+L es la dirección de una parada que añade el enlazador cuando la función está en una biblioteca. Forma parte de la <T id="plt" adelanto="la lista de paradas del ejecutable, una por cada función que está en una biblioteca">PLT</T>. Si la función acaba en el propio ejecutable, la parada sobra y se escribe la distancia hasta ella. Es lo que pasó con `avanza` en <C id="compilar-un-programa-en-c" />.
+
+## Rellenar los huecos a mano
+
+<Desarrolla tema="una-relocalizacion-a-mano" />
+
+Empieza por la llamada que ya conoces. En `principal.o` era `e8 00 00 00 00`, con la nota `R_X86_64_PLT32 avanza - 4`. El enlazador puso `avanza` en la dirección `12b0` y el hueco quedó en la `1180`. No hace falta parada, así que se resta directamente.
+
+$$
+\mathtt{12b0} - 4 - \mathtt{1180} = \mathtt{12c}
+$$
+
+En 4 bytes y con el pequeño delante son `2c 01 00 00`, los que tiene el ejecutable detrás del `e8`. El −4 está porque el procesador cuenta desde la instrucción siguiente, y el hueco empieza 4 bytes antes de que ella empiece.
+
+Ahora los de `fisica.o`. Estas son las cuatro instrucciones, con sus ceros.
+
+<Salida ejemplo="archivos-objeto/particulas" paso="huecos" />
+
+Y aquí ha dejado el enlazador cada cosa.
+
+<Salida ejemplo="archivos-objeto/particulas" paso="sitios" />
+
+El `.text` de `fisica.o` ha ido a parar a `12b0`, con `avanza` delante. A esa dirección se le suma la posición que da cada nota y sale P. Las dos constantes han acabado en `2008` y `200c`.
+
+<Comparativa titulo="Las cuatro cuentas, en hexadecimal">
+
+| Nota | S, o L | P | Resultado | Bytes |
+|---|---|---|---|---|
+| `.LCPI0_0 - 4` | `2008` | `12b0 + a` = `12ba` | `d4a` | `4a 0d 00 00` |
+| `.LCPI0_1 - 4` | `200c` | `12b0 + 4e` = `12fe` | `d0a` | `0a 0d 00 00` |
+| `pasos_dados - 4` | `4024` | `12b0 + 5c` = `130c` | `2d14` | `14 2d 00 00` |
+| `hypotf - 4` | `1040` | `12b0 + 7b` = `132b` | `−2ef` | `11 fd ff ff` |
+
+</Comparativa>
+
+Compáralas con lo que hay en el ejecutable.
+
+<Salida ejemplo="archivos-objeto/particulas" paso="rellenos" />
+
+La cuarta es negativa porque la parada de `hypotf` está delante del código. Son −751, y en <T id="complemento-a-dos">complemento a dos</T> se escriben `fffffd11`.
+
+El instrumento tiene todas las notas de los dos objetos. Haz tú la cuenta y él la compara con el ejecutable de verdad.
+
+<Instrumento id="ins-calcula-una-relocalizacion" />
+
+### Ejecutar un objeto sin enlazarlo
+
+Ya sabemos lo que le falta a `fisica.o`, y son cuatro restas. `carga.c` es un programa que lo abre, lo lleva a su propia memoria, hace las restas y llama a `avanza`. Lo primero es dar un sitio a cada sección.
+
+<Codigo ejemplo="archivos-objeto/carga" archivo="carga.c" region="junta" llamadas={['mmap', 'char *libre', 'SHF_EXECINSTR', 'SHF_ALLOC']}>
+  1. Pide al sistema dos páginas vacías, 8192 bytes.
+  2. En la primera irá el código, y en la segunda, los datos.
+  3. Las secciones con la `X`, a la primera.
+  4. Las demás que tengan la `A`, a la segunda. Las otras se quedan en el archivo.
+</Codigo>
+
+`coloca` copia los bytes de la sección y apunta en `sitio` dónde la ha dejado. Si es `.bss` no copia nada, y no hace falta, porque la memoria de `mmap` empieza a cero.
+
+Con las secciones colocadas, un símbolo ya tiene dirección.
+
+<Codigo ejemplo="archivos-objeto/carga" archivo="carga.c" region="direccion" llamadas={['SHN_UNDEF', 'sitio[s->st_shndx]', 'strcmp', 'falta %s']}>
+  1. `Ndx` tiene un número de sección, así que el nombre está en este objeto.
+  2. Donde pusimos la sección, más lo que diga `Value`.
+  3. Es un nombre de fuera. Solo sabemos encontrar uno, `hypotf`, que está en nuestro propio programa.
+  4. Con cualquier otro nos rendimos. Es el *undefined reference* de este cargador.
+</Codigo>
+
+Y esta función rellena un hueco.
+
+<Codigo ejemplo="archivos-objeto/carga" archivo="carga.c" region="rellena" llamadas={['char *P', 'char *S', 'int64_t distancia', 'no cabe', 'memcpy']}>
+  1. Dónde está el hueco.
+  2. Dónde está aquello que necesita.
+  3. S + A − P.
+  4. El hueco mide 4 bytes. Si la distancia pasa de 2 GiB no entra, y seguir sería saltar a cualquier parte.
+  5. Los cuatro ceros dejan de ser ceros.
+</Codigo>
+
+Se llama a `rellena` con cada nota. Al acabar, `mprotect` quita a la página del código el permiso de escritura y le da el de ejecución. Entonces se busca `avanza` por su nombre y se la llama con la misma partícula que en `principal.c`.
+
+<Salida ejemplo="archivos-objeto/carga" paso="ejecutar" />
+
+Son los mismos números que da el programa enlazado. `fisica.o` no ha pasado por ningún enlazador, y su código está funcionando dentro de un proceso que se compiló sin él.
+
+Hemos tenido una ventaja que el enlazador no tiene. Para `hypotf` hemos usado S y no L, porque este programa ya está en marcha y sabe dónde ha quedado la biblioteca matemática. Cuando se enlaza `particulas`, la biblioteca todavía no está en la memoria. Y ha habido algo de suerte, o de costumbre. Linux ha puesto nuestras dos páginas cerca de las bibliotecas, a mucho menos de 2 GiB, y la distancia ha entrado en el hueco.
+
+## C++ mete los tipos en el nombre
+
+<Desarrolla tema="decoracion-de-nombres" />
+
+En C, `avanza` se llama `avanza` en todas partes. C++ deja que varias funciones compartan nombre si reciben cosas distintas, y al enlazador no se le pueden dar dos funciones globales que se llamen igual.
+
+<Codigo ejemplo="archivos-objeto/decorados" archivo="fisica.cpp" llamadas={['namespace', 'float dt) { p.y', 'double', 'extern "C"']}>
+  1. Un <T id="espacio-de-nombres" adelanto="un apellido común para lo que se declara dentro de unas llaves">espacio de nombres</T>. Lo que se declara entre sus llaves se llama desde fuera con `fisica::` delante.
+  2. `Particula &p` es una referencia. Se usa como si fuera la partícula, y lo que llega a la función es su dirección.
+  3. Otra función distinta con el mismo nombre. El compilador elige una u otra según lo que le pases.
+  4. Pide que la función se trate como si fuera de C.
+</Codigo>
+
+Hay tres `avanza`. En el objeto tienen que ser tres nombres.
+
+<Salida ejemplo="archivos-objeto/decorados" paso="nombres" />
+
+El compilador ha metido en el nombre el espacio y los tipos de los parámetros. Se llama <Define id="decoracion-de-nombres">decoración de nombres</Define>, en inglés *name mangling*. Hay quien la da por ruido y la salta con la vista, pero se puede leer de izquierda a derecha y sin ayuda.
+
+<Diseccion id="dis-un-nombre-decorado" />
+
+Los números delante de cada palabra dicen cuántas letras coger, y así no hace falta ningún separador. Los tipos corrientes son una letra, `f` para `float`, `d` para `double`, `i` para `int`. `R` es una referencia, `P` un puntero y `K` es `const` <F id="06-2026-itanium-cxx-abi" en="§5.1.5" />. Si no quieres leerlos, `nm -C` y `c++filt` los traducen.
+
+<Salida ejemplo="archivos-objeto/decorados" paso="traducidos" />
+
+La norma de C++ no dice nada de esto. Lo fija la ABI de Itanium, un documento que empezaron varias empresas para un procesador de Intel y que hoy siguen GCC y Clang en Linux, sea cual sea el procesador. El propio texto avisa de que la última palabra la tiene cada plataforma <F id="06-2026-itanium-cxx-abi" en="§1" />. Dos compiladores que decoren de maneras distintas producen objetos que no se encuentran entre ellos, aunque el código sea el mismo.
+
+Bjarne Stroustrup ha contado de dónde viene. Una de sus condiciones para C++ era que sirvieran los enlazadores que ya había, los de C y Fortran. Pero muchos cortaban los nombres a los ocho caracteres, y la norma de C solo garantizaba seis. En 1982 empezó a pedir a quienes los hacían que aceptaran nombres más largos <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 8 y 20" />. También quería que no se pudieran juntar dos archivos que no estuvieran de acuerdo en un tipo, y eso llegó con la versión 2.0 de su compilador, en 1989 <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 9, 20 y 32" />. Si `principal.cpp` cree que `avanza` recibe un `double` y `fisica.cpp` la define con un `float`, buscará un nombre que no existe. Lo que en C era un programa que calculaba mal es aquí un error al enlazar.
+
+Ahora vamos a mezclar los dos lenguajes. Este archivo es de C.
+
+<Codigo ejemplo="archivos-objeto/decorados" archivo="principal.c" />
+
+La función la da este otro, que es de C++.
+
+<Codigo ejemplo="archivos-objeto/decorados" archivo="sin-c.cpp" />
+
+<Predice id="de-c-a-cpp" pregunta="Compilamos cada uno con su compilador y los dos van bien. ¿Qué pasa al enlazarlos?">
+  <Opcion>Se enlazan, porque las dos funciones se llaman `avanza` y reciben un `float`</Opcion>
+  <Opcion correcta>El enlazador dice que falta `avanza`</Opcion>
+  <Opcion>Se enlazan, y `avanza` recibe un número que no es</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="archivos-objeto/decorados" paso="desde-c" />
+
+  </Respuesta>
+</Predice>
+
+Cada compilador ha hecho lo suyo. El de C ha apuntado el nombre tal cual, y el de C++ lo ha decorado.
+
+<Salida ejemplo="archivos-objeto/decorados" paso="desde-c-nombres" />
+
+Se arregla con `extern "C"` delante de la función de C++. Entonces no se decora, como le ha pasado a `altura`. Se paga con la sobrecarga, porque sin los tipos en el nombre no puede haber dos.
+
+<Salida ejemplo="archivos-objeto/decorados" paso="repetida" />
+
+Por eso las cabeceras de las bibliotecas de C llevan un `extern "C" { … }` entre `#ifdef __cplusplus`, para que un programa de C++ que las incluya busque los nombres sin decorar.
+
+En el siguiente rayo X hay cuatro funciones. Mira el nombre con el que llega cada una al ensamblador, y a quién llama `mira`.
+
+<RayosX id="rx-un-nombre-de-cpp-decorado" />
+
+Quedaba pendiente un caso del capítulo anterior. Las funciones de un <T id="modulo">módulo</T> llevan también el nombre del módulo, detrás de una `W`.
+
+<Salida ejemplo="archivos-objeto/decorados" paso="modulo" />
+
+La `S_` significa «lo primero que ya ha salido en este nombre» <F id="06-2026-itanium-cxx-abi" en="§5.1.10" />, y aquí es el módulo `fisica`. Las abreviaturas ahorran mucho en un programa con nombres de verdad, y hacen que descifrarlos a mano pida paciencia.
+
+## La misma función en varios objetos
+
+<Desarrolla tema="plantillas-y-comdat" />
+
+Una <T id="plantilla" adelanto="una función o un tipo escritos para un tipo cualquiera, que el compilador rellena cuando se usan">plantilla</T> de C++ es una función en la que falta un tipo. El compilador escribe una función de verdad cada vez que se usa con uno distinto, y para hacerlo necesita tener delante el código entero. Así que las plantillas van en cabeceras.
+
+<Codigo ejemplo="archivos-objeto/plantilla" archivo="mayor.hpp" />
+
+Dos unidades la incluyen, y las dos la usan con `float`.
+
+<Codigo ejemplo="archivos-objeto/plantilla" archivo="suelo.cpp" />
+
+<Codigo ejemplo="archivos-objeto/plantilla" archivo="pantalla.cpp" />
+
+Cada una se compila sin ver la otra, y las dos escriben `mayor<float>`.
+
+<Salida ejemplo="archivos-objeto/plantilla" paso="objetos" />
+
+Con dos `T` esto sería un error de definición repetida. La letra es una `W`, de *weak*, un <T id="simbolo-debil" adelanto="un nombre que cede si aparece otra definición, sin que sea un error">símbolo débil</T>. Y además del símbolo, el objeto lleva una etiqueta.
+
+<Salida ejemplo="archivos-objeto/plantilla" paso="grupos" />
+
+`mayor<float>` no está en `.text` con las demás. Tiene su propia sección, y esa sección forma un *grupo COMDAT* que se identifica con el nombre decorado. El enlazador se queda con el primer grupo que le llega con cada nombre y tira los siguientes enteros <F id="06-2007-taylor-linkers-complete-20-parts" en="parte 15" />. Si solo tirara el símbolo, los bytes de la segunda copia seguirían en el programa sin que nadie los usara.
+
+<Salida ejemplo="archivos-objeto/plantilla" paso="enlazado" />
+
+Queda una de cada. La ABI de Itanium llama a esto *enlace vago*, y se lo da a lo que puede estar definido en varias unidades y tiene que comportarse como si solo hubiera uno <F id="06-2026-itanium-cxx-abi" en="§1.1 y §5.2" />. Las funciones `inline` van por el mismo camino.
+
+Los ejemplos de este apartado están compilados sin optimizar. Con `-O2`, el compilador copia la comparación en el sitio donde se usa y no queda ninguna `mayor` en ningún objeto.
+
+<Salida ejemplo="archivos-objeto/plantilla" paso="optimizado" />
+
+## Un nombre con dos significados y ningún aviso
+
+<Desarrolla tema="regla-de-una-definicion" />
+
+El enlazador ha tirado una de las dos copias sin compararlas. Se fía de que son iguales, y no siempre lo son.
+
+En un simulador, la parte que guarda en disco usa partículas con `float`.
+
+<Codigo ejemplo="archivos-objeto/dos-structs" archivo="disco.cpp" resalta="2-3" />
+
+Quien hizo la parte de la pantalla, meses después, escribió las suyas con `double`. Las llamó igual sin saber que existían las otras.
+
+<Codigo ejemplo="archivos-objeto/dos-structs" archivo="pantalla.cpp" resalta="2-3" />
+
+Son dos `struct` que no tienen nada que ver, cada una en su archivo. La primera mide 24 bytes y la segunda, 40. `tam` es `inline`, así que puede estar en los dos sitios.
+
+<Predice id="dos-tam" pregunta="Compilamos sin optimizar, con `g++ disco.cpp pantalla.cpp`. ¿Qué escribe la línea 8 de `pantalla.cpp`?">
+  <Opcion>`pantalla: 40 bytes`</Opcion>
+  <Opcion correcta>`pantalla: 24 bytes`</Opcion>
+  <Opcion>Nada. No se enlaza, porque `tam` está definida dos veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="archivos-objeto/dos-structs" paso="sin-optimizar" />
+
+Se puede dar la vuelta cambiando el orden de los archivos en la orden.
+
+<Salida ejemplo="archivos-objeto/dos-structs" paso="al-reves" />
+
+  </Respuesta>
+</Predice>
+
+El nombre decorado de `tam` es `_Z3tamv` en los dos objetos. No recibe nada, y en él no se ve que por dentro use `Particula`. Para el enlazador son dos copias de lo mismo, se queda con la que llega antes y las dos partes del programa llaman a esa. Con `-O2` cambia el resultado.
+
+<Salida ejemplo="archivos-objeto/dos-structs" paso="optimizado" />
+
+Ahora cada parte contesta lo suyo, y el error parece haberse ido. El rayo X enseña por qué.
+
+<RayosX id="rx-dos-structs-con-el-mismo-nombre" />
+
+Un programa que se comporta de una manera cuando se depura y de otra cuando se publica hace perder días, y esta es una de las causas.
+
+La norma llama <Define id="regla-de-una-definicion">regla de una definición</Define>, u ODR, a lo que se ha roto. Una función o una variable corriente se define una sola vez en el programa. Un tipo, una plantilla o una función `inline` se pueden definir en varias unidades, con la condición de que se escriban con las mismas fichas y de que cada nombre signifique lo mismo en todas <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.3, párr. 14" />. `Particula` incumple lo primero. `tam` está escrita igual en los dos archivos e incumple lo segundo.
+
+Un programa así está mal formado. Pero la norma solo obliga a avisar en un caso muy concreto, que tiene que ver con los módulos, y los compiladores no lo hacen porque no pueden, ya que ninguno ha visto los dos archivos. Ian Lance Taylor, que ha escrito un enlazador, contaba en 2007 que el enlazador tampoco se da cuenta, y que a los de GNU les faltaba trabajo en eso <F id="06-2007-taylor-linkers-complete-20-parts" en="parte 15" />.
+
+Peor es cuando la partícula viaja. Aquí un archivo la crea con `double` y el otro la mueve creyendo que lleva `float`.
+
+<Codigo ejemplo="archivos-objeto/dos-structs" archivo="fisica.cpp" />
+
+<Codigo ejemplo="archivos-objeto/dos-structs" archivo="principal.cpp" resalta="2" />
+
+<Salida ejemplo="archivos-objeto/dos-structs" paso="cruza" />
+
+Tendría que salir un 3. `avanza` ha leído y ha escrito en bytes que son de otro campo. El nombre `_Z6avanzaR9Particula` coincide en los dos objetos, porque el nombre de un tipo no dice qué lleva dentro.
+
+Hay una forma de que alguien vea los dos archivos a la vez. Con `-flto`, GCC guarda en los objetos su representación intermedia y termina de compilar cuando enlaza. En ese momento compara los tipos, y avisa sin que haya que pedírselo <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.9, p. 165" />.
+
+<Salida ejemplo="archivos-objeto/dos-structs" paso="lto" />
+
+Con `disco.cpp` y `pantalla.cpp`, en cambio, no dijo nada cuando lo probamos. Allí ninguna partícula cruza de un archivo a otro.
+
+Lo que evita el problema es más sencillo. Un tipo que usan dos archivos se define en una cabecera que incluyan los dos. Uno que solo es de un `.cpp` se mete en un espacio de nombres sin nombre, `namespace { … }`, y con eso deja de verse desde fuera <F id="07-guide-2026-isocpp-core-guidelines" en="SF.22" />. Con `Particula` ahí dentro, dos archivos pueden tener cada uno la suya.
+
+## De una dirección a una línea
+
+<Desarrolla tema="informacion-de-depuracion" />
+
+De tu código, en `fisica.o` han quedado cuatro nombres. Ni los campos de la `struct`, ni las líneas, ni los comentarios. Un depurador que quiera decirte que el programa se ha parado en la línea 14 necesita que alguien se lo haya apuntado, y para eso está `-g`.
+
+<Salida ejemplo="archivos-objeto/depuracion" paso="tamanos" />
+
+El objeto casi se triplica. Lo que ha crecido es la <Define id="informacion-de-depuracion">información de depuración</Define>, ocho secciones nuevas con sus notas, en un formato que se llama DWARF. Vamos por la versión 5, de 2017, y está pensado para que sirva a varios lenguajes <F id="06-2017-dwarf-debugging-information-format-v5" en="§1.1, p. 1" />.
+
+<Predice id="codigo-con-g" pregunta="La sección `.text` tenía 127 bytes sin `-g`. Con `-g` y el mismo `-O2`, ¿cuántos de esos bytes cambian?">
+  <Opcion correcta>Ninguno</Opcion>
+  <Opcion>Unos pocos, los de las instrucciones que marcan el principio de cada línea</Opcion>
+  <Opcion>Casi todos, porque el código crece para que el depurador pueda pararse</Opcion>
+  <Respuesta>
+
+Lo hemos comparado con los dos compiladores y en cuatro niveles de optimización.
+
+<Salida ejemplo="archivos-objeto/depuracion" paso="mismo-codigo" />
+
+  </Respuesta>
+</Predice>
+
+La información va en otras secciones, sin la letra `A`, y no llega a la memoria al ejecutar. Hemos probado un archivo, y no se puede asegurar que sea así en todos los programas. GCC trae una opción para vigilarlo, `-fcompare-debug`, que compila dos veces y protesta si el resultado cambia <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.19, p. 313" />. Lo que hace difícil depurar un programa optimizado es `-O2`, que mueve y junta instrucciones, y no `-g`.
+
+Dentro está la partícula entera, con el nombre de cada campo, su tipo y a cuántos bytes está del principio.
+
+<Salida ejemplo="archivos-objeto/depuracion" paso="particula" />
+
+De aquí salía el dibujo de `pahole` que viste en <C id="structs-por-dentro" />. Entre `viva`, que está en el `14`, y `edad`, en el `18`, se ven los tres bytes de hueco. Con estas entradas, un depurador puede escribir `p->vy` sin saber C. Coge la dirección de `p`, suma `10` y lee un `float`.
+
+La otra mitad es una tabla de direcciones y líneas.
+
+<Salida ejemplo="archivos-objeto/depuracion" paso="lineas" />
+
+Cada fila vale hasta la siguiente. La instrucción del byte `4a` sale de la línea 14, la del rebote. No están todas las líneas. La 11 falta, porque `p->x` y `p->y` se calculan juntas y el compilador ha apuntado las dos a la 10. Y una línea 0 quiere decir que esas instrucciones no son de ninguna.
+
+Esa tabla permite traducir una dirección suelta, como las que deja un programa al morir.
+
+<Salida ejemplo="archivos-objeto/depuracion" paso="direccion" />
+
+DWARF guarda también la carpeta donde compilaste, con la ruta completa. Si publicas el objeto, tu nombre de usuario puede ir dentro. La opción `-ffile-prefix-map` que hemos puesto antes la cambia por otra, y además hace que dos personas obtengan el mismo archivo en carpetas distintas <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.2, p. 43" />.
+
+## Qué preguntarle a cada herramienta
+
+<Desarrolla tema="herramientas-de-binutils" />
+
+Hemos usado media docena de programas, y varios enseñan lo mismo de maneras distintas.
+
+<Comparativa titulo="Para cada pregunta, una herramienta">
+
+| Pregunta | Orden | Qué tiene de particular |
+|---|---|---|
+| ¿Qué nombres tiene y cuáles le faltan? | `nm fisica.o` | Una letra por nombre <F id="06-2026-gnu-binutils-manual" en="§3" /> |
+| ¿Qué pone exactamente en cada tabla? | `readelf -hSsr -W fisica.o` | Solo entiende ELF, y da más detalle <F id="06-2026-gnu-binutils-manual" en="§15" /> |
+| ¿Qué instrucciones hay y dónde están los huecos? | `objdump -dr fisica.o` | Pone cada nota debajo de su instrucción <F id="06-2026-gnu-binutils-manual" en="§5" /> |
+| ¿Qué función es este nombre tan raro? | `c++filt` | Traduce lo que le escribas <F id="06-2026-gnu-binutils-manual" en="§10" /> |
+| ¿Qué línea es esta dirección? | `addr2line -e fisica.o` | Necesita que se compilara con `-g` <F id="06-2026-gnu-binutils-manual" en="§11" /> |
+| ¿Puedo quitar, cambiar o separar algo? | `objcopy` | Es la que escribe. Las otras solo miran <F id="06-2026-gnu-binutils-manual" en="§4" /> |
+| ¿Qué dice la información de depuración? | `llvm-dwarfdump` | Es de LLVM. `readelf --debug-dump` hace algo parecido |
+
+</Comparativa>
+
+`readelf` y `objdump` leen el archivo con código distinto. `objdump` usa una biblioteca, BFD, que entiende muchos formatos, y `readelf` va por libre para que un fallo de la biblioteca no le afecte <F id="06-2026-gnu-binutils-manual" en="§15" />. Si un día no coinciden, el raro puede ser el archivo o puede ser una de las dos.
+
+Todas hablan en el idioma del sistema.
+
+<Salida ejemplo="archivos-objeto/particulas" paso="idioma" />
+
+Las salidas de este libro están hechas con `LC_ALL=C`, que las deja en inglés. Así se pueden comparar con la documentación y buscar tal cual. También importa en un script. Un `grep Type` que funciona en tu máquina no encuentra nada en la de alguien que la tenga en español.
+
+## Ejercicios
+
+<Ejercicio id="hueco-de-printf" titulo="El hueco de `printf`" tipo="lapiz">
+
+En el ejecutable de las partículas, la primera llamada a `printf` empieza en la dirección `11ce` y ocupa cinco bytes, un `e8` y un hueco. En el objeto, la nota del hueco es `R_X86_64_PLT32 printf - 4`. La parada de `printf` está en `1030`.
+
+¿Qué cuatro bytes hay detrás del `e8`? ¿Cambiarían si Linux cargara el programa en otra dirección?
+
+<Pista>
+
+El hueco no empieza donde empieza la instrucción. Y si la resta da negativo, súmale $2^{32}$ antes de pasarla a hexadecimal.
+
+</Pista>
+
+<Solucion>
+
+P es `11cf`, un byte más allá del `e8`. L + A − P es `1030 − 4 − 11cf`, en decimal 4144 − 4 − 4559 = −419. Con 32 bits es `fffffe5d`, y con el byte pequeño delante, `5d fe ff ff`.
+
+<Salida ejemplo="archivos-objeto/particulas" paso="printf" />
+
+No cambiarían. La llamada y la parada se mueven juntas y la distancia entre ellas es la misma.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="descifrar" titulo="Leer y escribir nombres" tipo="lapiz">
+
+Di qué función de C++ es cada una de estas. No uses `c++filt` hasta el final.
+
+```txt
+_Z4sumaii
+_Z7rapidezRK9Particula
+_ZN6fisica6avanzaERNS_9ParticulaEd
+```
+
+Después escribe el nombre que tendría `void guarda(const char *nombre, int cuantas)`, fuera de cualquier espacio de nombres.
+
+<Pista>
+
+En la tercera, `N` y `E` aparecen dos veces, y las de dentro son del tipo del parámetro. `S_` es lo primero que se ha nombrado. En la que tienes que escribir, el puntero va delante de lo apuntado, y `char` es una `c`.
+
+</Pista>
+
+<Solucion>
+
+La primera es `suma(int, int)`. La segunda, `rapidez(const Particula &)`. La tercera es `fisica::avanza(fisica::Particula &, double)`. `S_` vale por `fisica`, así que `NS_9ParticulaE` es `fisica::Particula`. En el capítulo la partícula estaba fuera del espacio de nombres, y por eso su nombre era más corto.
+
+`guarda` queda `_Z6guardaPKci`. `P`, un puntero, a `K`, algo constante, que es `c`, un `char`. Al final, la `i` del `int`. Lo que devuelve no aparece en ninguna de las cuatro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-falta" titulo="Qué le falta a un objeto" tipo="codigo">
+
+Cambia `lee.c` para que escriba solo los nombres que el objeto usa y no tiene. Pruébalo con `fisica.o` y con `principal.o`, y compara el resultado con el de `nm -u`.
+
+¿Qué tendrías que añadir para que, con los dos objetos a la vez, dijera qué faltaría todavía después de juntarlos?
+
+<Pista>
+
+Un campo de cada símbolo dice en qué sección está, y hay un número reservado para los que no están en ninguna.
+
+</Pista>
+
+<Solucion>
+
+Basta con preguntar por la sección antes de escribir.
+
+<Codigo ejemplo="archivos-objeto/lee" archivo="faltan.c" region="simbolos" />
+
+<Salida ejemplo="archivos-objeto/lee" paso="faltan" />
+
+Para dos objetos hacen falta dos listas, la de los nombres globales que define alguno y la de los que le faltan a alguno. Se quita de la segunda todo lo que esté en la primera, y quedan `hypotf` y `printf`, que están en las bibliotecas. Con eso has escrito la mitad de un enlazador, la que empareja nombres. La otra mitad es la de `carga.c`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-campos-de-bits" titulo="Un campo que no empieza en un byte" tipo="codigo">
+
+DWARF dice a cuántos bytes está cada campo, y un campo de bits puede empezar a mitad de uno. Antes de compilar nada, piensa qué dos números necesitaría un depurador para leer `edad` en esta `struct`.
+
+<Codigo ejemplo="archivos-objeto/depuracion" archivo="bits.c" />
+
+Compílala con `clang -g -c` y míralo con `llvm-dwarfdump`. ¿Qué otro número hace falta para saber cuánta memoria ocupa la `struct`?
+
+<Pista>
+
+Busca los atributos que llevan `bit` en el nombre.
+
+</Pista>
+
+<Solucion>
+
+Hacen falta cuántos bits mide y a cuántos bits está del principio.
+
+<Salida ejemplo="archivos-objeto/depuracion" paso="bits" />
+
+`edad` mide 7 y está en el bit 1. En estos campos, DWARF 5 pone `DW_AT_data_bit_offset` en vez de la posición en bytes <F id="06-2017-dwarf-debugging-information-format-v5" en="§5.7.6, p. 118" />. Los tres campos suman 12 bits, pero la `struct` ocupa 4 bytes, los de un `unsigned`. Eso lo dice `DW_AT_byte_size`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="repartir" titulo="Un programa que se cae en casa de otros" tipo="diseno">
+
+Repartes un simulador escrito en C++ que usan unas dos mil personas. Cuando se cae, manda un informe con una lista de direcciones. Sin información de depuración no te sirve de nada, y con ella el programa pesa cinco veces más y lleva dentro los nombres de todas las funciones, cosa que a tu empresa no le gusta.
+
+Decide qué compilas, qué repartes y qué guardas. Piensa en qué pasa cuando te llegue un informe de una versión de hace un año.
+
+<Pista>
+
+La información de depuración no tiene por qué ir en el mismo archivo que el programa. Mira qué hacen `--only-keep-debug` y `--add-gnu-debuglink` en `objcopy`.
+
+</Pista>
+
+<Solucion>
+
+Se compila una sola vez, con `-O2 -g`, y se parte el resultado en dos. Uno es el programa sin símbolos, que se reparte. El otro lleva solo la depuración y se queda en casa. En pequeño, con el programa de las partículas, es así.
+
+<Salida ejemplo="archivos-objeto/depuracion" paso="separar" />
+
+`reparto` ya no tiene tabla de símbolos, y las direcciones de un informe suyo se traducen con `particulas.debug`. El manual de `objcopy` propone este mismo procedimiento <F id="06-2026-gnu-binutils-manual" en="§4, «--only-keep-debug»" />.
+
+Compilar dos veces, una con `-g` y otra sin él, parece más limpio y es peor idea. Basta con que cambie la versión del compilador, o una biblioteca, para que las direcciones de una no valgan para la otra. Tienen que salir de la misma compilación.
+
+Lo de hace un año se resuelve guardando el archivo `.debug` de cada versión que se publique, con algo que diga a cuál corresponde. Es barato, porque son unos megas por versión, y no se puede rehacer después si no conservas el mismo compilador y las mismas bibliotecas.
+
+Las direcciones del informe hay que mandarlas contadas desde donde se cargó el programa. Con un ejecutable que se pueda cargar en cualquier sitio, la dirección absoluta cambia en cada ejecución. Y si la función que falla se expandió dentro de otra, conviene pedir a `addr2line` toda la cadena con `-i`.
+
+</Solucion>
+
+</Ejercicio>

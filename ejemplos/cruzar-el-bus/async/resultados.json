@@ -1,12 +1,16 @@
 {
   "id": "cruzar-el-bus/async",
-  "huella": "4e35a6b4758b60936417ed03c59b7b468e63fb748b1ef879d0e9b9fb48424f5c",
+  "huella": "4ba9e4035506c115615310a237dff7d110fbf6270d6ee988b06d5bea6e1b85ef",
   "huellas": {
-    "manifiesto": "0eca83f6ba1709d842ad2ec0a8a7340bb60c6ae319a4eea1ad1df97e6b8b2b0c",
+    "manifiesto": "7f882bf401f283de44d98cbb802fbfd7022a3a788bd2afbed91b4d41041c819e",
     "archivos": [
       {
         "nombre": "vuelve.cu",
         "huella": "74500e8d1f22f686e97a7f6c1c9beea7c6779ef738cc908e23ada7d4e83fdce2"
+      },
+      {
+        "nombre": "seguidas.cu",
+        "huella": "0817eb22cc22cfcaeb0110495e3e60557b36d060eec5b499adf724a6898675e5"
       },
       {
         "nombre": "pisar.cu",
@@ -14,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:20:38.535Z",
+  "ejecutado": "2026-12-23T09:47:49.678Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -23,10 +27,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1401,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 60.31
+    "carga": 50.83
   },
   "pasos": [
     {
@@ -34,7 +38,15 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vuelve.cu -o vuelve && ./vuelve",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                 subir,       subir,       bajar,       bajar,\n       KiB       malloc       fijada       malloc       fijada\n         4           28           29        19980           30\n      1024          210           28        20250           25\n      2048          385           23        20463           24\n      4096        20593           40        20896           34\n     65536        32110           28        32594           26\n",
+      "salida": "                 subir,       subir,       bajar,       bajar,\n       KiB       malloc       fijada       malloc       fijada\n         4           37           36        19985           36\n      1024          278           33        20271           36\n      2048          386           37        20480           30\n      4096        20626           29        20734           30\n     65536        29278           24        32685           23\n",
+      "errores": ""
+    },
+    {
+      "id": "seguidas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 seguidas.cu -o seguidas && ./seguidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    cada una  espera la número\n      16 KiB               251\n      64 KiB                64\n      65 KiB                 3\n     256 KiB                 3\n    1024 KiB                 3\n    2048 KiB                 2\n    4096 KiB                 1\n",
       "errores": ""
     },
     {

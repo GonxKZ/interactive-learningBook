@@ -99,9 +99,17 @@ Desde memoria fijada, `cudaMemcpyAsync` solo deja apuntada la copia y vuelve. Cu
 
 Bajando a memoria de `malloc` espera siempre, incluso con 4 KiB. Los datos no existen hasta que acaba el kernel, y después alguien tiene que llevarlos del búfer del controlador al nuestro. Ese alguien es el hilo que ha hecho la llamada.
 
-Subiendo desde `malloc` hay de las dos cosas. Hasta 2 MiB vuelve pronto, porque al controlador le cabe todo en su búfer y con copiarlo ahí ya puede soltar al programa. Con 4 MiB no le cabe, y tiene que esperar a que la GPU se lleve lo primero. Como la GPU está con el kernel, la espera son los 20 milisegundos.
+Subiendo desde `malloc` hay de las dos cosas. Una copia de hasta 2 MiB vuelve pronto, porque el controlador la guarda entera en su búfer y con eso ya puede soltar al programa. Con 4 MiB no lo hace, y hay que esperar a que la GPU se lleve lo primero. Como la GPU está con el kernel, la espera son los 20 milisegundos.
 
-NVIDIA reconoce que el nombre está mal puesto. El manual dice del sufijo que «this is a misnomer», porque cada función puede esperar o no según lo que se le pase, y que el controlador puede parar al programa si la memoria es paginable <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="pág. 3" />. También avisa de que no hay que confiar en lo que no está escrito, y el límite de los 2 MiB no lo está.
+En un bucle se para mucho antes. Aquí se piden copias seguidas con la GPU ocupada, y se apunta cuál es la primera que no vuelve enseguida:
+
+<Codigo ejemplo="cruzar-el-bus/async" archivo="seguidas.cu" region="bucle" />
+
+<Salida ejemplo="cruzar-el-bus/async" paso="seguidas" />
+
+De las de 64 KiB o menos caben muchas, unos 4 MiB entre todas. En cuanto pasan de ahí, a la tercera el programa ya espera, y da igual que sean de 65 KiB o de un mega. NVIDIA no explica cómo reparte ese búfer, así que solo podemos contar lo que se ve.
+
+También reconoce que el nombre está mal puesto. El manual dice que el sufijo no es el apropiado, porque cada función puede esperar o no según lo que se le pase, y que el controlador puede parar al programa si la memoria es paginable <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="pág. 3" />. Y avisa de que no hay que confiar en lo que no está escrito, que es lo que pasa con todos estos límites.
 
 Que la copia quede pendiente tiene un peligro. Aquí se escribe un 1, se pide la copia y se cambia por un 2:
 
@@ -177,9 +185,9 @@ Le pasamos los 256 MiB de la CPU directamente, y lo comparamos con copiarlos ant
 
 <Salida ejemplo="cruzar-el-bus/mapeada" paso="medir" />
 
-Leerlo todo una vez cuesta lo mismo de las dos maneras, porque los bytes que cruzan son los mismos. A la segunda pasada ya se pierde. Los datos no se quedan en la GPU, y vuelven a cruzar enteros.
+Leerlo todo una vez cuesta casi lo mismo de las dos maneras, porque los bytes que cruzan son los mismos, y directamente sale algo mejor. A la segunda pasada ya se pierde. Los datos no se quedan en la GPU, y vuelven a cruzar enteros.
 
-Se gana cuando el kernel solo necesita una parte. Con uno de cada 64 son 5 milisegundos en vez de 20, y con uno de cada 1024, poco más de uno. Fíjate en que con uno de cada 8 no se gana nada. Se piden <T id="sector-de-cache">sectores</T> de 32 bytes, igual que en la memoria global, y saltando de ocho en ocho se tocan todos.
+Se gana cuando el kernel solo necesita una parte. Con uno de cada 64 son 5 milisegundos en vez de 20, y con uno de cada 1024, poco más de uno. Fíjate en que con uno de cada 8 no se gana nada. Se piden <T id="sector-de-cache">sectores</T> de 32 bytes, igual que en la memoria global, y saltando de ocho en ocho se tocan todos. Con uno de cada 16 se toca la mitad, pero no se tarda la mitad, porque por el bus un sector suelto sale más caro que uno que va con sus vecinos.
 
 NVIDIA avisa de que no es una manera de ahorrarse las copias en general <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.3.1" />. Es buena para lo que se lee una vez, y para tablas enormes de las que se consulta un poco.
 

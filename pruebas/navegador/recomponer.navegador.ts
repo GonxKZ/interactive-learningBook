@@ -25,6 +25,19 @@ ${PARRAFO}
 
 ${Array.from({ length: 12 }, () => PARRAFO).join('\n\n')}
 
+<Comparativa titulo="Quién guarda qué">
+
+| Qué | Cuánto | Dónde |
+|---|---|---|
+| Uno | 1 | Aquí |
+| Dos | 2 | Aquí |
+| Tres | 3 | Aquí |
+| Cuatro | 4 | ${PARRAFO} |
+
+</Comparativa>
+
+${PARRAFO}
+
 ## El final
 
 ${PARRAFO}
@@ -189,6 +202,62 @@ test('una cifra de página que se reescribe vuelve a llenarse', async ({ page })
     indice.replaceWith(nuevo);
   });
   await calma(page);
+  const ahora = await paginas(page);
+  expect(ahora.map(({ dice }) => dice)).toEqual(ahora.map(({ cae }) => cae));
+});
+
+test('la tabla que se va a otra página al ordenarla se lleva la vista con ella', async ({ page }) => {
+  await abrir(page);
+  const cuanto = page.getByRole('button', { name: 'Cuánto' });
+  const cabecera = page.locator('.ed-comparativa thead');
+  const alto = () => cabecera.evaluate((suya) => suya.getBoundingClientRect().height);
+  const pagina = () =>
+    cuanto.evaluate((boton) => {
+      const hoja = boton.closest('.paginas');
+      if (hoja === null) throw new Error('No está en el libro');
+      return Math.floor(
+        (boton.getBoundingClientRect().left - hoja.getBoundingClientRect().left + hoja.scrollLeft) /
+          hoja.clientWidth,
+      );
+    });
+  // Se la empuja hasta el final de una página derecha, con el sitio justo para la cabecera y las primeras filas.
+  await page.evaluate(() => {
+    const [tabla, hoja] = [document.querySelector('ed-comparativa'), document.querySelector('.paginas')];
+    const [fila, apartado] = [tabla?.querySelector('thead'), tabla?.previousElementSibling];
+    if (!fila || !apartado || !hoja) throw new Error('Falta la tabla');
+    // Un bloque vacío y no un relleno: el que queda al final de una página se pierde al repartir.
+    const cuna = document.createElement('div');
+    apartado.before(cuna);
+    const donde = () => {
+      const { left } = fila.getBoundingClientRect();
+      return Math.floor(
+        (left - hoja.getBoundingClientRect().left + hoja.scrollLeft) / (hoja.clientWidth / 2),
+      );
+    };
+    let hueco = 0;
+    const poner = (cuanto: number) => {
+      cuna.style.blockSize = `${cuanto}px`;
+    };
+    while (donde() % 2 === 0) poner((hueco += 40));
+    const suya = donde();
+    while (donde() === suya) poner((hueco += 2));
+    poner(hueco - 2);
+  });
+  await calma(page);
+  await cuanto.scrollIntoViewIfNeeded();
+  await calma(page);
+  const [antes, suAlto] = [await pagina(), await alto()];
+
+  await cuanto.click();
+  await calma(page);
+  expect(await alto()).toBe(suAlto);
+  expect(await pagina()).toBe(antes);
+
+  await cuanto.click();
+  await calma(page);
+  expect(await alto()).toBe(suAlto);
+  expect(await pagina()).toBe(antes + 1);
+  await expect(cuanto).toBeInViewport({ ratio: 1 });
   const ahora = await paginas(page);
   expect(ahora.map(({ dice }) => dice)).toEqual(ahora.map(({ cae }) => cae));
 });

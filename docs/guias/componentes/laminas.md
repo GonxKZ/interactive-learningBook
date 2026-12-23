@@ -65,7 +65,7 @@ Contesta a esto en un papel. Si algo no sale, falta leer.
 | `porQue` | Qué problema obligó a inventarla |
 | `sinElla` | Qué deja de funcionar, o cuánto empeora. Obligatorio si otra pieza la necesita |
 | `detalle` | Lo demás que merece la pena, un párrafo por entrada |
-| `casos` | Qué ocurre en cada situación: está llena, falta el dato, el acceso cruza dos líneas |
+| `casos` | Qué ocurre en cada situación: está llena, falta el dato, el acceso cruza dos líneas. Van explicados más abajo |
 | `cifras` | Cada número con su clase de verdad, su matiz («en Zen 4», «con páginas de 4 KiB») y su cita |
 | `termino`, `capitulo`, `hito` | Dónde se define, dónde se explica a fondo y cuándo apareció |
 | `abre` | La lámina que la enseña por dentro. Si las dos dicen cuánto miden en `metros`, la de dentro no puede ser mayor |
@@ -137,6 +137,14 @@ union: { a: 'placa', con: 'soldadura', explicacion: 'Por el estaño pasa la corr
 ```
 
 Hay dieciséis verbos y están en `src/domain/anatomia/relacion.ts`. Cada uno se lee desde los dos lados: «entrega datos a» y «recibe datos de». La `explicacion` dice qué viaja o qué se rompe. Repetir el verbo no explica nada. Si en tu materia hay un nombre más preciso, como *synchronizes-with*, va en `matices`.
+
+En una lámina, el matiz lleva además `detras`: lo que se lee detrás del nombre de la otra pieza cuando se cuenta con qué está unida esta. Se escribe en las dos direcciones, y «esto» es la pieza de la que se habla:
+
+```ts
+detras: { directa: 'adonde va su corriente', inversa: 'de donde viene su corriente' },
+```
+
+Sin él se diría lo del verbo común, y por un cable de alimentación no van datos.
 
 `necesita` tiene efectos. Cuando el lector quita una pieza, cae todo lo que la necesita, y lo que necesitaba a eso. Una caché que falta no estropea nada: el programa va más lento. Eso se cuenta en `sinElla`, sin `necesita`. Si algo aguanta mientras queden dos de tres, díselo con `quorum: { grupo: 'réplicas', minimo: 2 }` en cada una de las tres relaciones.
 

@@ -24,7 +24,7 @@ const relacion = (
   extra: Partial<Relacion> = {},
 ): Relacion => ({ desde, tipo, hacia, explicacion: 'Porque sí', ...extra });
 
-const memoria: Anatomia = {
+const memoria = {
   piezas: [
     pieza('nucleo'),
     pieza('l1d', 'nucleo'),
@@ -50,7 +50,7 @@ const memoria: Anatomia = {
       ],
     },
   ],
-};
+} satisfies Anatomia;
 const ids = (piezas: readonly Pieza[]): readonly string[] => piezas.map((p) => p.id);
 
 describe('jerarquía de piezas', () => {

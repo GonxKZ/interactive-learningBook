@@ -102,7 +102,13 @@ describe('LaminaViva en HTML estático', () => {
     const { ancestros } = indexarAnatomia(compuesta.lamina);
     const honda = piezas.find(({ id }) => ancestros(id).length > 1);
     if (honda === undefined) throw new Error('Hace falta una pieza dentro de otra que está dentro de otra');
-    const conCaso = { ...honda, casos: [{ cuando: 'Está llena', pasa: 'Nadie entra.' }] };
+    const conCaso = {
+      ...honda,
+      casos: [
+        { cuando: 'Está llena', pasa: 'Nadie entra.' },
+        { cuando: 'Hay sitio', pasa: 'Entra otra.', recorrido: 'acierto' },
+      ],
+    };
     const html = renderToStaticMarkup(
       createElement(LaminaViva, {
         compuesta: {
@@ -123,6 +129,9 @@ describe('LaminaViva en HTML estático', () => {
         .toReversed(),
     );
     expect(ficha).toContain('<dt>Está llena</dt><dd>Nadie entra.');
+    expect(ficha).toContain(
+      '<dt><button type="button" data-mando="caso" data-recorrido="acierto">Hay sitio</button></dt><dd>Entra otra.',
+    );
   });
 
   it.each(idsDeLaminas())('de «%s» no enseña ninguna marca sin interpretar', (id) => {

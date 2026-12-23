@@ -22,7 +22,7 @@
     --casilla: clamp(
       24px,
       calc((var(--n) - 60px) / var(--filas) - 4px),
-      min(2rem, calc(100cqi / var(--por-fila)))
+      min(2.75rem, calc(140cqi / var(--por-fila)))
     );
     display: grid;
     grid-template-columns: minmax(0, 1fr);

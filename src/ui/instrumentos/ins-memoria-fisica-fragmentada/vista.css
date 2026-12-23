@@ -568,6 +568,11 @@
       block-size: calc(var(--alto-de-dibujo) - 2.5rem);
     }
 
+    /* No queda sitio para el tercer renglón. Las copias están en la nota de la memoria. */
+    .banco__historias[data-dos] .marcos:not([data-en-papel]) .marcos__cuenta > span {
+      display: none;
+    }
+
     .marcos:not([data-en-papel]) {
       --por-fila: 4;
     }

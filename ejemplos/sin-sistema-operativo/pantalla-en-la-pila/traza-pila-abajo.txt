@@ -1,0 +1,3 @@
+24e68befe5faa5bf7997effcec64a2afae9864c2c2215f98be874f832ac753e3  abajo.elf
+fallo al tocar 0x1ffffff0, en la instrucción de 0x08000084
+quietas, en 0x20001ff8: 0x53752bd2

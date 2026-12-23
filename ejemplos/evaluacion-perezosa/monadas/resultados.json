@@ -1,0 +1,53 @@
+{
+  "id": "evaluacion-perezosa/monadas",
+  "huella": "54de8072d27c0995efbb87181b3f61ac20a63730ced7ab2799efdc863002e9e2",
+  "huellas": {
+    "manifiesto": "1a4caaf49cd157dbc6af8d2f3fb4849f44da0285f7509e2a36268db25aeef88f",
+    "archivos": [
+      {
+        "nombre": "salida.py",
+        "huella": "4f9ceae3d08879ed2fd6e345bfd6eaf3bc03febdadaf000b75701712c0b748aa"
+      },
+      {
+        "nombre": "perezosa.py",
+        "huella": "6692e1fb9f39e4ae79673d01494775504752891ec459dedf06ce23c6bcaf96cc"
+      },
+      {
+        "nombre": "al-reves.py",
+        "huella": "5001d432bcd7398d1ed970bb11753b76443286dae9dbd69f199a7eaf897d7e2e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:10.305Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "salida",
+      "orden": "python3 salida.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "('la raíz de 1300 es 36; la raíz de 36 es 6; ', 6)\nunidad por la izquierda: True\nunidad por la derecha:   True\nasociativa:              True\n",
+      "errores": ""
+    },
+    {
+      "id": "perezosa",
+      "orden": "python3 perezosa.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "voy por 1\nvoy por 2\nvoy por 3\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "python3 al-reves.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuando se preguntó, faltaban 2 pasos\nen total había 3\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/derivada",
+  "huella": "22acbf3ccd6d579f62e389145234a610f425e3132abf11d4ba37f6bc561d9b8c",
+  "huellas": {
+    "manifiesto": "47bdcd6af530a5d537442bd46af41ddbc24c01218c88654b7ca1b090f7e213f1",
+    "archivos": [
+      {
+        "nombre": "derivada.py",
+        "huella": "53718a437cb4956e61e42918f073bb8b76ccc841aa26dd27e51e88a08bb38e3e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:02:56.855Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 derivada.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primeras cuatro: [19.0, 15.25, 13.5625, 12.765625]\ncon margen 0.001: 12.000732436776161\nla número 10: 12.011722564697266\nla número 27: 12.00000011920929\nla número 54: 0.0\n",
+      "errores": ""
+    }
+  ]
+}

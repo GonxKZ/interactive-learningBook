@@ -1,0 +1,38 @@
+{
+  "id": "conceptos/no-comprueba",
+  "huella": "d5ded860d59eb08c68cc86d2acbb68ffa19132ef05602fd70bf66eb3f99d7e28",
+  "huellas": {
+    "manifiesto": "7691d3817be54c961057b8a2a9fff0e669a8ddf73c12f610d45e9b2e1ab790ba",
+    "archivos": [
+      {
+        "nombre": "tamano.cpp",
+        "huella": "3aad834d518f3365e54a91b4f7c2d8417c38a8ecf4a512c6067710e532033fec"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:33:36.993Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tamano",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "double true true\nchar   true false\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "double true true\nchar   true false\n",
+      "errores": ""
+    }
+  ]
+}

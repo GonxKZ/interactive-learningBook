@@ -1,0 +1,118 @@
+{
+  "id": "conceptos/ejercicios",
+  "huella": "4db3f54c8ae2dd3a016adb02c64a6ca93313a765ff3f7fe33353385f27ebbe9a",
+  "huellas": {
+    "manifiesto": "33d1c5efbf26e9417a89d0088740ae96882a6ecc0daf40bc33483b15e657005f",
+    "archivos": [
+      {
+        "nombre": "cumplen.cpp",
+        "huella": "c1b1c7d0a08b8337f0ade46e365c7554ba2dbb9d17484b75f706e992b095e89d"
+      },
+      {
+        "nombre": "par.cpp",
+        "huella": "04590def393cc9b7b28d3c9fdc6b91c3b61a06921d4bf7a3cf79975c7fe5e95d"
+      },
+      {
+        "nombre": "agenda.cpp",
+        "huella": "79c722bbb849dc9ca02e11a263e4f55ac9f21a1bc5b642e30c1992016f3a0380"
+      },
+      {
+        "nombre": "cerca.cpp",
+        "huella": "07fe6b62a38ed652df3c18298b0d84df13d4e8fc24f60b8aec153c765ab7556c"
+      },
+      {
+        "nombre": "mezclar.cpp",
+        "huella": "d15bc6fed0985b3916ac46e7cc25295656f03e471a9196afe3e4d09edc176a94"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:53:03.095Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cumplen",
+      "orden": "g++ -std=c++23 -Wall -Wextra cumplen.cpp -o cumplen && ./cumplen",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "             A B C D E\nstring       1 1 0 1 1\nvector<int>  1 1 0 1 1\nint          0 0 0 0 0\n",
+      "errores": ""
+    },
+    {
+      "id": "cumplen-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cumplen.cpp -o cumplen && ./cumplen",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "             A B C D E\nstring       1 1 0 1 1\nvector<int>  1 1 0 1 1\nint          0 0 0 0 0\n",
+      "errores": ""
+    },
+    {
+      "id": "par",
+      "orden": "g++ -std=c++23 -Wall -Wextra par.cpp -o par && ./par",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true true false true\n",
+      "errores": ""
+    },
+    {
+      "id": "par-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra par.cpp -o par && ./par",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true true false true\n",
+      "errores": ""
+    },
+    {
+      "id": "agenda",
+      "orden": "g++ -std=c++23 -Wall -Wextra agenda.cpp -o agenda && ./agenda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "agenda-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra agenda.cpp -o agenda && ./agenda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "cerca",
+      "orden": "g++ -std=c++23 -Wall -Wextra cerca.cpp -o cerca && ./cerca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2, 5, 4, 3, 1]\ntrue true false\n",
+      "errores": ""
+    },
+    {
+      "id": "cerca-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cerca.cpp -o cerca && ./cerca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2, 5, 4, 3, 1]\ntrue true false\n",
+      "errores": ""
+    },
+    {
+      "id": "mezclar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12.5\n0.5 0 0.5\n",
+      "errores": ""
+    },
+    {
+      "id": "mezclar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12.5\n0.5 0 0.5\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "conceptos/orden",
+  "titulo": "Un comparador que cumple el concepto y no es un orden",
+  "determinista": true,
+  "archivos": [
+    "orden.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "orden",
+      "titulo": "Ordenar con `<=`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "orden-clang",
+      "titulo": "Ordenar con `<=`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "detector",
+      "titulo": "Lo mismo, con AddressSanitizer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-buffer-overflow"
+      }
+    },
+    {
+      "id": "detector-corto",
+      "titulo": "Lo que dice AddressSanitizer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address orden.cpp -o orden && ./orden 2>&1 | grep -E \"ERROR|READ of\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "heap-buffer-overflow"
+        }
+      }
+    },
+    {
+      "id": "depura",
+      "titulo": "Con las comprobaciones de la biblioteca de GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_DEBUG orden.cpp -o orden && ./orden 2>&1 | grep Error",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "comparison doesn't meet irreflexive requirements"
+        }
+      }
+    }
+  ]
+}

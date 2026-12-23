@@ -1,0 +1,38 @@
+{
+  "id": "conceptos/biblioteca",
+  "huella": "a344730730b418a6682fa35ae54c880af19c40c2e7123e364ac0adc94f15de0c",
+  "huellas": {
+    "manifiesto": "5468b7719f40b24788ca43ce59620cc9852adf5886f35a27a745896ce1db377f",
+    "archivos": [
+      {
+        "nombre": "tabla.cpp",
+        "huella": "42e2fe5cac0e4c5768fb9afb12553f4d73df1d05f2dc9e222bd3c1c0638b5956"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:34:19.866Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 entero mueve  copia  regul. orden \nint              true   true   true   true   true  \ndouble           false  true   true   true   true  \nstring           false  true   true   true   true  \nunique_ptr<int>  false  true   false  false  true  \njthread          false  true   false  false  false \nfunction<int()>  false  true   true   false  false \n",
+      "errores": ""
+    },
+    {
+      "id": "tabla-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 entero mueve  copia  regul. orden \nint              true   true   true   true   true  \ndouble           false  true   true   true   true  \nstring           false  true   true   true   true  \nunique_ptr<int>  false  true   false  false  true  \njthread          false  true   false  false  false \nfunction<int()>  false  true   true   false  false \n",
+      "errores": ""
+    }
+  ]
+}

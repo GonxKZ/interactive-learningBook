@@ -1,0 +1,32 @@
+{
+  "id": "conceptos/no-comprueba",
+  "titulo": "Una pregunta que siempre contesta que sí",
+  "determinista": true,
+  "archivos": [
+    "tamano.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tamano",
+      "titulo": "Un `double` y un `char`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "char   true false"
+        }
+      }
+    },
+    {
+      "id": "tamano-clang",
+      "titulo": "Un `double` y un `char`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "char   true false"
+        }
+      }
+    }
+  ]
+}

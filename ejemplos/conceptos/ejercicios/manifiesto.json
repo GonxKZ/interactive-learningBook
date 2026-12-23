@@ -1,0 +1,124 @@
+{
+  "id": "conceptos/ejercicios",
+  "titulo": "Las soluciones de los ejercicios",
+  "determinista": true,
+  "archivos": [
+    "cumplen.cpp",
+    "par.cpp",
+    "agenda.cpp",
+    "cerca.cpp",
+    "mezclar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cumplen",
+      "titulo": "Cinco preguntas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cumplen.cpp -o cumplen && ./cumplen",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "string       1 1 0 1 1"
+        }
+      }
+    },
+    {
+      "id": "cumplen-clang",
+      "titulo": "Cinco preguntas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cumplen.cpp -o cumplen && ./cumplen",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "string       1 1 0 1 1"
+        }
+      }
+    },
+    {
+      "id": "par",
+      "titulo": "Cuatro veces la misma, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra par.cpp -o par && ./par",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true true false true"
+        }
+      }
+    },
+    {
+      "id": "par-clang",
+      "titulo": "Cuatro veces la misma, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra par.cpp -o par && ./par",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true true false true"
+        }
+      }
+    },
+    {
+      "id": "agenda",
+      "titulo": "Un diccionario, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra agenda.cpp -o agenda && ./agenda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
+      }
+    },
+    {
+      "id": "agenda-clang",
+      "titulo": "Un diccionario, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra agenda.cpp -o agenda && ./agenda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
+      }
+    },
+    {
+      "id": "cerca",
+      "titulo": "Un margen de dos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cerca.cpp -o cerca && ./cerca",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2, 5, 4, 3, 1]\ntrue true false"
+        }
+      }
+    },
+    {
+      "id": "cerca-clang",
+      "titulo": "Un margen de dos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cerca.cpp -o cerca && ./cerca",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2, 5, 4, 3, 1]\ntrue true false"
+        }
+      }
+    },
+    {
+      "id": "mezclar",
+      "titulo": "Un punto intermedio, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12.5\n0.5 0 0.5"
+        }
+      }
+    },
+    {
+      "id": "mezclar-clang",
+      "titulo": "Un punto intermedio, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12.5\n0.5 0 0.5"
+        }
+      }
+    }
+  ]
+}

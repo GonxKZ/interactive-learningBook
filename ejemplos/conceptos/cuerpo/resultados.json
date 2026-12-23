@@ -1,0 +1,67 @@
+{
+  "id": "conceptos/cuerpo",
+  "huella": "37f1710e4b5459594d5537a27003e968874d4eed5623f2c35540c71ff6f694de",
+  "huellas": {
+    "manifiesto": "6a747348ac81a2249198e38e01900f300c5b125afbe09d118b534eb12616f000",
+    "archivos": [
+      {
+        "nombre": "menor.cpp",
+        "huella": "7869f8e7ef670706dd9b3c95b051dc0d935e8ac2dc3b5ef008f9d2ef0e65efcc"
+      },
+      {
+        "nombre": "menor.rs",
+        "huella": "cd26c6049867b6ae6de1b41cb3a3eb690c452a01f01aaa96f5f6e3c7bc67dab9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:40:06.767Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "menor",
+      "orden": "g++ -std=c++23 -Wall -Wextra menor.cpp -o menor && ./menor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "menor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra menor.cpp -o menor && ./menor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "arquetipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_ARQUETIPO menor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "menor.cpp: In instantiation of ‘bool distintos(const T&, const T&) [with T = Justo]’:\nmenor.cpp:12:51:   required from here\n   12 | template bool distintos(Justo const&, Justo const&);\n      |                                                   ^\nmenor.cpp:5:51: error: no match for ‘operator<’ (operand types are ‘const Justo’ and ‘const Justo’)\n    5 | bool distintos(T const& a, T const& b) { return a < b || b < a; }\n      |                                                 ~~^~~\nmenor.cpp:5:60: error: no match for ‘operator<’ (operand types are ‘const Justo’ and ‘const Justo’)\n    5 | bool distintos(T const& a, T const& b) { return a < b || b < a; }\n      |                                                          ~~^~~\n"
+    },
+    {
+      "id": "arquetipo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_ARQUETIPO menor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "menor.cpp:5:51: error: invalid operands to binary expression ('const Justo' and 'const Justo')\n    5 | bool distintos(T const& a, T const& b) { return a < b || b < a; }\n      |                                                 ~ ^ ~\nmenor.cpp:12:15: note: in instantiation of function template specialization 'distintos<Justo>' requested here\n   12 | template bool distintos(Justo const&, Justo const&);\n      |               ^\n1 error generated.\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 menor.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0369]: binary operation `<` cannot be applied to type `&T`\n --> menor.rs:2:7\n  |\n2 |     a < b || b < a\n  |     - ^ - &T\n  |     |\n  |     &T\n  |\nhelp: consider further restricting type parameter `T` with trait `PartialOrd`\n  |\n1 | fn distintos<T: PartialEq + std::cmp::PartialOrd>(a: &T, b: &T) -> bool {\n  |                           ++++++++++++++++++++++\n\nerror[E0369]: binary operation `<` cannot be applied to type `&T`\n --> menor.rs:2:16\n  |\n2 |     a < b || b < a\n  |              - ^ - &T\n  |              |\n  |              &T\n  |\nhelp: consider further restricting type parameter `T` with trait `PartialOrd`\n  |\n1 | fn distintos<T: PartialEq + std::cmp::PartialOrd>(a: &T, b: &T) -> bool {\n  |                           ++++++++++++++++++++++\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0369`.\n"
+    }
+  ]
+}

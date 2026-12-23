@@ -131,7 +131,7 @@ function registros(ciclo: number): readonly Solido[] {
             material: 'papel',
             luz: valor === antes ? 0 : 1,
             impresos: [
-              { texto: escrito(valor), en: [0, 0], cuerpo: valor < 1000n ? 0.52 : 0.44, letra: 'codigo' },
+              { texto: escrito(valor), en: [0, 0], cuerpo: valor < 1000n ? 0.52 : 0.46, letra: 'codigo' },
             ],
           };
         }),
@@ -230,7 +230,7 @@ const letrero = (
   en,
   mide: [ancho, 0.1, 0.8],
   material: 'papel',
-  impresos: [{ texto, en: [0, 0], cuerpo: 0.54 }],
+  impresos: [{ texto, en: [0, 0], cuerpo: 0.57 }],
 });
 
 /** Los bloques que se repiten: decodificadores y ALU, uno por boca. */
@@ -267,7 +267,7 @@ function bloques(
         id,
         suyo,
         [x + boca, SUELO + alto, Z[que] + 0.66],
-        2.7,
+        2.86,
         que === 'alu' ? `ALU ${cual}` : 'descifra',
       ),
     ];
@@ -437,7 +437,7 @@ const DEL_PROGRAMA: readonly Solido[] = [
     en: [PROGRAMA_X + (cual < 4 ? -3.05 : 3.05), SUELO, -8.5 + (cual % 4) * 1.55],
     mide: [6, 0.16, 1.35],
     material: 'papel',
-    impresos: [{ texto: `${cual + 1}  ${texto}`, en: [0, 0], cuerpo: 0.535, letra: 'codigo' }],
+    impresos: [{ texto: `${cual + 1} ${texto}`, en: [0, 0], cuerpo: 0.56, letra: 'codigo' }],
   })),
   {
     id: 'murete',

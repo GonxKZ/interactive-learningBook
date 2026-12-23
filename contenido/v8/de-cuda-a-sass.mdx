@@ -168,7 +168,7 @@ El 209 quiere decir que no hay nada ahí dentro que esta tarjeta pueda ejecutar.
 
 La regla de NVIDIA mira los dos números. El primero tiene que ser el mismo, y el segundo de la tarjeta tiene que ser igual o mayor que el del cubin <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.3.4.1, págs. 17 y 18" />. Un cubin `sm_80` se puede cargar en todas las 8. Uno `sm_89` no se carga en una 8.6, aunque sea de la misma generación. Y con cada cambio del primer número hay que volver a compilar.
 
-En la 10 y las siguientes sigue siendo así, con más trabajo del controlador. Sus cubins llevan dentro lo necesario para rehacerlos, y si la tarjeta es otra de la misma familia, los reajusta al cargarlos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.3.4.4, págs. 18 y 19" />.
+En la 10 y las siguientes sigue siendo así, con más trabajo del controlador. Sus cubins llevan dentro lo necesario para rehacerlos, y si la tarjeta es otra de la misma familia, los reajusta. Si no se le dice otra cosa, lo hace la primera vez que se lanza cada kernel <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.3.4.4, págs. 18 y 19" />.
 
 ## Traducir el PTX al arrancar
 
@@ -309,7 +309,7 @@ Al acabar se le puede pedir PTX o un cubin. Pedimos los dos y se los damos a car
 
 <Salida ejemplo="de-cuda-a-sass/en-marcha" paso="primero" />
 
-Es el problema de antes. La biblioteca es de CUDA 13.4 y el PTX que devuelve lleva un 9.4. Con el cubin no pasa, y el kernel calcula x² − 2 en 0, 1, 2 y 3. Si el programa compila para la tarjeta que tiene delante, que es lo normal, el cubin es la mejor elección, porque ya está traducido y no depende de la versión del controlador. El PTX interesa cuando lo que sale se va a guardar o a mandar a otro equipo.
+Es el problema de antes. La biblioteca es de CUDA 13.4 y el PTX que devuelve lleva un 9.4. Con el cubin no pasa, y el kernel calcula x² − 2 en 0, 1, 2 y 3. Si el programa compila para la tarjeta que tiene delante, que es lo normal, el cubin es la mejor elección, porque ya está traducido y no depende de la versión del controlador. El PTX interesa cuando lo que sale se va a mandar a otro equipo.
 
 Los coeficientes ya no son datos. Están escritos dentro de las instrucciones, y el bucle ha desaparecido:
 
@@ -317,7 +317,7 @@ Los coeficientes ya no son datos. Están escritos dentro de las instrucciones, y
 
 Hay tres `FFMA` porque hay tres coeficientes, y con otros habría salido otro kernel. La primera multiplica por `RZ`, un registro que siempre vale cero, y suma 1. Parece que sobra. `ptxas` no la quita porque si `x` fuera infinito, cero por infinito no sería cero, y el resultado cambiaría (<C id="coma-flotante" />).
 
-Compilar tarda mucho más que lanzar un kernel. Sale a cuenta cuando el kernel se va a usar muchas veces, y desde CUDA 12.9 NVRTC guarda lo que hace en la caché de cómputo <F id="17-2026-nvidia-nvrtc-13-5" en="cap. 11, pág. 63" />.
+Compilar tarda mucho más que lanzar un kernel. Sale a cuenta cuando el kernel se va a usar muchas veces, y desde CUDA 12.9 NVRTC también usa la caché de cómputo. Guarda en ella el último paso, el que acaba en el PTX o en el cubin. El C++ se vuelve a leer cada vez, con todas sus cabeceras <F id="17-2026-nvidia-nvrtc-13-5" en="cap. 11, pág. 63" />.
 
 ## Un kernel repartido en varios archivos
 
@@ -335,7 +335,7 @@ El error lo da `ptxas`. Si no se le dice otra cosa, cada archivo tiene que dar u
 
 <Salida ejemplo="de-cuda-a-sass/separado" paso="con-rdc" />
 
-Ahora hay una llamada de verdad. En `00a0` se guarda en `R20` y `R21` la dirección a la que hay que volver, y `CALL` salta a `frena`. Los ceros son huecos, porque esta lista se ha sacado antes de cargar el programa. Llamar tiene un precio, y no es solo el salto. El kernel ha tenido que guardar una dirección en `R16` y `R17`, que son registros que la función no puede cambiar, y hace la multiplicación por 0,98 en otro sitio.
+Ahora hay una llamada de verdad. En `00a0` se guarda en `R20` y `R21` la dirección a la que hay que volver, y `CALL` salta a `frena`. Los ceros son huecos, porque esta lista se ha sacado antes de cargar el programa. Llamar tiene un precio, y no es solo el salto. El kernel ha tenido que guardar una dirección en `R16` y `R17`. Hay registros que una función tiene que dejar como estaban <F id="17-2026-nvidia-ptx-isa-9-5" en="§11.5.8, pág. 947" />, y por lo que se ve estos son dos de ellos. La multiplicación por 0,98 se hace en otro sitio.
 
 Si se olvida un archivo, el error ya no es de `ptxas`. Es de `nvlink`, y se parece al de cualquier enlazador:
 
@@ -351,7 +351,7 @@ De `frena` queda la multiplicación. Es lo mismo que hace la optimización al en
 
 <Desarrolla tema="ptx-en-linea" />
 
-CUDA tiene funciones para casi todo lo que se le puede pedir a la tarjeta, y le faltan algunas. No hay ninguna que diga en qué carril del warp está un hilo. PTX tiene un registro para eso, `%laneid`, y se puede leer con <Define id="ptx-en-linea">PTX en línea</Define>:
+CUDA tiene funciones para casi todo lo que se le puede pedir a la tarjeta, y por dentro muchas son una línea de PTX. Para saber en qué carril del warp está un hilo, PTX tiene un registro, `%laneid`. En `<cuda/hierarchy>` hay una función que lo lee, y aquí lo vamos a leer a mano, con <Define id="ptx-en-linea">PTX en línea</Define>, que es lo que hace ella:
 
 <Codigo ejemplo="de-cuda-a-sass/en-linea" archivo="carril.cu" region="carril" />
 
@@ -371,7 +371,7 @@ El `mov` ha pasado a ser un `S2R`, que es como se lee un registro especial, y la
 
 ### Lo que el compilador no sabe de ese texto
 
-Para `cicc`, un `asm` es una caja con entradas y salidas. No sabe qué hay dentro. Este kernel espera hasta que pasan diez mil ciclos, leyendo el reloj del SM en cada vuelta, y por si acaso se para a los diez millones de vueltas:
+Para `cicc`, un `asm` es una caja con entradas y salidas. No sabe qué hay dentro. Este kernel espera hasta que pasan diez mil ciclos, leyendo el reloj del SM en cada vuelta, y por si acaso se para a los diez millones de vueltas. En un programa se usaría `clock()`, que ya viene con CUDA. Escrito a mano se ve qué hace el compilador con el texto:
 
 <Codigo ejemplo="de-cuda-a-sass/en-linea" archivo="reloj.cu" region="reloj" />
 
@@ -442,6 +442,8 @@ Las cuatro funciones son PTX en línea. La carta se escribe y se lee con instruc
 
 <Codigo ejemplo="de-cuda-a-sass/carta" archivo="carta.cu" region="leer" />
 
+`ORDEN` y `AVISO` son macros. De momento la primera está vacía y la segunda pone el `.acquire.gpu`.
+
 La carta puede estar en 0 la primera vez que se mira. Pero si el aviso está en 1, la segunda vez tiene que haber un 1. El kernel lo repite unos trece millones de veces y cuenta cada combinación.
 
 <Predice id="una-carta-vieja" pregunta="¿Cuántas veces sale un 0 en la primera lectura, un 1 en el aviso y otro 0 en la segunda lectura?">
@@ -475,7 +477,17 @@ Hemos probado con `nvcc` 13.1 y con el traductor que lleva el controlador. La pr
 
 Las notas de la versión 13.5 no dicen nada de esto, y no hemos podido probar con ella. Tampoco sabemos si pasa en otras tarjetas.
 
-El arreglo es decir la verdad sobre la carta. La leen y la escriben hilos distintos a la vez, y a esas lecturas les corresponde `.relaxed.gpu`, que no ordena nada pero avisa de que el valor puede cambiar por el camino. Con ellas, `ptxas` deja la segunda:
+Hay una prueba de que la lectura hace falta. Para el manual, leer el aviso con `.acquire` es lo mismo que leerlo con `.relaxed` y poner detrás una valla, `fence.acq_rel` <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.8, pág. 110" />. Cambiamos solo esa macro:
+
+<Codigo ejemplo="de-cuda-a-sass/carta" archivo="carta.cu" region="aviso" />
+
+<Salida ejemplo="de-cuda-a-sass/carta" paso="sass-valla" />
+
+<Salida ejemplo="de-cuda-a-sass/carta" paso="cuentas-valla" />
+
+Detrás de la valla sí está la segunda lectura, y no sale ninguna carta vieja. Son dos maneras de escribir lo mismo, y `ptxas` ha respetado una de las dos.
+
+En un programa de verdad, el arreglo es decir la verdad sobre la carta. La leen y la escriben hilos distintos a la vez, y a esas lecturas les corresponde `.relaxed.gpu`, que no ordena nada pero avisa de que el valor puede cambiar por el camino. Con ellas, `ptxas` deja la segunda:
 
 <Salida ejemplo="de-cuda-a-sass/carta" paso="sass-relajada" />
 
@@ -576,7 +588,7 @@ En las columnas primera, segunda, tercera y quinta hay al menos dos unos, y sale
 
 No se ha ganado nada. `ptxas` ha visto que las operaciones de la versión en C++ caben en una `LOP3` y ha calculado la misma tabla. Solo cambia el orden en el que lee los registros, y con la mayoría da igual. El `asm` ha quedado peor de leer y hace lo mismo.
 
-Antes de escribir PTX a mano conviene mirar si ya lo hace el compilador. Merece la pena para lo que no se puede decir en C++, como el número de carril.
+Antes de escribir PTX a mano conviene mirar si ya lo hace el compilador. Merece la pena para lo que no tiene ninguna función, como leer en qué SM está el hilo, que en PTX es `%smid`.
 
 </Solucion>
 
@@ -596,9 +608,9 @@ El programa ya está en marcha en el equipo del usuario, así que se le puede pr
 
 Lo mejor es un cubin para la tarjeta que haya. Se pregunta la capacidad de cómputo con `cudaGetDeviceProperties` y se pasa en `-arch=sm_xx`. Funciona con cualquier controlador de la misma versión mayor, aunque sea más viejo que tu NVRTC, y con el PTX no.
 
-La segunda vez no hay que volver a compilar. Desde la 12.9 lo resuelve la caché de cómputo. Si se quiere guardar algo propio, lo que distingue a un cubin de otro es la fórmula, la arquitectura, las opciones y la versión de NVRTC, y si falta una de las cuatro se acabará cargando uno que no toca.
+Para la segunda vez conviene guardar el cubin. La caché de cómputo ayuda desde la 12.9, pero solo se ahorra el final, y el C++ se vuelve a leer entero. Con el cubin en un archivo propio no hay que llamar a NVRTC. Lo que distingue a uno de otro es la fórmula, la arquitectura, las opciones y la versión de NVRTC, y si en el nombre falta una de las cuatro se acabará cargando uno que no toca.
 
-Queda la tarjeta que NVRTC no conoce. Pedirle un cubin para ella da un error, y ahí sí conviene el PTX, con la arquitectura virtual más alta que conozca. Para una generación nueva hace falta un controlador nuevo, así que entenderá un PTX antiguo. Es el único caso en que el PTX es mejor, y con él el programa sigue funcionando sin que hayas publicado otra versión.
+Queda la tarjeta que NVRTC no conoce. Pedirle un cubin para ella da un error, y ahí sí conviene el PTX, con la arquitectura virtual más alta que conozca. Para una generación nueva hace falta un controlador nuevo, así que entenderá un PTX antiguo. En este programa es el único caso en que el PTX es mejor, y con él el programa sigue funcionando sin que hayas publicado otra versión.
 
 Hay que pensar además en la fórmula mal escrita. `nvrtcCompileProgram` devuelve un error y el registro dice la línea, que será la del código que has generado y no la del usuario.
 

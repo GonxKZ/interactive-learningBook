@@ -1,0 +1,22 @@
+{
+  "id": "ordenar/sin-saltos",
+  "titulo": "Partir sin saltar",
+  "archivos": [
+    "particion.hpp",
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Un millón de números, al azar y en orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && cuenta() { valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./contar $1 $2 2>&1 | awk '{ gsub(\",\", \"\") } / I +refs/ { i = $NF } /Mispredicts/ { m = $3 } END { print i, m }'; }; echo 'por cada mil números     instrucciones  saltos mal adivinados'; for e in al-azar en-orden; do set -- $(cuenta nada $e); i0=$1 m0=$2; for c in con sin; do set -- $(cuenta $c $e); printf '%s, %-3s salto %*d %22d\\n' $e $c 10 $((($1-i0)/1000)) $((($2-m0+500)/1000)); done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^en-orden, sin salto +\\d+ +\\d+$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

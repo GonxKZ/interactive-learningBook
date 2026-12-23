@@ -1,0 +1,33 @@
+{
+  "id": "rx-particion-sin-saltos",
+  "titulo": "El mismo bucle, con salto y sin él",
+  "archivo": "partir.cpp",
+  "capas": [{ "id": "gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2" }],
+  "notas": [
+    {
+      "capa": "gcc-o2",
+      "contiene": "jge .L3",
+      "texto": "Si no es menor que el pivote, se salta el intercambio. Con números al azar, el procesador falla la mitad de las veces al adivinar si saltará."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "movl %r8d, (%rax)",
+      "texto": "Aquí se escribe siempre, sea menor o no. Entre esta comparación y el final de la vuelta no hay ningún salto."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "setl %cl",
+      "texto": "Convierte la comparación en un número, 1 si era menor y 0 si no."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "addq %rcx, %rdx",
+      "texto": "Suma ese 1 o ese 0 a los menores que lleva. En la otra función, esta suma se saltaba."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jne .L10",
+      "texto": "Este salto vuelve al principio y se toma siempre menos la última vez, así que se adivina bien."
+    }
+  ]
+}

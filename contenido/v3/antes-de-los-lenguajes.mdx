@@ -226,7 +226,7 @@ En la celda se ha quedado la última vuelta que se guardó, la que va a la instr
   </Respuesta>
 </Predice>
 
-Wirth da otra razón contra las vueltas fijas, y esta se nota aunque nadie use recursión. Si dos programas a la vez comparten la subrutina, uno pisa la vuelta del otro, así que cada uno necesita su propia copia del código. Que varios puedan estar dentro del mismo código sin estorbarse es la <T id="reentrada">reentrada</T>. Hoy el código de `printf` está una vez en la memoria física y lo comparten todos los procesos que usan esa biblioteca. Se puede porque ninguno escribe en él.
+Wirth da otra razón contra las vueltas fijas, y esta se nota aunque nadie use recursión. Si dos programas a la vez comparten la subrutina, uno pisa la vuelta del otro, así que cada uno necesita su propia copia del código. Que varios puedan estar dentro del mismo código sin estorbarse es la <T id="reentrada">reentrada</T>. Hoy los procesos que cargan la misma biblioteca de C comparten en la memoria física una sola copia del código de `printf`. Se puede porque ninguno escribe en ella.
 
 ## Rutinas de otros
 

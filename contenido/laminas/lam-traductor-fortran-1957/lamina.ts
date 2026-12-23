@@ -59,7 +59,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Averigua en qué orden hay que hacer las cuentas de una fórmula.',
       porQue:
-        'En `A + B**C*(E+F)` el orden no está escrito. Se sabe por costumbre, y la máquina no la tiene.',
+        'En `A + B*(E+F)` el orden no está escrito. Se sabe por costumbre, y la máquina no la tiene.',
       sinElla:
         'Las cuentas se harían de izquierda a derecha y casi todas las fórmulas darían otro resultado.',
       detalle: [

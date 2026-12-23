@@ -1,0 +1,395 @@
+Este kernel dobla los números de un vector:
+
+<Codigo ejemplo="memoria-unificada/toque" archivo="toque.cu" region="kernel" />
+
+No tiene nada de particular. Lo nuevo es de dónde sale el vector, porque en vez de `cudaMalloc` hay otra función:
+
+<Codigo ejemplo="memoria-unificada/toque" archivo="toque.cu" region="pedir" />
+
+Con ella no hace falta copiar nada. La CPU llena `x` con un bucle, y después el mismo puntero se le pasa al kernel dos veces seguidas. `apunta` mide lo que tarda cada una:
+
+<Codigo ejemplo="memoria-unificada/toque" archivo="toque.cu" region="gestionada" />
+
+<Predice id="primero-y-segundo" pregunta="¿Cuánto tardará el primer kernel comparado con el segundo?">
+  <Opcion>Lo mismo, porque hacen lo mismo con los mismos datos</Opcion>
+  <Opcion>Más o menos el doble</Opcion>
+  <Opcion correcta>Decenas de veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="memoria-unificada/toque" paso="dos-kernels" />
+
+El segundo recorre los 256 MiB en 2,4 milisegundos, que es lo que da la memoria de la tarjeta. El primero ejecuta las mismas instrucciones con los mismos números y tarda decenas de veces más. También tarda bastante más que copiar el vector a mano, que son 21 milisegundos.
+
+  </Respuesta>
+</Predice>
+
+En el primer kernel ha pasado algo que no está escrito en el programa. Todas las medidas del capítulo son de este portátil, con una GeForce RTX 4070 Laptop y Linux, y cada una es la menor de muchas.
+
+## Un puntero que vale en los dos lados
+
+<Desarrolla tema="un-puntero-para-las-dos" />
+
+Lo que devuelve `cudaMallocManaged` es <Define id="memoria-gestionada">memoria gestionada</Define>, que mucha gente llama memoria unificada. El puntero vale en la CPU y dentro de un kernel, y el controlador decide en cuál de las dos memorias está cada <T id="pagina">página</T> <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.2.2" />.
+
+En <C id="cruzar-el-bus">el capítulo anterior</C> ya había un puntero que servía en los dos sitios, el de `cudaMallocHost`. Con aquel los datos no se movían de la RAM, y el kernel los leía por el bus cada vez, mientras que las páginas de la memoria gestionada se mudan a donde las usan y se quedan ahí.
+
+Cuando `cudaMallocManaged` vuelve, puede que todavía no haya ni memoria reservada. Cada página nace en el lado que la toca por primera vez <F id="17-2017-harris-unified-memory" en="§What Happens on Pascal When I call cudaMallocManaged()?" />. En nuestro programa la primera en tocarlas es la CPU, al llenar el vector, así que cuando se lanza el kernel están todas en la RAM.
+
+## Antes se subía todo por si acaso
+
+<Desarrolla tema="antes-de-pascal" />
+
+La memoria gestionada llegó con CUDA 6, y las GPU de entonces no podían hacer lo que vamos a contar. En una CPU, si un programa toca una página que no está, salta un <T id="fallo-de-pagina">fallo de página</T>, el sistema operativo la pone en su sitio y la instrucción <C id="fallos-de-pagina">se repite</C>. Una GPU de aquellas no sabía hacer eso, y si a un kernel le faltaba una página cuando ya estaba en marcha, no había manera de parar los hilos, traerla y seguir.
+
+La solución fue no dejar que faltara ninguna. Antes de cada kernel, CUDA subía todas las páginas que la CPU hubiera tocado desde el anterior, aunque el kernel no las fuera a usar <F id="17-2017-harris-unified-memory" en="§What Happens on Kepler When I call cudaMallocManaged()?" />. De ahí salían otras dos limitaciones. La CPU no podía tocar esa memoria mientras hubiera un kernel en marcha, y no se podía pedir más de la que tuviera la GPU <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="pág. 26" />.
+
+En Windows sigue siendo así, también con las tarjetas nuevas y también dentro de WSL <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.3" />. Si ejecutas allí los programas de este capítulo, los números no se parecerán a los nuestros.
+
+## La GPU aprende a fallar
+
+<Desarrolla tema="fallos-de-pagina-en-la-gpu" />
+
+La <Hito id="ms-2017-pascal-volta-unified-tensor-cores">Pascal</Hito> de 2016 fue la primera GPU de NVIDIA con fallos de página en hardware <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="pág. 9" />. Desde entonces un kernel empieza sin que se haya subido nada. Cuando un <T id="warp">warp</T> toca una página que no está en la GPU, se queda parado, y el controlador hace tres cosas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.1.2.1.2" />. La borra de la <T id="tabla-de-paginas">tabla de páginas</T> de la CPU, copia los datos y la apunta en la tabla de la GPU. Después el warp repite la lectura, y esta vez la encuentra.
+
+Es una <Define id="migracion-de-paginas-a-la-gpu">migración</Define>, y la lámina la sigue de principio a fin:
+
+<Lamina id="lam-vida-de-una-pagina-gestionada" recorrido="primer-toque" />
+
+En ese camino hay algo que no se ve desde el kernel. El controlador es un programa, y corre en la CPU. Cada fallo es un aviso que tiene que llegarle, y la respuesta tiene que volver. <Epi c="observacion">Si la CPU está ocupada con otra cosa, el kernel tarda más</Epi>, aunque la GPU no tenga nada más que hacer. En el segundo ya no quedan fallos que atender, así que sale siempre igual por muy cargada que esté la máquina.
+
+Mark Harris contó la misma sorpresa cuando la Pascal era nueva. Su programa de prueba sumaba dos vectores, y en una P100 no llegaba a 6 GB/s, menos que en la GPU de su portátil, una Kepler de bastantes años antes <F id="17-2017-harris-unified-memory" en="§Fast GPU, Fast Memory… Right?" />. La del portátil no sabía fallar, y las páginas se le subían antes de empezar a contar el tiempo. En la P100 se movían con el reloj en marcha.
+
+## Nadie ha escrito una copia
+
+<Desarrolla tema="mito-21-memoria" />
+
+<Mito n={21} />
+
+Hay más cosas en esa salida. La copia en sí, sumando todos los viajes de subida, son unos 9 milisegundos. El resto de lo que dura el kernel es atender fallos.
+
+Tampoco hay un fallo por página, porque en 64 MiB hay 16 384 páginas de 4 KiB, y los viajes de subida son unos dos mil. En la mitad de ellos nadie había tocado nada. Nsight Systems apunta el motivo de cada viaje <F id="17-2026-nvidia-nsight-systems-guide" en="§Unified Memory Transfer Trace" />, y los que hace el controlador por su cuenta salen en la tabla como «por si acaso». Cuando ve que un kernel está pidiendo páginas de una zona, le sube también las de al lado antes de que falle en ellas.
+
+## Páginas que van y vuelven
+
+<Desarrolla tema="paginas-que-van-y-vuelven" />
+
+Cuando la CPU suma el vector al final, las páginas ya no son suyas. Falla en la primera, el controlador se la trae, y la GPU la pierde. En este sentido se ve muy bien cómo se adelanta el controlador, porque la CPU lee de seguido con un solo hilo. Esto es lo que pasa con un trozo de 2 MiB:
+
+<Salida ejemplo="memoria-unificada/migraciones" paso="bloque" />
+
+El primer fallo trae la página y las quince que van detrás, 64 KiB en total. El segundo, otros 64. A partir de ahí cada fallo trae tanto como lo que ya había llegado, 128, 256, 512 y 1024 KiB. Con seis fallos ha vuelto un trozo que tiene 512 páginas. <Epi c="implementacion">NVIDIA dice que el controlador se guía por la <T id="localidad">localidad</T></Epi> <F id="17-2017-harris-unified-memory" en="§What Happens on Pascal When I call cudaMallocManaged()?" />, y no cuenta cómo. Estos números los hemos sacado mirando.
+
+La apuesta sale bien si se lee seguido. Si se salta de un sitio a otro, se mueven muchas páginas que nadie va a usar. Este programa escribe un número en unas cuantas páginas, repartidas por un vector de 256 MiB que estaba en la GPU, y luego lanza el kernel:
+
+<Codigo ejemplo="memoria-unificada/paginas" archivo="paginas.cu" region="tocar" />
+
+<Salida ejemplo="memoria-unificada/paginas" paso="medir" />
+
+Tocar una página casi no se nota. Es lo que hace un bucle que mira en cada vuelta si el error ya es pequeño, y como es una página sola se puede dejar así. Con 256 páginas, que juntas son un solo mebibyte, el kernel ya tarda varias veces más. Y tocar 4096 cuesta lo mismo que tocar las 65 536. Como cada fallo se lleva por lo menos 64 KiB, con una de cada dieciséis se mueven todas.
+
+El caso peor es el de un bucle en el que la CPU y la GPU se turnan. El kernel calcula, la CPU repasa el vector entero, y vuelta a empezar. En cada vuelta suben todas las páginas y vuelven a bajar todas, y el que lea el programa no lo sabrá, porque no hay ni una línea que lo diga.
+
+## Avisar antes
+
+<Desarrolla tema="prefetch-y-consejos" />
+
+El controlador intenta adivinar, y quien ha escrito el programa casi siempre lo sabe. Si el siguiente kernel va a leer el vector entero, se le puede decir. Es un <Define id="prefetch-de-memoria-gestionada">prefetch</Define>:
+
+<Codigo ejemplo="memoria-unificada/toque" archivo="toque.cu" region="prefetch" />
+
+`cudaMemPrefetchAsync` recibe el puntero, cuántos bytes y adónde llevarlos. Va en un stream, como una copia, así que no empieza hasta que acaba lo que se haya pedido antes en ese stream, y lo que venga detrás lo espera <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.4.1" />. Con eso, el programa que contaba viajes queda así:
+
+<Salida ejemplo="memoria-unificada/migraciones" paso="con-prefetch" />
+
+Han subido los mismos 64 MiB, ahora en 32 viajes de 2 MiB, y el kernel no ha tenido ni un fallo. La vuelta sigue igual, porque nadie ha avisado de que la CPU iba a leerlo.
+
+Los bytes tardan en cruzar lo mismo que en una copia escrita a mano. Aquí están las dos maneras, medidas con el reloj y con 256 MiB:
+
+<Salida ejemplo="memoria-unificada/toque" paso="copiar-o-adelantar" />
+
+Las dos primeras filas son un programa con `cudaMalloc` y `cudaMemcpy` desde <T id="memoria-fijada">memoria fijada</T>. Las otras dos, la memoria gestionada con el prefetch delante del kernel. El prefetch tiene un trabajo que la copia no tiene, que es cambiar las tablas de páginas de los dos lados. Lo hace la CPU, y por eso le cuesta más cuanto más ocupada está. Con el portátil tranquilo nos han salido las dos iguales, y de todas formas el kernel ya no tiene que esperar.
+
+Un prefetch que sobra o que falta no cambia ningún resultado. Si te olvidas de uno, las páginas se mueven con fallos, y solo se nota en lo que tarda.
+
+Aquí puedes elegir cuántos datos hay y quién los toca, y ver en qué se va el tiempo de cada manera:
+
+<Instrumento id="ins-coste-de-no-copiar" />
+
+### Consejos para cuando los usan los dos
+
+Con el prefetch se dice adónde llevar los datos ahora. Con `cudaMemAdvise` se dice cómo se van a usar de aquí en adelante. Hay tres consejos <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="págs. 460 y 461" />, y para probarlos hemos puesto a la CPU y a la GPU a leer por turnos los mismos 64 MiB:
+
+<Codigo ejemplo="memoria-unificada/consejos" archivo="consejos.cu" region="consejos" />
+
+<Salida ejemplo="memoria-unificada/consejos" paso="medir" />
+
+Sin decir nada, las páginas van y vuelven en cada turno.
+
+`ReadMostly` avisa de que casi siempre se va a leer. El controlador deja entonces una copia en cada lado, y nadie vuelve a esperar. Cuando alguien escribe en una página hay que tirar las demás copias, que se quedarían viejas, así que el consejo solo conviene si eso pasa pocas veces.
+
+En la tercera fila hay dos consejos juntos. `PreferredLocation` dice que las páginas vivan en la CPU, y `AccessedBy`, que la GPU las tenga siempre apuntadas en su tabla. Con eso el kernel las lee desde la RAM sin fallar, que es lo mismo que hacía la <T id="memoria-anfitrion-mapeada">memoria mapeada</T>. No se mueve ninguna página, pero los datos cruzan el bus en cada pasada, y por eso el kernel tarda quince veces más que cuando tiene una copia en la tarjeta.
+
+La última fila es peor que no decir nada. Le hemos pedido que las páginas vivan en la GPU, y la CPU no puede leer esa memoria desde fuera. Cada vez que toca una hay que traérsela. Lo que cambia es que el controlador ya no se adelanta, porque le hemos dicho que el sitio de esas páginas es el otro, y trae solo la que ha fallado. Con un vector de 16 MiB se ve en los viajes:
+
+<Salida ejemplo="memoria-unificada/migraciones" paso="una-a-una" />
+
+Son 4096 viajes de 4 KiB, uno por página. NVIDIA recomienda usar los consejos solo si se ha comprobado que ayudan <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.4" />, y esta fila es un buen motivo.
+
+## Más memoria de la que hay
+
+<Desarrolla tema="mas-memoria-de-la-que-hay" />
+
+Si las páginas pueden irse cuando hacen falta en otro lado, también pueden irse cuando no queda sitio. Con memoria gestionada se puede pedir más de la que tiene la GPU <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.4.5" />, y lo que no cabe se queda en la RAM.
+
+Esta tarjeta tiene 8 GB. Para no necesitar un vector tan grande, antes hemos ocupado casi toda la memoria con otra cosa y hemos dejado un gibibyte libre:
+
+<Codigo ejemplo="memoria-unificada/sobra" archivo="sobra.cu" region="llenar" />
+
+Después se piden vectores cada vez mayores, y el kernel los recorre varias veces seguidas. Con uno de 768 MiB, que cabe, cada pasada son unos 7 milisegundos.
+
+<Predice id="un-poco-de-mas" pregunta="¿Cuánto tardará cada pasada con uno de 1024 MiB, que no cabe por muy poco?">
+  <Opcion>Nada, porque dará un error</Opcion>
+  <Opcion>Unos 10 milisegundos, y un poco más por lo que no cabe</Opcion>
+  <Opcion correcta>Más de cincuenta veces lo que el de 768</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="memoria-unificada/sobra" paso="medir" />
+
+Con `cudaMalloc` no cabe, y la llamada devuelve un error. Con memoria gestionada funciona, pero la pasada ya no se cuenta en unos milisegundos, y eso que solo faltaba sitio para un mebibyte.
+
+  </Respuesta>
+</Predice>
+
+Para que entre una página hay que echar otra, y la que sale tiene que volver a la RAM. Como el kernel recorre el vector de principio a fin y luego otra vez desde el principio, las páginas que se echan para que quepa el final son justo las que se van a pedir al empezar la vuelta siguiente, y para traerlas de vuelta hay que echar otras que harán falta un poco después. Es la <T id="hiperpaginacion">hiperpaginación</T> que ya vimos en la RAM y el disco, un piso más arriba.
+
+Pasarse no siempre es un desastre. Si el kernel lee cada dato una sola vez, el viaje había que hacerlo de todas formas. Y si de un vector enorme solo usa una parte, se queda en la GPU esa parte y lo demás no molesta. Con varias pasadas a todo el vector, lo que funciona es partirlo en trozos que quepan y acabar con uno antes de subir el siguiente.
+
+## También lo que viene de malloc
+
+<Desarrolla tema="hmm" />
+
+Hasta ahora toda la memoria se ha pedido con CUDA. Este programa construye un árbol binario con `new`, de la manera más corriente:
+
+<Codigo ejemplo="memoria-unificada/punteros" archivo="arbol.cu" region="arbol" />
+
+El kernel recibe la raíz y va bajando por los punteros. La función `esta` lleva dos marcas para que el compilador haga una versión para cada lado, y así luego se puede comprobar el resultado con la CPU:
+
+<Codigo ejemplo="memoria-unificada/punteros" archivo="arbol.cu" region="buscar" />
+
+Y se lanza sin copiar nada. Las claves son un `std::vector`, y la cuenta de las encontradas es una variable local de `main`, que está en la pila de la CPU:
+
+<Codigo ejemplo="memoria-unificada/punteros" archivo="arbol.cu" region="llamar" />
+
+<Salida ejemplo="memoria-unificada/punteros" paso="buscar" />
+
+Sale lo mismo en los dos lados, y a CUDA no le hemos hablado de ninguna de esas direcciones. Es por <Define id="hmm">HMM</Define>, una parte del núcleo de Linux con la que el controlador puede seguir la tabla de páginas del proceso. Un kernel puede usar cualquier puntero de la CPU, y sus páginas se mudan igual que las gestionadas.
+
+Hacen falta un Linux 6.1.24, 6.2.11 o 6.3 en adelante, una GPU de la generación Turing o posterior y el controlador con los módulos abiertos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.1" />. Para saber si tu máquina lo tiene, `nvidia-smi -q | grep Addressing` dice `HMM` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.2.2.2" />. Sin él, el kernel se para en el primer acceso, porque esa dirección no está en ninguna tabla que la GPU conozca.
+
+La comodidad se paga la primera vez:
+
+<Salida ejemplo="memoria-unificada/toque" paso="malloc" />
+
+Es el mismo vector de 256 MiB del principio, ahora con memoria de `malloc`. El primer kernel tarda varias veces más que con memoria gestionada. Una vez que las páginas están en la GPU, da igual de dónde salieran.
+
+### Leer los datos no es ejecutar el código
+
+Si el kernel puede leer un `std::vector`, parece que también podría añadirle un elemento. No compila:
+
+<Codigo ejemplo="memoria-unificada/vector" archivo="vector.cu" region="vector" />
+
+<Salida ejemplo="memoria-unificada/vector" paso="vector" />
+
+Con HMM el kernel llega a los datos del vector, pero `push_back` es código, y solo se ha compilado para la CPU. Los datos se pueden mudar de una memoria a otra porque los bytes son los mismos en las dos, y las instrucciones no lo son, así que en un kernel solo se puede llamar a funciones que también se hayan compilado para la GPU, como `esta`. Hay además cosas de C++ que allí no existen, como las excepciones:
+
+<Codigo ejemplo="memoria-unificada/vector" archivo="lanzar.cu" region="lanzar" />
+
+<Salida ejemplo="memoria-unificada/vector" paso="lanzar" />
+
+Qué parte de C++ entra en un kernel y cuál no lo cuenta <C id="cpp-en-la-gpu">su capítulo</C>.
+
+## Las cuatro clases
+
+<Desarrolla tema="cuatro-clases-de-memoria-unificada" />
+
+El mismo programa puede portarse de cuatro maneras según la máquina. Para saber en cuál estás hay que preguntar tres cosas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.2.1, tabla 3" />:
+
+<Codigo ejemplo="memoria-unificada/atributos" archivo="atributos.cu" region="preguntar" />
+
+<Salida ejemplo="memoria-unificada/atributos" paso="preguntar" />
+
+La primera pregunta es si la GPU puede fallar en una página. Si no puede, la memoria unificada es la limitada, la de Windows. La segunda es si eso vale también para la memoria que no ha pedido CUDA. La tercera, si hay una tabla de páginas para las dos o una en cada lado.
+
+<Lamina id="lam-cuatro-clases-de-memoria-unificada" recorrido="este-portatil" />
+
+En un programa que vaya a ejecutar otra gente conviene preguntarlo al empezar. Si la primera respuesta es un 0, un vector más grande que la memoria de la GPU no se podrá pedir, y si lo es la segunda, un puntero de `malloc` no se puede pasar a un kernel.
+
+## Cuando no hace falta mover la página
+
+<Desarrolla tema="grace-hopper-y-las-apu" />
+
+La cuarta clase no la podemos medir aquí. Grace Hopper une una CPU de NVIDIA y una H100 con un enlace que se llama <T id="nvlink">NVLink-C2C</T> y da 900 GB/s entre los dos sentidos, siete veces lo que PCIe 5 <F id="17-2022-choquette-hopper-in-depth" en="§Introducing the NVIDIA H100 Tensor Core GPU" />.
+
+El ancho ayuda, y el cambio de fondo está en otro sitio. La GPU no tiene una tabla aparte para la memoria del proceso. Usa la de la CPU, con un servicio que se llama <Define id="ats">ATS</Define>. Un kernel puede leer un dato de la RAM sin que la página se mueva, y la CPU puede leer lo que está en la GPU. Lo que cruza es la línea que se ha pedido, y el hardware se ocupa de que nadie lea un valor viejo <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.1.2.1.2" />.
+
+Entonces no está claro cuándo conviene mudar una página. Lo que hacen estas máquinas es contar cuántas veces lee la GPU cada una de las que están lejos, para mudar solo las que más se usan <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.1.2.8" />. La memoria de `cudaMalloc` sigue siendo solo de la GPU, y la CPU no la puede leer ni en esas máquinas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.2.2.1" />.
+
+La MI300A de AMD va más lejos. Lleva la CPU y la GPU en el mismo encapsulado, con una sola memoria para las dos <F id="17-2023-amd-cdna3-mi300-whitepaper" en="pág. 3" />, de 128 GB <F id="17-2023-amd-cdna3-mi300-whitepaper" en="pág. 11" />. Como no hay dos sitios donde pueda estar una página, no hay nada que mudar. Es lo que mucha gente imagina al oír «memoria unificada». En un móvil siempre ha sido así, y en una GPU de centro de datos AMD dice que la suya es la primera.
+
+## Cuándo usarla
+
+<Desarrolla tema="cuando-usarla" />
+
+Lo que hace buena a la memoria gestionada es que se puede empezar por ella. Se escribe el programa sin copias, se comprueba que el resultado es el que tiene que ser y después se mira con Nsight Systems qué páginas se mueven. Donde haya muchas, se pone un prefetch, y como al ponerlo no puede cambiar el resultado, se puede ir haciendo de uno en uno.
+
+También sale a cuenta con las estructuras llenas de punteros, como el árbol. Para copiarlo a mano habría que recorrerlo entero, meter los nodos en un vector y cambiar cada puntero por una posición, porque las direcciones de la RAM no valdrían en la tarjeta. Y sale a cuenta con los datos de los que solo se usa una parte que no se conoce de antemano, porque se sube esa parte y nada más.
+
+En un bucle que se repite millones de veces y en el que ya se sabe qué se mueve y cuándo, es mejor escribirlo. Puede ser con prefetch o con copias desde memoria fijada, que tardan casi lo mismo. Las copias tienen a favor que no dependen de la clase de máquina, y que en el programa se ve lo que cruza el bus.
+
+De una manera o de otra, mientras los datos suben la GPU está esperando. Lo que queda es que calcule un trozo mientras llega el siguiente, y de eso trata <C id="streams-y-grafos">el próximo capítulo</C>.
+
+## Ejercicios
+
+<Ejercicio id="medio-vector" titulo="Solo la mitad" tipo="codigo">
+
+En el programa del principio, la CPU llena solo la primera mitad del vector y el kernel lo dobla entero. ¿Dónde nacen las páginas de la segunda mitad? ¿Tardará el primer kernel la mitad que antes? ¿Qué números habrá en esa mitad?
+
+<Pista>
+
+La página nace en el lado que la toca primero.
+
+</Pista>
+
+<Solucion>
+
+Las de la primera mitad están en la RAM y suben con fallos, como antes. Las de la segunda no las ha tocado nadie, así que nacen en la GPU cuando el kernel llega a ellas, y no hay nada que traer por el bus.
+
+Aun así no se tarda la mitad:
+
+<Salida ejemplo="memoria-unificada/medio" paso="medir" />
+
+Una página que nace en la GPU también empieza con un fallo. Hay que reservarle un sitio y apuntarla en la tabla, y de eso se ocupa el mismo controlador. Lo único que se ahorra es el viaje.
+
+Con los números de esa mitad no se puede contar, porque `cudaMallocManaged` no promete la memoria a cero, igual que no la promete `malloc`. Aunque un día salgan ceros, doblar un valor que nadie ha escrito es un error del programa.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="seguidas-o-repartidas" titulo="Seguidas o repartidas" tipo="lapiz">
+
+Un vector de 64 MiB está en la GPU, y la CPU escribe en 256 de sus páginas. Con la tabla del trozo de 2 MiB, calcula cuántos fallos habrá y cuántos mebibytes bajarán si las 256 páginas son las primeras del vector. ¿Y si están repartidas, una cada 256 KiB?
+
+<Solucion>
+
+Seguidas son 1 MiB. El primer fallo trae 64 KiB, el segundo otros 64, y los siguientes 128, 256 y 512, que en total hacen 1024. Son cinco fallos y baja justo lo que hacía falta:
+
+<Salida ejemplo="memoria-unificada/migraciones" paso="seguidas" />
+
+Repartidas, ninguna cae en lo que ha traído la anterior. Hay 256 fallos y cada uno trae 64 KiB, así que bajan 16 MiB para escribir en uno:
+
+<Salida ejemplo="memoria-unificada/migraciones" paso="repartidas" />
+
+Los `0.0 MiB` de la primera salida son cinco páginas de 4 KiB, que no llegan a una décima.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-consejo" titulo="Una tabla que no cambia" tipo="diseno">
+
+Un programa calcula al empezar una tabla de 32 MiB en la CPU. Después, durante horas, miles de kernels la leen y la CPU también la consulta de vez en cuando. ¿Qué consejo le pondrías, y en qué momento? ¿Cambiaría algo si la tabla se rehiciera cada segundo?
+
+<Solucion>
+
+`cudaMemAdviseSetReadMostly`, cuando la tabla ya está escrita. Detrás, un prefetch a la GPU, para que el primer kernel no falle. Con ese consejo puesto, el prefetch deja una copia en la GPU y no se lleva la de la CPU, así que las dos pueden leerla desde el principio.
+
+Sin el consejo, cada consulta de la CPU se llevaría un trozo de la tabla, y el siguiente kernel fallaría al buscarlo.
+
+Si se rehace una vez por segundo sigue sirviendo. Al escribir se tiran las copias de la GPU, y basta con repetir el prefetch cuando esté terminada. Son unos 2,5 milisegundos de cada mil.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-maximo-en-la-cpu" titulo="El máximo, en la CPU" tipo="codigo">
+
+Este bucle funciona y va muy despacio. `x` es memoria gestionada de 256 MiB. Calcula cuánto tardan como mínimo los viajes de las cien vueltas, con un bus de 13,4 GB/s, y cambia el programa para que casi desaparezcan.
+
+```cpp
+for (int vuelta = 0; vuelta < 100; ++vuelta) {
+    suavizar<<<BLOQUES, HILOS>>>(x, n);
+    cudaDeviceSynchronize();
+    float mayor = *std::max_element(x, x + n);
+    if (mayor < TOPE) break;
+}
+```
+
+<Pista>
+
+La CPU solo necesita un número.
+
+</Pista>
+
+<Solucion>
+
+En cada vuelta bajan 256 MiB para buscar el máximo y vuelven a subir para el kernel. Son 268 MB en cada sentido, 20 milisegundos y otros 20. En cien vueltas, cuatro segundos, y eso sin contar los fallos, que lo empeoran bastante.
+
+El máximo se puede calcular en la GPU con una <C id="reduccion">reducción</C>, que lo deja en una sola página:
+
+```cpp
+float *mayor;
+cudaMallocManaged(&mayor, sizeof(float));
+for (int vuelta = 0; vuelta < 100; ++vuelta) {
+    suavizar<<<BLOQUES, HILOS>>>(x, n);
+    maximo(x, n, mayor);  // una reducción, con sus kernels
+    cudaDeviceSynchronize();
+    if (*mayor < TOPE) break;
+}
+```
+
+Ahora va y vuelve una página por vuelta, que en la tabla casi no se notaba. Poner un prefetch hacia la CPU antes de `max_element` y otro de vuelta quitaría los fallos, pero los cuatro segundos seguirían ahí.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="doce-en-ocho" titulo="Doce gigabytes en ocho" tipo="diseno">
+
+Tienes un vector de 12 GB y una GPU de 8. Di si usarías memoria gestionada en cada caso, y si harías algo más. En el primero, un kernel suma todos los números una vez. En el segundo, veinte kernels seguidos recorren el vector entero. En el tercero, un kernel busca mil claves en el vector, que está ordenado.
+
+<Solucion>
+
+Para sumarlo una vez sirve. Los 12 GB tienen que cruzar el bus de todas formas, y son 0,9 segundos a 13,4 GB/s. Con fallos tardará más, así que conviene ir haciendo prefetch de trozos por delante del kernel.
+
+Con veinte pasadas, no. En cada una habría que volver a subirlo todo, y también bajar lo que se echa. Si las veinte operaciones se pueden hacer trozo a trozo, se sube uno, se le hacen las veinte y se pasa al siguiente. Así cruza una vez.
+
+Para buscar mil claves es lo mejor. Una búsqueda binaria en tres mil millones de números da 32 saltos. Los diez primeros caen en páginas que comparten casi todas las claves, y los diez últimos, en una misma página. Suben una docena de páginas por clave, con las vecinas que quiera añadir el controlador, y el resto de los 12 GB no se mueve. Aquí un prefetch lo estropearía.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="en-grace-hopper" titulo="En Grace Hopper" tipo="lapiz">
+
+Coge la tabla de los consejos y di qué esperarías en una Grace Hopper en la fila «sin decir nada», primero con `malloc` y después con `cudaMallocManaged`. Usa lo que dice la guía. ¿Hay alguna fila que deje de tener sentido?
+
+<Pista>
+
+La guía separa la memoria de `malloc`, que con ATS se lee desde los dos lados, y la gestionada, que sigue mudándose cuando alguien falla <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.1.2.2 y §4.1.1.2.8" />.
+
+</Pista>
+
+<Solucion>
+
+Con `malloc` no habría idas y vueltas. Las páginas están en la RAM, el kernel las lee por NVLink-C2C y, si las usa mucho, la máquina puede mudarlas a la GPU. La CPU las seguiría leyendo allí.
+
+Con `cudaMallocManaged` las páginas se siguen mudando con un fallo cuando las toca la GPU. La diferencia está en la vuelta. La CPU puede leer lo que está en la GPU sin traérselo, si se ha puesto el consejo `AccessedBy` para la CPU.
+
+La fila «que se quede en la GPU» deja de ser la peor. Aquí lo era porque la CPU no podía leer esa memoria y había que traer cada página. Allí puede.
+
+Todo esto está sacado de la documentación. Para saber cuánto se gana hay que medirlo en una.
+
+</Solucion>
+
+</Ejercicio>

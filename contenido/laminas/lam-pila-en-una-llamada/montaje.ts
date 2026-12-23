@@ -174,11 +174,11 @@ function fichas({ ahora, antes }: Estado): readonly Solido[] {
         impresos: [
           {
             texto: comoTexto(byte),
-            en: [seLee ? -0.185 : 0, 0],
-            cuerpo: marco === null ? 0.56 : 0.5,
+            en: [seLee ? -0.18 : 0, 0],
+            cuerpo: marco === null ? 0.56 : 0.51,
             letra: 'codigo',
           },
-          ...(seLee ? [{ texto: String.fromCodePoint(byte), en: [0.31, 0] as const, cuerpo: 0.5 }] : []),
+          ...(seLee ? [{ texto: String.fromCodePoint(byte), en: [0.305, 0] as const, cuerpo: 0.51 }] : []),
         ],
       };
     });

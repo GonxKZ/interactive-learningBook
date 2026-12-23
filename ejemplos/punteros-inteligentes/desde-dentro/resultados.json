@@ -1,0 +1,41 @@
+{
+  "id": "punteros-inteligentes/desde-dentro",
+  "huella": "f1012945d11dc90dc4ee6b9c6f922b309c953ce40b5c51d3dcb9190850473b7d",
+  "huellas": {
+    "manifiesto": "6515f4c329daee1687cdf9e228203674f74dae93b8acfe8cce9666535fddfe46",
+    "archivos": [
+      {
+        "nombre": "dos-bloques.cpp",
+        "huella": "396c5b422aee9de18bf01cd62c8eb74d597ea150fadbc19532132a07195e1b7a"
+      },
+      {
+        "nombre": "uno-solo.cpp",
+        "huella": "13a7a9fed017159f8c91a9b5da1503677995076f3fd90a54d79525063eecb9b0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:38:24.357Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dos-bloques",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address dos-bloques.cpp -o dos-bloques && ./dos-bloques 2> aviso.txt || { grep -E 'ERROR|SUMMARY' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "b cree que hay 1 y c cree que hay 1\n",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: attempting double-free on ‹A› in thread T0:\nSUMMARY: AddressSanitizer: double-free dos-bloques.cpp:17 in main\n"
+    },
+    {
+      "id": "uno-solo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address uno-solo.cpp -o uno-solo && ./uno-solo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "b cree que hay 2 y c cree que hay 2\nen uno que no tiene dueño: bad_weak_ptr\n",
+      "errores": ""
+    }
+  ]
+}

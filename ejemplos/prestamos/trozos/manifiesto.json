@@ -1,0 +1,31 @@
+{
+  "id": "prestamos/trozos",
+  "titulo": "Prestar un trozo",
+  "archivos": [
+    "trozos.rs",
+    "vaciar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Trozos de un vector y de un texto",
+      "orden": "rustc --edition 2024 trozos.rs && ./trozos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24 17 3\n16 bytes\nhola, 16 bytes"
+        }
+      }
+    },
+    {
+      "id": "vaciar",
+      "titulo": "Vaciar un texto del que hay un trozo prestado",
+      "orden": "rustc --edition 2024 vaciar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    }
+  ],
+  "determinista": true
+}

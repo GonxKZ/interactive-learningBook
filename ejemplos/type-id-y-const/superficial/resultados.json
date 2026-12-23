@@ -1,0 +1,58 @@
+{
+  "id": "type-id-y-const/superficial",
+  "huella": "090094ec431123b83f766481abadc2c9d370e61093a51030105bb52890f858ad",
+  "huellas": {
+    "manifiesto": "d44451220acd37fa4cb8d4ed7c968ece68259314a9ef823430ee80af7e1b8f75",
+    "archivos": [
+      {
+        "nombre": "vista.cpp",
+        "huella": "994f7653f2333171d790cc37ba475f87393beb6f6da0b65b97f33823557b497c"
+      },
+      {
+        "nombre": "profunda.cpp",
+        "huella": "2aa54fa16b1d7c63fbc7d762e1cb42717c26ef4bc6703983c745cf19f82446de"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:53:20.759Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "vista",
+      "orden": "g++ -std=c++23 -Wall -Wextra vista.cpp -o vista && ./vista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "101\n",
+      "errores": ""
+    },
+    {
+      "id": "vista-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vista.cpp -o vista && ./vista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "101\n",
+      "errores": ""
+    },
+    {
+      "id": "profunda",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c profunda.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "profunda.cpp: In function ‘void probar(int&)’:\nprofunda.cpp:15:24: error: assignment of read-only location ‘solo_mirar.Vista::valor()’\n   15 |     solo_mirar.valor() = 6;\n      |     ~~~~~~~~~~~~~~~~~~~^~~\n"
+    },
+    {
+      "id": "profunda-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c profunda.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "profunda.cpp:15:24: error: cannot assign to return value because function 'valor' returns a const value\n   15 |     solo_mirar.valor() = 6;\n      |     ~~~~~~~~~~~~~~~~~~ ^\nprofunda.cpp:7:5: note: function 'valor' which returns const-qualified type 'const int &' declared here\n    7 |     int const& valor() const { return *dato_; }\n      |     ^~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

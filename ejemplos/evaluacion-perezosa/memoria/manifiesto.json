@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/memoria",
+  "titulo": "La memoria de una lista que no hacía falta",
+  "archivos": [
+    "suma.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un millón de cuadrados",
+      "orden": "python3 suma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40.4 millones"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

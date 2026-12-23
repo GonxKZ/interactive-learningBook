@@ -1,0 +1,30 @@
+{
+  "id": "evaluacion-perezosa/tuberia-java",
+  "huella": "9c315701f4d65b68cef50baa0ce1e7a37e65b342a3ca0fff4eddfe26a553e90b",
+  "huellas": {
+    "manifiesto": "2bc823b7ac33c7c0a12aeaf460ad7188796e123f2ca83a2cf70d26c78dca6ad7",
+    "archivos": [
+      {
+        "nombre": "Traza.java",
+        "huella": "d35e065e4c7f36dda14d65cc856d44abfbb42c2664f58f5dacc25f6da672be82"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:20.978Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "javac Traza.java && java Traza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la tubería está hecha\n  filtra 1\n  filtra 2\n  eleva 2\nel primero: 4\n  filtra 1\n  filtra 2\n  eleva 2\n  filtra 3\n  filtra 4\n  eleva 4\n  filtra 5\ntodos: [4, 16]\notra vez la misma: stream has already been operated upon or closed\n",
+      "errores": ""
+    }
+  ]
+}

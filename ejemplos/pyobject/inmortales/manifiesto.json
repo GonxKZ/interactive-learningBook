@@ -1,0 +1,21 @@
+{
+  "id": "pyobject/inmortales",
+  "titulo": "Un contador que no se mueve",
+  "archivos": [
+    "ninguno.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "None y otros",
+      "orden": "python3 ninguno.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "None:           3221225472\nun millón más:  3221225472"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

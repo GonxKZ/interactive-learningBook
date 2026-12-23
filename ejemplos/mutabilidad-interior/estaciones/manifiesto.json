@@ -1,0 +1,43 @@
+{
+  "id": "mutabilidad-interior/estaciones",
+  "titulo": "Dos estaciones que se conocen",
+  "archivos": [
+    "prestadas.rs",
+    "con-celda.rs",
+    "numeradas.rs"
+  ],
+  "pasos": [
+    {
+      "id": "prestadas",
+      "titulo": "Con referencias",
+      "orden": "rustc --edition 2024 prestadas.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    },
+    {
+      "id": "con-celda",
+      "titulo": "Con una celda",
+      "orden": "rustc --edition 2024 con-celda.rs && ./con-celda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Sol Ópera Sol Ópera"
+        }
+      }
+    },
+    {
+      "id": "numeradas",
+      "titulo": "Con números",
+      "orden": "rustc --edition 2024 numeradas.rs && ./numeradas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de Sol a Ópera (en obras)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

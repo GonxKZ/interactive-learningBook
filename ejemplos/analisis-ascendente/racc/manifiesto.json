@@ -1,0 +1,36 @@
+{
+  "id": "analisis-ascendente/racc",
+  "titulo": "La misma cuenta con Racc",
+  "archivos": ["calcula.y"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "calcula",
+      "titulo": "Con las fuerzas",
+      "orden": "racc3.3 calcula.y -o calcula.rb\nruby calcula.rb '2 * 3 + 4' '10 - 4 - 3'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "sin-fuerzas",
+      "titulo": "Sin ellas",
+      "orden": "sed '/prechigh/,/preclow/d' calcula.y > sin.y\nracc3.3 sin.y -o sin.rb\nruby sin.rb '2 * 3 + 4' '10 - 4 - 3'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    }
+  ]
+}

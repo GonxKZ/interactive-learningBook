@@ -1,0 +1,68 @@
+{
+  "id": "inmutabilidad/solo-el-nombre",
+  "huella": "9bc44151dcbf56eec9a0fcdf3cf7598bbf9e1f0de3717cae18df69008b415f08",
+  "huellas": {
+    "manifiesto": "4e4a415856cd9c00e0079f3efbbe34c9ccf5dfc4cfe6e3ab7302eb6bbbd6a5b7",
+    "archivos": [
+      {
+        "nombre": "Final.java",
+        "huella": "418f7b5d6a795616d646ccbeaed93d856d65259d2397b9004ab73c8a3e75d8e7"
+      },
+      {
+        "nombre": "Ajeno.java",
+        "huella": "19b304b96183b33163ac51a21188c992bd56057300513f759f84b16d75f65297"
+      },
+      {
+        "nombre": "nombre.rs",
+        "huella": "fdf9e90244f92f3e0c78958cfba0f5ba9544f6bba86750155295c07f786dc4bf"
+      },
+      {
+        "nombre": "constante.cpp",
+        "huella": "16b001d47f237959e07edac8cb1378084ed34b832e75688894760db290166ac5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:41.701Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "javac Final.java && java Final",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la lista final: [1, 2, 3, 4]\npor la vista no se puede añadir\nla vista: [1, 2, 3, 4, 5]\nla copia: [1, 2, 3, 4]\nPartida[jugador=Ada, puntos=[]]\n",
+      "errores": ""
+    },
+    {
+      "id": "java-otra-vez",
+      "orden": "javac Ajeno.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Ajeno.java:4: error: cannot assign a value to final variable puntos\n        puntos = 4;\n        ^\n1 error\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 nombre.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0596]: cannot borrow `puntos` as mutable, as it is not declared as mutable\n --> nombre.rs:3:5\n  |\n3 |     puntos.push(4);\n  |     ^^^^^^ cannot borrow as mutable\n  |\nhelp: consider changing this to be mutable\n  |\n2 |     let mut puntos = vec![1, 2, 3];\n  |         +++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0596`.\n"
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la vista: 4\nla carta del buzón const: 2\n",
+      "errores": ""
+    }
+  ]
+}

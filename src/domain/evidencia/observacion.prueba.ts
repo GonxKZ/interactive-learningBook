@@ -280,9 +280,9 @@ describe('dónde está cada cosa', () => {
     expect(primero?.dinamica[1]).not.toHaveProperty('desplazamiento');
   });
 
-  it('un dato que no está en memoria queda en cero', () => {
+  it('de un dato que no está en su marco no se dice dónde está', () => {
     const [x] = datosDeMain(observar(instante([variable({ direccion: null, contenido: null })])));
-    expect(x).toMatchObject({ desplazamiento: 0, representacion: null, valor: '7' });
+    expect(x).toMatchObject({ desplazamiento: null, representacion: null, valor: '7' });
   });
 });
 

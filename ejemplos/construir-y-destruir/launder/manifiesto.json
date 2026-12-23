@@ -1,0 +1,55 @@
+{
+  "id": "construir-y-destruir/launder",
+  "titulo": "Un objeto nuevo y un nombre viejo",
+  "archivos": [
+    "virtual.cpp",
+    "constante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "virtual",
+      "titulo": "Encender la bombilla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp -o virtual && ./virtual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::launder:  encendida"
+        }
+      }
+    },
+    {
+      "id": "virtual-clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 virtual.cpp -o virtual && ./virtual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::launder:  encendida"
+        }
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "El faro constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::launder:     5"
+        }
+      }
+    },
+    {
+      "id": "constante-clang",
+      "titulo": "El faro constante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::launder:     5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -678,7 +678,7 @@ const memoriaVirtual = planificar({
   hiperaristas: ['he-os-virtual-memory-and-isolation', 'he-causal-evolutionary-spine-1936-2026'],
   mitos: [8],
   laboratorios: ['lab03'],
-  laminas: ['lam-dos-espacios-una-memoria'],
+  laminas: ['lam-dos-espacios-una-memoria', 'lam-mapa-de-un-espacio'],
   instrumentos: ['ins-base-y-limite'],
   rayosx: ['rx-misma-direccion-dos-valores'],
   terminos: [
@@ -1696,12 +1696,14 @@ const contenedores = planificar({
   dialogaCon: ['nucleo-y-privilegios', 'memoria-virtual', 'llamadas-al-sistema'],
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
   laminas: ['lam-tres-formas-de-aislar'],
-  rayosx: ['rx-filtros-seccomp-en-marcha', 'rx-espacio-de-nombres-denegado'],
   terminos: ['espacio-de-nombres-de-linux', 'contenedor-de-linux'],
   fuentes: [
     '03-especificacion-2025-man-man2_clone',
     '03-especificacion-2025-man-man5_proc_pid_status',
     '03-especificacion-2025-kdoc-psi',
+    '16_pap_2015_verma_borg_cluster_management_google_eurosys',
+    'linux-2025-control-group-v2-6-18',
+    '16_pap_2019_axboe_efficient_io_with_io_uring',
   ],
 });
 
@@ -3473,7 +3475,7 @@ const dificultarElAtaque = planificar({
   laminas: ['lam-defensas-sobre-un-marco-de-llamada'],
   rayosx: ['rx-tres-finales-para-un-desbordamiento'],
   terminos: ['canario'],
-  fuentes: ['04-paper-2013-szekeres-sok-2013', '04-paper-2024-whitehouse-oncd-2024'],
+  fuentes: ['04-paper-2013-szekeres-sok-2013', '04-paper-2024-whitehouse-oncd-2024', 'intel-2026-sdm-vol1'],
 });
 
 const defensasDeMemoria = planificar({
@@ -3544,7 +3546,7 @@ const defensasDeMemoria = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-una-capacidad-cheri'],
   instrumentos: ['ins-etiquetas-de-memoria'],
-  rayosx: ['rx-handle-caducado'],
+  rayosx: ['rx-limites-que-sobran', 'rx-handle-caducado', 'rx-etiquetar-y-leer'],
   terminos: ['etiquetado-de-memoria', 'handle-con-generacion', 'capacidad-de-cheri'],
   fuentes: [
     '04-paper-2018-serebryany-mte-2018',
@@ -3559,6 +3561,7 @@ const defensasDeMemoria = planificar({
     '04-paper-2024-whitehouse-oncd-2024',
     '04-guia_curso-2024-chromium-memsafety',
     '04-guia_curso-2018-floooh-handles',
+    '07-spec-2026-wg21-cpp26-n5050',
   ],
   lecturas: ['04-paper-2014-woodruff-cheri-tr850-2014', '04-paper-2015-chisnall-cheri-tr876-2015'],
 });

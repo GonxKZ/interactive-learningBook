@@ -1,0 +1,14 @@
+{
+  "id": "antes-de-los-lenguajes/simular-el-flujo",
+  "titulo": "Contar cuántas veces se pasa de un bloque básico a otro, echándolo a suertes",
+  "archivos": ["flujo.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Diez mil pasos",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra flujo.c -o flujo && ./flujo",
+      "espera": { "clase": "exito" }
+    }
+  ],
+  "determinista": true
+}

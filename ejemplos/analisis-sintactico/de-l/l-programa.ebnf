@@ -1,0 +1,14 @@
+programa    = { declaracion } ;
+declaracion = estructura | funcion | regla | constante ;
+estructura  = "estructura" , NOMBRE ,
+              "{" , [ campo , { "," , campo } , [ "," ] ] , "}" ;
+campo       = NOMBRE , ":" , tipo ;
+funcion     = "fn" , NOMBRE , firma , bloque ;
+regla       = "regla" , NOMBRE , firma , bloque ;
+firma       = "(" , [ parametro , { "," , parametro } , [ "," ] ] , ")" ,
+              [ "->" , tipo ] ;
+parametro   = NOMBRE , ":" , tipo ;
+tipo        = NOMBRE
+            | "fn" , "(" , [ tipo , { "," , tipo } ] , ")" ,
+              [ "->" , tipo ] ;
+constante   = "sea" , NOMBRE , [ ":" , tipo ] , "=" , expresion , ";" ;

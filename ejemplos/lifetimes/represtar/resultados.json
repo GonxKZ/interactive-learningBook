@@ -1,0 +1,77 @@
+{
+  "id": "lifetimes/represtar",
+  "huella": "9848e1c4faa25b44a435054fc3a04aef351eb56000fd451799241f17c97c3916",
+  "huellas": {
+    "manifiesto": "cb5cb6a377fb25ae3ef2c716673d134fdd9da588bbd30b0df7f01e679ca3e8f4",
+    "archivos": [
+      {
+        "nombre": "dos-veces.rs",
+        "huella": "29e833445a5cbdbe7a86bba2e5b1fc1971af4c60b88b37328e5607bc76ad671e"
+      },
+      {
+        "nombre": "con-let.rs",
+        "huella": "dbae021e9d4cc3906a5f67b943764fcc13158522b8d1f84f4762e1fbbfbdf844"
+      },
+      {
+        "nombre": "a-mano.rs",
+        "huella": "0941a27fea4867b20e04255b558850cf6e5d93065e565798620c52f9b7589844"
+      },
+      {
+        "nombre": "generica.rs",
+        "huella": "0a8dd6c88b48b5ffa35a5e985229baf8a24c4ad864287f73319deda4c7ae111d"
+      },
+      {
+        "nombre": "con-tipo.rs",
+        "huella": "02c0959088c3e280a2ffe27fe87d769f7899a9c022342eb6b6afa9c1e8996ab1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:38.479Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "orden": "rustc --edition 2024 dos-veces.rs && ./dos-veces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 10, 11]\n",
+      "errores": ""
+    },
+    {
+      "id": "con-let",
+      "orden": "rustc --edition 2024 con-let.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `una`\n --> con-let.rs:6:5\n  |\n3 |     let una = &mut notas;\n  |         --- move occurs because `una` has type `&mut Vec<i32>`, which does not implement the `Copy` trait\n4 |     let otra = una;\n5 |     otra.push(10);\n  |          -------- `una` moved due to this method call\n6 |     una.push(11);\n  |     ^^^ value borrowed here after move\n  |\nnote: `Vec::<T, A>::push` takes ownership of the receiver `self`, which moves `una`\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/vec/mod.rs:1001:21\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    },
+    {
+      "id": "a-mano",
+      "orden": "rustc --edition 2024 a-mano.rs && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 10, 11]\n",
+      "errores": ""
+    },
+    {
+      "id": "generica",
+      "orden": "rustc --edition 2024 generica.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `una`\n --> generica.rs:7:5\n  |\n5 |     let una = &mut notas;\n  |         --- move occurs because `una` has type `&mut Vec<i32>`, which does not implement the `Copy` trait\n6 |     recibir(una);\n  |             --- value moved here\n7 |     una.push(10);\n  |     ^^^ value borrowed here after move\n  |\nhelp: consider creating a fresh reborrow of `una` here\n  |\n6 |     recibir(&mut *una);\n  |             ++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    },
+    {
+      "id": "con-tipo",
+      "orden": "rustc --edition 2024 con-tipo.rs && ./con-tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 10, 11]\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "rx-embed-a-bytes",
+  "titulo": "Un archivo que se lleva dentro sus primeros dieciséis bytes",
+  "archivo": "propio.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23" },
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-std=c23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-std=c23 -O2" }
+  ]
+}

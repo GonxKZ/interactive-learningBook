@@ -1,0 +1,39 @@
+{
+  "id": "simbolos-y-contexto/direccion-web",
+  "titulo": "Una dirección de internet en medio del programa",
+  "determinista": true,
+  "archivos": [
+    "enlace.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC, sin avisos pedidos",
+      "orden": "g++ -std=c++23 enlace.cpp -o enlace && ./enlace",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    },
+    {
+      "id": "con-avisos",
+      "titulo": "GCC, con -Wall",
+      "orden": "g++ -std=c++23 -Wall -c enlace.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "label ‘https’ defined but not used"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang, con -Wall",
+      "orden": "clang++ -std=c++23 -Wall -c enlace.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "unused label 'https'"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "simt/cerrojo",
+  "huella": "2efa29694b3de0408d28c18548d2914d168e89a3bfe0f615b78f682929c41b79",
+  "huellas": {
+    "manifiesto": "548a430890c9737933feaaf5a6b5a0647e55b6ac339621f3e9319c7ab24aaf49",
+    "archivos": [
+      {
+        "nombre": "cerrojo.cu",
+        "huella": "72cdba7e4aa0fb3ee6919f7a76515ea597a6ce93d76ab1c073d1a203e836a626"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:56:04.039Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cerrojo.cu -o cerrojo && ./cerrojo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuenta = 32\n",
+      "errores": ""
+    }
+  ]
+}

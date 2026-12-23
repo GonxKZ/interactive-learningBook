@@ -1,0 +1,37 @@
+{
+  "id": "funciones/diez-parejas",
+  "huella": "889a4f7c8355350846c33d09e93819c76610ae537ae1bebfa119a5612be16d3a",
+  "huellas": {
+    "manifiesto": "09ee961f0f74bc690bfe37f1c2f2faa282abdcbfca38014c02dcf3018b30fc81",
+    "archivos": [
+      {
+        "nombre": "probar.sh",
+        "huella": "04b741de8f50935ba7bb5ec0da23595016b38ec459be4de48943204ba029d132"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:16:49.397Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la misma       int f(int);            int f(const int);\nla misma       int f(int*);           int f(int[5]);\ndos funciones  int f(int*);           int f(const int*);\nerror          int f(int);            int f(int) noexcept;\nerror          int f(int);            long f(int);\nla misma       int f(int);            int f(int n = 3);\nla misma       int f(int);            auto f(int) -> int;\nla misma       int f();               int f(void);\ndos funciones  int f(int);            int f(unsigned);\nla misma       int f(int());          int f(int (*)());\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla-clang",
+      "orden": "sed -i 's/g++/clang++/' probar.sh && bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la misma       int f(int);            int f(const int);\nla misma       int f(int*);           int f(int[5]);\ndos funciones  int f(int*);           int f(const int*);\nerror          int f(int);            int f(int) noexcept;\nerror          int f(int);            long f(int);\nla misma       int f(int);            int f(int n = 3);\nla misma       int f(int);            auto f(int) -> int;\nla misma       int f();               int f(void);\ndos funciones  int f(int);            int f(unsigned);\nla misma       int f(int());          int f(int (*)());\n",
+      "errores": ""
+    }
+  ]
+}

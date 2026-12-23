@@ -1,0 +1,21 @@
+{
+  "id": "salir-del-proceso/vuelta",
+  "titulo": "Un contador que se desborda, en un anillo de ocho y en uno de diez",
+  "archivos": [
+    "vuelta.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 vuelta.c -o vuelta && ./vuelta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 huecos: 2 3 4 5 0 1 2 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

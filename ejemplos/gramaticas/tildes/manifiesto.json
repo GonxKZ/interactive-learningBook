@@ -1,0 +1,52 @@
+{
+  "id": "gramaticas/tildes",
+  "titulo": "La misma palabra escrita con otros bytes",
+  "archivos": ["Arboles.java", "arboles.py", "arboles.rs"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "java Arboles.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 arboles.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 2"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc -A warnings arboles.rs\n./arboles",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 2"
+        }
+      }
+    },
+    {
+      "id": "bytes",
+      "titulo": "Los bytes de cada nombre",
+      "orden": "head -2 arboles.py | xxd -g1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cc 81"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "punteros-inteligentes/traspaso",
+  "huella": "e7c235486fccd389d7463ebea8a403cb9dd30d9bb3d82572389bc7337271da56",
+  "huellas": {
+    "manifiesto": "6f50ef8301efa20630b63196a653e6ae95f2a5d0487429eb5e02d2a89b8bbecc",
+    "archivos": [
+      {
+        "nombre": "traspaso.cpp",
+        "huella": "afcbdc4d81dd20d7bad510ae30fcc7277dfd94585c903cd715723f10a896af90"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:36:34.355Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mover",
+      "orden": "g++ -std=c++23 -Wall -Wextra traspaso.cpp -o traspaso && ./traspaso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p ya no tiene nada, y el mundo tiene 1\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DCOPIAR -c traspaso.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "traspaso.cpp:21:12: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_ptr(const std::unique_ptr<_Tp, _Dp>&) [with _Tp = Particula; _Dp = std::default_delete<Particula>]’\n",
+      "errores": ""
+    }
+  ]
+}

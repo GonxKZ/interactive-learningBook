@@ -1,0 +1,70 @@
+{
+  "id": "unidades-de-traduccion/construccion",
+  "titulo": "El mismo programa construido con Ninja, con CMake y con Meson",
+  "archivos": [
+    "build.ninja",
+    "CMakeLists.txt",
+    "meson.build",
+    "particulas.h",
+    "fisica.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "ninja",
+      "titulo": "Las órdenes que da Ninja",
+      "orden": "ninja -j1 -v\nninja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no work to do"
+        }
+      }
+    },
+    {
+      "id": "ninja-cabecera",
+      "titulo": "Por qué compila otra vez",
+      "orden": "touch particulas.h\nninja -j1 -d explain 2>&1 | sed -E 's/ \\([0-9]+ vs [0-9]+\\)//' | grep -v dirty",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "older than most recent input particulas.h"
+        }
+      }
+    },
+    {
+      "id": "cmake",
+      "titulo": "CMake escribe para Ninja, y Ninja compila",
+      "orden": "cmake -G Ninja -B con-cmake > /dev/null\nwc -l CMakeLists.txt con-cmake/build.ninja | sed '$d'\nninja -j1 -C con-cmake",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Linking C executable particulas"
+        }
+      }
+    },
+    {
+      "id": "meson",
+      "titulo": "Meson también",
+      "orden": "meson setup con-meson &> /dev/null\nwc -l meson.build con-meson/build.ninja | sed '$d'\nninja -j1 -C con-meson",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "particulas"
+        }
+      }
+    },
+    {
+      "id": "cmake-make",
+      "titulo": "CMake escribe para make",
+      "orden": "cmake -G \"Unix Makefiles\" -B con-make > /dev/null\nmake -C con-make | sed \"s|$PWD/||\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Built target particulas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

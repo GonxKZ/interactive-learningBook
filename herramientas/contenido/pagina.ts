@@ -8,15 +8,18 @@
  * Lo que ya ha dicho la lectura del libro no se repite. Que ningún componente se quede fuera lo vigila
  * pruebas/contenido/pagina.prueba.ts.
  */
+import { readdir } from 'node:fs/promises';
 import { unified } from '@astrojs/markdown-remark';
 import type { ElementContent, Root, RootContent } from 'hast';
 import remarkFrontmatter from 'remark-frontmatter';
 // Sus tipos añaden al árbol los componentes de MDX.
 import type {} from 'remark-mdx';
+import { EvidenciaPendiente } from '#aplicacion/libro/evidencia-pendiente.ts';
 import type { Biblioteca, EjemploComprobado, Evidencia, Libro } from '#aplicacion/libro/libro.ts';
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
 import type { ValorDeAtributo } from '#dominio/conexiones/capitulo.ts';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
+import type { TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import { analizarMarcado } from '#dominio/texto/marcado.ts';
 import type { CapituloLeido, Lectura } from '#infra/contenido/contenido.ts';
 import { atributosDe } from '#infra/contenido/lector.ts';
@@ -29,6 +32,7 @@ import {
   citarObra,
   clasificar,
   comprobarComparativa,
+  comprobarExplicacion,
   comprobarPrediccion,
   construirTermino,
   enlazarCapitulo,
@@ -38,11 +42,17 @@ import {
   usarTermino,
 } from '#ui/editorial/comprobaciones.ts';
 import { nombrador } from '#ui/editorial/consultas.ts';
+import { prepararCronologia } from '#ui/editorial/cronologias.ts';
+import { prepararEcuacion } from '#ui/editorial/ecuacion/preparar.ts';
 import { comprobarEjercicio } from '#ui/editorial/ejercicios.ts';
 import { prepararMito } from '#ui/editorial/mitos.ts';
 import { dejarPieza, enBloque, recogerPiezas, separarPiezas } from '#ui/editorial/piezas.ts';
 import { temasFueraDeSitio } from '#ui/editorial/rematar.ts';
+import { rotularTabla } from '#ui/editorial/tablas.ts';
 import { comprobarLeyenda, elegirTrozo, idDeEjemplo } from '#ui/evidencia/codigo/preparar.ts';
+import { prepararEjecucion } from '#ui/evidencia/ejecucion/preparar.ts';
+import { prepararMedicion } from '#ui/evidencia/medicion/preparar.ts';
+import { prepararRadiografia } from '#ui/evidencia/rayosx/preparar.ts';
 import { elegirPaso } from '#ui/evidencia/salida/preparar.ts';
 import { MARKDOWN } from '../../integraciones/markdown.ts';
 
@@ -61,6 +71,35 @@ interface Uso {
 
 type Dibujante = (uso: Uso) => string | Promise<string>;
 
+const TABLAS = new URL('../../contenido/tablas/', import.meta.url);
+let leidas: Promise<ReadonlyMap<string, TablaExplicada>> | null = null;
+
+const conCampos = (valor: unknown): valor is Readonly<Record<string, unknown>> =>
+  typeof valor === 'object' && valor !== null;
+
+/** Lo que lleva dentro ya lo miran los tipos: aquí basta con saber que el archivo es de una tabla. */
+const traeTabla = (modulo: unknown): modulo is { readonly default: TablaExplicada } =>
+  conCampos(modulo) &&
+  conCampos(modulo['default']) &&
+  typeof modulo['default']['id'] === 'string' &&
+  Array.isArray(modulo['default']['filas']);
+
+/** Las mismas que `registro-de-tablas.ts`, que las pide a Vite y aquí no lo hay. */
+function tablasDelLibro(): Promise<ReadonlyMap<string, TablaExplicada>> {
+  leidas ??= (async () => {
+    const archivos = (await readdir(TABLAS)).filter((archivo) => /^tab-.*\.ts$/u.test(archivo));
+    const tablas = await Promise.all(
+      archivos.map(async (archivo) => {
+        const modulo: unknown = await import(new URL(archivo, TABLAS).href);
+        if (!traeTabla(modulo)) throw new Error(`contenido/tablas/${archivo} no exporta una tabla`);
+        return modulo.default;
+      }),
+    );
+    return new Map(tablas.map((tabla) => [tabla.id, tabla]));
+  })();
+  return leidas;
+}
+
 /** A un componente le falta un atributo o no es lo que tiene que ser. Eso ya lo dice la lectura. */
 class NoSePuedeMirar extends Error {}
 
@@ -77,6 +116,12 @@ function textoOpcional(atributos: Atributos, nombre: string): string | undefined
 function numeroOTexto(atributos: Atributos, nombre: string): number | string | undefined {
   const valor = atributos[nombre];
   return typeof valor === 'number' ? valor : textoOpcional(atributos, nombre);
+}
+
+function numeroOpcional(atributos: Atributos, nombre: string): number | undefined {
+  const valor = atributos[nombre];
+  if (valor !== undefined && typeof valor !== 'number') throw new NoSePuedeMirar();
+  return valor;
 }
 
 const enlace = (dentro: string): string => `<a>${dentro}</a>`;
@@ -161,14 +206,26 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
     });
     return '<x-ejercicio></x-ejercicio>';
   },
+  Ecuacion: ({ atributos, alcance }) => {
+    prepararEcuacion(alcance, texto(atributos, 'id'));
+    return '<figure></figure>';
+  },
   Mito: async ({ atributos, alcance }) => {
     const { n } = atributos;
     if (typeof n !== 'number') throw new NoSePuedeMirar();
     await prepararMito(alcance, n);
     return '<x-mito></x-mito>';
   },
-  Comparativa: ({ atributos, alcance, dentro }) => {
+  Cronologia: ({ atributos, alcance }) => {
+    const { hitos } = atributos;
+    if (typeof hitos !== 'object' || hitos === null) throw new NoSePuedeMirar();
+    prepararCronologia(alcance, hitos.map(String));
+    return '<x-cronologia></x-cronologia>';
+  },
+  Comparativa: async ({ atributos, alcance, dentro }) => {
     comprobarComparativa(alcance, texto(atributos, 'titulo'), dentro);
+    const id = textoOpcional(atributos, 'id');
+    if (id !== undefined) comprobarExplicacion(alcance, id, rotularTabla(dentro), await tablasDelLibro());
     return `<figure>${dentro}</figure>`;
   },
   Codigo: async ({ atributos, evidencia, dentro, vacio }) => {
@@ -197,6 +254,26 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
   Salida: async ({ atributos, evidencia }) => {
     const peticion = { ejemplo: texto(atributos, 'ejemplo'), paso: textoOpcional(atributos, 'paso') };
     elegirPaso(await evidencia.ejemplo(idDeEjemplo(peticion.ejemplo)), peticion);
+    return '<figure></figure>';
+  },
+  Ejecucion: async ({ atributos, evidencia }) => {
+    await prepararEjecucion(evidencia, {
+      id: texto(atributos, 'id'),
+      desde: numeroOpcional(atributos, 'desde'),
+      hasta: numeroOpcional(atributos, 'hasta'),
+    });
+    return '<figure></figure>';
+  },
+  RayosX: async ({ atributos, evidencia }) => {
+    const { capas } = atributos;
+    await prepararRadiografia(evidencia, {
+      id: texto(atributos, 'id'),
+      capas: Array.isArray(capas) ? capas.map(String) : undefined,
+    });
+    return '<figure></figure>';
+  },
+  Medicion: async ({ atributos, evidencia }) => {
+    prepararMedicion(await evidencia.medicion(idDeEjemplo(texto(atributos, 'id'))));
     return '<figure></figure>';
   },
 };
@@ -254,7 +331,13 @@ function sinRepetir(evidencia: Evidencia): Evidencia {
   };
 }
 
-type Anotar = (linea: number | null, que: string, arreglo: string, valor: string | null) => void;
+type Anotar = (
+  linea: number | null,
+  que: string,
+  arreglo: string,
+  valor: string | null,
+  clase?: Hallazgo['clase'],
+) => void;
 
 async function recorrer(
   { id, fuente, archivo }: CapituloLeido,
@@ -309,7 +392,15 @@ async function recorrer(
         evidencia,
       });
     } catch (error) {
-      if (!(error instanceof NoSePuedeMirar)) {
+      if (error instanceof EvidenciaPendiente) {
+        anotar(
+          linea,
+          `<${nodo.name}>: ${error.message}`,
+          'Mientras tanto, la página deja su sitio',
+          null,
+          'por-hacer',
+        );
+      } else if (!(error instanceof NoSePuedeMirar)) {
         const motivo = error instanceof Error ? error.message : String(error);
         const { ejemplo } = atributos;
         anotar(
@@ -362,15 +453,14 @@ export async function revisarPaginas({
     // Un consejo no cuenta: donde la página se detiene hace falta el error.
     const suyos = yaDicho.filter((uno) => uno.archivo === archivo && uno.clase !== 'repasar');
     const dichos = new Set<string>();
-    const anotar: Anotar = (linea, que, arreglo, valor) => {
+    const anotar: Anotar = (linea, que, arreglo, valor, clase = 'error') => {
       // Como la página, lo mismo se dice una vez, donde aparece primero.
       if (dichos.has(que)) return;
       dichos.add(que);
       const repetido = suyos.some(
         (uno) => uno.linea === linea && valor !== null && uno.que.includes(`«${valor}»`),
       );
-      if (!repetido)
-        hallazgos.push({ clase: 'error', capitulo: id, archivo, linea, que, arreglo, falta: null });
+      if (!repetido) hallazgos.push({ clase, capitulo: id, archivo, linea, que, arreglo, falta: null });
     };
     const { arbol, fallo } = await analizar(capitulo);
     if (typeof fallo === 'object' && fallo !== null) {

@@ -1,0 +1,32 @@
+{
+  "id": "orden-de-evaluacion/punteros",
+  "titulo": "Un asterisco y dos signos más",
+  "archivos": [
+    "punteros.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las cuatro, una detrás de otra",
+      "orden": "g++ -std=c++23 -Wall -Wextra punteros.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 [10, 20, 30] 1\n20 [10, 21, 30] 1\n22 [10, 22, 30] 1\n30 [10, 22, 30] 2"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Las cuatro, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra punteros.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30 [10, 22, 30] 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,16 @@
+{
+  "id": "rx-producto-exterior-en-sass",
+  "titulo": "El bucle de dentro, en PTX y en SASS",
+  "archivo": "ocho-por-ocho.cu",
+  "region": "interior",
+  "capas": [
+    {
+      "id": "ptx",
+      "genera": "ptx"
+    },
+    {
+      "id": "sass",
+      "genera": "sass"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "llamadas-remotas/rest",
+  "titulo": "Un cine con estado y sin él",
+  "archivos": [
+    "cine.py",
+    "intermediario.py",
+    "prueba.sh"
+  ],
+  "pasos": [
+    {
+      "id": "con",
+      "titulo": "La compra a medias, en el servidor",
+      "orden": "bash prueba.sh con",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lo que ha llegado"
+        }
+      }
+    },
+    {
+      "id": "sin",
+      "titulo": "La compra a medias, en la petición",
+      "orden": "bash prueba.sh sin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "euros"
+        }
+      }
+    },
+    {
+      "id": "cartel",
+      "titulo": "Cinco veces la misma pregunta",
+      "orden": "bash prueba.sh cartel",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "A /cartel"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

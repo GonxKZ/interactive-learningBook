@@ -1,0 +1,33 @@
+{
+  "id": "esperar-y-avisar/patrones",
+  "titulo": "Semáforos",
+  "archivos": [
+    "multiplex.cpp",
+    "semaforo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "multiplex",
+      "titulo": "Tres sitios para ocho hilos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra multiplex.cpp -o multiplex && ./multiplex",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^a la vez, como mucho 3$"
+        }
+      }
+    },
+    {
+      "id": "semaforo",
+      "titulo": "Un semáforo hecho a mano",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra semaforo.cpp -o semaforo && ./semaforo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^400000$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -124,8 +124,12 @@ const antesDeLosLenguajes = planificar({
   dialogaCon: ['leer-ensamblador', 'llamadas-y-pila', 'lenguaje-e-implementacion', 'archivos-objeto'],
   hitos: ['ms-1957-fortran-optimizing-compiler'],
   laminas: ['lam-traductor-fortran-1957'],
-  instrumentos: ['ins-analisis-de-niveles-fortran', 'ins-ensamblador-de-dos-pasadas'],
-  rayosx: ['rx-subrutina-a-mano-x86-64'],
+  instrumentos: [
+    'ins-programa-en-numeros',
+    'ins-ensamblador-de-dos-pasadas',
+    'ins-analisis-de-niveles-fortran',
+  ],
+  rayosx: ['rx-copiar-o-llamar'],
   terminos: ['subrutina', 'lenguaje-de-alto-nivel'],
   fuentes: [
     '05-1957-backus-fortran-automatic-coding-system',
@@ -2137,7 +2141,7 @@ const compilarUnProgramaEnC = planificar({
     {
       id: 'el-texto-que-ve-el-compilador',
       compromiso:
-        'Cómo pasa `fisica.c` de 20 a 1192 líneas tras el preprocesador, de dónde salen las cabeceras del sistema y en qué se convierte `GRAVEDAD * dt`.',
+        'Cómo pasa `fisica.c` de 22 a 1294 líneas tras el preprocesador, de dónde salen las cabeceras del sistema y en qué se convierte `GRAVEDAD * dt`.',
     },
     {
       id: 'tres-representaciones',
@@ -2263,7 +2267,7 @@ const representacionIntermedia = planificar({
     {
       id: 'minima-y-podada',
       compromiso:
-        'Qué diferencia hay entre la SSA mínima y la podada, por qué la mínima pone φ que nadie usa (en el bloque de error del presupuesto) y cómo la vivacidad las quita, como hace mem2reg.',
+        'Qué diferencia hay entre la SSA mínima y la podada, por qué la mínima pone φ que nadie lee (las de las variables que se vuelven a calcular en cada vuelta) y cómo la vivacidad las quita, como hace mem2reg.',
     },
     {
       id: 'construccion-de-braun',
@@ -2296,7 +2300,6 @@ const representacionIntermedia = planificar({
   hitos: ['ms-1991-cytron-ssa-form'],
   laminas: ['lam-dominancia-y-phi'],
   instrumentos: ['ins-construir-ssa-de-l'],
-  rayosx: ['rx-arbol-de-dominadores-de-llvm'],
   terminos: [
     'representacion-intermedia',
     'bloque-basico',
@@ -2756,6 +2759,8 @@ const generarCodigo = planificar({
     '06-2010-wimmer-franz-linear-scan-register-allocation-ssa',
     '06-2014-cmu-15411-pfenning-02-instruction-selection',
     '06-2014-cmu-15411-pfenning-03-register-allocation',
+    'agner-fog-2025-instruction-tables',
+    'intel-2026-optimization-manual-vol1',
   ],
   lecturas: [
     '06-2014-cmu-15411-pfenning-11-calling-conventions',
@@ -2853,6 +2858,11 @@ const unidadesDeTraduccion = planificar({
     '06-2026-clang-standard-cpp-modules',
     '06-2026-gcc-using-gnu-compiler-collection',
     '06-2026-clang-users-manual',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '07-guide-2026-isocpp-core-guidelines',
+    '05-1993-ritchie-hopl2-development-of-c-language-pdf',
+    '05-2020-stroustrup-hopl4-thriving-cpp-2006-2020',
+    '16_lib_2013_posa_ninja',
   ],
   lecturas: ['07-spec-2018-wg14-c17-n2310'],
   hilos: ['particulas'],
@@ -2952,6 +2962,13 @@ const archivosObjeto = planificar({
     '06-2026-itanium-cxx-abi',
     '06-2017-dwarf-debugging-information-format-v5',
     '06-2026-gnu-binutils-manual',
+    '03-especificacion-2025-man-man5_elf',
+    '05-1993-stroustrup-hopl2-history-of-cpp-1979-1991',
+    '06-2007-taylor-linkers-complete-20-parts',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    '06-2026-gnu-ld-linker-manual',
+    '07-guide-2026-isocpp-core-guidelines',
+    '07-spec-2023-wg21-cpp23-n4950',
   ],
   lecturas: [
     '06-2026-llvm-kaleidoscope-08-object-code',

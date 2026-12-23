@@ -1,0 +1,41 @@
+{
+  "id": "cerrojos/rust",
+  "titulo": "Un cerrojo que guarda el dato",
+  "archivos": [
+    "cerrojo.rs",
+    "escapa.rs",
+    "envia.rs"
+  ],
+  "pasos": [
+    {
+      "id": "usarlo",
+      "titulo": "Cuatro hilos apuntan en la misma lista",
+      "orden": "rustc --edition 2024 -O cerrojo.rs -o cerrojo && ./cerrojo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^4000 puntos, del 0 al 3999$"
+        }
+      }
+    },
+    {
+      "id": "escapa",
+      "titulo": "Quedarse con el dato después de soltar",
+      "orden": "rustc --edition 2024 escapa.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0505]"
+      }
+    },
+    {
+      "id": "envia",
+      "titulo": "Guardar algo que no puede cambiar de hilo",
+      "orden": "rustc --edition 2024 envia.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot be sent between threads safely"
+      }
+    }
+  ],
+  "determinista": true
+}

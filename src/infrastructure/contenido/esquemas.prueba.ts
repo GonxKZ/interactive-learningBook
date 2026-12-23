@@ -28,11 +28,37 @@ test('una pieza puede decir cuánto cabe en ella y qué trozo ocupa', () => {
   expect(lamina.parse(enHexadecimal)).toEqual(enHexadecimal);
 });
 
+test('una pieza cuenta lo que le puede pasar, con su recorrido y su fuente', () => {
+  const datos = con({
+    casos: [
+      { cuando: 'Está llena', pasa: 'El despacho se para.' },
+      {
+        cuando: 'Falta la línea',
+        pasa: 'La pide a la L2.',
+        recorrido: 'carga',
+        cita: { recurso: 'r-1', lugar: 'p. 1' },
+      },
+    ],
+  });
+  expect(lamina.parse(datos)).toEqual(datos);
+});
+
+test('una pieza dice de qué está hecha y qué la sujeta a su vecina', () => {
+  const datos = con({
+    material: 'cobre',
+    union: { a: 'placa', con: 'soldadura', explicacion: 'Por el estaño pasa la corriente.' },
+  });
+  expect(lamina.parse(datos)).toEqual(datos);
+});
+
 test.each([
   ['una cabida sin nada', { cabida: [] }],
   ['una cabida sin nombre', { cabida: [{ cuantos: 8 }] }],
   ['un sitio en decimal y entre comillas', { ocupa: { regla: 'bits', desde: '6', hasta: 11 } }],
   ['un trozo sin final', { ocupa: { regla: 'bits', desde: 6 } }],
+  ['un caso que no dice qué pasa', { casos: [{ cuando: 'Está llena' }] }],
+  ['un material que no hay', { material: 'mithril' }],
+  ['una unión que no hay', { union: { a: 'placa', con: 'chicle', explicacion: 'Se pega.' } }],
   ['un campo que no existe', { capacidad: 8 }],
 ])('rechaza %s', (_, campos) => {
   const datos = con({});

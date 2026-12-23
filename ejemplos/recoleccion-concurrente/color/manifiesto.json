@@ -1,0 +1,43 @@
+{
+  "id": "recoleccion-concurrente/color",
+  "titulo": "Una referencia, tal como está en la memoria",
+  "archivos": [
+    "Color.java"
+  ],
+  "pasos": [
+    {
+      "id": "g1",
+      "titulo": "Con G1",
+      "orden": "javac Color.java 2> n; java -XX:+UseG1GC -XX:-UseCompressedOops -Xmx256m Color",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de leerlo"
+        }
+      }
+    },
+    {
+      "id": "zgc",
+      "titulo": "Con ZGC",
+      "orden": "javac Color.java 2> n; java -XX:+UseZGC -Xmx256m Color",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de leerlo"
+        }
+      }
+    },
+    {
+      "id": "zgc-generacional",
+      "titulo": "Con ZGC y sus generaciones",
+      "orden": "javac Color.java 2> n; java -XX:+UseZGC -XX:+ZGenerational -Xmx256m Color",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de leerlo"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

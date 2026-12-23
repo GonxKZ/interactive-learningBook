@@ -1,0 +1,470 @@
+Alguien ha escrito en C las cinco cuentas que hace L con enteros. Esta es la parte delicada, la división y su resto:
+
+<Codigo ejemplo="pruebas-que-buscan/cuentas" archivo="cuentas.c" region="division" />
+
+Es una persona cuidadosa, que sabe que no se puede dividir por cero y que el menor de los enteros entre −1 da un número que no cabe. También ha escrito catorce pruebas, con lo que tiene que salir en cada una:
+
+<Codigo ejemplo="pruebas-que-buscan/cuentas" archivo="a-mano.txt" />
+
+<Salida ejemplo="pruebas-que-buscan/cuentas" paso="a-mano" />
+
+Con una sola cuenta de entre todas las posibles, este programa no se equivoca. Se muere.
+
+<Predice id="la-pareja" pregunta="¿Con cuál de estas se muere?">
+  <Opcion>`0 / 5`</Opcion>
+  <Opcion>`-9223372036854775808 / -1`</Opcion>
+  <Opcion correcta>`-9223372036854775808 % -1`</Opcion>
+  <Opcion>`9223372036854775807 * 2`</Opcion>
+  <Respuesta>
+
+La división se protege de esa pareja, y el resto no. Lo que sobra al dividir entre −1 es cero, y un cero cabe en cualquier sitio, así que parecía que ahí no había nada que vigilar.
+
+  </Respuesta>
+</Predice>
+
+Si la has acertado es porque ya desconfiabas, o porque estaba en la lista. Quien escribió el programa no la tenía delante, y si no se le ocurrió al escribir la función tampoco se le iba a ocurrir al escribir las pruebas, porque es la misma persona con las mismas ideas.
+
+En este capítulo las pruebas las va a buscar una máquina. Hay varias maneras de pedírselo, y se van a emplear contra trozos de L, contra dos compiladores de C y contra aquella partícula que acababa siendo otra.
+
+## Escribir la regla y no los casos
+
+<Desarrolla tema="de-casos-a-reglas" />
+
+Cada línea de `a-mano.txt` es una cosa en la que alguien pensó. Se podrían escribir cien más y seguirían siendo cosas en las que alguien pensó. Tampoco se pueden probar todas las parejas. Son 2¹²⁸ para cada operación, y a mil millones por segundo se tarda cientos de miles de millones de veces lo que lleva existiendo el universo.
+
+Lo que sí se puede escribir es qué tiene que pasar con cualquiera de ellas. Aquí es fácil, porque tiene que salir lo que dice la especificación de L. Con esa frase ya no hace falta que los números los elijas tú, y puede ocuparse de ello un programa que no tiene ideas previas sobre cuáles son interesantes.
+
+## Una propiedad y quien la juzga
+
+<Desarrolla tema="propiedades" />
+
+En <Hito id="ms-2000-quickcheck-property-fuzzing">2000</Hito>, Koen Claessen y John Hughes presentaron en Montreal una herramienta de unas trescientas líneas de Haskell, QuickCheck <F id="06-2000-claessen-hughes-quickcheck" en="§1, p. 1" />. Se le da una función que devuelve verdadero o falso, por ejemplo una que diga si dar dos veces la vuelta a una lista la deja como estaba. Ella inventa cien listas, la llama con todas y, si con alguna sale falso, la enseña <F id="06-2000-claessen-hughes-quickcheck" en="§2.1, p. 2" />. Hoy hay algo parecido en casi todos los lenguajes, y se llama <Define id="prueba-basada-en-propiedades">prueba basada en propiedades</Define>. Una propiedad es eso, una regla que se tiene que cumplir con cualquier dato.
+
+La máquina puede inventar un millón de cuentas. Falta que alguien diga, en cada una, si el resultado está bien. Es lo que se llama el <Define id="oraculo-de-prueba">oráculo</Define>. Claessen y Hughes proponen algunos, y el primero es otra versión del programa, más sencilla y más lenta, que se vea que está bien <F id="06-2000-claessen-hughes-quickcheck" en="§6.2, p. 9" />. Para las cuentas de L sirve esta, en Python:
+
+<Codigo ejemplo="pruebas-que-buscan/cuentas" archivo="busca.py" region="modelo" />
+
+Los enteros de Python crecen lo que haga falta, así que se puede hacer la cuenta exacta y mirar al final si cabe, que es casi palabra por palabra lo que pone en la especificación. (Si la especificación fuera también un programa, como las reglas de la <C id="semantica-formal" />, ni siquiera haría falta escribir este.) La división está hecha con los números sin signo y el signo se pone después, para no depender de hacia dónde redondea la de Python.
+
+Parece que se esté haciendo el trabajo dos veces. El modelo, sin embargo, no tiene que ser rápido ni caber en 64 bits, y por eso es más corto y es más difícil equivocarse en él. Lo que queda es comparar:
+
+<Codigo ejemplo="pruebas-que-buscan/cuentas" archivo="busca.py" region="comprueba" />
+
+`contesta` le pasa todas las cuentas a `calcula`, el programa de C, y recoge lo que escribe. La semilla está para que los números al azar sean los mismos la próxima vez. Sin ella se podría encontrar un fallo y no volver a verlo.
+
+## De dónde salen los números
+
+<Desarrolla tema="generadores-con-bordes" />
+
+Lo primero que se le ocurre a uno es dar a todos los números las mismas posibilidades. Con un millón de cuentas:
+
+<Salida ejemplo="pruebas-que-buscan/cuentas" paso="parejo" />
+
+No ha visto nada, aunque el fallo está ahí. Para saber qué ha estado haciendo he sacado cien mil parejas de la misma manera y las he mirado:
+
+<Salida ejemplo="pruebas-que-buscan/cuentas" paso="reparto" />
+
+Un entero de 64 bits cogido al azar es casi con seguridad enorme. El producto de dos de ellos se desborda casi siempre. Al dividirlos sale 0, 1 o −1 tres de cada cuatro veces. Y entre 0, 1 o −1 no se ha dividido prácticamente nunca. El programa ha probado un millón de veces las mismas dos o tres cosas.
+
+Sus autores ya avisaban de esto. No tiene sentido hablar de casos al azar sin decir cómo se reparten, y QuickCheck deja que lo decida quien escribe la prueba <F id="06-2000-claessen-hughes-quickcheck" en="§1, p. 1" />. En uno de sus ejemplos, el 43 % de los casos era la lista vacía <F id="06-2000-claessen-hughes-quickcheck" en="§2.4, p. 3" />. Pasar muchas pruebas triviales da una seguridad que no se tiene.
+
+Los programas se equivocan sobre todo en los bordes. Donde un número deja de caber, donde cambia de signo, donde una lista se queda vacía. Este otro generador saca la mitad de las veces un número de los bordes, y la otra mitad primero elige al azar cuántos bits puede tener y luego el número:
+
+<Codigo ejemplo="pruebas-que-buscan/cuentas" archivo="busca.py" region="generadores" />
+
+(Tampoco este reparte como parece. Saca un tamaño para el lado de los negativos y otro para el de los positivos, y casi siempre manda el mayor. Los números de menos de 16 bits son un 7 % de esa mitad, y los de más de 48, un 41 %. Para lo de aquí sobra.)
+
+<Salida ejemplo="pruebas-que-buscan/cuentas" paso="bordes" />
+
+El caso 238. La señal 8 es la que manda Linux cuando el procesador no puede acabar una división, y se ve por qué en el código:
+
+<RayosX id="rx-un-fallo-encogido" />
+
+En x86-64 no hay una instrucción para el resto. `idivq` calcula las dos cosas, y si el cociente no cabe en su registro, para el programa <F id="intel-2025-sdm-vol2a" en="«IDIV», p. 3-443" />. En un procesador de ARM, con la misma función, sale un cero y no pasa nada, así que quien lo hubiera probado en un teléfono no lo habría visto ni con bordes. En C ninguno de los dos está mal, porque la norma deja el resto sin definir cuando el cociente no se puede representar <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 7, p. 84" />.
+
+(En <C id="bajar-a-llvm" />, el emisor de L esquivaba este caso dividiendo entre 1. Quien escribió `resto` no había leído ese capítulo.)
+
+Se arregla con una línea, `if (b == -1) return sale(0);`, y ahora sí:
+
+<Salida ejemplo="pruebas-que-buscan/cuentas" paso="buenas" />
+
+En la mesa hay otro resto, esta vez escrito en L, y las dos maneras de sacar los números:
+
+<Instrumento id="ins-propiedades-de-l" escena="parejo-o-bordes" />
+
+## El fallo más pequeño
+
+<Desarrolla tema="encoger" />
+
+Lo que sale al azar suele ser feo. Voy a estropear la división a propósito, para que redondee hacia abajo, como la de Python, en vez de hacia el cero:
+
+<Salida ejemplo="pruebas-que-buscan/cuentas" paso="suelo" />
+
+El primer caso que no coincide tiene un número de quince cifras, y mirándolo cuesta saber qué tiene de especial. El último, `-1 / 2`, se entiende de un vistazo, porque menos un medio tenía que quedarse en 0 y ha dado −1.
+
+En <C id="investigar-una-duda" a="quitar-hasta-que-no-sobre-nada" /> se encogía un programa quitándole líneas. Con un número se hace lo mismo acercándolo al cero:
+
+<Codigo ejemplo="pruebas-que-buscan/cuentas" archivo="busca.py" region="encoge" />
+
+Prueba primero con los más pequeños de todos, y si con alguno sigue fallando se queda con él y vuelve a empezar. Si no, va probando números cada vez más cercanos al que tenía, por si el fallo solo sale a partir de cierto tamaño.
+
+Todos los que propone `menores` están más cerca del cero que `n`, y por eso se acaba. Si alguna vez propusiera uno igual de grande, por ejemplo el mismo con el signo cambiado, podría ir de uno a otro para siempre. Las funciones que encogen listas o textos tienen que cumplir lo mismo. Cada paso, a algo estrictamente menor.
+
+Esto no venía en el QuickCheck original. Se lo añadió uno de sus primeros usuarios, Andy Gill, porque algunos contraejemplos eran tan grandes que no se entendía por qué fallaban <F id="06-2000-claessen-hughes-quickcheck" en="§5.4, p. 8" />. Las herramientas de ahora lo hacen solas, y es lo que más se agradece de ellas.
+
+Prueba con esta función, que convierte un entero en `Num` y lo trae de vuelta. El primero que sale mal es un número cualquiera. El último, no:
+
+<Instrumento id="ins-propiedades-de-l" escena="encoger" />
+
+### Una regla que se queda corta
+
+No siempre hay un modelo a mano. A veces se sabe una regla suelta, y para dividir hay una muy conocida que está en la propia norma de C. Si el cociente se puede representar, el cociente por `b` más el resto da `a` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 7, p. 84" />. Se le puede añadir que el resto sea más pequeño que `b`:
+
+<Codigo ejemplo="pruebas-que-buscan/cuentas" archivo="regla.py" region="reglas" />
+
+Con ella he probado el programa estropeado, el que redondea hacia abajo.
+
+<Salida ejemplo="pruebas-que-buscan/cuentas" paso="cuadra" />
+
+Le parece bien. Y es que 7 entre −2 puede ser −3 y sobra 1, o puede ser −4 y sobra −1. Las dos parejas cuadran, y la regla no dice cuál de las dos quiere. Hay que añadir que el resto lleve el signo de `a`:
+
+<Salida ejemplo="pruebas-que-buscan/cuentas" paso="cuadra-con-signo" />
+
+Cien mil casos sin un fallo no decían que la división estuviera bien. Decían que cumplía lo que se le había pedido.
+
+## Estropearlo a propósito
+
+<Desarrolla tema="mutantes" />
+
+Con la regla floja hemos tenido suerte, porque sabíamos que el programa estaba mal. Lo normal es no saberlo, y entonces unas pruebas buenas y otras que no miran nada se parecen mucho, porque las dos dicen que todo va bien.
+
+Una manera es hacer lo de antes, pero en serio. Se cambia una cosa del programa y se pasan las pruebas. Si alguna falla, bien, habrían notado ese error. Si no falla ninguna, alguien podría cometerlo mañana y nadie se enteraría. Se llama <Define id="prueba-de-mutacion">prueba de mutación</Define>, y a cada copia estropeada, mutante. Los cambios los hace un programa. En `cuentas.c` he usado estos, cada uno en todos los sitios donde se puede:
+
+<Codigo ejemplo="pruebas-que-buscan/cuentas" archivo="mutantes.py" region="cambios" />
+
+<Salida ejemplo="pruebas-que-buscan/cuentas" paso="mutantes" />
+
+Las catorce pruebas a mano parecían muchas y dejan vivos a cinco de veintitrés. Los tres últimos los cazan las otras, y entre los tres señalan dos pruebas que faltaban.
+
+Con `||` en la línea 28, dividir cualquier número entre −1 da un desbordamiento. Nadie lo notó porque la única división entre −1 de la lista era justo la que se tiene que desbordar. Hace falta también una que salga bien, `7 / -1`.
+
+El último quita entera la línea que arregla el resto, y el de antes la deja puesta para el 1, que no la necesita. En los dos queda sin proteger el −1. Es el programa del principio. Si alguien la borra dentro de un año porque no entiende para qué sirve, las catorce pruebas seguirán pasando.
+
+Los mutantes sirven para encontrar errores en las pruebas, y a veces sale además uno del programa. Alex Groce y otros mutaron el código de RCU, una parte del núcleo de Linux que tiene su propia colección de pruebas. Encontraron varios huecos, y en uno de ellos se escondía un error de verdad <F id="mckenney-2026-perfbook" en="§9.5.5.3, p. 192" />. Cuestan caros, eso sí. Cada uno es compilar otra vez y volver a pasarlo todo, y en un programa grande salen miles.
+
+Aquí tienes catorce de una función muy corta, la que dice si un año es bisiesto. ¿Cuántos años hay que probar para que no quede ninguno?
+
+<Instrumento id="ins-mutantes-de-l" escena="cuatro-anos" />
+
+## Los que no se mueren
+
+<Desarrolla tema="mutantes-equivalentes" />
+
+En la lista de arriba quedan dos que nadie ha matado, ni a mano ni al azar. Ponen `b, a` donde había `a, b`, uno en la suma y otro en el producto. No es que falte una prueba. Sumar `b` y `a` es lo mismo que sumar `a` y `b`, y no hay ningún par de números que los distinga. A un mutante así se le llama equivalente.
+
+A veces hay que pensarlo un poco más. ¿Es lo mismo `a - b` que `a + (-b)`? En el <C id="interprete">intérprete</C> de L, sí. Sus enteros no tienen tamaño y solo al final se mira si el resultado cabe, así que sale siempre igual. En C no, porque el menor de los enteros no tiene opuesto que quepa en 64 bits, y con ese `b` las dos cuentas se separan. El mismo cambio es equivalente en un sitio y no lo es en el otro.
+
+Estaría bien que un programa dijera cuáles son. Para eso tendría que decidir si dos programas hacen lo mismo con cualquier dato, y eso no lo puede hacer ninguno en general (<C id="lo-indecidible" />). De los que quedan vivos hay que ocuparse a mano. Por eso no se le puede exigir a nadie el cien por cien, ni tiene sentido comparar el 91 % de un proyecto con el 85 % de otro. Lo que sirve es mirar los vivos uno a uno y preguntarse qué prueba les falta.
+
+## Entradas que nadie escribiría
+
+<Desarrolla tema="fuzzing-guiado-por-cobertura" />
+
+Las cuentas reciben dos números. Muchos programas reciben un texto o un archivo, y ahí el azar tiene otro problema. Esta función lee la cabecera de una función de L y dice cuántos parámetros tiene:
+
+<Codigo ejemplo="pruebas-que-buscan/cabecera" archivo="cabecera.c" region="parametros" />
+
+<Salida ejemplo="pruebas-que-buscan/cabecera" paso="pregunta" />
+
+Tiene un error, y no está en lo que devuelve. Para llegar a él hay que darle un texto que empiece por `fn(`, y casi ninguno empieza así. He probado con cien millones de textos de cuatro letras:
+
+<Salida ejemplo="pruebas-que-buscan/cabecera" paso="a-ciegas" />
+
+Todos menos cuatro se han quedado en una de las tres primeras preguntas. Hay 2³², más de cuatro mil millones, y solo uno es `fn()`.
+
+Un <Define id="fuzzing">fuzzer</Define> guiado por cobertura no va a ciegas. El compilador pone un contador en cada rama del programa, y después de cada intento el fuzzer mira qué contadores se han movido. Si una entrada ha llegado a un sitio en el que no había estado ninguna, la guarda. Las siguientes las hace cambiando un poco las que tiene guardadas <F id="06-2026-llvm-libfuzzer-documentation" en="«Introduction» y «Corpus»" />.
+
+<Predice id="cuantos-intentos" pregunta="A ciegas no han bastado cien millones de intentos. ¿Cuántos necesitará libFuzzer para llegar al error?">
+  <Opcion correcta>Unos veinte mil</Opcion>
+  <Opcion>Unos diez millones</Opcion>
+  <Opcion>Más de mil millones</Opcion>
+  <Respuesta>
+  <Salida ejemplo="pruebas-que-buscan/cabecera" paso="busca" />
+
+  El número que va detrás de `#` es el último intento que apuntó antes de dar con él. Con otra semilla sale otro, y en unas cuantas que he probado iba de 3600 a 26 000.
+
+  </Respuesta>
+</Predice>
+
+En lo que ha guardado se ve cómo ha subido:
+
+<Salida ejemplo="pruebas-que-buscan/cabecera" paso="corpus" />
+
+Alguna vez salió una `f`, y con ella el programa pasó de la primera pregunta. Eso era nuevo, y desde ahí ya no había que acertar cuatro letras a la vez, porque bastaba con una más detrás de la `f`, y luego con otra. Acertar cuatro veces seguidas una entre 256 cuesta muchísimo menos que acertar una entre cuatro mil millones.
+
+Para que funcione tiene que haber escalones. Si el programa comparase las cuatro letras de golpe, acertar tres no movería ningún contador nuevo. Para eso libFuzzer tiene otro recurso, que viene puesto y es mirar qué dos valores se han comparado y tenerlo en cuenta en el siguiente cambio <F id="06-2026-llvm-libfuzzer-documentation" en="«Tracing CMP instructions»" />.
+
+## Un objetivo y lo que devuelve
+
+<Desarrolla tema="un-objetivo-de-fuzzing" />
+
+Lo que hay que escribir es muy poco. Una función con ese nombre, que recibe unos bytes y se los da al programa:
+
+<Codigo ejemplo="pruebas-que-buscan/cabecera" archivo="objetivo.c" />
+
+Se compila con `-fsanitize=fuzzer`, que pone los contadores y un `main` que la llama sin parar. Tiene que aguantar cualquier cosa, también cero bytes, y no puede acabar el proceso ni depender de lo que pasó en la llamada anterior <F id="06-2026-llvm-libfuzzer-documentation" en="«Fuzz Target»" />.
+
+A la carpeta de entradas guardadas se la llama corpus. Se puede empezar con ella vacía, como aquí, y va mucho mejor si se le ponen unas cuantas entradas buenas. Cuando encuentra un fallo escribe la entrada en un archivo que empieza por `crash-`. Con ese archivo se repite las veces que haga falta:
+
+<Salida ejemplo="pruebas-que-buscan/cabecera" paso="repite" />
+
+El error está en la línea que quita los espacios del final. Con `fn()` no hay nada entre los paréntesis, `n` vale cero y `lista[n - 1]` lee el byte de delante de la lista. No se nota, porque ese byte existe y no es un espacio. El fuzzer lo ha visto porque el programa llevaba puesto ASan. Sin él:
+
+<Salida ejemplo="pruebas-que-buscan/cabecera" paso="sin-asan" />
+
+Dos millones de intentos y ni una queja. El oráculo de un fuzzer es muy pobre, porque solo sabe si el programa se ha caído, y un <T id="sanitizador">sanitizador</T> como los de <C id="detectores-de-memoria" /> hace que se caiga en cuanto hace algo prohibido. Se paga con mucha más memoria y menos intentos por segundo, y la guía de AFL++, otro fuzzer muy usado, recomienda ponerlo en una sola de las copias que se lancen a la vez <F id="06-2026-aflplusplus-fuzzing-in-depth" en="«Selecting sanitizers»" />.
+
+Lo que no ve ninguno es una respuesta equivocada. Vuelve a la lista de cabeceras. `fn(,)` no es de L, y la función dice que tiene dos parámetros. El fuzzer pasará por ahí millones de veces sin decir nada, porque nadie le ha explicado qué es una cabecera.
+
+## Que se vigilen entre ellas
+
+<Desarrolla tema="prueba-diferencial" />
+
+A veces no hay modelo y no hay regla. Nadie tiene una versión sencilla de un compilador de C. Lo que hay es otro compilador de C. Se les da el mismo programa a los dos, y si lo que han hecho no dice lo mismo al ejecutarlo, alguien se ha equivocado. Es la <Define id="prueba-diferencial">prueba diferencial</Define>, y tiene la ventaja de que no hace falta saber cuál era la respuesta buena <F id="06-2011-yang-regehr-finding-bugs-c-compilers-csmith" en="§2.1, p. 2" />.
+
+Xuejun Yang, Yang Chen, Eric Eide y John Regehr escribieron un generador de programas de C, Csmith, y estuvieron tres años con él. Encontraron más de 325 errores que nadie conocía. Todos los compiladores que probaron se cayeron alguna vez, y todos tradujeron mal en silencio algún programa correcto <F id="06-2011-yang-regehr-finding-bugs-c-compilers-csmith" en="Resumen, p. 1" />.
+
+He hecho uno pequeño, con sumas, productos, comparaciones y algún `if`. Las variables eran `unsigned`, que al desbordarse dan la vuelta y tienen siempre un resultado decidido:
+
+<Salida ejemplo="pruebas-que-buscan/diferencial" paso="a-medias" />
+
+Ninguna diferencia, y así estuvo escrito este apartado hasta que la revisora le pasó UBSan. Se queja de 59 programas de los 150. Las variables no tienen signo, pero un `2147483647` escrito sin más es un `int`, y lo que da `a < b` también. `2147483647 + 2147483647` se desborda con signo aunque luego se guarde en una variable que no lo tiene. Esos 59 podían dar cualquier cosa, y los dos compiladores daban la misma.
+
+Con una `u` detrás de cada número y las comparaciones convertidas a `unsigned` ya no se queja de nada:
+
+<Salida ejemplo="pruebas-que-buscan/diferencial" paso="sin-signo" />
+
+Y luego los mismos programas, con todo en `int`:
+
+<Salida ejemplo="pruebas-que-buscan/diferencial" paso="con-signo" />
+
+<Predice id="de-quien-es-la-culpa" pregunta="¿Cuántas de esas diferencias son un error de GCC o de Clang?">
+  <Opcion>Todas</Opcion>
+  <Opcion>Alguna</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+
+La última línea de la salida lo dice. En todos los que no coinciden, UBSan ha visto un <T id="comportamiento-indefinido">comportamiento indefinido</T>. La norma permite cualquier resultado, y cada compilador ha dado uno. Se queja de 111 programas, y en los otros 97 los dos han coincidido y no se habría notado.
+
+  </Respuesta>
+</Predice>
+
+Este es el primero de ellos:
+
+<Salida ejemplo="pruebas-que-buscan/diferencial" paso="primero" />
+
+`2147483647` es el mayor `int`, y sumarle algo no está definido. GCC con `-O2` ha hecho una cosa y los otros tres, otra, y los cuatro tienen razón. Mandar esto como un error de GCC sería hacer perder el tiempo a alguien.
+
+Lo difícil de Csmith fue justo eso. La norma de entonces tenía 191 clases de comportamiento indefinido, y sus programas no podían caer en ninguna <F id="06-2011-yang-regehr-finding-bugs-c-compilers-csmith" en="§1, p. 1" />. Cada suma con signo, por ejemplo, va dentro de una función que antes mira si cabe <F id="06-2011-yang-regehr-finding-bugs-c-compilers-csmith" en="§2.3, p. 4" />. Con eso, una diferencia ya solo puede ser culpa del compilador.
+
+## Coincidir no es tener razón
+
+<Desarrolla tema="tres-implementaciones-como-oraculo" />
+
+En L todo está decidido, así que sus programas valen para esto tal como salen del generador. Hay un intérprete, una <C id="maquina-virtual">máquina virtual</C> y un traductor <C id="bajar-a-llvm">a LLVM</C>, y de cada programa se compara lo que escribe, el error y en qué línea y columna ocurre. Ya lo has visto en marcha. Cinco mil programas y ninguna diferencia, y cuando al traductor se le ponía a propósito una suma mal hecha, dieciséis de cada mil lo delataban.
+
+Tiene un punto ciego. Antes estropeé la división para que redondeara hacia abajo. Aquí la comparo con otra implementación que hace la misma cuenta, la de Python:
+
+<Salida ejemplo="pruebas-que-buscan/cuentas" paso="coincide" />
+
+Son más de ciento setenta mil cuentas, sin las que dividen entre 0 y entre −1, y coinciden en todas. Para L, las dos están mal. Que dos programas coincidan dice que coinciden. Si los ha escrito la misma persona, o si han copiado la misma tabla, o si los dos han entendido mal la misma frase, se equivocarán a la vez y nadie lo notará.
+
+En este libro pasa. El intérprete de L y su máquina virtual hacen las cuentas con las mismas funciones. Un error ahí no lo encontraría la comparación, y por eso esas funciones tienen sus propias pruebas, con el resultado de cada cuenta escrito a mano.
+
+## Ecuaciones en lugar de números
+
+<Desarrolla tema="ejecucion-simbolica" />
+
+Queda un caso malo para casi todas. Esta función calcula lo que cuesta un envío según lo que pesa, y falla si el total es 1 234 567:
+
+<Codigo ejemplo="pruebas-que-buscan/caminos" archivo="envio.py" region="precio" />
+
+Solo pasa con un peso. No es un número de los bordes, así que ni sacando un millón de ellos como los del principio:
+
+<Salida ejemplo="pruebas-que-buscan/caminos" paso="al-azar" />
+
+Tú en cambio lo encuentras en medio minuto. Planteas $3g - 5000 = 1\,234\,567$ y despejas.
+
+Eso se le puede pedir a una máquina. En vez de un número se le pasa a la función un objeto que recuerda lo que le van haciendo. Cuando se le multiplica por 3 pasa a valer «3 por la incógnita». Al llegar a un `if` no se puede contestar, porque depende de cuánto valga, y entonces se prueban los dos caminos y en cada uno se apunta lo que habría que cumplir para ir por él:
+
+<Codigo ejemplo="pruebas-que-buscan/caminos" archivo="simbolo.py" region="camino" />
+
+Es la <Define id="ejecucion-simbolica">ejecución simbólica</Define>. Al final de cada camino hay una lista de condiciones, y se buscan números que las cumplan todas:
+
+<Salida ejemplo="pruebas-que-buscan/caminos" paso="envio" />
+
+Cuatro caminos. En el primero, `g` vale 413189 y la función falla. Por el tercero no va nadie. Con menos de 20 kilos no se pasa de 60 000, y además ningún número por 3 da 1 234 567. No ha hecho falta probar ningún número.
+
+Las condiciones de aquí son tan sencillas que las resuelve un trozo de Python. Cuando hay varias incógnitas, y además desbordamientos y memoria, se le pasan a un *resolutor*, que es un programa hecho para decir si unas ecuaciones tienen solución y cuál es. Chris Lattner recomienda dos de ellas para cazar errores en C, KLEE y el analizador estático de Clang <F id="06-2011-lattner-what-every-c-programmer-should-know-ub-3" en="«Clang's Approach to Handling Undefined Behavior»" />. El segundo ya lo tienes, si tienes Clang. Le he dado dos funciones que acaban dividiendo por cero, una después de un bucle de tres vueltas y otra después de uno de diez:
+
+<Codigo ejemplo="pruebas-que-buscan/caminos" archivo="vueltas.c" />
+
+<Salida ejemplo="pruebas-que-buscan/caminos" paso="vueltas" />
+
+Cuenta con todo detalle el camino de `tres`. De `diez` no dice nada. Cada vuelta de un bucle vuelve a preguntar si hay que seguir, y cuando la respuesta depende de una incógnita, de ahí salen dos caminos. Con un bucle que puede dar cualquier número de vueltas hay tantos caminos como números, así que hay que cortar en algún sitio, y este analizador corta después de unas pocas aunque las vueltas se sepan de antemano.
+
+## Todos los estados de un mundo pequeño
+
+<Desarrolla tema="comprobacion-de-modelos" />
+
+Las técnicas de hasta ahora buscan un fallo, y cuando no lo encuentran casi nunca saben decir que no lo hay. (La ejecución simbólica puede si los caminos se acaban, como en `precio`.) Para decirlo hay que mirarlo todo, y para mirarlo todo tiene que haber poco que mirar.
+
+En <C id="investigar-una-duda" a="quién-ha-escrito-ese-92" /> había un programa que seguía a una partícula y acababa siguiendo a otra. Se puede hacer un modelo muy pequeño de ese mundo, con tres casillas. Una partícula puede nacer, se puede quitar una, y la última pasa a ocupar el hueco. Se puede elegir una para seguirla. La regla es que quien sigue a una partícula nunca vea a otra. En cada momento pueden pasar varias cosas:
+
+<Codigo ejemplo="pruebas-que-buscan/estados" archivo="mundo.py" region="pasos" />
+
+Y se prueban todas, y desde cada sitio al que se llega, otra vez todas:
+
+<Codigo ejemplo="pruebas-que-buscan/estados" archivo="mundo.py" region="recorre" />
+
+Esto es la <Define id="comprobacion-de-modelos">comprobación de modelos</Define>. Si se sigue a la partícula por su casilla, como hacía aquel programa:
+
+<Salida ejemplo="pruebas-que-buscan/estados" paso="casilla" />
+
+Cuatro pasos. No hay una historia más corta, porque los estados se visitan del más cercano al más lejano, y no hace falta encogerla. Si en vez de la casilla se recuerda el número de la partícula, y se dejan nacer hasta seis:
+
+<Salida ejemplo="pruebas-que-buscan/estados" paso="id" />
+
+Esto es más fuerte que cien mil casos al azar, porque se puede afirmar que en este mundo, con tres casillas y seis partículas, no hay ninguna historia que acabe mal.
+
+La letra pequeña está en «con tres casillas y seis partículas». Supón que para ahorrar se guardan solo tres bits del número. Con ocho partículas:
+
+<Salida ejemplo="pruebas-que-buscan/estados" paso="id-corto" />
+
+Y con una más:
+
+<Salida ejemplo="pruebas-que-buscan/estados" paso="id-corto-9" />
+
+El 0 y el 8 tienen los tres últimos bits iguales. Quien se hubiera quedado en ocho habría dicho que estaba demostrado. En los sistemas de verdad se confía en que los errores salgan con pocos elementos, y esa confianza no la da el modelo.
+
+Alive2 hace algo parecido con las optimizaciones de LLVM. Le das una función antes y después de optimizarla, y con un resolutor comprueba que no hay ninguna entrada con la que la segunda haga algo que la primera no podía hacer. Es *acotada*, dicen sus autores en el título. Los bucles los desenrolla hasta un número de vueltas, y lo que pase después se le puede escapar. Aun así encontró 47 errores nuevos <F id="06-2021-lopes-lee-regehr-et-al-alive2-translation-validation-llvm" en="Resumen, p. 1" />. Con dos hilos que se estorban el número de estados crece muy deprisa <F id="lee-seshia-2025-embedded-systems-2ed" en="§15.2.2, p. 407" />, y aun así compensa, porque los fallos que dependen del orden casi no se dejan ver de otra manera. Así se hace en <C id="exclusion-mutua" />.
+
+## Cuál para cada cosa
+
+<Desarrolla tema="que-tecnica-para-que-duda" />
+
+<Lamina id="lam-cinco-maneras-de-buscar" />
+
+La elección depende sobre todo de lo que tengas para saber si algo está bien:
+
+<Comparativa titulo="Qué tienes y qué puedes pedir">
+
+| Lo que tienes | Lo que puedes hacer | Lo que se te escapará |
+| --- | --- | --- |
+| Una especificación, o una versión lenta | Propiedades contra un modelo <F id="06-2000-claessen-hughes-quickcheck" en="§6.2, p. 9" /> | Lo que el generador no saque nunca |
+| Otra implementación | Prueba diferencial <F id="06-2011-yang-regehr-finding-bugs-c-compilers-csmith" en="§2.1, p. 2" /> | Los errores que compartan |
+| Un formato de entrada | Fuzzing con sanitizadores <F id="06-2026-aflplusplus-fuzzing-in-depth" en="«Selecting sanitizers»" /> | Las respuestas equivocadas |
+| Solo el código | Ejecución simbólica <F id="06-2011-lattner-what-every-c-programmer-should-know-ub-3" en="«Clang's Approach to Handling Undefined Behavior»" /> | Lo que pase después de muchas vueltas |
+| Un diseño, y todavía ningún código | Comprobación de modelos <F id="lee-seshia-2025-embedded-systems-2ed" en="§15.2.2, pp. 405 y 406" /> | Lo que pase con uno más |
+| Unas pruebas que pasan | Mutantes <F id="mckenney-2026-perfbook" en="§9.5.5.3, p. 192" /> | Cuáles son equivalentes |
+
+</Comparativa>
+
+Se juntan muy bien. Un fuzzer puede dar sus bytes a un generador de programas y comprobar con ellos una propiedad. Una propiedad puede consistir en que dos implementaciones coincidan. Encuentre quien encuentre el fallo, después se encoge, y el caso que queda se añade a `a-mano.txt` con su resultado. Allí es donde mejor se entienden las pruebas a mano, como la lista de lo que ya salió mal una vez.
+
+Ninguna sirve para saber qué tenía que hacer el programa. Esa parte la sigues poniendo tú, y es la que decide todo lo demás. El modelo de este capítulo dice que −7 entre 2 da −3 porque alguien decidió que en L fuera así.
+
+## Ejercicios
+
+<Ejercicio id="reglas-para-ordenar" titulo="Reglas para ordenar una lista" tipo="lapiz">
+
+Hay que probar una función que ordena una lista de números, y no tienes otra con la que compararla. Alguien propone esta regla: «cada elemento de lo que sale es menor o igual que el siguiente».
+
+1. Inventa una función que la cumpla y que no ordene nada.
+2. Añade otra regla para cazarla, e inventa una función que cumpla las dos y siga estando mal.
+3. ¿Cuántas reglas hacen falta para que solo las cumpla una función que ordene de verdad?
+
+<Pista>
+
+Una función puede tirar la lista que recibe.
+
+</Pista>
+
+<Solucion>
+
+1. La que devuelve siempre una lista vacía. No tiene ningún elemento fuera de sitio.
+2. «Salen tantos como entraron». La cumple la que devuelve una lista del mismo largo llena de ceros. Con «todo lo que sale estaba en lo que entró» tampoco basta, porque de 3, 1, 2 podría salir 1, 1, 1.
+3. Dos. Que esté ordenada y que cada número salga tantas veces como entró. Para una lista dada solo hay una que cumple las dos cosas, así que no queda sitio para equivocarse. (Si los elementos fueran fichas de personas ordenadas por edad, dos personas de la misma edad podrían salir en cualquier orden. Si eso importa, es una tercera regla.)
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="los-tres-que-quedan" titulo="Tres que no se mueren" tipo="instrumento">
+
+`nota` deja un número entre 0 y 100. Déjale pasar las nueve pruebas:
+
+<Instrumento id="ins-mutantes-de-l" escena="los-que-no-mueren" />
+
+1. ¿Qué cambia cada uno de los que quedan vivos?
+2. Explica por qué ningún número los distingue.
+3. ¿Se podría escribir la función de manera que tuviera menos mutantes equivalentes?
+
+<Solucion>
+
+1. `<` por `<=` en la línea 2, `0` por `1` en la condición de esa misma línea, y `>` por `>=` en la 3.
+2. En la línea 2, con `n <= 0` el único número que cambia de camino es el cero, y por los dos sale 0. Con `n < 1` pasa lo mismo, porque entre los enteros es la misma condición. En la 3, con `n >= 100` el que cambia es el 100, y por los dos sale 100.
+3. Con `min(max(n, 0), 100)` no hay comparaciones que cambiar. Un mutante equivalente a veces dice que en el código hay una decisión que no hace falta tomar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-mutante-escondido" titulo="Un mutante que se esconda" tipo="codigo">
+
+Cambia `cuentas.c` de manera que esté mal y que `python3 busca.py bordes 100000` no se dé cuenta.
+
+1. ¿Qué has hecho? ¿Por qué no lo ve?
+2. ¿Qué técnica de este capítulo lo encontraría?
+
+<Pista>
+
+Hay que estropear un caso que el generador no vaya a sacar.
+
+</Pista>
+
+<Solucion>
+
+1. Basta con escoger un número que no sea de los bordes y que sea bastante grande:
+
+<Salida ejemplo="pruebas-que-buscan/cuentas" paso="escondido" />
+
+Las dos primeras líneas las escribe `diff`, y enseñan lo que he añadido a la suma. El generador saca números de todos los tamaños, y de los de nueve cifras hay cientos de millones. Que salga justo ese es rarísimo.
+
+2. La ejecución simbólica. Al llegar a `a == 123456789` apuntaría la condición y la resolvería al momento. También lo delatan los mutantes, porque quitar esa línea es uno que sobrevive a todas las pruebas, y quien lo mire se preguntará qué hace ahí.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cual-para-quien-busca" titulo="Cuatro encargos" tipo="diseno">
+
+Para cada uno, di qué técnica emplearías primero, qué oráculo tendrías y qué error se te escaparía:
+
+1. Una biblioteca que comprime y descomprime archivos.
+2. El cálculo de las nóminas, que se ha reescrito entero en otro lenguaje.
+3. Un programa que lee imágenes que mandan desconocidos.
+4. El protocolo con el que tres servidores se ponen de acuerdo en quién manda.
+
+<Solucion>
+
+Una posibilidad:
+
+1. Una propiedad de ir y volver. Comprimir y descomprimir tiene que dar el archivo de antes. No hace falta saber nada de cómo se comprime. Se escapa que comprima mal, porque una función que devuelva el archivo tal cual también la cumple.
+2. Prueba diferencial contra el programa viejo, con las nóminas de otros años y con muchas inventadas. El oráculo es el viejo. Los errores que tuviera se heredan, y cuando no coincidan habrá que averiguar cuál de los dos está mal.
+3. Fuzzing con ASan, empezando con un corpus de imágenes buenas y pequeñas. El oráculo es que no toque memoria que no es suya. Si se lee una imagen y salen los colores cambiados, no se entera.
+4. Un modelo con tres servidores y pocos mensajes, y recorrer todos los órdenes en los que pueden llegar o perderse. La regla es que nunca manden dos a la vez. Se escapa lo que solo pase con más mensajes, y también que el programa de verdad no haga lo que dice el modelo.
+
+</Solucion>
+
+</Ejercicio>

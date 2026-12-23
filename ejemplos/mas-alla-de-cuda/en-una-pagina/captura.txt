@@ -1,0 +1,7 @@
+                       nvidia lovelace          amd rdna-3  google swiftshader
+hilos por subgrupo                  32                  64                   4
+con_32                           65536               32768               65536
+con_los_que_haya                 65536               65536               65536
+por_grupos                       65536               65536               65536
+hecha                            65536               65536               65536
+pedidos                          65536               65536           no quiere

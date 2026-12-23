@@ -1,0 +1,29 @@
+{
+  "id": "consultas-de-intervalo/carrera",
+  "huella": "a043bf5fbff9b25967e68b84bd812b502a41b14d2322b3afed01fda166aa7371",
+  "huellas": {
+    "manifiesto": "7b509abf59307b27b6e5e3cc455518cf7b975586c57e3d6466d37141ed90b3e7",
+    "archivos": [
+      {
+        "nombre": "carrera.py",
+        "huella": "ca8c2f855e06f992ae82e1d3590d086b57d97f571bcfb7abeddd200c80794ca9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:03:48.537Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "carrera",
+      "orden": "python3 carrera.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llegan 3 1 4 2 5: 3\nllegan 5 4 3 2 1: 10\ncoincide con mirar cada pareja en 500 de 500 carreras\ncon cien mil corredores, 2491314571 de 4999950000 parejas\n",
+      "errores": ""
+    }
+  ]
+}

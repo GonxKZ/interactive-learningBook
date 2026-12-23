@@ -70,6 +70,7 @@ describe('qué dibujos se miran cuando cambian unos archivos', () => {
         'src/ui/instrumentos/ins-uno/geometria.prueba.ts',
         'src/ui/instrumentos/ins-uno/DIBUJO.md',
         'src/domain/curriculo/plan.ts',
+        'src/ui/evidencia/ejecucion/escena.ts',
       ),
     ).toEqual({ cuales: [], porque: 'nada de lo que cambia llega a un dibujo' });
   });

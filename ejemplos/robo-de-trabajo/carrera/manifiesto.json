@@ -1,0 +1,45 @@
+{
+  "id": "robo-de-trabajo/carrera",
+  "titulo": "Dos tareas hermanas y una suma",
+  "archivos": [
+    "detector.cpp",
+    "cola-con-cerrojo.h",
+    "cola.h",
+    "equipo.h",
+    "hermanas.cpp",
+    "muchas.py"
+  ],
+  "pasos": [
+    {
+      "id": "muchas",
+      "titulo": "Trescientas ejecuciones con ThreadSanitizer",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wno-tsan -g -fsanitize=thread hermanas.cpp -o hermanas && python3 -B muchas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "TSan avisa +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "detector",
+      "titulo": "Una sola ejecución con el detector",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra detector.cpp -o detector && ./detector",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "«A escribe» con «B escribe»\\ntotal = 100\\n\\nsuma = 100"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

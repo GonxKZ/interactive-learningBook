@@ -1,0 +1,39 @@
+{
+  "id": "patrones-paralelos/reparto",
+  "titulo": "Repartir comparaciones que no cuestan lo mismo",
+  "archivos": [
+    "reparto.cpp",
+    "pares.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "reparto",
+      "titulo": "Lo que le toca a cada hilo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 reparto.cpp -o reparto && ./reparto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acaba 4.3 veces"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "pares",
+      "titulo": "Lo mismo con hilos de verdad",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 pares.cpp -o pares && ./pares",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "320400 comparaciones"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,32 @@
+{
+  "id": "conceptos/axiomas",
+  "titulo": "Buscar un fallo en un orden",
+  "determinista": true,
+  "archivos": [
+    "axiomas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "axiomas",
+      "titulo": "Tres comparadores, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra axiomas.cpp -o axiomas && ./axiomas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<  con NaN: empatan 1 y nan, y nan y 2, pero no 1 y 2"
+        }
+      }
+    },
+    {
+      "id": "axiomas-clang",
+      "titulo": "Tres comparadores, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra axiomas.cpp -o axiomas && ./axiomas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<  con NaN: empatan 1 y nan, y nan y 2, pero no 1 y 2"
+        }
+      }
+    }
+  ]
+}

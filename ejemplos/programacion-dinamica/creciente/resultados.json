@@ -1,0 +1,29 @@
+{
+  "id": "programacion-dinamica/creciente",
+  "huella": "10841d4216803480bd46a1293236e65af715e628fe2c40368619f6e0374c6c5c",
+  "huellas": {
+    "manifiesto": "95ff25682418776c754eac85d013ab8fcb84dc426e96b61625382e1b40dc15c4",
+    "archivos": [
+      {
+        "nombre": "lista.py",
+        "huella": "fd69f0382c0aae0d32e68a78a3bb0166c897fab4134d62afb56d8dfa4f17e5e8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:55:51.278Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "lista",
+      "orden": "python3 lista.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el orden de ahora  4 1 8 5 2 6 3 7\nacabando en cada   1 1 2 2 2 3 3 4\nno hay que mover   4 5 6 7\ncon siete canciones, en 5040 de 5040 órdenes basta con mover las demás\n",
+      "errores": ""
+    }
+  ]
+}

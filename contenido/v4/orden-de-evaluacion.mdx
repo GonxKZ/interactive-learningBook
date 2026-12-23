@@ -160,7 +160,7 @@ La norma dice que una cuenta con comportamiento indefinido no vale como constant
 
 ### La línea que dejó de estar mal
 
-`i = i++ + 1` ha sido durante años el ejemplo de comportamiento indefinido en todos los cursos. Hay dos cambios de `i`, el del `++` y el del `=`, y hasta C++14 no había nada que los ordenara <F id="07-spec-2014-wg21-cpp14-n4296" en="§1.9, párr. 15" />.
+`i = i++ + 1` ha sido durante años un ejemplo de comportamiento indefinido, y lo ponía la propia norma. Hay dos cambios de `i`, el del `++` y el del `=`, y hasta C++14 no había nada que los ordenara <F id="07-spec-2014-wg21-cpp14-n4296" en="§1.9, párr. 15" />.
 
 <Diseccion id="dis-i-mas-mas" />
 
@@ -172,7 +172,7 @@ Los avisos no siguen del todo a la norma. Esto es cuántos da cada compilador co
 
 <Salida ejemplo="orden-de-evaluacion/sin-orden" paso="avisos" />
 
-Clang ha aprendido la regla nueva y GCC sigue avisando de la primera en C++17. Es un aviso de más y se puede perdonar. Una variable que se cambia dos veces en la misma línea es difícil de leer en cualquier edición.
+Clang conoce la regla nueva y GCC sigue avisando de la primera en C++17. Es un aviso de más y se puede perdonar. Una variable que se cambia dos veces en la misma línea es difícil de leer en cualquier edición.
 
 ## Lo que se decidió en C++17
 
@@ -221,7 +221,7 @@ En este reparto, `coger` da la carta de arriba de un mazo numerado:
 
 <Salida ejemplo="orden-de-evaluacion/repartir" paso="ejecutar" />
 
-Con GCC, Ada se lleva la segunda carta. Es que GCC empieza por el último argumento, y se ve en las instrucciones:
+Con GCC, Ada se lleva la segunda carta, porque GCC empieza por el último argumento. Se ve en las instrucciones:
 
 <RayosX id="rx-argumentos-en-otro-orden" />
 
@@ -346,7 +346,7 @@ En esta función las dos sentencias están secuenciadas. `vidas` se escribe ante
 
 <Salida ejemplo="orden-de-evaluacion/como-si" paso="gcc" />
 
-GCC ha guardado `puntos` primero. Puede hacerlo porque el resultado es el mismo que si lo hubiera hecho en orden, y a esto se le llama la regla «como si» <F id="07-spec-2023-wg21-cpp23-n4950" en="§4.1.2, nota 6" />. Un compilador puede saltarse cualquier requisito de la norma mientras no se pueda notar, y lo que se puede notar es poco, lo que el programa lee y escribe fuera, los accesos a lo que sea `volatile` y con qué termina.
+GCC ha guardado `puntos` primero. Puede hacerlo porque el resultado es el mismo que si lo hubiera hecho en orden, y a esto se le llama la regla «como si» <F id="07-spec-2023-wg21-cpp23-n4950" en="§4.1.2, nota 6" />. Un compilador puede saltarse cualquier requisito de la norma mientras no se pueda notar, y lo que se puede notar es poco. Es lo que acaba escrito en los archivos, lo que sale por la pantalla antes de que el programa espere una respuesta y los accesos a lo que sea `volatile`.
 
 Así que la secuenciación no obliga a que las instrucciones salgan en ese orden. Dice qué resultado tiene que parecer que ha salido. Cuando dos cosas están ordenadas, el compilador tiene que respetar lo que se vería desde el mismo hilo. Cuando no lo están, puede elegir lo que se ve.
 

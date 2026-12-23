@@ -1,0 +1,48 @@
+{
+  "id": "arboles-equilibrados/sesgo",
+  "huella": "387971c9e0169ba3a3eb436ef186dd00e50c6b75af83a72813765d91a55c9e85",
+  "huellas": {
+    "manifiesto": "74127055a80e1e608f916d10de51b79defb36cf0edfb40dfa390bf61c5d6d6a8",
+    "archivos": [
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "nodo.hpp",
+        "huella": "1d43edccfb2d3879e60cc5f79b6584affa8ce9041ff074334ebc36ac68addfc6"
+      },
+      {
+        "nombre": "splay.hpp",
+        "huella": "daad98a9b2ce8606fc7fd9531de4b64360fcec6b61802e9b28bd0b1a2aa3214b"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "9fa9dd456b53242449258854ac3507040438ba676d5a54cd05ca5d76d14f97da"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:46:03.696Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 40.18
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  claves     s   giros   splay   std::map\n   16384   0.0    17.3    1090        751\n   16384   1.0    10.9     625        432\n   16384   1.5     3.7     223        206\n   16384   2.0     1.6     112        130\n 1048576   0.0    24.8    4930       4025\n 1048576   1.0    15.3    1925       2746\n 1048576   1.5     3.9     257        526\n 1048576   2.0     1.6     113        205\n",
+      "errores": ""
+    }
+  ]
+}

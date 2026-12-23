@@ -1,0 +1,15 @@
+--- emisor.ts
++++ nsw.ts
+@@ -233,2 +233,12 @@
+   siCabe(signo: string, a: Valor, b: Valor, sitio: Sitio): Valor {
++    if (signo !== '*') {
++      const orden = `${signo === '+' ? 'add' : 'sub'} nsw i64`;
++      const ir = this.calcula(`${orden} ${a.ir}, ${b.ir}`);
++      const resta = signo === '+' ? 'slt' : 'sgt';
++      const debe = this.calcula(`icmp ${resta} i64 ${b.ir}, 0`);
++      const baja = this.calcula(`icmp slt i64 ${ir}, ${a.ir}`);
++      const mal = this.calcula(`icmp ne i1 ${debe}, ${baja}`);
++      this.fallaSi(mal, 'desbordamiento', sitio);
++      return { ir, tipo: 'Ent' };
++    }
+     const cual = `@llvm.${QUE_DESBORDAN[signo]}.with.overflow.i64`;

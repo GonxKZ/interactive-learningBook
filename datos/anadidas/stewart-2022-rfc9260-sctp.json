@@ -1,0 +1,23 @@
+{
+  "id": "stewart-2022-rfc9260-sctp",
+  "title": "Stream Control Transmission Protocol",
+  "authors": ["R. Stewart", "M. Tüxen", "K. Nielsen"],
+  "year": 2022,
+  "first_year": 2022,
+  "edition": "RFC 9260",
+  "opened": "2026-12-23",
+  "chapters": ["protocolos-de-la-web"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["SCTP"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc9260.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Define el protocolo que llevan dentro los canales de datos de WebRTC.",
+  "web_ready_summary": "Los trozos, los flujos, el saludo con cookie y cuándo se repite lo perdido."
+}

@@ -1,0 +1,30 @@
+{
+  "id": "operadores/dos-caminos",
+  "titulo": "Una fracción que también es un double",
+  "archivos": [
+    "ambigua.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "implicita",
+      "titulo": "Con la conversión implícita",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c ambigua.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "ambiguous overload"
+      }
+    },
+    {
+      "id": "explicita",
+      "titulo": "Con explicit",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DEXPLICITA ambigua.cpp -o ambigua && ./ambigua",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3/2 1.5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

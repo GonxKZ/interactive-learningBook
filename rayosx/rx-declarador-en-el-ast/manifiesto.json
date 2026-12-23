@@ -1,0 +1,57 @@
+{
+  "id": "rx-declarador-en-el-ast",
+  "titulo": "Con los paréntesis y sin ellos",
+  "archivo": "declarador.cpp",
+  "capas": [
+    {
+      "id": "arbol",
+      "genera": "arbol-clang",
+      "compilador": "clang",
+      "opciones": "-std=c++23"
+    },
+    {
+      "id": "x86-o1",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O1 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "arbol",
+      "de": "int* a[3]{&uno, &dos, &tres};",
+      "contiene": "VarDecl",
+      "texto": "Clang escribe el tipo sin el nombre, `int *[3]`. Un array de tres punteros."
+    },
+    {
+      "capa": "arbol",
+      "de": "int (*b)[3] = &fila;",
+      "contiene": "VarDecl",
+      "texto": "Aquí deja el hueco del nombre entre los paréntesis, `int (*)[3]`. Un puntero a un array de tres."
+    },
+    {
+      "capa": "arbol",
+      "de": "return *a[1];",
+      "contiene": "ArraySubscriptExpr",
+      "texto": "Al usarlo, los corchetes están más adentro que el asterisco. Se elige la casilla y luego se sigue el puntero."
+    },
+    {
+      "capa": "arbol",
+      "de": "return (*b)[1];",
+      "contiene": "ArraySubscriptExpr",
+      "texto": "Con los paréntesis es al revés. Debajo de los corchetes está el asterisco, que se hace antes."
+    },
+    {
+      "capa": "x86-o1",
+      "de": "return *a[1];",
+      "contiene": "8+a",
+      "texto": "El segundo puntero está ocho bytes después de donde empieza `a`. Con él se hace otra lectura."
+    },
+    {
+      "capa": "x86-o1",
+      "de": "return (*b)[1];",
+      "contiene": "4(%rax)",
+      "texto": "Se lee `b`, y el segundo entero está cuatro bytes más allá de donde señala."
+    }
+  ]
+}

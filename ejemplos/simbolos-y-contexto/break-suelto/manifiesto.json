@@ -1,0 +1,28 @@
+{
+  "id": "simbolos-y-contexto/break-suelto",
+  "titulo": "Un break fuera de un bucle",
+  "determinista": true,
+  "archivos": [
+    "suelto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC",
+      "orden": "g++ -std=c++23 -c suelto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "not within loop or switch"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang",
+      "orden": "clang++ -std=c++23 -c suelto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "not in loop or switch"
+      }
+    }
+  ]
+}

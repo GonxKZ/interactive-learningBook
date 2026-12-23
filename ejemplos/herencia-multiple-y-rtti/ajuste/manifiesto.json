@@ -1,0 +1,43 @@
+{
+  "id": "herencia-multiple-y-rtti/ajuste",
+  "titulo": "El trozo de código que corrige la dirección",
+  "archivos": [
+    "avisar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "uno",
+      "titulo": "Con -O1",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 -c avisar.cpp && objdump -d -M intel --no-show-raw-insn -C avisar.o | sed -n '/thunk to Celda::avisar/,/^$/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sub    rdi,0x8"
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "Con -O2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c avisar.cpp && objdump -d -M intel --no-show-raw-insn -C avisar.o | sed -n '/thunk to Celda::avisar/,/^$/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[rdi+0x10]"
+        }
+      }
+    },
+    {
+      "id": "volcado",
+      "titulo": "La tabla de Celda",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c avisar.cpp && sed -n '/^Vtable for Celda/,/^$/p' avisar.cpp.*.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "_ZThn8_N5Celda6avisarEv"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

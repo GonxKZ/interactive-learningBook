@@ -1,0 +1,29 @@
+{
+  "id": "herencia-multiple-y-rtti/composicion",
+  "huella": "a12f28b3f195559e5c51920aa1588edc834f93f2fb414598bf43c9b7c391505d",
+  "huellas": {
+    "manifiesto": "9121235518cb9bd512e0095da221616a58c1f5dfba6753e1fc6de5ce5d24a436",
+    "archivos": [
+      {
+        "nombre": "composicion.cpp",
+        "huella": "acba11b85fc3f441eb59fc2a5c951bd4d10199d4498eb8779e545a72eed7a1f2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:30:52.336Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra composicion.cpp -o composicion && ./composicion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿al día? no\nmide 40\n",
+      "errores": ""
+    }
+  ]
+}

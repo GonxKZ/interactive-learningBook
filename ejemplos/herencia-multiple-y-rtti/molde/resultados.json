@@ -1,0 +1,51 @@
+{
+  "id": "herencia-multiple-y-rtti/molde",
+  "huella": "739cd80b2a947c35d2f6ed683c90d9337ab7549bb43642ddc63020d93adf51cb",
+  "huellas": {
+    "manifiesto": "ee68f4b3f3e43e229e3cdbaf0a414bfacb0aff9d8f661fd8867f6278a6ee5200",
+    "archivos": [
+      {
+        "nombre": "convertir.cpp",
+        "huella": "d295d13aff1ce55477a70204873a92ab7bf168091b2f6fe44106ce8e5f79b59a"
+      },
+      {
+        "nombre": "molde.cpp",
+        "huella": "7d593fe867d6bc0264e04082e405daa6d78db2acff3316c801c122f7c59433f2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:31:23.439Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "convertir",
+      "orden": "g++ -std=c++23 -O2 -c convertir.cpp && objdump -d -M intel --no-show-raw-insn -C convertir.o | sed -n '/>:/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <por_puntero(Celda*)>:\n   0:\tendbr64\n   4:\txor    edx,edx\n   6:\tlea    rax,[rdi+0x8]\n   a:\ttest   rdi,rdi\n   d:\tcmove  rax,rdx\n  11:\tret\n  12:\tnop    DWORD PTR [rax]\n  15:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000020 <por_referencia(Celda&)>:\n  20:\tendbr64\n  24:\tlea    rax,[rdi+0x8]\n  28:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra molde.cpp -o molde && ./molde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Celda::avisar\nCelda::valor\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c molde.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "molde.cpp:34:13: warning: 'reinterpret_cast' from class 'Celda *' to its base at non-zero offset 'Observador *' behaves differently from 'static_cast' [-Wreinterpret-base-class]\nmolde.cpp:34:13: note: use 'static_cast' to adjust the pointer correctly while upcasting\n"
+    }
+  ]
+}

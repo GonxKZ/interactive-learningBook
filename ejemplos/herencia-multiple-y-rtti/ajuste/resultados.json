@@ -1,0 +1,46 @@
+{
+  "id": "herencia-multiple-y-rtti/ajuste",
+  "huella": "fc66fa1e31f32bfc2f5be57320f3741aeaffce14a763117f0e8b0b5b782070d9",
+  "huellas": {
+    "manifiesto": "3592bdd9de3451176f8d8e171f1ba9e42473cfdd7b982d5db67c16d765757e44",
+    "archivos": [
+      {
+        "nombre": "avisar.cpp",
+        "huella": "15d3dc37bb0b6f8acd5ba23d737313d475d555ddabb2c05a30c5da4ec4df71f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:30:45.495Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "uno",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 -c avisar.cpp && objdump -d -M intel --no-show-raw-insn -C avisar.o | sed -n '/thunk to Celda::avisar/,/^$/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "000000000000001d <non-virtual thunk to Celda::avisar()>:\n  1d:\tendbr64\n  21:\tsub    rdi,0x8\n  25:\tjmp    0 <Celda::avisar()>\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c avisar.cpp && objdump -d -M intel --no-show-raw-insn -C avisar.o | sed -n '/thunk to Celda::avisar/,/^$/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000020 <non-virtual thunk to Celda::avisar()>:\n  20:\tendbr64\n  24:\tcmp    BYTE PTR [rdi+0x10],0x0\n  28:\tjne    30 <non-virtual thunk to Celda::avisar()+0x10>\n  2a:\tret\n  2b:\tnop    DWORD PTR [rax+rax*1+0x0]\n  30:\tmov    BYTE PTR [rdi+0x10],0x0\n  34:\tsub    rdi,0x8\n  38:\tjmp    3d <non-virtual thunk to Celda::avisar()+0x1d>\n",
+      "errores": ""
+    },
+    {
+      "id": "volcado",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c avisar.cpp && sed -n '/^Vtable for Celda/,/^$/p' avisar.cpp.*.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Vtable for Celda\nCelda::_ZTV5Celda: 11 entries\n0     (int (*)(...))0\n8     (int (*)(...))(& _ZTI5Celda)\n16    (int (*)(...))Celda::valor\n24    (int (*)(...))Celda::~Celda\n32    (int (*)(...))Celda::~Celda\n40    (int (*)(...))Celda::avisar\n48    (int (*)(...))-8\n56    (int (*)(...))(& _ZTI5Celda)\n64    (int (*)(...))Celda::_ZThn8_N5Celda6avisarEv\n72    (int (*)(...))Celda::_ZThn8_N5CeldaD1Ev\n80    (int (*)(...))Celda::_ZThn8_N5CeldaD0Ev\n\n",
+      "errores": ""
+    }
+  ]
+}

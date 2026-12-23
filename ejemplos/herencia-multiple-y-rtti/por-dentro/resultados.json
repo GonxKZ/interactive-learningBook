@@ -1,0 +1,29 @@
+{
+  "id": "herencia-multiple-y-rtti/por-dentro",
+  "huella": "33716ae72a3d4d452f0de2878215fe1788e94c58c6788a0246609f2b93beda19",
+  "huellas": {
+    "manifiesto": "d6415dc329778f6252f7aa648b61e0a046964fdf95a36484577d067a99724e1b",
+    "archivos": [
+      {
+        "nombre": "dentro.cpp",
+        "huella": "6b8790f613f1768d0d5c71a0c58739a9969cb77f223e1949b7f48b9821c3636d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:31:24.956Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Celda mide 32\nNodo en el 0, Observador en el 8\nguardado en el 16, al_dia en el 24\nde vuelta, en el 0\n",
+      "errores": ""
+    }
+  ]
+}

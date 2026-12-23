@@ -211,21 +211,21 @@
 
   /* — El ejecutable ——————————————————————————————————————————————————————————— */
 
-  /* Lo que ocupan los datos en cada sitio, a la misma escala. */
+  /* Lo que ocupan los datos en cada sitio, a la misma escala. Al lado del nombre cabe «4095 bytes», lo más largo. */
   .caida__ocupa {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: calc(var(--renglon) - 0.4375rem) 0.3125rem;
+    column-gap: 0.25rem;
     block-size: var(--renglon);
     overflow: hidden;
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     line-height: calc(var(--renglon) - 0.4375rem);
     white-space: nowrap;
   }
 
   .caida__ocupa > b {
     font-family: var(--letra-codigo);
-    font-size: 0.6875rem;
     font-style: normal;
     font-weight: var(--peso-normal);
   }

@@ -110,3 +110,30 @@ test('al quitarle el valor, una variable pasa de los datos a los ceros, también
   while ((await enSeccion(mesa, 'bss', 'limite').count()) === 0) await valor.click();
   await expect(enSeccion(mesa, 'data', 'limite')).toHaveCount(0);
 });
+
+test('en una página del libro, lo que ocupa no se pega a su nombre aunque sean cuatro cifras', async ({
+  page,
+}) => {
+  const mesa = await abrir(page, 'secciones-y-segmentos', 1366, 768);
+  await tira(mesa).press('End');
+  const huecos = await mesa.locator('.caida').evaluate((dibujo) => {
+    const vista = [...document.querySelectorAll<HTMLElement>('*')].find(
+      (uno) => uno.contains(dibujo) && getComputedStyle(uno).containerName.includes('vista'),
+    );
+    // Lo que mide el dibujo en la mitad de un libro abierto en un portátil.
+    if (vista !== undefined) vista.style.inlineSize = '28.375rem';
+    const ancho = (nodo: Element): DOMRect => {
+      const letras = document.createRange();
+      letras.selectNodeContents(nodo);
+      return letras.getBoundingClientRect();
+    };
+    return [...dibujo.querySelectorAll('.caida__ocupa')].map((fila) => {
+      const [nombre, cifra] = fila.children;
+      if (nombre === undefined || cifra === undefined) return 0;
+      cifra.textContent = '4095 bytes';
+      return ancho(cifra).left - ancho(nombre).right;
+    });
+  });
+  expect(huecos).toHaveLength(2);
+  expect(Math.min(...huecos)).toBeGreaterThan(4);
+});

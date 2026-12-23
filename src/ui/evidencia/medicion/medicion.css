@@ -139,6 +139,10 @@
     align-content: center;
     font: italic 1em / 1.4 var(--letra-prosa);
     cursor: pointer;
+    break-inside: avoid;
+  }
+  .md-detalle[open] summary {
+    break-after: avoid;
   }
   .md-detalle ul {
     margin: 0;

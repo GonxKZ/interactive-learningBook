@@ -72,18 +72,34 @@ export interface TablaAbierta {
 /**
  * Una tabla se abre si pasa por ella la dirección que se está mirando. Entonces enseña la línea que toca y, si las
  * tablas se ven por dentro, las demás que tienen algo escrito o lo tenían al empezar. Las otras están cerradas.
+ *
+ * Si una línea lleva de vuelta a su misma tabla, el recorrido lee dos líneas de ella y se enseñan las dos.
  */
 export function abiertaPor(estado: EstadoDeTraduccion, marco: number): TablaAbierta | null {
-  const laSuya = elCamino(estado).leidas.find((leida) => leida.marco === marco)?.linea;
+  const [laSuya, ...otraVez] = elCamino(estado).leidas.flatMap((leida) =>
+    leida.marco === marco ? [leida.linea] : [],
+  );
   if (laSuya === undefined) return null;
   const { tablasPorDentro, tablas } = estado.configuracion;
   const todas = tablasPorDentro
-    ? [...escritasEn(estado, marco), ...Object.keys(tablas[marco] ?? {}).map(Number)]
-    : [];
+    ? [...otraVez, ...escritasEn(estado, marco), ...Object.keys(tablas[marco] ?? {}).map(Number)]
+    : otraVez;
   return {
     laSuya,
     vecinas: [...new Set(todas)].filter((linea) => linea !== laSuya).toSorted((a, b) => a - b),
   };
+}
+
+/**
+ * Si una línea está a la vista. El procesador puede leer una que no: si recuerda dónde está una tabla, sigue por ella
+ * aunque la línea que llevaba hasta allí se haya borrado.
+ */
+export function seVeLaLinea(
+  estado: EstadoDeTraduccion,
+  { marco, linea }: Pick<LineaLeida, 'marco' | 'linea'>,
+): boolean {
+  const abierta = abiertaPor(estado, marco);
+  return abierta !== null && (abierta.laSuya === linea || abierta.vecinas.includes(linea));
 }
 
 /** El núcleo ha avisado a otros y alguno no ha contestado todavía. */

@@ -2,7 +2,7 @@
 import { globSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { abrirEvidencia } from '#infra/evidencia/evidencia.ts';
-import { Historia } from './cambios.ts';
+import { Historia, seCuentanJuntas } from './cambios.ts';
 import { esPuntero, estaVacio } from './memoria.ts';
 import { mesasDe } from './mesas.ts';
 import { valorVisible } from './pintar.ts';
@@ -60,17 +60,31 @@ describe.each(grabadas)('%s', { timeout: 60_000 }, (id) => {
       for (const paso of [...instantes.keys()].slice(1)) {
         const { hojas } = disposicion.escena(paso);
         const { fichas } = historia.memoria(paso);
-        for (const { id: escrito } of historia.cambios(paso - 1).escrituras) {
+        const { escrituras } = historia.cambios(paso - 1);
+        const juntas = seCuentanJuntas(escrituras);
+        for (const { id: escrito } of escrituras) {
           const ficha = fichas.get(escrito);
           const hoja = hojas.get(ficha?.contenedor.id ?? '');
           // De un objeto que nace vacío no hay nada que imprimir.
           if (ficha !== undefined && estaVacio(ficha.dato)) continue;
           // De un compuesto que se escribe entero se ven sus partes, o las primeras si es muy largo.
-          const suyos = hoja?.impresos.filter(
-            (impreso) => impreso.clase === 'casilla' && impreso.dato.id.startsWith(escrito),
-          );
+          const sonDe = (cual: string) =>
+            hoja?.impresos.filter(
+              (impreso) => impreso.clase === 'casilla' && impreso.dato.id.startsWith(cual),
+            );
           const donde = `${escrito} tras el paso ${paso} en ${cabe.join(' ')}, ${hoja?.detalle ?? ''}`;
-          expect(suyos?.length ?? 1, donde).toBeGreaterThan(0);
+          if (juntas && sonDe(escrito)?.length === 0) {
+            // «Cambian de una vez 8 casillas de `v`»: se ve `v`, y cuántas de las suyas no caben.
+            expect(sonDe(ficha?.padre?.id ?? escrito)?.length, donde).toBeGreaterThan(0);
+            expect(
+              hoja?.impresos.some(
+                (impreso) => impreso.clase === 'resto' && escrito.startsWith(impreso.de.id),
+              ),
+              donde,
+            ).toBe(true);
+            continue;
+          }
+          expect(sonDe(escrito)?.length ?? 1, donde).toBeGreaterThan(0);
         }
       }
     }

@@ -7,6 +7,7 @@
  */
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
+import { CASILLAS_CONTADAS, lasQueSeCuentan, seCuentanJuntas } from './cambios.ts';
 import type { Cambios, Escritura, Historia } from './cambios.ts';
 import type { Fuente } from './expresiones.ts';
 import {
@@ -22,9 +23,6 @@ import {
   rutaDe,
 } from './memoria.ts';
 import type { Ficha, Memoria } from './memoria.ts';
-
-/** A partir de aquí no se cuentan una a una: un bucle entero en una línea escribe muchas casillas. */
-const CASILLAS_CONTADAS = 3;
 
 export function enumerar(partes: readonly string[]): string {
   const ultima = partes.at(-1) ?? '';
@@ -176,9 +174,8 @@ function contarEscrituras(
   todas: readonly Escritura[],
 ): readonly string[] {
   const [previa, posterior] = [historia.memoria(indice), historia.memoria(indice + 1)];
-  // De un objeto que nace vacío ya se ha dicho que aparece.
-  const escrituras = todas.filter(({ despues }) => !estaVacio(despues));
-  if (escrituras.length <= CASILLAS_CONTADAS) {
+  const escrituras = lasQueSeCuentan(todas);
+  if (!seCuentanJuntas(todas)) {
     const uno = (escritura: Escritura): string =>
       esPuntero(escritura.despues) && !esTexto(escritura.despues)
         ? contarPuntero(posterior, escritura)

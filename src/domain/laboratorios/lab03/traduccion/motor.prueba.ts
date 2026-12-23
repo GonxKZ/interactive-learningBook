@@ -570,6 +570,40 @@ describe('las tablas que se abren', () => {
     expect(escritasEn(quitada, 0x1003)).toEqual([324, 325]);
     expect(abiertaPor(quitada, 0x1003)?.vecinas).toEqual([324, 326]);
   });
+  it.each([true, false])(
+    'una tabla que se apunta a sí misma enseña las dos líneas que se leen de ella',
+    (porDentro) => {
+      // Con ese bit a cero, la línea 254 de la raíz lleva otra vez a la raíz.
+      const enBucle = hacer(mirar({ tablasPorDentro: porDentro }), {
+        tipo: 'cambiar-bit-de-linea',
+        marco: 0x1000,
+        linea: 254,
+        bit: 12,
+      });
+      const [, segunda] = elCamino(enBucle).leidas;
+      expect(segunda?.marco).toBe(0x1000);
+      expect(abiertaPor(enBucle, 0x1000)).toEqual({ laSuya: 254, vecinas: [segunda?.linea] });
+      expect(motor.examinar(enBucle, 'tabla-1000')?.partes).toContain(`tabla-1000/linea-${segunda?.linea}`);
+    },
+  );
+  it('quien recuerda dónde está una tabla sigue por ella, y la línea que lee no se señala si está cerrada', () => {
+    // La raíz deja de llevar a ningún sitio después de que el núcleo se haya aprendido el camino.
+    let estado = hacer(
+      hastaElFinal(mirar()),
+      { tipo: 'cambiar-bit-de-linea', marco: 0x1000, linea: 254, bit: 0 },
+      { tipo: 'mandar', orden: acceder(X + 4096n) },
+    );
+    const leidas: { readonly seVe: boolean; readonly piezas: readonly string[] }[] = [];
+    for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+      const paso = motor.reducir(estado, accion);
+      ({ estado } = paso);
+      for (const suceso of paso.sucesos)
+        if (suceso.tipo === 'linea-lleva-a-pagina') {
+          leidas.push({ seVe: suceso.seVe, piezas: motor.narrar(suceso).piezas ?? [] });
+        }
+    }
+    expect(leidas).toEqual([{ seVe: false, piezas: ['nucleo-0/tarea', 'cuentas'] }]);
+  });
   it('un bit que se cambia en una línea cerrada no se señala', () => {
     const seVe = (marco: number, linea: number) =>
       motor.reducir(mirar(), { tipo: 'cambiar-bit-de-linea', marco, linea, bit: 1 }).sucesos;

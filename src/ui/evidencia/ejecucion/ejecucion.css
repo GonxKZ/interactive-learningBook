@@ -546,6 +546,10 @@
     align-content: center;
     font-style: italic;
     cursor: pointer;
+    break-inside: avoid;
+  }
+  .ej-pasos[open] summary {
+    break-after: avoid;
   }
   .ej-pasos ol {
     margin: 0;

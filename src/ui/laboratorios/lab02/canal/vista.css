@@ -22,7 +22,7 @@
     --cuentas: calc(2 * var(--renglon-de-cuentas));
     --hueco: 2px;
     --fijo: calc(var(--cabeza) + var(--cuentas) + 2 * var(--hueco));
-    /* Una etapa y su compuerta suman 49 px: 24 para cada una, que es lo que necesita un dedo, y uno de redondeo. */
+    /* Una etapa y su compuerta suman 48,75 px: 24 para cada una, que es lo que necesita un dedo, y lo demás de redondeo. */
     --etapa-minima: 32.5px;
     /* Renglones enteros, sin el hueco que iría detrás del último. */
     --almacen: calc(
@@ -278,6 +278,7 @@
     box-shadow: inset 0 0 0 1.5px var(--acento);
     background: var(--papel-elevado);
     color: var(--acento);
+    padding-inline: 0.3em;
   }
 
   .canal-ficha[data-parada] {
@@ -426,6 +427,7 @@
 
   .canal-burbuja .canal-numero {
     box-shadow: inset 0 0 0 1px var(--tinta-secundaria);
+    padding-inline: 0.3em;
     background: var(--papel-elevado);
     color: var(--tinta-secundaria);
   }
@@ -592,8 +594,10 @@
     font-weight: var(--peso-normal);
   }
 
+  /* Un sello hueco es más ancho, para que el número no toque la raya. */
   .canal-registro > .canal-numero {
     box-shadow: inset 0 0 0 1px var(--acento);
+    padding-inline: 0.3em;
     background: none;
     color: var(--acento);
   }
@@ -655,6 +659,7 @@
 
   .canal-sello[data-tirada] > .canal-numero {
     box-shadow: inset 0 0 0 1px var(--tinta-secundaria);
+    padding-inline: 0.3em;
     background: var(--papel-elevado);
     color: var(--tinta-secundaria);
   }

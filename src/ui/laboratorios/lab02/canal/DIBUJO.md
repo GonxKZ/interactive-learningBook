@@ -25,7 +25,7 @@ El número de una instrucción es el mismo sello en todas partes: en su ficha, e
 
 ## Medidas
 
-El dibujo mide siempre lo mismo mientras avanza la historia. El alto de una etapa sale del sitio que deja la página, entre 33 y 64 px, y una compuerta mide la mitad. Las dos juntas son 49 px, y así un dedo tiene 24 para cada una.
+El dibujo mide siempre lo mismo mientras avanza la historia. El alto de una etapa sale del sitio que deja la página, entre 32,5 y 64 px, y una compuerta mide la mitad. Las dos juntas son por lo menos 48,75 px, y así un dedo tiene 24 para cada una.
 
 La huella se dibuja dentro del carril de su etapa, con casillas enteras: la que no cabe no asoma. Un dato se toca en todo el alto de su ficha, aunque esté escrito en un renglón.
 

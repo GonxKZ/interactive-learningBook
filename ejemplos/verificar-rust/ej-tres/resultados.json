@@ -1,0 +1,42 @@
+{
+  "id": "verificar-rust/ej-tres",
+  "huella": "5edbeb53d9f9df19c66bc6b2403638bd66c9464a8924ec3a894011c145a07ba3",
+  "huellas": {
+    "manifiesto": "a3e2facda4a88642f7dad2c4affaf6ee0569bf2fb4c18d29a9056f043dcb8e65",
+    "archivos": [
+      {
+        "nombre": "a-ciegas.rs",
+        "huella": "03e1114e8a3c7723f416a5c9dfd07da3c10786bfce0c956b77e54b3e7d056972"
+      },
+      {
+        "nombre": "con-kani.rs",
+        "huella": "7f4cd9a5dfb64afb2da895b3cdc104c1e000ad28b6e49af46dd977ecf6264917"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:01.735Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "kani": "Kani Rust Verifier 0.69.0 (standalone)",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "a-ciegas",
+      "orden": "rustc --edition 2024 a-ciegas.rs -o a && ./a",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de veces cada una, y ningún fallo\n",
+      "errores": ""
+    },
+    {
+      "id": "con-kani",
+      "orden": "kani --output-format=terse con-kani.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "Kani Rust Verifier 0.69.0 (standalone)\nCBMC 6.11.0\nChecking harness sin_espacios_termina...\n\nVERIFICATION RESULT:\n ** 1 of 3 failed\nFailed Checks: index out of bounds: the length is less than or equal to the given index\n File: \"con-kani.rs\", line 7, in sin_espacios\n\nVERIFICATION:- FAILED\n\nChecking harness reparto_termina...\n\nVERIFICATION RESULT:\n ** 1 of 5 failed\nFailed Checks: attempt to divide by zero\n File: \"con-kani.rs\", line 2, in reparto\n\nVERIFICATION:- FAILED\n\nManual Harness Summary:\nVerification failed for - sin_espacios_termina\nVerification failed for - reparto_termina\nComplete - 0 successfully verified harnesses, 2 failures, 2 total.\n",
+      "errores": ""
+    }
+  ]
+}

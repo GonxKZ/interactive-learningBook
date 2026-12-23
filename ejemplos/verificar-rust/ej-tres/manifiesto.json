@@ -1,0 +1,34 @@
+{
+  "id": "verificar-rust/ej-tres",
+  "titulo": "Tres funciones y un millón de pruebas",
+  "archivos": [
+    "a-ciegas.rs",
+    "con-kani.rs"
+  ],
+  "pasos": [
+    {
+      "id": "a-ciegas",
+      "titulo": "Al azar",
+      "orden": "rustc --edition 2024 a-ciegas.rs -o a && ./a",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ningún fallo"
+        }
+      }
+    },
+    {
+      "id": "con-kani",
+      "titulo": "Con Kani",
+      "orden": "kani --output-format=terse con-kani.rs",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "attempt to divide by zero"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

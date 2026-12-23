@@ -1,0 +1,549 @@
+Un `int` se puede guardar en un `long`, y nadie se extraña. Aquí se hace eso mismo, y después se intenta con un vector entero:
+
+<Codigo ejemplo="plantillas-de-clase/asignar" archivo="asignar.cpp" resalta="5,9" />
+
+<Predice id="vector-a-vector" pregunta="¿Qué pasa con la línea 9?">
+  <Opcion>Copia los tres números, convirtiéndolos uno a uno</Opcion>
+  <Opcion>Compila con un aviso</Opcion>
+  <Opcion correcta>No compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="plantillas-de-clase/asignar" paso="asignar" />
+
+  </Respuesta>
+</Predice>
+
+`std::vector<int>` y `std::vector<long>` se escriben casi igual y han salido del mismo archivo de la biblioteca. Para el compilador son dos clases sin ningún parentesco, tan distintas como una fecha y un color. Y `std::vector`, sin nada entre ángulos, no es ninguna clase.
+
+En este capítulo se ve qué es entonces, y qué otras cosas caben entre esos ángulos además de un tipo. La segunda mitad se dedica a cuatro plantillas de la biblioteca que van a salir en todo lo que queda de libro, `tuple`, `optional`, `variant` y `expected`, y a cómo quedan en la memoria.
+
+## Un tipo distinto por cada relleno
+
+<Desarrolla tema="familia-de-tipos" />
+
+En <C id="parametrizar">Parametrizar lo que estaba fijo</C> se le hizo un hueco a una función. A una clase se le hace igual, y lo que queda es una <Define id="plantilla-de-clase">plantilla de clase</Define>:
+
+<Codigo ejemplo="plantillas-de-clase/caja" archivo="caja.cpp" resalta="4-8,13,22,25" />
+
+<Salida ejemplo="plantillas-de-clase/caja" paso="caja" />
+
+Aquí hay tres cosas que conviene no mezclar. `Caja` es una <T id="plantilla">plantilla</T>, y no se puede tener una variable de tipo `Caja`. `Caja<int>` es un tipo, con su tamaño y sus funciones. Y `numero` es un objeto de ese tipo. La norma dice de una plantilla de clase que define la forma y las operaciones de una cantidad ilimitada de tipos emparentados <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.2.1, párr. 1" />. En el curso de C++ de Stanford lo resumen con dos dibujos, uno al lado del otro. Debajo del primero pone «esto es una plantilla, no es un tipo», y debajo del segundo, «esto es un tipo» <F id="08-course-2026-stanford-cs106l-08" en="diap. 21" />.
+
+Que estén emparentados solo quiere decir que salen de las mismas líneas. `Caja<int>` no hereda de nada, y `Caja<long>` tampoco. Un vector de `int` guarda sus números de cuatro en cuatro bytes y uno de `long`, de ocho en ocho, así que ni siquiera se podría tomar uno por el otro sin mover nada. Para pasar los datos hay que copiarlos, y el programa tiene que decirlo:
+
+<Codigo ejemplo="plantillas-de-clase/asignar" archivo="copiar.cpp" resalta="7" />
+
+Tampoco hay parentesco cuando los argumentos sí lo tienen. Aunque `Perro` herede de `Animal`, un `vector<Perro*>` no vale como `vector<Animal*>`. Si valiera, alguien podría meterle un gato, y por qué eso no tiene arreglo está en <C id="teoria-de-tipos">Lo que dice la teoría de tipos</C>.
+
+## Las funciones que nadie usa no se fabrican
+
+<Desarrolla tema="miembros" />
+
+`Caja` tiene una función `partir` que divide entre dos. Un número se puede dividir y un texto no, y en el programa hay una `Caja<std::string>`. Ha compilado porque a esa caja nadie le ha pedido que se parta. Con una línea más, `texto.partir()`, el compilador tiene que fabricar la función y ya no puede:
+
+<Salida ejemplo="plantillas-de-clase/caja" paso="partir" />
+
+Cuando se usa `Caja<std::string>`, el compilador se queda con las *declaraciones* de todas sus funciones, para saber cuáles hay. Los cuerpos no los toca hasta que alguien los necesita <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 3.1 y 4" />. Una `std::list` de cosas que no se pueden ordenar funciona por lo mismo, y solo falla el día en que se le pide `sort()`.
+
+Fuera de la clase, una función miembro se define como en `cambiar`:
+
+<Codigo ejemplo="plantillas-de-clase/caja" archivo="caja.cpp" resalta="16-19" />
+
+Hay que repetir la primera línea, porque el hueco se llama `T` solo hasta que se cierra la clase. Y delante de `::` va `Caja<T>`, con sus ángulos, que es la clase de la que la función forma parte <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.2.2, párr. 1" />. Casi siempre se deja escrita dentro, y así no hay nada que repetir. Dónde tiene que estar para que la vean los demás archivos es asunto de <C id="instanciacion">Qué ocurre al usar una plantilla</C>.
+
+Los <T id="miembro-estatico">miembros estáticos</T> son uno por clase, y aquí hay varias clases. Esta plantilla cuenta cuántas fichas se han hecho:
+
+<Codigo ejemplo="plantillas-de-clase/estaticos" archivo="contador.cpp" resalta="5-6,10-11" />
+
+<Predice id="contadores" pregunta="Se hacen tres `Ficha<int>` y una `Ficha<char>`. ¿Qué escribe?" ejemplo="plantillas-de-clase/estaticos" paso="contador">
+  <Opcion salida="4 4">`4 4`, porque el contador es de `Ficha`</Opcion>
+  <Opcion salida="3 1">`3 1`, porque cada tipo tiene el suyo</Opcion>
+  <Opcion>No compila, porque hay dos variables con el mismo nombre</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="plantillas-de-clase/estaticos" paso="contador" />
+
+  </Respuesta>
+</Predice>
+
+Si lo que quieres es una sola cuenta para todas las fichas, tiene que estar en un sitio que no dependa de `T`. Lo habitual es una clase corriente de la que hereden todas.
+
+## Se lee de dentro afuera
+
+<Desarrolla tema="tipos-anidados" />
+
+El argumento de una plantilla puede ser otro tipo hecho con plantillas, y entonces la línea se alarga:
+
+<Codigo ejemplo="plantillas-de-clase/anidados" archivo="anidados.cpp" resalta="8-10" />
+
+<Salida ejemplo="plantillas-de-clase/anidados" paso="anidados" />
+
+`std::vector<std::optional<int>>` empieza a entenderse por lo que está más adentro. Hay un `int`. Ese `int` puede faltar. Y de eso hay una lista. Los otros dos se leen igual. En `nada`, lo que puede faltar es la lista entera, y en `notas` hay un diccionario que para cada nombre guarda una lista de números.
+
+El orden cambia el significado. `huecos` tiene tres elementos y el segundo está vacío. `nada` no tiene elementos vacíos ni llenos, porque no hay lista. En una encuesta, el primero es alguien que se saltó una pregunta, y el segundo, alguien que no entregó la hoja.
+
+Con dos niveles se lee bien, y con cuatro ya no. Cuando un tipo no cabe en una línea, casi siempre está pidiendo un nombre. Ese nombre puede ser una `struct`, si las partes significan algo juntas, o el alias que viene ahora.
+
+## Un nombre corto para una familia
+
+<Desarrolla tema="plantillas-de-alias" />
+
+`using` le pone otro nombre a un tipo. Con un hueco delante se lo pone a una familia entera, y se llama <Define id="plantilla-de-alias">plantilla de alias</Define>:
+
+<Codigo ejemplo="plantillas-de-clase/alias" archivo="alias.cpp" resalta="7-8,11-12,14" />
+
+`PorNombre<int>` y `std::map<std::string, int>` son el mismo tipo, y la línea 14 lo comprueba al compilar. El alias desaparece en cuanto se rellena su hueco. La norma dice que equivale al tipo que sale de poner los argumentos en su sitio <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.8, párr. 2" />.
+
+Por eso no puede haber una versión distinta para un tipo concreto. A una plantilla de clase se le puede escribir a mano la versión de `bool`, y a eso se le llama <T id="especializacion-explicita" adelanto="una versión de la plantilla escrita aparte para unos argumentos concretos">especializarla</T>. Con un alias, no:
+
+<Codigo ejemplo="plantillas-de-clase/alias" archivo="especializar.cpp" resalta="6-7" />
+
+<Salida ejemplo="plantillas-de-clase/alias" paso="especializar-clang" />
+
+En la lista de lo que se puede especializar hay funciones, clases y variables, y los alias no están <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.4, párr. 1" />. Si `Lista<bool>` pudiera ser otra cosa, al leer `Lista<T>` ya no se sabría qué tipo hay debajo hasta conocer `T`. Quien lo necesita da un rodeo. Pone una clase en medio, que sí se puede especializar, y el alias apunta a un nombre que hay dentro de ella:
+
+<Codigo ejemplo="plantillas-de-clase/alias" archivo="por-clase.cpp" resalta="4-7,9-12,14-15" />
+
+El `typename` de la línea 15 le dice al compilador que `tipo` es un tipo, y se explica en <C id="nombres-dependientes">Nombres que dependen</C>.
+
+Estos alias tardaron en llegar. En la propuesta de 1988, Stroustrup escribía ya `template<class T, int i> typedef T array[i];` y anunciaba plantillas de función, de clase y de `typedef` <F id="08-paper-1988-stroustrup-parameterized-types" en="§10, pág. 13" />. De las terceras se siguió discutiendo durante años. Herb Sutter trajo una solución en 2002, Gabriel Dos Reis y Mat Marcus resolvieron lo que pasaba con las especializaciones, y la sintaxis con `using` entró en C++11 <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.3, pág. 57" />.
+
+## Un número distinto para cada tipo
+
+<Desarrolla tema="plantillas-de-variable" />
+
+En aquella misma página de 1988 hay una nota sobre la palabra `typedef`. Sin ella, dice, la línea declararía una familia de arrays, en lugar de una familia de tipos. Y una familia de arrays no entraba en los planes. En C++14 sí entró, y se llama <Define id="plantilla-de-variable">plantilla de variable</Define>:
+
+<Diseccion id="dis-plantilla-de-variable" />
+
+Con ella se escribe una vez el número con todas sus cifras, y cada tipo se queda con las que le caben:
+
+<Codigo ejemplo="plantillas-de-clase/variable" archivo="pi.cpp" resalta="4-5,11-13" />
+
+<Salida ejemplo="plantillas-de-clase/variable" paso="pi" />
+
+`pi<float>` empieza a equivocarse en la octava cifra, porque un `float` no da para más. `pi<int>` es 3. Son tres variables, y ninguna se convierte en otra al usarlas. En una cuenta con `float`, un `pi` de tipo `double` arrastraría toda la operación a `double`, como se vio en <C id="conversiones">Conversiones y moldes</C>.
+
+A Stroustrup le pareció al principio una generalización evidente y sin mucha importancia, y años después contaba que había simplificado una cantidad considerable de código <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§5.2, pág. 65" />. La biblioteca trae hoy su propio `std::numbers::pi_v<T>` <F id="07-spec-2023-wg21-cpp23-n4950" en="§28.8.2" />.
+
+La otra mitad del programa usa la misma pieza para contestar preguntas. `es_largo<T>` vale `true` o `false` según el tipo, y así están hechas todas las de la biblioteca que terminan en `_v`, como `std::is_integral_v<T>` <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.3" />. Con ellas empieza <C id="traits-y-sfinae">Programas que preguntan por tipos</C>.
+
+## Un número también rellena un hueco
+
+<Desarrolla tema="parametros-que-no-son-tipos" />
+
+`std::array<double, 3>` tiene dos argumentos, y el segundo no es un tipo. Es un <Define id="parametro-que-no-es-tipo">parámetro que no es un tipo</Define>, y se declara diciendo de qué tipo es el valor. Muchos textos lo llaman por sus siglas en inglés, NTTP, de *non-type template parameter*, y el borrador de hoy ha cambiado ese nombre por el de *constant template parameter* <F id="08-spec-2026-eel-temp-param" en="párr. 11" />.
+
+<Codigo ejemplo="plantillas-de-clase/valores" archivo="bloque.cpp" resalta="3-7,10-11,15,18-19" />
+
+<Salida ejemplo="plantillas-de-clase/valores" paso="bloque" />
+
+Un `Bloque<int, 3>` ocupa 12 bytes y ninguno guarda el 3. El número está en el tipo, y `cuantos()` lo devuelve porque el compilador lo sabe. Con un `std::vector` hay que preguntarle al objeto cuántos tiene, porque puede cambiar.
+
+Lo que ha quedado entre `#ifdef` enseña el precio. La 15 asigna un bloque de tres a uno de cinco, y no compila, porque son tipos distintos. La 19 usa un número que se sabe al ejecutar:
+
+<Salida ejemplo="plantillas-de-clase/valores" paso="ejecutar" />
+
+El argumento tiene que ser una <T id="expresion-constante">expresión constante</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.4.3, párr. 2" />. Con un tamaño que viene de un archivo hace falta un `std::vector`.
+
+Sale a cuenta cuando el número forma parte de lo que la cosa es. Una partícula del plano y una del espacio no se pueden mezclar, y las dos avanzan igual:
+
+<Codigo ejemplo="plantillas-de-clase/valores" archivo="particula.cpp" resalta="4-7,9-11,15-16" />
+
+<Salida ejemplo="plantillas-de-clase/valores" paso="particula" />
+
+La plana ocupa 32 bytes y la otra 48, sin memoria aparte ni nada que apunte a ningún sitio. En un vector, un millón de estas son 48 millones de bytes seguidos.
+
+El tipo del valor también se puede dejar abierto. Con `template <auto N>` cabe un `int`, una letra o el valor de un `enum`:
+
+<Diseccion id="dis-constante-auto" />
+
+<Codigo ejemplo="plantillas-de-clase/constante" archivo="constante.cpp" resalta="10-12" />
+
+<Predice id="tres-y-tres-u" pregunta="`Constante<3>` y `Constante<2 + 1>` son el mismo tipo. ¿Y `Constante<3>` y `Constante<3u>`?" ejemplo="plantillas-de-clase/constante" paso="constante">
+  <Opcion salida={'true\ntrue\n-1 -1'}>También, porque los dos valen 3</Opcion>
+  <Opcion salida={'true\nfalse\n-1 4294967295'}>No, y se nota al restarles 4</Opcion>
+  <Opcion>No compila, porque `auto` no puede ser dos cosas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="plantillas-de-clase/constante" paso="constante" />
+
+  </Respuesta>
+</Predice>
+
+`2 + 1` se calcula al compilar y llega ya como un 3. Con `3u` el valor es el mismo y el tipo no, y para que dos argumentos cuenten como iguales tienen que coincidir los dos <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.6, párr. 2" />. El 4294967295 es lo que queda al restar 4 a un 3 <T id="entero-sin-signo">sin signo</T>.
+
+Los números entre ángulos estaban en la propuesta de 1988 desde el principio. Su ejemplo es un búfer que lleva el tamaño en el tipo, `buffer<char*,1000>`, para poder tenerlo sin pedir memoria aparte <F id="08-paper-1988-stroustrup-parameterized-types" en="§5.1, pág. 5" />.
+
+## Un texto dentro del tipo
+
+<Desarrolla tema="clases-como-parametros" />
+
+Si en el tipo cabe un número, podría caber un texto. Una medida llevaría así su unidad, y el compilador no dejaría sumar metros y segundos. El primer intento no compila:
+
+<Codigo ejemplo="plantillas-de-clase/etiqueta" archivo="literal.cpp" resalta="1,6" />
+
+<Salida ejemplo="plantillas-de-clase/etiqueta" paso="literal-clang" />
+
+Lo que se le pasa a la plantilla no son las letras. Es la dirección donde están, y la dirección de un texto entre comillas está prohibida ahí <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.4.3, párr. 3.2" />. Dos archivos distintos pueden tener cada uno su «metros» en un sitio distinto, y `Medida<"metros">` sería un tipo en uno y otro tipo en el otro.
+
+Hace falta que las letras viajen por valor. Un <T id="array">array</T> no sirve, porque en C++ un parámetro de plantilla que es un array se convierte en un puntero. Así era desde C++98, y los autores de la propuesta que resolvió esto lo dieron por perdido y tomaron el camino de `std::array`, que es meter el array en una clase <F id="08-paper-2018-sutter-p0732r2-class-nttp" en="§3.2, pág. 3" />. Desde <Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito>, una clase también puede ser un argumento:
+
+<Codigo ejemplo="plantillas-de-clase/etiqueta" archivo="etiqueta.cpp" resalta="5-9,11-15,18-19,23" />
+
+`Texto` copia las letras dentro de sí mismo, y lo hace al compilar, que es lo que pide `consteval`. En la línea 11 el hueco es un `Texto` cualquiera, y el compilador saca el tamaño del propio texto. Al mezclar las dos medidas, en la línea 23, el error lleva las unidades puestas:
+
+<Salida ejemplo="plantillas-de-clase/etiqueta" paso="mezclar-clang" />
+
+«metros» tiene seis letras y su `Texto` es de siete, por el cero que cierra los textos de C.
+
+No vale cualquier clase. La propuesta de Jeff Snyder y Louis Dionne partía de una pregunta, la de cuándo son iguales dos argumentos, porque de eso depende que dos tipos sean el mismo <F id="08-paper-2018-sutter-p0732r2-class-nttp" en="§4, pág. 3" />. La respuesta que quedó en la norma es comparar los miembros uno a uno, y para eso todos tienen que estar a la vista <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.6, párr. 2.10" />. A un tipo que sirve de argumento se le llama <Define id="tipo-estructural">tipo estructural</Define>. Lo son los números, los punteros, los `enum` y las clases <T id="tipo-literal">literales</T> cuyos miembros y bases son públicos, no llevan `mutable` y son también estructurales <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.2, párr. 7" />. Con un solo dato privado ya no se puede:
+
+<Codigo ejemplo="plantillas-de-clase/etiqueta" archivo="privado.cpp" resalta="5-6,9" />
+
+<Salida ejemplo="plantillas-de-clase/etiqueta" paso="privado" />
+
+## Pasar la plantilla entera
+
+<Desarrolla tema="plantilla-de-plantilla" />
+
+Una pila necesita dónde guardar sus elementos, y puede ser un vector, una <T id="cola-de-dos-extremos" adelanto="una secuencia en la que se mete y se saca por los dos lados">cola de dos extremos</T> o una lista. Para dejar que lo elija quien la usa, se le puede pasar la plantilla `std::vector`, sin rellenar, y que la rellene la pila:
+
+<Codigo ejemplo="plantillas-de-clase/contenedor" archivo="contenedor.cpp" resalta="5-6,16,20-21" />
+
+<Diseccion id="dis-plantilla-de-plantilla" />
+
+Es un <Define id="parametro-plantilla-de-plantilla">parámetro que es una plantilla</Define>, y su argumento tiene que ser el nombre de una plantilla <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.4.4, párr. 1" />. Con `Pila<int, std::vector<int>>` no compila, porque eso ya es un tipo.
+
+Parece cómodo, y tiene una pega que se vio pronto. `Contenedor` es una plantilla con un hueco, y `std::vector` tiene dos, el tipo de los elementos y el que se encarga de pedir memoria. El segundo casi nadie lo ve porque se rellena solo. Con las reglas de C++14, la pila de arriba no compila:
+
+<Salida ejemplo="plantillas-de-clase/contenedor" paso="antes" />
+
+Desde C++17 los argumentos por defecto cuentan, y `std::vector` vale donde se pide una plantilla de un solo hueco <F id="07-spec-2017-wg21-cpp17-n4659" en="§17.3.3, párr. 3" />. Aun así, `std::array` sigue sin valer, porque su segundo hueco es un número y no tiene valor por defecto:
+
+<Salida ejemplo="plantillas-de-clase/contenedor" paso="con-array" />
+
+La biblioteca eligió otro camino. `std::stack` recibe el contenedor ya relleno, con uno puesto por defecto <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.6.8.2" />:
+
+<Codigo ejemplo="plantillas-de-clase/contenedor" archivo="tipo.cpp" resalta="4,15,19" />
+
+Así vale cualquier contenedor, tenga los huecos que tenga, y quien no quiere elegir no escribe nada. A cambio, nadie impide pedir una pila de `int` guardada en una cola de `double`. Los parámetros que son plantillas se ven poco, y sobre todo dentro de las bibliotecas.
+
+## Lo que no has escrito y está en el tipo
+
+<Desarrolla tema="argumentos-por-defecto" />
+
+Los parámetros de plantilla pueden tener un valor por defecto, igual que los de una función:
+
+<Codigo ejemplo="plantillas-de-clase/por-defecto" archivo="bufer.cpp" resalta="7-10,13-15" />
+
+<Salida ejemplo="plantillas-de-clase/por-defecto" paso="bufer" />
+
+`Bufer<>` conserva los ángulos aunque estén vacíos, porque `Bufer` a secas es la plantilla. Y solo se pueden callar los últimos, así que detrás de un parámetro con valor por defecto todos tienen que tenerlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.2, párr. 14" />.
+
+Las líneas 14 y 15 dicen lo que llevas escribiendo desde el primer vector sin saberlo. `std::vector<int>` es `std::vector<int, std::allocator<int>>`. El segundo argumento es el <T id="asignador">asignador</T>, la clase a la que el vector pide la memoria y a la que se la devuelve <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.1" />. Se puede cambiar, y aquí se le pone uno que lo cuenta todo:
+
+<Codigo ejemplo="plantillas-de-clase/por-defecto" archivo="contado.cpp" resalta="6-22,24-25,28-29" />
+
+<Salida ejemplo="plantillas-de-clase/por-defecto" paso="contado" />
+
+Con tres números, el vector ha pedido memoria tres veces. `Contado` es una plantilla de alias, y es para lo que más se usan, para dejar fijado un argumento que siempre es el mismo.
+
+Un vector con otro asignador es otro tipo. La línea 31, que lo copia en un `std::vector<int>` corriente, no compila, aunque los dos sean listas de enteros:
+
+<Salida ejemplo="plantillas-de-clase/por-defecto" paso="mezclar-clang" />
+
+Clang marca con `(default)` lo que no has escrito, y los dos compiladores procuran callárselo cuando no hace falta. El enlazador no tiene esa delicadeza. Si a este programa le falta la función `guardar`, el mensaje da su nombre completo:
+
+<Codigo ejemplo="plantillas-de-clase/por-defecto" archivo="enlazar.cpp" resalta="4,7" />
+
+<Salida ejemplo="plantillas-de-clase/por-defecto" paso="enlazar" />
+
+Todo eso es `std::map<std::string, int>`. `std::string` es a su vez una plantilla con tres argumentos, y el mapa lleva dos por defecto, el que ordena las claves y el asignador. Para leer un mensaje así, busca primero el nombre que sí has puesto tú, `guardar`, y quita mentalmente todo lo que empiece por `std::allocator`, `std::char_traits` y `std::less`.
+
+## Dónde cae cada parte
+
+<Desarrolla tema="productos" />
+
+Un <T id="tipo-producto">tipo producto</T> lleva todas sus partes a la vez. C++ tiene tres maneras de escribirlos, y aquí las tres guardan lo mismo, más o menos:
+
+<Codigo ejemplo="plantillas-de-clase/productos" archivo="productos.cpp" resalta="6-10,13-15" />
+
+<Predice id="orden-de-la-tupla" pregunta="En la `struct`, la letra está en el byte 0, el número en el 4 y el precio en el 8. ¿Y en `std::tuple<char, int, double>`?">
+  <Opcion>En los mismos sitios</Opcion>
+  <Opcion>En el 0, el 1 y el 5, sin huecos</Opcion>
+  <Opcion correcta>Al revés, con el precio delante</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="plantillas-de-clase/productos" paso="productos" />
+
+  </Respuesta>
+</Predice>
+
+<Epi c="implementacion">La tupla de libstdc++ está hecha con herencia. La que tiene tres partes hereda de la que tiene las dos últimas, y esa, de la que tiene la última.</Epi> Como la base va delante, la primera parte acaba al final. La norma no dice en qué orden tienen que ir, así que otra biblioteca puede ponerlas de otra manera, y un programa que copie los bytes de una tupla a un archivo solo se entenderá consigo mismo.
+
+El tamaño puede cambiar con el orden, por los huecos de <T id="relleno">relleno</T> que se vieron en <C id="structs-por-dentro">Una struct por dentro</C>.
+
+En una `struct` cada parte tiene nombre, y en las otras dos se piden por su sitio, con `first` y `second` o con `std::get<2>(trio)`. Dentro de un mes, `fila.precio` se seguirá entendiendo. `std::pair` y `std::tuple` valen para lo que aún no se sabe qué es, y por eso las usa la propia biblioteca, que tiene que devolver parejas de cosas que no conoce. Para lo demás, una `struct`.
+
+## Un valor o nada
+
+<Desarrolla tema="optional" />
+
+`std::optional<T>` guarda un `T`, o no guarda nada. Sirve para devolver un resultado que puede no existir, sin inventarse un número que quiera decir «no había»:
+
+<Codigo ejemplo="plantillas-de-clase/optional" archivo="buscar.cpp" resalta="5-9,13-14,16" />
+
+<Salida ejemplo="plantillas-de-clase/optional" paso="buscar" />
+
+Hay tres maneras de sacar lo que hay dentro. `value_or(-1)` da un sustituto, `value()` lanza una excepción si está vacío y `*` no pregunta. Con el opcional vacío, `*nota` es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.5.3.6, párr. 4" />, y por eso va siempre detrás de un `if`.
+
+Se oye que `optional` pide memoria aparte para guardar el valor. La norma lo prohíbe con esas palabras, y el valor tiene que estar dentro del propio objeto <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.5.3.1, párr. 1" />. Se nota en el tamaño:
+
+<Salida ejemplo="plantillas-de-clase/optional" paso="tamanos" />
+
+Es lo que ocupa `T`, más un sí o un no. Con un `int` ese sí o no cuesta cuatro bytes en lugar de uno, y con un `double`, ocho, porque el siguiente de un array tiene que empezar en un múltiplo de su <T id="alineacion">alineación</T>.
+
+Podría ser menos. Un `bool` tiene 254 combinaciones de bits que no usa, y una de ellas podría querer decir «nada». libstdc++ no lo hace. El `Option` de Rust, sí:
+
+<Codigo ejemplo="plantillas-de-clase/optional" archivo="nicho.rs" />
+
+<Salida ejemplo="plantillas-de-clase/optional" paso="nicho" />
+
+Con el entero no hay ningún hueco que aprovechar, y se paga lo mismo que en C++. Con la referencia no se paga nada, porque una referencia nunca es cero.
+
+En C++ no se podía tener un `std::optional<int&>`. C++26 lo añade, y su versión para referencias guarda un puntero, que es nulo cuando no hay nada <F id="07-spec-2026-wg21-cpp26-n5050" en="§22.5.4.1, párr. 1" />. La biblioteca que trae GCC 15 todavía no lo acepta:
+
+<Salida ejemplo="plantillas-de-clase/optional" paso="referencia" />
+
+## Uno de varios, y cuál
+
+<Desarrolla tema="variant" />
+
+`std::variant<int, double>` guarda un `int` o un `double`, y sabe cuál. Es una <Define id="union-discriminada">unión discriminada</Define>, una <T id="union">unión</T> con un número al lado que dice qué hay dentro. Se añadió en <Hito id="ms-2017-cpp17-elision-ctad-sumtypes">C++17</Hito>, y Axel Naumann la presentaba así, como una unión segura <F id="08-paper-2016-naumann-p0088r3-variant" en="título" />. En <C id="tipos-con-significado">Tipos que significan algo</C> se usó para los estados de una carga. Aquí se mira por dentro, byte a byte:
+
+<Codigo ejemplo="plantillas-de-clase/variant" archivo="variant.cpp" resalta="6-10,13-18" />
+
+<Salida ejemplo="plantillas-de-clase/variant" paso="variant" />
+
+<Epi c="implementacion">Los ocho primeros bytes son el sitio del valor, y el noveno es el índice.</Epi> Los siete que quedan son relleno. Con el 7 el índice es 0, porque `std::int32_t` está el primero en la lista. Con el 1.5 cambian las dos cosas a la vez.
+
+La tercera línea enseña que nadie barre. Se ha guardado un 9 en los cuatro primeros bytes, y en los cuatro siguientes sigue la mitad del 1.5 de antes. Solo el índice dice que ya no hay que mirarlos.
+
+<Lamina id="lam-variant-en-memoria" recorrido="tres-asignaciones" />
+
+Igual que `optional`, tiene prohibido pedir memoria aparte <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.6.3.1, párr. 1" />. El tamaño lo pone la alternativa más grande, y todas las demás ocupan lo mismo que ella. Una `variant<char, std::string>` mide 40 bytes aunque guarde una letra.
+
+<Instrumento id="ins-tamanos-de-sumas-y-productos" />
+
+### Una función para cada caso
+
+`std::get<int>(v)` da el valor si el índice coincide, y si no, lanza una excepción. Lo normal es no preguntar y dejar que `std::visit` llame a la función que toca:
+
+<Codigo ejemplo="plantillas-de-clase/variant" archivo="visitar.cpp" resalta="5-8,13-16" />
+
+<Salida ejemplo="plantillas-de-clase/variant" paso="visitar" />
+
+Las dos funciones están escritas ahí mismo y no tienen nombre, y por eso se las llama lambdas. `Segun` las junta en un solo objeto, y cómo lo hace se explica en <C id="paquetes-y-lambdas">Paquetes y lambdas</C>. Si faltara una, no compilaría, porque tiene que haber una llamada válida para cada alternativa <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.6.7, párr. 5" />. En el borrador de hoy, `visit` está además como función miembro, y se puede escribir `v.visit(…)` <F id="08-spec-2026-eel-variant" en="[variant.visit], párr. 9 a 13" />.
+
+Cuesta poco. Aquí hay cuatro figuras y se pide el área de una:
+
+<RayosX id="rx-visit-como-tabla" />
+
+De `std::visit` no queda nada. GCC compara el índice con 2 y con 0 y salta, como haría un `switch` escrito a mano. Clang lo usa para leer una tabla de cuatro direcciones. Los cuatro cálculos están dentro de la función, y no se llama a ninguna otra. Con <T id="funcion-virtual">funciones virtuales</T>, las figuras estarían cada una por su lado en la memoria y habría que llamar a través de un puntero. A cambio, con ellas se puede añadir una figura sin tocar las que hay, y con la variante hay que volver a la lista. Ese reparto es el tema de <C id="datos-y-operaciones">Datos y operaciones</C>.
+
+El árbol de una fórmula es un buen sitio para una variante. Un nodo es un número, una variable o una operación, y ninguna otra cosa:
+
+<Codigo ejemplo="plantillas-de-clase/arbol" archivo="arbol.cpp" resalta="9-15,20-28" />
+
+<Salida ejemplo="plantillas-de-clase/arbol" paso="arbol" />
+
+`Operacion` guarda sus dos hijos a través de punteros. No puede llevarlos dentro, porque un nodo que contiene dos nodos no acabaría nunca. Cada nodo ocupa 40 bytes, los 32 del texto y 8 para el índice, y un número suelto también.
+
+### Cuando se queda sin nada
+
+Para pasar de guardar un texto a guardar otra cosa hay que destruir el texto primero, porque los dos van en el mismo sitio. Si lo nuevo falla al construirse, lo viejo ya no está:
+
+<Codigo ejemplo="plantillas-de-clase/sin-valor" archivo="sin-valor.cpp" resalta="6-9,14-15,19-22" />
+
+<Predice id="copia-que-falla" pregunta="`v` tenía el texto «hola», y al cambiarlo por un `Fragil` la copia ha lanzado una excepción. ¿Qué guarda ahora?">
+  <Opcion>Sigue guardando «hola»</Opcion>
+  <Opcion>Un `Fragil` a medio hacer</Opcion>
+  <Opcion correcta>Nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="plantillas-de-clase/sin-valor" paso="sin-valor" />
+
+  </Respuesta>
+</Predice>
+
+El tipo dice que hay una de las dos cosas, y no hay ninguna. `valueless_by_exception()` lo averigua, y `std::visit` lanza una excepción si se encuentra una así <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.6.7, párr. 7" />.
+
+El comité lo sabía cuando la aprobó, y le dio muchas vueltas. Una salida era reservar sitio para dos valores, construir el nuevo al lado y borrar el viejo después. En una de las encuestas tuvo cinco votos, y las dos opciones más votadas, con doce y trece, admitían un estado sin valor <F id="08-paper-2016-naumann-p0088r3-variant" en="«Results of the LEWG review in Lenexa»" />. El nombre también costó. La función se llamó primero `valid`, después `corrupted_by_exception`, y acabó siendo `valueless_by_exception` tras otra votación por correo con 32 respuestas <F id="08-paper-2016-naumann-p0088r3-variant" en="«Results of LEWG Session in Kona»" />.
+
+Solo pasa si algo lanza una excepción a mitad de un cambio. Con números y otras cosas que no fallan al copiarse no hay que preocuparse, y con textos es muy raro.
+
+## Un valor, o el motivo de que no lo haya
+
+<Desarrolla tema="expected" />
+
+Un `optional` vacío no explica por qué lo está. `std::expected<T, E>`, de <Hito id="ms-2023-cpp23-iso-14882-2024">C++23</Hito>, guarda un `T` si todo ha ido bien y un `E` si no:
+
+<Codigo ejemplo="plantillas-de-clase/expected" archivo="expected.cpp" resalta="6,8-15,17-20,24" />
+
+<Salida ejemplo="plantillas-de-clase/expected" paso="expected" />
+
+`leer` convierte un texto en un número, y si no puede dice cuál de los fallos ha sido. Un fallo se devuelve envuelto en `std::unexpected`, para que no se confunda con un valor. También va todo dentro del objeto <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.8.6.1, párr. 1" />, y con un `int` y un `enum` ocupa 8 bytes.
+
+La línea 24 encadena tres pasos sin ningún `if`. `and_then` llama a una función que también puede fallar, y `transform`, a una que no. Si alguno ha fallado, los siguientes no se ejecutan y el fallo pasa de largo hasta el final <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.8.6.7" />. El texto vacío se ha parado en `leer`, y el −4, en `positivo`.
+
+Quienes la propusieron la comparaban con las dos maneras que ya había de avisar de un error. Una excepción puede llevar toda la información que se quiera, y quien lee la llamada no la ve venir. Un número devuelto por la función se ve en su declaración, y se puede no hacerle caso. `expected` está a la vista en el tipo de retorno, y para llegar al valor hay que pasar por ella <F id="08-paper-2022-botet-p0323r12-std-expected" en="§2" />. Cuándo conviene cada una de las tres se discute en <C id="errores-y-excepciones">Cuando algo sale mal</C>.
+
+En el mini-lenguaje de este libro hacen falta las dos. El árbol es una variante, y evaluarlo puede salir mal, porque hay divisiones entre cero y variables que nadie ha definido. En el último ejercicio se juntan.
+
+## Ejercicios
+
+<Ejercicio id="seis-tamanos" titulo="Seis tamaños" tipo="lapiz">
+
+Di cuánto ocupa cada uno en x86-64, donde un `double` tiene que empezar en un múltiplo de 8 y un `int`, en uno de 4.
+
+1. `std::pair<char, double>`
+2. `std::optional<char>`
+3. `std::variant<char, short, double>`
+4. `std::optional<std::optional<int>>`
+5. `std::expected<double, char>`
+6. `std::tuple<char, double, char>`
+
+<Pista>
+
+En los productos se suma y se dejan huecos. En las sumas se toma el más grande y se añade un byte para saber cuál. Al final, siempre se redondea al múltiplo de la alineación.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="plantillas-de-clase/ejercicios" paso="tamanos" />
+
+El tercero y el quinto guardan un `double` como mucho, y el byte que dice cuál hace que se pase de 8 a 16. En el cuarto, el opcional de dentro ocupa 8, y el de fuera añade su propio sí o no sin aprovechar los tres bytes que sobraban, así que son 12. En el sexto da igual que libstdc++ los ponga al revés, porque el `double` está en medio y deja hueco a los dos lados. Con `std::tuple<double, char, char>` serían 16.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-va-en-los-angulos" titulo="Qué va en los ángulos" tipo="diseno">
+
+En cada caso, di si el dato debería ser un argumento de plantilla o uno del constructor, y qué se pierde con lo otro.
+
+1. El lado de un tablero de ajedrez.
+2. Cuántas partículas tiene una simulación.
+3. Cuántas dimensiones tiene el espacio de la simulación.
+4. Cuántas conexiones a la vez admite un servidor.
+5. La moneda de un importe.
+
+<Pista>
+
+Pregúntate cuándo se sabe, y si dos objetos con valores distintos deberían poder mezclarse.
+
+</Pista>
+
+<Solucion>
+
+1. Vale con una constante, porque siempre es 8. Una plantilla solo hace falta si hay juegos con tableros de otro tamaño, y entonces sí va en los ángulos.
+2. En el constructor. Se sabe al ejecutar, y dos simulaciones con distinta cantidad son la misma clase de cosa.
+3. En los ángulos. Se sabe al escribir el programa, y mezclar una velocidad del plano con otra del espacio es un error que conviene que salga al compilar.
+4. En el constructor, porque lo decide quien instala el servidor. Con una plantilla habría que volver a compilar para cambiarlo.
+5. Depende de cuándo se sepa. En un programa que solo trabaja con euros y dólares, en los ángulos, y sumar los dos no compila. En un banco que lee la moneda de una base de datos no se puede, y tiene que ser un dato que se compruebe al sumar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ultimos-cuatro" titulo="Los últimos que han pasado" tipo="codigo">
+
+Escribe una plantilla `Ultimos<T, N>` que recuerde los `N` últimos valores que se le han dado, sin pedir memoria. Tiene que tener `apuntar(x)` y `hace(pasos)`, que da el valor de hace tantos pasos, con 0 para el último. Define `hace` fuera de la clase.
+
+<Pista>
+
+Guarda los valores en un `std::array<T, N>` y ve dando vueltas, con el resto de dividir entre `N`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="plantillas-de-clase/ejercicios" archivo="anillo.cpp" resalta="4-16,18-21" />
+
+<Salida ejemplo="plantillas-de-clase/ejercicios" paso="anillo" />
+
+Después de apuntar 5, 3, 9, 1, 7 y 2 solo quedan los cuatro últimos, y el de hace tres pasos es el 9. Fuera de la clase hay que repetir los dos parámetros y escribir `Ultimos<T, N>::`. Si se pregunta por algo de antes de empezar, o de hace más de `N` pasos, contesta cualquier cosa sin avisar. Eso tendría que decirlo la documentación, o comprobarlo la función.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-textos-iguales" titulo="Dos textos con las mismas letras" tipo="lapiz">
+
+Un texto entre comillas no puede ir en los ángulos, y la dirección de un array con nombre sí. En este programa hay dos arrays con las mismas letras. ¿Qué escriben las tres líneas de `main`?
+
+<Codigo ejemplo="plantillas-de-clase/ejercicios" archivo="direcciones.cpp" resalta="6-7,9-13,15-16,18-19,22-24" />
+
+<Pista>
+
+Para la primera plantilla, el argumento es dónde están las letras. Para la segunda, cuáles son.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="plantillas-de-clase/ejercicios" paso="direcciones" />
+
+`aqui` y `alla` son dos objetos, con dos direcciones, y dan dos tipos distintos aunque se lean igual. Con `Texto` se comparan las letras, y sale el mismo tipo. Es la razón de envolver el texto. Dos partes de un programa que no se conocen pueden escribir `Medida<"metros">` cada una por su lado y estar hablando de lo mismo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-nota-de-la-norma" titulo="El ejemplo de la norma" tipo="codigo">
+
+La norma avisa de que hasta una `variant<float, int>` se puede quedar sin valor, y pone de ejemplo una clase que lanza una excepción al convertirse en `int` <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.6.3.6, párr. 2" />. Escribe el programa, con un 12 dentro antes de intentarlo, y que diga cómo ha quedado.
+
+<Pista>
+
+`v.emplace<int>(x)` construye el `int` dentro de la variante a partir de `x`. Antes de mirar qué guarda, pregunta por `valueless_by_exception()`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="plantillas-de-clase/ejercicios" archivo="nota.cpp" resalta="4-6,10-14,15-18" />
+
+<Salida ejemplo="plantillas-de-clase/ejercicios" paso="nota" />
+
+<Epi c="implementacion">Aquí no se ha quedado vacía. Cuando lo que se va a guardar es un número o un puntero, libstdc++ hace antes la conversión, y solo toca la variante si ha salido bien.</Epi> La norma dice que *puede* quedarse sin valor, y no que tenga que hacerlo, así que las dos cosas están permitidas. Contar con que no va a pasar es contar con una biblioteca concreta. La comprobación de la línea 15 se queda.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="evaluar-el-arbol" titulo="Evaluar el árbol" tipo="codigo">
+
+Parte de `arbol.cpp` y escribe `Evaluar`, que recorre el árbol y da su valor. Tiene que devolver un `std::expected<double, std::string>`, con un mensaje cuando una variable no está definida o cuando se divide entre cero. Las operaciones son `+`, `*` y `/`.
+
+<Pista>
+
+`Evaluar` es como `Escribir`, con una función para cada alternativa. En la de `Operacion`, evalúa primero la izquierda, y si ha fallado, devuelve ese fallo tal cual.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="plantillas-de-clase/ejercicios" archivo="evaluar.cpp" resalta="18,20-42" />
+
+Con 6 / x, y con `x` valiendo 4, valiendo 0 y sin definir:
+
+<Salida ejemplo="plantillas-de-clase/ejercicios" paso="evaluar" />
+
+Los dos `if` de `Operacion` pasan el fallo hacia arriba, y por muy hondo que esté en el árbol llega a `main` con su mensaje. Quien añada otra alternativa a `Nodo` y se olvide de `Evaluar` tendrá un error de compilación, y quien añada otro signo, un mensaje al ejecutar. En el tipo están las alternativas y no los signos.
+
+</Solucion>
+
+</Ejercicio>

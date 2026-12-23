@@ -102,6 +102,8 @@ const Z = {
 const PALABRA_X = -1.5;
 /** La placa de una palabra, contada desde sus bits. Sale más por la derecha, que es donde van las dos lecturas. */
 const PLACA = { centro: 1.72, ancho: 17.7 } as const;
+/** El papel con lo que vale una palabra: entre su último bit y el hilo que sale por la derecha. */
+const VALOR = { x: 7.4, mide: [5.5, 1.58] } as const;
 /** La columna del programa y de RISC-V. */
 const DERECHA_X = 12.3;
 const xDelBit = (bit: number): number => PALABRA_X + (3.5 - bit);
@@ -149,22 +151,23 @@ function palabra(pieza: 'dil' | 'sil' | 'resultado', byte: number | null, sube: 
       en: [PALABRA_X + PLACA.centro, suelo, Z[pieza]],
       mide: [PLACA.ancho, PEANA, 1.7],
       material: pieza === 'resultado' ? 'carton' : 'cobre',
-      impresos: [
-        ...(pieza === 'resultado'
+      impresos:
+        pieza === 'resultado'
           ? []
-          : [{ texto: pieza, en: [-5.9 - PLACA.centro, 0] as const, cuerpo: 0.7, letra: 'codigo' as const }]),
-        ...(byte === null
-          ? []
-          : [
-              {
-                texto: `con signo ${escrito(conSigno(byte))}`,
-                en: [7.29 - PLACA.centro, -0.4] as const,
-                cuerpo: 0.7,
-              },
-              { texto: `sin signo ${byte}`, en: [7.29 - PLACA.centro, 0.4] as const, cuerpo: 0.7 },
-            ]),
-      ],
+          : [{ texto: pieza, en: [-5.9 - PLACA.centro, 0], cuerpo: 0.74, letra: 'codigo' }],
     },
+    letrero(
+      `valor-${pieza}`,
+      suyo,
+      [PALABRA_X + VALOR.x, suelo + PEANA, Z[pieza]],
+      VALOR.mide,
+      byte === null
+        ? []
+        : [
+            { texto: `con signo ${escrito(conSigno(byte))}`, en: [0, -0.4], cuerpo: 0.74 },
+            { texto: `sin signo ${byte}`, en: [0, 0.4], cuerpo: 0.74 },
+          ],
+    ),
     ...Array.from({ length: 8 }, (_, lugar): Solido => {
       const bit = 7 - lugar;
       const vale = ((byte ?? 0) >> bit) & 1;
@@ -176,7 +179,7 @@ function palabra(pieza: 'dil' | 'sil' | 'resultado', byte: number | null, sube: 
         mide: [TACO.ancho, vale === 1 ? TACO.uno : TACO.cero, TACO.fondo],
         material: 'papel',
         luz: vale,
-        impresos: byte === null ? [] : [{ texto: String(vale), en: [0, 0], cuerpo: 0.7, letra: 'codigo' }],
+        impresos: byte === null ? [] : [{ texto: String(vale), en: [0, 0], cuerpo: 0.74, letra: 'codigo' }],
       };
     }),
   ];

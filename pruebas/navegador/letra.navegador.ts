@@ -56,7 +56,9 @@ interface Medida {
 /** Cuánto ocupa el texto de referencia en una sola línea, en em, con una familia dada. */
 function medir(pagina: Page, familia: string, peso: number, estilo: string): Promise<Medida> {
   return pagina.evaluate(
-    ([texto, familia, peso, estilo]) => {
+    async ([texto, familia, peso, estilo]) => {
+      // Nada la usa todavía, así que `fonts.ready` no la espera, y sin ella se mediría la letra por omisión.
+      await document.fonts.load(`${estilo} ${peso} 100px '${familia}'`, texto);
       const caja = document.createElement('div');
       caja.style.cssText = `position:absolute;white-space:nowrap;font:${estilo} ${peso} 100px/normal '${familia}'`;
       const linea = document.createElement('span');

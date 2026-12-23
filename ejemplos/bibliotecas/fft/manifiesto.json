@@ -1,0 +1,66 @@
+{
+  "id": "bibliotecas/fft",
+  "titulo": "La misma transformada en la CPU y en la GPU",
+  "archivos": [
+    "fft.cu",
+    "fftw.h",
+    "reloj.h"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con cuFFT y con FFTW",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 fft.cu -lcufft -l:libfftw3f_threads.so.3 -l:libfftw3f.so.3 -o fft",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Medir de 256 puntos a 16 millones",
+      "orden": "./fft > tabla.txt",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Una transformada de cada tamaño",
+      "orden": "awk -v RS= 'NR == 1' tabla.txt; echo; awk -v RS= 'NR == 2' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +16777216 +\\d+\\.\\d+ +\\d+\\.\\d+ +\\d\\.\\d+ +\\d+\\.\\d+ +ms$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "muchas",
+      "titulo": "Muchas transformadas cortas",
+      "orden": "awk -v RS= 'NR == 3' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^una llamada para todas +\\d+\\.\\d ms$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

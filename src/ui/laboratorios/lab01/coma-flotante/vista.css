@@ -16,8 +16,20 @@
     overflow: hidden auto;
     font: 0.8125rem / 1.35 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
-    /* Impreso, lo que va en tinta sigue en tinta aunque el navegador quite los fondos. */
-    print-color-adjust: exact;
+
+    /* Lo que va entintado, y su letra en el color del papel. */
+    --relleno: var(--tinta);
+    --en-el-relleno: var(--papel-elevado);
+    --canto: var(--trazo);
+  }
+
+  /* Al imprimir, y con el contraste alto del sistema, no hay fondos: el canto grueso y la tinta hacen de relleno. */
+  @media print, (forced-colors: active) {
+    .flotante {
+      --relleno: none;
+      --en-el-relleno: var(--tinta);
+      --canto: 0.15rem;
+    }
   }
 
   .flotante :is(p, figure) {
@@ -136,12 +148,12 @@
   }
 
   .flotante__signo[data-bit='1'] {
-    border-color: var(--tinta);
-    background: var(--tinta);
+    border: var(--canto) solid var(--tinta);
+    background: var(--relleno);
   }
 
   .flotante__signo[data-bit='1'] > b:not([data-en-camino]) {
-    color: var(--papel-elevado);
+    color: var(--en-el-relleno);
   }
 
   .flotante__signo[data-bit='vacio'] {
@@ -262,13 +274,13 @@
   }
 
   .flotante__de-mas > span[data-bit='1'] {
-    border: var(--trazo) solid var(--tinta);
-    background: var(--tinta);
-    color: var(--papel-elevado);
+    border: var(--canto) solid var(--tinta);
+    background: var(--relleno);
+    color: var(--en-el-relleno);
   }
 
   .flotante__de-mas > span[data-bit='1'] > b:not([data-en-camino]) {
-    color: var(--papel-elevado);
+    color: var(--en-el-relleno);
   }
 
   /* — La regla ——————————————————————————————————————————————————————— */
@@ -385,15 +397,16 @@
     inline-size: 0.6875rem;
     block-size: 0.6875rem;
     margin-inline-start: -0.34375rem;
+    box-sizing: border-box;
+    border: 0.34375rem solid var(--tinta);
     border-radius: 50%;
-    background: var(--tinta);
   }
 
   .flotante__elegido > i::after {
     content: '';
     position: absolute;
-    inset-block-start: 100%;
-    inset-inline-start: calc(50% - 1px);
+    inset-block-start: 0.34375rem;
+    inset-inline-start: -1px;
     block-size: 0.8125rem;
     border-inline-start: 2px solid var(--tinta);
   }
@@ -421,9 +434,9 @@
   }
 
   .flotante__aviso[data-encendido] {
-    border: var(--trazo) solid var(--tinta);
-    background: var(--tinta);
-    color: var(--papel-elevado);
+    border: var(--canto) solid var(--tinta);
+    background: var(--relleno);
+    color: var(--en-el-relleno);
     rotate: -2deg;
   }
 
@@ -472,8 +485,7 @@
 
   .flotante__zona > i {
     inline-size: calc(100% * var(--cuantos) / 128);
-    block-size: 0.5rem;
-    background: var(--tinta-secundaria);
+    border-block-start: 0.5rem solid var(--tinta-secundaria);
   }
 
   .flotante__zona > b {

@@ -65,6 +65,7 @@ const diseccion: Diseccion = {
       queEs:
         'Calculan el sitio de la compartida (`R7`), el de la global (`R2` y `R3`), el que se leerá al final (`R0`) y el del resultado (`R4` y `R5`).',
       porQue: 'Una dirección de la memoria compartida cabe en un registro. Las de la global ocupan dos.',
+      sinElla: 'La copia no sabría de dónde leer ni adónde escribir.',
       cita: tabla,
     },
     {

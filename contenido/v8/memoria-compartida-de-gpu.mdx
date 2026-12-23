@@ -45,7 +45,7 @@ Se ha probado con la tabla en la memoria global, donde acaba en la L1 a las prim
 
 <Salida ejemplo="memoria-compartida-de-gpu/tabla" paso="medir" />
 
-Con 1 KiB van igual. Con 4 KiB la copia tarda poco más de la mitad, y con 32 KiB, bastante menos, aunque la tabla entera cabe en la L1. Lo que cambia es que la L1 trabaja con líneas de 128 bytes. Una tabla de 1 KiB son ocho líneas, mientras que en una de 32 KiB los 32 hilos de un warp piden unas treinta líneas distintas con la misma instrucción. En la memoria compartida no hay líneas, y la guía de buenas prácticas dice que leerla en desorden no cuesta nada, salvo por lo que veremos con los bancos <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.2.3" />.
+Con 1 KiB van igual. Con 4 KiB la copia tarda poco más de la mitad, y con 32 KiB, bastante menos, aunque la tabla entera cabe en la L1. La explicación está en que la L1 trabaja con líneas de 128 bytes. Una tabla de 1 KiB son ocho líneas, mientras que en una de 32 KiB los 32 hilos de un warp piden unas treinta líneas distintas con la misma instrucción. En la memoria compartida no hay líneas, y la guía de buenas prácticas dice que leerla en desorden no cuesta nada, salvo por lo que veremos con los bancos <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.2.3" />.
 
 ## La L1 encoge cuando se pide memoria compartida
 
@@ -85,7 +85,7 @@ Los hilos de un bloque se pasan datos escribiendo en la memoria compartida y ley
 
 <Codigo ejemplo="memoria-compartida-de-gpu/sin-barrera" archivo="girar.cu" region="kernel" />
 
-<Predice id="quitar-la-barrera" pregunta="Sin el `__syncthreads()`, ¿cuántos de los 16 millones de números salen mal?">
+<Predice id="quitar-la-barrera" pregunta="¿Cuántos de los 16 millones de números salen mal si se quita el `__syncthreads()`?">
   <Opcion>Ninguno, porque todos los hilos escriben antes de leer</Opcion>
   <Opcion>Alguno suelto, uno de cada muchos miles</Opcion>
   <Opcion correcta>Alrededor de la mitad</Opcion>
@@ -105,7 +105,7 @@ La columna del centro explica por qué estos fallos cuestan tanto de ver. Casi t
 
 Dentro de un `if` hay que andar con cuidado. La guía solo lo permite si la condición sale igual en todo el bloque, y si no, avisa de que el kernel se puede quedar parado o hacer algo que no querías <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.1" />. En el cuarto ejercicio hay un caso que acaba sin errores y con el resultado mal.
 
-La barrera es solo del bloque. Un kernel no tiene ninguna función que espere a todos los demás bloques, porque puede que muchos ni siquiera hayan empezado, y hasta que no acabe alguno de los que están dentro no hay sitio para ellos.
+La barrera es solo del bloque. A los demás no se les puede esperar en un lanzamiento corriente, porque puede que muchos ni siquiera hayan empezado, y hasta que no acabe alguno de los que están dentro no hay sitio para ellos. Hay una función aparte para lanzar un kernel que se sincroniza entero, `cudaLaunchCooperativeKernel`, que mete todos los bloques a la vez o no lanza ninguno <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.4.8.1" />.
 
 ## Un banco da una palabra por ciclo
 
@@ -129,7 +129,7 @@ Lo malo es que varios carriles pidan palabras distintas del mismo banco. Es un <
 
 <Laboratorio id="lab12" escena="bancos/todos-a-la-misma" />
 
-Lo normal es que las direcciones de un warp vayan a saltos iguales. Si el carril *k* pide la palabra *p·k*, el número *p* se llama paso, y las pasadas son el máximo común divisor de *p* y 32. Con paso 3 basta una. Con paso 4 son cuatro, porque los carriles 0, 8, 16 y 24 van a parar al banco 0. Con paso 32, o con cualquier múltiplo, van todos.
+Lo normal es que las direcciones de un warp vayan a saltos iguales. Si el carril *k* pide la palabra *p·k*, el número *p* se llama paso, y las pasadas son el máximo común divisor de *p* y 32. Con paso 3 basta una. Con paso 4 son cuatro, porque los carriles 0, 8, 16 y 24 van a parar al banco 0. Con paso 32, o con cualquier múltiplo, van todos. El paso 0 es aparte, porque todos piden la misma palabra.
 
 <Laboratorio id="lab12" escena="bancos/el-paso-que-lo-estropea" />
 
@@ -179,7 +179,7 @@ Los 32 hilos de un warp leen números seguidos, que llegan juntos, y escriben ca
 
 Los saltos no han desaparecido. Ahora los da la memoria compartida, que para eso no tiene líneas. Pero `en_hoja(x, y)` recorre una columna, y sin hacer nada son 32 pasadas en cada carga. `en_hoja` decide el sitio, y con él se prueban el relleno y el XOR.
 
-<Predice id="relleno-en-la-grande" pregunta="Con una matriz de 4096 × 4096, ¿qué le hace el relleno al tiempo de la versión por teselas?">
+<Predice id="relleno-en-la-grande" pregunta="¿Qué le hace el relleno al tiempo de la versión por teselas con una matriz de 4096 × 4096?">
   <Opcion>Lo divide por más de diez</Opcion>
   <Opcion>Lo deja en la mitad</Opcion>
   <Opcion correcta>No le hace nada</Opcion>
@@ -192,7 +192,7 @@ En la última fila, las tres versiones por teselas tardan lo mismo. En las otras
   </Respuesta>
 </Predice>
 
-Las teselas ganan siempre, y los conflictos solo se notan en las matrices pequeñas. Se puede echar la cuenta. En cada bloque hay ocho warps que hacen cuatro cargas de 32 pasadas, 1024 ciclos en total. A cada SM le tocan 455 bloques de la matriz grande, y a 2,4 GHz eso son 0,19 ms. Pero leer y escribir 128 MiB con una memoria de unos 250 GB/s son 0,54, y las dos cosas van a la vez, porque mientras un bloque espera sus datos otro está dando pasadas. Quitar los conflictos es quitar trabajo de donde sobraba tiempo.
+Las teselas ganan siempre, y los conflictos solo se notan en las matrices pequeñas. Se puede echar la cuenta. En cada bloque hay ocho warps que hacen cuatro cargas de 32 pasadas, 1024 ciclos en total. A cada SM le tocan 455 bloques de la matriz grande, y a 2,4 GHz, que es a lo que suele ir, eso son 0,19 ms. Pero leer y escribir 128 MiB con una memoria de unos 250 GB/s son 0,54, y las dos cosas van a la vez, porque mientras un bloque espera sus datos otro está dando pasadas. Quitar los conflictos es quitar trabajo de donde sobraba tiempo.
 
 Con 1536 × 1536 las dos matrices ocupan 18 MiB y la versión buena las mueve en 0,028 ms. Son más de 600 GB/s, y la memoria no da eso, así que los datos salen de la L2. Entonces el que hace esperar es el banco, y quitar los conflictos se nota.
 

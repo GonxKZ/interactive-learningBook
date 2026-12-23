@@ -481,9 +481,9 @@
     block-size: auto;
   }
 
-  /* — Con la letra al doble en un teléfono —————————————————————————————————————————— */
+  /* — Con la letra al doble en un teléfono. Dos historias en una página de portátil miden más, y no la encogen ——— */
 
-  @container vista (max-width: 13.5rem) {
+  @container vista (max-width: 11rem) {
     .caida {
       --renglon: 1rem;
       --rotulo: 0.875rem;

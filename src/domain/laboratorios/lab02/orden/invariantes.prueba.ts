@@ -119,9 +119,7 @@ describe('las cachés que hay detrás', () => {
     if (caches === null) throw new Error('La escena no enseña las cachés');
     // El valor sigue siendo el bueno; lo que no cuadra es su versión con la que hay en la memoria.
     const vigente = caches.vigente.map((dato) => ({ ...dato, version: dato.version + 1 }));
-    expect(rotas({ ...estado, caches: { ...caches, vigente } })).toEqual([
-      'las cachés están de acuerdo',
-    ]);
+    expect(rotas({ ...estado, caches: { ...caches, vigente } })).toEqual(['las cachés están de acuerdo']);
   });
 });
 

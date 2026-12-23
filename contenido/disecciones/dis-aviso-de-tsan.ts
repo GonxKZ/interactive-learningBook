@@ -15,7 +15,7 @@ const diseccion: Diseccion = {
   id: 'dis-aviso-de-tsan',
   titulo: 'Un aviso de ThreadSanitizer',
   pregunta: '¿Qué dice cada línea, y dónde hay que ir a arreglarlo?',
-  gramatica: 'texto',
+  gramatica: 'txt',
   texto,
   seLee:
     'Hay una carrera de datos. El hilo principal ha leído cuatro bytes en la línea 21, el hilo T1 los había escrito en la 17, y ninguno ocurre antes que el otro. Son los de la variable global `dato`.',

@@ -1,0 +1,41 @@
+{
+  "id": "rx-bucle-convertido-en-formula",
+  "titulo": "Sumar los menores que n",
+  "archivo": "suma.c",
+  "capas": [
+    {
+      "id": "clang",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "clang",
+      "contiene": "imul",
+      "texto": "Multiplica `n - 1` por `n - 2` en un registro de 64 bits, donde el producto cabe entero."
+    },
+    {
+      "capa": "clang",
+      "contiene": "shr",
+      "texto": "Divide entre 2. De dos números seguidos, uno es par, así que no sobra nada."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "lea\tedx, 1[rdx+rax*2]",
+      "texto": "Aquí se hacen dos vueltas a la vez. A la suma se le añaden `i` y el siguiente, que juntos son `2i + 1`."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "add\teax, 2",
+      "texto": "La cuenta va de dos en dos. Con un millón son medio millón de vueltas."
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "paquetes-y-lambdas/ejercicios",
+  "huella": "c77d92d8162d26628da951a2e76221e7ac027835752fe0362bbb057c6b8df356",
+  "huellas": {
+    "manifiesto": "2b1cc625af401cd1b210aa2f4d3de3b38b46d2004ade950becbf9217cb85fd98",
+    "archivos": [
+      {
+        "nombre": "comas.cpp",
+        "huella": "d88cd2ea5be067124705d327a72541b49bcee21c1b7518d63b0862d67f40ab8f"
+      },
+      {
+        "nombre": "iguales.cpp",
+        "huella": "614f8aa16eeab8de68fbb2ed545e918bc519979bd85149cd0e3c3ada6f8922f1"
+      },
+      {
+        "nombre": "a-mano.cpp",
+        "huella": "322664bd97b20ceaa95f36ce2f0ff684abc437bce3ee3fc646b2772963bf8cbf"
+      },
+      {
+        "nombre": "boton.cpp",
+        "huella": "f3e34274c72dd4e2be5eb897ee18db5b94ec8e88051637d70df34653e5a3c83a"
+      },
+      {
+        "nombre": "potencias.cpp",
+        "huella": "268264e24e2fcf17fada8413796ee20793cf556ebde186bc3f9a77402a7747b9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:02:13.413Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comas",
+      "orden": "g++ -std=c++23 -Wall -Wextra comas.cpp -o comas && ./comas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7, 2.5, hola\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "comas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra comas.cpp -o comas && ./comas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7, 2.5, hola\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "g++ -std=c++23 -Wall -Wextra iguales.cpp -o iguales && ./iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra iguales.cpp -o iguales && ./iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12 12\n33 33\n16 16, y a sigue en 1\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12 12\n33 33\n16 16, y a sigue en 1\n",
+      "errores": ""
+    },
+    {
+      "id": "boton",
+      "orden": "g++ -std=c++23 -Wall -Wextra boton.cpp -o boton && ./boton",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardar: 1\nguardar: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "boton-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra boton.cpp -o boton && ./boton",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardar: 1\nguardar: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "potencias",
+      "orden": "g++ -std=c++23 -Wall -Wextra potencias.cpp -o potencias && ./potencias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1024\n",
+      "errores": ""
+    },
+    {
+      "id": "potencias-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra potencias.cpp -o potencias && ./potencias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1024\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "errores-y-excepciones/lanzar",
+  "huella": "7b1b1c149c62b5f62226105b18642ae7676f7534fedd1c49a4ebe6268a8ace71",
+  "huellas": {
+    "manifiesto": "3014f4e3db85c9d93111a5364899902dd472b16651382950d109700d56c579db",
+    "archivos": [
+      {
+        "nombre": "copias.cpp",
+        "huella": "61caf91c926e924f2e68c91e85c2eb1e42636e388f37c8b230e2a0066207c10d"
+      },
+      {
+        "nombre": "recorte.cpp",
+        "huella": "3468140de62c53dce39b29d8d1a86cf5508e7399e0c28a5d7e32ab3fc032d637"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:32:50.403Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "copias",
+      "orden": "g++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "throw Fallo{} y catch por referencia\n  se construye\n  aquí\n  se destruye\nuna variable y catch por referencia\n  se construye\n  se copia\n  se destruye\n  aquí\n  se destruye\nthrow Fallo{} y catch por valor\n  se construye\n  se copia\n  aquí\n  se destruye\n  se destruye\n",
+      "errores": ""
+    },
+    {
+      "id": "recorte",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wno-catch-value recorte.cpp -o recorte && ./recorte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por valor:       falta un igual\npor referencia:  línea 3: falta un igual\ncon «throw;»:    línea 3: falta un igual\ncon «throw e;»:  falta un igual\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c recorte.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "recorte.cpp: In function ‘int main()’:\nrecorte.cpp:41:33: warning: catching polymorphic type ‘class std::runtime_error’ by value [-Wcatch-value=]\n"
+    }
+  ]
+}

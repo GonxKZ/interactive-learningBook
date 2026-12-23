@@ -1,0 +1,46 @@
+{
+  "id": "resiliencia-entre-servicios/disyuntor",
+  "titulo": "Un disyuntor",
+  "archivos": [
+    "disyuntor.rs",
+    "historia.rs",
+    "hilos.rs",
+    "ventana.py"
+  ],
+  "pasos": [
+    {
+      "id": "historia",
+      "titulo": "Una mala tarde",
+      "orden": "rustc --edition 2024 -O historia.rs && ./historia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MedioAbierto"
+        }
+      }
+    },
+    {
+      "id": "hilos",
+      "titulo": "Ocho hilos a la vez",
+      "orden": "rustc --edition 2024 -O hilos.rs && ./hilos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasa 1"
+        }
+      }
+    },
+    {
+      "id": "ventana",
+      "titulo": "Las pruebas del ejercicio",
+      "orden": "python3 ventana.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bien dos pruebas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

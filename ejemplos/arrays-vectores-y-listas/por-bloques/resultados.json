@@ -1,0 +1,29 @@
+{
+  "id": "arrays-vectores-y-listas/por-bloques",
+  "huella": "355ff6864a9f2f2c7e194c2e6bf619ad84d415988dac19a570c0f60d4de508a8",
+  "huellas": {
+    "manifiesto": "8632edfa28c15d63703639ddf2fabe6a84be82308b18dcc134801a30531b8ed7",
+    "archivos": [
+      {
+        "nombre": "bloques.cpp",
+        "huella": "9439f0b0bb453146494ef6fac67e0fad35e371416f7d726c11b4f566b6ecdc09"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:04:42.973Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 bloques.cpp -o bloques && ./bloques",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los diez primeros, como bloque:casilla\n0:0 1:0 1:1 2:0 2:1 2:2 3:0 3:1 3:2 3:3 \nla fórmula acierta con diez millones de índices, en 4472 bloques\nen la deque se salta de bloque en 64 128 192 256\n",
+      "errores": ""
+    }
+  ]
+}

@@ -4031,8 +4031,6 @@ const c34 = planificar({
   hitos: ['ms-1996-lsm-tree-write-optimized-storage'],
   laboratorios: ['lab11'],
   laminas: ['lam-mezcla-rodante'],
-  instrumentos: ['ins-borrado-que-viaja'],
-  rayosx: ['rx-sstable-del-laboratorio'],
   terminos: [
     'arbol-lsm',
     'memtable',
@@ -4047,6 +4045,9 @@ const c34 = planificar({
     '16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree',
     '16_pap_2006_chang_dean_ghemawat_bigtable_osdi',
     '16_gui_2024_cmu_15445_09_indexes2',
+    'arxiv-2019-luo-carey-lsm-survey',
+    'cassandra-2022-compaction-4-1',
+    'vldb-1997-jagadish-incremental-organization',
   ],
   lecturas: [
     '16_com_2019_petrov_database_internals',

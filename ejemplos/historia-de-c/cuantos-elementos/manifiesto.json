@@ -1,0 +1,20 @@
+{
+  "id": "historia-de-c/cuantos-elementos",
+  "titulo": "Contar los elementos con una división y con un operador",
+  "archivos": ["division.c", "operador.c"],
+  "pasos": [
+    {
+      "id": "division",
+      "titulo": "Con una división",
+      "orden": "clang -std=c23 division.c -o cuantos && ./cuantos",
+      "espera": { "clase": "avisa", "diagnostico": "sizeof on array function parameter" }
+    },
+    {
+      "id": "operador",
+      "titulo": "Con _Countof",
+      "orden": "clang -std=c2y operador.c -o cuantos",
+      "espera": { "clase": "no-compila", "diagnostico": "_Countof" }
+    }
+  ],
+  "determinista": true
+}

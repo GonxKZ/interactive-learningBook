@@ -1,0 +1,41 @@
+{
+  "id": "perfilar/mismas-instrucciones",
+  "titulo": "Las mismas instrucciones y otros ciclos",
+  "archivos": [
+    "medir.hpp",
+    "paseos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Instrucciones de cada paseo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -g paseos.cpp -o paseos && valgrind -q --tool=callgrind --callgrind-out-file=cuenta ./paseos contar && callgrind_annotate --auto=no --inclusive=yes cuenta | sed -nE 's/^ *([0-9,]+) .*:(en_orden|a_saltos)\\b.*/\\1 \\2/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a_saltos"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "ciclos",
+      "titulo": "Ciclos de cada paseo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra paseos.cpp -o paseos && ./paseos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a_saltos"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

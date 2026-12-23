@@ -1,0 +1,559 @@
+Esta función suma números de coma flotante.
+
+<Codigo ejemplo="simd/suma" archivo="suma.cpp" region="suma" />
+
+La hemos compilado con `-O3` y le hemos dado 4096 números.
+
+<Salida ejemplo="simd/suma" paso="en-orden" />
+
+Son tres ciclos por número, lo que tarda una suma de `float` en este procesador <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 139" />.
+
+<Predice id="con-permiso" pregunta="La compilamos otra vez para un procesador con AVX-512, y con permiso para cambiar el orden de las sumas. ¿Cuánto cuesta ahora cada número?">
+  <Opcion>Lo mismo, porque una suma sigue tardando tres ciclos</Opcion>
+  <Opcion>Alrededor de la mitad</Opcion>
+  <Opcion correcta>Unas quince veces menos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simd/suma" paso="con-avx-512" />
+
+El total también ha cambiado, en el tercer decimal.
+
+  </Respuesta>
+</Predice>
+
+El código fuente es el mismo las dos veces. Este procesador tiene instrucciones que suman dieciséis números de una vez, y la segunda vez el compilador las ha usado. La primera no podía, y tenía un buen motivo. No es el único que puede tener. Un bucle se queda sin estas instrucciones por cosas que muchas veces se arreglan con una línea, y para eso hay que saber qué mira el compilador.
+
+<Nota titulo="Cómo se ha medido">
+
+Se cuentan ciclos del núcleo con `rdpru`, igual que en <C id="lo-que-hace-el-compilador" />. Cada función se ejecuta doscientas veces, se apunta la más corta y se le resta lo que cuesta medir una función vacía. Los datos caben en la caché de primer nivel, salvo donde se diga otra cosa. El procesador es un Zen 4.
+
+</Nota>
+
+## Varios números en el mismo registro
+
+<Desarrolla tema="carriles" />
+
+En un <T id="registro">registro</T> corriente va un número. Los registros vectoriales son más anchos y llevan varios seguidos. `zmm0`, por ejemplo, tiene 512 bits, que son 64 bytes, y ahí caben dieciséis `float`. El sitio de cada uno es un <Define id="carril">carril</Define>.
+
+La instrucción `vaddps zmm0, zmm0, zmm1` suma el carril 0 de un registro con el carril 0 del otro, el 1 con el 1, y así hasta el 15. Son dieciséis sumas y una sola instrucción que leer y descifrar. A esta manera de trabajar se le llama <Define id="simd">SIMD</Define>, de *single instruction, multiple data*, una instrucción y muchos datos.
+
+El registro no guarda de qué tipo son sus números. Eso lo dice cada instrucción. `vaddps` trata los 64 bytes como dieciséis `float`, `vaddpd` como ocho `double` y `vpaddb` como sesenta y cuatro números de un byte. Cuanto más pequeño es el tipo, más carriles hay, y una foto, con un byte para cada color, aprovecha el registro mejor que una cuenta con `double`.
+
+Las sumas van de un registro a otro, carril con carril. Lo que cuesta es mezclar los carriles de un mismo registro. Cuando un bucle acaba con dieciséis totales y hay que juntarlos en uno, se suma la mitad de arriba con la de abajo, y quedan ocho. Después cuatro, dos y uno. Son cuatro sumas más las instrucciones que mueven las mitades, y se hacen una vez, al salir del bucle.
+
+## Registros cada vez más anchos
+
+<Desarrolla tema="de-sse-a-avx-512" />
+
+Intel puso los primeros registros de 128 bits en el Pentium III, para sumar cuatro `float` a la vez, y llamó SSE a las instrucciones que los usan. Con el Pentium 4 llegó SSE2, que añadió los `double` y los enteros <F id="intel-2026-sdm-vol1" en="§2.2.7, pág. 50" />. Los procesadores de 64 bits de la familia x86 tienen SSE2 desde el primero, y por eso su ABI lo cuenta entre lo mínimo que un programa puede dar por hecho <F id="system-v-2025-amd64-psabi" en="§3.1.1, tabla 3.1, pág. 15" />. GCC usa vectores de cuatro `float` sin que nadie le diga nada del procesador.
+
+Desde entonces se han ensanchado dos veces.
+
+<Comparativa titulo="Lo que cabe en un registro vectorial de x86">
+
+| | Nombre | Ancho | `float` que caben |
+|---|---|---|---|
+| SSE y SSE2 | `xmm0` <F id="intel-2026-sdm-vol1" en="§2.2.7, pág. 50" /> | 128 bits <F id="intel-2026-sdm-vol1" en="§2.2.7, pág. 50" /> | 4 <F id="gcc-2026-vector-extensions" en="§7.8" /> |
+| AVX y AVX2 | `ymm0` <F id="intel-2026-sdm-vol1" en="§14.1.1, pág. 349" /> | 256 bits <F id="intel-2026-sdm-vol1" en="§14.1.1, pág. 349" /> | 8 <F id="intel-2026-sdm-vol1" en="§14.1.1, pág. 349" /> |
+| AVX-512 | `zmm0` <F id="intel-2026-sdm-vol1" en="§15.1.1, pág. 385" /> | 512 bits <F id="intel-2026-sdm-vol1" en="§15.1.1, pág. 385" /> | 16 <F id="intel-2026-sdm-vol1" en="§15.6.1, pág. 393" /> |
+
+</Comparativa>
+
+Los tres nombres son del mismo registro. `xmm0` son los 128 bits de abajo de `ymm0`, y `ymm0`, los 256 de abajo de `zmm0`. AVX2 solo añadió instrucciones, sobre todo para que los enteros usaran también los 256 bits <F id="intel-2026-sdm-vol1" en="§5.16, pág. 146" />. AVX-512 pasó de dieciséis registros a treinta y dos, y trajo además ocho de otra clase, los de máscara, que harán falta más abajo.
+
+Si un programa llega a una instrucción de AVX-512 en un procesador que no la tiene, se muere. Para no tener que decidir extensión por extensión, se han agrupado en niveles. `x86-64-v2` llega hasta SSE4.2, `x86-64-v3` incluye AVX2 y `x86-64-v4`, AVX-512 <F id="system-v-2025-amd64-psabi" en="§3.1.1, tabla 3.1, pág. 15" />. Se eligen al compilar, con `-march=x86-64-v3`. Desde ahora los llamaremos v2, v3 y v4.
+
+El ancho del registro no dice cuánto trabaja el procesador en un ciclo. En Zen 4 los registros son de 512 bits y los circuitos que suman, de 256. Una instrucción de 512 bits entra en dos ciclos seguidos, primero una mitad y después la otra <F id="amd-2023-sog-zen4-57647" en="§2.11, pág. 34" />. El máximo de cuentas por ciclo es el mismo con los dos anchos, y lo que se ahorra es la mitad de las instrucciones.
+
+## Un total en cada carril
+
+<Desarrolla tema="medir-el-ancho" />
+
+Esta es la suma en los tres niveles, con el mismo permiso.
+
+<Salida ejemplo="simd/suma" paso="anchos" />
+
+El bucle vectorial lleva un total en cada carril. Cada vuelta sigue necesitando los totales de la anterior, así que una vuelta tarda los tres ciclos de siempre. Lo que cambia es cuántos números se han sumado en ella. Tres ciclos entre cuatro carriles son 0,75, entre ocho son 0,375 y entre dieciséis, 0,19. Las tres medidas se quedan a una centésima.
+
+En <C id="fuera-de-orden" /> bajamos esos tres ciclos de otra manera, llevando varios acumuladores para que unas sumas no esperaran a otras. Las dos cosas se pueden hacer a la vez. Clang deja pedir cada una por su lado.
+
+<Codigo ejemplo="simd/acumuladores" archivo="acumuladores.cpp" region="suma" resalta="4" />
+
+`vectorize_width` son los números de cada vector e `interleave_count`, los vectores de totales que se llevan por separado. Las dos cantidades son parámetros de la plantilla, y el compilador hace una función para cada pareja. `unroll(disable)` está para que Clang no añada nada más por su cuenta.
+
+<Predice id="el-doble-de-ancho" pregunta="Con un solo acumulador, dieciséis carriles van el doble de deprisa que ocho. ¿Y con ocho acumuladores?">
+  <Opcion>También el doble</Opcion>
+  <Opcion correcta>Casi igual</Opcion>
+  <Opcion>Un cincuenta por ciento más deprisa</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simd/acumuladores" paso="tabla" />
+
+En las primeras columnas lo que frena es esperar a la suma anterior, y tanto los carriles como los acumuladores ayudan en proporción. Con ocho acumuladores ya casi no se espera, y manda otra cosa. Zen 4 puede empezar en cada ciclo dos sumas de 256 bits, o una de 512 <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 139" />. De las dos maneras son dieciséis `float` por ciclo, 0,06 ciclos por número. No se llega del todo porque al final hay que juntar los acumuladores.
+
+  </Respuesta>
+</Predice>
+
+Ensanchar el vector y llevar más acumuladores son dos remedios para la misma espera. Antes de escribir nada conviene saber si es ella la que frena.
+
+Aquí contamos ciclos, y hay algo que no se ve. Algunos procesadores bajan la frecuencia cuando ejecutan muchas instrucciones de las anchas, porque gastan más, y entonces el tiempo no mejora tanto como los ciclos <F id="slotin-2022-alg13-simd_overview" en="nota 1" />.
+
+## Lo que mira el compilador antes de empezar
+
+<Desarrolla tema="lo-que-necesita-el-vectorizador" />
+
+Convertir un bucle normal en uno de vectores, sin que nadie lo pida, se llama <Define id="autovectorizacion">autovectorización</Define>. GCC la hace desde `-O2` <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-O2»" />, y Clang también. No la pueden hacer con cualquier bucle. Aquí hay cinco. `Nodo` es una lista enlazada, y `raiz` está en otro archivo.
+
+<Codigo ejemplo="simd/bucles" archivo="bucles.cpp" region="bucles" />
+
+<Predice id="cuantos-de-cinco" pregunta="¿Cuántos de estos cinco bucles convierte GCC en vectores?">
+  <Opcion correcta>Uno</Opcion>
+  <Opcion>Tres</Opcion>
+  <Opcion>Los cinco</Opcion>
+  <Respuesta>
+
+Solo el de `suma_enteros`.
+
+  </Respuesta>
+</Predice>
+
+Para llevar varias vueltas a la vez tiene que estar seguro de tres cosas.
+
+1. Cuántas vueltas va a dar. No hace falta que el número esté en el programa. Basta con que se pueda calcular antes de entrar, como `n`.
+2. Que ninguna vuelta necesita lo que hace otra. Hay una excepción, que es ir juntándolo todo en una variable. A eso se le llama <T id="reduccion">reducción</T>, y con enteros se puede llevar un total por carril porque el orden no importa <F id="llvm-2026-vectorizers" en="«Reductions»" />.
+3. Que hay instrucción vectorial para todo lo que pasa dentro.
+
+GCC contesta si se le pregunta. `-fopt-info-vec-optimized-missed` saca los bucles que ha vectorizado y los que no, con el motivo.
+
+<Salida ejemplo="simd/bucles" paso="informe" />
+
+`acumula` no cumple la segunda. Cada número se suma al anterior, que acaba de cambiar, y GCC dice que puede haber una dependencia entre dos accesos a la memoria. En `hasta_el_cero` no se sabe cuántas vueltas hay. Para leer cuatro números de golpe habría que estar seguro de que el cero no es el primero, porque detrás de él puede acabarse el array. En `suma_lista` es peor, porque hasta que no se lee un nodo no se sabe dónde está el siguiente. En `raices` falla la tercera. `raiz` recibe un número y devuelve otro, y no se la puede llamar con cuatro. Además puede tocar el array por el camino, y a eso se refiere el informe con *clobbers memory*.
+
+La lista de lo que se puede va creciendo. LLVM ya sabe vectorizar algunos bucles que se paran a la mitad <F id="llvm-2026-vectorizers" en="«Early Exit Vectorization»" />, así que conviene leer el informe del compilador que se tenga y no fiarse de la memoria.
+
+## Leer lo que acabas de escribir
+
+<Desarrolla tema="distancia-de-dependencia" />
+
+En este bucle, cada vuelta lee tres sitios más atrás de donde escribe.
+
+<Codigo ejemplo="simd/distancias" archivo="a-mano.cpp" region="uno-a-uno" />
+
+Si el array empieza lleno de ceros, queda `0 0 0 1 1 1 2 2 2`, y sigue. Vamos a hacerlo de cuatro en cuatro como lo haría un vector, primero las cuatro lecturas y después las cuatro escrituras.
+
+<Codigo ejemplo="simd/distancias" archivo="a-mano.cpp" region="cuatro" />
+
+<Predice id="de-cuatro-en-cuatro" pregunta="El array tiene quince ceros, numerados desde el 0. ¿En qué sitio aparece el primer número equivocado?">
+  <Opcion>En el 3, que es el primero que se escribe</Opcion>
+  <Opcion correcta>En el 6, que es el cuarto que se escribe</Opcion>
+  <Opcion>En ninguno, las dos funciones hacen lo mismo</Opcion>
+  <Respuesta>
+
+La primera vuelta lee los sitios 0, 1, 2 y 3 y escribe el 3, el 4, el 5 y el 6. El 3 se ha leído cuando todavía tenía un 0, y con él se calcula el 6.
+
+<Salida ejemplo="simd/distancias" paso="a-mano" />
+
+  </Respuesta>
+</Predice>
+
+Lo que escribe una vuelta lo lee otra tres vueltas más tarde. Ese tres es la {/* sin enlazar: distancia de la dependencia */}**distancia** de la dependencia. Con tres carriles o menos, todo lo que se lee quedó escrito en una vuelta anterior del bucle vectorial. Con cuatro, el último carril necesita lo que está calculando el primero. La regla es que los carriles no pueden pasar de la distancia.
+
+GCC hace esta misma cuenta. Le hemos dado el bucle con nueve distancias distintas, en un procesador en el que podría llevar dieciséis números.
+
+<Salida ejemplo="simd/distancias" paso="anchos" />
+
+En un vector siempre cabe una potencia de dos, y por eso con distancia 7 se queda en cuatro. Con distancia 3 le bastan dos carriles y usa medio registro de SSE. Con distancia 1 no hay nada que hacer, y es lo que le pasaba a `acumula`.
+
+<Instrumento id="ins-vectorizador" escena="tres-atras" />
+
+## Por si los arrays se pisan
+
+<Desarrolla tema="alias-y-versiones" />
+
+La distancia sale de restar los índices, y para eso hay que estar en el mismo array. Aquí hay tres punteros.
+
+<Codigo ejemplo="simd/versiones" archivo="sumas.cpp" region="suma-dos" />
+
+Si `a` empieza un número más allá de `b`, este es el bucle de antes con distancia 1. Nada en la función lo impide. Es la duda del <T id="aliasing">aliasing</T>, la que en <C id="lo-que-hace-el-compilador" /> hacía leer el viento en cada vuelta.
+
+<Salida ejemplo="simd/versiones" paso="informe" />
+
+La segunda línea dice que el bucle tiene versiones. GCC ha hecho dos, una con vectores y otra de uno en uno, y al entrar en la función mira cuál toca.
+
+<Salida ejemplo="simd/versiones" paso="comprobacion" />
+
+`a` está en `rdi` y `b`, en `rsi`. Se le quitan cuatro bytes a `a`, se le resta `b` y se compara con 8, sin signo. Sale 8 o menos cuando `a` empieza uno, dos o tres números más allá de `b`, que son las distancias en las que no caben cuatro carriles. Entonces `jbe` se va al bucle lento. Si `a` y `b` son el mismo array, la resta da −4, que leído sin signo es un número enorme, y se va por el rápido. Hace bien, porque cada vuelta escribe donde ella misma ha leído. La última línea empieza la misma pregunta con `c`.
+
+<Salida ejemplo="simd/versiones" paso="ciclos" />
+
+La pregunta cuesta unas pocas instrucciones por llamada y no se nota con miles de números. Lo que sí queda es el código de los dos bucles. Si sabes que los arrays no se cruzan, se lo puedes prometer con <T id="restrict">`restrict`</T>, que en C++ se escribe `__restrict__` en GCC y Clang.
+
+<Codigo ejemplo="simd/versiones" archivo="sumas.cpp" region="restrict" resalta="1" />
+
+En el informe es la línea que empieza por `sumas.cpp:9`, y no dice nada de versiones <F id="slotin-2022-alg13-simd_auto_vectorization" en="«Potential Problems»" />. Con `-O2`, además, la promesa decide si hay vectores o no, porque con esa opción GCC renuncia a los bucles que necesitan preguntar algo al entrar <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-fvect-cost-model»" />.
+
+## Una suma que depende del orden
+
+<Desarrolla tema="reducciones-y-orden" />
+
+Volvamos a la suma del principio, la que tardaba tres ciclos. Esto es lo que dice GCC de ella, con `-O3` y sin ningún permiso.
+
+<Salida ejemplo="simd/suma" paso="informe" />
+
+Según el informe hay vectores de 16 bytes, y no ha ganado nada. El código lo explica.
+
+<RayosX id="rx-suma-en-orden" />
+
+En la capa de en medio, cada vuelta avanza dieciséis bytes y suma cuatro números. Los suma con cuatro `addss`, y cada una espera a la de antes. El bucle trabaja de cuatro en cuatro y el total sigue siendo uno solo.
+
+GCC no puede hacer otra cosa. Cada suma de `float` redondea, y según el orden se redondea en un sitio o en otro, como viste en <C id="error-numerico" />. Las normas de C y de C++ no dejan que el compilador cambie el orden de una suma de coma flotante, y por eso LLVM y GCC piden permiso para repartirla entre carriles <F id="llvm-2026-vectorizers" en="«Reductions»" />. Juntar un producto y una suma en una <T id="fma">FMA</T> es otra cosa. También cambia los bits, y GCC lo hace sin preguntar. LLVM cuenta además que en ARM y en RISC-V hay instrucciones vectoriales que suman los carriles en orden, una detrás de otra. Con ellas el bucle se puede vectorizar y el total no cambia.
+
+<Predice id="el-mas-cercano" pregunta="En orden, la suma da 2065,0283. Con un total por carril, 2065,0264. ¿Cuál se acerca más al resultado exacto?">
+  <Opcion>La que va en orden, que es la que hemos escrito</Opcion>
+  <Opcion correcta>La de los carriles</Opcion>
+  <Opcion>Las dos se equivocan en lo mismo</Opcion>
+  <Respuesta>
+
+En un `double` caben todas estas sumas parciales sin redondear, y así se puede saber cuánto era.
+
+<Salida ejemplo="simd/suma" paso="sin-redondear" />
+
+La de los carriles falla en tres diezmilésimas y la otra, en más de dos milésimas. El total único llega a valer dos mil, y al sumarle un número menor que 1 se pierden bits por abajo. Los totales de los carriles son varias veces más pequeños y pierden menos. Suele pasar, y no siempre.
+
+  </Respuesta>
+</Predice>
+
+Que otro orden se acerque más o menos al resultado exacto no le importa a la norma. El programa dice en qué orden se suma, y ese es el que hay que respetar mientras nadie diga lo contrario.
+
+El permiso son tres opciones. `-fassociative-math` deja cambiar el orden, y GCC pide que vaya con `-fno-signed-zeros` y `-fno-trapping-math` <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-fassociative-math»" />. La primera de estas dice que no te importa si un cero es negativo, y la segunda, que no estás esperando ningún aviso de división por cero o de desbordamiento. `-ffast-math` las enciende y añade otras, como dar por hecho que nunca habrá infinitos ni `NaN`. Para sumar bastan las tres.
+
+## Cuándo sale a cuenta
+
+<Desarrolla tema="el-modelo-de-coste" />
+
+Con permiso y todo, GCC puede decir que no. Esta es la misma suma compilada con `-O2`. El informe completo es larguísimo, y de cada nivel hemos dejado dos líneas.
+
+<Salida ejemplo="simd/suma" paso="coste" />
+
+Alrededor de un bucle vectorial hay trabajo que el otro no tiene. Antes hay que preparar los totales, y después, juntarlos y hacer los números que sobran. GCC le pone un precio a cada instrucción y calcula con cuántos números se recupera ese gasto. Es el *profitability threshold* de la salida, el umbral a partir del cual compensa. Con SSE le salen cinco números, y en un vector caben cuatro.
+
+Con `-O2`, GCC pide que una sola vuelta de vectores ya salga a cuenta. Cuatro no llegan a cinco, y lo deja. En v3 el umbral son ocho y caben ocho. Con `-O3` el criterio es otro. Hace el bucle vectorial y, si hace falta, comprueba al entrar que haya números suficientes <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-fvect-cost-model»" />. Por eso la fila v2 de antes, que iba con `-O3`, sí tenía vectores.
+
+Nosotros sabíamos algo que él no sabía, que `n` es 4096. Con tantos números lo del principio y lo del final no se nota, y al decir que no ha dejado la suma cuatro veces más lenta. El criterio de `-O2` está pensado para no hacer crecer el programa por si acaso. Si un bucle pesa de verdad, compila ese archivo con `-O3` y mira el informe.
+
+## Los que no llenan un vector
+
+<Desarrolla tema="la-cola-del-bucle" />
+
+Esta función suma a cada `y` su `x` multiplicada por `a`.
+
+<Codigo ejemplo="simd/cola" archivo="escala.cpp" region="escala" />
+
+Con cien números y dieciséis carriles salen seis vueltas y sobran cuatro. A los que sobran se les llama la {/* sin enlazar: cola del bucle */}**cola**. El compilador pone detrás otro bucle para ellos. Aquí GCC ha puesto uno con vectores de ocho, y detrás otro de uno en uno para lo que quede.
+
+<Predice id="quince" pregunta="Con dieciséis números, la función vectorizada tarda 11 ciclos. ¿Y con quince?">
+  <Opcion>Uno menos</Opcion>
+  <Opcion>Los mismos</Opcion>
+  <Opcion correcta>Casi el doble</Opcion>
+  <Respuesta>
+
+Con quince no se llena ni un vector de dieciséis. Todo se hace en la cola, primero ocho y los otros siete por su cuenta.
+
+  </Respuesta>
+</Predice>
+
+Hay otra manera de acabar. Se usa el mismo vector de dieciséis y se le dice en qué carriles hay un número de verdad. Esa lista de síes y noes es una <Define id="mascara-vectorial">máscara vectorial</Define>, y para guardarlas están los ocho registros de `k0` a `k7`, con un bit por carril.
+
+<Lamina id="lam-carriles-y-mascaras" />
+
+En los carriles que tienen un 0 la instrucción no hace nada. Tampoco los lee de la memoria, así que da igual que ahí ya no haya array <F id="intel-2026-sdm-vol1" en="§15.6.1, pág. 393" />. A GCC se le puede pedir que ponga una máscara en todas las vueltas, con `--param vect-partial-vector-usage=2`, y entonces no hace falta ningún otro bucle.
+
+<Salida ejemplo="simd/cola" paso="bucle-con-mascara" />
+
+`{k1}` es la máscara, y la `{z}` que la acompaña pone a cero los carriles que no cuentan. Al final de la vuelta, `vpbroadcastd` copia en los dieciséis carriles cuántos números quedan, y `vpcmpnleud` los compara con 0, 1, 2 y así hasta 15. En los carriles en los que quedan más números que esos sale un 1, y ya está hecha la máscara siguiente. Con `=1` en vez de `=2`, la máscara se usa solo en la cola.
+
+<Salida ejemplo="simd/cola" paso="ciclos" />
+
+Son ciclos por llamada, con distinta cantidad de números. Con la cola corriente, quince cuestan bastante más que dieciséis. Con máscara da casi lo mismo cuántos sean, hasta que hace falta otra vuelta. A cambio hay que preparar una máscara en cada vuelta, y con cien números se nota un poco. Usarla solo en la cola queda cerca de la mejor en todas las columnas. Y con un único número gana el bucle de siempre, que no tiene nada que preparar.
+
+Si el tamaño del array es cosa tuya, hay una solución más sencilla, que es hacerlo múltiplo de dieciséis y rellenar lo que falte <F id="slotin-2022-alg13-simd_auto_vectorization" en="«Potential Problems»" />.
+
+## Un `if` en cada carril
+
+<Desarrolla tema="condiciones-como-mascaras" />
+
+Esta función solo suma los positivos.
+
+<Codigo ejemplo="simd/positivos" archivo="positivos.cpp" region="positivos" />
+
+Hay una sola instrucción para todos los carriles, y no puede saltar en unos y seguir en otros. Lo que se hace es calcular en todos y quedarse con lo que toque. LLVM lo llama *if conversion* <F id="llvm-2026-vectorizers" en="«If Conversion»" />. Con SSE queda así.
+
+<Salida ejemplo="simd/positivos" paso="con-sse" />
+
+`pcmpgtd` compara cada carril con 0 y lo deja lleno de unos si es mayor y lleno de ceros si no. `pand` se queda con los números en los que hay unos y borra los demás. Después se suman todos, y sumar un 0 no cambia nada. Aquí la máscara es un registro vectorial como cualquier otro. Con AVX-512 va en su sitio.
+
+<Salida ejemplo="simd/positivos" paso="con-mascara" />
+
+`vpcmpnled` deja en `k1` un bit por carril, y `vpaddd` solo suma donde hay un 1.
+
+Para saber qué se gana hay que tener con qué comparar, un bucle que salte de verdad cuando el número no es positivo. GCC evita ese salto sin que nadie se lo pida, con una instrucción que elige entre dos valores, y para esta medida le hemos dicho que lo deje.
+
+<Predice id="sin-adivinar" pregunta="Hay 65 536 números al azar, la mitad positivos. Con un salto en cada vuelta, cada uno cuesta unos 7 ciclos. ¿Y con dieciséis carriles?">
+  <Opcion>Unos 3 ciclos</Opcion>
+  <Opcion>Medio ciclo</Opcion>
+  <Opcion correcta>Poco más de una décima de ciclo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simd/positivos" paso="ciclos" />
+
+Es unas cincuenta veces menos, bastante más que los dieciséis carriles, porque se juntan dos ganancias. La primera se ve en la segunda fila, que va de uno en uno y no tiene saltos. Al azar, el procesador no puede adivinar si un número será positivo, y cada vez que se equivoca tira lo que llevaba hecho (<C id="prediccion-de-saltos" />). Con una máscara no hay nada que adivinar. La segunda ganancia son los carriles. Con los números ordenados el salto se acertaría casi siempre, y solo quedaría la segunda.
+
+Los números ocupan 256 KiB, y ya no caben en la caché de primer nivel.
+
+  </Respuesta>
+</Predice>
+
+Calcular en todos los carriles también tiene un precio. Si el `if` tiene un `else`, se hacen los dos lados y se elige. Cuando los dos son largos, el vector paga la suma de ambos.
+
+## Leer de sitios salteados
+
+<Desarrolla tema="recoger-y-dispersar" />
+
+Hasta ahora los números estaban seguidos. En esta función, los sitios los dice otro array.
+
+<Codigo ejemplo="simd/indices" archivo="sumas.cpp" region="por-indices" />
+
+Con AVX2 llegaron unas instrucciones para esto. `vgatherdps` recibe un vector de índices y trae un `float` para cada carril, cada uno de su sitio. En inglés se llama *gather*, recoger, y lo contrario, escribir cada carril en un sitio distinto, *scatter*. En español diremos <Define id="recogida-y-dispersion">recogida y dispersión</Define>. Así la usa Clang.
+
+<Salida ejemplo="simd/indices" paso="bucle" />
+
+En `ymm4` están los ocho índices, y `kxnorw` enciende antes todos los carriles de la máscara, porque aquí se quieren los ocho.
+
+<Predice id="ocho-de-una-vez" pregunta="De uno en uno y con un solo total, cada número cuesta 3 ciclos. ¿Qué lo baja más?">
+  <Opcion>Leer los números de ocho en ocho con `vgatherdps`</Opcion>
+  <Opcion correcta>Leerlos de uno en uno y repartirlos en cuatro totales</Opcion>
+  <Opcion>Las dos cosas lo dejan igual</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simd/indices" paso="ciclos" />
+
+Los tres ciclos eran de esperar a la suma, y para eso bastan cuatro totales. El procesador hace varias lecturas sueltas en cada ciclo sin que nadie las junte.
+
+`vgatherdps` es una sola instrucción y por dentro no ahorra ninguna lectura. En Zen 4, la de ocho números se convierte en 41 operaciones, y solo se puede empezar una cada nueve ciclos <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 138" />. Nueve ciclos para ocho números ya es más de uno por número.
+
+  </Respuesta>
+</Predice>
+
+Lo que cuesta una recogida cambia mucho de un procesador a otro, y conviene medirla en el que se vaya a usar. La guía de ISPC, un compilador de Intel del que hablaremos al final, recuerda que los hay que ni siquiera la tienen y que lo barato es leer números seguidos <F id="intel-2026-ispc-perfguide" en="«Understanding Gather and Scatter»" />.
+
+Al escribir hay otro problema. Si dos carriles llevan el mismo índice, los dos quieren cambiar el mismo sitio, y uno de los cambios se pierde. Un bucle como `veces[v[i]] += 1` tiene ese peligro en cada vuelta, y el compilador lo deja de uno en uno.
+
+Lo que suele arreglar un bucle así es que los números estén seguidos en la memoria, en el orden en el que se van a usar (<C id="datos-y-cache" />).
+
+## El mismo bucle en ARM
+
+<Desarrolla tema="neon" />
+
+Los procesadores ARM de 64 bits, los de los teléfonos, tienen treinta y dos registros vectoriales de 128 bits, de `v0` a `v31` <F id="arm-2026-aapcs64" en="§6.1.2, pág. 22" />. A sus instrucciones se las conoce como NEON. No tenemos aquí ninguno, pero Clang sabe compilar para otro procesador, y el resultado se puede leer. Esta es la función de la cola, en C.
+
+<Codigo ejemplo="simd/otros" archivo="escala.c" region="escala" />
+
+Las líneas que empiezan por `#` le dicen a Clang cómo queremos el bucle. Con `interleave(disable)` hace un vector por vuelta, que se lee mejor. Lo del predicado es para el apartado siguiente.
+
+<Salida ejemplo="simd/otros" paso="neon" />
+
+El bucle vectorial va de `.LBB0_4` al primer `b.ne`. `ldr q1, [x10], #16` lee dieciséis bytes y adelanta el puntero otro tanto. `q1` es el nombre de `v1` cuando se usa entero. `fmla v2.4s, v1.4s, v0.s[0]` multiplica los cuatro carriles de `v1` por el primero de `v0`, donde ha llegado `a`, y suma el resultado a `v2`. En x86, cómo se reparte el registro lo dice el nombre de la instrucción. En ARM lo dice el del registro, y `.4s` son cuatro carriles de 32 bits.
+
+La cola está en `.LBB0_7`, de uno en uno. Es casi el mismo bucle que haría GCC con SSE. La diferencia está en `fmla`, que multiplica y suma redondeando una sola vez. SSE tiene que hacerlo en dos instrucciones, y el resultado puede cambiar en el último bit.
+
+## Un programa que no sabe el ancho
+
+<Desarrolla tema="vectores-sin-ancho-fijo" />
+
+Cada vez que x86 ha ensanchado los registros ha necesitado instrucciones nuevas, y ha habido que compilar otra vez los programas para aprovecharlos. ARM, con SVE, y RISC-V, con su extensión vectorial, que se llama RVV, han hecho otra cosa. El ancho lo decide quien fabrica el procesador, y el programa lo pregunta cuando ya está en marcha. Son <Define id="vector-de-ancho-variable">vectores de ancho variable</Define>. En SVE es un múltiplo de 128 bits <F id="arm-2026-aapcs64" en="§5.6, pág. 17" />.
+
+<Salida ejemplo="simd/otros" paso="sve" />
+
+La máscara se llama aquí {/* sin enlazar: predicado */}predicado y va en los registros `p`. `whilelo p1.s, x9, x8` enciende un carril por cada número que quede entre el contador, `x9`, y el total, `x8`. Las lecturas y la escritura llevan `p1` y no tocan nada más. `incw x9` le suma al contador los carriles de 32 bits que tenga el registro, sean los que sean. El bucle no dice cuántos son en ninguna parte, y no tiene cola.
+
+RISC-V no usa máscara para esto. Le pregunta al procesador.
+
+<Salida ejemplo="simd/otros" paso="rvv" />
+
+En `a4` está lo que queda. `vsetvli a6, a4, e32, m2` pide hacer `a4` números de 32 bits (`e32`) con los registros agrupados de dos en dos (`m2`), y el procesador contesta en `a6` cuántos va a hacer en esta vuelta <F id="riscv-2021-rvv-spec" en="«AVL encoding»" />. Las instrucciones siguientes trabajan con esa cantidad, y al final se le suma `a6` al contador. Si quedan pocos, hace pocos.
+
+Lo más que puede contestar se llama VLMAX, y sale de tres números <F id="riscv-2021-rvv-spec" en="«Vector Register Grouping»" />.
+
+$$
+\text{VLMAX} = \frac{\text{LMUL} \cdot \text{VLEN}}{\text{SEW}}
+$$
+
+VLEN son los bits de un registro, LMUL, los registros de cada grupo, y SEW, los bits de cada número. Con registros de 128 bits, este bucle hace $2 \cdot 128 / 32 = 8$ números por vuelta. Con registros de 512, 32, y es el mismo ejecutable.
+
+## Escribir el vector en C++
+
+<Desarrolla tema="vectores-en-el-lenguaje" />
+
+Entre esperar a que el compilador vectorice y escribir las instrucciones a mano hay un término medio. GCC y Clang tienen tipos que son un vector.
+
+<Codigo ejemplo="simd/tipos" archivo="suma.cpp" region="tipo" />
+
+`Dieciseis` son 64 bytes de `float`. Con ellos se pueden usar `+`, `*` o `<`, que van carril a carril, y `a[3]` es el carril 3 <F id="gcc-2026-vector-extensions" en="§7.8" />. `std::memcpy` lee dieciséis números sin dar por hecho nada sobre la dirección en la que empiezan. Con esto se puede escribir la suma con dos acumuladores.
+
+<Codigo ejemplo="simd/tipos" archivo="suma.cpp" region="suma" />
+
+Aquí el orden lo hemos puesto nosotros. Son treinta y dos totales parciales, y está escrito cómo se juntan. El compilador no tiene que pedir permiso para nada.
+
+<Predice id="el-mismo-total" pregunta="Lo compilamos para v2, v3 y v4, con GCC y con Clang. ¿Cuántos totales distintos salen?">
+  <Opcion correcta>Uno</Opcion>
+  <Opcion>Tres, uno por nivel</Opcion>
+  <Opcion>Seis</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simd/tipos" paso="ciclos" />
+
+El orden de las sumas está en el programa, y los tres niveles redondean igual.
+
+Los ciclos sí cambian. Clang reparte cada vector en registros más pequeños cuando el procesador no los tiene de 64 bytes, y lo hace bien. GCC ha dejado los trozos en la pila en v2 y en v3, y tarda casi cuatro veces más que con un registro de verdad.
+
+  </Respuesta>
+</Predice>
+
+El tamaño del tipo se puede elegir más ancho que los registros, y el programa funciona igual. No todos los compiladores reparten bien los trozos, así que conviene poner el ancho del procesador en el que se va a trabajar.
+
+Con estos tipos se llega hasta donde llegan los operadores. Para mezclar carriles de maneras raras, comprimir o clasificar bytes hay que bajar un escalón más, y de eso va <C id="simd-a-mano" />.
+
+## Cada carril, con su propio programa
+
+<Desarrolla tema="spmd-sobre-simd" />
+
+Hay otra manera de pensarlo, que es escribir el programa de un solo carril. ISPC es un compilador de Intel para un lenguaje parecido a C en el que cada variable es `uniform`, con un valor para todos los carriles, o `varying`, con uno para cada uno <F id="intel-2026-ispc-perfguide" en="«Use “uniform” Whenever Appropriate»" />. Se escribe un programa que parece de un hilo y se ejecuta en todos los carriles a la vez. A este modelo se le llama SPMD, *single program, multiple data* <F id="slotin-2022-alg13-simd_auto_vectorization" en="«SPMD»" />, y es el mismo con el que se programa una GPU.
+
+No tenemos ISPC, así que haremos a mano lo que tendría que hacer él con un `while`. Esta función dice en cuántos pasos llega al suelo una partícula.
+
+<Codigo ejemplo="simd/carriles-a-su-aire" archivo="caida.cpp" region="una" />
+
+Unas caen de más alto y necesitan más vueltas. Con dieciséis a la vez, hay que saber cuáles siguen en el aire.
+
+<Codigo ejemplo="simd/carriles-a-su-aire" archivo="caida.cpp" region="dieciseis" />
+
+`en_el_aire` es la máscara. Una comparación deja −1 en los carriles en los que se cumple y 0 en los demás. `? :` elige carril a carril, y así las que ya han llegado se quedan como estaban. El bucle sigue mientras haya alguna en el aire.
+
+<Predice id="esperar-a-la-ultima" pregunta="Hay 4096 partículas con alturas al azar. ¿Qué pasa si las ordenamos por altura antes de empezar, sin contar lo que cueste ordenarlas?">
+  <Opcion>Nada, porque los pasos que hay que dar son los mismos</Opcion>
+  <Opcion correcta>De dieciséis en dieciséis tarda la mitad, y de una en una, casi lo mismo</Opcion>
+  <Opcion>Las dos versiones tardan la mitad</Opcion>
+  <Respuesta>
+
+Un grupo tarda lo que tarde su partícula más alta. Ordenadas, las dieciséis de un grupo caen casi de la misma altura y acaban casi a la vez.
+
+<Salida ejemplo="simd/carriles-a-su-aire" paso="ciclos" />
+
+La última columna es la parte de los carriles que estaba haciendo algo útil. Según vienen las partículas es la mitad. El resto espera a la más lenta del grupo, y al ordenar ha dejado de esperar. Ni siquiera ordenadas se llega a ir dieciséis veces más deprisa. En cada paso hay que calcular la máscara y mirar si queda alguna, y el paso siguiente depende de eso.
+
+  </Respuesta>
+</Predice>
+
+Cuando casi todos los carriles hacen lo mismo se dice que el flujo de control es {/* sin enlazar: coherente */}coherente. ISPC tiene un `if` para ese caso, `cif`. Antes de hacer los dos lados mira si todos los carriles van al mismo, y si es así se salta el otro. Si casi nunca van juntos, mirarlo es perder el tiempo <F id="intel-2026-ispc-perfguide" en="«Using Coherent Control Flow Constructs»" />. En una GPU pasa lo mismo con los hilos de un <T id="warp" adelanto="un grupo de 32 hilos que reciben a la vez la misma instrucción">warp</T>, y ahí es el propio chip quien lleva las máscaras (<C id="simt" />).
+
+## Ejercicios
+
+<Ejercicio id="seis-atras" titulo="Seis atrás y seis adelante" tipo="lapiz">
+
+¿Cuántos `int` puede llevar en cada vector cada uno de estos bucles, en un procesador con registros de 64 bytes?
+
+<Codigo ejemplo="simd/distancias" archivo="ejercicio.cpp" region="dos" />
+
+<Pista>
+
+En el segundo, mira si lo que lee una vuelta lo ha escrito alguna anterior.
+
+</Pista>
+
+<Solucion>
+
+En el primero la distancia es seis, y la mayor potencia de dos que cabe es cuatro. En el segundo no hay límite. Cada vuelta lee un sitio que todavía no ha cambiado nadie, y en un vector las lecturas van antes que las escrituras. Caben los dieciséis.
+
+<Salida ejemplo="simd/distancias" paso="ejercicio" />
+
+El segundo bucle sale dos veces porque GCC ha hecho otro más estrecho para la cola.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cien-numeros-en-rvv" titulo="Cien números en RISC-V" tipo="lapiz">
+
+Un procesador RISC-V tiene registros de 256 bits. ¿Cuántas vueltas da el bucle de RVV con cien números? ¿Cuántas daría si los números fueran de un byte y los registros se agruparan de ocho en ocho?
+
+<Pista>
+
+Calcula VLMAX en los dos casos.
+
+</Pista>
+
+<Solucion>
+
+Con números de 32 bits y grupos de dos, VLMAX es $2 \cdot 256 / 32 = 16$. Cien entre dieciséis son 6,25, así que hay siete vueltas. Con bytes y grupos de ocho es $8 \cdot 256 / 8 = 256$, y basta con una.
+
+En las dos últimas vueltas el procesador tiene algo de libertad. Cuando queda más de VLMAX y menos del doble, puede hacer VLMAX y dejar un resto pequeño, o repartir lo que queda en dos mitades parecidas <F id="riscv-2021-rvv-spec" en="«Constraints on Setting `vl`»" />. Las vueltas son siete de las dos maneras.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="producto-escalar" titulo="El producto escalar" tipo="codigo">
+
+Escribe con un tipo vectorial la función que multiplica dos arrays pareja a pareja y suma los productos. Que lleve uno, dos, cuatro u ocho acumuladores. Antes de medirla, calcula hasta dónde puede bajar. En Zen 4, multiplicar y sumar con una sola instrucción tarda cuatro ciclos y se puede empezar una de 512 bits por ciclo <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 140" />. De la caché de primer nivel llegan como mucho dos lecturas de 256 bits por ciclo <F id="amd-2023-sog-zen4-57647" en="§2.11, pág. 34" />.
+
+<Pista>
+
+Hay tres límites. Uno es esperar a la suma anterior, otro son las unidades que calculan y el tercero, traer los datos. Calcula los ciclos por pareja de cada uno.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="simd/producto" archivo="producto.cpp" region="producto" />
+
+Con un acumulador, cuatro ciclos entre dieciséis parejas son 0,25. Con dos, 0,125, y con cuatro, 0,06, que es también lo que dan las unidades de cálculo. Las lecturas ponen un límite más alto. Cada pareja son ocho bytes, y llegan 64 por ciclo, así que son ocho parejas por ciclo, 0,125.
+
+<Salida ejemplo="simd/producto" paso="ciclos" />
+
+De uno a dos acumuladores mejora bastante. A partir de ahí manda la memoria, aunque sea la caché más cercana, y más acumuladores solo añaden trabajo al final. En la suma no pasaba, porque cada número se leía y se usaba una vez, y aquí hacen falta dos lecturas para cada cuenta.
+
+Aun así, 0,125 y lo medido no se parecen mucho. Falta contar lo que cuesta cada llamada, haya las parejas que haya, y para separarlo basta con medir varios tamaños. `junta`, el segundo parámetro de la plantilla, es la función que suma los carriles al final, y hemos probado dos.
+
+<Codigo ejemplo="simd/producto" archivo="producto.cpp" region="junta" />
+
+`__builtin_shufflevector` cambia los carriles de sitio, y los números son el carril del que sale cada uno.
+
+<Salida ejemplo="simd/producto" paso="tamanos" />
+
+De una fila a la siguiente, cada pareja de más cuesta unos 0,13 ciclos, y ese es el límite que habíamos calculado. Lo demás se paga una vez por llamada. Son algo más de 60 ciclos si los carriles se juntan de uno en uno, porque cada suma espera a la anterior, y unos 35 por mitades.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contar-bytes" titulo="Contar cuántas veces sale cada byte" tipo="diseno">
+
+`veces` es un array de 256 enteros a cero, y el bucle hace `veces[v[i]] += 1`. ¿Por qué no se puede vectorizar con una recogida, una suma y una dispersión? Piensa dos maneras de arreglarlo y di qué cuesta cada una.
+
+<Pista>
+
+¿Qué pasa si en un vector hay dos bytes iguales?
+
+</Pista>
+
+<Solucion>
+
+Los dos carriles leerían la misma cuenta, los dos le sumarían 1 y los dos la escribirían. Se habrían visto dos bytes y la cuenta habría subido uno.
+
+Se puede llevar una tabla para cada carril y sumarlas al final. Con dieciséis carriles son 16 KiB de tablas, media caché de primer nivel, y hay que juntarlas, así que solo sirve si hay muchos bytes que contar. También se puede mirar antes si hay índices repetidos en el vector y dejar para otra pasada los que lo estén. AVX-512 tiene instrucciones para buscarlos, y Zen 4 las trae <F id="amd-2023-sog-zen4-57647" en="§2.1, pág. 10" />. Va bien si los repetidos son raros. En un texto, donde unas pocas letras salen sin parar, habría que repetir casi siempre.
+
+Hay una tercera salida, que es no usar vectores. Cuatro tablas y cuatro bytes en cada vuelta, sin nada de SIMD, quitan la espera cuando el mismo byte sale muchas veces seguidas.
+
+</Solucion>
+
+</Ejercicio>

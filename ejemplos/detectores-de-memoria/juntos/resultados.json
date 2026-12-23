@@ -1,0 +1,32 @@
+{
+  "id": "detectores-de-memoria/juntos",
+  "huella": "cc469c801dd183a9ff61f42dc04c04d7bffce581dfdfec6ef26e7c3a2c3e77b9",
+  "huellas": {
+    "manifiesto": "e398fb369e694de6736158f2f6bbd9c238457447dc5efb7f3ad33019f904c477",
+    "archivos": [
+      {
+        "nombre": "vacio.c",
+        "huella": "bc8bb8e433bf65214540115414c821c904b2a30d60a3ac0424bf9b77a00024b7"
+      },
+      {
+        "nombre": "juntar.sh",
+        "huella": "3796d7fd6f4910affd7f16d689c03d656e64139e8572a300e5cacca4ac13f3ba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:32:14.182Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "sh juntar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pareja                 gcc    clang \naddress,undefined      sí    sí   \nthread,undefined       sí    sí   \nmemory,undefined       falta  sí   \naddress,thread         no     no    \naddress,memory         falta  no    \nthread,memory          falta  no    \n",
+      "errores": ""
+    }
+  ]
+}

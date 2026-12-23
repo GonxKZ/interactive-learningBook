@@ -151,6 +151,17 @@ class Cuenta {
         this.#pide(',');
         return Math.min(primero, this.#entre(')'));
       }
+      case '\\max': {
+        // Aquí puede haber más de dos.
+        this.#pide('(');
+        let mayor = this.#suma();
+        while (this.#mira() === ',') {
+          this.#coge();
+          mayor = Math.max(mayor, this.#suma());
+        }
+        this.#pide(')');
+        return mayor;
+      }
       case '\\frac':
       case '\\dfrac': {
         const arriba = this.#grupo();

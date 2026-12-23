@@ -1,0 +1,21 @@
+{
+  "id": "recoleccion-generacional/de-verdad",
+  "titulo": "Un programa de los que se usan",
+  "archivos": [
+    "clases.txt"
+  ],
+  "pasos": [
+    {
+      "id": "javap",
+      "titulo": "javap leyendo catorce clases del JDK",
+      "orden": "javap $(for o in -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc; do echo -J$o; done) -c -p $(cat clases.txt) | grep -a 'Pause' | sed -E 's/^(\\[[^]]*\\])+ *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pause Young"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

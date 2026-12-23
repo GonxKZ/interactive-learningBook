@@ -1,0 +1,174 @@
+{
+  "id": "perfilar/perfilador",
+  "huella": "bd90db25d6eb042f582a59a79305f9432ab8b54f8913a2ebc89f5412ef61f30b",
+  "huellas": {
+    "manifiesto": "6737c86eaf29da8e0a024fe6bb3520852e276ab598ec5c4cad11ebc89af14aa5",
+    "archivos": [
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "informe.hpp",
+        "huella": "edd29fcdf24c3336c55c97bc6429df5cef90a020b45c5c3360957a14f69b7d93"
+      },
+      {
+        "nombre": "perfil.hpp",
+        "huella": "db17e3d886bb9dad3979c431f545a114e39c4b02b9d9a2c537b1d5a8ef527479"
+      },
+      {
+        "nombre": "repetidos.hpp",
+        "huella": "dd73d340efc076a20b02665880b1e7eb428c74fc87f01d18d435d031bb13712f"
+      },
+      {
+        "nombre": "perfilado.cpp",
+        "huella": "eda84bc53ebe70da985bdea0c0e2a248be5d13c2ad6850b0bea2ff1bfc74e597"
+      },
+      {
+        "nombre": "llano.cpp",
+        "huella": "77d9f39f13bc706435d30406c887814800ba54a21ae7b2a7f492ea276cdf8eb1"
+      },
+      {
+        "nombre": "esperas.cpp",
+        "huella": "3bbc20c84ffad2f197eb7505a3893e15995028b71df475ba57fd4cbd0b74d0e3"
+      },
+      {
+        "nombre": "repetidos.cpp",
+        "huella": "8baa3146baaedb210627dac20fa7d44bbb95e9a5df28d676682ef6a2821f3dd7"
+      },
+      {
+        "nombre": "comparar.cpp",
+        "huella": "d8bde60261a3416b2d4f4bca56c28c159d15629ac7ebdf23d0f12be19ba94646"
+      },
+      {
+        "nombre": "llamas.py",
+        "huella": "a899358500155d24cc03bc00a5f1028303bd66985f5ad5167b5371ed92d065f1"
+      },
+      {
+        "nombre": "coste.py",
+        "huella": "90f674a6260f86cc3308eb53c58b6feee6daea81c2a3f4cec3a4b428c99e71ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:09:05.972Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1401,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 33.46
+  },
+  "pasos": [
+    {
+      "id": "pilas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic perfilado.cpp -o perfilado && ./perfilado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main;leer_avisos;contar_palabras 295\nmain;leer_cartas;contar_palabras 1719\nmain;leer_noticias;contar_palabras 859\n",
+      "errores": ""
+    },
+    {
+      "id": "dibujo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic perfilado.cpp -o perfilado && ./perfilado | python3 llamas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "|contar|-----------contar_palabras-----------|-contar_palabras--|\n|leer_a|-------------leer_cartas-------------|--leer_noticias---|\n|------------------------------main-----------------------------|\n",
+      "errores": ""
+    },
+    {
+      "id": "por-defecto",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -rdynamic perfilado.cpp -o perfilado && ./perfilado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main;contar_palabras 2908\n",
+      "errores": ""
+    },
+    {
+      "id": "marcos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -fno-omit-frame-pointer -rdynamic perfilado.cpp -o perfilado && ./perfilado marcos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main;contar_palabras 2547\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-marcos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic perfilado.cpp -o perfilado && ./perfilado marcos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contar_palabras 2550\n",
+      "errores": ""
+    },
+    {
+      "id": "gprof",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -pg llano.cpp -o llano && ./llano 1000 && gprof -b -q ./llano | sed -n '5,11p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nindex % time    self  children    called     name\n                0.78    0.00    1000/3000        leer_cartas [4]\n                0.78    0.00    1000/3000        leer_noticias [5]\n                0.78    0.00    1000/3000        leer_avisos [3]\n[1]    100.0    2.34    0.00    3000         contar_palabras [1]\n-----------------------------------------------\n",
+      "errores": ""
+    },
+    {
+      "id": "callgrind",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -g llano.cpp -o llano && valgrind -q --tool=callgrind --callgrind-out-file=cuenta ./llano 20 && callgrind_annotate --auto=no --inclusive=yes cuenta | sed -nE 's/^ *([0-9,]+) .*:((leer|contar)_[a-z]+)\\b.*/\\1 \\2/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "260,000,720 contar_palabras\n156,000,360 leer_cartas\n78,000,360 leer_noticias\n26,000,360 leer_avisos\n",
+      "errores": ""
+    },
+    {
+      "id": "coste",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls llano.cpp -o llano && python3 coste.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dentro de Callgrind gasta 42 veces más CPU\n",
+      "errores": ""
+    },
+    {
+      "id": "solo-cpu",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic esperas.cpp -o esperas && ./esperas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main;calcular 691\n",
+      "errores": ""
+    },
+    {
+      "id": "todo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic esperas.cpp -o esperas && ./esperas todo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main;calcular 699\nmain;esperar_respuesta;clock_nanosleep 1957\n",
+      "errores": ""
+    },
+    {
+      "id": "repetidos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic repetidos.cpp -o repetidos && ./repetidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main;con_lista 71\nmain;con_lista;es_nuevo_en_lista 3519\nmain;con_lista;leer 114\n",
+      "errores": ""
+    },
+    {
+      "id": "comparar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra comparar.cpp -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                ciclos por número\nlista                990\ntabla                 33\nsin preguntar         27\n",
+      "errores": ""
+    },
+    {
+      "id": "repetidos-despues",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fno-optimize-sibling-calls -rdynamic repetidos.cpp -o repetidos && ./repetidos tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main;con_tabla 302\nmain;con_tabla;es_nuevo_en_tabla 268\nmain;con_tabla;leer 1265\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "rx-tabla-virtual-en-la-gpu",
+  "titulo": "Una llamada virtual dentro de un kernel",
+  "archivo": "figuras.cu",
+  "region": "figuras",
+  "capas": [
+    {
+      "id": "ptx",
+      "genera": "ptx"
+    },
+    {
+      "id": "sass",
+      "genera": "sass"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ptx",
+      "contiene": "_ZTV8Cuadrado[3]",
+      "texto": "La tabla de `Cuadrado`. El último hueco es la dirección de `area`, y en el segundo iría la descripción del tipo."
+    },
+    {
+      "capa": "ptx",
+      "contiene": "add.s64 \t%rd5, %rd4, 16;",
+      "texto": "El constructor. Guarda en el objeto la dirección del tercer hueco, que está 16 bytes más allá."
+    },
+    {
+      "capa": "ptx",
+      "contiene": "ld.u64 \t%rd6, [%rd5];",
+      "texto": "Aquí se lee la entrada de la tabla. En PTX todavía es la dirección de una función."
+    },
+    {
+      "capa": "sass",
+      "contiene": "LDC.64 R6, c[0x2][R0]",
+      "texto": "En SASS la entrada es un número, `R0`, y la dirección se busca con él en el banco de constantes 2."
+    }
+  ]
+}

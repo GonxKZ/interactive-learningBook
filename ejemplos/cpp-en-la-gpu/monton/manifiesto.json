@@ -1,0 +1,63 @@
+{
+  "id": "cpp-en-la-gpu/monton",
+  "titulo": "Pedir memoria desde un kernel",
+  "archivos": ["pide.cu", "nuevo.cu"],
+  "determinista": false,
+  "pasos": [
+    {
+      "id": "sin-soltar",
+      "titulo": "Sin soltarla",
+      "orden": "nvcc -std=c++20 -arch=sm_89 pide.cu -o pide\n./pide 256 0 0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "kernel 3: 16384 hilos sin nada, no error"
+        }
+      }
+    },
+    {
+      "id": "soltando",
+      "titulo": "Soltándola",
+      "orden": "./pide 256 1 0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "kernel 3:     0 hilos sin nada, no error"
+        }
+      }
+    },
+    {
+      "id": "nuevo",
+      "titulo": "Pedir 64 MiB con new",
+      "orden": "nvcc -std=c++20 -arch=sm_89 nuevo.cu -o nuevo\n./nuevo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un puntero nulo, no error"
+        }
+      }
+    },
+    {
+      "id": "grande",
+      "titulo": "Con un montón de 64 MiB",
+      "orden": "./pide 256 0 67108864",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "kernel 3:     0 hilos sin nada"
+        }
+      }
+    },
+    {
+      "id": "de-uno",
+      "titulo": "Y pidiendo 1 KiB cada uno",
+      "orden": "./pide 1024 0 67108864",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "kernel 1:     0 hilos sin nada"
+        }
+      }
+    }
+  ]
+}

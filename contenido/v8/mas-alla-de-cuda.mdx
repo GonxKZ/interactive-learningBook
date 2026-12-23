@@ -1,0 +1,474 @@
+Este portátil tiene dos GPU. Con la RTX 4070 hemos hecho todo el volumen. La otra es una Radeon que viene dentro del procesador, y hasta ahora no la hemos usado para nada, porque es de AMD y CUDA no la ve.
+
+Para poder usar las dos hemos escrito una suma en una página web. El kernel junta los números de cada <T id="warp">warp</T> con <T id="shuffle-de-warp">barajados</T>, como en <C id="reduccion">la reducción</C>, y al final el primero de cada warp añade lo suyo al total. Está en otro lenguaje, pero se reconoce:
+
+<Codigo ejemplo="mas-alla-de-cuda/en-una-pagina" archivo="suma.wgsl" region="con-32" />
+
+Le damos 65 536 unos, así que la suma dice cuántos números ha contado. Chrome ha ejecutado la misma página en la RTX 4070 y en la Radeon.
+
+<Predice id="la-otra-gpu" pregunta="En la RTX 4070 la suma da 65 536. ¿Qué da en la Radeon?">
+  <Opcion>Lo mismo, porque es la misma página</Opcion>
+  <Opcion>Nada, porque el navegador da un error</Opcion>
+  <Opcion correcta>La mitad justa, y ningún error</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="mas-alla-de-cuda/en-una-pagina" paso="tres" />
+
+Mira la fila `con_32`. En la Radeon salen 32 768. El navegador no se ha quejado, el controlador tampoco, y al repetirlo sale lo mismo.
+
+La tercera columna es la CPU, y las otras filas son otras maneras de escribir el kernel. Las iremos viendo.
+
+  </Respuesta>
+</Predice>
+
+Sacar un programa de CUDA tiene dos partes. Una es cambiar los nombres, y hay herramientas que la hacen casi entera. La otra es encontrar lo que el programa daba por hecho de las GPU de NVIDIA, y esa no la hace nadie por ti.
+
+## Quién decide qué es CUDA
+
+<Desarrolla tema="cuda-es-de-una-empresa" />
+
+C++ lo cambia un comité en el que hay gente de muchas empresas, y lo que aprueban se publica como una norma. Quien quiera escribir un compilador la lee y lo escribe. CUDA es de NVIDIA. La guía de programación lo dice en la primera línea <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="pág. 19 del PDF" />, y esa guía hace a la vez de manual y de norma. Si mañana una función cambia, lo ha decidido NVIDIA.
+
+Ser de una sola empresa tiene sus ventajas. Lo que hay en el lenguaje es lo que hay en la tarjeta, y cuando sale una con unidades nuevas, las instrucciones para usarlas salen con ella. También puede poner por escrito cosas que una norma para todos tendría que dejar abiertas. El tamaño del warp es una. La guía dice que son 32 hilos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.2.2.2" />, y medio volumen se ha apoyado en eso.
+
+Fuera de CUDA hay dos clases de cosas. Unas son también de una empresa, como HIP, que es de AMD, y Metal, que es de Apple. Las otras son normas, y cualquiera puede hacer un controlador o un compilador que las cumpla:
+
+- OpenCL, SYCL, Vulkan y SPIR-V son de Khronos, un consorcio de fabricantes. OpenCL y SYCL sirven para calcular, y Vulkan, sobre todo para dibujar.
+- WebGPU y su lenguaje, WGSL, son del W3C, que es quien lleva las normas de la web.
+- OpenMP y OpenACC tienen cada una su propia organización, y consisten en anotar bucles de C, C++ o Fortran.
+
+Que haya una norma no quiere decir que esté en todas partes. Alguien tiene que haberla programado para tu tarjeta, y suele ser el fabricante, que decide qué partes incluye.
+
+## Un kernel en una página web
+
+<Desarrolla tema="calculo-en-vulkan-webgpu-y-metal" />
+
+El kernel de antes está en <Define id="wgsl">WGSL</Define>, el lenguaje con el que las páginas web programan la GPU. Casi todo tiene su pareja en CUDA. `@compute` es el `__global__`, y `@workgroup_size(256)` es el tamaño del bloque, que aquí se escribe en el kernel. Los índices no son variables que ya estén ahí, hay que pedirlos como parámetros. `global_invocation_id` es el número del hilo contando todos los bloques, la cuenta que en CUDA hay que hacer con `blockIdx` y `blockDim`.
+
+Los datos van en búferes numerados. En el kernel se declara qué hay en cada número, y la página dice después qué búfer va en cada uno. Esta es la parte que en CUDA son un `cudaMalloc`, un `cudaMemcpy` y los tres signos de menor:
+
+<Codigo ejemplo="mas-alla-de-cuda/en-una-pagina" archivo="lanzar.js" region="lanzar" />
+
+Es más largo porque se dice todo. Cada búfer lleva escrito para qué se va a usar, y si luego se usa para otra cosa hay un error. El kernel se compila con `createComputePipelineAsync`, en el navegador de quien abre la página. Las órdenes se apuntan en una lista y salen todas de una vez con `submit`, y el resultado se recoge con una promesa, porque una página no puede quedarse parada esperando a la GPU. Lo que lanza el kernel es `dispatchWorkgroups`, y se le dan bloques. Son 256, de 256 hilos cada uno.
+
+WGSL cuida además de algo que a CUDA le da igual. Una página la escribe un desconocido, y no puede leer lo que otros programas tengan en la tarjeta. Si un kernel pide el elemento 70 000 de un búfer de 65 536, <Epi c="norma">la norma prohíbe que el acceso se haga tal cual</Epi>, y el kernel recibe un cero o algún otro dato del mismo búfer <F id="17-2026-w3c-wgsl-spec" en="§6.5.7" />. En CUDA <C id="primer-kernel">se habría llevado lo que hubiera allí</C>.
+
+Con Vulkan es parecido y más largo todavía. El kernel se une a una tubería, la tubería se apunta en una lista de órdenes y ahí se llama a `vkCmdDispatch` con el número de bloques en cada dirección <F id="17-2026-khronos-vulkan-compute-spec" en="§vkCmdDispatch" />. Se usa cuando el programa ya dibuja con Vulkan y los resultados se quedan en la tarjeta. En un Mac, las GPU de Apple se programan con Metal. Sus kernels son C++ con unas cuantas palabras más, y se lanzan diciendo cuántos hilos hay en total y cuántos en cada grupo <F id="17-2025-apple-metal-shading-language-spec" en="pág. 153" />. WebGPU funciona encima de lo que haya. Chrome, en este Linux, está usando Vulkan.
+
+## Cuántos van juntos
+
+<Desarrolla tema="tres-procesadores-en-esta-maquina" />
+
+Vulkan sabe decir qué procesadores hay en la máquina y cómo es cada uno. En este portátil ve tres:
+
+<Salida ejemplo="mas-alla-de-cuda/procesadores" paso="lista" />
+
+La última fila es la CPU. `llvmpipe` es un controlador que hace el papel de GPU con las <C id="simd">instrucciones vectoriales</C> del procesador, y con 256 bits le caben ocho `float`.
+
+La columna que nos interesa es la del <Define id="subgrupo">subgrupo</Define>. Así llaman Vulkan, OpenCL, SYCL y WebGPU a los hilos que van juntos, lo que en CUDA es el warp. En la RTX 4070 son 32. En la Radeon, Vulkan usa 64, y también podría usar 32. En la CPU son 8.
+
+Con eso se entiende la mitad perdida. El bucle empieza en 16 y termina en 1, y el hilo 0 acaba con la suma de los hilos 0 a 31. Con 64 en el subgrupo hay otros 32, del 32 al 63, que han hecho sus sumas igual de bien. Las tiene el hilo 32. Pero el `if` solo deja pasar al 0, y ese trabajo se tira.
+
+En la CPU, en cambio, `con_32` acierta. Chrome lleva dentro su propio programa para calcular en la CPU, SwiftShader, y con él los subgrupos son de 4. Las distancias 16, 8 y 4 piden el número de un hilo que no existe. <Epi c="norma">Lo que se recibe entonces es un valor cualquiera</Epi> <F id="17-2026-w3c-wgsl-spec" en="§17.12.12.3" />. Para que salga la cuenta tienen que haber sido ceros, así que ha acertado por casualidad, y con otra versión de Chrome podría no hacerlo.
+
+El arreglo es preguntar cuántos son:
+
+<Codigo ejemplo="mas-alla-de-cuda/en-una-pagina" archivo="suma.wgsl" region="con-los-que-haya" />
+
+Esta da 65 536 en los tres. La norma promete que el tamaño es una potencia de dos entre 4 y 128 <F id="17-2026-w3c-wgsl-spec" en="§15.6.3" />, y por eso basta con ir partiendo por la mitad. Pero es más fácil pedir la suma del subgrupo ya hecha, que es lo que hay en la fila `hecha`:
+
+<Codigo ejemplo="mas-alla-de-cuda/en-una-pagina" archivo="suma.wgsl" region="hecha" />
+
+Aquí ya no se ve cuántos hilos son, y no hay nada que romper.
+
+También se le puede pedir a la GPU que vaya de 32 en 32, con `@subgroup_size(32)` delante de la función. Es la última fila de la tabla. En la Radeon funciona, porque podía elegir. En la CPU el kernel ni siquiera se crea. Por lo menos te enteras.
+
+La otra salida es no usar subgrupos. La memoria del bloque es de los 256 hilos, y el tamaño del bloque sí lo has elegido tú:
+
+<Codigo ejemplo="mas-alla-de-cuda/en-una-pagina" archivo="suma.wgsl" region="por-grupos" />
+
+Es el primer árbol del <C id="reduccion">capítulo de la reducción</C>, con otra ortografía. Tampoco le importa de cuántos sea la fila.
+
+<Instrumento id="ins-tres-procesadores-en-una-maquina" />
+
+## Las piezas son las mismas
+
+<Desarrolla tema="las-mismas-piezas-con-otros-nombres" />
+
+Al bloque ya lo hemos llamado de tres maneras. Pasa con todas las piezas. Las ideas son las de CUDA, porque las GPU se parecen mucho por dentro, y cada organización las ha llamado a su manera.
+
+<Lamina id="lam-mismas-piezas-otros-nombres" recorrido="de-fuera-a-dentro" />
+
+En una tabla se busca mejor:
+
+<Comparativa titulo="Cómo se llama en cada sitio">
+
+| | Todos los hilos | Un bloque | Los que van juntos | Memoria del bloque | Barrera del bloque |
+|---|---|---|---|---|---|
+| CUDA | *grid* | *block* | *warp* | `__shared__` | `__syncthreads()` |
+| HIP | *grid* | *block* | *warp* | `__shared__` | `__syncthreads()` |
+| OpenCL | *NDRange* | *work-group* | *sub-group* | `local` | `barrier()` |
+| SYCL | `nd_range` | *work-group* | *sub-group* | `local_accessor` | `group_barrier()` |
+| WebGPU | *dispatch* | *workgroup* | *subgroup* | `var<workgroup>` | `workgroupBarrier()` |
+| Metal | *grid* | *threadgroup* | *SIMD-group* | `threadgroup` | `threadgroup_barrier()` |
+| OpenMP | *league* | *team* | `simd` | `groupprivate` | `barrier` |
+| OpenACC | todos los *gangs* | *gang* | *vector* | la que sea privada del *gang* | no hay |
+
+</Comparativa>
+
+En OpenMP y en OpenACC casi nunca hace falta nombrar las piezas, porque las reparte el compilador.
+
+Con los nombres hay dos trampas. `local` es la memoria del bloque en OpenCL, y en CUDA la memoria local es la de un solo hilo, que está <C id="registros-de-gpu">en la memoria de la tarjeta</C>. Son casi lo contrario. La otra es el tamaño de lo que se lanza. En CUDA y en WebGPU se dice cuántos bloques, y en OpenCL y en SYCL, cuántos hilos. Con bloques de 256, copiar el número sin mirar lanza un trabajo 256 veces más pequeño o 256 veces más grande.
+
+Hay algo en lo que coinciden todas. Ninguna tiene una barrera para todos los bloques. La norma de OpenACC avisa de que programarla a mano probablemente falle <F id="17-2022-openacc-3-3-spec" en="pág. 11" />, por lo mismo que en CUDA. Los bloques que esperan pueden estar ocupando el sitio de los que faltan por llegar.
+
+## HIP cambia los nombres
+
+<Desarrolla tema="hip-y-hipify" />
+
+<Define id="hip">HIP</Define> es la respuesta de AMD al código que ya está escrito en CUDA. Tiene los mismos kernels, los mismos `threadIdx` y `__shared__`, los mismos tres signos de menor, y las funciones que empiezan por `cuda` empiezan por `hip` <F id="17-2026-amd-rocm-hip-porting" en="§Using HIPIFY" />. AMD da dos programas que hacen el cambio. `hipify-perl` busca los nombres en el texto y los sustituye. `hipify-clang` compila el programa de verdad antes de tocarlo, así que se equivoca menos, y a cambio necesita que el código esté bien y que CUDA esté instalado.
+
+Hemos escrito en CUDA el mismo programa de los unos. Este es el kernel:
+
+<Codigo ejemplo="mas-alla-de-cuda/hipify" archivo="sumar.cu" region="kernel" />
+
+En la RTX 4070 da 65 536. Se lo hemos pasado a `hipify-perl`, que son un millón de caracteres de Perl y se ejecuta sin instalar nada más.
+
+<Predice id="lineas-del-kernel" pregunta="El programa tiene 28 líneas y el kernel, 7. ¿Cuántas líneas del kernel cambia hipify?">
+  <Opcion>Las 7</Opcion>
+  <Opcion>Las 3 donde sale algo del warp, para ponerlas a 64</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="mas-alla-de-cuda/hipify" paso="cambios" />
+
+Estas son todas las líneas distintas. Añade una cabecera y cambia siete llamadas, todas en `main`. El kernel sale igual que entró, porque HIP usa esos mismos nombres.
+
+  </Respuesta>
+</Predice>
+
+Y esto es lo que dice al terminar:
+
+<Salida ejemplo="mas-alla-de-cuda/hipify" paso="aviso" />
+
+Trece nombres reconocidos y ningún aviso. Pero ahí siguen el 16 del bucle y la máscara `0xffffffff`, que tiene 32 bits. En una tarjeta de AMD para centros de datos el warp es de 64 <F id="17-2026-amd-rocm-hip-model" en="§Warp (or Wavefront)" />, y este programa perdería la mitad, como la página web. No lo hemos podido ejecutar, porque en este portátil no está instalado lo que hace falta para HIP.
+
+AMD lo explica en su guía. No hay que suponer un warp de 32 ni de 64, y en los kernels se usa `warpSize`, que en CUDA también existe <F id="17-2026-amd-rocm-hip-porting" en="§warpSize" />. Con las máscaras de carriles hay que mirar también el tipo. Un `1 << carril` es un entero de 32 bits, y para el carril 40 hace falta uno de 64.
+
+Tampoco avisa si en el kernel hay PTX escrito a mano. Hemos probado con una línea de `asm` que lee el registro `%laneid`, y la deja tal cual. Eso sí se nota, porque al compilar para AMD sale un error de instrucción desconocida.
+
+Lo que hipify hace muy bien es lo aburrido. Las bibliotecas de NVIDIA también tienen su pareja, y a `cub::DeviceReduce::Sum` le pone `hipcub::DeviceReduce::Sum`. En un programa que solo llama a bibliotecas puede ser casi todo el trabajo.
+
+## Una GPU de AMD por dentro
+
+<Desarrolla tema="gpu-de-amd-por-dentro" />
+
+Clang sabe generar código para las GPU de AMD, y para compilar un kernel no hace falta tener ninguna. Hemos cogido la suma de dos vectores, la de siempre:
+
+<Codigo ejemplo="mas-alla-de-cuda/para-amd" archivo="suma.cu" region="kernel" />
+
+Compilada para una MI300, la tarjeta de AMD para centros de datos, queda así:
+
+<Salida ejemplo="mas-alla-de-cuda/para-amd" paso="suma" />
+
+Cada instrucción empieza por una letra. Las que llevan `v` las hace cada hilo con sus propios datos, y las que llevan `s` se hacen una vez para todos. AMD llama *wavefront*, <Define id="frente-de-onda">frente de onda</Define>, al grupo de hilos que avanza junto, y en esta arquitectura son 64 <F id="17-2024-amd-mi300-cdna3-isa" en="pág. 12 del PDF" />. Al lado de la unidad que hace 64 cuentas hay otra pequeña que hace una. Se encarga de lo que es igual en todo el frente, como la dirección de los vectores, y de los saltos. El número de bloque, que está en `s2`, se multiplica una sola vez. NVIDIA llegó a la misma idea con los <C id="registros-de-gpu">registros uniformes</C>.
+
+El `if` son tres líneas. `v_cmp_gt_u32` compara el límite con el índice de cada hilo y deja un bit por hilo en `vcc`. `s_and_saveexec_b64` guarda la <T id="mascara-de-activos">máscara de activos</T> que hubiera y se queda solo con los que cumplen. Y `s_cbranch_execz` salta si no ha quedado ninguno. En CUDA la máscara es cosa de la tarjeta, y aquí es un registro que se llama `exec`, a la vista del programa <F id="17-2024-amd-mi300-cdna3-isa" en="pág. 17 del PDF" />.
+
+La `b64` del nombre son los 64 bits de esa máscara. Si se compila para la Radeon de este portátil, cambia:
+
+<Salida ejemplo="mas-alla-de-cuda/para-amd" paso="mascara" />
+
+La Radeon 780M es de la familia RDNA, la de las tarjetas para jugar, y sabe trabajar con 32 y con 64. Lo decide quien compila. Clang elige 32 si no se le dice nada, y es también el número que da la guía de HIP para esta familia <F id="17-2026-amd-rocm-hip-model" en="§Warp (or Wavefront)" />. El controlador de Vulkan, al compilar nuestra página, eligió 64. En la misma tarjeta, la suma del principio saldría bien con HIP y sale mal en el navegador. Para saber de cuántos es la fila no basta con saber qué GPU tienes.
+
+Lo demás se parece mucho a lo que ya conoces. En lugar de SM hay unidades de cálculo, cada una con 64 KiB de memoria para el bloque, repartidos en 32 bancos <F id="17-2024-amd-mi300-cdna3-isa" en="pág. 14 del PDF" />. Un bloque va entero a una unidad, y cuando un frente se queda esperando a la memoria entra otro. Las esperas también se ven. `s_waitcnt vmcnt(0)` para el frente hasta que hayan llegado las dos cargas.
+
+### Matrices con todo el frente
+
+Las MI300 tienen unidades para multiplicar matrices, como los <T id="tensor-core">Tensor Cores</T> de NVIDIA. Se usan con una instrucción que ejecuta el frente entero:
+
+<Codigo ejemplo="mas-alla-de-cuda/para-amd" archivo="matrices.cu" region="matrices" />
+
+<Salida ejemplo="mas-alla-de-cuda/para-amd" paso="matrices" />
+
+El nombre dice las medidas. Son dos parejas de matrices, `2b`, y en cada una se multiplica una columna de 32 números por una fila de 32 y se suma a una matriz de 32 × 32. Cada hilo trae un número de la columna, uno de la fila y 32 del resultado, en los registros `v0` a `v31`. Con 64 hilos salen los 2048 números de las dos matrices, y con una instrucción se han hecho 2048 multiplicaciones con su suma <F id="17-2024-amd-mi300-cdna3-isa" en="págs. 48 y 50 del PDF" />.
+
+Los `s_nop` de detrás son esperas que ha puesto el compilador. El resultado tarda, la tarjeta no comprueba si ya está, y quien escriba ensamblador tiene que contar los ciclos.
+
+Con esta instrucción el 64 ya no se puede esconder. La forma de repartir la matriz entre los hilos depende de cuántos son, y un kernel de matrices escrito para una marca hay que rehacerlo para la otra. William Hu y otros, en Stanford y en AMD, llevaron a dos tarjetas de esa familia, la MI325X y la MI355X, la <C id="programar-por-teselas">manera de programar por teselas</C> que se usa en las de NVIDIA. Las teselas sirvieron. Lo que no sirvió fue el reparto del trabajo dentro del bloque. En las de NVIDIA va muy bien que unos warps traigan datos y otros calculen, y en la MI355X, multiplicando matrices, eso se quedaba en el 80 % de lo que da la tarjeta <F id="17-2025-stanford-hipkittens-amd-kernels" en="pág. 2" />. Allí los registros se reparten a partes iguales entre los frentes, y los que solo traen datos ocupan los suyos sin calcular nada. Les fue mejor con todos los frentes haciendo las dos cosas por turnos.
+
+## OpenCL compila al arrancar
+
+<Desarrolla tema="opencl" />
+
+<Define id="opencl">OpenCL</Define> es la norma de Khronos para calcular en cualquier procesador, sea CPU, GPU u otra cosa <F id="17-2026-khronos-opencl-3-0-spec" en="pág. 10" />. Como no sabe qué va a encontrar, el programa empieza preguntando. Primero la plataforma, que es el controlador de un fabricante, y dentro de ella los dispositivos. Con el que elijas se crea un contexto, que es donde viven los búferes, y una cola de órdenes, que es el <C id="streams-y-grafos">stream</C> de CUDA.
+
+<Codigo ejemplo="mas-alla-de-cuda/opencl" archivo="lanzar.c" region="elegir" />
+
+El kernel está en otro archivo, en un C con algunas palabras nuevas. `global` marca los punteros a la memoria de la tarjeta:
+
+<Codigo ejemplo="mas-alla-de-cuda/opencl" archivo="suma.cl" />
+
+El programa lo lee como quien lee un texto y se lo da al controlador, que lo compila en ese momento:
+
+<Codigo ejemplo="mas-alla-de-cuda/opencl" archivo="lanzar.c" region="compilar" />
+
+En CUDA también se compila al arrancar, <C id="de-cuda-a-sass">cuando la tarjeta es más nueva que el programa</C>, pero lo que viaja es PTX, ya revisado. Aquí viaja el texto. Si hay una errata en el kernel, el compilador de C no la ve, y te enteras en el ordenador del usuario. A cambio, el mismo ejecutable sirve para una tarjeta que todavía no existe.
+
+Lo siguiente son los búferes, los argumentos, que se ponen de uno en uno, y el lanzamiento:
+
+<Codigo ejemplo="mas-alla-de-cuda/opencl" archivo="lanzar.c" region="lanzar" />
+
+`clEnqueueNDRangeKernel` recibe el total de hilos y los que hay en cada grupo. Vuelve enseguida, igual que un lanzamiento de CUDA, y el `CL_TRUE` de la lectura es lo que hace esperar.
+
+Si te toca leer código de otros, fíjate en la versión. Las 2.x añadieron punteros compartidos entre la CPU y la GPU, colas que llenan los propios kernels y bastantes cosas más. La 3.0 las dejó casi todas como opcionales, para que pudieran ponerse al día los controladores que seguían en la 1.2. Un programa de la 1.2 vale en la 3.0, y uno de la 2.0 puede que no <F id="17-2026-khronos-opencl-3-0-spec" en="pág. 62" />.
+
+## La misma suma en la misma tarjeta
+
+<Desarrolla tema="opencl-en-esta-gpu" />
+
+El controlador de NVIDIA trae su propio OpenCL. Le hemos preguntado qué sabe hacer:
+
+<Salida ejemplo="mas-alla-de-cuda/opencl" paso="preguntar" />
+
+Dice que es OpenCL 3.0, y es verdad. La norma deja llamarse así aunque falte casi todo lo opcional. Pero los kernels solo se pueden escribir en la versión 1.2 del lenguaje. El 3.0 del nombre habla de las funciones de la biblioteca.
+
+A OpenCL se le puede pedir el programa ya compilado, para guardarlo y no repetir el trabajo la próxima vez. La norma deja que dentro haya lo que quiera el fabricante <F id="17-2026-khronos-opencl-3-0-spec" en="pág. 311" />. En esta tarjeta es un texto, y lo que lleva escrito es PTX. Este es el principio, y la parte donde se calcula el índice:
+
+<Salida ejemplo="mas-alla-de-cuda/opencl" paso="binario" />
+
+Es PTX como el que sale de `nvcc`. Para comparar los dos caminos hemos traducido este y el de CUDA con el mismo programa, `ptxas`.
+
+<Predice id="mismas-instrucciones" pregunta="En CUDA, la suma de dos vectores son 16 instrucciones para la tarjeta. ¿Y en OpenCL, con la misma tarjeta y el mismo `ptxas`?">
+  <Opcion>Las mismas 16</Opcion>
+  <Opcion>Menos, porque el lenguaje es más sencillo</Opcion>
+  <Opcion correcta>Unas cuantas más, porque la cuenta no es la misma</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="mas-alla-de-cuda/opencl" paso="sass" />
+
+La diferencia está en el índice. En CUDA lo hemos calculado con un `unsigned`, y en OpenCL se lo pedimos a `get_global_id`, que devuelve un entero de 64 bits. Muchas cuentas de 64 bits se hacen en esta tarjeta con dos instrucciones.
+
+Además, `clEnqueueNDRangeKernel` deja empezar a contar en un número que no sea el cero, y el índice lo tiene en cuenta <F id="17-2026-khronos-opencl-3-0-spec" en="pág. 34" />. Es lo que hay en `%envreg3`. Nosotros no lo hemos usado, pero el compilador no lo sabe, porque eso se dice al lanzar.
+
+  </Respuesta>
+</Predice>
+
+Es poca cosa. Estas instrucciones son baratas al lado de las dos cargas, y en un kernel largo no se notan. Pasa a menudo al cambiar de biblioteca. `get_global_id` parece la traducción de una cuenta de CUDA, y promete más cosas que ella.
+
+## Un intermedio para todos
+
+<Desarrolla tema="spir-v-el-intermedio-comun" />
+
+Mandar el texto del kernel tiene otro problema. Cada fabricante tiene que escribir un compilador entero, y donde uno acepta un programa otro encuentra un error. <Define id="spir-v">SPIR-V</Define> es la parte de en medio puesta en una norma. Un compilador cualquiera convierte tu lenguaje en SPIR-V, y el controlador solo tiene que traducirlo a su tarjeta <F id="17-2025-khronos-spirv-unified-spec" en="pág. 12 del PDF" />. Es lo que hace el <C id="de-cuda-a-sass">PTX</C>, sin ser de un solo fabricante.
+
+Es un formato binario, así que hay que escribirlo de otra manera para leerlo. Con Clang se obtiene del mismo archivo `suma.cl`, y el interior del `if` queda así:
+
+<Salida ejemplo="mas-alla-de-cuda/opencl" paso="texto" />
+
+Todo lleva un número, hasta los tipos. `%25 = OpFAdd %2 %22 %24` crea el valor 25, que es de tipo 2, el `float`, sumando el 22 y el 24. Cada número se asigna una sola vez, como en otras <T id="representacion-intermedia">representaciones intermedias</T>, y no hay registros porque todavía no se sabe en qué tarjeta va a acabar.
+
+El archivo entero son 1368 bytes, y empieza por el número `07230203`, que es como se reconoce. Se lo hemos dado al OpenCL de NVIDIA:
+
+<Salida ejemplo="mas-alla-de-cuda/opencl" paso="intermedio" />
+
+El −59 significa que ningún dispositivo admite lenguajes intermedios <F id="17-2026-khronos-opencl-3-0-spec" en="pág. 310" />. Ya lo había dicho antes, donde ponía «ninguno». Recibir SPIR-V es una de las cosas que la 3.0 dejó como opcionales.
+
+A Vulkan sí hay que dárselo en SPIR-V, y tampoco valdría este archivo. Las primeras líneas declaran qué va a usar, y dicen `Kernel` y `Addresses`. Es la manera de OpenCL, con punteros. En Vulkan un kernel es de la clase `GLCompute` y va por la de los sombreadores <F id="17-2025-khronos-spirv-unified-spec" en="pág. 55 del PDF" />. El formato es uno solo y hay dos dialectos, y cada compilador escribe el que le pidas.
+
+SPIR-V casi nunca se escribe a mano. Sale de otros lenguajes, y en la norma hay una lista con los que tienen número asignado. Entre los últimos están WGSL, Rust y Zig <F id="17-2025-khronos-spirv-unified-spec" en="pág. 54 del PDF" />.
+
+## C++ sin palabras nuevas
+
+<Desarrolla tema="sycl-y-una-sola-fuente" />
+
+<Define id="sycl">SYCL</Define> nació encima de OpenCL para quitarle lo más incómodo, que el kernel fuera un texto aparte. Todo es C++ normal, en el mismo archivo, y el kernel es una lambda <F id="17-2025-khronos-sycl-2020-spec" en="págs. 19 y 20" />. La suma del principio se escribiría así:
+
+```cpp
+sycl::queue cola;
+int *datos = sycl::malloc_device<int>(cuantos, cola);
+int *total = sycl::malloc_shared<int>(1, cola);
+cola.fill(datos, 1, cuantos).wait();
+*total = 0;
+
+cola.parallel_for(sycl::nd_range<1>{cuantos, 256},
+                  [=](sycl::nd_item<1> yo) {
+    sycl::sub_group fila = yo.get_sub_group();
+    int suma = sycl::reduce_over_group(
+        fila, datos[yo.get_global_id(0)], sycl::plus<>{});
+    if (fila.leader()) {
+        sycl::atomic_ref<int, sycl::memory_order::relaxed,
+                         sycl::memory_scope::device> a{*total};
+        a += suma;
+    }
+}).wait();
+```
+
+Está escrita mirando la norma, y no la hemos ejecutado, porque aquí no hay ningún compilador de SYCL.
+
+`sycl::queue` elige un dispositivo y es la cola a la que se le manda todo. `malloc_device` da memoria de la tarjeta, y `malloc_shared`, memoria que se puede leer desde los dos lados, como la <C id="memoria-unificada">memoria unificada</C>. Hay otra manera, con búferes. El programa dice qué kernel lee y escribe cada búfer, y SYCL decide solo en qué orden van y cuándo hay que copiar.
+
+Como el kernel está dentro del programa, el compilador comprueba los tipos y se pueden usar plantillas, clases y sobrecarga. Dentro no se pueden lanzar excepciones, ni llamar a funciones virtuales, ni preguntar por el tipo de un objeto mientras se ejecuta <F id="17-2025-khronos-sycl-2020-spec" en="pág. 20" />.
+
+El tamaño del subgrupo tampoco se sabe de antemano. Con `reduce_over_group` no importa, y si importa se puede exigir uno con `[[sycl::reqd_sub_group_size(32)]]`. En un dispositivo que no lo tenga salta una excepción <F id="17-2025-khronos-sycl-2020-spec" en="pág. 561" />, que es lo que nos pasó en la CPU con la página web.
+
+SYCL es una norma, y para usarla hay que elegir un compilador. El más conocido es DPC++, que empezó Intel, está hecho con LLVM y tiene el código abierto. En <Hito id="ms-2023-dpc-sycl-open-heterogeneous">2023</Hito>, James Reinders y otros publicaron un libro sobre él, y avisaban de que ningún compilador decía cumplir entera la norma de 2020 <F id="17-2023-reinders-data-parallel-cpp-sycl-2ed" en="pág. 33 del PDF" />. A qué tarjetas llega y con qué velocidad depende del compilador, y eso se pregunta antes de empezar.
+
+## Una línea encima del bucle
+
+<Desarrolla tema="directivas-openmp-y-openacc" />
+
+Con OpenMP no se escriben kernels. Se deja el bucle como estaba y se le pone encima una línea que dice qué hacer con él:
+
+<Codigo ejemplo="mas-alla-de-cuda/directivas" archivo="sitio.c" region="bucle" />
+
+`target` manda el bucle a otro dispositivo. `teams` crea varios equipos de hilos, que son los bloques, y `distribute` les reparte las vueltas del bucle. `parallel for` reparte las de cada equipo entre sus hilos. Los `map` dicen qué se copia, `a` y `b` a la ida y `c` a la vuelta <F id="17-2024-openmp-6-0-spec" en="págs. 33 y 34 del PDF" />. Cuántos equipos hay y de cuántos hilos lo decide el compilador si no se lo dices.
+
+Detrás del bucle, el programa pregunta dónde se ha ejecutado y comprueba las sumas. Lo hemos compilado con `gcc -fopenmp`. El GCC de esta máquina viene sin la parte que genera código para tarjetas.
+
+<Predice id="sin-gpu" pregunta="¿Qué hace el programa?">
+  <Opcion>No compila, porque no sabe generar el código de la GPU</Opcion>
+  <Opcion>Compila con un aviso y falla al llegar al bucle</Opcion>
+  <Opcion correcta>Compila sin avisos, suma en la CPU y el resultado está bien</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="mas-alla-de-cuda/directivas" paso="sitio" />
+
+<Epi c="norma">Si no hay ningún dispositivo, el bucle se ejecuta en la CPU</Epi> <F id="17-2024-openmp-6-0-spec" en="págs. 33 y 34 del PDF" />. Es a propósito. El mismo programa sirve en un ordenador con GPU y en otro sin ella.
+
+  </Respuesta>
+</Predice>
+
+Lo malo es que nadie te lo cuenta. El resultado es correcto, y solo se nota en que tarda. Con una variable de entorno se le puede obligar:
+
+<Salida ejemplo="mas-alla-de-cuda/directivas" paso="obligado" />
+
+Es buena idea ponerla mientras se prueba. Pasa lo contrario que con la suma del principio. Aquella iba a la GPU que tocaba y estaba mal, y esta está bien y no ha ido a la GPU.
+
+OpenACC hace lo mismo con otras palabras. El bucle llevaría encima `#pragma acc parallel loop`, y las copias se piden con `copyin` y `copyout`. Sus tres niveles se llaman *gang*, *worker* y *vector* <F id="17-2022-openacc-3-3-spec" en="pág. 10" />. En una GPU suelen ser el bloque, algo parecido a un warp y el hilo, aunque la norma no dice con qué tiene que coincidir cada uno.
+
+Las directivas van bien con programas grandes que ya funcionan en la CPU. Se puede mandar un bucle a la GPU, medir, y luego otro. Y si se quitan, queda el programa de antes. Donde se quedan cortas es en los kernels de este volumen que mejor van, los que se reparten a mano la memoria del bloque o se pasan datos entre warps, porque casi no hay manera de decirlo.
+
+## Cuando interesa atarse
+
+<Desarrolla tema="atarse-a-una-gpu-a-proposito" />
+
+Hasta aquí hemos dado por bueno que un kernel tiene que servir en cualquier tarjeta. DeepSeek hizo lo contrario con su modelo V3, y en <Hito id="ms-2025-deepseek-triton-open-gpu-ecosystems">el informe donde lo cuentan</Hito> se ve por qué.
+
+Lo entrenaron en 2048 tarjetas H800 de NVIDIA. Cada una se comunicaba con las de su servidor a 160 GB/s, y con las de fuera, a 50 <F id="17-2024-deepseek-v3-fp8-ptx-codesign" en="págs. 11 y 13" />. El modelo está hecho de expertos repartidos entre las tarjetas, y en cada capa hay que mandar los datos al experto que toca. Se iba tanto tiempo en comunicar como en calcular <F id="17-2024-deepseek-v3-fp8-ptx-codesign" en="pág. 12" />.
+
+Lo que hicieron fue dedicar una parte de cada tarjeta a los mensajes. Veinte de sus SM solo mueven datos mientras los demás calculan. Dentro de esos veinte hay warps que mandan a la red, warps que reenvían a las tarjetas del servidor y warps que reciben, y cuántos hay de cada clase cambia sobre la marcha <F id="17-2024-deepseek-v3-fp8-ptx-codesign" en="pág. 14" />. Para que no estorbaran a los otros usaron instrucciones de PTX a medida y ajustaron el tamaño de los trozos, y así ocupaban menos caché. Casi todas las matrices se multiplicaban en <C id="tensor-cores">FP8</C> <F id="17-2024-deepseek-v3-fp8-ptx-codesign" en="pág. 15" />, que esas tarjetas saben hacer en sus Tensor Cores.
+
+Ese código no sirve en ninguna otra parte. En una tarjeta de AMD no se podría ni compilar, y en la siguiente de NVIDIA habría que volver a buscar el reparto. Les compensó porque el entrenamiento entero costaba 2,8 millones de horas de tarjeta, que a 2 dólares la hora son 5,6 millones de dólares <F id="17-2024-deepseek-v3-fp8-ptx-codesign" en="pág. 5" />. Con esa cuenta, ir un 5 % más deprisa ahorra unos 280 000 dólares, y con eso se pagan muchos meses de alguien escribiendo PTX.
+
+En un programa que tarda diez minutos y se usa una vez al día, ese trabajo no se recupera.
+
+## Por dónde empezar
+
+<Desarrolla tema="elegir-sin-catalogo" />
+
+No hay una respuesta que valga para todos, y las listas de ventajas ayudan poco. Ayuda más contestar a cuatro preguntas, en este orden.
+
+La primera es en qué tarjetas tiene que funcionar, de verdad y este año. Si es un servidor con tarjetas de NVIDIA que has elegido tú, CUDA es lo que tiene más bibliotecas y más ejemplos. Si es el ordenador de cualquiera que abra una página, solo queda WebGPU. En un Mac con procesador de Apple, Metal.
+
+La segunda es qué hay escrito ya. Cien mil líneas de CUDA se llevan a AMD con HIP, porque volver a escribirlas en otra cosa cuesta años. Cien mil líneas de Fortran que funcionan en la CPU piden directivas.
+
+La tercera, qué bibliotecas hacen falta. El trabajo de verdad suele estar en <C id="bibliotecas-de-gpu">multiplicar matrices, ordenar o hacer una transformada</C>, y ahí lo importante es si alguien ha escrito una versión buena para tu tarjeta. Puede ser mejor un lenguaje que te guste menos con esa biblioteca que al revés.
+
+Y la cuarta, quién lo va a mantener dentro de cinco años. Una norma abierta sobrevive a la empresa que la usa, pero solo sirve si alguien sigue haciendo controladores para ella.
+
+<Comparativa titulo="Qué mirar primero en cada caso">
+
+| Lo que tienes | Empieza por | Mira antes |
+|---|---|---|
+| CUDA, y una tarjeta de AMD | HIP, con hipify | Dónde hay un 32, una máscara o PTX |
+| Un programa de CPU que funciona | OpenMP u OpenACC | Si el compilador genera código para tu tarjeta |
+| C++ nuevo para varias marcas | SYCL | Qué tarjetas admite el compilador, y con qué bibliotecas |
+| Una página web | WebGPU con WGSL | Si los navegadores de tus usuarios la tienen |
+| Un juego o un visor | Vulkan, o Metal en Apple | Si los resultados se quedan en la tarjeta |
+| Un programa que ya usa OpenCL | OpenCL | Qué versión del lenguaje admite cada controlador |
+
+</Comparativa>
+
+Hay una quinta opción, que es no escribir kernels. Quien trabaja con redes neuronales suele usar PyTorch, o un compilador como Triton, que <C id="programar-por-teselas">genera el kernel a partir de las teselas</C> y puede hacerlo para AMD <F id="17-2025-stanford-hipkittens-amd-kernels" en="pág. 4" />. Se pierde algo de velocidad, y el problema de las marcas lo tiene otro.
+
+Elijas lo que elijas, prueba en todas las tarjetas donde vaya a usarse. La suma de este capítulo daba bien en dos de los tres procesadores, y si solo tienes delante uno de esos dos no hay manera de saber que está mal.
+
+## Ejercicios
+
+<Ejercicio id="otros-tamanos" titulo="La misma suma con otras filas" tipo="lapiz">
+
+El kernel `con_32` suma 65 536 unos. ¿Cuánto daría en una GPU con subgrupos de 128? ¿Y con subgrupos de 16?
+
+<Pista>Mira qué hilos llegan a sumarse en el hilo 0 de cada subgrupo.</Pista>
+
+<Solucion>
+
+Con 128 hay 512 subgrupos. En cada uno el hilo 0 junta los hilos 0 a 31, que son 32 unos, y los otros 96 se pierden. Da 512 × 32, que son 16 384, la cuarta parte.
+
+Con 16 no se puede saber. La primera distancia es 16, y ese hilo no está en el subgrupo. La norma no dice qué número se recibe. Las distancias 8, 4, 2 y 1 sí son buenas, así que si la primera diera cero saldría bien.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="mascara-corta" titulo="Una máscara en un entero" tipo="lapiz">
+
+Un kernel de CUDA apunta qué hilos del warp han encontrado un número primo. Cada uno pone su bit con `1 << (threadIdx.x % warpSize)`, y después se juntan todos en un `unsigned`. Al pasarlo a HIP compila. ¿Qué pasa en una MI300? ¿Cómo lo escribirías para que valiera en las dos marcas?
+
+<Pista>¿Qué valor tiene `threadIdx.x % warpSize` en el hilo 40?</Pista>
+
+<Solucion>
+
+En la MI300 `warpSize` es 64, y el hilo 40 desplaza un 1 cuarenta sitios en un entero de 32 bits. Ese bit no existe. En C++ el resultado no está definido, y la guía de HIP dice que en estas tarjetas el registro se queda a cero <F id="17-2026-amd-rocm-hip-porting" en="§Lane masks bit-shift" />. Los primos que encuentren los hilos 32 a 63 no se apuntan.
+
+Para que valga en las dos hace falta un tipo con tantos bits como hilos. Se le puede poner nombre una vez, `lane_mask_t`, que sea `uint32_t` en NVIDIA y `uint64_t` en CDNA, y escribir `lane_mask_t{1} << carril`. También vale usar siempre 64 bits, y en NVIDIA la mitad de arriba se queda vacía.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="sin-la-barrera" titulo="Quitar la barrera" tipo="lapiz">
+
+En `por_grupos` hay un `workgroupBarrier()` al principio de cada vuelta y ninguno después del bucle. ¿Qué podría pasar si se quita el de dentro? ¿Y por qué detrás no hace falta?
+
+<Pista>Mira, en la última vuelta, quién escribe en `hoja[0]` y quién lo lee después.</Pista>
+
+<Solucion>
+
+En cada vuelta, un hilo lee `hoja[i + d]`, que en la vuelta anterior lo escribió otro. Sin la barrera puede leerlo antes de que esté escrito, y a la suma le faltaría un trozo. En la primera vuelta pasa igual con la copia de los datos. No tiene por qué fallar cada vez. En una tarjeta donde los hilos vayan muy a la par saldría bien casi siempre, que es la peor manera de fallar.
+
+En la última vuelta `d` vale 1, y solo el hilo 0 escribe, en `hoja[0]`. Quien lee ese sitio después es el mismo hilo 0. Un hilo ve siempre lo que ha escrito él, así que no tiene que esperar a nadie.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="busca-la-fila" titulo="¿De cuántos es la fila?" tipo="instrumento">
+
+Tienes un kernel que supone 32 y no sabes en qué tarjeta se está ejecutando. Solo ves el total que da con 65 536 unos. Busca en el instrumento qué total sale con cada tamaño de subgrupo. ¿Se puede deducir el tamaño a partir del total?
+
+<Pista>Prueba primero los que son mayores que 32.</Pista>
+
+<Solucion>
+
+Con los mayores, sí. Con 64 sale la mitad y con 128, la cuarta parte. Con los que son menores que 32 depende de lo que reciba un hilo cuando pide el dato de otro que no existe, y si recibe un cero el total es el bueno. Un 65 536 puede venir de una fila de 32, que es la buena, o de cualquiera más pequeña.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="tres-encargos" titulo="Tres encargos" tipo="diseno">
+
+¿Con qué empezarías en cada caso, y qué mirarías antes de decidirte?
+
+1. Un simulador de fluidos de 40 000 líneas en CUDA. El centro de cálculo acaba de comprar tarjetas MI300.
+2. Una página que quita el ruido de una foto sin mandarla a ningún servidor.
+3. Un programa de 1998 en Fortran que predice mareas. Tarda seis horas en la CPU, y hay una GPU sin usar.
+
+<Pista>Piensa qué hay escrito ya, y en qué ordenador va a funcionar.</Pista>
+
+<Solucion>
+
+1. HIP. Lo primero es pasar `hipify` sin que cambie nada, para ver cuánto traduce solo, y buscar a mano cada 32, cada máscara y cada `asm`. También hay que ver qué bibliotecas usa y si tienen pareja. Las pruebas del simulador tienen que comparar resultados, porque los errores de este capítulo no dan ningún aviso.
+2. WebGPU. La foto no sale del ordenador, y funciona en cualquier marca. Antes hay que mirar qué navegadores la tienen y qué se hace cuando no hay GPU. Si el kernel usa subgrupos, tiene que preguntar su tamaño.
+3. Directivas. Se mide dónde se van las seis horas, se anota ese bucle y se vuelve a medir. Antes hay que comprobar que el compilador de Fortran genera código para esa tarjeta, y tener puesta la variable que obliga a usar la GPU. Si no, el programa puede seguir en la CPU sin que nadie se entere.
+
+</Solucion>
+</Ejercicio>

@@ -1,0 +1,204 @@
+@layer componentes {
+  .mosaico {
+    --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
+    --aire: clamp(1px, calc((var(--alto-de-dibujo, 24rem) - 10rem) / 20), 6px);
+    /* Tres filas de casillas que se tocan con el dedo. La pantalla se queda con lo que sobra. */
+    --renglon: clamp(24px, calc(var(--alto-de-dibujo, 24rem) / 12), 34px);
+    --alto-de-pantalla: clamp(92px, calc(var(--alto-de-dibujo, 24rem) - 3 * var(--renglon) - 6.5rem), 34cqi);
+    display: grid;
+    gap: var(--aire);
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+
+    /* Los colores de la pantalla son los de la máquina, y no cambian de día ni de noche. */
+    --cielo: oklch(66% 0.11 245deg);
+    --nube: oklch(98% 0.01 245deg);
+    --ladrillo: oklch(42% 0.12 38deg);
+    --hierba: oklch(44% 0.11 146deg);
+  }
+
+  .mosaico p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .mosaico svg {
+    display: block;
+    shape-rendering: crispedges;
+    print-color-adjust: exact;
+  }
+
+  .mosaico [data-tesela='cielo'],
+  .mosaico [data-tesela='nube'] {
+    fill: var(--nube);
+  }
+
+  .mosaico [data-tesela='ladrillo'] {
+    fill: var(--ladrillo);
+  }
+
+  .mosaico [data-tesela='hierba'] {
+    fill: var(--hierba);
+  }
+
+  /* — La pantalla y las teselas ————————————————————————————————————————————————————————————————— */
+
+  .mosaico-arriba {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--e2);
+    block-size: var(--alto-de-pantalla);
+  }
+
+  .mosaico-pantalla {
+    display: grid;
+    border: 3px solid var(--tinta);
+    border-radius: 6px;
+    background: var(--cielo);
+    overflow: hidden;
+    print-color-adjust: exact;
+  }
+
+  .mosaico-pantalla > svg {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
+  .mosaico-teselas {
+    display: grid;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, calc(var(--alto-de-pantalla) / 2 - 2px));
+    gap: 4px;
+  }
+
+  .mosaico-tesela {
+    position: relative;
+    display: grid;
+    min-block-size: 0;
+    outline: var(--trazo) solid var(--linea-firme);
+    background: var(--cielo);
+    print-color-adjust: exact;
+  }
+
+  .mosaico-tesela > svg {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
+  .mosaico-tesela > b {
+    position: absolute;
+    inset: auto 0 0 auto;
+    min-inline-size: 1.5em;
+    padding-inline: 0.3em;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    text-align: center;
+  }
+
+  /* — El nivel —————————————————————————————————————————————————————————————————————————————————— */
+
+  .mosaico-nivel {
+    position: relative;
+    block-size: 24px;
+    overflow: hidden;
+    background: var(--cielo);
+    print-color-adjust: exact;
+  }
+
+  .mosaico-nivel > svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .mosaico-nivel > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * 100%);
+    box-sizing: border-box;
+    inline-size: calc(var(--mide) * 100%);
+    border: 3px solid black;
+    box-shadow: inset 0 0 0 1px white;
+    pointer-events: none;
+  }
+
+  /* — La memoria ———————————————————————————————————————————————————————————————————————————————— */
+
+  .mosaico-memoria > p {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6em;
+    line-height: 1.1;
+  }
+
+  .mosaico-memoria > p > span,
+  .mosaico-cuenta > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .mosaico-casillas {
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    grid-auto-rows: var(--renglon);
+    outline: 2px solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .mosaico-casilla {
+    display: grid;
+    place-content: center;
+    border: 0 solid var(--linea);
+    border-width: 0 var(--trazo) var(--trazo) 0;
+    outline-offset: -2px;
+  }
+
+  .mosaico-casilla > svg {
+    block-size: calc(var(--renglon) - 5px);
+    aspect-ratio: 1;
+    fill: var(--tinta);
+  }
+
+  /* Lo que se acaba de escribir. */
+  .mosaico-casilla[data-escrita] {
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* La columna que no se ve. */
+  .mosaico-casilla[data-tapada] {
+    border-inline-start: 3px dashed var(--tinta);
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Las cuentas ——————————————————————————————————————————————————————————————————————————————— */
+
+  .mosaico-cuentas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--e2);
+  }
+
+  .mosaico .mosaico-cuenta {
+    display: grid;
+    align-content: start;
+    min-block-size: 24px;
+    border-block-start: 2px solid var(--tinta);
+  }
+
+  @container (max-width: 17rem) {
+    .mosaico .mosaico-cuenta {
+      line-height: 1;
+    }
+  }
+
+  @container (min-width: 28rem) {
+    .mosaico {
+      --rotulo: clamp(11px, 2.6cqi, var(--cuerpo-rotulo));
+    }
+  }
+
+  .mosaico[data-medio='papel'] {
+    --renglon: 18px;
+  }
+}

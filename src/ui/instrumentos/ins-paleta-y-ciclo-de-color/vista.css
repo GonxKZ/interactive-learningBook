@@ -3,8 +3,10 @@
     --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
     /* Seis líneas de imagen y dos de tabla, que se tocan con el dedo. */
     --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 7rem) / 8), 38px);
+    /* En un teléfono pequeño, cada historia comparte la hoja con su rótulo, y no sobra ni un píxel. */
+    --aire: clamp(1px, calc((var(--alto-de-dibujo, 24rem) - 10rem) / 20), 6px);
     display: grid;
-    gap: 4px;
+    gap: var(--aire);
     font-size: var(--rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
@@ -96,8 +98,8 @@
     flex-wrap: wrap;
     align-items: center;
     column-gap: 0.6em;
-    min-block-size: 26px;
-    padding: 2px var(--e2);
+    min-block-size: 24px;
+    padding: 1px var(--e2);
     border: 2px solid var(--tinta);
     background: var(--papel-elevado);
   }
@@ -126,20 +128,10 @@
     }
   }
 
-  /* Con la letra al doble, los píxeles se quedan con el sitio de la flecha, que se sigue alcanzando con el teclado. */
+  /* Con la letra al doble, la flecha se sale al margen de la hoja, y así los siete píxeles se siguen tocando. */
   @container (max-width: 13rem) {
-    .paleta-imagen {
-      margin-inline-start: 13px;
-    }
-
-    .paleta-lectura {
-      inset-inline-start: -13px;
-      inline-size: 13px;
-      pointer-events: none;
-    }
-
-    .paleta-lectura::before {
-      inset-inline: 1px 4px;
+    .paleta {
+      margin-inline-start: -10px;
     }
   }
 

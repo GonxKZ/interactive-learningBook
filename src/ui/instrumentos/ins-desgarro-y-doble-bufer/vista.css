@@ -3,8 +3,10 @@
     --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
     /* Ocho líneas que se tocan con el dedo. Lo demás se reparte lo que sobra. */
     --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 7.5rem) / 8), 30px);
+    /* En un teléfono pequeño, cada historia comparte la hoja con su rótulo, y no sobra ni un píxel. */
+    --aire: clamp(1px, calc((var(--alto-de-dibujo, 24rem) - 10rem) / 20), 6px);
     display: grid;
-    gap: 3px;
+    gap: var(--aire);
     font-size: var(--rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
@@ -50,12 +52,13 @@
   .haz-hoja {
     position: relative;
     display: grid;
-    grid-template-rows: 1.3em auto;
+    grid-template-rows: 1.1em auto;
     min-inline-size: 0;
   }
 
   .haz-hoja > p {
     overflow: hidden;
+    line-height: 1.1;
     color: var(--tinta-secundaria);
     white-space: nowrap;
   }
@@ -188,6 +191,12 @@
     align-content: start;
     min-block-size: 24px;
     border-block-start: 2px solid var(--tinta);
+  }
+
+  @container (max-width: 17rem) {
+    .haz .haz-cuenta {
+      line-height: 1;
+    }
   }
 
   @container (min-width: 28rem) {

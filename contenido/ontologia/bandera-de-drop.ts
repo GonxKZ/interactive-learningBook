@@ -2,7 +2,7 @@ import { definirTermino } from '#dominio/ontologia/termino.ts';
 
 export default definirTermino({
   id: 'bandera-de-drop',
-  nombre: 'bandera de `drop`',
+  nombre: 'bandera de drop',
   ingles: 'drop flag',
   variantes: ['banderas de `drop`', 'drop flag'],
   necesidad:

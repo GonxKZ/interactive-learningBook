@@ -154,11 +154,6 @@ class Cuenta {
         const base = this.#grupo();
         return Math.log2(this.#potencia()) / Math.log2(base);
       }
-      case '\\min': {
-        this.#pide('(');
-        const uno = this.#entre(',');
-        return Math.min(uno, this.#entre(')'));
-      }
       case '\\ln':
         return Math.log(this.#potencia());
       case 'e':

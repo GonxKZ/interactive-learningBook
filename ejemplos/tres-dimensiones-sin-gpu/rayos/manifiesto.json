@@ -1,0 +1,32 @@
+{
+  "id": "tres-dimensiones-sin-gpu/rayos",
+  "titulo": "Un laberinto dibujado con letras, un rayo por columna",
+  "archivos": [
+    "rayos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ver",
+      "titulo": "Lo que se ve",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror rayos.cpp -o rayos && ./rayos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "64 rayos, 341 casillas"
+        }
+      }
+    },
+    {
+      "id": "sin-corregir",
+      "titulo": "Sin quitar el ojo de pez",
+      "orden": "./rayos sin-corregir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "64 rayos, 341 casillas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

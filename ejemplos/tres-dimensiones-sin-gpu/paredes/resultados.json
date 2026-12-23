@@ -1,0 +1,61 @@
+{
+  "id": "tres-dimensiones-sin-gpu/paredes",
+  "huella": "6acc8ce965b78d60b17dea0db8d19df144a775821f188b22c11883b38e24d04c",
+  "huellas": {
+    "manifiesto": "4c34a7a58af2d8ac526d54c1a91f5237d7c1fb7e77c11978fc455abdceda03d9",
+    "archivos": [
+      {
+        "nombre": "bsp.hpp",
+        "huella": "852e8e51d343053411c750528fdeaa46edfb330181229de6de62c95a88117e4c"
+      },
+      {
+        "nombre": "mapas.hpp",
+        "huella": "e5578bea4f2a7193d15a810402d828fdb88427d78a8ec41bc5af2832ac05c618"
+      },
+      {
+        "nombre": "elegir.cpp",
+        "huella": "17f4673bce615e4947bd4dc966971c1b1e88fe68ff5f4e49371cf74c6e9a0657"
+      },
+      {
+        "nombre": "orden.cpp",
+        "huella": "4a33d350958c0a87d81cba4118ae6d76a8fc40dcad8879a82f181c09861fa04a"
+      },
+      {
+        "nombre": "pintar.cpp",
+        "huella": "ad190c89ddb577e8fff5ec62b0bd3e0fee4dc2700b858c3aaae546e5e364b8a7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:20:07.554Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "A\n  detrás B\n    delante E\n      detrás F\n    detrás C\n      delante E\n        detrás F\n          detrás G\n            detrás H\n      detrás D\ndesde (0, 0): A D (C) E H (G) (F) (B) E (F)\ndesde (16, 5): F (H) (G) (E) C (D) (B) F (E) (A)\n411593 cruces, 0 fuera de orden\n",
+      "errores": ""
+    },
+    {
+      "id": "elegir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror elegir.cpp -o elegir && ./elegir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "64 paredes\n  la primera      84 trozos, 20 cortes, 18 niveles\n  menos cortes    64 trozos, 0 cortes, 14 niveles\n  más equilibrada 85 trozos, 21 cortes, 8 niveles\n  las dos cosas   64 trozos, 0 cortes, 8 niveles\n256 paredes\n  la primera      373 trozos, 117 cortes, 30 niveles\n  menos cortes    270 trozos, 14 cortes, 45 niveles\n  más equilibrada 375 trozos, 119 cortes, 11 niveles\n  las dos cosas   266 trozos, 10 cortes, 11 niveles\n1024 paredes\n  la primera      1613 trozos, 589 cortes, 55 niveles\n  menos cortes    1066 trozos, 42 cortes, 77 niveles\n  más equilibrada 1463 trozos, 439 cortes, 13 niveles\n  las dos cosas   1089 trozos, 65 cortes, 13 niveles\n",
+      "errores": ""
+    },
+    {
+      "id": "pintar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror pintar.cpp -o pintar && ./pintar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3333333333322222222222332222222222222211111111111112222222222222|\n3333333333333332222222332222222222222211111111111112222222222222|\n3333333333333333222222332222222222222211111111111123333333332222|\n3333333333333333222222332222222233333322111111111123333333332222|\n3333344444433333233333443222222233333322111111111124443333332223|\n4444344444444433233333444333322233344433221111122234444433332344|\n5555444555555434344433444333443343344544331111133345444444554344|\n6666565567775556554545655445553455555556553111365555566755554344|\n888988997+++79887888688986688878878778877982148+6689776755554344|\n888988997+++8+9+8+98789+87788878878778877982148+6689776755554344|\n888988997+++8+9+8+98789+87788878878778877982148+6689776755554344|\n7888687768885667576656766556565665567656775111576557776755554344|\n5555454566665445454434555333443454444555442111244455444654554344|\n4444344454444434344433444333332233344433221111133345444433443344|\n4333344444444433233333443222222233333433111111122234444433332233|\n3333333333333333223333443222222233333322111111111123333333332222|\n3333333333333333222222332222222233333322111111111123333333332222|\n3333333333333333222222332222222222222211111111111112233333332222|\n3333333333333222222222332222222222222211111111111112222222222222|\n2223333333222222222222332222222222222211111111111112222222222222|\n\nescrituras por imagen: menos, media y más\npintor     1280 2739 5124\ncon lista  1280 1280 1280\n",
+      "errores": ""
+    }
+  ]
+}

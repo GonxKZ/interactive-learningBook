@@ -1,0 +1,66 @@
+{
+  "id": "unsafe-rust/sin-escribir",
+  "huella": "51601b272bd701d7ad9ee1c33c8e195e5651360a86a62e3cb4d7f7c5e1617b13",
+  "huellas": {
+    "manifiesto": "08633b9b65be1864ee4d8b79bd703ca3ae0b550e6848df092f905af631e47803",
+    "archivos": [
+      {
+        "nombre": "nada.rs",
+        "huella": "b18ea3b03f8c2d2561aa942b05d226440b33fb33d8068b1ad634c3422482f38f"
+      },
+      {
+        "nombre": "asigna.rs",
+        "huella": "2dabfbe75956fdb224ff3e11256ca912db98e830e8e87625aeac364224286c9a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:44.231Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "depurando",
+      "orden": "rustc --edition 2024 -Ainvalid_value nada.rs -o n && ./n",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "rustc --edition 2024 -O -Ainvalid_value nada.rs -o n && ./n",
+      "codigoDeSalida": null,
+      "senal": "SIGILL",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "miri",
+      "orden": "miri -Ainvalid_value nada.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: constructing invalid value of type u8: encountered uninitialized memory, but expected an integer\n --> nada.rs:8:26\n  |\n8 |     let x: u8 = unsafe { MaybeUninit::uninit().assume_init() };\n  |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Undefined Behavior occurred here\n  |\n  = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior\n  = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "asigna",
+      "orden": "rustc --edition 2024 -O asigna.rs -o a && ./a",
+      "codigoDeSalida": null,
+      "senal": "SIGILL",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "asigna-miri",
+      "orden": "miri asigna.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: reading memory at alloc217[0x8..0x10], but memory is uninitialized at [0x8..0x10], and this operation requires initialized memory\n--> /rust/lib/rustlib/src/rust/library/alloc/src/raw_vec/mod.rs:635:8\n |\n = note: Undefined Behavior occurred here\n |\n = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior\n = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information\n = note: stack backtrace:\n         0: alloc::raw_vec::RawVecInner::non_null::<u8>\n             at /rust/lib/rustlib/src/rust/library/alloc/src/raw_vec/mod.rs:635:9: 635:17\n         1: alloc::raw_vec::RawVecInner::ptr::<u8>\n             at /rust/lib/rustlib/src/rust/library/alloc/src/raw_vec/mod.rs:630:9: 630:29\n         2: alloc::raw_vec::RawVec::<u8>::ptr\n             at /rust/lib/rustlib/src/rust/library/alloc/src/raw_vec/mod.rs:313:9: 313:25\n         3: std::vec::Vec::<u8>::as_mut_ptr\n             at /rust/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:1981:9: 1981:23\n         4: <std::vec::Vec<u8> as std::ops::Drop>::drop\n             at /rust/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:4524:13: 4524:30\n         5: std::ptr::drop_glue::<std::vec::Vec<u8>> - shim(Some(std::vec::Vec<u8>))\n             at /rust/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:853:1: 855:25\n         6: std::ptr::drop_glue::<std::string::String> - shim(Some(std::string::String))\n             at /rust/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:853:1: 855:25\n         7: main\n             at asigna.rs:6:14: 6:16\n\nUninitialized memory occurred at alloc217[0x8..0x10], in this allocation:\nalloc217 (stack variable, size: 24, align: 8) {\n    0x00 │ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ │ ░░░░░░░░░░░░░░░░\n    0x10 │ __ __ __ __ __ __ __ __                         │ ░░░░░░░░\n}\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    }
+  ]
+}

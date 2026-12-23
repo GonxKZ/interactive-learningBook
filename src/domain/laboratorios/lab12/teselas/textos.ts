@@ -112,10 +112,10 @@ const resta = (despues: readonly number[], antes: readonly number[]): readonly n
 const deCadaMatriz = (porMatriz: readonly number[]): string =>
   enLista(porMatriz.flatMap((uno, n) => (uno === 0 ? [] : [`${entero(uno)} de ${MATRICES[n] ?? ''}`])));
 
-function losQueVuelven(sucios: number, salen: number): string {
+function losQueVuelven(sucios: number, salen: number, adonde: string): string {
   if (sucios === 0) return 'No han cambiado, así que no hay que devolver nada';
-  if (sucios === salen) return 'Han cambiado todos y vuelven al estante';
-  return contar(sucios, 'ha cambiado y vuelve al estante', 'han cambiado y vuelven al estante');
+  if (sucios === salen) return `Han cambiado todos y vuelven ${adonde}`;
+  return contar(sucios, `ha cambiado y vuelve ${adonde}`, `han cambiado y vuelven ${adonde}`);
 }
 
 function unaVuelta(programa: Programa, antes: Trabajo, despues: Trabajo): string {
@@ -135,15 +135,16 @@ function unaVuelta(programa: Programa, antes: Trabajo, despues: Trabajo): string
     salen.length === 1
       ? 'que es el que lleva más tiempo sin usarse'
       : 'que son los que llevan más tiempo sin usarse';
+  const adonde = despues.mesas.length > 1 ? 'a la mesa grande' : 'al estante';
   const [sale, vuelve] =
     salen.length === 1
       ? [
           'sale',
           sucios.length === 0
             ? 'No ha cambiado, así que no hay que devolverlo'
-            : 'Ha cambiado y vuelve al estante',
+            : `Ha cambiado y vuelve ${adonde}`,
         ]
-      : ['salen', losQueVuelven(sucios.length, salen.length)];
+      : ['salen', losQueVuelven(sucios.length, salen.length, adonde)];
   return `${cuenta}. ${trae} Para hacerle sitio ${sale} ${cuales}, ${motivo}. ${vuelve}.`;
 }
 
@@ -220,9 +221,10 @@ function loQueCambia(cambio: Cambio, antes: Montaje, despues: Montaje): string {
     case 'sitio':
       return `En la mesa caben ahora ${entero(cambio.a)} números, y antes cabían ${entero(antes.sitios[0] ?? 0)}.`;
     case 'sitio-grande':
-      return cambio.a === 0
-        ? 'Ahora hay una sola mesa.'
-        : `Entre la mesa y el estante hay ahora otra mesa, donde caben ${entero(cambio.a)} números.`;
+      if (cambio.a === 0) return 'Ahora hay una sola mesa.';
+      return antes.sitios[1] === undefined
+        ? `Entre la mesa y el estante hay ahora otra mesa, donde caben ${entero(cambio.a)} números.`
+        : `En la mesa grande caben ahora ${entero(cambio.a)} números, y antes cabían ${entero(antes.sitios[1])}.`;
   }
 }
 
@@ -235,13 +237,30 @@ const NEGATIVAS: Readonly<Record<Extract<SucesoDeTeselas, { tipo: 'no-procede' }
   acabado: 'El programa ya ha acabado. Cambia algo para empezar otra vez.',
 };
 
-/** Las matrices que han hecho algún viaje entre dos momentos. */
-const lasQueViajan = (antes: Trabajo, despues: Trabajo): readonly string[] =>
+/** Las matrices que han hecho algún viaje a una mesa, o desde ella, entre dos momentos. */
+const lasQueViajan = (antes: Trabajo, despues: Trabajo, mesa: number): readonly Matriz[] =>
   MATRICES.filter((_, n) =>
-    despues.mesas.some(({ viajes }, m) =>
-      (['traidos', 'devueltos'] as const).some((que) => viajes[que][n] !== antes.mesas[m]?.viajes[que][n]),
+    (['traidos', 'devueltos'] as const).some(
+      (que) => despues.mesas[mesa]?.viajes[que][n] !== antes.mesas[mesa]?.viajes[que][n],
     ),
-  ).map(idDeMatriz);
+  );
+
+/**
+ * Dónde se ve lo que ha viajado. Las matrices están en el estante, así que en ellas solo se nota lo que sale de allí o
+ * vuelve. Con dos mesas, lo que va de una a otra se ve en la pequeña.
+ */
+function dondeSeVe(antes: Trabajo, despues: Trabajo): readonly string[] {
+  const ultima = despues.mesas.length - 1;
+  const entreMesas = ultima > 0 && lasQueViajan(antes, despues, 0).length > 0;
+  return [...(entreMesas ? ['mesa'] : []), ...lasQueViajan(antes, despues, ultima).map(idDeMatriz)];
+}
+
+/** La pieza donde se ve un cambio. Quitar la mesa grande se ve en la otra, que se queda sola. */
+function dondeCambia({ mando, a }: Cambio): string {
+  if (mando === 'sitio') return 'mesa';
+  if (mando === 'sitio-grande') return a === 0 ? 'mesa' : 'mesa-grande';
+  return 'programa';
+}
 
 export function narrar(suceso: SucesoDeTeselas): Narracion {
   switch (suceso.tipo) {
@@ -252,7 +271,7 @@ export function narrar(suceso: SucesoDeTeselas): Narracion {
           despues.hechas - antes.hechas === 1
             ? unaVuelta(programa, antes, despues)
             : muchasVueltas(antes, despues, programa),
-        piezas: ['programa', ...lasQueViajan(antes, despues)],
+        piezas: ['programa', ...dondeSeVe(antes, despues)],
       };
     }
     case 'acaba':
@@ -262,10 +281,9 @@ export function narrar(suceso: SucesoDeTeselas): Narracion {
       };
     case 'cambia': {
       const { cambio, antes, despues } = suceso;
-      const deLaMesa = cambio.mando === 'sitio' || cambio.mando === 'sitio-grande';
       return {
         texto: `${loQueCambia(cambio, antes, despues)} La mesa se vacía y se empieza otra vez.`,
-        piezas: [deLaMesa ? 'mesa' : 'programa'],
+        piezas: [dondeCambia(cambio)],
       };
     }
     case 'no-procede':

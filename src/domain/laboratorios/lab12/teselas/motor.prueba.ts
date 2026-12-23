@@ -1,10 +1,20 @@
 /** Lo que se puede hacer en la mesa de las teselas y lo que no puede pasar nunca. */
 import { describe, expect, it } from 'vitest';
+import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import { HASTA_EL_FINAL, atender, avanzar, cambiar, hacer, motor, multiplicar } from './_pruebas/historia.ts';
-import { claveDe, conElCambio, vale } from './montaje.ts';
+import {
+  LADOS_DE_TESELA,
+  POSICIONES,
+  SITIOS,
+  SITIOS_GRANDES,
+  claveDe,
+  conElCambio,
+  vale,
+} from './montaje.ts';
 import type { AccionDeTeselas, Cambio } from './montaje.ts';
 import { estaAcabado } from './motor.ts';
 import type { EstadoDeTeselas } from './motor.ts';
+import { ORDENES } from './programa.ts';
 import type { Producto } from './programa.ts';
 
 describe('avanzar', () => {
@@ -173,6 +183,54 @@ describe('el guion', () => {
       HASTA_EL_FINAL,
     );
     expect(motor.siguiente(estado)).toBeNull();
+  });
+});
+
+describe('lo que se señala al contar algo', () => {
+  const MANDOS: readonly Cambio[] = [
+    ...ORDENES.map((a) => ({ mando: 'orden' as const, a })),
+    ...(['guardada', 'sin-guardar'] as const).map((a) => ({ mando: 'manera' as const, a })),
+    ...LADOS_DE_TESELA.flatMap((a) => [
+      { mando: 'tesela' as const, a },
+      { mando: 'grande' as const, a },
+    ]),
+    { mando: 'grande', a: 0 },
+    ...POSICIONES.map((a) => ({ mando: 'posiciones' as const, a })),
+    ...SITIOS.map((a) => ({ mando: 'sitio' as const, a })),
+    ...SITIOS_GRANDES.map((a) => ({ mando: 'sitio-grande' as const, a })),
+  ];
+  /** Lo que se señala al hacer algo y se queda como estaba. */
+  const sinCambiar = (estado: EstadoDeTeselas, accion: AccionDeTeselas): readonly string[] => {
+    const { estado: despues, sucesos } = motor.reducir(estado, accion);
+    return sucesos
+      .flatMap((suceso) => motor.narrar(suceso).piezas ?? [])
+      .filter((id) => !haCambiado(motor.examinar(estado, id), motor.examinar(despues, id)))
+      .map((id) => `${motor.describir(accion, estado)}: ${id}`);
+  };
+  const DESDE = [
+    multiplicar({ tesela: 3 }),
+    multiplicar({ tesela: 1, grande: 3, orden: 'jki' }, { sitios: [25, 300] }),
+    atender({ tesela: 2 }),
+    atender({ manera: 'sin-guardar' }, { sitios: [25, 300] }),
+  ];
+
+  it('cambia siempre, se mueva el mando que se mueva, con las mesas vacías o a medias', () => {
+    for (const desde of DESDE) {
+      for (const estado of [desde, hacer(desde, avanzar(1), avanzar(5)).estado]) {
+        expect(MANDOS.flatMap((cambio) => sinCambiar(estado, cambiar(cambio)))).toEqual([]);
+      }
+    }
+  });
+
+  it('cambia siempre, se avance lo que se avance', () => {
+    for (const desde of DESDE) {
+      let estado = desde;
+      while (!estaAcabado(estado)) {
+        const aqui = estado;
+        expect([0, 1, 2, 3, 4, 5].flatMap((bucle) => sinCambiar(aqui, avanzar(bucle)))).toEqual([]);
+        ({ estado } = motor.reducir(aqui, avanzar(aqui.trabajo.hechas % 7 === 0 ? 1 : 5)));
+      }
+    }
   });
 });
 

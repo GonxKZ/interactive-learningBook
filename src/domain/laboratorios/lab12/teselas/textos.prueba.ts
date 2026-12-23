@@ -123,14 +123,40 @@ describe('lo que se cuenta', () => {
       'Son 216 cuentas. Se traen 72 de A, 36 de B y 72 de C. Vuelven 72 de C. [programa, matriz-a, matriz-b, matriz-c]',
       'El programa ha acabado. Del estante han salido 180 números y han vuelto 72: 252 viajes. Con 36 sitios, en ningún orden se puede hacer trayendo menos de 108, y este ha traído 1,7 veces esos. Son casi los mismos viajes que antes. [grafico]',
       '· Pon detrás una mesa donde quepan 300 números',
-      'Entre la mesa y el estante hay ahora otra mesa, donde caben 300 números. La mesa se vacía y se empieza otra vez. [mesa]',
+      'Entre la mesa y el estante hay ahora otra mesa, donde caben 300 números. La mesa se vacía y se empieza otra vez. [mesa-grande]',
       '· Sigue hasta que el bucle `it` acabe una vuelta',
-      'Son 27 cuentas. A la mesa pequeña: se traen 9 de A, 9 de B y 9 de C. A la grande, desde el estante: se traen 9 de A, 9 de B y 9 de C. [programa, matriz-a, matriz-b, matriz-c]',
+      'Son 27 cuentas. A la mesa pequeña: se traen 9 de A, 9 de B y 9 de C. A la grande, desde el estante: se traen 9 de A, 9 de B y 9 de C. [programa, mesa, matriz-a, matriz-b, matriz-c]',
       '· Haz lo que falta del programa',
-      'Son 189 cuentas. A la mesa pequeña: se traen 63 de A, 27 de B y 63 de C. Vuelven 72 de C. A la grande, desde el estante: se traen 27 de A, 27 de B y 27 de C. Vuelven 36 de C. [programa, matriz-a, matriz-b, matriz-c]',
+      'Son 189 cuentas. A la mesa pequeña: se traen 63 de A, 27 de B y 63 de C. Vuelven 72 de C. A la grande, desde el estante: se traen 27 de A, 27 de B y 27 de C. Vuelven 36 de C. [programa, mesa, matriz-a, matriz-b, matriz-c]',
       'El programa ha acabado. Del estante han salido 108 números y han vuelto 36: 144 viajes. Con 336 sitios, en ningún orden se puede hacer trayendo menos de 108, y este ha traído justo esos. Son 1,8 veces menos viajes que antes. [grafico]',
       '· Quita la mesa grande',
       'Ahora hay una sola mesa. La mesa se vacía y se empieza otra vez. [mesa]',
+    ]);
+  });
+
+  it('con la mesa grande ya puesta, cambiarla por otra señala a la grande y no a la pequeña', () => {
+    // Lo encontró la CI con la semilla 1159642799: la pequeña estaba vacía, y con otra detrás sigue igual.
+    const { relato } = hacer(
+      multiplicar({ tesela: 3 }, { sitios: [25, 450] }),
+      cambiar({ mando: 'sitio-grande', a: 600 }),
+    );
+    expect(relato).toEqual([
+      '· Pon detrás una mesa donde quepan 600 números',
+      'En la mesa grande caben ahora 600 números, y antes cabían 450. La mesa se vacía y se empieza otra vez. [mesa-grande]',
+    ]);
+  });
+
+  it('con dos mesas, una matriz de la que no sale nada del estante no se señala', () => {
+    const { relato } = hacer(
+      multiplicar({ tesela: 3 }, { sitios: [25, 300] }),
+      avanzar(0),
+      avanzar(3),
+      avanzar(5),
+    );
+    expect(relato.filter((linea) => !linea.startsWith('·'))).toEqual([
+      'Son 108 cuentas. A la mesa pequeña: se traen 36 de A, 36 de B y 18 de C. Vuelven 9 de C. A la grande, desde el estante: se traen 18 de A, 36 de B y 18 de C. [programa, mesa, matriz-a, matriz-b, matriz-c]',
+      'Son 9 cuentas. A la mesa pequeña: se traen 3 de A, 3 de B y 9 de C. Vuelven 4 de C. A la grande, desde el estante: se traen 3 de A y 9 de C. [programa, mesa, matriz-a, matriz-c]',
+      '`C[3][0] += A[3][1] * B[1][0]`. Hay que traer 1 de A y 1 de B. Para hacerle sitio salen `C[1][4]` y `A[1][5]`, que son los que llevan más tiempo sin usarse. 1 ha cambiado y vuelve a la mesa grande. [programa, mesa, matriz-a]',
     ]);
   });
 

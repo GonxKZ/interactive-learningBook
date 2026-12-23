@@ -108,7 +108,7 @@ const piezas: readonly Pieza[] = [
     nombre: 'Quien junta peticiones',
     ingles: 'collapsed forwarding',
     categoria: 'implementacion',
-    queEs: 'Está detrás de la caché. Si mil peticiones buscan a la vez la misma foto, hace una lectura.',
+    queEs: 'Está detrás de la caché. Si cien peticiones buscan a la vez la misma foto, hace una lectura.',
     porQue: 'La foto que más se pide es justo la que más daño hace cuando no está en la caché.',
     termino: 'reenvio-agrupado',
     cita: { recurso: AOSA, lugar: '«Proxies»' },

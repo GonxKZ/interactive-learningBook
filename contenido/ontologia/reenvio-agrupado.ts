@@ -5,7 +5,7 @@ export default definirTermino({
   nombre: 'reenvío agrupado',
   ingles: 'collapsed forwarding',
   variantes: ['agrupar peticiones'],
-  necesidad: 'Una foto muy pedida sale de la caché, y mil peticiones van a la vez a buscarla al disco.',
+  necesidad: 'Una foto muy pedida sale de la caché, y cien peticiones van a la vez a buscarla al disco.',
   definicion:
     'Juntar las peticiones iguales que llegan mientras se está atendiendo la primera, hacer una sola lectura y contestar a todas con ella.',
   frontera:

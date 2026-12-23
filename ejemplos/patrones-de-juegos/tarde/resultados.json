@@ -1,0 +1,61 @@
+{
+  "id": "patrones-de-juegos/tarde",
+  "huella": "513a0c1019404d7eee8430199c2154043a261d7b2a55708fa8c7b944b192b7e3",
+  "huellas": {
+    "manifiesto": "423878ac978110b3b6edc4182b28fe34196713470f0463a6425696431f724a64",
+    "archivos": [
+      {
+        "nombre": "tarde.cpp",
+        "huella": "8829684c8187172801af2a234c66eefbc4f6ba6c60d9765d06ec42a961f25143"
+      },
+      {
+        "nombre": "puntero.cpp",
+        "huella": "599bcc7a55dcc605c1bb06e0a309dcd813c4b63e9932853d4e643bbc770ca999"
+      },
+      {
+        "nombre": "vuelta.cpp",
+        "huella": "d87c63ec9c603b04871ec34526e6e2cd7f6f1b84d374401c7a99533b115a7ed5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:46:53.210Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tarde",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror tarde.cpp -o tarde && ./tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "solo quién: 10 puntos\ncon el nivel dentro: 70 puntos\ncon el turno: ya no es él\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -g -fsanitize=address puntero.cpp -o puntero && ./puntero",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in std::basic_format_arg<std::basic_format_context<std::__format::_Sink_iter<char>, char> >::basic_format_arg<int const>(int const&) /usr/include/c++/15/format:3984\n    #1 ‹B-0x1079› in std::__format::_Arg_value<std::basic_format_context<std::__format::_Sink_iter<char>, char> > std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>::_S_make_elt<int const>(int const&) /usr/include/c++/15/format:4279\n    #2 ‹B-0x471c› in std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>::_Arg_store<int const>(int const&) /usr/include/c++/15/format:4290\n    #3 ‹B-0x471c› in auto std::make_format_args<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int const>(int const&) /usr/include/c++/15/format:4340\n    #4 ‹B-0x471c› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > std::format<int const&>(std::basic_format_string<char, std::type_identity<int const&>::type>, int const&) /usr/include/c++/15/format:4893\n    #5 ‹B-0x88db› in void std::println<int const&>(_IO_FILE*, std::basic_format_string<char, std::type_identity<int const&>::type>, int const&) /usr/include/c++/15/print:125\n    #6 ‹D› in void std::println<int const&>(std::basic_format_string<char, std::type_identity<int const&>::type>, int const&) /usr/include/c++/15/print:131\n    #7 ‹D-0x9c36› in main puntero.cpp:19\n    #8 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #9 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #10 ‹D-0xa003› in _start (puntero+0x6a44) (BuildId: 3bb9b900647088b53e09fb59f8593a2a8f566546)\n\n‹A› is located 0 bytes inside of 4-byte region [‹A›,‹A+0x4›)\nfreed by thread T0 here:\n    #0 ‹F› in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:190\n    #1 ‹D+0x7696› in std::default_delete<Dron>::operator()(Dron*) const /usr/include/c++/15/bits/unique_ptr.h:92\n    #2 ‹D+0x7852› in std::__uniq_ptr_impl<Dron, std::default_delete<Dron> >::reset(Dron*) /usr/include/c++/15/bits/unique_ptr.h:204\n    #3 ‹D-0x2e9› in std::unique_ptr<Dron, std::default_delete<Dron> >::reset(Dron*) /usr/include/c++/15/bits/unique_ptr.h:511\n    #4 ‹D-0x9d0c› in main puntero.cpp:18\n    #5 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #6 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #7 ‹D-0xa003› in _start (puntero+0x6a44) (BuildId: 3bb9b900647088b53e09fb59f8593a2a8f566546)\n\npreviously allocated by thread T0 here:\n    #0 ‹F-0x1160› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹D-0x6c35› in std::__detail::_MakeUniq<Dron>::__single_object std::make_unique<Dron, int>(int&&) /usr/include/c++/15/bits/unique_ptr.h:1084\n    #2 ‹D-0x9dac› in main puntero.cpp:16\n    #3 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #4 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #5 ‹D-0xa003› in _start (puntero+0x6a44) (BuildId: 3bb9b900647088b53e09fb59f8593a2a8f566546)\n\nSUMMARY: AddressSanitizer: heap-use-after-free puntero.cpp:19 in main\nShadow bytes around the buggy address:\n  ‹A-0x290›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x210›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x190›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x110›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x90›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x10›: fa fa[fd]fa fa fa 00 fa fa fa fa fa fa fa fa fa\n  ‹A+0x70›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0xf0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x170›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x1f0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x270›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "acto",
+      "orden": "g++ -std=c++23 vuelta.cpp -o vuelta && ./vuelta en-el-acto",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "vuelta",
+      "orden": "g++ -std=c++23 vuelta.cpp -o vuelta && ./vuelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "eventos atendidos en cada fotograma, con un tope de 1000\nlo nuevo, en este fotograma:   1000     0     0     0\nlo nuevo, en el siguiente:        2     2     2     2\n",
+      "errores": ""
+    }
+  ]
+}

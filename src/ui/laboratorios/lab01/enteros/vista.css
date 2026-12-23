@@ -20,8 +20,24 @@
     gap: 6px var(--e1);
     font: 0.8125rem / 1.35 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
-    /* Impreso, lo que va en tinta sigue en tinta aunque el navegador quite los fondos. */
-    print-color-adjust: exact;
+
+    /* Lo que va entintado, y su letra en el color del papel. */
+    --relleno-vivo: var(--acento);
+    --en-el-vivo: var(--sobre-acento);
+    --relleno: var(--tinta);
+    --en-el-relleno: var(--papel-elevado);
+    --canto: var(--trazo);
+  }
+
+  /* Al imprimir, y con el contraste alto del sistema, no hay fondos: el canto grueso y la tinta hacen de relleno. */
+  @media print, (forced-colors: active) {
+    .enteros {
+      --relleno-vivo: none;
+      --en-el-vivo: var(--tinta);
+      --relleno: none;
+      --en-el-relleno: var(--tinta);
+      --canto: 0.15rem;
+    }
   }
 
   /* — La rueda ——————————————————————————————————————————————————————— */
@@ -239,14 +255,14 @@
 
   /* Levantada: entintada, torcida y con un 1. */
   .enteros__bandera[data-valor-de='1'] {
-    border-color: var(--tinta);
-    background: var(--tinta);
-    color: var(--papel-elevado);
+    border: var(--canto) solid var(--tinta);
+    background: var(--relleno);
+    color: var(--en-el-relleno);
     rotate: 6deg;
   }
 
   .enteros__bandera[data-valor-de='1'] > b:not([data-en-camino]) {
-    color: var(--papel-elevado);
+    color: var(--en-el-relleno);
   }
 
   .enteros__bandera[data-valor-de='indefinida'] {
@@ -530,12 +546,12 @@
   }
 
   .enteros__suelto[data-bit='1'] {
-    border-color: var(--acento);
-    background: var(--acento);
+    border: var(--canto) solid var(--acento);
+    background: var(--relleno-vivo);
   }
 
   .enteros__suelto[data-bit='1'] > b {
-    color: var(--sobre-acento);
+    color: var(--en-el-vivo);
   }
 
   .enteros__suelto[data-bit='vacio'] {

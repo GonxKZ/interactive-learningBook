@@ -14,6 +14,9 @@ import {
   recorridoDe,
 } from './geometria.ts';
 
+/** De vuelta: con 32 y 64 bits, los giros no caben exactos en un `number`. En la rueda más grande no llega a un píxel. */
+const CASI_NADA = 1e-6;
+
 describe('la aguja', () => {
   it('en 127 + 1 avanza una marca y ya no se mueve más', () => {
     const recorridos = historia({ a: 127n, b: 1n }).map(({ estado }) => giroDe(estado));
@@ -56,11 +59,11 @@ describe('la aguja', () => {
         const { desde, hasta } = recorridoDe(anterior, estado);
         const { anchura, marca } = ruedaDe(estado);
         const enLaRueda = hasta - Math.floor(hasta);
-        expect(Math.abs(enLaRueda - Number(marca) / 2 ** anchura) % 1).toBeLessThan(1e-9);
+        expect(Math.abs(enLaRueda - Number(marca) / 2 ** anchura) % 1).toBeLessThan(CASI_NADA);
         expect(Math.abs(hasta - desde)).toBeLessThan(3);
         if (anterior !== null) {
           const salida = desde - giroDe(anterior);
-          expect(Math.abs(salida - Math.round(salida))).toBeLessThan(1e-9);
+          expect(Math.abs(salida - Math.round(salida))).toBeLessThan(CASI_NADA);
         }
         anterior = estado;
       }

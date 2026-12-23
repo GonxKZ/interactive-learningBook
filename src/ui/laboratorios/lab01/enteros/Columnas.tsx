@@ -27,6 +27,11 @@ const OCTETOS_A_LA_VEZ = 5;
 const posicionesDe = (anchura: number): readonly number[] =>
   Array.from({ length: anchura }, (_, lugar) => anchura - 1 - lugar);
 
+/** Cuándo se da la vuelta cada casilla al complementar, de 0 a 1. */
+const conTurno = (turno: number): CSSProperties & Readonly<Record<'--turno', number>> => ({
+  '--turno': turno,
+});
+
 const enColumna = (columna: number): CSSProperties & Readonly<Record<`--${string}`, number>> => {
   const { casillas, cuartetos, bytes } = huecosHasta(columna);
   return { '--casillas': casillas, '--cuartetos': cuartetos, '--bytes': bytes };
@@ -107,7 +112,7 @@ function Juntos({
                     key={lugar}
                     className="enteros__casilla"
                     data-bit={suyo}
-                    style={delReves ? { '--turno': posicion / anchura } : undefined}
+                    style={delReves ? conTurno(posicion / anchura) : undefined}
                   >
                     {delReves && (
                       <b className="enteros__dorso" data-bit={1 - suyo} aria-hidden="true">

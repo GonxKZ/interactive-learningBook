@@ -16,10 +16,10 @@ const texto = `while (!cola.empty()) {
 
 const diseccion: Diseccion = {
   id: 'dis-buscar-con-una-pista',
-  titulo: 'Dijkstra y A* en doce líneas',
+  titulo: 'Dijkstra y A\\* en doce líneas',
   pregunta: '¿Dónde está la diferencia entre los dos programas del principio?',
   gramatica: 'cpp',
-  texto: texto,
+  texto,
   seLee:
     'Mientras quede algo en la cola, saca la esquina con la suma más pequeña. Si no estaba cerrada la cierra, y mira si por ella se llega antes a las de al lado.',
   fuentes: [
@@ -125,7 +125,7 @@ const diseccion: Diseccion = {
       nombre: 'La siguiente',
       categoria: 'ilustracion',
       queEs: 'La esquina con el número más pequeño.',
-      porQue: 'En Dijkstra ese número es lo que se ha tardado en llegar. En A*, eso más lo que falta.',
+      porQue: 'En Dijkstra ese número es lo que se ha tardado en llegar. En A\\*, eso más lo que falta.',
       termino: 'cola-de-prioridad',
     },
     {

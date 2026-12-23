@@ -20,6 +20,21 @@
         "segundos": 180,
         "memoriaMiB": 2048
       }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Dos acumuladores y cada vez más parejas",
+      "orden": "./producto tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "2048 parejas +3\\d\\d ciclos .* \\d+ por mitades"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
     }
   ],
   "determinista": false,
@@ -32,7 +47,7 @@
     "amenazas": [
       "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
       "Había otros programas en marcha. Se repite doscientas veces y se apunta la más corta, a la que se le resta lo que cuesta medir una función vacía.",
-      "Los dos arrays ocupan 16 KiB, la mitad de la caché de primer nivel."
+      "Con 2048 parejas los dos arrays ocupan 16 KiB, la mitad de la caché de primer nivel, y con 3072, 24 KiB."
     ]
   }
 }

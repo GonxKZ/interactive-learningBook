@@ -1,12 +1,12 @@
 {
   "id": "simd/producto",
-  "huella": "9e74d6d0e8fff521ce5bf6e3b1aeb4dc73470165b2badb2b2979dfdc81847ecb",
+  "huella": "a25cce842e9165fb721883df1192e92b911f7bfac087f836a771586eba8f1e8f",
   "huellas": {
-    "manifiesto": "c187d13b17fc85c1e0bb1d47cc4bc1230ddca2afec147e65560cb09415e6eddf",
+    "manifiesto": "a2341e75641967f7c768106b4546973d5fd7e10722ecbd5298c3c2ec96e08624",
     "archivos": [
       {
         "nombre": "producto.cpp",
-        "huella": "96f2290deee55fa416d85f41eddb0365674597b140d47d896d8fcc6c20cc4bc2"
+        "huella": "58e6c88e79580b847b9e1692b806c06f9cf428accb9a1741337d0f43a3a0eb1a"
       },
       {
         "nombre": "medir.hpp",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:36:53.634Z",
+  "ejecutado": "2026-12-23T14:04:09.169Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -25,7 +25,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 39.35
+    "carga": 56.57
   },
   "pasos": [
     {
@@ -33,7 +33,15 @@
       "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 producto.cpp -o producto && ./producto",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "de una en una   4.016 ciclos por pareja   515.309\nun acumulador   0.288 ciclos por pareja   515.309\ndos             0.187 ciclos por pareja   515.309\ncuatro          0.182 ciclos por pareja   515.309\nocho            0.211 ciclos por pareja   515.309\n",
+      "salida": "de una en una   4.003 ciclos por pareja   520.116\nun acumulador   0.267 ciclos por pareja   520.116\ndos             0.160 ciclos por pareja   520.116\ncuatro          0.151 ciclos por pareja   520.116\nocho            0.157 ciclos por pareja   520.116\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "./producto tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 512 parejas   130 ciclos juntando de uno en uno   101 por mitades\n1024 parejas   203 ciclos juntando de uno en uno   171 por mitades\n2048 parejas   337 ciclos juntando de uno en uno   307 por mitades\n3072 parejas   477 ciclos juntando de uno en uno   438 por mitades\n",
       "errores": ""
     }
   ]

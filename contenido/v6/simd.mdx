@@ -45,7 +45,7 @@ Las sumas van de un registro a otro, carril con carril. Lo que cuesta es mezclar
 
 <Desarrolla tema="de-sse-a-avx-512" />
 
-Intel puso los primeros registros de 128 bits en el Pentium III, para sumar cuatro `float` a la vez, y llamó SSE a las instrucciones que los usan. Con el Pentium 4 llegó SSE2, que añadió los `double` y los enteros <F id="intel-2026-sdm-vol1" en="§2.2.7, pág. 50" />. Los procesadores de 64 bits de la familia x86 tienen SSE2 desde el primero, porque está en lo mínimo que pide su ABI <F id="system-v-2025-amd64-psabi" en="§3.1.1, tabla 3.1, pág. 15" />. Por eso GCC usa vectores de cuatro `float` sin que nadie le diga nada del procesador.
+Intel puso los primeros registros de 128 bits en el Pentium III, para sumar cuatro `float` a la vez, y llamó SSE a las instrucciones que los usan. Con el Pentium 4 llegó SSE2, que añadió los `double` y los enteros <F id="intel-2026-sdm-vol1" en="§2.2.7, pág. 50" />. Los procesadores de 64 bits de la familia x86 tienen SSE2 desde el primero, y por eso su ABI lo cuenta entre lo mínimo que un programa puede dar por hecho <F id="system-v-2025-amd64-psabi" en="§3.1.1, tabla 3.1, pág. 15" />. GCC usa vectores de cuatro `float` sin que nadie le diga nada del procesador.
 
 Desde entonces se han ensanchado dos veces.
 
@@ -87,14 +87,14 @@ En <C id="fuera-de-orden" /> bajamos esos tres ciclos de otra manera, llevando v
   <Opcion>Un cincuenta por ciento más deprisa</Opcion>
   <Respuesta>
 
-Zen 4 puede empezar en cada ciclo dos sumas de 256 bits, o una de 512 <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 139" />. De las dos maneras son dieciséis `float` por ciclo. Con ocho acumuladores ya no se espera a ninguna suma, y las unidades van casi llenas en los dos casos.
+<Salida ejemplo="simd/acumuladores" paso="tabla" />
+
+En las primeras columnas lo que frena es esperar a la suma anterior, y tanto los carriles como los acumuladores ayudan en proporción. Con ocho acumuladores ya casi no se espera, y manda otra cosa. Zen 4 puede empezar en cada ciclo dos sumas de 256 bits, o una de 512 <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 139" />. De las dos maneras son dieciséis `float` por ciclo, 0,06 ciclos por número. No se llega del todo porque al final hay que juntar los acumuladores.
 
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="simd/acumuladores" paso="tabla" />
-
-En las primeras columnas lo que frena es esperar a la suma anterior, y tanto los carriles como los acumuladores ayudan en proporción. En las últimas ya no quedan unidades de suma libres. Dieciséis números por ciclo serían 0,06 ciclos por número, y no se llega porque al final hay que juntar los acumuladores. Los dos remedios sirven para lo mismo, así que conviene saber cuál de las dos cosas falta antes de escribir nada.
+Ensanchar el vector y llevar más acumuladores son dos remedios para la misma espera. Antes de escribir nada conviene saber si es ella la que frena.
 
 Aquí contamos ciclos, y hay algo que no se ve. Algunos procesadores bajan la frecuencia cuando ejecutan muchas instrucciones de las anchas, porque gastan más, y entonces el tiempo no mejora tanto como los ciclos <F id="slotin-2022-alg13-simd_overview" en="nota 1" />.
 
@@ -119,15 +119,17 @@ Solo el de `suma_enteros`.
 
 Para llevar varias vueltas a la vez tiene que estar seguro de tres cosas.
 
-1. Cuántas vueltas va a dar. No hace falta que el número esté en el programa. Basta con que se pueda calcular antes de entrar, como `n`. En `hasta_el_cero` no se puede. Para leer cuatro números de golpe habría que saber que el cero no está en el primero, porque detrás de él puede acabarse el array. En `suma_lista` es peor, porque hasta que no se lee un nodo no se sabe dónde está el siguiente.
-2. Que ninguna vuelta necesita lo que hace otra. En `acumula`, cada número se suma al anterior, que acaba de cambiar. Hay una excepción, que es ir juntándolo todo en una variable, como en `suma_enteros`. A eso se le llama <T id="reduccion">reducción</T>, y con enteros se puede llevar un total por carril porque el orden no importa <F id="llvm-2026-vectorizers" en="«Reductions»" />.
-3. Que hay instrucción vectorial para todo lo que pasa dentro. `raiz` recibe un número y devuelve otro. Llamarla con cuatro no se puede, y además nadie asegura que no cambie el array por el camino.
+1. Cuántas vueltas va a dar. No hace falta que el número esté en el programa. Basta con que se pueda calcular antes de entrar, como `n`.
+2. Que ninguna vuelta necesita lo que hace otra. Hay una excepción, que es ir juntándolo todo en una variable. A eso se le llama <T id="reduccion">reducción</T>, y con enteros se puede llevar un total por carril porque el orden no importa <F id="llvm-2026-vectorizers" en="«Reductions»" />.
+3. Que hay instrucción vectorial para todo lo que pasa dentro.
 
 GCC contesta si se le pregunta. `-fopt-info-vec-optimized-missed` saca los bucles que ha vectorizado y los que no, con el motivo.
 
 <Salida ejemplo="simd/bucles" paso="informe" />
 
-Los motivos de los cuatro últimos son los de la lista. El segundo dice que puede haber una dependencia entre dos accesos a la memoria, y el quinto, que la llamada *clobbers memory*, que puede haber estropeado lo que hubiera en ella. La lista de lo que se puede va creciendo. LLVM ya sabe vectorizar algunos bucles que se paran a la mitad <F id="llvm-2026-vectorizers" en="«Early Exit Vectorization»" />, así que conviene leer el informe del compilador que se tenga y no fiarse de la memoria.
+`acumula` no cumple la segunda. Cada número se suma al anterior, que acaba de cambiar, y GCC dice que puede haber una dependencia entre dos accesos a la memoria. En `hasta_el_cero` no se sabe cuántas vueltas hay. Para leer cuatro números de golpe habría que estar seguro de que el cero no es el primero, porque detrás de él puede acabarse el array. En `suma_lista` es peor, porque hasta que no se lee un nodo no se sabe dónde está el siguiente. En `raices` falla la tercera. `raiz` recibe un número y devuelve otro, y no se la puede llamar con cuatro. Además puede tocar el array por el camino, y a eso se refiere el informe con *clobbers memory*.
+
+La lista de lo que se puede va creciendo. LLVM ya sabe vectorizar algunos bucles que se paran a la mitad <F id="llvm-2026-vectorizers" en="«Early Exit Vectorization»" />, así que conviene leer el informe del compilador que se tenga y no fiarse de la memoria.
 
 ## Leer lo que acabas de escribir
 
@@ -149,10 +151,10 @@ Si el array empieza lleno de ceros, queda `0 0 0 1 1 1 2 2 2`, y sigue. Vamos a 
 
 La primera vuelta lee los sitios 0, 1, 2 y 3 y escribe el 3, el 4, el 5 y el 6. El 3 se ha leído cuando todavía tenía un 0, y con él se calcula el 6.
 
+<Salida ejemplo="simd/distancias" paso="a-mano" />
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="simd/distancias" paso="a-mano" />
 
 Lo que escribe una vuelta lo lee otra tres vueltas más tarde. Ese tres es la {/* sin enlazar: distancia de la dependencia */}**distancia** de la dependencia. Con tres carriles o menos, todo lo que se lee quedó escrito en una vuelta anterior del bucle vectorial. Con cuatro, el último carril necesita lo que está calculando el primero. La regla es que los carriles no pueden pasar de la distancia.
 
@@ -204,7 +206,7 @@ Según el informe hay vectores de 16 bytes, y no ha ganado nada. El código lo e
 
 En la capa de en medio, cada vuelta avanza dieciséis bytes y suma cuatro números. Los suma con cuatro `addss`, y cada una espera a la de antes. El bucle trabaja de cuatro en cuatro y el total sigue siendo uno solo.
 
-GCC no puede hacer otra cosa. Cada suma de `float` redondea, y según el orden se redondea en un sitio o en otro, como viste en <C id="error-numerico" />. Las normas de C y de C++ no dejan que el compilador cambie el resultado de una cuenta de coma flotante, y por eso LLVM y GCC piden permiso para repartirla entre carriles <F id="llvm-2026-vectorizers" en="«Reductions»" />.
+GCC no puede hacer otra cosa. Cada suma de `float` redondea, y según el orden se redondea en un sitio o en otro, como viste en <C id="error-numerico" />. Las normas de C y de C++ no dejan que el compilador cambie el orden de una suma de coma flotante, y por eso LLVM y GCC piden permiso para repartirla entre carriles <F id="llvm-2026-vectorizers" en="«Reductions»" />. Juntar un producto y una suma en una <T id="fma">FMA</T> es otra cosa. También cambia los bits, y GCC lo hace sin preguntar. LLVM cuenta además que en ARM y en RISC-V hay instrucciones vectoriales que suman los carriles en orden, una detrás de otra. Con ellas el bucle se puede vectorizar y el total no cambia.
 
 <Predice id="el-mas-cercano" pregunta="En orden, la suma da 2065,0283. Con un total por carril, 2065,0264. ¿Cuál se acerca más al resultado exacto?">
   <Opcion>La que va en orden, que es la que hemos escrito</Opcion>
@@ -212,16 +214,16 @@ GCC no puede hacer otra cosa. Cada suma de `float` redondea, y según el orden s
   <Opcion>Las dos se equivocan en lo mismo</Opcion>
   <Respuesta>
 
-La de los carriles falla en tres diezmilésimas y la otra, en más de dos milésimas.
-
-  </Respuesta>
-</Predice>
-
 En un `double` caben todas estas sumas parciales sin redondear, y así se puede saber cuánto era.
 
 <Salida ejemplo="simd/suma" paso="sin-redondear" />
 
-Repartir la suma suele acercarla. El total único llega a valer dos mil, y al sumarle un número menor que 1 se pierden bits por abajo. Los totales de los carriles son varias veces más pequeños y pierden menos. Suele pasar, y no siempre. Lo que el compilador tiene prohibido es dar otro número, aunque sea mejor.
+La de los carriles falla en tres diezmilésimas y la otra, en más de dos milésimas. El total único llega a valer dos mil, y al sumarle un número menor que 1 se pierden bits por abajo. Los totales de los carriles son varias veces más pequeños y pierden menos. Suele pasar, y no siempre.
+
+  </Respuesta>
+</Predice>
+
+Que otro orden se acerque más o menos al resultado exacto no le importa a la norma. El programa dice en qué orden se suma, y ese es el que hay que respetar mientras nadie diga lo contrario.
 
 El permiso son tres opciones. `-fassociative-math` deja cambiar el orden, y GCC pide que vaya con `-fno-signed-zeros` y `-fno-trapping-math` <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="«-fassociative-math»" />. La primera de estas dice que no te importa si un cero es negativo, y la segunda, que no estás esperando ningún aviso de división por cero o de desbordamiento. `-ffast-math` las enciende y añade otras, como dar por hecho que nunca habrá infinitos ni `NaN`. Para sumar bastan las tres.
 
@@ -294,20 +296,22 @@ Hay una sola instrucción para todos los carriles, y no puede saltar en unos y s
 
 `vpcmpnled` deja en `k1` un bit por carril, y `vpaddd` solo suma donde hay un 1.
 
+Para saber qué se gana hay que tener con qué comparar, un bucle que salte de verdad cuando el número no es positivo. GCC evita ese salto por su cuenta con una instrucción que elige entre dos valores, y hemos tenido que pedirle que lo deje.
+
 <Predice id="sin-adivinar" pregunta="Hay 65 536 números al azar, la mitad positivos. Con un salto en cada vuelta, cada uno cuesta unos 7 ciclos. ¿Y con dieciséis carriles?">
   <Opcion>Unos 3 ciclos</Opcion>
   <Opcion>Medio ciclo</Opcion>
   <Opcion correcta>Poco más de una décima de ciclo</Opcion>
   <Respuesta>
 
-Es unas cincuenta veces menos, bastante más que los dieciséis carriles.
+<Salida ejemplo="simd/positivos" paso="ciclos" />
+
+Es unas cincuenta veces menos, bastante más que los dieciséis carriles, porque se juntan dos ganancias. La primera se ve en la segunda fila, que va de uno en uno y no tiene saltos. Al azar, el procesador no puede adivinar si un número será positivo, y cada vez que se equivoca tira lo que llevaba hecho (<C id="prediccion-de-saltos" />). Con una máscara no hay nada que adivinar. La segunda ganancia son los carriles. Con los números ordenados el salto se acertaría casi siempre, y solo quedaría la segunda.
+
+Los números ocupan 256 KiB, y ya no caben en la caché de primer nivel.
 
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="simd/positivos" paso="ciclos" />
-
-Aquí se juntan dos ganancias. La primera se ve en la segunda fila, que va de uno en uno y no tiene saltos. Al azar, el procesador no puede adivinar si un número será positivo, y cada vez que se equivoca tira lo que llevaba hecho (<C id="prediccion-de-saltos" />). Con una máscara no hay nada que adivinar. La segunda ganancia son los carriles. Con los números ordenados el salto se acertaría casi siempre, y solo quedaría la segunda.
 
 Calcular en todos los carriles también tiene un precio. Si el `if` tiene un `else`, se hacen los dos lados y se elige. Cuando los dos son largos, el vector paga la suma de ambos.
 
@@ -331,14 +335,16 @@ En `ymm4` están los ocho índices, y `kxnorw` enciende antes todos los carriles
   <Opcion>Las dos cosas lo dejan igual</Opcion>
   <Respuesta>
 
+<Salida ejemplo="simd/indices" paso="ciclos" />
+
 Los tres ciclos eran de esperar a la suma, y para eso bastan cuatro totales. El procesador hace varias lecturas sueltas en cada ciclo sin que nadie las junte.
+
+`vgatherdps` es una sola instrucción y por dentro no ahorra ninguna lectura. En Zen 4, la de ocho números se convierte en 41 operaciones, y solo se puede empezar una cada nueve ciclos <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 138" />. Nueve ciclos para ocho números ya es más de uno por número.
 
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="simd/indices" paso="ciclos" />
-
-`vgatherdps` es una sola instrucción y por dentro no ahorra ninguna lectura. En Zen 4, la de ocho números se convierte en 41 operaciones, y solo se puede empezar una cada nueve ciclos <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 138" />. Nueve ciclos para ocho números ya es más de uno por número. En otros procesadores la cuenta puede salir al revés, y por eso conviene medirla en el que se vaya a usar. La guía de ISPC, un compilador de Intel del que hablaremos al final, recuerda que hay procesadores que ni siquiera la tienen y que lo barato es leer números seguidos <F id="intel-2026-ispc-perfguide" en="«Understanding Gather and Scatter»" />.
+Lo que cuesta una recogida cambia mucho de un procesador a otro, y conviene medirla en el que se vaya a usar. La guía de ISPC, un compilador de Intel del que hablaremos al final, recuerda que los hay que ni siquiera la tienen y que lo barato es leer números seguidos <F id="intel-2026-ispc-perfguide" en="«Understanding Gather and Scatter»" />.
 
 Al escribir hay otro problema. Si dos carriles llevan el mismo índice, los dos quieren cambiar el mismo sitio, y uno de los cambios se pierde. Un bucle como `veces[v[i]] += 1` tiene ese peligro en cada vuelta, y el compilador lo deja de uno en uno.
 
@@ -358,7 +364,7 @@ Las líneas que empiezan por `#` le dicen a Clang cómo queremos el bucle. Con `
 
 El bucle vectorial va de `.LBB0_4` al primer `b.ne`. `ldr q1, [x10], #16` lee dieciséis bytes y adelanta el puntero otro tanto. `q1` es el nombre de `v1` cuando se usa entero. `fmla v2.4s, v1.4s, v0.s[0]` multiplica los cuatro carriles de `v1` por el primero de `v0`, donde ha llegado `a`, y suma el resultado a `v2`. En x86, cómo se reparte el registro lo dice el nombre de la instrucción. En ARM lo dice el del registro, y `.4s` son cuatro carriles de 32 bits.
 
-La cola está en `.LBB0_7`, de uno en uno. Es el mismo bucle que haría GCC con SSE, con otros nombres.
+La cola está en `.LBB0_7`, de uno en uno. Es casi el mismo bucle que haría GCC con SSE. La diferencia está en `fmla`, que multiplica y suma redondeando una sola vez. SSE tiene que hacerlo en dos instrucciones, y el resultado puede cambiar en el último bit.
 
 ## Un programa que no sabe el ancho
 
@@ -404,14 +410,16 @@ Aquí el orden lo hemos puesto nosotros. Son treinta y dos totales parciales, y 
   <Opcion>Seis</Opcion>
   <Respuesta>
 
+<Salida ejemplo="simd/tipos" paso="ciclos" />
+
 El orden de las sumas está en el programa, y los tres niveles redondean igual.
+
+Los ciclos sí cambian. Clang reparte cada vector en registros más pequeños cuando el procesador no los tiene de 64 bytes, y lo hace bien. GCC ha dejado los trozos en la pila en v2 y en v3, y tarda casi cuatro veces más que con un registro de verdad.
 
   </Respuesta>
 </Predice>
 
-<Salida ejemplo="simd/tipos" paso="ciclos" />
-
-Cuando el procesador no tiene registros de 64 bytes, el compilador reparte cada vector en varios más pequeños. Clang lo hace bien. GCC ha dejado los trozos en la pila en v2 y en v3, y tarda casi cuatro veces más que con un registro de verdad. Conviene elegir el ancho del procesador en el que se va a trabajar.
+El tamaño del tipo se puede elegir más ancho que los registros, y el programa funciona igual. No todos los compiladores reparten bien los trozos, así que conviene poner el ancho del procesador en el que se va a trabajar.
 
 Con estos tipos se llega hasta donde llegan los operadores. Para mezclar carriles de maneras raras, comprimir o clasificar bytes hay que bajar un escalón más, y de eso va <C id="simd-a-mano" />.
 
@@ -439,12 +447,12 @@ Unas caen de más alto y necesitan más vueltas. Con dieciséis a la vez, hay qu
 
 Un grupo tarda lo que tarde su partícula más alta. Ordenadas, las dieciséis de un grupo caen casi de la misma altura y acaban casi a la vez.
 
-  </Respuesta>
-</Predice>
-
 <Salida ejemplo="simd/carriles-a-su-aire" paso="ciclos" />
 
 La última columna es la parte de los carriles que estaba haciendo algo útil. Según vienen las partículas es la mitad. El resto espera a la más lenta del grupo, y al ordenar ha dejado de esperar. Ni siquiera ordenadas se llega a ir dieciséis veces más deprisa. En cada paso hay que calcular la máscara y mirar si queda alguna, y el paso siguiente depende de eso.
+
+  </Respuesta>
+</Predice>
 
 Cuando casi todos los carriles hacen lo mismo se dice que el flujo de control es {/* sin enlazar: coherente */}coherente. ISPC tiene un `if` para ese caso, `cif`. Antes de hacer los dos lados mira si todos los carriles van al mismo, y si es así se salta el otro. Si casi nunca van juntos, mirarlo es perder el tiempo <F id="intel-2026-ispc-perfguide" en="«Using Coherent Control Flow Constructs»" />. En una GPU pasa lo mismo con los hilos de un <T id="warp" adelanto="un grupo de 32 hilos que reciben a la vez la misma instrucción">warp</T>, y ahí es el propio chip quien lleva las máscaras (<C id="simt" />).
 
@@ -513,6 +521,16 @@ Con un acumulador, cuatro ciclos entre dieciséis parejas son 0,25. Con dos, 0,1
 <Salida ejemplo="simd/producto" paso="ciclos" />
 
 De uno a dos acumuladores mejora bastante. A partir de ahí manda la memoria, aunque sea la caché más cercana, y más acumuladores solo añaden trabajo al final. En la suma no pasaba, porque cada número se leía y se usaba una vez, y aquí hacen falta dos lecturas para cada cuenta.
+
+Aun así, 0,125 y lo medido no se parecen mucho. Falta contar lo que cuesta cada llamada, haya las parejas que haya, y para separarlo basta con medir varios tamaños. `junta`, el segundo parámetro de la plantilla, es la función que suma los carriles al final, y hemos probado dos.
+
+<Codigo ejemplo="simd/producto" archivo="producto.cpp" region="junta" />
+
+`__builtin_shufflevector` cambia los carriles de sitio, y los números son el carril del que sale cada uno.
+
+<Salida ejemplo="simd/producto" paso="tamanos" />
+
+De una fila a la siguiente, cada pareja de más cuesta unos 0,13 ciclos, y ese es el límite que habíamos calculado. Lo demás se paga una vez por llamada. Son unos 70 ciclos si los carriles se juntan de uno en uno, porque cada suma espera a la anterior, y unos 40 por mitades.
 
 </Solucion>
 

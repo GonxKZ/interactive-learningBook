@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Cada uno de los sitios en los que se reparte un registro vectorial. En cada sitio va un número.',
   frontera:
-    'Cuántos hay depende del ancho del registro y de lo que ocupe el número. El mismo registro tiene dieciséis carriles para `float` y sesenta y cuatro para bytes. Casi todas las instrucciones suman o multiplican el carril 3 de un registro con el carril 3 del otro. Para pasar un número de un carril a otro hacen falta instrucciones distintas.',
+    'Cuántos hay depende del ancho del registro y de lo que ocupe el número. El mismo registro tiene dieciséis carriles para `float` y sesenta y cuatro para bytes. Casi todas las instrucciones trabajan con el carril 3 de un registro y el 3 del otro. Para pasar un número de un carril a otro hacen falta instrucciones distintas.',
   falsosAmigos: [
     {
       palabra: 'lane',

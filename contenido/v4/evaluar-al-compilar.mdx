@@ -17,7 +17,7 @@ En un juego hay que saber de cuántas maneras se pueden ordenar diez cartas, que
   </Respuesta>
 </Predice>
 
-`corriente` llama a `factorial` cada vez que se ejecuta. En `exigida` la cuenta ya está hecha y el resultado va escrito dentro de la instrucción. Si se compila el mismo archivo con GCC, también sin optimizar, el número aparece en las dos, y con `-O2` lo ponen las dos en los dos compiladores. Lo que pase en `corriente` depende de quién compile y de con qué opciones, mientras que en `exigida` no depende de nada, porque ahí el lenguaje lo pide.
+`corriente` llama a `factorial` cada vez que se ejecuta. En `exigida` la cuenta ya está hecha y el resultado va escrito dentro de la instrucción. Si se compila el mismo archivo con GCC, también sin optimizar, el número aparece en las dos funciones, y con `-O2` está en las dos con cualquiera de los compiladores. Lo que pase en `corriente` depende de quién compile y de con qué opciones, mientras que en `exigida` no depende de nada, porque ahí el lenguaje lo pide.
 
 Delante de una función, `constexpr` es un permiso para ejecutarla al compilar. Delante de una variable es una orden. Todo lo que viene ahora sale de esa diferencia.
 
@@ -42,7 +42,7 @@ Mírala por columnas. Con `const` se puede guardar lo que devuelva `leer()`, por
 
 <Lamina id="lam-cuatro-palabras-de-constancia" recorrido="quien-obliga" />
 
-La primera fila de `const` tiene una trampa que ya salió en <C id="type-id-y-const">Tipos sin nombre y const por capas</C>. Un `const int` que nace con un número escrito sirve también para el tamaño de un array, y uno que nace con `leer()`, no, aunque las dos líneas empiecen igual. Si lo que quieres es una constante que se sepa al compilar, `constexpr` lo dice y el compilador lo comprueba.
+El sí de `const` en la fila del array tiene una trampa que ya salió en <C id="type-id-y-const">Tipos sin nombre y const por capas</C>. Un `const int` que nace con un número escrito sirve también para el tamaño de un array, y uno que nace con `leer()`, no, aunque las dos líneas empiecen igual. Si lo que quieres es una constante que se sepa al compilar, `constexpr` lo dice y el compilador lo comprueba.
 
 ## La misma línea, escrita en dos sitios
 
@@ -67,7 +67,7 @@ Una variable de fuera de las funciones, o una `static`, tiene un sitio fijo en l
 
 La norma llama <Define id="evaluacion-constante">evaluación constante</Define> a la que hace el compilador, y tiene una lista cerrada de los sitios donde la hay seguro <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 19" />:
 
-- donde se pide una constante, como el tamaño de un array, un argumento de plantilla, un `case` o un `static_assert`;
+- donde se pide una constante, como el tamaño de un array, un <T id="argumento-de-plantilla" adelanto="lo que se le da a una plantilla entre los ángulos, un tipo o un valor">argumento de plantilla</T>, un `case` o un `static_assert`;
 - la condición de un `if constexpr`;
 - una llamada a una función `consteval`;
 - el valor inicial de una variable que se puede usar como constante o que nace con el valor ya puesto.
@@ -90,7 +90,7 @@ Las primeras funciones `constexpr` eran muy pobres. El cuerpo tenía que ser un 
 
 <Salida ejemplo="evaluar-al-compilar/ediciones" paso="gcc" />
 
-`memoria` hace un `new` y un `delete`, `intento` lleva un `try`, y `virtual` llama a una función virtual. En C++23 la definición solo prohíbe ya dos cosas, que sea una corrutina y que sea un constructor de una clase con bases virtuales <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.6, párr. 3" />. Lo que queda prohibido es ejecutar ciertas cosas durante la cuenta. La función `estatica` tiene una variable `static` dentro de un `if`, y compila porque con un 4 no se pasa por ahí.
+`memoria` hace un `new` y un `delete`, `intento` lleva un `try`, y `virtual` llama a una <T id="funcion-virtual" adelanto="una que cada clase derivada puede escribir a su manera">función virtual</T>. En C++23 la definición solo prohíbe ya dos cosas, que sea una corrutina y que sea el constructor o el destructor de una clase con bases virtuales <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.6, párr. 3" />. En el borrador de hoy la segunda tampoco está <F id="08-spec-2026-eel-dcl-constexpr" en="[dcl.constexpr], párr. 3" />. Lo que queda prohibido es ejecutar ciertas cosas durante la cuenta. La función `estatica` tiene una variable `static` dentro de un `if`, y compila porque con un 4 no se pasa por ahí.
 
 ## Qué cuenta se puede hacer antes de tiempo
 
@@ -102,7 +102,7 @@ Una <Define id="expresion-constante">expresión constante</Define> es la que el 
 |---|---|---|
 | `llama` | Llama a una función corriente | Solo se puede llamar a las que tienen permiso |
 | `lee` | Lee una variable global sin `const` | Al ejecutar puede valer otra cosa |
-| `desborda` | Suma 1 al `int` más grande | Es <T id="comportamiento-indefinido" adelanto="una operación para la que el lenguaje no promete ningún resultado">comportamiento indefinido</T> |
+| `desborda` | Suma 1 al `int` más grande | Es <T id="comportamiento-indefinido">comportamiento indefinido</T> |
 | `fuera` | Lee la cuarta nota de tres | También |
 | `sin_valor` | Usa una variable a la que no se ha dado valor | No hay nada que leer |
 | `caducado` | Usa una referencia a algo que ya no existe | El objeto se ha acabado |
@@ -144,7 +144,7 @@ La prueba usó tres notas y con tres no se divide entre cero. Un `static_assert(
 
 ### Hasta que se cansa
 
-Un bucle que no acaba dejaría colgado al compilador, y nadie puede saber en general si un bucle va a acabar. Lo que hacen es poner un tope. La norma recomienda admitir por lo menos 512 llamadas una dentro de otra y 1 048 576 expresiones en una misma cuenta <F id="07-spec-2023-wg21-cpp23-n4950" en="anexo B, puntos 2.38 y 2.39" />.
+Un bucle que no acaba dejaría colgado al compilador, y nadie puede saber en general si un bucle va a acabar. Los compiladores ponen un tope. La norma recomienda admitir por lo menos 512 llamadas una dentro de otra y 1 048 576 expresiones en una misma cuenta <F id="07-spec-2023-wg21-cpp23-n4950" en="anexo B, puntos 2.38 y 2.39" />.
 
 <Salida ejemplo="evaluar-al-compilar/limites" paso="gcc" />
 
@@ -182,7 +182,7 @@ Esta función busca los números primos con dos vectores. No tiene nada especial
 
 <Salida ejemplo="evaluar-al-compilar/primos" paso="primos" />
 
-Mientras se compila no hay ningún <T id="monton">montón</T>. El intérprete lleva la cuenta de lo que se ha pedido, y cada `new` tiene que acabar en un `delete` antes de que termine la cuenta <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 5.18" />. Los dos vectores se destruyen al acabar, y lo que queda es la copia que se ha hecho en el array.
+Mientras se compila no hay ningún programa al que darle <T id="memoria-dinamica">memoria dinámica</T>, así que el intérprete lleva la cuenta de lo que se ha pedido, y cada `new` tiene que acabar en un `delete` antes de que termine la cuenta <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 5.18" />. Los dos vectores se destruyen al acabar, y lo que queda es la copia que se ha hecho en el array.
 
 Por eso `primos_hasta(100)` se llama dos veces, en las líneas 18 y 19. El tamaño de un `std::array` tiene que ser una constante, y el de un vector no se sabe hasta llenarlo. La primera llamada solo sirve para contar. Parece un gasto tonto y es la forma corriente de sacar algo de tamaño desconocido, porque el vector no se puede quedar:
 
@@ -283,7 +283,7 @@ Queremos una raíz cuadrada que valga en los dos momentos. Al ejecutar, `std::sq
 
 <Codigo ejemplo="evaluar-al-compilar/raiz" archivo="raiz.cpp" resalta="5-8,10" />
 
-En el compilador se usa el método de Newton, que solo suma y divide. En el programa, la instrucción. `if consteval` no lleva condición, y el primer bloque se ejecuta si se está en una evaluación constante <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.5.2, párrs. 4 y 5" />.
+En el compilador se usa el método de Newton, que solo suma y divide. En el programa, la instrucción. `if consteval` no lleva condición, y el primer bloque se ejecuta si se está en una evaluación constante <F id="08-spec-2026-eel-stmt-if" en="[stmt.if], párrs. 4 y 5" />. Las llaves son obligatorias.
 
 <Predice id="dos-raices-de-dos" pregunta="La raíz de 2 se calcula una vez por cada camino. ¿Dan lo mismo?" ejemplo="evaluar-al-compilar/raiz" paso="raiz">
   <Opcion salida="true">Sí, las dos son la raíz de 2 con 64 bits</Opcion>
@@ -295,13 +295,13 @@ En el compilador se usa el método de Newton, que solo suma y divide. En el prog
   </Respuesta>
 </Predice>
 
-Newton se queda a un paso de la mejor respuesta y la instrucción la da redondeada como manda la norma de coma flotante. El error de 0,0000000000000001 no importa en un juego, pero una comparación con `==` da falso, y quien escribe dos caminos se compromete a que sean equivalentes sin que nadie lo compruebe. Con decimales ni siquiera hace falta tener dos. La norma avisa de que la misma expresión, calculada al compilar y al ejecutar, puede dar resultados distintos <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 14, nota 9" />.
+Newton se queda a un paso de la mejor respuesta y la instrucción la da redondeada como manda la norma de coma flotante. La diferencia está en la cifra dieciséis y en un juego no importa, pero una comparación con `==` da falso, y quien escribe dos caminos se compromete a que sean equivalentes sin que nadie lo compruebe. Con decimales ni siquiera hace falta tener dos. La norma avisa de que la misma expresión, calculada al compilar y al ejecutar, puede dar resultados distintos <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 14, nota 9" />.
 
 <Diseccion id="dis-if-consteval" />
 
 ### La pregunta que siempre contestaba que sí
 
-`if consteval` es de C++23. En C++20 se preguntaba con una función de la biblioteca, `std::is_constant_evaluated()`, y mucha gente la escribía así:
+`if consteval` es de C++23, y <Hito id="ms-2021-if-consteval-class-nttp-p2841">su propuesta quedó cerrada en 2021</Hito>. En C++20 se preguntaba con una función de la biblioteca, `std::is_constant_evaluated()`, y mucha gente la escribía así:
 
 <Codigo ejemplo="evaluar-al-compilar/siempre" archivo="siempre.cpp" resalta="5,13" />
 
@@ -331,7 +331,7 @@ El argumento de una plantilla puede ser un valor, además de un tipo, como el 3 
 
 Con `"saltos"` se crea un `Texto<7>`, seis letras y el cero del final, y ese objeto entero es el argumento. Dos textos distintos dan dos funciones distintas, cada una con su `veces`, y el mismo texto lleva siempre a la misma. Los nombres de los contadores se han resuelto sin comparar ni una letra al ejecutar.
 
-Para decidir si dos argumentos son el mismo, el compilador mira dentro y compara miembro a miembro. Por eso no vale cualquier clase. Tiene que ser un tipo literal con todos sus miembros públicos, y lo mismo los tipos de sus miembros <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.2, párr. 7" />. La norma los llama *tipos estructurales*. Con un miembro privado se acaba:
+Para decidir si dos argumentos son el mismo, el compilador mira dentro y compara miembro a miembro. Por eso no vale cualquier clase. Tiene que ser un tipo literal con todos sus miembros públicos, y lo mismo los tipos de sus miembros <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.2, párr. 7" />. La norma los llama <T id="tipo-estructural" adelanto="uno cuyos valores se pueden comparar mirando sus miembros">tipos estructurales</T>. Con un miembro privado se acaba:
 
 <Codigo ejemplo="evaluar-al-compilar/etiquetas" archivo="privado.cpp" resalta="2,8" />
 
@@ -383,7 +383,7 @@ Así que para saber si algo se calcula al compilar hay dos preguntas. Si es una 
 
 <Desarrolla tema="lo-que-cuesta" />
 
-La cuenta no sale gratis, cambia de sitio. Se hace cada vez que se compila, en un intérprete que va mucho más despacio que el procesador, y si está en una cabecera se repite en cada archivo que la incluya. Por eso los topes de antes están donde están.
+La cuenta se sigue haciendo, en otro sitio. Se hace cada vez que se compila, en un intérprete que va mucho más despacio que el procesador, y si está en una cabecera, una vez por cada archivo que la incluya. Por eso los topes de antes están donde están.
 
 El resultado también ocupa. Aquí hay diez mil cuadrados calculados al compilar y una función de una línea que los calcula cuando se los piden:
 
@@ -459,9 +459,9 @@ La tabla puede ser el resultado de una lambda que se llama en la misma línea, c
 
 <Solucion>
 
-<Codigo ejemplo="evaluar-al-compilar/ejercicios" archivo="crc.cpp" resalta="6,11,20,23,27" />
+<Codigo ejemplo="evaluar-al-compilar/ejercicios" archivo="crc.cpp" resalta="6,11,20,24" />
 
-La línea 27 comprueba la tabla y la función a la vez. Cambia una cifra de `0xEDB88320` y el programa deja de compilar, mientras que en una tabla copiada a mano una errata puede pasar años sin que nadie la vea.
+La línea 24 comprueba la tabla y la función a la vez. Cambia una cifra de `0xEDB88320` y el programa deja de compilar, mientras que en una tabla copiada a mano una errata puede pasar años sin que nadie la vea.
 
 La función se puede usar también al ejecutar, con el contenido de un archivo, y ahí la tabla ya está hecha. Es el reparto más corriente, con lo que nunca cambia calculado antes y lo que depende de los datos, después.
 

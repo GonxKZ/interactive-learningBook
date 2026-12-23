@@ -748,7 +748,7 @@ function Vista(props: Props) {
   const conCuenta = conMandos || configuracion.guion.some(({ tipo }) => tipo === 'acceder');
   return (
     <div
-      className="reparto"
+      className="reparto banco__desliza"
       data-con={conMandos ? 'mandos' : conCuenta ? 'cuenta' : undefined}
       data-muchos={estado.programas.length > POCOS ? '' : undefined}
       data-medio={medio}

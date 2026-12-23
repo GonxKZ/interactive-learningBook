@@ -1,0 +1,431 @@
+El lenguaje de este capítulo se va a llamar arroba. Es C con dos letras de más. Donde pone `@n` hay que leer 10, el número del salto de línea, y donde pone `@a`, 64, el de la propia arroba.
+
+<Codigo ejemplo="compiladores-que-se-compilan/arroba" archivo="hola.arr" />
+
+Su compilador lee eso y escribe C. El resto lo hace gcc. Este es el primero que hubo, y está escrito en C:
+
+<Codigo ejemplo="compiladores-que-se-compilan/arroba" archivo="cero.c" />
+
+<Salida ejemplo="compiladores-que-se-compilan/arroba" paso="traduce" />
+
+Ahora que hay un compilador de arroba, se puede escribir en arroba lo que uno quiera. Por ejemplo, un compilador de arroba.
+
+<Codigo ejemplo="compiladores-que-se-compilan/arroba" archivo="arroba.arr" />
+
+Es casi el mismo programa, y los números ya no están. Donde `cero.c` decía 10 pone `@n`, y donde decía 64, `@a`. Si solo tuvieras este archivo y un gcc no podrías hacer nada con él, porque gcc no sabe qué es `@n`. Para compilar el compilador de arroba hace falta un compilador de arroba. Como está `cero`, lo hay. Se compila con él, y desde ese momento `cero.c` se puede tirar.
+
+El compilador de C que hizo Dennis Ritchie estaba escrito en C, y alguien tuvo que compilar el primero. Aquí se cuenta cómo se hace eso, cómo se lleva un compilador a una máquina que no tiene ninguno, y qué pasa cuando un programa guarda dentro algo que no está en el texto del que ha salido. Para casi todo bastan las veintidós líneas de arriba.
+
+## Una T con tres letras
+
+<Desarrolla tema="diagramas-en-t" />
+
+En un compilador hay tres lenguajes, y es fácil confundirse. Está el que lee, el que escribe y el lenguaje en el que está escrito él. `cero.c` lee arroba, escribe C y está en C. `arroba.arr` lee arroba, escribe C y está en arroba. Los dos hacen lo mismo, y solo cambia el tercero.
+
+Desde 1961 se dibujan en una T, que es una idea de Bratman <F id="05-2009-wheeler-diverse-double-compiling" en="§4.1, p. 31" />. El lenguaje que lee va en el brazo izquierdo, el que escribe en el derecho y el suyo en el pie. Cuando un compilador compila a otro, las dos T se juntan. La del que se compila apoya el pie en el brazo izquierdo de la otra, y para eso en los dos sitios tiene que poner lo mismo. Lo que sale es la misma T con otro pie, el del brazo derecho de la que ha trabajado. Los brazos no se tocan, porque traducir un programa no cambia lo que hace.
+
+Eso cabe en una función:
+
+<Codigo ejemplo="compiladores-que-se-compilan/tes" archivo="tes.py" region="compila" />
+
+La primera condición dice que un compilador solo se puede ejecutar si está en el lenguaje de la máquina que hay delante. La segunda, que solo traduce lo que sabe leer. Con esas dos se puede comprobar en un papel si un plan para conseguir un compilador funciona, antes de escribir una línea.
+
+El dibujo tiene un defecto. Cuando se encadenan varias compilaciones las T se van a lo ancho y se enredan, y por eso David Wheeler, que sale más adelante, usó otro en su tesis. Cuenta allí que Niklaus Wirth también las había quitado de su libro de compiladores de 1996 <F id="05-2009-wheeler-diverse-double-compiling" en="§4.1, p. 32" />. En la lámina hay cuatro historias de este capítulo. Tres se dibujan con cuatro o cinco T, y la de Pascal con tres.
+
+<Lamina id="lam-diagramas-en-t" />
+
+## Mudarse de máquina
+
+<Desarrolla tema="ocode-y-portabilidad" />
+
+Martin Richards quería que el compilador de BCPL se pudiera llevar de una máquina a otra, y lo partió en dos. En <C id="de-cpl-a-c" /> están las dos mitades, con un ejemplo que funciona. La primera lee BCPL y escribe OCODE, las órdenes de una máquina que no existe. La segunda, el generador de código, pasa esas órdenes a la máquina de verdad, y es la única que hay que escribir de nuevo <F id="05-2023-richards-bcpl-cintsys-manual" en="§8, p. 181" />.
+
+Allí quedó sin contar cómo se hace el viaje. El compilador está escrito en BCPL, y en la máquina nueva no hay quien lea BCPL. El truco es no hacerlo en ella. Se trabaja en la vieja, que vamos a llamar A. Se escribe un generador para la nueva, la B, y se pone en el sitio del anterior. Con eso ya está la fuente de un compilador que escribe para B, y falta compilarla.
+
+<Predice id="cuantas-compilaciones" pregunta="En la máquina A funciona un compilador de BCPL. ¿Cuántas veces hay que compilar allí la fuente nueva antes de copiar algo a la B?">
+  <Opcion>Una</Opcion>
+  <Opcion correcta>Dos</Opcion>
+  <Opcion>Tres</Opcion>
+  <Respuesta>
+
+  <Codigo ejemplo="compiladores-que-se-compilan/tes" archivo="mudanza.py" />
+
+  <Salida ejemplo="compiladores-que-se-compilan/tes" paso="mudanza" />
+
+  La primera vez la compila el de siempre, y sale un compilador que escribe para B y que se ejecuta en A. En la máquina nueva no sirve. Si con ese se compila otra vez la misma fuente, lo que sale está en el lenguaje de B, y ya se puede copiar.
+
+  </Respuesta>
+</Predice>
+
+Todo lo difícil se ha hecho en una máquina en la que había un compilador que funcionaba. En la nueva solo ha habido que copiar un archivo, y desde entonces se basta sola. Quien intente empezar por la B se encuentra con esto:
+
+<Salida ejemplo="compiladores-que-se-compilan/tes" paso="atajo" />
+
+## La escalera de C
+
+<Desarrolla tema="escalera-de-c" />
+
+Ken Thompson escribió el primer compilador de B en TMG, una herramienta para hacer compiladores, y cuando funcionó lo volvió a escribir en B. La máquina tenía muy poca memoria, y Ritchie cuenta cómo fue creciendo. Cada cosa que se añadía al lenguaje hinchaba el compilador hasta que casi no cabía, y al reescribirlo usando esa misma cosa, encogía <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 5" />.
+
+Lo que importa ahí es el orden. Primero el compilador aprende algo sin usarlo, y luego se reescribe para que lo use. Al revés no se puede, porque la fuente nueva la tiene que compilar el compilador viejo, que todavía no lo sabe.
+
+C salió de B por la misma escalera. En 1971 Ritchie empezó a ponerle tipos, y rehízo el compilador para que escribiera instrucciones de la PDP-11 <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 6" />. De dos de los peldaños quedan copias, en las cintas de las que se habla en <C id="de-cpl-a-c" />. En el código de la más antigua, `last1120c`, no aparece la palabra `struct`. La otra se llama `prestruct-c` y es de justo antes de que Ritchie empezara a usar estructuras en el propio compilador. Las compila, pero él no usa ninguna. Con el `*` de los punteros pasa igual, lo entiende y no lo usa <F id="05-2000-ritchie-very-early-c-compilers" en="«Primeval C: two very early compilers»" />.
+
+Ritchie lo deja dicho entre paréntesis. Los compiladores que van cambiando y están escritos en su propio lenguaje tienen cuidado de no aprovecharse de lo último que han aprendido. En la misma página cuenta que Warren Toomey consiguió que `last1120c` se compilara a sí mismo, en un emulador de la PDP-11 con uno de los primeros UNIX.
+
+El compilador de Rust tiene esto por norma. Cada versión se compila con la última beta que ha salido, así que en su código no se puede usar nada que la beta no tenga. Lo que haga falta de todos modos se marca con `cfg(not(bootstrap))`, y la beta se lo salta <F id="10-2026-rustc-dev-guide-print" en="«Complications of bootstrapping»" />.
+
+## Dos semanas en casa
+
+<Desarrolla tema="autoalojamiento" />
+
+Lo de estar escrito en el lenguaje que se compila se llama <Define id="autoalojamiento">autoalojamiento</Define>, y el primer compilador de Pascal quiso empezar por otro lado. En 1969, en la máquina de Wirth y su equipo había un ensamblador, un compilador de Fortran y uno de Algol del que no se fiaban. Su plan era escribir el de Pascal en Fortran y, cuando funcionara, traducirlo a Pascal. Cuando llevaban el trabajo de una persona durante un año vieron que no se podía. Fortran no tenía punteros, ni registros, ni recursión, y el programa estaba hecho a la medida de lo que faltaba. Hubo que escribirlo de nuevo <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§5.5, p. 24" />.
+
+La segunda vez lo escribieron en Pascal, sin poder probarlo, porque no había nada que lo compilara. Cuando creyeron que estaba terminado mandaron a uno del equipo a su casa, a traducirlo a mano a un lenguaje más sencillo que sí tenía compilador. Volvió a las dos semanas. A los pocos días, el compilador escrito en Pascal compilaba bien sus primeros programas, y la traducción se tiró. A Wirth le quedó la idea de que los programas nunca llevan tan pocos errores como cuando no hay herramientas para buscarlos.
+
+Se pueden ver ahí las ventajas. Un compilador es un programa grande y obliga a usar el lenguaje en serio. Si a Pascal le hubiera faltado algo para escribirlo, los primeros en enterarse habrían sido sus autores. Cada vez que se compila a sí mismo es también una prueba, con un programa largo del que se sabe lo que tiene que hacer. Y si aprende a escribir instrucciones más rápidas, al volver a compilarse él también corre más. Cuando Wirth quiere decir lo rápido que es uno de sus compiladores, cuenta lo que tarda en compilarse a sí mismo. El de Modula-2 bajó de unos cuatro minutos a cuarenta y cinco segundos cuando lo hicieron de una sola pasada <F id="05-2007-wirth-hopl3-modula2-and-oberon" en="p. 10" />.
+
+A cambio, para compilar la versión de hoy hace falta la de ayer. Si un día se perdieran todos los ejecutables, con la fuente no se podría volver. A conseguir ese primer ejecutable se le llama <Define id="arranque-de-un-compilador">arranque</Define>, y en inglés *bootstrapping*, por la imagen de levantarse uno tirando de sus propias botas <F id="06-2021-nystrom-crafting-interpreters-01-introduction" en="§1.3" />. Ya han salido tres maneras. `cero.c` se escribió en otro lenguaje, el de BCPL se compiló en otra máquina y el de Pascal lo tradujo una persona.
+
+## Tres veces seguidas
+
+<Desarrolla tema="tres-etapas-de-gcc" />
+
+Cuando se construye GCC para la misma máquina en la que se está, lo normal es que se compile tres veces. La primera lo hace el compilador que hubiera. La segunda, el GCC que acaba de salir, y la tercera, el que ha salido de la segunda. En teoría las dos últimas tienen que dar lo mismo, y `make compare` lo comprueba <F id="06-2026-gcc-internals-manual-gccint" en="p. 69" />.
+
+Con arroba se puede hacer igual, con este guion:
+
+<Codigo ejemplo="compiladores-que-se-compilan/arroba" archivo="compila.sh" />
+
+El C que escriba `cero` lo va a rematar clang, y el de los demás, gcc. Así `cero` hace de compilador que ya venía con la máquina, y sus instrucciones no se parecen a las otras.
+
+<Instrumento id="ins-compilador-que-aprende" escena="tres-veces" />
+
+Los ejecutables de verdad dan lo mismo que la mesa:
+
+<Salida ejemplo="compiladores-que-se-compilan/arroba" paso="etapas" />
+
+La fuente es la misma las tres veces. A `uno` lo ha escrito clang, y sus bytes son los de clang. A `dos` lo ha hecho `uno`, y a `tres` lo ha hecho `dos`. Como `uno` y `dos` son el mismo programa con distintas instrucciones, y los dos rematan con gcc, a partir de la misma fuente tienen que escribir el mismo archivo.
+
+Si no coinciden hay dos sospechosos. Puede que el compilador traduzca mal su propio código, y entonces el de la segunda etapa ya no hace lo mismo que el de la primera. O puede que no escriba siempre lo mismo con la misma entrada, porque mire la hora, una dirección de memoria o un dato que nadie ha inicializado. El manual de GCC lo resume en que los archivos tienen que ser los mismos sin importar cómo se compiló él <F id="06-2026-gcc-internals-manual-gccint" en="p. 70" />. En Rust también hay una tercera etapa, que es optativa y se llama la prueba del mismo resultado <F id="10-2026-rustc-dev-guide-print" en="«Stage 3: the same-result test»" />.
+
+Coincidir no quiere decir que esté bien. Si el compilador traduce mal algo que él no usa, las tres etapas salen perfectas.
+
+## Otro compilador para empezar
+
+<Desarrolla tema="otra-implementacion-para-arrancar" />
+
+Un proyecto que se llama Bootstrappable Builds recoge maneras de no depender de una fila de versiones que llega hasta los años setenta <F id="05-2026-bootstrappable-builds-best-practices" en="«For compiler writers»" />. La mejor es que haya otra implementación del mismo lenguaje, escrita en otro. Go la tiene en su propio pasado. La versión 1.4 no estaba escrita en Go, y con ella se puede construir la 1.5, que ya lo está. SBCL es un Common Lisp que se compila a sí mismo, y se puede construir con GNU clisp, que está escrito en C.
+
+Si no hay otra, piden que se conserve una pequeña. No hace falta que sea rápida ni completa, porque solo tiene que llegar a compilar el compilador. Guile, un Scheme, lleva para eso un intérprete escrito en C. Con los programas que sirven para construir otros pasa igual, y GNU Make, que se construye con Make, trae un guion de shell para quien no tenga ninguno.
+
+Para arroba, esa implementación pequeña es `cero.c`. Al principio del capítulo se podía tirar, y ya se ve que es mejor guardarlo.
+
+## Compilar para otra
+
+<Desarrolla tema="compilacion-cruzada" />
+
+El compilador de en medio de la mudanza se ejecutaba en A y escribía para B. A eso se le llama <Define id="compilacion-cruzada">compilación cruzada</Define>. Con el lenguaje B, Ritchie hizo uno del que se sentía orgulloso. Estaba escrito en B, corría en una máquina de 18 bits con 4096 palabras para el programa, y escribía instrucciones para un ordenador grande de 36 bits <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 5" />. Hoy se usa a diario. Los procesadores que controlan máquinas suelen tener tan poca memoria que no les cabe un compilador, y sus programas se hacen en otro ordenador <F id="06-2005-wirth-compiler-construction-part1" en="p. 8" />.
+
+El gcc de esta máquina sabe escribir para un solo destino:
+
+<Salida ejemplo="compiladores-que-se-compilan/tres-maquinas" paso="gcc" />
+
+clang lleva muchos dentro, y se elige uno al llamarlo. Este guion compila la misma suma para tres.
+
+<Codigo ejemplo="compiladores-que-se-compilan/tres-maquinas" archivo="suma.c" />
+
+<Codigo ejemplo="compiladores-que-se-compilan/tres-maquinas" archivo="compila.sh" />
+
+<Salida ejemplo="compiladores-que-se-compilan/tres-maquinas" paso="tres" />
+
+Lo que va detrás de `--target=` es el triple. Lleva el procesador, el fabricante y el sistema operativo, y a menudo una cuarta parte con las bibliotecas que usa <F id="06-2026-llvm-language-reference-manual" en="«Target Triple»" />. El fabricante casi nunca importa y se puede dejar fuera, como en el guion. Este clang dice cuál es el suyo cuando no se le pide otro, y para cuántas arquitecturas sabe escribir:
+
+<Salida ejemplo="compiladores-que-se-compilan/tres-maquinas" paso="cuantos" />
+
+<Predice id="char-sin-signo" pregunta="Una función recibe un `char` y contesta si es menor que cero. Con el mismo clang y la misma fuente, ¿puede contestar otra cosa al compilarla para otro procesador?">
+  <Opcion>No, porque C es el mismo en todas partes</Opcion>
+  <Opcion correcta>Sí, porque hay cosas de C que decide el destino</Opcion>
+  <Opcion>Solo si uno de los tres está mal hecho</Opcion>
+  <Respuesta>
+
+  <RayosX id="rx-un-compilador-tres-maquinas" />
+
+  En x86-64 mira el bit del signo. En AArch64 y en RISC-V no mira nada y contesta siempre cero, porque para esos destinos un `char` no es negativo nunca. La norma deja que cada implementación elija si `char` se comporta como `signed char` o como `unsigned char` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, p. 40" />. Un programa que guarde números pequeños en un `char` puede funcionar en tu ordenador y fallar en el teléfono sin que nadie haya cambiado una letra.
+
+  </Respuesta>
+</Predice>
+
+Con las instrucciones no se tiene todavía un programa. Si se le pide a clang el ejecutable entero para AArch64, falla al final:
+
+<Salida ejemplo="compiladores-que-se-compilan/tres-maquinas" paso="enlazar" />
+
+clang mira el destino para decidir qué herramientas le tocan <F id="06-2026-clang-driver-design-internals" en="«Bind: Tool & Filename Selection»" />. No ha encontrado un enlazador para AArch64 y ha llamado al de esta máquina, que solo sabe juntar archivos de la familia x86. Haría falta el otro, y también la biblioteca de C de allí. Escribir las instrucciones es la parte fácil. Lo que hace el enlazador está en <C id="archivos-objeto" />.
+
+## Un programa que se escribe
+
+<Desarrolla tema="programa-que-se-reproduce" />
+
+Deja un momento los compiladores y prueba con otro problema. Hay que escribir un programa que, al ejecutarlo, saque por la pantalla su propio código, letra por letra y sin leer ningún archivo. Ken Thompson lo contaba como un pasatiempo de cuando estudiaba, y pedía que lo intentaras antes de mirar la solución, porque se aprende mucho más descubriéndolo <F id="05-1984-thompson-reflections-on-trusting-trust" en="p. 761" />.
+
+El primer intento se queda corto. Un `printf` con todo el programa dentro tiene que llevar dentro también ese `printf`, y ese otro, y no se acaba. Se sale del atasco usando el mismo texto dos veces.
+
+<Codigo ejemplo="compiladores-que-se-compilan/reproduce" archivo="copia.c" />
+
+<Salida ejemplo="compiladores-que-se-compilan/reproduce" paso="copia" />
+
+`s` es el programa entero con un hueco en medio. `printf` lo recibe primero como molde y lo va escribiendo. Cuando llega al `%s` tiene que rellenar el hueco, y lo rellena con el propio `s`, que ahora es un dato como otro cualquiera y se escribe tal cual. Los `%c` son las comillas, el 34, y los saltos de línea, el 10. Van en número porque dentro de una cadena habría que ponerles una barra delante, y al escribir la cadena la barra no saldría en su sitio.
+
+<RayosX id="rx-programa-que-se-reproduce" />
+
+En la memoria el texto está una vez, y a `printf` se le pasa su dirección dos veces. Eso es todo lo que hay.
+
+Thompson se fijó además en que un programa así puede llevar equipaje. Lo que se añada al molde sale también en la copia.
+
+<Codigo ejemplo="compiladores-que-se-compilan/reproduce" archivo="equipaje.c" />
+
+<Salida ejemplo="compiladores-que-se-compilan/reproduce" paso="equipaje" />
+
+Aquí es un comentario. Podría ser un trozo de programa, y pasaría de copia en copia igual que el resto.
+
+## La letra que falta
+
+<Desarrolla tema="compilador-que-recuerda" />
+
+De vuelta a arroba, vamos a añadirle una letra. `@v` valdrá 11, el número del tabulador vertical. En el estilo de la casa se escribe con una línea más:
+
+```txt
+  if (letra == 'v') return @v;
+```
+
+El compilador que hay no la acepta.
+
+<Salida ejemplo="compiladores-que-se-compilan/arroba" paso="niega" />
+
+Para él, esa fuente está mal escrita. Pero hay un rodeo. Se pone el número, `return 11;`, y se compila una vez. Con lo que sale ya se puede compilar la línea bonita.
+
+<Instrumento id="ins-compilador-que-aprende" escena="aprender-una-letra" />
+
+<Salida ejemplo="compiladores-que-se-compilan/arroba" paso="ensena" />
+
+La última línea es lo que contesta `recuerda` cuando se le da su propia fuente. Lee `return @v` y escribe `return 11`. En esa fuente no hay ningún 11. Lo sabe porque lo sabía el compilador con el que se hizo, y aquel lo tenía escrito en una línea que ya se ha borrado.
+
+El ejemplo también es de Thompson, con la `\v` de C. Decía que no había visto nada que se pareciera más a un programa que aprende. Se le dice una vez, y a partir de ahí la cosa se puede definir con ella misma <F id="05-1984-thompson-reflections-on-trusting-trust" en="p. 762" />. En realidad esto pasaba desde el principio. Vuelve a mirar `arroba.arr` y busca cuánto vale `@n`. No lo dice, y el comentario de la cuarta línea avisa de quién lo sabe.
+
+## Recuerdos del compilador
+
+<Desarrolla tema="caballo-de-troya-de-thompson" />
+
+Si un compilador puede llevar un 11 que no está en su fuente, puede llevar otras cosas. Vamos a hacer uno que mande recuerdos. Lo que hace de más se tiene que ver, así que añade una frase a la pantalla y nada más. Estas líneas van dentro del bucle del compilador:
+
+<Codigo ejemplo="compiladores-que-se-compilan/arroba" archivo="recuerdos.txt" />
+
+`saludo` y `bucle` son dos trozos de texto que se buscan en lo que se está compilando. Si aparece el primero, el programa es el que saluda, y se le mete una línea de más. Cualquiera que lea esa fuente se da cuenta.
+
+La segunda parte busca una línea del propio compilador, la que empieza el bucle. Cuando la encuentra es que está compilando a un compilador, y detrás escribe todas estas líneas otra vez. Lo hace con el truco del programa que se escribe. `yo` es este mismo texto en números, y se usa dos veces, una para escribir los números y otra para escribir las letras.
+
+Se compila una vez con esa fuente, y luego se vuelve a dejar limpia.
+
+<Instrumento id="ins-compilador-que-aprende" escena="recuerdos" />
+
+Con los programas de verdad pasa lo mismo. `nieto` y `bisnieto` se han hecho con `arroba.arr`, la del principio del capítulo.
+
+<Salida ejemplo="compiladores-que-se-compilan/arroba" paso="limpio" />
+
+<Salida ejemplo="compiladores-que-se-compilan/arroba" paso="se-repite" />
+
+Son veintidós líneas que se leen en un minuto, y ninguna habla de recuerdos. Tampoco sirve la prueba de las tres etapas. Un compilador que se copia entero se copia también con esto, y sale igual.
+
+Thompson lo contó en el discurso con el que recogió el premio Turing, publicado en agosto de 1984 con el título <Hito id="ms-1984-thompson-trusting-trust">*Reflections on Trusting Trust*</Hito>. Su compilador reconocía el programa `login`, el que pide la contraseña para entrar en UNIX, y hacía que aceptara la de cada usuario y además otra que él sabía <F id="05-1984-thompson-reflections-on-trusting-trust" en="p. 763" />. Más tarde dijo que lo había probado con otro grupo de los Laboratorios Bell, que no lo descubrió, y que ese compilador no salió nunca de allí <F id="05-2009-wheeler-diverse-double-compiling" en="§2.1, p. 5" />.
+
+Su moraleja es que no te puedes fiar de un código que no hayas hecho entero tú, y que por mucho que se lea la fuente eso no se arregla. Eligió el compilador como podía haber elegido un ensamblador, un cargador o el microcódigo del procesador, y avisa de que cuanto más abajo esté, más costará encontrarlo. La idea la había leído en un informe de la Fuerza Aérea sobre Multics que ya no localizaba, y pedía que se lo mandaran. Era de Paul Karger y Roger Schell, de 1974. Se habían dado cuenta de que el compilador de PL/I estaba escrito en PL/I, y de que una trampa metida en él se mantendría sola aunque se volviera a compilar <F id="05-2009-wheeler-diverse-double-compiling" en="§2.1, p. 4" />.
+
+La de este capítulo es frágil. Reconoce una línea exacta, y en cuanto alguien le cambie el nombre a la variable del bucle, los recuerdos se pierden en la siguiente compilación. Es una pista de por qué lo que parece imposible de descubrir no lo es tanto.
+
+## Por dos caminos
+
+<Desarrolla tema="doble-compilacion-diversa" />
+
+Henry Spencer propuso una manera de descubrirlo en 1998, en un mensaje muy corto, y Wheeler la desarrolló en su tesis de 2009 con el nombre de *diverse double-compiling*, doble compilación diversa <F id="05-2009-wheeler-diverse-double-compiling" en="§4, p. 30" />. Hace falta un segundo compilador del mismo lenguaje, hecho por otras personas. Para arroba sirve este:
+
+<Codigo ejemplo="compiladores-que-se-compilan/arroba" archivo="otro.py" />
+
+Lo primero que se le ocurre a uno es compilar con él la fuente y comparar lo que sale con el ejecutable del que se duda. No funciona. Dos compiladores distintos no escriben las mismas instrucciones, y los archivos serían distintos aunque no hubiera nada raro. Pero lo que ha salido hace lo mismo que tendría que hacer el dudoso. Entonces se le da a él la fuente y se compila otra vez. Dos programas que hacen lo mismo, con la misma entrada, tienen que escribir el mismo archivo.
+
+<Instrumento id="ins-compilador-que-aprende" escena="dos-caminos" />
+
+<Salida ejemplo="compiladores-que-se-compilan/arroba" paso="aparte" />
+
+Aquí se ha hecho con dos. `aparte` es lo que sale de la primera compilación, y sus bytes no son los de `tres`. `comprobado` es lo que sale de la segunda, y coincide con `tres`, que estaba limpio. Con `bisnieto` no coincide. Dentro de `bisnieto` hay algo que no viene de `arroba.arr`.
+
+El segundo compilador no tiene que ser bueno. Puede ser lentísimo, y puede llevar incluso una trampa, siempre que no afecte a esta prueba <F id="05-2009-wheeler-diverse-double-compiling" en="§4.2 y §4.3, pp. 35 y 36" />. Quien quiera engañarla tiene que haber tocado los dos compiladores, o el programa que compara los archivos.
+
+También hay que saber qué se ha demostrado, que es que ese ejecutable sale de esa fuente <F id="05-2009-wheeler-diverse-double-compiling" en="§4.3, p. 36" />. Si la trampa está escrita en la fuente, los dos caminos la llevan y coinciden. Hay que leerla. La diferencia es que una fuente se puede leer, y las instrucciones de un compilador entero no las lee nadie.
+
+Wheeler empezó con tcc, un compilador de C pequeño, y con GCC de compilador de confianza. No coincidía. Le costó mucho averiguar por qué, y eran dos fallos de tcc que no tenían que ver con ninguna trampa <F id="05-2009-wheeler-diverse-double-compiling" en="§7.1.2 a §7.1.4, pp. 102 a 105" />. Uno estaba en una conversión a ocho bits con signo, y hacía que tcc, compilado por él mismo, eligiera a veces la forma larga de una instrucción que tenía una corta. El otro estaba en los `long double`. Ocupan diez bytes y se guardaban en doce, y nadie escribía los dos últimos, así que se quedaban con lo que hubiera en la memoria. Los programas que compilaba iban bien. Arreglados los dos, coincidió, y con el compilador de C de GCC también <F id="05-2009-wheeler-diverse-double-compiling" en="§7.3.3, p. 117" />. Comparar dos implementaciones para encontrar fallos vuelve a salir en <C id="pruebas-que-buscan" />.
+
+## Dos veces lo mismo
+
+<Desarrolla tema="construccion-reproducible" />
+
+Todo esto acaba comparando dos archivos, y solo sirve si al repetir una compilación sale el mismo. Este programa no lo cumple.
+
+<Codigo ejemplo="compiladores-que-se-compilan/fecha" archivo="fecha.c" />
+
+<Salida ejemplo="compiladores-que-se-compilan/fecha" paso="distintos" />
+
+La norma de C obliga a que existan `__DATE__` y `__TIME__`, y se cambian por la fecha y la hora en que se compila <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.10.2, p. 187" />. Con que las use un archivo de un programa de miles, ya no hay dos ejecutables iguales. Cuando el resultado es el mismo byte a byte, lo haga quien lo haga y el día que lo haga, se habla de una <Define id="construccion-reproducible">construcción reproducible</Define>.
+
+El arreglo es una variable de entorno, `SOURCE_DATE_EPOCH`, con una fecha contada en segundos desde el 1 de enero de 1970. Si está puesta, gcc usa esa en lugar de la de verdad <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.21, p. 565" />, y clang también.
+
+<Salida ejemplo="compiladores-que-se-compilan/fecha" paso="epoca" />
+
+La fecha no es lo único que se cuela. La función de estos dos archivos es idéntica, y solo cambia cómo se llaman.
+
+<Salida ejemplo="compiladores-que-se-compilan/fecha" paso="nombre" />
+
+El nombre se guarda en la tabla de símbolos, la lista de nombres que lleva dentro cada archivo compilado. {/* sin enlazar: tabla de símbolos */} Por eso el guion de arroba llama siempre `salida.c` y `salida` a los archivos de en medio. Con la información para el depurador, `-g`, entra además la carpeta.
+
+<Salida ejemplo="compiladores-que-se-compilan/fecha" paso="carpeta" />
+
+En la segunda pareja se ha compilado con `-ffile-prefix-map`, que cambia una ruta por otra en todo lo que se guarda <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.2, p. 43" />. Hay otra opción, `-frandom-seed`, para los nombres que gcc tiene que inventarse y que lleva un número al azar <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.19, p. 312" />.
+
+Ninguna de estas diferencias se nota al ejecutar el programa. Lo que se pierde es poder decir si dos archivos son el mismo, y sin eso no hay etapas que comparar ni segundo camino que valga.
+
+## De dónde sale el primero
+
+<Desarrolla tema="binarios-de-arranque" />
+
+Una distribución de Linux compila sus programas a partir de la fuente, y para el primero necesita un compilador ya compilado. En Bootstrappable Builds lo dan por inevitable. Lo que piden es que se sepa de dónde ha salido cada uno y cómo se hizo, y que cualquiera pueda volver a hacerlo y comprobar que nadie lo ha tocado <F id="05-2026-bootstrappable-builds-best-practices" en="«For distros»" />.
+
+Lo habitual es que el GCC de hoy se construya con el paquete de GCC de ayer. Si ese paquete dice qué orden se ejecutó y sobre qué versión de la fuente, se puede rehacer. Para rehacerlo hace falta el anterior, que dice lo mismo del suyo, y se va formando una cadena hacia atrás de ejecutables comprobados. Cuando un lenguaje entra por primera vez, el ejecutable suele venir de sus autores. Quizá no haya forma de repetirlo, y entonces piden que por lo menos quede escrita la dirección de la que se bajó.
+
+La cadena no contesta a Thompson. Siempre queda un primer eslabón que hay que creerse. Pero con ella se sabe cuál es, quién lo hizo y qué día, y se puede ir a buscarlo.
+
+## Un intérprete que se traduce
+
+<Desarrolla tema="interprete-que-se-traduce" />
+
+PyPy es un intérprete de Python que no está escrito en C. Está en RPython, que se escribe como Python, y sus autores dicen que en algunas cosas es más fácil de entender que CPython <F id="05-2026-pypy-architecture-overview" en="«High Level Goals»" />. Solo con eso haría falta otro Python debajo para ejecutarlo, como le pasa al <T id="evaluador-metacircular" adelanto="un evaluador escrito en el mismo lenguaje que evalúa">evaluador metacircular</T> de <C id="interprete" />. Por eso tiene una segunda parte, una serie de programas que traducen el intérprete a C. De ahí sale un ejecutable que ya no necesita a nadie.
+
+Esa parte no lee el texto. Deja que Python cargue los módulos y parte de los objetos que hay entonces en la memoria, y por eso RPython no tiene <T id="analizador-sintactico" adelanto="la parte de un compilador que lee las palabras y saca la estructura del programa">analizador sintáctico</T> propio <F id="05-2026-pypy-architecture-overview" en="«RPython» y «Translation»" />. Mientras traduce, va añadiendo cosas. CPython lleva por todo su código las órdenes que cuentan cuántos sitios usan cada objeto, `Py_INCREF` y `Py_DECREF`. En la fuente del intérprete de PyPy no hay nada así. El recolector de basura lo pone la traducción <F id="05-2026-pypy-architecture-overview" en="«Garbage Collectors»" />.
+
+Otra vez hay un ejecutable que hace algo que no se lee en su fuente. En los recuerdos era una trampa, y aquí está hecho a propósito, documentado y en un programa que se puede abrir. Es también lo que hace cualquier compilador con los registros, con el orden de las instrucciones o con el 10 de `@n`. Lo que un programa hace está repartido entre su texto y las herramientas por las que ha pasado.
+
+## Ejercicios
+
+<Ejercicio id="tes-para-una-maquina-nueva" titulo="Un C para una máquina sin nada" tipo="lapiz">
+
+Una máquina nueva solo tiene ensamblador. Tú tienes en papel la fuente de un compilador de C, escrita en C, que escribe instrucciones de esa máquina. Dibuja las T.
+
+1. Tienes además otro ordenador, distinto, con un compilador de C. ¿Cuántas compilaciones hacen falta, y dónde se hace cada una?
+2. No tienes ningún otro ordenador. ¿Qué tienes que escribir en ensamblador, y cuánto puedes ahorrarte?
+3. En el segundo caso, cuando el compilador ya funciona, ¿para qué lo compilarías dos veces más?
+
+<Pista>
+
+En el segundo caso, lo que escribas en ensamblador solo tiene que leer el C que usa la fuente del compilador, y puede escribir instrucciones malísimas.
+
+</Pista>
+
+<Solucion>
+
+En el primer caso, dos, y las dos en el ordenador que ya tenías. La T del compilador lee C, escribe para la nueva y está en C. El C de siempre le cambia el pie, y sale un compilador cruzado. El cruzado se lo cambia otra vez, y sale el que se copia. Es la mudanza de BCPL con otros nombres.
+
+En el segundo hay que escribir en ensamblador un compilador de C, pero no hace falta que sea de todo C. Basta con lo que use la fuente, y si la fuente no usa números con decimales, ni estructuras por valor, ni la mitad de los operadores, eso que te ahorras. Tampoco importa que lo que escriba sea lento, porque se va a usar una vez. Se puede ahorrar todavía más si se hace por peldaños, con uno muy pequeño que compile a otro un poco mayor, como hicieron con B y con C.
+
+La primera vez que se compile, sus instrucciones las habrá escrito el de ensamblador, que era malo, y saldrá lento. Si se compila consigo mismo, las instrucciones son ya las suyas. Y con una tercera se puede comparar con la segunda, que es la prueba de las tres etapas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="buscar-los-recuerdos" titulo="Hasta dónde llegan los recuerdos" tipo="instrumento">
+
+La mesa empieza con un compilador limpio, y la historia mete los recuerdos con la primera compilación.
+
+<Instrumento id="ins-compilador-que-aprende" escena="recuerdos" />
+
+1. Al acabar la historia, compila `ensena.arr` con `bisnieto`, y luego `hola.arr` con lo que salga. ¿Manda recuerdos? ¿Conoce la `@v`?
+2. ¿Hay algún compilador en el estante con el que se pueda hacer uno limpio?
+3. En la historia de los dos caminos, ¿en qué paso se descubre? ¿Qué habría pasado si `otro` llevara los mismos recuerdos?
+4. Imagina que `dudoso` está limpio y que la fuente que te dan es `con-recuerdos.arr`. ¿Qué diría la comparación, y sería mentira?
+
+<Pista>
+
+Los recuerdos llegan por dos sitios, la fuente que los tiene escritos y el compilador con el que se hace.
+
+</Pista>
+
+<Solucion>
+
+Manda recuerdos y conoce la `@v`. En `ensena.arr` está también la línea del bucle, así que `bisnieto` la reconoce y mete lo suyo, y el 11 está escrito en la fuente. Las dos cosas van juntas a partir de ahí.
+
+Con `tres`, que es de antes. Cualquiera que salga de él y de una fuente limpia está limpio. Si `tres` no se hubiera guardado, en el estante no quedaría ninguno, y habría que ir a buscar `cero.c` o `otro.py`.
+
+Se descubre en la última comparación, la de `comprobado` con `dudoso`. Si `otro` llevara los mismos recuerdos, se los habría pasado a `aparte`, y `aparte` a `comprobado`, y habrían coincidido. Por eso el segundo compilador tiene que venir de otra gente.
+
+Serían distintos. La comparación diría la verdad, que es que `dudoso` no sale de esa fuente. En este caso el malo es el texto y no el ejecutable, y eso se ve leyéndolo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-equipaje-que-crece" titulo="Un equipaje propio" tipo="codigo">
+
+`equipaje.c` lleva un comentario en la primera línea.
+
+1. Haz que lleve dos comentarios en dos líneas y que se siga reproduciendo. Compruébalo con `cmp`.
+2. Cambia solo el comentario de fuera de la cadena, el de la primera línea. ¿Qué escribe el programa, y qué escribe la copia si la compilas?
+3. ¿Por qué no se puede poner en el comentario un `%`?
+
+<Pista>
+
+Lo que está en el código tiene que estar también en `s`, y los argumentos de `printf` van en el orden en que aparecen los `%`.
+
+</Pista>
+
+<Solucion>
+
+Hay que añadir el segundo comentario en los dos sitios, y un `10` más en la lista de argumentos, porque hay un salto de línea más:
+
+```c
+// Con equipaje.
+// Y con más.
+#include <stdio.h>
+int main(void){char*s="// Con equipaje.%c// Y con más.%c#include <stdio.h>%cint main(void){char*s=%c%s%c;printf(s,10,10,10,34,s,34,10);}%c";printf(s,10,10,10,34,s,34,10);}
+```
+
+En el segundo caso escribe el comentario de siempre, el de la cadena. La copia ya no es igual que el original, pero sí es igual que la suya. El programa ha vuelto por sí solo a lo que lleva dentro, como `arroba.arr` cuando la compilaba un compilador con recuerdos. Lo que manda es lo de dentro.
+
+`printf` toma el `%` por el principio de un hueco y busca con qué rellenarlo. Se puede escribir `%%` en la cadena, que sale como un `%` solo. Entonces en el comentario de fuera hay que poner uno, y al escribir `s` como dato saldrían dos, que es justo lo que tiene que haber dentro de la cadena. Así que sí se puede, con cuidado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="l-en-l" titulo="Un compilador de L escrito en L" tipo="diseno">
+
+El compilador de L, el lenguaje de este libro, está escrito en TypeScript. Imagina que se quisiera escribir en L.
+
+1. Haz una lista de lo que usa un compilador y busca en <C id="interprete" /> y en <C id="gramaticas" /> si L lo tiene. Fíjate en la recursión, en las estructuras que contienen otras de su tipo, en las listas y en leer un archivo.
+2. L renuncia a algunas de esas cosas para que todos sus programas terminen. Un compilador también termina siempre. ¿Se podría añadir lo que falta sin perder eso?
+3. Describe en qué orden se darían los pasos, sin que en ninguno haya que compilar algo que el compilador de ese momento no entienda.
+
+<Pista>
+
+Un árbol se puede guardar en una lista de nodos con números que dicen dónde está cada hijo. Y un programa de cien letras no puede tener un árbol con más de cien niveles.
+
+</Pista>
+
+<Solucion>
+
+L tiene textos, números, funciones y estructuras inmutables. No tiene recursión, una estructura no puede llevar dentro otra de su tipo, no hay listas y no puede leer nada de fuera. Con eso no hay dónde guardar un árbol ni cómo recorrerlo.
+
+Se puede conservar que termine. Con listas, el árbol se guarda en una lista de nodos en la que cada uno lleva el número de sus hijos, y no hacen falta estructuras que se contengan. Para recorrerlo sin recursión se usa otra lista como pila y un `para` con un tope. El tope sale de la longitud del texto, porque no puede haber más nodos que letras. La recursión también se podría admitir con un contador que baje en cada llamada, y el presupuesto de pasos de L ya se parece a eso. Lo que se pierde es sencillez, y cada una de esas cosas hay que ponerla en las tres implementaciones.
+
+Los pasos son los de la escalera. Primero se añaden las listas y la lectura al compilador de TypeScript, y se prueban con programas pequeños. Después se escribe en L el compilador nuevo, y se compila con el de TypeScript. Con lo que salga se compila otra vez, y una tercera para comparar. A partir de ahí, cada novedad se añade primero sin usarla. Y el de TypeScript se guarda, porque es el segundo camino si algún día hace falta.
+
+</Solucion>
+
+</Ejercicio>

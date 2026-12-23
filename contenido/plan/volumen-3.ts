@@ -1018,7 +1018,7 @@ const compiladoresQueSeCompilan = planificar({
     {
       id: 'programa-que-se-reproduce',
       compromiso:
-        'Cómo funciona un programa que imprime su propio código, la primera etapa de Thompson, con uno de C de 173 bytes que el lector puede comprobar con `cmp`.',
+        'Cómo funciona un programa que imprime su propio código, la primera etapa de Thompson, con uno de C de 146 bytes que el lector puede comprobar con `cmp`.',
     },
     {
       id: 'compilador-que-recuerda',

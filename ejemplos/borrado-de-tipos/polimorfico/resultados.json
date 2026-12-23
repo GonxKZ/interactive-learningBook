@@ -1,0 +1,38 @@
+{
+  "id": "borrado-de-tipos/polimorfico",
+  "huella": "db4f0cf3cd28a2f0de43f54365491b3163a001ec4f99ce1831da799e0306e834",
+  "huellas": {
+    "manifiesto": "d493d10fac0abdfdfe6a5aea3ae605f3a378ac775b24fbf19eb614d0a9bd171c",
+    "archivos": [
+      {
+        "nombre": "polimorfico.cpp",
+        "huella": "82f8bd2a0de6ea00618dc8ebec2760cb68e322b063c53f5f1f95ffe36baf6391"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:51:06.974Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "polimorfico",
+      "orden": "g++ -std=c++23 -Wall -Wextra polimorfico.cpp -o polimorfico && ./polimorfico",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 36\nesta biblioteca no tiene std::indirect\nni std::polymorphic\n",
+      "errores": ""
+    },
+    {
+      "id": "polimorfico-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra polimorfico.cpp -o polimorfico && ./polimorfico",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 36\nesta biblioteca no tiene std::indirect\nni std::polymorphic\n",
+      "errores": ""
+    }
+  ]
+}

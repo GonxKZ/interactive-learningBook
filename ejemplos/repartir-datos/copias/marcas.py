@@ -1,5 +1,5 @@
 """Una escritura a medias y dos lecturas seguidas, en todos los órdenes
-en que los mensajes pueden llegar."""
+en que los mensajes pueden llegar. Cada lectura ocurre de una vez."""
 
 from itertools import combinations, permutations
 

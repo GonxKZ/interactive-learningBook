@@ -130,7 +130,7 @@ Para buscar se salta al dedo más largo que no se pase de la clave, y ese nodo h
 
 <Salida ejemplo="repartir-datos/chord" paso="chord" />
 
-Con cada salto queda menos de la mitad de lo que faltaba. Si la clave está a 12, el dedo de 8 deja 4 como mucho, porque si estuviera a 16 o más se habría usado el siguiente. A fuerza de partir por la mitad se llega a un trozo de círculo tan pequeño que en él ya no hay nadie más, y para eso hacen falta más o menos tantos saltos como veces se pueda partir por dos el número de nodos <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.3, teorema 2, p. 5" />.
+Lo que hay que alcanzar es el nodo que va justo delante de la clave, porque su sucesor es el dueño. Con cada salto queda menos de la mitad de lo que faltaba para llegar a él. Si está a 12, el dedo de 8 da a un nodo que estará entre 8 y 12, y quedan 4 como mucho. A fuerza de partir por la mitad se llega a un trozo de círculo tan pequeño que en él ya no hay nadie más, y para eso hacen falta más o menos tantos saltos como veces se pueda partir por dos el número de nodos <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.3, teorema 2, p. 5" />.
 
 <Predice id="saltos-en-chord" pregunta="En un anillo de 4096 nodos, ¿a cuántos se llega de media antes de dar con el dueño, contándolo a él?" ejemplo="repartir-datos/chord" paso="saltos">
   <Opcion salida="4096        6.9">A unos siete</Opcion>
@@ -157,7 +157,7 @@ Si el sucesor nombra a alguien que está en medio, ese es el sucesor de ahora en
 
 <Salida ejemplo="repartir-datos/chord" paso="entrar" />
 
-Al principio la mitad de las búsquedas acaban en un nodo que no es el dueño, porque los nuevos no están en el camino de nadie. A la quinta ronda no falla ninguna. Los dedos se ponen al día aparte, uno cada vez, y con dedos viejos solo se tarda un poco más, porque llevan a un nodo que también está en el círculo y desde ahí se sigue. Lo que tiene que estar bien es el sucesor.
+Al principio la mitad de las búsquedas acaban en un nodo que no es el dueño, porque los nuevos no están en el camino de nadie. A la quinta ronda no falla ninguna. Los dedos se ponen al día aparte, uno cada vez, y mientras solo entren nodos, con dedos viejos se tarda un poco más y ya está, porque llevan a uno que también está en el círculo y desde ahí se sigue. Lo que tiene que estar bien es el sucesor.
 
 Por eso lo peor es que se apague justo ese. Cada nodo apunta a varios de los que van detrás, y si el primero no contesta usa el segundo. Hemos apagado de golpe la mitad de un anillo de mil para ver cuántos hacen falta:
 
@@ -215,7 +215,7 @@ Lo que se fija es un número. Una escritura está hecha cuando la han confirmado
 
 <Salida ejemplo="repartir-datos/copias" paso="quorum" />
 
-Las tres filas del centro suman más de tres y ven siempre lo último, pero no dan lo mismo. Con W = 3 y R = 1 se lee muy deprisa y no se puede escribir si falta una. Con W = 1 y R = 3, al revés. Con dos y dos se puede escribir y leer con una caída, y es lo que más se usaba en Dynamo <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§6, p. 11" />. Si cada máquina falta una de cada cien veces, y cada una por su lado, a las tres copias les faltan dos o más tres veces de cada diez mil <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§5.2, p. 52" />.
+Las tres filas del centro suman más de tres y ven siempre lo último, pero no dan lo mismo. Con W = 3 y R = 1 se lee muy deprisa y no se puede escribir si falta una. Con W = 1 y R = 3 lo rápido es escribir, y con una caída no se puede leer. Con dos y dos se puede escribir y leer con una caída, y es lo que más se usaba en Dynamo <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§6, p. 11" />. Si cada máquina falta una de cada cien veces, y cada una por su lado, a las tres copias les faltan dos o más tres veces de cada diez mil <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§5.2, p. 52" />.
 
 Las preguntas se mandan a las tres y se espera a las dos primeras que contesten, así que una máquina lenta no retrasa a nadie <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.5, p. 7" />.
 
@@ -255,7 +255,7 @@ Con dos de las tres máquinas apagadas no hay quórum, y habría que decirle al 
 
 <Salida ejemplo="repartir-datos/copias" paso="relajado" />
 
-En la tercera línea se ha escrito en dos o más, se ha leído de dos, y ha salido lo viejo. R + W sigue siendo mayor que N, y los que leyeron no son los que escribieron. Con un quórum relajado no está asegurado leer lo último ni con la escritura terminada. Lo que se gana es que, con W = 1, se puede escribir mientras quede una sola máquina en pie en todo el sistema.
+En la tercera línea se ha escrito en dos o más, se ha leído de dos, y ha salido lo viejo. R + W sigue siendo mayor que N, y los que leyeron no son los que escribieron. A la D también se le pregunta, y tiene el carrito nuevo, pero lo guarda para otra y en nuestro programa no lo enseña. Con un quórum relajado no está asegurado leer lo último ni con la escritura terminada. Lo que se gana es que, con W = 1, se puede escribir mientras quede una sola máquina en pie en todo el sistema.
 
 <Instrumento id="ins-quorum-de-dynamo" />
 
@@ -308,6 +308,8 @@ La tercera es casi lo contrario de la idea de 1997. El círculo se corta una vez
 
 <Salida ejemplo="repartir-datos/anillo" paso="particiones" />
 
+Como los trozos caen donde caen, dos seguidos pueden ser de la misma máquina. Al sacar la lista de preferencia se saltan las repetidas, igual que se hacía con los puntos.
+
 Se mueve lo mismo que con el anillo, lo justo para la nueva. Como cada trozo es un archivo, se copia de una vez sin mirar qué hay dentro, y su árbol de Merkle sigue valiendo. La lista de quién tiene qué es de 64 nombres, y no de miles de puntos. En la prueba de Amazon, con treinta máquinas y tres copias, ocupaba mil veces menos <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§6.2, p. 13" />.
 
 A cambio, entrar o salir hay que coordinarlo, porque dos máquinas nuevas no pueden quedarse con el mismo trozo. Y el número de trozos se elige el primer día. Con 64 no se puede pasar de 64 máquinas.
@@ -316,22 +318,22 @@ A cambio, entrar o salir hay que coordinarlo, porque dos máquinas nuevas no pue
 
 <Desarrolla tema="pertenencia-por-rumores" />
 
-Todo esto cuenta con que las máquinas saben cómo está el círculo. Podría decirlo un servidor que lo tuviera apuntado, y el día que se apagara no se podría añadir ni quitar a nadie. En Dynamo, una persona da de alta la máquina nueva en cualquiera de las otras, y desde ahí la noticia corre sola. Cada segundo, cada máquina elige a otra al azar y las dos se cuentan lo que saben <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.8.1, p. 8" />. Es un <Define id="protocolo-de-rumores">protocolo de rumores</Define>:
+Todo esto cuenta con que las máquinas saben cómo está el círculo. Podría decirlo un servidor que lo tuviera apuntado, y el día que se apagara no se podría añadir ni quitar a nadie. En Dynamo, una persona da de alta la máquina nueva en cualquiera de las otras, y desde ahí la noticia corre sola. Cada segundo, cada máquina elige a otra al azar y las dos se cuentan lo que saben <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.8.1, p. 8" />. Es un <Define id="protocolo-de-rumores">protocolo de rumores</Define>. Los hay más sencillos, en los que llama la que tiene algo nuevo y las que no saben nada esperan a que las llamen. Este programa cuenta los segundos que tarda una noticia de las dos maneras:
 
 <Codigo ejemplo="repartir-datos/swim" archivo="rumores.py" region="rondas" />
 
-<Predice id="la-ultima-en-enterarse" pregunta="Son mil máquinas y cada una que lo sabe se lo cuenta a otra cada segundo. ¿Cuánto tarda en enterarse la última?" ejemplo="repartir-datos/swim" paso="rumores">
-  <Opcion>Unos diez segundos, porque mil se puede partir por dos diez veces</Opcion>
-  <Opcion salida="1000       17.9">Unos dieciocho segundos</Opcion>
-  <Opcion>Más de un minuto</Opcion>
+<Predice id="la-ultima-en-enterarse" pregunta="Son mil máquinas. Si solo llaman las que ya lo saben, la última se entera a los dieciocho segundos, más o menos. ¿Y si llaman todas, y en cada llamada las dos se cuentan lo que saben?" ejemplo="repartir-datos/swim" paso="rumores">
+  <Opcion>Lo mismo, porque la que no sabe nada no tiene nada que contar</Opcion>
+  <Opcion salida="1000              18.1                  9.1">La mitad, unos nueve</Opcion>
+  <Opcion>Unos dos segundos</Opcion>
   <Respuesta>
-  Unos dieciocho. Los primeros diez, más o menos, se van en que lo sepa la mitad, porque cada segundo lo sabe el doble. Los otros, en encontrar a las que faltan.
+  La mitad. La que no sabe nada no tiene nada que contar, pero puede tocarle una que sí, y entonces se entera. Al principio pasa pocas veces. Cuando ya lo saben casi todas, da igual a quién llame.
   </Respuesta>
 </Predice>
 
 <Salida ejemplo="repartir-datos/swim" paso="rumores" />
 
-Al final casi todas las llamadas van a quien ya lo sabe. En cada ronda, a una que no se ha enterado no la llama nadie con una probabilidad de más o menos 0,37, así que cada segundo quedan algo más de un tercio de las que quedaban. Con diez veces más máquinas se tarda unos seis segundos más.
+Cuando solo hablan las que lo saben, lo que más cuesta es el final. Casi todas las llamadas van a quien ya lo sabía, y a una de las que faltan no la llama nadie en ese segundo con una probabilidad de más o menos 0,37, así que cada vez quedan algo más de un tercio de las que quedaban. Si llaman todas, para que una siga sin saberlo tiene que haber llamado además a otra que tampoco lo sabe, y cuando faltan diez de mil eso ocurre muy pocas veces. Con diez veces más máquinas se tardan unos seis segundos más de la primera manera, y dos o tres de la segunda.
 
 Nadie sabe cuándo se ha enterado la última. Durante esos segundos unas calculan con un círculo y otras con el de antes, y una clave puede tener dos listas de preferencia. Y si se dan de alta dos máquinas a la vez, cada una por su lado, pueden tardar en saber la una de la otra. Para que el círculo no se quede partido hay unas pocas, las semillas, que todas conocen desde el principio y con las que todas acaban hablando <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.8.2, p. 9" />.
 
@@ -379,7 +381,7 @@ Para eso tiene que enterarse de que sospechan de ella, y las noticias viajan sin
 
 A una máquina le pueden llegar noticias contrarias en cualquier orden, «está viva», «es sospechosa» y «está viva» otra vez. ¿Cuál vale? Cada máquina lleva un número, que es el campo `vida` y que solo puede subir ella. Cuando se entera de que sospechan, lo sube y manda que está viva. La noticia con el número más alto gana, y con el mismo gana la sospecha. Darla por caída le gana a todo, y a partir de ahí hay que volver a entrar como si fuera nueva. En `manda` son cuatro líneas.
 
-Falta un detalle. Eligiendo al azar, una máquina concreta puede tardar muchísimo en preguntar a otra. En la salida de antes hay una que tardó 739 periodos en un grupo de cien. SWIM recorre la lista entera en un orden cualquiera, la baraja y vuelve a empezar. Así, entre dos preguntas de una máquina a otra pasan menos de dos vueltas, y con cien máquinas nunca más de 199 periodos <F id="16_pap_2002_das_gupta_motivala_swim_group_membership_dsn" en="§4.3, p. 7" />.
+Falta un detalle. Eligiendo al azar, una máquina concreta puede tardar muchísimo en preguntar a otra. En la salida de antes hay una que tardó 739 periodos, con cien en la lista. SWIM recorre la lista entera en un orden cualquiera, la baraja y vuelve a empezar. Así, entre dos preguntas de una máquina a otra pasan menos de dos vueltas, y con cien en la lista nunca más de 199 periodos <F id="16_pap_2002_das_gupta_motivala_swim_group_membership_dsn" en="§4.3, p. 7" />.
 
 Los autores lo probaron tirando uno de cada diez paquetes mientras diecisiete procesos iban entrando en un grupo. Sin sospechas, el grupo acabó con dos o con cuatro según cómo viajaran las noticias, porque se echaban unos a otros. Con sospechas se quedó en doce <F id="16_pap_2002_das_gupta_motivala_swim_group_membership_dsn" en="§5.3, p. 9" />. Doce tampoco son diecisiete. Con una red tan mala el plazo se acaba a veces antes de que llegue el desmentido.
 

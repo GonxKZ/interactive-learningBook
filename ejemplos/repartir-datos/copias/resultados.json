@@ -1,6 +1,6 @@
 {
   "id": "repartir-datos/copias",
-  "huella": "07d3e3be2e8a8b3f449f8d02b547353d065e6b031abf10a84c9fe7eb1767057b",
+  "huella": "9453c946399b659593cae3983215cc20dca3ea760574aabb6e549732d23e5d6d",
   "huellas": {
     "manifiesto": "88cdc8302b571743b041434b1c7cd664024c3b0813abc46f46bf1d11d318b7ac",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "marcas.py",
-        "huella": "26887b6f6bcf3b7a063b9392122d6ed1984cdc0d72e3e2fceebd3838207f1b39"
+        "huella": "8989bf8d8fab9235966123357d895ad41e0f0ef2122b5f168c23aee0d3d63941"
       },
       {
         "nombre": "relajado.py",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:44:20.753Z",
+  "ejecutado": "2026-12-23T11:13:26.057Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

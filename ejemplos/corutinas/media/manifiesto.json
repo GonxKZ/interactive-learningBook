@@ -1,0 +1,21 @@
+{
+  "id": "corutinas/media",
+  "titulo": "Mandarle datos a una función parada",
+  "archivos": [
+    "media.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una media que se va corrigiendo",
+      "orden": "python3 media.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30.0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

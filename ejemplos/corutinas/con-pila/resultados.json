@@ -1,0 +1,33 @@
+{
+  "id": "corutinas/con-pila",
+  "huella": "930aa3e78d50f4cf5466be9b56e1e59c49a0c7cfa86692408208fa7f04ca5cef",
+  "huellas": {
+    "manifiesto": "62a5b3da61fba6b1b79c15297ef4d103eb84c8c70c449a28f78afa6cbfebd247",
+    "archivos": [
+      {
+        "nombre": "corutina.h",
+        "huella": "51487dfd4ae9b509b22dc0f97860bfa37956c794f58ed46059609f877dfb66f5"
+      },
+      {
+        "nombre": "arbol.c",
+        "huella": "d88f2b6722cfc6e9cbcf58933c299c634f25236d574c6f9b73130d69b54ecb79"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:46.180Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 arbol.c -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3 4 5 \n1000 corutinas paradas: 4096 bytes de pila cada una\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "corutinas/jvm",
+  "titulo": "La continuación que lleva Java por dentro",
+  "archivos": [
+    "Parada.java",
+    "Bytes.java"
+  ],
+  "pasos": [
+    {
+      "id": "parada",
+      "titulo": "Pararse a tres llamadas de profundidad",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Parada.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Parada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelvo al nivel 3"
+        }
+      }
+    },
+    {
+      "id": "bytes",
+      "titulo": "Lo que ocupa parada",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Bytes.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Bytes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a 100 llamadas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

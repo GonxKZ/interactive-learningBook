@@ -14,8 +14,24 @@
     overflow: hidden auto;
     font: 0.8125rem / 1.35 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
-    /* Impreso, lo que va en tinta sigue en tinta aunque el navegador quite los fondos. */
-    print-color-adjust: exact;
+
+    /* Lo que va entintado, y su letra en el color del papel. */
+    --relleno-vivo: var(--acento);
+    --en-el-vivo: var(--sobre-acento);
+    --relleno: var(--tinta);
+    --en-el-relleno: var(--papel-elevado);
+    --canto: var(--trazo);
+  }
+
+  /* Al imprimir, y con el contraste alto del sistema, no hay fondos: el canto grueso y la tinta hacen de relleno. */
+  @media print, (forced-colors: active) {
+    .texto {
+      --relleno-vivo: none;
+      --en-el-vivo: var(--tinta);
+      --relleno: none;
+      --en-el-relleno: var(--tinta);
+      --canto: 0.15rem;
+    }
   }
 
   .texto[data-lee] {
@@ -206,23 +222,25 @@
     min-inline-size: 1.25rem;
     block-size: 1.0625rem;
     padding: 0 3px;
-    border: var(--trazo) solid var(--tinta);
+    border: var(--canto) solid var(--tinta);
     border-block-end: 0;
     border-radius: 3px 3px 0 0;
-    background: var(--tinta);
-    color: var(--papel-elevado);
+    background: var(--relleno);
+    color: var(--en-el-relleno);
     font-weight: 700;
   }
 
   .texto__sobre[data-papel='sigue'] > .texto__solapa {
     block-size: 0.8125rem;
-    border-color: var(--linea-firme);
+    border: var(--trazo) solid var(--linea-firme);
+    border-block-end: 0;
     background: var(--papel-hundido);
     color: var(--tinta);
   }
 
   .texto__sobre[data-papel='ninguno'] > .texto__solapa {
     inline-size: 100%;
+    border-width: var(--trazo) var(--trazo) 0;
     border-style: dashed;
     background: none;
     color: var(--tinta);
@@ -231,7 +249,7 @@
 
   /* La que acaba de salir se marca en sus otras dos partes: en la solapa entintada no se leería. */
   .texto__sobre:not([data-papel='sigue'], [data-papel='ninguno']) > .texto__solapa > i:not([data-en-camino]) {
-    color: var(--papel-elevado);
+    color: var(--en-el-relleno);
   }
 
   .texto__carga,
@@ -288,8 +306,9 @@
 
   /* El que toca leer. Los que ya se han leído quedan abiertos. */
   .texto__sobre[data-toca] > :last-child {
-    background: var(--acento);
-    color: var(--sobre-acento);
+    background: var(--relleno-vivo);
+    outline: var(--trazo-firme) solid var(--acento);
+    color: var(--en-el-vivo);
   }
 
   .texto__sobre[data-leido] > .texto__carga {
@@ -331,9 +350,9 @@
   }
 
   .texto__lupa > button[data-bit='1'] {
-    border-color: var(--tinta);
-    background: var(--tinta);
-    color: var(--papel-elevado);
+    border: var(--canto) solid var(--tinta);
+    background: var(--relleno);
+    color: var(--en-el-relleno);
     font-weight: 700;
   }
 

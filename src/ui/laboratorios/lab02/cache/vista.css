@@ -28,6 +28,7 @@
     --fila: max(24px, calc(1.75 * var(--cifra)));
     --rotulo: clamp(10px, 5cqi, var(--cuerpo-rotulo));
     --renglon-de-codigo: max(24px, calc(1.35 * var(--rotulo)));
+    --titulo: calc(1.2 * var(--rotulo));
     display: flex;
     flex: 0 1 auto;
     flex-direction: column;
@@ -292,7 +293,7 @@
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     flex: 0 1 auto;
-    min-block-size: calc(1.2em + var(--a-la-vista, 1) * var(--fila));
+    min-block-size: calc(var(--titulo) + var(--a-la-vista, 1) * var(--fila));
   }
 
   .cache-nivel {
@@ -307,7 +308,7 @@
   .cache-nivel[data-con-plano] {
     grid-template-rows: auto auto minmax(0, 1fr);
     --alto-de-plano: calc(var(--filas) * 2.75px);
-    min-block-size: calc(1.2em + var(--alto-de-plano) + 4px + var(--a-la-vista) * var(--fila));
+    min-block-size: calc(var(--titulo) + var(--alto-de-plano) + 4px + var(--a-la-vista) * var(--fila));
   }
 
   .cache-memoria[data-con-nombres] {
@@ -319,15 +320,15 @@
     flex-direction: column;
     flex: 0 1000 auto;
     gap: 4px;
-    min-block-size: calc(1.2em + var(--fila));
+    min-block-size: calc(var(--titulo) + var(--fila));
   }
 
   .cache-abajo:has(.cache-nombres) {
-    min-block-size: calc(2.4em + var(--fila));
+    min-block-size: calc(2 * var(--titulo) + var(--fila));
   }
 
   .cache-abajo[data-con-gemela] {
-    min-block-size: calc(1.2em + var(--fila) + 28px);
+    min-block-size: calc(var(--titulo) + var(--fila) + 28px);
   }
 
   .cache-titulo {
@@ -721,7 +722,7 @@
       display: grid;
       grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
       column-gap: 0;
-      min-block-size: calc(1.2em + var(--fila));
+      min-block-size: calc(var(--titulo) + var(--fila));
       padding-inline-start: var(--canto);
     }
 

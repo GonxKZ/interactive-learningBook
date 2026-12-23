@@ -17,7 +17,17 @@ Aquí está tres veces seguidas, compilado con GCC. Con Clang salen otros tres n
   </Respuesta>
 </Predice>
 
-Un vector guarda sus elementos en un trozo de memoria. <Epi c="implementacion">En esta biblioteca, el de la caja tenía sitio justo para una partícula.</Epi> Al llegar la segunda, el vector pide un trozo mayor, muda allí la primera y libera el antiguo. A partir de ese momento, las referencias a los elementos que había dejan de valer <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.5, párr. 2" />. `primera` sigue nombrando el trozo liberado, y lo que se lee allí es lo que haya dejado quien lo esté usando ahora.
+Un vector guarda sus elementos en un trozo de memoria. <Epi c="implementacion">En esta biblioteca, el de la caja tenía sitio justo para una partícula.</Epi> Al llegar la segunda, el vector pide un trozo mayor, muda allí la primera y libera el antiguo. A partir de ese momento, las referencias a los elementos que había dejan de valer <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.5, párr. 2" />. `primera` sigue nombrando el trozo liberado, y allí la partícula ya no está.
+
+<Nota titulo="De dónde sale ese número">
+
+Lo escribe glibc, la biblioteca que reparte la memoria. Apunta en una lista los trozos que se liberan, como viste en <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>, y la lista la guarda dentro de los propios trozos, donde estaba la partícula. <Epi c="observacion">Aquí ha escrito encima de `x` la dirección del trozo sin sus tres últimas cifras hexadecimales.</Epi> La dirección cambia cada vez que se ejecuta el programa, y con ella el número. Este programa escribe los dos para compararlos:
+
+<Codigo ejemplo="que-es-un-tipo/la-caja-crece" archivo="quien.cpp" />
+
+<Salida ejemplo="que-es-un-tipo/la-caja-crece" paso="quien" />
+
+</Nota>
 
 Sin embargo, el mismo compilador que ha dejado pasar eso se niega a compilar este otro:
 
@@ -41,7 +51,7 @@ La segunda son las **operaciones**. El mismo signo hace cosas distintas según a
 
 <Salida ejemplo="que-es-un-tipo/tres-tipos" paso="dividir" />
 
-Con dos `int`, `/` da el cociente y tira el resto. Con dos `double` da el resultado con sus decimales, redondeado al `double` más cercano. Y hay operaciones que un tipo no tiene. El resto de dividir, `%`, solo existe para los enteros <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.5, párr. 2" />, y pedírselo a dos `double` no compila:
+Con dos `int`, `/` da el cociente y tira el resto. Con dos `double` da el resultado con sus decimales, redondeado al `double` más cercano. Y hay operaciones que un tipo no tiene. El resto de dividir, `%`, pide enteros <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.5, párr. 2" />, y pedírselo a dos `double` no compila:
 
 <Salida ejemplo="que-es-un-tipo/tres-tipos" paso="resto" />
 
@@ -64,7 +74,7 @@ Hay algo raro en la última línea. Un `bool` solo tiene dos valores, le bastar�
 
 </Comparativa>
 
-La primera y la última fila dependen de la máquina. <Epi c="norma">C++ exige que un `int` tenga al menos 16 bits</Epi> y deja el resto a cada implementación <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.2, párr. 4 y tabla 14" />. Los 32 los fija la <T id="abi" adelanto="el acuerdo sobre tamaños, registros y llamadas que permite juntar código de varios compiladores">ABI</T> de Linux en x86-64 <F id="system-v-2025-amd64-psabi" en="§3.1.2, figura 3.1" />.
+La primera y la última fila dependen de la máquina. <Epi c="norma">C++ exige que un `int` tenga al menos 16 bits</Epi> y deja el resto a cada implementación <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.2, párr. 4 y tabla 14" />. Los 32 los fija la <T id="abi">ABI</T> de Linux en x86-64 <F id="system-v-2025-amd64-psabi" en="§3.1.2, figura 3.1" />.
 
 ### Un tipo tiene además identidad
 
@@ -85,7 +95,7 @@ Son dos tipos distintos, y un puntero a uno no sirve para el otro.
   </Respuesta>
 </Predice>
 
-La norma lo dice en una nota. Aunque una implementación dé a dos tipos fundamentales la misma representación, siguen siendo tipos diferentes <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.2, nota 11" />. Tiene una razón práctica. En Windows de 64 bits un `long` mide 4 bytes, y un programa que los mezclara funcionaría aquí y fallaría allí. Cómo se decide si dos tipos son el mismo se cuenta en el último apartado, y de ahí sale una de las herramientas más útiles del volumen.
+La norma lo dice en una nota. Aunque una implementación dé a dos tipos fundamentales la misma representación, siguen siendo tipos diferentes <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.2, nota 11" />. Tiene una razón práctica. En Windows de 64 bits un `long` mide 4 bytes, como viste en <C id="enteros">Cómo se guarda un entero</C>, y un programa que los mezclara funcionaría aquí y fallaría allí. Cómo se decide si dos tipos son el mismo se cuenta en el último apartado, y de ahí sale una de las herramientas más útiles del volumen.
 
 ## Los mismos bits leídos con otro tipo
 
@@ -123,7 +133,7 @@ Ninguna de las dos respuestas es más verdadera. En la memoria hay 32 bits, `0x3
 
 El entero crece en uno. El `float` pasa al siguiente que existe, que está a poco más de una diezmillonésima. Ahora cambia el primero, el del signo. El `float` pasa a ser −1 y el entero sin signo pega un salto de más de dos mil millones, porque para él ese bit vale 2³¹.
 
-En <C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C> está lo que `std::bit_cast` pide a cambio, que los dos tipos midan lo mismo y se puedan copiar byte a byte. Solo falta una advertencia. Si los bits que copias no son un valor del tipo de destino, como un 2 en un `bool`, el resultado es <T id="comportamiento-indefinido" adelanto="lo que la norma no define, y el compilador da por hecho que no ocurre">comportamiento indefinido</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.15.3, párr. 2" />.
+En <C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C> está lo que `std::bit_cast` pide a cambio, que los dos tipos midan lo mismo y se puedan copiar byte a byte. Solo falta una advertencia. Si los bits que copias no son un valor del tipo de destino, como un 2 en un `bool`, el resultado es <T id="comportamiento-indefinido">comportamiento indefinido</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.15.3, párr. 2" />.
 
 ## El tipo de cada expresión se sabe antes de ejecutar
 
@@ -149,25 +159,29 @@ La media de 7 y 8 es 7,5. Para que quepan los decimales, la guardamos en un `dou
   </Respuesta>
 </Predice>
 
-El `double` llega tarde. El compilador da un tipo a cada expresión, empezando por las más pequeñas, y no mira para qué se va a usar el resultado. En <C id="analisis-semantico">Del árbol al significado</C> leíste el árbol de Clang, que apunta ese tipo en cada nudo. El de esta línea es así:
+El `double` llega tarde. El compilador da un tipo a cada expresión, empezando por las más pequeñas, y en una cuenta no mira para qué se va a usar el resultado. En <C id="analisis-semantico">Del árbol al significado</C> leíste el árbol de Clang, que apunta ese tipo en cada nudo. El de esta línea es así:
 
 <Salida ejemplo="que-es-un-tipo/media" paso="arbol" />
 
 Léelo de abajo arriba. 7, 8 y 2 son `int`. La suma de dos `int` es un `int`, y la división de dos `int`, también, así que ahí se pierde el medio. La conversión a `double` (`IntegralToFloating`) está más arriba y ya solo recibe un 7. Basta con escribir `2.0` para que la división tenga un `double` a un lado y el otro se convierta antes de dividir.
 
-Todo eso ha pasado sin ejecutar nada. Que el tipo de cada expresión se pueda determinar leyendo el programa es lo que se llama <Define id="tipado-estatico">tipado estático</Define> <F id="08-paper-1985-cardelli-wegner-polymorphism" en="§1.2" />. *Estático* quiere decir aquí «antes de que corra», y no tiene que ver con el `static` de C.
+Todo eso ha pasado sin ejecutar nada. Que el tipo de cada expresión se pueda determinar leyendo el programa es lo que se llama <Define id="tipado-estatico">tipado estático</Define> <F id="05-1985-cardelli-wegner-on-understanding-types-polymorphism" en="§1.2" />. *Estático* quiere decir aquí «antes de que corra», y no tiene que ver con el `static` de C.
 
-El compilador usa ese dato para tres cosas.
+De una declaración tan corta como `int edad = 25;` el compilador saca ya casi todo lo que necesita. Toca cada parte para ver qué decide:
 
-Lo usa para **elegir las instrucciones**. Estas dos funciones se diferencian solo en los tipos. Señala cada `a + b` y mira en qué se ha convertido:
+<Lamina id="lam-tipo-como-contrato" pieza="tipo" />
+
+Ese dato, el tipo, lo usa para tres cosas.
+
+La primera es **elegir las instrucciones**. Las dos funciones de aquí hacen la misma suma, una con `int` y otra con `double`. Señala `a + b`, luego `x + y`, y mira en qué se han convertido:
 
 <RayosX id="rx-suma-segun-el-tipo" />
 
 La de `int` recibe los números en los registros de enteros y los suma con la unidad de enteros. La de `double` los recibe en otros registros y usa una instrucción que suma en coma flotante. El signo `+` no ha decidido nada. En los dos nudos del árbol pone `'+'`, y lo que cambia es el tipo que lleva delante.
 
-Lo usa para **calcular sitios**. Cuando escribes `caja[1].v`, el compilador sabe que una `Particula` mide 8 bytes y que `v` está en el cuarto, y convierte la expresión en una dirección, la del principio del vector más 12. Si no supiera el tipo de los elementos, no sabría cuánto avanzar.
+La segunda, **calcular sitios**. Cuando escribes `caja[1].v`, el compilador sabe que una `Particula` mide 8 bytes y que su `v` empieza 4 bytes más allá del principio. Con eso convierte la expresión en una dirección, la del primer elemento más 12. Si no supiera el tipo de los elementos, no sabría cuánto avanzar.
 
-Y lo usa para **rechazar programas**, que es en lo que pensamos cuando se habla de tipos. Cuando llegaron a C, eso era lo de menos. Dennis Ritchie partía de B, un lenguaje con un solo tipo de dato, la palabra de la máquina. En 1971 tenía delante un PDP-11, que manejaba bytes sueltos y para el que el fabricante había prometido coma flotante. Hacía falta distinguir un carácter de una palabra, y un puntero a bytes de uno a palabras, para generar buenas instrucciones. Contó después que otras cuestiones, como que los tipos dieran seguridad y que se comprobaran las llamadas entre partes de un programa, no parecían entonces tan importantes como llegaron a ser <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 6" />. La historia entera está en <C id="de-cpl-a-c">De CPL a C</C>.
+La tercera es **rechazar programas**, que es en lo que se piensa cuando se habla de tipos. Cuando llegaron a C, eso era lo de menos. Dennis Ritchie partía de B, un lenguaje con un solo tipo de dato, la palabra de la máquina. En 1971 tenía delante un PDP-11, que manejaba bytes sueltos y para el que el fabricante había prometido coma flotante. Los tipos entraron en el lenguaje para manejar los caracteres y las direcciones de byte, y para lo que venía. Contó después que otras cuestiones, como que los tipos dieran seguridad y que se comprobaran las llamadas entre partes de un programa, no parecían entonces tan importantes como llegaron a ser <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 6" />. La historia entera está en <C id="de-cpl-a-c">De CPL a C</C>.
 
 ## `auto` escribe el tipo y después ya no lo cambia
 
@@ -225,7 +239,7 @@ Rust mira el resto de la función. Aquí se crea un `Vec`, que es su vector, sin
 
 <Salida ejemplo="que-es-un-tipo/auto-fija" paso="despues" />
 
-`7_u8` es un 7 de tipo entero sin signo de 8 bits. Al compilar la primera línea no se sabe qué guarda `pasos`, y es la segunda la que lo decide. `type_name_of_val` escribe el nombre del tipo, y ahí está, `Vec<u8>`. En las funciones Rust se para, y hay que escribir el tipo de cada parámetro.
+`7_u8` es un 7 de tipo entero sin signo de 8 bits. Al compilar la primera línea no se sabe qué guarda `pasos`, y es la segunda la que lo decide. `type_name_of_val` escribe el nombre del tipo, y ahí está, `Vec<u8>`. A los parámetros de una función no llega, y su tipo hay que escribirlo.
 
 ML va más lejos. En <C id="inferencia-de-tipos">Tipos que se deducen</C> has sacado a mano el tipo de una función entera, parámetros incluidos, sin que nadie hubiera escrito uno solo. Por eso se dice que la <T id="inferencia-de-tipos">inferencia</T> de ML es global y la de C++, local.
 
@@ -267,7 +281,7 @@ El de C++ no llega a existir.
   </Respuesta>
 </Predice>
 
-El compilador de C++ comprueba todas las líneas, se vaya a pasar por ellas o no. Python no ha dicho nada porque aún no ha mirado. Si se le escribe algo detrás en la terminal, entra en el `if` y entonces sí:
+El compilador de C++ comprueba todas las líneas de una función corriente, se vaya a pasar por ellas o no. Solo con las plantillas espera a saber los tipos. Python no ha dicho nada porque aún no ha mirado. Si se le escribe algo detrás en la terminal, entra en el `if` y entonces sí:
 
 <Salida ejemplo="que-es-un-tipo/no-se-ejecuta" paso="python-pasa" />
 
@@ -277,7 +291,7 @@ Para poder quejarse a mitad de camino, Python tiene que saber en ese momento que
 
 <Salida ejemplo="que-es-un-tipo/no-se-ejecuta" paso="etiquetas" />
 
-El nombre `x` no tiene tipo. Lo tiene el objeto al que se refiere en cada momento, y ese objeto no lo cambia nunca <F id="08-guide-2026-python-datamodel" en="§3.1" />. Llevarlo encima ocupa sitio. `sys.getsizeof` dice cuántos bytes mide un objeto, y <Epi c="observacion">en este Python 3.14, el 1 mide 28</Epi>, donde a C++ le bastan 4. En esos 28 bytes van el número, la dirección de su tipo y la cuenta de quién lo está usando, que se desmontan en <C id="pyobject">En CPython todo es un PyObject</C>.
+El nombre `x` no tiene tipo. Lo tiene el objeto al que se refiere en cada momento, y un objeto conserva el suyo hasta el final, salvo trucos que la propia documentación desaconseja <F id="08-guide-2026-python-datamodel" en="§3.1 y nota 1" />. Llevarlo encima ocupa sitio. `sys.getsizeof` dice cuántos bytes mide un objeto, y <Epi c="observacion">en este Python 3.14, el 1 mide 28</Epi>, donde a C++ le bastan 4. En todos los objetos van la dirección de su tipo y la cuenta de cuántos lo están usando <F id="09-2026-python-capi-structures" en="«PyObject»" />, y detrás, el número. Esos bytes se desmontan en <C id="pyobject">En CPython todo es un PyObject</C>.
 
 A eso se le llama <Define id="tipado-dinamico">tipado dinámico</Define>. El tipo acompaña a cada valor mientras el programa corre, y se mira en el momento de operar con él. Cardelli prefiere hablar de *comprobación* dinámica y guarda la palabra *tipo* para lo que se sabe antes de ejecutar <F id="08-paper-1996-cardelli-type-systems" en="pág. 1" />. El nombre corriente es el otro, y aquí usamos el corriente, pero la advertencia sirve para no olvidar que son dos cosas con la misma palabra. En C++ el tipo está en el texto del programa y en Python está en cada objeto.
 
@@ -292,9 +306,9 @@ A eso se le llama <Define id="tipado-dinamico">tipado dinámico</Define>. El tip
 
 </Comparativa>
 
-Adelantarse tiene un precio, y lo acabas de ver. El programa de C++ no habría fallado nunca, y se ha rechazado igual. Que se vaya a pasar por una línea depende, en general, de lo que ocurra al ejecutar, y ningún programa puede averiguarlo siempre mirando el texto (<C id="lo-indecidible">Lo que ningún programa puede hacer</C>). El comprobador de tipos no lo intenta. Rechaza lo que no puede garantizar, aunque a veces fuera a ir bien <F id="08-paper-1996-cardelli-type-systems" en="pág. 3 y 4" />.
+Adelantarse tiene un precio, y lo acabas de ver. El programa de C++ no habría fallado nunca, y se ha rechazado igual. Que se vaya a pasar por una línea depende, en general, de lo que ocurra al ejecutar, y ningún programa puede averiguarlo siempre mirando el texto (<C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>). El comprobador de tipos no lo intenta. Rechaza lo que no puede garantizar, aunque a veces fuera a ir bien <F id="08-paper-1996-cardelli-type-systems" en="pág. 3 y 4" />. El libro de Rust explica por qué se prefiere así, y es que más vale rechazar algún programa bueno que aceptar alguno malo <F id="10-2026-the-rust-programming-language-print" en="«Unsafe Rust»" />.
 
-Hay lenguajes que hacen las dos cosas. Java comprueba los tipos al compilar, y además cada objeto recuerda su clase y ciertas operaciones la consultan. En C++ pasa con las clases que tienen funciones virtuales, y se cuenta en <C id="herencia-multiple-y-rtti">Herencia múltiple y RTTI</C>.
+Hay lenguajes que hacen las dos cosas. Java comprueba los tipos al compilar, y además cada objeto recuerda su clase y ciertas operaciones la consultan. En C++ pasa con las clases que tienen <T id="funcion-virtual" adelanto="las que cada clase derivada puede escribir a su manera, y se eligen mientras el programa corre">funciones virtuales</T>, y se cuenta en <C id="herencia-multiple-y-rtti">Herencia múltiple y tipos en ejecución</C>.
 
 ## Convertir sin que nadie lo pida
 
@@ -320,7 +334,7 @@ En la resta del apartado anterior, C++ se ha negado a mezclar un entero y un tex
   </Respuesta>
 </Predice>
 
-`"hola"` es un array de cinco caracteres, los cuatro que se ven y el cero del final. Aquí el array se convierte en un puntero a su primer elemento, como en <C id="punteros-y-arrays">Punteros y arrays</C>, y sumarle 1 a un puntero lleva al elemento siguiente. Desde la `o` hasta el final se lee `ola`. Nadie ha juntado textos ni ha sumado números, y el programa está bien tipado. Clang compila lo mismo, pero sospecha y lo dice:
+`"hola"` es un array de cinco caracteres, los cuatro que se ven y el cero del final. Aquí el array se convierte en un puntero a su primer elemento, como en <C id="punteros-y-arrays">Punteros y arrays en C</C>, y sumarle 1 a un puntero lleva al elemento siguiente. Desde la `o` hasta el final se lee `ola`. Nadie ha juntado textos ni ha sumado números, y el programa está bien tipado. Clang compila lo mismo, pero sospecha y lo dice:
 
 <Salida ejemplo="que-es-un-tipo/uno-mas-hola" paso="clang" />
 
@@ -340,7 +354,7 @@ Y JavaScript convierte el 1 en texto y junta los dos:
 
 Colócalos según dos preguntas, si se comprueba al compilar o al ejecutar y si el lenguaje convierte por su cuenta. Salen las cuatro combinaciones:
 
-<Comparativa titulo="Qué hace cada lenguaje con 1 + &quot;hola&quot;">
+<Comparativa titulo="Qué hace cada lenguaje al sumar un 1 y un texto">
 
 | | Se comprueba al compilar | Se comprueba al ejecutar |
 |---|---|---|
@@ -349,17 +363,27 @@ Colócalos según dos preguntas, si se comprueba al compilar o al ejecutar y si 
 
 </Comparativa>
 
-Son dos cuestiones independientes, y es fácil mezclarlas. Quien se queja de que «C++ deja hacer de todo» suele estar hablando de las conversiones, y quien dice que «en Python los errores salen tarde», del momento de comprobar.
+Son dos cuestiones independientes. Que C++ compruebe pronto no quita para que antes de rechazar algo pruebe a convertirlo, y de las dos cosas juntas sale `ola`.
 
 Una <T id="conversion-implicita" adelanto="un cambio de tipo que el compilador añade sin que esté escrito">conversión implícita</T> está permitida por las reglas del lenguaje, así que un programa que pierde datos por culpa de una puede estar bien tipado. Este hace cuatro:
 
 <Codigo ejemplo="que-es-un-tipo/pierde-sin-avisar" archivo="pierde.cpp" />
 
-Con `-Wall -Wextra`, GCC avisa solo de una, la última, y escribe esto:
+<Predice id="de-cuantas-avisa" pregunta="Con `-Wall -Wextra`, los avisos que se piden casi siempre, ¿de cuál se queja GCC?">
+  <Opcion>De las cuatro</Opcion>
+  <Opcion>Del 3.9 y del texto</Opcion>
+  <Opcion correcta>Solo del 1000</Opcion>
+  <Opcion>De ninguna</Opcion>
+  <Respuesta>
+
+Y además el programa funciona, y escribe lo que ha quedado en cada variable.
 
 <Salida ejemplo="que-es-un-tipo/pierde-sin-avisar" paso="gcc" />
 
-El 3,9 pierde los decimales <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.11, párr. 1" />. El texto `"no"` se convierte en `true`, porque pasa a ser un puntero y todo puntero que no sea nulo es cierto <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.15, párr. 1" />. El −1 no cabe en un `unsigned` y da la vuelta, como en <C id="enteros">Enteros</C>. El 1000 no cabe en un `char` y se queda en sus ocho bits bajos. Para que GCC se queje también de la primera y de la tercera hay que pedirle `-Wconversion` y `-Wsign-conversion`. De la segunda no avisa ni con esas.
+  </Respuesta>
+</Predice>
+
+El 3,9 pierde los decimales <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.11, párr. 1" />. El texto `"no"` se convierte en `true`, porque pasa a ser un puntero y todo puntero que no sea nulo es cierto <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.15, párr. 1" />. El −1 no cabe en un `unsigned` y da la vuelta. El 1000 no cabe en un `char` y se queda en sus ocho bits bajos. Para que GCC se queje también de la primera y de la tercera hay que pedirle `-Wconversion` y `-Wsign-conversion`. De la segunda no avisa ni con esas.
 
 Rust rechaza las dos conversiones entre números con decimales y sin ellos, también la que no perdería nada:
 
@@ -373,9 +397,11 @@ La lista completa de las conversiones de C++, y cómo apagar las tuyas, está en
 
 <Desarrolla tema="fuerte-y-debil" />
 
-Si has oído hablar de tipos, habrás oído que tal lenguaje es «fuertemente tipado» y tal otro no. Antes de discutirlo conviene preguntar qué quiere decir, porque hay varias respuestas, y dos de ellas llevan la misma firma.
+Si has oído hablar de tipos, habrás oído que tal lenguaje es «fuertemente tipado» y tal otro no. Antes de discutirlo conviene preguntar qué quiere decir. Hay varias respuestas, y dos de ellas llevan la misma firma.
 
-En 1985, Luca Cardelli y Peter Wegner llamaron *fuertemente tipado* a un lenguaje cuyo compilador garantiza que los programas que acepta se ejecutarán sin errores de tipo, y añadieron que todo lenguaje de tipado estático lo es <F id="08-paper-1985-cardelli-wegner-polymorphism" en="§1.2" />. En 1996, Cardelli escribió un repaso de los sistemas de tipos en el que avisa al principio de que va a evitar la expresión, por corriente que sea, porque es ambigua <F id="08-paper-1996-cardelli-type-systems" en="pág. 1" />. En su lugar habla de lenguajes *fuertemente comprobados*, aquellos en los que ningún programa comete un error prohibido, lo impida quien lo impida. LISP lo es, y no comprueba nada antes de ejecutar <F id="08-paper-1996-cardelli-type-systems" en="pág. 4" />. Con la definición de 1985 no pasaría, porque acepta programas que después se paran con un error de tipos.
+En 1985, Luca Cardelli y Peter Wegner llamaron *fuertemente tipado* a un lenguaje cuyo compilador garantiza que los programas que acepta se ejecutarán sin errores de tipo, y añadieron que todo lenguaje de tipado estático lo es <F id="05-1985-cardelli-wegner-on-understanding-types-polymorphism" en="§1.2" />. En 1996, Cardelli escribió un repaso de los sistemas de tipos en el que avisa al principio de que va a evitar la expresión, por corriente que sea, porque es ambigua <F id="08-paper-1996-cardelli-type-systems" en="pág. 1" />. En su lugar habla de lenguajes *fuertemente comprobados*, aquellos en los que ningún programa comete un error prohibido, lo impida quien lo impida. LISP lo es, y no comprueba nada antes de ejecutar <F id="08-paper-1996-cardelli-type-systems" en="pág. 4" />. Con la frase de 1985 en la mano no lo sería, porque acepta programas que después se paran con un error de tipos.
+
+La especificación de Java da una tercera. Dice que Java es fuertemente tipado porque sus tipos limitan los valores que puede tener una variable y las operaciones que admiten <F id="09-2026-jls27" en="§4" />. Eso lo hace cualquier lenguaje con tipos, también C.
 
 El mismo lenguaje es fuerte o no lo es según qué texto abras. Es más útil hacer estas tres preguntas, que tienen respuesta:
 
@@ -390,7 +416,7 @@ El mismo lenguaje es fuerte o no lo es según qué texto abras. Es más útil ha
 
 </Comparativa>
 
-La última columna habla de lo que se puede escribir en cada lenguaje. Un intérprete es un programa, casi siempre de C o de C++, y si él tiene un fallo puede pasar cualquier cosa. Y desde Python se puede llamar a una biblioteca de C, con lo que se vuelve a la primera fila.
+La última columna habla de lo que se puede escribir en cada lenguaje. En Rust, lo que va dentro de `unsafe` renuncia a parte de las comprobaciones <F id="10-2026-the-rust-programming-language-print" en="«Unsafe Rust»" />. El intérprete de Python que has usado está escrito en C, y si tiene un fallo puede pasar lo mismo que en cualquier programa de C. Desde Python se puede llamar además a bibliotecas de C, y entonces vale lo de la primera fila.
 
 Las dos primeras columnas ya las has visto funcionar. La tercera es la del programa del principio.
 
@@ -408,19 +434,30 @@ En C++ se puede contestar mientras el programa corre, con un vigilante. `-fsanit
 
 Es un <T id="uso-tras-liberar">uso tras liberar</T> de 4 bytes, los del `int`. Con el tamaño y el tipo de lo que se leía no había ningún problema.
 
-Otros lenguajes meten esa segunda pregunta en el tipo. Este es el mismo programa en Rust:
+Este es el mismo programa en Rust:
 
 <Codigo ejemplo="que-es-un-tipo/la-caja-crece" archivo="crece.rs" />
 
+<Predice id="la-caja-en-rust" pregunta="¿Qué pasa con él?">
+  <Opcion>Compila y escribe 7, porque Rust muda también la referencia</Opcion>
+  <Opcion>Compila y se para al leer `primera.x`</Opcion>
+  <Opcion correcta>No compila</Opcion>
+  <Respuesta>
+
+El error señala el `push`, y no la lectura de después.
+
 <Salida ejemplo="que-es-un-tipo/la-caja-crece" paso="rust" />
 
-En Rust, una referencia lleva en su tipo el tramo de programa en el que se puede usar, y mientras alguien la vaya a usar nadie puede cambiar el vector. `primera` se usa en la última línea, así que el `push` de antes está prohibido. La comprobación es estática, como las de C++, y contesta a algo que C++ no pregunta. Cómo lo consigue se cuenta en <C id="prestamos">Prestar sin perder</C>.
+  </Respuesta>
+</Predice>
+
+Rust mete en el tipo la pregunta que faltaba. Una referencia lleva en el suyo el tramo de programa en el que se puede usar, y mientras alguien la vaya a usar nadie puede cambiar el vector <F id="10-2026-the-rust-programming-language-print" en="«The Rules of References»" />. `primera` se usa en la última línea, así que el `push` de antes está prohibido. La comprobación es estática, como las de C++, y contesta a algo que C++ no pregunta. Cómo lo consigue se cuenta en <C id="prestamos">Prestar un valor sin entregarlo</C>.
 
 ## Errores que paran el programa y errores que lo dejan seguir
 
 <Desarrolla tema="definicion-de-cardelli" />
 
-El repaso de Cardelli pone nombres a todo esto, y merece la pena aprenderlos porque son los que usa casi todo lo que se ha escrito después.
+El repaso de Cardelli pone nombres a todo esto, y con ellos se entiende mejor qué promete cada lenguaje.
 
 Empieza por el tipo. Una variable va tomando valores mientras el programa corre, y su tipo es un límite para todos los que puede tomar. Un lenguaje *con tipos* es el que pone ese límite a sus variables. En uno *sin tipos* cualquier variable puede guardar cualquier cosa, y las operaciones se encuentran a veces con lo que no esperaban <F id="08-paper-1996-cardelli-type-systems" en="pág. 2" />.
 
@@ -443,6 +480,18 @@ Con esa división se define la seguridad. Un programa es *seguro* si no comete e
 
 </Comparativa>
 
+<Predice id="la-casilla-de-python" pregunta="Python no sale en la tabla. Con esas definiciones, ¿en qué casilla va?">
+  <Opcion>Con tipos y seguro</Opcion>
+  <Opcion correcta>Sin tipos y seguro</Opcion>
+  <Opcion>Con tipos y no seguro</Opcion>
+  <Opcion>Sin tipos y no seguro</Opcion>
+  <Respuesta>
+
+Con LISP. *Con tipos* quiere decir aquí que cada variable tiene puesto un límite antes de ejecutar, y `x` puede guardar cualquier cosa. Es seguro porque los errores se atrapan. El `TypeError` de antes paró el programa en la línea del fallo.
+
+  </Respuesta>
+</Predice>
+
 Las cuatro casillas están ocupadas. Se puede ser seguro sin tipos, comprobándolo todo al ejecutar como LISP. Y se puede tener tipos sin ser seguro, que es el caso de C. Cardelli dice que C lo es a propósito, porque las comprobaciones que faltan cuestan tiempo de ejecución <F id="08-paper-1996-cardelli-type-systems" en="pág. 5" />.
 
 C++ no está en la tabla. Cardelli solo comenta que alivió algunos de los problemas de C <F id="08-paper-1996-cardelli-type-systems" en="pág. 4" />. Ponerlo en la casilla de C es una conclusión de este libro, y el programa del principio es la razón, porque basta con uno bien tipado que cometa un error no atrapado. Bjarne Stroustrup, que diseñó C++, dice algo parecido en su glosario. Para él, la seguridad de tipos es que a un objeto solo se acceda según su definición, y C++ «se aproxima a ese ideal». Entre las maneras de saltársela pone usar un puntero que no apunta a un objeto <F id="07-guide-2026-stroustrup-glossary" en="«type safety»" />.
@@ -459,9 +508,22 @@ Queda otra cosa sin comprobar, y esta en todos los lenguajes. La función `mayor
 
 <Salida ejemplo="que-es-un-tipo/mayor" paso="gcc" />
 
-De 3 y 7, dice que el mayor es 3. Los dos `return` están cambiados. GCC y Clang compilan sin un aviso, y también lo haría Rust, porque los tipos están bien. Devuelve un entero, que es todo lo que su tipo promete.
+De 3 y 7, dice que el mayor es 3. Los dos `return` están cambiados. GCC y Clang la compilan sin un aviso, y hacen bien, porque devuelve un entero y su tipo no promete más.
 
-Para hacerse una idea de lo poco que promete, cuenta cuántas funciones distintas caben en una misma firma. Una función que recibe un `bool` y devuelve otro solo puede ser una de cuatro. Devuelve lo mismo que recibe, le da la vuelta, contesta siempre `true` o contesta siempre `false`. Con `bool(bool)` has dicho que es una de esas cuatro y te queda por decir cuál. Para cualquier otra firma, la cuenta es esta:
+Se puede medir cuánto se queda sin decir, contando cuántas funciones distintas caben en una misma firma.
+
+<Predice id="funciones-de-un-bool" pregunta="¿Cuántas funciones distintas reciben un `bool` y devuelven otro, si siempre contestan lo mismo a lo mismo?">
+  <Opcion>2</Opcion>
+  <Opcion correcta>4</Opcion>
+  <Opcion>Tantas como quieras</Opcion>
+  <Respuesta>
+
+La que devuelve lo que recibe, la que le da la vuelta, la que contesta siempre `true` y la que contesta siempre `false`. Se puede escribir su código de mil maneras, pero harán una de esas cuatro cosas.
+
+  </Respuesta>
+</Predice>
+
+El tipo `bool(bool)` no distingue unas de otras. Para cualquier otra firma, la cuenta es esta:
 
 <Ecuacion id="ec-funciones-de-una-firma" />
 
@@ -473,9 +535,9 @@ Un tipo más estrecho deja fuera a más funciones. Si en lugar de dos `int` se r
 
 <Desarrolla tema="clasificacion-de-cpp" />
 
-Hasta ahora han salido `int`, `double`, `bool`, `Particula`, `Particula&` y algún puntero. La norma de C++ los ordena de varias maneras a la vez, y sus reglas se escriben con esas palabras. «Los operandos de `%` serán de tipo entero» solo se entiende si se sabe cuáles son.
+Hasta ahora han salido `int`, `double`, `bool`, `Particula`, `Particula&` y algún puntero. La norma de C++ los ordena de varias maneras a la vez, y escribe sus reglas con esas palabras. Si dice que algo solo vale para tipos escalares o para tipos completos, hay que saber cuáles son.
 
-La primera división es entre los tipos que el lenguaje trae hechos y los que se construyen con otros. Un <Define id="tipo-fundamental">tipo fundamental</Define> es uno de los primeros. Lo son los enteros, con `bool` y los de carácter, los de coma flotante, `void` y `std::nullptr_t`, el tipo de `nullptr` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.2" />. Un <Define id="tipo-compuesto">tipo compuesto</Define> se hace a partir de otros. Hay ocho maneras de hacerlo, que son los arrays, las funciones, los punteros, las referencias, las clases, las uniones, las enumeraciones y los punteros a miembro <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.4, párr. 1" />, y se pueden repetir una sobre otra cuantas veces haga falta.
+La primera división es entre los tipos que el lenguaje trae hechos y los que se construyen con otros. Un <Define id="tipo-fundamental">tipo fundamental</Define> es uno de los primeros. Lo son los enteros, con `bool` y los de carácter, los de coma flotante, `void` y `std::nullptr_t`, el tipo de `nullptr` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.2" />. Un <Define id="tipo-compuesto">tipo compuesto</Define> se hace a partir de otros. Hay ocho maneras de hacerlo, que son los arrays, las funciones, los punteros, las referencias, las clases, las uniones, las enumeraciones y los <T id="puntero-a-miembro" adelanto="los que dicen qué miembro de una clase, y no de qué objeto">punteros a miembro</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.4, párr. 1" />, y se pueden repetir una sobre otra cuantas veces haga falta.
 
 <Predice id="cual-es-fundamental" pregunta="¿Cuál de estos es un tipo fundamental?">
   <Opcion>`int*`</Opcion>
@@ -484,7 +546,7 @@ La primera división es entre los tipos que el lenguaje trae hechos y los que se
   <Opcion>`int(double)`, una función que recibe un `double` y devuelve un `int`</Opcion>
   <Respuesta>
 
-`std::string` parece básico y es una clase corriente, escrita en C++ en la biblioteca. `int*` se construye a partir de `int`. `void` lo pone el lenguaje, y es el único tipo que no tiene ningún valor <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.2, párr. 14" />.
+`std::string` parece básico y es una clase corriente, escrita en C++ en la biblioteca. `int*` se construye a partir de `int`. `void` lo pone el lenguaje, y la norma dice de él que no tiene ningún valor <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.2, párr. 14" />.
 
   </Respuesta>
 </Predice>
@@ -495,9 +557,9 @@ No hace falta aprenderse la clasificación, porque el propio compilador la conte
 
 <Salida ejemplo="que-es-un-tipo/clases-de-tipos" paso="fichas" />
 
-La segunda columna separa los **tipos de objeto** de los demás. De un `int` o de un array puede haber un objeto en la memoria. Una función, una referencia y `void` no son tipos de objeto <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 8" />, y por eso no existe un array de referencias ni un puntero a una referencia.
+La segunda columna separa los **tipos de objeto** de los demás. De un `int` o de un array puede haber un objeto en la memoria. Una función, una referencia y `void` no son tipos de objeto <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 8" />. Tampoco hay arrays de referencias ni punteros a una referencia <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.3, párr. 5" />.
 
-La tercera marca los **escalares**, los que guardan un solo dato. Lo son los números, los punteros, las enumeraciones y `std::nullptr_t` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 9" />. `int*` es compuesto y escalar a la vez. Está hecho a partir de otro tipo y guarda una sola cosa, una dirección.
+La tercera marca los **escalares**, los que guardan un solo dato. Lo son los números, las enumeraciones, los punteros, también los que apuntan a miembros, y `std::nullptr_t` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 9" />. `int*` es compuesto y escalar a la vez. Está hecho a partir de otro tipo y guarda una sola cosa, una dirección.
 
 ### Lo que se puede hacer con sus bytes
 
@@ -507,13 +569,13 @@ Hay otra clasificación, que dice qué confianzas puedes tomarte con un tipo. La
 
 <Salida ejemplo="que-es-un-tipo/clases-de-tipos" paso="copiar" />
 
-Un tipo **trivialmente copiable** se puede copiar con `memcpy`, byte a byte, y la copia vale lo mismo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 3" />. Los escalares lo son, y las clases en las que nadie ha escrito nada especial para copiar ni para destruir. `std::string` no lo es, porque guarda la dirección de su texto, y con una copia de los bytes habría dos cadenas que creerían ser dueñas del mismo.
+Un tipo **trivialmente copiable** se puede copiar con `memcpy`, byte a byte, y la copia vale lo mismo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 3" />. Lo son los escalares, los arrays de escalares y las clases hechas de ellos que no tienen funciones virtuales y en las que nadie ha escrito nada especial para copiar ni para destruir. `std::string` no lo es, porque guarda la dirección de su texto, y con una copia de los bytes habría dos cadenas que creerían ser dueñas del mismo.
 
 Uno de **disposición estándar** tiene sus miembros colocados de una manera que se puede describir desde fuera, y sirve para entenderse con programas de otros lenguajes <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.2, nota 3" />. Entre otras cosas, no puede tener funciones virtuales, ni mezclar miembros públicos con privados. Que `std::string` lo sea es cosa de esta biblioteca, y la norma no lo promete.
 
 Un **agregado** se rellena miembro a miembro entre llaves, como `Particula p{7, 3}`. Son agregados los arrays y las clases que no tienen constructores propios, ni miembros privados, ni funciones virtuales <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.2, párr. 1" />. A `Contador` le basta un miembro privado para dejar de serlo. Si alguien pudiera escribir `Contador{-5}`, la parte privada no protegería nada.
 
-Encontrarás también la palabra **trivial**. En C++23 es un tipo trivialmente copiable que además se puede crear sin hacer nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.2, párr. 2" />. Mezclaba dos preguntas en una, casi nunca hacían falta las dos, y con `-std=c++26` GCC 15 ya avisa a quien la usa de que pregunte por separado:
+Encontrarás también la palabra **trivial**. En C++23 es un tipo trivialmente copiable que además se puede crear sin hacer nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.2, párr. 2" />. Mezclaba dos preguntas en una, casi nunca hacían falta las dos, y el borrador de la norma siguiente ya no la define <F id="07-spec-2026-eel-basic-types" en="[basic.types.general], párr. 8" />. Con `-std=c++26`, GCC 15 avisa a quien la usa de que pregunte por separado:
 
 <Salida ejemplo="que-es-un-tipo/clases-de-tipos" paso="trivial-26" />
 
@@ -532,13 +594,13 @@ Encontrarás también la palabra **trivial**. En C++23 es un tipo trivialmente c
 
 <Desarrolla tema="tipos-incompletos" />
 
-`struct Motor;` declara que hay una clase llamada `Motor` y no dice qué lleva dentro. A partir de esa línea, `Motor` es un tipo, y el compilador no sabe cuánto mide <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 5 y nota 32" />. Es un <Define id="tipo-incompleto">tipo incompleto</Define>. Cuando más abajo aparezca la definición entera, con sus llaves, pasará a ser un <Define id="tipo-completo">tipo completo</Define>, y seguirá siendo el mismo tipo.
+`struct Motor;` declara que hay una clase llamada `Motor` y no dice qué lleva dentro. A partir de esa línea, `Motor` es un tipo, y el compilador no sabe cuánto mide <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 5 y nota al pie 32" />. Es un <Define id="tipo-incompleto">tipo incompleto</Define>. Cuando más abajo aparezca la definición entera, con sus llaves, pasará a ser un <Define id="tipo-completo">tipo completo</Define>, y seguirá siendo el mismo tipo.
 
 Con lo poco que se sabe ya se pueden hacer cosas. Este programa compila:
 
 <Codigo ejemplo="que-es-un-tipo/incompleto" archivo="puede.cpp" />
 
-Un puntero mide 8 bytes apunte a lo que apunte, así que se puede declarar sin saber qué hay al otro lado. Con una referencia pasa lo mismo. Y declarar una función solo dice que existe, aunque reciba o devuelva un `Motor`. Quien la llame sí tendrá que saber cuánto mide.
+En este ordenador, un puntero a un objeto mide 8 bytes sea lo que sea el objeto, así que se puede declarar sin saber qué hay al otro lado. Con una referencia pasa lo mismo. Y declarar una función solo dice que existe, aunque reciba o devuelva un `Motor`. Quien la llame sí tendrá que saber cuánto mide.
 
 Estas cuatro líneas, en cambio, necesitan lo que falta:
 
@@ -615,7 +677,7 @@ C++ no encuentra la manera de convertir una en otra.
   </Respuesta>
 </Predice>
 
-Cada lenguaje contesta a su manera cuando se le pregunta si dos tipos son el mismo. Para C++, dos clases son la misma si las declara la misma declaración. Lo que lleven dentro no cuenta. Es la <Define id="equivalencia-nominal">equivalencia nominal</Define>, por el nombre. Para TypeScript cuenta la forma. Si lo que le das tiene los campos que hacen falta, con los tipos que hacen falta, sirve, se llame como se llame <F id="08-guide-2026-typescript-handbook-generics" en="«Variance Annotations»" />. Es la <Define id="equivalencia-estructural">equivalencia estructural</Define>. Cambia el nombre del campo y deja de encajar:
+Cada lenguaje contesta a su manera cuando se le pregunta si dos tipos son el mismo. Para C++, cada clase que se define es otro tipo, y lo que lleve dentro no cuenta <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.3, párr. 1" />. Es la <Define id="equivalencia-nominal">equivalencia nominal</Define>, por el nombre. Para TypeScript cuenta la forma. Si lo que le das tiene los campos que hacen falta, con los tipos que hacen falta, sirve, se llame como se llame <F id="08-guide-2026-typescript-handbook-generics" en="«Variance Annotations»" />. Es la <Define id="equivalencia-estructural">equivalencia estructural</Define>. Cambia el nombre del campo y deja de encajar:
 
 <Codigo ejemplo="que-es-un-tipo/mismos-campos" archivo="otro.ts" />
 
@@ -693,7 +755,7 @@ Primero cuenta cuántas parejas de `bool` se le pueden dar.
 
 Hay cuatro parejas, y para cada una se puede contestar `true` o `false`. Son 2⁴ = 16.
 
-Ya las conoces, porque son las tablas de verdad de dos entradas de <C id="transistores-y-puertas">Transistores y puertas</C>. AND, OR, XOR, NAND y NOR son cinco. También están «siempre 0», «siempre 1» y «la primera entrada, tal cual». El tipo `bool(bool, bool)` no distingue unas de otras.
+Ya las conoces, porque son las tablas de verdad de dos entradas de <C id="transistores-y-puertas">Del interruptor a la puerta</C>. AND, OR, XOR, NAND y NOR son cinco. También están «siempre 0», «siempre 1» y «la primera entrada, tal cual». El tipo `bool(bool, bool)` no distingue unas de otras.
 
 Un error frecuente es contestar 4, que es el número de casos que hay que rellenar. Cada manera de rellenarlos es una función.
 
@@ -701,7 +763,7 @@ Un error frecuente es contestar 4, que es el número de casos que hay que rellen
 
 </Ejercicio>
 
-<Ejercicio id="que-instruccion" titulo="La misma cuenta con cuatro tipos" tipo="codigo">
+<Ejercicio id="que-instruccion" titulo="La misma multiplicación con cuatro tipos" tipo="codigo">
 
 Escribe cuatro funciones que multipliquen dos `int`, dos `unsigned`, dos `float` y dos `double`, y otras dos que dividan entre 2 un `int` y un `unsigned`. Antes de compilarlas con `-O2 -S`, apuesta cuáles darán el mismo código.
 
@@ -739,7 +801,7 @@ Para cada tipo, pregúntate si quien solo lee la cabecera necesita saber cuánto
 
 Puede cambiar tres por una declaración. `struct Textura;` basta para un puntero, `struct Camara;` para una referencia y `struct Informe;` para declarar una función que lo devuelve. Quien llame a esa función necesitará la definición de `Informe`, pero esa inclusión va en su archivo.
 
-La de `Particula` se queda. Un `std::vector` tiene que saber cuánto mide cada elemento para guardarlos, y copiar o destruir una `Escena` copia o destruye las suyas.
+La de `Particula` se queda. Declarar el miembro se puede desde C++17 aunque `Particula` esté incompleta, pero tiene que estar completa antes de usar cualquier función del vector <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.1, párr. 4" />. Crear o destruir una `Escena` ya las usa, así que quien incluya esta cabecera y declare una `Escena` la va a necesitar.
 
 Hay una trampa. Si `Escena` es dueña de la textura y la destruye con `delete` en una función escrita dentro de la propia cabecera, se repite el caso de `tirar`. El destructor de `Escena` tiene que ir en un archivo donde `Textura` esté completa.
 

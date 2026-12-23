@@ -2719,7 +2719,7 @@ export const volumen5: PlanDeVolumen = {
       hiperaristas: ['he-provenance-aliasing-and-memory-safety', 'he-embedded-freestanding-and-real-time'],
       instrumentos: ['ins-frontera-segura'],
       laminas: ['lam-dos-invariantes', 'lam-puntero-con-procedencia'],
-      rayosx: ['rx-uso-tras-liberar', 'rx-dos-mut-que-no-se-solapan'],
+      rayosx: ['rx-dos-mut-que-no-se-solapan'],
       terminos: [
         'codigo-inseguro',
         'puntero-crudo',

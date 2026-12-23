@@ -1,0 +1,29 @@
+{
+  "id": "structs-por-dentro/una-dentro-de-otra",
+  "huella": "4de529e8251a6aae15840e12c99ac555dcddbea9e483d2a7f239982530b56595",
+  "huellas": {
+    "manifiesto": "d1380b402d26b1ae9c53261b99ae5db009d8cb16ada1a5be087c9038111ee943",
+    "archivos": [
+      {
+        "nombre": "dentro.c",
+        "huella": "a83a064403b470cae488f0157d4387f315f8e0fde9c69003fd3ad058a1f5032a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:58.640Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 dentro.c -o dentro && ./dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "punto:   16 bytes\nmarcado: 24 bytes, con marca en 16\nsuelto:  16 bytes, con marca en 9\n",
+      "errores": ""
+    }
+  ]
+}

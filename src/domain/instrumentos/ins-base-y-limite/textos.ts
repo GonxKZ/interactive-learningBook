@@ -1,17 +1,10 @@
 /** Todo lo que dice el instrumento: qué va a pasar, qué ha pasado y cómo se nombra cada cosa. */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Accion, Estado, Motivo, Orden, Suceso } from './estado.ts';
-import { KIB, LINEAS, PAGINA, TRAMO, TRAMOS } from './reparto.ts';
+import { KIB, LINEAS, PAGINA, TRAMO, TRAMOS, esDireccion } from './reparto.ts';
 import type { NombreDeTramo, Operacion, Zona } from './reparto.ts';
 
-const ESPACIO_FINO = '\u202F';
-
-/** Con espacio fino a partir de cinco cifras: 4096, 16 384. */
-export function numero(valor: number): string {
-  const cifras = String(valor);
-  return cifras.length < 5 ? cifras : cifras.replace(/\B(?=(\d{3})+$)/gu, ESPACIO_FINO);
-}
-
-export const kib = (bytes: number): string => `${numero(bytes / KIB)} KiB`;
+export const kib = (bytes: number): string => `${numeroEscrito(bytes / KIB)} KiB`;
 
 const segun = (cantidad: number, uno: string, varios: string): string => (cantidad === 1 ? uno : varios);
 
@@ -46,16 +39,16 @@ export function enumerar(cosas: readonly (number | string)[]): string {
 }
 
 export const cuantos = (cantidad: number, uno: string, varios: string): string =>
-  `${numero(cantidad)} ${segun(cantidad, uno, varios)}`;
+  `${numeroEscrito(cantidad)} ${segun(cantidad, uno, varios)}`;
 
 const quiere = (operacion: Operacion, direccion: number): string => {
   switch (operacion) {
     case 'leer':
-      return `leer la dirección ${numero(direccion)}`;
+      return `leer la dirección ${numeroEscrito(direccion)}`;
     case 'escribir':
-      return `escribir en la dirección ${numero(direccion)}`;
+      return `escribir en la dirección ${numeroEscrito(direccion)}`;
     case 'ejecutar':
-      return `ejecutar la instrucción de la dirección ${numero(direccion)}`;
+      return `ejecutar la instrucción de la dirección ${numeroEscrito(direccion)}`;
   }
 };
 
@@ -66,7 +59,9 @@ function describirOrden(orden: Orden): string {
     case 'descargar':
       return `El ${orden.programa} termina`;
     case 'acceder':
-      return `El ${orden.programa} pide ${quiere(orden.operacion, orden.direccion)}`;
+      return esDireccion(orden.direccion)
+        ? `El ${orden.programa} pide ${quiere(orden.operacion, orden.direccion)}`
+        : `El ${orden.programa} pide una dirección que no existe`;
     case 'mudar':
       return `El sistema operativo muda el ${orden.programa} a otro hueco`;
     case 'compactar':
@@ -107,9 +102,9 @@ function contarEmpieza({ programa, esquema, pide }: Extract<Suceso, { tipo: 'emp
     case 'entero':
       return `${busca}, que pide ${kib(total)} seguidos.`;
     case 'segmentos':
-      return `${busca}, que trae tres segmentos de ${enumerar(pide.map((parte) => numero(parte / KIB)))} KiB.`;
+      return `${busca}, que trae tres segmentos de ${enumerar(pide.map((parte) => numeroEscrito(parte / KIB)))} KiB.`;
     case 'paginas':
-      return `${busca}, que necesita ${numero(total)} marcos.`;
+      return `${busca}, que necesita ${numeroEscrito(total)} marcos.`;
   }
 }
 
@@ -122,11 +117,11 @@ function contarColoca({
 }: Extract<Suceso, { tipo: 'coloca' }>): string {
   const [base = 0] = bases;
   if (nombre === 'espacio') {
-    return `El ${programa} queda entre los ${numero(base / KIB)} y los ${kib(base + tamano)}, así que su base es ${numero(base)}.`;
+    return `El ${programa} queda entre los ${numeroEscrito(base / KIB)} y los ${kib(base + tamano)}, así que su base es ${numeroEscrito(base)}.`;
   }
   const marcos = bases.map((otra) => otra / PAGINA);
   if (paginas.length === 0) {
-    return `${enMayuscula(tramo(nombre))} del ${programa} va de los ${numero(base / KIB)} a los ${kib(base + tamano)}.`;
+    return `${enMayuscula(tramo(nombre))} del ${programa} va de los ${numeroEscrito(base / KIB)} a los ${kib(base + tamano)}.`;
   }
   if (paginas.length === 1) {
     return `La página ${enumerar(paginas)}, que es ${deTramo(nombre)} del ${programa}, va al marco ${enumerar(marcos)}.`;
@@ -157,18 +152,19 @@ function contarNoCabe({
 }
 
 function contarFaltanMarcos({ programa, pide, hay }: Extract<Suceso, { tipo: 'faltan-marcos' }>): string {
-  const quedan = hay === 0 ? 'no queda ninguno' : `solo ${segun(hay, 'queda', 'quedan')} ${numero(hay)}`;
-  return `El ${programa} necesita ${numero(pide)} marcos y ${quedan}.`;
+  const quedan =
+    hay === 0 ? 'no queda ninguno' : `solo ${segun(hay, 'queda', 'quedan')} ${numeroEscrito(hay)}`;
+  return `El ${programa} necesita ${numeroEscrito(pide)} marcos y ${quedan}.`;
 }
 
 const binario = (indice: number): string => indice.toString(2).padStart(2, '0');
 
 function contarElige({ direccion, trozo, desplazamiento }: Extract<Suceso, { tipo: 'elige' }>): string {
   if (typeof trozo === 'number') {
-    return `Al dividir ${numero(direccion)} entre ${numero(PAGINA)} ${segun(trozo, 'sale', 'salen')} ${numero(trozo)} y ${segun(desplazamiento, 'sobra', 'sobran')} ${numero(desplazamiento)}, así que es el byte ${numero(desplazamiento)} de la página ${numero(trozo)}.`;
+    return `Al dividir ${numeroEscrito(direccion)} entre ${numeroEscrito(PAGINA)} ${segun(trozo, 'sale', 'salen')} ${numeroEscrito(trozo)} y ${segun(desplazamiento, 'sobra', 'sobran')} ${numeroEscrito(desplazamiento)}, así que es el byte ${numeroEscrito(desplazamiento)} de la página ${numeroEscrito(trozo)}.`;
   }
   const bits = binario(trozo === null ? Math.floor(direccion / TRAMO) : TRAMOS.indexOf(trozo));
-  const altos = `Los dos bits altos de ${numero(direccion)} son \`${bits}\``;
+  const altos = `Los dos bits altos de ${numeroEscrito(direccion)} son \`${bits}\``;
   if (trozo === null) return `${altos}, y ningún segmento tiene ese número.`;
   if (trozo === 'pila') {
     return `${altos}, que es la pila, y la dirección queda ${cuantos(desplazamiento, 'byte', 'bytes')} por debajo de su final.`;
@@ -186,12 +182,12 @@ function contarPasa({
   limite,
 }: Extract<Suceso, { tipo: 'pasa' }>): string {
   if (typeof trozo === 'number')
-    return `La línea ${numero(trozo)} de la tabla tiene un marco y ${puede(operacion)}.`;
+    return `La línea ${numeroEscrito(trozo)} de la tabla tiene un marco y ${puede(operacion)}.`;
   if (trozo === 'espacio')
-    return `${numero(direccion)} es menor que el límite, ${numero(limite)}, así que puede seguir.`;
+    return `${numeroEscrito(direccion)} es menor que el límite, ${numeroEscrito(limite)}, así que puede seguir.`;
   // En la pila se admite el igual, porque se cuenta desde el final y el primer byte ya está a uno.
   const compara = trozo === 'pila' ? 'no pasa del' : 'es menor que el';
-  return `${numero(desplazamiento)} ${compara} límite, ${numero(limite)}, y el segmento ${puede(operacion)}.`;
+  return `${numeroEscrito(desplazamiento)} ${compara} límite, ${numeroEscrito(limite)}, y el segmento ${puede(operacion)}.`;
 }
 
 function contarExcepcion({
@@ -207,10 +203,10 @@ function contarExcepcion({
   switch (fallo) {
     case 'limite':
       return trozo === 'espacio'
-        ? `${numero(direccion)} no es menor que el límite, ${numero(limite ?? 0)}. ${salta}.`
-        : `${numero(desplazamiento)} ${trozo === 'pila' ? 'se pasa del' : 'no es menor que el'} límite del segmento, ${numero(limite ?? 0)}. ${salta}.`;
+        ? `${numeroEscrito(direccion)} no es menor que el límite, ${numeroEscrito(limite ?? 0)}. ${salta}.`
+        : `${numeroEscrito(desplazamiento)} ${trozo === 'pila' ? 'se pasa del' : 'no es menor que el'} límite del segmento, ${numeroEscrito(limite ?? 0)}. ${salta}.`;
     case 'sin-trozo':
-      return `Ningún segmento cubre la dirección ${numero(direccion)}. ${salta}.`;
+      return `Ningún segmento cubre la dirección ${numeroEscrito(direccion)}. ${salta}.`;
     case 'sin-pagina':
       return typeof trozo === 'number' && trozo >= LINEAS
         ? `La tabla del ${programa} acaba en la línea ${LINEAS - 1}, y la página ${trozo} se sale de ella. ${salta}.`
@@ -233,12 +229,12 @@ function contarLlega({
   fisica,
   cae,
 }: Extract<Suceso, { tipo: 'llega' }>): string {
-  let cuenta = `${numero(base)} más ${numero(desplazamiento)} son ${numero(fisica)}`;
+  let cuenta = `${numeroEscrito(base)} más ${numeroEscrito(desplazamiento)} son ${numeroEscrito(fisica)}`;
   if (trozo === 'pila') {
-    cuenta = `El segmento acaba en ${numero(base + limite)}, y ${numero(desplazamiento)} menos son ${numero(fisica)}`;
+    cuenta = `El segmento acaba en ${numeroEscrito(base + limite)}, y ${numeroEscrito(desplazamiento)} menos son ${numeroEscrito(fisica)}`;
   }
   if (typeof trozo === 'number') {
-    cuenta = `El marco ${numero(base / PAGINA)} empieza en ${numero(base)}. El byte ${numero(desplazamiento)} de ese marco es el ${numero(fisica)}`;
+    cuenta = `El marco ${numeroEscrito(base / PAGINA)} empieza en ${numeroEscrito(base)}. El byte ${numeroEscrito(desplazamiento)} de ese marco es el ${numeroEscrito(fisica)}`;
   }
   if (cae === programa) return `${cuenta}.`;
   if (cae === null) return `${cuenta}, donde no hay nada de nadie.`;
@@ -282,7 +278,7 @@ export function contar(suceso: Suceso): string {
       const { programa, usados, tiene } = suceso;
       return usados === tiene
         ? `El ${programa} ya está cargado, con los ${kib(usados)} que usa y nada más.`
-        : `El ${programa} ya está cargado. Tiene ${kib(tiene)} y usa ${numero(usados / KIB)}.`;
+        : `El ${programa} ya está cargado. Tiene ${kib(tiene)} y usa ${numeroEscrito(usados / KIB)}.`;
     }
     case 'no-cabe':
       return contarNoCabe(suceso);
@@ -301,9 +297,9 @@ export function contar(suceso: Suceso): string {
     case 'llega':
       return contarLlega(suceso);
     case 'muda':
-      return `El ${suceso.programa} se copia entero, ${kib(suceso.copia)}, de los ${numero(suceso.de / KIB)} a los ${kib(suceso.a)}. Cambia su base, y ninguna de sus direcciones.`;
+      return `El ${suceso.programa} se copia entero, ${kib(suceso.copia)}, de los ${numeroEscrito(suceso.de / KIB)} a los ${kib(suceso.a)}. Cambia su base, y ninguna de sus direcciones.`;
     case 'baja':
-      return `${enMayuscula(tramo(suceso.tramo))} del ${suceso.programa} baja de los ${numero(suceso.de / KIB)} a los ${kib(suceso.a)}, y hay que copiar ${kib(suceso.copia)}.`;
+      return `${enMayuscula(tramo(suceso.tramo))} del ${suceso.programa} baja de los ${numeroEscrito(suceso.de / KIB)} a los ${kib(suceso.a)}, y hay que copiar ${kib(suceso.copia)}.`;
     case 'compactado':
       return `Los huecos se han juntado y ${segun(suceso.libre / KIB, 'queda', 'quedan')} ${kib(suceso.libre)} ${segun(suceso.libre / KIB, 'seguido', 'seguidos')}. Ha costado copiar ${kib(suceso.copiados)}.`;
     case 'no-procede':

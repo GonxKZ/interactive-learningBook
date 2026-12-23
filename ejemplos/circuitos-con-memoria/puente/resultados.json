@@ -1,0 +1,29 @@
+{
+  "id": "circuitos-con-memoria/puente",
+  "huella": "7adfed63d66e62037b9e7bf6eaf4f856aaeea6a3133ea0c2329c5376c1bd5df8",
+  "huellas": {
+    "manifiesto": "0d9d43fa98b3d934656f6771b09f32f140f70f3b2eb93a4713cf3bef1a70ca90",
+    "archivos": [
+      {
+        "nombre": "puente.c",
+        "huella": "0d92d26d62b045575434b135b2bddf8d3a940d61ed6d116a81aa8febca95f296"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:38:05.850Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra puente.c -o puente && ./puente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "diferencias con la tabla: 0 de 16\n",
+      "errores": ""
+    }
+  ]
+}

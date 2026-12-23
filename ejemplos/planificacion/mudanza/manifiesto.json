@@ -1,0 +1,14 @@
+{
+  "id": "planificacion/mudanza",
+  "titulo": "Recorrer 512 KiB recién llegado a otro procesador, y otra vez",
+  "archivos": ["mudanza.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "La mediana de las 201 mudanzas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 mudanza.c -o mudanza && ./mudanza",
+      "espera": { "clase": "exito", "salida": { "contiene": "recién llegado" } }
+    }
+  ],
+  "determinista": false
+}

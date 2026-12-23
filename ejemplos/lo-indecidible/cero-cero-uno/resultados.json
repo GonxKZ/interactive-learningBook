@@ -1,0 +1,38 @@
+{
+  "id": "lo-indecidible/cero-cero-uno",
+  "huella": "7e89233ffe8e9b0c50c56652011188f6367b54762577b76aa476164553e8634f",
+  "huellas": {
+    "manifiesto": "157b0bfca086f5903a46bffaae2ed0ff8640d716dce9413c83ee33f9c746d0cb",
+    "archivos": [
+      {
+        "nombre": "cero-cero-uno.c",
+        "huella": "a3439ad92b335cd23a9848d4f8a626c8ee0d4180a151ef2e80d2fcd9e170a2fa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:37:56.853Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 cero-cero-uno.c -o cero-cero-uno && ./cero-cero-uno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1 |0           |\n 2 |0           |\n 3 |0 0         |\n 4 |0 0         |\n 5 |0 0 1       |\n 6 |0 0 1       |\n 7 |0 0 1 0     |\n 8 |0 0 1 0     |\n 9 |0 0 1 0 0   |\n10 |0 0 1 0 0   |\n11 |0 0 1 0 0 1 |\n12 |0 0 1 0 0 1 |\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 cero-cero-uno.c -o cero-cero-uno && ./cero-cero-uno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1 |0           |\n 2 |0           |\n 3 |0 0         |\n 4 |0 0         |\n 5 |0 0 1       |\n 6 |0 0 1       |\n 7 |0 0 1 0     |\n 8 |0 0 1 0     |\n 9 |0 0 1 0 0   |\n10 |0 0 1 0 0   |\n11 |0 0 1 0 0 1 |\n12 |0 0 1 0 0 1 |\n",
+      "errores": ""
+    }
+  ]
+}

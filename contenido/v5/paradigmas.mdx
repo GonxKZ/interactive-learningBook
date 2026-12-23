@@ -424,7 +424,7 @@ Sin ella, la cuenta tiene que entrar por los argumentos y salir con los resultad
 
 <Salida ejemplo="paradigmas/quien-cuenta" paso="cambios" />
 
-Cuando para hacer algo pequeño hay que tocar el programa de punta a punta, falta un concepto en el lenguaje. Van Roy lo usa de regla para saber cuándo conviene añadir uno, y se la atribuye a Matthias Felleisen. El estado con nombre es uno de sus tres ejemplos, y las excepciones, otro <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="pp. 16 y 17" />.
+Van Roy cuenta este mismo problema, con tres programadores: uno quiere saber cuántas veces se llama a una función, y otro que no había pedido nada tiene que cambiar su programa <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="pp. 27 a 29" />. Cuando para hacer algo pequeño hay que tocar el programa de punta a punta, falta un concepto en el lenguaje. Es la regla que usa para saber cuándo conviene añadir uno, y se la atribuye a Matthias Felleisen. El estado con nombre es uno de sus tres ejemplos, y las excepciones, otro <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="pp. 16 y 17" />.
 
 Ahora mira lo que se ha perdido con esas cuatro líneas. `cuadrado(3)` ya no se puede cambiar por 9, porque la cuenta saldría distinta. Un solo `global` le ha quitado la transparencia a `cuadrado`, a `energia` y a `informe`, y en las dos últimas no se ve ningún cambio.
 

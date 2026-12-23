@@ -1,0 +1,114 @@
+{
+  "id": "reduccion/versiones",
+  "huella": "19c384e7741d720eb91e1229f7b69b94677b7d8bf85fc507c6d8976dfff32de5",
+  "huellas": {
+    "manifiesto": "070aa169d765655570ea8cdd74365b726352cab950348a3bf1de15c9873b578a",
+    "archivos": [
+      {
+        "nombre": "version-1.cu",
+        "huella": "fb7c7841426c9333d0595b5bad1558354357444a10caaf1003efc61b7f061f94"
+      },
+      {
+        "nombre": "version-1-con-mascara.cu",
+        "huella": "ae7d3860c927ad507986822f96d83d896c2acd4aa373944d34e4d158dc87c7b3"
+      },
+      {
+        "nombre": "version-2.cu",
+        "huella": "7a53bad654aef3aa1be62fa4bee88995950752de6014dac392fc37b1b9606451"
+      },
+      {
+        "nombre": "version-3.cu",
+        "huella": "9dbc081c9d96651a2c8932b886e2264d5d7e2f002756fe70a3dc5b9ad028f607"
+      },
+      {
+        "nombre": "version-4.cu",
+        "huella": "ad3ccde2309edfbac9409374cdbf9ffebca1cce07eb5f7b96a67bda3b4391dda"
+      },
+      {
+        "nombre": "version-5.cu",
+        "huella": "85a000fb5987cbd120dbd93a2ebaeff685dfd98ec003f40f2c65029a4e594b86"
+      },
+      {
+        "nombre": "version-5-con-espera.cu",
+        "huella": "14ef532a8ef0a0d5503473136fb421db4a3a7cefd588abe982ab2793e7a846c3"
+      },
+      {
+        "nombre": "version-6.cu",
+        "huella": "2cf33ff5376c8eb949bb5638a2cfe8701e7d101cff876e5fc4dcf7bf2a2d0064"
+      },
+      {
+        "nombre": "version-7.cu",
+        "huella": "6b76ca79af003a619c81844b035c772994a969b854a6cb0fd65832cee026e098"
+      },
+      {
+        "nombre": "version-8.cu",
+        "huella": "ee6015ca33bc463d6a92fef045e7f584217a64b424586f3eaeebb5c749c24a17"
+      },
+      {
+        "nombre": "version-9.cu",
+        "huella": "4c0686d7987cfe8211177081128f56b02b7f8478aee5e8930bfae550930903b0"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "c07dc55590b0d64ce6ea000d8f3d87b79fe16e0b0f78796aefa88eaebda9c954"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:25:57.930Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.03
+  },
+  "pasos": [
+    {
+      "id": "vuelta-con-resto",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin version-1.cu -o v.cubin && cuobjdump -sass v.cubin | sed -nE 's|^ +/\\*[0-9a-f]+\\*/ +(.*;).*|\\1|p' | sed -n '/^SHF.L.U32 .*0x1, RZ/,/BRA/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SHF.L.U32 R10, R5, 0x1, RZ ;\nI2F.U32.RP R4, R10 ;\nIMAD.MOV R7, RZ, RZ, -R10 ;\nISETP.NE.U32.AND P2, PT, R10, RZ, PT ;\nMUFU.RCP R4, R4 ;\nIADD3 R2, R4, 0xffffffe, RZ ;\nF2I.FTZ.U32.TRUNC.NTZ R3, R2 ;\nMOV R2, RZ ;\nIMAD R7, R7, R3, RZ ;\nIMAD.HI.U32 R3, R3, R7, R2 ;\nIMAD.HI.U32 R3, R3, R8, RZ ;\nIMAD.MOV R3, RZ, RZ, -R3 ;\nIMAD R3, R10, R3, R8 ;\nISETP.GE.U32.AND P1, PT, R3, R10, PT ;\n@P1 IADD3 R3, -R10, R3, RZ ;\nISETP.GE.U32.AND P1, PT, R3, R10, PT ;\n@P1 IMAD.IADD R3, R3, 0x1, -R10 ;\n@!P2 LOP3.LUT R3, RZ, R10, RZ, 0x33, !PT ;\nISETP.NE.AND P1, PT, R3, RZ, PT ;\n@!P1 LEA R2, R5, R0, 0x2 ;\n@!P1 LDS R3, [R8.X4] ;\nMOV R5, R10 ;\n@!P1 LDS R2, [R2] ;\n@!P1 IMAD.IADD R3, R3, 0x1, R2 ;\n@!P1 STS [R8.X4], R3 ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\nISETP.GE.U32.AND P1, PT, R10, c[0x0][0x0], PT ;\n@!P1 BRA 0x150 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "vuelta-con-mascara",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin version-1-con-mascara.cu -o v.cubin && cuobjdump -sass v.cubin | sed -nE 's|^ +/\\*[0-9a-f]+\\*/ +(.*;).*|\\1|p' | sed -n '/^SHF.L.U32 .*0x1, RZ/,/BRA/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SHF.L.U32 R7, R3, 0x1, RZ ;\nIADD3 R2, R7, -0x1, RZ ;\nLOP3.LUT P1, RZ, R2, R5, RZ, 0xc0, !PT ;\n@!P1 IMAD R2, R3, 0x4, R0 ;\n@!P1 LDS R3, [R5.X4] ;\n@!P1 LDS R2, [R2] ;\n@!P1 IADD3 R4, R3, R2, RZ ;\nIMAD.MOV.U32 R3, RZ, RZ, R7 ;\n@!P1 STS [R5.X4], R4 ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\nISETP.GE.U32.AND P1, PT, R7, c[0x0][0x0], PT ;\n@!P1 BRA 0x150 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "sass-9",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin version-9.cu -o v.cubin && cuobjdump -sass v.cubin | sed -nE 's|^ +/\\*[0-9a-f]+\\*/ +(.*;).*|\\1|p' | grep -E 'LDG|REDUX|LDS|STS|BAR|RED'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LDG.E.128 R8, [R2.64] ;\nREDUX.SUM.S32 UR5, R4 ;\n@!P0 STS [R2.X4], R3 ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\n@!P1 LDS R2, [R0.X4] ;\nREDUX.SUM.S32 UR4, R2 ;\nREDUX.SUM UR5, R4 ;\n@P0 RED.E.ADD.STRONG.GPU [R2.64], R5 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ms (GB/s)      16 MiB en la L2  16 MiB, vaciada          256 MiB\n1                 0.189 (  89)     0.145 ( 115)     1.846 ( 145)\n1, sin %          0.146 ( 115)     0.122 ( 138)     1.378 ( 195)\n2                 0.148 ( 114)     0.122 ( 138)     1.376 ( 195)\n3                 0.145 ( 115)     0.119 ( 141)     1.346 ( 199)\n4                 0.082 ( 206)     0.103 ( 162)     1.108 ( 242)\n5                 0.044 ( 379)     0.103 ( 162)     1.105 ( 243)\n5, esperando      0.047 ( 357)     0.102 ( 164)     1.106 ( 243)\n6                 0.046 ( 366)     0.102 ( 164)     1.108 ( 242)\n7                 0.036 ( 462)     0.108 ( 156)     1.128 ( 238)\n8                 0.034 ( 497)     0.098 ( 171)     1.111 ( 242)\n9                 0.028 ( 590)     0.099 ( 169)     1.098 ( 245)\nCUB               0.035 ( 476)     0.100 ( 167)     1.108 ( 242)\nThrust            0.096 ( 174)     0.167 ( 101)     1.249 ( 215)\n",
+      "errores": ""
+    }
+  ]
+}

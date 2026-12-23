@@ -1,0 +1,93 @@
+{
+  "id": "reduccion/versiones",
+  "titulo": "Once maneras de sumar el mismo vector, medidas juntas",
+  "archivos": [
+    "version-1.cu",
+    "version-1-con-mascara.cu",
+    "version-2.cu",
+    "version-3.cu",
+    "version-4.cu",
+    "version-5.cu",
+    "version-5-con-espera.cu",
+    "version-6.cu",
+    "version-7.cu",
+    "version-8.cu",
+    "version-9.cu",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "vuelta-con-resto",
+      "titulo": "Una vuelta del bucle con el resto de dividir, en SASS",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin version-1.cu -o v.cubin && cuobjdump -sass v.cubin | sed -nE 's|^ +/\\*[0-9a-f]+\\*/ +(.*;).*|\\1|p' | sed -n '/^SHF.L.U32 .*0x1, RZ/,/BRA/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MUFU.RCP"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "vuelta-con-mascara",
+      "titulo": "La misma vuelta con la máscara",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin version-1-con-mascara.cu -o v.cubin && cuobjdump -sass v.cubin | sed -nE 's|^ +/\\*[0-9a-f]+\\*/ +(.*;).*|\\1|p' | sed -n '/^SHF.L.U32 .*0x1, RZ/,/BRA/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LOP3.LUT"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sass-9",
+      "titulo": "Las instrucciones de memoria y de reducción de la versión 9",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin version-9.cu -o v.cubin && cuobjdump -sass v.cubin | sed -nE 's|^ +/\\*[0-9a-f]+\\*/ +(.*;).*|\\1|p' | grep -E 'LDG|REDUX|LDS|STS|BAR|RED'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDG.E.128"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "compilar",
+      "titulo": "Compilar las once con CUB y Thrust",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 900,
+        "memoriaMiB": 6000
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "El tiempo más corto de 21 intentos, en milisegundos y en GB/s",
+      "orden": "./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^CUB +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

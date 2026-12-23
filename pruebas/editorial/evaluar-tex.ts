@@ -134,11 +134,6 @@ class Cuenta {
         return this.#entre(')');
       case '{':
         return this.#entre('}');
-      case '\\min': {
-        this.#pide('(');
-        const uno = this.#entre(',');
-        return Math.min(uno, this.#entre(')'));
-      }
       case '[': {
         // Los corchetes de Iverson: 1 si lo de dentro es verdad y 0 si no.
         const uno = this.#entre('>');

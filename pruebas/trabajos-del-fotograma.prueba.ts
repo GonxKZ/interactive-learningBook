@@ -51,13 +51,21 @@ it('hacen falta tantas fibras como hilos y trabajos que esperan', async () => {
     expect(Number(fibras)).toBe(Number(hilos) + Number(trabajos) + 1);
 });
 
-it('la fórmula del límite usa el fotograma del principio', async () => {
-  const { w = 0, p = 0, c = 0 } = limite.ejemplo.valores;
+it('la fórmula del límite usa el fotograma del principio y queda por debajo de lo que tarda', async () => {
+  const { s = 0, w = 0, p = 0 } = limite.ejemplo.valores;
   const texto = await salida('linea');
-  const camino = Number(/camino más largo ([\d,]+) ms/u.exec(texto)?.[1]?.replace(',', '.'));
+  const solos = [
+    ...(await leer('trabajos-del-fotograma/linea/linea.py')).matchAll(/^ {4}\("\w", "[^"]+", (\d+), 1, /gmu),
+  ];
   expect(texto).toContain(`trabajo ${w} ms`);
-  expect(Math.abs(camino - c)).toBeLessThan(0.06);
-  expect(limite.calcular({ w, p, c })).toBe(c);
+  // La cámara se mueve mientras acaban las partículas, y no para a nadie.
+  expect(solos.reduce((suma, [, ms]) => suma + Number(ms), 0)).toBe(s + 1);
+  const mejor = Math.min(
+    ...[...texto.matchAll(/^6 núcleos, \d+ trabajos +([\d,]+) ms/gmu)].map(([, ms = '']) =>
+      Number(ms.replace(',', '.')),
+    ),
+  );
+  expect(mejor).toBeGreaterThan(limite.calcular({ s, w, p }));
 });
 
 it('las pilas de las 160 fibras suman 24 MiB', () => {

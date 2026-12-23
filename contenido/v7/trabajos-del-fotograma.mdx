@@ -270,8 +270,6 @@ El fotograma inventado enseña por qué. Esto es lo que tarda con más núcleos:
 
 De 12 a 24 no se gana nada. Hay una cadena de trabajos en la que cada uno necesita el anterior, y va de los mandos al jugador, a los enemigos, a los choques, a los contactos, a la animación, a la cámara y al dibujo. Se llama camino crítico, y sumando lo que dura un trozo de cada uno salen 24,8 milisegundos. Con infinitos núcleos se tardaría eso.
 
-<Ecuacion id="ec-limite-de-un-fotograma" />
-
 <Predice
   id="trozos-mas-pequenos"
   pregunta="Con seis núcleos tardaba 30 milisegundos. Si cada cosa que se podía partir se hace en trozos cuatro veces más pequeños, ¿cuánto tarda?"
@@ -290,7 +288,9 @@ Y con los trozos cuatro veces menores tarda una décima más que con los de la m
   </Respuesta>
 </Predice>
 
-Los huecos no están en las partes que se dividen. Están al lado de las que no, que son los cuatro milisegundos de los mandos y el jugador, los cuatro de resolver contactos y los seis de grabar órdenes. En esos catorce un núcleo trabaja y cinco esperan. Quedan 86 milisegundos de trabajo, y aunque se repartieran sin perder nada serían 14,3 más con seis núcleos. Partiendo cada vez más fino no se puede bajar de 28,3, y con los trozos a la mitad ya eran 29.
+Los huecos no están en las partes que se dividen. Están al lado de las que no, que son los cuatro milisegundos de los mandos y el jugador, los cuatro de resolver contactos y los seis de grabar órdenes. En esos catorce un núcleo trabaja y cinco esperan. Quedan 86 milisegundos de trabajo, y aunque se repartieran sin perder nada serían 14,3 más con seis núcleos. Por mucho que se parta no se baja de 28,3, y con los trozos a la mitad ya eran 29.
+
+<Ecuacion id="ec-limite-de-un-fotograma" />
 
 Por eso lo primero que se dibuja al medir un motor es algo como la tabla de letras del principio, con una fila por núcleo y el tiempo hacia la derecha. En ella se ven los huecos, y mirando dónde acaba cada uno se ve quién lo tenía parado. Un hueco se puede quitar de tres maneras. Partiendo el trabajo que lo causa, quitando una espera que en realidad no hacía falta o poniendo en él algo de otra cosa.
 

@@ -43,7 +43,7 @@ Quedan entonces dos variables que llevan al mismo sitio. Lo que `mueve` escribe 
   </Respuesta>
 </Predice>
 
-Para leer código ajeno basta con mirar la parte izquierda de cada asignación. Si hay un punto o unos corchetes detrás del parámetro, se está escribiendo en el objeto y se notará fuera. Si está solo el nombre, no.
+Para leer código ajeno basta con mirar la parte izquierda de cada asignación. Si está solo el nombre del parámetro, no se nota fuera. Si detrás hay un punto o unos corchetes, se escribe en un objeto. Será el de quien llama mientras el parámetro siga llevando a él, y en `reasigna` ya no llevaba.
 
 <Instrumento id="ins-paso-por-valor-java" />
 
@@ -165,7 +165,7 @@ En Java ocupan todas lo mismo, porque da igual cómo las escribas:
 
 <Salida ejemplo="objetos-en-java/ordenes" paso="java" />
 
-Un `double` tiene que empezar en un múltiplo de ocho, y la cabecera acaba en el 12. Entre el 12 y el 16 queda un hueco de cuatro bytes. <Epi c="observacion">HotSpot busca un campo que quepa ahí y pone `id`. Después coloca los números de mayor a menor, y detrás las referencias.</Epi> Si no encuentra nada que quepa, el hueco se queda. Es lo que le pasa a un `Long`, que no tiene nada más que un `long`.
+Un `double` tiene que empezar en un múltiplo de ocho, y la cabecera acaba en el 12. Entre el 12 y el 16 queda un hueco de cuatro bytes. <Epi c="observacion">HotSpot busca un campo que quepa ahí y pone `id`. Después coloca los números de mayor a menor, y detrás las referencias. Entre dos del mismo tamaño va antes el que esté escrito antes.</Epi> Si no encuentra nada que quepa, el hueco se queda. Es lo que le pasa a un `Long`, que no tiene nada más que un `long`.
 
 Con la herencia hay una condición más. `Camion` hereda de `Vehiculo`:
 
@@ -220,7 +220,7 @@ El modo depende de lo grande que sea el montón, y se elige al arrancar. Lo preg
 
 <Salida ejemplo="objetos-en-java/limite" paso="modos" />
 
-Con 2 GB todo el montón cabe en los primeros 4 GB de direcciones y ni siquiera hay que multiplicar. Con 20 GB se corre el número tres bits, que es multiplicar por ocho. Con 31 GB el montón ya no ha podido ponerse al principio, y además hay que sumarle dónde empieza. Con 32 GB o más no se alcanza el final, y las referencias pasan a ocupar ocho bytes.
+Con 2 GB todo el montón cabe en los primeros 4 GB de direcciones y ni siquiera hay que multiplicar. Con 20 GB se corre el número tres bits, que es multiplicar por ocho. Con 31 GB el montón ya no ha podido ponerse al principio, porque HotSpot deja libres los 2 primeros y se pasaría de 32. Además de multiplicar hay que sumar la dirección en la que empieza. Con 32 GB o más no se alcanza el final, y las referencias pasan a ocupar ocho bytes.
 
 `Nodo` es la clase de antes con dos referencias. Un programa hace una <T id="lista-enlazada" adelanto="cada elemento dice dónde está el siguiente">lista enlazada</T> con un millón, y a la máquina, que iba con un montón de 31 GB, le das 33.
 
@@ -402,7 +402,7 @@ La propuesta 401 de OpenJDK es que quien escribe la clase renuncie a eso. Una cl
 
 Es una de las cosas en las que está ocupada <Hito id="ms-2023-zgc-valhalla-modern-jvm">la JVM de estos años</Hito>, y tiene límites que se ven con nuestra partícula. Lo que se guarda en una casilla tiene que poder escribirse de una vez, para que otro hilo no vea media partícula, y en los procesadores corrientes eso son 64 bits <F id="09-2026-jep-401-value-objects-preview" en="«Reference flattening»" />. La nuestra tiene 160. Para algo así de grande, la máquina haría un objeto y guardaría una referencia, como hoy. Y tendría que dejar de moverse, porque un objeto de estos no cambia. En cada paso habría que poner una partícula nueva en la casilla. Y nadie promete nada. El documento habla de lo que una JVM puede hacer, y deja que ella decida.
 
-Está previsto como prueba para Java 28 <F id="09-2026-jep-401-value-objects-preview" en="cabecera del documento y «Value objects are a preview language and VM feature»" />. Ninguna de las máquinas con las que se ha hecho este capítulo lo admite, así que de este apartado no hay ningún programa ni ninguna medida.
+El documento lo da por integrado en Java 28, como prueba y apagado si no se pide <F id="09-2026-jep-401-value-objects-preview" en="cabecera y «Value objects are a preview language and VM feature»" />. Ninguna de las máquinas con las que se ha hecho este capítulo lo admite, así que de este apartado no hay ningún programa ni ninguna medida.
 
 Hay un objeto que ha salido en casi todos los ejemplos sin que lo abriéramos. El `nombre` de la partícula cuenta por cuatro bytes en sus 32, que son los de la referencia. Aquí se hacen dos textos, uno de una letra y otro de mil:
 
@@ -444,7 +444,7 @@ La referencia acaba en el 28, y la carta mide 32. El error más corriente es emp
 
 Acaba en el 24, que ya es múltiplo de ocho. Aquí la cabecera compacta ahorra ocho bytes de 32.
 
-3. Nada. HotSpot los ordena por tamaño.
+3. El total no cambia, porque HotSpot los ordena por tamaño. Lo que puede cambiar es el sitio de `palo` y el de `vista`. Los dos ocupan un byte, y entre iguales va antes el que esté escrito antes.
 
 </Solucion>
 

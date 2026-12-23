@@ -1,16 +1,16 @@
 {
   "id": "colas-y-contrapresion/lineas",
-  "huella": "4416bdf97d62ed9fd359ca6beb8c157b79c073ffb8c5120620938d512928c0c7",
+  "huella": "1e3be13addcf23f64a09e8ef6d83498f178cfc8d63c893671a2ad7fa3cf698d3",
   "huellas": {
     "manifiesto": "ffa443128f7df5d96d3542d31a843d5d5e63d54fd2f39a2a89ca6443c59a7e15",
     "archivos": [
       {
         "nombre": "lineas.py",
-        "huella": "8955485293d9d675753b480021e9537593943efd5aee796c6bb80a44a03683af"
+        "huella": "52e45c1b0d2eb18a49bd867b4f1f1b618b5caf3066484cc2dc039563d053279e"
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:34:42.632Z",
+  "ejecutado": "2026-12-23T08:15:42.097Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -22,7 +22,7 @@
       "orden": "python3 lineas.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "líneas que cambian de núcleo por cada mensaje\n                                        cola vacía   con 100 dentro\ncon cerrojo, variables juntas                 4.00             2.24\ncon cerrojo, cada una en su línea             8.00             6.23\nanillo, mirando siempre                       6.00             4.23\nanillo que recuerda, variables juntas         5.00             2.25\nanillo que recuerda, separadas                4.00             0.27\n",
+      "salida": "viajes por cada mensaje\n                                        cola vacía   con 100 dentro\ncon cerrojo, variables juntas                 4.00             2.24\ncon cerrojo, cada una en su línea             8.00             6.23\nanillo, mirando siempre                       6.00             4.23\nanillo que recuerda, variables juntas         5.00             2.25\nanillo que recuerda, separadas                4.00             0.27\n",
       "errores": ""
     }
   ]

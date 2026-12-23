@@ -1,11 +1,12 @@
-"""Dos núcleos, uno que mete y otro que saca. ¿Cuántas líneas pasan de uno a otro?"""
+"""Dos núcleos, uno que mete y otro que saca. ¿Cuántos viajes hacen las líneas entre ellos?"""
 
 SITIOS = 1024
 
 
 # region: nucleos
 class Nucleos:
-    """Una línea la tienen todos los que la han leído, o solo quien la acaba de escribir."""
+    """Una línea la tienen todos los que la han leído, o solo quien la acaba de escribir.
+    Traerla es un viaje, y quitarle su copia al otro para escribir, también."""
 
     def __init__(self, donde):
         self.donde, self.la_tienen, self.viajes = donde, {}, 0
@@ -117,7 +118,7 @@ def por_mensaje(cola, donde, ventaja, mensajes=32_000):
 # endregion
 
 
-print("líneas que cambian de núcleo por cada mensaje")
+print("viajes por cada mensaje")
 print("                                        cola vacía   con 100 dentro")
 for nombre, cola, donde in (
     ("con cerrojo, variables juntas", ConCerrojo, juntas),

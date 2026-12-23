@@ -1,12 +1,12 @@
 {
   "id": "colas-y-contrapresion/etapas",
-  "huella": "7a49a39075ae7eaf499767da552f7b15a5ae2de2e59fcbb5d3b4ad5dda0a4e88",
+  "huella": "0e7fb382999e56ca80b81741c820853abb86a9bd151ad8b204d79c8b61afb78e",
   "huellas": {
-    "manifiesto": "07bf387ab3637ea57b2056e12e702b8a763500ca135bd03e686cf68434838ee4",
+    "manifiesto": "742909e8bea5981ca98c8926bff14b263c1c66487ebb41d95a37c08f45b92086",
     "archivos": [
       {
         "nombre": "hilos.py",
-        "huella": "9c5b7808c9ce20f3fa3714ea8efc720eb4bc1ea386a734ae471c66aee76cc0d3"
+        "huella": "5b3fb592bc80b5a752eefef08dd187e1a18a4a76c4ba842fee3fadce4c1695cb"
       },
       {
         "nombre": "lote.py",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:35:19.694Z",
+  "ejecutado": "2026-12-23T08:15:31.699Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -27,6 +27,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "segundo   hilos   en la cola\n      0       1            0\n     10       6         2250\n     20      11         3250\n     30      16         3000\n     40      20         1500\n     60      12            0\n     80       2            0\n    120       2            0\n",
+      "errores": ""
+    },
+    {
+      "id": "por-turno",
+      "orden": "python3 hilos.py 300 por-turno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "segundo   hilos   en la cola\n      0       1            0\n     10       6         2250\n     20      11         3250\n     30      16         3000\n     40      20         1500\n     60      20            0\n     80      20            0\n    120      20            0\n",
       "errores": ""
     },
     {

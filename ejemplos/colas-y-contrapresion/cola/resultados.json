@@ -1,6 +1,6 @@
 {
   "id": "colas-y-contrapresion/cola",
-  "huella": "af55f7d8fc27f4e2f624395420cac57cebe68226632ee586d42855d23a0be106",
+  "huella": "5cdc5a433b63b5b7427468be74a1a8bde58c6efdc4f8f90fd3efc8615bdc03b2",
   "huellas": {
     "manifiesto": "daa71bf115025a9ccd4ed15db41a2f7f36de86408113c1d565522e74d68897ec",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "cargas.py",
-        "huella": "ac96947c608a435d376c6d8ca24ca78049b8b52e30a0d01588193edd17a17baa"
+        "huella": "0773868fb4fd570391d67fa7ee8e280bf4a887a0d4bd0b6605044e35161e7ba0"
       },
       {
         "nombre": "extremos.py",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:41:19.020Z",
+  "ejecutado": "2026-12-23T08:16:17.552Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -34,7 +34,7 @@
       "orden": "python3 cargas.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "llegan por segundo   ocupado   hay dentro   tarda cada uno\n               500       50%          1.0           2.0 ms\n               800       80%          4.2           5.2 ms\n               900       90%          9.0           9.9 ms\n               950       95%         19.1          20.1 ms\n               990       99%         76.8          77.7 ms\n",
+      "salida": "llegan por segundo   ocupado   hay dentro   tarda cada uno   cuenta exacta\n               500       50%          1.0           2.0 ms          2.0 ms\n               800       80%          4.2           5.2 ms          5.0 ms\n               900       90%          9.0           9.9 ms         10.0 ms\n               950       95%         19.1          20.1 ms         20.0 ms\n               990       99%         76.8          77.7 ms        100.0 ms\n",
       "errores": ""
     },
     {

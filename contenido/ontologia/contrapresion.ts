@@ -9,7 +9,7 @@ export default definirTermino({
   definicion:
     'Frenar a quien produce cuando quien consume no da abasto. Lo más corriente es que meter en una cola llena deje esperando al que mete.',
   frontera:
-    'No quita trabajo, lo devuelve hacia atrás. Funciona si al final de la cadena hay alguien que puede ir más despacio, como un programa que lee un archivo. Con personas que piden páginas, la espera solo cambia de sitio.',
+    'No quita trabajo, lo devuelve hacia atrás. Funciona si al principio de la cadena hay alguien que puede ir más despacio, como un programa que lee un archivo. Con personas que piden páginas, la espera solo cambia de sitio.',
   falsosAmigos: [
     {
       palabra: 'control de congestión',

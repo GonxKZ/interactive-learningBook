@@ -23,9 +23,9 @@ Lo hemos simulado con distintas cantidades de trabajo, y cada fila son trescient
 
 <Salida ejemplo="colas-y-contrapresion/cola" paso="cargas" />
 
-El rato en que no hay nadie no se puede guardar para luego, y cuantos menos ratos de esos quedan más tarda en deshacerse cada racha, así que la espera crece poco al principio y muchísimo al acercarse al 100 %. Pasar de 500 a 800 peticiones añade 3 milisegundos, y pasar de 950 a 990 añade más de 50.
+El rato en que no hay nadie no se puede guardar para luego, y cuantos menos ratos de esos quedan más tarda en deshacerse cada racha, así que la espera crece poco al principio y muchísimo al acercarse al 100 %. Pasar de 500 a 800 peticiones añade 3 milisegundos, y pasar de 950 a 990 añade 80. En una cola como esta, con llegadas y trabajos al azar, la espera media se puede calcular, y es uno entre las que se podrían atender de más. Está en la última columna. En la última fila la simulación se queda corta, porque la cola tarda tanto en llenarse y en vaciarse que ni trescientas mil peticiones bastan para tener una buena media. Con otras al azar habría salido bastante más o bastante menos.
 
-Fíjate en las dos últimas columnas. Se parecen mucho, y como todas las filas son la misma cola podría ser casualidad, así que vamos a probar con tres que no tienen nada que ver. En la segunda hay cuatro manos que tardan siete milisegundos cada una. En la tercera hay una sola, y atiende primero al último que ha llegado, que es una manera bastante injusta de llevar una cola:
+Fíjate en las dos columnas de en medio, los que hay dentro y lo que tarda cada uno. Se parecen mucho, y como todas las filas son la misma cola podría ser casualidad, así que vamos a probar con tres que no tienen nada que ver. En la segunda hay cuatro manos que tardan siete milisegundos cada una. En la tercera hay una sola, y atiende primero al último que ha llegado, que es una manera bastante injusta de llevar una cola:
 
 <Codigo ejemplo="colas-y-contrapresion/cola" archivo="little.py" region="colas" />
 
@@ -42,7 +42,7 @@ Fíjate en las dos últimas columnas. Se parecen mucho, y como todas las filas s
 
 <Salida ejemplo="colas-y-contrapresion/cola" paso="little" />
 
-Es la ley de Little, y se puede ver por qué se cumple. Imagina que cada petición es una tira de papel tan larga como el tiempo que ha estado dentro. Pon todas las tiras en un calendario, cada una donde le toca. Si las mides una a una y sumas, tienes el tiempo total de todas las esperas. Si en cada momento cuentas cuántas tiras hay y vas sumando, tienes lo mismo, porque es el mismo papel. La primera cuenta es las que han llegado por lo que tarda cada una, y la segunda, las que hay dentro por lo que dura el calendario. No ha hecho falta saber en qué orden salían ni cuántas manos había:
+Es la ley de Little, y se puede ver por qué se cumple. Imagina que cada petición es una tira de papel tan larga como el tiempo que ha estado dentro. Pon todas las tiras en un calendario, cada una donde le toca. Si es bastante largo, las pocas que se salen por los bordes no cuentan. Si las mides una a una y sumas, tienes el tiempo total de todas las esperas. Si en cada momento cuentas cuántas tiras hay y vas sumando, tienes lo mismo, porque es el mismo papel. La primera cuenta es las que han llegado por lo que tarda cada una, y la segunda, las que hay dentro por lo que dura el calendario. No ha hecho falta saber en qué orden salían ni cuántas manos había:
 
 <Ecuacion id="ec-ley-de-little" />
 
@@ -117,13 +117,13 @@ Las cuatro variables suelen declararse seguidas y caer en la misma línea. Ya sa
   <Opcion>Los mismos 4</Opcion>
   <Opcion salida="8.00">El doble</Opcion>
   <Respuesta>
-  Separar sirve cuando cada hilo tiene lo suyo. Aquí los dos escriben el cerrojo y los dos escriben cuántos hay. Si están en la misma línea viajan juntos, y si están en dos, son más viajes.
+  Separar sirve cuando cada hilo tiene lo suyo. Aquí los dos escriben el cerrojo y los dos miran cuántos hay y lo cambian. Con todo en la misma línea basta con traerla una vez. En líneas separadas hay un viaje para el cerrojo, otro para mirar cuántos hay y otro más para quitarle al otro su copia antes de cambiarlo.
   </Respuesta>
 </Predice>
 
 <Salida ejemplo="colas-y-contrapresion/lineas" paso="contar" />
 
-Quedan tres filas por explicar, y llegarán. De momento importa que con esta cola no hay colocación buena, porque el cerrojo y la cuenta son de los dos. Thompson señala que en las colas se compite por escribir la cabeza, el final y el tamaño, y que aunque se protejan por separado suelen acabar en la misma línea <F id="16_gui_2011_thompson_lmax_disruptor_whitepaper" en="«The Problems of Queues»" />.
+Las tres últimas filas son de otra cola, que viene enseguida. De momento importa que con esta cola no hay colocación buena, porque el cerrojo y la cuenta son de los dos. Thompson señala que en las colas se compite por escribir la cabeza, el final y el tamaño, y que aunque se protejan por separado suelen acabar en la misma línea <F id="16_gui_2011_thompson_lmax_disruptor_whitepaper" en="«The Problems of Queues»" />.
 
 <Nota titulo="Lo que no sabe el modelo">
 
@@ -162,7 +162,7 @@ LMAX es una bolsa, y sus ingenieros habían montado el sistema con colas entre c
 
 Hay un array de entradas que se crean todas al arrancar y se vuelven a usar una y otra vez. Nadie pide memoria mientras el programa trabaja. En Java eso le quitaba faena al recolector de basura, que puede parar el programa cuando menos conviene, y en cualquier lenguaje es fácil que las entradas queden seguidas en la memoria <F id="16_gui_2011_thompson_lmax_disruptor_whitepaper" en="«Memory Allocation»" />.
 
-Los mensajes se numeran, y el número no deja de crecer. No hace falta que dé la vuelta, porque con 25 millones de mensajes por segundo un `long` dura más de once mil años. Lo que da la vuelta es el sitio, y como el tamaño es una <T id="potencia-de-dos">potencia de dos</T>, para saber cuál le toca basta con quedarse con los bits de abajo:
+Los mensajes se numeran, y el número no deja de crecer. No hace falta que dé la vuelta, porque con 25 millones de mensajes por segundo un `long` de 64 bits dura más de once mil años. Lo que da la vuelta es el sitio, y como el tamaño es una <T id="potencia-de-dos">potencia de dos</T>, para saber cuál le toca basta con quedarse con los bits de abajo:
 
 <Salida ejemplo="colas-y-contrapresion/anillo" paso="sitios" />
 
@@ -170,7 +170,7 @@ En lugar de cabeza, final y tamaño hay una secuencia por hilo, que dice hasta q
 
 <Codigo ejemplo="colas-y-contrapresion/anillo" archivo="anillo.hpp" region="produce" />
 
-Antes de escribir en un sitio comprueba que ya lo hayan leído los que van detrás, porque si les saca una vuelta entera pisaría algo que aún les hace falta. Como guarda en `leidas` lo último que vio, solo vuelve a mirar cuando se le acaba el terreno. Después rellena la entrada y, cuando está completa, sube el cursor. El `release` garantiza que quien vea el número nuevo vea también lo que hay en la entrada. No hay cerrojos ni compare-and-swap.
+Antes de escribir en un sitio comprueba que ya lo hayan leído los que van detrás, porque si les saca una vuelta entera pisaría algo que aún les hace falta. Como guarda en `leidas` lo último que vio, solo vuelve a mirar cuando se le acaba el terreno. Después rellena la entrada y, cuando está completa, sube el cursor. Escribir con `release` y leer con `acquire`, que es lo que hace `la_menor`, garantiza que quien vea el número nuevo vea también lo que hay en la entrada. No hay cerrojos ni compare-and-swap.
 
 Si son varios los que producen, sí compiten por el número siguiente, y lo cogen con un compare-and-swap. Luego cada uno rellena la suya, y para subir el cursor espera a que hayan acabado los de los números anteriores <F id="16_gui_2011_thompson_lmax_disruptor_whitepaper" en="«Teasing Apart the Concerns»" />.
 
@@ -190,13 +190,15 @@ Mira hasta dónde puede llegar, y si han publicado treinta desde la última vez 
 
 <Salida ejemplo="colas-y-contrapresion/anillo" paso="lotes" />
 
-Una cola con cerrojo cobra la entrada en cada mensaje, haya uno o mil. Aquí, cuanto más atrasado va, menos paga por cada uno y antes alcanza al otro. En la tabla de los viajes son las últimas filas. Este es el anillo que recuerda lo que vio:
+Una cola con cerrojo cobra la entrada en cada mensaje, haya uno o mil. Aquí, cuanto más atrasado va, menos paga por cada uno y antes alcanza al otro. En la tabla de los viajes son las tres últimas filas. En la primera de ellas, cada uno mira por dónde va el otro en cada mensaje. En las otras dos solo mira cuando se le acaba lo que ya sabía, que es lo que hacen `produce` y `consume`:
 
 <Codigo ejemplo="colas-y-contrapresion/lineas" archivo="lineas.py" region="recuerda" />
 
-Con cien mensajes entre los dos y cada secuencia en su línea, hay un viaje cada cuatro mensajes, y casi todos son de los propios mensajes, que van de ocho en ocho. Si las dos secuencias comparten línea son más de dos por mensaje, porque cada vez que uno apunta por dónde va le quita la línea al otro. La decisión es la misma que con el cerrojo, donde separar las variables salía peor, y ahora que cada una tiene un solo dueño divide el coste por ocho.
+Con cien mensajes entre los dos y cada secuencia en su línea, mirar siempre cuesta más de cuatro viajes por mensaje, y recordar lo deja en uno cada cuatro mensajes. Casi todos los que quedan son de los propios mensajes, que van de ocho en ocho. Si las dos secuencias comparten línea son más de dos por mensaje, porque cada vez que uno apunta por dónde va le quita la línea al otro. La decisión es la misma que con el cerrojo, donde separar las variables salía peor, y ahora que cada una tiene un solo dueño divide el coste por ocho.
 
-Los autores cuentan que así la espera casi no cambia al aumentar la carga, hasta que no da más de sí la memoria, y lo comparan con la curva en forma de jota de las colas <F id="16_gui_2011_thompson_lmax_disruptor_whitepaper" en="«Batching Effect»" />. Esa curva la hemos visto en la primera tabla, con 2, 5, 10, 20 y 78 milisegundos, y allí la cola no costaba nada. Salía de que el trabajo tarda y llega a rachas. El anillo quita la parte que ponía la cola, que era casi toda en la bolsa, pero si tratar cada mensaje cuesta un milisegundo la jota seguirá ahí.
+Con la cola vacía la cosa cambia. El anillo hace 4 viajes por mensaje, los mismos que la cola con cerrojo y todo en una línea, porque cada mensaje llega cuando el otro ya está mirando y no hay nada que juntar. Si ahí el anillo va más deprisa será por otra cosa, y veremos por cuál.
+
+Los autores cuentan que así la espera casi no cambia al aumentar la carga, hasta que no da más de sí la memoria, y lo comparan con la curva en forma de jota de las colas <F id="16_gui_2011_thompson_lmax_disruptor_whitepaper" en="«Batching Effect»" />. Esa curva la hemos visto en la primera tabla, con 2, 5, 10, 20 y 100 milisegundos, y allí la cola no costaba nada. Salía de que el trabajo tarda y llega a rachas. El anillo quita la parte que ponía la cola, que era casi toda en la bolsa, pero si tratar cada mensaje cuesta un milisegundo la jota seguirá ahí.
 
 Prueba a leer de uno en uno y a leer todo lo que haya:
 
@@ -236,7 +238,7 @@ Compararon el anillo con `ArrayBlockingQueue`, la cola acotada de la biblioteca 
 | El 99,99 % tarda menos de | 4 194 304 | 8192 |
 | El que más | 5 069 086 | 175 567 |
 
-La media de la cola es más de doscientas veces lo que tarda su mensaje más rápido. Según sus autores, casi todo se va en el cerrojo y en avisar al hilo que estaba durmiendo. Con un mensaje cada microsegundo, a quien consume le da tiempo a acabar y dormirse antes de que llegue el siguiente.
+La media de la cola es más de doscientas veces lo que tarda su mensaje más rápido. En esta prueba la cola está casi siempre vacía, así que la diferencia no sale de los viajes. Según sus autores, casi todo se va en el cerrojo y en avisar al hilo que estaba durmiendo. Con un mensaje cada microsegundo, a quien consume le da tiempo a acabar y dormirse antes de que llegue el siguiente.
 
 De las filas del 99 y el 99,99 hay que saber leer una cosa. Los cuatro números son potencias de dos exactas, y es difícil que eso pase por casualidad. Lo más probable es que contaran cuántos mensajes caían en cada tramo, con tramos que se van doblando, y que el número sea el borde. El 128 querría decir entonces entre 64 y 128.
 
@@ -306,13 +308,13 @@ En el programa de los módems hicieron algo más drástico, que fue cerrar la co
 
 <Laboratorio id="lab11" escena="fallos/la-cola-que-no-para-de-crecer" />
 
-Un error que se comete mucho es tirar tarde. Si la petición se rechaza en la última etapa, ya se ha gastado en ella casi todo. Y quien recibe un error suele repetir, con lo que las 200 que sobraban vuelven y al segundo siguiente sobran 400. De eso trata <C id="resiliencia-entre-servicios" />.
+También importa dónde se tira. Si la petición se rechaza en la última etapa, ya se ha gastado en ella casi todo. Y quien recibe un error suele repetir, con lo que las 200 que sobraban vuelven y al segundo siguiente sobran 400. De eso trata <C id="resiliencia-entre-servicios" />.
 
 ## Cuántos hilos y cuántos de una vez
 
 <Desarrolla tema="controladores-de-seda" />
 
-Cada etapa de SEDA tiene que decidir cuántos hilos usa. Con pocos la cola crece, y con demasiados se vuelve al problema del principio. En vez de pedírselo a una persona, un controlador mira la cola cada dos segundos. Si hay más de 100 sucesos añade un hilo, hasta 20, y si un hilo lleva más de 5 segundos sin hacer nada lo quita <F id="16_pap_2001_welsh_culler_brewer_seda_sosp" en="figura 8, p. 6" />:
+Cada etapa de SEDA tiene que decidir cuántos hilos usa. Con pocos la cola crece, y con demasiados se vuelve al problema del principio. En vez de pedírselo a una persona, un controlador mira la cola cada dos segundos. Si hay más de 100 sucesos añade un hilo, hasta 20, y si un hilo lleva más de 5 segundos sin hacer nada lo quita <F id="16_pap_2001_welsh_culler_brewer_seda_sosp" en="figura 8, p. 6" />. Falta un detalle que el artículo no cuenta, y es qué hilo coge un suceso cuando hay varios parados. En nuestro programa lo coge el último que se paró:
 
 <Codigo ejemplo="colas-y-contrapresion/etapas" archivo="hilos.py" region="controla" />
 
@@ -321,13 +323,19 @@ Cada etapa de SEDA tiene que decidir cuántos hilos usa. Con pocos la cola crece
   <Opcion salida="60      12            0">12</Opcion>
   <Opcion>3, uno por cada cien sucesos</Opcion>
   <Respuesta>
-  300 por segundo, a 0,04 segundos cada uno, son 12 a la vez. El controlador no sabe nada de la ley de Little y llega al mismo número probando.
+  300 por segundo, a 0,04 segundos cada uno, son 12 a la vez. A los demás no les llega nunca nada, y a los cinco segundos se van. El controlador no sabe nada de la ley de Little y llega al mismo número probando.
   </Respuesta>
 </Predice>
 
 <Salida ejemplo="colas-y-contrapresion/etapas" paso="doce" />
 
 Llega dando un rodeo. Mientras añadía un hilo cada dos segundos se han juntado más de 3000 sucesos, y ha subido hasta 20 para vaciar la cola antes de volver a bajar. En el segundo 60 el trabajo baja a la décima parte, y al rato quedan 2. Un controlador así sirve para ajustarse a lo que cambia despacio. Con un pico de diez segundos no llega a tiempo.
+
+Y depende de ese detalle más de lo que parece. Si el suceso lo coge el que más lleva parado, que suena más justo, sale esto:
+
+<Salida ejemplo="colas-y-contrapresion/etapas" paso="por-turno" />
+
+Hay trabajo para 12 y se lo reparten entre 20, así que todos hacen algo cada pocos milisegundos y ninguno llega a los cinco segundos. Con la décima parte del trabajo pasa lo mismo. Sobran 18 hilos y el controlador no se entera nunca.
 
 Y con 600 por segundo harían falta 24 hilos, más de los que puede poner:
 
@@ -440,7 +448,7 @@ Hay otra salida cuando lo que hace el consumidor es escribir en una base de dato
 
 Los mensajes 0, 1 y 2 han llegado dos veces y se han tratado dos veces, pero la primera se ha deshecho junto con la nota.
 
-Es fácil leer que Kafka garantiza exactamente una vez. Desde la versión 0.11 puede, con condiciones. Quien produce puede numerar lo que manda, para que un reintento no se apunte dos veces, y se puede escribir en varias particiones con una transacción que incluya por dónde va el consumidor. Todo eso vale mientras lo que se lee y lo que se escribe estén en Kafka. Si el efecto está fuera, como un cobro en un banco o un correo, hace falta que el de fuera colabore. Si no se pide nada de eso, sigue siendo al menos una vez <F id="apache-2025-kafka-design" en="«Message Delivery Semantics»" />.
+Es fácil leer que Kafka garantiza exactamente una vez. Desde la versión 0.11 puede, con condiciones. Quien produce numera lo que manda, para que un reintento no se apunte dos veces, y puede escribir en varias particiones con una transacción que incluya por dónde va el consumidor. Todo eso vale mientras lo que se lee y lo que se escribe estén en Kafka. Si el efecto está fuera, como un cobro en un banco o un correo, hace falta que el de fuera colabore. Sin esas transacciones, un consumidor sigue recibiendo cada mensaje al menos una vez <F id="apache-2025-kafka-design" en="«Message Delivery Semantics»" />.
 
 ## Copiar los cortos y compartir los largos
 
@@ -456,7 +464,7 @@ Lo ponemos en las colas de cinco suscriptores, mil veces, y contamos las peticio
 
 <Salida ejemplo="colas-y-contrapresion/mensaje" paso="reparte" />
 
-Con los cortos se copian los mismos bytes y no se pide memoria ninguna vez. Con los largos se pide una vez por mensaje, y solo se copia al crearlo.
+Con los cortos se copian los mismos bytes de mensaje, aunque el objeto entero sean 40, y no se pide memoria ninguna vez. Con los largos se pide una vez por mensaje, y solo se copia al crearlo.
 
 Compartir tiene su precio. La cuenta la suben y la bajan hilos distintos, con operaciones atómicas sobre la misma línea, y es otra variable que tocan todos. Además nadie puede cambiar un mensaje compartido, porque los otros lo verían.
 
@@ -517,23 +525,25 @@ Con dos servidores se atienden 2000 y llegan 1200, así que la cola baja 800 por
 
 </Ejercicio>
 
-<Ejercicio id="tirar-lo-menos-posible" titulo="Tirar lo menos posible" tipo="instrumento">
+<Ejercicio id="cuantos-sitios" titulo="Cuántos sitios dejar" tipo="instrumento">
 
-En el laboratorio llega más de lo que se atiende. Busca el tamaño de cola y la política con los que casi nadie espera más de medio segundo, tirando lo menos posible. Después haz que las llegadas vengan a rachas, con la misma media.
+En el laboratorio llegan 71 compras por segundo. El servicio de pagos tiene dos puestos que tardan 40 milisegundos en cada una, así que puede con 50, y cada cliente se cansa a los 200 milisegundos. Calcula cuántos sitios tiene que tener la cola para contestar a tiempo a todos los que se pueda. Después pruébalo, y prueba también con uno más.
 
-<Laboratorio id="lab11" escena="fallos/libre" />
+<Laboratorio id="lab11" escena="fallos/la-cola-que-no-para-de-crecer" />
 
 <Pista>
 
-Fíjate en cuántos se tiran con una cola pequeña y con una grande cuando el exceso no se acaba nunca.
+De los 200 milisegundos, 40 se van en el propio pago. Mira cuántas compras salen de la cola en los que quedan.
 
 </Pista>
 
 <Solucion>
 
-Si siempre llega más de lo que se atiende, el tamaño de la cola apenas cambia cuántos se tiran. Se tira lo que sobra, y una cola más grande solo hace esperar más a los que entran. Hay que dejar los sitios que se atienden en medio segundo, y para tirar menos no queda otra que hacer más barata cada respuesta.
+Quedan 160 milisegundos para esperar. Entre los dos puestos sale una compra cada 20, así que quien encuentre como mucho siete delante llega a tiempo, y son 8 sitios.
 
-Con rachas el tamaño sí importa. Una cola pequeña tira durante la racha aunque después el servidor se quede sin nada que hacer. Hace falta que quepa la racha, y que lo que tarda en vaciarse no pase del medio segundo. Si las dos cosas no se pueden a la vez, falta servidor.
+Con 8 se contesta a tiempo a 48 de las 60 compras de la escena, y con 9 se cae a 28, las mismas que sin límite. Con un solo sitio de más, quien entra el último llega tarde por poco, y desde que la cola se llena todos entran los últimos. Los puestos no paran, y trabajan para gente que ya se ha ido.
+
+La cuenta va tan justa que con 8 hay dos compras que terminan en el instante en que el cliente se cansa, y con 7 se contesta a 49. Con 4 todavía son 46. Quedarse corto cuesta alguna compra y pasarse cuesta veinte, así que si no se conocen bien los tiempos conviene poner menos sitios de los que dice la cuenta.
 
 </Solucion>
 
@@ -582,15 +592,15 @@ Pregúntate si quien produce puede ir más despacio, y si lo viejo sigue valiend
 
 <Solucion>
 
-**El sensor.** Tirar lo más viejo, y con una cola de un solo sitio basta. Nadie quiere ver la temperatura de hace un rato, ni hace falta avisar a nadie. Si además hay que guardar el máximo del día, eso se calcula antes de tirar.
+Con el sensor, tirar lo más viejo, y con una cola de un solo sitio basta. Nadie quiere ver la temperatura de hace un rato, ni hace falta avisar a nadie. Si además hay que guardar el máximo del día, eso se calcula antes de tirar.
 
-**Los vídeos.** Contrapresión. El hilo que lee puede esperar todo lo que haga falta, y no se pierde nada. La cola, de unos pocos vídeos, porque cada uno ocupa mucho y solo hace falta que los ocho tengan siempre algo que coger.
+Con los vídeos, contrapresión. El hilo que lee puede esperar todo lo que haga falta, y no se pierde nada. La cola, de unos pocos vídeos, porque cada uno ocupa mucho y solo hace falta que los ocho tengan siempre algo que coger.
 
-**La tienda.** Aceptar el pedido y decir que el pago se confirmará después es servir peor, y suele ser lo mejor. Hace falta guardarlos en el disco, porque una cola en la memoria se pierde al reiniciar, y poner un límite, calculado con lo que se tarda en vaciar. Pasado ese límite se rechaza al entrar, con un mensaje claro, antes de que la persona haya escrito los datos de la tarjeta.
+En la tienda, aceptar el pedido y decir que el pago se confirmará después es servir peor, y suele ser lo mejor. Hace falta guardarlos en el disco, porque una cola en la memoria se pierde al reiniciar, y poner un límite, calculado con lo que se tarda en vaciar. Pasado ese límite se rechaza al entrar, con un mensaje claro, antes de que la persona haya escrito los datos de la tarjeta.
 
-**Las líneas.** Aquí no hay respuesta cómoda. Si el servidor espera, un disco lento lo para. Si tira, faltarán líneas justo cuando algo va mal y más se necesitan. Una salida es tirar primero las menos importantes y escribir cuántas se han tirado. Si son para una auditoría no se pueden perder, y entonces hay que esperar.
+Con las líneas del servidor no hay respuesta cómoda. Si el servidor espera, un disco lento lo para. Si tira, faltarán líneas justo cuando algo va mal y más se necesitan. Una salida es tirar primero las menos importantes y escribir cuántas se han tirado. Si son para una auditoría no se pueden perder, y entonces hay que esperar.
 
-El error más corriente en las cuatro es no decidir nada y usar la cola sin límite que trae la biblioteca.
+En las cuatro, lo peor es no decidir nada y usar una cola sin límite, porque entonces lo decide la memoria el día que se acaba.
 
 </Solucion>
 

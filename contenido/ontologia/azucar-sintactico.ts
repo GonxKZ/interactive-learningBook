@@ -14,10 +14,21 @@ export default definirTermino({
   falsosAmigos: [],
   lenguajes: {
     c: { como: '`a[i]` es otra forma de escribir `*(a + i)`.', codigo: 'int masa = *(masas + 3);' },
-    cpp: null,
+    cpp: {
+      como: 'El `for` que recorre un contenedor equivale a otro con iteradores.',
+      codigo: 'for (int masa : masas) { }',
+    },
     java: {
       como: 'El `for` que recorre una colección se escribe por debajo con un iterador.',
       codigo: 'for (String nota : notas) { }',
+    },
+    rust: {
+      como: 'El `for` equivale a un `loop` que pide el siguiente elemento hasta que no hay más.',
+      codigo: 'for masa in &masas { }',
+    },
+    cuda: {
+      como: 'El compilador cambia la llamada a un kernel por llamadas a su biblioteca.',
+      codigo: 'suma<<<4, 256>>>(v);',
     },
     python: { como: '`a + b` acaba llamando a un método de `a`.', codigo: 'a.__add__(b)' },
   },

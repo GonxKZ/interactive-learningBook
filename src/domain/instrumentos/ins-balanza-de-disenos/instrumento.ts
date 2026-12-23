@@ -50,6 +50,7 @@ export const mesaDeLaBalanza: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'Los motivos que tuvo cada diseñador. Que un orden dé las decisiones de C no quiere decir que Ritchie lo tuviera en la cabeza.',
       'Que los criterios no se obedecen a rajatabla. Se suele aceptar perder un poco de uno para ganar mucho de otro, y aquí manda por entero el que está más arriba.',
       'Las salidas que evitan elegir, como la de Java con el tamaño de los arrays. Se cuentan aparte.',
+      'Que en Pascal quedaba un agujero por el que saltarse los tipos, el de los registros con variantes.',
       'Que en C una lectura interrumpida se puede repetir sola si el programa lo pide antes, con `SA_RESTART`.',
     ],
     fuentes: [

@@ -24,8 +24,22 @@ export default definirTermino({
       como: 'Lo es a medias. Una función puede devolver un entero, un puntero o una estructura, y no puede devolver un array.',
       codigo: 'struct Fila una(void);',
     },
-    cpp: null,
-    java: null,
+    cpp: {
+      como: 'Un array como los de C tampoco se devuelve. `std::array` sí, porque es una clase.',
+      codigo: 'std::array<int, 3> una();',
+    },
+    java: {
+      como: 'Un método devuelve lo que sea. En cambio, un `int` no vale para rellenar un tipo genérico.',
+      codigo: 'List<Integer> notas;  // List<int> no compila',
+    },
+    rust: {
+      como: 'Una función devuelve arrays, tuplas u otras funciones, y un `if` da un valor.',
+      codigo: 'let n = if vacia { 0 } else { 7 };',
+    },
+    cuda: {
+      como: 'Un kernel tiene que devolver `void`. Las demás funciones, lo mismo que en C++.',
+      codigo: '__global__ void suma(float *v);',
+    },
     python: {
       como: 'Una función devuelve cualquier valor, también otra función o una clase.',
       codigo: 'def fabrica(): return lambda x: x + 1',

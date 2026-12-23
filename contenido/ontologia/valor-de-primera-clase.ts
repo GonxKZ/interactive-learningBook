@@ -24,8 +24,19 @@ export default definirTermino({
       como: 'Un array no lo es. No se asigna ni se devuelve.',
       codigo: 'int a[3], b[3];  /* a = b no compila */',
     },
-    cpp: null,
-    java: null,
+    cpp: {
+      como: 'Una función escrita con corchetes es un objeto, y se guarda y se devuelve.',
+      codigo: 'auto doble = [](double x) { return 2 * x; };',
+    },
+    java: {
+      como: 'Una función escrita con una flecha es un objeto. Un método hay que envolverlo.',
+      codigo: 'DoubleUnaryOperator f = Math::sin;',
+    },
+    rust: {
+      como: 'Las funciones y las clausuras se guardan, se pasan y se devuelven.',
+      codigo: 'let elige = if x > 1.0 { f64::sin } else { f64::cos };',
+    },
+    cuda: { como: 'A un kernel se le puede pasar una función con corchetes si está compilada para la GPU.' },
     python: {
       como: 'Lo son todos los valores, también las funciones.',
       codigo: 'elige = sin if x > 1 else cos',

@@ -954,7 +954,6 @@ const criteriosDeDisenoDeLenguajes = planificar({
   ],
   laminas: ['lam-criterios-que-chocan'],
   instrumentos: ['ins-balanza-de-disenos'],
-  rayosx: ['rx-sangria-como-sintaxis'],
   terminos: ['ortogonalidad', 'azucar-sintactico', 'valor-de-primera-clase'],
   fuentes: [
     '05-1966-landin-next-700-programming-languages',

@@ -1,0 +1,78 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/requisitos",
+  "titulo": "Buscar por mitades y comparar mal",
+  "determinista": false,
+  "archivos": [
+    "binaria.cpp",
+    "miembro.cpp",
+    "orden.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "binaria",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 binaria.cpp -o binaria && ./binaria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vector: 700000, 20 comparaciones\nlista:  700000, 20 comparaciones y 1999992 pasos"
+        }
+      }
+    },
+    {
+      "id": "binaria-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 binaria.cpp -o binaria && ./binaria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vector: 700000, 20 comparaciones\nlista:  700000, 20 comparaciones y 1999992 pasos"
+        }
+      }
+    },
+    {
+      "id": "miembro",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 miembro.cpp -o miembro && ./miembro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::find: 700000, 700001 comparaciones\ns.find:    700000, 22 comparaciones"
+        }
+      }
+    },
+    {
+      "id": "miembro-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 miembro.cpp -o miembro && ./miembro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::find: 700000, 700001 comparaciones\ns.find:    700000, 22 comparaciones"
+        }
+      }
+    },
+    {
+      "id": "orden-asan",
+      "titulo": "Con AddressSanitizer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address orden.cpp -o orden && ./orden 2>&1 | grep -E \"ERROR|READ of\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "READ of size 4"
+        }
+      }
+    },
+    {
+      "id": "orden-vigilado",
+      "titulo": "Con las comprobaciones de libstdc++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_DEBUG orden.cpp -o orden && ./orden 2>&1 | grep -E \"^Error|assert\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Error: comparison"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/paralelo",
+  "titulo": "Cuántos hilos trabajan",
+  "determinista": true,
+  "archivos": [
+    "hilos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "hilos",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 hilos.cpp -o hilos && ./hilos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 hilo(s)"
+        }
+      }
+    },
+    {
+      "id": "hilos-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 hilos.cpp -o hilos && ./hilos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 hilo(s)"
+        }
+      }
+    }
+  ]
+}

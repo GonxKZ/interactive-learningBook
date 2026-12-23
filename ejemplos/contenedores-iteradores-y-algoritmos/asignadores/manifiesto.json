@@ -1,0 +1,55 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/asignadores",
+  "titulo": "De dónde sale la memoria",
+  "determinista": true,
+  "archivos": [
+    "contador.cpp",
+    "polimorfico.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contador",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pide 3 de 4 bytes\npide 6 de 4 bytes\npide 1 de 24 bytes\npide 1 de 24 bytes\nfalse"
+        }
+      }
+    },
+    {
+      "id": "contador-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pide 3 de 4 bytes\npide 6 de 4 bytes\npide 1 de 24 bytes\npide 1 de 24 bytes\nfalse"
+        }
+      }
+    },
+    {
+      "id": "polimorfico",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra polimorfico.cpp -o polimorfico && ./polimorfico",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 15\ntrue\n24 32"
+        }
+      }
+    },
+    {
+      "id": "polimorfico-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra polimorfico.cpp -o polimorfico && ./polimorfico",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 15\ntrue\n24 32"
+        }
+      }
+    }
+  ]
+}

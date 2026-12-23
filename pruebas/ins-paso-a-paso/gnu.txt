@@ -1,0 +1,1500 @@
+420f9e04e5d4feffff setle -300(,%r12,8)
+64442a0c2528000000 subb %fs:40, %r9b
+6a05 pushq $5
+660fb6c6 movzbw %dh, %ax
+42ff642580 jmp *-128(%rbp,%r12,1)
+410f94c0 setz %r8b
+640f92042528000000 setc %fs:40
+5e popq %rsi
+0fb7d9 movzwl %cx, %ebx
+660faf741b08 imulw 8(%rbx,%rbx), %si
+660fafee imulw %si, %bp
+0f9bc4 setnp %ah
+49bd0000000000010000 movabsq $1099511627776, %r13
+66d324cd80000000 shlw %cl, 128(,%rcx,8)
+64f6042528000000ff testb $-1, %fs:40
+42c12cfd80ffffff1f shrl $31, -128(,%r15,8)
+400f94c4 setz %spl
+6a01 pushq $1
+410f95c0 setnz %r8b
+f4 hlt
+ff840d80000000 incl 128(%rbp,%rcx)
+58 popq %rax
+66d1242500100000 shlw $1, 0x1000
+66440fafe7 imulw %di, %r12w
+c3 ret
+66468d24e5d4feffff leaw -300(,%r12,8), %r12w
+420f9a443f80 setp -128(%rdi,%r15)
+4885de testq %rbx, %rsi
+48f7e5 mulq %rbp
+4155 pushq %r13
+682c010000 pushq $300
+480fbfe0 movswq %ax, %rsp
+42ff2461 jmp *(%rcx,%r12,2)
+440fafc4 imull %esp, %r8d
+4839cc cmpq %rcx, %rsp
+400f95c7 setnz %dil
+41ff540c7f call *127(%r12,%rcx)
+99 cltd
+64ff242528000000 jmp *%fs:40
+660fbed0 movsbw %al, %dx
+48ba0100000000000000 movabsq $1, %rdx
+66418d5c74f8 leaw -8(%r12,%rsi,2), %bx
+ffc2 incl %edx
+41ffe4 jmp *%r12
+66f7fe idivw %si
+48ba0000000000010000 movabsq $1099511627776, %rdx
+4911b780000000 adcq %rsi, 128(%r15)
+0f05 syscall
+ffd1 call *%rcx
+410f93c7 setae %r15b
+4154 pushq %r12
+13142500100000 adcl 0x1000, %edx
+438db42f80000000 leal 128(%r15,%r13), %esi
+48ba3930000000000000 movabsq $12345, %rdx
+6642f7a42a00100000 mulw 4096(%rdx,%r13)
+48be0000000000010000 movabsq $1099511627776, %rsi
+66456bec00 imulw $0, %r12w, %r13w
+49bd0100000000000000 movabsq $1, %r13
+400f93c5 setae %bpl
+4c032ccd00100000 addq 4096(,%rcx,8), %r13
+0f0b ud2
+48c104f58000000003 rolq $3, 128(,%rsi,8)
+6641f7ff idivw %r15w
+480faf8100100000 imulq 4096(%rcx), %rax
+0f94c5 setz %ch
+f30f1efa endbr64
+ff8500100000 incl 4096(%rbp)
+ff24dd08000000 jmp *8(,%rbx,8)
+644c0f4f2c2528000000 cmovgq %fs:40, %r13
+5a popq %rdx
+49b80100000000000000 movabsq $1, %r8
+8d7828 leal 40(%rax), %edi
+0f94c2 sete %dl
+644c0fb62c2528000000 movzbq %fs:40, %r13
+48b80100000000000000 movabsq $1, %rax
+48b83930000000000000 movabsq $12345, %rax
+5b popq %rbx
+f7ef imull %edi
+41ff943dd4feffff call *-300(%r13,%rdi,1)
+0fb7da movzwl %dx, %ebx
+42f76404f8 mull -8(%rsp,%r8)
+415d popq %r13
+0faff1 imull %ecx, %esi
+660fb6dd movzbw %ch, %bx
+f61c2500100000 negb 0x1000
+460fb724e5f8ffffff movzwl -8(,%r12,8), %r12d
+64c00c252800000003 rorb $3, %fs:40
+ff640f80 jmp *-128(%rdi,%rcx)
+660f4d24fdf8ffffff cmovgew -8(,%rdi,8), %sp
+644863142528000000 movslq %fs:40, %rdx
+49c1fd1f sarq $31, %r13
+48bc0000000000010000 movabsq $1099511627776, %rsp
+3367f8 xorl -8(%rdi), %esp
+f6ff idivb %bh
+66d10c24 rorw $1, (%rsp)
+6880000000 pushq $128
+48bd0000000000010000 movabsq $1099511627776, %rbp
+43ff243f jmp *(%r15,%r15)
+41c0e703 shlb $3, %r15b
+660f440cddd4feffff cmovew -300(,%rbx,8), %cx
+41ffa417d4feffff jmp *-300(%r15,%rdx)
+644c0fb63c2528000000 movzbq %fs:40, %r15
+4080c400 addb $0, %spl
+80d701 adcb $1, %bh
+48b93930000000000000 movabsq $12345, %rcx
+42ff7404f8 pushq -8(%rsp,%r8)
+98 cwtl
+49bc0000000000010000 movabsq $1099511627776, %r12
+6a80 pushq $-128
+48c1c61f rolq $31, %rsi
+64d00c2528000000 rorb $1, %fs:40
+48c1ff03 sarq $3, %rdi
+0f93c7 setae %bh
+410f9c842400100000 setl 4096(%r12)
+c1c51f roll $31, %ebp
+4963c4 movslq %r12d, %rax
+90 nop
+48bf0100000000000000 movabsq $1, %rdi
+410f94048f setz (%r15,%rcx,4)
+5f popq %rdi
+486971802c010000 imulq $300, -128(%rcx), %rsi
+4ad3847c00100000 rolq %cl, 4096(%rsp,%r15,2)
+410fb6e7 movzbl %r15b, %esp
+ffe3 jmp *%rbx
+d3e4 shll %cl, %esp
+48c1ae001000001f shrq $31, 4096(%rsi)
+4157 pushq %r15
+49b80000000000010000 movabsq $1099511627776, %r8
+42ff54ee08 call *8(%rsi,%r13,8)
+ff242500100000 jmp *0x1000
+d38c2980000000 rorl %cl, 128(%rcx,%rbp)
+6a7f pushq $127
+48bd0100000000000000 movabsq $1, %rbp
+456be400 imull $0, %r12d, %r12d
+0f9ec3 setle %bl
+4899 cqto
+6879ec3312 pushq $305392761
+480faffc imulq %rsp, %rdi
+5c popq %rsp
+48d3457f rolq %cl, 127(%rbp)
+68730fb4c1 pushq $-1045164173
+66440fb6e9 movzbw %cl, %r13w
+66f7df negw %di
+43ffb43dd4feffff pushq -300(%r13,%r15)
+ffe1 jmp *%rcx
+c1467f1f roll $31, 127(%rsi)
+400fbeec movsbl %spl, %ebp
+48ff0c2500100000 decq 0x1000
+66d3643880 shlw %cl, -128(%rax,%rdi)
+66446bfc01 imulw $1, %sp, %r15w
+48f758f8 negq -8(%rax)
+49ffc7 incq %r15
+49bf0100000000000000 movabsq $1, %r15
+4ad3a46d00100000 shlq %cl, 4096(%rbp,%r13,2)
+6683e700 andw $0, %di
+4c69ac12001000007fffffff imulq $-129, 4096(%rdx,%rdx), %r13
+640fbe242528000000 movsbl %fs:40, %esp
+48bf3930000000000000 movabsq $12345, %rdi
+6448c13c25280000001f sarq $31, %fs:40
+0f95c5 setnz %ch
+49b83930000000000000 movabsq $12345, %r8
+480fb7767f movzwq 127(%rsi), %rsi
+4f11ac6500100000 adcq %r13, 4096(%r13,%r12,2)
+41c0e41f shlb $31, %r12b
+6621cb andw %cx, %bx
+ff04f57f000000 incl 127(,%rsi,8)
+4af7543a08 notq 8(%rdx,%r15)
+66460faf04fd08000000 imulw 8(,%r15,8), %r8w
+64ff342528000000 pushq %fs:40
+6448f7142528000000 notq %fs:40
+66400fb6ed movzbw %bpl, %bp
+450fbe64ac08 movsbl 8(%r12,%rbp,4), %r12d
+ff24d5f8ffffff jmp *-8(,%rdx,8)
+5d popq %rbp
+66410f448c1fd4feffff cmovzw -300(%r15,%rbx,1), %cx
+410f96c4 setbe %r12b
+0fbfd9 movswl %cx, %ebx
+ff34dd7f000000 pushq 127(,%rbx,8)
+4e63442f08 movslq 8(%rdi,%r13), %r8
+48f7e1 mulq %rcx
+41ffd4 call *%r12
+41b805000000 movl $5, %r8d
+ffd5 call *%rbp
+480fbf0cdd10000000 movswq 16(,%rbx,8), %rcx
+49c1ef03 shrq $3, %r15
+4285acae00100000 testl 4096(%rsi,%r13,4), %ebp
+410f9285d4feffff setc -300(%r13)
+41d3cf rorl %cl, %r15d
+693425001000002c010000 imull $300, 0x1000, %esi
+0fafd6 imull %esi, %edx
+c9 leave
+0f95c6 setnz %dh
+48bb3930000000000000 movabsq $12345, %rbx
+640f98042528000000 sets %fs:40
+440fb62ccd80000000 movzbl 128(,%rcx,8), %r13d
+0fbfd2 movswl %dx, %edx
+ff142500100000 call *0x1000
+668d04d508000000 leaw 8(,%rdx,8), %ax
+c0e61f shlb $31, %dh
+52 pushq %rdx
+6466f71c2528000000 negw %fs:40
+64c12425280000001f shll $31, %fs:40
+0f97042500100000 seta 0x1000
+48d3eb shrq %cl, %rbx
+0fb6f3 movzbl %bl, %esi
+48bb0000000000010000 movabsq $1099511627776, %rbx
+64440fbf242528000000 movswl %fs:40, %r12d
+450faff8 imull %r8d, %r15d
+0f9c04f510000000 setl 16(,%rsi,8)
+6641396d08 cmpw %bp, 8(%r13)
+ff34dd10000000 pushq 16(,%rbx,8)
+440f45e8 cmovnzl %eax, %r13d
+f7d1 notl %ecx
+640f9c042528000000 setl %fs:40
+42ff942700100000 call *4096(%rdi,%r12,1)
+48f72cfdf8ffffff imulq -8(,%rdi,8)
+42ff14edf8ffffff call *-8(,%r13,8)
+69c476e03246 imull $1177739382, %esp, %eax
+6645037c6880 addw -128(%r8,%rbp,2), %r15w
+440fb6242500100000 movzbl 0x1000, %r12d
+4e698407d4feffffcd26593c imulq $1012475597, -300(%rdi,%r8), %r8
+48f7e7 mulq %rdi
+66811c25001000002c01 sbbw $300, 0x1000
+48bd3930000000000000 movabsq $12345, %rbp
+4c0f40c7 cmovoq %rdi, %r8
+d3e2 shll %cl, %edx
+440fb7e3 movzwl %bx, %r12d
+41f7fd idivl %r13d
+48c14c8c8003 rorq $3, -128(%rsp,%rcx,4)
+48c1c81f rorq $31, %rax
+470f4a7c2008 cmovpl 8(%r8,%r12), %r15d
+64f73c2528000000 idivl %fs:40
+ff542408 call *8(%rsp)
+55 pushq %rbp
+48f7f7 divq %rdi
+ff14c5f8ffffff call *-8(,%rax,8)
+48f7c11c2b33e2 testq $-499963108, %rcx
+0f9fc0 setg %al
+450fbeef movsbl %r15b, %r13d
+68fb529f0e pushq $245322491
+66440f4bac31d4feffff cmovnpw -300(%rcx,%rsi), %r13w
+3334ff xorl (%rdi,%rdi,8), %esi
+66f7fa idivw %dx
+0f9e04fd10000000 setle 16(,%rdi,8)
+48ffcc decq %rsp
+41c08c0fd4feffff03 rorb $3, -300(%r15,%rcx)
+48c1cd03 rorq $3, %rbp
+4f896c4580 movq %r13, -128(%r13,%r8,2)
+448d242500100000 leal 0x1000, %r12d
+64662b042528000000 subw %fs:40, %ax
+41ffd0 call *%r8
+66416bd805 imulw $5, %r8w, %bx
+66430fbe142c movsbw (%r12,%r13,1), %dx
+4863fa movslq %edx, %rdi
+49634d00 movslq (%r13), %rcx
+4821d5 andq %rdx, %rbp
+0f93042500100000 setae 0x1000
+660fafe6 imulw %si, %sp
+64fe042528000000 incb %fs:40
+42ff54a67f call *127(%rsi,%r12,4)
+ff24cd80ffffff jmp *-128(,%rcx,8)
+410f93c0 setnc %r8b
+4a814c3a802c010000 orq $300, -128(%rdx,%r15)
+4c0f44c5 cmovzq %rbp, %r8
+660fafd7 imulw %di, %dx
+644402242528000000 addb %fs:40, %r12b
+0f9587d4feffff setnz -300(%rdi)
+48f75500 notq (%rbp)
+640f94042528000000 setz %fs:40
+ffa7d4feffff jmp *-300(%rdi)
+6869eeb440 pushq $1085599337
+0f9a04f508000000 setp 8(,%rsi,8)
+418d7f7f leal 127(%r15), %edi
+4e8d24e500100000 leaq 4096(,%r12,8), %r12
+48c1ed1f shrq $31, %rbp
+f7f5 divl %ebp
+48be3930000000000000 movabsq $12345, %rsi
+410f95c0 setne %r8b
+ffe7 jmp *%rdi
+49bd3930000000000000 movabsq $12345, %r13
+486b24cd80ffffff00 imulq $0, -128(,%rcx,8), %rsp
+48bb0100000000000000 movabsq $1, %rbx
+6448630c2528000000 movslq %fs:40, %rcx
+410f4364ff08 cmovael 8(%r15,%rdi,8), %esp
+660fbe8a00100000 movsbw 4096(%rdx), %cx
+41ffd7 call *%r15
+410fafc4 imull %r12d, %eax
+4a29b405d4feffff subq %rsi, -300(%rbp,%r8)
+4898 cltq
+66410f4dc0 cmovgew %r8w, %ax
+0f9f042500100000 setg 0x1000
+66c1acde800000001f shrw $31, 128(%rsi,%rbx,8)
+64fe0c2528000000 decb %fs:40
+416bcf00 imull $0, %r15d, %ecx
+410f4bdd cmovnpl %r13d, %ebx
+48336c137f xorq 127(%rbx,%rdx), %rbp
+4aff840100100000 incq 4096(%rcx,%r8)
+48f7ff idivq %rdi
+48be0100000000000000 movabsq $1, %rsi
+0f45242500100000 cmovnel 0x1000, %esp
+6466d3042528000000 rolw %cl, %fs:40
+48bc3930000000000000 movabsq $12345, %rsp
+6448ff042528000000 incq %fs:40
+59 popq %rcx
+4881df2c010000 sbbq $300, %rdi
+410f97c7 seta %r15b
+0f9944c208 setns 8(%rdx,%rax,8)
+d0a48a00100000 shlb $1, 4096(%rdx,%rcx,4)
+410f93407f setae 127(%r8)
+0f9bc2 setnp %dl
+49f7e5 mulq %r13
+ff64c37f jmp *127(%rbx,%rax,8)
+4c0f4ae5 cmovpq %rbp, %r12
+66f70425001000007fff testw $-129, 0x1000
+48f7543308 notq 8(%rbx,%rsi)
+48636c18f8 movslq -8(%rax,%rbx), %rbp
+400f94c4 sete %spl
+66428d04ed08000000 leaw 8(,%r13,8), %ax
+6a00 pushq $0
+4384b42d80000000 testb 128(%r13,%r13), %sil
+6466d1042528000000 rolw $1, %fs:40
+644829042528000000 subq %rax, %fs:40
+0fafc7 imull %edi, %eax
+660f40eb cmovow %bx, %bp
+4ac7844500100000ffffffff movq $-1, 4096(%rbp,%r8,2)
+420f9c84f800100000 setl 4096(%rax,%r15,8)
+49c1cc03 rorq $3, %r12
+4863e1 movslq %ecx, %rsp
+48d124c5f8ffffff shlq $1, -8(,%rax,8)
+43f71c27 negl (%r15,%r12)
+66f7f2 divw %dx
+48c10cd5d4feffff03 rorq $3, -300(,%rdx,8)
+f7df negl %edi
+66ff0c2500100000 decw 0x1000
+4881d48c76d007 adcq $131102348, %rsp
+ff24c500100000 jmp *4096(,%rax,8)
+660f443cedd4feffff cmovew -300(,%rbp,8), %di
+448d7c447f leal 127(%rsp,%rax,2), %r15d
+4863dd movslq %ebp, %rbx
+6641f7dd negw %r13w
+66f7e7 mulw %di
+66f7c5d4e1 testw $-7724, %bp
+480b042500100000 orq 0x1000, %rax
+4e0fb6bc2a80000000 movzbq 128(%rdx,%r13), %r15
+66418db700100000 leaw 4096(%r15), %si
+48c104fd0800000003 rolq $3, 8(,%rdi,8)
+38c3 cmpb %al, %bl
+48f76415f8 mulq -8(%rbp,%rdx)
+660f41cd cmovnow %bp, %cx
+48f714c5d4feffff notq -300(,%rax,8)
+66440f45fe cmovnzw %si, %r15w
+420f9b04e508000000 setnp 8(,%r12,8)
+8b1ced08000000 movl 8(,%rbp,8), %ebx
+41ff940cd4feffff call *-300(%r12,%rcx)
+644030342528000000 xorb %sil, %fs:40
+48d3bc24d4feffff sarq %cl, -300(%rsp)
+490fb6f9 movzbq %r9b, %rdi
+ffd4 call *%rsp
+49bc0100000000000000 movabsq $1, %r12
+66f7242500100000 mulw 0x1000
+0f413c2500100000 cmovnol 0x1000, %edi
+66420fb68401d4feffff movzbw -300(%rcx,%r8), %ax
+ff24cd10000000 jmp *16(,%rcx,8)
+486bfc00 imulq $0, %rsp, %rdi
+410f9bc0 setnp %r8b
+4bff8c0580000000 decq 128(%r13,%r8)
+42d3ac3b80000000 shrl %cl, 128(%rbx,%r15,1)
+446be67f imull $127, %esi, %r12d
+41ff7580 pushq -128(%r13)
+6642ff04fd80000000 incw 128(,%r15,8)
+42ffb48180000000 pushq 128(%rcx,%r8,4)
+0f9d84db00100000 setge 4096(%rbx,%rbx,8)
+4b0fbf9c80d4feffff movswq -300(%r8,%r8,4), %rbx
+66f7d0 notw %ax
+42ff34e5d4feffff pushq -300(,%r12,8)
+49ffc0 incq %r8
+0f9104d57f000000 setno 127(,%rdx,8)
+480faf2c2500100000 imulq 0x1000, %rbp
+4813541608 adcq 8(%rsi,%rdx), %rdx
+48c1e61f shlq $31, %rsi
+400fbecc movsbl %spl, %ecx
+4c31242500100000 xorq %r12, 0x1000
+41ffe7 jmp *%r15
+666bc200 imulw $0, %dx, %ax
+0f92849b80000000 setc 128(%rbx,%rbx,4)
+4a0f4334e5d4feffff cmovncq -300(,%r12,8), %rsi
+d13cdd80000000 sarl $1, 128(,%rbx,8)
+6448c104252800000003 rolq $3, %fs:40
+4863c0 movslq %eax, %rax
+4c6b6c1f7f01 imulq $1, 127(%rdi,%rbx), %r13
+48632c2500100000 movslq 0x1000, %rbp
+660fafc3 imulw %bx, %ax
+644863342528000000 movslq %fs:40, %rsi
+6aff pushq $-1
+42c13ced800000001f sarl $31, 128(,%r13,8)
+660faf2c24 imulw (%rsp), %bp
+41ffb7d4feffff pushq -300(%r15)
+410f93c1 setnc %r9b
+400a7d08 orb 8(%rbp), %dil
+428d7c877f leal 127(%rdi,%r8,4), %edi
+48037a08 addq 8(%rdx), %rdi
+48d1e9 shrq $1, %rcx
+66438d64a808 leaw 8(%r8,%r13,4), %sp
+48c1e01f shlq $31, %rax
+486304f510000000 movslq 16(,%rsi,8), %rax
+3b14f580ffffff cmpl -128(,%rsi,8), %edx
+4883c200 addq $0, %rdx
+ff14cd80000000 call *128(,%rcx,8)
+49c1bfd4feffff1f sarq $31, -300(%r15)
+4bc7042c7fffffff movq $-129, (%r12,%r13)
+48f7e0 mulq %rax
+4883c2ff addq $-1, %rdx
+4c63e2 movslq %edx, %r12
+4881e51950d910 andq $282677273, %rbp
+48d1f9 sarq $1, %rcx
+418d4424f8 leal -8(%r12), %eax
+400f92c5 setc %bpl
+ff342500100000 pushq 0x1000
+64ff142528000000 call *%fs:40
+64810c2528000000a8d3a567 orl $1738920872, %fs:40
+66f7d7 notw %di
+41ffe5 jmp *%r13
+48ffce decq %rsi
+66448d2cf580ffffff leaw -128(,%rsi,8), %r13w
+488d2408 leaq (%rax,%rcx), %rsp
+48f7741bf8 divq -8(%rbx,%rbx)
+f6d5 notb %ch
+6466ff0c2528000000 decw %fs:40
+48d30ccd00100000 rorq %cl, 4096(,%rcx,8)
+b5ff movb $-1, %ch
+420f9f04ed00100000 setg 4096(,%r13,8)
+0f90c1 seto %cl
+41d1c7 roll $1, %r15d
+660faf24ed80ffffff imulw -128(,%rbp,8), %sp
+f69bd4feffff negb -300(%rbx)
+c17c04081f sarl $31, 8(%rsp,%rax)
+0f9fc2 setg %dl
+8d5cb57f leal 127(%rbp,%rsi,4), %ebx
+410fb6f9 movzbl %r9b, %edi
+49bf0000000000010000 movabsq $1099511627776, %r15
+41ffa44400100000 jmp *4096(%r12,%rax,2)
+68aa055490 pushq $-1873541718
+ff24cd7f000000 jmp *127(,%rcx,8)
+6685e9 testw %bp, %cx
+640f450c2528000000 cmovnel %fs:40, %ecx
+4863d6 movslq %esi, %rdx
+8d2c2500100000 leal 0x1000, %ebp
+48850cf508000000 testq %rcx, 8(,%rsi,8)
+ffc3 incl %ebx
+415f popq %r15
+4883dd80 sbbq $-128, %rbp
+448da780000000 leal 128(%rdi), %r12d
+66428d94e080000000 leaw 128(%rax,%r12,8), %dx
+0f9b8411d4feffff setnp -300(%rcx,%rdx,1)
+ffe4 jmp *%rsp
+4881c52c010000 addq $300, %rbp
+660fbe2c2500100000 movsbw 0x1000, %bp
+66438d4c207f leaw 127(%r8,%r12), %cx
+664183dd00 sbbw $0, %r13w
+ffd3 call *%rbx
+48c1e41f shlq $31, %rsp
+4408e6 orb %r12b, %sil
+ffd7 call *%rdi
+41f7f8 idivl %r8d
+48c124f57f0000001f shlq $31, 127(,%rsi,8)
+48bc0100000000000000 movabsq $1, %rsp
+410f92c7 setb %r15b
+48ffc2 incq %rdx
+66c124250010000003 shlw $3, 0x1000
+c1c61f roll $31, %esi
+640f96042528000000 setbe %fs:40
+66448d7c0480 leaw -128(%rsp,%rax), %r15w
+0fbe142500100000 movsbl 0x1000, %edx
+4a6324e580ffffff movslq -128(,%r12,8), %rsp
+68433e448c pushq $-1941684669
+0faf0c2500100000 imull 0x1000, %ecx
+4d23a40c80000000 andq 128(%r12,%rcx), %r12
+488dac24d4feffff leaq -300(%rsp), %rbp
+66ffc6 incw %si
+48f71cf5f8ffffff negq -8(,%rsi,8)
+49bc3930000000000000 movabsq $12345, %r12
+6683c101 addw $1, %cx
+66c10c250010000003 rorw $3, 0x1000
+42c12ce57f0000001f shrl $31, 127(,%r12,8)
+41ff944700100000 call *4096(%r15,%rax,2)
+0f95042500100000 setne 0x1000
+490fb7cc movzwq %r12w, %rcx
+42ff542880 call *-128(%rax,%r13)
+410f94c5 setz %r13b
+51 pushq %rcx
+6669e67fff imulw $-129, %si, %sp
+48d3e4 shlq %cl, %rsp
+48f73c24 idivq (%rsp)
+48c1c403 rolq $3, %rsp
+41c0c01f rolb $31, %r8b
+41f7f0 divl %r8d
+48ffca decq %rdx
+50 pushq %rax
+41801c0401 sbbb $1, (%r12,%rax)
+410f940408 setz (%r8,%rcx)
+660f42042500100000 cmovcw 0x1000, %ax
+4d69e0723bdfaa imulq $-1428210830, %r8, %r12
+400f9bc5 setnp %bpl
+420f93442af8 setnc -8(%rdx,%r13)
+4a630cc5f8ffffff movslq -8(,%r8,8), %rcx
+ff5208 call *8(%rdx)
+480b9a00100000 orq 4096(%rdx), %rbx
+400f97c7 seta %dil
+4c633c2500100000 movslq 0x1000, %r15
+4c0fbee2 movsbq %dl, %r12
+420f9b04e5d4feffff setnp -300(,%r12,8)
+d26680 shlb %cl, -128(%rsi)
+48f72cfd80ffffff imulq -128(,%rdi,8)
+49bf3930000000000000 movabsq $12345, %r15
+640f9f042528000000 setg %fs:40
+440fbf242500100000 movswl 0x1000, %r12d
+450fbfed movswl %r13w, %r13d
+0f97c0 seta %al
+0f437cd208 cmovncl 8(%rdx,%rdx,8), %edi
+490f43e7 cmovncq %r15, %rsp
+0f9c042500100000 setl 0x1000
+49d14c0d80 rorq $1, -128(%r13,%rcx)
+4863df movslq %edi, %rbx
+48ffc4 incq %rsp
+480fb6ff movzbq %dil, %rdi
+d204fd7f000000 rolb %cl, 127(,%rdi,8)
+48f724d500100000 mulq 4096(,%rdx,8)
+41f67f08 idivb 8(%r15)
+4c0fafee imulq %rsi, %r13
+d28fd4feffff rorb %cl, -300(%rdi)
+8dab80000000 leal 128(%rbx), %ebp
+d3c2 roll %cl, %edx
+48634c177f movslq 127(%rdi,%rdx), %rcx
+49c1ff03 sarq $3, %r15
+68997c0281 pushq $-2130543463
+498d44f87f leaq 127(%r8,%rdi,8), %rax
+480fbf042500100000 movswq 0x1000, %rax
+42c1643d081f shll $31, 8(%rbp,%r15,1)
+48c1fa1f sarq $31, %rdx
+400f97c6 seta %sil
+42d20cc580000000 rorb %cl, 128(,%r8,8)
+ff64017f jmp *127(%rcx,%rax,1)
+48c16439801f shlq $31, -128(%rcx,%rdi)
+0f41bc0ad4feffff cmovnol -300(%rdx,%rcx), %edi
+ffe6 jmp *%rsi
+450fbf7f80 movswl -128(%r15), %r15d
+480fbf142500100000 movswq 0x1000, %rdx
+4d0fb7c0 movzwq %r8w, %r8
+4911e0 adcq %rsp, %r8
+d3c7 roll %cl, %edi
+480f4aff cmovpq %rdi, %rdi
+42c184e8d4feffff1f roll $31, -300(%rax,%r13,8)
+644c2b2c2528000000 subq %fs:40, %r13
+d024d500100000 shlb $1, 4096(,%rdx,8)
+66d12cf580000000 shrw $1, 128(,%rsi,8)
+480fbfca movswq %dx, %rcx
+66450fbee7 movsbw %r15b, %r12w
+64481b042528000000 sbbq %fs:40, %rax
+4c8d04cd80000000 leaq 128(,%rcx,8), %r8
+ff37 pushq (%rdi)
+41ffe0 jmp *%r8
+480fb67cf580 movzbq -128(%rbp,%rsi,8), %rdi
+4963d7 movslq %r15d, %rdx
+666bde01 imulw $1, %si, %bx
+66446b2cc5f8ffffff05 imulw $5, -8(,%rax,8), %r13w
+4d63e7 movslq %r15d, %r12
+4150 pushq %r8
+6642c13cfd080000001f sarw $31, 8(,%r15,8)
+c004c5f8ffffff1f rolb $31, -8(,%rax,8)
+41ff640ff8 jmp *-8(%r15,%rcx)
+64660f450c2528000000 cmovnew %fs:40, %cx
+42f65c2c08 negb 8(%rsp,%r13,1)
+6642c1ac29d4feffff03 shrw $3, -300(%rcx,%r13)
+6642f734ed7f000000 divw 127(,%r13,8)
+4863bed4feffff movslq -300(%rsi), %rdi
+0f9d477f setge 127(%rdi)
+426b2cc50010000080 imull $-128, 4096(,%r8,8), %ebp
+c0bc3d8000000003 sarb $3, 128(%rbp,%rdi)
+400f9ec5 setle %bpl
+4158 popq %r8
+48f7142500100000 notq 0x1000
+0f9e042500100000 setle 0x1000
+440f4bf8 cmovnpl %eax, %r15d
+ffd0 call *%rax
+48c1fb03 sarq $3, %rbx
+48c1b90010000003 sarq $3, 4096(%rcx)
+6466f7142528000000 notw %fs:40
+4c0fafbce8d4feffff imulq -300(%rax,%rbp,8), %r15
+42ffa42580000000 jmp *128(%rbp,%r12)
+40d2cd rorb %cl, %bpl
+42f76405f8 mull -8(%rbp,%r8)
+4a23542a7f andq 127(%rdx,%r13), %rdx
+48ffc0 incq %rax
+66691cfd7f0000008000 imulw $128, 127(,%rdi,8), %bx
+66450fafe7 imulw %r15w, %r12w
+0f452c12 cmovnel (%rdx,%rdx), %ebp
+0f9504d580ffffff setnz -128(,%rdx,8)
+66448b042500100000 movw 0x1000, %r8w
+4c0f4024cdd4feffff cmovoq -300(,%rcx,8), %r12
+4d09f8 orq %r15, %r8
+ff7680 pushq -128(%rsi)
+688d8f8a96 pushq $-1769304179
+410fbf4410f8 movswl -8(%r8,%rdx), %eax
+6888c09083 pushq $-2087665528
+6641c1ed03 shrw $3, %r13w
+400f95c5 setnz %bpl
+6643d38c7800100000 rorw %cl, 4096(%r8,%r15,2)
+41f6ff idivb %r15b
+660fb6ac1700100000 movzbw 4096(%rdi,%rdx), %bp
+4c0fbee3 movsbq %bl, %r12
+48f7db negq %rbx
+f7f7 divl %edi
+4c63a0d4feffff movslq -300(%rax), %r12
+48b90100000000000000 movabsq $1, %rcx
+6641215410f8 andw %dx, -8(%r8,%rdx)
+ff943780000000 call *128(%rdi,%rsi,1)
+4a0fbe14e580ffffff movsbq -128(,%r12,8), %rdx
+6466f72c2528000000 imulw %fs:40
+66440f4efc cmovlew %sp, %r15w
+d0eb shrb $1, %bl
+4963c7 movslq %r15d, %rax
+410fbf740708 movswl 8(%r15,%rax), %esi
+6448c10c252800000003 rorq $3, %fs:40
+48bf0000000000010000 movabsq $1099511627776, %rdi
+855c0e7f testl 127(%rsi,%rcx), %ebx
+6bdd80 imull $-128, %ebp, %ebx
+4c3924f57f000000 cmpq %r12, 127(,%rsi,8)
+ff0ccd7f000000 decl 127(,%rcx,8)
+ffc0 incl %eax
+644c0fb7242528000000 movzwq %fs:40, %r12
+401aa41200100000 sbbb 4096(%rdx,%rdx), %spl
+49c1f803 sarq $3, %r8
+4c11f8 adcq %r15, %rax
+ff34d5d4feffff pushq -300(,%rdx,8)
+0f93842480000000 setnc 128(%rsp)
+6623342500100000 andw 0x1000, %si
+490fb764407f movzwq 127(%r8,%rax,2), %rsp
+66468d3ce510000000 leaw 16(,%r12,8), %r15w
+c00c250010000003 rorb $3, 0x1000
+48ff042500100000 incq 0x1000
+4439c3 cmpl %r8d, %ebx
+460fbfac25d4feffff movswl -300(%rbp,%r12), %r13d
+0f94c7 sete %bh
+41c06ff81f shrb $31, -8(%r15)
+66413b70f8 cmpw -8(%r8), %si
+ffe5 jmp *%rbp
+f7c505000000 testl $5, %ebp
+668d242500100000 leaw 0x1000, %sp
+66446bc000 imulw $0, %ax, %r8w
+410f93c7 setnc %r15b
+48c1467f1f rolq $31, 127(%rsi)
+660304f580000000 addw 128(,%rsi,8), %ax
+644c23242528000000 andq %fs:40, %r12
+0f95c1 setnz %cl
+42ff54af08 call *8(%rdi,%r13,4)
+0f9604d580000000 setbe 128(,%rdx,8)
+6641c78424001000007fff movw $-129, 4096(%r12)
+687fffffff pushq $-129
+640faf042528000000 imull %fs:40, %eax
+4963657f movslq 127(%r13), %rsp
+4139df cmpl %ebx, %r15d
+80e305 andb $5, %bl
+d0c6 rolb $1, %dh
+490fb707 movzwq (%r15), %rax
+48f754247f notq 127(%rsp)
+0fb79430d4feffff movzwl -300(%rax,%rsi), %edx
+48f7f6 divq %rsi
+ffb4b5d4feffff pushq -300(%rbp,%rsi,4)
+48b80000000000010000 movabsq $1099511627776, %rax
+83fbff cmpl $-1, %ebx
+49c1e703 shlq $3, %r15
+4c0b042500100000 orq 0x1000, %r8
+480faf0c2500100000 imulq 0x1000, %rcx
+41d3cc rorl %cl, %r12d
+47696c058084ef3360 imull $1614016388, -128(%r13,%r8), %r13d
+668b4412f8 movw -8(%rdx,%rdx,1), %ax
+420fb744437f movzwl 127(%rbx,%r8,2), %eax
+6669bcaed4feffff2c01 imulw $300, -300(%rsi,%rbp,4), %di
+64441b3c2528000000 sbbl %fs:40, %r15d
+48c1ca1f rorq $31, %rdx
+ffa5d4feffff jmp *-300(%rbp)
+f654df80 notb -128(%rdi,%rbx,8)
+41ffc8 decl %r8d
+0fbe8300100000 movsbl 4096(%rbx), %eax
+0fbfe4 movswl %sp, %esp
+48c1c01f rolq $31, %rax
+480f40ef cmovoq %rdi, %rbp
+49c1e503 shlq $3, %r13
+42ff24fdd4feffff jmp *-300(,%r15,8)
+42ff14fd7f000000 call *127(,%r15,8)
+48d1ff sarq $1, %rdi
+6641d3e5 shlw %cl, %r13w
+49d1c7 rolq $1, %r15
+48c1e31f shlq $31, %rbx
+66d1ce rorw $1, %si
+4c01c5 addq %r8, %rbp
+4b0f4d4c2808 cmovgeq 8(%r8,%r13), %rcx
+0fb7e2 movzwl %dx, %esp
+400f94c7 setz %dil
+18ed sbbb %ch, %ch
+64890c2528000000 movl %ecx, %fs:40
+490f44b8d4feffff cmoveq -300(%r8), %rdi
+480fafc2 imulq %rdx, %rax
+ff14fdd4feffff call *-300(,%rdi,8)
+6876d946d9 pushq $-649668234
+53 pushq %rbx
+48f7df negq %rdi
+ffe2 jmp *%rdx
+41ff1487 call *(%r15,%rax,4)
+450fbffd movswl %r13w, %r15d
+490fbed8 movsbq %r8b, %rbx
+426b24edd4feffffff imull $-1, -300(,%r13,8), %esp
+fe4f7f decb 127(%rdi)
+66438d8c0500100000 leaw 4096(%r13,%r8), %cx
+4963dd movslq %r13d, %rbx
+54 pushq %rsp
+ff24d580000000 jmp *128(,%rdx,8)
+488d042500100000 leaq 0x1000, %rax
+0f91844700100000 setno 4096(%rdi,%rax,2)
+4c63c4 movslq %esp, %r8
+4811f9 adcq %rdi, %rcx
+6641d18c1700100000 rorw $1, 4096(%r15,%rdx,1)
+4a6924e5d4feffffe1c13765 imulq $1698152929, -300(,%r12,8), %rsp
+48f73cfd80000000 idivq 128(,%rdi,8)
+48f7d3 notq %rbx
+68c5207953 pushq $1400447173
+66448d2c2500100000 leaw 0x1000, %r13w
+49f7e0 mulq %r8
+410f9cc5 setl %r13b
+48f7da negq %rdx
+0fbea42f80000000 movsbl 128(%rdi,%rbp,1), %esp
+4909ef orq %rbp, %r15
+48f7d4 notq %rsp
+66f71c2500100000 negw 0x1000
+41ffa42480000000 jmp *128(%r12)
+6641f7e7 mulw %r15w
+6641836c240801 subw $1, 8(%r12)
+4863e8 movslq %eax, %rbp
+66c13c250010000003 sarw $3, 0x1000
+48d3ec shrq %cl, %rsp
+41ff640d00 jmp *(%r13,%rcx)
+320ced10000000 xorb 16(,%rbp,8), %cl
+ff24fd80000000 jmp *128(,%rdi,8)
+0f97c3 seta %bl
+ff5280 call *-128(%rdx)
+0f9104f580000000 setno 128(,%rsi,8)
+4d63e4 movslq %r12d, %r12
+56 pushq %rsi
+66f724f5d4feffff mulw -300(,%rsi,8)
+4883f480 xorq $-128, %rsp
+0fbe6bf8 movsbl -8(%rbx), %ebp
+41ffd5 call *%r13
+f7bc5100100000 idivl 4096(%rcx,%rdx,2)
+490faf4c2408 imulq 8(%r12), %rcx
+480fbfed movswq %bp, %rbp
+66410fbe9080000000 movsbw 128(%r8), %dx
+4c6bc77f imulq $127, %rdi, %r8
+0f96442808 setbe 8(%rax,%rbp)
+420f9944f808 setns 8(%rax,%r15,8)
+0f94c6 sete %dh
+66410fbefd movsbw %r13b, %di
+440fafa380000000 imull 128(%rbx), %r12d
+410fb75c8c08 movzwl 8(%r12,%rcx,4), %ebx
+0f95c0 setnz %al
+4983f801 cmpq $1, %r8
+f714edd4feffff notl -300(,%rbp,8)
+42ffb43a00100000 pushq 4096(%rdx,%r15,1)
+660faf6c027f imulw 127(%rdx,%rax), %bp
+41f694ad00100000 notb 4096(%r13,%rbp,4)
+4c69f92c010000 imulq $300, %rcx, %r15
+48f7ac0580000000 imulq 128(%rbp,%rax,1)
+0fbfcb movswl %bx, %ecx
+4af72cfd08000000 imulq 8(,%r15,8)
+644813242528000000 adcq %fs:40, %rsp
+400f90c5 seto %bpl
+480faff9 imulq %rcx, %rdi
+40f6e7 mulb %dil
+0f94042500100000 setz 0x1000
+4963ed movslq %r13d, %rbp
+0f92c6 setb %dh
+4bf764ad80 mulq -128(%r13,%r13,4)
+0f94443a7f sete 127(%rdx,%rdi)
+49315cbf80 xorq %rbx, -128(%r15,%rdi,4)
+6641d3cf rorw %cl, %r15w
+4883d57f adcq $127, %rbp
+660faf3c01 imulw (%rcx,%rax,1), %di
+41c1ed1f shrl $31, %r13d
+f7e3 mull %ebx
+66440fafe6 imulw %si, %r12w
+80cd05 orb $5, %ch
+41ffc7 incl %r15d
+450fbfe5 movswl %r13w, %r12d
+0f9f03 setg (%rbx)
+6641c1c51f rolw $31, %r13w
+644c0f483c2528000000 cmovsq %fs:40, %r15
+4c01fc addq %r15, %rsp
+660fbe0c2500100000 movsbw 0x1000, %cx
+4008e2 orb %spl, %dl
+64480fbf2c2528000000 movswq %fs:40, %rbp
+48f7d8 negq %rax
+4a0f4f5c0080 cmovgq -128(%rax,%r8), %rbx
+d2ea shrb %cl, %dl
+4a6334e5d4feffff movslq -300(,%r12,8), %rsi
+6448f71c2528000000 negq %fs:40
+41ff6508 jmp *8(%r13)
+480fbe2c2500100000 movsbq 0x1000, %rbp
+430f90842d00100000 seto 4096(%r13,%r13)
+410f91c7 setno %r15b
+ff643308 jmp *8(%rbx,%rsi)
+6448d30c2528000000 rorq %cl, %fs:40
+48d124c5d4feffff shlq $1, -300(,%rax,8)
+664509e8 orw %r13w, %r8w
+48c13c250010000003 sarq $3, 0x1000
+ff9403d4feffff call *-300(%rbx,%rax)
+660fb60cddf8ffffff movzbw -8(,%rbx,8), %cx
+0fb7acf400100000 movzwl 4096(%rsp,%rsi,8), %ebp
+0f96c2 setbe %dl
+0f92c1 setc %cl
+48f71c2500100000 negq 0x1000
+4a632cfdd4feffff movslq -300(,%r15,8), %rbp
+0f9782d4feffff seta -300(%rdx)
+66468d3cc57f000000 leaw 127(,%r8,8), %r15w
+0fb773f8 movzwl -8(%rbx), %esi
+64d32c2528000000 shrl %cl, %fs:40
+64c02c25280000001f shrb $31, %fs:40
+4080f7b4 xorb $-76, %dil
+8354357f7f adcl $127, 127(%rbp,%rsi)
+48c1e51f shlq $31, %rbp
+41d0e8 shrb $1, %r8b
+410f96c5 setbe %r13b
+ff741780 pushq -128(%rdi,%rdx)
+4881d27fffffff adcq $-129, %rdx
+4138acbd00100000 cmpb %bpl, 4096(%r13,%rdi,4)
+450f47fc cmoval %r12d, %r15d
+4c8d697f leaq 127(%rcx), %r13
+420f9004c5d4feffff seto -300(,%r8,8)
+64440f46042528000000 cmovbel %fs:40, %r8d
+4d0fb64457f8 movzbq -8(%r15,%rdx,2), %r8
+64660faf2c2528000000 imulw %fs:40, %bp
+66470f446c7880 cmovew -128(%r8,%r15,2), %r13w
+ffb46a80000000 pushq 128(%rdx,%rbp,2)
+490fbe54c5f8 movsbq -8(%r13,%rax,8), %rdx
+410fbfef movswl %r15w, %ebp
+66f7fc idivw %sp
+666bf901 imulw $1, %cx, %di
+480fb75cf680 movzwq -128(%rsi,%rsi,8), %rbx
+664321643c7f andw %sp, 127(%r12,%r15)
+66400fbee6 movsbw %sil, %sp
+4c6324c510000000 movslq 16(,%rax,8), %r12
+0f92c5 setb %ch
+f734cdd4feffff divl -300(,%rcx,8)
+4c63ee movslq %esi, %r13
+0f9404f510000000 sete 16(,%rsi,8)
+0f9bc5 setnp %ch
+8d7680 leal -128(%rsi), %esi
+48f7d7 notq %rdi
+4c232ced80ffffff andq -128(,%rbp,8), %r13
+66ff4cb500 decw (%rbp,%rsi,4)
+640f95042528000000 setne %fs:40
+4869d1e916bf63 imulq $1673467625, %rcx, %rdx
+48c1cc1f rorq $31, %rsp
+0fbeca movsbl %dl, %ecx
+66440fb6843ad4feffff movzbw -300(%rdx,%rdi,1), %r8w
+ff54dcf8 call *-8(%rsp,%rbx,8)
+41ff742480 pushq -128(%r12)
+8d04d5d4feffff leal -300(,%rdx,8), %eax
+4963c8 movslq %r8d, %rcx
+4863c6 movslq %esi, %rax
+6641ffcf decw %r15w
+ff24c508000000 jmp *8(,%rax,8)
+43ff942dd4feffff call *-300(%r13,%r13)
+420f94847880000000 sete 128(%rax,%r15,2)
+43f75c27f8 negl -8(%r15,%r12,1)
+0f92c4 setb %ah
+66d32cd5d4feffff shrw %cl, -300(,%rdx,8)
+660fb609 movzbw (%rcx), %cx
+fe82d4feffff incb -300(%rdx)
+4c63be00100000 movslq 4096(%rsi), %r15
+4c89242500100000 movq %r12, 0x1000
+42c08405001000001f rolb $31, 4096(%rbp,%r8)
+64440fbf3c2528000000 movswl %fs:40, %r15d
+6669ee7fff imulw $-129, %si, %bp
+66890c2500100000 movw %cx, 0x1000
+491144007f adcq %rax, 127(%r8,%rax,1)
+4f637cecf8 movslq -8(%r12,%r13,8), %r15
+f7d9 negl %ecx
+4c0faf3c2500100000 imulq 0x1000, %r15
+66416becff imulw $-1, %r12w, %bp
+4c0364167f addq 127(%rsi,%rdx), %r12
+48031c2500100000 addq 0x1000, %rbx
+400f96c6 setbe %sil
+4881242500100000af6cbe89 andq $-1984009041, 0x1000
+42ff64e97f jmp *127(%rcx,%r13,8)
+664469e57fff imulw $-129, %bp, %r12w
+0f9c843800100000 setl 4096(%rax,%rdi)
+4c6be080 imulq $-128, %rax, %r12
+4169dd7fffffff imull $-129, %r13d, %ebx
+49f7df negq %r15
+48c12425001000001f shlq $31, 0x1000
+6402342528000000 addb %fs:40, %dh
+8d4828 leal 40(%rax), %ecx
+488d7828 leaq 40(%rax), %rdi
+0f4a242500100000 cmovpl 0x1000, %esp
+480fafda imulq %rdx, %rbx
+48f7ac3c80000000 imulq 128(%rsp,%rdi,1)
+49f77c85f8 idivq -8(%r13,%rax,4)
+66420fbe1cfd7f000000 movsbw 127(,%r15,8), %bx
+49f7f5 divq %r13
+400f95c4 setne %spl
+4ac13ced0010000003 sarq $3, 4096(,%r13,8)
+48f7f2 divq %rdx
+4c897c0508 movq %r15, 8(%rbp,%rax)
+f65c55f8 negb -8(%rbp,%rdx,2)
+480fbee6 movsbq %sil, %rsp
+48d3c9 rorq %cl, %rcx
+4c0f46c2 cmovbeq %rdx, %r8
+410f9e8424d4feffff setle -300(%r12)
+660f40d6 cmovow %si, %dx
+0f94c6 setz %dh
+8d4028 leal 40(%rax), %eax
+4c63e6 movslq %esi, %r12
+48f734cd7f000000 divq 127(,%rcx,8)
+43ffa43f00100000 jmp *4096(%r15,%r15,1)
+64660faf3c2528000000 imulw %fs:40, %di
+66d1e8 shrw $1, %ax
+480fafdb imulq %rbx, %rbx
+43f724e0 mull (%r8,%r12,8)
+644c0fbf3c2528000000 movswq %fs:40, %r15
+4c63fa movslq %edx, %r15
+480fbe7c2408 movsbq 8(%rsp), %rdi
+48d37af8 sarq %cl, -8(%rdx)
+48d30c2500100000 rorq %cl, 0x1000
+49d3c0 rolq %cl, %r8
+680054aa07 pushq $128603136
+d3fa sarl %cl, %edx
+481b7c0508 sbbq 8(%rbp,%rax), %rdi
+640fbe3c2528000000 movsbl %fs:40, %edi
+ffa43ed4feffff jmp *-300(%rsi,%rdi)
+488d3c2500100000 leaq 0x1000, %rdi
+4183d800 sbbl $0, %r8d
+0fbee1 movsbl %cl, %esp
+428064a2087f andb $127, 8(%rdx,%r12,4)
+c1e903 shrl $3, %ecx
+48f7d9 negq %rcx
+410f934418f8 setnc -8(%r8,%rbx)
+f6b280000000 divb 128(%rdx)
+660fbef3 movsbw %bl, %si
+4403a46e00100000 addl 4096(%rsi,%rbp,2), %r12d
+66bf9f72 movw $29343, %di
+42ff743f08 pushq 8(%rdi,%r15,1)
+48f7e8 imulq %rax
+6641c1443f7f1f rolw $31, 127(%r15,%rdi)
+66440fafc3 imulw %bx, %r8w
+66410fafc4 imulw %r12w, %ax
+0f9f427f setg 127(%rdx)
+660f4cdf cmovlw %di, %bx
+48c1e21f shlq $31, %rdx
+48f7341c divq (%rsp,%rbx)
+c0cf03 rorb $3, %bh
+68b9280d57 pushq $1460480185
+c0cb1f rorb $31, %bl
+44696418f87fffffff imull $-129, -8(%rax,%rbx,1), %r12d
+410f4e842400100000 cmovlel 4096(%r12), %eax
+430f9d44e0f8 setge -8(%r8,%r12,8)
+42ffb4b800100000 pushq 4096(%rax,%r15,4)
+19c6 sbbl %eax, %esi
+0f93c5 setae %ch
+6689657f movw %sp, 127(%rbp)
+66f7fd idivw %bp
+6642d324ed00100000 shlw %cl, 4096(,%r13,8)
+42f704fd80000000ffffffff testl $-1, 128(,%r15,8)
+410fb7dd movzwl %r13w, %ebx
+66c17c17f803 sarw $3, -8(%rdi,%rdx,1)
+66c1fd1f sarw $31, %bp
+480fbff4 movswq %sp, %rsi
+ffc5 incl %ebp
+0f91443ef8 setno -8(%rsi,%rdi)
+0f978580000000 seta 128(%rbp)
+d23c2500100000 sarb %cl, 0x1000
+498d0454 leaq (%r12,%rdx,2), %rax
+ffa3d4feffff jmp *-300(%rbx)
+48d3ea shrq %cl, %rdx
+4521ff andl %r15d, %r15d
+41f6e9 imulb %r9b
+c1f91f sarl $31, %ecx
+410f9bc7 setnp %r15b
+0f9a043e setp (%rsi,%rdi)
+48b90000000000010000 movabsq $1099511627776, %rcx
+c06c857f03 shrb $3, 127(%rbp,%rax,4)
+0f9304fd7f000000 setae 127(,%rdi,8)
+49d3fd sarq %cl, %r13
+4b8d44ac08 leaq 8(%r12,%r13,4), %rax
+410f9cc0 setl %r8b
+f6f0 divb %al
+4c3904ed80000000 cmpq %r8, 128(,%rbp,8)
+4801142500100000 addq %rdx, 0x1000
+48ffc8 decq %rax
+480fb738 movzwq (%rax), %rdi
+0f99c1 setns %cl
+ff6424f8 jmp *-8(%rsp)
+440f41fb cmovnol %ebx, %r15d
+640f91042528000000 setno %fs:40
+4863d8 movslq %eax, %rbx
+ff34fd80ffffff pushq -128(,%rdi,8)
+48811cd50010000080000000 sbbq $128, 4096(,%rdx,8)
+0fb7a43c80000000 movzwl 128(%rsp,%rdi), %esp
+0fbe04f508000000 movsbl 8(,%rsi,8), %eax
+668d4028 leaw 40(%rax), %ax
+430f9e44f880 setle -128(%r8,%r15,8)
+4801cd addq %rcx, %rbp
+490fb6841c80000000 movzbq 128(%r12,%rbx), %rax
+49ffc5 incq %r13
+4e3924c5d4feffff cmpq %r12, -300(,%r8,8)
+4ac18cc2d4feffff03 rorq $3, -300(%rdx,%r8,8)
+48c1c003 rolq $3, %rax
+48f7fe idivq %rsi
+ffb43180000000 pushq 128(%rcx,%rsi)
+66853c2500100000 testw %di, 0x1000
+0f9883d4feffff sets -300(%rbx)
+43ff54e5f8 call *-8(%r13,%r12,8)
+410fb6b500100000 movzbl 4096(%r13), %esi
+4c0fb77b7f movzwq 127(%rbx), %r15
+48f7f5 divq %rbp
+4169ecdae3cd68 imull $1758323674, %r12d, %ebp
+490fb6f5 movzbq %r13b, %rsi
+64481b2c2528000000 sbbq %fs:40, %rbp
+0f420c00 cmovbl (%rax,%rax), %ecx
+4c0fbf2cdd00100000 movswq 4096(,%rbx,8), %r13
+0f9a042500100000 setp 0x1000
+42f714c5d4feffff notl -300(,%r8,8)
+4885bdd4feffff testq -300(%rbp), %rdi
+49f7f8 idivq %r8
+4ac13cfdf8ffffff1f sarq $31, -8(,%r15,8)
+0f99c7 setns %bh
+686e7fa561 pushq $1638236014
+6641c17d801f sarw $31, -128(%r13)
+66428324ed8000000001 andw $1, 128(,%r13,8)
+0f9dc7 setge %bh
+400f95c6 setne %sil
+4aff4c077f decq 127(%rdi,%r8)
+486bde01 imulq $1, %rsi, %rbx
+660fb624cd00100000 movzbw 4096(,%rcx,8), %sp
+4129d8 subl %ebx, %r8d
+6642f72ce510000000 imulw 16(,%r12,8)
+66400fb6de movzbw %sil, %bx
+480fafe6 imulq %rsi, %rsp
+0fbf1c1c movswl (%rsp,%rbx), %ebx
+0f44e4 cmovel %esp, %esp
+81cd7fffffff orl $-129, %ebp
+660fbe042500100000 movsbw 0x1000, %ax
+c00c25001000001f rorb $31, 0x1000
+0f425f7f cmovbl 127(%rdi), %ebx
+400f97c5 seta %bpl
+4869c8b1eacc12 imulq $315419313, %rax, %rcx
+6448c124252800000003 shlq $3, %fs:40
+6641c16c0c8003 shrw $3, -128(%r12,%rcx)
+28c3 subb %al, %bl
+41ff5424f8 call *-8(%r12)
+813c25001000002c010000 cmpl $300, 0x1000
+48c13c25001000001f sarq $31, 0x1000
+41ff9580000000 call *128(%r13)
+488dac0c80000000 leaq 128(%rsp,%rcx), %rbp
+ff940d80000000 call *128(%rbp,%rcx,1)
+f7fe idivl %esi
+42ffb464d4feffff pushq -300(%rsp,%r12,2)
+0f95c3 setne %bl
+4963f4 movslq %r12d, %rsi
+f7db negl %ebx
+64c12c25280000001f shrl $31, %fs:40
+43ff547d80 call *-128(%r13,%r15,2)
+6448f704252800000005000000 testq $5, %fs:40
+4b83642c0880 andq $-128, 8(%r12,%r13,1)
+c0e803 shrb $3, %al
+41f76508 mull 8(%r13)
+4523a7d4feffff andl -300(%r15), %r12d
+c08c1f8000000003 rorb $3, 128(%rdi,%rbx,1)
+430f9944ac80 setns -128(%r12,%r13,4)
+c12425001000001f shll $31, 0x1000
+640f97042528000000 seta %fs:40
+c04df81f rorb $31, -8(%rbp)
+410f9484bf80000000 sete 128(%r15,%rdi,4)
+fe03 incb (%rbx)
+0f98042500100000 sets 0x1000
+64662b342528000000 subw %fs:40, %si
+d3cf rorl %cl, %edi
+420f93442480 setnc -128(%rsp,%r12,1)
+486b3cf5d4feffff05 imulq $5, -300(,%rsi,8), %rdi
+410f92c5 setb %r13b
+42f634e5f8ffffff divb -8(,%r12,8)
+664413bc13d4feffff adcw -300(%rbx,%rdx), %r15w
+49d1e0 shlq $1, %r8
+0f94042500100000 sete 0x1000
+811ccd7f0000002c010000 sbbl $300, 127(,%rcx,8)
+0f968500100000 setbe 4096(%rbp)
+4ad1843bd4feffff rolq $1, -300(%rbx,%r15,1)
+64660fbe1c2528000000 movsbw %fs:40, %bx
+41ff6708 jmp *8(%r15)
+660fbed3 movsbw %bl, %dx
+42ff54ed08 call *8(%rbp,%r13,8)
+410fbfed movswl %r13w, %ebp
+410fb7cd movzwl %r13w, %ecx
+400f9ac5 setp %bpl
+4d0f4eef cmovleq %r15, %r13
+d2242500100000 shlb %cl, 0x1000
+4911ed adcq %rbp, %r13
+66400fb6f4 movzbw %spl, %si
+f7da negl %edx
+40d0e6 shlb $1, %sil
+48ffc6 incq %rsi
+440fb7e4 movzwl %sp, %r12d
+66440fafe8 imulw %ax, %r13w
+48d1fa sarq $1, %rdx
+6641c1e803 shrw $3, %r8w
+66440fafe9 imulw %cx, %r13w
+0fbfe3 movswl %bx, %esp
+4c3b6708 cmpq 8(%rdi), %r12
+48f7342500100000 divq 0x1000
+48693425001000002c010000 imulq $300, 0x1000, %rsi
+42ff3483 pushq (%rbx,%r8,4)
+48f764b208 mulq 8(%rdx,%rsi,4)
+ff943900100000 call *4096(%rcx,%rdi)
+66448d82d4feffff leaw -300(%rdx), %r8w
+48f76c3280 imulq -128(%rdx,%rsi)
+48d3c2 rolq %cl, %rdx
+48ffcf decq %rdi
+446964377f80000000 imull $128, 127(%rdi,%rsi), %r12d
+48f7ea imulq %rdx
+4b2bac04d4feffff subq -300(%r12,%r8), %rbp
+66440f4a7c737f cmovpw 127(%rbx,%rsi,2), %r15w
+ff66f8 jmp *-8(%rsi)
+ffcb decl %ebx
+48d1fb sarq $1, %rbx
+4823bf80000000 andq 128(%rdi), %rdi
+6641d1e8 shrw $1, %r8w
+48f7041014d262fe testq $-27078124, (%rax,%rdx,1)
+0faf042500100000 imull 0x1000, %eax
+ff24f57f000000 jmp *127(,%rsi,8)
+48d324c57f000000 shlq %cl, 127(,%rax,8)
+41f6748080 divb -128(%r8,%rax,4)
+4d0fbff8 movswq %r8w, %r15
+48f7e3 mulq %rbx
+0f9c842480000000 setl 128(%rsp)
+64668324252800000080 andw $-128, %fs:40
+0f934580 setnc -128(%rbp)
+48d3fe sarq %cl, %rsi
+d3fb sarl %cl, %ebx
+48c10cddd4feffff03 rorq $3, -300(,%rbx,8)
+6642f734fd80000000 divw 128(,%r15,8)
+4d0fb66808 movzbq 8(%r8), %r13
+6641c1c41f rolw $31, %r12w
+4af72ced80ffffff imulq -128(,%r13,8)
+49f7d7 notq %r15
+f7f1 divl %ecx
+0f9004cd7f000000 seto 127(,%rcx,8)
+6448d1242528000000 shlq $1, %fs:40
+41ff04c8 incl (%r8,%rcx,8)
+48c1ec1f shrq $31, %rsp
+41ff74b880 pushq -128(%r8,%rdi,4)
+d2ce rorb %cl, %dh
+ff14dd80ffffff call *-128(,%rbx,8)
+4ac124edd4feffff03 shlq $3, -300(,%r13,8)
+42f7a43d00100000 mull 4096(%rbp,%r15)
+41ff1424 call *(%r12)
+410f94c0 sete %r8b
+4b85542880 testq -128(%r8,%r13), %rdx
+410f9cc4 setl %r12b
+0faf5424f8 imull -8(%rsp), %edx
+68a6d4a46e pushq $1856296102
+4c19c5 sbbq %r8, %rbp
+41f7ec imull %r12d
+49f7ec imulq %r12
+f6540908 notb 8(%rcx,%rcx)
+40f6f6 divb %sil
+48d1a47d80000000 shlq $1, 128(%rbp,%rdi,2)
+0f99c0 setns %al
+400f9bc6 setnp %sil
+49f7d5 notq %r13
+66f7f4 divw %sp
+664181ef8000 subw $128, %r15w
+428d74e37f leal 127(%rbx,%r12,8), %esi
+6643d16c2c7f shrw $1, 127(%r12,%r13)
+ffe0 jmp *%rax
+41ff507f call *127(%r8)
+410fbf7c2df8 movswl -8(%r13,%rbp), %edi
+668d142500100000 leaw 0x1000, %dx
+660fafe4 imulw %sp, %sp
+660309 addw (%rcx), %cx
+66c13c25001000001f sarw $31, 0x1000
+48f7dd negq %rbp
+48f71cd508000000 negq 8(,%rdx,8)
+410f90c7 seto %r15b
+4d0fbec7 movsbq %r15b, %r8
+430f9984e800100000 setns 4096(%r8,%r13,8)
+034c2c08 addl 8(%rsp,%rbp), %ecx
+482b4cc980 subq -128(%rcx,%rcx,8), %rcx
+6448d3042528000000 rolq %cl, %fs:40
+48f71ced00100000 negq 4096(,%rbp,8)
+f63c2500100000 idivb 0x1000
+832cd5f8ffffff00 subl $0, -8(,%rdx,8)
+41ffb780000000 pushq 128(%r15)
+0f9fc4 setg %ah
+410f99c0 setns %r8b
+4d0fbef8 movsbq %r8b, %r15
+48f7f0 divq %rax
+0f9f04dd80000000 setg 128(,%rbx,8)
+ffb0d4feffff pushq -300(%rax)
+48f72c2500100000 imulq 0x1000
+80f9ff cmpb $-1, %cl
+49f7d0 notq %r8
+410fbfd7 movswl %r15w, %edx
+42f7747f7f divl 127(%rdi,%r15,2)
+0f90c0 seto %al
+4985ec testq %rbp, %r12
+480fafc1 imulq %rcx, %rax
+48d36424f8 shlq %cl, -8(%rsp)
+66f73c2500100000 idivw 0x1000
+400f92c4 setb %spl
+48ff4c5080 decq -128(%rax,%rdx,2)
+41f69d00100000 negb 4096(%r13)
+4c1b2cd580ffffff sbbq -128(,%rdx,8), %r13
+400f9ec6 setle %sil
+49ffc4 incq %r12
+4a8104fd0800000080000000 addq $128, 8(,%r15,8)
+48d1ef shrq $1, %rdi
+ff042500100000 incl 0x1000
+420f9404c500100000 setz 4096(,%r8,8)
+480f45e9 cmovnzq %rcx, %rbp
+442b04f500100000 subl 4096(,%rsi,8), %r8d
+ff24d5d4feffff jmp *-300(,%rdx,8)
+ff24fd10000000 jmp *16(,%rdi,8)
+41c0448f8003 rolb $3, -128(%r15,%rcx,4)
+660faf2c2500100000 imulw 0x1000, %bp
+498da43c80000000 leaq 128(%r12,%rdi), %rsp
+49f71424 notq (%r12)
+0f96c3 setbe %bl
+c0c203 rolb $3, %dl
+f6eb imulb %bl
+0faf242500100000 imull 0x1000, %esp
+66f7eb imulw %bx
+ffd2 call *%rdx
+ffd6 call *%rsi
+0f9c04dd7f000000 setl 127(,%rbx,8)
+4c63a080000000 movslq 128(%rax), %r12
+ffa44500100000 jmp *4096(%rbp,%rax,2)
+480fafed imulq %rbp, %rbp
+4869db80000000 imulq $128, %rbx, %rbx
+4d137ff8 adcq -8(%r15), %r15
+4584441c80 testb -128(%r12,%rbx), %r8b
+48c12c25001000001f shrq $31, 0x1000
+4c632c2500100000 movslq 0x1000, %r13
+480fb78a00100000 movzwq 4096(%rdx), %rcx
+6641d17c157f sarw $1, 127(%r13,%rdx,1)
+660f44e9 cmovzw %cx, %bp
+6bec00 imull $0, %esp, %ebp
+41ff743df8 pushq -8(%r13,%rdi)
+66440f4dc3 cmovgew %bx, %r8w
+498d6808 leaq 8(%r8), %rbp
+43ffa42c80000000 jmp *128(%r12,%r13,1)
+490fbfc4 movswq %r12w, %rax
+640faf0c2528000000 imull %fs:40, %ecx
+660f43c5 cmovncw %bp, %ax
+41ff54247f call *127(%r12)
+66ffc0 incw %ax
+0f90c7 seto %bh
+440fafc2 imull %edx, %r8d
+4c0faf641f80 imulq -128(%rdi,%rbx), %r12
+4c0fbf3cdd7f000000 movswq 127(,%rbx,8), %r15
+4863142500100000 movslq 0x1000, %rdx
+4108ed orb %bpl, %r13b
+48c1cc03 rorq $3, %rsp
+ff34ed08000000 pushq 8(,%rbp,8)
+64480faf042528000000 imulq %fs:40, %rax
+ffa42e80000000 jmp *128(%rsi,%rbp)
+ff24f580ffffff jmp *-128(,%rsi,8)
+6448830c25280000007f orq $127, %fs:40
+4969dd5bd05e4b imulq $1264504923, %r13, %rbx
+640f92042528000000 setb %fs:40
+64330c2528000000 xorl %fs:40, %ecx
+c1e81f shrl $31, %eax
+64480fbf1c2528000000 movswq %fs:40, %rbx
+0f4b49f8 cmovnpl -8(%rcx), %ecx
+41ff74c080 pushq -128(%r8,%rax,8)
+420f95843cd4feffff setne -300(%rsp,%r15)
+480fbff9 movswq %cx, %rdi
+233ced7f000000 andl 127(,%rbp,8), %edi
+4409c5 orl %r8d, %ebp
+48c10c25001000001f rorq $31, 0x1000
+480fb7342500100000 movzwq 0x1000, %rsi
+410fbf7c4708 movswl 8(%r15,%rax,2), %edi
+66c1c403 rolw $3, %sp
+4a0fb70cc510000000 movzwq 16(,%r8,8), %rcx
+4989e7 movq %rsp, %r15
+660f4edb cmovlew %bx, %bx
+4863042500100000 movslq 0x1000, %rax
+4a0faf8c00d4feffff imulq -300(%rax,%r8,1), %rcx
+418da0d4feffff leal -300(%r8), %esp
+4d0fb6fd movzbq %r13b, %r15
+66450f42e7 cmovbw %r15w, %r12w
+481124cd08000000 adcq %rsp, 8(,%rcx,8)
+0f9ec0 setle %al
+48c16c3af81f shrq $31, -8(%rdx,%rdi)
+0fb7b40480000000 movzwl 128(%rsp,%rax), %esi
+4ac124ed80ffffff1f shlq $31, -128(,%r13,8)
+0f9f84f6d4feffff setg -300(%rsi,%rsi,8)
+48f7e9 imulq %rcx
+660fbef1 movsbw %cl, %si
+66462b2c00 subw (%rax,%r8), %r13w
+410f9bc1 setnp %r9b
+f7f4 divl %esp
+4ac16403801f shlq $31, -128(%rbx,%r8)
+4af73ced10000000 idivq 16(,%r13,8)
+66400fbeee movsbw %sil, %bp
+42f72cfd00100000 imull 4096(,%r15,8)
+420f9244227f setb 127(%rdx,%r12)
+420fbe54287f movsbl 127(%rax,%r13), %edx
+66233ced10000000 andw 16(,%rbp,8), %di
+4c0fbf6108 movswq 8(%rcx), %r12
+48d3c4 rolq %cl, %rsp
+4c0fafe3 imulq %rbx, %r12
+41bf01000000 movl $1, %r15d
+43ffa44500100000 jmp *4096(%r13,%r8,2)
+42ff34ed00100000 pushq 4096(,%r13,8)
+448b04c580ffffff movl -128(,%rax,8), %r8d
+410f46fd cmovbel %r13d, %edi
+42ff14c510000000 call *16(,%r8,8)
+40f6d7 notb %dil
+486b3c250010000080 imulq $-128, 0x1000, %rdi
+0f94c4 setz %ah
+48d30cedd4feffff rorq %cl, -300(,%rbp,8)
+480fafd6 imulq %rsi, %rdx
+410f90c0 seto %r8b
+48c12c250010000003 shrq $3, 0x1000
+410f96c7 setbe %r15b
+48c1ec03 shrq $3, %rsp
+49d3c5 rolq %cl, %r13
+0f92c2 setb %dl
+486bca80 imulq $-128, %rdx, %rcx
+410f9544087f setnz 127(%r8,%rcx)
+8404cd80ffffff testb -128(,%rcx,8), %al
+410faf642cf8 imull -8(%r12,%rbp), %esp
+660fbe242500100000 movsbw 0x1000, %sp
+660fafe9 imulw %cx, %bp
+4e232cfd80ffffff andq -128(,%r15,8), %r13
+48c1a0001000001f shlq $31, 4096(%rax)
+410f9fc1 setg %r9b
+48c1cf1f rorq $31, %rdi
+48d33cf510000000 sarq %cl, 16(,%rsi,8)
+480fb7ed movzwq %bp, %rbp
+490fb7e5 movzwq %r13w, %rsp
+66d3cf rorw %cl, %di
+ff5108 call *8(%rcx)
+644c0faf2c2528000000 imulq %fs:40, %r13
+8d242500100000 leal 0x1000, %esp
+66450fafef imulw %r15w, %r13w
+470fbf44ef08 movswl 8(%r15,%r13,8), %r8d
+66418d44b880 leaw -128(%r8,%rdi,4), %ax
+66d3ef shrw %cl, %di
+48c164028003 shlq $3, -128(%rdx,%rax)
+49f7ed imulq %r13
+6448f72c2528000000 imulq %fs:40
+4e0fb724ed80000000 movzwq 128(,%r13,8), %r12
+48f7fc idivq %rsp
+49c1fc03 sarq $3, %r12
+446bfeff imull $-1, %esi, %r15d
+0f93c4 setae %ah
+640fbf242528000000 movswl %fs:40, %esp
+66f7bad4feffff idivw -300(%rdx)
+48f7d6 notq %rsi
+69480880000000 imull $128, 8(%rax), %ecx
+66410fafc7 imulw %r15w, %ax
+644883342528000000ff xorq $-1, %fs:40
+66850c2500100000 testw %cx, 0x1000
+ffce decl %esi
+4c0faf042500100000 imulq 0x1000, %r8
+0f4cc6 cmovll %esi, %eax
+66460faf2cc5d4feffff imulw -300(,%r8,8), %r13w
+480f4ccf cmovlq %rdi, %rcx
+0fb7c6 movzwl %si, %eax
+66f7f9 idivw %cx
+420f95848680000000 setne 128(%rsi,%r8,4)
+6603242500100000 addw 0x1000, %sp
+41f774ef7f divl 127(%r15,%rbp,8)
+640f90042528000000 seto %fs:40
+66c1ec1f shrw $31, %sp
+40283c2500100000 subb %dil, 0x1000
+49ff4500 incq (%r13)
+66410fafe0 imulw %r8w, %sp
+66428b543c08 movw 8(%rsp,%r15), %dx
+44022cf510000000 addb 16(,%rsi,8), %r13b
+1b0b sbbl (%rbx), %ecx
+48d33cc5d4feffff sarq %cl, -300(,%rax,8)
+66ffc3 incw %bx
+41c1c003 roll $3, %r8d
+480fb7b41380000000 movzwq 128(%rbx,%rdx), %rsi
+ff61f8 jmp *-8(%rcx)
+460204ed80ffffff addb -128(,%r13,8), %r8b
+420f9084a700100000 seto 4096(%rdi,%r12,4)
+68e6c7c609 pushq $164022246
+ff14cd08000000 call *8(,%rcx,8)
+664511e0 adcw %r12w, %r8w
+480fb6f9 movzbq %cl, %rdi
+6642f764e4f8 mulw -8(%rsp,%r12,8)
+64668304252800000001 addw $1, %fs:40
+66440f44ec cmovzw %sp, %r13w
+48c104250010000003 rolq $3, 0x1000
+6683bc24800000007f cmpw $127, 128(%rsp)
+66d3ca rorw %cl, %dx
+4d0fafc5 imulq %r13, %r8
+42ff542580 call *-128(%rbp,%r12)
+496be700 imulq $0, %r15, %rsp
+4c63242500100000 movslq 0x1000, %r12
+48c10425001000001f rolq $31, 0x1000
+0f95443d7f setnz 127(%rbp,%rdi)
+666924d500100000a7f5 imulw $-2649, 4096(,%rdx,8), %sp
+48d3cb rorq %cl, %rbx
+410f9ec0 setle %r8b
+4c0fbef9 movsbq %cl, %r15
+488d74b67f leaq 127(%rsi,%rsi,4), %rsi
+4863c7 movslq %edi, %rax
+410f90c1 seto %r9b
+483b1cfd80000000 cmpq 128(,%rdi,8), %rbx
+68eb175133 pushq $860952555
+66463b6ca180 cmpw -128(%rcx,%r12,4), %r13w
+48c1e403 shlq $3, %rsp
+6485242528000000 testl %esp, %fs:40
+401aa5d4feffff sbbb -300(%rbp), %spl
+6669c8be7e imulw $32446, %ax, %cx
+440fbee7 movsbl %dil, %r12d
+4bf79cb800100000 negq 4096(%r8,%r15,4)
+420fbe14e510000000 movsbl 16(,%r12,8), %edx
+0f9f8300100000 setg 4096(%rbx)
+66f7af80000000 imulw 128(%rdi)
+410fb6ff movzbl %r15b, %edi
+480fbfd7 movswq %di, %rdx
+4af71ced10000000 negq 16(,%r13,8)
+438d3cfc leal (%r12,%r15,8), %edi
+400f9bc7 setnp %dil
+6641ffc5 incw %r13w
+d38780000000 roll %cl, 128(%rdi)
+640f94042528000000 sete %fs:40
+48d3c7 rolq %cl, %rdi
+48ffc5 incq %rbp
+41ff54b7f8 call *-8(%r15,%rsi,4)
+660fafdd imulw %bp, %bx
+4c63c6 movslq %esi, %r8
+d3242500100000 shll %cl, 0x1000
+498b8c1000100000 movq 4096(%r8,%rdx), %rcx
+420f97440180 seta -128(%rcx,%r8,1)
+48d1e6 shlq $1, %rsi
+6448d12c2528000000 shrq $1, %fs:40
+418d8c1880000000 leal 128(%r8,%rbx), %ecx
+48c1e11f shlq $31, %rcx
+0f9345f8 setae -8(%rbp)
+48212c2500100000 andq %rbp, 0x1000
+42d204fd7f000000 rolb %cl, 127(,%r15,8)
+41ff5780 call *-128(%r15)
+4969dc7c31fa24 imulq $620376444, %r12, %rbx
+66f7da negw %dx
+4911f0 adcq %rsi, %r8
+4c63a4f680000000 movslq 128(%rsi,%rsi,8), %r12
+4819a4d680000000 sbbq %rsp, 128(%rsi,%rdx,8)
+4e0faf642b7f imulq 127(%rbx,%r13,1), %r12
+48d3242500100000 shlq %cl, 0x1000
+4885e9 testq %rbp, %rcx
+451b4708 sbbl 8(%r15), %r8d
+4d63c5 movslq %r13d, %r8
+49f7dc negq %r12
+41f7ef imull %r15d
+66410fbe842880000000 movsbw 128(%r8,%rbp), %ax
+48d32c2500100000 shrq %cl, 0x1000
+48c148801f rorq $31, -128(%rax)
+0f9c84b6d4feffff setl -300(%rsi,%rsi,4)
+664401acab00100000 addw %r13w, 4096(%rbx,%rbp,4)
+66d144ff80 rolw $1, -128(%rdi,%rdi,8)
+48d1c1 rolq $1, %rcx
+42ff2438 jmp *(%rax,%r15)
+4983c500 addq $0, %r13
+49636d00 movslq (%r13), %rbp
+664181efbac8 subw $-14150, %r15w
+ffc8 decl %eax
+410f99c4 setns %r12b
+664181e57fff andw $-129, %r13w
+0f93c3 setnc %bl
+66410f49e5 cmovnsw %r13w, %sp
+480fbe042500100000 movsbq 0x1000, %rax
+48f734cd10000000 divq 16(,%rcx,8)
+400f99c6 setns %sil
+483b3cfd80000000 cmpq 128(,%rdi,8), %rdi
+4410797f adcb %r15b, 127(%rcx)
+41c08424d4feffff1f rolb $31, -300(%r12)
+48f7f1 divq %rcx
+48810cc5100000003e064ef3 orq $-212990402, 16(,%rax,8)
+64446b24252800000001 imull $1, %fs:40, %r12d
+40fecd decb %bpl
+4030e3 xorb %spl, %bl
+48c1c803 rorq $3, %rax
+0f42743cf8 cmovbl -8(%rsp,%rdi), %esi
+4863d1 movslq %ecx, %rdx
+4af72ced08000000 imulq 8(,%r13,8)
+4bf76427f8 mulq -8(%r15,%r12)

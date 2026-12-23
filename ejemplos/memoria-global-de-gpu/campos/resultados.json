@@ -1,0 +1,49 @@
+{
+  "id": "memoria-global-de-gpu/campos",
+  "huella": "35484479777ea89cb12702d84ef62eb00eec6412e728ebb63fb5038d7cb8a786",
+  "huellas": {
+    "manifiesto": "ab65aef517d08514d60ca902c8428e6c7a683f8f65ab5fd10d964762e3ff69cb",
+    "archivos": [
+      {
+        "nombre": "campos.cu",
+        "huella": "ff3e1833a0383fc6caa731611242c77787973e37287ba7671db4c9861d52b3f6"
+      },
+      {
+        "nombre": "cuartetos.cu",
+        "huella": "3f32e3cbb144b135afadba614780971194377492aef840ea59381ce64b7b5069"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:48:16.973Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.89
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 campos.cu -o campos && ./campos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "campos   ms, en una   ms, cada uno   veces\nleidos       struct      en su sitio\n     1         2.50           0.54     4.6\n     3         2.56           1.11     2.3\n     8         2.51           2.50     1.0\n",
+      "errores": ""
+    },
+    {
+      "id": "cuartetos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuartetos.cu -o cuartetos && ./cuartetos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "campos   ms, en dos\nleidos      float4\n     1        1.38\n     3        1.39\n     8        2.49\n",
+      "errores": ""
+    }
+  ]
+}

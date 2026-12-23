@@ -63,6 +63,14 @@ export function planosDe(vp: Float32Array): readonly Plano[] {
   return [plano(0, 1), plano(0, -1), plano(1, 1), plano(1, -1), plano(2, 1)];
 }
 
+/** Un plano visto desde una retícula: cuánto cambia de una copia a otra y lo que da la primera, con algo o con todo. */
+interface Preparado {
+  readonly porColumna: number;
+  readonly porFila: number;
+  readonly algo: number;
+  readonly todo: number;
+}
+
 /** Un trozo con las copias enteras, o con las que el corte parte por la mitad. */
 export interface Trozo {
   readonly ventana: Ventana;
@@ -81,36 +89,35 @@ export function loQueAsoma(
   planos: readonly Plano[],
   corte: Plano | null = null,
 ): readonly Trozo[] {
-  /** Entre qué columnas llega una tira al lado bueno de un plano: con algo, o con todo lo que ocupa cada copia. */
-  const alcanza = (
-    [a, b, c, d]: Plano,
-    f0: number,
-    f1: number,
-    cual: (x: number, y: number) => number,
-    holgura: number,
-  ): readonly [number, number] => {
-    const [z0, z1] = [f0 * pasoZ, (f1 - 1) * pasoZ];
-    const llega =
+  // De cada plano, lo que no cambia de una tira a otra, con la copia puesta en su mejor sitio y en el peor.
+  const preparado = ([a, b, c, d]: Plano): Preparado => {
+    const de = (cual: (x: number, y: number) => number): number =>
       d +
       cual(a * desde[0], a * hasta[0]) +
       cual(b * desde[1], b * hasta[1]) +
-      cual(c * desde[2], c * hasta[2]) +
-      cual(c * z0, c * z1);
-    const porColumna = a * pasoX;
-    if (porColumna > 0) return [Math.ceil(-llega / porColumna - holgura), Infinity];
-    if (porColumna < 0) return [-Infinity, Math.floor(-llega / porColumna + holgura)];
-    return llega < 0 ? [Infinity, -Infinity] : [-Infinity, Infinity];
+      cual(c * desde[2], c * hasta[2]);
+    return { porColumna: a * pasoX, porFila: c * pasoZ, algo: de(Math.max), todo: de(Math.min) };
   };
+  const cortado = corte === null ? null : preparado(corte);
+  const limites = planos.map(preparado);
+  if (cortado !== null) limites.push(cortado);
   const partir = (f0: number, f1: number, hondo: number): readonly Trozo[] => {
     let [primera, ultima] = [columna, columna + columnas - 1];
-    for (const plano of corte === null ? planos : [...planos, corte]) {
-      const [desdeAqui, hastaAqui] = alcanza(plano, f0, f1, Math.max, HOLGURA);
-      primera = Math.max(primera, desdeAqui);
-      ultima = Math.min(ultima, hastaAqui);
+    for (const { porColumna, porFila, algo } of limites) {
+      const llega = algo + Math.max(porFila * f0, porFila * (f1 - 1));
+      if (porColumna > 0) primera = Math.max(primera, Math.ceil(-llega / porColumna - HOLGURA));
+      else if (porColumna < 0) ultima = Math.min(ultima, Math.floor(-llega / porColumna + HOLGURA));
+      else if (llega < 0) return [];
+      if (ultima < primera) return [];
     }
-    if (ultima < primera) return [];
-    const [e0, e1] = corte === null ? [primera, ultima] : alcanza(corte, f0, f1, Math.min, -HOLGURA);
-    const [entera0, entera1] = [Math.max(e0, primera), Math.min(e1, ultima)];
+    let [entera0, entera1] = [primera, ultima];
+    if (cortado !== null) {
+      const { porColumna, porFila, todo } = cortado;
+      const llega = todo + Math.min(porFila * f0, porFila * (f1 - 1));
+      if (porColumna > 0) entera0 = Math.max(entera0, Math.ceil(-llega / porColumna + HOLGURA));
+      else if (porColumna < 0) entera1 = Math.min(entera1, Math.floor(-llega / porColumna - HOLGURA));
+      else if (llega < 0) entera1 = entera0 - 1;
+    }
     const enteras = Math.max(0, entera1 - entera0 + 1);
     const todas = ultima - primera + 1;
     if (enteras < todas * 0.8 && f1 - f0 > 1 && hondo > 0) {

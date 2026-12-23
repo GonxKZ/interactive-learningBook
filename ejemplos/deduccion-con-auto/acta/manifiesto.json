@@ -1,0 +1,55 @@
+{
+  "id": "deduccion-con-auto/acta",
+  "titulo": "Cambiar una nota del acta",
+  "determinista": true,
+  "archivos": [
+    "acta.cpp",
+    "con-referencia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "copia",
+      "titulo": "Con auto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra acta.cpp -o acta && ./acta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    },
+    {
+      "id": "copia-clang",
+      "titulo": "Con auto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra acta.cpp -o acta && ./acta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    },
+    {
+      "id": "con-referencia",
+      "titulo": "Con auto&, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-referencia.cpp -o con-referencia && ./con-referencia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10"
+        }
+      }
+    },
+    {
+      "id": "con-referencia-clang",
+      "titulo": "Con auto&, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con-referencia.cpp -o con-referencia && ./con-referencia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10"
+        }
+      }
+    }
+  ]
+}

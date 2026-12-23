@@ -1,0 +1,29 @@
+{
+  "id": "punteros-inteligentes/base-vacia",
+  "huella": "a3d97ca0e015e37dcc9033a2d06e891184de5efe3d5c013a64d3578e851fe3fc",
+  "huellas": {
+    "manifiesto": "b4e2d52b7579911c4e92061b9925cccac2bc8162bed56a6dc5ee19d88b4c0e56",
+    "archivos": [
+      {
+        "nombre": "base.cpp",
+        "huella": "e3029dd25e66344150ffb1f3fc9d6018ebd24f799692199e6fbdd4e0f3f22a21"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:35:25.775Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra base.cpp -o base && ./base",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Cerrar        1\nMiembro      16\nHeredada      8\nCon_atributo  8\n",
+      "errores": ""
+    }
+  ]
+}

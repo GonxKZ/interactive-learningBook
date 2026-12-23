@@ -1,0 +1,65 @@
+{
+  "id": "mutabilidad-interior/cell",
+  "huella": "47154d07f2ea13c9b9e41bff31521a109c21b755ae87c0a64aadd00aa0ee2426",
+  "huellas": {
+    "manifiesto": "61bdb3c582f439aa8fedbdaca8d09fc4428459fb5e574c63725f683650c9b235",
+    "archivos": [
+      {
+        "nombre": "sin.rs",
+        "huella": "b1948b105565209c8b448a11d1debe8cc294ff410ed79d2c6b80d8cbd835c002"
+      },
+      {
+        "nombre": "con.rs",
+        "huella": "1de46509e2f28bfc5a55e301a29cb1931b3ee1e175f51b73b0591115e6bd48cd"
+      },
+      {
+        "nombre": "texto.rs",
+        "huella": "5976da8650bf02191b1a39c4def2e9f6002e5eb70208a3c46bebda89795b80da"
+      },
+      {
+        "nombre": "prestar.rs",
+        "huella": "00c4a148a2599afd2ff50b0af713404f89dc00f4fd935d15f6ff334af012a594"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:01:51.063Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "rustc --edition 2024 sin.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0594]: cannot assign to `self.visitas`, which is behind a `&` reference\n --> sin.rs:8:9\n  |\n8 |         self.visitas += 1;\n  |         ^^^^^^^^^^^^^^^^^ `self` is a `&` reference, so it cannot be written to\n  |\nhelp: consider changing this to be a mutable reference\n  |\n7 |     fn leer(&mut self) -> &str {\n  |              +++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0594`.\n"
+    },
+    {
+      "id": "con",
+      "orden": "rustc --edition 2024 con.rs && ./con",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola hola\n2 visitas, 4 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "texto",
+      "orden": "rustc --edition 2024 texto.rs && ./texto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada, Grace y \"\"\n",
+      "errores": ""
+    },
+    {
+      "id": "prestar",
+      "orden": "rustc --edition 2024 prestar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0599]: the method `get` exists for struct `Cell<String>`, but its trait bounds were not satisfied\n --> prestar.rs:5:27\n  |\n5 |     println!(\"{}\", nombre.get());\n  |                           ^^^\n  |\n  = note: the following trait bounds were not satisfied:\n          `String: Copy`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.\n"
+    }
+  ]
+}

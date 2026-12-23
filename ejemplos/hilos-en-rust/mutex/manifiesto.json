@@ -1,0 +1,55 @@
+{
+  "id": "hilos-en-rust/mutex",
+  "titulo": "El dato, dentro del cerrojo",
+  "archivos": [
+    "total.rs",
+    "se-escapa.rs",
+    "olvido.cpp",
+    "lectores.rs"
+  ],
+  "pasos": [
+    {
+      "id": "total",
+      "titulo": "Cuatro hilos y un Mutex",
+      "orden": "rustc --edition 2024 total.rs && ./total",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4000000"
+        }
+      }
+    },
+    {
+      "id": "se-escapa",
+      "titulo": "Quedarse con una referencia",
+      "orden": "rustc --edition 2024 se-escapa.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    },
+    {
+      "id": "olvido",
+      "titulo": "En C++, leer sin echar el cerrojo",
+      "orden": "g++ -std=c++23 -Wall -Wextra olvido.cpp -o olvido && ./olvido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    },
+    {
+      "id": "lectores",
+      "titulo": "Dos que leen y uno que escribe",
+      "orden": "rustc --edition 2024 lectores.rs && ./lectores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿se puede escribir? false"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

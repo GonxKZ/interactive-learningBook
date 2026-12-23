@@ -1,0 +1,23 @@
+{
+  "id": "arboles-para-la-cache/csb",
+  "titulo": "Un puntero por nodo en lugar de uno por hijo",
+  "archivos": [
+    "arbol-csb.hpp",
+    "arbol-mas.hpp",
+    "comparar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Los dos nodos y la altura de los dos árboles",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comparar.cpp -o comparar && ./comparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 pisos el B+ y 7 el CSB+"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

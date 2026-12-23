@@ -215,7 +215,7 @@ const cinco: readonly Pieza[] = [
     nombre: 'El 5',
     categoria: 'observacion',
     queEs: 'Un entero de 28 bytes. Es el mismo objeto para todo el programa.',
-    porQue: 'CPython hace de antemano los enteros de −5 a 256.',
+    porQue: 'CPython 3.14 hace de antemano los enteros de −5 a 256.',
     detalle: ['El recolector no lo vigila, así que delante no lleva nada.'],
     termino: 'objeto-inmortal',
   },

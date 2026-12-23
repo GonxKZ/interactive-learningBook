@@ -33,7 +33,7 @@ export default definirTermino({
         'La JVM no cuenta referencias. Un objeto apuntado desde un campo `static` se queda mientras su clase siga cargada.',
     },
     python: {
-      como: 'En CPython lo son, desde la versión 3.12, `None`, `True`, `False`, los enteros de −5 a 256 y las clases propias del intérprete.',
+      como: 'En CPython lo son, desde la versión 3.12, `None`, `True`, `False`, los enteros pequeños (de −5 a 256 en la 3.14) y las clases propias del intérprete.',
       codigo: 'import sys\nsys._is_immortal(None)   # True\nsys._is_immortal(257)    # False',
     },
     rust: {

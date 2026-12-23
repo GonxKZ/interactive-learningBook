@@ -270,7 +270,7 @@ Ya se puede explicar el experimento del principio. Los dos millones de números 
 
 <Desarrolla tema="enteros-y-cadenas-compartidos" />
 
-El 0 es inmortal porque CPython lo hace al arrancar, junto con los demás enteros de −5 a 256. Con los textos hace dos cosas parecidas <F id="09-2026-cpython-string-interning" en="«Singletons» y «Dynamically allocated strings»" />. Una es llevar una tabla de textos *internados*, en la que de cada contenido hay un solo objeto. Ahí entran los nombres que usas en el programa y los textos que están escritos en él. La otra es tener hechos algunos de un solo carácter, y cuáles son se ve en este programa:
+El 0 es inmortal porque CPython lo hace al arrancar, junto con los demás enteros de −5 a 256. En la 3.15 llegan hasta 1024 <F id="python-2025-registro-de-cambios-3-15-0a1" en="gh-133059" />. Con los textos hace dos cosas parecidas <F id="09-2026-cpython-string-interning" en="«Singletons» y «Dynamically allocated strings»" />. Una es llevar una tabla de textos *internados*, en la que de cada contenido hay un solo objeto. Ahí entran los nombres que usas en el programa y los textos que están escritos en él. La otra es tener hechos algunos de un solo carácter, y cuáles son se ve en este programa:
 
 <Codigo ejemplo="pyobject/compartidos" archivo="textos.py" />
 

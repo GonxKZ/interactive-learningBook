@@ -1,0 +1,642 @@
+En `masas.txt` hay tres números, uno en cada línea. Este programa los suma:
+
+<Codigo ejemplo="dos-streams/una-linea" archivo="Suma.java" region="linea" />
+
+<Salida ejemplo="dos-streams/una-linea" paso="suma" />
+
+La primera variable es un `InputStream` y la tercera, un `Stream<String>`. En inglés se llaman igual, y las dos vienen con Java. Del primero salen bytes, y mientras no se cierre hay un archivo abierto. Del segundo salen objetos, y puede que detrás no haya ningún archivo. David Eck, que en su libro los cuenta en capítulos seguidos, avisa al empezar el segundo de que estos *streams* no son los del anterior <F id="09-2022-eck-introduction-to-programming-using-java-9th-edition" en="cap. 11, p. 565" />.
+
+Toca cada trozo del programa y mira a cuál de los dos pertenece:
+
+<Diseccion id="dis-sumar-un-archivo" />
+
+Se encuentran en un solo sitio, `texto.lines()`. Lo que hay a cada lado funciona de otra manera. Primero van los que dan bytes, y luego los otros.
+
+## Un archivo da bytes, y las letras hay que hacerlas
+
+<Desarrolla tema="flujos-de-bytes-y-caracteres" />
+
+Un <Define id="flujo-de-entrada-salida">flujo de entrada y salida</Define> es un objeto por el que se leen o se escriben datos por orden, unos pocos cada vez, sin tenerlos todos en la memoria. Al otro lado puede haber un archivo, una conexión o el teclado, y al programa le da igual. `InputStream` es el de leer bytes, y `OutputStream`, el de escribirlos. Al de leer se le pide con `read()`, que da el siguiente byte como un número de 0 a 255, o un −1 si ya no queda ninguno <F id="09-2022-eck-introduction-to-programming-using-java-9th-edition" en="§11.1.1, p. 567" />.
+
+En `nota.txt` está escrita la palabra «año» y un salto de línea. Aquí se lee dos veces, una en bytes y otra en letras:
+
+<Codigo ejemplo="dos-streams/bytes" archivo="Bytes.java" region="leer" />
+
+<Salida ejemplo="dos-streams/bytes" paso="bytes" />
+
+En la primera fila hay cinco números y en la segunda, cuatro. La `ñ` son dos bytes en <T id="utf-8">UTF-8</T>, el 195 y el 177, y al convertirlos queda una sola letra, la 241 de Unicode. Los flujos de letras son `Reader` y `Writer`. La primera versión de Java no los tenía, y por eso `System.in`, que es de entonces, da bytes <F id="09-2022-eck-introduction-to-programming-using-java-9th-edition" en="§11.1.1, p. 566" />.
+
+`InputStreamReader` es el que convierte. Lee de un flujo de bytes y da letras, y hay que decirle con qué codificación se escribió el archivo, porque en el archivo no lo pone. Si no se le dice, usa la que tenga puesta la máquina <F id="09-2022-eck-introduction-to-programming-using-java-9th-edition" en="§11.1.3, p. 570" />.
+
+<Predice id="contar-hasta-menos-uno" pregunta="El archivo `datos.bin` tiene cuatro bytes, 10, 20, 255 y 30. ¿Cuántos cuenta este programa?">
+  <Codigo ejemplo="dos-streams/bytes" archivo="Corta.java" region="corta" />
+
+  <Opcion>Cuatro</Opcion>
+  <Opcion>Tres</Opcion>
+  <Opcion correcta>Dos</Opcion>
+  <Opcion>No acaba nunca</Opcion>
+  <Respuesta>
+  <Salida ejemplo="dos-streams/bytes" paso="corta" />
+
+  `read` devuelve un `int` para que quepan los 256 bytes que puede haber y además el −1 del final. Un `byte` de Java va de −128 a 127, y al meter ahí el 255 se queda en −1. El bucle cree que el archivo se ha acabado. Si `b` fuera un `int`, contaría cuatro.
+
+  En un texto en UTF-8 no hay ningún byte 255, así que este programa puede funcionar años, hasta que alguien le da una foto.
+
+  </Respuesta>
+</Predice>
+
+La otra manera de equivocarse es hacer la conversión por cuenta propia. Este programa lee de dos en dos bytes y convierte cada trozo en texto según llega:
+
+<Codigo ejemplo="dos-streams/bytes" archivo="Trozos.java" region="trozos" />
+
+<Salida ejemplo="dos-streams/bytes" paso="trozos" />
+
+El corte ha caído en medio de la `ñ`. El primer trozo acaba en 195 y el segundo empieza en 177. Ninguno de los dos es una letra por sí solo, y `String` pone en su lugar el rombo con la interrogación. Con trozos de 8192 bytes pasaría lo mismo, solo que una letra de dos bytes tendría que caer justo en el borde, así que en las pruebas, que se suelen hacer con archivos cortos, no se ve.
+
+Un `InputStreamReader` se guarda el 195 hasta que llega el byte que falta. Por eso conviene convertir en un solo sitio, cuanto antes, y que todo lo que venga después trabaje ya con letras.
+
+## Cada capa añade algo a la que lleva dentro
+
+<Desarrolla tema="decoradores-de-e-s" />
+
+En el primer programa había un flujo metido en otro, y ese, en otro más. El de fuera le pide los datos al de dentro y añade algo por su cuenta <F id="09-2022-eck-introduction-to-programming-using-java-9th-edition" en="§11.1.2, p. 568" />. `InputStreamReader` añade la conversión. `BufferedReader` añade `readLine`, que da una línea entera, y un búfer.
+
+Lo que hace un búfer se puede contar. Este programa pide 20 000 bytes de uno en uno, y si se le da un argumento pone antes un `BufferedInputStream` alrededor del archivo:
+
+<Codigo ejemplo="dos-streams/capas" archivo="Cuenta.java" region="cuenta" />
+
+`strace` apunta las <T id="llamada-al-sistema">llamadas al sistema</T> que hace un programa. Sin nada en medio son estas:
+
+<Salida ejemplo="dos-streams/capas" paso="directo" />
+
+Una por byte, y otra más a la que el sistema contesta que ya no queda nada. Con el búfer:
+
+<Salida ejemplo="dos-streams/capas" paso="con-bufer" />
+
+El bucle es el mismo y ha seguido pidiendo los bytes de uno en uno. Quien se los da ahora es el búfer, que pide 8192 al sistema y los va repartiendo. `InputStreamReader` hace algo parecido, y aunque solo se le pida una letra, él pide al sistema 8192 bytes.
+
+Las capas no se pueden poner en cualquier orden, y de eso se ocupa el compilador:
+
+<Codigo ejemplo="dos-streams/capas" archivo="AlReves.java" region="al-reves" />
+
+<Salida ejemplo="dos-streams/capas" paso="al-reves" />
+
+`BufferedReader` pide letras y le han dado un archivo, que da bytes. Alrededor del archivo van primero las capas que trabajan con bytes, luego la que convierte, y encima las de letras.
+
+De todos estos objetos, uno solo sabe que existe un archivo. El <T id="descriptor-de-archivo">descriptor</T> lo tiene `FileInputStream`, y los otros tienen una referencia al que llevan dentro. Por eso se cierra el de fuera, que cierra al que lleva dentro, y este al suyo, hasta llegar al que de verdad tiene algo que devolver al sistema.
+
+Al escribir, cerrar hace además otra cosa. En este programa hay una capa mía que avisa cuando la cierran:
+
+<Codigo ejemplo="dos-streams/capas" archivo="Pendiente.java" region="chivato" />
+
+<Codigo ejemplo="dos-streams/capas" archivo="Pendiente.java" region="pendiente" />
+
+<Salida ejemplo="dos-streams/capas" paso="pendiente" />
+
+Después de `write` en el archivo no había nada. Las once letras, contando el espacio, estaban en el búfer, esperando a que se llenara o a que alguien lo vaciara, y `close` lo vacía antes de cerrar al de dentro. Si el programa no cierra, pasa esto:
+
+<Codigo ejemplo="dos-streams/capas" archivo="Olvida.java" region="olvida" />
+
+<Salida ejemplo="dos-streams/capas" paso="olvida" />
+
+Ha acabado sin ningún error y la nota se ha perdido. Eck aconseja vaciar y cerrar siempre, y no contar con que lo haga el recolector de basura <F id="09-2022-eck-introduction-to-programming-using-java-9th-edition" en="§11.2.1, p. 576" />. Java tiene una construcción para no depender de la memoria de nadie, un `try` con un paréntesis delante de la llave. Lo que se abre en el paréntesis se cierra al salir, también si se sale por una excepción. Más adelante hay uno.
+
+<Lamina id="lam-decoradores-de-e-s" />
+
+## La tubería no guarda lo que pasa por ella
+
+<Desarrolla tema="tuberia-sin-almacen" />
+
+Los otros *streams* llegaron con Java 8, en el paquete `java.util.stream` <F id="09-2026-java-util-stream-package-javadoc" en="«Since»" />. En este libro se llaman <Define id="tuberia-de-stream">tuberías</Define>, para que cada cosa tenga su nombre. Una tubería tiene una fuente, una fila de operaciones detrás y una última que da el resultado. Lo primero que dice de ellas la documentación, al compararlas con las listas y los conjuntos, es que no guardan elementos. Los llevan desde la fuente a través de las operaciones <F id="09-2026-java-util-stream-package-javadoc" en="«No storage»" />.
+
+<Predice id="anadir-despues" pregunta="Cuando se hace la tubería, la lista tiene dos notas. ¿Qué se imprime?">
+  <Codigo ejemplo="dos-streams/etapas" archivo="Tarde.java" region="tarde" />
+
+  <Opcion>`[do, re]`, lo que había al hacerla</Opcion>
+  <Opcion correcta>`[do, re, mi]`</Opcion>
+  <Opcion>Una excepción, porque la lista ha cambiado</Opcion>
+  <Respuesta>
+  <Salida ejemplo="dos-streams/etapas" paso="tarde" />
+
+  Al hacerla solo se apuntó de qué lista había que leer. Los elementos los ha pedido `toList`, y para entonces ya eran tres. La documentación trae un ejemplo casi igual, y dice que la fuente se puede cambiar antes de la última operación y no mientras la tubería trabaja <F id="09-2026-java-util-stream-package-javadoc" en="«Non-interference»" />.
+
+  </Respuesta>
+</Predice>
+
+Una tubería se construye de operación en operación, y a cada paso se le puede preguntar de qué clase es:
+
+<Codigo ejemplo="dos-streams/etapas" archivo="Etapas.java" region="etapas" />
+
+Al final del programa he intentado sacar otra rama del filtro, además de la que ya tenía:
+
+<Codigo ejemplo="dos-streams/etapas" archivo="Etapas.java" region="dos-ramas" />
+
+<Salida ejemplo="dos-streams/etapas" paso="etapas" />
+
+Son tres objetos, y ninguno ha mirado la lista. El primero es la cabeza. Los otros dos son de clases sin nombre, a las que el compilador puso un número. Esto es parte de lo que guarda cada uno:
+
+<Salida ejemplo="dos-streams/etapas" paso="campos" />
+
+La cabeza guarda el objeto que recorrerá la fuente. Las demás tienen su operación y una referencia a la etapa anterior. `linkedOrConsumed` se enciende cuando se pone algo detrás, y desde entonces la etapa no admite nada más. Por eso ha fallado la segunda rama, aunque nadie hubiera recorrido todavía la primera. Si hacen falta dos recorridos, se le piden a la lista dos tuberías. No se copia ningún elemento, así que cuesta poco.
+
+Estos objetos, con los pocos que se crean al recorrerla, son los 344 bytes que ya salieron en <C id="paradigmas" />, los mismos para dos mil velocidades que para un millón.
+
+## El bucle lo pone la última operación
+
+<Desarrolla tema="intermedias-y-terminales" />
+
+`filter` y `map` devuelven otra tubería, y por eso se pueden poner en fila. Se llaman operaciones intermedias, y todas esperan <F id="09-2026-java-util-stream-package-javadoc" en="«Stream operations and pipelines»" />. La que devuelve otra cosa, o no devuelve nada, es una <Define id="operacion-terminal">operación terminal</Define>, y es la que hace que los elementos empiecen a moverse. `forEach`, `sum`, `toList` y `findFirst` lo son.
+
+En <C id="paradigmas" /> se vio que en las instrucciones de tu método no hay ningún bucle. Para encontrarlo he metido dentro de `map` una función que escribe quién ha llamado a quién hasta llegar ahí:
+
+<Codigo ejemplo="dos-streams/bucle" archivo="Marcos.java" region="ensena" />
+
+<Codigo ejemplo="dos-streams/bucle" archivo="Marcos.java" region="para-cada" />
+
+<Salida ejemplo="dos-streams/bucle" paso="para-cada" />
+
+Se lee de abajo arriba. `main` ha llamado a `forEach`, que después de unos preparativos ha llegado a `forEachRemaining`. Ese es el bucle, y es de `ArrayList`, que es quien sabe recorrerse. Por cada elemento llama al `accept` del filtro. Si el elemento cumple la condición, el filtro llama al `accept` de `map`, y este, a la función que he escrito yo.
+
+Los preparativos están en `wrapAndCopyInto`. Empieza por la última operación, hace un objeto que sabe recibir un elemento, lo mete dentro del de la operación anterior, y sigue así hasta el principio. A mano se escribe con tres funciones y un bucle:
+
+<Codigo ejemplo="dos-streams/bucle" archivo="AMano.java" region="a-mano" />
+
+<Salida ejemplo="dos-streams/bucle" paso="a-mano" />
+
+Hay que escribirlas del revés, porque cada una necesita conocer a la siguiente. Y se ve por qué cada elemento recorre la tubería entera antes de que entre otro, porque entre `filtra` y `multiplica` no hay ningún sitio en el que se pueda quedar a esperar.
+
+<Predice id="ordenar-en-medio" pregunta="`peek` deja mirar lo que pasa por un punto sin cambiarlo. Aquí hay uno antes de ordenar y otro después. ¿Qué se imprime?">
+  <Codigo ejemplo="dos-streams/ordenar" archivo="Ordena.java" region="ordena" />
+
+  <Opcion>`entra 3, sale 3`, porque a `findFirst` le basta con uno</Opcion>
+  <Opcion>`entra 3, entra 1, sale 1`, porque el 1 es el menor</Opcion>
+  <Opcion correcta>`entra 3, entra 1, entra 2, sale 1`</Opcion>
+  <Respuesta>
+  <Salida ejemplo="dos-streams/ordenar" paso="ordena" />
+
+  Hasta que no ha visto el último, `sorted` no puede saber cuál va primero. Se los guarda todos, los ordena, y empieza otro bucle desde ahí. Ese segundo bucle es el que `findFirst` ha parado en el 1. El primero ya había acabado.
+
+  </Respuesta>
+</Predice>
+
+La documentación separa las operaciones intermedias en dos clases, según tengan que acordarse o no de los elementos que ya han pasado <F id="09-2026-java-util-stream-package-javadoc" en="«Stream operations and pipelines»" />. Esta es la tabla, con las que han salido y alguna más:
+
+<Comparativa titulo="Lo que guarda cada operación mientras los elementos pasan">
+
+| Operación | Clase | Qué guarda |
+|---|---|---|
+| `filter`, `map`, `peek` | Intermedia | Nada |
+| `sorted` | Intermedia | Todo lo que le ha llegado |
+| `distinct` | Intermedia | Los que ha visto, para no repetirlos <F id="09-2026-java-util-stream-package-javadoc" en="«Stream operations and pipelines»" /> |
+| `forEach` | Terminal | Nada |
+| `sum` | Terminal | La suma que lleva |
+| `toList` | Terminal | La lista que devolverá |
+
+</Comparativa>
+
+Con `peek` se descubre otra cosa. Aquí se cuentan los mismos números dos veces, y en la segunda hay delante un filtro que los deja pasar a todos:
+
+<Codigo ejemplo="dos-streams/ordenar" archivo="Contar.java" region="contar" />
+
+<Codigo ejemplo="dos-streams/ordenar" archivo="Contar.java" region="filtrar" />
+
+<Salida ejemplo="dos-streams/ordenar" paso="contar" />
+
+La primera ha contado tres sin que pasara nadie. La biblioteca sabía que en la lista hay tres, y que `peek` ni quita ni pone, así que se ha ahorrado el viaje, y con un filtro en medio ya no puede saber cuántos quedan sin mirarlos. La documentación avisa de que lo que se hace por el camino, como escribir en la pantalla, puede no ocurrir si el resultado no cambia <F id="09-2026-java-util-stream-package-javadoc" en="«Side-effects»" />. Si algo tiene que pasar sí o sí, su sitio es `forEach` o un bucle.
+
+## Parar cuando ya hay bastante
+
+<Desarrolla tema="cortocircuito" />
+
+Con `findFirst` al final, en lugar de `forEach`, la lista de llamadas cambia por el medio:
+
+<Codigo ejemplo="dos-streams/bucle" archivo="Marcos.java" region="primero" />
+
+<Salida ejemplo="dos-streams/bucle" paso="primero" />
+
+En vez de `forEachRemaining` está `tryAdvance`, que entrega un elemento y vuelve. El bucle es ahora `forEachWithCancel`, y antes de cada elemento pregunta si alguien ha dicho que ya tiene bastante. `findFirst` lo dice en cuanto le llega el primero.
+
+Si se puede parar, la fuente no tiene por qué acabarse. `iterate` empieza en un número y va dando el siguiente para siempre, y `limit` deja pasar unos cuantos y corta:
+
+<Codigo ejemplo="dos-streams/parar" archivo="Infinitos.java" region="potencias" />
+
+<Codigo ejemplo="dos-streams/parar" archivo="Infinitos.java" region="limite" />
+
+<Salida ejemplo="dos-streams/parar" paso="infinitos" />
+
+Las dos últimas tuberías tienen las mismas operaciones. `limit` cuenta los que pasan por donde está él. Delante del filtro deja pasar seis números, y tres son pares. Detrás, espera hasta que hayan salido seis pares.
+
+<Predice id="cinco-menores-que-cuatro" pregunta="Se piden cinco números menores que 4, empezando en el 1. ¿Qué hace este programa?">
+  <Codigo ejemplo="dos-streams/parar" archivo="Desborda.java" region="desborda" />
+
+  <Opcion>Escribe `[1, 2, 3]` y acaba</Opcion>
+  <Opcion>No acaba nunca</Opcion>
+  <Opcion correcta>Escribe `[1, 2, 3]` y dos números negativos</Opcion>
+  <Respuesta>
+  <Salida ejemplo="dos-streams/parar" paso="desborda" />
+
+  La primera línea es la de este programa. Después del 3, el filtro ha seguido rechazando números, más de dos mil millones, y `limit` seguía esperando dos más. Al llegar a 2 147 483 647, sumar uno da la vuelta y sale el menor de los `int`, que es menor que 4. Con un `long` también daría la vuelta, al cabo de siglos.
+
+  Que haya una operación que corta hace falta para acabar, y no basta <F id="09-2026-java-util-stream-package-javadoc" en="«Stream operations and pipelines»" />. Que a partir del 4 ya no viene ninguno lo sabes tú, y se dice con otra operación, que es la de la segunda línea:
+
+  <Codigo ejemplo="dos-streams/parar" archivo="Desborda.java" region="mientras" />
+
+  </Respuesta>
+</Predice>
+
+Con un `sorted` delante de `findFirst` y una fuente que no acaba, el primero no sale nunca, porque `sorted` tendría que haberlos visto todos y mientras tanto los va guardando. A esta máquina virtual le he dado 64 MB:
+
+<Codigo ejemplo="dos-streams/parar" archivo="Agota.java" region="agota" />
+
+<Salida ejemplo="dos-streams/parar" paso="agota" />
+
+Monta aquí la fila que quieras y mira por dónde pasa cada elemento, y en qué orden:
+
+<Instrumento id="ins-tuberia-perezosa" />
+
+## La fuente sabe partirse
+
+<Desarrolla tema="spliterator" />
+
+`forEachRemaining` y `tryAdvance` son métodos de `Spliterator`, el objeto que guardaba la cabeza. Debajo de todas las tuberías hay uno <F id="09-2026-java-util-stream-package-javadoc" en="«Low-level stream construction»" />. El nombre junta *split*, partir, e *iterator*, porque además de recorrer la fuente sabe dividirla. `trySplit` separa una parte y la da en un `Spliterator` nuevo, y él se queda con el resto. Este método lo llama tres veces y apunta cuántos hay en cada lado:
+
+<Codigo ejemplo="dos-streams/partir" archivo="Partir.java" region="parte" />
+
+<Codigo ejemplo="dos-streams/partir" archivo="Partir.java" region="listas" />
+
+<Salida ejemplo="dos-streams/partir" paso="partir" />
+
+A un `ArrayList` partirse por la mitad le cuesta una división. Sus elementos están en un array, y cada parte es un trozo de los índices. En una <T id="lista-enlazada" adelanto="cada elemento guarda dónde está el siguiente, y para llegar a uno hay que ir pasando por los de antes">lista enlazada</T> no hay manera de llegar a la mitad sin pasar por todos los de delante. Lo que hace `LinkedList` es recorrer los 1024 primeros, copiarlos en un array y dar eso, y la vez siguiente copia 2048, y luego 3072. Antes de que otro hilo pueda empezar con una parte, alguien ha tenido que recorrerla entera.
+
+Un `Spliterator` también dice lo que sabe de su fuente. Aquí se pregunta a seis si conocen el tamaño exacto y si los elementos tienen un orden:
+
+<Codigo ejemplo="dos-streams/partir" archivo="Sabe.java" region="sabe" />
+
+<Codigo ejemplo="dos-streams/partir" archivo="Sabe.java" region="fuentes" />
+
+<Salida ejemplo="dos-streams/partir" paso="sabe" />
+
+`map` conserva el tamaño, porque de cada elemento sale uno. `filter` lo pierde. Es lo que miraba `count` hace un momento. Un conjunto sabe cuántos tiene y no promete ningún orden. De un archivo se sabe lo que ocupa en bytes, pero no cuántas líneas tiene, porque para eso hay que leerlo entero y ese es justo el trabajo que se quería repartir.
+
+<Lamina id="lam-tuberia-de-stream" />
+
+## Una tubería que sale de un archivo hay que cerrarla
+
+Ya se pueden juntar los dos *streams*. `Files.lines` abre un archivo y devuelve directamente la tubería de sus líneas. En Linux, los descriptores que tiene abiertos un proceso se ven como archivos en `/proc/self/fd`, y se pueden contar:
+
+<Codigo ejemplo="dos-streams/archivo" archivo="Lineas.java" region="abiertos" />
+
+<Codigo ejemplo="dos-streams/archivo" archivo="Lineas.java" region="lineas" />
+
+<Codigo ejemplo="dos-streams/archivo" archivo="Lineas.java" region="con-try" />
+
+<Salida ejemplo="dos-streams/archivo" paso="lineas" />
+
+`count` ha recorrido el archivo entero, la tubería ya no sirve para nada, y el descriptor sigue abierto. La operación terminal no cierra la fuente. Con una lista daba igual. `Stream` tiene un método `close`, que casi nunca se usa, y aquí es el que cierra el archivo. Por tenerlo se puede poner en el paréntesis de un `try`, y así no hay que acordarse.
+
+Era lo que les pasaba en <C id="genericos-en-java" /> a los mil `Stream<String>` que se quedaron sin descriptores. El tipo no avisa. Hay que fijarse en quién ha dado la tubería, y si ha sido un método de `Files`, cerrarla con un `try`, porque nadie más lo va a hacer a tiempo.
+
+Los errores también cambian de sitio. En `vieja.txt` está «año» en Latin-1, donde la `ñ` es un solo byte, que en UTF-8 solo puede ser el principio de una letra de cuatro. Se lee como UTF-8 de dos maneras, por capas y con `Files.lines`:
+
+<Codigo ejemplo="dos-streams/archivo" archivo="Rota.java" region="rota" />
+
+<Salida ejemplo="dos-streams/archivo" paso="rota" />
+
+Las capas han puesto el rombo y han seguido. `Files.lines` se para. Y lo que lanza es una `UncheckedIOException`, que lleva dentro la verdadera. Los métodos de una tubería no declaran que puedan fallar al leer, porque para una lista no tendría sentido, así que el error viaja en una excepción que el compilador no te obliga a esperar.
+
+<Comparativa titulo="Lo que se puede esperar de cada stream">
+
+| | `InputStream`, `Reader` | `Stream` |
+|---|---|---|
+| Lo que sale | Bytes o letras | Objetos, o números en `IntStream` y sus parientes |
+| Quién escribe el bucle | Tú, con `read` | La operación terminal |
+| Cuándo se lee | En cada `read`, o antes si hay un búfer | Al llamar a la operación terminal |
+| Qué se pone encima | Otra capa, que envuelve a la de dentro | Otra operación, que apunta a la anterior |
+| Hay que cerrarlo | Por norma, sí | Solo si detrás hay un archivo o algo parecido |
+
+</Comparativa>
+
+## Repartir el recorrido entre varios hilos
+
+<Desarrolla tema="streams-paralelos" />
+
+Si la fuente se puede partir, cada parte la puede recorrer un hilo. Se pide con `parallel()`, en cualquier punto de la tubería, porque vale para toda <F id="09-2026-java-util-stream-package-javadoc" en="«Parallelism»" />, o creándola con `parallelStream()`.
+
+<Codigo ejemplo="dos-streams/paralelo" archivo="Quien.java" region="quien" />
+
+<Salida ejemplo="dos-streams/paralelo" paso="quien" />
+
+Han trabajado cuatro hilos. Uno es `main`, el que ha llamado a `forEach`, que también trabaja. Los otros son de un grupo que la máquina virtual tiene para todo el programa, el `ForkJoinPool` común, y lo comparten todas las tuberías. En este ordenador serían quince. Para que se siga mejor lo he limitado a tres, con una opción al arrancar, y así están hechos los ejemplos que vienen.
+
+La fuente se parte en dos, cada mitad en otras dos, y así hasta que los trozos son bastante pequeños. Luego cada hilo coge uno y lo recorre con el bucle de siempre. Cómo se reparten para que nadie se quede parado lo cuenta <C id="robo-de-trabajo" />.
+
+El orden en que han salido los números no es el de la fuente. Depende de cuál acabe antes, y de qué operación haya al final:
+
+<Codigo ejemplo="dos-streams/paralelo" archivo="Orden.java" region="orden" />
+
+<Salida ejemplo="dos-streams/paralelo" paso="orden" />
+
+`forEach` no promete ningún orden. `forEachOrdered` hace que se espere quien se adelanta. `toList` coloca cada resultado donde le toca, aunque se haya calculado antes que los de delante.
+
+Para que lo demás salga igual que con un solo hilo, la documentación pone condiciones a las funciones que se le dan a la tubería <F id="09-2026-java-util-stream-package-javadoc" en="«Non-interference», «Stateless behaviors» y «Side-effects»" />. La primera es no tocar la fuente mientras se recorre, y vale también sin hilos:
+
+<Codigo ejemplo="dos-streams/paralelo" archivo="Interfiere.java" region="interfiere" />
+
+<Salida ejemplo="dos-streams/paralelo" paso="interfiere" />
+
+Las tres notas han pasado. Al acabar, la lista ha visto que ya no era la misma que al empezar, y ha protestado entonces. Lo que se hubiera hecho por el camino, hecho está.
+
+La segunda es que lo que devuelve la función dependa solo de lo que recibe. Un `map` que numere las líneas con un contador de fuera da a cada una el número que toque en ese momento, y con varios hilos puede salir distinto en cada ejecución. La tercera, no contar con lo que la función haga aparte de devolver algo. No se sabe en qué orden pasará, ni en qué hilo, y ya se ha visto con `count` que puede no pasar.
+
+## Los elementos que se pierden
+
+<Desarrolla tema="efectos-en-paralelo" />
+
+<Predice id="cien-mil-en-paralelo" pregunta="Este trozo se repite ocho veces, y si salta un error se escribe cuál. ¿Qué sale?">
+  <Codigo ejemplo="dos-streams/perder" archivo="Pierde.java" region="pierde" />
+
+  <Opcion>Ocho veces 100000, y ningún `null`</Opcion>
+  <Opcion>Ocho veces el mismo número, menor que 100000</Opcion>
+  <Opcion correcta>Números distintos, y a veces un error</Opcion>
+  <Respuesta>
+  <Salida ejemplo="dos-streams/perder" paso="pierde" />
+
+  Ninguna de las ocho ha llegado a cien mil. Si lo ejecutas tú saldrán otros números, y puede que alguna vez salga bien.
+
+  </Respuesta>
+</Predice>
+
+Para añadir un elemento, `ArrayList` hace dos cosas. Están en su método `add`, y son estas instrucciones, las demás las he quitado:
+
+<Salida ejemplo="dos-streams/perder" paso="anadir" />
+
+`aastore` guarda el elemento en el array, en la casilla que dice `size`. `iadd` suma uno, y `putfield` guarda la suma en `size`. Supón que `size` vale 10 y que dos hilos lo leen a la vez. Los dos guardan su elemento en la casilla 10, donde solo queda el del que ha llegado después, y los dos escriben un 11. Se han añadido dos elementos y la lista ha crecido en uno.
+
+Los errores y los `null` salen de lo que pasa cuando el array se llena y hay que cambiarlo por otro mayor. Un hilo que tenga todavía el array viejo y lea el `size` nuevo escribe fuera, y eso es la excepción. Otro que escriba en el viejo cuando ya se ha copiado deja una casilla vacía en el nuevo.
+
+Esto es una <T id="carrera-de-datos" adelanto="dos hilos usan la misma casilla de memoria a la vez, alguno de los dos escribe, y nada dice quién va antes">carrera de datos</T>. En esta mesa puedes cruzar tú los pasos de dos hilos que suman uno al mismo número. Está escrita para C++, que es más severo y no le da ningún significado a un programa así. En Java el daño es el que has visto, elementos que faltan, casillas vacías y algún error.
+
+<Laboratorio id="lab09" escena="intercalar/sumar-sin-atomicos" />
+
+Se puede poner un cerrojo alrededor de la lista, con `Collections.synchronizedList`. Entonces no falta ninguno, y los hilos se pasan el rato esperándose unos a otros, que es lo que se quería evitar <F id="09-2026-java-util-stream-package-javadoc" en="«Side-effects»" />.
+
+`collect` lo hace de otra manera. Recibe tres funciones. La primera crea una lista vacía, la segunda le añade un elemento y la tercera junta dos listas:
+
+<Codigo ejemplo="dos-streams/perder" archivo="Junta.java" region="junta" />
+
+<Salida ejemplo="dos-streams/perder" paso="junta" />
+
+Cada trozo de la fuente tiene su propia lista y nadie más la toca. Cuando dos trozos vecinos acaban, se juntan la de la izquierda y la de la derecha, siempre en ese orden, y por eso el resultado sale como si lo hubiera hecho un solo hilo aunque cada uno haya ido a su paso. No hay que escribirlo cada vez, porque `collect(Collectors.toList())` ya lleva puestas las tres.
+
+La primera función sirve también para saber en cuántos trozos se parte un millón de números:
+
+<Codigo ejemplo="dos-streams/perder" archivo="Listas.java" region="listas" />
+
+<Salida ejemplo="dos-streams/perder" paso="listas" />
+
+Hay cuatro hilos y dieciséis trozos. <Epi c="observacion">OpenJDK 21 calcula el tamaño que quiere dividiendo el total entre cuatro veces los hilos del grupo</Epi>, que aquí son tres. Un millón entre doce son 83 333. Va partiendo por la mitad, y para cuando los trozos no pasan de ahí, que es en 62 500. Son dieciséis. Que haya más trozos que hilos tiene un motivo, que se verá con las partículas.
+
+## Sumar por trozos
+
+<Desarrolla tema="reduccion-y-asociatividad" />
+
+Para sumar no hacen falta listas. `reduce` recibe un valor para empezar y una función que junta dos valores en uno. Repartida entre hilos, cada trozo se reduce por su cuenta y luego se juntan los resultados con la misma función. Eso solo da lo mismo si no importa cómo se agrupen las cuentas, es decir, si `(a + b) + c` vale igual que `a + (b + c)`. A una operación así se la llama asociativa, y la documentación la exige <F id="09-2026-java-util-stream-package-javadoc" en="«Associativity»" />. La resta no lo es:
+
+<Codigo ejemplo="dos-streams/reducir" archivo="Resta.java" region="resta" />
+
+<Salida ejemplo="dos-streams/reducir" paso="resta" />
+
+Seguida, la cuenta es 0 − 1 − 2 − … − 8, que da −36. Repartida en ocho trozos de un número, cada uno hace 0 − n y se queda en −1, −2, hasta −8. Al juntar los dos primeros sale −1 − (−2), que es 1. De las otras tres parejas también sale 1, y 1 − 1 es 0.
+
+<Predice id="empezar-en-cien" pregunta="Sumar sí es asociativo. Los números del 1 al 8 suman 36, y aquí se empieza en 100. La primera línea imprime 136. ¿Y la segunda?">
+  <Codigo ejemplo="dos-streams/reducir" archivo="Principio.java" region="principio" />
+
+  <Opcion>136 también</Opcion>
+  <Opcion>236</Opcion>
+  <Opcion correcta>836</Opcion>
+  <Respuesta>
+  <Salida ejemplo="dos-streams/reducir" paso="principio" />
+
+  Son ocho trozos y cada uno empieza en 100. El valor de partida tiene que ser uno que no cambie nada al juntarlo, como el 0 en la suma o el 1 en el producto. Si hay que sumar cien, se suman al final, a lo que devuelva `reduce`.
+
+  </Respuesta>
+</Predice>
+
+Con `double`, sumar tampoco es asociativo, porque cada suma se redondea. De eso trata <C id="error-numerico" />. Se ve con cuatro números que suman exactamente 2:
+
+<Codigo ejemplo="dos-streams/reducir" archivo="Cuatro.java" region="cuatro" />
+
+<Salida ejemplo="dos-streams/reducir" paso="cuatro" />
+
+Los `double` que hay cerca de 10¹⁶ van de dos en dos, y al sumarle 1 el resultado se redondea y se queda en 10¹⁶. En la cuenta seguida se pierde así el primer 1. En la repartida se pierden los dos, porque cada uno está en un trozo con uno de los números grandes.
+
+Con un millón de números al azar la diferencia está en las últimas cifras. El programa los suma cuatro veces, y lo he ejecutado con dos tamaños del grupo de hilos:
+
+<Codigo ejemplo="dos-streams/reducir" archivo="Dobles.java" region="dobles" />
+
+<Salida ejemplo="dos-streams/reducir" paso="dobles" />
+
+La suma repartida da dos veces lo mismo, hasta la última cifra. Esto no es la lista de antes. Aquí nadie pisa a nadie, los trozos se cortan siempre por los mismos sitios y se juntan en el mismo orden. Lo que cambia con el número de hilos es cuántos trozos hay, y con quince son 64. O sea que en tu ordenador puede salir siempre un resultado y en el servidor siempre otro, sin que haya ningún error en el programa.
+
+`sum` ha dado lo mismo en los dos casos. Por dentro usa esto:
+
+<Salida ejemplo="dos-streams/reducir" paso="compensa" />
+
+Es una <T id="suma-compensada">suma compensada</T>, que lleva aparte lo que se pierde al redondear y lo devuelve al final. Aquí ha bastado para que el reparto no se note. No siempre basta. En los cuatro números de antes, la tercera línea era de `sum`, y ponía 1 donde tocaba un 2.
+
+## La energía de una nube de partículas
+
+<Desarrolla tema="energia-de-las-particulas" />
+
+Vuelve la caja de partículas del libro. Cada una se mueve y pesa, así que tiene energía por la velocidad y por la altura. La masa y la gravedad valen 1. Un `record` es una clase que se declara con sus campos y no los deja cambiar:
+
+<Codigo ejemplo="dos-streams/energia" archivo="Energia.java" region="particula" />
+
+<Codigo ejemplo="dos-streams/energia" archivo="Energia.java" region="maneras" />
+
+El programa las suma de las tres maneras y apunta la memoria que pide cada una. Al final vuelve a sumar, sin redondear nada, para saber cuál acierta:
+
+<Salida ejemplo="dos-streams/energia" paso="energia" />
+
+El bucle es el que se desvía, en las dos o tres últimas cifras. Las otras dos usan `sum`, y han acertado las dos.
+
+La tubería pide 288 bytes y la repartida, algo más de 4000. En ninguna de las dos depende de cuántas partículas haya. Ahí están las tareas, una por cada trozo y por cada vez que se parte, con lo que lleva cada una. Detrás de esa memoria hay un trabajo que en la tabla no se ve, el de avisar a los hilos y esperar al último, y se paga lo mismo por mil partículas que por un millón. Con 1024 partículas, a cada trozo le tocan 64, que es muy poca suma para tanto preparativo.
+
+A partir de cuántas compensa depende de la máquina y de la cuenta. Eck lo midió con una suma parecida. En un ordenador viejo de cuatro procesadores ganaba el bucle con 100 000 elementos, y la repartida, por mucho, con 1 000 000. En otro, la repartida ganaba ya con 10 000. La tubería sin repartir fue siempre más lenta que el bucle <F id="09-2022-eck-introduction-to-programming-using-java-9th-edition" en="§10.6.4, p. 556" />. Si dudas, mide las dos maneras con tus datos.
+
+Falta la energía de los empujes. En el modelo del libro, dos partículas se empujan cuando están a menos de 1, y eso hay que mirarlo pareja por pareja:
+
+<Codigo ejemplo="dos-streams/energia" archivo="Parejas.java" region="empujes" />
+
+<Salida ejemplo="dos-streams/energia" paso="parejas" />
+
+Son otra vez 1024 partículas y dieciséis trozos de 64. Pero ahora cada partícula se compara con todas las que van detrás, y al primer trozo le tocan 63 456 parejas y al último, 2016. Aquí se ve para qué quería Java más trozos que hilos. Con cuatro, uno por hilo, el primero tendría el 44 % de las parejas, y los otros tres hilos acabarían antes y lo esperarían. Con dieciséis, el mayor tiene el 12 %, y quien acaba el suyo coge otro.
+
+También se ve que contar elementos no basta para decidir. La primera suma, con 1024 partículas, estaba muy por debajo de los números de Eck. En esta son las mismas partículas y las mismas tareas, pero cada trozo tiene miles de distancias que calcular.
+
+Queda sin explicar por qué la tubería de Eck perdía contra el bucle con la misma cuenta. El bucle llama a `energia()` y suma. La tubería, para cada partícula, pasa por el `accept` de `map`, por la función que lleva dentro, por `energia()` y por el `accept` de la suma. Son las llamadas que se leían de abajo arriba. Lo raro es que esas llamadas pueden estar en el programa y no ejecutarse. La máquina virtual empieza leyendo las instrucciones una a una, va contando las que más se repiten, y al cabo de unos miles de vueltas compila ese trozo y mete unas llamadas dentro de otras. La tubería que corre a los diez segundos ya no es la que corría en el primero. Quién lo decide, y qué hace cuando se equivoca, está en <C id="compilacion-jit" />.
+
+## Ejercicios
+
+<Ejercicio id="traza-con-sorted" titulo="Quién pasa por cada punto" tipo="lapiz">
+
+Escribe en un papel lo que imprime este programa, sin ejecutarlo:
+
+<Codigo ejemplo="dos-streams/ejercicios" archivo="Traza.java" region="traza" />
+
+1. ¿Qué sale antes del primer `c:`?
+2. ¿Aparece `c:re`?
+3. Cambia de sitio `limit(2)` y ponlo justo detrás de `Stream.of`. ¿Qué cambia?
+
+<Pista>
+
+`sorted` parte el recorrido en dos bucles. En el primero mandan las operaciones de delante, y en el segundo, las de detrás.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="dos-streams/ejercicios" paso="traza" />
+
+Antes del primer `c:` han pasado las cuatro notas por `a:`, y por `b:` las tres que tienen dos letras. Cada una llega hasta `sorted` antes de que entre la siguiente, y por eso las `a:` y las `b:` van mezcladas.
+
+`c:re` no aparece. `limit` ya ha dejado pasar dos, el segundo bucle pregunta, y se para. Delante de `sorted` no ha podido parar nada, porque ese bucle ya había acabado.
+
+Con `limit(2)` al principio solo entran `sol` y `re`. Se imprime `a:sol`, `a:re`, `b:re`, `c:re` y `[re]`. Ya no salen las dos primeras por orden alfabético, y sí las que había al principio.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="arregla-el-foreach" titulo="Cuenta sin perder ninguna" tipo="codigo">
+
+Este método cuenta cuántas palabras hay de cada largo. Con 90 000 palabras, un tercio de cada largo, no salen 30 000 de ninguno:
+
+<Codigo ejemplo="dos-streams/ejercicios" archivo="Letras.java" region="mala" />
+
+1. ¿Dónde se pierden?
+2. ¿Bastaría con cambiar el `HashMap` por un `Collections.synchronizedMap(new HashMap<>())`?
+3. Escríbelo con `collect` y sus tres funciones.
+
+<Pista>
+
+Lo que en la lista era «escribe en la casilla y suma uno al tamaño», aquí es «lee la cuenta y guarda la cuenta más uno». ¿Cuántas llamadas al mapa son?
+
+</Pista>
+
+<Solucion>
+
+Se pierden entre `getOrDefault` y `put`. Dos hilos leen la misma cuenta, los dos le suman uno y los dos guardan el mismo número. Además, un `HashMap` que crece mientras otro hilo escribe en él se puede estropear igual que la lista.
+
+No bastaría. Cada llamada por separado iría con su cerrojo, pero entre las dos se puede colar otro hilo. El mapa no se estropearía y las cuentas seguirían saliendo mal. `merge`, que hace las dos cosas en una llamada, sí valdría con ese mapa, con los hilos esperándose.
+
+Con `collect`, cada trozo tiene su mapa:
+
+<Codigo ejemplo="dos-streams/ejercicios" archivo="Letras.java" region="buena" />
+
+<Salida ejemplo="dos-streams/ejercicios" paso="letras" />
+
+La primera línea es la del método malo. La tercera función tiene que sumar las cuentas de los dos mapas. Con `putAll`, la del segundo taparía la del primero.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="capa-de-mas" titulo="Un archivo comprimido" tipo="codigo">
+
+`notas.gz` es un archivo de texto comprimido, con una nota en cada línea. `GZIPInputStream` recibe un `InputStream` con datos comprimidos y da los bytes sin comprimir.
+
+1. Monta las capas para leerlo por líneas, y luego usa una tubería para contar las notas de dos letras.
+2. ¿Qué objeto tiene el descriptor? ¿Cuál cierras tú?
+3. ¿Qué pasa si pones `GZIPInputStream` alrededor de `InputStreamReader`?
+4. ¿Podrías usar `Files.lines`?
+
+<Pista>
+
+Mira de qué clase es lo que recibe cada una y de qué clase es ella.
+
+</Pista>
+
+<Solucion>
+
+La nueva va pegada al archivo, con las de bytes:
+
+<Codigo ejemplo="dos-streams/ejercicios" archivo="Comprimido.java" region="comprimido" />
+
+<Salida ejemplo="dos-streams/ejercicios" paso="comprimido" />
+
+El descriptor lo tiene `FileInputStream`, que sigue siendo el único que habla con el sistema. Se cierra el de fuera, y del resto se encarga cada uno con el suyo. Aquí lo hace el `try`.
+
+Al revés no compila. `GZIPInputStream` pide un `InputStream`, y un `InputStreamReader` es un `Reader`. Tampoco tendría sentido, porque los datos comprimidos no son letras en ninguna codificación.
+
+`Files.lines` no sirve, porque abre el archivo él mismo y no deja poner nada en medio. Con las capas hay que escribir más, y a cambio se puede poner lo que haga falta entre el disco y las letras.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="media-de-medias" titulo="La media de las medias" tipo="lapiz">
+
+Alguien quiere la media de unos números y escribe esto:
+
+<Codigo ejemplo="dos-streams/ejercicios" archivo="Media.java" region="mala" />
+
+1. Haz las dos cuentas a mano. ¿Cuál acierta con 1, 2, 3 y 4?
+2. Repítelo con 1, 2 y 3. Tres números se parten en uno y dos.
+3. ¿Qué dos cosas tendría que llevar cada trozo para que saliera bien siempre?
+
+<Pista>
+
+Al juntar la media de un número con la de dos, las dos pesan lo mismo.
+
+</Pista>
+
+<Solucion>
+
+Las cuatro primeras líneas son estas cuentas, primero con cuatro números y luego con tres. La quinta es la que sale bien:
+
+<Salida ejemplo="dos-streams/ejercicios" paso="media" />
+
+Seguida, la de cuatro es ((1 + 2) ÷ 2 + 3) ÷ 2 = 2,25, y con el 4, 3,125. Por trozos es la media de 1,5 y 3,5, que da 2,5, y es la buena. Ha acertado porque los dos trozos tenían los mismos números. Con tres, seguida da 2,25, y por trozos, la media de 1 y 2,5, que es 1,75. La buena es 2 y no ha salido de ninguna manera.
+
+Hacer la media de dos no es asociativo. Cada trozo tiene que llevar la suma y cuántos ha sumado, que sí se pueden juntar en cualquier orden, y la división se hace al final:
+
+<Codigo ejemplo="dos-streams/ejercicios" archivo="Media.java" region="buena" />
+
+`DoubleStream` tiene un `average()` que ya lo hace.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="repartir-o-no" titulo="¿Se reparte?" tipo="diseno">
+
+Di en cada caso si pondrías `parallel()`, y qué medirías antes de decidir.
+
+1. Sumar el largo de los 200 nombres de una lista.
+2. Comprobar cien mil contraseñas, con un cálculo que tarda un milisegundo en cada una. Están en un `ArrayList`.
+3. Lo mismo, y están en un `LinkedList`.
+4. Descargar 50 páginas de Internet, con un `map` que espera la respuesta de cada una.
+5. Leer un archivo de un millón de líneas con `texto.lines()` y escribirlas en otro, en el mismo orden.
+
+<Pista>
+
+Mira tres cosas. Cuánto trabajo hay por elemento, cómo se parte la fuente y si los hilos van a calcular o a esperar.
+
+</Pista>
+
+<Solucion>
+
+En el primero, no. Doscientas sumas acaban antes de que el grupo de hilos se entere.
+
+En el segundo, sí. Son cien segundos de cálculo, el array se parte solo y cada contraseña es independiente. Mediría cuánto baja con dos, cuatro y ocho hilos, porque los hilos que comparten núcleo no valen por dos.
+
+En el tercero también, y casi igual. Partir la lista enlazada obliga a recorrerla, pero pasar por mil elementos no es nada al lado de mil milisegundos de cálculo. Con un trabajo pequeño por elemento la respuesta sería otra.
+
+En el cuarto, no con esto. Los hilos no calculan, esperan, y son pocos y los comparte todo el programa. Mientras están parados, cualquier otra tubería repartida se queda sin ellos. Para esperar están los hilos virtuales de <C id="asincronia" />.
+
+En el quinto, seguramente no. Leer va de una línea en una línea, escribir en orden obliga a esperarse, y en medio no hay ningún cálculo. Si hubiera uno caro por línea, valdría la pena probarlo.
+
+</Solucion>
+
+</Ejercicio>

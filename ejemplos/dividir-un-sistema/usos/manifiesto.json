@@ -1,0 +1,20 @@
+{
+  "id": "dividir-un-sistema/usos",
+  "titulo": "Los niveles que salen de quién necesita a quién",
+  "archivos": ["niveles.py", "con-ciclo.txt", "partido.txt"],
+  "pasos": [
+    {
+      "id": "con-ciclo",
+      "titulo": "Buscar los niveles con el registro entero",
+      "orden": "python3 niveles.py con-ciclo.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "Hay un ciclo" } }
+    },
+    {
+      "id": "partido",
+      "titulo": "Lo mismo con el registro partido en dos",
+      "orden": "python3 niveles.py partido.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "nivel 3" } }
+    }
+  ],
+  "determinista": true
+}

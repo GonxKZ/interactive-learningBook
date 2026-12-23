@@ -1,0 +1,29 @@
+{
+  "id": "dividir-un-sistema/banderas",
+  "huella": "89a0317a9fa8d437d23517a0cf26e602bb7d76d112c35b020139daec1de7f26a",
+  "huellas": {
+    "manifiesto": "91dae15b81b960dad8b51212fb3041ae51cd0765381f2bdba1b31227452ef194",
+    "archivos": [
+      {
+        "nombre": "banderas.py",
+        "huella": "f7d6b1d13d602c9a3fbf1b7c6bd44beee6ca344edc6e07f04273fa7bb2767606"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:41:30.575Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 banderas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con cuatro banderas: 16\n  ninguna\n  cargando                              pulsar\n  cancelado                             pulsar, cancelar\n  listo                                 pulsar, llega\n  error                                 pulsar, falla\n  cargando, cancelado                   pulsar, cancelar, pulsar\n  listo, cancelado                      pulsar, cancelar, llega\n  error, cancelado                      pulsar, cancelar, falla\n  cargando, listo                       pulsar, llega, pulsar\n  cargando, error                       pulsar, falla, pulsar\n  cargando, listo, cancelado            pulsar, cancelar, llega, pulsar\n  cargando, error, cancelado            pulsar, cancelar, falla, pulsar\n  error, listo                          pulsar, llega, pulsar, falla\n  error, listo, cancelado               pulsar, cancelar, pulsar, llega, falla\n  cargando, error, listo                pulsar, llega, pulsar, falla, pulsar\n  cargando, error, listo, cancelado     pulsar, cancelar, pulsar, llega, falla, pulsar\ncon un estado: 4\n  quieto\n  cargando                              pulsar\n  listo                                 pulsar, llega\n  error                                 pulsar, falla\n",
+      "errores": ""
+    }
+  ]
+}

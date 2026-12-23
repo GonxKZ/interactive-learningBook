@@ -1,0 +1,45 @@
+{
+  "id": "dividir-un-sistema/usos",
+  "huella": "fc08fa8100fd5aca234d710757d17808200a610d1e424e2bb0c182681fabee7e",
+  "huellas": {
+    "manifiesto": "8e805093027750f911f0492dc9259a0c00345bf4b3ffb05f4d795bb937d2482d",
+    "archivos": [
+      {
+        "nombre": "niveles.py",
+        "huella": "a9b7185be0b3c6376e70468f5312cfa3e86707302f14c7311ffe1a75d1c12f70"
+      },
+      {
+        "nombre": "con-ciclo.txt",
+        "huella": "c424ef572c17ea568a621d016d6deb0fe2e7725509da15e6011a5b652cf055ec"
+      },
+      {
+        "nombre": "partido.txt",
+        "huella": "723ddd4388863f647e709508551811c1e9a17a2736b223a09e1633171b68adce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:44:28.859Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "con-ciclo",
+      "orden": "python3 niveles.py con-ciclo.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "No hay niveles. Hay un ciclo:\n  archivos usa registro usa archivos\n",
+      "errores": ""
+    },
+    {
+      "id": "partido",
+      "orden": "python3 niveles.py partido.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 0  memoria\nnivel 1  disco, apuntes\nnivel 2  red, archivos\nnivel 3  programa, volcado\n\nprograma           5  apuntes, archivos, disco, memoria, red\nvolcado            4  apuntes, archivos, disco, memoria\nred                2  apuntes, memoria\narchivos           3  apuntes, disco, memoria\ndisco              1  memoria\napuntes            1  memoria\nmemoria            0  \n",
+      "errores": ""
+    }
+  ]
+}

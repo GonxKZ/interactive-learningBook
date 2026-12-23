@@ -65,7 +65,7 @@ export const DE: Readonly<Record<Lenguaje, Datos>> = {
     tipos: { entero: 'int', decimal: 'double', texto: 'string', persona: 'Persona' },
     mirada: 'todo',
     reparto: 'los-de-clase',
-    enSuLugar: 'una clase',
+    enSuLugar: 'clase',
     rastro: 'en-la-pila',
     aduana: 'no-pasa',
   },

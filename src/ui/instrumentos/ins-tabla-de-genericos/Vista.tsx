@@ -116,6 +116,7 @@ function Pilas({ estado, lenguaje, pieza }: DeUnLenguaje) {
   const { rastro, aduana } = DE[lenguaje];
   const dentro = haLlegadoA(estado, 'colado') && aduana !== 'no-pasa';
   const alUsarlo = haLlegadoA(estado, 'usado') ? AL_USARLO[lenguaje] : undefined;
+  const ficha = alUsarlo === 'TypeError' ? 'error' : alUsarlo;
   return (
     <span className="tipos__parada" data-parada="pilas" {...pieza(`${lenguaje}/pilas`)}>
       {PUESTOS.map((puesto) => (
@@ -123,7 +124,7 @@ function Pilas({ estado, lenguaje, pieza }: DeUnLenguaje) {
           <Datos>
             {puesto === 0 && dentro && (
               <b className="tipos__intruso" {...pieza(`${lenguaje}/intruso`)}>
-                {alUsarlo ?? 'nueve'}
+                {ficha ?? 'nueve'}
               </b>
             )}
           </Datos>

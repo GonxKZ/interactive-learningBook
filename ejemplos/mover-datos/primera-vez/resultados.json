@@ -1,0 +1,36 @@
+{
+  "id": "mover-datos/primera-vez",
+  "huella": "d98df35d3215062a6cb263ec6c1945acab09648c24570fc759cbaef2fe5f9dab",
+  "huellas": {
+    "manifiesto": "3da3577059e66e38a7b056b901029bf6f8f9f14fc86ccb9a00277ef1c223f90f",
+    "archivos": [
+      {
+        "nombre": "primera-vez.c",
+        "huella": "3a44cc29c2aedf4148929dbd40c415fccbcf5c9e266d2dcba6a334ccf7345cd7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:49:28.817Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.89
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 primera-vez.c -o primera-vez && ./primera-vez",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copia 1:   986 ms,  131074 fallos de página\ncopia 2:   104 ms,       0 fallos de página\ncopia 3:    94 ms,       0 fallos de página\n",
+      "errores": ""
+    }
+  ]
+}

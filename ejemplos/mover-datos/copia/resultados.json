@@ -1,0 +1,44 @@
+{
+  "id": "mover-datos/copia",
+  "huella": "02afb16ca56b199d0b0dc98a80212aae2064d7e581227f8b5c8899a667ab1821",
+  "huellas": {
+    "manifiesto": "548442d6081eb35cb6307e645147c13fac39676d667e22c8a1f9e3c419f3f3bb",
+    "archivos": [
+      {
+        "nombre": "copia.c",
+        "huella": "0573167267cdee7b1781680b69db8f94ad2450048ffb4c50a194f953fac848ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:49:20.852Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.96
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -march=native copia.c -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer                       10.1 ms   13.3 GB/s\ncopiar                     23.1 ms    5.8 GB/s\ncopiar sin caché          12.3 ms   10.9 GB/s\nmemcpy                     21.5 ms    6.2 GB/s\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-umbral",
+      "orden": "GLIBC_TUNABLES=glibc.cpu.x86_non_temporal_threshold=0xfffffffffffffff ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer                       10.5 ms   12.7 GB/s\ncopiar                     23.4 ms    5.7 GB/s\ncopiar sin caché          12.7 ms   10.6 GB/s\nmemcpy                     12.6 ms   10.7 GB/s\n",
+      "errores": ""
+    }
+  ]
+}

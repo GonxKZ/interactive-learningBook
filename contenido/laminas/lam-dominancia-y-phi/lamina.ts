@@ -22,6 +22,7 @@ const lamina: Lamina = {
       verbo: 'precede',
       directa: 'puede seguir en',
       inversa: 'se alcanza desde',
+      detras: { directa: 'adonde se puede seguir', inversa: 'desde donde se llega aquí' },
       ingles: 'control-flow edge',
       queSignifica: 'Una flecha del grafo. El terminador del primer bloque nombra al segundo.',
     },
@@ -30,6 +31,7 @@ const lamina: Lamina = {
       verbo: 'controla',
       directa: 'es el dominador inmediato de',
       inversa: 'tiene como dominador inmediato a',
+      detras: { directa: 'que esto domina', inversa: 'que domina esto' },
       ingles: 'immediate dominator',
       queSignifica:
         'Para llegar al segundo hay que haber pasado por el primero, y no hay ningún otro obligatorio más cerca.',
@@ -39,6 +41,7 @@ const lamina: Lamina = {
       verbo: 'apunta',
       directa: 'tiene en su frontera a',
       inversa: 'está en la frontera de',
+      detras: { directa: 'que está en su frontera', inversa: 'que tiene esto en su frontera' },
       ingles: 'dominance frontier',
       queSignifica: 'El primero domina a un predecesor del segundo, y al segundo no.',
     },

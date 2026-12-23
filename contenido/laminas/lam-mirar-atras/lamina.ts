@@ -19,6 +19,7 @@ const lamina: Lamina = {
       verbo: 'alimenta',
       directa: 'le dice cuánto lleva a',
       inversa: 'lee cuánto lleva',
+      detras: { directa: 'que lee su ficha', inversa: 'cuya ficha lee' },
       queSignifica: 'El de detrás lee la ficha del de delante, sin que este se entere.',
     },
   ],

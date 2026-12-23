@@ -142,12 +142,8 @@ test('la respuesta y si salió se recuerdan al volver a la página, y se pueden 
 test('lo último que se escribe no se pierde aunque se recargue o se cambie de página enseguida', async ({
   page,
 }) => {
-  // Con el almacén de verdad: IndexedDB tarda, y es ahí donde se perdía.
-  const conAlmacen = `${muestra}<script type="module">
-    import { almacenDeProgreso } from '#infra/navegador/progreso.ts';
-    import { conectarProgreso } from '#ui/armazon/progreso.ts';
-    conectarProgreso(almacenDeProgreso);
-  </script>`;
+  // Con la conexión del sitio: IndexedDB tarda, y es ahí donde se perdía.
+  const conAlmacen = `${muestra}<script type="module">import '#ui/composicion/progreso.ts';</script>`;
   const caja = page.locator('#ejercicio-dos-contadores textarea');
   await abrirConModulos(page, conAlmacen);
   await caja.fill('');

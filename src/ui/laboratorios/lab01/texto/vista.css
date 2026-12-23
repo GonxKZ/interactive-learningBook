@@ -69,7 +69,6 @@
     --alto-del-programa: clamp(1.5rem, round(down, var(--alto-de-dibujo, 28rem) - 21rem, 1.5rem), 4.5rem);
 
     grid-template-rows: max-content max-content minmax(4.125rem, 1fr) max-content max-content max-content;
-    row-gap: 4px;
   }
 
   .texto :where(b, i) {
@@ -609,15 +608,13 @@
   }
 
   /* Si hay poco alto, todo se aprieta: el programa, con lo que sobre, y las medidas, en un renglón. */
-  @container sitio (12rem <= inline-size < 27rem) and (block-size < 22rem) {
+  @container sitio (12rem <= inline-size < 27rem) and (block-size < 22.5rem) {
     .texto:is([data-lee], :has(> .texto__sitio-de-la-lupa)) {
       --alto-del-programa: max(
         1.5rem,
         round(down, min(var(--alto-de-dibujo) * 0.25, var(--alto-de-dibujo) - 13.5rem), 1.5rem)
       );
       --alto-del-lector: 4.125rem;
-
-      row-gap: 5px;
 
       & .texto__letras {
         padding-block-start: 5px;

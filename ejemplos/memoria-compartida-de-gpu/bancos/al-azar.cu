@@ -45,40 +45,57 @@ int pasadas(const std::vector<int> &sitio, int ancho, int carriles) {
     return total;
 }
 
+long long *ciclos;
+float *y;
+int *sitio;
+
+template <class V>
+double medir(const std::vector<int> &pide) {
+    long long suyos;
+    cudaMemcpy(sitio, pide.data(), 32 * sizeof(int), cudaMemcpyHostToDevice);
+    for (int vez = 0; vez < 2; ++vez) leer<V><<<1, HILOS>>>(ciclos, y, sitio);
+    cudaMemcpy(&suyos, ciclos, sizeof suyos, cudaMemcpyDeviceToHost);
+    return double(suyos) / VECES / 4 / (HILOS / 32);
+}
+
 template <class V>
 void contrastar() {
     constexpr int ANCHO = sizeof(V) / 4;
-    long long *ciclos, suyos;
-    float *y;
-    int *sitio;
-    cudaMalloc(&ciclos, sizeof *ciclos);
-    cudaMalloc(&y, HILOS * sizeof *y);
-    cudaMalloc(&sitio, 32 * sizeof *sitio);
     std::mt19937 azar(7);
     int fallan[4] = {};
     const int grupos[] = {32, 16, 8, 4};
     for (int i = 0; i < PATRONES; ++i) {
-        std::vector<int> distintos(1 << azar() % 6), pide(32);
-        const int separados = 1 << azar() % 5;
-        for (int &d : distintos) d = azar() % (512 / ANCHO / separados) * separados;
-        for (int &p : pide) p = distintos[azar() % distintos.size()];
-        cudaMemcpy(sitio, pide.data(), 32 * sizeof(int), cudaMemcpyHostToDevice);
-        for (int vez = 0; vez < 2; ++vez) leer<V><<<1, HILOS>>>(ciclos, y, sitio);
-        cudaMemcpy(&suyos, ciclos, sizeof suyos, cudaMemcpyDeviceToHost);
-        const double medidos = double(suyos) / VECES / 4 / (HILOS / 32);
-        for (int g = 0; g < 4; ++g) {  // por debajo de cinco ciclos manda otra cosa, y ahi no cuenta
-            const int dice = pasadas(pide, ANCHO, grupos[g]);
-            fallan[g] += std::abs(std::max(medidos, 5.0) - std::max(dice, 5)) > 0.5;
-        }
+        const int separados = 1 << azar() % (ANCHO == 2 ? 4 : 3);
+        std::vector<int> pide(512 / ANCHO / separados);
+        for (int j = 0; j < int(pide.size()); ++j) pide[j] = j * separados;
+        if (i % 3 > 0) std::shuffle(pide.begin(), pide.end(), azar);
+        pide.resize(32);  // 32 direcciones, todas distintas
+        const double medidos = medir<V>(pide);
+        for (int g = 0; g < 4; ++g) fallan[g] += std::abs(medidos - std::max(pasadas(pide, ANCHO, grupos[g]), 2)) > 0.5;
     }
     std::printf("%2zu bytes", sizeof(V));
     for (int f : fallan) std::printf("%12d", f);
     std::printf("\n");
 }
 
+// Dos direcciones que chocan, repartidas de varias maneras entre los 32 carriles.
+void repetir(const char *nombre, int seguidos) {
+    std::vector<int> pide(32);
+    for (int c = 0; c < 32; ++c) pide[c] = c / seguidos % 2 * 8;
+    std::printf("%-24s %7d %9.1f\n", nombre, pasadas(pide, 4, 8), medir<float4>(pide));
+}
+
 int main() {
+    cudaMalloc(&ciclos, sizeof *ciclos);
+    cudaMalloc(&y, HILOS * sizeof *y);
+    cudaMalloc(&sitio, 32 * sizeof *sitio);
     std::printf("Patrones de %d en los que la cuenta se aparta mas de medio ciclo\n", PATRONES);
     std::printf("carriles         32          16           8           4\n");
     contrastar<float2>();
     contrastar<float4>();
+    std::printf("\nDos float4 que chocan    pasadas    ciclos\n");
+    repetir("uno si y otro no", 1);
+    repetir("de dos en dos", 2);
+    repetir("de tres en tres", 3);
+    repetir("de cuatro en cuatro", 4);
 }

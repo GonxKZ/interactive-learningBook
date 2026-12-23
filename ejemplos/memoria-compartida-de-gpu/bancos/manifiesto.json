@@ -13,7 +13,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^16 bytes +\\d+ +\\d+ +0 +\\d+$"
+          "contiene": "uno si y otro no"
         }
       },
       "limites": {

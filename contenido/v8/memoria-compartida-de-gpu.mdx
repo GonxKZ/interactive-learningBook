@@ -35,9 +35,13 @@ La memoria compartida gana cuando se consultan sitios desordenados, cuando un hi
 
 La <Define id="memoria-compartida-de-bloque">memoria compartida</Define> es una parte de la memoria de cada <T id="sm">SM</T> que maneja el programa. Se declara con `__shared__`, la ven todos los hilos del <T id="bloque-de-hilos">bloque</T> y deja de existir cuando el bloque acaba <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.2" />. En el código parece un array normal, pero hay uno por bloque y no uno por hilo.
 
-Está en el mismo sitio que la L1. En Ada son 128 KB para las dos <F id="17-2026-nvidia-ada-tuning-guide-13-5" en="§1.4.2.2" />, y un número que esté en una está igual de cerca que en la otra. Lo que cambia es quién decide. En la L1 entra lo que se va pidiendo y sale cuando hace falta el sitio, mientras que en la compartida no entra ni sale nada si no lo escribe el kernel, así que lo que has dejado ahí sigue estando.
+Está en el mismo sitio que la L1. En Ada son 128 KB para las dos <F id="17-2026-nvidia-ada-tuning-guide-13-5" en="§1.4.2.2" />. Lo que las distingue es quién decide. En la L1 entra lo que se va pidiendo y sale cuando hace falta el sitio, mientras que en la compartida no entra ni sale nada si no lo escribe el kernel, así que lo que has dejado ahí sigue estando.
 
-También cambia cómo se pide. Este kernel traduce números con una tabla, y las casillas que consulta no siguen ningún orden:
+Eso también ahorra tiempo. La L1 tiene que averiguar si guarda el dato que le piden, y en la compartida la dirección ya dice dónde está. Aquí cada lectura necesita el resultado de la anterior, y la tabla cabe de sobra en los dos sitios:
+
+<Salida ejemplo="memoria-compartida-de-gpu/tabla" paso="cerca" />
+
+Un kernel corriente no espera a cada lectura, porque mientras tanto trabajan otros warps, y entonces pesa más cómo se pide. Este traduce números con una tabla, y las casillas que consulta no siguen ningún orden:
 
 <Codigo ejemplo="memoria-compartida-de-gpu/tabla" archivo="kernels.cu" region="kernel" />
 
@@ -45,7 +49,7 @@ Se ha probado con la tabla en la memoria global, donde acaba en la L1 a las prim
 
 <Salida ejemplo="memoria-compartida-de-gpu/tabla" paso="medir" />
 
-Con 1 KiB van igual. Con 4 KiB la copia tarda poco más de la mitad, y con 32 KiB, bastante menos, aunque la tabla entera cabe en la L1. La explicación está en que la L1 trabaja con líneas de 128 bytes. Una tabla de 1 KiB son ocho líneas, mientras que en una de 32 KiB los 32 hilos de un warp piden unas treinta líneas distintas con la misma instrucción. En la memoria compartida no hay líneas, y la guía de buenas prácticas dice que leerla en desorden no cuesta nada, salvo por lo que veremos con los bancos <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.2.3" />.
+Con 1 KiB van igual. Con 4 KiB la copia tarda poco más de la mitad, y con 32 KiB, bastante menos, aunque la tabla entera cabe en la L1. La explicación está en que la L1 trabaja con líneas de 128 bytes. Una tabla de 1 KiB son ocho líneas, mientras que en una de 32 KiB los 32 hilos de un warp piden unas treinta líneas distintas con la misma instrucción. En la memoria compartida no hay líneas, y la guía de buenas prácticas dice que leerla en desorden no cuesta nada, salvo por lo que veremos con los bancos <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.2.3.1" />.
 
 ## La L1 encoge cuando se pide memoria compartida
 
@@ -101,7 +105,7 @@ Cada hilo escribe antes de leer, pero lee lo de otro, y los ocho <T id="warp">wa
 
 La columna del centro explica por qué estos fallos cuestan tanto de ver. Casi todos los números malos son buenos, solo que de otro bloque. Cuando un bloque termina, el siguiente ocupa su sitio en la memoria compartida y se encuentra lo que había, porque nadie la pone a cero. El resultado son enteros normales, del mismo tamaño que los correctos, y el programa no da ningún error.
 
-`__syncthreads()` es una <Define id="barrera-de-bloque">barrera de bloque</Define>. Ningún hilo sigue hasta que han llegado todos los que no han terminado el kernel, y lo que cada uno escribió antes lo ven los demás después <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.1" />. Las dos cosas hacen falta. No basta con que el otro hilo haya pasado por la línea que escribe si lo escrito aún no ha llegado.
+`__syncthreads()` es una <Define id="barrera-de-bloque">barrera de bloque</Define>. Ningún hilo sigue hasta que han llegado a esa misma línea todos los que no han terminado el kernel, y lo que cada uno escribió antes lo ven los demás después <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.1" />. Las dos cosas hacen falta. No basta con que el otro hilo haya pasado por la línea que escribe si lo escrito aún no ha llegado.
 
 Dentro de un `if` hay que andar con cuidado. La guía solo lo permite si la condición sale igual en todo el bloque, y si no, avisa de que el kernel se puede quedar parado o hacer algo que no querías <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.1" />. En el cuarto ejercicio hay un caso que acaba sin errores y con el resultado mal.
 
@@ -139,11 +143,13 @@ Para saber lo que cuesta en ciclos, dieciséis warps repiten la misma carga sin 
 
 Desde el paso 4, cada pasada es un ciclo. Por debajo hay un mínimo de dos, y por eso el paso 2 tiene conflictos y no se nota. El mínimo cuadra con las dieciséis unidades de carga que hay en cada SM. Son las mismas que en el capítulo anterior hacían tan caros los derrames, y 32 carriles las ocupan dos ciclos.
 
-Las otras columnas son de cargas anchas. Un `float2` ocupa dos bancos seguidos y un `float4`, cuatro. Con 16 bytes por carril harían falta 128 salidas para servir a los 32 de una vez, y hay 32. La guía no da la regla, aunque en un ejemplo con números de 16 bytes cuenta los hilos de ocho en ocho <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.13.2.2.5" />. Hemos probado con peticiones al azar qué pasa si los carriles se atienden todos juntos o en grupos de 16, de 8 y de 4:
+Las otras columnas son de cargas anchas. Un `float2` ocupa dos bancos seguidos y un `float4`, cuatro. Con 16 bytes por carril harían falta 128 salidas para servir a los 32 de una vez, y hay 32. La guía no da la regla, aunque en un ejemplo con números de 16 bytes cuenta los hilos de ocho en ocho <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.13.2.2.5" />. Hemos pedido 32 direcciones distintas al azar, 400 veces, para ver si los carriles se atienden todos juntos o en grupos de 16, de 8 o de 4:
 
 <Salida ejemplo="memoria-compartida-de-gpu/bancos" paso="al-azar" />
 
-Son los fallos de cada regla, y en cada fila hay una que no falla nunca. <Epi c="observacion">Con 8 bytes, los carriles van de dieciséis en dieciséis. Con 16 bytes van de ocho en ocho.</Epi> Cada grupo tiene sus propios conflictos y las pasadas se suman. Un `float4` por carril sale por cuatro ciclos si dentro de cada grupo no choca nadie. Leer uno sí y otro no parece inofensivo y cuesta el doble, porque el primer carril de cada grupo y el quinto piden palabras separadas por 32.
+Las dos primeras filas son los fallos de cada regla, y en cada una hay una que no falla nunca. <Epi c="observacion">Con 8 bytes, los carriles van de dieciséis en dieciséis. Con 16 bytes van de ocho en ocho.</Epi> Cada grupo tiene sus propios conflictos y las pasadas se suman. Un `float4` por carril sale por cuatro ciclos si dentro de cada grupo no choca nadie. Leer uno sí y otro no parece inofensivo y cuesta el doble, porque el primer carril de cada grupo y el quinto piden palabras separadas por 32.
+
+La regla vale mientras las 32 direcciones sean distintas. Si varios carriles repiten, a veces cuesta menos. En la segunda parte de la salida solo se piden dos `float4`, que chocan. La cuenta da ocho ciclos, y según cómo estén repartidos se tardan ocho o cuatro. También se ve en la tabla de antes, en el paso 0 con 16 bytes, donde dice cuatro y son 2,8. No sabemos qué hace el hardware en esos casos.
 
 Con esa regla se entiende algo de <C id="multiplicar-matrices">la multiplicación de matrices</C>. Allí, repartir los hilos de un warp de una manera o de otra cambia lo que tarda cada carga de 16 bytes, aunque se lean los mismos números.
 
@@ -192,7 +198,7 @@ En la última fila, las tres versiones por teselas tardan lo mismo. En las otras
   </Respuesta>
 </Predice>
 
-Las teselas ganan siempre, y los conflictos solo se notan en las matrices pequeñas. Se puede echar la cuenta. En cada bloque hay ocho warps que hacen cuatro cargas de 32 pasadas, 1024 ciclos en total. A cada SM le tocan 455 bloques de la matriz grande, y a 2,4 GHz, que es a lo que suele ir, eso son 0,19 ms. Pero leer y escribir 128 MiB con una memoria de unos 250 GB/s son 0,54, y las dos cosas van a la vez, porque mientras un bloque espera sus datos otro está dando pasadas. Quitar los conflictos es quitar trabajo de donde sobraba tiempo.
+En los tres tamaños ganan las teselas, y los conflictos solo se notan en las matrices pequeñas. Se puede echar la cuenta. En cada bloque hay ocho warps que hacen cuatro cargas de 32 pasadas, 1024 ciclos en total. A cada SM le tocan 455 bloques de la matriz grande, y a 2,4 GHz, que es a lo que suele ir, eso son 0,19 ms. Pero leer y escribir 128 MiB con una memoria de unos 250 GB/s son 0,54, y las dos cosas van a la vez, porque mientras un bloque espera sus datos otro está dando pasadas. Quitar los conflictos es quitar trabajo de donde sobraba tiempo.
 
 Con 1536 × 1536 las dos matrices ocupan 18 MiB y la versión buena las mueve en 0,028 ms. Son más de 600 GB/s, y la memoria no da eso, así que los datos salen de la L2. Entonces el que hace esperar es el banco, y quitar los conflictos se nota.
 
@@ -354,7 +360,7 @@ Cada vez que un hilo llega a un `__syncthreads()` espera a que lleguen los demá
 
 Lee unos. La barrera de dentro del `if` del primer warp se empareja con la única que tiene el segundo. Los dos siguen a la vez, y mientras el primero va a escribir el 2, el segundo ya está leyendo. Cuando el primero llega a su segunda barrera, el otro ha terminado y no hay a quién esperar.
 
-El código parece correcto, no se cuelga y no da errores. La guía no dice qué tiene que pasar en un caso así, de modo que en otra GPU podría salir otra cosa. Se arregla sacando la barrera del `if`, para que los dos warps pasen por las dos.
+El código parece correcto, no se cuelga y no da errores. Pero incumple lo que pide la guía, que todos los hilos lleguen a la misma llamada <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.1" />, y aquí se han juntado en dos distintas. En otra GPU podría salir otra cosa. Se arregla sacando la barrera del `if`, para que los dos warps pasen por las dos.
 
 </Solucion>
 
@@ -386,7 +392,7 @@ Con una palabra libre cada 32, la dirección es el índice más su cociente entr
 
 Decide en cada caso si merece la pena traer los datos a la memoria compartida, y qué mirarías para saberlo.
 
-1. Un filtro en el que cada punto se calcula con sus ocho vecinos.
+1. Un filtro sobre una señal, en el que cada número se calcula con los cuatro de antes y los cuatro de después.
 2. Un kernel que busca palabras en un diccionario de 24 KiB, con accesos sin ningún orden.
 3. Una ordenación en la que los hilos de un bloque se van cambiando números entre ellos durante diez pasos.
 
@@ -402,7 +408,7 @@ En el filtro, seguramente no. Solo se lee, y los vecinos están seguidos. Es el 
 
 En el diccionario, probablemente sí. Es la tabla de casillas desordenadas, y con 16 y con 32 KiB la copia tardaba menos de la mitad. Hay que contar lo que cuesta copiar 24 KiB en cada bloque, y que con esos 24 solo caben cuatro. Si cada bloque hace pocas consultas, la copia no se paga.
 
-En la ordenación no hay duda. Los hilos leen lo que acaban de escribir otros, diez veces, y hacerlo por la memoria global sería mucho más lento. Lo que hay que mirar son los bancos, porque en esos algoritmos las parejas van a distancias que son potencias de dos, y con saltos de 32 o más chocan.
+En la ordenación no hay duda. Los hilos leen lo que acaban de escribir otros, diez veces, y hacerlo por la memoria global sería mucho más lento. Los bancos no van a molestar, aunque lo parezca. En cada paso todas las parejas están a la misma distancia, así que los 32 números que lee un warp van seguidos y sus parejas también. Lo que hay que mirar es si la lista cabe.
 
 </Solucion>
 

@@ -3,9 +3,25 @@
   "titulo": "Una tabla que todos los hilos consultan por sitios al azar",
   "archivos": [
     "kernels.cu",
-    "medir.cu"
+    "medir.cu",
+    "cerca.cu"
   ],
   "pasos": [
+    {
+      "id": "cerca",
+      "titulo": "Lo que tarda una lectura detrás de otra",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cerca.cu -o cerca && ./cerca",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +32 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
     {
       "id": "medir",
       "titulo": "Con la tabla en la memoria global y con una copia en la compartida",

@@ -1,6 +1,6 @@
 {
   "id": "memoria-compartida-de-gpu/bancos",
-  "huella": "045519f52ce1149149717eeb11dcc669fd9b6a0adda44cb6e0166196bf0ee4bb",
+  "huella": "c27007f7846b8f4a1c363c94d42d082ef089b762c7de135ec0a2d23dcbee90b8",
   "huellas": {
     "manifiesto": "1bd80058dd5c20d11711dd5bf191c83256a8ad771ee04213e08239d39e651e67",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "al-azar.cu",
-        "huella": "d53f4c3b3abd517b46eeb7f0c8bee7c130410768b5c1917148a400c30fd88b12"
+        "huella": "558ec71d29a3c3d0e3cca29138251e178bebc008e90c9df3221ac78733369e25"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:30:39.222Z",
+  "ejecutado": "2026-12-23T07:10:37.134Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -26,7 +26,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 58.92
+    "carga": 37.44
   },
   "pasos": [
     {
@@ -34,7 +34,7 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 al-azar.cu -o al-azar && ./al-azar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Patrones de 400 en los que la cuenta se aparta mas de medio ciclo\ncarriles         32          16           8           4\n 8 bytes         175           0         277         400\n16 bytes         299         298           0         398\n",
+      "salida": "Patrones de 400 en los que la cuenta se aparta mas de medio ciclo\ncarriles         32          16           8           4\n 8 bytes         198           0         263         326\n16 bytes         260         196           0         279\n\nDos float4 que chocan    pasadas    ciclos\nuno si y otro no               8       4.0\nde dos en dos                  8       4.0\nde tres en tres                8       8.0\nde cuatro en cuatro            8       4.0\n",
       "errores": ""
     },
     {

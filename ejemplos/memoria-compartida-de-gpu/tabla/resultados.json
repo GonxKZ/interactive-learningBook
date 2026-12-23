@@ -1,8 +1,8 @@
 {
   "id": "memoria-compartida-de-gpu/tabla",
-  "huella": "3b455e1b9519aba5e9ea9f1e88180245bebb155e598861323ff03f969da4f6f2",
+  "huella": "9133d4ae487aae88b49fba2089682ef9f6cbd3fa7a123537d7e094cb054a8da0",
   "huellas": {
-    "manifiesto": "e3b525376e415767fae4501d1cd544df86207c64429a7c8f6b1691fecd519114",
+    "manifiesto": "b52cea097f5a21ab8b9d9fdf36db8dc38ba1d3644f5841e566c6466fe885cac5",
     "archivos": [
       {
         "nombre": "kernels.cu",
@@ -11,10 +11,14 @@
       {
         "nombre": "medir.cu",
         "huella": "db573adcecccc1ceec923a3203d289e1d4cb5d8baa36e59269564b223f67c5e2"
+      },
+      {
+        "nombre": "cerca.cu",
+        "huella": "0596e58ad0cfcc5fe6f618510f6d4168ff4ab9e03acc5d6f92fb95f41fbb61d8"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:03:40.488Z",
+  "ejecutado": "2026-12-23T07:09:12.325Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -23,18 +27,26 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 56.93
+    "carga": 39.81
   },
   "pasos": [
+    {
+      "id": "cerca",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cerca.cu -o cerca && ./cerca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "          ciclos por lectura\nhilos      en la L1  compartida\n    1          39.9       24.0\n   32          39.9       24.0\n",
+      "errores": ""
+    },
     {
       "id": "medir",
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "casillas    KiB  ms, en la       ms, en la    resultados\n                     global     compartida\n     256      1         0.41           0.41   iguales\n    1024      4         0.81           0.45   iguales\n    2048      8         0.86           0.38   iguales\n    4096     16         0.99           0.38   iguales\n    8192     32         1.06           0.39   iguales\n",
+      "salida": "casillas    KiB  ms, en la       ms, en la    resultados\n                     global     compartida\n     256      1         0.41           0.41   iguales\n    1024      4         0.81           0.45   iguales\n    2048      8         0.75           0.34   iguales\n    4096     16         0.84           0.33   iguales\n    8192     32         0.90           0.34   iguales\n",
       "errores": ""
     }
   ]

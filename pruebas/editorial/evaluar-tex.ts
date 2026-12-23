@@ -181,7 +181,9 @@ export function hacerLaCuenta(ecuacion: Ecuacion, valores: Readonly<Record<strin
   if (partes[0]?.trim() !== resultado.tex) throw new Error(`No empieza por ${resultado.tex}`);
   const conAclaraciones = aclaraciones.reduce((entera, aclaracion) => {
     const [cual = '', cuanto = ''] = aclaracion.split('=');
-    return entera.replaceAll(cual.trim(), `(${cuanto})`);
+    // Entero: la «c» que se explica no es la de `\frac`.
+    const nombre = new RegExp(`(?<![\\\\a-zA-Z])${RegExp.escape(cual.trim())}(?![a-zA-Z])`, 'gu');
+    return entera.replace(nombre, () => `(${cuanto})`);
   }, suyo);
   return new Cuenta(
     cambiarSimbolos(conAclaraciones, marcas, (id) => `\\vale{${id}}`, true).tex,

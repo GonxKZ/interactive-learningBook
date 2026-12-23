@@ -1,12 +1,12 @@
 {
   "id": "cerrojos/dormir",
-  "huella": "e2dc5ba1b855e8759520b4a31856677cc28ca3d836d5b4bfdd8c4ef647572a7f",
+  "huella": "fd4c3d29c9857a54698477ba99b5306b2582e7552a4ac4dfc569988ba9595371",
   "huellas": {
-    "manifiesto": "0dbc78a18353fe74beae5a025eff47f21f29172fd537ad19660496b465192bc0",
+    "manifiesto": "56cb8b992f1f499a77978d21920ace676878c3417bc40b29b0ee52aabb94dc73",
     "archivos": [
       {
         "nombre": "dormir.py",
-        "huella": "fce3e04f8a63ca90ba9f46e57a239b6562dafee24ff67e380e58844894e69445"
+        "huella": "d9b84318a0dd01aa644197e872661274cb0be25a52f3b16b3e7d4d24f8814b42"
       },
       {
         "nombre": "uno.txt",
@@ -34,7 +34,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:38:16.068Z",
+  "ejecutado": "2026-12-23T06:46:55.519Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -46,7 +46,7 @@
       "orden": "python3 dormir.py uno.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "uno.txt: 5079 situaciones\n  dos dentro                               puede pasar\n  A  c = val++, y c es 0\n  B  c = val++, y c es 1\n  C  c = val++, y c es 2\n  B  no se duerme, porque val es 3\n  B  c = val++, y c es 3\n  C  no se duerme, porque val es 4\n  C  c = val++, y c es 4\n  B  no se duerme, porque val es 5\n  B  c = val++, y c es 5\n  C  no se duerme, porque val es 6\n  C  c = val++, y c es 6\n  B  no se duerme, porque val es 7\n  B  c = val++, y c es 7\n  C  no se duerme, porque val es 0\n  C  c = val++, y c es 0\n  llamadas al núcleo sin nadie más         1\n  llamadas seguidas que no duermen a nadie sin tope\n  avisos sin nadie dormido                 puede pasar\n",
+      "salida": "uno.txt: 5079 situaciones\n  dos dentro                               puede pasar\n  A  c = val++, y c es 0\n  B  c = val++, y c es 1\n  C  c = val++, y c es 2\n  B  no se duerme, porque val es 3\n  B  c = val++, y c es 3\n  C  no se duerme, porque val es 4\n  C  c = val++, y c es 4\n  B  no se duerme, porque val es 5\n  B  c = val++, y c es 5\n  C  no se duerme, porque val es 6\n  C  c = val++, y c es 6\n  B  no se duerme, porque val es 7\n  B  c = val++, y c es 7\n  C  no se duerme, porque val es 0\n  C  c = val++, y c es 0\n  llamadas al núcleo sin nadie más         1\n  llamadas seguidas que no duermen a nadie 8\n  avisos sin nadie dormido                 puede pasar\n",
       "errores": ""
     },
     {
@@ -63,6 +63,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "tres.txt: 1644 situaciones\n  dos dentro                               nunca\n  uno dormido para siempre                 nunca\n  llamadas al núcleo sin nadie más         0\n  llamadas seguidas que no duermen a nadie 2\n  avisos sin nadie dormido                 puede pasar\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-solos",
+      "orden": "python3 dormir.py tres.txt solos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres.txt: 1728 situaciones\n  dos dentro                               nunca\n  uno dormido para siempre                 nunca\n  llamadas al núcleo sin nadie más         0\n  llamadas seguidas que no duermen a nadie 2\n  avisos sin nadie dormido                 puede pasar\n",
       "errores": ""
     },
     {

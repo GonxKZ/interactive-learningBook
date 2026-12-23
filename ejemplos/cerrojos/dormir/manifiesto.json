@@ -45,6 +45,17 @@
       }
     },
     {
+      "id": "tres-solos",
+      "titulo": "La tercera, si un dormido puede volver solo",
+      "orden": "python3 dormir.py tres.txt solos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  uno dormido para siempre +nunca$"
+        }
+      }
+    },
+    {
       "id": "glibc",
       "titulo": "La de glibc",
       "orden": "python3 dormir.py glibc.txt",

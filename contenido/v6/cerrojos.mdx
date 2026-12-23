@@ -133,7 +133,7 @@ En 1991, John Mellor-Crummey y Michael Scott publicaron un cerrojo en el que cad
 
 <Codigo ejemplo="cerrojos/seis" archivo="cerrojos.h" region="mcs" />
 
-Quien llega se pone el último con un `exchange`, que además le dice quién lo era. Si no había nadie, entra. Si lo había, escribe en el nodo del de delante quién es él y se queda mirando su propio `espera`. Al salir se hace al revés. Se busca al siguiente y se le escribe un `false`. Las únicas líneas de caché que se mueven son la del nodo de quien sale y la del nodo de quien entra, haya tres esperando o trescientos.
+Quien llega se pone el último con un `exchange`, que además le dice quién lo era. Si no había nadie, entra. Si lo había, escribe en el nodo del de delante quién es él y se queda mirando su propio `espera`. Al salir se hace al revés. Se busca al siguiente y se le escribe un `false`. Cada uno mueve al llegar la línea de `ultimo`, una sola vez, y mientras espera no mueve ninguna. Al pasar el turno se mueven la del nodo de quien sale y la del nodo de quien entra, haya tres esperando o trescientos.
 
 <Lamina id="lam-cola-mcs" recorrido="llega-c" />
 
@@ -172,7 +172,7 @@ Nosotros giramos durante un tiempo $c$ y, si no se ha soltado, nos dormimos.
 - Si se suelta antes, hemos pagado $e$, que es lo mejor que se podía hacer.
 - Si no, hemos pagado $c$ de girar y $c$ de dormir. Quien lo sabía ha pagado $c$.
 
-Nunca se paga más del doble que sabiéndolo <F id="mit-6172-2018-lec16" en="diapositiva 19" />. Y ningún otro tiempo fijo asegura menos. Si se gira menos que $c$, puede que el cerrojo se suelte justo después de dormirnos, y entonces habremos pagado el giro y además $c$, que es mayor que él, cuando bastaba con girar un instante más. Si se gira más que $c$, en una espera larga se paga más de dos veces $c$, y quien lo sabía se durmió al llegar.
+Nunca se paga más del doble que sabiéndolo <F id="mit-6172-2018-lec16" en="diapositiva 19" />. Y ningún otro tiempo fijo asegura menos. Si se gira menos que $c$, puede que el cerrojo se suelte justo después de dormirnos, y entonces habremos pagado el giro y además $c$, que es mayor que él, cuando bastaba con girar un instante más. Si se gira más que $c$, en una espera larga se paga el giro, que ya es mayor que $c$, y otra $c$ de dormir. Pasa de dos veces $c$, y quien lo sabía ha pagado una.
 
 <Ecuacion id="ec-girar-antes-de-dormir" />
 
@@ -200,7 +200,7 @@ Este programa pone un 7 en `palabra`. Primero intenta dormirse diciendo que espe
 
 El núcleo no ha cambiado la palabra en ningún momento. No sabe si es un cerrojo, un contador o una bandera. Quien decide qué significa es el programa <F id="linux-2026-man7-futex" en="DESCRIPTION" />. En Windows hay algo muy parecido, `WaitOnAddress`, que además admite palabras de 1, 2 y 8 bytes <F id="10-2023-bos-os-primitives" en="«Address-Based Waiting»" />.
 
-Lo importante es la comparación. Mirar el valor y dormirse son para los demás un solo paso <F id="linux-2026-man7-futex" en="DESCRIPTION" />. Para ver qué pasaría si no lo fueran hemos escrito otro explorador, como el de <C id="exclusion-mutua" />, que recorre lo que puede ocurrir entre tres hilos con un cerrojo que duerme. Este duerme sin mirar:
+Lo importante es la comparación. Mirar el valor y dormirse son para los demás un solo paso <F id="linux-2026-man7-futex" en="DESCRIPTION" />. Para ver qué pasaría si no lo fueran hemos escrito otro explorador, como el de <C id="exclusion-mutua" />, que recorre lo que puede ocurrir entre tres hilos con un cerrojo que duerme. (Lo hace todo en un solo orden, sin búferes de escritura. Aquí basta, porque solo hay una palabra y todas las operaciones sobre ella son indivisibles.) Este duerme sin mirar:
 
 <Codigo ejemplo="cerrojos/dormir" archivo="sin-mirar.txt" />
 
@@ -226,7 +226,7 @@ El entero cuenta. Un 0 quiere decir libre y cualquier otra cosa, cogido. Quien l
 >
   <Opcion>Se duermen los dos</Opcion>
   <Opcion>Se duerme el que ha sumado antes</Opcion>
-  <Opcion correcta>Puede que no se duerma ninguno de los dos nunca</Opcion>
+  <Opcion correcta>Puede que se estorben el uno al otro millones de veces</Opcion>
   <Respuesta>
 
 En el explorador, el entero tiene tres bits y cuenta del 0 al 7.
@@ -236,9 +236,9 @@ En el explorador, el entero tiene tres bits y cuenta del 0 al 7.
   </Respuesta>
 </Predice>
 
-B va a dormirse si vale 2, pero C ya lo ha dejado en 3, así que el núcleo lo devuelve sin dormirlo. B suma otra vez, y ahora es a C a quien no le cuadra el valor. Se estorban el uno al otro en un bucle de llamadas al sistema que solo acaba si uno de los dos consigue dormirse antes de que el otro sume. Drepper avisa de que no es algo rebuscado. Un fallo así estuvo meses en la biblioteca de hilos de Linux, y se notaba en que algunos programas iban lentos sin motivo y de vez en cuando gastaban mucho procesador <F id="03-paper-2011-drepper-futex-2011" en="p. 6" />.
+B va a dormirse si vale 2, pero C ya lo ha dejado en 3, así que el núcleo lo devuelve sin dormirlo. B suma otra vez, y ahora es a C a quien no le cuadra el valor. Se estorban el uno al otro en un bucle de llamadas al sistema que solo acaba si uno de los dos consigue dormirse antes de que el otro sume, o si se acaban los números. Aquí se acaban a las ocho llamadas, y con 32 bits harían falta más de cuatro mil millones. Drepper avisa de que no es algo rebuscado. Un fallo así estuvo meses en la biblioteca de hilos de Linux, y se notaba en que algunos programas iban lentos sin motivo y de vez en cuando gastaban mucho procesador <F id="03-paper-2011-drepper-futex-2011" en="p. 6" />.
 
-Y mientras tanto el contador sube, hasta que da la vuelta y pasa por el 0. Con 32 bits tarda más que con tres, y acaba en lo mismo. Alguien ve un 0 y entra con A dentro.
+Y mientras tanto el contador sube, hasta que da la vuelta y pasa por el 0. Alguien ve un 0 y entra con A dentro.
 
 El tercer problema está en las últimas filas. Si no hay nadie más, `unlock` llama al núcleo igual, para despertar a nadie.
 
@@ -251,6 +251,8 @@ Los tres se arreglan con la misma idea. En vez de contar, el entero dice en qué
 <Salida ejemplo="cerrojos/dormir" paso="tres" />
 
 Nadie se queda dormido, no entran dos, y sin nadie más no hay ninguna llamada. El bucle ha desaparecido porque, en cuanto hay un 2, los que llegan dejan otro 2 y el valor que espera encontrar cada uno es el mismo que han puesto los demás.
+
+Falta un caso. `futex` puede volver sin que nadie haya avisado, por ejemplo porque al hilo le ha llegado una señal, y por eso `duerme` está dentro de un bucle que lo vuelve a intentar. Con esos despertares añadidos, el explorador da las mismas respuestas.
 
 Es el que está en la tabla con el nombre de `duerme`. En C++, `lock` queda así, sin `acquire`, sin `release` y sin los contadores de la tabla:
 

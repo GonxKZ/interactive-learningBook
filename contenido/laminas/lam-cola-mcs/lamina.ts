@@ -76,7 +76,7 @@ const lamina: Lamina = {
       nombre: '`espera`',
       categoria: 'implementacion',
       queEs: 'Vale `true`. B la lee una y otra vez, y solo la escribirá A, una vez, al salir.',
-      porQue: 'Es la única línea que cambia de núcleo para que entre B.',
+      porQue: 'Quien sale avisa solo a B. La línea de los demás se queda donde está.',
       sinElla: 'B no se enteraría de que le toca.',
     },
     {

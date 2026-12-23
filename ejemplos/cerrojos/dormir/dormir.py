@@ -1,7 +1,8 @@
 """Recorre todo lo que puede pasar con tres hilos y un cerrojo que duerme.
 
 El entero del cerrojo tiene tres bits, para que se vea qué pasa al
-acabarse.
+acabarse. Con «solos» detrás del archivo, un dormido puede volver sin
+que lo llamen, como permite futex.
 """
 import re
 import sys
@@ -47,6 +48,9 @@ def un_paso(estado, yo):
     """Lo que puede hacer un hilo ahora: qué cuenta y cómo queda todo."""
     val, lineas, cs, dormidos = estado
     if yo in dormidos:
+        if solos:
+            yield "vuelve sin que lo llamen", (
+                val, lineas, cs, dormidos - {yo})
         return
     orden, c = pasos[lineas[yo]], cs[yo]
     dice, nuevo, duermen = orden, val, [dormidos]
@@ -127,8 +131,6 @@ def vueltas(salidas):
         while pendientes:
             estado, van = pendientes.pop()
             mas = max(mas, van)
-            if van == 5:
-                return "sin tope"
             for yo, que, nuevo in salidas[estado]:
                 otro = (nuevo, van + que.startswith("no se duerme"))
                 if yo and dentro(nuevo) == [0] and otro not in vistos:
@@ -147,6 +149,7 @@ def solo(estado):
             return llamadas
 
 
+solos = "solos" in sys.argv
 pasos, etiquetas = traducir(open(sys.argv[1]).read())
 inicial = (0, (FUERA,) * 3, (0,) * 3, frozenset())
 viene_de, salidas = recorrer(inicial)

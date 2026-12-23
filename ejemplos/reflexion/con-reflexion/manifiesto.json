@@ -1,0 +1,52 @@
+{
+  "id": "reflexion/con-reflexion",
+  "titulo": "Trece programas que se miran a sí mismos",
+  "archivos": [
+    "alias.cpp",
+    "cinco-empalmes.cpp",
+    "columnas.cpp",
+    "de-texto.cpp",
+    "ficha.cpp",
+    "ida-y-vuelta.cpp",
+    "json.cpp",
+    "limites.cpp",
+    "nombre.cpp",
+    "otro-nombre.cpp",
+    "parametros.cpp",
+    "privados.cpp",
+    "repetir.cpp",
+    "tabla.sh"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Con los compiladores del libro",
+      "orden": "LC_ALL=C.UTF-8 bash tabla.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compilan 0 de 13"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Lo que dice GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only alias.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que dice Clang 21.1",
+      "orden": "clang++ -std=c++26 -fno-caret-diagnostics -fsyntax-only alias.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    }
+  ],
+  "determinista": true
+}

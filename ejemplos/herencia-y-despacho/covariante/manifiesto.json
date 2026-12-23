@@ -1,0 +1,21 @@
+{
+  "id": "herencia-y-despacho/covariante",
+  "titulo": "Una copia que devuelve su propio tipo",
+  "archivos": [
+    "clonar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Por el objeto y por la base",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address clonar.cpp -o clonar && ./clonar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 y 7"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

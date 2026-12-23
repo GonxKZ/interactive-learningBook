@@ -1,0 +1,85 @@
+{
+  "id": "diseno-orientado-a-datos/chispas",
+  "huella": "1787347827cc41fc02cc76088986c688c16b150531da9eb592ca937ce130fb38",
+  "huellas": {
+    "manifiesto": "c7c604d4015f3549cd9f8acaaea822866e3c25e5d7f78f51ef90fde9467b3287",
+    "archivos": [
+      {
+        "nombre": "chispas.hpp",
+        "huella": "89b22cefd047c9de1b111ca87a2c17f1c9b23494f2f216eaaba34894f154db75"
+      },
+      {
+        "nombre": "igual.cpp",
+        "huella": "59c1e9f059b1cdcb53b976f16d28eea9fcf67696098c6e7cc83a1f40c2bb33d8"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "6da6d60dce8a9cf352416b1a38710809af8a66a527bca6acb018b0fb1ca03981"
+      },
+      {
+        "nombre": "apagar.cpp",
+        "huella": "1e7ebc9521e11108291da6fb910b62160e8513a4291f4d5595a2b2a52bdff98b"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "1ffa168dc6ab127d1c5f9a234693938bdd702042352eb37248e88d9305378883"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:56:00.811Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "campos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off igual.cpp -o igual && ./igual campos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                byte   ocupa\ntabla virtual      0       8\nnombre             8      32\nactiva            40       1\nx, y              44       8\ntextura           56       8\ncolor             64      16\nvx, vy            80       8\nal chocar         88       8\ntamaño, giro      96       8\nedad             104       4\ndura             108       4\nen total                 112\n",
+      "errores": ""
+    },
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off igual.cpp -o igual && ./igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "objetos con puntero   659daeb21000bce3\nobjetos seguidos      659daeb21000bce3\nsolo lo que se usa    659daeb21000bce3\nen columnas           659daeb21000bce3\n",
+      "errores": ""
+    },
+    {
+      "id": "lineas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off contar.cpp -o contar && sh contar.sh todas 400000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "400000 chispas      líneas  de un fotograma\nobjetos         853743    341.5 %\nseguidas        700004    280.0 %\njustas          125004     50.0 %\ncolumnas        125010     50.0 %\n",
+      "errores": ""
+    },
+    {
+      "id": "pocas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off contar.cpp -o contar && sh contar.sh todas 200",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "200 chispas      líneas  de un fotograma\nobjetos            434      0.2 %\nseguidas           353      0.1 %\njustas              66      0.0 %\ncolumnas            70      0.0 %\n",
+      "errores": ""
+    },
+    {
+      "id": "activas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off contar.cpp -o contar && sh contar.sh activas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "400000 sitios   líneas  saltos fallados\nactiva una de cada 8\npreguntando     150003         56166\ndelante          15662            10\nactiva una de cada 2\npreguntando     150003        199927\ndelante          62502            10\n",
+      "errores": ""
+    },
+    {
+      "id": "apagar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror apagar.cpp -o apagar && ./apagar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        activas   de más\navanzando siempre           624      224\nmirando a la que cae        400        0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "herencia-multiple-y-rtti/construccion",
+  "titulo": "Una base que construye el de abajo",
+  "archivos": [
+    "quien.cpp",
+    "a-medias.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "quien",
+      "titulo": "Quién construye a Numerado",
+      "orden": "g++ -std=c++23 -Wall -Wextra quien.cpp -o quien && ./quien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la celda, 7"
+        }
+      }
+    },
+    {
+      "id": "sin-decirlo",
+      "titulo": "Si la última no lo dice",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DSIN_DECIRLO -c quien.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function"
+      }
+    },
+    {
+      "id": "a-medias",
+      "titulo": "El mismo constructor en dos objetos",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-medias.cpp -o a-medias && ./a-medias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a 24 bytes"
+        }
+      }
+    },
+    {
+      "id": "tablas",
+      "titulo": "Las tablas que ha escrito GCC",
+      "orden": "g++ -std=c++23 -c a-medias.cpp && nm -C a-medias.o | grep -oE '(construction vtable|vtable|VTT) for (Nodo|Celda|Observador).*' | grep -v 'VTT for Nodo' | sort",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "construction vtable for Nodo-in-Celda"
+        }
+      }
+    },
+    {
+      "id": "vtt",
+      "titulo": "La lista de tablas de Celda",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c a-medias.cpp && sed -n '/^VTT for Celda/,/^$/p' a-medias.cpp.*.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "_ZTC5Celda0_4Nodo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

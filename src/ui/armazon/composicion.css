@@ -743,8 +743,15 @@
     min-block-size: 0;
   }
 
-  .paginas :is(.codigo-texto, .salida-texto) {
+  .paginas .codigo-texto {
     font-size: calc(0.8 * var(--cuerpo-prosa));
+  }
+
+  .paginas .salida {
+    --cuerpo-de-salida: calc(0.8 * var(--cuerpo-prosa));
+  }
+
+  .paginas :is(.codigo-texto, .salida-texto) {
     line-height: 1.5;
   }
 
@@ -760,8 +767,11 @@
     overflow-wrap: anywhere;
   }
 
-  .paginas .sl:is([data-clase='extracto'], [data-clase='marca'], [data-columnas]) {
+  /* Lo que cita un compilador también se parte, y lo que sigue abajo va más adentro. */
+  .paginas .sl:is([data-clase='extracto'], [data-clase='marca']):not([data-raya]) {
     inline-size: auto;
+    padding-inline-start: var(--cuelga);
+    text-indent: calc(-1 * var(--cuelga));
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }

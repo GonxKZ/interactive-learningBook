@@ -1,0 +1,306 @@
+{
+  "id": "analisis-de-flujo-de-datos/marco",
+  "titulo": "Cinco análisis de flujo de datos sobre la representación de L",
+  "archivos": [
+    "alazar.ts",
+    "alterna.ir",
+    "alterna.l",
+    "area.ir",
+    "area.l",
+    "basura.ts",
+    "cadena.ir",
+    "cadena.l",
+    "camino.ir",
+    "camino.l",
+    "conjuntos.ts",
+    "constantes.ts",
+    "corre.ts",
+    "cuota.ir",
+    "cuota.l",
+    "definiciones.ts",
+    "disponibles.ts",
+    "ejecuta.ts",
+    "espera.ir",
+    "grafo.ts",
+    "intervalos.ts",
+    "ir.ts",
+    "marco.ts",
+    "necesarias.diff",
+    "ordenes.ts",
+    "precio.ir",
+    "prueba.ts",
+    "reparte.ir",
+    "reparte.l",
+    "resuelve.ts",
+    "signos.ts",
+    "sobra.ir",
+    "sobra.l",
+    "soluciones.ts",
+    "suma.ir",
+    "suma.l",
+    "tabla.ts",
+    "tres.ir",
+    "tres.l",
+    "ultimo.ir",
+    "ultimo.l",
+    "vaiven.ts",
+    "ver.ts",
+    "vivas.ts"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "vivas-cuota",
+      "titulo": "Qué está vivo antes de cada línea",
+      "orden": "node ver.ts vivas cuota.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b, n"
+        }
+      }
+    },
+    {
+      "id": "basura-cuota",
+      "titulo": "Qué pasa si se ensucia cada variable antes de cada línea",
+      "orden": "node basura.ts cuota.ir 4 5 6",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sí"
+        }
+      }
+    },
+    {
+      "id": "basura-camino",
+      "titulo": "Un camino que no se recorre nunca",
+      "orden": "node basura.ts camino.ir $(seq -5 25)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "?"
+        }
+      }
+    },
+    {
+      "id": "corre-sobra",
+      "titulo": "Con un número grande, con la línea y sin ella",
+      "orden": "node corre.ts sobra.ir 4000000000000000000\ngrep -v mul_e sobra.ir > sin.ir\nnode corre.ts sin.ir 4000000000000000000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "desbordamiento"
+        }
+      }
+    },
+    {
+      "id": "vivas-camino",
+      "titulo": "Lo que dice el análisis de camino",
+      "orden": "node ver.ts vivas camino.ir entra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "doble"
+        }
+      }
+    },
+    {
+      "id": "vivas-suma",
+      "titulo": "Las vivas de suma_cuadrados, línea a línea",
+      "orden": "node ver.ts vivas suma.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i.limite"
+        }
+      }
+    },
+    {
+      "id": "vueltas-suma",
+      "titulo": "Las vivas al entrar en cada bloque, vuelta a vuelta",
+      "orden": "node ver.ts vivas suma.ir vueltas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 3"
+        }
+      }
+    },
+    {
+      "id": "soluciones",
+      "titulo": "Todas las soluciones de las ecuaciones",
+      "orden": "node soluciones.ts suma.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hasta     entrada, para.1.mira"
+        }
+      }
+    },
+    {
+      "id": "vaiven",
+      "titulo": "Una regla que no es monótona",
+      "orden": "node vaiven.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y así siempre"
+        }
+      }
+    },
+    {
+      "id": "intervalos",
+      "titulo": "Entre qué números está la cuenta",
+      "orden": "node intervalos.ts suma.ir para.1.mira i.cuenta 6",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de 1 a 6"
+        }
+      }
+    },
+    {
+      "id": "lista-suma",
+      "titulo": "La lista de trabajo, paso a paso",
+      "orden": "node ver.ts vivas suma.ir lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan en la lista"
+        }
+      }
+    },
+    {
+      "id": "ordenes",
+      "titulo": "Evaluaciones según el orden",
+      "orden": "for f in suma reparte camino; do\n  echo \"$f\"\n  node ordenes.ts $f.ir\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "todos los órdenes"
+        }
+      }
+    },
+    {
+      "id": "orden-cadena",
+      "titulo": "Con ocho «si» en fila",
+      "orden": "node ordenes.ts cadena.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "17 bloques"
+        }
+      }
+    },
+    {
+      "id": "definiciones-suma",
+      "titulo": "Las definiciones que alcanzan cada bloque",
+      "orden": "node ver.ts definiciones suma.ir entra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "s@14, s@3"
+        }
+      }
+    },
+    {
+      "id": "disponibles-area",
+      "titulo": "Las cuentas disponibles al entrar en cada bloque",
+      "orden": "node ver.ts disponibles area.ir entra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "n * k"
+        }
+      }
+    },
+    {
+      "id": "disponibles-nada",
+      "titulo": "Lo mismo, empezando por conjuntos vacíos",
+      "orden": "node ver.ts disponibles-desde-nada area.ir entra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i > 2"
+        }
+      }
+    },
+    {
+      "id": "constantes-precio",
+      "titulo": "Lo que vale cada variable en precio",
+      "orden": "node ver.ts constantes precio.ir entra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "descuento=varía"
+        }
+      }
+    },
+    {
+      "id": "constantes-tres",
+      "titulo": "Dos variables que cambian a la vez",
+      "orden": "node ver.ts constantes tres.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x=varía"
+        }
+      }
+    },
+    {
+      "id": "prueba",
+      "titulo": "Los cuatro análisis, contra lo que pasa al ejecutar",
+      "orden": "node prueba.ts 5000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fallos de vivas"
+        }
+      }
+    },
+    {
+      "id": "vivas-ultimo",
+      "titulo": "Una variable viva que no sirve",
+      "orden": "node ver.ts vivas ultimo.ir | sed -n '/vuelta:/,/salta/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "antes"
+        }
+      }
+    },
+    {
+      "id": "necesarias",
+      "titulo": "Lo mismo, con el cambio",
+      "orden": "patch -s vivas.ts necesarias.diff\nnode ver.ts vivas ultimo.ir | sed -n '/vuelta:/,/salta/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i.cuenta"
+        }
+      }
+    },
+    {
+      "id": "vivas-alterna",
+      "titulo": "Las vivas de alterna, al entrar en cada bloque",
+      "orden": "node ver.ts vivas alterna.ir entra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sube"
+        }
+      }
+    },
+    {
+      "id": "signos",
+      "titulo": "Qué signo sale de cada cuenta",
+      "orden": "node signos.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nada"
+        }
+      }
+    }
+  ]
+}

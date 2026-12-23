@@ -1,0 +1,29 @@
+{
+  "id": "mapa-de-lenguajes/heredado-sin-querer",
+  "huella": "9b903b76dafcc51e168f80af3cc3eb8968e73cda4883d9fff5dd5b72727ac53e",
+  "huellas": {
+    "manifiesto": "d3ff681ab1141a1851a2d02c95b0a1c427cc2b532370f64ba5fc90a07d0c85bc",
+    "archivos": [
+      {
+        "nombre": "restos.js",
+        "huella": "bc936836ddc8a8b3543fa83fe6269c965f6dca6162a83f508110d35784de275d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:46:55.271Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "restos",
+      "orden": "node restos.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "object\nla línea de arriba no molesta\n",
+      "errores": ""
+    }
+  ]
+}

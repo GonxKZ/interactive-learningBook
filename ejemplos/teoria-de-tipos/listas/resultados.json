@@ -1,0 +1,55 @@
+{
+  "id": "teoria-de-tipos/listas",
+  "huella": "3ee8c6d2a5c0b0a24443c29c25ff4c3941a5c297391b89b9e364c8be1b95bfef",
+  "huellas": {
+    "manifiesto": "86f7002b15c7932cad6595b1aabe1f91da009a07f697bad9098759b04495b6c8",
+    "archivos": [
+      {
+        "nombre": "listas.hpp",
+        "huella": "512ad7ba8da5364d230a5989d4e451f0af217b7676dea120d0c23b1668899c36"
+      },
+      {
+        "nombre": "teorema.cpp",
+        "huella": "20cfdc62bf61ffb54ecfaf7fa194cc802db4a503176c2496388d1e1feb0bf681"
+      },
+      {
+        "nombre": "callada.rs",
+        "huella": "3c08d251ff849c2f2c54f91700329cbab6b05b99fe38e2edbf6c0728544ba0a4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:47:16.912Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "teorema",
+      "orden": "g++ -std=c++23 -Wall -Wextra teorema.cpp -o teorema && ./teorema",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "121 listas     n+1   -n\nal_reves      121  121\nsin_primero   121  121\nordenada      121   13\nsolo_pares      1  121\n",
+      "errores": ""
+    },
+    {
+      "id": "teorema-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra teorema.cpp -o teorema && ./teorema",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "121 listas     n+1   -n\nal_reves      121  121\nsin_primero   121  121\nordenada      121   13\nsolo_pares      1  121\n",
+      "errores": ""
+    },
+    {
+      "id": "callada",
+      "orden": "rustc --edition 2024 callada.rs && ./callada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 2, 3]\n[3, 2, 1]\n",
+      "errores": ""
+    }
+  ]
+}

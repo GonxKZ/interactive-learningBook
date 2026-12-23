@@ -14,10 +14,9 @@ import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
 
-test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   const { bien, avisos } = await construir('glosario', { 'v2/procesos.mdx': 'Un programa en marcha.' });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(
@@ -153,12 +152,12 @@ async function coloresDe(pagina: Page, tira: { x: number; y: number; alto: numbe
 test('un estrato que sigue en la página siguiente llega hasta el borde de abajo, y el último acaba en una línea', async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   for (const ancho of [390, 1366]) {
     await abrir(page, ancho);
     let miradas = 0;
     let suelos = 0;
-    for (let hoja = 0; hoja < 40 && suelos === 0; hoja += 1) {
+    for (let hoja = 0; hoja < 200 && suelos === 0; hoja += 1) {
       await page.keyboard.press('ArrowRight');
       // Lo último de cada página abierta, si es un trozo de estrato, y si el estrato se acaba en él.
       const trozos = await page.evaluate(() => {

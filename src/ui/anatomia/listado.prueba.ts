@@ -118,6 +118,13 @@ describe('listadoHtml', () => {
     expect(partida('mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32')).toBe(
       'mma.·sync.·aligned.·m16n8k16.·row.·col.·f32.·f16.·f16.·f32',
     );
+    // Una constante que no cabe se parte por sus guiones bajos. La que cabe, y un nombre en minúsculas, no.
+    expect(partida('f(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,VK_ACCESS_2_NONE)')).toBe(
+      'f(·VK_·PIPELINE_·STAGE_·COLOR_·ATTACHMENT_·OUTPUT_·BIT,VK_ACCESS_2_NONE)',
+    );
+    expect(partida('un_nombre_en_minusculas_que_tampoco_cabe_entero')).toBe(
+      'un_nombre_en_minusculas_que_tampoco_cabe_entero',
+    );
     expect(partida('accepted_proposals=self.accepted_proposals==otras')).toBe(
       'accepted_proposals=·self.accepted_proposals==otras',
     );

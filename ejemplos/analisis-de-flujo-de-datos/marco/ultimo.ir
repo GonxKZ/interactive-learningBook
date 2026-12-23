@@ -1,0 +1,21 @@
+ultimo(n)
+entrada:
+  s = copia 0
+  antes = copia 0
+  penultimo = copia 0
+  i.cuenta = copia 0
+  i.limite = copia n
+  salta para.1.mira
+para.1.mira:
+  %6 = menor_e i.cuenta, i.limite
+  si %6, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta
+  i = copia i.cuenta
+  penultimo = copia antes
+  antes = copia i
+  s = suma_e s, i
+  i.cuenta = suma_e i.cuenta, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve s

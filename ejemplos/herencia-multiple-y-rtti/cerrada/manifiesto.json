@@ -1,0 +1,42 @@
+{
+  "id": "herencia-multiple-y-rtti/cerrada",
+  "titulo": "Escribir un nodo de dos maneras",
+  "archivos": [
+    "con-moldes.cpp",
+    "con-variant.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "moldes",
+      "titulo": "Preguntando a cada uno",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-moldes.cpp -o con-moldes && ./con-moldes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "?"
+        }
+      }
+    },
+    {
+      "id": "variant",
+      "titulo": "Con una lista cerrada de clases",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-variant.cpp -o con-variant && ./con-variant",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "total"
+        }
+      }
+    },
+    {
+      "id": "olvido",
+      "titulo": "Si falta un caso",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DOLVIDO -c con-variant.cpp 2>&1 | grep -o 'error: no type named.*Escribir, const Texto.*'; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "const Texto&"
+      }
+    }
+  ],
+  "determinista": true
+}

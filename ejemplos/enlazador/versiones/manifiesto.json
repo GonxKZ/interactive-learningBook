@@ -1,0 +1,37 @@
+{
+  "id": "enlazador/versiones",
+  "titulo": "Una función que cambia y conserva su versión anterior",
+  "archivos": [
+    "particulas.h",
+    "vieja.c",
+    "vieja.map",
+    "nueva.c",
+    "nueva.map",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "nombres",
+      "titulo": "Lo que ofrece cada biblioteca",
+      "orden": "mkdir vieja nueva\nfor b in vieja nueva; do\n  gcc -std=c23 -O2 -fpic -shared -Wl,--version-script=$b.map $b.c -lm \\\n    -o $b/libfisica.so\n  echo \"$b:\"; nm -D $b/libfisica.so | grep rapidez\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rapidez@@FISICA_2"
+        }
+      }
+    },
+    {
+      "id": "cruces",
+      "titulo": "Dos programas con las dos bibliotecas",
+      "orden": "for b in vieja nueva; do gcc -std=c23 principal.c -L$b -lfisica -o con-$b; done\nfor p in con-vieja con-nueva; do for b in vieja nueva; do\n  echo \"$p, ejecutado con la $b:\"; LD_LIBRARY_PATH=$b ./$p 2>&1\ndone; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "version `FISICA_2' not found"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

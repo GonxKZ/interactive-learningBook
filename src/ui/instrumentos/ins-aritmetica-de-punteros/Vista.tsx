@@ -54,7 +54,7 @@ function Cuenta({ estado: { cuenta, parada }, sucesos, pieza }: Pick<Props, 'est
           <code>{`${deTodos < 0 ? '-=' : '+='} ${String(Math.abs(deTodos))}`}</code>
         </>
       ) : (
-        <span>Todavía no se ha calculado nada</span>
+        <span>Aún no hay ninguna cuenta</span>
       )}
     </p>
   );
@@ -161,7 +161,9 @@ function BanderaDibujada({
       {...pieza(id)}
     >
       <code>
-        <span className="aritmetica-tipo">{tipo} </span>
+        <span className="aritmetica-tipo" data-largo={tipo.length > 8 ? '' : undefined}>
+          {`${tipo} `}
+        </span>
         {`*${nombre}`}
       </code>
     </span>

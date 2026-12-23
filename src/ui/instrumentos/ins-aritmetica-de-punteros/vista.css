@@ -342,6 +342,26 @@
 
   /* Las comillas no caben en un byte, y donde acaba un array y empieza otro hay que escribir en dos renglones. */
   @container vista (max-width: 12rem) {
+    .aritmetica {
+      max-block-size: calc(var(--alto-de-dibujo) - 1.5rem);
+    }
+
+    .aritmetica .aritmetica-cuenta {
+      flex-wrap: wrap;
+      align-content: center;
+      gap: 0 0.375rem;
+      min-block-size: 2.25rem;
+      white-space: normal;
+    }
+
+    .aritmetica-tipo[data-largo] {
+      display: none;
+    }
+
+    .aritmetica-bandera code {
+      padding-inline: 2px;
+    }
+
     .aritmetica-memoria {
       --letreros: 2;
     }

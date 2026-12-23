@@ -362,7 +362,7 @@ const unaDecimaDeMas: Escena = {
   horizonte: 240,
   fotogramas: [0, 20, 60, 120],
   prediccion: {
-    pregunta: 'Con 6,3 ms por paso se ven 60 imágenes por segundo. ¿Cuántas se ven con 6,4?',
+    pregunta: '¿Cuántas imágenes por segundo se ven con pasos de 6,4 ms, si con 6,3 se ven 60?',
     opciones: ['Las mismas', '59, casi las mismas', '30'],
     segun: 'las-dos-historias',
     correcta: ([, decima]) => {

@@ -1,0 +1,106 @@
+{
+  "id": "ocurre-antes/enumerar",
+  "titulo": "Todos los finales de un programa con hilos",
+  "archivos": [
+    "enumerar.py",
+    "mensaje.txt",
+    "relajado.txt",
+    "banderas.txt",
+    "sueltas.txt",
+    "normales.txt",
+    "si-el-otro.txt",
+    "tres.txt",
+    "a-mano.txt"
+  ],
+  "pasos": [
+    {
+      "id": "mensaje",
+      "titulo": "Un dato y su aviso, con release y acquire",
+      "orden": "python3 enumerar.py mensaje.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^      r1=1 r2=42$"
+        }
+      }
+    },
+    {
+      "id": "relajado",
+      "titulo": "Un dato y su aviso, con relaxed",
+      "orden": "python3 enumerar.py relajado.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^      carrera en `dato`, hilos 1 y 2$"
+        }
+      }
+    },
+    {
+      "id": "banderas",
+      "titulo": "Las dos banderas, atómicas",
+      "orden": "python3 enumerar.py banderas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^      r1=1 r2=1$"
+        }
+      }
+    },
+    {
+      "id": "sueltas",
+      "titulo": "Las dos banderas, con release y acquire",
+      "orden": "python3 enumerar.py sueltas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^      r1=0 r2=0$"
+        }
+      }
+    },
+    {
+      "id": "normales",
+      "titulo": "Las dos banderas, con variables corrientes",
+      "orden": "python3 enumerar.py normales.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^      carrera en `x`, hilos 1 y 2$"
+        }
+      }
+    },
+    {
+      "id": "si-el-otro",
+      "titulo": "Cada uno escribe si ha visto algo del otro",
+      "orden": "python3 enumerar.py si-el-otro.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^      r1=0 r2=0$"
+        }
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Un aviso que pasa por otro hilo",
+      "orden": "python3 enumerar.py tres.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^      r1=1 r2=1 r3=42$"
+        }
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Un cerrojo hecho con las dos banderas",
+      "orden": "python3 enumerar.py a-mano.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^      carrera en `dato`, hilos 1 y 2$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

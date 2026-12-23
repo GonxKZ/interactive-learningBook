@@ -1,0 +1,58 @@
+{
+  "id": "jvm/versiones",
+  "huella": "fcee056b629e417322c0a78063e411e3e4d0a7f157e2b87f45458a7c5ac03cba",
+  "huellas": {
+    "manifiesto": "8f8bc4883630f088edfe150273e01d7a480f2dcb835c46cc6479ab0b1470fa97",
+    "archivos": [
+      {
+        "nombre": "Libro.java",
+        "huella": "7962518a105189c3d90c59338f451a1a28fec0405ab4387799d3211067770cdc"
+      },
+      {
+        "nombre": "Usa.java",
+        "huella": "c9cabb58b9f67d69825eb24cfe92792640e721fc2bdd823cdc52a6d0b11f9810"
+      },
+      {
+        "nombre": "Tope.java",
+        "huella": "20f744fa76154a82f238874868a18ec122174b4099330a7b60200e9b64f85afc"
+      },
+      {
+        "nombre": "Lee.java",
+        "huella": "721d1e0eecf9b148c15ab017bd11975e8efb60af1e20e6d21e0f3c962f5625fc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:44:42.489Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "juntas",
+      "orden": "javac Libro.java Usa.java && java Usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza\n160\n",
+      "errores": ""
+    },
+    {
+      "id": "una-sola",
+      "orden": "mkdir -p nuevo && sed 's/static int/static long/' Libro.java > nuevo/Libro.java && javac -d . nuevo/Libro.java && java Usa",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "empieza\n",
+      "errores": "Exception in thread \"main\" java.lang.NoSuchMethodError: 'int Libro.paginas()'\n\tat Usa.main(Usa.java:4)\n"
+    },
+    {
+      "id": "constante",
+      "orden": "javac Tope.java Lee.java && java Lee && mkdir -p otro && sed 's/10/20/' Tope.java > otro/Tope.java && javac -d . otro/Tope.java && java Lee",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n10\n",
+      "errores": ""
+    }
+  ]
+}

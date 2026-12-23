@@ -1,0 +1,14 @@
+llegan = 0
+ronda = 0
+mi_ronda = 0
+
+3 hilos trabaja, en bucle:
+    coge m
+    mi_ronda = ronda
+    llegan = llegan + 1
+    si llegan == 3:
+        llegan = 0
+        ronda = 1 - ronda
+        avisa a todos c
+    mientras ronda == mi_ronda: espera c
+    suelta m

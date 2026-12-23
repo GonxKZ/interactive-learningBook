@@ -208,6 +208,10 @@
     font-weight: var(--peso-fuerte);
   }
 
+  .buddy__dueno > em > b {
+    font-weight: inherit;
+  }
+
   .buddy__dueno > small {
     font-size: 0.6875rem;
   }

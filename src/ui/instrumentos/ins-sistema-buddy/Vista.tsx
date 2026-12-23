@@ -117,9 +117,9 @@ function Trozo({
       )}
       {paraQuien !== null && (
         <span className="buddy__dueno">
-          <em data-valor>
+          <em>
             {conSitio && <span>para </span>}
-            {paraQuien.dueno.letra}
+            <b data-valor>{paraQuien.dueno.letra}</b>
           </em>
         </span>
       )}

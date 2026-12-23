@@ -103,9 +103,9 @@ La cola se acorta repartiendo a los hilos entre más contadores. En la primera c
 
 Con dos contadores no se gana nada, con 32 se va seis veces más rápido y con mil la cola casi ha desaparecido. A partir de 16 384 contadores seguidos el tiempo es el de lanzar los bloques.
 
-La segunda columna sorprende más. En una CPU pondríamos cada contador en su <T id="linea-de-cache">línea</T> para que los núcleos no se la quitasen unos a otros. En la GPU es al revés, y con muchos contadores va peor. Un warp hace los 32 atómicos con una instrucción. Con las direcciones seguidas les basta una línea, y con los contadores separados tocan 32. Es lo mismo que contamos para las lecturas en <C id="memoria-global-de-gpu">memoria global</C>. En la última fila hay además 128 MiB de contadores, que no caben en los 32 MiB de la L2, y muchas sumas tienen que esperar a que el suyo venga de la memoria de la tarjeta.
+La segunda columna sorprende más. En una CPU pondríamos cada contador en su <T id="linea-de-cache">línea</T> para que los núcleos no se la quitasen unos a otros. En la GPU no se gana en ninguna fila, y desde dos contadores suele ir peor, a veces varias veces peor. Un warp hace los 32 atómicos con una instrucción. Con las direcciones seguidas les basta una línea, y con los contadores separados tocan 32. Es lo mismo que contamos para las lecturas en <C id="memoria-global-de-gpu">memoria global</C>. En la última fila hay además 128 MiB de contadores, que no caben en los 32 MiB de la L2, y muchas sumas tienen que esperar a que el suyo venga de la memoria de la tarjeta.
 
-Así que un atómico cuesta por dos motivos distintos. Uno es que muchos hilos quieran la misma dirección. El otro es el de cualquier lectura, que los carriles de un warp pidan cosas que están lejos unas de otras. Separar los contadores alivia el primero y empeora el segundo.
+Así que un atómico cuesta por dos motivos distintos. Uno es que muchos hilos quieran la misma dirección. El otro es el de cualquier lectura, que los carriles de un warp pidan cosas que están lejos unas de otras. Lo primero se alivia con más contadores. Ponerlos lejos unos de otros no ayuda a nadie y empeora lo segundo.
 
 En la primera salida hay otra forma, un contador para cada bloque en su memoria compartida, y es la más rápida de todas:
 
@@ -215,7 +215,7 @@ El bucle sigue ahí y los carriles salen de él en momentos distintos, pero ahor
 
 <Desarrolla tema="mascaras-y-syncwarp" />
 
-El primer argumento de todas estas funciones es la lista de los carriles que participan. La función los espera, hace su trabajo y los suelta. Tiene tres condiciones <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.6.6" />. El hilo que llama tiene que estar en la máscara, los demás que estén en ella también tienen que llamar, y todos han de pasar la misma. Si no se cumplen, el kernel se puede quedar parado o dar cualquier cosa.
+El primer argumento de todas estas funciones es la lista de los carriles que participan. La función los espera, hace su trabajo y los suelta. Tiene tres condiciones <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.6.6" />. El hilo que llama tiene que estar en la máscara, los demás que estén en ella también tienen que llamar, si no han acabado ya el kernel, y todos han de pasar la misma. Si no se cumplen, el kernel se puede quedar parado o dar cualquier cosa.
 
 Hasta CUDA 9, de 2017, no había máscara. Las funciones se llamaban `__shfl` o `__ballot`, y daban por hecho que los 32 carriles iban juntos. En las GPU de entonces casi siempre era verdad. Volta trajo la <T id="planificacion-independiente-de-hilos">planificación independiente de hilos</T>, que vimos en <C id="simt">treinta y dos a la vez</C>, y desde entonces dos carriles pueden ir por sitios distintos aunque el código parezca decir que están juntos. El programa que contaba con eso funcionaba o no según la tarjeta y la versión del compilador <F id="17-2018-lin-warp-level-primitives" en="§Implicit Warp-Synchronous Programming is Unsafe" />.
 
@@ -316,7 +316,7 @@ Con `float` cambia cada vez, y además falta un 2 %, más de cien mil. Con `doub
 
 Ningún atómico se ha perdido. Lo que ocurre es que al sumar números de <T id="coma-flotante">coma flotante</T> hay que redondear, y el resultado depende del orden <F id="17-2026-nvidia-floating-point-13-5" en="§2.2" />. Los hilos no llegan al total siempre en el mismo orden, así que cada ejecución redondea de una forma.
 
-El 2 % que falta es otro asunto. Cuando el total pasa de cuatro millones, entre un `float` y el siguiente hay medio. Si se le suma un número menor que un cuarto, el resultado se redondea a lo que ya había, como si no se hubiera sumado nada. La mitad de nuestros números son así. Es lo que se contaba en <C id="error-numerico">cuando sumar está mal</C>, y aquí es peor que en otros sitios porque se van sumando números pequeños a un total enorme, uno a uno.
+El 2 % que falta es otro asunto. Cuanto mayor es un `float`, más lejos está el siguiente. Cuando el total pasa de dos millones solo puede ir de cuarto en cuarto, y cuando pasa de cuatro, de medio en medio. Si se le suma un número menor que la mitad de ese salto, el resultado se redondea a lo que ya había, como si no se hubiera sumado nada. En el último tramo le pasa a la mitad de nuestros números, que son menores que un cuarto. Otros se redondean hacia arriba, pero no llegan a compensar lo que se pierde. Es lo que se contaba en <C id="error-numerico">cuando sumar está mal</C>, y aquí es peor que en otros sitios porque se van sumando números pequeños a un total enorme, uno a uno.
 
 `double` arregla la precisión y no el orden. Si hace falta que dos ejecuciones den exactamente lo mismo, hay dos caminos. Uno es sumar siempre en el mismo orden, con un árbol que no dependa de quién llega antes, y se cuenta en <C id="reduccion">sumar un vector entre miles de hilos</C>. El otro es que el orden no importe. Los enteros se suman sin redondear, así que basta con pasar cada número a <T id="coma-fija">coma fija</T>, que aquí es contar cuántos trozos de 2<sup>−40</sup> tiene, y sumar trozos en un entero de 64 bits.
 
@@ -451,7 +451,7 @@ El carril 20 tiene delante al 3, al 5, al 8 y al 9. Es el 4 del grupo, y se llev
 
 <Ejercicio id="cuanto-tarda-la-cola" titulo="Cuánto tarda la cola" tipo="lapiz">
 
-Un kernel simula fotones. Lanza 10 millones de hilos, y cada uno suma en el mismo contador, de 64 bits, 20 veces a lo largo de su vida. Las sumas van repartidas en el tiempo y los carriles casi nunca coinciden, así que el compilador no puede agruparlas. Con los 0,46 nanosegundos de esta GPU, ¿cuánto se va en el contador? ¿Y si cada hilo lleva su cuenta en un registro y la suma una vez al acabar?
+Un kernel simula fotones. Lanza 10 millones de hilos, y cada uno suma en el mismo contador, de 64 bits, 20 veces a lo largo de su vida. Las sumas van repartidas en el tiempo y los carriles casi nunca coinciden, así que los grupos que hace el compilador suelen ser de uno. Con los 0,46 nanosegundos de esta GPU, ¿cuánto dura como poco el kernel, por rápido que sea lo demás? ¿Y si cada hilo lleva su cuenta en un registro y la suma una vez al acabar?
 
 <Pista>
 
@@ -461,9 +461,9 @@ Un millón de veces un nanosegundo es un milisegundo.
 
 <Solucion>
 
-Son 200 millones de sumas. Por 0,46 salen 92 milisegundos, y ninguna GPU con más SM lo mejoraría, porque la cola es una sola.
+Son 200 millones de sumas. Por 0,46 salen 92 milisegundos. No se añaden a lo que tarde la simulación, porque unos hilos simulan mientras otros esperan su turno, pero el kernel no puede acabar antes. Poner más SM no lo mejoraría, porque la cola es una sola.
 
-Con la cuenta en un registro hay 10 millones de sumas, 4,6 milisegundos. Es privatizar por hilo, sin memoria compartida ni barreras. Si además acaban juntos los carriles de cada warp, la dirección es la misma para todos y el compilador agrupa. Quedarían 312 500 atómicos y unos 0,14 milisegundos.
+Con la cuenta en un registro hay 10 millones de sumas, y el mínimo baja a 4,6 milisegundos. Es privatizar por hilo, sin memoria compartida ni barreras. Si además acaban juntos los carriles de cada warp, los grupos del compilador son de 32. Quedarían 312 500 atómicos y unos 0,14 milisegundos.
 
 </Solucion>
 

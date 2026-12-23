@@ -1,0 +1,65 @@
+{
+  "id": "hilos-en-rust/canal",
+  "huella": "64705bbf29fe7b4565bd73fc0375e6dc944e85848034adb096f3aa3353f7058a",
+  "huellas": {
+    "manifiesto": "acab3aacc83eef3c5687e8846ce5618e34522267f570b6b44c0d1573dbf8bf2f",
+    "archivos": [
+      {
+        "nombre": "canal.rs",
+        "huella": "8b51e99fbb7154a828f983e2337a0ab693f202ee0f7f94342531b40f19a1f0da"
+      },
+      {
+        "nombre": "sin-promesa.rs",
+        "huella": "c724d0a8e66626f32ff6c004e33151fa137f6b322e28c5f81faaee7169e2d2b7"
+      },
+      {
+        "nombre": "dos-veces.rs",
+        "huella": "2d01c5f25fd57c00882d24752455288748c608cb281e0daab3dedc9275389f38"
+      },
+      {
+        "nombre": "con-rc.rs",
+        "huella": "2c528de5cfbe020765c2c18b08d8933a51a828f9f584d110699d806b30bf964e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:27:15.676Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "canal",
+      "orden": "rustc --edition 2024 canal.rs && ./canal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola desde el otro hilo\n¿las letras siguen en el mismo sitio? true\ny si se va sin enviar, None\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-promesa",
+      "orden": "rustc --edition 2024 sin-promesa.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `UnsafeCell<Option<(String, usize)>>` cannot be shared between threads safely\n  --> sin-promesa.rs:47:30\n   |\n47 |       let hilo = thread::spawn(move || {\n   |  ________________-------------_^\n   | |                |\n   | |                required by a bound introduced by this call\n48 | |         let carta = String::from(\"hola desde el otro hilo\");\n49 | |         let salida = carta.as_ptr() as usize;\n50 | |         emisor.enviar((carta, salida));\n51 | |     });\n   | |_____^ `UnsafeCell<Option<(String, usize)>>` cannot be shared between threads safely\n   |\n   = help: within `Hueco<(String, usize)>`, the trait `Sync` is not implemented for `UnsafeCell<Option<(String, usize)>>`\nnote: required because it appears within the type `Hueco<(String, usize)>`\n  --> sin-promesa.rs:7:8\n   |\n 7 | struct Hueco<T> {\n   |        ^^^^^\n   = note: required for `Arc<Hueco<(String, usize)>>` to implement `Send`\nnote: required because it appears within the type `Emisor<(String, usize)>`\n  --> sin-promesa.rs:12:8\n   |\n12 | struct Emisor<T>(Arc<Hueco<T>>);\n   |        ^^^^^^\nnote: required because it's used within this closure\n  --> sin-promesa.rs:47:30\n   |\n47 |     let hilo = thread::spawn(move || {\n   |                              ^^^^^^^\nnote: required by a bound in `spawn`\n  --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/functions.rs:125:0\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    },
+    {
+      "id": "dos-veces",
+      "orden": "rustc --edition 2024 dos-veces.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: use of moved value: `emisor`\n  --> dos-veces.rs:54:5\n   |\n52 |     let (emisor, _receptor) = canal();\n   |          ------ move occurs because `emisor` has type `Emisor<i32>`, which does not implement the `Copy` trait\n53 |     emisor.enviar(1);\n   |            --------- `emisor` moved due to this method call\n54 |     emisor.enviar(2);\n   |     ^^^^^^ value used here after move\n   |\nnote: `Emisor::<T>::enviar` takes ownership of the receiver `self`, which moves `emisor`\n  --> dos-veces.rs:27:15\n   |\n27 |     fn enviar(self, mensaje: T) {\n   |               ^^^^\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    },
+    {
+      "id": "con-rc",
+      "orden": "rustc --edition 2024 con-rc.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `Rc<&str>` cannot be sent between threads safely\n  --> con-rc.rs:54:19\n   |\n54 |     thread::spawn(move || println!(\"{:?}\", receptor.recibir()));\n   |     ------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Rc<&str>` cannot be sent between threads safely\n   |     |\n   |     required by a bound introduced by this call\n   |\n   = help: the trait `Send` is not implemented for `Rc<&str>`\nnote: required for `Hueco<Rc<&str>>` to implement `Sync`\n  --> con-rc.rs:15:22\n   |\n15 | unsafe impl<T: Send> Sync for Hueco<T> {}\n   |                ----  ^^^^     ^^^^^^^^\n   |                |\n   |                unsatisfied trait bound introduced here\n   = note: required for `Arc<Hueco<Rc<&str>>>` to implement `Send`\nnote: required because it appears within the type `Receptor<Rc<&str>>`\n  --> con-rc.rs:19:8\n   |\n19 | struct Receptor<T>(Arc<Hueco<T>>);\n   |        ^^^^^^^^\nnote: required because it's used within this closure\n  --> con-rc.rs:54:19\n   |\n54 |     thread::spawn(move || println!(\"{:?}\", receptor.recibir()));\n   |                   ^^^^^^^\nnote: required by a bound in `spawn`\n  --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/functions.rs:125:0\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    }
+  ]
+}

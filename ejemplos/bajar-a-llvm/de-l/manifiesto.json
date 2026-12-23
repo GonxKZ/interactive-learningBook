@@ -13,6 +13,7 @@
     "azar.ts",
     "compara.ts",
     "nsw.diff",
+    "pliega.diff",
     "suma.l",
     "hola.l",
     "desborda.l",
@@ -21,7 +22,9 @@
     "mil.l",
     "poco.l",
     "mayor.l",
-    "junta.l"
+    "junta.l",
+    "ambos.l",
+    "dias.l"
   ],
   "pasos": [
     {
@@ -273,6 +276,89 @@
         "clase": "exito",
         "salida": {
           "contiene": "distintos: 0"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "ambos-ir",
+      "titulo": "Un `y` en IR",
+      "orden": "node emite.ts ambos.l --solo dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "phi i1"
+        }
+      }
+    },
+    {
+      "id": "ambos-o2",
+      "titulo": "El mismo `y`, optimizado",
+      "orden": "node emite.ts ambos.l | opt -S -O2 | sed -n '/@f.dentro(ptr/,/^}/p' | sed 's/ *; preds.*//' | sed '/^}/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "select"
+        }
+      }
+    },
+    {
+      "id": "dias-ir",
+      "titulo": "Dos productos que se podían haber hecho antes",
+      "orden": "node emite.ts dias.l --solo segundos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i64 24, i64 60"
+        }
+      }
+    },
+    {
+      "id": "dias-pliega",
+      "titulo": "Con las cuentas ya hechas",
+      "orden": "patch -s -o pliega.ts emisor.ts pliega.diff\nEMISOR=pliega.ts node emite.ts dias.l --solo segundos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i64 86400"
+        }
+      }
+    },
+    {
+      "id": "dias-o2",
+      "titulo": "Lo que hace opt con el emisor de siempre",
+      "orden": "node emite.ts dias.l | opt -S -O2 | sed -n '/@f.segundos(ptr/,/^}/p' | sed 's/ *; preds.*//' | sed '/^}/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i64 86400"
+        }
+      }
+    },
+    {
+      "id": "compara-pliega",
+      "titulo": "El emisor que hace cuentas, comparado",
+      "orden": "patch -s -o pliega.ts emisor.ts pliega.diff\nnode compara.ts 1000 pliega.ts -O0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintos: 0"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "compara-pliega-mal",
+      "titulo": "Si además pliega lo que no cabe",
+      "orden": "patch -s -o pliega.ts emisor.ts pliega.diff\nsed 's/const r = \\(.*\\);/const r = BigInt.asIntN(64, \\1);/' pliega.ts > mal.ts\nnode compara.ts 1000 mal.ts -O0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el más corto"
         }
       },
       "limites": {

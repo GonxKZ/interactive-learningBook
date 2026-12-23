@@ -1,8 +1,8 @@
 {
   "id": "paquetes-y-lambdas/expandir",
-  "huella": "67bdbd7bbd71e767049caada11796627bd245f2018ae967e9b57e1d12e29e6ee",
+  "huella": "fa7dd3be7be0bd697957cd2e00bf06f4a9ba713c0145d4aefc449d0827a8619c",
   "huellas": {
-    "manifiesto": "b625d9ee02fc79b63bf04944170332a6360429359330c57760d6e0f9c3a1f635",
+    "manifiesto": "e17db8687a81fb0043f74a78797b15c2e2291d63eaea61d4cff17ddf25d6d244",
     "archivos": [
       {
         "nombre": "expandir.cpp",
@@ -15,10 +15,14 @@
       {
         "nombre": "sin-puntos.cpp",
         "huella": "98d67ba7a7652ea205665c4466ae66f44a323625bb5a863de2c87a76f005409d"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "4248a7a107a049bc1d4ef2aa31e5eb2ed35e4564e09f10bd053d07d6294dc589"
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:01:51.015Z",
+  "ejecutado": "2026-12-23T10:58:29.170Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -73,6 +77,22 @@
       "senal": null,
       "salida": "",
       "errores": "sin-puntos.cpp:5:12: error: expression contains unexpanded parameter pack 'n'\n    5 |     return doble(n);\n      |            ^     ~\n1 error generated.\n"
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++11 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 2.5 9 ",
+      "errores": ""
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++11 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 2.5 9 ",
+      "errores": ""
     }
   ]
 }

@@ -108,7 +108,13 @@ Una instrucción no está en esa tabla, y suelta en una línea la expansión no 
 
 <Salida ejemplo="paquetes-y-lambdas/expandir" paso="suelta" />
 
-GCC se esperaba un punto y coma donde están los puntos, porque ahí no cabe ninguna lista. Para hacer algo con cada elemento sin guardar el resultado hacen falta los dos caminos del apartado siguiente.
+GCC se esperaba un punto y coma donde están los puntos, porque ahí no cabe ninguna lista. Para hacer algo con cada elemento hay que llevar la expansión a un sitio donde quepa. En C++11 se usaban a veces las llaves de un array que no servía para nada más:
+
+<Codigo ejemplo="paquetes-y-lambdas/expandir" archivo="llaves.cpp" resalta="8" />
+
+<Salida ejemplo="paquetes-y-lambdas/expandir" paso="llaves" />
+
+`(escribir(n), 0)` escribe el número y vale 0, y con esos ceros se rellena `hecho`. El primer 0 está para que el array tenga algo cuando el paquete llega vacío. Funciona, y hay que explicárselo a cada persona que lo lee.
 
 <Instrumento id="ins-expansor-de-paquetes" />
 
@@ -116,7 +122,7 @@ GCC se esperaba un punto y coma donde están los puntos, porque ahí no cabe nin
 
 <Desarrolla tema="recursion-o-plegado" />
 
-En C++11, la única manera de recorrer un paquete era separar el primero de los demás:
+En C++11, la manera corriente de recorrer un paquete era separar el primero de los demás:
 
 <Codigo ejemplo="paquetes-y-lambdas/recorrer" archivo="recursion.cpp" resalta="3,5-9" />
 
@@ -132,7 +138,7 @@ El patrón es `std::print("{} ", valores)`, y las copias quedan unidas por el op
 
 <Salida ejemplo="paquetes-y-lambdas/recorrer" paso="cuantas" />
 
-Son cuatro contra una, y con veinte argumentos serían veintiuna. A Stroustrup, la manera de programar que traían las variádicas le resultaba al principio «demasiado recursiva» <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.2, pág. 55" />. La recursión sigue haciendo falta cuando lo que se hace con un argumento decide qué se hace con los que quedan. Gregor puso de ejemplo un `printf` que mira el texto hasta encontrar un hueco, escribe ahí el primer valor y se llama con el resto del texto y de los valores <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.2, pág. 56" />.
+Con la recursión fabrica tres, y la que no recibe nada la has escrito tú. Con el plegado fabrica una. Con veinte argumentos serían veinte contra una. A Stroustrup, la manera de programar que traían las variádicas le resultaba al principio «demasiado recursiva» <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.2, pág. 55" />. La recursión sigue haciendo falta cuando lo que se hace con un argumento decide qué se hace con los que quedan. Gregor puso de ejemplo un `printf` que mira el texto hasta encontrar un hueco, escribe ahí el primer valor y se llama con el resto del texto y de los valores <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.2, pág. 56" />.
 
 ## Por qué lado se empieza a juntar
 
@@ -196,7 +202,7 @@ Para eso está el 0 de `(0 + ... + n)`. Con él la suma de nada es 0.
 
 <Desarrolla tema="indexacion-de-paquetes" />
 
-Quedarse con el último argumento parece fácil y no lo era. En C++11 hacía falta otra recursión, o un truco que mete todos en una tupla para poder pedirlos por su número:
+Quedarse con el último argumento parece fácil y no lo era. Desde C++17 lo da `return (n, ...);`, a cambio de un aviso de GCC y otro de Clang, que ven que lo de la izquierda de cada coma no sirve para nada. Para el segundo o el tercero no hay plegado que valga. En C++11 hacía falta otra recursión, o un truco que mete todos en una tupla para poder pedirlos por su número:
 
 <Codigo ejemplo="paquetes-y-lambdas/indice" archivo="antes.cpp" resalta="6" />
 
@@ -240,7 +246,7 @@ Desde C++17, `auto [x, y] = punto;` da un nombre a cada parte de un objeto. Hay 
 
 <Salida ejemplo="paquetes-y-lambdas/ligadura" paso="clang" />
 
-También se pueden mezclar. Con `auto [primero, ...resto] = tupla;` se separa el primero de los demás, que es lo que hacía la recursión de antes con los argumentos. Tiene que estar dentro de una plantilla, porque un paquete solo tiene sentido donde el compilador escribe varias copias del código <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.1, párr. 7" />. Clang lo hace desde la versión 21 <F id="07-spec-2026-clang-cxx-status" en="P1061R10" /> y GCC desde la 16 <F id="07-spec-2026-gcc-cxx-status" en="P1061R10" />, así que el GCC 15.2 de este libro no pasa de los puntos:
+También se pueden mezclar. Con `auto [primero, ...resto] = tupla;` se separa el primero de los demás, que es lo que hacía la recursión de antes con los argumentos. La norma pide que esté dentro de una plantilla <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.1, párr. 7" />. Clang lo hace desde la versión 21 <F id="07-spec-2026-clang-cxx-status" en="P1061R10" /> y GCC desde la 16 <F id="07-spec-2026-gcc-cxx-status" en="P1061R10" />, así que el GCC 15.2 de este libro no pasa de los puntos:
 
 <Salida ejemplo="paquetes-y-lambdas/ligadura" paso="gcc" />
 
@@ -344,7 +350,7 @@ Las dos últimas solo tienen sentido dentro de una función miembro:
 
 Aquí `vida` quiere decir `this->vida`, y lo que se puede capturar es `this`. Con `[this]` se guarda la dirección de la nave, y con `[*this]`, la nave.
 
-De ahí sale la primera trampa de `[=]`. Se lee como «copia todo lo que uses», y dentro de una clase copiaba el puntero sin decirlo. Quien cambiaba `[&]` por `[=]` para no depender de la nave seguía dependiendo de ella. Desde C++20 está desaconsejado, y GCC avisa <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.3, párr. 7" />:
+De ahí sale la primera trampa de `[=]`. Se lee como «copia todo lo que uses», y dentro de una clase copiaba el puntero sin decirlo. Quien cambiaba `[&]` por `[=]` para no depender de la nave seguía dependiendo de ella. Desde C++20 está desaconsejado <F id="07-spec-2023-wg21-cpp23-n4950" en="§D.3" />, y GCC avisa:
 
 <Salida ejemplo="paquetes-y-lambdas/nave" paso="igual" />
 
@@ -493,7 +499,7 @@ Con GCC y `-O2`:
   </Respuesta>
 </Predice>
 
-Las tres lambdas guardan la dirección de la misma `i`. Cuando se las llama, el bucle ha terminado e `i` ya no existe. La norma avisa en una nota de que llamar a una lambda así es probable que acabe en comportamiento indefinido <F id="08-spec-2026-eel-expr-prim-lambda" en="[expr.prim.lambda.capture], nota 10" />, y aquí acaba en él, porque las tres leen esa `i`. En la primera salida se ve qué hay ahora en ese sitio. La segunda es más peligrosa, porque los tres treses tienen una explicación razonable, «es lo último que valió `i`», y alguien podría dar por bueno que siempre pasa eso.
+Las tres lambdas guardan la dirección de la misma `i`. Cuando se las llama, el bucle ha terminado e `i` ya no existe. La norma avisa en una nota de que llamar a una lambda así es probable que acabe en comportamiento indefinido <F id="08-spec-2026-eel-expr-prim-lambda" en="[expr.prim.lambda.capture], nota 10" />, y aquí acaba en él, porque las tres leen esa `i`. <Epi c="observacion">En la primera salida los números van de 32 en 32, que es lo que mide un `std::function`. En el sitio de `i` está ahora el puntero con el que el segundo bucle recorre el vector.</Epi> La segunda es más peligrosa, porque los tres treses tienen una explicación razonable, «es lo último que valió `i`», y alguien podría dar por bueno que siempre pasa eso.
 
 <Lamina id="lam-lambda-por-dentro" recorrido="demasiado-tarde" />
 
@@ -527,7 +533,15 @@ Sin capturas es una clase vacía y mide un byte, porque dos objetos distintos no
 
 <Epi c="implementacion">Cada captura por referencia cuesta 8 bytes en GCC y en Clang, que guardan la dirección.</Epi> La norma deja sin decir si tiene que haber un miembro para eso <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.3, párr. 12" />, y un compilador que supiera que las variables están juntas en la pila podría guardar una sola dirección para todas.
 
-La última línea no es una lambda. `std::function<int(int)>` es una clase de la biblioteca que puede guardar cualquier cosa que se llame con un `int` y devuelva un `int`, hoy una lambda y mañana otra. <Epi c="implementacion">En libstdc++ ocupa 32 bytes, lleve lo que lleve.</Epi> Si lo que se le da no cabe, pide memoria aparte, y para llamarlo pasa por un puntero. Hace falta cuando hay que guardar en un vector tareas que no son de la misma clase, como en el apartado anterior, y sobra cuando basta con `auto`. Cómo está hecha se explica en <C id="borrado-de-tipos">Borrar el tipo</C>.
+La última línea no es una lambda. `std::function<int(int)>` es una clase de la biblioteca que puede guardar cualquier cosa que se llame con un `int` y devuelva un `int`, hoy una lambda y mañana otra. <Epi c="implementacion">En libstdc++ ocupa 32 bytes, lleve lo que lleve.</Epi> Dentro hay sitio para 16 bytes, y lo que no cabe va a memoria pedida aparte. Este programa cuenta las veces que se pide:
+
+<Codigo ejemplo="paquetes-y-lambdas/medidas" archivo="funcion.cpp" resalta="9-12,19-21,27-29" />
+
+<Salida ejemplo="paquetes-y-lambdas/medidas" paso="funcion" />
+
+La tercera mide lo mismo que la primera y ha pedido memoria. <Epi c="implementacion">libstdc++ solo guarda dentro lo que se puede copiar byte a byte, y copiar un `std::shared_ptr` obliga además a subir una cuenta.</Epi>
+
+Para llamar a lo que lleva, un `std::function` pasa siempre por un puntero. Hace falta cuando hay que guardar en un vector tareas que no son de la misma clase, como en el apartado anterior, y sobra cuando basta con `auto`. Cómo está hecho se explica en <C id="borrado-de-tipos">Borrar el tipo</C>.
 
 Copiar una lambda copia todo lo que lleva. Una con `[lista]` y un vector de un millón de números dentro copia el millón al crearla, y otra vez cada vez que se pasa por valor.
 

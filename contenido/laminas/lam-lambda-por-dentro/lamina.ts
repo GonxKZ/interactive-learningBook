@@ -118,7 +118,7 @@ const lamina: Lamina = {
       nombre: 'Bytes 8 a 15',
       categoria: 'observacion',
       queEs: 'La dirección de `total`.',
-      porQue: 'No es `total`, es dónde está.',
+      porQue: 'Dice dónde está `total`, y no cuánto vale.',
     },
     {
       id: 'fuera',

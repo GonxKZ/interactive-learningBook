@@ -4,7 +4,8 @@
   "archivos": [
     "expandir.cpp",
     "suelta.cpp",
-    "sin-puntos.cpp"
+    "sin-puntos.cpp",
+    "llaves.cpp"
   ],
   "pasos": [
     {
@@ -63,6 +64,28 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "expression contains unexpanded parameter pack 'n'"
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "En C++11, con GCC",
+      "orden": "g++ -std=c++11 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 2.5 9 "
+        }
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "En C++11, con Clang",
+      "orden": "clang++ -std=c++11 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 2.5 9 "
+        }
       }
     }
   ],

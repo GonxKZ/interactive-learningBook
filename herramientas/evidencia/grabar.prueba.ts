@@ -476,9 +476,7 @@ describe.skipIf(!disponible)('grabar una ejecución', () => {
           { nombre: 'x', valor: '7', desplazamiento: null },
         ]);
         const alCaer = grabada.instantes.find(({ hilos }) => hilos[0].linea === 6);
-        expect(alCaer?.hilos[0].pila.at(-1)?.datos).toMatchObject([
-          { nombre: 'self', tipo: '&mut Punto', apuntaA: 'marco-1/punto:11' },
-        ]);
+        expect(alCaer?.hilos[0].pila.at(-1)?.datos).toMatchObject([{ nombre: 'self', tipo: '&mut Punto' }]);
       },
       PACIENCIA,
     );

@@ -1,0 +1,41 @@
+{
+  "id": "c-frente-a-cpp/void-asterisco",
+  "titulo": "Lo que se pierde al pasar por `void*`",
+  "archivos": [
+    "apagar.c"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "Como C, con todos los avisos",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c apagar.c && echo \"$c no dice nada\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc no dice nada\nclang no dice nada"
+        }
+      }
+    },
+    {
+      "id": "vigilado",
+      "titulo": "Como C, vigilando la memoria al ejecutar",
+      "orden": "gcc -std=c23 -g -fsanitize=address -static-libasan apagar.c -o p && ./p 2>&1 | grep -oE \"stack-buffer-overflow|WRITE of size [0-9]+\" | sort -u",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "WRITE of size 4\nstack-buffer-overflow"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Como C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ apagar.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion from ‘void*’ to ‘int*’"
+      }
+    }
+  ],
+  "determinista": true
+}

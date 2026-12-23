@@ -1,0 +1,57 @@
+{
+  "id": "asincronia/servidor",
+  "huella": "09d2f18ea7c43d3a8c0be84de839ee3761afe756e79c5bc3954ad061fe75a263",
+  "huellas": {
+    "manifiesto": "f65b57b43c75b8c9a2260e10fc1a573b90ea9659daa424f0d5dfcdad8124cbed",
+    "archivos": [
+      {
+        "nombre": "uno.py",
+        "huella": "54a518fdbfd47efad8518ed95173d105fe17698aafd5b2f47557c18376b6be1a"
+      },
+      {
+        "nombre": "hilos.py",
+        "huella": "cb04defa7ec17dc747014d9d106587aaf3ff2fa13b467f66fea177a7cb826a62"
+      },
+      {
+        "nombre": "avisos.py",
+        "huella": "403c2cdbbd904f96e4ee5cbd496cc2c5d62895020fb9fba06286c50ecd8ad712"
+      },
+      {
+        "nombre": "prueba.py",
+        "huella": "49407b8fa4151100873305884a3b434c450e2cb05fbbfb3f305d9159812c8fd0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:24:51.760Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "uno",
+      "orden": "python3 prueba.py uno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Luis: nadie contesta\nAna:  Hola, Ana\nAna:  Ana: ya estoy\n",
+      "errores": ""
+    },
+    {
+      "id": "hilos",
+      "orden": "python3 prueba.py hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Luis: Hola, Luis\nAna:  Hola, Ana\nAna:  Ana: ya estoy\nEva:  Hola, Eva\ncon 203 conexiones, hilos del servidor: 204\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "python3 prueba.py avisos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Luis: Hola, Luis\nAna:  Hola, Ana\nAna:  Ana: ya estoy\nEva:  Hola, Eva\ncon 203 conexiones, hilos del servidor: 1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "corutinas/a-mano",
+  "huella": "f233ad5ac4c3d33a2bc52b0ea233c237b99642a652be5e9efaaf763d07eacc01",
+  "huellas": {
+    "manifiesto": "edaf1dd92a14a837114eec5e79ec7711070bd81bf2d0fcb65cacead9fcfbd61b",
+    "archivos": [
+      {
+        "nombre": "cuenta.c",
+        "huella": "b19a41e14e4ea4a844adc9e53a945fbf0090931050fcad49ab49f57efb4e737f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:45.347Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 cuenta.c -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 2 \nocupa 16 bytes\n",
+      "errores": ""
+    }
+  ]
+}

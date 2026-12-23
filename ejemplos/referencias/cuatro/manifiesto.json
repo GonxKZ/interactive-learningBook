@@ -1,0 +1,51 @@
+{
+  "id": "referencias/cuatro",
+  "titulo": "Sumar uno y lo que no se puede declarar",
+  "determinista": true,
+  "archivos": [
+    "cuatro.cpp",
+    "prohibido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuatro",
+      "titulo": "Sumar uno a cada una, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 20\nel puntero avanza 4\nla dirección, 1"
+        }
+      }
+    },
+    {
+      "id": "cuatro-clang",
+      "titulo": "Sumar uno a cada una, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 20\nel puntero avanza 4\nla dirección, 1"
+        }
+      }
+    },
+    {
+      "id": "prohibido",
+      "titulo": "Cuatro declaraciones prohibidas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c prohibido.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "array of references"
+      }
+    },
+    {
+      "id": "prohibido-clang",
+      "titulo": "Cuatro declaraciones prohibidas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c prohibido.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "array of references"
+      }
+    }
+  ]
+}

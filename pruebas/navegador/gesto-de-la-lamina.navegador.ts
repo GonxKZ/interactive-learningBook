@@ -49,7 +49,7 @@ async function levantar(page: Page): Promise<void> {
   await laLamina(page).locator('a[data-senala="condensador"]').filter({ visible: true }).first().click();
   // Sin tarjeta gráfica y con otras pruebas a la vez, la primera imagen tarda más de un minuto.
   await expect(laLamina(page)).toHaveAttribute('data-en-el-aire', '', { timeout: 120_000 });
-  await quieta(page);
+  await dondeSePara(page);
 }
 
 async function centro(uno: Locator): Promise<Punto> {
@@ -57,8 +57,17 @@ async function centro(uno: Locator): Promise<Punto> {
   if (caja === null) throw new Error('No se ve');
   return { x: caja.x + caja.width / 2, y: caja.y + caja.height / 2 };
 }
-/** El punto de la pieza del que cuelga su nombre: si algo se mueve, se mueve él. */
-const elPunto = (page: Page): Promise<Punto> => centro(page.locator('.capa-de-lamina circle'));
+/**
+ * El punto de la pieza del que cuelga su nombre: si algo se mueve, se mueve él. Se busca y se mide de una vez, porque al
+ * llegar la cámara se puede volver a escribir, y el de antes ya no está en la página.
+ */
+const elPunto = (page: Page): Promise<Punto> =>
+  page.evaluate(() => {
+    const punto = document.querySelector('.capa-de-lamina circle');
+    if (punto === null) throw new Error('No hay ningún nombre colgado');
+    const { x, y, width, height } = punto.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  });
 
 /** Un sitio de la lámina en el que no hay ninguna pieza, y otro del texto. */
 async function sinPieza(page: Page): Promise<Punto> {

@@ -1,0 +1,10 @@
+begin
+  procedure baja(n, hazlo); value n; integer n; procedure hazlo;
+  begin
+    procedure escribe; imprime(n);
+    if n = 1 then begin hazlo; escribe end
+    else baja(n - 1, escribe)
+  end;
+  procedure nada; ;
+  baja(3, nada)
+end

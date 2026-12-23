@@ -1,0 +1,60 @@
+{
+  "id": "swisstables/ciclos",
+  "titulo": "Los ciclos de una búsqueda en cinco tablas",
+  "archivos": [
+    "suiza.hpp",
+    "medir.cpp",
+    "medir.hpp",
+    "medir.rs",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Quince tandas de veinte mil búsquedas por tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^64 14 suiza \\d+\\.\\d \\d+\\.\\d$"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Lo mismo con HashMap",
+      "orden": "rustc --edition 2024 -O medir.rs -o medir-rust && ./medir-rust | tee medidas-rust.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^64 14 rust-con-semilla \\d+\\.\\d \\d+\\.\\d$"
+        }
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La tanda más corta de cada tabla",
+      "orden": "LC_ALL=C awk -f resumen.awk medidas.txt medidas-rust.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +64 MiB +0\\.8750 rust-con-semilla +\\d+ +\\d+$"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuánto cuesta una búsqueda según la tabla, su tamaño y lo llena que esté?",
+    "magnitud": "Ciclos por búsqueda",
+    "unidad": "ciclos",
+    "variable": "La tabla, su tamaño en MiB y su carga en dieciseisavos",
+    "amenazas": [
+      "El procesador iba en modo de bajo consumo. A más frecuencia, la memoria principal queda más lejos contada en ciclos.",
+      "Había otros programas usando la caché de tercer nivel y la memoria. Las tandas de cada tabla se reparten a lo largo de la medida y en el texto se usa la más corta.",
+      "El programa de Rust se ejecuta después del de C++, y la máquina puede no estar igual en los dos. Las tablas usan la misma función y el mismo número de casillas, con claves al azar distintas.",
+      "La `lfence` cuesta unos veinte ciclos, que están contados en todas las filas. La fila «nada» es el bucle sin tabla."
+    ]
+  }
+}

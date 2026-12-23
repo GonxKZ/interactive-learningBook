@@ -163,6 +163,15 @@ describe('con muchas', () => {
     }
   });
 
+  it('escritas del revés, el sitio de cada hoja no cambia mientras entran', () => {
+    const paginas = Array.from({ length: 32 }, (_, i) => 31 - i);
+    const estados = historia({ guion: paginas.map((pagina) => ({ tipo: 'poner', pagina })) });
+    const altos = estados
+      .filter(({ tarea, guion }) => tarea !== null || guion.length > 0)
+      .map((estado) => Math.max(alAcabar(estado).alto, dibujar(estado).alto));
+    expect(new Set(altos)).toEqual(new Set([30 * BORDE + 2]));
+  });
+
   it('las tablas nuevas de una tanda son las suyas', () => {
     const nuevas = (paso: number): number =>
       conSucesos(separadas, paso).tablas.filter(({ nueva }) => nueva).length;

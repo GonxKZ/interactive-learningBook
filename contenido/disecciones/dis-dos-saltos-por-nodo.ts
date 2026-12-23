@@ -25,7 +25,7 @@ const diseccion: Diseccion = {
     primero: [{ linea: 6, columna: 1, lineaFinal: 6, columnaFinal: 22 }],
     'primero/flecha': [{ linea: 6, columna: 5, lineaFinal: 6, columnaFinal: 13 }],
     'primero/quien': [{ linea: 6, columna: 14, lineaFinal: 6, columnaFinal: 20 }],
-    acepta: [{ linea: 1, columna: 1, lineaFinal: 1, columnaFinal: 47 }],
+    acepta: [{ linea: 1, columna: 1, lineaFinal: 3, columnaFinal: 2 }],
     'acepta/segundo': [{ linea: 2, columna: 5, lineaFinal: 2, columnaFinal: 17 }],
     'acepta/esto': [{ linea: 2, columna: 18, lineaFinal: 2, columnaFinal: 23 }],
     valor: [{ linea: 7, columna: 21, lineaFinal: 7, columnaFinal: 33 }],

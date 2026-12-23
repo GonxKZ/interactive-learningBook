@@ -3380,6 +3380,8 @@ export const volumen6: PlanDeVolumen = {
         'panchenko-2019-bolt',
         'llvm-2026-bolt-readme',
         '07-spec-2026-wg21-cpp26-n5050',
+        '04-especificacion-2025-gcc-optimize-strict-aliasing',
+        'agner-fog-2025-instruction-tables',
       ],
     }),
     planificar({

@@ -1,0 +1,114 @@
+{
+  "id": "lo-que-hace-el-compilador/viento",
+  "titulo": "Sumar a un array uno de sus propios números",
+  "archivos": [
+    "viento.cpp",
+    "principal.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "mismo-sitio",
+      "titulo": "Con el viento dentro del array",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 viento.cpp principal.cpp -o viento && ./viento",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 3 3"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "ciclos",
+      "titulo": "Lo que cuesta la duda",
+      "orden": "./viento medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^empuja +1\\.\\d.*\\nempuja_restrict +0\\.\\d.*\\nempuja_con_copia +0\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "informe",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -O2 -fopt-info-vec-optimized -fopt-info-vec-missed -c viento.cpp 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "couldn't vectorize loop"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "o3",
+      "titulo": "Lo que dice con `-O3`",
+      "orden": "g++ -std=c++23 -O3 -fopt-info-vec-optimized -c viento.cpp 2>&1 | grep \":3:\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "because of possible aliasing"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "El informe, con lo de dentro",
+      "orden": "g++ -std=c++23 -O2 -fopt-info-vec-missed-internals -c viento.cpp 2>&1 | grep '^viento.cpp:3:' | awk '!visto[$0]++'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "would need a runtime alias check"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que dice Clang",
+      "orden": "clang++ -std=c++23 -O2 -Rpass-missed=licm -Rpass=loop-vectorize -c viento.cpp 2>&1 | grep '^viento.cpp:3:' | awk '!visto[$0]++'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "may invalidate its value"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Cuánto cuesta no saber si dos punteros llevan al mismo sitio?",
+    "magnitud": "Ciclos por partícula",
+    "unidad": "ciclos",
+    "variable": "La manera de decir que el viento no cambia",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite cien veces y se apunta la más corta.",
+      "Las 4096 velocidades caben en la caché de primer nivel."
+    ]
+  }
+}

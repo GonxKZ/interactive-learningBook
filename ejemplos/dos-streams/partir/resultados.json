@@ -1,8 +1,8 @@
 {
   "id": "dos-streams/partir",
-  "huella": "1976864144b540fccb793978b8b1fbc98645a0b31ac1ee07b2c4a038f39329c5",
+  "huella": "44eb989edbac6a7d9607824ac9f7f086d5671b68a2f8591dce2e0bd5101ddaaa",
   "huellas": {
-    "manifiesto": "139b8b53b54425d209090dfc8d0d18d732ed438c1b9c1aaa72f580787264d72e",
+    "manifiesto": "ce4a5ca2b7690d1da423b873e6dd66692216e7dea0dd94e2beb1494b16ac1d08",
     "archivos": [
       {
         "nombre": "Partir.java",
@@ -11,10 +11,14 @@
       {
         "nombre": "Sabe.java",
         "huella": "dffbc0f1b8997711b463f4877de3d26e389a5134e20bd25a95de0cf93b931cd9"
+      },
+      {
+        "nombre": "Archivo.java",
+        "huella": "d164e467170fb634520e8d5d094212af1fff09c337276dd4577a18e70a277a63"
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:07:40.043Z",
+  "ejecutado": "2026-12-23T11:40:36.699Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -36,6 +40,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "lista            tamaño sí  orden sí\nlista y map      tamaño sí  orden sí\nlista y filter   tamaño no  orden sí\nconjunto         tamaño sí  orden no\niterate          tamaño no  orden sí\nlíneas           tamaño no  orden sí\n",
+      "errores": ""
+    },
+    {
+      "id": "archivo",
+      "orden": "javac Archivo.java && java Archivo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Files.lines     50926 y 49074\nBufferedReader  1024 y 98976\n",
       "errores": ""
     }
   ]

@@ -1,12 +1,16 @@
 {
   "id": "dos-streams/archivo",
-  "huella": "9375175b0725c25fe2d42564174ebb650c1d3a4c16fe698934435c9cc88eb262",
+  "huella": "b299b65f198dfc13f1aa294bf9d62d746059f1fc0bf16bfa51062b47b0db7702",
   "huellas": {
-    "manifiesto": "795ffd6bb571f52a28359b72f7c03bfcd327b6f2de59bf602e4807f4202d9df9",
+    "manifiesto": "801497870026331ddd4949cb9d5b6b1d9bdff5d40634399bf8a24fdf5ca0526c",
     "archivos": [
       {
         "nombre": "Lineas.java",
         "huella": "8a90edcd3307db67b568c1c8454fc9abc28b1ce3b0d9c1dd12b0fd8d07a026c5"
+      },
+      {
+        "nombre": "Quien.java",
+        "huella": "28a13f43c5f44b70ee5569d2f2c748f49d5015e839630c6e460be2b8a13d7023"
       },
       {
         "nombre": "Rota.java",
@@ -18,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:09:57.474Z",
+  "ejecutado": "2026-12-23T11:39:54.848Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -32,6 +36,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "5 descriptores al empezar\n3 líneas\n6 descriptores después de contar\n5 descriptores después de cerrar\n[mi]\n5 descriptores al salir del try\n",
+      "errores": ""
+    },
+    {
+      "id": "quien",
+      "orden": "javac Quien.java && java Quien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 descriptores al empezar\n3 líneas\n6 descriptores con la tubería cerrada\n5 descriptores con el lector cerrado\n",
       "errores": ""
     },
     {

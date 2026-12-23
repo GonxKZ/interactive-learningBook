@@ -10,6 +10,8 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -24,11 +26,10 @@ export const REPOSO: Estado = { recorrido: 'falta-un-marco', paso: null };
 export const RECORRIDOS: readonly Estado['recorrido'][] = ['falta-un-marco', 'no-queda-nada'];
 
 /** Cada paso de los recorridos de la lámina, contado desde 0. */
-export function estadoDelPaso(recorrido: string, paso: number): Estado {
-  const conocido = RECORRIDOS.find((uno) => uno === recorrido);
-  if (conocido === undefined) throw new RangeError(`El montaje no conoce el recorrido «${recorrido}»`);
-  return { recorrido: conocido, paso };
-}
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(RECORRIDOS, recorrido),
+  paso: suNumero(pasosDe(lamina, recorrido), paso),
+})) satisfies EstadoDelPaso<Estado>;
 
 type Lista = 'activas' | 'inactivas' | 'libres';
 type Pagina = 'archivo' | 'anonima';
@@ -89,6 +90,14 @@ export function marcosDe({ recorrido, paso }: Estado): readonly Marco[] {
   const reparto = recorrido === 'falta-un-marco' ? faltaUnMarco : noQuedaNada;
   return NUMEROS.map((numero) => reparto(numero, paso));
 }
+
+/** Las dos páginas del extremo por el que se echa. Son las primeras que mira `kswapd`. */
+export const lasMasViejas = (marcos: readonly Marco[]): readonly number[] =>
+  marcos
+    .filter(({ lista, guarda }) => lista === 'inactivas' && guarda !== null)
+    .toSorted((a, b) => a.lugar - b.lugar)
+    .slice(0, 2)
+    .map(({ numero }) => numero);
 
 const SUELO = 0.6;
 const CARRIL = 0.12;
@@ -160,7 +169,7 @@ const QUIETOS: readonly Solido[] = [
     mide: [31, SUELO, 13],
     material: 'silicio',
     turno: 0,
-    impresos: [{ texto: 'memoria física', en: [-11.6, 5.6], cuerpo: 0.7, tinta: 'claro' }],
+    impresos: [{ texto: 'memoria física', en: [-9.8, 5.75], cuerpo: 1.3, tinta: 'claro' }],
   },
   ...LISTAS.map((lista, orden): Solido => ({
     id: `carril-${lista}`,
@@ -270,9 +279,11 @@ function solidosDe(estado: Estado): readonly Solido[] {
   const { recorrido, paso } = estado;
   const muere = (numero: number): boolean =>
     recorrido === 'no-queda-nada' && paso === 2 && DEL_QUE_MUERE.includes(numero);
-  const enLaMemoria = marcosDe(estado).flatMap((marco): readonly Solido[] => {
+  const marcos = marcosDe(estado);
+  const viejas = lasMasViejas(marcos);
+  const enLaMemoria = marcos.flatMap((marco): readonly Solido[] => {
     const en = sitioDe(marco);
-    const pieza = `ram/${marco.lista}`;
+    const pieza = viejas.includes(marco.numero) ? 'ram/inactivas/mas-viejas' : `ram/${marco.lista}`;
     const carton: Solido = {
       id: `marco-${String(marco.numero)}`,
       pieza,

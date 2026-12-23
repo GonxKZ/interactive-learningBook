@@ -1,16 +1,16 @@
 {
   "id": "coma-flotante/amortiguar",
-  "huella": "6a45d7c8f4478b3aa98a7fcd6743d3e1298dc9ae664de05ac415aa674a31e216",
+  "huella": "67ea58e42465f002bbb46e8629b577cf3455ef3e59a9109a97a9b48a0b41ba58",
   "huellas": {
     "manifiesto": "9c162a39ef08bec8a8a5c907f0183ed7891258cfe34c9b7ea350b62802610e42",
     "archivos": [
       {
         "nombre": "amortiguar.c",
-        "huella": "61b841f50b64c158a1076f0ecc9f71b1cce45dacc5f7fcb6d1aecc6c157f7393"
+        "huella": "6dc0e23ea731e94929e82c8466c6878d181669b637f7dc60ac1ed8de58a1d3ae"
       }
     ]
   },
-  "ejecutado": "2026-12-22T07:07:48.935Z",
+  "ejecutado": "2026-12-22T08:47:56.985Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O2 amortiguar.c -o amortiguar && ./amortiguar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "en el paso 6724 entra en el hueco y vale 2.12145e-308\nen el paso 7050 deja de bajar y vale 2.47033e-323\n",
+      "salida": "en el paso 6724 entra en el hueco y vale 2.12145e-308\nen el paso 7051 ya no baja y vale 2.47033e-323\n",
       "errores": ""
     }
   ]

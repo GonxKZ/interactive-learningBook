@@ -83,10 +83,10 @@ describe('el montaje de la memoria', () => {
       false,
     ]);
     expect(pasos.map((paso) => buscar(estado(paso), 'hoja-7')?.pieza)).toEqual([
-      'ram/inactivas',
-      'ram/inactivas',
-      'ram/inactivas',
-      'ram/inactivas',
+      'ram/inactivas/mas-viejas',
+      'ram/inactivas/mas-viejas',
+      'ram/inactivas/mas-viejas',
+      'ram/inactivas/mas-viejas',
       'intercambio',
       'intercambio',
     ]);

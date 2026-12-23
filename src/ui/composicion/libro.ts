@@ -3,11 +3,13 @@
  * páginas, que se lo pasan a la interfaz.
  */
 import { historiaPublica } from '#aplicacion/historia/publica.ts';
-import type { Biblioteca, Evidencia, Libro } from '#aplicacion/libro/libro.ts';
+import type { Biblioteca, Contenido, Evidencia, Libro } from '#aplicacion/libro/libro.ts';
 import comparaciones from '#datos/textos/comparaciones.json' with { type: 'json' };
 import recorridos from '#datos/textos/recorridos.json' with { type: 'json' };
 import respuestas from '#datos/textos/respuestas.json' with { type: 'json' };
 import titulos from '#datos/textos/titulos.json' with { type: 'json' };
+import { crearRed } from '#dominio/ontologia/red.ts';
+import type { Red } from '#dominio/ontologia/red.ts';
 import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import { abrirContenido } from '#infra/contenido/contenido.ts';
 import { abrirEvidencia } from '#infra/evidencia/evidencia.ts';
@@ -30,4 +32,12 @@ export async function abrirLibro(): Promise<Libro> {
   const nueva = { ...biblioteca, hipergrafo: historiaPublica(biblioteca, textos) };
   conSuHistoria.set(biblioteca, nueva);
   return { biblioteca: nueva, contenido };
+}
+
+const redes = new WeakMap<Contenido['terminos'], Red>();
+/** Cómo se sostienen unas palabras a otras. Se calcula una vez, y la usan todas las páginas del glosario. */
+export function redDe({ terminos }: Contenido): Red {
+  const red = redes.get(terminos) ?? crearRed([...terminos.values()]);
+  redes.set(terminos, red);
+  return red;
 }

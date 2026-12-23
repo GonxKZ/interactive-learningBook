@@ -42,7 +42,7 @@ function Titulo({
 function Cola({ estado, pieza, actuar, medio }: DeEstado & Pick<Props, 'actuar' | 'medio'>) {
   return (
     <div className="dram-cola" {...pieza('controlador')}>
-      <Titulo estado={estado} id="controlador" nombre="Cola del controlador" />
+      <Titulo estado={estado} id="controlador" nombre="Controlador" />
       <div className="dram-fichas banco__desliza">
         {estado.pendientes.map(({ numero, fila }, lugar) => {
           const ficha = {

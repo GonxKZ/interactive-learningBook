@@ -1,0 +1,21 @@
+{
+  "id": "disenar-un-sistema/conexiones",
+  "titulo": "Quinientas conexiones para todo",
+  "archivos": [
+    "conexiones.py"
+  ],
+  "pasos": [
+    {
+      "id": "juntas",
+      "titulo": "Leer y subir, juntos y separados",
+      "orden": "python3 conexiones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "300 subidas/s                14.1 %    14.0 %         0.0 %   1.1 %"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

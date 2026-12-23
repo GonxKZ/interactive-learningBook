@@ -1,0 +1,288 @@
+/*
+ * Dos tiras de papel a escala, cada una con la leyenda debajo. Un marco es un renglón de la hoja, y el que no cabe se
+ * sale por abajo.
+ */
+@layer componentes {
+  .reparto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 0.5rem;
+    block-size: min(var(--alto-de-dibujo), 26rem);
+    font-family: var(--letra-prosa);
+    font-size: 0.875rem;
+    line-height: 1.15;
+  }
+
+  .reparto,
+  .reparto * {
+    box-sizing: border-box;
+  }
+
+  .reparto i {
+    font-style: normal;
+  }
+
+  .reparto__hoja {
+    --renglon: 1.625rem;
+    --renglones: 3;
+
+    display: grid;
+    grid-template-rows: auto minmax(2rem, 1fr) repeat(var(--renglones), var(--renglon));
+    min-inline-size: 0;
+  }
+
+  .reparto__titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-content: end;
+    justify-content: space-between;
+    column-gap: 0.5rem;
+    min-block-size: 1.5rem;
+    padding: 0 0.25rem 0.25rem;
+  }
+
+  .reparto b {
+    font-family: var(--letra-codigo);
+    font-size: 0.8125rem;
+    font-weight: var(--peso-normal);
+    white-space: nowrap;
+  }
+
+  /* El papel. Lo que mide de alto es toda la pila, todo el montón o toda la tarjeta. */
+  .reparto__tira {
+    position: relative;
+    margin: 0 0.25rem 1rem;
+    background: var(--papel);
+    box-shadow:
+      0 0 0 1px var(--linea-firme),
+      0 2px 4px -2px var(--sombra-de-papel);
+  }
+
+  .reparto__tira > i {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: var(--desde, 0);
+    block-size: var(--lleno);
+    print-color-adjust: exact;
+  }
+
+  /* Cada marco es un renglón de la hoja. */
+  .reparto__marcos {
+    background: var(--acento-suave);
+  }
+
+  .reparto__marcos > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 1px;
+    shape-rendering: crispedges;
+  }
+
+  .reparto__marcos path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .reparto__tira > .reparto__sobra {
+    inset-block-start: 100%;
+    inset-inline: 0.25rem -0.125rem;
+    block-size: 0.625rem;
+    border: 1px solid var(--tinta);
+    background: repeating-linear-gradient(135deg, var(--tinta) 0 1px, var(--papel) 1px 5px);
+    rotate: 1.5deg;
+  }
+
+  .reparto__trozo {
+    display: grid;
+    place-items: center;
+    border-block-end: 1px solid var(--acento);
+    background: var(--acento-suave);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+  }
+
+  /* Lo que ya se ha soltado deja su hueco dibujado a trazos. */
+  .reparto__trozo[data-suelto] {
+    border: 1px dashed var(--acento);
+    background: none;
+  }
+
+  .reparto__apartado {
+    min-block-size: 2px;
+    background: repeating-linear-gradient(135deg, var(--acento) 0 1px, var(--acento-suave) 1px 5px);
+  }
+
+  .reparto__tira[data-final='no-hay-tarjeta'] {
+    background: repeating-linear-gradient(135deg, var(--tinta) 0 1px, var(--papel) 1px 5px);
+  }
+
+  .reparto__veces {
+    align-self: center;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  /* — La leyenda —————————————————————————————————————————————————————————— */
+
+  .reparto__renglon {
+    display: grid;
+    grid-template-columns: 0.625rem minmax(0, 1fr) auto;
+    column-gap: 0.375rem;
+    align-items: center;
+    padding-inline: 0.25rem;
+  }
+
+  .reparto[data-que='monton'] .reparto__hoja {
+    --renglones: 5;
+  }
+
+  .reparto__kernels {
+    display: grid;
+    grid-auto-rows: var(--renglon);
+    grid-row: span 4;
+  }
+
+  .reparto__renglon > i {
+    block-size: 0.625rem;
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+    background: var(--papel);
+    print-color-adjust: exact;
+  }
+
+  .reparto__renglon:is([data-cual='marcos'], [data-cual^='kernel']) > i {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .reparto[data-suelta] .reparto__renglon[data-cual^='kernel'] > i {
+    border: 1px dashed var(--acento);
+    background: none;
+    box-shadow: none;
+  }
+
+  .reparto__renglon[data-nada] > i {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  .reparto__renglon:is([data-cual='pilas'], [data-cual='monton']) > i {
+    background: repeating-linear-gradient(135deg, var(--acento) 0 1px, var(--acento-suave) 1px 4px);
+  }
+
+  .reparto__renglon[data-cual='no-cabe'] > i {
+    background: repeating-linear-gradient(135deg, var(--tinta) 0 1px, var(--papel) 1px 4px);
+  }
+
+  .reparto
+    :is(.reparto__hoja, .reparto__renglon):is(
+      [data-senalada],
+      [data-elegida],
+      [data-vecina],
+      :focus-visible
+    ) {
+    outline-offset: -2px;
+  }
+
+  .reparto[data-en-papel] {
+    block-size: 16rem;
+  }
+
+  /* En un teléfono, y con dos historias a la vez, no hay sitio para la cuenta de en medio. */
+  @container vista (max-width: 25.99rem) {
+    .reparto {
+      column-gap: 0.25rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      font-size: 0.8125rem;
+    }
+
+    .reparto__veces {
+      display: none;
+    }
+
+    .reparto b {
+      font-size: 0.6875rem;
+    }
+  }
+
+  /* — Con la letra al doble en un teléfono, o con dos historias a la vez ———————————————————————— */
+
+  @container vista (max-width: 11rem) {
+    .reparto {
+      grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+      font-size: 0.6875rem;
+    }
+
+    .reparto b {
+      font-size: 0.5625rem;
+    }
+
+    .reparto__hoja {
+      --renglon: 1.5rem;
+    }
+
+    .reparto__titulo {
+      padding-block-end: 0.125rem;
+      min-block-size: 1.125rem;
+    }
+
+    .reparto__tira {
+      margin-block-end: 0.75rem;
+    }
+
+    .reparto__renglon {
+      column-gap: 0.25rem;
+    }
+
+    /* De arriba abajo y después al lado, para que los cuatro quepan en dos renglones. */
+    .reparto .reparto__hoja {
+      --renglones: 3;
+    }
+
+    .reparto__kernels {
+      grid: repeat(2, var(--renglon)) / auto-flow minmax(0, 1fr);
+      grid-row: span 2;
+    }
+
+    .reparto__renglon[data-cual^='kernel'] > span > span {
+      display: none;
+    }
+
+    /* Los trozos son más bajos que un número. */
+    .reparto__trozo {
+      font-size: 0;
+    }
+
+    .reparto__renglon[data-cual^='kernel'] > b {
+      white-space: normal;
+      text-align: end;
+    }
+
+    /* De la tarjeta quedan las cifras. La tira no cabe. */
+    .reparto__hoja[data-cual='tarjeta'] {
+      grid-template: auto auto / repeat(2, minmax(0, 1fr));
+    }
+
+    .reparto__hoja[data-cual='tarjeta'] > .reparto__titulo {
+      grid-column: 1 / -1;
+    }
+
+    .reparto__hoja[data-cual='tarjeta'] > .reparto__tira {
+      display: none;
+    }
+
+    .reparto__hoja[data-cual='tarjeta'] > .reparto__renglon {
+      grid-template: auto auto / 0.625rem minmax(0, 1fr);
+      min-block-size: 1.625rem;
+    }
+
+    .reparto__hoja[data-cual='tarjeta'] > .reparto__renglon > b {
+      grid-column: 2;
+    }
+  }
+}

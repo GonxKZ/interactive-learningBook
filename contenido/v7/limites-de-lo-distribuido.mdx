@@ -1,0 +1,538 @@
+Un dato tiene dos copias, una en el norte y otra en el sur, para que cada uno lea la que le queda cerca. Se corta el cable que las une. Ana cambia el valor de 0 a 1 en la del norte y le contestan que está hecho. Después, Bea pide el valor en la del sur.
+
+<Predice id="que-contesta-el-sur" pregunta="¿Qué debería contestar la copia del sur para que Bea no lea nunca un dato viejo?">
+  <Opcion>0, que es lo que tiene</Opcion>
+  <Opcion>1, porque Ana ya ha terminado</Opcion>
+  <Opcion correcta>No hay ninguna respuesta que valga</Opcion>
+  <Respuesta>
+  Al sur no le ha llegado nada. Ve lo mismo que habría visto si Ana no hubiera escrito, así que en los dos casos hará lo mismo. Si contesta 0, hoy se equivoca. Si contesta 1, se equivocaría el día en que nadie ha escrito nada. Solo le queda callarse, y entonces Bea espera.
+  </Respuesta>
+</Predice>
+
+Esto es todo lo que puede hacer, y lo que pasa en cada caso:
+
+<Salida ejemplo="limites-de-lo-distribuido/historias" paso="cap" />
+
+En ninguna fila sale bien en las dos columnas. No hemos dicho nada del programa, ni de la marca del ordenador, ni del tiempo que se tarde en escribirlo. Da igual, porque el problema no está ahí.
+
+Este capítulo va de cosas así, las que ningún protocolo puede prometer. Son pocas y cada una lleva sus condiciones. Fuera de esas condiciones dejan hacer mucho, y casi todos los malentendidos vienen de contarlas sin ellas.
+
+## Nadie sabe si llegó el último acuse
+
+<Desarrolla tema="dos-generales" />
+
+Dos ejércitos acampan a los lados de una ciudad. Si atacan juntos la toman, y si ataca uno solo lo destrozan. Los generales se escriben con mensajeros que tienen que cruzar el valle, y a veces los capturan. Ana manda «atacamos el día 10». ¿Cuándo pueden los dos estar seguros de que el otro va a ir? <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.1, pp. 12-13" />
+
+Ana no sabe si el mensajero llegó, así que espera un acuse. Bea lo manda, y ahora es ella la que no sabe si Ana lo ha recibido. Si Ana no lo recibe no irá, y Bea atacaría sola. Pide un acuse del acuse. Se ve venir que no acaba nunca, pero que no se nos ocurra cómo acabar no demuestra que sea imposible.
+
+La demostración sale de mirar el último mensaje. Imagina un plan que funciona con un número fijo de mensajes, y coge el que menos usa. Quien manda el último no va a recibir respuesta, así que hará lo mismo llegue o no llegue. Como el plan funciona, el otro tiene que hacer lo mismo también en los dos casos. Entonces ese mensaje no servía de nada y se puede quitar, y queda un plan con uno menos. Habíamos cogido el que menos usaba.
+
+Este programa prueba todos los planes que hay, que son decidir si atacas según cuántos mensajes hayas recibido:
+
+<Codigo ejemplo="limites-de-lo-distribuido/mensajes" archivo="generales.py" region="planes" />
+
+<Salida ejemplo="limites-de-lo-distribuido/mensajes" paso="generales" />
+
+Solo hay dos planes en los que nadie va solo. Uno es no atacar nunca. El otro es atacar siempre, hasta sin haber recibido nada, y para eso Bea tendría que saberlo de antes.
+
+Una tienda que cobra con tarjeta se parece mucho a esto. No quiere mandar el paquete si no se ha cobrado, ni cobrar si no lo manda, y la petición al banco se puede perder a la ida o a la vuelta. Tiene arreglo por algo que los generales no tienen, que un cobro se puede devolver. La tienda cobra primero, y si después no sabe qué pasó, pregunta cuando vuelva la línea <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.1, p. 14" />. No ha conseguido la certeza. Ha dejado de necesitarla.
+
+## Qué se puede esperar de un cable
+
+<Desarrolla tema="modelos-de-red" />
+
+Antes de demostrar algo hay que decir qué puede fallar. Con los enlaces de red hay tres posibilidades <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.3, p. 18" />.
+
+El enlace fiable entrega todo lo que se manda y nada más, aunque puede tardar y cambiar el orden. En el <Define id="enlace-con-perdidas-justas">enlace con pérdidas justas</Define> los mensajes se pierden y se repiten, pero no hay ninguno que se pierda siempre. Si insistes, acaba llegando. Y en el arbitrario hay alguien en medio que puede leer, cambiar, inventar y tirar lo que quiera.
+
+Se puede pasar de uno a otro. TLS convierte el arbitrario en uno con pérdidas justas, porque quien está en medio ya no puede leer ni cambiar nada, y solo le queda cortar. El segundo se convierte en el primero con dos cosas que ya usa TCP, repetir hasta que haya acuse y tirar los repetidos. Hacen falta las dos. La tienda le pide un cobro al banco, y esto es lo que hace cada uno:
+
+<Codigo ejemplo="limites-de-lo-distribuido/mensajes" archivo="enlace.py" region="tienda" />
+
+Hemos probado todo lo que le puede pasar a cuatro intentos, siempre que alguno acabe bien. La cuenta es de cuántas veces se cobra:
+
+<Salida ejemplo="limites-de-lo-distribuido/mensajes" paso="enlace" />
+
+Sin reintentar, a veces no se cobra. Reintentando se cobra siempre, y a veces de más, porque lo que se perdió fue el acuse. Lo arregla que el banco apunte los pedidos que ya ha cobrado. La cuarta fila vuelve a fallar aunque el enlace sea el mismo, y de eso va el apartado siguiente.
+
+TCP hace esto con los bytes de una conexión y se rinde al cabo de un rato, normalmente alrededor de un minuto. Si el corte dura más, o si la conexión se cierra y se abre otra, tiene que hacerlo el programa.
+
+## Caerse, volver y mentir
+
+<Desarrolla tema="modelos-de-nodo" />
+
+El banco apuntaba los pedidos en la memoria. Se reinició entre dos intentos, se olvidó de que ya había cobrado y cobró otra vez. Para saber si un algoritmo vale hay que decir también qué les puede pasar a las máquinas, y hay otras tres posibilidades <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.3, p. 19" />.
+
+En la primera, la que se cae no vuelve. Es la más fácil, y si después arranca de nuevo entra como si fuera otra distinta, sin fingir que se acuerda de algo. En la segunda sí vuelve, habiendo perdido la memoria y se encuentra con lo que tuviera en el disco. Un algoritmo pensado para esta tiene que decidir qué guarda y cuándo, y no puede contestar a nadie antes de haberlo guardado, porque el otro ya contará con ello. Es la quinta fila de la tabla. En <C id="registro-y-recuperacion" /> está lo que cuesta.
+
+En la tercera, una máquina que falla puede hacer cualquier cosa, también mentir y decirle a cada una algo distinto. Se la llama bizantina. Ahí entran quien ha tomado el control de un servidor y también un fallo raro del hardware. Un error de programación, en cambio, está en todas las copias, y tenerlas no protege de él.
+
+Entre enlaces se podía pasar de un modelo a otro con un protocolo que sirve para todo. Entre máquinas no se puede. Un algoritmo para máquinas que mienten es otro algoritmo, necesita más copias y más mensajes, y está en <C id="fallos-bizantinos" />. En este capítulo nadie miente.
+
+## Cuánto tarda lo que tarda
+
+<Desarrolla tema="modelos-de-tiempo" />
+
+Queda el tiempo, que es lo que más cambia lo que se puede hacer <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.3, pp. 19-20" />. En un sistema síncrono se sabe lo máximo que puede tardar un mensaje y lo máximo que tarda una máquina en contestar. En uno asíncrono no se sabe nada. Un mensaje llegará, y puede ser dentro de un milisegundo o de un año, y los relojes no ayudan. En medio está el parcialmente síncrono, que se porta bien casi siempre y a ratos, sin avisar, se comporta como el asíncrono.
+
+(Son palabras que en otros sitios quieren decir otra cosa. Una llamada síncrona es la que espera a la respuesta.)
+
+Dan ganas de elegir el síncrono, porque en una red buena los mensajes tardan casi siempre lo mismo. Pero «casi» no sirve. Hay constancia de paquetes que han tardado más de un minuto dentro de un mismo centro de datos. Y las máquinas también se paran. El sistema operativo le da el procesador a otro programa, falta memoria y hay que ir al disco, o el recolector de basura detiene todos los hilos, y con un montón grande ha llegado a tardar minutos <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.3, p. 20" />. Si es una máquina virtual, además, la pueden congelar para llevársela a otro ordenador.
+
+Lo malo de una pausa es que quien se para no se entera. Aquí hay un almacén en el que solo puede escribir quien tenga el turno, y el turno caduca a los diez segundos por si su dueña desaparece:
+
+<Secuencia id="sec-una-pausa-con-el-turno-vencido" />
+
+Las dos creen que tienen el turno y ninguna ha hecho nada raro. El reparto era correcto si nadie se paraba más de unos segundos, y eso era una suposición sobre el tiempo. Un algoritmo que solo funciona cuando se cumple acabará estropeando datos el día que no. Los buenos la usan de otra manera, y es lo que veremos con el consenso. Si el tiempo se porta bien avanzan, y si se porta mal se quedan esperando, sin estropear nada.
+
+## Callada no quiere decir muerta
+
+<Desarrolla tema="detectores-de-fallos" />
+
+Para sustituir a una máquina que se ha caído hay que enterarse. Se le pide que mande un latido cada poco, y si pasa un rato sin ninguno se la da por muerta. Eso es un <Define id="detector-de-fallos">detector de fallos</Define>.
+
+Desde fuera, una máquina muerta, una que está parada, un latido perdido y uno que viene despacio son lo mismo, silencio. Uno perfecto diría que ha muerto cuando ha muerto y solo entonces, y con plazos solo existe si el sistema es síncrono y los enlaces son fiables <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.4, p. 23" />. En los demás se elige en qué dirección equivocarse. Esta es una hora de latidos simulados, uno cada 100 milisegundos, de una máquina que está viva todo el rato y que alguna vez se queda parada:
+
+<Salida ejemplo="limites-de-lo-distribuido/detector" paso="plazos" />
+
+Con un plazo corto, cualquier retraso es una muerte. Con uno largo, el día que se muera de verdad se tardarán cinco segundos en reaccionar. Las pausas nos las hemos inventado, de entre dos décimas y cuatro segundos, y en un sistema real nadie te dice cuánto dura la más larga.
+
+La última línea hace otra cosa. Cada vez que da por muerta a la máquina y resulta que no, dobla el plazo. Se ha equivocado cinco veces y ya no se equivoca más, porque el plazo ha pasado de lo que dura cualquier pausa. Con eso se consigue lo que se llama un detector perfecto a la larga. Puede equivocarse al principio, en las dos direcciones, y llega un momento a partir del cual acierta siempre. Lo que no puede es decirte si ese momento ya ha llegado.
+
+## Elegir todas lo mismo
+
+<Desarrolla tema="el-problema-del-consenso" />
+
+Tres máquinas tienen que ponerse de acuerdo en algo. Cada una llega con su propuesta, y al acabar tienen que haber elegido la misma. Es el problema del <Define id="consenso">consenso</Define>, y se le piden tres cosas:
+
+1. Acuerdo. No hay dos máquinas que decidan cosas distintas.
+2. Validez. Lo que se decide lo había propuesto alguien.
+3. Terminación. Todas las que no se han caído acaban decidiendo.
+
+La segunda parece de relleno. Está para que no valga el protocolo que decide siempre 0, que cumple las otras dos sin mandar un solo mensaje.
+
+Muchos problemas son este con otro nombre. Elegir quién manda es ponerse de acuerdo en un nombre. Confirmar una transacción entre varias bases de datos es ponerse de acuerdo en un sí o un no. Y la <T id="difusion-de-orden-total">difusión de orden total</T>, que entrega los mismos mensajes a todas en el mismo orden, es un consenso detrás de otro, uno para decidir cuál es el primer mensaje, otro para el segundo. También se puede al revés. Si ya tienes esa difusión, cada máquina manda su propuesta y todas deciden la primera que les entreguen. Quien resuelve uno los tiene todos, y por eso importa tanto saber si se puede resolver.
+
+Este es un protocolo para tres máquinas que eligen entre 0 y 1. Va por rondas, y cada ronda tiene dos mitades. En la primera, todas dicen su valor, y si alguna ve que hay dos iguales lo propone. En la segunda se cuentan las propuestas. Con dos iguales se decide, con una se adopta, y si no hay ninguna se cambia al valor que diga `desempate`, que de momento es 0 en una ronda y 1 en la siguiente:
+
+<Codigo ejemplo="limites-de-lo-distribuido/consenso" archivo="ronda.py" region="ronda" />
+
+Una máquina no puede esperar a oír a las otras dos, porque una podría estar muerta y se quedaría esperando para siempre. En cuanto ha oído a una sigue adelante. Lo que llegue tarde se tira.
+
+Con eso basta para que no se decidan nunca dos cosas distintas. Si alguna decide es porque ha visto dos propuestas iguales, y siendo tres, cualquier otra ha tenido que oír por lo menos una de las dos. Así que en la ronda siguiente todas tienen ese valor. No nos hemos fiado y hemos recorrido todo lo que puede pasar, con cualquier retraso y con una máquina que se muera en cualquier momento:
+
+<Salida ejemplo="limites-de-lo-distribuido/consenso" paso="explorar" />
+
+El acuerdo se cumple siempre. La validez también, porque cuando las tres empiezan igual sale eso. La terminación es otra historia, y está en las dos últimas líneas.
+
+## Una red que no deja decidir
+
+<Desarrolla tema="imposibilidad-flp" />
+
+Un protocolo de consenso tiene que aguantar que se muera una máquina, porque si no aguanta ninguna no sirve de mucho.
+
+<Predice id="cuantas-tienen-que-morir" pregunta="Los mensajes tardan lo que quieren, y llegan todos. ¿Cuántas máquinas tienen que morirse para que un consenso así no acabe nunca?">
+  <Opcion>Más de la mitad</Opcion>
+  <Opcion>Una, si se muere en el peor momento</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+  Basta con que pudiera morirse una. Como las demás no saben si está muerta o es que va lenta, no pueden esperarla, y eso deja sitio para que una mala racha de retrasos mantenga la duda para siempre.
+  </Respuesta>
+</Predice>
+
+Lo demostraron Michael Fischer, Nancy Lynch y Michael Paterson, y se conoce por sus iniciales como la <Define id="imposibilidad-flp">imposibilidad de FLP</Define>. Dice que ningún protocolo de consenso puede garantizar que acaba si se cumplen estas condiciones <F id="16_pap_1985_fischer_lynch_paterson_impossibility_consensus_flp" en="pp. 2-4" />:
+
+- El sistema es asíncrono. No hay relojes en común ni plazos, y no se puede saber si alguien ha muerto.
+- Las máquinas son deterministas. Lo que hacen depende solo de lo que han visto.
+- Puede morirse una, sin avisar. No mienten.
+- La red es buena. Entrega todos los mensajes, una vez cada uno, aunque tarde lo que quiera.
+
+La última sorprende, porque hace el resultado más fuerte. Ni con una red que no pierde nada se puede.
+
+La demostración se puede seguir entera. Llama configuración a la foto completa del sistema, cómo está cada máquina y qué mensajes van de camino. Desde algunas ya solo se puede acabar decidiendo 0, o solo 1. Las otras, desde las que todavía caben las dos cosas, son **bivalentes**. En las bivalentes no ha decidido nadie, porque en cuanto una decide las demás ya no tienen elección. La idea es que siempre se puede ir de una bivalente a otra.
+
+Primero, que se puede empezar en una. Pon en fila los valores con los que empiezan las máquinas, de forma que de una fila a la siguiente cambie solo una. Desde todos a 0 hasta todos a 1. Si ninguna fuera bivalente, en algún punto habría dos vecinas, una que lleva siempre a 0 y otra que lleva siempre a 1, y se diferencian en una sola máquina. Supón que esa máquina está muerta desde el principio. Las demás ven exactamente lo mismo en los dos casos, y como tienen que decidir sin ella, deciden lo mismo. No puede ser siempre 0 en uno y siempre 1 en el otro <F id="16_pap_1985_fischer_lynch_paterson_impossibility_consensus_flp" en="lema 2, p. 5" />.
+
+Después, que se puede seguir. Estás en una bivalente y hay un mensaje pendiente para una máquina, llamémosla P. Queremos entregarlo y acabar en otra bivalente, quizá después de entregar otros antes. Supón que no se puede, que se entregue cuando se entregue ese mensaje siempre deja la decisión tomada. Habrá momentos en los que entregarlo lleve a 0 y otros en los que lleve a 1. Yendo paso a paso de unos a otros, hay dos seguidos en los que cambia, separados por un solo paso de alguien <F id="16_pap_1985_fischer_lynch_paterson_impossibility_consensus_flp" en="lema 3, pp. 5-6" />.
+
+Si ese paso lo da otra máquina, no tiene nada que ver con lo que hace P. Da igual que vaya primero uno o el otro, y se llega al mismo sitio. Pero por un camino estaba decidido 0 y por el otro 1, y no puede ser.
+
+Si lo da la propia P, déjala callada justo ahí. Las demás no saben si ha muerto, así que tienen que decidir sin ella, y deciden algo. Pero P estaba solo lenta. Ahora despierta, y según haga primero una cosa o la otra, la decisión tenía que ser 0 o tenía que ser 1. Las demás ya habían decidido. Tampoco puede ser.
+
+Con eso está hecho. Quien reparta los mensajes coge el más antiguo, busca cómo entregarlo acabando en una bivalente, y vuelve a empezar con el siguiente. Todos los mensajes llegan, no se muere nadie, y no se decide nunca.
+
+En nuestro protocolo se puede ver. Hay seis estados bivalentes, y desde los seis hay una ronda que lleva a otro. Este programa los busca, eligiendo solo a quién oye a tiempo cada máquina. `A←B` es que A ha oído a B:
+
+<Salida ejemplo="limites-de-lo-distribuido/consenso" paso="adversario" />
+
+A la tercera ronda están como al principio. Los mensajes que faltan llegan después, cuando ya no cuentan. Prueba tú a repartirlos:
+
+<Instrumento id="ins-configuraciones-bivalentes" escena="tres-maquinas" />
+
+## Por dónde se sale
+
+<Desarrolla tema="lo-que-flp-deja-hacer" />
+
+El teorema dice que hay una ejecución que no acaba. No dice que vaya a tocarte. Para llegar a ella los mensajes tienen que retrasarse justo de la manera que hace más daño, ronda tras ronda, y las redes no van contra nadie. Los propios autores avisan de que esto no quiere decir que el problema no se pueda resolver en la práctica, sino que hay que decir más cosas del sistema o pedir un poco menos <F id="16_pap_1985_fischer_lynch_paterson_impossibility_consensus_flp" en="p. 8" />.
+
+Cada condición es una puerta. Con el mismo protocolo se pueden probar dos:
+
+<Salida ejemplo="limites-de-lo-distribuido/consenso" paso="salidas" />
+
+La primera es la sincronía parcial. Mientras los mensajes van como quieren puede no decidirse nada, y en cuanto la red se calma y cada máquina oye a todas las que quedan vivas, se acaba en un par de rondas. Esté como esté al calmarse, porque el programa lo ha mirado desde todos los estados.
+
+La segunda es dejar de ser determinista. Donde antes se cambiaba al valor que tocaba, ahora cada máquina tira una moneda. Quien reparte los mensajes ve todas las que han salido y hace lo peor que puede, y ni así. En cada ronda hay por lo menos una posibilidad entre cuatro de que las monedas coincidan, y la probabilidad de seguir sin decidir se va haciendo todo lo pequeña que quieras. Michael Ben-Or lo publicó el mismo año en que se presentó este resultado, y el artículo lo cita <F id="16_pap_1985_fischer_lynch_paterson_impossibility_consensus_flp" en="p. 8, ref. 2" />. Lo que se pierde es la palabra «siempre», que se cambia por «con probabilidad 1».
+
+La tercera puerta son los detectores de fallos. No hace falta que acierten. Basta con que a la larga dejen de equivocarse, y para eso ya hemos visto que hace falta que la red se calme.
+
+<C id="paxos">Paxos</C> y <C id="raft">Raft</C> salen por la primera. Cuando deciden, deciden bien, pase lo que pase con los relojes y con la red. Los plazos solo sirven para saber cuándo volver a intentarlo. Si la red está muy mal pueden pasarse un rato sin avanzar, y FLP dice que eso no se puede quitar del todo. Hacerlo al revés, y decidir algo para no quedarse parado, es como se acaba con dos máquinas que mandan a la vez.
+
+## Una conjetura sobre servicios web
+
+<Desarrolla tema="conjetura-de-brewer" />
+
+A mediados de los noventa Eric Brewer y sus colegas montaban buscadores y cachés con muchas máquinas. Por los ingresos y por los contratos, lo que más importaba era que el servicio contestara, así que una y otra vez elegían contestar, aunque fuera con un dato viejo <F id="16_pap_2012_brewer_cap_twelve_years_later" en="«Why “2 of 3” is missleading»" />. Era lo contrario de lo que se enseñaba en bases de datos, y para que se pudiera discutir le pusieron nombre. A las transacciones de siempre, que son <C id="transacciones">ACID</C>, les opusieron BASE, que en inglés quiere decir básicamente disponible, de estado provisional y consistente a la larga. El propio Brewer reconoce que el acrónimo es un poco forzado.
+
+Lo venía diciendo desde 1998, y en 2000 lo contó en la conferencia inaugural de un congreso. De tres cosas, que los datos sean consistentes, que el servicio esté disponible y que aguante que la red se parta en dos, un sistema puede tener dos como mucho. Lo planteaba así para que la gente se atreviera a mirar diseños que no fueran los de siempre. No era un teorema, porque nadie había dicho con exactitud qué quería decir cada palabra.
+
+## La copia que no sabe que hay algo nuevo
+
+<Desarrolla tema="cap-demostrado" />
+
+Seth Gilbert y Nancy Lynch, la L de FLP, le pusieron definiciones en 2002 y lo demostraron. Desde entonces es el <Define id="teorema-cap">teorema CAP</Define>. Las definiciones son lo importante <F id="16_pap_2002_gilbert_lynch_brewers_conjecture_cap" en="§2, pp. 2-4" />:
+
+- **Consistente** es que el dato se comporte como si hubiera una sola copia y las operaciones se hicieran de una en una. Es lo que en otros sitios se llama <T id="linealizabilidad">linealizable</T>, y lo miraremos despacio más adelante.
+- **Disponible** es que toda petición que le llegue a una máquina viva acabe teniendo respuesta. No se dice cuándo.
+- **Tolerante a particiones** es que lo anterior se cumpla aunque la red pierda todos los mensajes que se quiera entre dos grupos de máquinas.
+
+El teorema dice que ningún sistema asíncrono puede tener un dato que se lee y se escribe que cumpla las tres. La demostración es la del principio del capítulo:
+
+<Lamina id="lam-particion-en-dos-grupos" />
+
+Las máquinas están en dos grupos y no pasa ningún mensaje de uno a otro. En la primera historia Ana escribe un 1 en el norte. Como el sistema es disponible, la escritura acaba, y le contestan. En la segunda no escribe nadie y Bea lee en el sur. También tiene que acabar, y tiene que salir 0. Ahora se ponen seguidas, primero la escritura entera y después la lectura. Para el sur no ha cambiado nada respecto a la segunda, porque no le ha llegado ningún mensaje, y contesta 0. Pero la escritura había acabado antes de que Bea preguntara, y con una sola copia le habría salido 1 <F id="16_pap_2002_gilbert_lynch_brewers_conjecture_cap" en="teorema 1, pp. 4-5" />.
+
+Con relojes tampoco se puede. El sur puede medir cuánto lleva sin oír al norte y sospechar que hay un corte, pero sospechar no le dice si alguien ha escrito <F id="16_pap_2002_gilbert_lynch_brewers_conjecture_cap" en="teorema 2, p. 7" />.
+
+Conviene fijarse en lo que no dice. Habla de leer y escribir un solo dato. Su consistencia no es la C de ACID, que es que se cumplan las reglas que ha puesto quien hizo la base de datos, y los autores lo avisan en una nota <F id="16_pap_2002_gilbert_lynch_brewers_conjecture_cap" en="nota 3, p. 3" />. Y su disponibilidad no es la de «funcionamos el 99,9 % del tiempo». Un sistema que contesta a todos menos a los de una oficina aislada no es disponible para el teorema, y puede ser estupendo.
+
+Tampoco es FLP con otro nombre. Allí la red entregaba todo y se podía morir una máquina. Aquí no se muere ninguna y la red pierde mensajes.
+
+## Por qué «dos de tres» confunde
+
+<Desarrolla tema="dos-de-tres-engana" />
+
+De la frase de Brewer se saca enseguida un triángulo con tres esquinas y tres clases de sistemas. Doce años después él mismo escribió que verlo así engaña, y por varios lados <F id="16_pap_2012_brewer_cap_twelve_years_later" en="«Why “2 of 3” is missleading»" />.
+
+Lo primero es que los cortes son raros. Mientras no hay ninguno se pueden tener las otras dos, y no hay motivo para renunciar a nada. Lo que hay que decidir es qué hacer durante un corte.
+
+Lo segundo es que no se decide una vez para todo el sistema. Se decide en cada operación, y puede ser distinto según el dato y hasta según la persona. La misma tienda puede enseñar un precio de hace un minuto y negarse a cobrar dos veces.
+
+Y las tres cosas tienen grados. Se puede estar disponible más o menos rato, hay muchas maneras de ser menos que del todo consistente, y ni siquiera un corte es algo claro, porque puede que lo vea una máquina y otra no.
+
+Tampoco está claro qué sería quedarse con las dos primeras y renunciar a la tercera. Que la red se parta no se elige. Como mucho se puede decir que es tan improbable que te preocupan más otras cosas, y cuando ocurra habrá que renunciar a una de las otras dos.
+
+<Predice id="cinco-copias" pregunta="Una base de datos con cinco copias pide que cada lectura y cada escritura las confirmen tres. Un corte deja tres a un lado y dos al otro. ¿Qué pasa?">
+  <Opcion>Se para entera hasta que vuelva la red</Opcion>
+  <Opcion correcta>El lado de tres sigue y el de dos no contesta</Opcion>
+  <Opcion>Siguen los dos y luego se juntan los cambios</Opcion>
+  <Respuesta>
+  Las tres se bastan para confirmar, y dos no llegan. Ningún dato se queda viejo, porque en el lado de dos no se lee nada. Según el teorema este sistema no es disponible. Para quien esté en el lado de tres, o pueda llegar a él por otro camino, no ha pasado nada <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.3, pp. 76-77" />.
+  </Respuesta>
+</Predice>
+
+## Un cajero sin línea
+
+<Desarrolla tema="gestionar-una-particion" />
+
+Un programa no ve un corte. Ve que ha preguntado algo y no le contestan. Llega un momento en que tiene que elegir, y Brewer dice que ahí está todo el teorema. O cancela la operación, o sigue sin saber lo que pasa en el otro lado. Reintentar solo retrasa la elección <F id="16_pap_2012_brewer_cap_twelve_years_later" en="«Cap-latency connection»" />.
+
+Propone hacerlo a las claras, en tres pasos. Darse cuenta de que hay un corte, entrar en un modo aparte en el que algunas operaciones no se dejan hacer y de las demás se guarda un historial, y cuando vuelve la línea juntar los dos lados y arreglar lo que haya salido mal <F id="16_pap_2012_brewer_cap_twelve_years_later" en="«Managing partitions»" />.
+
+Para saber qué se deja hacer hay que saber qué reglas tiene que cumplir el sistema. Su ejemplo son los cajeros automáticos. La regla es que una cuenta no baje de cero. Ingresar y mirar el saldo no la pueden romper, así que se permiten. Sacar dinero sí puede. Un cajero sin línea podría negarse siempre, y perdería clientes, o fiarse del último saldo que supo. Lo que hacen es poner un tope <F id="16_pap_2012_brewer_cap_twelve_years_later" en="«Compensation issues in an automated teller machine»" />. Aquí hay dos cajeros aislados y 300 euros en la cuenta, y se prueban todas las maneras de ir cuatro veces a sacar 100 o 200:
+
+<Salida ejemplo="limites-de-lo-distribuido/cajero" paso="topes" />
+
+Fiarse del último saldo deja sacar lo mismo dos veces. Con el tope de 200 la cuenta puede quedar en −100, y el banco sabe de antemano que ese es el peor caso. Ha elegido cuánto riesgo quiere a cambio de no decir que no tantas veces.
+
+Al volver la línea se suman los movimientos de los dos, que da igual en qué orden se sumen. Si el saldo sale negativo, el dinero ya está en la calle y no se puede deshacer, así que se cobra una comisión y se reclama. A eso se le llama compensar, y es lo mismo que hace una compañía aérea que vendió más billetes que asientos. Es más trabajo que no equivocarse. Quien elige seguir tiene que haber escrito antes todas sus reglas, mientras que un sistema consistente las cumple aunque nadie se acuerde de ellas.
+
+## Con la red bien también se elige
+
+<Desarrolla tema="pacelc" />
+
+Si CAP solo habla de los cortes y los cortes son raros, ¿por qué hay tantas bases de datos que dejan leer datos viejos un martes cualquiera? Daniel Abadi se lo preguntó en 2012. Su respuesta es que no es por CAP. Es por no esperar <F id="16_pap_2012_abadi_pacelc_consistency_tradeoffs_distributed_db" en="pp. 2-3" />.
+
+Si un dato tiene copias en varios sitios, una escritura que acaba en uno no se ve todavía en los demás. O quien escribe espera a que llegue, o quien lee va a preguntar lejos, o alguien lee algo viejo. Con copias en las dos costas de Estados Unidos esperar son decenas de milisegundos, porque la luz tarda lo que tarda <F id="16_gui_2026_mit_65840_linearizability_lecture_notes" en="«a fundamental performance limit»" />. Una página que hace cincuenta lecturas, una detrás de otra, no se lo puede permitir.
+
+Abadi junta las dos elecciones en unas siglas. Si hay partición (P), se elige entre disponibilidad y consistencia (A o C). Si no (E, de *else*), entre latencia y consistencia (L o C). Sale <Define id="pacelc">PACELC</Define>. Así clasificaba él las de entonces, tal como venían de fábrica <F id="16_pap_2012_abadi_pacelc_consistency_tradeoffs_distributed_db" en="pp. 5-6" />:
+
+<Comparativa titulo="Qué cede cada base de datos, según Abadi en 2012">
+
+| Base de datos | Con la red partida | Con la red bien | Siglas |
+| --- | --- | --- | --- |
+| Dynamo, Cassandra y Riak | Consistencia | Consistencia, para contestar antes | PA/EL |
+| VoltDB, Megastore, BigTable y HBase | Disponibilidad | Latencia | PC/EC |
+| MongoDB | Consistencia | Latencia | PA/EC |
+| PNUTS, de Yahoo | Disponibilidad | Consistencia, para contestar antes | PC/EL |
+
+</Comparativa>
+
+La última fila es la que le da la razón. PNUTS deja leer datos viejos cuando todo va bien, y si hay un corte y la copia principal queda al otro lado, se niega a escribir. Si lo primero fuera por CAP, haría lo contrario en el corte.
+
+Es una foto de 2012 y de los valores de fábrica. Las cuatro que él estudia despacio dejan cambiarlos, y pueden haber cambiado desde entonces. De la tabla vale más la pregunta que las respuestas. A una base de datos hay que preguntarle las dos cosas, qué hace con un corte y qué hace los demás días.
+
+## Como si hubiera una sola copia
+
+<Desarrolla tema="linealizable" />
+
+Es hora de decir qué es eso que se cede. En <C id="sin-cerrojos">el capítulo de las estructuras sin cerrojos</C> aparece la misma idea con varios hilos y un objeto en la memoria. Aquí hay varias personas y un dato copiado en varias máquinas.
+
+Desde fuera no se ven las copias. Se ve cuándo sale una petición, cuándo llega su respuesta, y qué dice. A la lista de todo eso se la llama historia. Es linealizable si se puede elegir un instante para cada operación, entre que sale y que se contesta, de manera que haciéndolas de golpe en esos instantes, en una sola copia, todas las respuestas fueran las que fueron <F id="16_gui_2026_mit_65840_linearizability_lecture_notes" en="«a history is linearizable if»" />.
+
+En estos dibujos cada línea es una persona, `x=1` es escribir un 1 y `x?1` es leer y que salga 1. Los guiones duran hasta que llega la respuesta. Al empezar, `x` vale 0:
+
+<Salida ejemplo="limites-de-lo-distribuido/historias" paso="lineal" />
+
+En las dos primeras la lectura se cruza con la escritura, y vale cualquier cosa. El instante de la escritura puede caer antes o después. En la tercera no se cruzan. Ana ya tenía su respuesta cuando Bea preguntó, así que el instante de Bea va detrás y tenía que salir un 1.
+
+La cuarta es la que más gente falla. La escritura de Ana dura mucho y las dos lecturas se cruzan con ella, así que por separado valdrían las dos. Pero Bea ya ha visto el 1 y acaba antes de que Caro pregunte. Si el 1 ya estaba para Bea, tiene que estar para Caro. Una vez que alguien ha visto un cambio, no se puede dejar de ver.
+
+El orden que cuenta es el del reloj de la pared, aunque ninguna de las dos lo tenga. Bea y Caro no se han mandado nada, con lo que para <T id="ocurre-antes">ocurre antes</T> son concurrentes, y aun así se exige <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.2, p. 71" />. Es lo que la gente espera. Si Bea levanta la vista de la pantalla y dice «ya está el 1», Caro quiere verlo.
+
+Por eso, cuando alguien dice «consistencia fuerte» sin explicar más, suele querer decir esto. No es lo mismo que serializable, que habla de transacciones con varios datos y permite cualquier orden entre ellas, también uno que contradiga al reloj.
+
+Con las copias no sale gratis. Ni siquiera basta con leer y escribir en la mayoría. La historia cuarta sale de ahí. La escritura ha llegado solo a una de tres copias, Bea pregunta a dos y le toca esa, y Caro pregunta a las otras dos. Se arregla haciendo que quien lee deje lo que ha visto en una mayoría antes de contestar <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.2, pp. 72-73" />. Eso se puede hacer en un sistema asíncrono, sin chocar con FLP, porque leer y escribir es menos que ponerse de acuerdo. En cambio, comparar e intercambiar, que escribe solo si el valor es el que esperabas, ya pide consenso.
+
+Dibuja las tuyas:
+
+<Instrumento id="ins-historias-linealizables" />
+
+## Buscar un orden que lo explique
+
+<Desarrolla tema="comprobar-una-historia" />
+
+Para probar una base de datos se lanzan muchas peticiones a la vez, se corta la red un par de veces y se guarda la historia. Después hay que decir si es linealizable. A mano se van probando órdenes, y el programa hace lo mismo. Escoge una operación que no tenga otra que deba ir delante, mira si su respuesta cuadra, y sigue con las que quedan. Si se atasca vuelve atrás:
+
+<Codigo ejemplo="limites-de-lo-distribuido/historias" archivo="lineal.py" region="orden" />
+
+Decir que sí suele ser rápido, porque en cuanto encuentra un orden acaba. Decir que no obliga a descartarlos todos. Aquí varias personas escriben a la vez y después alguien lee un valor que no escribió nadie:
+
+<Salida ejemplo="limites-de-lo-distribuido/historias" paso="cuesta" />
+
+Con catorce escrituras hay 87 mil millones de órdenes. El programa prueba 114 689 situaciones porque se acuerda de los callejones sin salida. Si ya sabe que con estas operaciones por hacer y este valor en el dato no hay solución, le da igual en qué orden llegó ahí. Aun así, cada escritura de más dobla el trabajo y un poco más.
+
+Lo que cuesta caro es lo que se cruza. Dos operaciones separadas en el tiempo solo pueden ir de una manera. Así que las pruebas se hacen con pocas personas a la vez, y se comprueba cada dato por separado, porque si la historia de cada uno es linealizable lo es la de todos juntos. Por eso mismo una base de datos puede repartir los datos entre varias máquinas sin perder la promesa <F id="16_gui_2026_mit_65840_linearizability_lecture_notes" en="«you can shard by key»" />.
+
+Una historia buena no demuestra que la base de datos lo sea. Demuestra que esa vez no falló. Una mala sí es una prueba, y se puede enseñar.
+
+## Promesas más baratas
+
+<Desarrolla tema="secuencial-y-causal" />
+
+Hay promesas más pequeñas que se pueden cumplir sin esperar tanto.
+
+La <T id="consistencia-secuencial">consistencia secuencial</T> también pide un solo orden para todos en el que cada persona vea lo suyo como lo hizo. Lo que ya no pide es que respete el reloj de la pared. La <Define id="consistencia-causal">consistencia causal</Define> pide menos. Lo que ha podido influir en otra cosa se ve siempre antes que ella, y lo demás lo puede ver cada uno en el orden que le toque:
+
+<Codigo ejemplo="limites-de-lo-distribuido/historias" archivo="modelos.py" region="modelos" />
+
+Estas cuatro historias las separan:
+
+<Salida ejemplo="limites-de-lo-distribuido/historias" paso="modelos" />
+
+En la primera Bea lee algo viejo. Si se pone su lectura delante de la escritura de Ana, todo cuadra, y solo protesta quien mire el reloj. En la segunda hay dos escrituras que no se conocen, y Caro y Dani las ven al revés. No hay un orden que valga para los dos, y la causal lo permite. La tercera ya no la permite ninguna. Bea contesta después de leer la pregunta, y a Caro le sale la respuesta sin ella.
+
+La cuarta parece inocente y ha dado muchos disgustos. Cada uno pone su marca y mira si está la del otro, y ninguno la ve. Es la manera más corta de repartirse algo entre dos, y con una consistencia causal los dos creen que es suyo.
+
+Con dos personas, dos datos y dos operaciones cada una se pueden probar todas las historias:
+
+<Salida ejemplo="limites-de-lo-distribuido/historias" paso="todas" />
+
+Cada promesa incluye a la siguiente, porque no ha salido ninguna historia que cumpla una y no la que tiene a su derecha.
+
+La causal tiene algo que las otras dos no tienen. Una copia aislada puede seguir contestando y cumplirla, porque le basta con no enseñar nada cuya causa no tenga. Para eso sirven los <T id="reloj-vectorial">relojes vectoriales</T>. Brewer cita un resultado que dice que, si se elige estar siempre disponible, no se puede prometer mucho más <F id="16_pap_2012_brewer_cap_twelve_years_later" en="«Managing partitions»" />.
+
+## Lo que nota una persona
+
+<Desarrolla tema="centrados-en-el-cliente" />
+
+A quien usa una aplicación no le preocupa en qué orden lo ven los demás. Le molesta su propia historia. Apunta una cita en el calendario del móvil, abre el portátil y no está. Lee un correo, y al volver a entrar ha desaparecido. Le pasa porque cada vez le ha atendido una copia distinta.
+
+Hay cuatro promesas que miran a una sola persona <F id="16_gui_2023_van_steen_tanenbaum_distributed_systems_4ed_slides" en="cap. 7, «Client-centric consistency models»" />:
+
+- <Define id="lecturas-monotonas">Lecturas monótonas</Define>. Lo que ya has visto no desaparece. Es la del correo.
+- Leer lo que uno escribió. Es la de la cita.
+- Escrituras monótonas. Lo que haces en segundo lugar no llega a ninguna copia antes que lo primero. Si cambias la contraseña y después cierras las demás sesiones, no se cierran en un sitio donde todavía valga la vieja.
+- Escribir después de leer. Si contestas a un mensaje, tu respuesta no llega a ningún sitio donde no esté el mensaje.
+
+Se pueden cumplir sin que las copias se pongan de acuerdo en nada. La persona, o su programa, lleva la lista de los cambios que conoce, y la enseña con cada petición. La copia que no los tenga todos no contesta hasta ponerse al día. Aquí alguien lee, escribe dos veces y vuelve a leer, cambiando de copia de todas las maneras posibles entre dos que a ratos se sincronizan:
+
+<Codigo ejemplo="limites-de-lo-distribuido/sesiones" archivo="sesion.py" region="camino" />
+
+<Salida ejemplo="limites-de-lo-distribuido/sesiones" paso="promesas" />
+
+Con la lista no falla ninguna de las cuatro. El precio está en la última línea, porque en casi la mitad de los recorridos ha habido que esperar. Son justo los mismos en los que sin la lista fallaba alguna, así que no se ha esperado ni una vez de más. En la práctica la lista se resume en un número o en un vector, y muchas veces se hace algo más simple, que es mandar a cada persona siempre a la misma copia. Facebook contaba en 2008 que, después de un cambio, mandaba durante veinte segundos a quien lo había hecho a la copia principal, y luego a la cercana <F id="16_pap_2012_brewer_cap_twelve_years_later" en="«Cap-latency connection»" />.
+
+## Al final, todas iguales
+
+<Desarrolla tema="consistencia-eventual" />
+
+La <Define id="consistencia-eventual">consistencia eventual</Define> dice que, si se deja de escribir, llegará un momento en que todas las copias tengan lo mismo <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.3, p. 77" />. Mira todo lo que no dice. No dice cuánto hay que esperar. No dice qué se lee mientras tanto. Si nunca se deja de escribir, no promete nada. Y tampoco dice cuál va a ser el valor. Un sistema que contesta siempre 42 la cumple <F id="16_lib_2013_takada_distributed_systems_for_fun_and_profit" en="«Eventual consistency»" />.
+
+(En inglés, *eventually* quiere decir «al final, tarde o temprano». «A la larga» sería mejor traducción, pero ya es tarde para cambiarla.)
+
+Así que cuando una base de datos la anuncia hay que preguntar dos cosas más. La primera es qué hace si dos personas cambian lo mismo a la vez. Lo más corriente es quedarse con el que tenga la hora más reciente, que hace iguales a todas las copias a costa de borrar un cambio, y <C id="relojes-logicos">a veces no es el más antiguo</C>. La segunda es qué promete mientras tanto. Se puede ofrecer consistencia eventual y además lecturas monótonas, o causal.
+
+La consistencia eventual fuerte añade algo que sí se puede comprobar. Dos copias que han recibido los mismos cambios están igual, aunque los hayan recibido en distinto orden y sin esperar a hablar con nadie. Ya no hay un «ya se pondrán de acuerdo», porque no tienen nada que acordar. Hay tipos de datos hechos para eso, y se cuentan en <C id="crdt" />.
+
+Puestas en fila, lo que cuesta cada una es a quién hay que esperar. Para el consenso y para comparar e intercambiar hay que esperar a una mayoría, y que la red se calme. Para leer y escribir de forma linealizable basta con la mayoría. Para la causal y la eventual no hay que esperar a nadie <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.3, p. 78" />.
+
+## Lo que dejó de valer al salir de la máquina
+
+<Desarrolla tema="cuatro-anos-de-limites" />
+
+Dentro de un ordenador se cuenta con muchas cosas sin pensarlo. Hay una memoria que ven todos, una llamada vuelve o el programa se ha muerto entero, y para saber cómo está algo basta con mirarlo. Entre 1982 y <Hito id="ms-1985-byzantine-flp-end2end-rpc">1985</Hito> se fue escribiendo qué queda de eso cuando hay un cable en medio.
+
+En 1982 Leslie Lamport, Robert Shostak y Marshall Pease contaron cuántas máquinas pueden mentir. Con mensajes corrientes hace falta que sean de fiar más de dos tercios, y con tres generales basta un traidor para que los otros dos no se entiendan <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="p. 1" />.
+
+En 1984 Andrew Birrell y Bruce Nelson hicieron que llamar a una función de otra máquina se pareciera a llamar a una propia. Entre los problemas que tuvieron que resolver ponen en primer lugar qué significa la llamada si algo se cae a mitad, y qué hacer con los punteros, si no hay memoria en común <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 3" />. Es el <T id="fallo-parcial">fallo parcial</T>, y dentro de una máquina no existe.
+
+El mismo año Jerome Saltzer, David Reed y David Clark se preguntaron dónde hay que poner los arreglos. Si un archivo tiene que llegar entero, da igual lo fiable que sea la red. Quien lo recibe lo tiene que comprobar igualmente, porque también se puede estropear en el disco o en la memoria. Hay cosas que solo pueden hacer bien los dos extremos <F id="16_pap_1984_saltzer_reed_clark_end_to_end_arguments_system_design" en="pp. 2-3" />. La tienda y el banco del principio son un ejemplo, porque TCP quita los paquetes repetidos y no puede quitar los cobros repetidos.
+
+En 1985 Mani Chandy y Leslie Lamport enseñaron a <C id="relojes-logicos">fotografiar un sistema en marcha</C>, porque ya no se podía mirar. Y se publicó FLP, que dos años antes se había presentado en un congreso de bases de datos.
+
+Ninguno de esos trabajos arregló nada, si arreglar es volver a lo de antes. Dijeron qué no iba a volver. Lo que vino después parte de ahí. Los protocolos llevan plazos y saben que se equivocan, los mensajes llevan un número para poder repetirlos, y <C id="paxos">ponerse de acuerdo</C> pasó a ser algo que se hace con cuidado y solo cuando hace falta.
+
+## Ejercicios
+
+<Ejercicio id="tres-historias" titulo="Tres historias y sus instantes" tipo="lapiz">
+
+Di si cada una es linealizable. Si lo es, da un orden y señala un instante para cada operación. Si no, di por qué no puede haberlo. Al empezar, `x` vale 0.
+
+```text
+A   ana  x=1-----
+    bea     x=2-----
+    caro               x?1-- x?1--
+
+B   ana  x=1-----
+    bea     x=2-----
+    caro               x?1-- x?2--
+
+C   ana  x=1----------------
+    bea     x?0--
+    caro           x?1--
+    dani                 x?1--
+```
+
+¿Alguna de las que no lo son es secuencial?
+
+<Pista>
+
+En A y en B las dos escrituras se cruzan, así que se puede elegir cuál va primero. Pero se elige una vez.
+
+</Pista>
+
+<Solucion>
+
+A es linealizable. El orden es `x=2`, `x=1`, `x?1`, `x?1`. Las dos escrituras se cruzan, y basta con poner el instante de Bea al principio de la suya y el de Ana al final de la suya.
+
+B no lo es. Las dos lecturas empiezan cuando las escrituras ya han acabado, así que van detrás de las dos. En el dato solo queda la última, y no cambia entre una lectura y la otra. Leer 1 y después 2 pide que una escritura caiga en medio.
+
+C lo es, con el orden `x?0`, `x=1`, `x?1`, `x?1`. El instante de Ana tiene que caer después del de Bea y antes del de Caro, y hay sitio, porque su escritura dura más que todo eso. No hace falta que la lectura de Dani empiece después de que Ana termine.
+
+B sí es secuencial. Sin reloj, la escritura de Bea puede ir detrás de la primera lectura de Caro, y sale `x=1`, `x?1`, `x=2`, `x?2`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="diez-rondas-sin-decidir" titulo="Diez rondas sin decidir" tipo="instrumento">
+
+Haz de red. Empieza con 0, 1 y 1, y consigue que pasen diez rondas sin que ninguna máquina decida y sin matar a ninguna. Después mata a una y vuelve a intentarlo. ¿Cuántas rondas aguantas ahora, y por qué?
+
+<Instrumento id="ins-configuraciones-bivalentes" escena="haz-de-red" />
+
+<Pista>
+
+En cada ronda, mira en qué estados caben todavía las dos decisiones. Tienes que acabar en uno de esos.
+
+</Pista>
+
+<Solucion>
+
+Con las tres vivas se puede seguir para siempre repitiendo las dos rondas que imprime el programa del capítulo. En la primera mitad hace falta que proponga solo una máquina. En la segunda, que no la oiga nadie más, para que esa se quede con su valor y las otras dos cambien al del desempate.
+
+Con una muerta no pasas de la segunda ronda. Las dos que quedan solo se pueden oír entre ellas, y ya no tienes nada que elegir. Si coinciden, deciden. Si no, no propone ninguna, las dos cambian al mismo valor y deciden en la siguiente.
+
+Es curioso que se decida antes con una muerta. La red gana mientras puede hacer que cada una oiga cosas distintas, y para eso le hacen falta las tres.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-respuesta" titulo="Peticiones que se quedaron sin respuesta" tipo="codigo">
+
+En una prueba de verdad algunas peticiones no tienen respuesta. Ana manda una escritura, se corta la red y su programa se cansa de esperar. No se sabe si se hizo, y puede que se haga dentro de un rato.
+
+Cambia `lineal` para que admita operaciones con `recibe=None`, y pruébalo con tres historias en las que Ana no llega a saber si su `x=1` se hizo. En la primera Bea lee 0 y 0. En la segunda, 0 y 1. En la tercera, 1 y 0. ¿Cuáles deberían valer?
+
+<Pista>
+
+Hay dos posibilidades para cada petición sin respuesta. ¿Qué condición de tiempo le queda a la que sí se hizo?
+
+</Pista>
+
+<Solucion>
+
+Se prueba con cada una hecha y sin hacer. La que se hizo pudo hacerse en cualquier momento después de pedirla, así que no obliga a nadie a ir detrás de ella:
+
+<Codigo ejemplo="limites-de-lo-distribuido/historias" archivo="pendientes.py" region="solucion" />
+
+<Salida ejemplo="limites-de-lo-distribuido/historias" paso="pendientes" />
+
+Valen las dos primeras. En la segunda la escritura llegó tarde, cuando Ana ya se había cansado. La tercera no vale en ningún caso, porque el 1 ya se había visto.
+
+Dos fallos habituales. Tirar las peticiones sin respuesta da por malas historias buenas, como la segunda. Y darles como hora de respuesta la hora en que el programa se cansó también, porque obliga a que se hiciera antes.
+
+Con muchas peticiones así hay que probar cada combinación, y cada una dobla el trabajo. Es otra razón para que las pruebas sean cortas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tienda-con-corte" titulo="Una tienda en dos continentes" tipo="diseno">
+
+Una tienda tiene copias de sus datos en Europa y en América. Entre las dos, una pregunta y su respuesta tardan 90 milisegundos. Una vez al año se quedan sin comunicación durante una hora.
+
+Elige qué prometer para cada una de estas cosas, un día normal y durante el corte. Las reseñas de un producto, la cesta de cada persona, cuántas unidades quedan, el cobro, y la contraseña con sus sesiones abiertas. Para las que sigan funcionando en el corte, di qué puede salir mal y cómo se arregla después.
+
+<Pista>
+
+Para cada una, escribe primero la regla que no se puede romper. Algunas no tienen ninguna.
+
+</Pista>
+
+<Pista>
+
+Para las unidades que quedan, piensa en el cajero.
+
+</Pista>
+
+<Solucion>
+
+No hay una sola respuesta buena. Esta es defendible.
+
+**Reseñas.** Consistencia eventual siempre, con la promesa de que cada uno vea la suya. En el corte se siguen escribiendo y al volver se juntan. No hay ninguna regla que romper.
+
+**Cesta.** La escribe casi siempre una sola persona desde un solo sitio, así que se guarda en la copia cercana. Si durante el corte cambia de continente puede haber dos, y al juntarlas se unen. Puede reaparecer algo que se había quitado, y se ve antes de pagar.
+
+**Unidades.** Preguntar al otro lado en cada venta cuesta 90 milisegundos y durante el corte pararía las ventas en un lado. Se reparten. De cien unidades, sesenta las puede vender Europa sin preguntar y cuarenta América, y se reajusta cuando hay línea. En el corte cada lado vende las suyas. Lo que puede pasar es que uno diga «agotado» mientras al otro le sobran. Es una venta perdida y no un cliente sin su pedido. También se puede vender un poco de más, a propósito, y compensar a quien se quede sin él.
+
+**Cobro.** No se hace dos veces. Cada pedido lleva un identificador que elige la tienda, y el banco se acuerda de los que ya ha cobrado. En el corte se puede aceptar el pedido, decir que está pendiente y cobrar después. Se cede disponibilidad sin que casi se note.
+
+**Contraseña y sesiones.** Al cambiarla, la vieja tiene que dejar de valer en todas partes, así que la escritura espera a las dos copias. En el corte se puede entrar con la que haya y no se puede cambiar. Queda un hueco, porque quien robó la vieja justo antes sigue dentro durante una hora. Si eso no se puede aceptar, hay que dejar sin entrar a los de un lado.
+
+Dos cosas estropean muchas respuestas. Una es elegir lo mismo para toda la tienda. La otra es decir «consistencia eventual» y no decir qué pasa con dos cambios a la vez.
+
+</Solucion>
+
+</Ejercicio>

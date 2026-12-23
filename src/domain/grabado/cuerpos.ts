@@ -247,7 +247,7 @@ function vasoAbierto(
 }
 
 /** Tramos rectos de un hilo que se levanta en el centro: la misma curva que le da el motor. */
-const TRAMOS = 10;
+const TRAMOS = 16;
 
 function hilo(
   { en: suyo, hasta, arco = 0, radio }: Extract<Solido, { forma: 'hilo' }>,

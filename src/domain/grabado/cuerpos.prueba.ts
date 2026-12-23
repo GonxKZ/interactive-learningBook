@@ -244,7 +244,7 @@ describe('un hilo con arco', () => {
 
   it('va en tramos seguidos por la curva que le da el motor', () => {
     const tramos = cuerposDe({ ...hilo, arco: 4 });
-    expect(tramos).toHaveLength(10);
+    expect(tramos).toHaveLength(16);
     const ejes = tramos.map(({ vertices }) => {
       const medio = (cuales: readonly V3[]): V3 =>
         cuales.reduce<V3>((t, p) => mas(t, p, 1 / cuales.length), [0, 0, 0]);
@@ -255,8 +255,8 @@ describe('un hilo con arco', () => {
     });
     ejes.forEach(([de, a], k) => {
       for (const [p, t] of [
-        [de, k / 10],
-        [a, (k + 1) / 10],
+        [de, k / 16],
+        [a, (k + 1) / 16],
       ] as const)
         expect(p).toEqual([-6 + 12 * t, 1 + 2 * t + 16 * t * (1 - t), 0].map((n) => casi(n, 9)));
     });

@@ -83,6 +83,18 @@
     font-weight: var(--peso-normal);
   }
 
+  /* Lo que ha leído va debajo. Su renglón está desde el principio, para que la cabecera no crezca al leer. */
+  .modelos-nombre[data-se-lee] small {
+    min-block-size: 2lh;
+  }
+
+  .modelos-lee {
+    display: block;
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
   /* El modelo que ha dejado de responder se tacha: no depende del color. */
   .modelos-nombre[data-parado] {
     background: var(--papel-hundido);

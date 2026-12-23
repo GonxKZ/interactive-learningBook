@@ -108,6 +108,7 @@ function Vista(props: Props) {
   const { estado, pieza } = props;
   const { hechas, guion, modelos } = estado;
   const renglones = [...hechas, ...guion];
+  const seLee = renglones.some(({ clase }) => clase === 'lee');
   return (
     <div className="modelos banco__desliza">
       <table className="modelos-hoja">
@@ -115,16 +116,21 @@ function Vista(props: Props) {
           <tr>
             <th scope="col">El programa</th>
             {MODELOS.map((modelo) => {
-              const sigue = modelos[modelo].falta === null;
+              const { falta, leido } = modelos[modelo];
+              const sigue = falta === null;
               return (
                 <th key={modelo} scope="col">
                   <div
                     className="modelos-nombre"
                     data-parado={sigue ? undefined : ''}
+                    data-se-lee={seLee ? '' : undefined}
                     {...pieza(`modelo-${modelo}`)}
                   >
                     {NOMBRES[modelo]}
-                    <small data-valor>{sigue ? 'vale' : 'no vale'}</small>
+                    <small data-valor>
+                      {sigue ? 'vale' : 'no vale'}
+                      {sigue && leido !== null && <span className="modelos-lee">lee {leido}</span>}
+                    </small>
                   </div>
                 </th>
               );

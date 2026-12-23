@@ -1,0 +1,608 @@
+{
+  "id": "analisis-ascendente/generador",
+  "titulo": "Un generador de analizadores",
+  "archivos": [
+    "ambigua.y",
+    "analiza.ts",
+    "asigna.y",
+    "automata.ts",
+    "calcula.y",
+    "capicuas.y",
+    "centro.y",
+    "conjuntos.ts",
+    "de-yacc.y",
+    "earley.ts",
+    "ejemplo.ts",
+    "expresiones-de-l.y",
+    "expresiones.y",
+    "falta-uno.l",
+    "fuerzas.y",
+    "genera.ts",
+    "gramatica.ts",
+    "l.y",
+    "lineas.y",
+    "motor-que-sigue.mjs",
+    "motor.mjs",
+    "no-lalr.y",
+    "parentesis.y",
+    "si-al-reves.y",
+    "si.y",
+    "suelo.l",
+    "tabla.ts",
+    "traduce.y",
+    "ver.ts"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "genera",
+      "titulo": "De la gramática al analizador",
+      "orden": "node genera.ts calcula.y > calcula.mjs\nwc -l calcula.y calcula.mjs | sed '$d'\nnode calcula.mjs '2 * 3 + 4' '10 - 4 - 3'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "calcula.mjs"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "sin-fuerzas",
+      "titulo": "Sin las dos primeras líneas",
+      "orden": "sed '/^%left/d' calcula.y > sin.y\nnode genera.ts sin.y 2>&1 > sin.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 conflictos"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "sin-fuerzas-calcula",
+      "titulo": "Lo que calcula el analizador que ha salido",
+      "orden": "node sin.mjs '2 * 3 + 4' '10 - 4 - 3'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "errores",
+      "titulo": "Tres cuentas mal escritas",
+      "orden": "node calcula.mjs '2 + + 3' '2 + 3 )' '(2 + 3'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Valía"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "generado",
+      "titulo": "Las tablas que ha escrito",
+      "orden": "sed -n '10,17p;26,29p' calcula.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ACCIONES"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "reglas",
+      "titulo": "La gramática de las expresiones",
+      "orden": "node ver.ts reglas expresiones.y",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "S' → E"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "pila",
+      "titulo": "id + id * id, sin los estados",
+      "orden": "node ver.ts pila expresiones.y slr 'id + id * id'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T * F"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "estados",
+      "titulo": "Los doce estados",
+      "orden": "node ver.ts estados expresiones.y lr0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11  F"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "La tabla de las expresiones",
+      "orden": "node ver.ts tabla expresiones.y slr",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acepta"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "traza",
+      "titulo": "id + id * id, con los estados",
+      "orden": "node ver.ts traza expresiones.y slr 'id + id * id'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "F 10"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "expresiones-lr0",
+      "titulo": "Las expresiones en LR(0)",
+      "orden": "node ver.ts conflictos expresiones.y lr0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "conflictos: 2"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "expresiones-cuenta",
+      "titulo": "Las expresiones con los cuatro métodos",
+      "orden": "node ver.ts cuenta expresiones.y",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "22 estados"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "asigna-slr",
+      "titulo": "La asignación en SLR(1)",
+      "orden": "node ver.ts conflictos asigna.y slr",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "conflictos: 1"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "asigna-dos",
+      "titulo": "Dos estados que en LR(0) son uno",
+      "orden": "node ver.ts estado:2,8,10 asigna.y lr1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mira $ ="
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "asigna-cuenta",
+      "titulo": "La asignación con los cuatro métodos",
+      "orden": "node ver.ts cuenta asigna.y",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 estados"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "asigna-parejas",
+      "titulo": "Dos parejas de estados que se juntan",
+      "orden": "node ver.ts estado:4,11,5,12 asigna.y lr1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mira $"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "no-lalr-lr1",
+      "titulo": "e, en LR(1)",
+      "orden": "node ver.ts cuenta no-lalr.y",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 conflictos"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "no-lalr",
+      "titulo": "El conflicto que aparece al juntar",
+      "orden": "node ver.ts conflictos no-lalr.y lalr",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "conflictos: 2"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "l-cuenta",
+      "titulo": "La gramática de L con los cuatro métodos",
+      "orden": "node ver.ts cuenta l.y",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "223 estados"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "l-sin-condicion",
+      "titulo": "L sin la regla de las condiciones",
+      "orden": "sed 's/ c_expresion/ expresion/; /^c_/,$d' l.y > l-sin.y\nnode ver.ts conflictos l-sin.y | sed -E 's/ +mira .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "conflictos: 1"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "l-analiza",
+      "titulo": "El analizador de L",
+      "orden": "node genera.ts l.y > l.mjs\nnode l.mjs suelo.l falta-uno.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "es un programa de L"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "l-analiza-lr1",
+      "titulo": "El mismo, sin juntar estados",
+      "orden": "node genera.ts l.y motor.mjs lr1 > l1.mjs\nwc -c l.mjs l1.mjs | sed '$d'\nnode l1.mjs falta-uno.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no esperaba"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "si",
+      "titulo": "El else que cabe en dos sitios",
+      "orden": "node ver.ts conflictos si.y",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por costumbre"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "si-pila",
+      "titulo": "if c if c otra else otra",
+      "orden": "node ver.ts pila si.y lalr 'if c if c otra else otra'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "S → if c S else S"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "si-al-reves",
+      "titulo": "Si el conflicto se resuelve reduciendo",
+      "orden": "node ver.ts pila si-al-reves.y lalr 'if c otra else otra'",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "si-al-reves-lr1",
+      "titulo": "Lo mismo, sin juntar estados",
+      "orden": "node ver.ts pila si-al-reves.y lr1 'if c if c otra else otra'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "S → if c S else S"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "quita-una",
+      "titulo": "Sin una de las cuatro formas",
+      "orden": "sed 's/ | b B d//' no-lalr.y > tres.y\nnode ver.ts cuenta tres.y",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 conflictos"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "fuerzas",
+      "titulo": "Cómo se resuelven con las fuerzas",
+      "orden": "node ver.ts conflictos fuerzas.y | sed -E 's/ +mira .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por las fuerzas"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "traduce",
+      "titulo": "Las órdenes de una cuenta",
+      "orden": "node genera.ts traduce.y > traduce.mjs\nnode traduce.mjs '(1 + 2) * 3 - 4'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "multiplica"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "sigue",
+      "titulo": "Cuatro líneas, dos mal escritas",
+      "orden": "node genera.ts lineas.y motor-que-sigue.mjs > lineas.mjs\nnode lineas.mjs 'a = 2 + ; b = 3 * 4; c = (5)) 6 (7; d = 1;'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "d vale 1"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "calla",
+      "titulo": "Dos errores muy seguidos",
+      "orden": "node lineas.mjs 'a = 2 + ; = 7; b = 3 * 4;'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b vale 12"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "sin-parar",
+      "titulo": "error, sin el punto y coma",
+      "orden": "sed \"s/error ';' */error     /\" lineas.y > otra.y\nnode genera.ts otra.y motor-que-sigue.mjs > otra.mjs\nnode otra.mjs 'a = 2 ) x = 3 ; b = 3 * 4;'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x vale 3"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "de-yacc",
+      "titulo": "Una gramática de las gramáticas de Yacc",
+      "orden": "node ver.ts conflictos de-yacc.y lr1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "conflictos: 1"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "centro",
+      "titulo": "Con una marca en el centro",
+      "orden": "node ver.ts cuenta centro.y",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 conflictos"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "capicuas",
+      "titulo": "Sin la marca",
+      "orden": "node ver.ts cuenta capicuas.y",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 conflictos"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "earley-capicuas",
+      "titulo": "Las capicúas, con Earley",
+      "orden": "node earley.ts capicuas.y 'a b b a' 'a b a b' 'a*20' 'a*40' 'a*80'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sí"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "earley",
+      "titulo": "La misma suma con dos gramáticas",
+      "orden": "for n in 10 20 40; do\n  suma=\"id$(printf ' + id%.0s' $(seq 2 $n))\"\n  for g in expresiones ambigua; do\n    printf '%-12s ' $g; node earley.ts $g.y \"$suma\"\n  done\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sí"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "parentesis",
+      "titulo": "Los estados del primer ejercicio",
+      "orden": "node ver.ts estados parentesis.y lr0\nnode ver.ts conflictos parentesis.y lr0 | tail -n 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "conflictos: 0"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "ejercicio-l",
+      "titulo": "Las expresiones de L, con fuerzas",
+      "orden": "node ver.ts cuenta expresiones-de-l.y",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "65 estados"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "ejercicio-l-encadena",
+      "titulo": "Una comparación encadenada",
+      "orden": "node ver.ts traza expresiones-de-l.y slr 'NOMBRE == NOMBRE == NOMBRE'",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "ejercicio-l-no",
+      "titulo": "Un no después de un ==",
+      "orden": "node ver.ts traza expresiones-de-l.y slr 'NOMBRE == no NOMBRE'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acepta"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ]
+}

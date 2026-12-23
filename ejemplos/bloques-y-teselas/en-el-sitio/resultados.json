@@ -1,0 +1,29 @@
+{
+  "id": "bloques-y-teselas/en-el-sitio",
+  "huella": "bbce0f0b192803619fe0dba650c0eb1133e89d9f109a3611c7fcd3411fa79fcd",
+  "huellas": {
+    "manifiesto": "3e515aad5862212717ad99ce2c0f1d52993345e7669fc986e9aaf9417f6c1532",
+    "archivos": [
+      {
+        "nombre": "sitio.c",
+        "huella": "ad10f7f1bae24e1e09f28de2f5d9788c161b23dd58c39940142a892965b4b42e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:19:55.896Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comprobar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra sitio.c -o sitio && ./sitio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100 lados de 100, sin diferencias\n",
+      "errores": ""
+    }
+  ]
+}

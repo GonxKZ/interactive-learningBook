@@ -1647,7 +1647,7 @@ export const volumen6: PlanDeVolumen = {
       id: 'bloques-y-teselas',
       titulo: 'Trabajar por teselas',
       pregunta:
-        '¿Por qué transponer una matriz de 4096 columnas es cuatro veces más lento que una de 4097, y cuándo sirve de verdad partir el trabajo en teselas que quepan en la caché?',
+        '¿Por qué se traen ocho veces menos líneas al transponer una matriz si a cada fila se le añaden dieciséis números que nadie usa, y cuándo sirve de verdad partir el trabajo en teselas que quepan en la caché?',
       promesa:
         'Sabrás contar los fallos de caché de un algoritmo con el modelo de caché ideal, reordenar bucles y partirlos en teselas, distinguir un fallo de capacidad de uno de conflicto con una medición, y explicar cómo empaqueta los datos una biblioteca de álgebra lineal.',
       bloques: ['M', 'O'],
@@ -1665,22 +1665,22 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'tres-tipos-de-fallo',
           compromiso:
-            'Clasifica un fallo como obligatorio, de capacidad o de conflicto y diseña un experimento que los separe.',
+            'Clasifica un fallo como obligatorio, de capacidad o de conflicto y diseña un experimento con el reloj que los separe.',
         },
         {
           id: 'pasos-que-chocan',
           compromiso:
-            'Calcula cuántos conjuntos de la L1 y la L2 usa un recorrido con un paso dado y mide la diferencia entre 256 y 257.',
+            'Calcula cuántos conjuntos de la L1 y la L2 usa un recorrido con un paso dado y cuenta la diferencia entre 256, 257 y 272.',
         },
         {
           id: 'transponer-una-matriz',
           compromiso:
-            'Transpone de forma directa, por teselas y con una columna de relleno, y explica por qué gana la tercera.',
+            'Transpone de forma directa, por teselas y con relleno en cada fila, y explica qué fallos quita cada remedio.',
         },
         {
           id: 'orden-de-los-bucles',
           compromiso:
-            'Compara los seis órdenes de bucles de la multiplicación de matrices por fallos de caché y comprueba que en esta máquina i-k-j va más de veinte veces más rápido que i-j-k.',
+            'Compara los seis órdenes de bucles de la multiplicación de matrices por fallos de caché, y contrasta la cuenta con los tiempos que midió el MIT.',
         },
         {
           id: 'multiplicar-por-teselas',
@@ -1690,7 +1690,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'elegir-el-tamano-de-tesela',
           compromiso:
-            'Elige el tamaño de tesela para L1 y L2 de esta máquina y explica por qué dos niveles dan dos parámetros difíciles de ajustar.',
+            'Elige el tamaño de tesela para la L1 y la L2 de esta máquina, comprueba la elección contando fallos y explica por qué dos niveles dan dos parámetros difíciles de ajustar.',
         },
         {
           id: 'de-python-a-avx',
@@ -1699,7 +1699,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'empaquetar-como-gotoblas',
           compromiso:
-            'Explica por qué GotoBLAS copia trozos de las matrices a memoria contigua y por qué el límite suele ser la TLB.',
+            'Explica por qué GotoBLAS copia trozos de las matrices a memoria contigua y cuándo el límite es la TLB.',
         },
         {
           id: 'micronucleo-en-registros',
@@ -2167,13 +2167,13 @@ export const volumen6: PlanDeVolumen = {
       pregunta:
         '¿Cómo espera un hilo a que otro termine algo sin gastar un núcleo dando vueltas, y por qué un aviso puede perderse?',
       promesa:
-        'Sabrás usar variables de condición sin despertares perdidos, semáforos, monitores, barreras y esperas sobre un atómico, medir lo que cuesta despertar a un hilo en esta máquina, y elegir entre un mutex, un cerrojo de lectores y escritores y un seqlock para datos que casi solo se leen.',
+        'Sabrás usar variables de condición sin despertares perdidos, semáforos, monitores, barreras y esperas sobre un atómico, contar cuándo se duerme un hilo y cuánto procesador gasta quien espera, y elegir entre un mutex, un cerrojo de lectores y escritores y un seqlock para datos que casi solo se leen.',
       bloques: ['N'],
       temas: [
         {
           id: 'cuatro-formas-de-esperar',
           compromiso:
-            'Mide una ida y vuelta girando, con un semáforo, con una espera sobre un atómico y con una variable de condición, y cuenta cuántas veces se duerme cada hilo.',
+            'Compara esperar girando, con un semáforo, sobre un atómico y con una variable de condición, y cuenta cuánto procesador gasta quien espera y cuántas veces se duerme.',
         },
         {
           id: 'variables-de-condicion',
@@ -2222,12 +2222,12 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'lectores-y-escritores',
           compromiso:
-            'Construye un cerrojo de lectores y escritores, explica cómo puede dejar sin turno al escritor y mide cuándo pierde frente a un mutex.',
+            'Construye un cerrojo de lectores y escritores, explica cómo puede dejar sin turno al escritor y cuándo no gana nada frente a un mutex.',
         },
         {
           id: 'seqlock',
           compromiso:
-            'Construye un seqlock correcto en C++ y mide cómo crece la lectura con el número de lectores frente a un cerrojo.',
+            'Construye un seqlock correcto en C++, comprueba que no da por buena ninguna lectura a medias y compara lo que cuesta leer con él y con un cerrojo.',
         },
         {
           id: 'lo-que-cuesta-despertar',

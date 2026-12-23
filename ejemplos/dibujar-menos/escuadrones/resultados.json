@@ -1,0 +1,29 @@
+{
+  "id": "dibujar-menos/escuadrones",
+  "huella": "b5a7aa33be10020635060870105e5b479e5fc4f3265240ab2b4bef5f760f87cb",
+  "huellas": {
+    "manifiesto": "b2e587581c25cb05f635c18c2304693eeee8ec534f2c23ce0ced4e1386b12bb6",
+    "archivos": [
+      {
+        "nombre": "escuadrones.py",
+        "huella": "8aadeab103abe5fc5dce33c36e3041ed2c9c6a5ebd1ed8006c1521495d2ab338"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:02:13.102Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "python3 escuadrones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "todos los aviones a 50 veces por segundo: 500 000 pasos\n  aviones sueltos     700, 35 000 pasos por segundo\n  escuadrones cerca    41,    410 pasos por segundo\n  escuadrones lejos    52,     52 pasos por segundo\n  en total 35 462\nun escuadrón se va y vuelve: los mismos aviones y las mismas averías\nmientras está lejos, de sus 100 aviones se guardan 13 bytes y la semilla\n",
+      "errores": ""
+    }
+  ]
+}

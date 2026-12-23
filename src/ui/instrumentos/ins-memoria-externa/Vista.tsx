@@ -3,7 +3,7 @@
  * raya de abajo salió gratis: al acabar, la tabla es el mapa de lo que ha costado recorrerla.
  */
 import { useRef } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { mesaDeLaMemoriaExterna } from '#dominio/instrumentos/ins-memoria-externa/instrumento.ts';
 import type { Estado } from '#dominio/instrumentos/ins-memoria-externa/motor.ts';
@@ -30,7 +30,7 @@ function Titulo({
   estado,
   id,
   nombre,
-}: Pick<Props, 'estado'> & { readonly id: IdPieza; readonly nombre: string }) {
+}: Pick<Props, 'estado'> & { readonly id: IdPieza; readonly nombre: ReactNode }) {
   return (
     <p className="externa-titulo">
       <b>{nombre}</b> <span data-valor>{valorDe(estado, id)}</span>
@@ -154,7 +154,15 @@ function HuecoDibujado({
 function Cerca({ estado, pieza, relacion }: DeEstado & Pick<Props, 'relacion'>) {
   return (
     <div className="externa-cerca" {...pieza('cerca')}>
-      <Titulo estado={estado} id="cerca" nombre="La de cerca" />
+      <Titulo
+        estado={estado}
+        id="cerca"
+        nombre={
+          <>
+            <i className="externa-la">La de </i>cerca
+          </>
+        }
+      />
       <div className="externa-huecos banco__desliza">
         {huecosDe(estado).map((hueco, lugar) => (
           <HuecoDibujado

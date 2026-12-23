@@ -18,6 +18,10 @@
     padding: 0;
   }
 
+  .externa-la {
+    font-style: normal;
+  }
+
   .externa [data-pieza] {
     outline-offset: -2px;
   }
@@ -261,23 +265,74 @@
   }
 
   /*
-   * En una ventana baja se quita aire antes que casillas.
+   * En un teléfono bajo no cabe todo de arriba abajo. La memoria de cerca se pone en una columna al lado de la tabla,
+   * que es donde sobra sitio, y la cuenta queda debajo de las dos.
    */
   @media (max-height: 40rem) {
-    .externa:not([data-grande]) {
-      gap: 3px;
-    }
+    @container vista (230px <= width < 28rem) {
+      .externa:not([data-grande]) {
+        display: grid;
+        grid-template: 'lejos cerca' auto 'cuenta cuenta' auto / minmax(0, 1fr) 34px;
+        align-content: start;
+        gap: 3px;
+      }
 
-    .externa:not([data-grande]) :is(.externa-lejos, .externa-lado, .externa-cerca) {
-      gap: 2px;
-    }
+      .externa:not([data-grande]) .externa-lado {
+        display: contents;
+      }
 
-    .externa-tabla > .externa-bloque {
-      padding-block-end: 2px;
-    }
+      .externa:not([data-grande]) .externa-lejos {
+        grid-area: lejos;
+        gap: 2px;
+      }
 
-    .externa-tabla > .externa-bloque[data-cerca] {
-      background-image: linear-gradient(to top, var(--tinta) 2px, transparent 0);
+      .externa:not([data-grande]) .externa-cerca {
+        grid-area: cerca;
+        gap: 2px;
+      }
+
+      .externa:not([data-grande]) .externa-cuenta {
+        grid-area: cuenta;
+      }
+
+      .externa:not([data-grande]) .externa-cerca > .externa-titulo :is(span, .externa-la) {
+        display: none;
+      }
+
+      .externa:not([data-grande]) .externa-huecos {
+        grid-template-columns: minmax(0, 1fr);
+        max-block-size: none;
+      }
+
+      .externa:not([data-grande]) .externa-hueco {
+        grid-template: minmax(0, 1fr) 7px / minmax(0, 1fr);
+        gap: 1px;
+        padding: 1px 2px;
+        text-align: center;
+        line-height: 1;
+      }
+
+      .externa:not([data-grande]) .externa-hueco[data-irse]::before {
+        inset-block-start: 2px;
+        block-size: 9px;
+      }
+
+      .externa:not([data-grande]) .externa-copia {
+        block-size: 7px;
+      }
+
+      /* La raya de los que tienen copia cerca toma un píxel del borde de la casilla. */
+      .externa:not([data-grande]) .externa-bloque {
+        padding-block-end: 1px;
+      }
+
+      .externa:not([data-grande]) .externa-bloque[data-cerca] {
+        background-image: linear-gradient(to top, var(--tinta) 1px, transparent 0);
+      }
+
+      .externa:not([data-grande]) .externa-bloque[data-cerca] > .externa-dato {
+        border-block-end-color: var(--tinta);
+      }
     }
   }
 

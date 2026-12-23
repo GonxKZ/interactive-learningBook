@@ -6,8 +6,7 @@ const portada: Laboratorio = {
   titulo: 'Los núcleos y la memoria',
   resumen:
     'Cómo reparte su trabajo un núcleo, qué adivina, de dónde saca los datos y qué pasa cuando otro núcleo quiere los mismos.',
-  mesas: ['canal', 'prediccion', 'cache', 'coherencia'],
-  previstas: ['fuera-de-orden', 'orden'],
+  mesas: ['canal', 'prediccion', 'cache', 'fuera-de-orden', 'coherencia', 'orden'],
 };
 
 export default portada;

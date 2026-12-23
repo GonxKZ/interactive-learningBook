@@ -892,7 +892,10 @@ const sumarConPuertas = planificar({
     'shannon-1938-relay-switching',
     'valvano-2014-ebook-c04-digital-logic',
     'dive-into-systems-2020-c5-cpu',
-    'dive-into-systems-2020-c5-gates',
+    'dpv-2006-ch01',
+    'intel-2026-sdm-vol1',
+    'agner-fog-2026-microarchitecture',
+    'arm-2010-cortex-m4-dgug',
   ],
   lecturas: ['cmu-15213-2015-02-bits-ints', 'ref-nisan-schocken-2021-nand2tetris'],
 });
@@ -1230,14 +1233,19 @@ const errorNumerico = planificar({
         'Por qué cada operación redondea una vez y cómo crece el error al encadenar operaciones, con diez millones de sumas de 0,1 en `float` que dan 1 087 937 en lugar de un millón.',
     },
     {
+      id: 'cota-de-una-suma',
+      compromiso:
+        'Cómo se acota el error de una suma de n términos antes de hacerla: el factor (1 + δ) de cada redondeo, el paso de muchos factores a γ_n = nu / (1 − nu), la cota γ_n · Σ|x|, comprobada a mano con tres cifras decimales, y cuándo deja de servir.',
+    },
+    {
       id: 'la-suma-no-es-asociativa',
       compromiso:
-        'Por qué (x + y) + z y x + (y + z) pueden dar resultados distintos en coma flotante, con el ejemplo en binary32 de la documentación de NVIDIA y la misma suma hecha en otro orden en el laboratorio de representación.',
+        'Por qué (x + y) + z y x + (y + z) pueden dar resultados distintos en coma flotante, con tres `float` que suman 1,5 o 1,5000001 según el orden y la misma suma hecha en otro orden en el laboratorio de representación.',
     },
     {
       id: 'cancelacion-catastrofica',
       compromiso:
-        'Qué es la cancelación catastrófica (al restar dos números casi iguales que ya traían error, solo queda el error), con el b² − 4ac de Goldberg que se equivoca en 70 ulps, y en qué se diferencia de la cancelación benigna.',
+        'Qué es la cancelación catastrófica (al restar dos números casi iguales que ya traían error, solo queda el error), con el b² − 4ac de Goldberg, que se equivoca en 70 o en 700 ulps según cuál se tome, y en qué se diferencia de la cancelación benigna.',
     },
     {
       id: 'reescribir-para-no-cancelar',
@@ -1252,7 +1260,7 @@ const errorNumerico = planificar({
     {
       id: 'sumar-bien',
       compromiso:
-        'Cómo se suma mejor por parejas y con la suma compensada de Kahan, y qué cota de error garantiza para esta el teorema 8 de Goldberg.',
+        'Cómo se suma mejor por parejas y con la suma compensada de Kahan, qué cota de error garantiza para esta el teorema 8 de Goldberg y con qué listas falla.',
     },
     {
       id: 'fma',
@@ -1267,7 +1275,7 @@ const errorNumerico = planificar({
     {
       id: 'reproducibilidad',
       compromiso:
-        'Por qué el mismo programa da bits distintos según el orden de las sumas, el número de hilos, el uso de FMA o la precisión extendida del x87, y qué cambia en una GPU de NVIDIA, donde cada instrucción lleva su modo de redondeo y no hay banderas de excepción de IEEE 754.',
+        'Por qué el mismo programa da bits distintos según el orden de las sumas, el número de hilos, el uso de FMA, la precisión extendida del x87 o la biblioteca que calcula los senos, y qué cambia en una GPU de NVIDIA, donde cada instrucción lleva su modo de redondeo y no hay banderas de excepción de IEEE 754.',
     },
     {
       id: 'formatos-pequenos',
@@ -1295,6 +1303,7 @@ const errorNumerico = planificar({
   terminos: [
     'error-relativo',
     'epsilon-de-maquina',
+    'cota-de-error',
     'cancelacion-catastrofica',
     'condicionamiento',
     'estabilidad-numerica',
@@ -2946,7 +2955,7 @@ const sinSistemaOperativo = planificar({
     {
       id: 'el-memcpy-que-nadie-pidio',
       compromiso:
-        'Por qué una función que solo copia una estructura de 256 bytes, compilada con Clang 21 para Cortex-M4 sin biblioteca estándar, no enlaza («undefined symbol: __aeabi_memcpy») aunque el programa nunca llame a `memcpy`.',
+        'Por qué una función que solo copia una estructura de 256 bytes, compilada con Clang 21 para Cortex-M4 sin biblioteca estándar, no enlaza («undefined symbol: __aeabi_memcpy4») aunque el programa nunca llame a `memcpy`.',
     },
     {
       id: 'lo-que-hace-un-sistema-operativo',
@@ -2966,7 +2975,7 @@ const sinSistemaOperativo = planificar({
     {
       id: 'lo-que-el-compilador-da-por-hecho',
       compromiso:
-        'Qué funciones da por hechas el compilador aunque no haya biblioteca (`memcpy`, `memset` y las funciones de ayuda de la ABI de Arm, como `__aeabi_memcpy`) y quién tiene que escribirlas.',
+        'Qué funciones da por hechas el compilador aunque no haya biblioteca (`memcpy`, `memset` y las funciones de ayuda de la ABI de Arm, como `__aeabi_memcpy4`) y quién tiene que escribirlas.',
     },
     {
       id: 'autonomo-en-cpp-y-en-rust',
@@ -2986,7 +2995,7 @@ const sinSistemaOperativo = planificar({
     {
       id: 'bit-banding',
       compromiso:
-        'Qué es el bit-banding del Cortex-M4, que da a cada bit de ciertas zonas su propia palabra de dirección para cambiarlo sin leer, modificar y escribir la palabra entera.',
+        'Qué es el bit-banding del Cortex-M4, que da a cada bit de ciertas zonas una palabra propia, y por qué escribir en ella cambia el bit sin dejar sitio a una interrupción aunque el hardware siga leyendo y escribiendo la palabra entera.',
     },
     {
       id: 'mpu',
@@ -3020,23 +3029,27 @@ const sinSistemaOperativo = planificar({
   ],
   fuentes: [
     '04-especificacion-2024-wg14-c23-n3220',
-    'arm-2010-cortex-m4-dgug',
-    'st-2020-pm0214-stm32-cortex-m4',
+    '07-spec-2018-wg14-c17-n2310',
+    '07-spec-2020-wg21-cpp20-n4861',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '07-spec-2026-wg21-cpp26-n5050',
     '07-spec-2006-iso-tr18015',
-    'rust-2026-embedonomicon',
-  ],
-  lecturas: [
     'wg21-2019-p0829r4-freestanding',
     'wg21-2022-p1642r11-freestanding-easy',
     'wg21-2023-p2338r4-freestanding-char-clib',
     'wg21-2023-p2407r5-freestanding-partial-classes',
     'wg21-2024-p2976r1-freestanding-algorithms',
-    'rust-2026-embedded-book',
+    'arm-2010-cortex-m4-dgug',
+    'arm-2026-aapcs32',
+    'system-v-2025-amd64-psabi',
+    'st-2020-pm0214-stm32-cortex-m4',
+    'rust-2026-embedonomicon',
     'cpq-2026-bare-metal-guide',
     'brown-2016-discovering-stm32',
     'valvano-2014-ebook-c02-fundamental-concepts',
     'lee-seshia-2025-embedded-systems-2ed',
   ],
+  lecturas: ['rust-2026-embedded-book'],
 });
 
 const arranqueSinSistema = planificar({

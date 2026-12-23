@@ -346,7 +346,7 @@ Con los números enteros, confundir los dos operadores da un fallo que aparece y
 
 <Salida ejemplo="formas-de-llegar-a-un-objeto/enteros" paso="python" />
 
-<Epi c="implementacion">CPython tiene hechos de antemano los enteros pequeños. Hasta la versión 3.14 van de −5 a 256, y desde la 3.15, de −5 a 1024.</Epi> Este programa se ha ejecutado con la 3.14. Cada vez que una cuenta da 256 entrega el mismo objeto, y el 257 lo fabrica en cada ocasión. Un programa que compara con `is` pasa todas las pruebas mientras los números son pequeños, y falla el día que pasan de una frontera que cambia con la versión.
+<Epi c="implementacion">CPython tiene hechos de antemano los enteros pequeños. Hasta la versión 3.14 van de −5 a 256, y desde la 3.15, de −5 a 1024.</Epi> <F id="python-2026-c-api-integer-objects-3-15" en="`PyLong_FromLong`" /> <F id="python-2025-registro-de-cambios-3-15-0a1" en="gh-133059" /> Este programa se ha ejecutado con la 3.14. Cada vez que una cuenta da 256 entrega el mismo objeto, y el 257 lo fabrica en cada ocasión. Un programa que compara con `is` pasa todas las pruebas mientras los números son pequeños, y falla el día que pasan de una frontera que cambia con la versión.
 
 El lenguaje no promete ni una cosa ni la otra <F id="08-guide-2026-python-datamodel" en="§3.1" />. Repetir el 256 no hace daño, porque nadie puede cambiarlo y encontrarse con que el otro también ha cambiado. Para comparar valores se usa `==`. `is` queda para preguntar por un objeto concreto, y el caso de todos los días es `p is None`.
 

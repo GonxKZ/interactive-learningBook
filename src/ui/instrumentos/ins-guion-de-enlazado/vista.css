@@ -175,6 +175,11 @@
     contain: none;
   }
 
+  /* Entero se sale de la ventana, y el contorno tiene que verse por los lados. */
+  .enlazado-hoja {
+    outline-offset: -2px;
+  }
+
   .enlazado-titulo {
     font-weight: var(--peso-fuerte);
   }

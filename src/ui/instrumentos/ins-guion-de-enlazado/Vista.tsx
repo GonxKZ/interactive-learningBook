@@ -134,42 +134,45 @@ function Guion({ estado, pieza, medio }: Trozos & Pick<Props, 'medio'>) {
   const { lineas, deLosArchivos } = hojaDe(estado);
   const caja = useALaVista('[data-activa], [data-falla]', estado);
   const enPapel = medio === 'papel';
+  // Se desliza en todos los pasos, y con el teclado tiene que poderse llegar a él.
   return (
     <div
       className="enlazado-guion banco__desliza"
       ref={caja}
-      {...pieza('guion')}
-      // Se desliza en todos los pasos, y con el teclado tiene que poderse llegar a él.
+      role={enPapel ? undefined : 'group'}
+      aria-label={enPapel ? undefined : 'El guion, línea a línea'}
       tabIndex={enPapel ? undefined : 0}
     >
-      <p className="enlazado-titulo">
-        Guion <span data-valor>{examinar(estado, 'guion')?.valor}</span>
-      </p>
-      {lineas.map(({ texto, creaNombre, nombre, activa, falla }, i) =>
-        enPapel && !activa && !falla && !creaNombre ? null : (
-          <div
-            key={i}
-            className="enlazado-linea"
-            data-activa={activa ? '' : undefined}
-            data-falla={falla ? '' : undefined}
-            data-nombre={creaNombre ? '' : undefined}
-            {...(nombre === null ? {} : pieza(nombre.id))}
-          >
-            <code>{texto === '' ? ' ' : texto}</code>
-            {nombre !== null && <ValorDeNombre nombre={nombre} />}
+      <div className="enlazado-hoja" {...pieza('guion')}>
+        <p className="enlazado-titulo">
+          Guion <span data-valor>{examinar(estado, 'guion')?.valor}</span>
+        </p>
+        {lineas.map(({ texto, creaNombre, nombre, activa, falla }, i) =>
+          enPapel && !activa && !falla && !creaNombre ? null : (
+            <div
+              key={i}
+              className="enlazado-linea"
+              data-activa={activa ? '' : undefined}
+              data-falla={falla ? '' : undefined}
+              data-nombre={creaNombre ? '' : undefined}
+              {...(nombre === null ? {} : pieza(nombre.id))}
+            >
+              <code>{texto === '' ? ' ' : texto}</code>
+              {nombre !== null && <ValorDeNombre nombre={nombre} />}
+            </div>
+          ),
+        )}
+        {deLosArchivos.length > 0 && (
+          <div className="enlazado-ajenos">
+            <span>De los archivos</span>
+            {deLosArchivos.map((nombre) => (
+              <span key={nombre.id} className="enlazado-ajeno" {...pieza(nombre.id)}>
+                {nombre.nombre} <ValorDeNombre nombre={nombre} />
+              </span>
+            ))}
           </div>
-        ),
-      )}
-      {deLosArchivos.length > 0 && (
-        <div className="enlazado-ajenos">
-          <span>De los archivos</span>
-          {deLosArchivos.map((nombre) => (
-            <span key={nombre.id} className="enlazado-ajeno" {...pieza(nombre.id)}>
-              {nombre.nombre} <ValorDeNombre nombre={nombre} />
-            </span>
-          ))}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

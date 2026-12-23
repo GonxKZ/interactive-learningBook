@@ -1,6 +1,6 @@
 Un hilo escribe un dato y levanta un aviso. Otro mira el aviso y después el dato. Con accesos `relaxed`, que no piden ningún orden, la norma de C++ deja que el segundo vea el aviso y no el dato. Lo hemos probado en los dos procesadores que hay en el portátil en el que se ha escrito este libro. En la CPU, un Ryzen 9 8945HS, no ha salido en un millón de vueltas. En la tarjeta gráfica, una GeForce RTX 4070, ha salido más de mil veces en 131 millones.
 
-El programa es el mismo en los dos sitios. Lo que cambia es lo que promete cada máquina. En <C id="orden-de-la-memoria" /> vimos que unas prometen más que otras. Aquí vas a ver qué promete cada una, en qué instrucciones acaba lo que escribes en C++ o en Rust, y cómo se comprueba sin engañarse.
+El experimento es el mismo en los dos sitios. Lo que cambia es lo que promete cada máquina. En <C id="orden-de-la-memoria" /> vimos que unas prometen más que otras. Aquí vas a ver qué promete cada una, en qué instrucciones acaba lo que escribes en C++ o en Rust, y cómo se comprueba sin engañarse.
 
 Conviene tener separadas tres cosas. Una es lo que permite la norma del lenguaje, otra lo que permite el procesador y la tercera lo que se ha visto en un procesador concreto. Cada una cabe en la anterior.
 
@@ -50,7 +50,7 @@ Al juntar archivos de dos compiladores puede ocurrir en cualquier sitio. Los que
   </Respuesta>
 </Predice>
 
-La traducción forma parte de lo que tienen que acordar los compiladores de una plataforma, como el registro en el que va cada parámetro. En el manual de RISC-V hay dos tablas, una para hoy y otra para cuando existan lecturas y escrituras con orden propio, y avisa de qué hay que cambiar en la segunda para que funcione junto a código traducido con la primera <F id="riscv-2026-isa-spec" en="pp. 601 y 602" />.
+La traducción forma parte de lo que tienen que acordar los compiladores de una plataforma, como el registro en el que va cada parámetro. En el manual de RISC-V hay dos tablas. La primera se arregla con vallas. La segunda es para los procesadores que tienen Zalasr, una extensión que añade lecturas y escrituras con orden propio <F id="riscv-2026-isa-spec" en="§5.7, pp. 123 y 124" />, y avisa de qué hay que cambiar en ella para que funcione junto a código traducido con la primera <F id="riscv-2026-isa-spec" en="pp. 601 y 602" />.
 
 ## Un x86 cabe en cuatro reglas
 
@@ -211,7 +211,7 @@ El programa siguiente es esa memoria y nada más. Los hilos van en orden. En `ll
 
 Mira de momento la columna `uno a uno`. Los testigos se llevan la contraria sin barreras y también con `lwsync`. Con `sync` entre las dos lecturas, ya no. Antes de mirar la segunda variable, cada testigo espera a que lo que ha visto en la primera les haya llegado a todos, y entonces el otro no puede decir que no estaba.
 
-`de oídas` tiene tres hilos. El primero escribe `x`. El segundo la ve y se lo dice al tercero con `y`. El tercero ve `y`, mira `x` y encuentra un 0. Le ha llegado antes el recado que la noticia. Aquí basta con `lwsync` en el que hace de mensajero, porque `y` ya no puede adelantar a `x` por el camino.
+`de oídas` tiene tres hilos. El primero escribe `x`. El segundo la ve y se lo dice al tercero con `y`. El tercero ve `y`, mira `x` y encuentra un 0. Le ha llegado antes el recado que la noticia. Aquí basta con `lwsync` en el que hace de mensajero, porque `y` ya no puede adelantar a `x` por el camino. En un Power de verdad, el tercero tiene que atar además sus dos lecturas, que en este programa van siempre en orden.
 
 <Predice
   id="a-quien-la-barrera"
@@ -252,7 +252,7 @@ Los accesos de un hilo se siguen pudiendo cruzar. Lo que ya no hace falta es bus
 
 <Desarrolla tema="instrucciones-de-arm" />
 
-En Arm se pueden cruzar las cuatro parejas, así que hay muchas maneras de atarlas. Aquí está la lista de las que se respetan, sacada del modelo que acompaña al manual <F id="pulte-sewell-2018-armv8" en="§7, p. 19" />. Se han dejado fuera las que hablan de `isb`, de las lecturas exclusivas y de dos escrituras seguidas en el mismo sitio.
+En Arm se pueden cruzar las cuatro parejas, así que hay muchas maneras de atarlas. Aquí está la lista de las que se respetan, sacada del modelo que acompaña al manual <F id="pulte-sewell-2018-armv8" en="§7, p. 19" />. Se han dejado fuera las que hablan de `isb`, de las lecturas exclusivas, de las dependencias de datos y de dos escrituras seguidas en el mismo sitio.
 
 <Codigo ejemplo="modelos-de-memoria-reales/maquinas" archivo="flechas.py" region="ata-arm" />
 
@@ -288,7 +288,7 @@ El cerrojo del principio lleva en Power una valla en cada lado:
 
 `lwarx` y `stwcx.` son la pareja de leer vigilando y escribir si nadie ha tocado. `bne` repite si alguien se ha colado. `cmplwi` mira si el cerrojo estaba abierto, y el `lwsync` que viene después impide que lo de dentro se vea antes de haberlo echado. `beqlr` vuelve de la función si estaba abierto, y si no, `b` empieza otra vez. En `suelta`, `lwsync` va delante de la escritura, para que lo de dentro salga primero.
 
-En RISC-V, `amoswap.w.aq` cambia un registro por la memoria de una vez, y `.aq` es su `acquire`. Las escrituras corrientes todavía no tienen un `.rl` parecido <F id="riscv-2026-isa-spec" en="p. 601, tabla 84" />, y de ahí la valla suelta de `suelta`.
+En RISC-V, `amoswap.w.aq` cambia un registro por la memoria de una vez, y `.aq` es su `acquire`. Una escritura con `.rl`, sin nada que leer, solo la tienen los procesadores con Zalasr <F id="riscv-2026-isa-spec" en="§5.7, p. 125" />. Si no le dices nada, Clang compila para el juego de instrucciones corriente, `rv64gc`, que no la incluye, y de ahí la valla suelta de `suelta`.
 
 ## Lo que depende de una lectura va detrás de ella
 
@@ -528,7 +528,7 @@ Di qué contestarías en cada caso, y qué mirarías antes de contestar.
 1. Lo más probable es que falte un orden. En x86, `relaxed`, `release` y `acquire` se traducen igual, y la falta llevaría ahí los seis años. ThreadSanitizer puede encontrarla sin salir del x86, porque mira las flechas de la norma.
 2. En ese procesador no va a salir nunca, porque Arm lo prohíbe. En C++, con `acquire`, está permitido, y el programa se puede compilar mañana para otra máquina.
 3. Está mal, y casi siempre funciona. En la tabla del texto fallaba menos de una vez por millón. El ámbito tiene que llegar a todos los que leen.
-4. En x86, ese `mov` ya es un `release`. En RISC-V hace falta `fence rw, w` delante. Lo que hay que llevar es la promesa, y la instrucción se busca en la tabla.
+4. En x86, ese `mov` ya es un `release`. En RISC-V hace falta `fence rw, w` delante, o `sd.rl` si el procesador tiene Zalasr. Lo que hay que llevar es la promesa, y la instrucción se busca en la tabla.
 
 </Solucion>
 </Ejercicio>

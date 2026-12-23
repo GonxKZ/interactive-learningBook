@@ -22,7 +22,7 @@ import type { Declaracion } from './arbol.ts';
 import { compilar, enElTaller, NoSePuedeRadiografiar } from './compilar.ts';
 import type { Compilado, LineaCompilada, Taller } from './compilar.ts';
 import { leerDisposicion } from './disposicion.ts';
-import { leerIntermedia } from './intermedia.ts';
+import { leerIntermedia, sinNumerarFichas } from './intermedia.ts';
 import type { PuntoDeUnArchivo } from './intermedia.ts';
 
 const TRIPLES: Readonly<Record<Arquitectura, string>> = {
@@ -319,9 +319,30 @@ async function lineasDe(
           `${comun} -o $T/limpio.ll ${archivo}\n${comun} -g -o $T/depurado.ll ${archivo} 2>/dev/null`,
           `«${orden.completa}»`,
         );
-        const limpio = leerIntermedia(await readFile(ruta('limpio.ll'), 'utf8'));
-        const depurado = leerIntermedia(await readFile(ruta('depurado.ll'), 'utf8'));
-        const distinta = limpio.findIndex(({ texto }, indice) => texto !== depurado[indice]?.texto);
+        const { fichas = [] } = capa;
+        const [sinDepuracion, conDepuracion] = [
+          await readFile(ruta('limpio.ll'), 'utf8'),
+          await readFile(ruta('depurado.ll'), 'utf8'),
+        ];
+        const limpio = leerIntermedia(sinDepuracion, fichas);
+        const depurado = leerIntermedia(conDepuracion, fichas);
+        const falta = fichas.find((ficha) => !limpio.some(({ texto }) => texto.includes(` !${ficha} !`)));
+        if (falta !== undefined) {
+          throw new NoSePuedeRadiografiar(
+            `pide las fichas «${falta}», y ninguna línea lleva la etiqueta «!${falta}»: quítala de «fichas», o cambia las opciones para que salga`,
+          );
+        }
+        const cambiaCon = (unas: readonly string[]): boolean =>
+          sinNumerarFichas(leerIntermedia(sinDepuracion, unas)).join('\n') !==
+          sinNumerarFichas(leerIntermedia(conDepuracion, unas)).join('\n');
+        const cambiante = cambiaCon([]) ? undefined : fichas.find((ficha) => cambiaCon([ficha]));
+        if (cambiante !== undefined) {
+          throw new NoSePuedeRadiografiar(
+            `las fichas «${cambiante}» no son las mismas al pedirle a «${orden.compilador}» información de depuración, que es la que dice de dónde sale cada línea: quítalas de «fichas»`,
+          );
+        }
+        const [suyos, losOtros] = [sinNumerarFichas(limpio), sinNumerarFichas(depurado)];
+        const distinta = suyos.findIndex((texto, indice) => texto !== losOtros[indice]);
         if (distinta !== -1 || limpio.length !== depurado.length) {
           throw new NoSePuedeRadiografiar(
             `«${orden.compilador}» genera otro código al pedirle información de depuración («${limpio[distinta]?.texto ?? 'nada'}» y «${depurado[distinta]?.texto ?? 'nada'}»), así que no se sabe de dónde sale cada línea`,
@@ -329,7 +350,8 @@ async function lineasDe(
         }
         const nombresDeTipo = depurado.map(({ simbolo }) => TIPO_DE_LLVM.exec(simbolo ?? '') ?? []);
         const numerados = new Set(nombresDeTipo.flatMap(([, tipo, numero]) => (numero ? [tipo] : [])));
-        return depurado.map(({ texto, simbolo, puntos, hace }, indice) => {
+        return depurado.map(({ simbolo, puntos, hace }, indice) => {
+          const texto = limpio[indice]?.texto ?? '';
           const tipo = nombresDeTipo[indice]?.[1];
           if (tipo !== undefined) {
             const suyos = tipos(tipo);

@@ -1,0 +1,339 @@
+@layer componentes {
+  /*
+   * Lo que se mide en el dibujo está en tantos por ciento de una lámina de 100 × 56, la misma cuenta que hace
+   * geometria.ts. Las barras y la regla crecen con el paso, y por eso no se ven saltar.
+   */
+  .suma {
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    --rotulo: max(11px, min(3.4cqi, var(--cuerpo-rotulo)));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    max-inline-size: 38rem;
+    margin-inline: auto;
+    font-family: var(--letra-interfaz);
+    font-size: var(--rotulo);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .suma :is(p, i) {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    font-style: normal;
+  }
+
+  /* — Las tarjetas ————————————————————————————————————————————————————————— */
+
+  .suma-lamina {
+    position: relative;
+    aspect-ratio: 100 / 56;
+  }
+
+  .suma-lamina > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .suma-lamina path,
+  .suma-grafica path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .suma-enlace {
+    stroke: var(--linea);
+    stroke-width: 1.5px;
+    stroke-dasharray: 2 3;
+  }
+
+  .suma-mensaje > path {
+    stroke: var(--tinta);
+    stroke-width: 1.75px;
+  }
+
+  .suma-mensaje > path[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 2.75px;
+  }
+
+  .suma-mensaje > .suma-punta {
+    fill: var(--tinta);
+    stroke: none;
+  }
+
+  .suma-tarjeta {
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    box-sizing: border-box;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 2px;
+    inline-size: var(--ancho);
+    block-size: var(--alto);
+    padding: 2px 3px 3px;
+    border: 1.5px solid var(--linea-firme);
+    background: var(--papel);
+    white-space: nowrap;
+  }
+
+  .suma-tarjeta > b {
+    font-weight: var(--peso-fuerte);
+    line-height: 1.15;
+  }
+
+  .suma-que {
+    font-weight: normal;
+    color: var(--tinta-secundaria);
+  }
+
+  .suma-tarjeta[data-acabada] {
+    border-color: var(--acento);
+  }
+
+  .suma-trozos {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+    min-block-size: 0;
+  }
+
+  .suma-trozo {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    min-block-size: 0;
+    text-align: center;
+  }
+
+  /* El hueco de una barra es lo que le falta. La llena es de otro color además de más alta. */
+  .suma-trozo > i {
+    --llena: calc((var(--llevaba) + (var(--lleva) - var(--llevaba)) * var(--parte)) * 100%);
+
+    background: linear-gradient(
+      to top,
+      var(--barra, var(--linea-firme)) var(--llena),
+      var(--papel-hundido) 0
+    );
+  }
+
+  .suma-trozo[data-acabado] {
+    --barra: var(--acento);
+  }
+
+  .suma-trozo[data-llega] > i {
+    outline: 1.5px solid var(--tinta);
+    outline-offset: 0;
+  }
+
+  .suma-trozo > small {
+    display: none;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: max(11px, 0.9em);
+    line-height: 1.2;
+  }
+
+  .suma-trozo[data-llega] > small {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El tiempo ———————————————————————————————————————————————————————————— */
+
+  .suma-tiempo {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+  }
+
+  .suma-tiempo p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 0.5em;
+  }
+
+  .suma-total,
+  .suma-regla,
+  .suma-extremos {
+    grid-column: 1 / -1;
+  }
+
+  .suma-total > b {
+    font-size: 1.35em;
+    line-height: 1;
+  }
+
+  .suma-regla {
+    --hechas: calc(var(--rondas) - 1 + var(--parte));
+    display: flex;
+    gap: 2px;
+    block-size: 0.875em;
+    background: var(--papel-hundido);
+    box-shadow: inset 0 -1px 0 var(--linea-firme);
+  }
+
+  .suma-regla > i[data-que='fijo'] {
+    inline-size: calc(max(0, var(--hechas)) * var(--fijo) * 1%);
+    background: var(--trama-de-fijo);
+  }
+
+  .suma-regla > i[data-que='pasar'] {
+    inline-size: calc(max(0, var(--hechas)) * var(--pasar) * 1%);
+    background: var(--acento);
+  }
+
+  .suma {
+    --trama-de-fijo: repeating-linear-gradient(135deg, var(--tinta-secundaria) 0 2px, var(--papel) 2px 5px);
+  }
+
+  .suma .suma-extremos {
+    margin-block-start: -0.25rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .suma-parte {
+    align-self: start;
+  }
+
+  .suma-parte > span::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0.75em;
+    block-size: 0.75em;
+    margin-inline-end: 0.35em;
+    background: var(--trama-de-fijo);
+  }
+
+  .suma-parte[data-que='pasar'] > span::before {
+    background: var(--acento);
+  }
+
+  /* — Con cualquier tamaño ———————————————————————————————————————————————— */
+
+  .suma-grafica {
+    position: relative;
+    aspect-ratio: 100 / 44;
+  }
+
+  .suma-grafica > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .suma-grafica .suma-guia {
+    stroke: var(--linea);
+    stroke-width: 1px;
+  }
+
+  .suma-grafica .suma-ahora {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1px;
+    stroke-dasharray: 3 3;
+  }
+
+  .suma-grafica .suma-curva {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5px;
+  }
+
+  .suma-grafica .suma-curva[data-manera='arbol'] {
+    stroke-dasharray: 7 3;
+  }
+
+  .suma-grafica .suma-curva[data-manera='todas-a-la-0'] {
+    stroke-dasharray: 2 3;
+  }
+
+  .suma-grafica .suma-curva[data-suya] {
+    stroke: var(--acento);
+    stroke-width: 2.75px;
+  }
+
+  .suma-cruce {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .suma-punto {
+    fill: var(--tinta-secundaria);
+    stroke: var(--papel-elevado);
+    stroke-width: 2px;
+    paint-order: stroke;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .suma-punto[data-suya] {
+    fill: var(--acento);
+  }
+
+  .suma-marca {
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    color: var(--tinta-secundaria);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .suma-marca[data-eje='tiempo'] {
+    translate: calc(-100% - 0.35em) -50%;
+  }
+
+  .suma-marca[data-eje='tamano'] {
+    translate: -50% 0.35em;
+  }
+
+  .suma-marca[data-eje='nombre'] {
+    translate: 0.4em -50%;
+  }
+
+  .suma-marca[data-suya] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Según el sitio ————————————————————————————————————————————————————— */
+
+  .suma-lamina[data-cuantas='2'] .suma-trozo > small,
+  .suma-lamina[data-cuantas='4'] .suma-trozo > small {
+    display: block;
+  }
+
+  @container vista (max-width: 26rem) {
+    .suma-lamina[data-cuantas='8'] .suma-que {
+      display: none;
+    }
+  }
+
+  @container vista (min-width: 26rem) {
+    .suma-lamina[data-cuantas='8'] .suma-trozo > small {
+      display: block;
+    }
+  }
+
+  @container vista (max-width: 15rem) {
+    .suma .suma-que,
+    .suma-lamina .suma-trozo > small {
+      display: none;
+    }
+
+    .suma-tiempo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

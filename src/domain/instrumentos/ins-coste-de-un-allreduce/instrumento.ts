@@ -17,10 +17,12 @@ const LIBRE: Configuracion = {
   caudal: PCIE,
   latencia: 10,
   conOtrosTamanos: true,
+  regla: null,
 };
 const OCHO: Configuracion = { ...LIBRE, conOtrosTamanos: false };
-const CORTO: Configuracion = { ...OCHO, bytes: 4096 };
-const LARGO: Configuracion = { ...OCHO, bytes: 16 * MIB };
+const CORTO: Configuracion = { ...OCHO, bytes: 4096, regla: 150 };
+const LARGO: Configuracion = { ...OCHO, bytes: 16 * MIB, regla: 8000 };
+const DOS_ENLACES: Configuracion = { ...OCHO, regla: 300 };
 
 const dura = ({ estado }: Final<Estado>): number => sumaDe(tiempoGastado(estado));
 
@@ -113,8 +115,8 @@ export const mesaDelAllreduce: Mesa<Configuracion, Estado, Accion, Suceso> = {
       titulo: 'Un enlace 34 veces más rápido',
       invitacion:
         'El mismo anillo y el mismo vector de 1 MiB, por los NVLink de una H100 y por el PCIe de un portátil.',
-      configuracion: { ...OCHO, caudal: NVLINK },
-      comparar: { rotulos: ['Por NVLink', 'Por PCIe'], configuracion: OCHO },
+      configuracion: { ...DOS_ENLACES, caudal: NVLINK },
+      comparar: { rotulos: ['Por NVLink', 'Por PCIe'], configuracion: DOS_ENLACES },
       horizonte: 20,
       prediccion: {
         segun: 'las-dos-historias',

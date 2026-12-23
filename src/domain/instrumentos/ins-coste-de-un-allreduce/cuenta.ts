@@ -44,6 +44,12 @@ export const tiempoDe = (
 
 export const sumaDe = ({ fijo, pasar }: Tiempo): number => fijo + pasar;
 
+/** Los bytes con los que el anillo y el árbol tardan lo mismo. Con más, gana el anillo; un 0 es que gana con todos. */
+export function cruceDe(tarjetas: Cuantas, { latencia, caudal }: Conexion): number {
+  const [anillo, arbol] = [rondasDe({ manera: 'anillo', tarjetas }), rondasDe({ manera: 'arbol', tarjetas })];
+  return ((anillo - arbol) * latencia * caudal * 1000) / (arbol - anillo / tarjetas);
+}
+
 const tresCifras = escritor({ maximumSignificantDigits: 3 });
 const TIEMPOS = [
   { micros: 1e6, nombre: 's' },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
-import { enBytes, enTiempo, sumaDe, tiempoDe } from './cuenta.ts';
+import { cruceDe, enBytes, enTiempo, sumaDe, tiempoDe } from './cuenta.ts';
 import type { Manera } from './cuenta.ts';
 import { mesaDelAllreduce } from './instrumento.ts';
 import { clasificacion, cuantasLleva, motor, tiempoGastado } from './motor.ts';
@@ -14,6 +14,7 @@ const OCHO: Configuracion = {
   caudal: 13.4,
   latencia: 10,
   conOtrosTamanos: false,
+  regla: null,
 };
 const CUATRO: Configuracion = { ...OCHO, tarjetas: 4 };
 
@@ -119,6 +120,12 @@ describe('el tiempo', () => {
     ]);
   });
 
+  it('se cruzan donde dice el ejercicio del capítulo: 252 KB con ocho tarjetas y 8,5 MB por NVLink', () => {
+    expect(cruceDe(8, OCHO) / 1000).toBeCloseTo(252.2, 1);
+    expect(cruceDe(8, { ...OCHO, caudal: 450 }) / 1e6).toBeCloseTo(8.47, 2);
+    expect([cruceDe(2, OCHO), cruceDe(8, { ...OCHO, latencia: 0 })]).toEqual([0, 0]);
+  });
+
   it('con vectores cortos gana el árbol, y con largos, el anillo', () => {
     const orden = (kib: number): readonly string[] =>
       clasificacion(motor.iniciar({ ...OCHO, bytes: kib * KIB })).map(({ manera }) => manera);
@@ -201,7 +208,9 @@ describe('lo que se lee', () => {
     const libre = motor.iniciar({ ...OCHO, conOtrosTamanos: true });
     expect(motor.piezas(libre).slice(-2)).toEqual(['tiempo', 'otros-tamanos']);
     expect(motor.examinar(libre, 'otros-tamanos')).toMatchObject({
-      valor: 'con 1 MiB gana en anillo',
+      valor: 'con 1 MiB gana el anillo',
+      explicacion:
+        'Con vectores cortos manda el tiempo fijo, y gana quien da menos rondas. A partir de 246 KiB manda lo que tardan en pasar los bytes, y gana el anillo.',
       cifras: [
         { nombre: 'En anillo', valor: '277 µs' },
         { nombre: 'En árbol', valor: '530 µs' },
@@ -209,6 +218,10 @@ describe('lo que se lee', () => {
       ],
     });
     expect(motor.examinar(libre, 'nada')).toBeNull();
+    const deDos = motor.iniciar({ ...OCHO, tarjetas: 2, conOtrosTamanos: true });
+    expect(motor.examinar(deDos, 'otros-tamanos')?.explicacion).toContain(
+      'Aquí el anillo no pierde con ningún tamaño.',
+    );
   });
 
   it('cada ronda señala las tarjetas que han cambiado', () => {

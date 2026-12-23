@@ -8,7 +8,7 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { bytesPorMensaje, enBytes, enTiempo, rondasDe, sumaDe, tiempoDe } from './cuenta.ts';
+import { bytesPorMensaje, cruceDe, enBytes, enTiempo, rondasDe, sumaDe, tiempoDe } from './cuenta.ts';
 import type { Conexion, Reparto, Tiempo } from './cuenta.ts';
 
 export interface Configuracion extends Reparto, Conexion {
@@ -16,6 +16,8 @@ export interface Configuracion extends Reparto, Conexion {
   readonly bytes: number;
   /** Enseña también lo que tardarían las tres maneras con otros tamaños. */
   readonly conOtrosTamanos: boolean;
+  /** Los microsegundos que mide la regla, para que dos historias se comparen con la misma. `null`: lo que dure esta. */
+  readonly regla: number | null;
 }
 
 /** De qué tarjetas lleva sumado algo un trozo: un bit por tarjeta. */
@@ -209,6 +211,12 @@ const NOMBRES: Readonly<Record<Configuracion['manera'], string>> = {
   'todas-a-la-0': 'Todas a la 0',
 };
 
+const GANA: Readonly<Record<Configuracion['manera'], string>> = {
+  anillo: 'el anillo',
+  arbol: 'el árbol',
+  'todas-a-la-0': 'pasar todo por la 0',
+};
+
 /** Lo que tarda cada manera con este tamaño, de la más rápida a la más lenta. */
 export function clasificacion({ configuracion }: Estado): readonly {
   readonly manera: Configuracion['manera'];
@@ -293,9 +301,8 @@ function examinarTiempo(estado: Estado, id: IdPieza): PiezaViva | null {
         ...comun,
         padre: null,
         nombre: 'Las tres maneras',
-        valor: `con ${enBytes(bytes)} gana ${(orden[0]?.nombre ?? '').toLowerCase()}`,
-        explicacion:
-          'Con vectores cortos manda el tiempo fijo, y gana quien da menos rondas. Con vectores largos manda lo que tardan en pasar los bytes.',
+        valor: `con ${enBytes(bytes)} gana ${GANA[orden[0]?.manera ?? 'anillo']}`,
+        explicacion: `Con vectores cortos manda el tiempo fijo, y gana quien da menos rondas. ${contarCruce(configuracion)}`,
         cifras: orden.map(({ nombre, micros }) => ({
           nombre,
           valor: enTiempo(micros),
@@ -306,6 +313,14 @@ function examinarTiempo(estado: Estado, id: IdPieza): PiezaViva | null {
     default:
       return null;
   }
+}
+
+/** Desde qué tamaño gana el anillo, si es que alguna vez pierde. */
+function contarCruce(configuracion: Configuracion): string {
+  const cruce = cruceDe(configuracion.tarjetas, configuracion);
+  return cruce === 0
+    ? 'Aquí el anillo no pierde con ningún tamaño.'
+    : `A partir de ${enBytes(cruce)} manda lo que tardan en pasar los bytes, y gana el anillo.`;
 }
 
 const escribirCaudal = (caudal: number): string => `${String(caudal).replace('.', ',')} GB cada segundo`;

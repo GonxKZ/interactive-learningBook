@@ -1,0 +1,21 @@
+{
+  "id": "clausuras/ordenar-con-contexto",
+  "titulo": "Ordenar por cercanía, en C",
+  "archivos": [
+    "cerca.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los más cercanos al 5 delante",
+      "orden": "gcc -std=c23 -Wall -Wextra cerca.c -o cerca -lm && ./cerca",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 7 2 9 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

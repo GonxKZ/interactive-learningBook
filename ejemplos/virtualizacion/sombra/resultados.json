@@ -1,0 +1,29 @@
+{
+  "id": "virtualizacion/sombra",
+  "huella": "ca94628c58acf1a02dc12bee337d45a61e56aa5fe1f561b46064628f64315441",
+  "huellas": {
+    "manifiesto": "257cb58a2aff6609416dffdc02a3b9615a0184f69be4d21b13edd221a9bbb9e3",
+    "archivos": [
+      {
+        "nombre": "sombra.c",
+        "huella": "54d9ad5a5704f0e08af4d9ddc1acd78685d2a695cdf9f4bf111aff6ab7e72b26"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:59.202Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 sombra.c -o sombra && ./sombra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el invitado apunta 7 → 100, y la MMU usa 7 → 1200\nllenar la tabla: 512 interrupciones\nleerla entera:   0 interrupciones\n",
+      "errores": ""
+    }
+  ]
+}

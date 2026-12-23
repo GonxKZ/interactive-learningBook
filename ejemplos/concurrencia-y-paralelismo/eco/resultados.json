@@ -1,0 +1,36 @@
+{
+  "id": "concurrencia-y-paralelismo/eco",
+  "huella": "c9a7b1d4b0304f5a5ccb3f8f1731d100929f1431d128ee43041195e11b6687b7",
+  "huellas": {
+    "manifiesto": "0c1e4837a16074a64b612c1a64ea230b654e798524b9fcd0656a279adf2ef874",
+    "archivos": [
+      {
+        "nombre": "eco.c",
+        "huella": "794972a94d2aea1fc4d915a9d6740cf8f4ef3f36ea43967669de75097f36a9ea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:07:05.483Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.63
+  },
+  "pasos": [
+    {
+      "id": "servir",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra eco.c -o eco && ./eco | sort",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cliente 0: su peor respuesta tardó más de 250 ms\ncliente 1: su peor respuesta tardó más de 250 ms\ncliente 2: su peor respuesta tardó más de 250 ms\n",
+      "errores": ""
+    }
+  ]
+}

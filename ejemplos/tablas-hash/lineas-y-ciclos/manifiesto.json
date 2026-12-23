@@ -1,0 +1,73 @@
+{
+  "id": "tablas-hash/lineas-y-ciclos",
+  "titulo": "Las líneas y los ciclos de una búsqueda en cuatro tablas",
+  "archivos": [
+    "tablas.hpp",
+    "contar.cpp",
+    "medir.cpp",
+    "cuco.cpp",
+    "medir.hpp",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Las líneas de caché por las que pasa cada búsqueda",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^0\\.90 lineal +5\\.75 +2\\.19 +58\\.37 +15\\.35$"
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Quince tandas de veinte mil búsquedas por tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^64 90 robin-hood \\d+\\.\\d \\d+\\.\\d$"
+        }
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La tanda más corta de cada tabla",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +64 MiB +0\\.90 robin-hood +\\d+ +\\d+$"
+        }
+      }
+    },
+    {
+      "id": "cuco",
+      "titulo": "La tabla cuco, según dónde estén las claves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuco.cpp -o cuco && ./cuco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^mezcladas +\\d+ +\\d+$"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuánto cuesta una búsqueda según la tabla, su tamaño y lo llena que esté?",
+    "magnitud": "Ciclos por búsqueda",
+    "unidad": "ciclos",
+    "variable": "La tabla, su tamaño en MiB y su carga en %",
+    "amenazas": [
+      "A `std::unordered_map` se le piden las mismas casillas que a las otras, y pone el primo siguiente de su lista. Si no se le piden elige ella el tamaño, y su carga ya no es la de la columna.",
+      "El procesador iba en modo de bajo consumo. A más frecuencia, la memoria principal queda más lejos contada en ciclos.",
+      "Había otros programas usando la caché de tercer nivel y la memoria. Las tandas de cada tabla se reparten a lo largo de toda la medida y en el texto se usa la más corta.",
+      "Con páginas de 4 KiB, la tabla de 64 MiB paga también fallos de la TLB.",
+      "La `lfence` que separa las búsquedas cuesta unos veinte ciclos, que están contados en todas las filas. La fila «nada» es el bucle sin tabla."
+    ]
+  }
+}

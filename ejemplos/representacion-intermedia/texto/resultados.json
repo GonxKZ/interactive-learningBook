@@ -1,0 +1,33 @@
+{
+  "id": "representacion-intermedia/texto",
+  "huella": "3a9a67fdf2cedbda215d1bf3cadd032d9dcec627ccc41bb07663165b865d4c3e",
+  "huellas": {
+    "manifiesto": "cc2963ba0cba31af0a3864aa32e935967f60e6f40e692124e44543e22ef7ef8c",
+    "archivos": [
+      {
+        "nombre": "precio.l",
+        "huella": "f407619938121d1bc5472327c8a0866f3ef0ff938c6dac5fdffa8fde869a2a24"
+      },
+      {
+        "nombre": "cambia.ts",
+        "huella": "6dc82cf782683f97376639d57eb3a0457ab2fe1c791ce27a50a096602d378d95"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:55:03.352Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "cambia",
+      "orden": "node cambia.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fn precio(n: Ent, socio: Bool) -> Ent {\n    var margen = 5;\n    var descuento = 0;\n    si socio {\n        descuento = 20;\n    }\n    devuelve n + 5 - 20;\n}\n\n",
+      "errores": ""
+    }
+  ]
+}

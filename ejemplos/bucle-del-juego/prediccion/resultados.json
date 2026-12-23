@@ -1,0 +1,29 @@
+{
+  "id": "bucle-del-juego/prediccion",
+  "huella": "1ad3c753c0e5d5cd6821ddcf2f077a9093f7dccff5a6be5014b2980c58321131",
+  "huellas": {
+    "manifiesto": "2a863a126b5f1bbb5f2292598bf64d29e53afad51acc2b906f408ed85606cb68",
+    "archivos": [
+      {
+        "nombre": "prediccion.cpp",
+        "huella": "75bc756cdc0a217e8079f6ef1f5bf87cf8140b96812e371278145180c9e461b5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:04:38.751Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror prediccion.cpp -o prediccion && ./prediccion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso  servidor  sin predecir  prediciendo\n  1        0           0            1\n  2        0           0            2\n  3        0           0            3\n  4        1           0            4\n  5        2           0            5\n  6        3           0            6\n  7        4           1            7\n  8        5           2            8\n  9        5           3            9\n 10        5           4            5\n 11        5           5            5\n 12        5           5            5\n 13        5           5            5\n",
+      "errores": ""
+    }
+  ]
+}

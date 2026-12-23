@@ -1,0 +1,55 @@
+{
+  "id": "prefijos/arboles",
+  "titulo": "Las dos maneras de calcular prefijos, paso a paso y con sus sumas contadas",
+  "archivos": [
+    "arboles.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "hillis",
+      "titulo": "Hillis y Steele con ocho números",
+      "orden": "g++ -std=c++20 -O2 -Wall arboles.cpp -o arboles && ./arboles 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^a distancia 4 +0 +5 +7 +7 +16 +20 +24 +25$"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "blelloch",
+      "titulo": "El árbol de Blelloch con los mismos ocho",
+      "orden": "g++ -std=c++20 -O2 -Wall arboles.cpp -o arboles && ./arboles 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^baja, 1 +0 +5 +7 +7 +16 +20 +24 +25$"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "cuentas",
+      "titulo": "Cuántas sumas y cuántos pasos",
+      "orden": "g++ -std=c++20 -O2 -Wall arboles.cpp -o arboles && ./arboles 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +1024 +1023 +9217 en 10 pasos +2046 en 20 pasos$"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

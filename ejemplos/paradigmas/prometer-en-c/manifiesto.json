@@ -1,0 +1,20 @@
+{
+  "id": "paradigmas/prometer-en-c",
+  "titulo": "Prometerle a GCC que una función es pura, y mentir",
+  "archivos": ["prometer.c", "siguiente.c"],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Sin la promesa y con ella",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 prometer.c siguiente.c -o sin && gcc -std=c23 -Wall -Wextra -O2 -DPROMESA prometer.c siguiente.c -o con && echo \"sin la promesa: $(./sin)\" && echo \"con la promesa: $(./con)\"",
+      "espera": { "clase": "exito", "salida": { "contiene": "con la promesa: 6" } }
+    },
+    {
+      "id": "llamadas",
+      "titulo": "Cuántas veces llama main con la promesa hecha",
+      "orden": "objdump -d --no-show-raw-insn con | sed -n '/<main>:/,/^$/p' | grep call",
+      "espera": { "clase": "exito", "salida": { "contiene": "siguiente" } }
+    }
+  ],
+  "determinista": true
+}

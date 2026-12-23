@@ -1,0 +1,14 @@
+{
+  "id": "paradigmas/una-cuenta",
+  "titulo": "La misma cuenta en cinco estilos",
+  "archivos": ["saltos.c", "bucle.c", "Medir.java", "funciones.py", "consulta.sql"],
+  "pasos": [
+    {
+      "id": "todas",
+      "titulo": "Compilar y ejecutar las cinco",
+      "orden": "gcc -std=c23 -Wall -Wextra saltos.c -o saltos && gcc -std=c23 -Wall -Wextra bucle.c -o bucle && javac Medir.java && { echo \"saltos.c      $(./saltos)\"; echo \"bucle.c       $(./bucle)\"; echo \"Medir.java    $(java -Xshare:auto Medir)\"; echo \"funciones.py  $(python3 funciones.py)\"; echo \"consulta.sql  $(sqlite3 :memory: < consulta.sql)\"; }",
+      "espera": { "clase": "exito", "salida": { "patron": "^consulta\\.sql  54$" } }
+    }
+  ],
+  "determinista": true
+}

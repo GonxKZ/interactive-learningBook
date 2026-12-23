@@ -1,0 +1,30 @@
+{
+  "id": "prefijos/compactar",
+  "huella": "f570cc14f3c5748ba8d9114529d83b3282ecb1e795b08c839d284f3bdfad9a97",
+  "huellas": {
+    "manifiesto": "b83402ebd8a38bdfcf51102403b60668964f963b56c99a7600b74056c46c183a",
+    "archivos": [
+      {
+        "nombre": "compactar.cu",
+        "huella": "2fb1f96bf0c88b309d079bc072c5981795076733fe1cdfcc5d78d7b71bdaf7b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:12:54.058Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 compactar.cu -o compactar && ./compactar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "datos        5   2   0   9   4   4   1   6\nse queda     1   0   0   1   1   1   0   1\nsitio        0   1   1   1   2   3   4   4\nsalida       5   9   4   4   6\n",
+      "errores": ""
+    }
+  ]
+}

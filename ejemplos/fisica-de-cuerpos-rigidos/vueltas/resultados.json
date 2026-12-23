@@ -1,0 +1,33 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/vueltas",
+  "huella": "cc7232d7c0ec81c7b701b1ddcfb8490efb206df092be126b34e5951b0b72f092",
+  "huellas": {
+    "manifiesto": "f2618b0aed9200b98eed0d71d4d579eeff99e464759bb16a901fadb85f0ef137",
+    "archivos": [
+      {
+        "nombre": "vueltas.cpp",
+        "huella": "6e7c3620cd1e0a2b39ab83fd79581e2be2b7e7c26856deb3a489e46c6922d233"
+      },
+      {
+        "nombre": "pila.hpp",
+        "huella": "642c054b4c65b6fee49aa05172c34e321b1c7b67bdfa608b2497cdb2f0f2c1fe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:58:42.854Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror vueltas.cpp -o vueltas && ./vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "discos iguales    vueltas\n             1          1\n             2          5\n             4         20\n             8         81\n            16        329\n            32       1328\n\nel de arriba pesa    vueltas    3 r + 2\n         0.5 veces          3        3.5\n           1 veces          5        5.0\n           2 veces          8        8.0\n         2.8 veces         10       10.4\n           5 veces         17       17.0\n          10 veces         32       32.0\n         100 veces        302      302.0\n",
+      "errores": ""
+    }
+  ]
+}

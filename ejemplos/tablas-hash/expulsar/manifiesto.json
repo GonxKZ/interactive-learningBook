@@ -1,0 +1,21 @@
+{
+  "id": "tablas-hash/expulsar",
+  "titulo": "Una tabla cuco con claves de dos cifras",
+  "archivos": [
+    "cuco.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seis claves que solo tienen cinco casillas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuco.cpp -o cuco && ./cuco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  doce expulsiones: hay que rehacer las tablas$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

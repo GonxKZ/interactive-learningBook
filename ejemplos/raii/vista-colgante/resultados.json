@@ -1,0 +1,45 @@
+{
+  "id": "raii/vista-colgante",
+  "huella": "a529528e87035083bd6b72cbc4b2ab00d1ec8a34100a5ecd595f7c4aa9db5a0e",
+  "huellas": {
+    "manifiesto": "3785ebaaf4edf983da4c7ef9b39f593d1cb14c90d5fa7efc2dabc23e078078ab",
+    "archivos": [
+      {
+        "nombre": "vista.cpp",
+        "huella": "928d2b7e123bba88554084f50111f0613a4427a142208da962bb711b2b4975b6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:17:50.351Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.44
+  },
+  "pasos": [
+    {
+      "id": "vigilante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address vista.cpp -o vista && ./vista",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 1 at ‹A› thread T0\n    #0 ‹B-0x1› in main vista.cpp:13\n    #1 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #2 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #3 ‹B-0x36e› in _start (vista+0x6a64) (BuildId: 57932c1527eb90eb247ab40329db2e85507de7a9)\n\n‹A› is located 0 bytes inside of 29-byte region [‹A›,‹A+0x1d›)\nfreed by thread T0 here:\n    #0 ‹E› in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:190\n    #1 ‹F› in std::__new_allocator<char>::deallocate(char*, unsigned long) /usr/include/c++/15/bits/new_allocator.h:172\n    #2 ‹F-0x5709› in std::allocator<char>::deallocate(char*, unsigned long) /usr/include/c++/15/bits/allocator.h:215\n    #3 ‹F-0x5709› in std::allocator_traits<std::allocator<char> >::deallocate(std::allocator<char>&, char*, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:649\n    #4 ‹F-0x5709› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_destroy(unsigned long) /usr/include/c++/15/bits/basic_string.h:305\n    #5 ‹F-0xba22› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_dispose() /usr/include/c++/15/bits/basic_string.h:299\n    #6 ‹B+0x7027› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::~basic_string() /usr/include/c++/15/bits/basic_string.h:896\n    #7 ‹B-0x199› in saludo(int) vista.cpp:9\n    #8 ‹B-0x51› in main vista.cpp:12\n    #9 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #10 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #11 ‹B-0x36e› in _start (vista+0x6a64) (BuildId: 57932c1527eb90eb247ab40329db2e85507de7a9)\n\npreviously allocated by thread T0 here:\n    #0 ‹E-0x1160› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹F+0x5e1› in std::__new_allocator<char>::allocate(unsigned long, void const*) /usr/include/c++/15/bits/new_allocator.h:151\n    #2 ‹F-0x2bd5› in std::allocator<char>::allocate(unsigned long) /usr/include/c++/15/bits/allocator.h:203\n    #3 ‹F-0x2bd5› in std::allocator_traits<std::allocator<char> >::allocate(std::allocator<char>&, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:614\n    #4 ‹F-0x2bd5› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_S_allocate(std::allocator<char>&, unsigned long) /usr/include/c++/15/bits/basic_string.h:142\n    #5 ‹F-0x5339› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_create(unsigned long&, unsigned long) /usr/include/c++/15/bits/basic_string.tcc:164\n    #6 ‹F-0xb655› in void std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_construct<char const*>(char const*, char const*, std::forward_iterator_tag) /usr/include/c++/15/bits/basic_string.tcc:235\n    #7 ‹B+0x9316› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string<std::allocator<char> >(char const*, std::allocator<char> const&) /usr/include/c++/15/bits/basic_string.h:714\n    #8 ‹B-0x1c9› in saludo(int) vista.cpp:7\n    #9 ‹B-0x51› in main vista.cpp:12\n    #10 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #11 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #12 ‹B-0x36e› in _start (vista+0x6a64) (BuildId: 57932c1527eb90eb247ab40329db2e85507de7a9)\n\nSUMMARY: AddressSanitizer: heap-use-after-free vista.cpp:13 in main\nShadow bytes around the buggy address:\n  ‹A-0x2c0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x240›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1c0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x140›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xc0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x40›: fa fa 00 00 00 fa fa fa[fd]fd fd fd fa fa fa fa\n  ‹A+0x40›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0xc0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x140›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x1c0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x240›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c vista.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "vista.cpp:8:12: warning: address of stack memory associated with local variable 'texto' returned [-Wreturn-stack-address]\n    8 |     return texto;\n      |            ^~~~~\n1 warning generated.\n"
+    }
+  ]
+}

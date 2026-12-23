@@ -1,0 +1,58 @@
+{
+  "id": "que-es-un-tipo/tres-programas",
+  "huella": "af91ab2b8193d9559baed623e6c79c9acecca77739f3e89584b250c813c831b7",
+  "huellas": {
+    "manifiesto": "5e7af15187eef6cfa59dd55b69556db0694cf50582f4805d1c66adf9c62c07eb",
+    "archivos": [
+      {
+        "nombre": "texto.cpp",
+        "huella": "19fdc3735dc9a07221df2d23f3f529a84aa8fef04c13e9efb13578734673746d"
+      },
+      {
+        "nombre": "suma.cpp",
+        "huella": "656bc4e8c720207118f6c9cbbe01e22667b15cbaeeabbdcb010e82c446ef322e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:18.035Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "texto.cpp: In function ‘int main()’:\ntexto.cpp:8:11: error: invalid conversion from ‘const char*’ to ‘int’ [-fpermissive]\n    8 |     p.x = \"tres\";\n      |           ^~~~~~\n      |           |\n      |           const char*\n"
+    },
+    {
+      "id": "texto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "texto.cpp:8:11: error: assigning to 'int' from incompatible type 'const char[5]'\n    8 |     p.x = \"tres\";\n      |           ^~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "suma",
+      "orden": "g++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "está en 14\n",
+      "errores": ""
+    },
+    {
+      "id": "suma-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "está en 14\n",
+      "errores": ""
+    }
+  ]
+}

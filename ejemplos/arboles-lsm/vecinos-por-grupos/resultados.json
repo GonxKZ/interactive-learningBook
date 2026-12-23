@@ -1,0 +1,37 @@
+{
+  "id": "arboles-lsm/vecinos-por-grupos",
+  "huella": "259d569a45dcb06c06ab48d40d73c73a4ab1cab5acf5224e268ba58b129998c0",
+  "huellas": {
+    "manifiesto": "6a7d5521036799b18a3bc55e5fd8ae89229d4d201a3833524d26cae60f20a3b4",
+    "archivos": [
+      {
+        "nombre": "vecinos.cpp",
+        "huella": "a4c338030e11ee81ae3677acd346289176f6c4952785157bc2ffb0759a2bbaad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:56:29.318Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra vecinos.cpp -o vecinos && ./vecinos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "grupos mirados   distancias   acierta\n             1          391      32 %\n             4         1180      67 %\n            16         4174      94 %\n            64        13640     100 %\n           128        20128     100 %\n",
+      "errores": ""
+    },
+    {
+      "id": "por-temas",
+      "orden": "./vecinos temas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "grupos mirados   distancias   acierta\n             1          332      76 %\n             4          875      98 %\n            16         2973     100 %\n            64        10975     100 %\n           128        20128     100 %\n",
+      "errores": ""
+    }
+  ]
+}

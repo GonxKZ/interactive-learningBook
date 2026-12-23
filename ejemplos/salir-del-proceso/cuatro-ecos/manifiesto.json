@@ -1,0 +1,58 @@
+{
+  "id": "salir-del-proceso/cuatro-ecos",
+  "titulo": "El mismo servidor de eco escrito de cuatro maneras",
+  "archivos": [
+    "red.h",
+    "hilos.c",
+    "nivel.c",
+    "flanco.c",
+    "anillos.c",
+    "clientes.c",
+    "anillo.h",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar los cinco programas",
+      "orden": "for p in clientes hilos nivel flanco anillos; do gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function $p.c -o $p || exit 1; done",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Los cuatro contestan a todo",
+      "orden": "for modo in hilos nivel flanco anillos; do ./$modo & ./clientes; wait; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3200 mensajes de ida y vuelta"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Cuántas veces entra en el núcleo cada uno",
+      "orden": "bash contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "anillos"
+        }
+      }
+    },
+    {
+      "id": "de-uno-en-uno",
+      "titulo": "Lo mismo con un solo cliente",
+      "orden": "for p in clientes hilos nivel flanco anillos; do gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function -DCLIENTES=1 $p.c -o $p || exit 1; done; bash contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "anillos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

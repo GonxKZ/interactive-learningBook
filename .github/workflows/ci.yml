@@ -3,8 +3,8 @@ name: CI
 on:
   pull_request:
     # `labeled`, para que la mutación empiece al poner la etiqueta «revisado». `edited`, para que un PR apilado
-    # empiece solo cuando su base pasa a ser `main`.
-    types: [opened, synchronize, reopened, labeled, edited]
+    # empiece solo cuando su base pasa a ser `main`. `ready_for_review`, para el que deja de ser un borrador.
+    types: [opened, synchronize, reopened, ready_for_review, labeled, edited]
   push:
     branches: [main]
 
@@ -62,10 +62,10 @@ jobs:
   higiene:
     name: Higiene del repositorio
     needs: verdes
-    # Un PR apilado sobre otra rama no comprueba nada hasta que su base sea `main`.
+    # Un PR apilado sobre otra rama no comprueba nada hasta que su base sea `main`, ni un borrador hasta que está listo.
     if: &comprobar >-
-      !cancelled() && (github.event_name == 'push' || github.base_ref == 'main' && (
-      contains(fromJSON('["opened","synchronize","reopened"]'), github.event.action)
+      !cancelled() && (github.event_name == 'push' || github.base_ref == 'main' && !github.event.pull_request.draft && (
+      contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action)
       || github.event.changes.base || needs.verdes.outputs.repetir == 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -148,7 +148,8 @@ jobs:
     needs: verdes
     if: *comprobar
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Construye el libro entero y mira en Chrome cada página y cada dibujo.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -234,9 +234,11 @@ test('dos historias que se comparan pueden medir distinto', async ({ page }) => 
 const enUnLibro = (alto: number, estilo = ''): string => `<style>* { margin: 0 }
     .paginas { box-sizing: border-box; inline-size: 340px; block-size: 440px; padding: 20px; columns: 300px;
       column-gap: 40px; column-fill: auto; overflow: hidden; font: 10px / 20px monospace }
-    .banco__hoja { break-inside: avoid; box-shadow: 0 0 0 1px } .banco__dibujo { block-size: ${alto}px } ${estilo}</style>
+    .banco__hoja { break-inside: avoid; box-shadow: 0 0 0 1px } .banco__dibujo { block-size: ${alto}px }
+    .molde { display: none } ${estilo}</style>
   <main class="paginas"><p>Antes.</p><figure class="banco-marco" data-escena="una"><p>Título</p>
-    <div class="banco__hoja"><div class="banco__dibujo">a</div><div class="tira">tira</div></div><p>Pie</p></figure></main>`;
+    <div class="banco__hoja"><div class="banco__dibujo">a</div><div class="tira">tira</div></div>
+    <div class="molde"><svg></svg></div><p>Pie</p></figure></main>`;
 
 for (const [que, alto, estilo, dice] of [
   ['que cabe en la página siguiente', 370, '', []],
@@ -246,8 +248,20 @@ for (const [que, alto, estilo, dice] of [
     '',
     [
       'el dibujo mide 600 px de alto y en la página caben 400 px',
-      'el dibujo y su tira no caben juntos en una página',
+      'el dibujo y su tira están en páginas distintas',
     ],
+  ],
+  [
+    'que se parte porque su papel no lo impide',
+    370,
+    '.banco__hoja { break-inside: auto }',
+    ['el dibujo se parte entre dos páginas', 'el dibujo y su tira están en páginas distintas'],
+  ],
+  [
+    'con la tira más abajo que la página',
+    370,
+    '.banco__hoja { block-size: 390px } .tira { translate: 0 15px }',
+    ['la tira se sale 5 px por debajo de la página'],
   ],
   [
     'que deja una página en blanco',
@@ -263,6 +277,18 @@ for (const [que, alto, estilo, dice] of [
     ['hay papel en una página y lo que va encima, en otra'],
   ],
   [
+    'con sitio guardado para algo que ocupa una página',
+    370,
+    '.molde { display: block; block-size: 420px; visibility: hidden }',
+    ['deja una página en blanco'],
+  ],
+  [
+    'con dos renglones en el mismo sitio',
+    20,
+    '.tira { inline-size: 10px; line-height: 0; overflow-wrap: anywhere }',
+    ['los renglones de «tira» se pisan'],
+  ],
+  [
     'más ancho que la página',
     20,
     '.banco__dibujo { inline-size: 330px }',
@@ -274,6 +300,30 @@ for (const [que, alto, estilo, dice] of [
     expect(await page.evaluate(laminasQueNoCaben)).toEqual(dice.map((defecto) => `escena «una»: ${defecto}`));
   });
 }
+
+test('en el libro, dos renglones de código seguidos de un dibujo no se pisan', async ({ page }) => {
+  const { origen, pagina } = await abiertas().ponerEnElLibro('ins-muestra');
+  await abrirElLibro(page, `${origen}${pagina}`, { ancho: 320, alto: 568, letra: 100 });
+  const entreLosDos = await page
+    .locator('.banco__dibujo')
+    .first()
+    .evaluate((dibujo) => {
+      const [uno, dos] = ['int a = 1;', 'int b = 2;'].map((escrito) => {
+        const renglon = document.createElement('code');
+        renglon.style.display = 'block';
+        renglon.textContent = escrito;
+        dibujo.append(renglon);
+        return renglon;
+      });
+      const caja = (renglon: Element | undefined): DOMRect => {
+        const letras = document.createRange();
+        if (renglon !== undefined) letras.selectNodeContents(renglon);
+        return letras.getBoundingClientRect();
+      };
+      return caja(dos).top - caja(uno).bottom;
+    });
+  expect(entreLosDos).toBeGreaterThanOrEqual(-0.5);
+});
 
 test('dos momentos que solo se diferencian en un atributo se ven iguales', async ({ page }) => {
   const momento = (paso: number, fase: string) =>

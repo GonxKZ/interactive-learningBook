@@ -1,0 +1,20 @@
+{
+  "id": "antes-de-los-lenguajes/subrutina",
+  "titulo": "Dos llamadas a la misma subrutina, sin compilador ni bibliotecas",
+  "archivos": ["subrutina.s"],
+  "pasos": [
+    {
+      "id": "bytes",
+      "titulo": "Lo que queda en el archivo",
+      "orden": "as subrutina.s -o subrutina.o && ld subrutina.o -o subrutina && objdump -d subrutina.o",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Termina con el resultado",
+      "orden": "./subrutina",
+      "espera": { "clase": "termina-con", "codigo": 25 }
+    }
+  ],
+  "determinista": true
+}

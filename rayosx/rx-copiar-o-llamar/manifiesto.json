@@ -1,0 +1,12 @@
+{
+  "id": "rx-copiar-o-llamar",
+  "titulo": "Una sola copia o una en cada sitio",
+  "archivo": "cuadrados.c",
+  "capas": [
+    { "id": "llamada", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O1 -fno-inline" },
+    { "id": "bytes-llamada", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c23 -O1 -fno-inline" },
+    { "id": "copia", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" },
+    { "id": "bytes-copia", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c23 -O2" }
+  ],
+  "notas": []
+}

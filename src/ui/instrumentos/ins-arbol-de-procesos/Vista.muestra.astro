@@ -1,0 +1,9 @@
+---
+/** Todas las escenas del árbol de procesos, una debajo de otra. */
+import { mesaDelArbol } from '#dominio/instrumentos/ins-arbol-de-procesos/instrumento.ts';
+import Mesa from '#ui/laboratorio/Mesa.astro';
+---
+
+{mesaDelArbol.escenarios.map(({ id }) => (
+  <Mesa mesa={mesaDelArbol.id} escena={id} />
+))}

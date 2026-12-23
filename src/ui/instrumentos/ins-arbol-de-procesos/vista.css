@@ -1,0 +1,519 @@
+@layer componentes {
+  /*
+   * De arriba abajo: la terminal, bash, sus hijos, las tuberías que los unen y los archivos. Cada hilo sale de un
+   * descriptor y baja hasta lo que tiene abierto. Todo sale de `--paso`, así que también pasa hacia atrás.
+   */
+  .prc {
+    --parte: clamp(0, var(--paso) - var(--este-paso) + 1, 1);
+    /* 1 con el paso acabado, que es cuando se puede tocar. */
+    --quieto: clamp(0, (var(--parte) - 0.999) * 1000, 1);
+    /* Primero se ve quién llama, y después lo que consigue. */
+    --hecho: clamp(0, (var(--parte) - 0.15) / 0.7, 1);
+    --alto-de-hoja: 4.125rem;
+
+    max-block-size: var(--alto-de-dibujo);
+    margin: 0;
+    padding: 0;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prc-papel {
+    position: relative;
+    min-inline-size: var(--minimo);
+    block-size: var(--alto);
+  }
+
+  .prc p {
+    margin: 0;
+  }
+
+  .prc :is(i, s) {
+    font-style: normal;
+    text-decoration: none;
+  }
+
+  .prc code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: 0.625rem;
+    line-height: 0.75rem;
+  }
+
+  .prc small {
+    color: var(--tinta-secundaria);
+    font-size: 0.625rem;
+    line-height: 0.75rem;
+  }
+
+  .prc b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La terminal: el papel continuo de una teletipo ———————————————————————————— */
+
+  .prc-terminal {
+    display: grid;
+    grid-template-rows: 1rem 1fr;
+    box-sizing: border-box;
+    block-size: 2.875rem;
+    padding-inline: 0.875rem;
+    border-block-end: var(--trazo) dashed var(--linea-firme);
+    /* Los agujeros por los que tira de él el rodillo. */
+    background:
+      radial-gradient(circle at 0.3125rem 0.3125rem, var(--linea-firme) 0 1.5px, transparent 2px) 0 0 / 100%
+        0.625rem,
+      linear-gradient(90deg, transparent calc(100% - 0.625rem), var(--papel-hundido) 0),
+      linear-gradient(90deg, var(--papel-hundido) 0.625rem, transparent 0);
+    outline-offset: -2px;
+  }
+
+  .prc-terminal > p:first-child {
+    display: flex;
+    gap: 0.375rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .prc-terminal b {
+    color: var(--tinta);
+  }
+
+  .prc-pantalla {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    column-gap: 0.75rem;
+    overflow: hidden;
+  }
+
+  .prc-pantalla > code {
+    white-space: nowrap;
+  }
+
+  .prc-pantalla > code:first-child {
+    flex: 0 0 100%;
+  }
+
+  .prc-pantalla i {
+    color: var(--acento);
+  }
+
+  /* — Las hojas de los procesos ————————————————————————————————————————————————— */
+
+  .prc-hoja,
+  .prc-hueco,
+  .prc-recogido {
+    position: absolute;
+    box-sizing: border-box;
+    inset-block-start: var(--y-hijos);
+    inset-inline-start: calc(var(--x) * 1% - var(--hoja) / 2);
+    inline-size: var(--hoja);
+    block-size: var(--alto-de-hoja);
+  }
+
+  .prc-hoja {
+    z-index: 2;
+    display: grid;
+    grid-template-rows: 1rem 1.5rem 1.5rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    box-shadow: 0 1px 3px color-mix(in oklch, var(--sombra) 22%, transparent);
+  }
+
+  .prc-hoja[data-es='bash'] {
+    inset-block-start: var(--y-bash);
+    border-block-start: 3px solid var(--acento);
+    grid-template-rows: 0.875rem 1.5rem 1.5rem;
+  }
+
+  /* `fork`: la copia se despega de bash y baja a su sitio. */
+  .prc-hoja[data-nace] {
+    z-index: 3;
+    inset-block-start: calc(var(--y-bash) + (var(--y-hijos) - var(--y-bash)) * var(--hecho));
+    inset-inline-start: calc((50 + (var(--x) - 50) * var(--hecho)) * 1% - var(--hoja) / 2);
+    translate: none !important;
+    opacity: clamp(0, var(--parte) * 8, 1) !important;
+  }
+
+  .prc-nombre {
+    display: flex;
+    gap: 0.25rem;
+    align-items: baseline;
+    min-inline-size: 0;
+    padding-inline: 0.25rem;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  .prc-nombre > small {
+    margin-inline-start: auto;
+  }
+
+  /* `execvp`: el mismo proceso, con otro programa. */
+  .prc-otro-programa {
+    position: relative;
+    color: color-mix(in oklab, var(--tinta) calc(var(--hecho) * 100%), transparent);
+  }
+
+  .prc-otro-programa > s {
+    position: absolute;
+    inset: 0 auto auto 0;
+    color: color-mix(in oklab, var(--tinta) calc((1 - var(--hecho)) * 100%), transparent);
+    translate: 0 calc(var(--hecho) * -0.5rem);
+  }
+
+  .prc-llamada {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: 1.5rem;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font: inherit;
+    font-size: 0.625rem;
+    line-height: 0.75rem;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .prc-llamada > code {
+    border-block-end: 1px solid currentcolor;
+  }
+
+  button.prc-llamada {
+    color: var(--tinta);
+    cursor: pointer;
+  }
+
+  button.prc-llamada:hover {
+    color: var(--acento);
+  }
+
+  .prc-hoja[data-situacion='espera'] {
+    border-style: dashed;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--papel-elevado) 0 5px,
+      color-mix(in oklab, var(--linea) 55%, var(--papel-elevado)) 0 6px
+    );
+  }
+
+  .prc-hoja[data-situacion='espera'] > :is(.prc-nombre, .prc-llamada) {
+    background: var(--papel-elevado);
+  }
+
+  /* Del que ha terminado solo queda lo que su padre tiene que recoger. */
+  .prc-hoja[data-situacion='zombi'] {
+    border-style: dotted;
+    background: transparent;
+    box-shadow: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .prc-hoja[data-situacion='zombi'] > .prc-llamada {
+    color: var(--tinta);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .prc-hueco {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    border: var(--trazo) dashed var(--linea-firme);
+    color: var(--tinta-secundaria);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  /* `wait`: bash se lleva lo que quedaba del hijo. */
+  .prc-recogido {
+    z-index: 3;
+    display: grid;
+    place-content: center;
+    inset-block-start: calc(var(--y-hijos) + (var(--y-bash) - var(--y-hijos)) * var(--hecho));
+    inset-inline-start: calc((var(--x) + (50 - var(--x)) * var(--hecho)) * 1% - var(--hoja) / 2);
+    border: var(--trazo) dotted var(--tinta-secundaria);
+    background: color-mix(in oklab, var(--papel-elevado) 80%, transparent);
+    opacity: clamp(0, (1 - var(--parte)) * 5, 1);
+    pointer-events: none;
+  }
+
+  /* — Los descriptores ————————————————————————————————————————————————————————— */
+
+  .prc-numeros {
+    position: relative;
+    display: block;
+    block-size: 1.5rem;
+    /* Los huecos que quedan libres también se ven: el siguiente se queda con el más pequeño. */
+    background:
+      linear-gradient(var(--linea), var(--linea)) 0 0 / 100% 1px no-repeat,
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 calc(100% / var(--numeros) - 1px),
+        var(--linea) 0 calc(100% / var(--numeros))
+      );
+  }
+
+  .prc-numero {
+    position: absolute;
+    display: grid;
+    box-sizing: border-box;
+    inset-block: 1px 0;
+    inset-inline-start: calc(var(--x) * 1% - 50% / var(--numeros));
+    inline-size: calc(100% / var(--numeros));
+    place-items: center;
+    border-block-end: 3px solid var(--tinta);
+    background: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+    line-height: 1.125rem;
+    outline-offset: -2px;
+  }
+
+  /* El que lleva a la terminal tiene su mismo papel con agujeros. */
+  .prc-numero[data-lleva='terminal'] {
+    border-block-end: 0;
+    background:
+      radial-gradient(circle at 50% 50%, var(--linea-firme) 0 1.25px, transparent 1.75px) 0 100% / 0.375rem
+        0.3125rem repeat-x,
+      var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    font-weight: inherit;
+  }
+
+  .prc-numero[data-lleva='escritura'] {
+    border-block-end-color: var(--acento);
+  }
+
+  /* — Los hilos ———————————————————————————————————————————————————————————————— */
+
+  .prc-hilos {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .prc-hilos > path {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .prc-hilos > .prc-hilo[data-clase='escritura'] {
+    stroke: var(--acento);
+    stroke-width: 2px;
+  }
+
+  .prc-hilos > .prc-hilo[data-clase='lectura'] {
+    stroke-dasharray: 5 2.5;
+  }
+
+  .prc-hilos > .prc-hilo[data-clase='archivo'] {
+    stroke: var(--tinta-secundaria);
+  }
+
+  .prc-hilos > .prc-rama {
+    stroke: var(--linea-firme);
+    stroke-width: 4px;
+  }
+
+  .prc-hilos > .prc-rama[data-espera] {
+    stroke: var(--tinta-secundaria);
+    stroke-dasharray: 1.5 4;
+  }
+
+  .prc-hilos > .prc-espera {
+    stroke: var(--tinta-secundaria);
+    stroke-dasharray: 1.5 4;
+    stroke-width: 4px;
+  }
+
+  .prc-hilos > [data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 3px;
+  }
+
+  /* Uno nuevo se tiende desde su descriptor, y uno que se cierra se recoge hacia él. */
+  .prc-hilo[data-nuevo='suyo'] {
+    clip-path: inset(-3px -3px calc((1 - var(--hecho)) * 100%) -3px);
+  }
+
+  .prc-hilo[data-se-suelta] {
+    clip-path: inset(-3px -3px calc(var(--hecho) * 100%) -3px);
+    opacity: calc(1 - var(--quieto));
+  }
+
+  /* Los que hereda un hijo se ven cuando ya está en su sitio. */
+  .prc-hilo[data-nuevo='heredado'],
+  .prc-rama[data-nace] {
+    opacity: clamp(0, (var(--parte) - 0.8) * 5, 1);
+  }
+
+  /* — Las tuberías ————————————————————————————————————————————————————————————— */
+
+  .prc-tubo {
+    --ancho: calc((var(--hasta) - var(--desde)) * 1%);
+
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    inset-block-start: var(--y-tubos);
+    inset-inline-start: calc(var(--desde) * 1% - 0.75rem);
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) 1.5rem;
+    grid-template-rows: 0.875rem 0.875rem;
+    align-items: center;
+    inline-size: calc(var(--ancho) + 1.5rem);
+    block-size: 1.75rem;
+    background: var(--papel-elevado);
+    outline-offset: 1px;
+  }
+
+  .prc-boca {
+    display: grid;
+    grid-row: 1 / -1;
+    box-sizing: border-box;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.75rem;
+    border: 2px solid var(--tinta);
+  }
+
+  .prc-boca[data-clase='escritura'] {
+    grid-column: 1;
+    border-color: var(--acento);
+    border-radius: 0.875rem 0 0 0.875rem;
+  }
+
+  .prc-boca[data-clase='lectura'] {
+    grid-column: 3;
+    border-style: dashed;
+    border-radius: 0 0.875rem 0.875rem 0;
+  }
+
+  /* Cuando no queda nadie con ese extremo, se tapa. */
+  .prc-boca[data-cerrada] {
+    border: 2px solid var(--linea-firme);
+    background: repeating-linear-gradient(45deg, var(--linea-firme) 0 1px, transparent 0 4px);
+  }
+
+  .prc-dentro {
+    display: grid;
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: repeat(var(--caben), minmax(0, 1fr));
+    direction: rtl;
+    box-sizing: border-box;
+    block-size: 0.875rem;
+    border-block-start: 2px solid var(--tinta-secundaria);
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(100% / var(--caben) - 1px),
+      var(--linea) 0 calc(100% / var(--caben))
+    );
+  }
+
+  /* Lo primero que entró está junto a la salida. */
+  .prc-dentro > i {
+    display: grid;
+    place-items: center;
+    margin: 1px 2px;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--acento-suave);
+    font-family: var(--letra-codigo);
+    font-size: 0.625rem;
+    line-height: 0.5rem;
+  }
+
+  .prc-tubo > small {
+    grid-column: 2;
+    grid-row: 2;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    block-size: 0.875rem;
+    border-block-end: 2px solid var(--tinta-secundaria);
+    line-height: 0.75rem;
+    white-space: nowrap;
+  }
+
+  /* — Los archivos ————————————————————————————————————————————————————————————— */
+
+  .prc-archivo,
+  .prc-abierto {
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    outline-offset: -2px;
+  }
+
+  .prc-archivo {
+    inset-block-start: calc(var(--y-archivos) + 1.25rem);
+    inset-inline-start: calc(var(--x) * 1% - var(--archivo) / 2);
+    display: grid;
+    align-content: start;
+    inline-size: var(--archivo);
+    block-size: 2.25rem;
+    padding: 0.25rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    /* La esquina doblada. */
+    clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%, 0 100%);
+    white-space: nowrap;
+  }
+
+  .prc-archivo::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto auto;
+    border: 0.25rem solid var(--linea-firme);
+    border-block-start-color: transparent;
+    border-inline-end-color: transparent;
+  }
+
+  .prc-rayas {
+    position: absolute;
+    inset: 0.375rem 0.75rem 0.25rem auto;
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: 2px;
+    inline-size: 1.25rem;
+  }
+
+  .prc-rayas > i {
+    inline-size: calc(var(--letras) * 6%);
+    block-size: 1px;
+    background: var(--tinta-secundaria);
+  }
+
+  /* Por dónde se va: una lengüeta que asoma del archivo mientras alguien lo tenga abierto. */
+  .prc-abierto {
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    inset-block-start: var(--y-archivos);
+    inset-inline-start: calc(var(--x) * 1% - 1.375rem);
+    inline-size: 2.75rem;
+    block-size: 1.5rem;
+    border: var(--trazo) solid var(--acento);
+    border-radius: 0.375rem 0.375rem 0 0;
+    background: var(--acento-suave);
+    color: var(--tinta);
+    font-size: 0.625rem;
+    white-space: nowrap;
+  }
+}

@@ -78,6 +78,23 @@ function seguirElGuion(configuracion: ConfiguracionDeFallos): LoQueCabe {
   return cabe;
 }
 
+/** Los procesos que puede crear el lector, hijos del primero. */
+export const HIJOS_DEL_LECTOR = ['C', 'D'] as const;
+
+/** Donde manda el lector, una hoja para cada hijo que pueda crear y todos los marcos llenos. */
+function conLoDelLector(
+  { mandaElLector, marcos, procesos }: ConfiguracionDeFallos,
+  cabe: LoQueCabe,
+): LoQueCabe {
+  const delPadre = cabe.hojas[procesos[0] ?? ''];
+  if (!mandaElLector || delPadre === undefined) return cabe;
+  return {
+    ...cabe,
+    hojas: juntar(cabe.hojas, Object.fromEntries(HIJOS_DEL_LECTOR.map((hijo) => [hijo, delPadre]))),
+    marcosOcupados: marcos,
+  };
+}
+
 /** Seguir el guion entero cuesta, y se pregunta una vez por dibujo. */
 const seguidos = new WeakMap<ConfiguracionDeFallos, LoQueCabe>();
 
@@ -87,7 +104,7 @@ const seguidos = new WeakMap<ConfiguracionDeFallos, LoQueCabe>();
  */
 export function loQueCabe(estado: EstadoDeFallos): LoQueCabe {
   const { configuracion } = estado;
-  const delGuion = seguidos.get(configuracion) ?? seguirElGuion(configuracion);
+  const delGuion = seguidos.get(configuracion) ?? conLoDelLector(configuracion, seguirElGuion(configuracion));
   seguidos.set(configuracion, delGuion);
   return {
     hojas: juntar(delGuion.hojas, hojasDe(estado)),

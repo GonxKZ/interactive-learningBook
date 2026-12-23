@@ -429,7 +429,7 @@ const sobrecompromiso: EscenaDeFallos = {
     'Hay seis marcos. A reserva cinco páginas y B, otras cinco. A usa cuatro y B empieza a usar las suyas. En la otra historia, el sistema operativo no promete nunca más de lo que tiene.',
   configuracion: configurar(sinBastantesMarcos),
   comparar: {
-    rotulos: ['Como suele hacer Linux', 'Sin prometer de más'],
+    rotulos: ['Como Linux', 'Solo lo que hay'],
     configuracion: configurar({ ...sinBastantesMarcos, compromiso: 'nunca' }),
   },
   horizonte: 9,
@@ -458,6 +458,7 @@ const libre: EscenaDeFallos = {
   invitacion:
     'Dos procesos, ocho marcos y un archivo. Reserva, lee, escribe, crea hijos y suelta memoria. Prueba a quedarte sin marcos y mira a quién le toca.',
   configuracion: configurar({
+    mandaElLector: true,
     procesos: ['A', 'B'],
     marcos: 8,
     archivos: [

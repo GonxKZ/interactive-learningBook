@@ -136,7 +136,7 @@ function ElProceso({ hoja, ...tocable }: { readonly hoja: HojaDibujada } & Tocab
   const fuera = laDeNadie(estado, proceso);
   const senal = suyo?.senal ?? null;
   return (
-    <section className="fal-hoja" data-por-nacer={si(suyo === null)} data-senal={senal ?? undefined}>
+    <div className="fal-hoja" data-por-nacer={si(suyo === null)} data-senal={senal ?? undefined}>
       {suyo === null ? (
         <span className="fal-proceso" aria-hidden="true" />
       ) : (
@@ -157,7 +157,7 @@ function ElProceso({ hoja, ...tocable }: { readonly hoja: HojaDibujada } & Tocab
       {regiones.map((region) => (
         <Region key={region.nombre} region={region} hoja={hoja} {...tocable} />
       ))}
-    </section>
+    </div>
   );
 }
 
@@ -320,8 +320,8 @@ function Cuentas({ estado, pieza }: SoloEstado) {
 
 // ── La lámina ──
 
-function Vista({ estado, configuracion, pieza, actuar, escena }: Props) {
-  const tocable = { estado, pieza, actuar: escena === 'libre' ? actuar : null };
+function Vista({ estado, configuracion, pieza, actuar }: Props) {
+  const tocable = { estado, pieza, actuar: configuracion.mandaElLector ? actuar : null };
   const archivos = Object.keys(estado.disco);
   const hojas = hojasDibujadas(estado);
   return (

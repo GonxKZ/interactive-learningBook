@@ -373,7 +373,8 @@
 
   @container vista (inline-size >= 26rem) {
     .fal {
-      grid-template: 'procesos derecha' auto 'cuentas derecha' 1fr / repeat(2, minmax(0, 1fr));
+      /* Junto a las áreas no se puede escribir `repeat`: con él se pierde la línea entera. */
+      grid-template: 'procesos derecha' auto 'cuentas derecha' 1fr / minmax(0, 1fr) minmax(0, 1fr);
       column-gap: var(--e5);
     }
 

@@ -17,6 +17,7 @@ import type {
   SucesoDeFallos,
 } from '#dominio/laboratorios/lab03/fallos/tipos.ts';
 import type { Viaje } from '#ui/laboratorio/vista.ts';
+import { HIJOS_DEL_LECTOR } from './geometria.ts';
 
 interface Porte {
   readonly desde: IdPieza | null;
@@ -123,9 +124,6 @@ function hay({ procesos, enCurso }: EstadoDeFallos, id: IdPieza): boolean {
   return region === undefined || proceso.regiones.some(({ nombre }) => nombre === region);
 }
 
-const PROCESOS_MAXIMOS = 4;
-const NOMBRES = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
-
 /** La primera página en la que escribir sería un fallo, y la primera que tiene marco. */
 function ordenesDe({ nombre, regiones, tabla }: Proceso): readonly Orden[] {
   const paginas = regiones.flatMap(({ inicio, paginas: cuantas, escribir }) =>
@@ -159,14 +157,15 @@ const seNiega = (estado: EstadoDeFallos, accion: AccionDeFallos): boolean =>
 
 /** Lo que no se hace tocando una página: escribir, devolver, crear un hijo y terminar. */
 export function accionesDelLector(estado: EstadoDeFallos): readonly AccionDeFallos[] {
-  if (estado.enCurso !== null) return [];
+  if (!estado.configuracion.mandaElLector || estado.enCurso !== null) return [];
   const vivos = estado.procesos.filter(estaVivo);
-  const [padre] = vivos;
-  const hijo = NOMBRES.find((nombre) => estado.procesos.every((proceso) => proceso.nombre !== nombre));
+  // Los hijos son siempre del primero: su hoja es la que se les ha guardado.
+  const padre = vivos.find(({ nombre }) => nombre === estado.configuracion.procesos[0]);
+  const hijo = HIJOS_DEL_LECTOR.find((nombre) =>
+    estado.procesos.every((proceso) => proceso.nombre !== nombre),
+  );
   const crear: readonly Orden[] =
-    padre === undefined || hijo === undefined || vivos.length >= PROCESOS_MAXIMOS
-      ? []
-      : [{ tipo: 'fork', proceso: padre.nombre, hijo }];
+    padre === undefined || hijo === undefined ? [] : [{ tipo: 'fork', proceso: padre.nombre, hijo }];
   return [...vivos.flatMap(ordenesDe), ...crear]
     .map((orden) => ({ tipo: 'mandar', orden }) as const)
     .filter((accion) => !seNiega(estado, accion));

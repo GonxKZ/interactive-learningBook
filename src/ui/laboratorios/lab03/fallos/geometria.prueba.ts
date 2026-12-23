@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mesaDeFallos } from '#dominio/laboratorios/lab03/fallos/mesa.ts';
 import type {
-  AccionDeFallos,
   ConfiguracionDeFallos,
   EstadoDeFallos,
   SucesoDeFallos,
@@ -224,14 +223,36 @@ describe('lo que puede hacer el lector', () => {
     }
   });
 
-  it('nada mientras se atiende un fallo, y como mucho cuatro procesos', () => {
-    const aMedias = historia(escena('la-primera-vez')).find(({ estado }) => estado.enCurso !== null);
+  it('nada mientras se atiende un fallo ni en las escenas que cuentan una historia', () => {
+    const aMedias = historia(escena('libre')).find(({ estado }) => estado.enCurso !== null);
     if (aMedias === undefined) throw new Error('no hay ningún fallo');
     expect(accionesDelLector(aMedias.estado)).toEqual([]);
-    const deFork = (acciones: readonly AccionDeFallos[]) =>
-      acciones.filter((accion) => accion.tipo === 'mandar' && accion.orden.tipo === 'fork');
-    expect(deFork(accionesDelLector(enElPaso(escena('rss-frente-a-pss'), -2)))).toEqual([]);
-    expect(deFork(accionesDelLector(enElPaso(escena('rss-frente-a-pss'), -1)))).toHaveLength(1);
+    for (const { configuracion } of escenarios.filter(({ id }) => id !== 'libre')) {
+      expect(historia(configuracion).flatMap(({ estado }) => accionesDelLector(estado))).toEqual([]);
+    }
+  });
+
+  it('puede crear dos hijos, y sus hojas tienen el sitio guardado desde el principio', () => {
+    const deFork = (estado: EstadoDeFallos) =>
+      accionesDelLector(estado).find((accion) => accion.tipo === 'mandar' && accion.orden.tipo === 'fork');
+    const sitios = (estado: EstadoDeFallos) =>
+      hojasDibujadas(estado).map(({ proceso, regiones }) => [proceso, regiones.map(({ nombre }) => nombre)]);
+    let estado = enElPaso(escena('libre'), -1);
+    const antes = sitios(estado);
+    expect(antes).toEqual([
+      ['A', ['datos']],
+      ['B', ['fotos']],
+      ['C', ['datos']],
+      ['D', ['datos']],
+    ]);
+    for (const hijo of ['C', 'D']) {
+      const crear = deFork(estado);
+      if (crear === undefined) throw new Error(`no se puede crear ${hijo}`);
+      ({ estado } = motor.reducir(estado, crear));
+      expect(estado.procesos.at(-1)?.nombre).toBe(hijo);
+      expect(sitios(estado)).toEqual(antes);
+    }
+    expect(deFork(estado)).toBeUndefined();
   });
 
   it('cada ajuste lee lo que pone', () => {

@@ -6,9 +6,8 @@
  * lo que falta o es de otra versión. Con --forzar, también lo que está al día.
  */
 import { rm } from 'node:fs/promises';
-import { dirname } from 'node:path';
 import { leerEjemplo } from '#infra/evidencia/carpetas.ts';
-import { grabarEjecucion, prepararRegistro } from './grabar.ts';
+import { grabarEjecucion, prepararRegistros } from './grabar.ts';
 import { repartir } from './reparto.ts';
 
 const raiz = process.cwd();
@@ -19,7 +18,7 @@ async function pideEjecucion(id: string): Promise<boolean> {
   return !lectura.bien || lectura.carpeta.manifiesto.ejecucion !== undefined;
 }
 
-const registro = await prepararRegistro();
+const registros = await prepararRegistros();
 try {
   await repartir(
     {
@@ -29,10 +28,10 @@ try {
         const piden = await Promise.all(ids.map(pideEjecucion));
         return ids.filter((_, indice) => piden[indice] === true);
       },
-      generar: (entorno, id, forzar) => grabarEjecucion({ entorno, registro }, raiz, id, forzar),
+      generar: (entorno, id, forzar) => grabarEjecucion({ entorno, registros }, raiz, id, forzar),
     },
     process.argv.slice(2),
   );
 } finally {
-  await rm(dirname(registro), { recursive: true, force: true });
+  await rm(registros, { recursive: true, force: true });
 }

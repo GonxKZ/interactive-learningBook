@@ -172,8 +172,8 @@ const dato: z.ZodType<DatoEnMemoria, DatoEnMemoria> = z.strictObject({
   id: algo,
   nombre: z.string(),
   tipo: z.string(),
-  desplazamiento: z.int(),
-  bytes: z.int().min(0),
+  desplazamiento: z.int().nullable(),
+  bytes: z.int().min(0).nullable(),
   valor: z.string(),
   representacion: z.string().nullable(),
   get partes() {
@@ -210,7 +210,7 @@ const instante = z.strictObject({
     z.strictObject({
       id: algo,
       desplazamiento: z.exactOptional(z.int().min(0)),
-      bytes: z.int().min(0),
+      bytes: z.int().min(0).nullable(),
       estado: z.enum(['reservado', 'liberado']),
       contenido: z.array(dato),
     }),
@@ -255,6 +255,9 @@ const capaGenerada = z.strictObject({
   compilador: z.exactOptional(z.enum(['gcc', 'clang'])),
   arquitectura: z.exactOptional(z.enum(ARQUITECTURAS)),
   opciones: z.exactOptional(algo),
+  fichas: z.exactOptional(
+    z.array(z.string().regex(/^[a-z][\w.]*$/u, 'una ficha se nombra sin el «!», como «tbaa»')).min(1),
+  ),
 });
 
 const lineaExplicada = z.strictObject({

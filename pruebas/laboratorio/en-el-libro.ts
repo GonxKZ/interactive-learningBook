@@ -143,6 +143,13 @@ export function laminasQueNoCaben(): readonly string[] {
     const [suTira] = vistos.find((uno) => uno.matches('.tira'))?.getClientRects() ?? [];
     if (suTira !== undefined && suCaja !== undefined && paginaDe(suTira) !== paginaDe(suCaja))
       defectos.push('el dibujo y su tira están en páginas distintas');
+    // Un título y una frase no se quedan solos: el dibujo les deja sitio, salvo que la ventana sea baja.
+    const cabeza = vistos.find((uno) => uno.matches('.banco[data-breve] > .banco__cabeza'));
+    if (cabeza !== undefined && getComputedStyle(cabeza).breakAfter === 'avoid' && suCaja !== undefined) {
+      const suyas = [...cabeza.getClientRects()].map(paginaDe);
+      if (suyas.some((pagina) => pagina !== paginaDe(suCaja)))
+        defectos.push('el título y el dibujo están en páginas distintas');
+    }
 
     const sobra = Math.max(
       0,

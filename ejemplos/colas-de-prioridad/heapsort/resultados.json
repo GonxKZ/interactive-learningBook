@@ -1,0 +1,56 @@
+{
+  "id": "colas-de-prioridad/heapsort",
+  "huella": "2d9e987c0d0135c989b8eb70376be483dac7dc5508691045fd325323c4b9d043",
+  "huellas": {
+    "manifiesto": "4ec7cf4fb04aa75bb4ea77a5e9de8fff521b6bf68f93a94ddaa7d131375970fa",
+    "archivos": [
+      {
+        "nombre": "heapsort.hpp",
+        "huella": "26b0d945d4338f43b37638e95b0fc8f35f0b658c19bacd6fb857a0414e83634e"
+      },
+      {
+        "nombre": "cache.hpp",
+        "huella": "b64011f114fcd8b15ff2565f6b9d77547ae238b84a066ef89674a7d444f4ff0c"
+      },
+      {
+        "nombre": "estable.cpp",
+        "huella": "a244ee385bd498e47f6e9c3f8c31b86b857b50d4726dadf42fd60e8c884c34b2"
+      },
+      {
+        "nombre": "lineas.cpp",
+        "huella": "b159fa09914975b39290be8e351a0539ff43f22ce8dd925e828db610bd8f0ae4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:04:01.826Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.11
+  },
+  "pasos": [
+    {
+      "id": "estable",
+      "orden": "g++ -std=c++23 -Wall -Wextra estable.cpp -o estable && ./estable",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como llegan        2 ana  1 bruno  2 carla  1 david  2 eva\nheapsort           1 bruno  1 david  2 carla  2 eva  2 ana\nstd::stable_sort   1 bruno  1 david  2 ana  2 carla  2 eva\n",
+      "errores": ""
+    },
+    {
+      "id": "lineas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 lineas.cpp -o lineas && ./lineas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por cada número     comparaciones    líneas traídas\nheapsort                     36.8               8.51\nstd::sort                    24.5               0.68\nstd::stable_sort             19.8               2.53\n",
+      "errores": ""
+    }
+  ]
+}

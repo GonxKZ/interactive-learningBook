@@ -1,0 +1,46 @@
+{
+  "id": "procedencia-de-punteros/mudanza",
+  "huella": "0a7d1866375ed40d39e709675ff5f0d1eb287209f58e04d083f158e59793fd80",
+  "huellas": {
+    "manifiesto": "971e9132e9ecf86e42bf0fdc47e76a35e8fded32d4adc5bb354e6c4cca977e3d",
+    "archivos": [
+      {
+        "nombre": "crece.c",
+        "huella": "1d7e83dd06c69ff6672079f56095df74b25378d1dd403edf8c03d1c63c9a3726"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T11:56:08.387Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 crece.c -o crece && ./crece",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primera: 5, mayor[0]: 9\n",
+      "errores": ""
+    },
+    {
+      "id": "niveles",
+      "orden": "for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w crece.c -o p && echo \"crece.c, $c $o: $(./p)\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "crece.c, gcc -O0: primera: 9, mayor[0]: 9\ncrece.c, gcc -O2: primera: 9, mayor[0]: 9\ncrece.c, clang -O0: primera: 9, mayor[0]: 9\ncrece.c, clang -O2: primera: 5, mayor[0]: 9\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -O2 -Wall -c crece.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "crece.c: In function ‘main’:\ncrece.c:17:5: warning: pointer ‘primera’ may be used after ‘realloc’ [-Wuse-after-free]\n   17 |     printf(\"primera: %d, mayor[0]: %d\\n\", *primera, mayor[0]);\n      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\ncrece.c:11:18: note: call to ‘realloc’ here\n   11 |     int *mayor = realloc(notas, 8 * sizeof *notas);\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\ncrece.c:15:14: warning: pointer ‘primera’ may be used after ‘realloc’ [-Wuse-after-free]\n   15 |     *primera = 5;\n      |     ~~~~~~~~~^~~\ncrece.c:11:18: note: call to ‘realloc’ here\n   11 |     int *mayor = realloc(notas, 8 * sizeof *notas);\n      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    }
+  ]
+}

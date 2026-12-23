@@ -1,0 +1,50 @@
+{
+  "id": "sin-sistema-operativo/vaciar-la-caja",
+  "huella": "a18431b7b1e71a896549baa927134d201b53973915865081b51d1ee687112850",
+  "huellas": {
+    "manifiesto": "92061f80e7f99fb3346fc91dc16b190cd97f81445a6cb328c6411918b8c47d2a",
+    "archivos": [
+      {
+        "nombre": "vaciar.c",
+        "huella": "b970c1122ebaeac8b16ed78da7ae4317a85ef26a906e057e57689138cc9e3611"
+      },
+      {
+        "nombre": "limpiar.c",
+        "huella": "57c03c1d8df2646c6ec11884277debefb7fb2c3d31c953555431de657a31e2a9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:08:12.287Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "sin-limpiar",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c vaciar.c && ld.lld -e vaciar vaciar.o -o caja.elf",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ld.lld: error: undefined symbol: __aeabi_memclr4\n>>> referenced by vaciar.c\n>>>               vaciar.o:(vaciar)\n"
+    },
+    {
+      "id": "con-limpiar",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c limpiar.c && ld.lld -e vaciar vaciar.o limpiar.o -o caja.elf && llvm-nm caja.elf | grep ' T '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "000200f0 T __aeabi_memclr4\n000200e4 T vaciar\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-la-opcion",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -c limpiar.c && llvm-objdump -dr --no-show-raw-insn limpiar.o | tail -n +6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000 <__aeabi_memclr4>:\n       0:      \tcmp\tr1, #0x4\n       2:      \tit\tlo\n       4:      \tbxlo\tlr\n       6:      \tpush\t{r7, lr}\n       8:      \tbic\tr1, r1, #0x3\n       c:      \tbl\t0xc <__aeabi_memclr4+0xc> @ imm = #-0x4\n\t\t\t0000000c:  R_ARM_THM_CALL\t__aeabi_memclr4\n      10:      \tpop\t{r7, pc}\n",
+      "errores": ""
+    }
+  ]
+}

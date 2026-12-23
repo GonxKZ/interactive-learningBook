@@ -57,7 +57,7 @@ Varias partes del proyecto se escriben a la vez en ramas distintas. Para que no 
 
 Un motor de simulación sin propiedades está a medio probar. Los ejemplos comprueban lo que se nos ocurrió y las propiedades encuentran lo que no.
 
-En un PR, las propiedades de todo el proyecto usan la misma semilla que en los demás, para que un fallo antiguo no frene un cambio que no lo toca. En `main` los casos son nuevos en cada pasada. Las que el PR añade o cambia se prueban además con mil casos nuevos. Antes de subir una, haz lo mismo: `CASOS=1000 pnpm pruebas ruta/del/archivo.propiedades.ts`.
+En un PR, las propiedades de todo el proyecto usan la misma semilla que en los demás, para que un fallo antiguo no frene un cambio que no lo toca. En `main` los casos son nuevos en cada pasada. Las que el PR añade o cambia se prueban además con mil casos nuevos. Antes de subir una, haz lo mismo: `CASOS=1000 pnpm pruebas ruta/del/archivo.propiedades.ts`. Si una necesita más o menos de cien, `numRuns: casos(400)` (`#dominio/compartido/_pruebas/casos.ts`): con el número a secas, `CASOS` no la cambia.
 
 ## Rigor del contenido
 
@@ -68,3 +68,5 @@ En un PR, las propiedades de todo el proyecto usan la misma semilla que en los d
 ## Cómo suena el libro
 
 Todo lo que lee el lector está escrito en español natural, sin jerga y sin los rasgos que delatan un texto generado por una máquina. Vale también para los botones, los mensajes de error y las fichas de las piezas. Las reglas, con ejemplos, están en [escribir con naturalidad](docs/guias/escribir-con-naturalidad.md).
+
+Cómo tiene que ser lo que se dibuja y lo que se toca está en la [dirección visual](docs/guias/direccion-visual.md).

@@ -1,20 +1,13 @@
 /** Todo lo que dice el instrumento. */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { LINEAS, PAGINA, RAIZ, encimaDe, esCantidad, esPagina, lineaDe, primeraPaginaDe } from './arbol.ts';
 import type { Piso, Tabla } from './arbol.ts';
 import type { Accion, Estado, Motivo, Orden, Suceso } from './estado.ts';
 
-const ESPACIO_FINO = '\u202F';
-
 export const SIGLAS: Readonly<Record<Piso, string>> = { 0: 'PT', 1: 'PD', 2: 'PDPT', 3: 'PML4' };
 
-/** Con espacio fino a partir de cinco cifras: 4096, 16 384. */
-export function numero(valor: number): string {
-  const cifras = String(valor);
-  return cifras.length < 5 ? cifras : cifras.replace(/\B(?=(\d{3})+$)/gu, ESPACIO_FINO);
-}
-
 export const cuantas = (cantidad: number, una: string, varias: string): string =>
-  `${numero(cantidad)} ${cantidad === 1 ? una : varias}`;
+  `${numeroEscrito(cantidad)} ${cantidad === 1 ? una : varias}`;
 
 export const direccion = (pagina: number): string => `\`0x${(pagina * PAGINA).toString(16)}\``;
 
@@ -33,37 +26,42 @@ export function tamano(paginas: number): string {
     unidad += 1;
   }
   const exacta = cantidad < 10_000;
-  while (!exacta && cantidad >= 1024 && unidad < UNIDADES.length - 1) {
+  // Con cuatro cifras, y no con una, para no decir «unos 1 GiB» de lo que mide casi uno y medio.
+  while (cantidad >= 10_000 && unidad < UNIDADES.length - 1) {
     cantidad /= 1024;
     unidad += 1;
   }
-  const escrita = `${numero(Math.round(cantidad))} ${UNIDADES[unidad] ?? 'KiB'}`;
+  const escrita = `${numeroEscrito(Math.round(cantidad))} ${UNIDADES[unidad] ?? 'KiB'}`;
   return exacta ? escrita : `unos ${escrita}`;
 }
 
 const separadas = (salto: number): string => `una cada ${tamano(salto)}`;
 
-const ponerUna = (pagina: number): string =>
-  esPagina(pagina) ? `Poner la página ${direccion(pagina)}` : 'Poner una página que no existe';
-
-function describirVarias({
-  desde,
-  cuantas: entran,
-  salto,
-}: Extract<Orden, { tipo: 'poner-varias' }>): string {
-  if (!esCantidad(entran)) return 'Poner un número de páginas que no vale';
-  if (!esCantidad(salto)) return 'Poner páginas con una separación que no vale';
-  if (entran === 1) return ponerUna(desde);
-  if (![desde, desde + (entran - 1) * salto].every(esPagina)) return 'Poner páginas que no existen';
-  return `Poner ${numero(entran)} páginas${salto === 1 ? ' seguidas' : `, ${separadas(salto)}`}`;
+/** Si va detrás de todas, también a cuánto: de eso depende cuántas tablas comparten. */
+function ponerUna(pagina: number, paginas: readonly number[]): string {
+  if (!esPagina(pagina)) return 'Poner una página que no existe';
+  const alta = paginas.at(-1);
+  const lejos = alta === undefined || pagina <= alta ? '' : `, a ${tamano(pagina - alta)} de la más alta`;
+  return `Poner la página ${direccion(pagina)}${lejos}`;
 }
 
-function describirOrden(orden: Orden): string {
+function describirVarias(
+  { desde, cuantas: entran, salto }: Extract<Orden, { tipo: 'poner-varias' }>,
+  paginas: readonly number[],
+): string {
+  if (!esCantidad(entran)) return 'Poner un número de páginas que no vale';
+  if (!esCantidad(salto)) return 'Poner páginas con una separación que no vale';
+  if (entran === 1) return ponerUna(desde, paginas);
+  if (![desde, desde + (entran - 1) * salto].every(esPagina)) return 'Poner páginas que no existen';
+  return `Poner ${numeroEscrito(entran)} páginas${salto === 1 ? ' seguidas' : `, ${separadas(salto)}`}`;
+}
+
+function describirOrden(orden: Orden, paginas: readonly number[]): string {
   switch (orden.tipo) {
     case 'poner':
-      return ponerUna(orden.pagina);
+      return ponerUna(orden.pagina, paginas);
     case 'poner-varias':
-      return describirVarias(orden);
+      return describirVarias(orden, paginas);
     case 'quitar':
       return esPagina(orden.pagina)
         ? `Quitar la página ${direccion(orden.pagina)}`
@@ -71,15 +69,15 @@ function describirOrden(orden: Orden): string {
   }
 }
 
-export function describir(accion: Accion, { tarea, guion }: Estado): string {
+export function describir(accion: Accion, { tarea, guion, paginas }: Estado): string {
   if (accion.tipo === 'seguir') {
     if (tarea === null) return 'No hay nada a medias';
     if (tarea.piso === 0) return 'Apuntar la página en la PT';
     return `Mirar la línea ${lineaDe(tarea.pagina, tarea.piso)} de la ${SIGLAS[tarea.piso]}`;
   }
-  if (accion.tipo !== 'guion') return describirOrden(accion);
+  if (accion.tipo !== 'guion') return describirOrden(accion, paginas);
   const [orden] = guion;
-  return orden === undefined ? 'No queda nada en el guion' : describirOrden(orden);
+  return orden === undefined ? 'No queda nada en el guion' : describirOrden(orden, paginas);
 }
 
 /** Desde qué línea de qué tabla se llega a esta. */
@@ -119,8 +117,8 @@ const creadas = (nuevas: number): string =>
 function lasQueEntran({ desde, cuantas: entran, salto }: Extract<Suceso, { tipo: 'puestas' }>): string {
   if (entran === 1) return `Entra la página ${direccion(desde)}.`;
   return salto === 1
-    ? `Entran ${numero(entran)} páginas seguidas a partir de ${direccion(desde)}.`
-    : `Entran ${numero(entran)} páginas a partir de ${direccion(desde)}, ${separadas(salto)}.`;
+    ? `Entran ${numeroEscrito(entran)} páginas seguidas a partir de ${direccion(desde)}.`
+    : `Entran ${numeroEscrito(entran)} páginas a partir de ${direccion(desde)}, ${separadas(salto)}.`;
 }
 
 export function contar(suceso: Suceso): string {

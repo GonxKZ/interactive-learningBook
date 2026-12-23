@@ -1,0 +1,29 @@
+{
+  "id": "ecs/parejas",
+  "huella": "437cb9a3f6871b5419d6eb7e7283f435abba73828ed7d39313bd3b7e9712aa34",
+  "huellas": {
+    "manifiesto": "f79c53d67921c96aeb5220a4be06f507999ec3683137cccaa2bc5bfa8da05383",
+    "archivos": [
+      {
+        "nombre": "parejas.cpp",
+        "huella": "ddfab72b19a877fd9f040ef1d0a0f425d7c7020cc56539c9d686b4dc0830dea4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:57:40.892Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "flota",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror parejas.cpp -o parejas && ./parejas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  Posicion                         10 11\n  Posicion (HijaDe, 10)            12\n  Posicion Canon (HijaDe, 10)      13 14\n  Posicion Canon (HijaDe, 11)      15\nhijas de la 10: 12 13 14\nmil naves     tablas  filas para sus hijas  tablas para mover\ncon pareja      1001                     4               1001\ncon un campo       2                  4000                  2\n",
+      "errores": ""
+    }
+  ]
+}

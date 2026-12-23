@@ -25,18 +25,18 @@ import {
   type Tablero,
 } from '../../circuitos/red.ts';
 import { entradasDeFila, filasDe } from '../../circuitos/tabla.ts';
+import { voltios } from '../../circuitos/tension.ts';
 import type { Motor, Narracion, Transicion } from '../../laboratorios/nucleo/motor.ts';
 import { cajonDe, ENTRADAS_CON_TABLA, redDe } from './circuito.ts';
-import { decirFila, decirHilo, examinar, gasta, hayMandosAMedias, piezas, TABLA } from './piezas.ts';
-import { decirCambio, enumerar, nombreDeClase, voltios } from './textos.ts';
+import { decirToma, nivelDeHilo, nombrarHilo } from './nombres.ts';
+import { decirFila, examinar, gasta, hayMandosAMedias, PACIENCIA, piezas, TABLA } from './piezas.ts';
+import { decirCambio, enumerar, NO_SE_SABE, nombreDeClase } from './textos.ts';
 import type { Accion, Configuracion, Estado, Leido, Suceso } from './tipos.ts';
 
 export const COLUMNAS = 24;
 export const FILAS = 14;
 /** Con más piezas sueltas la mesa no se lee: para eso están las cajas. */
 export const MAXIMO_DE_PIEZAS = 32;
-/** Pasos que se esperan antes de dar un circuito por inquieto. */
-const PACIENCIA = 64;
 
 type Paso = Transicion<Estado, Suceso>;
 
@@ -178,16 +178,18 @@ function pasarTiempo(estado: Estado, puertas: number): Paso {
       Number(red.salidas.includes(otro)) - Number(red.salidas.includes(uno)) ||
       uno.split('/').length - otro.split('/').length,
   );
+  const aLaVista = porOrden.filter((hilo) => nivelDeHilo(hilo) === '');
   return {
     estado: nuevo,
     sucesos: [
       {
         tipo: 'avanza',
         puertas: pasos,
-        cambios: porOrden.map((hilo) => ({
-          hilo: decirHilo(hilo),
+        cambios: aLaVista.map((hilo) => ({
+          hilo: nombrarHilo(estado, hilo),
           que: decirCambio(estado.lecturas[hilo], nuevo.lecturas[hilo]),
         })),
+        dentro: porOrden.length - aLaVista.length,
         quieto: nuevo.quieto,
         piezas: porOrden,
       },
@@ -331,14 +333,18 @@ function mover(estado: Estado, pieza: string, en: Casilla): Paso {
 function cablear(estado: Estado, desde: string, hasta: string): Paso {
   const { tablero, cajas } = estado;
   const { nodoDe } = redDe(estado);
+  if (desde === hasta) return rechazar(estado, `Un cable no puede unir ${decirToma(estado, desde)} consigo.`);
   if (nodoDe[desde] !== undefined && nodoDe[desde] === nodoDe[hasta])
-    return rechazar(estado, `\`${desde}\` y \`${hasta}\` ya son el mismo hilo.`);
+    return rechazar(
+      estado,
+      `Un cable más entre ${decirToma(estado, desde)} y ${decirToma(estado, hasta)} no cambia nada: ya están unidos.`,
+    );
   const unido: Tablero = { ...tablero, cables: [...tablero.cables, [desde, hasta]] };
   const [defecto] = defectosDeTablero(unido, cajonDe(cajas));
   if (defecto !== undefined) return rechazar(estado, `${defecto}.`);
   return construir(
     conCircuito(estado, { tablero: unido }),
-    `Un cable une ${decirHilo(desde)} con ${decirHilo(hasta)}.`,
+    `Un cable une ${decirToma(estado, desde)} con ${decirToma(estado, hasta)}.`,
   );
 }
 
@@ -348,10 +354,13 @@ function cortar(estado: Estado, desde: string, hasta: string): Paso {
     ([uno, otro]) => !((uno === desde && otro === hasta) || (uno === hasta && otro === desde)),
   );
   if (cables.length === tablero.cables.length)
-    return rechazar(estado, `No hay ningún cable entre \`${desde}\` y \`${hasta}\`.`);
+    return rechazar(
+      estado,
+      `No hay ningún cable entre ${decirToma(estado, desde)} y ${decirToma(estado, hasta)}.`,
+    );
   return construir(
     conCircuito(estado, { tablero: { ...tablero, cables } }),
-    `Se corta el cable que unía ${decirHilo(desde)} con ${decirHilo(hasta)}.`,
+    `Se corta el cable que unía ${decirToma(estado, desde)} con ${decirToma(estado, hasta)}.`,
   );
 }
 
@@ -465,7 +474,8 @@ function siguiente(estado: Estado): Accion | null {
   return proxima === undefined ? null : { tipo: 'fila', numero: proxima };
 }
 
-function describir(accion: Accion, { tablero, cajas }: Estado): string {
+function describir(accion: Accion, estado: Estado): string {
+  const { tablero, cajas } = estado;
   switch (accion.tipo) {
     case 'entrada': {
       const que = accion.mv === 0 ? 'un 0' : accion.mv === TENSIONES.vdd ? 'un 1' : voltios(accion.mv);
@@ -490,9 +500,9 @@ function describir(accion: Accion, { tablero, cajas }: Estado): string {
     case 'mueve':
       return `Cambia \`${accion.pieza}\` de sitio`;
     case 'cablea':
-      return `Une ${decirHilo(accion.desde)} con ${decirHilo(accion.hasta)}`;
+      return `Une ${decirToma(estado, accion.desde)} con ${decirToma(estado, accion.hasta)}`;
     case 'corta':
-      return `Corta el cable entre ${decirHilo(accion.desde)} y ${decirHilo(accion.hasta)}`;
+      return `Corta el cable entre ${decirToma(estado, accion.desde)} y ${decirToma(estado, accion.hasta)}`;
     case 'encierra':
       return accion.nombre.trim() === ''
         ? 'Mete el circuito en una caja sin rótulo'
@@ -505,10 +515,23 @@ function describir(accion: Accion, { tablero, cajas }: Estado): string {
 
 const CAMBIOS_QUE_SE_CUENTAN = 3;
 
-function narrarTiempo({ puertas, cambios, quieto }: Extract<Suceso, { readonly tipo: 'avanza' }>): string {
-  const contados = cambios.slice(0, CAMBIOS_QUE_SE_CUENTAN).map(({ hilo, que }) => `${hilo} ${que}`);
-  const otros = cambios.length - contados.length;
+function narrarTiempo({
+  puertas,
+  cambios,
+  dentro,
+  quieto,
+}: Extract<Suceso, { readonly tipo: 'avanza' }>): string {
+  const sabidos = cambios.filter(({ que }) => que !== NO_SE_SABE);
+  const porSaber = cambios.filter(({ que }) => que === NO_SE_SABE).map(({ hilo }) => hilo);
+  const contados = sabidos.slice(0, CAMBIOS_QUE_SE_CUENTAN).map(({ hilo, que }) => `${hilo} ${que}`);
+  const otros = sabidos.length - contados.length;
   if (otros > 0) contados.push(otros === 1 ? 'cambia otro hilo' : `cambian otros ${otros} hilos`);
+  if (porSaber.length > 0)
+    contados.push(
+      `aún no se sabe ${porSaber.length === 1 ? 'cuánto vale' : 'cuánto valen'} ${enumerar(porSaber)}`,
+    );
+  if (dentro > 0)
+    contados.push(`dentro de las cajas ${dentro === 1 ? 'cambia un hilo' : `cambian ${dentro} hilos`}`);
   const cuando = puertas === 1 ? 'Una puerta después' : `Después de ${puertas} puertas`;
   if (!quieto && puertas === PACIENCIA)
     return `${cuando} todavía hay hilos cambiando. Este circuito no se queda quieto.`;
@@ -538,7 +561,7 @@ function narrar(suceso: Suceso): Narracion {
   }
 }
 
-/** Sin resistencias ni transistores atascados, que unen la alimentación con tierra aunque no deban. */
+/** Sin bombillas, resistencias ni transistores atascados, que unen la alimentación con tierra aunque no deban. */
 const soloTransistoresSanos = (estado: Estado): boolean =>
   !Object.values(estado.averias).includes('cerrado') && redDe(estado).resistencias.length === 0;
 

@@ -32,7 +32,9 @@ const laminas = idsDeLaminasDibujadas()
       <ol class="atlas__lista">
         {laminas.map((lamina) => (
           <li class="atlas__lamina">
-            <a href={direccionDe(`lamina:${lamina.id}`, raiz)}>{lamina.titulo}</a>
+            <a href={direccionDe(`lamina:${lamina.id}`, raiz)}>
+              <Marcado texto={lamina.titulo} />
+            </a>
             <span class="atlas__pregunta">
               <Marcado texto={lamina.pregunta} />
             </span>

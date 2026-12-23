@@ -1,0 +1,58 @@
+{
+  "id": "type-id-y-const/dividir",
+  "huella": "2ccaf136740a6ff2e43fb09275f9d7a74280c70e37a00d13e52badc9ad801912",
+  "huellas": {
+    "manifiesto": "2328d2e7c2582afa920a02ae6320509a675161994996627777719365ba835ada",
+    "archivos": [
+      {
+        "nombre": "dividir.cpp",
+        "huella": "cc857090eadfbd885587ab59a54a726c78906934a40e06bc5ec46dce6d9342d9"
+      },
+      {
+        "nombre": "copia.cpp",
+        "huella": "e1b03f28ce2fb6d5b758093f194ea9b2feeb1c858f8fd394088a84f656b0d358"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:51:43.326Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "puntero",
+      "orden": "g++ -std=c++23 -Wall -Wextra dividir.cpp -o dividir && ./dividir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 20 30 40\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dividir.cpp -o dividir && ./dividir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 20 30 40\n",
+      "errores": ""
+    },
+    {
+      "id": "copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3 4\n",
+      "errores": ""
+    },
+    {
+      "id": "copia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3 4\n",
+      "errores": ""
+    }
+  ]
+}

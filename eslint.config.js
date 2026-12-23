@@ -189,6 +189,8 @@ export default tseslint.config(
             "JSXOpeningElement[name.type='JSXIdentifier'][name.name=/^[a-z]/][name.name!='button']" +
             ":not(:has(JSXSpreadAttribute > CallExpression[callee.name='pieza']))" +
             ":not(:has(JSXSpreadAttribute > CallExpression[callee.property.name='pieza']))" +
+            // Un mando propio, como la guía que se arrastra: recibe el foco y contesta a las teclas.
+            ":not(:has(JSXAttribute[name.name='tabIndex']):has(JSXAttribute[name.name='onKeyDown']))" +
             ' > JSXAttribute[name.name=/^on(?:Click|DoubleClick|(?:Pointer|Mouse)(?:Down|Up)|Touch(?:Start|End))$/]',
           message:
             'Con el teclado no se llega aquí: ponlo en un <button> o en una pieza, con {...pieza(id)}.',

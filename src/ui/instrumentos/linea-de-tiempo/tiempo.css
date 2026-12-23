@@ -1,0 +1,100 @@
+@layer componentes {
+  /*
+   * El papel en el que se escribe el tiempo. El instante que se ve sale de `--paso`, así que todo pasa también hacia
+   * atrás. Quien lo usa pone `--antes`, `--ahora`, `--este-paso`, `--minima` y `--ventana`.
+   */
+  .tiempo {
+    display: flex;
+    flex-direction: column;
+    max-block-size: var(--alto-de-dibujo);
+    --parte: clamp(0, var(--paso) - var(--este-paso) + 1, 1);
+    --instante: calc(var(--antes) + (var(--ahora) - var(--antes)) * var(--parte));
+    /* 1 con el paso acabado, que es cuando se puede tocar. */
+    --quieto: clamp(0, (var(--parte) - 0.999) * 1000, 1);
+    --cuenta: 2.75rem;
+    --dedo: 24px;
+    --alto-de-tira: 1.625rem;
+    --ms: max(var(--minima) * 1px, (100cqi - var(--cuenta) - 1.75rem) / var(--ventana));
+  }
+
+  .tiempo > * {
+    flex: none;
+  }
+
+  /* Es lo único que cede si no cabe todo: se desliza hacia los lados y, en una página baja, también hacia abajo. */
+  .tiempo > .tiempo-rollo {
+    display: grid;
+    flex: 1 1 auto;
+    min-block-size: 5.5rem;
+    margin: 0;
+    padding: 0;
+    /* Lo que se busca con el teclado no puede quedar debajo de lo que está fijo. */
+    scroll-padding: var(--cabecera, 0) var(--dedo) 0 var(--cuenta);
+  }
+
+  .tiempo-papel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    /* El dedo del último trozo cabe en el margen de la derecha. Que sobresalga no es motivo para deslizar. */
+    overflow-x: clip;
+    inline-size: max(100%, var(--cuenta) + var(--ancho) * var(--ms) + 1.75rem);
+  }
+
+  .tiempo-tira {
+    position: relative;
+    display: block;
+    block-size: var(--alto-de-tira);
+    margin-inline-start: var(--cuenta);
+    /* Lo que cae a la derecha del ahora sigue enrollado. Con el paso acabado se deja el sitio de un dedo. */
+    clip-path: inset(
+      -2px calc(100% - var(--instante) * var(--ms) - var(--quieto) * var(--dedo)) -2px calc(-1 * var(--dedo))
+    );
+  }
+
+  .tiempo-bloque,
+  .tiempo-eje > i {
+    position: absolute;
+    box-sizing: border-box;
+    inset-inline-start: calc(var(--desde) * var(--ms));
+    inline-size: calc(var(--dura) * var(--ms));
+    font-style: normal;
+  }
+
+  .tiempo-bloque {
+    inset-block: 0;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--suya);
+  }
+
+  .tiempo-eje {
+    position: relative;
+    display: block;
+    block-size: 1rem;
+    margin-inline-start: var(--cuenta);
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .tiempo-eje > i {
+    inline-size: auto;
+    padding-inline-start: 2px;
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    line-height: 0.875rem;
+  }
+
+  .tiempo-ahora {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline-start: calc(var(--cuenta) + var(--instante) * var(--ms));
+    border-inline-start: var(--trazo) solid var(--acento);
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .tiempo-bloque {
+      forced-color-adjust: none;
+    }
+  }
+}

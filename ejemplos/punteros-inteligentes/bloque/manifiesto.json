@@ -1,0 +1,75 @@
+{
+  "id": "punteros-inteligentes/bloque",
+  "titulo": "Los contadores de un shared_ptr",
+  "archivos": [
+    "bloque.cpp",
+    "mirar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos dueños y un observador",
+      "orden": "g++ -std=c++23 -Wall -Wextra bloque.cpp -o bloque && ./bloque",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿queda alguien? no"
+        }
+      }
+    },
+    {
+      "id": "mirar",
+      "titulo": "Leer los contadores en la memoria",
+      "orden": "g++ -std=c++23 -Wall -Wextra mirar.cpp -o mirar && ./mirar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "solo el weak_ptr           0 y 1"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 bloque.cpp -o bloque",
+    "programa": "./bloque",
+    "comentarios": [
+      {
+        "en": "auto a = std::make_shared<int>(7);",
+        "texto": "`a` es un par de punteros, y todavía no hay nada a lo que señalar.",
+        "archivo": "bloque.cpp"
+      },
+      {
+        "en": "auto b = a;",
+        "texto": "Ha aparecido un bloque de 24 bytes, con los dos contadores y el 7. `a` guarda dos direcciones, la del 7 y la del principio del bloque.",
+        "archivo": "bloque.cpp"
+      },
+      {
+        "en": "std::weak_ptr<int> w = a;",
+        "texto": "El primer contador ya es 2. `b` tiene las mismas dos direcciones que `a`.",
+        "archivo": "bloque.cpp"
+      },
+      {
+        "en": "a.reset();",
+        "texto": "El segundo contador ha subido a 2, y el primero no se ha movido. `w` también señala al bloque.",
+        "archivo": "bloque.cpp"
+      },
+      {
+        "en": "b.reset();",
+        "texto": "Queda un dueño.",
+        "archivo": "bloque.cpp"
+      },
+      {
+        "en": "std::printf(",
+        "texto": "El primer contador es 0 y el entero se ha destruido. El bloque sigue ahí, porque `w` lo necesita para saberlo.",
+        "archivo": "bloque.cpp"
+      },
+      {
+        "en": "w.reset();",
+        "texto": "Después de esta línea se devuelve el bloque.",
+        "archivo": "bloque.cpp"
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/indices",
+  "titulo": "Mirar fuera de un array, y lo que cuesta impedirlo",
+  "archivos": ["fuera.c", "fuera.rs", "suma.rs", "seguido.rs", "cuenta.sh"],
+  "pasos": [
+    { "id": "c", "titulo": "En C", "orden": "gcc -Wall -Wextra fuera.c -o fuera && ./fuera", "espera": { "clase": "exito", "salida": { "contiene": "1234" } } },
+    { "id": "rust", "titulo": "En Rust", "orden": "rustc fuera.rs && ./fuera", "espera": { "clase": "termina-con", "codigo": 101 } },
+    { "id": "bucle", "titulo": "Una vuelta del bucle que comprueba", "orden": "rustc -C opt-level=2 suma.rs && objdump -d --no-show-raw-insn --no-addresses --disassemble=con_chaleco suma | sed -n '/(%rdx/,/jne/p'", "espera": { "clase": "exito", "salida": { "contiene": "jae" } } },
+    { "id": "cuenta", "titulo": "Instrucciones por elemento, con la comprobación y sin ella", "orden": "sh cuenta.sh", "espera": { "clase": "exito", "salida": { "contiene": "instrucciones por elemento" } } },
+    { "id": "seguido", "titulo": "Llamadas a la función del error en el bucle que va de uno en uno", "orden": "rustc -C opt-level=2 seguido.rs && objdump -d --disassemble=de_uno_en_uno seguido | grep -c call", "espera": { "clase": "termina-con", "codigo": 1 } }
+  ],
+  "determinista": true
+}

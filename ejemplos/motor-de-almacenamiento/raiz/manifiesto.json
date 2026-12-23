@@ -1,0 +1,21 @@
+{
+  "id": "motor-de-almacenamiento/raiz",
+  "titulo": "Un árbol que no se sobrescribe",
+  "archivos": [
+    "copia.py"
+  ],
+  "pasos": [
+    {
+      "id": "copia",
+      "titulo": "Copiar el camino y cambiar la raíz",
+      "orden": "python3 copia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "146668"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

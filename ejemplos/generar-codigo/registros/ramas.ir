@@ -1,0 +1,12 @@
+ramas(n, x)
+  %1 = menor_e n, 10
+  si %1, muchas, pocas
+muchas:
+  a = suma_e n, 1
+  b = suma_e n, 2
+  c = suma_e a, b
+  d = mul_e a, b
+  e = suma_e c, d
+  devuelve e
+pocas:
+  devuelve x

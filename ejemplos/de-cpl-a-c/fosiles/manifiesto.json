@@ -1,0 +1,26 @@
+{
+  "id": "de-cpl-a-c/fosiles",
+  "titulo": "Lo que queda en C del C de antes",
+  "archivos": ["fosil.c", "resto.c"],
+  "pasos": [
+    {
+      "id": "con-gcc",
+      "titulo": "La suma de 1975, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra fosil.c -o fosil && ./fosil",
+      "espera": { "clase": "exito", "salida": { "contiene": "2" } }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "La suma de 1975, con Clang",
+      "orden": "clang -std=c23 fosil.c -o fosil && ./fosil",
+      "espera": { "clase": "avisa", "diagnostico": "may be intended as compound assignment" }
+    },
+    {
+      "id": "resto",
+      "titulo": "Un array que no lo es y una comparación antes de tiempo",
+      "orden": "gcc -std=c23 resto.c -o resto && ./resto",
+      "espera": { "clase": "exito", "salida": { "contiene": "fuera 40, dentro 8" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,24 @@
+{"id":"rx-mitad-en-bytecode","huella":"40b6ab34f68948097620f753224473e29c9565d61bf3bbc5b0370e6d533e74d3","huellas":{"manifiesto":"b3af5dcbb42cf6498ed73cdb213cbd60b69b84cb44d76c508761d6aaebf6add6","archivos":[{"nombre":"mitad.py","huella":"78955a1c4d5366a4767428b9001191f1232e10ecacc30b3b5a2efceaf2e6170e"}]},"generado":"2026-12-23T04:47:22.338Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","python3":"Python 3.14.4"},"capas":[
+{"id":"bytecode","profundidad":"intermedia","variante":"CPython 3.14","gramatica":"texto","procedencia":{"clase":"generada","orden":"python3 -m dis mitad.py"},"lineas":[
+{"texto":"      RESUME                   0","origenes":[]},
+{"texto":"      LOAD_CONST               0 (<code object mitad>)","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":13}]},
+{"texto":"      MAKE_FUNCTION","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":13}]},
+{"texto":"      STORE_NAME               0 (mitad)","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":13}]},
+{"texto":"      LOAD_CONST               1 (None)","origenes":[]},
+{"texto":"      RETURN_VALUE","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"Disassembly of <code object mitad>:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":13}]},
+{"texto":"      RESUME                   0","origenes":[]},
+{"texto":"      LOAD_FAST_BORROW         0 (x)","origenes":[{"linea":2,"columna":8,"lineaFinal":2,"columnaFinal":9}]},
+{"texto":"      LOAD_SMALL_INT           6","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"      COMPARE_OP             148 (bool(>))","origenes":[{"linea":2,"columna":8,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"      POP_JUMP_IF_FALSE       10 (to L1)","origenes":[{"linea":2,"columna":8,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"      NOT_TAKEN","origenes":[{"linea":2,"columna":8,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"      LOAD_FAST_BORROW         0 (x)","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"      LOAD_SMALL_INT           2","origenes":[{"linea":3,"columna":20,"lineaFinal":3,"columnaFinal":21}]},
+{"texto":"      BINARY_OP               11 (/)","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":21}]},
+{"texto":"      RETURN_VALUE","origenes":[{"linea":3,"columna":9,"lineaFinal":3,"columnaFinal":21}]},
+{"texto":"L1:   LOAD_SMALL_INT           0","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":13}]},
+{"texto":"      RETURN_VALUE","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":13}]}
+]}
+]}

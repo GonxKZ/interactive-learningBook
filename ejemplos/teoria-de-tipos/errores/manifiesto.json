@@ -1,0 +1,58 @@
+{
+  "id": "teoria-de-tipos/errores",
+  "titulo": "Dos errores que los tipos no ven",
+  "determinista": true,
+  "archivos": [
+    "tres.cpp",
+    "Tres.java"
+  ],
+  "pasos": [
+    {
+      "id": "molde",
+      "titulo": "El molde, sin avisos",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "molde-clang",
+      "titulo": "El molde, sin avisos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tres.cpp -o tres",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "asan-molde",
+      "titulo": "Leer un miembro que no está",
+      "orden": "g++ -std=c++23 -g -fsanitize=address tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "stack-buffer-overflow"
+      }
+    },
+    {
+      "id": "asan-vector",
+      "titulo": "Leer lo que ya no es del vector",
+      "orden": "g++ -std=c++23 -g -fsanitize=address tres.cpp -o tres && ./tres vector",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "El mismo molde en Java",
+      "orden": "javac Tres.java && java -cp . Tres 2>&1 || true",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "java.lang.ClassCastException"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "inicializacion/estrechar",
+  "titulo": "Qué cabe entre unas llaves",
+  "archivos": [
+    "cabe.cpp",
+    "tabla.sh"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Doce valores entre llaves",
+      "orden": "sh tabla.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "char       {300}"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

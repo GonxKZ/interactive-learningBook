@@ -1,0 +1,83 @@
+{
+  "id": "plantillas-de-clase/optional",
+  "huella": "30a3dcac9f0bff492f9dd7f183ba04c57564d1a7addc7ec4a1f62583cb88886a",
+  "huellas": {
+    "manifiesto": "d4b04b1ef9dad291833f21ef0d1578246c0bdeaf8b9b3700958885753327face",
+    "archivos": [
+      {
+        "nombre": "tamanos.cpp",
+        "huella": "f85bb5b3331e48390743f1d0438a6c8122e923f07cde50cb5a6e61148e726851"
+      },
+      {
+        "nombre": "buscar.cpp",
+        "huella": "9eaec3954e53db5c86cd818c180f7e35924c3d280617d467eeb50e02fd5d0dca"
+      },
+      {
+        "nombre": "referencia.cpp",
+        "huella": "de894c835aeca4d9ab8ca4eb5052fc183639005685abdfa4a9f2129ed10e0207"
+      },
+      {
+        "nombre": "nicho.rs",
+        "huella": "25b7641bd03544357126d32d1dae6b72ad49b563540a5293d5d1c4e19eb0c32f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:55:25.637Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bool          1  con optional  2\nint           4  con optional  8\ndouble        8  con optional 16\nstd::string  32  con optional 40\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bool          1  con optional  2\nint           4  con optional  8\ndouble        8  con optional 16\nstd::string  32  con optional 40\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar",
+      "orden": "g++ -std=c++23 -Wall -Wextra buscar.cpp -o buscar && ./buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la primera es 9\n-1\nbad optional access\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra buscar.cpp -o buscar && ./buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la primera es 9\n-1\nbad optional access\n",
+      "errores": ""
+    },
+    {
+      "id": "referencia",
+      "orden": "g++ -std=c++26 -c referencia.cpp 2>&1 | grep -m1 -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/include/c++/15/optional:246:15: error: non-static data member ‘std::_Optional_payload_base<int&>::_Storage<int&, true>::_M_value’ in a union may not have reference type ‘int&’\n  246 |           _Up _M_value;\n      |               ^~~~~~~~\n",
+      "errores": ""
+    },
+    {
+      "id": "nicho",
+      "orden": "rustc --edition 2024 nicho.rs && ./nicho",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bool   1  con Option 1\ni32    4  con Option 8\n&i32   8  con Option 8\n",
+      "errores": ""
+    }
+  ]
+}

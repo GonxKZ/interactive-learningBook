@@ -1,0 +1,29 @@
+{
+  "id": "clases/cuatro-muertes",
+  "huella": "88c14e7883f0f9d2085aba2f1926f96521a7b9b571701df306c9ca292e376fc5",
+  "huellas": {
+    "manifiesto": "5ed3b858df2da8e148dba38dcd038c6b0e3241f06b31ba0e52b3db1decfa0e3a",
+    "archivos": [
+      {
+        "nombre": "muertes.cpp",
+        "huella": "87d1674225adc5c5403a751b2c79bea8751dd0819c92ec2c053784007d6848a5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:19.242Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra muertes.cpp -o muertes && ./muertes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace  global\nnace  primero\nnace  segundo\nnace  pedido\nnace  fijo\nnace  local\nmuere local\nnace  local\nmuere local\nmuere pedido\núltima línea de main\nmuere segundo\nmuere primero\nmuere fijo\nmuere global\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "colas-de-prioridad/aridad",
+  "titulo": "Dos, cuatro, ocho y dieciséis hijos por nodo",
+  "archivos": [
+    "d-ario.hpp",
+    "medir.hpp",
+    "medir.cpp",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Seis tandas de meter y sacar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx512f medir.cpp -o medir && ./medir | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^8388608 16-hijos-de-golpe \\d+\\.\\d$"
+        }
+      },
+      "limites": {
+        "segundos": 1500
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La tanda más corta de cada caso",
+      "orden": "LC_ALL=C awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^2-hijos-sin-saltos +\\d+ +\\d+ +\\d+ +\\d+$"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "`std::priority_queue`, compilada con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -mavx512f -DSOLO_LA_BIBLIOTECA medir.cpp -o medir && ./medir > medidas.txt && LC_ALL=C awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^std::priority_queue +\\d+ +\\d+ +\\d+ +\\d+$"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuántos hijos conviene que tenga cada nodo de un montículo?",
+    "magnitud": "Ciclos por meter y sacar un número",
+    "unidad": "ciclos",
+    "variable": "Los hijos por nodo, la manera de elegir al menor y cuántos números hay",
+    "amenazas": [
+      "El procesador iba en modo de bajo consumo. A más frecuencia, la memoria principal queda más lejos contada en ciclos.",
+      "Había otros programas usando la caché de tercer nivel y la memoria. Las tandas se reparten a lo largo de la medida y en el texto se usa la más corta.",
+      "Se meten todos y después se sacan todos. En una cola de verdad se mezcla, y el tamaño cambia menos.",
+      "Los números son enteros de 4 bytes al azar. Con elementos más grandes caben menos hermanos en una línea, y con datos casi en orden los saltos se adivinan mejor."
+    ]
+  }
+}

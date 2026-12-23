@@ -1,0 +1,11 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/fabricas",
+  "titulo": "Quién decide qué monstruo sale",
+  "archivos": ["monstruos.hpp", "con_clases.cpp", "con_tabla.cpp", "temas.cpp", "clases.py", "comparar.sh"],
+  "pasos": [
+    {"id": "comparar", "titulo": "Con una clase por guarida y con una tabla", "orden": "bash comparar.sh", "espera": {"clase": "exito", "salida": {"contiene": "no hay ninguna guarida"}}, "limites": {"segundos": 600}},
+    {"id": "temas", "titulo": "Un tema es una familia de funciones", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror temas.cpp -o temas && ./temas", "espera": {"clase": "exito", "salida": {"contiene": "escorpión"}}, "limites": {"segundos": 600}},
+    {"id": "clases", "titulo": "En Python, las clases van en la tabla", "orden": "python3 clases.py", "espera": {"clase": "exito", "salida": {"contiene": "Mago con 12"}}, "limites": {"segundos": 600}}
+  ],
+  "determinista": true
+}

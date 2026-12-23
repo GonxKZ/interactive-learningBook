@@ -1,0 +1,22 @@
+{
+  "id": "abi-y-ffi/panico",
+  "titulo": "Un fallo de Rust que llega a C",
+  "archivos": [
+    "media.rs",
+    "programa.c"
+  ],
+  "pasos": [
+    {
+      "id": "para",
+      "titulo": "No sale de Rust",
+      "orden": "rustc --edition 2024 --crate-type=cdylib media.rs\ngcc -std=c23 -Wall -Wextra -O2 programa.c -L. -lmedia -Wl,-rpath,'$ORIGIN' -o programa\n./programa 2>&1 | grep -E \"^(media|attempt|panic|thread caused)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cannot unwind"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

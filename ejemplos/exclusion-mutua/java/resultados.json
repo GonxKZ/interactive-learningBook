@@ -1,0 +1,37 @@
+{
+  "id": "exclusion-mutua/java",
+  "huella": "195240cd0e06cf2c3e0d6d616a35e7bc3ec476e4e01d40d2a6e162c6fcf28b37",
+  "huellas": {
+    "manifiesto": "a5846336d202b9a9b2841c59029f3dd31a8d740a2e6a926b2e1dcdc2ea9b9a7d",
+    "archivos": [
+      {
+        "nombre": "Peterson.java",
+        "huella": "82ef2d8fe8d62f57e66bfb8357470fb43c58fed838872f8d6c2707ac921e468d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:59.157Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.93
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "javac Peterson.java && java Peterson",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "faltan 0\n",
+      "errores": ""
+    }
+  ]
+}

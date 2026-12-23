@@ -1,0 +1,53 @@
+{
+  "id": "crdt/basura",
+  "huella": "3e3e8f07fde05da4b277d31fab6dfd5760bb99dbdb91de0f26bcdd123eaafa75",
+  "huellas": {
+    "manifiesto": "a6e8800493063e053d4454121764ec08649952ac26513056a7d96da9b1a20576",
+    "archivos": [
+      {
+        "nombre": "vector.py",
+        "huella": "d9efe951120e0afe6cc3568e7c54ab3973d058da9c89a522bbc865ae33455c74"
+      },
+      {
+        "nombre": "lapidas.py",
+        "huella": "0df44cdca03732a525d93013c916155544eb9ca97c8199e293302d77f5d5e1eb"
+      },
+      {
+        "nombre": "pesan.py",
+        "huella": "5ab253ea55e925d3af5525d7b263889883ea422833ab4cb848414d1952b65c5a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:07:02.911Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "vector",
+      "orden": "python3 vector.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 60 000 pasos al azar dicen cosas distintas: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "lapidas",
+      "orden": "python3 lapidas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo que guarda una copia tras   1000    5000   10000   reaparecen\ncon lápidas                    989    4988    9948            0\ny se recogen                   105     110     132            0\nuna copia apagada              105    4105    9107            0\ny no se la espera              105      87      93           63\nsin lápidas                    105      98     114            0\nuna copia apagada              105      87      93            0\n\nun mensaje de antes llega cuando ya se ha recogido, y el pan\n  con lápidas: vuelve\n  sin lápidas: no vuelve\n",
+      "errores": ""
+    },
+    {
+      "id": "pesan",
+      "orden": "python3 pesan.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copias                         3        30       300\ncontador                      24       240     2 400\ncontador que resta            48       480     4 800\nla última hora                20        20        20\nvarios valores                32       248     2 408\nmil cosas, con lápidas   232 000   232 000   232 000\ny sin ellas               16 012    16 120    17 200\n",
+      "errores": ""
+    }
+  ]
+}

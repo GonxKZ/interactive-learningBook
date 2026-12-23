@@ -1,0 +1,96 @@
+{
+  "id": "rx-una-operacion-cuatro-procesadores",
+  "titulo": "El mismo cerrojo en cuatro procesadores",
+  "archivo": "cerrojo.c",
+  "capas": [
+    {
+      "id": "x86",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "arm",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -ffreestanding"
+    },
+    {
+      "id": "arm-81",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -ffreestanding -march=armv8.1-a"
+    },
+    {
+      "id": "riscv",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -O2 -ffreestanding"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86",
+      "de": "atomic_exchange_explicit(cerrado, 1, memory_order_acquire)",
+      "contiene": "xchgl",
+      "texto": "Cambia el registro por la variable de una vez. Con la memoria lleva `lock` aunque no se escriba, y eso da más orden del que pide `acquire`."
+    },
+    {
+      "capa": "x86",
+      "de": "atomic_store_explicit(cerrado, 0, memory_order_release)",
+      "contiene": "movl",
+      "texto": "La misma instrucción que para una variable corriente. En x86 dos escrituras se ven siempre en el orden en que se hacen."
+    },
+    {
+      "capa": "arm",
+      "de": "atomic_exchange_explicit(cerrado, 1, memory_order_acquire)",
+      "contiene": "ldaxr",
+      "texto": "Lee, y el núcleo se queda vigilando esa dirección. La `a` es de `acquire`."
+    },
+    {
+      "capa": "arm",
+      "de": "atomic_exchange_explicit(cerrado, 1, memory_order_acquire)",
+      "contiene": "stxr",
+      "texto": "Escribe si nadie ha tocado la dirección. En `w10` deja un 0 si ha podido."
+    },
+    {
+      "capa": "arm",
+      "de": "atomic_exchange_explicit(cerrado, 1, memory_order_acquire)",
+      "contiene": "orr",
+      "texto": "Junta las dos preguntas. Sale 0 si se ha escrito y el cerrojo estaba abierto."
+    },
+    {
+      "capa": "arm",
+      "de": "atomic_store_explicit(cerrado, 0, memory_order_release)",
+      "contiene": "stlr",
+      "texto": "La `l` es de `release`. Todo lo de antes se ve antes que este 0."
+    },
+    {
+      "capa": "arm-81",
+      "de": "atomic_exchange_explicit(cerrado, 1, memory_order_acquire)",
+      "contiene": "swpa",
+      "texto": "Lee y escribe en una sola instrucción, sin nada que repetir. La `a` del final es de `acquire`."
+    },
+    {
+      "capa": "riscv",
+      "de": "atomic_exchange_explicit(cerrado, 1, memory_order_acquire)",
+      "contiene": "amoswap",
+      "texto": "El cambio de una vez. `.w` son 32 bits y `.aq`, `acquire`."
+    },
+    {
+      "capa": "riscv",
+      "de": "atomic_store_explicit(cerrado, 0, memory_order_release)",
+      "contiene": "fence",
+      "texto": "Las lecturas y escrituras de delante, `rw`, antes que las escrituras de detrás, `w`."
+    },
+    {
+      "capa": "riscv",
+      "de": "atomic_store_explicit(cerrado, 0, memory_order_release)",
+      "contiene": "sw\t",
+      "texto": "Una escritura corriente. El orden lo ha puesto la valla."
+    }
+  ]
+}

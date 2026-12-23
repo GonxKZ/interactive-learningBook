@@ -1,0 +1,10 @@
+{
+  "id": "patrones-funcionales/formatos",
+  "titulo": "Escribir un dato sin saber en qué formato",
+  "archivos": ["contar.rs", "formatos.rs", "opticas.rs"],
+  "pasos": [
+    {"id": "formatos", "titulo": "Dos formatos, con árbol y sin él", "orden": "rustc --edition 2024 -D warnings formatos.rs && ./formatos", "espera": {"clase": "exito", "salida": {"contiene": "con árbol: 6"}}, "limites": {"segundos": 300}},
+    {"id": "opticas", "titulo": "Ida y vuelta de 86400 marcas", "orden": "rustc --edition 2024 -D warnings opticas.rs && ./opticas", "espera": {"clase": "exito", "salida": {"contiene": "0 no vuelven"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

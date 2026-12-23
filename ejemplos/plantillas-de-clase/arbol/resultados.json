@@ -1,0 +1,38 @@
+{
+  "id": "plantillas-de-clase/arbol",
+  "huella": "e4427838071153e7addc369172c865159fb1fef416f06b2c83cf1ac4c6bb6757",
+  "huellas": {
+    "manifiesto": "eb20e8cd89d68d785a6963f4eee01f8fd3fb52e6f5b51910ffe94e064ed2f169",
+    "archivos": [
+      {
+        "nombre": "arbol.cpp",
+        "huella": "18d469b75a6a12cd9be15b05af5d3fa17594c6f400a34aa42a22ff108c695fc8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:45:27.632Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "arbol",
+      "orden": "g++ -std=c++23 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(2 * (x + 1))\ncada nodo, 40 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "arbol-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(2 * (x + 1))\ncada nodo, 40 bytes\n",
+      "errores": ""
+    }
+  ]
+}

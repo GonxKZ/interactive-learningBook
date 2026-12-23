@@ -1,0 +1,8 @@
+paciencia(a, b)
+  c = suma_e b, a
+  d = copia c
+  e = suma_e b, 1
+  f = suma_e b, e
+  g = suma_e d, e
+  h = suma_e g, f
+  devuelve h

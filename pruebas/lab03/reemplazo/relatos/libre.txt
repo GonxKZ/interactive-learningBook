@@ -31,9 +31,6 @@ Escribe tus propias peticiones, cambia la política y los marcos, suspende proce
       Bit de modificada: 1
       Llegó en la petición: 1
       Se usó por última vez en la petición: 1
-      memoria/marco-0/bit-de-uso · Bit de uso del marco 0: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
       memoria/marco-0/bit-de-modificada · Bit de modificada del marco 0: 1
         Alguien ha escrito en la página desde que llegó, así que el disco tiene una copia vieja.
         (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
@@ -44,9 +41,6 @@ Escribe tus propias peticiones, cambia la política y los marcos, suspende proce
       Llegó en la petición: 2
       Se usó por última vez en la petición: 2
       copia → disco/a-2: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-1/bit-de-uso · Bit de uso del marco 1: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
       memoria/marco-1/bit-de-modificada · Bit de modificada del marco 1: 0
         Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
         (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
@@ -57,9 +51,6 @@ Escribe tus propias peticiones, cambia la política y los marcos, suspende proce
       Llegó en la petición: 3
       Se usó por última vez en la petición: 3
       copia → disco/b-1: Lo que guarda es copia de lo que tiene el disco para esta página.
-      memoria/marco-2/bit-de-uso · Bit de uso del marco 2: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
       memoria/marco-2/bit-de-modificada · Bit de modificada del marco 2: 0
         Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
         (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
@@ -69,9 +60,6 @@ Escribe tus propias peticiones, cambia la política y los marcos, suspende proce
       Bit de modificada: 1
       Llegó en la petición: 4
       Se usó por última vez en la petición: 4
-      memoria/marco-3/bit-de-uso · Bit de uso del marco 3: 1
-        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
-        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
       memoria/marco-3/bit-de-modificada · Bit de modificada del marco 3: 1
         Alguien ha escrito en la página desde que llegó, así que el disco tiene una copia vieja.
         (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)

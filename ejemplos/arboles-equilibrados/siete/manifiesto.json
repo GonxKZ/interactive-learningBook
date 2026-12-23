@@ -1,0 +1,35 @@
+{
+  "id": "arboles-equilibrados/siete",
+  "titulo": "Siete claves en orden, giro a giro",
+  "archivos": [
+    "nodo.hpp",
+    "arboles.hpp",
+    "siete.cpp",
+    "pisos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pisos",
+      "titulo": "Con cuántas claves en fila aparece cada piso",
+      "orden": "g++ -std=c++23 -Wall -Wextra pisos.cpp -o pisos && ./pisos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rojinegro     1    2    4    6   10   14   22   30   46   62   94  126"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Tres árboles, y el rojinegro con otro orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en total 0 giros, y 3 pisos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

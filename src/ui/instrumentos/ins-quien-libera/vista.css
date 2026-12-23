@@ -1,0 +1,285 @@
+/*
+ * A la izquierda, el programa con los huecos donde van los `free`. A la derecha, una barra por cada trozo: empieza a la
+ * altura del renglón que lo pide y acaba a la del que lo libera.
+ */
+@layer componentes {
+  .libera {
+    max-block-size: var(--alto-de-dibujo);
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+
+  .libera :is(b, code) {
+    font: inherit;
+  }
+
+  .libera-linea > code {
+    padding: 0;
+    background: none;
+  }
+
+  /*
+   * La primera columna no baja de lo que ocupa un renglón, y las barras no crecen con la letra. Así, con la letra al
+   * doble, hay que deslizar muy poco para verlas.
+   */
+  .libera-hoja {
+    --alto-de-fila: 1.5625rem;
+    display: grid;
+    grid-template-columns: minmax(7.25rem, 1fr) repeat(var(--columnas), 52px);
+    grid-template-rows: repeat(var(--filas), minmax(var(--alto-de-fila), auto));
+  }
+
+  .libera-franja,
+  .libera-raya {
+    grid-area: var(--fila) / 1 / auto / -1;
+    pointer-events: none;
+  }
+
+  .libera-franja {
+    background: var(--papel-hundido);
+    box-shadow: inset 0.1875rem 0 0 var(--tinta);
+  }
+
+  .libera-raya {
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .libera-programa {
+    grid-area: 1 / 1 / -1 / 2;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .libera-linea {
+    grid-area: var(--fila) / 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.125rem;
+    margin: 0;
+    padding-inline-start: 0.75rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .libera-linea[data-dentro] {
+    padding-inline-start: 1.75rem;
+  }
+
+  .libera-linea > code {
+    min-block-size: 1.5rem;
+    line-height: 1.5rem;
+  }
+
+  .libera-linea[data-cuando] {
+    color: var(--tinta);
+  }
+
+  /* El que toca, con una punta al margen. */
+  .libera-linea[data-toca] {
+    background: linear-gradient(var(--tinta-secundaria) 0 0) 0 50% / 0.5rem 1px no-repeat;
+  }
+
+  .libera-cierre {
+    font-family: var(--letra-interfaz);
+  }
+
+  .libera .libera-cierre b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Los huecos ———————————————————————————————————————————————————————————— */
+
+  .libera-hueco {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    border-radius: 50%;
+    font-family: var(--letra-interfaz);
+  }
+
+  .libera-hueco[data-vacio] {
+    border-style: dashed;
+  }
+
+  .libera-papelitos {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    padding: 1px 0;
+  }
+
+  .libera-papelitos > *,
+  .libera-camino {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.25rem 0.3125rem;
+    border: var(--trazo) dashed var(--tinta-tenue);
+    border-radius: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font: inherit;
+  }
+
+  /* El papelito mide lo que un renglón. Lo que se toca es más alto, para que quepa el dedo. */
+  .libera-linea button {
+    isolation: isolate;
+    position: relative;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .libera-linea button::before {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 0.75rem) 1px;
+    z-index: -1;
+    border: var(--trazo) dashed var(--tinta-tenue);
+  }
+
+  .libera-papelitos > code {
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .libera-papelitos > [aria-pressed='true']::before {
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+    box-shadow: 0 1px 2px var(--sombra-leve);
+  }
+
+  .libera-papelitos > :is(code, [aria-pressed='true']) {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .libera-linea > .libera-camino {
+    margin: 1px 0.25rem 1px auto;
+    font-family: var(--letra-interfaz);
+  }
+
+  .libera-camino[aria-pressed='true'] {
+    color: var(--tinta);
+  }
+
+  .libera-camino[aria-pressed='true']::before {
+    border-style: solid;
+    border-color: var(--tinta);
+  }
+
+  /* — Los trozos ———————————————————————————————————————————————————————————— */
+
+  /* La barra va por el medio de la primera mitad de su columna; a su derecha, los nombres. Se acierta a los lados. */
+  .libera-trozo,
+  .libera-colgando {
+    grid-area: var(--fila) / calc(var(--columna) + 1) / span var(--largo);
+    justify-self: start;
+    position: relative;
+    inline-size: 24px;
+  }
+
+  .libera-trozo::before,
+  .libera-colgando::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+  }
+
+  .libera-colgando {
+    pointer-events: none;
+  }
+
+  .libera-trozo::before {
+    border: var(--trazo) solid var(--tinta);
+    border-block-end: 0;
+    background: var(--tinta-secundaria);
+  }
+
+  /* Se cierra donde lo liberan. */
+  .libera-trozo[data-liberado]::before {
+    border-block-end: var(--trazo) solid var(--tinta);
+    border-radius: 0 0 0.3125rem 0.3125rem;
+    background: var(--papel-elevado);
+  }
+
+  /* Nadie lo ha cerrado, y el programa se acaba. */
+  .libera-trozo[data-perdido]::before {
+    background: repeating-linear-gradient(0deg, var(--tinta) 0 3px, var(--papel-elevado) 3px 5px);
+  }
+
+  .libera-colgando::before {
+    inset-inline: calc(50% - 1px) auto;
+    border-inline-start: 2px dotted var(--tinta-secundaria);
+  }
+
+  .libera-prestado {
+    grid-area: var(--fila) / calc(var(--columna) + 1);
+    align-self: center;
+    justify-self: start;
+    position: relative;
+    margin-inline-start: 4px;
+    box-sizing: border-box;
+    inline-size: 16px;
+    block-size: 8px;
+    border: 2px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    pointer-events: none;
+  }
+
+  .libera-variable {
+    grid-area: var(--fila) / calc(var(--columna) + 1);
+    justify-self: end;
+    display: grid;
+    place-items: center;
+    inline-size: 27px;
+  }
+
+  .libera-variable > span {
+    inline-size: min(1.125rem, 23px);
+    background: var(--papel-elevado);
+    box-shadow: 0 0 0 1px var(--linea-firme);
+    text-align: center;
+  }
+
+  .libera-variable[data-colgando] {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .libera-tropiezo {
+    grid-area: var(--fila) / calc(var(--columna) + 1);
+    place-self: center start;
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin-inline-start: 3px;
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    pointer-events: none;
+  }
+
+  .libera-aspa {
+    inline-size: 14px;
+    block-size: 14px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  @container vista (min-width: 28rem) {
+    .libera-hoja {
+      grid-template-columns: minmax(7.25rem, 1fr) repeat(var(--columnas), 64px);
+    }
+  }
+}

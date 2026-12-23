@@ -1,0 +1,42 @@
+{
+  "id": "tensor-cores/unos",
+  "huella": "2c4dd88d35baf595bc5b86aa391d3f9fef57f5e9ba4f2f053a076e59b8b0655b",
+  "huellas": {
+    "manifiesto": "8c398459836618b84d8c50f00421b2ee8e5309a94cd1eefa1d1ee403d6e0f42b",
+    "archivos": [
+      {
+        "nombre": "unos.cu",
+        "huella": "ee7b883db134cd87f3e5f8dd87311e4e949b908ce200c27886495ff641c01074"
+      },
+      {
+        "nombre": "dos-mitades.cu",
+        "huella": "4a5c4834d09909c9c2fb7640b4c5e1d4072bf6f13ec3b78a72e6ec8317e72127"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:04:22.441Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "unos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 unos.cu -o unos && ./unos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      unos        en FP16        en FP32\n      8192           8192           8192\n     16384          16384          16384\n     32768          16384          32768\n     65536          16384          65536\n    131072          16384         131072\n    262144          16384         262144\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-mitades",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 dos-mitades.cu -o dos-mitades && ./dos-mitades",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dieciseis unos         1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1   16384 + 16 = 16384\ndoses alternos         2 0 2 0 2 0 2 0 2 0 2 0 2 0 2 0   16384 + 16 = 16384\ndoses al principio     2 2 2 2 2 2 2 2 0 0 0 0 0 0 0 0   16384 + 16 = 16400\ndoses al final         0 0 0 0 0 0 0 0 2 2 2 2 2 2 2 2   16384 + 16 = 16400\nocho unos              1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0   16384 +  8 = 16384\nocho unos              1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0   16400 +  8 = 16416\n",
+      "errores": ""
+    }
+  ]
+}

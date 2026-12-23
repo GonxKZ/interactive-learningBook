@@ -1,0 +1,66 @@
+{
+  "id": "declaradores/preguntar",
+  "titulo": "Hacer que el compilador diga un tipo",
+  "determinista": true,
+  "archivos": [
+    "tabla.cpp",
+    "crear.cpp",
+    "x.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Qué es tabla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tabla.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Dime<int (* [4])(double)>"
+      }
+    },
+    {
+      "id": "tabla-clang",
+      "titulo": "Qué es tabla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tabla.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Dime<int (*[4])(double)>"
+      }
+    },
+    {
+      "id": "crear",
+      "titulo": "Qué es crear, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c crear.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Dime<const int* (*(int))(double)>"
+      }
+    },
+    {
+      "id": "crear-clang",
+      "titulo": "Qué es crear, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c crear.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Dime<const int *(*(int))(double)>"
+      }
+    },
+    {
+      "id": "x",
+      "titulo": "Qué es x, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c x.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incomplete type"
+      }
+    },
+    {
+      "id": "x-clang",
+      "titulo": "Qué es x, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c x.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "undefined template"
+      }
+    }
+  ]
+}

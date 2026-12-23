@@ -1,0 +1,37 @@
+{
+  "id": "tablas-hash/cuantas-mira",
+  "huella": "96a0bbbd770e8163976e7463f78582254528ee4efc4fa7cbb6681e65719281c0",
+  "huellas": {
+    "manifiesto": "1a50f4d65de713f62d82a5dfe8fc0f847bf80cc12ed5e1a8905c06c3b770716f",
+    "archivos": [
+      {
+        "nombre": "mirar.cpp",
+        "huella": "1d2d69c3a7634e46be02cca8cc8da2604f5b9307bdd5ec79536d6dac88e0e2ab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:10:14.262Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 mirar.cpp -o mirar && ./mirar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   1000 claves en    1109 casillas:     1.47 comparadas por búsqueda\n  20000 claves en   20753 casillas:     1.49 comparadas por búsqueda\n1000000 claves en 1447153 casillas:     1.35 comparadas por búsqueda\n",
+      "errores": ""
+    },
+    {
+      "id": "elegidas",
+      "orden": "./mirar elegidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  20000 claves en   20753 casillas: 10000.50 comparadas por búsqueda\n",
+      "errores": ""
+    }
+  ]
+}

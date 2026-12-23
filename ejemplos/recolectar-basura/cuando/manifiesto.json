@@ -1,0 +1,21 @@
+{
+  "id": "recolectar-basura/cuando",
+  "titulo": "Cuándo recoger",
+  "archivos": [
+    "cuando.py"
+  ],
+  "pasos": [
+    {
+      "id": "cuando",
+      "titulo": "Cuatro maneras de decidirlo",
+      "orden": "python3 cuando.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al doble"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

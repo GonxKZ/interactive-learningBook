@@ -1,0 +1,46 @@
+{
+  "id": "errores-y-excepciones/codigos",
+  "huella": "e8922b1ddb608d926bcacde7b24325201c76f7009e58b9044307e16cf6d8eaab",
+  "huellas": {
+    "manifiesto": "155254a1f49f749d65997c9ffd91d365494b8163160e0f09cc8b6372d6f04556",
+    "archivos": [
+      {
+        "nombre": "olvido.cpp",
+        "huella": "9b88b4a3006fa746cab2533e7a92d158ebb2edca387aaa46bde31584af5ac0ac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:27:43.140Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra olvido.cpp -o olvido && ./olvido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escuchando en el puerto 0\n",
+      "errores": ""
+    },
+    {
+      "id": "marca",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DCON_MARCA -c olvido.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "olvido.cpp: In function ‘int main()’:\nolvido.cpp:22:16: warning: ignoring returned value of type ‘Fallo’, declared with attribute ‘nodiscard’ [-Wunused-result]\nolvido.cpp:11:7: note: in call to ‘Fallo leer_puerto(const char*, int&)’, declared here\nolvido.cpp:6:26: note: ‘Fallo’ declared here\n"
+    },
+    {
+      "id": "marca-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -DCON_MARCA -c olvido.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "olvido.cpp:22:5: warning: ignoring return value of type 'Fallo' declared with 'nodiscard' attribute [-Wunused-value]\n"
+    }
+  ]
+}

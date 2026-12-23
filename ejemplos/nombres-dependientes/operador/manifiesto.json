@@ -1,0 +1,54 @@
+{
+  "id": "nombres-dependientes/operador",
+  "titulo": "Un operador que `std` no ve",
+  "determinista": true,
+  "archivos": [
+    "pareja.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "propio",
+      "titulo": "Con un tipo propio, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPROPIO pareja.cpp -o pareja && ./pareja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(1, 7)\n(1, 7)\n(2, 9)"
+        }
+      }
+    },
+    {
+      "id": "propio-clang",
+      "titulo": "Con un tipo propio, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPROPIO pareja.cpp -o pareja && ./pareja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(1, 7)\n(1, 7)\n(2, 9)"
+        }
+      }
+    },
+    {
+      "id": "par",
+      "titulo": "Con un `std::pair`, y GCC",
+      "orden": "g++ -std=c++23 -c pareja.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no match for ‘operator<<’"
+        }
+      }
+    },
+    {
+      "id": "par-clang",
+      "titulo": "Con un `std::pair`, y Clang",
+      "orden": "clang++ -std=c++23 -c pareja.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "invalid operands to binary expression"
+        }
+      }
+    }
+  ]
+}

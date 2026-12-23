@@ -1,0 +1,38 @@
+{
+  "id": "iteradores-y-rangos/guardar",
+  "huella": "292f9ed5553fd30208c9f52398ef29edd078bcec10db48b5897ca6402e0d63d9",
+  "huellas": {
+    "manifiesto": "14cede3fedfc20b4f9a576c9b1a391509d2ebf25bcc4baa207142a6b1867d64c",
+    "archivos": [
+      {
+        "nombre": "guardar.cpp",
+        "huella": "247f64c5cf1eb54e52771a7dd9f406e15af9751e7b8355ac42935303077f8a60"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:03:21.987Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "guardar",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 4, 9, 16, 25] {1, 2, 4} {\"dos\": 2, \"tres\": 3, \"uno\": 1}\n",
+      "errores": ""
+    },
+    {
+      "id": "guardar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 4, 9, 16, 25] {1, 2, 4} {\"dos\": 2, \"tres\": 3, \"uno\": 1}\n",
+      "errores": ""
+    }
+  ]
+}

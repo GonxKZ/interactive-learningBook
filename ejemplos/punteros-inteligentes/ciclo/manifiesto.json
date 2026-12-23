@@ -1,0 +1,44 @@
+{
+  "id": "punteros-inteligentes/ciclo",
+  "titulo": "Dos nodos que se apuntan",
+  "archivos": [
+    "ciclo.cpp",
+    "debil.cpp",
+    "ciclo.py"
+  ],
+  "pasos": [
+    {
+      "id": "fuertes",
+      "titulo": "Con shared_ptr en los dos sentidos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address ciclo.cpp -o ciclo && ./ciclo 2> aviso.txt || { grep -vE '^ +#|^$|==ABORTING' aviso.txt >&2; exit 1; }",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "80 byte(s) leaked in 2 allocation(s)"
+      }
+    },
+    {
+      "id": "debil",
+      "titulo": "Con weak_ptr",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address debil.cpp -o debil && ./debil",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muere a"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 ciclo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muere b"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,60 @@
+{
+  "id": "unsafe-rust/sin-escribir",
+  "titulo": "Memoria pedida en la que nadie ha escrito",
+  "archivos": [
+    "nada.rs",
+    "asigna.rs"
+  ],
+  "pasos": [
+    {
+      "id": "depurando",
+      "titulo": "Sin optimizar",
+      "orden": "rustc --edition 2024 -Ainvalid_value nada.rs -o n && ./n",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Optimizado",
+      "orden": "rustc --edition 2024 -O -Ainvalid_value nada.rs -o n && ./n",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGILL"
+      }
+    },
+    {
+      "id": "miri",
+      "titulo": "Con Miri",
+      "orden": "miri -Ainvalid_value nada.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "uninitialized"
+      }
+    },
+    {
+      "id": "asigna",
+      "titulo": "Asignar encima de un String que no existe",
+      "orden": "rustc --edition 2024 -O asigna.rs -o a && ./a",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGILL"
+      }
+    },
+    {
+      "id": "asigna-miri",
+      "titulo": "Lo mismo, con Miri",
+      "orden": "miri asigna.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "memory is uninitialized"
+      }
+    }
+  ],
+  "determinista": true
+}

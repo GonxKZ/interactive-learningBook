@@ -383,7 +383,7 @@ const c04 = planificar({
     {
       id: 'tapar-la-espera-con-warps',
       compromiso:
-        'Por qué, con una cadena de cargas por warp, pasar de 4 a 32 warps por SM multiplica por ocho el trabajo hecho mientras cada carga sigue tardando lo mismo, y dónde se satura.',
+        'Por qué, con una cadena de cargas por warp, pasar de 1 a 16 warps por SM multiplica casi por catorce el trabajo hecho mientras cada carga tarda poco más que antes, y por qué de 32 en adelante ya no se gana.',
     },
     {
       id: 'divergencia',
@@ -422,7 +422,6 @@ const c04 = planificar({
   hitos: ['ms-2008-cuda-simt-fermi-volkov'],
   laboratorios: ['lab12'],
   laminas: ['lam-sm-de-ada', 'lam-cosas-que-se-llaman-nucleo-o-hilo'],
-  rayosx: ['rx-divergencia-en-sass'],
   terminos: [
     'sm',
     'warp',
@@ -450,7 +449,7 @@ const c05 = planificar({
   id: 'registros-de-gpu',
   titulo: 'Registros y memorias pequeñas',
   pregunta:
-    '¿Por qué mi kernel va ocho veces más lento cuando le dejo usar menos registros para que quepan más hilos?',
+    '¿Por qué mi kernel va doce veces más lento cuando le dejo usar menos registros para que quepan más hilos?',
   promesa:
     'Sabrás cuántos registros usa tu kernel y qué pasa si se le acaban, dónde vive de verdad cada variable que declaras y cuándo te ayudan la memoria de constantes, la ruta de solo lectura y las texturas.',
   bloques: ['Q'],
@@ -478,7 +477,7 @@ const c05 = planificar({
     {
       id: 'derrames-en-la-gpu',
       compromiso:
-        'Qué ocurre cuando no hay registros suficientes: el compilador escribe y lee valores en la memoria local, y en el ejemplo medido el kernel tarda ocho veces más con el triple de ocupación.',
+        'Qué ocurre cuando no hay registros suficientes: el compilador escribe y lee valores en la memoria local, y en el ejemplo medido el kernel tarda doce veces más con el doble de ocupación.',
     },
     {
       id: 'memoria-local',
@@ -493,7 +492,7 @@ const c05 = planificar({
     {
       id: 'memoria-de-constantes',
       compromiso:
-        'Cómo funciona la memoria de constantes: 64 KB de solo lectura con caché que reparte un valor a todo el warp en una lectura y atiende de una en una las direcciones distintas (6,3 veces más lento con 32 direcciones, medido).',
+        'Cómo funciona la memoria de constantes: 64 KB de solo lectura con caché que reparte un valor a todo el warp en una lectura y atiende de una en una las direcciones distintas (25 veces más lento con 32 direcciones, medido).',
     },
     {
       id: 'parametros-en-el-banco-de-constantes',
@@ -526,7 +525,6 @@ const c05 = planificar({
   ],
   laminas: ['lam-donde-vive-cada-variable', 'lam-memorias-pequenas-del-sm'],
   instrumentos: ['ins-registros-y-ocupacion'],
-  rayosx: ['rx-derrame-en-sass'],
   terminos: [
     'presion-de-registros',
     'ocupacion',
@@ -579,7 +577,7 @@ const c06 = planificar({
     {
       id: 'conflictos-de-bancos',
       compromiso:
-        'Qué es un conflicto de bancos, cómo se calcula cuántas pasadas causa un paso dado y cuánto cuesta en esta GPU (de ×2 con 4 carriles por banco a ×11 con 32).',
+        'Qué es un conflicto de bancos, cómo se calcula cuántas pasadas causa un paso dado y cuánto cuesta en esta GPU, donde los ciclos salen iguales que las pasadas, también con cargas de 8 y de 16 bytes, que van por grupos de carriles.',
     },
     {
       id: 'relleno-y-xor',
@@ -589,7 +587,7 @@ const c06 = planificar({
     {
       id: 'trasponer-una-matriz',
       compromiso:
-        'Cómo se traspone una matriz por teselas en memoria compartida para que la lectura y la escritura en global sean seguidas, y por qué aquí el relleno solo gana un 3,6 %.',
+        'Cómo se traspone una matriz por teselas en memoria compartida para que la lectura y la escritura en global sean seguidas, y por qué el relleno no gana nada cuando manda la memoria global y baja el tiempo a menos de la mitad cuando los datos están en la L2.',
     },
     {
       id: 'copia-asincrona',
@@ -611,7 +609,6 @@ const c06 = planificar({
   dialogaCon: ['cache', 'bloques-y-teselas', 'memoria-global-de-gpu', 'multiplicar-matrices', 'reduccion'],
   laboratorios: ['lab12'],
   laminas: ['lam-treinta-y-dos-bancos'],
-  rayosx: ['rx-copia-asincrona'],
   terminos: [
     'memoria-compartida-de-bloque',
     'barrera-de-bloque',
@@ -639,9 +636,9 @@ const c07 = planificar({
   id: 'memoria-global-de-gpu',
   titulo: 'Memoria global',
   pregunta:
-    'Mi kernel solo lee y escribe vectores. ¿Por qué tarda cuatro veces más si cada hilo lee un elemento de cada ocho?',
+    'Mi kernel solo lee y escribe vectores. ¿Por qué tarda casi cinco veces más si cada hilo lee un elemento de cada ocho?',
   promesa:
-    'Sabrás qué pide de verdad un warp a la memoria cuando cada hilo pide 4 bytes, cómo colocar los datos para no traer bytes que nadie usa y cuándo te los sirve la L2, unas cuatro veces más rápida que la DRAM.',
+    'Sabrás qué pide de verdad un warp a la memoria cuando cada hilo pide 4 bytes, cómo colocar los datos para no traer bytes que nadie usa y cuándo te los sirve la L2, unas cinco veces más rápida que la DRAM.',
   bloques: ['Q', 'F'],
   temas: [
     {
@@ -662,27 +659,27 @@ const c07 = planificar({
     {
       id: 'el-paso-entre-hilos',
       compromiso:
-        'Cuánto cae el caudal útil cuando los hilos leen con paso 2, 4, 8 o más (de 226 a 54 GB/s en esta GPU) y por qué deja de empeorar a partir de 8.',
+        'Cuánto cae el caudal útil cuando los hilos leen con paso 2, 4, 8 o más (de 260 a 54 GB/s en esta GPU) y por qué deja de empeorar a partir de 8.',
     },
     {
       id: 'alineacion-en-ada',
       compromiso:
-        'Por qué empezar a leer en una dirección desalineada costaba un factor de ocho en las primeras GPU y en Ada no se nota.',
+        'Por qué empezar a leer en una dirección desalineada costaba un factor de ocho en las primeras GPU, por qué en Ada no se nota si los warps van seguidos y cuánto cuesta si cada uno lee en un sitio.',
     },
     {
       id: 'aos-y-soa-en-la-gpu',
       compromiso:
-        'Por qué leer un solo campo de partículas guardadas como estructuras es 4,3 veces más lento que guardarlo en su propio vector, contado sector a sector.',
+        'Por qué leer un solo campo de partículas guardadas como estructuras es entre cuatro y cinco veces más lento que guardarlo en su propio vector, contado sector a sector.',
     },
     {
       id: 'cargas-anchas',
       compromiso:
-        'Qué cambia al leer con `float4` (una sola instrucción `LDG.E.128` para 16 bytes) y por qué en una copia no se gana nada.',
+        'Qué cambia al leer con `float4` (una sola instrucción `LDG.E.128` para 16 bytes) y por qué solo se gana si los datos están en la L1.',
     },
     {
       id: 'la-l2-de-la-gpu',
       compromiso:
-        'Qué es la L2 de la GPU (32 MiB compartidos por los 36 SM) y por qué el caudal cae de 1 TB/s a 247 GB/s justo cuando el conjunto de trabajo pasa de 32 MiB.',
+        'Qué es la L2 de la GPU (32 MiB compartidos por los 36 SM) y por qué el caudal cae de más de 1 TB/s a 250 GB/s justo cuando el conjunto de trabajo pasa de 32 MiB.',
     },
     {
       id: 'reservar-l2',
@@ -712,7 +709,6 @@ const c07 = planificar({
   laboratorios: ['lab12'],
   laminas: ['lam-de-la-direccion-al-sector', 'lam-aos-frente-a-soa-en-la-gpu'],
   instrumentos: ['ins-escalon-de-la-l2'],
-  rayosx: ['rx-anchura-de-una-carga'],
   terminos: ['memoria-global', 'sector-de-cache', 'acceso-agrupado', 'persistencia-en-l2'],
   fuentes: [
     '17-2026-nvidia-cuda-programming-guide-13-5',
@@ -730,7 +726,7 @@ const c08 = planificar({
   id: 'cruzar-el-bus',
   titulo: 'Cruzar el bus',
   pregunta:
-    'La GPU lee su memoria a 220 GB/s, pero ¿a qué velocidad le llegan los datos que tengo en la CPU, y por qué `cudaMemcpyAsync` me deja el programa parado?',
+    'La GPU lee su memoria a 250 GB/s, pero ¿a qué velocidad le llegan los datos que tengo en la CPU, y por qué `cudaMemcpyAsync` me deja el programa parado?',
   promesa:
     'Sabrás cuánto cuesta mover datos entre la CPU y la GPU de este portátil, qué cambia al fijar la memoria, cuándo un kernel puede leer directamente la memoria de la CPU y cómo distingue el runtime de quién es cada puntero.',
   bloques: ['Q', 'F'],
@@ -738,12 +734,12 @@ const c08 = planificar({
     {
       id: 'dos-memorias-y-un-bus',
       compromiso:
-        'Por qué en una GPU discreta los datos viven en dos memorias unidas por PCIe, y qué da el enlace PCIe de este portátil (Gen4 x8, unos 13 GB/s medidos, Gen1 en reposo).',
+        'Por qué en una GPU discreta los datos viven en dos memorias unidas por PCIe, y qué da el enlace PCIe de este portátil (Gen4 x8, unos 13 GB/s medidos, y una generación más baja en reposo).',
     },
     {
       id: 'el-coste-fijo-de-una-copia',
       compromiso:
-        'Por qué copiar 4 bytes cuesta lo mismo que copiar 4 KiB (de 4 a 6 µs aquí), cómo crece el caudal con el tamaño y por qué conviene juntar las copias pequeñas.',
+        'Por qué copiar 4 bytes cuesta lo mismo que copiar 4 KiB (unos 10 µs aquí), cómo crece el caudal con el tamaño y por qué conviene juntar las copias pequeñas.',
     },
     {
       id: 'memoria-paginable',
@@ -753,17 +749,17 @@ const c08 = planificar({
     {
       id: 'memoria-fijada',
       compromiso:
-        'Cómo se fija memoria (`cudaMallocHost`, `cudaHostAlloc`, `cudaHostRegister`), qué cuesta (0,4 s por 256 MiB aquí) y por qué no conviene fijarlo todo.',
+        'Cómo se fija memoria (`cudaMallocHost`, `cudaHostAlloc`, `cudaHostRegister`), qué cuesta (unos 0,1 s por 256 MiB que ya estén en uso) y por qué no conviene fijarlo todo.',
     },
     {
       id: 'fijada-frente-a-paginable',
       compromiso:
-        'Cuánto gana una copia desde memoria fijada según el tamaño (un 38 % con 1 MiB, un 3 % con 256 MiB en esta máquina) y por qué su verdadera ventaja es otra.',
+        'Cuánto gana una copia desde memoria fijada según el tamaño y lo ocupada que esté la CPU, y por qué su verdadera ventaja es otra.',
     },
     {
       id: 'async-que-no-es-async',
       compromiso:
-        'Por qué `cudaMemcpyAsync` desde memoria paginable deja el programa esperando 21 ms detrás de un kernel y desde memoria fijada vuelve en 11 µs, y qué dice la documentación de ese nombre.',
+        'Por qué `cudaMemcpyAsync` desde memoria paginable deja el programa esperando 29 ms detrás de un kernel y desde memoria fijada vuelve en 24 µs, y qué dice la documentación de ese nombre.',
     },
     {
       id: 'motores-de-copia',
@@ -788,12 +784,12 @@ const c08 = planificar({
     {
       id: 'el-tiempo-total-de-ir-y-volver',
       compromiso:
-        'Cómo se calcula el tiempo de llevar datos, calcular y traerlos (latencia más bytes entre caudal en cada sentido) y por qué en el seno de `latencia-o-caudal` las copias se comieron la ventaja de la GPU.',
+        'Cómo se calcula el tiempo de llevar datos, calcular y traerlos (latencia más bytes entre caudal en cada sentido) y por qué en el seno de `latencia-o-caudal` la GPU solo está calculando un 6 % del tiempo.',
     },
     {
       id: 'dejar-los-datos-en-la-gpu',
       compromiso:
-        'Por qué conviene encadenar kernels sobre datos que ya están en la GPU y cuánto se ahorra en el ejemplo del seno si los datos nacen allí.',
+        'Por qué conviene encadenar kernels sobre datos que ya están en la GPU y cuánto se ahorra con diez kernels seguidos si los datos no salen de allí.',
     },
   ],
   prerrequisitos: ['memoria-global-de-gpu', 'memoria-virtual', 'mover-datos'],
@@ -804,10 +800,9 @@ const c08 = planificar({
     'streams-y-grafos',
     'varias-gpu',
   ],
-  laboratorios: ['lab12'],
+  laboratorios: [],
   laminas: ['lam-camino-de-una-copia', 'lam-un-solo-espacio-de-direcciones'],
   instrumentos: ['ins-tiempo-de-una-copia'],
-  rayosx: ['rx-copia-en-nsys'],
   terminos: [
     'memoria-paginable',
     'memoria-fijada',
@@ -832,7 +827,7 @@ const c09 = planificar({
   id: 'memoria-unificada',
   titulo: 'Memoria unificada',
   pregunta:
-    'Si uso `cudaMallocManaged` y no copio nada, ¿por qué el primer kernel tarda veinte veces más que el segundo?',
+    'Si uso `cudaMallocManaged` y no copio nada, ¿por qué el primer kernel tarda decenas de veces más que el segundo?',
   promesa:
     'Sabrás qué hace de verdad la memoria unificada (mover páginas cuando alguien las toca), cuánto cuesta cada movimiento en esta máquina, cómo evitarlo con prefetch y consejos, y qué cambia con HMM y con Grace Hopper.',
   bloques: ['Q', 'E'],
@@ -850,27 +845,27 @@ const c09 = planificar({
     {
       id: 'fallos-de-pagina-en-la-gpu',
       compromiso:
-        'Qué ocurre desde Pascal cuando un hilo toca una página que no está en la GPU: fallo, migración y reintento, y por qué así el primer kernel tarda 51,7 ms frente a 2,5.',
+        'Qué ocurre desde Pascal cuando un hilo toca una página que no está en la GPU: fallo, migración y reintento, y por qué así el primer kernel tarda decenas de veces más que el segundo.',
     },
     {
       id: 'paginas-que-van-y-vuelven',
       compromiso:
-        'Por qué cuando la CPU vuelve a tocar los datos las páginas regresan, y cómo se ve ese ir y venir en la traza de Nsight Systems.',
+        'Por qué cuando la CPU vuelve a tocar los datos las páginas regresan, cómo se adelanta el controlador (64 KiB, y después cada vez el doble) y qué cuesta tocar unas pocas.',
     },
     {
       id: 'prefetch-y-consejos',
       compromiso:
-        'Cómo `cudaMemPrefetchAsync` convierte las migraciones en una copia de las de siempre (20,7 ms aquí, lo mismo que copiar a mano) y qué indican a la GPU las distintas opciones de `cudaMemAdvise`.',
+        'Cómo `cudaMemPrefetchAsync` convierte las migraciones en una copia de las de siempre, con viajes de 2 MiB, y qué hace cada consejo de `cudaMemAdvise` cuando la CPU y la GPU leen por turnos.',
     },
     {
       id: 'mas-memoria-de-la-que-hay',
       compromiso:
-        'Qué pasa al pedir más memoria gestionada que la que tiene la GPU: 9 GiB con 8 GB funcionan, pero recorrerlos tarda 4,5 s.',
+        'Qué pasa al pedir más memoria gestionada que la que queda en la GPU: funciona, y varias pasadas al mismo vector echan y traen páginas sin parar.',
     },
     {
       id: 'hmm',
       compromiso:
-        'Qué es HMM: un kernel lee memoria de `malloc` sin que CUDA la haya asignado, con un primer recorrido que aquí cuesta 247 ms, y cómo se sabe si una máquina lo tiene.',
+        'Qué es HMM: un kernel lee memoria de `malloc` sin que CUDA la haya asignado, como un árbol hecho con `new`, con un primer recorrido más caro que con memoria gestionada, y cómo se sabe si una máquina lo tiene.',
     },
     {
       id: 'cuatro-clases-de-memoria-unificada',
@@ -905,7 +900,6 @@ const c09 = planificar({
   mitos: [21],
   laminas: ['lam-vida-de-una-pagina-gestionada', 'lam-cuatro-clases-de-memoria-unificada'],
   instrumentos: ['ins-coste-de-no-copiar'],
-  rayosx: ['rx-migraciones-en-nsys'],
   terminos: [
     'memoria-gestionada',
     'migracion-de-paginas-a-la-gpu',
@@ -2135,7 +2129,7 @@ const c21 = planificar({
     {
       id: 'cufft-frente-a-fftw',
       compromiso:
-        'Cómo se compara una FFT de 2²⁴ puntos en cuFFT y en FFTW con 1 y 16 hilos, con y sin copias, y por qué la ventaja baja de 13 veces a 2 cuando los datos salen de la CPU.',
+        'Cuánto tarda en cuFFT una FFT de 2²⁴ puntos, cuánto más con las copias, y a qué velocidad tendría que ir una CPU con FFTW para empatar con el bus.',
     },
     {
       id: 'numeros-aleatorios-en-paralelo',

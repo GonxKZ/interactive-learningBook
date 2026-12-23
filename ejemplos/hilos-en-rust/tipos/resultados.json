@@ -1,0 +1,29 @@
+{
+  "id": "hilos-en-rust/tipos",
+  "huella": "c8f4c13d281844eb1eda05b48fca6ccc739aff15281ed1abdcd7fc63b9e85b4a",
+  "huellas": {
+    "manifiesto": "1568b8b9a1b18df333a04b6a485c53e6c46f6382496c3a75957d899dfd3b28ae",
+    "archivos": [
+      {
+        "nombre": "tipos.rs",
+        "huella": "33146a2bf0388b6cfbad82a1cd2810048310f1bee9096f9fd83465a6323dda50"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:39:02.469Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "tipos",
+      "orden": "rustc --edition 2024 tipos.rs && ./tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         Send Sync\ni32                      sí   sí\nString                   sí   sí\nCell<i32>                sí   no\n&Cell<i32>               no   no\n&mut Cell<i32>           sí   no\nRefCell<i32>             sí   no\nRc<i32>                  no   no\nArc<i32>                 sí   sí\nArc<Cell<i32>>           no   no\nMutex<Cell<i32>>         sí   sí\nMutex<Rc<i32>>           no   no\nRwLock<Cell<i32>>        sí   no\nMutexGuard<'static, i32> no   sí\n*const i32               no   no\n",
+      "errores": ""
+    }
+  ]
+}

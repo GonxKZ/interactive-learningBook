@@ -1,0 +1,45 @@
+{
+  "id": "objetos/donde",
+  "huella": "adec6d713ee5c31ad420409f1caca218904531a8f732b771e3fcff734c9e6714",
+  "huellas": {
+    "manifiesto": "01e335e29c01aade243e14bb9b860bdfa009c94efc01033ffb2f84039fdc9e84",
+    "archivos": [
+      {
+        "nombre": "tiene.hpp",
+        "huella": "a64e925d67606292913b871ccaef7e0b70d1e870ed63ea6b6b8b90e4edd2c935"
+      },
+      {
+        "nombre": "sin.cpp",
+        "huella": "9416f50771f6dd1d2f7cda30b0e78f5a72adbf743b97bad2e5a4d675940ad978"
+      },
+      {
+        "nombre": "con.cpp",
+        "huella": "7a0acf134a2325e8b4cbcdc4a216eaddcbc6270ab35b5a9298cead8b9f615f3c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:14.516Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "clang++ -std=c++23 -fsyntax-only sin.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from sin.cpp:1:\n./tiene.hpp:8:14: error: invalid operands to binary expression ('const billete' and 'const billete')\n    8 |     if (otro == uno) return true;\n      |         ~~~~ ^  ~~~\nsin.cpp:5:56: note: in instantiation of function template specialization 'tiene<billete>' requested here\n    5 | bool prueba(const std::vector<billete> &caja) { return tiene(caja, billete{20}); }\n      |                                                        ^\n1 error generated.\n"
+    },
+    {
+      "id": "con",
+      "orden": "clang++ -std=c++23 -fsyntax-only con.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con.cpp:5:56: error: no matching function for call to 'esta'\n    5 | bool prueba(const std::vector<billete> &caja) { return esta(caja, billete{20}); }\n      |                                                        ^~~~\n./tiene.hpp:21:6: note: candidate template ignored: constraints not satisfied [with T = billete]\n   21 | bool esta(const std::vector<T> &todos, const T &uno) {\n      |      ^\n./tiene.hpp:20:12: note: because 'billete' does not satisfy 'Comparable'\n   20 |   requires Comparable<T>\n      |            ^\n./tiene.hpp:16:7: note: because 'a == b' would be invalid: invalid operands to binary expression ('const billete' and 'const billete')\n   16 |   { a == b } -> std::same_as<bool>;\n      |       ^\n1 error generated.\n"
+    }
+  ]
+}

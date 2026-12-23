@@ -1,0 +1,38 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/paralelo",
+  "huella": "1ec61124dd4d8cff4aa7f91e1d275b0d070bee5e33dd08d84d946deadc77a88b",
+  "huellas": {
+    "manifiesto": "0272214317d57b66618abcea0b05e598d24e9d772c552ccec4c9e7a15590dd79",
+    "archivos": [
+      {
+        "nombre": "hilos.cpp",
+        "huella": "61fc57a4599cef65e516911d2c8c1165ac24377d9b3f2d5709e8b122ebdce3f9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:25:00.059Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "hilos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 hilos.cpp -o hilos && ./hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 hilo(s)\n",
+      "errores": ""
+    },
+    {
+      "id": "hilos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 hilos.cpp -o hilos && ./hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 hilo(s)\n",
+      "errores": ""
+    }
+  ]
+}

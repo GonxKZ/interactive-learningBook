@@ -1,0 +1,114 @@
+{
+  "id": "nombres-dependientes/ejercicios",
+  "huella": "381fdd6546544b2618bdef79a1252d3d544c9025f1acc0671b7052bd21774619",
+  "huellas": {
+    "manifiesto": "848a7af6997d953e73910e36ed1cc30f065664d72102d982260fe40e2c0dff15",
+    "archivos": [
+      {
+        "nombre": "arreglado.cpp",
+        "huella": "0be727fd1102b58cc7b9109c3b3772ad3446e0568800656e8f31cdbcb96466a2"
+      },
+      {
+        "nombre": "cinco.cpp",
+        "huella": "fed3cc77c8f76b1b20235a9783a61d66f1c6fe2aa707e636edddd9e27020c1aa"
+      },
+      {
+        "nombre": "ordenar.cpp",
+        "huella": "b85d5a38b335f3948d2384e3a066c7ad50a9c6e5d2861ee871678025f89032ea"
+      },
+      {
+        "nombre": "crecer.cpp",
+        "huella": "d105b5bd1672fc366d98236866e9f013948ed06ae725825bb7314d2f72841627"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:30:52.172Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "arreglado",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglado.cpp -o arreglado && ./arreglado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n[(\"mar\", 1), (\"sol\", 2)]\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arreglado.cpp -o arreglado && ./arreglado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n[(\"mar\", 1), (\"sol\", 2)]\n",
+      "errores": ""
+    },
+    {
+      "id": "cinco",
+      "orden": "g++ -std=c++23 -Wall -Wextra cinco.cpp -o cinco && ./cinco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mar::zarpar(Barco)\n::zarpar(long)\nmar::zarpar(Barco)\nmar::zarpar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "cinco-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cinco.cpp -o cinco && ./cinco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mar::zarpar(Barco)\n::zarpar(long)\nmar::zarpar(Barco)\nmar::zarpar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "quinta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DQUINTA cinco.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cinco.cpp: In function ‘int main()’:\ncinco.cpp:22:5: error: ‘atracar’ was not declared in this scope; did you mean ‘puerto::atracar’?\n   22 |     atracar(mar::Barco{});\n      |     ^~~~~~~\n      |     puerto::atracar\ncinco.cpp:11:6: note: ‘puerto::atracar’ declared here\n   11 | void atracar(mar::Barco) { std::println(\"puerto::atracar\"); }\n      |      ^~~~~~~\n"
+    },
+    {
+      "id": "quinta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DQUINTA cinco.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cinco.cpp:22:5: error: use of undeclared identifier 'atracar'; did you mean 'puerto::atracar'?\n   22 |     atracar(mar::Barco{});\n      |     ^~~~~~~\n      |     puerto::atracar\ncinco.cpp:11:6: note: 'puerto::atracar' declared here\n   11 | void atracar(mar::Barco) { std::println(\"puerto::atracar\"); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "ordenar",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "90 1 [4, 9, 7]\n",
+      "errores": ""
+    },
+    {
+      "id": "ordenar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "90 1 [4, 9, 7]\n",
+      "errores": ""
+    },
+    {
+      "id": "crecer",
+      "orden": "g++ -std=c++23 -Wall -Wextra crecer.cpp -o crecer && ./crecer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::registrar\nlib::registrar\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "crecer-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra crecer.cpp -o crecer && ./crecer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::registrar\nlib::registrar\ntrue\n",
+      "errores": ""
+    }
+  ]
+}

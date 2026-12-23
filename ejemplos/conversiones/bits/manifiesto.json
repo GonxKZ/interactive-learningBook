@@ -1,0 +1,31 @@
+{
+  "id": "conversiones/bits",
+  "titulo": "Los mismos bits o el mismo número",
+  "archivos": [
+    "bits.cpp",
+    "tamanos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1\n0x3f800000\n40\ne2\n01\n00"
+        }
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "De double a int",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tamanos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘bit_cast<int>"
+      }
+    }
+  ],
+  "determinista": true
+}

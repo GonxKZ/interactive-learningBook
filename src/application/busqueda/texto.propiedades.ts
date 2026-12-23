@@ -18,6 +18,9 @@ const palabra = fc
   .array(fc.constantFrom(...Array.from('abcdefghijklmnopqrstuvwxyz')), { minLength: 1, maxLength: 14 })
   .map((letras) => letras.join(''));
 
+/** Sin las letras que pone o quita la forma americana: «colour» y «color», «analyse» y «analyze», «licence» y «license». */
+const sinLoAmericano = (forma: string): string => forma.replace(/[uszlc]/gu, '');
+
 describe('leyes del texto', () => {
   test.prop([texto])('plegar dos veces es plegar una', (cualquiera) => {
     expect(plegar(plegar(cualquiera))).toBe(plegar(cualquiera));
@@ -28,13 +31,20 @@ describe('leyes del texto', () => {
     expect(plegar(cualquiera)).not.toMatch(/\p{M}/u);
   });
 
-  test.prop([texto])('toda palabra es una tira no vacía de letras y cifras plegadas', (cualquiera) => {
-    for (const { forma, partes } of palabrasDe(cualquiera)) {
-      expect(forma).toMatch(/^[\p{L}\p{N}]+$/u);
-      expect(plegar(forma)).toBe(forma);
-      for (const parte of partes) expect(forma).toContain(parte);
-    }
-  });
+  // Con «ÓÚr» falla quien dé por hecho que cada trozo está dentro de la palabra: «aaaour» acaba en «our» detrás de
+  // tres letras y se compara como «aaaor», pero «our» suelto no cambia.
+  test.prop([texto], { examples: [['aaaÓÚr'], ['ColourSpace'], ['LicenceFile']] })(
+    'toda palabra es una tira no vacía de letras y cifras plegadas, y sus trozos seguidos son ella',
+    (cualquiera) => {
+      for (const { forma, partes } of palabrasDe(cualquiera)) {
+        for (const tira of [forma, ...partes]) {
+          expect(tira).toMatch(/^[\p{L}\p{N}]+$/u);
+          expect(plegar(tira)).toBe(tira);
+        }
+        if (partes.length > 0) expect(sinLoAmericano(partes.join(''))).toBe(sinLoAmericano(forma));
+      }
+    },
+  );
 
   test.prop([texto])('las palabras salen en orden y sin pisarse', (cualquiera) => {
     let anterior = 0;

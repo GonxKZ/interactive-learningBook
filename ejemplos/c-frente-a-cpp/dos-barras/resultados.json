@@ -1,0 +1,44 @@
+{
+  "id": "c-frente-a-cpp/dos-barras",
+  "huella": "4c13f07a5a753ed8936afe0703774470e877042508859ce8cb06126f7f86c74b",
+  "huellas": {
+    "manifiesto": "4a912c907b1295cf8cacd78360ef6808ea44ec72e2bae36394713e84e62ccd6b",
+    "archivos": [
+      {
+        "nombre": "cuenta.c",
+        "huella": "78fdcd33943bd12bee7d49b452c6a0ac32d147f655ee225461f4b2c0b45fc46c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:25.954Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c89",
+      "orden": "for c in gcc clang; do $c -std=c89 cuenta.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "c23",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra cuenta.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12\n12\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ cuenta.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12\n12\n",
+      "errores": ""
+    }
+  ]
+}

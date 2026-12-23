@@ -1,0 +1,42 @@
+{
+  "id": "teoria-de-tipos/progreso",
+  "huella": "b058f731c70ce5ab7c5c4eef3a1a156ec158a875374a18aec43046297753351f",
+  "huellas": {
+    "manifiesto": "8871703b475a3afde73e3e62f6b8a725f9dda9688f87e2b9d1bdbdd2a2c59b61",
+    "archivos": [
+      {
+        "nombre": "lenguaje.hpp",
+        "huella": "d990f4a43d7ca69a0fc3b4d11fbc79e38f49975e853847348c602e5101b794e2"
+      },
+      {
+        "nombre": "todos.cpp",
+        "huella": "191599afd22e640640dc3fb46271dfcdf8fddcd928945d4a31b38dfed5a7202d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:26:58.127Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "todos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra todos.cpp -o todos && ./todos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "115203 programas\n  con tipo 1542: se atascan 0, cambian de tipo 0\n  sin tipo 113661: acaban bien 15149\n115203 programas\n  con tipo 16691: se atascan 6289, cambian de tipo 9443\n  sin tipo 98512: acaban bien 6289\n",
+      "errores": ""
+    },
+    {
+      "id": "todos-clang",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra todos.cpp -o todos && ./todos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "115203 programas\n  con tipo 1542: se atascan 0, cambian de tipo 0\n  sin tipo 113661: acaban bien 15149\n115203 programas\n  con tipo 16691: se atascan 6289, cambian de tipo 9443\n  sin tipo 98512: acaban bien 6289\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "traits-y-sfinae/deteccion",
+  "huella": "c7450df460df59ec38d39bf039a3dc90642c4f1152e18a4992cb42d0caec756b",
+  "huellas": {
+    "manifiesto": "b1684669f5327bc626393e17564a150b7fe4a08f1821992f46f0fee306004dd4",
+    "archivos": [
+      {
+        "nombre": "vaciar.cpp",
+        "huella": "504eb7d99e34031186c565ea8a91ef88b566b6d9a76789b305ccb2aa4a6c2218"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:26:47.579Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "vaciar",
+      "orden": "g++ -std=c++23 -Wall -Wextra vaciar.cpp -o vaciar && ./vaciar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[] 0\ntrue false\n[]\n",
+      "errores": ""
+    },
+    {
+      "id": "vaciar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vaciar.cpp -o vaciar && ./vaciar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[] 0\ntrue false\n[]\n",
+      "errores": ""
+    }
+  ]
+}

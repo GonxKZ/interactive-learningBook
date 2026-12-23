@@ -1,0 +1,45 @@
+{
+  "id": "lenguaje-e-implementacion/sin-ejecutable",
+  "titulo": "Tres programas y lo que dejan en el disco",
+  "archivos": [
+    "cuadrados.c",
+    "Cuadrados.java",
+    "cuadrados.py"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "C con un intérprete",
+      "orden": "clang -S -emit-llvm cuadrados.c\nlli --force-interpreter cuadrados.ll",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "332833500"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Java sin compilar a mano",
+      "orden": "java Cuadrados.java\nls",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "332833500"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "Python importado desde otro programa",
+      "orden": "unset PYTHONDONTWRITEBYTECODE\npython3 -c \"import cuadrados\"\nls __pycache__",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuadrados.cpython"
+        }
+      }
+    }
+  ]
+}

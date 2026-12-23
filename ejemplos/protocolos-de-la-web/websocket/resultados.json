@@ -1,0 +1,73 @@
+{
+  "id": "protocolos-de-la-web/websocket",
+  "huella": "297d0fe1f8f6e208cf7527eeb7c8db102a4a1bf107e0457e05793bc8e7255f4e",
+  "huellas": {
+    "manifiesto": "10a9f223d9a53a86a50d8c0934ce7f752b7ae9c6e22956bf52637453b2b3e00c",
+    "archivos": [
+      {
+        "nombre": "websocket.py",
+        "huella": "748c232f28a8e069a6017162176cee98ea1d234a229284559489acaf43e3aa64"
+      },
+      {
+        "nombre": "leer.py",
+        "huella": "30c08ca02c360f999234878de92f3275dca553240e3d43df647b2375161afd05"
+      },
+      {
+        "nombre": "chrome.txt",
+        "huella": "28ea5247fc8c5f4a04ff1b957761841fcaeba4c7d2c0652d80c429eee088e9b6"
+      },
+      {
+        "nombre": "chrome-saludo.txt",
+        "huella": "fc98317f62c8555649df84fd733c16899c7c5eaf68afadd182320ab798eabe17"
+      },
+      {
+        "nombre": "por-medio.py",
+        "huella": "6a9e265151b36fdf59fe968ebd037cee2d196bfd1ab1577bf46f6fc371eb76e7"
+      },
+      {
+        "nombre": "eco.py",
+        "huella": "83db40c45b1947fd3dace6e313e59efa36b7da36705db34a90e17e851ec3cfce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:05:16.699Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "saludo",
+      "orden": "python3 leer.py saludo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GET /ws HTTP/1.1\nHost: localhost:8081\nConnection: Upgrade\nUpgrade: websocket\nOrigin: http://localhost:8081\nSec-WebSocket-Version: 13\nSec-WebSocket-Key: TtPi7BlK5UlVnhVUXqpV1w==\nSec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\n\nEl servidor tiene que contestar GrK35CBZ8tdilz1wx5B384xPvl8=\nEl saludo entero son 546 bytes.\n",
+      "errores": ""
+    },
+    {
+      "id": "tramas",
+      "orden": "python3 leer.py tramas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "texto    cabecera de  6: 81 84 ea 1a b2 6e\n         viaja 82 75 de 0f, y es b'hola'\nbinario  cabecera de  6: 82 94 00 b8 09 bc\n         viaja 00 b9 0b bf 04 bd 0f bb, y es b'\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07'\ntexto    cabecera de  8: 81 fe 00 c8 3e 10 c6 a5\n         viaja 46 68 be dd 46 68 be dd, y es b'xxxxxxxx'\ntexto    cabecera de 14: 81 ff 00 00 00 00 00 01 11 70 3b a0 73 e4\n         viaja 42 d9 0a 9d 42 d9 0a 9d, y es b'yyyyyyyy'\ncierre   cabecera de  6: 88 87 39 15 d7 20\n         viaja 3a fd b6 44 50 7a a4, y es b'\\x03\\xe8adios'\n",
+      "errores": ""
+    },
+    {
+      "id": "por-medio",
+      "orden": "python3 por-medio.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en medio, un ping\n  servidor  01 07 62 75 65 6e 61 73 20\n  servidor  89 07 73 69 67 75 65 73 3f\n  servidor  80 06 74 61 72 64 65 73\n  curl contesta un pong que dice 'sigues?'\n  curl escribe 'buenas tardes'\nen medio, otro mensaje\n  servidor  01 07 62 75 65 6e 61 73 20\n  servidor  81 07 75 72 67 65 6e 74 65\n  servidor  80 06 74 61 72 64 65 73\n  curl escribe 'buenas ' curl: (56) [WS] fragmented message interrupted by new TEXT msg\n",
+      "errores": ""
+    },
+    {
+      "id": "eco",
+      "orden": "python3 eco.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con máscara\n  texto 'hola'\n  pong '?'\n  cierre 1000\nsin máscara\n  cierre 1002 sin mascara\n",
+      "errores": ""
+    }
+  ]
+}

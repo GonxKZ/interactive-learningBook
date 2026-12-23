@@ -16,9 +16,8 @@ import {
   viajesDe,
 } from './geometria.ts';
 
-const { iniciar, reducir, examinar } = mesaDelCambio.motor;
+const { iniciar, reducir, siguiente, examinar } = mesaDelCambio.motor;
 const alternativas = mesaDelCambio.motor.alternativas ?? (() => []);
-const siguiente = mesaDelCambio.motor.siguiente ?? (() => null);
 
 const BASE: Configuracion = { procesos: ['shell', 'cat'], porTurno: 1, guardaAlEntrar: true };
 

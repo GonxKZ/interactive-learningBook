@@ -82,7 +82,10 @@ export function mudanzaDe(anterior: Estado | null, estado: Estado): Mudanza | nu
       return { hacia: 'procesador', hoja: `${suya}/context` };
     case 'vuelve':
       return { hacia: 'procesador', hoja: `${suya}/trapframe` };
-    default:
+    case 'usuario':
+    case 'guardado':
+    case 'en-el-nucleo':
+    case 'planificador':
       return null;
   }
 }

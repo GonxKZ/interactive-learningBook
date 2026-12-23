@@ -93,9 +93,9 @@ function Procesador({ estado, pieza }: ParaDibujar) {
   );
 }
 
-const MUDANZA: Readonly<Record<Mudanza['hacia'], string>> = {
-  memoria: '↓ se guardan',
-  procesador: '↑ se reponen',
+const MUDANZA: Readonly<Record<Mudanza['hacia'], readonly [flecha: string, dicho: string]>> = {
+  memoria: ['↓', 'se guardan'],
+  procesador: ['↑', 'se reponen'],
 };
 
 /** Una hoja de la memoria con registros guardados. */
@@ -128,7 +128,15 @@ function Hoja({
         </p>
       ))}
       {(suya !== null || viejo) && (
-        <span className="cdc-hoja__marca">{suya === null ? 'de antes' : MUDANZA[suya]}</span>
+        <b className="cdc-hoja__marca">
+          {suya === null ? (
+            'viejo'
+          ) : (
+            <>
+              {MUDANZA[suya][0]} <span>{MUDANZA[suya][1]}</span>
+            </>
+          )}
+        </b>
       )}
     </div>
   );
@@ -158,7 +166,7 @@ function UnProceso({
       <p className="cdc-cabecera">
         <span className="cdc-quien">
           <Sello de="proceso" pid={pid} />
-          <b>{nombre}</b> {estropeado ? 'perdió el hilo' : listo ? 'espera' : 'le toca'}
+          <b>{nombre}</b> {estropeado ? 'se perdió' : listo ? 'espera' : 'le toca'}
         </span>
         <span className="cdc-pilas">
           <Pila rotulo="su pila" enUso={esSuya('proceso')} />

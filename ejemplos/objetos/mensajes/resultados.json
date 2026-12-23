@@ -1,0 +1,29 @@
+{
+  "id": "objetos/mensajes",
+  "huella": "6d79a20bd25ca400f3a54f3b96038a309a90d05b4a621e7de4042bc6e54226e2",
+  "huellas": {
+    "manifiesto": "eb8ab5e8e58001f2638bcee6951f1f275488ab0d5f6cd7a84e2fa94260572a3a",
+    "archivos": [
+      {
+        "nombre": "envia.py",
+        "huella": "c4886079413054b78e8ec51e48b469b65caf0fd49adbdca6a3981a5c828d9490"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:21.751Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 envia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un camión recibe tarifa\n  tarifa: miro en Camion\n  → 9\nun camión recibe recibo\n  recibo: miro en Camion\n  recibo: miro en Vehiculo\n  tarifa: miro en Camion\n  → son 9 euros\nun camión recibe vuela\n  vuela: miro en Camion\n  vuela: miro en Vehiculo\n  vuela: miro en Object\n  → no entiendo «vuela»\n",
+      "errores": ""
+    }
+  ]
+}

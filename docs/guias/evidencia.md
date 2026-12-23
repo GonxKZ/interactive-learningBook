@@ -167,6 +167,25 @@ En el manifiesto se usa como cualquier otro programa:
 
 Usa siempre la edición 2024, y no se le puede pedir otra. Las opciones van delante del archivo: `miri -Zmiri-tree-borrows prestado.rs`. Que Miri no diga nada significa que esa ejecución no ha hecho nada indefinido que él sepa ver. Con otros datos, u otro orden de los hilos, puede haberlo.
 
+## Demostrar con Kani
+
+Kani no ejecuta el programa con unos datos, sino que comprueba si puede fallar con alguno de los posibles. Si puede, dice dónde. Si no, queda demostrado para todos los que se le hayan dejado elegir. Se instala una vez, como Miri:
+
+```sh
+herramientas/evidencia/kani/kani --instalar
+```
+
+Trae una versión concreta de Rust y no hay que cambiar la tuya. Va también a `~/.cache/estratos`, necesita `rustup` y ocupa unos 1200 MB. La versión y la huella del archivo que se descarga están fijadas en `herramientas/evidencia/kani/kani`. Para quitarlo, borra su carpeta, que es la que dice `kani --donde`. Tampoco hace falta para mirar lo guardado.
+
+```json
+{ "id": "todos", "titulo": "Con todos los enteros", "orden": "kani --output-format=terse absoluto.rs",
+  "espera": { "clase": "termina-con", "codigo": 1, "salida": { "contiene": "attempt to negate with overflow" } } }
+```
+
+Termina con 0 si lo demuestra y con 1 si no. Pon siempre `--output-format=terse`, porque sin eso escribe el registro entero de CBMC. El guion quita dos cosas de lo que escribe: el tiempo que ha tardado, que cambia cada vez, y un aviso de `rustc` sobre una opción que pone el propio Kani.
+
+Lo que demuestra tiene los límites que se le pongan. Si hay un bucle, con `#[kani::unwind(n)]` lo sigue hasta `n` vueltas y falla si hacen falta más. Si hay un `kani::assume`, los datos que no lo cumplen no se miran.
+
 ## Dos ejecuciones, y qué se guarda
 
 `pnpm ejemplos` ejecuta cada ejemplo dos veces, cada una en su copia. Lo que espera cada paso se tiene que cumplir las dos veces; si se cumple solo una, el paso falla con «solo a veces». Si el manifiesto dice `"determinista": true`, las dos ejecuciones tienen que escribir lo mismo y, si no, te dice la primera línea que cambia. Si dice `false`, se guarda la primera. Para enseñar que cada vez sale una cosa distinta, ejecuta el programa varias veces dentro del mismo paso, como en `for i in 1 2 3; do ./carrera; done`: lo guardado tendrá las tres salidas.
@@ -420,6 +439,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `_modelos/carrera-entre-hilos` | C++ con hilos | `exito` con `patron`, y `detectado-por` ThreadSanitizer, en un ejemplo que no es determinista |
 | `_modelos/prestamo-que-no-compila` | Rust | `no-compila` y la versión arreglada |
 | `_modelos/colgante-en-rust` | Rust con Miri | `exito` sin que nadie mire, y `detectado-por` Miri |
+| `_modelos/absoluto-en-rust` | Rust con Kani | `termina-con` con `salida` cuando encuentra un fallo, y `exito` cuando demuestra que no lo hay |
 | `_modelos/referencias-en-java` | Java | `exito` con `contiene`, y una `ejecucion` con dos referencias al mismo objeto |
 | `_modelos/identidad-en-python` | Python | `avisa`, y `no-compila` con los avisos convertidos en errores |
 | `_modelos/precision-en-typescript` | TypeScript con Node | `exito` con `contiene` |
@@ -439,7 +459,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `solo a veces` | El resultado depende del azar. Haz el ejemplo más robusto o cambia lo que esperas por algo que se cumpla siempre. |
 | `dice que el ejemplo es determinista, pero…` | Si el cambio es del programa (hilos, tiempos, `rand`), pon `"determinista": false`. Si es una dirección que no se ha reconocido, imprímela con `%p`. Si es el tiempo que tardó la herramienta, como «Finished … in 0.16s» de cargo o «Configuring done (0.3s)» de CMake, haz que calle (`cargo run -q`, `cmake -S . -B build > /dev/null`) y deja el ejemplo como determinista. |
 | `se cortó porque tardó más de…` | Sube `limites.segundos` solo si el ejemplo de verdad lo necesita. |
-| `usa «cortexm»… y aquí no está instalado`, o `usa «miri»…` | Instálalo con la orden que da el mensaje ([programas para una placa](#programas-para-una-placa-que-no-tienes), [Miri](#programas-de-rust-con-miri)). |
+| `usa «cortexm»… y aquí no está instalado`, `usa «miri»…` o `usa «kani»…` | Instálalo con la orden que da el mensaje ([programas para una placa](#programas-para-una-placa-que-no-tienes), [Miri](#programas-de-rust-con-miri), [Kani](#demostrar-con-kani)). |
 | `está en la carpeta, pero el manifiesto no lo nombra` | Suele ser un ejecutable que compilaste a mano. Bórralo. |
 | `guardaría una ruta de esta máquina` | El programa escribe una ruta que la limpieza no conoce. Haz que escriba rutas relativas. |
 | `el depurador no se ha parado en ninguna línea` | Falta `-g` en `preparar`, o el programa no pasa por las `funciones` o la `region` que pides. |

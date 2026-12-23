@@ -44,6 +44,7 @@ const lamina: Lamina = {
       verbo: 'invalida',
       directa: 'quita',
       inversa: 'desaparece en',
+      detras: { directa: 'que esto quita', inversa: 'que quita esto' },
       queSignifica: 'La versión hace las mismas sumas sin pagar ese gasto.',
     },
   ],

@@ -1,0 +1,140 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const lamina: Lamina = {
+  id: 'lam-integrada-frente-a-discreta',
+  titulo: 'Las dos GPU de este portátil',
+  pregunta: '¿Qué camino hace un dato hasta cada una?',
+  omite: [
+    'La pantalla, y cuál de las dos la dibuja.',
+    'Las cachés de todos.',
+    'Que a la integrada se le apartan 512 MiB. Siguen estando en la misma memoria.',
+  ],
+  fuentes: [
+    { recurso: '17-2023-amd-cdna3-mi300-whitepaper', lugar: 'págs. 3 y 11' },
+    { recurso: '17-2025-nvidia-rtx-blackwell-whitepaper', lugar: 'pág. 47' },
+  ],
+  piezas: [
+    {
+      id: 'chip',
+      padre: null,
+      nombre: 'El chip del procesador',
+      categoria: 'observacion',
+      queEs: 'Dentro están los núcleos de la CPU y una GPU, la Radeon 780M.',
+      porQue: 'Los dos usan la misma memoria.',
+    },
+    {
+      id: 'chip/cpu',
+      padre: 'chip',
+      nombre: 'La CPU',
+      categoria: 'observacion',
+      queEs: 'Prepara los datos y manda el trabajo.',
+      porQue: 'Lo que va a leer cualquiera de las dos GPU ha pasado antes por aquí.',
+    },
+    {
+      id: 'chip/integrada',
+      padre: 'chip',
+      nombre: 'La GPU integrada',
+      categoria: 'observacion',
+      queEs: 'Lee de la memoria del ordenador, como la CPU.',
+      porQue: 'No hay que llevarle nada a ningún sitio.',
+      termino: 'gpu-integrada',
+    },
+    {
+      id: 'memoria',
+      padre: null,
+      nombre: 'La memoria del ordenador',
+      categoria: 'observacion',
+      queEs: 'La DDR5 de siempre. 89,6 GB/s como mucho, para todos.',
+      porQue: 'Lo que gasta uno se lo quita a los demás.',
+      capitulo: 'dram',
+    },
+    {
+      id: 'cable',
+      padre: null,
+      nombre: 'El cable, PCIe',
+      categoria: 'observacion',
+      queEs: 'Ocho pares hasta la tarjeta. Por ahí pasan 13 GB/s.',
+      porQue: 'Es lo más estrecho de todo el dibujo.',
+      sinElla: 'La discreta no recibiría ni los datos ni el trabajo.',
+      capitulo: 'cruzar-el-bus',
+    },
+    {
+      id: 'tarjeta',
+      padre: null,
+      nombre: 'La GPU discreta',
+      categoria: 'observacion',
+      queEs: 'La RTX 4070, con su memoria al lado.',
+      porQue: 'Lo que ya está en ella no vuelve a cruzar el cable.',
+      termino: 'gpu-discreta',
+    },
+    {
+      id: 'tarjeta/gpu',
+      padre: 'tarjeta',
+      nombre: 'El chip que calcula',
+      categoria: 'observacion',
+      queEs: '36 SM.',
+      porQue: 'Gasta datos mucho más deprisa de lo que los trae el cable.',
+    },
+    {
+      id: 'tarjeta/memoria',
+      padre: 'tarjeta',
+      nombre: 'Su memoria',
+      categoria: 'observacion',
+      queEs: 'Ocho gigas de GDDR6, a 256 GB/s como mucho.',
+      porQue: 'No la comparte con nadie.',
+      termino: 'memoria-gddr',
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'alimenta',
+      desde: 'memoria',
+      hacia: 'chip/cpu',
+      explicacion: 'Por el mismo camino que a la integrada.',
+    },
+    { tipo: 'alimenta', desde: 'memoria', hacia: 'chip/integrada', explicacion: 'Sin copias.' },
+    {
+      tipo: 'compite',
+      desde: 'chip/cpu',
+      hacia: 'chip/integrada',
+      explicacion: 'Se reparten los mismos bytes por segundo.',
+    },
+    {
+      tipo: 'copia',
+      desde: 'cable',
+      hacia: 'tarjeta/memoria',
+      explicacion: 'Los datos cruzan una vez y se quedan.',
+    },
+    { tipo: 'alimenta', desde: 'memoria', hacia: 'cable', explicacion: 'De aquí sale lo que se manda.' },
+    {
+      tipo: 'alimenta',
+      desde: 'tarjeta/memoria',
+      hacia: 'tarjeta/gpu',
+      explicacion: 'Casi veinte veces más deprisa que el cable.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'integrada',
+      titulo: 'Un dato para la integrada',
+      pasos: [
+        { pieza: 'chip/cpu', texto: 'La CPU lo escribe.' },
+        { pieza: 'memoria', texto: 'Queda en la memoria del ordenador.' },
+        { pieza: 'chip/integrada', texto: 'Y la GPU lo lee de ahí.' },
+      ],
+    },
+    {
+      id: 'discreta',
+      titulo: 'Un dato para la discreta',
+      pasos: [
+        { pieza: 'chip/cpu', texto: 'La CPU lo escribe.' },
+        { pieza: 'memoria', texto: 'Queda en la memoria del ordenador.' },
+        { pieza: 'cable', texto: 'Cruza el cable.' },
+        { pieza: 'tarjeta/memoria', texto: 'Se guarda otra vez, en la tarjeta.' },
+        { pieza: 'tarjeta/gpu', texto: 'Y ya se puede leer todas las veces que haga falta.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

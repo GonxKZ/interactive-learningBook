@@ -93,7 +93,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'Suma uno a 4095 y guarda el resultado en la misma variable. Con doce bits, queda 0.',
       porQue:
-        'La cuenta da 4096, porque el 1 es un `int`. Es al guardarla en doce bits sin signo cuando se queda en 0. Por eso `pagina + 1`, sin guardar, valdría 4096.',
+        '4096 no cabe en doce bits sin signo, y queda 0. `pagina + 1`, sin guardar, vale 4096, porque ahí el 1 es un `int` y la cuenta se hace en `int`.',
       cita: { recurso: C23, lugar: '§6.2.5, párr. 11' },
     },
   ],

@@ -1,0 +1,122 @@
+{
+  "id": "reenvio-perfecto/no-lo-es",
+  "huella": "3e30b98e456abbe9cb7ae8b8ad05a6a6cdbc6934e07dc4fdffea8ab90891e79e",
+  "huellas": {
+    "manifiesto": "39b9159bfcee78d0702d2ba226c5fd809c46c031f2790f003505339fbcd2b88d",
+    "archivos": [
+      {
+        "nombre": "no-lo-es.cpp",
+        "huella": "4f635839416e872d392ac6536b3e40f406cf304b89be5131163fb661c0fe149d"
+      },
+      {
+        "nombre": "bits.cpp",
+        "huella": "d9c48d1d81e82c3799fd7adfd3dc619e0a66db644f5b8e3debcffbd5c2adcc60"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:02:57.592Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "no-lo-es",
+      "orden": "g++ -std=c++23 -Wall -Wextra no-lo-es.cpp -o no-lo-es && ./no-lo-es",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "no-lo-es-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra no-lo-es.cpp -o no-lo-es && ./no-lo-es",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCONSTANTE no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:23:15: error: cannot bind rvalue reference of type ‘const int&&’ to lvalue of type ‘int’\n   23 |     constante(nota);\n      |               ^~~~\nno-lo-es.cpp:5:16: note: initializing argument 1 of ‘void constante(const T&&) [with T = int]’\n    5 | void constante(T const&&) {}\n      |                ^~~~~~~~~\n"
+    },
+    {
+      "id": "constante-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCONSTANTE no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp:23:5: error: no matching function for call to 'constante'\n   23 |     constante(nota);\n      |     ^~~~~~~~~\nno-lo-es.cpp:5:6: note: candidate function [with T = int] not viable: expects an rvalue for 1st argument\n    5 | void constante(T const&&) {}\n      |      ^         ~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "lista",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLISTA no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:26:11: error: cannot bind rvalue reference of type ‘std::vector<int, std::allocator<int> >&&’ to lvalue of type ‘std::vector<int, std::allocator<int> >’\n   26 |     lista(notas);\n      |           ^~~~~\nno-lo-es.cpp:8:12: note: initializing argument 1 of ‘void lista(std::vector<T>&&) [with T = int]’\n    8 | void lista(std::vector<T>&&) {}\n      |            ^~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "lista-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLISTA no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp:26:5: error: no matching function for call to 'lista'\n   26 |     lista(notas);\n      |     ^~~~~\nno-lo-es.cpp:8:6: note: candidate function [with T = int] not viable: expects an rvalue for 1st argument\n    8 | void lista(std::vector<T>&&) {}\n      |      ^     ~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "caja",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCAJA no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:29:16: error: cannot bind rvalue reference of type ‘int&&’ to lvalue of type ‘int’\n   29 |     caja.poner(nota);\n      |                ^~~~\nno-lo-es.cpp:12:16: note: initializing argument 1 of ‘void Caja<T>::poner(T&&) [with T = int]’\n   12 |     void poner(T&&) {}\n      |                ^~~\n"
+    },
+    {
+      "id": "caja-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCAJA no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp:29:16: error: rvalue reference to type 'int' cannot bind to lvalue of type 'int'\n   29 |     caja.poner(nota);\n      |                ^~~~\nno-lo-es.cpp:12:19: note: passing argument to parameter here\n   12 |     void poner(T&&) {}\n      |                   ^\n1 error generated.\n"
+    },
+    {
+      "id": "bits",
+      "orden": "g++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[false, true, false]\n",
+      "errores": ""
+    },
+    {
+      "id": "bits-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[false, true, false]\n",
+      "errores": ""
+    },
+    {
+      "id": "una",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DUNA bits.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bits.cpp: In function ‘int main()’:\nbits.cpp:7:22: error: cannot bind non-const lvalue reference of type ‘std::_Bit_reference&’ to an rvalue of type ‘std::_Bit_iterator::reference’\n    7 |     for (auto& luz : luces) luz = false;\n      |                      ^~~~~\n"
+    },
+    {
+      "id": "una-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DUNA bits.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "bits.cpp:7:16: error: non-const lvalue reference to type 'reference' (aka 'std::_Bit_reference') cannot bind to a temporary of type 'reference' (aka 'std::_Bit_reference')\n    7 |     for (auto& luz : luces) luz = false;\n      |                ^   ~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_bvector.h:1065:7: note: selected 'begin' function with iterator type 'iterator' (aka 'std::_Bit_iterator')\n 1065 |       begin() _GLIBCXX_NOEXCEPT\n      |       ^\n1 error generated.\n"
+    }
+  ]
+}

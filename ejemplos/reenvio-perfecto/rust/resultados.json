@@ -1,0 +1,29 @@
+{
+  "id": "reenvio-perfecto/rust",
+  "huella": "23a6369fd89d7ad0d35bee104e2dafb1433968bc46f5a128bcc36a105537d81d",
+  "huellas": {
+    "manifiesto": "98dd61c2c57fe0894cf484559d22f205c0d6babf33f2fc041726d5a7447cca13",
+    "archivos": [
+      {
+        "nombre": "maleta.rs",
+        "huella": "a51741c6b48397ddbf9ceca0c0d159288e511c219c40e0cecce6c45cbfd439e9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:07:18.908Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "maleta",
+      "orden": "rustc --edition 2024 maleta.rs -o maleta && ./maleta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se mira\nse factura\n",
+      "errores": ""
+    }
+  ]
+}

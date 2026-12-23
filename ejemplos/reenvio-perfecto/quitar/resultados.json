@@ -1,0 +1,58 @@
+{
+  "id": "reenvio-perfecto/quitar",
+  "huella": "4e7d62abc02fcbc19c23a81d57910f4db927cad8c6aec3e59e6dc334ed0412e0",
+  "huellas": {
+    "manifiesto": "6b340f09dc79b5259e38e24a091500145f50bb828245d0df704ef8a108f07986",
+    "archivos": [
+      {
+        "nombre": "quitar.cpp",
+        "huella": "664bea150e43c75c997a720fcfee64f17c7d2d8916737a85ff582b9b28222674"
+      },
+      {
+        "nombre": "lambda.cpp",
+        "huella": "f77be1d662b99198936697a10482b1e171be18a016adf0c3dd32ca140b802b67"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:07:11.527Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "quitar",
+      "orden": "g++ -std=c++23 -Wall -Wextra quitar.cpp -o quitar && ./quitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Ana, la del segundo]\n[]\n[\"Ana, la del segundo\", \"Ana, la del segundo\"]\n",
+      "errores": ""
+    },
+    {
+      "id": "quitar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra quitar.cpp -o quitar && ./quitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Ana, la del segundo]\n[]\n[\"Ana, la del segundo\", \"Ana, la del segundo\"]\n",
+      "errores": ""
+    },
+    {
+      "id": "lambda",
+      "orden": "g++ -std=c++23 -Wall -Wextra lambda.cpp -o lambda && ./lambda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Ana, la del segundo] [\"Ana, la del segundo\", \"Eva\"]\n",
+      "errores": ""
+    },
+    {
+      "id": "lambda-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra lambda.cpp -o lambda && ./lambda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Ana, la del segundo] [\"Ana, la del segundo\", \"Eva\"]\n",
+      "errores": ""
+    }
+  ]
+}

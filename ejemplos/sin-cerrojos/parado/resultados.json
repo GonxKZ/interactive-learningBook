@@ -1,0 +1,36 @@
+{
+  "id": "sin-cerrojos/parado",
+  "huella": "381f89b73c052297945851d12e0e69cc2b01cfe7f55926bd381996721352c6ac",
+  "huellas": {
+    "manifiesto": "ae3ebd96e9c100443f012c3d0dfd2fc71e2961ff1363e0c99bfa70712cb4e3fb",
+    "archivos": [
+      {
+        "nombre": "parado.cpp",
+        "huella": "17073b4f265a78def85d22654a306c7da23179a6bfcb46f2a1208e43bb484fdd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:34:05.373Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.98
+  },
+  "pasos": [
+    {
+      "id": "parado",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra parado.cpp -o parado && ./parado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con cerrojo  acaban 0 de los otros 3, cuenta 1000\ncon CAS      acaban 3 de los otros 3, cuenta 301000\n",
+      "errores": ""
+    }
+  ]
+}

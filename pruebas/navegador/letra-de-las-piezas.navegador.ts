@@ -169,9 +169,9 @@ const pagina = (tokens: string): string => `
     // Una cara de cada material, a medias entre la luz y la sombra de un listón: el borde le pasa por mitad del texto.
     const EN_DOS = [['papel', 0], ['papel', -0.35], ['papel', -0.5], ['papel', -0.65], ['cobre', 0], ['dato', 0]];
     const sitioDe = (i) => [((i % 2) * 2 - 1) * 9.5, (Math.floor(i / 2) - 1) * 8.4];
-    const enDos = (texto, conSombra) => ({
+    const enDos = (texto, conSombra, enBlanco = false) => ({
       metros: 1e-3, pose: { ...pose, distancia: 52 },
-      solidos: EN_DOS.flatMap(([material, tono], i) => {
+      solidos: EN_DOS.map((una) => (enBlanco ? EN_DOS[0] : una)).flatMap(([material, tono], i) => {
         const [x, z] = sitioDe(i);
         const haciaLaLuz = enElMontaje(ejesDe(pose.grados, pose.altura), LUZ).map((v) => v * 30);
         return [
@@ -183,8 +183,11 @@ const pagina = (tokens: string): string => `
       }),
     });
     globalThis.partidas = () => {
-      // Palos sueltos: lo que hay a dos píxeles de uno no es el borde de otro.
-      const [sin, borron, letra] = ['', '█'.repeat(11), 'I I I I I I'].map((texto) => puntosDe(enDos(texto, true), { claridad: 0.6 }, []));
+      const TEXTO = 'I I I I I I';
+      const como = { claridad: 0.6 };
+      const [sin, borron, letra] = ['', '█'.repeat(11), TEXTO].map((texto) => puntosDe(enDos(texto, true), como, []));
+      // En un papel liso y sin sombra no hay halo: lo que cambia es la tinta, y se ve cuánta lleva cada punto.
+      const [liso, escrito] = ['', TEXTO].map((texto) => puntosDe(enDos(texto, false, true), como, []));
       const { ancho, alto } = letra;
       const escala = ancho / motor.gl.canvas.getBoundingClientRect().width;
       return EN_DOS.flatMap(([material, tono], i) => tintas.map((tinta, j) => {
@@ -195,14 +198,20 @@ const pagina = (tokens: string): string => `
         const alLargo = Array.from({ length: 9 }, (_, k) => donde((k / 4 - 1) * mitad * 0.7, 0));
         const [caras, impresas] = [sin, borron].map((imagen) => alLargo.map((p) => claridad(imagen, p)));
         const impresa = parte(impresas, 0.5);
-        // Lo que rodea a cada trazo, a dos píxeles, salvo lo que ya es de otro.
-        const [[x0, y0], [x1, y1]] = [donde(-mitad * 0.7, 0.4), donde(mitad * 0.7, -0.4)];
-        const deLaLetra = (px, py) => contraste(claridad(letra, [px, py]), impresa) < 1.25;
-        const alrededor = [];
-        for (let py = y0; py <= y1; py += 1) for (let px = x0; px <= x1; px += 1) {
-          const cerca = (r) => { for (let dy = -r; dy <= r; dy += 1) for (let dx = -r; dx <= r; dx += 1) if (deLaLetra(px + dx, py + dy)) return true; return false; };
-          if (!cerca(1) && cerca(2)) alrededor.push(contraste(claridad(letra, [px, py]), impresa));
-        }
+        // Los puntos de su renglón, que va inclinado: en un recuadro recto entraría también la letra del de al lado.
+        const suyos = [...new Map(Array.from({ length: 400 * 40 }, (_, k) => {
+          const p = donde(((k % 400) / 200 - 1) * mitad * 0.7, Math.floor(k / 400) / 50 - 0.4);
+          return [p.join(), p];
+        })).values()];
+        const cambia = (p) => Math.abs(claridad(escrito, p) - claridad(liso, p));
+        const tope = Math.max(...suyos.map(cambia));
+        const enElTrazo = (p) => cambia(p) > tope * 0.85;
+        // Lo que rodea a cada trazo sin llevar nada de tinta.
+        const alrededor = suyos.filter(([px, py]) => {
+          if (cambia([px, py]) > tope * 0.04) return false;
+          for (let dy = -2; dy <= 2; dy += 1) for (let dx = -2; dx <= 2; dx += 1) if (enElTrazo([px + dx, py + dy])) return true;
+          return false;
+        }).map((p) => contraste(claridad(letra, p), impresa));
         return { quien: material + ' ' + tono + ', en ' + tinta, caras, impresas, alrededor: alrededor.length, peor: parte(alrededor, 0.05) };
       }));
     };

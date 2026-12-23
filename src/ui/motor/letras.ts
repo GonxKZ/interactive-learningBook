@@ -20,7 +20,7 @@ const ALTO_MINIMO = 8;
  * Lo que se deja en blanco alrededor de cada renglón. Ahí asoman la tilde de una mayúscula y el rabo de una cedilla, y se
  * difumina la letra donde le hace falta un halo.
  */
-const HUECO = 8;
+const HUECO = 12;
 /** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, su derecha y su alto, y dónde se guarda su tinta. */
 const REPARTO = [3, 2, 4, 4, 4, 3, 3, 3, 1] as const;
 const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);

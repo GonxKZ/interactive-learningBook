@@ -30,16 +30,10 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Eje, enElInstante, enElTiempo, Rollo } from '../linea-de-tiempo/Rollo.tsx';
 import type { Medidas } from '../linea-de-tiempo/Rollo.tsx';
+import { alcance, saltoEnPapel, zonasDelRenglon } from '../linea-de-tiempo/renglones.ts';
 import { DEDO } from '../linea-de-tiempo/tiempo.ts';
 import type { Escala, Trecho } from '../linea-de-tiempo/tiempo.ts';
-import {
-  escalaDe,
-  hastaDonde,
-  largoDeLaRegla,
-  saltoEnPapel,
-  saltosDe,
-  zonasDelRenglon,
-} from './geometria.ts';
+import { escalaDe, hastaDonde, largoDeLaRegla, saltosDe } from './geometria.ts';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDePlanificabilidad>;
@@ -59,12 +53,6 @@ function laEscala(escena: string, configuracion: Configuracion): Escala {
   escalas.set(configuracion, escala);
   return escala;
 }
-
-/** Hasta dónde llega el dedo a cada lado de algo estrecho. */
-const alcance = ({ desde, hasta }: Trecho, zona: Trecho): Medidas => ({
-  '--antes-de': desde - zona.desde,
-  '--despues-de': zona.hasta - hasta,
-});
 
 /* — La cuenta hecha antes de empezar ———————————————————————————————————————— */
 

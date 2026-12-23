@@ -146,7 +146,7 @@
 
   /* Un poco más alta que su renglón, para que el dedo la encuentre. */
   .junto__marca {
-    margin-block: calc((var(--renglon-de-codigo) - 1.5rem) / 2);
+    margin-block: calc((var(--renglon-de-codigo) - 1.5625rem) / 2);
     border-inline-start: 3px solid var(--acento);
     background: var(--acento-suave);
     print-color-adjust: exact;
@@ -246,7 +246,7 @@
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
-    grid-template-rows: repeat(5, minmax(1.5rem, 1fr));
+    grid-template-rows: repeat(5, minmax(1.5625rem, 1fr));
   }
 
   .junto__fila {
@@ -659,7 +659,7 @@
 
     .junto__filas {
       grid-auto-flow: row;
-      grid-template-rows: repeat(10, minmax(1.5rem, 1fr));
+      grid-template-rows: repeat(10, minmax(1.5625rem, 1fr));
     }
 
     .junto__fila {
@@ -667,7 +667,7 @@
     }
 
     .junto__salida {
-      min-block-size: 1.5rem;
+      min-block-size: 1.5625rem;
     }
 
     .junto__funcion[data-funcion='main'] {

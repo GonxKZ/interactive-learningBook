@@ -36,6 +36,17 @@
         "clase": "avisa",
         "diagnostico": "differently from"
       }
+    },
+    {
+      "id": "sin-aviso",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c molde.cpp 2>&1 | wc -l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0"
+        }
+      }
     }
   ],
   "determinista": true

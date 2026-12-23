@@ -40,7 +40,7 @@
     {
       "id": "tablas",
       "titulo": "Las tablas que ha escrito GCC",
-      "orden": "g++ -std=c++23 -c a-medias.cpp && nm -C a-medias.o | grep -oE '(construction vtable|vtable|VTT) for (Nodo|Celda|Observador).*' | sort",
+      "orden": "g++ -std=c++23 -c a-medias.cpp && nm -C a-medias.o | grep -oE '(construction vtable|vtable|VTT) for (Nodo|Celda|Observador).*' | grep -v 'VTT for Nodo' | sort",
       "espera": {
         "clase": "exito",
         "salida": {

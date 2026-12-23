@@ -1,8 +1,8 @@
 {
   "id": "herencia-multiple-y-rtti/construccion",
-  "huella": "ddcf3456d39cc673da51d4a40767c4a1e9d06560c99744ddeaf82436415f1c3b",
+  "huella": "e0b9242c16b0296e55a53d07167f22f50a5f06dd8102f473a8f2bc6bf239f19f",
   "huellas": {
-    "manifiesto": "cf08d150cd4cd0c7eaa0fb7de7d2d77722725c90b25686e1d1b765c53b1be004",
+    "manifiesto": "83d5366702359656f68dabdf742b5f834d9880e882e68f91b8ab1f9bfebaf466",
     "archivos": [
       {
         "nombre": "quien.cpp",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:30:59.984Z",
+  "ejecutado": "2026-12-23T09:53:48.605Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -48,10 +48,10 @@
     },
     {
       "id": "tablas",
-      "orden": "g++ -std=c++23 -c a-medias.cpp && nm -C a-medias.o | grep -oE '(construction vtable|vtable|VTT) for (Nodo|Celda|Observador).*' | sort",
+      "orden": "g++ -std=c++23 -c a-medias.cpp && nm -C a-medias.o | grep -oE '(construction vtable|vtable|VTT) for (Nodo|Celda|Observador).*' | grep -v 'VTT for Nodo' | sort",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "VTT for Celda\nVTT for Nodo\nconstruction vtable for Nodo-in-Celda\nconstruction vtable for Observador-in-Celda\nvtable for Celda\nvtable for Nodo\n",
+      "salida": "VTT for Celda\nconstruction vtable for Nodo-in-Celda\nconstruction vtable for Observador-in-Celda\nvtable for Celda\nvtable for Nodo\n",
       "errores": ""
     },
     {

@@ -1,8 +1,8 @@
 {
   "id": "herencia-multiple-y-rtti/molde",
-  "huella": "739cd80b2a947c35d2f6ed683c90d9337ab7549bb43642ddc63020d93adf51cb",
+  "huella": "af40b80be56ffff5279c9c02aa58109817a86cb982368cabfd414672e81d249c",
   "huellas": {
-    "manifiesto": "ee68f4b3f3e43e229e3cdbaf0a414bfacb0aff9d8f661fd8867f6278a6ee5200",
+    "manifiesto": "1711dcea8c88c5fef73a0dd7f502c77be35d03801552279ba0554a20f5f03b45",
     "archivos": [
       {
         "nombre": "convertir.cpp",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:31:23.439Z",
+  "ejecutado": "2026-12-23T09:53:39.532Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -46,6 +46,14 @@
       "senal": null,
       "salida": "",
       "errores": "molde.cpp:34:13: warning: 'reinterpret_cast' from class 'Celda *' to its base at non-zero offset 'Observador *' behaves differently from 'static_cast' [-Wreinterpret-base-class]\nmolde.cpp:34:13: note: use 'static_cast' to adjust the pointer correctly while upcasting\n"
+    },
+    {
+      "id": "sin-aviso",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c molde.cpp 2>&1 | wc -l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
     }
   ]
 }

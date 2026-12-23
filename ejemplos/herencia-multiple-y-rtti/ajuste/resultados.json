@@ -1,8 +1,8 @@
 {
   "id": "herencia-multiple-y-rtti/ajuste",
-  "huella": "fc66fa1e31f32bfc2f5be57320f3741aeaffce14a763117f0e8b0b5b782070d9",
+  "huella": "7c53ffeed96f4c1abce4d7848fd99169ff8f6e77c8a3a0c00ebddd797fb929f8",
   "huellas": {
-    "manifiesto": "3592bdd9de3451176f8d8e171f1ba9e42473cfdd7b982d5db67c16d765757e44",
+    "manifiesto": "f77435438f4b59140244e702eeaeb7012c16bc9b8b3a53f2985950546a2796e2",
     "archivos": [
       {
         "nombre": "avisar.cpp",
@@ -10,8 +10,9 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:30:45.495Z",
+  "ejecutado": "2026-12-23T09:53:32.740Z",
   "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -32,6 +33,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "0000000000000020 <non-virtual thunk to Celda::avisar()>:\n  20:\tendbr64\n  24:\tcmp    BYTE PTR [rdi+0x10],0x0\n  28:\tjne    30 <non-virtual thunk to Celda::avisar()+0x10>\n  2a:\tret\n  2b:\tnop    DWORD PTR [rax+rax*1+0x0]\n  30:\tmov    BYTE PTR [rdi+0x10],0x0\n  34:\tsub    rdi,0x8\n  38:\tjmp    3d <non-virtual thunk to Celda::avisar()+0x1d>\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O1 -c avisar.cpp && objdump -d -M intel --no-show-raw-insn -C avisar.o | sed -n '/thunk to Celda::avisar/,/^$/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000010 <non-virtual thunk to Celda::avisar()>:\n  10:\tcmp    BYTE PTR [rdi+0x10],0x1\n  14:\tjne    23 <non-virtual thunk to Celda::avisar()+0x13>\n  16:\tmov    BYTE PTR [rdi+0x10],0x0\n  1a:\tadd    rdi,0xfffffffffffffff8\n  1e:\tjmp    23 <non-virtual thunk to Celda::avisar()+0x13>\n  23:\tret\n",
       "errores": ""
     },
     {

@@ -28,6 +28,17 @@
       }
     },
     {
+      "id": "clang",
+      "titulo": "Clang, con -O1",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O1 -c avisar.cpp && objdump -d -M intel --no-show-raw-insn -C avisar.o | sed -n '/thunk to Celda::avisar/,/^$/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[rdi+0x10]"
+        }
+      }
+    },
+    {
       "id": "volcado",
       "titulo": "La tabla de Celda",
       "orden": "g++ -std=c++23 -fdump-lang-class -c avisar.cpp && sed -n '/^Vtable for Celda/,/^$/p' avisar.cpp.*.class",

@@ -328,7 +328,12 @@ export function abrirLibro(libro: HTMLElement): void {
     const nombre = sinEscapar(location.hash.slice(1));
     if (nombre === '') return null;
     if (nombre === 'final') return pliegoFinal(total, hojas);
-    buscado = document.getElementById(nombre);
+    const pedido = document.getElementById(nombre);
+    // La nota de una pieza está abierta encima de la ventana: la página es la de la pieza.
+    const pieza = pedido?.dataset['nota'];
+    const programa = pieza === undefined ? null : (pedido?.closest('.diseccion') ?? null);
+    buscado =
+      programa?.querySelector<HTMLElement>(`.trozo[data-pieza="${CSS.escape(pieza ?? '')}"]`) ?? pedido;
     if (buscado !== null) return paginaDe(buscado);
     const sitio = leerSitio(nombre);
     const bloque = bloques[(sitio?.bloque ?? 0) - 1]?.elemento;
@@ -596,6 +601,11 @@ export function abrirLibro(libro: HTMLElement): void {
   });
   paginas.addEventListener('focusin', ({ target }) => {
     if (vuelo !== null || enfocando || !(target instanceof HTMLElement) || target === paginas) return;
+    // Lo que empieza en la hoja anterior y sigue en esta ya se ve: volver a su principio quitaría lo que se ha tocado.
+    const asoma = [...target.getClientRects()].some(
+      ({ left, width, height }) => width + height > 0 && pliegoDe(paginaEn(left), hojas) === pagina,
+    );
+    if (asoma) return;
     const suya = paginaDe(target);
     if (suya !== null && pliegoDe(suya, hojas) !== pagina) quedarse(pliegoDe(suya, hojas));
   });

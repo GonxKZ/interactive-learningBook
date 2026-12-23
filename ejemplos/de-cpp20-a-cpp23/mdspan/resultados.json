@@ -1,0 +1,38 @@
+{
+  "id": "de-cpp20-a-cpp23/mdspan",
+  "huella": "f66b838a45eacb7e01fdaaabf9bd8bbee9f9733c27c724e81ccb3a97df1ca652",
+  "huellas": {
+    "manifiesto": "5f559ccbe3902fb337f9f5559f517993019eaa8c46ff0831b8204a596df57ea8",
+    "archivos": [
+      {
+        "nombre": "tablero.cpp",
+        "huella": "a98992efcf3475af7554d8656256bff6d71769e372af247654e1d3e3f526966b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:09:21.649Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c tablero.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tablero.cpp:2:10: fatal error: mdspan: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c tablero.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tablero.cpp:2:10: fatal error: 'mdspan' file not found\n"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "asignadores-multinucleo/arenas",
+  "titulo": "Una arena para cada hilo",
+  "archivos": [
+    "arenas.c"
+  ],
+  "pasos": [
+    {
+      "id": "direcciones",
+      "titulo": "Dónde está el bloque de cada hilo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 arenas.c -o arenas && ./arenas 2>/dev/null",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^main "
+        }
+      }
+    },
+    {
+      "id": "malloc-stats",
+      "titulo": "Lo que dice glibc de sus arenas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 arenas.c -o arenas && ./arenas 2>&1 >/dev/null | sed -n '1,6p;/^Arena 8/,$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^Arena 8:"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

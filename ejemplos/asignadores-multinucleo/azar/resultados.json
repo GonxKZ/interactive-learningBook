@@ -1,0 +1,29 @@
+{
+  "id": "asignadores-multinucleo/azar",
+  "huella": "132076e152a90ed167cf0283bfce9f0af74f9455ad66f87714459f4268f11e32",
+  "huellas": {
+    "manifiesto": "5065012e2c356da3f6983f7f713f41f8db7e23cb09e2ddd072c9ad61b5ef0dd3",
+    "archivos": [
+      {
+        "nombre": "azar.c",
+        "huella": "b704aaad2c484a69ac1517b036c4aac8468f908d2854aaa10ccdb42c480caaf8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:55:41.054Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 azar.c -o azar && ./azar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "64 objetos vivos. Uno cualquiera se pasa de largo y pisa la casilla siguiente.\nmontón 1 veces mayor: estropea a otro en el 98.4 % de las pruebas\nmontón 2 veces mayor: estropea a otro en el 49.2 % de las pruebas\nmontón 4 veces mayor: estropea a otro en el 24.6 % de las pruebas\nmontón 8 veces mayor: estropea a otro en el 12.3 % de las pruebas\n",
+      "errores": ""
+    }
+  ]
+}

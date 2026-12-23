@@ -1,0 +1,29 @@
+{
+  "id": "asignadores-multinucleo/cuantas-arenas",
+  "huella": "fad9d584b3b6e787ca58931f51024cbed024f121d182d6f381a6443bd1aec618",
+  "huellas": {
+    "manifiesto": "1d53d2c42d0d4fdf38197f2a65f64b7a2e693ae8de981ec6679d62f2ccc3adfe",
+    "archivos": [
+      {
+        "nombre": "cuantas.c",
+        "huella": "2fc2a066aecf1e843093757f95b8334651a56aaee8b6defe97d5f091cfaf9704"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:55:43.127Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cuantas.c -o cuantas && ./cuantas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 procesadores en marcha\n  8 hilos a la vez, bloques de   8 sitios distintos\n 32 hilos a la vez, bloques de  32 sitios distintos\n128 hilos a la vez, bloques de 128 sitios distintos\n264 hilos a la vez, bloques de 128 sitios distintos\n400 hilos a la vez, bloques de 128 sitios distintos\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "ordenar/cota",
+  "titulo": "Comparaciones en el peor de los casos",
+  "archivos": [
+    "contada.hpp",
+    "cota.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Todas las listas de hasta nueve",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cota.cpp -o cota && ./cota",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": " 9         362880           19         36      21         44"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

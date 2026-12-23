@@ -1,0 +1,32 @@
+{
+  "id": "de-cpp20-a-cpp23/adaptarse",
+  "titulo": "Con lo que haya",
+  "archivos": [
+    "tablero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tablero.cpp -o tablero && ./tablero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 0 7 0"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tablero.cpp -o tablero && ./tablero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 0 7 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,36 @@
+{
+  "id": "especulacion-y-spectre/en-la-cache-o-fuera",
+  "huella": "3224d9cf311a1d1e039f3236d369965f1ccc13f839521de2d71fb2579ce31e82",
+  "huellas": {
+    "manifiesto": "dd605214bcd776076e823cdaae0b9262d4135d50051602cc00f23a6bfc4d8a6c",
+    "archivos": [
+      {
+        "nombre": "huella.c",
+        "huella": "099f7b0a91c86b242b450cdcc891ec98eedf61a18eb4cc852c616e221957498b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:55:26.179Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.9
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 huella.c -o huella && ./huella",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la caché         mediana  280, nueve de cada diez entre 240 y 280\nrecién expulsada    mediana 1080, nueve de cada diez entre 1000 y 1520\n",
+      "errores": ""
+    }
+  ]
+}

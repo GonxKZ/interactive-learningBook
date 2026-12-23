@@ -1,0 +1,7 @@
+--- cuentas.c
++++ cuentas.c
+@@ -36,3 +36,4 @@
+ static cuenta resto(int64_t a, int64_t b) {
+     if (b == 0) return falla("division-por-cero");
++    if (b == -1) return sale(0);
+     return sale(a % b);

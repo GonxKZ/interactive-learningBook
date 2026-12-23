@@ -1,0 +1,14 @@
+{
+  "id": "limites-del-recolector/ej-fuerzas",
+  "titulo": "Cinco objetos y sus flechas",
+  "archivos": ["Grafo.java"],
+  "pasos": [
+    {
+      "id": "grafo",
+      "titulo": "Dos recolecciones",
+      "orden": "javac Grafo.java && java -Xmx64m Grafo",
+      "espera": { "clase": "exito", "salida": { "contiene": "con la memoria llena: A" } }
+    }
+  ],
+  "determinista": true
+}

@@ -6,7 +6,7 @@
 import type { CSSProperties } from 'react';
 import { enLaEtapa, idDePalabra, idDeRegistro, rotuloDe } from '#dominio/laboratorios/lab02/canal/cauce.ts';
 import { mesaDeCanal } from '#dominio/laboratorios/lab02/canal/mesa.ts';
-import { contar, contarParada, hexadecimal, SIGLA } from '#dominio/laboratorios/lab02/canal/relato.ts';
+import { SIGLA } from '#dominio/laboratorios/lab02/canal/relato.ts';
 import { ETAPAS } from '#dominio/laboratorios/lab02/canal/tipos.ts';
 import type {
   Burbuja,
@@ -15,6 +15,7 @@ import type {
   InstruccionEnVuelo,
 } from '#dominio/laboratorios/lab02/canal/tipos.ts';
 import { palabraEn } from '#dominio/laboratorios/lab02/comun/riscv/memoria.ts';
+import { contar, contarParada, hexadecimal } from '#dominio/laboratorios/lab02/comun/textos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { AtributosDePieza, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { ajustes } from './ajustes.ts';

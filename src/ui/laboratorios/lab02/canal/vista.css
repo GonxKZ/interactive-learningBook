@@ -155,7 +155,7 @@
     background: var(--papel-elevado);
     box-shadow: 0 2px 2px -1px var(--sombra-de-papel);
     color: var(--tinta-secundaria);
-    font-size: clamp(0.5625rem, calc(0.5 * var(--compuerta)), 0.6875rem);
+    font-size: 0.6875rem;
     line-height: 1;
     white-space: nowrap;
   }
@@ -441,7 +441,7 @@
     align-self: start;
     block-size: 1rem;
     color: var(--tinta-secundaria);
-    font-size: 0.5625rem;
+    font-size: 0.6875rem;
     line-height: 1rem;
   }
 
@@ -530,7 +530,6 @@
     box-shadow: inset 0 0 0 1px var(--acento);
     background: none;
     color: var(--acento);
-    font-size: 0.625rem;
   }
 
   /* — Las cuentas ——————————————————————————————————————————————————————————— */
@@ -627,7 +626,7 @@
   @container vista (width < 14.5rem) {
     .canal {
       --letra: clamp(0.6875rem, calc(0.27 * var(--etapa)), 0.75rem);
-      --sigla: 2.5rem;
+      --sigla: 2.75rem;
       --cables: 0.875rem;
     }
 
@@ -648,8 +647,7 @@
     }
 
     .canal-sigla > span {
-      font-size: 0.625rem;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
     }
 
     .canal-resultado:first-child::before {

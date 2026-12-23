@@ -1,6 +1,6 @@
 /** Los datos que se mueven en un ciclo: del banco a la operación, por un atajo, entre MEM y la memoria y a su registro. */
 import { codigoDe, enLaEtapa, idDePalabra, idDeRegistro } from '#dominio/laboratorios/lab02/canal/cauce.ts';
-import { hexadecimal } from '#dominio/laboratorios/lab02/canal/relato.ts';
+import { hexadecimal } from '#dominio/laboratorios/lab02/comun/textos.ts';
 import type {
   EstadoDeCanal,
   InstruccionEnVuelo,

@@ -4,7 +4,7 @@
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { codigoDe, enLaEtapa, idDeRegistro, rotuloDe } from '#dominio/laboratorios/lab02/canal/cauce.ts';
-import { hexadecimal } from '#dominio/laboratorios/lab02/canal/relato.ts';
+import { hexadecimal } from '#dominio/laboratorios/lab02/comun/textos.ts';
 import { ETAPAS } from '#dominio/laboratorios/lab02/canal/tipos.ts';
 import type {
   Burbuja,

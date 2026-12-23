@@ -1,0 +1,38 @@
+{
+  "id": "simt/el-de-al-lado",
+  "huella": "9c0002bad8423bf20a8e72753cf4f6c609efb184c3b5fa584e0f172af57cb92d",
+  "huellas": {
+    "manifiesto": "f31ad656ad7fb2e5c9bcc32386c2948cdab61d9594b6011c747f5dcbdcbf4606",
+    "archivos": [
+      {
+        "nombre": "vecino.cu",
+        "huella": "d405f58a3fe7d7d4930a4e769d93b60690e3ac00e70ce3a95b62bf943fd9c3fa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:15:42.799Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "sin-esperar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vecino.cu -o vecino && ./vecino",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carril 0: el vecino tiene el 32 y lee -1\ncarril 1: el vecino tiene el 56 y lee -1\ncarril 2: el vecino tiene el 72 y lee -1\ncarril 3: el vecino tiene el  4 y lee  4\ncarril 4: el vecino tiene el 35 y lee -1\ncarril 5: el vecino tiene el 58 y lee -1\ncarril 6: el vecino tiene el 73 y lee -1\ncarril 7: el vecino tiene el  8 y lee  8\n...\nde los 32, leen bien 8\n",
+      "errores": ""
+    },
+    {
+      "id": "con-syncwarp",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DESPERAR vecino.cu -o esperando && ./esperando",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carril 0: el vecino tiene el 32 y lee 32\ncarril 1: el vecino tiene el 56 y lee 56\ncarril 2: el vecino tiene el 72 y lee 72\ncarril 3: el vecino tiene el  4 y lee  4\ncarril 4: el vecino tiene el 35 y lee 35\ncarril 5: el vecino tiene el 58 y lee 58\ncarril 6: el vecino tiene el 73 y lee 73\ncarril 7: el vecino tiene el  8 y lee  8\n...\nde los 32, leen bien 32\n",
+      "errores": ""
+    }
+  ]
+}

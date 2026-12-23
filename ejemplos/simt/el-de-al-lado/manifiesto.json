@@ -1,0 +1,20 @@
+{
+  "id": "simt/el-de-al-lado",
+  "titulo": "Leer el número que ha apuntado el carril de al lado",
+  "archivos": ["vecino.cu"],
+  "pasos": [
+    {
+      "id": "sin-esperar",
+      "titulo": "Cada carril escribe y lee sin esperar a nadie",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vecino.cu -o vecino && ./vecino",
+      "espera": { "clase": "exito", "salida": { "contiene": "leen bien 8\n" } }
+    },
+    {
+      "id": "con-syncwarp",
+      "titulo": "Con __syncwarp entre escribir y leer",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DESPERAR vecino.cu -o esperando && ./esperando",
+      "espera": { "clase": "exito", "salida": { "contiene": "leen bien 32\n" } }
+    }
+  ],
+  "determinista": true
+}

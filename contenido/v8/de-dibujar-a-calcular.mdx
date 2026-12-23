@@ -114,9 +114,9 @@ Lo que ha pasado desde entonces se entiende mejor si se mira quién se quejaba d
 
 Para la siguiente, Fermi, NVIDIA publicó la lista de lo que le habían pedido <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="págs. 4 y 5" />. Son las quejas de gente que ya no dibujaba:
 
-- Una caché de verdad. La memoria compartida va muy bien si sabes de antemano qué vas a leer, y hay programas que no lo saben. Hasta la GT200 no había ninguna L1 ni ninguna L2 <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 11" />, y Fermi puso una L1 en cada SM y una L2 para todos.
+- Una caché de verdad. La <T id="memoria-compartida-de-bloque" adelanto="una memoria pequeña que tienen a medias los hilos de un bloque">memoria compartida</T> va muy bien si sabes de antemano qué vas a leer, y hay programas que no lo saben. Hasta la GT200 no había ninguna L1 ni ninguna L2 <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 11" />, y Fermi puso una L1 en cada SM y una L2 para todos.
 - Memoria que corrija errores. En un juego, un bit que cambia solo es un punto de otro color durante un instante. En una radiografía es un resultado equivocado que nadie ve. Fermi fue la primera GPU con <T id="ecc">ECC</T>, unos bits de más con los que se nota si otro ha cambiado y se arregla.
-- Más <T id="memoria-compartida-de-bloque" adelanto="una memoria pequeña que tienen a medias los hilos de un bloque">memoria compartida</T>, porque 16 KB se quedaban cortos.
+- Más memoria compartida, porque 16 KB se quedaban cortos.
 - Operaciones atómicas más rápidas, para que muchos hilos puedan sumar en el mismo sitio.
 
 Puso también todas las memorias en un solo espacio de direcciones. Suena a detalle, y sin eso un puntero de C++ tenía que saber de antemano a cuál de las memorias iba a apuntar <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 12" />.

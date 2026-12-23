@@ -21,7 +21,7 @@ const OTRO = 'memoria-virtual';
 /** Lo que tarda el libro en dar por leída una hoja. */
 const MIRADA = 3000;
 
-test.describe.configure({ mode: 'serial', timeout: 90_000 });
+test.describe.configure({ timeout: 90_000 });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(300_000);

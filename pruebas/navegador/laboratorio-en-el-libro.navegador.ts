@@ -36,7 +36,6 @@ ${PARRAFO}
 const ESCENAS = ['libre', 'con-y-sin'] as const;
 const CON_SOLAPA = 'elige-el-orden';
 
-test.describe.configure({ mode: 'default' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(240_000);

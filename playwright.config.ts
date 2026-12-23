@@ -1,6 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { defineConfig } from '@playwright/test';
 
 const DIBUJOS = '**/vistas.navegador.ts';
+
+// Los procesos que arranca Playwright la heredan, y con ella comparten los libros que construyen.
+process.env['ESTRATOS_TANDA'] ??= randomUUID();
 
 /** Pruebas en Chrome de verdad. Cada una levanta o intercepta lo que necesita. */
 export default defineConfig({

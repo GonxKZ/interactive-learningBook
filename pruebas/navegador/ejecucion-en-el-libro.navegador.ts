@@ -33,7 +33,6 @@ const CON_EVIDENCIA = [
   'export const entregada = entregarEvidencia(evidencia);',
 ].join('\n');
 
-test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);

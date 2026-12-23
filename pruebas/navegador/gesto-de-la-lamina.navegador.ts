@@ -16,7 +16,6 @@ const PARRAFO =
 const TEXTO = Array.from({ length: 14 }, () => PARRAFO.repeat(6)).join('\n\n');
 const LAMINA = 'lam-celda-dram';
 
-test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   // Con el equipo ocupado, construir el libro lleva varios minutos.

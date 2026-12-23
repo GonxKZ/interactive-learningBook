@@ -1,0 +1,353 @@
+Un modelo de lenguaje no trabaja con palabras, sino con trozos de texto a los que asigna una posición. En cada una de sus capas, cada posición tiene que mirar a todas las demás para saber a cuáles hacer caso, porque lo que significa una palabra puede depender de otra que está veinte páginas antes. Si el texto tiene 65 536 posiciones, eso son 4295 millones de parejas. La manera directa de hacerlo guarda un número por pareja, y en `float` son 16 GiB. Esta GPU tiene 8.
+
+En 2022, Tri Dao y otros cuatro investigadores publicaron una manera de hacer la misma cuenta sin guardar esa matriz. La llamaron FlashAttention, y además de caber es mucho más rápida <F id="17-2022-dao-flashattention" en="pág. 1" />. Al acabar el capítulo tendrás un kernel así, que en este portátil resuelve las 65 536 posiciones en 28 milésimas de segundo.
+
+## Consultas, claves y valores
+
+<Desarrolla tema="la-atencion-en-tres-pasos" />
+
+La operación se llama <Define id="atencion">atención</Define>. Cada posición llega con tres vectores que ha preparado el modelo. La consulta es lo que busca, la clave es lo que ofrece para que la encuentren y el valor es lo que aporta si le hacen caso. Aquí tendrán 64 números cada uno, que es lo que usa GPT-2 en cada una de sus partes <F id="17-2022-dao-flashattention" en="pág. 4" />. Las consultas de todas las posiciones, una por fila, forman la matriz Q. Las claves forman K, y los valores, V.
+
+La cuenta tiene tres pasos:
+
+1. Se multiplica Q por la traspuesta de K. Sale una matriz de N × N con el producto escalar de cada consulta con cada clave, que es mayor cuanto más se parecen. Se divide por la raíz de 64, para que los números no crezcan con el tamaño de los vectores.
+2. Se hace la softmax de cada fila. Cada número se cambia por su exponencial y se divide por la suma de la fila. Quedan pesos positivos que suman 1, y los puntos más altos se llevan casi todo.
+3. Se multiplica esa matriz por V. El resultado de cada posición es la media de todos los valores, cada uno con su peso.
+
+<Codigo ejemplo="atencion/fusionar" archivo="entera.cu" region="pasos" />
+
+<Nota titulo="Cómo está medido">
+
+Todo está medido en la GeForce RTX 4070 Laptop de este portátil. De cada caso se ha lanzado el kernel durante un segundo, con otro medio antes para que la GPU coja velocidad, y se apunta el intento más corto. Las matrices llevan números al azar en FP16.
+
+</Nota>
+
+La entrada y la salida son pequeñas. Con 32 768 posiciones, Q, K y V ocupan 4 MiB cada una en FP16. La matriz del medio tiene N² números y no depende del tamaño de los vectores. Con 4096 posiciones son 32 MiB, con 32 768 son 2 GiB y con 65 536, 8. En `float`, el doble.
+
+Los pasos primero y tercero son multiplicaciones de matrices, y ya sabemos que <C id="tensor-cores">para eso hay unidades aparte</C>. Se los hemos dado a cuBLAS. El segundo es un kernel corto que lee cada fila para buscar el mayor, la relee desde la L2 para sumar y escribe los pesos encima.
+
+## Lo que tarda la parte fácil
+
+<Desarrolla tema="contar-bytes-y-no-operaciones" />
+
+Con N posiciones, cada una de las dos multiplicaciones hace 128 operaciones por cada número de la matriz, un producto y una suma por cada uno de los 64 componentes. La softmax hace unas pocas.
+
+<Predice id="lo-que-tarda-la-softmax" pregunta="Con 32 768 posiciones, ¿qué parte del tiempo se lleva la softmax?">
+  <Opcion>Menos de una vigésima parte, porque casi no hace operaciones</Opcion>
+  <Opcion>La quinta parte</Opcion>
+  <Opcion correcta>La mitad</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="atencion/fusionar" paso="pasos" />
+
+Son 20 de los 37 milisegundos.
+
+  </Respuesta>
+</Predice>
+
+Se entiende contando bytes. El primer paso escribe la matriz, el segundo la lee y la escribe otra vez, y el tercero la lee. Los 2 GiB van y vienen cuatro veces. La memoria de esta GPU mueve unos 250 GB por segundo, y a esa velocidad se tarda 34 ms, así que en los 37 que se han medido casi no hay otra cosa. A la softmax le tocan dos de las cuatro, y por eso se lleva la mitad del tiempo.
+
+Es la idea con la que empieza el artículo de FlashAttention. Muchos trabajos anteriores habían buscado maneras aproximadas de hacer menos operaciones, y muchas de ellas no iban más deprisa que la cuenta entera, porque no eran las operaciones lo que tardaba <F id="17-2022-dao-flashattention" en="pág. 1" />.
+
+La matriz solo sirve para pasar datos de un paso al siguiente. Si un kernel hiciera los tres pasos seguidos con un trozo de la matriz, podría tirar ese trozo antes de empezar con otro. El problema está en el paso de en medio. Para saber el peso de la primera pareja de una fila hacen falta el mayor y la suma de la fila entera, y para entonces ya habría que haberla guardado.
+
+## Corregir lo que ya está sumado
+
+<Desarrolla tema="softmax-en-linea" />
+
+El mayor hace falta por una razón práctica. La exponencial crece tan deprisa que e¹⁰⁰ no cabe en un `float`, así que antes de calcularla se resta a toda la fila su número más alto. El resultado no cambia, porque el numerador y el denominador quedan divididos por lo mismo, y de esa manera ningún peso pasa de 1.
+
+Imagina que has visto cuatro números y el mayor es 2. Calculas sus pesos restando 2, los sumas y vas acumulando los valores multiplicados por ellos. En el siguiente grupo aparece un 4. Lo que llevas está mal, porque tenías que haber restado 4. Pero está mal de una manera muy cómoda. A todos los pesos anteriores les sobra el mismo factor, y basta con multiplicar la suma y lo acumulado por la exponencial de 2 − 4, que es 0,1353, sin volver a mirar los números de antes.
+
+<Codigo ejemplo="atencion/en-linea" archivo="en-linea.cpp" region="en-linea" />
+
+Se llama <Define id="softmax-en-linea">softmax en línea</Define>. De cada fila solo hay que recordar el mayor, la suma y lo acumulado. Aquí van doce números de una vez y después de cuatro en cuatro:
+
+<Salida ejemplo="atencion/en-linea" paso="ejecutar" />
+
+El resultado es el mismo. La última línea enseña lo que pasa si nadie resta el mayor. En la lámina puedes seguir las tres teselas y ver qué toca cada una.
+
+<Lamina id="lam-softmax-en-linea" recorrido="tres-teselas" />
+
+## Los tres pasos en un kernel
+
+<Desarrolla tema="una-atencion-fusionada" />
+
+Ya se puede escribir una <Define id="atencion-fusionada">atención fusionada</Define>. En esta, cada hilo se ocupa de una consulta. Las claves y los valores van pasando por la <T id="memoria-compartida-de-bloque">memoria compartida</T> de 64 en 64, y cada hilo calcula el punto, corrige si hace falta y acumula:
+
+<Codigo ejemplo="atencion/fusionar" archivo="sencilla.cu" region="kernel" />
+
+La matriz no aparece por ningún lado. De cada pareja hay un número, `punto`, que vive en un registro hasta la vuelta siguiente.
+
+<Salida ejemplo="atencion/fusionar" paso="fusionada" />
+
+Con 65 536 posiciones funciona, y la otra versión ni siquiera puede empezar. Pero en las filas en las que caben las dos, la fusionada pierde, porque lo que ahorra en memoria lo gasta en calcular. Hace las multiplicaciones con `FFMA` en vez de con los <T id="tensor-core">Tensor Cores</T>. Con 1024 posiciones tarda siete veces más, y a eso volveremos.
+
+La columna del error compara el resultado con la misma cuenta en `double`. Son dos diezmilésimas, lo normal al guardar la salida en FP16. No se ha aproximado nada. Las operaciones son las mismas en otro orden.
+
+## Contar viajes, según Dao
+
+<Desarrolla tema="el-teorema-de-los-accesos" />
+
+El artículo pone números a lo que se gana. La atención con la matriz entera hace del orden de N·d + N² accesos a la memoria de la tarjeta, donde *d* es el tamaño de los vectores. La fusionada hace del orden de N²·d²/M, donde M son los números que caben en la memoria rápida <F id="17-2022-dao-flashattention" en="pág. 6" />. Con vectores de 64 y una memoria rápida de decenas de miles de números, d² es bastante menor que M, y se ahorra.
+
+La fórmula sale de contar vueltas. Si en la memoria rápida caben M números, un grupo de consultas puede tener unas M/d filas. Con N consultas hacen falta N·d/M grupos, y cada grupo tiene que leer todas las claves y todos los valores, que son 2·N·d números. Lo que manda, entonces, es cuántas consultas se resuelven a la vez.
+
+<Ecuacion id="ec-lecturas-de-la-atencion" />
+
+Con nuestros grupos de 64 salen 4 GiB para 32 768 posiciones. La versión de la matriz movía 8. Es la mitad, y con eso no se explica una gran diferencia de tiempo.
+
+El resto lo pone la L2. Las claves y los valores de 32 768 posiciones ocupan 8 MiB, y en los 32 de la L2 caben de sobra, así que solo el primer bloque que los pide los trae de la memoria. Los demás los encuentran en la caché. La matriz de 2 GiB no cabe en ninguna. Esta parte no está en el teorema, que solo tiene en cuenta una memoria rápida, la de cada SM.
+
+## Las dos multiplicaciones, en los Tensor Cores
+
+<Desarrolla tema="atencion-con-tensor-cores" />
+
+Para que la fusionada gane hay que hacer las multiplicaciones donde se hacen deprisa. Cada bloque lleva 64 consultas y tiene cuatro <T id="warp">warps</T>, y cada warp se queda con dieciséis. Las claves y los valores llegan por <T id="copia-asincrona">copias asíncronas</T> a dos hojas de la memoria compartida, una en uso y otra llenándose.
+
+El warp tiene sus consultas en registros. Con cada tesela de 64 claves hace la primera multiplicación:
+
+<Codigo ejemplo="atencion/fusionar" archivo="con-tensor-cores.cu" region="puntos" />
+
+Los puntos salen en FP32 y repartidos entre los 32 carriles. Cada carril tiene números de dos filas, y otros tres tienen el resto de esas filas, así que el mayor de cada una se saca con dos intercambios dentro del warp:
+
+<Codigo ejemplo="atencion/fusionar" archivo="con-tensor-cores.cu" region="softmax" />
+
+Las exponenciales se hacen en FP32. Un Tensor Core solo sabe multiplicar y sumar, y la exponencial tiene su propia unidad, que hace 16 por ciclo en cada SM <F id="17-2024-shah-flashattention3-hopper" en="pág. 5" />. Los pesos se redondean a FP16 porque son una entrada de la segunda multiplicación.
+
+Y ahí hay una casualidad muy buena. Lo que sale de una `mma` está repartido entre los carriles de la misma manera en que la siguiente quiere su matriz A. No hay que escribir los pesos en la memoria compartida ni mover nada de un hilo a otro:
+
+<Codigo ejemplo="atencion/fusionar" archivo="con-tensor-cores.cu" region="valores" />
+
+Con 65 536 posiciones, este kernel tarda 50 ms, menos de la tercera parte que el sencillo. Son 22 billones de operaciones por segundo. En <C id="tensor-cores">el capítulo anterior</C> medimos que con FP16 se puede llegar a 46, así que las unidades están paradas más de la mitad del tiempo.
+
+<Predice id="lo-que-frena-el-kernel" pregunta="¿Qué las hace esperar?">
+  <Opcion>Las exponenciales, que hay una por cada pareja</Opcion>
+  <Opcion>Traer las claves y los valores de la memoria global</Opcion>
+  <Opcion correcta>Los conflictos de bancos en la memoria compartida</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="atencion/fusionar" paso="tensor-cores" />
+
+Las dos primeras columnas son del kernel que has visto. Las otras dos son del mismo, con las hojas barajadas. Con 65 536 posiciones pasa de 50 ms a 28.
+
+  </Respuesta>
+</Predice>
+
+Las hojas tienen 64 números por fila, que son 128 bytes. Es justo la vuelta entera a los <T id="banco-de-memoria-compartida">32 bancos</T>, de modo que todas las filas empiezan en el mismo. La instrucción que carga las matrices, `ldmatrix`, lee ocho trozos de 16 bytes de ocho filas seguidas, y los ocho están en los mismos cuatro bancos. Hay que servirlos de uno en uno.
+
+El arreglo es una <T id="permutacion-xor">permutación con XOR</T>. Los ocho trozos de cada fila se guardan en otro orden, que depende de la fila, y así los de una misma columna caen en bancos distintos:
+
+<Codigo ejemplo="atencion/fusionar" archivo="con-tensor-cores.cu" region="sitio" />
+
+Es una línea, y casi dobla la velocidad. La TMA de Hopper trae esta misma manera de barajar hecha en hardware. En el laboratorio la puedes probar con una matriz de 32 × 32 y ver a qué puerta llama cada carril:
+
+<Laboratorio id="lab12" escena="bancos/sin-gastar-memoria" />
+
+Sospechar de la softmax tenía sentido, porque hay una exponencial por cada pareja y esa unidad hace muy pocas. Pero por cada pareja hay también 128 productos con su suma, que ocupan medio ciclo de los cuatro Tensor Cores de un SM, y la exponencial solo ocupa un dieciseisavo de la suya. Como son unidades distintas, mientras un warp calcula exponenciales otro multiplica. Quitando la softmax del todo se ve lo que cuesta:
+
+<Salida ejemplo="atencion/fusionar" paso="softmax" />
+
+Alrededor de una vigésima parte. Con las 32 768 posiciones de esa salida, la versión de la matriz tardaba 37 ms y esta tarda 7.
+
+## Una cabeza sola no llena la GPU
+
+<Desarrolla tema="cuando-fusionar-pierde" />
+
+En la tabla hay una fila mala. Con 1024 posiciones salen 11 billones de operaciones por segundo, cuando con 65 536 son 40. Cada bloque lleva 64 consultas, y 1024 entre 64 son dieciséis bloques. Esta GPU tiene 36 SM, así que veinte no reciben nada.
+
+Los modelos no hacen una atención sola. Cortan los vectores en varias partes, que se llaman cabezas, y hacen una atención con cada una, con sus propias matrices. GPT-2 mediano tiene dieciséis <F id="17-2022-dao-flashattention" en="fig. 2" />. Para la GPU son más bloques.
+
+<Predice id="dos-cabezas" pregunta="Con 1024 posiciones, ¿cuánto más tardan dos cabezas que una?">
+  <Opcion>El doble</Opcion>
+  <Opcion>La mitad más</Opcion>
+  <Opcion correcta>Lo mismo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="atencion/fusionar" paso="cabezas" />
+
+Con dos cabezas son 32 bloques, y todavía hay un SM para cada uno. A partir de ahí tienen que compartirlos y el tiempo sube, aunque menos que el trabajo, porque a un SM con tres bloques dentro le cuesta más quedarse sin nada que hacer.
+
+  </Respuesta>
+</Predice>
+
+Por eso conviene fijarse en el tamaño antes de decir que una versión es mejor que otra. La sencilla perdía por siete con 1024 posiciones, entre otras cosas, porque sus dieciséis bloques eran de 64 hilos y dejaban la GPU casi vacía. El capítulo siguiente trata de <C id="ocupacion-y-techos">cuánto trabajo hay que tener dentro a la vez</C>.
+
+## Lo que cambió en la segunda versión
+
+<Desarrolla tema="flashattention-2" />
+
+El kernel que hemos escrito se parece más a FlashAttention-2, que publicó el propio Dao un año después. La primera versión llegaba al 25 o al 40 % de lo que podía dar una A100, y la segunda está entre el 50 y el 73 % <F id="17-2023-dao-flashattention2" en="pág. 1" />. Cambió tres cosas.
+
+La primera es el reparto entre bloques. Antes, un bloque se encargaba de una cabeza entera. Con textos largos hay pocas cabezas en marcha y muchos SM parados, que es lo que acabamos de ver. En la segunda versión cada cabeza se reparte también por consultas <F id="17-2023-dao-flashattention2" en="pág. 8" />.
+
+La segunda es el reparto entre los warps de un bloque. En la primera, cada warp se llevaba una parte de las claves y todos trabajaban para las mismas consultas, así que al final de cada tesela tenían que juntar sus resultados en la memoria compartida. Ahora se reparten las consultas, y cada warp acaba las suyas sin hablar con nadie <F id="17-2023-dao-flashattention2" en="pág. 9" />.
+
+La tercera es quitar operaciones que no sean multiplicaciones de matrices. En una A100, las unidades de `float` dan dieciséis veces menos que los Tensor Cores, y una división de más en cada tesela se nota. Por eso la división por la suma se deja para el final <F id="17-2023-dao-flashattention2" en="pág. 5" />.
+
+También cuenta que en un modelo que escribe texto cada posición solo mira a las anteriores. La mitad de las teselas no hacen falta, y saltárselas da entre 1,7 y 1,8 veces más velocidad <F id="17-2023-dao-flashattention2" en="pág. 6" />.
+
+## Hopper, con cada warp en su papel
+
+<Desarrolla tema="flashattention-3-en-hopper" />
+
+En una H100, esa segunda versión se quedaba en el 35 %. La <Hito id="ms-2024-flashattention-pagedattention-hopper-blackwell">tercera</Hito>, de 2024, se escribió para ella <F id="17-2024-shah-flashattention3-hopper" en="pág. 1" />. Aquí no la podemos ejecutar, así que lo que sigue es lo que cuenta su artículo.
+
+Los warps dejan de ser iguales. Unos solo traen datos con la <T id="tma">TMA</T>, y como para dar esa orden basta un hilo, ceden registros a los que calculan <F id="17-2024-shah-flashattention3-hopper" en="pág. 4" />. Los que calculan usan las `wgmma` del <T id="grupo-de-warps">grupo de warps</T>, que no esperan al resultado.
+
+Después está la softmax. En esa GPU, con vectores de 128, las exponenciales tardan la mitad que las multiplicaciones, y con FP8, lo mismo. Si un grupo hace una cosa y luego la otra, los Tensor Cores pasan mucho rato parados. Con dos grupos que se turnan, uno hace la softmax mientras el otro multiplica. Con 8192 posiciones, eso sube de 570 a unos 630 billones de operaciones por segundo <F id="17-2024-shah-flashattention3-hopper" en="págs. 5 y 6" />.
+
+Con FP16 llega a 740 billones, el 75 % del máximo de la tarjeta, y con FP8 se acerca a los 1200. Los números se guardan en <T id="fp8">FP8</T> con una escala distinta para cada tesela, para que un valor muy grande no estropee a todos los demás <F id="17-2024-shah-flashattention3-hopper" en="págs. 1 y 8" />.
+
+## Escribir de palabra en palabra
+
+<Desarrolla tema="la-cache-de-claves-y-valores" />
+
+Hasta aquí teníamos el texto entero. Cuando un modelo contesta, las posiciones van saliendo de una en una. Para escribir la número 1001 hace falta una consulta nueva, y compararla con las 1000 claves de antes.
+
+Esas claves y sus valores ya se calcularon, y no cambian porque el texto siga. Se guardan en la <Define id="cache-de-claves-y-valores">caché de claves y valores</Define>, y cada posición nueva añade los suyos. El trabajo de cada paso es pequeño. Hay que leer toda la caché y hacer con ella un par de operaciones por número, de manera que lo que se tarda vuelve a depender de la memoria <F id="17-2023-kwon-pagedattention-vllm-sosp" en="pág. 3" />.
+
+Con un modelo entero, la caché es grande. En OPT, el de 13 000 millones de parámetros, cada posición tiene una clave y un valor de 5120 números en cada una de sus 40 capas. En FP16 son 800 KB por posición, y una petición de 2048 posiciones necesita 1,6 GB <F id="17-2023-kwon-pagedattention-vllm-sosp" en="pág. 4" />.
+
+Un servidor atiende muchas peticiones a la vez, y al empezar no sabe cuánto va a durar cada una. Lo fácil es reservar el máximo para todas. Entonces, una que acabe en 300 posiciones y tenga reservadas 2048 habrá tenido 1748 huecos vacíos todo el rato, y nadie más ha podido usarlos. En los sistemas que midieron Woosuk Kwon y sus compañeros en 2023, entre el 20 y el 38 % de la memoria de la caché tenía datos <F id="17-2023-kwon-pagedattention-vllm-sosp" en="pág. 2" />. Lo demás estaba reservado o eran restos entre una reserva y otra.
+
+## Una tabla de páginas para la caché
+
+<Desarrolla tema="pagedattention" />
+
+Este problema lo has visto antes. Un programa pide memoria sin saber cuánta usará, y si se la dieran seguida quedarían agujeros por todas partes. El sistema operativo lo arregla cortándola en trozos iguales y apuntando en una <T id="tabla-de-paginas">tabla</T> dónde ha puesto cada uno.
+
+Kwon y los demás hicieron lo mismo con la caché, y la llamaron <Define id="atencion-paginada">PagedAttention</Define>. Se corta en bloques de 16 posiciones. Cuando una petición llena el último, se le da otro, el primero que haya libre, y se apunta en su tabla. En su comparación, los bloques son las páginas, las posiciones son los bytes y las peticiones son los procesos <F id="17-2023-kwon-pagedattention-vllm-sosp" en="págs. 2 y 12" />. La diferencia es que aquí no traduce el procesador. El kernel mira la tabla él mismo:
+
+<Codigo ejemplo="atencion/paginas" archivo="paginas.cu" region="buscar" />
+
+Hemos preparado 256 peticiones de longitudes al azar y hemos dado un paso con todas. En una versión, cada una tiene 2048 sitios seguidos. En la otra, los bloques están desordenados por la memoria.
+
+<Predice id="el-precio-de-la-tabla" pregunta="¿Cuánto se pierde por mirar la tabla en cada posición?">
+  <Opcion>El doble de tiempo, porque son dos lecturas en vez de una</Opcion>
+  <Opcion>Alrededor de una tercera parte</Opcion>
+  <Opcion correcta>Unas pocas centésimas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="atencion/paginas" paso="medir" />
+
+La tabla de cada petición son 512 bytes, que caben de sobra en la L1, así que mirarla casi no se nota al lado de los 256 bytes de clave y valor que hay que leer por posición. La memoria baja de 128 MiB a 34.
+
+  </Respuesta>
+</Predice>
+
+En su sistema, vLLM, midieron entre un 20 y un 26 % más de tiempo en el kernel de la atención <F id="17-2023-kwon-pagedattention-vllm-sosp" en="pág. 12" />. Lo comparaban con otro muy afinado, y el suyo hacía más cosas que el nuestro. Aun así les compensaba con mucho, porque en la memoria que se ahorra caben más peticiones, y con más peticiones a la vez el servidor da de dos a cuatro veces más <F id="17-2023-kwon-pagedattention-vllm-sosp" en="pág. 1" />.
+
+Con una tabla se pueden hacer más cosas. Si a un modelo le piden tres respuestas para la misma pregunta, las tres tablas pueden apuntar a los mismos bloques mientras el texto sea común. Cuando una quiere escribir en un bloque compartido, se le hace una copia <F id="17-2023-kwon-pagedattention-vllm-sosp" en="pág. 7" />. Es la <T id="copia-en-escritura">copia en escritura</T> de `fork`, con bloques de 16 posiciones en vez de páginas de 4 KiB.
+
+<RayosX id="rx-paginas-de-la-cache-kv" />
+
+## Lo que ya habías hecho antes
+
+<Desarrolla tema="la-misma-idea-en-otra-escala" />
+
+Lo que hace FlashAttention se parece mucho a <C id="bloques-y-teselas">recorrer una matriz por bloques</C> en la CPU. Allí se cambiaba el orden de los bucles para que los datos se usaran varias veces antes de salir de la caché. Aquí se trae una tesela de claves a la memoria del SM y se usa con 64 consultas antes de traer otra. En las dos, las operaciones son las que eran y los viajes son menos.
+
+En la atención hubo que arreglar algo antes de poder cambiar el orden, porque la softmax parecía pedir la fila entera. Cuando un cálculo no se deja cortar en teselas, merece la pena mirar qué es lo que lo impide y si eso se puede corregir después.
+
+Con este instrumento puedes cambiar el número de posiciones, el tamaño de los vectores, las cabezas y el formato, y ver cuándo deja de caber cada versión en 8 GB:
+
+<Instrumento id="ins-memoria-de-la-atencion" />
+
+## Ejercicios
+
+<Ejercicio id="los-viajes-de-la-matriz" titulo="Los viajes de la matriz" tipo="lapiz">
+
+Con 16 384 posiciones, calcula cuántos bytes mueve la versión de la matriz solo por esa matriz, en FP16, y cuánto tarda como poco si la memoria da 250 GB/s. Compáralo con la tabla. Haz lo mismo con 4096 y explica por qué ahí no cuadra tan bien.
+
+<Pista>
+
+La matriz va y viene cuatro veces. Mira después cuánto ocupa la matriz y cuánto cabe en la L2.
+
+</Pista>
+
+<Solucion>
+
+La matriz ocupa 16 384² · 2 = 537 millones de bytes. Cuatro veces eso son 2147 millones, que a 250 GB/s tardan 8,6 ms. En la tabla son 9,5.
+
+Con 4096, la matriz ocupa 32 MiB, y cuatro veces eso son 134 millones de bytes, 0,54 ms. Se han medido 0,40. Es menos de lo que dice la cuenta, y por tanto no todo llega a la memoria. La matriz tiene justo el tamaño de la L2, y una parte se queda en ella de un paso al siguiente.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-mayor-nuevo" titulo="Un mayor nuevo, a mano" tipo="lapiz">
+
+Para poder hacerlo sin calculadora, usa 2 en vez de *e*. Una fila tiene los puntos 1, 0, 3 y 1, con los valores 8, 16, 4 y 12. Llegan de dos en dos. Escribe el mayor, la suma y lo acumulado después de cada tesela, y comprueba el resultado haciendo la softmax de los cuatro de una vez.
+
+<Solucion>
+
+Con la primera tesela, el mayor es 1 y los pesos son 2⁰ = 1 y 2⁻¹ = 0,5. La suma es 1,5 y lo acumulado, 8 + 8 = 16.
+
+En la segunda aparece un 3. La corrección es 2¹⁻³ = 0,25, así que la suma pasa a 0,375 y lo acumulado, a 4. Los pesos nuevos son 1 y 0,25. La suma queda en 1,625 y lo acumulado en 4 + 4 + 3 = 11. El resultado es 11 / 1,625 = 6,77.
+
+De una vez, restando 3 a todos, los pesos son 0,25, 0,125, 1 y 0,25, que suman 1,625. Los valores dan 2 + 2 + 4 + 3 = 11.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantos-mayores-nuevos" titulo="Cuántas veces hay que corregir" tipo="lapiz">
+
+En el kernel sencillo, la corrección está dentro de un `if` y solo se hace cuando aparece un punto mayor que todos los anteriores. Si los puntos llegan en cualquier orden, ¿cuántas veces pasa eso en una fila de 65 536? ¿Merece la pena quitar el `if` y corregir en cada vuelta?
+
+<Pista>
+
+La probabilidad de que el número *j* sea el mayor de los *j* primeros es 1/*j*.
+
+</Pista>
+
+<Solucion>
+
+Hay que sumar 1 + 1/2 + 1/3 y así hasta 1/65 536. Esa suma se parece mucho al logaritmo natural de N más 0,58, que aquí es 11,7. En toda la fila se corrige unas doce veces.
+
+Quitar el `if` sería hacer 64 multiplicaciones en cada una de las 65 536 vueltas para que sirvan en doce. En un warp el `if` lo pagan todos en cuanto uno entra, pero incluso con 32 consultas distintas son menos de 400 vueltas.
+
+La versión con Tensor Cores corrige en cada tesela sin preguntar. Allí son 32 multiplicaciones por carril en cada tesela, y a su lado hay 32 exponenciales y 64 instrucciones `mma`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="grupos-mas-grandes" titulo="Grupos de 128 consultas" tipo="diseno">
+
+En nuestro kernel cada bloque resuelve 64 consultas. ¿Qué pasaría con las lecturas si fueran 128? ¿Y con los registros, si los warps siguen siendo cuatro? ¿En qué caso ayudaría?
+
+<Pista>
+
+Cuenta los registros que ocupan las consultas, los puntos y los acumulados de un warp.
+
+</Pista>
+
+<Solucion>
+
+Las lecturas de claves y valores bajan a la mitad, porque hay la mitad de grupos.
+
+Un warp con 16 consultas guarda 16 × 64 puntos en FP32, que son 32 registros por hilo, otros 32 de acumulados y 16 de consultas, que están en FP16. Son 80. Con 32 consultas serían 160, y al sumar los pesos, las claves y las direcciones se acercaría a los 255 que hay como mucho. Además, con más de 170 por hilo ya no caben tres bloques en un SM.
+
+Con textos que caben en la L2 no se ganaría casi nada, porque esas lecturas ya son baratas. Ayudaría cuando las claves y los valores no quepan, o con vectores más largos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cien-preguntas-con-las-mismas-instrucciones" titulo="Cien preguntas con las mismas instrucciones" tipo="diseno">
+
+Un servidor recibe cien peticiones que empiezan igual, con 500 posiciones de instrucciones, y cada una sigue con su pregunta. Con bloques de 16, ¿cuántos bloques ocupan las instrucciones si cada petición guarda las suyas? ¿Y si se comparten? ¿Qué pasa con el último?
+
+<Solucion>
+
+500 entre 16 son 31 bloques llenos y uno con cuatro posiciones, 32 en total. Cada petición con los suyos son 3200.
+
+Compartidos, los 31 llenos se guardan una vez. El último está a medias, y cada petición quiere seguir escribiendo en él, así que hay que hacerle una copia a cada una. Son 31 + 100 = 131 bloques, unas veinticuatro veces menos.
+
+También se ahorra calcularlos. Las claves y los valores de las instrucciones se calculan una vez, y las otras 99 peticiones empiezan por su pregunta.
+
+</Solucion>
+
+</Ejercicio>

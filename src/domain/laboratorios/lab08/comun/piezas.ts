@@ -13,6 +13,7 @@ import { configuracionDeCache, cuentasDeAhora, lineasEnCache } from './marcha.ts
 import type { Marcha } from './marcha.ts';
 import { CUENTAS_A_CERO, lineasTocadas, sumarCuentas } from './memoria.ts';
 import type { Acceso, Cuentas } from './memoria.ts';
+import { rango } from './numeros.ts';
 import { cuantas, decimal, enumerar, hex, tamano } from './texto.ts';
 
 /** Unos bytes seguidos: dónde empiezan y cuántos son. */
@@ -45,11 +46,39 @@ const PATRON_DE_LINEA = /^memoria\/linea-([0-9a-f]+)$/u;
 
 export const piezaDeLinea = (direccion: number): IdPieza => `memoria/linea-${direccion.toString(16)}`;
 
-/** Accesos que tocan alguno de los bytes de un tramo. */
+const BYTES_POR_BLOQUE = 64;
+const bloquesDe = (desde: number, bytes: number): readonly number[] =>
+  rango(Math.floor(desde / BYTES_POR_BLOQUE), Math.floor((desde + bytes - 1) / BYTES_POR_BLOQUE) + 1);
+
+/**
+ * Por cada bloque de 64 bytes, el orden de los accesos que lo tocan. Se hace una vez por traza: al examinar un
+ * estado se pregunta por los accesos de cada pieza, y recorrer mil claves deja una traza de miles.
+ */
+const INDICES = new WeakMap<readonly Acceso[], ReadonlyMap<number, readonly number[]>>();
+
+function indiceDe(traza: readonly Acceso[]): ReadonlyMap<number, readonly number[]> {
+  const guardado = INDICES.get(traza);
+  if (guardado !== undefined) return guardado;
+  const indice = new Map<number, number[]>();
+  traza.forEach(({ direccion, bytes }, orden) => {
+    for (const bloque of bloquesDe(direccion, bytes)) {
+      const suyos = indice.get(bloque);
+      if (suyos === undefined) indice.set(bloque, [orden]);
+      else suyos.push(orden);
+    }
+  });
+  INDICES.set(traza, indice);
+  return indice;
+}
+
+/** Accesos que tocan alguno de los bytes de un tramo, en el orden en que ocurrieron. */
 export function accesosEn(traza: readonly Acceso[], { desde, bytes }: Tramo): readonly Acceso[] {
-  return traza.filter(
-    ({ direccion, bytes: suyos }) => direccion < desde + bytes && desde < direccion + suyos,
-  );
+  const indice = indiceDe(traza);
+  const ordenes = new Set(bloquesDe(desde, bytes).flatMap((bloque) => indice.get(bloque) ?? []));
+  return [...ordenes]
+    .sort((uno, otro) => uno - otro)
+    .flatMap((orden) => traza[orden] ?? [])
+    .filter(({ direccion, bytes: suyos }) => direccion < desde + bytes && desde < direccion + suyos);
 }
 
 /** Qué le ha hecho a un tramo la operación de ahora. Vacío si no lo ha tocado. */
@@ -76,6 +105,24 @@ export function cifrasDeAcceso<Datos, Operacion, Paso, Resultado>(
   ];
 }
 
+/**
+ * Los últimos sitios distintos que ha tocado una operación, como mucho `cuantos`. `sitioDe` dice en cuál cae
+ * una dirección. Una operación que lo recorre todo toca miles, y nadie puede mirarlos a la vez.
+ */
+export function ultimosTocados(
+  traza: readonly Acceso[],
+  cuantos: number,
+  sitioDe: (direccion: number) => number | null,
+): ReadonlySet<number> {
+  const sitios = new Set<number>();
+  for (let orden = traza.length - 1; orden >= 0 && sitios.size < cuantos; orden -= 1) {
+    const acceso = traza[orden];
+    const sitio = acceso === undefined ? null : sitioDe(acceso.direccion);
+    if (sitio !== null) sitios.add(sitio);
+  }
+  return sitios;
+}
+
 /** Direcciones de las líneas en las que cae algún byte de los tramos, de menor a mayor. */
 export function lineasDeTramos(tramos: readonly Tramo[], bytesPorLinea: number): readonly number[] {
   const lineas = new Set<number>();
@@ -86,19 +133,27 @@ export function lineasDeTramos(tramos: readonly Tramo[], bytesPorLinea: number):
   return [...lineas].sort((una, otra) => una - otra);
 }
 
+/** Las de cada estado se calculan una vez: al examinarlo se pregunta por ellas en cada línea. */
+const LINEAS_VISIBLES = new WeakMap<object, readonly number[]>();
+
 /** Las líneas que se enseñan: todas las que ocupa la estructura o, si son muchas, las ya pisadas. */
 function lineasVisibles<Datos, Operacion, Paso, Resultado>(
   suelo: Suelo<Datos, Operacion, Paso, Resultado>,
-  { datos, geometria, cache, medida }: Marcha<Datos, Operacion, Paso, Resultado>,
+  marcha: Marcha<Datos, Operacion, Paso, Resultado>,
 ): readonly number[] {
+  const guardadas = LINEAS_VISIBLES.get(marcha);
+  if (guardadas !== undefined) return guardadas;
+  const { datos, geometria, cache, medida } = marcha;
   const { bytesPorLinea } = geometria;
   const ocupadas = lineasDeTramos(suelo.ocupa(datos), bytesPorLinea);
   const pisadas = [
     ...cache.niveles[0].vistas.map((linea) => linea * bytesPorLinea),
     ...lineasTocadas(medida.traza, bytesPorLinea).map((linea) => linea * bytesPorLinea),
   ];
-  const visibles = ocupadas.length <= LINEAS_A_LA_VISTA ? [...ocupadas, ...pisadas] : pisadas;
-  return [...new Set(visibles)].sort((una, otra) => una - otra);
+  const todas = ocupadas.length <= LINEAS_A_LA_VISTA ? [...ocupadas, ...pisadas] : pisadas;
+  const visibles = [...new Set(todas)].sort((una, otra) => una - otra);
+  LINEAS_VISIBLES.set(marcha, visibles);
+  return visibles;
 }
 
 const NOMBRE_DE_CLASE: Readonly<Record<Exclude<ClaseDeFallo, 'inclusion'>, string>> = {
@@ -333,7 +388,9 @@ export function examinarComun<Datos, Operacion, Paso, Resultado>(
   if (id === 'memoria') return examinarMemoria(suelo, marcha);
   const contador = IDS_DE_CONTADORES.find((uno) => id === `cuentas/${uno}`);
   if (contador !== undefined) return examinarContador(marcha, contador);
-  const linea = Number.parseInt(PATRON_DE_LINEA.exec(id)?.[1] ?? '', 16);
+  const direccion = PATRON_DE_LINEA.exec(id)?.[1];
+  if (direccion === undefined) return null;
+  const linea = Number.parseInt(direccion, 16);
   return lineasVisibles(suelo, marcha).includes(linea) && piezaDeLinea(linea) === id
     ? examinarLinea(suelo, marcha, linea)
     : null;

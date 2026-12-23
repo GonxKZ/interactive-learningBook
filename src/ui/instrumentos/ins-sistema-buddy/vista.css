@@ -496,8 +496,8 @@
       --u: clamp(0.625rem, 4.5cqb, 1.5rem);
     }
 
-    .buddy[data-con-mandos] .buddy__terreno {
-      --u: 0.5rem;
+    .buddy[data-con-mandos] {
+      grid-template-rows: auto auto minmax(56px, 1fr) auto;
     }
 
     .buddy__margen {

@@ -1,19 +1,54 @@
 {
   "id": "simt/el-de-al-lado",
   "titulo": "Leer el número que ha apuntado el carril de al lado",
-  "archivos": ["vecino.cu"],
+  "archivos": [
+    "vecino.cu",
+    "cuentas.cu"
+  ],
   "pasos": [
     {
       "id": "sin-esperar",
       "titulo": "Cada carril escribe y lee sin esperar a nadie",
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vecino.cu -o vecino && ./vecino",
-      "espera": { "clase": "exito", "salida": { "contiene": "leen bien 8\n" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leen bien 8\n"
+        }
+      }
+    },
+    {
+      "id": "en-sass",
+      "titulo": "Los saltos, las citas y los accesos a la hoja, sin esperar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin vecino.cu -o vecino.cubin && cuobjdump -sass vecino.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q' | grep -E 'BSSY|BSYNC|YIELD|ATOMG|BRA|STS|LDS|BAR'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "BSYNC B0"
+        }
+      }
     },
     {
       "id": "con-syncwarp",
       "titulo": "Con __syncwarp entre escribir y leer",
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DESPERAR vecino.cu -o esperando && ./esperando",
-      "espera": { "clase": "exito", "salida": { "contiene": "leen bien 32\n" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leen bien 32\n"
+        }
+      }
+    },
+    {
+      "id": "solo-cuentas",
+      "titulo": "Sin operaciones atómicas en el bucle y sin esperar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuentas.cu -o cuentas && ./cuentas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leen bien 32\n"
+        }
+      }
     }
   ],
   "determinista": true

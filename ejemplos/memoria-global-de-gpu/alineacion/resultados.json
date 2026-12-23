@@ -1,0 +1,37 @@
+{
+  "id": "memoria-global-de-gpu/alineacion",
+  "huella": "e2bb7fa915dbad703bb451c1e53a21bf7c97718279d1e526cd478614720b75d0",
+  "huellas": {
+    "manifiesto": "e2b67e845db71e0e433100215e7d5518bcdbe4cebb76b3fc8c7a3e51751a0baa",
+    "archivos": [
+      {
+        "nombre": "correr.cu",
+        "huella": "ad786f35e4cc8462814349ce8eb4d985635a551185af81e34e018d755968cd20"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:42:50.875Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 25.82
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 correr.cu -o correr && ./correr",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cudaMalloc da una direccion que es multiplo de 1048576\n\nbytes      sectores    ms, warps    ms, warps\ncorridos   por warp     seguidos   salteados\n       0          4         1.08        1.09\n       4          5         1.07        1.42\n      16          5         1.08        1.42\n      32          4         1.08        1.36\n      48          5         1.08        1.41\n      64          4         1.08        1.35\n",
+      "errores": ""
+    }
+  ]
+}

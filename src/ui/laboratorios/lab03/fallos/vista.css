@@ -217,13 +217,15 @@
   }
 
   .fal-marco {
+    --fondo: var(--papel);
+
     grid-column: span 2;
     display: grid;
     align-content: start;
     box-sizing: border-box;
     padding: 0 2px;
     border: var(--trazo) solid var(--tinta-secundaria);
-    background: var(--papel);
+    background: var(--fondo);
     overflow-wrap: anywhere;
   }
 
@@ -232,8 +234,10 @@
     justify-content: space-between;
   }
 
-  .fal-numero > b {
-    font-weight: var(--peso-normal);
+  /* Con su propio fondo: la trama de un marco sucio pasa por detrás y no toca las cifras. */
+  .fal-numero > span {
+    background: var(--fondo);
+    box-shadow: 0 0 0 1px var(--fondo);
   }
 
   .fal-marco:not([data-libre]) > .fal-numero {
@@ -242,10 +246,11 @@
 
   /* Libre, boca abajo. */
   .fal-marco[data-libre] {
+    --fondo: var(--papel-hundido);
+
     grid-column: span 1;
     place-content: center;
     border-color: var(--linea);
-    background: var(--papel-hundido);
     color: var(--tinta-secundaria);
   }
 
@@ -259,8 +264,9 @@
   }
 
   .fal-marco[data-espera] {
+    --fondo: var(--acento-suave);
+
     border-color: var(--acento);
-    background: var(--acento-suave);
   }
 
   /* — El disco ——————————————————————————————————————————————————————————————— */

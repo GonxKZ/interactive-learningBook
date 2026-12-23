@@ -212,8 +212,8 @@ function Marco({
       {...pieza(idDeMarco(marco))}
     >
       <span className="fal-numero">
-        {marco}
-        {contenido !== null && <b>{de.join('')}</b>}
+        <span>{marco}</span>
+        {contenido !== null && <span>{de.join('')}</span>}
       </span>
       {contenido !== null && <span data-valor>{contenido}</span>}
     </span>

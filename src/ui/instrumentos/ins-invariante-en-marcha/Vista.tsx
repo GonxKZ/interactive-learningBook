@@ -97,21 +97,18 @@ function SueloDibujado({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza'
           />
         )}
         {queda !== null && deLaQueda !== null && actuar !== null && (
-          <button
-            type="button"
-            className="bucle__cortar"
+          // Las tijeras se apoyan en lo que van a cortar. Se corta con el letrero de debajo.
+          <span
+            className="bucle__corta"
             data-hacia={queda.ancho >= queda.alto ? 'derecha' : 'abajo'}
             style={trozo(suelo, {
               ...queda,
               ...(queda.ancho >= queda.alto ? { ancho: deLaQueda } : { alto: deLaQueda }),
             })}
-            aria-label={`Corta los cuadrados de ${deLaQueda}`}
-            onClick={() => {
-              actuar({ tipo: 'vuelta' });
-            }}
+            aria-hidden="true"
           >
             <Tijeras />
-          </button>
+          </span>
         )}
       </div>
     </figure>
@@ -138,12 +135,32 @@ function Cuentas({ estado: { vueltas }, pieza }: Pick<Props, 'estado' | 'pieza'>
 
 const SIN_SABER = 'todavía no se sabe';
 
+/** Lo que mide el lado de los cuadrados que tocan ahora, o `null` si ya no queda suelo. */
+function loQueToca(estado: Props['estado']): number | null {
+  const queda = cortarSuelo(estado)?.queda ?? null;
+  return queda === null ? null : Math.min(queda.ancho, queda.alto);
+}
+
 function EnElSuelo(props: Props) {
-  const { estado, pieza } = props;
+  const { estado, pieza, actuar } = props;
+  const toca = loQueToca(estado);
   const lado = estado.fin?.tipo === 'sale' ? estado.fin.respuesta : null;
   return (
     <div className="bucle banco__desliza">
       <SueloDibujado {...props} />
+      <p className="bucle__tarea">
+        {toca !== null && actuar !== null && (
+          <button
+            type="button"
+            className="toque bucle__cortar"
+            onClick={() => {
+              actuar({ tipo: 'vuelta' });
+            }}
+          >
+            corta cuadrados de {toca}
+          </button>
+        )}
+      </p>
       <div className="bucle__alPie">
         <Cuentas {...props} />
         <p {...pieza('baldosa')}>
@@ -265,7 +282,7 @@ function Vigilado(props: Props) {
   const { fin } = estado;
   const [quien, que] = comoAcaba(estado);
   return (
-    <div className="bucle bucle--vigilado">
+    <div className="bucle bucle--vigilado banco__desliza">
       <Lineas {...props} />
       <SueloDibujado {...props} actuar={null} />
       <Vueltas {...props} />

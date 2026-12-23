@@ -29,7 +29,7 @@ test('las tijeras cortan el suelo vuelta a vuelta, hasta la baldosa de 21', asyn
   const suelo = await abrir(page, 'el-suelo');
   const cuentas = ['1071 = 2 × 462 + 147', '462 = 3 × 147 + 21', '147 = 7 × 21 + 0'];
   for (const [lugar, lado] of [462, 147, 21].entries()) {
-    await suelo.getByRole('button', { name: `Corta los cuadrados de ${lado}` }).click();
+    await suelo.getByRole('button', { name: `corta cuadrados de ${lado}` }).click();
     await expect(pieza(suelo, `suelo/corte-${lugar + 1}`)).toHaveText(String(lado));
     await expect(pieza(suelo, `vueltas/vuelta-${lugar + 1}`)).toHaveText(cuentas[lugar] ?? '');
   }
@@ -39,7 +39,7 @@ test('las tijeras cortan el suelo vuelta a vuelta, hasta la baldosa de 21', asyn
 
 test('los cuadrados se dibujan a escala', async ({ page }) => {
   const suelo = await abrir(page, 'el-suelo');
-  await suelo.getByRole('button', { name: 'Corta los cuadrados de 462' }).click();
+  await suelo.getByRole('button', { name: 'corta cuadrados de 462' }).click();
   await expect(pieza(suelo, 'suelo/corte-1')).toBeVisible();
   const [entero, corte] = await Promise.all([
     suelo.locator('.bucle__suelo').boundingBox(),
@@ -71,9 +71,9 @@ test.describe('con el dedo', () => {
 
   test('se corta, y una vuelta se toca por cualquier sitio de su fila', async ({ page }) => {
     const suelo = await abrir(page, 'el-suelo', 390);
-    const tijeras = suelo.locator('.bucle__cortar');
-    await tijeras.scrollIntoViewIfNeeded();
-    const caja = await tijeras.boundingBox();
+    const letrero = suelo.locator('.bucle__cortar');
+    await letrero.scrollIntoViewIfNeeded();
+    const caja = await letrero.boundingBox();
     await page.touchscreen.tap(
       (caja?.x ?? 0) + (caja?.width ?? 0) / 2,
       (caja?.y ?? 0) + (caja?.height ?? 0) / 2,

@@ -14,7 +14,7 @@ Para que un dato se aproveche dos veces con un solo viaje, el segundo uso tiene 
 
 En el producto de matrices, con el resultado en `c[i][j]` y los bucles por `i`, `j` y `k`, el número `b[k][j]` se usa una vez para cada `i`. Entre dos usos se recorre la matriz `b` entera. Si `b` no cabe en la caché, cada vez que se vuelve a un número ya no está.
 
-No se puede cambiar lo que hay que calcular, pero sí el orden, porque las 4096 multiplicaciones no dependen unas de otras. Se parten los bucles para acabar todo lo que se pueda hacer con un trozo pequeño antes de pasar al siguiente. Cada trozo es una tesela, y trabajar así es <Define id="teselado">teselar</Define>.
+No se puede cambiar lo que hay que calcular, pero sí el orden, porque una multiplicación no depende de otra. Se parten los bucles para acabar todo lo que se pueda hacer con un trozo pequeño antes de pasar al siguiente. Cada trozo es una tesela, y trabajar así es <Define id="teselado">teselar</Define>.
 
 <Instrumento id="ins-cache-ideal" escena="con-teselas" />
 
@@ -22,7 +22,7 @@ No se puede cambiar lo que hay que calcular, pero sí el orden, porque las 4096 
 
 <Desarrolla tema="modelo-de-cache-ideal" />
 
-Para contar sin tener que nombrar un procesador hace falta una caché de papel. La del curso 6.172 del MIT tiene sitio para $M$ números, los trae en líneas de $B$, y una línea puede ir a cualquier hueco <F id="mit-6172-2018-lec14" en="p. 10" />. Cuando está llena echa la que más va a tardar en volver a hacer falta. Eso último no lo puede hacer nadie, porque habría que saber lo que va a pedir el programa. Es el <Define id="modelo-de-cache-ideal">modelo de caché ideal</Define>.
+Para contar sin tener que nombrar un procesador hace falta una caché de papel. La del curso 6.172 del MIT tiene sitio para $M$ números, los trae en líneas de $B$, y una línea puede ir a cualquier hueco <F id="mit-6172-2018-lec14" en="p. 10" />. Allí $M$ y $B$ son bytes, y aquí los contamos en números, que cambia las cuentas solo en un factor. Cuando está llena echa la que más va a tardar en volver a hacer falta. Eso último no lo puede hacer nadie, porque habría que saber lo que va a pedir el programa. Es el <Define id="modelo-de-cache-ideal">modelo de caché ideal</Define>.
 
 Hemos programado esa caché, que es fácil si la lista de peticiones se conoce entera. A su lado, otra que echa la que lleva más tiempo sin usarse, LRU, que es lo que intentan las de verdad.
 
@@ -46,7 +46,7 @@ Las cachés de las dos primeras columnas son de 16 líneas. La de la tercera, de
 
 Por una línea que no cabe, LRU las pierde todas, porque echa la que lleva más tiempo sin usarse y en una vuelta esa es justo la siguiente. Quien conoce el futuro sacrifica una en cada vuelta, conserva las demás y falla 37 veces.
 
-Entonces el modelo parece demasiado bueno para fiarse de él. Lo que lo salva es la tercera columna. Si un algoritmo falla $Q$ veces en la caché ideal, con LRU y el doble de sitio falla como mucho $2Q$ <F id="mit-6172-2018-lec14" en="p. 11" />. En las tres filas se cumple.
+Entonces el modelo parece demasiado bueno para fiarse de él. Lo que lo salva es la tercera columna. Si un algoritmo falla $Q$ veces en la caché ideal, con LRU y el doble de sitio falla como mucho $2Q$ <F id="mit-6172-2018-lec14" en="p. 11" />. En las cuatro filas se cumple.
 
 Se puede ver por qué. Llama $k$ a las líneas que caben en la ideal, así que en la otra caben $2k$. Toma un tramo del programa en el que la de LRU falle $2k$ veces. En ese tramo se han pedido por lo menos $2k$ líneas distintas, porque para que LRU falle dos veces en la misma tienen que haberse pedido otras $2k$ entre medias. Al empezar el tramo, la ideal tenía como mucho $k$ de ellas. Las demás, que son $k$ o más, las ha tenido que traer. Por cada $2k$ fallos de una hay al menos $k$ de la otra.
 
@@ -135,7 +135,7 @@ Cuál de ellos corre más depende de lo que cueste cada clase de fallo y de lo q
 
 <Desarrolla tema="orden-de-los-bucles" />
 
-El producto de matrices son tres bucles, y se pueden poner en seis órdenes. En el curso del MIT los midieron todos con matrices de 4096 × 4096 `double` <F id="mit-6172-2018-lec01" en="pp. 30 y 36" />. La segunda columna sale del modelo, con una caché en la que no caben dos filas. En el bucle de dentro, cada matriz puede estar quieta, avanzar por una fila y fallar una de cada ocho veces, o bajar por una columna y fallar siempre.
+El producto de matrices son tres bucles, y se pueden poner en seis órdenes. En el curso del MIT los cronometraron todos con matrices de 4096 × 4096 `double`, y con Cachegrind contaron qué parte de los accesos falla en la última caché <F id="mit-6172-2018-lec01" en="pp. 30 y 36" />. La segunda columna sale del modelo, con una caché en la que no caben dos filas. En el bucle de dentro, cada matriz puede estar quieta, avanzar por una fila y fallar una de cada ocho veces, o bajar por una columna y fallar siempre.
 
 <Comparativa titulo="Los seis órdenes, con la cuenta y con el reloj">
 
@@ -182,7 +182,7 @@ Parte la ejecución en etapas, y acaba cada una cuando se hayan traído $M$ núm
 
 ¿Cuántas multiplicaciones distintas se pueden hacer con ellos? Pon cada una en un cubo, en el punto $(i, j, k)$. El número de `a` que usa es su sombra en una cara, el de `b` su sombra en otra, y el de `c`, en la tercera. Un cuerpo cuyas tres sombras no pasan de $2M$ puntos no puede tener más de $(2M)^{3/2}$. Es lo que le pasa a un dado, que con caras de $s^2$ tiene $s^3$ dentro.
 
-En cada etapa se hacen entonces como mucho $(2M)^{3/2}$ multiplicaciones, y hay $n^3$ por hacer. Hacen falta por lo menos $n^3/(2M)^{3/2}$ etapas, y en cada una, menos quizá la última, se traen $M/B$ líneas. Sale otra vez $n^3/(B\sqrt{M})$ con un número fijo delante, algo mayor que un tercio. Las teselas llegan al mismo sitio con un 3.
+En cada etapa se hacen entonces como mucho $(2M)^{3/2}$ multiplicaciones, y hay $n^3$ por hacer. Hacen falta por lo menos $n^3/(2M)^{3/2}$ etapas, y en cada una, menos quizá la última, se traen $M/B$ líneas. Sale otra vez $n^3/(B\sqrt{M})$ con un número fijo delante, algo mayor que un tercio. Las teselas de verdad se quedan en unas cuatro veces $n^3/(B\sqrt{M})$, como dicen las cuentas de arriba con 8 y 32 KiB. Entre un tercio y cuatro queda sitio para afinar, pero la raíz de $M$ no la mejora ningún orden.
 
 <Nota titulo="Por qué valen las sombras">
 
@@ -204,7 +204,7 @@ Falta poner un número. Este programa es el de los seis bucles, y la caché simu
 
 Son fallos por cada mil multiplicaciones. Mira primero la columna de la caché sin conjuntos, con matrices de 240 × 240. La mejor es la de 24, con 16 fallos, y la fórmula daba 15,6. Tres teselas de 24 no caben. No hace falta. Con los bucles en este orden, lo que tiene que quedarse es la de `b`, y de las otras dos basta con una fila. Por eso con 32, que hace que la de `b` ocupe la caché entera, se estropea de golpe.
 
-Entre 8 y 24 los fallos no bajan seguidos. Las teselas de 12, 18 y 20 parten líneas por la mitad, y las dos mitades se traen por separado. Con la de 18 se falla más que con la de 12.
+Entre 8 y 24 los fallos no bajan seguidos. Las teselas de 12, 18 y 20 parten líneas, y los dos trozos se traen por separado. Con la de 18 se falla más que con la de 12.
 
 La segunda columna es una caché de ocho vías, y va parecida. En la tercera la matriz es de 256 × 256, un poco mayor, y no hay tesela que valga. Una fila son 2048 bytes, 32 líneas, y en esa caché hay 16 conjuntos. Todas las filas de una tesela de `b` van a parar al mismo. La de 8 ocupa ocho líneas, la dieciseisava parte de la caché, y no tiene sitio.
 
@@ -245,7 +245,7 @@ De Python a Java se gana porque lo que se repite mucho deja de interpretarse y s
 
 <Desarrolla tema="empaquetar-como-gotoblas" />
 
-Kazushige Goto y Robert van de Geijn publicaron en 2008 cómo está hecha GotoBLAS, una biblioteca que se acercaba al tope de cada procesador <F id="goto-vandegeijn-2008-gemm" en="p. 1" />. La pieza central multiplica un trozo de `a`, que se queda en la caché, por una tira de `b` <F id="goto-vandegeijn-2008-gemm" en="p. 2" />.
+Kazushige Goto y Robert van de Geijn publicaron en 2008 cómo está hecha GotoBLAS, una biblioteca que se acercaba al tope de cada procesador <F id="goto-vandegeijn-2008-gemm" en="p. 1" />. La pieza central multiplica un trozo de `a`, que se queda en la caché, por una tira de `b` <F id="goto-vandegeijn-2008-gemm" en="pp. 1 y 2" />.
 
 Un trozo de una matriz grande tiene el mal que ya conoces. Sus filas están lejos unas de otras, así que cada una está en su página y varias caen en el mismo conjunto. La solución es copiarlo antes a un array seguido, que se llama <Define id="empaquetado-de-matrices">empaquetar</Define>. Se paga una copia y a cambio el trozo ocupa las páginas justas y sus líneas se reparten por todos los conjuntos.
 

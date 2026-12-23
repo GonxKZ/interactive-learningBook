@@ -37,5 +37,5 @@ export default definirTermino({
       explicacion: 'Al quedar seguida ocupa las menos páginas posibles.',
     },
   ],
-  citas: [{ recurso: 'goto-vandegeijn-2008-gemm', lugar: 'pp. 8 y 9' }],
+  citas: [{ recurso: 'goto-vandegeijn-2008-gemm', lugar: 'pp. 9 y 10' }],
 });

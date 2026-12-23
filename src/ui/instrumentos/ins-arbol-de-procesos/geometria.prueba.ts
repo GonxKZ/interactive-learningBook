@@ -127,6 +127,6 @@ describe('los hilos', () => {
     const [lectura, escritura] = hilosDe(conTuberia, papel);
     expect([lectura?.numero, escritura?.numero]).toEqual([3, 4]);
     expect(lectura?.camino).toContain(' 50.8 9.5V');
-    expect(escritura?.camino).toContain(' 49.2 8.25V');
+    expect(escritura?.camino).toContain(' 49.2 9.5V');
   });
 });

@@ -40,7 +40,7 @@ const ecuacion: Ecuacion = {
     ],
   },
   limites:
-    'El redondeo a múltiplos de 8 no está en la documentación. Lo hemos sacado de lo que contesta `cudaOccupancyMaxActiveBlocksPerMultiprocessor` en esta GPU, y coincide en todos los casos probados. Faltan además los otros dos límites, que son 24 bloques por SM y 100 KB de memoria compartida.',
+    'El redondeo a múltiplos de 8 cambia de una arquitectura a otra. NVIDIA lo da con un ejemplo de Volta, y en esta GPU coincide con lo que contesta `cudaOccupancyMaxActiveBlocksPerMultiprocessor` en todos los casos probados. Faltan además los otros dos límites, que son 24 bloques por SM y 100 KB de memoria compartida.',
   cita: { recurso: '17-2026-nvidia-ada-tuning-guide-13-5', lugar: '§1.4.1.1' },
 };
 

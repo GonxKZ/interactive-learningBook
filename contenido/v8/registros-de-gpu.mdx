@@ -26,7 +26,7 @@ Un hilo de x86-64 ve 16 registros generales. El SM tiene 65 536 de 32 bits, 16
 
 Ahí están los registros de todos los warps que hay dentro, tanto los que calculan como los que esperan, y por eso el planificador puede pasar de uno a otro en cada ciclo sin guardar nada.
 
-En un kernel, `R4` es un registro de cada hilo. Un warp necesita 32 copias, una por carril, que son 128 bytes. La instrucción `FFMA R4, R4, R5, R6` multiplica, suma y deja el resultado, y para un warp entero son 384 bytes que se leen y 128 que se escriben. Cada partición lanza una de esas por ciclo.
+En un kernel, `R4` es un registro de cada hilo. Un warp necesita 32 copias, una por carril, que son 128 bytes. La instrucción `FFMA R4, R4, R5, R6` multiplica, suma y deja el resultado, y para un warp entero son 384 bytes que se leen y 128 que se escriben. Cada partición lanza una de esas por ciclo <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 10" />.
 
 Que los operandos estén tan cerca hace que leerlos salga gratis, con dos excepciones. Una instrucción no puede leer un registro que otra anterior todavía no ha terminado de escribir. Y los registros están repartidos en bancos, que solo pueden entregar unos cuantos valores en cada ciclo <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.2.7" />. <Epi c="observacion">En Volta hay dos, uno para los registros pares y otro para los impares, y cada uno da como mucho dos valores a la misma instrucción.</Epi> Si los tres operandos caen en el mismo, la instrucción se retrasa <F id="17-2018-jia-dissecting-volta" en="págs. 6 y 7" />.
 
@@ -41,10 +41,10 @@ Contra eso hay unas cachés diminutas, que guardan el último operando que se le
 Lo que gasta un kernel se sabe al compilarlo. `-Xptxas -v` le pide a `ptxas`, el programa que convierte PTX en SASS, que lo cuente:
 
 ```bash
-nvcc -O3 -arch=sm_89 -Xptxas -v mezclar.cu
+nvcc -O3 -arch=sm_89 -DSOLO_UNO=6 -Xptxas -v -c mezclar.cu
 ```
 
-Esto contesta con la versión de seis bloques. Toca cada número para saber qué es.
+`-DSOLO_UNO=6` elige la versión de seis bloques. Contesta esto, y al tocar cada número sale lo que es:
 
 <Diseccion id="dis-salida-de-ptxas" />
 
@@ -54,7 +54,7 @@ Con la de tres bloques, todo lo que habla de la pila y de *spill* vale cero:
 
 El kernel guarda 64 números y usa 80 registros. Hacen falta otros para el total, para las direcciones, que ocupan dos cada una, y para llevar la cuenta de las vueltas. Al revés también pasa. Un kernel con cien variables puede apañarse con veinte registros si no las necesita todas a la vez.
 
-Lo que cuenta es el peor momento, cuántos valores hay que conservar en el punto donde más se juntan. A eso se le llama <Define id="presion-de-registros">presión de registros</Define>. En nuestro bucle, los 64 números se usan en todas las vueltas, así que ninguno se puede soltar hasta el final.
+Lo que cuenta es el peor momento, cuántos valores hay que conservar en el punto donde más se juntan. A eso se le llama <Define id="presion-de-registros">presión de registros</Define>. En nuestro bucle, ninguno de los 64 productos cambia de una vuelta a otra. El compilador los calcula antes de empezar, y como hacen falta en todas las vueltas no puede soltar ninguno hasta el final.
 
 Lo primero que conviene mirar de un kernel es la línea de los derrames. La segunda es la de los registros, y como mucho dirá 255, que es el máximo para un hilo <F id="17-2026-nvidia-ada-tuning-guide-13-5" en="§1.4.1.1" />.
 
@@ -66,7 +66,7 @@ Un bloque entra en un SM si hay sitio para todos sus hilos. Los registros de cad
 
 <Salida ejemplo="registros-de-gpu/cuantos-caben" paso="ejecutar" />
 
-Con 40 registros por hilo el SM se llena. Con 41 se pierden ocho warps de golpe. <Epi c="observacion">Los registros se dan de ocho en ocho, y 41 cuestan como 48.</Epi> Otro escalón está entre 64 y 65, y otro entre 128 y 129, donde los bloques de 256 hilos pasan de dos a uno.
+Con 40 registros por hilo el SM se llena. Con 41 se pierden ocho warps de golpe. <Epi c="observacion">Los registros se dan de ocho en ocho, y 41 cuestan como 48.</Epi> La guía de buenas prácticas pone un ejemplo de Volta en el que se redondea a 256 registros por warp, que son ocho por hilo, y avisa de que cambia de una arquitectura a otra <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§11.1.1" />. En esta ha salido lo mismo. Otro escalón está entre 64 y 65, y otro entre 128 y 129, donde los bloques de 256 hilos pasan de dos a uno.
 
 <Ecuacion id="ec-warps-que-caben" />
 
@@ -119,15 +119,15 @@ En una vuelta del bucle hay esto:
 
 <Salida ejemplo="registros-de-gpu/topes" paso="contar" />
 
-Las sesenta y cuatro cuentas están en todas. En la última versión hay además 47 lecturas y 17 escrituras, una por cada cuenta. El bucle tiene el doble de instrucciones y tarda doce veces más, así que no es el número de instrucciones lo que pesa.
+Los 64 productos están calculados antes de entrar en el bucle, y las 64 sumas están dentro en todas las versiones. En la última versión hay además 47 lecturas y 17 escrituras, una por cada cuenta. El bucle tiene el doble de instrucciones y tarda doce veces más, así que no es el número de instrucciones lo que pesa.
 
-Las cuentas se reparten entre las cuatro particiones, y cada una puede lanzar la suya en el mismo ciclo, con unidades para los 32 carriles. Las lecturas y las escrituras van por otro lado. Un SM tiene dieciséis unidades de carga <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 10" />, y a un warp le hacen falta 32. Con todas trabajando a la vez, una lectura de un warp las ocupa dos ciclos, y en esos dos ciclos el SM entero podría haber lanzado ocho cuentas, así que solo con eso el bucle ya sería ocho veces más lento.
+Las cuentas se reparten entre las cuatro particiones, y cada una puede lanzar la suya en el mismo ciclo, con unidades para los 32 carriles. Las lecturas y las escrituras van por otro lado. Un SM tiene dieciséis unidades de carga <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 10" />, y a un warp le hacen falta 32. Con todas trabajando a la vez, una lectura de un warp las ocupa dos ciclos, y en esos dos ciclos el SM entero podría haber lanzado ocho cuentas, así que solo con eso el bucle ya sería ocho veces más lento. La tabla da doce. De dónde sale el resto no lo sabemos.
 
 Cabe otra explicación. Son 240 bytes por hilo, y con seis bloques hay 1536 hilos en el SM. Juntos son 360 KiB y la L1 mide 128, así que quizá el tiempo se vaya en traer de la L2 los valores que ya no caben. Para salir de dudas hemos lanzado las versiones de tres y de seis con menos bloques, de manera que a cada SM le tocaran uno, dos y hasta seis:
 
 <Salida ejemplo="registros-de-gpu/topes" paso="por-bloques" />
 
-La última columna es lo que añade cada bloque a la versión que derrama. Es más o menos lo mismo en los dos primeros, que caben en la L1, que en los cuatro siguientes, que ya no. <Epi c="observacion">Lo que se paga en este kernel es el paso por las unidades de carga, y no lo lejos que acaban los valores.</Epi>
+La última columna es lo que añade cada bloque a la versión que derrama. Es más o menos lo mismo en los dos primeros, que caben en la L1, que en los cuatro siguientes, que ya no. <Epi c="observacion">Lo que se paga en este kernel es el paso por las unidades de carga, y no lo lejos que acaban los valores.</Epi> En otro que además use la memoria compartida, que es la del capítulo siguiente, la distancia puede contar más, porque esa memoria le quita sitio a la L1 <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.2" />.
 
 <Epi c="observacion">Con cuatro bloques, dieciocho accesos en el bucle bastan para que tarde más de cuatro veces lo que con tres.</Epi> En este kernel no compensa derramar ni uno. En otro que pasara el rato esperando a la <T id="memoria-global" adelanto="la que se pide con cudaMalloc, que ven todos los hilos y está en la tarjeta">memoria global</T>, los ocho warps de más podrían ganar lo que cuestan unos pocos derrames, y la guía lo reconoce <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.7" />. No hay regla. Se compila con varios topes y se mide, que es lo que haremos en <C id="ocupacion-y-techos">el capítulo de la ocupación y los techos</C>.
 
@@ -405,7 +405,7 @@ Escribe la cuenta de `k = 0` y la de `k = 63`.
 
 <Salida ejemplo="registros-de-gpu/topes" paso="parejas" />
 
-Con `k = 0` se multiplica `v[0] * v[63]`, y con `k = 63`, `v[63] * v[0]`. Es el mismo producto. En las 64 cuentas solo hay 32 distintos, y ninguno cambia de una vuelta a otra. El compilador los calcula una vez, antes del bucle, y guarda los 32 productos en lugar de los 64 números. Con eso y unos pocos más se queda en 40.
+Con `k = 0` se multiplica `v[0] * v[63]`, y con `k = 63`, `v[63] * v[0]`. Es el mismo producto. En el kernel del capítulo no se repetía ninguno y el compilador tenía que guardar 64. Aquí solo hay 32 distintos, y con esos y unos pocos registros más se queda en 40.
 
 La presión no depende de cuántos datos entran, sino de cuántos valores hay que conservar. Antes de pedir un tope, merece la pena mirar si se puede guardar algo más pequeño, volver a calcular lo que cuesta poco o partir el bucle en dos con menos cosas vivas en cada uno.
 

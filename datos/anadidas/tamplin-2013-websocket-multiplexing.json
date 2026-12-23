@@ -1,22 +1,15 @@
 {
   "id": "tamplin-2013-websocket-multiplexing",
   "title": "A Multiplexing Extension for WebSockets",
-  "authors": [
-    "J. Tamplin",
-    "T. Yoshino"
-  ],
+  "authors": ["J. Tamplin", "T. Yoshino"],
   "year": 2013,
   "first_year": 2013,
   "edition": "borrador 11, caducado",
   "opened": "2026-12-23",
-  "chapters": [
-    "protocolos-de-la-web"
-  ],
+  "chapters": ["protocolos-de-la-web"],
   "category": "especificacion",
   "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
-  "subtopics": [
-    "WebSocket"
-  ],
+  "subtopics": ["WebSocket"],
   "level": "avanzado",
   "language": "en",
   "canonical_url": "https://www.ietf.org/archive/id/draft-ietf-hybi-websocket-multiplexing-11.txt",

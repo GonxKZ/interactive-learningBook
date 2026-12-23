@@ -29,7 +29,8 @@ export default definirTermino({
     {
       termino: 'flujo-http2',
       vinculo: 'se-distingue-de',
-      explicacion: 'Con flujos cada trozo dice de quién es, y las respuestas pueden volver en cualquier orden.',
+      explicacion:
+        'Con flujos cada trozo dice de quién es, y las respuestas pueden volver en cualquier orden.',
     },
   ],
   citas: [

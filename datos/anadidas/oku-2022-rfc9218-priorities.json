@@ -1,23 +1,15 @@
 {
   "id": "oku-2022-rfc9218-priorities",
   "title": "Extensible Prioritization Scheme for HTTP",
-  "authors": [
-    "K. Oku",
-    "L. Pardue"
-  ],
+  "authors": ["K. Oku", "L. Pardue"],
   "year": 2022,
   "first_year": 2022,
   "edition": "RFC 9218",
   "opened": "2026-12-23",
-  "chapters": [
-    "protocolos-de-la-web"
-  ],
+  "chapters": ["protocolos-de-la-web"],
   "category": "especificacion",
   "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
-  "subtopics": [
-    "HTTP/2",
-    "HTTP/3"
-  ],
+  "subtopics": ["HTTP/2", "HTTP/3"],
   "level": "avanzado",
   "language": "en",
   "canonical_url": "https://www.rfc-editor.org/rfc/rfc9218.html",

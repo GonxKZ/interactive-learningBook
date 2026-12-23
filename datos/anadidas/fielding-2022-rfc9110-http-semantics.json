@@ -1,23 +1,15 @@
 {
   "id": "fielding-2022-rfc9110-http-semantics",
   "title": "HTTP Semantics",
-  "authors": [
-    "R. Fielding",
-    "M. Nottingham",
-    "J. Reschke"
-  ],
+  "authors": ["R. Fielding", "M. Nottingham", "J. Reschke"],
   "year": 2022,
   "first_year": 2022,
   "edition": "RFC 9110",
   "opened": "2026-12-23",
-  "chapters": [
-    "protocolos-de-la-web"
-  ],
+  "chapters": ["protocolos-de-la-web"],
   "category": "especificacion",
   "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
-  "subtopics": [
-    "HTTP"
-  ],
+  "subtopics": ["HTTP"],
   "level": "intermedio",
   "language": "en",
   "canonical_url": "https://www.rfc-editor.org/rfc/rfc9110.html",

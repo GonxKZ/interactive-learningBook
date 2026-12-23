@@ -126,7 +126,8 @@ const diseccion: Diseccion = {
       nombre: 'La hache',
       categoria: 'observacion',
       queEs: '`82` con un XOR de `ea` da `68`, que es la «h» en UTF-8.',
-      porQue: 'Hacer dos veces el mismo XOR deja las cosas como estaban, así que tapar y destapar es lo mismo.',
+      porQue:
+        'Hacer dos veces el mismo XOR deja las cosas como estaban, así que tapar y destapar es lo mismo.',
     },
   ],
   relaciones: [
@@ -175,7 +176,10 @@ const diseccion: Diseccion = {
         { pieza: 'primero/fin', texto: 'El mensaje acaba en esta trama.' },
         { pieza: 'primero/tipo', texto: 'Es texto.' },
         { pieza: 'segundo/tapado', texto: 'Hay máscara. Si no la hubiera, cerraría.' },
-        { pieza: 'segundo/longitud', texto: 'Son 4 bytes. Como es menos de 126, no hay más longitud que leer.' },
+        {
+          pieza: 'segundo/longitud',
+          texto: 'Son 4 bytes. Como es menos de 126, no hay más longitud que leer.',
+        },
         { pieza: 'mascara', texto: 'Lee los cuatro bytes siguientes y los guarda.' },
         { pieza: 'datos', texto: 'Lee otros cuatro, les hace el XOR y entrega «hola».' },
       ],

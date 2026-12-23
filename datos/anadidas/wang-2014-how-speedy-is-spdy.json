@@ -1,25 +1,15 @@
 {
   "id": "wang-2014-how-speedy-is-spdy",
   "title": "How Speedy is SPDY?",
-  "authors": [
-    "Xiao Sophia Wang",
-    "Aruna Balasubramanian",
-    "Arvind Krishnamurthy",
-    "David Wetherall"
-  ],
+  "authors": ["Xiao Sophia Wang", "Aruna Balasubramanian", "Arvind Krishnamurthy", "David Wetherall"],
   "year": 2014,
   "first_year": 2014,
   "edition": "NSDI 2014",
   "opened": "2026-12-23",
-  "chapters": [
-    "protocolos-de-la-web"
-  ],
+  "chapters": ["protocolos-de-la-web"],
   "category": "paper",
   "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
-  "subtopics": [
-    "HTTP/2",
-    "medidas"
-  ],
+  "subtopics": ["HTTP/2", "medidas"],
   "level": "avanzado",
   "language": "en",
   "canonical_url": "https://www.usenix.org/system/files/conference/nsdi14/nsdi14-paper-wang_xiao_sophia.pdf",

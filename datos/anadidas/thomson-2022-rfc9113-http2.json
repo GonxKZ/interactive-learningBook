@@ -1,22 +1,15 @@
 {
   "id": "thomson-2022-rfc9113-http2",
   "title": "HTTP/2",
-  "authors": [
-    "M. Thomson",
-    "C. Benfield"
-  ],
+  "authors": ["M. Thomson", "C. Benfield"],
   "year": 2022,
   "first_year": 2022,
   "edition": "RFC 9113",
   "opened": "2026-12-23",
-  "chapters": [
-    "protocolos-de-la-web"
-  ],
+  "chapters": ["protocolos-de-la-web"],
   "category": "especificacion",
   "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
-  "subtopics": [
-    "HTTP/2"
-  ],
+  "subtopics": ["HTTP/2"],
   "level": "avanzado",
   "language": "en",
   "canonical_url": "https://www.rfc-editor.org/rfc/rfc9113.html",

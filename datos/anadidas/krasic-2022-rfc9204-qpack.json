@@ -1,24 +1,15 @@
 {
   "id": "krasic-2022-rfc9204-qpack",
   "title": "QPACK: Field Compression for HTTP/3",
-  "authors": [
-    "C. Krasic",
-    "M. Bishop",
-    "A. Frindell"
-  ],
+  "authors": ["C. Krasic", "M. Bishop", "A. Frindell"],
   "year": 2022,
   "first_year": 2022,
   "edition": "RFC 9204",
   "opened": "2026-12-23",
-  "chapters": [
-    "protocolos-de-la-web"
-  ],
+  "chapters": ["protocolos-de-la-web"],
   "category": "especificacion",
   "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
-  "subtopics": [
-    "HTTP/3",
-    "compresión"
-  ],
+  "subtopics": ["HTTP/3", "compresión"],
   "level": "avanzado",
   "language": "en",
   "canonical_url": "https://www.rfc-editor.org/rfc/rfc9204.html",

@@ -1,23 +1,15 @@
 {
   "id": "robinson-2004-rfc3875-cgi",
   "title": "The Common Gateway Interface (CGI) Version 1.1",
-  "authors": [
-    "D. Robinson",
-    "K. Coar"
-  ],
+  "authors": ["D. Robinson", "K. Coar"],
   "year": 2004,
   "first_year": 2004,
   "edition": "RFC 3875",
   "opened": "2026-12-23",
-  "chapters": [
-    "protocolos-de-la-web"
-  ],
+  "chapters": ["protocolos-de-la-web"],
   "category": "especificacion",
   "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
-  "subtopics": [
-    "HTTP",
-    "CGI"
-  ],
+  "subtopics": ["HTTP", "CGI"],
   "level": "intermedio",
   "language": "en",
   "canonical_url": "https://www.rfc-editor.org/rfc/rfc3875.html",

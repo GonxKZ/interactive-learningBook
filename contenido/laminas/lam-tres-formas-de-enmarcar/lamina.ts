@@ -137,7 +137,8 @@ const lamina: Lamina = {
       nombre: 'Longitud',
       categoria: 'norma',
       queEs: '`00 00 1d`, que son 29. Los nueve bytes de la cabecera no se cuentan.',
-      porQue: 'Se lee antes que nada y ya se sabe dónde empieza la trama siguiente, aunque esta no se entienda.',
+      porQue:
+        'Se lee antes que nada y ya se sabe dónde empieza la trama siguiente, aunque esta no se entienda.',
       sinElla: 'Habría que buscar el final mirando byte a byte, como en HTTP/1.1.',
       ocupa: { regla: EN_TRAMAS, desde: 0, hasta: 2 },
       cita: http2('§4.1'),
@@ -398,9 +399,18 @@ const lamina: Lamina = {
       id: 'a-quien-pertenece',
       titulo: 'De quién es cada trozo',
       pasos: [
-        { pieza: 'texto', texto: 'En texto no lo pone. La respuesta es de la petición más antigua sin contestar.' },
-        { pieza: 'tramas/flujo', texto: 'En HTTP/2 lo dice el número de flujo, y las respuestas se pueden mezclar.' },
-        { pieza: 'mensaje', texto: 'En WebSocket tampoco lo pone. Un mensaje tiene que acabar para que empiece otro.' },
+        {
+          pieza: 'texto',
+          texto: 'En texto no lo pone. La respuesta es de la petición más antigua sin contestar.',
+        },
+        {
+          pieza: 'tramas/flujo',
+          texto: 'En HTTP/2 lo dice el número de flujo, y las respuestas se pueden mezclar.',
+        },
+        {
+          pieza: 'mensaje',
+          texto: 'En WebSocket tampoco lo pone. Un mensaje tiene que acabar para que empiece otro.',
+        },
       ],
     },
     {
@@ -410,7 +420,10 @@ const lamina: Lamina = {
         { pieza: 'texto/cookie', texto: '49 bytes en cada petición.' },
         { pieza: 'tramas/repetidas', texto: 'Un byte, a partir de la segunda.' },
         { pieza: 'tabla', texto: 'Los 49 están aquí, en los dos lados.' },
-        { pieza: 'mensaje', texto: 'Ninguno. Se mandó en el saludo y el servidor se acuerda de quién abrió la conexión.' },
+        {
+          pieza: 'mensaje',
+          texto: 'Ninguno. Se mandó en el saludo y el servidor se acuerda de quién abrió la conexión.',
+        },
       ],
     },
   ],

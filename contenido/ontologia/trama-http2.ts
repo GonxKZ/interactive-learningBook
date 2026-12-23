@@ -24,7 +24,8 @@ export default definirTermino({
     {
       termino: 'flujo-http2',
       vinculo: 'parte-de',
-      explicacion: 'Todas las tramas con cabeceras o datos pertenecen a un flujo. Las que hablan de la conexión llevan el 0.',
+      explicacion:
+        'Todas las tramas con cabeceras o datos pertenecen a un flujo. Las que hablan de la conexión llevan el 0.',
     },
     {
       termino: 'registro-tls',

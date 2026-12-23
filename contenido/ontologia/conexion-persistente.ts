@@ -30,7 +30,10 @@ export default definirTermino({
       como: 'Con `http.client.HTTPConnection`, haciendo varias peticiones con el mismo objeto. `urllib.request.urlopen` abre una cada vez.',
       codigo: "c = http.client.HTTPConnection('a'); c.request('GET', '/1'); c.getresponse().read()",
     },
-    rust: { noExiste: 'La biblioteca estándar no trae HTTP. Las crates que lo hacen guardan las conexiones en el cliente.' },
+    rust: {
+      noExiste:
+        'La biblioteca estándar no trae HTTP. Las crates que lo hacen guardan las conexiones en el cliente.',
+    },
     cuda: { noExiste: 'CUDA no tiene llamadas de red.' },
   },
   vecinos: [
@@ -42,7 +45,8 @@ export default definirTermino({
     {
       termino: 'peticiones-en-tuberia',
       vinculo: 'se-distingue-de',
-      explicacion: 'La conexión persistente espera cada respuesta antes de pedir otra cosa. En tubería no se espera.',
+      explicacion:
+        'La conexión persistente espera cada respuesta antes de pedir otra cosa. En tubería no se espera.',
     },
   ],
   citas: [

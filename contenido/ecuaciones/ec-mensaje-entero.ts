@@ -4,7 +4,8 @@ const ecuacion: Ecuacion = {
   id: 'ec-mensaje-entero',
   titulo: 'Qué posibilidades tiene un mensaje partido de llegar entero',
   tex: 'P = \\left(1 - p\\right)^{n}',
-  seLee: 'La probabilidad de que llegue entero es uno menos la de perder un paquete, elevado al número de paquetes.',
+  seLee:
+    'La probabilidad de que llegue entero es uno menos la de perder un paquete, elevado al número de paquetes.',
   simbolos: [
     {
       id: 'p',
@@ -24,7 +25,8 @@ const ecuacion: Ecuacion = {
       tex: 'n',
       nombre: 'paquetes',
       seLee: 'ene',
-      queEs: 'En cuántos paquetes va partido el mensaje. En un canal de datos caben unos 1150 bytes en cada uno.',
+      queEs:
+        'En cuántos paquetes va partido el mensaje. En un canal de datos caben unos 1150 bytes en cada uno.',
       unidad: null,
       minimo: 1,
       maximo: 1000,

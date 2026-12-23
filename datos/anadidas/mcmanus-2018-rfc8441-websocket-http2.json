@@ -1,22 +1,15 @@
 {
   "id": "mcmanus-2018-rfc8441-websocket-http2",
   "title": "Bootstrapping WebSockets with HTTP/2",
-  "authors": [
-    "P. McManus"
-  ],
+  "authors": ["P. McManus"],
   "year": 2018,
   "first_year": 2018,
   "edition": "RFC 8441",
   "opened": "2026-12-23",
-  "chapters": [
-    "protocolos-de-la-web"
-  ],
+  "chapters": ["protocolos-de-la-web"],
   "category": "especificacion",
   "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
-  "subtopics": [
-    "WebSocket",
-    "HTTP/2"
-  ],
+  "subtopics": ["WebSocket", "HTTP/2"],
   "level": "avanzado",
   "language": "en",
   "canonical_url": "https://www.rfc-editor.org/rfc/rfc8441.html",

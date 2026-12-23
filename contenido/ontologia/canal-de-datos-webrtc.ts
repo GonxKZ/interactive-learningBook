@@ -27,6 +27,9 @@ export default definirTermino({
   ],
   citas: [
     { recurso: 'jesup-2021-rfc8832-dcep', lugar: '§5.1 y §6' },
-    { recurso: '16_lib_2013_grigorik_hpbn_18_webrtc', lugar: '«DataChannel» y «Configuring Message Order and Reliability»' },
+    {
+      recurso: '16_lib_2013_grigorik_hpbn_18_webrtc',
+      lugar: '«DataChannel» y «Configuring Message Order and Reliability»',
+    },
   ],
 });

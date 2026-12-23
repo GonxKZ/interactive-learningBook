@@ -1,0 +1,45 @@
+{
+  "id": "comportamiento-indefinido/vueltas",
+  "huella": "2ac00e6a9e75b8d7301ae8ad24fa45d5e4b90de7a2edae073dfe7fb11ca4dfbb",
+  "huellas": {
+    "manifiesto": "875aefae1308835b9095d9028dd04c4483fa73b4ff99af0e694d5974cd299350",
+    "archivos": [
+      {
+        "nombre": "vueltas.c",
+        "huella": "e8c3ecceb93eec987ca1f6369fd253b3a5c4fe4a9ac947359712b36afee64e1c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:31:49.632Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "niveles",
+      "orden": "for nivel in -O0 -O2; do\n  clang -std=c23 $nivel vueltas.c -o vueltas\n  echo \"$nivel: $(timeout 3 ./vueltas || echo 'tres segundos después sigue dando vueltas')\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O0: tres segundos después sigue dando vueltas\n-O2: 2147483648\n",
+      "errores": ""
+    },
+    {
+      "id": "fwrapv",
+      "orden": "for cc in gcc clang; do\n  $cc -std=c23 -O2 -fwrapv vueltas.c -o vueltas\n  echo \"$cc: $(timeout 3 ./vueltas || echo 'tres segundos después sigue dando vueltas')\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc: tres segundos después sigue dando vueltas\nclang: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-fwrapv",
+      "orden": "clang -O2 -fwrapv -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - vueltas.c | sed -n '/^vueltas:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb'| grep -v 'Lfunc\\|kill' | sed 's/ *# .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vueltas:\n\tlea\teax, [rdi + 1]\n\tcmp\teax, 2\n\tmov\tecx, 1\n\tcmovge\tecx, eax\n\txor\teax, eax\n\ttest\tedi, edi\n\tcmovns\teax, ecx\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

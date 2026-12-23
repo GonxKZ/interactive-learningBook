@@ -88,7 +88,12 @@ function contarLlevadas(funcion: FuncionIr, conCuentas: FuncionIr): readonly Suc
   };
   return conCuentas.bloques.flatMap(({ id: bloque, instrucciones, final }) => {
     const suelto = funcion.bloques.find((uno) => uno.id === bloque)?.final ?? final;
-    const contar = (operandos: readonly Operando[], por: number | null): readonly SucesoDeX86[] => {
+    // Un `no` que cabe en el salto no mira nada: quien mira sigue siendo el salto.
+    const contar = (
+      operandos: readonly Operando[],
+      por: number | null,
+      salta = por === null,
+    ): readonly SucesoDeX86[] => {
       const quien = por === null ? codigo(escribirFinal(funcion, suelto)) : escribir(por);
       return operandos.flatMap((operando): readonly SucesoDeX86[] => {
         if (operando.clase !== 'cuenta') return [];
@@ -96,8 +101,8 @@ function contarLlevadas(funcion: FuncionIr, conCuentas: FuncionIr): readonly Suc
         const ahorro = ahorroDe(cuenta);
         const gana = {
           'una-instruccion': 'Una sola instrucción de la máquina hará las dos cosas.',
-          'guardar-el-resultado': `${por === null ? 'El salto' : 'El `no`'} mirará lo que deja la comparación en los indicadores. No hace falta guardar antes un \`cierto\` o un \`falso\`.`,
-          'el-no': `No hace falta ninguna instrucción: ${por === null ? 'se salta' : 'se mira'} al revés.`,
+          'guardar-el-resultado': `${salta ? 'El salto' : 'El `no`'} mirará lo que deja la comparación en los indicadores. No hace falta guardar antes un \`cierto\` o un \`falso\`.`,
+          'el-no': `No hace falta ninguna instrucción: ${salta ? 'se salta' : 'se mira'} al revés.`,
         }[ahorro];
         return [
           {
@@ -109,7 +114,7 @@ function contarLlevadas(funcion: FuncionIr, conCuentas: FuncionIr): readonly Suc
             anuncio: `Ver qué cabe en ${quien}`,
             relato: `${escribir(cuenta.id)} cabe dentro de ${quien}. ${gana}`,
           },
-          ...contar(cuenta.operandos, cuenta.id),
+          ...contar(cuenta.operandos, cuenta.id, salta),
         ];
       });
     };

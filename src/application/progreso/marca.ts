@@ -5,7 +5,8 @@
  */
 import { CLASES_DE_ELEMENTO } from '#dominio/conexiones/conexiones.ts';
 import { esNombreDeApartado } from '#aplicacion/direcciones.ts';
-import type { Marca } from './progreso.ts';
+import type { Quitada } from './diario.ts';
+import type { ClaseDeMarca, Marca } from './progreso.ts';
 
 const esObjeto = (valor: unknown): valor is Readonly<Record<string, unknown>> =>
   typeof valor === 'object' && valor !== null && !Array.isArray(valor);
@@ -49,6 +50,24 @@ function esElemento(elemento: string, clases: ReadonlySet<string> = CLASES): boo
   return clases.has(clase) && (FORMA.get(clase)?.(resto) ?? true);
 }
 
+const DE_MARCA = {
+  leido: true,
+  posicion: true,
+  apuesta: true,
+  ejercicio: true,
+  nota: true,
+  marcador: true,
+} as const satisfies Readonly<Record<ClaseDeMarca, true>>;
+const esClaseDeMarca = (clase: unknown): clase is ClaseDeMarca =>
+  typeof clase === 'string' && Object.hasOwn(DE_MARCA, clase);
+
+/** El apunte de que se borró una marca. */
+export function esQuitada(valor: unknown): valor is Quitada {
+  if (!esObjeto(valor)) return false;
+  const { clase, elemento, quitada } = valor;
+  return quitada === true && esClaseDeMarca(clase) && typeof elemento === 'string' && esElemento(elemento);
+}
+
 export function esMarca(valor: unknown): valor is Marca {
   if (!esObjeto(valor)) return false;
   const { clase, elemento, cuando } = valor;
@@ -57,7 +76,12 @@ export function esMarca(valor: unknown): valor is Marca {
     case 'leido':
       return esElemento(elemento, SECCION);
     case 'posicion':
-      return esElemento(elemento, CAPITULO) && esApartado(valor['apartado']);
+      return (
+        esElemento(elemento, CAPITULO) &&
+        esApartado(valor['apartado']) &&
+        (valor['titulo'] === undefined || esApartado(valor['titulo'])) &&
+        (valor['tras'] === undefined || Number.isSafeInteger(valor['tras']))
+      );
     case 'apuesta': {
       const opcion = valor['opcion'];
       return (

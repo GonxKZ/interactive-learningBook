@@ -176,7 +176,7 @@ function Registro({ estado, registro, pieza }: Suyo & { readonly registro: numbe
       {...pieza(idDeRegistro(registro))}
     >
       <small>P{registro}</small>
-      <b data-valor>{situacion === 'libre' ? 'libre' : falta ? '…' : valor}</b>
+      <b data-valor>{situacion === 'libre' ? 'libre' : falta ? '?' : valor}</b>
     </span>
   );
 }

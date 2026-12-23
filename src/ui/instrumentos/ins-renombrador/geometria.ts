@@ -149,7 +149,7 @@ export const HUECO = { ancho: 100, alto: 100, paso: 36 } as const;
 
 /** Dónde empieza el cajón dentro de su hueco. Por lo que queda a su izquierda bajan los hilos. */
 const CANTO = 13;
-const CARRIL = 5;
+const CARRIL = 7;
 
 export const filasDe = ({ registros }: Estado): number => Math.ceil(registros.length / COLUMNAS);
 

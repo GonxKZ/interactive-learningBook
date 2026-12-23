@@ -109,7 +109,7 @@ describe('los registros', () => {
 
   it('un nombre que no se ha movido baja recto, y los demás van por el canal de su cajón', () => {
     expect(hiloDelNombre(0, 1)).toBe('M56 0V36');
-    expect(hiloDelNombre(0, 9)).toMatch(/^M56 0V[\d.]+H205V186H213$/u);
+    expect(hiloDelNombre(0, 9)).toMatch(/^M56 0V[\d.]+H207V186H213$/u);
   });
 });
 

@@ -13,10 +13,9 @@
       var(--fila) * (1 + 0.36 + var(--filas)) + 0.375rem + 1.25rem * var(--filas-de-libres) + 0.125rem
     );
     display: grid;
-    grid-template: 'programa' minmax(
-        calc(var(--cabecera) + 3.5 * var(--renglon)),
-        1fr
-      ) 'almacen' auto / minmax(0, 1fr);
+    grid-template:
+      'programa' minmax(calc(var(--cabecera) + 3.5 * var(--renglon)), 1fr)
+      'almacen' auto / minmax(0, 1fr);
     row-gap: 0.375rem;
     box-sizing: border-box;
     /* Mide siempre lo mismo, entre lo que entre y salga lo que salga. */
@@ -423,10 +422,9 @@
   /* A lo ancho de una página, el armario va al lado del programa. */
   @container vista (min-width: 25rem) {
     .renombra {
-      grid-template: 'programa almacen' minmax(calc(var(--cabecera) + 3.5 * var(--renglon)), 1fr) / minmax(
-          0,
-          1fr
-        ) 13.5rem;
+      grid-template:
+        'programa almacen' minmax(calc(var(--cabecera) + 3.5 * var(--renglon)), 1fr) / minmax(0, 1fr)
+        13.5rem;
       column-gap: 1rem;
       block-size: calc(
         min(

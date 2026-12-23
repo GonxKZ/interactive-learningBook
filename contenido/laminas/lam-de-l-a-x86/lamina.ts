@@ -4,7 +4,7 @@ import type { Cita } from '#dominio/compartido/identificadores.ts';
 
 const MANUAL: Cita = {
   recurso: '06-2026-llvm-language-reference-manual',
-  lugar: '«‘llvm.sadd.with.overflow.*’ Intrinsics»',
+  lugar: '«‘llvm.sadd.with.overflow.\\*’ Intrinsics»',
 };
 const LATTNER: Cita = { recurso: '06-2004-lattner-adve-llvm-cgo', lugar: '§2.1, p. 3' };
 

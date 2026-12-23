@@ -339,7 +339,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       seCumple: (estado) => {
         const paso = elQueToca(estado);
         const orden = paso === null ? null : ordenDe(estado.programa, paso);
-        return orden === null || orden.dato !== null || estado.pila.length >= 2;
+        return orden?.dato !== null || estado.pila.length >= 2;
       },
     },
   ],

@@ -109,14 +109,14 @@ const lamina: Lamina = {
     },
     {
       tipo: 'copia',
-      desde: 'proceso/cpu/malloc',
-      hacia: 'proceso/gpu/cudamalloc',
+      desde: 'proceso/gpu/cudamalloc',
+      hacia: 'proceso/cpu/malloc',
       explicacion: 'Sube, porque el origen es de la CPU y el destino, de la GPU.',
     },
     {
       tipo: 'copia',
-      desde: 'proceso/gpu/cudamalloc',
-      hacia: 'proceso/cpu/fijado',
+      desde: 'proceso/cpu/fijado',
+      hacia: 'proceso/gpu/cudamalloc',
       explicacion: 'Baja.',
     },
   ],

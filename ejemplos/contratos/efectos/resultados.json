@@ -1,0 +1,37 @@
+{
+  "id": "contratos/efectos",
+  "huella": "a84690692e9f60631aed4531105e965b25c5444657d45615e9edb0ee70a316ec",
+  "huellas": {
+    "manifiesto": "4b73426577b89ba5c5172af70d2a75e0ea3bf3521ec6572615e8e90ce5857b97",
+    "archivos": [
+      {
+        "nombre": "apuntar.cpp",
+        "huella": "22a411b3cfb2e468f0af3bcfeb185b606b725b2efe33c9df641e0ea6b8390799"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:18:59.861Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comprobando",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts apuntar.cpp -o apuntar && ./apuntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "consultas: 3\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-mirar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-semantic=default:ignore apuntar.cpp -o apuntar && ./apuntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "consultas: 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "dos-streams/parar",
+  "titulo": "Tuberías con una fuente que no se acaba",
+  "archivos": ["Infinitos.java", "Desborda.java", "Agota.java"],
+  "pasos": [
+    {
+      "id": "infinitos",
+      "titulo": "Un limit, en tres sitios",
+      "orden": "javac Infinitos.java && java Infinitos",
+      "espera": { "clase": "exito", "salida": { "contiene": "[2, 4, 6, 8, 10, 12]" } }
+    },
+    {
+      "id": "desborda",
+      "titulo": "Pedir cinco menores que cuatro",
+      "orden": "javac Desborda.java && java Desborda",
+      "espera": { "clase": "exito", "salida": { "contiene": "-2147483648" } }
+    },
+    {
+      "id": "agota",
+      "titulo": "Ordenar lo que no se acaba, con 64 MB como mucho",
+      "orden": "javac Agota.java && java -Xmx64m Agota 2>&1 | head -1",
+      "espera": { "clase": "exito", "salida": { "contiene": "OutOfMemoryError" } }
+    }
+  ],
+  "determinista": true
+}

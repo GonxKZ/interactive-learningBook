@@ -7,13 +7,15 @@
     display: grid;
     gap: var(--e2);
     grid-template-columns: minmax(0, 1fr);
-    align-content: start;
+    align-content: space-between;
     /* Un número entero de píxeles, para que ningún renglón empiece a medio píxel. */
     font: 0.75rem / 0.9375rem var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
   }
 
   .cid.banco__desliza {
+    /* Con menos, en un teléfono dos historias llenan justo una página y la tira se queda partida. */
+    min-block-size: min(17.5rem, var(--alto-de-dibujo) + 2 * var(--contorno));
     max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
   }
 

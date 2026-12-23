@@ -112,7 +112,7 @@ Un `para` al que le quedan vueltas es una vuelta suelta y, detrás, otro `para` 
 
 <Salida ejemplo="semantica-formal/de-l" paso="para" />
 
-Cada `para` que aparece empieza más cerca del final que el anterior, y por eso todos se acaban.
+Cada `para` que aparece empieza más cerca del final que el anterior. En L no hay otra clase de bucle, y por eso todos se acaban.
 
 Las dos maneras cuentan lo mismo de un programa que termina bien. Si no termina se nota la diferencia. Con el paso grande simplemente no hay derivación, y no se sabe si es porque el programa da vueltas sin fin o porque ha llegado a algo sin sentido, como sumar un número y un texto. Con el paso pequeño, lo primero son pasos que no acaban nunca, y lo segundo, un último paso detrás del que no hay ninguno <F id="06-1992-nielson-nielson-semantics-with-applications" en="§2.4, pág. 45" />. También hace falta el paso pequeño cuando hay dos programas trabajando a la vez en la misma memoria, porque uno puede ver los estados por los que pasa el otro <F id="06-2026-pierce-software-foundations-vol2-smallstep" en="principio" />.
 
@@ -219,24 +219,24 @@ El problema viene con los bucles de los que no se sabe cuántas vueltas darán. 
 mientras x != 0 { x = x - 2; pasos = pasos + 1; }
 ```
 
-¿Qué función es? Si `x` es 0, la que no cambia nada. Si no lo es, la que hace el cuerpo y después… el bucle otra vez. La función que buscamos sale en su propia definición, y eso es una ecuación en la que la incógnita es una función. A ella se llega poco a poco. Empezamos con `f0`, que no sabe la respuesta de ningún caso. Con ella hacemos `f1`, que mira la condición, da una vuelta y le pregunta el resto a `f0`. Con `f1`, `f2`, y así.
+¿Qué función es? Si `x` es 0, la que no cambia nada. Si no lo es, la que hace el cuerpo y después… el bucle otra vez. La función que buscamos sale en su propia definición, y eso es una ecuación en la que la incógnita es una función. A ella se llega poco a poco. Empezamos con `f0`, que no sabe la respuesta de ningún caso. Con ella hacemos `f1`, que mira la condición, da una vuelta y le pregunta el resto a `f0`. Con `f1`, `f2`, y así hasta `f5`, que con `f0` son seis.
 
 <Codigo ejemplo="semantica-formal/de-l" archivo="denota.ts" region="denota" resalta="12-18" />
 
-<Predice id="el-tres" pregunta="En la tabla hay una fila para cada función, con los pasos que dice que hay que dar desde cada `x`. ¿En qué fila aparece por primera vez algo en la columna del 3?">
-  <Opcion>En la de `f3`</Opcion>
-  <Opcion>En la de `f4`</Opcion>
-  <Opcion correcta>En ninguna</Opcion>
+<Predice id="el-tres" pregunta="Le preguntamos a cada función cuántos pasos hay que dar desde cada `x`. ¿Cuál es la primera que contesta algo para el 3?">
+  <Opcion>`f3`</Opcion>
+  <Opcion>`f4`</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
   <Respuesta>
 
 <Salida ejemplo="semantica-formal/de-l" paso="denota" />
 
-Del 3 se pasa al 1 y del 1 al −1. Se salta el 0 y sigue bajando. Da igual cuántas filas se añadan.
+Del 3 se pasa al 1 y del 1 al −1. Se salta el 0 y sigue bajando. Da igual cuántas funciones se añadan.
 
   </Respuesta>
 </Predice>
 
-Cada fila de la tabla tiene lo de la anterior y un caso más. El significado del bucle es la función que se obtiene juntándolas todas, las seis de la tabla y las infinitas que irían debajo. Si una casilla no se llena nunca, la función no está definida en ella, y es la manera que tiene de decir que desde ahí el bucle no acaba. A esa función, si se le da una vuelta más, no le pasa nada. {/* sin enlazar: punto fijo */}Es un *punto fijo*, y demostrar que existe, y que es el que se quiere, es la parte difícil <F id="06-1971-scott-strachey-toward-mathematical-semantics" en="§2 y §3" />.
+Cada función sabe lo de la anterior y un caso más. El significado del bucle es la que se obtiene juntándolas todas, estas seis y las infinitas que irían detrás. Y si con algún número no llega a contestar ninguna, tampoco está definida la que las junta, y es la manera que tiene de decir que desde ahí el bucle no acaba. A esa función, si se le da una vuelta más, no le pasa nada. {/* sin enlazar: punto fijo */}Es un *punto fijo*, y demostrar que existe, y que es el que se quiere, es la parte difícil <F id="06-1971-scott-strachey-toward-mathematical-semantics" en="§2 y §3" />.
 
 Con el `para` de L no hace falta nada de esto. Se sabe cuántas vueltas son antes de empezar, y el bucle es la función del cuerpo aplicada ese número de veces.
 
@@ -274,7 +274,7 @@ Lo que `x` valga después es lo que `x + 1` vale antes. Si `x + 1 == 5` es verda
   </Respuesta>
 </Predice>
 
-El axioma de la asignación dice eso mismo de cualquier variable, de cualquier expresión y de cualquier cosa que se quiera después. Es una regla sin premisas.
+Si después de `x = e` se quiere una cosa, basta con que antes sea verdad esa misma cosa con `e` donde pone `x`. Es el axioma de la asignación, una regla sin premisas.
 
 $$
 \{\, Q[e/x] \,\}\ \ x = e;\ \ \{\, Q \,\}
@@ -316,7 +316,9 @@ $$
 \frac{\{\, I \wedge n \le i < m \,\}\ s\ \{\, I[i{+}1/i] \,\}}{\{\, I[n/i] \,\}\ \texttt{para i en } n\texttt{..}m\ \{s\}\ \{\, I[m/i] \,\}} \quad (n \le m)
 $$
 
-Si una vuelta cualquiera que empieza con $I$ acaba con $I$ para la siguiente, entonces, si es verdad con la `i` del principio, al terminar lo es con la del final. Para usarla hay que comprobar tres cosas. Que $I$ sea verdad al empezar, que cada vuelta lo conserve, y que al acabar baste para lo que se quería. Nuestro programa las prueba con todos los estados que se pueden hacer con números de −2 a 6.
+Si una vuelta cualquiera que empieza con $I$ acaba con $I$ para la siguiente, entonces, si es verdad con la `i` del principio, al terminar lo es con la del final. La regla tiene una condición, que el cuerpo no cambie ninguna variable de la que salgan $n$ o $m$. El `para` las calcula una vez, al entrar, e $I[m/i]$ se lee al final, cuando la cota podría ser otra. En `para i en 0..a { a = a - 1; }`, con `a` a 4, `a + i` vale 4 en todas las vueltas. La regla diría que al acabar `a + a` es 4, y `a` acaba siendo 0. En la división no puede pasar, porque la cota es un parámetro, y en L los parámetros no cambian.
+
+Para usarla hay que comprobar tres cosas. Que $I$ sea verdad al empezar, que cada vuelta lo conserve, y que al acabar baste para lo que se quería. Nuestro programa las prueba con todos los estados que se pueden hacer con números de −2 a 6.
 
 <Predice id="basta-la-igualdad" pregunta="Queremos demostrar que al acabar `a == r + b * q` y además `r < b`, con `b` de 1 en adelante. ¿Basta con el invariante `a == r + b * q`?">
   <Opcion>Sí, porque es verdad en todas las vueltas</Opcion>
@@ -334,7 +336,7 @@ Un invariante se busca mirando el final y preguntándose por qué es verdad lo q
 
 <Salida ejemplo="semantica-formal/de-l" paso="fuerte" />
 
-Con esto se han probado 215 estados y no se ha demostrado nada de los demás. Para demostrarlo hay que hacerlo con letras. Si `r >= b` y `r <= a - vuelta`, después de restar, `r - b` es menor o igual que `a - vuelta - b`, que como `b` es al menos 1 no pasa de `a - (vuelta + 1)`. Es lo que pide el invariante para la vuelta siguiente, y vale para todos los números a la vez.
+Con esto se han probado 215 estados y no se ha demostrado nada de los demás. Para demostrarlo hay que hacerlo con letras. Si `r >= b` y `r <= a - vuelta`, después de restar, `r - b` es menor o igual que `a - vuelta - b`, que como `b` es al menos 1 no pasa de `a - (vuelta + 1)`. Es lo que pide el invariante para la vuelta siguiente. Y si `r` ya era menor que `b`, la vuelta no toca nada y lo sigue siendo. Vale para todos los números a la vez.
 
 Floyd habría tenido que demostrar aparte que el bucle se acaba, con una cantidad que bajase. En L un `para` acaba siempre, y lo que hay que demostrar es que con las vueltas que se le han puesto le da tiempo. Con la mitad, `0..a / 2`, no le da.
 
@@ -344,7 +346,7 @@ El instrumento hace esas tres comprobaciones con el invariante que escribas, y e
 
 <Instrumento id="ins-invariante-a-prueba" escena="division" />
 
-## Si es que acaba
+## Una promesa con condición
 
 <Desarrolla tema="correccion-parcial-y-total" />
 

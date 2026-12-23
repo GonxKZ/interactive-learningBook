@@ -1,0 +1,372 @@
+template <class T> void f(T x) = delete; void f(int x);
+f(2.5);
+  => error: La función que toca, `f(T)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar.
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `T = double`, los parámetros quedan así: `f(double)`.
+  [Pasar `2.5`] `2.5` llega a `double` tal como es.
+  [Mirar la pareja `int x` sobre `2.5`] En `int x` no queda ningún hueco, así que de `2.5` no se deduce nada. Ya se verá si llega.
+  [Escribir la función que sale] Los parámetros quedan así: `f(int)`.
+  [Pasar `2.5`] `2.5` se convierte en `int`.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Recibe mejor `2.5`: aquí llega sin cambiar de tipo, y en la otra se convierte en `int`. Lo dice `[over.match.best.general]` ¶2.1.
+  [Usar la que se ha elegido] La función que toca, `f(T)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+template <class T> void f(T x) = delete; void f(int x);
+f('a');
+  => error: La función que toca, `f(T)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar.
+  [Apoyar `T` sobre `char`] `T` sobre `char`. El hueco se queda con lo que hay debajo: `char`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `char`.
+  [Escribir la función que sale] Con `T = char`, los parámetros quedan así: `f(char)`.
+  [Pasar `'a'`] `'a'` llega a `char` tal como es.
+  [Mirar la pareja `int x` sobre `'a'`] En `int x` no queda ningún hueco, así que de `'a'` no se deduce nada. Ya se verá si llega.
+  [Escribir la función que sale] Los parámetros quedan así: `f(int)`.
+  [Pasar `'a'`] `'a'` se convierte en `int`.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Recibe mejor `'a'`: aquí llega sin cambiar de tipo, y en la otra se agranda a `int`. Lo dice `[over.match.best.general]` ¶2.1.
+  [Usar la que se ha elegido] La función que toca, `f(T)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+template <class T> void f(T x) = delete;
+f(3);
+  => error: La función que toca, `f(T)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Usar la que se ha elegido] La función que toca, `f(T)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+template <class T> void f(T x) = delete; template <class T> void f(T *x);
+f(3);
+  => error: La función que toca, `f(T)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Apoyar `*` sobre `int`] `*` sobre `int`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> void f(T *x)`] `template <class T> void f(T *x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Usar la que se ha elegido] La función que toca, `f(T)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+extern int *p;
+template <class T> void f(T x) = delete; template <class T> void f(T *x);
+f(p);
+  => sale: void
+  [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
+  [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
+  [Pasar `p`] `p` llega a `int *` tal como es.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int *)`.
+  [Pasar `p`] `p` llega a `int *` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T *x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x);
+f(n);
+  => error: El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use.
+  [Apoyar `T` sobre `N`] `T` sobre `N`. El hueco se queda con lo que hay debajo: `N`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `N`.
+  [Escribir la función que sale] Con `T = N`, los parámetros quedan así: `f(N)`.
+  [Pasar `n`] `n` llega a `N` tal como es.
+  [Usar la que se ha elegido] El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x);
+f(std::move(n));
+  => error: El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use.
+  [Apoyar `T` sobre `N`] `T` sobre `N`. El hueco se queda con lo que hay debajo: `N`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `N`.
+  [Escribir la función que sale] Con `T = N`, los parámetros quedan así: `f(N)`.
+  [Pasar `std::move(n)`] `std::move(n)` llega a `N` tal como es.
+  [Usar la que se ha elegido] El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x);
+f<N &>(n);
+  => sale: void
+  [Preparar la pareja `N &x` sobre `n`] Se pide una referencia. Se compara `N`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `N &x` sobre `n`] En `N &x` no queda ningún hueco, así que de `n` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] `T` es `N &` porque lo pone entre `<` y `>`. Lo escrito no se deduce.
+  [Escribir la función que sale] Con `T = N &`, los parámetros quedan así: `f(N &)`.
+  [Pasar `n`] `N &` se liga a `n`, sin copiar nada.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x);
+f(&n);
+  => sale: void
+  [Apoyar `T` sobre `N *`] `T` sobre `N *`. El hueco se queda con lo que hay debajo: `N *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `N *`.
+  [Escribir la función que sale] Con `T = N *`, los parámetros quedan así: `f(N *)`.
+  [Pasar `&n`] `&n` llega a `N *` tal como es.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x);
+auto x = n;
+  => error: El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use.
+  [Apoyar `auto` sobre `N`] `auto` sobre `N`. El hueco se queda con lo que hay debajo: `N`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `N`.
+  [Escribir el tipo que sale] Con `auto = N`, `x` es de tipo `N`.
+  [Pasar `n`] `n` llega a `N` tal como es.
+  [Usar la que se ha elegido] El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x);
+auto &x = n;
+  => sale: N &
+  [Preparar la pareja `auto &x` sobre `n`] Se pide una referencia. Se compara `auto`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `auto` sobre `N`] `auto` sobre `N`. El hueco se queda con lo que hay debajo: `N`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `N`.
+  [Escribir el tipo que sale] Con `auto = N`, `x` es de tipo `N &`.
+  [Pasar `n`] `N &` se liga a `n`, sin copiar nada.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x);
+decltype(auto) x = n;
+  => error: El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use.
+  [Leer la línea] El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x);
+decltype(auto) x = (n);
+  => sale: N &
+  [Mirar `(n)`] `(n)` es un lvalue de tipo `N`. Los lvalues llevan un `&`.
+  [Escribir el tipo de `x`] Con `decltype(auto)` no hay molde que valga: `x` es de tipo `N &`, con el signo de su categoría puesto. Lo dice `[dcl.type.auto.deduct]` ¶4.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(const T &x);
+f(n);
+  => sale: void
+  [Preparar la pareja `const T &x` sobre `n`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `N`] `const T` sobre `N`. El hueco se queda con lo que hay debajo: `N`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `N`.
+  [Escribir la función que sale] Con `T = N`, los parámetros quedan así: `f(const N &)`.
+  [Pasar `n`] `const N &` se liga a `n`, sin copiar nada.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(const T &x);
+f(std::move(n));
+  => sale: void
+  [Preparar la pareja `const T &x` sobre `std::move(n)`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `N`] `const T` sobre `N`. El hueco se queda con lo que hay debajo: `N`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `N`.
+  [Escribir la función que sale] Con `T = N`, los parámetros quedan así: `f(const N &)`.
+  [Pasar `std::move(n)`] `const N &` se liga a `std::move(n)`, sin copiar nada.
+
+struct N { N(const N &) = delete; }; struct Con { N n; }; extern Con n; template <class T> void f(T x);
+f(n);
+  => error: Un `Con` no se puede copiar: su miembro `n` no lo permite.
+  [Apoyar `T` sobre `Con`] `T` sobre `Con`. El hueco se queda con lo que hay debajo: `Con`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Con`.
+  [Escribir la función que sale] Con `T = Con`, los parámetros quedan así: `f(Con)`.
+  [Pasar `n`] `n` llega a `Con` tal como es.
+  [Usar la que se ha elegido] Un `Con` no se puede copiar: su miembro `n` no lo permite. Lo dice `[class.copy.ctor]` ¶10.
+
+struct N { N(const N &) = delete; }; struct Con { N n; }; extern Con n; template <class T> void f(T x);
+f(n.n);
+  => error: El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use.
+  [Apoyar `T` sobre `N`] `T` sobre `N`. El hueco se queda con lo que hay debajo: `N`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `N`.
+  [Escribir la función que sale] Con `T = N`, los parámetros quedan así: `f(N)`.
+  [Pasar `n.n`] `n.n` llega a `N` tal como es.
+  [Usar la que se ha elegido] El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x); void f(const N &x);
+f(n);
+  => sale: void
+  [Apoyar `T` sobre `N`] `T` sobre `N`. El hueco se queda con lo que hay debajo: `N`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `N`.
+  [Escribir la función que sale] Con `T = N`, los parámetros quedan así: `f(N)`.
+  [Pasar `n`] `n` llega a `N` tal como es.
+  [Preparar la pareja `const N &x` sobre `n`] Se pide una referencia. Se compara `const N`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Mirar la pareja `const N &x` sobre `n`] En `const N &x` no queda ningún hueco, así que de `n` no se deduce nada. Ya se verá si llega.
+  [Escribir la función que sale] Los parámetros quedan así: `f(const N &)`.
+  [Pasar `n`] `const N &` se liga a `n`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `void f(const N &x)`. Reciben los argumentos igual de bien, y esta no es una plantilla. Lo dice `[over.match.best.general]` ¶2.4.
+
+struct N { N(const N &) = delete; }; extern N n; template <class T> void f(T x, N y);
+f(3, n);
+  => error: El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `N y` sobre `n`] En `N y` no queda ningún hueco, así que de `n` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, N)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Pasar `n`] `n` llega a `N` tal como es.
+  [Usar la que se ha elegido] El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+struct M { M(M &&); }; extern M m1; extern const M cm; template <class T> void f(T x);
+f(m1);
+  => error: `M` declara cómo se mueve y no cómo se copia. Entonces el compilador borra la copia.
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `m1`] `m1` llega a `M` tal como es.
+  [Usar la que se ha elegido] `M` declara cómo se mueve y no cómo se copia. Entonces el compilador borra la copia. Lo dice `[class.copy.ctor]` ¶6.
+
+struct M { M(M &&); }; extern M m1; extern const M cm; template <class T> void f(T x);
+f(std::move(m1));
+  => sale: void
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `std::move(m1)`] `std::move(m1)` llega a `M` tal como es.
+
+struct M { M(M &&); }; extern M m1; extern const M cm; template <class T> void f(T x);
+f(std::move(cm));
+  => error: `M` declara cómo se mueve y no cómo se copia. Entonces el compilador borra la copia.
+  [Preparar la pareja `T x` sobre `std::move(cm)`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `std::move(cm)`] `std::move(cm)` llega a `M` tal como es.
+  [Usar la que se ha elegido] `M` declara cómo se mueve y no cómo se copia. Entonces el compilador borra la copia. Lo dice `[class.copy.ctor]` ¶6.
+
+struct M { M(M &&); }; extern M m1; extern const M cm; template <class T> void f(T x);
+auto x = m1;
+  => error: `M` declara cómo se mueve y no cómo se copia. Entonces el compilador borra la copia.
+  [Apoyar `auto` sobre `M`] `auto` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `M`.
+  [Escribir el tipo que sale] Con `auto = M`, `x` es de tipo `M`.
+  [Pasar `m1`] `m1` llega a `M` tal como es.
+  [Usar la que se ha elegido] `M` declara cómo se mueve y no cómo se copia. Entonces el compilador borra la copia. Lo dice `[class.copy.ctor]` ¶6.
+
+struct M { M(M &&); }; extern M m1; extern const M cm; template <class T> void f(T x);
+auto x = std::move(m1);
+  => sale: M
+  [Apoyar `auto` sobre `M`] `auto` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `M`.
+  [Escribir el tipo que sale] Con `auto = M`, `x` es de tipo `M`.
+  [Pasar `std::move(m1)`] `std::move(m1)` llega a `M` tal como es.
+
+struct M { M(M &); }; extern M m1; extern const M cm; template <class T> void f(T x);
+f(m1);
+  => sale: void
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `m1`] `m1` llega a `M` tal como es.
+
+struct M { M(M &); }; extern M m1; extern const M cm; template <class T> void f(T x);
+f(std::move(m1));
+  => error: El constructor de `M` es de tipo `(M &)`, y no admite un xvalue de tipo `M`.
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `std::move(m1)`] `std::move(m1)` llega a `M` tal como es.
+  [Usar la que se ha elegido] El constructor de `M` es de tipo `(M &)`, y no admite un xvalue de tipo `M`. Lo dice `[over.match.viable]` ¶1.
+
+struct M { M(M &); }; extern M m1; extern const M cm; template <class T> void f(T x);
+f(cm);
+  => error: El constructor de `M` es de tipo `(M &)`, y no admite un lvalue de tipo `const M`.
+  [Preparar la pareja `T x` sobre `cm`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `cm`] `cm` llega a `M` tal como es.
+  [Usar la que se ha elegido] El constructor de `M` es de tipo `(M &)`, y no admite un lvalue de tipo `const M`. Lo dice `[over.match.viable]` ¶1.
+
+struct M { M(const M &); }; extern M m1; extern const M cm; template <class T> void f(T x);
+f(m1);
+  => sale: void
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `m1`] `m1` llega a `M` tal como es.
+
+struct M { M(const M &); }; extern M m1; extern const M cm; template <class T> void f(T x);
+f(std::move(m1));
+  => sale: void
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `std::move(m1)`] `std::move(m1)` llega a `M` tal como es.
+
+struct M { M(const M &); }; extern M m1; extern const M cm; template <class T> void f(T x);
+f(cm);
+  => sale: void
+  [Preparar la pareja `T x` sobre `cm`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `cm`] `cm` llega a `M` tal como es.
+
+struct M { ~M() = delete; }; extern M m1; template <class T> void f(T x);
+f(m1);
+  => error: Un `M` no se puede destruir: su destructor está borrado con `= delete`.
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `m1`] `m1` llega a `M` tal como es.
+  [Usar la que se ha elegido] Un `M` no se puede destruir: su destructor está borrado con `= delete`. Lo dice `[class.dtor]` ¶14.
+
+struct M { ~M() = delete; }; extern M m1; template <class T> void f(T x);
+f(&m1);
+  => sale: void
+  [Apoyar `T` sobre `M *`] `T` sobre `M *`. El hueco se queda con lo que hay debajo: `M *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M *`.
+  [Escribir la función que sale] Con `T = M *`, los parámetros quedan así: `f(M *)`.
+  [Pasar `&m1`] `&m1` llega a `M *` tal como es.
+
+class M { M(const M &); }; extern M m1; template <class T> void f(T x);
+f(m1);
+  => error: El constructor de `M` que hace falta no es público: solo se puede nombrar desde dentro de su clase.
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `m1`] `m1` llega a `M` tal como es.
+  [Usar la que se ha elegido] El constructor de `M` que hace falta no es público: solo se puede nombrar desde dentro de su clase. Lo dice `[class.access.general]` ¶1.
+
+class M { ~M(); }; extern M m1; template <class T> void f(T x);
+f(m1);
+  => error: Un `M` no se puede destruir desde fuera de su clase: su destructor no es público.
+  [Apoyar `T` sobre `M`] `T` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `M`.
+  [Escribir la función que sale] Con `T = M`, los parámetros quedan así: `f(M)`.
+  [Pasar `m1`] `m1` llega a `M` tal como es.
+  [Usar la que se ha elegido] Un `M` no se puede destruir desde fuera de su clase: su destructor no es público. Lo dice `[class.dtor]` ¶14.
+
+struct A { virtual void m() = 0; }; extern A &n; template <class T> void f(T x);
+f(n);
+  => error: `A` es abstracta: tiene una función con `= 0`. No se puede llamar a una función que la recibe por valor.
+  [Preparar la pareja `T x` sobre `n`] `n` se declaró como `A &`. Al usarla se habla de lo que hay detrás, que es de tipo `A`. Lo dice `[expr.type]` ¶1.
+  [Apoyar `T` sobre `A`] `T` sobre `A`. El hueco se queda con lo que hay debajo: `A`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `A`.
+  [Escribir la función que sale] Con `T = A`, los parámetros quedan así: `f(A)`.
+  [Pasar `n`] `n` llega a `A` tal como es.
+  [Usar la que se ha elegido] `A` es abstracta: tiene una función con `= 0`. No se puede llamar a una función que la recibe por valor. Lo dice `[expr.call]` ¶6.
+
+struct A { virtual void m() = 0; }; extern A &n; template <class T> void f(T x);
+f(&n);
+  => sale: void
+  [Apoyar `T` sobre `A *`] `T` sobre `A *`. El hueco se queda con lo que hay debajo: `A *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `A *`.
+  [Escribir la función que sale] Con `T = A *`, los parámetros quedan así: `f(A *)`.
+  [Pasar `&n`] `&n` llega a `A *` tal como es.
+
+struct A { virtual void m() = 0; }; extern A &n; template <class T> void f(T x);
+auto x = n;
+  => error: `A` es abstracta: tiene una función con `= 0`. No puede haber una variable de ese tipo.
+  [Preparar la pareja `auto x` sobre `n`] `n` se declaró como `A &`. Al usarla se habla de lo que hay detrás, que es de tipo `A`. Lo dice `[expr.type]` ¶1.
+  [Apoyar `auto` sobre `A`] `auto` sobre `A`. El hueco se queda con lo que hay debajo: `A`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `A`.
+  [Escribir el tipo que sale] Con `auto = A`, `x` es de tipo `A`.
+  [Pasar `n`] `n` llega a `A` tal como es.
+  [Usar la que se ha elegido] `A` es abstracta: tiene una función con `= 0`. No puede haber una variable de ese tipo. Lo dice `[basic.def]` ¶5.
+
+struct A { virtual void m() = 0; }; extern A &n; template <class T> void f(T x);
+auto &x = n;
+  => sale: A &
+  [Preparar la pareja `auto &x` sobre `n`] `n` se declaró como `A &`. Al usarla se habla de lo que hay detrás, que es de tipo `A`. Lo dice `[expr.type]` ¶1. Se pide una referencia. Se compara `auto`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `auto` sobre `A`] `auto` sobre `A`. El hueco se queda con lo que hay debajo: `A`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `A`.
+  [Escribir el tipo que sale] Con `auto = A`, `x` es de tipo `A &`.
+  [Pasar `n`] `A &` se liga a `n`, sin copiar nada.
+
+struct A { virtual void m() = 0; }; extern A &n; template <class T> T f(T &x);
+f(n);
+  => error: `A` es abstracta: tiene una función con `= 0`. No se puede llamar a una función que la devuelve por valor.
+  [Preparar la pareja `T &x` sobre `n`] `n` se declaró como `A &`. Al usarla se habla de lo que hay detrás, que es de tipo `A`. Lo dice `[expr.type]` ¶1. Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `A`] `T` sobre `A`. El hueco se queda con lo que hay debajo: `A`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `A`.
+  [Escribir la función que sale] Con `T = A`, los parámetros quedan así: `f(A &)`.
+  [Pasar `n`] `A &` se liga a `n`, sin copiar nada.
+  [Usar la que se ha elegido] `A` es abstracta: tiene una función con `= 0`. No se puede llamar a una función que la devuelve por valor. Lo dice `[basic.lval]` ¶9.
+
+struct A; extern A n; template <class T> void f(T x);
+f(n);
+  => error: `A` está declarada y no definida. No se puede llamar a una función que la recibe por valor.
+  [Apoyar `T` sobre `A`] `T` sobre `A`. El hueco se queda con lo que hay debajo: `A`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `A`.
+  [Escribir la función que sale] Con `T = A`, los parámetros quedan así: `f(A)`.
+  [Pasar `n`] `n` llega a `A` tal como es.
+  [Usar la que se ha elegido] `A` está declarada y no definida. No se puede llamar a una función que la recibe por valor. Lo dice `[expr.call]` ¶6.

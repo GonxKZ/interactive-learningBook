@@ -1,0 +1,35 @@
+---
+/**
+ * Un paso del hilo que se cuenta al lado del mapa: el año, la obra y qué resolvió de lo que dejó la
+ * anterior. Sin `paso` es el molde vacío que rellena `ficha-viva.ts`.
+ */
+import type { PasoDeFicha } from '#aplicacion/biblioteca/mapa/ficha.ts';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+
+interface Props {
+  readonly paso: PasoDeFicha | null;
+}
+
+const { paso } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const otroAnio = paso !== null && paso.obra.anio !== paso.anio;
+---
+
+<li class="paso" style={paso === null ? undefined : `--fila: ${paso.marca.y}`}>
+  <span class="paso__anio">{paso?.anio}</span>
+  <div class="paso__texto">
+    <a class="paso__titulo" href={paso === null ? undefined : direccionDe(`recurso:${paso.obra.id}`, base)}>
+      {paso?.obra.titulo}
+    </a>
+    <span class="paso__autores" hidden={paso !== null && paso.obra.autores === ''}>
+      {paso?.obra.autores}
+    </span>
+    <span class="paso__publicada" hidden={!otroAnio}>
+      {otroAnio && `Publicada en ${paso.obra.anio}`}
+    </span>
+    <p class="paso__porque" hidden={paso !== null && paso.porQue === null}>
+      {paso?.porQue}
+    </p>
+    <div class="paso__ramas" hidden></div>
+  </div>
+</li>

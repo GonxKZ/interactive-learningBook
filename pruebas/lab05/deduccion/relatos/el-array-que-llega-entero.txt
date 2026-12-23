@@ -1,0 +1,89 @@
+El array que llega entero
+`dias` es un array de siete. La primera plantilla recibe un valor. La segunda, una referencia a un array de `N` elementos, y `N` también es un hueco.
+
+── `void f(T x)`
+1. [Preparar la pareja `T x` sobre `dias`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `int *`. Lo dice `[temp.deduct.call]` ¶2.1.
+     · pareja-1-1 linea
+2. [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-1 hueco-1-1 linea
+3. [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
+     · hueco-1-1 linea
+4. [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
+     · funcion-1 linea
+5. [Pasar `dias`] De `dias` llega un puntero a su primer elemento: `int *`.
+     · llegada-1-1 linea
+
+linea · La línea = Compila
+  `f(dias);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T> void f(T x)` = Vale
+    Tiene un hueco: `T`.
+    pareja-1-1 · `T x` sobre `dias` = Encaja
+      `dias` es un lvalue de tipo `int[7]`. Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `int *`. Lo dice `[temp.deduct.call]` ¶2.1. Se pone `T` encima de `int *`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `T` sobre `int *` = `T = int *`
+        `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `T` = `int *`
+      De `T` solo habla una pareja, y dice `int *`.
+    funcion-1 · Lo que sale del molde = `f(int *)`
+      Con `T = int *`, los parámetros quedan así: `f(int *)`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `dias` en `T x` = Llega
+      De `dias` llega un puntero a su primer elemento: `int *`.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+── `void f(T (&x)[N])`
+1. [Preparar la pareja `T (&x)[N]` sobre `dias`] Se pide una referencia. Se compara `T[N]`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+     · pareja-1-1 linea
+2. [Apoyar `[N]` sobre `[7]`] `[N]` sobre `[7]`. Los dos son arrays. Se compara cuántos elementos tienen y de qué son.
+     · capa-1-1-1 linea
+3. [Apoyar `N` sobre `7`] `N` sobre `7`. El número de elementos es parte del tipo del array, así que también se deduce: 7. Lo dice `[temp.deduct.type]` ¶8.
+     · capa-1-1-2 hueco-1-2 linea
+4. [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-3 hueco-1-1 linea
+5. [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+     · hueco-1-1 linea
+6. [Decidir `N`] De `N` solo habla una pareja, y dice `7`.
+     · hueco-1-2 linea
+7. [Escribir la función que sale] Con `T = int` y `N = 7`, los parámetros quedan así: `f(int (&)[7])`.
+     · funcion-1 linea
+8. [Pasar `dias`] `int (&)[7]` se liga a `dias`, sin copiar nada.
+     · llegada-1-1 linea
+
+linea · La línea = Compila
+  `f(dias);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T, int N> void f(T (&x)[N])` = Vale
+    Tiene 2 huecos: `T`, `N`.
+    pareja-1-1 · `T (&x)[N]` sobre `dias` = Encaja
+      `dias` es un lvalue de tipo `int[7]`. Se pide una referencia. Se compara `T[N]`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Se pone `T[N]` encima de `int[7]`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → habla hueco-1-2: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `[N]` sobre `[7]` = Coinciden
+        `[N]` sobre `[7]`. Los dos son arrays. Se compara cuántos elementos tienen y de qué son.
+        capa-1-1-2 · `N` sobre `7` = `N = 7`
+          `N` sobre `7`. El número de elementos es parte del tipo del array, así que también se deduce: 7. Lo dice `[temp.deduct.type]` ¶8.
+          → dice hueco-1-2: De aquí sale lo que va en ese hueco.
+        capa-1-1-3 · `T` sobre `int` = `T = int`
+          `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+          → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `T` = `int`
+      De `T` solo habla una pareja, y dice `int`.
+    hueco-1-2 · El hueco `N` = `7`
+      De `N` solo habla una pareja, y dice `7`.
+    funcion-1 · Lo que sale del molde = `f(int (&)[7])`
+      Con `T = int` y `N = 7`, los parámetros quedan así: `f(int (&)[7])`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+      → necesita hueco-1-2: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `dias` en `T (&x)[N]` = Llega
+      `int (&)[7]` se liga a `dias`, sin copiar nada.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+── La pregunta
+¿Cuál de las dos sabe cuántos elementos tiene `dias`?
+( ) Solo la primera
+(x) Solo la segunda
+( ) Las dos
+( ) Ninguna
+La primera recibe `int*`: un array no se pasa por valor, así que llega la dirección de su primer elemento y el 7 se pierde. La segunda recibe `int (&)[7]`, con `N = 7`. El número de elementos es parte del tipo del array, y lo que es parte del tipo se puede deducir.

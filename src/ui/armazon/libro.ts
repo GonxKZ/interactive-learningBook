@@ -25,6 +25,8 @@ import { canal } from './canal.ts';
 import { llevarElTabulador } from './foco.ts';
 import { seguirElPuntero } from './gesto.ts';
 import type { QueHacer } from './gesto.ts';
+import { ponerEnSuPliego } from '../libro/en-su-pliego.ts';
+import { primeraMitadDe, segundaMitadDe } from '../libro/partir.ts';
 import { levantarHoja } from './hoja.ts';
 import type { HojaEnElAire } from './hoja.ts';
 import { atenderMandos } from './mandos.ts';
@@ -131,6 +133,7 @@ export function abrirLibro(libro: HTMLElement): void {
     hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
     ancho = paginas.clientWidth / hojas;
     alto = paginas.clientHeight;
+    ponerEnSuPliego(paginas, ancho, hojas);
     total = cuantasPaginas(paginas.scrollWidth, ancho);
     libro.style.setProperty('--pliegos', String(Math.ceil(total / hojas)));
     bloques = medirBloques(paginas, ancho);
@@ -239,7 +242,8 @@ export function abrirLibro(libro: HTMLElement): void {
       (uno) => uno !== null && uno !== paginas && paginas.contains(uno) && aLaVista(uno),
     );
     if (aqui instanceof Element) {
-      marca = { nodo: aqui, lugar: 0 };
+      // De una lámina, ella entera: con otro ancho, el nombre que se ha tocado puede no salir.
+      marca = { nodo: aqui.closest('[data-caja]') ?? aqui, lugar: 0 };
       return;
     }
     const bloque = bloques.find(({ hasta }) => hasta >= pagina);
@@ -249,9 +253,8 @@ export function abrirLibro(libro: HTMLElement): void {
 
   function paginaDeLaMarca({ nodo, lugar }: Marca): number | null {
     if (!paginas.contains(nodo)) return null;
-    if (nodo instanceof Element) return paginaDe(nodo);
     const tramo = document.createRange();
-    const largo = nodo.textContent?.length ?? 0;
+    const largo = nodo instanceof Element ? 0 : (nodo.textContent?.length ?? 0);
     // El espacio con el que acaba una línea no ocupa sitio: vale la letra siguiente.
     for (let letra = Math.min(lugar, largo - 1); letra >= 0 && letra < largo; letra += 1) {
       tramo.setStart(nodo, letra);
@@ -259,8 +262,8 @@ export function abrirLibro(libro: HTMLElement): void {
       const suya = paginaDe(tramo);
       if (suya !== null) return suya;
     }
-    // Dentro de algo cerrado no hay letras con sitio: se va a lo que las guarda.
-    let donde = nodo.parentElement;
+    // Lo que está dentro de algo cerrado, o no sale con este ancho, no tiene sitio: se va a lo que lo guarda.
+    let donde = nodo instanceof Element ? nodo : nodo.parentElement;
     while (donde !== null && donde !== paginas && paginaDe(donde) === null) donde = donde.parentElement;
     return donde === null || donde === paginas ? null : paginaDe(donde);
   }
@@ -315,7 +318,21 @@ export function abrirLibro(libro: HTMLElement): void {
       if (quedan < largo) return { nodo, lugar: quedan };
       quedan -= largo;
     }
-    return { nodo: bloque, lugar: 0 };
+    const sigue = letra > 0 ? segundaMitadDe(bloque) : null;
+    return sigue === null ? { nodo: bloque, lugar: 0 } : marcaEn(sigue, quedan);
+  }
+
+  /** Los bloques en el orden en que los escribió el autor: una lámina cambia de sitio con la ventana, y no cuenta. */
+  const numerados = (): readonly HTMLElement[] =>
+    bloques.flatMap(({ elemento }) =>
+      elemento.matches('.levantable, .otra-mitad, [data-sigue]') ? [] : [elemento],
+    );
+
+  function sitioDe(bloque: HTMLElement, letra: number): string {
+    if (bloque.matches('.levantable')) return bloque.id;
+    const primera = primeraMitadDe(bloque);
+    const antes = primera?.textContent.length ?? 0;
+    return escribirSitio({ bloque: numerados().indexOf(primera ?? bloque) + 1, letra: antes + letra });
   }
 
   /** La dirección lleva a esta página: al primer bloque que empieza en ella o, si no hay, a mitad del que sigue. */
@@ -326,7 +343,7 @@ export function abrirLibro(libro: HTMLElement): void {
     const almohadilla =
       pagina === 1 || bloque === undefined
         ? ''
-        : `#${escribirSitio({ bloque: lugar + 1, letra: empieza === -1 ? letrasAntes(bloque.elemento) : 0 })}`;
+        : `#${sitioDe(bloque.elemento, empieza === -1 ? letrasAntes(bloque.elemento) : 0)}`;
     if (almohadilla !== location.hash)
       history.replaceState(history.state, '', `${location.pathname}${location.search}${almohadilla}`);
   }
@@ -353,7 +370,7 @@ export function abrirLibro(libro: HTMLElement): void {
       programa?.querySelector<HTMLElement>(`.trozo[data-pieza="${CSS.escape(pieza ?? '')}"]`) ?? pedido;
     if (buscado !== null) return paginaDe(buscado);
     const sitio = leerSitio(nombre);
-    const bloque = bloques[(sitio?.bloque ?? 0) - 1]?.elemento;
+    const bloque = numerados()[(sitio?.bloque ?? 0) - 1];
     return sitio === null || bloque === undefined ? null : paginaDeLaMarca(marcaEn(bloque, sitio.letra));
   }
 
@@ -622,7 +639,11 @@ export function abrirLibro(libro: HTMLElement): void {
     const asoma = [...target.getClientRects()].some(
       ({ left, width, height }) => width + height > 0 && pliegoDe(paginaEn(left), hojas) === pagina,
     );
-    if (asoma) return;
+    if (asoma) {
+      // Y si al tocarlo se va a otra página, como la tabla que se ordena y ya no cabe en esta, se va con ello.
+      recordar();
+      return;
+    }
     const suya = paginaDe(target);
     if (suya !== null && pliegoDe(suya, hojas) !== pagina) quedarse(pliegoDe(suya, hojas));
   });

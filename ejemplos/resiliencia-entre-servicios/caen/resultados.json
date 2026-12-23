@@ -1,0 +1,37 @@
+{
+  "id": "resiliencia-entre-servicios/caen",
+  "huella": "4707010885c32f6db17a80fc179539075f6018cf76c16599213baa5e819b8425",
+  "huellas": {
+    "manifiesto": "df749c1a47cfbbcca355cc6904f4aabb8655512cf4e16e04f051c477301e49c2",
+    "archivos": [
+      {
+        "nombre": "caen.py",
+        "huella": "1991004ab47d972bc835658ef07733a468b10763e4b089797be1300bf78b8830"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:48:17.897Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "historia",
+      "orden": "python3 caen.py historia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "segundo  en marcha\n      0   9  #########\n     10   9  #########\n     15   0  \n     16   0  \n     17   0  \n     18   0  \n     19   0  \n     20   0  \n     30   1  #\n     45   0  \n     60   0  \n    120   0  \n    300   0  \n    600   0  \nlo más que han llegado a coincidir después: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "bajar",
+      "orden": "python3 caen.py bajar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a los dos minutos,    en marcha los diez\nla carga baja a       diez minutos después\n        9000/s                0 de 20 veces\n        6000/s                0 de 20 veces\n        5000/s                0 de 20 veces\n        4000/s                9 de 20 veces\n        3000/s               20 de 20 veces\n        1000/s               20 de 20 veces\n",
+      "errores": ""
+    }
+  ]
+}

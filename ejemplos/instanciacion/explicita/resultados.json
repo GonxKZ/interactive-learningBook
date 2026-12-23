@@ -1,0 +1,103 @@
+{
+  "id": "instanciacion/explicita",
+  "huella": "efa687a2e52bb841fbc9ac229a6e83a39acccc0d544103d2b74025328836dc80",
+  "huellas": {
+    "manifiesto": "9d7698b7c487fff88f5efb8da1526b41887100a77a122ad9703db3437607f486",
+    "archivos": [
+      {
+        "nombre": "declara.hpp",
+        "huella": "04380ad5e3aad27d1196d7d41a9a54de039910837d41aa536348bdae0974ba20"
+      },
+      {
+        "nombre": "define.cpp",
+        "huella": "c4c0851386605ec67bb8086658e92beefe6b98e4368c2aa1305ac28aae4fe32a"
+      },
+      {
+        "nombre": "usa.cpp",
+        "huella": "2a82130ec26ae2104072133128e15feeb1ae85fefefeeccea09949c81f0c3ffd"
+      },
+      {
+        "nombre": "oculta.hpp",
+        "huella": "9da9b09637a080b3e5295b11dae5f493dc92be117351badb3e6ef811d7bf3065"
+      },
+      {
+        "nombre": "oculta.cpp",
+        "huella": "7109edb0a150d4bee2452fa380fe9e5abba63be3df117267bfed95481dfb8256"
+      },
+      {
+        "nombre": "lector.cpp",
+        "huella": "bff1d8905970aedbd18d35f1dd06b9d88678fe9c449f90a120f123312ca2fb59"
+      },
+      {
+        "nombre": "entera.cpp",
+        "huella": "6ce33eb8a4e28cec4c4c7db758aab38cc0d3bb3b5a8ecb77126c1c6420f775c2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:31:06.146Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "usa",
+      "orden": "g++ -std=c++23 -O2 -c usa.cpp\nnm -C usa.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 T usa(int, int)\n0000000000000010 T usa(long, long)\n                 U int maximo<int>(int, int)\n",
+      "errores": ""
+    },
+    {
+      "id": "usa-clang",
+      "orden": "clang++ -std=c++23 -O2 -c usa.cpp\nnm -C usa.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 T usa(int, int)\n0000000000000010 T usa(long, long)\n                 U int maximo<int>(int, int)\n",
+      "errores": ""
+    },
+    {
+      "id": "define",
+      "orden": "g++ -std=c++23 -O2 -c define.cpp\nnm -C define.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 W int maximo<int>(int, int)\n",
+      "errores": ""
+    },
+    {
+      "id": "lector",
+      "orden": "g++ -std=c++23 lector.cpp oculta.cpp -o lector && ./lector",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "enteros",
+      "orden": "g++ -std=c++23 -DENTEROS lector.cpp oculta.cpp -o lector",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: in function `main':\nlector.cpp:(.text+0xa8): undefined reference to `int media<int>(int const*, int)'\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "entera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTEXTO entera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "entera.cpp: In instantiation of ‘void Caja<T>::partir() [with T = std::__cxx11::basic_string<char>]’:\nentera.cpp:15:16:   required from here\n   15 | template class Caja<std::string>;\n      |                ^~~~~~~~~~~~~~~~~\nentera.cpp:6:37: error: no match for ‘operator/’ (operand types are ‘std::__cxx11::basic_string<char>’ and ‘int’)\n    6 |     void partir() { valor_ = valor_ / 2; }\n      |                              ~~~~~~~^~~\n"
+    },
+    {
+      "id": "entera-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTEXTO entera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "entera.cpp:6:37: error: invalid operands to binary expression ('std::basic_string<char>' and 'int')\n    6 |     void partir() { valor_ = valor_ / 2; }\n      |                              ~~~~~~ ^ ~\nentera.cpp:15:16: note: in instantiation of member function 'Caja<std::basic_string<char>>::partir' requested here\n   15 | template class Caja<std::string>;\n      |                ^\n1 error generated.\n"
+    }
+  ]
+}

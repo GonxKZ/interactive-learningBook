@@ -1,0 +1,9 @@
+{
+  "id": "patrones-de-juegos/herramientas",
+  "titulo": "Lo que se cuelga del gancho",
+  "archivos": ["herramienta.hpp", "herramienta.cpp", "iman.cpp", "bola.cpp", "soplete.cpp", "suelta.cpp", "grafico.hpp", "sonido.hpp", "mundo.hpp", "depende.sh"],
+  "pasos": [
+    {"id": "depende", "titulo": "Qué se vuelve a compilar al tocar cada cabecera", "orden": "bash depende.sh", "espera": {"clase": "exito", "salida": {"contiene": "herramienta suelta"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

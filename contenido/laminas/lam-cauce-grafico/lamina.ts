@@ -143,16 +143,8 @@ const lamina: Lamina = {
       sinElla: 'Se colorearía todo, también lo tapado.',
       casos: [
         {
-          cuando: 'El sombreador escribe su propia profundidad',
-          pasa: 'No se puede adelantar, porque hasta que no acabe no se sabe qué comparar.',
-          cita: lo('cap. 22, p. 174'),
-        },
-      ],
-      cifras: [
-        {
-          nombre: 'Diez capas, de cerca a lejos',
-          valor: '65 536 ejecuciones de 655 360',
-          categoria: 'observacion',
+          cuando: 'Otro triángulo ya dibujado lo tapa entero',
+          pasa: 'Se quedan aquí todos sus fragmentos, y el programa siguiente no se ejecuta.',
         },
       ],
       cita: lo('cap. 22, p. 174'),

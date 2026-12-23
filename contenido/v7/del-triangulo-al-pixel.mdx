@@ -8,7 +8,7 @@ En el primer vértice, la segunda tanda es `00 00 80 3f`. Se guarda al revés, c
 
 En <C id="tres-dimensiones-sin-gpu">Tres dimensiones sin GPU</C> cada píxel de la pantalla lo escribía un bucle hecho a mano. Una tarjeta gráfica hace ese trabajo con circuitos, en unas etapas fijas, y a cambio pide las cosas de una manera concreta. Le das bytes, le dices cómo leerlos, y en dos sitios del camino te deja poner un programa tuyo, que ella ejecuta una vez por vértice o una vez por píxel sin que tú escribas el bucle.
 
-Este capítulo sigue a esos 48 bytes hasta que son píxeles. Cada etapa está hecha también con un programa corriente de C++, que se puede parar y mirar por dentro. Al final los dos caminos se comparan píxel a píxel.
+Este capítulo sigue a esos 48 bytes hasta que son píxeles. Cada etapa está hecha también con un programa corriente de C++, que se puede parar y mirar por dentro. En cuanto haya píxeles se comparan, uno a uno, con los que pinta OpenGL.
 
 ## Un vértice es un paso y unos desplazamientos
 
@@ -78,7 +78,7 @@ Este es el primero de los dos programas. Se ejecuta tres veces, una por vértice
 
 <Diseccion id="dis-sombreador-de-vertices" />
 
-La línea que importa multiplica por tres matrices, y cada una cambia el sitio desde el que se mide <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 9, pp. 82-87" />. El triángulo se ha dibujado alrededor de su propio centro. La primera lo gira y lo pone en su sitio del mundo. La segunda mide desde la cámara, que aquí está a dos metros. La tercera lo prepara para la perspectiva.
+La línea que importa multiplica por tres matrices, y cada una cambia el sitio desde el que se mide <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 9, pp. 82-87" />. El triángulo se ha dibujado alrededor de su propio centro. La primera lo gira y lo pone en su sitio del mundo. La segunda mide desde la cámara, que está en el (0, 0, 2). La tercera lo prepara para la perspectiva.
 
 Una matriz de cuatro por cuatro multiplica así:
 
@@ -167,7 +167,7 @@ Ya se puede comparar. Este es el mismo triángulo, dibujado con nuestro programa
 
 <Epi c="observacion">Aquí no hay una tarjeta. OpenGL lo ejecuta la GPU por software de la biblioteca Mesa, que pasa por las mismas etapas. En una de verdad los píxeles de los bordes podrían ser otros si redondea los vértices de otra manera.</Epi>
 
-## La profundidad gasta casi todos sus números cerca del ojo
+## El plano cercano decide cuánto se distingue a lo lejos
 
 <Desarrolla tema="profundidad-en-la-gpu" />
 
@@ -209,33 +209,35 @@ A 50 metros se ve entero. A 200 empieza a tener agujeros, y a 800 manda casi sie
 
 ### Preguntar antes de colorear
 
-La comparación va al final del cauce, detrás del sombreador de fragmentos. Colorear es caro, y hacerlo para algo que se va a tirar no tiene sentido. Las tarjetas adelantan la prueba siempre que pueden <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 22, p. 174" />.
+La comparación va al final del cauce, detrás del sombreador de fragmentos. Colorear es caro, y hacerlo para algo que se va a tirar no tiene sentido, así que las tarjetas adelantan la prueba siempre que pueden <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 22, p. 174" />. Si hay diez paredes opacas, una detrás de otra, y se dibujan de cerca a lejos, la primera se lleva todos los píxeles y las otras nueve no llegan a ejecutar el programa ni una vez.
+
+A ese sombreador se le añade una línea, la última:
+
+<Codigo ejemplo="del-triangulo-al-pixel/profundidad" archivo="antes.cpp" region="escribe" />
+
+Escribe en la profundidad el valor que el fragmento ya tenía, y la imagen no cambia en nada.
 
 <Predice
   id="diez-paredes"
-  pregunta="Hay diez paredes opacas, una detrás de otra, y cada una tapa la pantalla entera. Se dibujan de cerca a lejos. ¿Cuántas veces se ejecuta el sombreador en cada píxel?"
+  pregunta="Se dibujan otra vez las diez paredes, de cerca a lejos, con la línea nueva. ¿Cuántas veces se ejecuta el sombreador en cada píxel?"
   ejemplo="del-triangulo-al-pixel/profundidad"
   paso="antes"
 >
-  <Opcion>Diez, porque todas las paredes pasan por él</Opcion>
-  <Opcion correcta>Una</Opcion>
-  <Opcion>Cinco de media, según la pared</Opcion>
+  <Opcion>Una, porque escribe el mismo número que ya había</Opcion>
+  <Opcion correcta>Diez</Opcion>
+  <Opcion>Dos, una para el color y otra para la profundidad</Opcion>
   <Respuesta>
 
 <Salida ejemplo="del-triangulo-al-pixel/profundidad" paso="antes" />
 
-La pantalla tiene 65 536 píxeles. De cerca a lejos, la primera pared se lleva todos y las otras nueve se quedan en la prueba. De lejos a cerca cada una gana a la anterior, y se colorea todo.
+La pantalla tiene 65 536 píxeles, y las diez paredes, 655 360. Con la línea nueva la profundidad la decide el programa, y hasta que no acabe no se sabe qué comparar. Que el número salga igual no ayuda, porque la tarjeta tampoco lo sabe hasta el final.
 
   </Respuesta>
 </Predice>
 
-Las dos últimas cuentas son del mismo dibujo con una línea más en el sombreador:
+La fila «normal» de la salida enseña además lo que cuesta el orden. Con el sombreador normal, de lejos a cerca cada pared gana a la anterior y se colorean todas. Por eso los juegos dibujan lo opaco empezando por lo que está cerca, aunque la imagen salga igual de cualquier manera.
 
-<Codigo ejemplo="del-triangulo-al-pixel/profundidad" archivo="antes.cpp" region="escribe" />
-
-Escribe la misma profundidad que ya había, y la imagen no cambia en nada. Pero ahora el programa puede decidirla, y hasta que no acabe no se sabe qué comparar. Se pierde la ventaja entera por una línea que no hace nada.
-
-## La mitad de un objeto cerrado está de espaldas
+## El orden de los vértices dice qué cara se ve
 
 <Desarrolla tema="caras-traseras" />
 
@@ -295,7 +297,7 @@ Dentro de un píxel, dos figuras dejan cuatro zonas. Hay una sin nada, otra solo
 
 <Salida ejemplo="del-triangulo-al-pixel/alfa" paso="doce" />
 
-«A sobre B» es la de siempre. «A dentro de B» recorta una figura con la forma de otra, y «A fuera de B» le hace un agujero con esa forma. El artículo las pone en una tabla con esos dos números <F id="15_pap_1984_porter_duff_compositing_digital_images" en="§ 4.2 y § 4.3, pp. 255 y 256" />. La etapa de mezcla de una tarjeta tiene dos botones que son justo esos. Se ponen con `glBlendFunc`, y para «A sobre B» con el color premultiplicado son `GL_ONE` y `GL_ONE_MINUS_SRC_ALPHA` <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 24, pp. 191 y 192" />.
+«A sobre B» es la de siempre, y muchas veces se la llama por su nombre inglés, *over*. «A dentro de B» recorta una figura con la forma de otra, y «A fuera de B» le hace un agujero con esa forma. El artículo las pone en una tabla con esos dos números <F id="15_pap_1984_porter_duff_compositing_digital_images" en="§ 4.2 y § 4.3, pp. 255 y 256" />. La etapa de mezcla de una tarjeta tiene dos botones que son justo esos. Se ponen con `glBlendFunc`, y para «A sobre B» con el color premultiplicado son `GL_ONE` y `GL_ONE_MINUS_SRC_ALPHA` <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 24, pp. 191 y 192" />.
 
 <Instrumento id="ins-composicion-porter-duff" />
 
@@ -343,7 +345,7 @@ El sombreador de vértices puede hacer más que colocar el objeto. Puede doblarl
 
 <Codigo ejemplo="del-triangulo-al-pixel/esqueleto" archivo="brazo.cpp" region="mezclar" />
 
-En un archivo glTF son dos atributos más, con cuatro huesos y cuatro pesos por vértice. Los pesos tienen que sumar 1 <F id="15_esp_2021_khronos_gltf_2_0_specification" en="§ 3.7.3.3" />. En medio del brazo un vértice sigue a un solo hueso. Cerca del codo se reparte entre los dos, para que la piel no se rompa:
+En un archivo glTF son dos atributos más, `JOINTS_0` y `WEIGHTS_0`, con cuatro huesos y cuatro pesos por vértice. Los pesos tienen que sumar 1 <F id="15_esp_2021_khronos_gltf_2_0_specification" en="§ 3.7.3.3" />. En medio del brazo un vértice sigue a un solo hueso. Cerca del codo se reparte entre los dos, para que la piel no se rompa:
 
 <Codigo ejemplo="del-triangulo-al-pixel/esqueleto" archivo="brazo.cpp" region="pesos" />
 

@@ -103,7 +103,10 @@ describe('la cinta de lo que ha salido', () => {
 
 describe('los cables', () => {
   it('un atajo sale de su compuerta y sube hasta la ALU', () => {
-    const [compuerta, llega] = [3 * (ALTO.etapa + ALTO.compuerta) - 13, 2 * (ALTO.etapa + ALTO.compuerta)];
+    const [compuerta, llega] = [
+      3 * (ALTO.etapa + ALTO.compuerta) - ALTO.compuerta / 2,
+      2 * (ALTO.etapa + ALTO.compuerta),
+    ];
     const [, desde, hasta] = /^M0 ([\d.]+)C.* 0 ([\d.]+)$/u.exec(cable('ex-mem', 'ex')) ?? [];
     expect(Number(desde)).toBe(compuerta);
     expect(Number(hasta)).toBeGreaterThan(llega);

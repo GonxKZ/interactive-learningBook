@@ -559,7 +559,13 @@
     grid-column: 1 / -1;
     display: flex;
     flex-direction: row-reverse;
-    justify-content: flex-end;
+  }
+
+  /* Vacía, se ve el riel por el que van a salir. */
+  .canal-cinta:empty {
+    background:
+      linear-gradient(var(--linea) 0 0) 0 var(--contorno) / 100% 1px no-repeat,
+      linear-gradient(var(--linea) 0 0) 0 calc(100% - var(--contorno)) / 100% 1px no-repeat;
   }
 
   .canal-sello {
@@ -640,6 +646,11 @@
     .canal-direccion,
     .canal-destino {
       display: none;
+    }
+
+    .canal-sigla > span {
+      font-size: 0.625rem;
+      letter-spacing: -0.01em;
     }
 
     .canal-resultado:first-child::before {

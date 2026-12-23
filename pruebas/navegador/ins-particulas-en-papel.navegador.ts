@@ -1,7 +1,7 @@
 /** La caja de partículas en Chrome: cogerlas, escribir la hoja y poner a prueba una frase. */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
 import { vigilar } from '../laboratorio/despertar.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
@@ -49,6 +49,15 @@ async function llevar(pagina: Page, donde: Locator, nombre: string, casilla: num
   await pagina.mouse.down();
   await pagina.mouse.move(hasta.x, hasta.y, { steps: 6 });
 }
+
+/** Dónde está lo escrito. La casilla de un número es más ancha que el número. */
+const centroDeLoEscrito = (donde: Locator): Promise<{ readonly x: number; readonly y: number }> =>
+  donde.evaluate((parte) => {
+    const escrito = document.createRange();
+    escrito.selectNodeContents(parte);
+    const caja = escrito.getBoundingClientRect();
+    return { x: caja.x + caja.width / 2, y: caja.y + caja.height / 2 };
+  });
 
 /** En qué casilla está dibujada. */
 const enLaCasilla = async (donde: Locator, nombre: string, casilla: number): Promise<void> => {
@@ -128,8 +137,8 @@ for (const [ancho, eje] of [
       ['x', 'particula-a/x'],
       ['v', 'particula-d/v'],
     ] as const) {
-      const suyo = await centro(nota.locator('> i', { hasText: rotulo }));
-      const numero = await centro(pieza(caja, id));
+      const suyo = await centroDeLoEscrito(nota.locator('> i', { hasText: rotulo }));
+      const numero = await centroDeLoEscrito(pieza(caja, id));
       expect(Math.abs(suyo[eje] - numero[eje])).toBeLessThan(eje === 'y' ? 6 : 16);
     }
   });
@@ -215,7 +224,7 @@ test('si dos se salen por el mismo lado, se ven las dos', async ({ page }) => {
 
 test('una frase se pone a prueba y enseña el estado que la hace fallar', async ({ page }) => {
   const prueba = await abrir(page, 'tu-invariante');
-  await prueba.getByText('La suma de las cuatro posiciones es impar').click();
+  await prueba.getByRole('radio', { name: 'La suma de las cuatro posiciones es impar' }).check();
   await expect(pieza(prueba, 'frase')).toContainText('es impar');
   await prueba.getByRole('slider').focus();
   for (const paso of [1, 2, 3]) {
@@ -337,8 +346,7 @@ for (const tema of ['light', 'dark'] as const) {
   test(`es accesible con el tema ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: tema });
     await abrir(page, 'la-caja');
-    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+    expect(await fallosDeAccesibilidad(page)).toEqual([]);
   });
 }
 

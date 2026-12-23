@@ -1,0 +1,29 @@
+{
+  "id": "maquinas-de-8-y-16-bits/mosaicos",
+  "huella": "2c5c03db07c8b560145a12d1eb3e5030e2ff7e840c534cf8a030d1704659f887",
+  "huellas": {
+    "manifiesto": "deb2ee596c609a71a3289c5f3aad6650a856edc99b625913264972c75c262210",
+    "archivos": [
+      {
+        "nombre": "nivel.c",
+        "huella": "0d72bbbc641d5e31b31ee6a8ea26d48247632b15267f0fc086c2a190a445ee30"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:54:28.476Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror nivel.c -o nivel && ./nivel",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desde la columna 0\n     .-.                     .-.        |\n    (___                    (___        |\n                _|___|__                |\n                __|___|_                |\n        _|__                    _|___|__|\n        __|_                    __|___|_|\n^^^^^^^^^^^^^^^^^^^^^^^^    ^^^^^^^^^^^^|\n:.:.:.:.:.:.:.:.:.:.:.:.    :.:.:.:.:.:.|\ndesde la columna 6\n-.                     .-.              |\n__                    (___              |\n          _|___|__                      |\n          __|___|_                      |\n  _|__                    _|___|__      |\n  __|_                    __|___|_      |\n^^^^^^^^^^^^^^^^^^    ^^^^^^^^^^^^^^^^^^|\n:.:.:.:.:.:.:.:.:.    :.:.:.:.:.:.:.:.:.|\nmapa: 80 bytes. teselas: 32. nivel dibujado: 640\n",
+      "errores": ""
+    }
+  ]
+}

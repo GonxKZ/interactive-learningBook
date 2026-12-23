@@ -194,7 +194,7 @@ Los compiladores hacen hoy la misma cuenta con otros números. La función de ab
 
 <RayosX id="rx-copiar-o-llamar" />
 
-Elevar al cuadrado es una instrucción de tres bytes, `imul`, y cada `call` ocupa cinco. Sin copiar, las dos funciones suman 39 bytes, porque además de llamar hay que poner a salvo en la pila lo que se va a necesitar a la vuelta. Copiando son 14. <Epi c="observacion">GCC 15.2 con `-O2` ha copiado, y de `cuadrado` no queda nada en el resultado.</Epi>
+Elevar al cuadrado es una instrucción de tres bytes, `imul`, y cada `call` ocupa cinco. Sin copiar, las dos funciones suman 39 bytes, porque además de llamar hay que poner a salvo en la pila lo que se va a necesitar a la vuelta. Copiando son 14. <Epi c="observacion">GCC 15.2 con `-O1` ha copiado, y de `cuadrado` no queda nada en el resultado.</Epi>
 
 ### Cuando la subrutina se llama a sí misma
 
@@ -272,7 +272,7 @@ Los sistemas automáticos más populares de 1954 hacían otra cosa. Simulaban un
 
 Sin órdenes de coma flotante, para sumar dos números con coma hacía falta una subrutina que igualase los exponentes, sumase y volviese a colocar la coma, los pasos que diste a mano en <C id="coma-flotante">Números con coma</C>. Un sistema interpretativo ofrecía una máquina inventada que sí tenía una orden de sumar con coma, otra de multiplicar con coma y registros índice. Escribías un programa para ella, y sus órdenes se quedaban en la memoria como datos. El sistema las iba leyendo de una en una, miraba el código y llamaba a la subrutina que tocara. Es buscar, preparar y ejecutar, hecho con un programa en lugar de con puertas.
 
-Uno de ellos era Speedcoding, para la IBM 701, que describió el propio Backus. En el MIT tenían el «Summer Session Computer», en Los Álamos otros dos, y Wheeler diseñó el del ILLIAC. Eran mucho más cómodos de programar que la máquina que tenían debajo, y a cambio la volvían entre cinco y diez veces más lenta <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.1, p. 165" />.
+Uno de ellos era Speedcoding, para la IBM 701, que describió el propio Backus. En el MIT tenían el «Summer Session Computer», en Los Álamos otros dos, y Wheeler diseñó el del ILLIAC. Eran mucho más cómodos de programar que la máquina que tenían debajo. A cambio, según Backus, los sistemas automáticos de entonces la volvían cinco o diez veces más lenta <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.1, p. 165" />.
 
 <Predice id="de-donde-salia-la-lentitud" pregunta="¿En qué se les iba la mayor parte del tiempo?">
   <Opcion>En leer las órdenes inventadas y averiguar qué pedían</Opcion>
@@ -312,11 +312,13 @@ Con otra pregunta gana otro.
 |---|---|---|
 | Quién terminó de describir un lenguaje de programación avanzado | Konrad Zuse, con el Plankalkül | 1945 |
 | Quién publicó cómo compilar uno parecido a FORTRAN | Heinz Rutishauser | 1952 |
-| Quién tuvo en marcha un compilador algebraico, según Knuth y Trabb Pardo | Alick Glennie | 1952 |
+| Quién tuvo en marcha un compilador algebraico, según Knuth y Trabb Pardo tal como los cuenta Backus | Alick Glennie | 1952 |
 | Quién tuvo en marcha un compilador algebraico, según Backus | Laning y Zierler | 1954 |
 | Quién repartió uno pensado para competir con los programas escritos a mano | El grupo de Backus | 1957 |
 
 </Comparativa>
+
+Las cinco filas están sacadas del relato de Backus <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.1 y §1.3, p. 165 a 168, y §3, p. 173" />, que es parte interesada en las dos últimas.
 
 Backus cuenta también que el grupo de FORTRAN no conocía casi nada de esto. Cuando por fin les llegó una traducción del trabajo de Rutishauser apenas la miraron, y él lo atribuye a lo poco estudiosos que eran entonces los programadores, ellos incluidos <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.3 y §2, p. 167 y 168" />.
 
@@ -513,7 +515,7 @@ Hay dos complicaciones que la lista de antes no tiene. Si un índice cambia mien
 
 <Desarrolla tema="anecdota-no-es-medicion" />
 
-El artículo de 1957 cuenta un caso. Un programador fue a un curso de un día y luego escribió en cuatro horas un programa de 47 sentencias. La 704 lo tradujo en seis minutos y salieron unas 1000 instrucciones. El primer resultado estaba mal. Mirándolo localizó el error en una de sus sentencias, la cambió, volvió a traducir y esa vez salió bien. Él mismo calculó que a mano habría podido tardar tres días, más lo que costara depurarlo <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 188" />.
+El artículo de 1957 cuenta un caso. Un programador fue a un curso de un día y pasó otro rato con el manual y luego escribió en cuatro horas un programa de 47 sentencias. La 704 lo tradujo en seis minutos y salieron unas 1000 instrucciones. El primer resultado estaba mal. Mirándolo localizó el error en una de sus sentencias, la cambió, volvió a traducir y esa vez salió bien. Él mismo calculó que a mano habría podido tardar tres días, más lo que costara depurarlo, y que el resultado no habría corrido mucho más deprisa <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 188" />.
 
 Pregúntate qué sabes después de leerlo. Sabes que el traductor pudo con un programa de ese tamaño, y que una persona sin experiencia en FORTRAN llegó a usarlo. Para afirmar eso basta con que haya ocurrido una vez. Que con FORTRAN se programe seis veces más deprisa, que es lo que sale de comparar tres jornadas con cuatro horas, no se puede afirmar. Los tres días son una estimación y la hizo el interesado. Nadie escribió el mismo programa a mano. Y el caso lo escogieron los autores.
 
@@ -657,7 +659,7 @@ Una cantidad se ahorra si la pide una suma y es la que se acaba de calcular.
 2. `A*(B*(C*(D*(E+F))))`. Cada paréntesis abre una cantidad y todas las pide un producto, así que ninguna se ahorra. No se puede llegar a cinco. Con cinco operadores hay como mucho cinco cantidades, y `u0` no se guarda porque es el resultado.
 3. La primera tiene cuatro cantidades y la segunda cinco, porque el paréntesis abre otra. En la primera se ahorra una y en la segunda dos, y en las dos se guardan dos.
 
-En la segunda, los paréntesis no cambian el resultado. Quitándolos queda un producto de cuatro letras y una suma, y solo se guarda una cantidad. El instrumento cuenta nada más el ahorro que explica el artículo, y un traductor puede hacer más.
+Sobre el papel, los paréntesis de la fórmula del punto 2 sobran. Quitándolos queda `A*B*C*D*(E+F)`, un producto y una suma, y solo se guarda una cantidad. Pero en FORTRAN esas letras son números con coma, y con ellos agrupar de otra manera puede cambiar el resultado, porque cambian las cantidades de en medio. Pon 10³⁰ en `A` y en `B`, 10⁻³⁰ en `C` y en `D`, y 0,5 en `E` y en `F`. La cuenta exacta da 1. Con números de 32 bits como los de <C id="coma-flotante">Números con coma</C>, la fórmula con paréntesis da 0, porque el producto de `C` y `D` es demasiado pequeño, y sin ellos da infinito, porque `A*B` es demasiado grande. Un traductor no puede quitar los paréntesis por su cuenta.
 
 </Solucion>
 

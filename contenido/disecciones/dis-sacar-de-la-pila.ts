@@ -21,7 +21,7 @@ const diseccion: Diseccion = {
   texto,
   seLee:
     'Mira qué nodo está arriba e intenta poner en su sitio al siguiente. Si la cima ha cambiado entre medias, vuelve a probar con la nueva.',
-  fuentes: [MIT('diap. 46 y 48'), CPP('[atomics.types.operations], párr. 21 a 27')],
+  fuentes: [MIT('diap. 46 y 48'), CPP('\\[atomics.types.operations\\], párr. 21 a 27')],
   tramos: {
     mirar: [{ linea: 2, columna: 5, lineaFinal: 2, columnaFinal: 38 }],
     'mirar/acquire': [{ linea: 2, columna: 29, lineaFinal: 2, columnaFinal: 36 }],
@@ -50,7 +50,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'Hace pareja con el `release` de quien metió el nodo.',
       porQue: 'Quien ve el nodo ve también lo que se escribió en él antes de meterlo, su valor y su `sig`.',
-      cita: CPP('[atomics.order], párr. 2'),
+      cita: CPP('\\[atomics.order\\], párr. 2'),
     },
     {
       id: 'vacia',
@@ -70,7 +70,7 @@ const diseccion: Diseccion = {
       termino: 'comparar-e-intercambiar',
       queEs: 'Si la cima sigue siendo `vieja`, pasa a ser el siguiente, todo de una vez.',
       porQue: 'Si dos hilos quieren el mismo nodo, solo a uno le sale. En ese instante el nodo es suyo.',
-      cita: CPP('[atomics.types.operations], párr. 23'),
+      cita: CPP('\\[atomics.types.operations\\], párr. 23'),
     },
     {
       id: 'cambiar/esperada',
@@ -79,7 +79,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'Lo que se espera encontrar. Va por referencia.',
       porQue: 'Si no acierta, aquí queda la cima que había, y no hace falta volver a leerla.',
-      cita: CPP('[atomics.types.operations], párr. 23'),
+      cita: CPP('\\[atomics.types.operations\\], párr. 23'),
     },
     {
       id: 'cambiar/siguiente',
@@ -98,7 +98,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'El primero es para cuando acierta y el segundo, para cuando falla.',
       porQue: 'Al fallar se lee una cima nueva, y en la vuelta siguiente se va a mirar dentro de ese nodo.',
-      cita: CPP('[atomics.types.operations], párr. 21 a 23'),
+      cita: CPP('\\[atomics.types.operations\\], párr. 21 a 23'),
     },
     {
       id: 'repetir',
@@ -108,7 +108,7 @@ const diseccion: Diseccion = {
       queEs: 'El cuerpo está vacío. Todo se hace en la condición.',
       porQue:
         'Si ha fallado es que otro hilo ha metido o sacado algo, o que la máquina ha contestado que no sin motivo.',
-      cita: CPP('[atomics.types.operations], párr. 27'),
+      cita: CPP('\\[atomics.types.operations\\], párr. 27'),
     },
     {
       id: 'devolver',

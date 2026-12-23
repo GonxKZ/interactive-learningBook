@@ -1,0 +1,409 @@
+Aquí hay dos funciones que se llaman igual. Una pide un entero, y la otra, un entero con signo:
+
+<Codigo ejemplo="subsuncion-de-restricciones/gana" archivo="gana.cpp" resalta="4-5,8-9" />
+
+<Predice id="dos-que-sirven" pregunta="Un `int` es un entero y además tiene signo, así que las dos sirven para la línea 8. ¿Qué escribe el programa?" ejemplo="subsuncion-de-restricciones/gana" paso="gana">
+  <Opcion salida={'entero\nentero'}>`entero` las dos veces, porque es la primera que encuentra</Opcion>
+  <Opcion salida={'entero con signo\nentero'}>`entero con signo` y después `entero`</Opcion>
+  <Opcion>No compila, porque la línea 8 es ambigua</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="subsuncion-de-restricciones/gana" paso="gana" />
+
+  </Respuesta>
+</Predice>
+
+Es lo que uno esperaría de alguien que sabe qué es un número con signo. El compilador no lo sabe. Con este otro programa, en el que las condiciones son todavía más fáciles de comparar, se rinde:
+
+<Codigo ejemplo="subsuncion-de-restricciones/logica" archivo="tamano.cpp" resalta="3-5,7-9,14" />
+
+Esto es lo que contesta Clang al compilarlo con `-DCON_DOUBLE`, que añade la línea 14:
+
+<Salida ejemplo="subsuncion-de-restricciones/logica" paso="con-double-clang" />
+
+Todo lo que ocupa ocho bytes o más ocupa cuatro o más. La segunda función es más exigente que la primera, y el compilador dice que la llamada es ambigua. Así que no compara lo que significan las condiciones. Compara cómo están escritas, y hay que saber cómo las lee.
+
+## Las piezas de una condición
+
+<Desarrolla tema="forma-normal" />
+
+La biblioteca escribe `std::signed_integral` a partir de `std::integral` <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.4.7" />:
+
+```cpp
+template <class T>
+concept signed_integral = integral<T> && is_signed_v<T>;
+```
+
+Lo primero que hace el compilador con una condición es desmontarla. Donde pone el nombre de un concepto coloca su definición, y repite hasta que no quedan nombres. Los `&&` y los `||` se quedan como uniones entre trozos, y los paréntesis desaparecen. Al acabar tiene la <Define id="forma-normal-de-una-restriccion">forma normal</Define> de la restricción <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.4, párr. 1" />.
+
+Cada trozo que ya no se puede partir es una <Define id="restriccion-atomica">restricción atómica</Define>, o átomo. La de `signed_integral<T>` tiene dos, `is_integral_v<T>` y `is_signed_v<T>`, y han de cumplirse los dos. La de `integral<T>` tiene uno, que es el primero de la otra.
+
+Con cuatro conceptos pequeños se ve mejor:
+
+<Codigo ejemplo="subsuncion-de-restricciones/forma" archivo="forma.cpp" resalta="4-11,13-14" />
+
+`Corto<T>` se escribe con `Numero`, que se escribe con `Entero` y con `ConComa`. Desmontado del todo es `(is_integral_v<T> || is_floating_point_v<T>) && sizeof(T) <= 4`, tres átomos unidos de dos maneras. Un 1.5 es un número y no es corto. Un `1.5f` y un 7 son las dos cosas, y se los queda la función que pide más:
+
+<Salida ejemplo="subsuncion-de-restricciones/forma" paso="forma" />
+
+<Diseccion id="dis-conjuncion-de-restricciones" />
+
+<Lamina id="lam-forma-normal" recorrido="desmontar-corto" />
+
+El orden también cuenta, aunque para otra cosa. Al comprobar un `&&` se mira primero lo de la izquierda, y si no se cumple, lo de la derecha ni se rellena <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.2.2, párr. 2" />. Eso permite poner delante lo que protege a lo de detrás, como en `requires (TieneTipo<T> && sizeof(typename T::tipo) > 4)`.
+
+## Quién pide más
+
+<Desarrolla tema="subsuncion" />
+
+Una restricción <Define id="subsuncion">subsume</Define> a otra cuando pide todo lo que pide ella. Es la palabra de la norma, y para comprobarlo solo se miran los átomos <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.5, párr. 1" />. Hecho a mano son tres pasos.
+
+De la primera se apuntan las maneras de cumplirla. `E && S` tiene una, que se cumplan los dos. `E || C` tiene dos, que se cumpla `E` o que se cumpla `C`.
+
+De la segunda se apuntan las exigencias. `E && S` tiene dos, `E` por un lado y `S` por otro. `E || C` tiene una, y se satisface con cualquiera de los dos.
+
+Después se cruza. La primera subsume a la segunda si en cada una de sus maneras hay, para cada exigencia de la segunda, algún átomo que la satisfaga.
+
+Este programa enfrenta cinco parejas. `E` es ser entero, `C`, tener coma, y `S`, no pasar de cuatro bytes. `juzgar` intenta la llamada con un `int`, y si es ambigua lo dice:
+
+<Codigo ejemplo="subsuncion-de-restricciones/cinco" archivo="cinco.cpp" resalta="4-6,8-13,32-37,39-45" />
+
+Merece la pena hacerlas en un papel antes de mirar. La `a` es la que está escrita primero en cada `struct`.
+
+<Predice id="la-quinta-pareja" pregunta="En la quinta, la `a` pide `(E || C) && S`, y la `b`, `E`. ¿Quién se queda con el `int`?">
+  <Opcion>La `a`, que pide más cosas</Opcion>
+  <Opcion>La `b`, que es más concreta</Opcion>
+  <Opcion correcta>Ninguna, la llamada es ambigua</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="subsuncion-de-restricciones/cinco" paso="cinco" />
+
+  </Respuesta>
+</Predice>
+
+<Comparativa titulo="La cuenta de cada pareja">
+
+| | Maneras de cumplir la `a` | Exigencias de la `b` | ¿Subsume la `a` a la `b`? | ¿Y al revés? |
+|---|---|---|---|---|
+| 1 | `E` y `S` juntos | `E` | Sí | No, le falta `S` |
+| 2 | `E` | `E` o `C` | Sí | No, `C` solo no da `E` |
+| 3 | `E` y `S` juntos | `E` o `C` | Sí | No, le falta `S` |
+| 4 | `E`, o bien `C` | `C` o `E` | Sí | Sí |
+| 5 | `E` y `S`, o bien `C` y `S` | `E` | No, `C` y `S` no dan `E` | No, le falta `S` |
+
+</Comparativa>
+
+En la cuarta se subsumen la una a la otra, y eso es un empate. En la quinta no hay ninguna relación. Un número con coma y corto cumple la `a` y no la `b`, y un entero largo, al revés, así que no hay motivo para que una vaya delante. Que con el `int` de la llamada se cumplan las dos no cambia nada, porque para comparar no se usa el tipo que ha llegado.
+
+Es la situación de `Corto` y `Entero` en el programa de antes. Con `-DCON_ENTERO` hay una tercera función, para enteros, y `ver(7)` deja de compilar:
+
+<Salida ejemplo="subsuncion-de-restricciones/forma" paso="con-entero-clang" />
+
+<Instrumento id="ins-calculadora-de-subsuncion" />
+
+## Cuándo se llega a comparar
+
+<Desarrolla tema="orden-por-restricciones" />
+
+Las restricciones son lo último que se mira. Antes hay otras cosas que deciden, y si alguna basta, lo que pida cada función da igual:
+
+<Codigo ejemplo="subsuncion-de-restricciones/antes" archivo="antes.cpp" resalta="4-5,7-10,13-17" />
+
+<Predice id="un-puntero-que-se-copia" pregunta="Un `int*` se puede copiar. ¿A qué `ir` llama la línea 17?" ejemplo="subsuncion-de-restricciones/antes" paso="antes">
+  <Opcion salida={'con signo\nlong\nse copia\nse copia'}>A la que pide `std::copyable`, que es la única con una condición</Opcion>
+  <Opcion salida={'con signo\nlong\nse copia\npuntero'}>A la de `T*`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="subsuncion-de-restricciones/antes" paso="antes" />
+
+  </Respuesta>
+</Predice>
+
+La lista completa está en <C id="especializar-y-sobrecargar">Sobrecargar y especializar</C>, y en ella la comparación va así <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.1, párr. 2" />. Primero, las conversiones. Con un 1, `ver(long)` tendría que convertirlo y la plantilla no, y gana la plantilla. Con `1L` ninguna convierte, y entonces una función corriente va por delante de una plantilla, tenga la condición que tenga.
+
+Entre dos plantillas se miran los parámetros. `T*` es más concreto que `T`, y con eso está decidido <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.7.3, párr. 2" />. Solo si los parámetros empatan se comparan las restricciones. Una función sin ninguna pierde contra cualquiera que tenga una y la cumpla <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.5, párrs. 3 y 4" />, que es lo que pasaba con `doblar` en <C id="conceptos">Conceptos</C>. Y si ninguna subsume a la otra, la llamada es ambigua.
+
+### Lo que se ahorra
+
+Los iteradores son el sitio donde más se usa. Avanzar diez posiciones es un salto en un vector y diez pasos en una lista, y para elegir se ponía un parámetro de más, una etiqueta (<C id="traits-y-sfinae">Programas que preguntan por tipos</C>). Con conceptos basta con decir qué necesita cada versión:
+
+<Codigo ejemplo="subsuncion-de-restricciones/avanzar" archivo="avanzar.cpp" resalta="7,12,18,31-33" />
+
+<Salida ejemplo="subsuncion-de-restricciones/avanzar" paso="avanzar" />
+
+El iterador de un vector cumple las tres. En la biblioteca, `random_access_iterator` está escrito a partir de `bidirectional_iterator`, y ese, a partir de `forward_iterator` <F id="07-spec-2023-wg21-cpp23-n4950" en="§25.3.4.12 y §25.3.4.13" />. Cada uno subsume al anterior, y no ha hecho falta decirlo en ninguna parte.
+
+## Repetir una condición no basta
+
+<Desarrolla tema="nombrar-conceptos" />
+
+Con lo anterior ya se sabe por qué falla el programa de los tamaños. `sizeof(T) >= 4` es un átomo, `sizeof(T) >= 8` es otro, y el compilador no mira qué hay dentro. Para él son tan distintos como `E` y `C`.
+
+Aquí la segunda función repite la condición de la primera y le añade otra:
+
+<Codigo ejemplo="subsuncion-de-restricciones/iguales" archivo="iguales.cpp" resalta="16-22,25" />
+
+<Predice id="escrito-dos-veces" pregunta="Si se compila tal cual, con la segunda mitad, ¿qué hace la línea 25?">
+  <Opcion>Llama a la segunda, que pide lo mismo y algo más</Opcion>
+  <Opcion correcta>No compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="subsuncion-de-restricciones/iguales" paso="sin-nombre-clang" />
+
+  </Respuesta>
+</Predice>
+
+El arreglo es ponerle un nombre a la condición. Para entender por qué hace falta hay que saber cuándo da el compilador dos átomos por el mismo.
+
+### El sitio del que sale cada átomo
+
+<Desarrolla tema="restricciones-atomicas" />
+
+Clang explica el motivo en la nota. Las dos `std::is_integral_v<T>` se parecen, y no las considera la misma. Para que dos átomos sean idénticos no basta con que ponga lo mismo. Tienen que salir del mismo sitio del código, letra por letra en el mismo archivo y en la misma línea, y preguntar por el mismo tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.2.3, párr. 2" />. GCC se limita a enseñar las dos candidatas.
+
+Un concepto es la manera de que dos condiciones salgan del mismo sitio. La definición está escrita una sola vez, y todas las que la usan, al desmontarse, llegan a esa línea. Con `-DCON_NOMBRE` se compila la primera mitad, donde `is_integral_v` está dentro de `Entero`:
+
+<Salida ejemplo="subsuncion-de-restricciones/iguales" paso="con-nombre" />
+
+La `is_signed_v<T>` de la línea 13 sigue suelta y no molesta, porque nadie más la usa. En cuanto dos sobrecargas compartan una condición, tiene que tener un nombre.
+
+La primera redacción, de 2017, pedía que los dos átomos salieran «from the same expression» <F id="08-paper-2017-sutton-p0734r0-concepts" en="§17.10.1.2, pág. 32" />, y se podía entender de las dos maneras. La de ahora dice «from the same appearance of the same expression», de la misma aparición. Parece quisquillosa, y le evita al compilador tener que decidir si dos expresiones escritas en sitios distintos son equivalentes, que en una plantilla puede ser muy difícil.
+
+## Lo que no se desmonta
+
+<Desarrolla tema="conjuncion-y-disyuncion" />
+
+Solo se separan los `&&` y los `||` que están a la vista. Todo lo demás es un átomo, por muchas cosas que lleve dentro <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.4, párr. 1.5" />. Antes de los conceptos, para juntar dos rasgos se usaba `std::conjunction_v`, que da el mismo resultado que un `&&`:
+
+<Codigo ejemplo="subsuncion-de-restricciones/una-sola" archivo="conjuncion.cpp" resalta="4-5,7-8,10-11,13,15,17,20" />
+
+Con `Separado` gana la segunda función. Los paréntesis de más de la línea 11 no estorban:
+
+<Salida ejemplo="subsuncion-de-restricciones/una-sola" paso="separado" />
+
+Con `Junto`, la llamada es ambigua:
+
+<Salida ejemplo="subsuncion-de-restricciones/una-sola" paso="junto-clang" />
+
+`Junto` contesta que sí a los mismos tipos que `Separado`, y su `is_integral` está encerrado en una expresión que el compilador no abre. Lo mismo pasa con una función `constexpr` que devuelva un `bool`, y con un `&&` metido dentro de las llaves de un `requires`.
+
+### Una negación tampoco
+
+<Desarrolla tema="negacion" />
+
+`!E` es otro átomo. No es el contrario de `E` para nadie más que para nosotros, y si se escribe dos veces son dos átomos distintos <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.2.2, párr. 5" />:
+
+<Codigo ejemplo="subsuncion-de-restricciones/negar" archivo="negar.cpp" resalta="4-5,8,11,14,17,21" />
+
+<Salida ejemplo="subsuncion-de-restricciones/negar" paso="sin-nombre-clang" />
+
+Se arregla igual que antes, dándole un nombre a la negación. Con `NoEntero` en las dos, gana la segunda:
+
+<Salida ejemplo="subsuncion-de-restricciones/negar" paso="con-nombre" />
+
+Hay otra sorpresa con la negación, y esta no se ve en ningún mensaje. `Uno` y `Otro` parecen decir lo mismo, que lo de dentro no sea un entero:
+
+<Codigo ejemplo="subsuncion-de-restricciones/negar" archivo="tampoco.cpp" resalta="6-7,9-12" />
+
+<Predice id="lo-de-dentro-de-un-int" pregunta="Un `int` no tiene ningún `value_type` dentro. ¿Qué contestan `Uno<int>` y `Otro<int>`?" ejemplo="subsuncion-de-restricciones/negar" paso="tampoco">
+  <Opcion salida={'vector<string> true  true \nvector<int>    false false\nint            true  true '}>Los dos que sí</Opcion>
+  <Opcion salida={'vector<string> true  true \nvector<int>    false false\nint            false false'}>Los dos que no</Opcion>
+  <Opcion salida={'vector<string> true  true \nvector<int>    false false\nint            false true '}>`Uno` que no y `Otro` que sí</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="subsuncion-de-restricciones/negar" paso="tampoco" />
+
+  </Respuesta>
+</Predice>
+
+En `Uno`, `typename T::value_type` está en el propio átomo. Con un `int` no existe, el átomo no se cumple, y el `!` no llega a hacer nada. En `Otro`, el fallo ocurre dentro de `DeEnteros<T>`, que contesta que no, y a esa respuesta se le da la vuelta. El primero quiere decir «tiene un tipo dentro, y no es un entero». El segundo, «no es una lista de enteros».
+
+Para repartir casos que se excluyen casi nunca hace falta negar. Se escribe una función para el caso general y otra que pida más, y la subsunción elige. La negación sirve cuando dos condiciones coinciden en algún tipo y ninguna incluye a la otra, como un texto, que es un texto y también una lista de letras. Hay un ejercicio con eso.
+
+## Un método que está o no está
+
+<Desarrolla tema="miembros-restringidos" />
+
+Los métodos de una plantilla de clase también pueden llevar una condición, y hace falta más a menudo de lo que parece. Estas dos cajas guardan una cosa y se comparan comparando lo de dentro:
+
+<Codigo ejemplo="subsuncion-de-restricciones/miente" archivo="miente.cpp" resalta="7,13-15,21-22,24" />
+
+<Predice id="cajas-que-se-comparan" pregunta="`SinIgual` no tiene `==`. ¿Qué contesta `std::equality_comparable` de una `Caja` de `SinIgual`?" ejemplo="subsuncion-de-restricciones/miente" paso="miente">
+  <Opcion salida={'false\nfalse'}>Que no se puede comparar</Opcion>
+  <Opcion salida={'true\nfalse'}>Que sí se puede</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="subsuncion-de-restricciones/miente" paso="miente" />
+
+  </Respuesta>
+</Predice>
+
+La primera caja miente. Tiene un `==` declarado, y para contestar basta con la declaración. El cuerpo no se rellena hasta que alguien compara, y es entonces cuando falla, en la línea 7. La segunda dice en su firma cuándo existe ese `==`, y el concepto se entera. Le pasa a cualquier clase que guarde algo de un tipo que no conoce, con todas las operaciones que dependan de él.
+
+### Un destructor para cada caso
+
+La condición permite además tener dos veces un método que solo se puede tener una. `Quizas` guarda un valor o nada, como `std::optional`:
+
+<Codigo ejemplo="subsuncion-de-restricciones/caja" archivo="caja.cpp" resalta="9-10,15-18,23-24" />
+
+La `union` de la línea 9 da sitio para un `T` sin construirlo, y a cambio nadie lo destruye. Si `T` es un `std::string`, el destructor tiene que hacerlo a mano. Si es un `int`, no hay nada que destruir, y lo mejor es no escribir ningún destructor, porque así el compilador sabe que tirar una `Quizas` es no hacer nada, y se ahorra las llamadas.
+
+Hay que elegir, y la elección depende de `T`. La clase tiene los dos, y al cerrarla el compilador escoge uno con las reglas de siempre <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.7, párr. 4" />. Con `int`, el segundo no se cumple y queda el primero, que no hace nada. Con `std::string` sirven los dos, y gana el que tiene una condición:
+
+<Salida ejemplo="subsuncion-de-restricciones/caja" paso="caja" />
+
+Antes de C++20 había que escribir la clase varias veces, una especialización por cada caso, y con la copia y el movimiento los casos se multiplican. <Epi c="implementacion">En la cabecera `<optional>` de GCC 15 siguen las especializaciones, y al lado, para los compiladores con conceptos, los constructores con su `requires` y un comentario que dice que se ponen ahí para no tener que usarlas.</Epi>
+
+## Condiciones sobre muchos tipos
+
+<Desarrolla tema="restricciones-sobre-paquetes" />
+
+Con un paquete, la condición se pone para todos con un plegado (<C id="paquetes-y-lambdas">Paquetes y lambdas</C>):
+
+<Codigo ejemplo="subsuncion-de-restricciones/plegar" archivo="plegar.cpp" resalta="4-6,8-10,12" />
+
+En C++23 es ambigua, en los dos compiladores. Un plegado es una expresión entera, y se queda en un átomo aunque por dentro sea una fila de `&&`. C++26 lo cambia. `(C<Ts> && ...)` pasa a ser una <Define id="restriccion-de-plegado">restricción de plegado</Define>, que se compara por lo que lleva dentro, y como `std::signed_integral` subsume a `std::integral`, un plegado subsume al otro <F id="07-spec-2026-wg21-cpp26-n5050" en="§13.5.2.5 y §13.5.5" /> <F id="08-spec-2026-eel-temp-constr" en="[temp.constr.fold]" />.
+
+Clang lo tiene desde la versión 19 <F id="07-spec-2026-clang-cxx-status" en="P2963R3" />. Con `-std=c++26`, el mismo archivo compila:
+
+<Salida ejemplo="subsuncion-de-restricciones/plegar" paso="plegar-26-clang" />
+
+GCC todavía no <F id="07-spec-2026-gcc-cxx-status" en="P2963R3" />. <Epi c="observacion">GCC 15.2 da el mismo error con `-std=c++26` que con `-std=c++23`.</Epi> Mientras tanto se puede escribir la segunda con las dos condiciones, `(std::integral<Ts> && ...) && (std::signed_integral<Ts> && ...)`, y no sirve de nada, porque el primer plegado está escrito dos veces. Hay que meterlo en un concepto, `template <typename... Ts> concept Enteros = (std::integral<Ts> && ...);`, y usar ese nombre en las dos.
+
+## Un concepto que se pasa como parámetro
+
+<Desarrolla tema="conceptos-como-parametros" />
+
+Una plantilla puede recibir un tipo, un valor u otra plantilla de clase. No podía recibir un concepto ni una plantilla de variable, y la propuesta que lo arregla lo llama «a hole in the template facilities», un hueco <F id="08-paper-2025-jabot-p2841r7-concept-template-params" en="«Abstract»" />. Se nota al querer escribir algo como «comprueba que todos estos tipos cumplen lo que yo te diga», donde lo que se dice es un concepto:
+
+<Codigo ejemplo="subsuncion-de-restricciones/parametro" archivo="parametro.cpp" resalta="4-5,6-7,9" />
+
+<Diseccion id="dis-concepto-como-parametro" />
+
+Entró en C++26 <F id="07-spec-2026-wg21-cpp26-n5050" en="§13.2, párr. 2" />, y ni GCC 15.2 ni Clang 21 lo compilan. Los dos lo ponen como pendiente en sus tablas <F id="07-spec-2026-gcc-cxx-status" en="P2841R7" /> <F id="07-spec-2026-clang-cxx-status" en="P2841R7" />, y los mensajes son los de quien no conoce la sintaxis:
+
+<Salida ejemplo="subsuncion-de-restricciones/parametro" paso="parametro-clang" />
+
+Lo que se hace mientras tanto es pasar una plantilla de clase con un `value` dentro, como `std::is_integral`, que sí se puede. Se pierde la subsunción, porque un rasgo es un átomo.
+
+## Lo que cuesta preguntar
+
+<Desarrolla tema="coste-de-comprobar" />
+
+Una biblioteca pregunta muchas veces lo mismo. Para no repetir el trabajo, el compilador puede guardar cada respuesta, porque la norma dice que un átomo con los mismos argumentos tiene que dar lo mismo en todo el programa. Si no es así, el programa está mal hecho y nadie tiene la obligación de avisar <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.2.3, párr. 3" />. Aquí la respuesta cambia, porque la clase se termina de escribir entre las dos preguntas:
+
+<Codigo ejemplo="subsuncion-de-restricciones/recordar" archivo="recordar.cpp" resalta="1-2,4-5,7,9" />
+
+<Salida ejemplo="subsuncion-de-restricciones/recordar" paso="recordar-clang" />
+
+Clang ha contestado que no la segunda vez, con la clase ya escrita. No ha vuelto a mirar, y la nota que lo explica dice algo que en la línea 9 ya no es verdad. GCC se da cuenta y lo dice con todas las letras:
+
+<Salida ejemplo="subsuncion-de-restricciones/recordar" paso="recordar-gcc-corto" />
+
+En un programa de verdad pasa cuando una cabecera pregunta por una clase que solo está anunciada. La respuesta equivocada se queda para el resto del archivo, y lo que falla está en otra parte. Se evita no preguntando nunca por un tipo a medio hacer.
+
+Aunque se guarden, la primera vez hay que calcularlas. Para medirlo, un guion escribe trescientas clases vacías, trescientas funciones `elige`, una para cada clase, y trescientas llamadas. Cada llamada tiene que mirar las trescientas funciones, que son noventa mil preguntas. Se comparan funciones corrientes, plantillas con `std::enable_if_t` y plantillas con un concepto:
+
+<Codigo ejemplo="subsuncion-de-restricciones/coste" archivo="generar.sh" resalta="5-8,15-17,23" />
+
+<Salida ejemplo="subsuncion-de-restricciones/coste" paso="coste" />
+
+<Epi c="observacion">Es el tiempo de procesador, dividido entre el de las funciones corrientes, y la mejor de cinco veces.</Epi> Con conceptos y con `enable_if` se tarda parecido. En GCC, al repetir la medida, unas veces va delante uno y otras, el otro. Las dos maneras son varias veces más caras que no tener ninguna plantilla. Stroustrup cuenta que el primer compilador que los tuvo era más rápido con ellos que con `enable_if` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3, pág. 79" />, y puede que lo siga siendo con otros programas. Este no se parece a ninguno que se haya escrito para algo. Sirve para saber que lo que cuesta es el número de candidatas por el número de llamadas, y que un nombre muy repetido, como `operator<<`, se paga en cada uso.
+
+## Ejercicios
+
+<Ejercicio id="tres-parejas" titulo="Más parejas" tipo="lapiz">
+
+En cada `struct` hay dos funciones. Di si con un `int` gana la `a`, la `b` o es ambigua. Haz las listas de maneras y de exigencias.
+
+<Codigo ejemplo="subsuncion-de-restricciones/ejercicios" archivo="pares.cpp" resalta="4-6,8-13,14-19,20-25" />
+
+<Pista>
+
+Para sacar las exigencias de `(E && S) || G` hay que repartir el `||`. Se cumple si se cumplen a la vez `E || G` y `S || G`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="subsuncion-de-restricciones/ejercicios" paso="pares" />
+
+La primera es un empate. Las dos tienen los mismos átomos, y el orden no importa para comparar.
+
+En la segunda, la `a` se cumple con `E` y `S`, o con `E` y `G`. La `b` exige `E` o `G` por un lado y `S` o `G` por otro. Las dos maneras de la `a` satisfacen las dos exigencias. Al revés, la `b` se puede cumplir solo con `G`, que no da `E`. Gana la `a`.
+
+La tercera parece la más fácil, porque la `a` es la `b` con algo más. Pero la negación está escrita dos veces, y son dos átomos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="arreglar-los-tamanos" titulo="Arreglar los tamaños" tipo="codigo">
+
+Arregla el programa de los tamaños del principio, el de `guardar`, para que con un `double` elija la función de ocho o más. Cada función tiene que seguir aceptando los mismos tipos que antes.
+
+<Pista>
+
+La condición de la segunda tiene que llevar dentro la de la primera, y las dos tienen que salir del mismo sitio.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="subsuncion-de-restricciones/ejercicios" archivo="guardar.cpp" resalta="3-6,8-9" />
+
+<Salida ejemplo="subsuncion-de-restricciones/ejercicios" paso="guardar" />
+
+`DeCuatro<T> &&` sobra para saber qué tipos entran, porque ocho siempre es más que cuatro. Está para que lo vea el compilador. Nadie comprueba que sea verdad, así que con `sizeof(T) >= 2` en la línea 6 ganaría igual la segunda.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-copia-facil" titulo="Copiar sin hacer nada" tipo="codigo">
+
+A `Quizas` le falta poder copiarse. Escribe sus constructores de copia para que haya tres casos. Con un `int`, la copia la hace el compilador, y es trivial. Con un `std::string`, se copia lo de dentro si lo hay. Con un `std::unique_ptr`, no se puede copiar, y `std::copy_constructible` tiene que decir que no.
+
+<Pista>
+
+Con el `int` se cumplen las condiciones de los dos constructores. ¿Cuál tiene que subsumir al otro?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="subsuncion-de-restricciones/ejercicios" archivo="copiar.cpp" resalta="18-24" />
+
+<Salida ejemplo="subsuncion-de-restricciones/ejercicios" paso="copiar" />
+
+Los dos piden `std::copy_constructible<T>`, y el primero añade que la copia sea trivial. Todo lo que se copia trivialmente se puede copiar, así que la primera condición parece de más. Sin ella no habría relación entre los dos, y con un `int` la elección sería ambigua. `std::construct_at` construye un objeto en un sitio que ya se tiene.
+
+Si solo estuviera el segundo sin condición, `Quizas<std::unique_ptr<int>>` diría que se puede copiar, y mentiría como la caja de antes.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mostrar-cualquier-cosa" titulo="Mostrar cualquier cosa" tipo="diseno">
+
+Quieres una función `mostrar` que escriba lo que le den. Los textos van entre comillas, las listas, entre paréntesis y con comas, y lo demás, tal cual. Una lista puede tener listas dentro. Un `std::string` se puede recorrer letra a letra. ¿Cómo lo repartes para que salga entre comillas?
+
+<Pista>
+
+¿Un texto es un caso particular de lista, o una lista es un caso particular de texto? Un `char const*` es un texto. ¿Se puede recorrer?
+
+</Pista>
+
+<Solucion>
+
+Ninguna de las dos cosas incluye a la otra. Un vector de números es una lista y no es un texto, y un `char const*` es un texto y no se puede recorrer. Un `std::string` es las dos. La subsunción no puede ayudar, y hay que decidir. Aquí se decide que un texto no es una lista:
+
+<Codigo ejemplo="subsuncion-de-restricciones/ejercicios" archivo="mostrar.cpp" resalta="8-11,13-24" />
+
+<Salida ejemplo="subsuncion-de-restricciones/ejercicios" paso="mostrar" />
+
+La negación está una sola vez y dentro de un concepto, y las dos condiciones ya no coinciden en ningún tipo. La función sin condición se queda con lo demás. El `for` lleva delante una variable que solo vive dentro de él, y la usa para no poner una coma antes del primero. La otra salida es una tercera función para lo que sea las dos cosas, con `Texto<T> && Lista<T>`, y con las dos sin negar. Funciona, y habría que escribir su cuerpo otra vez.
+
+</Solucion>
+
+</Ejercicio>

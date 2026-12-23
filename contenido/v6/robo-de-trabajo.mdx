@@ -1,4 +1,4 @@
-Cada punto de este dibujo se calcula aparte. Es un número al que se le hace la misma cuenta una y otra vez, hasta que se dispara. Los de fuera se disparan a la segunda o a la tercera vuelta. Los de la figura no se disparan nunca, y a las mil vueltas dejamos de mirar.
+Cada punto de este dibujo se calcula aparte. Es un número al que se le hace la misma cuenta una y otra vez, hasta que se dispara. Los de fuera se disparan en una, dos o tres vueltas. Los de la figura no se disparan nunca, y a las mil vueltas dejamos de mirar.
 
 <Salida ejemplo="robo-de-trabajo/fijo" paso="figura" />
 
@@ -120,7 +120,7 @@ Nos falta alguien que diga qué hace cada trabajador en cada momento. Buscar el 
 La segunda columna es la mayor de las dos cosas que no puede hacer nadie, y la cuarta, T₁/P + T∞. El voraz siempre está entre las dos, y no es casualidad. Se puede demostrar contando turnos de dos clases:
 
 1. En un turno lleno se hacen P pasos. Como solo hay T₁, no puede haber más de T₁/P turnos llenos.
-2. En un turno que no se llena se hacen todos los pasos que estaban listos. El primero de la cadena más larga que quede por hacer está siempre listo, así que esa cadena se acorta en uno. No puede haber más de T∞.
+2. En un turno que no se llena se hacen todos los pasos que estaban listos. El primero de la cadena más larga que quede por hacer está siempre listo, así que esa cadena se acorta en uno. Si hay varias igual de largas, se acortan todas. No puede haber más de T∞.
 
 Entre los dos, el tope <F id="mit-6172-2018-lec07" en="diap. 42" />:
 
@@ -233,7 +233,7 @@ En el camino de siempre, cuando queda más de una, hay una sola instrucción car
 
 Los órdenes de memoria de estas tres funciones son los que publicaron Nhat Minh Lê y otros tres autores en 2013 para C11 <F id="le-2013-work-stealing-weak-mm" en="figura 1, p. 3" />. Chase y Lev habían descrito la cola en Java, contando con que todos los accesos iban en una sola fila. En el mismo artículo está la demostración de que una versión para ARM y POWER es correcta, la primera que se hizo <F id="le-2013-work-stealing-weak-mm" en="p. 1" />.
 
-Parece que en `mete` se podría quitar la valla y poner `release` en la última escritura. En un x86 funcionaría igual. Según la norma no basta. `saca` también escribe en `abajo`, con `relaxed`, cuando encuentra la cola vacía o se juega la última. Un ladrón puede leer el número que ha dejado `saca`, y desde C++20 una escritura así corta la <T id="secuencia-de-liberacion">secuencia de liberación</T>. El ladrón vería el número y no tendría garantizada la tarea. Una valla vale para todas las escrituras que vengan detrás.
+Parece que en `mete` se podría quitar la valla y poner `release` en la última escritura. En un x86 funcionaría igual. Según la norma no basta. `saca` empieza escribiendo en `abajo`, con `relaxed` y antes de su valla. Pon que hay tres tareas y que el dueño baja `abajo` de 3 a 2 para llevarse la última. Un ladrón lee ese 2, ve que hay sitio y va a por la primera. El 2 no lo ha escrito `mete`, y desde C++20 una escritura así corta la <T id="secuencia-de-liberacion">secuencia de liberación</T>, aunque sea del mismo hilo. El ladrón se llevaría la tarea sin tener garantizado que ve lo que hay en ella. La valla de `mete` vale para todas las escrituras que vengan detrás, también para ese 2.
 
 `arriba` solo sube. Por eso, si al comparar sigue valiendo 7, es que nadie se ha llevado la 7. Con un puntero no se podría asegurar, porque puede cambiar y volver a valer lo mismo. Ese problema tiene nombre, ABA, y está en <C id="sin-cerrojos" />.
 
@@ -253,7 +253,7 @@ Se han hecho 1024 trozos con 38 robos. Que sean tan pocos no es suerte. Robert B
 
 - En cada momento, un trabajador hace una tarea o intenta robar.
 - Lo que gastan entre todos trabajando es T₁.
-- En la cola de alguien, arriba, está el siguiente paso de la cadena más larga. Cada intento de robo tiene una probabilidad de 1/P de ir a por él, y entonces la cadena se acorta. Hacen falta, de media, del orden de P · T∞ intentos.
+- El siguiente paso de la cadena más larga lo está haciendo ya alguien o está arriba en alguna cola. Cada intento de robo tiene una probabilidad de 1/P de ir a por él, y entonces la cadena se acorta. Hacen falta, de media, del orden de P · T∞ intentos.
 - Se reparten entre P, y queda T₁/P + O(T∞).
 
 En lo que cuesta robar no aparece T₁. Hemos repetido el dibujo con cuatro veces más puntos y 4096 trozos, y en cuatro pruebas ha habido entre 48 y 71 robos.
@@ -288,7 +288,7 @@ Con umbral 1 hay una tarea por número, y el programa cuesta un tercio más ante
 
 Entre los dos extremos hay mucho sitio, y no hace falta afinar. Si cada tarea hace cien veces más trabajo del que cuesta crearla, el sobrecoste se queda en un 1 %. Después hay que comprobar que siguen quedando muchas más tareas que hilos.
 
-En el dibujo no hemos puesto umbral porque los trozos ya son grandes. El más barato tiene 256 puntos que se disparan a la primera vuelta, y cuesta como quinientas sumas.
+En el dibujo no hemos puesto umbral porque los trozos ya son grandes. El más barato tiene 256 puntos que se disparan a la primera vuelta. Aunque cada uno costase una sola suma, ya serían dieciocho veces lo que cuesta la tarea.
 
 ## Dos hermanas y una suma
 
@@ -298,7 +298,7 @@ Dos tareas, y cada una suma lo suyo a un total:
 
 <Codigo ejemplo="robo-de-trabajo/carrera" archivo="hermanas.cpp" region="hermanas" />
 
-`cuenta` recorre los números y dice cuántos son múltiplos de tres. El `asm` vacío impide que el compilador haga la cuenta de antemano. El total tiene que salir 10 100.
+`cuenta` recorre los números y dice cuántos son múltiplos de tres. El `asm` vacío impide que el compilador haga la cuenta de antemano. El equipo lleva la cola con cerrojo del precio porque ThreadSanitizer no entiende las vallas sueltas, y con la otra avisaría de carreras que no hay. El total tiene que salir 10 100.
 
 Las dos hacen `total +=`, y pueden ir a la vez en dos hilos. Lo hemos ejecutado trescientas veces con ThreadSanitizer, que avisa cuando ve una <T id="carrera-de-datos">carrera de datos</T>:
 
@@ -371,7 +371,9 @@ Con el trabajo descrito todavía no se había hecho ninguna fila. `trabajo` es u
 Con los nombres de la norma, el mismo reparto se escribiría así <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.9.12.5, §33.9.12.9, §33.9.12.12, §33.9.13.1 y §33.15" />:
 
 ```cpp
-auto sitio = std::execution::get_parallel_scheduler();
+using namespace std::execution;
+
+auto sitio = get_parallel_scheduler();
 auto trabajo =
     when_all(starts_on(sitio, just(0) | then(mitad)),
              starts_on(sitio, just(lado / 2) | then(mitad)))
@@ -481,7 +483,7 @@ Con signo, `b` vale −1. `a` vale 0, que es mayor, así que no hay nada. Se dev
 
 Sin signo, 0 − 1 da el número más grande que cabe, 18 446 744 073 709 551 615. Ahora `a` es menor que `b`, y `saca` cree que hay muchísimas tareas. Lee una casilla en la que nunca se ha escrito y devuelve lo que haya. En la nuestra hay un puntero nulo y no se nota, pero `abajo` se ha quedado en ese número enorme. Al meter la primera tarea, la cuenta dice que la cola está llena y el programa se corta. Lo hemos probado cambiando el tipo en `cola.h`.
 
-Se arregla con signo, o empezando los dos números en 1. Como `arriba` nunca baja, ya no se podría llegar al 0.
+Se arregla con signo, o empezando los dos números en 1. Como `arriba` nunca baja, `abajo` puede quedarse un momento en 0, pero nunca por debajo.
 
 </Solucion>
 </Ejercicio>

@@ -24,8 +24,10 @@ export default definirTermino({
       como: 'Con `T&&` y `std::forward`.',
       codigo: 'template <typename T>\nvoid pasar(T&& x) { otra(std::forward<T>(x)); }',
     },
-    java: { noExiste: 'No hace falta. Los objetos se pasan siempre por referencia.' },
-    python: { noExiste: 'No hace falta, por lo mismo que en Java.' },
+    java: {
+      noExiste: 'No hace falta. Al método le llega una copia de la referencia, y el objeto es el mismo.',
+    },
+    python: { noExiste: 'No hace falta. A la función le llega el mismo objeto.' },
     rust: { noExiste: 'No hace falta. Pasar un valor a otra función ya es entregarlo.' },
     cuda: { como: 'Igual que en C++.' },
   },

@@ -92,9 +92,9 @@ Con esta regla y la anterior se explica la tabla de antes. La deducción pone el
 
 <Desarrolla tema="cuando-no-es-de-reenvio" />
 
-Dos `&` detrás de un tipo no bastan. La regla pide que el parámetro sea exactamente `T&&`, y que esa `T` se deduzca en la llamada. Estos tres no cumplen:
+Dos `&` detrás de un tipo no bastan. La regla pide que el parámetro sea exactamente `T&&`, y que esa `T` sea de la función y se deduzca en la llamada. Estos cuatro no cumplen:
 
-<Codigo ejemplo="reenvio-perfecto/no-lo-es" archivo="no-lo-es.cpp" resalta="4-5,7-8,10-12,19-21,23,26,29" />
+<Codigo ejemplo="reenvio-perfecto/no-lo-es" archivo="no-lo-es.cpp" resalta="4-5,7-8,10-12,15-17,24-27,29,32,35,38" />
 
 <Comparativa titulo="Qué es cada `&&`">
 
@@ -104,15 +104,18 @@ Dos `&` detrás de un tipo no bastan. La regla pide que el parámetro sea exacta
 | `T const&&` | A rvalue | Lleva un `const` |
 | `std::vector<T>&&` | A rvalue | `T` se deduce, y el parámetro es un vector |
 | `T&&`, en un método de `Caja<T>` | A rvalue | `T` se decidió al escribir `Caja<int>` |
+| `T&&`, en el constructor de `Sobre<T>` | A rvalue | `T` es de la clase, aunque se deduzca al llamar |
 | `auto&&` | De reenvío | `auto` es una `T` sin nombre |
 
 </Comparativa>
 
-Con `std::move`, las tres compilan. Con una variable, cada una da su error, y el de la clase es el más claro:
+Con `std::move`, las cuatro compilan. Con una variable, cada una da su error, y el de `Caja` es el más claro:
 
 <Salida ejemplo="reenvio-perfecto/no-lo-es" paso="caja-clang" />
 
 También es la que más se confunde, porque el parámetro está escrito igual, `T&&`. Pero la llamada no deduce nada, y al construir la `Caja<int>` el parámetro ya era un `int&&`. Por eso un `std::vector` necesita dos `push_back`, uno con `T const&` y otro con `T&&` <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.5" />.
+
+El constructor de `Sobre` engaña más. En `Sobre otro(nota)` nadie ha escrito la `T`, y el compilador la deduce del argumento. Tiene todo lo que pide la regla menos una cosa, que la `T` es la de la clase, y la norma deja fuera ese caso expresamente <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 3" />.
 
 `auto&&` sí reenvía, y viene bien en un bucle que no sabe qué va a encontrar:
 
@@ -214,7 +217,7 @@ El constructor de `Viaje` pide tres cosas distintas, un texto que solo va a leer
 
 <Salida ejemplo="reenvio-perfecto/paquetes" paso="emplace" />
 
-Con un 20, `push_back` hace un bulto, lo mueve al vector y tira el que ha hecho, y `emplace_back` lo construye ya en su sitio. Con un bulto que ya existe, las dos lo copian, y usar `emplace_back` como si fuera la versión rápida de `push_back` no gana nada. Solo ahorra algo cuando se le dan las piezas, y a cambio acepta cosas que quizá no querías:
+Con un 20, la línea 15 hace un bulto, `push_back` lo mueve al vector y el primero se tira, mientras que `emplace_back` construye el suyo ya en su sitio. Con un bulto que ya existe, las dos lo copian, y usar `emplace_back` como si fuera la versión rápida de `push_back` no gana nada. Solo ahorra algo cuando se le dan las piezas, y a cambio acepta cosas que quizá no querías:
 
 <Codigo ejemplo="reenvio-perfecto/paquetes" archivo="diez.cpp" resalta="5-7,9" />
 
@@ -236,7 +239,7 @@ Estas cuatro llamadas compilan si se hacen directamente. A través de `pasar`, n
 |---|---|---|
 | `{7, 9, 4}` | Se construye el vector que pide el parámetro | Las llaves no tienen tipo, y no hay de dónde sacar `T` |
 | `0` | Es un puntero nulo | Es un `int`, y un `int` no se convierte en puntero |
-| `doble`, que son dos funciones | Se elige la que pide el parámetro | No se sabe cuál es, y no hay de dónde sacar `T` |
+| `doble`, que son dos funciones | Se elige la que pide el parámetro | No se sabe cuál es, y no hay de dónde sacar `T`. Con el nombre de una plantilla pasa lo mismo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 6" /> |
 | `hoy.dia`, un campo de bits | Se copia en un `int` temporal | `T&&` sería una referencia sin `const`, y no se liga a unos bits |
 
 </Comparativa>
@@ -248,6 +251,18 @@ El más raro es el segundo. Un 0 vale como puntero nulo solo si está escrito ta
 Lo mismo pasa con `NULL`. En cambio `nullptr` tiene su propio tipo, que se deduce y se reenvía como cualquier otro. En las líneas 29 a 32 están las cuatro llamadas arregladas, y el arreglo es siempre dar algo que ya tenga el tipo que hace falta. El `+` de la última saca de los bits un número corriente.
 
 Hay más cosas que se notan, aunque compilen, cuando se pone una función en medio. Están en <C id="envoltorio-de-invocacion">Un envoltorio que lo reúne todo</C>.
+
+### Dónde está tu línea
+
+El error de la fila del 0 señala la línea 7, que está dentro de `pasar`. Quien ha escrito la llamada no ha tocado esa línea, y a lo mejor ni sabe que existe. La suya está más abajo, en la nota que empieza por «in instantiation of». Clang la pone detrás del error y GCC delante, donde dice «required from here». Cuando el mensaje hable de un archivo que no es tuyo, busca en esas notas la primera línea que sí lo sea.
+
+Quien escribe la función de en medio puede hacer que el error salga en su sitio. Basta con decir en ella qué se le va a pedir al argumento:
+
+<Codigo ejemplo="reenvio-perfecto/donde" archivo="donde.cpp" resalta="6-7,9-11,15,17" />
+
+<Salida ejemplo="reenvio-perfecto/donde" paso="fuera-clang" />
+
+Ahora la primera línea del mensaje es la de la llamada, y debajo se dice qué condición no se cumple (<C id="conceptos">Conceptos</C>).
 
 ### Una constante que no está en ninguna parte
 
@@ -261,23 +276,25 @@ Y falla al enlazar:
 
 `plazas` tiene su valor escrito en la clase, y para leerlo no hace falta más. Para reenviarlo hace falta una referencia, y entonces `plazas` tiene que estar en algún sitio de la memoria. Eso pide una definición fuera de la clase, `int const Clase::plazas;` <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.9.3, párr. 4" />, que aquí nadie ha escrito.
 
-<Epi c="observacion">Con `-O2`, el mismo programa se enlaza y escribe los dos 30, en GCC y en Clang.</Epi> El reenvío desaparece, la dirección deja de hacer falta y el fallo no se ve hasta que alguien compila sin optimizar. Con `static constexpr int plazas = 30;` se arregla, porque un miembro `constexpr` es también `inline`, y esa línea ya es su definición <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.6, párr. 1" />.
+<Epi c="observacion">Con `-O2`, el mismo programa se enlaza y escribe los dos 30, en GCC y en Clang.</Epi> El reenvío desaparece, la dirección deja de hacer falta y el fallo no se ve hasta que alguien compila sin optimizar. Con `static constexpr int plazas = 30;` se arregla. Desde C++17, un miembro `constexpr` es también `inline` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.6, párr. 1" />, y entonces esa línea es ya su definición <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.9.3, párr. 4" />. Con C++14 sigue haciendo falta la de fuera.
 
 ### Un constructor que se lo queda todo
 
 `Persona` acepta cualquier cosa que sirva para hacer un nombre, y la reenvía:
 
-<Codigo ejemplo="reenvio-perfecto/goloso" archivo="goloso.cpp" resalta="9-11,13,17-19,22" />
+<Codigo ejemplo="reenvio-perfecto/goloso" archivo="goloso.cpp" resalta="9-11,13,17-20,24-26,29" />
 
 Copiar `fija` funciona. Copiar `ana` no:
 
 <Salida ejemplo="reenvio-perfecto/goloso" paso="copia-clang" />
 
-En `Persona copia(ana)` hay dos candidatos. El constructor de copia pide un `Persona const&`, mientras que la plantilla, con `T` igual a `Persona&`, pide un `Persona&`, y como para eso no hay que añadir ningún `const`, encaja mejor y gana <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.3, párr. 3.2.6" />, y después intenta hacer un `std::string` con una persona. Con `fija`, que ya es constante, las dos encajan igual, y en un empate se prefiere la que no es plantilla.
+En `Persona copia(ana)` hay dos candidatos. El constructor de copia pide un `Persona const&`, mientras que la plantilla, con `T` igual a `Persona&`, pide un `Persona&`, y como para eso no hay que añadir ningún `const`, encaja mejor y gana <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.3, párr. 3.2.6" />, y después intenta hacer un `std::string` con una persona. Con `fija`, que ya es constante, las dos encajan igual, y en un empate se prefiere la que no es plantilla <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.1, párr. 2.4" />.
 
-El `requires` de la línea 11 deja fuera a las personas, y con él se copian las dos:
+El `requires` de la línea 11 pide que con lo que llegue se pueda construir un `std::string`. Con una persona no se puede, y las dos se copian:
 
 <Salida ejemplo="reenvio-perfecto/goloso" paso="requisito" />
+
+La tercera es la copia de una `Alumna`, que hereda de `Persona` y le pasa a su constructor el objeto entero. Si la condición fuera que `T` no sea `Persona`, una `Alumna` la cumpliría, volvería a ganar la plantilla y no compilaría. Es mejor pedir lo que hace falta que prohibir lo que ha dado problemas.
 
 Una función que recibe por `T&&` acepta casi todo, y casi siempre mejor que las demás que se llamen igual. Si hay otras versiones, hay que decirle qué no debe aceptar.
 

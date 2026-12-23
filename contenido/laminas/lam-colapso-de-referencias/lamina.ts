@@ -35,7 +35,7 @@ const lamina: Lamina = {
       nombre: '`T` es `int&&`',
       categoria: 'norma',
       queEs: 'Trae dos.',
-      porQue: 'En una llamada no se deduce nunca, y sale con un alias o con `decltype`.',
+      porQue: 'Con un parámetro `T&&` no se deduce nunca, y sale con un alias o con `decltype`.',
       sinElla: 'Faltaría la mitad de la tabla.',
     },
     {

@@ -38,7 +38,7 @@ def nuevo_disco(corte=None):
     tabla = struct.pack(f"<{PAGINAS}Q", *range(PAGINAS))
     return Disco({"datos": bytearray(2 * paginas + tabla),
                   "registro": bytearray(48), "diario": bytearray(8),
-                  "raiz": bytearray(1)}, corte)
+                  "raiz": bytearray(1), "copia": bytearray(40)}, corte)
 
 
 # region: trabaja

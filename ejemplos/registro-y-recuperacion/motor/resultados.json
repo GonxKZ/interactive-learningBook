@@ -1,8 +1,8 @@
 {
   "id": "registro-y-recuperacion/motor",
-  "huella": "174d8f5eabc0e20eb329161f91eb8cce0e9a8c86448da28785414674d99f2294",
+  "huella": "8775f264c2518166887726ca792df5ddbb5c561a453e85dde573d3b7eda1540d",
   "huellas": {
-    "manifiesto": "4c4bcabecc2e0bef897340b0d03185188e6c7ff453992e59ea58826054f246e7",
+    "manifiesto": "c598670e2749ed4d5c6979c46765f0318d93baed208ad79f185e43d02574152f",
     "archivos": [
       {
         "nombre": "disco.py",
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "cortar.py",
-        "huella": "191641a02c0bc95ba85c03283aef14605cafa0fca7a6a501a76e3a0b885de197"
+        "huella": "df8efa5c8b6c84742a41e819573296bf530a1101227faffda12406bd52a9c3e7"
       },
       {
         "nombre": "quitar.py",
@@ -51,10 +51,14 @@
       {
         "nombre": "marcas.py",
         "huella": "95ae686e5981c3ed2af5ec4f76ab2716ca5d3ccdaa7f1ae427c7577b4a8a32a9"
+      },
+      {
+        "nombre": "a_medias.py",
+        "huella": "5d094371229278bea15814d8078b197e3ac4095bd0723973c824ab3e4ae9f064"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:06:50.805Z",
+  "ejecutado": "2026-12-23T05:42:59.048Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -115,6 +119,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "                         se quita      un corte      dos cortes\n                nada, está entero     0 de  181      0 de 16637\n                       la regla 1   100 de  248  10851 de 22823\n                       la regla 2    55 de   66    336 de   396\n                       la regla 3   110 de  213  10099 de 19788\n              encadenar las sumas     0 de  181    393 de 16637\n          mirar el LSN al rehacer   169 de  181  17273 de 17696\n empezar por la sucia más antigua    13 de  181   1348 de 16613\n         rehacer a las perdedoras    12 de  181   7026 de 12994\n        apuntar lo que se deshace    70 de  174   7751 de 10484\n",
+      "errores": ""
+    },
+    {
+      "id": "a-medias",
+      "orden": "python3 a_medias.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la página en su sitio  11 mal de 16\n   llegan 8 bytes de la página 0\n   queda    130 100 100 100 100 100\n   debía    100 100 100 100 100 100\nantes, una copia        0 mal de 48\n",
       "errores": ""
     },
     {

@@ -79,7 +79,7 @@ Después de cada corte se arranca y se miran los saldos. Tienen que ser los que 
   </Respuesta>
 </Predice>
 
-La tabla de antes da por hecho que todas las páginas de una transacción llegan al disco de golpe, y ningún disco sabe hacer eso. Con una sola página sí se puede, si no se parte al escribirla. Para que varias parezcan una hace falta algún truco. Antes de llegar al registro vamos a ver dos.
+La tabla de antes da por hecho que todas las páginas de una transacción llegan al disco de golpe, y un disco corriente no sabe hacer eso. Una sola página la damos por entera de momento, aunque también se puede partir. Para que varias parezcan una hace falta algún truco. Antes de llegar al registro vamos a ver dos.
 
 ## Escribir la página en otro sitio y cambiar un puntero
 
@@ -256,7 +256,7 @@ En la historia son los apuntes del 5 al 9. Las dos últimas líneas guardan en u
 
 <Salida ejemplo="registro-y-recuperacion/motor" paso="puntos" />
 
-Mira las dos primeras columnas. Hacer puntos de control más a menudo no sirve de nada, y hasta hay más que leer, por los propios apuntes de los puntos. Una página muy usada no se echa nunca de la memoria, y el primero de sus cambios que le falta al disco es de casi el principio. Desde ahí hay que rehacer.
+Mira las dos primeras columnas. Hacer puntos de control más a menudo no acorta lo que hay que rehacer, y hasta hay más que leer, por los propios apuntes de los puntos. Una página muy usada no se echa nunca de la memoria, y el primero de sus cambios que le falta al disco es de casi el principio. Desde ahí hay que rehacer.
 
 Hace falta además que alguien vaya escribiendo las páginas que llevan mucho tiempo sucias. En las dos columnas de la derecha se escriben, en cada punto, las que ya lo estaban en el anterior, y entonces sí se elige. Con uno cada 100 cambios se releen 442 apuntes, y se escriben 5064 páginas en vez de 2948. En una base de datos de verdad ese trabajo se hace todo el rato por detrás, y ARIES cuenta con ello <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§5.4, p. 29" />.
 
@@ -331,7 +331,7 @@ El LSN de una página dice «tengo todo lo que hay hasta aquí». Si se rehacen 
 
 Cambiar el orden tampoco lo arregla. Si primero se deshace el 14 y se apunta, la página pasa a tener un LSN mayor que 15, y cuando toque rehacer el 15 parecerá que ya está <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§10.1, p. 45" />.
 
-El problema solo existe si dos transacciones pueden tener a la vez cambios sin confirmar en la misma página. Con un cerrojo para cada página entera no pasa. Las bases de datos que cierran filas sueltas lo necesitan.
+El caso de Caro y Dani solo se da si dos transacciones pueden tener a la vez cambios sin confirmar en la misma página. Las bases de datos que cierran filas sueltas necesitan repetir la historia. Con un cerrojo para cada página entera se libran de este fallo, aunque el artículo cuenta otro que sale también así, si la recuperación se interrumpe <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§10.1, p. 44" />.
 
 ## Deshacer también se apunta
 
@@ -365,6 +365,18 @@ Hemos ido poniendo una pieza detrás de otra, y es normal preguntarse si hacen f
 
 Con el motor entero no falla ninguno. Sin cualquiera de las piezas hay algún corte que deja mal los saldos o que no deja ni arrancar. Mira las dos que fallan pocas veces. Sin encadenar las sumas hacen falta dos cortes, y aun así se nota en 393 de más de dieciséis mil. Empezar por el punto de control en vez de por la página sucia más antigua falla en 13 de 181. Son los fallos que un programa tiene durante años y que un día le tocan a alguien.
 
+En una cosa el disco de mentira nos estaba haciendo un favor. Nunca deja una página a medio escribir, y uno de verdad puede hacerlo, porque escribe por sectores y en una página caben varios. Este otro programa corta en mitad de la página y la parte por todos los sitios:
+
+<Salida ejemplo="registro-y-recuperacion/motor" paso="a-medias" />
+
+Han llegado los ocho bytes del LSN y no los saldos. La página dice que lleva dentro un cambio que no tiene, la recuperación se lo cree, y al deshacerlo le devuelve a Ana 30 euros que en el disco nadie le había quitado. De nada sirve un registro perfecto si miente quien dice qué falta por aplicar.
+
+En la segunda fila, antes de pisar una página se deja entera en otro sitio, y al arrancar se devuelve al suyo:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="a_medias.py" region="copia" />
+
+PostgreSQL escribe páginas de 8 kB, dieciséis sectores, y guarda cada cierto tiempo una copia entera en el propio registro antes de cambiarlas en el disco. Lleva además una suma en cada página, para darse cuenta si algo se ha estropeado <F id="postgresql-2025-registro-18-1" en="«Reliability»" />.
+
 «ARIES debería ser un artículo bastante sencillo, pero quizá sea el más complicado de esta colección», escriben Bailis, Hellerstein y Stonebraker en el libro donde lo recogen <F id="16_lib_2015_bailis_hellerstein_stonebraker_readings_in_database_systems_5ed" en="cap. 3, p. 11" />. Tiene 69 páginas. Una buena parte discute por qué no vale cada alternativa, y ellos aconsejan saltársela en la primera lectura.
 
 El resto viene de cosas que nuestro banco no tiene. Las transacciones que confirman son casi todas y no pueden pagar por las que abortan, así que los apuntes tienen que ser muy cortos. Un programa puede arrepentirse solo de la mitad de lo que ha hecho y seguir, que es el ejercicio de código. Los índices cambian de forma mientras los usan varias transacciones, y si aborta la que partió una hoja, la hoja se queda partida, porque deshacer eso no le sirve a nadie <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.5.2, p. 93" />. Y hay operaciones, como sumar a un contador, que se pueden dejar hacer a varias a la vez sobre el mismo dato, y entonces no hay ningún valor viejo que restaurar <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.4, pp. 89-91" />.
@@ -388,7 +400,9 @@ En la recuperación es donde se separa de ARIES <F id="16_lib_2011_aosa_v1_bdb" 
 3. Lee otra vez hacia delante, y rehace solo lo de las confirmadas.
 4. Hace un punto de control.
 
-Deshace antes de rehacer y no repite la historia, las dos cosas que acabamos de ver fallar. Le basta porque cierra páginas enteras, salvo en las colas. Nunca hay en la misma página de un árbol cambios sin confirmar de dos transacciones, y el caso de Caro y Dani no se puede dar. Los autores cuentan que cerrar filas habría dejado trabajar a más gente a la vez y que prefirieron tener pocos estados posibles al recuperar <F id="16_lib_2011_aosa_v1_bdb" en="§4.7.1" />.
+Deshace antes de rehacer y no repite la historia, las dos cosas que acabamos de ver fallar. Los autores no explican por qué les vale. Lo más probable es que sea por los cerrojos. En sus árboles se cierran páginas enteras, con lo que nunca hay en la misma página cambios sin confirmar de dos transacciones, y el caso de Caro y Dani no se puede dar. El artículo de ARIES cuenta eso mismo de DB2, que también rehacía solo lo confirmado, y avisa de que si cerrara filas estropearía los datos <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§10.1, p. 43" />.
+
+De los cerrojos sí hablan. Cerrar filas habría dejado trabajar a más gente a la vez, y prefirieron que hubiera pocos estados posibles al recuperar <F id="16_lib_2011_aosa_v1_bdb" en="§4.7.1" />.
 
 ## Más gente lee el registro
 

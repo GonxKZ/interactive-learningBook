@@ -13,7 +13,8 @@
     "ver.py",
     "copia.py",
     "puntos.py",
-    "marcas.py"
+    "marcas.py",
+    "a_medias.py"
   ],
   "pasos": [
     {
@@ -99,6 +100,17 @@
       "limites": {
         "segundos": 900,
         "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "a-medias",
+      "titulo": "Una página que se queda a medio escribir",
+      "orden": "python3 a_medias.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 mal de 48"
+        }
       }
     },
     {

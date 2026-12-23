@@ -1,0 +1,129 @@
+{
+  "id": "genericos-comparados/notas",
+  "huella": "a8308f6f614e09e61752222215687366d04b22773ff7a934c505f7c0a4d26a39",
+  "huellas": {
+    "manifiesto": "2382bd279786f1745676a7dedcb5bab342144598b09a876275f7d15d0a786ea0",
+    "archivos": [
+      {
+        "nombre": "notas.c",
+        "huella": "48dd67bcbd224a2ddcda6c4a21d81ced01395007adb715ec567c52928a5ea347"
+      },
+      {
+        "nombre": "notas.cpp",
+        "huella": "f3624acc59cfdfcd1e6a6bc005164e7170ef5067180cd301c18731a141faff3c"
+      },
+      {
+        "nombre": "Notas.java",
+        "huella": "7446d5d6fa36d0518f6fc6cc486a7caa19a68420f86bcf2b4f77cc52796d7852"
+      },
+      {
+        "nombre": "notas.rs",
+        "huella": "a374311e5591e92b03f96e9bfcb4946c0aa332216ca565ebd36915474763f554"
+      },
+      {
+        "nombre": "notas.ts",
+        "huella": "f525c1d52c329dfc796a84f86f39968fc7809630aef842dfbeb809ac40399ef1"
+      },
+      {
+        "nombre": "notas.py",
+        "huella": "3e91f901f767b28c693f1ad7b529cc2ed370e6dccac2d2950e22fc5479b90246"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:58:26.360Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -Wextra notas.c -o notas",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "notas.c: In function ‘main’:\nnotas.c:24:27: error: passing argument 2 of ‘Enteros_meter’ makes integer from pointer without a cast [-Wint-conversion]\n   24 |     Enteros_meter(&notas, \"nueve\");\n      |                           ^~~~~~~\n      |                           |\n      |                           char *\nnotas.c:6:38: note: expected ‘int’ but argument is of type ‘char *’\n    6 |     void Nombre##_meter(Nombre* p, T x) {                        \\\n      |                                      ^\nnotas.c:20:1: note: in expansion of macro ‘PILA’\n   20 | PILA(Enteros, int)\n      | ^~~~\n"
+    },
+    {
+      "id": "c-clang",
+      "orden": "clang -std=c23 -Wall -Wextra notas.c -o notas",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "notas.c:24:27: error: incompatible pointer to integer conversion passing 'char[6]' to parameter of type 'int' [-Wint-conversion]\n   24 |     Enteros_meter(&notas, \"nueve\");\n      |                           ^~~~~~~\nnotas.c:20:1: note: passing argument to parameter 'x' here\n   20 | PILA(Enteros, int)\n      | ^\nnotas.c:6:38: note: expanded from macro 'PILA'\n    6 |     void Nombre##_meter(Nombre* p, T x) {                        \\\n      |                                      ^\n1 error generated.\n"
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra notas.cpp -o notas",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "notas.cpp: In function ‘int main()’:\nnotas.cpp:20:17: error: invalid conversion from ‘const char*’ to ‘int’ [-fpermissive]\n   20 |     notas.meter(\"nueve\");\n      |                 ^~~~~~~\n      |                 |\n      |                 const char*\nnotas.cpp:7:18: note: initializing argument 1 of ‘void Pila<T>::meter(T) [with T = int]’\n    7 |     void meter(T x) { datos.push_back(x); }\n      |                ~~^\n"
+    },
+    {
+      "id": "cpp-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra notas.cpp -o notas",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "notas.cpp:20:17: error: cannot initialize a parameter of type 'int' with an lvalue of type 'const char[6]'\n   20 |     notas.meter(\"nueve\");\n      |                 ^~~~~~~\nnotas.cpp:7:18: note: passing argument to parameter 'x' here\n    7 |     void meter(T x) { datos.push_back(x); }\n      |                  ^\n1 error generated.\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac Notas.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Notas.java:18: error: incompatible types: String cannot be converted to Integer\n        notas.meter(\"nueve\");\n                    ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n1 error\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 notas.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n  --> notas.rs:20:17\n   |\n20 |     notas.meter(\"nueve\");\n   |           ----- ^^^^^^^ expected `i32`, found `&str`\n   |           |\n   |           arguments to this method are incorrect\n   |\nnote: method defined here\n  --> notas.rs:5:8\n   |\n 5 |     fn meter(&mut self, x: T) {\n   |        ^^^^^            ----\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    },
+    {
+      "id": "typescript",
+      "orden": "tsc --strict --target es2024 notas.ts",
+      "codigoDeSalida": 2,
+      "senal": null,
+      "salida": "notas.ts(14,13): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\n",
+      "errores": ""
+    },
+    {
+      "id": "typescript-corre",
+      "orden": "tsc --strict --target es2024 notas.ts > errores.txt; ls notas.js && node notas.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "notas.js\nnueve\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 notas.py 2>&1 | tail -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "TypeError: '>' not supported between instances of 'int' and 'str'\n",
+      "errores": ""
+    },
+    {
+      "id": "bien",
+      "orden": "for f in notas.c notas.cpp Notas.java notas.rs notas.ts notas.py; do mkdir -p bien && grep -v nueve $f > bien/$f; done; cd bien && gcc -std=c23 notas.c -o c && ./c && g++ -std=c++23 notas.cpp -o cpp && ./cpp && javac Notas.java && java Notas && rustc --edition 2024 notas.rs -o rs && ./rs && tsc --strict --target es2024 notas.ts && node notas.js && python3 notas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n10\n10\n10\n10\n10\n",
+      "errores": ""
+    }
+  ]
+}

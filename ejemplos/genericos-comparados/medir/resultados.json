@@ -1,0 +1,67 @@
+{
+  "id": "genericos-comparados/medir",
+  "huella": "042a64d52ce5206bf8a89584503c9ead66976f66fde9c222ca0bc35dfe237ec9",
+  "huellas": {
+    "manifiesto": "d1777bcd0c9fd9cbe0a82ead93d2839fe7e46a5cbb49cb90e55b7982ede4c550",
+    "archivos": [
+      {
+        "nombre": "pila.c",
+        "huella": "61a851708951dcead137e2dac45946369f3767378afaf3e5e679dbbe135e6b03"
+      },
+      {
+        "nombre": "pila.cpp",
+        "huella": "548d7c29fc2de75e73160f5a245c7650f90594d6b49f9a969d5cdcaccf3bd87a"
+      },
+      {
+        "nombre": "pila.rs",
+        "huella": "4d116b54ffcf31c1aea7ebe8238b0b42cac00dc69e0fe8d28c30917178fc7c91"
+      },
+      {
+        "nombre": "Medir.java",
+        "huella": "889d460e5567ba0aa61b869168f5562bef5e029858d5df0f0cc5e257644495c2"
+      },
+      {
+        "nombre": "pila.ts",
+        "huella": "634493940aef488f5ce89e9535172055b4bd0537182eeddf5ef9431d5d17a197"
+      },
+      {
+        "nombre": "nodo.d.ts",
+        "huella": "cea954790dc4eba7441bf1c4c976f39926e227de42e56c0cf6a8532bfd640744"
+      },
+      {
+        "nombre": "pila.py",
+        "huella": "cf2fcda35e7fe4fe4e98551ff3f9c2d7dc9406c51841e73802b80c902ff26ea6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:45:35.968Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.59
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "clang -std=c23 -O2 pila.c -o c && gcc -std=c23 -O2 pila.c -o c-gcc && clang++ -std=c++23 -O2 pila.cpp -o cpp && rustc --edition 2024 -O pila.rs -o rs && javac Medir.java && tsc --strict --target es2024 pila.ts nodo.d.ts && (./c; ./c-gcc | sed 's/^C/C,_con_GCC/'; ./cpp; ./rs; java Medir; node --expose-gc pila.js; python3 pila.py) 2>/dev/null | awk 'BEGIN {printf \"%-14s %5s %7s\\n\", \"\", \"bytes\", \"tiempo\"} NR==1 {t = $3} {gsub(\"_\", \" \", $1); printf \"%-14s %5s %7.1f\\n\", $1, $2 ? int($2 + .5) : \"\", $3 / t}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               bytes  tiempo\nC                  4     1.0\nC, con GCC         4     8.2\nC++                4     1.0\nRust               4     1.0\nJava              25    11.8\nsin genérico           12.3\nTypeScript        10    24.7\nPython            40   428.8\n",
+      "errores": ""
+    }
+  ]
+}

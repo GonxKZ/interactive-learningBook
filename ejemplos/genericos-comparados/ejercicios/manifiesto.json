@@ -1,0 +1,135 @@
+{
+  "id": "genericos-comparados/ejercicios",
+  "titulo": "Programas de los ejercicios",
+  "determinista": true,
+  "archivos": [
+    "medio.c",
+    "medio.cpp",
+    "Medio.java",
+    "medio.rs",
+    "medio.ts",
+    "medio.py",
+    "vigila.py",
+    "guarda.ts",
+    "Temperaturas.java"
+  ],
+  "pasos": [
+    {
+      "id": "medio-c",
+      "titulo": "Un siete y medio en C, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra medio.c -o medio && ./medio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "medio-c-clang",
+      "titulo": "Un siete y medio en C, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra medio.c -o medio && ./medio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "medio-cpp",
+      "titulo": "Un siete y medio en C++, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra medio.cpp -o medio && ./medio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "medio-cpp-clang",
+      "titulo": "Un siete y medio en C++, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra medio.cpp -o medio && ./medio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "medio-java",
+      "titulo": "Un siete y medio en Java",
+      "orden": "javac Medio.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "double cannot be converted to Integer"
+      }
+    },
+    {
+      "id": "medio-rust",
+      "titulo": "Un siete y medio en Rust",
+      "orden": "rustc --edition 2024 medio.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected `i32`, found floating-point number"
+      }
+    },
+    {
+      "id": "medio-typescript",
+      "titulo": "Un siete y medio en TypeScript",
+      "orden": "tsc --strict --target es2024 medio.ts && node medio.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7.5"
+        }
+      }
+    },
+    {
+      "id": "medio-python",
+      "titulo": "Un siete y medio en Python",
+      "orden": "python3 medio.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7.5"
+        }
+      }
+    },
+    {
+      "id": "vigila",
+      "titulo": "Una pila que comprueba",
+      "orden": "python3 vigila.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esta pila es de int, no de str\n[7]"
+        }
+      }
+    },
+    {
+      "id": "guarda",
+      "titulo": "Una pila que no se fía",
+      "orden": "tsc --strict --target es2024 guarda.ts && node guarda.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 true\nnueve false\n10 true\n[ 7, 10 ]"
+        }
+      }
+    },
+    {
+      "id": "temperaturas",
+      "titulo": "Dos millones de decimales en Java",
+      "orden": "javac Temperaturas.java && java Temperaturas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "57 MB con cajas\n17 MB sin ellas"
+        }
+      }
+    }
+  ]
+}

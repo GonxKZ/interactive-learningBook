@@ -321,11 +321,21 @@ export function abrirLibro(libro: HTMLElement): void {
       history.replaceState(history.state, '', `${location.pathname}${location.search}${almohadilla}`);
   }
 
+  /**
+   * El navegador corre las páginas por su cuenta hasta que se ve entero aquello a lo que lleva la dirección. Si empieza a
+   * la derecha y sigue en la página siguiente, dejaría el pliego a medias. Con este margen solo cuenta su principio.
+   */
+  function soloElPrincipio(cosa: HTMLElement): void {
+    const { left, right } = cosa.getBoundingClientRect();
+    cosa.style.scrollMarginInlineEnd = `${(paginaEn(left) - paginaEn(Math.max(left, right - 1))) * ancho}px`;
+  }
+
   function paginaDeLaDireccion(): number | null {
     const nombre = sinEscapar(location.hash.slice(1));
     if (nombre === '') return null;
     if (nombre === 'final') return pliegoFinal(total, hojas);
     const pedido = document.getElementById(nombre);
+    if (pedido !== null) soloElPrincipio(pedido);
     // La nota de una pieza está abierta encima de la ventana: la página es la de la pieza.
     const pieza = pedido?.dataset['nota'];
     const programa = pieza === undefined ? null : (pedido?.closest('.diseccion') ?? null);
@@ -627,6 +637,7 @@ export function abrirLibro(libro: HTMLElement): void {
     const deOtroTamano = cambiaDeTamano || haCambiado();
     cambiaDeTamano = false;
     componer();
+    if (buscado instanceof HTMLElement) soloElPrincipio(buscado);
     // La marca se queda como está: si se moviera al principio de la página nueva, girar el teléfono y
     // volver a girarlo iría llevando la lectura hacia atrás. La de una página en blanco solo sirve si todo ha cambiado
     // de sitio. Si no, llevaría a una página de antes, y como esto pasa con cada letra que llega, no se podría pasar.

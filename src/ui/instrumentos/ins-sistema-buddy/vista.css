@@ -12,7 +12,7 @@
     block-size: min(var(--alto-de-dibujo), 24rem);
     font-family: var(--letra-codigo);
     font-size: 0.8125rem;
-    line-height: 1;
+    line-height: 1.2;
   }
 
   .buddy[data-con-mandos] {
@@ -48,7 +48,7 @@
   }
 
   [data-con-mandos] .buddy__terreno {
-    --u: clamp(0.8125rem, (100cqb - 11.75rem) / 8, 1.5rem);
+    --u: clamp(0.8125rem, (100cqb - 13.25rem) / 8, 1.5rem);
   }
 
   .buddy__trazos {
@@ -92,22 +92,34 @@
     font-size: 0.6875rem;
   }
 
+  /* El filo va por dentro, y lo que separa a dos bloques es de ellos: así responden al dedo de borde a borde. */
   .buddy__bloque {
+    --filo: var(--linea-firme);
+    --grueso: 1px;
     position: relative;
     z-index: 1;
     isolation: isolate;
     display: grid;
     grid-area: calc(3 * var(--renglon) + 2) / calc(var(--lugar) + 1) / auto / span var(--suyas);
-    margin-inline: 1px;
-    background: var(--papel);
+    border-inline: 1px solid transparent;
+  }
+
+  .buddy__bloque,
+  .buddy__sigue {
+    background: var(--papel) padding-box;
     box-shadow:
-      inset 0 0 0 1px var(--linea-firme),
+      inset 0 0 0 var(--grueso) var(--filo),
       0 2px 4px -2px var(--sombra-de-papel);
   }
 
-  /* El terreno entero coge los dos renglones. */
-  .buddy__bloque[data-orden='4'] {
-    grid-row: 2 / span 4;
+  /* Lo que queda del terreno entero, en el renglón de abajo. */
+  .buddy__sigue {
+    inset-block: calc(100% + 2 * var(--u)) calc(-100% - 2 * var(--u));
+    inset-inline: 0;
+  }
+
+  .buddy__bloque:is([data-senalada], [data-elegida], [data-vecina], :focus-visible) > .buddy__sigue {
+    outline: inherit;
   }
 
   .buddy__bloque:is([data-senalada], [data-elegida], [data-vecina], :focus-visible) {
@@ -117,14 +129,17 @@
 
   /* Lo que tiene dueño va en su tinta. Lo que ha sobrado al redondear, rayado. */
   .buddy__bloque[data-estado='dado'] {
-    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, transparent 1px 5px) var(--papel);
-    box-shadow:
-      inset 0 0 0 1px var(--acento),
-      0 2px 4px -2px var(--sombra-de-papel);
+    --filo: var(--acento);
+  }
+
+  .buddy__bloque[data-estado='dado'],
+  .buddy__bloque[data-estado='dado'] > .buddy__sigue {
+    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, transparent 1px 5px) padding-box
+      var(--papel);
     print-color-adjust: exact;
   }
 
-  .buddy__bloque > i {
+  .buddy__bloque i {
     position: absolute;
     z-index: -1;
   }
@@ -135,17 +150,10 @@
     print-color-adjust: exact;
   }
 
-  .buddy__bloque[data-orden='4'] > .buddy__usado {
-    background:
-      linear-gradient(var(--acento-suave) 0 0) 0 0 / var(--arriba) 50% no-repeat,
-      linear-gradient(var(--acento-suave) 0 0) 0 100% / var(--abajo) 50% no-repeat;
-  }
-
   /* El hueco elegido, con lo que hace falta marcado desde su principio y la raya por donde se va a cortar. */
   .buddy__bloque[data-estado='elegido'] {
-    box-shadow:
-      inset 0 0 0 2px var(--tinta),
-      0 2px 4px -2px var(--sombra-de-papel);
+    --filo: var(--tinta);
+    --grueso: 2px;
   }
 
   .buddy__hara-falta {
@@ -156,27 +164,17 @@
     print-color-adjust: exact;
   }
 
-  .buddy__bloque[data-orden='4'] > .buddy__hara-falta {
-    inset-block-end: calc(100% - max(50%, var(--abajo)) + 4px);
-    inline-size: calc(var(--arriba) - 8px);
-  }
-
   .buddy__corte {
     inset-block: -3px;
     inset-inline-start: calc(50% - 1px);
     border-inline-start: 2px dashed var(--tinta);
   }
 
-  .buddy__bloque[data-orden='4'] > .buddy__corte {
-    inset: calc(50% - 1px) -3px auto;
-    border-block-start: 2px dashed var(--tinta);
-    border-inline-start: 0;
-  }
-
   /* Dos parejas libres, a punto de volver a ser una. */
   .buddy__bloque[data-estado='se-junta'] {
-    background: var(--acento-suave);
-    box-shadow: inset 0 0 0 2px var(--acento);
+    --filo: var(--acento);
+    --grueso: 2px;
+    background: var(--acento-suave) padding-box;
     print-color-adjust: exact;
   }
 
@@ -188,12 +186,6 @@
     opacity: calc(1 - clamp(0, var(--paso, 0) - var(--desde), 1));
   }
 
-  .buddy__bloque[data-orden='4'] > .buddy__costura {
-    inset: 50% 0 auto;
-    border-block-start: 1px solid var(--tinta);
-    border-inline-start: 0;
-  }
-
   .buddy__dueno {
     display: flex;
     gap: 0.375rem;
@@ -203,14 +195,13 @@
     white-space: nowrap;
   }
 
-  /* Ni el rayado ni la raya del corte tachan lo que está escrito. */
+  /* El rayado no tacha lo que está escrito, y si se va a cortar, se escribe en la mitad que sobra. */
   .buddy__usado ~ .buddy__dueno {
     background: var(--acento-suave);
   }
 
   .buddy__corte ~ .buddy__dueno {
-    padding: 0.1875rem 0.375rem;
-    background: var(--papel);
+    margin-inline-start: 50%;
   }
 
   .buddy__dueno > strong {
@@ -230,8 +221,10 @@
     content: '';
     position: absolute;
     inset: 0 0 auto auto;
-    border: 0.375rem solid;
-    border-color: var(--tinta) var(--tinta) transparent transparent;
+    inline-size: min(0.75rem, 40%);
+    aspect-ratio: 1;
+    background: var(--tinta);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
   }
 
   /* — El margen: la cuenta de la pareja ——————————————————————————————————————————— */
@@ -252,12 +245,19 @@
     white-space: nowrap;
   }
 
+  p.buddy__cuenta {
+    display: block;
+    white-space: normal;
+  }
+
   .buddy__cuenta > b {
     font-weight: var(--peso-normal);
     text-align: end;
   }
 
   .buddy__cuenta code {
+    padding: 0;
+    background: none;
     color: var(--tinta-secundaria);
     font: inherit;
     font-family: var(--letra-codigo);
@@ -440,6 +440,36 @@
     .buddy__bloque[data-orden='1'] > .buddy__dueno > small > span {
       display: none;
     }
+
+    /* El terreno entero sigue en el otro renglón: por ahí la tira va abierta, y por ahí se corta. */
+    .buddy__bloque[data-orden='4'] {
+      --lados: inset 0 var(--grueso) var(--filo), inset 0 calc(-1 * var(--grueso)) var(--filo);
+      box-shadow:
+        inset var(--grueso) 0 var(--filo),
+        var(--lados);
+    }
+
+    .buddy__sigue {
+      box-shadow:
+        inset calc(-1 * var(--grueso)) 0 var(--filo),
+        var(--lados);
+    }
+
+    .buddy__bloque[data-orden='4'] > .buddy__usado {
+      background-size: var(--arriba) 100%;
+    }
+
+    .buddy__bloque[data-orden='4'] > .buddy__hara-falta {
+      inline-size: calc(var(--arriba) - 8px);
+    }
+
+    .buddy__bloque[data-orden='4'] > :is(.buddy__corte, .buddy__costura) {
+      inset-inline: auto 0;
+    }
+
+    .buddy__sigue > :is(.buddy__corte, .buddy__costura) {
+      inset-inline-start: 0;
+    }
   }
 
   /* — Si no hay alto para todo, sobra el renglón de lo que mide ——————————————————————— */
@@ -477,7 +507,8 @@
       min-block-size: 25px;
     }
 
-    .buddy__bloque[data-orden='1'] small,
+    .buddy__bloque[data-orden='1'] :is(small, em > span),
+    .buddy__bloque[data-orden='2'] > .buddy__corte ~ .buddy__dueno span,
     .buddy__lista > i > span {
       display: none;
     }
@@ -509,6 +540,19 @@
     .buddy__liberar > :is(input, button) {
       min-block-size: 45px;
       block-size: 45px;
+    }
+  }
+
+  /* — Y si además se comparan dos historias: de la cuenta quedan los bits, que son los que la explican ———————— */
+
+  @container vista (max-width: 7rem) {
+    .buddy__cuenta {
+      grid-template-columns: repeat(2, auto);
+    }
+
+    .buddy__cuenta > b,
+    .buddy__cuenta > span > span {
+      display: none;
     }
   }
 
@@ -545,30 +589,12 @@
       grid-area: 3 / calc(var(--inicio) + 1) / auto / span var(--paginas);
     }
 
-    .buddy__bloque,
-    .buddy__bloque[data-orden='4'] {
+    .buddy__bloque {
       grid-area: 2 / calc(var(--inicio) + 1) / auto / span var(--paginas);
     }
 
-    .buddy__bloque[data-orden='4'] > .buddy__usado {
-      background: linear-gradient(var(--acento-suave) 0 0) 0 0 / var(--parte) 100% no-repeat;
-    }
-
-    .buddy__bloque[data-orden='4'] > .buddy__hara-falta {
-      inset-block-end: 4px;
-      inline-size: calc(var(--parte) - 8px);
-    }
-
-    .buddy__bloque[data-orden='4'] > .buddy__corte {
-      inset: -3px auto -3px calc(50% - 1px);
-      border-block-start: 0;
-      border-inline-start: 2px dashed var(--tinta);
-    }
-
-    .buddy__bloque[data-orden='4'] > .buddy__costura {
-      inset: 0 auto 0 50%;
-      border-block-start: 0;
-      border-inline-start: 1px solid var(--tinta);
+    .buddy__sigue {
+      display: none;
     }
 
     .buddy__cuenta {

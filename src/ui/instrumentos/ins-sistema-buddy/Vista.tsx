@@ -46,11 +46,10 @@ const sitioDe = (
   '--suyas': Math.min(paginas, MEDIA),
 });
 
-/** Un trozo del bloque, desde su principio. El terreno entero ocupa los dos renglones cuando la tira va en dos. */
-const trozoDe = (paginas: number, orden: number): Medidas<'--parte' | '--arriba' | '--abajo'> => ({
+/** Un trozo del bloque, desde su principio, y lo que ocupa en el primer renglón cuando la tira va en dos. */
+const trozoDe = (paginas: number, orden: number): Medidas<'--parte' | '--arriba'> => ({
   '--parte': porciento(paginas / paginasDe(orden)),
-  '--arriba': porciento(orden === ORDEN_MAXIMO ? paginas / MEDIA : paginas / paginasDe(orden)),
-  '--abajo': porciento(orden === ORDEN_MAXIMO ? (paginas - MEDIA) / MEDIA : paginas / paginasDe(orden)),
+  '--arriba': porciento(paginas / Math.min(paginasDe(orden), MEDIA)),
 });
 
 function Trozo({
@@ -73,10 +72,21 @@ function Trozo({
     dueno === null;
   const recienJunto = sucesos.some((suceso) => suceso.tipo === 'junta' && suceso.bloque.inicio === inicio);
   const costura: Medidas<'--desde'> = { '--desde': paso - 1 };
+  const [marca, ocupa] =
+    dueno !== null
+      ? ['buddy__usado', (usado(bloque) / 100) * paginasDe(orden)]
+      : ['buddy__hara-falta', paraQuien === null ? 0 : paginasDe(paraQuien.orden)];
+  const seCorta = paraQuien !== null && paraQuien.orden < orden;
+  const cortes = (
+    <>
+      {seCorta && <i className="buddy__corte" />}
+      {recienJunto && <i className="buddy__costura" style={costura} />}
+    </>
+  );
   const estadoSuyo =
     dueno !== null ? 'dado' : paraQuien !== null ? 'elegido' : seJunta ? 'se-junta' : 'libre';
-  // En una página solo cabe la letra.
-  const conSitio = orden > 0;
+  // En una página solo cabe la letra, y en la mitad de dos, también.
+  const conSitio = orden > (seCorta ? 1 : 0);
   return (
     <span
       className="buddy__bloque"
@@ -86,14 +96,14 @@ function Trozo({
       style={sitioDe(inicio, paginasDe(orden))}
       {...pieza(idDeBloque(bloque))}
     >
-      {dueno !== null && (
-        <i className="buddy__usado" style={trozoDe((usado(bloque) / 100) * paginasDe(orden), orden)} />
+      {ocupa > 0 && <i className={marca} style={trozoDe(ocupa, orden)} />}
+      {cortes}
+      {orden === ORDEN_MAXIMO && (
+        <i className="buddy__sigue">
+          {ocupa > MEDIA && <i className={marca} style={trozoDe(ocupa - MEDIA, orden - 1)} />}
+          {cortes}
+        </i>
       )}
-      {paraQuien !== null && (
-        <i className="buddy__hara-falta" style={trozoDe(paginasDe(paraQuien.orden), orden)} />
-      )}
-      {paraQuien !== null && paraQuien.orden < orden && <i className="buddy__corte" />}
-      {recienJunto && <i className="buddy__costura" style={costura} />}
       {dueno !== null && (
         <span className="buddy__dueno">
           <strong data-valor>{dueno.letra}</strong>
@@ -107,7 +117,10 @@ function Trozo({
       )}
       {paraQuien !== null && (
         <span className="buddy__dueno">
-          <em data-valor>{conSitio ? `para ${paraQuien.dueno.letra}` : paraQuien.dueno.letra}</em>
+          <em data-valor>
+            {conSitio && <span>para </span>}
+            {paraQuien.dueno.letra}
+          </em>
         </span>
       )}
       {dueno === null && paraQuien === null && conSitio && (
@@ -189,7 +202,10 @@ function Cuenta({ estado, sucesos, pieza }: Props) {
   const { bloque, mide, empieza, suya, cambia } = cuenta;
   return (
     <div className="buddy__cuenta">
-      <span>{bloque.dueno === null ? 'el hueco, en' : `${bloque.dueno.letra}, en`}</span>
+      <span>
+        {bloque.dueno === null ? 'el hueco' : bloque.dueno.letra}
+        <span>, en</span>
+      </span>
       <b>{empieza}</b>
       <EnBits kib={empieza} cambia={cambia} />
       <span data-que="mide">mide</span>
@@ -197,7 +213,9 @@ function Cuenta({ estado, sucesos, pieza }: Props) {
       <span data-que="mide">
         <EnBits kib={mide} cambia={cambia} />
       </span>
-      <span>su pareja, en</span>
+      <span>
+        su pareja<span>, en</span>
+      </span>
       <b>{suya}</b>
       <EnBits kib={suya} cambia={cambia} />
     </div>
@@ -274,8 +292,7 @@ function Mandos({
               actuar?.({ tipo: 'pedir', kib });
             }}
           >
-            <span>pide</span>
-            <b>{kib}</b>
+            <span>pide</span> <b>{kib}</b>
           </button>
         ))}
       </div>

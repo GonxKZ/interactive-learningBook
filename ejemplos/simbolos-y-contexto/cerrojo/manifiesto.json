@@ -1,0 +1,39 @@
+{
+  "id": "simbolos-y-contexto/cerrojo",
+  "titulo": "Un cerrojo que no se echa",
+  "determinista": true,
+  "archivos": [
+    "cerrojo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC, sin avisos pedidos",
+      "orden": "g++ -std=c++23 -pthread cerrojo.cpp -o cerrojo && ./cerrojo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "está libre\nestá echado"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang",
+      "orden": "clang++ -std=c++23 -pthread cerrojo.cpp -o cerrojo && ./cerrojo",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "parentheses were disambiguated"
+      }
+    },
+    {
+      "id": "con-avisos",
+      "titulo": "GCC, con -Wall",
+      "orden": "g++ -std=c++23 -Wall -pthread -c cerrojo.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "unnecessary parentheses in declaration"
+      }
+    }
+  ]
+}

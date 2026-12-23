@@ -1,0 +1,58 @@
+{
+  "id": "simbolos-y-contexto/lerp",
+  "huella": "580f93704f8fa7c519e15ba9f179bbb65d54235bfc9818fba80320d12fe1431c",
+  "huellas": {
+    "manifiesto": "6f36f00fff2951d34af787f348cc5bd721e864936ff5fa09263e463e3e9981fe",
+    "archivos": [
+      {
+        "nombre": "utiles.h",
+        "huella": "fe7ab46247c3adea5ebf41ad86f58ab3e508f77bda4e85a018f84c7eb7227a3b"
+      },
+      {
+        "nombre": "puerta.cpp",
+        "huella": "0ceecb838b40e2fb54e9869c1577633e7ac09d44c45c88232a083daf469eab00"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:06.849Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp17",
+      "orden": "g++ -std=c++17 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 100 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp20",
+      "orden": "g++ -std=c++20 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 200 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp17-clang",
+      "orden": "clang++ -std=c++17 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 100 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp20-clang",
+      "orden": "clang++ -std=c++20 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 200 %\n",
+      "errores": ""
+    }
+  ]
+}

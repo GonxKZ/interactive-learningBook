@@ -1,0 +1,46 @@
+{
+  "id": "simbolos-y-contexto/cerrojo",
+  "huella": "97815ab695fc309e7566d7659a4f320753fcce8bcbd67c0cabfe1ac23092d148",
+  "huellas": {
+    "manifiesto": "b003a2395ec52697279ee1245349a2e0e0808027a7f4fdc53363f8a905e7f3a7",
+    "archivos": [
+      {
+        "nombre": "cerrojo.cpp",
+        "huella": "f9206d0ff62a6713d297be99c7457ab20eaf862b9576ae465cd44d51fab7d04e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:39:34.577Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -pthread cerrojo.cpp -o cerrojo && ./cerrojo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "está libre\nestá echado\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -pthread cerrojo.cpp -o cerrojo && ./cerrojo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "está libre\nestá echado\n",
+      "errores": "cerrojo.cpp:17:37: warning: parentheses were disambiguated as redundant parentheses around declaration of variable named 'cerrojo' [-Wvexing-parse]\n   17 |         std::unique_lock<std::mutex>(cerrojo);\n      |                                     ^~~~~~~~~\ncerrojo.cpp:17:37: note: add a variable name to declare a 'std::unique_lock<std::mutex>' initialized with 'cerrojo'\n   17 |         std::unique_lock<std::mutex>(cerrojo);\n      |                                     ^\n      |                                      varname\ncerrojo.cpp:17:9: note: add enclosing parentheses to perform a function-style cast\n   17 |         std::unique_lock<std::mutex>(cerrojo);\n      |         ^                                    \n      |         (                                    )\ncerrojo.cpp:17:37: note: remove parentheses to silence this warning\n   17 |         std::unique_lock<std::mutex>(cerrojo);\n      |                                     ^       ~\n1 warning generated.\n"
+    },
+    {
+      "id": "con-avisos",
+      "orden": "g++ -std=c++23 -Wall -pthread -c cerrojo.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "cerrojo.cpp: In function ‘int main()’:\ncerrojo.cpp:17:37: warning: unnecessary parentheses in declaration of ‘cerrojo’ [-Wparentheses]\n   17 |         std::unique_lock<std::mutex>(cerrojo);\n      |                                     ^~~~~~~~~\ncerrojo.cpp:17:37: note: remove parentheses\n   17 |         std::unique_lock<std::mutex>(cerrojo);\n      |                                     ^~~~~~~~~\n      |                                     -       -\n"
+    }
+  ]
+}

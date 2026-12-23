@@ -1,0 +1,45 @@
+{
+  "id": "relojes-logicos/difusion",
+  "huella": "7c3238582999b155967e13c33697191d774fd21acb56729c73db233ff2bde21b",
+  "huellas": {
+    "manifiesto": "4f526d09824ae5b7cc5bf0d352ab6eaf525dcc300b91341d1b9cdc359870aa0d",
+    "archivos": [
+      {
+        "nombre": "con_marcas.py",
+        "huella": "40076ce943933f4ed2b31b07978113e9ef0133ccd42b9bc2cb0efba8058da5e9"
+      },
+      {
+        "nombre": "difusion.py",
+        "huella": "c31642bda2d0ef9919781390dd59841c51841b769b79c30d87bf2915fb9821f9"
+      },
+      {
+        "nombre": "llegan.py",
+        "huella": "3850caffba22450f278fbcc8056a9d90b4f315ea94a145b2d08499dc5fead335"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:32:10.974Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "llegan",
+      "orden": "python3 llegan.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "le llegan a Caro     SinMas    Fifo      Causal    Total    \np r e                p r e     p r e     p r e     p r e    \np e r                p e r     p e r     p e r     p r e    \nr p e                r p e     r p e     p r e     p r e    \nr e p                r e p     r p e     p r e     p r e    \ne p r                e p r     p e r     p e r     p r e    \ne r p                e r p     r p e     p e r     p r e    \n",
+      "errores": ""
+    },
+    {
+      "id": "marcas",
+      "orden": "python3 con_marcas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 de bea   respuesta  entrega -\n4 de caro  sigo aquí  entrega -\n1 de ana   pregunta   entrega pregunta\n4 de ana   errata     entrega respuesta\n6 de caro  sigo aquí  entrega -\n5 de bea   sigo aquí  entrega errata\n",
+      "errores": ""
+    }
+  ]
+}

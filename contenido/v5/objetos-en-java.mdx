@@ -1,0 +1,548 @@
+Este método mueve una partícula una casilla:
+
+<Codigo ejemplo="objetos-en-java/paso" archivo="Mueve.java" region="metodo" />
+
+Y así se usa:
+
+<Codigo ejemplo="objetos-en-java/paso" archivo="Mueve.java" region="uso" />
+
+<Salida ejemplo="objetos-en-java/paso" paso="mueve" />
+
+La partícula de quien llama se ha movido. Con una `struct` de C se habría quedado en 10, porque la función trabaja con una copia. De ahí sale una explicación que se repite mucho, que Java pasa los números por valor y los objetos por referencia. Hay una prueba para saber si un lenguaje pasa por referencia, y es pedirle a una función que intercambie dos variables tuyas.
+
+<Mito n={10} />
+
+## Se copia lo que hay en la variable
+
+<Desarrolla tema="paso-por-valor-de-referencias" />
+
+C++ sí tiene parámetros que se pasan por referencia. Se escriben con un `&`, y cada uno es otro nombre de la variable que le das (<C id="referencias">Referencias</C>). Con ese signo, el mismo cuerpo intercambia:
+
+<Codigo ejemplo="objetos-en-java/paso" archivo="intercambia.cpp" region="metodo" />
+
+<Salida ejemplo="objetos-en-java/paso" paso="cpp" />
+
+Java no tiene nada parecido. En cada llamada crea una variable nueva por parámetro y le da el valor del argumento <F id="09-2026-jls27" en="§8.4.1, p. 291" />. Si el argumento es un `int`, se copia el número. En `a` no hay ninguna partícula. Hay una <T id="referencia">referencia</T>, un valor que lleva hasta ella, y lo que se copia es ese valor.
+
+Quedan entonces dos variables que llevan al mismo sitio. Lo que `mueve` escribe dentro del objeto lo ve cualquiera que llegue a él. Lo que `intercambia` escribe en sus parámetros no lo ve nadie más, porque son suyos. Con eso se entienden estos cuatro métodos, que no se parecen a primera vista:
+
+<Codigo ejemplo="objetos-en-java/paso" archivo="Parecidos.java" region="metodos" />
+
+<Codigo ejemplo="objetos-en-java/paso" archivo="Parecidos.java" region="uso" />
+
+<Predice id="cuatro-metodos" pregunta="¿Cuáles de los cuatro cambian algo que se vea desde fuera?">
+  <Opcion>Solo `suma`, porque los demás reciben objetos enteros</Opcion>
+  <Opcion correcta>Solo `dobla`</Opcion>
+  <Opcion>`dobla` y `reasigna`</Opcion>
+  <Opcion>Todos, porque los cuatro reciben objetos</Opcion>
+  <Respuesta>
+  <Salida ejemplo="objetos-en-java/paso" paso="parecidos" />
+
+  `dobla` es el único que escribe dentro de lo que ha recibido, en las casillas del array. `reasigna` hace que su parámetro lleve a una partícula nueva y mueve esa. `n++` saca el número del `Integer`, le suma uno y guarda en `n` un `Integer` distinto. Y `s + ", hola"` hace otro texto. Un `Integer` y un `String` no se pueden cambiar por dentro, así que con ellos nunca verás un cambio desde fuera.
+
+  </Respuesta>
+</Predice>
+
+Para leer código ajeno basta con mirar la parte izquierda de cada asignación. Si hay un punto o unos corchetes detrás del parámetro, se está escribiendo en el objeto y se notará fuera. Si está solo el nombre, no.
+
+<Instrumento id="ins-paso-por-valor-java" />
+
+Cuando un método tiene que dar dos resultados, los devuelve juntos en un objeto. Un `record` con dos campos cuesta una línea. Y si de verdad hay que intercambiar dos partículas desde un método, tienen que estar en las casillas de un array, y es el array lo que se le da. El método escribe en las casillas, como `dobla`, y eso sí se ve desde fuera. Python hace al llamar lo mismo que Java, con otras palabras (<C id="nombres-en-python">En Python las variables son nombres</C>), y allí el intercambio tampoco funciona:
+
+<Salida ejemplo="objetos-en-java/paso" paso="python" />
+
+## La referencia es un número que no se puede ver
+
+<Desarrolla tema="referencias-y-punteros" />
+
+La especificación del lenguaje dice que las referencias son punteros a objetos <F id="09-2026-jls27" en="§4.3.1, p. 68" />. Un puntero de C se puede imprimir, y se le puede sumar uno. Con una referencia de Java la lista de lo permitido es corta. Se puede llegar con ella a un campo o a un método, convertirla a otro tipo, preguntar de qué clase es lo que hay al otro lado, juntarla con un texto, compararla con otra y elegir entre dos con `?:` <F id="09-2026-jls27" en="§4.3.1, p. 69" />. Nada de eso te da el número.
+
+El documento de la máquina virtual tampoco lo dice. No impone ninguna estructura para los objetos, y cuenta que en algunas implementaciones de Oracle la referencia llevaba a una pareja de punteros, uno para averiguar la clase y otro para los datos <F id="09-2026-jvms27" en="§2.7, p. 22" />. <Epi c="implementacion">En HotSpot lleva directamente al objeto.</Epi>
+
+Para verlo hay que saltarse las reglas. Con el JDK viene una clase, `Unsafe`, con métodos para leer cualquier dirección de memoria sin que nadie compruebe si es buena. `javac` avisa de que es de uso interno, y Java 25, de que se va a quitar:
+
+<Salida ejemplo="objetos-en-java/por-dentro" paso="compila" />
+
+<Salida ejemplo="objetos-en-java/por-dentro" paso="aviso" />
+
+Para mirar nos sirve. El programa guarda una partícula en el campo de otro objeto, lee los cuatro bytes de ese campo como si fueran un entero y los multiplica por ocho, por un motivo que se cuenta más abajo. Con el resultado va a la memoria sin pasar por Java, y busca doce bytes más allá el 7 que hay en `id`:
+
+<Codigo ejemplo="objetos-en-java/por-dentro" archivo="Muda.java" region="cuenta" />
+
+<Codigo ejemplo="objetos-en-java/por-dentro" archivo="Muda.java" region="uso" />
+
+<Predice id="tras-recolectar" pregunta="Entre una cuenta y la otra se llama a `System.gc()`, que recoge la memoria que ya nadie usa. ¿Qué cambia en la segunda?">
+  <Opcion>Nada, porque es el mismo objeto</Opcion>
+  <Opcion>El número de la referencia y el *hash*, que se saca de él</Opcion>
+  <Opcion correcta>El número de la referencia, y el *hash* no</Opcion>
+  <Respuesta>
+  <Salida ejemplo="objetos-en-java/por-dentro" paso="muda" />
+
+  El recolector ha copiado la partícula a otro sitio y ha corregido todas las referencias que llevaban a ella, la de la caja y la de la variable `otra`. El programa no puede notarlo, y `==` sigue diciendo que son la misma.
+
+  </Respuesta>
+</Predice>
+
+<Epi c="implementacion">Un campo con `null` tiene los cuatro bytes a cero, y ahí no hay nada que corregir.</Epi> Las demás referencias las puede cambiar el recolector cuando quiera, y por eso no te dejan ver el número. Si guardases una en un `long`, el recolector no sabría que aquello era una referencia, no lo corregiría, y la dirección dejaría de valer sin avisar. En C un objeto se queda donde está mientras viva. Aquí se muda, y cómo se hace sin que el programa se entere lo cuenta <C id="mover-lo-vivo" />.
+
+## Todos los objetos llevan delante algo que no has escrito
+
+<Desarrolla tema="cabecera-de-objeto" />
+
+<Define id="cabecera-de-objeto" />
+
+La partícula de estos programas es así:
+
+<Codigo ejemplo="objetos-en-java/por-dentro" archivo="Particula.java" />
+
+`Unsafe` también dice en qué byte empieza cada campo. Con eso y unas pocas líneas se puede pintar un objeto entero:
+
+<Codigo ejemplo="objetos-en-java/por-dentro" archivo="Mira.java" region="pinta" />
+
+<Codigo ejemplo="objetos-en-java/por-dentro" archivo="Cabecera.java" region="uso" />
+
+<Salida ejemplo="objetos-en-java/por-dentro" paso="cabecera" />
+
+El número de la izquierda es el byte en el que empieza cada cosa. OpenJDK tiene una herramienta que hace esto con más cuidado, JOL, y en esta clase dice lo mismo. Los cuatro campos suman 17 bytes y la partícula ocupa 32. Los doce primeros son la cabecera, que HotSpot parte en dos.
+
+Los ocho primeros son la *palabra de marca*, donde se apunta lo que le va pasando a ese objeto <F id="09-2025-jep-450-compact-object-headers-exp" en="«Current object headers»" />:
+
+<Comparativa titulo="Los bits de la marca en un objeto que nadie tiene cerrado">
+
+| Bits | Qué guardan | En la partícula de arriba |
+|---|---|---|
+| 0 y 1 | Si alguien lo tiene cerrado. 01 es que no <F id="09-2025-jep-450-compact-object-headers-exp" en="«Locking»" /> | 01 |
+| 3 a 6 | La edad que le lleva el recolector <F id="09-2025-jep-450-compact-object-headers-exp" en="«Current object headers»" /> | 0 |
+| 8 a 38 | El *hash*, cuando alguien lo ha pedido <F id="09-2025-jep-450-compact-object-headers-exp" en="«Current object headers»" /> | 0 |
+
+</Comparativa>
+
+En Java se puede poner un cerrojo a cualquier objeto con `synchronized`, hasta a un `String`. Aunque tu programa no cierre ninguno, todos llevan sitio para apuntarlo. Cómo funciona ese cerrojo se cuenta en <C id="cerrojos">Cerrojos de verdad</C>.
+
+Los cuatro bytes siguientes dicen de qué clase es. `01000a08` lleva a la descripción de `Particula` que se guardó en el metaespacio al cargarla, y es el mismo número en todas las partículas. Con él sabe la máquina qué método tiene que llamar y cuánto mide el objeto. En <C id="jvm">el capítulo anterior</C>, al tomar un número por un objeto, HotSpot fue a leer ocho bytes más allá. Buscaba esto.
+
+Un objeto de C no lleva nada delante. Uno de C++ lleva un puntero solo si su clase tiene funciones virtuales. En CPython la cabecera son 16 bytes, un contador y el tipo (<C id="pyobject" />). Java la pone siempre, y así cualquier variable de tipo `Object` puede preguntarle a lo que tiene delante qué es.
+
+<Lamina id="lam-objeto-hotspot" />
+
+## El hash se elige la primera vez que se pide
+
+<Desarrolla tema="identidad-y-hash" />
+
+<Define id="identidad-de-objeto" />
+
+Dos partículas pueden tener los cuatro campos iguales y seguir siendo dos. `==` entre referencias pregunta si llevan al mismo objeto <F id="09-2026-jls27" en="§15.21.3, p. 701" />, y para preguntar si dicen lo mismo está `equals`, que escribe quien hace la clase.
+
+A veces hace falta un número para la identidad, por ejemplo para usar el objeto como clave de una tabla. Lo da `System.identityHashCode`, y también `hashCode` si la clase no tiene uno propio. Este programa mira la marca antes y después de pedirlo:
+
+<Codigo ejemplo="objetos-en-java/por-dentro" archivo="Marca.java" region="uso" />
+
+<Salida ejemplo="objetos-en-java/por-dentro" paso="marca" />
+
+Al nacer, los bits del hash están a cero. Cuando se pide, HotSpot elige un número, lo devuelve y lo apunta. En `0000006e0be85801` se lee `6e0be858`, y detrás el `01` de la etiqueta. La segunda vez lo saca de ahí.
+
+Mucha gente dice que ese número es la dirección del objeto. Ya has visto que la dirección cambia y el hash no. Además sería un mal hash, porque los objetos que se crean seguidos están seguidos en la memoria y sus números se parecerían demasiado. HotSpot usa un generador de números al azar, uno por hilo <F id="09-2021-shipilev-quark-26-identity-hash-code" en="«Theory» y «Conclusion»" />. Como no hay manera de volver a calcularlo, tiene que guardarlo.
+
+Y un número al azar se puede repetir. Este programa pide el hash de un millón de objetos:
+
+<Codigo ejemplo="objetos-en-java/por-dentro" archivo="Repetidos.java" region="uso" />
+
+<Salida ejemplo="objetos-en-java/por-dentro" paso="repetidos" />
+
+En 232 ocasiones ha salido uno que ya tenía otro objeto. Ninguno es negativo, porque en la cabecera solo hay sitio para 31 bits. Si usas `identityHashCode` como número de serie, algún día dos objetos distintos llevarán el mismo. Para saber si dos referencias son la misma está `==`.
+
+<RayosX id="rx-cabecera-jol-casero" />
+
+## El orden de los campos lo decide HotSpot
+
+<Desarrolla tema="disposicion-de-campos" />
+
+En la clase los campos van `viva`, `x`, `id` y `nombre`. En la memoria han quedado `id`, `x`, `viva` y `nombre`. En C se colocan en el orden en que los escribes, y si lo haces mal pagas el relleno (<C id="structs-por-dentro" />). He escrito esta misma partícula con los campos en los 24 órdenes posibles. En C, la mitad ocupan 24 bytes y la otra mitad, 32:
+
+<Salida ejemplo="objetos-en-java/ordenes" paso="c" />
+
+En Java ocupan todas lo mismo, porque da igual cómo las escribas:
+
+<Salida ejemplo="objetos-en-java/ordenes" paso="java" />
+
+Un `double` tiene que empezar en un múltiplo de ocho, y la cabecera acaba en el 12. Entre el 12 y el 16 queda un hueco de cuatro bytes. <Epi c="observacion">HotSpot busca un campo que quepa ahí y pone `id`. Después coloca los números de mayor a menor, y detrás las referencias.</Epi> Si no encuentra nada que quepa, el hueco se queda. Es lo que le pasa a un `Long`, que no tiene nada más que un `long`.
+
+Con la herencia hay una condición más. `Camion` hereda de `Vehiculo`:
+
+<Codigo ejemplo="objetos-en-java/por-dentro" archivo="Sitios.java" region="familia" />
+
+<Salida ejemplo="objetos-en-java/por-dentro" paso="familia" />
+
+La primera línea es la de `Vehiculo` y la segunda, la de `Camion`. Los campos heredados están en el mismo byte en las dos. <Epi c="implementacion">Tiene que ser así, porque el código que lee la matrícula de un `Vehiculo` va al 16 sin preguntar, y lo que le den puede ser un camión.</Epi> Lo que sí hace HotSpot es aprovechar el sitio que el padre ha dejado libre. En el 13 ha puesto `ejes`, que es de la hija.
+
+## Todo se redondea a un múltiplo de ocho
+
+<Desarrolla tema="alineacion-de-objetos" />
+
+Para saber cuánto ocupa algo se puede preguntar a la propia máquina, que lleva la cuenta de los bytes que pide cada hilo:
+
+<Codigo ejemplo="objetos-en-java/medidas" archivo="Medida.java" region="bytes" />
+
+Guardar el resultado en `queda` no es un adorno. Cuando el compilador de HotSpot ve que un objeto no sale del trozo de código en el que nace, puede ahorrarse el crearlo, y entonces no habría nada que contar (<C id="compilacion-jit" />). Lo que se mide aquí es lo que ocupa un objeto cuando llega a existir.
+
+Estas tres clases no tienen casi nada dentro. Junto a ellas voy a medir un `Integer` y un `Long`:
+
+<Codigo ejemplo="objetos-en-java/medidas" archivo="Tamanos.java" region="clases" />
+
+<Predice id="uno-mas" pregunta="`SinNada` son 12 bytes de cabecera, y `UnByte` son 13. ¿Cuántos bytes pide cada una?">
+  <Opcion>12 y 13</Opcion>
+  <Opcion>12 y 16</Opcion>
+  <Opcion correcta>16 las dos</Opcion>
+  <Opcion>16 y 24</Opcion>
+  <Respuesta>
+  <Salida ejemplo="objetos-en-java/medidas" paso="tamanos" />
+
+  Todos los tamaños son múltiplos de ocho. Del 12 al 16 hay cuatro bytes que se pagan se usen o no, y por eso un `Integer` ocupa lo mismo que un objeto vacío. A `Long` no le caben sus ocho ahí, así que deja el hueco y se va a 24.
+
+  </Respuesta>
+</Predice>
+
+Si un objeto empieza en un múltiplo de ocho, lo que esté en su byte 16 también cae en un múltiplo de ocho. Con colocar bien el campo dentro del objeto ya está bien colocado en la memoria. A un procesador x86 le cuesta más una <T id="operacion-atomica" adelanto="la que ocurre entera o no ocurre">operación atómica</T> que pilla dos líneas de caché, y otros directamente se niegan <F id="09-2019-shipilev-quark-24-object-alignment" en="«Theory»" />. Se puede pedir que los objetos empiecen en múltiplos de 16 o de más con `-XX:ObjectAlignmentInBytes`. El `Long` de 24 bytes ocuparía entonces 32. Parece que solo se pierde, y hay un caso en el que se gana.
+
+## Una referencia cabe en la mitad de lo que ocupa una dirección
+
+<Desarrolla tema="punteros-comprimidos" />
+
+<Define id="puntero-comprimido" />
+
+Una dirección ocupa ocho bytes en un programa de 64 bits, y `nombre` solo tiene cuatro. En cuatro bytes caben 4 294 967 296 números distintos. Si cada uno fuera un byte de la memoria se llegaría a 4 GB. Pero ningún objeto empieza en medio de un bloque de ocho, así que HotSpot numera los bloques. Se guarda la dirección dividida entre ocho, y con los mismos cuatro bytes se llega a 32 GB. Esa es la multiplicación del programa de antes, el que seguía a la partícula de un sitio a otro.
+
+Deshacer la cuenta sale casi gratis. Las instrucciones de x86 que leen la memoria ya saben multiplicar por ocho y sumar al calcular la dirección, así que se hace todo en una <F id="09-2019-shipilev-quark-23-compressed-references" en="«Zero-Based Mode»" />. Esto se usa dentro de los objetos y de los arrays. En los registros HotSpot suele llevar la dirección entera.
+
+El modo depende de lo grande que sea el montón, y se elige al arrancar. Lo pregunto con cinco tamaños:
+
+<Codigo ejemplo="objetos-en-java/limite" archivo="modo.sh" />
+
+<Salida ejemplo="objetos-en-java/limite" paso="modos" />
+
+Con 2 GB todo el montón cabe en los primeros 4 GB de direcciones y ni siquiera hay que multiplicar. Con 20 GB se corre el número tres bits, que es multiplicar por ocho. Con 31 GB el montón ya no ha podido ponerse al principio, y además hay que sumarle dónde empieza. Con 32 GB o más no se alcanza el final, y las referencias pasan a ocupar ocho bytes.
+
+`Nodo` es la clase de antes con dos referencias. Un programa hace una <T id="lista-enlazada" adelanto="cada elemento dice dónde está el siguiente">lista enlazada</T> con un millón, y a la máquina, que iba con un montón de 31 GB, le das 33.
+
+<Predice id="dos-gigas-mas" pregunta="La lista es la misma y el programa también. Con 31 GB ocupaba 24 millones de bytes. ¿Cuánto ocupa con 33?">
+  <Opcion>Lo mismo</Opcion>
+  <Opcion correcta>32 millones, un tercio más</Opcion>
+  <Opcion>48 millones, el doble</Opcion>
+  <Respuesta>
+  Con 31 GB:
+
+  <Salida ejemplo="objetos-en-java/medidas" paso="lista-31" />
+
+  Con 33:
+
+  <Salida ejemplo="objetos-en-java/medidas" paso="lista-33" />
+
+  Un nodo eran 12 bytes de cabecera y dos referencias de cuatro, que son 20 y se redondean a 24. Ahora son 12, un hueco de cuatro y dos referencias de ocho, 32.
+
+  </Respuesta>
+</Predice>
+
+Has dado a la máquina un 6 % más de memoria, y esta lista ocupa un 33 % más. Aleksey Shipilëv hizo la prueba con 800 millones de arrays pequeños. Con 31 GB le cabían y le sobraban cinco, con 33 no cabían, y tuvo que subir a 36 <F id="09-2019-shipilev-quark-23-compressed-references" en="«Limitations»" />. Justo por encima de los 32 GB, un montón más grande puede guardar menos cosas.
+
+Aquí entra la alineación. Con los objetos en múltiplos de 16 se puede dividir entre 16, y los cuatro bytes llegan a 64 GB:
+
+<Salida ejemplo="objetos-en-java/limite" paso="alineacion" />
+
+Con nuestra lista no arregla nada. Las referencias vuelven a ser de cuatro bytes, y los nodos de 20 se redondean ahora a 32:
+
+<Salida ejemplo="objetos-en-java/medidas" paso="lista-16" />
+
+Que compense o no depende de cuánto midan los objetos que tengas, y hay que probarlo con los tuyos.
+
+## Un array es un objeto que sabe cuánto mide
+
+<Desarrolla tema="arrays-en-java" />
+
+`int[] v` es una referencia como las demás. Al otro lado hay un objeto con su cabecera, y detrás de ella, la longitud. Este trozo lo escribe a partir del byte 8:
+
+<Codigo ejemplo="objetos-en-java/arrays" archivo="EnMemoria.java" region="uso" />
+
+<Salida ejemplo="objetos-en-java/arrays" paso="memoria" />
+
+En el 8 está la clase, en el 12 hay un 3 y en el 16 empiezan los números. No hay relleno entre ellos, porque todas las casillas son del mismo tipo. La longitud se escribe al crearlo y no se puede cambiar. En cada acceso se compara el índice con ella, y si se pasa salta una `ArrayIndexOutOfBoundsException` <F id="09-2026-jls27" en="§10.4, p. 416" />. En C esa cuenta la llevas tú aparte. Hasta el array vacío ocupa 16 bytes, los de la cabecera y la longitud.
+
+Si es un objeto, tiene una clase. La fabrica la máquina, y su nombre es el que se veía en los archivos `class`, con un corchete delante:
+
+<Codigo ejemplo="objetos-en-java/arrays" archivo="Clases.java" region="uso" />
+
+<Salida ejemplo="objetos-en-java/arrays" paso="clases" />
+
+La última línea dice que un `String[]` es también un `Object[]`. Tiene sentido para leer, porque todo lo que saques será un `Object`. Para escribir no está tan claro:
+
+<Codigo ejemplo="objetos-en-java/arrays" archivo="Mezcla.java" />
+
+<Predice id="un-cinco" pregunta="En un `Object[]` se puede guardar cualquier objeto, y un 5 en una caja lo es. ¿Qué pasa con `cosas[1] = 5`?">
+  <Opcion>No compila</Opcion>
+  <Opcion>Se guarda, y falla al leerlo como `String`</Opcion>
+  <Opcion correcta>Compila, y falla al guardarlo</Opcion>
+  <Opcion>Se guarda, y escribe un 5</Opcion>
+  <Respuesta>
+  <Salida ejemplo="objetos-en-java/arrays" paso="mezcla" />
+
+  La variable es de tipo `Object[]`, y el objeto lleva escrito en su cabecera que es un `String[]`. Si se dejara guardar el 5, `nombres[1]` sería un `String` que no es un texto.
+
+  </Respuesta>
+</Predice>
+
+El compilador no puede saberlo en general, así que lo mira la máquina cada vez que se guarda una referencia en un array <F id="09-2026-jls27" en="§10.5, p. 416" />. Las listas lo resolvieron al revés. Un `List<String>` no se puede usar como `List<Object>`, y el error sale al compilar (<C id="genericos-en-java" />).
+
+## Meter un número en una caja
+
+<Desarrolla tema="boxing" />
+
+<Define id="boxing" />
+
+En una lista de Java se guardan referencias, y un `int` no es ningún objeto. Cuando escribes `Integer a = 127`, el compilador pone esta llamada por ti:
+
+<Salida ejemplo="objetos-en-java/cajas" paso="bytecode" />
+
+Y donde haga falta el número pone otra que lo saca. Casi siempre se puede hacer como si las cajas no existieran. Este es uno de los sitios en los que se notan:
+
+<Codigo ejemplo="objetos-en-java/cajas" archivo="Iguales.java" />
+
+<Predice id="ciento-veintiocho" pregunta="¿Qué escriben las tres líneas?" ejemplo="objetos-en-java/cajas" paso="iguales">
+  <Opcion salida={'true\ntrue\ntrue'}>`true`, `true` y `true`</Opcion>
+  <Opcion salida={'false\nfalse\ntrue'}>`false`, `false` y `true`</Opcion>
+  <Opcion salida={'true\nfalse\ntrue'}>`true`, `false` y `true`</Opcion>
+  <Respuesta>
+
+  `==` entre dos `Integer` compara referencias. Con el 128, cada línea ha hecho su caja y son dos objetos. Con el 127 las dos variables llevan a la misma.
+
+  </Respuesta>
+</Predice>
+
+La especificación obliga a que dos cajas hechas con la misma constante sean la misma si el número está entre −128 y 127. Con los demás, la máquina puede compartirlas o no, y el programa no debe contar con ninguna de las dos cosas <F id="09-2026-jls27" en="§5.1.7, p. 127" />. La biblioteca tiene esas 256 hechas de antemano. Con una opción de HotSpot se guardan más, y el mismo archivo compilado escribe otra cosa:
+
+<Salida ejemplo="objetos-en-java/cajas" paso="mas-grande" />
+
+Un programa que compare cajas con `==` funciona en las pruebas, que suelen usar números pequeños, y falla el día que alguien llega a 128. Con `equals` no hay sorpresas.
+
+En una caja, además, puede no haber nada:
+
+<Codigo ejemplo="objetos-en-java/cajas" archivo="Vacia.java" region="uso" />
+
+<Salida ejemplo="objetos-en-java/cajas" paso="vacia" />
+
+La línea que falla parece una asignación entre un número y otro, y tiene una llamada escondida. `get` no ha encontrado a Grace y ha devuelto `null`, del que no se puede sacar ningún `int`.
+
+Queda la memoria. Aquí se guarda el mismo millón de números de dos maneras:
+
+<Codigo ejemplo="objetos-en-java/medidas" archivo="Cajas.java" region="listas" />
+
+<Salida ejemplo="objetos-en-java/medidas" paso="cajas" />
+
+La lista ocupa cinco veces más. Se puede sacar la cuenta exacta. Son 24 bytes del `ArrayList`, 4 000 016 del array de referencias que lleva dentro y 16 por cada `Integer`. Del 0 al 127 no se pide memoria, porque esas cajas ya estaban hechas, así que quedan 999 872, que son 15 997 952 bytes. Suman 19 997 992, los de la salida.
+
+## Las partículas, sueltas o por columnas
+
+<Desarrolla tema="particulas-como-objetos" />
+
+La partícula del simulador de este libro es un número y cuatro `float`, 20 bytes que hay que guardar:
+
+<Codigo ejemplo="objetos-en-java/medidas" archivo="Enjambre.java" region="clase" />
+
+Con cien mil se puede hacer un objeto para cada una, o un array para cada campo, de manera que la partícula 7 esté en la casilla 7 de los cinco:
+
+<Codigo ejemplo="objetos-en-java/medidas" archivo="Enjambre.java" region="maneras" />
+
+<Salida ejemplo="objetos-en-java/medidas" paso="enjambre" />
+
+Cada partícula suelta ocupa 32 bytes, y otros cuatro la referencia que lleva a ella. En los arrays ocupa los 20 que tiene. Para mirar esto en un programa tuyo que ya está en marcha no hace falta `Unsafe`. `jcmd`, que viene con el JDK, cuenta los objetos de cada clase y lo que ocupan. Esta es su línea sobre las cien mil partículas, y la del array:
+
+<Salida ejemplo="objetos-en-java/medidas" paso="censo" />
+
+Con los arrays se pierde la partícula. Los métodos reciben un número de casilla, y el compilador no se queja si coges la `x` de una y la `y` de otra. En C no habría que elegir, porque un array de `struct` tiene las partículas una detrás de otra con sus campos juntos. Un array de Java no puede tener objetos dentro, solo referencias. Cuál de las dos maneras se recorre antes, y por qué, depende de la caché, y se mide en <C id="datos-y-cache" />.
+
+## Una cabecera de ocho bytes
+
+<Desarrolla tema="cabeceras-compactas" />
+
+En muchos programas el objeto medio ocupa entre 32 y 64 bytes, según las pruebas que hicieron en OpenJDK. Con objetos tan pequeños, las cabeceras se pueden llevar más de la quinta parte de lo que está vivo <F id="09-2025-jep-450-compact-object-headers-exp" en="«Motivation»" />. Java 24 trajo como experimento una más pequeña, y en Java 25 ya no lo es, aunque hay que pedirla con `-XX:+UseCompactObjectHeaders` <F id="09-2025-jep-519-compact-object-headers" en="«Summary» y «Non-Goals»" />. La primera partícula, con ella:
+
+<Salida ejemplo="objetos-en-java/por-dentro" paso="cabecera-compacta" />
+
+El campo de la clase ha desaparecido. Está dentro de la marca, en los 22 bits de arriba, que antes no se usaban <F id="09-2025-jep-450-compact-object-headers-exp" en="«Compact object headers»" />. Con 22 bits se pueden distinguir 4 194 304 clases. Y como la cabecera acaba en el 8, el `double` va el primero y ya no hay ningún hueco que tapar.
+
+`Sitios` da estas cinco líneas, una por cada máquina que hemos ido probando:
+
+<Comparativa titulo="Dónde está cada campo de la partícula, según la máquina y sus opciones">
+
+| Máquina | `id` | `x` | `viva` | `nombre` | En total |
+|---|---|---|---|---|---|
+| Java 21 | 12 | 16 | 24 | 28 | 32 |
+| Java 21, la clase en ocho bytes | 24 | 16 | 28 | 32 | 40 |
+| Java 21, las referencias en ocho bytes | 12 | 16 | 24 | 32 | 40 |
+| Java 25 | 12 | 16 | 24 | 28 | 32 |
+| Java 25, cabecera compacta | 16 | 8 | 20 | 24 | 32 |
+
+</Comparativa>
+
+En la última fila se ahorran cuatro bytes de cabecera y el total es el mismo, porque 28 se redondea a 32. Con los objetos pequeños de antes pasa de todo:
+
+<Salida ejemplo="objetos-en-java/medidas" paso="tamanos-compactas" />
+
+`Long` y `Nodo` han bajado de 24 a 16. `Integer` se queda en 16, y nuestra lista de cajas no gana nada. Las cien mil partículas del simulador tampoco:
+
+<Salida ejemplo="objetos-en-java/medidas" paso="enjambre-compactas" />
+
+Que un objeto encoja depende de si esos cuatro bytes le hacen bajar un escalón de ocho. En un programa de verdad hay de todo. En una de las pruebas que se publicaron para darla por buena, el montón usado bajó un 22 % <F id="09-2025-jep-519-compact-object-headers" en="«Motivation»" />.
+
+## Objetos sin identidad
+
+<Desarrolla tema="objetos-de-valor" />
+
+Un `Integer` lleva 12 bytes de cabecera para 4 de número. Sirven para ponerle un cerrojo a un número y para distinguir un 128 de otro 128, que en este capítulo solo ha traído problemas. La máquina no puede ahorrárselos sin más. Mientras `==` pueda decir que dos cajas son dos, tiene que haber dos, salvo que se demuestre que nadie lo va a preguntar.
+
+La propuesta 401 de OpenJDK es que quien escribe la clase renuncie a eso. Una clase marcada con `value` no tiene identidad. Sus campos no se pueden cambiar, `==` compara lo que hay en ellos y con `synchronized` da un error <F id="09-2026-jep-401-value-objects-preview" en="«Programming with value objects» y «Comparing value objects»" />. A cambio, la máquina puede dejar de hacer el objeto. En un array de fechas, cada casilla podría tener el año, el mes y el día donde ahora está la referencia, con una señal para decir si hay fecha. `Integer` y otras 29 clases de la biblioteca pasarían a ser así, y dos cajas con un 1996 serían iguales con `==`.
+
+Es una de las cosas en las que está ocupada <Hito id="ms-2023-zgc-valhalla-modern-jvm">la JVM de estos años</Hito>, y tiene límites que se ven con nuestra partícula. Lo que se guarda en una casilla tiene que poder escribirse de una vez, para que otro hilo no vea media partícula, y en los procesadores corrientes eso son 64 bits <F id="09-2026-jep-401-value-objects-preview" en="«Reference flattening»" />. La nuestra tiene 160. Para algo así de grande, la máquina haría un objeto y guardaría una referencia, como hoy. Y tendría que dejar de moverse, porque un objeto de estos no cambia. En cada paso habría que poner una partícula nueva en la casilla. Y nadie promete nada. El documento habla de lo que una JVM puede hacer, y deja que ella decida.
+
+Está previsto como prueba para Java 28 <F id="09-2026-jep-401-value-objects-preview" en="cabecera del documento y «Value objects are a preview language and VM feature»" />. Ninguna de las máquinas con las que se ha hecho este capítulo lo admite, así que de este apartado no hay ningún programa ni ninguna medida.
+
+Hay un objeto que ha salido en casi todos los ejemplos sin que lo abriéramos. El `nombre` de la partícula cuenta por cuatro bytes en sus 32, que son los de la referencia. Aquí se hacen dos textos, uno de una letra y otro de mil:
+
+<Codigo ejemplo="objetos-en-java/medidas" archivo="Textos.java" region="uso" />
+
+<Salida ejemplo="objetos-en-java/medidas" paso="textos" />
+
+El primero gasta 48 bytes para una letra. El segundo, 1040 para mil, y sin embargo un `char` de Java ocupa dos. En alguna parte se han perdido mil bytes, y de eso trata <C id="cadenas-en-java">el capítulo siguiente</C>.
+
+## Ejercicios
+
+<Ejercicio id="una-carta" titulo="Una carta, antes de medirla" tipo="lapiz">
+
+Esta es una carta de una baraja:
+
+<Codigo ejemplo="objetos-en-java/por-dentro" archivo="Sitios.java" region="carta" />
+
+1. ¿En qué byte pondrá HotSpot cada campo, con las opciones que trae Java 21? ¿Cuánto mide la carta?
+2. ¿Y en Java 25 con la cabecera compacta?
+3. ¿Qué cambia si la clase se escribe con los campos en otro orden?
+
+<Pista>
+
+Empieza por el `long`, que solo puede ir en un múltiplo de ocho. Mira qué queda libre delante de él.
+
+</Pista>
+
+<Solucion>
+
+1. Entre el 12 y el 16 hay cuatro bytes, y ahí caben justos el `short` y los dos campos de un byte:
+
+<Salida ejemplo="objetos-en-java/por-dentro" paso="carta" />
+
+La referencia acaba en el 28, y la carta mide 32. El error más corriente es empezar por el `long` en el 16 y poner los pequeños detrás. Entonces parece que la carta acaba en el 32 justo, y el total sale bien con todos los sitios mal.
+
+2. El `long` va en el 8 y no hay hueco que tapar:
+
+<Salida ejemplo="objetos-en-java/por-dentro" paso="carta-compacta" />
+
+Acaba en el 24, que ya es múltiplo de ocho. Aquí la cabecera compacta ahorra ocho bytes de 32.
+
+3. Nada. HotSpot los ordena por tamaño.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-tablero" titulo="El tablero que ocupa tres veces más" tipo="lapiz">
+
+Las tres líneas dejan sitio para 2000 `int`:
+
+<Codigo ejemplo="objetos-en-java/medidas" archivo="Tablas.java" region="uso" />
+
+1. Calcula cuántos bytes pide cada una.
+2. Tienes un tablero de mil filas y dos columnas. ¿Cómo lo guardarías para gastar menos, sin perder la comodidad de escribir `tablero[fila][columna]`? ¿Y si esa comodidad te da igual?
+
+<Pista>
+
+Un array de Java no puede tener arrays dentro. ¿Qué guarda entonces el de fuera?
+
+</Pista>
+
+<Solucion>
+
+1. Salen estos:
+
+<Salida ejemplo="objetos-en-java/medidas" paso="tablas" />
+
+El primero son 16 de cabecera y longitud, y 8000 de números. En los otros dos, el de fuera guarda referencias. Con dos filas son 24 bytes, y cada fila, 4016. Con mil filas el de fuera ocupa 4016, y cada fila, 16 más 8. En total, 28 016. Hay más cabeceras que números.
+
+2. Cambiando filas por columnas, con `new int[2][1000]`, y escribiendo `tablero[columna][fila]`. Solo hay tres objetos. Si no te importa hacer la cuenta, un array de 2000 y `tablero[2 * fila + columna]`, que es lo que hace C con sus arrays de dos dimensiones.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="hasta-donde" titulo="Hasta dónde llegan las cajas hechas" tipo="codigo">
+
+La especificación garantiza que las cajas se comparten hasta el 127, y deja que una máquina siga más allá.
+
+1. Escribe un programa que averigüe hasta qué número se comparten en la que lo ejecuta, sin leer ninguna opción.
+2. Ejecútalo con `-XX:AutoBoxCacheMax=1000`.
+3. Un compañero propone subir esa opción en el servidor para arreglar un programa que compara cajas con `==`. ¿Qué le dices?
+
+<Pista>
+
+`Integer.valueOf(n)` hace lo mismo que `Integer a = n`. ¿Cómo sabes si dos llamadas seguidas te han dado el mismo objeto?
+
+</Pista>
+
+<Solucion>
+
+1. Se piden dos cajas del mismo número hasta que salgan distintas:
+
+<Codigo ejemplo="objetos-en-java/cajas" archivo="Hasta.java" region="uso" />
+
+<Salida ejemplo="objetos-en-java/cajas" paso="hasta" />
+
+2. Llega hasta donde se le ha dicho:
+
+<Salida ejemplo="objetos-en-java/cajas" paso="hasta-mil" />
+
+3. Que el fallo sigue ahí y ahora sale más tarde. Con mil pedidos parecerá arreglado, y con el 1001 volverá, cuando ya nadie se acuerde. Además depende de cómo se arranque la máquina, y en el ordenador de quien lo pruebe no estará puesta la opción. Hay que cambiar `==` por `equals`, o usar `int`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-mapa" titulo="Un mapa de calles" tipo="diseno">
+
+Un navegador guarda diez millones de tramos de calle. De cada uno necesita dos cruces, que son números, los metros que hay entre ellos y si está cortado:
+
+<Codigo ejemplo="objetos-en-java/medidas" archivo="Calles.java" region="clase" />
+
+1. ¿Cuánta memoria hace falta con un objeto por tramo? ¿Y con un array por campo?
+2. El resto del programa está escrito para recibir un `Tramo`, y no quieres cambiarlo entero. ¿Qué harías?
+3. ¿Qué ganarías con cabeceras compactas en cada caso?
+
+<Pista>
+
+Un objeto puede guardar un número de casilla y contestar a las preguntas mirando en los arrays.
+
+</Pista>
+
+<Solucion>
+
+1. Con un millón de tramos se piden estos bytes:
+
+<Salida ejemplo="objetos-en-java/medidas" paso="calles" />
+
+Cada objeto son 12 de cabecera y 13 de datos, 25 que se redondean a 32, y 4 de la referencia. Con diez millones, 360 MB. En arrays son 13 bytes por tramo, 130 MB.
+
+2. Guardar los datos en arrays y hacer un `Tramo` cuando alguien lo pida, con un método por pregunta que lea de su casilla. Existe mientras se usa y no se guarda en ningún sitio. Se siguen haciendo objetos, pero pocos a la vez. Hay que tener cuidado con una cosa. Si se piden dos veces, los `Tramo` de la misma calle serán dos objetos, y `==` dirá que son distintos.
+
+3. En los objetos se nota, porque 8 y 13 son 21, que se redondean a 24. Cada tramo baja de 36 bytes a 28, y el mapa, de 360 MB a 280:
+
+<Salida ejemplo="objetos-en-java/medidas" paso="calles-compactas" />
+
+ En los arrays no se gana casi nada. En todo el mapa hay cinco objetos.
+
+</Solucion>
+
+</Ejercicio>

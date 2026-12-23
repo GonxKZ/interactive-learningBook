@@ -1,0 +1,563 @@
+`llamar` recibe una función y un número, y llama a la función con ese número. En `main`, `nota` se sube dos veces, una directamente y otra a través de `llamar`:
+
+<Codigo ejemplo="envoltorio-de-invocacion/intermediario" archivo="llamar.cpp" resalta="3,9-10" />
+
+<Predice id="a-traves-de-otro" pregunta="`nota` empieza en 7. ¿Cuánto vale al final?" ejemplo="envoltorio-de-invocacion/intermediario" paso="llamar">
+  <Opcion salida="9">9, porque se ha subido dos veces</Opcion>
+  <Opcion salida="8">8</Opcion>
+  <Opcion salida="7">7, porque ninguna de las dos la cambia</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="envoltorio-de-invocacion/intermediario" paso="llamar" />
+
+  </Respuesta>
+</Predice>
+
+`llamar` tiene su propia copia de `nota`, y `subir` le ha sumado uno a la copia. El programa compila y nadie avisa. La función más corta que llama a otra ya pierde algo por el camino.
+
+Se escriben muchas como esta. Unas cuentan las veces que se llama a algo, otras miden lo que tarda, cierran un candado mientras dura o se llevan la llamada a otro hilo. A todas se les pide que quien llama no note que hay alguien en medio, y eso cuesta más de lo que parece. Aquí se parte de `llamar` y se le va poniendo lo que le falta, hasta llegar a una función de seis líneas, `invocar`, que no pierde nada.
+
+## Cada capa arregla un programa que falla
+
+<Desarrolla tema="siete-capas" />
+
+`llamar` solo sirve para funciones de un argumento. Con `sumar`, que pide dos, y con `leer`, que no pide ninguno, no compila:
+
+<Codigo ejemplo="envoltorio-de-invocacion/variadica" archivo="una.cpp" resalta="1-4,9" />
+
+<Salida ejemplo="envoltorio-de-invocacion/variadica" paso="una-clang" />
+
+La primera capa es la de <C id="paquetes-y-lambdas">Paquetes y lambdas</C>. Con `typename... Args`, la plantilla acepta los argumentos que lleguen, sean cuantos sean.
+
+La segunda arregla el programa del principio y evita además copias que nadie ha pedido. `Carta` escribe algo cada vez que se copia o se mueve:
+
+<Codigo ejemplo="envoltorio-de-invocacion/reenvio" archivo="copias.cpp" resalta="13-21,25-28" />
+
+<Salida ejemplo="envoltorio-de-invocacion/reenvio" paso="copias" />
+
+En la primera línea, `leer` solo quería mirar la carta, y para eso se ha copiado entera. En la tercera se podía mover, porque quien llama ha puesto `std::move`, y al pasar por `por_valor` se ha copiado igualmente. Dentro del envoltorio la carta tiene un nombre, `args`, y lo que tiene nombre se trata como una variable que quizá se use otra vez. Con `Args&&...` no se copia nada al entrar, y `std::forward<Args>` le devuelve a cada argumento lo que era al llegar, variable o temporal (<C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>). Por dentro solo es una conversión, `static_cast<T&&>(t)` <F id="07-spec-2026-eel-forward" en="párr. 3" />.
+
+Lo que se llama también se reenvía. Con una función da lo mismo, y con un objeto puede no darlo, porque una clase puede tener un `operator()` para cuando el objeto va a seguir ahí y otro para cuando ya no lo va a usar nadie:
+
+<Codigo ejemplo="envoltorio-de-invocacion/reenvio" archivo="quien-llama.cpp" resalta="5-6,11,16-17" />
+
+<Salida ejemplo="envoltorio-de-invocacion/reenvio" paso="quien-llama" />
+
+Si en la línea 11 pusiera `f()`, saldría «se puede repetir» las dos veces.
+
+Quedan otras cinco capas, y cada una tiene su apartado:
+
+<Comparativa titulo="Lo que falla cuando falta cada capa">
+
+| Capa | Lo que falla sin ella |
+|---|---|
+| `typename... Args` | Las funciones que no piden exactamente un argumento |
+| `&&` y `std::forward` | Los cambios se quedan en una copia, y se copia lo que se podía mover |
+| `decltype(auto)` | Una función que devuelve una referencia da una copia |
+| `std::invoke` | No se puede dar un puntero a miembro |
+| `requires` | El error sale dentro del envoltorio, y nadie puede preguntar antes |
+| `noexcept(…)` | Se pierde la promesa de no lanzar |
+| `constexpr` | No se puede usar mientras se compila |
+
+</Comparativa>
+
+## Devolver lo mismo que ha devuelto la otra
+
+<Desarrolla tema="devolver-exactamente" />
+
+`mayor` devuelve una referencia al más grande de sus dos números, para que se pueda cambiar desde fuera. Estos dos envoltorios la llaman igual, y solo se diferencian en lo que pone en el sitio del tipo:
+
+<Codigo ejemplo="envoltorio-de-invocacion/vuelta" archivo="mayor.cpp" resalta="7,12,18-19,23-24" />
+
+<Predice id="a-que-llega-el-cero" pregunta="Se escribe un 0 en lo que devuelve cada envoltorio. ¿Cuánto valen `a` y `b` después de cada uno?" ejemplo="envoltorio-de-invocacion/vuelta" paso="mayor">
+  <Opcion salida={'3 0\n3 0'}>3 y 0 las dos veces</Opcion>
+  <Opcion salida={'3 9\n3 0'}>3 y 9 con `con_auto`, y 3 y 0 con `exacto`</Opcion>
+  <Opcion salida={'3 9\n3 9'}>3 y 9 las dos veces, porque lo que se cambia es una copia</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="envoltorio-de-invocacion/vuelta" paso="mayor" />
+
+  </Respuesta>
+</Predice>
+
+`auto` deduce como deduce una plantilla que recibe por valor, y al hacerlo quita la referencia. `uno` es un entero nuevo que valía 9 y ahora vale 0. `decltype(auto)` se queda con el tipo de lo que hay detrás del `return`, tal como es (<C id="deduccion-con-auto">Lo que deducen auto y decltype</C>). Si la función da un `int&`, el envoltorio da un `int&`, y si da un `int`, un `int`.
+
+Falta la función que no devuelve nada. Entonces `decltype(auto)` es `void`, y en el cuerpo sigue poniendo `return`. Está permitido. En una función que no devuelve nada se puede escribir `return f();` si `f` tampoco devuelve nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.7.4, párr. 2" />, así que la misma línea vale para todas.
+
+### Hacer algo cuando la llamada ya ha acabado
+
+Un envoltorio que avisa al empezar y al acabar tiene que hacer algo después de la llamada. Lo primero que se ocurre es guardar el resultado en una variable y devolverlo más abajo:
+
+<Codigo ejemplo="envoltorio-de-invocacion/despues" archivo="variable.cpp" resalta="8-11,16" />
+
+<Salida ejemplo="envoltorio-de-invocacion/despues" paso="variable-clang" />
+
+Con `escribir` no hay resultado que guardar, y una variable de tipo `void` no puede existir. La salida está en que los destructores de las variables locales se ejecutan después del `return`. El aviso del final se pone en uno:
+
+<Codigo ejemplo="envoltorio-de-invocacion/despues" archivo="despues.cpp" resalta="5-7,12-13" />
+
+<Salida ejemplo="envoltorio-de-invocacion/despues" paso="despues" />
+
+El resultado va de `misma` a `main` sin pasar por ninguna variable, y la referencia llega entera, porque el 9 se ha escrito en `n`. Como el destructor se ejecuta también cuando la función sale por una excepción, el «fin» aparece igualmente. Es lo que hace un candado que se abre solo (<C id="raii">Liberar al salir del ámbito</C>).
+
+## Un puntero a miembro no se llama con paréntesis
+
+<Desarrolla tema="que-se-puede-llamar" />
+
+Hasta ahora lo que se llamaba era una función o un objeto con `operator()`. En C++ hay más cosas que sirven para lo mismo, y no todas se escriben igual. Con `ana`, que es una `Persona`, y con un 7:
+
+<Comparativa titulo="Lo que se puede llamar, y cómo se escribe">
+
+| Qué es | Por ejemplo, `f` es | Se llama así |
+|---|---|---|
+| Una función | `doble` | `f(7)` |
+| Un puntero a función | `&doble` | `f(7)` |
+| Un objeto con `operator()` | `std::negate<>{}` | `f(7)` |
+| Una lambda | `[](int n) { return 2 * n; }` | `f(7)` |
+| Un puntero a función miembro | `&Persona::saludar` | `(ana.*f)("Zoe")` |
+| Un puntero a dato miembro | `&Persona::edad` | `ana.*f` |
+
+</Comparativa>
+
+Una lambda es un objeto con `operator()` cuya clase ha escrito el compilador, así que las cuatro primeras filas son en realidad tres. Las dos últimas salieron en <C id="funciones">Una función de arriba abajo</C>. `&Persona::edad` no es la edad de nadie. Dice en qué sitio de una persona está la edad, y para sacar un número hace falta además una persona.
+
+Con ellas, un envoltorio que llama con paréntesis no compila:
+
+<Codigo ejemplo="envoltorio-de-invocacion/miembro" archivo="edad.cpp" resalta="11,16,22,24" />
+
+<Salida ejemplo="envoltorio-de-invocacion/miembro" paso="parentesis-clang" />
+
+La versión que usa `std::invoke` sí sabe qué hacer con `&Persona::edad`:
+
+<Salida ejemplo="envoltorio-de-invocacion/miembro" paso="edad" />
+
+Pedirle la edad a una persona no es llamar a nada, y aun así es cómodo tratarlo como una función que recibe una persona y da un número. A todo lo que admite ese trato se le llama <Define id="invocable">invocable</Define>, y lo es con unos argumentos concretos. `subir`, la del principio, es invocable con una variable y no con un 7, porque pide un `int&`.
+
+## Las reglas de INVOKE dicen qué se escribe en cada caso
+
+<Desarrolla tema="reglas-de-invoke" />
+
+Muchas funciones de la biblioteca reciben algo que hay que llamar. Para no repetir los casos en todas, la norma los cuenta en un solo párrafo y les da un nombre en mayúsculas, <Define id="regla-invoke">INVOKE</Define> <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.4, párr. 1" />. Es una abreviatura para quien la lee, y ningún programa puede usarla. `f` es lo que se llama, y `t1`, el primer argumento:
+
+<Comparativa titulo="Los siete casos de INVOKE">
+
+| `f` es | `t1` es | Se hace |
+|---|---|---|
+| Un puntero a función miembro de `T` | Un `T`, o algo que hereda de `T` | `(t1.*f)(t2, …)` |
+| Un puntero a función miembro de `T` | Un `std::reference_wrapper` | `(t1.get().*f)(t2, …)` |
+| Un puntero a función miembro de `T` | Cualquier otra cosa | `((*t1).*f)(t2, …)` |
+| Un puntero a dato miembro de `T` | Un `T`, o algo que hereda de `T` | `t1.*f` |
+| Un puntero a dato miembro de `T` | Un `std::reference_wrapper` | `t1.get().*f` |
+| Un puntero a dato miembro de `T` | Cualquier otra cosa | `(*t1).*f` |
+| Cualquier otra cosa | Lo que sea | `f(t1, t2, …)` |
+
+</Comparativa>
+
+Este programa pasa por los seis primeros. `zoe` es una `Alumna`, que hereda de `Persona`:
+
+<Codigo ejemplo="envoltorio-de-invocacion/reglas" archivo="siete.cpp" resalta="16-21" />
+
+<Salida ejemplo="envoltorio-de-invocacion/reglas" paso="siete" />
+
+La tercera llamada le da la dirección de `ana`, y la última, un `std::unique_ptr`. Las dos caen en «cualquier otra cosa», donde se pone un `*` delante. No hace falta que sea un puntero de los de siempre. Vale todo lo que tenga `*`, y por eso vale también un iterador.
+
+`std::ref(ana)` da un `std::reference_wrapper`, un objeto que guarda una referencia y que se puede copiar. No tiene `*`, tiene `get()`, y necesita sus propios casos.
+
+Un puntero a dato se queda en los suyos solo si no hay más argumentos. `std::invoke(&Persona::edad, ana, 7)` va a parar a la última fila, que intenta llamar a un puntero a miembro con paréntesis, y no compila. Pedir un dato no admite parámetros.
+
+La norma tiene estas reglas desde C++11, sin las de `std::reference_wrapper` <F id="07-spec-2012-wg21-cpp11-n3337" en="§20.8.2, párr. 1" />, y durante años solo las pudo usar la biblioteca por dentro. Quien escribía su propio envoltorio tenía que programarlas. En C++17 se publicó una función que las aplica <F id="07-spec-2017-wg21-cpp17-n4659" en="§23.14.4" />.
+
+## std::invoke elige la regla por ti
+
+<Desarrolla tema="std-invoke" />
+
+`std::invoke(f, args...)` hace INVOKE con lo que se le dé, y devuelve lo que salga. En un programa corriente casi nunca se escribe, porque quien sabe que tiene una función pone paréntesis. Hace falta cuando el que escribe la llamada no sabe qué le van a dar, y ahí es donde se nota su efecto. Los algoritmos de rangos la usan para que se les pueda decir qué parte de cada elemento tienen que mirar:
+
+<Diseccion id="dis-proyeccion" />
+
+<Codigo ejemplo="envoltorio-de-invocacion/algoritmos" archivo="proyeccion.cpp" resalta="13,15" />
+
+<Salida ejemplo="envoltorio-de-invocacion/algoritmos" paso="proyeccion" />
+
+La primera vez se ordenan por la edad, de menor a mayor. La segunda, por el nombre y al revés, porque `std::greater{}` ocupa el sitio de las llaves vacías. Con el `std::sort` de siempre habría que escribir una lambda de dos parámetros y repetir en ella el miembro, `a.edad < b.edad`. Con los rangos se dice una vez, y la comparación y lo que se compara van por separado. La norma describe la lista ordenada con INVOKE escrito dos veces, una para la comparación y otra para la proyección <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.8.1, párr. 5" />, así que las dos admiten cualquier cosa de la tabla.
+
+C++23 ha añadido una variante para cuando hay que fijar el tipo que se devuelve:
+
+<Codigo ejemplo="envoltorio-de-invocacion/reglas" archivo="invoke-r.cpp" resalta="7-8" />
+
+<Salida ejemplo="envoltorio-de-invocacion/reglas" paso="invoke-r" />
+
+`std::invoke_r<int>` convierte el resultado en un `int`, y con `<void>` lo tira <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.4, párr. 2, y §22.10.5, párr. 4" />. Es lo que necesita un `std::function<int(int)>`, que ha prometido un `int` en su tipo y puede llevar dentro algo que dé un `double` <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.17.3.5" />.
+
+## Preguntar antes de entrar
+
+<Desarrolla tema="restringir" />
+
+`doble` pide un `int`, y alguien le da un texto a través del envoltorio:
+
+<Codigo ejemplo="envoltorio-de-invocacion/requisito" archivo="sin.cpp" resalta="7,12" />
+
+<Salida ejemplo="envoltorio-de-invocacion/requisito" paso="sin-clang" />
+
+El fallo está en la línea 12, y el error señala la 7, donde no hay nada que corregir. Aquí se encuentra enseguida. En una biblioteca, la línea del error puede estar varias llamadas más abajo y en un archivo que no es tuyo (<C id="instanciacion">Qué ocurre al usar una plantilla</C>).
+
+`std::invocable<F, Args...>` es un concepto que se cumple si la llamada a `std::invoke` con esos tipos es correcta <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.7.2, párr. 1" />. Puesto en un `requires`, el compilador lo comprueba antes de entrar:
+
+<Codigo ejemplo="envoltorio-de-invocacion/requisito" archivo="con.cpp" resalta="7,14" />
+
+<Salida ejemplo="envoltorio-de-invocacion/requisito" paso="con-clang" />
+
+Ahora el error está en la línea 14, la que hay que cambiar, y debajo se cuenta qué no se ha cumplido.
+
+Sin el `requires` pasa además algo peor que un error mal colocado. `SePuedeDoblar` quiere saber si un tipo se le puede dar a `doble` a través de `invocar`, y espera un sí o un no:
+
+<Codigo ejemplo="envoltorio-de-invocacion/requisito" archivo="pregunta.cpp" resalta="9,17-18,21" />
+
+<Salida ejemplo="envoltorio-de-invocacion/requisito" paso="pregunta" />
+
+Si se quita la línea 9, la segunda pregunta ya no se contesta con un no, y el programa entero deja de compilar:
+
+<Salida ejemplo="envoltorio-de-invocacion/requisito" paso="pregunta-sin-clang" />
+
+La culpa es de `decltype(auto)`. Para saber qué devuelve `invocar`, el compilador tiene que escribir la función y mirar su `return`, y un error que aparece ahí dentro ya no cuenta como respuesta <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.9.6.1, párr. 12" />. El `requires` se mira antes de escribir nada. Por eso un envoltorio que deduce lo que devuelve necesita decir qué acepta, si alguien va a hacer preguntas sobre él (<C id="conceptos">Conceptos</C>).
+
+## Prometer solo lo que promete la otra
+
+<Desarrolla tema="noexcept-condicional" />
+
+`noexcept`, usado como operador, contesta si una expresión ha prometido no lanzar. `seguro` lo promete y `quizas` no, y se pregunta por las dos, primero directamente y después a través de dos envoltorios:
+
+<Codigo ejemplo="envoltorio-de-invocacion/promesa" archivo="promete.cpp" resalta="13,17-18,21-25" />
+
+<Salida ejemplo="envoltorio-de-invocacion/promesa" paso="promete" />
+
+`callado` no dice nada, y para el lenguaje una función que no dice nada puede lanzar. La promesa de `seguro` se ha perdido. `sincero` lleva un <Define id="noexcept-condicional">noexcept condicional</Define>, que promete no lanzar solo si lo que hay entre los paréntesis es verdadero <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 2" />. `std::is_nothrow_invocable_v<F, Args...>` dice justamente si INVOKE con esos tipos ha prometido no lanzar <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.7" />.
+
+Hay código que hace una cosa u otra según esa respuesta. Un `std::vector` que crece mueve sus elementos si le han prometido que moverlos no lanza, y si no, los copia (<C id="mover">Mover un objeto</C>). Una promesa perdida no estropea ningún programa y puede hacerlo más lento.
+
+Es tentador ahorrarse la condición y prometer siempre:
+
+<Codigo ejemplo="envoltorio-de-invocacion/promesa" archivo="de-mas.cpp" resalta="7,11,14-18" />
+
+<Predice id="promesa-de-mas" pregunta="`abrir` lanza una excepción, y hay un `catch` esperándola. ¿Qué pasa al ejecutar?">
+  <Opcion>El `catch` la recoge y escribe «no hay archivo»</Opcion>
+  <Opcion correcta>El programa se cae</Opcion>
+  <Opcion>Nada, porque no compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="envoltorio-de-invocacion/promesa" paso="de-mas" />
+
+  </Respuesta>
+</Predice>
+
+La excepción sale de `abrir` y llega al borde de `invocar`, que había dicho que por ahí no saldría ninguna. En ese momento se llama a `std::terminate` <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 5" />, y al `catch` no le llega nada. Un envoltorio con `noexcept` a secas hace una promesa en nombre de una función que no conoce.
+
+## Que también se pueda llamar al compilar
+
+<Desarrolla tema="constexpr" />
+
+`cuadrado` es `constexpr`, y un `static_assert` necesita un resultado mientras se compila. Con el envoltorio en medio no lo consigue:
+
+<Codigo ejemplo="envoltorio-de-invocacion/constante" archivo="cuadrado.cpp" resalta="5-8,12,14" />
+
+<Salida ejemplo="envoltorio-de-invocacion/constante" paso="sin-clang" />
+
+Todas las funciones por las que pasa una cuenta hecha al compilar tienen que ser `constexpr` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 5.3" />, y `invocar` no lo era. Con la palabra puesta sirve para las dos cosas:
+
+<Codigo ejemplo="envoltorio-de-invocacion/constante" archivo="con.cpp" resalta="6,12-15,17,19" />
+
+<Salida ejemplo="envoltorio-de-invocacion/constante" paso="con" />
+
+`leer` escribe en la pantalla y no se puede calcular al compilar. El envoltorio la acepta igualmente, y esa llamada se hace al ejecutar. Aquí `constexpr` solo quiere decir que el envoltorio no estorba, y quien decide si una llamada concreta se puede hacer al compilar es lo que se llama (<C id="evaluar-al-compilar">Calcular al compilar</C>).
+
+`std::invoke` es `constexpr` desde C++20 <F id="07-spec-2020-wg21-cpp20-n4861" en="§20.14.4" />. En C++17 no lo era, y quien necesitaba esta capa tenía que escribir también las reglas de INVOKE.
+
+## Todas las capas a la vez
+
+El envoltorio completo se escribe una vez y sirve para las seis filas de la tabla de lo que se puede llamar:
+
+<Codigo ejemplo="envoltorio-de-invocacion/invocar" archivo="invocar.cpp" resalta="8-13,30-35,37" />
+
+<Salida ejemplo="envoltorio-de-invocacion/invocar" paso="invocar" />
+
+La línea 37 junta casi todo lo anterior. A `invocar` le llegan un puntero a miembro y una variable, devuelve una referencia a la edad de `ana`, y ahí se escribe el 32.
+
+<Diseccion id="dis-invocar" />
+
+<Lamina id="lam-siete-capas-de-invocar" recorrido="de-fuera-adentro" />
+
+Si se compara con cómo declara la norma `std::invoke`, son casi la misma función. También es `constexpr`, también recibe `F&&` y `Args&&...`, lleva el mismo `noexcept` y pide que la llamada se pueda hacer <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.5, párrs. 1 y 2" />. Mientras no haga nada más, `invocar` es `std::invoke` con otro nombre. Lo que has aprendido a escribir es lo que hay que poner alrededor de esa línea el día que quieras contar, medir o cerrar un candado, y que no se note.
+
+### Lo que aún se nota
+
+Hay dos cosas que se le pueden dar a una función y no a su envoltorio. La primera es un nombre que comparten varias funciones:
+
+<Codigo ejemplo="envoltorio-de-invocacion/limites" archivo="sobrecarga.cpp" resalta="10-11,13" />
+
+<Salida ejemplo="envoltorio-de-invocacion/limites" paso="sobrecarga" />
+
+`mitad(7)` compila, porque el compilador ve el 7 y elige. `invocar` tiene que saber el tipo de `f` antes de mirar para qué se va a usar, y `mitad` tiene dos. La segunda es una lista entre llaves. `cuantos({7, 8, 9})` sabe que quiere un vector, y en `invocar(cuantos, {7, 8, 9})` las llaves no tienen tipo ninguno, así que no hay nada que deducir. En los dos casos se le da al envoltorio algo que ya tenga tipo, una lambda o el vector hecho:
+
+<Codigo ejemplo="envoltorio-de-invocacion/limites" archivo="rodeos.cpp" resalta="17-19" />
+
+<Salida ejemplo="envoltorio-de-invocacion/limites" paso="rodeos" />
+
+El `operator()` de la lambda es una plantilla, y la elección entre las dos `mitad` se hace dentro, cuando el argumento ya ha llegado. Los demás casos en que falla el reenvío están en <C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>.
+
+## Saber qué daría, sin llamarla
+
+<Desarrolla tema="rasgos-de-invocacion" />
+
+Un envoltorio necesita a veces saber cosas de la llamada antes de hacerla, por ejemplo para reservar sitio para el resultado. La biblioteca tiene rasgos que contestan solo con los tipos, sin ejecutar nada (<C id="traits-y-sfinae">Programas que preguntan por tipos</C>):
+
+<Comparativa titulo="Preguntas sobre una llamada">
+
+| Se escribe | Contesta |
+|---|---|
+| `std::is_invocable_v<F, Args...>` | Si se puede llamar |
+| `std::is_invocable_r_v<R, F, Args...>` | Si se puede llamar y el resultado se convierte en `R` |
+| `std::is_nothrow_invocable_v<F, Args...>` | Si además ha prometido no lanzar |
+| `std::invoke_result_t<F, Args...>` | Qué tipo devuelve |
+
+</Comparativa>
+
+`std::invocable` y `std::is_invocable_v` preguntan lo mismo. El primero es un concepto y se puede poner delante de un parámetro, y el segundo es un `bool`. Todos trabajan con funciones que solo están declaradas:
+
+<Codigo ejemplo="envoltorio-de-invocacion/rasgos" archivo="rasgos.cpp" resalta="9-10,19-21,24-29" />
+
+<Predice id="promesa-con-un-literal" pregunta="`avisar` recibe un `std::string const&` y es `noexcept`. ¿Qué escribe la línea 27, que pregunta si llamarla con un `char const*` puede lanzar?">
+  <Opcion>`true`, porque `avisar` promete no lanzar</Opcion>
+  <Opcion correcta>`false`, aunque `avisar` lo prometa</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="envoltorio-de-invocacion/rasgos" paso="rasgos" />
+
+  </Respuesta>
+</Predice>
+
+Para llamar a `avisar` con un `char const*` hay que construir antes un `std::string`, que puede quedarse sin memoria. La promesa de `avisar` empieza cuando ya tiene el texto, y el rasgo cuenta la llamada entera, con las conversiones. Con un `std::string` hecho no hay nada que construir, y sale `true`. En la segunda línea, `mayor` pide dos variables y se le ofrecen dos temporales. En la última, `avisar` no devuelve nada, y de ahí no sale un `int`.
+
+En los `static_assert` se ve otra vez que la edad o el nombre de alguien son del tipo de ese alguien. De una `Persona&` sale un `std::string&`. De una `Persona` temporal, que está a punto de desaparecer, sale un `std::string&&`, y su nombre se puede mover. El ejemplo que da la norma es el mismo caso con un `char` <F id="08-spec-2026-eel-meta-trans-other" en="ejemplo de invoke_result" />.
+
+## La biblioteca está llena de envoltorios
+
+<Desarrolla tema="donde-aparece" />
+
+Con lo visto se pueden leer unas cuantas funciones de la biblioteca, que llaman a lo que les des y añaden algo:
+
+<Comparativa titulo="Envoltorios que ya están hechos">
+
+| Se escribe | Lo que añade |
+|---|---|
+| `std::apply(f, tupla)` | Reparte los elementos de la tupla como argumentos |
+| `std::bind_front(f, a)` | Guarda `f` y los primeros argumentos, y espera a que lleguen los demás |
+| `std::thread(f, a)` | Hace la llamada en otro hilo |
+| `std::async(f, a)` | Lo mismo, y guarda el resultado o la excepción para quien los pida |
+| `std::ranges::sort(v, comp, proy)` | Llama a `comp` y a `proy` las veces que haga falta |
+
+</Comparativa>
+
+<Codigo ejemplo="envoltorio-de-invocacion/biblioteca" archivo="otros.cpp" resalta="9-12" />
+
+<Salida ejemplo="envoltorio-de-invocacion/biblioteca" paso="otros" />
+
+La norma escribe `std::apply` con código, y en él se reconocen cuatro de las capas. Es `constexpr`, devuelve `decltype(auto)`, reenvía todo y usa INVOKE. Unas líneas más abajo pide el `noexcept` condicional <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.4.6, párrs. 1 y 2" />.
+
+`std::thread` parece hacer lo mismo y tiene una diferencia que da sorpresas. Esta vez `subir` se manda a otro hilo:
+
+<Codigo ejemplo="envoltorio-de-invocacion/biblioteca" archivo="hilo.cpp" resalta="5,10,12" />
+
+La línea 10 no compila:
+
+<Salida ejemplo="envoltorio-de-invocacion/biblioteca" paso="tal-cual-clang" />
+
+El hilo copia la función y los argumentos, y llama con las copias <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.4.3.3, párr. 5" />. Tiene que hacerlo, porque quien lo lanza sigue adelante y sus variables pueden haber desaparecido cuando el otro empiece. Las copias se pasan como temporales, que un `int&` no acepta, y así el fallo del principio se convierte en un error al compilar en lugar de en un 8 que nadie esperaba. Para pasar la variable de verdad hay que decirlo con `std::ref`:
+
+<Salida ejemplo="envoltorio-de-invocacion/biblioteca" paso="hilo" />
+
+Quien lo escribe se compromete a que `nota` siga viva mientras dure el hilo.
+
+Esa es la pregunta que hay que hacerse al diseñar un envoltorio. Los que llaman antes de volver, como `std::apply`, `std::invoke` o `invocar`, pueden recibir referencias y reenviarlas, porque los argumentos siguen ahí. Los que guardan la llamada para después, como `std::thread`, `std::async` y `std::bind_front`, se quedan con copias, o con lo que les hayan movido <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.14, párr. 1, y §33.10.9, párr. 3" />.
+
+## Optimizado, el envoltorio desaparece
+
+<Desarrolla tema="coste-cero" />
+
+`invocar` pasa por `std::forward`, por `std::invoke` y por las funciones que esta tenga dentro. `directa` llama a `sumar` sin nada en medio, y `envuelta`, a través de `invocar`:
+
+<RayosX id="rx-invocar-desaparece" />
+
+Con `-O2` son iguales instrucción por instrucción, en GCC y en Clang. Las dos saltan a `sumar` y ya está. <Epi c="observacion">Sin optimizar, en GCC hay cuatro funciones entre `envuelta` y `sumar`. Son `invocar`, `std::invoke` y dos más que tiene dentro libstdc++, `__invoke` y `__invoke_impl`.</Epi> Al seguir el programa paso a paso con un depurador se pasa por todas, y cada argumento viaja como una dirección en lugar de ir en un registro.
+
+El envoltorio puede desaparecer porque todo lo que hace se decide con los tipos. Cuántos argumentos hay, cuáles son referencias, qué regla de INVOKE toca y si se promete no lanzar se sabe al compilar. Al ejecutar solo queda la llamada. Un `std::function` hace un trabajo parecido y sí deja rastro, porque lo que lleva dentro puede cambiar durante la ejecución (<C id="borrado-de-tipos">Borrar el tipo</C>).
+
+El trabajo lo ha hecho el compilador, y ahí también se paga. Cada combinación distinta de tipos es otra función que escribir y otra que quitar.
+
+## Ejercicios
+
+<Ejercicio id="que-regla-toca" titulo="Qué se escribe en cada caso" tipo="lapiz">
+
+Di qué escribirías a mano en lugar de cada `std::invoke`, y qué sale.
+
+<Codigo ejemplo="envoltorio-de-invocacion/ejercicios" archivo="lecturas.cpp" resalta="13-15,17-22" />
+
+<Pista>
+
+Mira primero si lo que se llama es un puntero a miembro. Si lo es, mira si el primer argumento es una nave, un `std::reference_wrapper` u otra cosa.
+
+</Pista>
+
+<Solucion>
+
+<Comparativa titulo="Las seis llamadas a mano">
+
+| Llamada | Lo mismo, a mano |
+|---|---|
+| `invoke(&Nave::avanzar, nave, 3)` | `nave.avanzar(3)` |
+| `invoke(&Nave::avanzar, &nave, 3)` | `(*&nave).avanzar(3)` |
+| `invoke(&Nave::avanzar, sitio, 3)` | `(*sitio).avanzar(3)` |
+| `invoke(&Nave::vida, std::ref(nave))` | `std::ref(nave).get().vida` |
+| `invoke(&Nave::vida, sitio)` | `(*sitio).vida` |
+| `invoke(girar, 450)` | `girar(450)` |
+
+</Comparativa>
+
+<Salida ejemplo="envoltorio-de-invocacion/ejercicios" paso="lecturas" />
+
+`sitio` es un iterador. No es una nave ni un `std::reference_wrapper`, y con el `*` delante se llega a ella.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-capa-falta" titulo="Qué capa falta" tipo="lapiz">
+
+Cinco personas han escrito su propio envoltorio, y a cada una le falta una capa. Di cuál por lo que cuentan.
+
+1. «Le paso una función que ordena un vector, y al volver el vector sigue desordenado.»
+2. «Va bien con funciones y con lambdas. Con `&Persona::nombre` dice que no es una función.»
+3. «`envolver(buscar, mapa, 7) = 0` no compila, y `buscar(mapa, 7) = 0`, sí.»
+4. «Mi programa se cae al abrir un archivo que no existe, y tengo un `catch`.»
+5. «Un concepto que pregunta si se puede llamar a mi envoltorio da un error, en lugar de `false`.»
+
+<Pista>
+
+En la cuarta la capa está, y está mal puesta.
+
+</Pista>
+
+<Solucion>
+
+1. El reenvío. El vector se ha copiado al entrar, y lo que se ha ordenado es la copia.
+2. `std::invoke`. El envoltorio llama con paréntesis.
+3. `decltype(auto)`. Con `auto` sale una copia, y a un temporal de tipo `int` no se le puede asignar nada.
+4. El `noexcept` tiene que llevar su condición. A secas, promete por una función que sí lanza.
+5. `requires`. Sin él, el error aparece al escribir el cuerpo, y eso ya no es una respuesta.
+
+La lámina de antes tiene un recorrido con lo que se pierde al quitar cada una:
+
+<Lamina id="lam-siete-capas-de-invocar" recorrido="lo-que-se-pierde" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contar-llamadas" titulo="Contar las llamadas" tipo="codigo">
+
+Escribe una clase `Contado` que guarde cualquier cosa que se pueda llamar, la llame como si no estuviera en medio y sepa cuántas veces lo ha hecho. `Contado edad{&Persona::edad}` tiene que servir para `edad(ana) = 32`.
+
+<Pista>
+
+Es `invocar` escrito como un `operator()`. Lo que se llama está guardado en un miembro, y se va a usar más veces. ¿Hay que reenviarlo?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="envoltorio-de-invocacion/ejercicios" archivo="contado.cpp" resalta="11-16,31" />
+
+<Salida ejemplo="envoltorio-de-invocacion/ejercicios" paso="contado" />
+
+`f_` se pasa sin `std::forward`, porque la segunda llamada lo necesita entero. Por eso el requisito pregunta por `F&` y no por `F`, que es como se va a llamar. Los argumentos sí se reenvían, porque cada vez llegan otros.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="repetir-la-llamada" titulo="Tres veces lo mismo" tipo="codigo">
+
+`repetir` llama tres veces a la misma función con los mismos argumentos. Compila sin avisos y escribe mal dos de las tres líneas. ¿Qué pasa, y cómo se arregla?
+
+<Codigo ejemplo="envoltorio-de-invocacion/ejercicios" archivo="repetir-mal.cpp" resalta="7-10,14" />
+
+<Pista>
+
+¿Qué le queda a un `std::string` cuando ya se ha movido?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="envoltorio-de-invocacion/ejercicios" paso="repetir-mal" />
+
+El texto llega como temporal, y `std::forward` permite moverlo. La primera vuelta se lo lleva, y las otras dos encuentran lo que ha quedado. <Epi c="observacion">En libstdc++ ha quedado vacío, y la norma no promete qué hay ahí.</Epi> Reenviar dice que ese es el último uso, y dentro de un bucle no lo es. Basta con pasar los nombres tal cual:
+
+<Codigo ejemplo="envoltorio-de-invocacion/ejercicios" archivo="repetir.cpp" resalta="9" />
+
+<Salida ejemplo="envoltorio-de-invocacion/ejercicios" paso="repetir" />
+
+A cambio se copia el texto las tres veces. Se podría reenviar en la última vuelta y ahorrar una copia, con una línea más.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-mayor-segun" titulo="El mayor según lo que tú digas" tipo="codigo">
+
+Escribe `mayor_por(v, proy)`, que devuelve el elemento de un vector no vacío para el que `proy` da el valor más grande. Tiene que admitir `&Persona::edad` y una lambda que dé el largo del nombre.
+
+<Pista>
+
+Guarda un puntero al mejor que hayas visto. ¿Cómo se le pide el valor a una persona sin saber si `proy` es un miembro o una lambda?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="envoltorio-de-invocacion/algoritmos" archivo="mayor-por.cpp" resalta="11-17,22-23" />
+
+<Salida ejemplo="envoltorio-de-invocacion/algoritmos" paso="mayor-por" />
+
+Aquí tampoco se reenvía `proy`, porque se usa dos veces por elemento. Se devuelve una referencia a algo que está en el vector, y el vector lo tiene quien llama. En la biblioteca está hecho, y se escribe `std::ranges::max_element(gente, {}, &Persona::edad)`, que da un iterador.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="con-el-candado" titulo="Devolver demasiado exacto" tipo="diseno">
+
+`con_candado` cierra un candado, llama y lo abre al salir. Todo lo que toca `saldo` pasa por ella, y aun así el 0 de la línea 20 se escribe con el candado abierto. ¿Por qué? ¿Qué cambiarías?
+
+<Codigo ejemplo="envoltorio-de-invocacion/ejercicios" archivo="candado.cpp" resalta="11-14,16,19-20" />
+
+<Pista>
+
+¿Qué devuelve `con_candado(ver)`, y cuándo se ejecuta el destructor de `cerrado`?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="envoltorio-de-invocacion/ejercicios" paso="candado" />
+
+`decltype(auto)` ha devuelto la referencia con toda exactitud. Al llegar a `main`, el candado ya está abierto, y quien tiene la referencia puede leer y escribir `saldo` cuando quiera, a la vez que otro hilo. En este envoltorio hay que devolver una copia, y para eso sirve `auto`:
+
+<Codigo ejemplo="envoltorio-de-invocacion/ejercicios" archivo="candado-copia.cpp" resalta="11,19-20" />
+
+<Salida ejemplo="envoltorio-de-invocacion/ejercicios" paso="candado-copia" />
+
+La copia del resultado se hace antes de destruir las variables locales <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.7.4, párr. 5" />, o sea, con el candado todavía cerrado. Queda un agujero, porque una función puede devolver un puntero, y copiarlo no copia lo que hay al otro lado. Se podría prohibir con un `requires` que rechace los punteros, y no hay forma de cerrar todas las puertas. Conservar lo que devuelve la otra es lo correcto cuando el envoltorio no añade ninguna condición sobre el tiempo. Este la añade.
+
+</Solucion>
+
+</Ejercicio>

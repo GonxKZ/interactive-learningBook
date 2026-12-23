@@ -1,0 +1,41 @@
+{
+  "id": "sin-sistema-operativo/copia-propia",
+  "huella": "2cf9bda866547fae747d68137124584f23d4df96aadd4bc72fb296bf3b7a0c96",
+  "huellas": {
+    "manifiesto": "e7e74869d96c6888f218401c0b5afb0772b54684359dc761e79d779fe7fed323",
+    "archivos": [
+      {
+        "nombre": "memoria.c",
+        "huella": "2264fac2a2a276d4528987334e1567fd02f305c3366d6ad5f9c5cfbb3fa7d9e8"
+      },
+      {
+        "nombre": "copia.c",
+        "huella": "af1c5367a56bd79818abf24bf3e4bd0f8ce3e0e180e73e06f229556aa584811a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:08.449Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "enlazar",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c copia.c memoria.c && ld.lld -e guardar copia.o memoria.o -o copia.elf && llvm-nm copia.elf | grep ' T '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00020102 T __aeabi_memcpy4\n000200e4 T guardar\n000200f0 T memcpy\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano",
+      "orden": "llvm-nm --print-size --radix=d copia.elf | awk '$3 == \"T\" { print $4 \": \" $2 + 0 \" bytes\" }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "__aeabi_memcpy4: 16 bytes\nguardar: 12 bytes\nmemcpy: 18 bytes\n",
+      "errores": ""
+    }
+  ]
+}

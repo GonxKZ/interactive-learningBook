@@ -82,7 +82,7 @@ En el capítulo anterior elegimos una pila porque con registros había que saber
 
 `x` e `y` llevan el registro y el tipo de cada lado, y con eso se escribe la instrucción que los junta. Por lo demás es el recorrido de siempre, con los hijos antes que el padre. El tutorial de LLVM, que construye otro lenguaje pequeño llamado Kaleidoscope, está hecho igual, con una función para cada clase de nodo que devuelve el valor que ha calculado <F id="06-2026-llvm-kaleidoscope-03-codegen-ir" en="§3.2 y 3.3" />.
 
-Un procesador no tiene infinitos registros. Quien los reparte es `llc`, y es una de las partes más difíciles de un compilador (<C id="generar-codigo">Elegir instrucciones y registros</C>). Dos registros virtuales pueden caer en el mismo si no hacen falta a la vez. En el ensamblador del principio, el número, su copia y el producto han pasado los tres por `rsi`. Cuando no caben, alguno pasa un rato en la pila.
+Un procesador no tiene infinitos registros. Quien los reparte es `llc`, y es una de las partes más difíciles de un compilador (<C id="generar-codigo">Elegir instrucciones y registros</C>). Dos registros virtuales pueden caer en el mismo si no hacen falta a la vez. En el ensamblador del principio, el número y el producto han pasado los dos por `rsi`. Cuando no caben, alguno pasa un rato en la pila.
 
 ## Una variable tiene que poder cambiar
 
@@ -306,7 +306,7 @@ Esta es la función del principio, la que recibe `n`:
 
 <Salida ejemplo="bajar-a-llvm/de-l" paso="cuadrados-o2" />
 
-El presupuesto se lee una vez, antes de empezar, y dentro del bucle va en un registro, `%menos.i78`. La escritura sigue en cada vuelta. LLVM podría dejarla para el momento de salir y no lo hace, ni siquiera si se le asegura que `l_error` no va a mirar esa variable. Lo hemos probado.
+El presupuesto se lee una vez, antes de empezar, y dentro del bucle va en un registro, `%menos.i78`. La escritura sigue en cada vuelta. LLVM podría dejarla para el momento de salir y no lo hace, ni siquiera si se le asegura que `l_error` no va a mirar esa variable. Lo hemos probado. Si el presupuesto está agotado desde el principio, en ese camino no hay ninguna escritura, y LLVM no puede inventarse una en una variable que alguien de fuera podría estar mirando.
 
 Las dos comprobaciones se quedan porque hacen falta. Con una `n` enorme fallarían de verdad. En cambio, el contador ha pasado de `add` a `add nuw nsw`, y esta vez el `nsw` lo ha puesto LLVM. Ha demostrado que, si el contador es menor que `n`, sumarle uno no puede dar la vuelta. Es la misma promesa que hacía el emisor de `junta`, y aquí quien promete lo ha comprobado antes.
 
@@ -581,9 +581,9 @@ El emisor llama a funciones escritas en C. Esto es lo que escribe Clang al decla
 
 <Solucion>
 
-Atado al procesador está el acuerdo con las funciones de C. En x86-64, quien devuelve un `_Bool` tiene que poner a cero los bits de más, y se dice con `zeroext`. En RISC-V hay que extender también cada `int`, y eso es `signext`. Nuestro `preludio.ll` lleva escrita la versión de x86-64. En RISC-V funcionaría casi siempre, y fallaría el día que un número llegara sin extender. Los tamaños de las estructuras no son un problema, porque se piden con `getelementptr` y no están escritos.
+Atado al procesador está el acuerdo con las funciones de C. En x86-64, quien devuelve un `_Bool` tiene que poner a cero los otros siete bits del byte, y se dice con `zeroext`. En AArch64 eso no se promete. Si allí se usa nuestro `preludio.ll`, que lleva escrita la versión de x86-64, `llc` se fía de unos bits que la función de C puede haber dejado con cualquier cosa, y un `==` entre textos podría dar un resultado que no es ni cierto ni falso. En RISC-V hay que extender además cada `int`, y eso es `signext`. A nosotros nos falta, y hoy no se nota porque los únicos que pasamos son números escritos en el módulo, la línea, la columna y la clase de fallo, que `llc` carga ya extendidos. Los tamaños de las estructuras no son un problema, porque se piden con `getelementptr` y no están escritos.
 
-Después está fiarse del archivo. `lli` comprueba que los tipos encajen y que cada bloque acabe bien, y con eso no basta. Un módulo puede escribir en la dirección que quiera. La JVM y WebAssembly rechazan un programa que se salga de su sitio, y LLVM no lo intenta.
+Después está fiarse del archivo. `lli` comprueba que los tipos encajen y que cada bloque acabe bien, y con eso no basta. Un módulo puede escribir en la dirección que quiera. La JVM y WebAssembly comprueban los tipos de un programa al cargarlo y, si intenta un acceso fuera de su sitio, lo paran al ejecutarlo. LLVM no hace lo segundo.
 
 Alguien ya hizo la prueba. Chrome tuvo durante años un formato, PNaCl, basado en un subconjunto del IR de LLVM. Los autores de WebAssembly se plantearon reutilizarlo y lo descartaron. Cuentan que el formato no era del todo estable, que hubo que corregirle el comportamiento indefinido, que ocupaba más que una máquina de pila y que cada navegador habría tenido que llevar LLVM dentro o reescribir una parte <F id="05-2017-haas-rossberg-et-al-bringing-web-up-to-speed-webassembly" en="pág. 14" />.
 

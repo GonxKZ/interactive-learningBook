@@ -1,6 +1,6 @@
 # El guion de enlazado, dibujado
 
-Una lámina con tres archivos objeto arriba, el guion en medio y el chip debajo: la flash a la izquierda, la SRAM a la derecha y los nombres del guion entre las dos. Lo que hay que entender son las dos direcciones de `.data`.
+Una lámina con tres archivos objeto arriba, el guion en medio y el chip debajo: la flash a la izquierda y la SRAM a la derecha. Lo que hay que entender son las dos direcciones de `.data`.
 
 ## Las piezas
 
@@ -15,7 +15,7 @@ Una lámina con tres archivos objeto arriba, el guion en medio y el chip debajo:
 
 Todo se mide en renglones (`--r`, de 24 px o más), y las cuentas van en `geometria.ts`. El dibujo ocupa `--alto-de-dibujo`; si no cabe, se desplaza la lámina entera. Las tiras no se desplazan solas: recortarían el trozo que vuela.
 
-- En estrecho, el ordenador (archivos y guion) se queda pegado arriba y el procesador, pegado abajo: de uno salen las cosas y a otro llegan. Las memorias pasan por debajo, y la lámina se desliza sola hasta lo que acaba de cambiar (`dondeMirar`).
+- En estrecho, el ordenador (archivos y guion) se queda pegado arriba, porque de él salen las cosas. Al encender el chip, el guion se aparta con las memorias, y se quedan las tres tareas de `arrancar` arriba y el procesador abajo. Las memorias pasan por debajo, y la lámina se desliza sola hasta lo que acaba de cambiar (`dondeMirar`).
 - Desde 28 rem: archivos, guion y procesador a la izquierda; memorias a la derecha.
 - Dentro de una memoria, la cabecera de cada sección ocupa un renglón, y sus trozos, uno al lado de otro, otro más. La caja son 2 × 2 casillas. Secciones, trozos y variables son hermanos colocados por renglón: una sección nueva entra con opacidad, y un trozo que fuera hijo suyo no se vería volar.
 - El sitio de cada sección se calcula con el programa ya enlazado, así que nada se mueve cuando llega la siguiente.

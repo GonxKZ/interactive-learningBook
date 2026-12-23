@@ -7,6 +7,7 @@
     /* Lo que mide un renglón. Todo lo que hay en una memoria se coloca con él. */
     --r: 1.5rem;
     --letra: 0.625rem;
+    --alto-del-guion: 5rem;
     position: relative;
     font-size: var(--letra);
     line-height: 1.2;
@@ -32,8 +33,8 @@
     align-content: start;
     gap: 6px;
     max-block-size: var(--alto-de-dibujo);
-    /* Lo que tapan el ordenador, pegado arriba, y el procesador, pegado abajo. */
-    scroll-padding-block: calc(3 * var(--r) + 5.5rem + 10px) calc(2.75rem + 6px);
+    /* Lo que tapa el ordenador, pegado arriba. */
+    scroll-padding-block-start: calc(3 * var(--r) + var(--alto-del-guion) + 10px);
   }
 
   .enlazado[data-en-papel] .enlazado-lamina {
@@ -48,13 +49,14 @@
     z-index: 1;
     inset-block-start: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: 'tarea' auto 'guion' minmax(0, 1fr) / minmax(0, 1fr);
     gap: 4px;
     background: var(--papel-elevado);
   }
 
   .enlazado-archivos,
   .enlazado-arranque {
+    grid-area: tarea;
     display: grid;
     grid-auto-rows: var(--r);
     block-size: calc(3 * var(--r));
@@ -142,8 +144,9 @@
   .enlazado-guion {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
+    grid-area: guion;
     grid-template-columns: minmax(0, 1fr);
-    block-size: 5.5rem;
+    block-size: var(--alto-del-guion);
     background: var(--papel-hundido);
   }
 
@@ -164,6 +167,8 @@
   .enlazado-lineas {
     margin: 0;
     padding: 0 6px;
+    /* Es de otro papel, y las sombras de lo que se desliza se hacen con el suyo. */
+    --papel-elevado: var(--papel-hundido);
   }
 
   .enlazado-linea {
@@ -223,9 +228,9 @@
 
   /* En la esquina de la hoja del guion, encima de donde acaban las líneas largas. */
   .enlazado-cambiar {
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline-end: 0;
+    position: relative;
+    grid-area: guion;
+    place-self: end;
     min-inline-size: 3.5rem;
     min-block-size: 2.75rem;
     padding: 0 8px;
@@ -470,6 +475,13 @@
     font-weight: var(--peso-fuerte);
   }
 
+  /* La que acaba de cambiar va en claro: su número llega con el color de los datos, que es el del fondo. */
+  .enlazado-caja > [data-cambiada] {
+    box-shadow: inset 0 0 0 var(--trazo-firme) var(--acento);
+    background: var(--papel-elevado);
+    color: var(--acento);
+  }
+
   .enlazado-memoria [data-ruido] {
     background: repeating-conic-gradient(
         from 20deg,
@@ -510,9 +522,6 @@
   /* — El procesador ———————————————————————————————————————————————————————— */
 
   .enlazado-procesador {
-    position: sticky;
-    z-index: 1;
-    inset-block-end: 0;
     display: flex;
     flex-wrap: wrap;
     align-content: center;
@@ -537,20 +546,41 @@
     font-family: var(--letra-codigo);
   }
 
+  /*
+   * En estrecho, con el chip encendido ya no hay nada que enlazar: el guion se aparta al recorrer las memorias, y el
+   * procesador se queda abajo, que es a donde llega todo.
+   */
+  @container vista (width < 28rem) {
+    [data-encendido] .enlazado-lamina {
+      scroll-padding-block: calc(3 * var(--r) + 6px) calc(2.75rem + 6px);
+    }
+
+    [data-encendido] .enlazado-ordenador {
+      grid-template: 'guion' auto 'tarea' auto / minmax(0, 1fr);
+      inset-block-start: calc(-1 * var(--alto-del-guion) - 4px);
+    }
+
+    [data-encendido] .enlazado-procesador {
+      position: sticky;
+      z-index: 1;
+      inset-block-end: 0;
+    }
+  }
+
   /* — En una hoja ancha ————————————————————————————————————————————————————— */
 
   @container vista (min-width: 28rem) {
     .enlazado {
       --r: clamp(1.5rem, calc(var(--alto-de-dibujo) / (var(--renglones) + 0.5)), 2rem);
-      --letra: 0.75rem;
+      --letra: clamp(0.625rem, 2.2cqi, 0.75rem);
     }
 
     .enlazado-lamina {
       grid-template:
         'ordenador chip' minmax(0, 1fr)
-        'procesador chip' auto / minmax(0, 1fr) minmax(0, 1.05fr);
+        'procesador chip' auto / minmax(0, 1fr) minmax(0, 1.2fr);
       column-gap: 14px;
-      scroll-padding-block: 0;
+      scroll-padding-block-start: 0;
     }
 
     .enlazado-ordenador {
@@ -571,7 +601,6 @@
     }
 
     .enlazado-procesador {
-      position: relative;
       grid-area: procesador;
       block-size: 4rem;
     }

@@ -1,8 +1,8 @@
 /**
  * El mismo programa en dos núcleos, a los dos lados de un murete de vidrio.
  *
- * Detrás está lo que ve el programa: sus ocho instrucciones y dieciséis registros por cada núcleo. Delante, lo que no
- * ve. Las casillas, los puestos de la cola y las operaciones de la caché están todos, uno a uno. Cada instrucción
+ * Detrás está lo que ve el programa: sus ocho instrucciones y dieciséis registros, con lo que ha dejado en ellos cada
+ * núcleo. Delante, lo que no ve. Las casillas, los puestos de la cola y las operaciones de la caché están todos, uno a uno. Cada instrucción
  * tiene una ficha en cada núcleo, y la ficha va del montón al decodificador, a la ALU y al vidrio.
  */
 import { registro64 } from '#dominio/instrumentos/ins-decodificador/x86-nombres.ts';
@@ -36,23 +36,29 @@ const SUBE = { visible: 2.4, decodificador: 1.2, alu: 1.6, casillas: 1.4, cola: 
 
 interface Sitio {
   readonly letra: 's' | 'z';
+  readonly nombre: string;
   readonly nucleo: Nucleo;
   readonly viajes: readonly Viaje[];
   /** El centro de la columna por la que pasan las fichas. */
   readonly x: number;
-  /** Donde están los registros que ve el programa. */
-  readonly registrosX: number;
   /** Dónde están, en x, los decodificadores y las ALU. */
   readonly bocas: readonly number[];
 }
 const SITIOS: readonly [sencillo: Sitio, zen: Sitio] = [
-  { letra: 's', nucleo: SENCILLO, viajes: planificar(SENCILLO), x: -12, registrosX: -12, bocas: [0] },
+  {
+    letra: 's',
+    nombre: 'núcleo sencillo',
+    nucleo: SENCILLO,
+    viajes: planificar(SENCILLO),
+    x: -12,
+    bocas: [0],
+  },
   {
     letra: 'z',
+    nombre: 'Zen 4',
     nucleo: ZEN_4,
     viajes: planificar(ZEN_4),
     x: 2.75,
-    registrosX: 11.6,
     bocas: [-5.25, -1.75, 1.75, 5.25],
   },
 ];
@@ -60,79 +66,105 @@ const Z = { decodificador: 13.5, cola: 10.8, casillas: 7.3, alu: 3.9, monton: 17
 /** La ficha se pone detrás del letrero de su bloque. */
 const DETRAS = 0.5;
 
-/** Lo que hay del lado del programa, para un núcleo: sus registros y su cuenta de ciclos. */
-function loQueSeVe({ letra, viajes, registrosX: x }: Sitio, ciclo: number): readonly Solido[] {
-  const [ahora, antes] = [acabadas(viajes, ciclo), acabadas(viajes, ciclo - 1)];
-  const final = viajes.at(-1)?.acaba ?? 0;
+/** Lo que hay en un registro. `rsp` empieza con una dirección de la pila, que no cabe. */
+const escrito = (valor: bigint): string => (valor < 1000n ? String(valor) : 'pila');
+/** El tablero de los registros, al lado del del programa. */
+const REGISTROS = {
+  x: 7.4,
+  z: -5.365,
+  ancho: 11.2,
+  fondo: 7.97,
+  casilla: [2.55, 1.74],
+  paso: [2.7, 1.89],
+} as const;
+
+/**
+ * Los registros son de la ISA, así que hay un solo tablero. En cada casilla están los dos valores: a la izquierda el
+ * que ha dejado el núcleo sencillo, y a la derecha, el de Zen 4. Cuando los dos acaban, en todas hay dos veces lo mismo.
+ */
+function registros(ciclo: number): readonly Solido[] {
+  const [ancho, fondo] = REGISTROS.casilla;
   return [
     {
-      id: `${letra}-tablero-de-registros`,
+      id: 'tablero-de-registros',
       pieza: 'isa',
       forma: 'caja',
-      en: [x, 0, -4.43],
-      mide: [9.9, SUELO, 6.1],
+      en: [REGISTROS.x, 0, REGISTROS.z],
+      mide: [REGISTROS.ancho, SUELO, REGISTROS.fondo],
       material: 'carton',
     },
     ...Array.from({ length: 16 }, (_, cual) => cual).flatMap((cual): readonly Solido[] => {
-      const valor = TRAS[ahora]?.[cual] ?? 0n;
-      const id = `${letra}-registro-${cual}`;
       const suyo = {
         pieza: 'registros-visibles',
         aparte: [0, SUBE.visible, 0],
         turno: TURNOS.arriba,
       } as const;
-      const [suX, suZ] = [x + ((cual % 4) - 1.5) * 2.4, -6.6 + Math.floor(cual / 4) * 1.45];
+      const x = REGISTROS.x + ((cual % 4) - 1.5) * REGISTROS.paso[0];
+      const z = REGISTROS.z + (Math.floor(cual / 4) - 1.5) * REGISTROS.paso[1];
       return [
         {
-          id,
+          id: `registro-${cual}`,
           ...suyo,
           forma: 'caja',
-          en: [suX, SUELO, suZ],
-          mide: [2.25, 0.3, 1.3],
+          en: [x, SUELO, z],
+          mide: [ancho, 0.3, fondo],
           material: 'cobre',
-          luz: valor === (TRAS[antes]?.[cual] ?? 0n) ? 0 : 1,
         },
         {
-          id: `${id}-letrero`,
+          id: `registro-${cual}-nombre`,
           ...suyo,
           forma: 'caja',
-          en: [suX, SUELO + 0.3, suZ],
-          mide: [2.09, 0.06, 0.94],
+          en: [x, SUELO + 0.3, z - 0.42],
+          mide: [ancho - 0.16, 0.06, 0.7],
           material: 'papel',
-          impresos: [
-            { texto: registro64(cual), en: [-0.58, 0], cuerpo: 0.44, letra: 'codigo' },
-            {
-              // `rsp` empieza con una dirección de la pila, que no cabe.
-              texto: valor < 1000n ? String(valor) : 'pila',
-              en: [0.46, 0],
-              cuerpo: 0.46,
-              letra: 'codigo',
-            },
-          ],
+          impresos: [{ texto: registro64(cual), en: [0, 0], cuerpo: 0.52, letra: 'codigo' }],
         },
+        ...SITIOS.map(({ letra, viajes }, lado): Solido => {
+          const valor = TRAS[acabadas(viajes, ciclo)]?.[cual] ?? 0n;
+          const antes = TRAS[acabadas(viajes, ciclo - 1)]?.[cual] ?? 0n;
+          return {
+            id: `${letra}-registro-${cual}`,
+            ...suyo,
+            forma: 'caja',
+            en: [x + (lado - 0.5) * (ancho / 2 - 0.04), SUELO + 0.3, z + 0.4],
+            mide: [ancho / 2 - 0.12, 0.06, 0.78],
+            material: 'papel',
+            luz: valor === antes ? 0 : 1,
+            impresos: [
+              { texto: escrito(valor), en: [0, 0], cuerpo: valor < 1000n ? 0.52 : 0.44, letra: 'codigo' },
+            ],
+          };
+        }),
       ];
     }),
-    {
+  ];
+}
+
+/** La cuenta de ciclos de cada núcleo, encima de su columna de valores. Dice de quién es cada lado. */
+const contadores = (ciclo: number): readonly Solido[] =>
+  SITIOS.map(({ letra, nombre, viajes }, lado): Solido => {
+    const final = viajes.at(-1)?.acaba ?? 0;
+    return {
       id: `${letra}-ciclos`,
       pieza: 'ciclos',
       forma: 'caja',
-      en: [x, 0, -8.6],
-      mide: [7.6, 0.4, 1.5],
+      en: [REGISTROS.x + (lado - 0.5) * 5.7, 0, -10.6],
+      mide: [5.5, 0.4, 2],
       material: 'papel',
       luz: ciclo >= final ? 1 : 0,
       // Con los registros, que si no lo tapan.
       aparte: [0, SUBE.visible, 0],
       turno: TURNOS.arriba,
       impresos: [
+        { texto: nombre, en: [0, -0.44], cuerpo: 0.56 },
         {
           texto: ciclo >= final ? `ha terminado en ${final}` : `ciclo ${ciclo}`,
-          en: [0, 0],
-          cuerpo: 0.72,
+          en: [0, 0.4],
+          cuerpo: 0.48,
         },
       ],
-    },
-  ];
-}
+    };
+  });
 
 /** Dónde está la ficha de una instrucción en ese ciclo. Si está encima de algo, se levanta con ello. */
 function dondeVa(
@@ -174,7 +206,7 @@ const fichas = (sitio: Sitio, ciclo: number): readonly Solido[] =>
     const dentro = viaje !== undefined && ciclo >= viaje.entra && ciclo < viaje.acaba;
     return {
       id: `${sitio.letra}-ficha-${cual + 1}`,
-      pieza: 'instrucciones',
+      pieza: 'fichas',
       forma: 'caja',
       ...dondeVa(sitio, cual, ciclo),
       mide: FICHA,
@@ -380,7 +412,8 @@ function deZen4({ x, viajes, nucleo }: Sitio, ciclo: number): readonly Solido[] 
   ];
 }
 
-const PROGRAMA_X = -0.2;
+const PROGRAMA_X = -7;
+const MURETE_X = -0.2;
 /** Lo que separa el murete, escrito encima. En dos letreros: el motor recorta los textos de más de 51 letras. */
 const DEL_MURETE = [
   { id: 'murete-detras', x: -9.2, ancho: 12.4, texto: 'detrás, lo que ve un programa' },
@@ -401,16 +434,16 @@ const DEL_PROGRAMA: readonly Solido[] = [
     pieza: 'instrucciones',
     forma: 'caja',
     // En dos columnas: las cuatro primeras, a la izquierda.
-    en: [PROGRAMA_X + (cual < 4 ? -3.1 : 3.1), SUELO, -8.5 + (cual % 4) * 1.55],
+    en: [PROGRAMA_X + (cual < 4 ? -3.05 : 3.05), SUELO, -8.5 + (cual % 4) * 1.55],
     mide: [6, 0.16, 1.35],
     material: 'papel',
-    impresos: [{ texto: `${cual + 1}  ${texto}`, en: [0, 0], cuerpo: 0.52, letra: 'codigo' }],
+    impresos: [{ texto: `${cual + 1}  ${texto}`, en: [0, 0], cuerpo: 0.535, letra: 'codigo' }],
   })),
   {
     id: 'murete',
     pieza: 'pared',
     forma: 'caja',
-    en: [PROGRAMA_X, 0, -0.65],
+    en: [MURETE_X, 0, -0.65],
     mide: [33.6, 0.7, 0.9],
     material: 'vidrio',
   },
@@ -418,7 +451,7 @@ const DEL_PROGRAMA: readonly Solido[] = [
     id,
     pieza: 'pared',
     forma: 'caja',
-    en: [PROGRAMA_X + x, 0.7, -0.65],
+    en: [MURETE_X + x, 0.7, -0.65],
     mide: [ancho, 0.06, 0.8],
     material: 'papel',
     impresos: [{ texto, en: [0, 0], cuerpo: 0.62 }],
@@ -429,10 +462,11 @@ export function montaje({ ciclo }: Estado): Montaje {
   const [sencillo, zen] = SITIOS;
   return {
     metros: 0.01,
-    pose: { mira: [-0.3, 0, 5.1], distancia: 65, grados: 0, altura: 60 },
+    pose: { mira: [-0.3, 0, 4.2], distancia: 66, grados: 0, altura: 60 },
     solidos: [
       ...DEL_PROGRAMA,
-      ...SITIOS.flatMap((sitio) => loQueSeVe(sitio, ciclo)),
+      ...registros(ciclo),
+      ...contadores(ciclo),
       ...delSencillo(sencillo, ciclo),
       ...deZen4(zen, ciclo),
       ...bloques(sencillo, 'decodificador', 's-decodificador', ciclo),

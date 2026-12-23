@@ -110,6 +110,8 @@ const HUECO_DE_BYTE = 0.7;
 const TACO = { ancho: 0.86, fondo: 1.2, uno: 0.62, cero: 0.24, claro: 0.25 } as const;
 const PEANA = 0.24;
 const BANDEJA = 0.14;
+/** Lo que se lee de una fila entera desde un teléfono: su nombre, su instrucción y sus bytes. */
+const ROTULO = 1.34;
 /** Lo que se levanta un campo cuando se habla de él. */
 const SE_ALZA = 0.25;
 
@@ -128,7 +130,7 @@ export const FILAS: readonly Fila[] = [
     isa: 'x86-64',
     pieza: 'x86',
     rotulo: 'x86-64',
-    z: -7,
+    z: -8.6,
     bytes: ({ rex }) => [rex, 0x03, 0x04, 0xcf],
     porBytes: true,
   },
@@ -144,7 +146,7 @@ export const FILAS: readonly Fila[] = [
     isa: 'riscv64',
     pieza: 'riscv',
     rotulo: 'RISC-V',
-    z: 7,
+    z: 8.6,
     bytes: () => [0x14, 0x61],
     porBytes: false,
   },
@@ -264,12 +266,12 @@ function bandeja(fila: Fila, estado: Estado): readonly Solido[] {
       id: `bandeja-${fila.pieza}`,
       pieza: fila.pieza,
       forma: 'caja',
-      en: [0, 0, fila.z + 0.4],
-      mide: [ancho, BANDEJA, 5.6],
+      en: [0, 0, fila.z + 0.25],
+      mide: [ancho, BANDEJA, 7],
       material: 'carton',
       impresos: [
-        { texto: fila.rotulo, en: [-ancho / 2 + 1.9, 2.3], cuerpo: 0.6 },
-        { texto, en: [1.5, 2.3], cuerpo: 0.6, letra: 'codigo' },
+        { texto: fila.rotulo, en: [-ancho / 2 + 2.7, 2.5], cuerpo: ROTULO },
+        { texto, en: [2.4, 2.5], cuerpo: ROTULO, letra: 'codigo' },
       ],
     },
     ...bytes.map((byte, cual): Solido => {
@@ -278,8 +280,8 @@ function bandeja(fila: Fila, estado: Estado): readonly Solido[] {
         id: `${fila.pieza}-byte-${cual}`,
         pieza: fila.porBytes ? (DE_BYTE[cual] ?? fila.pieza) : fila.pieza,
         forma: 'caja',
-        en: [centro, BANDEJA, fila.z - 1.75],
-        mide: [7.8, 0.1, 1],
+        en: [centro, BANDEJA, fila.z - 1.99],
+        mide: [7.8, 0.1, 1.7],
         material: 'papel',
         // Sube con el campo que más sube: si no, los bits lo tapan.
         aparte: [0, ALTURAS[1], -0.3],
@@ -288,8 +290,8 @@ function bandeja(fila: Fila, estado: Estado): readonly Solido[] {
           {
             texto: byte.toString(16).padStart(2, '0'),
             // Hacia atrás, para que no le muerda el borde un bit levantado, ni su contorno.
-            en: [0, -0.13],
-            cuerpo: 0.68,
+            en: [0, -0.16],
+            cuerpo: ROTULO,
             tinta: 'acento',
             letra: 'codigo',
           },
@@ -302,6 +304,6 @@ function bandeja(fila: Fila, estado: Estado): readonly Solido[] {
 /** Las tres instrucciones de `s += v[i]`, una encima de otra, con sus campos separados. */
 export const montaje = (estado: Estado): Montaje => ({
   metros: 0.01,
-  pose: { mira: [0.1, 0, 0.5], distancia: 62, grados: 0, altura: 62 },
+  pose: { mira: [0.1, 0, 0.5], distancia: 68, grados: 0, altura: 62 },
   solidos: FILAS.flatMap((fila) => [...bandeja(fila, estado), ...campos(fila, estado)]),
 });

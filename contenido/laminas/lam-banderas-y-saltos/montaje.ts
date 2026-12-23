@@ -100,8 +100,10 @@ const Z = {
   programa: 10.4,
 } as const;
 const PALABRA_X = -1.5;
+/** La placa de una palabra, contada desde sus bits. Sale más por la derecha, que es donde van las dos lecturas. */
+const PLACA = { centro: 1.72, ancho: 17.7 } as const;
 /** La columna del programa y de RISC-V. */
-const DERECHA_X = 11;
+const DERECHA_X = 12.3;
 const xDelBit = (bit: number): number => PALABRA_X + (3.5 - bit);
 
 /**
@@ -144,18 +146,22 @@ function palabra(pieza: 'dil' | 'sil' | 'resultado', byte: number | null, sube: 
       id: `peana-${pieza}`,
       ...suyo,
       forma: 'caja',
-      en: [PALABRA_X, suelo, Z[pieza]],
-      mide: [16, PEANA, 1.7],
+      en: [PALABRA_X + PLACA.centro, suelo, Z[pieza]],
+      mide: [PLACA.ancho, PEANA, 1.7],
       material: pieza === 'resultado' ? 'carton' : 'cobre',
       impresos: [
         ...(pieza === 'resultado'
           ? []
-          : [{ texto: pieza, en: [-6.2, 0] as const, cuerpo: 0.7, letra: 'codigo' as const }]),
+          : [{ texto: pieza, en: [-5.9 - PLACA.centro, 0] as const, cuerpo: 0.7, letra: 'codigo' as const }]),
         ...(byte === null
           ? []
           : [
-              { texto: `con signo ${escrito(conSigno(byte))}`, en: [6.1, -0.36] as const, cuerpo: 0.42 },
-              { texto: `sin signo ${byte}`, en: [6.1, 0.36] as const, cuerpo: 0.42 },
+              {
+                texto: `con signo ${escrito(conSigno(byte))}`,
+                en: [7.29 - PLACA.centro, -0.4] as const,
+                cuerpo: 0.7,
+              },
+              { texto: `sin signo ${byte}`, en: [7.29 - PLACA.centro, 0.4] as const, cuerpo: 0.7 },
             ]),
       ],
     },
@@ -170,7 +176,7 @@ function palabra(pieza: 'dil' | 'sil' | 'resultado', byte: number | null, sube: 
         mide: [TACO.ancho, vale === 1 ? TACO.uno : TACO.cero, TACO.fondo],
         material: 'papel',
         luz: vale,
-        impresos: byte === null ? [] : [{ texto: String(vale), en: [0, 0], cuerpo: 0.62, letra: 'codigo' }],
+        impresos: byte === null ? [] : [{ texto: String(vale), en: [0, 0], cuerpo: 0.7, letra: 'codigo' }],
       };
     }),
   ];
@@ -180,7 +186,7 @@ const BANDERAS = [
   { pieza: 'of', rotulo: 'OF', x: -8 },
   { pieza: 'sf', rotulo: 'SF', x: -5 },
   { pieza: 'zf', rotulo: 'ZF', x: -1.6 },
-  { pieza: 'cf', rotulo: 'CF', x: 2.7 },
+  { pieza: 'cf', rotulo: 'CF', x: 2.58 },
 ] as const satisfies readonly { pieza: Bandera; rotulo: string; x: number }[];
 /** Si ya se ha visto que vale 1. */
 const izada = (uno: Estado, cual: Bandera): boolean => uno.hecho.includes(cual) && banderasDe(uno)[cual];
@@ -371,7 +377,7 @@ function deRiscv(uno: Estado): readonly Solido[] {
       hilo(
         `hilo-${cual}-blt`,
         suyo,
-        [PALABRA_X + 7.9, SOPORTE + PEANA, Z[cual]],
+        [PALABRA_X + PLACA.centro + PLACA.ancho / 2 - 0.1, SOPORTE + PEANA, Z[cual]],
         [DERECHA_X - 2.4, 0.9, Z_DE_RISCV - 0.8 + 1.6 * lugar],
         0,
         0.6,
@@ -420,7 +426,7 @@ const DE_DONDE: Readonly<Record<Bandera, V3>> = {
   of: [PALABRA_X - 4.8, 0.9, Z.alu + 0.9],
   sf: [xDelBit(7), PEANA, Z.resultado + 0.8],
   zf: [PALABRA_X, PEANA, Z.resultado + 0.8],
-  cf: [PALABRA_X + 4.4, 0.9, Z.alu + 0.9],
+  cf: [PALABRA_X + 4.08, 0.9, Z.alu + 0.9],
 };
 /** Lo que baja del resultado y de la ALU a cada bandera. */
 const aLasBanderas = (uno: Estado): readonly Solido[] =>
@@ -437,14 +443,14 @@ const aLasBanderas = (uno: Estado): readonly Solido[] =>
 
 export const montaje = (uno: Estado): Montaje => ({
   metros: 0.01,
-  pose: { mira: [2.9, 0, 0.3], distancia: 50.5, grados: -6, altura: 54 },
+  pose: { mira: [3.3, 0, 0.3], distancia: 52, grados: -6, altura: 54 },
   solidos: [
     {
       id: 'soporte-de-operandos',
       pieza: 'operandos',
       forma: 'caja',
-      en: [PALABRA_X, 0, (Z.dil + Z.sil) / 2],
-      mide: [16.8, SOPORTE, 4.8],
+      en: [PALABRA_X + PLACA.centro, 0, (Z.dil + Z.sil) / 2],
+      mide: [PLACA.ancho + 0.8, SOPORTE, 4.8],
       material: 'carton',
     },
     ...palabra('dil', uno.a, 3.6),

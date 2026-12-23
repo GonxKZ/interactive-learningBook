@@ -38,7 +38,15 @@ const lamina: Lamina = {
       queEs: 'Ocho instrucciones de x86-64. Las mismas entran en los dos núcleos.',
       porQue: 'Son lo único que el programa le dice al procesador.',
       sinElla: 'No habría nada que ejecutar.',
-      detalle: ['Cada una tiene una ficha con su número en cada núcleo, para seguirla mientras avanza.'],
+    },
+    {
+      id: 'fichas',
+      padre: 'instrucciones',
+      nombre: 'Las fichas',
+      categoria: 'ilustracion',
+      queEs: 'Cada instrucción tiene una en cada núcleo, con su número.',
+      porQue: 'Se la puede seguir mientras avanza, y ver cuáles van a la vez.',
+      sinElla: 'Solo se vería cuándo empieza el programa y cuándo acaba.',
     },
     {
       id: 'registros-visibles',
@@ -49,6 +57,9 @@ const lamina: Lamina = {
       queEs: 'Los registros que el programa puede nombrar, con lo que valen.',
       porQue: 'Es donde se ve el resultado. Un núcleo cumple la ISA si aquí queda lo que tiene que quedar.',
       sinElla: 'No habría manera de comprobar si los dos han hecho lo mismo.',
+      detalle: [
+        'En cada casilla hay dos valores. El de la izquierda lo ha dejado el núcleo sencillo, y el de la derecha, Zen 4.',
+      ],
       cifras: [
         { nombre: 'Hay', valor: '16', categoria: 'norma', matiz: 'para enteros', cita: intel('§7.2') },
       ],

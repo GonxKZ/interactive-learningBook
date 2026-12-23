@@ -172,8 +172,13 @@ function fichas({ ahora, antes }: Estado): readonly Solido[] {
         aparte: [0, subenLosBytes(marco, marcos), 0],
         turno: TURNOS.fichas,
         impresos: [
-          { texto: comoTexto(byte), en: [seLee ? -0.18 : 0, 0], cuerpo: 0.44, letra: 'codigo' },
-          ...(seLee ? [{ texto: String.fromCodePoint(byte), en: [0.31, 0] as const, cuerpo: 0.4 }] : []),
+          {
+            texto: comoTexto(byte),
+            en: [seLee ? -0.185 : 0, 0],
+            cuerpo: marco === null ? 0.56 : 0.5,
+            letra: 'codigo',
+          },
+          ...(seLee ? [{ texto: String.fromCodePoint(byte), en: [0.31, 0] as const, cuerpo: 0.5 }] : []),
         ],
       };
     });

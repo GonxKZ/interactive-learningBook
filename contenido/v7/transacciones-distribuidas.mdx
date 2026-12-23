@@ -1,0 +1,513 @@
+Le mandas cien euros a tu hermana, que vive en Bogotá. Tu cuenta está en un servidor de Madrid y la suya en uno de allí. En <C id="transacciones">una sola máquina</C> esto es de lo más corriente. Se resta en una cuenta, se suma en la otra y las dos cosas se confirman juntas. Aquí cada servidor confirma lo suyo, y entre los dos hay ocho mil kilómetros de cable.
+
+<Predice id="lo-minimo-que-falla" pregunta="Madrid resta los cien euros, confirma, y avisa a Bogotá para que los sume. ¿Qué es lo mínimo que tiene que ir mal para que no lleguen a ninguna cuenta?">
+  <Opcion>Que se estropee el disco de Bogotá</Opcion>
+  <Opcion>Que la red se corte justo entre los dos pasos</Opcion>
+  <Opcion correcta>Que en Bogotá digan que no</Opcion>
+  <Respuesta>
+  Que digan que no. La cuenta puede estar cerrada, o bloqueada por un juez. No se ha roto nada, y Madrid ya ha confirmado.
+  </Respuesta>
+</Predice>
+
+Se puede arreglar mandando los cien euros de vuelta, que es lo que hace una <T id="transaccion-compensatoria" adelanto="otra transacción que deshace lo que hizo una ya confirmada">transacción compensatoria</T>, y mientras llegan no están en ninguna de las dos cuentas. Si no quieres pasar por eso, hay que saber lo que va a decir Bogotá antes de confirmar en Madrid.
+
+## Preguntar antes
+
+<Desarrolla tema="transaccion-en-varios-nodos" />
+
+Cuando una transacción toca datos de varias máquinas, alguien tiene que llevar la cuenta de por dónde va. A ese se le llama coordinador, y suele ser una de las máquinas que tienen los datos, que se llaman participantes <F id="16_gui_2024_cmu_15445_23_distributedoltp" en="§2, p. 1" />. Cada participante hace su parte como si estuviera solo, con sus cerrojos o con sus versiones. Lo difícil llega al final, cuando todos tienen que hacer lo mismo.
+
+Sale caro, así que lo primero es procurar que no haga falta. Si las dos cuentas están en la misma máquina, basta con confirmar allí. Por eso, al <C id="repartir-datos">repartir los datos</C>, se pone junto lo que se cambia junto, como un cliente con sus pedidos. En 2007 Pat Helland, que había dedicado buena parte de su carrera a defender las transacciones entre máquinas, contaba que los proyectos que intentaban usarlas a lo grande se hundían por lo lentas y lo frágiles que eran <F id="16_pap_2007_helland_life_beyond_distributed_transactions_cidr" en="«Abstract», p. 1" />. Una transferencia entre dos clientes cualesquiera no se puede juntar en una máquina, porque hoy es con tu hermana y mañana con otra persona.
+
+### O todas o ninguna
+
+<Desarrolla tema="confirmacion-atomica" />
+
+Lo que se busca se llama <Define id="confirmacion-atomica">confirmación atómica</Define>. Cada participante empieza trabajando y acaba confirmado o abortado, y se le piden dos cosas. Que cuando haya acabado no cambie de idea, y que no haya uno confirmado y otro abortado <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§2, p. 5" />. Solo con eso, un programa que abortara todas las transacciones sería correcto. Hay que pedir además que, si todos quieren y la red funciona, se confirme <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§2, pp. 6-7" />.
+
+Entre trabajar y confirmar hace falta un paso más, estar preparado. Quien está preparado ha prometido que podrá confirmar si se lo piden, y ha perdido el derecho a echarse atrás. Jim Gray lo comparaba en 1981 con una boda. Quien la celebra pregunta a los dos, los dos dicen que sí, y solo entonces los declara casados. Si uno dice que no, se acabó <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«Logging and locking», p. 16" />.
+
+## Una vuelta para preguntar y otra para decirlo
+
+<Desarrolla tema="dos-fases" />
+
+La <Define id="confirmacion-en-dos-fases">confirmación en dos fases</Define> es esa boda, con discos. En la primera fase el coordinador pide a todos que se preparen, y en la segunda les dice lo que ha salido. En nuestra transferencia participan tres máquinas, porque además de las dos cuentas hay que apuntarla en el historial de movimientos, que está en Fráncfort. Coordina Madrid. Hemos supuesto que cada mensaje tarda lo que la luz por una fibra en línea recta, a 200 km por milisegundo, y que escribir en un disco lleva 1 ms:
+
+<Secuencia id="sec-dos-fases" />
+
+<Codigo ejemplo="transacciones-distribuidas/confirmar" archivo="dosfases.py" region="participante" />
+
+El sí no sale hasta que está en el disco todo lo que hará falta para confirmar, también los cerrojos, porque el participante ha prometido que podrá aunque se le vaya la luz <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.1, p. 68" />. El coordinador hace lo mismo con la decisión. La escribe, y después la cuenta:
+
+<Codigo ejemplo="transacciones-distribuidas/confirmar" archivo="dosfases.py" region="coordinador" />
+
+Un solo no acaba con todo, y si alguien tarda demasiado en contestar se toma por un no.
+
+Los mensajes son una ida con la pregunta, una vuelta con los votos y otra ida con la decisión. Si quien coordina es uno de los N participantes, se manda a sí mismo los suyos sin salir a la red, y quedan 3N − 3 <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§3.2, p. 9" />. En nuestro caso son seis. A los discos van N + 1 escrituras, una por cada voto y otra con la decisión <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="figura 4, p. 18" />.
+
+### Los que se quedan esperando
+
+<Desarrolla tema="donde-se-bloquea" />
+
+Bogotá ha dicho que sí en el milisegundo 41, y hasta el 122 no sabe nada más. Mientras tanto no puede confirmar, porque a lo mejor Fráncfort ha dicho que no. Tampoco puede abortar, porque a lo mejor Madrid ya ha confirmado. Su transacción está en duda, y los cerrojos siguen cogidos, así que nadie puede tocar la cuenta de tu hermana.
+
+Normalmente se pasa enseguida. Si Madrid se apaga, no se pasa.
+
+<Predice id="apagones-que-bloquean" pregunta="Madrid se apaga en un momento cualquiera de esos 122 ms, y no vuelve. ¿En cuántos de cada mil apagones se quedan los otros dos sin saber qué hacer?" ejemplo="transacciones-distribuidas/confirmar" paso="apagones">
+  <Opcion>En unos veinte</Opcion>
+  <Opcion>En unos trescientos</Opcion>
+  <Opcion salida="esperan a Madrid                328          0        672">En casi setecientos</Opcion>
+  <Respuesta>
+  En 672. Las preguntas salen de Madrid al principio, y llegan aunque Madrid se apague un milisegundo después. Los otros dos se preparan, le contestan que sí a una máquina apagada, y desde ahí solo pueden esperar. Se libran cuando el apagón llega después de que hayan salido los avisos, en los últimos 40 ms.
+  </Respuesta>
+</Predice>
+
+Podrían llamarse entre ellos, y es lo que se hace. Si uno sabe lo que se ha decidido se lo cuenta al otro, y si uno todavía no ha votado, pueden abortar los dos, porque sin su voto Madrid no ha podido confirmar <F id="16_gui_2023_van_steen_tanenbaum_distributed_systems_4ed_slides" en="slides.08.pdf, diapositiva 64" />:
+
+<Codigo ejemplo="transacciones-distribuidas/confirmar" archivo="dosfases.py" region="preguntar" />
+
+<Salida ejemplo="transacciones-distribuidas/confirmar" paso="apagones" />
+
+Aquí no arregla nada. Los dos han dicho que sí y ninguno sabe más. Lo que falta por saber está escrito en un disco de Madrid, o no está escrito, y hasta que alguien encienda esa máquina no hay manera de averiguarlo. Si corre prisa, tiene que ir una persona a mirar y decidirlo a mano <F id="16_lib_2013_takada_distributed_systems_for_fun_and_profit" en="«Two phase commit (2PC)»" />.
+
+<Instrumento id="ins-coordinador-que-cae" />
+
+### Arañar milisegundos
+
+<Desarrolla tema="optimizaciones-de-dos-fases" />
+
+Hay dos maneras de que se note menos <F id="16_gui_2024_cmu_15445_23_distributedoltp" en="§4, p. 4" />. Una es pedir el voto antes. Si el coordinador sabe que una consulta es la última que le va a mandar a un nodo, le pide en el mismo mensaje que se prepare, y se ahorra la primera vuelta. A cambio, ese nodo queda preparado antes, y pasa más rato con los cerrojos cogidos y sin poder echarse atrás.
+
+La otra es contestar al cliente cuando han votado todos, sin esperar a que los participantes digan que se han enterado. Tú verías la transferencia hecha en el milisegundo 82 y no en el 163, que es cuando volvería el recibo de Bogotá. El riesgo depende de un detalle. Si Madrid contesta antes de tener la decisión en el disco y se le va la luz, te habrá dicho que sí a algo que al encenderse no recuerda. Con la decisión guardada ya no se puede perder. Lo que puede pasar es que tu hermana mire enseguida y tenga que esperar a que se suelte el cerrojo de su cuenta.
+
+## Que decida otro
+
+<Desarrolla tema="tres-fases-y-otros-arreglos" />
+
+Si el problema es que falta quien coordina, lo primero que se ocurre es nombrar a otro. El nuevo no sabe más que los demás, así que hay que darle algo a lo que agarrarse. La confirmación en tres fases, de 1983 <F id="16_gui_2024_cmu_15445_23_distributedoltp" en="§4, p. 3" />, mete un paso en medio. Después de los votos el coordinador avisa a todos de que ha salido que sí, espera a que lo hayan oído, y solo entonces manda confirmar. Con eso los que quedan pueden razonar. Si alguno está avisado, la transacción iba a salir, y la confirman. Si no lo está ninguno, nadie ha podido confirmar, y la abortan:
+
+<Codigo ejemplo="transacciones-distribuidas/confirmar" archivo="tresfases.py" region="tres" />
+
+<Salida ejemplo="transacciones-distribuidas/confirmar" paso="tres" />
+
+Con apagones funciona, y ya no se queda esperando nadie. En los cortes de red, uno de los tres se queda incomunicado en un momento al azar, y en uno de cada cuatro acaba cada lado con una cosa distinta. Si Madrid y Fráncfort estaban avisados y Bogotá todavía no, los dos de aquí confirman, Bogotá aborta, y los cien euros vuelven a perderse.
+
+La regla da por hecho que quien no contesta está apagado, y desde fuera <C id="limites-de-lo-distribuido">eso no se distingue</C> de un cable cortado o de una máquina lenta. Funcionaría en una red en la que los mensajes llegaran siempre antes de un plazo conocido. Como las de verdad no son así, hay apuntes de universidad que la nombran en una frase y dicen que no la van a explicar <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.1, p. 67" />. Y tarda el doble, porque Madrid no lo sabe hasta el milisegundo 163.
+
+En 2004 Jim Gray y Leslie Lamport repasaron los protocolos que se habían propuesto para no quedarse bloqueados. Casi todos nombraban a otro coordinador, y ellos no conocían ninguno que estuviera completo y demostrado. El libro clásico sobre el tema no decía qué tiene que hacer un participante si le llegan órdenes de dos máquinas y las dos dicen que coordinan. Conseguir que eso no ocurra, añaden, es tan difícil como el problema del que se había partido <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§3.3, p. 10" />.
+
+## El voto, a la vista de varios
+
+<Desarrolla tema="paxos-commit" />
+
+Ponerse de acuerdo aunque falten unos cuantos es lo que hace <C id="paxos">Paxos</C>. Se podría usar para elegir la decisión, y que no estuviera solo en el disco de Madrid. Pero antes de proponerla Madrid tendría que haber recibido los votos, y eso añade un viaje <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§4.2, p. 13" />.
+
+Gray y Lamport se lo ahorran. En <Define id="paxos-commit">Paxos Commit</Define> lo que se elige es el voto de cada uno. Hay 2F + 1 máquinas haciendo de aceptadores, para aguantar F averías, y una elección por cada participante, todas con los mismos aceptadores. El participante no le dice su voto a quien coordina. Se lo manda a los aceptadores, que lo escriben. La transferencia está confirmada cuando en todas las elecciones ha salido que sí <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§4.2, pp. 13-14" />:
+
+<Codigo ejemplo="transacciones-distribuidas/confirmar" archivo="paxos_commit.py" region="participante" />
+
+<Codigo ejemplo="transacciones-distribuidas/confirmar" archivo="paxos_commit.py" region="aceptador" />
+
+A quien coordina solo le queda contar. Si se apaga, otra máquina pregunta a una mayoría de aceptadores qué votos tienen, los respeta, y termina el trabajo. Si de alguien no hay ningún voto, propone un no en su nombre, porque puede estar apagado y no hay por qué esperarlo <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§4.2, p. 14" />:
+
+<Codigo ejemplo="transacciones-distribuidas/confirmar" archivo="paxos_commit.py" region="lider" />
+
+A lo mejor ese alguien estaba vivo y su sí venía de camino. Llega tarde, los aceptadores ya han prometido no hacer caso de los números anteriores, y la transacción se aborta en todas partes. Es una pena, y no es un error.
+
+<Predice id="lo-que-anade-paxos" pregunta="Los tres aceptadores están en las mismas tres ciudades. Madrid sabía el resultado en 82 ms. ¿Y ahora?" ejemplo="transacciones-distribuidas/confirmar" paso="sin">
+  <Opcion salida="Paxos Commit              95 ms     135 ms     102 ms">En 95</Opcion>
+  <Opcion>En 130</Opcion>
+  <Opcion>En 170</Opcion>
+  <Respuesta>
+  En 95. Con tres aceptadores basta con dos, y Madrid tiene uno en casa y otro en Fráncfort, a 7 ms. El voto de Bogotá sale hacia los dos a la vez, y el que va a Fráncfort llega a Madrid un poco más tarde, porque da un rodeo.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="transacciones-distribuidas/confirmar" paso="paxos" />
+
+Madrid se ha vuelto a apagar mil veces al azar, ahora con Paxos Commit, y no se queda esperando nadie. Los siete que se abortan son los del primer milisegundo, en el que Madrid todavía no había guardado su propio voto. En casi un tercio de los apagones Madrid ya había mandado los avisos. En los demás termina Fráncfort.
+
+### Lo que cuesta
+
+<Desarrolla tema="coste-de-paxos-commit" />
+
+Más mensajes. Cada voto va a F + 1 aceptadores en lugar de ir a un coordinador, y los aceptadores tienen que contestar:
+
+<Ecuacion id="ec-mensajes-de-paxos-commit" />
+
+<Salida ejemplo="transacciones-distribuidas/confirmar" paso="cuenta" />
+
+El programa cuenta los mensajes que se mandan de verdad en cada caso, y comprueba que son los de la fórmula. La variante rápida es la que se salta al líder. Los aceptadores mandan los votos a todos los participantes, cada uno saca su cuenta y se ahorra un viaje, a cambio de tres mensajes más con cinco participantes.
+
+En los discos se nota poco. Hay F escrituras más, y se hacen a la vez que otra que ya había que hacer, así que se espera lo mismo <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§4.3, p. 17" />. Los autores escribían pensando en máquinas de una misma red local, donde un mensaje cuesta mucho menos que un disco, y les parecía un buen trato <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§7, p. 21" />.
+
+La última línea de la salida es el caso en que no se quiere aguantar ninguna avería. Queda un solo aceptador, que es a la vez quien coordina, y salen los doce mensajes de la confirmación en dos fases. Son los mismos, uno por uno <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§5, pp. 18-19" />.
+
+Hay algo que no cambia. Si quien se apaga es un participante que aún no había votado, la transferencia se aborta. Para elegir a un líder vale con la mayoría, y para confirmar una transacción hace falta el sí de todos.
+
+## Una cuenta en varios sitios
+
+<Desarrolla tema="primario-o-varios-primarios" />
+
+Con la decisión a salvo queda otra avería. Si se apaga la máquina de Bogotá, la cuenta de tu hermana no se puede ni consultar. Hay que tener varias copias de cada cuenta, y eso trae sus propias preguntas <F id="16_gui_2024_cmu_15445_23_distributedoltp" en="§3, pp. 1-3" />.
+
+La primera es por dónde entran los cambios. Con un primario, los de cada dato entran por una sola copia, que se los pasa a las demás, y si se apaga se elige otra. Con varios primarios se puede escribir en cualquiera, y entonces las copias tienen que ponerse de acuerdo antes de confirmar, con un protocolo como los de antes.
+
+La segunda es cuándo se contesta. Si el primario espera a que las otras copias lo tengan escrito, se puede quemar sin que se pierda nada. Si no espera, contesta antes, puede perder lo último que ha confirmado, y quien lea de otra copia puede ver un saldo atrasado.
+
+La tercera es qué se manda. Casi todas las bases de datos ejecutan la transacción en un sitio y mandan lo que ha cambiado, que es la replicación pasiva. En la activa la ejecuta cada copia por su cuenta, y para que acaben iguales hay que ordenar todas las transacciones de la misma manera en todas partes.
+
+Y falta decidir cuándo parar. Algunas llevan un número, K, con las copias de cada dato que tiene que haber encendidas. Si quedan menos se para todo, porque les parece peor seguir escribiendo en la última copia que queda.
+
+Spanner, CockroachDB y FoundationDB responden a estas preguntas de tres maneras distintas.
+
+## Google reparte sus anuncios
+
+<Desarrolla tema="por-que-hizo-falta-spanner" />
+
+La base de datos de los anuncios de Google era MySQL. Se había repartido a mano entre muchas máquinas, con cada cliente entero en una, y los programas tenían que saber en cuál. Ocupaba decenas de terabytes, y los clientes crecían. Repartirla otra vez, la última que lo hicieron, llevó más de dos años y el trabajo de decenas de equipos. Para no repetirlo empezaron a guardar cosas fuera, en Bigtable, y con eso perdieron las transacciones entre lo que estaba dentro y lo que estaba fuera <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§5.4, p. 11" />.
+
+Querían una base de datos que se repartiera sola, que tuviera copias en varios centros y cambiara de una a otra sin que nadie hiciera nada, y que permitiera transacciones sobre cualquier dato. Ese equipo, que se llamaba F1, fue el primer cliente de <Hito id="ms-2017-spanner-aurora-cockroach-fdb-sre">Spanner</Hito>. Puso cinco copias, dos en la costa oeste de Estados Unidos y tres en la este <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§5.4, p. 11" />.
+
+En el artículo, de 2012, los autores saben lo que se dice de la confirmación en dos fases, que es lenta y se bloquea. Prefieren que quien programa tenga transacciones y arregle las que vayan lentas a que tenga que inventarse algo cada vez por no tenerlas <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§2.3, p. 4" />.
+
+### Un grupo de Paxos por cada trozo
+
+<Desarrolla tema="spanner-por-dentro" />
+
+Spanner se divide en zonas, que son los sitios en los que puede haber copias. En un centro de datos hay una o varias. Cada zona tiene entre cien y varios miles de servidores, y cada servidor lleva entre cien y mil trozos de datos, que llaman tabletas <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§2 y §2.1, p. 2" />.
+
+De cada tableta hay copias en varias zonas, y las copias forman un grupo de Paxos. El líder del grupo recibe las escrituras y lleva la tabla de cerrojos. Lo es durante diez segundos y va renovando el plazo, que es un <T id="arrendamiento">arrendamiento</T> <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§2.1, p. 3" />.
+
+Lo que se mueve de un grupo a otro es el directorio, un conjunto de claves seguidas que empiezan igual. Si las claves de tus cosas empiezan por tu número de cliente, todas están juntas y viajan juntas. Un directorio de 50 MB se cambia de sitio en unos segundos sin parar nada. También es lo más pequeño a lo que se le puede decir dónde vivir, así que los datos de un cliente pueden tener tres copias en Europa y los de otro cinco en Norteamérica <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§2.2, pp. 3-4" />. En F1 casi todos los clientes caben en un solo trozo, y lo que se hace con ellos toca un solo servidor <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§5.4 y tabla 5, p. 11" />.
+
+### Dos fases que no se bloquean
+
+<Desarrolla tema="dos-fases-sobre-paxos" />
+
+Una transacción que toca un solo grupo se queda en casa. El líder tiene los cerrojos, escribe con Paxos, y ha terminado. Si toca varios, los líderes hacen entre ellos una confirmación en dos fases, y uno coordina.
+
+Lo que cambia es dónde se escribe. El «preparado» de Bogotá y la decisión de Madrid, que antes iban a un disco, van ahora al registro de su grupo, que está en varios centros de datos. Si se quema la máquina que coordinaba, su grupo elige otro líder, y el nuevo lee en el registro hasta dónde se había llegado <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§2.1, p. 3, y §4.2.1, p. 8" />. La confirmación en dos fases tiene mala fama porque se bloquea con los cerrojos cogidos si falla quien coordina, y con el coordinador copiado deja de pasar <F id="16_gui_2026_mit_65840_spanner_lecture_notes" en="«Some points about the design so far»" />. Tendría que caer la mayoría de su grupo.
+
+Los autores conocían Paxos Commit y no lo usaron, porque manda más mensajes y sus grupos están muy lejos unos de otros <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§6, p. 12" />. Dentro de tres zonas cercanas midieron 17 ms de media con un participante, 43 con cincuenta y 151 con doscientos <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="tabla 4, p. 10" />.
+
+### Un reloj que dice cuánto se equivoca
+
+<Desarrolla tema="truetime" />
+
+Spanner guarda las versiones anteriores de cada dato, y con cada una la hora a la que se confirmó. Con eso se puede leer la base de datos entera tal como estaba a las doce, sin coger ningún cerrojo. Para que lo leído tenga sentido, las horas tienen que ir en el mismo orden que las cosas. Si tu transferencia termina y tu hermana saca después el dinero, su retirada tiene que llevar una hora mayor, aunque la haya puesto otra máquina en otro continente.
+
+<Predice id="la-hora-de-cada-una" pregunta="En los centros de datos de Google un reloj se equivoca normalmente en menos de 7 ms. Una máquina confirma una transacción, medio milisegundo después otra confirma la siguiente, y cada una apunta la hora de su reloj. ¿Cuántas veces lleva la segunda una hora menor?" ejemplo="transacciones-distribuidas/relojes" paso="espera">
+  <Opcion>Una de cada mil</Opcion>
+  <Opcion>Una de cada veinte</Opcion>
+  <Opcion salida="su hora                           42.7 %">Más de cuatro de cada diez</Opcion>
+  <Respuesta>
+  El 43 % de las veces. Medio milisegundo es muy poco al lado de lo que se equivocan los relojes, así que sale casi a cara o cruz.
+  </Respuesta>
+</Predice>
+
+El reloj de Google se llama <Define id="truetime">TrueTime</Define>, y cuando le preguntas la hora contesta con dos, la más temprana y la más tardía que puede ser. La de verdad está entre las dos. En cada centro de datos hay máquinas con un receptor GPS y otras con un reloj atómico, porque fallan por motivos distintos. A las antenas les afectan las interferencias, y un reloj atómico se va desviando sin que nadie lo toque. Los demás ordenadores les preguntan a varias cada 30 segundos, y entre pregunta y pregunta suponen que su reloj de cuarzo se desvía 200 microsegundos por segundo. Así el margen de error va subiendo de 1 a 7 ms, baja de golpe y vuelve a empezar <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§3, pp. 5-6" />:
+
+<Codigo ejemplo="transacciones-distribuidas/relojes" archivo="espera.py" region="truetime" />
+
+Todo depende de que ningún reloj se desvíe más de lo que se ha supuesto. En sus máquinas han visto que un procesador estropeado es seis veces más corriente que un reloj estropeado, y les basta <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§5.3, p. 10" />.
+
+### Esperar a que sea verdad
+
+<Desarrolla tema="espera-de-confirmacion" />
+
+Con el intervalo se pueden poner dos reglas. La marca de una transacción es la hora más tardía que puede ser. Y no se contesta ni se enseña nada hasta que el reloj asegure que esa hora ya ha pasado <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§4.1.2, p. 7" />:
+
+<Codigo ejemplo="transacciones-distribuidas/relojes" archivo="espera.py" region="reglas" />
+
+<Salida ejemplo="transacciones-distribuidas/relojes" paso="espera" />
+
+La primera regla sola no mejora nada. Lo que lo arregla es la segunda, la <Define id="espera-de-confirmacion">espera de confirmación</Define>. Quien se entera de que tu transferencia está hecha se entera cuando su marca ya es una hora pasada, así que cualquier cosa que haga después llevará una mayor.
+
+<Lamina id="lam-espera-de-commit" />
+
+A lo que se consigue le llaman <Define id="consistencia-externa">consistencia externa</Define>. Si una transacción ha terminado antes de que empezara otra, va delante, aunque no compartan ningún dato y aunque lo que las une sea una llamada de teléfono que Spanner no ha visto.
+
+La espera es por lo menos el doble del margen, y en nuestra simulación son 8 ms de media. En Spanner medida sola eran unos 5 <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§5.1, p. 9" />, y casi no se nota, porque mientras tanto Paxos está escribiendo en las otras copias, que suele tardar más <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§4.2.1, p. 8" />. Si un día los relojes se ponen peor, las transacciones van más lentas y siguen saliendo bien.
+
+### Leer sin pedir permiso
+
+<Desarrolla tema="lecturas-sin-cerrojos" />
+
+En un día F1 hizo 21 500 millones de lecturas y 63 millones de confirmaciones <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="tabla 6, p. 12" />. Donde se gana es en las lecturas.
+
+Una transacción que solo lee lo dice al empezar. Recibe una hora, la más tardía de su reloj, y lee las versiones que había entonces. No coge cerrojos, así que no estorba a quien escribe, y puede preguntar a la copia más cercana si está al día hasta esa hora. La copia lo sabe por dos cosas <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="§4.1.3 y §4.1.4, p. 7" />. Como las escrituras le llegan por orden de marca, con la última que ha aplicado sabe que no falta ninguna anterior. Y si tiene alguna transacción preparada y sin decidir, no puede dar por bueno lo que venga después de ella, porque todavía podría confirmarse con una marca de entonces. En los dos casos, si le piden una hora a la que no llega, espera.
+
+Midiendo con todo cerca, una lectura de estas tardaba 1,4 ms, y una escritura, 14 <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="tabla 3, p. 9" />. También se puede pedir una hora pasada. Un auditor que quiera sumar todas las cuentas del banco pide las de las doce y las lee durante toda la tarde, mientras se siguen haciendo transferencias.
+
+## Sin relojes atómicos
+
+<Desarrolla tema="cockroachdb-por-capas" />
+
+Casi nadie puede poner antenas en su centro de datos, y muchos ni siquiera tienen uno. CockroachDB se hizo para dar transacciones en SQL entre continentes con máquinas alquiladas y la hora que da NTP <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§1, p. 2" />.
+
+Está hecho por capas, y cada una le esconde algo a la de encima <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§2.1, pp. 2-3" />. La de SQL convierte cada consulta en lecturas y escrituras de claves, y se cree que hay un solo almacén. Debajo está la de las transacciones, que se encarga de que varias claves cambien a la vez. La siguiente parte las claves en rangos de unos 64 MiB, que se dividen cuando crecen y se juntan cuando se quedan pequeños, y sabe dónde está cada uno. Luego viene la de las copias, tres de cada rango si no se pide otra cosa, que se ponen de acuerdo con <C id="raft">Raft</C>. Y al fondo, en cada máquina, un <C id="arboles-lsm">almacén de claves en el disco</C>, que en 2020 era RocksDB.
+
+### Quién contesta, y dónde vive
+
+<Desarrolla tema="arrendatarios-y-replicas" />
+
+De las tres copias de un rango hay una con un arrendamiento, que suele ser la del líder de Raft. Es la única que puede contestar a las lecturas con lo último, y por ella pasan todas las escrituras, así que para leer no hace falta preguntar a las otras dos. Cada nodo da señales de vida cada cuatro segundos y medio. Si deja de darlas, otra copia se queda con el arrendamiento, y para que no se lo queden dos a la vez lo pide por el propio registro de Raft <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§2.2.1, p. 3" />.
+
+Cuando un nodo tarda mucho en volver se le da por perdido, y sus rangos se copian en otro sitio a partir de las que quedan <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§2.2.2, p. 3" />. Cambiar una copia de sitio tiene su dificultad. Con tres regiones y una copia en cada una, si se quita la vieja antes de poner la nueva quedan dos, y si se pone antes la nueva hay cuatro, dos de ellas en la misma región. En los dos casos basta con que se caiga una región en ese momento para que el rango se pare. Por eso acabaron haciendo el cambio de una vez, con el <T id="consenso-conjunto">consenso conjunto</T> de Raft <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§7.1.2, pp. 12-13" />.
+
+Dónde se ponen las copias lo decide quien crea la tabla <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§2.3, p. 4" />. Con las tres de las cuentas españolas en España, leer y escribir es rápido, los datos no salen del país, y si se cae la región entera esas cuentas no están. Con el arrendamiento en España y las otras dos copias fuera, se sigue leyendo deprisa y se aguanta la caída, pero cada escritura cruza la frontera.
+
+### Darla por hecha antes de saberlo
+
+<Desarrolla tema="confirmacion-en-paralelo" />
+
+Cada escritura de una transacción se guarda como provisional, y apunta a un registro que hay en otra clave y que dice cómo va la transacción. Quien encuentra un valor provisional sigue la flecha y mira. Si pone que está confirmada, el valor vale. Si pone que se ha abortado, como si no estuviera. Con cambiar esa única palabra cambian de golpe todas las escrituras, estén donde estén <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§3.2, p. 6" />.
+
+Para no perder tiempo, la transacción no espera a que una escritura esté en las tres copias para seguir con la siguiente. Las va mandando, y apunta cuáles están de camino. Solo se para si necesita una clave que acaba de escribir <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§3.1.1, p. 4" />.
+
+Al confirmar habría que esperar a que terminen todas, y después escribir la palabra «confirmada», que es otro viaje a las copias. En lugar de eso el registro se escribe a la vez que las últimas, con un estado provisional que dice que la transacción está confirmada si han llegado todas estas escrituras, y la lista. Cuando han llegado, el coordinador contesta al cliente y ya cambiará la palabra después. En una prueba con tres regiones, la mediana de lo que tarda una transacción bajaba hasta un 47 % <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§3.1.1 y figura 2, p. 5" />.
+
+¿Y si el coordinador se apaga en ese momento? Quien se tropiece con uno de los valores provisionales mira el registro, comprueba si está en su sitio cada escritura de la lista, y si alguna falta impide que llegue y aborta la transacción. La idea es la de Paxos Commit. El resultado se puede deducir de lo que hay en las copias, sin preguntarle a quien coordinaba. Como es fácil equivocarse con algo así, lo comprobaron con una especificación en TLA+ <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§3.1.1, p. 5, y §3.2, p. 6" />.
+
+### La hora, y detrás un contador
+
+<Desarrolla tema="relojes-hibridos" />
+
+Las versiones también llevan una marca, y sale de un <Define id="reloj-hibrido-logico">reloj híbrido</Define>. Delante va la hora de la máquina, y detrás, un contador como el de un <T id="reloj-de-lamport">reloj de Lamport</T>. La marca viaja en todos los mensajes, y quien recibe una mayor que la suya se la queda <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§4.1, p. 7" />:
+
+<Codigo ejemplo="transacciones-distribuidas/relojes" archivo="hibrido.py" region="hibrido" />
+
+<Salida ejemplo="transacciones-distribuidas/relojes" paso="hibrido" />
+
+El reloj de Ana va 40 ms adelantado y el de Caro 30 atrasado. Con la hora sola, el recado que recibe Caro llevaría un 990 y parecería anterior a que Ana lo escribiera. Con la marca híbrida va detrás, y en cuanto el reloj de Caro pasa de 1040 vuelve a mandar la hora.
+
+Eso ordena lo que se ha dicho con mensajes. Para lo demás solo está la hora, y se fía de que dos relojes no se separen más de un máximo que se pone en la configuración, 500 ms si no se toca. Cuando una transacción se encuentra un valor con una marca mayor que la suya, pero dentro de ese margen, no puede saber si se escribió después o si aquel reloj iba adelantado. A ese tramo se le llama <Define id="intervalo-de-incertidumbre">intervalo de incertidumbre</Define>, y lo que cae en él se trata como si fuera de antes. La transacción sube su marca por encima de ese valor <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§4.2, p. 8" />. Luego comprueba que nada de lo que ya había leído ha cambiado hasta la marca nueva, y si algo ha cambiado, empieza otra vez <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§3.4, p. 6" />:
+
+<Salida ejemplo="transacciones-distribuidas/relojes" paso="incertidumbre" />
+
+Son veinte mil transacciones que leen cinco datos en 200 ms, y cada dato cambia dos veces por segundo. Los relojes de los doce nodos se separan de la hora buena 10 ms como mucho, de manera que entre dos puede haber hasta 20. Con un máximo de 5 alguna lee un dato atrasado, y le puede pasar a quien acaba de ver por otro lado que había uno nuevo. Con 20 ya no le pasa a ninguna. Con 500 más de la mitad encuentra algo dudoso, y una de cada nueve tiene que empezar otra vez.
+
+Spanner hace esperar a quien escribe, y CockroachDB hace repetir a quien lee. Las dos cosas crecen con lo que se equivocan los relojes. Un nodo que ve que el suyo se aparta demasiado de los de la mayoría se apaga solo <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§4.3, p. 8" />.
+
+<Instrumento id="ins-reinicios-por-incertidumbre" />
+
+### Lo que no promete
+
+<Desarrolla tema="lo-que-promete-cockroachdb" />
+
+<Predice id="la-suma-que-no-hubo" pregunta="En la cuenta de Madrid hay 0 euros y en la de Bogotá 100. Ingresas 100 en la tuya, llamas a tu hermana por teléfono, y ella saca los 100 de la suya. Alguien suma las dos en ese rato. Las marcas son de dos relojes híbridos separados 140 ms, menos del máximo. ¿Qué le puede salir?" ejemplo="transacciones-distribuidas/relojes" paso="auditor">
+  <Opcion>100 o 200, según en qué momento sume</Opcion>
+  <Opcion salida="según la hora a la que se lea, la suma da 0 100">0 o 100, según con qué hora lea</Opcion>
+  <Opcion>Siempre 100</Opcion>
+  <Respuesta>
+  0 o 100. El reloj de Bogotá va atrasado, y la retirada lleva una marca menor que el ingreso. Quien lea con una hora entre las dos ve que falta el dinero de Bogotá y no ve el de Madrid. Una suma de 0 no la ha habido en ningún momento.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="transacciones-distribuidas/relojes" paso="auditor" />
+
+CockroachDB promete dos cosas. Que el resultado será el de alguna manera de ejecutar las transacciones de una en una, que es lo que quiere decir <T id="planificacion-serializable">serializable</T>. Y que en cada clave por separado se verá siempre lo último, mientras los relojes no se separen más del máximo <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§4.2, p. 7" />. La suma de 0 cumple las dos. Es la que habría si tu hermana hubiera sacado el dinero antes de que tú ingresaras el tuyo, y ese orden vale, aunque nadie lo haya vivido así.
+
+Lo que falta es que el orden sea el de los hechos cuando las dos transacciones no comparten ninguna clave. Las unía una llamada de teléfono, y el teléfono no lleva marcas. A eso se le llama serializabilidad estricta, y es la consistencia externa de Spanner. Con su espera, en la segunda parte de la salida, con relojes igual de malos y un margen acorde, solo salen sumas que han existido. Los autores de CockroachDB creen que en la práctica da igual, salvo que haya una vía muy rápida por fuera de la base de datos <F id="16_pap_2020_taft_cockroachdb_geo_distributed_sql_sigmod" en="§4.2, p. 7" />.
+
+## Un proceso para cada cosa
+
+<Desarrolla tema="foundationdb-desagregada" />
+
+FoundationDB, que usan Apple y Snowflake, no compara relojes. Las marcas las reparte un solo proceso, que se llama secuenciador, y son números que solo suben <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§2.4.1, p. 4" />.
+
+Todo lo demás también está separado, y por eso se dice que tiene una <Define id="arquitectura-desagregada">arquitectura desagregada</Define>. Unos procesos atienden a los clientes y llevan cada confirmación de principio a fin, los proxies. Otros, los resolutores, buscan conflictos. Otros guardan el registro, y otros los datos. Las lecturas van directamente a los que guardan los datos. Si se lee mucho se ponen más de esos, y si se escribe mucho, más de los otros <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§2.3.2 y §2.3.3, pp. 3-4" />. Lo que no tiene es SQL. Es un almacén de claves con transacciones, y lo demás lo ponen otros programas por encima.
+
+Con las averías hace algo poco corriente. Un grupo de Paxos o de Raft necesita 2F + 1 copias para aguantar F averías, porque sigue adelante con las que contesten. FoundationDB tiene F + 1 y espera a todas. Cuando falla una no puede seguir, y lo que hace es quitarla de en medio y volver a montar el sistema con las que hay. Solo la lista de quién es quién está guardada con Paxos, entre unos pocos procesos <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§1, p. 2, y §2.5, p. 6" />.
+
+### Confirmar sin cerrojos
+
+<Desarrolla tema="confirmar-en-foundationdb" />
+
+La transacción pide al empezar una versión, que es el número de la última confirmada, y lee los datos como estaban entonces. Sus escrituras se quedan en el cliente. Al confirmar manda la lista de lo que ha leído y lo que quiere escribir, el secuenciador le da otro número, y los resolutores comprueban que nada de lo que leyó haya cambiado entre un número y otro. Es <T id="control-optimista">control optimista</T>, y cabe en unas líneas:
+
+<Codigo ejemplo="transacciones-distribuidas/foundationdb" archivo="resolutor.py" region="resolutor" />
+
+Si todos los resolutores están de acuerdo, los cambios van al registro, y cuando están escritos en todos los discos que tocan se contesta al cliente <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§2.4.1, p. 4" />. Los servidores de datos los recogen del registro cuando pueden.
+
+Las claves se reparten entre los resolutores, y cada uno decide sin saber lo que han dicho los otros:
+
+<Codigo ejemplo="transacciones-distribuidas/foundationdb" archivo="resolutor.py" region="confirma" />
+
+<Salida ejemplo="transacciones-distribuidas/foundationdb" paso="resolutor" />
+
+Son transferencias entre cuentas al azar, y desde que una lee hasta que se confirma el secuenciador ha dado hasta cien números a otras. Con cien cuentas se rechaza más de la mitad, y con cien mil, dos de cada mil. En la última columna están las que se rechazan sin motivo. Uno de los dos dijo que sí y apuntó el cambio, el otro dijo que no, y la transacción se abortó. El primero no se ha enterado, y rechazará a la siguiente por un cambio que no llegó a hacerse. En la práctica no les ha dado problemas <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§2.4.2, p. 5" />. Durante un mes, en uno de los grupos de Apple, se rechazaron 73 de cada diez mil transacciones <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§5.1, p. 10" />.
+
+Los resolutores solo recuerdan los cambios de los últimos cinco segundos, así que una transacción no puede durar más <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§6.4, p. 11" />.
+
+Si falla cualquiera de los que intervienen en una confirmación, se cierran todos y se levanta un equipo nuevo, con otro secuenciador. Hay que averiguar hasta dónde llegaba el registro, y poco más. En <C id="registro-y-recuperacion">otras bases de datos</C> al arrancar hay que repetir el registro desde el último punto de control. Aquí los servidores de datos lo van aplicando siempre, falle algo o no, y no queda nada especial que hacer <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§2.4.4, pp. 5-6" />. De 289 veces que pasó en producción, en la mitad tardó menos de 3,1 segundos y en nueve de cada diez menos de 5,3. Mientras, se podía seguir leyendo <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§5.3, p. 11" />.
+
+### La misma mala suerte dos veces
+
+<Desarrolla tema="simulacion-de-foundationdb" />
+
+Todos estos protocolos fallan solo cuando algo se apaga en un momento muy concreto. Aquí hay uno de dos fases con un error. Con prisa, el participante contesta que sí nada más empezar a guardar su voto, un milisegundo antes de que esté en el disco:
+
+<Codigo ejemplo="transacciones-distribuidas/foundationdb" archivo="simula.py" region="participante" />
+
+<Predice id="pruebas-hasta-el-fallo" pregunta="Lo probamos muchas veces con tres participantes, mensajes que tardan entre 1 y 20 ms, y una posibilidad entre diez de que cada uno se reinicie en algún momento. ¿Cuántas pruebas pasan bien antes de ver el primer fallo?" ejemplo="transacciones-distribuidas/foundationdb" paso="simula">
+  <Opcion>Unas veinte</Opcion>
+  <Opcion>Unas doscientas</Opcion>
+  <Opcion salida="vota y luego guarda                38             1522">Más de mil</Opcion>
+  <Respuesta>
+  1522. Tiene que reiniciarse uno justo en ese milisegundo, y además los otros dos tienen que haber dicho que sí. En una batería de cien pruebas, lo normal es que salgan todas bien.
+  </Respuesta>
+</Predice>
+
+Encontrarlo es la mitad del trabajo. Si el fallo sale con máquinas de verdad, al repetir la prueba los mensajes llegan en otro orden y ya no ocurre. El equipo de FoundationDB decidió, antes de escribir la base de datos, escribir un simulador en el que cupiera entera <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§1, p. 2" />. Todos los servidores se ejecutan dentro de un solo proceso y en un solo hilo. La red, los discos, la hora y el azar son del simulador, y el azar sale de una semilla <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§4, p. 8" />. Es una <T id="simulacion-determinista">simulación determinista</T>, y el nuestro la imita en treinta líneas:
+
+<Codigo ejemplo="transacciones-distribuidas/foundationdb" archivo="simula.py" region="mundo" />
+
+<Salida ejemplo="transacciones-distribuidas/foundationdb" paso="simula" />
+
+La semilla 1522 falla hoy y fallará mañana, con los mismos catorce sucesos en el mismo orden. Se le pueden añadir mensajes al programa para ver qué hace, y sigue fallando igual.
+
+La segunda fila es otra de sus ideas. El propio programa ayuda a que las cosas salgan mal. En muchos sitios del código hay una línea que solo actúa en el simulador, y que a veces devuelve un error sin motivo, o hace lento algo que suele ser rápido. No rompe ninguna promesa, porque un disco puede tardar 40 ms. A esto le llaman *buggification* <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§4, p. 9" />. En el nuestro es lenta una de cada cuatro escrituras. El error sale doce veces más, y aparece en la semilla 63.
+
+Además el simulador no tiene que esperar. Si no hay nada que hacer hasta dentro de un minuto, adelanta su reloj un minuto. Antes de sacar una versión lanzan muchísimas simulaciones a la vez, cada una con su configuración al azar <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§4, p. 9" />. Una versión antigua usaba ZooKeeper, y al probarla con averías de verdad le encontraron dos errores a ZooKeeper. Como no lo podían meter en su simulador, lo cambiaron por un Paxos escrito por ellos <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§6.2, p. 11" />.
+
+Tiene sus límites. No sirve para saber si va deprisa, y no prueba lo que queda fuera, como el sistema operativo. Varios de los errores que se les han escapado venían de creer que el sistema operativo prometía más de lo que promete <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§4, p. 9" />.
+
+## Dónde poner la segunda copia
+
+<Desarrolla tema="elegir-protocolo" />
+
+Lo que tarda una confirmación depende sobre todo de a qué distancia está quien tiene que contestar. Estas son las cuentas con nuestras ciudades, contando un milisegundo por disco y nada más:
+
+<Codigo ejemplo="transacciones-distribuidas/confirmar" archivo="cuanto.py" region="cuanto" />
+
+<Salida ejemplo="transacciones-distribuidas/confirmar" paso="cuanto" />
+
+Dentro de una sala dos fases son dos milisegundos y medio. Allí las máquinas fallan poco y se arreglan pronto, y como necesita menos viajes que el consenso suele preferirse <F id="16_gui_2024_cmu_15445_23_distributedoltp" en="§4, p. 3" />. El día que se apague quien coordina habrá cerrojos cogidos hasta que vuelva.
+
+Con copias en otros países, una transacción que toca un solo grupo tarda lo que la copia más cercana. Con una en Fráncfort son 15 ms, y si la segunda más cercana estuviera en Virginia serían más de 60. Con dos grupos hay que ir a Bogotá, esperar a que Bogotá escriba en Virginia, volver, y escribir la decisión en Fráncfort. La confirmación en paralelo se ahorra lo último. Los programas de F1 veían 72 ms de media al confirmar en un solo grupo y 103 al confirmar en varios <F id="16_pap_2012_corbett_dean_spanner_google_osdi" en="tabla 6, p. 12" />.
+
+FoundationDB lo resuelve no yendo tan lejos. Espera a que el registro esté escrito en la región principal y en otro edificio cercano, y la copia de la otra región llega después. En un grupo con las dos regiones a 61 ms una de otra confirmaba en 22 de media <F id="16_pap_2021_zhou_foundationdb_unbundled_kv_store_sigmod" en="§3, pp. 7-8, y §5.1, pp. 9-10" />. A cambio, todas las escrituras tienen que ir a la región principal, vivas donde vivas.
+
+<Comparativa titulo="Quién ordena, a quién se espera y qué se promete">
+
+| | Spanner | CockroachDB | FoundationDB |
+|---|---|---|---|
+| Quién pone el orden | Relojes que saben cuánto se equivocan | Relojes híbridos, con un máximo supuesto | Un solo secuenciador |
+| Si dos chocan | Una espera, o se aborta | Una espera, o sube su marca | Una se rechaza y empieza otra vez |
+| Lo que hay que esperar | A que pase la hora de la marca | Nada fijo, y a veces repetir la lectura | A todas las copias del registro |
+| El orden es el de los hechos | Sí | En cada clave | Sí |
+| Con quien coordinaba apagado | Sigue otro líder de su grupo | Lo resuelve quien se lo encuentre | Se levanta un equipo nuevo |
+
+</Comparativa>
+
+Lo más barato sigue siendo lo del principio, que las dos cuentas estén en el mismo grupo. Un banco no puede poner a tu hermana al lado de cada persona que le manda dinero. Lo que sí puede decidir es dónde está la segunda copia de cada cuenta, y de ahí salen casi todos los milisegundos de la tabla.
+
+## Ejercicios
+
+<Ejercicio id="los-discos-de-tres-ciudades" titulo="Tres ciudades y un apagón" tipo="lapiz">
+
+La transferencia del principio, con Madrid, Bogotá y Fráncfort, y coordinando Madrid.
+
+1. Cuenta los mensajes que salen a la red y las escrituras en disco con dos fases. Haz lo mismo con Paxos Commit y los aceptadores en las tres ciudades, sin averías.
+2. Madrid se apaga en el milisegundo 60. ¿Qué hay escrito en cada disco con dos fases? ¿Y con Paxos Commit?
+3. Vuelve a encenderse una hora después. ¿Qué tiene que hacer en cada caso, y qué ha pasado mientras con la cuenta de Bogotá?
+
+<Pista>
+
+En Paxos Commit, el voto de Bogotá sale en el milisegundo 41 hacia Madrid y hacia Fráncfort. A Fráncfort tarda 45.
+
+</Pista>
+
+<Solucion>
+
+1. Con dos fases son seis mensajes, dos preguntas, dos votos y dos avisos, y cuatro escrituras, tres votos y una decisión. Con Paxos Commit la fórmula da 3 · 4 − 3 = 9 mensajes. Las escrituras son N + F + 1 = 5, los tres votos de los participantes y una en cada uno de los dos aceptadores que se usan.
+2. Con dos fases Madrid tiene su voto, y Bogotá y Fráncfort los suyos. La decisión no está en ningún sitio, porque el voto de Bogotá llega en el 81. Con Paxos Commit pasa lo mismo en el 60, y el de Bogotá está de camino. Llega a Fráncfort en el 86, y allí quedan escritos los tres.
+3. Con dos fases Madrid se enciende, ve que no había decidido nada, y aborta. Bogotá lleva una hora con la cuenta bloqueada. Con Paxos Commit, Fráncfort hizo de líder, encontró los tres votos y confirmó. Madrid pregunta, le dicen que se confirmó, y resta los cien euros.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-cola-de-una-cuenta" titulo="La cuenta más solicitada" tipo="lapiz">
+
+Una organización recibe donativos en una sola cuenta, en una base de datos como Spanner. Los cerrojos de la cuenta se sueltan al acabar la espera de confirmación. El margen de los relojes es de 4 ms, y escribir en las copias tarda 15.
+
+1. ¿Cuánto dura como poco la espera? ¿Cuánto tiempo tiene cogido el cerrojo cada donativo, si la escritura y la espera empiezan a la vez?
+2. ¿Cuántos donativos por segundo caben, de uno en uno?
+3. Se estropean las antenas y el margen sube a 20 ms. ¿Cuántos caben ahora? ¿Se ha perdido alguno?
+4. Piensa en una manera de que quepan mil por segundo sin cambiar los relojes.
+
+<Pista>
+
+La espera dura el doble del margen. Si dos cosas empiezan a la vez, se acaba cuando acaba la más larga.
+
+</Pista>
+
+<Solucion>
+
+1. La espera, 2 · 4 = 8 ms. La escritura tarda más, así que el cerrojo está cogido 15 ms.
+2. Unos 66 por segundo, que es 1000 / 15.
+3. La espera pasa a 40 ms y ya manda ella. Son 25 por segundo. No se pierde ninguno, y los que no quepan esperan en la cola o se rechazan.
+4. Se puede repartir la cuenta en veinte, cada donativo va a una al azar, y el saldo es la suma. Es lo que hace un <C id="crdt">contador con una casilla por copia</C>. También se pueden juntar muchos donativos en una sola transacción cada pocos milisegundos. En las dos el cuello deja de estar en un solo cerrojo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-tambien-se-apague-quien-coordina" titulo="Que también se apague quien coordina" tipo="codigo">
+
+En `simula.py` solo se reinician los participantes. El coordinador apunta su decisión en una lista que se llama `disco` y no la vuelve a leer.
+
+1. Dale un método `reinicia` y haz que tres de cada diez veces se reinicie en algún momento. Al despertar solo puede saber lo que haya en `disco`.
+2. Haz que escribir en el disco tarde lo que diga `mundo.disco()`, como en los participantes. ¿Qué no puede hacer el coordinador hasta que haya terminado?
+3. Pruébalo con veinte mil semillas. No tiene que haber ninguna con unos confirmados y otros abortados, y tampoco ninguna en la que alguien se quede preparado.
+
+<Pista>
+
+Piensa en qué hace si despierta y en el disco no hay nada. Si no hay ninguna decisión escrita, ¿puede haber confirmado alguien?
+
+</Pista>
+
+<Solucion>
+
+Hasta que la decisión está escrita no se la puede contar a nadie, tampoco a quien pregunta:
+
+<Codigo ejemplo="transacciones-distribuidas/foundationdb" archivo="coordinador.py" region="coordinador" />
+
+<Salida ejemplo="transacciones-distribuidas/foundationdb" paso="coordinador" />
+
+Si despierta con una decisión, la manda otra vez, por si se apagó antes de avisar. Quien ya la tuviera no hace nada. Si despierta sin ninguna, aborta, y es seguro, porque sin decisión escrita no salió ningún aviso. En la primera fila está el coordinador que no mira el disco. Aborta cosas que ya había confirmado, y 367 veces deja a unos con una cosa y a otros con otra.
+
+Al escribir este programa el simulador nos encontró un error que no habíamos puesto. La orden de abortar puede adelantar a la petición de prepararse. El participante no le hacía caso, porque aún no estaba preparado, luego se preparaba, y se quedaba esperando para siempre. Por eso `acaba` admite también a quien todavía está trabajando.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-banco-en-tres-continentes" titulo="Un banco en tres continentes" tipo="diseno">
+
+Tienes que elegir cómo guardar las cuentas de un banco con clientes en Europa, América y Asia. El 95 % de lo que hacen es mirar el saldo o pagar en su país. El 5 % son transferencias a otro continente. El banco se ha comprometido a que los datos de sus clientes europeos no salgan de Europa, y quiere seguir funcionando si se pierde un centro de datos.
+
+Di dónde pones las copias de cada cuenta, qué pasa en una transferencia de Madrid a Tokio y cuánto tarda más o menos, y qué ve un auditor que suma todas las cuentas mientras se hacen transferencias. Di también qué dejas de tener con tu elección.
+
+<Pista>
+
+Empieza por lo que pasa el 95 % de las veces. Entre Madrid y Tokio hay unos 10 800 km.
+
+</Pista>
+
+<Solucion>
+
+Una posibilidad es tener las tres copias de cada cuenta en su continente, en centros de datos distintos. Un pago dentro del país tarda lo que la segunda copia más cercana, unos 15 ms, y se aguanta la pérdida de un centro. Los datos europeos se quedan en Europa.
+
+En una transferencia a Tokio hay dos grupos, y uno coordina. Un viaje son unos 54 ms, así que la ida y la vuelta son 108, más lo que tarde Tokio en escribir en su segunda copia, más la decisión en Madrid. Saldrá por unos 140 ms. Son el 5 % de las operaciones, y quien manda dinero a otro continente puede esperar eso.
+
+El auditor necesita leer todas las cuentas con una misma marca. Si lee cada una en un momento distinto puede ver el dinero en las dos o en ninguna. Con marcas de tiempo lee el pasado sin parar a nadie. Si el orden sale de relojes que no saben cuánto se equivocan, puede ver una transferencia y no ver otra anterior a ella que no comparta ninguna cuenta.
+
+Lo que se pierde es que, si cae un continente entero, sus cuentas no están. Para aguantarlo habría que poner una copia fuera. En Europa el compromiso no lo permite, y en los otros sitios cada pago tardaría lo que un viaje a otro continente. En el historial de movimientos habrá que decidir en qué continente se apunta una transferencia entre dos, o apuntar cada mitad en el suyo.
+
+</Solucion>
+
+</Ejercicio>

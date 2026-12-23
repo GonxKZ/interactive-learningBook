@@ -26,7 +26,7 @@ describe('el rótulo de cada historia', () => {
   it('se dibuja también al decir en cuál se ha roto una regla', () => {
     const roto = ['Con `fsync`', 'Sin `fsync`'];
     const html = renderToStaticMarkup(
-      <Invariantes invariantes={[{ nombre: 'todo llega', rotoEn: roto, seRompeEn: roto }]} />,
+      <Invariantes invariantes={[{ nombre: 'todo llega', rotoEn: roto }]} rotulos={roto} />,
     );
     expect(leido(html)).toContain('(Con [fsync] y Sin [fsync])');
     expect(html).not.toContain('`');

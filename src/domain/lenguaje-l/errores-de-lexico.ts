@@ -239,6 +239,18 @@ export const demasiadoLargo = (bytes: number, maximo: number, tramo: Tramo): Err
     tramo,
   });
 
+/** Un programa correcto que un instrumento tardaría demasiado en recorrer. */
+export const largoParaUnInstrumento = (letras: number, maximo: number, tramo: Tramo): ErrorDeL =>
+  error({
+    codigo: 'largo-para-el-instrumento',
+    mensaje: `El programa tiene ${numeroEscrito(letras)} letras y este instrumento admite ${numeroEscrito(maximo)}.`,
+    motivo:
+      'Aquí cada función se recorre entera muchas veces, y con una tan larga cada cambio se haría esperar.',
+    sugerencia:
+      'El programa está bien y se puede ejecutar. Para verlo por dentro, deja solo la parte que te interese.',
+    tramo,
+  });
+
 /**
  * `sigue` dice si en esa línea hay algo más después: con `#` se quedaría dentro del comentario. `divide`, si
  * podría ser la división entera de Python.

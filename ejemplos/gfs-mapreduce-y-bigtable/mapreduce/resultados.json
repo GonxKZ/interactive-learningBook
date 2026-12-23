@@ -1,6 +1,6 @@
 {
   "id": "gfs-mapreduce-y-bigtable/mapreduce",
-  "huella": "e0a601a6e56c6edd5ad585b2e478f5a85a7d9af9ed8af762c639dd4d9ae2508c",
+  "huella": "823df36afd462e24a982805d98e57b90bd1238d07a4b1aa8dce35e16aad14808",
   "huellas": {
     "manifiesto": "ef3cf36ce590efa0281479069fdbfc54affa08306efc3b95d664d53acdc4acc8",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "respaldo.py",
-        "huella": "a182fafe5525196b67e4c008240a098cd68366fa9ccc467d7c252b3eeb0a5d4e"
+        "huella": "999cdcc9ebb01a761cdf3ef388c923c80f2b081a50c994198b71975b3574f086"
       },
       {
         "nombre": "fallos.py",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:18:11.439Z",
+  "ejecutado": "2026-12-23T13:52:50.585Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

@@ -9,7 +9,8 @@ MAQUINAS, MAPS, REDUCES = 1700, 15_000, 4000
 # region: fase
 def fase(tareas, rapidez, cerca):
     """Una fase entera. Cuando ya no quedan tareas por dar y faltan
-    menos de `cerca` por terminar, quien se queda libre repite una."""
+    menos de `cerca` por terminar, quien acaba la suya repite otra.
+    A las que se pararon antes no se las vuelve a llamar."""
     ahora, gasto = 0.0, 0.0
     pendientes = list(range(len(tareas)))
     a_medias = {}                      # tarea -> {máquina: cuándo empezó}

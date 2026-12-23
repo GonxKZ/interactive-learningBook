@@ -65,7 +65,7 @@ Lo que hace es delegar. Elige una de las tres y le da un <T id="arrendamiento">a
 
 Los datos y la orden de escribirlos viajan por separado. Primero van los datos a las tres máquinas, que se los guardan en la memoria sin escribirlos. Cuando las tres han dicho que los tienen, el cliente pide a la primaria que los escriba. La primaria le da un número a esa escritura, la hace en su disco y manda a las otras que hagan lo mismo con el mismo número. Si una falla, al cliente se le dice que ha fallado y lo vuelve a intentar <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§3.1, p. 6" />.
 
-Que vayan aparte deja elegir el mejor camino para lo que pesa. Si el cliente mandara los datos a las tres, su conexión se repartiría entre tres. Los manda a la que tiene más cerca, esa los va pasando a la siguiente, y esa a la última. Cada máquina usa toda su salida para una sola copia, y como la red va en los dos sentidos a la vez, empieza a reenviar en cuanto le llega algo. Entre dos armarios se cruza una sola vez <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§3.2, p. 6" />.
+Que vayan aparte deja elegir el mejor camino para lo que pesa. Si el cliente mandara los datos a las tres, su conexión se repartiría entre tres. Los manda a la que tiene más cerca, esa los va pasando a la siguiente, y esa a la última. Cada máquina usa toda su salida para una sola copia, y como la red va en los dos sentidos a la vez, empieza a reenviar en cuanto le llega algo. Entre armarios se cruza las menos veces posibles <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§3.2, p. 6" />.
 
 <Ecuacion id="ec-datos-en-cadena" />
 
@@ -100,7 +100,7 @@ Una base de datos no podría vivir así. Los programas de Google sí, porque los
 
 Muchas máquinas dejando resultados en el mismo archivo es de lo más normal. Cada una quiere poner lo suyo al final, y para eso hay que saber dónde está el final.
 
-<Predice id="cada-uno-por-su-cuenta" pregunta="Cuatro programas añaden 500 registros cada uno al mismo archivo. Antes de escribir, cada uno mira cuánto mide el archivo y escribe en ese sitio. De los 2000, ¿cuántos se pueden leer al acabar?" ejemplo="gfs-mapreduce-y-bigtable/gfs" paso="cuenta">
+<Predice id="cada-uno-por-su-cuenta" pregunta="Cuatro programas añaden 500 registros cada uno al mismo archivo, uno detrás de otro y sin parar. Antes de cada registro miran cuánto mide el archivo, y escriben en ese sitio. De los 2000, ¿cuántos se pueden leer al acabar?" ejemplo="gfs-mapreduce-y-bigtable/gfs" paso="cuenta">
   <Opcion>Casi todos, unos 1950</Opcion>
   <Opcion>Unos 1500</Opcion>
   <Opcion salida="de 2000 se leen 810">Menos de la mitad</Opcion>
@@ -108,6 +108,8 @@ Muchas máquinas dejando resultados en el mismo archivo es de lo más normal. Ca
   810. Entre que uno mira y escribe, los otros tres también han mirado, y han visto el mismo final. Escriben unos encima de otros.
   </Respuesta>
 </Predice>
+
+Si cada uno escribiera solo de vez en cuando se perderían muchos menos, y eso es casi peor. Un programa así funciona durante meses, hasta el día en que hay mucho trabajo.
 
 GFS tiene una operación para esto, el <Define id="anadido-atomico">añadido atómico</Define>. El programa manda los datos y no dice dónde van. Lo decide la primaria, que sabe por dónde va el trozo, y cuando está escrito en las tres copias contesta en qué sitio ha quedado. Si en el trozo ya no cabe, lo rellena hasta el final, manda a las otras rellenarlo y le dice al cliente que pruebe en el siguiente. Para que no se tire mucho sitio así, un registro no puede pasar de la cuarta parte de un trozo <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§3.3, p. 7" />.
 
@@ -123,7 +125,7 @@ De lo demás se encarga quien lee. Cada registro lleva una suma que permite sabe
 
 <Codigo ejemplo="gfs-mapreduce-y-bigtable/gfs" archivo="anadir.py" region="lee" />
 
-Los cuatro programas de antes, añadiendo así y con una de cada cincuenta escrituras perdida en una copia:
+Los cuatro programas de antes, añadiendo así y con dos de las tres copias perdiendo el 2 % de las escrituras cada una:
 
 <Salida ejemplo="gfs-mapreduce-y-bigtable/gfs" paso="muchos" />
 
@@ -266,7 +268,7 @@ Si se apaga el maestro, el trabajo se abandona y hay que lanzarlo otra vez. Es u
 
 Las máquinas que hacen las cuentas son las mismas que guardan los archivos. El maestro pregunta a GFS dónde está cada trozo, e intenta que cada tarea map la haga una de las tres máquinas que lo tienen en su disco. Si están ocupadas, busca otra que esté en el mismo conmutador <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.4, p. 5" />. Como un programa ocupa muy poco y un trozo son 64 MB, sale mucho más barato mover el programa.
 
-Se ve en una de sus medidas. Buscando un texto en un terabyte llegaron a leer más de 30 GB por segundo, con 1764 máquinas <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§5.2, p. 8" />. Por el centro de aquella red cabían entre 100 y 200 Gb/s <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§5.1, p. 8" />, que son 25 GB por segundo como mucho. Casi nada de lo que se leía pasaba por la red.
+Se ve en una de sus medidas. Buscando un texto en un terabyte llegaron a leer más de 30 GB por segundo, con 1764 máquinas <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§5.2, p. 8" />. Por el centro de aquella red cabían entre 100 y 200 Gb/s <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§5.1, p. 8" />, que son 25 GB por segundo como mucho, así que todo no habría podido pasar por ahí. En un trabajo grande, casi todo lo que se lee está en la propia máquina y no gasta red <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.4, p. 5" />.
 
 ### El último de la fila
 
@@ -283,7 +285,7 @@ Hay averías que no lo parecen. Un disco que empieza a fallar corrige los errore
   </Respuesta>
 </Predice>
 
-La solución es de las que parecen demasiado sencillas. Cuando el trabajo está a punto de terminar, el maestro da otra vez las tareas que siguen a medias, a máquinas que ya no tienen nada que hacer. Vale la que acabe antes, y a la otra se la para. Son las <Define id="tarea-de-respaldo">tareas de respaldo</Define>. No hace falta averiguar quién va lento ni por qué:
+La solución es de las que parecen demasiado sencillas. Cuando el trabajo está a punto de terminar, el maestro da otra vez las tareas que siguen a medias, a máquinas que han acabado con lo suyo. Vale la que acabe antes, y a la otra se la para. Son las <Define id="tarea-de-respaldo">tareas de respaldo</Define>. No hace falta averiguar quién va lento ni por qué:
 
 <Codigo ejemplo="gfs-mapreduce-y-bigtable/mapreduce" archivo="respaldo.py" region="fase" />
 
@@ -406,7 +408,7 @@ En los dos primeros casos no viaja nada, porque alguien lo pensó antes. O cada 
 
 <Codigo ejemplo="gfs-mapreduce-y-bigtable/uniones" archivo="uniones.py" region="mueve" />
 
-Aquí difundir los clientes todavía sale mejor que redistribuir, porque son cuatro máquinas. Con más dejaría de compensar.
+Contando filas, aquí difundir los clientes todavía sale mejor que redistribuir, porque son cuatro máquinas. Con más dejaría de compensar.
 
 Redistribuir por una clave, para que todo lo que tiene la misma acabe en la misma máquina, es lo que hay entre map y reduce. En las dos cosas es la parte cara.
 
@@ -428,7 +430,7 @@ La tercera es más difícil de ver. Aquí hay tres trabajos que no tienen nada q
 
 <Salida ejemplo="gfs-mapreduce-y-bigtable/tuberias" paso="moire" />
 
-Cada quince horas coinciden los tres, y durante diez minutos el servicio recibe más de cinco veces lo normal. Un día es a las tres de la tarde, y al siguiente, a las seis de la mañana. Quien busque la causa en la lista de tareas programadas no va a encontrar ninguna que se lance cada quince horas. En el libro lo llaman patrón de moiré, como las ondas que salen al poner una rejilla fina encima de otra <F id="16_lib_2016_google_sre_25_data_processing_pipelines" en="«Moiré Load Pattern»" />.
+Cada quince horas coinciden los tres, desde la medianoche en que empiezan a la vez, y durante diez minutos el servicio recibe más de cinco veces lo normal. Un día es a las tres de la tarde, y al siguiente, a las seis de la mañana. Quien busque la causa en la lista de tareas programadas no va a encontrar ninguna que se lance cada quince horas. En el libro lo llaman patrón de moiré, como las ondas que salen al poner una rejilla fina encima de otra <F id="16_lib_2016_google_sre_25_data_processing_pipelines" en="«Moiré Load Pattern»" />.
 
 Tampoco se arregla todo lanzándolos más a menudo. Estos trabajos van en las máquinas que sobran, y a veces esperan un buen rato a que haya sitio. En el ejemplo del libro, uno que tarda 20 minutos no se puede lanzar mucho más a menudo que cada 40, porque podría empezar el siguiente sin que hubiera acabado el anterior <F id="16_lib_2016_google_sre_25_data_processing_pipelines" en="«Drawbacks of Periodic Pipelines in Distributed Environments»" />.
 

@@ -1,0 +1,683 @@
+Un estudio de videojuegos pasa uno de sus juegos de una consola a la siguiente. En la nueva tiene seis procesadores para él. La primera versión que funciona tarda 132 milisegundos en calcular cada imagen, menos de ocho imágenes por segundo, y quieren llegar a sesenta. En la gráfica de aquel día, los seis procesadores están parados casi todo el rato <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositivas 7, 41 y 44" />.
+
+Cortaron el programa en trozos que se pudieran hacer a la vez. Bajaron a 55 milisegundos, después a 36 y después a 25. Ahí se atascaron, con huecos todavía en todos los procesadores y dos meses por delante. El último salto, hasta los 15,5, vino de cambiar qué se hacía al mismo tiempo que qué <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositivas 45 a 64" />.
+
+En este capítulo están las piezas con las que se hace eso. Vas a ver hilos, tareas, fibras y corutinas funcionando, con lo que cuesta cada cosa en una misma máquina. También vas a ver el fallo que acompaña a los programas con hilos, dos cuentas que se pisan, y por qué puede llevarse diez millones de sumas de una vez. Al final volveremos a los 25 milisegundos.
+
+## A la vez o por turnos
+
+<Desarrolla tema="concurrencia-frente-a-paralelismo" />
+
+Un programa de chat tiene veinte conversaciones abiertas. Los mensajes llegan cuando quieren, y no puede acabar con una conversación antes de atender a la siguiente. Hay <Define id="concurrencia">concurrencia</Define> cuando un programa tiene varias cosas empezadas y sin acabar, y no decide él en qué orden avanzan.
+
+Con un solo procesador ese chat funciona igual, atendiendo un poco a cada una. Atiende tan deprisa que nadie nota que en ningún instante está haciendo dos cosas. Hay <Define id="paralelismo">paralelismo</Define> cuando dos cosas avanzan en el mismo instante, y para eso hacen falta dos sitios donde ejecutarlas.
+
+Umut Acar y Guy Blelloch lo separan así: la concurrencia es una propiedad del problema, y el paralelismo, de la solución <F id="acar-blelloch-2022-cmu15210" en="cap. 11, p. 68" />. Que veinte personas escriban cuando les apetece viene dado. Usar ocho procesadores para contestarles lo eliges tú. Como son dos preguntas distintas, salen cuatro casos:
+
+<Comparativa titulo="Ser concurrente y ser paralelo se preguntan por separado">
+
+| Programa                                                  | ¿Es concurrente?                                  | ¿Es paralelo?             |
+| --------------------------------------------------------- | ------------------------------------------------- | ------------------------- |
+| Un chat en un ordenador con un procesador                 | Sí, los mensajes llegan cuando quieren            | No, atiende por turnos    |
+| El mismo chat repartido entre ocho procesadores           | Sí                                                | Sí                        |
+| Sumar un array entre ocho procesadores, un trozo cada uno | No, el resultado no depende de quién acabe antes  | Sí                        |
+| Sumar un array con un bucle                               | No                                                | No                        |
+
+</Comparativa>
+
+El tercero sorprende. Una suma repartida es paralela sin que nadie de fuera decida nada, y como ella hay muchos cálculos que en su enunciado no tienen nada de concurrente y admiten una solución paralela <F id="acar-blelloch-2022-cmu15210" en="cap. 11, p. 68" />.
+
+Mirando la pantalla, los dos primeros chats se parecen mucho. El <T id="planificador">planificador</T> del sistema operativo cambia de <T id="hilo">hilo</T> tan a menudo que para una persona eso ya es «a la vez». Un programa sí lo puede distinguir. Aquí, cada hilo sube su contador doscientas veces y después mira si el del otro se ha movido desde la última mirada:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/a-la-vez" archivo="a-la-vez.cpp" region="mirar" />
+
+`quedate_en` pide al sistema que ese hilo no salga del procesador indicado. `yo` vale 0 o 1, así que `1 - yo` es el otro. Mil miradas seguidas forman un tramo, que dura bastante menos de lo que el planificador suele dejar a cada hilo. Cada hilo hace doscientos tramos y se queda con el mejor, el tramo en que más veces ha visto moverse al otro. El programa lo prueba primero con los dos hilos en un mismo procesador y luego con cada uno en el suyo.
+
+<Predice
+  id="se-mueve-el-otro"
+  pregunta="En su mejor tramo de mil miradas, ¿cuántas veces ve moverse el contador del otro un hilo que comparte procesador con él?"
+>
+  <Opcion>Cerca de mil</Opcion>
+  <Opcion>Unas quinientas</Opcion>
+  <Opcion correcta>Dos o tres</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="concurrencia-y-paralelismo/a-la-vez" paso="mirar" />
+
+  </Respuesta>
+</Predice>
+
+Para mirar, un hilo tiene que estar ejecutándose, y con un solo procesador eso quiere decir que el otro está parado. Su contador solo ha cambiado si entre dos miradas ha habido un cambio de turno. Los contadores acaban igual de arriba en los dos casos, así que mirando solo el final no se distinguen. Mirando desde dentro, en uno se ven turnos y en el otro, paralelismo.
+
+## Los procesadores dejaron de correr más
+
+<Desarrolla tema="por-que-hay-varios-nucleos" />
+
+Durante treinta años no hizo falta pensar en esto. El reloj de los procesadores pasó de alrededor de un megahercio a principios de los setenta a unos cuantos miles poco después del año 2000, y un programa corría más cada vez que cambiabas de ordenador. Después la curva se aplanó cerca de los 4 GHz, donde sigue. La de los transistores continuó subiendo <F id="mit-6172-2018-lec06" en="diapositiva 3" />.
+
+La culpa la tuvo el calor. Mientras valió el <T id="escalado-de-dennard">escalado de Dennard</T>, cada generación de transistores más pequeños pedía menos tensión, y por eso se podía subir el reloj sin calentar más el chip. Cuando la tensión dejó de bajar, cada subida del reloj empezó a pagarse en vatios. Patrick Gelsinger, de Intel, enseñó en 2004 lo que habría pasado de seguir a aquel ritmo. Hacia 2010, cada centímetro cuadrado de chip habría dado tanto calor como la tobera de un cohete <F id="mit-6172-2018-lec06" en="diapositiva 4" />.
+
+Los transistores seguían llegando, el doble cada par de años según la <T id="ley-de-moore">ley de Moore</T>, y había que gastarlos en algo. La cuenta de <C id="transistores-y-puertas" /> dice en qué. La potencia de un circuito es proporcional a la frecuencia y al cuadrado de la tensión. Supón que bajar el reloj un 20 % permite bajar también la tensión un 20 %. La potencia se queda en 0,8 × 0,8², que es 0,51. Con lo que gastaba un núcleo rápido se alimentan dos de esos, y entre los dos hacen 1,6 veces más trabajo <Epi c="ilustracion">(con números redondos, para ver la cuenta)</Epi>.
+
+Ese 1,6 lleva letra pequeña, porque solo lo consigues si el trabajo se puede repartir entre dos, y un programa con un solo hilo va en uno de esos núcleos un 20 % más despacio que antes. Desde entonces los programas ya no se aceleran solos, y repartir el trabajo pasó de ser un asunto de superordenadores a estar en el teléfono de cualquiera.
+
+## Un hilo que se recoge solo
+
+<Desarrolla tema="thread-y-jthread" />
+
+En <C id="hilos" /> creamos hilos con `pthread_create` y los esperamos con `pthread_join`. C++ tiene dos clases para lo mismo. Este programa usa las dos:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/soltar" archivo="soltar.cpp" region="jthread" />
+
+<Codigo ejemplo="concurrencia-y-paralelismo/soltar" archivo="soltar.cpp" region="thread" />
+
+`saluda` escribe una línea con el nombre que recibe. El hilo empieza en el momento de construir el objeto, y ejecuta la función con los argumentos que van detrás. Las llaves de más están para que cada objeto se destruya antes de la línea siguiente.
+
+<Predice id="soltar-un-hilo" pregunta="¿Cómo acaba este programa?">
+  <Opcion>Bien, con los dos saludos y «main termina»</Opcion>
+  <Opcion>Bien, aunque el segundo saludo puede salir después de «main termina»</Opcion>
+  <Opcion correcta>Mal: muere antes de escribir «main termina»</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="concurrencia-y-paralelismo/soltar" paso="soltar" />
+
+  </Respuesta>
+</Predice>
+
+Al destruirse, un `std::jthread` pide a su hilo que pare y espera a que termine <F id="07-spec-2023-wg21-cpp23-n4950" en="[thread.jthread.cons], párr. 11" />. Un `std::thread` al que nadie ha esperado llama a `std::terminate`, y se acaba el programa entero <F id="07-spec-2023-wg21-cpp23-n4950" en="[thread.thread.destr], párr. 1" />. El saludo del segundo hilo puede llegar a salir o no, según le dé tiempo.
+
+Parece una crueldad, y la norma explica el motivo en una nota. Si el destructor esperase sin avisar, habría parones que nadie entiende, y si soltase el hilo a su suerte, fallos muy difíciles de encontrar, porque las dos cosas ocurrirían solo cuando salta una excepción. Con `std::thread` hay que decidirlo a mano, con `join` o con `detach`. Hacerlo bien pedía un `try`, un `catch` con otro `join` dentro y volver a lanzar la excepción, y de ahí salió la propuesta de `jthread`, que está desde C++20 <F id="wg21-2019-p0660r10-jthread" en="pp. 2 y 3" />.
+
+La jota viene de *joining*. La otra mitad de lo que hace es pedir la parada:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/soltar" archivo="parar.cpp" region="trabajo" />
+
+<Codigo ejemplo="concurrencia-y-paralelismo/soltar" archivo="parar.cpp" region="main" />
+
+<Salida ejemplo="concurrencia-y-paralelismo/soltar" paso="parar" />
+
+Si la función acepta un `std::stop_token` como primer argumento, el `jthread` se lo da. Es un papel en el que el hilo puede mirar si le han pedido que lo deje, y lo único que hace `request_stop` es escribir en él. Contesta `true` a quien lo pide por primera vez y `false` a los que llegan después, porque una petición de parada no se puede retirar ni repetir <F id="07-spec-2023-wg21-cpp23-n4950" en="[thread.stoptoken.intro], párrs. 3 y 4" />. El hilo termina cuando mira el papel y decide irse, de modo que si no lo mira nunca, el `join` del final espera para siempre.
+
+No hay una orden para matar un hilo desde fuera, y es a propósito, porque a mitad de una función puede tener un archivo a medio escribir o memoria sin liberar, y solo él sabe en qué punto se puede dejar.
+
+El `std::ref` del ejemplo hace falta porque los argumentos se copian antes de que el hilo empiece <F id="07-spec-2023-wg21-cpp23-n4950" en="[thread.jthread.cons], párr. 5" />. Con él, lo que se copia es una referencia a `trozos`, y entonces `trozos` tiene que vivir más que el hilo. En Rust eso lo comprueba el compilador. `std::thread::scope` abre un bloque del que no se sale hasta que acaban los hilos creados dentro, y por eso les deja usar las variables de fuera <F id="10-2023-bos-basics" en="«Scoped Threads»" />.
+
+## Crear un hilo sale caro
+
+<Desarrolla tema="crear-un-hilo" />
+
+En la consola del principio había que hacer casi mil trabajos por imagen <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositiva 18" />. Lo primero que se le ocurre a cualquiera es crear un hilo para cada uno. Vamos a ver qué cuesta, con un trabajo que consiste en sumar uno a una variable. Aquí hay tres maneras de que se haga:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/crear" archivo="crear.cpp" region="maneras" />
+
+La primera es una llamada corriente. La segunda crea un hilo, y el `jthread` espera a que acabe al llegar a la llave. En la tercera, el hilo ya existe. `hay` y `hecho` son dos semáforos, contadores con dos operaciones: `release` suma uno, y `acquire` resta uno, esperando antes si están a cero. Con `hay` se avisa de que hay trabajo, y con `hecho`, de que está terminado. Al final del programa se pide la parada y se da un último aviso, para que el hilo despierte y lea la petición. Todo lo que hay detrás de un semáforo lo cuenta <C id="esperar-y-avisar" />.
+
+<Predice
+  id="crear-o-reutilizar"
+  pregunta="¿Cuánto más cuesta crear un hilo para el trabajo que dárselo a uno que ya está esperando?"
+>
+  <Opcion>Más o menos lo mismo</Opcion>
+  <Opcion>Tres o cuatro veces más</Opcion>
+  <Opcion correcta>Más de veinte veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="concurrencia-y-paralelismo/crear" paso="medir" />
+
+  </Respuesta>
+</Predice>
+
+(Los tiempos de este capítulo se tomaron con el portátil ahorrando batería, a 1,4 GHz. Compáralos entre sí, porque a toda velocidad salen todos más bajos.)
+
+Para ver adónde se va el tiempo, estas son las <T id="llamada-al-sistema">llamadas al sistema</T> que `strace` encuentra en un programa que solo crea un hilo vacío, contadas desde `clone3`:
+
+<Salida ejemplo="concurrencia-y-paralelismo/crear" paso="traza" />
+
+Falta por delante el `mmap` de la pila. El `futex` es `main` esperando. Las de `mmap`, `munmap` y `mprotect` preparan una zona de memoria para que el hilo nuevo tenga su propio rincón en `malloc`, y aparecen porque `std::jthread` guarda en memoria dinámica la función y sus argumentos. Con el mismo programa escrito en C y un hilo que no toca `malloc`, no salen <Epi c="implementacion">(glibc 2.43)</Epi>. Y `madvise` devuelve las páginas de la pila antes de irse.
+
+En el curso de rendimiento del MIT ponen el precio de crear un hilo en más de diez mil ciclos y sacan la misma consecuencia <F id="mit-6172-2018-lec06" en="diapositiva 38" />. Los hilos se crean al principio, se quedan esperando y van recibiendo trabajo. Eso es un *grupo de hilos* (*thread pool*). El juego tenía seis, uno por procesador, y cada uno atado al suyo <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositiva 7" />.
+
+Incluso así, dar el trabajo cuesta cientos de veces más que hacerlo si el trabajo es una suma. Antes de repartir algo conviene saber cuánto dura, porque si dura menos que el encargo se tarda más repartiéndolo que haciéndolo uno solo.
+
+## Encargar un resultado y recogerlo después
+
+<Desarrolla tema="tareas-y-futuros" />
+
+Una <Define id="tarea">tarea</Define> es un trabajo separado de quien lo hace. Dices qué hay que calcular, y otro decide en qué hilo y cuándo. Con un hilo, en cambio, las dos cosas van juntas.
+
+`std::async` lanza una tarea y devuelve un *futuro* (*future*), un objeto en el que aparecerá el resultado. `get` lo recoge, y espera si todavía no está. Aquí se lanzan tres:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/tareas" archivo="tareas.cpp" region="lanzar" />
+
+`quien` recibe la identidad del hilo que hizo el encargo y la compara con la suya, para decir si son el mismo. La tercera tarea falla a propósito. Se recogen así:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/tareas" archivo="tareas.cpp" region="recoger" />
+
+`wait_for(0s)` pregunta cómo va la tarea sin quedarse esperando.
+
+<Salida ejemplo="concurrencia-y-paralelismo/tareas" paso="quien" />
+
+Con `std::launch::async` la tarea va en otro hilo. Con `std::launch::deferred` no empieza hasta que alguien pide el resultado, y entonces la hace ese mismo hilo, como una llamada corriente. Es una tarea y no hay ningún hilo nuevo. Si no dices nada, la norma deja que la biblioteca elija cualquiera de las dos, y avisa de que ese programa puede acabar sin hacer nada a la vez <F id="07-spec-2023-wg21-cpp23-n4950" en="[futures.async], párr. 3 y nota 3" />.
+
+Con `pthread_join` el resultado volvía en un puntero, y había que cuidar que no apuntara a la pila del hilo, que desaparece con él <F id="03-libro-2023-ostep-27-threads-api" en="§27.2, p. 4" />. Aquí vuelve el valor. La excepción de la tercera tampoco se ha perdido. Ha viajado dentro del futuro y ha salido por `get`, en el hilo que lo llamó. En un `std::jthread`, una excepción que nadie recoge acaba con el programa.
+
+El futuro de `std::async` esconde una trampa. Aquí se lanzan dos esperas de 300 milisegundos, primero sin guardar los futuros y después guardándolos:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/tareas" archivo="sin-guardar.cpp" region="las-dos" />
+
+<Predice
+  id="sin-guardar"
+  pregunta="¿Cuánto tarda la primera versión, la que no guarda los futuros?"
+  ejemplo="concurrencia-y-paralelismo/tareas"
+  paso="sin-guardar"
+>
+  <Opcion salida="sin guardar el futuro: 0.0 s">Casi nada</Opcion>
+  <Opcion salida="sin guardar el futuro: 0.3 s">0,3 segundos</Opcion>
+  <Opcion salida="sin guardar el futuro: 0.6 s">0,6 segundos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="concurrencia-y-paralelismo/tareas" paso="sin-guardar" />
+
+  </Respuesta>
+</Predice>
+
+Un futuro que nadie guarda se destruye al final de su propia línea, y el de `std::async` espera a su tarea antes de destruirse <F id="07-spec-2023-wg21-cpp23-n4950" en="[futures.async], párr. 4 y nota 2" />. La segunda tarea no se lanza hasta que ha acabado la primera, así que se han pagado dos hilos para que vayan por turnos. El compilador lo advierte con un aviso, y el `(void)` del ejemplo está para callarlo.
+
+## Las sumas que faltan
+
+<Desarrolla tema="sumas-perdidas" />
+
+En <C id="hilos" /> dos hilos sumaban diez millones cada uno en la misma variable y el total no llegaba a veinte. Aquel programa tenía además una <T id="carrera-de-datos" adelanto="dos hilos usan el mismo sitio de la memoria, uno al menos escribe, uno al menos no es atómico y nada ordena los dos accesos">carrera de datos</T>, así que para la norma no significaba nada y el compilador podía hacer lo que quisiera con él. Vamos a quitarla. Ahora el contador es atómico, y cada hilo lo lee y lo guarda con dos operaciones que nadie puede partir:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/sumas" archivo="sumas.cpp" region="suma" />
+
+`orden` es el <T id="orden-de-memoria" adelanto="lo que una operación atómica promete sobre el orden en que los demás hilos ven las otras escrituras de este">orden de memoria</T> con el que se guarda, y el compilador hace una versión de la función para cada uno. La variable `ajenos` es una curiosidad que saldrá muy rentable. Cuenta las veces que un hilo lee un número distinto del que acababa de guardar, es decir, las veces que ve el trabajo del otro.
+
+Este programa está bien definido, y aun así pierde sumas. Cada operación es indivisible, pero sumar son dos, y entre la lectura y la escritura el otro hilo puede hacer lo que quiera sin que este se entere. Edsger Dijkstra ya usó este ejemplo en 1965, con un 6 y dos sietes, para explicar por qué hacía falta una operación nueva <F id="dijkstra-1965-ewd123" en="EWD123, p. 29" />. Aquí, los dos hilos leen 41, los dos calculan 42 y los dos guardan 42. Dos sumas y el contador ha subido uno.
+
+Con una suma cada uno se puede mirar todo lo que puede pasar. Leer, sumar y guardar son tres pasos, y los tres de un hilo se intercalan con los tres del otro de veinte maneras, según la cuenta de <C id="orden-de-la-memoria" />. ¿En cuántas salen las dos sumas? Hace falta que un hilo haya guardado antes de que el otro lea, y eso ocurre en dos, uno entero y luego el otro. En las otras dieciocho se pierde una.
+
+Con esto uno espera que al final falten muchas sumas y que los hilos se estén estorbando sin parar. Lo segundo lo hemos contado:
+
+<Predice
+  id="cuantas-veces-se-ven"
+  pregunta="Entre los dos hacen veinte millones de lecturas, cada hilo en su núcleo y guardando con `relaxed`. ¿En cuántas ve uno el número que ha dejado el otro?"
+>
+  <Opcion>En varios millones</Opcion>
+  <Opcion>En unas cien mil</Opcion>
+  <Opcion correcta>En menos de dos mil</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="concurrencia-y-paralelismo/sumas" paso="sumar" />
+
+La columna de `ajenos` es la media de cinco intentos, y la otra, el total más bajo de los cinco. Con todas las sumas serían 20 000 000.
+
+  </Respuesta>
+</Predice>
+
+Se ven unos cientos de veces en veinte millones de lecturas, y se pierde casi la mitad del trabajo. Las sumas se pierden a montones.
+
+La clave es el <T id="bufer-de-almacenamiento">búfer de almacenamiento</T>. Cuando un hilo guarda su número, la escritura espera en una cola del núcleo hasta que le llega la <T id="linea-de-cache">línea</T>. Como la lectura siguiente es de la misma dirección, el núcleo le da el número que está en su propia cola, sin mirar fuera <F id="sewell-2010-x86tso" en="§3" />. Mientras quede en la cola una escritura suya, un hilo se lee a sí mismo. Los dos cuentan por su lado, uno, dos, tres, como si estuvieran solos. Cada cierto tiempo la línea cambia de núcleo y las escrituras de la cola caen encima de lo que haya, que es todo lo que el otro llevaba contado. Al final queda lo que diga el último en acabar, y ese ha sumado sus diez millones más lo poco que haya visto del otro. Por eso el peor total ronda los diez millones y no baja de ahí.
+
+La segunda fila sirve para comprobar esa explicación. Allí se guarda con `seq_cst`, que en x86 obliga a vaciar la cola antes de seguir. Si la explicación es buena, los hilos tienen que verse más veces y perder menos, y es lo que sale. Siguen perdiendo, porque entre la lectura y la escritura todavía se puede ir la línea.
+
+La tercera es la que más debería preocupar. Los dos hilos comparten un procesador, no hay dos cachés ni nada que se crucen, y en el peor de los cinco intentos han desaparecido diez millones de sumas de golpe. Un hilo lee el contador y, antes de guardar, se le acaba el turno con el número todavía en un registro. El otro corre solo hasta el final, suma sus diez millones y se va. Cuando el primero recupera el turno, sigue por donde iba y guarda el número viejo más uno, encima de todo lo que ha hecho su compañero. OSTEP cuenta el fallo con este caso, el de una interrupción del reloj en mal sitio <F id="03-libro-2023-ostep-26-threads-intro" en="§26.4, pp. 9 y 10" />. Basta con una.
+
+Se arregla haciendo que los tres pasos sean uno. Compara lo que ejecuta el procesador en cada caso:
+
+<RayosX id="rx-contador-sin-proteger" />
+
+`fetch_add` cuesta más que un `mov`, como vimos en <C id="coherencia" />, y resuelve el caso de un contador. Cuando lo que hay que proteger son tres variables que tienen que cambiar juntas, no hay una instrucción para eso, y hace falta que un hilo pueda decir «ahora yo». Es el problema de los dos capítulos siguientes.
+
+Puedes buscar las maneras de perder tú. En esta escena cada hilo suma tres veces, y tú eliges quién da el paso siguiente:
+
+<Laboratorio id="lab09" escena="intercalar/contador-con-carrera" />
+
+## Lo que tarda en volver la pelota
+
+<Desarrolla tema="cambiar-de-hilo" />
+
+Repartir trabajo obliga a avisarse, y ya hemos visto que avisar a un hilo cuesta más de un microsegundo. ¿Depende de dónde esté? Para medirlo, dos hilos se pasan el turno como una pelota, con un semáforo para la ida y otro para la vuelta:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/pelota" archivo="pelota.cpp" region="pelota" />
+
+Se prueba con los dos en el mismo procesador, con cada uno en un núcleo distinto y con los dos en el mismo núcleo, que en esta máquina tiene sitio para dos hilos.
+
+<Predice id="donde-ponerlos" pregunta="¿Dónde tarda más la pelota en ir y volver?">
+  <Opcion>Entre dos núcleos distintos</Opcion>
+  <Opcion correcta>En un solo procesador</Opcion>
+  <Opcion>Entre los dos del mismo núcleo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="concurrencia-y-paralelismo/pelota" paso="medir" />
+
+  </Respuesta>
+</Predice>
+
+Con un solo procesador, quien espera la pelota ocupa el sitio que necesita quien la tiene. Cada pase obliga a guardar un hilo, elegir otro y ponerlo en marcha, el <T id="cambio-de-contexto">cambio de contexto</T> que ya conoces, y en una ida y vuelta hay dos.
+
+Con dos procesadores nadie tiene que irse para que el otro avance. <Epi c="implementacion">El semáforo de esta biblioteca</Epi> mira doce veces seguidas si ya le toca, cede el procesador otras cuatro y solo entonces pide al núcleo del sistema que lo duerma. La pelota suele volver antes, y los dos hilos siguen despiertos todo el rato.
+
+Aun así, un microsegundo y medio son más de dos mil ciclos, demasiado para mover una línea de caché. Con `strace` se ve de dónde salen. Este es el número de avisos `FUTEX_WAKE` en 1200 idas y vueltas:
+
+<Salida ejemplo="concurrencia-y-paralelismo/pelota" paso="avisos" />
+
+Dos por vuelta. Cada `release` entra en el núcleo del sistema a despertar a quien duerma, aunque no duerma nadie. Si se quita el semáforo y el hilo que espera se queda mirando la variable sin parar, no hace falta entrar:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/pelota" archivo="giro.cpp" region="girar" />
+
+El `while` da vueltas hasta que `turno` vale lo que espera. La norma llama `acquire` y `release` a esos dos órdenes, y de momento basta con saber que lo escrito antes del `store` lo ve quien lea su valor. `_mm_pause` es una instrucción que solo tiene sentido en un bucle como este, y las dos versiones, con ella y sin ella, se miden por separado. A cambio de no entrar en el núcleo, el hilo que espera gasta un procesador entero en esperar. Cuándo compensa es una de las preguntas de <C id="cerrojos" />.
+
+## Compartir núcleo puede estorbar más que ayudar
+
+<Desarrolla tema="hilos-hardware" />
+
+Un <Define id="hilo-hardware">hilo hardware</Define> es cada uno de los juegos de registros que tiene un <T id="nucleo-de-procesador">núcleo</T> para ejecutar instrucciones. Linux los presenta como procesadores. Este tiene ocho núcleos con dos cada uno, y en <C id="hilos" /> medimos cómo se reparten las multiplicaciones.
+
+AMD publica qué comparten y qué no. Las cachés L1 y L2, los traductores de direcciones y el paso por el que se envían las instrucciones son de quien los pida primero. Las colas de carga y los registros físicos también, con un tope para que uno no se lo quede todo. La cola de escrituras y la de instrucciones pendientes de retirar se parten por la mitad <F id="amd-2023-sog-zen4-57647" en="§2.14, tabla 4, p. 45" />.
+
+Al compartir la L1, la variable `turno` está siempre en casa de los dos. Entre dos núcleos, la línea tiene que ir y venir. Con esos datos se puede hacer una apuesta.
+
+<Predice
+  id="hermanos-o-lejanos"
+  pregunta="Girando sin `_mm_pause`, ¿qué pareja se pasa el turno más deprisa?"
+>
+  <Opcion>La del mismo núcleo</Opcion>
+  <Opcion correcta>La de núcleos distintos</Opcion>
+  <Opcion>Van igual</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="concurrencia-y-paralelismo/pelota" paso="girar" />
+
+  </Respuesta>
+</Predice>
+
+Diez veces menos que con el semáforo, y con una sorpresa en la primera fila. Mientras un hilo espera, su bucle lanza lecturas y comparaciones a toda velocidad, y como están en el mismo núcleo, ocupan los sitios que necesita el otro para avanzar. Con la pausa pasa lo contrario. `pause` deja a su hilo sin enviar instrucciones durante unos 64 ciclos, y el núcleo queda para su hermano <F id="amd-2023-sog-zen4-57647" en="§2.9.9" />. La pareja del mismo núcleo pasa de ser la más lenta a ser casi tres veces más rápida que la otra. Entre núcleos distintos la pausa no libera nada que el otro necesite, y añade lo que tarda en enterarse.
+
+Quien reparte hilos entre procesadores tiene que saber quiénes son hermanos. A dos que se hablan mucho les conviene el mismo núcleo si esperan con educación, y a dos que solo calculan, núcleos distintos.
+
+## Esperar sin quedarse parado
+
+<Desarrolla tema="asincronia-y-no-bloqueo" />
+
+El dato que necesitas todavía no ha llegado. Puede ser un mensaje de la red, un bloque del disco o lo que otro proceso va a escribir en una tubería. Hay tres maneras de pedirlo, y este programa usa las tres con la misma tubería, en la que un hijo escribe «listo» al cabo de una décima de segundo.
+
+La primera se queda parada dentro de `read`:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/esperas" archivo="esperas.c" region="bloquea" />
+
+En la segunda, `O_NONBLOCK` cambia las condiciones de ese descriptor. Si no hay nada, `read` vuelve enseguida con un `-1` y deja `EAGAIN` en `errno`, que quiere decir «ahora no, prueba más tarde»:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/esperas" archivo="esperas.c" region="no-bloquea" />
+
+En la tercera se rellena una ficha con lo que se quiere, de dónde, adónde y cuánto, y `aio_read` la entrega y vuelve sin haber leído nada. La lectura sigue por su cuenta. `aio_error` dice si ha terminado, y `aio_return`, cuántos bytes trajo:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/esperas" archivo="esperas.c" region="asincrona" />
+
+<Salida ejemplo="concurrencia-y-paralelismo/esperas" paso="esperar" />
+
+Con las dos últimas se ha podido trabajar mientras, y ahí se acaba el parecido. Una operación <Define id="asincronia-y-no-bloqueo">no bloqueante</Define> termina en el acto, aunque sea para decirte que no, y si quieres el dato tienes que volver a pedirlo tú. Una operación *asíncrona* se queda en marcha cuando la llamada ya ha vuelto, y alguien deja el dato en tu memoria sin que lo pidas otra vez.
+
+De esa diferencia sale otra que da disgustos. En la asíncrona, `texto` ha dejado de ser tuyo hasta que termine la operación. Si la función vuelve antes y ese array estaba en su <T id="pila">pila</T>, la lectura acabará escribiendo encima de lo que haya después en ese sitio. En la no bloqueante no puede pasar, porque nadie escribe fuera de la llamada.
+
+<Epi c="implementacion">En esta biblioteca, quien hace la lectura es otro hilo</Epi>, que glibc crea sin decírtelo y que se queda bloqueado en un `read` corriente. Para tu programa la lectura es asíncrona, y dentro hay alguien esperando a la manera de siempre.
+
+Verás las palabras mezcladas. OSTEP, por ejemplo, llama «no bloqueantes (o asíncronas)» a todas las que vuelven antes de tener el trabajo hecho <F id="ostep-2023-ch33" en="p. 3, «Blocking vs. non-blocking interfaces»" />. Cuando leas una de las dos, pregunta qué pasa después de que la llamada vuelva y sabrás de cuál habla.
+
+## Un solo hilo que atiende a todos
+
+<Desarrolla tema="bucle-de-eventos" />
+
+Preguntar miles de veces por un dato que no está es gastar procesador en nada. Lo que hace falta es dormir hasta que llegue algo, venga por donde venga. `poll` recibe una lista de descriptores y no vuelve hasta que alguno tiene algo que leer. Con ella, un servidor entero cabe en un hilo y un bucle:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/eco" archivo="eco.c" region="bucle" />
+
+Es un servidor de eco, que devuelve lo mismo que recibe. En `vigila` hay una casilla por cliente, con su descriptor en `fd`. `poll` rellena `revents` en las que tienen algo. El `-1` del final le dice que espere lo que haga falta. Cuando un `read` devuelve cero, el cliente ha cerrado, y poner su `fd` a `-1` hace que `poll` se salte esa casilla.
+
+Esto es un *bucle de eventos*. Es concurrente, porque tiene tres conversaciones a medias, y no tiene ni pizca de paralelismo. A cambio se ahorra las sumas perdidas. Con un solo hilo, mientras se atiende un mensaje no puede ocurrir nada más en el programa <F id="ostep-2023-ch33" en="§33.1 y §33.4" />. Elegir a qué descriptor atender antes es hacer de planificador, con tus propias reglas.
+
+Hay tres clientes, que mandan veinte mensajes cada uno y apuntan la respuesta que más ha tardado. El cliente 0 pide una vez algo que cuesta, y el servidor lo resuelve así:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/eco" archivo="eco.c" region="manejador" />
+
+<Predice
+  id="manejador-que-duerme"
+  pregunta="¿Qué les pasa a los clientes 1 y 2, que solo han mandado mensajes rápidos?"
+  ejemplo="concurrencia-y-paralelismo/eco"
+  paso="servir"
+>
+  <Opcion salida="cliente 2: su peor respuesta tardó menos de 250 ms">Nada, sus respuestas llegan en menos de 250 ms</Opcion>
+  <Opcion salida="cliente 2: su peor respuesta tardó más de 250 ms">También tienen una respuesta que tarda más de 250 ms</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="concurrencia-y-paralelismo/eco" paso="servir" />
+
+  </Respuesta>
+</Predice>
+
+Los tres han esperado al que pedía algo lento, porque el único hilo que había estaba durmiendo dentro de su manejador. En un bucle de eventos, una llamada que bloquea para a todos los clientes, y la regla que dan los libros es que no haya ninguna <F id="ostep-2023-ch33" en="p. 5, «Don't block in event-based servers»" />. Vale para una lectura del disco, y vale igual para una cuenta que dure 300 milisegundos.
+
+Lo que se hace es sacar ese trabajo del bucle y encargárselo a un grupo de hilos, que al terminar escribe en un descriptor que el bucle también vigila. La consola del principio lo tenía montado así. Unos hilos aparte leían del disco y de la red, siempre dormidos esperando algo, y al llegar los datos apuntaban un trabajo nuevo para los otros seis <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositiva 19" />. De los bucles de eventos con promesas y `await` se ocupa <C id="asincronia" />, y de los servidores que se construyen con ellos, <C id="patrones-de-concurrencia" />.
+
+## Fibras para calcular un fotograma
+
+<Desarrolla tema="fibras" />
+
+Vuelve al juego. Para dibujar hay que mover antes a los personajes. El trabajo «calcula el fotograma» encarga las animaciones, espera a que estén y dibuja. ¿Qué hace mientras espera el hilo que lo estaba ejecutando?
+
+Si se bloquea, hay un procesador parado. Si nadie puede esperar a mitad de un trabajo, hay que partirlo en un «antes» y un «después» y guardar a mano lo que el segundo necesite del primero. Eso les pasaba en la consola anterior. Llevar el código del juego a aquel sistema era complicado, y casi todo se quedó fuera <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositivas 3 y 4" />.
+
+La salida fue que el trabajo se pare y el hilo no. Para eso hay que guardar lo que hace falta para seguirlo, que son los registros y la pila. Una <Define id="fibra">fibra</Define> es eso, una pila y unos registros guardados, sin hilo propio. Un hilo se sube a ella, avanza y se baja cuando el propio código lo dice <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositiva 6" />. El sistema operativo no se entera. Puede quitarle el procesador al hilo que está debajo, como a cualquier otro, pero ninguna fibra le quita el turno a otra a mitad de una cuenta.
+
+En <C id="hilos" /> pasamos de una pila a otra con quince instrucciones. Con eso ya se puede escribir un <T id="sistema-de-trabajos" adelanto="la parte de un motor de videojuegos que reparte entre los procesadores las tareas de cada imagen">sistema de trabajos</T> como el del juego, en pequeño y con un solo hilo:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/fibras" archivo="fibras.cpp" region="fotograma" />
+
+`Contador` lleva los trabajos que faltan. `anima` escribe una línea y resta uno. El fotograma encarga tres, espera a que el contador llegue a cero y dibuja. Esperar es esto:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/fibras" archivo="fibras.cpp" region="esperar" />
+
+`swapcontext` guarda en el primer argumento dónde estamos y salta a lo que hay guardado en el segundo. La fibra deja apuntado que es ella quien espera y salta al planificador. Cuando alguien vuelva a saltar a su contexto, `swapcontext` parecerá haber vuelto, y la función seguirá por la línea siguiente. Del otro lado está el bucle que reparte:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/fibras" archivo="fibras.cpp" region="planificar" />
+
+`listas` son las fibras que esperaban y ya pueden seguir. Si no hay ninguna, se coge el trabajo siguiente de la cola y se mete en una fibra libre, que se crea si hace falta.
+
+<Predice
+  id="cuantas-fibras"
+  pregunta="Hay cuatro trabajos, el fotograma y tres animaciones. ¿Cuántas fibras acaba creando el programa?"
+  ejemplo="concurrencia-y-paralelismo/fibras"
+  paso="fotograma"
+>
+  <Opcion salida="fibras creadas: 1">1</Opcion>
+  <Opcion salida="fibras creadas: 2">2</Opcion>
+  <Opcion salida="fibras creadas: 4">4</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="concurrencia-y-paralelismo/fibras" paso="fotograma" />
+
+  </Respuesta>
+</Predice>
+
+Hacen falta tantas como trabajos a medias pueda haber. El fotograma ocupa una mientras espera, con sus variables quietas en la pila, y las tres animaciones pasan una tras otra por la segunda, porque cada una acaba antes de que empiece la siguiente. El juego tenía 160 preparadas, 128 con una pila de 64 KiB y 32 con una de 512, para sus casi mil trabajos por imagen <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositivas 7 y 18" />. Son 24 MiB en pilas.
+
+Cambiar de fibra a mano costaba 23 nanosegundos en aquella medida, a la misma velocidad de reloj que las de aquí, y la pelota con un solo procesador necesita dos cambios de hilo que suman casi quince mil. `swapcontext` es bastante más lento que el nuestro, porque <Epi c="implementacion">glibc guarda también qué señales están bloqueadas, y para eso llama al sistema</Epi>.
+
+Lo barato se paga en otro sitio. Una fibra que no cede el turno se queda con el hilo, y nadie se lo puede quitar. Además, puede empezar en un hilo y seguir en otro, y hay mucho código escrito que da por hecho que eso no ocurre. Un cerrojo del sistema pertenece al hilo que lo cogió, así que en el juego dejaron de servir y tuvieron que hacerse los suyos. Hasta el compilador se equivoca. Puede calcular una vez la dirección de una variable <T id="almacenamiento-local-de-hilo">propia de cada hilo</T> y usarla el resto de la función, sin saber que a mitad se ha cambiado de hilo <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositivas 36 y 38" />.
+
+## Una función que se para con poco equipaje
+
+<Desarrolla tema="corutinas-sin-pila" />
+
+Una fibra guarda una pila entera por si acaso. En las corutinas de C++, que tienes completas en <C id="corutinas-en-cpp" />, el compilador lee la función y guarda solo lo que hace falta. Estas tres devuelven números de uno en uno y se paran en cada `co_yield`. Lo que guardan entre una parada y la siguiente se llama marco de la corutina:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/marco" archivo="marco.cpp" region="tres" />
+
+La norma dice que una corutina puede necesitar memoria aparte para su estado y que la pide con `operator new` <F id="wg21-2018-n4775-coroutines" en="§11.4.4, p. 10" />. El programa pone el suyo en el tipo de la corutina, para que escriba cuánto le piden. La primera solo tiene que acordarse de `i`. La segunda usa su tabla de 1024 bytes en todas las vueltas. La tercera llena una igual, la suma y no vuelve a mirarla.
+
+<Predice id="la-tabla-de-paso" pregunta="¿Cuánto pide GCC para el marco de la tercera?">
+  <Opcion>Unos 40 bytes, como la primera</Opcion>
+  <Opcion correcta>Más de 1000 bytes, como la segunda</Opcion>
+  <Opcion>Nada, va todo en la pila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="concurrencia-y-paralelismo/marco" paso="con-gcc" />
+
+Y esto es lo que pide Clang para las mismas tres:
+
+<Salida ejemplo="concurrencia-y-paralelismo/marco" paso="con-clang" />
+
+  </Respuesta>
+</Predice>
+
+Para seguir después de un `co_yield` hacen falta las variables que se van a volver a usar. La tabla de la tercera no es una de ellas, y Clang la deja en la pila, donde muere antes de la primera parada. <Epi c="implementacion">GCC 15 la mete en el marco de todas formas</Epi>. La norma no obliga a ninguno de los dos, así que el tamaño del marco se mide y no se supone.
+
+Con cuarenta bytes en lugar de 64 KiB se pueden tener un millón de esperas a medias. Y son rápidas. Reanudar una y que vuelva a pararse cuesta esto:
+
+<Salida ejemplo="concurrencia-y-paralelismo/marco" paso="reanudar" />
+
+Unas doscientas veces menos que la pelota entre dos núcleos, porque no hay que avisar a nadie. Es una llamada a una función y un salto al sitio por el que iba.
+
+El límite es que no guarda la pila. Una corutina de C++ solo puede pararse en su propio cuerpo, y no desde una función a la que haya llamado, porque el marco de esa función sí está en la pila y se perdería. En el juego había código escrito que esperaba desde el fondo de muchas llamadas anidadas, y con fibras no hubo que cambiarlo <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositiva 35" />. Las dos familias, con lo que gana y pierde cada una, se comparan en <C id="corutinas" />.
+
+## Mandar el dato en lugar de compartirlo
+
+<Desarrolla tema="procesos-que-se-comunican" />
+
+Todo lo que ha salido mal en este capítulo tenía dos hilos tocando la misma variable. En 1978, Tony Hoare propuso quitarla. Miraba las máquinas que se iban a poder construir, con muchos procesadores y la memoria de cada uno separada, y veía que comunicarse a través de una memoria común daba problemas serios para escribir programas correctos <F id="hoare-1978-csp" en="p. 666" />.
+
+En su lenguaje, un programa son varios procesos secuenciales que se ejecutan a la vez y no pueden comunicarse cambiando variables. Solo pueden hacer dos cosas, mandar un valor a un proceso y recibir un valor de otro. Son citas. Quien manda se queda esperando hasta que el otro recibe, y quien recibe, hasta que el otro manda, y el valor pasa copiado de uno a otro sin ningún almacén en medio <F id="hoare-1978-csp" en="pp. 666 y 667, puntos 2 a 4" />.
+
+Los canales de los lenguajes de hoy funcionan así. El de Rust deja elegir cuántos mensajes caben sin que nadie los haya recogido, y con cero se comporta como en el artículo. Aquí uno manda tres mensajes seguidos y el otro recoge uno cada 200 milisegundos:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/cita" archivo="cita.rs" region="cita" />
+
+`sync_channel` devuelve los dos extremos, uno para mandar y otro para recibir. `move` entrega el de mandar al hilo nuevo. Para cada mensaje se apunta si `send` ha tardado más de una décima, que es señal de que ha tenido que esperar.
+
+<Predice
+  id="sitio-para-uno"
+  pregunta="Si el canal tiene sitio para un mensaje, ¿a cuáles de los tres envíos les toca esperar?"
+  ejemplo="concurrencia-y-paralelismo/cita"
+  paso="cita"
+>
+  <Opcion salida="sitio para 1: sigue, sigue, sigue">A ninguno</Opcion>
+  <Opcion salida="sitio para 1: sigue, espera, espera">Al segundo y al tercero</Opcion>
+  <Opcion salida="sitio para 1: sigue, sigue, espera">Solo al tercero</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="concurrencia-y-paralelismo/cita" paso="cita" />
+
+  </Respuesta>
+</Predice>
+
+El primero ocupa el sitio. El segundo no cabe hasta que se recoge el primero, y el tercero, hasta que se recoge el segundo. Con sitio para cero no hay dónde dejar nada y los tres esperan a la cita. Un hueco absorbe un tirón, pero si quien recibe es más lento, acaba marcando el paso. Con un canal sin límite, los mensajes se amontonarían en la memoria.
+
+Hoare copiaba el valor. Rust mueve la propiedad, y así no hay que copiar un mensaje grande para que deje de ser del que lo mandó. Si se intenta usar después de mandarlo, el programa no compila:
+
+<Salida ejemplo="concurrencia-y-paralelismo/cita" paso="usar-despues" />
+
+Con esto no hay sumas perdidas, porque cada dato tiene un dueño en cada momento. Los hilos siguen pudiéndose quedar esperando unos a otros para siempre, y de eso no salva ningún canal. Un contador compartido se convierte en un hilo que guarda el número y atiende mensajes que dicen «suma uno», y cada suma cuesta entonces lo que un envío.
+
+## Quién reparte las tareas
+
+<Desarrolla tema="plataformas-de-concurrencia" />
+
+Hasta aquí hemos decidido nosotros qué hilo hace qué. Lo normal es que lo haga una biblioteca o el compilador, y las hay que se llevan más o menos parte del trabajo. El MIT las compara escribiendo en todas la misma función, los números de Fibonacci por el camino más tonto, que da muchas llamadas y se reparte bien <F id="mit-6172-2018-lec06" en="diapositivas 21 a 24" />. En OpenMP queda así:
+
+<Codigo ejemplo="concurrencia-y-paralelismo/fib" archivo="fib.cpp" region="fib" />
+
+Las líneas con `#pragma omp` son indicaciones para el compilador. `parallel num_threads(4)` pone en marcha cuatro hilos, y `single` dice que solo uno empiece la cuenta. `task` encarga el bloque que tiene debajo a quien esté libre, y `shared(una)` le deja escribir en esa variable. `taskwait` espera a las tareas que se han encargado desde esta llamada. `hechas` cuenta cuántas ha hecho cada hilo.
+
+<Salida ejemplo="concurrencia-y-paralelismo/fib" paso="con-openmp" />
+
+El mismo archivo se puede compilar sin la opción `-fopenmp`. El compilador se salta entonces las indicaciones y queda un programa corriente:
+
+<Salida ejemplo="concurrencia-y-paralelismo/fib" paso="sin-openmp" />
+
+Las 609 tareas son las mismas y las hace todas un hilo. En la clase del MIT lo dicen de Cilk, el lenguaje que desarrollaron allí: sus palabras dan permiso para hacer algo a la vez, y no lo ordenan <F id="mit-6172-2018-lec06" en="diapositivas 63 y 67" />. Tú dices qué se puede hacer a la vez, y el número de hilos y el reparto los decide otro cuando el programa ya está en marcha.
+
+<Comparativa titulo="Qué escribes tú y qué reparte la plataforma">
+
+| Plataforma      | Qué es                                         | Qué escribes                                              | Quién reparte                                  |
+| --------------- | ---------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------- |
+| Pthreads        | Una biblioteca de funciones                    | Qué hace cada hilo, con sus argumentos en una estructura  | Tú                                             |
+| TBB             | Una biblioteca de C++ sobre los hilos del sistema | Tareas, y plantillas como `parallel_for`               | La biblioteca, robando trabajo                 |
+| OpenMP          | Indicaciones dentro de C, C++ y Fortran        | `#pragma` delante del bucle o del bloque                  | El compilador y su biblioteca                  |
+| Cilk            | Un puñado de palabras añadidas a C y C++       | `cilk_spawn` delante de la llamada, y `cilk_sync`         | Un planificador que roba trabajo, con cotas demostradas |
+
+</Comparativa>
+
+La tabla sale de las diapositivas 26 a 68 <F id="mit-6172-2018-lec06" en="diapositivas 26, 38, 40, 53, 61 y 68" />. De las cuatro, aquí solo hemos ejecutado OpenMP, además de los hilos hechos a mano. *Robar trabajo* es una forma de reparto en la que cada hilo tiene su cola y el que se queda sin nada coge de la de otro. Es de <C id="robo-de-trabajo" />.
+
+El sistema del juego no está en la tabla. En TBB, un trabajo que espera a otro se queda en su hilo, y encima de él se pone otro trabajo que tiene que acabar antes de que el primero pueda seguir. Con fibras, el primero sigue en cuanto le toca <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositiva 39" />.
+
+## Más procesadores no acortan una cadena
+
+Con trabajos, contadores y fibras, el equipo del juego llegó a 25 milisegundos por imagen. Entre todos los trabajos sumaban unos 100 milisegundos de cuentas. Repartidos entre seis procesadores tocan a 16,7 cada uno, que es justo lo que dura una imagen a sesenta por segundo <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositivas 50 y 54" />.
+
+<Predice
+  id="doce-procesadores"
+  pregunta="Si la consola hubiera tenido doce procesadores en vez de seis, ¿en cuánto se habrían quedado los 25 milisegundos?"
+>
+  <Opcion>En 12,5</Opcion>
+  <Opcion>En unos 17</Opcion>
+  <Opcion correcta>En 25</Opcion>
+  <Respuesta>
+
+Los seis que había tenían huecos, así que no faltaban procesadores. Lo que mandaba era el orden. Primero se calculaba lo que pasa en el juego, y después, con eso acabado, cómo dibujarlo. Dentro de cada mitad había muchos trabajos a la vez, pero siempre queda una cadena en la que cada eslabón necesita el anterior. Esa cadena medía unos 25 milisegundos de punta a punta, y no hay reparto que la acorte.
+
+  </Respuesta>
+</Predice>
+
+Lo que cambiaron fue el orden. Mientras se calcula el juego de la imagen 2, se prepara el dibujo de la imagen 1, con otros trabajos que no tienen nada que esperar de los primeros. Los huecos de una mitad los llena la otra, y salió una imagen cada 15,5 milisegundos <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositivas 55 a 64" />. Ninguna imagen tarda menos por eso en estar lista. Cada una pasa por tres etapas de 16,66 milisegundos, contando la tarjeta gráfica, y lo que hace el jugador tarda ese rato en verse. Lo que ha subido es cuántas salen por segundo, y esas dos cantidades, lo que tarda una y las que salen cada segundo, se separan en <C id="leyes-del-rendimiento" />, y el fotograma del juego vuelve en <C id="grafo-del-fotograma" />.
+
+Todo lo que ha salido por el camino se distingue por dos cosas, qué se guarda cuando se para y quién decide que se pare:
+
+<Lamina id="lam-unidades-de-ejecucion" />
+
+<Comparativa titulo="Qué se guarda y quién decide el cambio">
+
+| Unidad            | Lo que tiene suyo                                 | Quién decide que se pare              | Lo que cuesta aquí pasar el turno y que vuelva    |
+| ----------------- | ------------------------------------------------- | ------------------------------------- | ------------------------------------------------- |
+| Proceso           | La memoria, los descriptores y al menos un hilo   | El núcleo del sistema operativo       | Como entre hilos, y además cambia de memoria      |
+| Hilo del sistema  | Una pila y unos registros                         | El núcleo del sistema operativo       | Unos 15 µs en un procesador, 1,7 µs entre dos     |
+| Hilo hardware     | Un juego de registros dentro de un núcleo         | El procesador, ciclo a ciclo          | Nada, porque no se cambia de uno a otro           |
+| Fibra             | Una pila y los registros guardados                | Su propio código                      | 23 ns cada cambio, hecho a mano                   |
+| Corutina de C++   | Un marco con las variables que van a hacer falta  | Su propio código, y solo en su cuerpo | Entre 5 y 8 ns                                    |
+| Tarea             | Nada. Es el trabajo, sin quien lo hace            | Quien la reparte                      | Depende de en qué la metan                        |
+
+</Comparativa>
+
+Nada de esto arregla el contador. Con dos hilos y una variable, `fetch_add` sirve si lo único que hay que hacer es sumar. Para lo demás hace falta que entren de uno en uno, y conseguirlo solo con lecturas y escrituras es más difícil de lo que parece. Durante un tiempo se dudó de que se pudiera. Es lo que cuenta <C id="exclusion-mutua" />.
+
+## Ejercicios
+
+<Ejercicio id="cuatro-casillas" titulo="Concurrente, paralelo, las dos cosas o ninguna" tipo="lapiz">
+
+Di de cada uno si es concurrente, si es paralelo, las dos cosas o ninguna, y de qué depende tu respuesta.
+
+1. Un procesador de textos que corrige la ortografía mientras escribes, en un portátil con ocho núcleos.
+2. Multiplicar dos matrices con ocho hilos.
+3. `sort` sobre un archivo pequeño, con un hilo.
+4. El servidor de eco de este capítulo.
+5. Una tarjeta gráfica que calcula el color de dos millones de píxeles que no dependen unos de otros.
+6. El programa de los contadores que se miran, con los dos hilos en el mismo procesador.
+
+<Pista>
+
+Son dos preguntas y se contestan por separado. Para la primera, piensa si el orden de lo que va pasando lo decide alguien de fuera del programa. Para la segunda, si hay algún instante con dos cosas avanzando.
+
+</Pista>
+
+<Solucion>
+
+1. Las dos. Es concurrente porque las teclas llegan cuando quieres tú, a mitad de una corrección. Es paralelo si la corrección va en otro hilo y le toca otro núcleo.
+2. Paralelo. El resultado es el mismo acabe quien acabe antes, y visto desde fuera es una sola cuenta.
+3. Ninguna. Está leyendo, ordenando o escribiendo.
+4. Concurrente. Tiene tres conversaciones a medias y un solo hilo.
+5. Paralelo, como la 2.
+6. Concurrente, y ese era el sentido de la prueba. Quién avanza y cuánto lo decide el planificador. No es paralelo, y se nota en que cada hilo casi nunca ve moverse al otro.
+
+En la 1 y en la 5 la respuesta depende de dónde se ejecute. La primera pregunta casi nunca cambia al cambiar de máquina. La segunda sí.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="veinte-historias" titulo="Las dieciocho que pierden" tipo="lapiz">
+
+Dos hilos suman uno a un contador que vale 0. Cada suma son tres pasos: leer (L), sumar en el registro (S) y guardar (G).
+
+1. Escribe un orden de los seis pasos en el que el contador acabe en 2 y otro en el que acabe en 1.
+2. El paso S no toca la memoria. Quítalo y cuenta cuántas historias quedan con solo L y G, y en cuántas se pierde una suma. ¿Ha cambiado la proporción?
+3. Alguien dice: «En nueve de cada diez historias se pierde una suma, así que con diez millones de sumas por hilo faltará el 90 %». ¿Qué falla en ese razonamiento?
+
+<Pista>
+
+Para que no se pierda nada, uno de los hilos tiene que haber guardado antes de que el otro lea. Mira cuántos pasos quedan entonces por colocar.
+
+</Pista>
+
+<Solucion>
+
+1. L1 S1 G1 L2 S2 G2 acaba en 2. L1 L2 S1 S2 G1 G2 acaba en 1.
+2. Con dos pasos por hilo hay seis historias. En dos no se pierde nada, L1 G1 L2 G2 y la contraria, y en las otras cuatro sí. Son cuatro de seis en lugar de dieciocho de veinte, y las dos cuentas describen el mismo programa. Contar historias no dice nada de lo que va a pasar.
+3. Supone que todas las historias son igual de probables, y lo decide la máquina. En la medida de este capítulo, los hilos se leían a sí mismos casi siempre y se perdían rachas enteras. Con los dos en un procesador, lo más corriente es que uno haga una racha larga sin que nadie lo interrumpa, y todo depende de en qué instrucción le quiten el turno. Lo que sí se puede sacar de la lista es qué resultados son posibles.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="el-total-mas-bajo" titulo="Acabar en dos" tipo="instrumento">
+
+Vuelve a la escena en la que cada hilo suma tres veces, la de <C id="concurrencia-y-paralelismo">Las sumas que faltan</C>, y consigue que el contador acabe en 2 y escribe los pasos. Después explica por qué no puede acabar en 1, y qué total mínimo tendrían dos hilos que suman diez millones cada uno.
+
+<Pista>
+
+Un hilo tiene que leer muy pronto y guardar muy tarde. Mira cuántas sumas del otro se lleva por delante, y piensa en cómo puede devolverle el favor el otro.
+
+</Pista>
+
+<Solucion>
+
+El hilo 1 lee 0 y se queda ahí. El hilo 2 hace dos sumas completas, y el contador va por 2. El hilo 1 guarda su 1. El hilo 2 empieza su última suma y lee ese 1. El hilo 1 hace las dos que le quedan, y el contador llega a 3. El hilo 2 guarda 1 + 1. El contador acaba en 2.
+
+En 1 no puede acabar. El último en guardar ha leído antes, en su última suma. Para guardar un 1 tendría que haber leído un 0, y a esas alturas ya ha guardado sus dos primeras sumas, así que en el contador no queda ningún 0, ni suyo ni del otro, que siempre guarda 1 o más.
+
+Con diez millones por hilo vale el mismo plan y el mínimo es también 2. En nuestras medidas no hemos bajado de diez millones, porque para llegar a 2 haría falta que las dos interrupciones cayeran en su sitio exacto.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="un-grupo-de-hilos" titulo="Un grupo de hilos que no repita trabajo" tipo="codigo">
+
+Escribe un programa en el que cuatro `std::jthread` se repartan diez mil tareas numeradas. Cada hilo pide el número siguiente, hace la tarea y pide otro, hasta que no quedan. Comprueba al final que cada una se ha hecho exactamente una vez.
+
+Después cambia la petición por un `load` y un `store` separados. Antes de ejecutarlo, piensa qué puede salir mal. ¿Habrá tareas repetidas, tareas sin hacer o las dos cosas?
+
+<Pista>
+
+Un solo `std::atomic<int>` guarda la siguiente tarea. `fetch_add` devuelve el valor que había antes de sumar, que es la que te toca. Para la comprobación, un array de contadores atómicos, uno por tarea.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="concurrencia-y-paralelismo/grupo" archivo="grupo.cpp" region="pedir" />
+
+<Codigo ejemplo="concurrencia-y-paralelismo/grupo" archivo="grupo.cpp" region="grupo" />
+
+El `vector` de `jthread` se destruye en la llave que cierra el bloque, y ahí se espera a los cuatro. La función `reparte` puede contar después sin miedo a que alguien siga trabajando.
+
+<Salida ejemplo="concurrencia-y-paralelismo/grupo" paso="repartir" />
+
+Con dos pasos salen tareas repetidas. Dos hilos leen el mismo número y los dos se quedan con esa tarea. Un `store` que llega tarde puede además devolver el contador a un número por el que ya había pasado, y se repite una racha. Sin hacer no queda ninguna. Para guardar un 8 alguien ha tenido que leer un 7, y quien lee un 7 hace la tarea 7, así que el contador no se puede saltar un número.
+
+Es el mismo fallo que el de las sumas, con otra cara. Aquí no falta nada. Alguien ha cobrado dos veces.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-unidad" titulo="Elige con qué lo harías" tipo="diseno">
+
+Para cada caso elige procesos, un grupo de hilos, un bucle de eventos, corutinas, fibras o una mezcla, y di qué dato te haría cambiar de opinión.
+
+1. Un servidor con cincuenta mil conexiones de chat, casi todas calladas.
+2. Aplicar un filtro a una foto de cien megapíxeles.
+3. Un editor que carga complementos escritos por desconocidos.
+4. Un simulador con código de hace quince años, lleno de funciones que llaman a funciones, donde muchas necesitan esperar el resultado de otra.
+5. El servidor del punto 1, con una petición nueva que cifra un archivo y tarda medio segundo.
+
+<Pista>
+
+Pregunta en cada caso qué se hace la mayor parte del tiempo, calcular o esperar, y qué pasa si una de las partes falla o se entretiene.
+
+</Pista>
+
+<Solucion>
+
+1. Un bucle de eventos o corutinas encima de uno. Casi todo es espera, y con cuarenta o cien bytes por espera caben sin esfuerzo. Con un hilo por conexión habría cincuenta mil pilas. Si cada mensaje costara mucho procesador, un solo hilo no llegaría, y haría falta un bucle por núcleo.
+2. Un grupo de hilos, tantos como núcleos, con un trozo de imagen cada uno. No espera a nadie y los trozos no se hablan. Si la foto fuera de cien por cien píxeles, el encargo costaría más que el filtro y lo haría un hilo.
+3. Procesos. Un complemento que se estropea no puede llevarse el editor ni leerle la memoria. Cuesta copiar los datos que se pasen, y si fueran enormes habría que preparar memoria compartida.
+4. Fibras. Es el caso del juego. Se puede esperar desde cualquier profundidad sin tocar las firmas de las funciones que hay en medio. Si el código fuera nuevo, unas corutinas gastarían mucha menos memoria.
+5. El mismo bucle, con un grupo de hilos al lado. El cifrado se le encarga al grupo y el bucle sigue atendiendo. Si se hiciera en el bucle, cada cifrado dejaría medio segundo sin respuesta a cincuenta mil personas.
+
+</Solucion>
+</Ejercicio>

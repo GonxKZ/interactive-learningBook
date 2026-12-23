@@ -24,7 +24,7 @@ function Sitio({ estado, sitio, pieza }: { readonly sitio: number } & Pick<Props
       {...pieza(`array/${sitio}`)}
     >
       <b data-valor>{estado.valores[sitio]}</b>
-      <i aria-hidden>{mal ? `≠${estado.bien[sitio] ?? 0}` : ''}</i>
+      {mal && <i aria-hidden>≠{estado.bien[sitio] ?? 0}</i>}
       <small>{sitio}</small>
     </span>
   );

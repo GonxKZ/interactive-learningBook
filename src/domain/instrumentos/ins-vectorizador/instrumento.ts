@@ -5,7 +5,6 @@ import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 
 const TRES: Configuracion = { distancia: 3, carriles: 2, cuantos: 15 };
 const SIETE: Configuracion = { distancia: 7, carriles: 4, cuantos: 23 };
-const DELANTE: Configuracion = { distancia: -3, carriles: 1, cuantos: 11 };
 
 export const mesaDelVectorizador: Mesa<Configuracion, Estado, Accion, Suceso> = {
   ficha: {
@@ -48,9 +47,9 @@ export const mesaDelVectorizador: Mesa<Configuracion, Estado, Accion, Suceso> = 
     },
     {
       id: 'siete-atras',
-      titulo: 'Siete atrás, y caben ocho',
+      titulo: 'Un carril de más',
       invitacion:
-        'Ahora lee siete sitios más atrás. En el registro de la derecha hay ocho carriles, uno más de los que admite la distancia.',
+        'Ahora lee siete sitios más atrás. Con ocho carriles hay uno más de los que admite la distancia.',
       configuracion: SIETE,
       comparar: { rotulos: ['Cuatro carriles', 'Ocho carriles'], configuracion: { ...SIETE, carriles: 8 } },
       horizonte: 8,
@@ -65,25 +64,6 @@ export const mesaDelVectorizador: Mesa<Configuracion, Estado, Accion, Suceso> = 
         },
       },
       fotogramas: [0, 1, 2, 4, 8],
-    },
-    {
-      id: 'hacia-delante',
-      titulo: 'Tres más adelante',
-      invitacion:
-        'Este bucle lee de donde todavía no ha pasado, `a[i] = a[i + 3] + 1`. A un lado va de uno en uno y al otro, de ocho en ocho.',
-      configuracion: DELANTE,
-      comparar: { rotulos: ['De uno en uno', 'Ocho carriles'], configuracion: { ...DELANTE, carriles: 8 } },
-      horizonte: 16,
-      prediccion: {
-        segun: 'las-dos-historias',
-        pregunta: '¿Acabarán los dos arrays iguales?',
-        opciones: ['Sí', 'No'],
-        correcta: ([{ estado: uno }, { estado: ocho }]) =>
-          uno.valores.join(' ') === ocho.valores.join(' ') ? 0 : 1,
-        explicacion: ([, { estado }]) =>
-          `Con ocho carriles hay ${equivocados(estado).length === 0 ? 'cero' : equivocados(estado).length} números mal. Cada vuelta lee un sitio que ninguna anterior ha tocado, así que da igual leerlo antes, y se pueden poner todos los carriles que haya.`,
-      },
-      fotogramas: [0, 1, 2, 8, 16],
     },
     {
       id: 'libre',

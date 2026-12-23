@@ -49,6 +49,14 @@ const ficha: FichaDeMesa = {
       recurso: '16_pap_2006_chang_dean_ghemawat_bigtable_osdi',
       lugar: '§ 5.3, § 5.4 y § 6 (p. 6 y 7)',
     },
+    {
+      recurso: 'arxiv-2019-luo-carey-lsm-survey',
+      lugar: '§ 2.3 (p. 7, qué se gana y qué se pierde al fundir por niveles o por tamaños)',
+    },
+    {
+      recurso: 'cassandra-2022-compaction-4-1',
+      lugar: '«Common options», `min_threshold` (esperar a tener cuatro tablas)',
+    },
   ],
 };
 

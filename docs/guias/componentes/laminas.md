@@ -206,4 +206,8 @@ El que se imprime y se ve sin JavaScript está en `dibujo.tsx` y se compone con 
 
 Los vínculos los traza el programa al construir, y rodea con ellos las piezas y los rótulos. Deja 20 unidades libres entre las que se unen. Los colores y los tamaños de letra salen de los tokens. Si un rótulo no cabe, ensancha su bloque o lleva el detalle a su texto.
 
+En el libro, el dibujo encoge hasta entrar entero en la página con su título, y no se desliza nunca. Un nombre que se quedaría en menos de 11 píxeles deja en su sitio el número de la pieza, que es el de su ficha. Si en la pieza no cabe ni el número, la representa la que la contiene: al tocarla se abre su ficha, con la lista de las de dentro. Tú no tienes que hacer nada para esto, salvo dejar sitio. En una página de 340 píxeles, una pieza de menos de 20 de ancho se queda sin número.
+
+El verbo de un vínculo no se escribe encima de otra línea que se vea a la vez. Si no encuentra sitio se queda sin escribir, y se lee al tocar la línea.
+
 Quien dibuje de otra manera, por ejemplo en un lienzo, tiene en `src/ui/anatomia/dibujante.ts` lo que el controlador le va a pedir, y en `src/ui/anatomia/_pruebas/lienzo.ts` el ejemplo más corto que lo cumple.

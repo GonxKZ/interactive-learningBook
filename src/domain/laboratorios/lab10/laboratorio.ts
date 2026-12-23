@@ -6,6 +6,7 @@ const portada: Laboratorio = {
   resumen:
     'El mundo de un videojuego guardado de varias maneras, y lo que le cuesta a la memoria moverlo sesenta veces por segundo.',
   mesas: ['arquitecturas', 'componentes'],
+  previstas: ['bucle'],
 };
 
 export default portada;

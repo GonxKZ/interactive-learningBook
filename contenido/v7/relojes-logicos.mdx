@@ -54,11 +54,11 @@ Lo que ha estado en la red es lo que ha esperado el cliente menos lo que ha tard
 
 <Ecuacion id="ec-desfase-de-un-reloj" />
 
-La trampa está en ese «si». Un paquete puede encontrar una cola a la ida y ninguna a la vuelta, y quien pregunta no tiene manera de saberlo. Este cliente va 37 milisegundos atrasado y pregunta ocho veces:
+La trampa está en ese «si». Un paquete puede encontrar una cola a la ida y ninguna a la vuelta, y quien pregunta no tiene manera de saberlo. Este cliente es de mentira, con colas puestas al azar, y así se puede ver lo que uno de verdad no ve. Va 37 milisegundos atrasado y pregunta ocho veces:
 
 <Salida ejemplo="relojes-logicos/hora" paso="ntp" />
 
-El error es la mitad de la diferencia entre las dos primeras columnas. El cliente no ve esas columnas, solo la tercera. Sabe que el error no puede pasar de la mitad de lo que se ha tardado en la red, que es el caso en que un camino lo ha gastado todo y el otro nada. Por eso pregunta muchas veces, a varios servidores, y se fía más de las respuestas que han tardado poco.
+El error es la mitad de la diferencia entre las dos primeras columnas. El cliente solo conoce la tercera. Sabe que el error no puede pasar de la mitad de lo que se ha tardado en la red, que es el caso en que un camino lo ha gastado todo y el otro nada. Por eso pregunta muchas veces, a varios servidores, y se fía más de las respuestas que han tardado poco.
 
 Los servidores están en estratos. En el 0 están los relojes atómicos y los receptores de GPS, los del 1 tienen uno enchufado, los del 2 preguntan a los del 1, y así. Con una red buena se consiguen unos pocos milisegundos de error, y con una mala puede ser mucho más <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§3.2, p. 29" />. En el foro pasaban diez entre una cosa y la siguiente, y entre dos programas del mismo edificio pueden pasar décimas. NTP reduce el problema y no lo quita.
 

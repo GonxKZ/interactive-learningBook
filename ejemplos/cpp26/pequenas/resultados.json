@@ -1,0 +1,58 @@
+{
+  "id": "cpp26/pequenas",
+  "huella": "34ac895da8b3d1f56d22d2ee78cd804b0cfec22ebbff50d96758fa2d0890da5f",
+  "huellas": {
+    "manifiesto": "bffa6d649cfa5af18c0ec35af74c6fd46a579651d446dabb178d57c16d818e4f",
+    "archivos": [
+      {
+        "nombre": "sala.cpp",
+        "huella": "c2d4dda1d620f2df2d984e941c67fbaeec67283b198cafe19b1f54dcb53885ea"
+      },
+      {
+        "nombre": "plano.txt",
+        "huella": "67e5bdac1043b96c00b7d4bbbadcfb6c84e635689d284f719da4e72dbede3857"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:24:53.307Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++26 -Wall -Wextra sala.cpp -o sala && ./sala",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la 4 está en la fila 1, sitio 5\nla 17 está en la fila 3, sitio 8\nla 30 no existe\nla 8 es de la fila 2\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra sala.cpp -o sala && ./sala",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la 4 está en la fila 1, sitio 5\nla 17 está en la fila 3, sitio 8\nla 30 no existe\nla 8 es de la fila 2\n",
+      "errores": "sala.cpp:11:2: warning: #embed is a Clang extension [-Wc23-extensions]\n   11 | #embed \"plano.txt\"\n      |  ^\n1 warning generated.\n"
+    },
+    {
+      "id": "aforo",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -DAFORO=12 -c sala.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sala.cpp:16:23: error: static assertion failed: el plano tiene 18 butacas y caben 12\nsala.cpp:16:23: note: the comparison reduces to ‘(18 <= 12)’\n"
+    },
+    {
+      "id": "motivo",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -DCON_DECIMALES -c sala.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "sala.cpp:47:11: error: use of deleted function ‘Butaca buscar(double)’: las butacas van de una en una\n",
+      "errores": ""
+    }
+  ]
+}

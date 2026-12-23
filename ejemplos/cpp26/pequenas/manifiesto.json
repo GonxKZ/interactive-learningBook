@@ -1,0 +1,51 @@
+{
+  "id": "cpp26/pequenas",
+  "titulo": "Un cine con unas cuantas novedades",
+  "archivos": [
+    "sala.cpp",
+    "plano.txt"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++26 -Wall -Wextra sala.cpp -o sala && ./sala",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la 17 está en la fila 3"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra sala.cpp -o sala && ./sala",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la 17 está en la fila 3"
+        }
+      }
+    },
+    {
+      "id": "aforo",
+      "titulo": "Si no caben",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -DAFORO=12 -c sala.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "el plano tiene 18 butacas y caben 12"
+      }
+    },
+    {
+      "id": "motivo",
+      "titulo": "Pedir la butaca 2.5",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -DCON_DECIMALES -c sala.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "las butacas van de una en una"
+      }
+    }
+  ],
+  "determinista": true
+}

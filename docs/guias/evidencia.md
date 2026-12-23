@@ -116,7 +116,8 @@ Cada ejecución empieza en una copia nueva de los archivos declarados, montada e
 - no tiene red;
 - ve las mismas herramientas del sistema que tú, en el mismo orden. Rust y Node, si los instalaste en tu carpeta personal, se montan aparte;
 - tiene como mucho 120 s de reloj, 2.048 MiB de memoria (contando lo que escriba en `/tmp`), 512 procesos, archivos de 256 MiB y 1 MiB de salida por canal. Lo que se pase se corta y el paso falla, sin guardar nada;
-- si usa la tarjeta gráfica (un `.cu`, o `nvcc`, `compute-sanitizer` o `nvidia-smi` en una orden), espera su turno en `/tmp/estratos-gpu.lock`. La espera no cuenta en el límite.
+- si usa la tarjeta gráfica (un `.cu`, o `nvcc`, `compute-sanitizer` o `nvidia-smi` en una orden), espera su turno en `/tmp/estratos-gpu.lock`. La espera no cuenta en el límite;
+- si algún archivo suyo incluye `<linux/kvm.h>`, ve `/dev/kvm` y puede crear máquinas virtuales. Los demás ejemplos no lo ven. En un equipo sin `/dev/kvm`, o que no deje abrirlo, `pnpm ejemplos` lo salta, dice por qué y deja `resultados.json` como estaba.
 
 ## Programas para una placa que no tienes
 

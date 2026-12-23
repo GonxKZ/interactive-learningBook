@@ -3,6 +3,7 @@
   "titulo": "Tres funciones y un millón de pruebas",
   "archivos": [
     "a-ciegas.rs",
+    "dos-iguales.rs",
     "con-kani.rs"
   ],
   "pasos": [
@@ -14,6 +15,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "ningún fallo"
+        }
+      }
+    },
+    {
+      "id": "dos-iguales",
+      "titulo": "Buscar un número al que le siga el mismo",
+      "orden": "rustc --edition 2024 -O dos-iguales.rs -o d && ./d",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el mismo: 0"
         }
       }
     },

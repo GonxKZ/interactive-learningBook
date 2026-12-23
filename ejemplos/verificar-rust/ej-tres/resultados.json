@@ -1,12 +1,16 @@
 {
   "id": "verificar-rust/ej-tres",
-  "huella": "5edbeb53d9f9df19c66bc6b2403638bd66c9464a8924ec3a894011c145a07ba3",
+  "huella": "339db96f87aa778892957f321f2e04e53fae03d35e6fa9e90ea4839a19c29195",
   "huellas": {
-    "manifiesto": "a3e2facda4a88642f7dad2c4affaf6ee0569bf2fb4c18d29a9056f043dcb8e65",
+    "manifiesto": "c2a4cffd15a46bc713d4553bd5c96bfd7b41a204f3e1f460e101f518818537a5",
     "archivos": [
       {
         "nombre": "a-ciegas.rs",
         "huella": "03e1114e8a3c7723f416a5c9dfd07da3c10786bfce0c956b77e54b3e7d056972"
+      },
+      {
+        "nombre": "dos-iguales.rs",
+        "huella": "b0da629389c2ea40efe00d7291b4ccadf28e58b57c030d644200f022d00cd43b"
       },
       {
         "nombre": "con-kani.rs",
@@ -14,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:55:01.735Z",
+  "ejecutado": "2026-12-23T13:37:49.063Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "kani": "Kani Rust Verifier 0.69.0 (standalone)",
@@ -28,6 +32,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "un millón de veces cada una, y ningún fallo\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-iguales",
+      "orden": "rustc --edition 2024 -O dos-iguales.rs -o d && ./d",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "números a los que les sigue el mismo: 0\n",
       "errores": ""
     },
     {

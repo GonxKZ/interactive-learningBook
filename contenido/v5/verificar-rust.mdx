@@ -102,7 +102,7 @@ Lo bueno de tener el contrato es que quien llame a `medio` ya no necesita mirarl
 
 <Salida ejemplo="verificar-rust/contrato" paso="demuestra" />
 
-Demostrar así, función a función y cada una con lo que prometen las que llama, es la <Define id="verificacion-deductiva">verificación deductiva</Define>. Con los bucles se hace lo mismo. Se escribe un <T id="invariante">invariante</T> y se demuestra una vuelta cualquiera, en vez de todas. Kani, si no se le da uno, sigue el bucle vuelta a vuelta hasta el tope que se le ponga, y lo que demuestra vale hasta ese tope.
+Demostrar así, función a función y cada una con lo que prometen las que llama, es la <Define id="verificacion-deductiva">verificación deductiva</Define>. Con los bucles se hace lo mismo. Se escribe un <T id="invariante">invariante</T> y se demuestra una vuelta cualquiera, en vez de todas. Kani, si no se le da uno, sigue el bucle vuelta a vuelta. Hay que decirle cuántas da como mucho, y si puede dar más no demuestra nada y avisa. Por eso se le dan datos de un tamaño fijo, como un array de diez elementos, y lo demostrado vale para ese tamaño.
 
 ## De quién es cada celda
 
@@ -174,21 +174,23 @@ Un verificador solo sabe lo que se le ha dicho. En otro artículo, Prusti avisa 
 
 Si `a ↦ 1` quiere decir que la celda es mía, ningún otro hilo puede tocarla, y se puede razonar como si no hubiera más hilos. Eso vale mientras cada uno trabaje con lo suyo. En un `Arc` con dos dueños la celda es de los dos, y ninguno puede decir que es suya.
 
-Iris, de Ralf Jung, Robbert Krebbers y otros, es una lógica de separación hecha para esos casos <F id="10-2018-jung-et-al-iris-from-the-ground-up-jfp18" en="§1 y §2.1" />. Deja inventar recursos que no están en la memoria. Para el `Arc` se inventan unas fichas, una por dueño, que solo existen en la demostración. Todos los hilos se comprometen a mantener un invariante, que el contador es el número de fichas repartidas. Clonar suma uno y crea una ficha. Soltar entrega la suya y resta uno. Si al restar el contador pasa de 1 a 0, es que no queda ninguna ficha en manos de nadie, y entonces la celda vuelve a ser de uno solo, que ya la puede destruir. A esas fichas se las llama estado fantasma, porque el programa no sabe que existen <F id="10-2021-jung-jourdan-krebbers-dreyer-safe-systems-programming-in-rust-ca" en="«Using the Iris logic to encode safety contracts»" />.
+Iris, de Ralf Jung, Robbert Krebbers y otros, es una lógica de separación hecha para esos casos <F id="10-2018-jung-et-al-iris-from-the-ground-up-jfp18" en="§1 y §2.1" />. Deja inventar recursos que no están en la memoria. Para el `Arc` se inventan unas fichas, una por dueño, que solo existen en la demostración. Cada una trae una parte del derecho a la celda. Con una parte se puede leer, y para escribir o destruir hacen falta todas. Todos los hilos se comprometen a mantener un invariante, que el contador es el número de fichas repartidas. Clonar suma uno y crea una ficha. Soltar entrega la suya y resta uno. Si al restar el contador pasa de 1 a 0, es que han vuelto todas, y quien ha restado tiene otra vez el derecho entero y ya puede destruir la celda. A esas fichas se las llama estado fantasma, porque el programa no sabe que existen <F id="10-2021-jung-jourdan-krebbers-dreyer-safe-systems-programming-in-rust-ca" en="«Using the Iris logic to encode safety contracts»" />.
 
-Las demostraciones de estas son larguísimas, y quien las lee puede saltarse el paso que falla. En la tesis de Viktor Vafeiadis, de 2008, había una que estaba mal. Lo contaron los autores de un artículo de 2020, y él les ha dado la razón <F id="10-2020-jung-et-al-future-is-ours-prophecy-variables-popl20" en="§1.1" />. Iris está escrito dentro de Coq, un programa que comprueba demostraciones paso a paso. Si quien la escribe se equivoca, Coq no le deja seguir. Hay que fiarse del comprobador, que es pequeño, y de que lo que se ha demostrado es lo que se quería.
+Las demostraciones de estas son larguísimas, y quien las lee puede saltarse el paso que falla. En la tesis de Viktor Vafeiadis, de 2008, había una que estaba mal. Lo contaron los autores de un artículo de 2020, y él les ha dado la razón <F id="10-2020-jung-et-al-future-is-ours-prophecy-variables-popl20" en="§1.1" />. Iris está escrito dentro de Coq (que desde 2025 se llama Rocq), un programa que comprueba demostraciones paso a paso. Si quien la escribe se equivoca, Coq no le deja seguir. Hay que fiarse del comprobador, que es pequeño, y de que lo que se ha demostrado es lo que se quería.
 
 ## Qué quiere decir que un código respeta su tipo
 
 <Desarrolla tema="tipado-semantico" />
 
-El compilador de Rust comprueba los tipos leyendo el texto. Esta línea no la aceptaría, y no tiene ningún peligro, porque la segunda rama no se ejecuta jamás:
+El compilador de Rust comprueba los tipos leyendo el texto. Este programa no lo acepta, y no tiene ningún peligro, porque la segunda rama no se ejecuta jamás:
 
-> `if true { 5 } else { provoca_un_fallo() }`
+<Codigo ejemplo="verificar-rust/nunca-pasa" archivo="nunca.rs" />
 
-El ejemplo es de los autores de RustBelt <F id="10-2021-jung-jourdan-krebbers-dreyer-safe-systems-programming-in-rust-ca" en="«The key solution: Semantic type soundness»" />. Con un bloque `unsafe` pasa igual. El compilador no sabe decir si está bien, y puede estarlo. La función que partía una porción en dos, en <C id="unsafe-rust">Lo que permite unsafe y lo que exige a cambio</C>, no se puede escribir de una manera que él entienda, y nadie la puede usar mal.
+<Salida ejemplo="verificar-rust/nunca-pasa" paso="no-compila" />
 
-Así que en RustBelt decidieron preguntar otra cosa. En lugar de mirar si un código sigue las reglas de los tipos, miran si hace lo que su tipo promete. Para eso escribieron en Iris qué promete cada uno <F id="10-2018-jung-et-al-rustbelt-popl18" en="§1.2 y §4" />. Un `&mut i32` es el derecho a leer y escribir una celda con un entero hasta que se acabe el préstamo, y a devolverla después. Un `Arc<T>` es una de las fichas de antes. Es el <Define id="tipado-semantico">tipado semántico</Define>.
+Los autores de RustBelt ponen un ejemplo parecido <F id="10-2021-jung-jourdan-krebbers-dreyer-safe-systems-programming-in-rust-ca" en="«The key solution: Semantic type soundness»" />. Con un bloque `unsafe` pasa igual. El compilador no sabe decir si está bien, y puede estarlo. La función que partía una porción en dos, en <C id="unsafe-rust">Lo que permite unsafe y lo que exige a cambio</C>, no se puede escribir de una manera que él entienda, y nadie la puede usar mal.
+
+Así que en RustBelt decidieron preguntar otra cosa. En lugar de mirar si un código sigue las reglas de los tipos, miran si hace lo que su tipo promete. Para eso escribieron en Iris qué promete cada uno <F id="10-2018-jung-et-al-rustbelt-popl18" en="§1.2 y §4" />. Un `&mut i32` es el derecho a leer y escribir una celda con un entero hasta que se acabe el préstamo, y la obligación de devolverla después. Un `Arc<T>` es una de las fichas de antes. Es el <Define id="tipado-semantico">tipado semántico</Define>.
 
 Con eso hay dos cosas que demostrar <F id="10-2020-dang-jourdan-kaiser-dreyer-rustbelt-meets-relaxed-memory-popl20" en="§1.1" />. Una vale para todo el código sin `unsafe` de una vez, y es que si las reglas del compilador lo aceptan, cumple lo que dicen sus tipos. La otra se hace biblioteca a biblioteca, y a mano. Se coge el código de `Arc`, con su `unsafe`, y se demuestra que cada función, si recibe lo que dicen sus tipos, devuelve lo que dicen sus tipos. Un programa que solo use bibliotecas demostradas está bien, y no importa cuántas junte ni en qué orden, porque todas hablan de lo mismo.
 
@@ -215,11 +217,27 @@ Y así se usa. Un hilo lee el valor y se va, y `main` espera a ser el único due
   1. Deja pasar a otro hilo antes de volver a mirar.
 </Codigo>
 
-Parece que no puede fallar. Si el contador vale 1, el otro ya ha soltado su parte. Al pasarlo por Miri sale esto:
+<Predice
+  id="que-dice-miri-del-arc"
+  pregunta="¿Qué dice Miri de este programa?"
+  ejemplo="verificar-rust/arc"
+  paso="relajado"
+>
+  <Opcion>Nada, porque `main` no escribe hasta que el contador vale 1, y entonces el hilo ya ha leído</Opcion>
+  <Opcion correcta>Que la lectura del hilo y la escritura de `main` pueden coincidir</Opcion>
+  <Opcion>Que `main` escribe en una caja que ya se ha liberado</Opcion>
+  <Respuesta>
 
-<Salida ejemplo="verificar-rust/arc" paso="relajado" />
+  Son una <T id="carrera-de-datos" adelanto="dos hilos que tocan el mismo dato sin ponerse de acuerdo, y al menos uno escribe">carrera de datos</T>:
 
-Es una <T id="carrera-de-datos" adelanto="dos hilos que tocan el mismo dato sin ponerse de acuerdo, y al menos uno escribe">carrera de datos</T> entre la lectura del hilo y la escritura de `main`. Con `Relaxed`, `main` se entera de que el contador ha bajado, pero no de que lo que el hilo hizo antes de bajarlo ya ha terminado. Hay que leer el contador con `Acquire`, que hace pareja con el `Release` que usa `drop` al restar:
+  <Salida ejemplo="verificar-rust/arc" paso="relajado" />
+
+  </Respuesta>
+</Predice>
+
+<Secuencia id="sec-un-contador-que-baja-a-uno" />
+
+Con `Relaxed`, `main` se entera de que el contador ha bajado, pero no de que lo que el hilo hizo antes de bajarlo ya ha terminado. Hay que leer el contador con `Acquire`, que hace pareja con el `Release` que usa `drop` al restar:
 
 <Salida ejemplo="verificar-rust/arc" paso="arreglado" />
 
@@ -265,9 +283,31 @@ En la segunda versión no hay memoria. Para demostrar algo de ella sirven los as
 
 Lo que Prusti se ahorra y lo que Aeneas quita salen del mismo sitio, del comprobador de préstamos. ¿Y qué comprueba exactamente? RustBelt no contesta a eso. En su lenguaje está escrito dónde empieza y dónde acaba cada préstamo, y en Rust lo averigua el compilador.
 
-<Hito id="ms-2021-rust-polonius-tree-borrows-evolution">Oxide</Hito>, de Aaron Weiss y otros, lo pone por escrito, con unas reglas que dicen qué programas se admiten. Según sus autores, no lo había hecho nadie con todo lo que hace falta <F id="10-2021-weiss-et-al-oxide-essence-of-rust-v4" en="§1" />. El tiempo de vida de una referencia no es en él un trozo del programa. Es el conjunto de préstamos de los que puede venir, y se va calculando línea a línea. Un dato prestado con `&mut` no se puede tocar mientras ese préstamo esté en el conjunto de alguna referencia que se vaya a usar después.
+<Codigo ejemplo="verificar-rust/de-dos-sitios" archivo="despues.rs" />
 
-Con las reglas escritas se puede preguntar si coinciden con el compilador. Cogieron las pruebas con las que se comprueba esa parte de `rustc` y se las dieron a su comprobador. Coincidió en las 208 que cubre, entre las que tienen que compilar y las que no. Otras 407 las dejaron fuera, porque usan rasgos, `unsafe` o partes de la biblioteca que Oxide no tiene <F id="10-2021-weiss-et-al-oxide-essence-of-rust-v4" en="«Tested Semantics», §3.8" />.
+<Predice
+  id="la-linea-que-no-pasa"
+  pregunta="`x` es menor que `y`, así que `r` lleva a `x`. ¿Compila?"
+  ejemplo="verificar-rust/de-dos-sitios"
+  paso="despues"
+>
+  <Opcion>Sí, y escribe `10 20`</Opcion>
+  <Opcion correcta>No, por `y = 20`</Opcion>
+  <Opcion>No, por `*r = 10`</Opcion>
+  <Respuesta>
+
+  El compilador no sabe por qué rama irá el programa. Para él, `r` puede venir de `x` o de `y`, y las dos están prestadas mientras `r` se vaya a usar:
+
+  <Salida ejemplo="verificar-rust/de-dos-sitios" paso="despues" />
+
+  Con la línea de `*r = 10` antes que la de `y = 20`, compila y escribe `10 20`.
+
+  </Respuesta>
+</Predice>
+
+<Hito id="ms-2021-rust-polonius-tree-borrows-evolution">Oxide</Hito>, de Aaron Weiss y otros, lo pone por escrito, con unas reglas que dicen qué programas se admiten. Según sus autores, no lo había hecho nadie con todo lo que hace falta <F id="10-2021-weiss-et-al-oxide-essence-of-rust-v4" en="§1" />. El tiempo de vida de una referencia no es en él un trozo del programa. Es el conjunto de préstamos de los que puede venir, y se va calculando línea a línea. El de `r` tiene dos, el de `x` y el de `y`. Un dato prestado con `&mut` no se puede tocar mientras ese préstamo esté en el conjunto de alguna referencia que se vaya a usar después.
+
+Con las reglas escritas se puede preguntar si coinciden con el compilador. Cogieron las pruebas con las que se comprueba esa parte de `rustc` y se las dieron a su comprobador. Coincidió en las 208 que cubre, entre las que tienen que compilar y las que no. Otras 407 las dejaron fuera, casi todas porque usan memoria dinámica, rasgos, enumerados u otras cosas que Oxide no tiene <F id="10-2021-weiss-et-al-oxide-essence-of-rust-v4" en="«Tested Semantics», §3.8" />.
 
 ## Tipos que llevan la cuenta
 
@@ -275,7 +315,7 @@ Con las reglas escritas se puede preguntar si coinciden con el compilador. Cogie
 
 A una función se le piden bytes y devuelve un puntero, o nada si no quedan bastantes. En la firma, esa condición no sale. En RefinedC se puede poner. Es una herramienta para C, y en ella el tipo de cada cosa lleva un valor delante. `n @ int` es un entero que vale `n`, y la `n` se puede usar en el resto de la firma, como en «si `n` no pasa de `a`, un puntero, y lo que queda es `a - n`» <F id="10-2021-sammler-et-al-refinedc-pldi21" en="§1 y figura 1" />. Se llaman <Define id="tipo-refinado">tipos refinados</Define>.
 
-RefinedRust hace lo mismo con Rust, y es de las pocas que admiten código `unsafe`. Un `Vec` lleva delante la lista de lo que tiene, y `pop` dice que se queda sin el último. Con él han demostrado el `Vec` con punteros crudos que se escribe en el *Rustonomicon*, algo más sencillo que el de la biblioteca <F id="10-2024-gaher-et-al-refinedrust-pldi24" en="§6" />. Demostrar `pop` son unos 3000 pasos que da la herramienta sola. Le quedan 100 cuentas por comprobar, resuelve 95, y las otras cinco las hizo una persona en unas veinte líneas.
+RefinedRust hace lo mismo con Rust, y es de las pocas que admiten código `unsafe`. Un `Vec` lleva delante la lista de lo que tiene, y `pop` dice que se queda sin el último. Con él han demostrado lo principal del `Vec` con punteros crudos que se escribe en el *Rustonomicon*, algo más sencillo que el de la biblioteca. Crearlo, meter, sacar y leer o escribir por posición, sí, e insertar en medio, no <F id="10-2024-gaher-et-al-refinedrust-pldi24" en="§6" />. Demostrar `pop` son unos 3000 pasos que da la herramienta sola. Le quedan 100 cuentas por comprobar, resuelve 95, y las otras cinco las hizo una persona en unas veinte líneas.
 
 Lo que sale al final es una demostración para Coq. Si la parte que demuestra se equivocara, Coq no lo aceptaría, así que de esa parte no hay que fiarse. De Prusti sí, y de Kani también.
 
@@ -363,17 +403,19 @@ Cada una de estas funciones tiene un fallo, y ninguna ha fallado en un millón d
 
 <Pista>
 
-En dos de ellas el dato malo es muy raro. En la otra sale tres de cada cuatrocientas veces, y hay que mirar qué se le ha pedido.
+En dos de ellas, mira de dónde salen los números y si pueden salir como hace falta. En la otra, el dato malo sale tres de cada cuatrocientas veces, y hay que mirar qué se le ha pedido.
 
 </Pista>
 
 <Solucion>
 
-`reparto` divide por cero cuando `a` y `b` son iguales. De dos números al azar de 32 bits, eso pasa una vez de cada 4 294 967 296.
+`reparto` divide por cero cuando `a` y `b` son iguales. Con números al azar de verdad pasaría una vez de cada 4 294 967 296. Con estos no pasa nunca. El generador saca cada número del anterior, y no hay ninguno al que le siga él mismo:
 
-`sin_espacios` se sale del array si los ocho bytes son espacios. Al azar es una vez de cada 2<sup>64</sup>. En un programa de verdad, una línea en blanco es de lo más corriente.
+<Salida ejemplo="verificar-rust/ej-tres" paso="dos-iguales" />
 
-Con las dos, Kani da con el fallo:
+`sin_espacios` se sale del array si los ocho bytes son espacios. Los ocho salen de dos números seguidos, y tendrían que ser el mismo, así que tampoco habría pasado con todas las pruebas del mundo. Las pruebas al azar solo prueban lo que sabe sacar su generador. En un programa de verdad, una línea en blanco es de lo más corriente.
+
+Kani no usa ese generador, y da con los dos fallos:
 
 <Salida ejemplo="verificar-rust/ej-tres" paso="con-kani" />
 

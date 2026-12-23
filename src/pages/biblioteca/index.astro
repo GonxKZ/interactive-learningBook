@@ -20,8 +20,11 @@ const base = import.meta.env.BASE_URL;
 const urlCatalogo = `${base}biblioteca/catalogo.json`;
 const urlMapa = `${base}biblioteca/mapa.json`;
 
-/** La obra con la que se abre el mapa: la historia de Simula, que recogió ALGOL 60 y dejó las clases a C++. */
-const EJEMPLO = '05-2002-dahl-birth-of-object-orientation-simula';
+/**
+ * La obra con la que se abre el mapa: el artículo de Lamport sobre el orden de los sucesos, entre Dijkstra y
+ * Herlihy. Su hilo tiene cuatro pasos. Uno más largo sobresale por debajo del mapa y deja un hueco al lado.
+ */
+const EJEMPLO = 'lamport-1978-time-clocks';
 const ejemplo = fichaDeObra(mapa, catalogo.obras.ids.indexOf(EJEMPLO));
 if (ejemplo === null || ejemplo.pasos.length === 0) {
   throw new Error(`El mapa se abre con «${EJEMPLO}», y esa obra no está o no tiene hilo`);

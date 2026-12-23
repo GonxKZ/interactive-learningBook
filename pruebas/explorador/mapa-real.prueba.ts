@@ -142,18 +142,13 @@ describe('el mapa de verdad', () => {
     expect(catalogo.obras.ids.filter((_, posicion) => !usadas.has(posicion))).toEqual([]);
   });
 
-  it('se abre con el hilo de ALGOL 60 a C++26, y cada paso se señala con la obra de la que habla', () => {
-    const simula = catalogo.obras.ids.indexOf('05-2002-dahl-birth-of-object-orientation-simula');
-    const ficha = fichaDeObra(mapa, simula);
+  it('se abre con el hilo de Dijkstra a RCU, y cada paso se señala con la obra de la que habla', () => {
+    const ficha = fichaDeObra(mapa, catalogo.obras.ids.indexOf('lamport-1978-time-clocks'));
     expect(ficha?.pasos.map(({ anio, obra }) => [anio, obra.id])).toEqual([
-      [2026, '07-spec-2026-wg21-cpp26-n5050'],
-      [2023, '07-spec-2023-wg21-cpp23-n4950'],
-      [2020, '07-spec-2020-wg21-cpp20-n4861'],
-      [2006, '08-paper-2006-dos-reis-stroustrup-popl06'],
-      [1988, '08-paper-1988-stroustrup-parameterized-types'],
-      [1982, '07-paper-1982-stroustrup-classes-for-c'],
-      [1972, '05-2002-dahl-birth-of-object-orientation-simula'],
-      [1960, '05-1960-naur-backus-report-algol60'],
+      [2012, 'desnoyers-mckenney-2012-urcu'],
+      [1991, 'herlihy-1991-wait-free'],
+      [1978, 'lamport-1978-time-clocks'],
+      [1965, 'dijkstra-1965-ewd123'],
     ]);
   });
 

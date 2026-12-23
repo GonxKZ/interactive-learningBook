@@ -322,8 +322,8 @@ test('el mapa dibuja las 1753 obras y distingue responder de ir detrás', async 
   await expect(page.locator('.mapa__sucesiones path')).toHaveCount(sucesiones);
   expect(await trazo('.mapa__curvas path')).toBe('none');
   expect(await trazo('.mapa__sucesiones path')).not.toBe('none');
-  // Se abre con un hilo de ocho pasos ya dibujado.
-  await expect(page.locator('.mapa__hilo path')).toHaveCount(7);
+  // Se abre con un hilo de cuatro pasos ya dibujado.
+  await expect(page.locator('.mapa__hilo path')).toHaveCount(3);
   await expect(page.locator('.mapa__leyenda')).toContainText(`Son ${String(respuestas)}.`);
   await expect(page.locator('.mapa__leyenda')).toContainText(
     `Son ${String(sucesiones)}, y eso no quiere decir que le respondiera.`,
@@ -357,7 +357,7 @@ test('elegir una obra en el mapa cuenta su hilo, la guarda en la dirección y se
 
   await page.goBack();
   await expect(page).toHaveURL(/\/biblioteca\/$/u);
-  await expect(ficha.locator('h3')).toHaveText('De 1960 a 2026, de respuesta en respuesta');
+  await expect(ficha.locator('h3')).toHaveText('De 1965 a 2012, de respuesta en respuesta');
   expect(sesion.errores).toEqual([]);
 });
 
@@ -878,7 +878,7 @@ test.describe('sin JavaScript', () => {
     expect(await page.locator('[data-lista] > li').count()).toBe(40);
     expect(await page.locator('.carpetas-indice a').count()).toBe(17);
     expect(await page.locator('.mapa__tabla tbody tr').count()).toBeGreaterThan(30);
-    await expect(page.locator('[data-ficha] .paso')).toHaveCount(8);
+    await expect(page.locator('[data-ficha] .paso')).toHaveCount(4);
     await expect(page.getByRole('combobox', { name: 'Buscar por pregunta del libro' })).toBeHidden();
     expect(sesion.errores).toEqual([]);
 

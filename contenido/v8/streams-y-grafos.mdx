@@ -1,0 +1,487 @@
+Un programa sube 256 MiB a la GPU, calcula con ellos y baja el resultado. Los hemos partido en cuatro trozos y le hemos pedido a Nsight Systems que apunte cuándo se hace cada cosa. Cada carácter es un milisegundo, y el número dice de qué trozo se trata:
+
+<Salida ejemplo="streams-y-grafos/linea" paso="uno" />
+
+Siempre hay dos filas paradas. Mientras sube el trozo 2 no se calcula ni se baja nada, y eso que los núcleos de la GPU están libres y el cable de vuelta también, porque <C id="cruzar-el-bus">el bus</C> tiene unos cables para ir y otros para volver.
+
+El segundo trozo no necesita nada del primero. Podría ir subiendo mientras el otro se calcula, y los 65 milisegundos se quedarían en poco más de la mitad. El bucle que lo consigue es casi el mismo, con un argumento más en cada línea.
+
+## Una cola para cada cosa
+
+<Desarrolla tema="que-es-un-stream" />
+
+Cuando la CPU lanza un kernel no se queda a esperarlo. Lo deja apuntado en una cola y sigue con lo suyo, y la GPU va sacando trabajos de ahí. A esa cola CUDA la llama <Define id="stream-cuda">stream</Define>. Lo que está en la misma se hace en el orden en que se apuntó, y nada empieza hasta que ha acabado lo anterior <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.5.5" />. Entre dos colas distintas no hay orden ninguno, así que la GPU puede hacer un trabajo de cada una a la vez.
+
+Un stream se crea con `cudaStreamCreateWithFlags` y se le pasa a cada copia y a cada kernel. En el kernel es el cuarto número de los que van entre `<<<` y `>>>`. El tercero son los bytes de <T id="memoria-compartida-de-bloque">memoria compartida</T>, que casi siempre es un cero:
+
+<Codigo ejemplo="streams-y-grafos/solapar" archivo="solapar.cu" region="repartir" />
+
+Cada trozo va entero a una cola, y tiene que ser así. El kernel no puede empezar hasta que la copia haya llegado, y la bajada no puede empezar hasta que haya acabado el kernel. Los trozos se reparten por turnos, y el bucle termina mucho antes de que la GPU haya hecho nada, porque solo ha apuntado trabajos.
+
+Que dos colas se puedan solapar no quiere decir que se vayan a solapar. Eso depende de la GPU y de lo que tenga libre en ese momento <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.5.1" />. Además, las copias tienen que ser desde <T id="memoria-fijada">memoria fijada</T>. Con la de `malloc`, `cudaMemcpyAsync` se queda esperando, y en este bucle esperaría en cada vuelta.
+
+## Subir, calcular y bajar a la vez
+
+<Desarrolla tema="subir-calcular-y-bajar-a-la-vez" />
+
+<Predice id="cuantas-colas" pregunta="Hay cuatro trozos. ¿Cuántas colas hacen falta para que en algún momento se suba, se calcule y se baje a la vez?">
+  <Opcion>Dos</Opcion>
+  <Opcion correcta>Tres</Opcion>
+  <Opcion>Cuatro, una por trozo</Opcion>
+  <Respuesta>
+
+Con dos nunca llegan a trabajar las tres filas:
+
+<Salida ejemplo="streams-y-grafos/linea" paso="dos" />
+
+El trozo 3 va detrás del 1, en la misma cola, y no puede empezar a subir hasta que el 1 haya bajado. Con tres va en la suya, y sube mientras se calcula el 2 y baja el 1:
+
+<Salida ejemplo="streams-y-grafos/linea" paso="tres" />
+
+En la GPU hay tres partes que trabajan por separado, una que sube, otra que calcula y otra que baja. Hace falta una cola para cada una. Antes del 4 queda un hueco pequeño, porque va detrás del 1 y todavía no ha acabado de bajar.
+
+  </Respuesta>
+</Predice>
+
+En la lámina puedes seguir los trozos por las tres colas:
+
+<Lamina id="lam-tres-colas-y-dos-motores" recorrido="con-tres-streams" />
+
+Este es el mismo trabajo en dieciséis trozos en vez de cuatro, y sin Nsight Systems, que al apuntar también gasta algo de tiempo. El kernel largo es el de los dibujos, y tarda algo más que una de las copias:
+
+<Salida ejemplo="streams-y-grafos/solapar" paso="streams" />
+
+De una cola a tres se pasa de 68 a 28 milisegundos. Con ocho o con dieciséis sale lo mismo, porque ya no queda ninguna parte de la GPU sin trabajo que darle.
+
+## Con un kernel corto también se gana
+
+<Desarrolla tema="dos-motores-de-copia" />
+
+La otra columna de la tabla es con un kernel de unos 2 milisegundos. Las copias son 40 de los 42, así que ahí el cálculo casi no cuenta. Y sin embargo el tiempo también baja, de 42 a 27.
+
+Lo que se solapa es subir con bajar. Esta GPU tiene dos <T id="motor-de-copia">motores de copia</T>, y mientras uno trae un trozo el otro se lleva los resultados de otro. Con un solo motor, las subidas y las bajadas se turnarían, y las copias seguirían siendo 40 milisegundos por muchos streams que hubiera.
+
+En 2012 Mark Harris hizo esta misma prueba en dos tarjetas de NVIDIA <F id="17-2012-harris-overlap-data-transfers" en="§Overlapping Kernel Execution and Data Transfers" />. La Tesla C1060 tenía un motor. Con el bucle de antes no ganaba nada, 13,6 milisegundos contra los 12,9 del programa sin streams. La C2050 ya tenía dos, y pasaba de 10 a 5,7.
+
+## En cuántos trozos
+
+<Desarrolla tema="cuantos-trozos" />
+
+Queda por ver el otro número, el de los trozos. Aquí las colas son siempre cuatro:
+
+<Salida ejemplo="streams-y-grafos/solapar" paso="trozos" />
+
+Con uno solo no hay nada que solapar. Cuantos más trozos, menos tiempo pasa la GPU con una sola cosa al principio y al final, y hacia los dieciséis ya se ha ganado casi todo. Con 4096 cada uno es de 64 KiB, y el tiempo vuelve a subir. La CPU tiene que dar tres órdenes por trozo, y <C id="cruzar-el-bus">copiar 64 KiB</C> cuesta más por la orden que por los bytes.
+
+Se puede calcular sin probar. El primer trozo hace el recorrido entero, y después sale uno cada vez que acaba la etapa más larga, que es a la que todos acaban esperando:
+
+<Ecuacion id="ec-tiempo-en-cadena" />
+
+El kernel largo, él solo, tarda unos 24 milisegundos, y cada copia, 20. Con dieciséis trozos salen 26,5, y hemos medido 28. Es la misma cuenta que la de una <C id="segmentacion">cadena de montaje</C>, y lleva a la misma conclusión. Por mucho que partas, no vas a bajar de lo que tarda la etapa más larga.
+
+Con el kernel corto la fórmula se queda más lejos. Da 21,4 y salen 27. Le falta contar que el bus lleva algo menos en cada sentido cuando va lleno en los dos. En el capítulo del bus, subir 128 MiB eran 10 milisegundos, y subirlos y bajarlos a la vez, 12.
+
+Partir tiene otra ventaja, y es que la GPU no necesita sitio para todo. El trozo 4 va detrás del 1 en la misma cola, así que cuando empiece a subir, el 1 ya habrá bajado y su búfer estará libre. Con tres colas bastan tres búferes:
+
+<Codigo ejemplo="streams-y-grafos/solapar" archivo="pocos.cu" region="pocos" />
+
+<Salida ejemplo="streams-y-grafos/solapar" paso="pocos" />
+
+Tarda lo mismo con 48 MiB de la GPU que con 256. Así se trabaja con datos que no caben en la tarjeta, y no hay que comprobar en ningún momento qué búfer está libre, porque el orden de la cola ya lo garantiza.
+
+## El stream que espera a todos
+
+<Desarrolla tema="el-stream-por-defecto" />
+
+En los capítulos anteriores casi ningún programa decía en qué cola iba su kernel, y todos funcionaban. Lo que no dice nada va al <Define id="stream-por-defecto">stream por defecto</Define>, y ese no es una cola como las demás. Aquí hay un kernel suyo en medio de otros dos:
+
+<Codigo ejemplo="streams-y-grafos/defecto" archivo="defecto.cu" region="tres" />
+
+<Predice id="uno-sin-stream" pregunta="Cada kernel gira 8 milisegundos y ocupa muy poco, así que caben los tres a la vez. ¿Cuánto tardan entre todos?">
+  <Opcion>8 milisegundos</Opcion>
+  <Opcion>16 milisegundos</Opcion>
+  <Opcion correcta>24 milisegundos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="streams-y-grafos/defecto" paso="normal" />
+
+El segundo no empieza hasta que han acabado los de todos los demás streams, y los que se lancen después lo esperan a él <F id="17-2012-harris-overlap-data-transfers" en="§The default stream" />. Van los tres en fila aunque estén en tres colas.
+
+La última línea es la que da 8. Los streams creados con `cudaStreamNonBlocking` no hacen ese trato con el stream por defecto.
+
+  </Respuesta>
+</Predice>
+
+El nombre de esa opción despista. Un stream creado sin ella tampoco para a la CPU. Lo único que cambia es si se pone en orden con el stream por defecto o si va por su cuenta <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.5.6" />.
+
+Es un error difícil de ver, porque los resultados están bien y lo único que se nota es que las cosas no se solapan. Basta con que una función de una biblioteca lance un kernel sin decir dónde, o con que haya un `cudaMemcpy` de los de siempre, que también va por ahí.
+
+En 2015, CUDA 7 añadió otra salida. Cada hilo de la CPU puede tener un stream por defecto para él, que es como uno cualquiera y no espera a los demás <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.5.6.2" />. Se pide al compilar, con `-default-stream per-thread`. El programa es el mismo de antes, sin cambiar una letra:
+
+<Salida ejemplo="streams-y-grafos/defecto" paso="por-hilo" />
+
+En este capítulo todos los streams llevan `cudaStreamNonBlocking`, y es una buena costumbre para los tuyos.
+
+## Una marca en la cola
+
+<Desarrolla tema="eventos" />
+
+Un <Define id="evento-cuda">evento</Define> es una marca que se mete en una cola, como si fuera otro trabajo. Cuando la GPU llega a ella, apunta la hora. Si pones una antes y otra después de un kernel, sabrás cuánto ha tardado según el reloj de la GPU:
+
+<Codigo ejemplo="streams-y-grafos/eventos" archivo="reloj.cu" region="eventos" />
+
+<Salida ejemplo="streams-y-grafos/eventos" paso="reloj" />
+
+La primera columna no mide el kernel. Mide lo que tarda la CPU en dejarlo apuntado, y sale parecido con un millón de números que con 67. La segunda sí lo incluye, y también el viaje de ida y vuelta entre la CPU y la GPU, que con el kernel pequeño es una buena parte del total. Los eventos quitan ese viaje. Tampoco obligan a parar, porque se pueden poner muchos por el camino y leerlos todos al final.
+
+El manual avisa de una trampa. Si entre las dos marcas la GPU se pone con algo de otra cola, el tiempo que sale también lo lleva dentro <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="«cudaEventElapsedTime»" />. Para medir un kernel a solas no tiene que haber nada más en marcha.
+
+La marca sirve también para poner en orden dos colas. En este programa, un stream escribe un 7 al cabo de 8 milisegundos y el otro tiene que doblarlo:
+
+<Codigo ejemplo="streams-y-grafos/eventos" archivo="avisar.cu" region="avisar" />
+
+<Salida ejemplo="streams-y-grafos/eventos" paso="avisar" />
+
+Sin el evento, el segundo stream no sabe que tiene que esperar. Lee el 0 que había y lo dobla. Con `cudaStreamWaitEvent` se queda parado en ese punto de su cola hasta que la GPU pase por la marca. La CPU no ha esperado en ninguno de los dos casos, porque pedir que se espere es otro trabajo más de los que se apuntan.
+
+Este fallo es de los malos. Si el primer kernel fuera corto, el 7 podría llegar a tiempo casi siempre y el error saldría una vez de cada muchas.
+
+## Dos kernels en la misma GPU
+
+<Desarrolla tema="kernels-a-la-vez" />
+
+Dos kernels también se pueden solapar. Estos son de un solo bloque y giran 8 milisegundos cada uno:
+
+<Codigo ejemplo="streams-y-grafos/a-la-vez" archivo="a-la-vez.cu" region="lanzar" />
+
+<Salida ejemplo="streams-y-grafos/a-la-vez" paso="varios" />
+
+Un bloque ocupa un <T id="sm">SM</T>, y en esta GPU hay 36. En la misma cola van uno detrás de otro y dejan los otros 35 sin nada que hacer. Con una cola para cada kernel, 32 tardan lo que uno.
+
+La guía avisa de que podría no ser así. El controlador reparte los streams entre unas pocas colas de verdad, ocho si no se le dice otra cosa, y dos que caigan en la misma se pueden esperar sin motivo. Se cambia con la variable `CUDA_DEVICE_MAX_CONNECTIONS` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.2.3.2" />. <Epi c="observacion">En nuestra prueba, con 32 streams y sin tocar nada, no se ha esperado ninguno.</Epi>
+
+Lo que siempre lo impide es que no quede sitio. Vamos a llenar la GPU con el primer kernel. Cada bloque pide 48 KiB de memoria compartida, y <C id="memoria-compartida-de-gpu">en un SM</C> caben dos. Gira 16 milisegundos. El segundo es de un bloque y no llega a dos:
+
+<Codigo ejemplo="streams-y-grafos/a-la-vez" archivo="sitio.cu" region="lanzar" />
+
+<Predice id="uno-de-mas" pregunta="¿Con cuántos bloques del primer kernel tiene que esperar el segundo?">
+  <Opcion>Con 36, uno en cada SM</Opcion>
+  <Opcion correcta>Con 72</Opcion>
+  <Opcion>Con 73, cuando ya no quepan todos los del primero</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="streams-y-grafos/a-la-vez" paso="sitio" />
+
+Con 71 queda un hueco, y el segundo kernel entra como si estuviera solo. Con 72 no queda ninguno y espera hasta el final. Con 144 espera el doble, porque los 72 bloques que faltan del primero pasan por delante.
+
+  </Respuesta>
+</Predice>
+
+La GPU no saca un bloque que ya ha empezado para meter otro. Se puede crear un stream con más prioridad, y sus kernels pasarán antes en cuanto haya un hueco, aunque la guía solo lo da como una sugerencia y aclara que no interrumpe lo que esté en marcha <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.5.9.1" />.
+
+Un kernel normal tiene miles de bloques y llena la GPU él solo. Con dos de esos, un segundo stream no ahorra nada. Se gana con los pequeños, los que no dan para llenarla.
+
+## Lo que cuesta dar la orden
+
+<Desarrolla tema="el-coste-de-lanzar" />
+
+Cada lanzamiento le cuesta a la CPU un rato, el de preparar los argumentos y dejarle la orden a la GPU. Este kernel gira los ciclos que se le digan, y 25 000 son unos 10 microsegundos. Se ha lanzado muchas veces seguidas de tres maneras, y lo que sale es el tiempo de cada una:
+
+<Salida ejemplo="streams-y-grafos/lanzar" paso="lanzar" />
+
+De momento, las dos primeras columnas. En una, la CPU espera a que acabe cada kernel antes de lanzar el siguiente, y a todos se les suma la ida y la vuelta. En la otra los lanza sin esperar. Con kernels de 10 microsegundos o más, la orden no se nota, porque la CPU da la del siguiente mientras la GPU está con el anterior.
+
+Con los cortos sí. Un kernel de 5000 ciclos dura unos 2 microsegundos y sale a casi 4. El que no hace nada también sale a 4. La GPU ha acabado y está esperando a que llegue otra orden. Es la fórmula de los trozos otra vez, y ahora la etapa más larga es la CPU.
+
+<Epi c="observacion">Esos microsegundos dependen de la CPU y de lo ocupada que esté</Epi>, y cuando medimos lo estaba bastante. Alan Gray hizo la prueba en 2019 con una Tesla V100 y un kernel de 2,9 microsegundos. Le salía a 9,6 esperando y a 3,8 sin esperar <F id="17-2019-gray-cuda-graphs" en="§Overlapping Kernel Launch and Execution" />.
+
+Tampoco se puede dejar apuntado todo lo que se quiera. Con la GPU ocupada en un kernel de 100 milisegundos, lanzamos detrás otros que no hacen nada y miramos cuál es el primero que no vuelve enseguida:
+
+<Codigo ejemplo="streams-y-grafos/lanzar" archivo="cola-llena.cu" region="llenar" />
+
+<Salida ejemplo="streams-y-grafos/lanzar" paso="cola-llena" />
+
+Caben unos mil. El siguiente se queda parado hasta que la GPU se lleva alguno. Es algo que conviene saber si tu programa cuenta con que lanzar siempre vuelve al momento. El tamaño de esa cola se puede cambiar con otra variable, `CUDA_SCALE_LAUNCH_QUEUES` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.2.3.4" />.
+
+## Muchas órdenes en una
+
+<Desarrolla tema="grafos-cuda" />
+
+Una simulación lanza los mismos kernels en cada paso, miles de veces. Con un <Define id="grafo-cuda">grafo de CUDA</Define> se preparan una vez y después se lanzan todos con una sola llamada. La manera más corta de hacerlo es la <Define id="captura-de-stream">captura de un stream</Define>:
+
+<Codigo ejemplo="streams-y-grafos/lanzar" archivo="lanzar.cu" region="grafo" />
+
+Entre `cudaStreamBeginCapture` y `cudaStreamEndCapture` los kernels no se ejecutan. Se van apuntando, con sus argumentos. `cudaGraphInstantiate` lo deja todo listo para la GPU, y a partir de ahí cada paso es esto:
+
+<Codigo ejemplo="streams-y-grafos/lanzar" archivo="lanzar.cu" region="lanzar-el-grafo" />
+
+Es la tercera columna de la tabla. Los kernels que no hacen nada salen a poco más de medio microsegundo, y los de 5000 ciclos, casi a lo que duran. Con los de 10 microsegundos se ahorra muy poco, y con los de 50, nada. Un grafo no hace que un kernel vaya más rápido, solo quita la espera entre uno y otro.
+
+Prepararlo también cuesta:
+
+<Salida ejemplo="streams-y-grafos/lanzar" paso="preparar" />
+
+Con veinte kernels son 80 microsegundos entre capturar e instanciar. Lanzarlos uno a uno son 90 en cada paso y con el grafo, 22, de modo que al segundo paso ya se ha recuperado. Con el instrumento puedes cambiar cuántos kernels son y lo que dura cada uno:
+
+<Instrumento id="ins-lanzar-o-grafo" />
+
+Un grafo puede tener ramas. Si durante la captura un stream espera a un evento de otro, las dos colas acaban en el mismo dibujo:
+
+<Codigo ejemplo="streams-y-grafos/grafo" archivo="rombo.cu" region="rombo" />
+
+<Salida ejemplo="streams-y-grafos/grafo" paso="rombo" />
+
+Cada espera se ha convertido en una flecha. El 2 y el 3 no tienen ninguna entre ellos, y la GPU los puede hacer a la vez. También se puede escribir a mano, nodo a nodo, con `cudaGraphAddNode`, que es más largo y sirve cuando el grafo no sale de un stream <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.2.2.1" />.
+
+Al pasar un programa a grafos hay un error fácil de cometer. Muchas simulaciones tienen dos búferes, leen de uno, escriben en el otro y los cambian después de cada paso. Aquí cada paso suma uno:
+
+<Codigo ejemplo="streams-y-grafos/grafo" archivo="turnarse.cu" region="a-mano" />
+
+Y así queda al pasarlo a un grafo:
+
+<Codigo ejemplo="streams-y-grafos/grafo" archivo="turnarse.cu" region="mal" />
+
+<Predice id="diez-pasos" pregunta="Los dos búferes empiezan a cero. ¿Qué número hay después de lanzar el grafo diez veces?">
+  <Opcion>Un 10</Opcion>
+  <Opcion>Un 5</Opcion>
+  <Opcion correcta>Un 1</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="streams-y-grafos/grafo" paso="turnarse" />
+
+`std::swap` cambia las variables del programa, y el grafo se quedó con las direcciones que tenían al capturarlo. Lee el mismo 0 y escribe el mismo 1 las diez veces.
+
+  </Respuesta>
+</Predice>
+
+La solución es capturar dos pasos, el de ida y el de vuelta:
+
+<Codigo ejemplo="streams-y-grafos/grafo" archivo="turnarse.cu" region="bien" />
+
+Si lo que cambia de un paso a otro es un número, se puede corregir el argumento en el grafo ya preparado, siempre que los nodos y las flechas sean los mismos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.2.3" />. Lo que no se puede hacer durante una captura es esperar a la GPU, y CUDA devuelve un error si lo intentas, porque no hay nada ejecutándose <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.2.2.1.2.2" />.
+
+## Pedir memoria sin parar a nadie
+
+<Desarrolla tema="reservar-en-orden" />
+
+Muchos kernels necesitan un búfer de apuntes que solo sirve mientras se ejecutan. Lo natural es pedirlo antes y soltarlo después:
+
+<Codigo ejemplo="streams-y-grafos/reservar" archivo="reservar.cu" region="normal" />
+
+Con esas tres líneas en el bucle ya no se solapa nada. `cudaFree` no puede devolver una memoria que un kernel está usando, y espera a que acabe lo que haya en marcha en la GPU <F id="17-2021-brennan-stream-ordered-allocator" en="§Stream ordering efficiency" />. La salida de siempre era pedirlo todo al principio y no soltarlo hasta el final, que obliga a saber de antemano cuánto va a hacer falta.
+
+CUDA 11.2 trajo un <Define id="asignador-ordenado-por-stream">asignador ordenado por stream</Define>. Pedir y soltar son dos trabajos más de la cola:
+
+<Codigo ejemplo="streams-y-grafos/reservar" archivo="reservar.cu" region="en-orden" />
+
+`cudaMallocAsync` devuelve la dirección al momento, y esa memoria vale para lo que vaya detrás en la cola, hasta que le llegue el turno a `cudaFreeAsync`. No hay que esperar a nadie porque el orden ya dice cuándo ha dejado de usarse. Lo que se suelta se queda en una reserva, y de ahí sale lo siguiente que se pida.
+
+<Salida ejemplo="streams-y-grafos/reservar" paso="medir" />
+
+Compara las dos primeras columnas. Con `cudaMalloc` son cientos de microsegundos por vuelta, y con 256 MiB, varios milisegundos. Con la reserva son unas decenas, y eso contando que la primera petición de cada tanda sí tiene que ir al sistema.
+
+La tercera es el mismo código con un `cudaStreamSynchronize` al final de cada vuelta, y sale peor que con `cudaMalloc`. Cada vez que la CPU espera a la GPU, el controlador aprovecha para devolverle al sistema lo que sobra en la reserva, y en la vuelta siguiente hay que volver a pedirlo. Lo que se puede quedar es un umbral que de fábrica vale cero <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.3.4.2" />:
+
+<Codigo ejemplo="streams-y-grafos/reservar" archivo="reservar.cu" region="umbral" />
+
+Con eso sale la última columna, unos 15 microsegundos sea cual sea el tamaño. A cambio, tu programa se queda con esa memoria aunque no la esté usando, y los demás no la pueden pedir.
+
+## Las esperas que no se ven
+
+<Desarrolla tema="sincronizaciones-escondidas" />
+
+`cudaFree` espera sin que su nombre lo diga. Hemos probado otras llamadas, primero con la GPU libre y después con un kernel de 20 milisegundos en marcha en un stream de cada clase. Lo que se mide es cuánto tarda cada una en volver:
+
+<Salida ejemplo="streams-y-grafos/escondidas" paso="probar" />
+
+Donde pone 20 o algo más, la CPU se ha quedado esperando a un kernel con el que no tenía nada que ver. `cudaFree` lo hace siempre. `cudaMemcpy` va por el stream por defecto, así que solo espera a los streams normales. Con uno `NonBlocking` tarda milisegundo y medio, que es lo que dura su copia.
+
+El kernel lanzado sin decir stream vuelve enseguida en los tres casos. Ahí quien espera es la GPU, y desde la CPU no se nota.
+
+`cudaMalloc` no ha esperado en ninguno, aunque la guía habla de las dos juntas cuando dice que evitarlas ahorra esperas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.3.2" />, y no conviene contar con ello. Fijar memoria tampoco ha esperado a la GPU. Tarda lo suyo aunque no haya nada en marcha, así que mejor fuera del bucle.
+
+En un programa grande no se va llamada por llamada. Se le pide a Nsight Systems el tiempo que pasa la CPU en cada función, y se busca alguna que tarde lo que tarda un kernel. Este bucle tiene una:
+
+<Codigo ejemplo="streams-y-grafos/escondidas" archivo="bucle.cu" region="bucle" />
+
+<Salida ejemplo="streams-y-grafos/escondidas" paso="buscar" />
+
+Soltar un búfer tarda más de 3 milisegundos cada vez, y lanzar el kernel, una décima. La CPU se pasa casi todo el tiempo dentro de `cudaFree`. En la línea de tiempo se vería también como un hueco entre cada kernel y el siguiente.
+
+`nsys analyze` trae reglas que buscan estas cosas solas, como los huecos en los que la GPU no hace nada o las copias asíncronas desde memoria de `malloc`. Con las esperas hay que tener cuidado. Según su propia ayuda, la regla que las busca solo mira `cudaDeviceSynchronize` y `cudaStreamSynchronize`, y un `cudaFree` se le escapa.
+
+Los streams ponen en orden trabajos enteros. Dentro de un kernel hay miles de hilos que a veces también tienen que pasarse datos y esperarse unos a otros, y para eso hacen falta <C id="comunicacion-entre-hilos-de-gpu">otras herramientas</C>.
+
+## Ejercicios
+
+<Ejercicio id="con-un-solo-motor" titulo="Una GPU con un solo motor" tipo="lapiz">
+
+Una GPU tiene un único motor de copia, que sube y baja por turnos. Subir todos los datos son 20 milisegundos, bajarlos, otros 20, y el kernel tarda 24. ¿Cuánto tardaría como poco con muchos trozos? ¿Y con dos, como la de este portátil? ¿Cambiaría algo si el kernel tardara 60?
+
+<Pista>
+
+Con un solo motor, subir y bajar son la misma etapa.
+
+</Pista>
+
+<Solucion>
+
+Con un motor hay dos etapas, una de 40 milisegundos de copias y otra de 24 de cálculo. Con muchos trozos el total se acerca a la más larga, 40. En serie serían 64, así que aun así se gana.
+
+Con dos motores las etapas son de 20, 24 y 20, y el total se acerca a 24.
+
+Si el kernel tarda 60, manda él en los dos casos. Con uno o con dos motores no se baja de 60, y el segundo no serviría de nada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuando-merece-un-grafo" titulo="Cuándo merece un grafo" tipo="lapiz">
+
+Un programa da 10 000 pasos, y en cada uno lanza los mismos tres kernels. Lanzar uno le cuesta a la CPU 4 microsegundos, y en un grafo, 0,6. ¿Cuánto tarda el programa de las dos maneras si cada kernel dura 2 microsegundos? ¿Y si dura 50?
+
+<Solucion>
+
+Son 30 000 kernels. Sin grafo, cada uno sale a lo que sea más largo, la orden o el kernel. Con los de 2 microsegundos es la orden, 4, y en total 120 milisegundos. Con el grafo manda el kernel, y son 60. Se tarda la mitad.
+
+Con los de 50 manda el kernel de las dos maneras y sale 1,5 segundos. El grafo no aporta nada.
+
+En la tabla del capítulo pasa lo mismo con 5000 y con 125 000 ciclos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-esperas" titulo="Tres esperas en un bucle" tipo="codigo">
+
+Este bucle tendría que solapar los trozos, y en Nsight Systems se ve todo en fila. Encuentra las tres cosas que lo impiden y arréglalas.
+
+```cpp
+float *cpu = static_cast<float *>(malloc(TROZOS * BYTES));
+for (int t = 0; t < TROZOS; ++t) {
+    cudaStream_t cola = colas[t % 3];
+    float *en_gpu;
+    cudaMalloc(&en_gpu, BYTES);
+    cudaMemcpyAsync(en_gpu, cpu + t * CUANTOS, BYTES, cudaMemcpyHostToDevice, cola);
+    calcular<<<BLOQUES, 256, 0, cola>>>(en_gpu);
+    cudaMemcpyAsync(cpu + t * CUANTOS, en_gpu, BYTES, cudaMemcpyDeviceToHost, cola);
+    cudaFree(en_gpu);
+}
+cudaDeviceSynchronize();
+```
+
+<Pista>
+
+Una tiene que ver con de dónde sale la memoria de la CPU y otra con la de la GPU. La tercera solo se ve en la bajada.
+
+</Pista>
+
+<Solucion>
+
+La memoria de `cpu` es de `malloc`, así que las dos copias esperan. La peor es la de bajada, que se queda parada hasta que ha subido el trozo y ha acabado el kernel. Y aunque las copias no esperasen, lo haría `cudaFree`.
+
+Con `cudaMallocHost` se arreglan las copias. Para la memoria de la GPU valen tres búferes, uno por cola, pedidos antes del bucle:
+
+```cpp
+float *cpu, *gpu;
+cudaMallocHost(&cpu, TROZOS * BYTES);
+cudaMalloc(&gpu, 3 * BYTES);
+for (int t = 0; t < TROZOS; ++t) {
+    const int s = t % 3;
+    float *en_cpu = cpu + t * CUANTOS, *en_gpu = gpu + s * CUANTOS;
+    cudaMemcpyAsync(en_gpu, en_cpu, BYTES, cudaMemcpyHostToDevice, colas[s]);
+    calcular<<<BLOQUES, 256, 0, colas[s]>>>(en_gpu);
+    cudaMemcpyAsync(en_cpu, en_gpu, BYTES, cudaMemcpyDeviceToHost, colas[s]);
+}
+cudaDeviceSynchronize();
+```
+
+Es el programa de los 48 MiB. También se podría pedir y soltar dentro del bucle con `cudaMallocAsync` y `cudaFreeAsync`, en la cola del trozo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-rama-suelta" titulo="Una rama suelta" tipo="codigo">
+
+En la captura de los cuatro kernels alguien quita el último y, con él, las dos líneas que hacían que el primer stream esperase al segundo:
+
+<Codigo ejemplo="streams-y-grafos/grafo" archivo="suelto.cu" region="suelto" />
+
+¿Qué crees que hace `cudaStreamEndCapture`? ¿Por qué no le parece bien?
+
+<Solucion>
+
+Devuelve un error y no hay grafo:
+
+<Salida ejemplo="streams-y-grafos/grafo" paso="suelto" />
+
+La captura empezó en `uno` y tiene que acabar en `uno`. El kernel de `otro` se ha apuntado porque esperaba a un evento de la captura, pero nada de `uno` lo espera a él. Quien lance el grafo en un stream y espere a ese stream creería que ha acabado todo, y no sería verdad. La guía exige que cualquier rama vuelva al stream en el que empezó la captura <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.2.2.1.2.1" />.
+
+Se arregla dejando el evento y la espera, aunque después no venga ningún kernel.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="bloques-de-16-kib" titulo="Con bloques de 16 KiB" tipo="lapiz">
+
+El programa que llena la GPU pedía 48 KiB por bloque. Si pide 16, ¿con cuántos bloques del primer kernel tendrá que esperar el segundo? Un SM tiene 100 KiB para repartir, y CUDA se guarda uno por cada bloque.
+
+<Solucion>
+
+Cada bloque ocupa 17 KiB. En 100 caben cinco, y en 36 SM, 180:
+
+<Salida ejemplo="streams-y-grafos/a-la-vez" paso="sitio-de-16" />
+
+Con 179 queda un hueco y con 180 no.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="guardar-mientras-simula" titulo="Guardar sin parar la simulación" tipo="diseno">
+
+Una simulación cambia 1 GiB de datos en la GPU en cada paso, y cada paso son 80 milisegundos. Cada diez pasos hay que guardar una copia en el disco. Hoy se para, copia a la CPU, escribe en el disco y sigue. Diséñalo para que la simulación no se pare. Di qué búferes harían falta, en qué cola iría cada cosa y quién espera a quién.
+
+<Pista>
+
+La copia a la CPU tarda lo mismo que un paso, y mientras tanto nadie puede cambiar esos datos. Copiar dentro de la GPU es unas ocho veces más rápido.
+
+</Pista>
+
+<Solucion>
+
+Harían falta 1 GiB más en la GPU y un búfer fijado en la CPU, dos si el disco es lento.
+
+La simulación va en un stream. Cada diez pasos se mete en esa misma cola una copia de los datos al búfer de la GPU, que no cruza el bus y tarda unos 10 milisegundos, contando que hay que leer un gigabyte y escribir otro. Detrás va un evento, y la simulación sigue con el paso siguiente.
+
+Otro stream espera a ese evento y baja el búfer a la CPU. Son otros 80 milisegundos, pero los hace un motor de copia mientras los núcleos simulan. Detrás va un segundo evento, y un hilo de la CPU lo espera para escribir en el disco.
+
+Falta la dirección contraria. Antes de volver a llenar el búfer de la GPU hay que saber que ya se ha bajado, así que la copia de dentro espera al segundo evento del turno anterior. Y antes de bajar a un búfer de la CPU hay que saber que ese ya está en el disco. Eso la GPU no lo sabe, y lo tiene que comprobar el programa antes de pedir la bajada.
+
+Si en diez pasos, 800 milisegundos, el disco no acaba de escribir 1 GiB, da igual cuántos búferes haya, porque se irán llenando. Habrá que guardar menos veces.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mide-tus-colas" titulo="Mide tus colas" tipo="codigo">
+
+Ejecuta los programas del solape y de los lanzamientos en otra GPU. ¿Cuántos motores de copia tiene? Con el kernel corto, ¿cuánto se acerca el tiempo al de la copia más larga? ¿Cuánto cuesta allí lanzar un kernel que no hace nada, y con cuántos microsegundos de kernel deja de notarse?
+
+<Pista>
+
+El número de motores está en `asyncEngineCount`, dentro de lo que devuelve `cudaGetDeviceProperties`.
+
+</Pista>
+
+<Solucion>
+
+Con dos motores, el kernel corto debería dejarte cerca de lo que tarda la copia en un sentido, algo por encima porque el bus va lleno en los dos. Si te sale la suma de las dos copias, mira primero si la memoria está fijada y si todos los streams llevan `cudaStreamNonBlocking`.
+
+El coste de lanzar depende más de la CPU que de la GPU. El kernel deja de notarlo cuando dura más que la orden. Aquí, con la máquina cargada, eran unos 4 microsegundos. Repítelo sin nada más en marcha y te saldrán menos.
+
+</Solucion>
+
+</Ejercicio>

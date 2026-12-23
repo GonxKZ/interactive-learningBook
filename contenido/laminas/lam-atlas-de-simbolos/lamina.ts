@@ -100,7 +100,7 @@ const lamina: Lamina = {
       nombre: 'Llamar a `operator*`',
       queEs: 'Si uno de los dos es de una clase, llama a la función que esa clase haya escrito.',
       porQue: 'Una matriz o un puntero inteligente se usan mejor con la notación de siempre.',
-      seLee: 'llama a operator* con a y b',
+      seLee: 'llama a operator asterisco con a y b',
       ejemplo: 'Flecha a, b; a * b;',
       cuidado: 'La función puede hacer cualquier cosa. Que sea un producto depende de quien la escribió.',
       desde: 'C++98',

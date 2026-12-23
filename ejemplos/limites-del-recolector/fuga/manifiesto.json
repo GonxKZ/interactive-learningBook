@@ -1,0 +1,55 @@
+{
+  "id": "limites-del-recolector/fuga",
+  "titulo": "Una caché que no suelta",
+  "archivos": [
+    "Escaparate.java",
+    "ConTope.java"
+  ],
+  "pasos": [
+    {
+      "id": "fuga",
+      "titulo": "Con 64 MiB",
+      "orden": "javac Escaparate.java && java -Xmx64m Escaparate",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se acaba la memoria en la visita"
+        }
+      }
+    },
+    {
+      "id": "registro",
+      "titulo": "Lo que consigue cada pausa",
+      "orden": "javac Escaparate.java && java -XX:+UseSerialGC -Xmx64m -Xlog:gc:file=r:tags Escaparate > n; grep Pause r | sed -n \"1p;3p;5p;7p;9p;\\$p\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pause"
+        }
+      }
+    },
+    {
+      "id": "quien",
+      "titulo": "Qué hay en el montón cuando ya no cabe más",
+      "orden": "javac Escaparate.java && java -XX:+UseSerialGC -Xmx64m -Xlog:gc+classhisto=trace:file=r:none Escaparate > n; grep \"after full\" -B 600 -m 1 r | grep -A 5 \"#instances\" | tail -n 6 | sed \"s/GC([0-9]*) //; s/ (java.base.*//\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "java.util.HashMap$Node"
+        }
+      }
+    },
+    {
+      "id": "tope",
+      "titulo": "Con un tope de mil",
+      "orden": "javac ConTope.java && java -Xmx64m ConTope",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan guardadas 1000"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

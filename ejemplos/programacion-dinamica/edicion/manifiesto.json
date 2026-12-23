@@ -1,0 +1,41 @@
+{
+  "id": "programacion-dinamica/edicion",
+  "titulo": "La distancia entre dos palabras",
+  "archivos": [
+    "veces.py",
+    "tabla.py"
+  ],
+  "pasos": [
+    {
+      "id": "veces",
+      "titulo": "Cuántas veces se calcula cada cosa",
+      "orden": "python3 veces.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin memoria: de maceta a carpeta hay 3 cambios, y 29737 cálculos"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "La tabla y los cambios",
+      "orden": "python3 tabla.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "poner una r"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,12 @@
+---
+/** Las escenas de la cancelación, cada una como sale en el capítulo. */
+import { mesaDeLaCancelacion } from '#dominio/instrumentos/ins-cancelacion/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-cancelacion">
+  <h2 id="muestra-ins-cancelacion">Lo que se anula al restar</h2>
+  {mesaDeLaCancelacion.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaCancelacion.ficha.id} escena={id} />
+  ))}
+</section>

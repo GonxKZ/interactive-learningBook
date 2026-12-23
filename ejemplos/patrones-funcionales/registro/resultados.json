@@ -1,0 +1,33 @@
+{
+  "id": "patrones-funcionales/registro",
+  "huella": "4c3fc3a34b36dbe07ec1f2c426b85f31601824b8304c32a47c81ae8f61fef622",
+  "huellas": {
+    "manifiesto": "96f0cb1b875973768f5be11fef3beefd72499748cad38c6d1c2baca403dba5d7",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "7f22f6add8c693a60e8703d0c061f663b297dce4576d6faa7c3c91dfcfb18a1a"
+      },
+      {
+        "nombre": "registro.cpp",
+        "huella": "aa1379483538a789ed6a3ff2983aa0569b7c0a6de14b18caf7b5c3cf2e152604"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:03:56.151Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "registro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 registro.cpp -o registro && ./registro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  pasos      arrastrado      movido      aparte\n   1000         9530511       81421       61421\n   2000        38061011      162862      122862\n   4000       152122011      325743      245743\n",
+      "errores": ""
+    }
+  ]
+}

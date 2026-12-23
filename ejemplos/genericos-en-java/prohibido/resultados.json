@@ -1,0 +1,90 @@
+{
+  "id": "genericos-en-java/prohibido",
+  "huella": "3c05f7d0eaa412c4cfd630b62febeeee467b5ab5a54ec8dc7c2dfe860afd1be7",
+  "huellas": {
+    "manifiesto": "6be880c4bc412bef41138bcc7f6fee15d34a01e96d031014d514486270b1ffbc",
+    "archivos": [
+      {
+        "nombre": "Pregunta.java",
+        "huella": "e6a8a9f886752b21f75e75f421c485ca39eb8bdb85166301c07d8e792d6da9bc"
+      },
+      {
+        "nombre": "SePuede.java",
+        "huella": "931ef34d5b8248dd2baf49a45af21dc7f6610d6f5d193b15113f6b216f7135bb"
+      },
+      {
+        "nombre": "Pila.java",
+        "huella": "e8b13884bf9f20ef7108016a4267bb8488f37ae5a6df511bd2333f79b62e1ffe"
+      },
+      {
+        "nombre": "PilaBuena.java",
+        "huella": "e1e3c62ab7239767d30c2b546c6f95d6175d30ec3efb92161bbfed95be0e4bdb"
+      },
+      {
+        "nombre": "Imprenta.java",
+        "huella": "448c32cf215d13637c879d6a473d8440deab4f2baed22b778fff665af056ec49"
+      },
+      {
+        "nombre": "Fallo.java",
+        "huella": "c08c88ed3df94c3ec1b2c567d7270b33db853b2688a7f8d1a3871bba0d39c41f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:17:56.085Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pregunta",
+      "orden": "javac Pregunta.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Pregunta.java:6: error: Object cannot be safely cast to List<String>\n        return o instanceof List<String>;\n               ^\n1 error\n"
+    },
+    {
+      "id": "se-puede",
+      "orden": "javac -Xlint:all SePuede.java && echo compila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "pila",
+      "orden": "javac Pila.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Pila.java:3: error: generic array creation\n    T[] casillas = new T[16];\n                   ^\nPila.java:5: error: unexpected type\n    T nueva() { return new T(); }\n                           ^\n  required: class\n  found:    type parameter T\n  where T is a type-variable:\n    T extends Object declared in class Pila\nPila.java:7: error: cannot select from a type variable\n    String deQue() { return T.class.getName(); }\n                             ^\n3 errors\n"
+    },
+    {
+      "id": "pila-buena",
+      "orden": "javac PilaBuena.java && java PilaBuena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "StringBuilder[]\nENIAC\n",
+      "errores": ""
+    },
+    {
+      "id": "imprenta",
+      "orden": "javac Imprenta.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Imprenta.java:7: error: name clash: compone(List<Integer>) and compone(List<String>) have the same erasure\n    void compone(List<Integer> años) {}\n         ^\n1 error\n"
+    },
+    {
+      "id": "fallo",
+      "orden": "javac Fallo.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Fallo.java:2: error: a generic class may not extend java.lang.Throwable\nclass Fallo<T> extends Exception {}\n                       ^\n1 error\n"
+    }
+  ]
+}

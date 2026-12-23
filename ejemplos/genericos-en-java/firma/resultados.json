@@ -1,0 +1,63 @@
+{
+  "id": "genericos-en-java/firma",
+  "huella": "9d3648eee9f635bdbea5e004b4f6e1d6998abf32d34d72cb10a2b95f2d15232c",
+  "huellas": {
+    "manifiesto": "4032a597f74580b6ba4aba67ae175f2d807f96c70b1a78c4ae25623e33a50517",
+    "archivos": [
+      {
+        "nombre": "Catalogo.java",
+        "huella": "a6b941a380a588bf6d03e13c01fe415e86ceb423bd88edb2ffd38902a37ece75"
+      },
+      {
+        "nombre": "Usa.java",
+        "huella": "264739c032de7b2d72b599aff6969cd647e1a8ef4d97ddab06b64cc20a3b7cad"
+      },
+      {
+        "nombre": "Lee.java",
+        "huella": "80b44d8112d19859519dc50e883895a60de34130f9d35c3eb1b1dd5461c5c699"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:19:38.494Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "firma",
+      "orden": "javac Catalogo.java && javap -v Catalogo | sed -n '/String> titulos/,$p' | grep -E 'titulos|descriptor|Signature'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  public java.util.List<java.lang.String> titulos();\n    descriptor: ()Ljava/util/List;\n    Signature: #22                          // ()Ljava/util/List<Ljava/lang/String;>;\n",
+      "errores": ""
+    },
+    {
+      "id": "usa",
+      "orden": "mkdir -p entera && cp Catalogo.class entera && javac -cp entera -d . Usa.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Usa.java:4: error: incompatible types: String cannot be converted to Integer\n        Integer año = c.titulos().get(0);\n                                     ^\n1 error\n"
+    },
+    {
+      "id": "sin-firma",
+      "orden": "mkdir -p sin && sed 's/Signature/Signatura/' Catalogo.class > sin/Catalogo.class && javac -cp sin -d . Usa.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Usa.java:4: error: incompatible types: Object cannot be converted to Integer\n        Integer año = c.titulos().get(0);\n                                     ^\n1 error\n"
+    },
+    {
+      "id": "lee",
+      "orden": "javac Lee.java && java Lee",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "java.util.ArrayList<java.lang.String>\njava.util.List<java.lang.Integer>\njava.util.AbstractList<E>\n",
+      "errores": ""
+    }
+  ]
+}

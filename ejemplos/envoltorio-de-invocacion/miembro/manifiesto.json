@@ -1,0 +1,50 @@
+{
+  "id": "envoltorio-de-invocacion/miembro",
+  "titulo": "Pedir la edad con un puntero a miembro",
+  "determinista": true,
+  "archivos": [
+    "edad.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "edad",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra edad.cpp -o edad && ./edad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "31"
+        }
+      }
+    },
+    {
+      "id": "edad-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra edad.cpp -o edad && ./edad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "31"
+        }
+      }
+    },
+    {
+      "id": "parentesis",
+      "titulo": "Llamando con paréntesis, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPARENTESIS edad.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expression cannot be used as a function"
+      }
+    },
+    {
+      "id": "parentesis-clang",
+      "titulo": "Llamando con paréntesis, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPARENTESIS edad.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "called object type 'int Persona::*' is not a function or function pointer"
+      }
+    }
+  ]
+}

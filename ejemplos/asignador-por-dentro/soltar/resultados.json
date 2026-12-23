@@ -1,0 +1,29 @@
+{
+  "id": "asignador-por-dentro/soltar",
+  "huella": "35f563d38a7580f81ff98bcd1a70de084395d45a067f4aee7aa4ea5e2cc32b8d",
+  "huellas": {
+    "manifiesto": "4ae40c99f3737efdb9e66ab6b23f2da402a0671fc24340ba6d4094ab2db6eb8a",
+    "archivos": [
+      {
+        "nombre": "soltar.c",
+        "huella": "9cd0d5ee25fc7b8b5823c1c3be4425888c14ffdc4e828050ae8de9a263a088af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:15:46.076Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 soltar.c -o soltar && taskset -c 2 ./soltar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedársela        3.9 µs\ncon madvise    1551.3 µs\ncon munmap     1567.5 µs\n",
+      "errores": ""
+    }
+  ]
+}

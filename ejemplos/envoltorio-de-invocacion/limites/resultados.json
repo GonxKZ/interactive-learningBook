@@ -1,0 +1,98 @@
+{
+  "id": "envoltorio-de-invocacion/limites",
+  "huella": "bd7a2bc2e0ad14d8192d3b3370b029f65cc4cb9fa1955bbff72cbec753d977d2",
+  "huellas": {
+    "manifiesto": "dc1e358e5f078c7132bd54e319bf7172365ef6673556eaeb524a2a9df0a9280d",
+    "archivos": [
+      {
+        "nombre": "sobrecarga.cpp",
+        "huella": "8f999f229d066143a33bccb4ea40476b01220826c13015add56adc831b702c81"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "1de1e69f7142dbca22301e2fe13a457e093c62e3151d836c4542a3447d53efff"
+      },
+      {
+        "nombre": "rodeos.cpp",
+        "huella": "26d243369136210a8b89b03f3bb466eb557c9c6ba044711d14061f16d8c1de7e"
+      },
+      {
+        "nombre": "temporales.cpp",
+        "huella": "1ea4a3e5a014604b01bbfe9f3c7a730aa9b4a09f742b3c4050afd8d551ae5ef6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:19:57.675Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sobrecarga",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sobrecarga.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sobrecarga.cpp: In function ‘int main()’:\nsobrecarga.cpp:13:28: error: no matching function for call to ‘invocar(<unresolved overloaded function type>, int)’\n   13 | int main() { return invocar(mitad, 7); }\n      |                     ~~~~~~~^~~~~~~~~~\nsobrecarga.cpp:13:28: note: there is 1 candidate\nsobrecarga.cpp:6:26: note: candidate 1: ‘template<class F, class ... Args>  requires  invocable<F, Args ...> constexpr decltype(auto) invocar(F&&, Args&& ...)’\n    6 | constexpr decltype(auto) invocar(F&& f, Args&&... args) {\n      |                          ^~~~~~~\nsobrecarga.cpp:6:26: note: template argument deduction/substitution failed:\nsobrecarga.cpp:13:28: note:   couldn’t deduce template parameter ‘F’\n   13 | int main() { return invocar(mitad, 7); }\n      |                     ~~~~~~~^~~~~~~~~~\n"
+    },
+    {
+      "id": "sobrecarga-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sobrecarga.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sobrecarga.cpp:13:21: error: no matching function for call to 'invocar'\n   13 | int main() { return invocar(mitad, 7); }\n      |                     ^~~~~~~\nsobrecarga.cpp:6:26: note: candidate template ignored: couldn't infer template argument 'F'\n    6 | constexpr decltype(auto) invocar(F&& f, Args&&... args) {\n      |                          ^\n1 error generated.\n"
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp: In function ‘int main()’:\nllaves.cpp:13:49: error: no matching function for call to ‘invocar(int (&)(const std::vector<int>&), <brace-enclosed initializer list>)’\n   13 | int main() { return cuantos({7, 8, 9}) + invocar(cuantos, {7, 8, 9}); }\n      |                                          ~~~~~~~^~~~~~~~~~~~~~~~~~~~\nllaves.cpp:13:49: note: there is 1 candidate\nllaves.cpp:7:26: note: candidate 1: ‘template<class F, class ... Args>  requires  invocable<F, Args ...> constexpr decltype(auto) invocar(F&&, Args&& ...)’\n    7 | constexpr decltype(auto) invocar(F&& f, Args&&... args) {\n      |                          ^~~~~~~\nllaves.cpp:7:26: note: template argument deduction/substitution failed:\nllaves.cpp:7:26: note: constraints not satisfied\nIn file included from /usr/include/c++/15/bits/stl_function.h:63,\n                 from /usr/include/c++/15/functional:51,\n                 from llaves.cpp:1:\n/usr/include/c++/15/concepts: In substitution of ‘template<class F, class ... Args>  requires  invocable<F, Args ...> constexpr decltype(auto) invocar(F&&, Args&& ...) [with F = int (&)(const std::vector<int>&); Args = {}]’:\nllaves.cpp:13:49:   required from here\n   13 | int main() { return cuantos({7, 8, 9}) + invocar(cuantos, {7, 8, 9}); }\n      |                                          ~~~~~~~^~~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/concepts:362:13:   required for the satisfaction of ‘invocable<F, Args ...>’ [with F = int (&)(const std::vector<int, std::allocator<int> >&); Args = {}]\n/usr/include/c++/15/concepts:362:25: note: the expression ‘is_invocable_v<_Fn, _Args ...> [with _Fn = int (&)(const std::vector<int, std::allocator<int> >&); _Args = {}]’ evaluated to ‘false’\n  362 |     concept invocable = is_invocable_v<_Fn, _Args...>;\n      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp:13:42: error: no matching function for call to 'invocar'\n   13 | int main() { return cuantos({7, 8, 9}) + invocar(cuantos, {7, 8, 9}); }\n      |                                          ^~~~~~~\nllaves.cpp:7:26: note: candidate template ignored: substitution failure [with F = int (&)(const std::vector<int> &)]: deduced incomplete pack <(no value)> for template parameter 'Args'\n    5 | template <typename F, typename... Args>\n      |                                   ~~~~\n    6 |     requires std::invocable<F, Args...>\n    7 | constexpr decltype(auto) invocar(F&& f, Args&&... args) {\n      |                          ^\n1 error generated.\n"
+    },
+    {
+      "id": "rodeos",
+      "orden": "g++ -std=c++23 -Wall -Wextra rodeos.cpp -o rodeos && ./rodeos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 3.5\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "rodeos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra rodeos.cpp -o rodeos && ./rodeos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 3.5\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "temporales",
+      "orden": "g++ -std=c++23 -Wall -Wextra temporales.cpp -o temporales && ./temporales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardada\nmudanza guardada\ndirecta, a las 8\nadiós\nadiós\na través\n",
+      "errores": "temporales.cpp: In function ‘int main()’:\ntemporales.cpp:31:33: warning: possibly dangling reference to a temporary [-Wdangling-reference]\n   31 |         [[maybe_unused]] auto&& h = invocar(&Aviso::hora, Aviso{});\n      |                                 ^\ntemporales.cpp:31:59: note: ‘Aviso’ temporary created here\n   31 |         [[maybe_unused]] auto&& h = invocar(&Aviso::hora, Aviso{});\n      |                                                           ^~~~~~~\n"
+    },
+    {
+      "id": "temporales-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra temporales.cpp -o temporales && ./temporales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardada\nmudanza guardada\ndirecta, a las 8\nadiós\nadiós\na través\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "paquetes-y-lambdas/segun",
+  "titulo": "Una clase que hereda de varias lambdas",
+  "determinista": true,
+  "archivos": [
+    "segun.cpp",
+    "ambigua.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "segun",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra segun.cpp -o segun && ./segun",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un número, 7\nun texto, siete"
+        }
+      }
+    },
+    {
+      "id": "segun-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra segun.cpp -o segun && ./segun",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un número, 7\nun texto, siete"
+        }
+      }
+    },
+    {
+      "id": "ambigua",
+      "titulo": "Sin la línea del using, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c ambigua.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "request for member ‘operator()’ is ambiguous"
+      }
+    },
+    {
+      "id": "ambigua-clang",
+      "titulo": "Sin la línea del using, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c ambigua.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "member 'operator()' found in multiple base classes of different types"
+      }
+    }
+  ]
+}

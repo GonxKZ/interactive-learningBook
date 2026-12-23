@@ -3,7 +3,8 @@
   "titulo": "Un objeto que se libera antes que su nombre",
   "determinista": true,
   "archivos": [
-    "cuarta.cpp"
+    "cuarta.cpp",
+    "estatica.cpp"
   ],
   "pasos": [
     {
@@ -14,6 +15,38 @@
         "clase": "detectado-por",
         "herramienta": "address",
         "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "estatica",
+      "titulo": "Con static, GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra estatica.cpp -o estatica && ./estatica",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\n3"
+        }
+      }
+    },
+    {
+      "id": "estatica-clang-o2",
+      "titulo": "Con static, Clang y -O2",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 estatica.cpp -o estatica && ./estatica",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\n7"
+        }
+      }
+    },
+    {
+      "id": "estatica-vigilada",
+      "titulo": "Con static y AddressSanitizer",
+      "orden": "g++ -std=c++23 -g -fsanitize=address estatica.cpp -o estatica && ./estatica",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "stack-use-after-return"
       }
     }
   ]

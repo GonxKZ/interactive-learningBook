@@ -35,7 +35,7 @@ Una <Define id="referencia">referencia</Define> se declara con un `&` pegado al 
 
 <Salida ejemplo="referencias/cuatro" paso="prohibido" />
 
-No hay punteros a referencias, ni arrays de referencias, ni referencias a referencias, y no se puede declarar una sin decir a qué se liga <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.3, párr. 5" />. Un puntero necesita la dirección de un objeto y un array está hecho de objetos seguidos. Una referencia no es ninguno.
+No hay punteros a referencias, ni arrays de referencias, ni referencias a referencias, y una variable que sea una referencia no se puede declarar sin decir a qué se liga <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.3, párr. 5" />. Un puntero necesita la dirección de un objeto y un array está hecho de objetos seguidos. Una referencia no es ninguno.
 
 Sí puede haber una referencia a un puntero, `int*& p`, porque un puntero es un objeto como otro cualquiera. Es lo que recibe una función que tiene que cambiar adónde señala el puntero de quien la llama.
 
@@ -95,7 +95,7 @@ La referencia ha cambiado el entero. El puntero ha pasado al entero siguiente, 4
 | | Identificador | Referencia | Puntero | Dirección |
 |---|---|---|---|---|
 | Qué es | Una palabra del código | Otro nombre de un objeto | Un objeto que guarda dónde está otro | El sitio |
-| Puede no llevar a nada | No, si se ha declarado | No, en un programa correcto | Sí, con `nullptr` | Sí, hay sitios sin ningún objeto |
+| Puede ser nulo | No | No, en un programa correcto | Sí, con `nullptr` | El 0 hace de nulo en x86-64 |
 | Cambiar a otro objeto | No | No | Sí | Es un número, y se puede guardar otro |
 | Sumarle 1 | Suma 1 al objeto | Suma 1 al objeto | Pasa al objeto siguiente | Pasa al byte siguiente |
 | Hacer un array de ellos | No | No | Sí | Sí, de números |
@@ -261,7 +261,7 @@ Con C++23, el mismo programa es correcto:
 
 <Salida ejemplo="referencias/bucle" paso="cpp23" />
 
-La norma añadió un caso para la cabecera de los `for`, y todos los temporales que aparecen en ella duran hasta que acaba el bucle <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 7" />. Solo vale ahí. Si se saca `abrir().datos()` a una línea aparte, vuelve a fallar.
+La norma añadió un caso para la cabecera de los `for`, y los temporales que aparecen en ella duran hasta que acaba el bucle, menos los que son parámetros de una función <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 7" />. Solo vale ahí. Si se saca `abrir().datos()` a una línea aparte, vuelve a fallar.
 
 ### Un vector que crece
 
@@ -296,7 +296,7 @@ Una función puede recibir una copia, el objeto mismo o el objeto con la promesa
 
 `por_valor` trabaja con una copia, y borrar el nombre en ella no cambia la de fuera. `por_referencia` cambia la ficha de `main`. `solo_mirar` ni copia ni cambia, y además acepta la última llamada, en la que se le da un texto. El compilador fabrica una `Ficha` temporal que dura lo que la llamada.
 
-¿Es siempre mejor no copiar? Con algo pequeño, no. Un punto con dos `double` cabe en dos registros:
+No copiar deja de compensar cuando el objeto es pequeño. Un punto con dos `double` cabe en dos registros:
 
 <Codigo ejemplo="referencias/parametros" archivo="suma.cpp" />
 
@@ -476,7 +476,15 @@ Hace falta un objeto que muera antes que su nombre. Puedes acabar con uno tú mi
 
 `nota` es otro nombre del entero que creó `new`. `delete p` acaba con él, y el nombre no se entera. Con un `std::reference_wrapper` declarado fuera de unas llaves y ligado a una variable de dentro sale lo mismo.
 
-Quien lo intenta con un bloque y una referencia corriente no lo consigue. La referencia tiene que nacer ligada, así que o nace dentro, y muere a la vez, o nace fuera, y entonces el objeto ya existía.
+Con un bloque y una referencia corriente parece que no se puede. La referencia tiene que nacer ligada, así que o nace dentro, y muere a la vez, o nace fuera, y entonces el objeto ya existía. Se consigue si la de dentro es `static`:
+
+<Codigo ejemplo="referencias/cuarta" archivo="estatica.cpp" resalta="5" />
+
+`primera` se liga una sola vez, a la `nota` de la primera llamada, y dura todo el programa. En la segunda llamada esa `nota` ya no existe. AddressSanitizer lo ve:
+
+<Salida ejemplo="referencias/cuarta" paso="estatica-vigilada" />
+
+Sin él puede pasar inadvertido. Con GCC la segunda llamada escribe un 3, porque la `nota` nueva ha caído en el mismo sitio que la vieja, y parece que la referencia se ha enterado del cambio. Con Clang y `-O2` escribe un 7. Ninguno de los dos avisa al compilar.
 
 </Solucion>
 
@@ -556,7 +564,7 @@ Con eso, `Filtro f{leer_contactos()};` compila y cuelga, porque el vector muere 
 
 Si el vector crece, los iteradores que ya se hayan dado dejan de valer. No hay manera de evitarlo sin copiar o sin que el vector lo sepa, así que hay que escribirlo donde se declara la clase, «vale mientras el vector viva y no cambie de tamaño».
 
-Las vistas de la biblioteca estándar resuelven lo primero de otra forma. Si se les da algo sin nombre, se lo quedan.
+La biblioteca estándar resuelve lo primero de otra forma en sus rangos. `leer_contactos() | std::views::filter(…)` guarda dentro el vector que se le da sin nombre. `std::string_view` y `std::span` no lo hacen, y con ellos hay que tener el mismo cuidado que con este filtro.
 
 </Solucion>
 

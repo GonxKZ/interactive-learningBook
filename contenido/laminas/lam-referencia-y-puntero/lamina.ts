@@ -29,7 +29,7 @@ const lamina: Lamina = {
       queEs: 'Una palabra escrita con letras, cifras y `_`.',
       porQue: 'Sirve para hablar de algo desde el código.',
       sinElla: 'El entero podría existir igual, como los que crea `new`. No habría cómo llamarlo.',
-      detalle: ['Solo existe en el texto. Al ejecutar no queda nada de él.'],
+      detalle: ['Es parte del texto. El programa no lo usa para nada al ejecutarse.'],
       termino: 'identificador',
       cita: cpp23('§5.10'),
     },

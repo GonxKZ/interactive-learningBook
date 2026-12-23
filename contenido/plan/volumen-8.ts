@@ -638,9 +638,9 @@ const c07 = planificar({
   id: 'memoria-global-de-gpu',
   titulo: 'Memoria global',
   pregunta:
-    'Mi kernel solo lee y escribe vectores. ¿Por qué tarda cuatro veces más si cada hilo lee un elemento de cada ocho?',
+    'Mi kernel solo lee y escribe vectores. ¿Por qué tarda casi cinco veces más si cada hilo lee un elemento de cada ocho?',
   promesa:
-    'Sabrás qué pide de verdad un warp a la memoria cuando cada hilo pide 4 bytes, cómo colocar los datos para no traer bytes que nadie usa y cuándo te los sirve la L2, unas cuatro veces más rápida que la DRAM.',
+    'Sabrás qué pide de verdad un warp a la memoria cuando cada hilo pide 4 bytes, cómo colocar los datos para no traer bytes que nadie usa y cuándo te los sirve la L2, unas cinco veces más rápida que la DRAM.',
   bloques: ['Q', 'F'],
   temas: [
     {
@@ -661,27 +661,27 @@ const c07 = planificar({
     {
       id: 'el-paso-entre-hilos',
       compromiso:
-        'Cuánto cae el caudal útil cuando los hilos leen con paso 2, 4, 8 o más (de 226 a 54 GB/s en esta GPU) y por qué deja de empeorar a partir de 8.',
+        'Cuánto cae el caudal útil cuando los hilos leen con paso 2, 4, 8 o más (de 260 a 54 GB/s en esta GPU) y por qué deja de empeorar a partir de 8.',
     },
     {
       id: 'alineacion-en-ada',
       compromiso:
-        'Por qué empezar a leer en una dirección desalineada costaba un factor de ocho en las primeras GPU y en Ada no se nota.',
+        'Por qué empezar a leer en una dirección desalineada costaba un factor de ocho en las primeras GPU, por qué en Ada no se nota si los warps van seguidos y cuánto cuesta si cada uno lee en un sitio.',
     },
     {
       id: 'aos-y-soa-en-la-gpu',
       compromiso:
-        'Por qué leer un solo campo de partículas guardadas como estructuras es 4,3 veces más lento que guardarlo en su propio vector, contado sector a sector.',
+        'Por qué leer un solo campo de partículas guardadas como estructuras es entre cuatro y cinco veces más lento que guardarlo en su propio vector, contado sector a sector.',
     },
     {
       id: 'cargas-anchas',
       compromiso:
-        'Qué cambia al leer con `float4` (una sola instrucción `LDG.E.128` para 16 bytes) y por qué en una copia no se gana nada.',
+        'Qué cambia al leer con `float4` (una sola instrucción `LDG.E.128` para 16 bytes) y por qué solo se gana si los datos están en la L1.',
     },
     {
       id: 'la-l2-de-la-gpu',
       compromiso:
-        'Qué es la L2 de la GPU (32 MiB compartidos por los 36 SM) y por qué el caudal cae de 1 TB/s a 247 GB/s justo cuando el conjunto de trabajo pasa de 32 MiB.',
+        'Qué es la L2 de la GPU (32 MiB compartidos por los 36 SM) y por qué el caudal cae de más de 1 TB/s a 250 GB/s justo cuando el conjunto de trabajo pasa de 32 MiB.',
     },
     {
       id: 'reservar-l2',
@@ -711,7 +711,6 @@ const c07 = planificar({
   laboratorios: ['lab12'],
   laminas: ['lam-de-la-direccion-al-sector', 'lam-aos-frente-a-soa-en-la-gpu'],
   instrumentos: ['ins-escalon-de-la-l2'],
-  rayosx: ['rx-anchura-de-una-carga'],
   terminos: ['memoria-global', 'sector-de-cache', 'acceso-agrupado', 'persistencia-en-l2'],
   fuentes: [
     '17-2026-nvidia-cuda-programming-guide-13-5',

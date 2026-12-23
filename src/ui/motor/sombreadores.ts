@@ -77,7 +77,7 @@ uniform float u_redondo;               // cuánto se redondean los cantos, de 0 
 #ifdef PAPEL
 uniform vec4 u_caida;                  // sombra en la página: hacia dónde cae por cada altura, altura de partida y cuánto cuenta lo que asoma
 #endif
-flat out vec3 v_semi; flat out vec4 v_hechura; flat out vec4 v_dato; flat out float v_resalte; flat out int v_forma; flat out uvec2 v_quien; flat out uint v_orden; flat out float v_copia;
+flat out vec3 v_semi; flat out vec4 v_hechura; flat out vec4 v_dato; flat out vec2 v_resalte; flat out int v_forma; flat out uvec2 v_quien; flat out uint v_orden; flat out float v_copia;
 ${FRONTERA}
 vec3 girar(vec3 v, vec4 q){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 float apartado(){ float t = clamp(u_despiece.x * u_despiece.y - i_aparte.w, 0., 1.); return t * t * (3. - 2. * t); }
@@ -128,7 +128,7 @@ void main(){
   // El rayo que pasa por aquí, en los ejes del sólido: con él se sabe qué punto del corte cae dentro.
   v_rayo = girar(girar(u_rayo.w > .5 ? u_rayo.xyz : -v_rel, vec4(-u_encaje.xyz, u_encaje.w)), vec4(-i_giro.xyz, i_giro.w)) / u_nivel.w;
   v_fase = u_desde.w > 0. ? clamp(length(v_rel - u_desde.xyz) / u_desde.w, 0., 1.) : .5 - .5 * clamp(dot(v_rel - u_centro, u_haciaLuz) / .3, -1., 1.);
-  v_hechura = i_hechura; v_dato = vec4(luz, lleno, i_dato.zw); v_resalte = pieza.x; v_forma = u_forma; v_quien = uvec2(uint(i_quien.x + .5) + 1u, copia); v_orden = uint(i_quien.w + .5); v_copia = u_enCopias ? 1. : i_quien.z;
+  v_hechura = i_hechura; v_dato = vec4(luz * (1. - pieza.y), lleno, i_dato.zw); v_resalte = pieza.xy; v_forma = u_forma; v_quien = uvec2(uint(i_quien.x + .5) + 1u, copia); v_orden = uint(i_quien.w + .5); v_copia = u_enCopias ? 1. : i_quien.z;
   gl_Position = falta ? vec4(2., 2., 2., 1.) : u_vp * vec4(v_rel, 1.);
 #ifdef PAPEL
   gl_Position.xy += u_caida.xy * (u_caida.z + u_caida.w * max(1.3 - gl_Position.w, 0.)) * gl_Position.w;
@@ -138,7 +138,7 @@ void main(){
 const COMUN = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow; precision highp sampler2D;
 in vec3 v_rel; in vec3 v_c; in vec3 v_normal; in vec3 v_nl; in float v_fase; in vec3 v_rayo;
-flat in vec3 v_semi; flat in vec4 v_hechura; flat in vec4 v_dato; flat in float v_resalte; flat in int v_forma; flat in uvec2 v_quien; flat in uint v_orden; flat in float v_copia;
+flat in vec3 v_semi; flat in vec4 v_hechura; flat in vec4 v_dato; flat in vec2 v_resalte; flat in int v_forma; flat in uvec2 v_quien; flat in uint v_orden; flat in float v_copia;
 uniform vec4 u_corte;                  // plano visto desde el ojo; la normal mira hacia lo que se quita
 uniform mat4 u_vp;
 uniform vec4 u_rayo;                   // hacia la luz, con w = 1, al hacer su sombra; si no, los rayos salen del ojo
@@ -216,7 +216,7 @@ void main(){ cortar(); }`;
 export const FONDO = `${COMUN}
 layout(location=1) out vec4 o_marca;
 ${NUMERO_DE_CUERPO}
-void main(){ cortar(); vec2 cuerpo = numeroDe(v_orden); o_marca = vec4(v_resalte, cuerpo.x, 0., cuerpo.y); }`;
+void main(){ cortar(); vec2 cuerpo = numeroDe(v_orden); o_marca = vec4(v_resalte.x, cuerpo.x, 0., cuerpo.y); }`;
 
 /** Lo que tapa la luz a la página. Se pinta visto de frente y corrido hacia donde cae la sombra. */
 export const SILUETA = `${COMUN}
@@ -349,7 +349,7 @@ void main(){
   float aclara = contenido ? 0. : v_hechura.w;
   vec3 color = conTono(m0.rgb, aclara); float metal = m0.a, rug = m1.x, irisa = m1.z;
   float luz = v_forma == 3 ? 0. : v_dato.x; float px = length(g_p) * u_pixel; vec3 an = abs(v_nl);
-  if(m == ${N - 1}) luz = 1.;
+  if(m == ${N - 1}) luz = 1. - v_resalte.y;
   bool arriba = an.y > .7; bool curva = (v_forma == 1 || v_forma == 3 || v_forma == 8) && !arriba; if(v_forma == 2 || v_forma == 6 || v_forma == 4) curva = true;
   float hueco = 0.; float copas = 0.;
   if(v_forma == 7 && arriba && v_nl.y > 0. && !g_tapa){          // miles de copias vistas desde arriba
@@ -427,13 +427,15 @@ void main(){
 
   float cuanto = smoothstep(0., 1., clamp(u_materia * 1.7 - v_fase * .7, 0., 1.));
   vec3 c = mix(grabado, materia, cuanto);
-  c = mix(c, mix(u_papel, vec3(luminancia(c)), .3), u_foco * .72 * (1. - v_resalte));
+  c = mix(c, mix(u_papel, vec3(luminancia(c)), .3), u_foco * .72 * (1. - v_resalte.x));
+  // Lo que ha dejado de funcionar pierde la luz y el color.
+  c = mix(c, mix(u_papel, vec3(luminancia(c)), .5), v_resalte.y * .8);
   float lejos = 1. - smoothstep(u_niebla.x, u_niebla.y, length(g_p));
   // Lo que se repite no lleva contorno, que se comería el papel: solo la mitad de su arista que cae por fuera. En
   // materia, nada.
   float fuerza = v_copia > 0. ? media / ${(CONTORNO / 2).toFixed(2)} * (1. - cuanto) : 1.;
   // Al mezclar, la opacidad dice cuánto queda de la superficie; lo que tapa en total ya lo han puesto las copias.
-  o_color = vec4(c * lejos, u_capa == 1 ? g_queda : lejos); vec2 cuerpo = numeroDe(v_orden); o_marca = vec4(v_resalte, cuerpo.x, fuerza, cuerpo.y);
+  o_color = vec4(c * lejos, u_capa == 1 ? g_queda : lejos); vec2 cuerpo = numeroDe(v_orden); o_marca = vec4(v_resalte.x, cuerpo.x, fuerza, cuerpo.y);
 }`;
 
 export const PANTALLA = `#version 300 es
@@ -551,9 +553,9 @@ void main(){
   float t = clamp(u_despiece.x * u_despiece.y - a_aparte.w, 0., 1.); int pieza = int(a_pieza.x);
   vec3 lleva = a_aparte.xyz * t * t * (3. - 2. * t) + texelFetch(u_piezas, ivec2(pieza, 1), 0).xyz; v_rel = visto(a_en + lleva);
   v_enMedio = enLaImagen(a_centro + lleva); v_aLoAncho = enLaImagen(a_centro + a_lado + lleva) - v_enMedio; v_aLoAlto = enLaImagen(a_centro + a_alto + lleva) - v_enMedio;
-  v_uv = a_uv; v_tinta = a_pieza.y; v_rotulo = a_rotulo.xy; v_medio = a_rotulo.zw; v_resalte = texelFetch(u_piezas, ivec2(pieza, 0), 0).x;
+  v_uv = a_uv; v_tinta = a_pieza.y; v_rotulo = a_rotulo.xy; v_medio = a_rotulo.zw; vec2 marcas = texelFetch(u_piezas, ivec2(pieza, 0), 0).xy; v_resalte = marcas.x;
   v_fase = u_desde.w > 0. ? clamp(length(v_rel - u_desde.xyz) / u_desde.w, 0., 1.) : .5 - .5 * clamp(dot(v_rel - u_centro, u_haciaLuz) / .3, -1., 1.);
-  v_cuerpo = numeroDe(uint(a_pieza.z + .5)); v_luz = a_pieza.w;
+  v_cuerpo = numeroDe(uint(a_pieza.z + .5)); v_luz = a_pieza.w * (1. - marcas.y);
   v_seLee = seLee(a_centro + lleva);
   // Del revés no se lee: es la cara de atrás de una hoja.
   gl_Position = v_seLee > 0. && v_aLoAncho.x * v_aLoAlto.y > v_aLoAncho.y * v_aLoAlto.x ? u_vp * vec4(v_rel, 1.) : vec4(2., 2., 2., 1.);

@@ -283,7 +283,7 @@ export class NivelVivo {
       return;
     }
     this.puestos = montaje.solidos;
-    const turnos = turnosDe(montaje.solidos);
+    const turnos = montaje.turnos ?? turnosDe(montaje.solidos);
     const puestos = new Map(turnos.map((turno, puesto) => [turno, puesto]));
     this.turnos = Math.max(1, turnos.length);
     const vistos = new Set(montaje.solidos.map(({ id }) => id));

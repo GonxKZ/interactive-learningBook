@@ -24,7 +24,10 @@ import {
 import type { Cuaternion, Ejes } from '#dominio/montaje/algebra.ts';
 import { camaraDe } from '#dominio/montaje/camara.ts';
 import type { Mirada } from '#dominio/montaje/camara.ts';
+import type { Falta } from '#dominio/anatomia/falta.ts';
 import { distanciaDelCorte } from '#dominio/montaje/corte.ts';
+import { conFalta } from '#dominio/montaje/faltar.ts';
+import type { Fase } from '#dominio/montaje/faltar.ts';
 import { niveles as nivelesDe } from '#dominio/montaje/montaje.ts';
 import type { Corta, Corte, Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { NivelVivo } from './nivel.ts';
@@ -175,6 +178,26 @@ const LO_QUE_FUNDE = 0.18;
 const DE_SOBRA = 10;
 const esMando = (nombre: string): nombre is Mando => nombre in RESORTES;
 
+/**
+ * Cuándo pasa cada cosa al quitar una pieza, en segundos: se ven los hilos que la unen con lo demás, se levanta y se va.
+ * Después se apaga lo que ha dejado de funcionar, una tanda detrás de otra. Por muchas que sean, no tardan más que `tope`.
+ */
+const AL_QUITAR = { alzada: 0.7, ida: 1.1, primera: 1.5, entreTandas: 0.45, tope: 2.4 } as const;
+
+/** Hasta qué nivel se puede bajar cuando faltan unas piezas. */
+function honduraSin({ dentro }: Montaje, seVan: readonly string[]): number {
+  return dentro === undefined || seVan.includes(dentro.pieza) ? 0 : 1 + honduraSin(dentro.montaje, seVan);
+}
+
+/** Lo que falta en el dibujo y por dónde va el contarlo. */
+interface Quitada {
+  readonly falta: Falta;
+  reloj: number;
+  fase: Fase;
+  /** Cuántas tandas se han apagado ya. */
+  tandas: number;
+}
+
 /** Lo que una escena le pide a quien la pinta. */
 export interface Pintor extends Pick<Taller, 'gl' | 'mallas'> {
   readonly lienzo: HTMLCanvasElement;
@@ -217,6 +240,11 @@ export class Escena {
   private piezasSucias = true;
   private readonly quienes = new Map<number, { vivo: Vivo; nivel: NivelVivo }>();
   private destacadas: ReadonlySet<number> = new Set();
+  /** El último montaje que se le ha dado, con todas sus piezas. */
+  private entero: Montaje;
+  private quitada: Quitada | null = null;
+  /** Las que han dejado de funcionar y ya se ven en gris. */
+  private apagadas: ReadonlySet<number> = new Set();
   private readonly manos = new Map<
     number,
     { readonly ejes: readonly [Movil, Movil, Movil]; resorte: Resorte }
@@ -252,6 +280,7 @@ export class Escena {
   ) {
     this.motor = motor;
     this.figura = figura;
+    this.entero = montaje;
     this.margen = margen;
     this.puntos = puntos ?? null;
     this.taller = {
@@ -286,7 +315,22 @@ export class Escena {
   /** Lleva cada sólido a su sitio en el montaje nuevo. */
   poner(montaje: Montaje, como: 'moviendo' | 'de-golpe' = 'moviendo'): void {
     if (this.retirada) return;
-    this.colocar(montaje, como === 'de-golpe' || this.motor.sinMovimiento);
+    this.entero = montaje;
+    this.colocar(this.comoSeVe(), como === 'de-golpe' || this.motor.sinMovimiento);
+    this.pedir();
+  }
+
+  /**
+   * Quita unas piezas y enseña qué pasa con lo demás, en el orden que diga `falta`. Con `null` las devuelve. Lo que se
+   * ponga mientras tanto sale también sin ellas.
+   *
+   * Si se está mirando dentro de algo que se va, hay que salir antes: hasta que se sale no se levanta.
+   */
+  quitar(falta: Falta | null): void {
+    if (this.retirada || falta === (this.quitada?.falta ?? null)) return;
+    this.quitada = falta === null ? null : { falta, reloj: 0, fase: 'unida', tandas: 0 };
+    this.apagar();
+    this.colocar(this.comoSeVe(), this.motor.sinMovimiento);
     this.pedir();
   }
 
@@ -488,7 +532,7 @@ export class Escena {
   avanzar(lapso: number): boolean {
     // Si se pide menos movimiento a mitad de un viaje, lo que falta llega de golpe.
     const dt = this.motor.sinMovimiento ? DE_SOBRA : lapso;
-    let vivo = false;
+    let vivo = this.contarLoQueFalta(dt);
     let mira = this.aMano;
     this.aMano = false;
     const mover = (movil: Movil, resorte: Resorte): void => {
@@ -529,16 +573,61 @@ export class Escena {
       if (ejes.every(({ valor, destino, velocidad }) => valor === 0 && destino === 0 && velocidad === 0))
         this.manos.delete(i);
     }
-    for (const i of this.piezas.values()) {
-      const meta = this.destacadas.has(i) ? 1 : 0;
-      const ahora = this.datosDePiezas[i * 4] ?? 0;
-      if (ahora === meta) continue;
-      const paso = this.motor.sinMovimiento ? 1 : dt * 7;
-      this.anotar(i * 4, limitar(ahora + Math.sign(meta - ahora) * paso));
+    const llevarA = (sitio: number, meta: number, cuanto: number): void => {
+      const ahora = this.datosDePiezas[sitio] ?? 0;
+      if (ahora === meta) return;
+      const falta = meta - ahora;
+      this.anotar(sitio, Math.abs(falta) <= cuanto ? meta : ahora + Math.sign(falta) * cuanto);
       vivo = true;
+    };
+    for (const i of this.piezas.values()) {
+      llevarA(i * 4, this.destacadas.has(i) ? 1 : 0, dt * 7);
+      llevarA(i * 4 + 1, this.apagadas.has(i) ? 1 : 0, dt * 3);
     }
     this.situacion = this.situar();
     return vivo;
+  }
+
+  /** Adelanta lo que se cuenta al quitar una pieza. Devuelve si todavía queda algo por contar. */
+  private contarLoQueFalta(dt: number): boolean {
+    const { quitada } = this;
+    if (quitada === null) return false;
+    const tandas = quitada.falta.caidas.at(-1)?.orden ?? 0;
+    if (quitada.fase === 'ida' && quitada.tandas === tandas) return false;
+    // Si está mirando dentro de lo que se va, se espera a que salga.
+    const queda = honduraSin(this.entero, quitada.falta.seVan);
+    const { hondura } = this.mandos;
+    hondura.destino = Math.min(hondura.destino, queda);
+    const dentro = hondura.valor > queda + 0.02 && !this.motor.sinMovimiento;
+    quitada.reloj = Math.min(quitada.reloj + dt, dentro ? AL_QUITAR.alzada - 0.01 : Infinity);
+    const { reloj } = quitada;
+    const fase = reloj >= AL_QUITAR.ida ? 'ida' : reloj >= AL_QUITAR.alzada ? 'alzada' : 'unida';
+    if (fase !== quitada.fase) {
+      quitada.fase = fase;
+      this.colocar(this.comoSeVe(), this.motor.sinMovimiento);
+    }
+    const entre = Math.min(AL_QUITAR.entreTandas, AL_QUITAR.tope / Math.max(1, tandas));
+    const van = Math.min(tandas, Math.max(0, Math.floor((reloj - AL_QUITAR.primera) / entre) + 1));
+    if (van !== quitada.tandas) {
+      quitada.tandas = van;
+      this.apagar();
+    }
+    return true;
+  }
+
+  private apagar(): void {
+    const { falta, tandas } = this.quitada ?? { falta: { caidas: [] }, tandas: 0 };
+    this.apagadas = new Set(
+      falta.caidas.flatMap(({ pieza, orden }) => (orden <= tandas ? this.elegidas(pieza) : [])),
+    );
+  }
+
+  /** El montaje que hay que pintar: el que se le ha dado, sin lo que se haya quitado. */
+  private comoSeVe(): Montaje {
+    if (this.quitada === null) return this.entero;
+    const { falta, fase } = this.quitada;
+    const despieces = this.niveles.map((_, k) => this.despieceDe(k));
+    return conFalta(this.entero, falta, fase, despieces);
   }
 
   /** Lo que se le ha hecho a cada pieza, o `null` si es lo mismo que la última vez que se pidió. */
@@ -776,7 +865,7 @@ export class Escena {
       for (const vivo of nivel.vivos.values()) {
         const suya = vivo.solido.material === 'dato' ? 1 : (vivo.ahora[LUZ_DE_VIVO] ?? 0);
         if (suya < 0.02 || vivo.solido.copias?.luces !== undefined) continue;
-        const luz = suya * this.seNotaLaSenal(vivo, s);
+        const luz = suya * this.seNotaLaSenal(vivo, s) * (1 - (this.datosDePiezas[vivo.pieza * 4 + 1] ?? 0));
         if (luz < 0.02) continue;
         const [esquina, x, y, z] = nivel.ocupa(vivo, this.despieceDe(k));
         let [mayor, ancho, fino] = [x, y, z];

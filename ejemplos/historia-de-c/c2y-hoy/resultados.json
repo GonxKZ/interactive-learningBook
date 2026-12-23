@@ -1,6 +1,6 @@
 {
   "id": "historia-de-c/c2y-hoy",
-  "huella": "b2a8ddac512907b764e3a3ec8a1800a76d4b9de85fc04d98625ffd6272896a6b",
+  "huella": "7b2fb2c89266d3cf463552f5a3e6ed30ac09085b77fa9bc2d1921be852fe7a81",
   "huellas": {
     "manifiesto": "16c412c23317ddb544034f6bc503c741197f5463761a68d7dfeafa80bef85d26",
     "archivos": [
@@ -30,7 +30,7 @@
       },
       {
         "nombre": "aplazar.c",
-        "huella": "9d54eb7eb25e8838cc48c4cb940e6c31f298e357c47c3a434f8d784f92beabf5"
+        "huella": "86092e1536909e14840ebe3825da32878a5516b615974fbc5669d5596587e892"
       },
       {
         "nombre": "tabla.sh",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T02:38:55.129Z",
+  "ejecutado": "2026-12-23T03:03:47.876Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
@@ -93,7 +93,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "aplazar.c: In function ‘main’:\naplazar.c:4:5: error: unknown type name ‘defer’\n    4 |     defer puts(\"adiós\");\n      |     ^~~~~\naplazar.c:4:16: error: expected declaration specifiers or ‘...’ before string constant\n    4 |     defer puts(\"adiós\");\n      |                ^~~~~~~\n"
+      "errores": "aplazar.c: In function ‘main’:\naplazar.c:4:5: error: unknown type name ‘_Defer’\n    4 |     _Defer puts(\"adiós\");\n      |     ^~~~~~\naplazar.c:4:17: error: expected declaration specifiers or ‘...’ before string constant\n    4 |     _Defer puts(\"adiós\");\n      |                 ^~~~~~~\n"
     }
   ]
 }

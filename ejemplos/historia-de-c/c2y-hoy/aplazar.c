@@ -1,6 +1,6 @@
 #include <stdio.h>
 
 int main(void) {
-    defer puts("adiós");
+    _Defer puts("adiós");
     puts("hola");
 }

@@ -67,7 +67,7 @@
     },
     {
       "id": "aplazar",
-      "titulo": "defer, en GCC",
+      "titulo": "_Defer, en GCC",
       "orden": "gcc -std=c2y aplazar.c -o aplazar",
       "espera": {
         "clase": "no-compila",

@@ -192,6 +192,12 @@ function PorCampos({ una, estado, pieza }: Pick<PropsDeVariable, 'una' | 'estado
   );
 }
 
+/** El número. Si no lo es, también su patrón, porque hay muchos `NaN` y todos se escriben igual. */
+function loQueVale(dicho: string): string {
+  const [valor = '', patron = ''] = dicho.replaceAll('`', '').split(' = ');
+  return valor === 'NaN' ? `${valor} ${patron}` : valor;
+}
+
 function Variables(props: Props) {
   const { estado, pieza } = props;
   const marco = useRef<HTMLDivElement>(null);
@@ -209,7 +215,7 @@ function Variables(props: Props) {
         <div key={una.nombre} className="flotante__variable" {...pieza(`var-${una.nombre}`)}>
           <p className="flotante__renglon">
             <span className="flotante__nombre">{una.nombre}</span>
-            <b data-valor>{valorDePieza({ estado }, `var-${una.nombre}`).split(' = ')[0]}</b>
+            <b data-valor>{loQueVale(valorDePieza({ estado }, `var-${una.nombre}`))}</b>
           </p>
           {estado.porDentro ? (
             <ConBits {...props} una={una} />
@@ -241,9 +247,11 @@ function EnColumnas({ valor }: { readonly valor: string }) {
   ];
   const cifras = `${fraccion}${deMas}`;
   const deCuatro = (desde: number, hasta: number): string =>
-    [...cifras.slice(desde, hasta)]
-      .map((cifra, lugar) => ((desde + lugar) % 4 === 0 && desde + lugar > 0 ? ` ${cifra}` : cifra))
-      .join('');
+    cifras
+      .slice(desde, hasta)
+      .replaceAll(/\d/gu, (cifra, lugar: number) =>
+        (desde + lugar) % 4 === 0 && desde + lugar > 0 ? ` ${cifra}` : cifra,
+      );
   return (
     <>
       {`${entero.padStart(2, '\u2007')},${deCuatro(0, fraccion.length)}`}

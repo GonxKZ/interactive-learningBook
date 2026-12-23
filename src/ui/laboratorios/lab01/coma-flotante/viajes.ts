@@ -76,7 +76,13 @@ export function viajes({ sucesos, anterior, estado }: PasoDado): readonly Viaje[
           }))
           .filter(({ hacia }) => existe(estado, hacia));
       }
-      default:
+      case 'desde-el-principio':
+      case 'siguiente':
+      case 'dato-cambiado':
+      case 'operacion-elegida':
+      case 'modo-elegido':
+      case 'subnormales-elegidos':
+      case 'no-procede':
         return [];
     }
   });

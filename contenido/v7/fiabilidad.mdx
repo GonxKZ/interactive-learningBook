@@ -78,7 +78,7 @@ Entre paréntesis está lo que ha salido probando veinte mil veces, y al lado, l
 
 <Ecuacion id="ec-abanico" />
 
-Con servidores diez veces más cuidadosos se gana menos de lo que parece, porque basta con preguntar a más. Si es lenta una de cada diez mil y hay dos mil servidores, casi una de cada cinco peticiones se queda esperando <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 3" />. En un servicio de Google medido de verdad, cualquiera de los servidores del final contestaba antes de 10 ms 99 de cada cien veces. Para tener las respuestas de todos, el percentil 99 era de 140 ms. Y si se conformaban con el 95 % de ellos, 70 <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 3 y tabla 1, p. 4" />. La mitad de la espera era por los pocos que faltaban.
+Con servidores mucho mejores se gana menos de lo que parece si a la vez se pregunta a más. Cuando es lenta una de cada diez mil y hay dos mil servidores, casi una de cada cinco peticiones se queda esperando <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 3" />. En un servicio de Google medido de verdad, cualquiera de los servidores del final contestaba antes de 10 ms 99 de cada cien veces. Para tener las respuestas de todos, el percentil 99 era de 140 ms. Y si se conformaban con el 95 % de ellos, 70 <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 3 y tabla 1, p. 4" />. La mitad de la espera era por los pocos que faltaban.
 
 Una caché no lo arregla, a no ser que quepa en ella todo lo que se puede pedir. Las que contesta la caché ya eran las rápidas <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 3" />.
 
@@ -135,7 +135,7 @@ La <Define id="peticion-atada">petición atada</Define> se pone en las dos, y en
 
 <Salida ejemplo="fiabilidad/cola" paso="atadas" />
 
-Con los discos al 60 %, la mediana baja casi a la mitad y el percentil 99,9 pasa de 216 a 73 ms. Son mejores tiempos que los de una sola copia con los discos al 30 %. Cuesta un 2 % más de disco, el de las lecturas que han empezado en los dos sitios antes de que llegara el aviso. Pasaría mucho más si las dos salieran a la vez y encontraran las colas vacías, así que la segunda se manda un poco después, lo que tardan dos mensajes.
+Con los discos al 60 %, la mediana baja casi a la mitad y el percentil 99,9 pasa de 216 a 73 ms. Son tan buenos tiempos como los de una sola copia con los discos al 30 %. Cuesta un 2 % más de disco, el de las lecturas que han empezado en los dos sitios antes de que llegara el aviso. Pasaría mucho más si las dos salieran a la vez y encontraran las colas vacías, así que la segunda se manda un poco después, lo que tardan dos mensajes.
 
 En el sistema de archivos de Google bajaron un 16 % la mediana y casi un 40 % el percentil 99,9, con menos de un 1 % más de disco. Además, con un trabajo de ordenación enorme en las mismas máquinas, las lecturas atadas tardaban casi lo mismo que sin atar en un grupo casi parado <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 5 y tabla 2" />. Eso les permitía juntar en un solo grupo de máquinas lo que antes tenían en dos.
 
@@ -176,9 +176,9 @@ Las cinco apuntan cuándo piden, reciben, contestan y tienen la respuesta, y cad
 <Predice id="ordenar-los-apuntes-por-la-hora" pregunta="Se juntan los apuntes de las cinco máquinas y se ordenan por la hora que pone en cada uno. ¿Cuál sale el primero?" ejemplo="fiabilidad/traza" paso="apuntes">
   <Opcion>El de A cuando recibe la petición</Opcion>
   <Opcion salida="-37  C recibe   C.ficha">Uno de C, 37 ms antes de que la petición haya llegado</Opcion>
-  <Opcion>El de A cuando llama a B, porque el primero se escribe al terminar</Opcion>
+  <Opcion>El de A cuando llama a B</Opcion>
   <Respuesta>
-  Uno de C. Su reloj va 40 ms atrasado, y según las horas ha contestado a una pregunta que aún no le habían hecho.
+  Uno de C. Su reloj va 40 ms atrasado, y según las horas recibió la llamada 39 ms antes de que A la hiciera.
   </Respuesta>
 </Predice>
 

@@ -63,24 +63,27 @@ export function loQueLeQueda({ estado, queda }: Estado['tareas'][number]): strin
   return queda === 1 ? 'falta 1' : `faltan ${queda}`;
 }
 
-function recorrer(configuracion: Configuracion, pasos: number): Estado {
-  let estado = iniciar(configuracion);
-  for (let paso = 0; paso < pasos; paso += 1) {
+/** La historia en cada uno de sus momentos: el último rato tiene menos sitio que cuando ya hay otro detrás. */
+function momentosDe(configuracion: Configuracion, pasos: number): readonly Estado[] {
+  const momentos = [iniciar(configuracion)];
+  for (let estado = momentos[0]; estado !== undefined && momentos.length <= pasos;) {
     const accion = siguiente(estado);
     if (accion === null) break;
     ({ estado } = reducir(estado, accion));
+    momentos.push(estado);
   }
-  return estado;
+  return momentos;
 }
 
 /** Los ratos de cada tarea, que son lo que se toca con el dedo. */
-export function escalaDe(configuraciones: readonly Configuracion[], pasos: number): Escala {
-  const historias = configuraciones.flatMap((configuracion): readonly Historia[] => {
-    const estado = recorrer(configuracion, pasos);
-    return estado.tareas.map((_, tarea) => ({
-      trozos: repartirHuecos(ratosDe(estado, tarea), estado.ahora),
-      hasta: estado.ahora,
-    }));
-  });
-  return escalaPara(historias);
-}
+export const escalaDe = (configuraciones: readonly Configuracion[], pasos: number): Escala =>
+  escalaPara(
+    configuraciones
+      .flatMap((configuracion) => momentosDe(configuracion, pasos))
+      .flatMap((estado) =>
+        estado.tareas.map((_, tarea): Historia => ({
+          trozos: repartirHuecos(ratosDe(estado, tarea), estado.ahora),
+          hasta: estado.ahora,
+        })),
+      ),
+  );

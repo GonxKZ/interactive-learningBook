@@ -47,6 +47,11 @@ describe('la escala', () => {
     expect(escalaDe([rm, edf], 40).ventana).toBeGreaterThanOrEqual(35);
   });
 
+  it('no la fuerza un trabajo que todavía no ha llegado', () => {
+    // Con el eje hasta 7, el segundo trabajo de «B» empezaría justo en el borde.
+    expect(escalaDe([con('rm', una('A', 2, 5), una('B', 4, 7))], 0).minima).toBeLessThan(DEDO / 2);
+  });
+
   it('con una sola tarea no se queda sin acabar', () => {
     expect(escalaDe([con('edf', una('A', 1, 2))], 60).ventana).toBeGreaterThan(0);
   });

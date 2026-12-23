@@ -84,7 +84,8 @@ export type {
 } from './motor-de-ejecucion.ts';
 export { motorDeInterprete, type DetalleDeTarea } from './motor-de-interprete.ts';
 export { motorDeLlvm, type SucesoDeEmision, type VistaDeIr } from './motor-de-llvm.ts';
-export { motorDeMaquina, type DetalleDeInstruccion } from './motor-de-maquina.ts';
+export { huecosDe, motorDeMaquina, type DetalleDeInstruccion, type Hueco } from './motor-de-maquina.ts';
+export { preparar, type ProgramaPreparado } from './preparar.ts';
 export { motorDeNombres, type VistaDeNombres } from './motor-de-nombres.ts';
 export { motorDeTipos, type JuicioEscrito, type VistaDeTipos } from './motor-de-tipos.ts';
 export { motorLexico, type EstadoLexico } from './motor-lexico.ts';

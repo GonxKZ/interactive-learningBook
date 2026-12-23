@@ -274,7 +274,7 @@ function efectoDe({ nombre, glosa, saca, mete, salta, muda, lleva }: DetalleDeIn
 // Las piezas
 
 /** En qué marco está cada lugar de la pila, y qué hay en él. */
-interface Hueco {
+export interface Hueco {
   readonly lugar: number;
   readonly valor: Valor;
   readonly marco: number;
@@ -282,7 +282,7 @@ interface Hueco {
   readonly esFuncion: boolean;
 }
 
-function huecosDe({ pila, marcos }: Maquina, { modulo }: ProgramaPreparado): readonly Hueco[] {
+export function huecosDe({ pila, marcos }: Maquina, { modulo }: ProgramaPreparado): readonly Hueco[] {
   return pila.map((valor, lugar) => {
     // La función llamada está justo debajo de la base de su marco, y se va con él.
     const marco = Math.max(

@@ -56,7 +56,7 @@ corutina *crea(void (*cuerpo)(void *), void *dato) {
     return c;
 }
 
-int sigue(corutina *c) {         // vuelve cuando c cede o acaba
+int sigue(corutina *c) {         // vuelve cuando c cede o acaba, y una que ha acabado ya no puede seguir
     corutina *antes = actual;
     actual = c;
     cambia(&c->de_quien_llama, c->suya);

@@ -64,7 +64,7 @@ const lamina: Lamina = {
       ingles: 'stack chunk',
       categoria: 'implementacion',
       queEs: 'Un objeto con los marcos que había en la pila al parar.',
-      porQue: 'Los marcos se copian al montón, así que ocupan lo que miden y no hay que reservar de más.',
+      porQue: 'Crece y mengua según hace falta, así que no hay que reservar de más.',
       cita: JEP,
     },
     {

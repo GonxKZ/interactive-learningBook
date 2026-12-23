@@ -1,6 +1,6 @@
 {
   "id": "corutinas/compilador",
-  "huella": "176d1c489a0cd682649d90aef39aa3bbe4ae608b75873d24158f3b68c4526739",
+  "huella": "78fd7e83bc9b2b8f5e6fa4df8ded7aeab1985d2df019129f0f828f9e9a91663a",
   "huellas": {
     "manifiesto": "91947cb30687df1268f95ce2408eaac49dcfe20273f65cc3e4b254768dc60af9",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "vivas.cpp",
-        "huella": "a27574bd8efdf7b27f1c21cb98ca3f23205b730343ad91e72d1af3260a605f25"
+        "huella": "d093900571ac3f66c9b7cca9aed117124648d41d3ee75ece4fc7cf58ef886b6f"
       },
       {
         "nombre": "trozo.awk",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:51:14.903Z",
+  "ejecutado": "2026-12-23T05:13:31.794Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -63,7 +63,7 @@
       "orden": "g++ -std=c++23 -O2 vivas.cpp -o vivas && ./vivas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "1040 bytes\nsuman 7000\n1032 bytes\nel último es 7\n",
+      "salida": "1040 bytes\nsuman 7000\n1040 bytes\nsuman 7000\n1032 bytes\nel último es 7\n",
       "errores": ""
     },
     {
@@ -71,7 +71,7 @@
       "orden": "clang++ -std=c++23 -O2 vivas.cpp -o vivas && ./vivas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "24 bytes\nsuman 7000\n1032 bytes\nel último es 7\n",
+      "salida": "24 bytes\nsuman 7000\n1032 bytes\nsuman 7000\n1032 bytes\nel último es 7\n",
       "errores": ""
     }
   ]

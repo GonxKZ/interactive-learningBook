@@ -19,8 +19,19 @@
     },
     {
       "id": "bytes",
-      "titulo": "Lo que ocupa parada",
-      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Bytes.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Bytes",
+      "titulo": "Lo que ocupa parada, sin compilar",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Bytes.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED -Xint Bytes 5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a 100 llamadas"
+        }
+      }
+    },
+    {
+      "id": "compilada",
+      "titulo": "Lo que ocupa cuando el método ya está compilado",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Bytes.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED -Xbatch Bytes 200000",
       "espera": {
         "clase": "exito",
         "salida": {

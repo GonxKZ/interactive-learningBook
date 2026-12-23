@@ -36,6 +36,13 @@ struct tarea {
     std::printf("suman %d\n", suma);
 }
 
+[[gnu::noinline]] tarea sin_soltar() {
+    char datos[1000];
+    int suma = rellena_y_suma(datos);
+    co_await std::suspend_always{};      // `datos` no se usa más, y sigue en su ámbito
+    std::printf("suman %d\n", suma);
+}
+
 [[gnu::noinline]] tarea usa_despues() {
     char datos[1000];
     rellena_y_suma(datos);
@@ -45,7 +52,7 @@ struct tarea {
 // endregion
 
 int main() {
-    for (auto funcion : {suelta, usa_despues}) {
+    for (auto funcion : {suelta, sin_soltar, usa_despues}) {
         tarea t = funcion();
         t.marco.resume();
         t.marco.resume();

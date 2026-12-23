@@ -1,8 +1,8 @@
 {
   "id": "corutinas/media",
-  "huella": "7a735253d7c8e264a1ac435b4d7f92d18d6b9965ddbaed0fc2bba6cd8a8882af",
+  "huella": "ad16254e4b57c0c6a9244df654e08a202bb9002bbaf42320d9de54fc4aa3fa38",
   "huellas": {
-    "manifiesto": "cda31ed8b58308bd11b097877a08da1243a53dde9f722f39cc4142b501e309eb",
+    "manifiesto": "3749eea6800a89e4e4c205dfc22df6cf9f4a089f2ce4a2c14d0d5294b1f2b479",
     "archivos": [
       {
         "nombre": "media.py",
@@ -11,10 +11,14 @@
       {
         "nombre": "dos.py",
         "huella": "667907e29e2ef10bd6d5b3277b08a043165f247f0a99bc6cf946b1388c565dc8"
+      },
+      {
+        "nombre": "tamano.py",
+        "huella": "c479cb1070d45e105b84b6f6fcb44b760929c3b3f1f82e6e192e71b684277d4b"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:54:38.019Z",
+  "ejecutado": "2026-12-23T05:13:35.932Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -35,6 +39,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "suman 3\nsuman 70\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano",
+      "orden": "python3 tamano.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el generador, parado: 208 bytes\n",
       "errores": ""
     }
   ]

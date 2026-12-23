@@ -3,7 +3,8 @@
   "titulo": "Mandarle datos a una función parada",
   "archivos": [
     "media.py",
-    "dos.py"
+    "dos.py",
+    "tamano.py"
   ],
   "pasos": [
     {
@@ -25,6 +26,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "suman 70"
+        }
+      }
+    },
+    {
+      "id": "tamano",
+      "titulo": "Lo que ocupa el generador de la cuenta",
+      "orden": "python3 tamano.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes"
         }
       }
     }

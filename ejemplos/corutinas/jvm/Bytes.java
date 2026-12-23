@@ -22,7 +22,8 @@ public class Bytes {
     }
 
     public static void main(String[] args) {
-        for (int i = 0; i < 5; i++) bytes(i);
+        int vueltas = Integer.parseInt(args[0]);
+        for (int i = 0; i < vueltas; i++) bytes(i % 20);
         for (int n : new int[] {0, 10, 100}) System.out.println("parada a " + n + " llamadas de profundidad: " + bytes(n) + " bytes");
     }
 }

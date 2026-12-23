@@ -29,7 +29,7 @@ Las funciones corrientes tienen una vida simple. Alguien las llama, se crea su <
 
 En <C id="corutinas-en-cpp" /> has visto funciones que no son así, y los generadores de <C id="evaluacion-perezosa" /> tampoco lo son. Ana Lúcia de Moura y Roberto Ierusalimschy recogen las dos cosas que tienen en común todas las corutinas, tal como las enunció Christopher Marlin en 1980. Los datos locales siguen valiendo lo mismo entre una llamada y la siguiente, y al volver a entrar se continúa por donde se había salido <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="p. 1" />.
 
-El nombre es de los años sesenta. Se le atribuye a Melvin Conway, que las usó en un compilador de COBOL para que la parte que separa las palabras y la que analiza las frases pudieran llamarse la una a la otra <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="p. 1" />. Ninguna de las dos era la que mandaba. Con subrutinas corrientes, una habría tenido que ser el programa y la otra, una función que empieza de cero en cada llamada.
+La idea es de los años sesenta. Se le atribuye a Melvin Conway, que las usó en un compilador de COBOL para que la parte que separa las palabras y la que analiza las frases pudieran llamarse la una a la otra <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="p. 1" />. Ninguna de las dos era la que mandaba. Con subrutinas corrientes, una habría tenido que ser el programa y la otra, una función que empieza de cero en cada llamada.
 
 Al pararse, una corutina le da el control a alguien, y lo que tenía entre manos se queda guardado. Ese «lo que tenía entre manos» se puede precisar bastante.
 
@@ -57,7 +57,7 @@ Hay tres clases, y conviene distinguirlas:
 - La *parcial* llega hasta un límite que alguien ha marcado, y después vuelve a quien la ha usado. Las nuestras son así, funciones corrientes.
 - La *de un solo uso* solo se puede usar una vez. La segunda es un error.
 
-La última parece la más pobre y es la más barata. Para poder usar una continuación muchas veces hay que copiarla antes de seguir por ella, porque al seguir se estropea, y copiar una pila cuesta. Los que la propusieron se fijaron en que casi siempre se usan una sola vez <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="p. 2" />. Un generador parado es algo parecido a eso. Se le puede hacer seguir desde donde está, y al hacerlo ya no hay manera de volver a ese punto.
+La última parece la más pobre y es la más barata. Nuestro `resto` se puede usar veinte veces porque es una función y no se gasta. Cuando la máquina guarda lo que queda por hacer tal como está, en la pila, seguir por ahí lo va cambiando. Para poder usarlo otra vez hay que copiarlo antes, y copiar una pila cuesta. Los que la propusieron se fijaron en que casi siempre se usan una sola vez <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="p. 2" />. Un generador parado es algo parecido a eso. Se le puede hacer seguir desde donde está, y al hacerlo ya no hay manera de volver a ese punto.
 
 ## Tres preguntas para saber qué corutina es
 
@@ -126,7 +126,7 @@ Se ha pedido de más porque hay que elegir el tamaño antes de saber qué funcio
 
 Mucha gente creía que las corutinas podían hacer menos que las continuaciones. Moura e Ierusalimschy demuestran que una corutina completa puede hacer lo mismo que una continuación de un solo uso, y lo hacen de la manera más directa, escribiendo la una con la otra <F id="09-2004-moura-ierusalimschy-revisiting-coroutines-mcc15-04" en="§4.2, pp. 14 a 16" />.
 
-La idea es que, para guardar lo que queda por hacer, no hace falta copiarlo. Se deja en su pila y se sigue en otra nueva. La pila vieja es la continuación, y usarla es volver a ella:
+Ellos parten de las operaciones de una corutina. Aquí bajamos un escalón y la hacemos directamente con `cambia`, el cambio de pila que hay debajo de `sigue` y de `cede`. La idea es que, para guardar lo que queda por hacer, no hace falta copiarlo. Se deja en su pila y se sigue en otra nueva. La pila vieja es la continuación, y usarla es volver a ella:
 
 <Codigo ejemplo="corutinas/una-sola-vez" archivo="continuacion.c" region="continuacion" />
 
@@ -194,13 +194,13 @@ Para escribir ese `struct`, el compilador tiene que averiguar qué variables se 
 
 Una función `async` de Rust da un valor que contiene su estado, y se le puede preguntar cuánto mide. La primera ocupa 16 bytes, la suma y poco más. La segunda ocupa mil, aunque después de parar no use los datos. `datos` sigue en su ámbito, y el compilador la conserva por si acaso. Unas llaves lo arreglan. Qué son esos valores y quién los hace seguir se cuenta en <C id="futuros-y-pin" />.
 
-Cada compilador hace sus cuentas. Con dos funciones parecidas en C++, Clang se comporta como Rust:
+Cada compilador hace sus cuentas. Con las mismas tres funciones en C++, Clang se comporta como Rust:
 
 <Codigo ejemplo="corutinas/compilador" archivo="vivas.cpp" region="vivas" />
 
 <Salida ejemplo="corutinas/compilador" paso="vivas-clang" />
 
-GCC 15.2 guarda los mil bytes en las dos, con llaves y sin ellas:
+GCC 15.2 guarda los mil bytes en las tres, con llaves y sin ellas:
 
 <Salida ejemplo="corutinas/compilador" paso="vivas-gcc" />
 
@@ -217,8 +217,9 @@ Es una optimización y puede no ocurrir. Rust va por otro lado. El estado es un 
 | A mano en C | Donde esté el `struct` | 16 bytes |
 | C++20 | En el montón, si el compilador no lo evita | 40 bytes con GCC, 32 con Clang |
 | Rust | Donde esté el valor | 16 bytes |
-| Python | Dentro del objeto generador | 200 bytes |
-| JVM | En objetos del montón, con los marcos copiados | 816 bytes y otros 107 por llamada |
+| Python | Dentro del objeto generador | 208 bytes |
+| JVM, sin compilar | En objetos del montón, con los marcos copiados | 816 bytes y unos 107 por llamada |
+| JVM, ya compilado | En los mismos objetos | 248 bytes y unos 16 por llamada |
 | Con pila, en C | En su propia pila | 4096 bytes, con 64 KiB reservados |
 
 En Rust y en Java se ha medido otra función, así que la tabla sirve para hacerse una idea del tamaño y no para comparar byte a byte.
@@ -241,7 +242,7 @@ Las otras dos novedades son para cuando algo va mal. `throw` hace que en el `yie
 
 <Salida ejemplo="corutinas/avisos" paso="ejecutar" />
 
-El `finally` se ha ejecutado aunque el bucle no acabase nunca. `close` también usa una excepción, que salta en la parada y va deshaciendo lo que haya. Hacía falta por una razón práctica. Una función normal siempre termina, y sus `finally` se ejecutan. Una parada puede no seguir nunca, y si tiene un archivo abierto alguien tiene que poder decirle que lo cierre. A nuestras corutinas de C les falta eso. `tira` les quita la pila sin más, y si una función de dentro había pedido memoria, esa memoria se ha perdido.
+El `finally` se ha ejecutado aunque el bucle no acabase nunca. `close` también usa una excepción, que salta en la parada y va deshaciendo lo que haya. Hacía falta por una razón práctica. Quien llama a una función normal no sigue hasta que ella acaba, y para entonces sus `finally` ya se han ejecutado. Una corutina parada puede no seguir nunca, y si tiene un archivo abierto alguien tiene que poder decirle que lo cierre. A nuestras corutinas de C les falta eso. `tira` les quita la pila sin más, y si una función de dentro había pedido memoria, esa memoria se ha perdido.
 
 ## Delegar en otro generador
 
@@ -283,11 +284,15 @@ La máquina virtual de Java 21 tiene corutinas con pila en una clase interna, `j
 
 <RayosX id="rx-continuacion-jvm" />
 
-La JVM no le da a cada una una pila grande. Corre en la pila del hilo, y al parar copia sus marcos a objetos del montón <F id="09-2023-jep-444-virtual-threads" en="«Memory use and interaction with garbage collection»" />. Se puede medir cuánto pide al parar según lo hondo que esté:
+La JVM no le da a cada una una pila grande. Corre en la pila del hilo, y al parar copia sus marcos al montón. Allí las pilas son objetos que crecen y menguan según hace falta <F id="09-2023-jep-444-virtual-threads" en="«Memory use and interaction with garbage collection»" />. Se puede medir cuánto pide al parar según lo hondo que esté:
 
 <Salida ejemplo="corutinas/jvm" paso="bytes" />
 
-De 10 a 100 llamadas hay unos 107 bytes por cada una. Es la cuarta de las salidas de antes, la de mudar los marcos, y Java puede hacerla porque sabe qué hay en cada uno y dónde están sus punteros.
+De 10 a 100 llamadas hay unos 107 bytes por cada una. Está ejecutado con `-Xint`, que le prohíbe a la JVM compilar, y lo que se copia son los marcos de su intérprete. Un método que se ha usado mucho se compila, y sus marcos solo llevan lo que le hace falta al código compilado. Después de doscientas mil paradas, las mismas llamadas ocupan esto:
+
+<Salida ejemplo="corutinas/jvm" paso="compilada" />
+
+Ahora son unos 16 bytes por llamada, seis veces menos. Es la cuarta de las salidas de antes, la de mudar los marcos, y Java puede hacerla porque sabe qué hay en cada uno y dónde están sus punteros.
 
 ## Fibras o corutinas sin pila
 
@@ -305,7 +310,7 @@ Se parece a tener tres hilos y hay uno solo. Nada ocurre a la vez, y cada tarea 
 
 Gor Nishanov y Jim Radigan proponían corutinas sin pila hechas por el compilador, pensando en miles de millones de ellas y en que parar costase como llamar a una función. Con un megabyte de pila para cada una, unos pocos miles agotan las direcciones de un programa de 32 bits <F id="09-2014-wg21-n4134-nishanov-resumable-functions-v2" en="p. 4" />.
 
-En 2018 Nishanov escribió contra las fibras un informe entero, y recomienda no usarlas <F id="09-2018-wg21-p1364r0-nishanov-fibers-under-magnifying-glass" en="pp. 6 a 8" />. Cuenta que Windows, Solaris y Linux probaron a repartir muchas entre pocos hilos y volvieron a un hilo del sistema para cada uno. Pone también el problema de las bibliotecas que guardan cosas por hilo. Si una fibra empieza en un hilo y sigue en otro, esas cosas ya no son las suyas. Era una de las partes del debate, así que conviene leerlo sabiendo que defiende la suya. C++20 se quedó con las corutinas sin pila.
+En 2018 Nishanov escribió contra las fibras un informe entero, y recomienda no usarlas <F id="09-2018-wg21-p1364r0-nishanov-fibers-under-magnifying-glass" en="pp. 6 a 8" />. Cuenta que Solaris y Linux probaron a repartir muchas entre pocos hilos y volvieron a un hilo del sistema para cada uno. Windows tiene fibras desde 1996, y la recomendación es no usarlas. Pone también el problema de las bibliotecas que guardan cosas por hilo. Si una fibra empieza en un hilo y sigue en otro, esas cosas ya no son las suyas. Era una de las partes del debate, así que conviene leerlo sabiendo que defiende la suya. C++20 se quedó con las corutinas sin pila.
 
 Java eligió lo contrario, y explica por qué. Con corutinas sin pila habría dos clases de funciones, las que pueden parar y las que no, y dos versiones de cada biblioteca. Dicen que la mayoría de los lenguajes que han ido por ahí no podían hacer lo otro o estaban atados por decisiones anteriores, y ponen de ejemplo a Kotlin, a JavaScript y a C++ <F id="09-2023-jep-444-virtual-threads" en="«Alternatives»" />.
 

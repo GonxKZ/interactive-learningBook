@@ -40,22 +40,29 @@ struct Nodos {
 };
 // endregion
 
+struct Media {
+    double casillas = 0, lineas = 0;
+};
+
 template <class Tabla>
-double lineas(const Tabla& t, const std::vector<u64>& claves) {
-    std::size_t total = 0;
+Media media(const Tabla& t, const std::vector<u64>& claves) {
+    std::size_t casillas = 0, lineas = 0;
     for (u64 k : claves) {
         Lineas l;
         t.recorrer(k, l);
-        total += l.vistas.size();
+        casillas += l.casillas;
+        lineas += l.vistas.size();
     }
-    return double(total) / double(claves.size());
+    return {double(casillas) / double(claves.size()), double(lineas) / double(claves.size())};
 }
 
 int main() {
-    std::puts("líneas por búsqueda, 65536 casillas");
-    std::puts("carga                   si está  si no está");
+    const std::size_t casillas = 65'536;
+    std::printf("65536 casillas, y %zu en unordered_map\n", Listas(16).t.bucket_count());
+    std::puts("                            si está           si no está");
+    std::puts("carga                 casillas  líneas     casillas  líneas");
     for (int carga : {45, 75, 90}) {
-        const std::size_t n = 65'536u * static_cast<unsigned>(carga) / 100;
+        const std::size_t n = casillas * static_cast<unsigned>(carga) / 100;
         std::mt19937_64 azar(2026);
         std::vector<u64> dentro(n), fuera(100'000);
         for (u64& k : dentro) k = azar();
@@ -71,10 +78,14 @@ int main() {
             robin.poner(k, 1);
             if (cuco) cuco->poner(k, 1);
         }
+        const Nodos nodos(listas);
+        std::printf("%.2f unordered_map %12s %7.2f %12s %7.2f\n", carga / 100.0, "-", media(nodos, dentro).lineas, "-",
+                    media(nodos, fuera).lineas);
         auto fila = [&](const char* nombre, const auto& t) {
-            std::printf("%.2f %-15s %11.2f %11.2f\n", carga / 100.0, nombre, lineas(t, dentro), lineas(t, fuera));
+            const Media si = media(t, dentro), no = media(t, fuera);
+            std::printf("%.2f %-13s %12.2f %7.2f %12.2f %7.2f\n", carga / 100.0, nombre, si.casillas, si.lineas,
+                        no.casillas, no.lineas);
         };
-        fila("unordered_map", Nodos(listas));
         fila("lineal", lineal);
         fila("robin-hood", robin);
         if (cuco) fila("cuco", *cuco);

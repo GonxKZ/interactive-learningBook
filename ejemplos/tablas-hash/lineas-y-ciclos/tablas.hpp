@@ -14,14 +14,20 @@ struct Par {
     u64 valor = 0;
 };
 
-// Las líneas de 64 bytes por las que pasa una búsqueda.
+// Las líneas de 64 bytes y las casillas por las que pasa una búsqueda.
 struct Lineas {
     std::set<std::uintptr_t> vistas;
+    std::size_t casillas = 0;
 
     void leer(const void* donde, std::size_t bytes) {
         const auto primero = reinterpret_cast<std::uintptr_t>(donde);
         vistas.insert(primero / 64);
         vistas.insert((primero + bytes - 1) / 64);
+    }
+
+    void mirar(const Par& par) {
+        ++casillas;
+        leer(&par, sizeof par);
     }
 };
 
@@ -59,7 +65,7 @@ struct Lineal {
 
     void recorrer(u64 k, Lineas& l) const {
         for (std::size_t i = suya(k);; i = (i + 1) & mascara()) {
-            l.leer(&t[i], sizeof(Par));
+            l.mirar(t[i]);
             if (t[i].clave == k || t[i].clave == 0) return;
         }
     }
@@ -96,7 +102,7 @@ struct RobinHood : Lineal {
     void recorrer(u64 k, Lineas& l) const {
         std::size_t i = suya(k);
         for (std::size_t d = 0;; ++d, i = (i + 1) & mascara()) {
-            l.leer(&t[i], sizeof(Par));
+            l.mirar(t[i]);
             if (t[i].clave == k || t[i].clave == 0 || distancia(t[i].clave, i) < d) return;
         }
     }
@@ -134,8 +140,8 @@ struct Cuco {
 
     void recorrer(u64 k, Lineas& l) const {
         const Par& una = t[0][suya(k, 0)];
-        l.leer(&una, sizeof una);
-        if (una.clave != k) l.leer(&t[1][suya(k, 1)], sizeof una);
+        l.mirar(una);
+        if (una.clave != k) l.mirar(t[1][suya(k, 1)]);
     }
 };
 // endregion
@@ -144,7 +150,8 @@ struct Cuco {
 struct Listas {
     std::unordered_map<u64, u64> t;
 
-    explicit Listas(unsigned) {}
+    // Pone el primo siguiente de su lista. Sin pedirlo, elegiría otro tamaño por su cuenta.
+    explicit Listas(unsigned bits) { t.rehash(std::size_t{1} << bits); }
     void poner(u64 k, u64 v) { t.emplace(k, v); }
     u64 buscar(u64 k) const {
         const auto donde = t.find(k);

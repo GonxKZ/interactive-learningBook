@@ -1,0 +1,501 @@
+Este programa fabrica contadores. Cada uno son dos funciones, una que suma y otra que lee:
+
+<Codigo ejemplo="clausuras/dos-funciones-una-variable" archivo="contador.py" />
+
+<Salida ejemplo="clausuras/dos-funciones-una-variable" paso="ejecutar" />
+
+`n` es una variable de `contador`, y la llamada a `contador` acabó en cuanto devolvió las dos funciones. Las variables de una función suelen desaparecer con ella. Esta no. `suma` la ha cambiado dos veces y `lee` ha visto el cambio. Y al llamar otra vez a `contador` ha salido otra `n`, que no tiene nada que ver con la primera.
+
+Tiene que estar guardada en algún sitio. C, C++, Java, Python y Rust contestan cada uno una cosa, y de la respuesta depende cuánta memoria gasta el programa, quién la libera y qué errores se pueden cometer. Antes de ver las cinco, toca este ejemplo más corto y sigue al 3 hasta que se pierda de vista:
+
+<Diseccion id="dis-una-funcion-que-recuerda" />
+
+## Pasar una función quita bucles repetidos
+
+<Desarrolla tema="orden-superior" />
+
+Un simulador quiere la energía de las partículas que van hacia la derecha. Se quedan las que tienen velocidad positiva, se calcula la energía de cada una y se suman:
+
+<Codigo ejemplo="clausuras/recorrer-vecinas" archivo="primero.py" region="tres" />
+
+Las tres funciones recorren una lista igual, y de una a otra cambian un par de líneas. Si se le puede pasar a una función lo que hay que hacer con cada elemento, el recorrido se escribe una vez:
+
+<Codigo ejemplo="clausuras/recorrer-vecinas" archivo="segundo.py" region="tres" />
+
+`filtra` recibe una función que dice si un elemento pasa. `aplica` recibe una que lo transforma. `pliega` recibe una que junta lo que lleva acumulado con el elemento siguiente. Una función que recibe otras, o que devuelve una, es una <Define id="funcion-de-orden-superior">función de orden superior</Define>. Python ya trae las dos primeras, que se llaman `filter` y `map`, y guarda la tercera en el módulo `functools` con el nombre de `reduce`. En otros lenguajes la tercera se llama *fold*, que es «plegar».
+
+<Codigo ejemplo="clausuras/recorrer-vecinas" archivo="segundo.py" region="uso" />
+
+`lambda v: v > 0` es una función sin nombre. `v` es su parámetro, y lo que hay detrás de los dos puntos es lo que devuelve.
+
+<Salida ejemplo="clausuras/recorrer-vecinas" paso="segundo" />
+
+El 25 es la energía total. Las otras dos líneas son dos cuentas nuevas, la energía mayor y la lista del revés, y no han hecho falta más bucles. En el primer archivo, cada cuenta que se te ocurra cuesta una función con su recorrido. En el segundo, una línea.
+
+También se pueden devolver. `compon` recibe varias funciones y da otra que las aplica en fila:
+
+<Codigo ejemplo="clausuras/recorrer-vecinas" archivo="compon.py" />
+
+<Salida ejemplo="clausuras/recorrer-vecinas" paso="compon" />
+
+Hay una diferencia con las lambdas de antes. Aquellas solo usaban su parámetro. `todas` usa además `fs`, que es de `compon`. La segunda línea de la salida enseña que `limpia` lleva dentro esas funciones, y falta explicar cómo han llegado ahí.
+
+## De quién es cada nombre
+
+<Desarrolla tema="variables-libres" />
+
+Python trae un módulo, `symtable`, que cuenta lo que el compilador ha decidido sobre cada nombre de un programa. Aquí se le pregunta por dos funciones, una dentro de otra:
+
+<Codigo ejemplo="clausuras/quien-es-n" archivo="nombres.py" />
+
+<Salida ejemplo="clausuras/quien-es-n" paso="nombres" />
+
+`x` e `y` son de `dentro`, porque una es su parámetro y a la otra se le da valor allí. `total` y `paso` no reciben valor en `dentro`, y sí en la función que la rodea. Para `dentro` son <T id="variable-libre">variables libres</T>, nombres que usa y que no define. `cuenta` no se define en ninguna de las dos, así que es global, y se buscará por su nombre en el módulo cada vez que haga falta.
+
+La regla con la que decide Python es corta. Si a un nombre se le da valor en cualquier punto de una función, es local en toda ella. Si no, se mira en las funciones de alrededor, de dentro afuera, y al final en el módulo <F id="09-2026-python-executionmodel" en="§4.2.1 y §4.2.2" />. Se decide leyendo el texto, antes de ejecutar nada, y por eso este contador falla:
+
+<Codigo ejemplo="clausuras/quien-es-n" archivo="sin-declarar.py" />
+
+<Salida ejemplo="clausuras/quien-es-n" paso="sin-declarar" />
+
+`n = n + 1` le da valor a `n`, luego `n` es de `suma`, y al ir a leerla aún no tiene ninguno. La línea `nonlocal n` del primer programa le dice a Python que se trata de la `n` de la función de alrededor. `global n` le diría que es la del módulo. Para leer una variable de fuera no hace falta ninguna de las dos.
+
+## Lo que se recuerda no cabe en la pila
+
+<Desarrolla tema="clausura-codigo-mas-entorno" />
+
+En <C id="lisp" /> construiste una <T id="clausura">clausura</T>: el código de una función y, con él, el entorno en el que se creó. Las dos `suma` del principio de este capítulo tienen el mismo código. Se distinguen en el entorno, porque cada una lleva su `n`.
+
+Ahora importa en qué memoria está ese entorno. Una variable corriente vive en el <T id="marco-de-llamada">marco de llamada</T> de su función, y al volver, el marco se quita de la <T id="pila">pila</T>. La llamada siguiente ocupa ese mismo sitio. Si `suma` guardase la dirección que tenía `n`, acabaría escribiendo encima de una variable de otra función. Así que cuando `contador` vuelve, `n` tiene que estar en una memoria que no dependa de la pila.
+
+Hay otra condición. `suma` y `lee` tienen que ver la misma `n`. Darle a cada una su copia no sirve, porque `lee` seguiría en 0 después de sumar.
+
+Lua cumple las dos gastando poco, y su técnica es la de la máquina virtual que montaste en <C id="maquina-virtual" />. La variable nace en la pila, como cualquiera. Las clausuras no la tocan directamente. Van por un objeto intermedio, en inglés *upvalue*, que al principio solo guarda qué ranura de la pila tiene que mirar. Cuando la función que creó la variable vuelve, el valor se copia dentro de ese objeto, y desde entonces se usa la copia <F id="06-2005-ierusalimschy-implementation-of-lua-5-0" en="pp. 8 y 9" />. Aquí está hecho en Python, con una lista en el papel de la pila:
+
+<Codigo ejemplo="clausuras/abierta-y-cerrada" archivo="upvalue.py" />
+
+<Salida ejemplo="clausuras/abierta-y-cerrada" paso="vida" />
+
+En la última línea la ranura 0 ya es de otra llamada, que ha puesto un 70. `suma` ni lo ha leído ni lo ha tocado. Mientras el enlace estaba abierto, `contador` podía usar su `n` en la pila como siempre, sin saber que alguien la había capturado. Y las variables que nadie captura no pagan nada por todo esto, que es lo que buscaba Robert Nystrom al usar la misma técnica en su libro sobre intérpretes <F id="06-2021-nystrom-crafting-interpreters-25-closures" en="§25.4.2" />.
+
+<Instrumento id="ins-captura-de-entorno" />
+
+## En C, el entorno lo llevas tú
+
+<Desarrolla tema="c-sin-clausuras" />
+
+En el C de la norma no hay funciones dentro de otras ni nada que capture variables. Hay <T id="puntero-a-funcion">punteros a función</T>, que guardan la dirección de unas instrucciones y nada más. El entorno se escribe aparte, en una estructura, y se le da a la función como un argumento más:
+
+<Codigo ejemplo="clausuras/en-c" archivo="contexto.c" />
+
+`void *` es la dirección de algo que no se dice qué es, y lo primero que hace `suma` es volver a llamarlo `struct contador`. Con eso, la misma `struct llamada` sirve para cualquier función que siga el acuerdo, aunque su contexto sea otro.
+
+<Salida ejemplo="clausuras/en-c" paso="ejecutar" />
+
+El contador está en memoria pedida con `malloc`, porque tiene que durar más que la llamada a `crea_contador`. Alguien tiene que liberarla, y `main` lo hace con la de `a` y se olvida de la de `b`. Valgrind lo ha visto:
+
+<Salida ejemplo="clausuras/en-c" paso="fuga" />
+
+Nada en `struct llamada` avisa de que haya algo que liberar. Quien la recibe tampoco sabe si puede hacerlo ya, porque igual hay otra copia de la estructura en uso. Se puede mejorar el acuerdo añadiendo un tercer campo, un puntero a la función que libera el contexto, y seguirá siendo un acuerdo.
+
+### C++ escribe la estructura por ti
+
+En <C id="paquetes-y-lambdas" /> viste que una lambda de C++ es un objeto de una clase sin nombre. Tiene un campo por cada cosa que captura, y el código está en su `operator()`. `[n]` captura una copia:
+
+<Codigo ejemplo="clausuras/en-cpp" archivo="propia.cpp" />
+
+<Salida ejemplo="clausuras/en-cpp" paso="propia" />
+
+El objeto mide lo mismo que su `int`. `b` se copió de `a` cuando iba por 2, y a partir de ahí cada uno lleva su cuenta. `mutable` hace falta para que la función pueda cambiar su propio campo.
+
+Con `[&n]` se captura una referencia, y el campo es la dirección de `n`. Esa dirección es de la pila:
+
+<Codigo ejemplo="clausuras/en-cpp" archivo="colgada.cpp" />
+
+<Salida ejemplo="clausuras/en-cpp" paso="colgada" />
+
+Es el error que había que evitar, y C++ te deja cometerlo. <Epi c="observacion">GCC 15.2 lo compila con `-Wall -Wextra` sin decir nada, y si además lleva `-O2` avisa de que `n` se usa sin valor.</Epi> Ha hecho falta ejecutarlo con AddressSanitizer para verlo. La norma lo deja en una nota: llamar a la lambda después de que muera lo capturado por referencia es probablemente <T id="comportamiento-indefinido">comportamiento indefinido</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.3, párrafo 16" />.
+
+## Java copia, y a cambio prohíbe cambiar
+
+<Desarrolla tema="lambdas-de-java" />
+
+Una lambda de Java se escribe `() -> n + 1`. Aquí hay una que no captura nada y otra que captura un `int`:
+
+<Codigo ejemplo="clausuras/en-java" archivo="Lambdas.java" />
+
+`javap` enseña lo que ha dejado el compilador en el archivo `.class`:
+
+<Salida ejemplo="clausuras/en-java" paso="javap" />
+
+Lo que había dentro de cada lambda está ahora en un método privado de la clase. El de `recuerda` tiene un parámetro, y por ahí le llegará la `n` capturada. En el sitio de la lambda ha quedado `invokedynamic`. La primera vez que se ejecuta esa instrucción, la máquina virtual pregunta a la biblioteca de Java cómo tiene que hacer el objeto, y después aprovecha la respuesta. La `I` de `(I)` es el `int` que se le pasa, y lo que da es un objeto que se puede usar como `IntSupplier`.
+
+El compilador podría haber escrito una clase con un campo. Brian Goetz explica que no se hizo para no dejar grabado en el archivo cómo es ese objeto. Así, una máquina virtual posterior puede hacerlo de otra manera sin volver a compilar el programa <F id="09-2013-goetz-translation-of-lambda-expressions" en="«Translation strategy»" />.
+
+<RayosX id="rx-lambda-java-invokedynamic" />
+
+El valor de `n` se copia al crear la lambda. Una copia no se entera de lo que le pase después a la variable, y el contador del principio no funcionaría. Java lo impide al compilar:
+
+<Codigo ejemplo="clausuras/en-java" archivo="NoCambia.java" />
+
+<Salida ejemplo="clausuras/en-java" paso="no-cambia" />
+
+*Effectively final* quiere decir que a la variable no se le vuelve a dar valor, ponga `final` o no lo ponga. Si no va a cambiar, tener la variable o tener su copia es lo mismo, y no hace falta decidir. La especificación da otra razón: capturar variables que cambian traería seguramente problemas entre hilos <F id="09-2026-jls27" en="§15.27.2, p. 734" />.
+
+Quien necesita un contador captura algo que no cambia y que lleva dentro algo que sí. Un array de un elemento, por ejemplo:
+
+<Codigo ejemplo="clausuras/en-java" archivo="Contador.java" />
+
+<Salida ejemplo="clausuras/en-java" paso="con-array" />
+
+`n` guarda siempre la misma referencia. El array está fuera de la pila, lo comparte quien tenga la referencia y se le puede cambiar lo de dentro.
+
+## CPython saca la variable de la pila antes de empezar
+
+<Desarrolla tema="celdas-de-cpython" />
+
+A una función de Python se le puede preguntar qué lleva:
+
+<Codigo ejemplo="clausuras/en-python" archivo="celdas.py" />
+
+<Salida ejemplo="clausuras/en-python" paso="celdas" />
+
+`suma` tiene una variable libre, `n`, y en `__closure__` lleva una tupla con una *celda*. La celda es un objeto con una sola cosa dentro, una referencia al valor. `lee` lleva la misma celda, no otra igual, y por eso ve lo que hace `suma`.
+
+Se parece a un *upvalue* ya cerrado, y hay una diferencia en el momento de crearlo. Mira las instrucciones de una función parecida:
+
+<Salida ejemplo="clausuras/en-python" paso="instrucciones" />
+
+La primera de `recuerda` es `MAKE_CELL`, antes incluso de que empiece la función. Python ya sabía, por el texto, que `n` la iba a usar otra, y la mete en una celda desde el principio. El `LOAD_FAST_BORROW` de la línea 4 coge la celda sin abrirla, `BUILD_TUPLE` la pone en una tupla y `SET_FUNCTION_ATTRIBUTE` se la cuelga a la función recién hecha. En `suma`, `COPY_FREE_VARS` trae al marco las celdas de la tupla, y `LOAD_DEREF` abre la de `n` para sacar el valor.
+
+Aquí la variable no se muda nunca. A cambio, mientras `recuerda` está en marcha también ella tiene que abrir la celda para usar su propia `n`. Lo demás que hace esa máquina con cada instrucción está en <C id="cpython-en-marcha" />.
+
+<RayosX id="rx-clausura-python" />
+
+## En Rust, una clausura es lo que captura
+
+<Desarrolla tema="clausuras-de-rust" />
+
+En Rust una clausura se escribe `|x| x + 1`, con los parámetros entre barras. Como en C++, cada una tiene un tipo propio, sin nombre, y sus campos son lo que captura:
+
+<Codigo ejemplo="clausuras/en-rust" archivo="tamanos.rs" />
+
+<Salida ejemplo="clausuras/en-rust" paso="tamanos" />
+
+La primera no guarda nada y ocupa 0 bytes. La segunda solo lee `n`, y le basta con una referencia, que son 8. Con `move` la clausura se queda el valor: 4 bytes de un `u32`, o los 24 de un `Vec`, que son una dirección, una capacidad y una longitud. Los números de la lista siguen donde estaban, y ahora su dueña es la clausura.
+
+Sin `move`, el compilador mira qué se hace dentro con cada variable y elige lo mínimo: tomarla prestada para leer, tomarla prestada para cambiarla o quedársela <F id="10-2026-the-rust-programming-language-print" en="cap. 13, «Capturing References or Moving Ownership»" />. Y como sabe cuánto dura cada una, el contador que en C++ se colgaba aquí no compila:
+
+<Codigo ejemplo="clausuras/en-rust" archivo="no-dura.rs" />
+
+<Salida ejemplo="clausuras/en-rust" paso="no-dura" />
+
+Con el `move` que propone, funciona, y la clausura se lleva su contador sin pedir memoria aparte.
+
+Según lo que haga con lo capturado, a una clausura se la puede llamar más o menos veces, y Rust lo dice con tres <T id="rasgo" adelanto="una lista de lo que un tipo sabe hacer; se parece a una interfaz">rasgos</T>. Si solo lee, cumple `Fn`, y se la puede llamar cuanto se quiera, incluso con otra llamada en marcha. Si cambia algo suyo, cumple `FnMut`, y las llamadas van de una en una. Si entrega o destruye lo que guardaba, cumple solo `FnOnce`, y se la llama una vez, porque después no le queda nada <F id="10-2026-the-rust-programming-language-print" en="cap. 13, «Moving Captured Values Out of Closures»" />. `dos_veces` pide una que se pueda llamar dos:
+
+<Codigo ejemplo="clausuras/en-rust" archivo="una-vez.rs" />
+
+<Salida ejemplo="clausuras/en-rust" paso="una-vez" />
+
+`drop(caja)` libera la lista. En la segunda llamada ya no habría lista que liberar. Los tres rasgos, y cómo se escribe una función que los pide, se cuentan en <C id="rasgos-en-rust" />.
+
+## La misma variable, guardada de siete maneras
+
+<Desarrolla tema="upvalues" />
+
+Todas estas funciones hacen lo mismo cuando se las llama, y por dentro se parecen poco. Abre cada una:
+
+<Lamina id="lam-clausura-en-cinco-lenguajes" />
+
+<Comparativa titulo="Dónde está la variable capturada">
+
+| | Qué guarda la función | Dónde está la variable | ¿Ve los cambios de otros? | Quién la libera |
+|---|---|---|---|---|
+| C | Un `void *` que le das | Donde tú la pongas | Sí | Tú |
+| C++ con `[n]` | Una copia | En el propio objeto | No, tiene la suya | Se va con el objeto |
+| C++ con `[&n]` | Una dirección | En el marco de quien la creó | Sí, mientras exista | Nadie avisa si ya no está |
+| Java | Una copia | En el objeto de la lambda | No puede haberlos | El recolector |
+| CPython | Una referencia a la celda | En la celda, desde el principio | Sí | Cuando nadie use la celda |
+| Lua, clox y L | Una referencia al *upvalue* | En la pila, y al volver, dentro del *upvalue* | Sí | El recolector |
+| Rust | Una referencia o el valor | En quien la creó, o en la clausura | No, salvo con tipos hechos para eso | El compilador sabe dónde |
+
+</Comparativa>
+
+La columna de los cambios separa dos grupos. CPython, Lua y C guardan la variable. Java y C++ con `[n]` guardan el valor que tenía. En Rust depende, y mientras una clausura tenga prestada una variable para leerla, el compilador no deja que nadie la cambie. Mientras no cambie nadie, los dos grupos dan el mismo resultado, y se puede elegir por lo que cueste.
+
+## Tres botones que hacen lo mismo
+
+<Desarrolla tema="captura-tardia" />
+
+Guardar la variable tiene una trampa conocida. Un programa crea tres botones en un bucle, y cada uno tiene que decir su número:
+
+<Codigo ejemplo="clausuras/bucle-de-funciones" archivo="tarde.py" region="botones" />
+
+Después del bucle, en otra parte del archivo, alguien usa una variable que también se llama `i` y pone `i = 100`. Entonces se llama a los tres.
+
+<Predice
+  id="tres-botones"
+  pregunta="¿Qué contestan los tres botones?"
+  ejemplo="clausuras/bucle-de-funciones"
+  paso="tarde"
+>
+  <Opcion salida="después de i = 100: [0, 1, 2]">0, 1 y 2, uno cada uno</Opcion>
+  <Opcion salida="después de i = 100: [2, 2, 2]">2 los tres, que es lo último que valió `i` en el bucle</Opcion>
+  <Opcion salida="después de i = 100: [100, 100, 100]">100 los tres</Opcion>
+  <Respuesta>
+  <Salida ejemplo="clausuras/bucle-de-funciones" paso="tarde" />
+
+  Justo al acabar el bucle contestan 2. Después de `i = 100`, los tres dicen 100. Ninguno guarda un número. Todos miran `i` cuando se les llama.
+
+  </Respuesta>
+</Predice>
+
+En este archivo `i` es global, y las lambdas la buscan por su nombre. Con el bucle dentro de una función, `i` estaría en una celda, habría una sola para las tres y tampoco se salvarían del 2. En los dos casos hay una variable y tres funciones que la usan.
+
+Se arregla haciendo que haya tres variables, y las tres últimas líneas de la salida son tres maneras de conseguirlo:
+
+<Codigo ejemplo="clausuras/bucle-de-funciones" archivo="tarde.py" region="arreglos" />
+
+En `lambda i=i: i`, la `i` de la izquierda es un parámetro de la lambda, y su valor por defecto se calcula al crearla, en cada vuelta. `crea` es una función, y cada llamada tiene su propia `i`. `partial(da, i)` guarda el valor directamente, y es el asunto del apartado siguiente.
+
+Otros lenguajes han cambiado el bucle. En JavaScript, `var` hace una variable para todas las vueltas y `let` hace una en cada una <F id="06-2021-nystrom-crafting-interpreters-25-closures" en="«Closing Over the Loop Variable»" />:
+
+<Codigo ejemplo="clausuras/bucle-de-funciones" archivo="bucle.mjs" />
+
+<Salida ejemplo="clausuras/bucle-de-funciones" paso="js" />
+
+En Java, el `for (int v : lista)` también tiene una variable por vuelta, y se puede capturar. La `i` de `for (int i = 0; …)` es una para todo el bucle, cambia, y capturarla no compila <F id="09-2026-jls27" en="§15.27.2, p. 734" />.
+
+## Dar los argumentos por partes
+
+<Desarrolla tema="currificacion" />
+
+Una partícula avanza `x + v * dt`. En una simulación, `dt` es el mismo para todas y `v` cambia poco, así que conviene darlos una vez y quedarse con una función a la que solo le falte `x`. Hay dos maneras:
+
+<Codigo ejemplo="clausuras/a-medio-llamar" archivo="medio.py" region="maneras" />
+
+`una_a_una` recibe `v` y devuelve una función que recibe `dt` y devuelve una función que recibe `x`. Convertir una función de varios argumentos en una cadena así se llama <Define id="currificacion">currificación</Define>. Para llamarla se van dando de uno en uno, `una_a_una(3)(0.5)(10)`.
+
+`partial` parte de `mueve`, la función normal de tres argumentos, y guarda los que ya se saben. Eso es *aplicación parcial*. En los lenguajes en los que todas las funciones están currificadas no se distinguen, porque dar menos argumentos de los que hacen falta ya deja otra función <F id="09-1989-hughes-why-functional-programming-matters" en="p. 5" />.
+
+<Salida ejemplo="clausuras/a-medio-llamar" paso="python" />
+
+`un_paso` se ha hecho en dos veces, y aun así por dentro hay un solo objeto con `mueve` y los dos argumentos juntos. Al aplicar `partial` sobre otro `partial`, Python los une. Entre el objeto y su tupla son 160 bytes.
+
+Con la función currificada no hay nada que unir, y cada argumento cuesta un objeto. En Java es `v -> dt -> x -> x + v * dt`:
+
+<Salida ejemplo="clausuras/a-medio-llamar" paso="java" />
+
+Son dos lambdas. Una guarda `v` y ocupa 24 bytes, y la otra guarda `v` y `dt` y ocupa 32. La tercera flecha es el código que se ejecuta al dar `x`, y no crea nada.
+
+## Lo que cuesta recordar, y cuándo sale gratis
+
+<Desarrolla tema="coste-de-una-clausura" />
+
+En Java se puede medir cuánto pide un hilo. Se crean mil lambdas de cada clase y se guardan:
+
+<Salida ejemplo="clausuras/en-java" paso="instancias" />
+
+La que no captura nada se hace una vez y se usa siempre la misma. La que captura es un objeto nuevo cada vez que el programa pasa por ella, con 16 bytes si guarda un `int` y 24 si guarda además un `long`. La especificación no promete ninguna de las dos cosas <F id="09-2026-jls27" en="§15.27.4, p. 738" />, así que comparar dos lambdas con `==` no dice nada.
+
+Si la lambda se usa y se tira, el compilador que trabaja mientras el programa corre puede ahorrarse el objeto. Esta función crea una en cada vuelta:
+
+<Codigo ejemplo="clausuras/en-java" archivo="Caliente.java" region="suma" />
+
+<Salida ejemplo="clausuras/en-java" paso="caliente" />
+
+En CPython el objeto se crea siempre. Cada clausura son tres, la función, la tupla y la celda, que suman unos 260 bytes. El código no se cuenta, porque es el mismo para todas.
+
+Con Rust y C++ el ahorro llega antes, al compilar. Aquí la cuenta está escrita a mano, y aquí pasando una clausura a una función que la llama dos veces:
+
+<Codigo ejemplo="clausuras/coste" archivo="directa.rs" />
+
+<Codigo ejemplo="clausuras/coste" archivo="clausura.rs" />
+
+Las dos acaban en lo mismo. Esto es lo que sale de la segunda, y de la primera salen las mismas cinco instrucciones:
+
+<Salida ejemplo="clausuras/coste" paso="clausura" />
+
+No queda ni la clausura, ni `dos_veces`, ni las llamadas. Como cada clausura tiene un tipo propio, al compilar `dos_veces` para ese tipo ya se sabe qué código hay que ejecutar, y se copia en su sitio.
+
+<RayosX id="rx-clausura-rust" />
+
+Cuando hay que guardar en la misma lista clausuras distintas, sus tipos no coinciden, y se llega a ellas por una dirección. En Rust es `&dyn Fn(u32) -> u32`:
+
+<Codigo ejemplo="clausuras/coste" archivo="dinamica.rs" />
+
+<Salida ejemplo="clausuras/coste" paso="dinamica" />
+
+El `mov` con `0x28(%rsi)` lee de la memoria la dirección del código, y `call *%r14` y `jmp *%rax` saltan a ella, una vez por llamada. Al compilar no se sabe cuál es, así que no se puede copiar nada. En C++ hace ese papel `std::function`, y además tiene que guardar el objeto en alguna parte:
+
+<Salida ejemplo="clausuras/en-cpp" paso="envuelta" />
+
+<Epi c="observacion">Con la biblioteca de GCC 15.2, una lambda de 16 bytes cabe dentro de `std::function` y una de 24 ya pide memoria.</Epi>
+
+## Lo que una función no deja liberar
+
+<Desarrolla tema="clausuras-que-retienen-memoria" />
+
+Las dos funciones de aquí contestan lo mismo, cuántos elementos tenía una lista:
+
+<Codigo ejemplo="clausuras/lo-que-se-queda" archivo="retiene.py" region="funciones" />
+
+<Salida ejemplo="clausuras/lo-que-se-queda" paso="retiene" />
+
+La primera ha capturado la lista. Mientras alguien guarde la lambda, los 40 millones de bytes siguen ocupados, aunque solo se le vaya a preguntar la longitud. La segunda ha capturado un número.
+
+En Java la captura puede no verse en el texto. Una ventana tiene una imagen de diez millones de bytes y un título, y da una función que usa el título:
+
+<Codigo ejemplo="clausuras/lo-que-se-queda" archivo="Ventana.java" region="dos" />
+
+<Salida ejemplo="clausuras/lo-que-se-queda" paso="java" />
+
+En la primera, `titulo` es un campo, o sea, `this.titulo`. Lo que se captura es `this`, la ventana entera con su imagen. En la segunda se copia antes el título a una variable local, y se captura solo eso.
+
+El caso de JavaScript es más raro. En estas dos funciones, lo que se devuelve es la misma lambda, que solo usa `cuantos`:
+
+<Codigo ejemplo="clausuras/lo-que-se-queda" archivo="vecinas.mjs" region="dos" />
+
+En `con_vecina` hay otra función, `vecina`, que usa la lista. Se la llama una vez y no se guarda en ningún sitio. Un millón de números ocupan ahí unos 8 millones de bytes.
+
+<Predice
+  id="la-vecina"
+  pregunta="Después de pasar el recolector, ¿cuánto queda ocupado por culpa de lo que ha devuelto `con_vecina`?"
+  ejemplo="clausuras/lo-que-se-queda"
+  paso="vecinas-js"
+>
+  <Opcion salida="con_vecina: responde 1000000 y quedan 0 millones de bytes">Nada, porque la lambda devuelta no usa la lista</Opcion>
+  <Opcion salida="con_vecina: responde 1000000 y quedan 8 millones de bytes">Los 8 millones de la lista</Opcion>
+  <Opcion salida="con_vecina: responde 1000000 y quedan 16 millones de bytes">16 millones, la lista y una copia</Opcion>
+  <Respuesta>
+  <Salida ejemplo="clausuras/lo-que-se-queda" paso="vecinas-js" />
+
+  La lista sigue ahí. V8, el motor de JavaScript que usa Node, hace un solo objeto con todas las variables de una llamada que alguna función haya capturado, y se lo da a todas las funciones creadas en ella.
+
+  </Respuesta>
+</Predice>
+
+Se le puede pedir a V8 que escriba las instrucciones de `con_vecina`. Al entrar crea ese objeto, y el 2 son sus huecos, uno para `grande` y otro para `cuantos`:
+
+<Salida ejemplo="clausuras/lo-que-se-queda" paso="contexto" />
+
+En CPython hay una celda por variable, y la lambda devuelta solo lleva la de `cuantos`. El mismo programa en Python no retiene nada:
+
+<Salida ejemplo="clausuras/lo-que-se-queda" paso="vecinas-python" />
+
+Una función sola que retiene de más se nota poco. El problema llega cuando se van guardando. Este programa abre ventanas y apunta en una lista qué hay que hacer cada segundo:
+
+<Codigo ejemplo="clausuras/lo-que-se-queda" archivo="tick.py" />
+
+<Salida ejemplo="clausuras/lo-que-se-queda" paso="ventanas" />
+
+Las ventanas ya no se usan, y ninguna se ha ido. `avisos` guarda las lambdas y cada lambda guarda su imagen. Python no puede liberar algo a lo que todavía se llega. Es una <T id="fuga-de-memoria">fuga de memoria</T> en un lenguaje que libera solo, y de esas hay más en <C id="limites-del-recolector" />. Se evita dando una manera de borrarse de la lista, y usándola al cerrar la ventana.
+
+## Ejercicios
+
+<Ejercicio id="dos-niveles" titulo="Tres funciones, una dentro de otra" tipo="lapiz">
+
+Sin ejecutarlo, di qué escribe el primer `print`, y si `f` y `g` comparten la celda de `x` y la de `y`.
+
+<Codigo ejemplo="clausuras/dos-niveles" archivo="niveles.py" />
+
+<Pista>
+
+`x = x * 10` se ejecuta después de crear `media` y antes de devolverla. ¿Cuántas veces se llama a `fuera`, y cuántas a `media`?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="clausuras/dos-niveles" paso="ejecutar" />
+
+`x` vale 10 cuando se usa, porque lo que se captura es la variable y se cambió antes de volver. Con `y` pasa lo mismo, y llega a `dentro` ya sumado: 3 en `f` y 6 en `g`. Salen 13 y 16.
+
+A `fuera` se la llamó una vez, así que hay una sola `x` y las dos comparten su celda. A `media` se la llamó dos veces, y hay dos `y`.
+
+La última línea enseña algo que se suele escapar. `media` no usa `x`, y aun así la lleva, porque tiene que dársela a `dentro` cuando la cree.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="juntas-y-separadas" titulo="Dos que comparten y una que no" tipo="instrumento">
+
+En el instrumento, escribe un programa que fabrique tres funciones a partir del mismo código. Dos tienen que compartir una variable y la tercera tiene que tener la suya. Para la ejecución en el momento en el que hay a la vez una captura abierta y otra cerrada.
+
+<Pista>
+
+¿Cuántas veces hay que llamar a la función que las fabrica? La captura abierta es de una llamada que todavía no ha vuelto.
+
+</Pista>
+
+<Solucion>
+
+Hace falta una función que cree una variable y devuelva dos funciones que la usen, y llamarla dos veces. De la primera llamada se guardan las dos, y de la segunda, una.
+
+Cada llamada tiene su propia variable, y por eso no se mezclan. Mientras la segunda está en marcha y ya ha creado sus funciones, su captura está abierta y mira a la pila. La de la primera llamada está cerrada, porque aquella ya volvió.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ordenar-por-cercania" titulo="Una función que ordena, con contexto" tipo="codigo">
+
+`qsort`, de la biblioteca de C, recibe un puntero a la función que compara, y esa función solo recibe los dos elementos. Con ella no se puede ordenar «por cercanía a un punto» si el punto se sabe al ejecutar, salvo guardándolo en una variable global. Escribe un `ordena` que admita un contexto y úsalo para poner delante los números más cercanos a 5 en la lista 9, 1, 4, 7, 2.
+
+<Pista>
+
+La función que compara recibe tres argumentos, los dos números y un `void *`. `ordena` no mira nunca lo que hay detrás de él, solo se lo pasa.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="clausuras/ordenar-con-contexto" archivo="cerca.c" region="ordena" />
+
+<Codigo ejemplo="clausuras/ordenar-con-contexto" archivo="cerca.c" region="uso" />
+
+<Salida ejemplo="clausuras/ordenar-con-contexto" paso="ejecutar" />
+
+El 7 está a 2 del 5 y el 2 está a 3, así que va antes. El 9 y el 1 están los dos a 4. Se queda delante el 9 porque ya lo estaba, y `ordena` solo mueve un número si está más cerca que el de su izquierda.
+
+`centro` puede estar en la pila de `main`, porque la llamada a `ordena` termina antes que `main` y nadie guarda el puntero. Si `ordena` lo guardase para más tarde, volverían los problemas de la lambda colgada.
+
+La variable global funcionaría mientras nadie ordene dos cosas a la vez. Con dos hilos, cada uno pisaría el punto del otro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="avisos-de-un-juego" titulo="Quién mantiene vivo a quién" tipo="diseno">
+
+En un juego, los enemigos se apuntan a una lista para que se les avise cuando el jugador hace ruido. Se apuntan pasando una función, que mira dónde está el enemigo y lo pone en marcha. Hay tres mil enemigos por nivel y la partida puede durar horas.
+
+1. ¿Qué queda en memoria cuando muere un enemigo, si nadie hace nada más?
+2. Propón cómo se borra de la lista. ¿Con qué se identifica la función que hay que quitar?
+3. Alguien propone que la lista guarde <T id="referencia-debil" adelanto="una referencia que no impide liberar lo que señala">referencias débiles</T>. ¿Qué pasaría con una lambda que no guarda nadie más?
+
+<Pista>
+
+Para la segunda, piensa si dos lambdas creadas en la misma línea son iguales. Para la tercera, en quién tiene la lambda en la mano justo después de apuntarla.
+
+</Pista>
+
+<Solucion>
+
+1. La lista guarda la función, la función captura al enemigo, y el enemigo tiene su modelo, sus texturas y lo que lleve encima. Se queda todo, y además se le sigue avisando de los ruidos. Al cabo de unos niveles hay miles de enemigos muertos que reaccionan.
+2. Buscar la función en la lista no es buena idea, porque para eso hay que haber guardado exactamente el mismo objeto. Es más cómodo que apuntarse devuelva algo con lo que darse de baja: un número, o una función que ya sabe qué quitar. Esa función captura la lista y el número, así que no retiene al enemigo.
+3. Se liberaría enseguida, y al enemigo no le llegaría ningún aviso. La única referencia fuerte a la lambda era la del momento de pasarla. Para que funcione, el enemigo tendría que guardarla como un campo suyo, y entonces vivirían y morirían juntos. Es una solución correcta y fácil de estropear, porque si se olvida guardarla el fallo no da ningún error.
+
+También se puede vaciar la lista entera al cambiar de nivel. Con eso los muertos de un nivel no pasan al siguiente, y durante el nivel siguen estando.
+
+</Solucion>
+
+</Ejercicio>
+
+## Una variable de todos
+
+Compartir la variable le permite a `lee` ver lo que ha sumado `suma`, y es lo mismo que estropea los tres botones. Quien recibe una función no puede saber, mirándola, qué comparte ni con quién. Si dos hilos llaman a la vez a la misma `suma`, los dos cambian la misma celda.
+
+Java prohíbe cambiar lo capturado, y Rust, que lo cambie alguien mientras otro lo está leyendo. Sin cambios, copiar y compartir dan lo mismo. Queda por ver qué pasa si no se cambia ningún dato nunca. Parece que habría que copiarlo todo a cada paso. En <C id="inmutabilidad" /> verás que casi todo se puede compartir.

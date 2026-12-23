@@ -1,16 +1,16 @@
 {
   "id": "bibliotecas/fft",
-  "huella": "7a7940336d6fa0b69a90cc32f7ed9bdd2307a34f96183b5c1e4ea3017f3f5f8e",
+  "huella": "0c623e5347a368f9b809eaa667eee3c84aa26ca5873b8fa9d7a417f5c9b55dfd",
   "huellas": {
-    "manifiesto": "1210356c29dae5a8ddca5f4c2ae3318026fcdd3d602467cc9503d22e6c619ccd",
+    "manifiesto": "dde5fad30a1ead9c302cdf23566da4c0af5799896fba4aa49ad4d60206851a3d",
     "archivos": [
       {
         "nombre": "fft.cu",
-        "huella": "93a3085574c38e203801c11ed2d77a4048970ee922206bdb1f0b5b1122fa67eb"
+        "huella": "f665276dce7c1d1260a4e444c1167d20881e5755fec73c7e288338b6496393e9"
       },
       {
         "nombre": "fftw.h",
-        "huella": "ddc7efa9cd61624e5316b2ffdc0ef7d8930c127a6fbe98ab191d55b079d1fe90"
+        "huella": "6800e25029085c84203d2d493eecc4ca03d569a17d89f4ad3589ac3c1b529866"
       },
       {
         "nombre": "reloj.h",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:44:50.845Z",
+  "ejecutado": "2026-12-23T13:13:40.159Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -30,12 +30,12 @@
     "megahercios": 1399,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 36.34
+    "carga": 39.77
   },
   "pasos": [
     {
       "id": "compilar",
-      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 fft.cu -lcufft -l:libfftw3f_threads.so.3 -l:libfftw3f.so.3 -o fft",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 fft.cu -lcufft -l:libfftw3f.so.3 -o fft",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "",
@@ -54,7 +54,7 @@
       "orden": "awk -v RS= 'NR == 1' tabla.txt; echo; awk -v RS= 'NR == 2' tabla.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                  FFTW, con hilos                  cuFFT\n    puntos           1         16        sola   y copias\n       256      0.0005     0.2567      0.0112     0.0222  ms\n      4096      0.0136     0.4982      0.0145     0.0240  ms\n     65536      0.5187     0.5747      0.0192     0.1057  ms\n   1048576     31.8854    21.1216      0.0871     1.5868  ms\n  16777216    671.6331   395.4771      3.4735    27.0253  ms\n\nel ultimo plan: 99 s en FFTW y 30 ms en cuFFT\nlo mas que se separan los resultados: 4.7e-07 del mayor\n",
+      "salida": "    puntos       sola   con copias  veces mas\n       256   0.011 ms     0.023 ms        2.1\n      4096   0.014 ms     0.025 ms        1.8\n     65536   0.020 ms     0.106 ms        5.4\n   1048576   0.086 ms     1.366 ms       15.8\n  16777216   3.468 ms    23.615 ms        6.8\n\nlo mas que se separan de los de FFTW: 4.1e-07 del mayor\n",
       "errores": ""
     },
     {
@@ -62,7 +62,7 @@
       "orden": "awk -v RS= 'NR == 3' tabla.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "65536 transformadas de 256 puntos\nuna llamada por cada una    454.2 ms\nuna llamada para todas        1.2 ms\n",
+      "salida": "65536 transformadas de 256 puntos\nuna llamada por cada una    446.1 ms\nuna llamada para todas        1.2 ms\n",
       "errores": ""
     }
   ]

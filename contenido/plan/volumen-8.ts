@@ -2131,7 +2131,7 @@ const c21 = planificar({
     {
       id: 'cufft-frente-a-fftw',
       compromiso:
-        'Cómo se compara una FFT de 2²⁴ puntos en cuFFT y en FFTW con 1 y 16 hilos, con y sin copias, y por qué la ventaja baja de 13 veces a 2 cuando los datos salen de la CPU.',
+        'Cuánto tarda en cuFFT una FFT de 2²⁴ puntos, cuánto más con las copias, y a qué velocidad tendría que ir una CPU con FFTW para empatar con el bus.',
     },
     {
       id: 'numeros-aleatorios-en-paralelo',

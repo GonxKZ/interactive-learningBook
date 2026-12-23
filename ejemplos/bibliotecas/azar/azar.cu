@@ -4,7 +4,6 @@
 #include <cstring>
 #include <curand.h>
 #include <curand_kernel.h>
-#include <random>
 #include <vector>
 #include "philox.h"
 #include "reloj.h"
@@ -78,14 +77,6 @@ int main() {
         std::printf("%-14s %7.1f ms %7.2f ms %8.0f\n", uno.nombre, antes, ms, 8 * N / ms / 1e6);
         curandDestroyGenerator(g);
     }
-    std::vector<float> en_cpu(1 << 24);
-    std::mt19937 clasico(1234);
-    std::uniform_real_distribution<float> entre(0, 1);
-    const auto antes = std::chrono::steady_clock::now();
-    for (float &x : en_cpu) x = entre(clasico);
-    const std::chrono::duration<double, std::milli> cpu = std::chrono::steady_clock::now() - antes;
-    std::printf("%-14s %10s %7.0f ms\n", "un hilo de CPU", "", 8 * cpu.count());
-
     std::printf("\n");
     // region: los-mismos
     curandGenerator_t gpu, cpu_tambien;

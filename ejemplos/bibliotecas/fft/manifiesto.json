@@ -1,6 +1,6 @@
 {
   "id": "bibliotecas/fft",
-  "titulo": "La misma transformada en la CPU y en la GPU",
+  "titulo": "La misma transformada, con copias y sin ellas",
   "archivos": [
     "fft.cu",
     "fftw.h",
@@ -9,8 +9,8 @@
   "pasos": [
     {
       "id": "compilar",
-      "titulo": "Compilar con cuFFT y con FFTW",
-      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 fft.cu -lcufft -l:libfftw3f_threads.so.3 -l:libfftw3f.so.3 -o fft",
+      "titulo": "Compilar con cuFFT, y con FFTW para comprobar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 fft.cu -lcufft -l:libfftw3f.so.3 -o fft",
       "espera": {
         "clase": "exito"
       },
@@ -38,7 +38,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^ +16777216 +\\d+\\.\\d+ +\\d+\\.\\d+ +\\d\\.\\d+ +\\d+\\.\\d+ +ms$"
+          "patron": "^ +16777216 +\\d+\\.\\d+ ms +\\d+\\.\\d+ ms +\\d+\\.\\d$"
         }
       },
       "limites": {

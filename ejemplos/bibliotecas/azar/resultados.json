@@ -1,12 +1,12 @@
 {
   "id": "bibliotecas/azar",
-  "huella": "02099e2cd2183332257a3bae7b52e84888cd273876449729de655e24333751f8",
+  "huella": "fba19a8a4d5b3e2d09a1e3d50faca68291948a7a1f86535e2a4e63ace44c89b5",
   "huellas": {
     "manifiesto": "b06e983c15260b706a1a9380ac4d1db8af04c05e5829847b2fcf4a614b692caa",
     "archivos": [
       {
         "nombre": "azar.cu",
-        "huella": "fb47e3a64e91be183c4e75ba196ada65a0b345a303e54aeb517d5aa9097f8d4e"
+        "huella": "22ed509d647a7d72fa0254f1bc7dee9546118a473ecba0c77414bea1bc941636"
       },
       {
         "nombre": "philox.h",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:31:22.186Z",
+  "ejecutado": "2026-12-23T13:15:45.561Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -30,7 +30,7 @@
     "megahercios": 1400,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 24.65
+    "carga": 38.72
   },
   "pasos": [
     {
@@ -54,7 +54,7 @@
       "orden": "awk -v RS= 'NR == 1' tabla.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "2^27 numeros     preparar    generar     GB/s\nXORWOW            28.8 ms    2.27 ms      237\nPhilox             0.7 ms    2.28 ms      236\nMTGP32             6.2 ms    3.28 ms      164\nMRG32k3a          33.3 ms    2.57 ms      209\nSobol             14.8 ms    2.22 ms      242\nun hilo de CPU               1181 ms\n",
+      "salida": "2^27 numeros     preparar    generar     GB/s\nXORWOW            28.5 ms    2.27 ms      236\nPhilox             0.6 ms    2.58 ms      208\nMTGP32             6.5 ms    3.28 ms      164\nMRG32k3a          36.5 ms    2.81 ms      191\nSobol             17.8 ms    2.52 ms      213\n",
       "errores": ""
     },
     {
@@ -70,7 +70,7 @@
       "orden": "awk -v RS= 'NR == 3' tabla.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "pi con 2^26 puntos               ms\ncuRAND y otro kernel           4.43\ngenerando en el kernel         0.45\n",
+      "salida": "pi con 2^26 puntos               ms\ncuRAND y otro kernel           5.08\ngenerando en el kernel         0.45\n",
       "errores": ""
     },
     {

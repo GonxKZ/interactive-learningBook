@@ -71,7 +71,7 @@ De todo esto sale un error muy fácil de cometer. Si metes `cufftPlan1d` y `cuff
 
 <Ecuacion id="ec-lo-que-cuesta-cada-uso" />
 
-## La FFT, contra la CPU y con las copias
+## La FFT, y lo que cuestan las copias
 
 <Desarrolla tema="cufft-frente-a-fftw" />
 
@@ -83,26 +83,32 @@ Cuatrocientos millones de multiplicaciones son muy pocas para una GPU que hace 2
 
 cuFFT lanza cuatro. Cada uno lee toda la señal y la vuelve a escribir, 134 MB entre las dos cosas, y tarda 0,56 ms. Son 240 GB/s, que es lo que da la memoria. Los kernels no pueden ir más deprisa hagan las cuentas que hagan, y la única manera de acortar la transformada es dar menos pasadas. `sumar_nota`, el nuestro, también lee y escribe toda la señal, y tarda lo mismo que una de ellas, aunque a cada medida solo le suma un coseno.
 
-Ahora le toca a la CPU. FFTW está instalada en este portátil y sabe usar varios hilos. La comparación es con números complejos, la misma señal en los dos sitios y los planes hechos antes de poner el reloj en marcha. La última columna cuenta también las copias, de la CPU a la GPU y de vuelta:
+Esos tiempos son con la señal ya en la GPU. Si el resto del programa trabaja en la CPU, hay que subirla y bajar el resultado. Vamos a medir las dos cosas con números complejos, de 256 puntos a 16 millones, y con el plan hecho antes de poner el reloj en marcha:
 
 <Codigo ejemplo="bibliotecas/fft" archivo="fft.cu" region="con-copias" />
 
-<Predice id="fft-con-copias" pregunta="Con 16 millones de puntos y los datos en la GPU, cuFFT es unas trece veces más rápida que FFTW con 16 hilos. ¿Y si los datos están en la CPU y tienen que volver a ella?">
-  <Opcion>Unas diez veces</Opcion>
-  <Opcion>Unas cinco</Opcion>
-  <Opcion correcta>Menos de dos</Opcion>
+<Predice id="fft-con-copias" pregunta="Con 16 millones de puntos complejos, la transformada tarda 3,5 ms. ¿Cuánto tarda si los datos salen de la CPU y tienen que volver a ella?">
+  <Opcion>Unos 5 ms</Opcion>
+  <Opcion>Unos 10</Opcion>
+  <Opcion correcta>Más de 20</Opcion>
   <Respuesta>
 
 <Salida ejemplo="bibliotecas/fft" paso="tabla" />
 
-En la última fila, la transformada son 3,5 ms y las dos copias, más de 23. Mover los datos cuesta casi siete veces más que transformarlos.
+Son 134 MB de ida y otros tantos de vuelta, y por el PCIe de este portátil pasan 13,4 GB cada segundo. Solo el viaje son 20 ms. Mover los datos cuesta casi seis veces más que transformarlos.
 
   </Respuesta>
 </Predice>
 
-La tabla tiene dos fronteras. Con 256 puntos gana la CPU de largo, porque acaba en medio microsegundo y lanzar un kernel y esperarlo cuesta más de diez. Hacia los 4096 van a la par. A partir de ahí la GPU se escapa si los datos ya están en su memoria, y con las copias la ventaja se queda en poco. Por eso una FFT suelta en mitad de un programa de CPU casi no gana nada, y la misma FFT entre dos kernels, sí.
+Con esto se puede echar una cuenta que vale para cualquier CPU. Cada punto son 8 bytes que van y 8 que vienen, y a 13,4 GB/s tardan 1,2 nanosegundos. Para transformarlo hacen falta unas cinco operaciones por cada una de las 24 vueltas, 120 en total. Una CPU que haga cien mil millones de operaciones por segundo acaba la transformada en lo que el bus tarda en llevar y traer los datos. Si llega a eso, no hay GPU que la mejore desde el otro lado de este bus, por rápida que sea.
 
-Que la GPU pierda con 256 puntos no quiere decir que no sirva para transformadas cortas. Sirve si le das muchas. El último argumento de `cufftPlan1d` es la cantidad:
+Para saber por dónde anda la tuya hay que medirla, y FFTW es una buena manera de hacerlo. Aquí solo la hemos usado para comprobar los resultados. Lo que más se separan los suyos y los de cuFFT son cuatro diezmillonésimas del mayor, y ahí está la última cifra que guarda bien un `float`.
+
+La cuenta cambia si antes y después de la transformada hay otros kernels. Entonces los datos no salen de la GPU, y se paga la primera columna de la tabla en lugar de la segunda.
+
+Con 256 puntos pasa otra cosa. La transformada son unas diez mil operaciones y tarda 11 microsegundos, casi lo mismo que la de 4096 puntos, que hace veinticuatro veces más. Ahí no se ve ni la cuenta ni la memoria. Es lo que cuesta lanzar un kernel y esperar a que acabe.
+
+Eso no quiere decir que la GPU no sirva para transformadas cortas. Sirve si le das muchas de una vez. El último argumento de `cufftPlan1d` es la cantidad:
 
 <Codigo ejemplo="bibliotecas/fft" archivo="fft.cu" region="muchas" />
 
@@ -130,7 +136,7 @@ cuRAND tiene otros generadores. Aquí llenan medio gigabyte cada uno:
 
 <Salida ejemplo="bibliotecas/azar" paso="generar" />
 
-Un hilo de la CPU con el Mersenne Twister de la biblioteca estándar tarda cientos de veces más. Entre los de la GPU hay poca diferencia, y los más rápidos rondan los 240 GB/s. Otra vez es la memoria. La GPU fabrica números al azar más deprisa de lo que los puede escribir.
+Entre ellos hay poca diferencia, y los más rápidos rondan los 240 GB/s. Otra vez es la memoria. La GPU fabrica números al azar más deprisa de lo que los puede escribir.
 
 Eso da una idea. Para calcular π se tiran puntos al azar en un cuadrado y se cuentan los que caen dentro del cuarto de círculo. Con cuRAND, un kernel escribe los números y otro los lee. Con Philox, cada hilo puede fabricar los suyos y gastarlos sin escribirlos en ningún sitio:
 

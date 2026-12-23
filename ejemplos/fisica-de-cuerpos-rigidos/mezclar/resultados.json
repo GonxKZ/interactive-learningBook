@@ -1,0 +1,29 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/mezclar",
+  "huella": "3a4fc026fc7ff7f9d04fd7f0a5a2ed03ad98749a50fd581ad4c47abda3802a34",
+  "huellas": {
+    "manifiesto": "8f338790159e88085934b30a387979c0d9ca291321cc0ffe53244c0b239d5adb",
+    "archivos": [
+      {
+        "nombre": "mezclar.cpp",
+        "huella": "3871bb4302d5f28b84409deb3cfc07430a626fbb4ddbdc70d4180dc2248c0d4e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:54:02.884Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror mezclar.cpp -o mezclar && ./mezclar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "parte     tal cual    por el corto\n    0       170.0          170.0\n 0.25       160.2          175.0\n  0.5         0.0          180.0\n 0.75       199.8          185.0\n    1       190.0          190.0\n",
+      "errores": ""
+    }
+  ]
+}

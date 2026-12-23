@@ -226,7 +226,7 @@ Para saber en qué columna cae un punto, DOOM no lo gira como hemos hecho antes.
 
 <Bytes valor={1073741824} tipo="uint32" editable />
 
-Al sumar cuatro ángulos rectos el número se desborda y queda en 0, que es donde está uno después de dar una vuelta. Nadie tiene que comprobar si se ha pasado de 360 grados. Se llaman BAM, por *binary angular measurement*. Si se quitan los 19 bits de abajo quedan 13, y con ellos se entra en una tabla de 8192 casillas <F id="id-software-1997-linuxdoom-1-10" en="tables.h, ANGLETOFINESHIFT" />.
+Al sumar cuatro ángulos rectos el número se desborda y queda en 0, que es donde está uno después de dar una vuelta. Nadie tiene que comprobar si se ha pasado de 360 grados. Se llaman BAM, por *binary angular measurement*. Si se quitan los 19 bits de abajo quedan 13, que dan 8192 pasos por vuelta, y con ellos se entra en las tablas de senos y de tangentes <F id="id-software-1997-linuxdoom-1-10" en="tables.h, ANGLETOFINESHIFT" />.
 
 ## El suelo es lo que no tapan las paredes
 
@@ -318,11 +318,11 @@ Con un bit para cada una, la lista de una habitación son 128 bytes, casi todos 
 
 <Codigo ejemplo="tres-dimensiones-sin-gpu/conjunto" archivo="conjunto.cpp" region="comprimir" />
 
-De 131 072 bytes se pasa a 18 741. Quake lo guarda de la misma manera, y lo deshace en `Mod_DecompressVis` <F id="id-software-1997-quake" en="WinQuake/model.c, Mod_DecompressVis" />. Las primeras listas de un nivel ocupaban varios megabytes. Con los ceros comprimidos, un árbol con menos hojas y sin las caras que dan al exterior, que no ve nadie, se quedaron en unos 20 KB. Al jugar se busca en qué hoja está el ojo, se deshace su lista y se marcan las hojas que salen en ella <F id="15_gui_2011_sanglard_quake_software_renderer" en="R_MarkLeaves" />.
+De 131 072 bytes se pasa a 18 741. Quake lo guarda de la misma manera, y lo deshace en `Mod_DecompressVis` <F id="id-software-1997-quake" en="WinQuake/model.c, Mod_DecompressVis" />. Las primeras listas de un nivel ocupaban varios megabytes. Con los ceros comprimidos, un árbol con menos hojas y sin las caras que dan al exterior, que no ve nadie, se quedaron en unos 20 KB <F id="15_lib_1997_abrash_gpbb_ch64_quake_visible_surface_determination" en="§ Breakthrough!" />. Al jugar se busca en qué hoja está el ojo, se deshace su lista y se marcan las hojas que salen en ella <F id="15_gui_2011_sanglard_quake_software_renderer" en="R_MarkLeaves" />.
 
 Nuestro programa puede dejarse alguna. Si una rendija cae entre dos rayos, la habitación que hay detrás desaparecerá cuando alguien se asome. Quake calcula los huecos con planos, y cuando no puede ser exacto se pasa. Mete en la lista hojas que no se ven <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ The Potentially Visible Set (PVS)" />. Pintar de más cuesta tiempo, y pintar de menos es un agujero en la pared.
 
-La lista vale además para cualquier sitio de la hoja, y desde uno concreto se ve menos. Queda un sobredibujo de un 50 % de media, que en algunos sitios llega al 150 %. El PVS quita casi todo el trabajo inútil y no todo.
+La lista vale además para cualquier sitio de la hoja, y desde uno concreto se ve menos. Queda un sobredibujo de un 50 % de media, que en algunos sitios llega al 150 % <F id="15_lib_1997_abrash_gpbb_ch64_quake_visible_surface_determination" en="§ Breakthrough!" />. El PVS quita casi todo el trabajo inútil y no todo.
 
 <Instrumento id="ins-pvs" />
 

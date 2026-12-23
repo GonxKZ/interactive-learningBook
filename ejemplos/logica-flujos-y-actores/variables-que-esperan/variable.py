@@ -1,17 +1,19 @@
 from itertools import permutations
-from threading import Event, Thread
+from threading import Event, Lock, Thread
 
 # region: variable
 class UnaVez:
     """Una variable a la que solo se le da valor una vez. Quien la lee antes, espera."""
     def __init__(self):
         self.tiene_valor = Event()
+        self.turno = Lock()
 
     def da(self, valor):
-        if self.tiene_valor.is_set():
-            raise ValueError(f"ya valía {self.valor}")
-        self.valor = valor
-        self.tiene_valor.set()
+        with self.turno:
+            if self.tiene_valor.is_set():
+                raise ValueError(f"ya valía {self.valor}")
+            self.valor = valor
+            self.tiene_valor.set()
 
     def lee(self):
         self.tiene_valor.wait()

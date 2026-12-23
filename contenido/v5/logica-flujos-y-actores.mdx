@@ -70,7 +70,7 @@ Aquí hay hechos y una regla de dos cláusulas. `tuvo(ana, benito)` es «Ana tuv
 
 <Codigo ejemplo="logica-flujos-y-actores/motor-logico" archivo="familia.pl" />
 
-A la pregunta `antepasado(ana, Y)`, de quién es antepasada Ana, se le pueden aplicar las dos cláusulas. El motor prueba la primera y apunta que le queda la segunda. Lo apuntado es un *punto de elección*: los objetivos que había en ese momento y la sustitución que valía entonces. Cuando un camino se acaba, bien o mal, coge el último punto de elección y sigue por ahí. Eso es el *retroceso*, en inglés *backtracking*.
+A la pregunta `antepasado(ana, Y)`, de quién es antepasada Ana, se le pueden aplicar las dos cláusulas. El motor sigue por la primera y deja apuntada la segunda. Lo apuntado es un *punto de elección*: los objetivos que quedarían por resolver al usar esa cláusula, y la sustitución que valdría entonces. Cuando un camino se acaba, bien o mal, coge el último punto de elección y sigue por ahí. Eso es el *retroceso*, en inglés *backtracking*.
 
 Cada línea de aquí abajo son los objetivos que faltan en un paso. El primero es el que se está resolviendo:
 
@@ -82,7 +82,7 @@ El bucle que hace todo esto es corto:
 
 <Codigo ejemplo="logica-flujos-y-actores/motor-logico" archivo="motor.py" region="resuelve" />
 
-`pendientes` es una pila de puntos de elección. Como se saca siempre el último que entró, se llega al fondo de un camino antes de mirar el de al lado, que es una búsqueda en profundidad. Y como cada punto lleva su propia sustitución, volver atrás es olvidar la nueva y usar la de antes. `estrena` les cambia el número a las incógnitas de una cláusula cada vez que se usa, para que la `Z` de una llamada no se confunda con la de otra.
+`pendientes` es una pila de puntos de elección. Como se saca siempre el último que entró, se llega al fondo de un camino antes de mirar el de al lado, que es una búsqueda en profundidad. Y como cada punto lleva su propia sustitución, volver atrás es coger otro de la pila y olvidar el que no ha servido. Este motor compara el objetivo con todas las cláusulas de una vez y apila las que encajan. Se ahorraría trabajo apuntando solo cuál es la siguiente, sin compararla hasta que haga falta. `estrena` les cambia el número a las incógnitas de una cláusula cada vez que se usa, para que la `Z` de una llamada no se confunda con la de otra.
 
 <Instrumento id="ins-unificacion-y-retroceso" />
 
@@ -126,7 +126,7 @@ Con tres de ellas se calcula lo que cuesta algo con sus impuestos. Hay un hilo p
 
 <Salida ejemplo="logica-flujos-y-actores/variables-que-esperan" paso="ordenes" />
 
-Los seis órdenes dan 242. Dos hilos que escriben en una variable corriente pueden pisarse, y el resultado depende de cuál llegue antes. Con estas no puede pasar, porque solo se escribe una vez y nadie lee antes de tiempo. Todos los órdenes dan lo mismo, y Van Roy llama a esa propiedad confluencia <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 37" />. Si dos hilos intentan darle valor a la misma, el segundo recibe un error, que es la última línea.
+Los seis órdenes dan 242. Dos hilos que escriben en una variable corriente pueden pisarse, y el resultado depende de cuál llegue antes. Con estas no puede pasar, porque solo se escribe una vez y nadie lee antes de tiempo. Todos los órdenes dan lo mismo, y Van Roy llama a esa propiedad confluencia <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 37" />. Si dos hilos intentan darle valor a la misma, el segundo recibe un error, que es la última línea. De eso se ocupa el `Lock` de `da`. Mirar si ya hay valor y ponerlo son dos pasos, y sin el cerrojo podrían colarse dos hilos entre uno y otro.
 
 <Lamina id="lam-variable-de-flujo-de-datos" />
 
@@ -173,7 +173,7 @@ Una partícula sale del 0 a velocidad 3 y rebota en una pared que está en el 10
 
 <Codigo ejemplo="logica-flujos-y-actores/animacion" archivo="pelota.py" region="cuadro-a-cuadro" />
 
-`dt` es lo que dura una imagen. Choca a los 3,33 segundos, y en los 2,67 que quedan retrocede 8, así que tiene que acabar en el 2.
+Choca a los 3,33 segundos, y en los 2,67 que quedan retrocede 8, así que tiene que acabar en el 2.
 
 <Predice
   id="cuadro-a-cuadro"
@@ -198,7 +198,7 @@ En 1997, Conal Elliott y Paul Hudak echaron la culpa a que esos programas mezcla
 
 <Salida ejemplo="logica-flujos-y-actores/animacion" paso="pelota" />
 
-La otra necesita 64 imágenes por segundo para acercarse a 2,06. El instante del choque lo hemos calculado nosotros, y su sistema, que se llamaba Fran y estaba escrito en Haskell, lo buscaba solo a partir de una condición <F id="09-1997-elliott-hudak-functional-reactive-animation" en="p. 2" />.
+La otra no mejora poco a poco. Con 6 imágenes por segundo acierta y con 64 se pasa, porque el error es el doble de lo que se haya metido en la pared, y eso depende de dónde caiga la imagen del choque. El instante del choque lo hemos calculado nosotros, y su sistema, que se llamaba Fran y estaba escrito en Haskell, lo buscaba solo a partir de una condición <F id="09-1997-elliott-hudak-functional-reactive-animation" en="p. 2" />.
 
 Escribir un programa con valores que cambian solos cuando cambia aquello de lo que dependen se llama <Define id="programacion-reactiva">programación reactiva</Define>. Con esta forma de hacerlo hay que tener cuidado con lo que se guarda. `luz` empieza en rojo y cambia de color con cada clic:
 
@@ -206,7 +206,7 @@ Escribir un programa con valores que cambian solos cuando cambia aquello de lo q
 
 <Salida ejemplo="logica-flujos-y-actores/animacion" paso="clics" />
 
-Cada `hasta` lleva dentro el comportamiento anterior, por si alguien pregunta por un instante de antes del clic. Así que todos los clics desde que se arrancó el programa siguen en memoria, a unos 650 bytes cada uno, aunque a la pantalla solo le interese el presente. Un sistema de verdad tiene que encontrar la manera de olvidar.
+Cada `hasta` lleva dentro el comportamiento anterior, por si alguien pregunta por un instante de antes del clic. Así que todos los clics desde que se arrancó el programa siguen en memoria, a unos 650 bytes cada uno, aunque a la pantalla solo le interese el presente. Preguntar por un instante antiguo también cuesta, porque hay que ir de uno a otro hasta el primero, y con 1100 clics Python se queda sin llamadas anidadas. Un sistema de verdad tiene que encontrar la manera de olvidar.
 
 ## Lo que se ve a mitad de un cambio
 
@@ -239,7 +239,7 @@ La manera más directa de propagar el cambio es que cada celda, en cuanto cambia
   </Respuesta>
 </Predice>
 
-17 no es el resultado para ningún valor de `x`. A un valor así, que solo existe a mitad de un cambio, se le llama en inglés *glitch*. Si la celda fuera la temperatura de un horno y otra encendiera una alarma con ella, la alarma habría visto el 17.
+17 no es el resultado con la `x` de antes ni con la nueva. A un valor así, que solo existe a mitad de un cambio, se le llama en inglés *glitch*. Si la celda fuera la temperatura de un horno y otra encendiera una alarma con ella, la alarma habría visto el 17.
 
 Se evita rehaciendo cada celda después de todas aquellas de las que depende. Esa lista se consigue recorriendo las flechas hasta el final y apuntando cada celda al volver, por delante de las que ya estaban. Se llama <T id="orden-topologico" adelanto="una fila en la que cada uno va detrás de todos aquellos de los que depende">orden topológico</T>:
 
@@ -271,7 +271,7 @@ Un <Define id="actor">actor</Define> tiene un *buzón*, donde se le acumulan los
 
 El contador no devuelve nada a quien pregunta. Le manda otro mensaje, y para eso la pregunta lleva dentro el nombre de quien la hace.
 
-En el caso `suma` hay un `cuenta = cuenta + n` sin ningún cerrojo. Dos hilos que hicieran eso con la misma variable perderían sumas, como has visto en <C id="hilos" />. Aquí solo hay uno que toca `cuenta`, y no empieza un mensaje sin haber acabado el anterior, así que no hay <T id="carrera-de-datos" adelanto="dos hilos que usan a la vez la misma variable, y al menos uno la cambia">carreras de datos</T>.
+En el caso `suma` hay un `cuenta = cuenta + n` sin ningún cerrojo. Dos hilos que hicieran eso con la misma variable podrían perder sumas, como has visto en <C id="hilos" />. Aquí solo hay uno que toca `cuenta`, y no empieza un mensaje sin haber acabado el anterior, así que no hay <T id="carrera-de-datos" adelanto="dos hilos que usan a la vez la misma variable, y al menos uno la cambia">carreras de datos</T>.
 
 Lo que sigue sin saberse es en qué orden llegan los mensajes de actores distintos. Un banco con 100 euros recibe «mete 50» y «saca 120», y se prueban los dos órdenes:
 
@@ -318,7 +318,7 @@ Todo eso exige que un proceso sea barato. Un hilo del sistema operativo no lo es
 
 <Salida ejemplo="logica-flujos-y-actores/cien-mil-buzones" paso="ejecutar" />
 
-La cifra de los bytes cambia de una vez a otra, y ha estado siempre <Epi c="observacion">entre 1200 y 1600 por actor, con Java 21</Epi>. La pila que se le reserva a un hilo del sistema suele ser de 8 MiB de direcciones, como viste en <C id="hilos" />.
+La cifra de los bytes cambia de una vez a otra, y ha estado siempre <Epi c="observacion">entre 1200 y 1600 por actor, con Java 21</Epi>. Un hilo del sistema reserva bastante más para su pila: 8 MiB de direcciones si se crea desde C en Linux, como viste en <C id="hilos" />, y 1 MiB si lo crea esta versión de Java.
 
 ## Dejar que falle, y que otro lo arregle
 
@@ -475,7 +475,7 @@ Cambia `unifica` para que `X` con `[a|X]` no se pueda. Antes de dar valor a una 
 
 <Pista>
 
-Hace falta una función `aparece(incognita, termino, s)` que se llame a sí misma con cada argumento del término, y que use `valor` para seguir las incógnitas que ya lo tienen.
+Hace falta una función `aparece(incognita, termino, s)` que mire el término, sus argumentos y los argumentos de estos, y que use `valor` para seguir las incógnitas que ya lo tienen. Si se llama a sí misma por cada elemento de la lista, con mil Python la para. Guarda en una lista lo que te falte por mirar.
 
 </Pista>
 
@@ -483,10 +483,14 @@ Hace falta una función `aparece(incognita, termino, s)` que se llame a sí mism
 
 ```python
 def aparece(incognita, t, s):
-    t = valor(t, s)
-    if isinstance(t, str):
-        return t == incognita
-    return any(aparece(incognita, x, s) for x in t[1:])
+    por_mirar = [t]
+    while por_mirar:
+        t = valor(por_mirar.pop(), s)
+        if t == incognita:
+            return True
+        if not isinstance(t, str):
+            por_mirar.extend(t[1:])
+    return False
 ```
 
 Y en `unifica`, los dos casos de incógnita pasan a ser
@@ -500,7 +504,7 @@ Y en `unifica`, los dos casos de incógnita pasan a ser
 
 El orden importa: `a == b` se mira antes, así que `X` con `X` sigue valiendo.
 
-El precio está en que hay que recorrer entero cada valor que se da. Al juntar una lista de mil elementos con otra, el primer paso da a `R` una lista de 999, el segundo una de 998, y así hasta el final. Son cerca de medio millón de elementos mirados para una cuenta que antes hacía mil pasos.
+El precio está en que hay que recorrer entero cada valor que se da. Al juntar una lista de mil elementos con otra, el primer paso da a `R` una lista de 999, el segundo una de 998, y así hasta el final. Cada elemento son dos términos, él mismo y el nudo de la lista que lo sujeta, y en total se miran 1 007 006 para una cuenta de 1001 pasos. Para comprobarlo hay que construir la lista desde Python, porque `leer` también se llama a sí misma por cada elemento y con mil no puede.
 
 </Solucion>
 

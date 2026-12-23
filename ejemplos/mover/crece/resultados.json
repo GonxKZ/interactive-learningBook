@@ -1,0 +1,29 @@
+{
+  "id": "mover/crece",
+  "huella": "83c859ae84c2129bbfd69a0660429b789deefc60a4da8cea41be0e5cd440dc84",
+  "huellas": {
+    "manifiesto": "b4da9a1522be000bebf851430987f31d35296910eb9337fe73d76c711d07c872",
+    "archivos": [
+      {
+        "nombre": "crece.cpp",
+        "huella": "7b1ae39d50c0f2e137929d87c346050440df07bbf68c070064ae32831e776853"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:07:04.644Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra crece.cpp -o crece && ./crece",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con noexcept       0 copias  1023 movimientos\nsin noexcept    1023 copias     0 movimientos\n",
+      "errores": ""
+    }
+  ]
+}

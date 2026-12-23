@@ -1,0 +1,428 @@
+Este programa crea tres millones de arrays de 48 bytes. Guarda la referencia de los últimos 1024 y se olvida de los anteriores. De cada mil vueltas, en una crea además un array de mil bytes, y ese lo conserva hasta el final:
+
+<Codigo ejemplo="recoleccion-generacional/edades" archivo="Edades.java" region="vida" />
+
+Le he pedido a la máquina virtual que apunte cada recogida, con `-Xlog:gc`. Estas son las cuatro primeras:
+
+<Salida ejemplo="recoleccion-generacional/edades" paso="pausas" />
+
+`13M->1M` quiere decir que el montón tenía 13 MB ocupados y se ha quedado en uno. Lo último es lo que ha durado la pausa. El programa ha pedido unos 186 MB en total, ha recogido catorce veces, y en cada una ha vuelto a quedar libre casi todo.
+
+En <C id="mover-lo-vivo">el capítulo anterior</C> se vio por qué sale barato. Al copiar solo se paga por lo que sigue vivo, y aquí es muy poco. También se vieron dos defectos, que hay que tener vacía la mitad de la memoria y que los objetos que duran se copian una vez y otra aunque nadie los haya tocado desde la anterior. Este montón es de 256 MB y en esas catorce recogidas el recolector no ha recorrido los otros 240. En este capítulo se cuenta cómo se las arregla para no mirarlos, y lo que cobra al programa a cambio, que son unas instrucciones cada vez que guarda una referencia y tener que pararse cuando se lo piden.
+
+## La mayoría no llega a la segunda recogida
+
+<Desarrolla tema="hipotesis-generacional" />
+
+Ese programa lo he escrito para que salga bien. Este otro viene con el JDK. Es `javap`, el que desmonta archivos `.class`, trabajando con catorce clases de la biblioteca de Java. Le he dado 16 MB para lo nuevo, como al de antes:
+
+<Salida ejemplo="recoleccion-generacional/de-verdad" paso="javap" />
+
+Entre la primera recogida y la última ha creado otros 60 MB largos, y lo ocupado ha crecido uno. Lo demás eran textos a medio construir, iteradores, cajas de números. Se usaron una vez.
+
+La guía de HotSpot lo llama <Define id="hipotesis-generacional">hipótesis generacional</Define>, y dice que casi todos los objetos viven muy poco <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 3, PDF p. 15" />. David Ungar lo había visto en 1984 en un sistema Smalltalk, con la otra mitad de la historia, que los objetos que ya son viejos siguen viviendo <F id="09-1984-ungar-generation-scavenging" en="§8, PDF p. 5" />. Es una cosa que se ha observado en muchos programas. La misma guía avisa de que algunos se comportan de otra manera <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 3, PDF p. 16" />.
+
+No cuesta nada hacer uno. Aquí los arrays de 48 bytes van a una cola, y se saca el más antiguo cuando hay demasiados:
+
+<Codigo ejemplo="recoleccion-generacional/al-reves" archivo="Cola.java" region="cola" />
+
+Con mil en la cola se comporta como los dos anteriores. El recolector pasa catorce veces y en total copia 2 MB.
+
+<Predice id="cola-larga" pregunta="Si en la cola caben doscientos mil, ¿cuántos megabytes copiará en total?">
+  <Opcion>2, los mismos</Opcion>
+  <Opcion>Unos 25</Opcion>
+  <Opcion correcta>Más de 150</Opcion>
+  <Respuesta>
+  <Salida ejemplo="recoleccion-generacional/al-reves" paso="copiado" />
+
+  El programa crea los mismos objetos y a la misma velocidad. Lo que cambia es cuándo se dejan de usar. Doscientos mil arrays ocupan 12 MB, y entre una recogida y la siguiente se crean 13. Cuando llega el recolector, casi todos siguen en la cola.
+
+  </Respuesta>
+</Predice>
+
+En el registro se ve igual de claro. No se libera casi nada, y el montón crece en cada recogida:
+
+<Salida ejemplo="recoleccion-generacional/al-reves" paso="larga" />
+
+Ningún objeto de esa cola muere joven. Todos viven lo mismo, lo que tarda en pasarles por encima la cola entera, y cuando mueren ya están en la zona de los viejos.
+
+## Dejar en paz a los viejos
+
+<Desarrolla tema="generation-scavenging" />
+
+El recolector de Ungar era para Berkeley Smalltalk, que hasta entonces contaba referencias. Al medir cuánto vivían los objetos se le ocurrió separarlos en nuevos y viejos y buscar basura solo entre los nuevos, y con eso el tiempo que se iba en recuperar memoria bajó del 13 % al 1,5 % <F id="09-1984-ungar-generation-scavenging" en="§8, PDF p. 5" />.
+
+No fue el primero en separarlos por edad, y lo dice él. Henry Lieberman y Carl Hewitt daban a cada generación su propia pareja de mitades <F id="09-1984-ungar-generation-scavenging" en="§7.2, PDF p. 4" />. Lo suyo fue gastar menos memoria <F id="09-1984-ungar-generation-scavenging" en="§8.2, PDF p. 5" />. Si casi nada sobrevive, la mitad que se guarda vacía para las copias puede ser muy pequeña. Tenía una zona de 140 KB en la que se creaban los objetos y dos de 28 para los que pasaban una recogida. Con dos mitades iguales habría necesitado 360 KB en lugar de 200 <F id="09-1984-ungar-generation-scavenging" en="§8.3, PDF p. 6" />.
+
+A lo que salía bien de varias recogidas lo pasaba a la zona vieja, que no se tocaba mientras el programa funcionaba. Las pausas eran de 150 milésimas de segundo, y la más larga, de 330 <F id="09-1984-ungar-generation-scavenging" en="§8.3, PDF p. 6" />. Hoy parece mucho. En su máquina bastaba para que la persona que estaba delante no se diera cuenta, que es lo que buscaba. Aquel artículo es una de las piezas de <Hito id="ms-1984-dijkstra-baker-ungar-gc-evolution">una historia que empieza en 1975</Hito>, y el recolector Serial de Java sigue teniendo la misma forma.
+
+## Un sitio grande y dos pequeños
+
+<Desarrolla tema="eden-y-supervivientes" />
+
+Este es el mapa del montón de nuestro programa justo antes de la primera recogida. Lo escribe la propia máquina virtual:
+
+<Salida ejemplo="recoleccion-generacional/edades" paso="mapa" />
+
+`def new generation` es lo nuevo y `tenured generation`, lo viejo. Lo nuevo va de `f0000000` a `f1000000`, que son 16 MB, y está partido como el de Ungar. En *eden* se crean los objetos, y se ha llenado. `from` y `to` son los dos espacios de los supervivientes, de 1600 KB cada uno, y siempre hay uno vacío <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 3, PDF p. 17" />. La memoria que no se puede usar es ese, la décima parte de lo nuevo.
+
+En la recogida se copia a `to` lo que sigue vivo en eden y en `from`, y los dos quedan vacíos. Luego se cambian los nombres. Los números de la primera son estos:
+
+<Salida ejemplo="recoleccion-generacional/edades" paso="cambio" />
+
+De 13 184 KB han quedado 342. El sitio de eden vuelve a estar libre entero, y crear objetos sigue siendo <T id="reserva-por-incremento">sumar a una dirección</T>. Si lo que sobrevive no cabe en el pequeño, lo que sobra va directamente a lo viejo <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 4, PDF p. 22" />. Es lo que le pasaba a la cola larga.
+
+<Lamina id="lam-monton-generacional" />
+
+## La edad de un objeto
+
+<Desarrolla tema="edad-y-promocion" />
+
+La edad se cuenta en recogidas. Cada vez que un objeto se copia a un superviviente cumple uno, y el número se guarda en su cabecera. Tiene <C id="objetos-en-java">cuatro bits</C>, así que no pasa de 15. Con `-Xlog:gc+age=trace` se puede ver cuántos bytes hay de cada edad al acabar cada recogida:
+
+<Salida ejemplo="recoleccion-generacional/edades" paso="tabla" />
+
+A la derecha está la suma de esa edad y las anteriores. Con estos números se puede reconstruir el programa. Los 211 968 bytes que se repiten son 207 arrays de 1024, contando la cabecera. Son los que se guardan para siempre, uno por cada mil vueltas, y entre dos recogidas hay unas 207 000 vueltas. En la edad 1 hay 65 536 bytes más. Son los 1024 últimos arrays pequeños, a 64 cada uno, que seguían a mano cuando pasó el recolector. En la recogida siguiente ya no están. Ninguno cumple dos.
+
+Los de 207 en 207 van cumpliendo, y copiarlos cada vez es perder el tiempo. Hay que llevarlos a la zona vieja, y a eso se le llama <Define id="promocion">promoción</Define>. En el curso de Oracle lo explican con un umbral de ocho recogidas <F id="09-2016-oracle-obe-java-gc-basics" en="«The Generational Garbage Collection Process»" />. En la máquina de verdad se mueve. Está al final de la primera línea de cada recogida, detrás de `new threshold`. Mientras es 15 no se promociona a nadie que no haya cumplido 15. En la recogida 3 baja a 4.
+
+HotSpot procura que el espacio de los supervivientes no pase de la mitad <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 4, PDF p. 22" />. La mitad de 1600 KB son 819 200 bytes, el `Desired survivor size`. Va sumando edades y, si se pasa, la edad en la que se ha pasado es el umbral de la próxima vez. En la recogida 2 la suma llega a 774 504 y cabe. En la 3, al sumar la edad 4, sale 986 472. En la 4 ya no están los que tenían cuatro. Se han ido con los viejos.
+
+<Instrumento id="ins-tabla-de-edades" />
+
+Es una apuesta y a veces se pierde, porque un objeto que deja de usarse al poco de promocionarse se queda ocupando sitio hasta que se recoja lo viejo, y eso puede tardar mucho. Ungar lo contó en sus pruebas. Fueron 9100 bytes, el 0,2 % de toda la basura <F id="09-1984-ungar-generation-scavenging" en="§8.4, PDF p. 6" />. En la cola larga son casi todos.
+
+## Una referencia que viene de lo viejo
+
+<Desarrolla tema="punteros-entre-generaciones" />
+
+Hasta aquí se ha dicho que lo viejo no se mira, y así dicho no puede funcionar. En `Edades`, el array `quedan` acaba en la zona vieja, y el programa sigue guardando en él arrays recién creados. Como nadie más los señala, un recolector que parta de las raíces y no entre en lo viejo no los encontrará nunca, y los dará por basura estando en uso.
+
+En Python se puede montar en pequeño. Hay cuatro objetos viejos y tres nuevos. El programa guarda en `lista`, que es vieja, la única referencia a `bea`, que es nueva, y después se recoge lo nuevo:
+
+<Codigo ejemplo="recoleccion-generacional/joven" archivo="joven.py" region="programa" />
+
+La recogida empieza por las raíces y por unos cuantos objetos viejos que alguien ha apuntado en `recordados`:
+
+<Codigo ejemplo="recoleccion-generacional/joven" archivo="joven.py" region="recoge" />
+
+Se hace dos veces, una apuntando y otra sin apuntar:
+
+<Salida ejemplo="recoleccion-generacional/joven" paso="joven" />
+
+Sin la lista se pierden `bea` y la foto que llevaba, y `lista` sigue apuntando al sitio en el que estaba. Lo que venga después ocupará ese sitio, y el programa leerá otra cosa sin que nada avise. Ese fallo es el que tiene un <T id="puntero-colgante">puntero colgante</T>, en un lenguaje que prometía que no los habría.
+
+<Laboratorio id="lab07" escena="tres-colores/generaciones-y-cartas" />
+
+Con las referencias que van de lo nuevo a lo viejo no hay que hacer nada, porque lo viejo no se está recogiendo y da igual quién lo señale <F id="09-2019-shipilev-quark-13-intergenerational-barriers" en="«Theory»" />.
+
+## Lo que se apunta
+
+<Desarrolla tema="conjunto-recordado" />
+
+A esa lista se le llama <Define id="conjunto-recordado">conjunto recordado</Define>. Para la recogida hace de raíz. Pueden estar en ella objetos que ya no señalan a nada nuevo, y entonces se pierde un rato mirándolos. Lo que no puede es faltar uno.
+
+Cada recolector apunta con más o menos detalle:
+
+<Comparativa titulo="Qué guarda el conjunto recordado">
+
+| Recolector | Qué apunta | Para poder recoger |
+| --- | --- | --- |
+| El de Ungar | Objetos viejos que señalan a uno nuevo <F id="09-1984-ungar-generation-scavenging" en="§8.1, PDF p. 5" /> | Lo nuevo |
+| Parallel | Trozos de lo viejo en los que se ha guardado alguna referencia <F id="09-2019-shipilev-quark-13-intergenerational-barriers" en="«Theory»" /> | Lo nuevo |
+| G1 | Trozos de fuera que señalan a lo que se va a recoger <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 34" /> | Lo nuevo y, además, una parte de lo viejo |
+
+</Comparativa>
+
+La de G1 es más larga porque también tiene que saber quién señala de una zona vieja a otra. Más abajo se ve para qué.
+
+El recolector no puede hacer esta lista cuando le toca, porque tendría que recorrer lo viejo. La tiene que ir haciendo el programa.
+
+## Unas instrucciones que nadie ha escrito
+
+<Desarrolla tema="barrera-de-escritura" />
+
+Esta clase tiene dos métodos. Uno guarda una referencia en un campo y el otro, un número:
+
+<RayosX id="rx-barrera-de-escritura" />
+
+En el bytecode los dos son un `putfield`. Lo que ejecuta el procesador sale del compilador C2, y ahí ya no se parecen. Guardar el número es una instrucción:
+
+<Salida ejemplo="recoleccion-generacional/barreras" paso="entero" />
+
+Guardar la referencia, con el recolector Serial, son estas:
+
+<Salida ejemplo="recoleccion-generacional/barreras" paso="serial" />
+
+Las dos primeras comprueban que la caja no sea `null`. La tercera y la cuarta guardan la referencia. Las cuatro últimas no salen de nada que esté en el programa. Con Epsilon, un recolector que nunca recoge, no aparecen:
+
+<Salida ejemplo="recoleccion-generacional/barreras" paso="epsilon" />
+
+Es la <Define id="barrera-de-escritura">barrera de escritura</Define>. El compilador la añade detrás de cada escritura de una referencia en un objeto, y el programa la ejecuta aunque en toda su vida no haya ni una recogida.
+
+En las variables locales no se pone. Están en la pila o en los registros, y eso se mira entero cada vez, de modo que no hace falta apuntar nada. Ungar lo resolvía diciendo que los marcos de la pila son siempre nuevos <F id="09-1984-ungar-generation-scavenging" en="§8.1, PDF p. 5" />.
+
+Tampoco pregunta si el objeto es viejo ni si la referencia es a uno nuevo. Apunta siempre. Aleksey Shipilëv explica que así no hay ningún salto en mitad de un código que se ejecuta sin parar, y que lo que sobra apuntar ocupa poco <F id="09-2019-shipilev-quark-13-intergenerational-barriers" en="«Practice»" />.
+
+## Un byte por cada 512
+
+<Desarrolla tema="tabla-de-tarjetas" />
+
+Las cuatro instrucciones cogen la dirección de la caja, la dividen entre 512 (`shr` por nueve), le suman el principio de una tabla y ponen un cero en ese byte. Es una <Define id="tabla-de-tarjetas">tabla de tarjetas</Define>. Cada tarjeta es un trozo de 512 bytes del montón, y tiene un byte en la tabla que dice si se ha escrito en él. Para 256 MB hace falta medio.
+
+Podría bastar con un bit. Un byte ocupa ocho veces más y se escribe con una instrucción, mientras que cambiar un bit obliga a leer los otros siete y volver a escribirlos <F id="09-1993-holzle-fast-write-barrier-generational-gc" en="«Card Marking», p. 1" />. Si dos hilos marcaran a la vez dos bits del mismo byte, además, se podría perder uno.
+
+Mira otra vez de qué dirección se parte. `rsi` es la de la caja, y el campo `dentro` está 16 bytes más allá. Puede caer en la tarjeta siguiente, y entonces se marca la que no es, aunque está hecho a propósito. Urs Hölzle publicó en 1993 que así se ahorraba una instrucción de tres, la de calcular la dirección del campo, y que bastaba con que el recolector lo supiera. Cuando mira una tarjeta marcada, sigue hasta el final del último objeto que empieza en ella <F id="09-1993-holzle-fast-write-barrier-generational-gc" en="«A Two-Instruction Write Barrier», pp. 2 y 3" />.
+
+Con un array de un millón de casillas ese arreglo saldría caro, y Hölzle proponía marcar en los arrays la tarjeta exacta. HotSpot hace lo mismo. Al guardar en un array, el desplazamiento se aplica a `r10`, que lleva la dirección de la casilla:
+
+<Salida ejemplo="recoleccion-generacional/barreras" paso="en-array" />
+
+(Las seis primeras comprueban que el índice esté dentro y que el array sea de `Object`.)
+
+Al recoger, todas las referencias que haya en una tarjeta marcada se miran como si fueran raíces. Lo que cuesta depende de cuántas tarjetas se marquen, y no de cuántas veces se escriba. Este programa guarda mil arrays nuevos en uno viejo de cuatro millones de casillas, de cuatro bytes cada una:
+
+<Codigo ejemplo="recoleccion-generacional/tarjetas" archivo="Tarjetas.java" region="escribe" />
+
+<Predice id="cuantas-tarjetas" pregunta="¿Cuántas tarjetas habrá que mirar si las mil casillas son las primeras, y cuántas si están al azar?">
+  <Opcion>Mil en los dos casos</Opcion>
+  <Opcion correcta>Unas ocho, y casi mil</Opcion>
+  <Opcion>Una, y mil</Opcion>
+  <Respuesta>
+  <Salida ejemplo="recoleccion-generacional/tarjetas" paso="cuantas" />
+
+  Si el programa no escribe nada ya se miran once, que son de la propia biblioteca de Java. Mil casillas seguidas son 4000 bytes y caben en ocho tarjetas. Al azar, casi cada una cae en la suya.
+
+  </Respuesta>
+</Predice>
+
+En cada tarjeta caben 128 referencias. Por mil escrituras repartidas, el recolector ha leído más de cien mil casillas.
+
+## Lo que cobra cada recolector
+
+<Desarrolla tema="coste-de-las-barreras" />
+
+G1, que es el que usa Java si no se le dice otra cosa, necesita saber más, y se nota. Este es el mismo método con él:
+
+<Salida ejemplo="recoleccion-generacional/barreras" paso="g1" />
+
+Antes de escribir mira si hay una búsqueda de basura en marcha, porque entonces tendría que apuntar también lo que va a borrar. (Es cosa del capítulo siguiente.) Después de escribir compara las dos direcciones. El `xor` y el desplazamiento de veinte bits preguntan si están en el mismo trozo de un megabyte. Si lo están, ha acabado. Si no, y la referencia no es `null`, mira la tarjeta. Un 2 quiere decir que el objeto en el que se escribe es nuevo, y tampoco hay nada que apuntar. En los demás casos sigue por aquí:
+
+<Salida ejemplo="recoleccion-generacional/barreras" paso="g1-largo" />
+
+La instrucción con `lock` es una <T id="barrera-de-memoria">barrera de memoria</T>. Hay hilos de G1 que repasan tarjetas al mismo tiempo que corre el programa <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 8, PDF p. 47" />, y antes de mirar si esta ya estaba marcada hay que estar seguro de que la escritura se ve. Es lo que más cuesta de todo.
+
+He medido lo que se tarda en llenar un array viejo de un millón de casillas con referencias a objetos nuevos, que para G1 es el caso peor. Los números son cuántas veces más que con Epsilon:
+
+<Salida ejemplo="recoleccion-generacional/coste" paso="compara" />
+
+La máquina estaba ocupada con otras cosas y los decimales no son de fiar. El orden sí. Serial y Parallel ponen las mismas cuatro instrucciones. El Shenandoah de Java 21 no separa por edades y solo pregunta si hay una recogida en marcha. <C id="recoleccion-concurrente">ZGC</C> guarda las direcciones con marcas, y tiene que ponerlas. G1 paga la espera.
+
+Un programa normal hace muchas más cosas que guardar referencias, y a veces las guarda sin que se vea. Shipilëv midió un bucle que recorre un `HashMap`, que solo parece leer. Con 65 536 entradas tardaba un 25 % más con Parallel que con Epsilon, porque el iterador se apunta en un campo por dónde va <F id="09-2019-shipilev-quark-13-intergenerational-barriers" en="«Practice»" />. En los programas de Hölzle, las barreras eran entre el 0,4 y el 7,8 % del tiempo <F id="09-1993-holzle-fast-write-barrier-generational-gc" en="tabla 2, p. 3" />.
+
+<Nota titulo="«Crear objetos es caro, reutilízalos»">
+
+Se oye mucho, y viene de cuando lo era. Un objeto pequeño que muere joven cuesta unas pocas instrucciones al crearlo y nada al recogerlo, porque el recolector ni lo visita. Si para ahorrárselo se guarda en una lista de objetos usados, llega a viejo, y cada vez que se le mete algo nuevo se ensucia una tarjeta que habrá que repasar.
+
+Reutilizar sigue mereciendo la pena cuando lo caro es prepararlo, como una conexión a una base de datos o un array de varios megabytes, que hay que llenar de ceros cada vez.
+
+</Nota>
+
+## Dónde se puede parar un hilo
+
+<Desarrolla tema="puntos-seguros" />
+
+Para copiar objetos hay que <T id="parar-el-mundo">parar el programa</T>, y no vale pararlo en cualquier sitio. El recolector tiene que saber qué registros llevan referencias, y el compilador solo lo apunta para <T id="recolector-exacto">algunas instrucciones</T>. Un lugar así es un <Define id="punto-seguro">punto seguro</Define>. A cada hilo hay que dejarlo llegar hasta el siguiente.
+
+No se les empuja. Cada hilo pregunta de vez en cuando si tiene que parar <F id="09-2019-shipilev-quark-22-safepoint-polls" en="«Theory»" />. Es una pregunta que se hace millones de veces por segundo y a la que casi siempre se contesta que no, así que tiene que ser muy barata. Este es un bucle compilado por C2 que va sumando 1/i:
+
+<Salida ejemplo="recoleccion-generacional/parar" paso="bucle" />
+
+La cuenta es `vdivsd` y `vaddsd`. La pregunta son la primera línea y `test DWORD PTR [r10],eax`. Lee cuatro bytes de una dirección y no hace nada con ellos. Lo que importa es si se pueden leer. Cuando la máquina virtual quiere que un hilo pare, le cambia la dirección por la de una página de memoria que nadie tiene permiso para leer, y la siguiente vez que el hilo pregunta, el procesador da un <T id="fallo-de-pagina">fallo</T> y el sistema le manda al proceso un `SIGSEGV`. Es la señal que mata a los programas de C que siguen un puntero malo.
+
+Se puede ver con `strace`, que apunta las señales que recibe un programa. Mientras un hilo está en ese bucle, otro llama a `System.gc()`:
+
+<Salida ejemplo="recoleccion-generacional/parar" paso="senal" />
+
+`SEGV_ACCERR` es que la página existe y no hay permiso. HotSpot tiene puesta una función para esa señal, reconoce la dirección y deja al hilo aparcado hasta que acabe la recogida <F id="09-2019-shipilev-quark-22-safepoint-polls" en="«Practice»" />. Ha convertido un choque en un semáforo.
+
+## Un bucle que no pregunta
+
+<Desarrolla tema="bucles-sin-sondeo" />
+
+Hay tres versiones de la suma, que solo se diferencian en cómo cuentan:
+
+<Codigo ejemplo="recoleccion-generacional/parar" archivo="Parar.java" region="bucles" />
+
+Un hilo entra en `conInt` con seiscientos millones de vueltas por delante. Al cabo de una décima de segundo, el hilo principal pide una recogida y mide cuánto tarda en volver:
+
+<Codigo ejemplo="recoleccion-generacional/parar" archivo="Parar.java" region="carrera" />
+
+<Predice id="quien-espera" pregunta="Con el recolector Serial, ¿cuándo vuelve la llamada a `System.gc()`?">
+  <Opcion>Enseguida, porque el bucle se para en la vuelta siguiente</Opcion>
+  <Opcion correcta>Cuando el otro hilo acaba las seiscientos millones de vueltas</Opcion>
+  <Opcion>Enseguida, porque el otro hilo no crea objetos y no hace falta pararlo</Opcion>
+  <Respuesta>
+  <Salida ejemplo="recoleccion-generacional/parar" paso="serial-int" />
+
+  En `conInt` no hay ninguna pregunta. C2 las quita de los bucles que llevan la cuenta en un `int` y suman siempre lo mismo, porque sabe que acaban y porque preguntar en cada vuelta los frena. Da igual que el hilo no cree nada, porque en sus registros podría haber una referencia.
+
+  </Respuesta>
+</Predice>
+
+Mientras tanto el programa entero está parado. Los demás hilos han llegado a su punto seguro y esperan al último. Es fácil no verlo, porque el registro del recolector no lo cuenta:
+
+<Salida ejemplo="recoleccion-generacional/parar" paso="espera" />
+
+Con Serial, la línea de `Pause Full` habla de unas milésimas de segundo, y el programa ha estado dos segundos sin moverse. El otro número lo da `-Xlog:safepoint`, y es el que hay que mirar cuando un programa se queda quieto y las pausas parecen cortas.
+
+G1 no espera. Con él, C2 parte el bucle en dos, uno dentro de otro. El de dentro da mil vueltas sin preguntar y el de fuera pregunta cada vez que acaba. Son dos opciones del compilador que cambian con el recolector:
+
+<Salida ejemplo="recoleccion-generacional/parar" paso="opciones" />
+
+A Serial se le pueden cambiar a mano, y entonces tampoco espera.
+
+## El montón, en trozos iguales
+
+<Desarrolla tema="g1-por-regiones" />
+
+Una zona nueva y una vieja, cada una de una pieza, tienen un problema. Lo viejo se recoge entero o no se recoge. G1 corta el montón en regiones del mismo tamaño. Procura que sean unas dos mil, y nunca las hace de menos de un megabyte <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 40" />. Cada una hace un papel distinto según el momento <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 31" />. Unas son eden, otras son de supervivientes y otras de viejos, y no hace falta que estén juntas. Así cuenta las dos primeras recogidas de nuestro programa:
+
+<Salida ejemplo="recoleccion-generacional/regiones" paso="regiones" />
+
+El número del paréntesis es cuántas regiones de esa clase podrá haber la próxima vez. Va cambiando, porque G1 trabaja con un objetivo. Se le dice cuánto puede durar una pausa, 200 milésimas de segundo si no se dice nada <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 39" />, y él calcula cuántas regiones le da tiempo a recoger por lo que le ha costado las otras veces. Con menos tiempo, eden es más pequeño:
+
+<Salida ejemplo="recoleccion-generacional/regiones" paso="objetivo" />
+
+No es una promesa. La guía dice que lo cumple con mucha probabilidad y no siempre <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 31" />.
+
+Con lo viejo hace lo mismo por partes. Junta las regiones nuevas con unas cuantas viejas, las que tienen más basura, y copia a otras lo que queda vivo en ellas, que por eso mismo es poco. De ahí le viene el nombre, *garbage first*, la basura primero <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 31" />. Lo describieron David Detlefs, Christine Flood, Steve Heller y Tony Printezis en 2004 <F id="09-ref-2004-garbage-first-garbage-collection-ismm-2004" en="ficha" />. Para vaciar una región vieja hay que saber quién la señala desde todas las demás, y por eso su barrera pregunta si las dos direcciones están en la misma.
+
+Desde Java 9 es el que viene puesto. La propuesta lo justifica en una frase, que en general importa más que las pausas sean cortas que acabar cuanto antes, y añade que, si resultaba no ser verdad, habría que volver a pensarlo <F id="09-2017-jep-248-g1-default-gc" en="«Motivation» y «Risks and Assumptions»" />. A cambio de pausas más cortas, el programa va algo más despacio <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 31" />. Si lo tuyo es un cálculo que dura una hora y nadie mira mientras trabaja, prueba Parallel.
+
+## Lo viejo también se llena
+
+Las generaciones retrasan el problema y no lo quitan. Los objetos que duran se van juntando, y un día hay que averiguar cuáles de los viejos sobran, para lo que no hay ningún truco con la edad. Hay que recorrerlos todos, y en un servidor pueden ser cien gigabytes.
+
+Serial y Parallel lo hacen con el programa parado. G1 busca con el programa en marcha y solo se para a copiar. Buscar en un grafo de objetos que otro está cambiando a la vez tiene una trampa, que ya asomó con <C id="recolectar-basura">los tres colores</C>, y copiar un objeto mientras alguien lo usa parece imposible. De las dos cosas trata <C id="recoleccion-concurrente">el capítulo que viene</C>.
+
+## Ejercicios
+
+<Ejercicio id="tres-viejos-y-dos-nuevos" titulo="Tres viejos y dos nuevos" tipo="lapiz">
+
+`a`, `b` y `c` son objetos viejos. `n` y `m` son nuevos. Todos tienen los campos a `null` y el conjunto recordado está vacío. El programa hace cinco escrituras:
+
+```java
+a.uno = n;
+n.uno = b;
+b.uno = c;
+c.dos = m;
+a.uno = null;
+```
+
+1. Con la barrera de `joven.py`, que apunta el objeto viejo cuando se le guarda una referencia a uno nuevo, ¿qué hay en el conjunto después de cada una?
+2. ¿Sobra alguno al final? ¿Qué pasa si se deja?
+3. Con la barrera de Serial, ¿cuáles de las cinco marcan una tarjeta?
+
+<Solucion>
+
+1. Entran `a` y `c`:
+
+<Salida ejemplo="recoleccion-generacional/ejercicios" paso="tres" />
+
+2. Sobra `a`, que ya no señala a `n`. Al recoger se mira, no lleva a nada nuevo y se borra de la lista. Se ha perdido un momento. Quitarlo al escribir el `null` obligaría a comprobar en cada escritura si queda alguna otra referencia en el objeto, y eso cuesta más.
+3. Las cinco, porque marca sin preguntar. La de `n` cae en una tarjeta de lo nuevo, que nadie va a consultar. (Con un `null` escrito a la vista, C2 puede ahorrarse la barrera. Aquí se supone que no lo sabe.)
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-doble-para-lo-nuevo" titulo="El doble de sitio para lo nuevo" tipo="lapiz">
+
+Vuelve a `Edades` y dale 32 MB a lo nuevo en lugar de 16. Eden y los supervivientes miden el doble.
+
+1. ¿Cuántos arrays de 1024 bytes sobrevivirán a cada recogida, y cuántos de los de 64?
+2. ¿Cuánto es la mitad del espacio de supervivientes?
+3. ¿En cuántas quedará el umbral?
+
+<Pista>
+
+Entre dos recogidas pasa el doble de tiempo. Piensa cuáles de los dos números dependen de eso.
+
+</Pista>
+
+<Solucion>
+
+1. Unos 414 de los grandes, el doble, porque el programa da el doble de vueltas entre dos recogidas. De los pequeños, los mismos 1024 de siempre.
+2. El doble que antes, unos 1,6 MB.
+3. En cuatro, igual que con 16. Ha crecido el sitio y ha crecido lo que hay que meter:
+
+<Salida ejemplo="recoleccion-generacional/edades" paso="doble" />
+
+412 × 1024 son los 421 888 de la edad 2. Los umbrales no se arreglan con más memoria cuando lo que llena el espacio son objetos que van a durar. Lo que sí baja a la mitad es el número de recogidas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="los-mismos-objetos-dos-recolectores" titulo="Los mismos objetos, dos recolectores" tipo="instrumento">
+
+<Laboratorio id="lab07" escena="tres-colores/los-jovenes-mueren-pronto" />
+
+1. Haz la predicción y míralo hasta el final. ¿Cuántas celdas toca cada uno en cada recogida?
+2. ¿Qué cambiarías en el programa para que ganara el que lo copia todo?
+
+<Solucion>
+
+1. El que lo copia todo se lleva cada vez los cuatro objetos que viven siempre. El de las generaciones los tiene en la zona vieja y no los toca.
+2. Que los objetos nuevos no murieran. Si cada uno se quedara, los dos copiarían lo mismo y el de las generaciones los copiaría más veces, primero entre supervivientes y luego a lo viejo. Es el caso de la cola larga.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="los-otros-dos-bucles" titulo="Los otros dos bucles" tipo="codigo">
+
+1. Con Serial, ¿cuál de los otros dos, `conLong` o `conPaso`, deja que la recogida empiece enseguida? Escríbelo antes de ejecutar `Parar`.
+2. Con `-XX:CompileCommand=print` se puede ver si en el código hay sondeos. En `conLong` los hay. ¿Cómo encaja con lo que ha salido?
+
+<Solucion>
+
+1. Solo `conPaso`:
+
+<Salida ejemplo="recoleccion-generacional/parar" paso="serial-otros" />
+
+C2 no sabe cuánto vale `paso`. Podría ser cero y el bucle no acabar nunca, y a un bucle así no se le puede quitar la pregunta.
+
+2. Estos son los que tienen alguno:
+
+<Salida ejemplo="recoleccion-generacional/parar" paso="sondeos" />
+
+Cuando el contador es un `long`, C2 hace dos bucles, uno dentro del otro. El de dentro lo lleva en un `int` y se trata como `conInt`. El de fuera pregunta, y como al de dentro le caben de sobra los seiscientos millones de vueltas, no llega a hacerlo hasta el final. Hay quien aconseja poner el contador en `long` para que el bucle se pueda parar. En Java 21, con Serial, no sirve.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-cola-que-no-se-vacia" titulo="Un servicio con una cola" tipo="diseno">
+
+Un servicio guarda cada mensaje en una cola hasta que lo confirma el otro lado, que tarda un par de segundos. En ese tiempo entran doscientos mil mensajes. Las pausas son largas y seguidas, y alguien propone cambiar el umbral de edad.
+
+1. ¿Servirá de algo?
+2. Propón otra cosa que se pueda probar sin cambiar el programa, y di qué medirías.
+3. ¿Y si se puede cambiar el programa?
+
+<Solucion>
+
+1. De poco. Los mensajes no mueren jóvenes a ninguna edad. Con el umbral alto se copian más veces entre los supervivientes, y ahí no caben. Con el umbral bajo van antes a lo viejo y se llena antes.
+2. Dar más sitio a lo nuevo, tanto que entre dos recogidas dé tiempo a confirmar la mayor parte. Con `Cola` y doscientos mil:
+
+<Salida ejemplo="recoleccion-generacional/al-reves" paso="mas-sitio" />
+
+En cada recogida se copian más o menos los mismos 12 MB, los que hay en la cola en ese momento, y se recoge menos veces. Hay que medir lo que se copia en total y cuánto dura la pausa más larga, que no va a bajar.
+
+3. Que en el montón no haya doscientos mil objetos. Los mensajes pueden ir a un array grande de bytes, uno detrás de otro, y en la cola solo la posición en la que empieza cada uno. El array es un objeto, es viejo y no guarda referencias, así que el recolector no tiene nada que mirar dentro. A cambio hay que llevar la cuenta a mano de qué parte está libre, que es lo que hacía por ti el recolector.
+
+</Solucion>
+
+</Ejercicio>

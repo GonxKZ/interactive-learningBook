@@ -38,9 +38,10 @@ test.prop([formulas])(
     const trozos = trocear(formula) ?? [];
     expect(esFormula(trozos)).toBe(true);
     const leida = leerEntera(trozos);
-    const valor = enJavaScript(formula);
-    expect(calcular(leida, VALORES)).toEqual(valor);
-    expect(calcular(limpiar(leida), VALORES)).toEqual(valor);
+    // Sumar 0 quita el signo del cero: −0 y 0 valen lo mismo, y `toEqual` los distingue.
+    const valor = enJavaScript(formula) + 0;
+    expect(calcular(leida, VALORES) + 0).toEqual(valor);
+    expect(calcular(limpiar(leida), VALORES) + 0).toEqual(valor);
   },
 );
 

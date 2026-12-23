@@ -260,6 +260,10 @@
       margin-block-start: var(--cabeza);
     }
 
+    .juguete .tiempo-papel {
+      align-content: start;
+    }
+
     .juguete__renglon {
       block-size: var(--varilla);
     }

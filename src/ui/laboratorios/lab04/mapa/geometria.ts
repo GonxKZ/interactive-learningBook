@@ -85,21 +85,48 @@ export function loQueAsoma(caja: Caja, papel: Caja): Caja | null {
 
 const redondear = (numero: number): number => Math.round(numero * 10) / 10;
 
-/** El camino de un hilo. Si las dos cajas están una al lado de otra sale de costado y, si no, de arriba abajo. */
-export function caminoEntre(desde: Caja, hasta: Caja): string {
-  const deLado = desde.x + desde.ancho <= hasta.x || hasta.x + hasta.ancho <= desde.x;
-  if (deLado) {
-    const aLaDerecha = desde.x < hasta.x;
-    const [x1, x2] = aLaDerecha ? [desde.x + desde.ancho, hasta.x] : [desde.x, hasta.x + hasta.ancho];
-    const [y1, y2] = [desde.y + desde.alto / 2, hasta.y + hasta.alto / 2];
-    const medio = (x1 + x2) / 2;
-    return `M${redondear(x1)} ${redondear(y1)}C${redondear(medio)} ${redondear(y1)} ${redondear(medio)} ${redondear(y2)} ${redondear(x2)} ${redondear(y2)}`;
+/** Un extremo de un hilo: lo que se ve de la pieza y el papel en el que está. */
+export interface Extremo {
+  readonly caja: Caja;
+  readonly papel: Caja;
+}
+
+const derecha = ({ x, ancho }: Caja): number => x + ancho;
+const mitad = ({ y, alto }: Caja): number => redondear(y + alto / 2);
+/** La punta de la flecha, en `x`, `y`. */
+const punta = (x: number, y: number, haciaLaDerecha: boolean): string => {
+  const cola = redondear(haciaLaDerecha ? x - 4 : x + 4);
+  return `M${cola} ${redondear(y - 3)}L${redondear(x)} ${y}L${cola} ${redondear(y + 3)}`;
+};
+
+/** Lo que hay entre un carril y el siguiente, por el margen de los papeles. */
+const CARRIL = 3;
+
+/**
+ * El camino de un hilo. Entre dos papeles que están uno al lado del otro va de costado a costado, y si hay otro en
+ * medio pasa por detrás de él. Si no, baja o sube por el margen de la derecha, cada uno por su carril.
+ */
+export function caminoEntre(
+  desde: Extremo,
+  hasta: Extremo,
+  { tapa = null, carril = 0 }: { readonly tapa?: Caja | null; readonly carril?: number } = {},
+): string {
+  const [y1, y2] = [mitad(desde.caja), mitad(hasta.caja)];
+  const [x1, x2] = [redondear(derecha(desde.caja)), redondear(hasta.caja.x)];
+  if (derecha(desde.papel) <= hasta.papel.x) {
+    const llega = tapa === null ? x2 : redondear(tapa.x);
+    const medio = redondear((x1 + llega) / 2);
+    const detras = tapa === null ? '' : `M${redondear(derecha(tapa))} ${y2}H${x2}`;
+    return `M${x1} ${y1}C${medio} ${y1} ${medio} ${y2} ${llega} ${y2}${detras}${punta(x2, y2, true)}`;
   }
-  // Uno encima de otro: por el margen de la derecha, para no tachar lo que hay en medio.
-  const x = Math.max(desde.x + desde.ancho, hasta.x + hasta.ancho);
-  const [y1, y2] = [desde.y + desde.alto / 2, hasta.y + hasta.alto / 2];
-  const fuera = redondear(x + 10);
-  return `M${redondear(desde.x + desde.ancho)} ${redondear(y1)}C${fuera} ${redondear(y1)} ${fuera} ${redondear(y2)} ${redondear(hasta.x + hasta.ancho)} ${redondear(y2)}`;
+  const final = redondear(derecha(hasta.caja));
+  const fuera = redondear(Math.max(derecha(desde.papel), derecha(hasta.papel)) + CARRIL * (1 + carril));
+  const vuelta = Math.min(CARRIL, Math.abs(y2 - y1) / 2);
+  const [dobla, sale] = [redondear(fuera - vuelta), y2 > y1 ? vuelta : -vuelta];
+  return (
+    `M${x1} ${y1}H${dobla}Q${fuera} ${y1} ${fuera} ${redondear(y1 + sale)}` +
+    `V${redondear(y2 - sale)}Q${fuera} ${y2} ${dobla} ${y2}H${final}${punta(final, y2, false)}`
+  );
 }
 
 /** Lo que hace cada tirón a una palabra de la declaración. */

@@ -114,17 +114,33 @@ describe('los hilos', () => {
     });
   });
 
-  it('entre dos papeles que están al lado sale de un costado y entra por el otro', () => {
-    const una = { x: 0, y: 0, ancho: 20, alto: 10 };
-    const otra = { x: 60, y: 40, ancho: 20, alto: 10 };
-    expect(caminoEntre(una, otra)).toBe('M20 5C40 5 40 45 60 45');
-    expect(caminoEntre(otra, una)).toBe('M60 45C40 45 40 5 20 5');
+  const en = (x: number, y: number, papel: number) => ({
+    caja: { x, y, ancho: 20, alto: 10 },
+    papel: { x: papel, y: 0, ancho: 40, alto: 100 },
   });
 
-  it('entre dos papeles que están uno encima de otro va por la derecha', () => {
-    expect(caminoEntre({ x: 0, y: 0, ancho: 20, alto: 10 }, { x: 5, y: 40, ancho: 40, alto: 10 })).toBe(
-      'M20 5C55 5 55 45 45 45',
+  it('entre dos papeles que están al lado va de costado a costado', () => {
+    expect(caminoEntre(en(10, 0, 0), en(64, 40, 60))).toBe('M30 5C47 5 47 45 64 45M60 42L64 45L60 48');
+  });
+
+  it('si hay otro papel en medio, pasa por detrás de él', () => {
+    const tapa = { x: 50, y: 0, ancho: 40, alto: 100 };
+    expect(caminoEntre(en(10, 0, 0), en(104, 40, 100), { tapa })).toBe(
+      'M30 5C40 5 40 45 50 45M90 45H104M100 42L104 45L100 48',
     );
+  });
+
+  it('dentro de un papel, o entre dos que están uno encima de otro, va por el margen y por su carril', () => {
+    expect(caminoEntre(en(0, 0, 0), en(5, 40, 0))).toBe(
+      'M20 5H40Q43 5 43 8V42Q43 45 40 45H25M29 42L25 45L29 48',
+    );
+    expect(caminoEntre(en(5, 40, 0), en(0, 0, 0), { carril: 2 })).toBe(
+      'M25 45H46Q49 45 49 42V8Q49 5 46 5H20M24 2L20 5L24 8',
+    );
+  });
+
+  it('nunca pinta un número que no lo sea, ni con las dos piezas a la misma altura', () => {
+    expect(caminoEntre(en(0, 0, 0), en(5, 0, 0))).toBe('M20 5H43Q43 5 43 5V5Q43 5 43 5H25M29 2L25 5L29 8');
   });
 });
 

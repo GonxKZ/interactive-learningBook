@@ -2,7 +2,7 @@
  * Tres papeles, y lo mismo en los tres: el archivo de C, el ejecutable partido en secciones y el proceso, con las
  * direcciones altas arriba. De cada declaración sale un hilo hasta el sitio que le ha tocado.
  */
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import {
   FUERA,
@@ -14,7 +14,7 @@ import {
 import type { Objeto } from '#dominio/laboratorios/lab04/mapa/codigo.ts';
 import { SECCIONES, SEGMENTOS, SIN_BYTES } from '#dominio/laboratorios/lab04/mapa/colocar.ts';
 import { mesaDeMapa } from '#dominio/laboratorios/lab04/mapa/mesa.ts';
-import type { MarcoVivo } from '#dominio/laboratorios/lab04/mapa/motor.ts';
+import type { EstadoDeMapa, MarcoVivo } from '#dominio/laboratorios/lab04/mapa/motor.ts';
 import { NOMBRE_DE_SECCION, enBytes } from '#dominio/laboratorios/lab04/mapa/narrar.ts';
 import {
   examinarPieza,
@@ -37,7 +37,7 @@ import {
   objetosEn,
   tironesDe,
 } from './geometria.ts';
-import type { Caja } from './geometria.ts';
+import type { Caja, Extremo } from './geometria.ts';
 import { viajesDe } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDeMapa>;
@@ -121,15 +121,17 @@ function Archivo({ actual, ...props }: Props & { readonly actual: string | null 
               ) : (
                 <>
                   {`${cabeceraDe(archivo, nombre).split('(')[0] ?? ''}(`}
-                  {parametros.map((objeto) => (
-                    <span
-                      key={objeto.nombre}
-                      className="caida__parametro"
-                      data-reciente={recientes.includes(objeto.nombre) ? '' : undefined}
-                      {...pieza(idDeCodigo(objeto.nombre))}
-                    >
-                      {escribirObjeto(objeto)}
-                    </span>
+                  {parametros.map((objeto, lugar) => (
+                    <Fragment key={objeto.nombre}>
+                      <span
+                        className="caida__parametro"
+                        data-reciente={recientes.includes(objeto.nombre) ? '' : undefined}
+                        {...pieza(idDeCodigo(objeto.nombre))}
+                      >
+                        {escribirObjeto(objeto)}
+                      </span>
+                      {lugar < parametros.length - 1 && ', '}
+                    </Fragment>
                   ))}
                   {') {'}
                 </>
@@ -162,9 +164,13 @@ function Ejecutable({ estado, sucesos, pieza }: Props) {
     >
       <p className="caida__rotulo">el ejecutable</p>
       <p className="caida__ocupa">
-        <span>{`${enBytes(disco)} en el disco`}</span>
+        <span>
+          en disco <b>{enBytes(disco)}</b>
+        </span>
         <i style={barraDe(disco)} data-nada={disco === 0 ? '' : undefined} />
-        <span>{`${enBytes(memoria)} en la memoria`}</span>
+        <span>
+          en memoria <b>{enBytes(memoria)}</b>
+        </span>
         <i style={barraDe(memoria)} data-nada={memoria === 0 ? '' : undefined} />
       </p>
       {SECCIONES.map((seccion) => (
@@ -362,15 +368,38 @@ function Hilos({ estado, sucesos, relacion, elegida }: Props & { readonly elegid
       const { x, y, width: ancho, height: alto } = elemento.getBoundingClientRect();
       return { x: x - origen.x, y: y - origen.y, ancho, alto };
     };
+    /** Dónde empieza o acaba un hilo: en el código, el renglón entero; en el ejecutable, su sección. */
+    const extremo = (id: string, llega: boolean): Extremo | null => {
+      const pieza = lamina.querySelector(`[data-pieza="${CSS.escape(id)}"]`);
+      const papel = pieza?.closest('.caida__papel');
+      if (!pieza || !papel) return null;
+      const entero = pieza.closest(llega ? '.caida__seccion' : '.caida__linea, .caida__firma') ?? pieza;
+      const [suya, toda, marco] = [cajaDe(pieza), cajaDe(entero), cajaDe(papel)];
+      // Debajo del rótulo, que se queda arriba, no se ve nada.
+      const rotulo = papel.querySelector('.caida__rotulo')?.clientHeight ?? 0;
+      const aLaVista = { ...marco, y: marco.y + rotulo, alto: marco.alto - rotulo };
+      const [caja, ancha] = [
+        loQueAsoma(suya, aLaVista),
+        loQueAsoma({ ...suya, x: toda.x, ancho: toda.ancho }, marco),
+      ];
+      return caja === null || ancha === null
+        ? null
+        : { caja: { ...caja, x: ancha.x, ancho: ancha.ancho }, papel: marco };
+    };
     const tender = (): void => {
-      const seVe = (id: string): Caja | null => {
-        const elemento = lamina.querySelector(`[data-pieza="${CSS.escape(id)}"]`);
-        const papel = elemento?.closest('.caida__papel');
-        return elemento && papel ? loQueAsoma(cajaDe(elemento), cajaDe(papel)) : null;
-      };
-      for (const trazo of suyo.querySelectorAll<SVGPathElement>('[data-relacion]')) {
-        const [desde, hasta] = [seVe(trazo.dataset['desde'] ?? ''), seVe(trazo.dataset['hacia'] ?? '')];
-        trazo.setAttribute('d', desde === null || hasta === null ? '' : caminoEntre(desde, hasta));
+      const enMedio = lamina.querySelector('.caida__papel[data-cual="ejecutable"]');
+      for (const [carril, trazo] of [...suyo.querySelectorAll('[data-relacion]')].entries()) {
+        const [id = '', otro = ''] = [trazo.getAttribute('data-desde'), trazo.getAttribute('data-hacia')].map(
+          (uno) => uno ?? '',
+        );
+        const [desde, hasta] = [extremo(id, false), extremo(otro, true)];
+        const pasaPorDetras = id.startsWith('codigo/') && otro.startsWith('marco/') && enMedio !== null;
+        trazo.setAttribute(
+          'd',
+          desde === null || hasta === null
+            ? ''
+            : caminoEntre(desde, hasta, { tapa: pasaPorDetras ? cajaDe(enMedio) : null, carril: carril % 3 }),
+        );
       }
     };
     /** Lo que acaba de cambiar tiene que verse en su papel. */
@@ -452,6 +481,12 @@ function Mandos({
   );
 }
 
+/** Qué dos papeles se están usando: en un teléfono, el otro se queda plegado. */
+const faseDe = ({ proyectados, marcos, hilos }: EstadoDeMapa): 'coloca' | 'proyecta' | 'ejecuta' => {
+  if (marcos.length > 0 || hilos.length > 0) return 'ejecuta';
+  return proyectados.length > 0 ? 'proyecta' : 'coloca';
+};
+
 function Vista(props: Props) {
   const { estado, escena, medio, pieza } = props;
   const { objetos } = estado.archivo;
@@ -466,12 +501,11 @@ function Vista(props: Props) {
   const actual = conMandos
     ? (elegida ?? objetos.find(({ nombre }) => nombre === mirado) ?? objetos[0])
     : undefined;
-  const enMarcha = estado.proyectados.length > 0 || estado.marcos.length > 0;
   return (
     <div
       className="caida"
       data-en-papel={medio === 'papel' ? '' : undefined}
-      data-en-marcha={enMarcha ? '' : undefined}
+      data-fase={faseDe(estado)}
       data-con-mandos={conMandos ? '' : undefined}
     >
       <Archivo {...props} actual={actual?.nombre ?? null} />

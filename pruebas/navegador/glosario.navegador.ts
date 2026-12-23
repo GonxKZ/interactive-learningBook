@@ -136,8 +136,17 @@ async function coloresDe(pagina: Page, tira: { x: number; y: number; alto: numbe
     if (lienzo === null) throw new Error('Sin lienzo');
     lienzo.drawImage(imagen, 0, 0);
     const { data } = lienzo.getImageData(0, 0, 1, imagen.height);
-    const puntos = Array.from({ length: imagen.height }, (_, y) => data.slice(4 * y, 4 * y + 3).join(' '));
-    return puntos.filter((punto, y) => punto !== puntos[y - 1]);
+    const puntos = Array.from({ length: imagen.height }, (_, y) => [...data.slice(4 * y, 4 * y + 3)]);
+    const colores: string[] = [];
+    let anterior: readonly number[] = [];
+    for (const punto of puntos) {
+      // La sombra del lomo cambia el tono de uno en uno: eso no es otro color.
+      if (punto.some((canal, i) => Math.abs(canal - (anterior[i] ?? -9)) > 2)) {
+        colores.push(punto.join(' '));
+        anterior = punto;
+      }
+    }
+    return colores;
   }, foto.toString('base64'));
 }
 

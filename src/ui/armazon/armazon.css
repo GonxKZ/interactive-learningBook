@@ -39,7 +39,7 @@
     white-space: nowrap;
   }
   /* Un papel suelto sobre la página, para lo que el lector tiene que saber. Se quita con su botón. */
-  .papelito {
+  .no-se-guarda {
     position: fixed;
     inset-block-end: 1.25rem;
     inset-inline: 1rem;
@@ -55,11 +55,11 @@
     font: 1rem/1.5 var(--letra-prosa);
   }
 
-  .papelito p {
+  .no-se-guarda p {
     margin: 0;
   }
 
-  .papelito button {
+  .no-se-guarda button {
     display: block;
     min-block-size: 2.75rem;
     margin-inline: auto -0.5rem;
@@ -72,7 +72,7 @@
   }
 
   @media print {
-    .papelito {
+    .no-se-guarda {
       display: none;
     }
   }

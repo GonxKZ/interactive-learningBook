@@ -1,0 +1,33 @@
+{
+  "id": "abi-y-ffi/relleno",
+  "huella": "a9034b550006b97eea475739d06b7c77616101bfc2472bae3748e6ad9bdb0a6a",
+  "huellas": {
+    "manifiesto": "e8861f950f1d3a1f270354a99e4e65f9fdaba681bd4aab04435e8e1623893ea7",
+    "archivos": [
+      {
+        "nombre": "enemigo.c",
+        "huella": "9e3e3d2636b19c80cc8f1244e9c88b050c5d8e33dc4f85f628d3101a2e9d0ba9"
+      },
+      {
+        "nombre": "Enemigo.java",
+        "huella": "45166c3b77255d5aef75b0ed0fb4bff6bed9812b96b8b20baa1542a8d595b85a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:46:45.514Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "los-dos",
+      "orden": "gcc -std=c23 -Wall enemigo.c -o enemigo && ./enemigo\n/usr/lib/jvm/java-25-openjdk-amd64/bin/java Enemigo.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "peso en el 8, vidas en el 16, mide 24\npeso en el 8, vidas en el 16, mide 24\n",
+      "errores": ""
+    }
+  ]
+}

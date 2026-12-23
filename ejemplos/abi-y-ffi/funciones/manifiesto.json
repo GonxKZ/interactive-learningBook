@@ -1,0 +1,34 @@
+{
+  "id": "abi-y-ffi/funciones",
+  "titulo": "Una función de más y una de menos",
+  "archivos": [
+    "motor.h",
+    "motor.c",
+    "programa.c"
+  ],
+  "pasos": [
+    {
+      "id": "anadida",
+      "titulo": "Con una función de más",
+      "orden": "gcc -std=c23 -O2 -DVERSION=1 -fpic -shared motor.c -o libmotor.so\ngcc -std=c23 -O2 -DVERSION=1 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\n./programa\ngcc -std=c23 -O2 -DVERSION=2 -fpic -shared motor.c -o libmotor.so\n./programa\ngcc -std=c23 -O2 -DVERSION=2 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\n./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "19.60"
+        }
+      }
+    },
+    {
+      "id": "quitada",
+      "titulo": "Sin la que usaba el programa",
+      "orden": "gcc -std=c23 -O2 -DVERSION=3 -fpic -shared motor.c -o libmotor.so\n./programa 2>&1\ngcc -std=c23 -O2 -DVERSION=3 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa 2>&1 | grep error",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "undefined symbol: caida"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

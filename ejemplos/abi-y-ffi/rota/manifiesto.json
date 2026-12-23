@@ -1,0 +1,112 @@
+{
+  "id": "abi-y-ffi/rota",
+  "titulo": "Un campo nuevo delante de los demás",
+  "archivos": [
+    "motor-1.h",
+    "motor-2.h",
+    "motor-3.h",
+    "motor.c",
+    "con-viento.c",
+    "programa.c"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "La primera versión, y el programa",
+      "orden": "cp motor-1.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\n./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "19.60"
+        }
+      }
+    },
+    {
+      "id": "rota",
+      "titulo": "Solo se compila la biblioteca",
+      "orden": "cp motor-2.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor.c -o libmotor.so\n./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1.80"
+        }
+      }
+    },
+    {
+      "id": "nadie-avisa",
+      "titulo": "Lo que comprueba el cargador",
+      "orden": "readelf -d programa | grep NEEDED | cut -c20-\nnm -D libmotor.so | grep caida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T caida"
+        }
+      }
+    },
+    {
+      "id": "mudado",
+      "titulo": "Dónde está cada campo",
+      "orden": "for v in 1 2; do cp motor-$v.h motor.h; gcc -std=c23 -g -c motor.c; pahole -C ajustes motor.o | grep -E \"/. +[0-9]\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gravedad"
+        }
+      }
+    },
+    {
+      "id": "recompilado",
+      "titulo": "El programa, compilado otra vez",
+      "orden": "cp motor-2.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\n./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "19.60"
+        }
+      }
+    },
+    {
+      "id": "al-final",
+      "titulo": "El campo nuevo, al final",
+      "orden": "cp motor-1.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -g -fsanitize=address -fpic -shared motor.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 -g -fsanitize=address programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\ncp motor-3.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -g -fsanitize=address -fpic -shared con-viento.c -o libmotor.so\n./programa 2>&1 | grep -oE \"AddressSanitizer: stack[a-z-]*|READ of size 4|'tierra' \\(line.*\" | head -3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "stack-buffer-overflow"
+        }
+      }
+    },
+    {
+      "id": "viento-recompilado",
+      "titulo": "El programa, compilado con el campo del final",
+      "orden": "cp motor-3.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared con-viento.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\n./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "19.60"
+        }
+      }
+    },
+    {
+      "id": "soname",
+      "titulo": "Dos nombres para dos bibliotecas",
+      "orden": "for v in 1 2; do\n  cp motor-$v.h motor.h\n  gcc -std=c23 -Wall -Wextra -O2 -fpic -shared -Wl,-soname,libmotor.so.$v motor.c -o libmotor.so.$v\n  gcc -std=c23 -Wall -Wextra -O2 programa.c libmotor.so.$v -Wl,-rpath,'$ORIGIN' -o programa-$v\ndone\nfor v in 1 2; do ldd programa-$v | grep -o 'libmotor[^ ]*' | head -1; ./programa-$v; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "libmotor.so.2"
+        }
+      }
+    },
+    {
+      "id": "renombrado",
+      "titulo": "Un campo con otro nombre",
+      "orden": "sed s/gravedad/tiron/ motor-1.h > motor.h\nsed s/gravedad/tiron/ motor.c > renombrado.c\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared -Wl,-soname,libmotor.so.1 renombrado.c -o libmotor.so.1\n./programa-1\ngcc -std=c23 -c programa.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no member named"
+      }
+    }
+  ],
+  "determinista": true
+}

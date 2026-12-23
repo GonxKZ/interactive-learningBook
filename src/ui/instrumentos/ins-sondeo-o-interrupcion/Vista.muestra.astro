@@ -1,0 +1,12 @@
+---
+/** Las cuatro escenas de la tarjeta de red, cada una como sale en el capítulo. */
+import { mesaDeAvisos } from '#dominio/instrumentos/ins-sondeo-o-interrupcion/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-avisos">
+  <h2 id="muestra-avisos">Preguntar o esperar a que avisen</h2>
+  {mesaDeAvisos.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeAvisos.ficha.id} escena={id} />
+  ))}
+</section>

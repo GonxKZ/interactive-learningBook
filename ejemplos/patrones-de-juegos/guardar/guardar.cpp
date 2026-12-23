@@ -43,14 +43,14 @@ void espera(int cada) {
             sucio.set(std::size_t(std::clamp(grua, 0, LADO * LADO - 1)));
         }
         if (f % cada == 0) {
-            const long ahora = long(sucio.count()) * CASILLA;
+            const long ahora = long(sucio.count()) * (SOBRE + CASILLA);
             total += ahora;
             mayor = std::max(mayor, ahora);
             sucio.reset();
         }
         perdidos = std::max(perdidos, long(sucio.count()));
     }
-    std::println("{:>6}{:>14}{:>16}{:>18}", cada, total, mayor, perdidos);
+    std::println("{:>6}{:>16}{:>14}{:>18}", cada, total, mayor, perdidos);
 }
 // endregion
 
@@ -69,7 +69,7 @@ int main() {
                      a.envios, a.bytes, b.envios, b.bytes, a.banderas);
     }
     std::println("");
-    std::println("{:>6}{:>14}{:>16}{:>18}", "espera", "bytes en total",
+    std::println("{:>6}{:>16}{:>14}{:>18}", "espera", "bytes en total",
                  "de una vez", "se pueden perder");
     for (const int cada : {1, 10, 60, 600, 3600}) espera(cada);
 }

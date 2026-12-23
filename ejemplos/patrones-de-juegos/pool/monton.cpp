@@ -16,6 +16,7 @@ struct Chispa {
 std::array<std::array<Chispa*, 600>, 700> mueren;
 std::array<std::size_t, 700> cuantas;
 std::array<void*, 600> se_quedan;
+long encendidas = 0, a_la_vez = 0;
 
 // Aparte, para que el compilador no quite las peticiones que no se usan.
 [[gnu::noipa]] void* pide(std::size_t bytes) { return std::malloc(bytes); }
@@ -29,12 +30,14 @@ void batalla(bool chispas_en_el_monton, int fotogramas_por_cosa) {
     for (std::size_t f = 0; f < 600; ++f) {
         for (int i = 0; i < 300; ++i) {
             const std::size_t cuando = f + 30 + azar() % 61;
-            if (chispas_en_el_monton)
-                mueren[cuando][cuantas[cuando]++] = new Chispa{};
+            Chispa* una = chispas_en_el_monton ? new Chispa{} : nullptr;
+            mueren[cuando][cuantas[cuando]++] = una;
+            a_la_vez = std::max(a_la_vez, ++encendidas);
         }
         if (int(f) % fotogramas_por_cosa == 0)
             se_quedan[f] = pide(100 + azar() % 400);
         for (std::size_t i = 0; i < cuantas[f]; ++i) delete mueren[f][i];
+        encendidas -= long(cuantas[f]);
     }
     for (std::size_t f = 600; f < mueren.size(); ++f)
         for (std::size_t i = 0; i < cuantas[f]; ++i) delete mueren[f][i];
@@ -65,7 +68,16 @@ int main(int, char** argv) {
     batalla(en_el_monton, cada);
     malloc_trim(0);
     const auto m = mallinfo2();
-    std::println("{:>6}{:>15}{:>10}{:>10}{:>9}{:>10}", argv[1], cada,
-                 m.arena / 1024, m.fordblks / 1024, m.ordblks,
-                 lo_mas_grande() / 1024);
+    std::print("{:>5}{:>9}", cada, argv[1]);
+    if (en_el_monton) {
+        std::println("{:>10}{:>8}{:>9}{:>9}{:>10}", m.arena / 1024, 0,
+                     m.fordblks / 1024, m.ordblks, lo_mas_grande() / 1024);
+        return 0;
+    }
+    // Con la misma memoria que el otro, lo que sobra está entero detrás.
+    const std::size_t pool = std::size_t(a_la_vez) * sizeof(Chispa);
+    const std::size_t sobra =
+        std::size_t(std::atoi(argv[3])) * 1024 - m.arena - pool;
+    std::println("{:>10}{:>8}{:>9}{:>9}{:>10}", m.arena / 1024, pool / 1024,
+                 sobra / 1024, 1, sobra / 1024);
 }

@@ -1,16 +1,16 @@
 {
   "id": "patrones-de-juegos/pool",
-  "huella": "327c05de2475e4a6aa061e50a08a59121f57287a4a5d6c3ff7d87ad0fd1952a2",
+  "huella": "0cdd09e40534a1a63854aab1be93f1eb7c5fde3f36ee227d1c880c5542d5e8e7",
   "huellas": {
     "manifiesto": "633d2a06bf46f3da361634a6bf4828136c13412be95262cd3aff45b0e2487549",
     "archivos": [
       {
         "nombre": "monton.cpp",
-        "huella": "7bcd630daf02baceb6632897ff3a8ca2802b2709baf42b555889f6eae82a3cd9"
+        "huella": "b6cda2c5f13bb063e51705db361cb8beb2c7933b397ad5257d5ae6c89ad78613"
       },
       {
         "nombre": "monton.sh",
-        "huella": "2f9f0a1ab2aefc5f0dacd517cfe00e7919bb439cb0c3bd1c08b8f6e57e5075c8"
+        "huella": "5321074d0221d357647bd6396f248194cfc4ecd6e01971b47061d6d8b6d2fe4e"
       },
       {
         "nombre": "llena.cpp",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:41:33.848Z",
+  "ejecutado": "2026-12-23T11:11:15.450Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -31,7 +31,7 @@
       "orden": "bash monton.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "chispas  algo se queda     mide     libre   trozos  el mayor\n   new              1      1128       868      255        14\n   new              4       988       866      102        48\n   new             20       952       867       50        70\n  pool              1       256         0        1         0\n  pool              4       120         0        1         0\n  pool             20        84         2        1         2\n",
+      "salida": " cada  chispas    montón    pool    libre   trozos  el mayor\n    1      new      1128       0      868      255        14\n    1     pool       256     649      222        1       222\n    4      new       988       0      866      102        48\n    4     pool       120     649      218        1       218\n   20      new       952       0      867       50        70\n   20     pool        84     649      218        1       218\n",
       "errores": ""
     },
     {

@@ -1,10 +1,54 @@
 {
   "id": "patrones-de-juegos/muertas",
   "titulo": "Una lista dentro de las chispas apagadas",
-  "archivos": ["reserva.hpp", "mirar.cpp", "coste.cpp", "coste.sh"],
+  "archivos": [
+    "reserva.hpp",
+    "mirar.cpp",
+    "tercera.cpp",
+    "coste.cpp",
+    "coste.sh"
+  ],
   "pasos": [
-    {"id": "mirar", "titulo": "Tamaños, orden y una apagada dos veces", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror mirar.cpp -o mirar && ./mirar", "espera": {"clase": "exito", "salida": {"contiene": "son la misma: true"}}, "limites": {"segundos": 300}},
-    {"id": "coste", "titulo": "Encender una y apagar otra", "orden": "bash coste.sh", "espera": {"clase": "exito", "salida": {"contiene": "reserva"}}, "limites": {"segundos": 900}}
+    {
+      "id": "mirar",
+      "titulo": "Tamaños, orden y una apagada dos veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror mirar.cpp -o mirar && ./mirar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "son la misma: true"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "tercera",
+      "titulo": "Encender otra después de apagar dos veces la misma",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -D_GLIBCXX_ASSERTIONS tercera.cpp -o tercera && ./tercera",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "coste",
+      "titulo": "Encender una y apagar otra",
+      "orden": "bash coste.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "reserva"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    }
   ],
   "determinista": true
 }

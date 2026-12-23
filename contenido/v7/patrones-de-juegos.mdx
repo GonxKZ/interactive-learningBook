@@ -10,7 +10,7 @@ Los tres tienen la misma causa. `sonido::pon`, `grafico::chispas` y `mundo::empu
 
 <Desarrolla tema="lenguaje-de-patrones" />
 
-La idea de juntar soluciones y darles nombre es de un arquitecto de los que hacen casas. Christopher Alexander escribió con Sara Ishikawa y Murray Silverstein un libro, *A Pattern Language*, en el que cada capítulo cuenta un problema que se repite y una forma de resolverlo que no está cerrada del todo. Esperaban que otros hicieran lo mismo en su oficio. Los cuatro autores de *Design Patterns* lo hicieron con los programas, y de ahí salen los de <C id="patrones-clasicos-de-comportamiento" />.
+La idea de juntar soluciones y darles nombre es de un arquitecto de los que hacen casas. Christopher Alexander escribió con Sara Ishikawa y Murray Silverstein un libro, *A Pattern Language*, en el que cada capítulo cuenta un problema que se repite y una forma de resolverlo que no está cerrada del todo. Esperaban que otros hicieran lo mismo en su oficio <F id="15_lib_2014_nystrom_gpp_introduction" en="«How it Relates to Design Patterns»" />. Los cuatro autores de *Design Patterns* lo hicieron con los programas, y de ahí salen los de <C id="patrones-clasicos-de-comportamiento" />.
 
 Robert Nystrom, que se dedicaba a hacer juegos, tomó seis de aquellos y contó cómo se usan en los suyos. Luego añadió trece que no estaban <F id="15_lib_2014_nystrom_gpp_introduction" en="«How it Relates to Design Patterns» y «How to Read the Book»" />. Algunos se cuentan en otros capítulos, como el bucle del juego o el doble búfer. Los que vienen ahora son los que hacen falta en el puerto.
 
@@ -98,7 +98,7 @@ Por eso se deja siempre un sitio sin usar, y en el array de 16 caben 15. La otra
 
 <Codigo ejemplo="patrones-de-juegos/anillo" archivo="anillo.cpp" region="contando" />
 
-Las dos aguantan un millón de operaciones al azar, y las cuentas necesitan que el número de sitios sea una potencia de dos. La última línea de la salida enseña qué pasa si no. Con cuentas de un byte, al pasar de 255 a 0 se salta del sitio 5 al sitio 0 en un anillo de 10. Con 32 bits pasa lo mismo cada cuatro mil millones de peticiones, y ese fallo no lo encuentra nadie probando.
+Las dos aguantan un millón de operaciones al azar, y las cuentas necesitan que el número de sitios sea una potencia de dos. La última línea de la salida enseña qué pasa si no. Con cuentas de un byte, al pasar de 255 a 0 se salta del sitio 5 al sitio 0 en un anillo de 10. Con 32 bits pasa lo mismo cada cuatro mil millones de peticiones. Probando no se llega nunca, salvo que las cuentas empiecen a propósito cerca del final.
 
 <Lamina id="lam-anillo-de-eventos" recorrido="una-vuelta" />
 
@@ -202,7 +202,7 @@ Lo segundo que cuesta es que todo llega junto. El puerto se guarda en el disco, 
 
 <Salida ejemplo="patrones-de-juegos/guardar" paso="guardar" />
 
-Son un minuto de partida, 3600 fotogramas. En el segundo cuadro, cuanto más se espera menos se manda, porque una casilla que cambia diez veces se manda una, y a cambio crecen lo que hay que mandar de golpe, de 64 bytes a 80 KB, y lo que se pierde si se va la luz. Los editores de texto que guardan cada pocos minutos están eligiendo una de estas filas <F id="15_lib_2014_nystrom_gpp_dirty_flag" en="«There is a cost to deferring for too long»" />.
+Son un minuto de partida, 3600 fotogramas. En el segundo cuadro, cuanto más se espera menos se manda, porque una casilla que cambia diez veces se manda una, y a cambio crecen lo que hay que mandar de golpe, de 192 bytes a 240 KB, y lo que se pierde si se va la luz. Los editores de texto que guardan cada pocos minutos están eligiendo una de estas filas <F id="15_lib_2014_nystrom_gpp_dirty_flag" en="«There is a cost to deferring for too long»" />.
 
 El primer cuadro es sobre cuánto vigila cada bandera. Con una por casilla no se manda nada de más, y cada envío lleva 32 bytes que dicen cuál es, el doble que la casilla. Con una sola para todo el puerto, cambiar un ladrillo manda un megabyte. Si lo que cambia está junto, ganan los cuadros de 4 por 4, y si está repartido, ninguna cosa mejora a la bandera por casilla. Hay que saber cómo cambian los datos para elegir.
 
@@ -220,17 +220,17 @@ Al acabar no queda ni una chispa. Se mira el montón, y se busca lo más grande 
 
 <Salida ejemplo="patrones-de-juegos/pool" paso="monton" />
 
-`algo se queda` es cada cuántos fotogramas nace una de esas cosas. En la primera fila hay 868 KB libres, repartidos en 255 trozos, y el mayor es de 14. Un mapa de 15 KB no cabe en 868. En un ordenador el montón crece y ya está. En una consola la memoria es la que hay, y quien pide y no recibe se cae. Por eso, cuenta Nystrom, a los juegos los tienen días enteros en marcha antes de aceptarlos <F id="15_lib_2014_nystrom_gpp_object_pool" en="«The curse of fragmentation»" />.
+`cada` dice cada cuántos fotogramas nace una de esas cosas que se quedan. En la primera fila hay 868 KB libres, repartidos en 255 trozos, y el mayor es de 14. Un mapa de 15 KB no cabe en 868. En un ordenador el montón crece y ya está. En una consola la memoria es la que hay, y quien pide y no recibe se cae. Por eso, cuenta Nystrom, a los juegos los tienen días enteros en marcha antes de aceptarlos <F id="15_lib_2014_nystrom_gpp_object_pool" en="«The curse of fragmentation»" />.
 
-En las tres últimas filas, las chispas no se le piden al montón. Viven aparte, en un array que se reserva al empezar y no se devuelve hasta el final. Es el mismo <T id="pool">pool</T> de <C id="arenas-pools-y-slabs" />, usado para una sola clase de objeto. Entre las cosas que se quedan ya no se abre ningún hueco. Todas las casillas miden igual, así que si las chispas y las astillas comparten pool, cada una ocupa lo que la mayor.
+En las filas que ponen `pool`, las chispas no se le piden al montón. Viven aparte, en un array que se reserva al empezar y no se devuelve hasta el final. Es el mismo <T id="pool">pool</T> de <C id="arenas-pools-y-slabs" />, usado para una sola clase de objeto. Gasta memoria aunque no haya ninguna encendida, 649 KB, los de las más de 18 000 que llega a haber a la vez. De los 1128 KB que ha necesitado el montón solo sobran 222, casi cuatro veces menos que antes, pero están juntos y el mapa cabe.
 
-Hay que decidir de antemano cuántas caben. Nacen 300 por fotograma y duran 60 de media, así que hay unas 18 000 a la vez, por la <T id="ley-de-little">ley de Little</T>. Con ese número justo, una explosión más grande que las otras no cabe, y hay que pensar qué se hace:
+Todas las casillas miden igual, así que si las chispas y las astillas comparten pool, cada una ocupa lo que la mayor. Y hay que decidir de antemano cuántas caben. Nacen 300 por fotograma y duran 60 de media, así que habrá unas 18 000 a la vez, por la <T id="ley-de-little">ley de Little</T>. Con ese número justo, una explosión más grande que las otras no cabe, y hay que pensar qué se hace:
 
 <Codigo ejemplo="patrones-de-juegos/pool" archivo="llena.cpp" region="llena" />
 
 <Salida ejemplo="patrones-de-juegos/pool" paso="llena" />
 
-Con chispas, no crear las que sobran es lo mejor. La pantalla está ya llena de luces y nadie cuenta las que faltan. Quitar las más viejas también vale, porque a las doscientas que se cortan les quedaban seis fotogramas. Con un sonido, en cambio, el jugador nota que su golpe no ha sonado, y se corta el que menos se oiga. Con el jefe del final del nivel no vale ninguna de las dos, y hay que reservar su sitio <F id="15_lib_2014_nystrom_gpp_object_pool" en="«Only a fixed number of objects can be active at any one time»" />.
+Con chispas, no crear las que sobran es lo mejor. La pantalla está ya llena de luces y nadie cuenta las que faltan. Quitar las más viejas también vale, porque a las doscientas que se cortan les quedaban seis fotogramas de media. Con un sonido, en cambio, el jugador nota que su golpe no ha sonado, y se corta el que menos se oiga. Con el jefe del final del nivel no vale ninguna de las dos, y hay que reservar su sitio <F id="15_lib_2014_nystrom_gpp_object_pool" en="«Only a fixed number of objects can be active at any one time»" />.
 
 La primera línea de la salida es otro fallo, y muy fácil de cometer:
 
@@ -246,7 +246,7 @@ Para encender una chispa hay que encontrar una apagada. Mirarlas de una en una s
 
 <Codigo ejemplo="patrones-de-juegos/muertas" archivo="reserva.hpp" region="buscando" />
 
-Con nueve mil encendidas de diez mil, cada chispa nueva mira 9001. Y se encienden de trescientas en trescientas, justo cuando hay más.
+Con nueve mil encendidas de diez mil, y todas delante, cada chispa nueva mira 9001. En una batalla las apagadas están repartidas y mira 4500 de media, y se encienden cientos justo cuando hay más.
 
 Se podría llevar aparte la lista de las que están libres, con un número por cada una. No hace falta, porque de una chispa apagada ya no importan ni la posición ni la velocidad, y en ese sitio cabe de sobra el número de la siguiente apagada:
 
@@ -288,7 +288,11 @@ Se queda en menos de la tercera parte, y nada se fragmenta. Se pierde lo que el 
 
 <Codigo ejemplo="patrones-de-juegos/muertas" archivo="mirar.cpp" region="dos-veces" />
 
-Desde ese momento, todas las que se enciendan son la misma. La roja y la azul están las dos en la posición de la azul, y no hay ningún aviso. Basta con que `apaga` compruebe que `queda` no es ya cero, y conviene que lo haga siempre.
+La roja y la azul son la misma chispa, y está en la posición de la azul. Lo que viene después es peor. Al encender la roja se escribió su posición encima de `siguiente`, así que al encender la azul se ha leído un `float`, un 1,0, como si fuera el número de una casilla. Visto como entero es el 1 065 353 216, y ahí irá a buscar sitio la tercera:
+
+<Salida ejemplo="patrones-de-juegos/muertas" paso="tercera" />
+
+Lo ha parado una comprobación de la biblioteca, que no suele estar puesta en el juego que se entrega. Sin ella se escribe donde caiga. Basta con que `apaga` compruebe que `queda` no es ya cero, y conviene que lo haga siempre.
 
 Para moverlas se sigue recorriendo el array entero, con las apagadas en medio. Se evita teniendo las encendidas delante, como en <C id="diseno-orientado-a-datos" />, y entonces la lista sobra. Lo que da la lista a cambio es que ninguna chispa cambia de sitio mientras vive, y quien tenga su número la puede encontrar.
 
@@ -310,7 +314,7 @@ Entre esas dos llamadas tiene que haber un orden. Si el menú se crea antes de r
 
 <Salida ejemplo="patrones-de-juegos/localizador" paso="nulo" />
 
-Son dos trozos de programa que no se conocen y que solo funcionan si uno va antes que el otro, y como en ninguno de los dos está escrito, leyéndolos no se ve. A eso se le llama acoplamiento temporal. `SinAudio` lo quita. Es un objeto como los demás, que cumple la interfaz y no hace nada:
+Son dos trozos de programa que no se conocen y que solo funcionan si uno va antes que el otro, y como en ninguno de los dos está escrito, leyéndolos no se ve. A eso se le llama acoplamiento temporal. `SinAudio` lo quita. Es un objeto como los demás, que cumple la interfaz y no hace nada <F id="15_lib_2014_nystrom_gpp_service_locator" en="«A null service»" />:
 
 <Codigo ejemplo="patrones-de-juegos/localizador" archivo="orden.cpp" region="orden" />
 
@@ -318,7 +322,7 @@ Son dos trozos de programa que no se conocen y que solo funcionan si uno va ante
 
 El juego ya no se cae, y a cambio el primer sonido del menú se ha perdido sin que nadie lo diga. Para un sonido está bien, pero si el servicio fuera el que guarda la partida sería mucho peor que caerse. Nystrom cuenta que lo que más ha visto en los estudios es una aserción, que para el juego si no hay nadie, y que el objeto vacío va bien en equipos grandes, para que nadie se quede parado porque a otro le falte su parte <F id="15_lib_2014_nystrom_gpp_service_locator" en="«What happens if the service can’t be located?»" />.
 
-Como todos pasan por la guía, se puede cambiar lo que hay detrás con el juego en marcha. Este apunta lo que suena y se lo pasa al de verdad:
+Como todos pasan por la guía, se puede cambiar lo que hay detrás con el juego en marcha. Este apunta lo que suena y se lo pasa al de verdad <F id="15_lib_2014_nystrom_gpp_service_locator" en="«Logging decorator»" />:
 
 <Codigo ejemplo="patrones-de-juegos/localizador" archivo="orden.cpp" region="apunta" />
 
@@ -350,7 +354,7 @@ Le hemos pedido al compilador que diga de qué cabeceras depende cada archivo, y
 
 `suelta` es el imán del principio, y sale en las tres primeras. De las herramientas nuevas no sale ninguna. En la última línea están todas, y ese es el precio. Lo que antes estaba repartido entre treinta clases y tres cabeceras está ahora entre treinta clases y una, así que cada vez que una herramienta necesite algo nuevo habrá que añadirlo ahí, y al cabo de dos años creciendo de esa manera da miedo tocarla. Cuando empieza a pasar, se parte en trozos, `sonidos()`, `fisica()`, y la base solo los reparte.
 
-También sirve para poner reglas. Si `suena` no deja pasar más de dos sonidos por herramienta, ninguna puede saltárselo, porque no tiene otra forma de sonar.
+También sirve para poner reglas. Si `suena` no deja pasar más de dos sonidos por herramienta, está escrito una vez y vale para las treinta. C++ no obliga a respetarlo. Una herramienta que incluya `sonido.hpp` puede llamar a `sonido::pon` sin que el compilador diga nada, y la lista de dependencias de antes sirve también para descubrirla.
 
 ## Un dron es una línea de un archivo
 

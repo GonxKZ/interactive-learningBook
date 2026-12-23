@@ -1,8 +1,8 @@
 {
   "id": "patrones-de-juegos/muertas",
-  "huella": "ad63a8f50d64ec91f9f8cf44c8588e858a6f6922832cc6b5048e584f2fa8b4d6",
+  "huella": "13a8d091033dc2a993edf70e51e3975c02c1a62eff038974f5510f485aaf995d",
   "huellas": {
-    "manifiesto": "9bee6316a3fbd7881453a31eefd1001fd694db6dda3b1a481d018cae11e30e27",
+    "manifiesto": "96de1bc443d8b48abd81e8f48b103c341114d69f9fdd4f6ac1487af8f8b09feb",
     "archivos": [
       {
         "nombre": "reserva.hpp",
@@ -10,7 +10,11 @@
       },
       {
         "nombre": "mirar.cpp",
-        "huella": "6aed49d9cc5838d3acc6530c9124ce4f54dc86c1a75075065faa845211d681b3"
+        "huella": "1ca6a3a29ac6e49f058b4339a99cca514c9a2570a76f0eaf69b5128e18f1e27c"
+      },
+      {
+        "nombre": "tercera.cpp",
+        "huella": "98317b14844fe2ec6dea6cbc9af8d523054ab546399b92aee9ac7fc3384adcab"
       },
       {
         "nombre": "coste.cpp",
@@ -22,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:58:28.916Z",
+  "ejecutado": "2026-12-23T11:10:49.276Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -35,8 +39,16 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror mirar.cpp -o mirar && ./mirar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "sin lista 24, con un número 24, con un puntero 32 bytes\nla 0 la 3 la 1 y ya no quedan: true\nroja y azul son la misma: true, y está en x = 9\ncon     0 encendidas mira      1\ncon  5000 encendidas mira   5001\ncon  9000 encendidas mira   9001\ncon  9999 encendidas mira  10000\n",
+      "salida": "sin lista 24, con un número 24, con un puntero 32 bytes\nla 0 la 3 la 1 y ya no quedan: true\nroja y azul son la misma: true, y está en x = 9\ncon     0 encendidas delante mira      1\ncon  5000 encendidas delante mira   5001\ncon  9000 encendidas delante mira   9001\ncon  9999 encendidas delante mira  10000\nen una batalla, con 8976 encendidas mira 4500 de media\n",
       "errores": ""
+    },
+    {
+      "id": "tercera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -D_GLIBCXX_ASSERTIONS tercera.cpp -o tercera && ./tercera",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "/usr/include/c++/15/array:210: constexpr std::array<_Tp, _Nm>::value_type& std::array<_Tp, _Nm>::operator[](size_type) [with _Tp = Chispa; long unsigned int _Nm = 5; reference = Chispa&; size_type = long unsigned int]: Assertion '__n < this->size()' failed.\n"
     },
     {
       "id": "coste",

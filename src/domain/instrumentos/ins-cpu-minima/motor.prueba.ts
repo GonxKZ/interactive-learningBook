@@ -126,6 +126,7 @@ describe('las piezas', () => {
     const { estado } = dar(SUMA, [ciclo]);
     expect(motor.examinar(estado, 'contador')?.relaciones.map(({ hacia }) => hacia)).toEqual([
       'memoria/celda-1',
+      'memoria',
     ]);
   });
 });
@@ -188,7 +189,11 @@ describe('lo que se lee en cada pieza', () => {
     });
     expect(motor.examinar(conOrden, 'instruccion/direccion')).toMatchObject({
       valor: '10',
-      relaciones: [{ tipo: 'apunta', hacia: 'memoria/celda-10' }],
+      relaciones: [
+        { tipo: 'apunta', hacia: 'memoria/celda-10' },
+        { tipo: 'alimenta', hacia: 'memoria' },
+        { tipo: 'alimenta', hacia: 'contador' },
+      ],
     });
     const { estado: rara } = dar({ memoria: [0xf0] }, [ciclo]);
     expect(motor.examinar(rara, 'instruccion/codigo')?.explicacion).toBe(
@@ -237,7 +242,7 @@ describe('lo que se lee en cada pieza', () => {
     expect(motor.examinar(estado, 'cero')).toMatchObject({ valor: '0', relaciones: [{ hacia: 'control' }] });
     expect(motor.examinar(estado, 'acumulador')).toMatchObject({
       valor: '5',
-      relaciones: [{ hacia: 'alu' }, { hacia: 'cero' }],
+      relaciones: [{ hacia: 'alu' }, { hacia: 'cero' }, { hacia: 'memoria' }],
     });
     expect(motor.examinar(estado, 'dato')).toMatchObject({ valor: '5', relaciones: [{ hacia: 'alu' }] });
   });

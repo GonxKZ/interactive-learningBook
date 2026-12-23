@@ -4,6 +4,7 @@ import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, PiezaViva, RelacionViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { calcular, CIFRAS, NAND_DE_UNA_CIFRA } from './alu.ts';
 import type { IdDeNand } from './alu.ts';
+import { circuitoDe, examinarDentro } from './circuito.ts';
 import {
   arrancar,
   celdaDe,
@@ -206,7 +207,8 @@ const quienesMiran = (id: IdDeNand): readonly IdDeNand[] =>
 
 /** Una cifra de la ALU, o una de sus puertas. */
 function examinarPorDentro(estado: Estado, id: IdPieza): PiezaViva | null {
-  const [, nombreDeCifra = '', pieza] = id.split('/');
+  const [, nombreDeCifra = '', ...ruta] = id.split('/');
+  const [pieza] = ruta;
   const lugar = Number(nombreDeCifra.slice('cifra-'.length));
   const { operacion, cifras } = calculoDeAhora(estado);
   const cifra = cifras[lugar];
@@ -217,6 +219,9 @@ function examinarPorDentro(estado: Estado, id: IdPieza): PiezaViva | null {
     lugar + 1 < CIFRAS
       ? [{ tipo: 'alimenta', hacia: `alu/cifra-${lugar + 1}`, explicacion: 'Le pasa el acarreo.' }]
       : [];
+  // Más adentro están los hilos y los transistores, que ya sabe contar la mesa de puertas.
+  const dentro = (): PiezaViva | null =>
+    examinarDentro(circuitoDe(entran, operacion), cifraId, ruta.join('/'));
   if (pieza === undefined) {
     return {
       id,
@@ -229,6 +234,7 @@ function examinarPorDentro(estado: Estado, id: IdPieza): PiezaViva | null {
       relaciones: aLaSiguiente,
     };
   }
+  if (ruta.length > 1) return dentro();
   if (pieza === 'elige') {
     return {
       id,
@@ -244,7 +250,7 @@ function examinarPorDentro(estado: Estado, id: IdPieza): PiezaViva | null {
     };
   }
   const puerta = NAND_DE_UNA_CIFRA.find((nand) => nand.id === pieza);
-  if (puerta === undefined) return null;
+  if (puerta === undefined) return dentro();
   const alElegir = puerta.id === 'suma' || puerta.id === 'y';
   return {
     id,
@@ -295,6 +301,10 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
           'Una fila de celdas numeradas, con un número de 0 a 255 en cada una. Las órdenes y los datos están mezclados.',
         termino: 'memoria',
         partes: PARTES.filter((parte) => parte.startsWith('memoria/')),
+        relaciones: [
+          { tipo: 'alimenta', hacia: 'instruccion', explicacion: 'Por aquí llegan las órdenes.' },
+          { tipo: 'alimenta', hacia: 'dato', explicacion: 'Por aquí llegan los datos.' },
+        ],
       });
     case 'contador':
       return simple({
@@ -305,6 +315,11 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
         termino: 'contador-de-programa',
         relaciones: [
           { tipo: 'apunta', hacia: idDeCelda(contador), explicacion: 'De ahí saldrá la próxima orden.' },
+          {
+            tipo: 'alimenta',
+            hacia: 'memoria',
+            explicacion: 'Al buscar una orden, le dice a la memoria qué celda tiene que enseñar.',
+          },
         ],
       });
     case 'instruccion':
@@ -341,6 +356,16 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
             hacia: idDeCelda(direccionDe(instruccion)),
             explicacion: 'Es la celda que nombra la orden.',
           },
+          {
+            tipo: 'alimenta',
+            hacia: 'memoria',
+            explicacion: 'Si la orden trata de una celda, le dice a la memoria cuál es.',
+          },
+          {
+            tipo: 'alimenta',
+            hacia: 'contador',
+            explicacion: 'En un salto, el contador copia esta dirección.',
+          },
         ],
       });
     case 'control':
@@ -373,6 +398,7 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
         relaciones: [
           { tipo: 'alimenta', hacia: 'alu', explicacion: 'Es el otro operando.' },
           { tipo: 'alimenta', hacia: 'cero', explicacion: 'Sus ocho cifras entran en el detector de cero.' },
+          { tipo: 'alimenta', hacia: 'memoria', explicacion: 'Es lo que guarda un STORE.' },
         ],
       });
     case 'cero':

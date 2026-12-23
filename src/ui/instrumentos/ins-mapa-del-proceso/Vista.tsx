@@ -71,11 +71,12 @@ function Regiones({
     const suyo = papel.current;
     if (suyo === null) return;
     const colocar = (): void => {
-      const nuevas = suyo.querySelectorAll('[data-nueva]');
-      const partes = nuevas.length > 0 ? [...nuevas] : [...suyo.querySelectorAll('[data-preguntada]')];
-      const [primera, ultima] = [partes[0], partes.at(-1)];
       const origen = suyo.getBoundingClientRect().top - suyo.scrollTop;
-      if (primera !== undefined && ultima !== undefined) {
+      // Primero lo que ha cambiado y después la que se pregunta: si no caben las dos cosas, se ve la segunda.
+      for (const cuales of ['[data-nueva]', '[data-preguntada]']) {
+        const partes = [...suyo.querySelectorAll(cuales)];
+        const [primera, ultima] = [partes[0], partes.at(-1)];
+        if (primera === undefined || ultima === undefined) continue;
         const arriba = primera.getBoundingClientRect().top - origen - 4;
         const abajo = ultima.getBoundingClientRect().bottom - origen + 4;
         suyo.scrollTop = asomar(suyo.scrollTop, { arriba, abajo }, suyo.clientHeight);

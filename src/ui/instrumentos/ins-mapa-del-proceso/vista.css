@@ -9,7 +9,7 @@
     gap: 0.5rem;
     grid-template:
       'archivos' minmax(1.75rem, auto)
-      'regiones' minmax(7rem, 1fr)
+      'regiones' minmax(5.25rem, 1fr)
       'pie' auto / minmax(0, 1fr);
     block-size: min(var(--alto-de-dibujo), 38rem);
     font-family: var(--letra-codigo);
@@ -242,6 +242,11 @@
   /* — Con la letra al doble en un teléfono: cada región, en dos renglones ————————————————— */
 
   @container vista (max-width: 13.5rem) {
+    .mapa {
+      gap: 0.25rem;
+      grid-template-rows: minmax(1.75rem, auto) minmax(5rem, 1fr) auto;
+    }
+
     .mapa__region {
       flex-wrap: wrap;
       gap: 0.125rem 0.375rem;
@@ -272,6 +277,20 @@
 
     .mapa__nombres {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .mapa__nombres > p {
+      font-size: 0.6875rem;
+    }
+
+    .mapa__nombres b {
+      font-size: inherit;
+    }
+
+    .mapa__nombres > button {
+      min-block-size: 44px;
+      font-size: 0.6875rem;
+      letter-spacing: -0.02em;
     }
   }
 

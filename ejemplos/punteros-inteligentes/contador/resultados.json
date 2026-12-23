@@ -1,0 +1,37 @@
+{
+  "id": "punteros-inteligentes/contador",
+  "huella": "a21af2d43001a2dcc15a94ea84ba18774fca1911b5296816b7d2ed681aebf664",
+  "huellas": {
+    "manifiesto": "134d9fc33e33d6985d939e8b25229bbcf54f00623b6c51814adb024a18d28603",
+    "archivos": [
+      {
+        "nombre": "copiar.cpp",
+        "huella": "f93851ece033ce2410b867118bd4c5906d3e5b56e3f227ab4363f11cf916b983"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:35:57.119Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -fno-stack-protector -S copiar.cpp && for f in con_copia sin_copia; do echo \"$f: $(sed -n \"/^_Z9$f.*:/,/\\.size/p\" copiar.s | grep -cE '^\\s+[a-z]')\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_copia: 67\nsin_copia: 3\n",
+      "errores": ""
+    },
+    {
+      "id": "atomicas",
+      "orden": "g++ -std=c++23 -O2 -fno-stack-protector -S copiar.cpp && sed -n '/^_Z9con_copia.*:/,/\\.size/p' copiar.s | grep -E 'single_threaded|lock|addl|call'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tcmpb\t$0, __libc_single_threaded(%rip)\n\taddl\t$1, 8(%rax)\n\tcall\t_Z9por_valorSt10shared_ptrIiE@PLT\n\tcmpb\t$0, __libc_single_threaded(%rip)\n\tlock addl\t$1, 8(%rax)\n\tcall\t*8(%rax)\n\tlock xaddl\t%eax, (%rcx)\n\tcall\t_ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE24_M_release_last_use_coldEv\n\tcall\t*%rdx\n\tcall\t*%rdx\n\tcall\t_ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE10_M_releaseEv\n\tcall\t_Unwind_Resume@PLT\n",
+      "errores": ""
+    }
+  ]
+}

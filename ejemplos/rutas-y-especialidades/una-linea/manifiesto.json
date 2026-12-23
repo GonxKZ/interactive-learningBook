@@ -1,0 +1,33 @@
+{
+  "id": "rutas-y-especialidades/una-linea",
+  "titulo": "Una línea de C en cinco máquinas",
+  "archivos": [
+    "linea.c",
+    "maquinas.sh"
+  ],
+  "pasos": [
+    {
+      "id": "maquinas",
+      "titulo": "Lo que hace falta en cada una",
+      "orden": "bash maquinas.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sh1add"
+        }
+      }
+    },
+    {
+      "id": "cuantas",
+      "titulo": "Para cuántas sabe traducir este Clang",
+      "orden": "echo \"$(clang --print-targets | tail -n +2 | wc -l) máquinas\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "máquinas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

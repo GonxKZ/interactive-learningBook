@@ -1,0 +1,44 @@
+{
+  "id": "rutas-y-especialidades/dos-hilos",
+  "titulo": "Un bucle que espera a otro hilo",
+  "archivos": [
+    "espera.c",
+    "dos-hilos.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Con `-O0`",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -O0 espera.c dos-hilos.c -o prueba\n  echo \"$c -O0: $(timeout 3 ./prueba || echo \"sigue esperando a los tres segundos\")\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha acabado"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con `-O2`",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -O2 espera.c dos-hilos.c -o prueba\n  echo \"$c -O2: $(timeout 3 ./prueba || echo \"sigue esperando a los tres segundos\")\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue esperando"
+        }
+      }
+    },
+    {
+      "id": "codigo",
+      "titulo": "Lo que ha hecho GCC",
+      "orden": "gcc -std=c23 -O2 -S -fno-asynchronous-unwind-tables -fcf-protection=none -o - espera.c | sed -n '/^cuenta:/,/ret/p' | grep -v p2align",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "listo(%rip)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

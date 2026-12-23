@@ -1,0 +1,49 @@
+{
+  "id": "rutas-y-especialidades/dos-hilos",
+  "huella": "1cf6ed903e18c98ce73986906f76659c7e0f65546936dc84389b9ab242ff7998",
+  "huellas": {
+    "manifiesto": "7bbe66c8b6dc41142e43e2820bc3fa4b5c96ba0df2c49d5dbb3d5bd0cde30529",
+    "archivos": [
+      {
+        "nombre": "espera.c",
+        "huella": "67d8c7eb14c5a1cd42e053b1e47b3e5ec509dff15b7c4b7f2779149a8e265cc9"
+      },
+      {
+        "nombre": "dos-hilos.c",
+        "huella": "8e8fe50bab419f03f8bd57e06c58d574c411352d0abc266ab9f326b5cade976d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:14:54.139Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -O0 espera.c dos-hilos.c -o prueba\n  echo \"$c -O0: $(timeout 3 ./prueba || echo \"sigue esperando a los tres segundos\")\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O0: ha acabado\nclang -O0: ha acabado\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -O2 espera.c dos-hilos.c -o prueba\n  echo \"$c -O2: $(timeout 3 ./prueba || echo \"sigue esperando a los tres segundos\")\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O2: sigue esperando a los tres segundos\nclang -O2: sigue esperando a los tres segundos\n",
+      "errores": ""
+    },
+    {
+      "id": "codigo",
+      "orden": "gcc -std=c23 -O2 -S -fno-asynchronous-unwind-tables -fcf-protection=none -o - espera.c | sed -n '/^cuenta:/,/ret/p' | grep -v p2align",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuenta:\n\tmovl\tlisto(%rip), %eax\n\ttestl\t%eax, %eax\n\tjne\t.L2\n.L3:\n\tjmp\t.L3\n.L2:\n\txorl\t%eax, %eax\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

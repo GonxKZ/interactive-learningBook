@@ -1,0 +1,41 @@
+{
+  "id": "rutas-y-especialidades/una-linea",
+  "huella": "efe62d05fec81841e9ff3d78bf436bfe0cdb2d70e83c61dc127ef64bd7ee7589",
+  "huellas": {
+    "manifiesto": "1b7d23a6e3a9c87881d16ed2af79571aa8b4c90b06224f9b8b4b840b97c31821",
+    "archivos": [
+      {
+        "nombre": "linea.c",
+        "huella": "a65d39ccd07e1c9a49024afc10b34987af5556d2dfb93afcb859569ec331cd00"
+      },
+      {
+        "nombre": "maquinas.sh",
+        "huella": "916d9033a4b2ad6b0a72a6a7d9858227f4805973e21d9dedd82dbba7d2c36f1c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:11:06.547Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "maquinas",
+      "orden": "bash maquinas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== x86_64-linux-gnu\n\tleal\t(%rsi,%rdi,2), %eax\n\tretq\n== aarch64-linux-gnu\n\tadd\tw0, w1, w0, lsl #1\n\tret\n== riscv64-linux-gnu\n\tsh1add\ta0, a0, a1\n\tsext.w\ta0, a0\n\tret\n== nvptx64-nvidia-cuda\n\tld.param.b32 \t%r1, [doble_mas_param_0];\n\tshl.b32 \t%r2, %r1, 1;\n\tld.param.b32 \t%r3, [doble_mas_param_1];\n\tadd.s32 \t%r4, %r2, %r3;\n\tst.param.b32 \t[func_retval0], %r4;\n\tret;\n== wasm32\n\tlocal.get\t0\n\ti32.const\t1\n\ti32.shl \n\tlocal.get\t1\n\ti32.add \n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas",
+      "orden": "echo \"$(clang --print-targets | tail -n +2 | wc -l) máquinas\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "48 máquinas\n",
+      "errores": ""
+    }
+  ]
+}

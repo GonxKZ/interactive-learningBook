@@ -108,7 +108,7 @@ Si ninguna de las dos últimas sirve, no se adivina nada y sale el E0106. A esto
 | `fn buscar(&self, clave: &str) -> &str` | `fn buscar<'a, 'b>(&'a self, clave: &'b str) -> &'a str` |
 | `fn la_larga(a: &str, b: &str) -> &str` | Un error |
 
-Vienen de una propuesta de 2014, casi un año anterior a la primera versión estable. Hasta entonces se podían callar los de entrada, pero no los de salida. Para ver si merecía la pena, se contaron los que había escritos a mano en la biblioteca estándar. Eran 169, y con las reglas nuevas sobraban 147, un 87 % <F id="10-2014-rfc-0141-lifetime-elision" en="«The impact»" />.
+Vienen de una propuesta de 2014, casi un año anterior a la primera versión estable. Antes también se podían callar los de salida, pero cada uno recibía un nombre nuevo, sin relación con lo que entraba, y casi nunca era lo que se quería. Para ver si merecía la pena, se contaron los que había escritos a mano en la biblioteca estándar. Eran 169, y con las reglas nuevas sobraban 147, un 87 % <F id="10-2014-rfc-0141-lifetime-elision" en="«The impact»" />.
 
 Son reglas para ahorrar texto, y a veces no eligen lo que conviene. Este método busca un nombre en una agenda y, si no lo encuentra, devuelve lo que se le ha pedido buscar:
 
@@ -294,7 +294,7 @@ Los tipos propios heredan la varianza de sus campos. A veces ningún campo la di
 
 <Salida ejemplo="lifetimes/fantasma" paso="sin-usar" />
 
-`'a` no aparece en ningún campo, así que el compilador no sabe si el tipo presta para leer o para escribir, y de ahí saldría la varianza. Rust prohíbe esos parámetros desde una propuesta de 2014, y para declararlos hay un tipo que no tiene nada dentro <F id="10-2014-rfc-0738-variance" en="«Summary»" />:
+`'a` no aparece en ningún campo, así que el compilador no sabe para qué se usa. Podría estar detrás de un `&`, donde se puede acortar, o dentro de un `Cell`, donde no. Rust prohíbe esos parámetros desde una propuesta de 2014, y para declararlos hay un tipo que no tiene nada dentro <F id="10-2014-rfc-0738-variance" en="«Summary»" />:
 
 <Codigo ejemplo="lifetimes/fantasma" archivo="con-marca.rs" />
 
@@ -322,13 +322,13 @@ El compilador no ha entregado `notas`. Ha escrito `&mut *notas`, que es una refe
 
 Es un préstamo sacado de otro, y tiene que caber dentro de él. Si `notas` sirve en `'x` y la nueva en `'y`, hace falta que `'x: 'y` <F id="10-2017-rfc-2094-nll" en="«Reborrow constraints»" />.
 
-El compilador lo hace cuando el parámetro está declarado como `&mut`, porque entonces sabe que la función quiere una referencia y no un valor con el que quedarse. Al guardarla en otra variable, la referencia se mueve, como cualquier valor que no se copia:
+El compilador lo hace cuando el parámetro está declarado como `&mut`, porque entonces sabe que la función quiere una referencia y no un valor con el que quedarse. Al guardarla en una variable sin decir de qué tipo es, la referencia se mueve, como cualquier valor que no se copia:
 
 <Codigo ejemplo="lifetimes/represtar" archivo="con-let.rs" />
 
 <Salida ejemplo="lifetimes/represtar" paso="con-let" />
 
-A mano también se puede pedir:
+Con `let otra: &mut Vec<i32> = una;` se vuelve a prestar, igual que con un parámetro, y el programa compila. También se puede pedir a mano:
 
 <Codigo ejemplo="lifetimes/represtar" archivo="a-mano.rs" />
 
@@ -404,13 +404,13 @@ La primera versión intentaba deducir de los tipos qué destructores no podían 
 
 A los tiempos de vida también se les llama regiones, y así salen en la documentación del compilador. La referencia de Rust pone entre sus influencias el manejo de memoria por regiones de dos lenguajes, Cyclone y el ML Kit <F id="10-2026-the-rust-reference-print" en="«Influences»" />. El segundo es un compilador de Standard ML que sigue en uso. Sale de un trabajo de Mads Tofte y Jean-Pierre Talpin, de los años noventa, y sus regiones hacen algo distinto.
 
-Allí, la memoria es una pila de regiones. Cada una crece según se le van metiendo valores, y al quitarla se libera entera, en un tiempo que no depende de lo que tenga <F id="10-2025-tofte-birkedal-elsman-hallenberg-programming-with-regions-mlkit" en="§1.2" />. Se parecen a las arenas de <C id="arenas-pools-y-slabs">Asignadores con un propósito</C>, y la diferencia está en quién las maneja. En el programa no se escribe nada. Es el compilador quien decide qué regiones hay, en cuál va cada valor y cuándo se quitan, y lo apunta en una versión suya del programa <F id="10-2025-tofte-birkedal-elsman-hallenberg-programming-with-regions-mlkit" en="§2.3" />:
+Allí, la memoria es una pila de regiones. Cada una crece según se le van metiendo valores, y al quitarla se libera entera, en un tiempo que no depende de lo que tenga <F id="10-2025-tofte-birkedal-elsman-hallenberg-programming-with-regions-mlkit" en="§1.2" />. Se parecen a las arenas de <C id="arenas-pools-y-slabs">Asignadores con un propósito</C>, y la diferencia está en quién las maneja. En el programa no se escribe casi nada. Es el compilador quien decide qué regiones hay, en cuál va cada valor y cuándo se quitan, y lo apunta en una versión suya del programa <F id="10-2025-tofte-birkedal-elsman-hallenberg-programming-with-regions-mlkit" en="§2.3" />:
 
 ```
 let region ρ in e end
 ```
 
-Al entrar se crea la región ρ, mientras se calcula `e` se guardan cosas en ella, y en el `end` se tira.
+Al entrar se crea la región ρ, mientras se calcula `e` se guardan cosas en ella, y en el `end` se tira. Quien programa puede ayudar con `resetRegions`, que pide vaciar una región antes de que acabe, y el compilador solo le hace caso si puede demostrar que nadie va a mirar lo que había.
 
 <Lamina id="lam-pila-de-regiones" />
 
@@ -419,7 +419,7 @@ Al entrar se crea la región ρ, mientras se calcula `e` se guardan cosas en ell
 | Qué es una región | Un sitio de la memoria | Un conjunto de puntos del programa |
 | Quién decide dónde va un valor | El compilador | Quien programa |
 | Cuándo se libera | Al quitar su región, con todo lo demás | Al desaparecer su dueño |
-| Qué se escribe | Nada | A veces un `'a` en una firma |
+| Qué se escribe | Casi nada, y a veces un `resetRegions` | A veces un `'a` en una firma |
 | Si el análisis no llega | El valor dura más de lo necesario | El programa no compila |
 
 La última fila es donde más se separan. Si el ML Kit no consigue ver que un valor ya no hace falta, lo deja en una región que dura más, y el programa gasta memoria. Sus autores añadieron por eso un perfilador que dibuja cuánto ocupa cada región, y con los años también un recolector de basura para lo que las regiones no resuelven bien <F id="10-2025-tofte-birkedal-elsman-hallenberg-programming-with-regions-mlkit" en="§1.2 y cap. 16" />. En Rust, cuándo se libera cada cosa ya está dicho en el programa, y lo único que puede pasar es que alguien quiera mirar después. Ahí no hay nada que alargar, y sale un error.
@@ -577,7 +577,15 @@ La otra es devolver algo que sea dueño del texto y que preste los pares cuando 
 
 A un programa pequeño le daría `Config`. Lee sus ajustes una vez, y nadie va a notar unas cuantas copias. Para el compilador elegiría la primera, porque ya tiene los textos de todos los archivos en memoria hasta el final, y copiar cada nombre que encuentre sería mucho trabajo repetido.
 
-El error más probable es querer meter en la misma estructura el `String` y los `&str` que lo miran. Parece la mezcla perfecta, y no se puede escribir con referencias, porque los pares mirarían a un campo de la propia estructura y para eso no hay ningún nombre que ponerles. Lo que se suele hacer es guardar posiciones en el texto, que son números.
+El error más probable es querer meter en la misma estructura el `String` y los `&str` que lo miran. Parece la mezcla perfecta, y dentro de una función hasta funciona:
+
+<Codigo ejemplo="lifetimes/ej-config" archivo="junto.rs" />
+
+Lo que no se puede es sacarla de ahí. `config` está prestada a sí misma, y devolverla es moverla:
+
+<Salida ejemplo="lifetimes/ej-config" paso="devolver" />
+
+Así que no sirve para `cargar`, que es para lo que se quería. Lo que se suele hacer es guardar posiciones en el texto, que son números.
 
 </Solucion>
 

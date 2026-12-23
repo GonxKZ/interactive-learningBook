@@ -1,8 +1,8 @@
 {
   "id": "lifetimes/represtar",
-  "huella": "ce9f6da77df5e52f0aca6ac4d7859a5190baf69048710ef4e65f3950800ab2d1",
+  "huella": "9848e1c4faa25b44a435054fc3a04aef351eb56000fd451799241f17c97c3916",
   "huellas": {
-    "manifiesto": "74060546b189e65ebbc6367859ca908c6848e58f9c643d759da129b8d22f2e23",
+    "manifiesto": "cb5cb6a377fb25ae3ef2c716673d134fdd9da588bbd30b0df7f01e679ca3e8f4",
     "archivos": [
       {
         "nombre": "dos-veces.rs",
@@ -19,10 +19,14 @@
       {
         "nombre": "generica.rs",
         "huella": "0a8dd6c88b48b5ffa35a5e985229baf8a24c4ad864287f73319deda4c7ae111d"
+      },
+      {
+        "nombre": "con-tipo.rs",
+        "huella": "02c0959088c3e280a2ffe27fe87d769f7899a9c022342eb6b6afa9c1e8996ab1"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:54:44.902Z",
+  "ejecutado": "2026-12-23T06:27:38.479Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -60,6 +64,14 @@
       "senal": null,
       "salida": "",
       "errores": "error[E0382]: borrow of moved value: `una`\n --> generica.rs:7:5\n  |\n5 |     let una = &mut notas;\n  |         --- move occurs because `una` has type `&mut Vec<i32>`, which does not implement the `Copy` trait\n6 |     recibir(una);\n  |             --- value moved here\n7 |     una.push(10);\n  |     ^^^ value borrowed here after move\n  |\nhelp: consider creating a fresh reborrow of `una` here\n  |\n6 |     recibir(&mut *una);\n  |             ++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    },
+    {
+      "id": "con-tipo",
+      "orden": "rustc --edition 2024 con-tipo.rs && ./con-tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 10, 11]\n",
+      "errores": ""
     }
   ]
 }

@@ -5,7 +5,8 @@
     "dos-veces.rs",
     "con-let.rs",
     "a-mano.rs",
-    "generica.rs"
+    "generica.rs",
+    "con-tipo.rs"
   ],
   "pasos": [
     {
@@ -46,6 +47,17 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "error[E0382]"
+      }
+    },
+    {
+      "id": "con-tipo",
+      "titulo": "Guardarlo en una variable con el tipo escrito",
+      "orden": "rustc --edition 2024 con-tipo.rs && ./con-tipo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 10, 11]"
+        }
       }
     }
   ],

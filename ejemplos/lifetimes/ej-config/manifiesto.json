@@ -4,7 +4,9 @@
   "archivos": [
     "prestado.rs",
     "cargar.rs",
-    "propio.rs"
+    "propio.rs",
+    "junto.rs",
+    "devolver.rs"
   ],
   "pasos": [
     {
@@ -36,6 +38,26 @@
         "salida": {
           "contiene": "[(\"idioma\", \"es\"), (\"letra\", \"grande\")]"
         }
+      }
+    },
+    {
+      "id": "junto",
+      "titulo": "El texto y quien lo mira, en la misma estructura",
+      "orden": "rustc --edition 2024 junto.rs && ./junto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[(\"idioma\", \"es\"), (\"letra\", \"grande\")]"
+        }
+      }
+    },
+    {
+      "id": "devolver",
+      "titulo": "Devolver esa estructura",
+      "orden": "rustc --edition 2024 devolver.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0505]"
       }
     }
   ],

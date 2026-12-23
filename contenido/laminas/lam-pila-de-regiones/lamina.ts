@@ -25,7 +25,7 @@ const elKit: readonly Pieza[] = [
     ingles: 'region inference',
     categoria: 'implementacion',
     queEs: 'Un análisis que decide en qué región va cada valor y dónde empieza y acaba cada una.',
-    porQue: 'En el programa no hay nada escrito sobre regiones.',
+    porQue: 'En el programa no hay casi nada escrito sobre regiones.',
     sinElla: 'Habría que escribir a mano dónde va cada valor.',
     cita: kit('§2.3'),
   },

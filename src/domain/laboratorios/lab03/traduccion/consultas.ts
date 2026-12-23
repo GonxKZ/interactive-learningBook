@@ -51,6 +51,41 @@ export function recorrer(estado: EstadoDeTraduccion, proceso: string, direccion:
   return { leidas, final };
 }
 
+/** El camino por las tablas de la dirección que se está mirando, tal como están ahora mismo. */
+export const elCamino = (estado: EstadoDeTraduccion): Recorrido =>
+  recorrer(estado, procesoMirado(estado), estado.direccion);
+
+/** El proceso al que pertenece la dirección que se está mirando. */
+export const procesoMirado = ({ nucleos, mirada }: EstadoDeTraduccion): string =>
+  mirada.proceso ?? nucleos[mirada.nucleo]?.proceso ?? '';
+
+export const escritasEn = ({ tablas }: EstadoDeTraduccion, marco: number): readonly number[] =>
+  Object.entries(tablas[marco] ?? {}).flatMap(([linea, valor]) => (valor === 0n ? [] : [Number(linea)]));
+
+export interface TablaAbierta {
+  /** La línea que elige la dirección que se está mirando. */
+  readonly laSuya: number;
+  /** Las demás que se ven. */
+  readonly vecinas: readonly number[];
+}
+
+/**
+ * Una tabla se abre si pasa por ella la dirección que se está mirando. Entonces enseña la línea que toca y, si las
+ * tablas se ven por dentro, las demás que tienen algo escrito o lo tenían al empezar. Las otras están cerradas.
+ */
+export function abiertaPor(estado: EstadoDeTraduccion, marco: number): TablaAbierta | null {
+  const laSuya = elCamino(estado).leidas.find((leida) => leida.marco === marco)?.linea;
+  if (laSuya === undefined) return null;
+  const { tablasPorDentro, tablas } = estado.configuracion;
+  const todas = tablasPorDentro
+    ? [...escritasEn(estado, marco), ...Object.keys(tablas[marco] ?? {}).map(Number)]
+    : [];
+  return {
+    laSuya,
+    vecinas: [...new Set(todas)].filter((linea) => linea !== laSuya).toSorted((a, b) => a - b),
+  };
+}
+
 /** El núcleo ha avisado a otros y alguno no ha contestado todavía. */
 export const estaEsperando = ({ nucleos }: EstadoDeTraduccion, indice: number): boolean =>
   nucleos[indice]?.tarea?.fase === 'esperar' &&

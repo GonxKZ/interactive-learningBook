@@ -1,0 +1,36 @@
+Dos respuestas para la misma `T`
+Los dos parámetros usan el mismo hueco, y los argumentos son de tipos distintos. Empieza por la pareja que quieras: ninguna mira a la otra.
+
+── La historia
+1. [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-1 hueco-1-1 linea
+2. [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-2 capa-1-2-1 hueco-1-1 linea
+3. [Decidir `T`] De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos. Lo dice `[temp.deduct.type]` ¶2.
+     · hueco-1-1 linea
+
+linea · La línea = No compila
+  `mayor(1, 2.5);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T> T mayor(T a, T b)` = No vale
+    Tiene un hueco: `T`. De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos.
+    pareja-1-1 · `T a` sobre `1` = Encaja
+      `1` es un prvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      capa-1-1-1 · `T` sobre `int` = `T = int`
+        `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    pareja-1-2 · `T b` sobre `2.5` = Encaja
+      `2.5` es un prvalue de tipo `double`. Se pone `T` encima de `double`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      capa-1-2-1 · `T` sobre `double` = `T = double`
+        `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `T` = Sin respuesta
+      De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos. Lo dice `[temp.deduct.type]` ¶2.
+
+── La pregunta
+¿Qué hace el compilador con `mayor(1, 2.5)`?
+( ) Pone `double`, que sirve para los dos
+( ) Pone `int`, que es el primero
+(x) No compila
+No compila. Una pareja dice `int` y la otra, `double`, y el compilador no busca un tipo que valga para las dos. Se arregla escribiéndolo, `mayor<double>(1, 2.5)`: entonces no hay nada que deducir, y el 1 se convierte.

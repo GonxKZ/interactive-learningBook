@@ -1,0 +1,12 @@
+---
+/** Las siete escenas del corte de luz, cada una como sale en el capítulo. */
+import { instrumento } from '#dominio/instrumentos/ins-corte-de-luz-en-el-diario/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-corte-de-luz">
+  <h2 id="muestra-corte-de-luz">Un corte de luz a mitad de guardar</h2>
+  {instrumento.escenarios.map(({ id }) => (
+    <Mesa mesa={instrumento.ficha.id} escena={id} />
+  ))}
+</section>

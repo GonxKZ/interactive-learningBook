@@ -6,8 +6,10 @@
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import { MOMENTOS } from '#dominio/hipergrafo/hipergrafo.ts';
 import type { Momento } from '#dominio/hipergrafo/hipergrafo.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceObligatorio } from '../alcance.ts';
 import { responsableDe } from '../consultas.ts';
+import { conSusMarcas } from '../copiados.ts';
 import Fuente from '../en-linea/Fuente.astro';
 import Fuentes from '../en-linea/Fuentes.astro';
 import Responsable from '../en-linea/Responsable.astro';
@@ -45,19 +47,27 @@ const obras = hito.recursos.map((recurso) => ({ recurso }));
   <dl class="ed-ficha-pasos">
     <div>
       <dt>El problema</dt>
-      <dd>{hito.problemaPrevio}</dd>
+      <dd>
+        <Marcado texto={conSusMarcas(hito.problemaPrevio)} />
+      </dd>
     </div>
     <div>
       <dt>La idea</dt>
-      <dd>{hito.mecanismo}</dd>
+      <dd>
+        <Marcado texto={conSusMarcas(hito.mecanismo)} />
+      </dd>
     </div>
     <div>
       <dt>Qué resolvió</dt>
-      <dd>{hito.queResolvio}</dd>
+      <dd>
+        <Marcado texto={conSusMarcas(hito.queResolvio)} />
+      </dd>
     </div>
     <div>
       <dt>Qué dejó por resolver</dt>
-      <dd>{hito.nuevoLimite}</dd>
+      <dd>
+        <Marcado texto={conSusMarcas(hito.nuevoLimite)} />
+      </dd>
     </div>
   </dl>
   {fechas.length > 0 && (
@@ -70,7 +80,7 @@ const obras = hito.recursos.map((recurso) => ({ recurso }));
               <strong>
                 {MOMENTO[fecha.momento]}, {fecha.anio}.
               </strong>{' '}
-              {fecha.que}
+              <Marcado texto={conSusMarcas(fecha.que)} />
             </p>
             <p class="ed-ficha-fuentes">
               <Fuente recurso={fecha.cita.recurso} lugar={fecha.cita.lugar} />

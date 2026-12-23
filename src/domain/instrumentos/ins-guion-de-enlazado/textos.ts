@@ -3,7 +3,7 @@ import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Fallo, Final } from './arranque.ts';
 import type { Queja, SeccionColocada } from './enlace.ts';
 import type { Accion, Estado, Hecho, Suceso } from './estado.ts';
-import { bytes, enHexadecimal } from './piezas.ts';
+import { bytes, enHexadecimal } from './rotulos.ts';
 import type { IdDePrograma } from './programas.ts';
 
 const PROGRAMAS: Readonly<Record<IdDePrograma, string>> = {

@@ -78,6 +78,10 @@ export interface ConfiguracionDeTraduccion {
   readonly guion: readonly Orden[];
   /** Si cada paso es una consulta o un acceso entero. */
   readonly detalle: 'consultas' | 'ordenes';
+  /** Si de cada tabla se enseña la línea que se lee, bit a bit y con sus vecinas, o solo adónde lleva. */
+  readonly tablasPorDentro: boolean;
+  /** Lo que el lector puede cambiar tocándolo. */
+  readonly seRetoca: 'nada' | 'direccion' | 'todo';
 }
 
 export interface EntradaDeTlb {
@@ -171,8 +175,13 @@ export interface AccesoHecho {
   readonly variable: string | null;
   /** Líneas de las tablas que hubo que leer. */
   readonly lecturas: number;
+  readonly leidas: readonly LineaLeida[];
+  /** Las que se habrían leído sin recordar nada. */
+  readonly sinAtajos: number;
   readonly por: 'tlb1' | 'tlb2' | 'tablas' | null;
   readonly fisica: bigint | null;
+  /** Los bits de la dirección física que son desplazamiento, si ha llegado a una página. */
+  readonly bits: BitsDePagina | null;
   readonly contenido: string | null;
   readonly fallo: Fallo | null;
   /** Llegó a un marco que ya no era de su proceso. */
@@ -192,6 +201,15 @@ export interface Cuentas {
   readonly ajenos: number;
 }
 
+/** Quién usa la dirección que se está mirando, y para qué. */
+export interface Mirada {
+  readonly nucleo: number;
+  /** Si no es el que corre en el núcleo: el sistema operativo da páginas a un proceso mientras corre otro. */
+  readonly proceso: string | null;
+  /** La usa, o la acaba de usar, para leer, escribir o ejecutar. */
+  readonly enUnAcceso: boolean;
+}
+
 export interface EstadoDeTraduccion {
   readonly configuracion: ConfiguracionDeTraduccion;
   readonly tablas: Tablas;
@@ -199,6 +217,7 @@ export interface EstadoDeTraduccion {
   readonly nucleos: readonly Nucleo[];
   /** La dirección que se está mirando: la última que se ha usado o la que ha escrito el lector. */
   readonly direccion: bigint;
+  readonly mirada: Mirada;
   readonly hechos: readonly AccesoHecho[];
   readonly cuentas: Cuentas;
   /** El lector ha cambiado una línea a mano y nadie se lo ha dicho a las TLB. */
@@ -376,14 +395,29 @@ type Ocurrido =
       readonly trozo: { readonly id: string; readonly nombre: string; readonly valor: string };
       readonly canonica: boolean;
     }
-  | (DeLinea & { readonly tipo: 'linea-retocada'; readonly bit: number; readonly encendido: boolean })
+  | (DeLinea & {
+      readonly tipo: 'linea-retocada';
+      readonly bit: number;
+      readonly encendido: boolean;
+      /** Si está en una tabla abierta. */
+      readonly seVe: boolean;
+    })
   | { readonly tipo: 'no-procede'; readonly motivo: MotivoDeNoProceder };
 
 /** Un suceso y, si ocurrió dentro de una orden que se cumplió entera en un solo paso, que fue así. */
 export type SucesoDeTraduccion = Ocurrido & { readonly deUnaVez?: boolean };
 
 type Opcionales =
-  'reglas' | 'tlb1' | 'tlb2' | 'cacheDeNiveles' | 'conIdentificador' | 'avisar' | 'detalle' | 'arquitectura';
+  | 'reglas'
+  | 'tlb1'
+  | 'tlb2'
+  | 'cacheDeNiveles'
+  | 'conIdentificador'
+  | 'avisar'
+  | 'detalle'
+  | 'tablasPorDentro'
+  | 'seRetoca'
+  | 'arquitectura';
 
 /** Completa lo que casi todas las escenas tienen en común. */
 export function configurar(
@@ -398,6 +432,8 @@ export function configurar(
     conIdentificador: true,
     avisar: true,
     detalle: 'consultas',
+    tablasPorDentro: true,
+    seRetoca: 'nada',
     ...resto,
   };
 }

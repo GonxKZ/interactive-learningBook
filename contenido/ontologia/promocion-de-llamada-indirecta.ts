@@ -35,6 +35,9 @@ export default definirTermino({
   ],
   citas: [
     { recurso: 'johnson-2017-thinlto', lugar: '§5.3, pág. 115' },
-    { recurso: '04-especificacion-2025-gcc-optimize-strict-aliasing', lugar: '«-fdevirtualize-speculatively»' },
+    {
+      recurso: '04-especificacion-2025-gcc-optimize-strict-aliasing',
+      lugar: '«-fdevirtualize-speculatively»',
+    },
   ],
 });

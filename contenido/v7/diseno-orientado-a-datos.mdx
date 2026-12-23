@@ -10,7 +10,7 @@ Un juego a 60 imágenes por segundo tiene 16,7 ms para todo, y en la segunda fil
 
 Lo raro es que las dos primeras filas son el mismo programa con los mismos objetos en los mismos sitios. En la primera, el array de punteros va en el orden en que se crearon las chispas. En la segunda lo hemos barajado, que es como queda después de encender y apagar unas cuantas miles, y tarda casi cinco veces más.
 
-Aquí vas a aprender a ver esto antes de medirlo, con una cuenta de un minuto, y a colocar los datos para que el programa sea el de la última fila. A diseñar así se le llama <Define id="diseno-orientado-a-datos">diseño orientado a datos</Define>. Se hacía desde mucho antes, y el nombre se lo puso Noel Llopis en un artículo de 2009 <F id="15_lib_2018_fabian_dodbook_01_data_oriented_design" en="«Data-Oriented Design»" />. En <Hito id="ms-2014-gpp-dod-fibers-ecs">2014</Hito>, Mike Acton explicó en un congreso de C++ cómo lo hacían en su estudio, y de esa charla salen varias de las cuentas que vienen ahora. Se da por sabido lo que cuenta <C id="datos-y-cache" />.
+Con una cuenta de un minuto se puede ver esto antes de medirlo, y colocar los datos para que el programa sea el de la última fila. A diseñar así se le llama <Define id="diseno-orientado-a-datos">diseño orientado a datos</Define>. Se hacía desde mucho antes, y el nombre se lo puso Noel Llopis en un artículo de 2009 <F id="15_lib_2018_fabian_dodbook_01_data_oriented_design" en="«Data-Oriented Design»" />. En <Hito id="ms-2014-gpp-dod-fibers-ecs">2014</Hito>, Mike Acton explicó en un congreso de C++ cómo lo hacían en su estudio, y de esa charla salen varias de las cuentas que vienen ahora. Se da por sabido lo que cuenta <C id="datos-y-cache" />.
 
 ## Cuenta en una servilleta lo que vas a esperar
 
@@ -34,13 +34,13 @@ La cuenta se puede hacer una sola vez para todo el juego. En 50 millones de cicl
 
 <Predice
   id="lineas-de-cada-manera"
-  pregunta="Los objetos desordenados piden 853 743 líneas, el 341 % del presupuesto. Si se guardan en un array, uno detrás de otro y sin punteros, ¿cuánto piden?"
+  pregunta="Los objetos desordenados piden 853 743 líneas, el 341,5 % del presupuesto. Si se guardan en un array, uno detrás de otro y sin punteros, ¿cuánto piden?"
   ejemplo="diseno-orientado-a-datos/chispas"
   paso="lineas"
 >
   <Opcion>Menos del 100 %, y ya cabe</Opcion>
   <Opcion correcta>El 280 %</Opcion>
-  <Opcion>Lo mismo, el 341 %</Opcion>
+  <Opcion>Lo mismo, el 341,5 %</Opcion>
   <Respuesta>
 
 <Salida ejemplo="diseno-orientado-a-datos/chispas" paso="lineas" />
@@ -270,9 +270,9 @@ De 7486 saltos fallados quedan 34. Quien escribe `piensan` tiene que conocer tod
 
 Si cada nave tiene un estado de cuatro posibles, puede haber cuatro tablas y pasar la nave de una a otra cuando cambia. Fabian avisa de que mover filas tiene un coste, y de que un `enum` cuyo valor cambia mucho es mejor dejarlo como está <F id="15_lib_2018_fabian_dodbook_03_existential_processing" en="«Don't use enums quite as much»" />. Mudarse es copiar la fila, tapar el hueco con la última y apuntar dónde ha quedado cada una:
 
-<Codigo ejemplo="diseno-orientado-a-datos/estados" archivo="estados.cpp" region="mudanza" />
+<Codigo ejemplo="diseno-orientado-a-datos/estados" archivo="mudar.hpp" region="mudanza" />
 
-Hay 100 000 naves de 64 bytes, y en cada fotograma se trabaja con las que están en uno de los cuatro estados. ¿Cuántas tienen que cambiar de estado para que gane el `enum`? Nosotros lo calculamos en una servilleta y nos equivocamos por mucho. Está más adelante, en <C id="diseno-orientado-a-datos" a="predice-cambia-una-cosa-y-vuelve-a-medir">Predice, cambia una cosa y vuelve a medir</C>.
+Hay 100 000 naves de 64 bytes, y en cada fotograma se trabaja con las que están en uno de los cuatro estados. ¿Cuántas tienen que cambiar de estado para que gane el `enum`? Nosotros lo calculamos en una servilleta y nos equivocamos dos veces. Está más adelante, en <C id="diseno-orientado-a-datos" a="predice-cambia-una-cosa-y-vuelve-a-medir">Predice, cambia una cosa y vuelve a medir</C>.
 
 ## Un `bool` que casi nunca cambia no dice casi nada
 
@@ -452,31 +452,43 @@ Fabian propone cinco pasos para optimizar, y los compara con los que usa Toyota 
 4. Implementar el cambio, primero en un programa pequeño y aparte, y luego en el juego.
 5. Confirmar que ha servido, midiendo otra vez en el nivel tres y comparándolo con lo que se había escrito.
 
-La predicción se escribe antes para que se pueda fallar. Al preparar las tablas por estado hicimos la servilleta de mudar una nave. Hay que mirar en qué fila está y en qué tabla, leer la fila, escribirla en la otra tabla, traer la última para tapar el hueco y corregir dónde ha quedado. Son unas seis líneas. Con el `enum` se traen las 100 000 naves, y con tablas solo las 25 000 que están en el estado que interesa. Las 75 000 de ventaja, a cinco más por mudanza, se gastan con 15 000 mudanzas. Escribimos que con más de un 15 % de naves cambiando en cada fotograma ganaría el `enum`.
+La predicción se escribe antes para que se pueda fallar. Al preparar las tablas por estado hicimos la servilleta de mudar una nave. Hay que mirar en qué fila está y en qué tabla, leer la fila, escribirla en la otra tabla, traer la última para tapar el hueco y corregir dónde ha quedado. Son unas seis líneas. Con el `enum` dentro de la nave se traen las 100 000, y con tablas solo las 25 000 que están en el estado que interesa. Las 75 000 de ventaja, a cinco más por mudanza, se gastan con 15 000 mudanzas. Escribimos que con más de un 15 % de naves cambiando en cada fotograma ganaría el `enum`.
 
 <Predice
   id="cuando-gana-el-enum"
-  pregunta="¿Con qué parte de las naves cambiando de estado en cada fotograma trae menos líneas el `enum`?"
-  ejemplo="diseno-orientado-a-datos/estados"
-  paso="cambian"
+  pregunta="¿Con qué parte de las naves cambiando de estado en cada fotograma empieza a tardar menos el `enum` que las tablas?"
+  ejemplo="diseno-orientado-a-datos/reloj-de-estados"
+  paso="medir"
 >
-  <Opcion>Con un 5 % ya gana</Opcion>
+  <Opcion correcta>Hacia un 5 %</Opcion>
   <Opcion>Alrededor del 15 %, como dice la servilleta</Opcion>
-  <Opcion correcta>Ni siquiera con un 40 %</Opcion>
+  <Opcion>Ni siquiera con un 40 %</Opcion>
   <Respuesta>
 
-<Salida ejemplo="diseno-orientado-a-datos/estados" paso="cambian" />
+<Salida ejemplo="diseno-orientado-a-datos/reloj-de-estados" paso="medir" />
 
-Cada mudanza cuesta 1,7 líneas, y no seis.
+Mientras no cambia ninguna, las tablas van más de cinco veces más rápido. Con un 5 % ya van igual, y con un 40 % tardan cuatro veces más que el `enum`.
 
   </Respuesta>
 </Predice>
 
-Mirando de dónde sale cada línea se ve el error. Una es la fila de la nave que se muda, que está en cualquier parte. Los dos arrays que dicen dónde está cada una suman menos de otra, porque en una línea caben los números de dieciséis naves. Y taparle el hueco sale casi gratis. La última fila de una tabla es la que se acaba de añadir o la de al lado, y sigue en la caché. La servilleta contaba como nuevas unas líneas que se acababan de usar.
+Para saber dónde está el error hay que contar las líneas de verdad:
+
+<Salida ejemplo="diseno-orientado-a-datos/estados" paso="cambian" />
+
+Cada mudanza cuesta 1,7 líneas, y no seis. Una es la fila de la nave que se muda, que está en cualquier parte. Los dos arrays que dicen dónde está cada una suman menos de otra, porque en una línea caben los números de dieciséis naves. Y taparle el hueco sale casi gratis. La última fila de una tabla es la que se acaba de añadir o la de al lado, y sigue en la caché. La servilleta contaba como nuevas unas líneas que se acababan de usar.
+
+Corregir eso la empeora. A 1,7 líneas por mudanza, el `enum` no ganaría hasta un 44 %, y el reloj dice que gana con un 5. El segundo error es haber restado líneas como si todas costaran igual. Las 100 000 naves van seguidas, el procesador las pide por adelantado y salen a 5,1 ns cada una. Una mudanza cae en un sitio que nadie puede adivinar, y tarda 102 ns aunque sean menos de dos líneas. Las que ahorran las tablas eran de las baratas. Suman 0,42 ms, que se gastan con unas 4100 mudanzas, y eso es un 4 %.
+
+La última columna cuenta lo mismo por otro lado. Ahí el estado se ha sacado de la nave y es un byte en su propio array, como el `bool` de las que arden:
+
+<Codigo ejemplo="diseno-orientado-a-datos/estados" archivo="mudar.hpp" region="aparte" />
+
+Preguntar a las 100 000 naves cuesta ahora 1563 líneas, y de las demás solo se traen las que interesan. Son casi cuatro veces menos líneas que con el estado dentro, y mientras no cambia ninguna tarda un poco más. Las naves de ese estado están salteadas y al procesador le cuesta anticiparse. Así que el aviso de Fabian se cumple aquí con los dos. Un `enum` que cambia mucho está bien donde está, y las tablas son para lo que cambia poco.
 
 De haber cambiado el programa sin escribir antes ese 15 %, habríamos visto que iba más rápido y no habríamos aprendido nada. Fabian insiste en el último paso por eso. Pide un informe con lo que se ha hecho y lo que ha salido, porque al escribirlo aparecen las medidas que no cuadran, y porque se lo ahorra al siguiente que tenga el mismo problema <F id="15_lib_2018_fabian_dodbook_08_optimisations" en="«Confirm»" />.
 
-Una medida rara vez dice toda la verdad. Las líneas de `callgrind` salen siempre iguales, y en la primera y la segunda fila del principio son casi las mismas, con una diferencia de cinco veces en el reloj. El reloj dice lo que pasa, pero cambia con la temperatura, con lo que haya abierto y con el procesador. Con las dos se entiende más que con cualquiera sola.
+Una medida rara vez dice toda la verdad. Las líneas de `callgrind` salen siempre iguales, y no dicen cuáles son caras. En la primera y la segunda fila del principio son casi las mismas, con una diferencia de cinco veces en el reloj. El reloj dice lo que pasa, pero cambia con la temperatura, con lo que haya abierto y con el procesador. Con las dos se entiende más que con cualquiera sola.
 
 ## Probar una tabla es comparar dos listas
 
@@ -624,7 +636,7 @@ Una manera, entre otras:
 - `vidas`, otra columna. Se escribe al recibir un disparo y al curarse.
 - `armas_de`, un byte por soldado con el número del arma, y `armas`, una tabla de doce filas con el daño y el alcance. Es la tercera forma normal, y al ajustar un arma se cambia una fila.
 - `nombres`, aparte, porque se lee uno cada muchos fotogramas.
-- `esperan`, con el soldado y la hora a la que puede empezar a curarse. Como todos esperan lo mismo, los que se añaden al final son los últimos en salir, y la tabla está siempre ordenada. En cada fotograma se mira la primera fila. Si a un soldado le vuelven a dar antes, se añade otra fila, y al llegar a la vieja se comprueba que su hora sea la de su último golpe, que hay que tener apuntada.
+- `esperan`, con el soldado y la hora a la que puede empezar a curarse. Como todos esperan lo mismo, los que se añaden al final son los últimos en salir, y la tabla está siempre ordenada. En cada fotograma se empieza por la primera y se sigue mientras a la que toca le haya llegado la hora, porque pueden cumplirla varios a la vez. Si a un soldado le vuelven a dar antes, se añade otra fila, y al llegar a la vieja se comprueba que su hora sea la de su último golpe, que hay que tener apuntada.
 - `heridos`, con los que se están curando ahora. Estar en ella es la respuesta, y se sale al llegar a la vida completa, al recibir otro disparo o al morir.
 
 La búsqueda del enemigo es la transformación más cara. Diez mil soldados mirando a otros tantos son cien millones de distancias, y dos veces por segundo tocan a 3,3 millones por fotograma si se reparten. Aquí cambia más hacerla para todos a la vez que colocar bien los campos. Se reparten los soldados en una cuadrícula una vez, y cada uno mira solo sus casillas cercanas, como en la <C id="deteccion-de-colisiones" />. Los soldados de una misma casilla hacen casi la misma pregunta, y se pueden contestar juntos.

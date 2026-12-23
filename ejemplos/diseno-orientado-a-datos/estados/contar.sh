@@ -15,11 +15,11 @@ cuenta() {
 }
 case $1 in
 cambian)
-    echo "cambian de cien    con etiqueta   con tablas"
+    echo "cambian   enum en la nave   tablas   enum aparte"
     for parte in 0 1 5 10 20 40; do
-        cuantas=$((parte * 1000))
-        printf "%15d%16s%13s\n" $parte \
-            "$(cuenta etiqueta $cuantas 4 si)" "$(cuenta mudanza $cuantas 4 si)"
+        n=$((parte * 1000))
+        printf "%5d %%%18s%9s%14s\n" $parte "$(cuenta dentro $n 4 si)" \
+            "$(cuenta tablas $n 4 si)" "$(cuenta aparte $n 4 si)"
     done ;;
 *)
     echo "              líneas  instrucciones  saltos fallados"

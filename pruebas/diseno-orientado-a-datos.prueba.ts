@@ -114,14 +114,33 @@ it('las veces que se dicen en el texto salen de dividir', async () => {
   expect(Math.round(todas / ocho)).toBe(16);
 });
 
-it('con tablas se traen menos líneas aunque cambien cuatro de cada diez naves', async () => {
-  const filas = [...(await salida('estados')).matchAll(/^ +(\d+) +(\d+) +(\d+)$/gmu)].map(([, ...tres]) =>
-    tres.map(Number),
+it('cuándo compensa tener una tabla por estado, en líneas y en tiempo', async () => {
+  const enLineas = [...(await salida('estados')).matchAll(/^ +(\d+) % +(\d+) +(\d+) +(\d+)$/gmu)].map(
+    ([, ...cuatro]) => cuatro.map(Number),
   );
-  expect(filas.map(([parte]) => parte)).toEqual([0, 1, 5, 10, 20, 40]);
-  for (const [, etiqueta = 0, tablas = 0] of filas) expect(tablas).toBeLessThan(etiqueta);
-  const [quietas = 0, muchas = 0] = [filas[0]?.[2], filas[5]?.[2]];
-  expect(await capitulo()).toContain(`Cada mudanza cuesta ${escrito((muchas - quietas) / 40_000, 1)} líneas`);
+  const enTiempo = [
+    ...(await salida('reloj-de-estados')).matchAll(/^ +(\d+) % +([\d.]+) ms +([\d.]+) ms +([\d.]+) ms$/gmu),
+  ].map(([, ...cuatro]) => cuatro.map(Number));
+  for (const filas of [enLineas, enTiempo])
+    expect(filas.map(([parte]) => parte)).toEqual([0, 1, 5, 10, 20, 40]);
+  const [[, dentro = 0, quietas = 0, aparte = 0] = [], muchas = []] = [enLineas[0], enLineas[5]];
+  for (const [, conEnum = 0, conTablas = 0] of enLineas) expect(conTablas).toBeLessThan(conEnum);
+  const porMudanza = ((muchas[2] ?? 0) - quietas) / 40_000;
+  const texto = await capitulo();
+  expect(texto).toContain(`Cada mudanza cuesta ${escrito(porMudanza, 1)} líneas`);
+  expect(texto).toContain(`no ganaría hasta un ${Math.round(75 / Number(porMudanza.toFixed(1)))} %`);
+  expect((dentro / aparte).toFixed(1)).toBe('3.8');
+
+  const [[, enNave = 0, enTablas = 0, enColumna = 0] = [], , cinco = [], , , cuarenta = []] = enTiempo;
+  const nsPorMudanza = (((cuarenta[2] ?? 0) - enTablas) / 40_000) * 1e6;
+  expect(texto).toContain(`salen a ${escrito((enNave / dentro) * 1e6, 1)} ns cada una`);
+  expect(texto).toContain(`tarda ${Math.floor(nsPorMudanza)} ns`);
+  expect(texto).toContain(`Suman ${escrito(enNave - enTablas, 2)} ms`);
+  expect(((enNave - enTablas) * 1e6) / nsPorMudanza / 100).toBeCloseTo(41, 0);
+  expect(enNave / enTablas).toBeGreaterThan(5);
+  expect(enColumna).toBeGreaterThan(enNave);
+  expect(Math.abs((cinco[1] ?? 0) - (cinco[2] ?? 0))).toBeLessThan(0.1);
+  expect((cuarenta[2] ?? 0) / (cuarenta[1] ?? 1)).toBeGreaterThan(4);
 });
 
 it('lo que se disecciona es el bucle que genera el compilador', async () => {

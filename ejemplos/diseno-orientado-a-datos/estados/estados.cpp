@@ -12,8 +12,10 @@
 #include <string_view>
 #include <vector>
 
+#include "mudar.hpp"
+
 constexpr std::size_t NAVES = 10'000;
-constexpr float DT = 1.0F / 64, DANO = 8;
+constexpr float DANO = 8;
 
 // Entre un fotograma y otro, el resto del juego ocupa la caché.
 void pasa_el_resto_del_juego() {
@@ -107,69 +109,16 @@ double arden(std::string_view como, int fotogramas) {
 
 // ---- Las que cambian de estado
 
-struct alignas(64) Fila {
-    std::uint32_t nave = 0, estado = 0;
-    std::array<float, 14> resto{};
-};
-
-// Se hace algo con las que están en el estado 1.
-void trabaja(std::span<Fila> filas) {
-    for (Fila& f : filas) f.resto[0] += f.resto[1] * DT;
-}
-[[gnu::noinline]] void mide_etiqueta(std::span<Fila> todas,
-                                     std::span<const std::uint32_t> mudan) {
-    for (const std::uint32_t n : mudan)
-        todas[n].estado = (todas[n].estado + 1) % 4;
-    for (Fila& f : todas)
-        if (f.estado == 1) trabaja({&f, 1});
-}
-
-// region: mudanza
-struct PorEstado {
-    std::array<std::vector<Fila>, 4> tablas;
-    std::vector<std::uint32_t> fila;    // en qué fila está cada nave
-    std::vector<std::uint32_t> estado;  // y en qué tabla
-
-    void muda(std::uint32_t nave, std::uint32_t a) {
-        std::vector<Fila>& de = tablas[estado[nave]];
-        std::vector<Fila>& hacia = tablas[a];
-        const std::uint32_t hueco = fila[nave];
-        hacia.push_back(de[hueco]);
-        de[hueco] = de.back();
-        fila[de[hueco].nave] = hueco;
-        de.pop_back();
-        fila[nave] = std::uint32_t(hacia.size() - 1);
-        estado[nave] = a;
-    }
-};
-// endregion
-[[gnu::noinline]] void mide_mudanza(PorEstado& p,
-                                    std::span<const std::uint32_t> mudan) {
-    for (const std::uint32_t n : mudan) p.muda(n, (p.estado[n] + 1) % 4);
-    trabaja(p.tablas[1]);
-}
-
-// Aquí son cien mil, para que no quepan en la caché.
 void cambian(std::string_view como, std::size_t cuantas) {
-    constexpr std::size_t FLOTA = 10 * NAVES;
     std::mt19937 azar{4};
-    std::vector<Fila> todas(FLOTA);
-    PorEstado p;
-    for (auto& tabla : p.tablas) tabla.reserve(FLOTA);
-    for (std::uint32_t n = 0; n < FLOTA; ++n) {
-        todas[n].nave = n;
-        todas[n].estado = std::uint32_t(azar() % 4);
-        auto& tabla = p.tablas[todas[n].estado];
-        p.fila.push_back(std::uint32_t(tabla.size()));
-        p.estado.push_back(todas[n].estado);
-        tabla.push_back(todas[n]);
-    }
+    Flota flota{azar};
     std::vector<std::uint32_t> mudan(cuantas);
     for (int f = 0; f < 4; ++f) {
         for (std::uint32_t& n : mudan) n = std::uint32_t(azar() % FLOTA);
         pasa_el_resto_del_juego();
-        if (como == "etiqueta") mide_etiqueta(todas, mudan);
-        if (como == "mudanza") mide_mudanza(p, mudan);
+        if (como == "dentro") mide_dentro(flota.todas, mudan);
+        if (como == "aparte") mide_aparte(flota.todas, flota.estado, mudan);
+        if (como == "tablas") mide_tablas(flota.p, mudan);
     }
 }
 

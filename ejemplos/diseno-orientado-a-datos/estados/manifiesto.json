@@ -3,6 +3,7 @@
   "titulo": "Preguntar por el estado o tener una tabla por estado",
   "archivos": [
     "estados.cpp",
+    "mudar.hpp",
     "contar.sh"
   ],
   "pasos": [

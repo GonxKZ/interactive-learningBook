@@ -1,0 +1,38 @@
+{
+  "id": "cpp-en-la-gpu/relajado",
+  "huella": "efaa57401ad68a038ac2214ea5e3095e383a7b4f700e6daa0866980c6c4a3e5d",
+  "huellas": {
+    "manifiesto": "11740a05821fe2c4cdf256fe0f752caa683d5dc58434cf5cfa44eef5dca30116",
+    "archivos": [
+      {
+        "nombre": "divide.cu",
+        "huella": "c5a348c412fb0814b44171e8782caad2eb8041ecac07007771b86dbde1f8e594"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:42:42.327Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --expt-relaxed-constexpr divide.cu -o divide\n./divide",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entre 4: 3 y 1, no error\nentre 0: -1 y -1, no error\n",
+      "errores": ""
+    },
+    {
+      "id": "ptx",
+      "orden": "nvcc -std=c++20 -arch=sm_89 --expt-relaxed-constexpr -ptx divide.cu -o - | sed -n '/entry/,/^}/p' | grep -v '^$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".visible .entry _Z6kernelPii(\n\t.param .u64 _Z6kernelPii_param_0,\n\t.param .u32 _Z6kernelPii_param_1\n)\n{\n\t.reg .pred \t%p<2>;\n\t.reg .b32 \t%r<5>;\n\t.reg .b64 \t%rd<3>;\n\tld.param.u64 \t%rd1, [_Z6kernelPii_param_0];\n\tld.param.u32 \t%r1, [_Z6kernelPii_param_1];\n\tsetp.eq.s32 \t%p1, %r1, 0;\n\t@%p1 bra \t$L__BB0_2;\n\tcvta.to.global.u64 \t%rd2, %rd1;\n\tmov.u32 \t%r2, 12;\n\tdiv.s32 \t%r3, %r2, %r1;\n\tst.global.u32 \t[%rd2], %r3;\n\tmov.u32 \t%r4, 1;\n\tst.global.u32 \t[%rd2+4], %r4;\n\tret;\n$L__BB0_2:\n}\n",
+      "errores": ""
+    }
+  ]
+}

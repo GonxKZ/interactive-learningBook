@@ -1,0 +1,68 @@
+{
+  "id": "lenguaje-e-implementacion/v8",
+  "titulo": "Una suma de JavaScript por dentro",
+  "archivos": [
+    "suma.js",
+    "apunte.js",
+    "otra-vez.js",
+    "codigo.sh"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "bytecode",
+      "titulo": "El bytecode de V8",
+      "orden": "node --print-bytecode --print-bytecode-filter=suma suma.js | sed -n 's/^.*@ *\\([0-9]*\\) : [0-9a-f ]*[0-9a-f]  */\\1  /p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Add a0, [0]"
+        }
+      }
+    },
+    {
+      "id": "apunte",
+      "titulo": "Lo que se apunta en el hueco",
+      "orden": "node --allow-natives-syntax apunte.js | grep -E '^(antes|después)|slot #0' | sed 's/ - slot #0 BinaryOp //; s/ {//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SignedSmall"
+        }
+      }
+    },
+    {
+      "id": "codigo",
+      "titulo": "El código máquina de la suma",
+      "orden": "sh codigo.sh suma.js 19 54\necho …\nsh codigo.sh suma.js a0 a8",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "not a Smi"
+        }
+      }
+    },
+    {
+      "id": "traza",
+      "titulo": "La apuesta que falla",
+      "orden": "node --no-maglev --no-use-osr --no-concurrent-recompilation --trace-deopt suma.js | sed -E 's/0x[0-9a-f]+ //g; s/ \\(sfi = [^)]*\\)//; s/, FP to SP.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "not a Smi"
+        }
+      }
+    },
+    {
+      "id": "segunda",
+      "titulo": "El código que se hace después",
+      "orden": "sh codigo.sh otra-vez.js 19 2b 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(Add)"
+        }
+      }
+    }
+  ]
+}

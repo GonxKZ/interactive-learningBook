@@ -1,0 +1,15 @@
+{
+  "id": "bloques-y-teselas/en-el-sitio",
+  "titulo": "Transponer una matriz sobre sí misma",
+  "archivos": ["sitio.c"],
+  "pasos": [
+    {
+      "id": "comprobar",
+      "titulo": "Contra la versión de dos bucles",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra sitio.c -o sitio && ./sitio",
+      "espera": { "clase": "exito", "salida": { "contiene": "100 lados de 100" } },
+      "limites": { "segundos": 60, "memoriaMiB": 2048 }
+    }
+  ],
+  "determinista": true
+}

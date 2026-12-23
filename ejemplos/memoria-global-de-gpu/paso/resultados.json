@@ -1,0 +1,37 @@
+{
+  "id": "memoria-global-de-gpu/paso",
+  "huella": "d70c2854270e84cb6a9053b4c89c081f669769a7de1dd6b9c2c68d3ac55b4425",
+  "huellas": {
+    "manifiesto": "19ed685db1631a3c5c474731105c3d341cafb63d47c66ef433f92d9473bf249b",
+    "archivos": [
+      {
+        "nombre": "paso.cu",
+        "huella": "3373f41e5704bd607665a59ebf93dc1fe328555ad94050d98dca304ce2611c13"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:50:48.053Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.79
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 paso.cu -o paso && ./paso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "        sectores            GB/s        GB/s que\npaso    por warp     ms     pedidos     viajan\n   1         4.0   0.52         260        260\n   2         8.0   0.90         149        224\n   3        12.0   1.16         116        232\n   4        16.0   1.39          97        242\n   6        24.0   1.94          69        242\n   8        32.0   2.48          54        243\n  16        32.0   2.49          54        243\n  32        32.0   2.49          54        243\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "limites-de-lo-distribuido/detector",
+  "titulo": "Dar por muerta a una máquina callada",
+  "archivos": [
+    "detector.py"
+  ],
+  "pasos": [
+    {
+      "id": "plazos",
+      "titulo": "Cuántas veces se equivoca cada plazo",
+      "orden": "python3 detector.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "doblando"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

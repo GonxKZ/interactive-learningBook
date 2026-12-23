@@ -1,0 +1,80 @@
+{
+  "id": "cadenas-en-java/por-dentro",
+  "titulo": "Los bytes de un String",
+  "archivos": [
+    "Campos.java",
+    "Dentro.java",
+    "Euro.java",
+    "Sitios.java",
+    "Comparte.java"
+  ],
+  "pasos": [
+    {
+      "id": "cerrado",
+      "titulo": "Lo que pasa sin pedir permiso",
+      "orden": "javac Campos.java Dentro.java Euro.java Comparte.java && java Dentro 2>&1 | head -n 1 | grep -oE 'InaccessibleObjectException|module java.base does not .opens java.lang.'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "InaccessibleObjectException"
+        }
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "Cuatro textos por dentro",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED Dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "61 f1 6f"
+        }
+      }
+    },
+    {
+      "id": "sin-compactar",
+      "titulo": "Los mismos, como antes de Java 9",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED -XX:-CompactStrings Dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "61 00 f1 00 6f 00"
+        }
+      }
+    },
+    {
+      "id": "euro",
+      "titulo": "Mil letras y un euro",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED Euro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2002"
+        }
+      }
+    },
+    {
+      "id": "sitios",
+      "titulo": "Dónde está cada campo",
+      "orden": "javac Sitios.java 2>/dev/null && java Sitios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "byte 20  byte[] value"
+        }
+      }
+    },
+    {
+      "id": "comparte",
+      "titulo": "Dos textos y un array",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED Comparte",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "false\\n.*true\\n.*false"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,50 @@
+{
+  "id": "deduccion-de-plantillas/conversiones",
+  "titulo": "Lo que se convierte y lo que no",
+  "determinista": true,
+  "archivos": [
+    "caja.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "caja",
+      "titulo": "Las cuatro llamadas que valen, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100\n5\n5 y 5\n7"
+        }
+      }
+    },
+    {
+      "id": "caja-clang",
+      "titulo": "Las cuatro llamadas que valen, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100\n5\n5 y 5\n7"
+        }
+      }
+    },
+    {
+      "id": "cinco",
+      "titulo": "Un 5 donde se pide una caja, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCINCO caja.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "mismatched types ‘Caja<T>’ and ‘int’"
+      }
+    },
+    {
+      "id": "cinco-clang",
+      "titulo": "Un 5 donde se pide una caja, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCINCO caja.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "could not match 'Caja<T>' against 'int'"
+      }
+    }
+  ]
+}

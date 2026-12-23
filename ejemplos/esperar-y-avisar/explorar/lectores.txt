@@ -1,0 +1,24 @@
+leen = 0
+escribe = 0
+
+2 hilos lee, en bucle:
+    coge m
+    mientras escribe == 1: espera c
+    leen = leen + 1
+    suelta m
+    exige escribe == 0
+    coge m
+    leen = leen - 1
+    avisa a todos c
+    suelta m
+
+1 hilo cambia, en bucle:
+    coge m
+    mientras escribe == 1 o leen > 0: espera c
+    escribe = 1
+    suelta m
+    exige leen == 0
+    coge m
+    escribe = 0
+    avisa a todos c
+    suelta m

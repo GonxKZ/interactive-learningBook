@@ -1,0 +1,53 @@
+{
+  "id": "unsafe-rust/quien-avisa",
+  "huella": "7fd08f74dd4dd6e597f53f270df8d62840bc91692e8e2788494c8da46f21e664",
+  "huellas": {
+    "manifiesto": "06e3539492119edcf83716a0318a440ebe8dac1d6d35a881231f64c0746d0dab",
+    "archivos": [
+      {
+        "nombre": "liberada.rs",
+        "huella": "48d259e1f04e0214739c0718e67738de267e83b7d03b2cf07f3601869b04f811"
+      },
+      {
+        "nombre": "fuera.rs",
+        "huella": "18d38fc1e55f0c9a082de45f7c8287c1f53b0daf79a4881f2cd73c984f09a893"
+      },
+      {
+        "nombre": "sin_escribir.rs",
+        "huella": "f2853802726a36a9f42919758becd045a2c5756031d283d98d0fbcd21cc28828"
+      },
+      {
+        "nombre": "booleano.rs",
+        "huella": "3ad67ce405903b7bcd1aa2c3a89f2e0fc0165faf045e71390fdaac40974034a1"
+      },
+      {
+        "nombre": "dos_a_la_vez.rs",
+        "huella": "7aa45141836fabf4f2d17b12f763314de58c0e1b5c098d00b8373d1d1e828a1d"
+      },
+      {
+        "nombre": "carrera.rs",
+        "huella": "a0eff8a60327595772d1b800fa7af7a6e71ea37d7a673466fe7729f0a85e4791"
+      },
+      {
+        "nombre": "mira.sh",
+        "huella": "50ca7acb71ffdb817833d7cda86f854e83d7714c6f57cf8b14e290646d52311a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:05:10.664Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "bash mira.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               depurando  optimizado ASan       Valgrind   Miri\nliberada       -          -          avisa      avisa      avisa\nfuera          -          -          -          -          avisa\nsin_escribir   -          avisa      -          avisa      avisa\nbooleano       -          -          -          -          avisa\ndos_a_la_vez   -          -          -          -          avisa\ncarrera        -          -          -          -          avisa\n",
+      "errores": "mira.sh: line 9:   296 Illegal instruction        (core dumped) $orden > /dev/null 2>&1\n"
+    }
+  ]
+}

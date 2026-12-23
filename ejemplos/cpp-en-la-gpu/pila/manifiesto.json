@@ -1,0 +1,52 @@
+{
+  "id": "cpp-en-la-gpu/pila",
+  "titulo": "La pila de cada hilo",
+  "archivos": ["arbol.cu", "coste.cu"],
+  "determinista": false,
+  "pasos": [
+    {
+      "id": "marco",
+      "titulo": "Lo que ocupa cada llamada",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -Xptxas -v -c arbol.cu 2>&1 | c++filt | grep -A1 'properties for suma'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "stack frame"
+        }
+      }
+    },
+    {
+      "id": "por-defecto",
+      "titulo": "Con la pila de fábrica",
+      "orden": "nvcc -std=c++20 -arch=sm_89 arbol.cu -o arbol\n./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "illegal memory access"
+        }
+      }
+    },
+    {
+      "id": "mas",
+      "titulo": "Con 64 KiB para cada hilo",
+      "orden": "./arbol 65536",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 niveles: suma 1000, no error"
+        }
+      }
+    },
+    {
+      "id": "coste",
+      "titulo": "Lo que se aparta de la tarjeta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 coste.cu -o coste\n./coste",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "out of memory"
+        }
+      }
+    }
+  ]
+}

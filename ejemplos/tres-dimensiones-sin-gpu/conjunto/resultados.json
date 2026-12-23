@@ -1,0 +1,29 @@
+{
+  "id": "tres-dimensiones-sin-gpu/conjunto",
+  "huella": "5ed45a55a9fe9715d5b8c8b0537c3ddaa85e306644d68059794cc175f6967d7d",
+  "huellas": {
+    "manifiesto": "39aff0153fc11e3aaa66fc8b8ac42ab6c7d5630e4711830b8c72066adf209030",
+    "archivos": [
+      {
+        "nombre": "conjunto.cpp",
+        "huella": "0d6f7f2389ba98f2afd2dce2dce6d0e4746676a0855ac79e795a4ea606e85b8c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:18:20.731Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror conjunto.cpp -o conjunto && ./conjunto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1024 hojas. Desde una se ven 13 de media, y 27 como mucho\n131072 bytes, y comprimidos, 18741\n................................\n................................\n................................\n................................\n........ooo.....................\n........ooooo...................\n....ooooo@o.....................\n.......ooooo....................\n.......o.oooo...................\n.........o......................\n.........o......................\n................................\n................................\n",
+      "errores": ""
+    }
+  ]
+}

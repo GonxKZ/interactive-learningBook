@@ -1,0 +1,43 @@
+{
+  "id": "referencias/otros",
+  "huella": "3e8347ab69533d08ed837dc9311f6d6a409ab8fd1487ff0ddb2f70f8b0e16257",
+  "huellas": {
+    "manifiesto": "dd5a3478e73ee756a85e66322251b588fef8e01c6a92420f4448d8428e2d24a0",
+    "archivos": [
+      {
+        "nombre": "Marcador.java",
+        "huella": "70de4d2e33ad2999ad9b1e7e75b4210c4a43002f27b28cd100dcfdd19a31a276"
+      },
+      {
+        "nombre": "mejor.rs",
+        "huella": "24fdfc590a898f6fdf06e5b972b3ab76acd67024b3453e9e5d03d52611676568"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:51:22.409Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "javac Marcador.java && java Marcador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 20\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 mejor.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0716]: temporary value dropped while borrowed\n --> mejor.rs:8:24\n  |\n8 |     let mejor = mayor(&leer(), &3);\n  |                        ^^^^^^     - temporary value is freed at the end of this statement\n  |                        |\n  |                        creates a temporary value which is freed while still in use\n9 |     println!(\"{mejor}\");\n  |                ----- borrow later used here\n  |\nhelp: consider using a `let` binding to create a longer lived value\n  |\n8 ~     let binding = leer();\n9 ~     let mejor = mayor(&binding, &3);\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0716`.\n"
+    }
+  ]
+}

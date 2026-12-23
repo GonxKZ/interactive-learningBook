@@ -1,0 +1,55 @@
+{
+  "id": "especializar-y-sobrecargar/compiten",
+  "titulo": "Una función y una plantilla",
+  "determinista": true,
+  "archivos": [
+    "escribir.cpp",
+    "colecciones.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "escribir",
+      "titulo": "Quién gana cada vez, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra escribir.cpp -o escribir && ./escribir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int\nplantilla\nplantilla\nplantilla"
+        }
+      }
+    },
+    {
+      "id": "escribir-clang",
+      "titulo": "Quién gana cada vez, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escribir.cpp -o escribir && ./escribir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int\nplantilla\nplantilla\nplantilla"
+        }
+      }
+    },
+    {
+      "id": "colecciones",
+      "titulo": "La que no encaja se retira, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra colecciones.cpp -o colecciones && ./colecciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 elementos\n3 letras"
+        }
+      }
+    },
+    {
+      "id": "colecciones-clang",
+      "titulo": "La que no encaja se retira, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra colecciones.cpp -o colecciones && ./colecciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 elementos\n3 letras"
+        }
+      }
+    }
+  ]
+}

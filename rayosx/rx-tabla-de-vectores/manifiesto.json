@@ -50,7 +50,6 @@
   "notas": [
     {
       "capa": "x86-os",
-      "de": "for (;;) {",
       "contiene": "jmp",
       "texto": "El bucle vacío es un salto a sí mismo. De aquí no se sale."
     }

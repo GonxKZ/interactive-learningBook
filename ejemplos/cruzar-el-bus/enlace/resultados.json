@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/enlace",
+  "huella": "20b8a17a3dc2928ac35afac65f29778796b300f0c036e3b9acd64a15045a6e2a",
+  "huellas": {
+    "manifiesto": "a879293c6a42ca270884a8d52eba104675dc74ced9003f5adaee9463bcd01fe5",
+    "archivos": [
+      {
+        "nombre": "ocupar.cu",
+        "huella": "388177e53ca0396f565b64eb0a744c09ec66761a4aa538350cefbe4ad7868283"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:16:39.382Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 58.67
+  },
+  "pasos": [
+    {
+      "id": "mirar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 ocupar.cu -o ocupar && ./ocupar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin hacer nada\n  generacion 2 de 4, 8 carriles\ncon cien copias pendientes\n  generacion 4 de 4, 8 carriles\n",
+      "errores": "ocupar.cu(8): warning #1650-D: result of call is not used\n      std::system(\"nvidia-smi --query-gpu=pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current --format=csv,noheader |\"\n      ^\n\nRemark: The warnings can be suppressed with \"-diag-suppress <warning-number>\"\n\nocupar.cu(8): warning #1650-D: result of call is not used\n      std::system(\"nvidia-smi --query-gpu=pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current --format=csv,noheader |\"\n      ^\n\nRemark: The warnings can be suppressed with \"-diag-suppress <warning-number>\"\n\nocupar.cu: In function ‘void mirar(const char*)’:\nocupar.cu:8:12: warning: ignoring return value of ‘int system(const char*)’ declared with attribute ‘warn_unused_result’ [-Wunused-result]\n    8 |     std::system(\"nvidia-smi --query-gpu=pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current --format=csv,noheader |\"\n      |     ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~                                                                                  \n"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/barreras",
+  "huella": "7376c4ca85010ebebd843c09bb877ad0e4466b211f1f13436ed33ce84b5aafb7",
+  "huellas": {
+    "manifiesto": "98bf3f268f757e5a77db9533021b0879a0c4da8141200552abcb98db2873b484",
+    "archivos": [
+      {
+        "nombre": "cuelgue.cu",
+        "huella": "f2ee9ec9cfad9fa577dbb02e40e03fd6fd3c184438b7b194b3ea8fcf04f8d249"
+      },
+      {
+        "nombre": "isla.cu",
+        "huella": "ba47dff3badf0ade3e2edca6dae5f256ba79634751f3afb777a4e8459703741d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:14:12.427Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 37.22
+  },
+  "pasos": [
+    {
+      "id": "cuelgue",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuelgue.cu -o cuelgue && { timeout 5 ./cuelgue || echo 'a los 5 segundos seguía en marcha'; }",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a los 5 segundos seguía en marcha\n",
+      "errores": ""
+    },
+    {
+      "id": "islas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 isla.cu -o isla && ./isla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  .  .  #  #  #  #  .  .  .  #  .  .  #  #  #  #  #  #  #  .  .  .  .  #  #  .  .  .  .  .  .\n  .  .  2  2  2  2  .  .  .  9  .  . 12 12 12 12 12 12 12  .  .  .  . 23 23  .  .  .  .  .  .\n\n7 vueltas\n",
+      "errores": ""
+    }
+  ]
+}

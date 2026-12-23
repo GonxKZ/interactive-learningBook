@@ -1,0 +1,69 @@
+{
+  "id": "generar-codigo/baldosas",
+  "huella": "c2c2d7919d844ec7a0fba37f0c6985344f409f3044d0ff85b3c963187c08c5f5",
+  "huellas": {
+    "manifiesto": "41a589241f664013174c2a561755740a7a2465958726ae3562d448fa6f393305",
+    "archivos": [
+      {
+        "nombre": "arbol.ts",
+        "huella": "600d4836f584649a404713642a702b75d82e895567bdab976056460036d0ddc5"
+      },
+      {
+        "nombre": "baldosas.ts",
+        "huella": "1d7c7238cc63bfbacc0e12b136c62da1105c814b81dd5a0886d77d1b0c0a85f8"
+      },
+      {
+        "nombre": "cubre.ts",
+        "huella": "ad9bb97373fc7a288a54c5ca3008da7e64de5646b7459f4fc730424ddd791833"
+      },
+      {
+        "nombre": "ver.ts",
+        "huella": "2a27c8fc7f3b84bfd0bf0e09a364fb4b6eccaa40405c9c7a0a5e7e1cf88975ac"
+      },
+      {
+        "nombre": "nueve.ts",
+        "huella": "c00f94bd39691e92d1babdf7068936b41ed4368218200714c0e402b8612875d3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:42:11.258Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "carga",
+      "orden": "node ver.ts voraz znver4 'carga(suma(suma(v, mul(i, 8)), 16))'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "movq 16(v,i,8), t1\ncoste 51\n",
+      "errores": ""
+    },
+    {
+      "id": "nueve",
+      "orden": "for arbol in 'mul(a, 9)' 'mul(a, 45)' 'mul(mul(a, 9), 5)'; do\n  echo \"$arbol\"\n  TABLA=./nueve.ts node ver.ts optima skylake \"$arbol\"\n  echo\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mul(a, 9)\nleaq (a,a,8), t1\ncoste 11\n\nmul(a, 45)\nimulq $45, a, t1\ncoste 31\n\nmul(mul(a, 9), 5)\nleaq (a,a,8), t1\nleaq (t1,t1,4), t2\ncoste 22\n\n",
+      "errores": ""
+    },
+    {
+      "id": "skylake",
+      "orden": "node ver.ts voraz skylake 'suma(suma(b, mul(a, 8)), 16)'\necho\nnode ver.ts optima skylake 'suma(suma(b, mul(a, 8)), 16)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leaq 16(b,a,8), t1\ncoste 31\n\nleaq (b,a,8), t1\naddq $16, t1 → t2\ncoste 22\n",
+      "errores": ""
+    },
+    {
+      "id": "znver4",
+      "orden": "node ver.ts optima znver4 'suma(suma(b, mul(a, 8)), 16)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leaq 16(b,a,8), t1\ncoste 21\n",
+      "errores": ""
+    }
+  ]
+}

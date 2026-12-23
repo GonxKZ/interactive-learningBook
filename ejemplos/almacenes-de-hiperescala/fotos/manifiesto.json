@@ -1,0 +1,70 @@
+{
+  "id": "almacenes-de-hiperescala/fotos",
+  "titulo": "Todas las fotos en un archivo",
+  "archivos": [
+    "almacen.py"
+  ],
+  "pasos": [
+    {
+      "id": "una",
+      "titulo": "Una aguja, byte a byte",
+      "orden": "python3 almacen.py una",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "41 no son de la foto"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "lecturas",
+      "titulo": "Cien fotos",
+      "orden": "python3 almacen.py lecturas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100 lecturas"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "compactar",
+      "titulo": "Borrar y compactar",
+      "orden": "python3 almacen.py compactar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "72.9 MB"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "arrancar",
+      "titulo": "Después de un apagón",
+      "orden": "python3 almacen.py arrancar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la 8, recién borrada: borrada"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

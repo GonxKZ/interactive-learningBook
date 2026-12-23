@@ -1,0 +1,108 @@
+Quién contesta a cada lector
+
+El núcleo 0 escribe `dato` y los otros tres lo leen, dos veces. Fíjate en quién manda la línea a cada uno, y en si la memoria está al día.
+
+¿Cuántas veces recibe la memoria la línea con MOESI?
+  (x) Ninguna
+  ( ) Dos, una por cada escritura
+  ( ) Seis, una por cada lectura
+
+Ninguna. El núcleo 0 se queda en O y contesta él a todos: la línea va 6 veces de una caché a otra. Con MESI contesta a uno, pasa a S y la memoria tiene que guardar la línea (2 veces) para poder contestar a los demás. A cambio, con MOESI la memoria se queda atrasada, y el día que el núcleo 0 necesite el sitio tendrá que mandársela.
+
+MESI (24 pasos)
+1. El núcleo 0 escribe 1 en `dato`
+   El núcleo 0 quiere escribir 1 en `dato`. No tiene la línea 0. Pide GetM por el bus.
+2. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. Contesta la memoria, que está al día.
+3. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 0, y la guarda en M. Escribe 1 en `dato`.
+4. El núcleo 1 lee `dato`
+   El núcleo 1 quiere leer `dato`. No tiene la línea 0. Pide GetS por el bus.
+5. Llega el GetS del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para leer. El núcleo 0 la tenía en M: la manda al núcleo 1 y a la memoria, y la suya pasa a S.
+6. Llega al núcleo 1 la línea que manda el núcleo 0
+   La memoria la guarda y vuelve a estar al día. Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 1.
+7. El núcleo 2 lee `dato`
+   El núcleo 2 quiere leer `dato`. No tiene la línea 0. Pide GetS por el bus.
+8. Llega el GetS del núcleo 2
+   Todos oyen que el núcleo 2 quiere la línea 0 para leer. Contesta la memoria, que está al día.
+9. Llega al núcleo 2 la línea que manda la memoria
+   Al núcleo 2 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 1.
+10. El núcleo 3 lee `dato`
+   El núcleo 3 quiere leer `dato`. No tiene la línea 0. Pide GetS por el bus.
+11. Llega el GetS del núcleo 3
+   Todos oyen que el núcleo 3 quiere la línea 0 para leer. Contesta la memoria, que está al día.
+12. Llega al núcleo 3 la línea que manda la memoria
+   Al núcleo 3 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 1.
+13. El núcleo 0 escribe 2 en `dato`
+   El núcleo 0 quiere escribir 2 en `dato`. Tiene la línea 0 en S, que deja leer y no escribir. Pide GetM por el bus.
+14. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. Los núcleos 1, 2 y 3 pierden su copia, que estaba en S. Contesta la memoria, que manda la línea aunque el 0 ya la tenga.
+15. Llega al núcleo 0 la línea que manda la memoria
+   El núcleo 0 ya puede escribir: su copia de la línea 0 pasa a M. Escribe 2 en `dato`.
+16. El núcleo 1 lee `dato`
+   El núcleo 1 quiere leer `dato`. Su copia de la línea 0 ya no vale, y en ella `dato` se quedó en 1. Pide GetS por el bus.
+17. Llega el GetS del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para leer. El núcleo 0 la tenía en M: la manda al núcleo 1 y a la memoria, y la suya pasa a S.
+18. Llega al núcleo 1 la línea que manda el núcleo 0
+   La memoria la guarda y vuelve a estar al día. Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 2.
+19. El núcleo 2 lee `dato`
+   El núcleo 2 quiere leer `dato`. Su copia de la línea 0 ya no vale, y en ella `dato` se quedó en 1. Pide GetS por el bus.
+20. Llega el GetS del núcleo 2
+   Todos oyen que el núcleo 2 quiere la línea 0 para leer. Contesta la memoria, que está al día.
+21. Llega al núcleo 2 la línea que manda la memoria
+   Al núcleo 2 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 2.
+22. El núcleo 3 lee `dato`
+   El núcleo 3 quiere leer `dato`. Su copia de la línea 0 ya no vale, y en ella `dato` se quedó en 1. Pide GetS por el bus.
+23. Llega el GetS del núcleo 3
+   Todos oyen que el núcleo 3 quiere la línea 0 para leer. Contesta la memoria, que está al día.
+24. Llega al núcleo 3 la línea que manda la memoria
+   Al núcleo 3 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 2.
+
+MOESI (23 pasos)
+1. El núcleo 0 escribe 1 en `dato`
+   El núcleo 0 quiere escribir 1 en `dato`. No tiene la línea 0. Pide GetM por el bus.
+2. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. Contesta la memoria, que está al día.
+3. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 0, y la guarda en M. Escribe 1 en `dato`.
+4. El núcleo 1 lee `dato`
+   El núcleo 1 quiere leer `dato`. No tiene la línea 0. Pide GetS por el bus.
+5. Llega el GetS del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para leer. El núcleo 0 la tenía en M: la manda al núcleo 1, y la suya pasa a O.
+6. Llega al núcleo 1 la línea que manda el núcleo 0
+   Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 1.
+7. El núcleo 2 lee `dato`
+   El núcleo 2 quiere leer `dato`. No tiene la línea 0. Pide GetS por el bus.
+8. Llega el GetS del núcleo 2
+   Todos oyen que el núcleo 2 quiere la línea 0 para leer. El núcleo 0 la tenía en O: la manda al núcleo 2 y sigue teniéndola en O.
+9. Llega al núcleo 2 la línea que manda el núcleo 0
+   Al núcleo 2 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 1.
+10. El núcleo 3 lee `dato`
+   El núcleo 3 quiere leer `dato`. No tiene la línea 0. Pide GetS por el bus.
+11. Llega el GetS del núcleo 3
+   Todos oyen que el núcleo 3 quiere la línea 0 para leer. El núcleo 0 la tenía en O: la manda al núcleo 3 y sigue teniéndola en O.
+12. Llega al núcleo 3 la línea que manda el núcleo 0
+   Al núcleo 3 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 1.
+13. El núcleo 0 escribe 2 en `dato`
+   El núcleo 0 quiere escribir 2 en `dato`. Tiene la línea 0 en O, que deja leer y no escribir. Pide GetM por el bus.
+14. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. Los núcleos 1, 2 y 3 pierden su copia, que estaba en S. El núcleo 0 ya puede escribir: su copia de la línea 0 pasa a M. Escribe 2 en `dato`.
+15. El núcleo 1 lee `dato`
+   El núcleo 1 quiere leer `dato`. Su copia de la línea 0 ya no vale, y en ella `dato` se quedó en 1. Pide GetS por el bus.
+16. Llega el GetS del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para leer. El núcleo 0 la tenía en M: la manda al núcleo 1, y la suya pasa a O.
+17. Llega al núcleo 1 la línea que manda el núcleo 0
+   Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 2.
+18. El núcleo 2 lee `dato`
+   El núcleo 2 quiere leer `dato`. Su copia de la línea 0 ya no vale, y en ella `dato` se quedó en 1. Pide GetS por el bus.
+19. Llega el GetS del núcleo 2
+   Todos oyen que el núcleo 2 quiere la línea 0 para leer. El núcleo 0 la tenía en O: la manda al núcleo 2 y sigue teniéndola en O.
+20. Llega al núcleo 2 la línea que manda el núcleo 0
+   Al núcleo 2 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 2.
+21. El núcleo 3 lee `dato`
+   El núcleo 3 quiere leer `dato`. Su copia de la línea 0 ya no vale, y en ella `dato` se quedó en 1. Pide GetS por el bus.
+22. Llega el GetS del núcleo 3
+   Todos oyen que el núcleo 3 quiere la línea 0 para leer. El núcleo 0 la tenía en O: la manda al núcleo 3 y sigue teniéndola en O.
+23. Llega al núcleo 3 la línea que manda el núcleo 0
+   Al núcleo 3 le llega la línea 0, y la guarda en S. Lee `dato`, que vale 2.

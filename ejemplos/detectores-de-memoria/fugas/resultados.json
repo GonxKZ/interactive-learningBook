@@ -1,0 +1,38 @@
+{
+  "id": "detectores-de-memoria/fugas",
+  "huella": "520333a38801cdbbf61c1d3bf1854774f9e395d52d2acc2404c756e0287b5b60",
+  "huellas": {
+    "manifiesto": "a78e2e76f99ea17e443dcc303ea1e7af2e37bf534ce3d1c518b3ed7dacbf0b9d",
+    "archivos": [
+      {
+        "nombre": "fugas.c",
+        "huella": "0e9aa81256751f1b848219a3984b71927c7cda3f919c9fbdb142d4ce3707ac9e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:26:44.456Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "con-memcheck",
+      "orden": "gcc -std=c23 -g fugas.c -o fugas && valgrind --leak-check=full --show-leak-kinds=all ./fugas 2>&1 | grep -E 'loss record|main|lost:|reachable:|SUMMARY' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›== HEAP SUMMARY:\n==‹pid›== 64 bytes in 1 blocks are still reachable in loss record 1 of 4\n==‹pid›==    by ‹A›: main (fugas.c:17)\n==‹pid›== 64 bytes in 1 blocks are possibly lost in loss record 2 of 4\n==‹pid›==    by ‹A+0x2f›: main (fugas.c:23)\n==‹pid›== 64 bytes in 1 blocks are indirectly lost in loss record 3 of 4\n==‹pid›==    by ‹A+0x11›: main (fugas.c:19)\n==‹pid›== 128 (64 direct, 64 indirect) bytes in 1 blocks are definitely lost in loss record 4 of 4\n==‹pid›==    by ‹A+0x19›: main (fugas.c:19)\n==‹pid›== LEAK SUMMARY:\n==‹pid›==    definitely lost: 64 bytes in 1 blocks\n==‹pid›==    indirectly lost: 64 bytes in 1 blocks\n==‹pid›==      possibly lost: 64 bytes in 1 blocks\n==‹pid›==    still reachable: 64 bytes in 1 blocks\n==‹pid›== ERROR SUMMARY: 2 errors from 2 contexts (suppressed: 0 from 0)\n"
+    },
+    {
+      "id": "con-asan",
+      "orden": "gcc -std=c23 -g -fsanitize=address fugas.c -o fugas && ./fugas 2>&1 | grep -E 'ERROR|leak of|main|SUMMARY' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: LeakSanitizer: detected memory leaks\nDirect leak of 64 byte(s) in 1 object(s) allocated from:\n    #2 ‹A› in main fugas.c:19\n    #3 ‹B› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #4 ‹B+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\nIndirect leak of 64 byte(s) in 1 object(s) allocated from:\n    #2 ‹A-0x8› in main fugas.c:19\n    #3 ‹B› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #4 ‹B+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\nSUMMARY: AddressSanitizer: 128 byte(s) leaked in 2 allocation(s).\n"
+    }
+  ]
+}

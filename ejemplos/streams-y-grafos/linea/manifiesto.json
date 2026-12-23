@@ -1,0 +1,68 @@
+{
+  "id": "streams-y-grafos/linea",
+  "titulo": "Lo que hace cada motor en cada milisegundo, con Nsight Systems",
+  "archivos": [
+    "linea.cu",
+    "linea.py"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 linea.cu -o linea",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "uno",
+      "titulo": "Cuatro trozos en un stream",
+      "orden": "nsys profile -t cuda -f true -o registro ./linea 1 > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 linea.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^total: \\d+ ms$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "Cuatro trozos en dos streams",
+      "orden": "nsys profile -t cuda -f true -o registro ./linea 2 > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 linea.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^total: \\d+ ms$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Cuatro trozos en tres streams",
+      "orden": "nsys profile -t cuda -f true -o registro ./linea 3 > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 linea.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^total: \\d+ ms$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

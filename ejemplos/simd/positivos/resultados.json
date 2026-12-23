@@ -1,0 +1,65 @@
+{
+  "id": "simd/positivos",
+  "huella": "f95c45e1cb17e04673ea2944af5b7e703f3648e75b6f963995e0ca664b40daaa",
+  "huellas": {
+    "manifiesto": "e481f109e6b9d9d7a9fa0186af46e0688551ff729f45b8573faba215650bf434",
+    "archivos": [
+      {
+        "nombre": "positivos.cpp",
+        "huella": "d1cbf328c99d481ead2b57fa82751103ce4da073ac4455a9aee3a0e9e2083b33"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "c60a6f91b36014e3ace2a7a986a3d18e330619587da25b099b1bf547d2b954a6"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "70e5b9885d361dbaaac37b7d05263e0e594c2e5d897c9742e991991ee495dd6a"
+      },
+      {
+        "nombre": "medir.sh",
+        "huella": "691455343d31c45befe690765f3ce980fd5a20300cb9ad24c0f1aab0393edacb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:32:45.246Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.52
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "sh medir.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 6.82 ciclos por número, con un salto\n 2.02 ciclos por número, sin salto y de uno en uno\n 0.39 ciclos por número, de cuatro en cuatro\n 0.19 ciclos por número, de ocho en ocho\n 0.13 ciclos por número, de dieciséis en dieciséis\n",
+      "errores": ""
+    },
+    {
+      "id": "con-sse",
+      "orden": "g++ -std=c++23 -O3 -c positivos.cpp\nobjdump -d --no-show-raw-insn --no-addresses -M intel positivos.o | c++filt |\n  sed -n '/^<suma_positivos/,/^$/p' | grep -v 'nop' | sed -n '/movdqu xmm/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmovdqu xmm0,XMMWORD PTR [rax]\n\tadd    rax,0x10\n\tmovdqa xmm2,xmm0\n\tpcmpgtd xmm2,xmm3\n\tpand   xmm0,xmm2\n\tpaddd  xmm1,xmm0\n\tcmp    rax,rdx\n\tjne    <suma_positivos(int const*, int)+0x40>\n",
+      "errores": ""
+    },
+    {
+      "id": "con-mascara",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v4 -c positivos.cpp\nobjdump -d --no-show-raw-insn --no-addresses -M intel positivos.o | c++filt |\n  sed -n '/^<suma_positivos/,/^$/p' | grep -v 'nop' | sed -n '/vmovdqu32 zmm/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tvmovdqu32 zmm1,ZMMWORD PTR [rax]\n\tadd    rax,0x40\n\tvpcmpnled k1,zmm1,zmm2\n\tvpaddd zmm0{k1},zmm0,zmm1\n\tcmp    rdx,rax\n\tjne    <suma_positivos(int const*, int)+0x40>\n",
+      "errores": ""
+    }
+  ]
+}

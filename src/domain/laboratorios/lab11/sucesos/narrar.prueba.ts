@@ -110,6 +110,7 @@ const FRASES: readonly (readonly [string, SucesoDeSucesos])[] = [
       tipo: 'recoge-hechas',
       ...unico,
       sinLlamar: false,
+      colaIgual: false,
       hechas: [
         { que: 'lectura', conexion: 0, bytes: 10 },
         { que: 'respuesta', conexion: 1, bytes: 0 },
@@ -124,8 +125,29 @@ const FRASES: readonly (readonly [string, SucesoDeSucesos])[] = [
       tipo: 'recoge-hechas',
       ...unico,
       sinLlamar: true,
+      colaIgual: false,
       hechas: [{ que: 'lectura', conexion: 0, bytes: 10 }],
     },
+  ],
+  [
+    'El programa pide otra lectura de la conexión 14. Ya había 300 bytes esperando, y el sistema los pasa a su búfer en el acto.',
+    { tipo: 'lee-en-el-acto', conexion: 13, bytes: 300, quedan: 0, colaIgual: false },
+  ],
+  [
+    'El programa pide otra lectura de la conexión 14. Ya había 1 byte esperando, y el sistema lo pasa a su búfer en el acto.',
+    { tipo: 'lee-en-el-acto', conexion: 13, bytes: 1, quedan: 0, colaIgual: false },
+  ],
+  [
+    'El programa pide otra lectura de la conexión 14. Ya había 512 bytes esperando, y el sistema los pasa a su búfer en el acto. En el búfer no cabía más, y quedan 88 en el sistema.',
+    { tipo: 'lee-en-el-acto', conexion: 13, bytes: 512, quedan: 88, colaIgual: false },
+  ],
+  [
+    'El programa pide otra lectura de la conexión 14. Ya había 512 bytes esperando, y el sistema los pasa a su búfer en el acto. En el búfer no cabía más, y queda 1 en el sistema.',
+    { tipo: 'lee-en-el-acto', conexion: 13, bytes: 512, quedan: 1, colaIgual: false },
+  ],
+  [
+    'El programa pide otra lectura de la conexión 14, y el sistema le contesta en el acto que el cliente ha colgado.',
+    { tipo: 'lee-en-el-acto', conexion: 13, bytes: 0, quedan: 0, colaIgual: false },
   ],
   [
     'El hilo lee 300 bytes de la conexión 14. La petición está entera.',

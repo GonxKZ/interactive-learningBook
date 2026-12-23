@@ -1,0 +1,93 @@
+{
+  "id": "envoltorio-de-invocacion/limites",
+  "titulo": "Lo que no se puede reenviar",
+  "determinista": true,
+  "archivos": [
+    "sobrecarga.cpp",
+    "llaves.cpp",
+    "rodeos.cpp",
+    "temporales.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sobrecarga",
+      "titulo": "Dos funciones con el mismo nombre, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sobrecarga.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "unresolved overloaded function type"
+      }
+    },
+    {
+      "id": "sobrecarga-clang",
+      "titulo": "Dos funciones con el mismo nombre, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sobrecarga.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'invocar'"
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Una lista entre llaves, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "brace-enclosed initializer list"
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "Una lista entre llaves, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'invocar'"
+      }
+    },
+    {
+      "id": "rodeos",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra rodeos.cpp -o rodeos && ./rodeos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 3.5\n3"
+        }
+      }
+    },
+    {
+      "id": "rodeos-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra rodeos.cpp -o rodeos && ./rodeos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 3.5\n3"
+        }
+      }
+    },
+    {
+      "id": "temporales",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra temporales.cpp -o temporales && ./temporales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guardada\nmudanza guardada\ndirecta, a las 8\nadiós\nadiós\na través"
+        }
+      }
+    },
+    {
+      "id": "temporales-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra temporales.cpp -o temporales && ./temporales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guardada\nmudanza guardada\ndirecta, a las 8\nadiós\nadiós\na través"
+        }
+      }
+    }
+  ]
+}

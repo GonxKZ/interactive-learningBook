@@ -1,0 +1,48 @@
+{
+  "id": "comportamiento-indefinido/premio",
+  "titulo": "Una función a la que nadie llama",
+  "archivos": ["premio.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Con Clang, sin optimizar",
+      "orden": "clang -std=c23 -O0 premio.c -o premio\n./premio",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con Clang y -O2",
+      "orden": "clang -std=c23 -O2 premio.c -o premio\n./premio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¡Has ganado!"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Con GCC y -O2",
+      "orden": "gcc -std=c23 -O2 premio.c -o premio\n./premio",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "main y prepara, con Clang y -O2",
+      "orden": "clang -O2 -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - premio.c | sed -n '/^prepara:/,/^\t\\.size\tmain/p' | grep -v '^\t\\.\\|p2align\\|# %bb\\|Lfunc\\|-- ' | sed 's/ *# .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call\tputs"
+        }
+      }
+    }
+  ]
+}

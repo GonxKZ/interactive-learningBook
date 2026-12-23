@@ -1,0 +1,36 @@
+{
+  "id": "dificultar-el-ataque/mismos-hijos",
+  "huella": "3cfef669fbeae45d0cbad0b8fbefe2ab241af6c73108640900c7e90511b0f16f",
+  "huellas": {
+    "manifiesto": "b003f7b8899410d259e2e30f27620328d8a04bc7aba135b02f77c60d814af9be",
+    "archivos": [
+      {
+        "nombre": "hijos.c",
+        "huella": "1685c33828d9785fe5fe423a5c8071eb4c50ed9f9cd17fae8a98705a18b36315"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:43:47.597Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.62
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra hijos.c -o hijos && ./hijos && echo && ./hijos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hijo 1  canario f3b7d64bb890b400  main en ‹A›\nhijo 2  canario f3b7d64bb890b400  main en ‹A›\nhijo 3  canario f3b7d64bb890b400  main en ‹A›\n\nhijo 1  canario 9af721be32b44500  main en ‹B›\nhijo 2  canario 9af721be32b44500  main en ‹B›\nhijo 3  canario 9af721be32b44500  main en ‹B›\n",
+      "errores": ""
+    }
+  ]
+}

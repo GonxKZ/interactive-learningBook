@@ -1,0 +1,102 @@
+{
+  "id": "teoria-de-tipos/ejercicios",
+  "titulo": "Los ejercicios",
+  "determinista": true,
+  "archivos": [
+    "contar.hpp",
+    "romper.cpp",
+    "cuantos.cpp",
+    "cuales.cpp",
+    "pedido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "romper",
+      "titulo": "Una especialización que miente, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra romper.cpp -o romper && ./romper",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[42]"
+        }
+      }
+    },
+    {
+      "id": "romper-clang",
+      "titulo": "Una especialización que miente, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra romper.cpp -o romper && ./romper",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[42]"
+        }
+      }
+    },
+    {
+      "id": "cuantos",
+      "titulo": "Cuatro cuentas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuantos.cpp -o cuantos && ./cuantos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5\n20\n2\n4"
+        }
+      }
+    },
+    {
+      "id": "cuantos-clang",
+      "titulo": "Cuatro cuentas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuantos.cpp -o cuantos && ./cuantos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5\n20\n2\n4"
+        }
+      }
+    },
+    {
+      "id": "cuales",
+      "titulo": "Ocho conversiones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuales.cpp -o cuales && ./cuales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8. void() noexcept a void()"
+        }
+      }
+    },
+    {
+      "id": "cuales-clang",
+      "titulo": "Ocho conversiones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuales.cpp -o cuales && ./cuales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8. void() noexcept a void()"
+        }
+      }
+    },
+    {
+      "id": "pedido",
+      "titulo": "Un pedido, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra pedido.cpp -o pedido && ./pedido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ES-4471"
+        }
+      }
+    },
+    {
+      "id": "pedido-clang",
+      "titulo": "Un pedido, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pedido.cpp -o pedido && ./pedido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ES-4471"
+        }
+      }
+    }
+  ]
+}

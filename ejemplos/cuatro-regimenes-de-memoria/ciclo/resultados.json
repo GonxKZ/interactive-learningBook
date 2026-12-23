@@ -1,0 +1,29 @@
+{
+  "id": "cuatro-regimenes-de-memoria/ciclo",
+  "huella": "1baf2587c7434b52c5126658556c1b3f5c63da3aed68bc20126f92314d7fef43",
+  "huellas": {
+    "manifiesto": "a92753eb1e7bb0181c835a005196e65d186a4371804035fe92e08f6b33045e90",
+    "archivos": [
+      {
+        "nombre": "ciclo.cpp",
+        "huella": "f95985b778a339da1db39c8f5f0472e9fbe5cbb8f8a0ba06c55a8a7f57523898"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:57:25.964Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "fuga",
+      "orden": "g++ -std=c++23 -g -fsanitize=address ciclo.cpp -o c && ./c 2>&1 | grep SUMMARY",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SUMMARY: AddressSanitizer: 2064 byte(s) leaked in 2 allocation(s).\n",
+      "errores": ""
+    }
+  ]
+}

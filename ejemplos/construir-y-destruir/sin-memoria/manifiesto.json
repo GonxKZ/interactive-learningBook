@@ -1,0 +1,21 @@
+{
+  "id": "construir-y-destruir/sin-memoria",
+  "titulo": "Pedir más de lo que hay",
+  "archivos": [
+    "sin-memoria.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Pedir un pebibyte de tres maneras",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-memoria.cpp -o sin-memoria && ./sin-memoria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lanza std::bad_alloc"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

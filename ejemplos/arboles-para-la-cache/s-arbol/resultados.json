@@ -1,0 +1,33 @@
+{
+  "id": "arboles-para-la-cache/s-arbol",
+  "huella": "fb267d07f0f8ba58cbbc9d409168bb192afab11e841eaf437e6924efb69da80f",
+  "huellas": {
+    "manifiesto": "82c60f6f07ce9f88683c55340ac5a42d8d4c3f0cc78251c9928a7242ad7bf44c",
+    "archivos": [
+      {
+        "nombre": "s-arbol.hpp",
+        "huella": "9a7a3cefeff4fbc42caafc5d8af0acb25d8f98c3bcc023b7e3b5f783381e0cc0"
+      },
+      {
+        "nombre": "probar.cpp",
+        "huella": "e37297e35f6b76d9d4ee50e5111015328874e6653fe48018b7c65e68dea58fef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:56:39.068Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx512f -mpopcnt probar.cpp -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 arrays al azar, dos millones de búsquedas, y siempre lo mismo que lower_bound\n\n     claves   pisos de dos en dos   pisos de diecisiete en diecisiete\n         15               4                             1\n       1000              10                             3\n    1000000              20                             5\n  100000000              27                             7\n",
+      "errores": ""
+    }
+  ]
+}

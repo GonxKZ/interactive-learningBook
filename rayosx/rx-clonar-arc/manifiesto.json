@@ -1,0 +1,13 @@
+{
+  "id": "rx-clonar-arc",
+  "titulo": "Un dueño más, con `Rc` y con `Arc`",
+  "archivo": "clonar.rs",
+  "capas": [
+    { "id": "mir", "genera": "mir", "opciones": "--crate-type=lib" },
+    { "id": "ensamblador", "genera": "ensamblador", "opciones": "--crate-type=lib -C opt-level=2" }
+  ],
+  "notas": [
+    { "capa": "ensamblador", "contiene": "lock\t\tincq\t(%rax)", "texto": "La misma suma con un `lock` delante. Mientras dura, ningún otro núcleo puede tocar ese contador." },
+    { "capa": "ensamblador", "contiene": "\tincq\t(%rax)", "de": "Rc::clone(a)", "texto": "Una suma corriente en memoria." }
+  ]
+}

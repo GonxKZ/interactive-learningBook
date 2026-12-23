@@ -1,0 +1,24 @@
+{
+  "id": "trabajos-del-fotograma/esperar",
+  "titulo": "Esperar durmiendo el hilo",
+  "archivos": [
+    "bloquea.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "bloquea",
+      "titulo": "Seis hilos y trabajos que esperan a otros",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bloquea.cpp -o bloquea && ./bloquea",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 hilos dormidos"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

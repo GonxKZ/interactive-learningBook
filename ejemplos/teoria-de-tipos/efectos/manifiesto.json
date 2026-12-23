@@ -1,0 +1,58 @@
+{
+  "id": "teoria-de-tipos/efectos",
+  "titulo": "Lo que una función puede hacer además de devolver",
+  "determinista": true,
+  "archivos": [
+    "tipo.cpp",
+    "miente.cpp",
+    "Efectos.java",
+    "sin-reservar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tipo",
+      "titulo": "noexcept en el tipo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tipo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion"
+      }
+    },
+    {
+      "id": "tipo-clang",
+      "titulo": "noexcept en el tipo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tipo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "different exception specifications"
+      }
+    },
+    {
+      "id": "miente",
+      "titulo": "Lanzar desde una función noexcept",
+      "orden": "g++ -std=c++23 -w miente.cpp -o miente && ./miente",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Una excepción sin declarar en Java",
+      "orden": "javac Efectos.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "must be caught or declared to be thrown"
+      }
+    },
+    {
+      "id": "nonblocking",
+      "titulo": "Un atributo de Clang",
+      "orden": "clang++ -std=c++23 -Wfunction-effects -c sin-reservar.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "must not allocate"
+      }
+    }
+  ]
+}

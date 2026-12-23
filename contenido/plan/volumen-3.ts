@@ -124,8 +124,12 @@ const antesDeLosLenguajes = planificar({
   dialogaCon: ['leer-ensamblador', 'llamadas-y-pila', 'lenguaje-e-implementacion', 'archivos-objeto'],
   hitos: ['ms-1957-fortran-optimizing-compiler'],
   laminas: ['lam-traductor-fortran-1957'],
-  instrumentos: ['ins-analisis-de-niveles-fortran', 'ins-ensamblador-de-dos-pasadas'],
-  rayosx: ['rx-subrutina-a-mano-x86-64'],
+  instrumentos: [
+    'ins-programa-en-numeros',
+    'ins-ensamblador-de-dos-pasadas',
+    'ins-analisis-de-niveles-fortran',
+  ],
+  rayosx: ['rx-copiar-o-llamar'],
   terminos: ['subrutina', 'lenguaje-de-alto-nivel'],
   fuentes: [
     '05-1957-backus-fortran-automatic-coding-system',
@@ -611,7 +615,7 @@ const inferenciaDeTipos = planificar({
     {
       id: 'dos-polimorfismos-de-strachey',
       compromiso:
-        'Qué separó Strachey en 1967 entre polimorfismo *ad hoc* y paramétrico, con el `+` de enteros y reales y con una función que invierte listas como ejemplos.',
+        'Qué separó Strachey en 1967 entre polimorfismo *ad hoc* y paramétrico, con el `+` de enteros y reales y con `Map`, que aplica una función a cada elemento de una lista, como ejemplos.',
     },
     {
       id: 'ml-dentro-de-lcf',
@@ -811,7 +815,6 @@ const mapaDeLenguajes = planificar({
   hiperaristas: ['he-causal-evolutionary-spine-1936-2026'],
   laminas: ['lam-mapa-no-lineal-de-lenguajes'],
   instrumentos: ['ins-cuatro-fechas-de-un-lenguaje'],
-  rayosx: ['rx-suma-de-masas-en-seis-lenguajes'],
   terminos: ['normalizacion-de-un-lenguaje', 'implementacion-de-referencia'],
   fuentes: [
     '05-1993-stroustrup-hopl2-history-of-cpp-1979-1991',
@@ -950,7 +953,6 @@ const criteriosDeDisenoDeLenguajes = planificar({
   ],
   laminas: ['lam-criterios-que-chocan'],
   instrumentos: ['ins-balanza-de-disenos'],
-  rayosx: ['rx-sangria-como-sintaxis'],
   terminos: ['ortogonalidad', 'azucar-sintactico', 'valor-de-primera-clase'],
   fuentes: [
     '05-1966-landin-next-700-programming-languages',
@@ -1014,7 +1016,7 @@ const compiladoresQueSeCompilan = planificar({
     {
       id: 'programa-que-se-reproduce',
       compromiso:
-        'Cómo funciona un programa que imprime su propio código, la primera etapa de Thompson, con uno de C de 173 bytes que el lector puede comprobar con `cmp`.',
+        'Cómo funciona un programa que imprime su propio código, la primera etapa de Thompson, con uno de C de 146 bytes que el lector puede comprobar con `cmp`.',
     },
     {
       id: 'compilador-que-recuerda',
@@ -1186,7 +1188,7 @@ const lenguajeEImplementacion = planificar({
   hitos: ['ms-1987-ungar-self-prototypes-jit'],
   laminas: ['lam-del-texto-a-la-ejecucion'],
   instrumentos: ['ins-especular-y-volver'],
-  rayosx: ['rx-mismo-programa-con-y-sin-jit', 'rx-especulacion-que-falla'],
+  rayosx: ['rx-un-bucle-que-nadie-nota', 'rx-tres-sumas-de-java'],
   terminos: [
     'interprete',
     'bytecode',
@@ -1210,11 +1212,15 @@ const lenguajeEImplementacion = planificar({
     '05-1996-gosling-mcgilton-java-wp-04-architecture-neutral-portable-robust',
     '05-1996-gosling-mcgilton-java-wp-08-performance-comparisons',
     '05-2012-bolz-meta-tracing-jit-rpython-thesis',
+    '05-1960-mccarthy-recursive-functions-symbolic-expressions',
+    '09-2026-jvms27',
+    '08-guide-2026-python-datamodel',
+    '05-2026-pypy-architecture-overview',
+    '06-2020-cornell-cs6120-lesson-11-dynamic-compilers-jit',
   ],
   lecturas: [
     '06-2021-nystrom-crafting-interpreters-01-introduction',
     '05-1996-gosling-mcgilton-java-wp-05-interpreted-dynamic',
-    '06-2020-cornell-cs6120-lesson-11-dynamic-compilers-jit',
   ],
   hilos: ['mini-lenguaje'],
 });
@@ -2137,7 +2143,7 @@ const compilarUnProgramaEnC = planificar({
     {
       id: 'el-texto-que-ve-el-compilador',
       compromiso:
-        'Cómo pasa `fisica.c` de 20 a 1192 líneas tras el preprocesador, de dónde salen las cabeceras del sistema y en qué se convierte `GRAVEDAD * dt`.',
+        'Cómo pasa `fisica.c` de 22 a 1294 líneas tras el preprocesador, de dónde salen las cabeceras del sistema y en qué se convierte `GRAVEDAD * dt`.',
     },
     {
       id: 'tres-representaciones',
@@ -2263,7 +2269,7 @@ const representacionIntermedia = planificar({
     {
       id: 'minima-y-podada',
       compromiso:
-        'Qué diferencia hay entre la SSA mínima y la podada, por qué la mínima pone φ que nadie usa (en el bloque de error del presupuesto) y cómo la vivacidad las quita, como hace mem2reg.',
+        'Qué diferencia hay entre la SSA mínima y la podada, por qué la mínima pone φ que nadie lee (las de las variables que se vuelven a calcular en cada vuelta) y cómo la vivacidad las quita, como hace mem2reg.',
     },
     {
       id: 'construccion-de-braun',
@@ -2296,7 +2302,6 @@ const representacionIntermedia = planificar({
   hitos: ['ms-1991-cytron-ssa-form'],
   laminas: ['lam-dominancia-y-phi'],
   instrumentos: ['ins-construir-ssa-de-l'],
-  rayosx: ['rx-arbol-de-dominadores-de-llvm'],
   terminos: [
     'representacion-intermedia',
     'bloque-basico',
@@ -2756,6 +2761,8 @@ const generarCodigo = planificar({
     '06-2010-wimmer-franz-linear-scan-register-allocation-ssa',
     '06-2014-cmu-15411-pfenning-02-instruction-selection',
     '06-2014-cmu-15411-pfenning-03-register-allocation',
+    'agner-fog-2025-instruction-tables',
+    'intel-2026-optimization-manual-vol1',
   ],
   lecturas: [
     '06-2014-cmu-15411-pfenning-11-calling-conventions',
@@ -2853,6 +2860,11 @@ const unidadesDeTraduccion = planificar({
     '06-2026-clang-standard-cpp-modules',
     '06-2026-gcc-using-gnu-compiler-collection',
     '06-2026-clang-users-manual',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '07-guide-2026-isocpp-core-guidelines',
+    '05-1993-ritchie-hopl2-development-of-c-language-pdf',
+    '05-2020-stroustrup-hopl4-thriving-cpp-2006-2020',
+    '16_lib_2013_posa_ninja',
   ],
   lecturas: ['07-spec-2018-wg14-c17-n2310'],
   hilos: ['particulas'],
@@ -2952,6 +2964,13 @@ const archivosObjeto = planificar({
     '06-2026-itanium-cxx-abi',
     '06-2017-dwarf-debugging-information-format-v5',
     '06-2026-gnu-binutils-manual',
+    '03-especificacion-2025-man-man5_elf',
+    '05-1993-stroustrup-hopl2-history-of-cpp-1979-1991',
+    '06-2007-taylor-linkers-complete-20-parts',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    '06-2026-gnu-ld-linker-manual',
+    '07-guide-2026-isocpp-core-guidelines',
+    '07-spec-2023-wg21-cpp23-n4950',
   ],
   lecturas: [
     '06-2026-llvm-kaleidoscope-08-object-code',
@@ -3074,6 +3093,9 @@ const enlazador = planificar({
     '06-2021-maskray-all-about-plt',
     '06-2021-maskray-copy-relocations-canonical-plt',
     '06-2021-maskray-symbol-processing',
+    'system-v-2025-amd64-psabi',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    '06-2026-gnu-binutils-manual',
   ],
   lecturas: [
     '06-2020-maskray-all-about-symbol-versioning',
@@ -3170,6 +3192,8 @@ const abiYFfi = planificar({
     '03-especificacion-2011-drepper-dsohowto',
     '09-2024-jep-454-foreign-function-memory-api',
     '10-2026-rustonomicon-print',
+    '03-especificacion-2025-man-man2_clone',
+    '07-spec-2023-wg21-cpp23-n4950',
   ],
   lecturas: ['06-2014-cmu-15411-pfenning-11-calling-conventions'],
   hilos: ['particulas'],
@@ -3212,7 +3236,7 @@ const investigarUnaDuda = planificar({
     {
       id: 'pahole-y-la-disposicion',
       compromiso:
-        'Cómo enseña `pahole` los huecos y el relleno de una `struct` a partir de DWARF, y por qué `-Wpadded` avisa con gcc en cualquier modo y con clang solo al generar código.',
+        'Cómo enseña `pahole` los huecos y el relleno de una `struct` a partir de DWARF, y por qué `-Wpadded` avisa con gcc siempre y con clang solo cuando el programa necesita saber cómo está hecha la `struct`.',
     },
     {
       id: 'depuradores',
@@ -3259,13 +3283,17 @@ const investigarUnaDuda = planificar({
     '06-2012-regehr-et-al-test-case-reduction-c-compiler-bugs-creduce',
     '06-2026-gcc-instrumentation-options',
     '04-especificacion-2024-wg14-c23-n3220',
-  ],
-  lecturas: [
+    'system-v-2025-amd64-psabi',
+    'intel-2026-sdm-vol3a',
     '06-2026-clang-thread-sanitizer',
+    '04-especificacion-2025-clang-asan',
+    '04-especificacion-2025-clang-msan',
+    '04-especificacion-2025-clang-ubsan',
     '06-2026-clang-introduction-to-ast',
     '06-2026-gnu-binutils-manual',
   ],
-  hilos: ['particulas'],
+  lecturas: [],
+  hilos: ['particulas', 'mini-lenguaje'],
 });
 
 const pruebasQueBuscan = planificar({

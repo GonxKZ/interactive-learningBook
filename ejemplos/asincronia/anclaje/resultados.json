@@ -1,0 +1,65 @@
+{
+  "id": "asincronia/anclaje",
+  "huella": "565217b77b32b69c59aced94cbf071a810ce9b3d4f9a6b9265dcf9fc3db54e7c",
+  "huellas": {
+    "manifiesto": "6cda678aebb2a385c01fb920768badf776b7b6ea65879075bb2b0169e9c805be",
+    "archivos": [
+      {
+        "nombre": "Ancla.java",
+        "huella": "c5f1b580db244c55b6b595d2278ebee2170f60337957c0d234a8abc2fbc6020f"
+      },
+      {
+        "nombre": "Tienda.java",
+        "huella": "b46716e7d570025ba0b0812605e7eb07428e1731ff90df8e18953e6d390da0b0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:32:53.869Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 29
+  },
+  "pasos": [
+    {
+      "id": "java-21",
+      "orden": "javac Ancla.java && java -Djdk.virtualThreadScheduler.parallelism=1 -Djdk.virtualThreadScheduler.maxPoolSize=1 Ancla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ReentrantLock\n  la primera se duerme\n  la segunda, que no usa el cerrojo\n  la primera despierta\nsynchronized\n  la primera se duerme\n  la primera despierta\n  la segunda, que no usa el cerrojo\n",
+      "errores": ""
+    },
+    {
+      "id": "java-25",
+      "orden": "javac Ancla.java && /usr/lib/jvm/java-25-openjdk-amd64/bin/java -Djdk.virtualThreadScheduler.parallelism=1 -Djdk.virtualThreadScheduler.maxPoolSize=1 Ancla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ReentrantLock\n  la primera se duerme\n  la segunda, que no usa el cerrojo\n  la primera despierta\nsynchronized\n  la primera se duerme\n  la segunda, que no usa el cerrojo\n  la primera despierta\n",
+      "errores": ""
+    },
+    {
+      "id": "traza",
+      "orden": "javac Ancla.java && java -Djdk.tracePinnedThreads=short Ancla | grep -m1 -A1 reason",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "VirtualThread[#34]/runnable@ForkJoinPool-1-worker-2 reason:MONITOR\n    Ancla.conSynchronized(Ancla.java:24) <== monitors:1\n",
+      "errores": ""
+    },
+    {
+      "id": "tienda",
+      "orden": "java -Djdk.tracePinnedThreads=short Tienda.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "synchronized\nVirtualThread[#38]/runnable@ForkJoinPool-1-worker-1 reason:MONITOR\n    Tienda.precio(Tienda.java:25) <== monitors:1\ncomputeIfAbsent\nVirtualThread[#44]/runnable@ForkJoinPool-1-worker-1 reason:MONITOR\n    java.base/java.util.concurrent.ConcurrentHashMap.computeIfAbsent(ConcurrentHashMap.java:1708) <== monitors:1\nReentrantLock\n",
+      "errores": ""
+    }
+  ]
+}

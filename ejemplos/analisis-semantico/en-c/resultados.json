@@ -1,0 +1,95 @@
+{
+  "id": "analisis-semantico/en-c",
+  "huella": "6233ef513f8a50291d09684215c5caceacf1366e9dcc704fabcfb8597b6998fb",
+  "huellas": {
+    "manifiesto": "0c4368c471c8760a95ade6ad05df126a1f29c7b99c92c0668a30764e357716f4",
+    "archivos": [
+      {
+        "nombre": "media.c",
+        "huella": "0993daebb1829653fa1309290d1ec850d624cc17592d6d3682cd7cc832ae6088"
+      },
+      {
+        "nombre": "medidas.c",
+        "huella": "50176ca2dcfa6cec12c7d26b3642f860b83bebf6992246fbb42dd10a58d14977"
+      },
+      {
+        "nombre": "numera.awk",
+        "huella": "c8f1a5b2961bd876a929ce3e89133afcb23f3a7e78effc4ff39639c40794a8c5"
+      },
+      {
+        "nombre": "sombra.c",
+        "huella": "a7666ebb8d770c84b896a134006d1cec8901fec6fbb0545c4f86c3c63cf48c10"
+      },
+      {
+        "nombre": "suya.c",
+        "huella": "059b1d8b3a2bafcf07cdd3d6e4b0823a4ad6ba65ee7dd3234fa6b296d618a420"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:28:34.234Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sombra",
+      "orden": "gcc -std=c23 -Wall -Wextra sombra.c -o sombra && ./sombra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "106\n",
+      "errores": ""
+    },
+    {
+      "id": "arbol",
+      "orden": "clang -std=c23 -Xclang -ast-dump -fsyntax-only sombra.c |\n  grep -E \"Decl.* x '|Decl.*'x'\" | awk -f numera.awk",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "|-VarDecl #1 <sombra.c:4:1, col:9> col:5 used x 'int' cinit\n|   |     `-DeclRefExpr #2 <col:17> 'int' lvalue Var #1 'x' 'int'\n|   | `-VarDecl #3 <col:5, col:13> col:9 used x 'int' cinit\n|   |   | `-VarDecl #4 <col:9, col:17> col:13 used x 'int' cinit\n|   |       `-DeclRefExpr #5 <col:13> 'int' lvalue Var #4 'x' 'int'\n|       |   `-DeclRefExpr #6 <col:20> 'int' lvalue Var #3 'x' 'int'\n",
+      "errores": ""
+    },
+    {
+      "id": "objeto",
+      "orden": "gcc -std=c23 -c sombra.c && nm sombra.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 T cuenta\n000000000000003c T main\n                 U printf\n0000000000000000 D x\n",
+      "errores": ""
+    },
+    {
+      "id": "avisa",
+      "orden": "gcc -std=c23 -Wshadow -c sombra.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "sombra.c: In function ‘cuenta’:\nsombra.c:8:9: warning: declaration of ‘x’ shadows a global declaration [-Wshadow]\n    8 |     int x = n;\n      |         ^\nsombra.c:4:5: note: shadowed declaration is here\n    4 | int x = 1;\n      |     ^\nsombra.c:10:13: warning: declaration of ‘x’ shadows a previous local [-Wshadow]\n   10 |         int x = 100;\n      |             ^\nsombra.c:8:9: note: shadowed declaration is here\n    8 |     int x = n;\n      |         ^\n"
+    },
+    {
+      "id": "suya",
+      "orden": "gcc -std=c23 -Wall -c suya.c\nclang -std=c23 -Wall -c suya.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "suya.c: In function ‘siguiente’:\nsuya.c:2:9: warning: unused variable ‘x’ [-Wunused-variable]\n    2 |     int x = 5;\n      |         ^\nsuya.c:4:13: warning: ‘x’ is used uninitialized [-Wuninitialized]\n    4 |         int x = x + 1;\n      |             ^\nsuya.c:4:13: note: ‘x’ was declared here\n    4 |         int x = x + 1;\n      |             ^\nsuya.c:2:9: warning: unused variable 'x' [-Wunused-variable]\n    2 |     int x = 5;\n      |         ^\nsuya.c:4:17: warning: variable 'x' is uninitialized when used within its own initialization [-Wuninitialized]\n    4 |         int x = x + 1;\n      |             ~   ^\n2 warnings generated.\n"
+    },
+    {
+      "id": "media",
+      "orden": "clang -std=c23 -Xclang -ast-dump -fsyntax-only media.c |\n  sed -n '/ReturnStmt/,$p' | awk -f numera.awk",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    `-ReturnStmt #1 <line:2:5, col:22>\n      `-BinaryOperator #2 <col:12, col:22> 'double' '/'\n        |-ParenExpr #3 <col:12, col:18> 'double'\n        | `-BinaryOperator #4 <col:13, col:17> 'double' '+'\n        |   |-ImplicitCastExpr #5 <col:13> 'double' <IntegralToFloating>\n        |   | `-ImplicitCastExpr #6 <col:13> 'int' <LValueToRValue>\n        |   |   `-DeclRefExpr #7 <col:13> 'int' lvalue ParmVar #8 'a' 'int'\n        |   `-ImplicitCastExpr #9 <col:17> 'double' <LValueToRValue>\n        |     `-DeclRefExpr #10 <col:17> 'double' lvalue ParmVar #11 'b' 'double'\n        `-ImplicitCastExpr #12 <col:22> 'double' <IntegralToFloating>\n          `-IntegerLiteral #13 <col:22> 'int' 2\n",
+      "errores": ""
+    },
+    {
+      "id": "medidas",
+      "orden": "gcc -std=c23 -Wall -Wextra medidas.c -o medidas && echo ni un aviso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ni un aviso\n",
+      "errores": ""
+    }
+  ]
+}

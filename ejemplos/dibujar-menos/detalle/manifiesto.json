@@ -1,0 +1,66 @@
+{
+  "id": "dibujar-menos/detalle",
+  "titulo": "Cuánto detalle hace falta",
+  "archivos": [
+    "detalle.py"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "La versión que toca a cada distancia",
+      "orden": "python3 detalle.py tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "232"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "catalejo",
+      "titulo": "La misma distancia mirando por un catalejo",
+      "orden": "python3 detalle.py catalejo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8,9"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "saltos",
+      "titulo": "Un jugador que respira justo en el límite",
+      "orden": "python3 detalle.py saltos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "45,6"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "bosque",
+      "titulo": "Un bosque en tres niveles",
+      "orden": "python3 detalle.py bosque",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "todos"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

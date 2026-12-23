@@ -1,0 +1,96 @@
+{
+  "id": "objetos/interfaz",
+  "huella": "35b1987ed6bc90821d8dcb6ff44e17a0027478762def5eebf203197976268a4b",
+  "huellas": {
+    "manifiesto": "9172d814a1ebe4bff64beb9a7d27a97f01da6697fbe2caf4ea2ecd6f9e755f63",
+    "archivos": [
+      {
+        "nombre": "figura.h",
+        "huella": "6ed802be8ac2bfcdad16b763764a141348072ed6901f62895d3c68809c6b2680"
+      },
+      {
+        "nombre": "figura.c",
+        "huella": "ddbdfc1c7dcd26bd5eea8543bc9ffa1e177b10a5e0f9935b504c6a541a793ce3"
+      },
+      {
+        "nombre": "falta.c",
+        "huella": "03af9447ccd8a7361e901776be738345a5249b53f1013d5054ada2a1c889b8b2"
+      },
+      {
+        "nombre": "Figuras.java",
+        "huella": "07f872860f5fa04aa58bdf696504baf907d419096966db08dfabbb6f52fc7cae"
+      },
+      {
+        "nombre": "Falta.java",
+        "huella": "427bc3d8808e442096c3e1a99ae9c9fb60cfd2b74fcaa1998961cfe82cd2d980"
+      },
+      {
+        "nombre": "figura.py",
+        "huella": "7cd4bfd1ff432d347268e96e0c27f2847f221ce52ddb6e61b6cffe6725398768"
+      },
+      {
+        "nombre": "falta.py",
+        "huella": "0b424134eb6d8639eff76b1186e22e941e693579cabdac050a2459bde7966d0f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:45.824Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -Wextra figura.c -o figura && ./figura",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuadrado de 9\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Figuras.java && java Figuras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuadrado de 9.0\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 figura.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuadrado de 9\n",
+      "errores": ""
+    },
+    {
+      "id": "falta-java",
+      "orden": "javac Falta.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Falta.java:6: error: Cuadrado is not abstract and does not override abstract method nombre() in Figura\nrecord Cuadrado(double lado) implements Figura {\n^\n1 error\n"
+    },
+    {
+      "id": "falta-python",
+      "orden": "python3 falta.py 2>&1 | grep -v '^ '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el cuadrado ya existe\nTraceback (most recent call last):\nAttributeError: 'Cuadrado' object has no attribute 'nombre'\n",
+      "errores": ""
+    },
+    {
+      "id": "falta-c",
+      "orden": "gcc -std=c23 -Wall -Wextra falta.c -o falta && ./falta",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "el cuadrado ya existe\n",
+      "errores": ""
+    }
+  ]
+}

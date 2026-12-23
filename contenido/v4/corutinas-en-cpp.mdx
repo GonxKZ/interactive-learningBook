@@ -1,0 +1,589 @@
+Para entender un programa, un compilador empieza por separar sus <T id="token">fichas</T>, los nombres, números y signos que lo forman. Esta función lo hace con una línea de un lenguaje pequeño:
+
+<Codigo ejemplo="corutinas-en-cpp/fichas" archivo="fichas.cpp" region="fichas" />
+
+Va dando las fichas de una en una con `co_yield`, y quien las usa le pide la siguiente cuando la quiere:
+
+<Codigo ejemplo="corutinas-en-cpp/fichas" archivo="fichas.cpp" region="principal" />
+
+<Predice
+  id="quien-escribe-antes"
+  pregunta="¿Qué línea sale primero?"
+  ejemplo="corutinas-en-cpp/fichas"
+  paso="ejecutar"
+>
+  <Opcion>(empieza a leer)</Opcion>
+  <Opcion salida="ya tengo el lector">ya tengo el lector</Opcion>
+  <Opcion>(no hay más texto)</Opcion>
+  <Opcion>sea</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="corutinas-en-cpp/fichas" paso="ejecutar" />
+
+La función se ha llamado en la primera línea de `main`, y su primera línea no se ejecuta hasta que alguien pide una ficha. Después se para en cada `co_yield` y sigue justo donde estaba, dentro de un `while` y con `i` valiendo lo mismo que antes.
+
+  </Respuesta>
+</Predice>
+
+Al volver de una función, su <T id="marco-de-llamada">marco de llamada</T> desaparece y otra llamada escribe encima. Pero `i` sigue ahí. ¿Dónde estaba mientras `main` escribía?
+
+## Se reconoce por el cuerpo
+
+<Desarrolla tema="que-la-hace-corutina" />
+
+Una <Define id="corutina">corutina</Define> es una función que puede pararse a la mitad y seguir más tarde. C++ sabe que una función lo es si en su cuerpo aparece alguna de estas tres palabras <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.5.4, párr. 1" />:
+
+- `co_yield`, que da un valor y se para;
+- `co_await`, que se para hasta que llegue algo;
+- `co_return`, que acaba.
+
+En la declaración no se nota. De estas dos funciones, solo la primera es una corutina, y a quien las llama le da igual:
+
+<Codigo ejemplo="corutinas-en-cpp/fichas" archivo="firma.cpp" region="firma" />
+
+<Salida ejemplo="corutinas-en-cpp/fichas" paso="firma" />
+
+Que las palabras sean tan feas tiene su motivo. `yield` era ya el nombre de muchas variables en programas de finanzas y de agricultura, donde quiere decir «rendimiento», y el guion bajo evita que alguien lea *coreturn* como *core turn* <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.2" />.
+
+No todas las funciones pueden. En una corutina no se puede escribir `return`, porque lo que devuelve la llamada se decide antes de empezar el cuerpo. Tampoco puede llevar puntos suspensivos al final de los parámetros, ni dejar que se deduzca su tipo, ni ser `main`, un constructor o un destructor:
+
+<Codigo ejemplo="corutinas-en-cpp/sin-promesa" archivo="prohibidas.cpp" region="prohibidas" />
+
+<Salida ejemplo="corutinas-en-cpp/sin-promesa" paso="prohibidas" />
+
+## Lo que se queda cuando se para
+
+<Desarrolla tema="sin-pila-propia" />
+
+El sitio en el que se para se llama <Define id="punto-de-suspension">punto de suspensión</Define>. Para poder seguir desde él hay que guardar tres cosas: por dónde iba, sus variables y una copia de los parámetros. Eso es su <Define id="marco-de-corutina">marco de corutina</Define>, y ahí estaba `i`. En general se pide en <T id="memoria-dinamica">memoria dinámica</T> cuando se la llama, y vive hasta que acaba o hasta que alguien lo destruye.
+
+La <T id="pila">pila</T> la sigue usando, pero solo mientras corre. Cuando `main` la hace seguir se apila un marco de llamada corriente, igual que en cualquier otra función, y al pararse se quita. Lo que la función tenía que recordar no estaba en él.
+
+Por eso solo se puede parar en su propio cuerpo. Alguien podría querer sacar el bucle a otra función:
+
+<Codigo ejemplo="corutinas-en-cpp/sin-promesa" archivo="anidada.cpp" region="anidada" />
+
+<Salida ejemplo="corutinas-en-cpp/sin-promesa" paso="anidada" />
+
+`recorre` no puede parar a `todas`. Sus variables están en la pila, y nadie las ha guardado. Al llevar `co_yield` tendría que ser ella misma una corutina, con su marco, y devolver algo que se pueda ir pidiendo.
+
+A las que son así se las llama *sin pila*. Hay otras que guardan una pila entera y pueden pararse a cualquier profundidad, como las que propusieron Oliver Kowalke y Nat Goodspeed para C++. Se eligieron las primeras porque guardar un solo marco es mucho más barato que guardar toda una pila <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.2" />. En <C id="corutinas">Funciones que se detienen y siguen después</C> están las dos clases, frente a frente y en varios lenguajes.
+
+## La misma función, a mano
+
+<Desarrolla tema="transformacion" />
+
+Lo que hace el compilador se puede escribir. Partimos de una corutina más pequeña:
+
+<Codigo ejemplo="corutinas-en-cpp/a-mano" archivo="sola.cpp" region="pares" />
+
+Primero, un `struct` con todo lo que hay que recordar:
+
+<Codigo ejemplo="corutinas-en-cpp/a-mano" archivo="a-mano.cpp" region="marco" />
+
+Después, una función que mira por dónde iba, salta hasta allí y sigue:
+
+<Codigo ejemplo="corutinas-en-cpp/a-mano" archivo="a-mano.cpp" region="seguir" />
+
+El segundo `goto` cae en mitad del bucle. Si `n` se declarase en el `for`, el compilador no dejaría saltar ahí, porque se pasaría por encima de su primer valor. Está en el marco, y vale lo que valía. Es una <T id="maquina-de-estados">máquina de estados</T> con tantos estados como sitios en los que puede estar parada, y llamar a la función ya no la ejecuta, solo prepara el `struct`:
+
+<Codigo ejemplo="corutinas-en-cpp/a-mano" archivo="a-mano.cpp" region="principal" />
+
+<Salida ejemplo="corutinas-en-cpp/a-mano" paso="a-mano" />
+
+Clang llega a lo mismo. Aquí está la corutina de tres líneas, convertida en tres funciones:
+
+<RayosX id="rx-corutina-como-maquina-de-estados" />
+
+La norma no habla de máquinas de estados. Dice que una corutina se comporta como si su cuerpo estuviera metido en otro <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.5.4, párr. 5" />, que quitando los detalles es este:
+
+```cpp
+{
+    promise_type promesa;
+    try {
+        co_await promesa.initial_suspend();
+        // aquí, el cuerpo que has escrito
+    } catch (...) {
+        promesa.unhandled_exception();
+    }
+    co_await promesa.final_suspend();
+}
+```
+
+Hay una parada antes de la primera línea y otra después de la última, y las dos se deciden en un objeto que tú no has declarado en ninguna parte.
+
+## La clase que busca el compilador
+
+<Desarrolla tema="tipo-promesa" />
+
+En cada parada se hace lo que diga el tipo que devuelve la función. El compilador busca dentro de él otro que se llame `promise_type`, el <Define id="tipo-promesa">tipo promesa</Define>, y si no lo encuentra se queja. (A un tipo de otra biblioteca se le puede poner una promesa desde fuera, especializando `std::coroutine_traits` <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.12.3.2" />.)
+
+<Codigo ejemplo="corutinas-en-cpp/sin-promesa" archivo="pares.cpp" region="tipo" />
+
+<Salida ejemplo="corutinas-en-cpp/sin-promesa" paso="nada" />
+
+El nombre despista, porque se confunde con el de `std::promise`, que es otra cosa. Frank Brokken, en sus apuntes de C++, prefiere llamarlo «el estado» <F id="07-book-2026-brokken-cpp-annotations" en="§24.1, p. 952" />. Es la parte del marco en la que la corutina deja cosas para que las vea quien está fuera, y al revés. Si está y no tiene nada dentro, GCC empieza a decir lo que falta:
+
+<Salida ejemplo="corutinas-en-cpp/sin-promesa" paso="vacia" />
+
+La del lector de fichas tiene todo lo que hace falta para un <T id="generador" adelanto="una función que da valores de uno en uno, según se los piden">generador</T>:
+
+<Codigo ejemplo="corutinas-en-cpp/fichas" archivo="generador.hpp" region="promesa" />
+
+**`get_return_object`** fabrica lo que recibe quien llama. Se ejecuta antes que el cuerpo, y por eso `main` tenía ya el lector cuando no se había leído nada.
+
+**`initial_suspend`** decide si se para antes de la primera línea. Con `std::suspend_always` se para, y con `std::suspend_never` se empieza a ejecutar en la misma llamada.
+
+**`yield_value`** recibe lo que va detrás de `co_yield` y dice si hay que parar. Esta apunta la dirección del valor sin copiarlo. Con `co_yield texto.substr(…)`, lo que se da es un <T id="objeto-temporal">objeto temporal</T>, que vive hasta que acaba su expresión. La expresión no ha acabado, porque la corutina está parada en medio de ella, así que el temporal sigue en el marco y su dirección vale hasta que se pida el siguiente.
+
+**`return_void`** se llama al llegar al final. Si la corutina acaba dando un resultado se escribe `return_value`, que lo recibe. No se pueden tener las dos.
+
+**`final_suspend`** decide si se para después de la última línea. Un generador tiene que hacerlo. Si no se parase, el marco se destruiría solo, y preguntar si quedan más valores sería leer memoria que ya no es suya. Tiene que ser `noexcept` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.5.4, párr. 15" />.
+
+**`unhandled_exception`** se llama si del cuerpo sale una excepción. Lo dejamos para más adelante.
+
+<Diseccion id="dis-promesa-de-un-generador" />
+
+Este otro escribe el nombre de cada función al pasar por ella. El cuerpo es muy corto:
+
+<Codigo ejemplo="corutinas-en-cpp/orden" archivo="orden.cpp" region="cuerpo" />
+
+<Salida ejemplo="corutinas-en-cpp/orden" paso="ejecutar" />
+
+La variable `local` se destruye al acabar el cuerpo, como en cualquier función. La promesa, no. Sigue en el marco mientras esté parada al final, y se va con él.
+
+Hay un descuido que el compilador no siempre ve. Si la promesa no tiene `return_void` y se llega al final sin un `co_return`, el comportamiento no está definido <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.7.5, párr. 3" />. GCC 15.2 lo compila sin decir nada, y Clang avisa:
+
+<Codigo ejemplo="corutinas-en-cpp/sin-promesa" archivo="final.cpp" region="final" />
+
+<Salida ejemplo="corutinas-en-cpp/sin-promesa" paso="final" />
+
+## Una dirección y nada más
+
+<Desarrolla tema="coroutine-handle" />
+
+`std::coroutine_handle` es el mango por el que se coge una corutina desde fuera. Tiene cuatro funciones que importan. `resume` la hace seguir hasta la próxima parada, `done` dice si está en la última, `promise` da acceso a la promesa y `destroy` destruye el marco. El generador las guarda debajo de otras más cómodas:
+
+<Codigo ejemplo="corutinas-en-cpp/fichas" archivo="generador.hpp" region="mango" />
+
+Por dentro solo hay un puntero. Al copiar el mango no se copia la corutina:
+
+<Codigo ejemplo="corutinas-en-cpp/mango" archivo="copias.cpp" region="copias" />
+
+<Salida ejemplo="corutinas-en-cpp/mango" paso="copias" />
+
+`uno` y `otro` han avanzado la misma. Y como cualquier puntero que se pasa sin dueño, no libera nada. Si nadie llama a `destroy`, el marco se pierde:
+
+<Salida ejemplo="corutinas-en-cpp/mango" paso="sin-destruir" />
+
+Llamarlo dos veces es peor, porque se libera dos veces lo mismo. La solución es la de <C id="raii">Liberar al salir del ámbito</C>. `generador` se queda con el mango, lo destruye en su destructor, y se puede mover pero no copiar.
+
+El otro error es pedir de más. No se puede llamar a `resume` si la corutina está en su última parada <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.12.4.6, párr. 2" />:
+
+<Codigo ejemplo="corutinas-en-cpp/mango" archivo="pasarse.cpp" region="pasarse" />
+
+<Salida ejemplo="corutinas-en-cpp/mango" paso="pasarse" />
+
+Para ver por qué muere hay que abrir el marco. Este programa pide la memoria llena de ceros y después la escribe de ocho en ocho bytes. La corutina va de 0x100 a 0x10c de siete en siete:
+
+<Codigo ejemplo="corutinas-en-cpp/dentro-del-marco" archivo="marco.cpp" region="serie" />
+
+<Salida ejemplo="corutinas-en-cpp/dentro-del-marco" paso="clang" />
+
+<Epi c="implementacion">Las dos primeras palabras son las direcciones de dos funciones, una para seguir y otra para destruir, y detrás va la promesa.</Epi> `resume` lee la primera palabra y llama a la función que haya ahí, sin saber de qué corutina se trata. Cuando se acaba, esa palabra se pone a cero. Es lo que mira `done`, y hacer un `resume` de más es llamar a la dirección cero.
+
+GCC pone lo mismo al principio, y a partir de ahí cada uno se organiza a su manera:
+
+<Salida ejemplo="corutinas-en-cpp/dentro-del-marco" paso="gcc" />
+
+Los parámetros están en +24 y +32. En +48 está `n` con GCC, y en +40 con Clang, que deja para el final un número que dice en cuál de las paradas está. GCC lo lleva en los dos primeros bytes de +40, y se le ve pasar de 2 a 4 y a 6.
+
+<Lamina id="lam-marco-de-corutina" recorrido="una-vuelta" />
+
+## Las tres preguntas de `co_await`
+
+<Desarrolla tema="esperables" />
+
+Todas las paradas son la misma. `co_yield e` es otra forma de escribir `co_await promesa.yield_value(e)` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.17, párr. 1" />, y las del principio y del final también son `co_await`. Lo que va detrás se llama <Define id="esperable">esperable</Define>, y es cualquier objeto que sepa contestar a tres preguntas:
+
+- `await_ready`: ¿está ya? Si dice que sí, no se para.
+- `await_suspend`: ya está parada, ¿qué hay que hacer? Recibe el mango de la que se acaba de parar.
+- `await_resume`: ya sigue, ¿qué valor tiene la expresión `co_await`?
+
+Este espera un número que llegará de fuera:
+
+<Codigo ejemplo="corutinas-en-cpp/esperar" archivo="reloj.cpp" region="esperable" />
+
+<Codigo ejemplo="corutinas-en-cpp/esperar" archivo="reloj.cpp" region="uso" />
+
+<Salida ejemplo="corutinas-en-cpp/esperar" paso="ejecutar" />
+
+En la primera espera, `lee` se para y `main` sigue con lo suyo. El esperable ha dejado apuntado a quién hay que avisar, y cuando llega el dato, `apuntada.resume()` devuelve el control al mismo punto. En la segunda no hace falta parar, y nadie de fuera se entera.
+
+El orden importa. Cuando se llama a `await_suspend`, la corutina ya está parada del todo, con sus variables guardadas, así que su mango se le puede dar a cualquiera, incluso a otro hilo, y ese otro podría hacerla seguir antes de que `await_suspend` termine.
+
+Los dos esperables que hemos usado sin mirarlos son los más simples que hay. En `std::suspend_always`, `await_ready` devuelve `false`, y en `std::suspend_never`, `true`. Las otras dos funciones no hacen nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.12.6" />.
+
+`await_suspend` puede devolver tres cosas. Si es `void`, el control vuelve a quien la había hecho seguir. Si es `bool`, con `false` se arrepiente y sigue sin haberse ido:
+
+<Codigo ejemplo="corutinas-en-cpp/esperar" archivo="dos-tipos.cpp" region="bool" />
+
+<Salida ejemplo="corutinas-en-cpp/esperar" paso="bool" />
+
+Sirve para cuando entre preguntar y parar puede haber llegado lo que se esperaba. La tercera cosa que se puede devolver es otro mango, y merece un apartado.
+
+<Instrumento id="ins-estados-de-una-corutina" />
+
+## Un millón de esperas
+
+<Desarrolla tema="transferencia-simetrica" />
+
+Una corutina puede esperar a otra. Hace falta un tipo que apunte quién está esperando, para avisarle al acabar. Este lo guarda en la promesa:
+
+<Codigo ejemplo="corutinas-en-cpp/cadena" archivo="tarea.hpp" region="promesa" />
+
+`uno` acaba en cuanto empieza, y `suma` la espera muchas veces:
+
+<Codigo ejemplo="corutinas-en-cpp/cadena" archivo="cadena.cpp" region="suma" />
+
+Al esperar hay que poner en marcha la otra, y hay dos maneras de escribirlo:
+
+<Codigo ejemplo="corutinas-en-cpp/cadena" archivo="tarea.hpp" region="esperar" />
+
+Al acabar pasa lo mismo en el otro sentido, con `quien_espera`. Compilando con `CON_RESUME` se usa la primera manera las dos veces, y con mil vueltas suma 1000.
+
+<Predice id="un-millon-de-esperas" pregunta="¿Qué pasa con `CON_RESUME` y un millón de vueltas?">
+  <Opcion>Suma 1 000 000, igual de bien</Opcion>
+  <Opcion>Se queda sin memoria dinámica, con un millón de marcos sin destruir</Opcion>
+  <Opcion correcta>Se queda sin pila</Opcion>
+  <Opcion>No acaba nunca, porque cada una espera a la otra</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="corutinas-en-cpp/cadena" paso="millon" />
+
+`resume` es una llamada, y no vuelve hasta que la otra se para. `suma` llama a `resume` para poner en marcha `uno`, y `uno`, al acabar, llama a `resume` para que siga `suma`. `suma` da otra vuelta y llama a `resume`, y de esas llamadas no ha vuelto ninguna. Cada vuelta deja en la pila unos marcos de llamada que nadie quita, aunque los marcos de corutina se vayan destruyendo.
+
+  </Respuesta>
+</Predice>
+
+Con la otra manera, `await_suspend` devuelve el mango de la que tiene que seguir. Primero se vuelve de `await_suspend`, y después se salta a esa corutina:
+
+<Salida ejemplo="corutinas-en-cpp/cadena" paso="simetrica" />
+
+Eso es una <Define id="transferencia-simetrica">transferencia simétrica</Define>. Una corutina le cede el sitio a otra, sin que ninguna de las dos quede esperando debajo. Si no hay a quién cederlo se devuelve `std::noop_coroutine()`, que no hace nada, y el control vuelve a quien llamó al primer `resume`.
+
+La norma lo explica como una llamada a `resume` con una nota, que cualquier número de corutinas se puede hacer seguir así <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.4, párr. 5" />. No pone por escrito que la pila no crezca. En la práctica hace falta que el compilador convierta esa llamada en un salto, una <T id="llamada-de-cola">llamada de cola</T>. Clang lo hace aunque no se le pida que optimice. <Epi c="observacion">GCC 15.2 lo hace solo a partir de `-O2`. Con `-O1`, el mismo programa vuelve a morir:</Epi>
+
+<Salida ejemplo="corutinas-en-cpp/cadena" paso="con-o1" />
+
+Y no hay que fiarse ni siquiera de `-O2`. Si se le añade el vigilante de memoria, GCC deja de dar el salto:
+
+<Salida ejemplo="corutinas-en-cpp/cadena" paso="vigilada" />
+
+Clang, sin optimizar nada, llega al final:
+
+<Salida ejemplo="corutinas-en-cpp/cadena" paso="clang-sin-optimizar" />
+
+## Lo que cuesta el marco
+
+<Desarrolla tema="marco-en-memoria" />
+
+Este programa cambia `operator new` por uno que cuenta, y crea mil generadores pequeños, uno detrás de otro:
+
+<Codigo ejemplo="corutinas-en-cpp/memoria" archivo="pedidos.cpp" region="medir" />
+
+Con GCC y `-O2`:
+
+<Salida ejemplo="corutinas-en-cpp/memoria" paso="gcc" />
+
+Con Clang y `-O2`:
+
+<Salida ejemplo="corutinas-en-cpp/memoria" paso="clang" />
+
+Clang ha visto que `lista` no sale de `suma_pares`, así que el marco puede ir en la pila de esa función, y no ha pedido nada. La norma lo permite sin decirlo muy alto. Pone que una implementación *puede* necesitar memoria para la corutina <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.5.4, párr. 9" />. Sin optimizar también pide mil veces, 32 bytes cada una.
+
+Es una optimización, y con ella no se puede contar. Para que salga, el compilador tiene que ver el cuerpo de la corutina, el del destructor y todo lo que hay en medio. En 2018, Geoff Romer y James Dennett, de Google, pusieron esta petición de memoria escondida en el primer lugar de su lista de problemas, porque quien lee el código no puede saber si la hay <F id="09-2018-wg21-p0973r0-romer-dennett-coroutines-ts-use-cases" en="p. 3" />. Gor Nishanov y Richard Smith contestaron enseñando que en casi todos los casos importantes se podía evitar, y se siguió adelante <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.2" />.
+
+Si hace falta mandar en ello, la promesa puede traer su propio `operator new`. Recibe el tamaño y, detrás, los mismos parámetros que la corutina, así que se le puede pasar de dónde sacar la memoria. Aquí, de una bandeja de 256 bytes:
+
+<Codigo ejemplo="corutinas-en-cpp/memoria" archivo="bandeja.cpp" region="bandeja" />
+
+<Salida ejemplo="corutinas-en-cpp/memoria" paso="bandeja" />
+
+En la quinta ya no queda sitio, y en vez de lanzar una excepción se devuelve lo que diga `get_return_object_on_allocation_failure`. Esa corutina no llega a empezar.
+
+## Lo que se copia y lo que se apunta
+
+<Desarrolla tema="referencias-colgantes" />
+
+Los parámetros se copian al marco. Si un parámetro es una referencia, lo que se guarda es la referencia:
+
+<Codigo ejemplo="corutinas-en-cpp/colgante" archivo="prefijo.cpp" region="letras" />
+
+`texto` es `const std::string &`. Al llamar a `letras` se construye un `std::string` temporal con el nombre del río, que dura hasta el punto y coma. La corutina se para antes de su primera línea, así que cuando empieza a leer, el texto ya no está:
+
+<Salida ejemplo="corutinas-en-cpp/colgante" paso="referencia" />
+
+Con una función normal, esta misma llamada es correcta, porque la función acaba antes que el temporal. Es la misma <T id="referencia-colgante">referencia colgante</T> de siempre, y aquí nada en la declaración avisa. Con `std::string`, sin la referencia, el texto se copia al marco y funciona:
+
+<Salida ejemplo="corutinas-en-cpp/colgante" paso="valor" />
+
+Las guías de C++ lo dejan en una regla fácil de recordar, que los parámetros de una corutina no vayan por referencia <F id="07-guide-2026-isocpp-core-guidelines" en="CP.53" />. Vale también para lo que es una referencia y no lo parece. `fichas` recibe un `std::string_view`, que son una dirección y un tamaño, y va bien porque lo que se le pasa es un literal, que dura todo el programa. Con un `std::string` recién hecho estaría mal.
+
+Con las lambdas hay una versión más escondida. Esta captura `numeros` por copia, y aun así falla:
+
+<Codigo ejemplo="corutinas-en-cpp/colgante" archivo="captura.cpp" region="captura" />
+
+<Salida ejemplo="corutinas-en-cpp/colgante" paso="captura" />
+
+Lo capturado está dentro del objeto `recorre`, una variable de `dobles`, y al marco solo llega un puntero a ese objeto, el `this` de la lambda. Cuando `dobles` vuelve, la corutina sigue y el objeto ya no existe. Si los datos entran como parámetro, van al marco <F id="07-guide-2026-isocpp-core-guidelines" en="CP.51" />:
+
+<Codigo ejemplo="corutinas-en-cpp/colgante" archivo="captura-bien.cpp" region="captura" />
+
+Una tercera cosa que no conviene tener puesta al pararse es un cerrojo. Mientras la corutina está parada corre otro código, que puede querer el mismo, y además puede acabar siguiendo en un hilo distinto del que lo echó <F id="07-guide-2026-isocpp-core-guidelines" en="CP.52" />.
+
+## El de la biblioteca
+
+<Desarrolla tema="std-generator" />
+
+Con C++20 llegaron las tres palabras, el mango y los dos esperables simples <F id="07-spec-2020-wg21-cpp20-n4861" en="§9.5.4 y §17.12" />, y ningún tipo que se pudiera usar. Había que escribirse el generador, como acabamos de hacer. C++23 trae uno, `std::generator`, y ya funciona con GCC 15.2, y también con Clang 21.1 si usa la biblioteca de GCC, que es lo normal en Linux:
+
+<Codigo ejemplo="corutinas-en-cpp/estandar" archivo="fichas.cpp" region="fichas" />
+
+<Salida ejemplo="corutinas-en-cpp/estandar" paso="gcc" />
+
+El cuerpo de `fichas` es el mismo. Cambia lo de alrededor. Se recorre con un `for` y se puede encadenar con las vistas de `<ranges>`, y aquí `take(4)` hace que la corutina no llegue a leer más allá de `12`. Se recorre una sola vez, porque lo que ya ha dado no lo guarda nadie.
+
+Tiene también algo que al nuestro le falta. Para recorrer un árbol, lo natural es que la función se llame a sí misma, y como cada corutina solo puede pararse en su cuerpo, la de fuera tendría que ir pidiendo los valores a la de dentro y volver a darlos uno a uno. Con seis niveles, cada valor pasaría por seis manos. `std::ranges::elements_of` lo evita:
+
+<Codigo ejemplo="corutinas-en-cpp/estandar" archivo="arbol.cpp" region="recorre" />
+
+<Salida ejemplo="corutinas-en-cpp/estandar" paso="arbol" />
+
+Quien pide el siguiente despierta directamente a la que está más adentro. El generador de fuera lleva apuntadas las que hay a medias, y la norma cuenta esa lista como una pila de mangos <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.8.3 y §26.8.5" />.
+
+## Dos compras en un solo hilo
+
+<Desarrolla tema="tareas-asincronas" />
+
+La primera idea de los que las propusieron no eran los generadores. Querían escribir servidores que atienden a la vez a miles de clientes que casi siempre están esperando <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.2" />. Con la tarea de antes, haciéndola plantilla para cualquier resultado, basta añadir algo que sepa cuándo despertar a cada una. Este apunta avisos por hora, y para que el programa no tarde, en vez de esperar salta a la hora del siguiente:
+
+<Codigo ejemplo="corutinas-en-cpp/a-la-vez" archivo="bucle.hpp" region="bucle" />
+
+Ana y Luis compran a la vez, cada uno dos cosas:
+
+<Codigo ejemplo="corutinas-en-cpp/a-la-vez" archivo="precios.cpp" region="tareas" />
+
+<Salida ejemplo="corutinas-en-cpp/a-la-vez" paso="ejecutar" />
+
+Hay un solo <T id="hilo">hilo</T> y ninguna espera de verdad. Cuando `pregunta` llega a `co_await reloj.duerme(…)`, `await_suspend` guarda su mango en la cola y el control vuelve a `main`, que pone en marcha la compra de Luis. Leyendo `compra`, en cambio, parece código que hace una cosa y luego la siguiente.
+
+Lo que decide cuándo sigue cada una es ese bucle, y las corutinas no saben nada de él. Es la parte que el lenguaje deja fuera, y por eso C++20 no traía ninguna tarea ya hecha. Un bucle como este, con un reloj de verdad y con la red, es lo que llevan dentro Python o JavaScript, y está en <C id="asincronia">Esperar sin bloquear un hilo</C>.
+
+C++26 trae por fin las dos cosas. `std::execution` tiene *schedulers*, que dicen dónde y cuándo corre algo, y un tipo `task` para las corutinas <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.13.6" />. Curiosamente, su parte principal no está hecha con corutinas. Sus autores querían que sirviera también donde no se puede pedir memoria, y no se fiaban de que el compilador se la ahorrase <F id="08-paper-2024-dominiak-p2300r10-std-execution" en="§1.9.2" />. En <C id="cpp26">Lo que trae C++26</C> se cuenta lo demás.
+
+## Una excepción que se guarda para luego
+
+<Desarrolla tema="excepciones" />
+
+En una función normal, una excepción sube hacia quien la llamó. Con una corutina hay dos candidatos, quien la llamó y quien la acaba de hacer seguir, y pueden no ser el mismo. Decide la promesa.
+
+La de `tarea` la guarda, como si fuera el resultado:
+
+<Codigo ejemplo="corutinas-en-cpp/fallos" archivo="tarea.hpp" region="promesa" />
+
+Y la vuelve a lanzar en `await_resume`, que se ejecuta en la corutina que espera:
+
+<Codigo ejemplo="corutinas-en-cpp/fallos" archivo="tarea.hpp" region="esperar" />
+
+Con eso, un `try` alrededor de un `co_await` hace lo que se espera de él:
+
+<Codigo ejemplo="corutinas-en-cpp/fallos" archivo="entrega.cpp" region="entrega" />
+
+<Salida ejemplo="corutinas-en-cpp/fallos" paso="entrega" />
+
+El segundo `co_return` está fuera del `catch` porque dentro no se puede esperar. La norma prohíbe `co_await` en un manejador de excepciones <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.4, párr. 2" />, y aunque `co_return 8080` sí se admitiría ahí, es más fácil acostumbrarse a sacarlo todo.
+
+Un generador no tiene a nadie esperándolo. El nuestro hace `throw;`, y la excepción sale por el `resume` de quien ha pedido el siguiente valor:
+
+<Codigo ejemplo="corutinas-en-cpp/fallos" archivo="generador-roto.cpp" region="roto" />
+
+<Salida ejemplo="corutinas-en-cpp/fallos" paso="generador" />
+
+Después de eso la corutina cuenta como parada al final <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.5.4, párr. 14" />, y ya solo se puede destruir. Si la promesa no hiciera nada con la excepción, que también compila, el fallo desaparecería sin dejar rastro.
+
+## En otros lenguajes
+
+<Desarrolla tema="otros-lenguajes" />
+
+El mismo lector de fichas en Python es casi igual de largo, y al generador se le puede preguntar qué tiene dentro:
+
+<Codigo ejemplo="corutinas-en-cpp/otros" archivo="fichas.py" />
+
+<Salida ejemplo="corutinas-en-cpp/otros" paso="python" />
+
+En Rust, una función `async` también se convierte en una máquina de estados, con un estado por cada parada <F id="10-2018-rfc-2394-async-await" en="«Return type of `async` functions, closures, and blocks»" />. La diferencia está en qué se devuelve. En C++ es un puntero a un marco cuyo tamaño no conoce nadie más que el compilador, y en Rust, el propio marco, un valor corriente que se puede medir y poner en la pila:
+
+<Codigo ejemplo="corutinas-en-cpp/otros" archivo="estados.rs" region="rust" />
+
+<Salida ejemplo="corutinas-en-cpp/otros" paso="rust" />
+
+A cambio, un valor así no se puede mover de sitio cuando ya ha empezado, porque puede guardar una referencia a sí mismo. En C++ ese problema no existe, ya que lo que se mueve es el puntero. De eso va <C id="futuros-y-pin">Futuros y Pin en Rust</C>.
+
+<Comparativa titulo="Una función parada, en tres lenguajes">
+
+| | C++ | Python | Rust |
+|---|---|---|---|
+| Qué recibe quien llama | Lo que diga la promesa, con un mango dentro | Un objeto generador | Un valor con todo el estado <F id="10-2018-rfc-2394-async-await" en="«Return type of `async` functions, closures, and blocks»" /> |
+| Dónde queda lo que recuerda | En memoria dinámica, si el compilador no lo evita | Dentro del generador <F id="09-2026-cpython-generators" en="«Generators»" /> | Donde se ponga ese valor |
+| Quién la hace seguir | Quien llame a `resume` | Quien llame a `next`, por ejemplo un `for` | Quien llame a `poll` |
+| Quién libera el marco | Quien llame a `destroy` | El intérprete, cuando nadie tiene el generador <F id="09-2026-cpython-generators" en="«Generator Object Creation and Destruction»" /> | El dueño del valor, como con cualquier otro |
+
+</Comparativa>
+
+Go y Java hicieron otra elección, corutinas con su propia pila, que pueden pararse dentro de cualquier función. Lo que se gana y lo que se paga está en <C id="corutinas">Funciones que se detienen y siguen después</C>.
+
+## Ejercicios
+
+<Ejercicio id="empezar-sin-esperar" titulo="Empezar sin esperar" tipo="lapiz">
+
+En el programa que escribe el nombre de cada función, se cambia `std::suspend_always` por `std::suspend_never` en `initial_suspend`. Escribe las líneas que saldrán, desde `se la llama` hasta el primer `resume`. ¿Cuántas veces se llama ahora a `resume`?
+
+<Pista>
+
+La llamada a la corutina no vuelve hasta la primera parada.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="corutinas-en-cpp/orden" paso="empezar-ya" />
+
+`yield_value(10)` pasa delante del primer `resume`, porque el cuerpo corre dentro de la propia llamada hasta que se para. Sobra un `resume`, y quedan dos.
+
+Con el generador de este capítulo, ese cambio perdería el primer valor. `siguiente` empieza llamando a `resume`, y se saltaría el que ya estaba listo.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cuales-cuelgan" titulo="Cuáles se quedan colgando" tipo="lapiz">
+
+Las cuatro son corutinas que se paran antes de empezar y usan su parámetro después. Di cuáles están mal llamadas y cuáles están bien por casualidad:
+
+1. `generador<int> a(std::vector<int> v);` con `auto g = a({1, 2, 3});`
+2. `generador<int> b(const std::vector<int> &v);` con `auto g = b(notas);`, y `notas` es una variable de `main`
+3. `generador<char> c(std::string_view s);` con `auto g = c(nombre + ".txt");`
+4. `generador<int> d(std::vector<int> &&v);` con `auto g = d(std::move(notas));`
+
+<Pista>
+
+Una referencia a un valor que se va a mover sigue siendo una referencia.
+
+</Pista>
+
+<Solucion>
+
+La 1 está bien. El vector se mueve al marco.
+
+La 2 funciona mientras `notas` viva más que `g`, y deja de funcionar el día que alguien devuelva `g` desde esa función. Es la que está bien por casualidad.
+
+La 3 está mal. `nombre + ".txt"` es un temporal, y la vista se queda apuntando a él.
+
+La 4 compila y parece que mueve el vector, pero `notas` se queda como estaba. `v` es una referencia y al marco solo llega ella. Está en el mismo caso que la 2. Si se quiere mover hay que recibirlo por valor, como en la 1.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="en-un-for" titulo="El generador en un `for`" tipo="codigo">
+
+Haz que nuestro `generador` se pueda recorrer así:
+
+```cpp
+for (int n : pares(6)) std::print("{} ", n);
+```
+
+Hacen falta `begin` y `end`. ¿Qué pasa si se recorre dos veces el mismo?
+
+<Pista>
+
+`end` puede devolver un tipo vacío. Basta con que el cursor sepa compararse con él.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="corutinas-en-cpp/iterar" archivo="generador.hpp" region="recorrer" />
+
+<Salida ejemplo="corutinas-en-cpp/iterar" paso="ejecutar" />
+
+Al crear el cursor hay que pedir ya el primer valor, porque `*` se usa antes que `++`. La segunda vez que se recorriera, `begin` llamaría a `resume` sobre una corutina acabada. Para que fallase con un aviso, `siguiente` podría mirar `done` antes de seguir. `std::generator` tampoco deja llamar dos veces a `begin` <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.8.4" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="mezclar-dos" titulo="Mezclar dos listas ordenadas" tipo="codigo">
+
+Escribe una corutina que reciba dos generadores de enteros, cada uno en orden, y dé los valores de los dos, también en orden, sin guardarlos en ninguna parte. ¿Dónde están los marcos de los dos que recibe, y quién los destruye?
+
+<Pista>
+
+Pide un valor a cada uno antes de empezar, y recuerda a cuál le queda alguno.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="corutinas-en-cpp/mezclar" archivo="mezclar.cpp" region="mezclar" />
+
+<Salida ejemplo="corutinas-en-cpp/mezclar" paso="ejecutar" />
+
+Los dos se reciben por valor, así que los objetos `una` y `otra` se mueven al marco de `mezcla`, y cada uno tiene dentro el mango del suyo. Hay tres marcos en memoria dinámica. Al destruirse el de `mezcla` se destruyen sus parámetros, y con ellos los otros dos. Da igual que se haya llegado al final o no.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="contar-paradas" titulo="Contar las paradas" tipo="instrumento">
+
+En el instrumento, elige la corutina que espera dos datos y haz que el primero esté listo antes de pedirlo. Antes de ejecutarla, di cuántas veces se va a parar y cuántas veces hay que llamar a `resume`. Cambia después lo que devuelve `await_suspend` y busca un caso en el que se llame a `await_suspend` y la corutina no llegue a irse.
+
+<Instrumento id="ins-estados-de-una-corutina" />
+
+<Pista>
+
+Cuenta también las paradas del principio y del final.
+
+</Pista>
+
+<Solucion>
+
+Si la corutina se para al empezar y al acabar, con los dos datos por llegar hay cuatro paradas y tres `resume`, porque de la última ya no se sigue. Con el primero listo, `await_ready` dice que sí y se ahorra una de cada.
+
+El caso que se busca sale cuando `await_suspend` devuelve `false`. La corutina ha estado parada un momento, con todo guardado, y sigue sin que el control haya vuelto a nadie.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cuando-usarlas" titulo="Cuándo una corutina" tipo="diseno">
+
+Para cada caso, di si escribirías una corutina y con qué la compararías:
+
+1. Dar los números primos menores que mil, que se van a usar todos y varias veces.
+2. Leer un archivo de 40 GB línea a línea y quedarse con unas pocas.
+3. Un programa de una placa sin memoria dinámica, que espera a que se pulse un botón y a que pase un tiempo.
+4. Una función que se llama cien millones de veces y da tres números.
+
+<Pista>
+
+En cada uno, ¿hay algo que recordar entre un valor y el siguiente? ¿Y quién paga el marco?
+
+</Pista>
+
+<Solucion>
+
+1. Un `std::vector`. Si se van a usar todos varias veces hay que guardarlos, y el generador habría que recorrerlo de nuevo cada vez.
+2. Un generador. Solo está en memoria la línea que toca, y quien lo usa puede parar cuando quiera. Sin corutinas sería una clase con el archivo abierto y una función `siguiente`, que también vale y es más larga.
+3. Puede ser muy cómoda, porque el código cuenta la secuencia de pulsar y esperar tal como ocurre. Hay que ponerle un `operator new` propio que use memoria reservada de antemano, y saber cuánto ocupa cada marco con ese compilador.
+4. Una función que devuelva los tres juntos, en un `std::array`. Con una corutina habría una petición de memoria en cada llamada, salvo que el compilador se la ahorre, y en un sitio así no conviene depender de eso.
+
+</Solucion>
+</Ejercicio>

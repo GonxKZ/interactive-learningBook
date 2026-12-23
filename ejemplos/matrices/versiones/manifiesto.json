@@ -1,0 +1,118 @@
+{
+  "id": "matrices/versiones",
+  "titulo": "Siete maneras de multiplicar dos matrices de 4096, y cuBLAS",
+  "archivos": [
+    "ingenua.cu",
+    "agrupada.cu",
+    "compartida.cu",
+    "ocho-por-hilo.cu",
+    "ocho-por-ocho.cu",
+    "de-cuatro-en-cuatro.cu",
+    "por-warps.cu",
+    "techo.cu",
+    "todos.cu",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "cargas",
+      "titulo": "Cuántas FFMA y cuántas cargas hay en el bucle de cada versión",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin todos.cu -o v.cubin && cuobjdump -sass v.cubin | awk '/Function :/ { k = $NF; sub(/^_Z[0-9]+/, \"\", k); sub(/iPKf.*/, \"\", k); gsub(/_/, \" \", k); orden[++n] = k } / FFMA / { f[k]++ } / LDG/ { g[k]++ } / LDS[. ]/ { l[k]++ } END { printf \"%-22s %5s %8s %18s\\n\", \"\", \"FFMA\", \"cargas\", \"FFMA por carga\"; for (i = n; i > 0; i--) { k = orden[i]; c = l[k] ? l[k] : g[k]; printf \"%-22s %5d %8d %18.1f\\n\", k, f[k], c, f[k] / c } }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^por warps +512 +32 +16[.,]0$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "compilar",
+      "titulo": "Compilarlas con cuBLAS",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -lcublas -o medir",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 900,
+        "memoriaMiB": 6000
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Medirlas intercaladas",
+      "orden": "./medir > tabla.txt",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "ingenuas",
+      "titulo": "Las dos primeras",
+      "orden": "grep -E '^ |^[12],' tabla.txt | cut -c1-45",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^2, por columnas +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "compartida",
+      "titulo": "La segunda y la tercera",
+      "orden": "grep -E '^ |^[23],' tabla.txt | cut -c1-45",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^3, memoria compartida +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "registros",
+      "titulo": "De la tercera a la quinta",
+      "orden": "grep -E '^ |^[345],' tabla.txt | cut -c1-45",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^5, ocho por ocho +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "todas",
+      "titulo": "El tiempo más corto de 15 intentos de cada una",
+      "orden": "cat tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^7, warps de 64 x 32 +\\d.*ni un bit$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

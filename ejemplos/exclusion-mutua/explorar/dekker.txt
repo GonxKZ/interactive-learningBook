@@ -1,0 +1,9 @@
+levantar: bandera[yo] = 1
+mirar: si bandera[otro] == 0 ve a entrar
+si turno == yo ve a mirar
+bandera[yo] = 0
+espera turno == yo
+ve a levantar
+entrar: DENTRO
+turno = otro
+bandera[yo] = 0

@@ -1,0 +1,54 @@
+{
+  "id": "reenvio-perfecto/donde",
+  "huella": "c6afc4bb1643af040ce9140252eb9dfc2a7bceae5e7b6a9026e2afe9ece1f1c5",
+  "huellas": {
+    "manifiesto": "47a8118191199a2c00fb4feaa229cc9eade057171671d921f024abe1b305af9a",
+    "archivos": [
+      {
+        "nombre": "donde.cpp",
+        "huella": "8498e13e359e73e3c133ebb8a4aa06e8c3bbb303985e965305d2bf73451f1c38"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:37:42.266Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDENTRO donde.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "donde.cpp: In instantiation of ‘void pasar(F, T&&) [with F = void (*)(const int*); T = int]’:\ndonde.cpp:15:10:   required from here\n   15 |     pasar(mirar, 0);\n      |     ~~~~~^~~~~~~~~~\ndonde.cpp:7:27: error: invalid conversion from ‘int’ to ‘const int*’ [-fpermissive]\n    7 | void pasar(F f, T&& x) { f(std::forward<T>(x)); }\n      |                          ~^~~~~~~~~~~~~~~~~~~~\n      |                           |\n      |                           int\n"
+    },
+    {
+      "id": "dentro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDENTRO donde.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "donde.cpp:7:28: error: cannot initialize a parameter of type 'const int *' with an rvalue of type 'int'\n    7 | void pasar(F f, T&& x) { f(std::forward<T>(x)); }\n      |                            ^~~~~~~~~~~~~~~~~~\ndonde.cpp:15:5: note: in instantiation of function template specialization 'pasar<void (*)(const int *), int>' requested here\n   15 |     pasar(mirar, 0);\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c donde.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "donde.cpp: In function ‘int main()’:\ndonde.cpp:17:19: error: no matching function for call to ‘pasar_si_puede(void (&)(const int*), int)’\n   17 |     pasar_si_puede(mirar, 0);\n      |     ~~~~~~~~~~~~~~^~~~~~~~~~\ndonde.cpp:17:19: note: there is 1 candidate\ndonde.cpp:11:6: note: candidate 1: ‘template<class F, class T>  requires  invocable<F, T> void pasar_si_puede(F, T&&)’\n   11 | void pasar_si_puede(F f, T&& x) { f(std::forward<T>(x)); }\n      |      ^~~~~~~~~~~~~~\ndonde.cpp:11:6: note: template argument deduction/substitution failed:\ndonde.cpp:11:6: note: constraints not satisfied\nIn file included from donde.cpp:1:\n/usr/include/c++/15/concepts: In substitution of ‘template<class F, class T>  requires  invocable<F, T> void pasar_si_puede(F, T&&) [with F = void (*)(const int*); T = int]’:\ndonde.cpp:17:19:   required from here\n   17 |     pasar_si_puede(mirar, 0);\n      |     ~~~~~~~~~~~~~~^~~~~~~~~~\n/usr/include/c++/15/concepts:362:13:   required for the satisfaction of ‘invocable<F, T>’ [with F = void (*)(const int*); T = int]\n/usr/include/c++/15/concepts:362:25: note: the expression ‘is_invocable_v<_Fn, _Args ...> [with _Fn = void (*)(const int*); _Args = {int}]’ evaluated to ‘false’\n  362 |     concept invocable = is_invocable_v<_Fn, _Args...>;\n      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "fuera-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c donde.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "donde.cpp:17:5: error: no matching function for call to 'pasar_si_puede'\n   17 |     pasar_si_puede(mirar, 0);\n      |     ^~~~~~~~~~~~~~\ndonde.cpp:11:6: note: candidate template ignored: constraints not satisfied [with F = void (*)(const int *), T = int]\n   11 | void pasar_si_puede(F f, T&& x) { f(std::forward<T>(x)); }\n      |      ^\ndonde.cpp:10:14: note: because 'std::invocable<void (*)(const int *), int>' evaluated to false\n   10 |     requires std::invocable<F, T>\n      |              ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/concepts:362:25: note: because 'is_invocable_v<void (*)(const int *), int>' evaluated to false\n  362 |     concept invocable = is_invocable_v<_Fn, _Args...>;\n      |                         ^\n1 error generated.\n"
+    }
+  ]
+}

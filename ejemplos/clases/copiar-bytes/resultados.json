@@ -1,0 +1,29 @@
+{
+  "id": "clases/copiar-bytes",
+  "huella": "2a54ed092d33659c44b059440e4fcfe2c4f9438bffe971ab9465afbe287f3a76",
+  "huellas": {
+    "manifiesto": "533c04bdea186fd3db76e48f34508ff44bddd14226499292c888c7f53a6a135f",
+    "archivos": [
+      {
+        "nombre": "copiar.cpp",
+        "huella": "76d4aa3ea3e3ec8d0bdd7ab5f876960433677b1520261f31b424e76adfc80b61"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:46:42.480Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3/0\n",
+      "errores": ""
+    }
+  ]
+}

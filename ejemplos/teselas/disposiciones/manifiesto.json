@@ -1,0 +1,40 @@
+{
+  "id": "teselas/disposiciones",
+  "titulo": "Componer dos disposiciones",
+  "archivos": [
+    "componer.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "componer",
+      "titulo": "Cómo se reparten los hilos una tesela de A",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra componer.cpp -o componer && ./componer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "2048 direcciones iguales de 2048"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 512
+      }
+    },
+    {
+      "id": "tumbada",
+      "titulo": "La tesela de B, que es la misma tumbada",
+      "orden": "./componer b",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "2048 direcciones iguales de 2048"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 512
+      }
+    }
+  ],
+  "determinista": true
+}

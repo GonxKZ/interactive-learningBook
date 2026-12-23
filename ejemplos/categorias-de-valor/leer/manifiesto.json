@@ -1,0 +1,30 @@
+{
+  "id": "categorias-de-valor/leer",
+  "titulo": "Una función que dejó de compilar",
+  "archivos": [
+    "leer.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp23",
+      "titulo": "En C++23",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c leer.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind non-const lvalue reference"
+      }
+    },
+    {
+      "id": "arreglada",
+      "titulo": "Arreglada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DARREGLADA leer.cpp -o leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

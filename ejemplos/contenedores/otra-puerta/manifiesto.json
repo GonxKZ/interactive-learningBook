@@ -1,0 +1,34 @@
+{
+  "id": "contenedores/otra-puerta",
+  "titulo": "El mismo socket, pedido por otro sitio",
+  "archivos": [
+    "anillo.c",
+    "prohibida.c",
+    "permitidas.c"
+  ],
+  "pasos": [
+    {
+      "id": "prohibida",
+      "titulo": "Con el filtro que prohíbe socket",
+      "orden": "gcc -std=c23 -Wall -O2 anillo.c -o anillo && gcc -std=c23 -Wall -O2 prohibida.c -o prohibida && ./prohibida 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con io_uring: tengo un socket"
+        }
+      }
+    },
+    {
+      "id": "permitidas",
+      "titulo": "Con la lista de las que se permiten",
+      "orden": "gcc -std=c23 -Wall -O2 anillo.c -o anillo && gcc -std=c23 -Wall -O2 permitidas.c -o permitidas && ./permitidas 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con io_uring: Operation not permitted"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

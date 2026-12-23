@@ -28,7 +28,7 @@ const ecuacion: Ecuacion = {
       nombre: 'anchura',
       seLee: 'ene',
       queEs: 'Cuántos bits tiene el sitio donde se guarda el resultado.',
-      unidad: 'bits',
+      unidad: ['bit', 'bits'],
       minimo: 2,
       maximo: 10,
       paso: 1,

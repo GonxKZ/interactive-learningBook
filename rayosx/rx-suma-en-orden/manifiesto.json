@@ -1,0 +1,62 @@
+{
+  "id": "rx-suma-en-orden",
+  "titulo": "Una suma vectorizada que no usa vectores",
+  "archivo": "suma.cpp",
+  "capas": [
+    {
+      "id": "sin-vectorizar",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O3 -fno-tree-vectorize -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "en-orden",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O3 -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "con-permiso",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O3 -fcf-protection=none -masm=intel -fassociative-math -fno-signed-zeros -fno-trapping-math"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "total += v[i];",
+      "texto": "Cada suma necesita el total de la anterior. Con `float` el orden forma parte del resultado."
+    },
+    {
+      "capa": "sin-vectorizar",
+      "contiene": "DWORD PTR -4[rdi]",
+      "texto": "Sin vectorizar, GCC da dos pasos del bucle en cada vuelta. Las dos sumas van a `xmm0`, una detrás de otra."
+    },
+    {
+      "capa": "en-orden",
+      "contiene": "DWORD PTR -12[rax]",
+      "texto": "El segundo de los cuatro números. Se suma cuando ya está sumado el primero, igual que en el código fuente."
+    },
+    {
+      "capa": "en-orden",
+      "contiene": "DWORD PTR -4[rax]",
+      "texto": "`addss` suma un solo número. En este bucle hay cuatro seguidas y ninguna `addps`, que es la que suma cuatro a la vez."
+    },
+    {
+      "capa": "con-permiso",
+      "contiene": "movups",
+      "texto": "Aquí sí se leen cuatro números de una vez."
+    },
+    {
+      "capa": "con-permiso",
+      "contiene": "addps\txmm0, xmm2",
+      "texto": "La suma vectorial. En `xmm0` hay cuatro totales, uno por carril."
+    },
+    {
+      "capa": "con-permiso",
+      "contiene": "movhlps",
+      "texto": "Al salir del bucle se juntan los cuatro totales. Primero, los dos de arriba con los dos de abajo."
+    }
+  ]
+}

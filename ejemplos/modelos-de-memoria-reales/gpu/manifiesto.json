@@ -1,0 +1,40 @@
+{
+  "id": "modelos-de-memoria-reales/gpu",
+  "titulo": "El aviso en una tarjeta gráfica",
+  "archivos": [
+    "aviso.cu"
+  ],
+  "pasos": [
+    {
+      "id": "aviso",
+      "titulo": "Sin vallas y con vallas de dos ámbitos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 aviso.cu -o aviso && ./aviso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "en toda la GPU +\\d+ +\\d+ +0 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "ptx",
+      "titulo": "Las vallas, en el código intermedio de NVIDIA",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -ptx aviso.cu -o - | grep -E '\\.entry|^\\s(ld|st)\\.relaxed|^\\s+fence' | sed -E 's/^\\s+/    /; s/\\s+/ /g; s/^ /    /' | awk '/entry/ { n = 0 } n < 2; /ld/ { ++n }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "fence\\.acq_rel\\.cta"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

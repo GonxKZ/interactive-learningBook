@@ -1,0 +1,45 @@
+{
+  "id": "unsafe-rust/ej-pila",
+  "huella": "68494a126e3c8650ae14796e20c843d07c650e6bdfaac1b306fe143de5cf78a5",
+  "huellas": {
+    "manifiesto": "70bbf90f463a64d3a7a9026453cbe8dd24f0877b178923957e756727fc3d92e2",
+    "archivos": [
+      {
+        "nombre": "pila.rs",
+        "huella": "42eb3fc418e6bdaf469ce622051c3558d8a884e73707ea21a8ec0f93ec01b774"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:11.222Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)"
+  },
+  "pasos": [
+    {
+      "id": "olvida",
+      "orden": "miri -Zmiri-ignore-leaks pila.rs -- olvida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[]\n",
+      "errores": ""
+    },
+    {
+      "id": "fuga",
+      "orden": "miri pila.rs -- olvida",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "[]\n",
+      "errores": "error: memory leaked: alloc309 (Rust heap, size: 4, align: 4), allocated here:\n  --> pila.rs:15:44\n   |\n15 |             self.sitio[self.cuantos].write(Box::new(uno));\n   |                                            ^^^^^^^^^^^^^\n   |\n   = note: stack backtrace:\n           0: pila::Pila::pon\n               at pila.rs:15:44: 15:57\n           1: main\n               at pila.rs:36:5: 36:16\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nnote: set `MIRIFLAGS=-Zmiri-ignore-leaks` to disable this check\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "llena",
+      "orden": "miri pila.rs -- llena",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: reading memory at alloc224[0x8..0x10], but memory is uninitialized at [0x8..0x10], and this operation requires initialized memory\n--> /rust/lib/rustlib/src/rust/library/alloc/src/boxed.rs:2442:24\n |\n = note: Undefined Behavior occurred here\n |\n = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior\n = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information\n = note: stack backtrace:\n         0: <std::boxed::Box<u32> as std::fmt::Debug>::fmt\n             at /rust/lib/rustlib/src/rust/library/alloc/src/boxed.rs:2442:25: 2442:32\n         1: <&std::boxed::Box<u32> as std::fmt::Debug>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:2882:62: 2882:82\n         2: core::fmt::builders::DebugInner::<'_, '_>::entry::{closure#0}\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/builders.rs:545:17: 545:36\n         3: std::result::Result::<(), std::fmt::Error>::and_then::<(), {closure@core::fmt::builders::DebugInner<'_, '_>::entry::{closure#0}}>\n             at /rust/lib/rustlib/src/rust/library/core/src/result.rs:1558:22: 1558:27\n         4: core::fmt::builders::DebugInner::<'_, '_>::entry\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/builders.rs:531:23: 547:11\n         5: std::fmt::DebugList::<'_, '_>::entry\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/builders.rs:839:9: 839:32\n         6: std::fmt::DebugList::<'_, '_>::entries::<&std::boxed::Box<u32>, std::slice::Iter<'_, std::boxed::Box<u32>>>\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/builders.rs:909:13: 909:31\n         7: <[std::boxed::Box<u32>] as std::fmt::Debug>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:3138:9: 3138:44\n         8: <&[std::boxed::Box<u32>] as std::fmt::Debug>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:2882:62: 2882:82\n         9: core::fmt::rt::Argument::<'_>::fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/rt.rs:152:76: 152:95\n         10: std::fmt::write\n             at /rust/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:1752:17: 1754:80\n         11: core::io::write::default_write_fmt::<std::io::StdoutLock<'_>>\n             at /rust/lib/rustlib/src/rust/library/core/src/io/write.rs:402:11: 402:40\n         12: <std::io::StdoutLock<'_> as std::io::Write>::write_fmt\n             at /rust/lib/rustlib/src/rust/library/core/src/io/write.rs:335:13: 335:42\n         13: <&std::io::Stdout as std::io::Write>::write_fmt\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:825:9: 825:36\n         14: <std::io::Stdout as std::io::Write>::write_fmt\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:799:9: 799:33\n         15: std::io::stdio::print_to::<std::io::Stdout>\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:1152:21: 1152:47\n         16: std::io::_print\n             at /rust/lib/rustlib/src/rust/library/std/src/io/stdio.rs:1262:5: 1262:37\n         17: main\n             at /rust/lib/rustlib/src/rust/library/std/src/macros.rs:148:9: 148:62\n\nUninitialized memory occurred at alloc224[0x8..0x10], in this allocation:\nalloc224 (stack variable, size: 32, align: 8) {\n    0x00 │ ╾─0x21328[a309]<600>──╼ __ __ __ __ __ __ __ __ │ ╾──────╼░░░░░░░░\n    0x10 │ __ __ __ __ __ __ __ __ 03 00 00 00 00 00 00 00 │ ░░░░░░░░........\n}\nalloc309 (Rust heap, size: 4, align: 4) {\n    07 00 00 00                                     │ ....\n}\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    }
+  ]
+}

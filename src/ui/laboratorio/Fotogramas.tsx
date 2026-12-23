@@ -73,7 +73,11 @@ function DeEscena<Configuracion, Estado, Accion, Suceso>({
                   const { pieza, relacion } = repartir(examinador, instante, SIN_ATENCION, 'papel');
                   return (
                     <div key={cual} className="banco__historia">
-                      {rotulos !== undefined && <p className="banco__rotulo">{rotulos[cual]}</p>}
+                      {rotulos !== undefined && (
+                        <p className="banco__rotulo">
+                          <Marcado texto={rotulos[cual] ?? ''} />
+                        </p>
+                      )}
                       <div className="banco__dibujo" style={enElPaso(instante.paso)}>
                         <Vista
                           estado={instante.estado}

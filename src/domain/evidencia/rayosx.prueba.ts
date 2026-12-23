@@ -131,6 +131,11 @@ describe('defectos de unos rayos X', () => {
     ]);
     expect(conOpciones('--target=riscv64-linux-gnu')).toHaveLength(1);
     expect(conOpciones('-emit-llvm -fsyntax-only -target arm -c -E -o x.o')).toHaveLength(1);
+    // Las de rustc y las de javac.
+    for (const una of ['--emit=asm', '-C debuginfo=2', '-Cdebuginfo=1', '-d clases', '-Xjcov']) {
+      expect(conOpciones(una)).toHaveLength(1);
+    }
+    expect(conOpciones('-C opt-level=2 --crate-type=lib -C debug-assertions=no')).toEqual([]);
     expect(conOpciones('-std=gnu23  -O2 -fno-omit-frame-pointer -march=x86-64-v3 -Og')).toEqual([]);
   });
 
@@ -142,6 +147,22 @@ describe('defectos de unos rayos X', () => {
     ]);
     expect(conOpciones('-mcpu=native')).toHaveLength(1);
     expect(conOpciones('-march=x86-64-v4 -mtune=generic')).toEqual([]);
+  });
+
+  it('las fichas son del LLVM IR, y no de la depuración ni de una región', () => {
+    const ir = { id: 'ir', genera: 'llvm-ir', fichas: ['tbaa'] } as const;
+    expect(defectos({ capas: [ir] })).toEqual([]);
+    expect(defectos({ capas: [{ ...ir, genera: 'ensamblador' }] })).toEqual([
+      'la capa «ir» pide fichas, y solo las hay en el LLVM IR: quita «fichas»',
+    ]);
+    expect(defectos({ capas: [{ ...ir, fichas: ['tbaa', 'dbg'] }] })).toEqual([
+      'la capa «ir» pide las fichas «dbg», que son las de la depuración, y con tus opciones no están: quítala de «fichas»',
+    ]);
+    expect(
+      defectos({ capas: [ir], region: 'suma' }, { codigo: `// region: suma\n${codigo}// endregion\n` }),
+    ).toEqual([
+      'la capa «ir» pide fichas, que no salen de ninguna línea del código, y con «region» no se verían: quita una de las dos',
+    ]);
   });
 
   it('el código no puede decir que sale de otras líneas', () => {

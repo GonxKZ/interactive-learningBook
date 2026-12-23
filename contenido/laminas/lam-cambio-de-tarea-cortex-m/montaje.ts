@@ -8,7 +8,7 @@
  * Al copiar un registro en la memoria su valor sigue también en el registro, hasta que alguien escriba encima. Aquí
  * se dibuja solo la copia que cuenta, la que sobrevive.
  */
-import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import { suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -21,10 +21,10 @@ export interface Estado {
 export const REPOSO: Estado = { recorrido: 'tercer-tic', paso: null };
 
 /** Cada paso de los recorridos de la lámina, contado desde 0. */
-export const estadoDelPaso = ((recorrido, paso) => ({
-  recorrido: suRecorrido(FOTOS, recorrido),
-  paso,
-})) satisfies EstadoDelPaso<Estado>;
+export const estadoDelPaso = ((recorrido, paso) => {
+  const suyo = suRecorrido(FOTOS, recorrido);
+  return { recorrido: suyo, paso: suNumero(FOTOS[suyo], paso) };
+}) satisfies EstadoDelPaso<Estado>;
 
 type Letra = 'a' | 'b';
 type Grupo = 'procesador' | 'rtos';
@@ -345,7 +345,7 @@ function laPalabra(foto: Foto, letra: Letra, palabra: Palabra, cual: number): re
       luz: foto.recien.includes(`${letra}-${grupo}`) ? 1 : 0.35,
       aparte: [0, 2.6, 0],
       turno: 0.02 * cual,
-      impresos: rotulo(`${palabra.registro} ${palabra.valor}`, esElRegreso ? 0.445 : 0.55),
+      impresos: rotulo(`${palabra.registro} ${palabra.valor}`, esElRegreso ? 0.465 : 0.55),
     },
   ];
 }

@@ -1,0 +1,38 @@
+{
+  "id": "clases/sin-permiso",
+  "huella": "3fb745d17bf33f3b8d7a9a57dd385ded7dabba7702131289c5ade5f6b1d75744",
+  "huellas": {
+    "manifiesto": "2b9c0f1cfb55af60c064c1d875d1864cc2ed0cde45ab3858ced2ed56b81b54a2",
+    "archivos": [
+      {
+        "nombre": "desde-fuera.cpp",
+        "huella": "5a4246638a6d4ca6a871347b901879735ad17fbe96326418bdf114ffc3ac329a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:40:02.106Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -c desde-fuera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "desde-fuera.cpp: In function ‘int main()’:\ndesde-fuera.cpp:13:7: error: ‘int Fraccion::den_’ is private within this context\n   13 |     f.den_ = 0;\n      |       ^~~~\ndesde-fuera.cpp:8:9: note: declared private here\n    8 |     int den_;\n      |         ^~~~\ndesde-fuera.cpp:13:7: note: field ‘int Fraccion::den_’ can be accessed via ‘int Fraccion::denominador() const’\n   13 |     f.den_ = 0;\n      |       ^~~~\n      |       denominador()\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -c desde-fuera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "desde-fuera.cpp:13:7: error: 'den_' is a private member of 'Fraccion'\n   13 |     f.den_ = 0;\n      |       ^\ndesde-fuera.cpp:8:9: note: declared private here\n    8 |     int den_;\n      |         ^\n1 error generated.\n"
+    }
+  ]
+}

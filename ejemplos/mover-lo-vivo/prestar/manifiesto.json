@@ -1,0 +1,44 @@
+{
+  "id": "mover-lo-vivo/prestar",
+  "titulo": "Un array de Java en manos de C",
+  "archivos": [
+    "Prestar.java",
+    "prestar.c"
+  ],
+  "pasos": [
+    {
+      "id": "mira",
+      "titulo": "Lo que recibe C",
+      "orden": "javac Prestar.java && gcc -std=gnu23 -shared -fPIC -I$(dirname \"$(dirname \"$(readlink -f \"$(which javac)\")\")\")/include -I$(dirname \"$(dirname \"$(readlink -f \"$(which javac)\")\")\")/include/linux prestar.c -o libprestar.so && java Prestar \"$PWD/libprestar.so\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el array de verdad"
+        }
+      }
+    },
+    {
+      "id": "espera",
+      "titulo": "G1 en Java 21",
+      "orden": "java -XX:+UseG1GC -Xlog:gc Prestar \"$PWD/libprestar.so\" y 2>&1 | grep -E '^C |gc[(][)]' | sed -E 's/^.*(GC.[0-9])/\\1/; s/ [0-9]+M->.*//; s/^GC.[0-9]. //'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "C la suelta"
+        }
+      }
+    },
+    {
+      "id": "sujeta",
+      "titulo": "G1 en Java 25",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java -XX:+UseG1GC -Xlog:gc Prestar \"$PWD/libprestar.so\" y 2>&1 | grep -E '^C |gc[(][)]' | sed -E 's/^.*(GC.[0-9])/\\1/; s/ [0-9]+M->.*//; s/^GC.[0-9]. //'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "C la suelta"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

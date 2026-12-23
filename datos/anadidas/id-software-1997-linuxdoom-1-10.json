@@ -1,0 +1,23 @@
+{
+  "id": "id-software-1997-linuxdoom-1-10",
+  "title": "DOOM Source Code: linuxdoom-1.10",
+  "authors": ["id Software"],
+  "year": 1997,
+  "first_year": 1997,
+  "edition": "copia de id Software en GitHub, commit a77dfb96cb91",
+  "opened": "2026-12-23",
+  "chapters": ["bucle-del-juego", "tres-dimensiones-sin-gpu"],
+  "category": "especificacion",
+  "topic_folder": "15_videojuegos_motores_dod_y_ecs",
+  "subtopics": ["DOOM", "bucle de juego", "lockstep", "grabaciones"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://github.com/id-Software/DOOM/tree/a77dfb96cb91780ca334d0d4cfd86957558007e0/linuxdoom-1.10",
+  "access_group": "open_licensed_book_or_work",
+  "access_type": "libro_abierto_con_licencia",
+  "license": "GNU General Public License, version 2",
+  "license_family": "GNU GPL / GFDL",
+  "related_ids": ["15_esp_1997_id_software_doom_source_readme"],
+  "why_essential": "Un juego de 1993 entero, en C, con su bucle a 35 pasos por segundo, sus grabaciones de cuatro bytes por paso y la red en la que cada máquina calcula su propio mundo. Es la versión para Linux que id Software publicó en 1997, preparada por Bernd Kreimeier, y tiene pequeñas diferencias con la original.",
+  "web_ready_summary": "El código del que habla la nota de John Carmack. `d_net.c` tiene la regla con la que cuatro máquinas avanzan a la vez, `g_game.c` graba y reproduce partidas, `p_tick.c` recorre los objetos y `m_random.c` guarda los dos generadores de azar."
+}

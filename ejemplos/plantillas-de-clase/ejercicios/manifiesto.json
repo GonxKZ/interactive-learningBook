@@ -1,0 +1,124 @@
+{
+  "id": "plantillas-de-clase/ejercicios",
+  "titulo": "Las soluciones",
+  "determinista": true,
+  "archivos": [
+    "tamanos.cpp",
+    "anillo.cpp",
+    "direcciones.cpp",
+    "nota.cpp",
+    "evaluar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Los seis tamaños, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6. 24"
+        }
+      }
+    },
+    {
+      "id": "tamanos-clang",
+      "titulo": "Los seis tamaños, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6. 24"
+        }
+      }
+    },
+    {
+      "id": "anillo",
+      "titulo": "Los últimos cuatro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra anillo.cpp -o anillo && ./anillo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 7 9"
+        }
+      }
+    },
+    {
+      "id": "anillo-clang",
+      "titulo": "Los últimos cuatro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra anillo.cpp -o anillo && ./anillo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 7 9"
+        }
+      }
+    },
+    {
+      "id": "direcciones",
+      "titulo": "Tres preguntas sobre dos textos iguales, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra direcciones.cpp -o direcciones && ./direcciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "direcciones-clang",
+      "titulo": "Tres preguntas sobre dos textos iguales, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra direcciones.cpp -o direcciones && ./direcciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "nota",
+      "titulo": "El ejemplo de la norma, con libstdc++, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra nota.cpp -o nota && ./nota",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue teniendo 12"
+        }
+      }
+    },
+    {
+      "id": "nota-clang",
+      "titulo": "El ejemplo de la norma, con libstdc++, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nota.cpp -o nota && ./nota",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue teniendo 12"
+        }
+      }
+    },
+    {
+      "id": "evaluar",
+      "titulo": "Una división, y tres valores de `x`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra evaluar.cpp -o evaluar && ./evaluar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "división entre cero"
+        }
+      }
+    },
+    {
+      "id": "evaluar-clang",
+      "titulo": "Una división, y tres valores de `x`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra evaluar.cpp -o evaluar && ./evaluar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "división entre cero"
+        }
+      }
+    }
+  ]
+}

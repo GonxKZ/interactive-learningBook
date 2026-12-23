@@ -1,0 +1,63 @@
+{
+  "id": "c-frente-a-cpp/la-linea-del-malloc",
+  "titulo": "La misma función en un .c y en un .cpp",
+  "archivos": [
+    "notas.c",
+    "molde.c",
+    "vector.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "Como C, en los dos",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra notas.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Copiado a un .cpp, en GCC",
+      "orden": "cp notas.c notas.cpp && g++ -std=c++23 -Wall -Wextra notas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion from ‘void*’ to ‘int*’"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Copiado a un .cpp, en Clang",
+      "orden": "cp notas.c notas.cpp && clang++ -std=c++23 -Wall -Wextra notas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot initialize a variable of type 'int *' with an rvalue of type 'void *'"
+      }
+    },
+    {
+      "id": "molde",
+      "titulo": "Con el molde, como C y como C++",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra molde.c -o p && ./p; done; for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ molde.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "vector",
+      "titulo": "Con lo que se usa en C++",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra vector.cpp -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

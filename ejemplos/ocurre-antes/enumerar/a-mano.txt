@@ -1,0 +1,15 @@
+x = 0, atómica
+y = 0, atómica
+dato = 0, normal
+
+hilo 1:
+    x = 1, release
+    r1 = y, acquire
+    si r1 == 0:
+        dato = 1
+
+hilo 2:
+    y = 1, release
+    r2 = x, acquire
+    si r2 == 0:
+        dato = 2

@@ -1,0 +1,80 @@
+{
+  "id": "cadenas-en-java/tabla",
+  "titulo": "Un millón de textos sin repetir",
+  "archivos": [
+    "Interna.java",
+    "Repetidos.java",
+    "Recolector.java",
+    "Suelta.java",
+    "Repasa.java"
+  ],
+  "pasos": [
+    {
+      "id": "vacia",
+      "titulo": "La tabla al arrancar",
+      "orden": "javac *.java && java -XX:+PrintStringTableStatistics Interna 0 | sed -n '/^StringTable/,/^Total/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "65536"
+        }
+      }
+    },
+    {
+      "id": "llena",
+      "titulo": "Con un millón de textos",
+      "orden": "java -XX:+PrintStringTableStatistics Interna 1000000 | sed -n '/^StringTable/,/^Average/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000020"
+        }
+      }
+    },
+    {
+      "id": "repetidos",
+      "titulo": "Mil autores, un millón de veces",
+      "orden": "java -XX:+UseSerialGC Repetidos | tail -n 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin hacer nada: 55 MB"
+        }
+      }
+    },
+    {
+      "id": "recolector",
+      "titulo": "Lo que hace el recolector si se lo pides",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED -XX:+UseStringDeduplication Recolector",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después: == false, un array true"
+        }
+      }
+    },
+    {
+      "id": "repasa",
+      "titulo": "En qué momento se repasa la tabla",
+      "orden": "javac Repasa.java && java -Xmx1g -XX:+UseG1GC -XX:+ExplicitGCInvokesConcurrent -Xlog:gc,gc+phases=debug Repasa | sed -nE 's/.*GC\\(1\\) *(StringTable Weak|Pause Remark).*/G1:         \\1/p' && java -Xmx1g -XX:+UseShenandoahGC -XX:+ExplicitGCInvokesConcurrent -Xlog:gc,gc+phases=debug Repasa | sed -nE 's/.*GC\\(0\\) *(Pause Final Mark|Concurrent weak roots).*/Shenandoah: \\1/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Concurrent weak roots"
+        }
+      }
+    },
+    {
+      "id": "suelta",
+      "titulo": "Lo que queda cuando nadie más usa el texto",
+      "orden": "java Suelta.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con intern(): null"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,21 @@
+{
+  "id": "tablas-hash/la-de-la-biblioteca",
+  "titulo": "Lo que se ve de std::unordered_map desde fuera",
+  "archivos": [
+    "cubetas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El hash, las casillas y los nodos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cubetas.cpp -o cubetas && ./cubetas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^casillas: 13 29 59 127 257 541 1109 "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

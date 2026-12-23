@@ -1,0 +1,178 @@
+@layer componentes {
+  /*
+   * Un renglón por operación, y los bits siempre en la misma columna. La palabra entera son 32 casillas y tres
+   * huecos entre bytes, y con esa cuenta se corren también las copias de los desplazamientos.
+   */
+  .truco {
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    --letra: 11px;
+    --casilla: calc((100cqi - 3 * var(--hueco)) / 32);
+    --hueco: 5px;
+    --renglon: clamp(30px, (var(--alto-de-dibujo, 100rem) - 3.75rem) / var(--renglones), 2.75rem);
+
+    container: truco / inline-size;
+    box-sizing: border-box;
+    inline-size: min(100%, 34rem);
+    margin-inline: auto;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .truco :is(p, i, code) {
+    margin: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .truco-renglon {
+    display: grid;
+    grid-template: 'formula hexadecimal' auto 'bits bits' auto / 1fr auto;
+    align-content: center;
+    gap: 1px 0.5rem;
+    box-sizing: border-box;
+    block-size: var(--renglon);
+    border-block-end: var(--trazo-firme) solid var(--linea);
+  }
+
+  .truco-renglon[data-ahora] {
+    border-block-end-color: var(--tinta);
+  }
+
+  .truco-formula {
+    grid-area: formula;
+    white-space: nowrap;
+  }
+
+  .truco-renglon[data-falta] {
+    color: var(--tinta-secundaria);
+  }
+
+  .truco-hexadecimal {
+    grid-area: hexadecimal;
+    color: var(--tinta-secundaria);
+  }
+
+  .truco-bits {
+    position: relative;
+    grid-area: bits;
+    display: grid;
+    grid-template-columns: repeat(4, calc(8 * var(--casilla)));
+    column-gap: var(--hueco);
+  }
+
+  .truco-cabeza {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .truco-byte {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    text-align: center;
+  }
+
+  .truco-byte > i {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Los bits miden la mitad de lo que hace falta para acertar con el dedo, así que un byte responde por arriba. */
+  .truco-byte[data-pieza]::after {
+    content: '';
+    position: absolute;
+    inset: -8px 0 -3px;
+  }
+
+  .truco-byte > i[data-uno] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Lo que ha cambiado lleva fondo y raya, para que no dependa del color. */
+  .truco-byte > i[data-cambia] {
+    background: var(--papel-hundido);
+    box-shadow: inset 0 -2px 0 0 var(--acento);
+  }
+
+  .truco-renglon[data-ahora] .truco-byte > i {
+    opacity: calc(0.15 + 0.85 * var(--parte));
+  }
+
+  /* El préstamo, un arco que va del byte que pide al que tiene a la izquierda. */
+  .truco-byte[data-pide]::before {
+    content: '';
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: calc(-1 * var(--hueco) - var(--casilla));
+    inline-size: calc(var(--hueco) + 2 * var(--casilla));
+    block-size: 5px;
+    border: 1.5px solid var(--acento);
+    border-block-end: 0;
+    border-start-start-radius: 6px;
+    border-start-end-radius: 6px;
+    opacity: var(--parte);
+  }
+
+  .truco-copias {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: min(1, 5 * (1 - var(--parte)));
+  }
+
+  .truco-copias > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--bits) * var(--casilla) + var(--huecos) * var(--hueco));
+    inline-size: var(--casilla);
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+    text-align: center;
+    translate: calc((var(--mas-bits) * var(--casilla) + var(--mas-huecos) * var(--hueco)) * var(--parte)) 0;
+  }
+
+  .truco-respuesta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 0.75rem;
+    min-block-size: 1.75rem;
+    font-family: var(--letra-interfaz);
+  }
+
+  .truco-respuesta > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Con sitio, todo en un renglón: la fórmula, los bits y el valor en hexadecimal. */
+  @container truco (min-width: 26rem) {
+    .truco-renglon,
+    .truco-cabeza {
+      --casilla: calc((100cqi - 12.75rem - 3 * var(--hueco)) / 32);
+    }
+
+    .truco-renglon {
+      grid-template: 'formula bits hexadecimal' auto / 7.75rem 1fr 4rem;
+      align-items: center;
+    }
+
+    .truco-cabeza {
+      display: grid;
+      grid-template: 'nada bits fin' auto / 7.75rem 1fr 4rem;
+      gap: 0.5rem;
+    }
+  }
+
+  @media print {
+    .truco-copias {
+      display: none;
+    }
+  }
+}

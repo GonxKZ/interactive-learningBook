@@ -12,9 +12,15 @@ export interface Vuelta {
   readonly irA: (donde: HTMLElement) => void;
 }
 
-/** Escribe algo solo si no es lo que ya pone. */
+/**
+ * Escribe algo solo si no es lo que ya pone. Se cambian las letras y no el nodo: con un nodo nuevo, el navegador vuelve a
+ * mirar los estilos con `:has()` de medio capítulo.
+ */
 export function escribir(donde: HTMLElement, que: string): void {
-  if (donde.textContent !== que) donde.textContent = que;
+  if (donde.textContent === que) return;
+  const { childNodes, firstChild } = donde;
+  if (childNodes.length === 1 && firstChild instanceof Text) firstChild.data = que;
+  else donde.textContent = que;
 }
 
 /**
@@ -31,14 +37,16 @@ export function ponerVuelta(
     texto.clientWidth + (Number.parseFloat(getComputedStyle(texto).columnGap) || 0);
   const acaba = (texto: HTMLElement, por: number): boolean => por >= texto.scrollWidth - 8;
 
+  // De aquí en adelante se esconde con el estilo. Hay reglas con `:has([hidden])`, y tocarlo cuesta lo mismo que un nodo.
+  boton.style.display = 'none';
+  boton.hidden = false;
   const medir = (): void => {
     const texto = leyendo();
     if (texto === undefined) return;
     raiz.toggleAttribute('data-sigue', false);
     const sigue = !acaba(texto, texto.clientWidth);
     raiz.toggleAttribute('data-sigue', sigue);
-    // Escribir lo mismo también cuenta como un cambio para quien vigila la página.
-    if (boton.hidden === sigue) boton.hidden = !sigue;
+    boton.style.display = sigue ? '' : 'none';
     escribir(boton, acaba(texto, texto.scrollLeft + pasoDe(texto)) ? 'desde el principio' : 'sigue');
   };
 

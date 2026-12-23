@@ -180,7 +180,7 @@ const partesDe = (id: string): string | undefined => {
         </div>
         <ol class="hilo-de-paradas" aria-label="Piezas de la lámina, de fuera adentro">
           {paradas.map(({ id, nombre }, i) => (
-            <li>
+            <li data-lugar={['aqui', 'despues'][i]}>
               <a
                 href={`#${lamina.id}-${id}`}
                 data-senala={id}
@@ -207,7 +207,7 @@ const partesDe = (id: string): string | undefined => {
           data-partes={partesDe(pieza.id)}
         >
           <h3>
-            {cual !== undefined && <span class="numero">{cual}</span>}
+            {cual !== undefined && <span class="numero-de-pieza">{cual}</span>}
             <Marcado texto={pieza.nombre} />
             {pieza.ingles && <i lang="en">{pieza.ingles}</i>}
           </h3>

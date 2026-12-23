@@ -47,7 +47,7 @@ async function levantar(page: Page): Promise<void> {
   await page.goto(`${servidor.origen}/libro/dram/#${LAMINA}`);
   await expect(laLamina(page)).toHaveAttribute('data-viva', '');
   await laLamina(page).locator('a[data-senala="condensador"]').filter({ visible: true }).first().click();
-  await expect(laLamina(page)).toHaveAttribute('data-levantada', '', { timeout: 60_000 });
+  await expect(laLamina(page)).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
   await quieta(page);
 }
 
@@ -71,6 +71,19 @@ async function enElTexto(page: Page): Promise<Punto> {
 }
 
 const separados = (a: Punto, b: Punto): number => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** El mismo punto cuando ha dejado de moverse: al soltar la lámina, su nombre tarda un poco en ir detrás de ella. */
+async function dondeSePara(page: Page): Promise<Punto> {
+  let punto: Punto = { x: Number.NaN, y: Number.NaN };
+  await expect(async () => {
+    const antes = punto;
+    await page.waitForTimeout(250);
+    await quieta(page);
+    punto = await elPunto(page);
+    expect(separados(antes, punto)).toBeLessThan(1);
+  }).toPass({ timeout: 60_000 });
+  return punto;
+}
 
 /** Cuenta las hojas que se piden mientras se hace algo. */
 async function contarHojas(page: Page): Promise<() => Promise<number>> {
@@ -99,7 +112,7 @@ async function ponerDedos(page: Page) {
 
 /** La lámina sigue levantada, encima de su estampa y con el nombre de su pieza escrito dentro. */
 async function sigueEnSuSitio(page: Page): Promise<void> {
-  await expect(laLamina(page)).toHaveAttribute('data-levantada', '', { timeout: 60_000 });
+  await expect(laLamina(page)).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
   await quieta(page);
   await expect(async () => {
     const cajas = await Promise.all([
@@ -135,8 +148,7 @@ test.describe('con el ratón', () => {
     await page.mouse.down();
     await page.mouse.move(fondo.x + 160, fondo.y + 20, { steps: 3 });
     await page.mouse.up();
-    await quieta(page);
-    const girada = await elPunto(page);
+    const girada = await dondeSePara(page);
     expect(separados(antes, girada)).toBeGreaterThan(4);
 
     // Empieza en el texto y pasa por encima del dibujo.
@@ -146,8 +158,8 @@ test.describe('con el ratón', () => {
     await page.mouse.move(girada.x, girada.y, { steps: 3 });
     await page.mouse.move(girada.x + 120, girada.y, { steps: 3 });
     await page.mouse.up();
-    expect(separados(girada, await elPunto(page))).toBeLessThan(1);
-    await expect(laLamina(page)).toHaveAttribute('data-levantada', '');
+    expect(separados(girada, await dondeSePara(page))).toBeLessThan(1);
+    await expect(laLamina(page)).toHaveAttribute('data-en-el-aire', '');
     expect(await hojas()).toBe(0);
   });
 
@@ -164,14 +176,13 @@ test.describe('con el ratón', () => {
     await expect(laLamina(page)).toHaveAttribute('data-en-mano', '');
     await page.mouse.up();
     await expect(laLamina(page)).not.toHaveAttribute('data-en-mano');
-    await quieta(page);
-    await expect.poll(async () => separados(punto, await elPunto(page))).toBeLessThan(2);
+    expect(separados(punto, await dondeSePara(page))).toBeLessThan(2);
 
     await page.mouse.move(punto.x + 40, punto.y + 10, { steps: 4 });
     await page.mouse.move(punto.x + 140, punto.y + 10, { steps: 4 });
     await expect(laLamina(page)).not.toHaveAttribute('data-en-mano');
     expect(separados(punto, await elPunto(page))).toBeLessThan(2);
-    await expect(laLamina(page)).toHaveAttribute('data-levantada', '');
+    await expect(laLamina(page)).toHaveAttribute('data-en-el-aire', '');
   });
 
   test('ni la rueda ni el botón derecho cambian nada', async ({ page }) => {
@@ -232,7 +243,7 @@ test.describe('con los dedos', () => {
     await dedos.mover(texto);
     await dedos.mover({ x: -30, y: texto.y });
     await dedos.levantar();
-    await expect(laLamina(page)).toHaveAttribute('data-levantada', '');
+    await expect(laLamina(page)).toHaveAttribute('data-en-el-aire', '');
     await expect(laLamina(page)).not.toHaveAttribute('data-en-mano');
     expect(await hojas()).toBe(0);
     await sigueEnSuSitio(page);
@@ -252,7 +263,7 @@ test.describe('con los dedos', () => {
     await dedos.posar(punto, lejos);
     await dedos.levantar(punto);
     await dedos.levantar();
-    await expect(laLamina(page)).toHaveAttribute('data-levantada', '');
+    await expect(laLamina(page)).toHaveAttribute('data-en-el-aire', '');
     await expect(laLamina(page).locator('.dicho')).toHaveText(dicho ?? '');
 
     // Uno lleva la pieza y el otro se posa después.
@@ -268,7 +279,7 @@ test.describe('con los dedos', () => {
     await dedos.levantar(llevada);
     await dedos.levantar();
     await expect(laLamina(page)).not.toHaveAttribute('data-en-mano');
-    await expect(laLamina(page)).toHaveAttribute('data-levantada', '');
+    await expect(laLamina(page)).toHaveAttribute('data-en-el-aire', '');
     expect(await hojas()).toBe(0);
   });
 

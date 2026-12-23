@@ -477,6 +477,11 @@ class Levantable {
       await ratoLibre();
     } while (seEstaPasando(libro));
     abrirMotor();
+    // Y el dibujo, que si no se pide al tocarla. Si ahora no llega, se vuelve a pedir entonces.
+    await ratoLibre();
+    await this.pedirMotor().catch(() => {
+      this.pidiendo = null;
+    });
   }
 
   private pedirMotor(): Promise<void> {
@@ -544,12 +549,16 @@ class Levantable {
     hilo.setAttribute('class', 'lineas');
     const rotulo = document.createElement('p');
     rotulo.className = 'rotulo';
+    // Sin escribir nada todavía, y ya transparente: si se borrara después, se vería cómo se apaga.
+    rotulo.style.opacity = '0';
     capa.append(marco, hilo, rotulo);
     // Hereda el color de su volumen aunque no cuelgue de su página.
     const volumen = this.raiz.closest<HTMLElement>('[data-volumen]')?.dataset['volumen'];
     if (volumen !== undefined) capa.dataset['volumen'] = volumen;
     document.body.append(capa);
     this.situar(capa);
+    // El nombre se escribirá al llegar. Se mide ya, con la lámina quieta: después sería un tirón a mitad del vuelo.
+    this.escribirNombre(capa, rotulo, this.leyendo?.dataset['nombre'] ?? '');
     const puntos = this.puntosEn(marco);
     const escena = motor.montar(marco, conPoses(montada, this.poses), {
       margen: MARGEN,
@@ -568,7 +577,7 @@ class Levantable {
           easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
         });
         this.separarDelPapel(false);
-        this.raiz.dataset['levantada'] = '';
+        this.raiz.dataset['enElAire'] = '';
         this.entera.ariaExpanded = 'true';
         this.fijarEnLaEstampa(null);
         this.salir();
@@ -795,7 +804,7 @@ class Levantable {
     if (colgado === null || mudandose) return;
 
     const { pieza, corrido } = colgado;
-    const formas = this.escribirNombre(aire.rotulo, this.nombreDe(pieza));
+    const formas = this.escribirNombre(aire.capa, aire.rotulo, this.nombreDe(pieza));
     const [ancho, alto] = [aire.marco.clientWidth, aire.marco.clientHeight];
     const quietos = this.bultos(aire);
     const bultos = corrido === undefined ? quietos : llevados(quietos, this.mano?.detras, corrido);
@@ -850,8 +859,8 @@ class Levantable {
   }
 
   /** Escribe un nombre y mide lo que ocupa en uno, dos y tres renglones. */
-  private escribirNombre(rotulo: HTMLElement, nombre: string): readonly Forma[] {
-    const { offsetWidth, offsetHeight } = this.aire?.capa ?? rotulo;
+  private escribirNombre(capa: HTMLElement, rotulo: HTMLElement, nombre: string): readonly Forma[] {
+    const { offsetWidth, offsetHeight } = capa;
     const clave = `${nombre} ${offsetWidth} ${offsetHeight}`;
     escribir(rotulo, nombre);
     if (this.medido.clave !== clave) {
@@ -888,7 +897,7 @@ class Levantable {
     // La próxima vez sale del papel tal como está impresa.
     this.giro = { gira: 0, sube: 0 };
     this.deshacerGiro = () => undefined;
-    delete this.raiz.dataset['levantada'];
+    delete this.raiz.dataset['enElAire'];
     delete this.raiz.dataset['enMano'];
     this.entera.ariaExpanded = 'false';
   }
@@ -912,10 +921,16 @@ class Levantable {
       const suyo = senala === relato.dataset['pieza'] && caso === relato.dataset['casoDe'];
       marcar(boton, suyo ? 'true' : null);
     }
+    const hilo = [...this.raiz.querySelectorAll<HTMLElement>('.hilo-de-paradas li')];
+    const aqui = hilo.findIndex((una) => una.querySelector('[aria-current]') !== null);
+    hilo.forEach((una, i) => {
+      situarEnElHilo(una, aqui === -1 ? undefined : LUGARES[i - aqui + 1]);
+    });
     const pasos = [...relato.querySelectorAll<HTMLElement>('[data-paso]')];
     pasos.forEach((boton, i) => {
       marcar(boton, i === paso ? 'step' : null);
     });
+    relato.toggleAttribute('data-en-paso', pasos[paso] !== undefined);
     if (nuevo) relato.scrollLeft = 0;
     this.vuelta.medir();
     const actual = pasos[paso];
@@ -1211,6 +1226,14 @@ async function quitarDelAire(
   };
   if (libro === null) vaciar();
   else libro.addEventListener('libro:pagina-quieta', vaciar, { once: true });
+}
+
+/** La pieza del hilo en la que se está, la de antes y la de después. En una página estrecha solo se ven esas. */
+const LUGARES = ['antes', 'aqui', 'despues'] as const;
+function situarEnElHilo(una: HTMLElement, lugar: (typeof LUGARES)[number] | undefined): void {
+  if (una.dataset['lugar'] === lugar) return;
+  if (lugar === undefined) delete una.dataset['lugar'];
+  else una.dataset['lugar'] = lugar;
 }
 
 function marcar(boton: HTMLElement, como: 'true' | 'step' | null): void {

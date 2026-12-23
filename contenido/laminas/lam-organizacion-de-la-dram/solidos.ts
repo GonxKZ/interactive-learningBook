@@ -42,10 +42,13 @@ export function escribirByte(carga: Uint8Array, fila: number, columna: number, b
 /** Unos y ceros sin ningún orden, los mismos en cada visita. */
 export function cargaDePartida(): Uint8Array {
   let semilla = 20_120_101;
-  return Uint8Array.from({ length: LADO * LADO }, () => {
+  // Son 262.144 celdas y esto se hace al abrir la página: con `Uint8Array.from` se nota.
+  const carga = new Uint8Array(LADO * LADO);
+  for (let i = 0; i < carga.length; i += 1) {
     semilla = (Math.imul(semilla, 1_664_525) + 1_013_904_223) >>> 0;
-    return semilla >>> 31 === 1 ? LLENO : 0;
-  });
+    if (semilla >>> 31 === 1) carga[i] = LLENO;
+  }
+  return carga;
 }
 
 /* ---- El módulo. Una unidad, un milímetro ---- */

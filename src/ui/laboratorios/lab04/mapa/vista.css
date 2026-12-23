@@ -358,9 +358,12 @@
     margin-inline-start: -1px;
   }
 
+  /* Con «unidades» y «centimos» no sobra ni un píxel en la columna de la pila. */
   .caida__local {
     position: relative;
+    gap: 0.1875rem;
     justify-content: space-between;
+    padding-inline: 0.1875rem;
     white-space: nowrap;
   }
 

@@ -3,6 +3,8 @@
 
 // region: apoyo
 // Lo que hacen owner y not_null, en pequeño.
+namespace gsl {
+
 template <class T>
 using owner = T;
 
@@ -19,6 +21,8 @@ public:
 private:
     T p_;
 };
+
+}  // namespace gsl
 // endregion
 
 struct Particula {
@@ -26,10 +30,10 @@ struct Particula {
 };
 
 // region: usar
-void avanzar(not_null<Particula*> p) { p->x += p->v; }
+void avanzar(gsl::not_null<Particula*> p) { p->x += p->v; }
 
 int main() {
-    owner<Particula*> mia = new Particula{0, 2};
+    gsl::owner<Particula*> mia = new Particula{0, 2};
     avanzar(mia);
     std::printf("está en %g\n", mia->x);
     delete mia;

@@ -54,6 +54,8 @@ test('los cinco atienden las mismas órdenes, y cada uno dice cuánto ocupa', as
 test('al tocar la tira de uno se ven sus trozos', async ({ page }) => {
   const mesa = await abrir(page, 'la-misma-lista-para-los-cinco', 390, 844);
   await pasos(mesa, 10);
+  // Con el papel de los trozos a la vista, los de este quedan todavía más abajo.
+  await mesa.locator('.reparto__cerca').scrollIntoViewIfNeeded();
   await expect(bloquesDe(mesa, 'buddy').first()).not.toBeInViewport();
   await pieza(mesa, 'buddy').click();
   await expect(bloquesDe(mesa, 'buddy').first()).toBeInViewport();

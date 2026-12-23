@@ -123,6 +123,8 @@ async function tocarla(figura: Element): Promise<Medida> {
       uno.click();
     },
   });
+  /** Lo que traía escrito cada campo, que se queda con lo último que se probó aunque no valiera. */
+  const escrito = new WeakMap<HTMLTextAreaElement, string>();
   /** Lo que se puede hacer ahora. Se vuelve a buscar cada vez, porque la lámina se dibuja otra vez. */
   const posibles = (deCada: number): readonly Cambio[] =>
     [
@@ -138,9 +140,11 @@ async function tocarla(figura: Element): Promise<Medida> {
           },
         })),
       ),
-      visibles('.banco-ajustes textarea', HTMLTextAreaElement).flatMap((uno) =>
-        // Lo mismo con la última letra repetida o con un renglón de más, que suelen valer, y algo que casi nunca vale.
-        [`${uno.value.trim()}${uno.value.trim().at(-1) ?? ''}`, `${uno.value}\n`, '¿?'].map((valor) => ({
+      visibles('.banco-ajustes textarea', HTMLTextAreaElement).flatMap((uno) => {
+        const suyo = escrito.get(uno) ?? uno.value;
+        escrito.set(uno, suyo);
+        // Lo mismo con un renglón de más o con la última letra repetida, que suelen valer, y algo que casi nunca vale.
+        return [`${suyo}\n`, `${suyo.trim()}${suyo.trim().at(-1) ?? ''}`, '¿?'].map((valor) => ({
           cuando: `al escribir «${valor.trim()}»`,
           hacer: async () => {
             escribir(uno, valor);
@@ -148,8 +152,8 @@ async function tocarla(figura: Element): Promise<Medida> {
             await dibujada();
             uno.form?.requestSubmit();
           },
-        })),
-      ),
+        }));
+      }),
       visibles('.banco__acciones button', HTMLElement).map((uno) =>
         tocar(`al elegir «${uno.textContent}»`, uno),
       ),

@@ -3,7 +3,8 @@
   "titulo": "Una pregunta que siempre contesta que sí",
   "determinista": true,
   "archivos": [
-    "tamano.cpp"
+    "tamano.cpp",
+    "sueltos.cpp"
   ],
   "pasos": [
     {
@@ -26,6 +27,23 @@
         "salida": {
           "contiene": "char   true false"
         }
+      }
+    },
+    {
+      "id": "sueltos",
+      "titulo": "Un concepto suelto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sueltos.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "-Wmissing-requires"
+      }
+    },
+    {
+      "id": "sueltos-clang",
+      "titulo": "Un concepto suelto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -Werror -c sueltos.cpp",
+      "espera": {
+        "clase": "exito"
       }
     }
   ]

@@ -1,8 +1,8 @@
 {
   "id": "conceptos/ejercicios",
-  "huella": "4db3f54c8ae2dd3a016adb02c64a6ca93313a765ff3f7fe33353385f27ebbe9a",
+  "huella": "eac87357fd5499dc7923d780f7cd38c1fd11adf3b8157ad17ae54f205f03bc64",
   "huellas": {
-    "manifiesto": "33d1c5efbf26e9417a89d0088740ae96882a6ecc0daf40bc33483b15e657005f",
+    "manifiesto": "abdcc6fd92901bc2b3d5f0f87781137c98a033ebc03e48687065f0aa6c22fe72",
     "archivos": [
       {
         "nombre": "cumplen.cpp",
@@ -22,11 +22,15 @@
       },
       {
         "nombre": "mezclar.cpp",
-        "huella": "d15bc6fed0985b3916ac46e7cc25295656f03e471a9196afe3e4d09edc176a94"
+        "huella": "30bdf10f0dbf7e194ba0979785109a6a02395f0016543914e0451dc65ea71c77"
+      },
+      {
+        "nombre": "axioma.cpp",
+        "huella": "5f906996fc2a10a84987e0ababe7a58a799972b12104f9e81221cf8be00548d1"
       }
     ]
   },
-  "ejecutado": "2026-12-23T14:53:03.095Z",
+  "ejecutado": "2026-12-23T16:10:06.700Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -112,6 +116,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "12.5\n0.5 0 0.5\n",
+      "errores": ""
+    },
+    {
+      "id": "axioma",
+      "orden": "g++ -std=c++23 -Wall -Wextra axioma.cpp -o axioma && ./axioma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a + (b - a) * t      falla 61 de 400\na * (1 - t) + b * t  falla 0 de 400\n0.8999999999999999\n",
+      "errores": ""
+    },
+    {
+      "id": "axioma-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra axioma.cpp -o axioma && ./axioma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a + (b - a) * t      falla 61 de 400\na * (1 - t) + b * t  falla 0 de 400\n0.8999999999999999\n",
       "errores": ""
     }
   ]

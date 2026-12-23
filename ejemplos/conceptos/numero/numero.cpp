@@ -5,10 +5,10 @@
 
 template <typename T>
 concept Numero = std::regular<T> && requires(T a, T b) {
-    { a + b } -> std::same_as<T>;
-    { a - b } -> std::same_as<T>;
-    { a * b } -> std::same_as<T>;
-    { a / b } -> std::same_as<T>;
+    { a + b } -> std::convertible_to<T>;
+    { a - b } -> std::convertible_to<T>;
+    { a * b } -> std::convertible_to<T>;
+    { a / b } -> std::convertible_to<T>;
     { a += b } -> std::same_as<T&>;
     { a -= b } -> std::same_as<T&>;
     T{0};
@@ -21,7 +21,7 @@ T total(std::vector<T> const& v) {
     return suma;
 }
 
-static_assert(Numero<int> && Numero<double>);
+static_assert(Numero<int> && Numero<double> && Numero<short>);
 static_assert(!Numero<std::string> && !Numero<int*>);
 
 int main() {

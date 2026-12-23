@@ -7,7 +7,8 @@
     "par.cpp",
     "agenda.cpp",
     "cerca.cpp",
-    "mezclar.cpp"
+    "mezclar.cpp",
+    "axioma.cpp"
   ],
   "pasos": [
     {
@@ -117,6 +118,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "12.5\n0.5 0 0.5"
+        }
+      }
+    },
+    {
+      "id": "axioma",
+      "titulo": "El segundo axioma, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra axioma.cpp -o axioma && ./axioma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.8999999999999999"
+        }
+      }
+    },
+    {
+      "id": "axioma-clang",
+      "titulo": "El segundo axioma, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra axioma.cpp -o axioma && ./axioma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.8999999999999999"
         }
       }
     }

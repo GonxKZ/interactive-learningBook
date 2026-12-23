@@ -1,8 +1,8 @@
 {
   "id": "conceptos/orden",
-  "huella": "9e386256282262758b2c8c2e6878bea9ef71febd8b18ba42cbb2f2262ebd438c",
+  "huella": "cea4f631ec4ce4045867afc326df2c15fa8c3b0814cc1ddf63e68e6560d1d66b",
   "huellas": {
-    "manifiesto": "536de0f89ed3398ee653f58a63801778a9d1da06a6cf87d4c8c05448cbf0ec74",
+    "manifiesto": "ed836422b10006f40c3f1eb80393dc4f09fdb8017d4b3e33552b0dfbea4742b4",
     "archivos": [
       {
         "nombre": "orden.cpp",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T14:35:45.576Z",
+  "ejecutado": "2026-12-23T16:10:26.340Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -56,6 +56,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "Error: comparison doesn't meet irreflexive requirements, assert(!(a < a)).\n",
+      "errores": ""
+    },
+    {
+      "id": "corto",
+      "orden": "sed 's/v(40, 7)/v(15, 7)/' orden.cpp > corto.cpp && g++ -std=c++23 -Wall -Wextra -g -fsanitize=address corto.cpp -o corto && ./corto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 ... 7\n",
       "errores": ""
     }
   ]

@@ -55,6 +55,17 @@
           "contiene": "comparison doesn't meet irreflexive requirements"
         }
       }
+    },
+    {
+      "id": "corto",
+      "titulo": "Con quince sietes",
+      "orden": "sed 's/v(40, 7)/v(15, 7)/' orden.cpp > corto.cpp && g++ -std=c++23 -Wall -Wextra -g -fsanitize=address corto.cpp -o corto && ./corto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 ... 7"
+        }
+      }
     }
   ]
 }

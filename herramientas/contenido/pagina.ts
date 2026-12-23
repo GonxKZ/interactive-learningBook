@@ -70,16 +70,25 @@ type Dibujante = (uso: Uso) => string | Promise<string>;
 const TABLAS = new URL('../../contenido/tablas/', import.meta.url);
 let leidas: Promise<ReadonlyMap<string, TablaExplicada>> | null = null;
 
+const conCampos = (valor: unknown): valor is Readonly<Record<string, unknown>> =>
+  typeof valor === 'object' && valor !== null;
+
+/** Lo que lleva dentro ya lo miran los tipos: aquí basta con saber que el archivo es de una tabla. */
+const traeTabla = (modulo: unknown): modulo is { readonly default: TablaExplicada } =>
+  conCampos(modulo) &&
+  conCampos(modulo['default']) &&
+  typeof modulo['default']['id'] === 'string' &&
+  Array.isArray(modulo['default']['filas']);
+
 /** Las mismas que `registro-de-tablas.ts`, que las pide a Vite y aquí no lo hay. */
 function tablasDelLibro(): Promise<ReadonlyMap<string, TablaExplicada>> {
   leidas ??= (async () => {
     const archivos = (await readdir(TABLAS)).filter((archivo) => /^tab-.*\.ts$/u.test(archivo));
     const tablas = await Promise.all(
       archivos.map(async (archivo) => {
-        const { default: tabla }: { readonly default: TablaExplicada } = await import(
-          new URL(archivo, TABLAS).href
-        );
-        return tabla;
+        const modulo: unknown = await import(new URL(archivo, TABLAS).href);
+        if (!traeTabla(modulo)) throw new Error(`contenido/tablas/${archivo} no exporta una tabla`);
+        return modulo.default;
       }),
     );
     return new Map(tablas.map((tabla) => [tabla.id, tabla]));

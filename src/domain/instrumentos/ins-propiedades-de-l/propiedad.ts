@@ -106,7 +106,9 @@ export const masPequenos = (caso: Caso): readonly Caso[] => {
     .flatMap((texto, lugar) => menores(BigInt(texto)).map((n) => caso.with(lugar, n.toString())))
     .filter((otro) => {
       const clave = otro.join(' ');
-      return !vistos.has(clave) && vistos.add(clave) !== undefined;
+      if (vistos.has(clave)) return false;
+      vistos.add(clave);
+      return true;
     });
 };
 

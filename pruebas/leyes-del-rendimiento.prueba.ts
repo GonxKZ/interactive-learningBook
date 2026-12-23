@@ -1,16 +1,15 @@
 /** Las cifras de la lámina y los puntos del instrumento son los de las medidas guardadas. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { MEDIDOS } from '#dominio/instrumentos/ins-escalabilidad/escenarios.ts';
 import lamina from '../contenido/laminas/lam-techo-de-esta-maquina/lamina.ts';
 
-interface Guardado {
-  readonly pasos: readonly { readonly id: string; readonly salida: string }[];
-}
+const Guardado = z.object({ pasos: z.array(z.object({ id: z.string(), salida: z.string() })) });
 
 const salida = (ejemplo: string, paso: string): string => {
-  const guardado: Guardado = JSON.parse(
-    readFileSync(`ejemplos/leyes-del-rendimiento/${ejemplo}/resultados.json`, 'utf8'),
+  const guardado = Guardado.parse(
+    JSON.parse(readFileSync(`ejemplos/leyes-del-rendimiento/${ejemplo}/resultados.json`, 'utf8')),
   );
   return guardado.pasos.find(({ id }) => id === paso)?.salida ?? '';
 };

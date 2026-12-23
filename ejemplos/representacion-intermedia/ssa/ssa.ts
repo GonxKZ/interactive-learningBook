@@ -82,7 +82,6 @@ export function enSsa(funcion: Funcion, forma: Forma): Funcion {
       instrucciones.unshift(phi);
     }
 
-  // region: renombra
   const cuantas = new Map<string, number>();
   function nuevoNombre(variable: string): string {
     const cual = (cuantas.get(variable) ?? 0) + 1;
@@ -90,6 +89,7 @@ export function enSsa(funcion: Funcion, forma: Forma): Funcion {
     return `${variable}.${cual}`;
   }
 
+  // region: renombra
   function renombra(bloque: Bloque, alLlegar: Map<string, string>): void {
     const ahora = new Map(alLlegar);
     const lee = (o: string): string =>
@@ -104,6 +104,10 @@ export function enSsa(funcion: Funcion, forma: Forma): Funcion {
     const { final } = bloque;
     if (final.clase === 'si') final.condicion = lee(final.condicion);
     if (final.clase === 'devuelve') final.valor = lee(final.valor);
+    // endregion
+
+    // region: hereda
+    // Las phi de los bloques siguientes leen lo que hay al salir de este.
     for (const { nombre, instrucciones } of bloques) {
       if (!sucesores(final).includes(nombre)) continue;
       for (const [phi, variable] of suya)
@@ -111,6 +115,7 @@ export function enSsa(funcion: Funcion, forma: Forma): Funcion {
           phi.operandos[phi.vienen.indexOf(bloque.nombre)] =
             lee(variable);
     }
+    // Los que cuelgan de este en el árbol empiezan con sus nombres.
     for (const hijo of bloques)
       if (hijo !== bloque && inmediato.get(hijo.nombre) === bloque.nombre)
         renombra(hijo, ahora);

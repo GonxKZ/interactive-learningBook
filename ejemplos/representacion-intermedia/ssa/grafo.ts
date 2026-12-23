@@ -43,7 +43,6 @@ export function ordenar(bloques: Bloque[]): string[] {
 
 export type Vuelta = Map<string, string | null>;
 
-// region: dominadores
 export function dominadores(
   orden: string[],
   llegan: Map<string, string[]>,
@@ -52,6 +51,7 @@ export function dominadores(
   const [entrada = '', ...demas] = orden;
   const inmediato = new Map([[entrada, entrada]]);
 
+  // region: encuentra
   function encuentra(uno: string, otro: string): string {
     let [a, b] = [uno, otro];
     while (a !== b)
@@ -59,7 +59,9 @@ export function dominadores(
       else b = de(inmediato, b);
     return a;
   }
+  // endregion
 
+  // region: vueltas
   let cambia = true;
   while (cambia) {
     cambia = false;
@@ -73,9 +75,9 @@ export function dominadores(
     }
     alAcabarLaVuelta(new Map(inmediato));
   }
+  // endregion
   return inmediato;
 }
-// endregion
 
 // region: frontera
 export function fronteras(

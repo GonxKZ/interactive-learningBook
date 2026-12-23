@@ -76,17 +76,23 @@ export function enSsaDeBraun(funcion: Funcion): Funcion {
     phi.operandos = phi.vienen.map((p) => lee(phi.variable, p));
     return quitaSiSobra(phi);
   }
+  // endregion
 
+  // region: sobra
   function quitaSiSobra(phi: Phi): string {
     const ella = phi.destino ?? '';
     const otros = new Set(phi.operandos.map(alFinal));
     otros.delete(ella);
     if (otros.size > 1) return ella;
     const [unico = 'indefinido'] = otros;
+    const laLeen = [...phis.values()].filter((otra) =>
+      otra.operandos.map(alFinal).includes(ella),
+    );
     cambios.set(ella, unico);
     phis.delete(ella);
-    for (const otra of phis.values())
-      if (otra.operandos.includes(ella)) quitaSiSobra(otra);
+    // Sin ella, puede que ahora sobre alguna de las que la leían.
+    for (const otra of laLeen)
+      if (phis.has(otra.destino ?? '')) quitaSiSobra(otra);
     return alFinal(unico);
   }
   // endregion

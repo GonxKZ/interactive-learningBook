@@ -1,6 +1,6 @@
 {
   "id": "representacion-intermedia/ssa",
-  "huella": "1608c30a760e6f1afb0510da096a56d95e26d02f1716befd3c20e93a1a6886da",
+  "huella": "9bb540faa445c6a530727004a7d02b096042f020c0caaa5f5bcb259fddef246e",
   "huellas": {
     "manifiesto": "852a391e7d6001f134a2cadb15ca1475a000eb8c691fdbc9481340cf5b280488",
     "archivos": [
@@ -10,15 +10,15 @@
       },
       {
         "nombre": "grafo.ts",
-        "huella": "80f94504241892414a24c6c848a158a7f254e8858b73da908143e4185b58e3cf"
+        "huella": "18d1847ea57d5236343506ab6dc6dc3ab10d49d0f3473012d353991b654d78d2"
       },
       {
         "nombre": "ssa.ts",
-        "huella": "eac54ce60e1bade7020a8180f4f229fdede672c5f66734869372ed7377cca9f1"
+        "huella": "365436b97e237dead446d3bbfb7aebbb7460e368410092902301a32331eff599"
       },
       {
         "nombre": "braun.ts",
-        "huella": "fb9c9e6c714b5dedf967d8cf34944b2f820bb34710ebee05b3415a8054a4a931"
+        "huella": "4d8c97edf077abf4fd94fc5f7a96299b39e91fe7988d4dd693cfee2fb648a4db"
       },
       {
         "nombre": "constantes.ts",
@@ -90,7 +90,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:58:38.608Z",
+  "ejecutado": "2026-12-23T04:04:21.271Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

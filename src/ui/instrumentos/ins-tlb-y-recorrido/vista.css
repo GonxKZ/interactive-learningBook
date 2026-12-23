@@ -16,6 +16,7 @@
 
   .tyr.banco__desliza {
     max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+    scroll-padding-block-end: 3rem;
   }
 
   .tyr :is(code, .tyr-hueco, .tyr-pagina > b, .tyr-cuenta b) {
@@ -135,9 +136,9 @@
     position: absolute;
     inset-block-start: 0;
     inset-inline-end: 0;
-    inline-size: 0.625rem;
-    block-size: 0.625rem;
-    background: linear-gradient(45deg, var(--tinta-secundaria) 50%, var(--papel-elevado) 50%);
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    background: linear-gradient(45deg, var(--tinta) 50%, var(--papel-elevado) 50%);
   }
 
   /* — Las tablas ————————————————————————————————————————————————————————————— */
@@ -174,7 +175,8 @@
 
   /* — Los datos —————————————————————————————————————————————————————————————— */
 
-  .tyr-paginas {
+  /* Entre dos renglones caben las pestañas de abajo y la marca de la lectura que viene. */
+  .tyr .tyr-paginas {
     row-gap: 0.625rem;
     padding-block-start: 0.5rem;
   }
@@ -251,11 +253,17 @@
 
   /* — La cuenta —————————————————————————————————————————————————————————————— */
 
+  /* Si no cabe todo, la cuenta se queda a la vista y lo demás se desliza por debajo. */
   .tyr-cuenta {
+    position: sticky;
+    z-index: 1;
+    inset-block-end: 0;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin-block-start: 0.25rem;
     border-block-start: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    box-shadow: 0 var(--contorno) var(--papel-elevado);
   }
 
   .tyr :is(.tyr-parte, .tyr-media) {

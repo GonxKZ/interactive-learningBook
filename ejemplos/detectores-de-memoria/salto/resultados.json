@@ -1,0 +1,37 @@
+{
+  "id": "detectores-de-memoria/salto",
+  "huella": "7b555bc32f73076ffc94773f390862299536406de8009453103e957e500e7378",
+  "huellas": {
+    "manifiesto": "d0c4ba444eee30bf987ca71e1f289dbe93926783d6f31a267c4424ea83a5101f",
+    "archivos": [
+      {
+        "nombre": "salto.c",
+        "huella": "945591ff8e2eb63a5c2da6cf427906c37276e1e8d463cc00fa20b07ab577a6e6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:27:12.891Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cien",
+      "orden": "gcc -std=c23 -g -fsanitize=address salto.c -o salto && ./salto 100 2>&1 | grep -E 'empieza|ERROR|salto.c:|located' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "b empieza 176 bytes después de a\n==‹pid›==ERROR: AddressSanitizer: heap-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\n    #0 ‹B-0x1› in main salto.c:12\n‹A› is located 0 bytes after 100-byte region [‹A-0x64›,‹A›)\nallocated by thread T0 here:\n    #1 ‹B-0xc2› in main salto.c:7\nSUMMARY: AddressSanitizer: heap-buffer-overflow salto.c:12 in main\n"
+    },
+    {
+      "id": "justo",
+      "orden": "gcc -std=c23 -g -fsanitize=address salto.c -o salto && ./salto 176",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "b empieza 176 bytes después de a\nXbracadabra\n",
+      "errores": ""
+    }
+  ]
+}

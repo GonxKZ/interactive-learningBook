@@ -1,0 +1,40 @@
+{
+  "id": "simd/acumuladores",
+  "huella": "6474c49bc9f6fb9be120cc16b8254166591d31790d71a913a156cdba56012455",
+  "huellas": {
+    "manifiesto": "37d589c151f24cc9c3cd5c4101f1bad33b566e1e4009744f6096fdd402c753ef",
+    "archivos": [
+      {
+        "nombre": "acumuladores.cpp",
+        "huella": "7d23cefc7999ce64d4fc4e12a52cdc6b4e743226375313c44979bba45d4fa59f"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "70e5b9885d361dbaaac37b7d05263e0e594c2e5d897c9742e991991ee495dd6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:31:18.730Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.28
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "permiso=\"-fassociative-math -fno-signed-zeros -fno-trapping-math\"\nclang++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 $permiso acumuladores.cpp -o acumuladores && ./acumuladores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "acumuladores       1       2       4       8      16\n 4 carriles     0.75    0.42    0.19    0.15    0.16\n 8 carriles     0.38    0.19    0.10    0.08    0.08\n16 carriles     0.19    0.11    0.08    0.09    0.08\n",
+      "errores": ""
+    }
+  ]
+}

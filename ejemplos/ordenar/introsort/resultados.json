@@ -1,0 +1,49 @@
+{
+  "id": "ordenar/introsort",
+  "huella": "c5241fe1a09a5bfc57f46ae3a2ea34a7a3a4178faf606a6ea8a9f50592298604",
+  "huellas": {
+    "manifiesto": "5830824eb4d37883f0988392ff798bb17abc6f4162df9ee131dbe1e04a775163",
+    "archivos": [
+      {
+        "nombre": "introsort.hpp",
+        "huella": "8a5ecd3d62b3f703f16c8e3692c5a783e5d92218a478023d3c5ab075ac5fd195"
+      },
+      {
+        "nombre": "entradas.hpp",
+        "huella": "8afb04a7b864f020861f03fa074e9bd4a7bf26f5d3be828b5ce7e84f35c3483f"
+      },
+      {
+        "nombre": "comparar.cpp",
+        "huella": "6981576c2143ba3e0a6ae2da02ac648e37c505ca48b7f4120b4255cc2e4640f6"
+      },
+      {
+        "nombre": "cortes.cpp",
+        "huella": "51867160f6411e7847c874814abd4079db3aed0d9cbf57087df1df9f3563f4e7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:37:34.814Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cortes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cortes.cpp -o cortes && ./cortes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos mitades en orden\n corte   pivote   a la izquierda   a la derecha\n     1        1                4        1048572\n     2        5                8        1048564\n     3       13               16        1048548\n     4       29               32        1048516\n     5       61               64        1048452\n   …\n    16   131069           131072         786436\n    17   262141           262144         524292\n    18   524285           524288              4\n    19   524283           524283              5\n    20   524278           524273             10\n",
+      "errores": ""
+    },
+    {
+      "id": "comparar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comparar.cpp -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         comparaciones de\n                         cada std::sort   por elemento   acaban en heapsort\nal azar                        26818528           25.6                  0 %\nen orden                       26869799           25.6                  0 %\nal revés                       19005450           18.1                  0 %\nal revés, por parejas          21216308           20.2                  0 %\ndieciséis valores              19236785           18.3                  0 %\nen orden, y mil sueltos        34850469           33.2                 27 %\ndos mitades en orden           58576867           55.9                 97 %\nel nuestro ha hecho en las siete tantas comparaciones como std::sort, ni una más\n",
+      "errores": ""
+    }
+  ]
+}

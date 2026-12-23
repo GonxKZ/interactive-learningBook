@@ -1,0 +1,32 @@
+{
+  "id": "borrado-de-tipos/principio",
+  "titulo": "Tres cosas distintas en el mismo vector",
+  "determinista": true,
+  "archivos": [
+    "guardar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "guardar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 en 32 bytes\n107 en 32 bytes\n49 en 32 bytes\nla tabla mide 4000"
+        }
+      }
+    },
+    {
+      "id": "guardar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 en 32 bytes\n107 en 32 bytes\n49 en 32 bytes\nla tabla mide 4000"
+        }
+      }
+    }
+  ]
+}

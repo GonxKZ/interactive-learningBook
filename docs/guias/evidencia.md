@@ -307,6 +307,7 @@ Cada capa generada:
 | `compilador` | Solo en C y C++: `gcc`, que es el de omisión, o `clang`. El árbol, el LLVM IR, la disposición y todo lo que no es para x86-64 solo lo da Clang, y ahí no hace falta decirlo. |
 | `arquitectura` | `x86-64`, que es la de omisión, `aarch64` o `riscv64`. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. |
 | `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. En Rust, `-C opt-level=2`, y `--crate-type=lib` si el archivo no tiene `main`. Ni `-g`, ni `-S`, ni `-c`, ni `-o`, ni `--emit`: eso lo pone la herramienta según la capa. |
+| `fichas` | Solo en el LLVM IR: qué etiquetas se enseñan, como `["tbaa"]`. Las instrucciones las llevan detrás (`!tbaa !5`), y al final de la capa salen las fichas a las que apuntan (`!5 = !{…}`). Si no pides ninguna, se quitan todas, que suelen estorbar. |
 
 | `genera` | Profundidad | Lenguajes |
 |---|---|---|

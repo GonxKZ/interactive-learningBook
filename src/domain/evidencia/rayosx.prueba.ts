@@ -149,6 +149,22 @@ describe('defectos de unos rayos X', () => {
     expect(conOpciones('-march=x86-64-v4 -mtune=generic')).toEqual([]);
   });
 
+  it('las fichas son del LLVM IR, y no de la depuración ni de una región', () => {
+    const ir = { id: 'ir', genera: 'llvm-ir', fichas: ['tbaa'] } as const;
+    expect(defectos({ capas: [ir] })).toEqual([]);
+    expect(defectos({ capas: [{ ...ir, genera: 'ensamblador' }] })).toEqual([
+      'la capa «ir» pide fichas, y solo las hay en el LLVM IR: quita «fichas»',
+    ]);
+    expect(defectos({ capas: [{ ...ir, fichas: ['tbaa', 'dbg'] }] })).toEqual([
+      'la capa «ir» pide las fichas «dbg», que son las de la depuración, y con tus opciones no están: quítala de «fichas»',
+    ]);
+    expect(
+      defectos({ capas: [ir], region: 'suma' }, { codigo: `// region: suma\n${codigo}// endregion\n` }),
+    ).toEqual([
+      'la capa «ir» pide fichas, que no salen de ninguna línea del código, y con «region» no se verían: quita una de las dos',
+    ]);
+  });
+
   it('el código no puede decir que sale de otras líneas', () => {
     const con = (directiva: string): readonly string[] =>
       defectos({}, { codigo: `int x;\n${directiva}\n${codigo}` });

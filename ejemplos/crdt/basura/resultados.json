@@ -1,0 +1,53 @@
+{
+  "id": "crdt/basura",
+  "huella": "4ece18eeec8ba6349589c93c453c634293a5b230de35682e2d12cdf6e3321233",
+  "huellas": {
+    "manifiesto": "a6e8800493063e053d4454121764ec08649952ac26513056a7d96da9b1a20576",
+    "archivos": [
+      {
+        "nombre": "vector.py",
+        "huella": "9a55a12ff9b52e67dc56047fcf0dfbc76675a197fe8f35c2a7f51c602a42d841"
+      },
+      {
+        "nombre": "lapidas.py",
+        "huella": "a229a3fa7bf51fb51f77962bf25753cfecb68a271ea0da7ef7c9d33e66d09f39"
+      },
+      {
+        "nombre": "pesan.py",
+        "huella": "5ab253ea55e925d3af5525d7b263889883ea422833ab4cb848414d1952b65c5a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:37:46.596Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "vector",
+      "orden": "python3 vector.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 60 000 pasos al azar dicen cosas distintas: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "lapidas",
+      "orden": "python3 lapidas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo que guarda una copia tras   1000    5000   10000   reaparecen\ncon lápidas                    989    4988    9948            0\ny se recogen                   105     110     132            0\nuna copia apagada              105    4105    9107            0\ny no se la espera              105      87      93           63\nsin lápidas                    105      98     114            0\nuna copia apagada              105      87      93            0\n",
+      "errores": ""
+    },
+    {
+      "id": "pesan",
+      "orden": "python3 pesan.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copias                         3        30       300\ncontador                      24       240     2 400\ncontador que resta            48       480     4 800\nla última hora                20        20        20\nvarios valores                32       248     2 408\nmil cosas, con lápidas   232 000   232 000   232 000\ny sin ellas               16 012    16 120    17 200\n",
+      "errores": ""
+    }
+  ]
+}

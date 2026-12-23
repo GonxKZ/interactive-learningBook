@@ -1,0 +1,74 @@
+{
+  "id": "unidades-de-traduccion/cabecera-importada",
+  "huella": "fd770ca80a000ca90d5df45d5d82f57c3b41e61628697a24532c669f412dbc57",
+  "huellas": {
+    "manifiesto": "16fe21ab377187eb672256a8a998d7fa0351f2bc3b5f845ac4f45c2f4498630d",
+    "archivos": [
+      {
+        "nombre": "ajustes.h",
+        "huella": "93c5ac6300654e93da68a80ceabcfb35485d750853d4cfb328baa550a9b153cf"
+      },
+      {
+        "nombre": "incluye.cpp",
+        "huella": "ebdff28c72aebdeeefceb3bfc475a51ba3d2e7a41fd9d951bf981d70d951f566"
+      },
+      {
+        "nombre": "importa.cpp",
+        "huella": "11a1bcd15e14d37087ea293fd2e483b52e4058909f652d04841a3525d808bea7"
+      },
+      {
+        "nombre": "usa.cpp",
+        "huella": "f9ead86753f973d4bb907b635e8c7ef171258d1f24ce4f2e3403bdf93206edc4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:44:18.155Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "incluye",
+      "orden": "g++ -std=c++23 incluye.cpp -o caida && ./caida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.8 metros\n",
+      "errores": ""
+    },
+    {
+      "id": "importa",
+      "orden": "g++ -std=c++23 -fmodule-header ajustes.h\ng++ -std=c++23 -fmodules importa.cpp -o caida && ./caida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4.9 metros\n",
+      "errores": ""
+    },
+    {
+      "id": "importa-clang",
+      "orden": "clang++ -std=c++23 -fmodule-header ajustes.h -o ajustes.pcm\nclang++ -std=c++23 -fmodule-file=ajustes.pcm importa.cpp -o caida && ./caida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4.9 metros\n",
+      "errores": "importa.cpp:3:1: warning: the implementation of header units is in an experimental phase [-Wexperimental-header-units]\n    3 | import \"ajustes.h\";\n      | ^\n1 warning generated.\n"
+    },
+    {
+      "id": "usa",
+      "orden": "g++ -std=c++23 -fmodules usa.cpp -o usa && ./usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9.8\n",
+      "errores": ""
+    },
+    {
+      "id": "precompilada",
+      "orden": "g++ -std=c++23 -x c++-header ajustes.h -o ajustes.h.gch\nprintf '#include \"ajustes.h\"\\n' > primera.cpp\nprintf '#include <cstdio>\\n#include \"ajustes.h\"\\n' > segunda.cpp\nfor f in primera segunda; do\n  echo $f; g++ -std=c++23 -H -c $f.cpp 2>&1 | grep ' ajustes'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primera\n! ajustes.h.gch\nsegunda\n. ajustes.h\n",
+      "errores": ""
+    }
+  ]
+}

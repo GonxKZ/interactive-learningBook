@@ -1,0 +1,29 @@
+{
+  "id": "rx-deduccion-local-en-rust",
+  "titulo": "El tipo que llega en la línea siguiente",
+  "archivo": "deduce.rs",
+  "capas": [
+    {
+      "id": "mir",
+      "genera": "mir",
+      "opciones": "--crate-type=lib"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "mir",
+      "contiene": "let mut _1: std::vec::Vec<u8>",
+      "texto": "La variable `v`, con su tipo entero. En esta función nadie ha escrito `Vec<u8>`."
+    },
+    {
+      "capa": "mir",
+      "contiene": "_1 = Vec::<u8>::new()",
+      "texto": "Aquí se llama ya a la versión para `u8`, aunque en el programa eso se sepa una línea más abajo."
+    },
+    {
+      "capa": "mir",
+      "contiene": "let mut _1: std::vec::Vec<f64>",
+      "texto": "En la segunda función `v` empieza igual y acaba siendo otra cosa. Un número con decimales es un `f64` mientras nada diga lo contrario."
+    }
+  ]
+}

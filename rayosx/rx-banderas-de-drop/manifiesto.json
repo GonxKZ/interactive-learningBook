@@ -1,0 +1,30 @@
+{
+  "id": "rx-banderas-de-drop",
+  "titulo": "Mover en una rama y mover siempre, en el MIR",
+  "archivo": "rama.rs",
+  "capas": [
+    {
+      "id": "mir",
+      "genera": "mir",
+      "opciones": "--crate-type=lib"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "mir",
+      "de": "Aviso(1)",
+      "contiene": "_5 = const true",
+      "texto": "La bandera. Es verdadera mientras `a` tenga algo que destruir."
+    },
+    {
+      "capa": "mir",
+      "contiene": "switchInt(copy _5)",
+      "texto": "Al llegar a la llave se mira la bandera, y de ella depende que se ejecute el `drop` de más abajo."
+    },
+    {
+      "capa": "mir",
+      "contiene": "_2 = guardar(copy _1)",
+      "texto": "En `siempre` se entrega por todos los caminos. No hay bandera, y tampoco ningún `drop` de `a`."
+    }
+  ]
+}

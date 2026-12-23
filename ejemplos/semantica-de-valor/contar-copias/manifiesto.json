@@ -1,0 +1,22 @@
+{
+  "id": "semantica-de-valor/contar-copias",
+  "titulo": "Cuántas partículas se copian",
+  "archivos": [
+    "contar.hpp",
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Llamar a las tres funciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "total"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

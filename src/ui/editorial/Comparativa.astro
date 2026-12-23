@@ -10,8 +10,10 @@
  */
 import { papelesDe } from '#dominio/explicaciones/tabla.ts';
 import type { TablaExplicada } from '#dominio/explicaciones/tabla.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceDe } from './alcance.ts';
 import { comprobarComparativa, comprobarExplicacion } from './comprobaciones.ts';
+import { sinMarcas } from './copiados.ts';
 import Papel from './Papel.astro';
 import { idsDePapeles, leerTabla, ponerBotones } from './papeles.ts';
 import { tablas } from './registro-de-tablas.ts';
@@ -19,6 +21,7 @@ import { rotularTabla } from './tablas.ts';
 
 interface Props {
   id?: string;
+  /** Admite `código` y *cursiva*. */
   titulo: string;
   /** Solo para las muestras y las pruebas: explicaciones que no están en el libro. */
   explicadas?: ReadonlyMap<string, TablaExplicada>;
@@ -40,13 +43,21 @@ const columnas = primeraFila.match(/<t[hd]\b/giu)?.length ?? 0;
 
 <ed-comparativa>
   <figure class="ed-comparativa">
-    <figcaption class="ed-comparativa-titulo">{titulo}</figcaption>
+    <figcaption class="ed-comparativa-titulo">
+      <Marcado texto={titulo} />
+    </figcaption>
     {columnas >= 3 && (
       <button type="button" class="ed-comparativa-diferencias" aria-pressed="false" data-diferencias hidden>
         Solo las diferencias
       </button>
     )}
-    <div class="ed-comparativa-marco" role="region" aria-label={titulo} tabindex="0" set:html={tabla} />
+    <div
+      class="ed-comparativa-marco"
+      role="region"
+      aria-label={sinMarcas(titulo)}
+      tabindex="0"
+      set:html={tabla}
+    />
     {papeles.map((papel) => (
       <Papel papel={papel} papeles={papeles} ids={ids} />
     ))}

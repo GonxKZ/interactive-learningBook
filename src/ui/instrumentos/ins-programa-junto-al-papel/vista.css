@@ -1,0 +1,722 @@
+/*
+ * Tres papeles: el programa impreso, la hoja de la cuenta y, debajo, la memoria. Ocupan siempre lo mismo, pase lo
+ * que pase dentro. Lo que no cabe se corre dentro de su papel.
+ */
+@layer componentes {
+  .junto {
+    --celda: 1.875rem;
+    /* Lo que queda libre entre dos filas de casillas. Por ahí van los hilos. */
+    --calle: 0.75rem;
+    /* El renglón con el nombre de una hoja. Se toca, y por eso no baja de lo que pide un dedo. */
+    --pestana: max(1.5rem, 24px);
+    --suelta: calc(var(--celda) + 0.1875rem);
+    --renglones-de-sueltas: 2;
+    --renglones-de-la-otra: 1;
+    --particula: calc(var(--pestana) + var(--celda));
+    --letras: calc(2 * var(--celda));
+    /* La hoja de la función a la que se ha llamado. Su sitio está siempre, y así nada se mueve al llamarla. */
+    --otra: calc(var(--pestana) + var(--renglones-de-la-otra) * var(--suelta) + 0.25rem);
+    --main: calc(
+      var(--pestana) + var(--renglones-de-sueltas) * var(--suelta) + var(--letras) + var(--particula) + 1.5 *
+        var(--calle) + 0.625rem
+    );
+    /* Lo que mide la memoria con todas sus variables dentro. */
+    --de-memoria: calc(var(--otra) + var(--main) + 0.5rem);
+    --renglon-de-codigo: 1.125rem;
+    --letra-de-codigo: 0.75rem;
+    --canal: 1.625rem;
+    --papel-puesto: 0 0 0 1px var(--sombra-leve), 0 2px 4px -2px var(--sombra-de-papel);
+    display: grid;
+    gap: 0.375rem;
+    grid-template:
+      'programa' minmax(calc(3 * var(--renglon-de-codigo)), 1fr)
+      'memoria' min(100% - 9.75rem, var(--de-memoria))
+      'hoja' minmax(3.25rem, auto)
+      'salida' auto / minmax(0, 1fr);
+    block-size: min(var(--alto-de-dibujo), 36rem);
+    font-family: var(--letra-codigo);
+    line-height: 1;
+  }
+
+  .junto,
+  .junto * {
+    box-sizing: border-box;
+  }
+
+  .junto :is(p, i, em) {
+    margin: 0;
+    font-style: normal;
+  }
+
+  /* — El programa ————————————————————————————————————————————————————————— */
+
+  .junto__programa {
+    display: grid;
+    grid-area: programa;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) 2.75rem;
+    min-block-size: 0;
+    background: var(--papel);
+    box-shadow: var(--papel-puesto);
+  }
+
+  .junto__ventana {
+    line-height: var(--renglon-de-codigo);
+  }
+
+  /* Aquí las piezas llevan el contorno por dentro, y la sombra que avisa de que queda algo cae sobre este papel. */
+  .junto .banco__desliza {
+    --contorno: 0px;
+
+    position: relative;
+    overflow: hidden auto;
+    background:
+      linear-gradient(var(--fondo) 40%, transparent) top / 100% var(--e6),
+      linear-gradient(transparent, var(--fondo) 60%) bottom / 100% var(--e6),
+      radial-gradient(farthest-side at 50% 0, var(--sombra-del-borde), transparent) top / 100% var(--e2),
+      radial-gradient(farthest-side at 50% 100%, var(--sombra-del-borde), transparent) bottom / 100% var(--e2);
+    background-repeat: no-repeat;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  .junto .junto__ventana,
+  .junto .junto__filas {
+    --fondo: var(--papel);
+  }
+
+  .junto .junto__memoria {
+    --fondo: var(--papel-elevado);
+  }
+
+  .junto .banco__desliza:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 1px;
+  }
+
+  .junto__texto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    font-size: var(--letra-de-codigo);
+    line-height: inherit;
+    font-variant-ligatures: none;
+    tab-size: 2;
+  }
+
+  .junto__texto > * {
+    grid-column: 1;
+    grid-row: calc(var(--linea) - var(--primera, 0));
+  }
+
+  .junto__renglon {
+    position: relative;
+    z-index: 1;
+    min-block-size: var(--renglon-de-codigo);
+    padding-inline: calc(var(--canal) + (var(--sangria) + 2) * 1ch) 1.375rem;
+    text-indent: -2ch;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    pointer-events: none;
+  }
+
+  .junto__renglon::before {
+    content: attr(data-numero);
+    position: absolute;
+    inset-inline-start: 0;
+    inline-size: calc(var(--canal) - 0.5rem);
+    color: var(--tinta-secundaria);
+    text-align: end;
+    text-indent: 0;
+  }
+
+  .junto__renglon > [data-clase='clave'] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .junto__renglon > [data-clase='comentario'] {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .junto__renglon > [data-toca] {
+    text-decoration: underline 1.5px var(--acento);
+    text-underline-offset: 0.25em;
+    text-decoration-skip-ink: none;
+  }
+
+  /* Todas las veces que se nombra la variable que se está mirando. */
+  .junto__renglon > [data-mirada] {
+    background: var(--papel-elevado);
+    outline: 1px solid var(--tinta);
+  }
+
+  /* Un poco más alta que su renglón, para que el dedo la encuentre. */
+  .junto__marca {
+    position: relative;
+    justify-self: start;
+    inline-size: var(--canal);
+    margin-block: calc((var(--renglon-de-codigo) - 1.5625rem) / 2);
+  }
+
+  /* Hasta el borde de la hoja, que es la que la corta. */
+  .junto__marca::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 100cqi;
+    border-inline-start: 3px solid var(--acento);
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+  }
+
+  /* Por dentro, para no tachar los renglones de al lado. */
+  .junto__marca:is([data-senalada], [data-elegida], [data-vecina], :focus-visible) {
+    z-index: 1;
+    outline-offset: -2px;
+  }
+
+  .junto__marca[data-clase='parada']::after {
+    background: repeating-linear-gradient(135deg, var(--acento-suave) 0 5px, transparent 5px 9px);
+  }
+
+  .junto__marca[data-clase='fin']::after {
+    border-inline-start-style: dotted;
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  /* La línea donde se ha quedado esperando quien llamó. */
+  .junto__espera {
+    border-inline-start: 3px dotted var(--tinta-secundaria);
+    background: var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  .junto__respuesta {
+    z-index: 1;
+    align-self: end;
+    justify-self: end;
+    padding-inline-end: 0.25rem;
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+    pointer-events: none;
+  }
+
+  /* La página entera, vista de lejos. */
+  .junto__mapa {
+    position: relative;
+    padding: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--linea);
+    background: none;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .junto__mapa > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: var(--linea-firme);
+  }
+
+  .junto__mapa > i {
+    position: absolute;
+    inset-inline: 0;
+  }
+
+  .junto__visto {
+    inset-block-start: calc(var(--visto, 0) * 100%);
+    block-size: calc(var(--se-ve, 0) * 100%);
+    border-block: 1px solid var(--linea-firme);
+    background: color-mix(in oklab, var(--tinta) 7%, transparent);
+  }
+
+  .junto__aqui {
+    block-size: 3px;
+    background: var(--acento);
+    translate: 0 -50%;
+    print-color-adjust: exact;
+  }
+
+  .junto__aqui[data-clase='espera'] {
+    background: repeating-linear-gradient(90deg, var(--tinta-secundaria) 0 3px, transparent 3px 6px);
+  }
+
+  .junto__aqui[data-clase='nombra'] {
+    inline-size: 0.5rem;
+    background: var(--tinta);
+  }
+
+  /* — La hoja ——————————————————————————————————————————————————————————— */
+
+  .junto__hoja {
+    display: grid;
+    grid-area: hoja;
+    grid-template-rows: minmax(0, 1fr);
+    min-block-size: 0;
+    background: var(--papel);
+    box-shadow: var(--papel-puesto);
+  }
+
+  .junto__filas {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, minmax(1.5625rem, 1fr));
+  }
+
+  .junto__fila {
+    display: grid;
+    grid-template-columns: 1.375rem auto;
+    align-items: center;
+    justify-content: start;
+    border-block-end: 1px solid color-mix(in oklab, var(--linea) 60%, transparent);
+    font-size: 0.75rem;
+    white-space: pre;
+  }
+
+  .junto__fila > i {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    text-align: center;
+  }
+
+  .junto__fila > span {
+    letter-spacing: 0.2em;
+  }
+
+  .junto__fila b {
+    color: var(--acento);
+  }
+
+  .junto__fila:is([data-senalada], [data-elegida], [data-vecina]) {
+    outline-offset: -2px;
+  }
+
+  .junto__salida {
+    display: grid;
+    grid-area: salida;
+    align-items: center;
+    min-block-size: 2rem;
+    padding-inline: 0.5rem;
+    background: var(--papel-hundido);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .junto__salida > em,
+  .junto__nada > em {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+    font-size: 0.875rem;
+    font-style: italic;
+  }
+
+  /* — La memoria ———————————————————————————————————————————————————————— */
+
+  /* Una hoja debajo de la otra, y nunca encima: la que espera tiene lo que señala la que trabaja. */
+  .junto__memoria {
+    display: grid;
+    grid-area: memoria;
+    grid-template: 'main' var(--main) 'otra' var(--otra) / minmax(0, 1fr);
+    gap: 0.375rem;
+    align-content: start;
+  }
+
+  .junto .junto__memoria {
+    padding: 1px;
+  }
+
+  .junto__funcion {
+    position: relative;
+    display: grid;
+    min-inline-size: 0;
+    padding: 0.125rem 0.25rem;
+    box-shadow: var(--papel-puesto);
+  }
+
+  .junto__funcion strong,
+  .junto__dato > i,
+  .junto__devuelto > i {
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  .junto__quien {
+    display: grid;
+    grid-area: quien;
+    align-items: center;
+  }
+
+  /* Lo que se señala, abajo, que es por donde llegan los hilos. */
+  .junto__funcion[data-funcion='main'] {
+    grid-area: main;
+    grid-template:
+      'quien' var(--pestana)
+      'sueltas' minmax(0, 1fr)
+      '.' calc(var(--calle) / 2)
+      'fila' var(--letras)
+      '.' var(--calle)
+      'caja' var(--particula) / minmax(0, 1fr);
+    padding-block-end: 0.5rem;
+    background: var(--papel);
+  }
+
+  .junto__funcion[data-funcion='otra'] {
+    grid-area: otra;
+    grid-template:
+      'quien' var(--pestana)
+      'sueltas' minmax(0, 1fr) / minmax(0, 1fr);
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--linea-firme),
+      0 3px 7px -2px var(--sombra-de-papel);
+  }
+
+  /* Por el lado del que no sale ningún hilo. */
+  .junto__funcion[data-funcion='otra'] > .junto__quien {
+    justify-self: end;
+  }
+
+  .junto__sueltas {
+    display: flex;
+    grid-area: sueltas;
+    flex-wrap: wrap;
+    gap: 0.1875rem;
+    align-items: center;
+    align-content: start;
+  }
+
+  .junto__dato,
+  .junto__devuelto {
+    display: grid;
+    grid-template-rows: auto auto;
+    align-content: center;
+    justify-items: center;
+    min-inline-size: 1.5rem;
+    block-size: var(--celda);
+    padding-inline: 0.125rem;
+    border: 1px solid var(--linea-firme);
+    border-radius: 2px;
+    background: var(--papel-elevado);
+    font-size: 0.875rem;
+  }
+
+  .junto__dato > i,
+  .junto__devuelto > i {
+    color: var(--tinta-secundaria);
+    line-height: 0.75rem;
+  }
+
+  .junto__dato > b {
+    font-weight: var(--peso-normal);
+    line-height: 0.875rem;
+    white-space: pre;
+  }
+
+  .junto__dato[data-vacia] {
+    border-style: dashed;
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--linea) 45%, transparent) 0 1px,
+      transparent 1px 5px
+    );
+    color: var(--tinta-secundaria);
+  }
+
+  .junto__dato:is([data-senalada], [data-elegida], [data-vecina]) {
+    z-index: 1;
+    outline-offset: 0;
+  }
+
+  /* Lo que acaba de volver no está en ninguna variable: es un papel suelto que se usa en la línea siguiente. */
+  .junto__devuelto {
+    border-style: dashed;
+    color: var(--acento);
+  }
+
+  /* Cada una con su nombre delante, que es de donde se coge entera. */
+  .junto__caja,
+  .junto__letras {
+    display: grid;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .junto__caja > strong,
+  .junto__letras > strong {
+    padding-inline-start: 0.25rem;
+  }
+
+  .junto__caja {
+    grid-area: caja;
+    grid-template-columns: 2.25rem repeat(4, minmax(3rem, 1fr));
+    column-gap: 0.1875rem;
+  }
+
+  .junto__particula {
+    display: grid;
+    grid-template: 'cual cual' var(--pestana) 'x v' var(--celda) / minmax(1.5rem, 1fr) minmax(1.5rem, 1fr);
+  }
+
+  .junto__particula > .junto__dato + .junto__dato {
+    border-inline-start: 0;
+  }
+
+  /* La letra que tiene en el papel y el número que tiene en el array. */
+  .junto__cual {
+    display: flex;
+    grid-area: cual;
+    gap: 0.25rem;
+    align-items: center;
+    justify-content: center;
+    block-size: 100%;
+  }
+
+  .junto__cual > i {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .junto__particula[data-de='A'] strong {
+    color: var(--acento);
+  }
+
+  .junto__letras {
+    grid-area: fila;
+    grid-template-columns: 2.25rem repeat(6, minmax(1.5rem, 1fr));
+  }
+
+  .junto__letras > strong {
+    grid-row: 1 / span 2;
+  }
+
+  .junto__nada {
+    display: grid;
+    place-items: center;
+    grid-area: 1 / 1 / -1 / -1;
+    padding: 1rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .junto__hilos {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+
+  .junto__hilos > path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: clamp(0, 1 - (var(--paso, 0) - var(--desde)), 1);
+  }
+
+  .junto__hilos > marker {
+    fill: context-stroke;
+    stroke: none;
+  }
+
+  .junto__hilos > [data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+  }
+
+  /* — En papel no hay nada que correr —————————————————————————————————————— */
+
+  .junto[data-en-papel] {
+    grid-template-rows: auto;
+    block-size: auto;
+  }
+
+  .junto[data-en-papel] .banco__desliza {
+    overflow: visible;
+    background: none;
+  }
+
+  .junto[data-en-papel] .junto__ventana {
+    overflow: clip;
+  }
+
+  [data-en-papel] .junto__visto {
+    display: none;
+  }
+
+  /* Si no hay otra función en marcha, en papel no se le guarda el sitio. */
+  .junto[data-en-papel] .junto__memoria {
+    grid-template-rows: auto auto;
+  }
+
+  /* — Con la letra al doble en un teléfono: sin la página de lejos, y la hoja en una columna —————————————— */
+
+  @container vista (max-width: 11rem) {
+    .junto {
+      --celda: 1.375rem;
+      --calle: 0.625rem;
+      --pestana: 24px;
+      --renglones-de-sueltas: 4;
+      --renglones-de-la-otra: 2;
+      /* El nombre de la caja y el de la fila, cada uno en su renglón. */
+      --particula: calc(2 * var(--pestana) + var(--celda));
+      --letras: calc(var(--pestana) + 2 * var(--celda));
+      --renglon-de-codigo: 0.8125rem;
+      --letra-de-codigo: 0.5625rem;
+      --canal: 1.375rem;
+      gap: 0.25rem;
+      grid-template-rows:
+        minmax(calc(4 * var(--renglon-de-codigo)), 1fr) clamp(4rem, 100% - 12rem, var(--de-memoria))
+        minmax(1.875rem, auto) auto;
+    }
+
+    .junto__programa {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .junto__mapa {
+      display: none;
+    }
+
+    /* Lo que ocupa la respuesta, que va al final del renglón. */
+    .junto__renglon {
+      padding-inline-end: 1.625rem;
+    }
+
+    .junto__marca {
+      margin-block: calc((var(--renglon-de-codigo) - 26px) / 2);
+    }
+
+    .junto__funcion strong,
+    .junto__dato > i,
+    .junto__devuelto > i,
+    .junto__cual > i {
+      font-size: 0.5rem;
+      line-height: 0.5625rem;
+    }
+
+    .junto__dato,
+    .junto__devuelto {
+      min-inline-size: 24px;
+      font-size: 0.625rem;
+    }
+
+    .junto__dato > b {
+      line-height: 0.6875rem;
+    }
+
+    /* En medio, entre los hilos que bajan a B y a C. */
+    .junto__caja > strong,
+    .junto__letras > strong {
+      display: grid;
+      grid-area: 1 / 1 / 2 / -1;
+      place-content: center;
+      block-size: var(--pestana);
+      padding: 0;
+    }
+
+    .junto__cual {
+      gap: 0.125rem;
+      font-size: 0.5625rem;
+      line-height: 0.5625rem;
+    }
+
+    .junto__caja {
+      grid-template-columns: repeat(4, minmax(48px, 1fr));
+      column-gap: 2px;
+    }
+
+    .junto__particula {
+      grid-template-columns: repeat(2, minmax(24px, 1fr));
+    }
+
+    .junto__letras {
+      grid-template-columns: repeat(6, minmax(24px, 1fr));
+    }
+
+    .junto__filas {
+      grid-auto-flow: row;
+      grid-template-rows: repeat(10, minmax(0.9375rem, 1fr));
+    }
+
+    .junto__fila {
+      font-size: 0.625rem;
+    }
+
+    .junto__fila > i {
+      font-size: 0.5625rem;
+    }
+
+    .junto__salida {
+      min-block-size: 1.25rem;
+      padding-inline: 0.25rem;
+      font-size: 0.5625rem;
+      line-height: 0.75rem;
+    }
+  }
+
+  /* — A lo ancho de la página ——————————————————————————————————————————————— */
+
+  @container vista (min-width: 26rem) {
+    .junto {
+      gap: 0.375rem 0.75rem;
+      grid-template:
+        'programa hoja' minmax(9rem, 1fr)
+        'memoria memoria' minmax(5rem, var(--de-memoria))
+        'salida salida' auto / minmax(0, 1fr) 8.75rem;
+      --letra-de-codigo: 0.8125rem;
+      --renglon-de-codigo: 1.25rem;
+      --canal: 1.75rem;
+      --calle: 0.625rem;
+      --letras: var(--celda);
+      --de-memoria: calc(var(--main) + 2px);
+    }
+
+    /* Al lado, a la derecha. Sus punteros salen por la izquierda. */
+    .junto__memoria {
+      grid-template: 'main otra' var(--main) / minmax(19.25rem, 2.4fr) minmax(5.75rem, 1fr);
+      column-gap: 0.75rem;
+    }
+
+    .junto__filas {
+      grid-auto-flow: row;
+      grid-template-rows: repeat(10, minmax(1.5625rem, 1fr));
+    }
+
+    .junto__fila {
+      font-size: 0.8125rem;
+    }
+
+    .junto__salida {
+      min-block-size: 1.5625rem;
+    }
+
+    .junto__funcion[data-funcion='otra'] > .junto__quien {
+      justify-self: start;
+    }
+
+    .junto__letras {
+      grid-template-columns: 2.25rem repeat(11, minmax(1.5rem, 1fr));
+    }
+
+    .junto__letras > strong {
+      grid-row: 1;
+    }
+
+    .junto__funcion[data-funcion='otra'] {
+      align-self: start;
+      min-block-size: calc(var(--pestana) + 4 * var(--suelta) + 0.25rem);
+    }
+
+    /* Dos por renglón como mucho: el segundo puntero también tiene que salir por la izquierda. */
+    .junto__funcion[data-funcion='otra'] > .junto__sueltas {
+      max-inline-size: 8rem;
+    }
+  }
+}

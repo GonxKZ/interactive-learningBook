@@ -1,0 +1,21 @@
+{
+  "id": "llamadas-remotas/cambios",
+  "titulo": "Cuántas veces cambia de hilo el procesador en una llamada",
+  "archivos": [
+    "cambios.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Contar",
+      "orden": "gcc -std=c23 -O1 -Wall -Wextra -Werror -o cambios cambios.c && ./cambios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por llamada"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

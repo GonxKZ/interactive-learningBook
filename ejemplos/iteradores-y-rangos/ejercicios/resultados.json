@@ -1,0 +1,110 @@
+{
+  "id": "iteradores-y-rangos/ejercicios",
+  "huella": "e869c9aed9140d527ac4a499e1a3859cf87905a7261f43520abcf51c741e130e",
+  "huellas": {
+    "manifiesto": "be3fe2abafcd347aa3dc282c7c59a921163442c77a44a7bd00fb22a96ca92a5b",
+    "archivos": [
+      {
+        "nombre": "multiplos.cpp",
+        "huella": "9b9e92bf23019e6a79ab2a7481288be073dbaa82f602cdd3dc919e16df4615dd"
+      },
+      {
+        "nombre": "veces.cpp",
+        "huella": "4b18c037a0c15e0882784c3708370ada11854f4b61adc4ade9d86bd07552d6f4"
+      },
+      {
+        "nombre": "subidas.cpp",
+        "huella": "68d0c204973521bb24d554e9a49b950fb0206b2a722ff54d2eefe310ea216eca"
+      },
+      {
+        "nombre": "cada.cpp",
+        "huella": "09abb35ab8e1af77cb967415eedf0013fc91b7434488a64d8a58ee9e46ac9726"
+      },
+      {
+        "nombre": "cuatro.cpp",
+        "huella": "69243e20626c731049586f11ec3e664b48ecb9e5b5ba2394ecb2f0b209065393"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:38:49.936Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "multiplos",
+      "orden": "g++ -std=c++23 -Wall -Wextra multiplos.cpp -o multiplos && ./multiplos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[101, 103, 107, 109, 113]\n",
+      "errores": ""
+    },
+    {
+      "id": "multiplos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra multiplos.cpp -o multiplos && ./multiplos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[101, 103, 107, 109, 113]\n",
+      "errores": ""
+    },
+    {
+      "id": "veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra veces.cpp -o veces && ./veces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 10 f 6 g 2\n",
+      "errores": ""
+    },
+    {
+      "id": "veces-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra veces.cpp -o veces && ./veces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 10 f 6 g 2\n",
+      "errores": ""
+    },
+    {
+      "id": "subidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra subidas.cpp -o subidas && ./subidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2, -1, 2, 3, -1]\n3\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "subidas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra subidas.cpp -o subidas && ./subidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2, -1, 2, 3, -1]\n3\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "cada",
+      "orden": "g++ -std=c++23 -Wall -Wextra cada.cpp -o cada && ./cada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[0, 3, 6]\n[0, -3, -6]\n",
+      "errores": ""
+    },
+    {
+      "id": "cada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cada.cpp -o cada && ./cada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[0, 3, 6]\n[0, -3, -6]\n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address cuatro.cpp -o cuatro && for i in 1 2 3 4; do ./cuatro $i 2>&1 | grep -oE '^[1-4] .*|ERROR: AddressSanitizer: [a-z-]+'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 [5, 8]\nERROR: AddressSanitizer: heap-use-after-free\n3 [5, 8]\n4 [8, 2]\nERROR: AddressSanitizer: heap-use-after-free\n",
+      "errores": ""
+    }
+  ]
+}

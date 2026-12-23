@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/arbol",
+  "titulo": "Recorrer un árbol, a mano y con un generador",
+  "archivos": [
+    "arbol.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los dos recorridos",
+      "orden": "python3 arbol.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con generador: [1, 2, 3, 4, 5]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

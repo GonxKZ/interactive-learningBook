@@ -1,0 +1,2 @@
+C, con punteros: ./arena
+Rust, con índices: ./indices

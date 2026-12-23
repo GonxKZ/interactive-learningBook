@@ -1,0 +1,29 @@
+{
+  "id": "almacenes-de-hiperescala/grafo",
+  "huella": "99b5549f3f76a0fc740159e6e9bd0406aa28592d30935173828a56eac68bab35",
+  "huellas": {
+    "manifiesto": "8b16647dec1f48cf6684851511d6c0852eefd7e0593aa2685bd8ccbfc220c78f",
+    "archivos": [
+      {
+        "nombre": "listas.py",
+        "huella": "6669fd8c26b2a3493826c09f1d6afcd1d81482d993626132058aa8669d62ea5c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:43:54.103Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "listas",
+      "orden": "python3 listas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en un segundo         filas de la base    por la red\nal lado                           2003       4.81 MB\nsabe de listas                       0       0.24 MB\n",
+      "errores": ""
+    }
+  ]
+}

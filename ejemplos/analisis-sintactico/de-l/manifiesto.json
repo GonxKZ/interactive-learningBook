@@ -1,0 +1,413 @@
+{
+  "id": "analisis-sintactico/de-l",
+  "titulo": "Tres maneras de leer L y el analizador entero",
+  "archivos": [
+    "a-ab.peg",
+    "ab-a.peg",
+    "analiza.ts",
+    "apuntes.ts",
+    "arbol.ts",
+    "con-si.ts",
+    "conjuntos.ts",
+    "cuantas.ts",
+    "cuelga.ts",
+    "dos-errores.l",
+    "ebnf.ts",
+    "en-la-condicion.l",
+    "expresa.ts",
+    "expresiones.ts",
+    "falta-uno.l",
+    "fichas.ts",
+    "l-condicion.ebnf",
+    "l-expresiones.ebnf",
+    "l-programa.ebnf",
+    "l-sentencias.ebnf",
+    "l.peg",
+    "lector.ts",
+    "lista-arreglada.ebnf",
+    "lista.ebnf",
+    "niveles.peg",
+    "niveles.ts",
+    "notacion.ts",
+    "peg.ts",
+    "pratt.ts",
+    "reconoce.ts",
+    "recupera.ts",
+    "sentencias.ts",
+    "suelo.l",
+    "tres.ts"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "cuatro-dos",
+      "titulo": "Un 42, por niveles",
+      "orden": "node niveles.ts 42",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llamadas: 10"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "por-niveles",
+      "titulo": "`p.vy - G * dt`, por niveles",
+      "orden": "node niveles.ts 'p.vy - G * dt'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llamadas: 17"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "cuelga",
+      "titulo": "La recursión por la izquierda, tal cual",
+      "orden": "node cuelga.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leídas: 0"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "conjuntos-sentencia",
+      "titulo": "Los conjuntos de sentencia y de si",
+      "orden": "node conjuntos.ts si,sentencia l-programa.ebnf l-sentencias.ebnf l-expresiones.ebnf l-condicion.ebnf | sed \"/choques/,\\$d\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empieza"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "choques",
+      "titulo": "Los choques de la gramática de L",
+      "orden": "node conjuntos.ts '' l-programa.ebnf l-sentencias.ebnf l-expresiones.ebnf l-condicion.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "choques: 4"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "sin-restriccion",
+      "titulo": "Con expresion en lugar de condicion",
+      "orden": "sed 's/ condicion/ expresion/g' l-sentencias.ebnf > sin.ebnf\nnode conjuntos.ts '' l-programa.ebnf sin.ebnf l-expresiones.ebnf | grep '{'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "primario"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "sin-punto-y-coma",
+      "titulo": "Sin los puntos y coma",
+      "orden": "sed 's/ , \";\"//' l-sentencias.ebnf > sin.ebnf\nnode conjuntos.ts '' l-programa.ebnf sin.ebnf l-expresiones.ebnf l-condicion.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "choques: 18"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Una lista con su choque",
+      "orden": "node conjuntos.ts lista,elemento lista.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "choques: 1"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "lista-arreglada",
+      "titulo": "La lista, sin choque",
+      "orden": "node conjuntos.ts lista,elementos,elemento lista-arreglada.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "choques: 0"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "pratt",
+      "titulo": "a - b - c, paso a paso",
+      "orden": "node pratt.ts 'a - b - c'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "((a - b) - c)"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "pratt-lamina",
+      "titulo": "`p.vy - G * dt`, paso a paso",
+      "orden": "node pratt.ts 'p.vy - G * dt'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(p.vy - (G * dt))"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "derecha",
+      "titulo": "La misma resta, por la derecha",
+      "orden": "node pratt.ts 'a - b - c' -=60:derecha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(a - (b - c))"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "no-igual",
+      "titulo": "no a == b, paso a paso",
+      "orden": "node pratt.ts 'no a == b'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(no (a == b))"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "concatena",
+      "titulo": "++ por la derecha",
+      "orden": "node pratt.ts 'a ++ b ++ c' ++=60:derecha\nnode pratt.ts 'a ++ b - c' ++=60:derecha\nnode pratt.ts 'a - b ++ c' ++=60:derecha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(a ++ (b ++ c))"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "encadenadas",
+      "titulo": "Lo que no se puede encadenar",
+      "orden": "node expresa.ts 'a < b < c' 'a == b == c' 'a + no b'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "encadenar"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "con-si",
+      "titulo": "Una expresión con si en medio",
+      "orden": "node con-si.ts '1 si a sino 2 si b sino 3' 'a o b si c y d sino e + 1'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(1 si a sino (2 si b sino 3))"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "a-ab",
+      "titulo": "A <- 'a' / 'a' 'b'",
+      "orden": "node reconoce.ts a-ab.peg a ab",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee 1 de 2"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "ab-a",
+      "titulo": "A <- 'a' 'b' / 'a'",
+      "orden": "node reconoce.ts ab-a.peg a ab",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee 2 de 2"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "cuantas",
+      "titulo": "Un 1 entre paréntesis",
+      "orden": "node cuantas.ts niveles.peg 0 1 2 3 4 5 6 12 24",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6890639"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "apuntes",
+      "titulo": "La memoria de una lectura",
+      "orden": "node apuntes.ts l.peg 'p.vy - G * dt' suma,producto,unario,sufijo,primario",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llamadas"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "El mismo árbol con los tres métodos",
+      "orden": "node tres.ts 1000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mismo árbol: 1000"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "suelo",
+      "titulo": "El árbol de suelo.l",
+      "orden": "node analiza.ts suelo.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "regla suelo"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "condicion",
+      "titulo": "La condición de suelo.l",
+      "orden": "node analiza.ts suelo.l | sed -n '/^    si/,/^      bloque/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "binaria y"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "saltar",
+      "titulo": "Dos paréntesis que faltan",
+      "orden": "node analiza.ts dos-errores.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "seguir",
+      "titulo": "Los mismos, sin saltar nada",
+      "orden": "node analiza.ts dos-errores.l seguir",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "en-la-condicion",
+      "titulo": "Una estructura en una condición",
+      "orden": "node analiza.ts en-la-condicion.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "falta-uno",
+      "titulo": "Falta un punto y coma",
+      "orden": "node analiza.ts falta-uno.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 20
+      }
+    }
+  ]
+}

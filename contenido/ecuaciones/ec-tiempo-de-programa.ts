@@ -27,7 +27,7 @@ const ecuacion: Ecuacion = {
       nombre: 'ciclos por instrucción',
       seLee: 'ce pe i',
       queEs: 'Cuántos ciclos cuesta cada instrucción, de media.',
-      unidad: 'ciclos',
+      unidad: ['ciclo', 'ciclos'],
       minimo: 0.1,
       maximo: 4,
       paso: 0.05,

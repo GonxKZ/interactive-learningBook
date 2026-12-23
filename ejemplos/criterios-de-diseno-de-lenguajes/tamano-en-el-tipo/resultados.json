@@ -1,0 +1,54 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/tamano-en-el-tipo",
+  "huella": "f8088977dbb6e8b7287d0091eb6bbe8c14ffd8a5ed7f376aa22a12202ab9de3e",
+  "huellas": {
+    "manifiesto": "875839f6aaf23f0f6875c8dc676332b1601ea718692e32e6e62a705594fcabc1",
+    "archivos": [
+      {
+        "nombre": "diez.rs",
+        "huella": "80ab7e26498ee6c7c592c71e6e2222985301ed77e7b5f20a62e22ad2ac9f0475"
+      },
+      {
+        "nombre": "trozo.rs",
+        "huella": "66fa768335b8cc017131015085cc24c3637eb4c2a52f4a61ff6baafcb204ee2a"
+      },
+      {
+        "nombre": "olvida.c",
+        "huella": "d9d51ecb158c865a7fe13dfc16f4a93fec315c8f7162799e1d9f6ae3e8a8e247"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:01:14.577Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "diez",
+      "orden": "rustc diez.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n --> diez.rs:7:25\n  |\n7 |     println!(\"{}\", suma([1; 20]));\n  |                    ---- ^^^^^^^ expected an array with a size of 10, found one with a size of 20\n  |                    |\n  |                    arguments to this function are incorrect\n  |\nnote: function defined here\n --> diez.rs:1:4\n  |\n1 | fn suma(masas: [i32; 10]) -> i32 {\n  |    ^^^^ ----------------\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    },
+    {
+      "id": "trozo",
+      "orden": "rustc trozo.rs && ./trozo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n20\n",
+      "errores": ""
+    },
+    {
+      "id": "olvida",
+      "orden": "gcc olvida.c -o olvida && ./olvida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": "olvida.c: In function ‘mide’:\nolvida.c:4:17: warning: ‘sizeof’ on array function parameter ‘masas’ will return size of ‘int *’ [-Wsizeof-array-argument]\n    4 |   return sizeof masas / sizeof masas[0];\n      |                 ^~~~~\nolvida.c:3:24: note: declared here\n    3 | static size_t mide(int masas[10]) {\n      |                    ~~~~^~~~~~~~~\n"
+    }
+  ]
+}

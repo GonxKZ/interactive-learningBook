@@ -1,0 +1,58 @@
+{
+  "id": "referencias/atada",
+  "huella": "680117403eaf25cd8f6e6127e86abb854a5a4aebee7721f24c9f45c210121100",
+  "huellas": {
+    "manifiesto": "3f1af3e293da1c90e608c844ddb4a9bd4cd3dc50c0d7a078619d1aabf2c59021",
+    "archivos": [
+      {
+        "nombre": "atada.cpp",
+        "huella": "acbb0de5799e6210ea44c54706bd795eb0a6241a2933ac331d1846e59a2fa313"
+      },
+      {
+        "nombre": "const.cpp",
+        "huella": "b4b9271f8c9c8ecd9c7d4ea58638a3042a991eac7510a4276c8eb01c9c335219"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:55:19.634Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "asignar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c atada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "atada.cpp: In function ‘void probar(int, int)’:\natada.cpp:9:9: error: use of deleted function ‘Atada& Atada::operator=(const Atada&)’\n    9 |     a = b;\n      |         ^\natada.cpp:1:8: note: ‘Atada& Atada::operator=(const Atada&)’ is implicitly deleted because the default definition would be ill-formed:\n    1 | struct Atada {\n      |        ^~~~~\natada.cpp: At global scope:\natada.cpp:1:8: error: non-static reference member ‘int& Atada::nota’, cannot use default assignment operator\natada.cpp: In function ‘void probar(int, int)’:\natada.cpp:9:9: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n    9 |     a = b;\n      |         ^\n"
+    },
+    {
+      "id": "asignar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c atada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "atada.cpp:9:7: error: object of type 'Atada' cannot be assigned because its copy assignment operator is implicitly deleted\n    9 |     a = b;\n      |       ^\natada.cpp:2:10: note: copy assignment operator of 'Atada' is implicitly deleted because field 'nota' is of reference type 'int &'\n    2 |     int& nota;\n      |          ^\n1 error generated.\n"
+    },
+    {
+      "id": "const",
+      "orden": "g++ -std=c++23 -Wall -Wextra const.cpp -o const && ./const",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n",
+      "errores": ""
+    },
+    {
+      "id": "const-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra const.cpp -o const && ./const",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "limites-de-lo-distribuido/consenso",
+  "huella": "42e55dd346675f531e92d9f5b47b3c43e05d32dd99f24eaea7f6afac1ffc2455",
+  "huellas": {
+    "manifiesto": "6ead6f96b40f5b09f8b5d9500b19531710bb63ff800c55d8f7eaf7666ce8e2af",
+    "archivos": [
+      {
+        "nombre": "ronda.py",
+        "huella": "5441cb4468696cc20d706e5f95a6fc3f1406fb2292835515355d1800df0d3cef"
+      },
+      {
+        "nombre": "explorar.py",
+        "huella": "86ddc13795ada52c78af1e69615621911c4f86b9ed76be3688d2ff7933e92ffe"
+      },
+      {
+        "nombre": "adversario.py",
+        "huella": "06b188dc5e78ff53ff43762572e1ab0e593d39a7ca66604fd6ed507de4607bae"
+      },
+      {
+        "nombre": "salidas.py",
+        "huella": "bc28fee6f754438cee62068e80bcb78472f50ed606759641062407447a9e370e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:45:12.552Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "explorar",
+      "orden": "python3 explorar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "188 estados, y en 0 se deciden cosas distintas\n\nempiezan con   pueden acabar decidiendo\n(0, 0, 0)      0\n(0, 0, 1)      0\n(0, 1, 0)      0\n(0, 1, 1)      0 o 1\n(1, 0, 0)      0\n(1, 0, 1)      0 o 1\n(1, 1, 0)      0 o 1\n(1, 1, 1)      1\n\nen 6 estados caben todavía las dos decisiones\ny en 6 de ellos hay una ronda que lleva a otro de esos\n",
+      "errores": ""
+    },
+    {
+      "id": "adversario",
+      "orden": "python3 adversario.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ronda  A B C   primera mitad      segunda mitad\n    1  0 1 1   A←B  B←A  C←B      A←B  B←A  C←A\n    2  0 0 1   A←B  B←C  C←A      A←B  B←C  C←B\nla ronda 3 empieza como la 1, y así para siempre\n",
+      "errores": ""
+    },
+    {
+      "id": "salidas",
+      "orden": "python3 salidas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si la red se calma, con las tres vivas se decide en 1 ronda como mucho\nsi la red se calma, con una muerta     se decide en 2 rondas como mucho\n\ncon monedas, rondas y probabilidad de seguir sin decidir\n   1   1,0000\n   2   0,8750\n   3   0,8125\n   5   0,7070\n  10   0,4999\n  20   0,2499\n  40   0,0624\n",
+      "errores": ""
+    }
+  ]
+}

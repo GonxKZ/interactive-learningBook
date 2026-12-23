@@ -1,0 +1,21 @@
+{
+  "id": "protocolos-de-la-web/vida",
+  "titulo": "La cuenta de una petición",
+  "archivos": [
+    "cuenta.py"
+  ],
+  "pasos": [
+    {
+      "id": "cuenta",
+      "titulo": "De 470 ms a 180",
+      "orden": "python3 cuenta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "470 ms"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

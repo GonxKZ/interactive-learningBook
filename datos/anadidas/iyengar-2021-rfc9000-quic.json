@@ -1,0 +1,23 @@
+{
+  "id": "iyengar-2021-rfc9000-quic",
+  "title": "QUIC: A UDP-Based Multiplexed and Secure Transport",
+  "authors": ["J. Iyengar", "M. Thomson"],
+  "year": 2021,
+  "first_year": 2021,
+  "edition": "RFC 9000",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["QUIC", "UDP"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc9000.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "El protocolo que rehace TCP y TLS encima de UDP.",
+  "web_ready_summary": "Cómo junta QUIC los dos apretones de manos y por qué una pérdida no detiene a todos los flujos."
+}

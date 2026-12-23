@@ -1,0 +1,32 @@
+{
+  "id": "plantillas-de-clase/anidados",
+  "titulo": "Plantillas dentro de plantillas",
+  "determinista": true,
+  "archivos": [
+    "anidados.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "anidados",
+      "titulo": "Un vector con huecos y un opcional con un vector, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra anidados.cpp -o anidados && ./anidados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 false false"
+        }
+      }
+    },
+    {
+      "id": "anidados-clang",
+      "titulo": "Un vector con huecos y un opcional con un vector, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra anidados.cpp -o anidados && ./anidados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 false false"
+        }
+      }
+    }
+  ]
+}

@@ -84,6 +84,10 @@ const CAMPOS: ReadonlyMap<string, Campo> = new Map([
     'representa',
     // Lo que puede estropear una medición, en el manifiesto de un ejemplo.
     'amenazas',
+    // Lo que se escribe aquí de una obra añadida. Su `title` va en el idioma de la obra.
+    'edition',
+    'why_essential',
+    'web_ready_summary',
   ].map((nombre): [string, Campo] => [nombre, PROSA]),
 ]);
 

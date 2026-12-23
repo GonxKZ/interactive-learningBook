@@ -1,0 +1,90 @@
+{
+  "id": "especializar-y-sobrecargar/mejor",
+  "huella": "6c1b3caae1b0db24e4f5193f035591d7f7efaaec6e22b6511489719c5c5c4b1d",
+  "huellas": {
+    "manifiesto": "8a4ef3fd0c05b1dd9266d6a61b458e338cfc8aa1dcddfa31443d5c26e08d3332",
+    "archivos": [
+      {
+        "nombre": "mejor.cpp",
+        "huella": "1966b1e61d6e410c149aff909e77cfd0ac478c4ba5455154c08889d85b0a2c50"
+      },
+      {
+        "nombre": "anotar.cpp",
+        "huella": "80fc86263579111c32d5c296276ff007573d12d93d3e6f903714d8d48952a295"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:46:52.081Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mejor",
+      "orden": "g++ -std=c++23 -Wall -Wextra mejor.cpp -o mejor && ./mejor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int 20, double 1.5\ndouble 19.9, int 12\n",
+      "errores": ""
+    },
+    {
+      "id": "mejor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mejor.cpp -o mejor && ./mejor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int 20, double 1.5\ndouble 19.9, int 12\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDOS mejor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mejor.cpp: In function ‘int main()’:\nmejor.cpp:10:10: error: call of overloaded ‘pagar(int, int)’ is ambiguous\n   10 |     pagar(20, 12);\n      |     ~~~~~^~~~~~~~\nmejor.cpp:10:10: note: there are 2 candidates\nmejor.cpp:3:6: note: candidate 1: ‘void pagar(int, double)’\n    3 | void pagar(int euros, double interes) { std::println(\"int {}, double {}\", euros, interes); }\n      |      ^~~~~\nmejor.cpp:4:6: note: candidate 2: ‘void pagar(double, int)’\n    4 | void pagar(double euros, int meses) { std::println(\"double {}, int {}\", euros, meses); }\n      |      ^~~~~\n"
+    },
+    {
+      "id": "dos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDOS mejor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mejor.cpp:10:5: error: call to 'pagar' is ambiguous\n   10 |     pagar(20, 12);\n      |     ^~~~~\nmejor.cpp:3:6: note: candidate function\n    3 | void pagar(int euros, double interes) { std::println(\"int {}, double {}\", euros, interes); }\n      |      ^\nmejor.cpp:4:6: note: candidate function\n    4 | void pagar(double euros, int meses) { std::println(\"double {}, int {}\", euros, meses); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "anotar",
+      "orden": "g++ -std=c++23 -Wall -Wextra anotar.cpp -o anotar && ./anotar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "long\ndouble\n",
+      "errores": ""
+    },
+    {
+      "id": "anotar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra anotar.cpp -o anotar && ./anotar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "long\ndouble\n",
+      "errores": ""
+    },
+    {
+      "id": "corriente",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORRIENTE anotar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "anotar.cpp: In function ‘int main()’:\nanotar.cpp:10:11: error: call of overloaded ‘anotar(int)’ is ambiguous\n   10 |     anotar(7);\n      |     ~~~~~~^~~\nanotar.cpp:10:11: note: there are 2 candidates\nanotar.cpp:3:6: note: candidate 1: ‘void anotar(long int)’\n    3 | void anotar(long) { std::println(\"long\"); }\n      |      ^~~~~~\nanotar.cpp:4:6: note: candidate 2: ‘void anotar(double)’\n    4 | void anotar(double) { std::println(\"double\"); }\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "corriente-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORRIENTE anotar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "anotar.cpp:10:5: error: call to 'anotar' is ambiguous\n   10 |     anotar(7);\n      |     ^~~~~~\nanotar.cpp:3:6: note: candidate function\n    3 | void anotar(long) { std::println(\"long\"); }\n      |      ^\nanotar.cpp:4:6: note: candidate function\n    4 | void anotar(double) { std::println(\"double\"); }\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

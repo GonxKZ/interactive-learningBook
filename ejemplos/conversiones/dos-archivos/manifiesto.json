@@ -1,0 +1,65 @@
+{
+  "id": "conversiones/dos-archivos",
+  "titulo": "El mismo molde en dos archivos",
+  "archivos": [
+    "nave.hpp",
+    "panel.cpp",
+    "aviso.cpp",
+    "aviso-con-nombre.cpp",
+    "main.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra main.cpp panel.cpp aviso.cpp -o nave && ./nave",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "panel: 40\naviso: 100"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra main.cpp panel.cpp aviso.cpp -o nave && ./nave",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "panel: 40\naviso: 100"
+        }
+      }
+    },
+    {
+      "id": "lecturas",
+      "titulo": "Qué lee cada función",
+      "orden": "for f in panel aviso; do echo \"$f: $(g++ -std=c++23 -O2 -masm=intel -S -o - $f.cpp | grep -o \"mov.*rdi.*\")\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "panel: mov\teax, DWORD PTR 4[rdi]\naviso: mov\teax, DWORD PTR [rdi]"
+        }
+      }
+    },
+    {
+      "id": "con-nombre",
+      "titulo": "Con static_cast en vez del molde",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c aviso-con-nombre.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid ‘static_cast’ from type ‘Nave*’ to type ‘Motor*’"
+      }
+    },
+    {
+      "id": "avisado",
+      "titulo": "Con -Wold-style-cast",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wold-style-cast -c aviso.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "use of old-style cast to ‘struct Motor*’"
+      }
+    }
+  ],
+  "determinista": true
+}

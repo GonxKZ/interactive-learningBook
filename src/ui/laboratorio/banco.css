@@ -76,10 +76,8 @@
 
   /* — Lo que se lee antes ——————————————————————————————————————————————— */
 
-  .banco__cabeza {
-    display: grid;
-    gap: var(--e3);
-    align-content: start;
+  .banco__cabeza > * + * {
+    margin-block-start: var(--e3);
   }
 
   .banco__titulo {
@@ -94,21 +92,57 @@
     font-style: italic;
   }
 
+  /* En bloque, como los ajustes: detrás de una rejilla partida, Chrome deja una página en blanco. */
   .banco-apuesta {
-    display: grid;
-    gap: var(--e2);
     max-inline-size: 38rem;
   }
 
+  .banco-apuesta > * + * {
+    margin-block-start: var(--e2);
+  }
+
+  /* En bloque: si fuera una rejilla, Chrome no llevaría la última opción a la página del renglón que la sigue. */
   .banco-apuesta__opciones {
-    display: grid;
     padding: 0;
     list-style: none;
+  }
+
+  .banco-apuesta__opciones > li {
+    break-inside: avoid;
   }
 
   .banco-apuesta__limite,
   .banco-apuesta__salida {
     color: var(--tinta-secundaria);
+  }
+
+  /* Al apostar se esconde y guarda su renglón. Solo en una página, la dejaría en blanco: va con la última opción. */
+  .banco-apuesta__salida {
+    break-before: avoid;
+    break-inside: avoid;
+  }
+
+  /*
+   * El sitio que guarda la solapa no pasa de una página. Una respuesta más larga, con la letra al doble en un teléfono,
+   * dejaba la segunda mitad de la solapa en la página siguiente, sin nada escrito. Al levantarla, la respuesta sale
+   * entera, y la hoja se queda como estaba: es un botón, y un botón no se reparte entre dos páginas.
+   */
+  .banco-apuesta .solapa {
+    --una-pagina: calc(var(--caja-alto, 44rem) - 1px);
+    break-inside: avoid;
+  }
+
+  .banco-apuesta :is(.solapa__hoja, .solapa:not([data-levantada]) > .solapa__debajo) {
+    box-sizing: border-box;
+    max-block-size: var(--una-pagina);
+  }
+
+  .banco-apuesta .solapa__hueco {
+    max-block-size: calc(var(--una-pagina) - 2 * var(--e3));
+  }
+
+  .banco-apuesta :is(.solapa__hueco, .solapa:not([data-levantada]) > .solapa__debajo) {
+    overflow: hidden;
   }
 
   /* No hace falta en este paso, pero conserva su renglón: lo de debajo no se mueve. */
@@ -137,11 +171,22 @@
     content: attr(data-molde);
   }
 
-  .banco-ajustes {
-    display: grid;
-    gap: var(--e4) var(--e5);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    align-items: start;
+  /* Uno debajo de otro van en bloque, como la lámina: así el libro puede seguir en la página siguiente. */
+  .banco-ajuste + .banco-ajuste {
+    margin-block-start: var(--e4);
+  }
+
+  @container banco (min-width: 29.5rem) {
+    .banco-ajustes {
+      display: grid;
+      gap: var(--e4) var(--e5);
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      align-items: start;
+    }
+
+    .banco-ajuste + .banco-ajuste {
+      margin-block-start: 0;
+    }
   }
 
   .banco-ajustes:disabled {
@@ -272,10 +317,8 @@
     min-inline-size: 0;
     padding: var(--hueco);
     --hueco: var(--e4);
-    /* Lo que puede medir el dibujo para que la lámina entera quepa en una página. */
-    --alto-de-dibujo: max(calc(var(--caja-alto, 44rem) - 17rem), var(--alto-minimo));
-    /* Con la letra al doble no caben también el título y el pie. El dibujo y su tira van juntos en su página. */
-    --alto-minimo: min(calc(var(--caja-alto, 44rem) - 7.5rem), 14rem);
+    /* Lo que puede medir el dibujo para caber en una página con su tira. El título y el pie pueden ir en otra. */
+    --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 8.5rem);
     background: var(--papel-elevado);
     box-shadow:
       0 0 0 1px var(--sombra-leve),
@@ -370,6 +413,13 @@
     }
   }
 
+  /* Con la letra al doble, el rótulo que va encima de cada historia ocupa dos renglones. */
+  @container banco (max-width: 14rem) {
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 10.75rem);
+    }
+  }
+
   /*
    * En un teléfono tumbado, o en uno pequeño con la letra al doble, el dibujo y la tira no caben juntos: el dibujo se
    * lleva la página y la tira, la siguiente. Ninguno se parte.
@@ -400,11 +450,41 @@
     }
   }
 
+  /*
+   * Si la cabecera es solo un título y una frase, va en la misma página que su dibujo, que le deja sitio. En una ventana
+   * baja, o con la letra al doble, no cabrían los dos, y cada uno va en la suya. A doble página van a la par.
+   */
+  @media (min-height: 44rem) {
+    @container banco (max-width: 24rem) {
+      .banco[data-breve]:not([data-dos]) .banco__hoja {
+        --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 16.5rem);
+      }
+
+      .banco[data-breve]:not([data-dos]) .banco__cabeza {
+        break-after: avoid;
+      }
+    }
+
+    @container banco (min-width: 24.01rem) and (max-width: 45.99rem) {
+      .banco[data-breve] .banco__hoja {
+        --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 15.5rem);
+      }
+
+      .banco[data-breve] .banco__hoja:has(> .banco__historias[data-dos]) {
+        --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 18rem);
+      }
+
+      .banco[data-breve] .banco__cabeza {
+        break-after: avoid;
+      }
+    }
+  }
+
   /* Dos historias se comparan de un vistazo: una en cada cara, y el pliegue las separa. */
   @container banco (min-width: 28rem) {
     /* A media página, los renglones se parten más. La hoja se queda la página entera, y lo que se lee va enfrente. */
     .banco__hoja:has(> .banco__historias[data-dos]) {
-      --alto-de-dibujo: max(calc(var(--caja-alto, 44rem) - 11rem), var(--alto-minimo));
+      --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 11rem);
     }
 
     .banco__historias[data-dos] {
@@ -452,11 +532,6 @@
 
     .banco:not([data-dos]) > :is(.banco__hoja, .banco__pie, .banco__invariantes) {
       margin-block-start: 0;
-    }
-
-    /* La cabeza y el pie están al margen: el dibujo tiene toda la página, menos la tira. */
-    .banco:not([data-dos]) .banco__hoja {
-      --alto-de-dibujo: max(calc(var(--caja-alto, 44rem) - 8.5rem), var(--alto-minimo));
     }
 
     .banco:not([data-dos]) .banco-apuesta .casilla {
@@ -588,6 +663,27 @@
     min-block-size: 2.25rem;
   }
 
+  .banco__leyenda .apilado {
+    break-inside: avoid;
+  }
+
+  /*
+   * El sitio que se guarda para lo más largo cabe en una página, con lo demás de la leyenda: si no, se vería en blanco.
+   * Si un paso cuenta más, la leyenda crece.
+   */
+  .banco__relatos .apilado__moldes {
+    max-block-size: calc((var(--caja-alto, 44rem) - 8rem) / var(--historias));
+    overflow: hidden;
+  }
+
+  .banco__relatos {
+    --historias: 1;
+  }
+
+  .banco__relatos:has(> :nth-child(2)) {
+    --historias: 2;
+  }
+
   /* Con la letra muy grande no queda sitio para leer al lado de la rueda. */
   @container banco (max-width: 14rem) {
     .banco__pie {
@@ -605,16 +701,12 @@
       margin-block-start: var(--e1);
     }
 
-    .banco__leyenda .apilado {
-      break-inside: avoid;
-    }
-
     /*
-     * Aquí el sitio de lo más largo puede pasar de una página, y se vería en blanco. Se guarda solo una parte: si un
-     * paso cuenta más, la leyenda crece.
+     * Con la rueda encima queda menos página, y la reparten los cuatro sitios que puede haber: el paso, lo que cuenta
+     * cada historia y el recado de abajo.
      */
     .banco__leyenda .apilado__moldes {
-      max-block-size: 4rem;
+      max-block-size: clamp(0rem, calc((var(--caja-alto, 44rem) - 10.5rem) / 4), 4rem);
       overflow: hidden;
     }
   }

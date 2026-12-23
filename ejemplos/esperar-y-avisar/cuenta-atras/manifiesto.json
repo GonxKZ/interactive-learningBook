@@ -1,0 +1,21 @@
+{
+  "id": "esperar-y-avisar/cuenta-atras",
+  "titulo": "Una cuenta atrás sobre un atómico",
+  "archivos": [
+    "cuenta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Esperar a cinco hilos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuenta.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^hechas 5 de 5$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

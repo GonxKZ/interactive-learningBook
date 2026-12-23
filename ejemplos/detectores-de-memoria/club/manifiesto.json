@@ -1,0 +1,51 @@
+{
+  "id": "detectores-de-memoria/club",
+  "titulo": "El apodo que no cabe, en un programa de cuatro líneas",
+  "archivos": [
+    "apodo.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-ayuda",
+      "titulo": "Sin ayuda",
+      "orden": "gcc -std=c23 -g apodo.c -o apodo && ./apodo \"Reinas de los Siete Mares\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola, Reinas"
+        }
+      }
+    },
+    {
+      "id": "con-asan",
+      "titulo": "Con AddressSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address apodo.c -o vigilado && ./vigilado \"Reinas de los Siete Mares\" 2>&1 | grep -E 'ERROR|WRITE|READ|\\.c:|located|allocated|freed' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-buffer-overflow"
+      }
+    },
+    {
+      "id": "informe",
+      "titulo": "El informe entero de AddressSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address apodo.c -o vigilado && ./vigilado \"Reinas de los Siete Mares\"",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-buffer-overflow"
+      }
+    },
+    {
+      "id": "con-memcheck",
+      "titulo": "El mismo ejecutable, sin recompilar, con Memcheck",
+      "orden": "gcc -std=c23 -g apodo.c -o apodo && valgrind ./apodo \"Reinas de los Siete Mares\"",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "valgrind",
+        "aviso": "Invalid write of size 1"
+      }
+    }
+  ],
+  "determinista": true
+}

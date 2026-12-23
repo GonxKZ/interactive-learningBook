@@ -1,0 +1,33 @@
+{
+  "id": "inicializacion/formas",
+  "titulo": "El número 65 en seis formas y cuatro tipos",
+  "archivos": [
+    "forma.cpp",
+    "tabla.sh"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "La tabla con GCC",
+      "orden": "sh tabla.sh g++",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T x{65};      65      65,0    \"A\"     [65]"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "La tabla con Clang",
+      "orden": "sh tabla.sh clang++",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T x{65};      65      65,0    \"A\"     [65]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,34 @@
+{
+  "id": "cinco-arquitecturas/pez",
+  "titulo": "Un pez que lo hace todo, y un pez que no existe",
+  "archivos": [
+    "antes.hpp",
+    "antes.cpp",
+    "piezas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "El pez con una sola clase",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror antes.cpp -o antes && ./antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suena: toc"
+        }
+      }
+    },
+    {
+      "id": "piezas",
+      "titulo": "Cuatro cosas de la pecera hechas de componentes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror piezas.cpp -o piezas && ./piezas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasan por mover 4, por chocar 2 y por dibujar 3 de 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

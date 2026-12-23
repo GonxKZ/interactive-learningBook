@@ -1,0 +1,69 @@
+{
+  "id": "patrones-de-la-nube/eventos",
+  "titulo": "Los puntos de una viajera",
+  "archivos": [
+    "puntos.py",
+    "largo.py",
+    "mundo.py",
+    "versiones.py",
+    "lectura.py"
+  ],
+  "pasos": [
+    {
+      "id": "puntos",
+      "titulo": "Preguntas al registro",
+      "orden": "python3 puntos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "corregido 1300"
+        }
+      }
+    },
+    {
+      "id": "largo",
+      "titulo": "Diez mil eventos",
+      "orden": "python3 largo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10000"
+        }
+      }
+    },
+    {
+      "id": "mundo",
+      "titulo": "Repasar con las puertas cerradas",
+      "orden": "python3 mundo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correos"
+        }
+      }
+    },
+    {
+      "id": "versiones",
+      "titulo": "Eventos de otros años",
+      "orden": "python3 versiones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9495 km"
+        }
+      }
+    },
+    {
+      "id": "lectura",
+      "titulo": "Un modelo para leer",
+      "orden": "python3 lectura.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "recién leído"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

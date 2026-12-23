@@ -1,0 +1,26 @@
+{
+  "id": "genericos-en-java/compatible",
+  "titulo": "Un programa ya compilado y dos bibliotecas nuevas",
+  "archivos": ["vieja/Mayor.java", "estrecha/Mayor.java", "nueva/Mayor.java", "Usa.java"],
+  "pasos": [
+    {
+      "id": "prepara",
+      "titulo": "El programa se compila con la vieja",
+      "orden": "for v in vieja estrecha nueva; do javac -Xlint:none -d $v $v/Mayor.java 2>/dev/null; done; javac -Xlint:none -cp vieja -d . Usa.java 2>/dev/null; java -cp .:vieja Usa",
+      "espera": { "clase": "exito", "salida": { "contiene": "ENIAC" } }
+    },
+    {
+      "id": "estrecha",
+      "titulo": "Con la cota Comparable",
+      "orden": "java -cp .:estrecha Usa",
+      "espera": { "clase": "termina-con", "codigo": 1 }
+    },
+    {
+      "id": "nueva",
+      "titulo": "Con Object delante",
+      "orden": "java -cp .:nueva Usa",
+      "espera": { "clase": "exito", "salida": { "contiene": "ENIAC" } }
+    }
+  ],
+  "determinista": true
+}

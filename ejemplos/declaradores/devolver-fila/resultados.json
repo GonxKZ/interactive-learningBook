@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/devolver-fila",
+  "huella": "8844a0415a367ae27be9967ff76fe29138a185168daf882b6b3f274b86dc48ac",
+  "huellas": {
+    "manifiesto": "b646eeb86c31e830bc6719149d9db07c2fcd6967375215dd28af951f41ed230d",
+    "archivos": [
+      {
+        "nombre": "fila.cpp",
+        "huella": "7533c462b62da9d56f8eeac94f8556c5dc769970b280cd592cac527fa54beea8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:33:56.920Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra fila.cpp -o fila && ./fila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "40 5 6 \n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fila.cpp -o fila && ./fila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "40 5 6 \n",
+      "errores": ""
+    }
+  ]
+}

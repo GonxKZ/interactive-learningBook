@@ -71,6 +71,17 @@ export function iniciar({ maquina, llegan }: Configuracion): Estado {
   };
 }
 
+/** Los eventos que han llegado, del primero al último, y en qué han quedado. */
+export type Recibido =
+  | (Atendido & { readonly como: 'atendido' })
+  | { readonly como: 'pregunta' | 'espera'; readonly evento: string };
+
+export const recibidosDe = ({ atendidos, fase, cola }: Estado): readonly Recibido[] => [
+  ...atendidos.map((atendido): Recibido => ({ ...atendido, como: 'atendido' })),
+  ...(fase.tipo === 'pregunta' ? [{ como: 'pregunta', evento: fase.evento } as const] : []),
+  ...cola.map((evento): Recibido => ({ como: 'espera', evento })),
+];
+
 /** El de más adentro, que es al primero al que se pregunta. */
 export const hojaActiva = ({ activos }: Estado): string => activos.at(-1) ?? '';
 

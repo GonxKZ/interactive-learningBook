@@ -1,0 +1,27 @@
+anidados(n.1)
+entrada:
+  a.1 = copia 4
+  b.1 = copia 2
+  %3 = mayor_e a.1, b.1
+  si %3, si.1.cierto, si.1.falso
+si.1.cierto:
+  %4 = mayor_e n.1, 0
+  si %4, si.2.cierto, si.2.falso
+si.2.cierto:
+  b.2 = resta_e a.1, 2 @6
+  salta si.2.fin
+si.2.falso:
+  a.2 = mul_e b.1, 2 @8
+  salta si.2.fin
+si.2.fin:
+  a.3 = phi si.2.cierto: a.1, si.2.falso: a.2
+  b.3 = phi si.2.cierto: b.2, si.2.falso: b.1
+  salta si.1.fin
+si.1.falso:
+  b.4 = copia n.1
+  salta si.1.fin
+si.1.fin:
+  a.4 = phi si.2.fin: a.3, si.1.falso: a.1
+  b.5 = phi si.2.fin: b.3, si.1.falso: b.4
+  %5 = mul_e a.4, b.5 @13
+  devuelve %5

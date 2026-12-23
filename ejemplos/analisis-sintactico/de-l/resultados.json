@@ -1,0 +1,369 @@
+{
+  "id": "analisis-sintactico/de-l",
+  "huella": "0a72f0a8848cb8be14ac4df5a1827c6c512c11a6643a618731d94111b58e4374",
+  "huellas": {
+    "manifiesto": "49e096e4b33df4f194476085d6a430441db417f5f4750f7165ee2543aff0eb74",
+    "archivos": [
+      {
+        "nombre": "a-ab.peg",
+        "huella": "e84b77bed4c88e5afab6b0d11c87a4d8410c059dd36a33b701b1fddd567ad0b3"
+      },
+      {
+        "nombre": "ab-a.peg",
+        "huella": "e1cc2c2c2a5063e52c7a62159fec512468c99a8a0c7dc79d05ba79b3e3b9cbd7"
+      },
+      {
+        "nombre": "analiza.ts",
+        "huella": "55c652cbf38b92187486bd4c739fa445f976ea736ce03a4d928353af8a8e36b5"
+      },
+      {
+        "nombre": "apuntes.ts",
+        "huella": "a5e605de7db8d483f27c81a5929556b5aa84c7a0ee52c82d95310c028e95e924"
+      },
+      {
+        "nombre": "arbol.ts",
+        "huella": "6cde9e5cf902d4e37b539a640708813982046c6a42bf32c80223a249ab5093a1"
+      },
+      {
+        "nombre": "con-si.ts",
+        "huella": "23dcfa4544e6212e1ed99cb32d2d6e051ace5ac0ced0a44320d6776a52c9d98e"
+      },
+      {
+        "nombre": "conjuntos.ts",
+        "huella": "dbaad89f4eeb7a64b283ad4d84d81c3bb437b6aeb80852a2e56c819154930d0b"
+      },
+      {
+        "nombre": "cuantas.ts",
+        "huella": "53a46236132dfbdd3f29c7bb28ed1cae768ed8bf39e5fc1639ecdb12597076e4"
+      },
+      {
+        "nombre": "cuelga.ts",
+        "huella": "1cf1525b83b0d94dd6abe84f973a4938c6be5f75a3ed275b389feb102961d562"
+      },
+      {
+        "nombre": "dos-errores.l",
+        "huella": "0e0ff192770a6ab22f5fc3455968410dabfd5f213ea829b1e9b0e67cc3f36afd"
+      },
+      {
+        "nombre": "ebnf.ts",
+        "huella": "9c5202485267f43f92814e43284a8095e30d27030817fabac816e08aa3c39249"
+      },
+      {
+        "nombre": "en-la-condicion.l",
+        "huella": "8b71bc22f1c466893c698ecf946b2ca8785689112c5366b987123bfc28ecc046"
+      },
+      {
+        "nombre": "expresa.ts",
+        "huella": "895638d5dadab8620c50cd1804706012468a3bba79ae784b0d6a59eff92ff4de"
+      },
+      {
+        "nombre": "expresiones.ts",
+        "huella": "9bd27d69feae9fa7de489dc3e73d8b9865d1f6e671ff678f953322c744328a0e"
+      },
+      {
+        "nombre": "falta-uno.l",
+        "huella": "31caa794fe777048b9e595deff835ccb319aa85aad0b072471b66d581c69ef94"
+      },
+      {
+        "nombre": "fichas.ts",
+        "huella": "00a88604c79305d7b4cec71066337b15b4374c0a892379ace5517f5ce51e831a"
+      },
+      {
+        "nombre": "l-condicion.ebnf",
+        "huella": "81c29f233bba83cffd66169de5429213451d9e440b060dd54032e0e1d460302d"
+      },
+      {
+        "nombre": "l-expresiones.ebnf",
+        "huella": "0b43009f8a3ebb6a111fc534ea101bc36d397512e523970514343c4c50c3b695"
+      },
+      {
+        "nombre": "l-programa.ebnf",
+        "huella": "b1341cd6e5f93829d775252479067a30b81a4ba93a0450a75dc49c65f9aeb02e"
+      },
+      {
+        "nombre": "l-sentencias.ebnf",
+        "huella": "9a7b8b5f0b64323d515caaa0b55fbe1a054491fae8ed554dde5980d6eb684dcb"
+      },
+      {
+        "nombre": "l.peg",
+        "huella": "591e70d9f551f5d5df209ef5f2603985a8715cff40dd8b2492fb97522cf2ef84"
+      },
+      {
+        "nombre": "lector.ts",
+        "huella": "5228f0d0297f4f97c12a5e6c5dd01f5410016b82ccfc10d5afffb50ca0174094"
+      },
+      {
+        "nombre": "lista-arreglada.ebnf",
+        "huella": "e027d08688b15d8baa4614e7ddf5b39932d1da3eff64779f2fb29a1e55ff394e"
+      },
+      {
+        "nombre": "lista.ebnf",
+        "huella": "ec60c2d482dc8decdcc1e702c53ff5b9deb57ebc4648e00f739adfd873d9ddee"
+      },
+      {
+        "nombre": "niveles.peg",
+        "huella": "42b28264f101291ccbf1a6f1837a7be05f7b3b780a38e3ec8c3b8afa4b1bcfc9"
+      },
+      {
+        "nombre": "niveles.ts",
+        "huella": "857e85cb5005d493566ebef233eba5bfed63127f703f29cab9682f4bc3dcfce3"
+      },
+      {
+        "nombre": "notacion.ts",
+        "huella": "e26765d07a3d259043034f0f288c97194059ce0b6a5ad551626d5f8e2607ec00"
+      },
+      {
+        "nombre": "peg.ts",
+        "huella": "3124a5a65563f0cdd41adf4ea9e31cab7af973c27b32dc6afc307d56194109bc"
+      },
+      {
+        "nombre": "pratt.ts",
+        "huella": "02d17567e2f22ffa987dc261476bb765d1c6783664e47676263a659d9b3b21ed"
+      },
+      {
+        "nombre": "reconoce.ts",
+        "huella": "04f4e04916469f02871d9d9edee0e2a73709753dd3d01e7591a1f4b73cfaba3d"
+      },
+      {
+        "nombre": "recupera.ts",
+        "huella": "2c15f94beeda119f8a13fb6bcec8eb1bccbdecbd3e325f5815b599f22f9fe217"
+      },
+      {
+        "nombre": "sentencias.ts",
+        "huella": "4ff748de7061e798493a1750e0fdf7dd2786cc5d77c215bee5a8bbad98475976"
+      },
+      {
+        "nombre": "suelo.l",
+        "huella": "fadea531946e158ca6c75cf36071620f66979e6203b87f1e7d2770b650966b2f"
+      },
+      {
+        "nombre": "tres.ts",
+        "huella": "ec0b422d437d898b7c5ac887b4fcbfea9202f41bbf46da5146037cd43aeb8dec"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:17:56.210Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "cuatro-dos",
+      "orden": "node niveles.ts 42",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "expresion                     42\n  conjuncion                  42\n    negacion                  42\n      igualdad                42\n        orden                 42\n          suma                42\n            producto          42\n              unario          42\n                sufijo        42\n                  primario    42\n\nllamadas: 10\n",
+      "errores": ""
+    },
+    {
+      "id": "por-niveles",
+      "orden": "node niveles.ts 'p.vy - G * dt'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "expresion                     p\n  conjuncion                  p\n    negacion                  p\n      igualdad                p\n        orden                 p\n          suma                p\n            producto          p\n              unario          p\n                sufijo        p\n                  primario    p\n            producto          G\n              unario          G\n                sufijo        G\n                  primario    G\n              unario          dt\n                sufijo        dt\n                  primario    dt\n\nllamadas: 17\n",
+      "errores": ""
+    },
+    {
+      "id": "cuelga",
+      "orden": "node cuelga.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "RangeError: Maximum call stack size exceeded\nfichas leídas: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "conjuntos-sentencia",
+      "orden": "node conjuntos.ts si,sentencia l-programa.ebnf l-sentencias.ebnf l-expresiones.ebnf l-condicion.ebnf | sed \"/choques/,\\$d\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si\n  empieza  \"si\"\n  detrás   \"}\" \"sea\" \"var\" NOMBRE \"si\" \"para\" \"devuelve\" \"no\" \"-\"\n          ENTERO REAL TEXTO \"cierto\" \"falso\" \"(\" \"fn\"\nsentencia\n  empieza  \"sea\" \"var\" NOMBRE \"si\" \"para\" \"devuelve\" \"no\" \"-\" ENTERO\n          REAL TEXTO \"cierto\" \"falso\" \"(\" \"fn\"\n  detrás   \"}\" \"sea\" \"var\" NOMBRE \"si\" \"para\" \"devuelve\" \"no\" \"-\"\n          ENTERO REAL TEXTO \"cierto\" \"falso\" \"(\" \"fn\"\n\n",
+      "errores": ""
+    },
+    {
+      "id": "choques",
+      "orden": "node conjuntos.ts '' l-programa.ebnf l-sentencias.ebnf l-expresiones.ebnf l-condicion.ebnf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nchoques: 4\n  estructura       puede seguir o acabar con \",\"\n  firma            puede seguir o acabar con \",\"\n  sentencia        dos formas empiezan con NOMBRE\n  inicializadores  puede seguir o acabar con \",\"\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-restriccion",
+      "orden": "sed 's/ condicion/ expresion/g' l-sentencias.ebnf > sin.ebnf\nnode conjuntos.ts '' l-programa.ebnf sin.ebnf l-expresiones.ebnf | grep '{'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  primario         puede seguir o acabar con \"{\"\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-punto-y-coma",
+      "orden": "sed 's/ , \";\"//' l-sentencias.ebnf > sin.ebnf\nnode conjuntos.ts '' l-programa.ebnf sin.ebnf l-expresiones.ebnf l-condicion.ebnf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nchoques: 18\n  estructura       puede seguir o acabar con \",\"\n  firma            puede seguir o acabar con \",\"\n  sentencia        dos formas empiezan con NOMBRE\n  devuelve         puede seguir o acabar con \"no\"\n  devuelve         puede seguir o acabar con \"-\"\n  devuelve         puede seguir o acabar con ENTERO\n  devuelve         puede seguir o acabar con REAL\n  devuelve         puede seguir o acabar con TEXTO\n  devuelve         puede seguir o acabar con \"cierto\"\n  devuelve         puede seguir o acabar con \"falso\"\n  devuelve         puede seguir o acabar con NOMBRE\n  devuelve         puede seguir o acabar con \"(\"\n  devuelve         puede seguir o acabar con \"fn\"\n  expresion        puede seguir o acabar con NOMBRE\n  conjuncion       puede seguir o acabar con NOMBRE\n  suma             puede seguir o acabar con \"-\"\n  sufijo           puede seguir o acabar con \"(\"\n  inicializadores  puede seguir o acabar con \",\"\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "node conjuntos.ts lista,elemento lista.ebnf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lista\n  empieza  \"[\"\n  detrás   fin \",\" \"]\"\nelemento\n  empieza  NOMBRE \"[\"\n  detrás   \",\" \"]\"\n\nchoques: 1\n  lista            puede seguir o acabar con \",\"\n",
+      "errores": ""
+    },
+    {
+      "id": "lista-arreglada",
+      "orden": "node conjuntos.ts lista,elementos,elemento lista-arreglada.ebnf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lista\n  empieza  \"[\"\n  detrás   fin \",\" \"]\"\nelementos\n  empieza  NOMBRE \"[\"\n  detrás   \"]\"\nelemento\n  empieza  NOMBRE \"[\"\n  detrás   \",\" \"]\"\n\nchoques: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "pratt",
+      "orden": "node pratt.ts 'a - b - c'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "expresion(0)\n  a\n  -   60 ≥ 0, entra\n  expresion(61)\n    b\n    -   60 < 61, se queda fuera\n  -   60 ≥ 0, entra\n  expresion(61)\n    c\n\na - b - c   se agrupa como   ((a - b) - c)\n\nbinaria -\n  binaria -\n    nombre a\n    nombre b\n  nombre c\n",
+      "errores": ""
+    },
+    {
+      "id": "pratt-lamina",
+      "orden": "node pratt.ts 'p.vy - G * dt'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "expresion(0)\n  p\n  -   60 ≥ 0, entra\n  expresion(61)\n    G\n    *   70 ≥ 61, entra\n    expresion(71)\n      dt\n\np.vy - G * dt   se agrupa como   (p.vy - (G * dt))\n\nbinaria -\n  campo vy\n    nombre p\n  binaria *\n    nombre G\n    nombre dt\n",
+      "errores": ""
+    },
+    {
+      "id": "derecha",
+      "orden": "node pratt.ts 'a - b - c' -=60:derecha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a - b - c   se agrupa como   (a - (b - c))\n",
+      "errores": ""
+    },
+    {
+      "id": "no-igual",
+      "orden": "node pratt.ts 'no a == b'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "expresion(0)\n  no\n  expresion(30)\n    a\n    ==   40 ≥ 30, entra\n    expresion(41)\n      b\n\nno a == b   se agrupa como   (no (a == b))\n\nunaria no\n  binaria ==\n    nombre a\n    nombre b\n",
+      "errores": ""
+    },
+    {
+      "id": "concatena",
+      "orden": "node pratt.ts 'a ++ b ++ c' ++=60:derecha\nnode pratt.ts 'a ++ b - c' ++=60:derecha\nnode pratt.ts 'a - b ++ c' ++=60:derecha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a ++ b ++ c   se agrupa como   (a ++ (b ++ c))\na ++ b - c   se agrupa como   (a ++ (b - c))\na - b ++ c   se agrupa como   ((a - b) ++ c)\n",
+      "errores": ""
+    },
+    {
+      "id": "encadenadas",
+      "orden": "node expresa.ts 'a < b < c' 'a == b == c' 'a + no b'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\na < b < c\n  línea 1, columna 7: «<» y «<» no se pueden encadenar. Usa paréntesis\n\na == b == c\n  línea 1, columna 8: «==» y «==» no se pueden encadenar. Usa paréntesis\n\na + no b\n  línea 1, columna 5: «no» necesita paréntesis aquí\n",
+      "errores": ""
+    },
+    {
+      "id": "con-si",
+      "orden": "node con-si.ts '1 si a sino 2 si b sino 3' 'a o b si c y d sino e + 1'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 si a sino 2 si b sino 3\n  (1 si a sino (2 si b sino 3))\na o b si c y d sino e + 1\n  ((a o b) si (c y d) sino (e + 1))\n",
+      "errores": ""
+    },
+    {
+      "id": "a-ab",
+      "orden": "node reconoce.ts a-ab.peg a ab",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a   lee 1 de 1 letras\nab   lee 1 de 2 letras\n",
+      "errores": ""
+    },
+    {
+      "id": "ab-a",
+      "orden": "node reconoce.ts ab-a.peg a ab",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a   lee 1 de 1 letras\nab   lee 2 de 2 letras\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas",
+      "orden": "node cuantas.ts niveles.peg 0 1 2 3 4 5 6 12 24",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   paréntesis  sin memoria  con memoria\n            0           23            5\n            1          207           10\n            2         1679           15\n            3        13455           20\n            4       107663           25\n            5       861327           30\n            6      6890639           35\n           12                        65\n           24                       125\n",
+      "errores": ""
+    },
+    {
+      "id": "apuntes",
+      "orden": "node apuntes.ts l.peg 'p.vy - G * dt' suma,producto,unario,sufijo,primario",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           p  .  v  y     -     G     *     d  t\n           0  1  2  3  4  5  6  7  8  9 10 11 12\nsuma      13                                    \nproducto   5                   13               \nunario     5                    9          13   \nsufijo     5                    9          13   \nprimario   1                    9          13   \n\nllamadas: 36\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "node tres.ts 1000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "expresiones: 1000, con el mismo árbol: 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "suelo",
+      "orden": "node analiza.ts suelo.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "estructura Particula              1:12\n  campo id                        1:24\n    tipo Ent                      1:28\n  campo x                         1:33\n    tipo Num                      1:36\n  campo y                         1:41\n    tipo Num                      1:44\n  campo vx                        1:49\n    tipo Num                      1:53\n  campo vy                        1:58\n    tipo Num                      1:62\nregla suelo                       4:7\n  parametro p                     4:13\n    tipo Particula                4:16\n  parametro dt                    4:27\n    tipo Num                      4:31\n  retorno ->                      4:36\n    tipo Particula                4:39\n  bloque                          4:49\n    si                            5:5\n      binaria y                   5:18\n        binaria <                 5:12\n          campo y                 5:10\n            nombre p              5:8\n          real 0.0                5:14\n        binaria <                 5:25\n          campo vy                5:22\n            nombre p              5:20\n          real 0.0                5:27\n      bloque                      5:31\n        devuelve                  6:9\n          copia con               6:20\n            nombre p              6:18\n            inicial y             6:26\n              real 0.0            6:29\n            inicial vy            6:34\n              binaria *           6:43\n                unaria -          6:38\n                  real 0.9        6:39\n                campo vy          6:47\n                  nombre p        6:45\n    devuelve                      8:5\n      nombre p                    8:14\n",
+      "errores": ""
+    },
+    {
+      "id": "condicion",
+      "orden": "node analiza.ts suelo.l | sed -n '/^    si/,/^      bloque/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    si                            5:5\n      binaria y                   5:18\n        binaria <                 5:12\n          campo y                 5:10\n            nombre p              5:8\n          real 0.0                5:14\n        binaria <                 5:25\n          campo vy                5:22\n            nombre p              5:20\n          real 0.0                5:27\n      bloque                      5:31\n",
+      "errores": ""
+    },
+    {
+      "id": "saltar",
+      "orden": "node analiza.ts dos-errores.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 1, columna 19: falta «)» y hay «->»\nlínea 6, columna 29: falta «)» y hay «;»\n\nerrores: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "seguir",
+      "orden": "node analiza.ts dos-errores.l seguir",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 1, columna 19: falta «)» y hay «->»\nlínea 1, columna 19: falta una declaración y hay «->»\nlínea 1, columna 22: falta una declaración y hay «Num»\nlínea 1, columna 26: falta una declaración y hay «{»\nlínea 1, columna 27: falta una declaración después de «{»\nlínea 2, columna 14: falta una declaración y hay «lado»\nlínea 2, columna 19: falta una declaración y hay «*»\nlínea 2, columna 21: falta una declaración y hay «lado»\nlínea 2, columna 25: falta una declaración y hay «;»\nlínea 2, columna 26: falta una declaración después de «;»\nlínea 6, columna 29: falta «)» y hay «;»\nlínea 6, columna 29: falta una expresión y hay «;»\n\nerrores: 12\n",
+      "errores": ""
+    },
+    {
+      "id": "en-la-condicion",
+      "orden": "node analiza.ts en-la-condicion.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 2, columna 19: aquí la llave abre el bloque. Pon paréntesis, (Punto { … })\n\nerrores: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "falta-uno",
+      "orden": "node analiza.ts falta-uno.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 2, columna 28: falta «;» después de «lado»\n\nerrores: 1\n",
+      "errores": ""
+    }
+  ]
+}

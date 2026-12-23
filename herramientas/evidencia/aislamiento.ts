@@ -30,11 +30,35 @@ const HERRAMIENTAS_DENTRO = `${CASA_DENTRO}/.herramientas`;
 const SUPERVISOR_DENTRO = '/run/estratos/supervisor.py';
 export const TALLER_DENTRO = '/run/estratos/taller';
 const SUPERVISOR = fileURLToPath(new URL('supervisor.py', import.meta.url));
-/** El que ejecuta programas de Cortex-M4 con Unicorn. Es del repositorio, pero sus bibliotecas se instalan aparte. */
-const CORTEXM = fileURLToPath(new URL('cortexm/cortexm', import.meta.url));
+const elGuion = (ruta: string): string => fileURLToPath(new URL(ruta, import.meta.url));
+
+/** Las herramientas con un guion propio, que las instala en la carpeta personal y dice dónde con «--donde». */
+const CON_GUION = [
+  {
+    programa: 'cortexm',
+    guion: elGuion('cortexm/cortexm'),
+    /** Dónde busca el guion lo instalado, al lado de su carpeta. */
+    alLado: 'bibliotecas',
+    para: 'ejecuta programas de Cortex-M4 con Unicorn',
+  },
+  {
+    programa: 'miri',
+    guion: elGuion('miri/miri'),
+    alLado: 'cadena',
+    para: 'ejecuta programas de Rust vigilando lo indefinido',
+  },
+  {
+    programa: 'kani',
+    guion: elGuion('kani/kani'),
+    alLado: 'paquete',
+    para: 'comprueba un programa de Rust con todos los datos posibles',
+  },
+] as const;
 /** Lo que se guarda de cada canal. Lo que pase de aquí se descarta y el paso falla. */
 export const TOPE_DE_SALIDA = 1024 * 1024;
 const MAYOR_ARCHIVO = 256 * 1024 * 1024;
+/** El dispositivo con el que Linux deja crear máquinas virtuales. */
+export const KVM = '/dev/kvm';
 const DISPOSITIVOS_DE_GPU = ['/dev/nvidia0', '/dev/nvidiactl', '/dev/nvidia-uvm', '/dev/nvidia-uvm-tools'];
 
 /** Lo que se prepara una vez y sirve para todos los pasos. */
@@ -87,16 +111,18 @@ export async function prepararEntorno(): Promise<Entorno> {
     rutas.push(`${HERRAMIENTAS_DENTRO}/node/bin`);
   }
   const faltan = new Map<string, string>();
-  const cortexm = spawnSync(CORTEXM, ['--donde'], { encoding: 'utf8' });
-  if (cortexm.status === 0) {
-    montajes.push([dirname(CORTEXM), `${HERRAMIENTAS_DENTRO}/cortexm/arnes`]);
-    montajes.push([cortexm.stdout.trim(), `${HERRAMIENTAS_DENTRO}/cortexm/bibliotecas`]);
-    rutas.push(`${HERRAMIENTAS_DENTRO}/cortexm/arnes`);
-  } else {
-    faltan.set(
-      'cortexm',
-      `usa «cortexm», que ejecuta programas de Cortex-M4 con Unicorn, y aquí no está instalado: instálalo con «${relative(process.cwd(), CORTEXM)} --instalar»`,
-    );
+  for (const { programa, guion, alLado, para } of CON_GUION) {
+    const instalada = spawnSync(guion, ['--donde'], { encoding: 'utf8' });
+    if (instalada.status === 0) {
+      montajes.push([dirname(guion), `${HERRAMIENTAS_DENTRO}/${programa}/arnes`]);
+      montajes.push([instalada.stdout.trim(), `${HERRAMIENTAS_DENTRO}/${programa}/${alLado}`]);
+      rutas.push(`${HERRAMIENTAS_DENTRO}/${programa}/arnes`);
+    } else {
+      faltan.set(
+        programa,
+        `usa «${programa}», que ${para}, y aquí no está instalado: instálalo con «${relative(process.cwd(), guion)} --instalar»`,
+      );
+    }
   }
   // Las mismas herramientas del sistema que ve quien ejecuta, en el mismo orden: si tiene delante el
   // JDK 21, el ejemplo también. Lo que está en su carpeta personal no se ve.
@@ -128,6 +154,8 @@ export interface Peticion {
   readonly segundos: number;
   readonly memoriaMiB: number;
   readonly gpu: boolean;
+  /** Si el programa crea máquinas virtuales y tiene que ver /dev/kvm. Sin esto no lo ve. */
+  readonly kvm?: boolean;
   /** Otra carpeta, con lo que necesita quien observa el programa. Se ve en TALLER_DENTRO y se puede escribir. */
   readonly taller?: string;
 }
@@ -172,6 +200,7 @@ function recoger(canal: Readable): () => { readonly texto: string; readonly desb
 export function argumentos(entorno: Entorno, peticion: Peticion, unidad: string): readonly string[] {
   const eventos = `/sys/fs/cgroup/user.slice/user-${String(entorno.uid)}.slice/user@${String(entorno.uid)}.service/app.slice/${unidad}.scope/memory.events`;
   const gpu = peticion.gpu ? DISPOSITIVOS_DE_GPU.filter((dispositivo) => existsSync(dispositivo)) : [];
+  const kvm = peticion.kvm === true ? [KVM] : [];
   const variables = {
     PATH: entorno.ruta,
     HOME: CASA_DENTRO,
@@ -197,7 +226,7 @@ export function argumentos(entorno: Entorno, peticion: Peticion, unidad: string)
     ...['prlimit', '--core=0', `--fsize=${String(MAYOR_ARCHIVO)}`, '--nofile=1024', '--'],
     ...['bwrap', '--die-with-parent', '--unshare-all', '--new-session', '--hostname', MAQUINA_DENTRO],
     ...['--ro-bind', '/', '/', '--dev', '/dev', '--tmpfs', '/dev/shm', '--proc', '/proc'],
-    ...gpu.flatMap((dispositivo) => ['--dev-bind', dispositivo, dispositivo]),
+    ...[...gpu, ...kvm].flatMap((dispositivo) => ['--dev-bind', dispositivo, dispositivo]),
     ...[
       '--tmpfs',
       '/tmp',

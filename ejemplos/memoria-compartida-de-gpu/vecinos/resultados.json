@@ -1,0 +1,41 @@
+{
+  "id": "memoria-compartida-de-gpu/vecinos",
+  "huella": "01221332f0122e310c7ce0ae91087279db916330d0ac9cd1f6bfb1e3f63a41a4",
+  "huellas": {
+    "manifiesto": "750e08397ef4264df4d8095120dc96c0e0e23851999fa396c054f629b371c4be",
+    "archivos": [
+      {
+        "nombre": "kernels.cu",
+        "huella": "cf41ca024a9486b1443b168ad13e21f4d3869f0a4ccc9b5c834857b2eca29251"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "d1bc934cfecb72e4fdfc7d80ccb9662b8be212d59b781d28a6deb12f9db1bb91"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:05:01.970Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 57.32
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "numeros      ms, cada      ms, con la    resultados\npor suma  uno los suyos     compartida\n      9            0.06            0.09   iguales\n     33            0.17            0.19   iguales\n     65            0.32            0.34   iguales\n    129            0.61            0.63   iguales\n",
+      "errores": ""
+    }
+  ]
+}

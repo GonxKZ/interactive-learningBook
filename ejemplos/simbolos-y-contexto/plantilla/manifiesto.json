@@ -1,0 +1,51 @@
+{
+  "id": "simbolos-y-contexto/plantilla",
+  "titulo": "Un nombre que depende de C",
+  "determinista": true,
+  "archivos": [
+    "recorrer.cpp",
+    "con-typename.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC",
+      "orden": "g++ -std=c++23 -c recorrer.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "was not declared in this scope"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang",
+      "orden": "clang++ -std=c++23 -c recorrer.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'q'"
+      }
+    },
+    {
+      "id": "con-typename",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-typename.cpp -o con-typename && ./con-typename",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 true"
+        }
+      }
+    },
+    {
+      "id": "con-typename-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con-typename.cpp -o con-typename && ./con-typename",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 true"
+        }
+      }
+    }
+  ]
+}

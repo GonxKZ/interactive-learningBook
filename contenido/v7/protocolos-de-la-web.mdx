@@ -1,0 +1,599 @@
+Tu juego corre en el navegador y manda la posición del jugador al servidor veinte veces por segundo. La posición son 20 bytes. La primera versión que escribe casi todo el mundo hace un `fetch` cada vez.
+
+<Predice id="veinte-bytes-de-posicion" pregunta="Chrome manda esos 20 bytes con un `fetch` a un servidor de HTTP/1.1, por una conexión cifrada que ya está abierta. ¿Cuántos bytes cruzan la red por cada posición, contando la respuesta vacía del servidor?">
+  <Opcion>Unos 100</Opcion>
+  <Opcion>Unos 200</Opcion>
+  <Opcion correcta>Más de 800</Opcion>
+  <Respuesta>
+  Son 852, y solo 20 son la posición. A veinte veces por segundo salen 17 KB cada segundo, para decir 400 bytes. El navegador escribe en cada petición quién es, en qué idioma quiere la respuesta, desde qué página se pide y media docena de cosas más, y las vuelve a escribir en la siguiente.
+  </Respuesta>
+</Predice>
+
+Por un WebSocket serían 100 bytes, y por un canal de datos de WebRTC, 98. Los tres protocolos llevan los mismos 20 bytes por la misma red, y se diferencian en lo que ponen alrededor y en a quién hacen esperar cuando algo se retrasa. Los bytes que siguen los han mandado `curl` y Chrome de verdad, y se pueden leer uno a uno, hasta hacer la misma cuenta con tu propio mensaje.
+
+## Una petición es texto dividido en renglones
+
+<Desarrolla tema="peticion-http-por-dentro" />
+
+HTTP es la lengua en la que un navegador pide cosas a un servidor. Su versión 1.1 se escribe con letras, y por eso se puede leer sin herramientas. Este programa abre un puerto, espera a que alguien se conecte y enseña lo que le llega. Quien se conecta es `curl`, un cliente de HTTP que se maneja desde la terminal. A la izquierda va el número del primer byte de cada renglón:
+
+<Salida ejemplo="protocolos-de-la-web/peticion" paso="get" />
+
+El primer renglón es la línea de petición. Lleva un método, que dice qué se quiere hacer (`GET` es leer), una ruta y la versión. Los demás son cabeceras, con un nombre, dos puntos y un valor. Cada renglón acaba en dos bytes, `\r` y `\n`, y un renglón vacío avisa de que no hay más cabeceras. La respuesta tiene la misma forma, con un código de tres cifras en lugar del método. El 200 es que todo ha ido bien, y el 404, que no hay nada en esa ruta.
+
+`Host` es obligatoria. En una misma dirección de internet puede haber cientos de sitios, y sin ella el servidor no sabría por cuál le preguntan. Quien reciba una petición de HTTP/1.1 que no la lleve tiene que contestar un 400 <F id="fielding-2022-rfc9112-http11" en="§3.2" />.
+
+Detrás del renglón vacío va el cuerpo, si lo hay. En esta petición lo hay, porque a `curl` se le ha dado algo que enviar:
+
+<Salida ejemplo="protocolos-de-la-web/peticion" paso="post" />
+
+Por TCP llegan bytes seguidos, sin marcas entre un mensaje y el siguiente, así que el servidor necesita saber dónde termina el cuerpo. `Content-Length` se lo dice, 16 bytes. Hay respuestas de las que todavía no se conoce el tamaño cuando empiezan a salir, como una lista que se va sacando de una base de datos. Entonces se manda en trozos:
+
+<Salida ejemplo="protocolos-de-la-web/peticion" paso="trozos" />
+
+Cada trozo lleva delante su tamaño en hexadecimal, y uno de tamaño cero cierra la respuesta <F id="fielding-2022-rfc9112-http11" en="§7.1" />. Si un mensaje trae las dos cosas, `Content-Length` y `Transfer-Encoding`, gana la segunda. La norma avisa de que puede ser un ataque, porque si un servidor intermedio hace caso a una y el final a la otra, no se ponen de acuerdo en dónde empieza la petición siguiente <F id="fielding-2022-rfc9112-http11" en="§6.3" />.
+
+Una cabecera puede aparecer varias veces. Para la mayoría, eso significa lo mismo que escribir los valores juntos, separados por comas. `Set-Cookie` es la excepción, y hay que leer cada una por separado <F id="fielding-2022-rfc9110-http-semantics" en="§5.3" />.
+
+El servidor contesta a cada petición sin recordar las anteriores. Quien quiera recordar algo, como que esta persona ya ha dado su contraseña, usa una *cookie*. Es un texto corto que el servidor manda una vez en `Set-Cookie` y que el navegador le repite en todas las peticiones siguientes a ese sitio <F id="16_lib_2016_aosa_500l_simple_web_server" en="«Background»" />. La memoria se guarda en el cliente y viaja cada vez.
+
+## Un servidor web cabe en una página
+
+<Desarrolla tema="servidor-web-minimo" />
+
+Con lo anterior ya se puede escribir un servidor. Espera una conexión, lee hasta el renglón vacío, decide qué toca y contesta. La decisión está en una función aparte:
+
+<Codigo ejemplo="protocolos-de-la-web/servidor" archivo="servidor.py" region="casos" />
+
+Una ruta parece el nombre de un archivo, y en este servidor lo es, pero lo decide él. Podría buscar en una base de datos o inventarse la respuesta. Greg Wilson escribió un servidor para el libro *500 Lines or Less* y lo organizó como una lista de casos que se prueban en orden: no existe, es un programa, es un archivo, es una carpeta con índice <F id="16_lib_2016_aosa_500l_simple_web_server" en="«The CGI Protocol»" />. Para que el servidor haga algo nuevo se añade un caso a la lista, y los que había no se tocan.
+
+El nuestro sirve una página y un texto, y contesta 404 a lo demás. Atiende a una persona cada vez y se salta alguna obligación, como la de rechazar una petición sin `Host`:
+
+<Salida ejemplo="protocolos-de-la-web/servidor" paso="normal" />
+
+La comprobación de `con_cuidado` parece un detalle. Mira lo que pasa sin ella cuando alguien pide una ruta que sube de carpeta:
+
+<Salida ejemplo="protocolos-de-la-web/servidor" paso="se-sale" />
+
+El servidor ha pegado la ruta a su carpeta y ha obedecido. Ese archivo está fuera del sitio, en la carpeta de al lado, y nadie quería enseñarlo. El servidor del libro pega las dos cosas igual, `os.getcwd() + self.path`, sin mirar dónde acaba <F id="16_lib_2016_aosa_500l_simple_web_server" en="«Serving Static Pages»" />. La versión con cuidado resuelve primero los `..` y después pregunta si lo que queda sigue dentro.
+
+Falta el caso de los programas. En los primeros años de la web se resolvió con CGI, un acuerdo sobre cómo lanza el servidor un programa por cada petición. Le pasa los datos en variables de entorno, recoge lo que escriba y se lo manda al navegador <F id="robinson-2004-rfc3875-cgi" en="§4.1 y §6" />:
+
+<Codigo ejemplo="protocolos-de-la-web/servidor" archivo="cgi.py" region="lanzar" />
+
+Sirve cualquier lenguaje, y si el programa se rompe no se lleva al servidor por delante. El precio se ve contando las llamadas al sistema de un programa de Python que contesta un solo renglón:
+
+<Salida ejemplo="protocolos-de-la-web/servidor" paso="cuanto-cuesta" />
+
+Casi todas son arrancar Python, y se repiten enteras en cada petición. En <C id="procesos" /> se vio lo que cuesta crear un proceso, y los servidores de ahora evitan ese gasto dejando el programa encendido entre una petición y otra. El otro riesgo es que cualquiera que conozca la ruta hace que tu máquina ejecute algo.
+
+## Las cabeceras pesan más que el mensaje
+
+<Desarrolla tema="peso-de-las-cabeceras" />
+
+`curl` se presenta en 87 bytes. Un navegador habla mucho más. Esta es una petición de Chrome 159 a una página de prueba que pide ocho piezas de 100 bytes, con sus renglones ordenados por lo que pesan:
+
+<Salida ejemplo="protocolos-de-la-web/peticion" paso="pesos" />
+
+Son 566 bytes para pedir 100. En 2013 Grigorik daba entre 500 y 800 bytes de cabeceras por petición, sin contar las *cookies* <F id="16_lib_2013_grigorik_hpbn_11_http1x" en="«Measuring and Controlling Protocol Overhead»" />, y aquí van 49 en una *cookie* corta, así que seguimos por ahí. Las que hay ahora son otras, como las que empiezan por `Sec-Fetch`, que le cuentan al servidor desde dónde y para qué se pide.
+
+Esto se mide con `curl -w '%{size_request} %{size_header}'`, que dice los bytes de la petición y los de las cabeceras de la respuesta, o en el panel de red del navegador.
+
+En una foto de 2 MB, 566 bytes no son nada. Pesan cuando el mensaje es pequeño, y pesan más a la subida, que en muchas casas es la parte lenta de la línea. Las 88 peticiones que tenía una página corriente en enero de 2013 <F id="16_lib_2013_posa_high_perf_networking_chrome" en="«What is a Modern Web Application?»" /> eran 50 KB de subida repitiendo casi siempre las mismas letras. En la salida de arriba, de una pieza a la siguiente cambia un byte.
+
+## No colgar entre una petición y la siguiente
+
+<Desarrolla tema="conexiones-persistentes" />
+
+Al principio cada petición abría su conexión y la cerraba al acabar. En <C id="pila-de-red" /> vimos lo que cuesta abrir una. Hay que esperar una <T id="tiempo-de-ida-y-vuelta">ida y vuelta</T> para el saludo de TCP, una o dos para el de TLS, y después la conexión empieza despacio porque todavía no sabe cuánto cabe en la red.
+
+Una <Define id="conexion-persistente">conexión persistente</Define> se queda abierta al terminar una respuesta, y la petición siguiente sale por ella sin saludar a nadie. En HTTP/1.1 es lo normal, y quien quiera cerrar lo dice con `Connection: close` <F id="fielding-2022-rfc9112-http11" en="§9.3" />. Aquí `curl` pide tres rutas a un servidor que cierra y a otro que no:
+
+<Salida ejemplo="protocolos-de-la-web/conexiones" paso="contar" />
+
+La primera petición tiene que abrir la conexión de todas formas. Las demás se ahorran una ida y vuelta cada una, sin contar TLS:
+
+<Ecuacion id="ec-ahorro-de-la-conexion-persistente" />
+
+También se ahorra el <T id="arranque-lento">arranque lento</T>. Una conexión que ya ha movido datos tiene la ventana abierta, y si no ha pasado mucho rato parada la conserva.
+
+Tiene su coste en el servidor, que guarda memoria por cada conexión abierta aunque nadie la esté usando. Por eso los servidores cierran las que llevan un rato calladas, y el cliente tiene que contar con que la suya haya muerto justo cuando va a usarla.
+
+## Pedir sin esperar la respuesta anterior
+
+<Desarrolla tema="peticiones-en-tuberia" />
+
+Con la conexión abierta sigue habiendo una espera por petición. El navegador pide, espera la ida y la vuelta, recibe y entonces pide lo siguiente. Nada impide mandar varias seguidas. Se llama enviar <Define id="peticiones-en-tuberia">peticiones en tubería</Define> (*pipelining*), y HTTP/1.1 lo permite con una condición, que las respuestas vuelvan en el mismo orden <F id="fielding-2022-rfc9112-http11" en="§9.3.2" />.
+
+La condición sale del formato. En una respuesta de HTTP/1.1 no pone a qué petición contesta. El cliente lo sabe porque es la que toca.
+
+Con los números de Grigorik, una página que el servidor prepara en 40 ms y una hoja de estilos en 20, a 28 ms de distancia, sale esto <F id="16_lib_2013_grigorik_hpbn_11_http1x" en="«HTTP Pipelining»" />:
+
+<Salida ejemplo="protocolos-de-la-web/conexiones" paso="cuenta" />
+
+En la última fila, el servidor aprovecha que tiene las dos peticiones y las prepara a la vez. Míralo por dentro:
+
+<Secuencia id="sec-dos-peticiones-en-tuberia" />
+
+Los estilos están listos en el milisegundo 104 y salen en el 124. Han esperado a la página, que tarda más y va delante. Con dos recursos son 20 ms. Vamos a exagerarlo con tres peticiones a un servidor de verdad, que tarda 300 ms en una, 150 en otra y nada en la tercera, y que las prepara a la vez:
+
+<Predice id="la-corta-llega-antes" pregunta="El cliente manda /lenta, /media y /corta en un solo envío. /corta está lista al momento. ¿En qué orden las recibe?" ejemplo="protocolos-de-la-web/conexiones" paso="tuberia">
+  <Opcion>/corta, /media, /lenta, según van estando</Opcion>
+  <Opcion>/corta la primera, y las otras dos en el orden en que se pidieron</Opcion>
+  <Opcion salida="cliente:  llega /lenta">/lenta, /media, /corta</Opcion>
+  <Respuesta>
+  El servidor tiene /corta desde el principio y la guarda 300 ms, mientras termina /lenta. Es el <T id="bloqueo-en-cabeza-de-linea">bloqueo en cabeza de línea</T> que ya vimos en TCP, y esta vez sin que se haya perdido ningún paquete.
+  </Respuesta>
+</Predice>
+
+Hay más problemas. Mientras espera, el servidor guarda en memoria las respuestas terminadas, y quien quiera hacerle daño solo tiene que pedir primero algo lento. Si la conexión se corta a la mitad, el cliente no sabe cuáles de sus peticiones se llegaron a hacer, y repetir una compra no es como repetir una lectura. Y en el camino había equipos que no entendían las peticiones seguidas y rompían la conexión <F id="16_lib_2013_grigorik_hpbn_11_http1x" en="«HTTP Pipelining»" />. Los navegadores acabaron por no usarla, y buscaron la velocidad por otro lado.
+
+## El navegador abre varias conexiones, y lo que no cabe espera
+
+<Desarrolla tema="seis-conexiones-por-servidor" />
+
+Si por una conexión solo va una petición cada vez, se abren varias. La página de prueba pide sus ocho piezas a la vez, a un servidor que tarda 200 ms en cada una. Esto es lo que apuntó el servidor, con diez milisegundos por letra:
+
+<Salida ejemplo="protocolos-de-la-web/conexiones" paso="seis" />
+
+Hay seis conexiones, y las piezas 7 y 8 han salido cuando se ha quedado libre alguna. El número está en el código de Chromium, seis por servidor, con un comentario que avisa de que abrir demasiadas puede hacer que algunos *routers* de casa corten las conexiones <F id="chromium-2026-client-socket-pool-159" en="g_max_sockets_per_group" />. La norma antigua ponía un máximo, y la de ahora ha dejado de poner un número porque en la práctica no se respetaba <F id="fielding-2022-rfc9112-http11" en="§9.4" />.
+
+Con seis hay seis filas, y una respuesta lenta solo para a la suya. A cambio hay seis saludos, seis arranques lentos que no se cuentan nada entre sí, seis veces la memoria en el servidor y seis conexiones que compiten por la misma línea.
+
+Quien hacía páginas en esos años buscaba la manera de esquivar el límite. Una era repartir las imágenes entre `img1`, `img2` e `img3`, nombres distintos del mismo servidor, para que el navegador abriera seis con cada uno. Otra era juntar muchos archivos en uno, como los iconos de toda la página en una sola imagen de la que se enseñan recortes. Tiene un coste que no se ve en la red, porque la imagen entera ocupa en memoria cuatro bytes por píxel aunque se use una esquina, y si cambia un icono hay que volver a bajarlos todos. La tercera era meter la imagen dentro de la propia página, escrita en base64, que ocupa un tercio más y no se puede guardar aparte <F id="16_lib_2013_grigorik_hpbn_11_http1x" en="«Domain Sharding», «Concatenation and Spriting» y «Resource Inlining»" />. Las tres siguen por ahí, y las tres dejaron de compensar cuando cambió el protocolo.
+
+## Cada trozo dice de quién es y cuánto mide
+
+<Desarrolla tema="trama-de-http2" />
+
+Google empezó a probar otro formato a mediados de 2009, con el nombre de SPDY, y de ahí salió HTTP/2 en mayo de 2015 <F id="16_lib_2013_grigorik_hpbn_12_http2" en="«Brief History of SPDY and HTTP/2»" />. Los métodos, las rutas, los códigos y las cabeceras significan lo mismo que antes. Cambia cómo van por el cable. Todo se reparte en trozos llamados tramas, y cada <Define id="trama-http2">trama</Define> empieza con nueve bytes de medida fija <F id="thomson-2022-rfc9113-http2" en="§4.1" />:
+
+<Comparativa titulo="La cabecera de una trama de HTTP/2">
+
+| Bytes | Campo | Qué dice |
+|---|---|---|
+| 0 a 2 | Longitud | Cuántos bytes vienen detrás, sin contar estos nueve |
+| 3 | Tipo | Qué clase de trama es |
+| 4 | Banderas | Ocho bits que significan una cosa u otra según el tipo |
+| 5 a 8 | Flujo | Un bit que no se usa y 31 con el número de la conversación |
+
+</Comparativa>
+
+La longitud tiene 24 bits, así que una trama podría llegar a 16 MB. Mientras quien recibe no diga otra cosa, el máximo son 16 384 bytes <F id="thomson-2022-rfc9113-http2" en="§4.2 y §6.5.2" />.
+
+Este programa contesta a un `curl` de verdad y enseña lo que se dicen, con los nueve bytes de cada trama delante:
+
+<Salida ejemplo="protocolos-de-la-web/http2" paso="servidor" />
+
+Lo primero que manda `curl` son 24 letras que parecen una petición de un método inventado, `PRI`. Están elegidas para que un servidor antiguo que no sepa HTTP/2 no intente seguir leyendo <F id="thomson-2022-rfc9113-http2" en="§3.4" />. Después cada lado manda sus ajustes en una trama SETTINGS y el otro los confirma. En ese intercambio nadie espera a nadie, y la petición sale sin aguardar la respuesta.
+
+Fíjate en la trama de la primera petición, `00 00 1e 01 05 00 00 00 01`. Son 30 bytes (`1e`), de tipo 1, que es HEADERS, con las banderas 1 y 4 puestas y en el flujo 1. La bandera 1 dice que por este flujo no va a mandar nada más, porque un `GET` no lleva cuerpo. La 4, que las cabeceras están enteras. La ruta, el método y la máquina son ahora cabeceras con dos puntos delante.
+
+En C, lo primero que se ocurre es describir esos nueve bytes con una `struct` y leerla de golpe. Mira lo que haría el compilador con ella, y cómo hay que hacerlo:
+
+<RayosX id="rx-cabecera-de-trama" />
+
+La `struct` hecha a ojo ocupa doce bytes, porque el compilador deja huecos para que cada campo caiga donde le conviene al procesador, como vimos en <C id="structs-por-dentro" />. Y aunque ocupara nueve, un x86-64 leería los números al revés, porque por la red van con el byte más alto delante.
+
+El tipo dice de qué va la trama. La norma tiene diez:
+
+<Comparativa titulo="Los tipos de trama de HTTP/2">
+
+| | Trama | Para qué |
+|---|---|---|
+| 0 | DATA | El cuerpo de una petición o de una respuesta |
+| 1 | HEADERS | Sus cabeceras. Abre un flujo |
+| 2 | PRIORITY | Decía qué flujo importa más. Retirada en 2022 |
+| 3 | RST_STREAM | Corta un flujo sin cerrar la conexión |
+| 4 | SETTINGS | Los ajustes de cada lado |
+| 5 | PUSH_PROMISE | El servidor anuncia que va a mandar algo que nadie ha pedido. `curl` y Chrome dicen en sus ajustes que no lo quieren |
+| 6 | PING | Comprueba que el otro sigue ahí y mide la ida y vuelta |
+| 7 | GOAWAY | No aceptará más flujos, y dice hasta cuál llegó |
+| 8 | WINDOW_UPDATE | Deja que el otro mande más bytes |
+| 9 | CONTINUATION | El resto de unas cabeceras que no cabían en una trama |
+
+</Comparativa>
+
+La 3 arregla algo que en HTTP/1.1 no tenía remedio. Allí, para dejar de recibir una descarga a la mitad había que cerrar la conexión.
+
+La norma deja usar HTTP/2 sin cifrar, y los navegadores más usados no lo hacen <F id="16_lib_2013_grigorik_hpbn_12_http2" en="«Upgrading to HTTP/2»" />. Durante el saludo de TLS el navegador ofrece `h2`, y si el servidor lo acepta empiezan directamente. `curl` lo ha hecho aquí sin cifrar porque se le ha dicho que diera por hecho que el servidor sabía <F id="thomson-2022-rfc9113-http2" en="§3.2 y §3.3" />.
+
+## Muchas conversaciones por la misma conexión
+
+<Desarrolla tema="flujos-mensajes-y-tramas" />
+
+El número de los últimos cuatro bytes es lo que hace falta para que las respuestas dejen de ir en fila. Un <Define id="flujo-http2">flujo</Define> es una petición con su respuesta, y todas las tramas que son suyas llevan su número. Los que abre el cliente son impares, 1, 3, 5, y no se repiten nunca en la misma conexión <F id="thomson-2022-rfc9113-http2" en="§5.1.1" />.
+
+La petición es un mensaje, y la respuesta, otro. Cada mensaje es una trama HEADERS y, si lleva cuerpo, las DATA que hagan falta detrás. Como cada trama dice de quién es, las de un flujo se pueden mezclar con las de otro. Este servidor tiene una página larga y otra corta, y las manda por turnos de diez bytes:
+
+<Salida ejemplo="protocolos-de-la-web/http2" paso="turnos" />
+
+`curl` ha recibido `aaaaaaaaaabbbbbbbbbbaaaaaaaaaa` y ha llenado dos archivos sin confundirse. La corta ha terminado en el byte 71. Si se mandan una detrás de otra termina en el 109, igual que la larga:
+
+<Salida ejemplo="protocolos-de-la-web/http2" paso="seguidas" />
+
+El total es el mismo. Intercalar no hace que la red lleve más bytes por segundo, y a la larga la ha retrasado. Lo que hace es que lo pequeño no tenga que esperar a que pase lo grande, y que el servidor pueda mandar cada respuesta cuando la tenga.
+
+Queda por decidir quién va primero, y no da igual. Los estilos de la página urgen más que una foto que está fuera de la pantalla. La primera norma tenía un sistema de pesos y dependencias entre flujos, tan complicado que cada uno lo hacía a su manera, y la de 2022 lo retiró <F id="thomson-2022-rfc9113-http2" en="§5.3" />. En su lugar hay una cabecera, `priority`, con una urgencia de 0 a 7 y una marca que dice si la respuesta sirve a trozos <F id="oku-2022-rfc9218-priorities" en="§4" />. La vamos a ver en lo que manda Chrome.
+
+Una descarga grande también puede ahogar a quien la recibe. TCP tiene su ventana de recepción, y es de toda la conexión. HTTP/2 pone otra en cada flujo y una más para la suma de todos, que empiezan en 65 535 bytes y se amplían con WINDOW_UPDATE. Solo cuentan los bytes de las tramas DATA <F id="thomson-2022-rfc9113-http2" en="§5.2" />. Así un vídeo en pausa deja de recibir sin parar a los demás.
+
+## Las cabeceras repetidas casi no ocupan
+
+<Desarrolla tema="comprimir-cabeceras" />
+
+Vuelve a las dos peticiones de `curl`. En la primera, `user-agent: curl/8.18.0` ocupa diez bytes, y en la segunda, uno, `bf`. El servidor ha entendido lo mismo las dos veces.
+
+HTTP/2 comprime las cabeceras con <Define id="hpack">HPACK</Define>, que junta tres ideas <F id="peon-2015-rfc7541-hpack" en="§1 y §2" />. La primera es una tabla fija de 61 cabeceras corrientes, que está en la norma y que todos conocen de antemano. `:method: GET` es la 2, y se escribe `82`, un bit que dice «está en la tabla» y el número en los otros siete.
+
+La segunda es una tabla que crece. Cuando una cabecera no está en ninguna parte se manda escrita, y los dos lados la apuntan. La próxima vez basta con su número. La más reciente es siempre la 62, y las demás van corriendo un puesto:
+
+<Codigo ejemplo="protocolos-de-la-web/http2" archivo="hpack.py" region="tabla-que-crece" />
+
+El tope de la tabla son 4096 bytes si nadie pide otra cosa, y cada entrada cuenta como sus letras más 32, porque guardarla también ocupa <F id="peon-2015-rfc7541-hpack" en="§4.1" />. Cuando no cabe una nueva se tiran las más viejas.
+
+La tercera es escribir las letras más usadas con menos bits. Una `e` ocupa 5, una `z` 7 y una llave de cierre 14. Es un código de Huffman, sacado de contar las letras de muchas cabeceras reales <F id="peon-2015-rfc7541-hpack" en="apéndice B" />. Los códigos se asignan en orden, así que con saber cuántos bits tiene cada letra se reconstruye la tabla entera:
+
+<Codigo ejemplo="protocolos-de-la-web/http2" archivo="hpack.py" region="huffman" />
+
+El resto del archivo escribe y lee esas tres formas. Con las peticiones de ejemplo de la norma salen sus mismos bytes:
+
+<Salida ejemplo="protocolos-de-la-web/http2" paso="norma" />
+
+Ahora, la página de las ocho piezas, pedida por Chrome a un servidor de HTTP/2. Es la misma petición ocho veces, con una cifra distinta en la ruta. En HTTP/1.1 ocuparía 561 bytes, cinco menos que antes, porque aquí Chrome quita `Connection`, añade `priority` y en el `Referer` pone `https`, que tiene una letra más.
+
+<Predice id="la-segunda-pieza" pregunta="La primera pieza ha ocupado 116 bytes, con la cabecera de la trama incluida. ¿Cuántos ocupa la segunda?" ejemplo="protocolos-de-la-web/http2" paso="comparar">
+  <Opcion>Otros 116, porque la compresión hace lo mismo con cada una</Opcion>
+  <Opcion salida="    5          561         38  /pieza/2">38</Opcion>
+  <Opcion>1, porque solo cambia una letra</Opcion>
+  <Respuesta>
+  Son 38 bytes, en vez de 561. La tabla se acuerda de cabeceras enteras, con su nombre y su valor, y en la segunda petición ya las tiene casi todas. La ruta es distinta y hay que escribirla otra vez.
+  </Respuesta>
+</Predice>
+
+Así son por dentro esas dos peticiones, con los bytes que gasta cada cabecera:
+
+<Salida ejemplo="protocolos-de-la-web/http2" paso="cabeceras" />
+
+En la segunda hay dieciséis cabeceras de un byte y una de ocho. El `04` con el que empieza la ruta dice «no la apuntes», y Chrome acierta, porque cada pieza tiene la suya y solo llenaría la tabla. Los otros cinco bytes hasta 29 son una prioridad del sistema viejo, que Chrome sigue mandando aunque ya esté retirado, y los nueve que faltan, la cabecera de la trama.
+
+Los números de la tabla cambian. La *cookie* es `60` la primera vez, con sus letras detrás, y `bf` la segunda. Para leer un `bf` hay que haber leído todo lo anterior, en orden. Los dos lados llevan la misma tabla, y si uno se salta una trama de cabeceras, a partir de ahí lee otra cosa. La norma manda cerrar la conexión cuando algo no cuadra <F id="thomson-2022-rfc9113-http2" en="§4.3" />.
+
+<Nota titulo="Por qué no se usó zlib">
+
+SPDY comprimía las cabeceras con zlib y las dejaba en un 12 o un 15 % de su tamaño. En el verano de 2012 se publicó CRIME, un ataque que se aprovechaba de eso para adivinar *cookies* <F id="16_lib_2013_grigorik_hpbn_12_http2" en="«Header Compression»" />. zlib encuentra trozos repetidos aunque sean de tres letras. Quien pueda meter texto en la petición y ver cuánto ocupa cifrada prueba con `sesion=a`, `sesion=b`, y la que ocupe menos es la buena. HPACK solo compara cabeceras enteras, así que hay que acertar el valor completo de una vez <F id="peon-2015-rfc7541-hpack" en="§7.1" />.
+
+</Nota>
+
+## Una sola conexión, para lo bueno y para lo malo
+
+<Desarrolla tema="una-conexion-por-origen" />
+
+Con flujos ya no hacen falta seis conexiones. Chrome ha pedido la página, las ocho piezas y dos avisos de la prueba por la misma, y esto es todo lo que ha salido de él:
+
+<Salida ejemplo="protocolos-de-la-web/http2" paso="tramas" />
+
+Se paga un saludo en lugar de seis. La tabla de cabeceras es de todas las peticiones, y con seis conexiones habría seis tablas que llenar. La conexión se usa mucho más, así que su ventana crece y se aprovecha. En Firefox, el 74 % de las conexiones de HTTP/1 llevaban una sola petición, y con HTTP/2 bajaron al 25 % <F id="16_lib_2013_grigorik_hpbn_12_http2" en="«One Connection Per Origin»" />. De paso, repartir las imágenes entre nombres distintos pasa a estorbar, porque cada nombre obliga a otra conexión.
+
+Mira la primera ventana. Chrome suma 15 663 105 a los 65 535 del principio y la deja en 15 MB justos, para que esa única conexión no se quede corta en una línea rápida.
+
+Lo malo está debajo. La frase «HTTP/2 elimina el bloqueo en cabeza de línea» es verdad a medias. Elimina el de HTTP, el de las respuestas en fila. TCP no sabe nada de flujos y sigue entregando los bytes en orden, así que cuando se pierde un paquete con un trozo de una foto, esperan todas las tramas que venían detrás, sean de quien sean. Lo dice la propia norma <F id="thomson-2022-rfc9113-http2" en="§1" />. Con seis conexiones, una pérdida para a una de seis.
+
+Y hay otra cosa. Cuando TCP pierde un paquete <T id="ventana-de-congestion">reduce la ventana</T> a la mitad, o a un 70 % con el control de congestión de Linux. Con seis conexiones se frena una y las otras cinco siguen. Con una sola se frena todo. Este modelo trae 88 recursos de 15 KB, vuelta a vuelta, por seis conexiones de HTTP/1.1 y por una de HTTP/2:
+
+<Predice id="quien-gana-con-perdidas" pregunta="Sin pérdidas, HTTP/2 acaba en menos de la mitad de vueltas. ¿Qué pasa cuando se pierden dos paquetes de cada cien?" ejemplo="protocolos-de-la-web/perdidas" paso="perdidas">
+  <Opcion>HTTP/2 sigue ganando, por menos</Opcion>
+  <Opcion>Empatan</Opcion>
+  <Opcion salida="2,00 %          26 vueltas       106 vueltas">HTTP/2 tarda unas cuatro veces más</Opcion>
+  <Respuesta>
+  Con 26 vueltas contra 106, las seis conexiones ganan de largo. Con una pérdida de cada quinientas todavía va mejor la única, y con una de cada doscientas ya va peor. El modelo es duro con ella, porque parte la ventana por la mitad y no la baja al 70 % como hace Linux.
+  </Respuesta>
+</Predice>
+
+Fuera del modelo pasa algo parecido. En 2014, Wang y otros midieron SPDY contra HTTP con objetos de muchos tamaños y con pérdidas puestas a propósito. Vieron que casi toda la ventaja viene de usar una sola conexión, y que eso mismo la quita cuando se pierden muchos paquetes. Con 64 objetos de 10 KB, SPDY ganaba todavía con un 1 % de pérdidas, y con un 2 % HTTP tardaba unos 3,8 segundos y SPDY unos 6,2 <F id="wang-2014-how-speedy-is-spdy" en="§4.2 y figura 3" />. El cruce les salió más tarde que a mí, que he usado un modelo mucho más simple que una red.
+
+En este instrumento puedes elegir qué paquete se pierde y ver a quién para en cada protocolo:
+
+<Instrumento id="ins-intercalar-flujos" escena="una-foto-pierde-un-paquete" />
+
+La salida ha sido cambiar lo de debajo. HTTP/3 lleva los mismos mensajes sobre <C id="pila-de-red">QUIC</C>, que sabe de flujos, y una pérdida solo para al suyo. La tabla de HPACK no valía allí, porque necesita que todo llegue en orden, y hubo que rehacerla <F id="krasic-2022-rfc9204-qpack" en="§1" />.
+
+## Un canal en el que habla cualquiera de los dos
+
+<Desarrolla tema="trama-de-websocket" />
+
+En HTTP siempre pregunta el navegador. Un servidor que quiera avisar de que otro jugador se ha movido no tiene cómo empezar la conversación. WebSocket abre un canal en el que habla cualquiera de los dos cuando quiere, y manda mensajes enteros.
+
+Empieza como una petición de HTTP/1.1, para poder pasar por el mismo puerto y por los mismos servidores. Esta es la de Chrome, sin las cabeceras de siempre:
+
+<Salida ejemplo="protocolos-de-la-web/websocket" paso="saludo" />
+
+La clave no es un secreto. Son 16 bytes al azar, y el servidor tiene que contestar con el resumen SHA-1 de esa clave pegada a un texto fijo que está en la norma <F id="fette-2011-rfc6455-websocket" en="§1.3" />. Demuestra que entiende WebSocket, y que no es un servidor cualquiera que contesta que sí a todo. Tras el 101 del servidor se acaba HTTP, y por la misma conexión van tramas.
+
+Una <Define id="trama-websocket">trama de WebSocket</Define> tiene entre 2 y 14 bytes delante. Esta es la primera que mandó Chrome, con un `hola` dentro. Toca cada parte:
+
+<Diseccion id="dis-una-trama-de-websocket" />
+
+Los siete bits de la longitud llegan a 125. El 126 y el 127 son señales. Un 126 quiere decir que la longitud de verdad está en los dos bytes siguientes, y un 127, que está en los ocho siguientes <F id="fette-2011-rfc6455-websocket" en="§5.2" />. Estas son las cinco tramas que mandó la página. Hay tres textos, de 4, 200 y 70 000 letras, veinte bytes sueltos y el cierre:
+
+<Salida ejemplo="protocolos-de-la-web/websocket" paso="tramas" />
+
+Todo lo que sale del navegador va tapado con una máscara de cuatro bytes que cambia en cada trama y viaja delante de los datos. No esconde nada, porque la llave va con la puerta. En la trama de las equis se ve hasta el dibujo de la repetición, `46 68 be dd` una y otra vez.
+
+Sirve para que una página no pueda elegir qué bytes salen por el cable. Mientras se diseñaba el protocolo, unos investigadores montaron una página que mandaba por la conexión algo escrito igual que una petición de HTTP. Algunos servidores intermedios de los que guardan copias se lo creyeron, guardaron la respuesta falsa y se la dieron después a otras personas. Con una máscara que no se puede adivinar, la página no sabe cómo quedará lo que escribe <F id="fette-2011-rfc6455-websocket" en="§10.3" />. El servidor contesta sin máscara, y si le llega una trama sin ella tiene que cerrar.
+
+La lámina junta los tres formatos que llevas vistos, con la misma petición dentro de cada uno:
+
+<Lamina id="lam-tres-formas-de-enmarcar" />
+
+## Un mensaje largo no deja pasar a los demás
+
+<Desarrolla tema="websocket-sin-flujos" />
+
+Un mensaje se puede partir en varias tramas. La primera lleva su tipo, las siguientes son de continuación y la última tiene puesto el bit FIN. Compara los campos con los de HTTP/2 y verás que falta uno, el número de flujo. Una trama de continuación sigue al mensaje que está abierto, sin decir cuál es, y por eso solo puede haber uno.
+
+Entre dos trozos sí caben las tramas de control, que son *ping*, *pong* y cierre. ¿Y otro mensaje? Vamos a preguntárselo a `curl`:
+
+<Predice id="un-mensaje-urgente" pregunta="El servidor manda «buenas » como primer trozo de un mensaje, después el mensaje entero «urgente» y al final el trozo «tardes». ¿Qué hace curl?" ejemplo="protocolos-de-la-web/websocket" paso="por-medio">
+  <Opcion>Entrega primero «urgente» y después «buenas tardes»</Opcion>
+  <Opcion>Lo pega todo, «buenas urgentetardes»</Opcion>
+  <Opcion salida="interrupted by new TEXT msg">Se queja y corta</Opcion>
+  <Respuesta>
+  Con el *ping* no hay problema, lo contesta y sigue. Con otro mensaje en medio cierra la conexión, y hace lo que manda la norma, que prohíbe mezclar los trozos de dos mensajes <F id="fette-2011-rfc6455-websocket" en="§5.4" />.
+  </Respuesta>
+</Predice>
+
+Partir un mensaje de 10 MB en mil tramas no ayuda, pues, a que se cuele uno urgente. Lo que se puede hacer es partirlo en mil mensajes, y que sea tu programa el que los junte. Entre dos mensajes ya cabe cualquier cosa.
+
+En 2013 había un borrador que añadía un número de canal a cada trama, para llevar varios WebSocket por una conexión <F id="tamplin-2013-websocket-multiplexing" en="§1" />. Caducó en enero de 2014 sin llegar a norma. La solución vino de otro sitio en 2018, y es abrir cada WebSocket dentro de un flujo de HTTP/2, que ya sabe repartir <F id="mcmanus-2018-rfc8441-websocket-http2" en="§1 y §3" />. Dentro de cada uno sigue habiendo un solo mensaje a la vez.
+
+## La cuenta de un mensaje corto
+
+<Desarrolla tema="cuanto-pesa-un-mensaje" />
+
+Ya tenemos lo que hace falta para la cuenta del principio. Este programa coge las cabeceras de la petición de Chrome, las comprime como lo hace él, con la ruta sin apuntar y los cinco bytes de prioridad, y suma lo que ponen las capas de debajo, para mensajes de tres tamaños:
+
+<Codigo ejemplo="protocolos-de-la-web/http2" archivo="mensaje.py" region="debajo" />
+
+<Salida ejemplo="protocolos-de-la-web/http2" paso="mensaje" />
+
+La fila de HTTP/2 es la segunda vez que se manda el mensaje, cuando la tabla ya se lo sabe todo. Sigue haciendo falta una respuesta, aunque esté vacía, y esa respuesta va en otro paquete con sus 74 bytes de capas.
+
+La del canal de datos se puede comprobar sin capturar nada, porque una página puede preguntarle a Chrome cuánto ha mandado (`getStats()`). Tras veinte mensajes de 20 bytes dice que han salido 20 paquetes y 1400 bytes. Son 70 por paquete, y con los 28 de IP y UDP, los 98. También han vuelto diez paquetes de acuse. No están en la tabla, y tampoco los de TCP, que cuando van solos ocupan 52 bytes.
+
+Las capas de debajo son lo que más pesa en un mensaje de 20 bytes. Entre WebSocket y HTTP/2 hay 42 bytes de diferencia a la ida, y ninguno de los dos se libra de los 74. Por eso mandar dos posiciones en un mensaje ahorra más que cambiar de formato. Mira también cómo se acercan las filas al crecer el mensaje. Con 1000 bytes, HTTP/2 y WebSocket se llevan 124, y el canal de datos y WebSocket, cuatro.
+
+En la última parte de la salida manda el servidor. Ahí hay otra posibilidad, los eventos enviados por el servidor (*server-sent events*). Es una respuesta de HTTP que no se acaba nunca, y en la que cada mensaje es la palabra `data:`, el texto y un renglón vacío <F id="whatwg-2026-html-server-sent-events" en="§9.2.5" />. Son siete bytes, más los del trozo o la trama en que viajan. Solo van en una dirección y solo llevan texto, y para un marcador o un aviso sobra.
+
+El tamaño es una parte. La otra es cuándo llega. Con peticiones sueltas, si el servidor tiene algo que contar espera a que el navegador vuelva a preguntar, y si pregunta cada segundo, la noticia se retrasa medio segundo de media. Con WebSocket o con eventos sale en el momento. Eso es lo que se quiere decir cuando se dice que son «de tiempo real». Los paquetes tardan lo mismo en cruzar el mar, y si uno se pierde esperan los demás, porque debajo sigue estando TCP <F id="16_lib_2013_grigorik_hpbn_17_websocket" en="«Propagation and Queuing Latency»" />.
+
+## Hablar sin pasar por el servidor
+
+<Desarrolla tema="pila-de-webrtc" />
+
+Para una llamada o una partida entre dos personas, pasar por un servidor es dar un rodeo. WebRTC conecta dos navegadores directamente, y lo hace por UDP, para que una pérdida no pare a lo que viene detrás. UDP no trae nada más, así que hay que ponerle encima todo lo que falta <F id="16_lib_2013_grigorik_hpbn_18_webrtc" en="«Real-Time Network Transports»" />:
+
+<Comparativa titulo="Las piezas de WebRTC">
+
+| Pieza | Qué problema resuelve |
+|---|---|
+| **SDP** | Contarle al otro qué sé hacer y dónde estoy. Es el formato de esa nota |
+| **ICE** | Encontrar un camino, probando todas las parejas de direcciones de los dos lados |
+| **STUN** | Preguntar a un servidor de fuera con qué dirección me ve |
+| **TURN** | Pasar los datos por un servidor cuando no hay camino directo |
+| **DTLS** | Cifrar. Es TLS preparado para paquetes que se pierden y se desordenan |
+| **SRTP** | Llevar la voz y el vídeo |
+| **SCTP** | Llevar los demás datos, con orden y repeticiones a elegir |
+
+</Comparativa>
+
+Lo primero es una paradoja. Para hablar con el otro navegador hay que decirle dónde estás, y para decírselo hay que poder hablar con él. WebRTC deja ese primer paso fuera de la norma. Cada uno escribe su nota y tú se la haces llegar como quieras, normalmente por un WebSocket con tu servidor. Esto es una parte de la que escribió Chrome para abrir dos canales de datos:
+
+<Salida ejemplo="protocolos-de-la-web/canal" paso="oferta" />
+
+Los candidatos son los sitios donde se le puede encontrar. En vez de la dirección de la máquina hay un nombre inventado que acaba en `.local`, y que solo se puede averiguar desde la misma red, para que una página cualquiera no se entere de cómo es la red de tu casa <F id="fablet-2021-mdns-ice-candidates" en="§1" />. La huella (`fingerprint`) es de un certificado que se acaba de crear para esta conexión. No lo firma nadie. Vale porque ha llegado por tu servidor, y el navegador comprobará que quien contesta tiene ese mismo certificado.
+
+Con las dos notas cambiadas, ICE prueba caminos. Entre dos ordenadores de la misma casa sirve la dirección de dentro. Entre dos casas hay que atravesar los dos <C id="pila-de-red">traductores de direcciones</C>, y STUN dice qué dirección se ve desde fuera. Si los dos mandan paquetes a la vez hacia la dirección del otro, cada traductor cree que está dejando pasar una respuesta. A veces ninguna pareja funciona y queda TURN, que es un servidor en medio, con el rodeo que se quería evitar.
+
+Primero ICE prueba el camino, que es una ida y vuelta como poco. Después viene el saludo de DTLS. En 2013 gastaba dos <F id="16_lib_2013_grigorik_hpbn_18_webrtc" en="«Secure Communication with DTLS»" />, y Chrome usa ya la versión 1.3, que se queda en una si no hace falta comprobar la dirección del otro. Después de ICE no hace falta <F id="rescorla-2022-rfc9147-dtls13" en="§5.1" />. SCTP gasta otra o dos en su propio saludo. Son tres o cuatro idas y vueltas antes del primer mensaje, sin contar el cambio de notas, así que conviene abrir la conexión antes de que haga falta.
+
+## Elegir si se espera a lo que se ha perdido
+
+<Desarrolla tema="canales-de-datos" />
+
+Un <Define id="canal-de-datos-webrtc">canal de datos</Define> se usa como un WebSocket, con `send` y `onmessage`, y va directo al otro navegador. Al crearlo se elige qué garantías tiene. En esta página se abrieron dos, uno normal y otro así:
+
+```js
+conexion.createDataChannel('raton', { ordered: false, maxRetransmits: 0 });
+```
+
+Chrome cifra todo lo que sale por la red, pero deja apuntar en su registro los paquetes de SCTP antes de cifrarlos. Son estos:
+
+<Salida ejemplo="protocolos-de-la-web/canal" paso="paquetes" />
+
+Los cuatro primeros son el saludo. El otro lado contesta con una *cookie* que lleva dentro todo lo que necesita recordar, y hasta que esa *cookie* no vuelve tiene prohibido gastar memoria en la conexión. Es una defensa contra quien manda saludos falsos a miles <F id="stewart-2022-rfc9260-sctp" en="§5.1" />.
+
+Después se abre cada canal con un mensaje que dice su nombre y su tipo. `0x00` es ordenado y fiable, y `0x81`, sin orden y con las repeticiones contadas <F id="jesup-2021-rfc8832-dcep" en="§5.1" />. A partir de ahí, un `hola` de cuatro bytes viaja en un paquete de 32. Los primeros 12 son la cabecera de SCTP, con una suma de comprobación. Otros 16 son la del trozo, con un número para saber si falta, el flujo y el turno que tiene dentro de su flujo.
+
+El mensaje de 3000 letras ha salido en tres paquetes. El primero tiene la marca B (empieza), el último la E (acaba) y el de en medio ninguna. Todos llevan el turno 2, y así el otro lado sabe juntarlos.
+
+Fíjate en el canal `raton`. Se pidió sin orden, y sin embargo sus primeros mensajes van sin la marca U, que es la de saltarse el orden. Hasta que el otro lado contesta que ha recibido la apertura, todo tiene que ir en orden, para que ningún dato llegue antes que el aviso de que ese canal existe <F id="jesup-2021-rfc8832-dcep" en="§6" />. `tarde` se mandó 300 ms después y ya la lleva.
+
+Para ver qué se gana, un juego manda su estado cada 50 ms, a 28 ms de distancia, y se le pierde el tercer mensaje:
+
+<Salida ejemplo="protocolos-de-la-web/canal" paso="entrega" />
+
+En el canal ordenado, los mensajes 4, 5, 6 y 7 llegan a tiempo y esperan al 3. El jugador ve al otro congelado un cuarto de segundo y después dando un salto. Es lo que pasaría con un WebSocket. Sin orden, el hueco es de una posición. Y si además no se repite, el 3 no vuelve nunca, y no se echa de menos, porque cuando llegara ya se sabría dónde está el jugador en el 7.
+
+Para el estado de un juego, sin orden y sin repeticiones. Para un mensaje del chat o un disparo que quita vidas, ordenado y fiable. Los dos canales pueden ir por la misma conexión, cada uno con lo suyo.
+
+Hay una trampa con los mensajes grandes. Si uno se parte en muchos paquetes y nadie repite los que se pierden, basta con que falte uno para tirar el mensaje entero:
+
+<Ecuacion id="ec-mensaje-entero" />
+
+<Predice id="ciento-veinte-kilobytes" pregunta="Un canal sin repeticiones, una red que pierde un paquete de cada cien y un mensaje de 120 KB, que son 107 paquetes. ¿Cuántas veces llega entero?" ejemplo="protocolos-de-la-web/canal" paso="entero">
+  <Opcion>99 de cada 100</Opcion>
+  <Opcion>Unas 90 de cada 100</Opcion>
+  <Opcion salida=" 120 KB   107 paquetes   89,8 %   34,1 %">Una de cada tres</Opcion>
+  <Respuesta>
+  0,99 multiplicado por sí mismo 107 veces es 0,34. Los tres renglones de abajo de la tabla son mensajes que no deberían ir por un canal así. O caben en un paquete, que son unos 1150 bytes, o necesitan repeticiones <F id="16_lib_2013_grigorik_hpbn_18_webrtc" en="«Partially Reliable Delivery and Message Size»" />.
+  </Respuesta>
+</Predice>
+
+## Una pestaña no puede abrir conexiones
+
+<Desarrolla tema="red-de-chrome" />
+
+Hemos visto a Chrome repartir ocho peticiones en seis conexiones. Esa cuenta no la pueden llevar las pestañas, porque suelen ser procesos distintos y ninguna sabe cuántas conexiones tienen las demás.
+
+Un programa que dibuja páginas ajenas es un sitio peligroso, así que Chrome lo encierra. El proceso que interpreta la página, el *renderer*, corre sin permiso para tocar los archivos ni la red. Cuando necesita algo escribe un mensaje a otro proceso, que sí puede, y espera. En el Chrome de 2013 el que pedía por todos era el proceso principal, y en Linux los mensajes iban por un `socketpair`, dos extremos unidos dentro del núcleo del sistema operativo <F id="16_lib_2013_posa_high_perf_networking_chrome" en="«Inter-process Communication and Multi-process Resource Loading»" />. En <C id="salir-del-proceso" /> hay uno por dentro.
+
+Este programa hace lo mismo en pequeño. Las dos pestañas son procesos de verdad y solo tienen su `socketpair`. El tiempo de cada recurso es inventado:
+
+<Codigo ejemplo="protocolos-de-la-web/navegador" archivo="navegador.py" region="pestaña" />
+
+<Salida ejemplo="protocolos-de-la-web/navegador" paso="navegador" />
+
+Los estilos se piden en el milisegundo 20, cuando ya hay dos fotos esperando, y pasan delante de ellas. Es posible porque una petición no se ata a una conexión hasta que hay una libre. Grigorik lo llama *late binding* <F id="16_lib_2013_posa_high_perf_networking_chrome" en="«Inter-process Communication and Multi-process Resource Loading»" />. Si cada foto hubiera cogido número al llegar, los estilos habrían ido detrás.
+
+Que haya un solo sitio que lo decide todo permite más cosas. Una pestaña puede usar una conexión que abrió otra, la que estás mirando va antes que las del fondo, y las *cookies* y la caché son las mismas en todas.
+
+<Nota titulo="Lo que ha cambiado desde 2013">
+
+La red ya no está en el proceso principal. Tiene un proceso para ella sola en casi todas las plataformas, y en Android sigue dentro del principal <F id="chromium-2026-network-service-159" en="«Where does the network service run?»" />. En esta máquina se ve con `ps`, con el nombre `network.mojom.NetworkService`.
+
+El capítulo de 2013 hablaba de un proceso para cada sitio y explicaba el modelo con uno para cada pestaña. En un ordenador de ahora los procesos se separan por sitio, y una página que lleva dentro un anuncio de otro sitio usa dos <F id="chromium-2026-process-model-159" en="«Full Site Isolation»" />.
+
+De los límites de entonces, 256 conexiones en total, 32 por proxy y 6 por servidor, siguen iguales el primero y el último. El del proxy es ahora 128, y los WebSocket se cuentan aparte, con 255 por servidor <F id="chromium-2026-client-socket-pool-159" en="g_max_sockets_per_group y g_max_sockets_per_proxy_chain" />.
+
+</Nota>
+
+## La cuenta entera de una petición
+
+<Desarrolla tema="vida-de-una-peticion" />
+
+Con todo delante, sigamos una petición desde que se necesita algo. Chrome mira primero si lo tiene guardado, y si vale no sale a la red. Si no, busca una conexión abierta con esa máquina. Si tampoco la hay, averigua su dirección con el DNS, abre TCP, abre TLS y entonces pide.
+
+Grigorik hizo esa cuenta para una red corriente en Estados Unidos, 80 ms de ida y vuelta, y un servidor que tarda 100 <F id="16_lib_2013_posa_high_perf_networking_chrome" en="«The Life of a Resource Request on the Wire»" />. Debajo están las versiones más cortas:
+
+<Salida ejemplo="protocolos-de-la-web/vida" paso="cuenta" />
+
+De los 470 milisegundos, 370 son red. El servidor pone 100, el 21 %, y aunque contestara al instante la página seguiría tardando 370. El libro dice que la red es «más del 80 %», y con sus propios números es el 79.
+
+Las tres filas siguientes atacan esos 370 por sitios distintos. TLS 1.3 quita una ida y vuelta del saludo. HTTP/3 junta el de TCP con el de TLS. Y una conexión que ya está abierta se los salta todos, que es lo que buscaban las conexiones persistentes de la mitad del capítulo. Chrome aprende además qué sitios visitas, y a veces abre la conexión antes de que pulses el enlace <F id="16_lib_2013_posa_high_perf_networking_chrome" en="«Chrome Network Architecture in a Nutshell»" />.
+
+Para tu juego, la cuenta de cada mensaje empieza después de todo eso, con el canal ya abierto. Queda la mitad de la ida y vuelta, que depende de la distancia, y lo que se espere cuando se pierda algo, que depende del canal que hayas elegido.
+
+## Ejercicios
+
+<Ejercicio id="cabeceras-de-websocket" titulo="La cabecera según el tamaño" tipo="lapiz">
+
+Un navegador manda por un WebSocket tres mensajes binarios, de 100, 1000 y 100 000 bytes, cada uno en una sola trama. ¿Cuántos bytes de cabecera lleva cada trama? Escribe los dos primeros bytes de cada una en hexadecimal. ¿Cuántos llevarían si los mandara el servidor?
+
+<Pista>
+
+El primer byte es el mismo en las tres. El tipo binario es un 2, y es la última trama de su mensaje.
+
+</Pista>
+
+<Pista>
+
+En el segundo byte, el bit más alto es el de la máscara. Los otros siete son la longitud o una de las dos señales.
+
+</Pista>
+
+<Solucion>
+
+El primer byte es `82`, el bit FIN y el tipo 2.
+
+Con 100 bytes la longitud cabe en los siete bits. El segundo byte es `80` + `64` = `e4`, y con la máscara son 6 bytes de cabecera. Con 1000 hace falta un 126, así que es `80` + `7e` = `fe`, y son 2 + 2 + 4 = 8 bytes. Con 100 000 no llega con dos bytes, porque el máximo son 65 535. El segundo byte es `ff`, y son 2 + 8 + 4 = 14.
+
+El servidor no pone máscara. Quedan 2, 4 y 10 bytes, y el segundo byte es `64`, `7e` y `7f`.
+
+Lo que más se olvida es que los 100 000 saltan de dos bytes de longitud a ocho. No hay ningún formato de tres o de cuatro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-por-ciento" titulo="Cuando se pierden dos de cada cien" tipo="instrumento">
+
+En el instrumento, compara seis conexiones de HTTP/1.1 con una de HTTP/2, primero sin pérdidas y después con un 2 %. ¿A partir de qué pérdida ganan las seis? ¿Qué pasa si los recursos son pocos y grandes, en vez de muchos y pequeños? ¿Por qué no se abren entonces seis conexiones de HTTP/2?
+
+<Pista>
+
+Piensa en qué hace cada conexión con su ventana cuando pierde algo, y en cuántas ventanas hay.
+
+</Pista>
+
+<Solucion>
+
+Con 88 recursos de 15 KB el cruce está entre una pérdida de cada quinientas y una de cada doscientas. Con un 2 %, 26 vueltas contra 106.
+
+El programa del capítulo, con ocho recursos de 1,4 MB, da esto:
+
+<Salida ejemplo="protocolos-de-la-web/perdidas" paso="grandes" />
+
+Con recursos grandes las seis conexiones ya no pierden ni sin pérdidas, y con una de cada mil tardan menos de la quinta parte. Con recursos pequeños, a cada conexión de HTTP/1.1 le sobra ventana y no la puede usar, porque tiene que pedir el siguiente. Con uno grande la usa entera, y son seis ventanas contra una.
+
+Abrir seis de HTTP/2 recuperaría esa ventaja y perdería otras. Hay seis tablas de cabeceras, y entre conexiones distintas el servidor no puede decidir qué va primero. Además, seis ventanas en un camino que se está llenando empeoran las pérdidas de todos. Lo que se hizo fue quitar la causa, con flujos que no se esperan entre sí en QUIC.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="eco-con-mascara" titulo="Un eco que exige la máscara" tipo="codigo">
+
+Escribe un servidor de WebSocket que repita cada mensaje que recibe. Tiene que contestar al saludo con el `Sec-WebSocket-Accept` que toca, a un *ping* con un *pong* que lleve los mismos datos y a un cierre con otro cierre. Si le llega una trama sin máscara, cierra con el código 1002, «error de protocolo». Pruébalo con un cliente que se porte bien y con otro que no ponga la máscara.
+
+<Pista>
+
+No des por hecho que una lectura trae una trama entera. Necesitas una función que lea exactamente n bytes, y en Python la da `conexion.makefile('rb').read`.
+
+</Pista>
+
+<Pista>
+
+Un cierre lleva dentro su código en los dos primeros bytes, con el más alto delante, y después un texto si se quiere.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="protocolos-de-la-web/websocket" archivo="eco.py" region="atender" />
+
+<Salida ejemplo="protocolos-de-la-web/websocket" paso="eco" />
+
+El eco copia también el bit FIN, así que un mensaje partido vuelve partido igual. A este servidor le falta mucho para estar en la calle. Se pone a leer los bytes que diga la trama, sean los que sean, y una trama puede decir que mide más que toda la memoria del servidor. Uno serio pone un tope y cierra con el código 1009 si se pasa. Tampoco comprueba que el texto sea UTF-8, que es obligatorio, ni atiende a dos personas a la vez.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-canal-para-cada-cosa" titulo="Por dónde va cada cosa del juego" tipo="diseno">
+
+Un juego de coches para ocho personas, en el navegador. Hay que mover la posición de cada coche, los choques, que restan puntos, el chat, la clasificación, que ven también cinco mil espectadores, y los circuitos, de 4 MB cada uno. Elige un protocolo para cada cosa y di qué pasa con ella si se pierde un paquete.
+
+<Pista>
+
+Pregunta por cada una si un dato viejo sirve de algo cuando ya ha llegado otro más nuevo, y si la dirección es de ida, de vuelta o las dos.
+
+</Pista>
+
+<Solucion>
+
+La posición, por un canal de datos sin orden y sin repeticiones. Si se pierde una, la siguiente la sustituye a los 50 ms. Cada mensaje lleva el número del instante, para tirar las que lleguen tarde.
+
+Los choques, por otro canal de la misma conexión, ordenado y fiable. Un choque perdido son puntos mal contados.
+
+El chat puede ir por ese mismo canal, o por un WebSocket con el servidor si se quiere guardar. Una pérdida lo retrasa unos cientos de milisegundos y nadie se entera.
+
+La clasificación va del servidor a mucha gente y es texto. Los eventos enviados por el servidor bastan, y si se corta la conexión el navegador la vuelve a abrir solo.
+
+Los circuitos, por HTTP. Son archivos que no cambian, se guardan en la caché del navegador y los puede dar un servidor cercano. Mandarlos por el mismo WebSocket que el chat dejaría el chat parado mientras bajan 4 MB.
+
+Falta decidir quién manda. Con ocho personas, cada una tendría que mandar su posición a las otras siete, y ninguna puede ser juez de los choques. Muchos juegos usan un canal de datos contra un servidor, que recibe las ocho posiciones, decide y las reparte.
+
+</Solucion>
+
+</Ejercicio>

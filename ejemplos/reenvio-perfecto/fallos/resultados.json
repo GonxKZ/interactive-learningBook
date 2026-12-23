@@ -1,0 +1,138 @@
+{
+  "id": "reenvio-perfecto/fallos",
+  "huella": "c3e91b0db214c70e6a918ad89d3c0368c9bb91a8a20542d56bac25b58d655732",
+  "huellas": {
+    "manifiesto": "38c79ee5e5a572efa64394bd568597462e8c03997ba548ce228dc389dadfe589",
+    "archivos": [
+      {
+        "nombre": "fallos.cpp",
+        "huella": "bd671d935e2f5cfd8a2d6c0dd06e20f64f330904928bafb8c49849c2aaab7790"
+      },
+      {
+        "nombre": "constante.cpp",
+        "huella": "240f266a92eec1b7e8b95edba57908cd218ed8b3c3af0def56a3aadb97879fe0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:57:22.951Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "fallos",
+      "orden": "g++ -std=c++23 -Wall -Wextra fallos.cpp -o fallos && ./fallos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 notas\nnada\n14\n23\n3 notas\nnada\n14\n23\n",
+      "errores": ""
+    },
+    {
+      "id": "fallos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fallos.cpp -o fallos && ./fallos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 notas\nnada\n14\n23\n3 notas\nnada\n14\n23\n",
+      "errores": ""
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLLAVES fallos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos.cpp: In function ‘int main()’:\nfallos.cpp:34:10: error: no matching function for call to ‘pasar(void (&)(const std::vector<int>&), <brace-enclosed initializer list>)’\n   34 |     pasar(contar, {7, 9, 4});\n      |     ~~~~~^~~~~~~~~~~~~~~~~~~\nfallos.cpp:34:10: note: there is 1 candidate\nfallos.cpp:7:6: note: candidate 1: ‘template<class F, class T> void pasar(F, T&&)’\n    7 | void pasar(F f, T&& x) { f(std::forward<T>(x)); }\n      |      ^~~~~\nfallos.cpp:7:6: note: template argument deduction/substitution failed:\nfallos.cpp:34:10: note:   couldn’t deduce template parameter ‘T’\n   34 |     pasar(contar, {7, 9, 4});\n      |     ~~~~~^~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLLAVES fallos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos.cpp:34:5: error: no matching function for call to 'pasar'\n   34 |     pasar(contar, {7, 9, 4});\n      |     ^~~~~\nfallos.cpp:7:6: note: candidate template ignored: couldn't infer template argument 'T'\n    7 | void pasar(F f, T&& x) { f(std::forward<T>(x)); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "cero",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCERO fallos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos.cpp: In instantiation of ‘void pasar(F, T&&) [with F = void (*)(const int*); T = int]’:\nfallos.cpp:37:10:   required from here\n   37 |     pasar(mirar, 0);\n      |     ~~~~~^~~~~~~~~~\nfallos.cpp:7:27: error: invalid conversion from ‘int’ to ‘const int*’ [-fpermissive]\n    7 | void pasar(F f, T&& x) { f(std::forward<T>(x)); }\n      |                          ~^~~~~~~~~~~~~~~~~~~~\n      |                           |\n      |                           int\n"
+    },
+    {
+      "id": "cero-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCERO fallos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos.cpp:7:28: error: cannot initialize a parameter of type 'const int *' with an rvalue of type 'int'\n    7 | void pasar(F f, T&& x) { f(std::forward<T>(x)); }\n      |                            ^~~~~~~~~~~~~~~~~~\nfallos.cpp:37:5: note: in instantiation of function template specialization 'pasar<void (*)(const int *), int>' requested here\n   37 |     pasar(mirar, 0);\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "sobrecargada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSOBRECARGADA fallos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos.cpp: In function ‘int main()’:\nfallos.cpp:40:10: error: no matching function for call to ‘pasar(void (&)(int (*)(int)), <unresolved overloaded function type>)’\n   40 |     pasar(aplicar, doble);\n      |     ~~~~~^~~~~~~~~~~~~~~~\nfallos.cpp:40:10: note: there is 1 candidate\nfallos.cpp:7:6: note: candidate 1: ‘template<class F, class T> void pasar(F, T&&)’\n    7 | void pasar(F f, T&& x) { f(std::forward<T>(x)); }\n      |      ^~~~~\nfallos.cpp:7:6: note: template argument deduction/substitution failed:\nfallos.cpp:40:10: note:   couldn’t deduce template parameter ‘T’\n   40 |     pasar(aplicar, doble);\n      |     ~~~~~^~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "sobrecargada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSOBRECARGADA fallos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos.cpp:40:5: error: no matching function for call to 'pasar'\n   40 |     pasar(aplicar, doble);\n      |     ^~~~~\nfallos.cpp:7:6: note: candidate template ignored: couldn't infer template argument 'T'\n    7 | void pasar(F f, T&& x) { f(std::forward<T>(x)); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "bits",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBITS fallos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos.cpp: In function ‘int main()’:\nfallos.cpp:43:21: error: cannot bind bit-field ‘hoy.Fecha::dia’ to ‘unsigned int&’\n   43 |     pasar(leer, hoy.dia);\n      |                 ~~~~^~~\n"
+    },
+    {
+      "id": "bits-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBITS fallos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos.cpp:43:17: error: non-const reference cannot bind to bit-field 'dia'\n   43 |     pasar(leer, hoy.dia);\n      |                 ^~~~~~~\nfallos.cpp:18:14: note: bit-field is declared here\n   18 |     unsigned dia : 5;\n      |              ^\nfallos.cpp:7:21: note: passing argument to parameter 'x' here\n    7 | void pasar(F f, T&& x) { f(std::forward<T>(x)); }\n      |                     ^\n1 error generated.\n"
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -O0 constante.cpp -o constante",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: warning: relocation against `_ZN5Clase6plazasE' in read-only section `.text'\n/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: in function `main':\nconstante.cpp:(.text+0x74): undefined reference to `Clase::plazas'\n/usr/bin/x86_64-linux-gnu-ld.bfd: warning: creating DT_TEXTREL in a PIE\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "constante-clang",
+      "orden": "clang++ -std=c++23 -O0 constante.cpp -o constante",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: in function `main':\nconstante.cpp:(.text+0x51): undefined reference to `Clase::plazas'\nclang++: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    },
+    {
+      "id": "constante-o2",
+      "orden": "g++ -std=c++23 -O2 constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30\n30\n",
+      "errores": ""
+    },
+    {
+      "id": "constante-o2-clang",
+      "orden": "clang++ -std=c++23 -O2 constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30\n30\n",
+      "errores": ""
+    }
+  ]
+}

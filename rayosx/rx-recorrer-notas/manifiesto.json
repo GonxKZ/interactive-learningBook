@@ -1,0 +1,57 @@
+{
+  "id": "rx-recorrer-notas",
+  "titulo": "Sumar un vector, con punteros y con el `for` de C++",
+  "archivo": "recorrer.cpp",
+  "capas": [
+    {
+      "id": "x86-o1",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O1 -fcf-protection=none"
+    },
+    {
+      "id": "x86-o1-clang",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O1"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o1",
+      "de": "total += *desde++;",
+      "contiene": "addl",
+      "texto": "Suma la nota al total. La dirección ya ha avanzado, y por eso resta 4."
+    },
+    {
+      "capa": "x86-o1",
+      "de": "int nota : notas",
+      "contiene": "(%rdi), %rax",
+      "texto": "Saca del vector dónde empiezan los datos. Es el puntero `desde` de la otra función."
+    },
+    {
+      "capa": "x86-o1",
+      "de": "int nota : notas",
+      "contiene": "8(%rdi), %rcx",
+      "texto": "Y dónde acaban. Es el `hasta`."
+    },
+    {
+      "capa": "x86-o1",
+      "de": "total += nota;",
+      "contiene": "addl",
+      "texto": "La misma suma que con punteros."
+    },
+    {
+      "capa": "x86-o1-clang",
+      "de": "total += *desde++;",
+      "contiene": "addl",
+      "texto": "Suma la nota al total."
+    },
+    {
+      "capa": "x86-o1-clang",
+      "de": "total += nota;",
+      "contiene": "addl",
+      "texto": "La misma instrucción, con la dirección en otro registro."
+    }
+  ]
+}

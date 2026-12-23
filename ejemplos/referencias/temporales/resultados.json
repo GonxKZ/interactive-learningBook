@@ -1,0 +1,78 @@
+{
+  "id": "referencias/temporales",
+  "huella": "aaa7e051d7fab1c0634764ae36a1c7a34b63ecb680b2636ad2b50be69c19efd8",
+  "huellas": {
+    "manifiesto": "cbf04eb37bbda71f5bf228f5874a43c28e141793741fa885ab0e2e5c9ac8eb90",
+    "archivos": [
+      {
+        "nombre": "sin-const.cpp",
+        "huella": "4bb8b178ba7b65b42abc0c321be3852229b4c49e3232843753e9a76355aa303a"
+      },
+      {
+        "nombre": "convertida.cpp",
+        "huella": "f9cde1e4d54a22f11b6e0410bfac2948411ba8a55f153e73f6e5fe743c188226"
+      },
+      {
+        "nombre": "vive.cpp",
+        "huella": "1c17ac561d5bcb633a69124d3290709007c67cbcfeefe5ab5c3829bf15332a85"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:52:06.744Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-const",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-const.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-const.cpp:4:17: error: cannot bind non-const lvalue reference of type ‘int&’ to an rvalue of type ‘int’\n    4 | int& mal = doble(4);\n      |            ~~~~~^~~\n"
+    },
+    {
+      "id": "sin-const-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-const.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-const.cpp:4:6: error: non-const lvalue reference to type 'int' cannot bind to a temporary of type 'int'\n    4 | int& mal = doble(4);\n      |      ^     ~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "convertida",
+      "orden": "g++ -std=c++23 -Wall -Wextra convertida.cpp -o convertida && ./convertida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "convertida-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra convertida.cpp -o convertida && ./convertida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "vive",
+      "orden": "g++ -std=c++23 -Wall -Wextra vive.cpp -o vive && ./vive",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se enciende uno\nse apaga uno\n-- la línea siguiente --\nse enciende dos\n-- otra más, y dos sigue --\nse apaga dos\n",
+      "errores": ""
+    },
+    {
+      "id": "vive-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vive.cpp -o vive && ./vive",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se enciende uno\nse apaga uno\n-- la línea siguiente --\nse enciende dos\n-- otra más, y dos sigue --\nse apaga dos\n",
+      "errores": ""
+    }
+  ]
+}

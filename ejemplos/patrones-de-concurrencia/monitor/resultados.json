@@ -1,0 +1,45 @@
+{
+  "id": "patrones-de-concurrencia/monitor",
+  "huella": "d14ce3868fdd271d4788450abb671a2c3261bd99f96c264e94ae088092232ad3",
+  "huellas": {
+    "manifiesto": "8ec4d324b16b1bc6a848e1a6577be71b36b2f5123af2bc2f1b4a8ae74f50a743",
+    "archivos": [
+      {
+        "nombre": "sueltos.hpp",
+        "huella": "49250529af69ed3ee1a6b54363533fd09546d87173f75059550533ce62730adc"
+      },
+      {
+        "nombre": "monitor.hpp",
+        "huella": "034784db4fb6e0a8580fa0193bb9535febfb0ca8c0d948f8fc12204f0f941bdb"
+      },
+      {
+        "nombre": "mirar.cpp",
+        "huella": "d033a4e41c26aae3dd4a87524f24a8a3dd535d0ad29eb44d269db8cbf4279669"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:42:45.120Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mirar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 mirar.cpp -o mirar && ./mirar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un cerrojo por dato: ha visto un reloj imposible\nun monitor:          todo cuadra\n",
+      "errores": ""
+    },
+    {
+      "id": "carreras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 -g -fsanitize=thread mirar.cpp -o carreras && ./carreras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un cerrojo por dato: ha visto un reloj imposible\nun monitor:          todo cuadra\n",
+      "errores": ""
+    }
+  ]
+}

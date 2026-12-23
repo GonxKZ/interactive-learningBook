@@ -1,0 +1,65 @@
+{
+  "id": "de-cpp20-a-cpp23/particion-de-dentro",
+  "huella": "bc5477bc4bc862c70fcfa2c35c4151795478a37a080ab596d204f6e0e2ce5588",
+  "huellas": {
+    "manifiesto": "02dbdee12c726a3b204f6d4453cdb24e82c8b9458c032eafddc04ede70449f1d",
+    "archivos": [
+      {
+        "nombre": "notas.cppm",
+        "huella": "e183aeaf5adcab4c96dfd1904cafa5a02d8cae0a815437f7fb9ab5d49457eb5d"
+      },
+      {
+        "nombre": "notas-cuentas.cppm",
+        "huella": "a4ac0238b2e3ac79ce89f6dceec88cd3c92a0034021b1656ed7f80611b40770e"
+      },
+      {
+        "nombre": "media.cpp",
+        "huella": "5d386ce417ff2eed3016dc694fa928ffec0081c27c7e6e2ceb0df0384cf8a79d"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "92ba38f48d63f36989ba139d091556f9dd711444edc23db48ca0bc1cc9377226"
+      },
+      {
+        "nombre": "fuera.cpp",
+        "huella": "a24f83510b63be2766a84dbe564d7204d18606723d15b85e2ade82be824282df"
+      },
+      {
+        "nombre": "fuera-entera.cpp",
+        "huella": "f1469e642328793e577216e2abe4270c22506a76b285661667f17ebe761e5599"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:16:41.418Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas-cuentas.cppm && g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas.cppm && g++ -std=c++23 -Wall -Wextra -fmodules media.cpp principal.cpp notas.o notas-cuentas.o -o principal && ./principal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8.25 de media y 9.0 la mejor\n",
+      "errores": ""
+    },
+    {
+      "id": "fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas.cppm && g++ -std=c++23 -fno-diagnostics-show-caret -fmodules -c fuera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuera.cpp: In function ‘double total(const Notas@notas&)’:\nfuera.cpp:4:42: error: ‘suma’ was not declared in this scope\n"
+    },
+    {
+      "id": "fuera-entera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas-cuentas.cppm && g++ -std=c++23 -fno-diagnostics-show-caret -fmodules -c fuera-entera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuera-entera.cpp:2:13: error: expected ‘;’ before ‘:’ token\n"
+    }
+  ]
+}

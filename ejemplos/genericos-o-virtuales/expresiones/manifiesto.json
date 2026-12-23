@@ -1,0 +1,67 @@
+{
+  "id": "genericos-o-virtuales/expresiones",
+  "titulo": "Sumar tres vectores",
+  "determinista": false,
+  "archivos": [
+    "temporales.cpp",
+    "expresion.cpp",
+    "nombre.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "temporales",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra temporales.cpp -o temporales && ./temporales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[111, 222, 333] con 2 pasadas y 2 peticiones"
+        }
+      }
+    },
+    {
+      "id": "temporales-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra temporales.cpp -o temporales && ./temporales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[111, 222, 333] con 2 pasadas y 2 peticiones"
+        }
+      }
+    },
+    {
+      "id": "expresion",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra expresion.cpp -o expresion && ./expresion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[111, 222, 333] con 1 pasadas y 0 peticiones\nSuma<Suma<Vector, Vector>, Vector>"
+        }
+      }
+    },
+    {
+      "id": "expresion-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra expresion.cpp -o expresion && ./expresion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[111, 222, 333] con 1 pasadas y 0 peticiones\nSuma<Suma<Vector, Vector>, Vector>"
+        }
+      }
+    },
+    {
+      "id": "colgar",
+      "titulo": "Guardar la expresión, con AddressSanitizer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address -DCOLGAR expresion.cpp -o expresion && ./expresion 2>&1 | grep -E \"ERROR|READ of\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "READ of size 8"
+        }
+      }
+    }
+  ]
+}

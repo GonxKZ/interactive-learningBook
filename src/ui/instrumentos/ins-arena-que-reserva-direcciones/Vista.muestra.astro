@@ -1,0 +1,12 @@
+---
+/** Las cuatro escenas de la arena, cada una como sale en el capítulo. */
+import { mesaDeLaArena } from '#dominio/instrumentos/ins-arena-que-reserva-direcciones/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-arena">
+  <h2 id="muestra-arena">Una arena que reserva direcciones</h2>
+  {mesaDeLaArena.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaArena.ficha.id} escena={id} />
+  ))}
+</section>

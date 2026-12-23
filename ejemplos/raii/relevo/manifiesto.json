@@ -1,0 +1,23 @@
+{
+  "id": "raii/relevo",
+  "titulo": "Guardar sin perder lo que había",
+  "archivos": [
+    "guarda.hpp",
+    "descriptor.hpp",
+    "relevo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una partida buena y otra vacía",
+      "orden": "g++ -std=c++23 -Wall -Wextra relevo.cpp -o relevo && ./relevo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "capturada: no hay nada que guardar"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,10 @@
+{
+  "id": "patrones-clasicos-de-estructura/escena",
+  "titulo": "Una escena hecha de grupos y dibujos",
+  "archivos": ["contar.hpp", "arbol.hpp", "plana.hpp", "siete.cpp", "millon.cpp", "millon.sh"],
+  "pasos": [
+    { "id": "siete", "titulo": "Siete piezas, en objetos y en un array", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror siete.cpp -o siete && ./siete", "espera": { "clase": "exito", "salida": { "contiene": "colocan igual: sí" } }, "limites": { "segundos": 600 } },
+    { "id": "millon", "titulo": "Colocar un millón de piezas", "orden": "bash millon.sh", "espera": { "clase": "exito", "salida": { "contiene": "colocan igual" } }, "limites": { "segundos": 900 } }
+  ],
+  "determinista": true
+}

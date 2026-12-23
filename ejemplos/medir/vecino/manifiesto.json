@@ -1,0 +1,26 @@
+{
+  "id": "medir/vecino",
+  "titulo": "Cien mil medidas iguales",
+  "archivos": [
+    "vecino.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuántas veces sale cada tiempo",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra vecino.cpp -o vecino && cut -d\" \" -f1-3 /proc/loadavg && ./vecino",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con un hilo al lado"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

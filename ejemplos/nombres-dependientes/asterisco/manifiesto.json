@@ -1,0 +1,110 @@
+{
+  "id": "nombres-dependientes/asterisco",
+  "titulo": "Un asterisco dentro de una plantilla",
+  "determinista": true,
+  "archivos": [
+    "puntero.cpp",
+    "producto.cpp",
+    "miente.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "puntero",
+      "titulo": "Dentro y fuera, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c puntero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘p’ was not declared in this scope"
+      }
+    },
+    {
+      "id": "puntero-clang",
+      "titulo": "Dentro y fuera, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c puntero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'p'"
+      }
+    },
+    {
+      "id": "producto",
+      "titulo": "Con un número, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra producto.cpp -o producto && ./producto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42"
+        }
+      }
+    },
+    {
+      "id": "producto-clang",
+      "titulo": "Con un número, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra producto.cpp -o producto && ./producto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Con un tipo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLISTA producto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is parsed as a non-type, but instantiation yields a type"
+      }
+    },
+    {
+      "id": "lista-clang",
+      "titulo": "Con un tipo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLISTA producto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "missing 'typename' prior to dependent type name"
+      }
+    },
+    {
+      "id": "miente",
+      "titulo": "Con `typename` y un tipo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra miente.cpp -o miente && ./miente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "miente-clang",
+      "titulo": "Con `typename` y un tipo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra miente.cpp -o miente && ./miente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "caja",
+      "titulo": "Con `typename` y un número, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCAJA miente.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "which is not a type"
+      }
+    },
+    {
+      "id": "caja-clang",
+      "titulo": "Con `typename` y un número, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCAJA miente.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "typename specifier refers to non-type member 'algo'"
+      }
+    }
+  ]
+}

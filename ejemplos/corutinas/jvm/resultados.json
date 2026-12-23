@@ -1,0 +1,50 @@
+{
+  "id": "corutinas/jvm",
+  "huella": "88d42b7b09ba4352ee7e33b1044dea669fc4b039ae2df7993d079de59ccdf951",
+  "huellas": {
+    "manifiesto": "4d8dae6ecc9f8c492b4bee2aa219734b7c91d425ceeb3e3860ea44b601c7b947",
+    "archivos": [
+      {
+        "nombre": "Parada.java",
+        "huella": "a8c5d87d91b9e7306377d2a0f76c4785d4922946fc4d32e4f28330bf92d0937b"
+      },
+      {
+        "nombre": "Bytes.java",
+        "huella": "39e51329b663691f698c26676760f4d5e348f6c6c2f847397e9f68b8bcbd0f64"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:14:02.006Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "parada",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Parada.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Parada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuera: empieza\n  dentro, en el fondo: me paro\nfuera: está parada, y puedo hacer otra cosa\n  dentro, en el fondo: sigo\n  dentro, vuelvo al nivel 1\n  dentro, vuelvo al nivel 2\n  dentro, vuelvo al nivel 3\nfuera: ha acabado, true\n",
+      "errores": ""
+    },
+    {
+      "id": "bytes",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Bytes.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED -Xint Bytes 5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "parada a 0 llamadas de profundidad: 816 bytes\nparada a 10 llamadas de profundidad: 1888 bytes\nparada a 100 llamadas de profundidad: 11544 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "compilada",
+      "orden": "javac --add-exports java.base/jdk.internal.vm=ALL-UNNAMED Bytes.java && java --add-exports java.base/jdk.internal.vm=ALL-UNNAMED -Xbatch Bytes 200000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "parada a 0 llamadas de profundidad: 248 bytes\nparada a 10 llamadas de profundidad: 416 bytes\nparada a 100 llamadas de profundidad: 1896 bytes\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "ocurre-antes/java",
+  "huella": "7f9704fbf7f7c3bd6f542293b7a92cd2299250c8b711af86bc85b260a7cfd3e7",
+  "huellas": {
+    "manifiesto": "f6d6ff5f774182778c32b39d0ae565c11e885ac8a994c856c252f6a1c387fa41",
+    "archivos": [
+      {
+        "nombre": "Espera.java",
+        "huella": "fa87c40c5c9d533381d658003a9bc84567aaa65ffe419482fd440055c6e30ddb"
+      },
+      {
+        "nombre": "Banderas.java",
+        "huella": "71a2e0e5472211ea339ed9b95c3531e32db302838acc39669b714013c00424e2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:07:06.154Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 30.68
+  },
+  "pasos": [
+    {
+      "id": "espera",
+      "orden": "java Espera.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "corriente  sigue\nvolatile   ha parado\n",
+      "errores": ""
+    },
+    {
+      "id": "banderas",
+      "orden": "java Banderas.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de un millón de rondas, ninguno ve al otro en\ncorriente  55052\nvolatile   0\n",
+      "errores": ""
+    }
+  ]
+}

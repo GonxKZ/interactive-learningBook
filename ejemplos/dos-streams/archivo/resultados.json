@@ -1,0 +1,58 @@
+{
+  "id": "dos-streams/archivo",
+  "huella": "b299b65f198dfc13f1aa294bf9d62d746059f1fc0bf16bfa51062b47b0db7702",
+  "huellas": {
+    "manifiesto": "801497870026331ddd4949cb9d5b6b1d9bdff5d40634399bf8a24fdf5ca0526c",
+    "archivos": [
+      {
+        "nombre": "Lineas.java",
+        "huella": "8a90edcd3307db67b568c1c8454fc9abc28b1ce3b0d9c1dd12b0fd8d07a026c5"
+      },
+      {
+        "nombre": "Quien.java",
+        "huella": "28a13f43c5f44b70ee5569d2f2c748f49d5015e839630c6e460be2b8a13d7023"
+      },
+      {
+        "nombre": "Rota.java",
+        "huella": "7f1611799c321659ab33e1969e3dc99ff792c28fc6006b4014353366eda6d3d0"
+      },
+      {
+        "nombre": "notas.txt",
+        "huella": "cff0b2efb2636fc8089ac1e2f10a293709b49cefb1c9f40bc4e54f07199b6249"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:39:54.848Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lineas",
+      "orden": "javac Lineas.java && java Lineas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 descriptores al empezar\n3 líneas\n6 descriptores después de contar\n5 descriptores después de cerrar\n[mi]\n5 descriptores al salir del try\n",
+      "errores": ""
+    },
+    {
+      "id": "quien",
+      "orden": "javac Quien.java && java Quien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 descriptores al empezar\n3 líneas\n6 descriptores con la tubería cerrada\n5 descriptores con el lector cerrado\n",
+      "errores": ""
+    },
+    {
+      "id": "rota",
+      "orden": "printf 'a\\361o\\n' > vieja.txt && javac Rota.java && java Rota 2>&1 | grep -v '^[[:space:]]*at '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[a�o]\nException in thread \"main\" java.io.UncheckedIOException: java.nio.charset.MalformedInputException: Input length = 1\nCaused by: java.nio.charset.MalformedInputException: Input length = 1\n\t... 9 more\n",
+      "errores": ""
+    }
+  ]
+}

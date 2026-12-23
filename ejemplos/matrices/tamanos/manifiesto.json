@@ -1,0 +1,43 @@
+{
+  "id": "matrices/tamanos",
+  "titulo": "Qué kernel elige cuBLAS para cada forma",
+  "archivos": [
+    "por-warps.cu",
+    "medir.cu",
+    "cual.cu",
+    "nombres.py"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "De 128 a 4096, contra la séptima versión",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -lcublas -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +4096 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "cuales",
+      "titulo": "Los nombres que apunta Nsight Systems",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cual.cu -lcublas -o cual && nsys profile -t cuda -o registro ./cual > /dev/null 2>&1 && nsys export -t sqlite -q true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 nombres.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "splitKreduce_kernel"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 6000
+      }
+    }
+  ],
+  "determinista": false
+}

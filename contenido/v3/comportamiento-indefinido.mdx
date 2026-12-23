@@ -1,0 +1,529 @@
+En este programa hay una función que felicita a quien gana. Léelo buscando quién la llama.
+
+<Codigo ejemplo="comportamiento-indefinido/premio" archivo="premio.c" />
+
+`al_ganar` es un <T id="puntero">puntero</T> a función, y empieza siendo nulo. `prepara` le pondría la dirección de `felicita`, y a `prepara` no la llama nadie. `main` va derecho a llamar a la función a la que lleve el puntero.
+
+<Predice id="quien-felicita" pregunta="Lo compilamos con Clang 21 y `-O2`. ¿Qué pasa al ejecutarlo?">
+  <Opcion>El programa muere, porque llama a un puntero nulo</Opcion>
+  <Opcion>No escribe nada y termina</Opcion>
+  <Opcion correcta>Escribe «¡Has ganado!»</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="comportamiento-indefinido/premio" paso="optimizado" />
+
+`main` llama directamente a `puts`, y `prepara` se ha quedado en un `ret`.
+
+<Salida ejemplo="comportamiento-indefinido/premio" paso="ensamblador" />
+
+Clang ha buscado qué se guarda en `al_ganar`. Como es `static`, le basta con mirar este archivo, y solo hay dos cosas, el nulo del principio y `felicita`. Llamar a un puntero nulo no tiene ningún significado en C, así que si se llega a la llamada, tiene que ser `felicita`.
+
+Sin optimizar, el mismo Clang llama al puntero nulo y el programa muere.
+
+<Salida ejemplo="comportamiento-indefinido/premio" paso="sin-optimizar" />
+
+Con GCC y `-O2` también. Chris Lattner, uno de los autores de LLVM, contó en 2011 un caso como este. A alguien se le había olvidado llamar a la función que preparaba el puntero, y no se enteró hasta que otra persona compiló el programa sin optimizar <F id="06-2011-lattner-what-every-c-programmer-should-know-ub-2" en="«Debugging Optimized Code May Not Make Any Sense»" />.
+
+  </Respuesta>
+</Predice>
+
+Lo hemos compilado también con Clang sin optimizar y con GCC. No todos los programas que salen hacen lo mismo, y ninguno está mal compilado.
+
+## Un ensamblador que vale para todas las máquinas
+
+<Desarrolla tema="el-mito-del-ensamblador-portable" />
+
+Se suele decir que C es un ensamblador portable. Quien lo dice espera que cada línea se convierta en unas instrucciones que más o menos se conocen de antemano, y que `x + 1` haga lo que haga la instrucción de sumar.
+
+La frase viene de un sitio serio. El comité que escribió la norma publicó también una justificación, el *Rationale*. Allí cuenta que quiso dar la oportunidad de escribir programas que valieran para cualquier máquina, y que a la vez no quiso obligar a nadie, para no impedir que C se usara como un «ensamblador de alto nivel». Añade que poder escribir código para una máquina concreta es una de las virtudes de C <F id="04-especificacion-2003-wg14-c99-rationale" en="§0, pág. 2" />. Habla de lo que se le permite a quien programa. De cómo se traduce cada línea no dice nada.
+
+<Mito n={1} />
+
+La norma define un programa por lo que haría en una máquina que no existe, y el compilador puede llegar a lo mismo por otro camino. Es la regla «como si» de <C id="optimizacion" />. Aquí nos toca ver qué pasa cuando esa máquina no sabe qué hacer.
+
+## Lo que la norma deja sin fijar
+
+<Desarrolla tema="tres-categorias" />
+
+La norma de C deja muchas cosas sin fijar, y no todas de la misma manera. Hay tres, que se confunden mucho porque los nombres se parecen, y solo una es peligrosa.
+
+Si algo está <Define id="comportamiento-definido-por-la-implementacion">definido por la implementación</Define>, cada compilador elige y tiene que escribir en su manual qué ha elegido <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.1" />. Un `char`, por ejemplo, puede llevar signo o no llevarlo. El mismo Clang contesta una cosa cuando compila para un PC con Linux y otra cuando compila para un ARM de 64 bits, también con Linux.
+
+<Codigo ejemplo="comportamiento-indefinido/signo" archivo="signo.c" />
+
+<Salida ejemplo="comportamiento-indefinido/signo" paso="dos-maquinas" />
+
+Si es <Define id="comportamiento-no-especificado">no especificado</Define>, la norma da dos o más posibilidades y no pide que se diga cuál se usa <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.4" />. Es lo que pasa con el orden en que se calculan los argumentos de una llamada, o con dos cadenas iguales, que pueden ser el mismo array o dos distintos. La elección puede cambiar de una línea a otra. Un programa que tenga algo de esto, si está bien en lo demás, es un programa correcto, y la norma lo dice con esas palabras <F id="04-especificacion-2024-wg14-c23-n3220" en="§4, párr. 3" />.
+
+Queda el <Define id="comportamiento-indefinido">comportamiento indefinido</Define>. La definición cabe en una frase, y cada trozo quita una idea equivocada.
+
+<Diseccion id="dis-definicion-de-indefinido" />
+
+Las tres listas están en el anexo J de la norma. En C23, la de lo no especificado tiene 63 puntos y la de lo indefinido, 221 <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.1 y J.2" />. Tampoco son todos. Lo que la norma se olvide de definir también es indefinido, aunque no lo diga en ningún sitio <F id="04-especificacion-2024-wg14-c23-n3220" en="§4, párr. 2" />.
+
+## A quién le conviene que falten reglas
+
+<Desarrolla tema="por-que-existe" />
+
+El *Rationale* da los motivos del comité. El comportamiento indefinido le permite a un compilador no detectar algunos errores que son difíciles de ver, y deja un hueco para las extensiones, porque un compilador puede definir por su cuenta lo que la norma no define <F id="04-especificacion-2003-wg14-c99-rationale" en="§3, pág. 11" />. Detrás hay dos de los principios con los que se hizo el lenguaje. Uno es fiarse de quien programa, y el otro, que las operaciones sean rápidas aunque no salgan iguales en todas partes <F id="04-especificacion-2003-wg14-c99-rationale" en="§0, pág. 3" />.
+
+Con un ejemplo se ve lo que costaría lo contrario. Si a un 1 de 32 bits se le pide que se desplace 32 lugares, un ARM da 0 y un x86 da 1. Si la norma eligiera el 0, en un x86 habría que añadir una pregunta delante de cada desplazamiento en el que no se supiera la cantidad, también en los programas que nunca se pasan <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§2.1" />. Con los arrays sería peor, porque habría que comprobar cada índice.
+
+Hay casos que no se explican así. Dejar una comilla sin cerrar también está en la lista <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 26" />, y cualquier compilador la ve. John Regehr, que lleva años estudiando estos errores, lo llama pereza <F id="04-guia_curso-2010-regehr-ub" en="«Why Is Undefined Behavior Bad?»" />.
+
+## No se estropea solo la suma
+
+<Desarrolla tema="todo-el-programa-sin-significado" />
+
+Es fácil pensar que, si `INT_MAX + 1` no está definido, lo peor que puede pasar es que la suma dé un número raro. En C es bastante más. Si un paso de la ejecución no está definido, la ejecución entera se queda sin significado, y ya no se puede decir qué tiene que hacer el programa, ni con esa variable ni con ninguna otra <F id="04-guia_curso-2010-regehr-ub" en="«A Model for Undefined Behavior»" />. En <C id="semantica-formal" />, un programa que no tenía ninguna regla con la que seguir se quedaba atascado. Aquí falta la regla, y el programa sigue. (Qué pasa con lo que ya había hecho antes de ese paso es otra cuestión, y tiene un apartado más abajo.)
+
+Regehr propone mirar cada función y preguntarse con qué datos está definida. Salen tres tipos.
+
+<Comparativa titulo="Los tres tipos de funciones de Regehr">
+
+| Tipo | Está definida | Ejemplo |
+|---|---|---|
+| 1 | Con cualquier dato | `unsigned suma(unsigned a, unsigned b) { return a + b; }`, porque sin signo la suma da la vuelta |
+| 2 | Con unos sí y con otros no | `int entre(int a, int b) { return a / b; }`, que no vale si `b` es 0, ni si se divide el menor de los `int` entre −1 |
+| 3 | Con ninguno | El `main` de «¡Has ganado!», que siempre llama a un puntero nulo |
+
+</Comparativa>
+
+Las del tipo 2 son las normales, y no hay nada malo en escribirlas si se dice qué datos admiten. Para compilarlas hay que separar los casos. En los definidos, el código tiene que hacer lo que dice la norma. En los demás no hay ninguna obligación, y lo más sencillo es no pensar en ellos <F id="04-guia_curso-2010-regehr-ub" en="«Type 2 Functions»" />.
+
+Eso es lo que se quiere decir con que el compilador «supone que no ocurre». Nadie ha comprobado nada. Es que con ese dato vale cualquier código, y el que ya se ha escrito para los otros también.
+
+## Uno más que el mayor
+
+<Desarrolla tema="desbordamiento-con-signo" />
+
+Si el resultado de una cuenta con signo no cabe en su tipo, el comportamiento es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 5" />. En <C id="enteros" /> ya desaparecía por eso alguna comprobación. Con la separación de Regehr se puede seguir el razonamiento.
+
+<Codigo ejemplo="comportamiento-indefinido/desborda" archivo="desborda.c" />
+
+Para `crece` hay dos casos. Si `x` no es el mayor de los `int`, la suma cabe y la respuesta es 1. Si lo es, no hay obligaciones. Con un `return 1` se cumple todo.
+
+En `doble_y_mitad`, si el doble cabe, su mitad es `x`. Si no cabe, vale lo que sea, y `x` sirve igual que otro número. No hace falta multiplicar ni dividir.
+
+<Lamina id="lam-el-contrato-de-c" />
+
+Hemos llamado a las dos con números que se pasan, `INT_MAX` y mil quinientos millones, desde un archivo que siempre se compila aparte.
+
+<Predice id="gcc-sin-optimizar" pregunta="Con Clang y `-O0` salen un 0 y un −647483648, que es lo que da el procesador si la suma da la vuelta. ¿Y con GCC y `-O0`?">
+  <Opcion>Lo mismo, porque sin optimizar se hace lo que está escrito</Opcion>
+  <Opcion correcta>Un 1 y 1500000000, como al optimizar</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="comportamiento-indefinido/desborda" paso="niveles" />
+
+GCC simplifica las expresiones mientras lee el programa, antes de decidir si optimiza. De `doble_y_mitad` sin optimizar queda esto.
+
+<Salida ejemplo="comportamiento-indefinido/desborda" paso="gcc-o0" />
+
+  </Respuesta>
+</Predice>
+
+Compilar con `-O0` ayuda a encontrar estos errores, y no los enseña todos. Tampoco es una manera de saber qué significa el programa, porque un nivel de optimización no cambia lo que dice la norma.
+
+¿Y para qué quiere nadie que `x + 1 > x` sea 1? Escrito así, para nada. Pero expresiones como esas aparecen solas cuando se copia una función dentro de otra o se desarrolla una <T id="macro" adelanto="un nombre que se cambia por un trozo de programa antes de compilar">macro</T>, y casi siempre lo que se quita es una pregunta que sobraba de verdad <F id="04-guia_curso-2011-lattner-ub" en="«Signed integer overflow»" />.
+
+Con `-fwrapv`, GCC y Clang prometen que las sumas, las restas y los productos con signo dan la vuelta <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.18, «-fwrapv»" />. Entonces el caso que faltaba tiene respuesta, y las dos funciones vuelven a hacer la cuenta.
+
+## El bucle que tiene que acabar
+
+<Desarrolla tema="bucles-que-se-suponen-finitos" />
+
+`vueltas(INT_MAX)`, la función del reto del principio, no terminaba sin optimizar, y con `-O2` daba 2 147 483 648. Ese número es el que saldría si el contador pudiera pasar de `INT_MAX` sin dar la vuelta.
+
+<Codigo ejemplo="comportamiento-indefinido/vueltas" archivo="vueltas.c" />
+
+Para calcularlo sin dar vueltas hay que saber cuántas serán, y con un `<=` hay un problema. Si `n` es el mayor de los `int`, `i <= n` no puede ser falso nunca. Como llegar a ese punto obliga a sumar 1 al mayor, y eso no está definido, el compilador se olvida del caso y le queda una regla sin excepciones, $n + 1$ vueltas. Lattner cuenta que lo que más se gana dejando sin definir el desbordamiento está en bucles como este, y mucho menos en quitar comparaciones sueltas <F id="04-guia_curso-2011-lattner-ub" en="«Signed integer overflow»" />.
+
+Con `-fwrapv` la suma ya está definida, y da la vuelta. El bucle es infinito también en la máquina abstracta.
+
+<Predice id="infinito-con-wrapv" pregunta="Lo compilamos con `-O2 -fwrapv` en los dos compiladores. ¿Qué hacen?">
+  <Opcion>Ninguno de los dos programas termina</Opcion>
+  <Opcion>Los dos vuelven a dar 2147483648</Opcion>
+  <Opcion correcta>Uno no termina, y el otro da otro número</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="comportamiento-indefinido/vueltas" paso="fwrapv" />
+
+El 1 de Clang sale de otro permiso de la norma, que no tiene que ver con las sumas.
+
+  </Respuesta>
+</Predice>
+
+C23 deja suponer que un bucle termina si se cumplen dos cosas. La condición no puede ser una constante, y dentro no puede haber entrada ni salida, accesos `volatile` ni operaciones para entenderse con otros hilos <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.8.6.1, párr. 4" />. Un bucle que solo cuenta es de esos. Clang se toma el permiso y calcula el total como si acabara siempre.
+
+<Salida ejemplo="comportamiento-indefinido/vueltas" paso="clang-fwrapv" />
+
+`lea` calcula $n + 1$, que con `INT_MAX` da la vuelta y se queda en el menor de los `int`. Las tres líneas siguientes eligen el mayor entre eso y 1, y sale el 1. Clang tiene una opción para renunciar a este permiso, y con ella tampoco termina.
+
+<Salida ejemplo="comportamiento-indefinido/vueltas" paso="sin-suponerlo" />
+
+En GCC, suponer que los bucles acaban es también una opción, `-ffinite-loops`, y con `-O2` solo viene puesta para C++ <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, «-ffinite-loops»" />.
+
+Por eso no se puede contar con un bucle vacío para que un programa se quede parado. En C se libra el que lleva una constante en la condición, como `while (true)`.
+
+## La pregunta que llega tarde
+
+<Desarrolla tema="comprobaciones-que-desaparecen" />
+
+Las comprobaciones son lo que más sorprende perder. Esta función quiere saber si un texto de `largo` bytes cabe en el sitio que hay libre. Primero mira si se pasa del final. Después, si la suma ha sido tan grande que ha dado la vuelta a la memoria.
+
+<RayosX id="rx-una-comprobacion-que-desaparece" />
+
+Un puntero solo puede moverse dentro de su array o quedarse una posición más allá, y si la suma se sale, ya no está definida <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.7, párr. 9" />. Para que `libre + largo` fuera menor que `libre` tendría que haberse salido. La segunda pregunta solo puede contestar que sí en un caso que no cuenta.
+
+Ni con GCC ni con Clang queda una instrucción de la segunda línea, y la función no puede devolver un 2. Xi Wang y otros tres investigadores del MIT encontraron comprobaciones así en el navegador Chromium, en Linux y en el intérprete de Python. Lo llamaron <Define id="codigo-inestable">código inestable</Define>, porque está o no está según cómo se compile <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§1" />. Escribieron un programa que lo busca, y con él sacaron 160 errores que después se confirmaron y se corrigieron.
+
+La comprobación tiene que hacerse sin calcular nada que se pueda salir. Lo harás en un ejercicio.
+
+Con los punteros nulos pasa lo mismo, y en <C id="punteros-y-arrays" /> ya desapareció una pregunta. Aquí está otra vez, con una lámpara.
+
+<Codigo ejemplo="comportamiento-indefinido/lampara" archivo="lampara.c" />
+
+La primera línea de `apaga` lee a través de `l`. Si `l` fuera nulo, eso ya sería indefinido, así que en la segunda línea se puede dar por hecho que no lo es. GCC lo hace.
+
+<Salida ejemplo="comportamiento-indefinido/lampara" paso="gcc" />
+
+Escribe el `false`, devuelve 0 y no pregunta nada. Un error como este, en el controlador de red de Linux que se llama TUN, hizo posible en 2009 que un usuario corriente consiguiera permisos que no tenía <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§1, fig. 2" />.
+
+## Dos cambios que por separado están bien
+
+<Desarrolla tema="optimizaciones-que-se-suman" />
+
+Clang, con el mismo archivo, deja la pregunta en su sitio.
+
+<Salida ejemplo="comportamiento-indefinido/lampara" paso="clang" />
+
+No es que Clang tenga más cuidado. La explicación está en el orden de los pases, y la dio Lattner con una función parecida <F id="06-2011-lattner-what-every-c-programmer-should-know-ub-2" en="«Interacting Compiler Optimizations Lead to Surprising Results»" />. Intervienen dos cambios. Uno quita las cuentas que no usa nadie, y `vatios` no se usa. El otro quita las preguntas cuya respuesta ya se sabe. Los dos son razonables, y ninguno mira lo que hará el siguiente.
+
+Los hemos pasado con `opt`, primero en un orden.
+
+<Salida ejemplo="comportamiento-indefinido/lampara" paso="un-orden" />
+
+Al quitar la lectura ha desaparecido la única prueba de que `l` no era nulo, y la pregunta se queda. En el otro orden, la pregunta se contesta mientras la lectura todavía está. Después se va también la lectura.
+
+<Salida ejemplo="comportamiento-indefinido/lampara" paso="otro-orden" />
+
+Clang va por el primer orden. En `apaga`, uno de los primeros pases se lleva la lectura, y cuando se mira la pregunta ya no queda nada de lo que deducir la respuesta. En el segundo no hay ni lectura ni pregunta. Sin optimizar, un puntero nulo habría matado al programa en la primera línea. Ahora llega hasta la escritura. En un programa corriente también muere ahí. En el núcleo de Linux, si alguien ha conseguido que haya algo en la dirección 0, se escribe encima.
+
+Con esto se entiende que un programa que llevaba años funcionando deje de hacerlo al cambiar de versión. Basta con que un pase que ya estaba vea algo que antes no veía, porque otro ha empezado a trabajar un poco antes o un poco mejor.
+
+En <C id="enteros" /> quedó pendiente una discusión de 2007, la de quien había escrito una comprobación como `x + 100 < x` para ver si se pasaba y se encontró con que GCC le quitaba la pregunta. Su comprobación había servido hasta entonces, y había dejado de servir sin que nadie le avisara. La gente de GCC también tenía su parte de razón, porque la norma no promete esa respuesta y un pase no puede distinguir una pregunta importante de otra que sobra. Wang y sus compañeros cuentan aquella pelea, y sacan una conclusión para quien diseñe un lenguaje, que es que conviene dejar sin definir lo menos posible <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§1 y §2.2" />.
+
+## Lo que pasó antes del error
+
+<Desarrolla tema="el-tiempo-y-lo-observable" />
+
+Un aparato enciende una luz y después reparte. La luz es `volatile`, y encenderla es de las cosas que tienen que verse.
+
+<Codigo ejemplo="comportamiento-indefinido/tiempo" archivo="reparte.c" />
+
+Dividir entre 0 no está definido, y en un x86 mata al programa. ¿Tiene que haberse encendido la luz? En 2010, Regehr enseñó una función como esta compilada con GCC, con Clang y con el compilador de Intel. En los tres la división iba delante de la escritura <F id="06-2010-regehr-guide-to-undefined-behavior-part3" en="«An Example»" />. Le escribió Xavier Leroy, el autor de CompCert, un compilador de C que viene con una demostración de que traduce bien. Había dos maneras de entenderlo. O el programa compilado puede hacer cualquier cosa desde el principio, o tiene que comportarse como el original hasta llegar al error, y después lo que quiera <F id="06-2010-regehr-guide-to-undefined-behavior-part3" en="«Update from August 19, 2010»" />.
+
+Hoy la respuesta depende del lenguaje, y también de la versión.
+
+- C23 añadió una nota a la definición. Todo lo observable que ocurra antes de la operación indefinida tiene que aparecer como dice la norma <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.3, párr. 4" />.
+- C++23 dice que, si una ejecución contiene una operación indefinida, no se le exige nada con esos datos, tampoco sobre lo anterior <F id="07-spec-2023-wg21-cpp23-n4950" en="§4.1.2, párr. 5" />.
+- C++26 se queda en medio. Se conserva lo observable que tenga detrás un {/* sin enlazar: punto de control */}punto de control, y esos puntos son pocos. Hay uno al entregar datos para que se escriban en un archivo, y otro donde se llame a `std::observable_checkpoint()` <F id="07-spec-2026-wg21-cpp26-n5050" en="§4.1.2, párrs. 5, 6 y 8" />.
+
+Con C++26, un texto que ya se ha entregado no se puede perder, y la luz sí, porque escribir en una variable `volatile` no pone ningún punto de control.
+
+Eso es lo que está escrito. Lo que hacen los compiladores hay que mirarlo aparte. GCC 15, con `-O2`, escribe primero.
+
+<Salida ejemplo="comportamiento-indefinido/tiempo" paso="normal" />
+
+La opción `-mtune` no cambia qué instrucciones se pueden usar. Solo dice para qué procesador conviene ordenarlas.
+
+<Predice id="luz-en-un-atom" pregunta="Compilamos lo mismo, también como C23, con `-mtune=atom`, y repartimos entre 0. ¿Se enciende la luz antes de que el programa muera?">
+  <Opcion>Sí, porque un acceso `volatile` no se puede mover</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="comportamiento-indefinido/tiempo" paso="atom" />
+
+`div` va delante. Con un depurador se puede mirar desde fuera cuánto vale `luz` cuando el programa se para.
+
+<Salida ejemplo="comportamiento-indefinido/tiempo" paso="depurador" />
+
+GCC ordena las instrucciones según lo que calcula que tarda cada una en ese procesador, y para un Atom ha preferido empezar antes la división. Ninguna de las dos líneas necesita nada de la otra, y con eso le basta para moverlas. La nota de C23 dice otra cosa, y con esta opción GCC 15 no la cumple.
+
+  </Respuesta>
+</Predice>
+
+Que un compilador adelante una operación que puede fallar tiene consecuencias cuando se busca un error. Si pones un aviso antes de una línea sospechosa y el aviso no sale, lo natural es pensar que el programa ha muerto antes de llegar ahí. Puede haber llegado, y haber muerto en algo que se había adelantado <F id="06-2010-regehr-guide-to-undefined-behavior-part3" en="«Why does this matter?»" />.
+
+## Errores aplazados
+
+<Desarrolla tema="poison-y-undef" />
+
+En <C id="optimizacion" /> no podíamos sacar de un bucle el producto `lado * lado` de L, porque el bucle podía no dar ninguna vuelta y el producto podía fallar. En C no hay ese problema, y Clang lo saca.
+
+<Codigo ejemplo="comportamiento-indefinido/veneno" archivo="area.c" />
+
+<Salida ejemplo="comportamiento-indefinido/veneno" paso="area" />
+
+`%3` se calcula al entrar en la función, antes de saber si `n` es mayor que 0. ¿Y si no hay vueltas y el producto no cabe? El programa de C estaba bien, porque nunca llegaba a multiplicar. Si ese `mul nsw` fuera indefinido en el acto, el compilador habría estropeado un programa correcto.
+
+LLVM lo arregla aplazando el error. Si un `mul nsw` no cabe no pasa nada todavía, y lo que sale es un <Define id="valor-veneno">valor envenenado</Define>, *poison* en inglés. Casi todo lo que se calcule con él sale también envenenado. El programa solo pasa a ser indefinido si se usa para algo que se note, como decidir un salto, leer una dirección o dividir <F id="06-2026-llvm-language-reference-manual" en="«Poison Values»" />. Con `n` a 0 nadie usa `%3`, y no ocurre nada.
+
+Con una división no vale el truco. Hay procesadores, como los x86, que paran el programa en ese momento si el divisor es 0, se use o no el resultado. Un ARM da 0 y sigue, pero las reglas de la representación intermedia son las mismas para todos. Por eso en LLVM hay errores aplazados y errores inmediatos, y los inmediatos no se pueden adelantar <F id="06-2017-lee-regehr-lopes-taming-ub-in-llvm" en="§2.2, pág. 3" />.
+
+LLVM tiene además otro valor de este estilo, que es más antiguo y se llama `undef`. Sale, por ejemplo, de una variable a la que no se le ha dado valor. Leerla en C es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 2" />.
+
+<Codigo ejemplo="comportamiento-indefinido/veneno" archivo="dado.c" />
+
+<Predice id="el-dado-sin-valor" pregunta="Con Clang y `-O2`, la última línea escribe dos números. ¿Qué relación tienen?">
+  <Opcion>Son iguales, sean los que sean, porque es la misma variable</Opcion>
+  <Opcion correcta>No tienen por qué ser iguales, y aquí no lo son</Opcion>
+  <Opcion>Los dos son 0</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="comportamiento-indefinido/veneno" paso="dado" />
+
+La representación intermedia ya no tiene ninguna variable.
+
+<Salida ejemplo="comportamiento-indefinido/veneno" paso="dado-ir" />
+
+Cada `undef` es una pregunta aparte, y LLVM puede contestar a cada una lo que le convenga. A `printf` le llega lo que hubiera en dos registros.
+
+  </Respuesta>
+</Predice>
+
+En 2017, Juneyoung Lee, Regehr, Nuno Lopes y otros enseñaron que había pases de LLVM que no se ponían de acuerdo en lo que se podía hacer con estos valores, y que juntos llegaban a compilar mal programas correctos. Parte de la culpa la tiene `undef`, que hace como que es un número cualquiera y puede ser uno distinto cada vez que se mira. Así, cambiar `x * 2` por `x + x` deja de estar bien, porque un número por 2 es siempre par, y la suma de dos números distintos puede ser impar <F id="06-2017-lee-regehr-lopes-taming-ub-in-llvm" en="§3.1, pág. 5" />. Propusieron quitarlo, quedarse solo con el veneno y añadir una instrucción, `freeze`, que lo pare <F id="06-2017-lee-regehr-lopes-taming-ub-in-llvm" en="§4, pág. 7" />.
+
+`freeze` está hoy en LLVM. Si le llega un número lo deja pasar, y si le llega un valor envenenado elige un número cualquiera, siempre el mismo para todos los que lo usen. `undef` sigue también, con una nota en el manual que recomienda no usarlo <F id="06-2026-llvm-language-reference-manual" en="«Undefined Values» y «‘freeze’ Instruction»" />. Aquí se ve para qué sirve.
+
+<Codigo ejemplo="comportamiento-indefinido/veneno" archivo="modo.c" />
+
+La respuesta de `vida * dano > 100` es la misma en todas las vueltas. En lugar de preguntarlo en cada una, se puede preguntar al principio y tener dos bucles.
+
+<Salida ejemplo="comportamiento-indefinido/veneno" paso="freeze" />
+
+Antes de decidir por qué bucle va, LLVM ha puesto un `freeze`. En el programa original el producto se miraba después de llamar a `pinta`, que podría no volver nunca, y entonces nadie habría saltado con un valor envenenado. Ahora se salta siempre. Con el `freeze`, si el producto no cabe, se va por uno de los dos lados y el programa sigue siendo tan correcto como era.
+
+## L contesta siempre
+
+<Desarrolla tema="l-sin-nada-indefinido" />
+
+En L no hay nada indefinido. Cada vez que C se calla, L tiene una respuesta, y muchas veces es parar y decir la línea.
+
+<Comparativa titulo="Lo que C no define y L sí">
+
+| Qué ocurre | En C | En L |
+|---|---|---|
+| Una suma o un producto de enteros no cabe | Indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 35" /> | Error, con su línea |
+| Se divide un entero entre 0 | Indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 41" /> | Error, con su línea |
+| Un número con decimales no cabe en un entero | Indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 16" /> | Error, con su línea |
+| Se lee una variable sin valor | Indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 11" /> | No se puede escribir, porque toda variable nace con uno |
+| El orden de los argumentos | No especificado <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.1, punto 16" /> | De izquierda a derecha |
+| Un bucle que no acaba | Se puede suponer que acaba <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.8.6.1, párr. 4" /> | Se agota el presupuesto, y es un error |
+
+</Comparativa>
+
+Quien traduce L a otro lenguaje tiene que llevar estas respuestas consigo. En <C id="bajar-a-llvm" /> probamos lo que pasa si se suma como en C y se pregunta después. Aquí están las dos maneras, escritas en C, y una tercera que suma sin signo para que dé la vuelta.
+
+<RayosX id="rx-l-con-nsw" />
+
+`junta` llama a la misma <T id="funcion-intrinseca">función intrínseca</T> que L, y le cuesta un `jo`. En `junta_y_mira` el `nsw` ha prometido que la suma cabía, y la comprobación se ha ido. `junta_sin_signo` está bien, y necesita seis instrucciones para averiguar lo que el procesador ya sabía.
+
+Ese `jo` no es todo lo que se paga. Estas dos funciones suman un array de enteros de 64 bits, una como C y otra como L.
+
+<Codigo ejemplo="comportamiento-indefinido/total" archivo="total.c" />
+
+De la segunda sale un bucle corto, que suma un número en cada vuelta y pregunta si ha cabido.
+
+<Salida ejemplo="comportamiento-indefinido/total" paso="total-l" />
+
+En la primera, Clang ha escrito un bucle que suma cuatro por vuelta, de dos en dos.
+
+<Salida ejemplo="comportamiento-indefinido/total" paso="total-c" />
+
+Entre `.LBB0_6` y su `jne` hay siete instrucciones para cuatro números. En el de L hay cinco para uno. Un x86 no apunta en ningún sitio si alguna de las sumas de dos en dos no ha cabido <F id="intel-2026-sdm-vol1" en="§9.3" />, y además hay que parar en la primera que falle. Lo que más cuesta de la pregunta es lo que no deja hacer.
+
+## C con otras reglas
+
+<Desarrolla tema="dialectos-de-c" />
+
+Si la norma no dice qué pasa, un compilador puede decirlo. Los dos tienen opciones para eso. Las hemos probado con cuatro funciones, y cada una se sale de la norma de una manera.
+
+<Codigo ejemplo="comportamiento-indefinido/cuatro" archivo="casos.c" />
+
+`relee` recibe dos veces la misma dirección, una como puntero a entero y otra como puntero a `float`. Es lo que no se puede hacer según <C id="tipo-efectivo-y-aliasing" />. Con GCC sale esto.
+
+<Salida ejemplo="comportamiento-indefinido/cuatro" paso="gcc" />
+
+Cada columna cambia con una opción distinta.
+
+- `-fwrapv` hace que las cuentas con signo den la vuelta. A los punteros no les afecta, y `da_la_vuelta` sigue contestando 0.
+- `-fno-strict-overflow` añade los punteros. El manual de GCC desaconseja esta segunda parte, y dice que es mejor escribir C que siga la norma <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.18, «-fwrapv-pointer» y «-fstrict-overflow»" />.
+- `-fno-delete-null-pointer-checks` hace que un puntero que se ha usado pueda seguir siendo nulo. El núcleo de Linux se compila con ella desde que se encontró un error como el de la lámpara <F id="04-guia_curso-2010-regehr-ub" en="«A Fun Case Analysis»" />.
+- `-fno-strict-aliasing` deja que un mismo sitio se mire con dos tipos, y `relee` da los bits de un 2.0 leídos como entero.
+
+Con Clang salen los mismos números, salvo en la fila de `-O0`.
+
+<Salida ejemplo="comportamiento-indefinido/cuatro" paso="clang" />
+
+Un programa que necesite una de estas opciones está escrito en otro lenguaje, que se parece mucho a C. Lattner los llama dialectos <F id="06-2011-lattner-what-every-c-programmer-should-know-ub-3" en="«Using a Safer Dialect of C»" />. Es una decisión respetable, y hay que apuntarla donde se compila el programa. Si alguien copia la función a otro proyecto, la opción no se va con ella.
+
+## Quién se da cuenta
+
+<Desarrolla tema="detectar-lo-indefinido" />
+
+Con `-Wall -Wextra -O2`, de las cuatro funciones solo hay un aviso, y es de Clang.
+
+<Salida ejemplo="comportamiento-indefinido/cuatro" paso="avisos" />
+
+Se podría pedir que avisaran cada vez que aprovechan algo indefinido. Lattner explica por qué no lo hacen. Pasa a todas horas en programas correctos, porque lo que se quita suele sobrar de verdad, y cuando un pase quita algo ya no sabe de qué línea venía ni por cuántas copias ha pasado <F id="06-2011-lattner-what-every-c-programmer-should-know-ub-3" en="«Why can't you warn when optimizing based on undefined behavior?»" />.
+
+Al ejecutar es más fácil. Con `-fsanitize=undefined`, el compilador pone una pregunta delante de cada operación peligrosa, y el programa cuenta lo que ha pasado <F id="04-especificacion-2025-clang-ubsan" en="«Introduction»" />. Con Clang, caza tres de las cuatro.
+
+<Salida ejemplo="comportamiento-indefinido/cuatro" paso="ubsan-clang" />
+
+<Predice id="detector-de-gcc" pregunta="El detector de GCC también busca sumas que no caben y punteros que se salen. ¿Cuántas de las cuatro encuentra?">
+  <Opcion>Tres, las mismas</Opcion>
+  <Opcion correcta>Una</Opcion>
+  <Opcion>Las cuatro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="comportamiento-indefinido/cuatro" paso="ubsan-gcc" />
+
+GCC ha simplificado `x + 1 > x` y `p + n < p` nada más leerlas. Cuando le toca poner las preguntas ya no hay ninguna suma que vigilar.
+
+  </Respuesta>
+</Predice>
+
+Los errores que salen con estos detectores no son solo de principiantes. En 2010, cuando un alumno de Regehr hizo uno para las cuentas con enteros, encontraron restas, productos y desplazamientos indefinidos en el código del propio LLVM <F id="06-2010-regehr-guide-to-undefined-behavior-part2" en="«Integer Overflow #1»" />.
+
+Que el detector no diga nada no demuestra que todo esté bien. Puede que el compilador se haya llevado antes la operación. Puede que el error sea de los que no busca, y `relee` lo es. Y solo mira lo que se ejecuta. Si nadie llama a `crece` con `INT_MAX`, no hay nada que ver. En <C id="detectores-de-memoria" /> viste los demás detectores y lo que encuentra cada uno.
+
+Lo que mejor funciona es juntar varias cosas. Compila con los dos compiladores y con los avisos puestos, pasa las pruebas con el detector, y en las funciones del tipo 2 escribe qué datos admiten.
+
+## Dos punteros con los mismos bytes
+
+<Desarrolla tema="punteros-con-historia" />
+
+El último caso ya lo conoces, y ahora se puede explicar entero. Aquí hay dos variables que GCC coloca una detrás de otra. `p` sale de `x` y avanza un lugar, y `q` sale de `y`.
+
+<Codigo ejemplo="procedencia-de-punteros/vecinos" archivo="vecinos.c" />
+
+<Salida ejemplo="procedencia-de-punteros/vecinos" paso="gcc-o2" />
+
+Los dos punteros tienen los mismos bytes, y el programa lo ha comprobado. Aun así, al escribir por uno, por el otro se sigue leyendo lo de antes. Ya sabes seguir el razonamiento. `p` ha salido de `x`, y usarlo para escribir fuera de `x` no está definido, así que GCC da por hecho que `y` no ha cambiado.
+
+Para que ese razonamiento valga, un puntero tiene que ser algo más que una dirección. Kayvan Memarian, Peter Sewell y otros usaron programas como este para averiguar qué es ese algo más, y para proponerle al {/* sin enlazar: comité de C */}comité de C unas reglas que lo digan <F id="07-paper-2019-memarian-sewell-provenance" en="págs. 4 y 5" />. Tiene nombre, y es el tema de <C id="procedencia-de-punteros" />.
+
+## Ejercicios
+
+<Ejercicio id="tres-etiquetas" titulo="Ponle la etiqueta" tipo="lapiz">
+
+Di de cada punto si en C23 está definido por la implementación, no está especificado o es indefinido.
+
+1. En qué orden se calculan los argumentos de una llamada.
+2. Restar dos punteros que apuntan a arrays distintos.
+3. Lo que sale al guardar un 300 en un `signed char`.
+4. Convertir `1e20` a `int`.
+5. Si dos cadenas iguales, escritas en dos sitios, ocupan la misma memoria.
+6. Lo que hay en los bytes de relleno de una estructura después de guardar algo en ella.
+7. Desplazar a la derecha un número negativo.
+8. Usar una variable de una función que ya ha terminado.
+
+<Pista>
+
+Pregúntate si el resultado es uno de unos pocos que se pueden enumerar. Si lo es, piensa después si a quien programa le interesaría encontrarlo en un manual.
+
+</Pista>
+
+<Solucion>
+
+| | Etiqueta | Dónde |
+|---|---|---|
+| 1 | No especificado | <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.1, punto 16" /> |
+| 2 | Indefinido | <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 45" /> |
+| 3 | Definido por la implementación, que también puede avisar con una señal | <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.3, párr. 3" /> |
+| 4 | Indefinido | <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.4, párr. 1" /> |
+| 5 | No especificado | <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.1, punto 14" /> |
+| 6 | No especificado | <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.1, punto 10" /> |
+| 7 | Definido por la implementación | <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.8, párr. 5" /> |
+| 8 | Indefinido | <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 9" /> |
+
+El 3 y el 4 se parecen mucho, y no están en el mismo grupo. Un entero que no cabe en otro más pequeño da algo que el manual explica. Un número con decimales que no cabe en un entero no da nada con lo que se pueda contar. El anexo F, que es para las máquinas que siguen la norma de la coma flotante, lo suaviza. Allí salta una excepción y sale un número sin especificar <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo F.4" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="las-opciones-justas" titulo="Las opciones justas" tipo="instrumento">
+
+<Instrumento id="ins-predice-que-hace-el-compilador" escena="cuatro-funciones" />
+
+Con `-O2` en GCC, busca el menor número de opciones con el que las cuatro funciones contestan lo que esperaba quien las escribió. `crece` tiene que dar 0 con el mayor de los `int`, `da_la_vuelta` tiene que dar 1, `apaga` tiene que devolver −1 si le llega un puntero nulo, y `relee`, los bits del 2.0. Antes de probar cada opción, di qué columna va a cambiar.
+
+<Pista>
+
+Hay una opción que arregla dos columnas.
+
+</Pista>
+
+<Solucion>
+
+Hacen falta tres, `-fno-strict-overflow`, `-fno-strict-aliasing` y `-fno-delete-null-pointer-checks`.
+
+<Salida ejemplo="comportamiento-indefinido/cuatro" paso="las-tres" />
+
+`apaga(nullptr)` ha devuelto −1, y podría no haberlo hecho. La opción dice que no se quiten las preguntas, y no dice que leer de la dirección 0 esté bien. Sin optimizar, la misma función muere en la primera línea aunque se le ponga. Lo que hay que arreglar es el orden de las dos primeras líneas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="preguntar-sin-salirse" titulo="Preguntar sin salirse" tipo="codigo">
+
+Escribe otra vez `cabe`, de manera que no haga ninguna cuenta que se pueda salir. `libre` y `fin` son del mismo array, y `libre` no está detrás de `fin`. Pruébala con el detector de comportamiento indefinido y con `UINT_MAX`.
+
+<Pista>
+
+En vez de preguntar hasta dónde se llegaría, pregunta cuánto sitio hay.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="comportamiento-indefinido/cabe" archivo="cabe.c" />
+
+La resta de dos punteros del mismo array está definida, y aquí no puede ser negativa. Se convierte a un tipo sin signo para compararla con `largo`.
+
+<Salida ejemplo="comportamiento-indefinido/cabe" paso="prueba" />
+
+Con una sola comparación bastaba. La otra parecía cubrir un caso raro, y ese caso ya estaba perdido al hacer la suma.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="desplazar-en-l" titulo="Una operación nueva para L" tipo="diseno">
+
+Queremos añadir a L un desplazamiento a la izquierda, `desplaza(x, n)`. Decide qué pasa si `n` es negativo, si es 64 o más, y si se pierden bits por arriba. Di también en qué se tiene que convertir al bajarlo a LLVM, donde un `shl` con un desplazamiento demasiado grande da un valor envenenado.
+
+<Pista>
+
+Hay tres respuestas posibles para cada caso, que son parar con un error, dar un resultado fijo o dar el de la máquina. Una de ellas no se puede usar en L.
+
+</Pista>
+
+<Solucion>
+
+La que no vale es dar el de la máquina. El mismo programa saldría distinto en un ARM y en un x86, y también en el intérprete y en el código compilado.
+
+Con `n` negativo o de 64 en adelante lo más parecido al resto de L es un error con su línea, porque casi seguro que es un fallo del programa. Dar 0 a partir de 64 también es una regla completa, y tiene sentido si se piensa que los bits se van cayendo. Lo que se elija hay que escribirlo.
+
+Los bits que se pierden son otra decisión. Si `desplaza` se entiende como multiplicar por una potencia de 2, perderlos es un desbordamiento, y tendría que fallar como falla el producto. Si es una operación con bits, perderlos es lo normal.
+
+Al bajarlo, la pregunta por `n` tiene que ir delante del `shl`, y el `shl` tiene que quedar en el lado en el que ya se sabe que `n` vale entre 0 y 63. Si se hace primero el `shl` y se mira después, hay un valor envenenado de por medio, y se cometería el mismo error que con `junta_y_mira`. Para los bits que se pierden se puede desplazar de vuelta y comparar con `x`. No hace falta que `shl` lleve `nsw`, y no hay que ponérselo.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,29 @@
+{
+  "id": "recoleccion-generacional/joven",
+  "huella": "1d36d68b67ede37990edecfcc002efbc2425a53665c1f0025295f6286b56e648",
+  "huellas": {
+    "manifiesto": "afe8a05b2b7d23129bf4f822b0f354857172a00f97fe8f22a9a69cd0fc75f107",
+    "archivos": [
+      {
+        "nombre": "joven.py",
+        "huella": "d847ea8f072de03b02320139218b6e5e4f5ccb022d8247f8579164c074b5814d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:06:41.113Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "joven",
+      "orden": "python3 joven.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con barrera\n  recordados: ['lista']\n  siguen:     ['bea', 'foto']\n  lista apunta a ['ana', 'bea'] \nsin barrera\n  recordados: []\n  siguen:     []\n  lista apunta a ['ana', 'bea'] y bea ya no existe\n",
+      "errores": ""
+    }
+  ]
+}

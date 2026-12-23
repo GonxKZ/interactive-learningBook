@@ -1,0 +1,29 @@
+{
+  "id": "propiedad-en-rust/sin-usar",
+  "huella": "28bebe1e892be35482fcbcf9ebb76cdbff76d6d974d7cc78df672252fe5d32a7",
+  "huellas": {
+    "manifiesto": "46e70e45e0070ab42f7cac4e6dd6d91ef8f8ec60998518804f44a876139204d3",
+    "archivos": [
+      {
+        "nombre": "sin-usar.rs",
+        "huella": "6ad3c0fbfff1e96f8a80fd0d732f3f2fcacbb2b24f68782858a042e7ba78cb4b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:46.293Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "rustc --edition 2024 sin-usar.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "warning: unused `Result` that must be used\n --> sin-usar.rs:3:5\n  |\n3 |     \"7\".parse::<i32>();\n  |     ^^^^^^^^^^^^^^^^^^\n  |\n  = note: this `Result` may be an `Err` variant, which should be handled\n  = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default\nhelp: use `let _ = ...` to ignore the resulting value\n  |\n3 |     let _ = \"7\".parse::<i32>();\n  |     +++++++\n\nwarning: 1 warning emitted\n\n"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/recorrer",
+  "titulo": "Recorrer un árbol desde fuera y desde dentro",
+  "archivos": ["contar.hpp", "arbol.hpp", "recorrer.cpp", "estado.cpp", "recorrer.rs"],
+  "pasos": [
+    {"id": "recorrer", "titulo": "Comparar las hojas de dos árboles", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror recorrer.cpp -o recorrer && ./recorrer", "espera": {"clase": "exito", "salida": {"contiene": "tras mirar 3 hojas"}}, "limites": {"segundos": 600}},
+    {"id": "estado", "titulo": "Lo que ocupan unos iteradores", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror estado.cpp -o estado && ./estado", "espera": {"clase": "exito", "salida": {"contiene": "deque"}}, "limites": {"segundos": 600}},
+    {"id": "rust", "titulo": "Iteradores de Rust", "orden": "rustc --edition 2024 -D warnings recorrer.rs && ./recorrer", "espera": {"clase": "exito", "salida": {"contiene": "16 bytes"}}, "limites": {"segundos": 600}}
+  ],
+  "determinista": true
+}

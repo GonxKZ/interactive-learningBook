@@ -1,0 +1,12 @@
+{
+  "id": "compiladores-que-se-compilan/tres-maquinas",
+  "titulo": "Una suma para tres procesadores",
+  "archivos": ["suma.c", "main.c", "compila.sh"],
+  "pasos": [
+    { "id": "tres", "titulo": "El mismo clang, tres destinos", "orden": "sh compila.sh", "espera": { "clase": "exito", "salida": { "contiene": "addw" } } },
+    { "id": "cuantos", "titulo": "Arquitecturas que sabe hacer este clang", "orden": "clang -print-target-triple && clang -print-targets | grep -c ' - '", "espera": { "clase": "exito", "salida": { "contiene": "x86_64" } } },
+    { "id": "gcc", "titulo": "La de gcc", "orden": "gcc -dumpmachine", "espera": { "clase": "exito", "salida": { "contiene": "x86_64-linux-gnu" } } },
+    { "id": "enlazar", "titulo": "Un programa entero para AArch64", "orden": "clang --target=aarch64-linux-gnu suma.c main.c -o programa 2>&1 | grep -v '^clang'", "espera": { "clase": "exito", "salida": { "contiene": "aarch64linux" } } }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,62 @@
+{
+  "id": "compiladores-que-se-compilan/tres-maquinas",
+  "huella": "6b0210ed00f618e8507f950e21f6a745c187265bb2d16df3c06af55598fb33e4",
+  "huellas": {
+    "manifiesto": "1e501703f2e6e0bf47d9bc047ee6c41ef8285456056ee194d0846743a75dff9d",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "993b9ae1e34801dc13816e5dc10abca8a1130d4a3639879df34a54ec29ec4642"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "c9292a48fd394366dbdc9b494ffea6f1c5fc5fedf24ecc0f0e08cd52d0fa4670"
+      },
+      {
+        "nombre": "compila.sh",
+        "huella": "f5162e9940c6e6f700e817d8b46bc913364fc2a8d0f3ab6d54cd222466134315"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:46:20.335Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "sh compila.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Advanced Micro Devices X86-64\n               \tleal\t(%rdi,%rsi), %eax\n               \tretq\nAArch64\n               \tadd\tw0, w1, w0\n               \tret\nRISC-V\n               \taddw\ta0, a0, a1\n               \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantos",
+      "orden": "clang -print-target-triple && clang -print-targets | grep -c ' - '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86_64-pc-linux-gnu\n47\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "gcc -dumpmachine",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86_64-linux-gnu\n",
+      "errores": ""
+    },
+    {
+      "id": "enlazar",
+      "orden": "clang --target=aarch64-linux-gnu suma.c main.c -o programa 2>&1 | grep -v '^clang'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/bin/x86_64-linux-gnu-ld.bfd: unrecognised emulation mode: aarch64linux\nSupported emulations: elf_x86_64 elf_i386 elf32_x86_64 elf_iamcu i386pep i386pe\n",
+      "errores": ""
+    }
+  ]
+}

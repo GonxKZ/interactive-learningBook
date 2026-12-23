@@ -1,0 +1,17 @@
+{
+  "id": "compiladores-que-se-compilan/arroba",
+  "titulo": "Un compilador de veinte líneas que se compila a sí mismo",
+  "archivos": ["cero.c", "arroba.arr", "hola.arr", "con-v.arr", "ensena.arr", "recuerdos.txt", "mete.py", "otro.py", "compila.sh", "compara.sh"],
+  "pasos": [
+    {"id": "traduce", "titulo": "Lo que escribe el compilador al leer hola.arr", "orden": "gcc cero.c -o cero && ./cero < hola.arr", "espera": {"clase": "exito", "salida": {"contiene": "printf(\"hola%c\", 10);"}}},
+    {"id": "hola", "titulo": "Compilar y ejecutar", "orden": "sh compila.sh cero hola.arr hola && ./hola", "espera": {"clase": "exito", "salida": {"contiene": "hola"}}},
+    {"id": "etapas", "titulo": "Tres veces seguidas", "orden": "remata=clang sh compila.sh cero arroba.arr uno && sh compila.sh uno arroba.arr dos && sh compila.sh dos arroba.arr tres && sh compara.sh uno dos && sh compara.sh dos tres", "espera": {"clase": "exito", "salida": {"contiene": "dos y tres son iguales, byte a byte"}}},
+    {"id": "niega", "titulo": "Una letra que no conoce", "orden": "./tres < con-v.arr > /dev/null", "espera": {"clase": "termina-con", "codigo": 1}},
+    {"id": "ensena", "titulo": "Enseñársela con un número", "orden": "sh compila.sh tres ensena.arr sabe && sh compila.sh sabe con-v.arr recuerda && sh compara.sh sabe recuerda && ./recuerda < con-v.arr | grep \"'v'\"", "espera": {"clase": "exito", "salida": {"contiene": "return 11;"}}},
+    {"id": "recuerdos", "titulo": "Un compilador que manda recuerdos", "orden": "python3 mete.py > con-recuerdos.arr && sh compila.sh tres con-recuerdos.arr amable && sh compila.sh amable hola.arr hola && ./hola", "espera": {"clase": "exito", "salida": {"contiene": "recuerdos del compilador"}}},
+    {"id": "limpio", "titulo": "Compilado dos veces a partir de la fuente limpia", "orden": "sh compila.sh amable arroba.arr nieto && sh compila.sh nieto arroba.arr bisnieto && sh compila.sh bisnieto hola.arr hola && ./hola && echo \"veces que sale «recuerdos» en arroba.arr: $(grep -c recuerdos arroba.arr)\"", "espera": {"clase": "exito", "salida": {"contiene": "arroba.arr: 0"}}},
+    {"id": "se-repite", "titulo": "Comparado con el que se ha hecho a sí mismo", "orden": "sh compara.sh nieto bisnieto", "espera": {"clase": "exito", "salida": {"contiene": "iguales"}}},
+    {"id": "aparte", "titulo": "Por otro camino", "orden": "python3 otro.py < arroba.arr > salida.c && clang salida.c -o aparte && sh compila.sh aparte arroba.arr comprobado && sh compara.sh aparte tres && sh compara.sh comprobado tres && sh compara.sh comprobado bisnieto", "espera": {"clase": "exito", "salida": {"contiene": "comprobado y bisnieto son distintos"}}}
+  ],
+  "determinista": true
+}

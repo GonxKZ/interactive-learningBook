@@ -1,0 +1,35 @@
+{
+  "id": "de-cpp20-a-cpp23/modulos",
+  "titulo": "Un módulo en tres archivos",
+  "archivos": [
+    "notas.cppm",
+    "notas-tipos.cppm",
+    "media.cpp",
+    "principal.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas-tipos.cppm && g++ -std=c++23 -Wall -Wextra -fmodules -c -x c++ notas.cppm && g++ -std=c++23 -Wall -Wextra -fmodules media.cpp principal.cpp notas-tipos.o notas.o -o principal && ./principal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8.25"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 --precompile notas-tipos.cppm -o notas-tipos.pcm && clang++ -std=c++23 -fprebuilt-module-path=. --precompile notas.cppm -o notas.pcm && clang++ -std=c++23 -fprebuilt-module-path=. media.cpp principal.cpp notas.pcm notas-tipos.pcm -o principal && ./principal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8.25"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

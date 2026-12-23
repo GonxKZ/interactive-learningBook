@@ -1,0 +1,21 @@
+{
+  "id": "de-cpp20-a-cpp23/deduce",
+  "titulo": "Qué recibe cada una",
+  "archivos": [
+    "deduce.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seis llamadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra deduce.cpp -o deduce && ./deduce",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan 60 metros"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

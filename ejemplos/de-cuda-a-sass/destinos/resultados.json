@@ -1,0 +1,66 @@
+{
+  "id": "de-cuda-a-sass/destinos",
+  "huella": "a0554e6033292d1f11e1065c50b51e088ea1b3811e8b39a14e2a99bbe89a14ba",
+  "huellas": {
+    "manifiesto": "1961047d2b55517a63d7a762f350a74113d52db750f9e29d5b1b567dc2f63885",
+    "archivos": [
+      {
+        "nombre": "valla.cu",
+        "huella": "94089222d9e5109f9fd864dc305dd205c233bd010aa31cf7fdfd7524cbfac8d5"
+      },
+      {
+        "nombre": "tabla.sh",
+        "huella": "e9f8d178cbaae6ebec00874326f9953a4ca7bf00d898ba9fda7f35faef87df6f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:52:11.430Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "sh tabla.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "PTX para        80   86   89   90  90a  100 100a  103  107  110  120\ncompute_75      sí   sí   sí   sí   sí   sí   sí   sí   sí   sí   sí\ncompute_80      sí   sí   sí   sí   sí   sí   sí   sí   sí   sí   sí\ncompute_90       .    .    .   sí   sí   sí   sí   sí   sí   sí   sí\ncompute_90a      .    .    .    .   sí    .    .    .    .    .    .\ncompute_100      .    .    .    .    .   sí   sí   sí   sí   sí   sí\ncompute_100f     .    .    .    .    .   sí   sí   sí   sí    .    .\ncompute_100a     .    .    .    .    .    .   sí    .    .    .    .\ncompute_120      .    .    .    .    .    .    .    .    .    .   sí\n",
+      "errores": ""
+    },
+    {
+      "id": "de-hopper",
+      "orden": "for gpu in sm_90 sm_90a sm_100a; do\n  echo $gpu\n  nvcc -std=c++20 -DDE_HOPPER -arch=$gpu -cubin valla.cu -o valla.cubin 2>&1 |\n    grep -o 'Instruction.*' || echo '  compila'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sm_90\nInstruction 'wgmma.fence' not supported on .target 'sm_90'\nsm_90a\n  compila\nsm_100a\nInstruction 'wgmma.fence' not supported on .target 'sm_100a'\nInstruction 'wgmma.fence' cannot be compiled for architecture 'sm_100a'\n",
+      "errores": ""
+    },
+    {
+      "id": "por-que-no",
+      "orden": "for caso in compute_90a:sm_100 compute_100f:sm_110; do\n  nvcc -std=c++20 -arch=$(echo $caso | cut -d: -f1) -ptx valla.cu -o valla.ptx\n  ptxas -arch=$(echo $caso | cut -d: -f2) valla.ptx -o valla.cubin 2>&1 | sed 's/^ptxas fatal *: //'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Program with .target 'sm_90a' cannot be compiled to future architecture\nProgram with .target 'sm_100f' cannot be compiled to different SM-family architecture\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "nvcc --list-gpu-arch | sort -V | tr '\\n' ' '; echo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compute_75 compute_80 compute_86 compute_87 compute_88 compute_89 compute_90 compute_100 compute_103 compute_107 compute_110 compute_120 compute_121 \n",
+      "errores": ""
+    },
+    {
+      "id": "volta",
+      "orden": "nvcc -std=c++20 -arch=sm_70 -c valla.cu",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "nvcc fatal   : Unsupported gpu architecture 'sm_70'\n"
+    }
+  ]
+}

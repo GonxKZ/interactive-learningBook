@@ -1,0 +1,55 @@
+{
+  "id": "de-cpp20-a-cpp23/lenguaje",
+  "titulo": "Novedades pequeñas de C++23",
+  "archivos": [
+    "pequenas.cpp",
+    "copia.cpp",
+    "suponer.cpp",
+    "coma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pequenas",
+      "titulo": "Al compilar, sin objeto y con dos índices",
+      "orden": "g++ -std=c++23 -Wall -Wextra pequenas.cpp -o pequenas && ./pequenas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "m[1, 2]: 6"
+        }
+      }
+    },
+    {
+      "id": "coma",
+      "titulo": "La coma en un array corriente",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c coma.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "copia",
+      "titulo": "Quitar todos los que sean como el primero",
+      "orden": "g++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2, 3, 4]"
+        }
+      }
+    },
+    {
+      "id": "suponer",
+      "titulo": "Con la suposición y sin ella",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -c suponer.cpp && objdump -d -M intel --no-show-raw-insn -C suponer.o | sed -n '/>:/,$p' | grep -vE 'nop|^$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mitad_de_positivo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

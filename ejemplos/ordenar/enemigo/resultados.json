@@ -1,0 +1,29 @@
+{
+  "id": "ordenar/enemigo",
+  "huella": "9b60b0fd215cd1ad47a58378bbb2176fdc5edfc53cb8ae062cb7eccdaba8fac7",
+  "huellas": {
+    "manifiesto": "5566d58e23663ddef24c06296e77c74d3b5fa3feb6d3eb5d2c87e66bfd3ab6a7",
+    "archivos": [
+      {
+        "nombre": "enemigo.cpp",
+        "huella": "8cff87446496d8141f55430b931e915bdacb0b012759c2076ff9afde0383b505"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:36:33.569Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 enemigo.cpp -o enemigo && ./enemigo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              al azar                    hecho para él\n      n    quicksort  std::sort      quicksort  std::sort\n   1000        11817      11817         253408      29023\n   4000        58635      58635        4013908     142099\n  16000       272181     272181       64055908     666456\n  64000      1255665    1255665     1024223908    3055964\n",
+      "errores": ""
+    }
+  ]
+}

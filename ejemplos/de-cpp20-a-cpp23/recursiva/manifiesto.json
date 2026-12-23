@@ -1,0 +1,43 @@
+{
+  "id": "de-cpp20-a-cpp23/recursiva",
+  "titulo": "Llamarse a sí misma y saber quién hereda",
+  "archivos": [
+    "arbol.cpp",
+    "base.cpp",
+    "olvidada.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "arbol",
+      "titulo": "Una lambda que baja por un árbol",
+      "orden": "g++ -std=c++23 -Wall -Wextra arbol.cpp -o arbol && ./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10"
+        }
+      }
+    },
+    {
+      "id": "base",
+      "titulo": "Una base que conoce a sus derivadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra base.cpp -o base && ./base",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R-7"
+        }
+      }
+    },
+    {
+      "id": "olvidada",
+      "titulo": "A través de la base",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c olvidada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no member named 'nombre'"
+      }
+    }
+  ],
+  "determinista": true
+}

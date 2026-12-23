@@ -1,0 +1,54 @@
+{
+  "id": "detectores-de-memoria/club",
+  "huella": "617fc526fd930153d6cd44e572e602bc949df4180f121dac30892385f5b606ff",
+  "huellas": {
+    "manifiesto": "a6f4d6da307abfe174285c810ca1737108f317c137c8dbcfa2130537fb3c5d70",
+    "archivos": [
+      {
+        "nombre": "apodo.c",
+        "huella": "c50ae8dd6c691395c251b2e72518fc4fafa06da91fffe92bb9adba1a8ada32c2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:24:10.033Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "sin-ayuda",
+      "orden": "gcc -std=c23 -g apodo.c -o apodo && ./apodo \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola, Reinas de los Siete Mares\n",
+      "errores": ""
+    },
+    {
+      "id": "con-asan",
+      "orden": "gcc -std=c23 -g -fsanitize=address apodo.c -o vigilado && ./vigilado \"Reinas de los Siete Mares\" 2>&1 | grep -E 'ERROR|WRITE|READ|\\.c:|located|allocated|freed' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x848›\nWRITE of size 26 at ‹A› thread T0\n    #1 ‹D› in main apodo.c:7\n    #3 ‹E› in __libc_start_main_impl ../csu/libc-start.c:360\n‹A› is located 0 bytes after 24-byte region [‹A-0x18›,‹A›)\nallocated by thread T0 here:\n    #1 ‹D-0x3e› in main apodo.c:6\n    #3 ‹E› in __libc_start_main_impl ../csu/libc-start.c:360\nSUMMARY: AddressSanitizer: heap-buffer-overflow apodo.c:7 in main\n"
+    },
+    {
+      "id": "informe",
+      "orden": "gcc -std=c23 -g -fsanitize=address apodo.c -o vigilado && ./vigilado \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x848›\nWRITE of size 26 at ‹A› thread T0\n    #0 ‹B-0x1› in strcpy ../../../../src/libsanitizer/asan/asan_interceptors.cpp:575\n    #1 ‹D› in main apodo.c:7\n    #2 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹D-0x11f› in _start (vigilado+0x1184) (BuildId: 4618803582c5f30a645d023b3699f53b4fc53764)\n\n‹A› is located 0 bytes after 24-byte region [‹A-0x18›,‹A›)\nallocated by thread T0 here:\n    #0 ‹F› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹D-0x3e› in main apodo.c:6\n    #2 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹D-0x11f› in _start (vigilado+0x1184) (BuildId: 4618803582c5f30a645d023b3699f53b4fc53764)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow apodo.c:7 in main\nShadow bytes around the buggy address:\n  ‹A-0x2d8›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x258›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1d8›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x158›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xd8›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x58›: fa fa 00 00 00 fa fa fa 00 00 00[fa]fa fa fa fa\n  ‹A+0x28›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0xa8›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x128›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x1a8›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x228›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "con-memcheck",
+      "orden": "gcc -std=c23 -g apodo.c -o apodo && valgrind ./apodo \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola, Reinas de los Siete Mares\n",
+      "errores": "==‹pid›== Memcheck, a memory error detector\n==‹pid›== Copyright (C) 2002-2024, and GNU GPL'd, by Julian Seward et al.\n==‹pid›== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info\n==‹pid›== Command: ./apodo Reinas\\ de\\ los\\ Siete\\ Mares\n==‹pid›== \n==‹pid›== Invalid write of size 1\n==‹pid›==    at ‹A›: strcpy (vg_replace_strmem.c:565)\n==‹pid›==    by ‹B›: main (apodo.c:7)\n==‹pid›==  Address ‹C› is 0 bytes after a block of size 24 alloc'd\n==‹pid›==    at ‹A-0x9a8c›: malloc (vg_replace_malloc.c:447)\n==‹pid›==    by ‹B-0x1e›: main (apodo.c:6)\n==‹pid›== \n==‹pid›== Invalid write of size 1\n==‹pid›==    at ‹A+0x12›: strcpy (vg_replace_strmem.c:565)\n==‹pid›==    by ‹B›: main (apodo.c:7)\n==‹pid›==  Address ‹C+0x1› is 1 bytes after a block of size 24 alloc'd\n==‹pid›==    at ‹A-0x9a8c›: malloc (vg_replace_malloc.c:447)\n==‹pid›==    by ‹B-0x1e›: main (apodo.c:6)\n==‹pid›== \n==‹pid›== Invalid read of size 1\n==‹pid›==    at ‹A-0x170›: strlen (vg_replace_strmem.c:506)\n==‹pid›==    by ‹D›: __printf_buffer (vfprintf-process-arg.c:443)\n==‹pid›==    by ‹D+0xe20›: __vfprintf_internal (vfprintf-internal.c:1548)\n==‹pid›==    by ‹D-0xb815›: printf (printf.c:33)\n==‹pid›==    by ‹B+0x1b›: main (apodo.c:8)\n==‹pid›==  Address ‹C› is 0 bytes after a block of size 24 alloc'd\n==‹pid›==    at ‹A-0x9a8c›: malloc (vg_replace_malloc.c:447)\n==‹pid›==    by ‹B-0x1e›: main (apodo.c:6)\n==‹pid›== \n==‹pid›== Invalid read of size 1\n==‹pid›==    at ‹A+0x48cc›: memmove (vg_replace_strmem.c:1415)\n==‹pid›==    by ‹D-0xabe0›: memcpy (string_fortified.h:29)\n==‹pid›==    by ‹D-0xabe0›: __printf_buffer_write (Xprintf_buffer_write.c:39)\n==‹pid›==    by ‹D-0x19aa›: __printf_buffer (vfprintf-process-arg.c:471)\n==‹pid›==    by ‹D+0xe20›: __vfprintf_internal (vfprintf-internal.c:1548)\n==‹pid›==    by ‹D-0xb815›: printf (printf.c:33)\n==‹pid›==    by ‹B+0x1b›: main (apodo.c:8)\n==‹pid›==  Address ‹C› is 0 bytes after a block of size 24 alloc'd\n==‹pid›==    at ‹A-0x9a8c›: malloc (vg_replace_malloc.c:447)\n==‹pid›==    by ‹B-0x1e›: main (apodo.c:6)\n==‹pid›== \n==‹pid›== \n==‹pid›== HEAP SUMMARY:\n==‹pid›==     in use at exit: 0 bytes in 0 blocks\n==‹pid›==   total heap usage: 2 allocs, 2 frees, 4,120 bytes allocated\n==‹pid›== \n==‹pid›== All heap blocks were freed -- no leaks are possible\n==‹pid›== \n==‹pid›== For lists of detected and suppressed errors, rerun with: -s\n==‹pid›== ERROR SUMMARY: 5 errors from 4 contexts (suppressed: 0 from 0)\n"
+    }
+  ]
+}

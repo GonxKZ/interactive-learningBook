@@ -1,0 +1,107 @@
+{
+  "id": "de-cuda-a-sass/carta",
+  "titulo": "Una carta y un aviso",
+  "archivos": ["carta.cu", "referencia.cu"],
+  "determinista": false,
+  "pasos": [
+    {
+      "id": "ptx",
+      "titulo": "Las tres lecturas, en PTX",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx carta.cu -o - | grep 'ld.global\\|st.global'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ld.global.acquire.gpu"
+        }
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "Los accesos a la memoria, en SASS",
+      "orden": "nvcc -std=c++20 -arch=sm_89 carta.cu -o carta\ncuobjdump -sass carta | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'LDG\\|STG\\|CCTL\\|MEMBAR'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CCTL.IVALL"
+        }
+      }
+    },
+    {
+      "id": "cuentas",
+      "titulo": "Lo que ven los que leen",
+      "orden": "./carta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1        0"
+        }
+      }
+    },
+    {
+      "id": "otras-versiones",
+      "titulo": "Con nvcc 13.1, y con el compilador del controlador",
+      "orden": "/usr/local/cuda-13.1/bin/nvcc -std=c++20 -arch=sm_89 carta.cu -o carta-13.1\n./carta-13.1\nCUDA_FORCE_PTX_JIT=1 ./carta-13.1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1        0"
+        }
+      }
+    },
+    {
+      "id": "sass-valla",
+      "titulo": "Con .relaxed.gpu en el aviso y una valla detrás",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DCON_VALLA carta.cu -o valla\ncuobjdump -sass valla | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'LDG\\|STG\\|CCTL\\|MEMBAR'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MEMBAR"
+        }
+      }
+    },
+    {
+      "id": "cuentas-valla",
+      "titulo": "Lo que ven con la valla",
+      "orden": "./valla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1        1"
+        }
+      }
+    },
+    {
+      "id": "sass-relajada",
+      "titulo": "Con .relaxed.gpu en las dos lecturas de la carta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 '-DORDEN=\".relaxed.gpu\"' carta.cu -o relajada\ncuobjdump -sass relajada | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'LDG\\|STG\\|CCTL\\|MEMBAR'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDG.E.STRONG.GPU"
+        }
+      }
+    },
+    {
+      "id": "cuentas-relajada",
+      "titulo": "Y lo que ven entonces",
+      "orden": "./relajada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1        1"
+        }
+      }
+    },
+    {
+      "id": "referencia",
+      "titulo": "La misma lectura, escrita con cuda::atomic_ref",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx referencia.cu -o - | grep 'ld.relaxed'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ld.relaxed.gpu.b32"
+        }
+      }
+    }
+  ]
+}

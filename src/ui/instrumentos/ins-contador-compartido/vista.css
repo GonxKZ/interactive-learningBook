@@ -5,13 +5,19 @@
    */
   .cnt {
     --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
-    position: relative;
-    max-inline-size: 38em;
-    margin-inline: auto;
-    font-size: min(4.6cqi, clamp(0.625rem, 0.44rem + 1.5cqi, 1rem));
+    max-block-size: var(--alto-de-dibujo, none);
+    font-size: clamp(0.6875rem, 0.44rem + 1.5cqi, 1rem);
     line-height: 1.2;
     font-family: var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .cnt-sitio {
+    position: relative;
+    min-inline-size: max(19.4em, calc(var(--hilos) * 5.8em));
+    max-inline-size: 38em;
+    margin-inline: auto;
   }
 
   .cnt-lamina {
@@ -24,7 +30,10 @@
     position: absolute;
     inset: 0;
     background: var(--papel-elevado);
-    opacity: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+    --tapa: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+
+    clip-path: inset(0 0 calc((1 - var(--tapa)) * 100%) 0);
+    opacity: var(--tapa);
     pointer-events: none;
   }
 
@@ -34,8 +43,12 @@
     list-style: none;
   }
 
-  .cnt :is(.cnt-pasos, .cnt-instruccion, .cnt-registro b, .cnt-cifra b) {
+  .cnt :is(.cnt-instruccion, .cnt-registro b, .cnt-cifra b) {
     font-family: var(--letra-codigo);
+  }
+
+  .cnt-instruccion {
+    font-size: 1em;
   }
 
   /* — Los hilos ——————————————————————————————————————————————————————————— */
@@ -148,7 +161,7 @@
   }
 
   .cnt-registro b {
-    font-size: 1.35em;
+    font-size: 1.15em;
     line-height: 1.1;
   }
 

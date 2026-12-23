@@ -66,7 +66,9 @@ export function viajesDe(sucesos: readonly Suceso[]): readonly Viaje[] {
         return [{ desde: registro, hacia: 'contador', que: conMillares(suceso.ahora) }];
       case 'suma-entera':
         return [{ desde: `hilo-${suceso.hilo}`, hacia: 'contador', que: `+${conMillares(suceso.cuanto)}` }];
-      default:
+      case 'suma':
+      case 'ha-acabado':
+      case 'no-existe':
         return [];
     }
   });

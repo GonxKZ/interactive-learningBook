@@ -225,25 +225,27 @@ function Vista({ estado, anterior, configuracion, sucesos, paso, medio, pieza, r
   const hasta = viajesDe(sucesos).length > 0 ? AL_LLEGAR : A_MEDIAS;
   return (
     <div
-      className="cnt"
+      className="cnt banco__desliza"
       style={con({ '--este-paso': paso, '--hilos': estado.hilos.length, '--hasta': hasta })}
     >
-      <div className="cnt-lamina">
-        <Lamina
-          estado={estado}
-          configuracion={configuracion}
-          sucesos={sucesos}
-          pieza={pieza}
-          relacion={relacion}
-          dato={{ 'data-valor': '' }}
-        />
-      </div>
-      {/* Mientras el número va de camino, cada uno sigue teniendo lo suyo. */}
-      {anterior !== null && medio === 'pantalla' && (
-        <div className="cnt-lamina cnt-lamina--antes" aria-hidden>
-          <Lamina estado={anterior} configuracion={configuracion} sucesos={[]} {...SIN_TOCAR} />
+      <div className="cnt-sitio">
+        <div className="cnt-lamina">
+          <Lamina
+            estado={estado}
+            configuracion={configuracion}
+            sucesos={sucesos}
+            pieza={pieza}
+            relacion={relacion}
+            dato={{ 'data-valor': '' }}
+          />
         </div>
-      )}
+        {/* Mientras el número va de camino, cada uno sigue teniendo lo suyo. */}
+        {anterior !== null && medio === 'pantalla' && (
+          <div className="cnt-lamina cnt-lamina--antes" aria-hidden>
+            <Lamina estado={anterior} configuracion={configuracion} sucesos={[]} {...SIN_TOCAR} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

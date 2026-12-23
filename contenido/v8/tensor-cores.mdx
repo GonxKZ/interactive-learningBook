@@ -173,7 +173,11 @@ Hay algo raro en la primera fila de la tabla. La multiplicación con `FFMA` tamb
 
 Las FMA van de una en una, y cada una redondea al número más cercano. El Tensor Core suma ocho productos de golpe, y eso le ayuda con los de 0,5, que las FMA pierden todos. Pero antes de sumarlos corta cada uno. Aquí se queda con las mitades y tira lo que sobra, así que cuatro de 0,25 no suman nada, y de cada 0,96 solo cuenta 0,5.
 
-La regla completa es corta. De la suma y los ocho productos se mira el más grande, y todos se cortan a 24 bits por debajo de él. Se suman, y el resultado se corta a las 24 cifras de un `float`. La hemos escrito en C++ y la hemos comparado con la GPU en casos al azar:
+La regla completa es corta. De la suma y los ocho productos se mira el más grande, y todos se cortan a 24 bits por debajo de él. Se suman, y el resultado se corta a las 24 cifras de un `float`. El tamaño de un producto se saca sumando los exponentes de sus dos factores, sin mirar el resultado:
+
+<Codigo ejemplo="tensor-cores/redondeo" archivo="regla.cu" region="regla" />
+
+La hemos comparado con la GPU en casos al azar:
 
 <Salida ejemplo="tensor-cores/redondeo" paso="regla" />
 
@@ -222,7 +226,7 @@ Con un solo búfer, cada tramo paga una espera a la memoria global. Si los tramo
   </Respuesta>
 </Predice>
 
-Del primer kernel al mejor el caudal casi se multiplica por cuatro, sin cambiar de instrucción. Queda a un 6 % de cuBLAS, y cuBLAS queda a un 7 % del máximo. Nsight Systems dice que el kernel que elige la biblioteca usa también teselas de 128 × 128 y cuatro warps. No sabemos de dónde saca lo que nos falta.
+Del primer kernel al mejor el caudal casi se multiplica por cuatro, sin cambiar de instrucción. Queda a un 6 % de cuBLAS, y cuBLAS queda a otro 6 % del máximo. Nsight Systems dice que el kernel que elige la biblioteca usa también teselas de 128 × 128 y cuatro warps. No sabemos de dónde saca lo que nos falta.
 
 ## Pedírselo a cuBLAS
 

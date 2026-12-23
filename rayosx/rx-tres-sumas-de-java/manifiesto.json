@@ -1,0 +1,11 @@
+{
+  "id": "rx-tres-sumas-de-java",
+  "titulo": "Tres sumas de Java",
+  "archivo": "Sumas.java",
+  "capas": [
+    {
+      "id": "bytecode",
+      "genera": "bytecode-jvm"
+    }
+  ]
+}

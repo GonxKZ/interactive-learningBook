@@ -1,0 +1,73 @@
+{
+  "id": "lenguaje-e-implementacion/v8",
+  "huella": "4871d9b86a9516faddc1e1d6dfb89ce588ec865bb4be6156bbf9036cd54dbde4",
+  "huellas": {
+    "manifiesto": "853fe75ba2c9216e880cf4bb6bb569a6782c5d982d18acd3102599452aa5ce00",
+    "archivos": [
+      {
+        "nombre": "suma.js",
+        "huella": "31a60e9ceffe524096ac4e24e72fe05913f5b913e580cfa9ab396678aa66ec3f"
+      },
+      {
+        "nombre": "apunte.js",
+        "huella": "839baffd5555b30f17fa34aa38fa8a4c50c287d7acc8ccd42bae28ceb0d3d864"
+      },
+      {
+        "nombre": "otra-vez.js",
+        "huella": "e33ce1a4077eb3511e18086a94d5de0cbffadaba94764d84b00fb0f851c9e5f3"
+      },
+      {
+        "nombre": "codigo.sh",
+        "huella": "5d22c930276b55557de2e62bfa495072942fe5adb3a937bc78b76274c4b37050"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:25:40.873Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "bytecode",
+      "orden": "node --print-bytecode --print-bytecode-filter=suma suma.js | sed -n 's/^.*@ *\\([0-9]*\\) : [0-9a-f ]*[0-9a-f]  */\\1  /p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0  Ldar a1\n2  Add a0, [0]\n5  Return\n",
+      "errores": ""
+    },
+    {
+      "id": "apunte",
+      "orden": "node --allow-natives-syntax apunte.js | grep -E '^(antes|después)|slot #0' | sed 's/ - slot #0 BinaryOp //; s/ {//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes de llamarla\nBinaryOp:None\ndespués de suma(1, 2)\nBinaryOp:SignedSmall\ndespués de suma(1.5, 2)\nBinaryOp:Number\ndespués de suma('a', 2)\nBinaryOp:Any\n",
+      "errores": ""
+    },
+    {
+      "id": "codigo",
+      "orden": "sh codigo.sh suma.js 19 54\necho …\nsh codigo.sh suma.js a0 a8",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  19  movq rdx,[rbp+0x18]\n  1d  testb rdx,0x1\n  20  jnz <+0xa0>\n  26  movq rcx,rdx\n  29  sarq rcx, 32\n  2d  movl rcx,rcx\n  2f  movq rdi,[rbp+0x20]\n  33  testb rdi,0x1\n  37  jnz <+0xa4>\n  3d  movq r8,rdi\n  40  sarq r8, 32\n  44  movl r8,r8\n  47  addl r8,rcx\n  4a  jo <+0xa8>\n  50  shlq r8, 32\n  54  movq rax,r8\n…\n  a0  call [r13-0x28]         ; 'not a Smi'\n  a4  call [r13-0x28]         ; 'not a Smi'\n  a8  call [r13-0x28]         ; 'overflow'\n",
+      "errores": ""
+    },
+    {
+      "id": "traza",
+      "orden": "node --no-maglev --no-use-osr --no-concurrent-recompilation --trace-deopt suma.js | sed -E 's/0x[0-9a-f]+ //g; s/ \\(sfi = [^)]*\\)//; s/, FP to SP.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[bailout (kind: deopt-eager, reason: not a Smi): begin. deoptimizing <JSFunction suma>, <Code TURBOFAN_JS>, opt id 0, bytecode offset 2, deopt exit 0\nno es un número\n5\n",
+      "errores": ""
+    },
+    {
+      "id": "segunda",
+      "orden": "sh codigo.sh otra-vez.js 19 2b 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  19  movq rax,[rbp+0x18]\n  1d  movq rbx,[rbp+0x20]\n  21  movq rsi,‹A›    ;; object: <NativeContext[302]>\n  2b  call ‹B›  (Add)    ;; near builtin entry\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rx-un-bucle-que-nadie-nota",
+  "titulo": "Dos esperas y una sola queda",
+  "archivo": "espera.c",
+  "capas": [
+    {
+      "id": "o0",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O0"
+    },
+    {
+      "id": "o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    }
+  ]
+}

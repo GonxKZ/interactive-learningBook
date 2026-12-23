@@ -1,0 +1,68 @@
+{
+  "id": "lenguaje-e-implementacion/runtime",
+  "huella": "b938bc517a46d5984e2844d701d431305745a22efd1750f1697048ab252ad58f",
+  "huellas": {
+    "manifiesto": "305dc4ea62cc09fc83790a9ee5aa3d3fae43a1f677b891ded219be9169702046",
+    "archivos": [
+      {
+        "nombre": "hola.c",
+        "huella": "ca0011664667e9505d28233a6d1d0fa470eb6f482325c30d0b3aa01ac7fa35b3"
+      },
+      {
+        "nombre": "hola.py",
+        "huella": "d23216b73153c68fd38fe6c578925442c67da3504b9b72439979f8e41c911af2"
+      },
+      {
+        "nombre": "hola.js",
+        "huella": "eaf815c0e56f7ee59a624bec6fccd9ac6bee662dc36b765c3e52d05cf95555ca"
+      },
+      {
+        "nombre": "Hola.java",
+        "huella": "42eef41b76cbb9d5a33605eee379fc4a510e4b414c1e8f761477fe9d03b7f364"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:27:30.778Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 37.71
+  },
+  "pasos": [
+    {
+      "id": "hilos",
+      "orden": "gcc -std=c23 hola.c -o hola && ./hola\npython3 hola.py\nnode hola.js\njavac Hola.java && java Hola | head -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola, soy 1\nhola, soy 1\nhola, soy 7\nhola, soy 18\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Hola.java && java Hola | tail -n +2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  C1 CompilerThre\n  C2 CompilerThre\n  Common-Cleaner\n  Finalizer\n  G1 Conc\n  G1 Main Marker\n  G1 Refine\n  G1 Service\n  GC Thread\n  Monitor Deflati\n  Notification Th\n  Reference Handl\n  Service Thread\n  Signal Dispatch\n  VM Periodic Tas\n  VM Thread\n  java, 2\n",
+      "errores": ""
+    },
+    {
+      "id": "zz",
+      "orden": "java -XX:+PrintFlagsFinal -version | grep -E \"TieredStop|MaxHeapSize|NeverAct|AlwaysAct|UseSerialGC|UseG1GC|CICompilerCount |CompilationMode\"; nproc; ulimit -a",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     bool AlwaysActAsServerClassMachine            = false                                     {product} {default}\n     intx CICompilerCount                          = 12                                        {product} {ergonomic}\n    ccstr CompilationMode                          = default                                   {product} {default}\n   size_t MaxHeapSize                              = 8082423808                                {product} {ergonomic}\n     bool NeverActAsServerClassMachine             = false                                  {pd product} {default}\n   size_t SoftMaxHeapSize                          = 8082423808                             {manageable} {ergonomic}\n     intx TieredStopAtLevel                        = 4                                         {product} {default}\n     bool UseG1GC                                  = true                                      {product} {ergonomic}\n     bool UseSerialGC                              = false                                     {product} {default}\n16\nreal-time non-blocking time  (microseconds, -R) unlimited\ncore file size              (blocks, -c) 0\ndata seg size               (kbytes, -d) unlimited\nscheduling priority                 (-e) 0\nfile size                   (blocks, -f) 262144\npending signals                     (-i) 122901\nmax locked memory           (kbytes, -l) 8192\nmax memory size             (kbytes, -m) unlimited\nopen files                          (-n) 1024\npipe size                (512 bytes, -p) 8\nPOSIX message queues         (bytes, -q) 819200\nreal-time priority                  (-r) 0\nstack size                  (kbytes, -s) 8192\ncpu time                   (seconds, -t) unlimited\nmax user processes                  (-u) 122901\nvirtual memory              (kbytes, -v) unlimited\nfile locks                          (-x) unlimited\n",
+      "errores": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-26.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-26.04.1-Ubuntu, mixed mode, sharing)\n"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "lenguaje-e-implementacion/trazas",
+  "titulo": "Grabar una vuelta de un bucle",
+  "archivos": [
+    "traza.py"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "traza",
+      "titulo": "La traza y las vueltas que se dan en ella",
+      "orden": "python3 traza.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "s = 400500"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "robo-de-trabajo/fijo",
+  "huella": "66c7c7b226e6839ce9de4ce13d12fa8bbcf59c9f0412c22ce8d54ba5896828fd",
+  "huellas": {
+    "manifiesto": "a55fd42a4db898ffdbe5d9855fc75079ea16c7030951c76fc01121e25412c4bc",
+    "archivos": [
+      {
+        "nombre": "fijo.cpp",
+        "huella": "2e3d89a3e1a14424fdea49c4bd4db5dc5858bf3e26d244f20850adb7a4c0fcb4"
+      },
+      {
+        "nombre": "figura.cpp",
+        "huella": "b88cf649510848d0b3739ed7b19ded71bda20334a02c164fb8d058b42b1d5504"
+      },
+      {
+        "nombre": "dibujo.h",
+        "huella": "af5f2114bb6b9f93d338b8800f10eafa50431d721d4e9c29c77db496b0b8a699"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:44:01.775Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.79
+  },
+  "pasos": [
+    {
+      "id": "figura",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra figura.cpp -o figura && ./figura",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                                                \n                                                                \n                                          -#---                 \n                                        ---+#---                \n                                 -++---+++++#++--+------        \n                              --+-+##################---        \n                  ----+--+-----+#######################--       \n              ---+--+#################################+-        \n              ---+--+#################################+-        \n                  ----+--+-----+#######################--       \n                              --+-+##################---        \n                                 -++---+++++#++--+------        \n                                        ---+#---                \n                                          -#---                 \n                                                                \n                                                                \nvueltas 45306042, la fila que más 384638\n",
+      "errores": ""
+    },
+    {
+      "id": "reparto",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra fijo.cpp -o fijo && ./fijo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "trabaja             0      1      2      3      4      5      6      7   veces\nfranjas           0 %    4 %   43 %   98 %  100 %   44 %    4 %    0 %     2.9\nalternas        100 %   98 %   98 %   99 %   98 %   99 %  100 %  100 %     7.9\n",
+      "errores": ""
+    }
+  ]
+}

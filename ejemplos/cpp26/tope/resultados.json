@@ -1,0 +1,37 @@
+{
+  "id": "cpp26/tope",
+  "huella": "824ecef0d8ebfef489cfb0609b6d4e9d78c1a4bc75b115c4481f3de7f9a2bd78",
+  "huellas": {
+    "manifiesto": "83c2055d20de6ab8c8ba8065a037e3af1e63154f549444f56fb06d2ae3893580",
+    "archivos": [
+      {
+        "nombre": "brillo.cpp",
+        "huella": "ebef4bff9307f338a15af914c64692b0a869c1441ab81193d5107a949f1223a6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:26:58.552Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "viejo",
+      "orden": "g++ -std=c++26 -Wall -Wextra brillo.cpp -o brillo && ./brillo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "250 + 20 = 255, y la macro vale 202311\n",
+      "errores": ""
+    },
+    {
+      "id": "nuevo",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -DCON_EL_NOMBRE_DE_N5050 -c brillo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "brillo.cpp: In function ‘int main()’:\nbrillo.cpp:8:19: error: ‘saturating_add’ is not a member of ‘std’\n"
+    }
+  ]
+}

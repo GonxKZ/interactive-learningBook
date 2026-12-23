@@ -11,7 +11,7 @@
     {
       "id": "norma",
       "explica": "semantica",
-      "variante": "C23, vida de los objetos y `free`",
+      "variante": "C23, vida de los objetos y free",
       "categoria": "norma",
       "cita": { "recurso": "04-especificacion-2024-wg14-c23-n3220", "lugar": "§6.2.4, párr. 2, y §7.24.3.3, párr. 2" },
       "lineas": [

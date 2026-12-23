@@ -1,0 +1,32 @@
+{
+  "id": "conceptos/biblioteca",
+  "titulo": "Lo que contestan los conceptos de la biblioteca",
+  "determinista": true,
+  "archivos": [
+    "tabla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Seis tipos y cinco conceptos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "unique_ptr<int>  false  true   false  false  true"
+        }
+      }
+    },
+    {
+      "id": "tabla-clang",
+      "titulo": "Seis tipos y cinco conceptos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "unique_ptr<int>  false  true   false  false  true"
+        }
+      }
+    }
+  ]
+}

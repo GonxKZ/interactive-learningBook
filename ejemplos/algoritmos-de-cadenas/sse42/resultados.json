@@ -1,0 +1,44 @@
+{
+  "id": "algoritmos-de-cadenas/sse42",
+  "huella": "4c0a803653e294e3131ab9eb319218fc9230ebb602e61f59f5885de1fbd57f91",
+  "huellas": {
+    "manifiesto": "061f6bb4840281d9450870cfe5c2c129eda3a0a0d9f80daea9ab2d461139ade6",
+    "archivos": [
+      {
+        "nombre": "sse42.hpp",
+        "huella": "f26a095591423f01e488ce63ffd47a87b4c79e5284bece0e83850b3690fed931"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "58fc196fff779a2fd654303942499590b2473e40791f7c7269a1e1016d3c15fa"
+      },
+      {
+        "nombre": "reloj.hpp",
+        "huella": "4a477b4b7c8e05644ec265395426a7e26faeb32cb8962380714d0ffb8a7fb02a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:00:57.679Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.83
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -msse4.2 medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[busca un patron.] 9\n[aquí no hay nad] 16\n[a medias: el pat] 13\ncon 26 letras, 0.64 ciclos por letra\ncon  4 letras, 0.62 ciclos por letra\n",
+      "errores": ""
+    }
+  ]
+}

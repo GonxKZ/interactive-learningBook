@@ -54,5 +54,9 @@ describe('las marcas de los textos que van en un atributo', () => {
     expect(pagina('<p>En Bash, <code>`date`</code></p><script>`a`</script><pre>`b`</pre>')).toEqual([]);
     expect(pagina('<textarea>.text : { *(.text*) }</textarea>')).toEqual([]);
     expect(pagina('<p>[14, p. 17, [K65]]</p><p>S* y R*, dirty_*, 3 * 4 * 5</p>')).toEqual([]);
+    expect(
+      pagina('<p>m · log* n, y sale log**:</p><p>Para log** es igual, y con log**, también.</p>'),
+    ).toEqual([]);
+    expect(pagina('<p>pegada**así**</p><p>o ** abierta</p>')).toEqual(['pegada**así**', 'o ** abierta']);
   });
 });

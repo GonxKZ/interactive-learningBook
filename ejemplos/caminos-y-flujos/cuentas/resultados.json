@@ -1,0 +1,53 @@
+{
+  "id": "caminos-y-flujos/cuentas",
+  "huella": "4d54aff7e89bbad22e58accb6f90e5633347837d4451dd98a015a09856594df0",
+  "huellas": {
+    "manifiesto": "a6c5e5beae74d3cc1bccd856c03e4b0ba8bd2eddc684d7b249b9b33b690ac23d",
+    "archivos": [
+      {
+        "nombre": "ciudad.hpp",
+        "huella": "d8996feb60971e2afdde9c7ef39143aacd8a2cc92f9e727719469bacd44cf99b"
+      },
+      {
+        "nombre": "dos-lados.hpp",
+        "huella": "c582e08a18139949d13136cee9f52d7cb57445ff5e7ea9a98439d378599f23d1"
+      },
+      {
+        "nombre": "cuentas.cpp",
+        "huella": "b660682a24b6229456c1a33f7ebde9e24eaf007750bd8f2914b81143294bf62b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:35:31.452Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "viajes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuentas.cpp -o cuentas && ./cuentas viajes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "calles de 10 a 20 segundos      cerradas  de la ciudad\nparando al llegar          1923024   45.8 %\ndesde los dos extremos     1383845   33.0 %\nA*                          694821   16.6 %\nde las que cierra A*, en el rectángulo que va de un extremo al otro: 75.8 %\nviajes en los que no coinciden: 0\nviajes en los que el primer encuentro no está en el mejor camino: 9\n",
+      "errores": ""
+    },
+    {
+      "id": "parecidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuentas.cpp -o cuentas && ./cuentas parecidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "calles de 10 a 11 segundos      cerradas  de la ciudad\nparando al llegar          1963160   46.8 %\ndesde los dos extremos     1456530   34.7 %\nA*                          394279    9.4 %\nde las que cierra A*, en el rectángulo que va de un extremo al otro: 99.3 %\nviajes en los que no coinciden: 0\nviajes en los que el primer encuentro no está en el mejor camino: 12\n",
+      "errores": ""
+    },
+    {
+      "id": "exagerar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuentas.cpp -o cuentas && ./cuentas exagerar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por calle      cerradas  segundos  de más\n        0       3643071     24733    0.0 %\n        5       2788582     24733    0.0 %\n       10       1352908     24733    0.0 %\n       12        479879     24812    0.3 %\n       14          2851     25970    5.0 %\n       16          2149     26879    8.7 %\n       20          2049     27366   10.6 %\n",
+      "errores": ""
+    }
+  ]
+}

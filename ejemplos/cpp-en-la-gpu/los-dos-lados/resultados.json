@@ -1,0 +1,75 @@
+{
+  "id": "cpp-en-la-gpu/los-dos-lados",
+  "huella": "bedfc3882ae13f0ba615e168534a98e1e5b2cfbc1bd25775bef26c4f99e9f2cd",
+  "huellas": {
+    "manifiesto": "415f1ec8501fd372f158321151347353b994500636d7beec0ca304853cf49c7a",
+    "archivos": [
+      {
+        "nombre": "doble.cu",
+        "huella": "a9df9cf22b1774fb9f8953aadfb7a399867b42a2b28c794706b24f65db36cb21"
+      },
+      {
+        "nombre": "quien.cu",
+        "huella": "b2b64637d349e3383ee3b0d69431dbd71fb5f096b5801843a34a437abd8bda7c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:41:19.516Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "avisa",
+      "orden": "nvcc -std=c++20 -arch=sm_89 doble.cu -o doble",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "doble.cu(6): warning #20011-D: calling a __host__ function(\"mas_uno(int)\") from a __host__ __device__ function(\"diez_veces\") is not allowed\n\nRemark: The warnings can be suppressed with \"-diag-suppress <warning-number>\"\n\n"
+    },
+    {
+      "id": "ejecuta",
+      "orden": "./doble",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la CPU: 50\nen la GPU: 4, no error\n",
+      "errores": ""
+    },
+    {
+      "id": "ptx",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx doble.cu -o - 2> /dev/null | sed -n '/entry/,/^}/p' | grep -v '^$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".visible .entry _Z6kernelPi(\n\t.param .u64 _Z6kernelPi_param_0\n)\n{\n\tret;\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "error-de-verdad",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -Werror cross-execution-space-call -c doble.cu",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "doble.cu(6): error: calling a __host__ function(\"mas_uno(int)\") from a __host__ __device__ function(\"diez_veces\") is not allowed\n\n1 error detected in the compilation of \"doble.cu\".\n"
+    },
+    {
+      "id": "quien-nvcc",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -c quien.cu",
+      "codigoDeSalida": 2,
+      "senal": null,
+      "salida": "",
+      "errores": "quien.cu(9): error: function \"quien\" has already been defined (previous definition at line 8)\n  __attribute__((device)) int quien() { return 2; }\n                              ^\n\n1 error detected in the compilation of \"quien.cu\".\n"
+    },
+    {
+      "id": "quien-clang",
+      "orden": "clang++ -std=c++20 -O2 -nocudainc -nocudalib --cuda-gpu-arch=sm_89 --cuda-device-only -S quien.cu -o - 2> /dev/null | grep st.global",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tst.global.b32 \t[%rd2], 2;\n",
+      "errores": ""
+    }
+  ]
+}

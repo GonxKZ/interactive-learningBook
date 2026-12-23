@@ -1,0 +1,38 @@
+{
+  "id": "traits-y-sfinae/maquina",
+  "huella": "c696c161004b5fb0b41ef91c4379aa6009d792da1eb08a397d244c25dbbc8d52",
+  "huellas": {
+    "manifiesto": "be754a2a4754e883fd2e28d2ac4bc6503fb8e5962e53f7ffe0e4a735c1ee6ac8",
+    "archivos": [
+      {
+        "nombre": "maquina.cpp",
+        "huella": "09bd7f06848802e9ddaf87a15a1fae6ac615a8728f1f8967a4f1d6ee2f36325b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:06:20.124Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "maquina",
+      "orden": "g++ -std=c++23 -Wall -Wextra maquina.cpp -o maquina && ./maquina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "maquina-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra maquina.cpp -o maquina && ./maquina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

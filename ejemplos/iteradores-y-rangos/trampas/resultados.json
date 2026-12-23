@@ -1,0 +1,117 @@
+{
+  "id": "iteradores-y-rangos/trampas",
+  "huella": "6cc6f89aca7b6cd2477917b37b3fa0569d369100f7d6263851a7b270cb7077cc",
+  "huellas": {
+    "manifiesto": "e424bcfcb98938eb56cc01eb133736139f7c02188a9268aab345170193633b4a",
+    "archivos": [
+      {
+        "nombre": "dentro.cpp",
+        "huella": "ae8581d02f36728d81aeaae31078c665ac362c4782899f759d6d3c93ab6bdfd1"
+      },
+      {
+        "nombre": "colgante.cpp",
+        "huella": "2de6228e390c379d177c87c87cd50e1174f9eb02c1c834d4ec3e22bf43655d8d"
+      },
+      {
+        "nombre": "cambiar.cpp",
+        "huella": "260ae7814d271f43b6ab12039377fd7fbe32ae1184a343a4b558bf3749fa4f0d"
+      },
+      {
+        "nombre": "filtro.cpp",
+        "huella": "7c871ea3917f34a3173232b6689897a8cb69b9957cde29d053a8a7ba98decb16"
+      },
+      {
+        "nombre": "constante.cpp",
+        "huella": "607c40fb7f454eea3415b57c57eaa9fbb184c1d060de1f93ef3864eaea8f9649"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:07:12.376Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.57
+  },
+  "pasos": [
+    {
+      "id": "dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[\"Ana\", \"Maximiliano Fernández\"] de 16 bytes\n[\"Ana\", \"Maximiliano Fernández\"] de 32 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "dentro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[\"Ana\", \"Maximiliano Fernández\"] de 16 bytes\n[\"Ana\", \"Maximiliano Fernández\"] de 32 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "colgante-asan",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address colgante.cpp -o colgante && ./colgante 2>&1 | grep -E \"ERROR|READ of|freed by\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ERROR: AddressSanitizer: stack-use-after-scope on address ‹A›\nREAD of size 8 at ‹A› thread T0\n",
+      "errores": ""
+    },
+    {
+      "id": "cambiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cambiar.cpp -o cambiar && ./cambiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2, 4]\n[7, 8]\n",
+      "errores": ""
+    },
+    {
+      "id": "cambiar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cambiar.cpp -o cambiar && ./cambiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2, 4]\n[7, 8]\n",
+      "errores": ""
+    },
+    {
+      "id": "filtro",
+      "orden": "g++ -std=c++23 -Wall -Wextra filtro.cpp -o filtro && ./filtro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 3, 3, 5]\n[3]\n",
+      "errores": ""
+    },
+    {
+      "id": "filtro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra filtro.cpp -o filtro && ./filtro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 3, 3, 5]\n[3]\n",
+      "errores": ""
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c constante.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "constante.cpp: In instantiation of ‘void escribir(const auto:55&) [with auto:55 = std::ranges::filter_view<std::ranges::ref_view<std::vector<int, std::allocator<int> > >, main()::<lambda(int)> >]’:\nconstante.cpp:13:13:   required from here\n   13 |     escribir(v | std::views::filter([](int n) { return n % 2 == 0; }));\n      |     ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nconstante.cpp:6:5: error: passing ‘const std::ranges::filter_view<std::ranges::ref_view<std::vector<int, std::allocator<int> > >, main()::<lambda(int)> >’ as ‘this’ argument discards qualifiers [-fpermissive]\n    6 |     for (int n : rango) std::print(\"{} \", n);\n      |     ^~~\nIn file included from constante.cpp:2:\n/usr/include/c++/15/ranges:1832:7: note:   in call to ‘constexpr std::ranges::filter_view<_Vp, _Pred>::_Iterator std::ranges::filter_view<_Vp, _Pred>::begin() [with _Vp = std::ranges::ref_view<std::vector<int, std::allocator<int> > >; _Pred = main()::<lambda(int)>]’\n 1832 |       begin()\n      |       ^~~~~\nconstante.cpp:6:5: error: passing ‘const std::ranges::filter_view<std::ranges::ref_view<std::vector<int, std::allocator<int> > >, main()::<lambda(int)> >’ as ‘this’ argument discards qualifiers [-fpermissive]\n    6 |     for (int n : rango) std::print(\"{} \", n);\n      |     ^~~\n/usr/include/c++/15/ranges:1846:7: note:   in call to ‘constexpr auto std::ranges::filter_view<_Vp, _Pred>::end() [with _Vp = std::ranges::ref_view<std::vector<int, std::allocator<int> > >; _Pred = main()::<lambda(int)>]’\n 1846 |       end()\n      |       ^~~\n"
+    },
+    {
+      "id": "constante-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c constante.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "constante.cpp:6:16: error: 'this' argument to member function 'begin' has type 'const std::ranges::filter_view<std::ranges::ref_view<std::vector<int>>, (lambda at constante.cpp:13:37)>', but function is not marked const\n    6 |     for (int n : rango) std::print(\"{} \", n);\n      |                ^\nconstante.cpp:13:5: note: in instantiation of function template specialization 'escribir<std::ranges::filter_view<std::ranges::ref_view<std::vector<int>>, (lambda at constante.cpp:13:37)>>' requested here\n   13 |     escribir(v | std::views::filter([](int n) { return n % 2 == 0; }));\n      |     ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/ranges:1832:7: note: 'begin' declared here\n 1832 |       begin()\n      |       ^\nconstante.cpp:6:16: note: when looking up 'begin' function for range expression of type 'const std::ranges::filter_view<std::ranges::ref_view<std::vector<int>>, (lambda at constante.cpp:13:37)>'\n    6 |     for (int n : rango) std::print(\"{} \", n);\n      |                ^\n1 error generated.\n"
+    }
+  ]
+}

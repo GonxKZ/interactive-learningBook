@@ -1,0 +1,43 @@
+{
+  "id": "corutinas-en-cpp/mango",
+  "titulo": "Una dirección que no cuida de nada",
+  "archivos": [
+    "contador.hpp",
+    "copias.cpp",
+    "pasarse.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "copias",
+      "titulo": "Dos copias del mismo mango",
+      "orden": "g++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 8 bytes"
+        }
+      }
+    },
+    {
+      "id": "sin-destruir",
+      "titulo": "Sin llamar a destroy",
+      "orden": "g++ -std=c++23 -DSIN_DESTRUIR copias.cpp -o copias && valgrind -q --leak-check=full --log-file=perdidas.txt ./copias && sed -E 's/^==[0-9]+== //' perdidas.txt | grep lost",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "definitely lost"
+        }
+      }
+    },
+    {
+      "id": "pasarse",
+      "titulo": "Un resume de más",
+      "orden": "g++ -std=c++23 -Wall -Wextra pasarse.cpp -o pasarse && ./pasarse",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

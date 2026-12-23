@@ -1,0 +1,65 @@
+{
+  "id": "corutinas-en-cpp/colgante",
+  "huella": "fec4c066142abd5e7c93d563ae954f9564ce73baf9e696020a2f7f47951fc8ba",
+  "huellas": {
+    "manifiesto": "d7cf1e2d322ba58cbf171737c9e65f24dfa61440bcb1bd41d180a8f99144b3db",
+    "archivos": [
+      {
+        "nombre": "generador.hpp",
+        "huella": "65f4005e44d890d1db87e5e222fd0cc37bb73ee572bdaade0321bb026b1d298e"
+      },
+      {
+        "nombre": "prefijo.cpp",
+        "huella": "082f86a25743606e906cb3c2289dbdae50148372503f4465b332a26351361df6"
+      },
+      {
+        "nombre": "captura.cpp",
+        "huella": "de9cc46b0e9ff842501a485f35e9da7178b718048eee903afd057a628f0c34fb"
+      },
+      {
+        "nombre": "captura-bien.cpp",
+        "huella": "1b71bcf5342e15aea6404613ea444fee614971c69f19535f48611e764f185a87"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:06:57.343Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "referencia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address prefijo.cpp -o prefijo && ./prefijo 2> aviso.txt || { grep -E 'ERROR|<==|SUMMARY' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: stack-use-after-scope on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\n    [160, 192) '<unknown>' <== Memory access at offset 160 is inside this variable\nSUMMARY: AddressSanitizer: stack-use-after-scope prefijo.cpp:13 in letras\n"
+    },
+    {
+      "id": "valor",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPOR_VALOR prefijo.cpp -o prefijo && ./prefijo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Guadalquivir navegable\n",
+      "errores": ""
+    },
+    {
+      "id": "captura",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address captura.cpp -o captura && ./captura 2> aviso.txt || { grep -E 'ERROR|<==|SUMMARY' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: stack-use-after-return on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\n    [32, 56) 'recorre' (line 7) <== Memory access at offset 32 is inside this variable\nSUMMARY: AddressSanitizer: stack-use-after-return captura.cpp:8 in operator()\n"
+    },
+    {
+      "id": "captura-bien",
+      "orden": "g++ -std=c++23 -Wall -Wextra captura-bien.cpp -o captura-bien && ./captura-bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 4 6 \n",
+      "errores": ""
+    }
+  ]
+}

@@ -272,7 +272,7 @@ Si no hay un programa detrás, la buena se marca con `correcta`:
 
 ### `<Mito n>`
 
-El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`. Antes de apostar se ve entero el programa que lo desmiente: si su ejemplo tiene varios archivos, el mito dice cuál en `contraejemplo.archivo`, y sin él la página no se construye.
+El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`. La creencia va en una tira de papel, y se rasga cuando el lector apuesta. Antes de apostar se ve entero el programa que la desmiente: si su ejemplo tiene varios archivos, el mito dice cuál en `contraejemplo.archivo`, y sin él la construcción se detiene. Acierta la opción que describe lo que hizo de verdad ese programa: si no la describe ninguna, o la describen dos, también se detiene. Escribe la creencia como se oye y en una sola frase, porque se rasga entre dos de sus palabras. Cada mito tiene además su página, en `/mitos/6/`, y sale con los demás en `/mitos/`.
 
 ```mdx
 <Mito n={6} />
@@ -306,6 +306,6 @@ Las que nadie ha tocado se siguen compartiendo.
 
 ## Texto dentro de los datos
 
-Las fichas, relaciones, términos y mitos admiten un marcado mínimo: `` `código` ``, `*énfasis*`, `**fuerza**` y `[[linea-de-cache|las líneas]]` para enlazar con la ontología. Para escribir una de esas marcas tal cual se le pone delante una barra invertida.
+Las fichas, relaciones, términos y mitos admiten un marcado mínimo: `` `código` ``, `*énfasis*`, `**fuerza**` y `[[linea-de-cache|las líneas]]` para enlazar con la ontología. Los vínculos `presupone` y `es-un` de un término dicen también en qué estrato del glosario va: cada palabra descansa sobre las que declara así. Para escribir una de esas marcas tal cual se le pone delante una barra invertida.
 
 Los textos que van en un atributo (`titulo`, `pregunta`, `adelanto`) no pasan por Markdown, pero entienden esas mismas marcas: `` titulo="Al `recibir` le falta algo" `` sale con su código. El lugar de una cita, `en`, también; como se copia de la obra, un corchete o un asterisco sueltos se quedan como están.

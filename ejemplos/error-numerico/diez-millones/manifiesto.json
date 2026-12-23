@@ -1,0 +1,21 @@
+{
+  "id": "error-numerico/diez-millones",
+  "titulo": "Diez millones de sumas de 0,1 en un float",
+  "archivos": [
+    "suma.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 suma.c -o suma -lm && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1087937.0000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

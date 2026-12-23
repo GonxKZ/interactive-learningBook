@@ -1,0 +1,43 @@
+{
+  "id": "inferencia/parametrica",
+  "titulo": "Lo que puede hacer quien no sabe el tipo",
+  "archivos": [
+    "libre.py",
+    "Mira.java",
+    "solo.rs"
+  ],
+  "pasos": [
+    {
+      "id": "libre",
+      "titulo": "Cambiar antes o después",
+      "orden": "python3 libre.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distinto"
+        }
+      }
+    },
+    {
+      "id": "mira",
+      "titulo": "Una que sí mira",
+      "orden": "javac Mira.java && java Mira",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola 4"
+        }
+      }
+    },
+    {
+      "id": "solo",
+      "titulo": "Sumar uno a lo que sea",
+      "orden": "rustc --edition 2024 solo.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0369"
+      }
+    }
+  ],
+  "determinista": true
+}

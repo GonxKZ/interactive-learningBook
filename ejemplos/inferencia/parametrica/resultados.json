@@ -1,0 +1,56 @@
+{
+  "id": "inferencia/parametrica",
+  "huella": "cad100f62660304e85855d0a03b97c8f318b343427ae101d65da1cce23426e6f",
+  "huellas": {
+    "manifiesto": "91fc5ed84a017875436ad7db8ab16ad178bc45a669ddf54e1c5b30560fe273ae",
+    "archivos": [
+      {
+        "nombre": "libre.py",
+        "huella": "e5b4536aec0c21fc0b0d3efe6412f51ba81ca9015ad68de5a7d29cbfbf3604c9"
+      },
+      {
+        "nombre": "Mira.java",
+        "huella": "305dbd3c88e397a3dfa6168b4891946a8772360427fdcaf45dee2a8f2129a683"
+      },
+      {
+        "nombre": "solo.rs",
+        "huella": "e54d09ad8b0aa20840431c72d01bb365dcc721f2e37963fb8020b97a7ade530e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:46:53.125Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "libre",
+      "orden": "python3 libre.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "invierte       [-5, -1, -4, -1, -3] [-5, -1, -4, -1, -3] igual\nsin_el_ultimo  [-3, -1, -4, -1] [-3, -1, -4, -1] igual\nordena         [-5, -4, -3, -1, -1] [-1, -1, -3, -4, -5] distinto\n",
+      "errores": ""
+    },
+    {
+      "id": "mira",
+      "orden": "javac Mira.java && java Mira",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola 4\n",
+      "errores": ""
+    },
+    {
+      "id": "solo",
+      "orden": "rustc --edition 2024 solo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0369]: cannot add `{integer}` to `T`\n --> solo.rs:2:7\n  |\n2 |     x + 1\n  |     - ^ - {integer}\n  |     |\n  |     T\n  |\nhelp: consider restricting type parameter `T` with trait `Add`\n  |\n1 | fn igual<T: std::ops::Add<i32, Output = T>>(x: T) -> T {\n  |           ++++++++++++++++++++++++++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0369`.\n"
+    }
+  ]
+}

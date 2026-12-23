@@ -1,0 +1,9 @@
+{
+  "id": "rx-deduccion-local-en-rust",
+  "titulo": "El tipo que llega en la línea siguiente",
+  "archivo": "deduce.rs",
+  "capas": [
+    { "id": "mir", "genera": "mir", "opciones": "--crate-type=lib" },
+    { "id": "o2", "genera": "ensamblador", "opciones": "--crate-type=lib -C opt-level=2" }
+  ]
+}

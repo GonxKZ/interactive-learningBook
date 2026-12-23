@@ -23,7 +23,7 @@ def cubo(x):
 print("primeras cuatro:", list(islice(pendientes(cubo, 2.0), 4)))
 print("con margen 0.001:", la_primera_estable(pendientes(cubo, 2.0), 0.001))
 for n, p in zip(count(1), pendientes(cubo, 2.0)):
-    if n in (10, 27, 54):
+    if n in (10, 27, 53):
         print(f"la número {n}: {p}")
-    if n == 54:
+    if n == 53:
         break

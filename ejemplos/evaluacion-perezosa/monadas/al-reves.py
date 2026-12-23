@@ -9,9 +9,9 @@ class Pendiente:
         return self.resultado
 
 # region: monada
-# Un cálculo recibe el contador de después y da su resultado y el contador de antes.
+# Un cálculo recibe el contador de después y da su resultado y el contador de antes, todo pendiente.
 def unidad(a):
-    return lambda despues: (Pendiente(lambda: a), despues)
+    return lambda despues: (a, despues)
 
 def ata(m, k):
     def calculo(despues):
@@ -36,6 +36,6 @@ programa = ata(paso, lambda _:
            unidad(n)))))
 
 resultado, antes = programa(Pendiente(lambda: 0))
-print("cuando se preguntó, faltaban", resultado.valor().valor(), "pasos")
+print("cuando se preguntó, faltaban", resultado.valor(), "pasos")
 print("en total había", antes.valor())
 # endregion

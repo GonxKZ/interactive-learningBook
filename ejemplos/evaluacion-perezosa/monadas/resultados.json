@@ -1,6 +1,6 @@
 {
   "id": "evaluacion-perezosa/monadas",
-  "huella": "54de8072d27c0995efbb87181b3f61ac20a63730ced7ab2799efdc863002e9e2",
+  "huella": "b38361836c68b87be8dbe61ce19984e2200548e3fe3d2047980c0b3fd4b139c9",
   "huellas": {
     "manifiesto": "1a4caaf49cd157dbc6af8d2f3fb4849f44da0285f7509e2a36268db25aeef88f",
     "archivos": [
@@ -10,15 +10,15 @@
       },
       {
         "nombre": "perezosa.py",
-        "huella": "6692e1fb9f39e4ae79673d01494775504752891ec459dedf06ce23c6bcaf96cc"
+        "huella": "05c44117a5ea752799a5706445ccd8fb3de4e6a8f9d894bf4a99e3065562b2f8"
       },
       {
         "nombre": "al-reves.py",
-        "huella": "5001d432bcd7398d1ed970bb11753b76443286dae9dbd69f199a7eaf897d7e2e"
+        "huella": "c2faa77d5f676d6440840829134defb36bd52ecd6f35bb5283553c868fb9d839"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:03:10.305Z",
+  "ejecutado": "2026-12-23T04:31:08.934Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

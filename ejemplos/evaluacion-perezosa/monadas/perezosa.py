@@ -9,20 +9,20 @@ class Pendiente:
         return self.resultado
 
 # region: monada
-# Un cálculo son dos cosas pendientes: los textos que produce y su resultado.
+# Un cálculo son una función que recorre los textos que produce y su resultado, pendiente.
 def unidad(a):
-    return iter(()), Pendiente(lambda: a)
+    return lambda: iter(()), Pendiente(lambda: a)
 
 def ata(m, k):
     salida, a = m
     resto = Pendiente(lambda: k(a.valor()))
     def textos():
-        yield from salida
-        yield from resto.valor()[0]
-    return textos(), Pendiente(lambda: resto.valor()[1].valor())
+        yield from salida()
+        yield from resto.valor()[0]()
+    return textos, Pendiente(lambda: resto.valor()[1].valor())
 
 def di(texto):
-    return iter((texto,)), Pendiente(lambda: None)
+    return lambda: iter((texto,)), Pendiente(lambda: None)
 # endregion
 
 # region: programa
@@ -31,6 +31,7 @@ def cuenta_desde(n):
     return ata(di(f"voy por {n}"), lambda _: cuenta_desde(n + 1))
 
 salida, _ = cuenta_desde(1)
+textos = salida()
 for _ in range(3):
-    print(next(salida))
+    print(next(textos))
 # endregion

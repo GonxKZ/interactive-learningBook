@@ -300,6 +300,30 @@ for (const [que, alto, estilo, dice] of [
   });
 }
 
+test('en el libro, dos renglones de código seguidos de un dibujo no se pisan', async ({ page }) => {
+  const { origen, pagina } = await abiertas().ponerEnElLibro('ins-muestra');
+  await abrirElLibro(page, `${origen}${pagina}`, { ancho: 320, alto: 568, letra: 100 });
+  const entreLosDos = await page
+    .locator('.banco__dibujo')
+    .first()
+    .evaluate((dibujo) => {
+      const [uno, dos] = ['int a = 1;', 'int b = 2;'].map((escrito) => {
+        const renglon = document.createElement('code');
+        renglon.style.display = 'block';
+        renglon.textContent = escrito;
+        dibujo.append(renglon);
+        return renglon;
+      });
+      const caja = (renglon: Element | undefined): DOMRect => {
+        const letras = document.createRange();
+        if (renglon !== undefined) letras.selectNodeContents(renglon);
+        return letras.getBoundingClientRect();
+      };
+      return caja(dos).top - caja(uno).bottom;
+    });
+  expect(entreLosDos).toBeGreaterThanOrEqual(-0.5);
+});
+
 test('dos momentos que solo se diferencian en un atributo se ven iguales', async ({ page }) => {
   const momento = (paso: number, fase: string) =>
     `<div data-momento="paso ${paso}"><p data-fase="${fase}">Hilo 1</p></div>`;

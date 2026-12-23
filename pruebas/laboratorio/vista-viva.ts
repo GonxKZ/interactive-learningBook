@@ -1,0 +1,79 @@
+/** Manejar en Chrome un dibujo que ya está en marcha: abrir su escena, dar pasos, tocar una pieza y tirar de la tira. */
+import { expect } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+
+/** Un teléfono pequeño, uno corriente y un portátil. */
+export const ANCHOS = [320, 390, 1366] as const;
+
+export const pieza = (donde: Locator, id: string): Locator => donde.locator(`[data-pieza="${id}"]`).first();
+
+/** La historia de una escena que enseña dos a la vez. */
+export const historia = (mesa: Locator, cual: number): Locator => mesa.locator('.banco__historia').nth(cual);
+
+export async function abrirEscena(
+  pagina: Page,
+  url: string | undefined,
+  escena: string,
+  ancho = 1366,
+): Promise<Locator> {
+  await pagina.setViewportSize({ width: ancho, height: 844 });
+  await pagina.goto(url ?? '');
+  const mesa = pagina.locator(`estratos-banco[data-escena="${escena}"]`);
+  await mesa.scrollIntoViewIfNeeded();
+  await expect(mesa).toHaveAttribute('data-viva', '', { timeout: 60_000 });
+  const sinApostar = mesa.getByRole('button', { name: 'Prefiero mirar sin apostar', exact: true });
+  if ((await sinApostar.count()) > 0) await sinApostar.click();
+  return mesa;
+}
+
+const enElPaso = (mesa: Locator, paso: number): Promise<void> =>
+  expect
+    .poll(() =>
+      mesa
+        .locator('.banco__dibujo')
+        .first()
+        .evaluate((dibujo) => getComputedStyle(dibujo).getPropertyValue('--paso')),
+    )
+    .toBe(String(paso));
+
+/** Da pasos con el teclado y espera a que cada uno acabe de verse. */
+export async function avanzar(mesa: Locator, desde: number, hasta: number): Promise<void> {
+  const tira = mesa.getByRole('slider', { name: 'La tira del tiempo' });
+  for (let paso = desde + 1; paso <= hasta; paso += 1) {
+    await tira.press('ArrowRight');
+    await enElPaso(mesa, paso);
+  }
+}
+
+/** Toca una pieza y comprueba que su nota se abre entera, sin salirse de la página. */
+export async function abreSuNota(mesa: Locator, suya: Locator, dice: string | RegExp): Promise<void> {
+  await suya.click();
+  await expect(suya).toHaveAttribute('data-elegida', '');
+  const nota = mesa.locator('.nota');
+  await expect(nota).toBeVisible();
+  await expect(nota).toContainText(dice);
+  const caja = await nota.boundingBox();
+  const ancho = await nota.evaluate(() => document.documentElement.clientWidth);
+  expect(caja?.x).toBeGreaterThanOrEqual(0);
+  expect((caja?.x ?? 0) + (caja?.width ?? 0)).toBeLessThanOrEqual(ancho);
+}
+
+/** Lleva el tiempo de un lado a otro con el ratón y lo suelta. Ni falla nada ni se sale nada. */
+export async function arrastrarLaTira(pagina: Page, mesa: Locator): Promise<void> {
+  const errores: string[] = [];
+  pagina.on('pageerror', ({ message }) => errores.push(message));
+  const tira = mesa.locator('.tira__cuerpo');
+  await tira.scrollIntoViewIfNeeded();
+  const caja = await tira.boundingBox();
+  if (caja === null) throw new Error('La tira no se ve');
+  const llevar = (punto: number): Promise<void> =>
+    pagina.mouse.move(caja.x + caja.width * punto, caja.y + caja.height / 2, { steps: 8 });
+  await llevar(0.02);
+  await pagina.mouse.down();
+  for (const punto of [0.9, 0.3, 0.6]) await llevar(punto);
+  await pagina.mouse.up();
+  await expect.poll(() => mesa.locator('.banco-dato').count()).toBe(0);
+  for (const dibujo of await mesa.locator('.banco__dibujo').all())
+    expect(await dibujo.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0);
+  expect(errores).toEqual([]);
+}

@@ -111,11 +111,12 @@ test('la línea que echa la otra se queda en el rincón', async ({ page }) => {
 test('la lista que se escribe es la que se lee, y si está mal dice por qué', async ({ page }) => {
   const mesa = await abrir(page, LIBRE, 1366);
   const lista = mesa.getByRole('textbox', { name: 'Las direcciones que se leen' });
+  const empezar = mesa.getByRole('button', { name: 'Empezar con esto', exact: true });
   await lista.fill('0 12');
-  await lista.blur();
+  await empezar.click();
   await expect(mesa).toContainText('En 12 no empieza ningún número.');
   await lista.fill('0 256 0 256');
-  await lista.blur();
+  await empezar.click();
   await avanzar(mesa, 0, 2);
   await expect(pieza(mesa, 'direccion').first()).toContainText('0x100');
 });

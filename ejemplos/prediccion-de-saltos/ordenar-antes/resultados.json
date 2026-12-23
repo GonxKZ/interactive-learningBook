@@ -1,0 +1,58 @@
+{
+  "id": "prediccion-de-saltos/ordenar-antes",
+  "huella": "8caab045f7305e65982e2e12544e59cc22d4e3ea42dc2711c3a01f1413fa9847",
+  "huellas": {
+    "manifiesto": "e15cb737478dd44cd8a28af1f046fa21efb93cf0289abe484d9dd74a57545881",
+    "archivos": [
+      {
+        "nombre": "ordenar.c",
+        "huella": "848f66578eec8eed4dd37f50c31bb173c4e6f0bb41cab3f82aa4e9540a167cad"
+      },
+      {
+        "nombre": "resumen.awk",
+        "huella": "1f207e86d845843b21d7e3cf393d469df93900cbd8e07530312ad6360cb95083"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:07:54.958Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -Wall -Wextra -O1 -fno-if-conversion -fno-if-conversion2 ordenar.c -o ordenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "mirar",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses --disassemble=con_salto ordenar | sed -n '/<con_salto>/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<con_salto>:\n\tendbr64\n\ttest   %rsi,%rsi\n\tje     <con_salto+0x2e>\n\tmov    %rdi,%rdx\n\tadd    %rsi,%rdi\n\tmov    $0x0,%esi\n\tjmp    <con_salto+0x25>\n\tmovzbl %al,%eax\n\tadd    %rax,%rsi\n\tadd    $0x1,%rdx\n\tcmp    %rdi,%rdx\n\tje     <con_salto+0x2e>\n\tmovzbl (%rdx),%eax\n\ttest   %al,%al\n\tjns    <con_salto+0x1c>\n\tjmp    <con_salto+0x16>\n\tmov    %rsi,%rax\n\tret\n\nDisassembly of section .fini:\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./ordenar | tee medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desordenados-con-salto 12.84 12.86 12.84 13.06 12.74 13.07 13.10 12.89 13.02 12.96 12.55 13.16 12.72 13.15 13.14\nordenados-con-salto 2.25 2.22 2.28 2.18 1.81 2.30 2.47 2.24 2.23 1.82 1.92 1.93 1.98 1.84 1.91\ndesordenados-sin-salto 2.47 2.47 2.44 2.46 2.44 2.46 2.44 2.45 2.46 2.35 2.45 2.44 2.46 2.45 2.45\nordenados-sin-salto 2.42 2.45 2.22 2.40 2.30 2.31 2.32 2.22 2.24 2.27 2.25 2.35 2.33 2.27 2.28\n",
+      "errores": ""
+    },
+    {
+      "id": "resumen",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desordenados-con-salto  12.55 ciclos por número\nordenados-con-salto      1.81 ciclos por número\ndesordenados-sin-salto   2.35 ciclos por número\nordenados-sin-salto      2.22 ciclos por número\ncon salto, el desorden multiplica el tiempo por 6.9\nsin salto, lo multiplica por 1.1\n",
+      "errores": ""
+    }
+  ]
+}

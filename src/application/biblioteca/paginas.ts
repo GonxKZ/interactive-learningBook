@@ -17,7 +17,7 @@ import type { Carpeta } from '#dominio/hipergrafo/hipergrafo.ts';
 import { escritor } from '#dominio/texto/numeros.ts';
 import type { Biblioteca } from '../libro/libro.ts';
 import type { Rotulo } from '../libro/rotulos.ts';
-import { sePublica } from './catalogo.ts';
+import { esDeLaBiblioteca, sePublica } from './catalogo.ts';
 import { autoresBreves } from './fila.ts';
 import type { Fila } from './fila.ts';
 import { ordenDeLectura } from './lectura.ts';
@@ -143,9 +143,18 @@ function enlaceDeArchivo(archivo: ArchivoLocal | null, dePago: boolean, base: st
     .join('/')}`;
 }
 
-/** Todas las obras que tienen página pública en `/biblioteca/<obra>/`. */
+/** Las obras de la biblioteca que tienen página pública en `/biblioteca/<obra>/`. */
 export function obrasPublicables(biblioteca: Pick<Biblioteca, 'recursos'>): readonly Recurso[] {
-  return [...biblioteca.recursos.values()].filter(sePublica);
+  return [...biblioteca.recursos.values()].filter((obra) => sePublica(obra) && esDeLaBiblioteca(obra));
+}
+
+const colacion = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+
+/** Las que el libro cita y no están descargadas, por título. También tienen página, y se cuentan aparte. */
+export function obrasAnadidas(biblioteca: Pick<Biblioteca, 'recursos'>): readonly Recurso[] {
+  return [...biblioteca.recursos.values()]
+    .filter((obra) => !esDeLaBiblioteca(obra))
+    .sort((una, otra) => colacion.compare(una.titulo, otra.titulo));
 }
 
 /** Todas las carpetas que tienen obras publicables, en orden numérico. */

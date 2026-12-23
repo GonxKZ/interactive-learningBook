@@ -1,3 +1,5 @@
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
+
 /**
  * Fracciones exactas, para comparar lo que calcula una máquina con lo que tendría que salir.
  *
@@ -90,10 +92,6 @@ export const enSuperindice = (entero: number): string =>
     .replace('-', '⁻')
     .replace(/\d/gu, (cifra) => SUPERINDICES.charAt(Number(cifra)));
 
-/** Con cuatro cifras juntas y con más, de tres en tres, como manda la ortografía. */
-const conMillares = (entero: string): string =>
-  entero.length < 5 ? entero : entero.replace(/(?<=\d)(?=(?:\d{3})+$)/gu, '\u202F');
-
 /** De `resto`, menor que 1, sus primeros decimales y si había más. */
 function decimales(resto: Racional, cuantos: number): { readonly texto: string; readonly sobra: boolean } {
   const { n, d } = multiplicar(resto, racional(10n ** BigInt(cuantos)));
@@ -107,14 +105,14 @@ function decimales(resto: Racional, cuantos: number): { readonly texto: string; 
 const DESDE = racional(1n, 10n ** 6n);
 const HASTA = racional(10n ** 15n);
 
-/** El exponente de diez de la primera cifra: 2 para 640 y −3 para 0,0064. */
-function magnitud({ n, d }: Racional): number {
+/** El exponente de diez de la primera cifra de un número mayor que cero: 2 para 640 y −3 para 0,0064. */
+export function exponenteDeDiez({ n, d }: Racional): number {
   let exponente = String(n).length - String(d).length;
-  if (comparar({ n, d }, diezALa(exponente)) < 0) exponente -= 1;
+  if (comparar({ n, d }, potenciaDeDiez(exponente)) < 0) exponente -= 1;
   return exponente;
 }
 
-const diezALa = (exponente: number): Racional =>
+export const potenciaDeDiez = (exponente: number): Racional =>
   exponente >= 0 ? racional(10n ** BigInt(exponente)) : racional(1n, 10n ** BigInt(-exponente));
 
 /**
@@ -124,12 +122,12 @@ const diezALa = (exponente: number): Racional =>
 export function escribir(valor: Racional, cifras: number): string {
   if (valor.n < 0n) return `−${escribir(negar(valor), cifras)}`;
   if (valor.n === 0n) return '0';
-  const orden = magnitud(valor);
+  const orden = exponenteDeDiez(valor);
   if (comparar(valor, DESDE) < 0 || comparar(valor, HASTA) >= 0) {
-    return `${escribir(dividir(valor, diezALa(orden)), cifras)} · 10${enSuperindice(orden)}`;
+    return `${escribir(dividir(valor, potenciaDeDiez(orden)), cifras)} · 10${enSuperindice(orden)}`;
   }
   const entera = parteEntera(valor);
   const { texto, sobra } = decimales(restar(valor, racional(entera)), Math.max(1, cifras - 1 - orden));
   const final = `${texto}${sobra ? '…' : ''}`;
-  return `${conMillares(String(entera))}${final === '' ? '' : `,${final}`}`;
+  return `${numeroEscrito(entera)}${final === '' ? '' : `,${final}`}`;
 }

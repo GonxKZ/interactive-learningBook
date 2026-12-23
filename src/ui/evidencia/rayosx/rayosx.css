@@ -1,0 +1,594 @@
+/*
+ * El mismo código en todas sus capas, cada una en su hoja. Arriba, la forma; abajo, la tinta y el papel.
+ *
+ * Tres números mueven la figura: `--luz`, hasta qué renglón ha bajado la luz por el hilo; `--levanta`, cuánto se han
+ * separado las hojas, y el paso de una hoja a otra, que lo pone `cliente.ts` en su `transform`. Sin ellos es la
+ * página impresa.
+ */
+@property --caja-de-rayosx {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@layer componentes {
+  /* — Forma ——————————————————————————————————————————————————————————————— */
+  es-rayosx {
+    --asoma: min(var(--margen-pagina, 1rem), 2rem);
+
+    display: block;
+    margin-block: var(--e6);
+  }
+  .rayosx {
+    --margen-de-hoja: 1.75rem;
+    --hilo: 0.8rem;
+    --renglon: 1.5rem;
+    position: relative;
+    margin: 0 calc(-1 * var(--asoma));
+    padding-inline: var(--asoma);
+    overflow-x: clip;
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  .rayosx p {
+    margin: 0;
+    text-indent: 0;
+    text-align: start;
+  }
+  .rayosx button {
+    margin: 0;
+    color: inherit;
+  }
+  .rx-mesa {
+    position: relative;
+    break-inside: avoid;
+  }
+  /* Si el código y el corte no caben en la misma página del libro, el corte va en la siguiente. */
+  .rx-mesa[data-partida] {
+    break-inside: auto;
+  }
+  .rx-mesa[data-partida] .rx-tira:first-child::before {
+    content: none;
+  }
+  /* Y si ni así caben el corte y lo que se lee debajo, eso va entero en otra. */
+  .rx-mesa[data-suelta] + .rx-pie {
+    break-before: column;
+  }
+  /* En una página baja, de cada línea se lee lo que cabe en un renglón. Entera, con su nota, está en su capa. */
+  .rx-mesa[data-apretada] .rx-tiras {
+    min-height: 17.5rem;
+  }
+  .rx-mesa[data-apretada] .rx-tira {
+    --renglon: 1.25rem;
+    --medio: 0.625rem;
+    --encima: 0.2rem;
+    --debajo: 0.3rem;
+  }
+  .rx-mesa[data-apretada] .rx-tira :is(.rx-nota, .rx-parte) {
+    display: none;
+  }
+  .rx-mesa[data-apretada] .rx-tira .rx-lengueta {
+    flex-wrap: nowrap;
+    line-height: var(--renglon);
+  }
+  .rx-mesa[data-apretada] .rx-tira .rx-lengueta b {
+    flex: none;
+    line-height: var(--renglon);
+  }
+  .rx-mesa[data-apretada] .rx-tira :is(.rx-lengueta span, .rx-texto, .rx-prosa) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rx-mesa[data-apretada] + .rx-pie {
+    --letra-de-frase: 0.9375rem;
+    --renglon-de-frase: 1.3125rem;
+    margin-block-start: var(--e1);
+  }
+  .rx-mesa[data-apretada] + .rx-pie .rx-seguir {
+    margin-block-start: 0;
+  }
+  .rx-plano {
+    transform-origin: 50% 50%;
+    transform-style: preserve-3d;
+  }
+  .rx-fuente,
+  .rx-fondo {
+    break-inside: avoid;
+  }
+  .rx-fondo {
+    position: relative;
+    margin-block-start: var(--hueco);
+    transform-style: preserve-3d;
+  }
+  .rx-tiras {
+    /* Lo que mide la página, si la hay. Lo lee `cliente.ts`. */
+    --caja-de-rayosx: var(--caja-alto, 0px);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--hueco);
+    transform-style: preserve-3d;
+    align-content: start;
+    min-height: calc(var(--minimo) * var(--renglon));
+    transform-origin: 50% 0;
+  }
+  .rx-fuente,
+  .rx-tira {
+    position: relative;
+    min-width: 0;
+    padding-block: var(--encima, 0.3rem) var(--debajo, 0.45rem);
+    transform: translateZ(calc(var(--levanta, 0) * (var(--pisos) / 2 - var(--piso, 0)) * var(--escalon, 0) * 1px));
+    transform-style: preserve-3d;
+  }
+  .rx-lengueta {
+    position: relative;
+    padding-inline: var(--margen-de-hoja) 0.75rem;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.5rem;
+  }
+  .rx-lengueta b {
+    margin-inline-end: 0.5em;
+    font: italic 1rem / 1.5rem var(--letra-prosa);
+  }
+  .rx-linea,
+  .rx-renglon,
+  .rx-mas {
+    position: relative;
+    padding-inline: var(--margen-de-hoja) 0.75rem;
+  }
+  /* Si una línea no cabe, sigue debajo, un poco más adentro que donde empieza. */
+  .rayosx .rx-texto {
+    --cuelga: calc((var(--sangria, 0) + 2) * 1ch);
+    display: block;
+    /* Una línea vacía ocupa lo suyo. */
+    min-height: var(--renglon);
+    padding: 0 0 0 var(--cuelga);
+    font: var(--cuerpo-nota) / var(--renglon) var(--letra-codigo);
+    text-indent: calc(-1 * var(--cuelga));
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: none;
+  }
+  .rx-linea {
+    --columna: 2.5ch;
+  }
+  .rx-linea .rx-texto {
+    position: relative;
+    margin-inline-start: 1.9rem;
+  }
+  .rx-linea .rx-texto::before {
+    content: attr(data-n);
+    position: absolute;
+    inset-inline-start: -2.4rem;
+    width: 1.6rem;
+    text-align: end;
+    text-indent: 0;
+  }
+  .rx-linea .rx-nota {
+    margin-inline-start: 1.9rem;
+  }
+  .rx-prosa,
+  .rx-nota {
+    line-height: var(--renglon);
+    font-family: var(--letra-prosa);
+  }
+  .rx-prosa {
+    font-size: 1rem;
+  }
+  .rx-nota {
+    font-size: 0.95rem;
+    font-style: italic;
+  }
+  .rx-mas {
+    font: italic 0.95rem / var(--renglon) var(--letra-prosa);
+  }
+  .rayosx :is(.rx-prosa, .rx-nota, .rx-frase) code {
+    font: 0.88em / 1 var(--letra-codigo);
+  }
+
+  /* El hilo: baja por el margen y entra en cada renglón que sale del trozo elegido. */
+  .rayosx [data-hilo] {
+    --ve: clamp(0, (var(--luz, 9999) - var(--orden, 0)) * var(--veces, 1), 1);
+  }
+  .rx-tira {
+    --ve: clamp(0, var(--luz, 9999) - var(--puente, 0), 1);
+  }
+  .rayosx :is([data-hilo='pasa'], [data-hilo='entra'], [data-hilo='acaba'])::before,
+  .rx-linea[data-hilo='nace']::before,
+  .rx-tira:has(> .rx-lengueta[data-hilo='pasa'])::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(var(--hilo) - 1px);
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    transform: scaleY(var(--ve));
+    transform-origin: 50% 0;
+    pointer-events: none;
+  }
+  .rx-linea[data-hilo='nace']::before {
+    top: 0.75rem;
+  }
+  .rayosx .rx-renglon[data-hilo='acaba']::before {
+    bottom: auto;
+    height: calc(var(--medio, 0.75rem) + 0.05rem);
+  }
+  .rx-renglon:is([data-hilo='entra'], [data-hilo='acaba'])::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: var(--hilo);
+    top: calc(var(--medio, 0.75rem) - 1px);
+    width: calc(var(--margen-de-hoja) - var(--hilo) - 0.3rem);
+    height: 2px;
+    transform: scaleX(var(--ve));
+    transform-origin: 0 50%;
+    pointer-events: none;
+  }
+  .rx-linea[data-hilo='nace']::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(var(--hilo) - 4px);
+    top: calc(0.75rem - 4px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  /* De la última línea de una hoja al borde, y del borde a la hoja de debajo, que está más honda. */
+  .rx-linea:last-child[data-hilo]::before {
+    bottom: calc(-1 * var(--debajo, 0.45rem));
+  }
+  .rx-tira > [data-hilo]:not([data-hilo='acaba']):last-child::before {
+    bottom: calc(-1 * var(--debajo, 0.45rem));
+  }
+  .rx-tira > .rx-lengueta[data-hilo='pasa']::before {
+    top: calc(-1 * var(--encima, 0.3rem));
+  }
+  .rx-tira:has(> .rx-lengueta[data-hilo='pasa'])::before {
+    --baja: calc(var(--levanta, 0) * var(--escalon, 0) * 1px);
+    top: auto;
+    bottom: 100%;
+    height: var(--hueco);
+    transform: rotateX(calc(-1 * atan2(var(--baja), var(--hueco))))
+      scaleY(calc(hypot(var(--baja), var(--hueco)) / var(--hueco)));
+    transform-origin: 50% 100%;
+    opacity: var(--ve);
+  }
+  .rx-renglon[data-hilo] > * {
+    opacity: calc(0.25 + 0.75 * var(--ve));
+  }
+
+  /* — Las capas enteras, una hoja sobre otra —————————————————————————————————————— */
+  .rx-hojas {
+    position: absolute;
+    inset: 0;
+  }
+  .rx-hojas:empty {
+    display: none;
+  }
+  .rx-pagina {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    overflow: hidden;
+    transform-origin: 50% 0;
+    background: var(--papel);
+  }
+  .rx-hoja {
+    min-width: 0;
+    padding-block: 0.3rem 0.45rem;
+  }
+  :is(.rx-hoja, .rx-tira) .rx-lengueta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  .rx-parte {
+    margin-inline-start: auto;
+    padding-inline-start: 1em;
+    white-space: nowrap;
+  }
+  .rx-procedencia {
+    padding-inline: var(--margen-de-hoja) 0.75rem;
+    padding-block-end: 0.3rem;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+  .rayosx .rx-procedencia code {
+    font: 1em / 1.25rem var(--letra-codigo);
+    background: none;
+    padding: 0;
+  }
+
+  /* — Al pie ————————————————————————————————————————————————————————————————— */
+  .rx-pie {
+    container: rayosx / inline-size;
+    margin-block-start: var(--e4);
+    break-inside: avoid;
+    break-before: avoid;
+  }
+  .rx-frase {
+    --de-alto: var(--renglon-de-frase, calc(var(--interlinea-prosa) * 1em));
+    min-height: calc(var(--frase-ancha) * var(--de-alto));
+    font: var(--letra-de-frase, var(--cuerpo-prosa)) / var(--de-alto) var(--letra-prosa);
+    overflow-wrap: anywhere;
+  }
+  .rx-tiro {
+    position: relative;
+    grid-area: tiro;
+  }
+  .rx-tiro::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0.5rem;
+    top: 50%;
+    height: var(--trazo);
+    pointer-events: none;
+  }
+  .rx-tirador {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: none;
+    appearance: none;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .rx-tirador:active {
+    cursor: grabbing;
+  }
+  .rx-tirador::-webkit-slider-runnable-track {
+    background: none;
+  }
+  .rx-tirador::-webkit-slider-thumb {
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    appearance: none;
+    border-radius: 50%;
+  }
+  .rx-tirador::-moz-range-track {
+    background: none;
+  }
+  .rx-tirador::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+  }
+  /* Una raya por capa, donde empieza, y más corta por cada hoja que sigue. */
+  .rx-raya {
+    position: absolute;
+    top: 50%;
+    left: calc(0.5rem + (100% - 1rem) * var(--lugar));
+    width: 1px;
+    height: 0.75rem;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .rx-raya[data-sigue] {
+    height: 0.3rem;
+  }
+  .rx-seguir {
+    display: grid;
+    grid-template: 'tiro tiro' auto 'sube baja' minmax(2.75rem, auto) / 1fr auto;
+    column-gap: var(--e5);
+    margin-block-start: var(--e2);
+  }
+  .rx-seguir [data-sube] {
+    grid-area: sube;
+    justify-self: start;
+  }
+  .rx-seguir [data-baja] {
+    grid-area: baja;
+    justify-self: end;
+  }
+  @container rayosx (width < 30rem) {
+    .rx-frase {
+      min-height: calc(var(--frase-estrecha) * var(--de-alto));
+    }
+  }
+  /* A dónde lleva cada enlace cabe entero solo si hay sitio para los dos en un renglón. */
+  @container rayosx (width < 44rem) {
+    .rx-variante {
+      display: none;
+    }
+  }
+  /* En una página estrecha, el alto es para el código: el hilo va entre los dos, y de cada uno queda el verbo. */
+  @container rayosx (width < 28rem) {
+    .rx-seguir {
+      grid-template: 'sube tiro baja' auto / 3rem minmax(0, 1fr) 3rem;
+      column-gap: var(--e3);
+    }
+    .rx-adonde {
+      display: none;
+    }
+  }
+  .rayosx .rx-cita {
+    min-height: 2.75rem;
+    padding: 0;
+    font: italic 1em / 1.4 var(--letra-prosa);
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.25em;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .rx-capa summary {
+    display: list-item;
+    min-height: 2.75rem;
+    align-content: center;
+    font-size: var(--cuerpo-rotulo);
+    cursor: pointer;
+  }
+  .rx-capa summary b {
+    font: italic 1rem / 1.5rem var(--letra-prosa);
+  }
+  .rx-capa .rx-lineas {
+    padding-block-end: var(--e3);
+  }
+  @media (scripting: none) {
+    .rx-tiro,
+    .rx-seguir,
+    .rx-invita {
+      display: none;
+    }
+  }
+  @media screen and (scripting: enabled) {
+    .rx-capas {
+      display: none;
+    }
+  }
+
+  /* — Tinta y papel ———————————————————————————————————————————————————————— */
+  .rayosx {
+    --sombra: light-dark(oklch(0.3 0.03 80 / 0.24), oklch(0 0 0 / 0.6));
+    color: var(--tinta);
+  }
+  .rx-fuente,
+  .rx-tira,
+  .rx-hoja {
+    background: var(--papel-elevado);
+    border-radius: 2px;
+    box-shadow:
+      inset 0 0 0 var(--trazo) var(--linea-firme),
+      calc(var(--levanta, 0) * 5px) calc(var(--levanta, 0) * 9px) calc(var(--levanta, 0) * 14px) var(--sombra);
+  }
+  .rx-fuente {
+    box-shadow:
+      inset 0 0 0 var(--trazo) var(--tinta),
+      calc(var(--levanta, 0) * 5px) calc(var(--levanta, 0) * 9px) calc(var(--levanta, 0) * 14px) var(--sombra);
+  }
+  /* Lo que explica alguien no va en papel de impresora: es una hoja lisa, sin marco. */
+  :is(.rx-tira, .rx-hoja)[data-clase='explicada'] {
+    background: var(--papel-hundido, var(--papel));
+    box-shadow:
+      inset 0 0 0 var(--trazo) var(--linea),
+      calc(var(--levanta, 0) * 5px) calc(var(--levanta, 0) * 9px) calc(var(--levanta, 0) * 14px) var(--sombra);
+  }
+  :is(.rx-lengueta span, .rx-capa summary span, .rx-nota, .rx-mas, .rx-procedencia) {
+    color: var(--tinta-secundaria);
+  }
+  .rx-linea .rx-texto::before {
+    color: var(--tinta-tenue);
+  }
+  .rx-linea[data-hilo='nace'] .rx-texto::before {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+  .rx-simbolo {
+    text-decoration: underline dotted var(--linea-firme) var(--trazo);
+    text-underline-offset: 0.3em;
+  }
+  .rx-simbolo[data-encendido] {
+    background: var(--acento-tenue);
+    text-decoration: underline solid var(--acento) var(--trazo-firme);
+  }
+  .con-vida .rx-simbolo,
+  .con-vida .rx-renglon[data-propio],
+  .con-vida .rx-tira .rx-lengueta {
+    cursor: pointer;
+  }
+  .con-vida .rx-simbolo:hover {
+    text-decoration-color: var(--acento);
+    text-decoration-style: solid;
+  }
+  .con-vida .rx-tira .rx-lengueta:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .rx-hoja .rx-renglon[data-encendido] {
+    background: var(--acento-tenue);
+    box-shadow: inset var(--trazo-firme) 0 var(--acento);
+  }
+  .rayosx [data-hilo]::before,
+  .rx-tira::before,
+  .rx-renglon[data-hilo]::after,
+  .rx-linea[data-hilo='nace']::after {
+    background: var(--acento);
+  }
+  .rx-tiro::before,
+  .rx-raya {
+    background: var(--tinta);
+  }
+  .rx-tirador::-webkit-slider-thumb {
+    background: var(--acento);
+    border: var(--trazo-firme) solid var(--papel);
+    box-shadow: 0 0 0 var(--trazo) var(--acento);
+  }
+  .rx-tirador::-moz-range-thumb {
+    background: var(--acento);
+    border: var(--trazo-firme) solid var(--papel);
+    box-shadow: 0 0 0 var(--trazo) var(--acento);
+  }
+  .rayosx .rx-cita {
+    color: var(--acento);
+  }
+  .rayosx .rx-cita:hover {
+    text-decoration-thickness: var(--trazo-firme);
+  }
+  .rayosx :is(button, summary, [role='button']):focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+  .rx-hoja [role='button']:focus-visible {
+    outline-offset: -2px;
+  }
+  .rx-tirador:focus-visible {
+    outline: none;
+  }
+  .rx-tirador:focus-visible::-webkit-slider-thumb {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 3px;
+  }
+  .rx-tirador:focus-visible::-moz-range-thumb {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 3px;
+  }
+  @media (forced-colors: active) {
+    .rayosx [data-hilo]::before,
+    .rx-tira::before,
+    .rx-renglon[data-hilo]::after,
+    .rx-linea[data-hilo='nace']::after,
+    .rx-tiro::before,
+    .rx-raya {
+      background: CanvasText;
+    }
+    .rx-simbolo[data-encendido],
+    .rx-hoja .rx-renglon[data-encendido] {
+      outline: 2px solid Highlight;
+    }
+  }
+
+  @media print {
+    .rx-tiro,
+    .rx-seguir,
+    .rx-invita,
+    .rx-hojas {
+      display: none;
+    }
+    .rx-plano,
+    .rx-tiras {
+      transform: none !important;
+    }
+    .rx-tiras {
+      min-height: 0;
+      height: auto !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+    .rx-capa::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+    .rx-capa .rx-renglon {
+      break-inside: avoid;
+    }
+  }
+}

@@ -40,11 +40,14 @@
     "cambios/orden/pasos/salida.cpp",
     "cambios/orden/decisiones/orden.cpp",
     "cambios/orden/decisiones/orden.hpp",
+    "cambios/vacias/decisiones/giros.cpp",
+    "cambios/vacias/pasos/giros.cpp",
     "titulos-seguidos.txt",
     "comparar.sh",
     "generar.py",
     "llamadas.py",
-    "precio.sh"
+    "precio.sh",
+    "vacias.sh"
   ],
   "pasos": [
     {
@@ -83,6 +86,20 @@
         "clase": "exito",
         "salida": {
           "contiene": "con -flto"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "vacias",
+      "titulo": "Dejar fuera las palabras vacías",
+      "orden": "bash vacias.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "memoria del reloj la"
         }
       },
       "limites": {

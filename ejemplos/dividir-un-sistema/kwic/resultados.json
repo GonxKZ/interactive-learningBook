@@ -1,8 +1,8 @@
 {
   "id": "dividir-un-sistema/kwic",
-  "huella": "7a3c94698ebb6696e9dd969e9a12210f6728a4ecf2ad2aa976da7c0617fd52ba",
+  "huella": "3eb93d7187232ae52fac05ad34303d5c4ec3f04fbd20b57479f44366b0df8c86",
   "huellas": {
-    "manifiesto": "d93a71d97df346b4ccbc291e0e318605257dd84fa889d6e32ec9317ce8db0907",
+    "manifiesto": "1ef6e8a8f21f3c27a6c43a3a3386b9ac184644eafe01704092d548c843aaf0fd",
     "archivos": [
       {
         "nombre": "titulos.txt",
@@ -157,6 +157,14 @@
         "huella": "759e6ee687972a9693820242f92711b0b58fbcc59361fcfea9f927f28897b0e8"
       },
       {
+        "nombre": "cambios/vacias/decisiones/giros.cpp",
+        "huella": "86533de2f2087cb025002884556651b77fcc373ca86f6a902f17aac15f87f421"
+      },
+      {
+        "nombre": "cambios/vacias/pasos/giros.cpp",
+        "huella": "131b64aa109e393a05199576d7c8177b1985d71af87bc132698776a7e6b84529"
+      },
+      {
         "nombre": "titulos-seguidos.txt",
         "huella": "bf6ed5130862f7774720a4f18020180d69d47f63c0f7806c084d11c8e13be002"
       },
@@ -175,10 +183,14 @@
       {
         "nombre": "precio.sh",
         "huella": "fcae0d638cbba6a0968e00e5272cffe51be317e937e245b58a2c85216ba8fed0"
+      },
+      {
+        "nombre": "vacias.sh",
+        "huella": "284047811617e535de3c33bbc20eee37ff26a1b37ff088736aed5ad093eb2428"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:44:40.751Z",
+  "ejecutado": "2026-12-23T04:49:58.515Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -208,6 +220,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "                            instrucciones    llamadas\npor pasos                    14,8 millones           0\npor decisiones               19,6 millones      368614\npor decisiones, con -flto    17,4 millones       84082\n",
+      "errores": ""
+    },
+    {
+      "id": "vacias",
+      "orden": "bash vacias.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "memoria del reloj la\nmemoria un sistema en la\nreloj del sistema el\nreloj la memoria del\nsistema el reloj del\nsistema en la memoria un\n",
       "errores": ""
     }
   ]

@@ -1,8 +1,8 @@
 {
   "id": "dividir-un-sistema/usos",
-  "huella": "fc08fa8100fd5aca234d710757d17808200a610d1e424e2bb0c182681fabee7e",
+  "huella": "3fe708b6e9c2d9e83cf3090f8d327e1d93b351922d639b869976b77870ced5e2",
   "huellas": {
-    "manifiesto": "8e805093027750f911f0492dc9259a0c00345bf4b3ffb05f4d795bb937d2482d",
+    "manifiesto": "4eb5bc9bfb5a349818a90fe5bf4c7e42444cf3727f7100a3260adc640e41cf49",
     "archivos": [
       {
         "nombre": "niveles.py",
@@ -15,10 +15,18 @@
       {
         "nombre": "partido.txt",
         "huella": "723ddd4388863f647e709508551811c1e9a17a2736b223a09e1633171b68adce"
+      },
+      {
+        "nombre": "juego.txt",
+        "huella": "a7b993c063c0eb490fb4c7efe93168e35c988d76035fb4fa2f714313d0c14e76"
+      },
+      {
+        "nombre": "juego-partido.txt",
+        "huella": "98d7450b1fa17559028e176926cb496e1e64779e21d24007efea94dd3d8cfe98"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:44:28.859Z",
+  "ejecutado": "2026-12-23T04:46:49.499Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -39,6 +47,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "nivel 0  memoria\nnivel 1  disco, apuntes\nnivel 2  red, archivos\nnivel 3  programa, volcado\n\nprograma           5  apuntes, archivos, disco, memoria, red\nvolcado            4  apuntes, archivos, disco, memoria\nred                2  apuntes, memoria\narchivos           3  apuntes, disco, memoria\ndisco              1  memoria\napuntes            1  memoria\nmemoria            0  \n",
+      "errores": ""
+    },
+    {
+      "id": "juego",
+      "orden": "python3 niveles.py juego.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "No hay niveles. Hay un ciclo:\n  ventana usa registro usa ventana\n",
+      "errores": ""
+    },
+    {
+      "id": "juego-partido",
+      "orden": "python3 niveles.py juego-partido.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 0  apuntes, archivos\nnivel 1  reglas, sonido, imagenes\nnivel 2  ventana\nnivel 3  juego, avisos\n\njuego              6  apuntes, archivos, imagenes, reglas, sonido, ventana\navisos             4  apuntes, archivos, imagenes, ventana\nreglas             1  apuntes\nventana            3  apuntes, archivos, imagenes\nsonido             2  apuntes, archivos\nimagenes           1  archivos\napuntes            0  \narchivos           0  \n",
       "errores": ""
     }
   ]

@@ -1,0 +1,80 @@
+{
+  "id": "trazado-de-rayos/tarjeta",
+  "titulo": "Los mismos rayos en una GPU, con programa propio y con los núcleos de la tarjeta",
+  "archivos": [
+    "escena.hpp",
+    "arbol.hpp",
+    "construir.hpp",
+    "partir.hpp",
+    "morton.hpp",
+    "gpu.cu",
+    "maquina.hpp",
+    "vulkan.h",
+    "rayos.comp",
+    "rayos.spv.hpp",
+    "nucleo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gpu",
+      "titulo": "Hacer el árbol y recorrerlo con CUDA",
+      "orden": "nvcc -std=c++20 -O2 -arch=sm_89 gpu.cu -o gpu && ./gpu",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "999999 nodos en una llamada, 0 distintos"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "compara",
+      "titulo": "Con los núcleos de la tarjeta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-missing-field-initializers -Wno-sign-conversion nucleo.cpp -o nucleo -l:libvulkan.so.1 && export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json && ./nucleo compara",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "que se recorra pronto"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "pregunta",
+      "titulo": "Cuando el sombreador se mete por medio",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json && ./nucleo pregunta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "solo si da en algo"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "niveles",
+      "titulo": "Cinco mil roscas",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json && ./nucleo niveles",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 mal"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

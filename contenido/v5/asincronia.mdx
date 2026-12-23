@@ -248,7 +248,7 @@ O se manda a otro hilo, como antes:
 
 <Salida ejemplo="asincronia/atasco" paso="hilo" />
 
-El reloj tampoco la nota. Dentro de CPython los hilos se turnan para ejecutar, y al bucle le llega el suyo aunque la cuenta no ceda nada. Por ese mismo turno la cuenta no acaba antes en su hilo que en el del bucle. Y dos cuentas en dos hilos tardan lo que una detrás de otra. Para que vayan a la vez hacen falta dos procesos.
+El reloj tampoco la nota. En el CPython corriente los hilos se turnan para ejecutar, y al bucle le llega el suyo aunque la cuenta no ceda nada. Por ese mismo turno la cuenta no acaba antes en su hilo que en el del bucle. Y dos cuentas en dos hilos tardan lo que una detrás de otra. Para que vayan a la vez hacen falta dos procesos, o la versión de CPython que se compila sin ese turno.
 
 ## Una función asíncrona cambia a quien la llama
 
@@ -400,7 +400,7 @@ Al lado de los hilos del sistema queda así:
 | Tarea de `asyncio` | 1040 bytes | 104 MB |
 | Hilo virtual | De 800 a 1650 bytes, de cero a cincuenta llamadas | De 80 a 165 MB |
 
-Las dos soluciones nuevas están en el mismo orden, unas treinta veces por debajo de la vieja. Los autores de los hilos virtuales esperaban algo así. Un marco de pila desperdicia más que un objeto hecho a medida, pero una pila se reutiliza y una cadena de funciones pide objetos nuevos en cada paso <F id="09-2023-jep-444-virtual-threads" en="«Memory use and interaction with garbage collection»" />.
+Las dos soluciones nuevas están en el mismo orden, entre veinte y cuarenta y cinco veces por debajo de la vieja. Los autores de los hilos virtuales esperaban algo así. Un marco de pila desperdicia más que un objeto hecho a medida, pero una pila se reutiliza y una cadena de funciones pide objetos nuevos en cada paso <F id="09-2023-jep-444-virtual-threads" en="«Memory use and interaction with garbage collection»" />.
 
 Son esperas vacías. Una conexión de verdad tiene además lo que guarde el núcleo para ella y lo que el programa recuerde del cliente, y eso cuesta igual en los tres casos. Con 20 KiB de datos por cliente, la diferencia entre la segunda fila y la tercera deja de importar.
 

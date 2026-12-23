@@ -1,0 +1,441 @@
+/*
+ * La CPU mínima, con las piezas de papel de la mesa de puertas, de donde salen también la hoja que se levanta y los
+ * circuitos de dentro de la ALU. Un cable vacío es un tubo; lleno, lo que va a pasar cuando suba el reloj.
+ */
+@import '../ins-mesa-de-puertas/vista.css';
+
+@layer componentes {
+  .cpu .puertas__mesa {
+    padding-block-end: 0.25rem;
+  }
+
+  /* Con sitio, la letra no crece con el dibujo. */
+  @container (inline-size > 21rem) {
+    .cpu__placa > * {
+      --letra: 12.5;
+    }
+  }
+
+  /* — Los cables ————————————————————————————————————————————————————————— */
+
+  .cpu .cpu__cables path {
+    fill: none;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .cpu .cpu__halo {
+    stroke: var(--papel-elevado);
+    stroke-width: 8;
+  }
+
+  .cpu .cpu__tubo {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 4.8;
+  }
+
+  .cpu .cpu__hueco {
+    stroke: var(--papel-elevado);
+    stroke-width: 2.8;
+  }
+
+  .cpu .cpu__dentro {
+    stroke: var(--lleno);
+    stroke-width: 2.8;
+  }
+
+  .cpu__lleno > .cpu__tubo {
+    stroke: var(--tinta);
+    stroke-width: 5.6;
+  }
+
+  .cpu .cpu__lleno > .cpu__dentro {
+    stroke-width: 3.6;
+  }
+
+  /* Lo que se acaba de usar se apaga cuando llega el dato, y entonces se enciende lo siguiente. */
+  .cpu__lleno[data-cuando='antes'] {
+    opacity: clamp(0, (0.95 - var(--t)) * 12, 1);
+  }
+
+  .cpu__lleno[data-cuando='ahora'] {
+    opacity: clamp(0, (var(--t) - 0.9) * 12, 1);
+  }
+
+  .cpu .cpu__toque {
+    stroke: transparent;
+    stroke-width: 9;
+  }
+
+  .cpu .cpu__toque[data-encendida] {
+    stroke: color-mix(in oklab, var(--tinta) 18%, transparent);
+  }
+
+  /* — La memoria ————————————————————————————————————————————————————————— */
+
+  .cpu .cpu__fichero {
+    fill: var(--papel-hundido);
+    stroke: var(--linea-firme);
+    stroke-width: 1;
+  }
+
+  .cpu__tarjeta {
+    cursor: pointer;
+  }
+
+  .cpu text {
+    dominant-baseline: central;
+  }
+
+  .cpu .cpu__direccion {
+    fill: var(--tinta-secundaria);
+    text-anchor: start;
+  }
+
+  .cpu .cpu__numero {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+    text-anchor: end;
+  }
+
+  .cpu .cpu__orden {
+    font-family: var(--letra-codigo);
+    text-anchor: start;
+    transform-origin: 5px 0;
+    scale: min(1, 62 / (var(--largo) * var(--letra) * 0.6)) 1;
+  }
+
+  /* La que toca después lleva la esquina marcada. */
+  .cpu .cpu__marca {
+    fill: var(--tinta-secundaria);
+    stroke: none;
+  }
+
+  .cpu__tarjeta[data-mirada] > .puertas__cartulina {
+    stroke: var(--lleno);
+    stroke-width: 2.6;
+  }
+
+  .cpu__tarjeta[data-abierta] > .puertas__cartulina,
+  .cpu__alu[data-abierta] > .puertas__cartulina {
+    fill: var(--papel-hundido);
+  }
+
+  .cpu [data-pieza]:is([data-senalada], [data-elegida]) > .puertas__cartulina {
+    stroke: var(--tinta);
+    stroke-width: 2.6;
+  }
+
+  .cpu [data-pieza][data-vecina] > .puertas__cartulina {
+    stroke: var(--tinta);
+    stroke-width: 2;
+    stroke-dasharray: 2 2.5;
+  }
+
+  /* — Los registros —————————————————————————————————————————————————————— */
+
+  .cpu .cpu__nombre {
+    fill: var(--tinta-secundaria);
+    text-anchor: middle;
+    scale: min(1, 80 / (var(--largo, 1) * var(--letra) * 0.54)) 1;
+  }
+
+  .cpu .cpu__nombre[data-lado],
+  .cpu .cpu__fila {
+    text-anchor: start;
+  }
+
+  .cpu .cpu__valor,
+  .cpu .cpu__entero {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+    text-anchor: middle;
+  }
+
+  .cpu .cpu__valor {
+    font-size: calc(var(--letra) * 1.2px);
+  }
+
+  .cpu .cpu__entero {
+    text-anchor: end;
+  }
+
+  /* Lo que va a copiar algo cuando suba el reloj. */
+  .cpu__registro[data-copia] > .puertas__cartulina {
+    stroke: var(--lleno);
+    stroke-width: 2.6;
+  }
+
+  .cpu .cpu__parte rect {
+    fill: var(--papel-hundido);
+    stroke: var(--linea-firme);
+    stroke-width: 0.75;
+  }
+
+  .cpu .cpu__parte text {
+    font-family: var(--letra-codigo);
+    text-anchor: start;
+  }
+
+  .cpu .cpu__parte [data-lado='centro'] {
+    text-anchor: middle;
+  }
+
+  .cpu .cpu__parte [data-valor] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cpu__alu {
+    cursor: pointer;
+  }
+
+  .cpu .cpu__hace {
+    text-anchor: middle;
+    scale: min(1, 62 / (var(--largo) * var(--letra) * 0.54)) 1;
+  }
+
+  /* — Los mandos ————————————————————————————————————————————————————————— */
+
+  .cpu__panel {
+    position: absolute;
+    inset-block-start: calc(var(--y) * var(--u));
+    inset-inline-start: calc(var(--x) * var(--u));
+    inline-size: calc(var(--w) * var(--u));
+    block-size: calc(var(--h) * var(--u));
+    display: grid;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--tinta-secundaria),
+      0 3px 0 0 var(--canto-hondo),
+      0 3px 0 1px var(--tinta-secundaria);
+    font-size: calc(var(--letra) * var(--u));
+  }
+
+  .cpu__mando,
+  .cpu__fase,
+  .cpu__reloj {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: calc(2 * var(--u));
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-inline-end: 1px solid var(--linea);
+    border-block-end: 1px solid var(--linea);
+    border-radius: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font: inherit;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .cpu__posiciones {
+    display: flex;
+    gap: 0.5em;
+    justify-content: center;
+    inline-size: 100%;
+    scale: min(1, 68 / (var(--largo, 1) * var(--letra) * 0.56)) 1;
+  }
+
+  .cpu__posiciones > [data-puesta] {
+    box-shadow: 0 0 0 calc(2 * var(--u)) var(--lleno);
+    border-radius: 1px;
+    background: var(--lleno);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cpu__mando[data-activo] > .cpu__mando-de {
+    color: var(--tinta);
+  }
+
+  :is(button.cpu__mando, button.cpu__reloj) {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :is(button.cpu__mando, button.cpu__reloj):focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: -2px;
+  }
+
+  .cpu__fase,
+  .cpu__reloj {
+    grid-column: span 2;
+    color: var(--tinta);
+  }
+
+  .cpu__reloj {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: calc(10 * var(--u));
+  }
+
+  .cpu__pips {
+    display: flex;
+    gap: calc(5 * var(--u));
+  }
+
+  .cpu__pips > span {
+    inline-size: calc(18 * var(--u));
+    block-size: calc(5 * var(--u));
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 1px var(--tinta-secundaria);
+  }
+
+  .cpu__pips > [data-ahora] {
+    background: var(--tinta);
+  }
+
+  .cpu .cpu__pulso {
+    inline-size: calc(34 * var(--u));
+    block-size: calc(16 * var(--u));
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+
+  /* — La ALU por dentro ————————————————————————————————————————————————— */
+
+  .cpu .cpu__fila {
+    fill: var(--tinta-secundaria);
+  }
+
+  .cpu .cpu__fila tspan {
+    fill: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cpu .cpu__cifra {
+    font-family: var(--letra-codigo);
+    text-anchor: middle;
+  }
+
+  .cpu .cpu__cifra[data-uno] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cpu .cpu__peso {
+    fill: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    text-anchor: middle;
+  }
+
+  .cpu .cpu__patilla {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.2;
+  }
+
+  .cpu .cpu__acarreo {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 2;
+  }
+
+  .cpu .cpu__acarreo[data-lleva] {
+    stroke: var(--lleno);
+    stroke-width: 5;
+  }
+
+  .cpu__sumador {
+    cursor: pointer;
+  }
+
+  /* — Una tarjeta fuera del fichero ————————————————————————————————————— */
+
+  .cpu__celda {
+    display: grid;
+    gap: 0.625rem;
+    justify-items: center;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .cpu__cifras {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(1.5rem, 2.25rem));
+  }
+
+  .cpu__cifras > button {
+    display: grid;
+    gap: 0.25rem;
+    justify-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font: inherit;
+    font-size: 0.6875rem;
+    font-family: var(--letra-codigo);
+    cursor: pointer;
+  }
+
+  .cpu__cifras > button:disabled {
+    cursor: default;
+  }
+
+  .cpu__cifras b {
+    display: grid;
+    place-items: center;
+    inline-size: calc(100% - 2px);
+    block-size: 2.25rem;
+    background: var(--papel);
+    box-shadow:
+      inset 0 0 0 1px var(--tinta-secundaria),
+      0 2px 2px var(--sombra-de-papel);
+    color: var(--tinta);
+    font-size: 1.0625rem;
+  }
+
+  .cpu__cifras [aria-pressed='true'] b {
+    background: var(--lleno);
+    color: var(--sobre-acento);
+  }
+
+  .cpu__cifras > :nth-child(4) {
+    padding-inline-end: 3px;
+  }
+
+  .cpu__cifras > button:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  .cpu__mitades {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    inline-size: min(100%, 18rem);
+    text-align: center;
+  }
+
+  .cpu__mitades > span {
+    margin-inline: 0.25rem;
+    border-block-start: 1.5px solid var(--tinta-secundaria);
+    padding-block-start: 0.25rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .cpu__celda :is(p, .cpu__mitades) b {
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+  }
+
+  .cpu__celda p {
+    margin: 0;
+    text-align: center;
+  }
+}

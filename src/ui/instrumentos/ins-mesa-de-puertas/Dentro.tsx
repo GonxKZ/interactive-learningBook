@@ -31,9 +31,10 @@ interface Props {
   /** Mueve una entrada del circuito, o `null` si ahora no se puede. */
   readonly poner: ((entrada: string, mv: number) => void) | null;
   readonly alCerrar: () => void;
+  readonly alAbrir: (ruta: string) => void;
 }
 
-export function Dentro({ mirada, anterior, ruta, modo, pieza, planoDe, poner, alCerrar }: Props) {
+export function Dentro({ mirada, anterior, ruta, modo, pieza, planoDe, poner, alCerrar, alAbrir }: Props) {
   const { estado } = mirada;
   const tablero = tableroEn(estado, ruta);
   if (tablero === null) return null;
@@ -107,6 +108,7 @@ export function Dentro({ mirada, anterior, ruta, modo, pieza, planoDe, poner, al
             plano={plano}
             pieza={pieza}
             abierta={null}
+            alAbrir={alAbrir}
           />
         </svg>
         {plano.entradas

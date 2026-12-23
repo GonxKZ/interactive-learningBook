@@ -154,7 +154,7 @@ function Hilo({ mirada, ruta, hilo, letrero }: PropsDeHilo) {
           const en = (lejos: number): number => principio + ((final - principio) * lejos) / largo;
           return (
             <Relleno
-              key={desde + trazo(puntos)}
+              key={`${desde} ${trazo(puntos)}`}
               d={trazo(puntos)}
               aspecto={aspecto}
               tramo={[en(desde), en(hasta)]}

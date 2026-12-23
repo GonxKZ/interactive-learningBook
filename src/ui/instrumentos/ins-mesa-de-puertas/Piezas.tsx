@@ -169,9 +169,10 @@ const NIEGAN: Partial<Record<Silueta, number>> = { nand: 33, nor: 33, no: 20 };
 
 interface PropsDeCaja extends PropsDePieza {
   readonly abierta: boolean;
+  readonly alAbrir: ((ruta: string) => void) | null;
 }
 
-function DeCaja({ mirada, ruta, colocada, pieza, abierta }: PropsDeCaja) {
+function DeCaja({ mirada, ruta, colocada, pieza, abierta, alAbrir }: PropsDeCaja) {
   const { puesta, centro, medio, tomas, silueta } = colocada;
   const id = conRuta(ruta, puesta.id);
   const nombre = nombreDeClase(puesta.clase, cajonDe(mirada.estado.cajas));
@@ -198,12 +199,18 @@ function DeCaja({ mirada, ruta, colocada, pieza, abierta }: PropsDeCaja) {
       data-abierta={abierta ? '' : undefined}
       data-caja={id}
       transform={`translate(${centro[0] * PISTA} ${centro[1] * PISTA})`}
+      onClick={(evento) => {
+        if (alAbrir === null) return;
+        // Se abre su tapa, y su nota sale al tocar el rótulo de la hoja.
+        evento.preventDefault();
+        alAbrir(id);
+      }}
       {...pieza(id)}
     >
       <path className="puertas__patillas" d={patillas.join('')} />
       {/* El triángulo es la mitad de su caja, y el dedo va a la caja. */}
       {silueta === 'no' && (
-        <rect className="puertas__alrededor" x={-ancho} y={-alto} width={ancho * 2} height={alto * 2} />
+        <rect className="puertas__alrededor" x={-ancho} y={-20} width={ancho * 2} height={40} />
       )}
       {silueta === 'xor' && <path className="puertas__arco" d="M-36-24C-26-9-26 9-36 24" />}
       <path className="puertas__canto" d={recorte} />
@@ -230,9 +237,11 @@ interface Props {
   readonly plano: Plano;
   readonly pieza: Tocable;
   readonly abierta: string | null;
+  /** Levanta la tapa de una caja, o la baja si ya estaba levantada. */
+  readonly alAbrir: ((ruta: string) => void) | null;
 }
 
-export function Piezas({ plano, abierta, ...resto }: Props) {
+export function Piezas({ plano, abierta, alAbrir, ...resto }: Props) {
   return (
     <g className="puertas__piezas">
       {plano.piezas.map((colocada) => {
@@ -240,7 +249,7 @@ export function Piezas({ plano, abierta, ...resto }: Props) {
         const suyas = { ...resto, colocada };
         if (esInterruptor(clase)) return <DeInterruptor key={id} {...suyas} />;
         if (clase === RESISTENCIA) return <DeResistencia key={id} {...suyas} />;
-        return <DeCaja key={id} {...suyas} abierta={abierta === conRuta(resto.ruta, id)} />;
+        return <DeCaja key={id} {...suyas} abierta={abierta === conRuta(resto.ruta, id)} alAbrir={alAbrir} />;
       })}
     </g>
   );

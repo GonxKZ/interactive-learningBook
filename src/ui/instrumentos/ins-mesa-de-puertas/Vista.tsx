@@ -4,7 +4,7 @@
  * están sus transistores, que son los mismos que están decidiendo lo que sale.
  */
 import { useEffect, useRef } from 'react';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import type { KeyboardEvent } from 'react';
 import { TENSIONES } from '#dominio/circuitos/conduccion.ts';
 import type { Tablero } from '#dominio/circuitos/red.ts';
 import { cajonDe } from '#dominio/instrumentos/ins-mesa-de-puertas/circuito.ts';
@@ -23,6 +23,7 @@ import type { Medidas } from './medidas.ts';
 import { mirar } from './mirada.ts';
 import { Palanca } from './Palanca.tsx';
 import { Piezas } from './Piezas.tsx';
+import { usePunteria } from './punteria.ts';
 import { hayTabla, Tabla } from './Tabla.tsx';
 
 type Props = PropsDeVista<typeof mesaDePuertas>;
@@ -113,21 +114,6 @@ function useQueSiga({ estado, paso, irA }: Props): () => void {
   };
 }
 
-/** Lo que puede fallar un dedo al ir a un cable, en píxeles. */
-const PUNTERIA = [4, 8, 12];
-
-/** Un cable es estrecho para un dedo: el toque que cae al lado va al que esté más cerca. */
-function cableCercano(raiz: Element, x: number, y: number): Element | null {
-  for (const lejos of PUNTERIA)
-    for (let vuelta = 0; vuelta < 8; vuelta += 1) {
-      const angulo = (vuelta * Math.PI) / 4;
-      const alli = document.elementFromPoint(x + lejos * Math.cos(angulo), y + lejos * Math.sin(angulo));
-      const cable = alli?.closest('.puertas__hilo');
-      if (cable !== undefined && cable !== null && raiz.contains(cable)) return cable;
-    }
-  return null;
-}
-
 function Vista(props: Props) {
   const { estado, anterior, configuracion, paso, medio, pieza, actuar } = props;
   const queSiga = useQueSiga(props);
@@ -140,20 +126,11 @@ function Vista(props: Props) {
     if (padre === null) cerrar();
     else levantar(padre);
   };
-  const alTocar = (evento: MouseEvent<HTMLDivElement>): void => {
-    if (!(evento.target instanceof Element)) return;
-    const suya = evento.target.closest('[data-caja]')?.getAttribute('data-caja') ?? null;
-    if (suya !== null) {
-      // Tocar otra vez la misma la cierra.
-      if (suya === abierta?.ruta) cerrar();
-      else levantar(suya);
-      evento.preventDefault();
-    } else if (evento.target.closest('.puertas__abierta, .puertas__palanca, [data-pieza]') === null) {
-      const cercano = cableCercano(evento.currentTarget, evento.clientX, evento.clientY);
-      if (cercano === null) cerrar();
-      else
-        cercano.dispatchEvent(new globalThis.MouseEvent('click', { bubbles: true, detail: evento.detail }));
-    }
+  usePunteria(raiz, cerrar);
+  const alAbrir = (ruta: string): void => {
+    // Tocar otra vez la misma la cierra.
+    if (ruta === abierta?.ruta) cerrar();
+    else levantar(ruta);
   };
   const alTeclear = (evento: KeyboardEvent<HTMLDivElement>): void => {
     if (evento.key !== 'Escape' || abierta === null) return;
@@ -183,7 +160,6 @@ function Vista(props: Props) {
       data-con-cajas={mirada.red.cajas.length > 0 ? '' : undefined}
       data-se-monta={seEncierra(configuracion) ? '' : undefined}
       data-abierta={abierta?.modo}
-      onClick={alTocar}
       onKeyDown={alTeclear}
     >
       <div className="puertas__campo banco__desliza">
@@ -198,6 +174,7 @@ function Vista(props: Props) {
                 plano={plano}
                 pieza={pieza}
                 abierta={abierta?.ruta.split('/')[0] ?? null}
+                alAbrir={medio === 'papel' ? null : alAbrir}
               />
             </svg>
             {plano.entradas.map((puerto) => (
@@ -231,6 +208,7 @@ function Vista(props: Props) {
           planoDe={(tablero, opciones) => planoDe(tablero, estado, opciones)}
           poner={poner}
           alCerrar={bajar}
+          alAbrir={alAbrir}
         />
       )}
     </div>

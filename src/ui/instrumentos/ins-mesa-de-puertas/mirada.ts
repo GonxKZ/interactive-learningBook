@@ -115,7 +115,7 @@ export function origenDe(mirada: Mirada, ruta: string, { nodo, tomas }: HiloEnTa
   const por = mirada.cambios.get(nodo)?.por ?? null;
   const prefijo = ruta === '' ? '' : `${ruta}/`;
   const deFuera = tomas.find(({ terminal }) => !terminal.includes('/'))?.en ?? null;
-  if (por === null || !por.startsWith(prefijo)) return deFuera;
+  if (!por?.startsWith(prefijo)) return deFuera;
   const pieza = por.slice(prefijo.length).split('/')[0] ?? '';
   return tomas.find(({ terminal }) => terminal.startsWith(`${pieza}/`))?.en ?? deFuera;
 }

@@ -1,0 +1,15 @@
+---
+/** La secuencia modelo y la que más estira el dibujo: cinco participantes, mensajes cruzados, uno perdido y dos tramos. */
+import { libroDeSecuencias, secuenciasDePrueba } from '../../../pruebas/editorial/secuencias.ts';
+import Editorial from './Editorial.astro';
+import Secuencia from './Secuencia.astro';
+---
+
+<section class="muestra-editorial" aria-labelledby="muestra-secuencia">
+  <h2 id="muestra-secuencia">Secuencias</h2>
+  <Editorial libro={libroDeSecuencias} capitulo="ambito-y-vida">
+    {secuenciasDePrueba.map(({ id }) => (
+      <Secuencia id={id} />
+    ))}
+  </Editorial>
+</section>

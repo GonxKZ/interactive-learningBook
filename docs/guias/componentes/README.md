@@ -137,9 +137,19 @@ La caja de partículas del libro y, enfrente, dónde está cada byte de la que s
 
 Quién le dice qué a quién y cuándo: hilos, núcleos o máquinas. Los datos están en `contenido/secuencias/<id>.ts`.
 
+Cada participante tiene su línea, el tiempo baja y cada mensaje es una flecha. Se toca una flecha, una barra, una espera o un nombre y al pie se lee por qué. Con las flechas del teclado se anda por ella, y lo que aún no ha pasado se queda a lápiz.
+
 ```mdx
 <Secuencia id="sec-fallo-de-pagina" />
 ```
+
+- `texto` es lo que se dice, en pocas palabras: va escrito encima de su flecha y, si se encuentra con una barra, se parte en dos renglones. El porqué va en `explicacion`.
+- Detrás de la explicación salen solos el paso que acaba justo ahí, el que empieza después y, en una espera, el mensaje que la termina. No los repitas.
+- `llega: null` es un mensaje que se pierde: se queda a medio camino, con una cruz. Si `llega` es igual que `sale`, la flecha es horizontal.
+- `espera: true` raya la barra. Una espera suele ser lo que importa: dale nombre y explicación.
+- De tres a cinco participantes se leen bien en un teléfono, y una docena de pasos cabe en una página. Si hay más, el dibujo se parte en dos y repite los nombres.
+- Con `unidadDeTiempo`, cada momento lleva escrito su valor en el margen. Las distancias del dibujo no son proporcionales al tiempo.
+- Un paso que habla de alguien que no participa, que acaba antes de empezar o que repite un `id` detiene la construcción. También dos mensajes que serían la misma flecha.
 
 ### `<Bytes valor|bytes tipo orden? editable?>`
 
@@ -159,6 +169,17 @@ Se dibuja como una tira de papel cuadriculado con una casilla por bit. Debajo va
 ### `<Ecuacion id>`
 
 Una fórmula con símbolos que se explican, se leen en voz alta y se mueven. Los datos están en `contenido/ecuaciones/<id>.ts`. Para una fórmula que solo se lee basta con escribirla entre dólares.
+
+De cada símbolo sale una línea hasta su nombre. Al tocarlo se enciende en todas partes y se lee su `queEs`; al tirar de él, en la fórmula o en su tira, cambia su valor y se mueve el resultado. Cada tira lleva dibujada la curva del resultado en todo el recorrido de ese símbolo, y todas comparten la escala, así que se ve de cuál depende más.
+
+- El `tex` de cada símbolo y el del resultado tienen que salir en la fórmula. Da igual escribir `t_i` o `t_{i}`, y el exponente no cuenta: en `V^2`, el símbolo es `V`. Si no sale, la construcción se detiene.
+- `nombre` va escrito junto a la fórmula: dos o tres palabras. Lo demás, en `queEs`, que cabe en tres renglones.
+- La flecha mueve un `paso` del símbolo, y al tirar se cae en el número más redondo que haya debajo del dedo. Lo que pida el capítulo («mueve el exponente de uno en uno») se tiene que poder poner con ese paso.
+- `escala: 'logaritmica'` reparte la tira por órdenes de magnitud. Necesita un `minimo` mayor que cero. Las potencias de dos y las de diez atraen el dedo.
+- La altura de las curvas es lineal. Si el resultado recorre muchos órdenes de magnitud, pon también `escala: 'logaritmica'` en `resultado`: se dibuja una raya por cada orden y debajo se dice.
+- Una `unidad` que cambia con el número lleva las dos formas: `['página', 'páginas']`.
+- Si las unidades esconden un factor (milisegundos por megabytes por segundo), los números solos no dan el resultado. Con `unidadesDentro: true`, cada valor lleva la suya en la línea con números. Lo comprueba `pruebas/editorial/linea-con-numeros.prueba.ts`, que hace esa cuenta en todas las fórmulas.
+- Donde `calcular` devuelve `NaN` o infinito, la curva se corta. No hace falta evitarlo.
 
 ```mdx
 <Ecuacion id="ec-amdahl" />

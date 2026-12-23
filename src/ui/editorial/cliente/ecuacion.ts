@@ -1,0 +1,84 @@
+/**
+ * El arranque de `<Ecuacion>`: escribe los rótulos y deja las tiras listas. La cuenta de la fórmula y lo que la
+ * mueve se piden la primera vez que alguien se acerca.
+ */
+import type { TironPendiente } from '../ecuacion/montar.ts';
+import { rotular } from '../ecuacion/rotular.ts';
+
+/** De dónde se puede tirar. */
+const AGARRES = '[data-lamina] [data-simbolo], [data-lamina] [data-vale], .ec-regla';
+const DEDO = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const;
+
+class Ecuacion extends HTMLElement {
+  #pedido = false;
+  #figura: HTMLElement | null = null;
+  /** En un teléfono, el primer toque es a la vez el que pide la cuenta y el que empieza a tirar: se guarda. */
+  #tiron: TironPendiente | null = null;
+  readonly #medida = new ResizeObserver(() => {
+    if (this.#figura !== null) rotular(this.#figura);
+  });
+
+  connectedCallback(): void {
+    const figura = this.querySelector<HTMLElement>('[data-ecuacion]');
+    if (figura === null) return;
+    this.#figura = figura;
+    this.#activar(true);
+    this.#medida.observe(figura);
+    void document.fonts.ready.then(() => rotular(figura));
+    this.addEventListener('pointerover', this.#traer);
+    this.addEventListener('focusin', this.#traer);
+    for (const tipo of DEDO) this.addEventListener(tipo, this.#guardar);
+  }
+
+  disconnectedCallback(): void {
+    this.#medida.disconnect();
+  }
+
+  #activar(activa: boolean): void {
+    this.#figura?.classList.toggle('ec-viva', activa);
+    for (const mando of this.querySelectorAll<HTMLInputElement>('input[data-mando]'))
+      mando.disabled = !activa;
+  }
+
+  readonly #guardar = (evento: PointerEvent): void => {
+    const { type, target, button, pointerId } = evento;
+    if (type === 'pointerdown') {
+      if (button !== 0 || !(target instanceof Element) || target.closest(AGARRES) === null) return;
+      // El gesto es de la fórmula: si no, el libro pasaría la hoja.
+      evento.preventDefault();
+      this.#tiron = { empieza: evento, sigue: null, acaba: false };
+      this.#traer();
+    } else if (this.#tiron?.empieza.pointerId === pointerId && !this.#tiron.acaba) {
+      this.#tiron = { ...this.#tiron, sigue: evento, acaba: type !== 'pointermove' };
+    }
+  };
+
+  readonly #traer = (): void => {
+    if (this.#pedido) return;
+    this.#pedido = true;
+    this.removeEventListener('pointerover', this.#traer);
+    this.removeEventListener('focusin', this.#traer);
+    void this.#montar()
+      .catch(() => {
+        // Sin la cuenta no se puede mover nada: la fórmula se queda como en papel, con sus símbolos explicados.
+        this.#activar(false);
+      })
+      .finally(() => {
+        for (const tipo of DEDO) this.removeEventListener(tipo, this.#guardar);
+      });
+  };
+
+  async #montar(): Promise<void> {
+    const figura = this.#figura;
+    if (figura === null) return;
+    const [{ montar }, { cargarEcuacion }] = await Promise.all([
+      import('../ecuacion/montar.ts'),
+      import('../ecuacion/cargar.ts'),
+    ]);
+    const ecuacion = await cargarEcuacion(figura.dataset['ecuacion'] ?? '');
+    if (ecuacion === null) throw new Error('No está la fórmula');
+    montar(figura, ecuacion, this.#tiron);
+  }
+}
+
+if (customElements.get('ed-ecuacion') === undefined) customElements.define('ed-ecuacion', Ecuacion);

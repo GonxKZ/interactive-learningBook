@@ -1,13 +1,292 @@
 ---
+/**
+ * Quién le dice qué a quién, dibujado: una línea por participante, el tiempo hacia abajo, una flecha por mensaje y
+ * una barra por lo que cada uno hace o espera. Se toca cualquier cosa y al pie se lee por qué pasa.
+ *
+ * Si no cabe en una página, el dibujo se parte en tramos y cada uno repite los nombres. Sin JavaScript se ve el
+ * dibujo entero y debajo, numerada, la explicación de cada paso.
+ */
+import { anclaDe } from '#aplicacion/direcciones.ts';
+import type { IdTermino } from '#dominio/compartido/identificadores.ts';
+import { bandasDe, columnasDe, pasosDe, tramosDe } from '#dominio/explicaciones/orden/trazado.ts';
+import type { Trozo } from '#dominio/explicaciones/orden/trazado.ts';
+import { enCifras } from '#dominio/explicaciones/formula/cifras.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { alcanceDe } from './alcance.ts';
+import { nombrador } from './consultas.ts';
+import F from './en-linea/F.astro';
+import {
+  conCorchetes,
+  cruzDe,
+  ladosDe,
+  MEDIDAS,
+  recuadroDe,
+  rotuloDe,
+  separador,
+} from './secuencia/dibujo.ts';
+import { prepararSecuencia } from './secuencia/preparar.ts';
 import EnObras from '#ui/texto/EnObras.astro';
 
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const secuencia = alcance === null ? null : prepararSecuencia(alcance, id);
+
+const nombrar = (termino: IdTermino): string =>
+  alcance === null ? termino : nombrador(alcance.libro)(termino);
+const participantes = secuencia?.participantes ?? [];
+const columnas = [...(secuencia === null ? new Map<string, number>() : columnasDe(secuencia))];
+const pasos = new Map((secuencia === null ? [] : pasosDe(secuencia)).map((paso) => [paso.dato.id, paso]));
+const tramos = (secuencia === null ? [] : tramosDe(bandasDe(secuencia, MEDIDAS), MEDIDAS.pagina)).map(
+  (bandas) => {
+    const empiezan = bandas.flatMap((banda) => banda.pasos);
+    const dibujados = new Set(
+      bandas.flatMap(({ escrito, hueco }) => [...escrito, ...hueco]).map(({ paso }) => paso),
+    );
+    // Lo que viene de la página anterior se toca también aquí, así que aquí se explica otra vez.
+    const deAqui = new Set(empiezan.map(({ dato }) => dato.id));
+    const vienen = [...pasos.values()].filter(({ dato }) => dibujados.has(dato.id) && !deAqui.has(dato.id));
+    return { bandas, explicados: [...vienen, ...empiezan], vienen: new Set(vienen) };
+  },
+);
+const partes = (trozos: readonly Trozo[]) =>
+  trozos.flatMap((trozo) => {
+    const paso = pasos.get(trozo.paso);
+    return paso === undefined ? [] : [{ trozo, paso }];
+  });
+const nombreDe = (participante: string): string =>
+  participantes.find((uno) => uno.id === participante)?.nombre ?? participante;
 ---
 
-<EnObras
-  frase="Aquí irá un proceso contado paso a paso, que todavía se está dibujando."
-  data-secuencia={id}
-/>
+{alcance === null && (
+  <EnObras
+    frase="Aquí irá un proceso contado paso a paso, que todavía se está dibujando."
+    data-secuencia={id}
+  />
+)}
+{secuencia !== null && (
+  <ed-secuencia>
+    <figure
+      class:list={[
+        'sec',
+        secuencia.unidadDeTiempo !== null && 'sec-con-tiempo',
+        participantes.length > 4 && 'sec-muchos',
+      ]}
+      id={anclaDe(`secuencia:${secuencia.id}`) ?? secuencia.id}
+      data-secuencia={secuencia.id}
+      data-elemento={`secuencia:${secuencia.id}`}
+      style={{
+        '--participantes': participantes.length,
+        '--fila': `calc(${MEDIDAS.fila} * var(--alto))`,
+        '--hueco': `calc(${MEDIDAS.hueco} * var(--alto))`,
+        '--punta': `url(#${secuencia.id}-punta)`,
+        '--punta-con-luz': `url(#${secuencia.id}-punta-con-luz)`,
+        '--perdida': `url(#${secuencia.id}-perdida)`,
+      }}
+    >
+      <figcaption class="sec-titulo">
+        <Marcado texto={secuencia.titulo} nombrar={nombrar} />
+      </figcaption>
+      {secuencia.unidadDeTiempo !== null && (
+        <p class="sec-unidad">
+          {[
+            'A la izquierda, el tiempo en ',
+            <Marcado texto={secuencia.unidadDeTiempo} nombrar={nombrar} />,
+            '.',
+          ]}
+        </p>
+      )}
+      <svg class="sec-puntas" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          {(['punta', 'punta-con-luz'] as const).map((punta) => (
+            <marker
+              id={`${secuencia.id}-${punta}`}
+              class={`sec-${punta}`}
+              viewBox="0 0 10 10"
+              refX="10"
+              refY="5"
+              markerWidth="9"
+              markerHeight="9"
+              markerUnits="userSpaceOnUse"
+              orient="auto"
+            >
+              <path d="M0 1L10 5L0 9L2.5 5Z" />
+            </marker>
+          ))}
+          <marker
+            id={`${secuencia.id}-perdida`}
+            class="sec-cruz"
+            viewBox="0 0 10 10"
+            refX="5"
+            refY="5"
+            markerWidth="11"
+            markerHeight="11"
+            markerUnits="userSpaceOnUse"
+          >
+            <path d={cruzDe(10)} />
+          </marker>
+        </defs>
+      </svg>
+      {tramos.map(({ bandas, explicados, vienen }, tramo) => (
+        <div class="sec-tramo" data-tramo={tramo}>
+          <div class="sec-plano">
+            <ul class="sec-nombres" aria-label="Participantes">
+              {participantes.map((uno, lugar) => (
+                <li style={`grid-column:${lugar + 1}`}>
+                  <button type="button" class="sec-nombre" data-quien={uno.id} disabled>
+                    <Marcado texto={uno.nombre} nombrar={nombrar} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <ol class="sec-bandas">
+              {bandas.map((banda) => (
+                <li class="sec-banda">
+                  {secuencia.unidadDeTiempo !== null && (
+                    <span class="sec-tiempo">{enCifras(banda.tiempo)}</span>
+                  )}
+                  {[
+                    { zona: 'escrito', trozos: banda.escrito },
+                    { zona: 'hueco', trozos: banda.hueco },
+                  ].map(({ zona, trozos }) => (
+                    <div class={`sec-${zona}`}>
+                      <div class="sec-trazos" aria-hidden="true">
+                        {columnas.map(([, x]) => (
+                          <span class="sec-vida" style={`left:${x}%`} />
+                        ))}
+                        {partes(trozos).map(({ trozo, paso }) =>
+                          paso.clase === 'actividad' ? (
+                            <span
+                              class:list={[
+                                paso.dato.espera ? 'sec-espera' : 'sec-hace',
+                                trozo.desde === 0 && 'sec-empieza',
+                                trozo.hasta === 1 && 'sec-acaba',
+                              ]}
+                              data-paso={paso.dato.id}
+                              style={`left:${trozo.x1}%;top:${trozo.y1}%;height:${trozo.y2 - trozo.y1}%`}
+                            />
+                          ) : null,
+                        )}
+                        {partes(trozos).map(({ trozo, paso }) => {
+                          if (paso.clase === 'actividad') return null;
+                          const alReves = trozo.x2 < trozo.x1;
+                          const linea = {
+                            x1: alReves ? '100%' : '0%',
+                            y1: '0%',
+                            x2: alReves ? '0%' : '100%',
+                            y2: trozo.y1 === trozo.y2 ? '0%' : '100%',
+                            'data-paso': paso.dato.id,
+                          };
+                          return (
+                            <svg class="sec-caja" style={recuadroDe(trozo)} focusable="false">
+                              <line class="sec-agarre" {...linea} />
+                              <line
+                                class:list={[
+                                  'sec-flecha',
+                                  trozo.hasta === 1 &&
+                                    (paso.dato.llega === null ? 'sec-se-pierde' : 'sec-llega'),
+                                ]}
+                                {...linea}
+                                pathLength="1"
+                                style={`--desde:${trozo.desde};--hasta:${trozo.hasta}`}
+                              />
+                            </svg>
+                          );
+                        })}
+                      </div>
+                      {zona === 'escrito' &&
+                        banda.pasos.map((paso, renglon) => {
+                          const x = columnas.find(([quien]) => quien === paso.dato.de)?.[1] ?? 0;
+                          const destino =
+                            paso.clase === 'actividad'
+                              ? null
+                              : (columnas.find(([quien]) => quien === paso.dato.a)?.[1] ?? 0);
+                          const { alReves, estilo } = rotuloDe(banda, renglon, x, destino);
+                          return (
+                            <div class:list={['sec-fila', alReves && 'sec-al-reves']} style={estilo}>
+                              <button
+                                type="button"
+                                class="sec-texto"
+                                data-paso={paso.dato.id}
+                                aria-describedby={`${secuencia.id}-${paso.dato.id}`}
+                                disabled
+                              >
+                                <span class="sec-numero">{paso.numero}</span>{' '}
+                                <Marcado texto={conCorchetes(paso.dato.texto)} nombrar={nombrar} />
+                              </button>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  ))}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div class="sec-pie">
+            {explicados.map((paso) => (
+              <p
+                id={vienen.has(paso) ? undefined : `${secuencia.id}-${paso.dato.id}`}
+                data-de={paso.dato.id}
+                class:list={[vienen.has(paso) && 'sec-ya-dicho']}
+              >
+                {/* En una lista: entre dos trozos sueltos, un salto de línea al dar formato se vería como un espacio. */}
+                <b>
+                  {[
+                    `${paso.numero}. `,
+                    <Marcado texto={nombreDe(paso.dato.de)} nombrar={nombrar} />,
+                    ...(paso.clase === 'intercambio'
+                      ? [' a ', <Marcado texto={nombreDe(paso.dato.a)} nombrar={nombrar} />]
+                      : []),
+                    paso.clase === 'intercambio' && paso.dato.llega === null ? ' (no llega): ' : ': ',
+                    <Marcado texto={conCorchetes(paso.dato.texto)} nombrar={nombrar} />,
+                    '.',
+                  ]}
+                </b>{' '}
+                <Marcado texto={paso.dato.explicacion} nombrar={nombrar} abre />
+                {ladosDe([...pasos.values()], paso).map(({ dice, con }) => (
+                  <span class="sec-lado">
+                    {[
+                      dice,
+                      ...con.flatMap((otro, lugar) => [
+                        separador(lugar, con.length),
+                        <button
+                          type="button"
+                          class="sec-va"
+                          data-va={otro.dato.id}
+                          aria-label={`Paso ${otro.numero}`}
+                          disabled
+                        >
+                          {otro.numero}
+                        </button>,
+                      ]),
+                      '.',
+                    ]}
+                  </span>
+                ))}
+              </p>
+            ))}
+            {participantes.map((uno) => (
+              <p data-del={uno.id} class:list={[tramo > 0 && 'sec-ya-dicho']}>
+                <b>{[<Marcado texto={uno.nombre} nombrar={nombrar} />, '.']}</b>{' '}
+                <Marcado texto={uno.queEs} nombrar={nombrar} abre />
+              </p>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p class="sec-fuentes">
+        {secuencia.citas.length === 1 ? 'Fuente' : 'Fuentes'}
+        {secuencia.citas.map(({ recurso, lugar }) => (
+          <F id={recurso} en={lugar} />
+        ))}
+      </p>
+    </figure>
+  </ed-secuencia>
+)}
+
+<script>
+  import './cliente/secuencia.ts';
+</script>

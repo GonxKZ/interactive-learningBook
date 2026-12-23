@@ -157,7 +157,7 @@ describe.skipIf(!disponible)('grabar una ejecución', () => {
       const grabada = await leer('una-linea');
       const enElBucle = grabada.instantes
         .filter(({ hilos }) => hilos[0].linea === 3)
-        .map(({ hilos }) => hilos[0].pila[0].datos.map(({ nombre, valor }) => `${nombre} ${valor}`.trim()));
+        .map(({ hilos }) => hilos[0].pila[0]?.datos.map(({ nombre, valor }) => `${nombre} ${valor}`.trim()));
       expect(enElBucle).toEqual([
         ['suma 0', 'i'],
         ['suma 0', 'doble', 'i 1'],

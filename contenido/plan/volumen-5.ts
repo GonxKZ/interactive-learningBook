@@ -2869,7 +2869,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'como-medir-sin-enganarse',
           compromiso:
-            'Cómo se midió: varias ejecuciones con cerrojo de CPU, tiempo real y de CPU, memoria residente máxima, y lo que la memoria de la JVM incluye aunque no sea del programa.',
+            'Cómo se midió: varias ejecuciones y tiempo de procesador en vez de reloj de pared, memoria residente máxima, y lo que la memoria de la JVM incluye aunque no sea del programa.',
         },
         {
           id: 'liberar-a-mano',
@@ -2889,7 +2889,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'contar-referencias-medido',
           compromiso:
-            'Lo que añaden los contadores de Rc (un 25 % de tiempo y 16 MiB en este programa) y lo que cuestan en CPython, separando el precio del intérprete del de liberar.',
+            'Lo que añaden los contadores de Rc (algo más de tiempo de procesador y 16 MiB en este programa) y lo que cuestan en CPython, separando el precio del intérprete del de liberar.',
         },
         {
           id: 'recorrer-lo-vivo-medido',
@@ -2909,12 +2909,12 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'asignar-y-recuperar-por-separado',
           compromiso:
-            'La idea que une a Wilson y Berger: cómo se asigna memoria y cómo se recupera son decisiones separables, con ejemplos medidos (arena, generación joven, mimalloc en CPython).',
+            'La idea que une a Wilson y Berger: cómo se asigna memoria y cómo se recupera son decisiones separables, con ejemplos medidos (arena, generación joven, contadores).',
         },
         {
           id: 'lo-que-no-resuelve-ninguno',
           compromiso:
-            'Los ciclos con contadores (2096 bytes fugados por dos shared_ptr), los recursos que no son memoria y el trabajo de quien programa, que no sale en ninguna medida.',
+            'Los ciclos con contadores (2064 bytes perdidos por dos shared_ptr), los recursos que no son memoria y el trabajo de quien programa, que no sale en ninguna medida.',
         },
         {
           id: 'escenas-de-cuatro-regimenes',
@@ -2943,7 +2943,7 @@ export const volumen5: PlanDeVolumen = {
       laboratorios: ['lab07'],
       instrumentos: ['ins-trabajo-de-cada-regimen'],
       laminas: ['lam-cuatro-regimenes-medidos'],
-      rayosx: ['rx-brk-de-malloc'],
+      rayosx: [],
       terminos: [
         'regimen-de-memoria',
         'politica-de-recuperacion',
@@ -2955,7 +2955,6 @@ export const volumen5: PlanDeVolumen = {
         '09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance',
         '04-paper-2002-berger-phd-2002',
         '04-paper-1995-wilson-alloc-1995',
-        '09-1995-wilson-et-al-dynamic-storage-allocation-survey',
         '09-1992-wilson-uniprocessor-garbage-collection-techniques',
         '09-2018-jep-318-epsilon-noop-gc',
         '09-2019-shipilev-quark-03-gc-design-and-pauses',

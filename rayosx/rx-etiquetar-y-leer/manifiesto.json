@@ -1,0 +1,22 @@
+{
+  "id": "rx-etiquetar-y-leer",
+  "titulo": "Etiquetar 16 bytes y leer uno en un Arm con MTE",
+  "archivo": "etiquetar.c",
+  "capas": [
+    {
+      "id": "aarch64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -ffreestanding -march=armv8.5-a+memtag"
+    },
+    {
+      "id": "bytes",
+      "genera": "codigo-maquina",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -ffreestanding -march=armv8.5-a+memtag"
+    }
+  ],
+  "notas": []
+}

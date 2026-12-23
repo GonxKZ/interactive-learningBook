@@ -45,11 +45,11 @@ La memoria que se queda así no la recupera nadie. En una lista `static` a la qu
 
 Los caminos tienen que salir de algún sitio. A las referencias que el programa puede usar sin pasar por otro objeto se les llama raíces, y a todas juntas, <Define id="conjunto-raiz">conjunto raíz</Define>. Las variables de los métodos en marcha son las primeras que se le ocurren a cualquiera, y hay más.
 
-HotSpot puede escribir en un archivo una copia del montón, y en ella apunta las raíces y de qué clase es cada una. He contado las de un programa con un hilo parado y una variable `static`, que no hace nada más:
+HotSpot puede escribir en un archivo una copia del montón, y en ella apunta las raíces y de qué clase es cada una. He contado las de un programa con un hilo parado y una variable `static`, que no hace nada más. El número de clases cambia un poco de una vez a otra:
 
 <Salida ejemplo="recolectar-basura/raices" paso="raices" />
 
-Las clases del sistema no se van nunca, y lo que guardan sus variables `static` tampoco. JNI es la manera de llamar desde Java a funciones escritas en C. Una de esas funciones puede quedarse con una referencia a un objeto, y como el recolector no entiende las variables de C, la función tiene que pedirle a la máquina virtual que se la apunte en una tabla. Un hilo en marcha es una raíz él solo, aunque nadie guarde el objeto `Thread`.
+Las clases del sistema no se van nunca, y lo que guarda una de sus variables `static` se queda mientras la variable no cambie. JNI es la manera de llamar desde Java a funciones escritas en C. Una de esas funciones puede quedarse con una referencia a un objeto, y como el recolector no entiende las variables de C, la función tiene que pedirle a la máquina virtual que se la apunte en una tabla. Un hilo en marcha es una raíz él solo, aunque nadie guarde el objeto `Thread`.
 
 <Lamina id="lam-raices-de-la-jvm" />
 
@@ -113,7 +113,7 @@ Marcar visita siete objetos, los que se quedan. Barrer visita los doce. Con el m
 
 En Python la lista de vecinos estaba escrita en una tabla. En la memoria de verdad un objeto es una fila de bytes, y para seguir sus referencias hay que saber cuáles de esos bytes son una dirección. Las celdas de Lisp eran todas iguales, y con eso bastaba. En la máquina de Nystrom cada objeto empieza por un número que dice si es un texto, una función o una clausura, y el recolector tiene un caso para cada uno. Un texto no apunta a nadie, así que pasa de gris a negro sin hacer nada <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.4.3" />. En Java, <C id="objetos-en-java">la cabecera</C> lleva a la clase, que sabe en qué posiciones están los campos que guardan referencias.
 
-En C no hay nada parecido. Un `long` que vale 94 millones se escribe igual que un puntero a esa dirección, y quien mire los bytes no puede distinguirlos. Se puede recoger basura en un programa de C suponiendo que todo lo que parece una dirección lo es, y en <C id="mover-lo-vivo" /> se verá a qué obliga esa suposición.
+En C no hay nada parecido. Un `long` que vale 94 billones se escribe igual que un puntero a esa dirección, y quien mire los bytes no puede distinguirlos. Se puede recoger basura en un programa de C suponiendo que todo lo que parece una dirección lo es, y en <C id="mover-lo-vivo" /> se verá a qué obliga esa suposición.
 
 ### Sin llamarse a sí misma
 
@@ -249,7 +249,7 @@ CPython no aparta nada, pero hace algo que va en la misma dirección. Cuando el 
 
 <Salida ejemplo="recolectar-basura/contar" paso="prestada" />
 
-A `getrefcount` le llega el objeto prestado, y su cuenta es de uno, la variable.
+A `getrefcount` le llega el objeto prestado, y su cuenta es de uno, la variable. Cuando la llamada también cuenta, sale uno más, como en <C id="pyobject" />.
 
 ## Dos números cambiados
 

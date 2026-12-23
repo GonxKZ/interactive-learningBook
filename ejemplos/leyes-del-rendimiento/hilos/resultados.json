@@ -1,0 +1,85 @@
+{
+  "id": "leyes-del-rendimiento/hilos",
+  "huella": "369c0d52a00e1a142f0ca920e29b1e29e7624571631e8820a25a38e136dfaedc",
+  "huellas": {
+    "manifiesto": "22514f404ef9068274c61efe81b5c32f4da627569457d3d3fc7b0e8de8e83304",
+    "archivos": [
+      {
+        "nombre": "tandas.hpp",
+        "huella": "7c22c1a871db25df607219d9ec6837d814394f12a4b9acae5d8603547f5210ca"
+      },
+      {
+        "nombre": "repartir.cpp",
+        "huella": "72f655a01d90ea5b6aef486dff7dede0672f42ba82c36d00f2a1ed744f4bbcc6"
+      },
+      {
+        "nombre": "totales.cpp",
+        "huella": "472ee99036179c145f0e01475564f419cae79a4a75f8241fe5da87d3f4c9ba5a"
+      },
+      {
+        "nombre": "ajusta.py",
+        "huella": "b7e46ccbd5a7d168f8a2731702eb917dcda2789a3947a7bd70362e06b770b9f1"
+      },
+      {
+        "nombre": "compartir.cpp",
+        "huella": "5c7a7b3bcd67eda0a306ef9db68286de040311c26824c57d905a96118ad6fea7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:18:30.571Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 35.37
+  },
+  "pasos": [
+    {
+      "id": "repartir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread repartir.cpp -o repartir && ./repartir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos  mismo trabajo  Amdahl   mismo tiempo  Gustafson\n    1           1.00    1.00           1.00       1.00\n    2           1.83    1.82           1.91       1.90\n    4           3.07    3.08           3.69       3.70\n    8           4.68    4.71           7.29       7.30\n",
+      "errores": ""
+    },
+    {
+      "id": "totales",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread totales.cpp -o totales && ./totales | tee puntos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 1.00\n2 1.73\n3 2.29\n4 2.43\n5 2.41\n6 2.37\n7 2.28\n8 2.21\n",
+      "errores": ""
+    },
+    {
+      "id": "propios",
+      "orden": "./totales propios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 1.00\n2 1.96\n3 2.91\n4 3.82\n5 4.79\n6 5.69\n7 6.53\n8 7.50\n",
+      "errores": ""
+    },
+    {
+      "id": "ajustar",
+      "orden": "python3 ajusta.py < puntos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos  medido  con todos  con los cuatro primeros\n    1    1.00       1.00                     1.00\n    2    1.73       1.77                     1.78\n    3    2.29       2.22                     2.25\n    4    2.43       2.42                     2.44\n    5    2.41       2.46                     2.47\n    6    2.37       2.40                     2.40\n    7    2.28       2.29                     2.28\n    8    2.21       2.17                     2.15\ntodos:  σ = 0.049, κ = 0.042, máximo con 4.8 hilos\ncuatro: σ = 0.036, κ = 0.044, máximo con 4.7 hilos\n",
+      "errores": ""
+    },
+    {
+      "id": "compartir",
+      "orden": "g++ -std=c++23 -O3 -march=native -Wall -Wextra -pthread compartir.cpp -o compartir && ./compartir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           en cadena  a tope   leer\n2 hilos en un solo núcleo     2.00   1.01   0.94\n2 hilos en dos núcleos        1.99   1.85   1.28\n4 hilos en cuatro núcleos     3.95   3.55   1.09\n",
+      "errores": ""
+    }
+  ]
+}

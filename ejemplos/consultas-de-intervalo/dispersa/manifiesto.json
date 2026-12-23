@@ -1,0 +1,25 @@
+{
+  "id": "consultas-de-intervalo/dispersa",
+  "titulo": "Dos trozos que se pisan",
+  "archivos": [
+    "dispersa.py"
+  ],
+  "pasos": [
+    {
+      "id": "dispersa",
+      "titulo": "Mínimos, sumas y carpetas",
+      "orden": "python3 dispersa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "45150 de 45150 intervalos bien"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

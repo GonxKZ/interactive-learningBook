@@ -6,7 +6,7 @@
   "first_year": 1986,
   "edition": "edición de 1986, copia de la asignatura 6.828 del MIT de 2018",
   "opened": "2026-12-23",
-  "chapters": ["maquinas-de-8-y-16-bits"],
+  "chapters": ["maquinas-de-8-y-16-bits", "tres-dimensiones-sin-gpu"],
   "category": "especificacion",
   "topic_folder": "02_cpu_caches_y_transferencia",
   "subtopics": ["80386", "ciclos por instrucción", "multiplicación de enteros"],

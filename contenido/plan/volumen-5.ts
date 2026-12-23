@@ -1530,7 +1530,7 @@ export const volumen5: PlanDeVolumen = {
       hitos: ['ms-2005-click-tene-pauseless-c4-gc', 'ms-2023-zgc-valhalla-modern-jvm'],
       laboratorios: ['lab07'],
       laminas: ['lam-invariante-tricolor'],
-      rayosx: ['rx-puntero-coloreado'],
+      rayosx: [],
       terminos: [
         'recoleccion-concurrente',
         'barrera-de-lectura',
@@ -1546,13 +1546,14 @@ export const volumen5: PlanDeVolumen = {
         '09-2018-jep-333-zgc-experimental',
         '09-2023-jep-439-generational-zgc',
         '09-2019-jep-189-shenandoah-experimental',
+        '09-1992-wilson-uniprocessor-garbage-collection-techniques',
+        '09-2024-jep-474-zgc-generational-default',
+        '09-2025-jep-490-zgc-remove-nongenerational',
+        '09-2025-jep-404-generational-shenandoah',
       ],
       lecturas: [
         '09-2020-jep-377-zgc-production',
         '09-2020-jep-379-shenandoah-production',
-        '09-2024-jep-474-zgc-generational-default',
-        '09-2025-jep-490-zgc-remove-nongenerational',
-        '09-2025-jep-404-generational-shenandoah',
         '09-2024-yang-temperature-aware-gc-thesis-with-zgc',
         '09-ref-2016-shenandoah-an-open-source-concurrent-compacting-garbage-coll',
         '09-ref-2022-deep-dive-into-zgc-a-modern-garbage-collector-in-openjdk-acm',
@@ -1654,8 +1655,10 @@ export const volumen5: PlanDeVolumen = {
         '09-2020-shipilev-quark-08-local-var-reachability',
         '09-2024-jep-454-foreign-function-memory-api',
         '06-2021-nystrom-crafting-interpreters-26-garbage-collection',
+        '08-guide-2026-python-datamodel',
+        '09-2013-pep-0442-safe-object-finalization',
+        '09-2026-python-library-weakref',
       ],
-      lecturas: ['09-2013-pep-0442-safe-object-finalization', '09-2026-python-library-weakref'],
       hilos: ['mini-lenguaje'],
     }),
     planificar({
@@ -2868,7 +2871,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'como-medir-sin-enganarse',
           compromiso:
-            'Cómo se midió: varias ejecuciones con cerrojo de CPU, tiempo real y de CPU, memoria residente máxima, y lo que la memoria de la JVM incluye aunque no sea del programa.',
+            'Cómo se midió: varias ejecuciones y tiempo de procesador en vez de reloj de pared, memoria residente máxima, y lo que la memoria de la JVM incluye aunque no sea del programa.',
         },
         {
           id: 'liberar-a-mano',
@@ -2888,7 +2891,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'contar-referencias-medido',
           compromiso:
-            'Lo que añaden los contadores de Rc (un 25 % de tiempo y 16 MiB en este programa) y lo que cuestan en CPython, separando el precio del intérprete del de liberar.',
+            'Lo que añaden los contadores de Rc (algo más de tiempo de procesador y 16 MiB en este programa) y lo que cuestan en CPython, separando el precio del intérprete del de liberar.',
         },
         {
           id: 'recorrer-lo-vivo-medido',
@@ -2908,12 +2911,12 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'asignar-y-recuperar-por-separado',
           compromiso:
-            'La idea que une a Wilson y Berger: cómo se asigna memoria y cómo se recupera son decisiones separables, con ejemplos medidos (arena, generación joven, mimalloc en CPython).',
+            'La idea que une a Wilson y Berger: cómo se asigna memoria y cómo se recupera son decisiones separables, con ejemplos medidos (arena, generación joven, contadores).',
         },
         {
           id: 'lo-que-no-resuelve-ninguno',
           compromiso:
-            'Los ciclos con contadores (2096 bytes fugados por dos shared_ptr), los recursos que no son memoria y el trabajo de quien programa, que no sale en ninguna medida.',
+            'Los ciclos con contadores (2064 bytes perdidos por dos shared_ptr), los recursos que no son memoria y el trabajo de quien programa, que no sale en ninguna medida.',
         },
         {
           id: 'escenas-de-cuatro-regimenes',
@@ -2942,7 +2945,7 @@ export const volumen5: PlanDeVolumen = {
       laboratorios: ['lab07'],
       instrumentos: ['ins-trabajo-de-cada-regimen'],
       laminas: ['lam-cuatro-regimenes-medidos'],
-      rayosx: ['rx-brk-de-malloc'],
+      rayosx: [],
       terminos: [
         'regimen-de-memoria',
         'politica-de-recuperacion',
@@ -2954,7 +2957,6 @@ export const volumen5: PlanDeVolumen = {
         '09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance',
         '04-paper-2002-berger-phd-2002',
         '04-paper-1995-wilson-alloc-1995',
-        '09-1995-wilson-et-al-dynamic-storage-allocation-survey',
         '09-1992-wilson-uniprocessor-garbage-collection-techniques',
         '09-2018-jep-318-epsilon-noop-gc',
         '09-2019-shipilev-quark-03-gc-design-and-pauses',

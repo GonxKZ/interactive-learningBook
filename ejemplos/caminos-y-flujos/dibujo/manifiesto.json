@@ -1,0 +1,22 @@
+{
+  "id": "caminos-y-flujos/dibujo",
+  "titulo": "La misma pregunta, con dos programas",
+  "archivos": [
+    "ciudad.hpp",
+    "dibujo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una ciudad de 21 por 64 esquinas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 dibujo.cpp -o dibujo && ./dibujo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el segundo: 341 segundos, 152 esquinas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

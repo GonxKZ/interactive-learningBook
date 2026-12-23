@@ -1,0 +1,40 @@
+{
+  "id": "rx-filtro-primera-y-ultima",
+  "titulo": "El filtro, en instrucciones",
+  "archivo": "filtro.cpp",
+  "capas": [
+    { "id": "avx2", "genera": "ensamblador", "opciones": "-std=c++23 -O2 -march=x86-64-v3" }
+  ],
+  "notas": [
+    {
+      "capa": "avx2",
+      "contiene": "vpbroadcastb (%rdx), %ymm3",
+      "texto": "Treinta y dos copias de la primera letra. Se hacen una vez, antes de empezar."
+    },
+    {
+      "capa": "avx2",
+      "contiene": "vpcmpeqb 15(%rdi,%rsi), %ymm2, %ymm1",
+      "texto": "Lee 32 letras quince sitios más allá y las compara con la última, todo en la misma instrucción."
+    },
+    {
+      "capa": "avx2",
+      "contiene": "vpmovmskb %ymm0, %eax",
+      "texto": "Un bit por cada sitio que cumple las dos cosas. Si salen todos a cero, a la vuelta siguiente."
+    },
+    {
+      "capa": "avx2",
+      "contiene": "tzcntl %eax, %edx",
+      "texto": "Cuántos ceros hay antes del primer uno. Es el sitio del candidato."
+    },
+    {
+      "capa": "avx2",
+      "contiene": "vptest %xmm0, %xmm0",
+      "texto": "`memcmp` ha desaparecido. Como son 16 letras justas, el compilador las compara en un registro."
+    },
+    {
+      "capa": "avx2",
+      "contiene": "blsr %eax, %eax",
+      "texto": "Borra el uno más bajo, para pasar al candidato siguiente."
+    }
+  ]
+}

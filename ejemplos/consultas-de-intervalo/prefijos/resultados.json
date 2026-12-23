@@ -1,0 +1,29 @@
+{
+  "id": "consultas-de-intervalo/prefijos",
+  "huella": "15aa0c7dab0abe2252a902a0cc794378adca3362559501e396d03b349d0129ad",
+  "huellas": {
+    "manifiesto": "e806b419eec9e73f9a711ddeb1442b95b056454821a11ed0b3c33f110b72e67f",
+    "archivos": [
+      {
+        "nombre": "prefijos.py",
+        "huella": "e32273e37a29c610bfa2a9cb62644bcb72fd7e224ff14807543baa2473de268c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:27:43.082Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "prefijos",
+      "orden": "python3 prefijos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "del minuto 300 al 9000: 436 048,48 €\ndevolver algo del 2 de enero: 524 160 casillas\ndevolver algo del 1 de julio: 264 960 casillas\ndevolver algo de ayer: 1 440 casillas\n\ntodo el año: 26 284 954,64 €\nel mismo total en un int de 32 bits: -16 664 718,32 €\ndel minuto 500 000 al 501 000:\n  con enteros sin límite   50 601,34 €\n  restando los de 32 bits  50 601,34 €\n",
+      "errores": ""
+    }
+  ]
+}

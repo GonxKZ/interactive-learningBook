@@ -1,0 +1,54 @@
+{
+  "id": "nombres-dependientes/ambitos",
+  "huella": "cc52ea45fe5228d2f91d3ecfc4b2f4e2045e2b19c49dfda415bb2e0251da8bed",
+  "huellas": {
+    "manifiesto": "30e191ca2e08a34553f55430080ced075e66a1f36d01eee74d16b9294f3498de",
+    "archivos": [
+      {
+        "nombre": "ambitos.cpp",
+        "huella": "08c4623a7c1a68060275227a4a07d6e63231fd9a6ef65b2cc911796c1810e9f0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:22:44.295Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ambitos",
+      "orden": "g++ -std=c++23 -Wall -Wextra ambitos.cpp -o ambitos && ./ambitos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::avisar(double)\n::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "ambitos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ambitos.cpp -o ambitos && ./ambitos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::avisar(double)\n::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "clase",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCLASE ambitos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ambitos.cpp: In member function ‘void app::Alarma::probar()’:\nambitos.cpp:13:28: error: invalid conversion from ‘int’ to ‘const char*’ [-fpermissive]\n   13 |     void probar() { avisar(7); }\n      |                            ^\n      |                            |\n      |                            int\nambitos.cpp:11:17: note: initializing argument 1 of ‘void app::Alarma::avisar(const char*)’\n   11 |     void avisar(char const*) { std::println(\"Alarma::avisar\"); }\n      |                 ^~~~~~~~~~~\n"
+    },
+    {
+      "id": "clase-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCLASE ambitos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ambitos.cpp:13:28: error: cannot initialize a parameter of type 'const char *' with an rvalue of type 'int'\n   13 |     void probar() { avisar(7); }\n      |                            ^\nambitos.cpp:11:28: note: passing argument to parameter here\n   11 |     void avisar(char const*) { std::println(\"Alarma::avisar\"); }\n      |                            ^\n1 error generated.\n"
+    }
+  ]
+}

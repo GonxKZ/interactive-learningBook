@@ -1,0 +1,51 @@
+{
+  "id": "rx-fuerza-con-mascara",
+  "titulo": "Una vecina contra dieciséis partículas",
+  "archivo": "fuerza.cpp",
+  "capas": [
+    {
+      "id": "con-mascaras",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -march=x86-64-v4 -ffp-contract=off -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "juntando-cuentas",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -march=x86-64-v4 -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "_mm512_set1_ps(x[j])",
+      "texto": "La misma vecina en los dieciséis carriles. Cada carril tiene su partícula, y todas la miran a la vez."
+    },
+    {
+      "capa": "con-mascaras",
+      "contiene": "vsubps\tzmm4",
+      "texto": "Lee la `x` de la vecina de la memoria, la copia en los dieciséis carriles y la resta. Eso último es lo que dice `{1to16}`."
+    },
+    {
+      "capa": "con-mascaras",
+      "contiene": "vcmpps",
+      "texto": "Compara las distancias con 1 y deja la respuesta en `k1`. El `{k2}` apaga desde el principio los carriles que no llevan partícula."
+    },
+    {
+      "capa": "con-mascaras",
+      "contiene": "vpcmpd",
+      "texto": "Quita el carril en el que la vecina es la propia partícula. Parte de `k1` y escribe en `k1`, así que solo puede apagar."
+    },
+    {
+      "capa": "con-mascaras",
+      "contiene": "vaddps\tzmm7{k1}",
+      "texto": "La suma, solo donde `k1` tiene un 1. Los demás carriles se quedan con lo que tenían, bit a bit."
+    },
+    {
+      "capa": "juntando-cuentas",
+      "contiene": "vfmadd",
+      "texto": "Sin `-ffp-contract=off`, GCC junta un producto con la suma que lo usa. Redondea una vez en lugar de dos, y los bits ya no son los de las demás versiones."
+    }
+  ]
+}

@@ -425,7 +425,8 @@
   /* En una página entera, las tres cuentas van una al lado de otra. */
   @container vista (min-width: 28rem) {
     .formato__cuentas {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      /* El error es lo más largo que se escribe: «1,49011611938 · 10⁻⁹». */
+      grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr);
       column-gap: var(--e4);
     }
 
@@ -434,15 +435,18 @@
       align-content: center;
       min-block-size: 2.75rem;
     }
-
-    .formato__cuenta > :nth-child(2) {
-      font-size: 1rem;
-    }
   }
 
   @container vista (max-width: 27.99rem) {
     .formato {
       gap: var(--e2);
+    }
+  }
+
+  /* Con 32 bits hay que bajar a ver los últimos, y el borde cae entre dos filas de casillas. */
+  @container vista (12rem < width < 28rem) {
+    .formato:has(.bits__desde) {
+      max-block-size: calc(var(--alto-de-dibujo) - 0.9rem);
     }
   }
 

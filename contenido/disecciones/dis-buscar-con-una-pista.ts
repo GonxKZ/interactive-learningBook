@@ -174,7 +174,7 @@ const diseccion: Diseccion = {
       nombre: '¿Por aquí se tarda menos?',
       categoria: 'ilustracion',
       queEs: 'Compara el camino que pasa por aquí con el mejor que se tenía.',
-      porQue: 'Casi siempre la respuesta es que no.',
+      porQue: 'La mayoría de las veces la respuesta es que no.',
       termino: 'relajacion',
     },
     {

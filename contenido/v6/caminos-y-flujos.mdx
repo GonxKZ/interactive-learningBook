@@ -10,7 +10,7 @@ Hay otro programa que da el mismo camino y que también puede demostrar que es e
 
 <Salida ejemplo="caminos-y-flujos/dibujo" paso="ejecutar" />
 
-Las `o` son las esquinas de las que se sabe con seguridad cuánto se tarda. En los puntos no se ha llegado a tanto, y en casi ninguno se ha mirado nada.
+Las `#` son el camino, y las `o`, las demás esquinas de las que se sabe con seguridad cuánto se tarda. En los puntos no se ha llegado a tanto, y en casi ninguno se ha mirado nada.
 
   </Respuesta>
 </Predice>
@@ -186,7 +186,7 @@ Los potenciales han salido distintos de las alturas y sirven igual. En total son
 
 Para ir de A a B no hace falta terminar el mapa. En cuanto B se cierra, su distancia es definitiva y se puede parar, que es lo que decía la nota de 1959. Haberlo visto no basta. Mientras está en la cola puede aparecer un camino mejor <F id="mehlhorn-sanders-2007-toolbox" en="p. 207" />.
 
-Lo que se ahorra depende de lo lejos que esté. Si es el más lejano, nada. De media es la mitad, y con un mapa de todo un continente y un viaje de doscientos kilómetros, casi todo <F id="mehlhorn-sanders-2007-toolbox" en="p. 207" />.
+Lo que se ahorra depende de lo lejos que esté. Si es el más lejano, nada. De media es la mitad, y con un mapa de todo un continente y un viaje de unos cientos de kilómetros, casi todo <F id="mehlhorn-sanders-2007-toolbox" en="p. 207" />.
 
 Dijkstra crece alrededor del origen como un círculo. Se puede lanzar otro desde el destino, por las calles al revés, y que crezcan los dos hasta tocarse. Un círculo tiene el doble de área que dos con la mitad de radio, así que habría que mirar la mitad de esquinas <F id="mehlhorn-sanders-2007-toolbox" en="p. 208" />:
 
@@ -230,7 +230,7 @@ En un viaje largo por la ciudad grande, A\* cierra poco más de la tercera parte
 
 Cada esquina que cierra le cuesta alrededor de una cuarta parte más. Lo primero que se piensa es que es por calcular la cota, y para salir de dudas está la fila de en medio, que es Dijkstra calculándola y tirándola. Casi no se nota.
 
-La diferencia está en la cola. Una esquina entra una vez por cada mejora, y las que sobran hay que sacarlas igual. En Dijkstra una calle dura entre 10 y 20, y la primera manera de llegar a una esquina suele ser la buena. Con los costes reducidos, las que avanzan cuestan entre 0 y 10. Hay mucha más diferencia entre una y otra, y es más fácil que alguien llegue después con algo mejor. Por cada esquina cerrada entran 1,38 en lugar de 1,17.
+La diferencia está en la cola. Una esquina entra una vez por cada mejora, y las que sobran hay que sacarlas igual. En Dijkstra una calle dura entre 10 y 20, y la primera manera de llegar a una esquina suele ser la buena. Con los costes reducidos, las que avanzan cuestan entre 0 y 10. Hay mucha más diferencia entre una y otra, y es más fácil que alguien llegue después con algo mejor. Por cada esquina cerrada entran 1,38 en lugar de 1,17. Además hay más esperando. La cola mide de media casi el doble, y eso en un montículo es un piso más.
 
 Cada vez que se saca el menor de un montículo hay que bajar por él, y en cada piso se elige un hijo que no se puede adivinar (<C id="prediccion-de-saltos">Adivinar el camino</C>). Por eso cerrar una esquina cuesta varios cientos de ciclos. Un recorrido en anchura con los números bien puestos, en una ciudad igual de grande, gastaba unos veinte.
 
@@ -318,7 +318,7 @@ La velocidad está en `por_cual`. Si por un tubo no se ha podido bajar, en este 
 
 <Codigo ejemplo="caminos-y-flujos/fases" archivo="dinic.hpp" region="dinic" />
 
-Los recorridos son menos de n. Después de bloquear, los únicos tubos nuevos de la red residual son los de vuelta, y esos suben de nivel en vez de bajar. Un camino que use alguno tiene que dar un rodeo, y uno que no use ninguno pasa por un tubo lleno. Por tanto el destino queda cada vez más lejos, y no puede pasar de n − 1 <F id="cpalg-2026-dinic_max_flow" en="«Number of phases»" />. Encontrar cada flujo bloqueante cuesta como mucho n · m, y en total son n² · m <F id="cpalg-2026-dinic_max_flow" en="«Finding blocking flow» y «Complexity»" />. Los de Edmonds y Karp eran n · m², y en una red hay más tubos que nudos.
+Los recorridos son menos de n. Después de bloquear, los únicos tubos nuevos de la red residual son los de vuelta, y esos suben de nivel en vez de bajar. Por los que ya estaban se baja un nivel como mucho. Para llegar al destino en los mismos pasos que antes habría que bajar uno en cada tubo, y esos caminos tienen ya alguno lleno. Por tanto el destino queda cada vez más lejos, y no puede pasar de n − 1 <F id="cpalg-2026-dinic_max_flow" en="«Number of phases»" />. Encontrar cada flujo bloqueante cuesta como mucho n · m, y en total son n² · m <F id="cpalg-2026-dinic_max_flow" en="«Finding blocking flow» y «Complexity»" />. Los de Edmonds y Karp eran n · m², y en una red hay más tubos que nudos.
 
 ## Quién hace cada turno
 

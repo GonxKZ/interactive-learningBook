@@ -14,6 +14,7 @@ import type { ElementContent, Root, RootContent } from 'hast';
 import remarkFrontmatter from 'remark-frontmatter';
 // Sus tipos añaden al árbol los componentes de MDX.
 import type {} from 'remark-mdx';
+import { EvidenciaPendiente } from '#aplicacion/libro/evidencia-pendiente.ts';
 import type { Biblioteca, EjemploComprobado, Evidencia, Libro } from '#aplicacion/libro/libro.ts';
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
 import type { ValorDeAtributo } from '#dominio/conexiones/capitulo.ts';
@@ -49,6 +50,9 @@ import { dejarPieza, enBloque, recogerPiezas, separarPiezas } from '#ui/editoria
 import { temasFueraDeSitio } from '#ui/editorial/rematar.ts';
 import { rotularTabla } from '#ui/editorial/tablas.ts';
 import { comprobarLeyenda, elegirTrozo, idDeEjemplo } from '#ui/evidencia/codigo/preparar.ts';
+import { prepararEjecucion } from '#ui/evidencia/ejecucion/preparar.ts';
+import { prepararMedicion } from '#ui/evidencia/medicion/preparar.ts';
+import { prepararRadiografia } from '#ui/evidencia/rayosx/preparar.ts';
 import { elegirPaso } from '#ui/evidencia/salida/preparar.ts';
 import { MARKDOWN } from '../../integraciones/markdown.ts';
 
@@ -112,6 +116,12 @@ function textoOpcional(atributos: Atributos, nombre: string): string | undefined
 function numeroOTexto(atributos: Atributos, nombre: string): number | string | undefined {
   const valor = atributos[nombre];
   return typeof valor === 'number' ? valor : textoOpcional(atributos, nombre);
+}
+
+function numeroOpcional(atributos: Atributos, nombre: string): number | undefined {
+  const valor = atributos[nombre];
+  if (valor !== undefined && typeof valor !== 'number') throw new NoSePuedeMirar();
+  return valor;
 }
 
 const enlace = (dentro: string): string => `<a>${dentro}</a>`;
@@ -246,6 +256,26 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
     elegirPaso(await evidencia.ejemplo(idDeEjemplo(peticion.ejemplo)), peticion);
     return '<figure></figure>';
   },
+  Ejecucion: async ({ atributos, evidencia }) => {
+    await prepararEjecucion(evidencia, {
+      id: texto(atributos, 'id'),
+      desde: numeroOpcional(atributos, 'desde'),
+      hasta: numeroOpcional(atributos, 'hasta'),
+    });
+    return '<figure></figure>';
+  },
+  RayosX: async ({ atributos, evidencia }) => {
+    const { capas } = atributos;
+    await prepararRadiografia(evidencia, {
+      id: texto(atributos, 'id'),
+      capas: Array.isArray(capas) ? capas.map(String) : undefined,
+    });
+    return '<figure></figure>';
+  },
+  Medicion: async ({ atributos, evidencia }) => {
+    prepararMedicion(await evidencia.medicion(idDeEjemplo(texto(atributos, 'id'))));
+    return '<figure></figure>';
+  },
 };
 
 interface Analizado {
@@ -301,7 +331,13 @@ function sinRepetir(evidencia: Evidencia): Evidencia {
   };
 }
 
-type Anotar = (linea: number | null, que: string, arreglo: string, valor: string | null) => void;
+type Anotar = (
+  linea: number | null,
+  que: string,
+  arreglo: string,
+  valor: string | null,
+  clase?: Hallazgo['clase'],
+) => void;
 
 async function recorrer(
   { id, fuente, archivo }: CapituloLeido,
@@ -356,7 +392,15 @@ async function recorrer(
         evidencia,
       });
     } catch (error) {
-      if (!(error instanceof NoSePuedeMirar)) {
+      if (error instanceof EvidenciaPendiente) {
+        anotar(
+          linea,
+          `<${nodo.name}>: ${error.message}`,
+          'Mientras tanto, la página deja su sitio',
+          null,
+          'por-hacer',
+        );
+      } else if (!(error instanceof NoSePuedeMirar)) {
         const motivo = error instanceof Error ? error.message : String(error);
         const { ejemplo } = atributos;
         anotar(
@@ -409,15 +453,14 @@ export async function revisarPaginas({
     // Un consejo no cuenta: donde la página se detiene hace falta el error.
     const suyos = yaDicho.filter((uno) => uno.archivo === archivo && uno.clase !== 'repasar');
     const dichos = new Set<string>();
-    const anotar: Anotar = (linea, que, arreglo, valor) => {
+    const anotar: Anotar = (linea, que, arreglo, valor, clase = 'error') => {
       // Como la página, lo mismo se dice una vez, donde aparece primero.
       if (dichos.has(que)) return;
       dichos.add(que);
       const repetido = suyos.some(
         (uno) => uno.linea === linea && valor !== null && uno.que.includes(`«${valor}»`),
       );
-      if (!repetido)
-        hallazgos.push({ clase: 'error', capitulo: id, archivo, linea, que, arreglo, falta: null });
+      if (!repetido) hallazgos.push({ clase, capitulo: id, archivo, linea, que, arreglo, falta: null });
     };
     const { arbol, fallo } = await analizar(capitulo);
     if (typeof fallo === 'object' && fallo !== null) {

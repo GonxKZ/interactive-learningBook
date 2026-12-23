@@ -1,0 +1,37 @@
+{
+  "id": "categorias-de-valor/quien-se-mueve",
+  "huella": "aad9a9986475a0027340edf461c68c37904536b413a9c712751444280e82a45a",
+  "huellas": {
+    "manifiesto": "21c3349cdeb9ff410112a2d5e40d40019b16863d056f5f168837710f5a4c3afc",
+    "archivos": [
+      {
+        "nombre": "devolver.cpp",
+        "huella": "b1f2ca83e64fc4f04b17bc355606c8edba6d0bd761202bcfa55fa91fd87d344e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:28:15.679Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp23",
+      "orden": "g++ -std=c++23 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un parámetro       se mueve\nentre paréntesis   se mueve\nun parámetro &&    se mueve\nsu primer miembro  se copia\nuna global         se copia\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp17",
+      "orden": "g++ -std=c++17 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un parámetro       se mueve\nentre paréntesis   se mueve\nun parámetro &&    se copia\nsu primer miembro  se copia\nuna global         se copia\n",
+      "errores": ""
+    }
+  ]
+}

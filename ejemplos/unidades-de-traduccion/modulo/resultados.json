@@ -1,0 +1,111 @@
+{
+  "id": "unidades-de-traduccion/modulo",
+  "huella": "29be10c7b48851aa4a184b94b2db094bff64c3c0f24fee3c4a2de16d5512c40f",
+  "huellas": {
+    "manifiesto": "a5469b4d03eda528baae6994b43dd05b9cafc1abb6b5826047c4a0c2d63ba5ff",
+    "archivos": [
+      {
+        "nombre": "fisica.cppm",
+        "huella": "574be3e7d963a7da626486b17663a36cb2a9b9e88202797717b9151bc1f593ed"
+      },
+      {
+        "nombre": "fisica.cpp",
+        "huella": "f361010534480c373e7db54f8e6788b7d698a975ca586f12b0315d0ac207280b"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "8fd04de3843cc1db242f8fde75a7bdc6566a266ddfa50b7d85945b802da81cce"
+      },
+      {
+        "nombre": "gravedad.cpp",
+        "huella": "cd41b652daa67214fe405a703cecea6258a8922bdeb764d73b2f9ca5bd0e6e68"
+      },
+      {
+        "nombre": "raiz.cpp",
+        "huella": "5ec5dc8a666c067cfd806670b3cb839e4f30795ae3d21661e3fdd351e58b3e8a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:46:50.896Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sin-interfaz",
+      "orden": "clang++ -std=c++23 -c principal.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "principal.cpp:2:8: fatal error: module 'fisica' not found\n    2 | import fisica;\n      | ~~~~~~~^~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "sin-interfaz-gcc",
+      "orden": "g++ -std=c++23 -fmodules -c principal.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In module imported at principal.cpp:2:1:\nfisica: error: failed to read compiled module: No such file or directory\nfisica: note: compiled module file is ‘gcm.cache/fisica.gcm’\nfisica: note: imports must be built before being imported\nfisica: fatal error: returning to the gate for a mechanical issue\ncompilation terminated.\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 --precompile fisica.cppm -o fisica.pcm\nclang++ -std=c++23 -c fisica.pcm -o interfaz.o\nclang++ -std=c++23 -fmodule-file=fisica=fisica.pcm -c fisica.cpp principal.cpp\nclang++ principal.o fisica.o interfaz.o -o particulas\n./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x=0.2500 y=1.3875 rapidez=2.6462\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-exportar",
+      "orden": "clang++ -std=c++23 -fmodule-file=fisica=fisica.pcm -c gravedad.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "gravedad.cpp:3:40: error: use of undeclared identifier 'GRAVEDAD'\n    3 | float peso(float masa) { return masa * GRAVEDAD; }\n      |                                        ^~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "cmath",
+      "orden": "clang++ -std=c++23 -fmodule-file=fisica=fisica.pcm -c raiz.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "raiz.cpp:3:19: error: missing '#include <cmath>'; 'hypot' must be declared before it is used\n    3 | float lado = std::hypot(3.0f, 4.0f);\n      |                   ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/cmath:2149:11: note: declaration here is not visible\n 2149 |   using ::hypot;\n      |           ^\n1 error generated.\n"
+    },
+    {
+      "id": "nombres",
+      "orden": "nm -C principal.o | grep ' U '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 U initializer for module fisica\n                 U avanza@fisica(Particula@fisica&, float)\n                 U rapidez@fisica(Particula@fisica const&)\n                 U printf\n",
+      "errores": ""
+    },
+    {
+      "id": "una-fase",
+      "orden": "clang++ -std=c++23 -c fisica.cppm -fmodule-output=una.pcm -fmodules-reduced-bmi -o interfaz.o\nclang++ -std=c++23 -fmodule-file=fisica=una.pcm -c fisica.cpp principal.cpp\nclang++ principal.o fisica.o interfaz.o -o particulas && ./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x=0.2500 y=1.3875 rapidez=2.6462\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -fmodules -c fisica.cppm -o interfaz.o\ng++ -std=c++23 -fmodules -c fisica.cpp principal.cpp\ng++ principal.o fisica.o interfaz.o -o particulas\n./particulas; ls gcm.cache",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x=0.2500 y=1.3875 rapidez=2.6462\nfisica.gcm\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "stat -c '%8s  %n' fisica.pcm una.pcm gcm.cache/fisica.gcm",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 4086356  fisica.pcm\n 1168532  una.pcm\n    2400  gcm.cache/fisica.gcm\n",
+      "errores": ""
+    }
+  ]
+}

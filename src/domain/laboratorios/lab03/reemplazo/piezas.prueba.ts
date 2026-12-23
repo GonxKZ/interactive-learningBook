@@ -29,9 +29,14 @@ const haciaDonde = (estado: EstadoDeReemplazo, id: string) =>
 describe('cada petición del programa es una pieza', () => {
   const configuracion = configurar({ politica: 'fifo', marcos: 2, peticiones: cadena('1,2w,1,3') });
 
-  it('cuelga de su proceso, en orden, detrás del conjunto de trabajo', () => {
+  it('cuelga de su proceso, en orden, detrás del conjunto de trabajo si hay que mirarlo', () => {
+    const conjunto = 'proceso-a/conjunto-de-trabajo';
+    const deUnaPeticion = { marcos: 2, peticiones: cadena('1') };
+    const conSuPolitica = iniciar(configurar({ ...deUnaPeticion, politica: 'conjunto-de-trabajo' }));
+    expect(examinar(conSuPolitica, 'proceso-a')?.partes).toEqual([conjunto, 'proceso-a/peticion-1']);
+    expect(examinar(conSuPolitica, conjunto)).not.toBeNull();
+    expect(examinar(iniciar(configuracion), conjunto)).toBeNull();
     expect(examinar(iniciar(configuracion), 'proceso-a')?.partes).toEqual([
-      'proceso-a/conjunto-de-trabajo',
       'proceso-a/peticion-1',
       'proceso-a/peticion-2',
       'proceso-a/peticion-3',
@@ -122,6 +127,24 @@ describe('los bits de cada marco son piezas', () => {
     ]);
     expect(valor(ocupado, 'memoria/marco-0/bit-de-uso')).toBe('1');
     expect(valor(ocupado, 'memoria/marco-0/bit-de-modificada')).toBe('1');
+  });
+
+  it('el de uso, solo si la política lo mira; el de modificada, solo si alguien escribe', () => {
+    const partes = (politica: ConfiguracionDeReemplazo['politica'], peticiones: string) => {
+      const estado = avanzar(configurar({ politica, marcos: 2, peticiones: cadena(peticiones) }));
+      const deUso = examinar(estado, 'memoria/marco-0/bit-de-uso') !== null;
+      const deModificada = examinar(estado, 'memoria/marco-0/bit-de-modificada') !== null;
+      expect(examinar(estado, 'memoria/marco-0')?.partes).toHaveLength(Number(deUso) + Number(deModificada));
+      return [deUso, deModificada];
+    };
+    expect(partes('fifo', '1,2')).toEqual([false, false]);
+    expect(partes('lru', '1,2w')).toEqual([false, true]);
+    expect(partes('reloj', '1,2')).toEqual([true, false]);
+    const { estado } = reducir(
+      avanzar(configurar({ politica: 'fifo', marcos: 2, peticiones: cadena('1') })),
+      { tipo: 'pedir', proceso: 'A', pagina: 2, escritura: true },
+    );
+    expect(valor(estado, 'memoria/marco-0/bit-de-modificada')).toBe('0');
   });
 
   it('la manecilla apaga el bit de uso y pasa al marco siguiente', () => {

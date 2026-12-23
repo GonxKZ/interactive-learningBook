@@ -1,0 +1,37 @@
+{
+  "id": "categorias-de-valor/con-nombre",
+  "huella": "38d97464510be5518d5a95512821cf894e5c2082908b083c36993b55c8ea37b6",
+  "huellas": {
+    "manifiesto": "d3f381b5ca15b99bae7137ee49b4933541004cf049e2f3bfb81297a1ff47193d",
+    "archivos": [
+      {
+        "nombre": "lista.cpp",
+        "huella": "a50641f1a68fd10d219f85ae4ee6b5ab63118c5a716a7244ae425df7eb1fc3f7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:26:49.693Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardar\n  se ha copiado\n",
+      "errores": ""
+    },
+    {
+      "id": "bien",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DBIEN lista.cpp -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardar_bien\n  se ha movido\n",
+      "errores": ""
+    }
+  ]
+}

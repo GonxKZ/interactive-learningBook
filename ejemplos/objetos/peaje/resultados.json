@@ -1,0 +1,29 @@
+{
+  "id": "objetos/peaje",
+  "huella": "fe053ea08101fd17babdc4135b587ea37419bf73fcf8c894e63dc49124f08e15",
+  "huellas": {
+    "manifiesto": "19d853aaefdb924dbbf137ece684e0c080e4dac55edb83778b902ed4aaba0ea1",
+    "archivos": [
+      {
+        "nombre": "peaje.py",
+        "huella": "dfb4dbba3c5dc4c690baa2b6523aa80c63da440fc4740f00d3b55e6d78f413ad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:23.151Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 peaje.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 15 s: pasa el camión, que ha estado 15 s\n 35 s: pasa el autobús, que ha estado 32 s\n 75 s: pasa otro camión, que ha estado 15 s\n",
+      "errores": ""
+    }
+  ]
+}

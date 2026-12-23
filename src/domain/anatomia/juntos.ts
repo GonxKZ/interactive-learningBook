@@ -27,7 +27,7 @@ export const DETRAS: Readonly<Record<TipoDeRelacion, DosLados>> = {
   necesita: { directa: 'lo que esto necesita', inversa: 'donde hace falta esto' },
   compite: { directa: 'en competencia con esto', inversa: 'en competencia con esto' },
   acuerda: { directa: 'de acuerdo con esto', inversa: 'de acuerdo con esto' },
-  equivale: { directa: 'lo mismo que esto', inversa: 'lo mismo que esto' },
+  equivale: { directa: 'con el mismo papel', inversa: 'con el mismo papel' },
 };
 
 export interface Lectura {

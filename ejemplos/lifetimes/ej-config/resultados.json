@@ -1,0 +1,77 @@
+{
+  "id": "lifetimes/ej-config",
+  "huella": "d70a787c51aab0ca5c29b5bd350f8c52a83d5a9c9c03f7c00eeb1f106d204620",
+  "huellas": {
+    "manifiesto": "1ab74246657ab50b049ca1695a4bda439803a0e1ef78945a712a64cdcb9c122b",
+    "archivos": [
+      {
+        "nombre": "prestado.rs",
+        "huella": "47e0c0fcc2812b12f7e483b25553d2d8c8ed846fc05483ddf767302a11c11a52"
+      },
+      {
+        "nombre": "cargar.rs",
+        "huella": "c307bf789fa89fd8fa4143f4900b3358040359eb558dcc9dc028b633d6a9c78b"
+      },
+      {
+        "nombre": "propio.rs",
+        "huella": "47d21148f7233fe9cff965c84c2ed9d92a41066c2b1c85d43606818904d3d742"
+      },
+      {
+        "nombre": "junto.rs",
+        "huella": "3a8e39bc6bc98d8b2aa746d51a25099b6134d08f94c4789ed5fd9003ebe3f65d"
+      },
+      {
+        "nombre": "devolver.rs",
+        "huella": "3d3dcf1f1bf98d8875a385df75fcadd6d18ccc5392e0a160756f065cb28b87d6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:58.675Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "prestado",
+      "orden": "rustc --edition 2024 prestado.rs && ./prestado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[(\"idioma\", \"es\"), (\"letra\", \"grande\")]\n",
+      "errores": ""
+    },
+    {
+      "id": "cargar",
+      "orden": "rustc --edition 2024 cargar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0515]: cannot return value referencing local variable `texto`\n  --> cargar.rs:13:5\n   |\n13 |     leer(&texto)\n   |     ^^^^^------^\n   |     |    |\n   |     |    `texto` is borrowed here\n   |     returns a value referencing data owned by the current function\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0515`.\n"
+    },
+    {
+      "id": "propio",
+      "orden": "rustc --edition 2024 propio.rs && ./propio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[(\"idioma\", \"es\"), (\"letra\", \"grande\")]\n",
+      "errores": ""
+    },
+    {
+      "id": "junto",
+      "orden": "rustc --edition 2024 junto.rs && ./junto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[(\"idioma\", \"es\"), (\"letra\", \"grande\")]\n",
+      "errores": ""
+    },
+    {
+      "id": "devolver",
+      "orden": "rustc --edition 2024 devolver.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0505]: cannot move out of `config` because it is borrowed\n  --> devolver.rs:13:5\n   |\n10 | fn cargar<'a>() -> Config<'a> {\n   |           -- lifetime `'a` defined here\n11 |     let mut config = Config { texto: String::from(\"idioma=es\\nletra=grande\"), pares: Vec::new() };\n   |         ---------- binding `config` declared here\n12 |     config.pares = leer(&config.texto);\n   |                         ------------- borrow of `config.texto` occurs here\n13 |     config\n   |     ^^^^^^\n   |     |\n   |     move out of `config` occurs here\n   |     returning this value requires that `config.texto` is borrowed for `'a`\n   |\nhelp: consider cloning the value if the performance cost is acceptable\n   |\n12 |     config.pares = leer(&config.texto.clone());\n   |                                      ++++++++\n\nerror[E0515]: cannot return value referencing local data `config.texto`\n  --> devolver.rs:13:5\n   |\n12 |     config.pares = leer(&config.texto);\n   |                         ------------- `config.texto` is borrowed here\n13 |     config\n   |     ^^^^^^ returns a value referencing data owned by the current function\n\nerror: aborting due to 2 previous errors\n\nSome errors have detailed explanations: E0505, E0515.\nFor more information about an error, try `rustc --explain E0505`.\n"
+    }
+  ]
+}

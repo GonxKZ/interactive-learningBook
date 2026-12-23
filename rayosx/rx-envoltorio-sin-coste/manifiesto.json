@@ -1,0 +1,31 @@
+{
+  "id": "rx-envoltorio-sin-coste",
+  "titulo": "Sumar uno a un `int` y a un `IdUsuario`",
+  "archivo": "siguiente.cpp",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c++23" },
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c++23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c++23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "arbol",
+      "de": "usuario.valor + 1",
+      "contiene": "BinaryOperator 'int'",
+      "texto": "Dentro del envoltorio la suma es la misma, de un `int` con un `int`."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "n + 1",
+      "contiene": "leal",
+      "texto": "El número llega en `rdi`. Se le suma uno y el resultado sale en `eax`."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "usuario.valor + 1",
+      "contiene": "leal",
+      "texto": "La misma instrucción. El `IdUsuario` ha llegado en el mismo registro que un `int`."
+    }
+  ]
+}

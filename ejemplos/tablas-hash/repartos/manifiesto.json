@@ -1,0 +1,21 @@
+{
+  "id": "tablas-hash/repartos",
+  "titulo": "Mil claves en unas mil casillas, con tres funciones",
+  "archivos": [
+    "repartos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatro juegos de claves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 repartos.cpp -o repartos && ./repartos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^de 64 en 64 +16 / 63 +1000 / 1 "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

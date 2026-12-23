@@ -11,7 +11,7 @@ const lamina: Lamina = {
   titulo: 'Tres cosas a las que se llama inmutable',
   pregunta: '¿Qué se queda quieto en cada una, y qué se puede mover todavía?',
   omite: [
-    'Rust tiene su propia respuesta. Sin `mut` no se puede cambiar ni el nombre ni la lista, y la excepción se cuenta en otro capítulo.',
+    'Rust tiene su propia respuesta. Si la variable es la dueña de la lista, sin `mut` no se puede cambiar ni el nombre ni la lista.',
     'Los objetos no llevan dibujadas sus cabeceras.',
   ],
   fuentes: [JAVA, OKASAKI],

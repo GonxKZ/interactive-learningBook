@@ -39,7 +39,7 @@ Las tres son independientes. En la tabla hay un ejemplo de cada una y lo que tod
 
 | | Qué está fijo | Ejemplo | Qué puede cambiar |
 |---|---|---|---|
-| Nombre | A qué objeto señala | `final var puntos` en Java, `let` en Rust | En Java, el objeto. En Rust, nada |
+| Nombre | A qué objeto señala | `final var puntos` en Java, `let` en Rust | En Java, el objeto. En Rust, nada si la variable es la dueña del objeto |
 | Objeto | Lo que tiene en sus huecos | Una tupla de Python, un `record` de Java | Los objetos a los que señalan esos huecos |
 | Estructura | Cada una de sus versiones | Una <T id="lista-enlazada" adelanto="una lista en la que cada nodo guarda un elemento y la dirección del siguiente">lista enlazada</T> a la que solo se añade por delante | Cuál es la última |
 
@@ -227,7 +227,7 @@ Lo arregla la <T id="evaluacion-perezosa">evaluación perezosa</T>. En la cola n
 
 <Salida ejemplo="inmutabilidad/cola" paso="perezosa" />
 
-En la peor de todas son 490 pasos para las mil veces. La primera llamada da la vuelta a 489 elementos y las otras 999 se la encuentran dada, porque todas parten de la misma versión y llegan al mismo `Pendiente`. Si en cambio se parte de una versión anterior al encargo, cada una hace el suyo, y para que alguno llegue a calcularse antes hay que sacar casi quinientos elementos <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="§3.4.2, pp. 25 y 26" />. Da tiempo a pagarlo.
+Vaciarla entera cuesta 2000 pasos, el doble que antes, porque ahora también cuenta calcular cada nodo pendiente. A cambio, en la peor de todas las versiones son 490 pasos para las mil veces. La primera llamada da la vuelta a 489 elementos y las otras 999 se la encuentran dada, porque todas parten de la misma versión y llegan al mismo `Pendiente`. Si en cambio se parte de una versión anterior al encargo, cada una hace el suyo, y para que alguno llegue a calcularse antes hay que sacar casi quinientos elementos <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="§3.4.2, pp. 25 y 26" />. Da tiempo a pagarlo.
 
 Hasta entonces se creía que el coste amortizado y las versiones no se podían juntar. Lo que las reconcilia es recordar el resultado <F id="09-1996-okasaki-purely-functional-data-structures-thesis" en="p. 4" />. Por fuera la cola no cambia nunca. Por dentro sí, porque un cálculo pendiente se sustituye por su valor, y da igual quién lo haga primero.
 
@@ -243,15 +243,15 @@ En Rust, `Rc` es un puntero que lleva la cuenta de cuántos lo están usando, y 
 
 <Salida ejemplo="inmutabilidad/al-escribir" paso="rust" />
 
-La primera vez solo la usaba uno, y el 4 se ha añadido sin mover la lista de sitio. La segunda la usaban dos, y `a` se ha llevado una copia. El coste depende de cuánta gente esté mirando.
+La primera vez solo la usaba uno, y el 4 se ha añadido sin hacer otra lista. La segunda la usaban dos, y `a` se ha llevado una copia. El coste depende de cuánta gente esté mirando.
 
-Java hace algo parecido con `List.copyOf`. Copiar una lista que ya es inmutable no sirve para nada, así que devuelve la misma:
+Java hace algo parecido con `List.copyOf`. Copiar una lista que ya es inmutable no sirve para nada, y en Java 21 devuelve la misma:
 
 <Codigo ejemplo="inmutabilidad/al-escribir" archivo="Copia.java" />
 
 <Salida ejemplo="inmutabilidad/al-escribir" paso="java" />
 
-Se puede llamar a `List.copyOf` siempre que haya una duda, y solo se paga la primera vez. Los textos de Java tampoco cambian nunca, y de ahí salen varios ahorros que están en <C id="cadenas-en-java" />.
+Así que se puede llamar a `List.copyOf` siempre que haya una duda, y solo se paga la primera vez. Los textos de Java tampoco cambian nunca, y de ahí salen varios ahorros que están en <C id="cadenas-en-java" />.
 
 La diferencia con el árbol está en el tamaño de lo que se copia. Aquí, el que escribe copia la lista entera.
 
@@ -273,7 +273,7 @@ Un marcador de fútbol tiene dos números. Un hilo mete un gol a cada equipo, un
 
 El que cambia se ha leído mientras uno de los números estaba puesto y el otro no. Entre una lectura y la otra puede pasar de todo, y ningún `volatile` lo evita, porque cada uno vale para un número. Con el fijo se lee una dirección, y lo que hay al otro lado ya no se va a mover. Puede ser un marcador antiguo, porque el otro hilo ya habrá guardado el siguiente, pero los dos números son del mismo.
 
-Queda un detalle. ¿Puede el otro hilo ver el objeto antes de que el constructor haya terminado de rellenarlo? En Java, con campos corrientes, sí. Si los campos son `final`, no. La especificación garantiza que quien llegue al objeto cuando el constructor ha terminado verá los valores correctos de esos campos, aunque los dos hilos no se hayan puesto de acuerdo en nada <F id="09-2026-jls27" en="§17.5, pp. 796 y 797" />. Los campos de un `record` son `final`. La condición es que el constructor no le haya dado el objeto a nadie antes de acabar.
+Queda un detalle. ¿Puede el otro hilo ver el objeto antes de que el constructor haya terminado de rellenarlo? En este programa no, porque `fijo` es `volatile`, y quien lee en ella una dirección ve también todo lo que se escribió antes de guardarla. Si la variable fuese corriente y los campos del objeto también, la especificación de Java permite que se vea un campo todavía a cero. No obliga a que pase, y puedes probar mucho tiempo sin verlo. Con campos `final` no puede pasar ni siquiera con una variable corriente. La especificación garantiza que quien llegue al objeto cuando el constructor ha terminado verá los valores correctos de esos campos, aunque los dos hilos no se hayan puesto de acuerdo en nada <F id="09-2026-jls27" en="§17.5, pp. 796 y 797" />. Los campos de un `record` son `final`. La condición es que el constructor no le haya dado el objeto a nadie antes de acabar.
 
 Que el objeto no cambie no arregla quién escribe el último. Aquí dos hilos suman un millón de goles cada uno, de dos maneras a la vez:
 
@@ -369,7 +369,7 @@ Guarda todas las versiones en una lista y un número que diga cuál es la de aho
 
 La clase no sabe qué hay en el estado. Le vale una lista enlazada, un árbol o un texto, porque deshacer es volver a mirar una versión que sigue entera. Con un estado que cambiase habría que guardar en cada paso cómo deshacer ese cambio, y escribir la operación contraria de todas.
 
-En `cambia`, `del` quita las versiones que había por delante. Sin esa línea, la última llamada a `rehace` llevaría a «mesa» y «silla», que ya no vienen de donde estamos.
+En `cambia`, `del` quita las versiones que había por delante. Sin esa línea, la lámpara se añadiría detrás de «silla», `ahora` subiría uno y el estado sería el de «silla», como si en lugar de cambiar algo se hubiera rehecho lo anterior.
 
 </Solucion>
 
@@ -392,7 +392,7 @@ Una de las maneras puede guardar solo lo que cambia. En la otra, piensa de qué 
 <Solucion>
 
 1. Un mapa es un millón de bytes. Cien copias, cien millones. En un ordenador de escritorio cabe, y es lo más sencillo de escribir. Con las unidades no hay nada que pensar: 200 por unos pocos bytes se copian enteras en cada turno.
-2. Una manera es partir el mapa en trozos de 32 por 32, que son 1024 bytes, y tener una tabla con las direcciones de unos mil trozos. Un turno copia la tabla, unos 8000 bytes, y los trozos en los que haya cambiado algo, 50 como mucho. Son unos 60 000 bytes por turno y seis millones en total. Si los cambios están cerca unos de otros, bastante menos. La otra es guardar un solo mapa y apuntar en cada turno qué casillas cambiaron y qué había en ellas. Con 4 bytes para la posición y uno para el valor son 250 bytes por turno y 25 000 en total.
+2. Una manera es partir el mapa en trozos de 32 por 32, que son 1024 bytes, y tener una tabla con las direcciones de unos mil trozos. Un turno copia la tabla, unos 8000 bytes, y los trozos en los que haya cambiado algo, 50 como mucho. Son unos 60 000 bytes por turno y seis millones en total. Si los cambios están cerca unos de otros, bastante menos. La otra es guardar un solo mapa y apuntar en cada turno qué casillas cambiaron y qué había en ellas. Con 4 bytes para la posición y uno para el valor son 250 bytes por turno y 25 000 en total. A las dos hay que sumarles un mapa completo, el millón de bytes del que se parte.
 3. Con los trozos, leer una casilla son dos pasos en lugar de uno, y todos los turnos se leen igual de rápido. Con los apuntes, el turno actual se lee como siempre, y para ver uno de hace cien hay que deshacer cien turnos. Además hay que escribir el código que deshace, y no se puede mirar dos turnos a la vez. Un trie con una casilla por hueco sería peor que las dos, porque cada dirección ocupa ocho bytes y la casilla, uno.
 
 </Solucion>

@@ -1,0 +1,33 @@
+{
+  "id": "conversiones/promociones",
+  "titulo": "Lo que da operar con tipos pequeños",
+  "archivos": [
+    "tipo.hpp",
+    "pequenos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -w pequenos.cpp -o pequenos && ./pequenos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "~si               int            -2"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -w pequenos.cpp -o pequenos && ./pequenos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "~si               int            -2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

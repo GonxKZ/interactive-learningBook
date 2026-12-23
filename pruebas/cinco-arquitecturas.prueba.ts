@@ -48,7 +48,7 @@ it('lo que pide cada programa es lo que dice el texto', async () => {
 });
 
 it('de los trece olvidos el compilador ve cinco', async () => {
-  const olvidos = (await salida('pecera')).split('\n').filter((linea) => /  (?:no )?compila/u.test(linea));
+  const olvidos = (await salida('pecera')).split('\n').filter((linea) => / {2}(?:no )?compila/u.test(linea));
   expect(olvidos).toHaveLength(13);
   expect(olvidos.filter((linea) => linea.includes('no compila'))).toHaveLength(5);
   expect(olvidos.filter((linea) => linea.includes('otras partículas'))).toHaveLength(7);

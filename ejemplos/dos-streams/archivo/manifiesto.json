@@ -1,0 +1,20 @@
+{
+  "id": "dos-streams/archivo",
+  "titulo": "Una tubería que sale de un archivo",
+  "archivos": ["Lineas.java", "Rota.java", "notas.txt"],
+  "pasos": [
+    {
+      "id": "lineas",
+      "titulo": "Cuántos descriptores hay abiertos en cada momento",
+      "orden": "javac Lineas.java && java Lineas",
+      "espera": { "clase": "exito", "salida": { "contiene": "al salir del try" } }
+    },
+    {
+      "id": "rota",
+      "titulo": "Un archivo en Latin-1 leído como UTF-8, de dos maneras",
+      "orden": "printf 'a\\361o\\n' > vieja.txt && javac Rota.java && java Rota 2>&1 | grep -v '^[[:space:]]*at '",
+      "espera": { "clase": "exito", "salida": { "contiene": "MalformedInputException" } }
+    }
+  ],
+  "determinista": true
+}

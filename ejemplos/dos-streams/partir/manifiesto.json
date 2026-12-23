@@ -1,0 +1,20 @@
+{
+  "id": "dos-streams/partir",
+  "titulo": "Lo que sabe hacer un Spliterator",
+  "archivos": ["Partir.java", "Sabe.java"],
+  "pasos": [
+    {
+      "id": "partir",
+      "titulo": "Tres cortes a una lista de diez mil",
+      "orden": "javac Partir.java && java Partir",
+      "espera": { "clase": "exito", "salida": { "contiene": "1024 y 8976" } }
+    },
+    {
+      "id": "sabe",
+      "titulo": "Qué sabe cada fuente de sí misma",
+      "orden": "javac Sabe.java && java Sabe",
+      "espera": { "clase": "exito", "salida": { "contiene": "iterate" } }
+    }
+  ],
+  "determinista": true
+}

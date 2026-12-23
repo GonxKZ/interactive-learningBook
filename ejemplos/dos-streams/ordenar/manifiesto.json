@@ -1,0 +1,20 @@
+{
+  "id": "dos-streams/ordenar",
+  "titulo": "Lo que pasa y lo que no pasa por la tubería",
+  "archivos": ["Ordena.java", "Contar.java"],
+  "pasos": [
+    {
+      "id": "ordena",
+      "titulo": "Un sorted en medio",
+      "orden": "javac Ordena.java && java Ordena",
+      "espera": { "clase": "exito", "salida": { "contiene": "Optional[1]" } }
+    },
+    {
+      "id": "contar",
+      "titulo": "Contar sin mirar, y contar mirando",
+      "orden": "javac Contar.java && java Contar",
+      "espera": { "clase": "exito", "salida": { "contiene": "pasa 3" } }
+    }
+  ],
+  "determinista": true
+}

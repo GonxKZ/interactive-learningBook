@@ -1,0 +1,46 @@
+{
+  "id": "dos-streams/archivo",
+  "huella": "9375175b0725c25fe2d42564174ebb650c1d3a4c16fe698934435c9cc88eb262",
+  "huellas": {
+    "manifiesto": "795ffd6bb571f52a28359b72f7c03bfcd327b6f2de59bf602e4807f4202d9df9",
+    "archivos": [
+      {
+        "nombre": "Lineas.java",
+        "huella": "8a90edcd3307db67b568c1c8454fc9abc28b1ce3b0d9c1dd12b0fd8d07a026c5"
+      },
+      {
+        "nombre": "Rota.java",
+        "huella": "7f1611799c321659ab33e1969e3dc99ff792c28fc6006b4014353366eda6d3d0"
+      },
+      {
+        "nombre": "notas.txt",
+        "huella": "cff0b2efb2636fc8089ac1e2f10a293709b49cefb1c9f40bc4e54f07199b6249"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:09:57.474Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lineas",
+      "orden": "javac Lineas.java && java Lineas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 descriptores al empezar\n3 líneas\n6 descriptores después de contar\n5 descriptores después de cerrar\n[mi]\n5 descriptores al salir del try\n",
+      "errores": ""
+    },
+    {
+      "id": "rota",
+      "orden": "printf 'a\\361o\\n' > vieja.txt && javac Rota.java && java Rota 2>&1 | grep -v '^[[:space:]]*at '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[a�o]\nException in thread \"main\" java.io.UncheckedIOException: java.nio.charset.MalformedInputException: Input length = 1\nCaused by: java.nio.charset.MalformedInputException: Input length = 1\n\t... 9 more\n",
+      "errores": ""
+    }
+  ]
+}

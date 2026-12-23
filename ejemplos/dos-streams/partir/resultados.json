@@ -1,0 +1,42 @@
+{
+  "id": "dos-streams/partir",
+  "huella": "1976864144b540fccb793978b8b1fbc98645a0b31ac1ee07b2c4a038f39329c5",
+  "huellas": {
+    "manifiesto": "139b8b53b54425d209090dfc8d0d18d732ed438c1b9c1aaa72f580787264d72e",
+    "archivos": [
+      {
+        "nombre": "Partir.java",
+        "huella": "a870a0049cbba1f3f4d6ff1f796caa76b84349e379434fd4ff09502589b1b6e0"
+      },
+      {
+        "nombre": "Sabe.java",
+        "huella": "dffbc0f1b8997711b463f4877de3d26e389a5134e20bd25a95de0cf93b931cd9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:07:40.043Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "partir",
+      "orden": "javac Partir.java && java Partir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ArrayList  10000 | 5000 y 5000 | 2500 y 2500 | 1250 y 1250\nLinkedList 10000 | 1024 y 8976 | 2048 y 6928 | 3072 y 3856\n",
+      "errores": ""
+    },
+    {
+      "id": "sabe",
+      "orden": "javac Sabe.java && java Sabe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lista            tamaño sí  orden sí\nlista y map      tamaño sí  orden sí\nlista y filter   tamaño no  orden sí\nconjunto         tamaño sí  orden no\niterate          tamaño no  orden sí\nlíneas           tamaño no  orden sí\n",
+      "errores": ""
+    }
+  ]
+}

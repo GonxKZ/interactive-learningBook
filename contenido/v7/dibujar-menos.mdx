@@ -1,0 +1,539 @@
+Una ciudad de un juego tiene 10 000 edificios de 700 triángulos y 30 000 árboles, farolas y papeleras de 100. Son diez millones de triángulos justos. El jugador está en una acera y mira calle abajo.
+
+<Predice
+  id="cuantos-se-ven"
+  pregunta="¿De cuántos de los 40 000 objetos sale algún píxel en la imagen?"
+  ejemplo="dibujar-menos/ciudad"
+  paso="capas"
+>
+  <Opcion>De unos 8000, los que quedan delante de la cámara</Opcion>
+  <Opcion>De unos 1500, los de las calles más cercanas</Opcion>
+  <Opcion correcta>De unos 100</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dibujar-menos/ciudad" paso="capas" />
+
+Cada objeto se ha pintado de un color distinto, y se han contado los colores que hay en una imagen de 640 por 360. Las fachadas de los dos lados tapan casi todo lo demás. Desde un helicóptero salen 5508.
+
+  </Respuesta>
+</Predice>
+
+La tarjeta gráfica no sabe nada de esto. Dibuja lo que le mandan, también lo que está detrás de la cámara o al otro lado de una pared, y la imagen sale igual. Si no se quiere pagar por los otros 39 900 objetos, alguien tiene que averiguar antes que sobran, y averiguarlo también cuesta.
+
+<Lamina id="lam-capas-de-descarte" recorrido="desde-la-acera" />
+
+Cada capa quita algo de una manera distinta, y a todas se les puede preguntar lo mismo, cuánto trabajo dan y cuánto se ahorra con ellas. Los objetos, los triángulos y las llamadas están contados con un programa que dibuja la ciudad con OpenGL. Lo hace en una GPU por software, la de la biblioteca Mesa, así que las imágenes son de verdad y los tiempos no servirían de nada. Donde haga falta sumar tiempos se usarán unos precios inventados, y estarán a la vista.
+
+## La CPU paga cada orden antes de que se dibuje nada
+
+<Desarrolla tema="precio-de-una-llamada" />
+
+Para dibujar un árbol, el programa elige su malla, le dice al sombreador dónde va y da la orden. A esa orden se la llama <Define id="llamada-de-dibujo">llamada de dibujo</Define>:
+
+<Codigo ejemplo="dibujar-menos/llamadas" archivo="arboles.cpp" region="sueltos" />
+
+Son dos líneas por árbol, y detrás hay bastante más. La biblioteca comprueba que todo lo elegido encaja, averigua de qué búferes hay que leer y con qué forma, y lo deja escrito en una cola para que la GPU lo encuentre. De Vries lo resume diciendo que dibujar los vértices es rapidísimo y que dar la orden no lo es <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 31, pp. 254 y 255" />. Se puede contar. Estas son las instrucciones que ejecuta la CPU por cada árbol, con árboles de tres tamaños:
+
+<Salida ejemplo="dibujar-menos/llamadas" paso="precio" />
+
+La GPU de este programa es también un trozo de la CPU, así que las dos primeras columnas llevan dentro el trabajo de mover los vértices, que en una tarjeta no le tocaría al procesador. Al restarlas queda lo que cuesta dar la orden, unas 5000 instrucciones. El árbol grande tiene 85 veces más triángulos que el pequeño, y su orden cuesta casi lo mismo. Con el controlador de una tarjeta de verdad el número será otro, pero tampoco dependerá de los triángulos.
+
+A la ciudad entera le tocan 40 000 llamadas, unos 200 millones de instrucciones por fotograma antes de haber dibujado nada, y para objetos que en su mayoría tienen cien triángulos. Por eso muchas llamadas pequeñas frenan un juego cuando a la GPU todavía le sobra tiempo.
+
+## Los iguales van en una sola llamada
+
+<Desarrolla tema="lotes-e-instancias" />
+
+Lo primero que se ocurre es pegar mallas. Si las doscientas cosas de una habitación usan el mismo sombreador y no se van a mover, sus triángulos se escriben uno detrás de otro en un búfer, ya colocados, y salen en una llamada. Eso es un lote. Para que entren cosas distintas, las texturas de todas se juntan también, en una imagen grande o en una lista de imágenes, y cada vértice dice cuál es la suya. Se pierden dos cosas. Ya no se puede quitar una silla sin rehacer el lote, y si hay cuarenta sillas iguales, la malla está guardada cuarenta veces.
+
+Con un bosque eso no sirve. El árbol de 128 triángulos ocupa 2496 bytes, y 10 000 copias serían 25 MB del mismo árbol. Lo único que cambia de uno a otro cabe en cuatro números:
+
+<Codigo ejemplo="dibujar-menos/llamadas" archivo="arboles.cpp" region="copia" />
+
+Con el <Define id="dibujo-por-instancias">dibujo por instancias</Define> la malla se manda una vez, la lista de fichas otra, y una sola orden dibuja todas las copias <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 31, pp. 254–257" />:
+
+<Codigo ejemplo="dibujar-menos/llamadas" archivo="arboles.cpp" region="juntos" />
+
+Falta decirle a la GPU que la ficha cambia con cada árbol y no con cada vértice. Es la última línea de estas:
+
+<Codigo ejemplo="dibujar-menos/llamadas" archivo="arboles.cpp" region="por-copia" />
+
+<Diseccion id="dis-una-ficha-por-copia" />
+
+En el sombreador, `copia` llega como si fuera un dato más del vértice, y todos los del mismo árbol reciben el mismo:
+
+<Codigo ejemplo="dibujar-menos/llamadas" archivo="arboles.cpp" region="sombreador" />
+
+La imagen es la misma, píxel a píxel:
+
+<Salida ejemplo="dibujar-menos/llamadas" paso="igual" />
+
+En la ficha va lo que haga falta para que las copias no parezcan copias, que suele ser el sitio, el giro, el tamaño, un tono de color y el número de la textura. Lo que no puede cambiar es la malla. Un bosque con tres clases de árbol son tres llamadas.
+
+<Instrumento id="ins-instancias-y-lotes" />
+
+## Lo que se ahorra es el viaje
+
+<Desarrolla tema="compartir-lo-comun" />
+
+Separar lo que es igual en todos de lo que cada uno tiene suyo es un patrón con nombre, Flyweight, y el ejemplo del bosque es el que usa Nystrom para contarlo <F id="15_lib_2014_nystrom_gpp_flyweight" en="«Forest for the Trees»" />. La malla, la corteza y las hojas son de todos. El sitio y el tono son de cada árbol.
+
+En su versión corriente el patrón sirve para gastar menos memoria. Aquí también se gasta menos, 160 KB de fichas en lugar de 25 MB, aunque Nystrom avisa de que en un bosque lo grave es otra cosa, el tiempo que se tarda en llevar cada árbol por el bus hasta la GPU <F id="15_lib_2014_nystrom_gpp_flyweight" en="«The Flyweight Pattern»" />. Si los árboles se mueven con el viento y la CPU calcula dónde está cada uno, hay que mandarlo todo otra vez en cada fotograma, y entonces 25 MB no caben de ninguna manera y 160 KB no se notan. Mejor aún es que el sombreador mueva las ramas a partir de la hora, y así no se manda nada. Lo que cuesta ese viaje se mide en <C id="cruzar-el-bus">Cruzar el bus</C>, y el patrón, fuera de los gráficos, está en <C id="patrones-clasicos-de-estructura">Patrones clásicos II: estructura</C>.
+
+## Seis planos y la esquina que más entra
+
+<Desarrolla tema="descarte-por-frustum" />
+
+Lo que ve una cámara es una pirámide tumbada con la punta cortada. La encierran seis planos, los cuatro lados de la pantalla, uno muy cerca del ojo y otro muy lejos. A esa figura se la llama *frustum*, y no dibujar lo que queda entero fuera de ella es el <Define id="descarte-por-frustum">descarte por frustum</Define>.
+
+Un plano se guarda con cuatro números, y con ellos se sabe de qué lado está un punto:
+
+<Codigo ejemplo="dibujar-menos/ciudad" archivo="ciudad.hpp" region="plano" />
+
+Los seis salen de la misma matriz con la que se dibuja, la de <C id="del-triangulo-al-pixel">Del triángulo al píxel</C>. Un vértice acaba en la pantalla si, después de multiplicar, su `x` está entre `-w` y `w`, y lo mismo la `y` y la `z`. Cada una de esas seis condiciones es una suma o una resta de dos filas de la matriz, y es un plano:
+
+<Codigo ejemplo="dibujar-menos/ciudad" archivo="ciudad.hpp" region="planos" />
+
+Ahora hay que comparar cada plano con un edificio. Mirar sus vértices uno a uno sería hacer el trabajo que se quería evitar, así que se mira la caja que lo encierra, como en <C id="deteccion-de-colisiones">Detectar choques</C>. Una caja tiene ocho esquinas y basta con una. Si la que más entra en el lado bueno se queda fuera, las otras siete también. Y cuál es la que más entra lo dicen los signos del plano, sin probar:
+
+<Codigo ejemplo="dibujar-menos/ciudad" archivo="ciudad.hpp" region="prueba" />
+
+La otra esquina, la que menos entra, sirve para saber si la caja está dentro del todo. En ese caso ya no hay que volver a mirar ese plano para nada de lo que contenga.
+
+Con una esfera es todavía más corto. Está fuera si su centro queda por detrás del plano a más distancia que el radio, y no hay esquina que elegir. Para eso la distancia tiene que ser de verdad, y es lo que arregla la división entre `largo` de antes. La esfera suele abultar más que la caja, y Sekulic aconseja probar primero la esfera y solo después, si hace falta, la caja <F id="15_lib_2004_nvidia_gpugems1_ch29_efficient_occlusion_culling" en="§29.6.4" />.
+
+### Una caja que contiene a otras
+
+Con 40 000 objetos son 40 000 cajas en cada fotograma. Si los que están cerca se agrupan, y los grupos también, una sola prueba quita un barrio:
+
+<Codigo ejemplo="dibujar-menos/ciudad" archivo="ciudad.hpp" region="bajar" />
+
+En `pueden` hay un bit por plano. Cuando un nodo está entero dentro de uno, se apaga, y sus hijos ya no lo prueban. Si se apagan los seis, todo lo que cuelga de ahí se da por bueno sin mirar ninguna caja más.
+
+<Salida ejemplo="dibujar-menos/ciudad" paso="frustum" />
+
+En la calle, 1836 planos contra 93 789, y quedan los mismos objetos. Con hojas de un solo objeto se prueban más, porque hay que bajar un piso, y con hojas de 64 también, porque cada hoja que se corta obliga a mirar sus 64 cajas.
+
+El árbol tiene su propio gasto. Si las cosas se mueven, hay que ir arreglándolo, y para unos miles de coches puede salir mejor una lista corriente y probarlos todos. El tercer ejercicio cuenta cuánto cuesta eso con las esferas bien colocadas en la memoria, y resulta que muy poco.
+
+Por este sitio quedan 8423 objetos, y se van a ver poco más de cien.
+
+## Preguntar a la GPU qué quedaría delante
+
+<Desarrolla tema="consultas-de-oclusion" />
+
+Los otros ocho mil están detrás de las fachadas. Para saberlo desde la CPU habría que calcular qué tapa a qué, y eso ya lo está haciendo la GPU. De cada píxel guarda lo lejos que está lo que hay pintado, y con eso decide si lo que llega queda delante o detrás.
+
+Una <Define id="consulta-de-oclusion">consulta de oclusión</Define> aprovecha esa prueba. Se abre, se dibuja algo, se cierra, y la GPU dice cuántos píxeles la han pasado <F id="15_lib_2004_nvidia_gpugems1_ch29_efficient_occlusion_culling" en="§29.2" />. Lo que se dibuja es la caja del edificio y sin pintarla de verdad:
+
+<Codigo ejemplo="dibujar-menos/ciudad" archivo="pintor.hpp" region="pregunta" />
+
+Si ningún píxel de la caja quedaría delante, tampoco ninguno del edificio, que está dentro, y 700 triángulos se cambian por 12. Al revés no vale. Puede verse una esquina de la caja donde el edificio no llega, y por eso en la acera quedaban 126 objetos sin tapar y en la imagen solo salen 103.
+
+Las dos líneas que apagan cosas hacen falta. Con el color encendido saldrían cajas en la imagen. Con la profundidad encendida, la caja de una farola taparía lo que tiene detrás, y el siguiente por el que se preguntara parecería oculto <F id="15_lib_2004_nvidia_gpugems1_ch29_efficient_occlusion_culling" en="§29.3.2" />. En el programa, además, la caja se agranda un centímetro por cada lado. Si coincidiera con una pared, un redondeo en la profundidad bastaría para darla por tapada.
+
+Quien tapa tiene que estar dibujado antes que lo tapado, así que se va de cerca a lejos. Y si la cámara está metida en la caja no se pregunta. Sus paredes quedan detrás del ojo, no sale ni un píxel, y desaparecería el edificio en el que está el jugador.
+
+Preguntar no es gratis. Hay que dibujar doce triángulos, que a la CPU le cuestan lo que una llamada cualquiera, y además abrir y cerrar la consulta. Sekulic decía en 2004 que dibujar 12 triángulos costaba casi lo mismo que dibujar 200 <F id="15_lib_2004_nvidia_gpugems1_ch29_efficient_occlusion_culling" en="§29.6.1" />. Preguntar por una papelera es tirar el dinero, salvo que con la misma pregunta se decida sobre muchas más cosas.
+
+## Una espera deja parada a la tarjeta
+
+<Desarrolla tema="no-esperar-a-la-gpu" />
+
+Con las consultas se puede escribir el bucle más natural. De cerca a lejos, se pregunta por cada objeto, se espera la respuesta y se dibuja si hace falta:
+
+<Codigo ejemplo="dibujar-menos/ciudad" archivo="consultas.cpp" region="ingenuo" />
+
+El programa lo hace de verdad, con consultas de OpenGL, y suma lo que tardaría con estos precios:
+
+<Codigo ejemplo="dibujar-menos/ciudad" archivo="precios.hpp" region="precios" />
+
+<Predice
+  id="preguntar-por-todos"
+  pregunta="Dibujar sin preguntar los 8710 objetos que hay delante de la cámara son 8,7 ms. ¿Cuánto se tarda preguntando antes por cada uno?"
+  ejemplo="dibujar-menos/ciudad"
+  paso="calle"
+>
+  <Opcion>Unos 2 ms, porque casi ninguno se dibuja</Opcion>
+  <Opcion>Unos 13 ms, porque preguntar cuesta algo más que dibujar</Opcion>
+  <Opcion correcta>Unos 100 ms</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dibujar-menos/ciudad" paso="calle" />
+
+Es la segunda fila. Se dibujan 135 objetos en lugar de 8710, y se tarda más de once veces más. Las otras tres son maneras mejores de preguntar, y vienen ahora. Entre una fila y otra la cámara no cambia. Son dos fotogramas seguidos en los que anda y gira un poco, y por eso los objetos no son los 8423 de antes.
+
+  </Respuesta>
+</Predice>
+
+La CPU se ha pasado 87 de los 100 milisegundos parada. La GPU trabaja con retraso, con una cola de órdenes por delante, y para contestar tiene que llegar hasta la pregunta y mandar el resultado de vuelta:
+
+<Secuencia id="sec-esperar-una-consulta" />
+
+Lo peor es la otra mitad del dibujo. Mientras la CPU espera no escribe órdenes, la cola se vacía y la GPU se queda sin nada que hacer <F id="15_lib_2005_nvidia_gpugems2_ch06_hardware_occlusion_queries" en="§6.4.4" />. Las dos se turnan para esperar. En una tarjeta de verdad la vuelta puede ser mucho más larga que los 10 microsegundos del modelo, porque la cola guarda fotogramas enteros. Wimmer y Bittner hablan de hasta tres <F id="15_lib_2005_nvidia_gpugems2_ch06_hardware_occlusion_queries" en="§6.3" />.
+
+### Preguntar por una manzana entera
+
+El árbol de cajas vuelve a servir. Si la caja de una manzana está tapada, sobra todo lo que hay dentro, y ha bastado con una pregunta:
+
+<Codigo ejemplo="dibujar-menos/ciudad" archivo="consultas.cpp" region="jerarquia" />
+
+De 8710 preguntas se pasa a 610, y a 8,1 ms. Se gana medio milisegundo a dibujarlo todo y 6,9 se van en esperar. Las cajas grandes, además, casi nunca están tapadas, y son las que más píxeles obligan a rellenar.
+
+### Lo que se veía hace un momento
+
+Dos fotogramas seguidos se parecen mucho. Sekulic propuso no esperar nunca. Se dibuja lo que se vio en el fotograma anterior, se pregunta por todo, y las respuestas sirven para el siguiente <F id="15_lib_2004_nvidia_gpugems1_ch29_efficient_occlusion_culling" en="§29.4" />. Nadie se para, y a cambio hay 41 píxeles mal, porque lo que acaba de asomar por una esquina sale un fotograma tarde. Y siguen siendo 8710 preguntas, que ya cuestan más que dibujar.
+
+Wimmer y Bittner juntaron las dos ideas <F id="15_lib_2005_nvidia_gpugems2_ch06_hardware_occlusion_queries" en="§6.5.1" />. Se supone que lo que se vio ayer se sigue viendo, y se dibuja sin esperar. También se pregunta por ello. Cuando la respuesta sea cero, se habrá dibujado de más y no pasa nada. De las ramas que estaban tapadas se pregunta solo por la de arriba:
+
+<Codigo ejemplo="dibujar-menos/ciudad" archivo="consultas.cpp" region="coherente" />
+
+Mientras quede algo por mirar no se espera a nadie. Las respuestas se recogen según llegan, y si alguna dice que ha asomado algo, se dibuja en este mismo fotograma:
+
+<Codigo ejemplo="dibujar-menos/ciudad" archivo="consultas.cpp" region="respuestas" />
+
+Son 313 preguntas y 0,8 ms, y la imagen es exacta. La diferencia con lo de Sekulic es que aquí una suposición equivocada solo cuesta tiempo.
+
+<Instrumento id="ins-consultas-de-oclusion" />
+
+### Desde el aire no compensa
+
+<Salida ejemplo="dibujar-menos/ciudad" paso="aire" />
+
+Con las mismas preguntas y la misma ciudad, desde un helicóptero se ven miles de tejados. Preguntar por ramas y esperar sale ocho veces más caro que dibujarlo todo, y la mejor manera empata. Los autores lo avisan con este mismo caso, el vuelo sobre una ciudad, y recomiendan apagar las consultas cuando se sepa que no van a tapar nada <F id="15_lib_2005_nvidia_gpugems2_ch06_hardware_occlusion_queries" en="§6.2" />. Cuándo empiezan a compensar se puede calcular:
+
+<Ecuacion id="ec-cuando-preguntar" />
+
+## El detalle que hace falta depende de lo que ocupa
+
+<Desarrolla tema="medir-el-detalle" />
+
+Quedan 126 objetos, muchos al fondo de la calle, y todos con su malla completa. Una roca de dos metros vista a cien ocupa 23 píxeles de alto, y con 5120 triángulos le tocan varios por píxel.
+
+Lo que se hace es tener varias versiones, cada una con menos triángulos, y elegir. Cada versión es un <Define id="nivel-de-detalle">nivel de detalle</Define>. Para elegir hace falta saber cuánto se aparta cada una de la buena, y eso se mide una vez, al fabricarlas. Con la roca sale esto, en la segunda columna:
+
+<Salida ejemplo="dibujar-menos/malla" paso="errores" />
+
+Un error de siete centímetros no dice nada por sí solo. Lo que importa es lo que mide en la pantalla:
+
+<Ecuacion id="ec-pixeles-de-un-error" />
+
+Si no llega a un píxel, la versión basta no se distingue de la buena. Con esa regla se elige la más pequeña que cumpla:
+
+<Codigo ejemplo="dibujar-menos/detalle" archivo="detalle.py" region="elegir" />
+
+<Salida ejemplo="dibujar-menos/detalle" paso="tabla" />
+
+En Nanite, el sistema de Unreal, el límite es ese mismo píxel, y lo que queda por debajo se da por imperceptible <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="pp. 63 y 67" />.
+
+Muchos juegos usan directamente la tabla y eligen por distancia. Es más rápido y suele valer. Fabian explica por qué es solo una aproximación, que lo que cuenta es cuánto de lo que percibe el jugador se lleva el objeto, y que algo enorme y lejano puede llevarse tanto como algo pequeño y cercano <F id="15_lib_2018_fabian_dodbook_05_hierarchical_lod" en="«The true measure»" />. Hay un caso en que falla sin remedio. El jugador saca un catalejo:
+
+<Salida ejemplo="dibujar-menos/detalle" paso="catalejo" />
+
+La roca sigue a cien metros y la imagen ha crecido diez veces. La regla de la distancia deja la malla de 160 triángulos, que ahora se aparta casi nueve píxeles.
+
+### Dos límites en lugar de uno
+
+Con cualquier medida hay un sitio en el que se cambia de versión, y alguien se va a parar justo ahí. Este jugador está quieto y se mece dos centímetros al respirar:
+
+<Salida ejemplo="dibujar-menos/detalle" paso="saltos" />
+
+Trece cambios en diez segundos, y cada uno es un parpadeo. Se arregla poniendo un límite para añadir detalle y otro distinto para quitarlo:
+
+<Codigo ejemplo="dibujar-menos/detalle" archivo="detalle.py" region="histeresis" />
+
+Entre 0,8 y 1 píxel se queda como estuviera. Eso se llama histéresis, y es lo que hace un termostato para no encender y apagar la caldera cada minuto.
+
+## Una malla que se deshace y se rehace sin perder nada
+
+<Desarrolla tema="mallas-progresivas" />
+
+Las versiones bastas de la roca se han hecho quitando vértices de uno en uno. Se elige una arista, se juntan sus dos extremos en un punto y desaparecen los dos triángulos que la compartían. Todo está en acertar con la arista. La tabla de antes comparaba dos maneras. En la tercera columna se cogen al azar, y con 640 triángulos la roca se aparta 23 centímetros. En la segunda se coge siempre la que menos estropea, y se queda en menos de dos.
+
+Para saber cuánto estropea una arista se prueba a juntarla, en un extremo, en el otro o en el medio, y se mira cuánto se separa ese punto de los planos de los triángulos que había alrededor:
+
+<Codigo ejemplo="dibujar-menos/malla" archivo="progresiva.cpp" region="coste" />
+
+En una zona llana la distancia es casi cero, y por ahí se empieza. No se puede juntar cualquiera. Si los dos extremos tienen en común algún vecino que no sea de los dos triángulos que se van, al unirlos quedarían dos láminas pegadas:
+
+<Codigo ejemplo="dibujar-menos/malla" archivo="progresiva.cpp" region="colapsa" />
+
+Hoppe se fijó en 1996 en que juntar dos vértices se puede deshacer <F id="15_pap_1996_hoppe_progressive_meshes_siggraph" en="§3, p. 2" />. Basta con apuntar cuál se partió, qué dos vecinos quedan a los lados del hueco y dónde estaban los dos extremos:
+
+<Codigo ejemplo="dibujar-menos/malla" archivo="progresiva.hpp" region="division" />
+
+Una <Define id="malla-progresiva">malla progresiva</Define> es la versión más basta y la lista de las divisiones, de la última arista que se juntó a la primera.
+
+<Predice
+  id="lo-que-ocupa-la-progresiva"
+  pregunta="La roca ocupa 92 184 bytes. ¿Cuánto ocupa su malla progresiva, de la que salen todas las versiones entre 40 y 5120 triángulos?"
+  ejemplo="dibujar-menos/malla"
+  paso="volver"
+>
+  <Opcion>El doble, más o menos</Opcion>
+  <Opcion>Un tercio más</Opcion>
+  <Opcion correcta>Exactamente lo mismo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dibujar-menos/malla" paso="volver" />
+
+Cada división trae un vértice, dos triángulos y el sitio de antes del otro extremo. En una malla corriente, un vértice y dos triángulos son 12 y 24 bytes. Aquí son dos puntos de 12 y tres números de 4, también 36.
+
+  </Respuesta>
+</Predice>
+
+Al refinar, los triángulos de un lado del corte pasan al vértice nuevo, y en el hueco se ponen dos:
+
+<Codigo ejemplo="dibujar-menos/malla" archivo="progresiva.cpp" region="divide" />
+
+Que el orden sea fijo da varias cosas de una vez. Se puede parar en cualquier punto, y hay miles de versiones en lugar de cinco. El paso de una a otra se puede hacer poco a poco, moviendo el vértice nuevo desde el sitio del viejo, y no se ve el salto. Y al bajarla por una red se enseña enseguida la basta y va mejorando con cada trozo que llega <F id="15_pap_1996_hoppe_progressive_meshes_siggraph" en="§3.2 y §3.3, p. 3" />. Hoppe también la comprime. Como los dos vecinos del hueco están alrededor del vértice que se parte, para decir cuáles son bastan unos 5 bits <F id="15_pap_1996_hoppe_progressive_meshes_siggraph" en="p. 3" />.
+
+El inconveniente es que las divisiones se aplican en orden, y eso lo hace la CPU, que además tiene que volver a mandar los índices. A una GPU le viene mejor recibir trozos ya hechos. Por eso Nanite parte las mallas en <T id="grupo-de-triangulos" adelanto="trozos de 128 triángulos vecinos">grupos de triángulos</T> y elige la versión de cada grupo por separado, con lo que un edificio muy largo puede tener la fachada de delante fina y el fondo basto <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="pp. 28–33" />. Se sigue en <C id="dibujo-dirigido-por-gpu">La GPU decide qué dibujar</C>.
+
+<Instrumento id="ins-malla-progresiva" />
+
+## Lo que está lejos también puede pensar menos
+
+<Desarrolla tema="detalle-de-la-logica" />
+
+Diez mil aviones que calculan su ruta cincuenta veces por segundo son medio millón de cuentas, se vean o no. Fabian aplica a esto la misma idea que a las mallas. Una decisión que se toma a 50 Hz al lado del jugador se puede tomar a 1 Hz si está lejos, y cien aviones que van juntos se pueden llevar como un solo escuadrón, que existe mientras nadie se acerque <F id="15_lib_2018_fabian_dodbook_05_hierarchical_lod" en="«Existence from Null to Infinity»" />:
+
+<Codigo ejemplo="dibujar-menos/escuadrones" archivo="escuadrones.py" region="ritmo" />
+
+<Salida ejemplo="dibujar-menos/escuadrones" paso="contar" />
+
+Siete escuadrones están lo bastante cerca para que cada avión vaya por su cuenta. Entre todos los demás no llegan a quinientas cuentas.
+
+Al acercarse, los aviones tienen que aparecer de alguna parte. Lo que no importa se puede inventar, siempre que se invente igual. Cada avión sale de la semilla de su escuadrón y de su número, y así vuelve a tener la misma cara y el mismo sitio en la formación:
+
+<Codigo ejemplo="dibujar-menos/escuadrones" archivo="escuadrones.py" region="avion" />
+
+Lo que ha pasado no se puede inventar. Si el jugador le rompió un ala al número 14, el 14 tiene que volver con el ala rota. Eso se guarda al alejarse, y Fabian llama *memento* a ese recuerdo <F id="15_lib_2018_fabian_dodbook_05_hierarchical_lod" en="«Mementos»" />:
+
+<Codigo ejemplo="dibujar-menos/escuadrones" archivo="escuadrones.py" region="escuadron" />
+
+Cien averías son cien bits. Hay que decidir qué se recuerda, y siempre habrá un jugador que se dé cuenta de lo que se olvidó. El propio Fabian pone el ejemplo de *Grand Theft Auto IV*, en el que los coches de la calle cambian al darse la vuelta <F id="15_lib_2018_fabian_dodbook_05_hierarchical_lod" en="«Beyond space»" />.
+
+Un ritmo distinto trae además una trampa que no tienen los dibujos. Un avión que se mueve una vez por segundo no hace lo mismo que otro que se mueve cincuenta, y la diferencia se acumula. Está contado en <C id="bucle-del-juego">El bucle del juego</C>. Por eso lo que decide quién gana una carrera no se simplifica según dónde mire la cámara.
+
+## Un archivo que se copia sin leerlo entero
+
+<Desarrolla tema="formato-de-un-recurso" />
+
+Las mallas están en el disco, y de allí tienen que llegar a la GPU. Si el archivo es un texto con números, hay que convertirlos uno a uno. En un GLB, la forma binaria de glTF, los vértices están escritos tal como los va a leer la tarjeta, y delante va un texto que dice dónde está cada cosa.
+
+Esta es la fachada de una casa, con cinco vértices y tres triángulos. Los bytes de una mitad del archivo se escriben así:
+
+<Codigo ejemplo="dibujar-menos/glb" archivo="crear.py" region="binario" />
+
+Y en la otra se describen, en tres pasos. El búfer son los bytes. Una vista es un tramo de ellos, y dice cada cuánto empieza un elemento. Un *accessor* es una lista, dice qué hay en ese tramo, cuántos y de qué tipo <F id="15_esp_2021_khronos_gltf_2_0_specification" en="§3.6.1 y §3.6.2" />:
+
+<Codigo ejemplo="dibujar-menos/glb" archivo="crear.py" region="descripcion" />
+
+Las listas 1 y 2 comparten la segunda vista. La posición empieza en el byte 0 de cada vértice, y el sitio en la textura, en el 12. El archivo entero cabe en la pantalla:
+
+<Salida ejemplo="dibujar-menos/glb" paso="bytes" />
+
+<Lamina id="lam-formato-glb" recorrido="hasta-un-vertice" />
+
+Para llegar a un vértice hay que sumar tres distancias y no se copia nada:
+
+<Codigo ejemplo="dibujar-menos/glb" archivo="vertice.py" region="elemento" />
+
+<Salida ejemplo="dibujar-menos/glb" paso="vertice" />
+
+Para que se puedan copiar sin tocarlos, los datos tienen que caer donde la máquina los quiere. Cada número empieza en un múltiplo de su tamaño, y cada trozo del archivo mide un múltiplo de 4 <F id="15_esp_2021_khronos_gltf_2_0_specification" en="§3.6.2.4 y §4.4.3" />. De ahí salen los dos ceros que hay detrás de los índices y los tres espacios que hay detrás del texto.
+
+### El archivo puede mentir
+
+Que no haya que leerlo entero no quiere decir que haya que creérselo. Los archivos los hacen programas con errores y personas que buscan entrar por ahí. Al segundo se le han cambiado cuatro bytes, los que dicen cuánto mide el texto:
+
+<Codigo ejemplo="dibujar-menos/glb" archivo="leer.cpp" region="leer" />
+
+<Salida ejemplo="dibujar-menos/glb" paso="leer" />
+
+La comprobación que se escribe sin pensar es que el trozo quepa, `8 + largo <= queda`. Con números de 32 bits, esa suma da la vuelta y vale 4, que cabe de sobra. Restando en lugar de sumar no se puede dar la vuelta, porque antes se ha mirado que quedan 8. Y el texto también puede mentir. Una lista puede decir que empieza donde no hay nada, o un índice nombrar el vértice mil de una malla de cinco, y todo eso hay que mirarlo antes de mandarlo a la GPU.
+
+## Traer lo que falta sin parar el juego
+
+<Desarrolla tema="cargar-mientras-se-juega" />
+
+La ciudad con todas sus texturas ocupa 3200 MB, y al juego le dejan 200. Con la <Define id="carga-en-segundo-plano">carga en segundo plano</Define>, el disco lee mientras se juega y en la memoria solo está lo que hace falta alrededor del jugador. Se reparte en zonas de sesenta metros. De cada una hay una versión basta, y las de toda la ciudad, que son 100 MB, están siempre cargadas. Las buenas van y vienen.
+
+Hay que decidir qué se pide y qué se echa, y es la misma pregunta dos veces. Se le pone una nota a cada zona según lo que se notaría que faltase:
+
+<Codigo ejemplo="dibujar-menos/carga" archivo="carga.py" region="prioridad" />
+
+En cada fotograma se piden las de nota más alta, hasta lo que el disco puede leer, y para hacerles sitio se echan las de nota más baja. Si la que habría que echar vale más que la que llega, se deja como está:
+
+<Codigo ejemplo="dibujar-menos/carga" archivo="carga.py" region="fotograma" />
+
+Sin esa última comprobación, dos zonas con notas parecidas se estarían echando una a otra sin parar. El viaje son diez segundos en coche, y a los cinco se da la vuelta:
+
+<Salida ejemplo="dibujar-menos/carga" paso="viaje" />
+
+Con 50 MB no cabe ni lo que se está viendo. Con 100 cabe justo, y al girar no hay nada de lo que ahora está delante. Con 200 queda sitio para parte de lo que se tenía detrás, y la espera se queda en 0,4 segundos. Con 400 MB no se nota. El disco lee igual de rápido en los cuatro casos. Con más memoria hay menos que volver a leer.
+
+<Ecuacion id="ec-tiempo-de-traer-lo-que-falta" />
+
+En esa espera se ve la versión basta. Por eso las de toda la ciudad se quedan fijas. Un muro borroso medio segundo pasa, y un agujero en la calle no. En Nanite, el primer bloque de cada malla está siempre en la memoria por lo mismo, para que haya algo que dibujar <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="pp. 122–124" />. Allí la lista de lo que falta la escribe la propia GPU al dibujar, que es quien sabe qué versión habría querido usar, y la CPU lee el disco y sirve primero lo que más se nota <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="pp. 122 y 127" />.
+
+## Cada capa tiene que ahorrar más de lo que gasta
+
+<Desarrolla tema="cuanto-cuesta-decidir" />
+
+Con los precios de antes se puede hacer la cuenta de las capas que decide la CPU sola:
+
+<Salida ejemplo="dibujar-menos/ciudad" paso="cuesta" />
+
+El descarte por frustum gasta medio milisegundo si prueba las cajas una a una, y ahorra 31 en la calle y 7 desde el aire. Se paga solo en los dos casos. Con el árbol gasta más de cincuenta veces menos, y en el total apenas se nota, porque lo que manda es el número de llamadas.
+
+En la última fila no se ha preguntado nada a la GPU. Se dibujan los 8423 objetos que caen delante, también los ocho mil tapados, con el detalle justo y juntando los iguales:
+
+<Codigo ejemplo="dibujar-menos/ciudad" archivo="capas.cpp" region="juntos" />
+
+Son 0,22 ms. La mejor manera de preguntar tardaba 0,8, aunque dibujaba más de veinticinco veces menos objetos. Quitar trabajo no siempre es lo más barato. Aquí ha ganado hacerlo de más y en pocas órdenes. Desde el aire gana también, y por mucho más.
+
+Todo esto depende de los cinco precios, y hay que medirlos en cada máquina. Si los píxeles tuvieran un sombreador caro, dibujar ocho mil objetos tapados dejaría de ser una ganga, y más cuando con instancias se pierde el orden de cerca a lejos. Si el controlador fuera más rápido con las llamadas, ganarían las consultas. Lo que no cambia es la manera de decidirlo. Se cuenta lo que gasta la capa, siempre, y lo que ahorra, con la cámara donde menos ahorra. Una capa que quita cinco milisegundos en la calle y añade tres en el aire hace que el juego vaya mal en el aire, y nadie se acuerda de lo bien que va en la calle.
+
+Hay algo que no se deja arreglar desde aquí. Para preguntar por cada objeto hace falta que cada uno vaya en su llamada, y para ahorrar llamadas hace falta que vayan todos en una. La CPU tiene que elegir, porque es ella quien escribe las órdenes y la que se entera tarde de lo que se ve. Las dos cosas caben juntas si la lista de lo que hay que dibujar la escribe la propia GPU, y a eso se llega en <C id="dibujo-dirigido-por-gpu">La GPU decide qué dibujar</C>.
+
+<Ejercicio id="la-esquina-que-basta" titulo="La esquina que basta" tipo="lapiz">
+
+Una caja va de (2, 0, −3) a (6, 4, 1). Un punto está dentro de un plano si `a·x + b·y + c·z + d` no es negativo.
+
+1. Con el plano (0,6; 0; −0,8; −5), ¿está la caja fuera, dentro o cortada?
+2. ¿Y con (−0,6; 0; −0,8; −2)?
+3. Una cámara ve los puntos que cumplen a la vez `x ≤ z/2`, `x ≥ −z/2` y `z ≤ 100`. Una caja va de −60 a −51 en `x` y de 90 a 110 en `z`. ¿La quita la prueba? ¿Se ve?
+
+<Pista>
+
+La esquina que más entra tiene la `x` grande si `a` es positivo y pequeña si es negativo. Con las otras dos pasa lo mismo.
+
+</Pista>
+
+<Pista>
+
+En el tercero, mira qué esquina salva a la caja con cada plano. No es la misma.
+
+</Pista>
+
+<Solucion>
+
+1. La que más entra es (6, ·, −3), y da 3,6 + 2,4 − 5 = 1. No está fuera. La que menos es (2, ·, 1), que da 1,2 − 0,8 − 5 = −4,6. Está cortada. La `y` da igual, porque `b` es cero.
+2. Ahora la que más entra es (2, ·, −3), con −1,2 + 2,4 − 2 = −0,8. Está fuera, y no hay que mirar más planos.
+3. Con el plano de la izquierda, `x + z/2`, la mejor esquina es (−51, 110), que da 4. Con el del fondo, `100 − z`, la mejor es la de `z` = 90, que da 10. Con el de la derecha entra entera. La prueba no la quita. Y no se ve, porque dentro de los 100 metros la `x` más pequeña que se ve es −50, y la caja llega hasta −51.
+
+La prueba puede dejar pasar cajas que no se ven, cerca de donde se juntan dos planos, porque cada uno la salva por una esquina distinta. Se dibujan de más y no se nota. Lo que no puede hacer nunca es quitar una que se ve.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuando-sale-caro" titulo="Haz que preguntar salga más caro que dibujar" tipo="instrumento">
+
+<Instrumento id="ins-consultas-de-oclusion" />
+
+<Ecuacion id="ec-cuando-preguntar" />
+
+1. Con los precios del capítulo y preguntando por hojas de 4 objetos, ¿qué parte de las hojas tiene que estar tapada para no perder?
+2. ¿Y si se pregunta por cada objeto?
+3. Busca una cámara y un ajuste con los que preguntar cueste más que dibujar toda la ciudad. ¿Qué dos cosas lo encarecen?
+
+<Pista>
+
+En la segunda, lo que sale pasa de 1. Piensa qué quiere decir.
+
+</Pista>
+
+<Solucion>
+
+1. 1,5 entre 4 llamadas de 1 µs es 0,375. Más de una hoja de cada tres tiene que estar tapada. En la calle lo están casi todas.
+2. Sale 1,5. Haría falta que estuviera tapado el 150 % de los objetos, así que no compensa nunca, ni sin esperas. Preguntar cuesta más que lo que se intenta evitar.
+3. Desde el aire, por ramas y esperando cada respuesta. Son 242 ms contra 31,7. Lo encarece el número de preguntas, porque casi todas las cajas del árbol se ven y hay que bajar hasta las hojas, y lo encarece esperar, 199 de los 242 ms. Quitando la espera queda casi en lo mismo que dibujarlo todo.
+
+Una consulta compensa cuando con una sola pregunta se quita mucho. Por eso funciona con edificios enteros detrás de otros edificios, y no con papeleras.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cien-mil-esferas" titulo="Cien mil esferas contra seis planos" tipo="codigo">
+
+Esta función dice cuáles de 100 000 esferas están dentro de los seis planos:
+
+<Codigo ejemplo="dibujar-menos/esferas" archivo="esferas.cpp" region="juntas" />
+
+1. Reescríbela para que el compilador pueda probar ocho esferas a la vez.
+2. El `break` ahorra planos. ¿Por qué estorba?
+3. ¿Cuántas llamadas de dibujo hay que ahorrar para pagar la prueba de toda la ciudad?
+
+<Pista>
+
+Para llenar un registro con ocho `x`, las ocho tienen que estar seguidas en la memoria.
+
+</Pista>
+
+<Pista>
+
+Los seis planos son siempre los mismos. Lo que tiene que ir de ocho en ocho son las esferas.
+
+</Pista>
+
+<Solucion>
+
+1. Cada coordenada en su propio array, y los seis planos siempre, sin salir antes:
+
+<Codigo ejemplo="dibujar-menos/esferas" archivo="esferas.cpp" region="columnas" />
+
+<Salida ejemplo="dibujar-menos/esferas" paso="contar" />
+
+Las dos dejan pasar las mismas, y la segunda ejecuta casi cinco veces menos instrucciones. El registro de esta compilación es de 32 bytes, ocho números.
+
+2. Porque ocho esferas salen por sitios distintos. A una la quita el primer plano y a la de al lado el quinto, y una instrucción que trabaja sobre las ocho no puede parar para una sola. Hacer las seis cuentas siempre es más trabajo y menos instrucciones.
+3. A 5,6 instrucciones por esfera, las 40 000 de la ciudad son 224 000. Una llamada costaba unas 5000, así que se pagan con 45. En la calle se ahorran más de treinta mil.
+
+Con esto, el árbol de cajas ya no parece tan necesario para el frustum. Para la oclusión sí, porque allí cada pregunta cuesta como una llamada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-millon-de-arboles" titulo="Un bosque de un millón de árboles" tipo="diseno">
+
+Un bosque de 4 por 4 kilómetros tiene un millón de árboles. Se puede ver hasta a un kilómetro, con un campo de visión de 90° en horizontal. El árbol bueno tiene 2000 triángulos, y hay sitio para 200 MB.
+
+1. ¿Qué se guarda de cada árbol y cuánto ocupa el bosque entero?
+2. Reparte los árboles en tres niveles de detalle y calcula cuántos triángulos se dibujan.
+3. ¿Cómo partirías el bosque para descartar y para cargar? ¿En cuántas llamadas se queda?
+4. El jugador puede talar árboles. ¿Dónde se guarda?
+
+<Pista>
+
+Hay un árbol cada 16 m². Con eso, los que caen dentro de un círculo son su área entre 16.
+
+</Pista>
+
+<Pista>
+
+A un kilómetro, un árbol puede ser una foto puesta en dos triángulos.
+
+</Pista>
+
+<Solucion>
+
+1. Con la ficha de 16 bytes son 16 MB. El bosque cabe entero, y lo que hay que ir trayendo son las mallas finas y las texturas.
+2. Una manera de hacerlo, con los que hay en cada círculo y la cuarta parte que entra en los 90°:
+
+<Salida ejemplo="dibujar-menos/detalle" paso="bosque" />
+
+Son 700 000 triángulos en lugar de los 98 millones que tendrían los 49 000 árboles que caen dentro de la vista con la malla buena. Casi todos los árboles están en el último nivel, y casi todos los triángulos, en los dos primeros. Los límites se ponen mirando el error en píxeles, y con dos valores en cada uno para que no parpadeen.
+
+3. En zonas de 100 por 100 metros, 1600 en total, con 625 árboles y 10 KB de fichas cada una. La caja de la zona sirve para el frustum, y su distancia, para el nivel. A la vista hay unas 80, y en cada una basta con una llamada por nivel. Si las fichas de todas las zonas visibles se copian seguidas, se queda en tres llamadas. Un árbol corriente tapa poco, así que no preguntaría por la oclusión. En un bosque con montañas sí preguntaría por zonas, usando la montaña.
+4. En ningún sitio de los de antes, porque las fichas del disco son de todos los jugadores. Se guarda aparte, por zona, qué árboles faltan, y al cargarla se quitan de la lista. Son 625 bits por zona como mucho, 79 bytes, y solo en las zonas que se han tocado.
+
+Lo más caro del bosque acaban siendo los árboles de en medio, que son bastantes y todavía tienen forma. Es donde más cunde afinar.
+
+</Solucion>
+
+</Ejercicio>

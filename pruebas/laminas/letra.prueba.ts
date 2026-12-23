@@ -31,7 +31,13 @@ const montadas = Object.entries(montajes).flatMap(([ruta, modulo]) => {
   return lamina === undefined ? [] : [{ id: lamina.id, lamina, modulo }];
 });
 
-test.each(montadas)('$id se lee en todos sus pasos', { timeout: 60_000 }, ({ lamina, modulo }) => {
+/** La que lleva su guion escrito a mano pone ella sus cámaras: de esa se encarga `se-lee.prueba.ts`. */
+const conGuion = Object.keys(import.meta.glob('/contenido/laminas/*/guion.ts')).map((ruta) =>
+  ruta.split('/').at(-2),
+);
+const sinGuion = montadas.filter(({ id }) => !conGuion.includes(id));
+
+test.each(sinGuion)('$id se lee en todos sus pasos', { timeout: 60_000 }, ({ lamina, modulo }) => {
   expect(loQueNoSeLee(lamina, leerMontaje(modulo))).toEqual([]);
 });
 

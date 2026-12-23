@@ -329,7 +329,9 @@ export function planoDe(
         una === undefined ? deTodas : (encuadrar(una.puntos, enSuPapel, papel, PIEZA[tamano]) ?? deTodas);
       const letreros = una === undefined ? piso.letreros[como] : letrerosDe([una.solido], como);
       const lasDeElla = enSuPapel.distancia / suya.distancia;
-      const veces = Math.min(lasDeElla, paso === undefined ? Math.max(cerca, lasDeElla * SE_VE) : cerca);
+      // Entre varias iguales, la que se mira tiene que ser la que más ocupa: a esa se llega del todo.
+      const alMenos = una !== undefined ? lasDeElla : paso === undefined ? lasDeElla * SE_VE : 0;
+      const veces = Math.min(lasDeElla, Math.max(cerca, alMenos));
       const deCerca = { ...suya, distancia: enSuPapel.distancia / Math.max(DE_CERCA.hasta, veces) };
       // Al acercarse hasta donde ya hay filete, lo que ocupa casi toda la lámina se saldría con sus letreros.
       const caben = seVenTodos(

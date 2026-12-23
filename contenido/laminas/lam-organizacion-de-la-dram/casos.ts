@@ -6,8 +6,8 @@
  * se aparta un poco al recibir la carga, va por el 90 % o el 10 % cuando ya se puede leer y llega a un extremo cuando
  * el condensador está otra vez lleno. Cuánto es «un poco» no lo dice ninguna fuente que tengamos. Se dibuja exagerado.
  */
-import type { EstadoDeDram } from './montaje.ts';
-import { enReposo, LADO, LETRA } from './montaje.ts';
+import type { EstadoDeDram } from './solidos.ts';
+import { enReposo, LADO, LETRA } from './solidos.ts';
 
 /** Lo que marca un condensador lleno. */
 export const LLENO = 236;

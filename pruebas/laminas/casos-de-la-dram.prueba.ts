@@ -7,7 +7,7 @@ import {
   OTRA_FILA,
 } from '#contenido/laminas/lam-organizacion-de-la-dram/casos.ts';
 import lamina from '#contenido/laminas/lam-organizacion-de-la-dram/lamina.ts';
-import { enReposo, LADO, LETRA } from '#contenido/laminas/lam-organizacion-de-la-dram/montaje.ts';
+import { enReposo, LADO, LETRA } from '#contenido/laminas/lam-organizacion-de-la-dram/solidos.ts';
 
 const fila = (carga: Uint8Array, cual: number): readonly number[] => [
   ...carga.slice(cual * LADO, (cual + 1) * LADO),

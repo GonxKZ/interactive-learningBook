@@ -11,8 +11,8 @@ import {
   SUBARRAYS,
   TESELAS,
   tesela,
-} from '#contenido/laminas/lam-organizacion-de-la-dram/montaje.ts';
-import type { EstadoDeDram } from '#contenido/laminas/lam-organizacion-de-la-dram/montaje.ts';
+} from '#contenido/laminas/lam-organizacion-de-la-dram/solidos.ts';
+import type { EstadoDeDram } from '#contenido/laminas/lam-organizacion-de-la-dram/solidos.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
 import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
 

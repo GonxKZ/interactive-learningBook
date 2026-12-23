@@ -9,6 +9,7 @@ import { altoDeLetra, letrerosDe } from './legible.ts';
 import { esquinasDe, miradaDe } from './llamadas.ts';
 import { planoDe } from './plano.ts';
 import { yendoA } from './recorrido.ts';
+import type { Parada } from './recorrido.ts';
 
 const caja = (pieza: string, en: V3, mide: V3, mas: Partial<Pick<Solido, 'aparte'>> = {}): Solido => ({
   id: pieza,
@@ -171,17 +172,18 @@ describe('planoDe', () => {
       solidos: [caja('placa', [0, 0, 0], [96, 1, 12]), ...tarjetas],
     };
     const suyo = planoDe(lamina, { enReposo: solo, enElPaso: () => solo });
-    const { acercarseEnEstrecho } = suyo.paradas.find((una) => una.pieza === 'chip') ?? {};
     const { ancho, alto } = PAPELES.estrecho;
-    if (acercarseEnEstrecho === undefined) throw new Error('No se acerca');
-    const mirada = miradaDe(camaraDeEstampa(acercarseEnEstrecho.pose, ancho, alto));
-    const mide = letrerosDe(tarjetas.slice(0, 1)).map((uno) => altoDeLetra(uno, mirada));
+    /** Lo que mide la letra de la tarjeta de en medio, desde lo más cerca que se llega. */
+    const letraDesde = ({ poseEstrecha, acercarseEnEstrecho }: Partial<Parada> = {}): number => {
+      const pose = acercarseEnEstrecho?.pose ?? poseEstrecha;
+      if (pose === undefined) throw new Error('No se acerca');
+      const mirada = miradaDe(camaraDeEstampa(pose, ancho, alto));
+      return Math.min(...letrerosDe(tarjetas.slice(2, 3)).map((uno) => altoDeLetra(uno, mirada)));
+    };
+    const enElHilo = letraDesde(suyo.paradas.find((una) => una.pieza === 'chip'));
     // Al tamaño más pequeño, un punto del papel son 0,65 píxeles.
-    expect(Math.min(...mide) * 0.65).toBeGreaterThan(9);
-    expect(acercarseEnEstrecho.letra[1]).toBeCloseTo(Math.min(...mide), 1);
-
-    const enElCaso = suyo.casos['leer']?.[0]?.acercarseEnEstrecho;
-    expect(enElCaso?.letra[1] ?? 0).toBeLessThan(acercarseEnEstrecho.letra[1] / 2);
+    expect(enElHilo * 0.65).toBeGreaterThan(9);
+    expect(letraDesde(suyo.casos['leer']?.[0])).toBeLessThan(enElHilo / 2);
   });
 
   it.each(['ancho', 'estrecho'] as const)(

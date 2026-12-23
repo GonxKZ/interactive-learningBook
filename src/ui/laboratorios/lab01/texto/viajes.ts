@@ -61,7 +61,16 @@ export function viajes({ sucesos, anterior, estado }: PasoDado): readonly Viaje[
           que: dibujoDe(punto) ?? codigoDe(punto),
           tramo: [0.6, 1],
         }));
-      default:
+      case 'desde-el-principio':
+      case 'linea-cambiada':
+      case 'entrada-cambiada':
+      case 'bit-cambiado':
+      case 'escrito':
+      case 'cortado':
+      case 'normalizado':
+      case 'parado':
+      case 'se-acaban':
+      case 'no-procede':
         return [];
     }
   });

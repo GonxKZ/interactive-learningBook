@@ -48,8 +48,10 @@ function useALaVista(marco: RefObject<HTMLElement | null>, cual: number, de: str
     if (marco.current === null || suyo === undefined) return;
     const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = suyo;
     const { clientWidth, clientHeight } = marco.current;
-    marco.current.scrollLeft = offsetLeft - (clientWidth - offsetWidth) / 2;
-    marco.current.scrollTop = offsetTop - (clientHeight - offsetHeight) / 2;
+    marco.current.scrollTo({
+      left: offsetLeft - (clientWidth - offsetWidth) / 2,
+      top: offsetTop - (clientHeight - offsetHeight) / 2,
+    });
   });
 }
 

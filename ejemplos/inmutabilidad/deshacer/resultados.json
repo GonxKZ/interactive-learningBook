@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/deshacer",
+  "huella": "eeccad6fabec8c02a5e95541b1c59f12b7b28577304d3937905b370266716893",
+  "huellas": {
+    "manifiesto": "a67571b4dff10ed6fc24a2c3dfedfb197fc28ba071d91d62b6dacc77133cc30c",
+    "archivos": [
+      {
+        "nombre": "deshacer.py",
+        "huella": "a06cceaa88200ed58de9afcfd41de0e9f3f82ace1e86490e7d754cd2b6c94a86"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:23.791Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 deshacer.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tras deshacer dos veces: ('cama', ())\ntras rehacer una: ('mesa', ('cama', ()))\ncon otra cosa encima: ('lámpara', ('mesa', ('cama', ())))\n",
+      "errores": ""
+    }
+  ]
+}

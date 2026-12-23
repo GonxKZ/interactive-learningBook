@@ -1,0 +1,43 @@
+{
+  "id": "inmutabilidad/al-escribir",
+  "huella": "2fdbb138bb250f373247f65e8351c1783afeb98636aaa6dd14fa197f16ab7ee2",
+  "huellas": {
+    "manifiesto": "afada4ebd549ab6115c9aa95d514d3f5e771843d38baca1c027ad61a64e31b9c",
+    "archivos": [
+      {
+        "nombre": "Copia.java",
+        "huella": "a027cb6b44bee766f707d77ec375ccbff0ed158164a185d880a881d04b236c76"
+      },
+      {
+        "nombre": "rc.rs",
+        "huella": "ba105ea456237c70982f091ea8bca7be7fcbf24478233776f5bd46b6b0611551"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:17.030Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "javac Copia.java && java Copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la copia es otra lista: true\nla copia de la copia es la misma: true\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 rc.rs && ./rc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la usa uno: [1, 2, 3, 4], y sigue en el mismo sitio: true\nla usan dos, y es la misma: true\nal escribir se separan: [1, 2, 3, 4, 5] y [1, 2, 3, 4]\n",
+      "errores": ""
+    }
+  ]
+}

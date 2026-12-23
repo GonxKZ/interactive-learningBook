@@ -1,4 +1,4 @@
-/** El papelito que dice que el navegador no deja guardar nada. Sale al contestar algo, una vez por visita. */
+/** El papel suelto que dice que el navegador no deja guardar nada. Sale al contestar algo, una vez por visita. */
 const CLAVE = 'estratos:avisado';
 const DICE =
   'Tu navegador no deja guardar nada. Lo que contestes se perderá al cambiar de capítulo o al cerrarlo.';
@@ -20,7 +20,7 @@ function esLaPrimera(): boolean {
 export function avisarDeQueNoSeGuarda(): void {
   if (!esLaPrimera()) return;
   const papel = document.createElement('div');
-  papel.className = 'papelito';
+  papel.className = 'no-se-guarda';
   papel.setAttribute('role', 'alert');
   const texto = document.createElement('p');
   texto.textContent = DICE;

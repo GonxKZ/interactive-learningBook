@@ -128,7 +128,7 @@ Un apartado cuenta como leído cuando se han tenido delante tres segundos todas 
 | `gesto.ts`, `mandos.ts`, `foco.ts` | El dedo y el ratón; el teclado y la rueda; el tabulador |
 | `adornos.ts` | Las notas de cada página |
 | `lectura.ts` | Qué página fue la última, qué apartados se han leído y la cinta que lleva a donde se dejó |
-| `progreso.ts`, `aviso.ts` | El almacén que usa cualquier componente, y el papelito que sale si el navegador no deja guardar |
+| `progreso.ts`, `aviso.ts` | El almacén que usa cualquier componente, y el aviso que sale si el navegador no deja guardar |
 
 Las cuentas que no necesitan navegador están en `#aplicacion/lectura/`: `paginas.ts`, `rueda.ts` para los empujones y `sitio.ts` para la dirección. La curva del papel y sus juntas están en `#dominio/papel/pasar.ts` y `juntas.ts`. Los cortes de renglón los evita `integraciones/renglones.ts` con las reglas de `#dominio/texto/uniones.ts`.
 

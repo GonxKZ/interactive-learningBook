@@ -2,7 +2,7 @@ Hay dieciséis millones de enteros al azar en un array. `std::sort` los ordena e
 
 <Codigo ejemplo="ordenar/radix" archivo="radix.hpp" region="radix" />
 
-Pasa cuatro veces por la lista, y cada vez reparte los números en montones según ocho de sus bits.
+Reparte los números en montones cuatro veces, cada una según ocho de sus bits.
 
 <Predice id="cuantas-comparaciones" pregunta="¿Cuántas veces compara dos números para saber cuál es menor?">
   <Opcion>Más de veinte por número, como `std::sort`</Opcion>
@@ -99,7 +99,7 @@ Aquí están las dos con los mismos doce números. Los corchetes son los que se 
 
 <Salida ejemplo="ordenar/particion" paso="ver" />
 
-La de Lomuto va juntando los menores al principio, y cada vez que encuentra uno lo cambia por el primero de los otros. El 31 y el 60 van dando saltos hacia la derecha, uno por cada menor que aparece detrás de ellos. La de Hoare pone un dedo en cada punta y los acerca. Cada dedo se para en un número que está en el lado que no es, y al cambiarlos se arreglan los dos de una vez.
+La de Lomuto va juntando los menores al principio, y cada vez que encuentra uno lo cambia por el primero de los otros. Así el 31 y el 60 se van a la derecha a saltos, tres el primero y dos el segundo. La de Hoare pone un dedo en cada punta y los acerca. Cada dedo se para en un número que está en el lado que no es, y al cambiarlos se arreglan los dos de una vez.
 
 <Ejecucion id="ordenar/paso-a-paso" />
 
@@ -160,7 +160,7 @@ La que sale en muchas preguntas seguidas tiene que ser el pivote. A esa le toca 
 
 <Salida ejemplo="ordenar/enemigo" paso="contar" />
 
-La columna «quicksort» usa la misma partición que `std::sort` y nada más. Con 64 000 números hace mil millones de comparaciones, y `std::sort`, tres. Su truco se llama <Define id="introsort">introsort</Define>:
+La columna «quicksort» usa la misma partición que `std::sort` y nada más. Con 64 000 números hace mil millones de comparaciones, y `std::sort`, tres millones. Su truco se llama <Define id="introsort">introsort</Define>:
 
 <Codigo ejemplo="ordenar/introsort" archivo="introsort.hpp" region="introsort" />
 
@@ -199,7 +199,7 @@ Y este, el de heapsort:
 
 <Salida ejemplo="ordenar/huellas" paso="monticulo" />
 
-`std::sort` cruza el array entero, luego un trozo, luego un trozo de ese trozo, y no sale de él hasta que lo acaba, así que por pequeña que sea la caché llega un momento en que el trozo cabe. La raya fina que baja al final es la inserción. Heapsort está en todas partes durante todo el rato. Con un millón de enteros y una caché de 32 KiB imitada por programa, se nota en las líneas que hay que traer:
+`std::sort` cruza el array entero, luego un trozo, luego un trozo de ese trozo, y no sale de él hasta que lo acaba, así que por pequeña que sea la caché llega un momento en que el trozo cabe. La raya fina que baja al final es la inserción. Heapsort está en todas partes durante todo el rato. Con un millón de enteros y una caché de 32 KiB imitada por programa, se nota en las líneas que hay que traer. La última columna es otra igual de grande en la que cada línea puede ponerse en cualquier sitio, y hará falta más adelante:
 
 <Salida ejemplo="ordenar/huellas" paso="lineas" />
 
@@ -322,9 +322,11 @@ La función del principio usa bytes. Hay 256 montones, y un entero de 32 bits ti
 
 <Salida ejemplo="ordenar/huellas" paso="radix" />
 
-En cada reparto, el array que se lee tiene dos rayas, la de contar y la de repartir. En el otro solo hay una nube, porque se escribe en 256 sitios a la vez. Aun así cada montón se llena seguido. Mientras quepa en la caché una línea de cada uno, y 256 líneas son 16 KiB, ninguna se tira a medio llenar. Con 11 bits bastarían tres repartos, pero serían 2048 montones y 128 KiB.
+En cada reparto, el array que se lee tiene dos rayas, la de contar y la de repartir. En el otro solo hay una nube, porque se escribe en 256 sitios a la vez. Aun así cada montón se llena seguido, y una línea de cada uno son 16 KiB, que caben. Con 11 bits bastarían tres repartos, pero serían 2048 montones y 128 KiB.
 
-En la tabla de las líneas, radix trae alguna más que `std::sort`, 0,95 por número en lugar de 0,64. La diferencia está en lo demás. Sin contar los contadores, toca la memoria doce veces por número, tres en cada reparto, y `std::sort`, sesenta. Y no hay ningún salto que dependa de los datos, así que no se falla ninguno. De ahí sale que ordene dieciséis millones en la cuarta parte de tiempo.
+Leer dos veces la lista y escribirla una son tres líneas por cada dieciséis números, y en los cuatro repartos, 0,75 por número. En la tabla de las líneas salen 0,95. No basta con que quepan, porque <T id="asociatividad-de-cache">cada línea tiene sus sitios contados</T>, ocho en esa caché. Si a los mismos ocho les tocan más de ocho montones, alguna se tira a medio llenar y hay que volver a traerla. En la de la última columna eso no puede pasar, y salen los 0,75.
+
+Con todo, radix trae más líneas que `std::sort`, que se queda en 0,64. La diferencia está en lo demás. Sin contar los contadores, toca la memoria doce veces por número, tres en cada reparto, y `std::sort`, sesenta. Y no hay ningún salto que dependa de los datos, así que no se falla ninguno. De ahí sale que ordene dieciséis millones en la cuarta parte de tiempo.
 
 <Instrumento id="ins-radix-por-pasadas" />
 
@@ -346,7 +348,7 @@ Con números de coma flotante falla justo esa. Dos corredores han abandonado, y 
 
 <Salida ejemplo="ordenar/comparador" paso="nan" />
 
-Cualquier comparación con un NaN da falso, como se vio en <C id="coma-flotante">Números con coma</C>. El NaN empata entonces con el 41 y también con el 61, y el 41 y el 61 no empatan. En la primera fila el 49 y el 55 han acabado al final, detrás del 61. Y ha habido suerte, porque <Epi c="norma">con un comparador que no cumple la condición el comportamiento no está definido</Epi> <F id="08-spec-2026-eel-alg-sorting" en="§26.8.1, párr. 3" />. `std::strong_order` sí sabe dónde poner los NaN, y a estos los deja al final.
+Cualquier `<` con un NaN da falso, como se vio en <C id="coma-flotante">Números con coma</C>. El NaN empata entonces con el 41 y también con el 61, y el 41 y el 61 no empatan. En la primera fila el 49 y el 55 han acabado al final, detrás del 61. Y ha habido suerte, porque <Epi c="norma">con un comparador que no cumple la condición el comportamiento no está definido</Epi> <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.5.8, párr. 1" />. `std::strong_order` sí sabe dónde poner los NaN, y a estos los deja al final.
 
 El otro error es mucho más corriente, y consiste en escribir `<=`:
 
@@ -420,7 +422,7 @@ Aquí están los cinco con dieciséis millones de enteros y siete maneras de lle
 
 En orden y al revés tarda lo que se tarda en leer la lista. `sort`, la estable, gana a todas con las dos mitades, que para ella son dos tramos.
 
-Radix hace siempre lo mismo y le da casi igual cómo vengan. Con enteros al azar es el más rápido de los cinco, y con una lista que ya estaba en orden ha perdido toda la ventaja.
+Radix hace siempre las mismas operaciones, vengan como vengan, y es el que menos cambia de una fila a otra. Con enteros al azar es el más rápido de los cinco, y con una lista que ya estaba en orden ha perdido toda la ventaja.
 
 Para enteros por millones, y si hay sitio para otro array, radix. Para lo demás, la de la biblioteca, vigilando que el comparador diga que no cuando dos empatan. La estable, si el orden de los que empatan significa algo o si la lista se ha hecho pegando trozos que ya estaban en orden. Si solo se quieren los primeros, `std::partial_sort` o `std::nth_element`.
 
@@ -453,7 +455,7 @@ Alguien propone partir la lista en tres en lugar de en dos y mezclar los tres a 
 
 <Pista>
 
-Para saber cuál es el menor de tres hacen falta dos comparaciones.
+Para saber cuál es el menor de tres hacen falta dos comparaciones. ¿Y para saber después cuál es el siguiente?
 
 </Pista>
 
@@ -461,9 +463,15 @@ Para saber cuál es el menor de tres hacen falta dos comparaciones.
 
 T(n) = 3 · T(n/3) + n, y r = 3/3¹ = 1. Crece igual que el de siempre.
 
-Los pisos son log₃ n, que es 0,63 · log₂ n. Cada piso copia los n números una vez, así que hay un 37 % menos de copias. Las comparaciones son dos por número y piso, 2 · 0,63 = 1,26 veces las del de dos trozos. Empeora en lo que se cuenta casi siempre y mejora en lo que se mueve.
+Los pisos son log₃ n, que es 0,63 · log₂ n. Cada piso copia los n números una vez, así que hay un 37 % menos de copias. Con las comparaciones depende de cómo se mezcle. Si cada vez se busca desde el principio el menor de los tres, son dos por número y piso, 2 · 0,63 = 1,26 veces las del de dos trozos. Pero de la vez anterior ya se sabe cuál de los otros dos va antes, y al que entra solo hay que buscarle sitio:
 
-Cuando lo caro es mover, conviene seguir por ahí. Con 32 trozos hay un solo piso donde había cinco, y es lo que hace la ordenación externa. Las comparaciones no se disparan, porque una cola de prioridad con 32 candidatos tiene cinco pisos y saca el menor sin compararlos a todos.
+<Codigo ejemplo="ordenar/tres" archivo="tres.cpp" region="recordar" />
+
+<Salida ejemplo="ordenar/tres" paso="contar" />
+
+De un 25 % más se pasa a un 5 %, a cambio de llevar la cuenta de los turnos.
+
+Cuando lo caro es mover, conviene seguir por ahí. Con 32 trozos hay un solo piso donde había cinco, y es lo que hace la ordenación externa. Las comparaciones no se disparan por lo mismo. Una cola de prioridad guarda parte del orden de los 32, y saca el menor sin compararlos a todos.
 
 </Solucion>
 </Ejercicio>
@@ -557,7 +565,7 @@ En cada caso, ¿qué es lo caro? Puede ser comparar, mover, fallar saltos o que 
 2. Una que busque tramos, como `sort` de Rust o la de Python. En C++, `std::stable_sort` hace menos comparaciones que `std::sort` con una lista casi en orden, y se ve en la fila «en orden, y mil sueltos».
 3. `std::partial_sort`, o un montículo de veinte si las canciones van llegando de una en una.
 4. Una estable. Con `std::sort` se perdería el orden de los apellidos dentro de cada ciudad, y solo a veces, que es peor.
-5. Cualquiera que tenga un peor caso de n · log n, y todas las de este capítulo que vienen en una biblioteca lo tienen. Un quicksort escrito en casa, con el pivote en un sitio fijo, se puede bloquear con una lista hecha para eso. Hay que fijarse además en lo que cuesta comparar, porque los nombres pueden ser muy largos y empezar todos igual.
+5. Cualquiera que tenga un peor caso de n · log n, como `std::sort` y las dos de Rust. Un quicksort escrito en casa, con el pivote en un sitio fijo, se puede bloquear con una lista hecha para eso. Hay que fijarse además en lo que cuesta comparar, porque los nombres pueden ser muy largos y empezar todos igual.
 
 </Solucion>
 </Ejercicio>

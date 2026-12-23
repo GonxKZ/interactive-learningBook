@@ -24,11 +24,11 @@ Se le puede pedir que pase con `System.gc()`:
 
 <Codigo ejemplo="limites-del-recolector/archivos" archivo="Recoge.java" region="recoge" />
 
-El programa se ejecuta cinco veces recogiendo cada cien archivos, y otras cinco recogiendo cada doscientos:
+El programa se ejecuta diez veces recogiendo cada cincuenta archivos, otras diez cada cien y otras diez cada doscientos:
 
 <Salida ejemplo="limites-del-recolector/archivos" paso="a-mano" />
 
-Con cien ha ido bien las cinco. Con doscientos, el mismo programa unas veces acaba y otras no. El recolector no cierra nada él mismo. Descubre qué objetos sobran, y otro hilo se encarga después de cerrar sus archivos. Mientras ese hilo empieza, `main` sigue abriendo, y como ya había gastado doscientos, le bastan unos cincuenta más para llegar al límite antes de que se cierre el primero. Un documento de Java que veremos más abajo avisa de las dos cosas, de que el recolector solo suele pasar cuando se pide memoria y no queda, y de que el programa puede gastar recursos más deprisa de lo que se recuperan <F id="09-2022-jep-421-deprecate-finalization" en="«Real-world consequences»" />.
+Con doscientos falla casi siempre. Con cincuenta ha fallado una vez, y que con cien no haya fallado ninguna es suerte: al repetirlo han fallado dos de diez. Recoger más a menudo ayuda, pero ninguno de los tres números es seguro. El recolector no cierra nada él mismo. Descubre qué objetos sobran, y otro hilo se encarga después de cerrar sus archivos. Mientras ese hilo empieza, `main` sigue abriendo. Si ya ha gastado doscientos, le bastan unos cincuenta más para llegar al límite antes de que se cierre el primero. Si ha gastado menos, el hilo tiene que retrasarse más, y en una máquina ocupada a veces se retrasa. Un documento de Java que veremos más abajo avisa de las dos cosas, de que el recolector solo suele pasar cuando se pide memoria y no queda, y de que el programa puede gastar recursos más deprisa de lo que se recuperan <F id="09-2022-jep-421-deprecate-finalization" en="«Real-world consequences»" />.
 
 En la mesa del laboratorio hay cinco archivos y sitio para tres. El momento en que pasa el recolector lo eliges tú.
 
@@ -196,7 +196,7 @@ El programa usa una de las primeras con `try`, y después crea una de cada y no 
 
 La de `c` lee `this.nombre`, y para eso ha <T id="captura">capturado</T> `this`. El `Cleaner` tiene que guardar la acción, la acción guarda el objeto y al objeto se llega siempre. Es una fuga lógica dentro del código que se escribió para evitarlas, y no da ningún error. La acción solo puede llevarse lo que haga falta para limpiar.
 
-Con eso ya no hay resurrección, porque la acción no recibe el objeto. Lo que no cambia es la hora. La acción sale cuando pasa el recolector, así que el mismo documento pide no usarla si el recurso hace falta pronto <F id="09-2022-jep-421-deprecate-finalization" en="«Alternative techniques»" />. Es lo que cerraba los archivos del principio, cuando los cerraba. En una biblioteca es una red por si alguien olvida el `try`.
+Con eso ya no hay resurrección, porque la acción no recibe el objeto. Lo que no cambia es la hora. La acción sale cuando pasa el recolector, así que el mismo documento pide no usarla si el recurso hace falta pronto <F id="09-2022-jep-421-deprecate-finalization" en="«Alternative techniques»" />. Es lo que cerraba los archivos del principio, cuando los cerraba. `FileInputStream` la lleva como red, por si alguien olvida el `close()`. Quienes retiraron los finalizadores no aconsejan copiarlo, y piden mirar antes si el olvido se arregla con `try` y el recurso entre paréntesis. A `Cleaner` le ven utilidad en las clases que no pueden tener `close()`, y ponen el ejemplo de un `BigInteger` con las cifras fuera del montón de Java. Nadie va a cerrar cada número que suma.
 
 ## En qué línea y en qué hilo
 
@@ -229,7 +229,7 @@ Una idea frecuente es que los finalizadores irían bien si se ejecutaran al mome
 
 <Predice
   id="a-mitad-de-leer"
-  pregunta="El mismo programa, compilado entero antes de empezar, con `-Xcomp`. ¿Qué escribe la primera línea?"
+  pregunta="Con `-Xcomp`, Java compila cada método antes de ejecutarlo por primera vez. ¿Qué escribe ahora la primera línea?"
   ejemplo="limites-del-recolector/ultimo"
   paso="compilado"
 >
@@ -278,7 +278,7 @@ A un objeto se puede llegar por varios caminos. Cada camino vale lo que su flech
 
 <Desarrolla tema="caches-con-referencias-debiles" />
 
-Las débiles van bien para apuntar cosas sobre objetos que son de otro. Un visor tiene abiertas unas fotos y queremos recordar dónde se hizo cada una mientras estén abiertas. `WeakHashMap` guarda sus claves con referencias débiles y quita la entrada cuando la clave se ha ido.
+Las débiles van bien para apuntar cosas sobre objetos que son de otro. Un visor tiene abiertas unas fotos y queremos recordar dónde se hizo cada una mientras estén abiertas. `WeakHashMap` guarda sus claves con referencias débiles y quita la entrada cuando la clave se ha ido. Las compara con `equals`, y por eso `Foto` es aquí una clase corriente. Con un `record`, dos fotos con el mismo nombre serían la misma clave.
 
 Aquí hay dos con mil fotos cada uno, que no guarda nadie más. El primero lleva de la foto al lugar. El segundo, de la foto a una ficha:
 
@@ -315,7 +315,7 @@ Las blandas parecen hechas para eso, y la documentación de Java las recomienda 
 | Para… | En Java |
 |---|---|
 | Cerrar algo al terminar con ello | `try` con el recurso entre paréntesis |
-| Cerrarlo si alguien se olvida | `Cleaner`, además de `close()` |
+| Soltar lo que guarda una clase sin `close()` | `Cleaner` |
 | Guardar resultados por si se repiten | Un mapa corriente con tope |
 | Guardarlos solo mientras sobre memoria | `SoftReference` |
 | Apuntar algo sobre un objeto de otro | `WeakHashMap` |

@@ -28,7 +28,7 @@ export default definirTermino({
     c: { noExiste: 'No hay quien descubra que un objeto sobra.' },
     cpp: { noExiste: 'Tiene destructores, que se ejecutan en un punto conocido.' },
     java: {
-      como: 'El método `finalize`, obsoleto desde Java 18. Hoy se usa `Cleaner`, que registra una acción aparte.',
+      como: 'El método `finalize`, obsoleto desde Java 18. Hoy se usa `try` con el recurso entre paréntesis y, si el objeto no se puede cerrar, `Cleaner`.',
       codigo: 'protected void finalize()',
     },
     python: {

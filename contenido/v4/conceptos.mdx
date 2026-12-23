@@ -47,7 +47,7 @@ El error está en la línea 17, dentro de `total`. Quien ha llamado mal tiene qu
 
 Ahora el error es la llamada, y debajo están los porqués, con el tipo, el concepto y la expresión que falta. El mensaje es más largo. <Epi c="observacion">En Clang pasa de 7 líneas a 13, y en GCC, de 7 a 20.</Epi> Se gana en que habla de tu línea, y eso se nota sobre todo cuando entre la llamada y el fallo hay una biblioteca entera, como pasará con `sort`.
 
-`total` ha pedido lo mismo las dos veces, porque su cuerpo no ha cambiado. Con el concepto, lo que pide está escrito en la firma, donde lo ven el compilador y quien va a llamar, y por eso el compilador puede contestar antes de ponerse a rellenar el cuerpo. A una condición puesta en una plantilla se le llama <Define id="restriccion">restricción</Define>. Si no se cumple, la función se retira de la lista de candidatas sin que eso sea un error, igual que con las trampas de <C id="traits-y-sfinae">Programas que preguntan por tipos</C>, y puede quedar otra que sirva.
+`total` ha pedido lo mismo las dos veces, porque su cuerpo no ha cambiado. Con el concepto, lo que pide está escrito en la firma, donde lo ven el compilador y quien va a llamar, y por eso el compilador puede contestar antes de ponerse a rellenar el cuerpo. A una condición puesta en una plantilla se le llama <Define id="restriccion">restricción</Define>. Si no se cumple, la función se retira de la lista de candidatas sin que eso sea un error, igual que con el <T id="sfinae">SFINAE</T> de <C id="traits-y-sfinae">Programas que preguntan por tipos</C>, y puede quedar otra que sirva.
 
 <Lamina id="lam-anatomia-de-un-concepto" recorrido="preguntar-por-compra" />
 

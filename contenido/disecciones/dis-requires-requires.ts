@@ -18,7 +18,7 @@ const diseccion: Diseccion = {
   tramos: {
     hueco: [{ linea: 1, columna: 11, lineaFinal: 1, columnaFinal: 21 }],
     clausula: [{ linea: 2, columna: 5, lineaFinal: 2, columnaFinal: 13 }],
-    expresion: [{ linea: 2, columna: 14, lineaFinal: 2, columnaFinal: 22 }],
+    expresion: [{ linea: 2, columna: 14, lineaFinal: 2, columnaFinal: 38 }],
     'expresion/objeto': [{ linea: 2, columna: 22, lineaFinal: 2, columnaFinal: 27 }],
     'expresion/suma': [{ linea: 2, columna: 30, lineaFinal: 2, columnaFinal: 36 }],
     funcion: [{ linea: 3, columna: 1, lineaFinal: 3, columnaFinal: 17 }],
@@ -49,7 +49,7 @@ const diseccion: Diseccion = {
       padre: null,
       nombre: 'El segundo `requires`',
       categoria: 'norma',
-      queEs: 'El que hace una pregunta.',
+      queEs: 'El que hace una pregunta, con todo lo que hay entre sus llaves.',
       porQue: 'Da el `true` o el `false` que estaba esperando el primero.',
       sinElla: '`requires (T a) { a + a; }` no se entendería.',
       termino: 'expresion-requires',

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { barrido, intervalosDe } from './barrido.ts';
 import { esVariable, leer, type Instruccion } from './ir.ts';
+import { lineasDe } from './vivos.ts';
 
 /** Los seis primeros están en el orden en que llegan los argumentos. */
 const REGISTROS = ['rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9', 'r10', 'r11'];
@@ -37,8 +38,8 @@ const bloques = funcion.bloques.map(({ nombre, instrucciones }) => ({
   nombre,
   instrucciones: anida(instrucciones),
 }));
-const intervalos = intervalosDe({ ...funcion, bloques }, true);
-const sitios = barrido(intervalos, Number(cuantos));
+const conJuntas = { ...funcion, bloques };
+const sitios = barrido(intervalosDe(conJuntas, true), Number(cuantos));
 
 /** Dónde está un operando: un número, un registro o la pila. */
 const enLaPila: string[] = [];
@@ -115,8 +116,11 @@ function traduce(i: Instruccion, debajo: string): void {
   pon('ret');
 }
 
+// Un parámetro que nadie va a leer no se copia: pisaría el de otro.
+const alEntrar = lineasDe(conJuntas)[0]?.antes ?? new Set();
 for (const [lugar, parametro] of funcion.parametros.entries())
-  mueve(`%${REGISTROS[lugar]}`, sitio(parametro));
+  if (alEntrar.has(parametro))
+    mueve(`%${REGISTROS[lugar]}`, sitio(parametro));
 for (const [lugar, { nombre, instrucciones }] of bloques.entries()) {
   if (lugar > 0) lineas.push(`.L${nombre}:`);
   const debajo = `.L${bloques[lugar + 1]?.nombre ?? ''}`;

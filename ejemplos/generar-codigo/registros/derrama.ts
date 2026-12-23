@@ -86,6 +86,8 @@ export type Asignada = {
 };
 /** Colorea, y si algo no cabe lo manda a la pila y vuelve a empezar. */
 export function asigna(funcion: Funcion, k: number): Asignada {
+  if ((lineasDe(funcion)[0]?.antes.size ?? 0) > k)
+    throw new Error('los parámetros ya llegan ocupando más registros');
   const grafo = interferencias(funcion);
   const apartados = simplifica(grafo, k, usosDe(funcion));
   const sitios = elige(grafo, k, apartados);

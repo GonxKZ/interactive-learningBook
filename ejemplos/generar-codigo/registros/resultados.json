@@ -1,6 +1,6 @@
 {
   "id": "generar-codigo/registros",
-  "huella": "767a46a5d71251fe9c849de0d61c1f08c1a924c813b41b7f7d718e2d82f3e920",
+  "huella": "6854e3447edcc79d3769d0dbe34489db5150f060afe91beccedd44045f23dbeb",
   "huellas": {
     "manifiesto": "4b6d7e8fadf131262e6efc42232bea5451f7c5ec1f0f5a98a4e77703ca4a3273",
     "archivos": [
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "derrama.ts",
-        "huella": "0a626d47fbdb4f51c1e0ba7b34bf607602ff1f136cc4f8c47b8c4adc1e8afe38"
+        "huella": "5f12846f208c1d2ff1df8c794bcd306a358139897e0abeaa436be71adc96b4d4"
       },
       {
         "nombre": "barrido.ts",
@@ -34,7 +34,7 @@
       },
       {
         "nombre": "genera.ts",
-        "huella": "b22bd32f6018c6124151200d2f2a2bb269375c60f141e58a5c5e5be8f2485a46"
+        "huella": "d691379606ed1426817e7c2c6bc47703e3072fb58f665487db52afd155eda47f"
       },
       {
         "nombre": "corro.ir",
@@ -86,7 +86,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:43:49.842Z",
+  "ejecutado": "2026-12-23T06:24:21.437Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

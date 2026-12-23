@@ -86,7 +86,7 @@ En la lámina está el árbol de `v[i + 2]` con tres maneras de cubrirlo y lo qu
 
 <Desarrolla tema="maximal-munch" />
 
-La manera más sencilla de elegir empieza por la raíz del árbol y pone la baldosa más grande que encaje. Por debajo asoman árboles más pequeños, y con cada uno se hace lo mismo. En inglés se llama *maximal munch*, el mayor bocado posible <F id="06-2014-cmu-15411-pfenning-02-instruction-selection" en="§4, p. L2.3" />.
+La manera más sencilla de elegir empieza por la raíz del árbol y pone la baldosa más grande que encaje. Por debajo asoman árboles más pequeños, y con cada uno se hace lo mismo. En inglés se llama *maximal munch*, el mayor bocado posible <F id="06-2014-cmu-15411-pfenning-02-instruction-selection" en="§4, p. L2.3" />. Con ese mismo nombre se cortan las palabras de un programa en <C id="gramaticas" />, y la idea es la misma, quedarse con lo más largo que valga.
 
 <Codigo ejemplo="generar-codigo/baldosas" archivo="cubre.ts" region="voraz" llamadas={['if (esVariable(arbol)) return null', 'for (const baldosa of baldosas)', 'voraz(baldosas, resto)']}>
   1. Las variables ya están en un registro y no hay que taparlas.
@@ -436,9 +436,9 @@ Christian Wimmer y Michael Franz dieron otro paso en 2010. Repartieron los regis
 
 Las dos vidas de `a` tienen nombres distintos y el corro se ha abierto. Queda una fila, y siempre hay alguno fácil que apartar.
 
-No es casualidad. En la forma SSA, el grafo de interferencia es *cordal*, que quiere decir que cualquier corro de cuatro puntos o más tiene una raya que lo cruza por dentro <F id="06-2010-wimmer-franz-linear-scan-register-allocation-ssa" en="p. 1" />. En `corro` no la había. La razón está en la <T id="dominancia">dominancia</T>. Cada valor nace en un solo sitio y solo puede estar vivo en lo que ese sitio domina, así que su vida es un trozo de una pieza del árbol de dominadores. Con trozos de un árbol no se puede formar un corro de cuatro sin que dos de los que no van seguidos coincidan también.
+No es casualidad. En la forma SSA, si se une con una raya cada pareja de valores que coinciden vivos, sale un grafo *cordal*, que quiere decir que cualquier corro de cuatro puntos o más tiene una raya que lo cruza por dentro <F id="06-2010-wimmer-franz-linear-scan-register-allocation-ssa" en="p. 1" />. En `corro` no la había. Para que se cumpla hay que rayar también las copias, que nosotros dejábamos sin raya para poder fundirlas. La razón está en la <T id="dominancia">dominancia</T>. Cada valor nace en un solo sitio y solo puede estar vivo en lo que ese sitio domina, así que su vida es un trozo de una pieza del árbol de dominadores. Con trozos de un árbol no se puede formar un corro de cuatro sin que dos de los que no van seguidos coincidan también.
 
-Un grafo cordal se pinta deprisa y con los colores justos. Hacen falta tantos registros como valores haya vivos a la vez en la línea que más tenga, y ni uno más. Eso permite separar los dos problemas, porque se puede derramar primero, hasta que en ninguna línea haya demasiados, y repartir después sabiendo que caben <F id="06-2010-wimmer-franz-linear-scan-register-allocation-ssa" en="p. 1" />.
+Un grafo cordal se pinta deprisa y con los colores justos. Basta con tantos registros como valores haya vivos a la vez en la línea que más tenga. Eso permite separar los dos problemas, porque se puede derramar primero, hasta que en ninguna línea haya demasiados, y repartir después sabiendo que caben <F id="06-2010-wimmer-franz-linear-scan-register-allocation-ssa" en="p. 1" />. La cuenta deja de ser segura cuando algún valor tiene que ir en un registro fijo, y eso es lo que hacen las llamadas a funciones, que vienen ahora.
 
 Lo difícil está ahora en otros sitios. Elegir los mejores derrames y borrar el mayor número posible de copias siguen siendo problemas <T id="np-completo" adelanto="de los que nadie sabe resolver deprisa en todos los casos">NP-completos</T> <F id="06-2014-cmu-15411-pfenning-03-register-allocation" en="p. L3.11" />, y al quitar las <T id="funcion-phi">φ</T> vuelve a haber copias.
 
@@ -673,9 +673,11 @@ Piensa en una función que se llama una sola vez. ¿Cuánto puede ahorrar un có
 
 En la primera traducción manda el tiempo de compilar. La selección que pone la baldosa más grande recorre el árbol una vez y basta. Ordenar se puede dejar, sobre todo si los procesadores de tus usuarios ejecutan fuera de orden. Para los registros, el barrido lineal, y con huecos si tu lenguaje tiene muchos `si`. Construirlos cuesta poco más y evita derrames absurdos.
 
+Para la función que se llama una sola vez, quizá lo más barato sería no traducirla e irla interpretando. El enunciado lo descarta, porque aquí nada se ejecuta sin traducir. En <C id="compilacion-jit" /> verás máquinas virtuales que sí empiezan de esa manera.
+
 En la segunda se puede buscar la cobertura más barata con los costes del procesador en el que se está ejecutando, que el compilador conoce porque está en él. Es una ventaja sobre quien compila para repartir el programa. El coloreado que funde copias tiene más sentido aquí, y si tu representación está en forma SSA puedes derramar primero y repartir después.
 
-Mide el tiempo desde que se abre la página hasta que responde, que suma lo que tardas en compilar y lo que tarda lo compilado. Si solo miras la velocidad del código, elegirás siempre lo más lento de compilar. Cuenta también cuántas funciones llegan a la segunda traducción, porque si son muchas el otro núcleo no dará abasto.
+Hacen falta dos medidas, una para cada traducción. La primera se juzga con el tiempo desde que se abre la página hasta que responde, que suma lo que tardas en compilar y lo que tarda lo compilado. Para entonces casi ninguna función se habrá traducido dos veces, así que ese número no dice nada de la segunda. Para ella, repite una misma tarea con la página abierta y apunta cuánto tarda cada vez. Verás en qué repetición deja de mejorar y en qué tiempo se queda. Cuenta también cuántas funciones llegan a la segunda traducción, porque si son muchas el otro núcleo no dará abasto.
 
 Hay más de una respuesta buena. Si muchos de tus usuarios tienen procesadores que ejecutan en orden, planificar ya en la primera traducción puede compensar.
 

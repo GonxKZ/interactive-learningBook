@@ -1,0 +1,45 @@
+{
+  "id": "rx-or-set-en-memoria",
+  "titulo": "Pan y leche en 48 bytes, y lo que ya se quitó",
+  "archivo": "conjunto.c",
+  "capas": [
+    {
+      "id": "sitios",
+      "genera": "disposicion",
+      "opciones": "-std=gnu23"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=gnu23 -O2 -march=x86-64-v2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": "uint32_t[4] visto",
+      "texto": "Dieciséis bytes para cuatro copias, haya las cosas que haya. Con trescientas copias serían 1200."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "struct etiqueta etiqueta",
+      "texto": "La mitad de cada alta es la cosa, y la otra mitad es saber cuál de las veces que se puso es esta."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "cmpl\t%esi, (%rdi,%rax,4)",
+      "texto": "Toda la memoria de lo que se ha quitado es esta comparación. Va a la casilla de quien puso la etiqueta y mira si ya habíamos pasado por ese número."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "pmaxud",
+      "texto": "El mayor de cada una de las cuatro casillas, en una instrucción. Repetirla o cambiar el orden da lo mismo, y es lo que se le pedía a la mezcla."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": ".long\t3",
+      "texto": "La copia 1 puso tres cosas y no queda ninguna en la lista. Si a otra le queda una de las tres, al mezclar se le quita."
+    }
+  ]
+}

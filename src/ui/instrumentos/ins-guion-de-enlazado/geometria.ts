@@ -1,8 +1,9 @@
 /**
  * En qué renglón va cada cosa de cada memoria. Todo se mide en renglones, y la hoja de estilos dice cuánto mide uno.
  *
- * Hay dos maneras de colocarlo. A lo alto, cada sección tiene su cabecera en un renglón y lo de dentro debajo. En corto,
- * que es la de un teléfono, lo de dentro va al lado de la cabecera. Las dos salen de aquí y la hoja de estilos elige.
+ * Hay tres maneras de colocarlo. A lo alto, cada sección tiene su cabecera en un renglón y lo de dentro debajo. En corto,
+ * que es la de un teléfono, lo de dentro va al lado de la cabecera. En estrecho, que es la de dos historias en una página,
+ * va también al lado, y lo que no cabe a lo ancho ocupa más renglones. Las tres salen de aquí y la hoja de estilos elige.
  *
  * El sitio de cada sección se calcula con el programa ya enlazado, aunque el enlazador vaya por la mitad: así una
  * sección aparece donde se va a quedar y las demás no se mueven para dejarle hueco.
@@ -33,6 +34,8 @@ interface Medidas {
 }
 const A_LO_ALTO: Medidas = { cabecera: 1, marca: 0.65, libre: 0.8 };
 const EN_CORTO: Medidas = { cabecera: 0.75, marca: 0.65, libre: 0.6 };
+/** Lo que ocupa de más «huella no se puede saber» en estrecho, que son tres líneas. */
+const HUELLA_EN_ESTRECHO = 0.55;
 /** Los archivos que caben uno al lado de otro en un renglón. */
 const EN_UN_RENGLON = 3;
 /** Un hueco menor que este es el que deja la alineación, y las direcciones ya lo cuentan. */
@@ -48,13 +51,14 @@ type Contenido =
   /** Los nombres del guion que usa el arranque y valen esa dirección. */
   | { readonly clase: 'marca'; readonly nombres: readonly string[] }
   | { readonly clase: 'libre' | 'sobra'; readonly cuantos: number };
-export type Franja = Contenido & Sitio & { readonly corto: Sitio };
+export type Franja = Contenido & Sitio & { readonly corto: Sitio; readonly estrecho: Sitio };
 
 export interface Plano {
   readonly franjas: readonly Franja[];
   readonly alto: number;
   readonly cabecera: number;
   readonly corto: Pick<Plano, 'alto' | 'cabecera'>;
+  readonly estrecho: Pick<Plano, 'alto' | 'cabecera'>;
 }
 
 /** El mismo estado con todo ya en su sitio, sin encender el chip y encendido. */
@@ -153,10 +157,18 @@ export function plano(estado: Estado, memoria: Memoria): Plano {
   const franjas: Franja[] = [];
   let y = A_LO_ALTO.cabecera;
   let yEnCorto = EN_CORTO.cabecera;
-  const poner = (contenido: Contenido, alto: number, enCorto: number): void => {
-    franjas.push({ ...contenido, y, alto, corto: { y: yEnCorto, alto: enCorto } });
+  let yEnEstrecho = EN_CORTO.cabecera;
+  const poner = (contenido: Contenido, alto: number, enCorto: number, enEstrecho = enCorto): void => {
+    franjas.push({
+      ...contenido,
+      y,
+      alto,
+      corto: { y: yEnCorto, alto: enCorto },
+      estrecho: { y: yEnEstrecho, alto: enEstrecho },
+    });
     y += alto;
     yEnCorto += enCorto;
+    yEnEstrecho += enEstrecho;
   };
   /** Lo que se queda esperando a la siguiente: si vale lo mismo, comparten marca. */
   let pendientes: readonly Marca[] = [];
@@ -165,7 +177,8 @@ export function plano(estado: Estado, memoria: Memoria): Plano {
   };
   const soltarMarcas = (): void => {
     for (const nombres of juntas(pendientes)) {
-      poner({ clase: 'marca', nombres }, A_LO_ALTO.marca * nombres.length, EN_CORTO.marca);
+      const unoDebajoDeOtro = A_LO_ALTO.marca * nombres.length;
+      poner({ clase: 'marca', nombres }, unoDebajoDeOtro, EN_CORTO.marca, unoDebajoDeOtro);
     }
     pendientes = [];
   };
@@ -183,11 +196,10 @@ export function plano(estado: Estado, memoria: Memoria): Plano {
     if (hueco >= HUECO) ponerHueco('libre', hueco);
     marcar(una, true);
     soltarMarcas();
-    const dentro = Math.max(
-      1,
-      ...[enlazado, encendido].map((suyo) => renglonesDe(examinar(suyo, una.id)?.partes ?? [])),
-    );
-    poner({ clase: 'seccion', una }, 1 + dentro, dentro);
+    const partes = [enlazado, encendido].map((suyo) => examinar(suyo, una.id)?.partes ?? []);
+    const dentro = Math.max(1, ...partes.map(renglonesDe));
+    const conHuella = partes.some((suyas) => suyas.includes('huella'));
+    poner({ clase: 'seccion', una }, 1 + dentro, dentro, conHuella ? dentro + HUELLA_EN_ESTRECHO : dentro);
     marcar(una);
     cursor = cursor === null ? null : Math.max(cursor, sitio + una.seccion.tamano);
   }
@@ -203,5 +215,6 @@ export function plano(estado: Estado, memoria: Memoria): Plano {
     alto: y,
     cabecera: A_LO_ALTO.cabecera,
     corto: { alto: yEnCorto, cabecera: EN_CORTO.cabecera },
+    estrecho: { alto: yEnEstrecho, cabecera: EN_CORTO.cabecera },
   };
 }

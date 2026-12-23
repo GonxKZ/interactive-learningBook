@@ -1,0 +1,38 @@
+{
+  "id": "compilacion-jit/tuberias",
+  "huella": "5171d2794b2f7735e6287794bb2ee16b0038e16edc22ca52e34208ee82f724b7",
+  "huellas": {
+    "manifiesto": "939f3fb6757625caa2c8cb51e58a4354f1b05a49a3935626f709e4e9719e32c1",
+    "archivos": [
+      {
+        "nombre": "Tuberias.java",
+        "huella": "2aeb7c7c2a4dbdc385c4b391a1aea9c4aaee89947f063918e5ae595cd8474a8a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:27:08.929Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sola",
+      "orden": "javac Tuberias.java && java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Tuberias | grep -E '@ 12 .*applyAsDouble|@ 17 .*accept|::energia|lambda.energia' | grep -E 'hot|virtual call' | sed -E 's/^ +//; s/java.util.(stream|function).//; s/.0x[0-9a-f]+//' | sort -u",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "@ 1   Tuberias$Particula::energia (14 bytes)   inline (hot)\n@ 12   Tuberias$$Lambda::applyAsDouble (8 bytes)   inline (hot)\n@ 17   ReduceOps$13ReducingSink::accept (15 bytes)   inline (hot)\n@ 4   Tuberias::lambda$energia$0 (5 bytes)   inline (hot)\n",
+      "errores": ""
+    },
+    {
+      "id": "con-otras",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Tuberias antes | grep -E '@ 12 .*applyAsDouble|@ 17 .*accept|::energia|lambda.energia' | grep -E 'hot|virtual call' | sed -E 's/^ +//; s/java.util.(stream|function).//; s/.0x[0-9a-f]+//' | sort -u | grep -E '@ 12|@ 17'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "@ 12   ToDoubleFunction::applyAsDouble (0 bytes)   virtual call\n@ 17   Sink::accept (10 bytes)   virtual call\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "lo-que-hace-el-compilador/muertas",
+  "titulo": "No mover las partículas muertas",
+  "archivos": [
+    "muertas.cpp",
+    "medir.hpp",
+    "instrucciones.sh"
+  ],
+  "pasos": [
+    {
+      "id": "instrucciones",
+      "titulo": "El trabajo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 muertas.cpp -o muertas && sh instrucciones.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mueve_las_vivas"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "ciclos",
+      "titulo": "El tiempo",
+      "orden": "./muertas 131072",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^mueve_todas +[34]\\.\\d.*\\nmueve_las_vivas +1\\d\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "pocas",
+      "titulo": "Con cuatro mil partículas",
+      "orden": "./muertas 4096",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^mueve_todas +[34]\\.\\d.*\\nmueve_las_vivas +[234]\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "juntas",
+      "titulo": "Con las vivas delante",
+      "orden": "./muertas 131072 juntas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "vivas +[12]\\.\\d ciclos"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Se tarda menos si se ejecutan menos instrucciones?",
+    "magnitud": "Ciclos por partícula",
+    "unidad": "ciclos",
+    "variable": "Si se pregunta por la vida de cada partícula antes de moverla",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite cien veces y se apunta la más corta.",
+      "Las muertas están repartidas al azar. Si estuvieran juntas, el procesador acertaría casi todos los saltos.",
+      "Con 131 072 partículas son 4 MiB, que no caben en la caché de segundo nivel. Las dos funciones los recorren igual."
+    ]
+  }
+}

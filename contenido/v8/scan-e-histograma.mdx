@@ -95,7 +95,7 @@ En el kernel, cada hilo se ocupa de dos números, y con 1024 bastan 512 hilos:
 
 Son 1023 sumas para subir y 1023 para bajar, 2046 en total. El doble que el bucle, y ese doble no crece con los datos. A cambio hay veinte pasos en vez de diez.
 
-La función `sitio` está por los <T id="banco-de-memoria-compartida">bancos</T>. Las distancias son potencias de dos, y varios carriles acaban pidiendo palabras del mismo banco. Con un hueco cada 32 números, los que iban al mismo banco van a bancos distintos <F id="15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda" en="§39.2.3" />:
+La función `sitio` está por los <T id="banco-de-memoria-compartida">bancos</T>. Las distancias son potencias de dos, y varios carriles acaban pidiendo palabras del mismo banco. Con un hueco cada 32 números, los que iban al mismo banco van a bancos distintos <F id="15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda" en="§39.2.3" />. `CADA` dice cada cuántos números va el hueco:
 
 <Codigo ejemplo="prefijos/versiones" archivo="blelloch.cu" region="sitio" />
 
@@ -137,6 +137,8 @@ Un bloque resuelve su trozo y cree que empieza en cero. Le falta lo que suman to
 
 Los trozos son de 4096 números, 16 por hilo. `leer` los trae de cuatro en cuatro, con cargas de 16 bytes, y `recorrer` es el bucle de siempre, que cada hilo hace con los suyos empezando en la suma que le dan. Con 2²⁶ números hay 16 384 trozos, y sus totales caben en un bloque de 1024 hilos que se ocupan de 16 cada uno.
 
+Este código solo vale si la longitud es múltiplo de 4096. Con 5000 números lanzaría un bloque y los 904 últimos se quedarían sin prefijo. Para admitir cualquier longitud hay que lanzar un trozo más, y que en ese último cada hilo mire hasta dónde puede leer y escribir y ponga ceros en lo que falta.
+
 El primer kernel lee el vector entero para sacar los totales, y el tercero lo vuelve a leer y escribe la salida. El segundo mueve tan poco que no se nota. Son tres recorridos de la memoria, donde copiar el vector son dos.
 
 <Ecuacion id="ec-tiempo-de-mover-un-vector" />
@@ -170,14 +172,20 @@ La primera línea, la del `turno`, la explicamos en el apartado siguiente.
 
 <Salida ejemplo="prefijos/versiones" paso="medir" />
 
-Las cuatro filas de las teselas calculan prefijos sueltos, que vuelven a empezar en cero cada 1024 números. Las otras cuatro son del vector entero.
+Las cinco filas de las teselas calculan prefijos sueltos, que vuelven a empezar en cero cada 1024 números. Las otras cuatro son del vector entero.
 
   </Respuesta>
 </Predice>
 
 Mira primero la columna de los 256 MiB. <Epi c="observacion">El de un solo paso tarda como copiar, y el de tres lanzamientos, una vez y media.</Epi> Es la proporción entre dos y tres recorridos de la memoria. Las cuentas que hace cada uno por el camino no se ven. Merrill y Garland decían lo mismo de sus GPU de 2016, que con vectores grandes igualaban a la copia y no se podía mejorar mucho más <F id="17-2016-merrill-garland-decoupled-lookback-scan" en="p. 8" />. CUB usa este método, y Thrust llama a CUB.
 
-En la otra columna los datos caben en la L2, y ahí sí se ven las cuentas. <Epi c="observacion">El árbol de Blelloch, con cuatro veces menos sumas, tarda casi lo mismo que Hillis y Steele hasta que se le ponen los huecos. Con ellos baja a poco más de la mitad.</Epi> En el capítulo anterior los conflictos de bancos no se notaban, porque los tapaba la espera de la memoria, y aquí, sin esa espera, salen a la luz. Hacer menos sumas no bastaba.
+En la otra columna los datos caben en la L2, y ahí sí se ven las cuentas. <Epi c="observacion">El árbol de Blelloch, con cuatro veces menos sumas, tarda casi lo mismo que Hillis y Steele hasta que se le ponen los huecos. Con ellos baja a poco más de la mitad.</Epi>
+
+Parece mérito de los bancos, y solo lo es en parte. La fila de en medio deja un hueco cada 1024 números, así que en una tesela de 1024 no hay ninguno. Los accesos son los mismos que sin huecos, uno por uno, y ya tarda menos. Lo que ha cambiado es el código:
+
+<Salida ejemplo="prefijos/versiones" paso="saltos" />
+
+Cuando el sitio es `i`, el compilador ve tan poco trabajo dentro del `if` que no pone un salto, sino predicados. En los últimos pasos de la subida trabaja un puñado de hilos, y los demás warps del bloque lanzan igualmente todas esas instrucciones con los carriles apagados. En cuanto hay que hacer una cuenta, pone un salto en cada paso, y el warp que no tiene nada que hacer se va directo a la barrera. Lo de los bancos es la diferencia entre las dos últimas filas del árbol. En el capítulo anterior no se notaba porque lo tapaba la espera de la memoria.
 
 También se ve que a nuestra versión de un paso le queda sitio para mejorar. CUB tarda la mitad que ella. Una de las cosas que hace mejor es mirar atrás con los 32 hilos de un warp a la vez, cada uno con su ficha.
 
@@ -253,7 +261,7 @@ La salida es no repartir por listas. Se calculan los prefijos del vector complet
 
 <Codigo ejemplo="prefijos/segmentada" archivo="segmentada.cu" region="operacion" />
 
-Para juntar dos partes se mira si en la de la derecha empieza alguna lista. Si empieza, lo de la izquierda es de otra lista y se olvida. Si no, se suman. La operación es asociativa, y con eso basta para usar cualquiera de los métodos anteriores sin tocar nada:
+Para juntar dos partes se mira si en la de la derecha empieza alguna lista. Si empieza, lo de la izquierda es de otra lista y se olvida. Si no, se suman. La operación es asociativa, y con eso valen los métodos anteriores si se vigilan dos cosas. No se puede restar para quitar el número propio, como hace `prefijos_del_bloque`, y lo de la izquierda tiene que quedarse a la izquierda. En `mirar_atras`, que recorre las fichas hacia atrás, habría que poner delante lo que se acaba de leer. A CUB le basta con que le des la operación:
 
 <Codigo ejemplo="prefijos/segmentada" archivo="segmentada.cu" region="llamada" />
 
@@ -357,7 +365,7 @@ Estos son los tiempos con 2²⁴ claves al azar, que son 64 MiB:
 
 <Salida ejemplo="prefijos/radix" paso="medir" />
 
-El de la CPU hay que tomarlo con cuidado. Es un solo hilo, y mientras se medía la máquina estaba haciendo muchas otras cosas. En una máquina libre habría tardado bastante menos, y la conclusión no cambia. <Epi c="observacion">Entre la GPU y `std::sort` hay cientos de veces de diferencia.</Epi>
+El de la CPU hay que tomarlo con cuidado. Es un solo hilo, y mientras se medía la máquina estaba haciendo muchas otras cosas. Por eso se cuenta el tiempo que ha estado usando un núcleo, sin las esperas. El procesador iba además en modo de ahorro, a 1,4 GHz, así que con la máquina libre tardaría bastante menos. La conclusión no cambia. <Epi c="observacion">Entre la GPU y `std::sort` hay cientos de veces de diferencia.</Epi>
 
 Al sumar un vector no compensaba llevarlo a la GPU. Con 64 MiB, el bus a 13 GB/s tarda unos 5 milisegundos en llevar las claves y otros 5 en traerlas. Es bastante más de lo que tarda CUB en ordenarlas. Aun así, el viaje entero queda muy por debajo de lo que tarda la CPU, y seguiría quedando por debajo si los dieciséis hilos se repartieran el trabajo sin perder nada.
 
@@ -373,7 +381,7 @@ En un programa de verdad, todo esto son llamadas. En CUB están `cub::DeviceScan
 
 No la piden ellas porque pedir memoria en la GPU es lento, y estas funciones suelen acabar en medio de un bucle. Si la reservas una vez, con el tamaño mayor, la aprovechan todas. `DoubleBuffer` es la manera de prestarle los dos vectores. Al terminar, te dice en cuál de los dos ha dejado el resultado.
 
-Con Thrust son `thrust::exclusive_scan`, `thrust::copy_if` y `thrust::sort`. Pide su memoria en cada llamada y, en las que devuelven algo a la CPU, espera. Si vas a ordenar una vez, es lo que conviene.
+Con Thrust son `thrust::exclusive_scan`, `thrust::copy_if` y `thrust::sort`. <Epi c="implementacion">Pide su memoria en cada llamada y no vuelve hasta que la GPU ha terminado. Para que no espere hay que darle `thrust::cuda::par_nosync` en lugar de `thrust::device`.</Epi> Si vas a ordenar una vez, es lo que conviene.
 
 Una advertencia si los números son `float`. En el capítulo anterior, la reducción de CUB prometía repetir el resultado en la misma GPU. <Epi c="implementacion">Para los prefijos, su documentación avisa de lo contrario, de que pueden cambiar de una ejecución a otra.</Epi> Ahora sabes por qué. Hasta dónde mira atrás un bloque depende de quién haya llegado antes, y según dónde se pare quedan unos paréntesis u otros.
 

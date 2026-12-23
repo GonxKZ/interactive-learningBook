@@ -88,7 +88,10 @@ describe('los arcos', () => {
 
   it('nunca se salen del lienzo por los lados', () => {
     const estados = fc
-      .array(fc.oneof(fc.integer({ min: 1, max: 64 }), fc.constantFrom(...'abcdefgh')), { maxLength: 10 })
+      .array(
+        fc.oneof(fc.integer({ min: 1, max: 64 }), fc.constantFrom('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h')),
+        { maxLength: 10 },
+      )
       .map((encargos) =>
         tras(false, ...encargos.map((uno) => (typeof uno === 'number' ? pide(uno) : libera(uno)))),
       );
@@ -163,7 +166,9 @@ describe('la cuenta de la pareja', () => {
         const cuenta = cuentaDe(hueco(inicio, orden));
         if (cuenta === null) throw new Error('tiene pareja');
         const [una, otra] = [enBinario(cuenta.empieza), enBinario(cuenta.suya)];
-        const distintos = [...una].flatMap((bit, cual) => (bit === otra[cual] ? [] : [cual]));
+        const distintos = Array.from({ length: una.length }, (_, cual) => cual).filter(
+          (cual) => una[cual] !== otra[cual],
+        );
         expect(distintos).toEqual([cuenta.cambia]);
         expect(enBinario(cuenta.mide)[cuenta.cambia]).toBe('1');
       }),

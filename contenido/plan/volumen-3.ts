@@ -3236,7 +3236,7 @@ const investigarUnaDuda = planificar({
     {
       id: 'pahole-y-la-disposicion',
       compromiso:
-        'Cómo enseña `pahole` los huecos y el relleno de una `struct` a partir de DWARF, y por qué `-Wpadded` avisa con gcc en cualquier modo y con clang solo al generar código.',
+        'Cómo enseña `pahole` los huecos y el relleno de una `struct` a partir de DWARF, y por qué `-Wpadded` avisa con gcc siempre y con clang solo cuando el programa necesita saber cómo está hecha la `struct`.',
     },
     {
       id: 'depuradores',
@@ -3283,13 +3283,17 @@ const investigarUnaDuda = planificar({
     '06-2012-regehr-et-al-test-case-reduction-c-compiler-bugs-creduce',
     '06-2026-gcc-instrumentation-options',
     '04-especificacion-2024-wg14-c23-n3220',
-  ],
-  lecturas: [
+    'system-v-2025-amd64-psabi',
+    'intel-2026-sdm-vol3a',
     '06-2026-clang-thread-sanitizer',
+    '04-especificacion-2025-clang-asan',
+    '04-especificacion-2025-clang-msan',
+    '04-especificacion-2025-clang-ubsan',
     '06-2026-clang-introduction-to-ast',
     '06-2026-gnu-binutils-manual',
   ],
-  hilos: ['particulas'],
+  lecturas: [],
+  hilos: ['particulas', 'mini-lenguaje'],
 });
 
 const pruebasQueBuscan = planificar({

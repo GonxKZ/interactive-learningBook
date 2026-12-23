@@ -1,0 +1,67 @@
+{
+  "id": "investigar-una-duda/reduce",
+  "titulo": "De treinta líneas a las que hacen falta",
+  "archivos": [
+    "grande.c",
+    "reductor.py",
+    "minimo.c"
+  ],
+  "pasos": [
+    {
+      "id": "distinto",
+      "titulo": "Con -O0 y con -O2",
+      "orden": "for o in 0 2; do echo \"-O$o\"; clang -std=c23 -Wall -Wextra -O$o grande.c -o grande && ./grande; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cabe otra visita: 1"
+        }
+      }
+    },
+    {
+      "id": "reduce",
+      "titulo": "Que las salidas sean distintas",
+      "orden": "python3 reductor.py grande.c distinto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan"
+        }
+      }
+    },
+    {
+      "id": "reduce-sano",
+      "titulo": "Que sean distintas y sin avisos graves",
+      "orden": "python3 reductor.py grande.c sano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "return 0;"
+        }
+      }
+    },
+    {
+      "id": "reduce-desborda",
+      "titulo": "Que sean distintas y UBSan vea el desbordamiento",
+      "orden": "python3 reductor.py grande.c desborda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan"
+        }
+      }
+    },
+    {
+      "id": "minimo",
+      "titulo": "El caso acabado a mano",
+      "orden": "for o in 0 2; do clang -std=c23 -Wall -Wextra -O$o minimo.c -o minimo && echo \"-O$o  $(./minimo)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-O2  1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

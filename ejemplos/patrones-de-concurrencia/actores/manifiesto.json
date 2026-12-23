@@ -1,0 +1,10 @@
+{
+  "id": "patrones-de-concurrencia/actores",
+  "titulo": "Cien mil partidas en cuatro hilos",
+  "archivos": ["actores.hpp", "usa.cpp"],
+  "pasos": [
+    {"id": "usa", "titulo": "Memoria y mensajes", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 usa.cpp -o usa && ./usa", "espera": {"clase": "exito", "salida": {"contiene": "después del mate"}}, "limites": {"segundos": 300}},
+    {"id": "carreras", "titulo": "Lo mismo, con ThreadSanitizer", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 -g -fsanitize=thread usa.cpp -o carreras && ./carreras > /dev/null && echo sin carreras", "espera": {"clase": "exito", "salida": {"contiene": "sin carreras"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

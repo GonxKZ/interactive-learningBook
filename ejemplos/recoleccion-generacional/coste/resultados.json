@@ -1,0 +1,41 @@
+{
+  "id": "recoleccion-generacional/coste",
+  "huella": "edbf931e38ad3abf0217805c28107512b37bbb0f4c3ad2cf09f0aed28dd0f73c",
+  "huellas": {
+    "manifiesto": "dce30190fe37be895164ae1ec753f63fd5cf15a919afb4be612282a0379ca650",
+    "archivos": [
+      {
+        "nombre": "Escribe.java",
+        "huella": "dc4c653a52b5a198e0a60bffdc7f35d18962d4b8272e26750d1e20ba0d8999b5"
+      },
+      {
+        "nombre": "compara.py",
+        "huella": "544bdb19f57987b9798b0b1df5eb7e5f576c67cfc18529bd52f38dab8d383563"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:19:01.480Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.65
+  },
+  "pasos": [
+    {
+      "id": "compara",
+      "orden": "javac Escribe.java && python3 compara.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Epsilon    1.0\nSerial     1.5\nParallel   1.6\nShenandoah 1.5\nZGC        2.0\nG1         5.7\n",
+      "errores": ""
+    }
+  ]
+}

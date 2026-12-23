@@ -1,0 +1,33 @@
+{
+  "id": "grafos/componentes",
+  "huella": "6971c88e888d5941a934d8c3c94b32a41bab301ce7ad57da350db97fed2fc8b0",
+  "huellas": {
+    "manifiesto": "8033a9ff3e9d61fb5157b262d72f47a87535214aa9261da31af9741992de9035",
+    "archivos": [
+      {
+        "nombre": "wiki.hpp",
+        "huella": "91b28cafe57abdcae5ee7c2c81bdfec6a2ca6f7856617438f733b71171a2d702"
+      },
+      {
+        "nombre": "componentes.cpp",
+        "huella": "f18bbeb205b32324710e4dc1fc6abdd3c4e4d89b4819c2a2ebb198e8c58e88c7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:20:44.407Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 componentes.cpp -o componentes && ./componentes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "grupo 1: taza  (de aquí no se sale)\ngrupo 2: agua  lleva a los grupos 1\ngrupo 3: hoja té  lleva a los grupos 1 2\ngrupo 4: molino grano café  lleva a los grupos 2\ngrupo 5: inicio  lleva a los grupos 3 4\n",
+      "errores": ""
+    }
+  ]
+}

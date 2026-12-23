@@ -1,0 +1,40 @@
+{
+  "id": "almacenes-de-hiperescala/series",
+  "titulo": "Medidas que ocupan poco",
+  "archivos": [
+    "gorilla.py"
+  ],
+  "pasos": [
+    {
+      "id": "figura",
+      "titulo": "El ejemplo del artículo",
+      "orden": "python3 gorilla.py figura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "167 bits"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "medidas",
+      "titulo": "Cinco series",
+      "orden": "python3 gorilla.py medidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en décimas"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

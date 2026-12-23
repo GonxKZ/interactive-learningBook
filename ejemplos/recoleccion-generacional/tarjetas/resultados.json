@@ -1,0 +1,36 @@
+{
+  "id": "recoleccion-generacional/tarjetas",
+  "huella": "dd1e3ac0c5ad69dd3c2f32c54c13553c3c03ade8250c3fa261a5f7b828f9ad07",
+  "huellas": {
+    "manifiesto": "0623de7f296597460403f6ade7eb905781310b171215abde05521008126dccd3",
+    "archivos": [
+      {
+        "nombre": "Tarjetas.java",
+        "huella": "895566c8b0a34cc6defc44e9fea9db2e0e0f836c485778625faa08d818dc19f0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:17:34.392Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.56
+  },
+  "pasos": [
+    {
+      "id": "cuantas",
+      "orden": "javac Tarjetas.java\nfor c in ninguna seguidas revueltas; do echo \"$c: $(java -XX:+UseG1GC -Xms512m -Xmx512m -Xlog:gc+phases=trace Tarjetas $c | grep -m 1 'Scanned Cards' | grep -oE 'Sum: [0-9]+' | cut -d ' ' -f 2) tarjetas\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ninguna: 11 tarjetas\nseguidas: 19 tarjetas\nrevueltas: 989 tarjetas\n",
+      "errores": "Could not flush log: stdout (Broken pipe (32))\nCould not flush log: stdout (Broken pipe (32))\n"
+    }
+  ]
+}

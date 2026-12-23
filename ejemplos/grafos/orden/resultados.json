@@ -1,0 +1,29 @@
+{
+  "id": "grafos/orden",
+  "huella": "ebfe2626dc2ee6669b44f06d05cb33d60f0210171fa2d7aff9d4e55b8d855743",
+  "huellas": {
+    "manifiesto": "2907f1ae83b09a20ad2a0f077f759bf8c30aed5c006b61ec86b426b56adbce5c",
+    "archivos": [
+      {
+        "nombre": "orden.cpp",
+        "huella": "9a820f70aca86c2a844b89f62023931975ace0d73c13a5e67f036eeb9b72c8ba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:20:32.133Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1  tablero.hpp\n 2  tablero.cpp\n 3  tablero.o\n 4  principal.cpp\n 5  principal.o\n 6  juego\nno hay ningún orden: juego -> piezas.txt -> tablero.hpp -> tablero.o -> juego\n",
+      "errores": ""
+    }
+  ]
+}

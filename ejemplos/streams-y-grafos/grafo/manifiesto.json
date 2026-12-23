@@ -1,0 +1,57 @@
+{
+  "id": "streams-y-grafos/grafo",
+  "titulo": "Lo que se queda guardado en un grafo",
+  "archivos": [
+    "turnarse.cu",
+    "rombo.cu",
+    "suelto.cu"
+  ],
+  "pasos": [
+    {
+      "id": "turnarse",
+      "titulo": "Diez pasos que cambian de búfer",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 turnarse.cu -o turnarse && ./turnarse",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "grafo con un paso:     1\n"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "rombo",
+      "titulo": "Cuatro kernels en dos streams",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 rombo.cu -o rombo && ./rombo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 nodos y 4 flechas"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "suelto",
+      "titulo": "Un stream que no vuelve",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 suelto.cu -o suelto && ./suelto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cudaErrorStreamCaptureUnjoined"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

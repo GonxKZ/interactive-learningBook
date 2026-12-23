@@ -33,9 +33,7 @@ export const mesaDeLosSubgrupos: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'Los subgrupos a medio llenar. La norma los permite, y en ellos el bucle fallaría aunque preguntara cuántos son.',
       'El tiempo. Los hilos de un subgrupo van a la vez, y cada vuelta cuesta lo mismo tenga los hilos que tenga.',
     ],
-    fuentes: [
-      { recurso: NORMA, lugar: '§15.5 y §17.12.12.3' },
-    ],
+    fuentes: [{ recurso: NORMA, lugar: '§15.5 y §17.12.12.3' }],
   },
   motor,
   escenarios: [

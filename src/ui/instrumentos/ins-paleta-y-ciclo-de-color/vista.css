@@ -3,10 +3,8 @@
     --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
     /* Seis líneas de imagen y dos de tabla, que se tocan con el dedo. */
     --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 7rem) / 8), 38px);
-    /* En un teléfono pequeño, cada historia comparte la hoja con su rótulo, y no sobra ni un píxel. */
-    --aire: clamp(1px, calc((var(--alto-de-dibujo, 24rem) - 10rem) / 20), 6px);
     display: grid;
-    gap: var(--aire);
+    gap: 6px;
     font-size: var(--rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
@@ -132,6 +130,13 @@
   @container (max-width: 13rem) {
     .paleta {
       margin-inline-start: -10px;
+    }
+  }
+
+  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. */
+  @media (max-width: 22rem) {
+    .paleta {
+      gap: 1px;
     }
   }
 

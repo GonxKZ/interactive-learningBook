@@ -1,12 +1,11 @@
 @layer componentes {
   .mosaico {
     --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
-    --aire: clamp(1px, calc((var(--alto-de-dibujo, 24rem) - 10rem) / 20), 6px);
     /* Tres filas de casillas que se tocan con el dedo. La pantalla se queda con lo que sobra. */
     --renglon: clamp(24px, calc(var(--alto-de-dibujo, 24rem) / 12), 34px);
     --alto-de-pantalla: clamp(92px, calc(var(--alto-de-dibujo, 24rem) - 3 * var(--renglon) - 6.5rem), 34cqi);
     display: grid;
-    gap: var(--aire);
+    gap: 6px;
     font-size: var(--rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
@@ -129,7 +128,7 @@
     display: flex;
     justify-content: space-between;
     gap: 0.6em;
-    line-height: 1.1;
+    line-height: 1.35;
   }
 
   .mosaico-memoria > p > span,
@@ -195,6 +194,13 @@
   @container (min-width: 28rem) {
     .mosaico {
       --rotulo: clamp(11px, 2.6cqi, var(--cuerpo-rotulo));
+    }
+  }
+
+  /* En un teléfono pequeño, el dibujo comparte la hoja con el rótulo de su historia y con la tira, y va justo. */
+  @media (max-width: 22rem) {
+    .mosaico {
+      gap: 1px;
     }
   }
 

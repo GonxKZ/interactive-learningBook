@@ -140,6 +140,56 @@ test('al pasar la hoja se cierra la ficha abierta, y el foco no devuelve el libr
   await expect(lugar).toHaveText(despues);
 });
 
+test('la dirección de algo que sigue en la página siguiente abre su pliego y no se mueve de él', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const capitulo = `${servidor.origen}/libro/memoria-virtual/`;
+  /** Por qué página está abierto el libro, contando desde la primera, y con fracción si se ha quedado a medias. */
+  const abiertoPor = (): Promise<number> =>
+    page.evaluate(async () => {
+      for (let i = 0; i < 10; i += 1) await new Promise(requestAnimationFrame);
+      const paginas = document.querySelector('.hojas > .paginas');
+      const hojas = Number(
+        getComputedStyle(document.querySelector('[data-libro]') ?? document.body).getPropertyValue('--hojas'),
+      );
+      return paginas === null ? NaN : (paginas.scrollLeft * hojas) / paginas.clientWidth + 1;
+    });
+  for (const [width, height, hojas] of [
+    [1366, 768, 2],
+    [390, 844, 1],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(capitulo);
+    await page.evaluate(() => document.fonts.ready);
+    await abiertoPor();
+    const largas = await page.evaluate((hojas) => {
+      const paginas = document.querySelector('.hojas > .paginas');
+      if (paginas === null) return [];
+      const ancho = paginas.clientWidth / hojas;
+      const origen = paginas.getBoundingClientRect().left - paginas.scrollLeft;
+      return [...paginas.querySelectorAll('[id]')].flatMap((cosa) => {
+        const cajas = [...cosa.getClientRects()].filter(({ height }) => height > 1);
+        const suyas = cajas.map((caja) => Math.floor((caja.left - origen) / ancho) + 1);
+        const [primera, ultima] = [Math.min(...suyas), Math.max(...suyas)];
+        return ultima > primera && primera % hojas === 0 ? [{ id: cosa.id, abre: primera - hojas + 1 }] : [];
+      });
+    }, hojas);
+    expect(largas.length, `a ${width} tiene que haber algo que siga en el pliego siguiente`).toBeGreaterThan(
+      0,
+    );
+    for (const { id, abre } of largas.slice(0, 3)) {
+      await page.goto('about:blank');
+      await page.goto(`${capitulo}#${id}`);
+      expect(await abiertoPor(), `${id} a ${width}, al abrir`).toBeCloseTo(abre, 1);
+      await page.goto(`${capitulo}#final`);
+      await page.goto(`${capitulo}#${id}`);
+      expect(await abiertoPor(), `${id} a ${width}, al cambiar la dirección`).toBeCloseTo(abre, 1);
+    }
+  }
+});
+
 /** Pasa todas las hojas con la flecha y tres hacia atrás. Dice en cuál se para o cuál se mueve sola. */
 const recorrer = (page: Page): Promise<{ readonly hojas: number; readonly fallos: readonly string[] }> =>
   page.evaluate(async () => {

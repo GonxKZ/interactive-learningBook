@@ -119,7 +119,7 @@ Un ejercicio de <C id="nucleo-y-privilegios" /> era justo esto. El programa aten
 
 <Salida ejemplo="virtualizacion/sin-ayuda" paso="ejecutar" />
 
-`cli` falló, el hipervisor se enteró y apuntó el cambio. `popfq` no falla. En modo usuario carga las demás banderas, deja esa como estaba y no avisa a nadie <F id="intel-2026-sdm-vol3a" en="§2.3, pág. 2-10" />.
+`cli` falló, el hipervisor se enteró y apuntó el cambio. `popfq` no falla. En modo usuario carga casi todas las demás banderas, deja esa como estaba y no avisa a nadie <F id="intel-2026-sdm-vol3a" en="§2.3, pág. 2-10" />.
 
   </Respuesta>
 </Predice>
@@ -158,7 +158,7 @@ El programa se ejecuta tres veces seguidas. Las cifras bailan un poco porque tam
   </Respuesta>
 </Predice>
 
-Un millón de vueltas de bucle, tres millones de instrucciones, y el hipervisor no se ha enterado de ninguna. Son sumas, y se hacen en el mismo circuito que las tuyas. `cpuid` sale siempre porque KVM lo ha pedido así, para decidir qué se contesta. Si hay que mudar el invitado a otra máquina con un procesador más viejo, conviene que desde el principio crea que tiene el viejo.
+Un millón de vueltas de bucle, tres millones de instrucciones, y el hipervisor no se ha enterado de ninguna. Son sumas, y se hacen en el mismo circuito que las tuyas. `cpuid` sale siempre en este procesador porque KVM lo ha pedido así, para decidir qué se contesta. Si hay que mudar el invitado a otra máquina con un procesador más viejo, conviene que desde el principio crea que tiene el viejo.
 
 Lo que cuesta una máquina virtual son las salidas. En cada una hay que guardar el estado del invitado, cargar el del anfitrión, averiguar el motivo, atenderlo y deshacer el camino. Un programa que calcula apenas lo nota, y uno que pide algo a la máquina cada pocos microsegundos lo nota mucho.
 
@@ -547,7 +547,7 @@ Cada letra es una salida. Una tarjeta de red que avisara así de cada byte serí
 
 <Ejercicio id="reparto-con-impuesto" titulo="El reparto de los 360 MB" tipo="lapiz">
 
-Dos invitados tienen las mismas participaciones y están configurados con 256 MB cada uno. La máquina tiene 360 MB para los dos. El primero usa el 10 % de lo que tiene. El segundo, todo.
+Dos invitados tienen las mismas participaciones y están configurados con 256 MB cada uno. La máquina tiene 360 MB para los dos. El primero solo toca 20 MB, le den los que le den. El segundo usa todo lo que tiene.
 
 1. ¿Cuánto recibe cada uno sin impuesto?
 2. ¿Y con un tipo del 75 %? El reparto se para cuando los dos pagan lo mismo por página.
@@ -555,17 +555,19 @@ Dos invitados tienen las mismas participaciones y están configurados con 256 MB
 
 <Pista>
 
-Con las mismas participaciones, pagar lo mismo por página es que $P_1 (f_1 + k(1 - f_1))$ sea igual a $P_2 (f_2 + k(1 - f_2))$. Calcula primero $k$. Y antes de dar el resultado por bueno, mira si cabe.
+Con las mismas participaciones, pagar lo mismo por página es que las dos memorias cuesten igual, contando cada página ociosa como $k$ de las usadas. Calcula primero $k$. ¿Cuántas ociosas tiene el primero si le dejan $P_1$ megabytes? Y antes de dar el resultado por bueno, mira si cabe.
 
 </Pista>
 
 <Solucion>
 
 1. 180 MB cada uno. (El experimento del artículo dio 179, porque la memoria libre no eran 360 justos.)
-2. Con un tipo del 0,75, $k = 1/(1 - 0{,}75) = 4$. El primero paga $0{,}1 + 4 \cdot 0{,}9 = 3{,}7$ por página y el segundo, 1. Tiene que cumplirse $3{,}7 \cdot P_1 = P_2$, y entre los dos suman 360. Sale $P_1 = 76{,}6$ y $P_2 = 283{,}4$. Pero el segundo está configurado con 256 y no puede usar más, así que se queda en 256 y el primero, en 104.
-3. Ya caben los 283,4, y el primero baja a 76,6.
+2. Con un tipo del 0,75, $k = 1/(1 - 0{,}75) = 4$. Al primero le cuentan los 20 que usa y cuatro veces los $P_1 - 20$ que no, o sea $4P_1 - 60$. Al segundo, $P_2$. Tienen que ser iguales y entre los dos sumar 360. Sale $P_1 = 84$ y $P_2 = 276$. Pero el segundo está configurado con 256 y no puede usar más, así que se queda en 256 y el primero, en 104.
+3. Ya caben los 276, y el primero baja a 84.
 
-En el segundo apartado, lo que para el reparto es el tamaño del invitado y no el impuesto. Quedarse en 283,4 es contestar a la fórmula sin mirar la máquina.
+En el segundo apartado, lo que para el reparto es el tamaño del invitado y no el impuesto. Quedarse en 276 es contestar a la fórmula sin mirar la máquina.
+
+En el tercero se para solo. Con 180 MB, el primero usaba la novena parte de lo que tenía, y con 84 usa casi la cuarta. Cuanto más le quitan, menos ocioso está lo que le queda y menos paga por página, hasta que ya no sale a cuenta quitarle más.
 
 </Solucion>
 

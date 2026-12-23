@@ -210,13 +210,21 @@ Hay cinco maneras de calcular una expresión y las cinco pueden estar mal. Proba
 
 <Salida ejemplo="patrones-de-recorrido-y-creacion/expresiones" paso="iguales" />
 
-Se comparan los bits en vez de usar `==`, que da por iguales el 0 y el −0. Es más exigente, y se puede exigir porque las cinco hacen las mismas operaciones y en el mismo orden. Con eso basta para descubrir un atajo que parece inocente. Si alguien enseña al array que cualquier cosa por cero es cero, sin hacer la cuenta, la prueba se para antes de llegar a los cincuenta casos, porque −5 por 0 es −0, y dividir más tarde entre uno o entre otro da infinitos de signo contrario.
+Se comparan los bits en vez de usar `==`, que da por iguales el 0 y el −0. Es más exigente, y se puede exigir porque las cinco hacen las mismas operaciones y en el mismo orden. Solo habría que apartar los NaN, que aquí no salen, porque sus bits dependen de cómo haya ordenado el compilador los sumandos. Con eso basta para descubrir un atajo que parece inocente. Si alguien enseña al array que cualquier cosa por cero es cero, sin hacer la cuenta, la prueba se para antes de llegar a los cincuenta casos, porque −5 por 0 es −0. El día que las reglas tengan división se notará, porque al dividir entre uno o entre otro salen infinitos de signo contrario.
 
 Las expresiones se generan ya puestas en el array, y las demás formas se levantan a partir de él, con una pila:
 
 <Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="todas.hpp" region="levanta" />
 
-Ahí queda un hueco que hay que conocer. Si el generador no pusiera nunca una variable a la izquierda, la prueba pasaría igual y no habría mirado casi nada. Por eso enseña una al final. Con la prueba puesta se puede cambiar cualquiera de las cinco sin miedo, que es lo que hace falta para llevar las reglas de los objetos al array cuando el juego ya está en la calle.
+Quedan dos huecos que hay que conocer. Si el generador no pusiera nunca una variable a la izquierda, la prueba pasaría igual y no habría mirado casi nada. Por eso enseña una al final.
+
+El otro es peor. Las cinco usan la misma función `opera` para sumar, restar y multiplicar. Si la resta estuviera escrita al revés, las cinco se equivocarían a la vez y la prueba diría que están de acuerdo. Hace falta alguien que no comparta nada con ellas. El programa escribe mil expresiones como texto, y las calcula Python:
+
+<Codigo ejemplo="patrones-de-recorrido-y-creacion/expresiones" archivo="fuera.py" region="fuera" />
+
+<Salida ejemplo="patrones-de-recorrido-y-creacion/expresiones" paso="fuera" />
+
+Con la resta al revés, Python deja de estar de acuerdo en 859 de las mil. Puestas las dos pruebas, se puede cambiar cualquiera de las cinco maneras sin miedo, que es lo que hace falta para llevar las reglas de los objetos al array cuando el juego ya está en la calle.
 
 ## Quién lleva el bucle
 
@@ -352,7 +360,7 @@ Para esto se ha usado mucho el patrón <Define id="builder">Builder</Define>, un
 
 <Salida ejemplo="patrones-de-recorrido-y-creacion/construir" paso="nivel" />
 
-El constructor de `Nivel` es privado y solo se llega a él por `acaba`, de modo que todo el que tenga un `Nivel` en la mano sabe que se puede recorrer, sin volver a mirarlo. Es su <T id="invariante-de-clase">invariante</T>. El `&&` del final pide que la obra se entregue para no usarla más, y por eso quien la llama escribe `std::move`.
+El constructor de `Nivel` es privado y solo se llega a él por `acaba`, de modo que todo el que tenga un `Nivel` en la mano sabe que se puede recorrer, sin volver a mirarlo. Solo se escapa el que se queda vacío porque se ha movido a otra variable. Es su <T id="invariante-de-clase">invariante</T>. El `&&` del final pide que la obra se entregue para no usarla más, y por eso quien la llama escribe `std::move`.
 
 El artículo de 1993 pensaba en otra cosa. Su ejemplo es un lector de documentos RTF que va avisando de cada letra y de cada cambio de tipo, y según el Builder que le pongan sale texto corriente, que no hace caso más que de las letras, o texto con formato <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§3.3, p. 7" />. Quien recorre y quien monta quedan separados. Norvig cuenta las clases que cuesta, dos por formato y otras dos más, y las deja en una por formato con funciones que eligen por el tipo de todos sus parámetros <F id="16_pap_1996_norvig_design_patterns_in_dynamic_programming" en="pp. 26 y 27" />. Es el doble despacho de antes, puesto en el lenguaje.
 
@@ -460,6 +468,8 @@ Con los dos archivos en el otro orden sí es el 100. No se ha tocado ni una lín
 
 La norma dice que una variable global cuyo valor no se sabe al compilar se pone primero a cero <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.2, párr. 2" />, y que entre dos variables globales de archivos distintos puede ir delante cualquiera de las dos <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.3, párr. 3" />. El mapa le pidió número a un registro sin construir, que contestó con el cero que había en su sitio. Luego el registro se construyó, puso el 100 y borró la huella.
 
+Aunque salga siempre 0, nadie lo promete. Usar un objeto con constructor antes de que haya empezado a construirse es <T id="comportamiento-indefinido">comportamiento indefinido</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.5, párr. 1" />. Si el registro guardara el número en memoria pedida aparte, con un `unique_ptr`, en ese sitio habría un puntero nulo y el mismo programa se pararía antes de llegar a `main`.
+
 Las dos últimas líneas de la salida son la solución de siempre, meter la variable dentro de una función:
 
 <Codigo ejemplo="patrones-de-recorrido-y-creacion/unico" archivo="registro.cpp" region="funcion" />
@@ -468,7 +478,7 @@ Se construye la primera vez que alguien pasa por ahí, y si dos hilos llegan a l
 
 <Salida ejemplo="patrones-de-recorrido-y-creacion/unico" paso="guarda" />
 
-Es poco, leer un byte y un salto que casi nunca se toma. Lo que se ha perdido es decidir cuándo ocurre. Si construirlo cuesta unos cientos de milisegundos, los paga quien llegue el primero, y puede ser en mitad de una pelea <F id="15_lib_2014_nystrom_gpp_singleton" en="«Lazy initialization takes control away from you»" />. Tampoco se ha arreglado nada de lo que tiene por ser global.
+Es poco, leer un byte y un salto que casi nunca se toma. Lo que se ha perdido es decidir cuándo ocurre. Si construirlo cuesta unos cientos de milisegundos, los paga quien llegue el primero, y puede ser en mitad de una pelea <F id="15_lib_2014_nystrom_gpp_singleton" en="«Lazy initialization takes control away from you»" />. Y al acabar el programa vuelve el problema por el otro lado. Los objetos estáticos se destruyen en el orden contrario al que se construyeron <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.4, párr. 3" />, y uno que se creó antes que el registro y lo usa al destruirse ya no lo encuentra. Tampoco se ha arreglado nada de lo que tiene por ser global.
 
 ## Dárselo a quien lo necesita
 

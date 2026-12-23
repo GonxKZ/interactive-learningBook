@@ -1,0 +1,43 @@
+{
+  "id": "de-cpp20-a-cpp23/rasgos",
+  "titulo": "Lo que dicen tener",
+  "archivos": [
+    "rasgos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::expected"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::expected"
+        }
+      }
+    },
+    {
+      "id": "gcc-modulos",
+      "titulo": "Con GCC y -fmodules, las que cambian",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules rasgos.cpp -o rasgos && ./rasgos | grep import && ./rasgos | grep módulos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "202207L"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

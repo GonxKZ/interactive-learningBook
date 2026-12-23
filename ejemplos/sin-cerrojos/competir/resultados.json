@@ -1,0 +1,52 @@
+{
+  "id": "sin-cerrojos/competir",
+  "huella": "5b36f06ee20d7abc65b98c2b6c2a7f06981d9276be1f1aa870c40c313e7dd982",
+  "huellas": {
+    "manifiesto": "fab5a1e3d9a39c436e0f049672d2f594efefef4ae112d4ce94363faa1b86eab0",
+    "archivos": [
+      {
+        "nombre": "pilas.h",
+        "huella": "e1c402a1ac01a253ba36c660d60b7a02378ad85d80e387920d4d5c321649f6a8"
+      },
+      {
+        "nombre": "cola.h",
+        "huella": "c3cd73a60aca67c80bd1c73cf2b110d8e179a21862dad00bcdfdfca5b4f5cd75"
+      },
+      {
+        "nombre": "cerrojo.h",
+        "huella": "5b4fddc26192e9a8e915e79ae5a95c782e281ea0d88e5ea508911d2f9c96898d"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "ed2ed579340707354bf51f9b567183cc6808e89700616a1f040ce15d7859bafd"
+      },
+      {
+        "nombre": "competir.cpp",
+        "huella": "050cf77498eb8c5e5d5b65f54e670fa650bd9ec63ce6e6e4498de61a2203abc3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:37:22.647Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.7
+  },
+  "pasos": [
+    {
+      "id": "competir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra competir.cpp -o competir && ./competir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "       ------- pila -------    ------- cola -------\nhilos  sin cerrojo  con uno    sin cerrojo  con uno\n    1           12       11             40       11\n    2           53       64            344       69\n    4          157      203            524      219\n    8          274      355            753      385\n",
+      "errores": ""
+    }
+  ]
+}

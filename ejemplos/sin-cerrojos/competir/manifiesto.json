@@ -1,0 +1,29 @@
+{
+  "id": "sin-cerrojos/competir",
+  "titulo": "Con cerrojo y sin él",
+  "archivos": [
+    "pilas.h",
+    "cola.h",
+    "cerrojo.h",
+    "reloj.h",
+    "competir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "competir",
+      "titulo": "Una pila y una cola, de las dos maneras",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra competir.cpp -o competir && ./competir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "\\n +8 +[1-9]\\d* +[1-9]\\d* +[1-9]\\d* +[1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 500,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

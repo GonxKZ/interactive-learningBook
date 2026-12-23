@@ -1,0 +1,150 @@
+{
+  "id": "lo-que-hace-el-compilador/llamada",
+  "huella": "5d985cc6b68531d6c6b260c0e54c684a5f4a5d2f238fe4d981d5dbd01ced6b01",
+  "huellas": {
+    "manifiesto": "2f12da1c2ad54c561f2f655e70e4a199505511b0e30fce2145e22c3fcdca4d93",
+    "archivos": [
+      {
+        "nombre": "cuentas.hpp",
+        "huella": "5c7dc13137df11862bca20214c45d9a856cb5394405b17ea4979806e0265a385"
+      },
+      {
+        "nombre": "cuentas.cpp",
+        "huella": "1f68b4a18685f789d1b32479850c2382358b5293a6a56196724f9863b5398aa6"
+      },
+      {
+        "nombre": "sumas.hpp",
+        "huella": "b68df27cd44a17f2ee0a9f6da2ac706d7dae2eb1b84fb35b1d82abbfdabe5ef2"
+      },
+      {
+        "nombre": "sumas.cpp",
+        "huella": "1ea5d0563c3b75dd506242cda3f1a0d429409617c314a5b5e4668b5780dc640b"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "b95dbc15e97abe3b462903348fa5e26eb889728ef79ae100d08ccd998374da79"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "383d0a44ac43ce264eda863605e978ea1d62c1302112d49a20e9ffdab72b9a6d"
+      },
+      {
+        "nombre": "dos-totales.cpp",
+        "huella": "3b6ef66b50389cc5cfa02a66a798517464c1147bced72bd42b7a9ad8e78de6c6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:34:45.092Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 37.19
+  },
+  "pasos": [
+    {
+      "id": "separados",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp sumas.cpp cuentas.cpp -o separados && ./separados double",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12.1 ciclos por vuelta\n",
+      "errores": ""
+    },
+    {
+      "id": "juntos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -flto=auto medir.cpp sumas.cpp cuentas.cpp -o juntos && ./juntos double",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.0 ciclos por vuelta\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel separados | c++filt |\n  sed -n '/<suma(double/,/^$/p' | grep -v '^$\\|nop\\|endbr64\\|xchg' |\n  sed -n '/movsd  xmm0,QWORD PTR \\[rbx\\]/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmovsd  xmm0,QWORD PTR [rbx]\n\tmovsd  QWORD PTR [rsp+0x8],xmm1\n\tadd    rbx,0x8\n\tcall   <cuadrado(double)>\n\tmovsd  xmm1,QWORD PTR [rsp+0x8]\n\taddsd  xmm1,xmm0\n\tcmp    rbx,rbp\n\tjne    <suma(double const*, int)+0x20>\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle-junto",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel juntos | c++filt |\n  sed -n '/<suma(double/,/^$/p' | grep -v '^$\\|nop\\|endbr64\\|xchg' |\n  sed -n '/movupd/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmovupd xmm1,XMMWORD PTR [rdi]\n\tadd    rdi,0x10\n\tmulpd  xmm1,xmm1\n\taddsd  xmm0,xmm1\n\tunpckhpd xmm1,xmm1\n\taddsd  xmm0,xmm1\n\tcmp    rax,rdi\n\tjne    <suma(double const*, int) [clone .constprop.0]+0x20>\n",
+      "errores": ""
+    },
+    {
+      "id": "enteros",
+      "orden": "./separados int && ./juntos int",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5.2 ciclos por vuelta\n0.5 ciclos por vuelta\n",
+      "errores": ""
+    },
+    {
+      "id": "windows",
+      "orden": "./separados windows",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5.3 ciclos por vuelta\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle-windows",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel separados | c++filt |\n  sed -n '/<suma_en_windows/,/^$/p' | grep -v '^$\\|nop\\|endbr64\\|xchg' |\n  sed -n '/movsd  xmm0,QWORD PTR \\[rbx\\]/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmovsd  xmm0,QWORD PTR [rbx]\n\tadd    rbx,0x8\n\tcall   <cuadrado_en_windows(double)>\n\taddsd  xmm6,xmm0\n\tcmp    rbx,rsi\n\tjne    <suma_en_windows(double const*, int)+0x30>\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-totales",
+      "orden": "g++ -std=c++23 -O2 -nostdlib -Wl,--entry=0 dos-totales.cpp cuentas.cpp -o dos-totales\nobjdump -d --no-show-raw-insn --no-addresses -M intel dos-totales | c++filt | sed \"s/(double const.*int)//\" > dos-totales.s\nfor f in suma_con_pesos suma_con_pesos_en_windows; do\n  echo \"$f\"\n  sed -n \"/^<$f>/,/ret/p\" dos-totales.s | sed -n \"/movsd .*PTR .r[bs]/,/jne/p\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma_con_pesos\n\tmovsd  xmm3,QWORD PTR [rbx]\n\tmovsd  xmm0,QWORD PTR [rbp+0x0]\n\tmovsd  QWORD PTR [rsp+0x18],xmm2\n\tadd    rbx,0x8\n\tmovsd  QWORD PTR [rsp+0x10],xmm1\n\tadd    rbp,0x8\n\tmovsd  QWORD PTR [rsp+0x8],xmm3\n\tcall   <cuadrado(double)>\n\tmulsd  xmm0,QWORD PTR [rsp+0x8]\n\tmovsd  xmm1,QWORD PTR [rsp+0x10]\n\tmovsd  xmm2,QWORD PTR [rsp+0x18]\n\taddsd  xmm2,QWORD PTR [rbx-0x8]\n\taddsd  xmm1,xmm0\n\tcmp    rbx,r12\n\tjne    <suma_con_pesos+0x30>\nsuma_con_pesos_en_windows\n\tmovsd  xmm0,QWORD PTR [rsi]\n\tmovsd  xmm6,QWORD PTR [rbx]\n\tadd    rbx,0x8\n\tadd    rsi,0x8\n\tcall   <cuadrado_en_windows(double)>\n\taddsd  xmm8,QWORD PTR [rbx-0x8]\n\tmulsd  xmm6,xmm0\n\taddsd  xmm7,xmm6\n\tmovapd xmm0,xmm7\n\tunpcklpd xmm0,xmm8\n\tmovups XMMWORD PTR [rdi],xmm0\n\tcmp    rbx,rbp\n\tjne    <suma_con_pesos_en_windows+0x50>\n",
+      "errores": ""
+    },
+    {
+      "id": "no-se-ve",
+      "orden": "g++ -std=c++23 -O2 -fopt-info-inline-missed -c sumas.cpp 2>&1 | grep double",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumas.cpp:21:61: missed:   not inlinable: double suma_en_windows(const double*, int)/3 -> double cuadrado_en_windows(double)/6, function body not available\nsumas.cpp:7:50: missed:   not inlinable: double suma(const double*, int)/1 -> double cuadrado(double)/4, function body not available\n",
+      "errores": ""
+    },
+    {
+      "id": "objeto",
+      "orden": "g++ -std=c++23 -O2 -c cuentas.cpp -o normal.o\ng++ -std=c++23 -O2 -flto -c cuentas.cpp -o con-lto.o\nfor o in normal con-lto; do\n  echo \"$o.o: $(objdump -d $o.o | grep -c ret) instrucciones ret, $(readelf -SW $o.o | grep -c gnu.lto) secciones de LTO\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "normal.o: 3 instrucciones ret, 0 secciones de LTO\ncon-lto.o: 0 instrucciones ret, 17 secciones de LTO\n",
+      "errores": ""
+    },
+    {
+      "id": "resumen",
+      "orden": "clang++ -std=c++23 -O2 -flto=thin -c sumas.cpp cuentas.cpp medir.cpp\nllvm-dis -o - cuentas.o | grep \"^^.*Z8cuadradod\" | grep -oE 'name: \"[^\"]*\"|insts: [0-9]+|noInline: [01]'\nllvm-dis -o - sumas.o | grep \"^^.*Z4sumaPKdi\" | grep -oE 'name: \"[^\"]*\"|insts: [0-9]+|calls: .*callee: [^,]*'\nllvm-dis -o - sumas.o | grep \"^^2 \"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "name: \"_Z8cuadradod\"\ninsts: 2\nnoInline: 0\nname: \"_Z4sumaPKdi\"\ninsts: 15\ncalls: ((callee: ^2\n^2 = gv: (name: \"_Z8cuadradod\") ; guid = 7487237531256719248\n",
+      "errores": ""
+    },
+    {
+      "id": "importa",
+      "orden": "clang++ -O2 -flto=thin -fuse-ld=lld -Wl,-mllvm,-print-imports sumas.o cuentas.o medir.o -o fino 2>&1 | c++filt\n./fino double",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumas.cpp: Import cuadrado(double) from cuentas.cpp\nsumas.cpp: Import cuadrado(int) from cuentas.cpp\nsumas.cpp: Import cuadrado_en_windows(double) from cuentas.cpp\n3.0 ciclos por vuelta\n",
+      "errores": ""
+    }
+  ]
+}

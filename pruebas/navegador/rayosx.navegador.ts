@@ -163,14 +163,20 @@ test('elegir otro trozo o bajar de capa no mueve lo de debajo', async ({ page })
 });
 
 test('en una página del libro el corte cabe entero, y ninguna hoja se parte', async ({ page }) => {
+  // Las páginas de una pantalla grande, de un portátil, de un portátil con la ventana baja y de dos teléfonos.
   for (const [ancho, alto] of [
     [516, 676],
+    [486, 552],
+    [401, 432],
     [340, 675],
+    [340, 500],
   ] as const) {
     await abrir(
       page,
-      1400,
-      `<style>main { --caja-alto: ${alto}px; max-width: none !important; padding: 0 !important; margin: 0 !important; height: ${alto}px; columns: ${ancho}px; column-gap: 80px; column-fill: auto; }</style>`,
+      // Tres páginas justas: con más sitio, las columnas saldrían más anchas de lo que dicen. Y la primera figura, arriba
+      // del todo, como si la página de antes se hubiera acabado.
+      3 * ancho + 2 * 80,
+      `<style>main { --caja-alto: ${alto}px; max-width: none !important; padding: 0 !important; margin: 0 !important; height: ${alto}px; columns: ${ancho}px; column-gap: 80px; column-fill: auto; } main > :first-child { margin-block-start: 0; }</style>`,
     );
     for (const una of await page.locator('es-rayosx').all()) {
       const trozos = await una

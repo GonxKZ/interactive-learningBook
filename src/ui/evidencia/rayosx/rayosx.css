@@ -52,6 +52,40 @@
   .rx-mesa[data-suelta] + .rx-pie {
     break-before: column;
   }
+  /* En una página baja, de cada línea se lee lo que cabe en un renglón. Entera, con su nota, está en su capa. */
+  .rx-mesa[data-apretada] .rx-tiras {
+    min-height: 17.5rem;
+  }
+  .rx-mesa[data-apretada] .rx-tira {
+    --renglon: 1.25rem;
+    --medio: 0.625rem;
+    --encima: 0.2rem;
+    --debajo: 0.3rem;
+  }
+  .rx-mesa[data-apretada] .rx-tira :is(.rx-nota, .rx-parte) {
+    display: none;
+  }
+  .rx-mesa[data-apretada] .rx-tira .rx-lengueta {
+    flex-wrap: nowrap;
+    line-height: var(--renglon);
+  }
+  .rx-mesa[data-apretada] .rx-tira .rx-lengueta b {
+    flex: none;
+    line-height: var(--renglon);
+  }
+  .rx-mesa[data-apretada] .rx-tira :is(.rx-lengueta span, .rx-texto, .rx-prosa) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rx-mesa[data-apretada] + .rx-pie {
+    --letra-de-frase: 0.9375rem;
+    --renglon-de-frase: 1.3125rem;
+    margin-block-start: var(--e1);
+  }
+  .rx-mesa[data-apretada] + .rx-pie .rx-seguir {
+    margin-block-start: 0;
+  }
   .rx-plano {
     transform-origin: 50% 50%;
     transform-style: preserve-3d;
@@ -81,7 +115,7 @@
   .rx-tira {
     position: relative;
     min-width: 0;
-    padding-block: 0.3rem 0.45rem;
+    padding-block: var(--encima, 0.3rem) var(--debajo, 0.45rem);
     transform: translateZ(calc(var(--levanta, 0) * (var(--pisos) / 2 - var(--piso, 0)) * var(--escalon, 0) * 1px));
     transform-style: preserve-3d;
   }
@@ -176,13 +210,13 @@
   }
   .rayosx .rx-renglon[data-hilo='acaba']::before {
     bottom: auto;
-    height: 0.8rem;
+    height: calc(var(--medio, 0.75rem) + 0.05rem);
   }
   .rx-renglon:is([data-hilo='entra'], [data-hilo='acaba'])::after {
     content: '';
     position: absolute;
     inset-inline-start: var(--hilo);
-    top: calc(0.75rem - 1px);
+    top: calc(var(--medio, 0.75rem) - 1px);
     width: calc(var(--margen-de-hoja) - var(--hilo) - 0.3rem);
     height: 2px;
     transform: scaleX(var(--ve));
@@ -200,13 +234,13 @@
   }
   /* De la última línea de una hoja al borde, y del borde a la hoja de debajo, que está más honda. */
   .rx-linea:last-child[data-hilo]::before {
-    bottom: -0.45rem;
+    bottom: calc(-1 * var(--debajo, 0.45rem));
   }
   .rx-tira > [data-hilo]:not([data-hilo='acaba']):last-child::before {
-    bottom: -0.45rem;
+    bottom: calc(-1 * var(--debajo, 0.45rem));
   }
   .rx-tira > .rx-lengueta[data-hilo='pasa']::before {
-    top: -0.3rem;
+    top: calc(-1 * var(--encima, 0.3rem));
   }
   .rx-tira:has(> .rx-lengueta[data-hilo='pasa'])::before {
     --baja: calc(var(--levanta, 0) * var(--escalon, 0) * 1px);
@@ -275,13 +309,14 @@
     break-before: avoid;
   }
   .rx-frase {
-    min-height: calc(var(--frase-ancha) * var(--interlinea-prosa) * 1em);
-    font: var(--cuerpo-prosa) / var(--interlinea-prosa) var(--letra-prosa);
+    --de-alto: var(--renglon-de-frase, calc(var(--interlinea-prosa) * 1em));
+    min-height: calc(var(--frase-ancha) * var(--de-alto));
+    font: var(--letra-de-frase, var(--cuerpo-prosa)) / var(--de-alto) var(--letra-prosa);
     overflow-wrap: anywhere;
   }
   .rx-tiro {
     position: relative;
-    margin-block-start: var(--e2);
+    grid-area: tiro;
   }
   .rx-tiro::before {
     content: '';
@@ -339,20 +374,37 @@
     height: 0.3rem;
   }
   .rx-seguir {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--e5);
-    justify-content: space-between;
-    min-height: 2.75rem;
+    display: grid;
+    grid-template: 'tiro tiro' auto 'sube baja' minmax(2.75rem, auto) / 1fr auto;
+    column-gap: var(--e5);
+    margin-block-start: var(--e2);
+  }
+  .rx-seguir [data-sube] {
+    grid-area: sube;
+    justify-self: start;
+  }
+  .rx-seguir [data-baja] {
+    grid-area: baja;
+    justify-self: end;
   }
   @container rayosx (width < 30rem) {
     .rx-frase {
-      min-height: calc(var(--frase-estrecha) * var(--interlinea-prosa) * 1em);
+      min-height: calc(var(--frase-estrecha) * var(--de-alto));
     }
   }
   /* A dónde lleva cada enlace cabe entero solo si hay sitio para los dos en un renglón. */
   @container rayosx (width < 44rem) {
     .rx-variante {
+      display: none;
+    }
+  }
+  /* En una página estrecha, el alto es para el código: el hilo va entre los dos, y de cada uno queda el verbo. */
+  @container rayosx (width < 28rem) {
+    .rx-seguir {
+      grid-template: 'sube tiro baja' auto / 3rem minmax(0, 1fr) 3rem;
+      column-gap: var(--e3);
+    }
+    .rx-adonde {
       display: none;
     }
   }

@@ -100,13 +100,13 @@ const hueco = huecoEntre(
           </>
         )}
       </p>
-      <div class="rx-tiro">
-        <input type="range" class="rx-tirador" min="0" max={capas.length} step="1" value="0" aria-label="A qué profundidad miras" aria-valuetext="Todas las capas, cortadas por ese trozo" data-tirador disabled />
-      </div>
-      <p class="rx-seguir">
+      <div class="rx-seguir">
         <button type="button" class="rx-cita" data-sube hidden>sube</button>
+        <div class="rx-tiro">
+          <input type="range" class="rx-tirador" min="0" max={capas.length} step="1" value="0" aria-label="A qué profundidad miras" aria-valuetext="Todas las capas, cortadas por ese trozo" data-tirador disabled />
+        </div>
         <button type="button" class="rx-cita" data-baja hidden>baja</button>
-      </p>
+      </div>
     </figcaption>
     <div class="rx-capas">
       {capas.map((capa, i) => (

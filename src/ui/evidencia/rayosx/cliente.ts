@@ -77,12 +77,24 @@ function ocupado(caja: HTMLElement): number {
 
 /** Lo que se separan dos hojas cuando no sobra sitio en la página. */
 const HUECO_JUSTO = '0.6rem';
+/** Y si ni así caben: cada línea en un renglón, sin sus notas, y la frase en letra pequeña. */
+const HUECO_APRETADO = '0.25rem';
 
 /** Lo que mide con el hueco que deja encima. */
 const altoCon = (nodo: HTMLElement): number =>
   nodo.offsetHeight + Number.parseFloat(getComputedStyle(nodo).marginTop);
 
 type Marcha = ((ms: number) => number | null) | null;
+
+/** Lo que dice un enlace del pie. En una página estrecha no cabe entero, y quien la oye lo tiene entero igual. */
+function decir(enlace: HTMLElement, verbo: string, adonde: string, variante = ''): void {
+  enlace.setAttribute('aria-label', `${verbo}${adonde}${variante}`);
+  enlace.replaceChildren(
+    verbo,
+    crear('span', 'rx-adonde', adonde),
+    ...(variante === '' ? [] : [crear('span', 'rx-variante', variante)]),
+  );
+}
 
 class RayosX extends HTMLElement {
   #capas: readonly Capa[] = [];
@@ -240,19 +252,26 @@ class RayosX extends HTMLElement {
     this.#hueco ??= mesa.style.getPropertyValue('--hueco');
     const caben = (juntos: readonly HTMLElement[], hueco: string): boolean => {
       mesa.style.setProperty('--hueco', hueco);
+      mesa.toggleAttribute('data-apretada', hueco === HUECO_APRETADO);
       for (let tope = this.#tope; tope > 0; tope--) {
         this.#componer(this.#inicial, tope);
         if (pagina === 0 || juntos.reduce((suma, nodo) => suma + altoCon(nodo), 0) <= pagina) return true;
       }
       return false;
     };
-    // Antes de separar el código, las hojas se arriman.
-    const maneras = [
+    // Antes de separar el código, las hojas se arriman. Y antes de separar la frase, se aprietan.
+    const [todo, sinCodigo] = [
       [fuente, fondo, pie],
       [fondo, pie],
-    ].flatMap((juntos) => [this.#hueco ?? '', HUECO_JUSTO].map((hueco) => ({ juntos, hueco })));
+    ];
+    const maneras = [
+      ...[todo, sinCodigo].flatMap((juntos) =>
+        [this.#hueco ?? '', HUECO_JUSTO].map((hueco) => ({ juntos, hueco })),
+      ),
+      ...[todo, sinCodigo].map((juntos) => ({ juntos, hueco: HUECO_APRETADO })),
+    ];
     const cual = maneras.findIndex(({ juntos, hueco }) => caben(juntos, hueco));
-    mesa.toggleAttribute('data-partida', cual === -1 || cual > 1);
+    mesa.toggleAttribute('data-partida', maneras[cual]?.juntos !== todo);
     mesa.toggleAttribute('data-suelta', cual === -1);
   }
 
@@ -676,27 +695,27 @@ class RayosX extends HTMLElement {
     if (sube !== null) {
       sube.hidden = this.#destino === 0;
       const antes = this.#paginas[this.#destino - 2]?.capas.at(-1);
-      sube.replaceChildren(
-        ...(antes === undefined ? ['vuelve a todas las capas'] : this.#decirPaso('sube', antes, pagina)),
-      );
+      if (antes === undefined) decir(sube, 'vuelve', ' a todas las capas');
+      else this.#decirPaso(sube, 'sube', antes, pagina);
     }
     if (baja !== null) {
       // Al construirse no se sabe cuántas páginas hay, pero la primera capa es siempre la siguiente.
       const despues = this.#paginas.length === 0 ? 0 : this.#paginas[this.#destino]?.capas[0];
       baja.hidden = despues === undefined;
-      if (despues !== undefined) baja.replaceChildren(...this.#decirPaso('baja', despues, pagina));
+      if (despues !== undefined) this.#decirPaso(baja, 'baja', despues, pagina);
     }
   }
 
-  #decirPaso(verbo: 'sube' | 'baja', lugar: number, desde?: Pagina): readonly (string | Node)[] {
+  #decirPaso(enlace: HTMLElement, verbo: 'sube' | 'baja', lugar: number, desde?: Pagina): void {
     const capa = this.#capas[lugar];
-    if (capa === undefined) return [verbo];
-    if (desde?.capas.includes(lugar) === true)
-      return [verbo === 'baja' ? 'sigue leyendo esta capa' : 'vuelve atrás en esta capa'];
-    const repetida = this.#capas.filter(({ nombre }) => nombre === capa.nombre).length > 1;
-    const adonde = `${verbo} ${haciaAbajo(capa.nombre)}`;
-    // En una página estrecha la variante no cabe, y se lee al llegar.
-    return repetida ? [adonde, crear('span', 'rx-variante', `, ${capa.variante}`)] : [adonde];
+    if (capa === undefined) decir(enlace, verbo, '');
+    else if (desde?.capas.includes(lugar) === true) {
+      if (verbo === 'baja') decir(enlace, 'sigue', ' leyendo esta capa');
+      else decir(enlace, 'vuelve', ' atrás en esta capa');
+    } else {
+      const repetida = this.#capas.filter(({ nombre }) => nombre === capa.nombre).length > 1;
+      decir(enlace, verbo, ` ${haciaAbajo(capa.nombre)}`, repetida ? `, ${capa.variante}` : '');
+    }
   }
 
   /** El trozo entero, aunque lleve otros dentro. */

@@ -578,7 +578,7 @@ const c06 = planificar({
     {
       id: 'conflictos-de-bancos',
       compromiso:
-        'Qué es un conflicto de bancos, cómo se calcula cuántas pasadas causa un paso dado y cuánto cuesta en esta GPU (de ×2 con 4 carriles por banco a ×11 con 32).',
+        'Qué es un conflicto de bancos, cómo se calcula cuántas pasadas causa un paso dado y cuánto cuesta en esta GPU, donde los ciclos salen iguales que las pasadas, también con cargas de 8 y de 16 bytes, que van por grupos de carriles.',
     },
     {
       id: 'relleno-y-xor',
@@ -588,7 +588,7 @@ const c06 = planificar({
     {
       id: 'trasponer-una-matriz',
       compromiso:
-        'Cómo se traspone una matriz por teselas en memoria compartida para que la lectura y la escritura en global sean seguidas, y por qué aquí el relleno solo gana un 3,6 %.',
+        'Cómo se traspone una matriz por teselas en memoria compartida para que la lectura y la escritura en global sean seguidas, y por qué el relleno no gana nada cuando manda la memoria global y baja el tiempo a menos de la mitad cuando los datos están en la L2.',
     },
     {
       id: 'copia-asincrona',
@@ -610,7 +610,6 @@ const c06 = planificar({
   dialogaCon: ['cache', 'bloques-y-teselas', 'memoria-global-de-gpu', 'multiplicar-matrices', 'reduccion'],
   laboratorios: ['lab12'],
   laminas: ['lam-treinta-y-dos-bancos'],
-  rayosx: ['rx-copia-asincrona'],
   terminos: [
     'memoria-compartida-de-bloque',
     'barrera-de-bloque',

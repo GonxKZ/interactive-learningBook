@@ -1,0 +1,432 @@
+Un modelo de lenguaje de 7500 millones de parámetros, con 2 bytes en cada uno, ocupa 15 GB. Para usarlo hace falta una tarjeta que los tenga. Para entrenarlo hacen falta 120, y la de este portátil tiene 8.
+
+Hay que repartirlo entre varias, y se puede hacer de tres maneras. En cada una las tarjetas se mandan cosas distintas, y lo que decide si sale a cuenta es cuánto se mandan y por qué cable.
+
+En esta máquina solo hay una GPU:
+
+<Codigo ejemplo="varias-gpu/vecinas" archivo="vecinas.cu" region="preguntar" />
+
+<Salida ejemplo="varias-gpu/vecinas" paso="contar" />
+
+Así que vamos a usar tarjetas de mentira. Cada una es un hilo de la CPU con su propia memoria, y lo único que sabe de las demás es lo que le llega en un mensaje. Lo que calculan es de verdad, y se puede comprobar. El tiempo sale de una cuenta, en la que cada mensaje cuesta lo que costaría por el cable que le digamos. Cuando un número venga de tarjetas reales diremos quién lo midió.
+
+## Dieciséis bytes por parámetro
+
+<Desarrolla tema="cuando-una-gpu-no-basta" />
+
+Para entrenar un modelo se le enseñan ejemplos, se mira cuánto se ha equivocado y se calcula cuánto hay que mover cada parámetro para que se equivoque menos. Ese número es el gradiente, y hay uno por parámetro. Con <T id="precision-mixta">precisión mixta</T>, el parámetro y su gradiente ocupan 2 bytes cada uno.
+
+El gradiente de un solo paso es muy ruidoso, así que casi nadie lo aplica tal cual. Lo que se usa mucho es Adam, que guarda para cada parámetro dos medias de los gradientes anteriores, y además una copia del parámetro con más precisión. Son tres números de 4 bytes. En total salen 16 bytes por parámetro, y con 7500 millones son 120 GB <F id="17-2020-rajbhandari-zero-sc20" en="págs. 3 y 8" />. Falta sumar lo que ocupan los resultados intermedios de cada capa, que hay que conservar hasta que se calcula el gradiente.
+
+El tiempo tampoco da. En 2019, NVIDIA entrenó un modelo de 8300 millones con 512 tarjetas V100. Lo que en el artículo llaman una época, unos 68 000 pasos, les llevaba dos días <F id="17-2019-shoeybi-megatron-lm-tensor-parallelism" en="pág. 7" />. Una sola, si el modelo le cupiera, habría tardado unos dos años.
+
+## Cada una con sus ejemplos
+
+<Desarrolla tema="paralelismo-de-datos-y-zero" />
+
+En cada paso se le enseñan al modelo muchos ejemplos a la vez, un lote, y el gradiente del lote es la suma de los de cada ejemplo. Una suma se puede repartir. Todas las tarjetas tienen una copia del modelo, cada una calcula el gradiente de unos cuantos ejemplos, y al final se suman los gradientes. Se llama paralelismo de datos.
+
+Lo hemos probado con una red de un centenar de parámetros que aprende a dibujar una onda. El lote son 64 ejemplos, y con cuatro tarjetas le tocan 16 a cada una.
+
+<Predice id="sin-hablar" pregunta="Las cuatro empiezan con los mismos parámetros. Si cada una entrena con sus 16 ejemplos y no se mandan nada, ¿cómo acaban después de 3000 pasos?">
+  <Opcion>Iguales, porque empezaron iguales y han hecho los mismos pasos</Opcion>
+  <Opcion correcta>Con cuatro modelos distintos, que se equivocan más</Opcion>
+  <Opcion>Sin aprender nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="varias-gpu/tarjetas" paso="entrenar" />
+
+La segunda fila es la de las que no se hablan. Cada una ha visto otros ejemplos y se ha ido por su lado, y el error de la primera es unas siete veces mayor que el de la tarjeta que los vio todos.
+
+La tercera es la buena. Suman los gradientes en cada paso, y las cuatro terminan con los mismos parámetros, bit a bit. De la que trabajó sola se apartan unas millonésimas, porque la suma se ha hecho en otro orden y en <T id="coma-flotante">coma flotante</T> eso cambia los últimos bits.
+
+  </Respuesta>
+</Predice>
+
+Este es el paso de cada tarjeta. La primera rama es la que acabamos de contar, y la segunda queda para más adelante:
+
+<Codigo ejemplo="varias-gpu/tarjetas" archivo="entrenar.cpp" region="paso" />
+
+Fíjate en que nadie manda los parámetros. Como todas parten de los mismos y les aplican el mismo gradiente, llegan a los mismos. Lo que cruza en cada paso es un gradiente entero, que en el modelo de 7500 millones son 15 GB.
+
+## Las llaman todas a la vez
+
+<Desarrolla tema="las-operaciones-colectivas" />
+
+Sumar los gradientes es una <Define id="operacion-colectiva">operación colectiva</Define>. No la hace una tarjeta con otra. La llaman todas, cada una pone su parte, y cuando termina cada una tiene lo que le toca. Con unas pocas se hace casi todo lo que hace falta <F id="17-2026-nvidia-nccl-collectives-guide" en="§Collective Operations" />. En esta salida cada tarjeta tiene cuatro números:
+
+<Salida ejemplo="varias-gpu/tarjetas" paso="ver" />
+
+En Broadcast, una reparte lo suyo a todas. En ReduceScatter se suman los cuatro vectores y cada tarjeta se queda con un cuarto del resultado. AllGather hace la otra mitad del trabajo, porque cada una tiene un cuarto y acaban teniéndolos todas. En AlltoAll cada una manda un número distinto a cada una de las otras, y si pones las tarjetas en filas verás que ha salido la matriz traspuesta.
+
+La del gradiente es <Define id="allreduce">AllReduce</Define>. Todas ponen cuatro números y todas acaban con las cuatro sumas. Falta Reduce, que es lo mismo con el resultado en una sola.
+
+<Lamina id="lam-cinco-colectivas" recorrido="sumar-entre-todas" />
+
+Un AllReduce es un ReduceScatter y después un AllGather. En la salida se puede seguir con los mismos números. Primero cada tarjeta tiene su cuarto, 111, 222, 333 y 449, y luego los juntan. Parece un rodeo, y es la manera de que todas trabajen a la vez.
+
+Las colectivas tienen una regla. Las tienen que llamar todas, en el mismo orden y con la misma cantidad de datos. Si una se salta un AllReduce, las demás se quedan esperando un mensaje que nadie va a mandar, y lo normal es que el programa se cuelgue sin dar ningún error.
+
+## Sumar en corro
+
+<Desarrolla tema="cuanto-cuesta-un-allreduce" />
+
+La manera más directa de hacer un AllReduce es que todas manden lo suyo a una. Esa lo suma y devuelve el resultado. Con ocho tarjetas, la primera recibe siete vectores y manda otros siete, uno detrás de otro, mientras las demás esperan.
+
+Se mejora con un árbol. En la primera ronda se suman por parejas, en la segunda las que han recibido vuelven a emparejarse, y a la tercera una lo tiene todo. Después se reparte por el mismo camino. Son seis rondas en lugar de catorce mensajes. Aun así, en cada ronda viaja el vector entero, y en la última solo trabajan dos.
+
+En un anillo cada una habla solo con la de al lado. El vector se parte en tantos trozos como tarjetas, y todas mandan un trozo distinto a la vez:
+
+<Codigo ejemplo="varias-gpu/tarjetas" archivo="colectivas.h" region="anillo" />
+
+Cada trozo va dando la vuelta y en cada parada se le suma la parte de esa tarjeta. Al cabo de siete pasos cada una tiene un trozo con la suma de las ocho. Es el ReduceScatter. Otros siete pasos sirven para que los trozos terminados den la vuelta, y es el AllGather.
+
+<Predice id="megas-en-anillo" pregunta="Ocho tarjetas suman en anillo un vector de 16 MiB, que son 16,8 MB. ¿Cuántos megabytes manda cada una?">
+  <Opcion>16,8, los de su vector</Opcion>
+  <Opcion correcta>Casi el doble de su vector</Opcion>
+  <Opcion>Siete veces su vector, porque hay otras siete tarjetas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="varias-gpu/tarjetas" paso="carrera" />
+
+Manda 29,4. En cada paso sale un octavo del vector, y hay catorce pasos, así que son catorce octavos. Con más tarjetas los trozos son más pequeños y hay más pasos, y la cuenta se acerca al doble sin llegar.
+
+Con la que lo suma todo son siete vectores enteros, 117 MB, los mismos que recibe.
+
+  </Respuesta>
+</Predice>
+
+Que cada una mande casi lo mismo, haya las tarjetas que haya, es lo que hace que el anillo sirva para cientos. Pero mira la primera fila de la tabla. Con 4 KiB gana el árbol, y por mucho. Los trozos son tan pequeños que lo caro es mandar el mensaje, y el anillo necesita catorce, uno detrás de otro.
+
+Con un vector largo, el tiempo del anillo sale de una cuenta:
+
+<Ecuacion id="ec-allreduce-en-anillo" />
+
+Victor Eijkhout da en su libro lo mínimo que puede tardar, sea cual sea el algoritmo <F id="17-2025-eijkhout-intro-hpc-vol1" en="pág. 284" />. Los bytes que hay que mandar son justo los del anillo. En el número de mensajes seguidos se podría bajar hasta el logaritmo, tres con ocho tarjetas, y por eso con vectores cortos se usan otros algoritmos.
+
+Ponle números. Para sumar 1 GiB entre ocho tarjetas, con el PCIe de este portátil, que da <C id="cruzar-el-bus">13,4 GB/s</C>, hacen falta 140 milisegundos. En ese rato esta GPU puede leer su memoria entera cuatro veces. Con los enlaces que unen ocho H100 serían unos 4.
+
+<Instrumento id="ins-coste-de-un-allreduce" />
+
+### Los mismos bits en todas
+
+En la última línea de la salida está el mismo AllReduce hecho de otra manera. Todas reciben los ocho vectores y cada una los suma por su cuenta, empezando por el suyo. La suma tendría que ser la misma, y más de ocho de cada diez resultados no son iguales en todas, porque cada una ha redondeado en otro orden.
+
+Un último bit distinto parece poca cosa. Pero con el paralelismo de datos nadie vuelve a comparar los parámetros, y la diferencia se queda ahí y va creciendo paso a paso. En el anillo no pasa. Cada trozo se suma una sola vez, en un orden, y lo que se reparte es el resultado.
+
+## De una GPU a otra
+
+<Desarrolla tema="copias-y-accesos-entre-gpu" />
+
+En CUDA, cada GPU es un dispositivo con un número, y `cudaSetDevice` dice con cuál trabaja el hilo de la CPU a partir de ahí. Copiar de una a otra es otra función de copia:
+
+```cpp
+cudaSetDevice(0);
+cudaMalloc(&p0, bytes);
+cudaSetDevice(1);
+cudaMalloc(&p1, bytes);
+cudaMemcpyPeer(p1, 1, p0, 0, bytes);  // de la 0 a la 1
+```
+
+También se puede no copiar. Si `cudaDeviceCanAccessPeer` dice que sí, y después de llamar a `cudaDeviceEnablePeerAccess`, un kernel que corre en una GPU puede leer y escribir con un puntero de la otra <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.4.2.2" />. El puntero es el mismo en las dos, porque todas comparten <T id="espacio-de-direcciones-virtual-unificado">un solo espacio de direcciones</T>, y lo que cambia es por dónde van los datos y lo que tardan.
+
+Depende de cómo estén conectadas. Cuando dos tarjetas cuelgan de la misma parte del PCIe se hablan sin molestar a la CPU. En otras máquinas no pueden, y la copia pasa por la RAM. En Linux, sin máquina virtual por medio, hay que apagar además la IOMMU, que traduce las direcciones de los dispositivos, porque con ella encendida la guía avisa de que la memoria se puede estropear sin que nadie lo note <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.4.2.5" />.
+
+<Nota titulo="Lo que no se ha ejecutado">
+
+Los trozos de código de este apartado y del de NCCL están escritos con la documentación delante. Con una sola GPU no hay manera de probarlos.
+
+</Nota>
+
+### Un enlace propio
+
+<Desarrolla tema="nvlink-y-nvswitch" />
+
+Por PCIe, dos GPU se hablan casi veinte veces más despacio de lo que esta lee su propia memoria. NVIDIA tiene para eso otra conexión, <T id="nvlink">NVLink</T>. Una H100 lleva 18 enlaces, y juntos dan 900 GB/s contando los dos sentidos <F id="17-2026-nvidia-hopper-tuning-guide-13-5" en="pág. 11" />. Cuando leas una cifra así, divide entre dos. En un AllReduce cada tarjeta manda y recibe a la vez, y lo que cuenta es lo que sale, 450. Son 33 veces el PCIe de este portátil.
+
+El programa no cambia. Las mismas copias van por NVLink si lo hay.
+
+Quedan los cables. Con ocho tarjetas, cada una tiene siete vecinas, y 18 enlaces repartidos entre siete son dos o tres para cada una. Para hablar con una sola se quedarían los demás sin usar. Un <Define id="nvswitch">NVSwitch</Define> es un conmutador al que van todos los enlaces de todas, y así cualquiera puede mandar a cualquier otra con sus 18 a la vez. En una DGX A100 hay seis para ocho tarjetas <F id="17-2020-nvidia-ampere-a100-whitepaper" en="pág. 70" />.
+
+Fuera de la máquina se acaba el NVLink de las DGX y empieza la red. En las que usó NVIDIA para su modelo de 8300 millones, dos GPU del mismo servidor se hablaban a 300 GB/s, y cada servidor, con sus dieciséis GPU, tenía 100 GB/s para hablar con los otros <F id="17-2019-shoeybi-megatron-lm-tensor-parallelism" en="pág. 6" />. Conviene acordarse de esa diferencia al decidir qué se reparte dentro y qué se reparte fuera.
+
+### La red lee la memoria de la GPU
+
+<Desarrolla tema="gpudirect-rdma" />
+
+Para mandar un vector a otro servidor hay que llevarlo de la GPU a la tarjeta de red. Las dos están en el PCIe. Lo que se hacía era copiarlo a la RAM, y que la tarjeta de red lo leyera de allí. Son dos viajes por el bus, y la CPU no necesitaba el dato para nada.
+
+Con <Define id="gpudirect-rdma">GPUDirect RDMA</Define> se hace uno. Un dispositivo PCI Express puede enseñar un trozo de su memoria como si fueran direcciones del bus. Ese trozo se llama BAR. La tarjeta de red lee la BAR de la GPU igual que leería la RAM <F id="17-2026-nvidia-gpudirect-rdma-13-5" en="pág. 8" />.
+
+El hardware ya sabía hacerlo, y lo difícil era ponerse de acuerdo en las direcciones. El controlador de red recibe un puntero de un programa y le pide al sistema operativo que <T id="memoria-fijada">fije esas páginas</T> y le diga dónde están. Con un puntero de la GPU, el sistema operativo no sabe contestar. Se lo tiene que preguntar al controlador de NVIDIA, que fija la memoria de la tarjeta y le da las direcciones <F id="17-2026-nvidia-gpudirect-rdma-13-5" en="pág. 9" />. Hace falta entonces un controlador de red preparado para eso, y que los dos dispositivos cuelguen del mismo complejo raíz, que es la parte de la CPU de donde sale el PCIe. NVIDIA lo ofrece en sus tarjetas profesionales <F id="17-2026-nvidia-gpudirect-rdma-13-5" en="pág. 7" />.
+
+## La biblioteca que elige el camino
+
+<Desarrolla tema="nccl" />
+
+Un AllReduce para ocho GPU en un servidor no se parece al que conviene con dos GPU en cada uno de cuatro. <Define id="nccl">NCCL</Define> mira cómo están conectadas las tarjetas y decide. Tiene anillos, árboles y otros algoritmos que usan el propio conmutador para sumar <F id="17-2026-nvidia-nccl-env-reference" en="§NCCL_ALGO" />.
+
+Primero se forma un grupo, que en NCCL es un comunicador. Cada GPU recibe un número, su rango, del 0 al que haga falta. Una de ellas crea un identificador, se lo pasa a las demás por donde pueda, y todas entran con él <F id="17-2026-nvidia-nccl-communicators-guide" en="§Creating a Communicator" />:
+
+```cpp
+ncclCommInitRank(&grupo, cuantas, identificador, rango);
+ncclAllReduce(gradiente, gradiente, n, ncclFloat, ncclSum,
+              grupo, stream);
+```
+
+El último argumento es un stream. La llamada vuelve enseguida, y la suma se hace en la GPU cuando le toque, detrás de lo que hubiera en ese stream. Cada colectiva es un solo kernel que mueve los datos y a la vez los suma <F id="17-2026-nvidia-nccl-overview" en="§Overview of NCCL" />.
+
+Quien haya usado MPI reconocerá las funciones, porque están copiadas de allí a propósito. Lo que no hace NCCL es lanzar los procesos ni repartir el trabajo.
+
+Para lo que no es una colectiva están `ncclSend` y `ncclRecv`. Si dos tarjetas quieren cambiarse un vector y las dos empiezan mandando, se pueden quedar las dos bloqueadas. Las llamadas se meten entre `ncclGroupStart` y `ncclGroupEnd`, y dentro de ese grupo avanzan todas a la vez <F id="17-2026-nvidia-nccl-p2p-guide" en="§Two-sided communication" />.
+
+## Las copias que sobran
+
+El paralelismo de datos reparte el trabajo y no reparte la memoria. Con ocho tarjetas hay ocho copias de los 120 GB, y el modelo sigue sin caber en ninguna.
+
+De esos 16 bytes por parámetro, 12 son de Adam, y solo hacen falta en el momento de aplicar el gradiente. ZeRO, que publicaron en 2020 unos investigadores de Microsoft, parte de ahí <F id="17-2020-rajbhandari-zero-sc20" en="págs. 1 a 3" />. Si hay ocho tarjetas, cada una se ocupa de mover la octava parte de los parámetros y solo guarda las medias de esos.
+
+Vuelve al código del paso y mira la segunda rama. El ReduceScatter le da a cada tarjeta la suma de los gradientes de su trozo. Ella mueve esos parámetros y ninguno más. Luego un AllGather reparte los parámetros ya movidos. Son las dos mitades de un AllReduce, con Adam en medio.
+
+En la última fila de la salida, cada tarjeta guarda 50 números de Adam en lugar de 200, y manda los mismos 600 bytes. Los parámetros finales son iguales bit a bit que los de antes.
+
+Eso es la primera fase, y con muchas tarjetas divide la memoria por 4. La segunda guarda también repartidos los gradientes, y se llega a 8. En la tercera se reparten hasta los parámetros. Cada tarjeta pide los de una capa cuando la va a calcular y los suelta después, y entonces la memoria se divide por el número de tarjetas, a cambio de mandar un 50 % más <F id="17-2020-rajbhandari-zero-sc20" en="pág. 2" />. Con 1024 GPU de 16 GB cabría un modelo de un billón de parámetros.
+
+## Partir las matrices
+
+<Desarrolla tema="partir-las-matrices-como-megatron" />
+
+Otra posibilidad es que cada tarjeta tenga un trozo de cada matriz. Es el <Define id="paralelismo-de-tensores">paralelismo de tensores</Define>, y la receta que más se ha copiado es la de Megatron-LM, que es como llamó <Hito id="ms-2019-megatron-distributed-gpu-training">NVIDIA en 2019</Hito> a su programa para entrenar modelos de lenguaje.
+
+En un transformador, casi todo el trabajo son parejas de multiplicaciones con una función en medio. Se multiplica X por A, a cada número del resultado se le aplica la función, y luego se multiplica por B. La función no es una suma, y ahí está la dificultad. En nuestra prueba cambia los negativos por cero.
+
+Una matriz se puede partir por filas o por columnas. Si A se parte por filas, cada tarjeta calcula una parte de cada suma, y para tener el resultado hay que sumar lo de todas.
+
+<Predice id="sumar-despues" pregunta="Con A por filas, ¿qué pasa si cada tarjeta aplica la función a su parte de la suma, multiplica por B, y solo se suma al final?">
+  <Opcion>Sale bien, porque sumar antes o después da lo mismo</Opcion>
+  <Opcion>Salen mal los que eran negativos</Opcion>
+  <Opcion correcta>Sale todo mal</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="varias-gpu/tarjetas" paso="matrices" />
+
+Ni uno. Si una tarjeta tiene un 5 y otra un −3, la suma es 2 y la función la deja en 2. Aplicada antes de sumar, el −3 se vuelve 0 y sale 5. Cada resultado final junta 512 de esas sumas, y basta con que fallen unas pocas.
+
+  </Respuesta>
+</Predice>
+
+Sumar antes de la función sí funciona, y es la segunda línea de la tabla, pero hay que hacer un AllReduce a mitad de camino y se mandan cinco veces más bytes.
+
+Megatron parte A por columnas. Así cada tarjeta calcula sumas completas, solo que no todas, y puede aplicarles la función sin preguntar a nadie. Lo que tiene entonces son unas cuantas columnas de Y, y son justo las que necesita para multiplicar por su trozo de B si B está partida por filas:
+
+<Codigo ejemplo="varias-gpu/tarjetas" archivo="matrices.cpp" region="megatron" />
+
+Queda un AllReduce al final <F id="17-2019-shoeybi-megatron-lm-tensor-parallelism" en="pág. 4" />. La atención se parte igual, porque cada tarjeta puede quedarse con unas cuantas cabezas. Cada capa necesita dos AllReduce en la ida y otros dos en la vuelta, cuando se calculan los gradientes <F id="17-2019-shoeybi-megatron-lm-tensor-parallelism" en="pág. 5" />.
+
+Con esto, en 512 tarjetas consiguieron el 76 % de lo que darían 512 que no tuvieran que hablarse <F id="17-2019-shoeybi-megatron-lm-tensor-parallelism" en="pág. 1" />. Mandan mucho y muy a menudo, así que es un reparto para tarjetas del mismo servidor.
+
+## Partir las capas
+
+<Desarrolla tema="repartir-por-etapas" />
+
+El tercer reparto es más fácil de imaginar. Si el modelo tiene 32 capas y hay cuatro tarjetas, las ocho primeras van a la 0, las ocho siguientes a la 1, y así. Es el <Define id="paralelismo-por-etapas">paralelismo por etapas</Define>. Cada tarjeta le pasa a la siguiente el resultado de su última capa, y nada más. Es mucho menos de lo que mandan los otros dos.
+
+<Predice id="tarjetas-paradas" pregunta="Un lote pasa por las cuatro tarjetas y luego vuelve en sentido contrario, para calcular los gradientes. Si cada etapa tarda lo mismo, ¿qué parte del tiempo está trabajando cada tarjeta?">
+  <Opcion>Todo, menos al principio y al final</Opcion>
+  <Opcion>La mitad</Opcion>
+  <Opcion correcta>Una cuarta parte</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="varias-gpu/tarjetas" paso="etapas" />
+
+Cada columna es un momento, la mayúscula es la ida y la minúscula, la vuelta. En el primer dibujo solo hay una tarjeta trabajando en cada momento. Con cuatro tarjetas se tarda lo mismo que con una, aunque al menos el modelo cabe.
+
+  </Respuesta>
+</Predice>
+
+La solución es cortar el lote en trozos. En cuanto la tarjeta 0 acaba con el primer trozo lo pasa y empieza con el segundo, como en la <T id="segmentacion-de-instrucciones">segmentación</T> de un procesador. En el segundo dibujo se ve la fila que se forma, y las dos esquinas de puntos que quedan, una mientras se llena y otra mientras se vacía.
+
+<Codigo ejemplo="varias-gpu/tarjetas" archivo="etapas.cpp" region="horario" />
+
+Con más trozos las esquinas pesan menos, y con 32 se trabaja el 91 % del tiempo. No se puede seguir cortando sin fin, porque un trozo de un solo ejemplo ya no se parte, y porque una GPU con poco que hacer <C id="ocupacion-y-techos">no se llena</C>.
+
+### Los tres a la vez
+
+En los entrenamientos grandes se combinan. Lo que más habla se queda cerca. Las tarjetas de un servidor se reparten las matrices, unos cuantos servidores forman las etapas, y de todo eso se hacen varias copias con ejemplos distintos. Una lección de Stanford trae la tabla de un entrenamiento así, con hasta 3072 GPU <F id="17-2025-stanford-cs149-ai-datacenter-multi-gpu" en="diapositiva 44" />.
+
+| Reparto | Qué tiene cada tarjeta | Qué se mandan | Cuándo |
+| --- | --- | --- | --- |
+| Datos | El modelo entero y unos ejemplos | El gradiente, con un AllReduce | Una vez por paso |
+| Datos, con ZeRO | El modelo y su parte de Adam | El gradiente y los parámetros | Una vez por paso |
+| Tensores | Un trozo de cada matriz | El resultado de cada pareja de matrices | Cuatro veces por capa |
+| Etapas | Unas cuantas capas | El resultado de la última | Una vez por trozo, en cada sentido |
+
+## Calcular mientras se habla
+
+<Desarrolla tema="calcular-mientras-se-comunica" />
+
+Hasta ahora, cuando se manda algo, no se calcula. Sale caro, y cada vez más. De la A100 a la B200, los <T id="tensor-core">Tensor Cores</T> van 7,2 veces más deprisa y el NVLink, 3 <F id="17-2025-stanford-parallelkittens-multi-gpu" en="pág. 1" />. Si una tarjeta calcula el doble de rápido y habla igual de despacio, la parte de hablar ocupa más.
+
+La lección de Stanford trae un ejemplo medido, en unos chips que no son GPU. Es una multiplicación que se reparte entre 8, 16 y 32, con un ReduceScatter al final. Con 8 se calcula durante 66 ms y se comunica durante 9. Con 32, cada uno tiene la cuarta parte del trabajo, 16,5 ms, y la comunicación sube a 15. Haciendo una cosa detrás de otra, los chips no pasarían del 52 %. Haciendo las dos a la vez midieron un 79 % <F id="17-2025-stanford-cs149-ai-datacenter-multi-gpu" en="diapositiva 41" />.
+
+Para hacerlas a la vez basta con que lo que se manda no sea lo que se está calculando. Al entrenar con reparto de datos sale solo. Los gradientes se calculan de la última capa a la primera, así que en cuanto está el de la última se puede empezar a sumar mientras se calcula el de la anterior. En CUDA eso son <C id="streams-y-grafos">dos streams</C>, uno con los kernels y otro con las colectivas.
+
+En el reparto de matrices no hay otra capa con la que entretenerse, porque la siguiente necesita el resultado. Se puede solapar dentro de la propia multiplicación. En cuanto una <T id="teselado">tesela</T> de C está terminada se manda, sin esperar a las otras. Ya no lo puede hacer una biblioteca desde fuera, y hay que escribir un kernel que calcule y hable. ParallelKittens es la continuación de <C id="programar-por-teselas">ThunderKittens</C> para eso. Son ocho operaciones para mandar teselas, y sus autores dicen que con menos de 50 líneas consiguen hasta 2,33 veces la velocidad de lo que había para repartir datos y tensores <F id="17-2025-stanford-parallelkittens-multi-gpu" en="pág. 1" />.
+
+## Siete en una
+
+<Desarrolla tema="partir-una-gpu-con-mig" />
+
+También existe el problema contrario. Una H100 para un servicio que recibe una petición por segundo está parada casi siempre. Se pueden poner varios programas en la misma tarjeta, y entonces comparten la L2 y la memoria, y si uno la recorre entera los demás van más lentos sin saber por qué.
+
+<Define id="mig">MIG</Define> parte la GPU en el hardware, en siete trozos como mucho. Cada uno tiene sus <T id="sm">SM</T>, su parte de la L2 y sus canales de memoria, y ningún otro pasa por ellos <F id="17-2026-nvidia-mig-user-guide" en="pág. 7" />. Un programa ve su trozo como si fuera una GPU pequeña. Tarda más que en la grande, pero tarda siempre parecido, haga lo que haga el de al lado.
+
+Existe desde Ampere, en algunas tarjetas de centro de datos y profesionales <F id="17-2026-nvidia-mig-user-guide" en="págs. 9 y 10" />. La nuestra no está en la lista:
+
+<Salida ejemplo="varias-gpu/vecinas" paso="partes" />
+
+## La CPU también cuenta
+
+<Desarrolla tema="la-cpu-y-la-gpu-a-la-vez" />
+
+En este portátil no hay otra GPU, pero sí dos procesadores distintos con un bus en medio, y ahí se puede medir de verdad. El trabajo es calcular el seno de 64 millones de números, sumando los doce primeros términos de su serie. Están en la RAM, y los resultados tienen que acabar en la RAM.
+
+La GPU los calcula en un par de milisegundos, pero antes tiene que subirlos y después bajarlos. La CPU los tiene al lado y va más despacio. La misma función se compila para las dos:
+
+<RayosX id="rx-cpu-y-gpu-a-la-vez" />
+
+El reparto más simple es fijo. Se decide antes de empezar qué parte va a la GPU, y los hilos de la CPU se dividen lo demás a partes iguales:
+
+<Codigo ejemplo="varias-gpu/reparto" archivo="reparto.cu" region="fijo" />
+
+@@REPARTO@@
+
+## El que acaba coge más
+
+<Desarrolla tema="repartir-sobre-la-marcha" />
+
+@@COLA@@
+
+<Codigo ejemplo="varias-gpu/reparto" archivo="reparto.cu" region="cola" />
+
+@@COLA2@@
+
+## Cuál toca
+
+Empieza por la memoria. Si el modelo cabe entero en una tarjeta, con su gradiente y con Adam, reparte los ejemplos y ya está. Si no cabe por poco, ZeRO suele bastar y casi no hay que tocar el programa. Si una sola capa ya es demasiado para una tarjeta, hay que partir las matrices, y entonces importa mucho que las tarjetas estén cerca. Las etapas sirven para salir del servidor sin que la red lo frene todo.
+
+Todo este capítulo ha dado por hecho que las tarjetas son de NVIDIA. NCCL, NVLink y MIG son suyos, y CUDA también. Los repartos no lo son, y un kernel tampoco tiene por qué serlo. De qué cambia al salir de CUDA trata <C id="mas-alla-de-cuda">el capítulo que viene</C>.
+
+## Ejercicios
+
+<Ejercicio id="arbol-o-anillo" titulo="Árbol o anillo" tipo="lapiz">
+
+Con ocho tarjetas, 10 microsegundos por mensaje y 13,4 GB/s, el árbol tarda seis veces lo que un mensaje con el vector entero. El anillo, catorce veces lo que un mensaje con un octavo. ¿A partir de qué tamaño gana el anillo? Compruébalo con la tabla.
+
+<Pista>
+
+Llama t a lo que tarda en pasar el vector entero, sin contar el tiempo fijo. Escribe los dos tiempos con t y mira cuándo son iguales.
+
+</Pista>
+
+<Solucion>
+
+El árbol tarda 60 + 6t microsegundos. El anillo, 140 + 14t/8, que es 140 + 1,75t. Son iguales cuando 4,25t = 80, y t sale 18,8 microsegundos. A 13,4 GB/s, en ese tiempo pasan 252 KB.
+
+En la tabla, con 64 KiB gana el árbol y con 1024 KiB, el anillo. El cambio está en medio, donde dice la cuenta.
+
+Con un enlace más rápido y la misma latencia, el cruce se va a vectores más largos. A 450 GB/s hacen falta 8,5 MB para que el anillo compense.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-se-lo-salta" titulo="Solo si hace falta" tipo="codigo">
+
+Para no perder tiempo, alguien ha escrito esto en un entrenamiento con cuatro tarjetas. `error` es el que ha medido cada una con sus ejemplos. Funciona un rato y luego el programa se queda parado, sin ningún mensaje. ¿Qué ha pasado? ¿Cómo lo arreglarías sin dejar de ahorrar AllReduce?
+
+```cpp
+if (error > TOPE) {
+    allreduce_en_anillo<float>(t, gradiente);
+    adam.mover(pesos, gradiente, paso);
+}
+```
+
+<Pista>
+
+Cada tarjeta decide por su cuenta. ¿Tienen todas el mismo error?
+
+</Pista>
+
+<Solucion>
+
+Cada una ha visto otros ejemplos, así que en algún paso unas pasan del tope y otras no. Las que entran en el `if` llaman a la colectiva y esperan a las que no han entrado. No van a llegar nunca.
+
+La decisión tiene que ser la misma en todas, y para eso tienen que ver el mismo número. Se suman primero los errores, que es un AllReduce de un solo `float`, y se compara el total:
+
+```cpp
+float total = error;
+allreduce_en_arbol<float>(t, {&total, 1});
+if (total > CUANTAS * TOPE) {
+    allreduce_en_anillo<float>(t, gradiente);
+    adam.mover(pesos, gradiente, paso);
+}
+```
+
+Con un solo número se usa el árbol, que además no hay que partir en trozos. Y como todas reciben los mismos bits, no puede haber dos que comparen distinto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="allreduce-de-megatron" titulo="Lo que se manda por capa" tipo="lapiz">
+
+Un modelo con 48 capas se entrena partiendo las matrices entre ocho GPU. El lote son 8 textos de 2048 palabras, y entre capa y capa cada palabra es un vector de 4096 números de 2 bytes. Cada AllReduce es de todo eso. ¿Cuántos bytes son? ¿Cuánto tiempo se va en comunicar en cada paso con NVLink, a 450 GB/s? ¿Y con PCIe, a 13,4?
+
+<Solucion>
+
+Son 8 · 2048 · 4096 · 2 = 134 MB. En anillo, cada tarjeta manda 1,75 veces eso, 235 MB, que a 450 GB/s son 0,52 milisegundos.
+
+Hay dos en la ida y dos en la vuelta, cuatro por capa. En 48 capas son 192, y se van 100 milisegundos por paso. Con PCIe serían 3,4 segundos, 33 veces más.
+
+Falta la latencia. Con 10 microsegundos por mensaje son 0,14 milisegundos más en cada AllReduce, 27 por paso. Con PCIe ni se nota, y con NVLink ya es la quinta parte del total. Cuanto más rápido es el enlace, más importa lo que cuesta empezar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="trozos-para-ocho" titulo="Ocho etapas" tipo="lapiz">
+
+En el horario del capítulo, un lote en M trozos por p tarjetas tarda 2 · (M + p − 1) momentos, y cada tarjeta trabaja 2 · M. ¿En cuántos trozos hay que cortar el lote para que ocho tarjetas trabajen el 90 % del tiempo? ¿Y si el lote son 32 ejemplos?
+
+<Solucion>
+
+La parte del tiempo que se trabaja es M / (M + p − 1). Con ocho tarjetas, M / (M + 7) = 0,9 da M = 63.
+
+Con 32 ejemplos se puede cortar en 32 trozos como mucho, de un ejemplo cada uno, y se trabaja 32 de cada 39 momentos, el 82 %. Para llegar al 90 hace falta un lote mayor o menos etapas. Con cuatro etapas y esos 32 trozos ya se pasa, como en la tabla.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-reparto" titulo="Tres modelos y ocho tarjetas" tipo="diseno">
+
+Tienes un servidor con ocho GPU de 24 GB unidas por NVLink. Di cómo repartirías el entrenamiento de un modelo de 1000 millones de parámetros, de uno de 8000 millones y de uno de 30 000 millones. Cuenta 16 bytes por parámetro y deja 8 GB libres en cada tarjeta para los resultados intermedios.
+
+<Pista>
+
+Quedan 16 GB útiles por tarjeta, y 128 entre todas.
+
+</Pista>
+
+<Solucion>
+
+El de 1000 millones pide 16 GB y cabe justo en cada una. Se reparten los ejemplos y no hace falta nada más.
+
+El de 8000 millones pide 128 GB. Con una copia en cada tarjeta no cabe ni de lejos, y repartido entre las ocho sí. Sirve ZeRO en su tercera fase, que divide todo entre ocho, o partir las matrices, que también da un octavo a cada una. Las dos dejan 16 GB por tarjeta, sin que sobre nada.
+
+El de 30 000 millones son 480 GB. No cabe en este servidor de ninguna manera. Harían falta 30 tarjetas, o sea, cuatro servidores. Dentro de cada uno se partirían las matrices y entre ellos se repartirían las capas, para que por la red pase poco.
+
+</Solucion>
+
+</Ejercicio>

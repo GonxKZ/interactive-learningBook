@@ -163,7 +163,7 @@ const lamina: Lamina = {
       categoria: 'abi',
       queEs: 'Un `int`, que llega en el registro `edi`.',
       porQue: 'Si se le da otra cosa, el compilador busca una conversión, y si no la hay se niega.',
-      cita: abi('§3.2.3, párr. 3'),
+      cita: abi('§3.2.3, «Passing», regla 2'),
     },
     {
       id: 'sale',
@@ -173,7 +173,7 @@ const lamina: Lamina = {
       categoria: 'abi',
       queEs: 'Un `double`, que vuelve en el registro `xmm0`.',
       porQue: '`mitad(edad)` es una expresión de tipo `double`, y se puede usar donde valga un `double`.',
-      cita: abi('§3.2.3, párr. 4'),
+      cita: abi('§3.2.3, «Returning of Values», regla 4'),
     },
     {
       id: 'rechazo',

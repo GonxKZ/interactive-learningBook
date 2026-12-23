@@ -1,0 +1,606 @@
+En una planta de hospital tiene que quedar siempre alguien de guardia. Esta noche están Alba y Bruno. Quien quiera librar lo pide en una aplicación, que mira si la otra persona está de guardia y solo en ese caso apunta el cambio:
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="escenas.py" region="medicos" />
+
+Cada `yield` es una petición al almacén de datos. `yield "lee", quien` pide un dato y lo recibe a la izquierda del igual, y `yield "escribe", …` guarda uno. Entre un `yield` y el siguiente la función se queda parada, y ahí puede pasar algo en otro sitio.
+
+Pruébala con una sola persona y no falla. Si Alba libra primero, Bruno pide después, lee que Alba está libre y no cambia nada. Al revés, lo mismo. Ahora los dos abren la aplicación a la vez. Alba va a la izquierda y Bruno a la derecha:
+
+<Predice
+  id="los-dos-a-la-vez"
+  pregunta="Los dos leen antes de que ninguno escriba. ¿Quién queda de guardia?"
+  ejemplo="transacciones/aislamiento"
+  paso="guardia"
+>
+  <Opcion salida="al final: alba libre, bruno de guardia">Bruno, porque Alba ha escrito antes</Opcion>
+  <Opcion salida="al final: alba libre, bruno libre">Nadie</Opcion>
+  <Opcion salida="al final: alba de guardia, bruno de guardia">Los dos. El almacén ve el choque y no deja librar a ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="transacciones/aislamiento" paso="guardia" />
+
+Los dos han comprobado lo que tenían que comprobar, y lo que han leído era cierto cuando lo leyeron, aunque dejó de serlo mientras decidían.
+
+  </Respuesta>
+</Predice>
+
+El almacén de esta prueba no es malo. Trabaja como lo hacía PostgreSQL en su nivel más estricto antes de la versión 9.1, y como lo seguía haciendo Oracle en el suyo en 2012 <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§2, p. 2" />. Es un programa de Python que hemos escrito para este capítulo, y con él vamos a provocar esto y todo lo que se le parece.
+
+## Un contrato entre el programa y la base de datos
+
+<Desarrolla tema="contrato-de-gray" />
+
+Una <Define id="transaccion">transacción</Define> es un grupo de operaciones que se piden juntas y que tienen que valer como una sola. Jim Gray explicó la idea en 1981 con el derecho de contratos. Varias partes negocian durante un rato y después firman. Hasta la firma cualquiera puede levantarse de la mesa y es como si no se hubiera hablado, y desde ese momento obliga a todos, de manera que quien luego vea que era un mal trato tiene que hacer otro que lo compense <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«What is a transaction?», p. 3" />. Pone de ejemplo una boda, con el cura preguntando a cada uno.
+
+En una base de datos, el programa dice dónde empieza (`BEGIN` en SQL) y dónde termina. Al final hay dos salidas. O **confirma** (`COMMIT`) y lo que ha escrito se queda, o **aborta** (`ROLLBACK`) y es como si no hubiera pasado nada. La base de datos también puede abortarla por su cuenta, y lo hará muchas veces en este capítulo.
+
+Gray le pedía tres cosas a una transacción. Que respetara las reglas de los datos, que ocurriera entera o no ocurriera, y que una vez confirmada no se pudiera anular <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«What is a transaction?», p. 3" />. Las llamó consistencia, atomicidad y durabilidad. La sigla con la que se conocen hoy, <Define id="acid">ACID</Define>, no sale en ese artículo. Es de Haerder y Reuter, y lleva una letra más, la del aislamiento <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.1, p. 79" />.
+
+## Cuatro letras que no pesan lo mismo
+
+<Desarrolla tema="las-cuatro-letras" />
+
+**Atomicidad.** O se hacen todas las operaciones o no se hace ninguna. En un traspaso, que no pueda salir el dinero de una cuenta sin entrar en la otra.
+
+**Consistencia.** Si los datos cumplían las reglas antes, las cumplen después. Quien pone las reglas es la aplicación. La base de datos puede vigilar las que se le hayan contado, como que un saldo no baje de cero, y rechazar la transacción que las rompa, pero de las demás no sabe nada, y «siempre hay alguien de guardia» no se la habíamos contado a nadie.
+
+**Aislamiento.** Cada transacción se ejecuta como si no hubiera otras. Es la letra que ha fallado con Alba y Bruno, y casi todo el capítulo es sobre ella.
+
+**Durabilidad.** Lo confirmado sigue ahí después de un corte de luz. De eso trata <C id="registro-y-recuperacion">el capítulo siguiente</C>.
+
+Los cuatro términos se quedaron en definiciones informales, y Hellerstein, Stonebraker y Hamilton advierten de que no son axiomas que se puedan combinar para demostrar algo. Les sirven para ordenar la conversación <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.1, pp. 79-80" />. Además se pisan unos a otros. En el hospital, el aislamiento ha dejado pasar algo que ha roto una regla de los datos. ¿Ha fallado la I o la C? El programa hacía bien su parte cuando estaba solo, así que la culpa es del aislamiento.
+
+## Un correo enviado no vuelve
+
+<Desarrolla tema="lo-que-no-se-deshace" />
+
+La base de datos puede deshacer una escritura suya porque sabe qué había antes. Si a mitad de la transacción el programa ha mandado un correo, abortar no lo hace volver. Lo mismo pasa con los billetes que ha soltado un cajero.
+
+Gray repartía las acciones en tres clases. Las que dan igual, como escribir en un archivo temporal. Las protegidas, que se pueden deshacer y repetir. Y las que llamó **reales**, que una vez hechas no se deshacen <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«A general model of transactions», p. 4" />.
+
+Con las reales solo se puede esperar. En lugar de mandar el correo, la transacción apunta en una tabla que hay que mandarlo, y como ese apunte es una escritura protegida, desaparece si se aborta. Cuando ha confirmado, otro proceso lee la tabla y lo manda. Si ese proceso se cae justo después de enviarlo, al volver no sabrá si lo hizo. Por eso Gray le pone un número a cada acción, para que quien la recibe pueda tirar las repetidas <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="figura 4, p. 15" />.
+
+## Para echarse atrás hay que guardar lo que había
+
+<Desarrolla tema="registro-o-paginas-sombra" />
+
+Para que abortar sea posible, lo que había antes tiene que seguir en algún sitio. Hay dos soluciones clásicas.
+
+Con <T id="paginas-sombra" adelanto="copias de las páginas que cambia una transacción, que sustituyen a las originales cuando confirma">páginas sombra</T> no se toca nada del original. La transacción trabaja con copias de las páginas que cambia, y al confirmar se mueve el puntero que dice cuáles son las buenas. Si aborta, se tiran las copias. Es lo mismo que hace un sistema de archivos que <C id="sobrevivir-a-un-apagon" a="escribir-siempre-en-un-sitio-nuevo">escribe siempre en un sitio nuevo</C>.
+
+Con un registro se escribe en el sitio y se apunta aparte cada cambio, con el valor viejo y el nuevo. Abortar es leer los apuntes del final al principio y poner los valores viejos. Nuestro almacén guarda solo los viejos, en la memoria:
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="almacen.py" region="soltar" />
+
+`deshacer` tiene, para cada transacción, lo que había en cada dato la primera vez que lo cambió. `None` quiere decir que el dato no existía.
+
+Con páginas sombra, recuperarse de un corte de luz es muy fácil y el trabajo de cada día es más lento, porque hay que copiar páginas enteras. Como los cortes son raros y las transacciones no paran, casi todas las bases de datos usan un registro <F id="16_gui_2024_cmu_15445_16_concurrencycontrol" en="§4, p. 2" />.
+
+## De setenta maneras de mezclarlas, valen doce
+
+<Desarrolla tema="planificaciones" />
+
+Vamos a la I. Dos transacciones de un banco trabajan sobre las mismas cuentas. Una pasa 100 euros de Ana a Luis y la otra paga un 10 % de intereses a los dos:
+
+<Codigo ejemplo="transacciones/intercalar" archivo="todas.py" region="transacciones" />
+
+Cada una da cuatro pasos, leer y escribir una cuenta y luego la otra. Al orden en que se mezclan los pasos se le llama planificación (*schedule*). Si van primero todos los de una y después todos los de la otra, es una planificación en serie, y ahí no hay nada que discutir. Con 1000 euros en cada cuenta, traspaso e intereses dejan 990 y 1210. Intereses y traspaso dejan 1000 y 1200. No da lo mismo, y las dos están bien, porque nadie había dicho cuál iba primero.
+
+Con ocho pasos hay setenta planificaciones, y se pueden probar todas:
+
+<Codigo ejemplo="transacciones/intercalar" archivo="todas.py" region="ordenes" />
+
+<Salida ejemplo="transacciones/intercalar" paso="todas" />
+
+Solo en doce acaba como en una de las dos en serie. En casi todas las demás hay euros que aparecen o que se pierden, y la primera fila tiene trampa. Las cuentas suman 2200, que es lo que tienen que sumar, así que quien compruebe solo la suma la dará por buena, y sin embargo Ana no ha pagado el traspaso.
+
+Dos planificaciones son equivalentes si, partan de los datos que partan, acaban igual. Una es <Define id="planificacion-serializable">serializable</Define> si equivale a alguna de las que van en serie <F id="16_gui_2024_cmu_15445_16_concurrencycontrol" en="§6, p. 3" />. Es lo que se le pide al aislamiento. Las transacciones pueden mezclarse todo lo que quieran mientras el resultado se pudiera haber conseguido de una en una.
+
+## Los pasos que no se pueden cambiar de sitio
+
+<Desarrolla tema="tres-conflictos" />
+
+Una base de datos no puede probar todas las mezclas para ver si la suya vale. Tiene que saberlo mirando los pasos.
+
+Si una transacción lee la cuenta de Ana y la otra lee la de Luis, da igual quién vaya primero. Si las dos leen la de Ana, también. Solo importa el orden cuando los dos pasos son de transacciones distintas, tocan el mismo dato y al menos uno escribe. Entonces se dice que están en conflicto, y hay tres clases <F id="16_gui_2024_cmu_15445_16_concurrencycontrol" en="§6, p. 3" />. Cada una tiene su manera de hacer daño.
+
+Una escribe y la otra lee. La que lee puede llevarse un valor que después se anula. Es una **lectura sucia**:
+
+<Salida ejemplo="transacciones/aislamiento" paso="lectura-sucia" />
+
+La segunda ha visto 700 euros que no han existido nunca. La primera se arrepintió.
+
+Una lee y la otra escribe. Si la primera vuelve a leer, encuentra otra cosa. Es una **lectura no repetible**:
+
+<Salida ejemplo="transacciones/aislamiento" paso="no-repetible" />
+
+Las dos escriben, y una pisa a la otra. Lo más corriente es que las dos hayan leído antes el mismo valor y cada una le sume lo suyo. Es una **actualización perdida**:
+
+<Salida ejemplo="transacciones/aislamiento" paso="perdida" />
+
+Se han ingresado 30 y 20 euros en una cuenta que tenía 100, y han quedado 130 donde tenía que haber 150. Es la misma carrera que tienen <C id="exclusion-mutua">dos hilos con un contador</C>, con el contador en el disco.
+
+La última línea de cada salida la escribe el programa de prueba, que ha ejecutado las mismas transacciones de una en una, en todos los órdenes, sin encontrar ninguno en el que se lea y se acabe igual.
+
+## Si el dibujo tiene un ciclo, no hay orden que valga
+
+<Desarrolla tema="grafo-de-dependencias" />
+
+Cada conflicto dice quién tendría que ir delante. Si la 1 escribe la cuenta de Ana y luego la 2 la lee, en cualquier versión en serie que dé lo mismo la 1 tiene que ir antes. Dibujamos un punto por transacción y una flecha por conflicto, de la que llegó antes a la que llegó después. Es el <Define id="grafo-de-dependencias">grafo de dependencias</Define>:
+
+<Codigo ejemplo="transacciones/intercalar" archivo="grafo.py" region="grafo" />
+
+`flechas` busca las parejas en conflicto, y `TopologicalSorter`, que viene con Python, intenta poner las transacciones en una fila en la que todas las flechas vayan hacia delante. Las historias se escriben con `r1(A)` para «la 1 lee A» y `w2(B)` para «la 2 escribe B». Esta es una de las doce buenas:
+
+<Salida ejemplo="transacciones/intercalar" paso="grafo-bien" />
+
+Las seis flechas dicen lo mismo, la 1 delante. Se han mezclado y es como si la 1 hubiera ido entera antes que la 2. En esta otra, la 2 adelanta a la 1 en la segunda cuenta:
+
+<Salida ejemplo="transacciones/intercalar" paso="grafo-mal" />
+
+Con la cuenta A, la 1 va antes. Con la B va antes la 2. No hay ninguna fila que cumpla las dos cosas. Esa es la regla. Una planificación es serializable por conflictos si su grafo no tiene ciclos, y si tiene alguno no lo es <F id="16_gui_2024_cmu_15445_16_concurrencycontrol" en="§6, p. 4" />. En las setenta de antes lo hemos mirado una por una:
+
+<Salida ejemplo="transacciones/intercalar" paso="ciclos" />
+
+Constrúyelo tú. Pon los pasos en el orden que quieras y mira cuándo se cierra el ciclo:
+
+<Instrumento id="ins-grafo-de-dependencias" />
+
+### Un ciclo que no hace daño
+
+Hay planificaciones con un ciclo que acaban bien. En esta, las transacciones 2 y 3 escriben sin haber leído, lo que se llama **escritura ciega**:
+
+<Salida ejemplo="transacciones/intercalar" paso="grafo-ciegas" />
+
+La 1 lee lo que había al principio, y al final queda lo que escribe la 3. Es lo mismo que pasaría con 1, 2 y 3 en fila. Lo que escribieron la 1 y la 2 no lo ha visto nadie, y el orden entre ellas da igual.
+
+A las planificaciones como esa se les llama serializables por vistas, y entre ellas están todas las serializables por conflictos y algunas más. Reconocerlas sale caro, porque además de ver quién toca qué hay que saber qué valor lee cada una, así que en la práctica las bases de datos usan los conflictos y rechazan también esas pocas que habrían acabado bien <F id="16_gui_2024_cmu_15445_16_concurrencycontrol" en="§6, «View Serializability», p. 4" />.
+
+## Coger cerrojos y no soltar ninguno hasta tenerlos todos
+
+<Desarrolla tema="bloqueo-en-dos-fases" />
+
+El grafo sirve para saber que algo ya ha salido mal, y sería mejor que el ciclo no pudiera formarse. Lo primero que se le ocurre a cualquiera que venga de <C id="exclusion-mutua">los hilos</C> es poner un cerrojo a cada dato. Aquí hacen falta de dos clases, porque dos lecturas no se estorban. El compartido es para leer y lo pueden tener varias a la vez, y el exclusivo es para escribir y no convive con ningún otro.
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="almacen.py" region="pedir" />
+
+`puestos` es la tabla de cerrojos. Tiene quién lo ha cogido, de qué clase es y sobre qué dato. Si el que se pide choca con el de otra transacción, `Espera` hace que el paso se quede sin dar y se vuelva a intentar más tarde. Un cerrojo largo se queda en la tabla. Uno corto dura lo que dura el paso, así que solo sirve para esperar si otra tiene uno puesto.
+
+Hemos vuelto a probar todas las mezclas del traspaso y los intereses, ahora con el paso de confirmar, que las sube a 252. Con cerrojos cortos salen mal 196. Sin ningún cerrojo también son 196.
+
+Un cerrojo que se suelta en cuanto se ha usado protege esa lectura y no lo que se decide con ella. Hay que soltar más tarde, y la regla es corta: una transacción no puede coger ningún cerrojo después de haber soltado alguno. Su vida queda partida en dos, una fase en la que solo coge y otra en la que solo suelta. Es el <Define id="bloqueo-en-dos-fases">bloqueo en dos fases</Define> (*two-phase locking*, 2PL). No tiene que ver con <C id="exclusion-mutua">el cerrojo de dos fases</C>, el que da unas vueltas antes de dormirse.
+
+Que con esto basta se puede razonar en cuatro líneas. En la vida de cada transacción hay un instante en el que tiene ya todos sus cerrojos. Si hay una flecha de la 1 a la 2, la 1 soltó un cerrojo que la 2 cogió después. Cuando la 1 soltó, su instante ya había pasado, y cuando la 2 cogió, el suyo todavía no. Así que el instante de la 1 es anterior. Todas las flechas van hacia delante en el tiempo, y con flechas que solo van hacia delante no se puede volver al punto de partida.
+
+Casi siempre se usa la versión estricta, en la que no se suelta nada hasta confirmar o abortar. Si se soltara antes el cerrojo de escritura, otra transacción podría leer un valor que todavía se puede anular, y si se anulara habría que abortarla a ella también, cosa que ya no se puede hacer si ha confirmado <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«Logging and locking», pp. 16-17" />. Es lo que hace nuestro almacén. En una base de datos lleva la tabla el gestor de cerrojos, que suelta con una sola orden todos los de una transacción <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.3, pp. 82-83" />.
+
+### Dos que se esperan para siempre
+
+Esta es la actualización perdida con bloqueo en dos fases:
+
+<Salida ejemplo="transacciones/aislamiento" paso="interbloqueo" />
+
+Las dos han leído el saldo y tienen un cerrojo compartido. Para escribir, cada una necesita que la otra suelte el suyo, y ninguna lo soltará hasta que acabe. Es un <T id="interbloqueo">interbloqueo</T>. Con hilos, un programa así se queda colgado, pero una base de datos tiene una salida que los hilos no tienen, y es que sabe deshacer. Un vigilante mira cada cierto tiempo quién espera a quién, y si encuentra un ciclo aborta a una de las que están en él <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.3, p. 83" />. La otra sigue. A la abortada le toca empezar de nuevo.
+
+De las 252 mezclas del banco, con dos fases no sale mal ninguna, y en 140 hay que sacrificar a alguien. En un banco de verdad las cuentas son millones y casi nunca coinciden dos. Gray cita que esperaba una transacción de cada mil, y añade que los interbloqueos crecen con el cuadrado del número de transacciones a la vez y con la cuarta potencia de su tamaño <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«Logging and locking», p. 17" />. Con el doble de datos por transacción, dieciséis veces más.
+
+## El fantasma que no estaba cuando cerraste
+
+<Desarrolla tema="fantasmas" />
+
+Un cerrojo se pone sobre un dato que existe. La lista de tareas de una persona son varias filas, y esta transacción la consulta dos veces, con cerrojos largos en todo lo que encuentra:
+
+<Salida ejemplo="transacciones/aislamiento" paso="fantasma" />
+
+La segunda transacción no ha tocado ninguna fila cerrada, porque la que ha metido es nueva y nadie podía haberle puesto un cerrojo antes de que existiera. A eso se le llama una <Define id="lectura-fantasma">fila fantasma</Define>. El grafo de antes no la ve, porque daba por hecho que los datos eran siempre los mismos.
+
+Una defensa es repetir las búsquedas. Se guardan las condiciones de todas las consultas, se vuelven a hacer al ir a confirmar, y si alguna da otra cosa se aborta.
+
+Otra es poner el cerrojo sobre la condición, «tareas de esta persona», existan o no. Es lo que hace nuestro almacén, que guarda en la tabla el patrón `tarea/*` y mira si encaja con él la clave que se quiere escribir. Con patrones es fácil, pero con condiciones cualesquiera saber si dos se pisan puede costar más que la propia consulta, y pocas bases de datos lo hacen.
+
+Lo que se suele hacer es cerrar en el índice. Las filas están ordenadas por clave en un <T id="arbol-b-mas">árbol B+</T>, y se cierran las que hay y también los huecos entre ellas, de modo que quien quiera meter una fila nueva encuentra cerrado el sitio donde le toca <F id="16_gui_2024_cmu_15445_18_timestampordering" en="§3, pp. 2-3" />.
+
+El cerrojo de un hueco protege de más. Si se cierra entre «compra» y «plancha», no se puede meter «coche», aunque sea de alguien a quien nadie había preguntado por ella. Y si no hay un índice por el que buscar, solo queda cerrar todas las páginas de la tabla o la tabla entera <F id="16_gui_2024_cmu_15445_18_timestampordering" en="§3, p. 3" />.
+
+## Dar número al llegar
+
+<Desarrolla tema="marcas-de-tiempo" />
+
+El bloqueo en dos fases decide sobre la marcha quién va antes, según quién llega primero a cada dato. También se puede decidir al principio. Cada transacción recibe una marca de tiempo al empezar, y todo tiene que quedar como si se hubieran ejecutado por orden de marca.
+
+De cada dato se apuntan dos números, la marca más alta de quien lo ha leído y la de quien lo ha escrito. Con eso se sabe si alguien llega tarde:
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="almacen.py" region="marcas" />
+
+Si la 5 quiere leer un dato que ya ha escrito la 8, ha llegado tarde, porque según el orden prometido tendría que ver lo que había antes de la 8, y eso ya no está. Se aborta y vuelve con un número nuevo. Si quiere escribir un dato que ya ha leído la 8, también, porque la 8 tendría que haber visto lo que se va a escribir ahora. `a_medias` se ocupa de que nadie lea algo sin confirmar.
+
+<Salida ejemplo="transacciones/aislamiento" paso="marcas" />
+
+No puede haber interbloqueos, porque las que esperan son siempre posteriores a la que esperan. A cambio, leer un dato obliga a escribir su marca. Gray lo señalaba entre los problemas del método, y también que donde con cerrojos se espera, aquí se aborta <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«Time-domain addressing», p. 12" />.
+
+Falta decidir de dónde salen los números. El reloj del ordenador se atrasa cuando alguien lo ajusta, y con el cambio de hora hay sesenta minutos que se repiten. Un contador no tiene ese problema, y tiene otros dos. Se acaba algún día, y si la base de datos está repartida en varias máquinas hay que mantenerlo de acuerdo entre todas <F id="16_gui_2024_cmu_15445_18_timestampordering" en="§1, p. 1" />. En <C id="relojes-logicos" /> se ve cómo ordenar sin un reloj común.
+
+## Hacerlo todo y mirar al final si valía
+
+<Desarrolla tema="control-optimista" />
+
+Con dos fases se coge un cerrojo en cada paso, por si acaso, y si dos transacciones casi nunca coinciden casi todos sobran. El <Define id="control-optimista">control optimista</Define> parte de ahí y trabaja en tres fases <F id="16_gui_2024_cmu_15445_18_timestampordering" en="§2, pp. 1-2" />. En la primera, la transacción lee y escribe en un espacio suyo, sin avisar a nadie, y va apuntando lo que ha tocado. Cuando quiere confirmar llega la validación, que comprueba si alguien le ha cambiado algo mientras tanto. Si nadie lo ha hecho, en la tercera se copia de una vez a los datos de todos lo que había escrito, y si no, se tira.
+
+En nuestro almacén la validación son dos líneas:
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="almacen.py" region="optimista" />
+
+Con los médicos funciona:
+
+<Salida ejemplo="transacciones/aislamiento" paso="optimista" />
+
+Alba confirma sin problema. Cuando le toca a Bruno, lo que él había leído de Alba ya no es lo que hay, y se aborta. Si lo intenta otra vez leerá que Alba libra, y se quedará de guardia.
+
+Aquí se mira hacia atrás, a las que ya han confirmado. También se puede mirar hacia delante. La que quiere confirmar compara lo que ha escrito con lo que han leído las que están a medias, y si choca con alguna se aborta una de las dos. Hacia delante hay donde elegir, y se puede sacrificar a la que lleve menos trabajo hecho.
+
+Todo depende de que se acierte con el optimismo. Hemos contado lo que hace cada protocolo con las 252 mezclas del banco y con las 70 de los médicos:
+
+<Salida ejemplo="transacciones/aislamiento" paso="comparar" />
+
+Mira las filas de «optimista». Aborta en 250 de 252 y en 68 de 70, que son todas las que se solapan. Nuestras dos transacciones chocan siempre, y es el peor caso que se le puede dar. Cuando aborta, además, ya se ha hecho el trabajo entero <F id="16_gui_2024_cmu_15445_18_timestampordering" en="§2, «Potential Issues», p. 2" />. Con millones de cuentas y choques muy raros, la misma tabla saldría llena de ceros y nadie habría esperado por un cerrojo.
+
+De las dos últimas filas falta por hablar. La de las instantáneas es la única sin cerrojos en la que el banco sale bien y el hospital, mal.
+
+## Los niveles de SQL
+
+<Desarrolla tema="niveles-de-ansi" />
+
+Hacer que todo sea serializable cuesta esperas o abortos, y hay programas que prefieren ir más deprisa y aceptar alguna rareza, como el que saca la media de las ventas del mes. La norma SQL de 1992 les deja elegir, transacción a transacción, entre cuatro niveles de aislamiento, que define por lo que prohíben <F id="16_pap_1995_berenson_bernstein_gray_critique_ansi_sql_isolation" en="§2.2, pp. 3-4" />:
+
+<Comparativa titulo="Los cuatro niveles de SQL-92 y lo que puede pasar en cada uno">
+
+| | Lectura sucia | Lectura no repetible | Fantasma |
+|---|---|---|---|
+| **`READ UNCOMMITTED`** | Puede | Puede | Puede |
+| **`READ COMMITTED`** | No | Puede | Puede |
+| **`REPEATABLE READ`** | No | No | Puede |
+| **`SERIALIZABLE`** | No | No | No |
+
+</Comparativa>
+
+Se entienden mejor sabiendo con qué cerrojos se hacían. La diferencia entre un nivel y el siguiente es cuánto duran <F id="16_gui_2024_cmu_15445_18_timestampordering" en="§4, p. 3" />. En nuestro almacén son estas líneas:
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="niveles.py" region="niveles" />
+
+Leer sin confirmar es leer sin pedir permiso. Con `READ COMMITTED` se pide un cerrojo corto, que hace esperar si alguien está escribiendo ese dato, y ya no se ve nada a medias. Con `REPEATABLE READ` los de lectura duran hasta el final, y lo leído no cambia. Con `SERIALIZABLE` duran también los de las búsquedas. `SI` y `SSI` no usan cerrojos para leer, y vienen después.
+
+## Lo que la norma se dejó
+
+<Desarrolla tema="critica-de-1995" />
+
+En <Hito id="ms-1995-berenson-ansi-sql-isolation">1995</Hito>, Hal Berenson, Phil Bernstein, Jim Gray, Jim Melton, Elizabeth O'Neil y Patrick O'Neil publicaron una crítica de esas definiciones. La tabla de la norma, decían, es ambigua, y ni con la interpretación más amplia prohíbe todo lo que hay que prohibir <F id="16_pap_1995_berenson_bernstein_gray_critique_ansi_sql_isolation" en="«Abstract», p. 2" />.
+
+La ambigüedad está en las frases. La norma describe la lectura sucia contando que una transacción escribe un dato, otra lo lee y después la primera se anula. ¿Hace falta que se anule para que cuente? Con la interpretación estricta, sí. Con la amplia basta con que la segunda haya leído algo sin confirmar, acabe como acabe la primera. Parece una discusión de abogados hasta que se ve este caso, que es del artículo. Hay 50 euros en cada cuenta y la primera pasa 40 de una a otra. Cuando ha restado y todavía no ha sumado, la segunda lee las dos y ve 60 euros donde hay 100. Nadie se anula, nadie lee dos veces y no hay fantasmas, así que con la interpretación estricta la tabla lo permite hasta en `SERIALIZABLE` <F id="16_pap_1995_berenson_bernstein_gray_critique_ansi_sql_isolation" en="§3, historia H1, p. 6" />. En otro apartado la norma pide que ese nivel sea serializable de verdad, pero lo que todo el mundo recuerda es la tabla.
+
+Y había fenómenos que la norma no nombraba. El primero es la **escritura sucia**, que una transacción escriba encima de lo que otra no ha confirmado. Lo llamaron P0, por delante de los tres de la norma. Aquí dos transacciones ponen el límite de dos tarjetas que tienen que llevar el mismo, una a 600 y la otra a 900:
+
+<Salida ejemplo="transacciones/aislamiento" paso="escritura-sucia" />
+
+Una tarjeta ha quedado con el límite de cada una. Aún peor, si la primera abortara no se sabría qué hacer, porque lo que había antes era 100, y poner 100 borraría lo que ha escrito la segunda. Los autores concluyen que hay que prohibirla en todos los niveles <F id="16_pap_1995_berenson_bernstein_gray_critique_ansi_sql_isolation" en="§3, P0, p. 6" />, y es lo que hace un cerrojo de escritura que dure hasta el final:
+
+<Salida ejemplo="transacciones/aislamiento" paso="escritura-espera" />
+
+El segundo es la actualización perdida, que llamaron P4. La tabla de la norma no dice nada de ella, y con `READ COMMITTED` se puede dar <F id="16_pap_1995_berenson_bernstein_gray_critique_ansi_sql_isolation" en="§4.1, p. 8" />. Muchos sistemas la evitaban en un caso concreto. Un cursor es una marca que recorre el resultado de una consulta fila a fila, y si se mantiene el cerrojo de la fila en la que está, nadie la cambia entre que se lee y se escribe. A eso se le llama estabilidad de cursor, y queda a medio camino entre `READ COMMITTED` y `REPEATABLE READ`.
+
+El programa de la prueba ejecuta cada anomalía en cada nivel con todas las mezclas posibles, y cuenta en cuántas el resultado no se habría podido conseguir de una en una:
+
+<Salida ejemplo="transacciones/aislamiento" paso="tabla" />
+
+Las columnas van con las siglas inglesas. RU, RC y RR son los tres primeros niveles, `nada` es sin ningún cerrojo y 2PL es el bloqueo en dos fases. Cada fila deja de tener números en el nivel que prohíbe esa anomalía. Hasta la columna RR todo va por orden, y cada nivel permite menos que el anterior. En SI se rompe la escalera.
+
+## Una foto del momento en que empezaste
+
+<Desarrolla tema="instantaneas" />
+
+Los cerrojos de lectura tienen un inconveniente muy molesto. Un informe que recorre todas las cuentas las va cerrando a su paso, y mientras no acabe nadie puede hacer un ingreso. En el mismo artículo de 1995, los autores definieron un nivel que ya vendían algunas bases de datos y al que nadie había puesto un nombre preciso, el <Define id="aislamiento-por-instantanea">aislamiento por instantánea</Define> (*snapshot isolation*) <F id="16_pap_1995_berenson_bernstein_gray_critique_ansi_sql_isolation" en="§4.2, p. 9" />.
+
+Cada transacción lee lo que estaba confirmado en el momento en que empezó, como si le hubieran hecho una foto a la base de datos. Lo que confirmen las demás no lo ve. Lo que escribe ella lo guarda aparte y se lo enseña solo a sí misma.
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="almacen.py" region="instantanea" />
+
+`versiones` guarda, para cada dato, todos los valores que ha tenido y cuándo se confirmó cada uno. `reloj` sube con cada confirmación. `ultima` busca el último valor confirmado que ya existía en el instante que se le pide.
+
+Con esto desaparece de un golpe todo lo que venía de leer en mal momento. Esto es otra anomalía que se podía dar con `READ COMMITTED`. Una transacción lee las dos cuentas y, entre una lectura y otra, alguien pasa 50 euros:
+
+<Salida ejemplo="transacciones/aislamiento" paso="sesgo-de-lectura" />
+
+Ha visto 250 euros donde hay 200, sin leer nada sucio ni leer dos veces. Es un sesgo de lectura. Con una instantánea, la segunda lectura sigue en la misma foto:
+
+<Salida ejemplo="transacciones/aislamiento" paso="sesgo-con-instantanea" />
+
+Queda el caso de las que escriben. Si dos leen un saldo de 100 en la misma foto y cada una le suma lo suyo, se perdería un ingreso. Al confirmar se hace una comprobación:
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="almacen.py" region="gana-el-primero" />
+
+Si alguien ha confirmado una versión nueva de algo que esta transacción también ha escrito, se aborta. La primera que confirma gana (*first committer wins*):
+
+<Salida ejemplo="transacciones/aislamiento" paso="perdida-con-instantanea" />
+
+Compara `valida` con la del control optimista. Allí se miraba si había cambiado algo de lo que se había *leído*. Aquí solo se mira lo que se ha *escrito*. Es menos trabajo, y un informe que solo lee no tiene por qué abortarse. Guarda esa diferencia, porque por ahí se han escapado los médicos.
+
+## Guardar lo viejo un rato más
+
+<Desarrolla tema="varias-versiones" />
+
+Para que una foto siga valiendo, los valores viejos tienen que seguir en algún sitio. A los sistemas que guardan varias versiones de cada dato se les llama de control de concurrencia multiversión (MVCC). La ventaja se resume en una frase que Ports y Grittner llaman mantra. Quien lee no bloquea a quien escribe, y quien escribe no bloquea a quien lee <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§3, p. 3" />.
+
+En <Epi c="implementacion">PostgreSQL, modificar una fila es crear otra</Epi>. Cada una lleva el número de la transacción que la creó y, cuando deja de valer, el de la que la sustituyó. Con esos dos números y la lista de transacciones que entran en su foto, cada lector sabe si una fila existe para él. Otras bases de datos cambian la fila en su sitio y guardan aparte lo necesario para reconstruir las versiones anteriores <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§5.1, p. 6" />.
+
+La idea venía de antes. Gray describe en 1981 una propuesta de Dave Reed en la que a los datos se les va añadiendo historia. Para referirse a un objeto se da un nombre y un momento, y cada valor lleva apuntado desde cuándo y hasta cuándo fue el bueno <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«Time-domain addressing», p. 10" />. Permite preguntar cómo estaban las cuentas el 31 de diciembre. A Gray le recordaba a los contables, que no borran nunca un asiento y añaden otro que lo corrige.
+
+Guardarlo todo para siempre no se puede, así que alguien tiene que tirar las versiones que ya no puede ver nadie. Para eso hay que saber cuándo empezó la transacción más antigua que sigue viva. Una que se quede abierta toda la tarde, porque alguien se fue a comer con la ventana sin cerrar, obliga a conservar todo lo que se ha cambiado desde entonces.
+
+## Cada uno respeta la regla y entre los dos la rompen
+
+<Desarrolla tema="sesgo-de-escritura" />
+
+Vuelve a la tabla de las anomalías y mira la columna SI. Las seis primeras filas están vacías, y en las dos últimas hay más casos malos que sin ningún cerrojo.
+
+La séptima es la de los médicos. Los dos leen las mismas dos filas y cada uno escribe una distinta, de modo que la regla de la primera que confirma compara lo que han escrito, no encuentra nada en común y deja pasar a los dos. Lo que uno había leído lo ha cambiado el otro, y eso no lo mira nadie. Se llama <Define id="sesgo-de-escritura">sesgo de escritura</Define> (*write skew*), y en el artículo de 1995 es la anomalía A5B, junto a la A5A, que es el sesgo de lectura <F id="16_pap_1995_berenson_bernstein_gray_critique_ansi_sql_isolation" en="§4.2, pp. 9-10" />. Su ejemplo es de un banco en el que un matrimonio tiene dos cuentas y la suma no puede bajar de cero.
+
+En 68 de las 70 mezclas acaban los dos librando. Las otras dos son las que van en serie. La foto, que protege de todo lo demás, aquí garantiza el desastre, porque hace que ninguno vea lo que está haciendo el otro.
+
+La última fila es más escurridiza. Una persona no puede tener más de ocho horas de tareas. Dos compañeros le apuntan una hora a la vez:
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="escenas.py" region="tareas" />
+
+<Salida ejemplo="transacciones/aislamiento" paso="filas-nuevas" />
+
+Nueve horas. Cada uno ha metido una fila nueva, así que ni siquiera hay una fila común que pudiera haberse cerrado de antemano.
+
+Berenson y los demás sacan de aquí dos conclusiones <F id="16_pap_1995_berenson_bernstein_gray_critique_ansi_sql_isolation" en="§4.2, observaciones 9 y 10, p. 10" />. `REPEATABLE READ` y las instantáneas no se pueden ordenar. El primero deja pasar fantasmas y para a los médicos, y las otras hacen justo lo contrario. Y si se toma la tabla de la norma al pie de la letra, una instantánea la cumple entera, porque no tiene ninguna de las tres anomalías. Una base de datos podía ponerle el nombre de `SERIALIZABLE` con esa tabla en la mano.
+
+<Lamina id="lam-cuatro-historias" />
+
+## Vigilar quién leyó lo que otro ha cambiado
+
+<Desarrolla tema="serializar-sobre-instantaneas" />
+
+Se puede cerrar ese agujero sin renunciar a las fotos. La <Define id="serializacion-sobre-instantaneas">serialización sobre instantáneas</Define> (*serializable snapshot isolation*, SSI) la propusieron Cahill, Röhm y Fekete, y PostgreSQL fue la primera base de datos de uso corriente que la llevó, en su versión 9.1 <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§1, p. 1" />.
+
+Piensa en las flechas del grafo cuando todas leen de una foto. Si una transacción lee un dato y otra, que va a la vez, escribe una versión nueva, la primera no la ha visto. En cualquier orden en serie que dé lo mismo, la que leyó tiene que ir antes que la que escribió. Es una antidependencia, la misma relación que hay entre <C id="renombrado-de-registros">una instrucción que lee un registro y la siguiente que lo machaca</C>.
+
+Con los médicos salen dos. Alba no ha visto lo que escribe Bruno, así que va antes que él. Bruno no ha visto lo que escribe Alba, así que va antes que ella. Ya hay un ciclo.
+
+Buscar ciclos en cada operación sale caro. Por suerte, con instantáneas los ciclos tienen una forma particular. Está demostrado que en todos hay dos antidependencias seguidas, de una transacción a otra y de esa a una tercera, que puede ser la primera otra vez <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§3.2, teorema 1, p. 4" />. Basta entonces con vigilar si a alguna transacción le llega una de esas flechas y le sale otra. Si pasa, se aborta a una de las implicadas.
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="almacen.py" region="flechas" />
+
+Para saber quién ha leído qué, PostgreSQL pone en cada lectura un cerrojo que llama SIREAD. De cerrojo tiene poco, porque no hace esperar a nadie. Es un apunte, y se conserva incluso después de confirmar, mientras siga viva alguna transacción que coincidiera con esa <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§3.3, p. 5" />. En nuestro almacén son los conjuntos `leido` y `escrito`.
+
+<Salida ejemplo="transacciones/aislamiento" paso="guardia-ssi" />
+
+La segunda flecha aparece cuando Bruno escribe, y ahí se acaba. Con el instrumento puedes hacer de los dos médicos, elegir en qué orden se mezclan y ver aparecer las flechas:
+
+<Instrumento id="ins-medicos-de-guardia" />
+
+### Abortar por si acaso
+
+Dos flechas seguidas hay en todos los ciclos, y también en historias que no tienen ninguno. Lo vemos con el otro ejemplo del artículo, que necesita tres transacciones <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§2.1.2, pp. 2-3" />:
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="recibos.py" region="recibos" />
+
+Una tienda va metiendo recibos en un lote numerado. Al final del día se cierra el lote y se empieza otro, y un informe suma el último cerrado. La regla es que, una vez sacado el informe, a ese lote no le puede entrar nada más.
+
+<Salida ejemplo="transacciones/aislamiento" paso="recibos" />
+
+El recibo y el cierre solos no dan problemas en ninguna de sus 20 mezclas, ni siquiera con instantáneas. Al añadir el informe, que no escribe nada, salen mal 45 de 1680. Una transacción que solo lee ha visto un estado que no ha existido en ningún orden. Que eso fuera posible fue una sorpresa cuando Fekete y otros lo descubrieron <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§2.1.2, p. 3" />. La SSI aborta justo esas 45.
+
+En la tercera prueba al informe le dan el número del lote en vez de leerlo. Ya no sabe si el cierre ha ocurrido, y se le puede colocar en la fila antes que los otros dos, así que no hay ningún ciclo. Las dos flechas siguen ahí, y se aborta a alguien en 414 de 560 mezclas sin ninguna necesidad. PostgreSQL afina más que nosotros, porque mira también quién ha confirmado primero, y se libra de una parte. No de todas <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§3.3.1, p. 5" />.
+
+Un aborto de más no estropea nada, solo cuesta repetir el trabajo. Lo que sí exige es que la aplicación sepa repetirlo. Con este nivel, cualquier transacción puede volver con un «no se ha podido, inténtalo otra vez», aunque el programa no tenga ningún error.
+
+## Las que solo leen pueden librarse
+
+<Desarrolla tema="transacciones-de-solo-lectura" />
+
+Una copia de seguridad es una transacción que lee la base de datos entera y tarda horas. Con SSI es una mala vecina. Deja un apunte por cada fila que lee, y obliga a conservar los de todas las demás hasta que acabe. Y si a la tercera hora la abortan, hay que empezar de cero.
+
+Ports y Grittner demostraron algo que ayuda. Si la primera de las tres solo lee, para que haya un ciclo la última tiene que haber confirmado antes de que la primera hiciera su foto <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§4.1, teorema 3, p. 5" />. De ahí sale la idea de instantánea segura. Al empezar se apunta qué transacciones que escriben están a medias. Si todas acaban sin haber formado una de esas parejas con alguien que confirmó antes de la foto, ya no hay peligro. La que lee puede tirar sus apuntes y seguir tan tranquila. Y si al empezar no había ninguna escribiendo, la foto es segura desde el principio.
+
+El problema es que eso se sabe después. Para la copia de seguridad hay otra opción, que es esperar antes de empezar. Con `BEGIN TRANSACTION READ ONLY, DEFERRABLE`, PostgreSQL hace una foto y no deja leer nada hasta saber si es segura. Si no lo es, hace otra. Desde que arranca, la transacción no apunta nada y nadie la puede abortar. En sus pruebas, con la base de datos muy cargada, la mitad esperó menos de dos segundos y todas menos de veinte <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§4.3, p. 6, y §8.4, p. 12" />.
+
+## Lo que costó hacerlo bien
+
+<Desarrolla tema="lo-que-cuesta-serializar" />
+
+Los mismos autores midieron su versión contra dos rivales, las instantáneas de siempre y un bloqueo en dos fases que programaron para comparar <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§8, p. 11" />.
+
+La primera prueba imita a un almacén que recibe pedidos, inspirada en TPC-C, con una transacción añadida a propósito para que las instantáneas pudieran fallar. Con todos los datos en la memoria, para que se notara el gasto de procesador, la SSI rindió un 5 % menos que las instantáneas. Fue más rápida que los cerrojos con todas las mezclas de lecturas y escrituras que probaron, y la ventaja crecía cuando casi todo era leer.
+
+La segunda es una web de subastas en la que el 85 % de las transacciones solo leen:
+
+<Comparativa titulo="Una web de subastas en PostgreSQL 9.1, según Ports y Grittner">
+
+| | Peticiones por segundo | Transacciones que hubo que repetir |
+|---|---|---|
+| Instantáneas | 435 | 0,004 % |
+| SSI | 422 | 0,03 % |
+| Dos fases | 208 | 0,76 % |
+
+</Comparativa>
+
+La SSI pierde un 3 %, y los cerrojos, más de la mitad. Quien pide la lista de pujas de una categoría estorba a todos los que quieren pujar. Que los cerrojos aborten más llama la atención, y son interbloqueos.
+
+El resumen del artículo dice que cuesta menos de un 7 % <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§1, p. 1" />. Eso vale para esas cargas y esas máquinas. En otra prueba muy pequeña, pensada para que casi todo fueran conflictos, solo apuntar las lecturas se llevaba entre un 10 y un 20 % del procesador. Y ninguna de esas cargas se parece a nuestros médicos, que chocan siempre.
+
+## Lo que hace tu base de datos si no le dices nada
+
+<Desarrolla tema="aislamiento-debil-en-la-practica" />
+
+Lo normal es que no sea serializable. PostgreSQL trabaja en `READ COMMITTED` mientras no se le pida otra cosa <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§2, p. 2" />. Peter Bailis repasó dieciocho bases de datos y solo tres venían en serializable. Ocho no lo ofrecían de ninguna manera, y entre ellas contaba a Oracle, porque lo que allí se llama `SERIALIZABLE` es aislamiento por instantánea <F id="16_lib_2015_bailis_hellerstein_stonebraker_readings_in_database_systems_5ed" en="cap. 6, p. 19" />. Es de 2015, y conviene mirar la documentación de la tuya.
+
+Los nombres tampoco ayudan. `REPEATABLE READ` en PostgreSQL es aislamiento por instantánea <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§5.1, p. 6" />. Para lo que hemos llamado así, que son cerrojos de lectura hasta el final, hace falta otra base de datos. Con los médicos, una falla y la otra no.
+
+Bailis cuenta que pocos programadores de los que preguntó sabían que estaban en un nivel débil. A veces se paga. En Flexcoin, una casa de cambio de bitcoins, alguien lanzó muchas retiradas a la vez. Cada una leía el saldo, restaba y lo volvía a escribir, sin que nada lo protegiera, y el atacante sacó más de lo que tenía. La empresa quebró <F id="16_lib_2015_bailis_hellerstein_stonebraker_readings_in_database_systems_5ed" en="cap. 6, p. 20" />. Es nuestra actualización perdida.
+
+¿Cómo es que no pasa todos los días? El mismo Bailis sospecha que la mayoría de las aplicaciones tienen poca gente a la vez, y sin coincidencias cualquier nivel se comporta como serializable <F id="16_lib_2015_bailis_hellerstein_stonebraker_readings_in_database_systems_5ed" en="cap. 6, p. 21" />. Eso cambia el día que la aplicación tiene éxito.
+
+Hemos llevado el caso de los médicos a SQLite, que sí es una base de datos de verdad, con dos conexiones abiertas:
+
+<Codigo ejemplo="transacciones/con-sqlite" archivo="guardia.py" region="libra" />
+
+<Salida ejemplo="transacciones/con-sqlite" paso="ejecutar" />
+
+<Epi c="implementacion">SQLite trabaja aquí con instantáneas, y solo deja escribir a quien tenga la última</Epi>. Alguien ha confirmado algo desde que Bruno hizo su foto, no importa qué, y ya no puede escribir. Es una regla tosca, que rechazaría también a quien quisiera cambiar una fila que no tiene nada que ver. A cambio no hay sesgo de escritura que valga, y al volver a empezar Bruno ve que solo queda él.
+
+Si tu base de datos no te da un nivel serializable, o no quieres pagarlo en todas partes, hay remedios para una transacción concreta <F id="16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb" en="§2.2, p. 3" />. Se puede leer con `SELECT … FOR UPDATE`, que coge ya el cerrojo de escribir. Se puede hacer que todas las que podrían chocar escriban en una misma fila puesta para eso, y así el conflicto se ve. Y si la regla se le puede contar a la base de datos, como que un identificador no se repita, la vigila ella en cualquier nivel. Lo difícil es acordarse de todas las parejas de transacciones que podrían chocar, también con las que alguien escriba el año que viene.
+
+## Un viaje no cabe en una transacción
+
+<Desarrolla tema="transacciones-largas-y-anidadas" />
+
+Gray terminaba su artículo con lo que la idea no sabía resolver. Su ejemplo es una agencia de viajes. El cliente pide un viaje, la agencia reserva los vuelos, luego el coche y luego el hotel, y a los tres días el cliente se arrepiente <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«Nested transactions», p. 19" />.
+
+Para el cliente todo eso es una sola cosa, que sale entera o no sale. Para la línea aérea, la reserva es una transacción suya que confirmó el lunes. Hay transacciones dentro de transacciones, y las de dentro ya no se pueden abortar.
+
+Además dura días. Con cerrojos hasta el final, los asientos quedarían cerrados mientras el cliente se lo piensa. Con instantáneas o con validación, lo más probable es que al confirmar haya cambiado algo. Y los interbloqueos, que crecían con la cuarta potencia del tamaño, dejarían de ser raros <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«Long-lived transactions», p. 21" />.
+
+Su propuesta es renunciar a deshacer. Cada transacción pequeña confirma cuando acaba, y deja apuntado cómo se compensa. La de reservar un vuelo apunta la de cancelarlo. Si el viaje se cae, se ejecutan las compensaciones de lo que ya estaba hecho, de la última a la primera. Los demás han visto mientras tanto un asiento ocupado que luego quedó libre, así que se ha perdido el aislamiento para conservar el «todo o nada». Cuando ni siquiera hay compensación posible, Gray sugiere mandarle un mensaje a una persona que diga «socorro, no sé qué hacer con esto» <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«Nested transactions», p. 20" />. En <C id="transacciones-distribuidas" /> la misma idea aparece con otro nombre, cuando cada paso está en una máquina.
+
+En todo el capítulo, confirmar ha sido una línea que cambia un par de diccionarios en la memoria. Ninguno de nuestros almacenes sobrevive a que alguien desenchufe la máquina en medio de esa línea, y ni siquiera sabría decir al volver a cuáles les había dicho que sí. De eso se encarga <C id="registro-y-recuperacion" />.
+
+## Ejercicios
+
+<Ejercicio id="el-grafo-de-los-medicos" titulo="El grafo de los médicos" tipo="lapiz">
+
+Llama A a la fila de Alba y B a la de Bruno. La historia del principio es `r1(A) r1(B) r2(B) r2(A) w1(A) w2(B)`. Dibuja su grafo de dependencias y di si es serializable. Después cambia de sitio un solo paso, sin salirte de lo que harían los programas, para que lo sea.
+
+<Pista>
+
+Busca parejas de transacciones distintas sobre la misma fila en las que alguna escriba. Hay dos.
+
+</Pista>
+
+<Solucion>
+
+Los conflictos son `r2(A) w1(A)`, que da una flecha de la 2 a la 1, y `r1(B) w2(B)`, que la da de la 1 a la 2. Hay un ciclo y no es serializable.
+
+Basta con llevar `w1(A)` delante de `r2(A)`. La historia queda `r1(A) r1(B) r2(B) w1(A) r2(A) w2(B)` y las dos flechas van de la 1 a la 2. Eso dice el grafo. En la aplicación pasa algo más, porque ahora la 2 lee que Alba está libre y ya no hace `w2(B)`. El grafo trata los pasos como si vinieran dados y no sabe por qué se da cada uno.
+
+El error más corriente es poner flechas entre lecturas, o fijarse en que las dos escriben en filas distintas y concluir que no hay conflicto. Es justo lo que hace el aislamiento por instantánea.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="uno-si-y-otro-no" titulo="Una de cada" tipo="lapiz">
+
+`REPEATABLE READ` con cerrojos y el aislamiento por instantánea no se pueden ordenar. Escribe una historia que el primero impida y el segundo deje pasar, y otra al revés. En las dos, que participen dos transacciones y que el resultado no se pueda conseguir en serie.
+
+<Pista>
+
+Uno cierra las filas que lee y no las que todavía no existen. El otro no cierra nada y solo compara escrituras.
+
+</Pista>
+
+<Solucion>
+
+La que impide `REPEATABLE READ` y deja pasar la instantánea es la de los médicos. Con cerrojos, cada uno tendría cerradas las dos filas y ninguno podría escribir hasta que el otro acabara.
+
+Al revés, la del fantasma. La 1 busca las tareas, la 2 añade una y confirma, y la 1 vuelve a buscar. Con cerrojos en las filas que había, la nueva entra sin problema. Con una instantánea, la segunda búsqueda usa la misma foto que la primera y no la ve.
+
+Un intento frecuente para la segunda es el sesgo con filas nuevas, el de las nueve horas. No sirve, porque ese lo dejan pasar los dos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="flechas-sin-ciclo" titulo="Abortar a un inocente" tipo="instrumento">
+
+Con tres transacciones en el instrumento del grafo, encuentra una historia sin ciclo en la que a una le llegue una antidependencia y le salga otra. Tienen que coincidir en el tiempo la 1 con la 2 y la 2 con la 3. ¿A quién abortarías si hubiera que elegir, y qué se pierde?
+
+<Instrumento id="ins-grafo-de-dependencias" />
+
+<Pista>
+
+Una antidependencia es una lectura seguida de una escritura de otra sobre el mismo dato. Necesitas dos, encadenadas, sobre datos distintos.
+
+</Pista>
+
+<Solucion>
+
+Una muy corta es `r1(A) r2(B) w2(A) w3(B)`. La 1 no ha visto lo que la 2 escribe en A, y la 2 no ha visto lo que la 3 escribe en B. Las flechas van de la 1 a la 2 y de la 2 a la 3, y de la 3 no sale ninguna. Vale como 1, 2, 3 en serie.
+
+La regla de la SSI ve una transacción con una flecha que llega y otra que sale, la 2, y aborta a alguien. Si cae la 2, desaparecen las dos flechas. Si cae la 1, que solo leía, se repite poco trabajo y el dato que escribe la 2 no se pierde. Para saber que no hacía falta abortar a ninguna habría que haber seguido también las demás clases de flecha y buscar el ciclo entero, que es lo que se quería evitar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="leer-para-escribir" titulo="Leer para escribir" tipo="codigo">
+
+Con dos fases, 140 de las 252 mezclas del banco acaban en interbloqueo, y vienen de lo mismo, dos que leen y luego quieren escribir lo que han leído.
+
+Añade a `Cerrojos` un método `reserva(tx, clave)` que lea y se quede ya con el cerrojo exclusivo, y cambia las dos transacciones para que lo usen. ¿Cuántos interbloqueos quedan? Haz lo mismo con los médicos y explica por qué no se arregla igual.
+
+<Pista>
+
+`pide` ya sabe coger un cerrojo exclusivo. Solo hay que pedirlo antes.
+
+</Pista>
+
+<Pista>
+
+Alba reserva primero su fila y después la de Bruno. ¿En qué orden las reserva él?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="almacen.py" region="reserva" />
+
+<Codigo ejemplo="transacciones/aislamiento" archivo="reserva.py" region="reserva" />
+
+<Salida ejemplo="transacciones/aislamiento" paso="reserva" />
+
+En el banco no queda ninguno. Las dos transacciones empiezan por Ana, la que llega segunda espera ahí y no tiene nada cogido que le haga falta a la otra.
+
+Los médicos reservan cada uno su fila y luego la del compañero, así que pueden quedarse con una cada uno esperando la contraria. Quedan 40 de 70. Si los dos reservan por orden alfabético, ninguno. Es el mismo remedio que con <C id="patologias-concurrentes">los cerrojos de los hilos</C>, poner un orden y que todos lo sigan.
+
+Se paga con menos simultaneidad. Con `reserva`, dos transacciones que solo querían mirar también se esperarían, y por eso hay que usarla solo si después se va a escribir. En SQL es `SELECT … FOR UPDATE`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="vender-entradas" titulo="Vender entradas" tipo="diseno">
+
+Una web vende entradas numeradas para un concierto. Al abrir la venta entran 50 000 personas en un minuto a por 10 000 butacas. Cada una ve el plano, elige una butaca, tiene diez minutos para pagar y recibe un correo con la entrada. Nadie puede comprar más de cuatro, sumando todas sus compras.
+
+Di qué transacciones harías, qué hay en cada una y en qué nivel de aislamiento. ¿Qué anomalía te preocupa en cada caso?
+
+<Pista>
+
+¿Qué partes duran milisegundos y cuáles duran minutos? Una transacción no puede esperar a que alguien busque la tarjeta.
+
+</Pista>
+
+<Pista>
+
+El límite de cuatro entradas se parece mucho a una de las filas de la tabla de anomalías.
+
+</Pista>
+
+<Solucion>
+
+El plano es una lectura que no decide nada. Con `READ COMMITTED` basta, y si enseña libre una butaca que acaba de venderse, la persona se enterará al elegirla.
+
+Elegir butaca es una transacción corta que la marca como apartada hasta dentro de diez minutos. Puede ser una sola orden, «ponla a mi nombre si está libre o si su plazo ha vencido», y mirar si ha cambiado alguna fila. Dos personas que van a por la misma escriben en la misma fila, así que el conflicto lo ve cualquier nivel que impida la actualización perdida. La mayoría de los choques serán por las butacas buenas, y conviene que quien pierde lo sepa enseguida y elija otra, sin reintentar la misma.
+
+El límite de cuatro es el sesgo con filas nuevas. Quien abra cinco pestañas a la vez cuenta cuatro veces tres entradas y aparta una más en cada una. Ni las instantáneas ni `REPEATABLE READ` lo paran. Hace falta serializable, o escribir también en una fila de esa persona con su número de entradas, para que el conflicto exista. Lo segundo solo hace esperar a la misma persona consigo misma, y es lo que yo haría.
+
+Pagar tarda y ocurre en otro sitio. Va fuera de cualquier transacción, con un número para que un reintento no cobre dos veces. Cuando el banco dice que sí, otra transacción corta comprueba que la butaca sigue apartada a ese nombre y la marca vendida. Si el plazo venció y la tiene otra persona, no hay nada que deshacer en la base de datos, y sí una compensación, que es devolver el dinero.
+
+El correo se apunta en una tabla dentro de esa última transacción, y otro proceso lo manda.
+
+Ponerlo todo en serializable y reintentar es una respuesta defendible y mucho más fácil de revisar. Con esta carga habría que medir antes cuántas transacciones se abortan en el primer minuto.
+
+</Solucion>
+
+</Ejercicio>

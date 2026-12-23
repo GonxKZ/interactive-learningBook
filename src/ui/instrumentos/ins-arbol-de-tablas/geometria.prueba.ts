@@ -18,6 +18,7 @@ import {
   deCerca,
   dibujar,
   dondeMirar,
+  guardadaEn,
   rachasDe,
 } from './geometria.ts';
 import type { Dibujado, Franja } from './geometria.ts';
@@ -260,6 +261,19 @@ function ultimosSucesos(configuracion: Configuracion): readonly Suceso[] {
   const accion = penultimo === undefined ? null : motor.siguiente(penultimo);
   return penultimo === undefined || accion === null ? [] : motor.reducir(penultimo, accion).sucesos;
 }
+
+describe('lo que está guardado', () => {
+  it('con pocas no hay nada, y con muchas cada hoja está en su mazo y cada línea en su hoja', () => {
+    const [pocas, muchas] = [enElPaso(tres, -1), enElPaso(separadas, 1)];
+    const [linea, tabla, pagina] = [`tabla-0-${Math.floor(X / 512)}`].flatMap((una) => [`${una}/linea-0`, una, `pagina-${X - 344}`]); // prettier-ignore
+    const donde = (id = '') => [guardadaEn(id, pocas), guardadaEn(id, muchas)];
+    expect(donde(linea)).toEqual([null, tabla]);
+    expect(donde(tabla)).toEqual([null, 'piso-0']);
+    expect(donde(pagina)).toEqual([null, 'paginas']);
+    expect(donde('piso-0')).toEqual([null, null]);
+    expect(donde('no-existe')).toEqual([null, null]);
+  });
+});
 
 describe('el sitio que se deja', () => {
   it('es desde el principio el que hará falta al final', () => {

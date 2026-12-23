@@ -25,6 +25,7 @@ import {
   deCerca,
   dibujar,
   dondeMirar,
+  guardadaEn,
 } from './geometria.ts';
 import type { Franja, Hilo, Hueco, Renglon, TablaDibujada } from './geometria.ts';
 import { accionesDelLector, viajes } from './movimiento.ts';
@@ -375,5 +376,6 @@ export default registrarVista(mesaDelArbol, {
   Vista,
   viajes,
   acciones: accionesDelLector,
+  guardadaEn,
   ajustes,
 });

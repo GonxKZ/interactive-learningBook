@@ -19,6 +19,7 @@ import {
   tablasPara,
 } from '#dominio/instrumentos/ins-arbol-de-tablas/arbol.ts';
 import type { Piso, Tabla } from '#dominio/instrumentos/ins-arbol-de-tablas/arbol.ts';
+import { examinar } from '#dominio/instrumentos/ins-arbol-de-tablas/piezas.ts';
 import type { Estado, Orden, Suceso } from '#dominio/instrumentos/ins-arbol-de-tablas/estado.ts';
 import {
   LAS_PAGINAS,
@@ -274,6 +275,10 @@ function mazosDe(tablas: readonly TablaDibujada[], renglones: readonly Renglon[]
     ),
   ];
 }
+
+/** Con muchas, una hoja puede estar en su mazo, y una línea, en su hoja. */
+export const guardadaEn = (id: string, estado: Estado): string | null =>
+  lasDelFinal(estado).length > DE_CERCA ? (examinar(estado, id)?.padre ?? null) : null;
 
 /** La página en la que está pasando algo. */
 export function dondeMirar({ tarea }: Estado, sucesos: readonly Suceso[]): number | null {

@@ -1,0 +1,58 @@
+{
+  "id": "patrones-funcionales/copias",
+  "huella": "be97962d50881a18fe5ed20979b74367bcd84041be5fefb4e2b1135d69e46247",
+  "huellas": {
+    "manifiesto": "09c8bcb0f0b378c4ccfb163428d557a8bf47b43de4cf38f674bc8e8d399e4fb4",
+    "archivos": [
+      {
+        "nombre": "resumen.rs",
+        "huella": "02a2f2ec12255d4b2ed0eda5189363d9ac475f7d99a6220c5b22213b1794c63f"
+      },
+      {
+        "nombre": "copias.sh",
+        "huella": "4f95fe32a8b68ef8321b6578a275effe00a1978e6bcfa408b72194ac4699373e"
+      },
+      {
+        "nombre": "una-sola.rs",
+        "huella": "cdbf19483912168dc205410ad0011134ecd8edae88bd10070b5735ae46a25205"
+      },
+      {
+        "nombre": "dyn.sh",
+        "huella": "c903a6ae6e60b714e3a461a934b4b5a4eeb4ffc911a21fcf7d9b4bf047827146"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:05:22.933Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "resumen",
+      "orden": "rustc --edition 2024 -D warnings -O resumen.rs && ./resumen",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Suma(35843)\nMejor(Some(9912))\n(Suma(35843), Mejor(Some(9912)))\n(Suma(0), Mejor(None))\n",
+      "errores": ""
+    },
+    {
+      "id": "copias",
+      "orden": "bash copias.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "total       135 bytes\nmejor       313 bytes\nlas_dos     388 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "dyn",
+      "orden": "bash dyn.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           funciones   bytes   instrucciones\ncopias             8     816             6,3\ndyn                9     202            10,2\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "resiliencia-entre-servicios/atasco",
+  "titulo": "Reintentar después de una parada",
+  "archivos": [
+    "atasco.py",
+    "a_la_vez.py"
+  ],
+  "pasos": [
+    {
+      "id": "parada",
+      "titulo": "Dos segundos parado",
+      "orden": "python3 atasco.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con presupuesto"
+        }
+      }
+    },
+    {
+      "id": "a-la-vez",
+      "titulo": "Mil clientes a la vez",
+      "orden": "python3 a_la_vez.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "doble_con_azar"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

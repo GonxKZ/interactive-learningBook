@@ -1,0 +1,57 @@
+{
+  "id": "repartir-datos/copias",
+  "titulo": "Escribir en unas copias y leer de otras",
+  "archivos": [
+    "quorum.py",
+    "marcas.py",
+    "relajado.py"
+  ],
+  "pasos": [
+    {
+      "id": "quorum",
+      "titulo": "Cuántas lecturas ven lo último",
+      "orden": "python3 quorum.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100 %"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "marcas",
+      "titulo": "Dos lecturas durante una escritura",
+      "orden": "python3 marcas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "540 historias"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "relajado",
+      "titulo": "Escribir donde no tocaba y devolverlo",
+      "orden": "python3 relajado.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos libros"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

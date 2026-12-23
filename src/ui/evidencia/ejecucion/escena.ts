@@ -272,6 +272,24 @@ const conMenosALaVista = (enfoque: Enfoque): readonly Enfoque[] => {
   return [soloLoEscrito, { ...soloLoEscrito, filas: 2 }, { ...soloLoEscrito, filas: 1 }];
 };
 
+/**
+ * Cuántas filas de cada compuesto hacen falta para que se vea todo lo que nombra la frase. Una basta si solo se ha
+ * escrito en un campo, o si la frase dice cuántas casillas han cambiado. Al enlazar una lista se escriben dos.
+ */
+function filasParaVerLoEscrito(datos: readonly DatoEnMemoria[], { recien, juntas }: Enfoque): number {
+  if (juntas) return 1;
+  return Math.max(
+    1,
+    ...datos.map((dato) => {
+      const suyas = hojas(dato);
+      const primera = suyas.findIndex(({ id }) => recien.has(id));
+      const ultima = suyas.findLastIndex(({ id }) => recien.has(id));
+      // Detrás de lo que interesa se deja ver otra fila, y no le puede quitar el sitio a la primera.
+      return primera === ultima ? 1 : Math.min(suyas.length, ultima - primera + 2);
+    }),
+  );
+}
+
 /** De enseñar menos a enseñar más. */
 const DE_MENOS_A_MAS = ['canto', 'cerrada', 'doblada', 'apretada', 'entera'] as const;
 
@@ -668,7 +686,7 @@ export class Disposicion {
     // Entre dos variables del ejemplo puede haber cientos de bytes de la biblioteca: no se cuentan.
     const doblada = detalle === 'doblada';
     const filas = filasDe(datos, {
-      maximo: doblada ? 1 : 2,
+      maximo: doblada ? filasParaVerLoEscrito(datos, enfoque) : 2,
       interes: enfoque.interes,
       aLaVista: doblada ? enfoque.aLaVista : undefined,
     }).filter(({ clase }) => clase !== 'hueco');

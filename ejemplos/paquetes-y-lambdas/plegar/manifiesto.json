@@ -1,0 +1,126 @@
+{
+  "id": "paquetes-y-lambdas/plegar",
+  "titulo": "Las cuatro formas de plegar",
+  "archivos": [
+    "cuatro.cpp",
+    "vacios.cpp",
+    "vacio.cpp",
+    "precedencia.cpp",
+    "sin-parentesis.cpp",
+    "corto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuatro",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5 9\n85 -91"
+        }
+      }
+    },
+    {
+      "id": "cuatro-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5 9\n85 -91"
+        }
+      }
+    },
+    {
+      "id": "vacios",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra vacios.cpp -o vacios && ./vacios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false 0"
+        }
+      }
+    },
+    {
+      "id": "vacios-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vacios.cpp -o vacios && ./vacios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false 0"
+        }
+      }
+    },
+    {
+      "id": "vacio",
+      "titulo": "Restar nada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c vacio.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "fold of empty expansion over operator-"
+      }
+    },
+    {
+      "id": "vacio-clang",
+      "titulo": "Restar nada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c vacio.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "unary fold expression has empty expansion for operator '-' with no fallback value"
+      }
+    },
+    {
+      "id": "precedencia",
+      "titulo": "Una multiplicación dentro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c precedencia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no unexpanded parameter packs in binary fold"
+      }
+    },
+    {
+      "id": "precedencia-clang",
+      "titulo": "Una multiplicación dentro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c precedencia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expression not permitted as operand of fold expression"
+      }
+    },
+    {
+      "id": "sin-parentesis",
+      "titulo": "Sin paréntesis",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-parentesis.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected"
+      }
+    },
+    {
+      "id": "corto",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra corto.cpp -o corto && ./corto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "miro el 2, miro el 4, miro el 7, false"
+        }
+      }
+    },
+    {
+      "id": "corto-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra corto.cpp -o corto && ./corto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "miro el 2, miro el 4, miro el 7, false"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

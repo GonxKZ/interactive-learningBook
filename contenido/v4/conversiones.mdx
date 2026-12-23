@@ -76,11 +76,11 @@ En <C id="enteros">Cómo se guarda un entero</C> se sumaban dos `short` y salía
 
 <Salida ejemplo="conversiones/promociones" paso="ejecutar" />
 
-`VER` es una macro que escribe la expresión, su tipo y lo que vale. Ninguno de los siete primeros se queda en su tipo. Los `char`, los `bool`, los `short` y los `enum` corrientes se convierten en `int` antes de operar, y a eso se le llama <Define id="promocion-entera">promoción entera</Define> <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.7" />. No puede perder nada, porque en un `int` caben todos sus valores.
+`VER` es una macro que escribe la expresión, su tipo y lo que vale. Ninguno de los siete primeros se queda en su tipo. Los `char`, los `bool` y los `short` se convierten en `int` antes de operar, y a eso se le llama <Define id="promocion-entera">promoción entera</Define> <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.7" />. No puede perder nada, porque en un `int` caben todos sus valores. A los `enum` corrientes les pasa lo mismo mientras quepan. Si uno de sus nombres vale 4 000 000 000, el tipo que sale es `unsigned`, que es el siguiente en el que caben todos <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.7, párr. 3" />.
 
 Tres de esas líneas dan problemas en programas de verdad.
 
-`~si` da −2. El `true` ha pasado a ser un 1, y al cambiar todos los bits de un `int` que vale 1 queda −2. Si se pone en un `if`, vale por verdadero, igual que `si`. Para decir lo contrario está `!`.
+`~si` da −2. El `true` ha pasado a ser un 1, y al cambiar todos los bits de un `int` que vale 1 queda −2. Si se pone en un `if`, vale por verdadero, igual que `si`. Para decir lo contrario está `!`, y es lo que proponen GCC y Clang en el aviso que dan con `-Wall`.
 
 `+c` parece que no hace nada, y sirve para ver el número que hay en un `char`. `std::cout << c` escribe la letra, y `std::cout << +c`, el 65.
 
@@ -127,7 +127,7 @@ La elección sigue un orden. En <C id="enteros">Cómo se guarda un entero</C> es
 |---|---|---|
 | Un `double` y un entero o un `float` | `double` | Cifras de un `long` muy grande |
 | Un `float` y un entero | `float` | Cifras de un `int` de más de 24 bits |
-| Dos enteros con signo, o dos sin él | El más ancho, y nunca menos que `int` | Nada |
+| Dos enteros con signo, o dos sin él | El de mayor rango, que nunca es menos que `int`. Entre `long` y `long long`, `long long`, aunque midan lo mismo | Nada |
 | `int` y `unsigned` | `unsigned` | Los negativos |
 | `long` de 64 bits y `unsigned` de 32 | `long` | Nada |
 | `long` y `unsigned long` | `unsigned long` | Los negativos |
@@ -345,7 +345,7 @@ A veces no se busca el mismo número en otro tipo, sino los mismos bits. Se nece
 
 <Salida ejemplo="conversiones/bits" paso="ejecutar" />
 
-`static_cast` da el entero que vale lo mismo, un 1. `std::bit_cast` da el entero que tiene los mismos bits, y existe desde <Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito>. Lo propuso JF Bastien, y en la versión de 2017 de su documento contaba que hacerlo con `reinterpret_cast` o con una unión incumple las reglas de los tipos, y que aun así «these are the intuitive solutions developers mistakenly turn to» <F id="07-paper-2018-bastien-p0476r2-bit-cast" en="§1" />, las que a todo el mundo se le ocurren primero. Quien sabía hacerlo usaba `memcpy`, que no se puede ejecutar al compilar. `std::bit_cast` pide que los dos tipos midan lo mismo y que se puedan copiar byte a byte <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.15.3, párr. 1" />.
+`static_cast` da el entero que vale lo mismo, un 1. `std::bit_cast` da el entero que tiene los mismos bits, y existe desde <Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito>. Lo propuso JF Bastien, y en la versión de 2017 de su documento contaba que hacerlo con `reinterpret_cast` o con una unión incumple las reglas de los tipos, y que aun así son las dos maneras que se le ocurren a todo el mundo <F id="07-paper-2018-bastien-p0476r2-bit-cast" en="§1" />. Quien sabía hacerlo usaba `memcpy`, que no se puede ejecutar al compilar. `std::bit_cast` pide que los dos tipos midan lo mismo y que se puedan copiar byte a byte <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.15.3, párr. 1" />.
 
 Las cuatro líneas del final son los bytes del 123 456. Para verlos se ha sacado una copia, y parece un rodeo. Lo habitual, en C y en C++, es hacerlo con un puntero:
 
@@ -358,11 +358,11 @@ Esto está en miles de programas y todos los compiladores lo entienden. Un docum
 
 Nadie lo prohibió a propósito. Los autores creen que dejó de estar permitido en C++17, con un cambio que arreglaba otra cosa <F id="07-paper-2025-p1839r7-object-representations" en="§4" />. Proponen que un puntero convertido a `unsigned char*` señale a los bytes del objeto, sin que ningún compilador tenga que cambiar. La versión que se cita es de enero de 2025, y en julio de 2026, en el primer borrador de C++29, la regla seguía igual <F id="07-spec-2026-wg21-cpp29-n5054" en="§7.6.1.9, párr. 12" />. Mientras tanto, `memcpy` y `std::bit_cast` están permitidos con cualquier lectura de la norma.
 
-## Los paréntesis de C prueban hasta que algo encaja
+## Los paréntesis de C eligen el molde por ti
 
 <Desarrolla tema="molde-de-c" />
 
-En C++, `(T)e` es una orden de probar los otros moldes, menos `dynamic_cast`, y quedarse con la primera combinación que sirva <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.3, párr. 4" />:
+En C++, `(T)e` no tiene un significado propio. Es una orden de recorrer esta lista y quedarse con la primera línea que se le pueda aplicar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.3, párr. 4" />:
 
 1. `const_cast`
 2. `static_cast`
@@ -374,9 +374,17 @@ La cuarta acepta casi cualquier par de punteros, y con la quinta ya da igual el 
 
 <Diseccion id="dis-molde-de-c" />
 
-En `panel.cpp` sirvió la segunda opción, que sabe pasar de `Nave*` a `Motor*` porque ha visto que una hereda de la otra. En `aviso.cpp` no se ha visto, así que la segunda falló y sirvió la cuarta. Para una clase que aún no está completa la norma ni siquiera dice cuál de las dos hay que usar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.3, párr. 5" />. Nadie se ha equivocado al escribir el molde. Lo que faltaba era un `#include`, y con un molde con nombre lo habría dicho el compilador:
+En `panel.cpp` sirvió la segunda opción, que sabe pasar de `Nave*` a `Motor*` porque ha visto que una hereda de la otra. En `aviso.cpp` no se ha visto, así que la segunda falló y sirvió la cuarta. Para una clase que aún no está completa la norma ni siquiera dice cuál de las dos hay que usar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.3, párr. 5" />. Leer un `Motor` de esa dirección es comportamiento indefinido, así que ni el 100 del principio está garantizado. Nadie se ha equivocado al escribir el molde. Lo que faltaba era un `#include`, y con un molde con nombre lo habría dicho el compilador:
 
 <Salida ejemplo="conversiones/dos-archivos" paso="con-nombre" />
+
+Tampoco es verdad que cualquier molde de C se pueda escribir con los otros. Hay una cosa que solo hace él, y es llegar a una base privada. Aquí un `Espia` es un `Aparato` y lo oculta, y una `Nave` lleva dentro dos:
+
+<Codigo ejemplo="conversiones/molde" archivo="familia.cpp" resalta="4-5,9-10,13" />
+
+<Salida ejemplo="conversiones/molde" paso="familia" />
+
+La línea 9 no da ni un aviso, y la 10, que pide lo mismo con `static_cast`, no compila. La norma le deja al molde de C saltarse el `private` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.3, párr. 4.6" />. En la 13 no se sabe a cuál de los dos aparatos hay que ir, y tampoco compila. Se podría pensar que entonces probará el `reinterpret_cast`. No lo hace, porque una vez que una línea de la lista se puede aplicar ya no se mira la siguiente, aunque el resultado sea un error.
 
 El mismo molde se puede escribir como una llamada, `Motor(x)` o `int(x)`, y con un solo argumento significa exactamente lo mismo que `(int)x` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.4, párr. 2" />.
 
@@ -461,7 +469,7 @@ Con `unsigned u = 1; int i = -2; short s = 30000; char c = 'A';`, di el tipo y e
 
 <Pista>
 
-Primero las promociones, si hay algún entero pequeño. Después, quién gana.
+Mira primero si alguno de los dos es de coma flotante, porque entonces el otro va directo a ese tipo. Si los dos son enteros, haz las promociones y después mira quién gana.
 
 </Pista>
 
@@ -475,7 +483,7 @@ La primera es `unsigned` y da 4 294 967 295, que es −1 más 2³². La se
 
 En la tercera, `u - 1` es un `unsigned` que vale 0, y 0 no es menor que 0. Lo interesante es que con cualquier valor de `u` seguiría siendo `false`, porque un `unsigned` nunca es menor que 0.
 
-La cuarta es `float`. El 65 pasa por `int` y después a `float`, sin perder nada.
+La cuarta es `float`. La `A` se convierte en el 65 de los `float` sin pasar por `int`, porque las promociones son para cuando los dos son enteros <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.4, párr. 1.2.2" />.
 
 </Solucion>
 

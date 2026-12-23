@@ -3,7 +3,8 @@
   "titulo": "Diez moldes de C",
   "archivos": [
     "moldes.cpp",
-    "con-nombre.cpp"
+    "con-nombre.cpp",
+    "familia.cpp"
   ],
   "pasos": [
     {
@@ -39,6 +40,24 @@
         "salida": {
           "contiene": "10"
         }
+      }
+    },
+    {
+      "id": "familia",
+      "titulo": "Una base privada y una base repetida",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c familia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is an inaccessible base of"
+      }
+    },
+    {
+      "id": "familia-clang",
+      "titulo": "Clang tampoco deja pasar la línea 10 ni la 13",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c familia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "ambiguous conversion from derived class"
       }
     }
   ],

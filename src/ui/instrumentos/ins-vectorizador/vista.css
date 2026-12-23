@@ -1,0 +1,137 @@
+@layer componentes {
+  .vector {
+    display: grid;
+    gap: 8px;
+    container: vector / inline-size;
+    box-sizing: border-box;
+    inline-size: min(100%, 34rem);
+    margin-inline: auto;
+    font-family: var(--letra-interfaz);
+    font-size: 11px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .vector :is(p, b, i, small, code) {
+    margin: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .vector b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .vector :is(.vector-bucle, .vector-mal) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-block-size: 24px;
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .vector .vector-bucle > code {
+    font-family: var(--letra-codigo);
+    font-size: 13px;
+  }
+
+  .vector-array,
+  .vector-registro > div {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 4px 3px;
+  }
+
+  .vector-sitio {
+    display: grid;
+    grid-template-rows: 1.3em 1.1em 1.1em;
+    justify-items: center;
+    align-items: center;
+    box-sizing: border-box;
+    padding-block: 3px 1px;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .vector-sitio > b {
+    font-size: 13px;
+  }
+
+  .vector-sitio > small {
+    color: var(--tinta-secundaria);
+  }
+
+  .vector-sitio:not([data-escrito]) {
+    border-style: dashed;
+    background: none;
+  }
+
+  /* Se está leyendo: la raya, por arriba. */
+  .vector-sitio[data-lee] {
+    box-shadow: inset 0 3px 0 0 var(--tinta);
+  }
+
+  /* Le toca escribirse: la raya, por abajo. */
+  .vector-sitio[data-toca] {
+    background: var(--papel-hundido);
+    box-shadow: inset 0 -3px 0 0 var(--acento);
+  }
+
+  /* Las dos cosas en la misma vuelta: se lee antes de tiempo. */
+  .vector-sitio[data-lee='pronto'] {
+    border: 2px solid var(--tinta);
+    box-shadow:
+      inset 0 3px 0 0 var(--tinta),
+      inset 0 -3px 0 0 var(--acento);
+  }
+
+  .vector-sitio[data-mal] {
+    border: 2px solid var(--tinta);
+    background: repeating-linear-gradient(135deg, var(--papel-hundido) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  .vector-sitio[data-mal] > :is(b, i) {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .vector-registro > p {
+    margin-block-end: 3px;
+    color: var(--tinta-secundaria);
+  }
+
+  .vector-carril {
+    display: grid;
+    grid-template-rows: 1fr 1.1em;
+    place-items: center;
+    box-sizing: border-box;
+    block-size: 34px;
+    border: var(--trazo) dashed var(--linea-firme);
+    border-radius: 3px;
+    color: var(--tinta-secundaria);
+  }
+
+  .vector-carril > b {
+    font-size: 13px;
+  }
+
+  .vector-carril[data-lleno] {
+    border: 2px solid var(--acento);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+  }
+
+  .vector-carril[data-pronto] {
+    border-color: var(--tinta);
+    background: repeating-linear-gradient(135deg, var(--papel-hundido) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  @container vector (min-width: 26rem) {
+    .vector-array,
+    .vector-registro > div {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+}

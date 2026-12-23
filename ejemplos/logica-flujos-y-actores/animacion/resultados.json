@@ -1,0 +1,41 @@
+{
+  "id": "logica-flujos-y-actores/animacion",
+  "huella": "3c20fc272316a96f605cfa59df06e5a663c49cae03d154d063573731f699aa2b",
+  "huellas": {
+    "manifiesto": "41a0935a9abac57b9ba04b319774f983ae43000a271fccb63d6d0c383e565b24",
+    "archivos": [
+      {
+        "nombre": "pelota.py",
+        "huella": "c29cf8d49c8b49cadd17b06416fcae823116b43f6f85299aa24b3042021376c6"
+      },
+      {
+        "nombre": "clics.py",
+        "huella": "a6c90c7e6919fbd5e05e509587797e0d799076883c05d50f6e193e01af51f1b7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:07:32.761Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "pelota",
+      "orden": "python3 pelota.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "descrita: 2.00\ncuadro a cuadro,  1 por segundo: 6.00\ncuadro a cuadro,  2 por segundo: 3.00\ncuadro a cuadro,  4 por segundo: 3.00\ncuadro a cuadro, 64 por segundo: 2.06\n",
+      "errores": ""
+    },
+    {
+      "id": "clics",
+      "orden": "python3 clics.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "['rojo', 'verde', 'rojo', 'verde']\n1000 clics: 643 bytes por cada uno\n100000 clics: 655 bytes por cada uno\n",
+      "errores": ""
+    }
+  ]
+}

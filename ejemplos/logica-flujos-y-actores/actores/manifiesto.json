@@ -1,0 +1,82 @@
+{
+  "id": "logica-flujos-y-actores/actores",
+  "titulo": "Un sistema de actores en cien líneas",
+  "archivos": [
+    "actores.py",
+    "contador.py",
+    "copia.py",
+    "cuenta.py",
+    "reinicio.py",
+    "buzon-perdido.py",
+    "arbol.py"
+  ],
+  "pasos": [
+    {
+      "id": "contador",
+      "titulo": "Un contador y su buzón",
+      "orden": "python3 contador.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "('van', 12)"
+        }
+      }
+    },
+    {
+      "id": "copia",
+      "titulo": "Lo que se envía es una copia",
+      "orden": "python3 copia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el almacén tiene [3, -1, 4]"
+        }
+      }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Dos mensajes en los dos órdenes",
+      "orden": "python3 cuenta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "saldo 150"
+        }
+      }
+    },
+    {
+      "id": "reinicio",
+      "titulo": "Un contador que muere y vuelve",
+      "orden": "python3 reinicio.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "('van', 6)"
+        }
+      }
+    },
+    {
+      "id": "buzon-perdido",
+      "titulo": "Los mensajes que nadie llegó a leer",
+      "orden": "python3 buzon-perdido.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el supervisor vuelve a crear contador"
+        }
+      }
+    },
+    {
+      "id": "arbol",
+      "titulo": "Cuatro fallos en un árbol",
+      "orden": "python3 arbol.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se crea salas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

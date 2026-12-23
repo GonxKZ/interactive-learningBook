@@ -19,13 +19,13 @@
       "id": "copia",
       "genera": "ensamblador",
       "compilador": "gcc",
-      "opciones": "-std=c23 -O2"
+      "opciones": "-std=c23 -O1"
     },
     {
       "id": "bytes-copia",
       "genera": "codigo-maquina",
       "compilador": "gcc",
-      "opciones": "-std=c23 -O2"
+      "opciones": "-std=c23 -O1"
     }
   ],
   "notas": [

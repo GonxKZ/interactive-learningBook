@@ -1,0 +1,30 @@
+{
+  "id": "mover/quieto",
+  "titulo": "Una clase que ni se copia ni se mueve",
+  "archivos": [
+    "quieto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp17",
+      "titulo": "En C++17",
+      "orden": "g++ -std=c++17 -Wall -Wextra quieto.cpp -o quieto && ./quieto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "cpp14",
+      "titulo": "En C++14",
+      "orden": "g++ -std=c++14 -fno-diagnostics-show-caret quieto.cpp -o quieto 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    }
+  ],
+  "determinista": true
+}

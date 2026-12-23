@@ -1,0 +1,47 @@
+{
+  "id": "arboles-equilibrados/ciclos",
+  "titulo": "Los ciclos de buscar en un std::map y en un vector ordenado",
+  "archivos": [
+    "medir.hpp",
+    "medir.cpp",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Quince tandas de treinta mil búsquedas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^8388608 vector \\d+\\.\\d \\d+\\.\\d$"
+        }
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La tanda más corta de cada caso",
+      "orden": "LC_ALL=C awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 8388608   map +\\d+ +\\d+$"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuánto cuesta una búsqueda según cuántas claves haya y dónde estén los nodos?",
+    "magnitud": "Ciclos por búsqueda",
+    "unidad": "ciclos",
+    "variable": "El número de claves, la estructura y el orden en que se metieron",
+    "amenazas": [
+      "El procesador iba en modo de bajo consumo. A más frecuencia, la memoria principal queda más lejos contada en ciclos.",
+      "Había otros programas usando la caché de tercer nivel y la memoria. Las tandas se reparten a lo largo de la medida y en el texto se usa la más corta.",
+      "La `lfence` impide que una búsqueda empiece antes de que acabe la anterior y cuesta unos veinte ciclos, contados en todas las filas.",
+      "Las búsquedas de la segunda columna repiten ocho claves. El procesador acierta sus saltos y las líneas están en la caché, así que se quitan las dos cosas a la vez."
+    ]
+  }
+}

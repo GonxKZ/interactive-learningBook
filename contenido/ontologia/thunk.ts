@@ -21,7 +21,11 @@ export default definirTermino({
   ],
   lenguajes: null,
   vecinos: [
-    { termino: 'paso-por-nombre', vinculo: 'presupone', explicacion: 'Se inventó para poder hacerlo.' },
+    {
+      termino: 'paso-por-nombre',
+      vinculo: 'presupone',
+      explicacion: 'Es lo que recibe el procedimiento en lugar del valor.',
+    },
     { termino: 'funcion', vinculo: 'es-un', explicacion: 'Es una función que no recibe nada.' },
   ],
   citas: [{ recurso: '05-2005-wirth-good-ideas-through-the-looking-glass', lugar: '§4.6, p. 17' }],

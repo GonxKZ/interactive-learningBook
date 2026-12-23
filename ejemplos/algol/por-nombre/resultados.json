@@ -1,8 +1,8 @@
 {
   "id": "algol/por-nombre",
-  "huella": "c0c9f47fd61735217ed8770ee557ca4a25672a93c2cc890df4a452b04efdebed",
+  "huella": "17c440cbfad7fcc51e1dcc57be8b8a00909c6505c02be8b3456ebf850fc628f1",
   "huellas": {
-    "manifiesto": "b0304cb2f817419ad15593b08c5d1a2f0b5f7e9bbf044e07f4098542279e605b",
+    "manifiesto": "a5fee9f870cdf237a6dafb17ce3b1ab007b4e14e56c9e828b787eeff3e68f50a",
     "archivos": [
       {
         "nombre": "suma.c",
@@ -11,10 +11,14 @@
       {
         "nombre": "efecto.c",
         "huella": "1a5d68563df2f8731fd2562988aa72893ee838f82a694148eadc0d9546f6ba60"
+      },
+      {
+        "nombre": "cambia.c",
+        "huella": "574fa47373e9cc0c3644ef673b44d8a6bfba66f24320695982cbcf757040ea8c"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:26:05.007Z",
+  "ejecutado": "2026-12-23T06:06:21.371Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -35,6 +39,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "por nombre: 10, y ha entregado 4\npor valor: 4, y ha entregado 1\ncomparando antes: 20, y ha entregado 8\n",
+      "errores": ""
+    },
+    {
+      "id": "cambiar",
+      "orden": "gcc -std=c23 -Wall -Wextra cambia.c -o cambia && ./cambia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes      i = 2, v = 4 3 2 1\nx primero  cambia(i, v[i]): i = 3, v = 4 3 2 1   cambia(v[i], i): i = 3, v = 4 2 2 1\ny primero  cambia(i, v[i]): i = 3, v = 4 2 2 1   cambia(v[i], i): i = 3, v = 4 3 2 1\ncon pasa   cambia(i, v[i]): i = 3, v = 4 2 2 1   cambia(v[i], i): i = 3, v = 4 2 2 1\n",
       "errores": ""
     }
   ]

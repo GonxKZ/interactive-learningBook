@@ -22,9 +22,9 @@ Depender del papel obliga a decir también lo que no se decide. El informe habla
 
 Muchas perforadoras de 1960 no tenían minúsculas, ni todos los signos que usa el informe. Un lenguaje pensado para el teclado de una marca no servía en las demás. El informe lo resuelve separando el lenguaje de sus letras, y distingue tres escrituras <F id="05-1960-naur-backus-report-algol60" en="pp. 299 y 300" />:
 
-- El lenguaje *de referencia* es el del informe, y es el que manda. Sus signos se eligieron para que las personas se entendieran, sin mirar qué signos tenía cada máquina.
-- El *de publicación* es el de los libros y las cartas. Admite subíndices, exponentes y letras griegas, siempre que se sepa a qué corresponden.
-- Las *representaciones de máquina* son las que se pueden teclear. Cada una usa el juego de caracteres de un ordenador y tiene que traer sus reglas para pasar del de referencia a ella.
+- El lenguaje _de referencia_ es el del informe, y es el que manda. Sus signos se eligieron para que las personas se entendieran, sin mirar qué signos tenía cada máquina.
+- El _de publicación_ es el de los libros y las cartas. Admite subíndices, exponentes y letras griegas, siempre que se sepa a qué corresponden.
+- Las _representaciones de máquina_ son las que se pueden teclear. Cada una usa el juego de caracteres de un ordenador y tiene que traer sus reglas para pasar del de referencia a ella.
 
 Las tres dicen lo mismo con signos distintos. En el de referencia, `begin` va en negrita y no son cinco letras. Es un solo símbolo, como `+`, que por comodidad se dibuja con esa palabra <F id="05-1960-naur-backus-report-algol60" en="nota 6, p. 301" />. Una máquina puede escribirlo como le venga bien. Los espacios y los saltos de línea tampoco quieren decir nada, y `go to` y `goto` son lo mismo.
 
@@ -51,9 +51,9 @@ El `₁₀` pequeño es un solo signo, el que separa la parte del exponente. `+0
   <Opcion>`+07.43₁₀8`</Opcion>
   <Respuesta>
 
-  <Salida ejemplo="algol/gramaticas" paso="numeros" />
+<Salida ejemplo="algol/gramaticas" paso="numeros" />
 
-  Los que llevan un 0 delante no lo son. Una parte decimal es un punto y un entero sin signo, y detrás del punto de `5.` no hay nada. Delante del punto sí puede faltar todo, porque un número decimal puede ser solo la parte decimal. Y un número sin signo puede ser solo la parte del exponente, así que `₁₀-4` vale una diezmilésima.
+Los que llevan un 0 delante no lo son. Una parte decimal es un punto y un entero sin signo, y detrás del punto de `5.` no hay nada. Delante del punto sí puede faltar todo, porque un número decimal puede ser solo la parte decimal. Y un número sin signo puede ser solo la parte del exponente, así que `₁₀-4` vale una diezmilésima.
 
   </Respuesta>
 </Predice>
@@ -72,13 +72,13 @@ A esta manera de escribir reglas se la acabó llamando BNF, por Backus y Naur. C
 
 Una regla que dice qué textos valen también dice cómo se leen, y ahí puede haber un problema. Mira esta sentencia:
 
-```
+```txt
 if B1 then if B2 then S1 else S2
 ```
 
 Supón que `B1` se cumple y `B2` no. Que se ejecute `S2` o que no se ejecute nada depende de qué `if` sea el `else`, y como está escrito en una línea no hay manera de saberlo, así que quien haga el traductor tendrá que elegir.
 
-El informe no deja escribirla. Detrás de `then` solo puede ir una sentencia *incondicional*, y un `if` no lo es. Para meterlo hay que envolverlo en `begin` y `end`, y al envolverlo queda claro de quién es el `else`. Estas son sus reglas, con `S1`, `S2` y las condiciones ya puestas para que el texto sea corto:
+El informe no deja escribirla. Detrás de `then` solo puede ir una sentencia _incondicional_, y un `if` no lo es. Para meterlo hay que envolverlo en `begin` y `end`, y al envolverlo queda claro de quién es el `else`. Estas son sus reglas, con `S1`, `S2` y las condiciones ya puestas para que el texto sea corto:
 
 <Codigo ejemplo="algol/gramaticas" archivo="si-1960.bnf" />
 
@@ -90,9 +90,9 @@ Contar de cuántas maneras sale un texto sirve aquí para algo más. Un cero qui
   <Opcion correcta>De dos</Opcion>
   <Respuesta>
 
-  <Salida ejemplo="algol/gramaticas" paso="si-1960" />
+<Salida ejemplo="algol/gramaticas" paso="si-1960" />
 
-  Una repetición cuenta como incondicional y puede ir detrás de `then`. Lo que se repite puede ser cualquier sentencia, también un `if` sin `else`. Con el bucle en medio, el `else` vuelve a poder ser de los dos.
+Una repetición cuenta como incondicional y puede ir detrás de `then`. Lo que se repite puede ser cualquier sentencia, también un `if` sin `else`. Con el bucle en medio, el `else` vuelve a poder ser de los dos.
 
   </Respuesta>
 </Predice>
@@ -113,7 +113,7 @@ C dejó que la sentencia se escribiera y añadió una frase. Un `else` va con el
 
 En ALGOL hay que declarar las variables, y se declaran detrás de un `begin`. Un trozo de programa entre `begin` y `end` que empieza con declaraciones es un <Define id="bloque">bloque</Define>. Se puede poner donde quepa cualquier sentencia, así que puede haber bloques dentro de otros:
 
-```
+```txt
 begin integer n;
   n := 1;
   begin integer n;
@@ -152,12 +152,12 @@ Si cada variable tiene su sitio fijo en la memoria, como en FORTRAN, eso no func
   <Respuesta>
   <Salida ejemplo="algol/sin-pila" paso="ejecutar" />
 
-  Al ir bajando, las seis llamadas escriben en la misma `n`, y la última escribe un 0. Cuando empiezan a volver, cada una multiplica por `n`, y para todas vale 0.
+Al ir bajando, las seis llamadas escriben en la misma `n`, y la última escribe un 0. Cuando empiezan a volver, cada una multiplica por `n`, y para todas vale 0.
 
   </Respuesta>
 </Predice>
 
-Cada llamada necesita sus propias variables, y a las de una llamada que ha empezado y no ha acabado se les llama una *activación*. De un procedimiento puede haber muchas a la vez. Como la última en empezar es la primera en acabar, se guardan bien en una <T id="pila">pila</T>, y el sitio de cada una es el <T id="marco-de-llamada">marco de llamada</T> que ya conoces.
+Cada llamada necesita sus propias variables, y a las de una llamada que ha empezado y no ha acabado se les llama una _activación_. De un procedimiento puede haber muchas a la vez. Como la última en empezar es la primera en acabar, se guardan bien en una <T id="pila">pila</T>, y el sitio de cada una es el <T id="marco-de-llamada">marco de llamada</T> que ya conoces.
 
 A la dirección de vuelta le pasa lo mismo que a `n`. Varias máquinas de aquellos años, como la CDC 6000, la guardaban al principio de la subrutina, y una segunda llamada escribía encima de la primera. Niklaus Wirth cuenta que la recursión de ALGOL trajo mucha polémica, porque después de cada llamada había que recoger la vuelta del sitio fijo en el que la dejaba la máquina y guardarla en otro que fuese solo de esa activación <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§3.5, p. 7" />. Todos los programas pagaban en cada llamada algo que muchos no iban a usar.
 
@@ -182,12 +182,12 @@ Cuando `n` llega a 1, se ejecuta primero el procedimiento que ha llegado como ar
   <Respuesta>
   <Salida ejemplo="algol/enlaces" paso="python" />
 
-  El `escribe` que recibe la tercera llamada lo creó la segunda, cuando `n` valía 2. El bloque que lo contiene es el de esa llamada, y no el de la que lo ejecuta.
+El `escribe` que recibe la tercera llamada lo creó la segunda, cuando `n` valía 2. El bloque que lo contiene es el de esa llamada, y no el de la que lo ejecuta.
 
   </Respuesta>
 </Predice>
 
-Así que con la pila no basta. Desde el marco de `escribe` hacen falta dos direcciones. Una lleva al marco de quien lo ha llamado, y sirve para volver. Se llama enlace de control. La otra lleva al marco del bloque que lo contiene en el texto, y sirve para encontrar las variables de fuera. Es el <Define id="enlace-de-acceso">enlace de acceso</Define>. Muchos textos lo llaman *static link*, y al otro, *dynamic link*.
+Así que con la pila no basta. Desde el marco de `escribe` hacen falta dos direcciones. Una lleva al marco de quien lo ha llamado, y sirve para volver. Se llama enlace de control. La otra lleva al marco del bloque que lo contiene en el texto, y sirve para encontrar las variables de fuera. Es el <Define id="enlace-de-acceso">enlace de acceso</Define>. Muchos textos lo llaman _static link_, y al otro, _dynamic link_.
 
 <Lamina id="lam-bloques-anidados-y-pila-de-activaciones" />
 
@@ -203,7 +203,7 @@ Si a un procedimiento lo llama directamente el que lo contiene, las dos llevan a
 
 <Salida ejemplo="algol/enlaces" paso="a-mano" />
 
-Si la variable está dos bloques más afuera, se siguen dos enlaces. Cuántos hay que seguir se sabe al compilar, restando lo hondo que está cada bloque en el texto. Dijkstra propuso ahorrarse el paseo teniendo en una tabla, el *display*, la dirección del marco de cada nivel <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§5.3, pp. 21 y 22" />.
+Si la variable está dos bloques más afuera, se siguen dos enlaces. Cuántos hay que seguir se sabe al compilar, restando lo hondo que está cada bloque en el texto. Dijkstra propuso ahorrarse el paseo teniendo en una tabla, el _display_, la dirección del marco de cada nivel. La tabla hay que ponerla al día en cada llamada, y a veces también al volver, así que Wirth probó a quitarla de su compilador de Pascal, y el propio compilador salió más corto y más rápido. Las variables de un bloque intermedio se usan poco <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§5.3, pp. 21 a 23" />.
 
 Un procedimiento pasado como argumento es entonces una pareja, el código y la activación en la que se declaró. Es lo mismo que Russell había hecho en Lisp con las funciones. En ALGOL sale más barato. Un procedimiento se puede pasar hacia dentro y no se puede guardar en una variable, así que la activación a la que apunta todavía está en la pila cuando se le llama.
 
@@ -213,7 +213,7 @@ Un procedimiento pasado como argumento es entonces una pareja, el código y la a
 
 Un procedimiento dice en su cabecera cómo quiere recibir cada parámetro. Los que estén en la lista `value` van por valor:
 
-```
+```txt
 real procedure cuadrado(x); value x; real x;
   cuadrado := x × x
 ```
@@ -234,7 +234,7 @@ Con `cuadrado` sin la lista, llamar a `cuadrado(v[i] + 1)` es ejecutar `(v[i] + 
 
 Hasta aquí parece solo una manera de trabajar más. Wirth cuenta que por eso existe `value`, para ahorrarse el cálculo repetido en el caso corriente <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§4.6, p. 17" />. La otra cara se ve con un procedimiento que suma:
 
-```
+```txt
 real procedure suma(k, x, n); value n; integer k, n; real x;
 begin real s;
   s := 0;
@@ -269,11 +269,11 @@ En el procesador se ve una llamada en cada vuelta, a una dirección que está en
 
 Sin un compilador que haga eso, cada parámetro que no está en `value` cuesta una llamada cada vez que se usa. A Dijkstra el mecanismo entero le parecía caro de hacer y peligroso de usar <F id="05-1972-dijkstra-ewd340-the-humble-programmer-transcription" en="«The fourth project…»" />.
 
-### Lo que no se puede escribir
+### Cambiar dos cosas de sitio
 
 Lo del peligro tiene un ejemplo clásico. Este procedimiento cambia dos cosas de sitio, y con dos variables corrientes funciona:
 
-```
+```txt
 procedure cambia(x, y); integer x, y;
 begin integer t;
   t := x; x := y; y := t
@@ -282,7 +282,7 @@ end
 
 <Instrumento id="ins-paso-por-valor-y-por-nombre" escena="cambiar-dos-cosas" />
 
-El orden de las tres asignaciones se puede cambiar, y entonces falla la llamada `cambia(v[i], i)`. Quien escribe el procedimiento no puede protegerse, porque no sabe qué relación hay entre lo que le van a pasar.
+Se puede empezar guardando `y` en lugar de `x`, y entonces falla la llamada `cambia(v[i], i)`. Con tres asignaciones seguidas, cada orden tiene la suya. Hay una manera de escribirlo que acierta con las dos, y está en el tercer ejercicio. Quien escribe un procedimiento con parámetros por nombre tiene que pensar en todo lo que le pueden pasar.
 
 Queda un detalle de la regla que recuerda a las macros de Lisp. Si el argumento lleva una variable que se llama igual que una de dentro, sustituir sin más haría que se confundieran. El informe lo ve y manda cambiar el nombre de la de dentro:
 
@@ -304,7 +304,7 @@ En Roma no se arregló todo. En lugar de dar una respuesta con prisas, el inform
 
 Dos traductores correctos pueden responder cosas distintas a cualquiera de las cinco. Un programa que dependa de una de ellas funciona en un sitio y en otro no, y en ninguno de los dos hay un error.
 
-La cuarta la puedes probar. En la escena de la suma, pon `i` como tercer argumento, por nombre y por valor.
+La cuarta la puedes probar. En la escena de la suma, pon un `1` como segundo argumento y una `i` como tercero. Pasa ese tercero por valor y después por nombre.
 
 ## Reglas para el texto, palabras para lo que hace
 
@@ -316,7 +316,7 @@ El informe tiene en cada apartado una parte de sintaxis, en fórmulas, y otra de
 
 Cuando podía, el informe se escapaba de las palabras. El `for` lo define con otro trozo de ALGOL:
 
-```
+```txt
      V := A
 L1:  if (V - C) × sign(B) > 0 then go to Element exhausted;
      Statement S;
@@ -336,7 +336,7 @@ En aquella definición del `for` hay dos `go to`. En los programas de la época 
 
 Para un programa a la mitad. ¿Qué tienes que apuntar para que otra persona pueda llevarlo exactamente hasta ese punto <F id="05-1968-dijkstra-ewd215-go-to-considered-harmful-transcription" en="EWD215" />?
 
-Si son asignaciones una detrás de otra, basta con señalar un sitio del texto. Dijkstra lo llama *índice textual*. Con un `if` sigue bastando. Con un procedimiento hacen falta dos, el sitio en el que está y el sitio desde el que se le ha llamado, y así tantos como llamadas a medias. Con una repetición, el sitio del texto se queda corto, porque se pasa por él muchas veces. Hay que añadir por qué vuelta va, un *índice dinámico*:
+Si son asignaciones una detrás de otra, basta con señalar un sitio del texto. Dijkstra lo llama _índice textual_. Con un `if` sigue bastando. Con un procedimiento hacen falta dos, el sitio en el que está y el sitio desde el que se le ha llamado, y así tantos como llamadas a medias. Con una repetición, el sitio del texto se queda corto, porque se pasa por él muchas veces. Hay que añadir por qué vuelta va, un _índice dinámico_:
 
 <Instrumento id="ins-indice-textual-de-dijkstra" escena="una-repeticion" />
 
@@ -362,13 +362,15 @@ Dijkstra empieza la carta convencido de que habría que quitar el `go to` de tod
 
 <Desarrolla tema="respuesta-de-knuth" />
 
-Las otras maneras hacían falta para casos muy corrientes. Uno que Donald Knuth puso con Robert Floyd es buscar en una tabla. Si el valor está, se le suma uno a su cuenta, y si no está, se añade al final <F id="05-1974-knuth-structured-programming-with-goto" en="p. 266" />. Aquí está en C, con el salto que pide el cuerpo:
+Las otras maneras hacían falta para salir de un bucle por la mitad. El ejemplo con el que más se defendía el salto es de Donald Knuth y Robert Floyd, y consiste en buscar en una tabla. Si el valor está, se le suma uno a su cuenta, y si no está, se añade al final <F id="05-1974-knuth-structured-programming-with-goto" en="p. 266" />. Aquí está en C, con el salto que pide el cuerpo:
 
 <Codigo ejemplo="algol/buscar" archivo="buscar.c" region="salto" />
 
 Al bucle le pueden pasar dos cosas, encontrarlo o quedarse sin tabla, y después de cada una hay que hacer algo distinto. Sin el salto hay que añadir una variable que diga cuál de las dos ha sido, o comprobarlo otra vez al salir.
 
-En 1974, Knuth escribió un artículo largo sobre todo esto, con el título hecho para molestar a los dos bandos, *Structured Programming with go to Statements*. En el resumen dice que encuentra algo de razón en ambos lados. Propone mejorar los lenguajes, y lo que más le gusta es una construcción de Charles Zahn. Se ponen nombres a las cosas que pueden pasar, *encontrado* o *no está*, se dice dentro cuál ha pasado y se escribe al final qué hacer con cada una <F id="05-1974-knuth-structured-programming-with-goto" en="pp. 275 y 276" />. Rust tiene algo parecido, un bloque con nombre del que se sale con un valor:
+Knuth no se queda ahí. En la página siguiente dice que este ejemplo, como defensa del salto, no convence nada, porque casi nunca conviene buscar así. Si antes de empezar se escribe `x` detrás del último, el bucle siempre lo encuentra, así que sobran el salto y una de las dos comparaciones de cada vuelta, y según sus cuentas se ahorra entre un 21 y un 33 % del tiempo <F id="05-1974-knuth-structured-programming-with-goto" en="p. 267" />. El truco vale para esta búsqueda. En otros bucles la pregunta de cómo salir sigue en pie.
+
+En 1974, Knuth escribió un artículo largo sobre todo esto, con el título hecho para molestar a los dos bandos, _Structured Programming with go to Statements_. En el resumen dice que encuentra algo de razón en ambos lados. Propone mejorar los lenguajes, y lo que más le gusta es una construcción de Charles Zahn. Se ponen nombres a las cosas que pueden pasar, _encontrado_ o _no está_, se dice dentro cuál ha pasado y se escribe al final qué hacer con cada una <F id="05-1974-knuth-structured-programming-with-goto" en="pp. 275 y 276" />. Rust tiene algo parecido, un bloque con nombre del que se sale con un valor:
 
 <Codigo ejemplo="algol/buscar" archivo="buscar.rs" region="bloque" />
 
@@ -390,7 +392,7 @@ Se podría sacar de todo esto que la <Define id="programacion-estructurada">prog
 
 La respuesta es de los que están hechos de trozos que se entienden por separado. Uno detrás de otro, uno u otro según una condición, y uno que se repite. A cada trozo se entra por un sitio y se sale por otro, y se puede decir qué se cumple al entrar y qué se cumple al salir sin contar lo que hace por dentro. Lo que se cumple en cada vuelta de una repetición es un <T id="invariante">invariante</T>. En la habitación es que `n` vale lo mismo que la gente que hay dentro, siempre que se mire al principio de la vuelta. Que la frase se pueda escribir ahí, y no en la línea 2 del programa enredado, es la diferencia.
 
-Quitar los saltos de forma mecánica se puede. Dijkstra cita un artículo de 1966 de Corrado Böhm y Giuseppe Jacopini que demuestra que sobran, y avisa de que no conviene ponerse a traducir así los programas, porque del resultado no se puede esperar que se entienda mejor que lo que había <F id="05-1968-dijkstra-ewd215-go-to-considered-harmful-transcription" en="EWD215" />. Lo que hace claro un programa es cómo se ha pensado.
+Quitar los saltos de forma mecánica se puede. Lo demostró Giuseppe Jacopini en un artículo de 1966 que firmó con Corrado Böhm, y para hacerlo añade variables que el programa no tenía. Llevado al extremo, cualquier programa cabe en un solo bucle con una variable que dice por qué paso va. Ya no hay saltos, y dice Knuth que se ha perdido toda la estructura <F id="05-1974-knuth-structured-programming-with-goto" en="pp. 274 y 275" />. Dijkstra ya había avisado de que no convenía ponerse a traducir así los programas, porque del resultado no se puede esperar que se entienda mejor que lo que había <F id="05-1968-dijkstra-ewd215-go-to-considered-harmful-transcription" en="EWD215" />. Lo que hace claro un programa es cómo se ha pensado.
 
 A `go to` le quedan pocos sitios. Knuth acepta la salida por error, porque un error es precisamente que ha dejado de cumplirse lo que se daba por hecho, y se va a otro sitio donde se supone otra cosa <F id="05-1974-knuth-structured-programming-with-goto" en="p. 293" />. En C se sigue usando para eso, para ir al final de la función a soltar lo que se había pedido. En otros lenguajes, ese papel lo tienen las excepciones.
 
@@ -400,16 +402,16 @@ A `go to` le quedan pocos sitios. Knuth acepta la salida por error, porque un er
 
 La tabla compara lo que traía el informe con lo que hay ahora. La última columna se puede comprobar escribiendo unas líneas en cada lenguaje.
 
-| En ALGOL 60 | Para qué | Hoy |
-|---|---|---|
-| Bloques con sus declaraciones | Que un nombre valga solo donde hace falta | C, Java, Rust, JavaScript con `let` |
-| La declaración se busca en el texto, hacia fuera | Que no importe quién llama | Casi todos |
-| Procedimientos recursivos | Definir algo en términos de sí mismo | Casi todos |
-| Procedimientos dentro de otros | Que un ayudante vea las variables de quien lo usa | Python, JavaScript y Rust con las clausuras. El C de la norma, no |
-| Una gramática escrita con reglas | Que se pueda dar a un programa | Cualquier lenguaje con una definición escrita |
-| Paso por nombre | Recibir una fórmula sin calcular | Como regla para todos los argumentos, casi ninguno |
+| En ALGOL 60                                      | Para qué                                          | Hoy                                                               |
+| ------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------------------------- |
+| Bloques con sus declaraciones                    | Que un nombre valga solo donde hace falta         | C, Java, Rust, JavaScript con `let`                               |
+| La declaración se busca en el texto, hacia fuera | Que no importe quién llama                        | Casi todos                                                        |
+| Procedimientos recursivos                        | Definir algo en términos de sí mismo              | Casi todos                                                        |
+| Procedimientos dentro de otros                   | Que un ayudante vea las variables de quien lo usa | Python, JavaScript y Rust con las clausuras. El C de la norma, no |
+| Una gramática escrita con reglas                 | Que se pueda dar a un programa                    | Cualquier lenguaje con una definición escrita                     |
+| Paso por nombre                                  | Recibir una fórmula sin calcular                  | Como regla para todos los argumentos, casi ninguno                |
 
-Al paso por nombre lo sustituyó el paso por referencia en lenguajes como Algol W, Pascal y Ada <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§4.6, p. 17" />. El trozo de programa que calcula un argumento cuando hace falta no ha desaparecido. Cada vez que pasas una lambda para que otro la llame estás haciendo un thunk, y ahora se ve en el texto. Los lenguajes perezosos los usan para todo, con un arreglo que evita calcular dos veces lo mismo, y se cuentan en <C id="evaluacion-perezosa" />.
+Según Wirth, al paso por nombre lo sustituyó el paso por referencia, en lenguajes como Algol W, Pascal y Ada <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§4.6, p. 17" />. El trozo de programa que calcula un argumento cuando hace falta no ha desaparecido. Cada vez que pasas una lambda para que otro la llame estás haciendo un thunk, y ahora se ve en el texto. Los lenguajes perezosos los usan para todo, con un arreglo que evita calcular dos veces lo mismo, y se cuentan en <C id="evaluacion-perezosa" />.
 
 De la manera de definir un lenguaje se quedó casi todo, con sus dos partes y sus huecos. Un compilador de C se hace mirando un documento que dice qué significa cada cosa y también qué casos no define. Algunos de los programas más difíciles de depurar nacen en esos casos, y tienen capítulo propio, <C id="comportamiento-indefinido" />.
 
@@ -465,6 +467,48 @@ Lo que importa es si algo de lo que hay en el argumento cambia entre que se entr
 
 </Ejercicio>
 
+<Ejercicio id="cambia-que-funciona" titulo="Un cambio que acierte" tipo="lapiz">
+
+`cambia(x, y)` recibe los dos argumentos por nombre. Con tres asignaciones, un orden falla en `cambia(i, v[i])` y el otro en `cambia(v[i], i)`. El informe dice cómo se hace una asignación. Se calculan los índices de la izquierda, después la expresión, y al final se guarda en el sitio que se había calculado <F id="05-1963-naur-backus-revised-report-algol60" en="§4.2.3" />.
+
+1. ¿Qué tendría que ocurrir antes de que cambie nada para que el sitio de `y` sea el bueno?
+2. En ALGOL una función puede dar valores a los parámetros del procedimiento en el que está. Escribe un `cambia` que use una función de dentro y acierte con las dos llamadas.
+3. ¿Con qué argumentos seguiría fallando?
+
+<Pista>
+
+En `y := f`, el sitio de `y` ya está decidido cuando empieza `f`.
+
+</Pista>
+
+<Solucion>
+
+1. Hay que calcular dónde está `y`, y leer los dos valores. Después ya da igual lo que cambie.
+2. Una función que devuelve lo que había en `x` y, antes de acabar, le da el valor de `y`:
+
+   ```txt
+   procedure cambia(x, y); integer x, y;
+   begin
+     integer procedure pasa;
+     begin pasa := x; x := y end;
+     y := pasa
+   end
+   ```
+
+   En C se ven los pasos, porque hay que escribirlos:
+
+   <Codigo ejemplo="algol/por-nombre" archivo="cambia.c" region="pasa" />
+
+   Con `i` igual a 2 y `v[2]` igual a 3, `i` tiene que acabar en 3 y `v[2]` en 2:
+
+   <Salida ejemplo="algol/por-nombre" paso="cambiar" />
+
+3. Con los que al calcularse cambien algo, como `v[f]` si `f` suma uno a una variable cada vez. `x` se calcula dos veces, y las dos darían sitios distintos.
+
+</Solucion>
+
+</Ejercicio>
+
 <Ejercicio id="un-argumento-con-efecto" titulo="Un argumento que hace algo" tipo="codigo">
 
 En `suma.c`, añade un thunk que sume uno a una variable de quien llama y devuelva lo que ha quedado, como si en ALGOL se pasara una función que cambia algo. Llámalo desde `suma` con `n` igual a 4, y compáralo con pasar su valor a `suma_por_valor`.
@@ -514,12 +558,12 @@ La sintaxis puede ser `<repetición> ::= repite <expresión> veces <sentencia>`.
 
 Una descripción razonable es «se calcula `n` y se ejecuta `S` ese número de veces». Preguntas que deja abiertas:
 
-- *¿Se calcula `n` una vez o en cada vuelta?* Una vez es más rápido y se sabe que acaba. En cada vuelta permite acortar el bucle desde dentro, y también alargarlo sin querer.
-- *¿Y si `n` es 0 o negativo?* Lo cómodo es que no se ejecute nada. Hacer que un negativo sea un error encuentra fallos antes.
-- *¿Y si no es entero?* Se redondea, como en ALGOL, o no se admite. Rechazarlo al compilar evita la pregunta y pide que haya tipos.
-- *¿Se puede salir desde dentro de `S`?* Si se puede, hay que decir a dónde se va. Si no, quien lo necesite añadirá una variable.
-- *¿Se puede entrar con un salto?* En ALGOL no está definido para el `for`. Prohibirlo no le quita nada a nadie.
-- *¿Se puede saber por qué vuelta va?* Si no se dice nada, no. Es uno de los índices dinámicos de Dijkstra, y dárselo al programa tiene un precio, porque entonces hay que decir si `S` lo puede cambiar.
+- _¿Se calcula `n` una vez o en cada vuelta?_ Una vez es más rápido y se sabe que acaba. En cada vuelta permite acortar el bucle desde dentro, y también alargarlo sin querer.
+- _¿Y si `n` es 0 o negativo?_ Lo cómodo es que no se ejecute nada. Hacer que un negativo sea un error encuentra fallos antes.
+- _¿Y si no es entero?_ Se redondea, como en ALGOL, o no se admite. Rechazarlo al compilar evita la pregunta y pide que haya tipos.
+- _¿Se puede salir desde dentro de `S`?_ Si se puede, hay que decir a dónde se va. Si no, quien lo necesite añadirá una variable.
+- _¿Se puede entrar con un salto?_ En ALGOL no está definido para el `for`. Prohibirlo no le quita nada a nadie.
+- _¿Se puede saber por qué vuelta va?_ Si no se dice nada, no. Es uno de los índices dinámicos de Dijkstra, y dárselo al programa tiene un precio, porque entonces hay que decir si `S` lo puede cambiar.
 
 Cada respuesta es una frase más, y cada frase puede tener su propia duda. En algún punto se deja escrito «no está definido», y conviene hacerlo a propósito.
 

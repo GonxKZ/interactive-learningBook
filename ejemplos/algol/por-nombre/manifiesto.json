@@ -1,19 +1,44 @@
 {
   "id": "algol/por-nombre",
   "titulo": "Una suma que recibe la fórmula",
-  "archivos": ["suma.c", "efecto.c"],
+  "archivos": [
+    "suma.c",
+    "efecto.c",
+    "cambia.c"
+  ],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Por valor y por nombre",
       "orden": "gcc -std=c23 -Wall -Wextra suma.c -o suma && ./suma",
-      "espera": { "clase": "exito", "salida": { "contiene": "por nombre: 100" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por nombre: 100"
+        }
+      }
     },
     {
       "id": "con-efecto",
       "titulo": "Con un argumento que cambia algo",
       "orden": "gcc -std=c23 -Wall -Wextra efecto.c -o efecto && ./efecto",
-      "espera": { "clase": "exito", "salida": { "contiene": "por nombre: 10" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por nombre: 10"
+        }
+      }
+    },
+    {
+      "id": "cambiar",
+      "titulo": "Tres maneras de cambiar dos cosas de sitio",
+      "orden": "gcc -std=c23 -Wall -Wextra cambia.c -o cambia && ./cambia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con pasa   cambia(i, v[i]): i = 3, v = 4 2 2 1"
+        }
+      }
     }
   ],
   "determinista": true

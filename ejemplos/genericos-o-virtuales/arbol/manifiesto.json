@@ -1,0 +1,55 @@
+{
+  "id": "genericos-o-virtuales/arbol",
+  "titulo": "El árbol de 2 * (3 + 4)",
+  "determinista": true,
+  "archivos": [
+    "virtual.cpp",
+    "variante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "virtual",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra virtual.cpp -o virtual && ./virtual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 * (3 + 4) = 14\n16 24 24 bytes"
+        }
+      }
+    },
+    {
+      "id": "virtual-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra virtual.cpp -o virtual && ./virtual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 * (3 + 4) = 14\n16 24 24 bytes"
+        }
+      }
+    },
+    {
+      "id": "variante",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra variante.cpp -o variante && ./variante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 * (3 + 4) = 14\n16 32 bytes"
+        }
+      }
+    },
+    {
+      "id": "variante-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra variante.cpp -o variante && ./variante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 * (3 + 4) = 14\n16 32 bytes"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "genericos-o-virtuales/fallos",
+  "huella": "0b7cfbb0031b969714aa794e20b9b2153aa826e328d17353a223567c0886495c",
+  "huellas": {
+    "manifiesto": "34260968ecf828059b6ef969e257e1097cbfae2bc473ded01b7e61ccb5d1b76d",
+    "archivos": [
+      {
+        "nombre": "figuras.hpp",
+        "huella": "882a02f8f1be55f27400f33743a467cd9ac1581d9af033f3dba84284b5062a30"
+      },
+      {
+        "nombre": "llenar.hpp",
+        "huella": "a216ab5aa2ddf690e0ea75d77600444ed9523e90c16f3d27823e50fe83ee56ed"
+      },
+      {
+        "nombre": "virtual.cpp",
+        "huella": "e14bf8e240a4de37342028bd335ea37adaec28677ef7f8e17c796cf3c083a6c0"
+      },
+      {
+        "nombre": "variant.cpp",
+        "huella": "3e70af6ae0c312a4efbfdbe0dd6e90dd53711496118c2e992be36b003d19cf34"
+      },
+      {
+        "nombre": "plantilla.cpp",
+        "huella": "daa8417f3ffb3a874ff77b74ba8c75681e1a248e13d9747d77a4e6c92201e135"
+      },
+      {
+        "nombre": "tiempo.cpp",
+        "huella": "a446eef61520d1b87f2095478fbbfaaa9b0b3ff84c9a5fa30140c6b97a37d18d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:39:16.043Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.83
+  },
+  "pasos": [
+    {
+      "id": "fallos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -g virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && printf '%-9s %7s %7s\\n' '' saltos memoria; for que in plantilla variant virtual juntas; do valgrind --tool=callgrind --cache-sim=yes --branch-sim=yes --toggle-collect='con_*::sumar*' --callgrind-out-file=/dev/null ./tiempo $que 2>&1 >/dev/null | awk -v q=$que '{gsub(\",\", \"\")} /LLd misses/ {m = $4} /Mispredicts/ {s = $3} END {printf \"%-9s %7d %7d\\n\", q, s, m}'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           saltos memoria\nplantilla      25      68\nvariant    734337  225777\nvirtual    666952  596980\njuntas         13  858492\n",
+      "errores": ""
+    },
+    {
+      "id": "fallos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -g virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && printf '%-9s %7s %7s\\n' '' saltos memoria; for que in plantilla variant virtual juntas; do valgrind --tool=callgrind --cache-sim=yes --branch-sim=yes --toggle-collect='con_*::sumar*' --callgrind-out-file=/dev/null ./tiempo $que 2>&1 >/dev/null | awk -v q=$que '{gsub(\",\", \"\")} /LLd misses/ {m = $4} /Mispredicts/ {s = $3} END {printf \"%-9s %7d %7d\\n\", q, s, m}'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           saltos memoria\nplantilla      23      96\nvariant    733954  225790\nvirtual    666950  596983\njuntas         11  858504\n",
+      "errores": ""
+    }
+  ]
+}

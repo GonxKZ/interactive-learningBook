@@ -1,0 +1,65 @@
+{
+  "id": "genericos-o-virtuales/medir",
+  "titulo": "Un millón de figuras, tres veces",
+  "determinista": false,
+  "archivos": [
+    "figuras.hpp",
+    "llenar.hpp",
+    "virtual.cpp",
+    "variant.cpp",
+    "plantilla.cpp",
+    "memoria.cpp",
+    "tiempo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "memoria",
+      "titulo": "La memoria que piden",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp memoria.cpp -o memoria && ./memoria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plantilla       3 peticiones, 13 bytes por figura\nvariant         1 peticiones, 24 bytes por figura\nvirtual   1000001 peticiones, 29 bytes por figura"
+        }
+      }
+    },
+    {
+      "id": "codigo",
+      "titulo": "Lo que ocupa cada función, con GCC",
+      "orden": "for f in plantilla variant virtual; do g++ -std=c++23 -O2 -c $f.cpp && size $f.o | awk -v q=$f 'NR==2 {printf \"%-9s %4d bytes\\n\", q, $1}'; done",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "codigo-clang",
+      "titulo": "Lo que ocupa cada función, con Clang",
+      "orden": "for f in plantilla variant virtual; do clang++ -std=c++23 -O2 -c $f.cpp && size $f.o | awk -v q=$f 'NR==2 {printf \"%-9s %4d bytes\\n\", q, $1}'; done",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "tiempo",
+      "titulo": "El tiempo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && ./tiempo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plantilla 1.0"
+        }
+      }
+    },
+    {
+      "id": "tiempo-clang",
+      "titulo": "El tiempo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && ./tiempo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plantilla 1.0"
+        }
+      }
+    }
+  ]
+}

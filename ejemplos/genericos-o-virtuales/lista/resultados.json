@@ -1,0 +1,58 @@
+{
+  "id": "genericos-o-virtuales/lista",
+  "huella": "f6b1eeac2920c0b8c91dead85709b550bfbf97b7d7eb7fce85bfd1b8f8faa4d1",
+  "huellas": {
+    "manifiesto": "508bef5a5c244ec1039d87e962a99c9c45a191020c658f68602dc8caeea0724c",
+    "archivos": [
+      {
+        "nombre": "recorte.cpp",
+        "huella": "ae0ec9e56418a81a26e32e738238476336ed4701889bd77cf7b222ce037903f9"
+      },
+      {
+        "nombre": "arrays.cpp",
+        "huella": "254856670115f8a179f2e2a7c8aabdc718d490bc96594d3e177bae7cfb7ed73b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:42:59.238Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "recorte",
+      "orden": "g++ -std=c++23 -Wall -Wextra recorte.cpp -o recorte && ./recorte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "... guau\n",
+      "errores": ""
+    },
+    {
+      "id": "recorte-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra recorte.cpp -o recorte && ./recorte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "... guau\n",
+      "errores": ""
+    },
+    {
+      "id": "arrays",
+      "orden": "g++ -std=c++23 -Wall -Wextra arrays.cpp -o arrays && ./arrays",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "8 y 16 bytes\n0: guau\n"
+    },
+    {
+      "id": "arrays-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arrays.cpp -o arrays && ./arrays",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "8 y 16 bytes\n0: guau\n"
+    }
+  ]
+}

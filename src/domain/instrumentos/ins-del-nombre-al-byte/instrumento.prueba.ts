@@ -76,7 +76,14 @@ describe('cada suceso se cuenta con una frase', () => {
       'Mira el bloque 4, que ya tiene en la memoria. El inodo 13 es un archivo y su contenido empieza en el bloque 12.',
     ],
     [
-      { tipo: 'sigue-enlace', escalon: 1, escalones: 5, inodo: 15, ruta: 'apuntes/nota.txt', ...lectura },
+      {
+        tipo: 'sigue-enlace',
+        escalon: 1,
+        cambian: [2, 3, 4],
+        inodo: 15,
+        ruta: 'apuntes/nota.txt',
+        ...lectura,
+      },
       'Trae el bloque 4 del disco. El inodo 15 es un enlace simbólico. Guarda la ruta «apuntes/nota.txt», y ahora hay que seguirla.',
     ],
     [
@@ -155,7 +162,7 @@ describe('cada suceso se cuenta con una frase', () => {
     ]);
     expect(piezasDe({ ...deUno, tipo: 'no-esta-aqui', quedan: 1 }).at(-1)).toBe('camino/1/contenido');
     expect(piezasDe({ ...deUno, tipo: 'no-esta-aqui', quedan: 0 }).at(-1)).toBe('camino/2');
-    expect(piezasDe({ ...deUno, tipo: 'sigue-enlace', escalones: 4, inodo: 15, ruta: 'x' })).toEqual([
+    expect(piezasDe({ ...deUno, tipo: 'sigue-enlace', cambian: [2, 3], inodo: 15, ruta: 'x' })).toEqual([
       'nucleo',
       'bloque-4',
       'camino',

@@ -93,8 +93,8 @@ export type Suceso =
       readonly tipo: 'sigue-enlace';
       readonly inodo: number;
       readonly ruta: string;
-      /** Los nombres que tiene el camino después de añadirle los de la ruta, con la raíz. */
-      readonly escalones: number;
+      /** Qué sitios del camino tienen ahora otro nombre o son nuevos. Donde ya ponía el mismo no cambia nada. */
+      readonly cambian: readonly number[];
     })
   | (DeUnNombre & { readonly tipo: 'no-se-puede-entrar'; readonly nombre: string })
   | (DeUnNombre & { readonly tipo: 'encuentra'; readonly nombre: string; readonly inodo: number })
@@ -159,7 +159,11 @@ function mirarInodo(estado: Estado, inodo: number, lectura: Lectura): Transicion
     const directorio = recorrido.at(-2) ?? RAIZ;
     const porBuscar = [...nombresDe(ruta), ...pendientes];
     const andado = [...recorrido, directorio];
-    const escalones = andado.length + porBuscar.length;
+    const antes = [...recorrido.map(({ nombre: uno }) => uno), ...pendientes];
+    const ahora = [...andado.map(({ nombre: uno }) => uno), ...porBuscar];
+    const cambian = ahora.flatMap((uno, lugar) =>
+      lugar === escalon + 1 || (lugar > escalon && uno !== antes[lugar]) ? [lugar] : [],
+    );
     return {
       estado: {
         ...estado,
@@ -167,7 +171,7 @@ function mirarInodo(estado: Estado, inodo: number, lectura: Lectura): Transicion
         recorrido: andado,
         necesita: { que: 'inodo', inodo: directorio.inodo },
       },
-      sucesos: [{ tipo: 'sigue-enlace', escalon, escalones, inodo, ruta, ...lectura }],
+      sucesos: [{ tipo: 'sigue-enlace', escalon, cambian, inodo, ruta, ...lectura }],
     };
   }
   const [busca] = pendientes;

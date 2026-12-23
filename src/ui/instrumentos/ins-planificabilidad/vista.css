@@ -1,4 +1,5 @@
 @import '../linea-de-tiempo/tiempo.css';
+@import '../linea-de-tiempo/tintes.css';
 
 @layer componentes {
   .cab {
@@ -15,29 +16,6 @@
   .cab :is(p, i) {
     margin: 0;
     font-style: normal;
-  }
-
-  .cab [data-tinte] {
-    --suya: color-mix(in oklab, var(--acento) var(--carga), var(--papel-elevado));
-    --sobre-la-suya: var(--tinta);
-  }
-
-  .cab [data-tinte='0'] {
-    --carga: 100%;
-    --sobre-la-suya: var(--sobre-acento);
-  }
-
-  .cab [data-tinte='1'] {
-    --carga: 40%;
-  }
-
-  .cab [data-tinte='2'] {
-    --carga: 14%;
-  }
-
-  .cab [data-tinte='3'] {
-    --carga: 88%;
-    --sobre-la-suya: var(--sobre-acento);
   }
 
   /* — La cuenta de antes ——————————————————————————————————————————————————— */

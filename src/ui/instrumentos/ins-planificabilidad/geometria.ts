@@ -8,23 +8,9 @@ import {
   siguiente,
 } from '#dominio/instrumentos/ins-planificabilidad/simulacion.ts';
 import type { Configuracion, Estado } from '#dominio/instrumentos/ins-planificabilidad/simulacion.ts';
-import { escalaPara, zonasDe } from '../linea-de-tiempo/tiempo.ts';
+import { repartirHuecos } from '../linea-de-tiempo/renglones.ts';
+import { escalaPara } from '../linea-de-tiempo/tiempo.ts';
 import type { Escala, Historia, Trecho } from '../linea-de-tiempo/tiempo.ts';
-
-/** Reparte la línea entera entre unos trechos que dejan huecos: la mitad de cada hueco, para cada vecino. */
-export const repartirHuecos = (trechos: readonly Trecho[], hasta: number): readonly Trecho[] =>
-  trechos.map((trecho, lugar) => {
-    const antes = trechos[lugar - 1];
-    const despues = trechos[lugar + 1];
-    return {
-      desde: antes === undefined ? 0 : (antes.hasta + trecho.desde) / 2,
-      hasta: despues === undefined ? Math.max(hasta, trecho.hasta) : (trecho.hasta + despues.desde) / 2,
-    };
-  });
-
-/** Dónde responde al dedo cada trecho de un renglón. */
-export const zonasDelRenglon = (trechos: readonly Trecho[], hasta: number, dedo: number): readonly Trecho[] =>
-  zonasDe(repartirHuecos(trechos, hasta), dedo);
 
 /** Los saltos de la cuenta de la respuesta: cada uno empieza donde acabó el anterior. */
 export const saltosDe = (pasos: readonly number[]): readonly Trecho[] =>
@@ -45,14 +31,6 @@ const momentosDe = (configuracion: Configuracion, pasos: number): readonly Estad
 /** Hasta dónde llega el papel: hasta el último plazo que hay a la vista. */
 export const hastaDonde = ({ tareas, ahora }: Estado, ventana: number): number =>
   Math.max(ventana, ahora, ...tareas.map(plazoDe));
-
-/** El ancho de la línea de tiempo en el papel más estrecho y lo que ocupa un número del eje, en píxeles. */
-const PAPEL = 150;
-const NUMERO = 28;
-
-/** Cada cuánto hay un número en el eje impreso, donde el tiempo se encoge hasta que cabe entero. */
-export const saltoEnPapel = (ventana: number): number =>
-  [5, 10, 20, 50, 100, 200].find((salto) => (salto * PAPEL) / ventana >= NUMERO) ?? 500;
 
 /** Los renglones que se tocan con el dedo en un momento: los trabajos, los ratos y los saltos de cada tarea. */
 function renglonesDe(estado: Estado): readonly Historia[] {

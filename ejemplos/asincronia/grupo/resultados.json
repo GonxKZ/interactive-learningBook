@@ -1,12 +1,12 @@
 {
   "id": "asincronia/grupo",
-  "huella": "ba69485cc3d5f5bf1ea48e8b6c5f6622a0140b4bb9eb09009087b6be75abbe09",
+  "huella": "45e9920e20ab67e879568d0470cad35eb7a2d79adbb96c8624cbd314187daee2",
   "huellas": {
     "manifiesto": "f4e4362146fe9f7d22f8945675f4ac404ca7f4c74e26d101ad0b96d25b91b75e",
     "archivos": [
       {
         "nombre": "sueltas.py",
-        "huella": "084434eb615633ef94069f2823bc3413a35635a149d537a3b723bad043f4ccd4"
+        "huella": "4d13871e8fa2c587ebb0699a91a1cba1fe8175c389bda448964823fb16f1f208"
       },
       {
         "nombre": "juntas.py",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:24:40.458Z",
+  "ejecutado": "2026-12-23T06:03:40.667Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",

@@ -4,7 +4,8 @@
   "archivos": [
     "limpia.py",
     "mal.py",
-    "Interrumpe.java"
+    "Interrumpe.java",
+    "Red.java"
   ],
   "pasos": [
     {
@@ -39,7 +40,18 @@
           "contiene": "¿le habían avisado? true"
         }
       }
+    },
+    {
+      "id": "red",
+      "titulo": "Interrumpir a uno que espera a la red",
+      "orden": "java Red.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hilo del sistema: un segundo después sigue esperando"
+        }
+      }
     }
   ],
-  "determinista": true
+  "determinista": false
 }

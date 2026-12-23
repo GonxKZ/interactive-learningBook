@@ -60,6 +60,17 @@
           "contiene": "cuenta hecha"
         }
       }
+    },
+    {
+      "id": "hilo",
+      "titulo": "La misma cuenta, en otro hilo",
+      "orden": "python3 cuentas.py hilo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tic 4\ncuenta hecha"
+        }
+      }
     }
   ],
   "determinista": false

@@ -53,7 +53,7 @@ En <C id="hilos" /> viste lo que ocupa un hilo de Linux que duerme. Son unos 10 
 | 10 000 | Unos 360 MB |
 | 100 000 | Unos 3,6 GB |
 
-Con mil no hay nada que discutir. Con cien mil todavía caben en una máquina grande, si el sistema deja crearlos, que suele tener varios límites puestos. En la de estas pruebas son 245 802 en total, y una sesión corriente no puede pasar de 36 870.
+Con mil no hay nada que discutir. Con cien mil todavía caben en una máquina grande, si el sistema deja crearlos. Linux tiene un tope para toda la máquina, que en la de estas pruebas es de 245 802, y suele haber otros más bajos para cada usuario y para cada grupo de procesos.
 
 El tiempo cuenta de otra manera. Un hilo dormido no gasta procesador. Los que gastan son los que despiertan, y despertar a uno para que lea veinte bytes trae un <T id="cambio-de-contexto">cambio de contexto</T> que puede costar más que leerlos. Ron Pressler, uno de los autores de lo que Java hizo con este problema, calcula que un sistema operativo maneja bien unos pocos miles de hilos *activos*, mientras que un servidor puede tener abiertas más de un millón de conexiones <F id="09-2020-pressler-state-of-loom-part1" en="«Threads Are What It’s All About»" />.
 
@@ -198,7 +198,7 @@ Los dos temporizadores estaban ya en la cola. Aun así, entre el primero y el se
 
 Un millón de funciones han pasado delante de un temporizador de cero milisegundos. Si la cadena no acabara nunca, el temporizador no llegaría a sonar, ni se leería un solo byte de la red.
 
-Un `await` de JavaScript apunta lo que hay detrás de él como lo haría un `then`, así que también es una microtarea. Con esto se puede predecir la salida de cualquier programa corto. Primero, el programa hasta el final. Después, las microtareas, hasta que no quede ninguna. Después, una cosa de la otra cola, y vuelta a empezar.
+Un `await` de JavaScript apunta lo que hay detrás de él como lo haría un `then`, así que también es una microtarea. Con esto se puede predecir la salida de un programa corto que solo use promesas y temporizadores. Primero, el programa hasta el final. Después, las microtareas, hasta que no quede ninguna. Después, una cosa de la otra cola, y vuelta a empezar.
 
 <Instrumento id="ins-bucle-de-eventos" />
 
@@ -232,7 +232,7 @@ Si la llamada no tiene una versión asíncrona, se manda a otro hilo. El bucle s
 
 Parece volver al punto de partida, con hilos otra vez. Pero ahora hacen falta tantos como llamadas de esas haya a la vez, que suelen ser muchas menos que conexiones.
 
-Una cuenta larga atasca igual que una espera. Si es de Python, en otro hilo apenas mejora, porque los hilos de CPython se turnan para ejecutar. Lo que se puede hacer es partirla y ceder el turno de vez en cuando:
+Una cuenta larga atasca igual que una espera. Se puede partir y ceder el turno de vez en cuando:
 
 <Codigo ejemplo="asincronia/atasco" archivo="cuentas.py" region="cuenta" />
 
@@ -241,6 +241,14 @@ Una cuenta larga atasca igual que una espera. Si es de Python, en otro hilo apen
 <Salida ejemplo="asincronia/atasco" paso="cede" />
 
 `sleep(0)` no espera nada. Se para, deja pasar a los que estén en la cola y sigue. Cada diez mil vueltas, la cuenta le cede el sitio al reloj y no se nota que está ahí.
+
+O se manda a otro hilo, como antes:
+
+<Codigo ejemplo="asincronia/atasco" archivo="cuentas.py" region="hilo" />
+
+<Salida ejemplo="asincronia/atasco" paso="hilo" />
+
+El reloj tampoco la nota. Dentro de CPython los hilos se turnan para ejecutar, y al bucle le llega el suyo aunque la cuenta no ceda nada. Por ese mismo turno la cuenta no acaba antes en su hilo que en el del bucle. Y dos cuentas en dos hilos tardan lo que una detrás de otra. Para que vayan a la vez hacen falta dos procesos.
 
 ## Una función asíncrona cambia a quien la llama
 
@@ -312,7 +320,7 @@ Queda saber quién lo despierta. Se puede ver con `strace`, que enseña lo que u
 
 <Salida ejemplo="asincronia/virtuales" paso="debajo" />
 
-Es `epoll`. Dentro de la máquina virtual hay un hilo que espera por todas las conexiones, y cuando una tiene algo, el hilo virtual que la esperaba vuelve a la lista del planificador. El bucle de eventos sigue estando. Lo han metido debajo de `read`, donde solo hubo que escribirlo una vez.
+Es `epoll`. Dentro de la máquina virtual hay un hilo que espera por todas las lecturas, y cuando una conexión tiene algo, el hilo virtual que la esperaba vuelve a la lista del planificador. El bucle de eventos sigue estando. Lo han metido debajo de `read`, donde solo hubo que escribirlo una vez.
 
 ### Muchos a la vez, y no más deprisa
 
@@ -362,7 +370,7 @@ Es el mismo atasco del bucle de eventos y se esconde igual de bien, porque el `s
 
 `reason:MONITOR` dice que es por un `synchronized`, y la línea de abajo, en qué método. Se arregla cambiándolo por un `ReentrantLock` en los sitios donde se espera a la red con él cogido. Los que protegen un par de asignaciones se pueden dejar.
 
-Quienes escribieron aquello esperaban poder quitar el primer caso más adelante, y lo quitaron. El arreglo llegó con la versión 24 de Java y es el JEP 491, cuyo título viene a decir «sincronizar hilos virtuales sin anclarlos» <F id="09-2023-jep-444-virtual-threads" en="cabecera, «Relates to»" />. El mismo archivo `.class` ejecutado con Java 25:
+Quienes escribieron aquello esperaban poder quitar el primer caso más adelante, y lo quitaron. El arreglo es el JEP 491, cuyo título viene a decir «sincronizar hilos virtuales sin anclarlos» <F id="09-2023-jep-444-virtual-threads" en="cabecera, «Relates to»" />. El mismo archivo `.class` ejecutado con Java 25:
 
 <Salida ejemplo="asincronia/anclaje" paso="java-25" />
 
@@ -378,7 +386,7 @@ Con las dos soluciones hay cien mil cosas paradas a la vez y se puede medir cuá
 
 <Salida ejemplo="asincronia/espera" paso="asyncio" />
 
-Para Java, cien mil hilos virtuales que esperan otro aviso. El número depende de lo honda que esté cada pila, así que se mide con ninguna llamada a medias, con diez y con cincuenta:
+Para Java, cien mil hilos virtuales que esperan otro aviso. El número depende de lo honda que esté cada pila, así que se mide con ninguna llamada a medias, con diez y con cincuenta. También depende de si los métodos están compilados, porque un marco sin compilar es bastante más grande, como viste en <C id="corutinas" />. Estos lo están:
 
 <Codigo ejemplo="asincronia/espera" archivo="Virtuales.java" region="hondo" />
 
@@ -390,7 +398,7 @@ Al lado de los hilos del sistema queda así:
 |---|---|---|
 | Hilo del sistema | Unos 36 KiB, con lo del núcleo | 3,6 GB |
 | Tarea de `asyncio` | 1040 bytes | 104 MB |
-| Hilo virtual | De 750 a 1650 bytes, de cero a cincuenta llamadas | De 75 a 165 MB |
+| Hilo virtual | De 800 a 1650 bytes, de cero a cincuenta llamadas | De 80 a 165 MB |
 
 Las dos soluciones nuevas están en el mismo orden, unas treinta veces por debajo de la vieja. Los autores de los hilos virtuales esperaban algo así. Un marco de pila desperdicia más que un objeto hecho a medida, pero una pila se reutiliza y una cadena de funciones pide objetos nuevos en cada paso <F id="09-2023-jep-444-virtual-threads" en="«Memory use and interaction with garbage collection»" />.
 
@@ -466,13 +474,21 @@ La primera atrapa cualquier excepción para volver a intentarlo, y la cancelaci�
 
 La segunda sí se cancela, y el trabajo se hace igual. Estaba en otro hilo, y Python no puede parar desde fuera a un hilo que está dentro de `time.sleep`. Se ha cancelado la espera y no la cosa que se esperaba. Con un pedido que ya ha salido por la red ocurre lo mismo, y hay que pensar qué pasa si al otro lado se hizo.
 
-En Java, `interrupt` levanta una marca en el hilo. Si está dormido o espera a la red, salta una excepción. Si está haciendo cuentas, no se entera hasta que mire:
+En Java, `interrupt` levanta una marca en el hilo. Si está dormido, salta una excepción. Si está haciendo cuentas, no se entera hasta que mire:
 
 <Codigo ejemplo="asincronia/cancelar" archivo="Interrumpe.java" region="usa" />
 
 <Codigo ejemplo="asincronia/cancelar" archivo="Interrumpe.java" region="calcula" />
 
 <Salida ejemplo="asincronia/cancelar" paso="java" />
+
+Falta el caso de este capítulo, un hilo que espera a la red. Aquí los de las dos clases se portan de manera distinta:
+
+<Codigo ejemplo="asincronia/cancelar" archivo="Red.java" region="lee" />
+
+<Salida ejemplo="asincronia/cancelar" paso="red" />
+
+El virtual se entera, y su conexión queda cerrada, así que no se puede interrumpir una lectura y seguir usándola después. El del sistema está dentro de una llamada que no mira la marca. Solo sale de ahí cuando otro le cierra la conexión, y entonces escribe la última línea.
 
 Lo que se queda abierto si esto se hace mal son conexiones, archivos y cerrojos, y la regla para evitarlo es la misma en los dos lenguajes. Lo que se abre se cierra en un `finally`, o en el bloque que lo hace por ti, y las excepciones de cancelar se dejan pasar.
 
@@ -485,7 +501,7 @@ Las dos resuelven el problema de los cien mil, y reparten de otra manera lo que 
 | | Bucle y `async` | Hilos virtuales |
 |---|---|---|
 | Cómo se escribe | Funciones de dos clases, y `await` en cada espera | Como un programa corriente |
-| Dónde se puede perder el turno | Solo en un `await`, y se ve en el texto | En cualquier llamada |
+| Dónde se puede perder el turno | Solo en un `await`, y se ve en el texto | En cualquier llamada que espere, y no se ve en el texto |
 | Qué lo atasca | Cualquier función que tarde | Quedarse anclado, y las cuentas largas en todos los portadores |
 | Procesadores que usa el programa | Uno por bucle | Todos |
 | Dos tareas tocan la misma variable | No se pisan si entre leer y escribir no hay un `await` | Hace falta un cerrojo |

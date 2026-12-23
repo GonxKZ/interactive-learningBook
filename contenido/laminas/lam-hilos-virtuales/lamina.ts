@@ -50,7 +50,7 @@ const lamina: Lamina = {
       ingles: 'stack chunk',
       categoria: 'implementacion',
       queEs: 'Las llamadas que tenía a medias, en un objeto del montón.',
-      porQue: 'Ocupan lo que miden. En las pruebas del capítulo, entre 750 y 1650 bytes con todo lo demás.',
+      porQue: 'Ocupan lo que miden. En las pruebas del capítulo, entre 800 y 1650 bytes con todo lo demás.',
       cita: MEMORIA,
     },
     {

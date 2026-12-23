@@ -1,8 +1,8 @@
 {
   "id": "asincronia/atasco",
-  "huella": "cc8b8652cb73456f92d23de89fd6eb75de8f9c45636a58e590faadd3a6f7081f",
+  "huella": "557c1191657015021f872baa1da4218447ca78367b7962b9767423df6e1139cd",
   "huellas": {
-    "manifiesto": "1e3bf83acc7fb5dd57a68a1d3089352a2edf72e9c6f019758b8df40aa9859c9e",
+    "manifiesto": "86ee8a16e82eab21cf2bd1b39e7da27f37f6cc5aefa50fa5d6b940341eccb5de",
     "archivos": [
       {
         "nombre": "atasco.py",
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "cuentas.py",
-        "huella": "404f7cfe3fe1832b655d2eb51ce6e0e6f5573da9c092f4371e44f21712578f73"
+        "huella": "f62f293bd0d619cf92a16593c9ba03f8a375cf0535f8b2c0a5aac44590a66f5d"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:27:48.120Z",
+  "ejecutado": "2026-12-23T06:03:22.686Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -22,10 +22,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1401,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 37.44
+    "carga": 57.28
   },
   "pasos": [
     {
@@ -49,7 +49,7 @@
       "orden": "python3 atasco.py atascada depura 2>&1 | grep -oE \"Executing <Task [a-z]+ name=.[^ ]+|took [0-9.]+ seconds\"",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Executing <Task finished name='Task-3'\ntook 0.501 seconds\n",
+      "salida": "Executing <Task finished name='Task-3'\ntook 0.502 seconds\n",
       "errores": ""
     },
     {
@@ -63,6 +63,14 @@
     {
       "id": "cede",
       "orden": "python3 cuentas.py cede",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 1\ntic 2\ntic 3\ntic 4\ncuenta hecha\n",
+      "errores": ""
+    },
+    {
+      "id": "hilo",
+      "orden": "python3 cuentas.py hilo",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "tic 1\ntic 2\ntic 3\ntic 4\ncuenta hecha\n",

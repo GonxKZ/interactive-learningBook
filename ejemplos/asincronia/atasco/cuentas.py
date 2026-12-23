@@ -1,4 +1,4 @@
-"""Una cuenta larga atasca igual, y se puede partir en trozos."""
+"""Una cuenta larga atasca igual. Se puede partir en trozos o mandar a otro hilo."""
 import asyncio, sys
 
 async def reloj():
@@ -16,7 +16,19 @@ async def cuenta(cede):
     print("cuenta hecha")
 # endregion
 
+# region: hilo
+def de_un_tiron():
+    suma = 0
+    for n in range(6_000_000):
+        suma += n * n
+
+async def cuenta_en_otro_hilo():
+    await asyncio.to_thread(de_un_tiron)
+    print("cuenta hecha")
+# endregion
+
 async def principal():
-    await asyncio.gather(reloj(), cuenta("cede" in sys.argv))
+    aparte = "hilo" in sys.argv
+    await asyncio.gather(reloj(), cuenta_en_otro_hilo() if aparte else cuenta("cede" in sys.argv))
 
 asyncio.run(principal())

@@ -1,8 +1,8 @@
 {
   "id": "asincronia/espera",
-  "huella": "30f0d8e031267b92a95cfc1b886e5af15323af4126dca45df7dc124d9fc2ff55",
+  "huella": "46ebe1d68db3cad5e010b49eb841923da907b0db38038886e13498914a1dcfe9",
   "huellas": {
-    "manifiesto": "53da96fa2bb4d1677e9c27c8e69e947e125e0080102966f1fa024df17c2b4691",
+    "manifiesto": "a4e295a8470cea1782db45f1e4e81a436c3ee7883bdcf4ceac547e96e5d595e6",
     "archivos": [
       {
         "nombre": "tareas.py",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:25:57.613Z",
+  "ejecutado": "2026-12-23T06:02:56.792Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -23,10 +23,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 43.36
+    "carga": 44.8
   },
   "pasos": [
     {
@@ -39,10 +39,10 @@
     },
     {
       "id": "virtuales",
-      "orden": "java Virtuales.java",
+      "orden": "java -Xbatch Virtuales.java",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "a 0 llamadas de profundidad: 756 bytes por hilo virtual\na 10 llamadas de profundidad: 998 bytes por hilo virtual\na 50 llamadas de profundidad: 1650 bytes por hilo virtual\n",
+      "salida": "a 0 llamadas de profundidad: 820 bytes por hilo virtual\na 10 llamadas de profundidad: 999 bytes por hilo virtual\na 50 llamadas de profundidad: 1653 bytes por hilo virtual\n",
       "errores": ""
     }
   ]

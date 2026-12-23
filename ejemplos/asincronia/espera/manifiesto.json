@@ -20,7 +20,7 @@
     {
       "id": "virtuales",
       "titulo": "Cien mil hilos virtuales",
-      "orden": "java Virtuales.java",
+      "orden": "java -Xbatch Virtuales.java",
       "espera": {
         "clase": "exito",
         "salida": {

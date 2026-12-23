@@ -22,7 +22,7 @@ async def compra():
 async def principal():
     try:
         await compra()
-    except* ConnectionError as fallo:
+    except* ConnectionError as fallo:      # vale para un error suelto y para un grupo, como el de juntas.py
         print("compra anulada:", fallo.exceptions[0])
     await asyncio.sleep(0.5)          # el resto del programa sigue
 # endregion

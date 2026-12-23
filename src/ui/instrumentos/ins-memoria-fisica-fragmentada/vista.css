@@ -220,6 +220,8 @@
 
   .marcos :is(.marcos__ficha, .marcos__clave) svg {
     inline-size: min(1rem, 80%);
+    /* Con la letra al doble, el clavo es más alto que su hueco y taparía el de encima. */
+    max-block-size: 80%;
     fill: var(--papel);
     stroke: var(--tinta);
   }

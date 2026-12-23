@@ -1,0 +1,538 @@
+Un servicio contesta 2000 peticiones por segundo. Casi todas las saca de una caché que alguien puso hace dos años, y a la base de datos, que aguanta 400 consultas por segundo, le llegan menos de 200. Una noche se reinicia la caché y arranca vacía.
+
+<Predice id="la-cache-vacia" pregunta="La base de datos puede con el doble de lo que recibía, y quien lleva un segundo esperando se va. ¿Cuánto tarda el servicio en volver a contestar a todo el mundo?" ejemplo="almacenes-de-hiperescala/cache" paso="enfriar">
+  <Opcion>Unos segundos, lo que cuesta traer lo más pedido</Opcion>
+  <Opcion>Un minuto, que es lo que dura cada cosa en la caché</Opcion>
+  <Opcion salida=" +70 s                       0       100">No vuelve</Opcion>
+  <Respuesta>
+  No vuelve. A los cinco minutos sigue sin contestar a nadie, con la base de datos trabajando sin parar.
+  </Respuesta>
+</Predice>
+
+La base no está rota y la caché tampoco. Lo que ha pasado es que, sin la caché, el servicio era otro, y nadie lo había visto funcionar.
+
+Facebook y Amazon contaron entre 2010 y 2019 cómo guardaban cinco cosas distintas, las respuestas de sus bases de datos, las amistades, las fotos, las medidas de sus máquinas y las propias bases. Ningún programa de los que había aguantaba tanto, y cada vez que hicieron uno nuevo empezaron por mirar cuántos bytes ocupaba lo que querían guardar. Han pasado años y todo eso ha seguido cambiando. Aquí está como era cuando lo publicaron.
+
+## La caché que nadie recuerda haber puesto
+
+### Leer, fallar y rellenar
+
+<Desarrolla tema="cache-al-lado" />
+
+La caché de aquel servicio está puesta de la manera más corriente. El programa pregunta en ella. Si no está lo que busca, va a la base de datos, y al volver deja en la caché lo que ha traído para el siguiente. La base no sabe que hay una caché, y la caché tampoco sabe nada de la base. A eso se le llama <Define id="cache-al-lado">caché al lado</Define>, y es como Facebook usaba <Hito id="ms-2010-zookeeper-dapper-haystack-memcache">memcached</Hito> en 2013, con miles de servidores <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§2 y figura 1, p. 2" />.
+
+Tiene la ventaja de que solo entra lo que alguien ha pedido, y de que se puede poner delante de cualquier base de datos sin tocarla.
+
+Al escribir hay que hacer algo más. El programa cambia la base y después borra de la caché lo que hubiera. Parece un desperdicio, porque ya se sabe el valor nuevo y se podría dejar puesto. Pero si dos programas cambian lo mismo a la vez, puede quedarse en la base lo del segundo y en la caché lo del primero. Borrar dos veces es igual que borrar una, y en cualquier orden <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§2, p. 2" />. Además la caché no es dueña de nada, así que puede tirar lo que quiera cuando le falte sitio.
+
+### Dos servicios en uno
+
+<Desarrolla tema="enganchado-a-la-cache" />
+
+Un artículo de Amazon de 2019 cuenta cómo se llega a la noche del principio. Se pone una caché porque la base va justa. Todo mejora. Pasa el tiempo, nadie se acuerda de cómo era antes, y como la base está descansada le quitan máquinas. Ese servicio, dicen, se ha enganchado a su caché <F id="16_gui_2019_aws_builders_library_caching_challenges_strategies" en="p. 2" />. Lo que era una ayuda ha pasado a hacer falta para funcionar.
+
+El fondo del asunto es que hay dos servicios. Uno contesta de memoria y otro va a la base, y cuál te toca depende de si alguien ha preguntado lo mismo hace poco. El segundo casi no trabaja y puede llevar meses sin que nadie sepa si aguantaría. Este es el nuestro:
+
+<Codigo ejemplo="almacenes-de-hiperescala/cache" archivo="enfriar.py" region="servicio" />
+
+<Salida ejemplo="almacenes-de-hiperescala/cache" paso="enfriar" />
+
+En el primer segundo entra en la caché lo más pedido, y con eso se contesta a más de la mitad. Lo demás hace cola en la base, y llega más deprisa de lo que sale. Al poco la cola mide más de un segundo. Desde ese momento, cuando la base contesta algo ya no hay nadie esperándolo, y como el que tenía que guardarlo en la caché era el que ha dejado de esperar, no se guarda. La base trabaja al cien por cien para nadie. Un minuto después caduca lo que había entrado al principio, y ya no queda nada.
+
+Con una base que aguantara 800 se habría arreglado solo. Lo hemos probado también con 600, el triple de lo que le llegaba un día normal, y se hunde igual.
+
+La segunda columna es el mismo servicio con una línea distinta. En la cola de la base no caben más de cien, y a los demás se les dice que no enseguida. Es <T id="descarte-de-carga">descarte de carga</T>, lo que se cuenta en <C id="colas-y-contrapresion" />. Los que caben se atienden a tiempo, lo suyo se guarda, y en veinte segundos está todo dentro. En Amazon ponen ese tope, y además prueban de vez en cuando el servicio con la caché apagada, para ver si es verdad que aguanta <F id="16_gui_2019_aws_builders_library_caching_challenges_strategies" en="p. 4" />.
+
+### Dentro o fuera, en medio o al lado
+
+<Desarrolla tema="donde-vive-la-cache" />
+
+La caché más fácil es un diccionario dentro del propio programa. No hay nada que instalar y contesta en menos de un microsegundo. El problema llega cuando el programa está en veinte máquinas, porque cada una tiene la suya. Al recargar una página se puede ver un valor nuevo y después uno viejo, según a qué máquina le toque. Y la base recibe la misma pregunta veinte veces, una por máquina, así que cuanto más crece el servicio más trabajo le da <F id="16_gui_2019_aws_builders_library_caching_challenges_strategies" en="p. 3" />. Cada vez que se instala una versión nueva arrancan todas vacías.
+
+Con una caché aparte, en otras máquinas a las que preguntan todos, desaparecen casi todos esos problemas. A cambio hay otra cosa que cuidar y que se puede caer, y hay que decidir qué se hace ese día. Hay quien guarda además un poco dentro del programa para tener algo con lo que contestar <F id="16_gui_2019_aws_builders_library_caching_challenges_strategies" en="pp. 3-4" />.
+
+También se puede elegir dónde se pone. Con una caché en medio, el programa solo habla con ella, y es ella la que va a por lo que no tiene. Varnish hace eso con la web, y DAX con la base de datos DynamoDB. No hay que cambiar el programa, y el que la hizo ya ha pensado en los casos difíciles. Si se cae, para el programa es como si se hubiera caído la base, y no puede hacer nada <F id="16_gui_2019_aws_builders_library_caching_challenges_strategies" en="pp. 4-5" />. Al lado hay que escribirlo todo a mano, y se puede decidir.
+
+### Cuánto dura y cuánto cabe
+
+<Desarrolla tema="caducar-y-expulsar" />
+
+Como la base no avisa de lo que cambia, a cada cosa que entra en la caché se le suele poner una <Define id="caducidad-por-tiempo">caducidad</Define>. Cuánto se elige mirando dos cosas, cada cuánto cambia el dato y qué pasa si alguien lo ve atrasado. El nombre de una calle puede estar un mes. Las plazas que quedan en un avión, un minuto o nada.
+
+En Amazon a veces ponen dos. Pasada la primera se intenta traer uno nuevo, y si la base no contesta se sigue usando el que había. Pasada la segunda ya no vale. Así un apagón corto de la base no lo nota nadie <F id="16_gui_2019_aws_builders_library_caching_challenges_strategies" en="p. 5" />. Los errores también se guardan, un rato más corto. Si no, una pregunta que no tiene respuesta va a la base una vez por cada persona que la hace <F id="16_gui_2019_aws_builders_library_caching_challenges_strategies" en="p. 6" />.
+
+Cuando no cabe más hay que echar algo, y casi todas echan lo que lleva más tiempo sin que nadie lo pida, que en inglés se abrevia LRU <F id="16_gui_2019_aws_builders_library_caching_challenges_strategies" en="p. 5" />. Cuánto sitio hace falta depende de cómo se reparta lo que se pide:
+
+<Salida ejemplo="almacenes-de-hiperescala/cache" paso="tamano" />
+
+En la primera columna lo segundo más pedido se pide la mitad que lo primero, lo tercero un tercio, y así, que es una forma muy corriente de repartirse. Con sitio para una de cada cien cosas se acierta el 43 %, y para acercarse al 90 hay que guardar la mitad de todo. En la segunda se pide todo por igual, y una caché que guarda el diez por ciento acierta el diez por ciento. Si tus usuarios hacen eso, no pongas una caché.
+
+## Mil millones de preguntas por segundo
+
+### Una página, quinientas preguntas
+
+<Desarrolla tema="memcache-en-un-cluster" />
+
+En 2013, los servidores de memcached de Facebook contestaban más de mil millones de peticiones por segundo <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§1, p. 1" />. Cada uno es una <C id="tablas-hash">tabla hash</C> en la memoria de una máquina, y no sabe que existen los demás. Qué clave va a cuál lo calcula el que pregunta, con <T id="hashing-consistente">hashing consistente</T>.
+
+Para montar una de sus páginas más vistas había que traer 521 cosas de media <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§3.1, p. 3" />. Están repartidas entre cientos de máquinas, así que en muy poco tiempo cada servidor web habla con todas las de la caché. Eso manda sobre todo lo demás. El programa va apuntando qué dato necesita a cuál para pedir a la vez todo lo que se pueda, y de cada viaje trae 24 claves de media.
+
+Las lecturas van por <C id="pila-de-red">UDP</C>, que no abre conexión, y entre cada servidor web y cada servidor de la caché habría que tener abiertas muchísimas. Si se pierde un paquete se hace como si la clave no estuviera, y se va a la base. Les pasaba con el 0,25 % en las horas de más trabajo. Lo que se trae después de un fallo así no se guarda en la caché, porque si se han perdido paquetes es posible que haya algo saturado, y no conviene darle más trabajo. Lo que cambia algo va por TCP, a través de un programa que se llama mcrouter y que junta las conexiones de toda la máquina <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§3.1, p. 3" />.
+
+Pedir a la vez tiene un límite. Si cien servidores contestan en el mismo instante, el conmutador por el que tienen que pasar todas las respuestas no puede guardarlas y empieza a tirarlas. Cada cliente lleva una ventana, que es cuántas preguntas puede tener sin contestar, y la hace crecer mientras todo va bien y encoger cuando algo no vuelve. Se parece a lo que hace TCP, y en lugar de contar una conexión cuenta todas las del servidor <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§3.1, p. 4" />.
+
+### Un permiso para guardar
+
+<Desarrolla tema="arrendamientos-de-memcache" />
+
+Leer de la base y dejarlo en la caché son dos pasos, y entre uno y otro puede pasar cualquier cosa. Alguien lee el título de una foto en la base. Otro lo cambia y borra lo que hay en la caché, que todavía no es nada. El primero, que iba con retraso, guarda el título viejo, y ahí se queda hasta que caduque o hasta que lo cambien otra vez.
+
+La solución es que la caché se acuerde de quién ha ido a buscar qué. A quien no encuentra algo le da un permiso, un número de 64 bits que vale para esa clave, y para guardar hay que enseñarlo. Si mientras tanto alguien ha borrado la clave, el permiso ya no vale <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§3.2.1, p. 4" />:
+
+<Secuencia id="sec-un-permiso-que-ya-no-vale" />
+
+En el artículo lo llaman *lease*, como al <T id="arrendamiento">arrendamiento</T>, aunque este no se acaba por el reloj. Se acaba cuando alguien borra. Con dos que leen y dos que escriben hay 25 200 maneras de cruzarse, y se pueden probar todas:
+
+<Codigo ejemplo="almacenes-de-hiperescala/memcache" archivo="arriendos.py" region="cache" />
+
+<Salida ejemplo="almacenes-de-hiperescala/memcache" paso="viejos" />
+
+El permiso sirve para otra cosa. Hay claves que miran miles de personas a la vez.
+
+<Predice id="una-clave-famosa" pregunta="El número de comentarios de una foto famosa se lee 2000 veces por segundo y cambia una vez por segundo. Traerlo de la base tarda 50 milisegundos. Sin permisos, ¿cuántas consultas recibe la base en un minuto?" ejemplo="almacenes-de-hiperescala/memcache" paso="estampida">
+  <Opcion>Sesenta, una por cada cambio</Opcion>
+  <Opcion salida="todos van a la base                         6000               0.0 %">Unas seis mil</Opcion>
+  <Opcion>Ciento veinte mil, todas</Opcion>
+  <Respuesta>
+  Seis mil. Cada cambio borra la clave, y hasta que alguien vuelve de la base pasan 50 milisegundos. En ese rato preguntan otros cien, no la encuentran, y van también.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="almacenes-de-hiperescala/memcache" archivo="arriendos.py" region="manada" />
+
+<Salida ejemplo="almacenes-de-hiperescala/memcache" paso="estampida" />
+
+Es el <T id="efecto-manada">efecto manada</T>. Memcached lo para dando como mucho un permiso cada diez segundos por clave. A los demás les dice que esperen un poco y vuelvan a preguntar, y casi siempre el que tenía el permiso ya ha vuelto <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§3.2.1, p. 4" />. Con las claves en las que esto pasaba más, Facebook midió en una semana un máximo de 17 000 consultas por segundo a la base sin permisos y de 1300 con ellos.
+
+También se puede no esperar. Al borrar una clave, su último valor se aparta un rato en otro sitio, y a quien pregunta se le puede dar avisándole de que es viejo <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§3.2.1, pp. 4-5" />. La tercera fila de la salida es el extremo de esa idea, con seis consultas por minuto a cambio de que nueve de cada diez vean un número atrasado unos segundos. Para los comentarios de una foto está bien. Para lo que queda en una cuenta, no.
+
+<Instrumento id="ins-arrendamientos-de-memcache" />
+
+### Cuando se apaga uno
+
+<Desarrolla tema="grupo-de-reserva" />
+
+<Predice id="falta-uno-de-cincuenta" pregunta="Hay cincuenta servidores de caché, y de cada cien peticiones contestan 99 sin ir a la base. Se apaga uno. ¿Cuánto sube lo que le llega a la base de datos?">
+  <Opcion>Un 2 %, la parte de uno entre cincuenta</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion correcta>Casi el triple</Opcion>
+  <Respuesta>
+  Casi el triple. A la base le llegaba el 1 % de las peticiones, y ahora le llega además todo lo que contestaba el que falta, que es otro 2 %. Cuanto mejor funciona la caché, peor es perder un trozo.
+  </Respuesta>
+</Predice>
+
+<Ecuacion id="ec-un-servidor-menos" />
+
+Lo primero que se le ocurre a cualquiera es repartir las claves del que falta entre los demás, que para eso está el hashing consistente. En Facebook no lo hacen, porque una sola clave puede ser la quinta parte de lo que recibe un servidor. El que la herede puede hundirse también, y entonces la clave pasa a otro <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§3.3, p. 6" />.
+
+Lo que hacen es tener unas pocas máquinas paradas, alrededor del 1 % de las de la caché, y las llaman Gutter, que es el canalón que recoge el agua del tejado. Son un <Define id="grupo-de-reserva">grupo de reserva</Define>. Si un servidor no contesta, el cliente pregunta en ellas. Si tampoco está, va a la base y lo guarda allí, con una caducidad corta para no tener que avisar de los cambios. Al principio está vacío, y a los cuatro minutos suele acertar más del 35 % <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§3.3, pp. 5-6" />. Con ese 35 % en la fórmula, las 29 800 consultas por segundo se quedan en 22 800. Sigue siendo mucho, y es el tiempo que hace falta para arreglar la máquina sin que se note.
+
+### Que borre la propia base
+
+<Desarrolla tema="invalidar-desde-el-registro" />
+
+Una sola caché enorme tiene sus problemas, y Facebook puso varias, cada una con sus servidores web, delante de la misma base de datos. La misma clave puede estar entonces en todas. Quien cambia algo lo borra en la suya para que quien lo ha cambiado lo vea enseguida. ¿Y en las demás?
+
+Podría ir avisando el servidor web. Tendría que mandar muchos mensajes sueltos, y si uno se pierde, o si un error de configuración manda los borrados a donde no es, después no hay manera de saber cuáles faltan. Les pasó, y la única cura era reiniciar todas las cachés poco a poco <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§4.1, pp. 6-7" />.
+
+Lo que hicieron fue meter las claves que hay que borrar en la propia orden SQL. Cuando la transacción se confirma quedan apuntadas en el <T id="registro-de-escritura-anticipada">diario</T> de MySQL, que va a estar bien escrito porque de él depende la base entera. En cada base, un programa llamado mcsqueal va leyendo ese diario, saca los borrados y los reparte. Los manda en paquetes, y en cada uno caben 18 veces más que antes. Si algo se pierde, se vuelve a leer desde donde haga falta <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§4.1, pp. 6-7" />. En <C id="patrones-de-la-nube" /> la misma idea se llama <T id="bandeja-de-salida" adelanto="el mensaje se apunta en la misma transacción que el cambio, y otro programa lo manda después">bandeja de salida</T>.
+
+Casi todos esos borrados sobran. Solo en el 4 % había algo que borrar <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§4.1, p. 6" />.
+
+### Lo que acabas de escribir y no está
+
+<Desarrolla tema="memcache-entre-regiones" />
+
+Con centros de datos en varios sitios, uno tiene la base principal y los demás una copia que va un poco por detrás. Si el servidor web borrara él mismo la clave en todas partes, el borrado podría llegar antes que el dato. Alguien preguntaría, no la encontraría, leería la copia atrasada y dejaría en la caché el valor viejo. Con los borrados dentro del diario eso no pasa, porque el diario es también lo que mantiene al día las copias, y el borrado llega justo detrás del cambio <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§5, p. 8" />.
+
+Falta el que escribe desde lejos. Vives en un sitio con copia, cambias tu nombre, el cambio se va a la base principal, y la página se recarga antes de que haya vuelto. Para ese caso ponen un <Define id="marcador-remoto">marcador remoto</Define>. Antes de escribir se deja en la caché de la región una clave que quiere decir «de esto no te fíes». Quien no encuentre el nombre mira si está la marca, y si está pregunta en la base principal, aunque tarde más. Cuando el cambio llega con el diario, borra las dos cosas <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§5, p. 8" />.
+
+No es seguro del todo, y lo dicen. La marca vive en una caché, que la puede perder, y si dos cambian lo mismo a la vez, uno puede quitar la marca que el otro necesitaba. Prometen lo que en <C id="limites-de-lo-distribuido" /> se llama <T id="consistencia-eventual">consistencia eventual</T>, y lo demás son maneras de que se note poco.
+
+Queda por contar cómo se enciende una caché nueva sin repetir la noche del principio. Mientras está fría, lo que no encuentra se lo pide a otra que ya esté caliente. Estaba lista en unas horas, y antes tardaba días. Como la otra puede tener algo que se acaba de cambiar, en la fría cada borrado deja la clave cerrada durante dos segundos, y quien intente guardar algo en ese rato no puede y va a la base <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§4.3, p. 7" />.
+
+## Cuando lo que se guarda son amistades
+
+### Un objeto y una flecha
+
+<Desarrolla tema="objetos-y-asociaciones" />
+
+A Ana le gusta una foto de Blas, y Carla la ha comentado. Casi todo lo que hay en una red social tiene esa forma. Hay cosas, que son personas, fotos o comentarios, y hay flechas entre ellas.
+
+TAO, que Facebook también contó en 2013, guarda solo eso. Un objeto tiene un número de 64 bits, un tipo y unos cuantos campos. Una <Define id="asociacion-tipada">asociación</Define> va de un objeto a otro y tiene un tipo, una fecha y otros pocos campos. Entre los mismos dos solo puede haber una de cada tipo, porque una foto le gusta a alguien o no le gusta. Lo que se puede repetir, como un comentario, es un objeto, y la flecha va de la foto al comentario <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§3.1, pp. 2-3" />.
+
+Se pregunta siempre desde un objeto y por un tipo de flecha. Los 50 últimos comentarios de esta foto. Cuántos hay. Si a Ana le gusta. Las listas están ordenadas por fecha, con lo más nuevo delante, porque casi todo lo que hay es viejo y casi todo lo que se pide es nuevo <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§3.4, p. 3" />.
+
+Todo eso estaba antes en memcached, con la lista entera guardada en una clave.
+
+<Predice id="un-comentario-mas" pregunta="Una foto tiene mil comentarios. Cada segundo se ve 200 veces, con los 50 últimos, y llegan dos nuevos. Con la lista guardada en una caché al lado, ¿cuántas filas hay que leer de la base de datos por segundo?" ejemplo="almacenes-de-hiperescala/grafo" paso="listas">
+  <Opcion>Dos, las de los comentarios nuevos</Opcion>
+  <Opcion>Cien, los 50 últimos dos veces</Opcion>
+  <Opcion salida="al lado                           2003       4.81 MB">Unas dos mil</Opcion>
+  <Respuesta>
+  Unas dos mil. La caché no sabe que aquello es una lista. Al llegar un comentario hay que borrar la clave, y el siguiente que mira tiene que traer los mil.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="almacenes-de-hiperescala/grafo" archivo="listas.py" region="al_lado" />
+
+<Codigo ejemplo="almacenes-de-hiperescala/grafo" archivo="listas.py" region="sabe" />
+
+<Salida ejemplo="almacenes-de-hiperescala/grafo" paso="listas" />
+
+La diferencia está en que la segunda sabe qué guarda. Puede poner el comentario nuevo delante, devolver solo lo que se pide, y contestar que no hay ninguno cuando la cuenta es cero sin preguntar a nadie. A memcached se le podría enseñar a manejar listas. Lo difícil es que varios servidores cambien la misma lista a la vez y no se estropee, y para eso alguien tiene que poner orden <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§2.1, p. 2" />.
+
+### Seguidores y líderes
+
+<Desarrolla tema="tao-por-niveles" />
+
+En TAO los servidores web no hablan con MySQL. Hablan con una caché, y es ella la que lee y escribe en la base. Los objetos se reparten en muchas <T id="particion-horizontal">particiones</T>, y cada flecha se guarda en la del objeto del que sale, para que una lista entera esté siempre en una sola máquina <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§4.1, p. 4" />.
+
+Hay dos niveles. En el de arriba, cada partición tiene un único líder, que es el que habla con la base. Debajo hay varios grupos de seguidores, y en cada uno están otra vez todas las particiones. Un servidor web pregunta siempre al mismo grupo. Lo que el seguidor no sabe se lo pregunta al líder, y las escrituras también se las pasa a él. Como por el líder pasa todo lo de una partición, puede poner en fila los cambios de una lista, y si mil preguntan lo mismo hace una sola consulta <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§4.4, pp. 4-5" />. Para eso Facebook había necesitado antes los permisos.
+
+Al escribir, el líder contesta al seguidor con el cambio, y el seguidor se lo apunta antes de responder. Quien ha escrito lo ve en cuanto recarga. A los seguidores de los otros grupos el aviso les llega un poco después, así que otra persona puede tardar en verlo <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§6.1, p. 7" />. En las regiones que tienen una copia de la base pasa lo mismo un nivel más arriba. El líder de allí manda las escrituras al de la región principal, y las lecturas no salen nunca de su región <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§4.5, pp. 5-6" />.
+
+Para saber quién le gusta a Ana y a quién le gusta la foto hacen falta dos flechas, una en cada sentido, que casi siempre están en máquinas distintas. TAO escribe las dos y no promete que sea a la vez. Si se cae algo entre medias queda una sin la otra, y un programa que pasa después la arregla <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§4.2, p. 4" />. Se lo pueden permitir porque de cada mil peticiones solo dos escriben algo, y porque a nadie le pasa nada si durante un minuto a la foto le falta un «me gusta» <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="figura 3, p. 8" />.
+
+## Leer una foto de una sola vez
+
+### Lo que cuesta encontrar un archivo
+
+<Desarrolla tema="el-problema-de-los-metadatos" />
+
+En 2010 Facebook tenía 260 000 millones de imágenes, cuatro tamaños de cada foto, y en las peores horas servía más de un millón por segundo <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§1, p. 1" />. Cada una era un archivo, en unos equipos de almacenamiento a los que se llegaba por NFS.
+
+<Predice id="lecturas-para-una-foto" pregunta="En cada directorio había miles de fotos. Para sacar una sola, ¿cuántas veces había que ir al disco?">
+  <Opcion>Una</Opcion>
+  <Opcion>Tres</Opcion>
+  <Opcion correcta>Más de diez</Opcion>
+  <Respuesta>
+  Muchas veces, más de diez. Un directorio con miles de archivos ocupa muchos bloques, el equipo no conseguía recordar dónde estaban todos, y para encontrar la foto había que ir leyendo <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§2.2, p. 3" />.
+  </Respuesta>
+</Predice>
+
+Con unos cientos de fotos por directorio bajó a tres. Una para leer el directorio, otra para el <T id="inodo">inodo</T>, que dice dónde están los bloques, y la tercera para la foto <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§2.2, p. 3" />. Un disco que gira hace unas cien lecturas por segundo, y dos de cada tres se iban en averiguar dónde estaba lo que se quería leer.
+
+Lo normal es poner delante máquinas de otra empresa que guardan copias por todo el mundo, una CDN, y la tenían. Funciona muy bien con la foto de hoy. Pero la gente mira también la boda de hace cuatro años, y esa foto la piden dos personas en un mes. No va a estar en ninguna caché, y de esas hay muchísimas. De cada diez fotos que se veían, una seguía llegando hasta las máquinas de Facebook <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§2.2, p. 2 y §4.1.2, p. 9" />.
+
+La otra salida es tener en la memoria todos los inodos. Uno de XFS ocupa 536 bytes en Linux <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§3.6.2, p. 8" />. Por 260 000 millones son 139 TB de memoria.
+
+### Agujas en un archivo enorme
+
+<Desarrolla tema="agujas-de-haystack" />
+
+De una foto no hace falta saber quién es su dueño, qué permisos tiene ni cuándo se tocó por última vez. Basta con dónde empieza y cuánto mide. Haystack mete millones de fotos una detrás de otra en un archivo de unos 100 GB, que llaman volumen. El archivo se abre una vez y se queda abierto. A cada foto, con lo poco que lleva delante y detrás, la llaman <Define id="aguja">aguja</Define>, por la aguja y el pajar <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§3.4, pp. 5-6" />.
+
+<Codigo ejemplo="almacenes-de-hiperescala/fotos" archivo="almacen.py" region="aguja" />
+
+<Salida ejemplo="almacenes-de-hiperescala/fotos" paso="una" />
+
+Los campos son los del artículo. Cuánto ocupa cada uno solo lo dice de dos, los 64 bits del número y los 32 de cuál de los cuatro tamaños es, y lo demás lo hemos elegido nosotros. La cookie es un número al azar que va también en la dirección de la foto. Sin ella se podrían ir probando números para ver las fotos de cualquiera <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§3.4.1, p. 6" />.
+
+En la memoria queda lo mínimo para encontrarla. Leer es buscar ahí, hacer una lectura y comprobar que lo que ha llegado está entero:
+
+<Codigo ejemplo="almacenes-de-hiperescala/fotos" archivo="almacen.py" region="volumen" />
+
+<Salida ejemplo="almacenes-de-hiperescala/fotos" paso="lecturas" />
+
+Un diccionario de Python gasta más de cien bytes por foto. Ellos lo dejaron en diez, y se nota que contaron cada uno. Los cuatro tamaños comparten el número, que son 8 bytes. De cada uno se guarda cuál es, en 4, y lo que ocupa, en 2, y la tabla añade otros 2. Son 40 bytes para cuatro <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§3.6.2, p. 8" />. La bandera de borrada no está, porque una posición cero ya quiere decir eso. La cookie tampoco, porque se puede mirar después de leer. En esa suma no aparece la posición de la aguja, y el artículo no cuenta dónde la mete.
+
+<Lamina id="lam-aguja-de-haystack" />
+
+### Quién sabe dónde está cada una
+
+<Desarrolla tema="directorio-y-cache-de-haystack" />
+
+Cada volumen está en tres máquinas. Quien sabe en cuáles es otra pieza, el directorio, que es una base de datos corriente. Cuando se monta una página, el directorio da para cada foto una dirección en la que ya está escrito todo el camino <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§3.1, p. 4" />:
+
+```txt
+http://⟨CDN⟩/⟨caché⟩/⟨máquina⟩/⟨volumen, foto⟩
+```
+
+Cada uno que la recibe mira si tiene la foto. Si no, quita su trozo y se la pasa al siguiente. Nadie tiene que preguntar nada, y para dejar de usar la CDN con algunas fotos basta con escribir otras direcciones.
+
+La caché de en medio es suya, y es muy selectiva. Solo guarda una foto si la ha pedido directamente un navegador y si viene de una máquina en la que todavía se está escribiendo. Lo primero es porque una foto que no estaba en la CDN casi nunca la vuelve a pedir nadie. Lo segundo, porque una foto se mira sobre todo recién subida, y los discos van peor cuando leen y escriben a la vez, así que esas máquinas son las que más ayuda necesitan <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§3.3, p. 5" />. Acierta alrededor del 80 % <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§4.3, p. 9" />.
+
+El volumen sigue siendo un archivo, y también tiene un inodo y una lista de bloques. Son tan pocos archivos que todo eso cabe en la memoria, y reservan el sitio de giga en giga para que la lista sea corta. Con eso, leer una foto es casi siempre una sola lectura del disco <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§3.4.5, p. 7" />. Cada terabyte les salía un 28 % más barato que antes, y daba cuatro veces más fotos por segundo <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§1, p. 2" />.
+
+### Borrar y hacer sitio
+
+<Desarrolla tema="borrar-y-compactar-volumenes" />
+
+Borrar una foto es cambiar un byte, la bandera, en el archivo y en la memoria. Los demás siguen donde estaban, y para recuperar el sitio hay que copiar a otro archivo todo lo que siga vivo:
+
+<Codigo ejemplo="almacenes-de-hiperescala/fotos" archivo="almacen.py" region="compacta" />
+
+<Salida ejemplo="almacenes-de-hiperescala/fotos" paso="compactar" />
+
+Se parece mucho a lo que hacen los <C id="arboles-lsm">árboles LSM</C> con las <T id="lapida">lápidas</T>. En un año se borraba una de cada cuatro fotos, casi todas recién subidas <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§3.6.1, p. 8" />. Mientras se copia siguen llegando borrados, que se apuntan en los dos archivos, y al final hay que parar un momento para cambiar uno por otro.
+
+El índice de la memoria se pierde al apagar la máquina, y rehacerlo leyendo terabytes llevaría horas. Hay una copia en el disco, y a esa no la espera nadie. Las fotos nuevas se apuntan un poco después, y los borrados no se apuntan <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§3.4.4, p. 7" />.
+
+<Predice id="la-foto-que-vuelve" pregunta="Alguien borra una foto, y en ese momento se apaga la máquina. Al encenderla se carga el índice del disco, que no sabe nada del borrado. ¿Qué pasa cuando alguien pide esa foto?" ejemplo="almacenes-de-hiperescala/fotos" paso="arrancar">
+  <Opcion>Que se ve, hasta que se compacte el volumen</Opcion>
+  <Opcion salida="la 8, recién borrada: borrada">Que se lee del disco entera, y entonces se descubre que está borrada</Opcion>
+  <Opcion>Que la máquina no arranca, porque el índice y el volumen no coinciden</Opcion>
+  <Respuesta>
+  Se lee entera y se descubre. La bandera está en la propia aguja, así que no hace falta que el índice acierte. Cuesta una lectura tirada, y solo la primera vez.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="almacenes-de-hiperescala/fotos" archivo="almacen.py" region="arranca" />
+
+<Salida ejemplo="almacenes-de-hiperescala/fotos" paso="arrancar" />
+
+Las que faltan en el índice están todas al final del volumen, porque los dos se escriben en el mismo orden. Al arrancar se mira qué hay detrás de la última apuntada. El índice puede ir atrasado y equivocarse porque la verdad está en otro sitio, y comprobarla cuesta poco.
+
+## Dos mil millones de curvas
+
+### Lo que está pasando ahora
+
+<Desarrolla tema="gorilla" />
+
+Cada máquina de Facebook va diciendo cada pocos segundos cuánta memoria le queda, cuántas peticiones atiende o cuántos errores ha visto. En la primavera de 2015 eran más de dos mil millones de series distintas, y 12 millones de medidas nuevas por segundo <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§1, p. 2" />. Con ellas se dibujan las gráficas que alguien mira a las tres de la mañana, y se disparan las alarmas que lo han despertado.
+
+Se guardaban en HBase, que es un <C id="gfs-mapreduce-y-bigtable">Bigtable</C> de código abierto. Las consultas más lentas, una de cada diez, tardaban varios segundos, y los ingenieros habían dejado de hacer preguntas grandes porque ya sabían lo que iba a pasar <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§2.1.1, p. 2" />.
+
+Mirando qué se pedía vieron que el 85 % de las consultas eran sobre las últimas 26 horas. Gorilla guarda solo esas, en memoria y en dos centros de datos, delante de HBase, que se sigue quedando con todo. Lo que llega se escribe en los dos sitios. Una medida son 16 bytes, 8 de la hora y 8 del valor, y un día entero serían 16 TB de memoria <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§1, p. 2" />. Lo que hizo posible Gorilla fue que ocupara doce veces menos. Las consultas pasaron a tardar 73 veces menos como poco <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="figura 8, p. 9" />.
+
+### Medidas de un bit
+
+<Desarrolla tema="comprimir-series" />
+
+Las horas son lo más fácil. Un contador que se apunta cada minuto da 60, 60, 59, 61 segundos entre una medida y la siguiente. Lo que se guarda es cuánto cambia esa distancia, o sea 0, −1 y 2. Es la <Define id="delta-de-deltas">diferencia de diferencias</Define>, y casi siempre es cero. Para el cero basta un bit, y para lo demás hay cuatro tamaños según lo grande que sea <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4.1.1, p. 5" />:
+
+<Codigo ejemplo="almacenes-de-hiperescala/series" archivo="gorilla.py" region="horas" />
+
+En los datos de Facebook, el 96 % de las horas cabían en un bit <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4.1.1, p. 5" />.
+
+Con los valores no sirve restar, porque son números de <T id="coma-flotante">coma flotante</T>, y la resta de dos es otro que ocupa lo mismo. Se comparan los bits. Un XOR deja a uno solo los que han cambiado, y si el valor es el mismo sale cero, que es otra vez un bit. Si no, lo que ha cambiado suele estar junto, con ceros delante y detrás. Se guarda dónde empieza, cuánto mide y el trozo, y si cae en el mismo hueco que la vez anterior, solo el trozo. Es la <Define id="compresion-xor">compresión con XOR</Define> <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4.1.2, pp. 5-6" />.
+
+<Codigo ejemplo="almacenes-de-hiperescala/series" archivo="gorilla.py" region="valores" />
+
+El artículo trae un ejemplo con tres medidas, 12, 12 y 24, y dice que salen 167 bits <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="figura 2, p. 4" />. Con nuestro programa salen los mismos:
+
+<Salida ejemplo="almacenes-de-hiperescala/series" paso="figura" />
+
+De 12 a 24 solo cambia un bit, porque 24 es el doble y en coma flotante eso es sumar uno al exponente.
+
+<Predice id="grados-o-decimas" pregunta="Un termómetro da la temperatura cada minuto con un decimal, como 24,6. Si en vez de eso se apunta en décimas, 246, ¿cuánto cambia lo que ocupa comprimido?" ejemplo="almacenes-de-hiperescala/series" paso="medidas">
+  <Opcion>Nada, porque dice lo mismo</Opcion>
+  <Opcion>Ocupa algo más, porque los números son más grandes</Opcion>
+  <Opcion salida="los mismos, en décimas                   2.0       6.8             1.23">Ocupa cuatro veces menos</Opcion>
+  <Respuesta>
+  Más de cuatro veces menos. En binario 24,6 no se puede escribir exacto, y los 52 bits que hay detrás de la coma se llenan de cosas que cambian enteras con cada décima. En 246 casi todos son ceros.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="almacenes-de-hiperescala/series" paso="medidas" />
+
+Abajo están los bytes. Entre 24,5 y 24,6 cambia casi todo lo que va detrás, y entre 245 y 246 cambia una cifra. Es la clase de cosa que se arregla en una línea si se sabe, y que multiplica por cuatro la memoria si no. En Facebook, la mitad de los valores eran iguales que el anterior y muchos programas solo apuntaban enteros. Por eso salía a 1,37 bytes por medida de media <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4.1.2, pp. 5-6" />.
+
+<RayosX id="rx-punto-de-gorilla" />
+
+Que cada punto dependa del anterior tiene un precio. Para leer uno hay que empezar por el principio del bloque, y cada bloque son dos horas. Con bloques más largos se ahorra muy poco más, y con más cortos pesa demasiado la primera medida, que va casi entera <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4.1.2, p. 6" />.
+
+### Perder lo de ayer antes que lo de ahora
+
+<Desarrolla tema="perder-lo-viejo-antes" />
+
+Casi todo lo que se ha visto en <C id="registro-y-recuperacion" /> es para no perder nada. Gorilla puede perder cosas, y tiene decidido cuáles.
+
+Lo que llega se manda a los dos centros de datos, y no se comprueba que en los dos esté lo mismo <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4.4, p. 8" />. En el disco se apunta de 64 en 64 KB, que son uno o dos segundos de medidas. Si la máquina se apaga de golpe, esos segundos se pierden <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4.3, p. 7" />. Una base de datos no haría eso nunca con una transferencia. Aquí se trata de la temperatura de un procesador, y un hueco de dos segundos no cambia la gráfica.
+
+Cuando se cae una máquina, lo suyo pasa a otras en medio minuto. Mientras tanto, los que mandan medidas las van guardando, y tienen sitio para un minuto. Si tarda más, tiran las más viejas y se quedan con las nuevas <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4.4, p. 8" />. Lo mismo al volver. La máquina nueva atiende lo que llega desde el primer momento, y va leyendo lo anterior del disco, empezando por lo más reciente. Si alguien pregunta entonces se le contesta con lo que haya, y se le dice que falta algo.
+
+Lo hacen así porque lo que se le pregunta a Gorilla es si algo se ha roto ahora. Saber si estaba roto hace veinte horas vale menos, y además está en HBase. Si un centro de datos entero se queda fuera, las preguntas van al otro, y el que vuelve no contesta hasta que lleva 26 horas recogiendo medidas <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4.4, p. 8" />.
+
+## Una base de datos que solo manda su diario
+
+### Lo que se escribe para cambiar una fila
+
+<Desarrolla tema="el-registro-es-la-base" />
+
+La última es una base de datos con SQL y transacciones. Aurora es MySQL con la parte de abajo cambiada, y Amazon la contó en 2017.
+
+Una fila de MySQL cambia de valor y hay que escribir mucho más que la fila. Está el <Define id="registro-de-rehacer">registro de rehacer</Define>, con el que se puede repetir el cambio después de un apagón. Está otro diario con las órdenes SQL, para las copias. Está la página en la que vive la fila, que suele ser de 16 KB, y se escribe dos veces, primero en otro sitio por si se va la luz a la mitad. En una instalación pensada para no perder nada, todo eso va a un disco y a su copia, y también a otra base que espera en otro edificio, con su disco y su copia <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§3.1 y figura 2, pp. 3-4" />.
+
+<Predice id="cuatro-discos-o-seis-copias" pregunta="Se cambian diez mil filas sueltas. MySQL escribe sus diarios y sus páginas en cuatro discos. Aurora escribe en seis sitios, y solo manda el registro de rehacer. ¿Cuál manda más por la red?" ejemplo="almacenes-de-hiperescala/aurora" paso="viaja">
+  <Opcion>Aurora, un poco más, porque son seis</Opcion>
+  <Opcion>MySQL, unas diez veces más</Opcion>
+  <Opcion salida="filas sueltas                     1261.1          9.0">MySQL, más de cien veces más</Opcion>
+  <Respuesta>
+  MySQL, 140 veces más. Cada fila está en una página distinta, y por cambiar unos bytes hay que mandar 16 KB dos veces a cada disco.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="almacenes-de-hiperescala/aurora" archivo="viaja.py" region="viaja" />
+
+<Salida ejemplo="almacenes-de-hiperescala/aurora" paso="viaja" />
+
+Es el peor caso para MySQL. Con las filas seguidas, en cada página se cambian cien a la vez y la diferencia baja a tres veces. En la prueba de Amazon, que cuenta operaciones y no bytes, eran 7,4 por transacción contra 0,95, y en media hora Aurora hizo 35 veces más transacciones <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§3.2 y tabla 1, p. 4" />.
+
+Si no se mandan las páginas, alguien las tiene que hacer. Las hace el almacenamiento, que en Aurora es un programa y no solo un disco. Cada nodo guarda los registros que le llegan y va aplicándolos a sus páginas cuando tiene un rato, o en el momento si alguien pide una que no está al día. «El registro es la base de datos», dicen, y las páginas son una caché de haberlo aplicado <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§3.2, p. 4" />. Por eso arranca tan deprisa después de un apagón. Una base corriente repasa entonces el diario desde el último <T id="punto-de-control-difuso">punto de control</T>, y aquí ese trabajo lo están haciendo los nodos todo el rato <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§3.2, p. 4 y §4.3, p. 6" />.
+
+### Seis copias en tres zonas
+
+<Desarrolla tema="seis-copias-en-tres-zonas" />
+
+En Amazon llaman zona a un grupo de edificios con su corriente y su red, que se puede quedar a oscuras sin que se enteren los de al lado. Lo corriente es poner una copia en cada una de tres zonas y pedir dos para escribir y dos para leer, que es un <T id="quorum">quórum</T> de los de <C id="repartir-datos" />. Dicen que no basta <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§2.1, p. 2" />:
+
+<Codigo ejemplo="almacenes-de-hiperescala/aurora" archivo="copias.py" region="peor" />
+
+<Salida ejemplo="almacenes-de-hiperescala/aurora" paso="copias" />
+
+En un sistema con miles de discos hay siempre alguno roto. El día que se inunda una zona, a algunos datos les faltaba ya una copia en otra, y con tres se quedan en una. No se puede saber si esa es la buena. Con seis copias, dos por zona, cuatro para escribir y tres para leer, se puede perder una zona y seguir escribiendo, y perder además otra copia sin que se pierda ningún dato. De esas tres que quedan se vuelven a hacer las demás.
+
+Solo falla si antes de reponer una copia se rompe otra, y para que eso no pase hay que darse prisa. La base se parte en segmentos de 10 GB, y cada uno tiene sus seis copias en máquinas distintas de las de los demás. Copiar uno por una red de 10 Gb por segundo son unos diez segundos <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§2.2, pp. 2-3" />. Un disco de varios terabytes tardaría horas. Como romper y reponer un segmento es tan normal, lo aprovechan para otras cosas. Si una máquina va muy cargada, o si hay que instalarle algo, la dan por rota un rato <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§2.3, p. 3" />.
+
+### El diario avanza solo
+
+<Desarrolla tema="el-registro-avanza" />
+
+Queda lo que en <C id="transacciones-distribuidas" /> costaba tanto. Una transacción toca filas que están en segmentos distintos, y tiene que estar hecha en todos o en ninguno. La confirmación en dos fases les parecía cara y se lleva mal con las averías <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§1, p. 1" />.
+
+Aurora tiene una ventaja, y es que solo escribe una máquina. Ella le pone a cada registro un <T id="numero-de-secuencia-del-registro">número</T>, uno detrás de otro, y manda cada uno a las seis copias de su segmento. Las contestaciones llegan en cualquier orden, y con ellas va calculando dos cosas. Hasta qué número están todos los registros en cuatro copias, sin que falte ninguno en medio. Y, de los que cierran un cambio completo, cuál es el último que ya está dentro de eso <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§4.1, p. 5" />:
+
+<Codigo ejemplo="almacenes-de-hiperescala/aurora" archivo="avanza.py" region="hasta" />
+
+<Salida ejemplo="almacenes-de-hiperescala/aurora" paso="avanza" />
+
+Ana, Blas y Carla han confirmado algo cada uno, en los registros 4, 7 y 12. A los 13,2 ms ya hay nueve registros en cuatro copias, y solo se cuenta hasta el 8, porque falta el 9. A Carla se le contesta cuando están los doce. Nadie ha preguntado a los nodos si les parece bien, y no hay una segunda ronda. El hilo que atendía a Carla tampoco se ha quedado esperando. Dejó apuntado el 12 y se puso con otra cosa <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§4.2.2, p. 6" />.
+
+Que falte una copia tampoco para nada. En el programa hay una caída desde el principio, y a las que se han perdido algo se lo cuentan las otras, con un <T id="protocolo-de-rumores">protocolo de rumores</T>.
+
+Al arrancar después de un apagón sí hay que preguntar. La base habla con tres copias de cada segmento, averigua hasta dónde estaba todo, y lo que haya después lo da por no escrito. En el ejemplo del artículo están todos los registros hasta el 1007, y los que cierran un cambio son el 900, el 1000 y el 1100. Se corta en el 1000 <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§4.1, p. 5" />. Los siete que sobran son medio cambio.
+
+El precio está en la primera frase. Escribe una sola máquina. Las otras, hasta quince, solo leen, y suelen ir unos veinte milisegundos por detrás como mucho <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§4.2.4, p. 6" />.
+
+## Lo que ocupa cada cosa
+
+<Desarrolla tema="bytes-por-objeto" />
+
+Poniendo los tamaños juntos se ve de dónde salió cada diseño:
+
+<Comparativa titulo="Los bytes de memoria que cuesta cada cosa">
+
+| Lo que se guarda | Como estaba antes | Como lo dejaron | Cuántas había |
+| --- | --- | --- | --- |
+| Una foto en Haystack <F id="16_pap_2010_beaver_haystack_facebook_photo_storage_osdi" en="§3.6.2, p. 8" /> | 536, el inodo | 10 | 260 000 millones |
+| Una medida en Gorilla <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§1, p. 2" /> | 16 | 1,37 | un billón al día |
+| Cuántas flechas salen de un objeto, en TAO <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§5.1, p. 6" /> | lo que gaste una entrada de memcached | 14, o 10 si no hay ninguna | no lo dicen |
+| Lo que devuelve memcached <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§1, p. 1 y §7.1, p. 10" /> | lo mismo | 135 o menos la mitad de las veces, 954 de media | billones |
+
+</Comparativa>
+
+Los índices de todas las fotos eran 139 TB y pasaron a 2,6. Las medidas de un día, 16 y 1,4. En los dos casos cambió lo mismo, que pasó a caber en la memoria de unas cuantas máquinas algo que antes había que ir a buscar al disco. Cuando Gorilla se puso en marcha, las 26 horas cabían en veinte <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4, p. 4" />.
+
+TAO gana menos en cada entrada, y le compensa porque casi siempre se pregunta por algo que no existe. El 45 % de las veces que se pide una cuenta, la respuesta es cero <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§7, p. 8" />, y para guardar un cero bastan 10 bytes. Memcached no sabe qué guarda, y no puede quitar nada. Sirve para cualquier cosa.
+
+Cada byte que falta es algo que ya no se puede hacer. A una foto de Haystack no se le puede cambiar el dueño en el sistema de archivos, porque no tiene. Gorilla no sabe qué pasó anteayer, y en Aurora no pueden escribir dos máquinas a la vez. Ellos tenían contado lo que perdían. Con 64 GB de memoria caben los inodos enteros de 119 millones de fotos, y quien tenga menos que esas puede dejarlas en un sistema de archivos corriente y no perder nada.
+
+## Ejercicios
+
+<Ejercicio id="un-pajar-de-mil-millones" titulo="Un pajar de mil millones" tipo="lapiz">
+
+Vas a guardar mil millones de imágenes en volúmenes de 100 GB.
+
+1. ¿Cuánta memoria hace falta para saber dónde están, con los 10 bytes de Haystack y con un inodo de 536?
+2. Los 10 bytes no incluyen dónde empieza cada aguja. Si puede empezar en cualquier byte del volumen, ¿cuántos bits hacen falta para decirlo?
+3. Todas las agujas miden un múltiplo de 8 bytes. ¿Cuántos bits se ahorran? ¿Cuánta memoria hace falta ahora, si se redondea a bytes enteros?
+
+<Pista>
+
+Con 33 bits se cuentan 8600 millones de sitios, y cada bit de más dobla.
+
+</Pista>
+
+<Solucion>
+
+1. Son 10 GB y 536 GB. Lo primero cabe en un portátil.
+2. Hay que poder decir un número hasta 100 000 millones. Con 36 bits se llega a 68 700 millones y con 37, a 137 000, así que hacen falta 37.
+3. Si todas empiezan en un múltiplo de 8, los tres últimos bits son siempre cero y no hay que guardarlos. Quedan 34. En bytes enteros son 5 en los dos casos, y cada imagen pasa a costar 15 y el total, 15 GB. El ahorro se nota si se juntan con otra cosa. Con los 6 bits que sobran hasta 40 se puede decir cuál de los cuatro tamaños es, y ahorrar los 4 bytes que se gastaban en eso.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-zona-y-otra-copia" titulo="Una zona y otra copia" tipo="lapiz">
+
+Aurora tiene seis copias en tres zonas, y pide cuatro para escribir y tres para leer.
+
+1. Se quedan sin luz una zona y una máquina de otra zona. ¿Qué se puede hacer? ¿Y si son una zona y dos máquinas?
+2. Alguien propone ahorrar una copia. Serían cinco, dos en cada una de dos zonas y una en la tercera, con tres para escribir y tres para leer. ¿Qué se pierde?
+3. Los segmentos son de 10 GB. ¿Cuánto se tardaría en reponer uno de 200 GB por la misma red de 10 Gb por segundo, y qué cambia eso?
+
+<Pista>
+
+Cuenta las que quedan en el peor caso, que con cinco copias es perder una de las zonas que tienen dos.
+
+</Pista>
+
+<Solucion>
+
+1. Quedan tres copias. Se puede leer y no escribir, y con esas tres se hacen otras. Con una máquina más quedan dos, y no se puede ni leer, porque puede que ninguna tenga lo último.
+2. Perder una zona de las de dos deja tres, y se sigue leyendo y escribiendo. Perder además otra copia deja dos, y se para todo. Ese es justo el caso que querían aguantar.
+3. Son 160 segundos en lugar de 8. En ese rato hay veinte veces más posibilidades de que se rompa otra copia de las mismas, y es entonces cuando una zona que se apaga hace daño de verdad.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-puerta-que-se-abre" titulo="Una puerta que se abre" tipo="codigo">
+
+Con `gorilla.py`, comprime dos horas de un sensor que dice cada minuto si una puerta está abierta, un 1, o cerrada, un 0. Haz que cambie una de cada diez veces.
+
+1. ¿Cuántos bits cuesta un cambio? ¿Y seguir igual?
+2. Con las «peticiones por minuto» de `series`, comprime por separado cada diez minutos en lugar de las dos horas enteras. ¿Cuántos bytes por punto salen?
+
+<Pista>
+
+En hexadecimal, 1.0 es `3ff0000000000000`, y 0.0, todo ceros. El XOR de los dos es el propio 1.0.
+
+</Pista>
+
+<Solucion>
+
+1. Seguir igual, un bit. De 0 a 1 cambian diez bits seguidos, con dos ceros delante y 52 detrás. El primer cambio cuesta 23, que son dos de marca, cinco, seis y los diez. Los siguientes caen en el mismo hueco y cuestan 12.
+2. Unos 3,3 bytes, el doble de los 1,64 de antes. Cada bloque empieza con 142 bits, los 64 de la cabecera, los 14 de la primera hora y los 64 del primer valor, y ahora se reparten entre diez puntos y no entre 120.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-cache-de-los-horarios" titulo="La caché de los horarios" tipo="diseno">
+
+Una aplicación dice cuándo llega el próximo autobús a cada una de las 5000 paradas de una ciudad. El sistema de los autobuses contesta 100 preguntas por segundo como mucho, y su respuesta cambia cada 20 segundos. A las ocho de la mañana hay 3000 personas por segundo preguntando, casi todas por las mismas 500 paradas.
+
+Decide dónde pones la caché, cuánto dura cada entrada, qué haces cuando una entrada caduca con mucha gente mirando y qué se ve en el teléfono si el sistema de los autobuses deja de contestar. Di también qué pasa si la caché arranca vacía a las ocho.
+
+<Pista>
+
+Empieza por cuántas preguntas por segundo salen si cada parada se pregunta una vez cada 20 segundos.
+
+</Pista>
+
+<Solucion>
+
+Las 500 paradas, cada 20 segundos, son 25 preguntas por segundo. Las 5000 serían 250, que no caben. Con una caché por servidor esas 25 se multiplican por los servidores que haya, y con cinco ya no se puede. Una caché compartida es lo más sencillo.
+
+La caducidad puede ser de 20 segundos, que es lo que tarda en cambiar la respuesta. Cuando una entrada caduca, que vaya uno solo a por la nueva y que los demás se lleven la vieja. Un autobús que llega «en 4 minutos» con veinte segundos de retraso no molesta a nadie.
+
+Si el sistema de los autobuses no contesta, se puede enseñar lo último con la hora a la que se supo, durante unos minutos. Pasados diez es peor que no decir nada, y vale más poner el horario de papel. Eso son dos caducidades, la que manda preguntar y la que manda callar.
+
+Vacía a las ocho, de las 3000 peticiones se quedarían sin respuesta casi todas las del primer segundo. Con un permiso por parada, las 500 más pedidas se llenan en cinco segundos, y para que no se llene la cola con las que nadie mira conviene poner un tope. Sin permisos llegarían 3000 preguntas por segundo a un sistema que contesta 100, que es la noche del principio.
+
+</Solucion>
+
+</Ejercicio>

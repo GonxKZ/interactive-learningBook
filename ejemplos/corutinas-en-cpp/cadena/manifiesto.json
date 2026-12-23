@@ -38,12 +38,22 @@
       }
     },
     {
-      "id": "sin-optimizar",
-      "titulo": "Lo mismo, con GCC sin optimizar",
-      "orden": "g++ -std=c++23 -Wall -Wextra -O0 cadena.cpp -o cadena && ./cadena 1000000",
+      "id": "con-o1",
+      "titulo": "Lo mismo, con GCC y -O1",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 cadena.cpp -o cadena && ./cadena 1000000",
       "espera": {
         "clase": "muere-por",
         "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "vigilada",
+      "titulo": "Lo mismo, con GCC, -O2 y el vigilante de memoria",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -g -fsanitize=address cadena.cpp -o cadena && ./cadena 1000000 2> aviso.txt || { grep -E 'ERROR|SUMMARY' aviso.txt >&2; exit 1; }",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "stack-overflow"
       }
     },
     {

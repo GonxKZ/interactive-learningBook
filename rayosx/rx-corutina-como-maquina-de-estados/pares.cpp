@@ -3,6 +3,7 @@
 struct serie {
     struct promise_type {
         int actual = 0;
+        promise_type() = default;
         serie get_return_object() noexcept { return {std::coroutine_handle<promise_type>::from_promise(*this)}; }
         std::suspend_always initial_suspend() noexcept { return {}; }
         std::suspend_always final_suspend() noexcept { return {}; }

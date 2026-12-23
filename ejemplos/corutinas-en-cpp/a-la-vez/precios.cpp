@@ -27,7 +27,7 @@ tarea<int> compra(bucle &reloj, std::string quien, producto uno, producto otro) 
 int main() {
     bucle reloj;
     auto ana = compra(reloj, "Ana", {"pan", 2, 30}, {"queso", 9, 30});
-    auto luis = compra(reloj, "Luis", {"té", 4, 20}, {"azúcar", 1, 20});
+    auto luis = compra(reloj, "Luis", {"té", 4, 20}, {"azúcar", 2, 20});
     ana.empieza();
     luis.empieza();
     reloj.corre();

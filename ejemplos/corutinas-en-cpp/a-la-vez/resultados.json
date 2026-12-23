@@ -1,6 +1,6 @@
 {
   "id": "corutinas-en-cpp/a-la-vez",
-  "huella": "e1c1997077333382ecf7f183047136f6bdce65de8f2637cc942883e2e7b22c28",
+  "huella": "abf0dd59398e7a93ee32cf920ffb503d47a508fe2a5b29ea970c066411026521",
   "huellas": {
     "manifiesto": "ad39339db4f145976f9ef864719f2b4843f9e310053589b73f92777a7400cb81",
     "archivos": [
@@ -14,11 +14,11 @@
       },
       {
         "nombre": "precios.cpp",
-        "huella": "3fae8ee4eec1b4985bc9aee901cde3619b27aba65e9e8534049c41c18b98cac9"
+        "huella": "1d0f12e114c05cc627fb3798a26a96065b23c79962e7298c0c69df1123b4d5c6"
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:59:09.855Z",
+  "ejecutado": "2026-12-23T12:53:28.967Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -30,7 +30,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra precios.cpp -o precios && ./precios",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "  0 ms  pregunta por el pan\n  0 ms  pregunta por el té\n 20 ms  contestan: el té, a 4 euros\n 20 ms  pregunta por el azúcar\n 30 ms  contestan: el pan, a 2 euros\n 30 ms  pregunta por el queso\n 40 ms  contestan: el azúcar, a 1 euros\n 40 ms  Luis paga 5 euros\n 60 ms  contestan: el queso, a 9 euros\n 60 ms  Ana paga 11 euros\n",
+      "salida": "  0 ms  pregunta por el pan\n  0 ms  pregunta por el té\n 20 ms  contestan: el té, a 4 euros\n 20 ms  pregunta por el azúcar\n 30 ms  contestan: el pan, a 2 euros\n 30 ms  pregunta por el queso\n 40 ms  contestan: el azúcar, a 2 euros\n 40 ms  Luis paga 6 euros\n 60 ms  contestan: el queso, a 9 euros\n 60 ms  Ana paga 11 euros\n",
       "errores": ""
     }
   ]

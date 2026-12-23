@@ -1,8 +1,8 @@
 {
   "id": "corutinas-en-cpp/cadena",
-  "huella": "8d16044c78a230ee41d29989849a2119bf16e560f092107a7a7bfe553e33e414",
+  "huella": "f4dcce6de8f26df9902f7ba4a31e10ca0ffce8d848d091472237b9e83348406a",
   "huellas": {
-    "manifiesto": "5a4401c4e1f1b8581e54840957ea002080af34433155978d13edc48b6dc6f893",
+    "manifiesto": "80b308907cb5ea029fa0410cc6edb9080df2c8560da2b653a867f83ce1591c51",
     "archivos": [
       {
         "nombre": "tarea.hpp",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:19:05.621Z",
+  "ejecutado": "2026-12-23T12:59:01.783Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -47,12 +47,20 @@
       "errores": ""
     },
     {
-      "id": "sin-optimizar",
-      "orden": "g++ -std=c++23 -Wall -Wextra -O0 cadena.cpp -o cadena && ./cadena 1000000",
+      "id": "con-o1",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 cadena.cpp -o cadena && ./cadena 1000000",
       "codigoDeSalida": null,
       "senal": "SIGSEGV",
       "salida": "",
       "errores": ""
+    },
+    {
+      "id": "vigilada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -g -fsanitize=address cadena.cpp -o cadena && ./cadena 1000000 2> aviso.txt || { grep -E 'ERROR|SUMMARY' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: stack-overflow on address ‹A› (pc ‹B› bp ‹C› sp ‹C-0x850› T0)\nSUMMARY: AddressSanitizer: stack-overflow cadena.cpp:6 in uno\n"
     },
     {
       "id": "clang-sin-optimizar",

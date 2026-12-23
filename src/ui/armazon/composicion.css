@@ -144,7 +144,7 @@
   }
 
   /* Dentro de una frase, el código es solo otra letra. Sin alto propio: no separa el renglón de los demás. */
-  .paginas code:not(pre *, .codigo *, .salida *, .entero *) {
+  .paginas code:not(pre *, .codigo *, .salida *, .entero *, .banco__dibujo *) {
     padding: 0;
     background: none;
     font-size: 0.88em;

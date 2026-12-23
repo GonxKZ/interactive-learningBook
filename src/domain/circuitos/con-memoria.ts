@@ -16,7 +16,7 @@ export interface Nand {
   readonly entradas: readonly [string, string];
 }
 
-/** Un punto que nadie ha nombrado está a 1, como una entrada que se deja sin conectar. */
+/** Un punto que nadie ha nombrado está a 1, que en estos circuitos es un mando sin pulsar. */
 const leer = (bits: Bits, punto: string): Bit => bits[punto] ?? 1;
 
 const contesta = ({ entradas: [una, otra] }: Nand, bits: Bits): Bit =>

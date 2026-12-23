@@ -172,7 +172,7 @@ describe('lo que dice una caja', () => {
     const iguales = quieta(BIBLIOTECA['iguales-4'].tablero, {
       entradas: { a0: 1, a1: 0, a2: 1, a3: 0, b0: 0, b1: 0, b2: 1, b3: 0 },
     });
-    expect(examinar(iguales, 'cero')?.valor).toBe('1 0 0 0 → 0');
+    expect(examinar(iguales, 'final')?.valor).toBe('1 0 0 0 → 0');
 
     const alu = quieta(BIBLIOTECA['alu-1'].tablero, { entradas: { a: 1, b: 1, c: 0, op0: 0, op1: 0 } });
     expect(examinar(alu, 'elige')?.valor).toBe('001100 → 0');

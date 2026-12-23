@@ -1,8 +1,8 @@
 {
   "id": "coma-flotante/entero-entre-cero",
-  "huella": "f4d3e8d7eb58935a3f38a9168188feee99e48fa4e67df6facee66b378c8bf79c",
+  "huella": "b52bdf3fbeaa07330ac995ee90532112de9f44be8065803e66dc4a1be3d9b16e",
   "huellas": {
-    "manifiesto": "4053e709f7ff393284bc544372566daece50ac4b91cf5eeb67e1ebc4a1f78cc6",
+    "manifiesto": "9bd47113ada8125100f61cc59dd35a970b972e532e301f8c2624034886452a12",
     "archivos": [
       {
         "nombre": "entre-cero.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T07:07:34.816Z",
+  "ejecutado": "2026-12-22T08:48:01.652Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -27,11 +27,11 @@
     },
     {
       "id": "optimizado",
-      "orden": "gcc -std=c23 -Wall -Wextra -O2 entre-cero.c -o entre-cero && ./entre-cero",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 entre-cero.c -o entre-cero && ./entre-cero 2>&1",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "",
-      "errores": "con double: inf\ncon int: 0\n"
+      "salida": "con double: inf\ncon int: 0\n",
+      "errores": ""
     }
   ]
 }

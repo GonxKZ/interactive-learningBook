@@ -36,7 +36,7 @@ export default definirTermino({
       codigo: '{(0, 3): "vale"}\n{[0, 3]: "no vale"}   # TypeError',
     },
     rust: {
-      como: 'Una clave de `HashMap` tiene que cumplir los rasgos `Eq` y `Hash`. El mapa se queda con ella, y desde fuera ya no se puede cambiar.',
+      como: 'Una clave de `HashMap` tiene que cumplir los rasgos `Eq` y `Hash`. El mapa se queda con ella, y desde fuera no se puede cambiar, salvo que lleve dentro un `Cell` o algo parecido.',
     },
     cuda: {
       noExiste: 'No forma parte del lenguaje. Las tablas hash para la GPU vienen en bibliotecas aparte.',

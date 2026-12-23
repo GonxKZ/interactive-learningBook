@@ -34,11 +34,10 @@ const alFinal = (cambios: Partial<Configuracion> = {}): Estado => historia(cambi
 /** Las marcas de cada paso, en tres letras: bien, mal o sin mirar. */
 const marcas = (cambios?: Partial<Configuracion>): readonly string[] => {
   const letra = { bien: 'b', mal: 'm' };
-  const vistas = historia(cambios).map((estado) =>
-    Object.values(comprobacionesDe(estado))
-      .map((marca) => (marca === null ? '·' : letra[marca]))
-      .join(''),
-  );
+  const vistas = historia(cambios).map((estado) => {
+    const { numero, descriptor, direccion } = comprobacionesDe(estado);
+    return [numero, descriptor, direccion].map((marca) => (marca === null ? '·' : letra[marca])).join('');
+  });
   return vistas.filter((una, lugar) => una !== vistas[lugar - 1]);
 };
 

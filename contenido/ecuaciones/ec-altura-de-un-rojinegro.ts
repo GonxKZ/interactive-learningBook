@@ -3,8 +3,8 @@ import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 const ecuacion: Ecuacion = {
   id: 'ec-altura-de-un-rojinegro',
   titulo: 'Lo más alto que puede ser un rojinegro',
-  tex: 'h \\le 2\\,\\log_2(n + 1)',
-  seLee: 'La altura no pasa del doble del logaritmo en base dos del número de claves más uno.',
+  tex: 'H = 2\\,\\log_2(n + 1)',
+  seLee: 'El tope de la altura es el doble del logaritmo en base dos del número de claves más uno.',
   simbolos: [
     {
       id: 'n',
@@ -21,11 +21,11 @@ const ecuacion: Ecuacion = {
     },
   ],
   resultado: {
-    tex: 'h',
-    nombre: 'altura',
+    tex: 'H',
+    nombre: 'tope de la altura',
     seLee: 'hache',
     unidad: null,
-    queEs: 'Los nodos del camino más largo, contando la raíz y el último.',
+    queEs: 'Lo más que pueden medir los caminos de arriba abajo, contando en nodos.',
   },
   calcular: ({ n = 1_000_000 }) => 2 * Math.log2(n + 1),
   ejemplo: {

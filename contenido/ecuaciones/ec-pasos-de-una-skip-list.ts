@@ -3,8 +3,8 @@ import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 const ecuacion: Ecuacion = {
   id: 'ec-pasos-de-una-skip-list',
   titulo: 'Pasos de una búsqueda en una skip list',
-  tex: 'C \\le \\dfrac{\\log_{1/p} n}{p} + \\dfrac{1}{1 - p}',
-  seLee: 'Los pasos esperados no pasan del número de pisos partido por p, más uno partido por uno menos p.',
+  tex: 'C = \\dfrac{\\log_{1/p} n}{p} + \\dfrac{1}{1 - p}',
+  seLee: 'El tope de los pasos es el número de pisos partido por p, más uno partido por uno menos p.',
   simbolos: [
     {
       id: 'n',
@@ -35,10 +35,10 @@ const ecuacion: Ecuacion = {
   ],
   resultado: {
     tex: 'C',
-    nombre: 'pasos',
+    nombre: 'tope de los pasos',
     seLee: 'ce',
     unidad: null,
-    queEs: 'De media, cuántas veces se avanza o se baja en una búsqueda.',
+    queEs: 'Lo más que se avanza y se baja en una búsqueda, de media.',
   },
   calcular: ({ n = 1_000_000, p = 0.5 }) => Math.log(n) / Math.log(1 / p) / p + 1 / (1 - p),
   ejemplo: {

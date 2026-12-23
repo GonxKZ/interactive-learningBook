@@ -1,0 +1,55 @@
+{
+  "id": "recoleccion-generacional/al-reves",
+  "titulo": "Una cola en la que todos esperan lo mismo",
+  "archivos": [
+    "Cola.java",
+    "copiado.py"
+  ],
+  "pasos": [
+    {
+      "id": "corta",
+      "titulo": "Con mil en la cola",
+      "orden": "javac Cola.java\njava -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc Cola 1000 | sed -E 's/^(\\[[^]]*\\])+ *//' | sed -n '2,5p;$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan 1000"
+        }
+      }
+    },
+    {
+      "id": "larga",
+      "titulo": "Con doscientos mil",
+      "orden": "java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc Cola 200000 | sed -E 's/^(\\[[^]]*\\])+ *//' | sed -n '2,5p;$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan 200000"
+        }
+      }
+    },
+    {
+      "id": "copiado",
+      "titulo": "Cuánto se copia con cada cola",
+      "orden": "for n in 1000 200000; do echo \"$n en la cola: $(java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc+heap Cola $n | python3 copiado.py)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MB copiados"
+        }
+      }
+    },
+    {
+      "id": "mas-sitio",
+      "titulo": "La cola larga, con más sitio para lo nuevo",
+      "orden": "for m in 16 32 64 128; do echo \"$m MB: $(java -XX:+UseSerialGC -Xmn\"$m\"m -Xms640m -Xmx640m -Xlog:gc+heap Cola 200000 | python3 copiado.py)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MB copiados"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,70 @@
+{
+  "id": "conceptos/orden",
+  "huella": "cea4f631ec4ce4045867afc326df2c15fa8c3b0814cc1ddf63e68e6560d1d66b",
+  "huellas": {
+    "manifiesto": "ed836422b10006f40c3f1eb80393dc4f09fdb8017d4b3e33552b0dfbea4742b4",
+    "archivos": [
+      {
+        "nombre": "orden.cpp",
+        "huella": "ad405aa3c748e311e9f6def993a983da4234cb61a53a7eea38814b1ca1a14b18"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:10:26.340Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "orden-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "detector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in bool std::ranges::less::operator()<int&, int&>(int&, int&) const /usr/include/c++/15/bits/ranges_cmp.h:130\n    #1 ‹B-0xfe› in bool std::ranges::less_equal::operator()<int&, int&>(int&, int&) const /usr/include/c++/15/bits/ranges_cmp.h:170\n    #2 ‹B-0x6fa› in bool std::__invoke_impl<bool, std::ranges::less_equal&, int&, int&>(std::__invoke_other, std::ranges::less_equal&, int&, int&) /usr/include/c++/15/bits/invoke.h:63\n    #3 ‹B-0x131c› in std::__invoke_result<std::ranges::less_equal&, int&, int&>::type std::__invoke<std::ranges::less_equal&, int&, int&>(std::ranges::less_equal&, int&, int&) /usr/include/c++/15/bits/invoke.h:98\n    #4 ‹B-0x26e5› in bool std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}::operator()<int&, int&>(std::ranges::less_equal&&, std::identity&&) const /usr/include/c++/15/bits/ranges_algo.h:57\n    #5 ‹B-0x3c4a› in bool __gnu_cxx::__ops::_Iter_comp_iter<std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}>::operator()<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > > >(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >) /usr/include/c++/15/bits/predefined_ops.h:158\n    #6 ‹B-0x3f66› in __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > > std::__unguarded_partition<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__ops::_Iter_comp_iter<std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}> >(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__ops::_Iter_comp_iter<std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}>) /usr/include/c++/15/bits/stl_algo.h:1836\n    #7 ‹B-0x5f24› in __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > > std::__unguarded_partition_pivot<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__ops::_Iter_comp_iter<std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}> >(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__ops::_Iter_comp_iter<std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}>) /usr/include/c++/15/bits/stl_algo.h:1858\n    #8 ‹B-0x7f2b› in void std::__introsort_loop<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, long, __gnu_cxx::__ops::_Iter_comp_iter<std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}> >(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, long, __gnu_cxx::__ops::_Iter_comp_iter<std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}>) /usr/include/c++/15/bits/stl_algo.h:1890\n    #9 ‹B-0x9ed4› in void std::__sort<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__ops::_Iter_comp_iter<std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}> >(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__ops::_Iter_comp_iter<std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}>) /usr/include/c++/15/bits/stl_algo.h:1906\n    #10 ‹B-0xca10› in void std::sort<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}>(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, std::ranges::__detail::__make_comp_proj<std::ranges::less_equal, std::identity>(std::ranges::less_equal&, std::identity&)::{lambda(auto:1&&, auto:2&&)#1}) /usr/include/c++/15/bits/stl_algo.h:4874\n    #11 ‹D› in __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > > std::ranges::__sort_fn::operator()<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, std::ranges::less_equal, std::identity>(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, std::ranges::less_equal, std::identity) const /usr/include/c++/15/bits/ranges_algo.h:1822\n    #12 ‹D-0x81a9› in std::__conditional<borrowed_range<std::vector<int, std::allocator<int> >&> >::type<decltype (__begin((declval<std::vector<int, std::allocator<int> >&>)())), std::ranges::dangling> std::ranges::__sort_fn::operator()<std::vector<int, std::allocator<int> >&, std::ranges::less_equal, std::identity>(std::vector<int, std::allocator<int> >&, std::ranges::less_equal, std::identity) const /usr/include/c++/15/bits/ranges_algo.h:1833\n    #13 ‹E› in main orden.cpp:13\n    #14 ‹F› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #15 ‹F+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #16 ‹E-0x2ab› in _start (orden+0x6a44) (BuildId: 7c32b7c6eec722cebc2ff6f73ddb9d507d9fe921)\n\n‹A› is located 0 bytes after 320-byte region [‹A-0x140›,‹A›)\nallocated by thread T0 here:\n    #0 ‹G› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹B-0x4b3c› in std::__new_allocator<int>::allocate(unsigned long, void const*) /usr/include/c++/15/bits/new_allocator.h:151\n    #2 ‹D+0x6c46› in std::allocator<int>::allocate(unsigned long) /usr/include/c++/15/bits/allocator.h:203\n    #3 ‹D+0x6c46› in std::allocator_traits<std::allocator<int> >::allocate(std::allocator<int>&, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:614\n    #4 ‹D+0x6c46› in std::_Vector_base<int, std::allocator<int> >::_M_allocate(unsigned long) /usr/include/c++/15/bits/stl_vector.h:387\n    #5 ‹D+0x4590› in void std::vector<int, std::allocator<int> >::_M_realloc_append<int>(int&&) /usr/include/c++/15/bits/vector.tcc:572\n    #6 ‹D-0x1aa› in int& std::vector<int, std::allocator<int> >::emplace_back<int>(int&&) /usr/include/c++/15/bits/vector.tcc:123\n    #7 ‹D-0x8562› in std::vector<int, std::allocator<int> >::push_back(int&&) /usr/include/c++/15/bits/stl_vector.h:1434\n    #8 ‹E-0x2a› in main orden.cpp:12\n    #9 ‹F› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #10 ‹F+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #11 ‹E-0x2ab› in _start (orden+0x6a44) (BuildId: 7c32b7c6eec722cebc2ff6f73ddb9d507d9fe921)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow orden.cpp:13 in main\nShadow bytes around the buggy address:\n  ‹A-0x280›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x200›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x180›: fa fa fa fa fa fa fa fa 00 00 00 00 00 00 00 00\n  ‹A-0x100›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x80›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A›:[fa]fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x80›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x100›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x180›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x200›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x280›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "detector-corto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address orden.cpp -o orden && ./orden 2>&1 | grep -E \"ERROR|READ of\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ERROR: AddressSanitizer: heap-buffer-overflow on address ‹A›\nREAD of size 4 at ‹A› thread T0\n",
+      "errores": ""
+    },
+    {
+      "id": "depura",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_DEBUG orden.cpp -o orden && ./orden 2>&1 | grep Error",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Error: comparison doesn't meet irreflexive requirements, assert(!(a < a)).\n",
+      "errores": ""
+    },
+    {
+      "id": "corto",
+      "orden": "sed 's/v(40, 7)/v(15, 7)/' orden.cpp > corto.cpp && g++ -std=c++23 -Wall -Wextra -g -fsanitize=address corto.cpp -o corto && ./corto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 ... 7\n",
+      "errores": ""
+    }
+  ]
+}

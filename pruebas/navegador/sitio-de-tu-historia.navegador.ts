@@ -115,7 +115,7 @@ async function tocarla(figura: Element): Promise<Medida> {
 
   interface Cambio {
     readonly cuando: string;
-    readonly hacer: () => void;
+    readonly hacer: () => void | Promise<void>;
   }
   const tocar = (cuando: string, uno: HTMLElement): Cambio => ({
     cuando,
@@ -142,8 +142,10 @@ async function tocarla(figura: Element): Promise<Medida> {
         // Lo mismo con un renglón de más o con la última letra repetida, que suelen valer, y algo que casi nunca vale.
         [`${uno.value}\n`, `${uno.value}${uno.value.at(-1) ?? ''}`, '¿?'].map((valor) => ({
           cuando: `al escribir «${valor.trim()}»`,
-          hacer: () => {
+          hacer: async () => {
             escribir(uno, valor);
+            // Lo escrito llega al formulario en el dibujo siguiente. Antes se enviaría lo de siempre.
+            await dibujada();
             uno.form?.requestSubmit();
           },
         })),
@@ -169,11 +171,12 @@ async function tocarla(figura: Element): Promise<Medida> {
   ]) {
     const situarse = (): Promise<void> => enLaTira((tira) => Math.round(Number(tira.max) * parte));
     await situarse();
+    medir('al ir por la historia del libro');
     for (let cual = 0; ; cual += 1) {
       const una = posibles(deCada)[cual];
       if (una === undefined) break;
       const { cuando, hacer } = una;
-      hacer();
+      await hacer();
       await dibujada();
       medir(cuando);
       if (boton('Borra lo último') === undefined) continue;

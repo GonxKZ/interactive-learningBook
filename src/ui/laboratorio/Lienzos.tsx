@@ -43,7 +43,10 @@ export const esDelLector = ({
  * queda con el alto que tenía en la del libro, para que no se mueva lo que viene detrás.
  */
 function guardarElAlto(dibujo: HTMLElement | undefined): void {
-  dibujo?.style.setProperty('min-block-size', getComputedStyle(dibujo).blockSize);
+  if (dibujo === undefined) return;
+  // El navegador lo escribe con seis cifras. Lo que redondea hacia abajo se quedaría 1/64 de píxel corto.
+  const alto = Number.parseFloat(getComputedStyle(dibujo).blockSize) + 0.01;
+  dibujo.style.setProperty('min-block-size', `${alto}px`);
 }
 
 /** Si aun así no cabe, tiene menos sitio, como en una página más baja, y lo que sobra se desliza. */
@@ -52,7 +55,7 @@ function sinPasarseDelAlto(dibujo: HTMLElement | undefined): void {
   if (dibujo === undefined || !(suyo instanceof Element)) return;
   const { blockSize, minBlockSize } = getComputedStyle(dibujo);
   const sobra = Number.parseFloat(blockSize) - Number.parseFloat(minBlockSize);
-  if (!(sobra > 0.01)) return;
+  if (!(sobra > 0.02)) return;
   const mide = Number.parseFloat(getComputedStyle(suyo).blockSize);
   dibujo.style.setProperty('--alto-de-dibujo', `${mide - sobra}px`);
 }

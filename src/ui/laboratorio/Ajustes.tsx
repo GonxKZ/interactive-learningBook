@@ -52,6 +52,10 @@ function Elegir<Configuracion>({
             <span>
               <Marcado texto={rotulo} />
             </span>
+            {/* La elegida va en negrita y ocupa más: todas guardan ese sitio. */}
+            <span className="banco-ajuste__en-negrita" aria-hidden="true">
+              <Molde texto={rotulo} />
+            </span>
           </label>
         ))}
       </span>

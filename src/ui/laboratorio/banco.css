@@ -183,6 +183,8 @@
     align-items: start;
     /* Uno para leer y otro para darle la vuelta, por lo menos. */
     min-block-size: 2lh;
+    /* Partido entre dos páginas, lo que se lee se quedaría en la primera y la segunda, en blanco. */
+    break-inside: avoid;
   }
 
   /* El aire deja ver entero el filo de lo que tiene el foco. */
@@ -282,6 +284,15 @@
     visibility: hidden;
   }
 
+  .banco-ajuste .lengueta > span {
+    grid-area: 1 / 1;
+  }
+
+  .banco-ajuste .banco-ajuste__en-negrita {
+    font-weight: var(--peso-fuerte);
+    visibility: hidden;
+  }
+
   .banco-ajuste--numero > :is(input, p) {
     flex: 1 1 100%;
   }
@@ -337,6 +348,8 @@
   /* Un trozo de papel rayado en el que se escribe. */
   .banco-ajuste textarea {
     inline-size: 100%;
+    /* Renglones enteros, y los justos para que el rótulo, el botón y la ayuda vayan en su misma página. */
+    max-block-size: max(2lh, round(down, var(--caja-alto, 100svh) - 10.5rem, 1lh));
     padding: 0 var(--e3);
     border: 0;
     border-radius: 0;

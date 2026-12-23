@@ -1,0 +1,36 @@
+Los mismos contadores, cada uno en su línea
+
+Ahora `b` empieza en el byte 64. El programa hace lo mismo que antes. Mira cuántas veces hace falta el bus.
+
+¿Cuántas de las ocho sumas obligan a mover una línea?
+  (x) Dos
+  ( ) Cuatro
+  ( ) Ocho
+
+Solo 2, la primera de cada núcleo. Desde ese momento cada uno tiene su línea en M y no se la quita nadie. El precio es memoria: ahora son 128 bytes para guardar 16.
+
+Historia (12 pasos)
+1. El núcleo 0 suma 1 a `a`
+   El núcleo 0 quiere sumar 1 a `a`. No tiene la línea 0. Pide GetM por el bus.
+2. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. Contesta la memoria, que está al día.
+3. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 0, y la guarda en M. Suma 1 a `a`, que pasa a valer 1.
+4. El núcleo 1 suma 1 a `b`
+   El núcleo 1 quiere sumar 1 a `b`. No tiene la línea 1. Pide GetM por el bus.
+5. Llega el GetM del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 1 para escribir. Contesta la memoria, que está al día.
+6. Llega al núcleo 1 la línea que manda la memoria
+   Al núcleo 1 le llega la línea 1, y la guarda en M. Suma 1 a `b`, que pasa a valer 1.
+7. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 2. Tiene la línea 0 en M, y no necesita avisar a nadie.
+8. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 2. Tiene la línea 1 en M, y no necesita avisar a nadie.
+9. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 3. Tiene la línea 0 en M, y no necesita avisar a nadie.
+10. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 3. Tiene la línea 1 en M, y no necesita avisar a nadie.
+11. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 4. Tiene la línea 0 en M, y no necesita avisar a nadie.
+12. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 4. Tiene la línea 1 en M, y no necesita avisar a nadie.

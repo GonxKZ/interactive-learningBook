@@ -214,7 +214,11 @@ function Vista({ estado, sucesos, paso, pieza, actuar }: Props) {
   const regla = reglaDe(estado);
   const trozo = trozoDe(estado);
   return (
-    <div className="formato" data-llega={sucesos[0]?.tipo} style={conMedidas({ '--llega-en': paso })}>
+    <div
+      className="formato banco__desliza"
+      data-llega={sucesos[0]?.tipo}
+      style={conMedidas({ '--llega-en': paso })}
+    >
       <p className="formato__renglon">
         <span className="formato__escrito" {...pieza('numero')}>
           <b data-valor>{loEscrito(estado)}</b>

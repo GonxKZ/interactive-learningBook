@@ -1,8 +1,13 @@
 @layer componentes {
   .formato {
+    /* En un teléfono, una tira de 32 bits no cabe con las dos reglas, y se baja a verla. */
+    max-block-size: var(--alto-de-dibujo);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     gap: var(--e3);
+    /* El cono de la lupa va por detrás de las reglas, y no por detrás de la hoja. */
+    isolation: isolate;
     font-variant-numeric: tabular-nums;
     /* Lo que sobresale por los lados de las dos reglas: el infinito y los letreros. */
     --vuelo: 1.5rem;

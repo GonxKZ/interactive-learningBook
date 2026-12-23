@@ -64,6 +64,18 @@ describe('el MIR', () => {
     expect(deLasQue('return;')).not.toContain('}');
   });
 
+  it('de lo que rustc no dice de dónde sale, no se sabe, pero es la misma línea', () => {
+    // Lo escribe así al juntar dos bloques, como los de dos bucles seguidos.
+    const sinSitio = SITUADO.replaceAll(/(goto -> bb2; +\/\/ scope 2 at ).*$/gmu, '$1no-location');
+    expect(sinSitio).not.toBe(SITUADO);
+    const lineas = capaDeMir(LIMPIO, sinSitio, 'pila.rs', CODIGO);
+    const saltos = lineas?.filter(({ texto }) => texto.trim() === 'goto -> bb2;').map(({ origenes }) => origenes.length);
+    expect(saltos).toContain(0);
+    expect(lineas?.map(({ texto }) => texto)).toEqual(
+      capaDeMir(LIMPIO, SITUADO, 'pila.rs', CODIGO)?.map(({ texto }) => texto),
+    );
+  });
+
   it('si con los sitios sale otro, no vale', () => {
     expect(capaDeMir(LIMPIO, SITUADO.replace('Lt(', 'Le('), 'pila.rs', CODIGO)).toBeNull();
     expect(capaDeMir(LIMPIO, SITUADO.split('\n').slice(0, -3).join('\n'), 'pila.rs', CODIGO)).toBeNull();

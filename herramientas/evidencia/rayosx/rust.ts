@@ -20,6 +20,8 @@ const AVISO = /^\/\/ (?:WARNING: This output format|and is subject to change|HIN
 /** Con los sitios, rustc añade además líneas enteras de comentario. */
 const SOLO_COMENTARIO = /^\s{20,}\/\/ (.*)$/u;
 const SITIO = /\s*\/\/ (?:return place )?(?:in )?scope \d+ at (.+?):(\d+):(\d+): (\d+):(\d+)(?: \(#\d+\))?$/u;
+/** Al juntar dos bloques, rustc no dice de dónde sale lo que queda. */
+const SIN_SITIO = /\s*\/\/ (?:in )?scope \d+ at no-location$/u;
 const DE_UNA_CONSTANTE = /^\+ span: (.+?):(\d+):(\d+): (\d+):(\d+)/u;
 const DECLARA = /^(?:const )?fn (.+?)\(_1|^fn (.+?)\(\)/u;
 const DE_UN_IMPL = /^<impl at (.+?):(\d+):(\d+): (\d+):(\d+)>/u;
@@ -61,7 +63,7 @@ export function leerMir(situado: string, archivo: string, codigo: CodigoDeRust):
       continue;
     }
     lineas.push({
-      texto: sinComentario(cruda.replace(SITIO, '')),
+      texto: sinComentario(cruda.replace(SITIO, '').replace(SIN_SITIO, '')),
       trozo: leerTrozo(SITIO.exec(cruda)?.slice(1) ?? []),
       nombra: [],
     });

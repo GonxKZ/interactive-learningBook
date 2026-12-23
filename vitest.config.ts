@@ -7,7 +7,10 @@ import { defineConfig } from 'vitest/config';
  */
 export default defineConfig({
   test: {
-    include: ['{src,herramientas,integraciones,servidor,pruebas}/**/*.{prueba,propiedades}.{ts,tsx}'],
+    // Al mutar, solo las que elige `herramientas/calidad/pruebas-cercanas.ts`.
+    include: process.env['PRUEBAS_DE_LA_MUTACION']?.split(',') ?? [
+      '{src,herramientas,integraciones,servidor,pruebas}/**/*.{prueba,propiedades}.{ts,tsx}',
+    ],
     exclude: ['**/node_modules/**', '.worktrees/**', '.stryker-tmp/**', 'dist/**', 'pruebas/construccion/**'],
     environment: 'node',
     setupFiles: ['pruebas/configuracion/propiedades.ts'],

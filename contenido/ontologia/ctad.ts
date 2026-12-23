@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Averiguar los argumentos de una [[plantilla-de-clase|plantilla de clase]] a partir de lo que se le da para construir un objeto. Está en C++ desde 2017.',
   frontera:
-    'Solo sirve donde se crea un objeto. En un parámetro de función o en un miembro hay que escribir la clase entera.',
+    'Solo sirve donde se crea un objeto. En un parámetro de función, o en un miembro que no sea `static`, hay que escribir la clase entera.',
   falsosAmigos: [],
   lenguajes: {
     c: { noExiste: 'No hay plantillas.' },

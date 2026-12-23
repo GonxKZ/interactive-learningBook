@@ -13,7 +13,7 @@
   "pasos": [
     {
       "id": "seis",
-      "titulo": "Los seis moldes, con GCC",
+      "titulo": "Los seis patrones, con GCC",
       "orden": "g++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
       "espera": {
         "clase": "exito",
@@ -24,7 +24,7 @@
     },
     {
       "id": "seis-clang",
-      "titulo": "Los seis moldes, con Clang",
+      "titulo": "Los seis patrones, con Clang",
       "orden": "clang++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
       "espera": {
         "clase": "exito",

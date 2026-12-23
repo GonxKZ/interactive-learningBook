@@ -9,7 +9,7 @@
   "pasos": [
     {
       "id": "formas",
-      "titulo": "Seis moldes, con GCC",
+      "titulo": "Seis patrones, con GCC",
       "orden": "g++ -std=c++23 -Wall -Wextra formas.cpp -o formas && ./formas",
       "espera": {
         "clase": "exito",
@@ -20,7 +20,7 @@
     },
     {
       "id": "formas-clang",
-      "titulo": "Seis moldes, con Clang",
+      "titulo": "Seis patrones, con Clang",
       "orden": "clang++ -std=c++23 -Wall -Wextra formas.cpp -o formas && ./formas",
       "espera": {
         "clase": "exito",

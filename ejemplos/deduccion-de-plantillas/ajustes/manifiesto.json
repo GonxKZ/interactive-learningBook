@@ -1,6 +1,6 @@
 {
   "id": "deduccion-de-plantillas/ajustes",
-  "titulo": "Tres moldes y tres argumentos",
+  "titulo": "Tres patrones y tres argumentos",
   "determinista": true,
   "archivos": [
     "nombre.hpp",

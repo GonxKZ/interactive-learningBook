@@ -4,7 +4,7 @@ const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
 
 const lamina: Lamina = {
   id: 'lam-p-encaja-con-a',
-  titulo: 'El molde y la pieza',
+  titulo: 'El patrón y la pieza',
   pregunta: '¿Cómo se sabe qué es `T` sin que nadie lo diga?',
   omite: [
     'Los ajustes de los arrays, las funciones y el `const` cuando el parámetro se recibe por valor.',
@@ -16,7 +16,7 @@ const lamina: Lamina = {
     {
       id: 'p',
       padre: null,
-      nombre: 'P, el molde',
+      nombre: 'P, el patrón',
       categoria: 'norma',
       queEs: 'El tipo del parámetro, `std::vector<T> const&`.',
       porQue: 'Lo ha escrito quien hizo la plantilla, y tiene un hueco.',
@@ -27,7 +27,7 @@ const lamina: Lamina = {
       padre: 'p',
       nombre: '`const&`',
       categoria: 'norma',
-      queEs: 'La referencia y el `const` del molde.',
+      queEs: 'La referencia y el `const` del patrón.',
       porQue: 'Dicen cómo se recibe, y se apartan antes de comparar.',
       cita: { recurso: CPP23, lugar: '§13.10.3.2, párr. 3' },
     },
@@ -36,7 +36,7 @@ const lamina: Lamina = {
       padre: 'p',
       nombre: '`std::vector< >`',
       categoria: 'norma',
-      queEs: 'La parte fija del molde.',
+      queEs: 'La parte fija del patrón.',
       porQue: 'Tiene que coincidir con la del argumento.',
       sinElla: 'El hueco sería todo el tipo, y encajaría cualquier cosa.',
       cita: { recurso: CPP23, lugar: '§13.10.3.6, párr. 8' },
@@ -65,7 +65,7 @@ const lamina: Lamina = {
       padre: 'a',
       nombre: '`std::vector`',
       categoria: 'norma',
-      queEs: 'La parte que se tapa con el molde.',
+      queEs: 'La parte que se tapa con el patrón.',
       porQue: 'Es la misma plantilla que hay en P.',
       sinElla: 'No encaja, y la plantilla se descarta.',
     },

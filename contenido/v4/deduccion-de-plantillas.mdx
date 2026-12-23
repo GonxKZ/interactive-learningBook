@@ -15,7 +15,7 @@ Un vector de notas se pone entre llaves para hacer otro. En la línea siguiente 
 
 En ningún sitio pone qué guardan esos vectores. Lo ha decidido el compilador mirando lo que hay entre las llaves, y con uno y con dos ha decidido cosas distintas. Con las funciones hace lo mismo a todas horas. Casi nadie escribe `maximo<int>(a, b)`, porque el `int` se saca de `a` y de `b`. A eso se le llama <Define id="deduccion-de-argumentos-de-plantilla">deducir los argumentos de la plantilla</Define>. Las reglas son pocas, y con ellas se sabe qué va a salir, y por qué a veces no sale nada.
 
-## Un molde y una pieza
+## Un patrón y una pieza
 
 <Desarrolla tema="encaje-de-patrones" />
 
@@ -35,7 +35,7 @@ Se comparan tipos, y nada más. El valor del argumento no interviene, y tampoco 
 
 <Desarrolla tema="ajustes-previos" />
 
-El molde puede pedir un objeto, `T`, o una referencia, `T&`. Este programa prueba tres moldes con tres argumentos. `nombre<T>()` escribe lo que el compilador ha puesto en `T`:
+El patrón puede pedir un objeto, `T`, o una referencia, `T&`. Este programa prueba tres patrones con tres argumentos. `nombre<T>()` escribe lo que el compilador ha puesto en `T`:
 
 <Codigo ejemplo="deduccion-de-plantillas/ajustes" archivo="ajustes.cpp" resalta="4-6,11-12,14-16,18-20,22-23" />
 
@@ -52,11 +52,11 @@ El molde puede pedir un objeto, `T`, o una referencia, `T&`. Este programa prueb
 
 Cuando P no es una referencia, la función va a recibir un objeto nuevo, y A se retoca antes de comparar. Un array se cambia por un puntero a su primer elemento, una función, por un puntero a ella, y el `const` de fuera se quita <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 2" />. Es lo que hace `auto` a secas en <C id="deduccion-con-auto">Lo que deducen auto y decltype</C>, porque `auto` copia estas reglas.
 
-Cuando P es una referencia no se crea nada, y A se queda como está. `T` es `int[3]`, con su tres. Con `T&`, el `const` de `fija` acaba dentro de `T`, porque en el molde no hay ninguno y sin él se podría cambiar una constante. Con `T const&` ya está en el molde, y por el hueco solo asoma `int`.
+Cuando P es una referencia no se crea nada, y A se queda como está. `T` es `int[3]`, con su tres. Con `T&`, el `const` de `fija` acaba dentro de `T`, porque en el patrón no hay ninguno y sin él se podría cambiar una constante. Con `T const&` ya está en el patrón, y por el hueco solo asoma `int`.
 
 Es corriente creer que `T` es el tipo de la variable que se pasa. En los ocho casos de la tabla lo es cuatro veces, las tres de `T&` y la del array con `T const&`.
 
-## Las formas que puede tener el molde
+## Las formas que puede tener el patrón
 
 <Desarrolla tema="formas-de-p" />
 
@@ -106,7 +106,7 @@ Tampoco hay que elegir entre escribirlos todos y no escribir ninguno. Se pueden 
 
 <Codigo ejemplo="deduccion-de-plantillas/unos" archivo="convertir.cpp" resalta="11-12,14-15,18-20,22" />
 
-En `convertir<int>(7.9)`, el `int` va al primer hueco, que es `Destino`, y `Origen` se saca del argumento. Lo que una función devuelve no es un argumento, así que un hueco que solo sale ahí hay que escribirlo siempre, y lo mejor es que sea el primero. En `al_reves` es el segundo, y para llegar a él hay que escribir también el otro, que se podía deducir:
+En `convertir<int>(7.9)`, el `int` va al primer hueco, que es `Destino`, y `Origen` se saca del argumento. Lo que una función devuelve no es un argumento, así que un hueco que solo sale ahí hay que escribirlo, si no tiene un valor por defecto, y lo mejor es que sea el primero. En `al_reves` es el segundo, y para llegar a él hay que escribir también el otro, que se podía deducir:
 
 <Salida ejemplo="deduccion-de-plantillas/unos" paso="uno-clang" />
 
@@ -161,7 +161,7 @@ Unas llaves sueltas tampoco sirven:
 
 <Salida ejemplo="deduccion-de-plantillas/sin-deducir" paso="sueltas-clang" />
 
-`{7, 9, 4}` es una lista de tres cosas y no tiene un tipo propio, de manera que no hay ningún A que poner debajo del molde <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.6, párr. 5.6" />. Quien quiera admitirlas tiene que pedir una `std::initializer_list<T>`, como hace `cuantas`, y entonces `T` se saca de lo que hay dentro <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 1" />. `std::max` tiene una versión así, y por eso se le pueden dar tres números entre llaves. En esto `auto` va por libre, y la línea 13 compila.
+`{7, 9, 4}` es una lista de tres cosas y no tiene un tipo propio, de manera que no hay ningún A que poner debajo del patrón <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.6, párr. 5.6" />. Para admitirlas, el parámetro puede ser una `std::initializer_list<T>`, como en `cuantas`, o la referencia a un array que se verá más abajo, y entonces `T` se saca de lo que hay dentro <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 1" />. `std::max` tiene una versión así, y por eso se le pueden dar tres números entre llaves. En esto `auto` va por libre, y la línea 13 compila.
 
 ### Un parámetro que no opina
 
@@ -200,7 +200,7 @@ Las otras cuatro llamadas compilan:
 Con las otras dos, lo deducido no coincide del todo con el argumento, y la norma lo permite. Hay tres diferencias toleradas <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 4" />:
 
 - Una referencia puede llevar un `const` de más. Es el `T const&` de antes con una variable corriente.
-- Un puntero puede convertirse en otro que promete más. `mirar` pide un `T const*` y recibe un `int*`.
+- Un puntero puede convertirse en otro que añade un `const`, o que deja de prometer `noexcept`. `mirar` pide un `T const*` y recibe un `int*`.
 - Donde se pide una plantilla vale una clase que herede de ella. `Hucha` hereda de `Caja<int>`, y `abrir(Hucha{})` deduce `int`.
 
 Las conversiones que escribe quien hace una clase no están en la lista, y por eso un constructor como el de `Caja` no cuenta.
@@ -213,9 +213,9 @@ Las conversiones que escribe quien hace una clase no están en la lista, y por e
 
 <Salida ejemplo="deduccion-de-plantillas/paquetes" paso="paquetes" />
 
-`Tipos const&...` es un molde que se usa tantas veces como argumentos queden, y de cada uno sale un tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 1" />. Si no queda ninguno, la lista está vacía, y no es un fallo. Lo que se puede hacer con una lista así está en <C id="paquetes-y-lambdas">Paquetes y lambdas</C>.
+`Tipos const&...` es un patrón que se usa tantas veces como argumentos queden, y de cada uno sale un tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 1" />. Si no queda ninguno, la lista está vacía, y no es un fallo. Lo que se puede hacer con una lista así está en <C id="paquetes-y-lambdas">Paquetes y lambdas</C>.
 
-`T const (&)[N]` tiene un hueco para el tipo y otro para el número. Solo funciona con la referencia, porque sin ella el array llega como un puntero y ya no se sabe cuántos hay. `cuantos` está hecha así, y `std::size` también. Devuelve un número que se conoce al compilar, así que con él se puede declarar otro array, como en la línea 20. Con `"hola"` da 5, por el cero del final.
+`T const (&)[N]` tiene un hueco para el tipo y otro para el número. Solo funciona con la referencia, porque sin ella el array llega como un puntero y ya no se sabe cuántos hay. `cuantos` está hecha así, y `std::size` también. A `cuantos` se le pueden dar también unas llaves, `cuantos({7, 9, 4})`, que cuentan como un array de tres. Devuelve un número que se conoce al compilar, así que con él se puede declarar otro array, como en la línea 20. Con `"hola"` da 5, por el cero del final.
 
 ## La clase sin sus argumentos
 
@@ -306,7 +306,7 @@ Con las llaves hay otra parecida:
 
 Con paréntesis se copian los tres números que hay entre los dos iteradores. Con llaves sale un vector con dos elementos, que son los dos iteradores.
 
-En `std::pair p{1, 2.5}` o en `std::scoped_lock l{cerrojo}` el tipo se ve en los argumentos, y escribirlo es repetirse. En una plantilla que no sabe qué le van a dar, y con cualquier `std::vector` hecho a partir de otra cosa, escríbelo. Clang tiene además un aviso, `-Wctad-maybe-unsupported`, para las clases en las que nadie ha pensado en esto. Salta con `Caja` si no tiene ninguna guía escrita, porque quizá su autor no se paró a mirar qué se deduciría.
+En `std::pair p{1, 2.5}` o en `std::scoped_lock l{cerrojo}` el tipo se ve en los argumentos, y escribirlo es repetirse. En una plantilla que no sabe qué le van a dar, y con cualquier `std::vector` hecho a partir de otra cosa, escríbelo. Clang tiene además un aviso, `-Wctad-maybe-unsupported`, para las clases en las que nadie ha pensado en esto. No viene con `-Wall` ni con `-Wextra`, y hay que pedirlo. Salta con `Caja` si no tiene ninguna guía escrita, porque quizá su autor no se paró a mirar qué se deduciría.
 
 ## Lo que faltaba en C++17
 
@@ -332,13 +332,13 @@ Todo lo anterior ocurre mirando una línea. Aquí hace falta mirar dos:
 
 <Salida ejemplo="deduccion-de-plantillas/global" paso="vacio" />
 
-Una persona ve en la línea 5 que es un vector de enteros. El compilador tiene que decidirlo en la 4, y ahí no hay ningún argumento. Tampoco mira hacia la izquierda:
+Una persona ve en la línea 5 que es un vector de enteros. El compilador tiene que decidirlo en la 4, y ahí no hay ningún argumento. En una llamada, tampoco mira hacia la izquierda:
 
 <Codigo ejemplo="deduccion-de-plantillas/global" archivo="leer.cpp" resalta="5-6,13,16" />
 
 <Salida ejemplo="deduccion-de-plantillas/global" paso="sin-decirlo-clang" />
 
-En `int otra = leer("41")` está claro para qué se quiere el número. La deducción solo cuenta con los argumentos, y el de `leer` es un texto. Lo que la función devuelve hay que decirlo entre ángulos.
+En `int otra = leer("41")` está claro para qué se quiere el número. En una llamada, la deducción solo cuenta con los argumentos, y el de `leer` es un texto. Lo que la función devuelve hay que decirlo entre ángulos. El tipo de la izquierda sí cuenta cuando no se llama a la función y se guarda su dirección. `int (*p)(std::string_view) = leer;` deduce `int` sin ningún argumento <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.3, párr. 1" />.
 
 En Rust, las dos cosas valen:
 
@@ -350,11 +350,11 @@ En Rust, las dos cosas valen:
 
 La idea viene de ML. Luis Damas y Robin Milner demostraron en 1982 que, en la parte de ese lenguaje que no cambia el valor de las variables, un algoritmo encuentra el tipo más general de cualquier expresión, sin que quien programa escriba ninguno <F id="08-paper-1982-damas-milner-principal-types" en="§1, pág. 1" />. Su ejemplo es `map`, que aplica una función a cada elemento de una lista. Del texto de `map` y de los tipos de las cinco funciones que usa sale su tipo, ∀α∀β((α → β) → (α list → β list)) <F id="08-paper-1982-damas-milner-principal-types" en="§1, pág. 2" />. Recibe una función de α en β y una lista de α, y devuelve una lista de β, para cualquier α y cualquier β.
 
-En C++, de una función escrita con `auto` no sale ningún tipo hasta que alguien la llama, y entonces sale uno para esa llamada. Cómo trabaja un algoritmo como el de Damas y Milner, y a qué hay que renunciar para que funcione, está en <C id="inferencia-de-tipos">Tipos que se deducen</C>. Falta también una forma de P, `T&&`, que tiene una regla para ella sola. Es la de <C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>.
+En C++, de una función con `auto` en los parámetros no sale ningún tipo hasta que alguien la llama, y entonces sale uno para esa llamada. Cómo trabaja un algoritmo como el de Damas y Milner, y a qué hay que renunciar para que funcione, está en <C id="inferencia-de-tipos">Tipos que se deducen</C>. Falta también una forma de P, `T&&`, que tiene una regla para ella sola. Es la de <C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>.
 
 ## Ejercicios
 
-<Ejercicio id="seis-pares" titulo="Seis moldes" tipo="lapiz">
+<Ejercicio id="seis-pares" titulo="Seis patrones" tipo="lapiz">
 
 Di qué es `T` en cada llamada, sin ejecutar nada.
 
@@ -387,7 +387,7 @@ Escribe P arriba y A abajo. Antes de comparar, mira si P es una referencia. `"ho
 
 <Salida ejemplo="deduccion-de-plantillas/ejercicios" paso="seis" />
 
-En `a` el array pasa a puntero, y en `b` no. En `b`, el `const` de las letras ya está en el molde, y `T` es `char[5]`. `&fija` es un `int const*`, así que `c` deja `int const` en el hueco, y `d`, que lleva el `const` escrito, deja `int`. En `e` hay dos capas que tapar, el vector y el puntero. En `f`, `T` es lo que devuelve la función.
+En `a` el array pasa a puntero, y en `b` no. En `b`, el `const` de las letras ya está en el patrón, y `T` es `char[5]`. `&fija` es un `int const*`, así que `c` deja `int const` en el hueco, y `d`, que lleva el `const` escrito, deja `int`. En `e` hay dos capas que tapar, el vector y el puntero. En `f`, `T` es lo que devuelve la función.
 
 </Solucion>
 
@@ -512,7 +512,7 @@ En el primero no ha habido encaje. En el segundo ha habido dos. ¿Y en el tercer
 
 <Solucion>
 
-En el primero, el molde y el argumento no tienen la misma forma. Quien llama esperaba que se convirtiera solo, así que hay que construir la caja, `abrir(Caja{5})`, o decir el tipo, `abrir<int>(5)`.
+En el primero, el patrón y el argumento no tienen la misma forma. Quien llama esperaba que se convirtiera solo, así que hay que construir la caja, `abrir(Caja{5})`, o decir el tipo, `abrir<int>(5)`.
 
 En el segundo, cada argumento encaja y dan respuestas distintas. Se arregla en la llamada, convirtiendo uno, o en la plantilla, con otro hueco o con `std::type_identity_t`.
 

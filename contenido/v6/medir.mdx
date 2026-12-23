@@ -264,7 +264,7 @@ Ya podemos volver a la nota. Las variables de entorno se guardan al principio de
 
 Con `-march=x86-64-v3`, el bucle suma los números de ocho en ocho y escribe 32 bytes de una vez. <Epi c="implementacion">En este procesador, una escritura que está a caballo entre dos trozos de 32 bytes ocupa dos ciclos en lugar de uno</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.6.2, p. 17" />. Si `salen` empieza en un múltiplo de 32, no hay ninguna a caballo. Si empieza 16 bytes después, lo están las 128. La columna `resto` de la tabla es eso, lo que sobra al dividir la dirección de `salen` entre 32. Va a la par que los ciclos.
 
-Con la guía en la mano, 128 escrituras a dos ciclos serían 256. La tabla da algo menos. En las filas de resto 16, la ejecución más rápida tardó 225 ciclos las tres veces, que son 1,8 por escritura. De esos 225 no baja aunque el vecino descanse, porque lo que hace esperar son las escrituras. Con resto 0, la única ejecución que pilló al vecino descansando tardó 136, poco más de un ciclo por escritura.
+Con la guía en la mano, 128 escrituras a dos ciclos serían 256. La tabla da algo menos. En las filas de resto 16, la ejecución más rápida tardó 225 ciclos las tres veces, que son 1,8 por escritura. De esos 225 no baja aunque el vecino descanse, porque lo que hace esperar son las escrituras. Con resto 0, la más rápida de todas, que debió de pillar al vecino descansando, tardó 136, poco más de un ciclo por escritura.
 
 De 136 a 225 hay un 65 %, y la nota solo costaba un 9. En casi todas las ejecuciones el vecino estaba trabajando, y entonces el bucle bien colocado tampoco baja de 197. Lo que se ve en la mediana es la parte de la diferencia que el vecino no ha tapado.
 

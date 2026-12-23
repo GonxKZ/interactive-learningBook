@@ -46,7 +46,7 @@ Si `n` ya estaba en la tabla, se cambia su línea. Al objeto que tenía antes na
 
 A eso de apuntar en la tabla que un nombre se refiere a un objeto se le llama <Define id="ligadura-de-nombre">ligar el nombre</Define>, en inglés *name binding*. Es la palabra que usa la referencia del lenguaje. Los nombres se refieren a objetos, dice, y los introducen las operaciones que ligan nombres <F id="09-2026-python-executionmodel" en="§4.2.1" />.
 
-La tabla se puede tocar. Los nombres que se ligan fuera de cualquier función están en un diccionario, que es una colección de parejas de clave y valor. Aquí la clave es el nombre escrito como texto y el valor, su objeto. `globals()` da ese diccionario, y `tabla["x"]` es lo que hay con la clave `"x"`:
+La tabla se puede tocar. Los nombres que se ligan fuera de cualquier función y de cualquier clase están en un diccionario, que es una colección de parejas de clave y valor. Aquí la clave es el nombre escrito como texto y el valor, su objeto. `globals()` da ese diccionario, y `tabla["x"]` es lo que hay con la clave `"x"`:
 
 <Codigo ejemplo="nombres-en-python/quien-liga" archivo="tabla.py" />
 
@@ -182,7 +182,7 @@ Si un nombre se liga en cualquier punto de una función, es local en toda ella <
 
 <Desarrolla tema="alias" />
 
-Cuando dos nombres se refieren al mismo objeto, cada uno es un alias del otro. Es el mismo <T id="aliasing">aliasing</T> de los punteros de C. Con un objeto inmutable da igual que los haya, porque nadie puede cambiar nada por un lado que se note por el otro. Con uno mutable conviene saber si el alias está ahí a propósito.
+Cuando dos nombres se refieren al mismo objeto, cada uno es un alias del otro. Es el mismo <T id="aliasing">aliasing</T> de los punteros de C. Con un número o con un texto da igual que los haya, porque nadie puede cambiar nada por un lado que se note por el otro. Con un objeto mutable conviene saber si el alias está ahí a propósito.
 
 En este programa no lo está. Alguien quiere saber cuánto se ha movido una caja de partículas y guarda cómo estaba:
 
@@ -190,7 +190,7 @@ En este programa no lo está. Alguien quiere saber cuánto se ha movido una caja
 
 <Salida ejemplo="nombres-en-python/alias" paso="antes" />
 
-`antes` es otro nombre de la caja, así que se ha movido con ella. El programa no falla y además contesta algo que podría ser cierto, que la caja no ha cambiado. Un error así se busca con `is`. `antes is caja` da `True`, y entre dos copias daría `False`. Cuando los dos nombres están en funciones que no se ven entre sí, se imprime `id(caja)` en cada una y se comparan los números.
+`antes` es otro nombre de la caja, así que se ha movido con ella. El programa no falla y además contesta algo que podría ser cierto, que la caja no ha cambiado. Un error así se busca con `is`. `antes is caja` da `True`, y entre dos copias daría `False`. Cuando los dos nombres están en funciones que no se ven entre sí, se imprime `id(caja)` en cada una y se comparan los números. Vale si los dos objetos existen a la vez. Cuando uno se destruye, su número lo puede heredar otro, como pasaba con las direcciones en <C id="formas-de-llegar-a-un-objeto">Cómo se llega a un objeto</C>.
 
 Otras veces el alias es justo lo que se quería:
 
@@ -402,11 +402,11 @@ Una copia profunda tiene dos problemas que resolver. Si un objeto está en dos c
 
 <Salida ejemplo="nombres-en-python/copias" paso="repetida" />
 
-La última línea enseña que el 1000 no se ha copiado. De un objeto que no puede cambiar no hace falta tener dos.
+La última línea enseña que el 1000 no se ha copiado. De un número no hace falta tener dos, porque ninguno de ellos va a cambiar.
 
 De ahí sale cuándo usar cada una. Si en las casillas hay números o textos, con `copy()` tienes una copia completa. Si hay objetos que alguien va a cambiar, hace falta `deepcopy`, y con mil partículas son mil una listas nuevas cada vez que guardas. Si eso es demasiado, se puede guardar cada partícula como una tupla. Ya nadie la cambia, se sustituye por otra, y la copia superficial vuelve a bastar. El último ejercicio va de eso.
 
-Hay objetos que no se dejan copiar. <Epi c="observacion">Con un archivo abierto, `deepcopy` lanza un `TypeError` en CPython 3.14.</Epi> Dos objetos no podrían llevar cada uno por su lado la misma posición dentro del archivo.
+Hay objetos que no se dejan copiar. <Epi c="observacion">Con un archivo abierto, `deepcopy` lanza un `TypeError` en CPython 3.14.</Epi>
 
 ## Qué puede ser clave de un diccionario
 
@@ -445,7 +445,7 @@ Estas son cinco candidatas a clave. El programa intenta hacer un diccionario con
 
 <Salida ejemplo="nombres-en-python/claves" paso="cuales" />
 
-Una tupla calcula su hash con el de sus elementos. La de números sirve, y la que tiene una lista dentro no, porque a esa lista no hay hash que pedirle <F id="09-2026-python-library-stdtypes" en="«Immutable Sequence Types»" />. Las dos son igual de inmutables. Lo que se le pide a una clave es que no cambie su *valor*, y ya has visto que una tupla puede cambiar de valor sin cambiar de objetos.
+Una tupla calcula su hash con el de sus elementos. La de números sirve, y la que tiene una lista dentro no, porque a esa lista no hay hash que pedirle <F id="09-2026-python-library-stdtypes" en="«Immutable Sequence Types»" />. Las dos son igual de inmutables. A una clave se le pide que no cambie aquello con lo que se compara <F id="08-guide-2026-python-datamodel" en="§3.2.7.1" />. Una tupla se compara por lo que hay en sus casillas, y si en una hay una lista, eso puede cambiar aunque la tupla sea la misma.
 
 La segunda condición también da sorpresas:
 
@@ -605,7 +605,7 @@ La tercera es qué objetos se comparten. Ya sabes que CPython 3.14 tiene hechos 
 | `id(x)` es una dirección de memoria | No, es de CPython |
 | Dos `[]` escritos por separado son dos listas | Sí |
 | Dos `1` escritos por separado son el mismo objeto | No |
-| Un objeto se va en cuanto pierde su último nombre | No, es de CPython |
+| Un objeto se va en cuanto pierde su última referencia | No, es de CPython |
 | Un diccionario se recorre en el orden en que se llenó | Sí, desde Python 3.7 |
 
 </Comparativa>
@@ -669,7 +669,7 @@ Dibuja los nombres `a`, `b` y `c` y todas las listas que hay al terminar este pr
 
 <Pista>
 
-Cada par de corchetes escrito en el programa hace una lista, y `copy()` hace otra. Todo lo demás son flechas.
+Los corchetes con elementos dentro, como `[0, 3]`, hacen una lista cada uno, y `copy()` hace otra. Los de `c[0]` y `b[2]` solo señalan una casilla.
 
 </Pista>
 
@@ -707,7 +707,7 @@ Si las listas son distintas, `a.append(8)` solo se nota en una. Lo que compartan
 
 `a = [[0, 3]]`, `b = a.copy()` y `a[0].append(8)`.
 
-La copia es otra lista con la misma referencia en su única casilla. Después del `append`, las dos valen `[[0, 3, 8]]`. Si en la tercera línea escribes `a[0] = [0, 3, 8]`, las dos dejan de ser iguales, porque eso liga la casilla de `a` a otro objeto y la de `b` se queda con el de antes. A la izquierda del igual hay corchetes las dos veces que se cambia algo. Lo que hay que mirar es de quién es la casilla.
+La copia es otra lista con la misma referencia en su única casilla. Después del `append`, las dos valen `[[0, 3, 8]]`. Si en la tercera línea escribes `a[0] = [0, 3, 8]`, las dos dejan de ser iguales, porque eso liga la casilla de `a` a otro objeto y la de `b` se queda con el de antes. Las dos líneas empiezan por `a[0]`. La del `append` cambia la lista que hay en la casilla, que es de las dos, y la del igual cambia la casilla, que es solo de `a`.
 
 </Solucion>
 
@@ -792,7 +792,7 @@ Pregúntate en cada caso qué comparte lo guardado con la caja de ahora, y si es
 
 <Solucion>
 
-La primera guarda cien veces la misma lista, y deshacer no hace nada. La segunda guarda cien listas distintas con las mismas diez mil partículas dentro, y deshacer tampoco devuelve ninguna a su sitio. Las dos parecen funcionar mientras solo pruebes a añadir o a quitar partículas con la segunda.
+La primera guarda cien veces la misma lista, y deshacer no hace nada. La segunda guarda cien listas distintas con las mismas diez mil partículas dentro, y deshacer tampoco devuelve ninguna a su sitio. Esta parece funcionar mientras solo pruebes a añadir o a quitar partículas.
 
 La tercera funciona. En cada paso hace 10 001 listas, y con cien pasos guardados hay más de un millón.
 

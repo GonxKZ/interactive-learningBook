@@ -1,0 +1,47 @@
+{
+  "id": "cinco-arquitecturas/a-lo-ancho",
+  "titulo": "El mismo rebote, de una en una y de cuatro en cuatro",
+  "archivos": [
+    "humo.hpp",
+    "con-saltos.cpp",
+    "sin-saltos.cpp",
+    "usa.cpp",
+    "prueba.sh"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC, tal como se le pide siempre",
+      "orden": "bash prueba.sh g++ -O2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin if   g++ -O2                       una"
+        }
+      }
+    },
+    {
+      "id": "sin-avisos",
+      "titulo": "GCC, si se le dice que nadie mira los avisos de la coma flotante",
+      "orden": "bash prueba.sh g++ -O2 -fno-trapping-math",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con if   g++ -O2 -fno-trapping-math    cuatro"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang",
+      "orden": "bash prueba.sh clang++ -O2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin if   clang++ -O2                   cuatro"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

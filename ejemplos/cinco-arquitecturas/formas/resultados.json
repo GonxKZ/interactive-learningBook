@@ -1,0 +1,37 @@
+{
+  "id": "cinco-arquitecturas/formas",
+  "huella": "89c684a6c21847d7859bcdaf05fc59888b39ae512d7e959b07fe2a713f14df08",
+  "huellas": {
+    "manifiesto": "9aadbed338d2fdfeae91e69586888c932013b309c7594561c1e05f14c242d9be",
+    "archivos": [
+      {
+        "nombre": "mueve.hpp",
+        "huella": "20dde6ed50c15b63980e14e24fcf8f6b7214f38f43ac1fdf547cbfa96ec292bd"
+      },
+      {
+        "nombre": "formas.hpp",
+        "huella": "df9c9c25e849c252c3351c68d5584c522664dd12b470ac1b49ebe7c5094150b3"
+      },
+      {
+        "nombre": "huellas.cpp",
+        "huella": "47c32da1457cd52c6ec533efb80fefe38b043c5d87b4dd8640375c43aacf19d6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:42:57.595Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "huellas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off huellas.cpp -o huellas && ./huellas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "03bf4be6db82a6c1  objetos\n03bf4be6db82a6c1  objetos barajados\n03bf4be6db82a6c1  tabla de funciones\n03bf4be6db82a6c1  variant\n03bf4be6db82a6c1  un array por campo\n03bf4be6db82a6c1  ECS\n",
+      "errores": ""
+    }
+  ]
+}

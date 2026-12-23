@@ -1,0 +1,77 @@
+{
+  "id": "cinco-arquitecturas/reloj",
+  "huella": "aef02c1568252aae4d8b4336830c430e005714b34107f73aff2eb420c3f0f9bb",
+  "huellas": {
+    "manifiesto": "d7b4ae53bfbef14e42fcb0a38bc85f369a25aa6dcce17ca52471702c38b5d0f7",
+    "archivos": [
+      {
+        "nombre": "mueve.hpp",
+        "huella": "20dde6ed50c15b63980e14e24fcf8f6b7214f38f43ac1fdf547cbfa96ec292bd"
+      },
+      {
+        "nombre": "formas.hpp",
+        "huella": "df9c9c25e849c252c3351c68d5584c522664dd12b470ac1b49ebe7c5094150b3"
+      },
+      {
+        "nombre": "cinco.cpp",
+        "huella": "9cb464e52332df4247b13cb9ce418e3cf2336ba513de3b227510c15468bf3b88"
+      },
+      {
+        "nombre": "humo.hpp",
+        "huella": "e016a129b9c9407e37358e8ee0f68aae540d7afd0f2fad8706b0bf28eb9d7562"
+      },
+      {
+        "nombre": "con-saltos.cpp",
+        "huella": "cd68b20fb598ae268c5e205b10edd39d33183d925bfe61c9c775305b1849bcf5"
+      },
+      {
+        "nombre": "sin-saltos.cpp",
+        "huella": "a5a6975fe963f67b9c1496fe3443f66850d63504c723059625b4873212bfb2ff"
+      },
+      {
+        "nombre": "ancho.cpp",
+        "huella": "0602d1c617eaba2d8aad519205e0ec19e0a85e669eb8fddbd116448c8b9bbcc7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:48:16.637Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 57.96
+  },
+  "pasos": [
+    {
+      "id": "cinco",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cinco.cpp -o cinco && ./cinco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "partículas                1000     10000    100000   1000000\nobjetos                   20.7      28.3      28.1      28.0\nobjetos barajados         20.8      40.5      80.2      96.5\ntabla de funciones        19.4      25.0      25.0      24.5\nvariant                   11.1      11.1      20.7      21.0\nun array por campo        12.7      10.9       9.7      10.6\nECS                       10.7       9.3       7.3       9.4\n",
+      "errores": ""
+    },
+    {
+      "id": "turnos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cinco.cpp -o cinco && ./cinco turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clases                por turnos     al azar\nobjetos                     15.6        29.1\ntabla de funciones          14.2        28.0\nvariant                     10.9        11.1\nun array por campo          11.6        11.5\nECS                         10.2        11.8\n",
+      "errores": ""
+    },
+    {
+      "id": "ancho",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror ancho.cpp con-saltos.cpp sin-saltos.cpp -o ancho && ./ancho",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "partículas     con if   sin if\n1000             7.81     3.52\n10000            9.36     3.94\n100000          10.90     3.94\n",
+      "errores": ""
+    }
+  ]
+}

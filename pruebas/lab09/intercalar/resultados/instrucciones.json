@@ -1,0 +1,145 @@
+{
+  "version": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "operaciones": {
+    "cargar y usa lo leído, relaxed": {
+      "x86": "movl (%rax), %eax",
+      "armv8": "ldr w0, [x8]"
+    },
+    "cargar y usa lo leído, acquire": {
+      "x86": "movl (%rax), %eax",
+      "armv8": "ldar w0, [x8]"
+    },
+    "cargar y usa lo leído, seq_cst": {
+      "x86": "movl (%rax), %eax",
+      "armv8": "ldar w0, [x8]"
+    },
+    "guardar, relaxed": {
+      "x86": "movl $1, (%rax)",
+      "armv8": "str w9, [x8]"
+    },
+    "guardar, release": {
+      "x86": "movl $1, (%rax)",
+      "armv8": "stlr w9, [x8]"
+    },
+    "guardar, seq_cst": {
+      "x86": "xchgl %ecx, (%rax)",
+      "armv8": "stlr w9, [x8]"
+    },
+    "sumar 1, relaxed": {
+      "x86": "lock incl (%rax)",
+      "armv8": "ldxr w9, [x8]; stxr w10, w9, [x8]"
+    },
+    "sumar 1, acquire": {
+      "x86": "lock incl (%rax)",
+      "armv8": "ldaxr w9, [x8]; stxr w10, w9, [x8]"
+    },
+    "sumar 1, release": {
+      "x86": "lock incl (%rax)",
+      "armv8": "ldxr w9, [x8]; stlxr w10, w9, [x8]"
+    },
+    "sumar 1, acq_rel": {
+      "x86": "lock incl (%rax)",
+      "armv8": "ldaxr w9, [x8]; stlxr w10, w9, [x8]"
+    },
+    "sumar 1, seq_cst": {
+      "x86": "lock incl (%rax)",
+      "armv8": "ldaxr w9, [x8]; stlxr w10, w9, [x8]"
+    },
+    "sumar 5, relaxed": {
+      "x86": "lock addl $5, (%rax)",
+      "armv8": "ldxr w9, [x8]; stxr w10, w9, [x8]"
+    },
+    "sumar 5, acquire": {
+      "x86": "lock addl $5, (%rax)",
+      "armv8": "ldaxr w9, [x8]; stxr w10, w9, [x8]"
+    },
+    "sumar 5, release": {
+      "x86": "lock addl $5, (%rax)",
+      "armv8": "ldxr w9, [x8]; stlxr w10, w9, [x8]"
+    },
+    "sumar 5, acq_rel": {
+      "x86": "lock addl $5, (%rax)",
+      "armv8": "ldaxr w9, [x8]; stlxr w10, w9, [x8]"
+    },
+    "sumar 5, seq_cst": {
+      "x86": "lock addl $5, (%rax)",
+      "armv8": "ldaxr w9, [x8]; stlxr w10, w9, [x8]"
+    },
+    "sumar 1 y usa lo leído, relaxed": {
+      "x86": "lock xaddl %eax, (%rcx)",
+      "armv8": "ldxr w0, [x8]; stxr w10, w9, [x8]"
+    },
+    "sumar 1 y usa lo leído, acquire": {
+      "x86": "lock xaddl %eax, (%rcx)",
+      "armv8": "ldaxr w0, [x8]; stxr w10, w9, [x8]"
+    },
+    "sumar 1 y usa lo leído, release": {
+      "x86": "lock xaddl %eax, (%rcx)",
+      "armv8": "ldxr w0, [x8]; stlxr w10, w9, [x8]"
+    },
+    "sumar 1 y usa lo leído, acq_rel": {
+      "x86": "lock xaddl %eax, (%rcx)",
+      "armv8": "ldaxr w0, [x8]; stlxr w10, w9, [x8]"
+    },
+    "sumar 1 y usa lo leído, seq_cst": {
+      "x86": "lock xaddl %eax, (%rcx)",
+      "armv8": "ldaxr w0, [x8]; stlxr w10, w9, [x8]"
+    },
+    "intercambiar y usa lo leído, relaxed": {
+      "x86": "xchgl %eax, (%rcx)",
+      "armv8": "ldxr w0, [x8]; stxr w10, w9, [x8]"
+    },
+    "intercambiar y usa lo leído, acquire": {
+      "x86": "xchgl %eax, (%rcx)",
+      "armv8": "ldaxr w0, [x8]; stxr w10, w9, [x8]"
+    },
+    "intercambiar y usa lo leído, release": {
+      "x86": "xchgl %eax, (%rcx)",
+      "armv8": "ldxr w0, [x8]; stlxr w10, w9, [x8]"
+    },
+    "intercambiar y usa lo leído, acq_rel": {
+      "x86": "xchgl %eax, (%rcx)",
+      "armv8": "ldaxr w0, [x8]; stlxr w10, w9, [x8]"
+    },
+    "intercambiar y usa lo leído, seq_cst": {
+      "x86": "xchgl %eax, (%rcx)",
+      "armv8": "ldaxr w0, [x8]; stlxr w10, w9, [x8]"
+    },
+    "girar, relaxed": {
+      "x86": "xchgl %ecx, (%rax)",
+      "armv8": "ldxr w10, [x8]; stxr w11, w9, [x8]"
+    },
+    "girar, acquire": {
+      "x86": "xchgl %ecx, (%rax)",
+      "armv8": "ldaxr w10, [x8]; stxr w11, w9, [x8]"
+    },
+    "girar, release": {
+      "x86": "xchgl %ecx, (%rax)",
+      "armv8": "ldxr w10, [x8]; stlxr w11, w9, [x8]"
+    },
+    "girar, acq_rel": {
+      "x86": "xchgl %ecx, (%rax)",
+      "armv8": "ldaxr w10, [x8]; stlxr w11, w9, [x8]"
+    },
+    "girar, seq_cst": {
+      "x86": "xchgl %ecx, (%rax)",
+      "armv8": "ldaxr w10, [x8]; stlxr w11, w9, [x8]"
+    },
+    "valla, acquire": {
+      "x86": "",
+      "armv8": "dmb ishld"
+    },
+    "valla, release": {
+      "x86": "",
+      "armv8": "dmb ish"
+    },
+    "valla, acq_rel": {
+      "x86": "",
+      "armv8": "dmb ish"
+    },
+    "valla, seq_cst": {
+      "x86": "lock orl $0, -64(%rsp)",
+      "armv8": "dmb ish"
+    }
+  }
+}

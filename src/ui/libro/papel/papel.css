@@ -634,6 +634,7 @@
 
   .lengueta {
     position: relative;
+    break-inside: avoid;
     display: inline-grid;
     align-items: center;
     min-block-size: 2.75rem;

@@ -3,7 +3,8 @@
   "titulo": "Los miembros se construyen en el orden en que se declaran",
   "archivos": [
     "orden.cpp",
-    "tramo.cpp"
+    "tramo.cpp",
+    "de-fuera.cpp"
   ],
   "pasos": [
     {
@@ -54,6 +55,14 @@
       "id": "clang-optimizando",
       "titulo": "Clang, con -O2",
       "orden": "clang++ -std=c++23 -w -O2 tramo.cpp -o tramo && ./tramo && ./tramo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "clang-de-fuera",
+      "titulo": "Clang con -O2, con los números en la orden",
+      "orden": "clang++ -std=c++23 -w -O2 de-fuera.cpp -o de-fuera && ./de-fuera 100 5 && ./de-fuera 100 5",
       "espera": {
         "clase": "exito"
       }

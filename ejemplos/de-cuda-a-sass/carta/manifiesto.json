@@ -49,6 +49,28 @@
       }
     },
     {
+      "id": "sass-valla",
+      "titulo": "Con .relaxed.gpu en el aviso y una valla detrás",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DCON_VALLA carta.cu -o valla\ncuobjdump -sass valla | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'LDG\\|STG\\|CCTL\\|MEMBAR'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MEMBAR"
+        }
+      }
+    },
+    {
+      "id": "cuentas-valla",
+      "titulo": "Lo que ven con la valla",
+      "orden": "./valla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1        1"
+        }
+      }
+    },
+    {
       "id": "sass-relajada",
       "titulo": "Con .relaxed.gpu en las dos lecturas de la carta",
       "orden": "nvcc -std=c++20 -arch=sm_89 '-DORDEN=\".relaxed.gpu\"' carta.cu -o relajada\ncuobjdump -sass relajada | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'LDG\\|STG\\|CCTL\\|MEMBAR'",

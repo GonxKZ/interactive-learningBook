@@ -5,27 +5,35 @@
 #define ORDEN ""
 #endif
 
+// region: aviso
+#ifndef CON_VALLA
+#define AVISO ".acquire.gpu.u32 %0, [%1];"
+#else
+#define AVISO ".relaxed.gpu.u32 %0, [%1]; fence.acq_rel.gpu;"
+#endif
+// endregion
+
 // region: leer
 __device__ int lee(const int *donde) {
     int valor;
-    asm volatile("ld.global" ORDEN ".u32 %0, [%1];" : "=r"(valor) : "l"(donde));
+    asm volatile("ld.global" ORDEN ".u32 %0, [%1];" : "=r"(valor) : "l"(donde) : "memory");
     return valor;
 }
 
 __device__ int lee_aviso(const int *donde) {
     int valor;
-    asm volatile("ld.global.acquire.gpu.u32 %0, [%1];" : "=r"(valor) : "l"(donde));
+    asm volatile("ld.global" AVISO : "=r"(valor) : "l"(donde) : "memory");
     return valor;
 }
 // endregion
 
 // region: escribir
 __device__ void escribe(int *donde, int valor) {
-    asm volatile("st.global.u32 [%0], %1;" : : "l"(donde), "r"(valor));
+    asm volatile("st.global.u32 [%0], %1;" : : "l"(donde), "r"(valor) : "memory");
 }
 
 __device__ void avisa(int *donde) {
-    asm volatile("st.global.release.gpu.u32 [%0], %1;" : : "l"(donde), "r"(1));
+    asm volatile("st.global.release.gpu.u32 [%0], %1;" : : "l"(donde), "r"(1) : "memory");
 }
 // endregion
 

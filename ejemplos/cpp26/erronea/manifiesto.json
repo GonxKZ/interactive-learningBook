@@ -30,7 +30,7 @@
     },
     {
       "id": "avisos",
-      "titulo": "Lo que dicen de [[indeterminate]]",
+      "titulo": "Lo que dicen de `[[indeterminate]]`",
       "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -c letras.cpp 2>&1 && clang++ -std=c++26 -fno-caret-diagnostics -c letras.cpp 2>&1",
       "espera": {
         "clase": "exito",

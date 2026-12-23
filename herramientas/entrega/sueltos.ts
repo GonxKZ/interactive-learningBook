@@ -6,17 +6,26 @@
  *
  * Dice el archivo, la línea si la sabe y qué pasa. Termina con código 1 si hay alguno.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { analizarMarcado } from '#dominio/texto/marcado.ts';
+import type { Marcado } from '#dominio/texto/marcado.ts';
 
 /** Los campos que se escriben tal cual, sin marcas. */
 const LLANOS =
   /^(?:codigo|formula|tex|texto|orden|salida|contiene|entrada|en|id|lugar|archivo|region|gramatica|preparar|programa|comando|instruccion|regex|patron)$/u;
 
-/** Los textos con una marca sin cerrar: un `*`, un `[` o un acento grave. */
+/** Un `[[atributo]]` de C++ escrito sin acentos graves se toma por una palabra del glosario, y esa no está. */
+const sinDefinir = ({ fragmentos }: Marcado): readonly string[] =>
+  fragmentos.flatMap((uno) =>
+    uno.clase === 'termino' && !existsSync(`contenido/ontologia/${uno.id}.ts`)
+      ? [`«${uno.id}» no está en el glosario. Si es código, va entre acentos graves`]
+      : [],
+  );
+
+/** Los textos con una marca sin cerrar (un `*`, un `[` o un acento grave) o que lleva a un término que no hay. */
 function marcasSinCerrar(valor: unknown, donde: string, clave: string, archivo: string): readonly string[] {
   if (typeof valor === 'string') {
     // De un ejemplo solo llevan marcas los títulos: lo demás son órdenes y lo que se espera de ellas.
@@ -25,7 +34,8 @@ function marcasSinCerrar(valor: unknown, donde: string, clave: string, archivo: 
       (clave === 'lugar' && !donde.includes('fuentes')) ||
       (clave === 'texto' && archivo.startsWith('contenido/laminas/'));
     if (LLANOS.test(clave) && !conMarcas) return [];
-    return analizarMarcado(valor).errores.map(
+    const marcado = analizarMarcado(valor);
+    return [...marcado.errores, ...sinDefinir(marcado)].map(
       (error) => `${archivo}: ${donde}, «${valor.slice(0, 80)}»: ${error}`,
     );
   }

@@ -101,7 +101,7 @@
     }
   }
 
-  @container lamina (480px <= inline-size < 720px) {
+  @container lamina (30rem <= inline-size < 720px) {
     :root[data-js] .levantable .composicion,
     :root[data-js] .levantable .composicion:not(:has(> .texto)) {
       --columnas: 2;
@@ -524,7 +524,9 @@
       :root[data-js] .levantable:not([data-contando]):has(.texto) .relato[data-presente] {
         visibility: hidden;
       }
+    }
 
+    @container lamina (inline-size < 720px) or ((inline-size >= 20rem) and (block-size < 17rem)) or ((inline-size >= 32rem) and (block-size < 24rem)) {
       /* Del hilo se ven la pieza en la que se está, la de antes y la de después. */
       :root[data-js] .hilo-de-paradas li:not(:has([aria-current]), :has(+ li [aria-current])) {
         display: none;
@@ -573,6 +575,8 @@
     --cerca: 0;
     position: absolute;
     z-index: 20;
+    /* La letra del nombre se mide por ella. */
+    container: levantada / size;
     pointer-events: none;
   }
 
@@ -616,7 +620,8 @@
     padding: 0.1em 0.4em 0.16em;
     background: var(--papel);
     color: var(--tinta);
-    font: italic clamp(1.25rem, 1rem + 0.8vw, 1.75rem) / 1.1 var(--letra-prosa);
+    /* Quien agranda la letra la ve grande, hasta donde cabe una palabra larga. */
+    font: italic min(clamp(1.25rem, 1rem + 0.8vw, 1.75rem), 15cqb, 9cqi) / 1.1 var(--letra-prosa);
     /* Lo ancho que es lo pone quien lo coloca: un nombre largo se parte en dos o en tres. */
     box-sizing: content-box;
     text-align: center;
@@ -627,6 +632,89 @@
   @container lamina (inline-size < 720px) {
     .levantable figcaption {
       display: block;
+    }
+  }
+
+  /*
+   * — Con poco alto —
+   * Con la letra del navegador muy grande, o en un teléfono tumbado, el dibujo y lo que se lee no caben uno encima de otro.
+   * Van uno al lado del otro. Las medidas son en `rem` porque crecen con la letra.
+   */
+  @container lamina ((inline-size >= 20rem) and (block-size < 17rem)) or ((inline-size >= 32rem) and (block-size < 24rem)) {
+    :root[data-js] .levantable .composicion,
+    :root[data-js] .levantable .composicion:not(:has(> .texto)) {
+      --columnas: 1;
+      grid-template: 'lamina pie' auto 'lamina relatos' minmax(0, 1fr) / auto minmax(0, 1fr);
+      gap: 0.4rem var(--medianil);
+    }
+
+    .levantable .texto {
+      grid-area: relatos;
+    }
+
+    .levantable .vista.ancho {
+      display: none;
+    }
+
+    .levantable .vista.estrecho {
+      display: block;
+    }
+
+    .levantable .vista[data-como] {
+      --alto: min(50cqi / var(--proporcion), 100cqb);
+    }
+
+    .levantable figcaption {
+      display: block;
+      font-size: min(0.86 * var(--letra-de-relato), 2.6cqi);
+    }
+
+    .levantable .relato {
+      font-size: min(var(--letra-de-relato), 3.6cqi);
+    }
+
+    .relato h3 {
+      font-size: 1.3em;
+    }
+
+    :root[data-js] .levantable[data-contando] :is(p:has(> .entera), .hilo-de-paradas li:has([aria-current])) {
+      display: none;
+    }
+  }
+
+  /* Y si tampoco hay ancho, el dibujo encoge y el pie deja su sitio a la pieza que se ha tocado, que ya lleva su nombre encima. */
+  @container lamina (inline-size < 20rem) and (block-size < 30rem) {
+    .levantable .vista[data-como] {
+      --alto: min(100cqi / var(--proporcion), 34cqb);
+    }
+
+    :root[data-js] .levantable .composicion:not(:has(> .texto)) {
+      row-gap: 0.25rem;
+    }
+
+    .levantable .relato {
+      font-size: min(var(--letra-de-relato), 10.5cqi);
+    }
+
+    .relato h3 {
+      font-size: 1.3em;
+    }
+
+    .levantable figcaption {
+      font-size: min(0.86 * var(--letra-de-relato), 7.5cqi);
+    }
+
+    :root[data-js] .levantable[data-contando] :is(p:has(> .entera), .hilo-de-paradas li:has([aria-current])) {
+      display: none;
+    }
+  }
+
+  /* En los dos casos, en el papel solo hay sitio para el pie. Al tocar una pieza se lee su relato. */
+  @media not print {
+    @container lamina ((inline-size >= 20rem) and (block-size < 17rem)) or ((inline-size < 20rem) and (block-size < 30rem)) {
+      :root[data-js] .levantable:not([data-contando]) :is(.relato[data-presente], .vuelta) {
+        visibility: hidden;
+      }
     }
   }
 

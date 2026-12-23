@@ -284,13 +284,18 @@ test.describe('con los dedos', () => {
     await page.setViewportSize(de);
     await sigueEnSuSitio(page);
 
-    const otra = laLamina(page).locator('a[data-senala="linea-de-bit"]').filter({ visible: true }).first();
+    // En una sola página, del hilo se ven la pieza en la que se está y las dos de al lado.
+    const otra = laLamina(page)
+      .locator('.hilo-de-paradas a:not([aria-current])')
+      .filter({ visible: true })
+      .last();
+    const pieza = (await otra.getAttribute('data-senala')) ?? '';
     await otra.tap();
     // La cámara acaba de salir.
     await page.waitForTimeout(250);
     await page.setViewportSize(tumbado);
     await sigueEnSuSitio(page);
-    await expect(laLamina(page).locator('.relato[data-pieza="linea-de-bit"]')).toHaveAttribute(
+    await expect(laLamina(page).locator(`.relato[data-pieza="${pieza}"]`)).toHaveAttribute(
       'data-presente',
       '',
     );
@@ -312,7 +317,7 @@ test.describe('con los dedos', () => {
       await chrome.send('Page.setFontSizes', { fontSizes: { standard: (16 * letra) / 100 } });
       await levantar(page);
       const deLaVista = async (): Promise<number> =>
-        (await laLamina(page).locator('.vista').filter({ visible: true }).boundingBox())?.y ?? NaN;
+        (await laLamina(page).locator('.plancha').boundingBox())?.y ?? NaN;
       const estaba = await deLaVista();
       const nombres = laLamina(page).locator('.hilo-de-paradas a[data-senala]');
       for (const pieza of await nombres.evaluateAll((todos) =>
@@ -331,6 +336,9 @@ test.describe('con los dedos', () => {
           const relato = contado?.getBoundingClientRect();
           const parrafo = contado?.querySelector('p');
           if (capa === undefined || relato === undefined || !parrafo) return ['falta algo'];
+          // Con poco alto van uno al lado del otro.
+          const sePisan = (a: DOMRect, b: DOMRect): boolean =>
+            a.top < b.bottom - 1 && a.bottom > b.top + 1 && a.left < b.right - 1 && a.right > b.left + 1;
           const texto = parrafo.getBoundingClientRect();
           const renglon = parseFloat(getComputedStyle(parrafo).lineHeight);
           const seLee =
@@ -340,7 +348,7 @@ test.describe('con los dedos', () => {
               ? null
               : document.elementFromPoint(punto.x + punto.width / 2, punto.y + punto.height / 2);
           return [
-            relato.top < capa.bottom - 1 && relato.bottom > capa.top + 1 ? 'el relato, el dibujo' : '',
+            sePisan(relato, capa) ? 'el relato, el dibujo' : '',
             debajo?.closest('.plancha') === null ? `${debajo.tagName}, la pieza` : '',
             seLee < Math.min(texto.height, 2 * renglon) - 1 ? `solo se ven ${String(seLee)} px de texto` : '',
           ].filter(Boolean);

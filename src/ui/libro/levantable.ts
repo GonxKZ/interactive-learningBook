@@ -847,7 +847,8 @@ class Levantable {
 
   /** Escribe un nombre y mide lo que ocupa en uno, dos y tres renglones. */
   private escribirNombre(rotulo: HTMLElement, nombre: string): readonly Forma[] {
-    const clave = `${nombre} ${innerWidth}`;
+    const { offsetWidth, offsetHeight } = this.aire?.capa ?? rotulo;
+    const clave = `${nombre} ${offsetWidth} ${offsetHeight}`;
     escribir(rotulo, nombre);
     if (this.medido.clave !== clave) {
       this.medido = { clave, formas: RENGLONES.map((maximo) => medir(rotulo, maximo)) };

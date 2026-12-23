@@ -251,8 +251,11 @@ test('al girar el teléfono con una nota abierta, su pieza se sigue viendo o la 
   ] as const)
     for (let cual = 0; cual < cuantas; cual += 3) {
       await page.setViewportSize(antes);
-      await lineas.nth(cual).locator('.trozo').first().click();
-      await expect(nota).toBeVisible();
+      // Al cambiar de tamaño el libro se recoloca, y eso puede cerrar una nota recién abierta: se vuelve a tocar.
+      await expect(async () => {
+        await lineas.nth(cual).locator('.trozo').first().click();
+        await expect(nota).toBeVisible({ timeout: 1000 });
+      }).toPass();
       await page.setViewportSize(despues);
       // El libro se recompone en el fotograma siguiente, y la nota detrás.
       await expect(page.locator('[data-libro]')).not.toHaveAttribute('data-pasando');

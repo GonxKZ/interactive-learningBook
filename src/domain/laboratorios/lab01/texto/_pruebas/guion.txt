@@ -81,14 +81,14 @@ Historia: Leído como UTF-8
           alimenta → bytes/byte-2. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `61 c3 b1`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
       [bytes/byte-0] `b[0]`: `61` = `0·1100001`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-1/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `b1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-2/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   3. Escribir «o»
      El signo «o» es U+006F. Cabe en 7 bits y se escribe en un byte, `6f`, igual que en ASCII.
      `b` tiene ya 4 bytes.
@@ -107,8 +107,8 @@ Historia: Leído como UTF-8
           alimenta → bytes/byte-3. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `61 c3 b1 6f`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-3] `b[3]`: `6f` = `0·1101111`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-3/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `1101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `1101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   4. Leer `61`
      `61` empieza por `0` y es una letra entera: U+0061, «a».
   5. Leer `c3`
@@ -206,14 +206,14 @@ Al lado: Leído como Latin-1
           alimenta → bytes/byte-2. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `61 c3 b1`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
       [bytes/byte-0] `b[0]`: `61` = `0·1100001`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-1/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `b1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-2/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   3. Escribir «o»
      El signo «o» es U+006F. Cabe en 7 bits y se escribe en un byte, `6f`, igual que en ASCII.
      `b` tiene ya 4 bytes.
@@ -232,8 +232,8 @@ Al lado: Leído como Latin-1
           alimenta → bytes/byte-3. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `61 c3 b1 6f`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-3] `b[3]`: `6f` = `0·1101111`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-3/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `1101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `1101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   4. Leer `61`
      `61` es U+0061, «a». En Latin-1 cada byte es una letra, sea el que sea.
   5. Leer `c3`
@@ -344,17 +344,17 @@ Historia: En UTF-8
           alimenta → bytes/byte-3. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `f0 9f 91 8d`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
       [bytes/byte-0] `b[0]`: `f0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
-        [bytes/byte-0/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-1/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `91` = `10·010001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-2/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `010001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `010001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `8d` = `10·001101`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `001101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `001101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   2. Escribir «🏽», el tono de piel medio, que se pega al emoji anterior
      El signo «🏽», el tono de piel medio, que se pega al emoji anterior, es U+1F3FD, que en binario ocupa 17 bits. Con ceros delante llenan los 21 huecos de `11110xxx 10xxxxxx 10xxxxxx 10xxxxxx` y quedan `11110·000`, `10·011111`, `10·001111` y `10·111101`, o sea `f0 9f 8f bd`.
      `b` tiene ya 8 bytes.
@@ -373,17 +373,17 @@ Historia: En UTF-8
           alimenta → bytes/byte-7. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `f0 9f 91 8d f0 9f 8f bd`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-4] `b[4]`: `f0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
-        [bytes/byte-4/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-4/carga] Carga: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-4/marca] Marca de `b[4]`: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-4/carga] Carga de `b[4]`: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-5] `b[5]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-5/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-5/carga] Carga: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-5/marca] Marca de `b[5]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-5/carga] Carga de `b[5]`: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-6] `b[6]`: `8f` = `10·001111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-6/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-6/carga] Carga: `001111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-6/marca] Marca de `b[6]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-6/carga] Carga de `b[6]`: `001111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-7] `b[7]`: `bd` = `10·111101`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-7/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-7/carga] Carga: `111101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-7/marca] Marca de `b[7]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-7/carga] Carga de `b[7]`: `111101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
 
 Al lado: En UTF-16
   Fotograma 0
@@ -508,11 +508,11 @@ Historia: Tal como viene
           alimenta → bytes/byte-1. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `c3 a9`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
       [bytes/byte-0] `b[0]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-0/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `a9` = `10·101001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-1/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   2. Escribir «e»
      El signo «e» es U+0065. Cabe en 7 bits y se escribe en un byte, `65`, igual que en ASCII.
   3. Escribir «◌́», el acento agudo que se pega a la letra anterior
@@ -536,14 +536,14 @@ Historia: Tal como viene
           alimenta → bytes/byte-4. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `c3 a9 65 cc 81`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-2] `b[2]`: `65` = `0·1100101`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-2/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `1100101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `1100101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `cc` = `110·01100`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-3/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `01100`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `01100`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-4] `b[4]`: `81` = `10·000001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-4/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-4/carga] Carga: `000001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-4/marca] Marca de `b[4]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-4/carga] Carga de `b[4]`: `000001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
 
 Al lado: Normalizado
   Fotograma 0
@@ -625,17 +625,17 @@ Al lado: Normalizado
           alimenta → bytes/byte-3. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `c3 a9 c3 a9`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-0] `b[0]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-0/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `a9` = `10·101001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-1/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-2/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `a9` = `10·101001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
 
 # Bytes que no son texto (bytes-que-no-son-texto)
 Llegan de fuera los bytes `2f c0 ae 2e 2f`. Un servidor ha mirado que no lleven dentro `/../`, que son `2f 2e 2e 2f`, y los deja pasar. Al lado los lee un programa que no comprueba si son UTF-8 de verdad.
@@ -657,20 +657,20 @@ Historia: Comprobando
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
     [bytes] Bytes `b`: `2f c0 ae 2e 2f`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-0] `b[0]`: `2f` = `0·0101111`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `0101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `0101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `c0` = `110·00000`. Tiene la marca de los que abren una letra de 2 bytes, pero no puede abrir ninguna: con él solo saldrían puntos que caben en uno.
-        [bytes/byte-1/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `00000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `00000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `ae` = `10·101110`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-2/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `2e` = `0·0101110`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-3/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `0101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `0101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-4] `b[4]`: `2f` = `0·0101111`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-4/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-4/carga] Carga: `0101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-4/marca] Marca de `b[4]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-4/carga] Carga de `b[4]`: `0101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
     [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -765,20 +765,20 @@ Al lado: Sin mirar
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
     [bytes] Bytes `b`: `2f c0 ae 2e 2f`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-0] `b[0]`: `2f` = `0·0101111`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `0101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `0101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `c0` = `110·00000`. Tiene la marca de los que abren una letra de 2 bytes, pero no puede abrir ninguna: con él solo saldrían puntos que caben en uno.
-        [bytes/byte-1/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `00000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `00000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `ae` = `10·101110`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-2/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `2e` = `0·0101110`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-3/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `0101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `0101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-4] `b[4]`: `2f` = `0·0101111`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-4/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-4/carga] Carga: `0101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-4/marca] Marca de `b[4]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-4/carga] Carga de `b[4]`: `0101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
     [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -945,29 +945,29 @@ Historia: En UTF-8
           alimenta → bytes/byte-7. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `b1 e2 82 ac f0 9f 98 80`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-0] `b[0]`: `b1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-0/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `e2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
-        [bytes/byte-1/marca] Marca: `1110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `0010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `1110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `0010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `82` = `10·000010`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-2/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `000010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `000010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `ac` = `10·101100`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `101100`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `101100`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-4] `b[4]`: `f0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
-        [bytes/byte-4/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-4/carga] Carga: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-4/marca] Marca de `b[4]`: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-4/carga] Carga de `b[4]`: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-5] `b[5]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-5/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-5/carga] Carga: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-5/marca] Marca de `b[5]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-5/carga] Carga de `b[5]`: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-6] `b[6]`: `98` = `10·011000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-6/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-6/carga] Carga: `011000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-6/marca] Marca de `b[6]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-6/carga] Carga de `b[6]`: `011000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-7] `b[7]`: `80` = `10·000000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-7/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-7/carga] Carga: `000000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-7/marca] Marca de `b[7]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-7/carga] Carga de `b[7]`: `000000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   5. Leer `b1`
      `b1` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada. En su sitio se pone un U+FFFD.
   Fotograma 5
@@ -1235,20 +1235,20 @@ Historia: Una vez
           alimenta → bytes/byte-4. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `63 61 66 c3 a9`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-0] `b[0]`: `63` = `0·1100011`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `1100011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `1100011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `61` = `0·1100001`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-1/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `66` = `0·1100110`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-2/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `1100110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `1100110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-3/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-4] `b[4]`: `a9` = `10·101001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-4/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-4/carga] Carga: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-4/marca] Marca de `b[4]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-4/carga] Carga de `b[4]`: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   5. Leer `63`
      `63` es U+0063, «c». En Latin-1 cada byte es una letra, sea el que sea.
   6. Leer `61`
@@ -1362,26 +1362,26 @@ Historia: Una vez
           alimenta → bytes/byte-6. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `63 61 66 c3 83 c2 a9`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-0] `b[0]`: `63` = `0·1100011`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `1100011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `1100011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `61` = `0·1100001`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-1/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `66` = `0·1100110`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-2/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `1100110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `1100110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-3/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-4] `b[4]`: `83` = `10·000011`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-4/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-4/carga] Carga: `000011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-4/marca] Marca de `b[4]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-4/carga] Carga de `b[4]`: `000011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-5] `b[5]`: `c2` = `110·00010`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-5/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-5/carga] Carga: `00010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-5/marca] Marca de `b[5]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-5/carga] Carga de `b[5]`: `00010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-6] `b[6]`: `a9` = `10·101001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-6/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-6/carga] Carga: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-6/marca] Marca de `b[6]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-6/carga] Carga de `b[6]`: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
 
 Al lado: Dos veces
   Fotograma 0
@@ -1470,20 +1470,20 @@ Al lado: Dos veces
           alimenta → bytes/byte-4. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `63 61 66 c3 a9`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-0] `b[0]`: `63` = `0·1100011`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `1100011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `1100011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `61` = `0·1100001`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-1/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `66` = `0·1100110`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-2/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `1100110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `1100110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-3/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-4] `b[4]`: `a9` = `10·101001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-4/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-4/carga] Carga: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-4/marca] Marca de `b[4]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-4/carga] Carga de `b[4]`: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   5. Leer `63`
      `63` es U+0063, «c». En Latin-1 cada byte es una letra, sea el que sea.
   6. Leer `61`
@@ -1600,26 +1600,26 @@ Al lado: Dos veces
           alimenta → bytes/byte-6. Una parte de sus bits está en ese byte.
     [bytes] Bytes `b`: `63 61 66 c3 83 c2 a9`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-0] `b[0]`: `63` = `0·1100011`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `1100011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `1100011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `61` = `0·1100001`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-1/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `66` = `0·1100110`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-2/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `1100110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `1100110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-3/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-4] `b[4]`: `83` = `10·000011`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-4/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-4/carga] Carga: `000011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-4/marca] Marca de `b[4]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-4/carga] Carga de `b[4]`: `000011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-5] `b[5]`: `c2` = `110·00010`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-5/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-5/carga] Carga: `00010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-5/marca] Marca de `b[5]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-5/carga] Carga de `b[5]`: `00010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-6] `b[6]`: `a9` = `10·101001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-6/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-6/carga] Carga: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-6/marca] Marca de `b[6]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-6/carga] Carga de `b[6]`: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   15. Leer `63`
      `63` es U+0063, «c». En Latin-1 cada byte es una letra, sea el que sea.
   16. Leer `61`
@@ -1737,53 +1737,53 @@ Historia
           alimenta → texto. Deja en `t` lo que ha leído.
     [bytes] Bytes `b`: `c3 91 61 6e 64 c3 ba 20 f0 9f 87 aa f0 9f 87 b8`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-0] `b[0]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-0/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-0/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-0/marca] Marca de `b[0]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga de `b[0]`: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `91` = `10·010001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-1/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-1/carga] Carga: `010001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-1/marca] Marca de `b[1]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga de `b[1]`: `010001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `61` = `0·1100001`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-2/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-2/carga] Carga: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-2/marca] Marca de `b[2]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga de `b[2]`: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-3/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-3/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-3/marca] Marca de `b[3]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga de `b[3]`: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-4] `b[4]`: `64` = `0·1100100`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-4/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-4/carga] Carga: `1100100`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-4/marca] Marca de `b[4]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-4/carga] Carga de `b[4]`: `1100100`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-5] `b[5]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
-        [bytes/byte-5/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-5/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-5/marca] Marca de `b[5]`: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-5/carga] Carga de `b[5]`: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-6] `b[6]`: `ba` = `10·111010`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-6/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-6/carga] Carga: `111010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-6/marca] Marca de `b[6]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-6/carga] Carga de `b[6]`: `111010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-7] `b[7]`: `20` = `0·0100000`. Empieza por `0`: es una letra entera, de las de ASCII.
-        [bytes/byte-7/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-7/carga] Carga: `0100000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-7/marca] Marca de `b[7]`: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-7/carga] Carga de `b[7]`: `0100000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-8] `b[8]`: `f0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
-        [bytes/byte-8/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-8/carga] Carga: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-8/marca] Marca de `b[8]`: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-8/carga] Carga de `b[8]`: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-9] `b[9]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-9/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-9/carga] Carga: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-9/marca] Marca de `b[9]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-9/carga] Carga de `b[9]`: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-10] `b[10]`: `87` = `10·000111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-10/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-10/carga] Carga: `000111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-10/marca] Marca de `b[10]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-10/carga] Carga de `b[10]`: `000111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-11] `b[11]`: `aa` = `10·101010`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-11/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-11/carga] Carga: `101010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-11/marca] Marca de `b[11]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-11/carga] Carga de `b[11]`: `101010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-12] `b[12]`: `f0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
-        [bytes/byte-12/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-12/carga] Carga: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-12/marca] Marca de `b[12]`: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-12/carga] Carga de `b[12]`: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-13] `b[13]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-13/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-13/carga] Carga: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-13/marca] Marca de `b[13]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-13/carga] Carga de `b[13]`: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-14] `b[14]`: `87` = `10·000111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-14/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-14/carga] Carga: `000111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-14/marca] Marca de `b[14]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-14/carga] Carga de `b[14]`: `000111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-15] `b[15]`: `b8` = `10·111000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
-        [bytes/byte-15/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-        [bytes/byte-15/carga] Carga: `111000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+        [bytes/byte-15/marca] Marca de `b[15]`: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-15/carga] Carga de `b[15]`: `111000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
     [lector] Quien lee: en UTF-8, con una letra a medias. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.

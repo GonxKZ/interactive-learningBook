@@ -349,23 +349,24 @@
     );
   }
 
-  /* Cada número tiene su sitio desde el principio, y al crecer no empuja a los demás. */
   .fal-fallos {
     grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--e2);
     color: var(--tinta-secundaria);
   }
 
-  .fal-fallos > span {
-    white-space: nowrap;
-  }
+  /* Un palito por fallo de ese proceso: finos los menores y, detrás, más gruesos los mayores. */
+  .fal-palitos {
+    --finos: calc(var(--menores) * 4px);
 
-  .fal-fallos b {
-    display: inline-block;
-    min-inline-size: 2ch;
-    color: var(--tinta);
+    align-self: center;
+    margin-inline-start: auto;
+    inline-size: calc(var(--finos) + var(--mayores) * 6px);
+    block-size: 0.5rem;
+    background:
+      repeating-linear-gradient(90deg, var(--tinta-secundaria) 0 1px, transparent 1px 4px) 0 0 / var(--finos)
+        100% no-repeat,
+      repeating-linear-gradient(90deg, var(--tinta) 0 3px, transparent 3px 6px) 100% 0 /
+        calc(var(--mayores) * 6px) 100% no-repeat;
   }
 
   /* — Según el sitio ————————————————————————————————————————————————————————— */

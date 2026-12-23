@@ -145,6 +145,10 @@ function ElProceso({ hoja, ...tocable }: { readonly hoja: HojaDibujada } & Tocab
           <span data-valor>
             {senal ?? `tiene ${tiene} de ${pedidas}${paga === null ? '' : `, paga ${enCentesimas(paga)}`}`}
           </span>
+          <i
+            className="fal-palitos"
+            style={conVariables({ '--menores': suyo.menores, '--mayores': suyo.mayores })}
+          />
         </span>
       )}
       {fuera !== null && (
@@ -276,6 +280,9 @@ function Archivo({ nombre, estado, pieza }: { readonly nombre: string } & SoloEs
 
 // ── Las cuentas ──
 
+/** Mide lo que una cifra. Los números crecen sin empujar a los de al lado. */
+const HUECO_DE_CIFRA = '\u2007';
+
 function Cuentas({ estado, pieza }: SoloEstado) {
   const { accesos, menores, mayores, aCero, copias, lecturasDeDisco, escriturasEnDisco } = estado.cuentas;
   const conDisco = Object.keys(estado.disco).length > 0;
@@ -305,11 +312,7 @@ function Cuentas({ estado, pieza }: SoloEstado) {
         </span>
       ))}
       <span className="fal-fallos" data-valor>
-        {veces.map(([que, cuantas]) => (
-          <span key={que}>
-            {que} <b>{cuantas}</b>
-          </span>
-        ))}
+        {veces.map(([que, cuantas]) => `${que} ${String(cuantas).padStart(2, HUECO_DE_CIFRA)}`).join(', ')}
       </span>
     </div>
   );

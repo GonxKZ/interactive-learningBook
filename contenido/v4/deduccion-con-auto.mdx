@@ -1,0 +1,580 @@
+Una clase guarda las notas de un examen, y su función `notas()` devuelve una referencia al vector que lleva dentro. Alguien quiere subir la primera a un 10.
+
+<Codigo ejemplo="deduccion-con-auto/acta" archivo="acta.cpp" resalta="6,14,15" />
+
+<Predice id="la-nota-que-no-sube" pregunta="Al final se escribe la primera nota del acta. ¿Qué sale?" ejemplo="deduccion-con-auto/acta" paso="copia">
+  <Opcion salida="10">10</Opcion>
+  <Opcion salida="4">4</Opcion>
+  <Opcion>No compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deduccion-con-auto/acta" paso="copia" />
+
+  </Respuesta>
+</Predice>
+
+`notas()` da una referencia, y la variable `notas` no lo es. `auto` ha puesto ahí `std::vector<int>`, así que la línea 14 copia el vector entero y el 10 se guarda en la copia. Si se escribe `auto& notas`, sale un 10.
+
+Con un array ocurre algo parecido y más raro. Si hay un `int datos[3]`, `auto a = datos;` da un `int*` y `auto& b = datos;` da un `int (&)[3]`, que todavía sabe que son tres. En los dos casos se ha aplicado la misma regla, y con ella se puede decir qué sale antes de compilar.
+
+## El hueco de una plantilla que no se ve
+
+<Desarrolla tema="auto-como-plantilla" />
+
+Cuando se escribe `auto` donde iría un tipo se está usando el <Define id="especificador-auto">especificador `auto`</Define>, y el compilador pone en su sitio el tipo que saca del valor inicial. Antes de C++11 ya había una parte del lenguaje que hacía eso. A una <T id="plantilla" adelanto="una función con algún tipo por rellenar, de la que el compilador hace una versión para cada tipo">plantilla</T> se la puede llamar sin decir el tipo, porque se saca del argumento. Jaakko Järvi, Bjarne Stroustrup y Gabriel Dos Reis propusieron que `auto` siguiera exactamente las mismas reglas <F id="08-paper-2006-n1984-auto" en="pág. 1" />, y así quedó.
+
+La norma lo explica inventándose una plantilla. Para saber de qué tipo es `i` en `const auto &i = expr;`, dice que se mire el parámetro de `template <class U> void f(const U& u);` en la llamada `f(expr)` <F id="08-spec-2026-eel-dcl-spec-auto" en="dcl.type.auto.deduct, párr. 3, ejemplo 2" />. Lo que rodea a `auto` hace de parámetro y el valor inicial hace de argumento. Se puede escribir la plantilla de verdad y comprobar que coinciden:
+
+<Codigo ejemplo="deduccion-con-auto/plantilla" archivo="plantilla.cpp" resalta="3-5,10-12" />
+
+Cada `static_assert` compara el tipo de una variable con el que devuelve su plantilla. Los tres se cumplen, o el programa no compilaría.
+
+Si el argumento no encaja en el parámetro, la plantilla no se puede llamar, y con `auto` pasa lo mismo. `auto*` pide un puntero y `media()` da un `double`:
+
+<Salida ejemplo="deduccion-con-auto/plantilla" paso="no-puede" />
+
+La palabra es bastante más vieja que la regla. En C quería decir que una variable vive en la pila, y como las locales ya viven ahí, nadie la escribía. Stroustrup la usó para deducir tipos en el invierno de 1982 a 1983, y tuvo que quitarla para no separarse de C. Veinte años más tarde buscaron en muchos millones de líneas de C y de C++ antes de volver a proponerla, y `auto` solo salía en pruebas de compiladores y en errores <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.1" />.
+
+## Por valor, un objeto nuevo
+
+<Desarrolla tema="auto-por-valor" />
+
+Este programa declara cada variable con tres patrones y escribe el tipo que ha salido. `FILA` es una macro que evita copiar lo mismo ocho veces, y `tipo<T>()` devuelve el nombre de `T`.
+
+<Codigo ejemplo="deduccion-con-auto/patrones" archivo="patrones.cpp" resalta="12-15,18-25" />
+
+<Salida ejemplo="deduccion-con-auto/patrones" paso="patrones" />
+
+La primera columna es `auto` a secas, la plantilla `void f(U)`. Se crea una variable nueva a partir del valor, y todo lo que no sea suyo se cae.
+
+Se cae la referencia. `otra` es otro nombre de `nota`, y al usarla en una expresión se habla ya del entero <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.2.2, párr. 1" />. Se cae también el `const` de fuera, porque que `fija` no se pueda cambiar no impide cambiar una copia. El de `&fija` se queda. Ese `const` está al otro lado del puntero, y habla de un entero que no se ha copiado.
+
+Y un array o una función se convierten en punteros, que es lo que les ocurre siempre que se pasan por valor <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 2" />. `auto a = datos;` no copia tres enteros. Guarda la dirección del primero.
+
+### Una copia que sigue atada
+
+Con `auto` se obtiene una copia de lo que da la expresión. Casi siempre es una copia del dato, y hay un caso conocido en el que no:
+
+<Codigo ejemplo="deduccion-con-auto/marcas" archivo="marcas.cpp" resalta="6,7,11,12" />
+
+<Predice id="dos-vectores" pregunta="Se hace lo mismo con un vector de enteros y con uno de `bool`. ¿Qué dos líneas salen?" ejemplo="deduccion-con-auto/marcas" paso="marcas">
+  <Opcion salida={'9 4\nfalse true'}>`9 4` y `false true`</Opcion>
+  <Opcion salida={'9 4\nfalse false'}>`9 4` y `false false`</Opcion>
+  <Opcion salida={'9 9\nfalse false'}>`9 9` y `false false`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deduccion-con-auto/marcas" paso="marcas" />
+
+  </Respuesta>
+</Predice>
+
+La norma recomienda que un `std::vector<bool>` guarde cada valor en un bit para gastar menos memoria, y la biblioteca de GCC lo hace. No puede haber un `bool&` a un bit suelto, así que `aprobados[0]` devuelve un objeto de una clase pequeña, `std::vector<bool>::reference`, que recuerda qué bit es y escribe en él cuando se le asigna algo <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.12.1, párrs. 3 y 4" />. `auto` copia ese objeto, y la copia recuerda el mismo bit.
+
+Aquí hay que escribir el tipo. Con `bool aprobado = aprobados[0];` se pide la conversión y sale un `bool` corriente:
+
+<Salida ejemplo="deduccion-con-auto/marcas" paso="con-bool" />
+
+Hay bibliotecas de matrices en las que `a + b` tampoco da una matriz, sino un objeto que recuerda qué hay que sumar. Con ellas pasa lo mismo, y puede ser peor si `a` ya no existe cuando se suma.
+
+## Con un `&` alrededor
+
+<Desarrolla tema="auto-con-referencias" />
+
+`auto&` es la plantilla `void f(U&)`. Una referencia se liga a lo que ya hay y no copia nada, así que no se pierde nada por el camino. Un `const int` sigue siendo constante y un array sigue siendo un array:
+
+<Codigo ejemplo="deduccion-con-auto/patrones" archivo="con-ampersand.cpp" resalta="11-14" />
+
+<Salida ejemplo="deduccion-con-auto/patrones" paso="con-ampersand" />
+
+En la segunda línea nadie ha escrito `const`. El compilador lo ha puesto en el hueco porque es parte del tipo de `fija`, y sin él se podría cambiar una constante a través de `b`.
+
+<Diseccion id="dis-auto-ref-a-array" />
+
+Como cualquier referencia sin `const`, `auto&` no se puede ligar a algo que no tiene nombre:
+
+<Salida ejemplo="deduccion-con-auto/patrones" paso="temporal" />
+
+`auto const&` sí, y además hace que ese objeto viva tanto como ella (<C id="referencias">Referencias</C>). Es la segunda columna de la tabla, y acepta las ocho filas.
+
+La tercera, `auto&&`, también las acepta todas, y no añade ningún `const`. Es la plantilla `void f(U&&)`, que tiene una regla propia. Si llega algo con nombre, sale un `int&`, y si llega algo sin nombre o un `std::move`, un `int&&` <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 3" />. Se llama <T id="referencia-de-reenvio" adelanto="un `T&&` en el que `T` se deduce, y que por eso se liga a cualquier cosa">referencia de reenvío</T>, y en <C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C> se ve de dónde sale esa regla. Un `for (int n : datos)` lleva una dentro. La norma lo define con un `auto &&range = datos;` que no se ve, para poder recorrer cualquier cosa <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.6.5, párr. 1" />.
+
+En una misma línea puede haber varias variables, cada una con su patrón. El hueco es de todas, y tienen que estar de acuerdo:
+
+<Laboratorio id="lab05" escena="deduccion/patron-alrededor-de-auto" />
+
+<Comparativa titulo="Qué patrón escribir">
+
+| Patrón | Qué se obtiene | Para qué |
+|---|---|---|
+| `auto` | Un objeto nuevo | Algo pequeño, o algo que se va a cambiar sin tocar el original |
+| `auto const&` | Otro nombre, sin poder escribir | Leer sin copiar |
+| `auto&` | Otro nombre | Cambiar el original |
+| `auto*` | Un puntero | Lo mismo que `auto` cuando ya hay un puntero, y se ve en la línea |
+| `auto&&` | Una referencia del tipo que toque | Código que no sabe qué le van a dar |
+
+</Comparativa>
+
+<Instrumento id="ins-tabla-de-deduccion" />
+
+## Las llaves van por su cuenta
+
+<Desarrolla tema="auto-con-llaves" />
+
+Hay un sitio en el que `auto` y las plantillas no hacen lo mismo:
+
+<Codigo ejemplo="deduccion-con-auto/llaves" archivo="llaves.cpp" resalta="4-7" />
+
+Con un `=` y unas llaves sale una `std::initializer_list`, que es una lista de solo lectura, aunque dentro haya un solo número. Sin el `=` sale el tipo de lo que hay dentro, y solo puede haber una cosa. Estas otras no compilan:
+
+<Codigo ejemplo="deduccion-con-auto/llaves" archivo="prohibidas.cpp" resalta="3,4,7" />
+
+<Salida ejemplo="deduccion-con-auto/llaves" paso="prohibidas-clang" />
+
+La última es la llamada a una plantilla con una lista entre llaves. De ahí no se deduce nada. `auto a = {1, 2};` compila porque la norma tiene una regla solo para ella, que cambia el hueco por `std::initializer_list<U>` <F id="08-spec-2026-eel-dcl-spec-auto" en="dcl.type.auto.deduct, párr. 3" />.
+
+En C++11 las llaves sin `=` daban también una lista. Quien cambiaba un `int x{1};` por `auto x{1};` se encontraba con algo que no era un entero. En 2014, James Dennett redactó el cambio para que dieran un `int`. El grupo del comité que decide hacia dónde va el lenguaje pidió que se tratara como un defecto de C++14 y no como una novedad <F id="08-paper-2014-dennett-n3922-auto-braced-init" en="«Background»" />. Por eso los compiladores actuales lo hacen así también cuando se les pide C++11:
+
+<Codigo ejemplo="deduccion-con-auto/llaves" archivo="en-2011.cpp" resalta="3" />
+
+Si lees un libro anterior a esa fecha que dice lo contrario, en su día tenía razón.
+
+## El tipo se decide una vez
+
+<Desarrolla tema="auto-fija-una-vez" />
+
+En <C id="que-es-un-tipo">Qué es un tipo</C> se vio que `auto` escribe el tipo y se retira. Si después se guarda un texto donde había un número, no compila:
+
+<Salida ejemplo="deduccion-con-auto/una-vez" paso="fijo" />
+
+El mensaje habla de un `int` que nadie ha escrito, y es el tipo de la variable desde su primera línea. En Python, las mismas dos asignaciones funcionan. Allí el nombre pasa a otro objeto, que trae su propio tipo:
+
+<Codigo ejemplo="deduccion-con-auto/una-vez" archivo="fijo.py" />
+
+<Salida ejemplo="deduccion-con-auto/una-vez" paso="python" />
+
+Un texto y un entero no se pueden confundir y el compilador lo dice. Con dos números no avisa nadie:
+
+<Codigo ejemplo="deduccion-con-auto/una-vez" archivo="recorta.cpp" resalta="4,5" />
+
+<Mito n={11} />
+
+El 0 es un `int`, y eso es lo único que mira `auto`. En cada vuelta se suma en `double` y se tiran los decimales al guardar, así que `total` pasa por 1, 3 y 6. Con `auto total = 0.0;` salen los 7.5.
+
+## Cuatro palabras que no se pueden cambiar
+
+<Desarrolla tema="cuatro-palabras-otra-vez" />
+
+La otra mitad de esa creencia es que `const`, `constexpr`, `consteval` y `constinit` dicen lo mismo. En <C id="evaluar-al-compilar">Calcular al compilar</C> está lo que promete cada una. Aquí hay un programa en el que cada una está en el sitio que le corresponde:
+
+<Codigo ejemplo="deduccion-con-auto/cuatro" archivo="partida.cpp" resalta="4,5,7,13" />
+
+Para ver si se pueden intercambiar, un guion coge cada una de las cuatro líneas, le pone las otras tres palabras y compila. Son doce programas, más los cuatro que ya estaban bien:
+
+<Salida ejemplo="deduccion-con-auto/cuatro" paso="cambiar" />
+
+Nueve de los doce no compilan. `turnos` se incrementa, y con `const` o `constexpr` no se podría. `jugadores` depende de con cuántos argumentos se arranque el programa, y eso no se sabe al compilar.
+
+Los tres que compilan son los que mantienen vivo el malentendido. Con `const int casillas = 8;` el tamaño del tablero sigue valiendo, porque a un entero constante con un valor conocido se le permite. Si algún día el 8 pasa a leerse de un archivo, con `constexpr` el error sale en esa línea, y con `const`, en todas las que lo usaban como tamaño.
+
+En `color`, `constexpr` deja que la cuenta se haga al ejecutar. `const` ni siquiera habla de la función. Dice que el `int` que devuelve es constante, y como es una copia, no sirve de nada.
+
+## Preguntar por un nombre
+
+<Desarrolla tema="decltype-de-un-nombre" />
+
+`auto` saca el tipo de un valor para una variable nueva. A veces se quiere el tipo de algo que ya está declarado, sin quitarle nada. Para eso está el <Define id="especificador-decltype">especificador `decltype`</Define>, que se escribe con el nombre entre paréntesis:
+
+<Codigo ejemplo="deduccion-con-auto/decltype" archivo="nombres.cpp" resalta="6-9,12-16" />
+
+<Salida ejemplo="deduccion-con-auto/decltype" paso="nombres" />
+
+Con un nombre a secas da el tipo de su declaración, con el `const` y el `&` que tenga <F id="08-spec-2026-eel-dcl-type-decltype" en="párr. 1.3" />. Con un miembro, el de la declaración del miembro. `punto` es constante, y aun así `decltype(punto.x)` es `double`, porque en la clase pone `double x`.
+
+El <Hito id="ms-2007-decltype-auto-deduction-cpp11-14">trabajo sobre `decltype`</Hito> empezó porque varios compiladores tenían un `typeof` por su cuenta, y no se ponían de acuerdo en qué dar con una referencia. Unos daban la referencia y otros lo que había detrás. No se podía elegir uno sin romper el código escrito para los demás, así que se buscó un nombre que no usara nadie <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.1" />.
+
+Lo que se escribe dentro no se ejecuta. Se puede preguntar por lo que devuelve una función que solo está declarada, y el programa se enlaza sin que la función exista:
+
+<Codigo ejemplo="deduccion-con-auto/decltype" archivo="suma.cpp" resalta="3,5" />
+
+## Con paréntesis, pregunta por una expresión
+
+<Desarrolla tema="decltype-de-una-expresion" />
+
+Cuando lo de dentro es cualquier otra cosa, `decltype` mira dos datos, el tipo de la expresión y su <T id="categoria-de-valor">categoría de valor</T> <F id="08-spec-2026-eel-dcl-type-decltype" en="párr. 1" />:
+
+<Comparativa titulo="Lo que añade `decltype` a una expresión de tipo `T`">
+
+| La expresión es | Da | Por ejemplo |
+|---|---|---|
+| Un <T id="lvalue">lvalue</T> | `T&` | `decltype((numero))` |
+| Un <T id="xvalue">xvalue</T> | `T&&` | `decltype(std::move(numero))` |
+| Un <T id="prvalue">prvalue</T> | `T` | `decltype(numero + 1)` |
+
+</Comparativa>
+
+Unos paréntesis bastan para que un nombre deje de ser solo un nombre. `(numero)` es una expresión, y es un lvalue:
+
+<Codigo ejemplo="deduccion-con-auto/decltype" archivo="expresiones.cpp" resalta="7,8,15-20" />
+
+<Salida ejemplo="deduccion-con-auto/decltype" paso="expresiones" />
+
+En las dos primeras filas las columnas no coinciden. `decltype((punto.x))` da `const double&`, porque como expresión sí cuenta que `punto` sea constante. En las otras cuatro no había un nombre a secas, y los paréntesis no cambian nada.
+
+La última línea confirma que no se ha ejecutado nada. Se ha preguntado por `++numero` y por `numero++`, y `numero` sigue valiendo 7.
+
+La primera versión de la regla era algo distinta. La propuesta que se votó trataba aparte las llamadas a funciones, y para lo demás solo separaba los lvalues del resto <F id="08-paper-2007-n2343-decltype" en="pág. 2" />. El caso del `&&` se escribió después, cuando se dio nombre a los xvalues.
+
+<Lamina id="lam-auto-frente-a-decltype" recorrido="parentesis" />
+
+## Copiar el tipo tal cual
+
+<Desarrolla tema="decltype-auto" />
+
+Una función que envuelve a otra quiere devolver lo mismo que ella. Con `auto` siempre devolvería un valor, y con `auto&&` siempre una referencia. Jason Merrill propuso para C++14 una tercera forma, <Define id="decltype-auto">`decltype(auto)`</Define>, que se escribe en los mismos sitios que `auto` y deduce con las reglas de `decltype` <F id="08-paper-2013-merrill-n3638-return-deduction" en="«Difference from decltype»" />:
+
+<Diseccion id="dis-decltype-auto-de-retorno" />
+
+Va siempre sola. No se puede escribir `decltype(auto)&` ni `const decltype(auto)`, porque el tipo se copia entero.
+
+También hereda lo de los paréntesis. En una variable se nota poco:
+
+<Codigo ejemplo="deduccion-con-auto/parentesis" archivo="variables.cpp" resalta="5-7" />
+
+<Laboratorio id="lab05" escena="deduccion/los-parentesis-que-cuentan" />
+
+En lo que devuelve una función puede ser un desastre. Hay quien escribe `return (x);` por costumbre, y con cualquier otro tipo de retorno da igual:
+
+<Codigo ejemplo="deduccion-con-auto/parentesis" archivo="mala.cpp" resalta="1,3" />
+
+<Salida ejemplo="deduccion-con-auto/parentesis" paso="mala" />
+
+`(x)` es una expresión que se refiere a `x`, así que se devuelve una referencia a una variable que muere al salir de la función. Los dos compiladores avisan sin que haya que pedírselo, y aun así generan el programa.
+
+Qué referencia es depende de la edición. Hasta C++20 era un `int&`. En C++23, una variable local en un `return` se trata como algo a punto de desaparecer, y sale un `int&&` <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.1.3, párr. 1" />. Con GCC, este es el tipo que devuelve `return (x);` en cada una, detrás del que da `return x;`:
+
+<Salida ejemplo="deduccion-con-auto/parentesis" paso="que-deduce-20" />
+
+<Salida ejemplo="deduccion-con-auto/parentesis" paso="que-deduce-23" />
+
+Las dos cuelgan igual.
+
+## Que la función no diga lo que devuelve
+
+<Desarrolla tema="deducir-el-retorno" />
+
+Desde C++14, una función corriente puede declarar `auto` donde iría el tipo que devuelve. El compilador lo saca de los `return`, y a eso se le llama <Define id="deduccion-del-tipo-de-retorno">deducción del tipo de retorno</Define>. Se deduce como en una variable, así que `auto` devuelve siempre una copia y `decltype(auto)` devuelve lo que haya:
+
+<Codigo ejemplo="deduccion-con-auto/retorno" archivo="elemento.cpp" resalta="4,5,9,10" />
+
+<Salida ejemplo="deduccion-con-auto/retorno" paso="elemento" />
+
+Con `por_valor(notas, 0) = 10;` no compila, porque se estaría escribiendo en una copia que nadie va a ver.
+
+Cuando hay varios `return`, el tipo se deduce en cada uno y tienen que coincidir. No se busca uno que sirva para los dos, ni siquiera entre un entero y un `double`:
+
+<Codigo ejemplo="deduccion-con-auto/retorno" archivo="distintos.cpp" resalta="2,3" />
+
+<Salida ejemplo="deduccion-con-auto/retorno" paso="distintos" />
+
+Una función puede llamarse a sí misma si antes se ha visto un `return` del que sacar el tipo <F id="08-paper-2013-merrill-n3638-return-deduction" en="«Recursion»" />. Este factorial compila, y el tipo sale del `1L`:
+
+<Codigo ejemplo="deduccion-con-auto/retorno" archivo="recursion.cpp" resalta="4,5" />
+
+El mismo factorial con un solo `return` no compila, porque para saber qué da la expresión entera hay que saber qué devuelve `factorial`:
+
+<Codigo ejemplo="deduccion-con-auto/retorno" archivo="recursion-mal.cpp" />
+
+<Salida ejemplo="deduccion-con-auto/retorno" paso="recursion-mal" />
+
+Y no se puede usar una función de la que solo se ha visto la declaración. `auto media();` en una cabecera no le sirve a quien la incluye. Tampoco vale para una <T id="funcion-virtual">función virtual</T>. Se podría haber permitido, pero complicaba comprobar que las clases derivadas devuelven lo mismo <F id="08-paper-2013-merrill-n3638-return-deduction" en="«virtual»" />.
+
+En una lambda, en una plantilla o en una función de tres líneas que se usa en el mismo archivo, `auto` ahorra trabajo. En una función que van a llamar otros conviene escribir el tipo. Es lo primero que mira quien la usa, y si se deduce, un cambio en una línea del cuerpo cambia lo que reciben todos sin que nadie lo haya decidido.
+
+## Dar nombre a las partes
+
+<Desarrolla tema="ligaduras-estructuradas" />
+
+Una función que devuelve dos cosas suele devolver una `struct`, un `std::pair` o una `std::tuple`. Para sacar las partes, C++17 añadió la <Define id="ligadura-estructurada">ligadura estructurada</Define>, que les pone nombre de una vez:
+
+<Codigo ejemplo="deduccion-con-auto/ligaduras" archivo="tres.cpp" resalta="11-14" />
+
+<Salida ejemplo="deduccion-con-auto/ligaduras" paso="tres" />
+
+Los nombres tienen que ser tantos como las partes. Si falta alguno, no compila:
+
+<Salida ejemplo="deduccion-con-auto/ligaduras" paso="faltan" />
+
+Lo que más despista es a quién se refiere el `auto`:
+
+<Codigo ejemplo="deduccion-con-auto/ligaduras" archivo="copia.cpp" resalta="7,8,11,12" />
+
+<Predice id="par-abierto" pregunta="Se escribe `par.first` dos veces, una después de cada cambio. ¿Qué sale?" ejemplo="deduccion-con-auto/ligaduras" paso="copia">
+  <Opcion salida={'1\n1'}>1 y 1</Opcion>
+  <Opcion salida={'1\n10'}>1 y 10</Opcion>
+  <Opcion salida={'10\n10'}>10 y 10</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deduccion-con-auto/ligaduras" paso="copia" />
+
+  </Respuesta>
+</Predice>
+
+El compilador crea un objeto que no tiene nombre, y el `auto` es su tipo. En la línea 7 es una copia de `par`, y `a` y `b` son nombres de las partes de la copia. En la 11 es una referencia a `par`, y `c` es otra manera de decir `par.first` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.6, párr. 1" />. Clang enseña ese objeto si se le pide el árbol:
+
+<RayosX id="rx-ligadura-estructurada-oculta" />
+
+<Diseccion id="dis-ligadura-estructurada" />
+
+Con una clase como `Alumno`, cada nombre es un miembro del objeto. Con un `std::pair` o una `std::tuple`, el compilador llama a una función `get` para cada parte, y es lo que permite usar la misma sintaxis con clases que tienen los datos escondidos <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.6, párr. 4" />.
+
+`decltype` también lo tiene en cuenta. En `auto& [a, b] = par;`, `decltype(a)` es `int` a secas, el tipo de la parte, aunque escribir en `a` cambie `par`.
+
+Donde más se ven es al recorrer un mapa, cuyos elementos son pares:
+
+<Codigo ejemplo="deduccion-con-auto/ligaduras" archivo="mapa.cpp" resalta="7,8" />
+
+<Salida ejemplo="deduccion-con-auto/ligaduras" paso="mapa" />
+
+En la línea 7, sin el `&`, se subiría la nota en una copia de cada par, y el mapa se quedaría como estaba. Es la misma trampa del principio.
+
+## Cuando `auto` está en un parámetro
+
+<Desarrolla tema="auto-en-parametros" />
+
+En un parámetro no hay ningún valor inicial, porque el valor llega con cada llamada. Así que `auto` no puede poner un tipo, y hace otra cosa. Convierte la función en una plantilla:
+
+<Codigo ejemplo="deduccion-con-auto/parametros" archivo="ver.cpp" resalta="3,11" />
+
+<Salida ejemplo="deduccion-con-auto/parametros" paso="ver" />
+
+`void ver(auto x)` es otra manera de escribir `template <class T> void ver(T x)`, sin poner nombre al tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 22" />. El compilador hace una función para cada tipo con el que se la llama. En el archivo objeto hay tres, porque dos de las cuatro llamadas llevan un `int`:
+
+<Salida ejemplo="deduccion-con-auto/parametros" paso="cuantas" />
+
+Con dos parámetros `auto` hay dos huecos distintos, y cada uno se rellena por su lado. Por eso `mayor(1, 2.5)` compila, y con `template <class T> T mayor(T a, T b)` no lo haría. Cómo se hacen esas copias está en <C id="parametrizar">Parametrizar lo que estaba fijo</C>, y cómo pedir algo al tipo que llegue, en <C id="conceptos">Conceptos</C>.
+
+En las <T id="expresion-lambda" adelanto="una función sin nombre que se escribe en el sitio donde se usa">lambdas</T> se puede desde C++14. En las funciones hubo que esperar a C++20. Stroustrup lo había enseñado al comité en 2003, y cuenta que ninguna otra idea suya ha sido tan mal recibida <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.1" />.
+
+## Preguntárselo al compilador
+
+<Desarrolla tema="comprobar-deducciones" />
+
+Con todas estas reglas es fácil equivocarse, y no hace falta fiarse de la memoria. Si crees saber qué tipo sale, escríbelo como una afirmación:
+
+<Codigo ejemplo="deduccion-con-auto/comprobar" archivo="afirmar.cpp" resalta="7,8" />
+
+`std::is_same_v<A, B>` es verdadero cuando `A` y `B` son el mismo tipo, y `static_assert` para la compilación si es falso. La primera se cumple. La segunda no, porque `b` es una referencia al array:
+
+<Salida ejemplo="deduccion-con-auto/comprobar" paso="afirmar" />
+
+Si no tienes ni idea de qué sale, haz que lo diga el error. Se declara una plantilla sin definirla y se intenta crear un objeto con el tipo que se quiere conocer:
+
+<Codigo ejemplo="deduccion-con-auto/comprobar" archivo="muestra.cpp" resalta="1,6" />
+
+<Salida ejemplo="deduccion-con-auto/comprobar" paso="muestra" />
+
+Ahí está, `Muestra<int (&)[3]>`. Es mejor que `typeid(x).name()`, que quita las referencias y el `const` antes de contestar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.8, párrs. 5 y 6" />. La función `tipo<T>()` de los ejemplos sale de recortar `__PRETTY_FUNCTION__`, un texto que ponen GCC y Clang en cada función. No es de la norma, y cada uno lo escribe a su manera.
+
+## El `auto` de C
+
+<Desarrolla tema="auto-en-c23" />
+
+C lo adoptó en 2023, con menos ambición. Pone a una variable el tipo de su valor inicial, después de convertir los arrays y las funciones en punteros <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.10, párr. 2" />:
+
+<Codigo ejemplo="deduccion-con-auto/c23" archivo="inferir.c" resalta="4,6,7" />
+
+<Salida ejemplo="deduccion-con-auto/c23" paso="c" />
+
+El mismo programa compilado como C++ escribe `8 8 1`. Una letra entre comillas simples es un `int` en C y un `char` en C++, y `auto` copia lo que encuentra.
+
+La norma de C solo asegura que funcione con un nombre y un `=`. Lo demás depende del compilador. Con `-pedantic-errors`, GCC no acepta ninguna de estas tres:
+
+<Codigo ejemplo="deduccion-con-auto/c23" archivo="no-vale.c" resalta="3-5" />
+
+<Salida ejemplo="deduccion-con-auto/c23" paso="no-vale" />
+
+<Comparativa titulo="Las dos palabras">
+
+| | C23 | C++23 |
+|---|---|---|
+| `auto x = 1.5;` | Un `double` | Un `double` |
+| `auto p = notas;` | Un puntero | Un puntero |
+| `auto letra = 'a';` | Un `int` | Un `char` |
+| `auto int nota = 7;` | Lo de siempre, una variable local | No compila |
+| `auto&`, `auto&&` | No hay referencias | Sí |
+| En una función | No | En lo que devuelve y en los parámetros |
+
+</Comparativa>
+
+La cuarta fila es lo que queda del `auto` antiguo. C lo conserva para no romper programas viejos, y C++ lo quitó en 2011 para poder usar la palabra.
+
+## Cuándo escribir el tipo
+
+Las guías de C++ aconsejan `auto` para no repetir un nombre que ya se ve en la línea <F id="07-guide-2026-isocpp-core-guidelines" en="ES.11" />. En `auto caja = std::make_unique<Caja>();` el tipo está a la derecha, y escribirlo dos veces solo da ocasión de equivocarse. Con el iterador de un mapa también sale ganando quien lee.
+
+Stroustrup pone como mal ejemplo `auto y = flopscomps(x, 3);` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.1" />. Nadie sabe qué devuelve esa función sin ir a buscarla, y ahí ayuda más el tipo. También hace falta escribirlo cuando se quiere otro distinto del que sale, como el `bool` del vector de bits o el `double` de la suma.
+
+## Ejercicios
+
+<Ejercicio id="veinte-casillas" titulo="Veinte casillas" tipo="lapiz">
+
+Con estas declaraciones, rellena la tabla con el tipo de la variable. Dos casillas no compilan.
+
+`int nota = 7;`, `int const fija = 10;`, `int& otra = nota;`, `int datos[3]{4, 6, 8};`
+
+<Comparativa titulo="Por rellenar">
+
+| | `= fija` | `= otra` | `= datos` | `= 7` |
+|---|---|---|---|---|
+| `auto` | | | | |
+| `auto&` | | | | |
+| `auto const&` | | | | |
+| `auto&&` | | | | |
+| `decltype(auto)` | | | | |
+
+</Comparativa>
+
+<Pista>
+
+En la primera fila se copia. En las tres siguientes nace una referencia. En la última, mira cómo se declaró cada nombre.
+
+</Pista>
+
+<Solucion>
+
+<Comparativa titulo="Lo que deduce el compilador">
+
+| | `= fija` | `= otra` | `= datos` | `= 7` |
+|---|---|---|---|---|
+| `auto` | `int` | `int` | `int*` | `int` |
+| `auto&` | `int const&` | `int&` | `int (&)[3]` | No compila |
+| `auto const&` | `int const&` | `int const&` | `int const (&)[3]` | `int const&` |
+| `auto&&` | `int const&` | `int&` | `int (&)[3]` | `int&&` |
+| `decltype(auto)` | `int const` | `int&` | No compila | `int` |
+
+</Comparativa>
+
+Las dieciocho que valen están en este programa, y si alguna estuviera mal no compilaría:
+
+<Codigo ejemplo="deduccion-con-auto/ejercicios" archivo="tabla.cpp" />
+
+Las otras dos fallan por razones distintas. `auto& d2 = 7;` intenta ligar una referencia corriente a algo sin nombre. `decltype(auto) c5 = datos;` pide un `int[3]` nuevo, y un array no se puede inicializar con otro.
+
+<Salida ejemplo="deduccion-con-auto/ejercicios" paso="no-valen-clang" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-elemento-i" titulo="El elemento de la posición `i`" tipo="codigo">
+
+Escribe `elemento(v, i)`, que devuelva el elemento `i` de cualquier vector sin copiarlo y que permita escribir en él cuando se pueda. Pruébalo con un `std::vector<int>`, con uno constante y con un `std::vector<bool>`. ¿Qué pasa si devuelves `auto`? ¿Y si devuelves `auto&`?
+
+<Pista>
+
+No hay un solo tipo de retorno que sirva para los tres. Fíjate en qué da `v[i]` en cada uno.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="deduccion-con-auto/ejercicios" archivo="elemento.cpp" resalta="5" />
+
+<Salida ejemplo="deduccion-con-auto/ejercicios" paso="elemento" />
+
+El tercero es el nombre que da la biblioteca de GCC a `std::vector<bool>::reference`.
+
+Con `auto` se devolvería una copia, y `elemento(notas, 0) = 10;` no compilaría. Con `auto&` funcionarían los dos primeros y no el tercero, porque `v[i]` da ahí un objeto sin nombre al que no se puede ligar un `auto&`.
+
+El parámetro lleva `auto&`, y por eso no se le puede pasar un vector recién creado. Es una suerte. Devolvería una referencia a un elemento de algo que muere en el punto y coma.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-lo-diga-el-error" titulo="Que lo diga el error" tipo="codigo">
+
+Sin buscarlo en el capítulo, di de qué tipo son `a` y `(a)` aquí, y luego compruébalo con una plantilla sin definir.
+
+`auto&& [a, b] = std::pair{1, 2.0};`
+
+<Pista>
+
+El `auto&&` es del objeto que no se ve. `a` es el nombre de una de sus partes.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="deduccion-con-auto/ejercicios" archivo="que-tipo.cpp" resalta="5,7,8" />
+
+<Salida ejemplo="deduccion-con-auto/ejercicios" paso="que-tipo" />
+
+`decltype(a)` es `int`, el tipo de la parte. No lleva `&&`, aunque el objeto escondido sea una referencia de ese tipo. `(a)` es una expresión, y como `a` tiene un nombre y un sitio, es un lvalue y sale `int&`.
+
+El par no tiene nombre y aun así dura, porque la referencia escondida lo mantiene vivo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-suma-que-pierde" titulo="La suma que pierde" tipo="codigo">
+
+`auto total = std::accumulate(precios.begin(), precios.end(), 0);` suma un vector de `double` y da un número de menos. ¿Qué parte de la línea tiene la culpa? Arréglalo sin tocar el `auto`.
+
+<Pista>
+
+`std::accumulate` es una plantilla, y el tipo de la suma también se deduce. Mira de qué argumento.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="deduccion-con-auto/ejercicios" archivo="suma.cpp" resalta="9-11" />
+
+<Salida ejemplo="deduccion-con-auto/ejercicios" paso="suma" />
+
+La culpa es del 0. `accumulate` lleva la suma en una variable del tipo de su tercer argumento, así que con un `int` recorta en cada paso. El `auto` copia bien lo que le dan, que ya está mal. Con `0.0` se arregla.
+
+`std::ranges::fold_left`, de C++23, no tiene el problema. Mira qué tipo sale de sumar un `int` y un `double`, y lleva la suma en ese.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="escribirlo-o-no" titulo="Escribirlo o no" tipo="diseno">
+
+En una revisión de código aparecen estas líneas. Di en cuáles dejarías el `auto`, en cuáles escribirías el tipo y en cuáles cambiarías el patrón, y por qué.
+
+1. `auto ficha = std::make_unique<Ficha>(nombre);`
+2. `for (auto alumno : alumnos) alumno.nota += 1;`
+3. `auto limite = calcular(cfg, 3);`
+4. `auto buscar(std::string_view nombre);`, en una cabecera que usan otros equipos
+5. `auto bits = marcas[i];`, donde `marcas` es un `std::vector<bool>`
+6. `for (auto const& [nombre, nota] : notas) …`
+
+<Pista>
+
+Pregúntate si quien lee la línea sabe el tipo sin ir a otro archivo, y si quiere una copia.
+
+</Pista>
+
+<Solucion>
+
+Una respuesta posible.
+
+La 1 y la 6 están bien. En la 1 el tipo se lee a la derecha. En la 6 no se copia nada, no se puede escribir por error y los nombres dicen qué es cada parte.
+
+La 2 tiene un fallo. Sube la nota de una copia y la tira. Hace falta `auto&`.
+
+En la 3 escribiría el tipo, o cambiaría el nombre de la función. `calcular` no dice qué da, y si es un entero sin signo y luego se resta, importa.
+
+La 4 no se puede usar. Quien incluya la cabecera no verá el cuerpo, y sin él no hay tipo que deducir. Además, el tipo de retorno es la mitad de lo que esa cabecera tiene que contar.
+
+En la 5 pondría `bool`, si lo que se quiere es el valor. Con `auto` se guarda algo que cambia cuando cambia el vector, y que cuelga si el vector desaparece.
+
+No hay una regla que lo decida siempre. «Usa siempre `auto`» y «no lo uses nunca» son más fáciles de recordar, y las dos dan un código peor que mirar cada línea.
+
+</Solucion>
+
+</Ejercicio>

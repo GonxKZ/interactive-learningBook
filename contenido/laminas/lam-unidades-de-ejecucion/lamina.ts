@@ -113,7 +113,7 @@ const lamina: Lamina = {
       cifras: [
         {
           nombre: 'Pasarse el turno y que vuelva',
-          valor: 'unos 15 µs',
+          valor: 'de 13 a 15 µs',
           categoria: 'observacion',
           matiz: 'los dos en un procesador, a 1,4 GHz',
         },

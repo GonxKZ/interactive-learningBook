@@ -216,11 +216,13 @@ La columna de `ajenos` es la media de cinco intentos, y la otra, el total más b
 
 Se ven unos cientos de veces en veinte millones de lecturas, y se pierde casi la mitad del trabajo. Las sumas se pierden a montones.
 
-La clave es el <T id="bufer-de-almacenamiento">búfer de almacenamiento</T>. Cuando un hilo guarda su número, la escritura espera en una cola del núcleo hasta que le llega la <T id="linea-de-cache">línea</T>. Como la lectura siguiente es de la misma dirección, el núcleo le da el número que está en su propia cola, sin mirar fuera <F id="sewell-2010-x86tso" en="§3" />. Mientras quede en la cola una escritura suya, un hilo se lee a sí mismo. Los dos cuentan por su lado, uno, dos, tres, como si estuvieran solos. Cada cierto tiempo la línea cambia de núcleo y las escrituras de la cola caen encima de lo que haya, que es todo lo que el otro llevaba contado. Al final queda lo que diga el último en acabar, y ese ha sumado sus diez millones más lo poco que haya visto del otro. Por eso el peor total ronda los diez millones y no baja de ahí.
+La clave es el <T id="bufer-de-almacenamiento">búfer de almacenamiento</T>. Cuando un hilo guarda su número, la escritura espera en una cola del núcleo hasta que le llega la <T id="linea-de-cache">línea</T>. Como la lectura siguiente es de la misma dirección, el núcleo le da el número que está en su propia cola, sin mirar fuera <F id="sewell-2010-x86tso" en="§3" />. Mientras quede en la cola una escritura suya, un hilo se lee a sí mismo. Los dos cuentan por su lado, uno, dos, tres, como si estuvieran solos. Cada cierto tiempo la línea cambia de núcleo y las escrituras de la cola caen encima de lo que haya, que es todo lo que el otro llevaba contado. Al final queda lo que diga el último en acabar. Si no ha visto nada del otro, son sus diez millones justos. Si a media cuenta ha leído un número del otro, ha seguido desde ese, que podía ir por delante del suyo o por detrás. Por eso el peor total ronda los diez millones, y algunas veces baja de ahí.
 
 La segunda fila sirve para comprobar esa explicación. Allí se guarda con `seq_cst`, que en x86 obliga a vaciar la cola antes de seguir. Si la explicación es buena, los hilos tienen que verse más veces y perder menos, y es lo que sale. Siguen perdiendo, porque entre la lectura y la escritura todavía se puede ir la línea.
 
-La tercera es la que más debería preocupar. Los dos hilos comparten un procesador, no hay dos cachés ni nada que se crucen, y en el peor de los cinco intentos han desaparecido diez millones de sumas de golpe. Un hilo lee el contador y, antes de guardar, se le acaba el turno con el número todavía en un registro. El otro corre solo hasta el final, suma sus diez millones y se va. Cuando el primero recupera el turno, sigue por donde iba y guarda el número viejo más uno, encima de todo lo que ha hecho su compañero. OSTEP cuenta el fallo con este caso, el de una interrupción del reloj en mal sitio <F id="03-libro-2023-ostep-26-threads-intro" en="§26.4, pp. 9 y 10" />. Basta con una.
+La tercera es la que más debería preocupar. Los dos hilos comparten un procesador, no hay dos cachés ni nada que se crucen, y han desaparecido casi tantas sumas como en la primera. Lo que hay es un sistema que les va quitando el turno, tantas veces como dice la última línea.
+
+Sigue uno de esos cambios. Un hilo lee el contador y, antes de guardar, se le acaba el turno con el número todavía en un registro. El otro trabaja unos milisegundos y suma un millón. Cuando el primero vuelve, sigue por donde iba, guarda su número viejo más uno y borra el turno entero de su compañero. En el cambio siguiente le toca al otro volver con un número viejo, y le hace lo mismo. Si el corte cae después de guardar, el que vuelve lee lo que ha dejado el otro y no se pierde nada, pero eso lo cuenta la columna de los ajenos, y casi no ha pasado. Los dos acaban contando por su lado, como en la primera fila, y esta vez sin que intervenga ningún búfer. OSTEP explica el fallo con un solo corte, el de una interrupción del reloj en mal sitio <F id="03-libro-2023-ostep-26-threads-intro" en="§26.4, pp. 9 y 10" />.
 
 Se arregla haciendo que los tres pasos sean uno. Compara lo que ejecuta el procesador en cada caso:
 
@@ -255,17 +257,25 @@ Se prueba con los dos en el mismo procesador, con cada uno en un núcleo distint
 
 Con un solo procesador, quien espera la pelota ocupa el sitio que necesita quien la tiene. Cada pase obliga a guardar un hilo, elegir otro y ponerlo en marcha, el <T id="cambio-de-contexto">cambio de contexto</T> que ya conoces, y en una ida y vuelta hay dos.
 
-Con dos procesadores nadie tiene que irse para que el otro avance. <Epi c="implementacion">El semáforo de esta biblioteca</Epi> mira doce veces seguidas si ya le toca, cede el procesador otras cuatro y solo entonces pide al núcleo del sistema que lo duerma. La pelota suele volver antes, y los dos hilos siguen despiertos todo el rato.
+Con dos procesadores nadie tiene que irse para que el otro avance. <Epi c="implementacion">El semáforo de esta biblioteca</Epi> mira doce veces seguidas si ya le toca, cede el procesador otras cuatro y solo entonces pide al núcleo del sistema que lo duerma. La pelota suele volver antes, y los dos hilos siguen despiertos todo el rato. Lo dice la segunda columna, las veces por vuelta que quien saca se ha quedado dormido.
 
 Aun así, un microsegundo y medio son más de dos mil ciclos, demasiado para mover una línea de caché. Con `strace` se ve de dónde salen. Este es el número de avisos `FUTEX_WAKE` en 1200 idas y vueltas:
 
 <Salida ejemplo="concurrencia-y-paralelismo/pelota" paso="avisos" />
 
-Dos por vuelta. Cada `release` entra en el núcleo del sistema a despertar a quien duerma, aunque no duerma nadie. Si se quita el semáforo y el hilo que espera se queda mirando la variable sin parar, no hace falta entrar:
+Dos por vuelta. Cada `release` entra en el núcleo del sistema a despertar a quien duerma, aunque no duerma nadie.
+
+De que nadie se duerma depende todo lo anterior. El semáforo que se usa en C es `sem_t`, y no da esas vueltas. Si encuentra el contador a cero, pide dormir. La misma pelota, con él:
+
+<Salida ejemplo="concurrencia-y-paralelismo/pelota" paso="con-posix" />
+
+En un procesador tarda casi igual, porque ya había que cambiar de hilo. Entre dos núcleos es ahora el peor sitio, y con mucha diferencia. En cada pase, quien espera se duerme, su procesador se queda sin nada que hacer, y despertarlos a los dos cuesta decenas de microsegundos. La regla de poner en núcleos distintos a dos hilos que se avisan vale mientras estén despiertos.
+
+Con el semáforo de C++ queda por quitar el viaje al núcleo del sistema. Si se quita el semáforo y el hilo que espera se queda mirando la variable sin parar, no hace falta entrar:
 
 <Codigo ejemplo="concurrencia-y-paralelismo/pelota" archivo="giro.cpp" region="girar" />
 
-El `while` da vueltas hasta que `turno` vale lo que espera. La norma llama `acquire` y `release` a esos dos órdenes, y de momento basta con saber que lo escrito antes del `store` lo ve quien lea su valor. `_mm_pause` es una instrucción que solo tiene sentido en un bucle como este, y las dos versiones, con ella y sin ella, se miden por separado. A cambio de no entrar en el núcleo, el hilo que espera gasta un procesador entero en esperar. Cuándo compensa es una de las preguntas de <C id="cerrojos" />.
+El `while` da vueltas hasta que `turno` vale lo que espera, y dentro de cada vuelta puede haber una de tres cosas. La norma llama `acquire` y `release` a esos dos órdenes, y de momento basta con saber que lo escrito antes del `store` lo ve quien lea su valor. `_mm_pause` es una instrucción que solo tiene sentido en un bucle como este. El `asm` mete sesenta sumas seguidas que no sirven para nada, y dentro de un momento se verá para qué están. A cambio de no entrar en el núcleo, el hilo que espera gasta un procesador entero en esperar. Cuándo compensa es una de las preguntas de <C id="cerrojos" />.
 
 ## Compartir núcleo puede estorbar más que ayudar
 
@@ -279,7 +289,7 @@ Al compartir la L1, la variable `turno` está siempre en casa de los dos. Entre 
 
 <Predice
   id="hermanos-o-lejanos"
-  pregunta="Girando sin `_mm_pause`, ¿qué pareja se pasa el turno más deprisa?"
+  pregunta="Girando sin nada dentro del bucle, ¿qué pareja se pasa el turno más deprisa?"
 >
   <Opcion>La del mismo núcleo</Opcion>
   <Opcion correcta>La de núcleos distintos</Opcion>
@@ -291,7 +301,9 @@ Al compartir la L1, la variable `turno` está siempre en casa de los dos. Entre 
   </Respuesta>
 </Predice>
 
-Diez veces menos que con el semáforo, y con una sorpresa en la primera fila. Mientras un hilo espera, su bucle lanza lecturas y comparaciones a toda velocidad, y como están en el mismo núcleo, ocupan los sitios que necesita el otro para avanzar. Con la pausa pasa lo contrario. `pause` deja a su hilo sin enviar instrucciones durante unos 64 ciclos, y el núcleo queda para su hermano <F id="amd-2023-sog-zen4-57647" en="§2.9.9" />. La pareja del mismo núcleo pasa de ser la más lenta a ser casi tres veces más rápida que la otra. Entre núcleos distintos la pausa no libera nada que el otro necesite, y añade lo que tarda en enterarse.
+Más de diez veces menos que con el semáforo, y con una sorpresa en la primera columna. La explicación que se suele dar es que el bucle de quien espera le quita a su hermano las unidades que hacen las cuentas. Para eso están las sesenta sumas. Dan mucho más que hacer a esas unidades en cada vuelta, así que la pelota tendría que ir más despacio, y va más deprisa.
+
+Lo que tienen en común las sumas y la pausa es que `turno` se lee menos veces seguidas. El estorbo parece estar en esas lecturas, lanzadas unas detrás de otras sin esperar respuesta. Hasta ahí llega lo que hemos comprobado. AMD no explica el porqué, y de `pause` solo dice que deja a su hilo sin enviar instrucciones durante unos 64 ciclos y que con eso se gasta menos energía y menos de todo lo demás <F id="amd-2023-sog-zen4-57647" en="§2.9.9" />. Con ella, la pareja del mismo núcleo pasa de ser la más lenta a ser la más rápida. Entre núcleos distintos no libera nada que el otro necesite, y añade lo que se tarda en salir de ella.
 
 Quien reparte hilos entre procesadores tiene que saber quiénes son hermanos. A dos que se hablan mucho les conviene el mismo núcleo si esperan con educación, y a dos que solo calculan, núcleos distintos.
 
@@ -400,7 +412,7 @@ En <C id="hilos" /> pasamos de una pila a otra con quince instrucciones. Con eso
 
 Hacen falta tantas como trabajos a medias pueda haber. El fotograma ocupa una mientras espera, con sus variables quietas en la pila, y las tres animaciones pasan una tras otra por la segunda, porque cada una acaba antes de que empiece la siguiente. El juego tenía 160 preparadas, 128 con una pila de 64 KiB y 32 con una de 512, para sus casi mil trabajos por imagen <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositivas 7 y 18" />. Son 24 MiB en pilas.
 
-Cambiar de fibra a mano costaba 23 nanosegundos en aquella medida, a la misma velocidad de reloj que las de aquí, y la pelota con un solo procesador necesita dos cambios de hilo que suman casi quince mil. `swapcontext` es bastante más lento que el nuestro, porque <Epi c="implementacion">glibc guarda también qué señales están bloqueadas, y para eso llama al sistema</Epi>.
+Cambiar de fibra a mano costaba 23 nanosegundos en aquella medida, a la misma velocidad de reloj que las de aquí, y la pelota en un solo procesador, con sus dos cambios de hilo, los avisos y las vueltas de espera, se va a más de diez mil. `swapcontext` es bastante más lento que el nuestro, porque <Epi c="implementacion">glibc guarda también qué señales están bloqueadas, y para eso llama al sistema</Epi>.
 
 Lo barato se paga en otro sitio. Una fibra que no cede el turno se queda con el hilo, y nadie se lo puede quitar. Además, puede empezar en un hilo y seguir en otro, y hay mucho código escrito que da por hecho que eso no ocurre. Un cerrojo del sistema pertenece al hilo que lo cogió, así que en el juego dejaron de servir y tuvieron que hacerse los suyos. Hasta el compilador se equivoca. Puede calcular una vez la dirección de una variable <T id="almacenamiento-local-de-hilo">propia de cada hilo</T> y usarla el resto de la función, sin saber que a mitad se ha cambiado de hilo <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositivas 36 y 38" />.
 
@@ -523,7 +535,7 @@ Con trabajos, contadores y fibras, el equipo del juego llegó a 25 milisegundos 
   <Opcion correcta>En 25</Opcion>
   <Respuesta>
 
-Los seis que había tenían huecos, así que no faltaban procesadores. Lo que mandaba era el orden. Primero se calculaba lo que pasa en el juego, y después, con eso acabado, cómo dibujarlo. Dentro de cada mitad había muchos trabajos a la vez, pero siempre queda una cadena en la que cada eslabón necesita el anterior. Esa cadena medía unos 25 milisegundos de punta a punta, y no hay reparto que la acorte.
+Los seis que había tenían huecos, así que no faltaban procesadores. Lo que mandaba era el orden. Primero se calculaba lo que pasa en el juego, y después, con eso acabado, cómo dibujarlo. Dentro de cada mitad había muchos trabajos a la vez, pero siempre queda una cadena en la que cada eslabón necesita el anterior. Esa cadena medía unos 25 milisegundos de punta a punta <F id="15_pap_2015_gyrling_parallelizing_naughty_dog_engine_fibers" en="diapositiva 50" />, y no hay reparto que la acorte.
 
   </Respuesta>
 </Predice>
@@ -539,7 +551,7 @@ Todo lo que ha salido por el camino se distingue por dos cosas, qué se guarda c
 | Unidad            | Lo que tiene suyo                                 | Quién decide que se pare              | Lo que cuesta aquí pasar el turno y que vuelva    |
 | ----------------- | ------------------------------------------------- | ------------------------------------- | ------------------------------------------------- |
 | Proceso           | La memoria, los descriptores y al menos un hilo   | El núcleo del sistema operativo       | Como entre hilos, y además cambia de memoria      |
-| Hilo del sistema  | Una pila y unos registros                         | El núcleo del sistema operativo       | Unos 15 µs en un procesador, 1,7 µs entre dos     |
+| Hilo del sistema  | Una pila y unos registros                         | El núcleo del sistema operativo       | De 13 a 15 µs en un procesador. Entre dos, 1,7 µs si no se duermen y decenas si se duermen|
 | Hilo hardware     | Un juego de registros dentro de un núcleo         | El procesador, ciclo a ciclo          | Nada, porque no se cambia de uno a otro           |
 | Fibra             | Una pila y los registros guardados                | Su propio código                      | 23 ns cada cambio, hecho a mano                   |
 | Corutina de C++   | Un marco con las variables que van a hacer falta  | Su propio código, y solo en su cuerpo | Entre 5 y 8 ns                                    |

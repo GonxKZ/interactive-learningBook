@@ -6,16 +6,16 @@
 constexpr int N = 8192, LADO = 128;
 
 // region: cuenta
-// GB/s de «memoria-global-de-gpu/alineacion», leyendo líneas enteras, dos
-// sectores juntos o uno solo.
-constexpr double ENTERAS = 248, DE_DOS_EN_DOS = 157, SUELTOS = 80;
+// GB/s de «memoria-global-de-gpu/alineacion», leyendo líneas enteras o
+// sectores sueltos.
+constexpr double ENTERAS = 248, SUELTOS = 80;
 
 /** Lo que hay que traer de la DRAM si los bloques que corren a la vez comparten
     cada tesela, y los siguientes la tienen que volver a pedir. */
 struct Trafico {
     double de_a = 0, de_b = 0;  // en GB
 
-    /** B llega en líneas enteras. A, a trozos de un sector o de dos. */
+    /** B llega en líneas enteras. A, según el tramo. */
     double milisegundos(double velocidad_de_a) const {
         return 1000 * (de_a / velocidad_de_a + de_b / ENTERAS);
     }
@@ -48,26 +48,26 @@ int bloques_a_la_vez() {
 }
 
 int main() {
-    constexpr Forma TRAMO_16{128, 128, 16, 2}, TRAMO_32{128, 128, 32, 2};
+    constexpr Forma TRAMO_16{128, 128, 16, 2}, TRAMO_64{128, 128, 64, 1};
     constexpr int GRUPOS[] = {1, 2, 4, 8, 16, 32, 64};
     Banco banco(N);
     std::vector<Version> versiones;
     for (int grupo : GRUPOS) {
         versiones.push_back({"", [&banco, grupo] { lanzar<TRAMO_16>(N, grupo, banco.A, banco.B, banco.C); }});
-        versiones.push_back({"", [&banco, grupo] { lanzar<TRAMO_32>(N, grupo, banco.A, banco.B, banco.C); }});
+        versiones.push_back({"", [&banco, grupo] { lanzar<TRAMO_64>(N, grupo, banco.A, banco.B, banco.C); }});
     }
     medir(banco, versiones, 25);
 
     const int a_la_vez = bloques_a_la_vez<TRAMO_16>();
-    std::printf("caben %d bloques a la vez con tramos de 16, y %d con tramos de 32\n\n", a_la_vez,
-                bloques_a_la_vez<TRAMO_32>());
-    std::printf("%6s %9s %9s | %21s | %21s\n", "", "", "", "tramos de 16", "tramos de 32");
+    std::printf("caben %d bloques a la vez con tramos de 16, y %d con tramos de 64\n\n", a_la_vez,
+                bloques_a_la_vez<TRAMO_64>());
+    std::printf("%6s %9s %9s | %21s | %21s\n", "", "", "", "tramos de 16", "tramos de 64");
     std::printf("%6s %9s %9s | %10s %10s | %10s %10s\n", "grupo", "GB de A", "GB de B", "memoria", "medido", "memoria",
                 "medido");
     for (size_t i = 0; i < std::size(GRUPOS); i++) {
         const Trafico t = contar(GRUPOS[i], a_la_vez);
         std::printf("%6d %9.1f %9.1f | %7.1f ms %7.1f ms | %7.1f ms %7.1f ms\n", GRUPOS[i], t.de_a, t.de_b,
-                    t.milisegundos(SUELTOS), versiones[2 * i].ms, t.milisegundos(DE_DOS_EN_DOS),
+                    t.milisegundos(SUELTOS), versiones[2 * i].ms, t.milisegundos(ENTERAS),
                     versiones[2 * i + 1].ms);
     }
 }

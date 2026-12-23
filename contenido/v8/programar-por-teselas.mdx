@@ -1,4 +1,4 @@
-Tienes que multiplicar dos matrices y cambiar por cero los resultados negativos. Es lo que hace una capa corriente de una red neuronal. cuBLAS multiplica dos matrices de 4096 × 4096 en 3,4 milisegundos, pero lo segundo no lo sabe hacer. Así que lanzas otro kernel, que lee los 16 millones de resultados, los compara con cero y los vuelve a escribir. Se va medio milisegundo en una comparación que se podía haber hecho antes de guardarlos.
+Tienes que multiplicar dos matrices y cambiar por cero los resultados negativos. Es lo que hace una capa corriente de una red neuronal. cuBLAS multiplica dos matrices de 4096 × 4096 en poco más de 3 milisegundos, pero lo segundo no lo sabe hacer. Así que lanzas otro kernel, que lee los 16 millones de resultados, los compara con cero y los vuelve a escribir. Se va casi medio milisegundo en una comparación que se podía haber hecho antes de guardarlos.
 
 Para meterla dentro hace falta tu propio kernel. El que escribimos en <C id="tensor-cores">el capítulo de los Tensor Cores</C> tiene cincuenta líneas apretadas, y pocas hablan de matrices. En 2019, Philippe Tillet y otros dos investigadores de Harvard contaban que eso le pasaba a cualquiera que tuviese una idea nueva sobre redes neuronales. Si su operación no estaba en una biblioteca, o iba lenta o la tenía que escribir un experto a mano <F id="17-2019-tillet-kung-cox-triton-mapl" en="pág. 1" />. Propusieron un lenguaje en el que se programa con teselas enteras y lo llamaron Triton.
 
@@ -43,7 +43,7 @@ Las funciones son plantillas, y los tamaños, constantes. El compilador lo mete 
 
 <Salida ejemplo="teselas/producto" paso="instrucciones" />
 
-Las multiplicaciones y las cargas son las mismas. De las que hay de más, casi todas son las divisiones de la primera línea, la que calcula qué tesela toca. La GPU no tiene una instrucción para dividir enteros y las hace en varios pasos.
+Las multiplicaciones y las cargas son las mismas. Las que hay de más son las divisiones de la primera línea, la que calcula qué tesela toca. Sin ella quedan 415, menos que a mano. La GPU no tiene una instrucción para dividir enteros y las hace en varios pasos.
 
 Queda la comparación con cero. `cada_uno` recibe una función y se la aplica a cada número de la suma, que todavía está en los registros. Basta con darle a la plantilla `Rectificar` en vez de `Identidad`:
 
@@ -73,7 +73,7 @@ No hay ningún hilo a la vista. Cada bloque ejecuta su copia del programa como s
 
 La GPU tampoco ejecuta Python. La primera vez que llamas a la función, Triton la traduce entera a código de la tarjeta. Lo hace con LLVM, <C id="bajar-a-llvm">la maquinaria de la que salen muchos compiladores</C>, que sabe generar tanto PTX como el código de las GPU de AMD <F id="17-2026-openai-triton-overview" en="«Building with a custom LLVM»" />. Lo que lleva `tl.constexpr` se conoce al compilar, como los argumentos de una plantilla. Si cambias `LADO`, se compila otro kernel.
 
-Falta `dentro`. Si el vector tiene 1000 números y las teselas son de 256, a la cuarta le sobran 24 huecos. No se puede poner un `if` para esos huecos, porque el programa no tiene acceso a los elementos sueltos de una tesela. Lo que se hace es calcular otra, con un sí o un no en cada hueco, y dársela a `tl.load` y a `tl.store`, que dejan en paz los que tienen un no <F id="17-2019-tillet-kung-cox-triton-mapl" en="pág. 5" />. Es una máscara. Nuestro kernel de C++ no la tiene, y con matrices de 4100 dejaría sin calcular las cuatro últimas filas.
+Falta `dentro`. Si el vector tiene 1000 números y las teselas son de 256, a la cuarta le sobran 24 huecos. No se puede poner un `if` para esos huecos, porque el programa no tiene acceso a los elementos sueltos de una tesela. Lo que se hace es calcular otra, con un sí o un no en cada hueco, y dársela a `tl.load` y a `tl.store`, que dejan en paz los que tienen un no <F id="17-2019-tillet-kung-cox-triton-mapl" en="pág. 5" />. Es una máscara. Nuestro kernel de C++ no la tiene. Con matrices de 4104 termina sin quejarse y casi todos los resultados están mal, porque recorre A en tramos de 16 columnas y a cada suma le faltan las ocho últimas.
 
 <Nota titulo="Lo que se ha ejecutado y lo que no">
 
@@ -213,7 +213,7 @@ Vamos a contar los gigabytes de cada orden y a dividirlos por la velocidad de la
 
 Mira la primera fila. La memoria necesita casi 34 ms y el kernel tarda 33. No hacía otra cosa que esperar a la memoria. Con grupos de dos, a la memoria le bastan 22, y ya manda la multiplicación, que en esta GPU no baja de unos 25. Por eso los grupos de cuatro y de ocho, aunque leen bastante menos, no ganan a los de dos, y es que una vez que la memoria deja de estorbar no sirve de nada pedirle todavía menos.
 
-La última fila es una sorpresa. Un grupo de 64 es ir por columnas, y se leen los mismos gigabytes que yendo por filas, con A y B cambiadas. Tarda el triple. La culpa es de la forma de las teselas. Las de B tienen 128 números por fila, 256 bytes seguidos. Las de A, solo 16, que son 32 bytes. Es un <T id="sector-de-cache">sector</T> suelto, y un sector suelto le cuesta a la memoria el triple que uno que va con los de al lado. Si el tramo es de 32 columnas, los sectores van de dos en dos y la penalización baja a la mitad. En las configuraciones que trae el tutorial, los tramos son de 32, de 64 o de 128.
+La última fila es una sorpresa. Un grupo de 64 es ir por columnas, y se leen los mismos gigabytes que yendo por filas, con A y B cambiadas. Tarda el triple. La culpa es de la forma de las teselas. Las de B tienen 128 números por fila, 256 bytes seguidos. Las de A, solo 16, que son 32 bytes. Es un <T id="sector-de-cache">sector</T> suelto, y un sector suelto le cuesta a la memoria el triple que uno que va con los de al lado. Con tramos de 64 columnas cada fila de la tesela son 128 bytes, una línea entera, y por columnas se tarda lo mismo que por filas. Los demás tiempos de esa mitad de la tabla son peores porque ahí solo hay una etapa. Dos teselas así por etapa ocupan 32 KiB, y otra más no cabe en la memoria compartida que se puede declarar. En las configuraciones que trae el tutorial, los tramos son de 32, de 64 o de 128.
 
 En el instrumento eliges el orden y ves qué franjas están en uso en cada momento:
 
@@ -235,13 +235,13 @@ En C++ cada configuración es un kernel distinto, que se compila de antemano. No
 
 <Salida ejemplo="teselas/producto" paso="ajuste" />
 
-La peor tarda dos o tres veces más que la mejor, y ninguna gana en todos los tamaños. La última columna es lo que tarda en cada uno la que ganó con 512. Con 8192 se va un 25 % por encima de la mejor, porque su tesela es estrecha y tiene que leer más, y con matrices de 512, que caben enteras en la L2, eso no se notaba.
+La peor tarda entre dos y tres veces y media lo que la mejor, y ninguna gana en todos los tamaños. La última columna es lo que tarda en cada uno la que ganó con 512. Con 8192 se va casi un 30 % por encima de la mejor, porque su tesela es estrecha y tiene que leer más, y con matrices de 512, que caben enteras en la L2, eso no se notaba.
 
 De ahí sale la primera regla para ajustar un kernel, que es medirlo con el tamaño que va a tener de verdad. La segunda se ve repitiendo la prueba:
 
 <Salida ejemplo="teselas/producto" paso="otra-vez" />
 
-En cuatro de los seis tamaños ha ganado otra. Las primeras van casi empatadas, y basta con que la GPU cambie de frecuencia a mitad de la prueba para que se adelante una u otra. Aquí ha cambiado bastante, porque la tabla entera ha salido más lenta, seguramente porque en un portátil la CPU y la GPU se reparten la electricidad. Si te importa que el programa haga hoy lo mismo que ayer, apunta la configuración ganadora y úsala fija.
+En cinco de los seis tamaños ha ganado otra. Las primeras van casi empatadas, y basta con que la GPU cambie de frecuencia a mitad de la prueba para que se adelante una u otra. Aquí ha cambiado bastante, porque con las matrices grandes todo ha salido más lento, seguramente porque en un portátil la CPU y la GPU se reparten la electricidad. Si te importa que el programa haga hoy lo mismo que ayer, apunta la configuración ganadora y úsala fija.
 
 Tampoco es gratis. Cada clave nueva paga todas las pruebas. En un servicio que recibe textos de cualquier longitud, con la longitud dentro de la clave, cada petición podría parecerle nueva. Al final del capítulo hay un ejercicio sobre eso.
 

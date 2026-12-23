@@ -47,7 +47,8 @@ async function levantar(page: Page): Promise<void> {
   await page.goto(`${servidor.origen}/libro/dram/#${LAMINA}`);
   await expect(laLamina(page)).toHaveAttribute('data-viva', '');
   await laLamina(page).locator('a[data-senala="condensador"]').filter({ visible: true }).first().click();
-  await expect(laLamina(page)).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
+  // Sin tarjeta gráfica y con otras pruebas a la vez, la primera imagen tarda más de un minuto.
+  await expect(laLamina(page)).toHaveAttribute('data-en-el-aire', '', { timeout: 120_000 });
   await quieta(page);
 }
 
@@ -196,7 +197,7 @@ test.describe('con el ratón', () => {
     const fondo = await sinPieza(page);
     await page.mouse.click(fondo.x, fondo.y, { button: 'right' });
     await sigueEnSuSitio(page);
-    expect(separados(punto, await elPunto(page))).toBeLessThan(1);
+    expect(separados(punto, await dondeSePara(page))).toBeLessThan(1);
     await expect(laLamina(page).locator('.dicho')).toHaveText(dicho ?? '');
     expect(await page.evaluate(() => scrollY)).toBe(0);
     expect(await hojas()).toBe(0);

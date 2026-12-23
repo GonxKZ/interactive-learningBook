@@ -4,7 +4,10 @@
    * etiqueta y ocho casillas. Por eso un byte cae siempre en la misma columna, esté donde esté la línea.
    */
   .cache {
-    display: flex;
+    /* Dentro de un renglón, para que el libro lo encoja en vez de partirlo entre dos páginas. */
+    display: inline-flex;
+    inline-size: 100%;
+    vertical-align: top;
     flex-direction: column;
     gap: var(--e2);
     max-block-size: var(--alto-de-dibujo, none);
@@ -37,9 +40,6 @@
     gap: 3px;
     min-block-size: 0;
     min-inline-size: 0;
-    /* Todo cabe y no hay nada que desplazar. Es para que el libro lo encoja en vez de partirlo entre dos páginas. */
-    overflow: auto;
-    scrollbar-width: none;
   }
 
   /* Con la letra al doble en un teléfono, ocho casillas serían más estrechas que un dedo: van cuatro, en dos pisos. */
@@ -1016,6 +1016,10 @@
 
   /* — En papel no hay ventanas: se imprime entero ————————————————————————————————————————————— */
 
+  .cache[data-medio='papel'] {
+    display: flex;
+  }
+
   .cache[data-medio='papel'],
   .cache[data-medio='papel'] :is(.cache-calle, .cache-ventana, .cache-codigo, .cache-calles) {
     max-block-size: none;
@@ -1109,8 +1113,8 @@
     }
   }
 
-  /* En el teléfono más pequeño, ni un píxel entre fila y fila. */
-  @media screen and (height < 36rem) {
+  /* En los teléfonos más pequeños, ni un píxel entre fila y fila. */
+  @media screen and (height < 40rem) {
     .cache-calle,
     .cache-abajo {
       gap: 0;

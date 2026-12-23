@@ -53,7 +53,7 @@ Nunca más de lo que deja la página. Lo que no cabe se mueve dentro de su venta
 - **Ventanas de menos de 720 px de alto.** Pasa en un portátil con las barras del navegador puestas y en un teléfono pequeño. Se quitan el plano y la dirección en hexadecimal, y con dos historias o dos niveles, también los bits. Lo cuenta la nota de cada pieza.
 - **Cuatro programas a la vez.** Arriba, por dónde va cada uno, con el mismo reloj. Debajo, sus cachés con las casillas en pequeño: se ve qué se usa y no se leen los números. En una página ancha y alta están las cuatro. En las demás se ve una, asoma el borde de la siguiente, y al tocar a uno de los de arriba se pasa a la suya. Del programa solo sale el renglón que lee, y los otros se leen al tocarlo (`guardadaEn`).
 
-Cada caché lleva `overflow: auto` aunque no haya nada que desplazar. Sin eso, al componer las páginas del libro Chrome no encoge lo de dentro y lo parte entre dos. Que todo quepa lo comprueba `vista-cache.navegador.ts`.
+El dibujo va dentro de un renglón (`inline-flex`). Como bloque, al componer las páginas del libro Chrome no encoge lo de dentro y lo parte entre dos. Que todo quepa lo comprueba `vista-cache.navegador.ts`.
 
 Ninguna fila baja de 26 px ni ninguna letra de 11 px, porque con menos no se acierta con el dedo o no se lee. Un renglón del programa mide 25.
 

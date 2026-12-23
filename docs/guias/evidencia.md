@@ -42,7 +42,7 @@ Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente
 <Salida ejemplo="memoria-virtual/copia-en-escritura" paso="ejecutar" />
 ```
 
-Los doce ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y cuatro que se siguen paso a paso.
+Los trece ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y cinco que se siguen paso a paso.
 
 ## Qué escribo para conseguir esto
 
@@ -209,7 +209,7 @@ Para que el lector vea avanzar el programa línea a línea, con sus pilas, su me
 pnpm ejecuciones memoria-virtual/copia-en-escritura
 ```
 
-La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++, Python y Java; los programas en Rust todavía no se pueden seguir, y la orden lo dice. En el capítulo se enseña con `<Ejecucion id="memoria-virtual/copia-en-escritura" />`.
+La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++, Rust, Python y Java. En el capítulo se enseña con `<Ejecucion id="memoria-virtual/copia-en-escritura" />`.
 
 ```json
 "ejecucion": {
@@ -224,9 +224,9 @@ La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y 
 
 | Campo | Qué es |
 |---|---|
-| `lenguaje` | `c`, `cpp`, `python` o `java`. |
-| `preparar` | Opcional. La orden que compila con información de depuración: `-g -O0` en GCC y Clang, `-g` en `javac`. |
-| `programa` | La orden que lanza lo que se observa: `./ocultar` en C y C++; `python3 nombres.py` en Python; `java Paso` en Java. |
+| `lenguaje` | `c`, `cpp`, `rust`, `python` o `java`. |
+| `preparar` | Opcional. La orden que compila con información de depuración: `-g -O0` en GCC y Clang, `-g` en `rustc` y en `javac`. |
+| `programa` | La orden que lanza lo que se observa: `./ocultar` en C, C++ y Rust; `python3 nombres.py` en Python; `java Paso` en Java. |
 | `funciones` | Opcional. Solo se para dentro de estas funciones. Por omisión, en todas las de los archivos del ejemplo. |
 | `region` | Opcional. Solo se para en las líneas de esa región. |
 | `instantes` | Opcional. Cuántos instantes se guardan como mucho, entre 1 y 5.000. Por omisión, 500. |
@@ -255,6 +255,16 @@ De un puntero se guarda a qué apunta, por su nombre, y no la dirección, que ca
 El programa se sigue dos veces. La primera, tal cual. La segunda, con las direcciones cambiadas de sitio y con cada variable y cada bloque llenos de un byte de relleno justo antes de nacer. Lo que conserva el relleno no lo ha escrito nadie, y se guarda sin valor. Así el lector no ve la basura que hubiera ahí.
 
 Si el manifiesto dice `"determinista": true`, todo lo demás tiene que ser igual las dos veces. Un programa que lee memoria sin inicializar o que depende de una dirección no pasa, y el mensaje dice en qué instante y en qué variable se nota. Además se ejecuta una tercera vez sin depurador, y tiene que escribir lo mismo.
+
+### Rust
+
+La información de depuración de Rust dice dónde está cada variable, pero no cuándo deja de valer: los bytes de un `String` que se ha movido siguen en su sitio. Eso lo sabe el compilador, que lo comprueba en el MIR, su forma intermedia. La orden lee en él dónde se da valor a cada variable y dónde se mueve, y se para en la instrucción que lo hace. Por eso un movimiento escrito en la rama que no se ejecuta no cuenta, y de `par.nombre` se marca solo ese campo.
+
+- Lo que se ha movido sale como `movido`, sin valor y sin flechas. Lo que se ha destruido y todavía está a la vista, como `terminado`, igual que una referencia al bloque que tenía.
+- Al recorrer un `Vec` con `for n in numeros`, los elementos que el bucle ya ha entregado salen movidos dentro del bloque.
+- De un `Vec` y de un `String` se enseñan los elementos que tienen; el resto de su capacidad sale sin inicializar. De un `HashMap` se dice cuántos elementos hay, porque su orden cambia en cada ejecución.
+- El programa que se sigue se compila dos veces: con la orden de `preparar` y, para mirarlo, con esa misma orden y `-Zmir-opt-level=0`, que deja el MIR como está escrito el programa. Lo que escribe tiene que ser igual en las dos.
+- En la llave final de una función se destruyen sus variables, y la información de depuración deja ahí de contarlas: puede quedar algún bloque sin nadie que lo señale. Si ese momento importa, enséñalo con un `drop` en su propia línea.
 
 ### Python y Java
 
@@ -384,6 +394,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `_modelos/arranque-en-cortex-m4` | C sin sistema operativo | `exito` con `contiene`, seguido con `cortexm` |
 | `_modelos/lista-enlazada` | C | una `ejecucion` con `malloc`, punteros y `free` |
 | `_modelos/objeto-que-se-mueve` | C++ | una `ejecucion` con constructores, un movimiento y destructores |
+| `_modelos/duenos-en-rust` | Rust | una `ejecucion` con dueños, préstamos y un traspaso |
 | `_modelos/nombres-en-python` | Python | una `ejecucion` con dos nombres para un objeto, que desaparece con el último |
 
 ## Cuando protesta

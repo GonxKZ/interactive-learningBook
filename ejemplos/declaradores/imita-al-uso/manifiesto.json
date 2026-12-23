@@ -1,0 +1,32 @@
+{
+  "id": "declaradores/imita-al-uso",
+  "titulo": "Declarar como se va a usar",
+  "determinista": true,
+  "archivos": [
+    "uso.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "usar",
+      "titulo": "Los tres nombres, usados, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra uso.cpp -o uso && ./uso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "127"
+        }
+      }
+    },
+    {
+      "id": "usar-clang",
+      "titulo": "Los tres nombres, usados, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra uso.cpp -o uso && ./uso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "127"
+        }
+      }
+    }
+  ]
+}

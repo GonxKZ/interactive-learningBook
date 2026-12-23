@@ -1,0 +1,25 @@
+{
+  "id": "trabajos-del-fotograma/monton",
+  "titulo": "Un montón con etiquetas",
+  "archivos": [
+    "monton.hpp",
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Seis fotogramas de peticiones",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "veces el cerrojo"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,314 @@
+import type { Pieza } from '#dominio/anatomia/anatomia.ts';
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import type { Cita } from '#dominio/compartido/identificadores.ts';
+
+const HELLERSTEIN = '16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system';
+const MOHAN = '16_pap_1992_mohan_aries_wal_transaction_recovery';
+const REGLAS: Cita = { recurso: HELLERSTEIN, lugar: '§6.4, pp. 88-89' };
+const APUNTE: Cita = { recurso: MOHAN, lugar: '§4.1, p. 20' };
+const PAGINA: Cita = { recurso: MOHAN, lugar: '§4.2, p. 20' };
+const TABLAS: Cita = { recurso: MOHAN, lugar: '§4.3 y §4.4, p. 21' };
+const PUNTO: Cita = { recurso: MOHAN, lugar: '§5.4, p. 28' };
+
+const piezas: readonly Pieza[] = [
+  {
+    id: 'registro',
+    padre: null,
+    nombre: 'El registro',
+    ingles: 'write-ahead log',
+    categoria: 'implementacion',
+    queEs:
+      'Un archivo al que solo se añade por el final. Aquí tiene 17 apuntes, y del 17 no ha llegado nada al disco.',
+    porQue:
+      'Cuenta todo lo que ha pasado en el orden en que ha pasado. Con él se puede arreglar cualquier página.',
+    sinElla: 'Después de un corte habría que creerse lo que hubiera en las páginas.',
+    termino: 'registro-de-escritura-anticipada',
+    cita: REGLAS,
+  },
+  {
+    id: 'registro/en-el-disco',
+    padre: 'registro',
+    nombre: 'La parte que ya está en el disco',
+    categoria: 'implementacion',
+    queEs: 'Los apuntes del 1 al 16. Sobreviven a un corte de luz.',
+    porQue: 'Llegan en orden. Si está el 16, están también los quince de delante.',
+    sinElla: 'No habría nada que leer al arrancar.',
+    cita: REGLAS,
+  },
+  {
+    id: 'registro/apunte',
+    padre: 'registro/en-el-disco',
+    nombre: 'El apunte 14',
+    categoria: 'implementacion',
+    queEs: 'Dice que la transacción 2 ha cambiado el saldo de Caro, en la página 1, de 130 a 160.',
+    porQue: 'Lleva el valor viejo para deshacerlo y el nuevo para rehacerlo.',
+    detalle: [
+      'Apunta también al 11, que es el anterior de la misma transacción. Así se puede deshacer entera sin leer los de las demás.',
+    ],
+    cita: APUNTE,
+  },
+  {
+    id: 'registro/confirma',
+    padre: 'registro/en-el-disco',
+    nombre: 'El apunte 16',
+    ingles: 'commit record',
+    categoria: 'implementacion',
+    queEs: 'La transacción 4 confirma.',
+    porQue: 'En cuanto está en el disco se puede contestar al cliente, aunque su página siga en la memoria.',
+    sinElla: 'Al volver de un corte, la transacción 4 se tomaría por una que se quedó a medias.',
+    cita: REGLAS,
+  },
+  {
+    id: 'registro/punto',
+    padre: 'registro/en-el-disco',
+    nombre: 'El punto de control',
+    ingles: 'fuzzy checkpoint',
+    categoria: 'implementacion',
+    queEs:
+      'Los apuntes del 5 al 9. Dicen que la transacción 2 estaba a medias y que las páginas 2 y 1 estaban sucias.',
+    porQue: 'Al arrancar se empieza por aquí, y no por el apunte 1.',
+    sinElla: 'Habría que leer el registro desde que se creó la base de datos.',
+    termino: 'punto-de-control-difuso',
+    cita: PUNTO,
+  },
+  {
+    id: 'registro/pendiente',
+    padre: 'registro',
+    nombre: 'El apunte 17, que no ha llegado',
+    categoria: 'implementacion',
+    queEs: 'La transacción 5 le quita un euro a Ana. Está solo en la memoria.',
+    porQue: 'Nadie ha confirmado nada desde el 16, así que no hay prisa por escribirlo.',
+    detalle: [
+      'Si la luz se va ahora desaparece, y no pasa nada, porque la página que cambia tampoco ha salido.',
+    ],
+  },
+  {
+    id: 'memoria',
+    padre: null,
+    nombre: 'La memoria',
+    ingles: 'buffer pool',
+    categoria: 'implementacion',
+    queEs: 'Sitio para dos páginas. En este momento están la 1 y la 0.',
+    porQue: 'Cambiar una página aquí es muchísimo más rápido que hacerlo en el disco.',
+    sinElla: 'Cada cambio esperaría al disco dos veces, una para el registro y otra para la página.',
+  },
+  {
+    id: 'memoria/pagina-1',
+    padre: 'memoria',
+    nombre: 'La página 1, sucia',
+    ingles: 'dirty page',
+    categoria: 'implementacion',
+    queEs: 'Caro tiene 160 y Dani, 95. Lleva el LSN 15.',
+    porQue:
+      'Tiene dentro dos cambios que el disco no tiene, uno de alguien que ha confirmado y otro de alguien que no.',
+    cita: PAGINA,
+  },
+  {
+    id: 'memoria/pagina-0',
+    padre: 'memoria',
+    nombre: 'La página 0, sucia',
+    categoria: 'implementacion',
+    queEs: 'Ana tiene 69 y Bea, 120. Lleva el LSN 17.',
+    porQue: 'Si hubiera que echarla ahora, antes tendría que llegar al disco el apunte 17.',
+    cita: PAGINA,
+  },
+  {
+    id: 'memoria/tablas',
+    padre: 'memoria',
+    nombre: 'Las dos tablas',
+    categoria: 'implementacion',
+    queEs:
+      'Qué transacciones están a medias, con su último apunte, y desde qué apunte está sucia cada página.',
+    porQue: 'Son lo que se copia en el punto de control y lo primero que se reconstruye al arrancar.',
+    sinElla: 'No se sabría a quién deshacer ni desde dónde rehacer.',
+    cita: TABLAS,
+  },
+  {
+    id: 'compuerta',
+    padre: null,
+    nombre: 'La comprobación antes de escribir',
+    categoria: 'implementacion',
+    queEs: 'Compara el LSN de la página que va a salir con el del último apunte que está en el disco.',
+    porQue: 'Es la primera regla. Si el de la página es mayor, primero se escribe el registro.',
+    sinElla: 'Una página podría llegar con un cambio del que no hay ningún apunte, y no se podría deshacer.',
+    termino: 'numero-de-secuencia-del-registro',
+    cita: REGLAS,
+  },
+  {
+    id: 'disco',
+    padre: null,
+    nombre: 'Las páginas en el disco',
+    categoria: 'implementacion',
+    queEs: 'Las tres páginas de la base de datos, cada una como estaba la última vez que se escribió.',
+    porQue: 'Es donde viven los datos cuando no hay nadie trabajando con ellos.',
+    sinElla: 'Habría que leer el registro entero para saber un saldo.',
+  },
+  {
+    id: 'disco/pagina-0',
+    padre: 'disco',
+    nombre: 'La página 0, con LSN 11',
+    categoria: 'observacion',
+    queEs: 'Ana tiene 70 y Bea, 120.',
+    porQue: 'Lo de Bea es de la transacción 2, que no ha confirmado. Salió cuando hizo falta el sitio.',
+    termino: 'robar-y-forzar',
+  },
+  {
+    id: 'disco/pagina-1',
+    padre: 'disco',
+    nombre: 'La página 1, con LSN 10',
+    categoria: 'observacion',
+    queEs: 'Caro tiene 130 y Dani, 90.',
+    porQue: 'Le faltan el 14 y el 15. El 15 es de una transacción confirmada, y habrá que rehacerlo.',
+  },
+  {
+    id: 'disco/pagina-2',
+    padre: 'disco',
+    nombre: 'La página 2, con LSN 12',
+    categoria: 'observacion',
+    queEs: 'Eva tiene 50 y Fran, 110.',
+    porQue:
+      'Lleva todo lo que se le ha hecho. A Eva le faltan los 50 euros de la transacción 2, que habrá que devolver.',
+  },
+];
+
+const lamina: Lamina = {
+  id: 'lam-registro-y-paginas',
+  titulo: 'El registro, la memoria y el disco en el momento del corte',
+  pregunta: '¿Dónde está cada cambio cuando se va la luz, y cómo se sabe cuáles le faltan a cada página?',
+  piezas,
+  relaciones: [
+    {
+      tipo: 'describe',
+      desde: 'registro/apunte',
+      hacia: 'memoria/pagina-1',
+      explicacion: 'Cuenta un cambio que esta página ya lleva dentro, porque su LSN es mayor.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'registro/pendiente',
+      hacia: 'memoria/pagina-0',
+      explicacion: 'Es el último cambio de esta página, y por eso su LSN es 17.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'registro/en-el-disco',
+      hacia: 'registro/pendiente',
+      explicacion: 'Se escriben en orden. El 17 llegará después que el 16 o no llegará.',
+    },
+    {
+      tipo: 'protege',
+      desde: 'registro/confirma',
+      hacia: 'memoria/pagina-1',
+      explicacion: 'El ingreso de Dani solo está en la memoria, y con este apunte ya no se puede perder.',
+    },
+    {
+      tipo: 'copia',
+      desde: 'registro/punto',
+      hacia: 'memoria/tablas',
+      explicacion: 'Guarda cómo estaban las dos tablas cuando se hizo.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'memoria/tablas',
+      hacia: 'memoria/pagina-1',
+      explicacion: 'Dice que esta página está sucia, y desde qué apunte.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'compuerta',
+      hacia: 'disco',
+      explicacion: 'Ninguna página llega al disco sin pasar por esta comparación.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'compuerta',
+      hacia: 'registro/en-el-disco',
+      explicacion: 'Tiene que saber hasta qué apunte ha llegado.',
+    },
+    {
+      tipo: 'copia',
+      desde: 'disco/pagina-0',
+      hacia: 'memoria/pagina-0',
+      explicacion: 'Es como estaba antes del apunte 17.',
+    },
+    {
+      tipo: 'copia',
+      desde: 'disco/pagina-1',
+      hacia: 'memoria/pagina-1',
+      explicacion: 'Es como estaba antes de los apuntes 14 y 15.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'disco/pagina-1',
+      hacia: 'registro/en-el-disco',
+      explicacion: 'De ahí saldrán los dos cambios que le faltan.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'disco/pagina-2',
+      hacia: 'registro/en-el-disco',
+      explicacion: 'De ahí saldrá cuánto tenía Eva antes.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'echar-una-pagina',
+      titulo: 'Echar la página 0 ahora mismo',
+      pasos: [
+        { pieza: 'memoria/pagina-0', texto: 'Hace falta su sitio. Está sucia y lleva el LSN 17.' },
+        {
+          pieza: 'compuerta',
+          texto: 'En el disco solo hay registro hasta el 16, así que todavía no puede salir.',
+        },
+        { pieza: 'registro/pendiente', texto: 'Se escribe el apunte 17 y se espera.' },
+        {
+          pieza: 'disco/pagina-0',
+          texto: 'Ahora sí. Ana pasa a tener 69 en el disco sin que nadie lo haya confirmado.',
+        },
+      ],
+    },
+    {
+      id: 'cobrar-de-una-promesa',
+      titulo: 'Los 5 euros de Dani',
+      pasos: [
+        { pieza: 'memoria/pagina-1', texto: 'El ingreso se hace en la memoria. Dani tiene 95.' },
+        {
+          pieza: 'registro/confirma',
+          texto: 'Se apunta que la transacción 4 confirma, se espera al disco y se le contesta.',
+        },
+        {
+          pieza: 'disco/pagina-1',
+          texto: 'Aquí Dani sigue teniendo 90. Con un corte ahora, esto es lo que se encuentra.',
+        },
+        {
+          pieza: 'registro/en-el-disco',
+          texto: 'El LSN de la página es 10 y hay un apunte 15 que la cambia. Se rehace.',
+        },
+      ],
+    },
+    {
+      id: 'quitar-lo-que-sobra',
+      titulo: 'Los 50 euros de Eva',
+      pasos: [
+        { pieza: 'disco/pagina-2', texto: 'Eva tiene 50. Se los había quitado la transacción 2.' },
+        {
+          pieza: 'registro/punto',
+          texto:
+            'El punto de control dice que la 2 estaba a medias, y después no hay ningún apunte en que confirme.',
+        },
+        {
+          pieza: 'registro/apunte',
+          texto:
+            'Se empieza a deshacer por su último apunte, el 14, y se sigue hacia atrás por el 11 y el 2.',
+        },
+      ],
+    },
+  ],
+  omite: [
+    'La memoria de una base de datos de verdad tiene miles o millones de páginas, y las que no están sucias son casi todas.',
+    'El sitio donde se guarda por dónde empieza el último punto de control, que está al comienzo del archivo del registro.',
+  ],
+  fuentes: [REGLAS, APUNTE, PAGINA, TABLAS, PUNTO],
+};
+
+export default lamina;

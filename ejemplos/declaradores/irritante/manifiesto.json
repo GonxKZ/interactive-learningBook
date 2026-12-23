@@ -1,0 +1,51 @@
+{
+  "id": "declaradores/irritante",
+  "titulo": "Una variable que resulta ser una función",
+  "determinista": true,
+  "archivos": [
+    "media.cpp",
+    "llaves.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con paréntesis, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c media.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "non-class type ‘Nota(int)’"
+      }
+    },
+    {
+      "id": "gcc-clang",
+      "titulo": "Con paréntesis, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c media.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "'Nota (int)' is not a structure or union"
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Con llaves, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "Con llaves, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    }
+  ]
+}

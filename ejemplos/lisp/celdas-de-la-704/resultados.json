@@ -1,0 +1,37 @@
+{
+  "id": "lisp/celdas-de-la-704",
+  "huella": "29e9838759f4512cf1b939117b4a41a3d8e8df868962836602748ca2872b5eb0",
+  "huellas": {
+    "manifiesto": "9c31b3031f307c473b2d9b41e4b50fe02d089f6dee42daf975666021fdc6760d",
+    "archivos": [
+      {
+        "nombre": "celdas.c",
+        "huella": "2c285b5281ac8b4bf19a218556d7e4a87ca20ca6e08ff6d14d6b3426229e5fcb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:07:37.407Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 celdas.c -o celdas && ./celdas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(A B C)\n  00102: 000101001001  car 01001  cdr 00101\n  00101: 000100001002  car 01002  cdr 00100\n  00100: 000000001003  car 01003  cdr 00000\n(B B C), que comparte las dos últimas\n  00103: 000101001002  car 01002  cdr 00101\n  00101: 000100001002  car 01002  cdr 00100\n  00100: 000000001003  car 01003  cdr 00000\nciclo 1: vuelven 5 de 8\n(B B C), después del ciclo\n  00103: 000101001002  car 01002  cdr 00101\n  00101: 000100001002  car 01002  cdr 00100\n  00100: 000000001003  car 01003  cdr 00000\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 celdas.c -o celdas && ./celdas a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(B B C), después de borrar la otra y escribir encima\n  00103: 000101001002  car 01002  cdr 00101\n  00101: 000100001030  car 01030  cdr 00100\n  00100: 000000001030  car 01030  cdr 00000\n",
+      "errores": ""
+    }
+  ]
+}

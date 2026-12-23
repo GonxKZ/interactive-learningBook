@@ -1,0 +1,29 @@
+{
+  "id": "semantica-de-valor/son-regulares",
+  "huella": "00c7ffdc41cbaee89074430f7b8976357dede1062f5c62473ed8908c2620cc54",
+  "huellas": {
+    "manifiesto": "5a7001956e9729c622aea872b589df68886e6f371375993b632795427a90325b",
+    "archivos": [
+      {
+        "nombre": "preguntar.cpp",
+        "huella": "e75693632c7aec2af1e49c9a2a6c4ce642eb8a6aaf623441ea673f217996971f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:57:01.216Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra preguntar.cpp -o preguntar && ./preguntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tipo                        semirregular  regular\nint                         sí            sí\ndouble                      sí            sí\nstd::string                 sí            sí\nstd::vector<double>         sí            sí\nPunto                       sí            no\nPuntoComparable             sí            sí\nint*                        sí            sí\nstd::string_view            sí            sí\nstd::span<double>           sí            no\nstd::unique_ptr<int>        no            no\n",
+      "errores": ""
+    }
+  ]
+}

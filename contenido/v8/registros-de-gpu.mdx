@@ -1,0 +1,490 @@
+Este kernel lee 64 números, los guarda en un array suyo y da mil vueltas multiplicándolos entre ellos.
+
+<Codigo ejemplo="registros-de-gpu/topes" archivo="mezclar.cu" region="kernel" />
+
+`#pragma unroll` copia el cuerpo de un bucle tantas veces como vueltas da, y así desaparecen los índices y los saltos. Lo de dentro son sesenta y cuatro cuentas seguidas, y cada una necesita dos de los números.
+
+`__launch_bounds__` le cuenta al compilador cómo vamos a lanzar el kernel. El 256 dice que ningún bloque tendrá más hilos que esos. El segundo número pide que quepan a la vez, como poco, `CABEN` bloques en cada <T id="sm">SM</T>. En el capítulo anterior, cuantos más <T id="warp">warps</T> había dentro, mejor se tapaban las esperas, así que lo natural es pedir muchos. Lo hemos compilado pidiendo de uno a seis, y seis es el máximo, porque son los 48 warps que admite un SM.
+
+<Salida ejemplo="registros-de-gpu/topes" paso="medir" />
+
+De uno a dos bloques tarda la mitad. De dos a tres se queda igual. De tres a seis hay el doble de hilos dentro, y el kernel tarda doce veces más. El resultado es siempre el mismo, y el trabajo también.
+
+Para entender la tabla hay que saber dónde guarda un hilo sus cosas.
+
+<Nota titulo="Cómo está medido">
+
+<Epi c="observacion">Es la GeForce RTX 4070 Laptop de este portátil, con el código de nvcc 13.4 y `-O3`.</Epi> Cada tiempo es el menor de cuarenta, recorriendo los seis casos y volviendo a empezar. Los registros y la memoria local los dice `cudaFuncGetAttributes`, y los bloques que caben, `cudaOccupancyMaxActiveBlocksPerMultiprocessor`, que hace esa cuenta para la GPU que tenga delante.
+
+</Nota>
+
+## Un cuarto de mega de registros en cada SM
+
+<Desarrolla tema="el-fichero-de-registros" />
+
+Un hilo de x86-64 ve 16 registros generales. El SM tiene 65 536 de 32 bits, 16 384 en cada una de sus cuatro particiones <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="fig. 5, pág. 11" />. Son 256 KB, el doble de lo que mide su L1.
+
+Ahí están los registros de todos los warps que hay dentro, tanto los que calculan como los que esperan, y por eso el planificador puede pasar de uno a otro en cada ciclo sin guardar nada.
+
+En un kernel, `R4` es un registro de cada hilo. Un warp necesita 32 copias, una por carril, que son 128 bytes. La instrucción `FFMA R4, R4, R5, R6` multiplica, suma y deja el resultado, y para un warp entero son 384 bytes que se leen y 128 que se escriben. Cada partición lanza una de esas por ciclo <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 10" />.
+
+Que los operandos estén tan cerca hace que leerlos salga gratis, con dos excepciones. Una instrucción no puede leer un registro que otra anterior todavía no ha terminado de escribir. Y los registros están repartidos en bancos, que solo pueden entregar unos cuantos valores en cada ciclo <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.2.7" />. <Epi c="observacion">En Volta hay dos, uno para los registros pares y otro para los impares, y cada uno da como mucho dos valores a la misma instrucción.</Epi> Si los tres operandos caen en el mismo, la instrucción se retrasa <F id="17-2018-jia-dissecting-volta" en="págs. 6 y 7" />.
+
+Contra eso hay unas cachés diminutas, que guardan el último operando que se leyó por cada sitio de la instrucción <F id="17-2018-jia-dissecting-volta" en="pág. 13" />. El compilador dice cuándo usarlas. En SASS se ve como `R2.reuse`, y saldrá más adelante en este capítulo. Los números de los registros también los elige él, así que desde C++ no hay nada que hacer aquí. NVIDIA no publica cómo son los bancos de Ada, y lo de Volta nos sirve para saber qué significan esas marcas.
+
+<Lamina id="lam-memorias-pequenas-del-sm" />
+
+## Preguntarle al compilador cuántos usa
+
+<Desarrolla tema="contar-registros" />
+
+Lo que gasta un kernel se sabe al compilarlo. `-Xptxas -v` le pide a `ptxas`, el programa que convierte PTX en SASS, que lo cuente:
+
+```bash
+nvcc -O3 -arch=sm_89 -DSOLO_UNO=6 -Xptxas -v -c mezclar.cu
+```
+
+`-DSOLO_UNO=6` elige la versión de seis bloques. Contesta esto, y al tocar cada número sale lo que es:
+
+<Diseccion id="dis-salida-de-ptxas" />
+
+Con la de tres bloques, todo lo que habla de la pila y de *spill* vale cero:
+
+<Salida ejemplo="registros-de-gpu/topes" paso="ptxas-3" />
+
+El kernel guarda 64 números y usa 80 registros. Hacen falta otros para el total, para las direcciones, que ocupan dos cada una, y para llevar la cuenta de las vueltas. Al revés también pasa. Un kernel con cien variables puede apañarse con veinte registros si no las necesita todas a la vez.
+
+Lo que cuenta es el peor momento, cuántos valores hay que conservar en el punto donde más se juntan. A eso se le llama <Define id="presion-de-registros">presión de registros</Define>. En nuestro bucle, ninguno de los 64 productos cambia de una vuelta a otra. El compilador los calcula antes de empezar, y como hacen falta en todas las vueltas no puede soltar ninguno hasta el final.
+
+Lo primero que conviene mirar de un kernel es la línea de los derrames. La segunda es la de los registros, y como mucho dirá 255, que es el máximo para un hilo <F id="17-2026-nvidia-ada-tuning-guide-13-5" en="§1.4.1.1" />.
+
+## Los registros deciden cuántos bloques entran
+
+<Desarrolla tema="registros-y-ocupacion" />
+
+Un bloque entra en un SM si hay sitio para todos sus hilos. Los registros de cada warp se apartan cuando entra y son suyos hasta que termina. En la tabla siguiente, un kernel con muchos números que guardar se ha compilado con distintos topes. Entre paréntesis están los warps:
+
+<Salida ejemplo="registros-de-gpu/cuantos-caben" paso="ejecutar" />
+
+Con 40 registros por hilo el SM se llena. Con 41 se pierden ocho warps de golpe. <Epi c="observacion">Los registros se dan de ocho en ocho, y 41 cuestan como 48.</Epi> La guía de buenas prácticas pone un ejemplo de Volta en el que se redondea a 256 registros por warp, que son ocho por hilo, y avisa de que cambia de una arquitectura a otra <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§11.1.1" />. En esta ha salido lo mismo. Otro escalón está entre 64 y 65, y otro entre 128 y 129, donde los bloques de 256 hilos pasan de dos a uno.
+
+<Ecuacion id="ec-warps-que-caben" />
+
+Con 96 registros caben 21 warps. Un bloque de 256 hilos son ocho, así que entran dos y se quedan vacíos los otros cinco sitios. Con bloques de 128 entran cinco bloques y sobra solo uno. El tamaño del bloque también cuenta.
+
+Hay otros dos límites. En un SM de Ada no caben más de 24 bloques ni más de 100 KB de memoria compartida <F id="17-2026-nvidia-ada-tuning-guide-13-5" en="§1.4.1.1" />. Manda el que se acabe antes.
+
+<Instrumento id="ins-registros-y-ocupacion" />
+
+Los warps que hay dentro, divididos entre los que caben, son la <Define id="ocupacion">ocupación</Define> <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.7" />. Con seis bloques de 256 hilos es del 100 %. Con tres, del 50 %. NVIDIA recomienda tenerla lo más alta posible, porque así se tapan las esperas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.7" />.
+
+Vuelve a la tabla del principio. Con la versión de un bloque hay ocho warps en el SM, dos por <T id="planificador-de-warps">planificador</T>. Cada cuenta del bucle necesita el total de la anterior, y tarda cuatro ciclos en estar. En el capítulo anterior vimos que así, con dos warps, solo se usa la mitad de los ciclos. Con dos bloques ya hay cuatro por planificador y el tiempo baja a la mitad, pero el tercero llega cuando no queda ningún ciclo libre en el que lanzar, así que no mejora nada.
+
+Con un 33 % de ocupación, este kernel ya va todo lo deprisa que puede. Los demás warps harían falta si esperase a la memoria.
+
+## Pedirle al compilador que deje sitio
+
+<Desarrolla tema="topes-de-registros" />
+
+Hay tres maneras de poner un tope. `-maxrregcount=40` lo pone para todos los kernels del archivo. `__maxnreg__(40)`, delante del nombre, para uno, y así se ha hecho la tabla anterior. La que hemos usado en `mezclar` es una <Define id="cota-de-lanzamiento">cota de lanzamiento</Define>, y en vez de registros se dan hilos y bloques. El compilador saca de ahí cuántos registros puede usar en esa GPU, y con otra sacaría otros. No se pueden poner las dos en el mismo kernel <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.3.3" />.
+
+La cuenta que hace es la de la ecuación, al revés. Un SM tiene 2048 registros por carril. Para que quepan seis bloques, que son 48 warps, a cada uno le tocan 42, y como van de ocho en ocho se queda en 40. Para cinco salen 48, y para cuatro, 64. Son los números de la segunda columna.
+
+| Bloques pedidos | Warps | Registros por carril que tocan | Los que usa |
+| --- | --- | --- | --- |
+| 1 | 8 | 256 | 138 |
+| 2 | 16 | 128 | 127 |
+| 3 | 24 | 85 | 80 |
+| 4 | 32 | 64 | 64 |
+| 5 | 40 | 51 | 48 |
+| 6 | 48 | 42 | 40 |
+
+En las dos primeras filas sobra sitio y el compilador gasta más de lo que necesita. La guía lo avisa. Si hay hueco, puede usar más registros para quitarse instrucciones o para tapar mejor las esperas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.3.2" />. En las tres últimas faltan, y tiene que elegir qué saca.
+
+El primer número de la cota también obliga a quien lanza. Con más de 256 hilos por bloque, este kernel no arranca. A cambio, el compilador sabe a qué atenerse. Si no se le dice nada y el kernel gasta mucho, puede pasar que un bloque de 1024 hilos no quepa ni él solo, y el lanzamiento falla con el error *too many resources requested for launch*. La guía aconseja poner siempre por lo menos el primer número <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.3.2" />.
+
+## Lo que no cabe se guarda en la memoria
+
+<Desarrolla tema="derrames-en-la-gpu" />
+
+El compilador hace lo mismo que en una CPU. Escoge un valor, lo escribe en memoria y reutiliza su registro. Cuando el valor hace falta, lo vuelve a leer. Es un <T id="derrame">derrame</T>, como los de <C id="generar-codigo">cuando se eligen registros en x86-64</C>.
+
+Los primeros de la versión de seis bloques se ven así:
+
+<Salida ejemplo="registros-de-gpu/topes" paso="en-sass" />
+
+`STL` escribe y `LDL` lee. La primera instrucción carga en `R1` una dirección que ha dejado preparada el sistema, y desde ella se cuentan todos los sitios. Es el puntero de pila. Esa línea está al principio de todos los que hemos compilado, aunque no lo usen.
+
+En una vuelta del bucle hay esto:
+
+<Salida ejemplo="registros-de-gpu/topes" paso="contar" />
+
+Los 64 productos están calculados antes de entrar en el bucle, y las 64 sumas están dentro en todas las versiones. En la última versión hay además 47 lecturas y 17 escrituras, una por cada cuenta. El bucle tiene el doble de instrucciones y tarda doce veces más, así que no es el número de instrucciones lo que pesa.
+
+Las cuentas se reparten entre las cuatro particiones, y cada una puede lanzar la suya en el mismo ciclo, con unidades para los 32 carriles. Las lecturas y las escrituras van por otro lado. Un SM tiene dieciséis unidades de carga <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 10" />, y a un warp le hacen falta 32. Con todas trabajando a la vez, una lectura de un warp las ocupa dos ciclos, y en esos dos ciclos el SM entero podría haber lanzado ocho cuentas, así que solo con eso el bucle ya sería ocho veces más lento. La tabla da doce. De dónde sale el resto no lo sabemos.
+
+Cabe otra explicación. Son 240 bytes por hilo, y con seis bloques hay 1536 hilos en el SM. Juntos son 360 KiB y la L1 mide 128, así que quizá el tiempo se vaya en traer de la L2 los valores que ya no caben. Para salir de dudas hemos lanzado las versiones de tres y de seis con menos bloques, de manera que a cada SM le tocaran uno, dos y hasta seis:
+
+<Salida ejemplo="registros-de-gpu/topes" paso="por-bloques" />
+
+La última columna es lo que añade cada bloque a la versión que derrama. Es más o menos lo mismo en los dos primeros, que caben en la L1, que en los cuatro siguientes, que ya no. <Epi c="observacion">Lo que se paga en este kernel es el paso por las unidades de carga, y no lo lejos que acaban los valores.</Epi> En otro que además use la memoria compartida, que es la del capítulo siguiente, la distancia puede contar más, porque esa memoria le quita sitio a la L1 <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.2" />.
+
+<Epi c="observacion">Con cuatro bloques, dieciocho accesos en el bucle bastan para que tarde más de cuatro veces lo que con tres.</Epi> En este kernel no compensa derramar ni uno. En otro que pasara el rato esperando a la <T id="memoria-global" adelanto="la que se pide con cudaMalloc, que ven todos los hilos y está en la tarjeta">memoria global</T>, los ocho warps de más podrían ganar lo que cuestan unos pocos derrames, y la guía lo reconoce <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.7" />. No hay regla. Se compila con varios topes y se mide, que es lo que haremos en <C id="ocupacion-y-techos">el capítulo de la ocupación y los techos</C>.
+
+## Local no quiere decir cerca
+
+<Desarrolla tema="memoria-local" />
+
+El sitio al que van los derrames se llama <Define id="memoria-local-cuda">memoria local</Define>. La guía explica el nombre en una frase: «The ‘local’ label refers to its logical scope, not its physical location» <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.4" />. Es local porque cada hilo tiene la suya y los demás no la ven. Físicamente está en la memoria de la tarjeta, igual que la global, y se llega a ella por las mismas cachés.
+
+El nombre engaña más si vienes de OpenCL, donde *local memory* es la que comparten los hilos de un grupo <F id="17-2026-khronos-opencl-3-0-spec" en="Glosario" />. Esa en CUDA se llama compartida, está dentro del SM y es del capítulo siguiente.
+
+Además de los derrames, en ella acaban los arrays que se indexan con un dato, las estructuras tan grandes que gastarían demasiados registros <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.4" /> y la pila de las funciones que el compilador no ha podido meter dentro del kernel, con sus argumentos y sus variables.
+
+Tiene un detalle bien pensado. Las palabras de 32 bits están intercaladas, primero la palabra 0 de todos los carriles, luego la 1 de todos. Cuando el warp guarda el mismo registro, sus 32 valores caen seguidos y ocupan 128 bytes, una línea de la caché. Si cada carril va a un elemento distinto de su array, se pierde esa ventaja y el mismo acceso toca muchas líneas, que es lo que les pasa a los arrays indexados con un dato <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.4" />.
+
+La GPU aparta de antemano la memoria local de todos los hilos que podrían estar dentro a la vez, y no solo la de los que se lanzan. De serie es 1 KiB por hilo, y para una función recursiva suele hacer falta más. Se pide con `cudaDeviceSetLimit`:
+
+<Codigo ejemplo="registros-de-gpu/la-pila" archivo="pila.cu" region="pedir" />
+
+El kernel se lanza con un bloque de 32 hilos:
+
+<Salida ejemplo="registros-de-gpu/la-pila" paso="ejecutar" />
+
+849 346 560 bytes son 15 360, que es lo que ha crecido la pila de un hilo, por 55 296. Y 55 296 son los 1536 hilos que caben en cada uno de los 36 SM. Por 32 hilos se ha ido la décima parte de la memoria de la tarjeta.
+
+## Un registro no se puede elegir con un número
+
+<Desarrolla tema="indices-que-no-caben-en-registros" />
+
+Hay kernels que usan la memoria local sin que les falte ni un registro. Este cuenta cuántas veces sale cada una de cuatro letras en un texto. Las letras son los números 0, 1, 2 y 3, y cada hilo lee 1024:
+
+<Codigo ejemplo="registros-de-gpu/letras" archivo="letras.cu" region="con-indice" />
+
+Cuatro contadores son cuatro registros. Pero `R7` es parte de la instrucción. El 7 va escrito dentro, desde que se compiló, y no hay ninguna instrucción que diga «el registro que ponga en `R3`». Para elegir un contador con lo que ha llegado de la memoria hace falta que los contadores tengan direcciones, y los registros no tienen <F id="17-2026-nvidia-ptx-isa-9-5" en="§5.1.1" />. Así que el array se va a la memoria local, y cada letra cuesta una lectura y una escritura:
+
+<Salida ejemplo="registros-de-gpu/letras" paso="en-sass" />
+
+`STL.128` pone los cuatro contadores a cero de una vez.
+
+En el texto solo hay valores del 0 al 3. Vamos a decirlo en el código, cambiando el índice por `texto[k * HILOS + i] & 3`, que se queda con los dos últimos bits y da siempre el mismo número que antes.
+
+<Predice
+  id="un-y-de-tres"
+  pregunta="¿Qué cambia al poner el `& 3`, si el índice vale lo mismo?"
+>
+  <Opcion>Nada. El `&` no cambia ningún valor</Opcion>
+  <Opcion>Tarda algo más, porque hay una operación más en cada vuelta</Opcion>
+  <Opcion correcta>El array vuelve a los registros y tarda varias veces menos</Opcion>
+  <Opcion>Sigue en la memoria local, y tarda la mitad</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="registros-de-gpu/letras" paso="medir" />
+
+La última fila es la del `& 3`. Tarda seis veces menos que la primera.
+
+  </Respuesta>
+</Predice>
+
+Nosotros sabíamos que las letras iban del 0 al 3, y el compilador no. Para él, `texto` son bytes, y podían valer cualquier cosa. Con el `& 3` ve que solo hay cuatro casos, y entonces le sale a cuenta quitar el índice, porque le basta con mirar si la letra es un 0 y sumar en un registro, mirar si es un 1 y sumar en otro, y así con los cuatro.
+
+La fila de en medio es lo mismo escrito a mano:
+
+<Codigo ejemplo="registros-de-gpu/letras" archivo="letras.cu" region="comparando" />
+
+El índice `c` va de 0 a 3 en un bucle que el compilador puede desenrollar. Después de hacerlo, cada `cuenta[c]` tiene un número fijo y es un registro.
+
+El truco se acaba pronto. Con cuatro contadores son cuatro comparaciones por letra. Con 256 serían 256, y harían falta 256 registros en cada hilo. Para eso hay otra memoria, y es la del capítulo que viene.
+
+## Un valor para los 32 carriles
+
+<Desarrolla tema="memoria-de-constantes" />
+
+Muchos kernels leen los mismos coeficientes en todos los hilos, y repetirlos en los registros de cada uno es un desperdicio. La <Define id="memoria-de-constantes">memoria de constantes</Define> son unos 64 KB que escribe la CPU antes de lanzar y que los hilos solo pueden leer <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.5" />. Está en la memoria de la tarjeta, pero cada SM tiene una caché para ella sola. Se declara fuera de las funciones:
+
+<Codigo ejemplo="registros-de-gpu/constantes" archivo="constantes.cu" region="kernel" />
+
+Para llenarla se llama desde la CPU a `cudaMemcpyToSymbol`, con el nombre de la variable en lugar de una dirección. Aquí se queda a cero, que es como empieza.
+
+Cada hilo hace 4096 lecturas. `distintas` decide a cuántas direcciones diferentes va el warp en cada una. Con 1, los 32 carriles leen siempre la misma. Con 32, cada carril lee una, y son 32 números seguidos de la tabla. La tabla mide 4 KiB y cabe de sobra en las cachés.
+
+<Predice
+  id="treinta-y-dos-direcciones"
+  pregunta="¿Cuánto más tarda el kernel cuando cada carril lee una dirección distinta que cuando todos leen la misma?"
+>
+  <Opcion>Lo mismo, porque son 128 bytes seguidos</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion>Unas seis veces más</Opcion>
+  <Opcion correcta>Veinticinco veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="registros-de-gpu/constantes" paso="medir" />
+
+La última columna es la misma tabla en la memoria global.
+
+  </Respuesta>
+</Predice>
+
+Cada vez que se dobla el número de direcciones, se dobla el tiempo. La caché de constantes entrega una dirección cada vez, a todos los carriles que la hayan pedido, y si han pedido 32 tiene que hacerlo 32 veces. Lo dice la guía de buenas prácticas, que el coste crece en proporción a las direcciones distintas del warp <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.2.6" />. Da igual que estén seguidas, porque lo que se reparte es un valor y no una línea.
+
+La memoria global hace lo contrario. Trae líneas enteras, y de una línea de 128 bytes salen los 32 números de un warp. <Epi c="observacion">Con la tabla en la L1, tarda casi lo mismo en todos los casos, y desde dos direcciones por warp ya gana a la de constantes.</Epi>
+
+Entonces, ¿para qué sirve? Para lo que lee todo el warp en el mismo momento. Un coeficiente de un filtro, el paso de tiempo de una simulación, el tamaño de una matriz. Y ahí tiene una ventaja que en esta tabla no se ve, porque la dirección se calculaba en cada vuelta. Si la posición se sabe al compilar, el valor entra directamente en la cuenta, sin instrucción de lectura y sin gastar un registro. Una multiplicación por el segundo coeficiente es `FMUL R4, R4, c[0x3][0x4]`.
+
+## Los parámetros llegan por el mismo camino
+
+<Desarrolla tema="parametros-en-el-banco-de-constantes" />
+
+Los parámetros de un kernel son lo más parecido a un coeficiente. Los pone la CPU, no cambian y los leen todos los hilos. Este tiene tres:
+
+<Codigo ejemplo="registros-de-gpu/parametros" archivo="doblar.cu" region="kernel" />
+
+En SASS, los corchetes de `c[X][Y]` son el banco y la posición <F id="17-2026-nvidia-cuda-binary-utilities-13-5" en="§4.2" />. Estas son todas las líneas que leen alguno:
+
+<Salida ejemplo="registros-de-gpu/parametros" paso="sm-89" />
+
+En `c[0x0][0x160]` está `x`; ocho bytes más allá, `y`, y en `0x170`, `cuantos`. En `c[0x0][0x0]` está `blockDim.x`, y en `0x28`, el principio de la pila que hemos visto antes. El banco 0 se rellena en cada lanzamiento. Las variables `__constant__` van en el banco 3.
+
+En la línea de `ULDC.64`, la `U` es de *uniform*. `UR4` es un registro uniforme, uno para todo el warp, que se usa para lo que vale igual en los 32 carriles.
+
+No hay que fiarse de esas posiciones. El mismo código, compilado para Hopper:
+
+<Salida ejemplo="registros-de-gpu/parametros" paso="sm-90" />
+
+`x` está en `0x210`, y antes de usarlo se carga en un registro con `LDC`. En Blackwell, `x` está en `0x380`. En PTX no se ve nada de esto. Los parámetros están en su propio espacio, `.param`, y se leen con `ld.param`. <Epi c="norma">El manual de PTX dice que su sitio depende de cada GPU, y que en algunas están en la memoria global.</Epi> <F id="17-2026-nvidia-ptx-isa-9-5" en="§5.1.6" /> Por eso el mismo PTX vale para todas.
+
+## Prometer que nadie más escribe ahí
+
+<Desarrolla tema="ruta-de-solo-lectura" />
+
+Los dos kernels siguientes multiplican cuatro números por un factor, que está en `*por`. Solo se diferencian en `__restrict__`.
+
+<Codigo ejemplo="registros-de-gpu/restrict" archivo="escalar.cu" region="sin-promesa" />
+
+<Codigo ejemplo="registros-de-gpu/restrict" archivo="escalar.cu" region="con-promesa" />
+
+El primero lee el factor cuatro veces, siempre de la misma dirección, `R4`:
+
+<Salida ejemplo="registros-de-gpu/restrict" paso="sin-promesa" />
+
+No le queda otra, porque `y` podría apuntar al mismo sitio que `por`, y entonces cada escritura cambiaría el factor con el que hay que hacer la multiplicación siguiente. `const` no lo arregla, porque solo dice que por ese puntero no se escribe. `__restrict__` es la promesa que falta, la de <T id="restrict">`restrict`</T> en C. Mientras dure el kernel, a esa memoria no se llega por otro puntero <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.1.4" />.
+
+<Salida ejemplo="registros-de-gpu/restrict" paso="con-promesa" />
+
+Ahora hay una sola lectura del factor, y `R2.reuse` indica que se queda a mano entre una multiplicación y la siguiente. Las cuatro lecturas de `x` van seguidas, sin esperar a las escrituras. Y todas dicen `LDG.E.CONSTANT`. <Epi c="implementacion">Con `const` y `__restrict__` juntos, el compilador sabe que esa memoria no la va a escribir nadie mientras dure el kernel, y usa la lectura de solo lectura</Epi>, la misma que se pide a mano con `__ldg()` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.1.4" />.
+
+El nombre confunde un poco. `CONSTANT` no tiene que ver con la memoria de constantes. Los datos siguen en la global y no hay límite de 64 KB.
+
+La promesa no la comprueba nadie. Lanzamos los dos kernels con un hilo, con un 3 en los cuatro sitios de `x` y dándole la misma memoria a `por` y a `y`. En `y[0]` hay un 2.
+
+<Predice
+  id="el-factor-pisado"
+  pregunta="¿Qué hay en `y` cuando acaba el kernel que lleva `__restrict__`?"
+  ejemplo="registros-de-gpu/restrict"
+  paso="solapados"
+>
+  <Opcion>6 18 18 18, lo mismo que el otro</Opcion>
+  <Opcion salida="con __restrict__  6 6 6 6">6 6 6 6</Opcion>
+  <Opcion>6 18 54 162</Opcion>
+  <Opcion>2 0 0 0, porque el lanzamiento falla</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="registros-de-gpu/restrict" paso="solapados" />
+
+El primer kernel escribe un 6 encima del factor, y desde ahí multiplica por 6. El segundo se había quedado con el 2.
+
+  </Respuesta>
+</Predice>
+
+Ninguno de los dos kernels está estropeado. Lo que pasa es que al segundo le hemos mentido, y con una promesa falsa puede salir cualquier cosa, hoy un 6 repetido y con otro compilador otro resultado.
+
+Quitar lecturas tiene un precio, y es el del principio del capítulo. Lo que no se vuelve a leer se guarda en un registro, y por eso la guía avisa de que en un kernel que ya tenga mucha presión, `__restrict__` puede bajar la ocupación <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.1.4" />.
+
+## Lo que hace una textura en una lectura
+
+<Desarrolla tema="texturas" />
+
+Una GPU nació para pintar, y una de las cosas que más hace es leer una imagen por un punto que no cae en ningún píxel. Las unidades de textura lo resuelven sin gastar instrucciones del kernel. Lo que se lee por ellas se llama <Define id="memoria-de-texturas">memoria de texturas</Define>, aunque los datos estén en la memoria de la tarjeta como los demás.
+
+Esta es una textura con dos valores, un 0 y un 1:
+
+<Codigo ejemplo="registros-de-gpu/textura" archivo="textura.cu" region="crear" />
+
+`cudaResourceDesc` dice dónde están los datos, y `cudaTextureDesc`, cómo se quieren leer. `cudaFilterModeLinear` pide la mezcla de los dos vecinos, y `cudaAddressModeClamp`, que fuera del borde se repita el último valor. En el kernel solo queda la posición:
+
+<Codigo ejemplo="registros-de-gpu/textura" archivo="textura.cu" region="kernel" />
+
+El centro del primer valor está en 0,5 y el del segundo en 1,5. Le hemos pedido ocho puntos, y la primera columna es la distancia al centro del primero:
+
+<Salida ejemplo="registros-de-gpu/textura" paso="ejecutar" />
+
+A una distancia de 0,3 tendría que salir 0,3 y sale 0,30078125, que es 77/256. <Epi c="observacion">El peso con el que se mezcla solo tiene 256 pasos.</Epi> A 0,001 del centro sigue saliendo un 0. Para el color de un píxel sobra. Para interpolar una tabla de física, a lo mejor no. La guía de buenas prácticas lo llama interpolación «rápida y de baja precisión» <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.2.5.1, tabla 4" />, y no dice cuánta.
+
+En los extremos, −2 y 5 se han quedado en el borde. También se le puede pedir que la imagen se repita, como los azulejos de una pared, o dar las posiciones entre 0 y 1 para que el kernel no tenga que saber cuánto mide.
+
+Durante años se usaron las texturas para otra cosa. Las primeras GPU de CUDA no tenían ni L1 ni L2 <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 11" />, y las unidades de textura sí llevaban su caché, así que se metían en ellas vectores corrientes, solo para aprovecharla. <Epi c="implementacion">En las GPU que CUDA admite hoy, leer datos normales por una textura no da ninguna ventaja</Epi>, y NVIDIA ha llevado la explicación a la guía antigua <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.7" />. Si encuentras un `tex1Dfetch` en un código de hace quince años, ya sabes qué hacía ahí.
+
+## El nombre del espacio no dice en qué memoria está
+
+<Desarrolla tema="donde-vive-cada-variable" />
+
+Este kernel no sirve para nada, pero tiene una variable de cada clase:
+
+<Codigo ejemplo="registros-de-gpu/espacios" archivo="espacios.cu" region="kernel" />
+
+En PTX, cada una lleva delante el nombre de su <Define id="espacio-de-estado">espacio de estado</Define>, que dice quién la ve y qué se puede hacer con ella <F id="17-2026-nvidia-ptx-isa-9-5" en="§5.1" />. Estas son las declaraciones y los accesos:
+
+<Salida ejemplo="registros-de-gpu/espacios" paso="ptx" />
+
+`pesos` es `.const` y `total` es `.global`. Los dos parámetros son `.param`. `hoja`, con un nombre retorcido, es `.shared`. `mio`, que se indexa con `cual`, se ha convertido en `__local_depot0`, de 16 bytes, y es `.local`. Lo demás son registros, y PTX se los inventa sin límite, porque todavía no los ha contado nadie.
+
+<Comparativa titulo="Dónde está cada variable, quién la ve y cuánto dura">
+
+| Se declara | En PTX | Está en | La ve | Dura |
+| --- | --- | --- | --- | --- |
+| Dentro del kernel | `.reg` | Registros del SM | Un hilo | Lo que el hilo |
+| Dentro, con un índice variable | `.local` | Memoria de la tarjeta | Un hilo | Lo que el hilo |
+| Como parámetro | `.param` | Depende de la GPU | Todos los hilos | Un lanzamiento |
+| `__constant__` | `.const` | Memoria de la tarjeta | Todos, solo para leer | Lo que el programa |
+| `__shared__` | `.shared` | L1 del SM | Un bloque | Lo que el bloque |
+| `__device__` | `.global` | Memoria de la tarjeta | Todos | Lo que el programa |
+
+</Comparativa>
+
+En la tercera columna hay menos sitios que espacios. Tres de los seis están en la memoria de la tarjeta, y lo que cambia es la caché por la que se llega y quién puede escribir.
+
+PTX no tiene la última palabra. Los accesos que quedan en SASS son estos:
+
+<Salida ejemplo="registros-de-gpu/espacios" paso="sass" />
+
+No hay ni un `LDL`. `ptxas` ha visto que el array tiene cuatro elementos y ha hecho lo mismo que con las letras, comparar `cual` con cada posición. La variable era `.local` en PTX y ha acabado en registros. Con los derrames pasa al revés, que en PTX son registros y acaban en la memoria. Para saber dónde está de verdad una variable hay que mirar el SASS o preguntarle a `ptxas`, y a leerlo se dedica <C id="de-cuda-a-sass">De CUDA a SASS</C>.
+
+<Lamina id="lam-donde-vive-cada-variable" />
+
+## Ejercicios
+
+<Ejercicio id="bloques-de-192" titulo="Bloques de 192 hilos" tipo="lapiz">
+
+Un kernel usa 50 registros y se lanza con bloques de 192 hilos. ¿Cuántos bloques caben en un SM de esta GPU? ¿Y si cada bloque reserva además 24 KiB de memoria compartida?
+
+<Pista>
+
+Redondea primero los registros. Luego cuenta en warps, y al final pasa a bloques.
+
+</Pista>
+
+<Solucion>
+
+50 se redondea a 56. Un warp se lleva 32 · 56 = 1792 registros, y 65 536 entre 1792 son 36,6. Caben 36 warps. Un bloque de 192 hilos tiene seis, así que entran seis bloques justos.
+
+Con 24 KiB por bloque se acaba antes la memoria compartida. En 100 KB solo entran cuatro.
+
+<Salida ejemplo="registros-de-gpu/de-192" paso="poca" />
+
+<Salida ejemplo="registros-de-gpu/de-192" paso="mucha" />
+
+La ocupación pasa del 75 % al 50 %. Un error corriente es usar 50 sin redondear, que da 40 warps. Aquí salen también seis bloques y el error no se ve.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-misma-cuenta-sin-derrames" titulo="Las mismas multiplicaciones, sin derrames" tipo="codigo">
+
+En `mezclar`, cambia `v[(k * 7 + 1) % 64]` por `v[63 - k]`. Sigue habiendo 64 números y 64 cuentas en cada vuelta. Compílalo pidiendo sitio para seis bloques y mira lo que dice `-Xptxas -v`. ¿Por qué ya no derrama?
+
+<Pista>
+
+Escribe la cuenta de `k = 0` y la de `k = 63`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="registros-de-gpu/topes" archivo="parejas.cu" region="bucle" />
+
+<Salida ejemplo="registros-de-gpu/topes" paso="parejas" />
+
+Con `k = 0` se multiplica `v[0] * v[63]`, y con `k = 63`, `v[63] * v[0]`. Es el mismo producto. En el kernel del capítulo no se repetía ninguno y el compilador tenía que guardar 64. Aquí solo hay 32 distintos, y con esos y unos pocos registros más se queda en 40.
+
+La presión no depende de cuántos datos entran, sino de cuántos valores hay que conservar. Antes de pedir un tope, merece la pena mirar si se puede guardar algo más pequeño, volver a calcular lo que cuesta poco o partir el bucle en dos con menos cosas vivas en cada uno.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-pila-de-todos" titulo="Una función recursiva" tipo="lapiz">
+
+Un kernel recorre un árbol con una función recursiva. Cada llamada ocupa 96 bytes de pila, y el árbol puede tener 40 niveles. ¿Cuánta memoria de la tarjeta hay que apartar? ¿Cambia si se lanza con bloques de 64 hilos en lugar de 256?
+
+<Pista>
+
+Hay que contar los hilos que caben en la GPU, y no los que se lanzan.
+
+</Pista>
+
+<Solucion>
+
+Cuarenta niveles de 96 bytes son 3840 bytes por hilo. En la GPU caben 36 · 1536 = 55 296 hilos, y salen 212 MB en total, contando el kibibyte que ya había.
+
+El tamaño del bloque no cambia la cuenta, porque el sitio se aparta para todos los hilos que podría haber dentro, sean de un kernel o de otro.
+
+El compilador no puede saber cuántos niveles tendrá el árbol, y avisa de que no conoce la pila. Hay que decírselo con `cudaDeviceSetLimit(cudaLimitStackSize, …)`. Si te quedas corto, un hilo escribirá fuera de su pila. Lo que se suele hacer es quitar la recursión y llevar una lista propia de los nodos pendientes, de tamaño fijo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contar-dieciseis" titulo="Dieciséis letras" tipo="codigo">
+
+Cambia el programa de las letras para que haya dieciséis distintas, con las tres versiones. Mira en cada una cuánta memoria local usa y cuánto tarda. ¿Sigue bastando con un `& 15`?
+
+<Pista>
+
+`-Xptxas -v` dice si hay marco de pila. Con dieciséis contadores, comparar son dieciséis cuentas por letra.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="registros-de-gpu/dieciseis" paso="medir" />
+
+Con dieciséis, el `& 15` ya no sirve. El compilador ve que hay dieciséis casos y deja el array en la memoria local. Escribiendo las comparaciones a mano se queda en registros y tarda seis veces menos, aunque hace dieciséis sumas por cada letra.
+
+Dónde está el cambio lo decide `ptxas` y no está documentado, así que puede moverse de una versión a otra. Si un kernel depende de que un array esté en registros, es mejor escribirlo de manera que no quede otra, con índices que se sepan al compilar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="donde-pongo-cada-cosa" titulo="Un filtro con seis clases de datos" tipo="diseno">
+
+Un kernel aplica un filtro a una imagen de 4096 × 4096 `float`, con un hilo por píxel. Decide dónde va cada uno de estos datos y por qué.
+
+1. Los 49 coeficientes del filtro, que todos los hilos recorren en el mismo orden.
+2. La imagen de entrada y la de salida.
+3. El ancho y el alto.
+4. Una tabla de 4096 `float` para corregir el brillo, que cada hilo consulta en la posición que diga su resultado.
+5. Una ventana de 49 píxeles alrededor del suyo, que se ordena para sacar la mediana.
+
+<Pista>
+
+Para cada uno, pregúntate si los 32 carriles de un warp piden lo mismo a la vez y si el índice se sabe al compilar.
+
+</Pista>
+
+<Solucion>
+
+Los coeficientes van en `__constant__`. Los 32 carriles piden el mismo a la vez, y si el bucle se desenrolla entran en las cuentas sin gastar registros.
+
+Las imágenes solo caben en la memoria global. La de entrada, con `const __restrict__`, que deja al compilador quitar lecturas repetidas.
+
+El ancho y el alto, como parámetros. Ya acaban en el banco de constantes sin hacer nada.
+
+La tabla de brillo parece otra constante y no lo es. Cada carril pide una posición distinta, y desde la memoria de constantes se servirían de una en una. Es mejor en la global, de donde pasa a la L1, porque 16 KiB caben. Si se puede aceptar que interpole con 256 pasos, una textura también vale.
+
+La ventana es lo difícil. Son 49 valores por hilo. Si se ordena con un algoritmo que compara posiciones que dependen de los datos, el array se va a la memoria local. Hay maneras de ordenar en las que las comparaciones son siempre las mismas, las redes de ordenación, y con ellas todos los índices se saben al compilar y los 49 valores se quedan en registros. A cambio gastan más de 49 registros por hilo, y caben 36 warps como mucho.
+
+</Solucion>
+
+</Ejercicio>

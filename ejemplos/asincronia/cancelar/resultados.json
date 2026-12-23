@@ -1,0 +1,73 @@
+{
+  "id": "asincronia/cancelar",
+  "huella": "833a22240c3cdc3099c4c1aa6e57f76d040269970ffba5ee716ff978e91260a7",
+  "huellas": {
+    "manifiesto": "7d64df9ad0214814066050afab30299bbe2cdb002dbf827f853491e0fb9b445a",
+    "archivos": [
+      {
+        "nombre": "limpia.py",
+        "huella": "abc4fdd38faf126c2c322fcffcbde6e9a850126d592b1e8d186d01017dcb4f73"
+      },
+      {
+        "nombre": "mal.py",
+        "huella": "acf04017bc449b5ae0ead92c68bd9d5f0de32907d87e70621163b359be362241"
+      },
+      {
+        "nombre": "Interrumpe.java",
+        "huella": "70b9ed7d3555dc500b8ee51f8097338ff8c6cef21f0fdb9297bdae51a32ef9b4"
+      },
+      {
+        "nombre": "Red.java",
+        "huella": "ad68fd20de56926597248a41e626007a33d319a0fa306fdeba03a93f5a3e8efa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:05:38.128Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 63.54
+  },
+  "pasos": [
+    {
+      "id": "limpia",
+      "orden": "python3 limpia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "A: abre la conexión\nA: la cierra\nA: cancelada\nB: abre la conexión\nB: la cierra\nB: se ha acabado el plazo\n",
+      "errores": ""
+    },
+    {
+      "id": "mal",
+      "orden": "python3 mal.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "intento 0 fallido, a por otro\nintento 1 hecho\nintento 2 hecho\ninsiste acaba como si nada\nguarda cancelada\nel otro hilo ha escrito el archivo\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "java Interrumpe.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abre la conexión\ninterrumpida mientras dormía\nla cierra\nla cuenta ha llegado al final, y da 250000000\n¿le habían avisado? true\n",
+      "errores": ""
+    },
+    {
+      "id": "red",
+      "orden": "java Red.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  salta java.net.SocketException: Closed by interrupt\nhilo virtual: ha terminado, y la conexión está cerrada\nhilo del sistema: un segundo después sigue esperando, y la conexión está abierta\n  salta java.net.SocketException: Socket closed\n",
+      "errores": ""
+    }
+  ]
+}

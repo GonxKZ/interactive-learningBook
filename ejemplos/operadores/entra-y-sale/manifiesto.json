@@ -1,0 +1,21 @@
+{
+  "id": "operadores/entra-y-sale",
+  "titulo": "Una partícula vigilada",
+  "archivos": [
+    "vigilada.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Usarla dos veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra vigilada.cpp -o vigilada && ./vigilada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cae hasta 6.5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,36 @@
+{
+  "id": "deteccion-de-colisiones/ras",
+  "titulo": "La prueba de solapamiento sin saltos, y un rayo que va a ras",
+  "archivos": [
+    "caja.hpp",
+    "arbol.hpp",
+    "solapar.cpp",
+    "contar.sh",
+    "ras.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "saltos",
+      "titulo": "Contar los saltos de las dos versiones",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -c solapar.cpp && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin_saltos: 25 instrucciones, 0 saltos"
+        }
+      }
+    },
+    {
+      "id": "ras",
+      "titulo": "Rayos horizontales a varias alturas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror ras.cpp -o ras && ./ras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a    1 de altura: no la toca"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,68 @@
+{
+  "id": "semantica-de-valor/otros-lenguajes",
+  "huella": "5d49f2e40d94b0e31b2f88578e2368222faa2bf173af3a10d38d8aac09688aed",
+  "huellas": {
+    "manifiesto": "424d9be3b49b613253267b9c8f0e6fa8da8ee6185d17d29009a9203659bba057",
+    "archivos": [
+      {
+        "nombre": "estela.cpp",
+        "huella": "43121a9489b3ad733d0397cf243c6239b17457e93c6a6bd9915ff93992e115a7"
+      },
+      {
+        "nombre": "Estela.java",
+        "huella": "22329d4ef74fa1982d950bb6fc99fb567af90c4b8a244350496c08bc2fbf0017"
+      },
+      {
+        "nombre": "estela.py",
+        "huella": "a26f8d84c258ab56ba0a4d724adb47724834502e292453b39d18b0bebb5d6d43"
+      },
+      {
+        "nombre": "estela.rs",
+        "huella": "80064190eb8e013ac285f0070f400c70c435cb1e24b7a1204d7fba362af255b3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:06:05.988Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra estela.cpp -o estela && ./estela",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "real 8.1, prueba 99\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "java Estela.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "real 99.0, prueba 99.0\nreal 99.0, otra 0.0\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 estela.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "real 99.0 prueba 99.0 ¿son el mismo? True\nreal 99.0 otra 0.0 ¿son el mismo? False\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 estela.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `real`\n --> estela.rs:6:36\n  |\n3 |     let real = vec![10.0, 9.5, 8.1];\n  |         ---- move occurs because `real` has type `Vec<f64>`, which does not implement the `Copy` trait\n4 |     let mut prueba = real;\n  |                      ---- value moved here\n5 |     prueba[2] = 99.0;\n6 |     println!(\"real {}, prueba {}\", real[2], prueba[2]);\n  |                                    ^^^^ value borrowed here after move\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n4 |     let mut prueba = real.clone();\n  |                          ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    }
+  ]
+}

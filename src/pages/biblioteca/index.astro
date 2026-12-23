@@ -3,7 +3,8 @@ import { explorar } from '#aplicacion/biblioteca/explorar.ts';
 import { FILTRO_INICIAL } from '#aplicacion/biblioteca/filtro.ts';
 import { fichaDeObra } from '#aplicacion/biblioteca/mapa/ficha.ts';
 import { cuantasObras } from '#aplicacion/biblioteca/nombres.ts';
-import { carpetasPublicables } from '#aplicacion/biblioteca/paginas.ts';
+import { carpetasPublicables, obrasAnadidas } from '#aplicacion/biblioteca/paginas.ts';
+import Anadidas from '#ui/biblioteca/Anadidas.astro';
 import Explorador from '#ui/biblioteca/Explorador.astro';
 import '#ui/biblioteca/biblioteca.css';
 import '#ui/biblioteca/mapa.css';
@@ -61,6 +62,7 @@ if (ejemplo === null || ejemplo.pasos.length === 0) {
         urlCatalogo={urlCatalogo}
         urlMapa={urlMapa}
       />
+      <Anadidas obras={obrasAnadidas(biblioteca)} />
     </main>
   </body>
 </html>

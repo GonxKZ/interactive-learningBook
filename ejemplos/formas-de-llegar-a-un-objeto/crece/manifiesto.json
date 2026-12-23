@@ -1,0 +1,20 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/crece",
+  "titulo": "Una caja que crece y un puntero que se queda atrás",
+  "archivos": ["crece.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra crece.c -o crece && ./crece",
+      "espera": {"clase": "exito", "salida": {"contiene": "la partícula 2 va a 3"}}
+    },
+    {
+      "id": "asan",
+      "titulo": "Con AddressSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address crece.c -o crece && ./crece",
+      "espera": {"clase": "detectado-por", "herramienta": "address", "aviso": "heap-use-after-free"}
+    }
+  ],
+  "determinista": false
+}

@@ -43,7 +43,7 @@ export const mesaDelEval: Mesa<Configuracion, Estado, Accion, Suceso> = {
     ],
     omite: [
       'Las celdas de memoria en las que están las listas, y cómo se recuperan.',
-      'Que el programa de Russell guardaba lo que estaba a medias en una pila de verdad, en código de la 704.',
+      'La pila en la que un programa de la 704 guardaba lo que tenía a medias.',
       'Los números. En el artículo de 1960, el `eval` impreso tampoco los tiene.',
     ],
     fuentes: [

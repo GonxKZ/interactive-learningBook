@@ -1,8 +1,8 @@
 {
   "id": "lisp/eval-de-1960",
-  "huella": "7d7cba2247d48edf331d8ab5363b757ab37eae3c61e9cce14aa348acbb4aeb70",
+  "huella": "56c06f7dfd340988fccc33d7050db3adfe6ff611532ceaee190545fccb3a8932",
   "huellas": {
-    "manifiesto": "ccb79aa2e8272c885935f8324dd8a2bcf24c2c7505669ac18ba5945caa52d0ac",
+    "manifiesto": "fdbfe9d6fb7ab54800e4374454a6b68439775cf020b763fb3e3d92096a9f008a",
     "archivos": [
       {
         "nombre": "lisp.py",
@@ -47,10 +47,18 @@
       {
         "nombre": "con-nombre-nuevo.lisp",
         "huella": "1e175de93a5f42a5831f83ff430aad6d267eb28610fa361f39085a1c60cfed55"
+      },
+      {
+        "nombre": "derivada.py",
+        "huella": "22cb9c1946a120741efa6d039b46a0136edb8d15736783e2c9822c1a9169da11"
+      },
+      {
+        "nombre": "derivada.lisp",
+        "huella": "aa9bf80d42e6eee5a9fb5512de39e2274f3beed978117cc4c3d993b782c20acb"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:20:04.569Z",
+  "ejecutado": "2026-12-23T04:48:02.260Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -111,6 +119,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "(MACRO OR (LAMBDA (UNO OTRO) ((LAMBDA (N) (LIST (LIST (QUOTE LAMBDA) (LIST N) (LIST (QUOTE COND) (LIST N N) (LIST (QUOTE T) OTRO))) UNO)) (NUEVO))))\n  → OR\n((LAMBDA (V) (OR (ATOM (QUOTE (A B))) V)) (QUOTE EL-SEGUNDO))\n  se convierte en ((LAMBDA (V1) (COND (V1 V1) (T V))) (ATOM (QUOTE (A B))))\n  → EL-SEGUNDO\n",
+      "errores": ""
+    },
+    {
+      "id": "derivada",
+      "orden": "python3 derivada.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(PLUS (PLUS (TIMES 1 X) (TIMES X 1)) (PLUS (TIMES 0 X) (TIMES 3 1)))\n",
       "errores": ""
     }
   ]

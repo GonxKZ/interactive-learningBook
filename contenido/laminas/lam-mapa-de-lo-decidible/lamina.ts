@@ -135,6 +135,7 @@ const lamina: Lamina = {
       verbo: 'copia',
       directa: 'le pone un límite a',
       inversa: 'tiene una versión con límite en',
+      detras: { directa: 'la misma pregunta con un límite', inversa: 'la misma pregunta sin el límite' },
       queSignifica: 'La misma pregunta, hecha solo sobre los programas que respetan un límite.',
     },
   ],

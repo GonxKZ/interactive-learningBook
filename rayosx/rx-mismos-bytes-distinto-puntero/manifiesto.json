@@ -90,7 +90,7 @@
     {
       "capa": "x86-o2",
       "de": "return y[0];",
-      "contiene": "eax, 2",
+      "contiene": "$2, %eax",
       "texto": "El 2 va escrito en la instrucción. Aquí ya no queda nada que mirar en la memoria."
     },
     {

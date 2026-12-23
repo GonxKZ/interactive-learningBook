@@ -29,8 +29,19 @@ type Props = PropsDeVista<typeof mesaDelGuion>;
 type Trozos = Pick<Props, 'estado' | 'pieza'>;
 type Medidas = CSSProperties & Readonly<Partial<Record<`--${string}`, number>>>;
 
-/** Lo que ocupa algo de una memoria, en renglones: a lo alto y en corto. La hoja de estilos usa el que toque. */
-const mide = (alto: number, enCorto: number): Medidas => ({ '--alto': alto, '--alto-corto': enCorto });
+type ConAlto = Pick<Sitio, 'alto'>;
+/** Lo que ocupa algo de una memoria, en renglones, de las tres maneras. La hoja de estilos usa la que toque. */
+const mide = ({
+  alto,
+  corto,
+  estrecho,
+}: ConAlto & Readonly<Record<'corto' | 'estrecho', ConAlto>>): Medidas => ({
+  '--alto': alto,
+  '--alto-corto': corto.alto,
+  '--alto-estrecho': estrecho.alto,
+});
+const cabeceraDe = ({ cabecera, corto, estrecho }: Plano): Medidas =>
+  mide({ alto: cabecera, corto: { alto: corto.cabecera }, estrecho: { alto: estrecho.cabecera } });
 const sinComillas = (texto: string): string => texto.replaceAll('`', '');
 
 /** «caja-con-paredes.o» no cabe en un tercio de renglón, y con «caja» basta. Entero está en la lista de arriba. */
@@ -316,7 +327,7 @@ interface Conocida {
 }
 
 function FranjaDibujada({ estado, pieza, franja }: Trozos & { readonly franja: Franja }) {
-  const medidas = mide(franja.alto, franja.corto.alto);
+  const medidas = mide(franja);
   const vacia = <span aria-hidden="true" style={medidas} className="enlazado-hueco" />;
   switch (franja.clase) {
     case 'seccion':
@@ -376,7 +387,7 @@ function MemoriaDibujada({
   const [nombre, empieza] = TITULO[cual];
   return (
     <div className="enlazado-memoria" data-cual={cual} {...pieza(cual)}>
-      <span className="enlazado-cabeza" style={mide(suyo.cabecera, suyo.corto.cabecera)}>
+      <span className="enlazado-cabeza" style={cabeceraDe(suyo)}>
         <b>{nombre}</b> <span>{empieza}</span>
       </span>
       {suyo.franjas.map((franja) => (
@@ -391,7 +402,7 @@ function MemoriaDibujada({
   );
 }
 
-/** De la copia que viaja en la flash al sitio de la SRAM en el que tiene que estar, para una de las dos maneras. */
+/** De la copia que viaja en la flash al sitio de la SRAM en el que tiene que estar, para una de las tres maneras. */
 function Copia({
   flash,
   sram,
@@ -399,10 +410,10 @@ function Copia({
   relacion,
   de,
 }: Pick<Props, 'estado' | 'relacion'> &
-  Readonly<Record<'flash' | 'sram', Plano>> & { readonly de: 'alto' | 'corto' }) {
-  const sitio = (franja: Franja): Sitio => (de === 'alto' ? franja : franja.corto);
+  Readonly<Record<'flash' | 'sram', Plano>> & { readonly de: 'alto' | 'corto' | 'estrecho' }) {
+  const sitio = (franja: Franja): Sitio => (de === 'alto' ? franja : franja[de]);
   const mitad = (franja: Franja): number => sitio(franja).y + 0.5;
-  const alto = Math.max(...[flash, sram].map((uno) => (de === 'alto' ? uno.alto : uno.corto.alto)));
+  const alto = Math.max(...[flash, sram].map((uno) => (de === 'alto' ? uno : uno[de]).alto));
   const flechas = flash.franjas.flatMap((desde) => {
     if (desde.clase !== 'seccion' || examinar(estado, desde.una.id) === null) return [];
     const hasta = sram.franjas.find(
@@ -419,7 +430,7 @@ function Copia({
       viewBox={`0 0 10 ${alto}`}
       preserveAspectRatio="none"
       aria-hidden="true"
-      style={mide(alto, alto)}
+      style={mide({ alto, corto: { alto }, estrecho: { alto } })}
     >
       {flechas.map(({ desde, hacia, y1, y2 }) => (
         <path
@@ -447,8 +458,12 @@ function Procesador({ estado, pieza }: Trozos) {
       <span data-valor>{sinComillas(examinar(estado, 'procesador')?.valor ?? '')}</span>
       {registros !== null && (
         <span className="enlazado-registros">
-          <span>pila {enHexadecimal(registros.pila)}</span>{' '}
-          <span>salta a {enHexadecimal(registros.entra)}</span>
+          <span>
+            pila <Direccion de={registros.pila} />
+          </span>{' '}
+          <span>
+            salta a <Direccion de={registros.entra} />
+          </span>
         </span>
       )}
     </div>
@@ -496,10 +511,11 @@ function Vista({ estado, configuracion, pieza, relacion, medio, actuar }: Props)
           <MemoriaDibujada cual="flash" suyo={planos.flash} estado={estado} pieza={pieza} />
           <Copia {...planos} de="alto" estado={estado} relacion={relacion} />
           <Copia {...planos} de="corto" estado={estado} relacion={relacion} />
+          <Copia {...planos} de="estrecho" estado={estado} relacion={relacion} />
           <MemoriaDibujada cual="sram" suyo={planos.sram} estado={estado} pieza={pieza} />
           <Procesador estado={estado} pieza={pieza} />
           {planos.fuera.franjas.length > 0 && (
-            <div className="enlazado-fuera" style={mide(planos.fuera.alto, planos.fuera.corto.alto)}>
+            <div className="enlazado-fuera" style={mide(planos.fuera)}>
               {examinar(estado, 'fuera') !== null && (
                 <MemoriaDibujada cual="fuera" suyo={planos.fuera} estado={estado} pieza={pieza} />
               )}

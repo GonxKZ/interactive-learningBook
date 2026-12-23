@@ -1,0 +1,188 @@
+{
+  "id": "jvm/suma",
+  "titulo": "Un archivo .class leído, ejecutado y comprobado a mano",
+  "archivos": [
+    "Suma.java",
+    "Prueba.java",
+    "clase.py",
+    "instrucciones.py",
+    "interpreta.py",
+    "verifica.py",
+    "retoca.py",
+    "compara.py",
+    "Juez.java"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilarlo y ejecutarlo",
+      "orden": "javac Suma.java && java Suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "javap",
+      "titulo": "Las instrucciones de suma",
+      "orden": "javap -c Suma | sed -n '/int suma/,/ireturn/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "if_icmple"
+        }
+      }
+    },
+    {
+      "id": "constantes",
+      "titulo": "La tabla de constantes",
+      "orden": "python3 clase.py Suma.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Methodref"
+        }
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Una instrucción detrás de otra",
+      "orden": "python3 interpreta.py Suma.class 7 8",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelve 5"
+        }
+      }
+    },
+    {
+      "id": "mapa",
+      "titulo": "Lo que javap -v dice de suma",
+      "orden": "javap -v Suma | sed -n '/int suma/,/locals = \\[/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "StackMapTable"
+        }
+      }
+    },
+    {
+      "id": "pila",
+      "titulo": "Un pop donde había un iload_1",
+      "orden": "python3 retoca.py pila 1 57 && java -cp pila Suma",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "VerifyError"
+      }
+    },
+    {
+      "id": "mira-pila",
+      "titulo": "Lo mismo, con el verificador pequeño (pila)",
+      "orden": "python3 verifica.py pila/Suma.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no vale."
+        }
+      }
+    },
+    {
+      "id": "tipo",
+      "titulo": "Un aload_1 donde había un iload_1",
+      "orden": "python3 retoca.py tipo 1 2b && java -cp tipo Suma",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "VerifyError"
+      }
+    },
+    {
+      "id": "mira-tipo",
+      "titulo": "Lo mismo, con el verificador pequeño (tipo)",
+      "orden": "python3 verifica.py tipo/Suma.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no vale."
+        }
+      }
+    },
+    {
+      "id": "salto",
+      "titulo": "Un salto a mitad de una instrucción",
+      "orden": "python3 retoca.py salto 9 04 && java -cp salto Suma",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "VerifyError"
+      }
+    },
+    {
+      "id": "mira-salto",
+      "titulo": "Lo mismo, con el verificador pequeño (salto)",
+      "orden": "python3 verifica.py salto/Suma.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no vale."
+        }
+      }
+    },
+    {
+      "id": "limpio",
+      "titulo": "El archivo sin tocar",
+      "orden": "python3 verifica.py Suma.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale"
+        }
+      }
+    },
+    {
+      "id": "veinte",
+      "titulo": "Un 20 donde había un 10",
+      "orden": "python3 retoca.py veinte 6 14 && java -cp veinte Suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15"
+        }
+      }
+    },
+    {
+      "id": "a-ciegas",
+      "titulo": "El intérprete pequeño, con el archivo roto",
+      "orden": "python3 interpreta.py pila/Suma.class 7 8 2>&1 | grep -vE '^Trace|^  File|^    '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "IndexError"
+        }
+      }
+    },
+    {
+      "id": "parche",
+      "titulo": "Un salto cambiado",
+      "orden": "javac Prueba.java && java Prueba && python3 retoca.py parche 7 a1 && java -cp parche:. Prueba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5 0 5"
+        }
+      }
+    },
+    {
+      "id": "compara",
+      "titulo": "Cuatro mil archivos rotos, vistos por los dos",
+      "orden": "python3 compara.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no están de acuerdo:       0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,47 @@
+{
+  "id": "jvm/misterio",
+  "huella": "1667045e106830a795530ff84afaa32f8869910adc773b2ce4c0cc16d1ab99a2",
+  "huellas": {
+    "manifiesto": "3b86c34202a97b626837b003ff8926730490d36769b5fbe8a0aafd592b3f1f7b",
+    "archivos": [
+      {
+        "nombre": "Misterio.java",
+        "huella": "e06a91dc0c0683d0107b0efd49f59c6b948057054a033f43d7e6dbce7d623fc9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:36:38.639Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "javac Misterio.java && java Misterio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "21\n",
+      "errores": ""
+    },
+    {
+      "id": "javap",
+      "orden": "javap -c Misterio | sed -n '/int misterio/,/ireturn/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static int misterio(int, int);\n    Code:\n       0: iload_1\n       1: ifeq          15\n       4: iload_0\n       5: iload_1\n       6: irem\n       7: istore_2\n       8: iload_1\n       9: istore_0\n      10: iload_2\n      11: istore_1\n      12: goto          0\n      15: iload_0\n      16: ireturn\n",
+      "errores": ""
+    },
+    {
+      "id": "mapa",
+      "orden": "javap -v Misterio | sed -n '/StackMapTable: /,/^$/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      StackMapTable: number_of_entries = 2\n        frame_type = 0 /* same */\n        frame_type = 14 /* same */\n\n",
+      "errores": ""
+    }
+  ]
+}

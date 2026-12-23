@@ -193,7 +193,8 @@ function piezaDeCodigo({ codigo, compilaciones, vueltas }: Estado, id: IdPieza):
 
 function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   const { cola, lugar, hechas } = estado;
-  switch (id.split('/')[0]) {
+  const [raiz = ''] = id.split('/');
+  switch (raiz) {
     case 'llamadas': {
       const siguiente = cola[lugar];
       if (id === 'llamadas/siguiente')

@@ -43,6 +43,8 @@ const EN_EL_SISTEMA = -25;
 const ESCALON = 2;
 
 const xDeCpu = (cpu: number): number => -18 + cpu * 12;
+/** A un lado, para que el camino no pase por encima del nombre de la CPU. */
+const xDelHilo = (cpu: number): number => xDeCpu(cpu) + 3.5;
 const xDeTamano = (tamano: number): number => -14 + tamano * 14;
 
 /** Una luz por cada sitio: encendida si hay algo libre en él. */
@@ -59,7 +61,7 @@ function deLaCpu(cpu: number, { delante }: Estado): readonly Solido[] {
       id: `hilo-${cpu}`,
       pieza: 'hilos',
       forma: 'cilindro',
-      en: [x, 0, EN_LOS_HILOS],
+      en: [xDelHilo(cpu), 0, EN_LOS_HILOS],
       mide: [3, 2.4, 3],
       material: 'laca',
       turno: 0,
@@ -69,9 +71,9 @@ function deLaCpu(cpu: number, { delante }: Estado): readonly Solido[] {
       pieza: 'delante',
       forma: 'caja',
       en: [x, 0, EN_DELANTE],
-      mide: [10, ESCALON, 5],
+      mide: [10, ESCALON, 7],
       material: 'carton',
-      impresos: [{ texto: `CPU ${cpu}`, en: [0, 2], cuerpo: 0.8, letra: 'codigo' }],
+      impresos: [{ texto: `CPU ${cpu}`, en: [-1.9, 2], cuerpo: 2.1, letra: 'codigo' }],
       turno: 0.2,
     },
     ...TAMANOS.map((bytes, tamano): Solido => {
@@ -80,7 +82,7 @@ function deLaCpu(cpu: number, { delante }: Estado): readonly Solido[] {
         id: `cpu-${cpu}-de-${bytes}`,
         pieza: 'delante/lista',
         forma: 'caja',
-        en: [x + (tamano - 1) * 3, ESCALON, EN_DELANTE - 0.5],
+        en: [x + (tamano - 1) * 3, ESCALON, EN_DELANTE - 1.6],
         mide: [2.2, 0.3, 2.6],
         material: 'dato',
         copias: { cuantas: [1, LOTE, 1], paso: [0, 0.45, 0], luces: encendidas(hay, LOTE), edicion: hay },
@@ -125,17 +127,17 @@ function delTamano(bytes: number, tamano: number, { traslado, central }: Estado)
       pieza: 'central',
       forma: 'caja',
       en: [x, 0, EN_LA_CENTRAL],
-      mide: [10, 2 * ESCALON, 6],
+      mide: [10, 2 * ESCALON, 8],
       material: 'carton',
       tono: -0.2,
-      impresos: [{ texto: `${bytes} bytes`, en: [0, 2.4], cuerpo: 0.8, letra: 'codigo' }],
+      impresos: [{ texto: `${bytes} bytes`, en: [0, 2.7], cuerpo: 1.7, letra: 'codigo' }],
       turno: 0.5,
     },
     {
       id: `grupo-${bytes}`,
       pieza: 'central/grupo',
       forma: 'caja',
-      en: [x - 3.85, 2 * ESCALON, EN_LA_CENTRAL - 2],
+      en: [x - 3.85, 2 * ESCALON, EN_LA_CENTRAL - 3],
       mide: [0.9, 0.5, 0.9],
       material: 'dato',
       copias: {
@@ -186,7 +188,7 @@ const camino = (estado: Estado): Solido => ({
   id: 'camino',
   pieza: 'hilos',
   forma: 'hilo',
-  en: [xDeCpu(0), 2.4, EN_LOS_HILOS],
+  en: [xDelHilo(0), 2.4, EN_LOS_HILOS],
   hasta: LLEGADAS[hastaDonde(estado)],
   radio: 0.16,
   arco: 0.3,
@@ -235,7 +237,7 @@ const FONDO: readonly Solido[] = [
     impresos: Array.from({ length: 8 }, (_, linea) => ({
       texto: `página ${linea}`,
       en: [0, -8 + linea * 2.3] as const,
-      cuerpo: 0.7,
+      cuerpo: 1,
       letra: 'codigo' as const,
     })),
     aparte: [6, 0, 0],

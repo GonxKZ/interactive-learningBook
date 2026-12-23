@@ -2,8 +2,9 @@
  * Seis detectores puestos uno detrás de otro, y catorce errores que intentan pasar.
  *
  * Cada detector es una hoja de cartón de pie con una fila de ventanas, una por error. Está abierta si no lo ve y
- * tapada si lo ve. Los errores salen del fondo en hilos paralelos, y cada hilo termina en la primera hoja que lo
- * para. Los que llegan delante son los que nadie ha visto. Al quitar una hoja se ve cuántos dependían solo de ella.
+ * tapada si lo ve. Los errores salen del fondo en hilos paralelos, cada uno de un taco con su nombre, y cada hilo
+ * termina en la primera hoja que lo para. Los que llegan delante son los que nadie ha visto. Al quitar una hoja se ve
+ * cuántos dependían solo de ella.
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
@@ -40,6 +41,8 @@ const VENTANA = 3;
 const FONDO = -((DETECTORES.length - 1) / 2) * ENTRE_HOJAS;
 const SALIDA = FONDO - 5;
 const LLEGADA = -FONDO + 6;
+/** Lo que levantan del suelo los tacos con los nombres, para que la última hoja no los tape. */
+const ALTO_DEL_TACO = 4;
 
 const xDe = (error: Fallo): number =>
   (ERRORES.findIndex(({ id }) => id === error) - (ERRORES.length - 1) / 2) * PASO;
@@ -100,7 +103,7 @@ function errorDe(error: Fallo, puestos: readonly Detector[]): readonly Solido[] 
       pieza: error,
       forma: 'caja',
       en: [x, 0, SALIDA - 4],
-      mide: [8, 0.2, 2.4],
+      mide: [8, ALTO_DEL_TACO, 2.4],
       giro: [0, 90, 0],
       material: 'papel',
       impresos: [{ texto: nombre, en: [0, 0], cuerpo: 0.75 }],

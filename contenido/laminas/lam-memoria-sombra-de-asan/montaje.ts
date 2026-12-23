@@ -86,24 +86,34 @@ const ALTURA_DE_LAS_PLACAS = 6;
 
 const enX = (byte: number): number => byte - BYTES / 2;
 
-function tramo(indice: number): Solido | null {
+function tramo(indice: number): readonly Solido[] {
   const este = TRAMOS[indice];
-  if (este === undefined) return null;
+  if (este === undefined) return [];
   const { pieza, bytes, material, alto, rotulo } = este;
   const desde = TRAMOS.slice(0, indice).reduce((suma, { bytes: suyos }) => suma + suyos, 0);
-  return {
-    id: pieza,
-    pieza,
-    forma: 'caja',
-    en: [enX(desde) + 0.5, 0, 0],
-    mide: [0.92, alto, FONDO],
-    material,
-    tono: pieza === 'b' ? -0.25 : pieza === 'sobran' ? -0.35 : 0,
-    copias: { cuantas: [bytes, 1, 1], paso: [1, 0, 0] },
-    impresos: [{ texto: rotulo, en: [(bytes - 1) / 2, FONDO / 2 + 1.2], cuerpo: 1.1 }],
-    aparte: [0, 0, pieza === 'a' || pieza === 'b' ? 5 : 0],
-    turno: 0.8,
-  };
+  const juntos = { pieza, aparte: [0, 0, pieza === 'a' || pieza === 'b' ? 5 : 0], turno: 0.8 } as const;
+  return [
+    {
+      ...juntos,
+      id: pieza,
+      forma: 'caja',
+      en: [enX(desde) + 0.5, 0, 0],
+      mide: [0.92, alto, FONDO],
+      material,
+      tono: pieza === 'b' ? -0.25 : pieza === 'sobran' ? -0.35 : 0,
+      copias: { cuantas: [bytes, 1, 1], paso: [1, 0, 0] },
+    },
+    // El nombre va en su propia tira. Impreso en las losas, saldría una vez en cada una.
+    {
+      ...juntos,
+      id: `nombre-de-${pieza}`,
+      forma: 'caja',
+      en: [enX(desde) + bytes / 2, 0, FONDO / 2 + 1.5],
+      mide: [bytes - 0.4, 0.15, 2],
+      material: 'papel',
+      impresos: [{ texto: rotulo, en: [0, 0], cuerpo: 1.4 }],
+    },
+  ];
 }
 
 function vaso(grupo: number): readonly Solido[] {
@@ -237,9 +247,9 @@ const LO_DEMAS: readonly Solido[] = [
     pieza: 'cuenta',
     forma: 'caja',
     en: [CUENTA.x, CUENTA.y - 0.4, CUENTA.z],
-    mide: [24, 0.4, 3.4],
+    mide: [27, 0.4, 3.6],
     material: 'carton',
-    impresos: [{ texto: '(dirección >> 3) + 0x7fff8000', en: [0, 0], cuerpo: 1.2, letra: 'codigo' }],
+    impresos: [{ texto: '(dirección >> 3) + 0x7fff8000', en: [0, 0], cuerpo: 1.6, letra: 'codigo' }],
     aparte: [0, 6, 0],
     turno: 0.6,
   },
@@ -261,7 +271,7 @@ const LO_DEMAS: readonly Solido[] = [
     en: [BYTES / 2 + 5.4, 0.5, 0],
     mide: [2.4, 3, FONDO - 2],
     material: 'papel',
-    impresos: [{ texto: 'b', en: [0, 0], cuerpo: 1.6 }],
+    impresos: [{ texto: 'b', en: [0, 0.8], cuerpo: 1.6 }],
     aparte: [6, 3, 0],
     turno: 0.7,
   },
@@ -282,7 +292,7 @@ const LO_DEMAS: readonly Solido[] = [
     pieza: 'cuarentena',
     forma: 'hilo',
     en: [enX(BYTES) - 0.5, 0.6, 0],
-    hasta: [BYTES / 2 + 5.4, 3.5, 0],
+    hasta: [BYTES / 2 + 5.4, 3.5, -1.2],
     radio: 0.06,
     arco: 2,
     material: 'cobre',
@@ -294,10 +304,7 @@ export const montaje = (estado: Estado): Montaje => ({
   pose: { mira: [4, 3, -7], distancia: 92, grados: -16, altura: 34 },
   solidos: [
     ...LO_DEMAS,
-    ...TRAMOS.flatMap((_, indice) => {
-      const solido = tramo(indice);
-      return solido === null ? [] : [solido];
-    }),
+    ...TRAMOS.flatMap((_, indice) => tramo(indice)),
     ...SOMBRA.flatMap((_, grupo) => vaso(grupo)),
     ...ACCESOS.flatMap((acceso) => lectura(acceso, estado)),
   ],

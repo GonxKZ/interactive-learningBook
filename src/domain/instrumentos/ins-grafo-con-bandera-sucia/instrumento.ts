@@ -101,7 +101,7 @@ export const mesaDelPuerto: Mesa<Configuracion, Estado, Accion, Suceso> = {
       fotogramas: [0, 1, 2, 11],
       prediccion: {
         pregunta: '¿Cuántos productos se ahorra la bandera, comparada con rehacer al mover?',
-        opciones: ['Los 14 de siempre', 'Unos pocos', 'Ninguno'],
+        opciones: ['14, como sin preguntar', 'Unos pocos', 'Ninguno'],
         segun: 'esta-historia',
         correcta: ([{ estado: final }]) => {
           const ahorra = final.total.alMover - final.total.conBandera;

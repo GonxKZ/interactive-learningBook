@@ -87,6 +87,17 @@ function DeLaGrua({
 
 /* — El puerto ————————————————————————————————————————————————————————————————— */
 
+/** Tapa la grúa 2. Lo de detrás se dibuja encima, a trazos, como en un plano. */
+const Edificio = () => (
+  <div className="puerto__edificio" style={en({ x: 27 * (GRUAS - 1) })}>
+    <svg viewBox="0 0 29 29" aria-hidden>
+      <path d="M0 29V0H29V29" />
+      <path d="M-.6 .9V-.5H29.6V.9Z" />
+    </svg>
+    <span>edificio</span>
+  </div>
+);
+
 function Puerto({ estado, pieza, escondida }: Con & { readonly escondida: boolean }) {
   const { nodos } = estado;
   const [suelo] = nodos;
@@ -95,7 +106,7 @@ function Puerto({ estado, pieza, escondida }: Con & { readonly escondida: boolea
   return (
     <div className="puerto__marco">
       <div className="puerto__muelle">
-        {escondida && <span className="puerto__edificio" style={en({ x: 27 * (GRUAS - 1) })} aria-hidden />}
+        {escondida && <Edificio />}
         {nodos.map((nodo) => {
           const quien = nodo.de === null ? undefined : nodos[nodo.de];
           return quien === undefined || nodo.clase === 'suelto' ? null : (
@@ -135,6 +146,14 @@ function Cadena({ estado: { nodos }, pieza }: Con) {
     </div>
   );
 }
+
+/** Lo que quieren decir el × y los trazos, que están en el dibujo en los dos árboles. */
+const Clave = ({ ocultas }: Pick<Configuracion, 'ocultas'>) => (
+  <p className="puerto__clave">
+    <b>×3</b>, tres cálculos si se rehace al mover.
+    {ocultas !== 'ninguna' && ' A trazos, lo que no se pinta, como quedó la última vez.'}
+  </p>
+);
 
 /* — Lo que se puede hacer ————————————————————————————————————————————————————— */
 
@@ -191,6 +210,7 @@ function Vista(props: Props) {
   const { estado, pieza, configuracion } = props;
   return (
     <div className="puerto banco__desliza">
+      <Clave ocultas={configuracion.ocultas} />
       {configuracion.arbol.tipo === 'cadena' ? (
         <Cadena estado={estado} pieza={pieza} />
       ) : (
@@ -207,7 +227,7 @@ function Vista(props: Props) {
 const ROTULOS: Readonly<Record<Guion, string>> = {
   nada: 'Nada',
   una: 'La última, que casi no lleva nada',
-  cinco: 'Cinco, y cada una lleva a la siguiente',
+  cinco: 'Hasta cinco, y cada una lleva a la siguiente',
   suelo: 'El suelo, que las lleva a todas',
   todas: 'Todas',
 };

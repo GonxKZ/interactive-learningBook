@@ -14,7 +14,8 @@ const conLasCuentas = (cambian: readonly string[]): readonly string[] => [
 function alMover({ pieza, marcadas, rehechas, productos: cuesta }: Suceso & { tipo: 'mueve' }): string {
   const yaTenian = rehechas.length - marcadas.length;
   const bandera = (): string => {
-    if (marcadas.length === 0) return 'Ya tenía la bandera puesta, y todas las que lleva también.';
+    if (marcadas.length === 0)
+      return `Ya tenía la bandera puesta${rehechas.length > 1 ? ', y todas las que lleva también' : ''}.`;
     const pone = `Se pone la bandera en ${piezasQueSon(marcadas.length)} y no se calcula nada.`;
     return yaTenian === 0 ? pone : `${pone} Las otras ${yaTenian} ya la tenían.`;
   };

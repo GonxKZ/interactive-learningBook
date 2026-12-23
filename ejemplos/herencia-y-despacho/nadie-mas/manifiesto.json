@@ -1,0 +1,33 @@
+{
+  "id": "herencia-y-despacho/nadie-mas",
+  "titulo": "Un namespace sin nombre",
+  "archivos": [
+    "abierto.cpp",
+    "cerrado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "abierto",
+      "titulo": "Las mismas clases, fuera de él",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c abierto.cpp && objdump -d -M intel --no-show-raw-insn -r -C abierto.o | sed -n '/<uno_mas.*>:/,/ret/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmp    rax,rdx"
+        }
+      }
+    },
+    {
+      "id": "cerrado",
+      "titulo": "Con él",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c cerrado.cpp && objdump -d -M intel --no-show-raw-insn -r -C cerrado.o | sed -n '/<uno_mas.*>:/,/ret/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "addsd"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

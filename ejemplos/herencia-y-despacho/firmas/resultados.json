@@ -1,6 +1,6 @@
 {
   "id": "herencia-y-despacho/firmas",
-  "huella": "f3d0f151f705a04adafc21c701d1f86aa2b67a48359e0f23a368a4a1d00d260d",
+  "huella": "82409e3caf6b18fedb6f6d1b291ae3b7b094342adef8b0edbcc63c8b94331e85",
   "huellas": {
     "manifiesto": "a96f460205e7ea2c35a7c96c3615e1024cfc5415c20947e470830a8b4e8c9c4f",
     "archivos": [
@@ -14,11 +14,11 @@
       },
       {
         "nombre": "final.cpp",
-        "huella": "3b42abc651151327b454d1724a622dfaa5351d44b0b70167341188ce5529b08f"
+        "huella": "f0d893590eb62ad49022caad85f351925ca277e693d2757b22e7038162125c0f"
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:22:43.136Z",
+  "ejecutado": "2026-12-23T09:01:26.537Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -54,7 +54,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c final.cpp 2>&1 | grep error; exit 1",
       "codigoDeSalida": 1,
       "senal": null,
-      "salida": "final.cpp:13:12: error: virtual function ‘virtual double Porcentaje::valor() const’ overriding final function\nfinal.cpp:18:8: error: cannot derive from ‘final’ base ‘Cerrada’ in derived type ‘Otra’\n",
+      "salida": "final.cpp:13:12: error: virtual function ‘virtual double Porcentaje::valor() const’ overriding final function\nfinal.cpp:17:8: error: cannot derive from ‘final’ base ‘Cerrada’ in derived type ‘Otra’\n",
       "errores": ""
     }
   ]

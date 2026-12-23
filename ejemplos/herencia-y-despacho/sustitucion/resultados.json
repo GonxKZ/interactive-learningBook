@@ -1,16 +1,16 @@
 {
   "id": "herencia-y-despacho/sustitucion",
-  "huella": "e4cf831f5dd52bb5797ebfa19088bed0cb159bd95820453cedc8cc964489c51c",
+  "huella": "d16db304d0300e80a7306459d39801045604e399ea26e1d398100b554ac2c331",
   "huellas": {
     "manifiesto": "e10f78fa7c019d3e314fb35af544a5451e60de404344c3a57e0dc34a4a857806",
     "archivos": [
       {
         "nombre": "rectangulo.cpp",
-        "huella": "61ec2b27ac9f0252573e025507d705b9a00646652e0638a2494905fd78bb0562"
+        "huella": "aeb9f4cea551269776f2703ef25c1295f11a99acfd0b724f555708cc2f5d5b56"
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:23:15.308Z",
+  "ejecutado": "2026-12-23T09:01:26.490Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

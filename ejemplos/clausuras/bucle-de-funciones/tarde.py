@@ -1,8 +1,10 @@
 from functools import partial
 
+# region: botones
 botones = []
 for i in range(3):
     botones.append(lambda: i)
+# endregion
 print("tres botones:", [boton() for boton in botones])
 
 i = 100

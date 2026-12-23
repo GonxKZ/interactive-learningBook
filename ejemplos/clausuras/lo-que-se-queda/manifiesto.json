@@ -64,6 +64,17 @@
           "contiene": "100.0 millones"
         }
       }
+    },
+    {
+      "id": "contexto",
+      "titulo": "El objeto que crea V8 al entrar en con_vecina",
+      "orden": "node --expose-gc --print-bytecode --print-bytecode-filter=con_vecina vecinas.mjs | grep -o 'CreateFunctionContext.*'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2]"
+        }
+      }
     }
   ],
   "determinista": true

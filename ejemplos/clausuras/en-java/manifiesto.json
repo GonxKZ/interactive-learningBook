@@ -5,7 +5,8 @@
     "Lambdas.java",
     "Instancias.java",
     "NoCambia.java",
-    "Caliente.java"
+    "Caliente.java",
+    "Contador.java"
   ],
   "pasos": [
     {
@@ -47,6 +48,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "0 bytes por clausura"
+        }
+      }
+    },
+    {
+      "id": "con-array",
+      "titulo": "Un contador con un array de un elemento",
+      "orden": "javac Contador.java && java Contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "segunda llamada: 2"
         }
       }
     }

@@ -1,8 +1,8 @@
 {
   "id": "clausuras/en-java",
-  "huella": "187c6b55e6d947d8a1e0f42cf4bcfc872b7c18b187400dfaadec9b4229394ab3",
+  "huella": "dd0a9f92f9caf75e9ae73454210c245292bbc965cece4f8acc608530c1f76536",
   "huellas": {
-    "manifiesto": "15efb4ed14b4ac158887437cd2dc45cb5e39f976dd5bc9de1049ee52fa108e46",
+    "manifiesto": "3e39fd47bed9dd9a109f60e9b8115cc1618e7165e2ce7f3085941664e32578f0",
     "archivos": [
       {
         "nombre": "Lambdas.java",
@@ -19,10 +19,14 @@
       {
         "nombre": "Caliente.java",
         "huella": "3b79c053ac385a9cde06d8f1216f6803450a0ec0021771ad0a3275f0f160c85b"
+      },
+      {
+        "nombre": "Contador.java",
+        "huella": "eb969b2f9d24a6a92fb1696f237f3367120cd30ae43895a594b981389a45899a"
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:34:04.398Z",
+  "ejecutado": "2026-12-23T03:51:18.239Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -61,6 +65,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "recién arrancado: 16 bytes por clausura\ndespués de un rato: 0 bytes por clausura\n",
+      "errores": ""
+    },
+    {
+      "id": "con-array",
+      "orden": "javac Contador.java && java Contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "segunda llamada: 2\n",
       "errores": ""
     }
   ]

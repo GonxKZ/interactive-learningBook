@@ -14,6 +14,9 @@ const UNIDADES: Readonly<Record<string, number>> = {
   GHz: 1e9,
   fF: 1e-15,
   ms: 1e-3,
+  µs: 1e-6,
+  KiB: 1024,
+  MiB: 1024 ** 2,
   MB: 1e6,
   'MB/s': 1e6,
 };

@@ -1,6 +1,6 @@
 /** La traducción de una dirección en Chrome: cada índice abre su tabla, y con la TLB las tablas se quedan cerradas. */
 import { expect, test } from '@playwright/test';
-import { abrir, alPaso, pieza, recorrer, tocar } from '../lab03/en-marcha.ts';
+import { abrir, alPaso, historia, pieza, recorrer, tocar } from '../lab03/en-marcha.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
@@ -41,7 +41,7 @@ test('cada trozo de la dirección abre la tabla siguiente, hasta llegar al dato'
 
 test('al saltar de página se vuelven a leer las tablas, y lo que ya se sabía se ahorra', async ({ page }) => {
   const { lamina, errores } = await abrir(page, url(), 'la-chuleta', 390);
-  const ahorradas = pieza(lamina, 'cuentas').locator('[data-ahorrada]');
+  const ahorradas = pieza(historia(lamina, 0), 'cuentas').locator('[data-ahorrada]');
   await alPaso(lamina, 1);
   await expect(ahorradas).toHaveCount(0);
   await alPaso(lamina, 2);

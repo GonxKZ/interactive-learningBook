@@ -1,0 +1,29 @@
+{
+  "id": "patrones-de-juegos/guardar",
+  "huella": "baa506d8c6c5c2cf9f71a21178ef040f5246ef34c9ae0203ea35ec8f39ac8c5c",
+  "huellas": {
+    "manifiesto": "e33a15ca51a4915f6166bdfab306e190560441bad30fa1f36a67b8fa383fa052",
+    "archivos": [
+      {
+        "nombre": "guardar.cpp",
+        "huella": "95510cb30c246d02b5546f531d28bafd47a6d0ffcc003ba4c08742f49bdb1629"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:40:08.789Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "guardar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "400 casillas cambian      juntas                sueltas\ncada bandera vigila    envíos   bytes      envíos    bytes   banderas\n      1 x 1              400   19200         399    19152       8192\n      4 x 4               25    7200         391   112608        512\n     16 x 16               4   16512         212   875136         32\n     64 x 64               1   65568          16  1049088          2\n    256 x 256              1 1048608           1  1048608          1\n\nesperabytes en total      de una vez  se pueden perder\n     1        197840              64                 0\n    10        141024             544                31\n    60        112752            2400               148\n   600         91648           17568              1097\n  3600         81952           81952              5121\n",
+      "errores": ""
+    }
+  ]
+}

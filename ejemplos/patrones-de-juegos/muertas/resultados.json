@@ -1,0 +1,50 @@
+{
+  "id": "patrones-de-juegos/muertas",
+  "huella": "55383f1f0be5f13e2bd3e7bfa57a71cf3182a26b99c3d9eafeae1fcf224bc39c",
+  "huellas": {
+    "manifiesto": "9bee6316a3fbd7881453a31eefd1001fd694db6dda3b1a481d018cae11e30e27",
+    "archivos": [
+      {
+        "nombre": "reserva.hpp",
+        "huella": "4ff1408445901380c20e7301ae4a3a07b448e79ca9282b0eaad1315c9ae608ac"
+      },
+      {
+        "nombre": "mirar.cpp",
+        "huella": "6aed49d9cc5838d3acc6530c9124ce4f54dc86c1a75075065faa845211d681b3"
+      },
+      {
+        "nombre": "coste.cpp",
+        "huella": "a0b15a36d550ec5201315b26c03fb49906174bf894366e09d7bf9cb9fd21f602"
+      },
+      {
+        "nombre": "coste.sh",
+        "huella": "062608059fe4343bc94737ddea8b898f803595b93a6fa872061b579c9279f122"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:41:01.911Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mirar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror mirar.cpp -o mirar && ./mirar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin lista 24, con un número 24, con un puntero 32 bytes\nla 0 la 3 la 1 y ya no quedan: true\nroja y azul son la misma: true, y está en x = 9\ncon     0 encendidas mira      1\ncon  5000 encendidas mira   5001\ncon  9000 encendidas mira   9001\ncon  9999 encendidas mira  10000\n",
+      "errores": ""
+    },
+    {
+      "id": "coste",
+      "orden": "bash coste.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "new          116.0\nreserva       36.0\n",
+      "errores": ""
+    }
+  ]
+}

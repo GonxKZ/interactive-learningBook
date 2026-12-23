@@ -1,0 +1,46 @@
+{
+  "id": "patrones-de-juegos/pool",
+  "huella": "327c05de2475e4a6aa061e50a08a59121f57287a4a5d6c3ff7d87ad0fd1952a2",
+  "huellas": {
+    "manifiesto": "633d2a06bf46f3da361634a6bf4828136c13412be95262cd3aff45b0e2487549",
+    "archivos": [
+      {
+        "nombre": "monton.cpp",
+        "huella": "7bcd630daf02baceb6632897ff3a8ca2802b2709baf42b555889f6eae82a3cd9"
+      },
+      {
+        "nombre": "monton.sh",
+        "huella": "2f9f0a1ab2aefc5f0dacd517cfe00e7919bb439cb0c3bd1c08b8f6e57e5075c8"
+      },
+      {
+        "nombre": "llena.cpp",
+        "huella": "4e2914aa5477d87b155e24454a81f312369576098992652faf8180b1b320e36c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:41:33.848Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "monton",
+      "orden": "bash monton.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "chispas  algo se queda     mide     libre   trozos  el mayor\n   new              1      1128       868      255        14\n   new              4       988       866      102        48\n   new             20       952       867       50        70\n  pool              1       256         0        1         0\n  pool              4       120         0        1         0\n  pool             20        84         2        1         2\n",
+      "errores": ""
+    },
+    {
+      "id": "llena",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror llena.cpp -o llena && ./llena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la del soplete echa humo: true\n\npiden 300, caben 100     nacen  cortadas   les quedaba\nno se crea                 100         0             0\nse quitan las viejas       300       200             6\n",
+      "errores": ""
+    }
+  ]
+}

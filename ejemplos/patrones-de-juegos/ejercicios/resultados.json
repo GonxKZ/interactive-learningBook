@@ -1,0 +1,41 @@
+{
+  "id": "patrones-de-juegos/ejercicios",
+  "huella": "b7cfa77b9bedd5b9b1945b4944bd349daf5441fff4561321b5eb7009c183e81a",
+  "huellas": {
+    "manifiesto": "c9c69c8d5445ecd47dc9d6a44ac53b13218c6c035834147cf519a35ac4afa9a7",
+    "archivos": [
+      {
+        "nombre": "anillo8.cpp",
+        "huella": "97cd55066c795213f0858ad72dc2f95ec2d4fc15379027e5cd06f1c65ef4393d"
+      },
+      {
+        "nombre": "tipos.cpp",
+        "huella": "98cd06446050f839d39fddac8cebf4a6ce568809af0f3476ac6a80b966fb0556"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:39:41.511Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "anillo8",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror anillo8.cpp -o anillo8 && ./anillo8",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  9 10 11  4  5  6  7  8\ncabeza 6, cola 3, esperan 5\n",
+      "errores": ""
+    },
+    {
+      "id": "tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror tipos.cpp -o tipos && ./tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "perro      3 m: muerde\n               muerde\nperro     10 m: corre\n               corre\nperro    100 m: corre\n               corre\ntorreta    3 m: dispara\n               dispara\ntorreta   10 m: dispara\n               dispara\ntorreta  100 m: espera\n               espera\ncamion     3 m: embiste\n               embiste\ncamion    10 m: embiste\n               embiste\ncamion   100 m: embiste\n               embiste\n",
+      "errores": ""
+    }
+  ]
+}

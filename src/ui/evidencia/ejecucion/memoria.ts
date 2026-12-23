@@ -120,7 +120,9 @@ function principioDe(memoria: Memoria, apuntaA: string): string {
   if (destino === null || destino.byte > 0) return apuntaA;
   const ficha = memoria.fichas.get(destino.id);
   if (ficha === undefined) return destino.id;
-  if (ficha.padre?.desplazamiento === ficha.dato.desplazamiento) return principioDe(memoria, ficha.padre.id);
+  const { padre, dato } = ficha;
+  if (padre !== null && dato.desplazamiento !== null && padre.desplazamiento === dato.desplazamiento)
+    return principioDe(memoria, padre.id);
   return esRaizDeBloque(ficha) ? ficha.contenedor.id : ficha.dato.id;
 }
 
@@ -171,6 +173,10 @@ export function esTexto(dato: DatoEnMemoria): boolean {
     (dato.valor.startsWith('"') || dato.tipo.endsWith(']'))
   );
 }
+
+/** Un objeto de Python o de Java sin nada dentro que enseñar: una lista vacía, o uno del que solo se sabe el tipo. */
+export const estaVacio = ({ bytes, valor, apuntaA, partes }: DatoEnMemoria): boolean =>
+  bytes === null && valor === '' && apuntaA === null && partes.length === 0;
 
 /** Los datos que no se dividen más, en orden: los que de verdad ocupan bytes. */
 export function hojas(dato: DatoEnMemoria): readonly DatoEnMemoria[] {

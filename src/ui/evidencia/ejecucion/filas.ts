@@ -5,7 +5,7 @@
  * derecha; un `int` ocupa media fila y un puntero, la fila entera. Los bytes que no son de nadie se ven.
  */
 import type { DatoEnMemoria, TramoDeMemoria } from '#dominio/evidencia/evidencia.ts';
-import { esTexto } from './memoria.ts';
+import { estaVacio, esTexto } from './memoria.ts';
 
 export const PALABRA = 8;
 
@@ -78,16 +78,12 @@ const palabraDe = (desplazamiento: number): number => Math.floor(desplazamiento 
 /** Tiene un nombre que no cabe en sus casillas: va encima, como el título de una columna. */
 const llevaRotulo = (dato: DatoEnMemoria): boolean => dato.partes.length > 0 || esTexto(dato);
 
-/** Un dato por fila, sin escala: lo que se puede hacer si el lenguaje no dice qué ocupa cada cosa. */
-function sinEscala(hojas: readonly Hoja[]): readonly Fila[] {
-  return hojas.map(({ dato, nombre }, lugar) => ({
-    clase: 'datos',
-    desplazamiento: lugar * PALABRA,
-    piezas: [{ dato, nombre, byte: 0, x: 0, ancho: PALABRA }],
-    rellenos: [],
-    rotulos: [],
-  }));
-}
+/** El que se sabe dónde está y cuánto ocupa. En Python y en Java el lenguaje no lo dice, y de esos no hay escala. */
+type Medida = Hoja & {
+  readonly dato: DatoEnMemoria & { readonly desplazamiento: number; readonly bytes: number };
+};
+const tieneSitio = (hoja: Hoja): hoja is Medida =>
+  hoja.dato.desplazamiento !== null && hoja.dato.bytes !== null;
 
 function rellenosDe(piezas: readonly PiezaDeFila[]): readonly { x: number; ancho: number }[] {
   const libres: { x: number; ancho: number }[] = [];
@@ -113,7 +109,8 @@ function cuantosHay(filas: readonly FilaDeDatos[], raiz: DatoEnMemoria): number 
 function sinGrabar(raiz: DatoEnMemoria): number {
   const [primera] = raiz.partes;
   // En un texto, en una estructura, o si no se sabe lo que ocupa cada parte, están todos.
-  if (esTexto(raiz) || primera?.nombre !== '[0]' || primera.bytes === 0) return 0;
+  if (esTexto(raiz) || primera?.nombre !== '[0]' || raiz.bytes === null) return 0;
+  if (primera.bytes === null || primera.bytes === 0) return 0;
   const todos = Math.round(raiz.bytes / primera.bytes) * hojasDe(primera, primera, '').length;
   return Math.max(0, todos - hojasDe(raiz, raiz, '').length);
 }
@@ -181,10 +178,38 @@ function doblar(
   return dobladas;
 }
 
+/**
+ * Un dato por fila, sin escala: lo que se puede hacer si el lenguaje no dice qué ocupa cada cosa. Las filas van en el
+ * orden en que se leen, que no es el de la memoria.
+ */
+function sinEscala(hojas: readonly Hoja[], opciones: OpcionesDeFilas): readonly Fila[] {
+  const porRaiz = Map.groupBy(
+    hojas.filter(({ dato }) => !estaVacio(dato)),
+    ({ raiz }) => raiz,
+  );
+  let lugar = 0;
+  return [...porRaiz].flatMap(([raiz, suyas]) => {
+    const filas = suyas.map(({ dato, nombre }, i): FilaDeDatos => ({
+      clase: 'datos',
+      desplazamiento: lugar++ * PALABRA,
+      // El nombre de la zona ya está en su pestaña.
+      piezas: [{ dato, nombre: dato.id === opciones.sinRotulo ? '' : nombre, byte: 0, x: 0, ancho: PALABRA }],
+      rellenos: [],
+      rotulos: i === 0 && llevaRotulo(raiz) && raiz.id !== opciones.sinRotulo ? [{ dato: raiz, x: 0 }] : [],
+    }));
+    return raiz.partes.length === 0 ? filas : recortar(filas, raiz, opciones);
+  });
+}
+
 export function filasDe(datos: readonly DatoEnMemoria[], opciones: OpcionesDeFilas): readonly Fila[] {
   const hojas = datos.flatMap((dato) => hojasDe(dato, dato, ''));
-  const medidas = hojas.filter(({ dato }) => dato.bytes > 0);
-  if (medidas.length === 0 && hojas.length > 0) return sinEscala(hojas);
+  // Uno de cero bytes no ocupa ninguna fila. Del que no se sabe lo que ocupa hay que enseñar lo que vale igual.
+  const medidas = hojas.filter(tieneSitio).filter(({ dato }) => dato.bytes > 0);
+  const sinSitio = hojas.filter((hoja) => !tieneSitio(hoja));
+  const raices = new Map(hojas.map(({ dato, raiz }) => [dato.id, raiz]));
+  const dobladas = (filas: readonly Fila[]): readonly Fila[] =>
+    opciones.aLaVista === undefined ? filas : doblar(filas, raices, opciones.aLaVista);
+  if (medidas.length === 0 && hojas.length > 0) return dobladas(sinEscala(hojas, opciones));
   if (medidas.length === 0 && opciones.tramo === undefined) return [];
 
   const inicio = palabraDe(
@@ -195,9 +220,7 @@ export function filasDe(datos: readonly DatoEnMemoria[], opciones: OpcionesDeFil
 
   // Cada hoja, partida por palabras. Lo que comparte bytes con otra (una unión) va en una fila aparte.
   const capas = new Map<number, PiezaDeFila[][]>();
-  const raices = new Map<string, DatoEnMemoria>();
-  for (const { dato, nombre, raiz } of medidas) {
-    raices.set(dato.id, raiz);
+  for (const { dato, nombre } of medidas) {
     const final = dato.desplazamiento + dato.bytes;
     for (let palabra = palabraDe(dato.desplazamiento); palabra < final; palabra += PALABRA) {
       const desde = Math.max(palabra, dato.desplazamiento);
@@ -260,5 +283,6 @@ export function filasDe(datos: readonly DatoEnMemoria[], opciones: OpcionesDeFil
   }
   cerrar();
   cerrarHueco(palabraDe(fin + PALABRA - 1));
-  return opciones.aLaVista === undefined ? filas : doblar(filas, raices, opciones.aLaVista);
+  filas.push(...sinEscala(sinSitio, opciones));
+  return dobladas(filas);
 }

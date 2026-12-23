@@ -141,6 +141,10 @@ const EN_BREVE: Readonly<Record<string, string>> = {
   '.tdata': 'de cada hilo',
 };
 
+/** Lo que ocupa un bloque. Si el lenguaje no lo dice, de qué tipo es lo que guarda. */
+const loQueEs = ({ bytes, tipo }: { readonly bytes: number | null; readonly tipo: string }): string =>
+  bytes === null ? tipo : plural(bytes, 'byte', 'bytes');
+
 /** Lo que se lee en la pestaña de una hoja, y lo que la nombra para quien no la ve. */
 function pestanaDe({ que }: Hoja): { readonly titulo: string; readonly nota: string; readonly dice: string } {
   switch (que.clase) {
@@ -153,8 +157,8 @@ function pestanaDe({ que }: Hoja): { readonly titulo: string; readonly nota: str
     case 'bloque':
       return {
         titulo: `bloque ${que.numero}`,
-        nota: que.libre ? 'libre' : plural(que.bytes, 'byte', 'bytes'),
-        dice: `Bloque ${que.numero}, ${plural(que.bytes, 'byte', 'bytes')}${que.libre ? ', ya libre' : ''}`,
+        nota: que.libre ? (que.bytes === null ? 'destruido' : 'libre') : loQueEs(que),
+        dice: `Bloque ${que.numero}, ${loQueEs(que)}${que.libre ? (que.bytes === null ? ', ya destruido' : ', ya libre') : ''}`,
       };
     case 'region':
       return {

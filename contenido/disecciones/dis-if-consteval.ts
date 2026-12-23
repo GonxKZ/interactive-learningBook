@@ -57,8 +57,9 @@ const diseccion: Diseccion = {
       nombre: 'Las llaves',
       categoria: 'norma',
       queEs: 'Aquí son obligatorias, aunque haya una sola línea.',
-      porQue: 'Sin ellas se podría confundir de quién es un `else`.',
-      cita: { recurso: CPP23, lugar: '§8.5.2, párr. 4' },
+      porQue:
+        'La propuesta reconoce que no hacen falta. Están para que se vea que dentro valen otras reglas, como en `try`.',
+      cita: { recurso: '08-paper-2021-revzin-p1938r3-if-consteval', lugar: '§4.4' },
     },
     {
       id: 'ejecutar',
@@ -89,7 +90,7 @@ const diseccion: Diseccion = {
       tipo: 'protege',
       desde: 'llaves',
       hacia: 'ejecutar',
-      explicacion: 'Dejan claro que el `else` es de esta pregunta.',
+      explicacion: 'Separan los dos caminos de la pregunta.',
     },
   ],
   recorridos: [

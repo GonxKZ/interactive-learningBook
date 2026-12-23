@@ -65,11 +65,12 @@ Una <Define id="funcion-constexpr">función `constexpr`</Define> se puede llamar
 
 Una variable de fuera de las funciones, o una `static`, tiene un sitio fijo en la memoria y su primer valor puede ir ya escrito en el ejecutable. El compilador intenta calcularlo, y como `donde()` se deja, lo consigue. Una local se crea cada vez que se entra en la función, así que su valor se calcula entonces.
 
-La norma llama <Define id="evaluacion-constante">evaluación constante</Define> a la que hace el compilador, y tiene una lista cerrada de los sitios donde la hay seguro <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 19" />:
+La norma llama <Define id="evaluacion-constante">evaluación constante</Define> a la que hace el compilador, y tiene una lista de los sitios donde la hay seguro <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 19" />:
 
 - donde se pide una constante, como el tamaño de un array, un <T id="argumento-de-plantilla" adelanto="lo que se le da a una plantilla entre los ángulos, un tipo o un valor">argumento de plantilla</T>, un `case` o un `static_assert`;
 - la condición de un `if constexpr`;
 - una llamada a una función `consteval`;
+- comprobar si un tipo cumple un requisito, como se hace con los <C id="conceptos">conceptos</C>;
 - el valor inicial de una variable que se puede usar como constante o que nace con el valor ya puesto.
 
 En el último punto cabe algo que casi nadie espera. Esta otra versión de `donde` devuelve 1 en el compilador y 2 en el programa:
@@ -107,7 +108,7 @@ Una <Define id="expresion-constante">expresión constante</Define> es la que el 
 | `sin_valor` | Usa una variable a la que no se ha dado valor | No hay nada que leer |
 | `caducado` | Usa una referencia a algo que ya no existe | El objeto se ha acabado |
 
-La primera y la segunda se rechazan porque falta un dato. Las otras cuatro son errores del programa, de los que fuera de aquí a menudo no avisa nadie. Este es `fuera`:
+A `llama` le falta el permiso y a `lee`, un dato que no se sabe hasta que el programa se ejecute. Las otras cuatro son errores del programa, de los que fuera de aquí a menudo no avisa nadie. Este es `fuera`:
 
 <Codigo ejemplo="evaluar-al-compilar/impedimentos" archivo="fuera.cpp" resalta="3,6" />
 
@@ -156,7 +157,11 @@ En las llamadas coinciden. En los bucles, GCC cuenta las vueltas de cada uno y s
 
 <Desarrolla tema="tipos-literales" />
 
-Si en la cuenta participa un objeto de una clase, el compilador tiene que construirlo y destruirlo él. Los tipos con los que puede se llaman <Define id="tipo-literal">tipos literales</Define>. Lo son los números, los punteros, las referencias, los arrays de tipos literales y las clases que cumplen dos condiciones, tener un destructor `constexpr` y poder construirse, bien por no tener constructores, bien por tener alguno que sea `constexpr` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 10" />.
+Si en la cuenta participa un objeto de una clase, el compilador tiene que construirlo y destruirlo él. Los tipos con los que puede se llaman <Define id="tipo-literal">tipos literales</Define>. Lo son los números, los punteros, las referencias, los arrays de tipos literales y algunas clases. A una clase se le piden tres cosas <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 10" />:
+
+- que su destructor sea `constexpr`, y el que pone el compilador ya lo es si puede;
+- que se pueda construir, bien por no tener constructores, bien por tener alguno que sea `constexpr`;
+- que sus miembros y sus clases base sean también tipos literales.
 
 <Codigo ejemplo="evaluar-al-compilar/literales" archivo="tipos.cpp" resalta="5,10,13,14" />
 
@@ -172,7 +177,7 @@ A una clase con un destructor que libera memoria sí se le puede poner desde C++
 
 Con C++17 ninguna clase que tuviera un destructor escrito a mano era un tipo literal, así que `std::vector`, `std::string` y casi todo lo que maneja memoria se quedaba fuera. Al quitar esa regla entraron de golpe.
 
-## Memoria que se pide y se devuelve sin salir del compilador
+## Memoria que se pide y se libera sin salir del compilador
 
 <Desarrolla tema="memoria-al-compilar" />
 

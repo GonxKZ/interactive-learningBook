@@ -8,7 +8,7 @@ export default definirTermino({
   necesidad:
     'El compilador puede sumar dos enteros. Para que pueda crear un `Punto` hay que saber qué clases es capaz de construir y de destruir él solo.',
   definicion:
-    'Un tipo del que se puede crear un objeto mientras se compila. Lo son los números, los punteros, los arrays de ellos y las clases que tienen algún constructor `constexpr` y un destructor que también lo es.',
+    'Un tipo del que se puede crear un objeto mientras se compila. Lo son los números, los punteros, los arrays de ellos y las clases con un destructor `constexpr` que se pueden construir al compilar y cuyos miembros y bases son también tipos literales.',
   frontera:
     'Que el tipo lo sea no quiere decir que cualquier objeto suyo valga. `std::vector` lo es, y un vector con elementos no se puede guardar en una variable `constexpr`.',
   falsosAmigos: [

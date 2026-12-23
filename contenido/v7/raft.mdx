@@ -21,7 +21,7 @@ No puede ser la copia. Lo que ella ve es que el primario no contesta, y eso es l
 
 Se puede poner una tercera máquina que vigile a las dos y diga quién manda, y entonces nadie duda. Es lo que hace un <C id="gfs-mapreduce-y-bigtable">sistema de archivos de Google</C> con sus copias. Pero ahora hay una máquina que, si se apaga, deja a todas las demás sin quien decida, y volvemos a la misma pregunta un piso más arriba. Durante mucho tiempo se quedó ahí, con una persona a la que despertaban de madrugada para que mirase qué había pasado <F id="16_gui_2026_mit_65840_raft_lecture_notes" en="«this difficulty seemed insurmountable…»" />.
 
-Lo que quita a la persona es que mandar dependa de más de la mitad de un grupo. Dos mitades y pico no caben en un grupo, así que no puede haber dos que las tengan a la vez. Paxos lo hace así, y Raft también.
+Lo que quita a la persona es que mandar dependa de más de la mitad de un grupo. En un grupo de cinco no caben dos grupos de tres sin repetir a alguien, así que no puede haber dos que ganen a la vez. Paxos lo hace así, y Raft también.
 
 ## Un algoritmo pensado para que se entienda
 
@@ -112,6 +112,8 @@ Lo hemos simulado con cinco máquinas. El líder se apaga, los mensajes tardan e
 <Salida ejemplo="raft/servidor" paso="plazos" />
 
 Sin azar no se acaba en los diez segundos que dura cada prueba. Los autores midieron algo parecido con máquinas de verdad y mensajes de unos 15 milisegundos. Sin azar pasaban de diez segundos, con 5 milisegundos bastaban 287 en la mitad de los casos, y con 50, el peor de mil intentos tardó 513. Recomiendan entre 150 y 300 <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§9.3, pp. 15-16" />.
+
+Con 5 milisegundos a nosotros nos salen 1665 y a ellos 287. En el programa todos los mensajes tardan casi lo mismo, entre 5 y 10, y con tan poco azar en el plazo las máquinas se presentan casi a la vez y sus votos se cruzan. En una red de verdad unos mensajes llegan mucho antes que otros, y eso también separa a las que se presentan. Si en el programa tardan entre 1 y 14, que de media es igual, la mitad de las pruebas acaba en poco más de medio segundo. De 25 en adelante el plazo separa a las máquinas él solo, y la red importa mucho menos.
 
 La primera idea que tuvieron era otra. Cada máquina tendría un puesto, y si se presentaban dos ganaría la de puesto más alto. Encontraron que la de puesto más bajo podía tener que esperar a que la otra se apagara para volver a intentarlo, y que si lo intentaba antes de tiempo estropeaba una elección que iba bien. Lo arreglaron varias veces y cada arreglo traía un caso nuevo, hasta que vieron que con el azar no hacía falta pensar en ninguno <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.2, p. 6" />.
 
@@ -216,11 +218,11 @@ En el laboratorio están las dos versiones una al lado de la otra:
 
 <Desarrolla tema="argumento-de-seguridad" />
 
-Con esa regla se puede razonar que no se pierde nada. Supongamos que sí. Un líder confirma una entrada en su mandato, digamos el 5, y más adelante gana alguien que no la tiene. De todos los que ganaron sin tenerla nos quedamos con el primero.
+Con esa regla se puede razonar que no se pierde nada. Supongamos que sí. Un líder confirma una entrada de su mandato, digamos el 5, y más adelante gana alguien que no la tiene. De todos los que ganaron sin tenerla nos quedamos con el primero.
 
 La entrada estaba en más de la mitad, y al que ganó le votó más de la mitad. Al menos una máquina hizo las dos cosas, guardar la entrada y votarle. Llamémosla Vera. Vera recibió la entrada antes de votar, porque después ya habría estado en un mandato mayor y se la habría rechazado al líder del 5. Y al votar todavía la tenía, porque todos los líderes que hubo en medio la tenían también, y un líder solo quita lo que choca con lo suyo.
 
-Si Vera votó al nuevo, el registro de él estaba por lo menos tan al día como el de ella. Hay dos maneras. Si las últimas entradas de los dos eran del mismo mandato, el de él era igual de largo o más, y como los registros coinciden, contenía todo lo de Vera. La entrada también. Si la última de él era de un mandato mayor que la de Vera, y por tanto mayor que 5, la puso un líder anterior a él. Ese líder sí tenía la entrada, porque el nuevo es el primero al que le falta, y por la misma coincidencia el nuevo también la tiene <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.4.3, p. 9" />.
+Si Vera votó al nuevo, el registro de él estaba por lo menos tan al día como el de ella. Hay dos maneras. Si las últimas entradas de los dos eran del mismo mandato, las puso el mismo líder y el de él era igual de largo o más, y como los registros coinciden, contenía todo lo de Vera. La entrada también. Si la última de él era de un mandato mayor que la de Vera, y por tanto mayor que 5, la puso un líder anterior a él. Ese líder sí tenía la entrada, porque el nuevo es el primero al que le falta, y por la misma coincidencia el nuevo también la tiene <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.4.3, p. 9" />.
 
 No hay sitio para alguien que gane sin tenerla. Y de ahí sale lo que queríamos, que si una máquina ha aplicado una orden en una posición, ninguna aplicará otra distinta en esa posición.
 
@@ -260,7 +262,7 @@ Con un plazo corto se nota antes que el líder se ha apagado, y con uno demasiad
 
 Una máquina que se apaga y vuelve tiene que recordar tres cosas, su mandato, a quién ha votado en él y su registro. Hasta dónde está confirmado se puede olvidar, porque se lo dirá el líder, y lo que lleva aplicado también, porque se empieza desde el principio.
 
-Para ver si las tres hacen falta de verdad, un programa prueba con tres máquinas todo lo que puede pasar hasta el mandato 3, con una sola posición en el registro. Cualquiera puede apagarse y volver cuando quiera, y cada vez olvida una de las cosas:
+Para ver si las tres hacen falta de verdad, un programa prueba con tres máquinas todos los órdenes posibles hasta el mandato 3, con una sola posición en el registro. Una petición y su respuesta van juntas, sin nada en medio. Cualquiera puede apagarse y volver cuando quiera, y cada vez olvida una de las cosas:
 
 <Codigo ejemplo="raft/servidor" archivo="olvidos.py" region="vuelve" />
 
@@ -308,7 +310,9 @@ Raft pasa por un estado intermedio, el <Define id="consenso-conjunto">consenso c
 
 En la tabla se ve por qué funciona. La vieja sola y las dos a la vez pueden convivir, y las dos a la vez y la nueva sola también. La vieja sola y la nueva sola no, y nunca coinciden, porque la nueva sale cuando la conjunta ya está en más de la mitad de la vieja, y desde entonces nadie que siga solo con la vieja puede ganar.
 
-Las dos últimas filas dicen que si se añade una sola máquina cada vez no hace falta nada de esto, porque cualquier mayoría de antes y cualquiera de después comparten a alguien.
+Las dos filas siguientes dicen que si se añade una sola máquina cada vez no hace falta nada de esto, porque cualquier mayoría de antes y cualquiera de después comparten a alguien. Ongaro, uno de los dos autores, lo recomienda en su tesis, con la condición de no empezar un cambio hasta que esté confirmado el anterior <F id="stanford-2014-ongaro-consensus-bridging-theory-and-practice" en="§4.1, pp. 33-35" />.
+
+Al año siguiente escribió a la lista de correo de Raft para avisar de que así también se puede romper, y es lo que dice la última fila. El grupo tiene cuatro. Un líder apunta «y la 5» y se queda aislado antes de que le llegue a nadie más que a ella. Los otros eligen a uno nuevo, que no sabe nada de ese cambio y apunta «y la 6». Hay dos cambios a medias, y ninguno de los dos líderes se ha saltado la condición. Lo arregló pidiendo una cosa más, que un líder no cambie la lista hasta haber confirmado una entrada de su mandato <F id="ongaro-2015-bug-single-server-changes" en="mensaje del 10 de julio de 2015" />. Cuando la confirma, tres de los cuatro llevan en el registro algo más nuevo que lo del aislado, y ninguno de esos tres le va a votar.
 
 Hay tres detalles más. Las máquinas nuevas llegan vacías, y si contaran desde el primer día el grupo podría pasarse un rato sin mayoría, así que primero reciben el registro sin tener voto. El líder puede ser una de las que se van, y entonces se retira cuando la lista nueva está confirmada. Y las que ya no están dejan de recibir latidos, se les acaba el plazo y se presentan una y otra vez con mandatos cada vez mayores, que echan al líder bueno. Para que no pase, quien ha oído a su líder hace menos que el plazo mínimo no hace caso de quien le pide el voto <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§6, p. 11" />.
 
@@ -339,7 +343,7 @@ Una lectura también tiene que pasar por la mayoría. Antes de contestar, el lí
 
 Falta otra precaución. Un líder recién elegido tiene todo lo confirmado, y no sabe hasta dónde llega, porque no puede contar copias de entradas de antes. Por eso lo primero que hace al ganar es apuntar una entrada vacía, y cuando la confirma ya sabe que lo de detrás también lo está <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§8, p. 13" />. Es el 8 que tenía al final el líder de la lámina.
 
-Un viaje por cada lectura es mucho en un servicio donde casi todo son lecturas. Con un <Define id="arrendamiento">arrendamiento</Define> se ahorra. Las seguidoras se comprometen a no votar a otro hasta que pase cierto tiempo desde el último latido que contestaron, y mientras dure ese tiempo el líder puede leer de su memoria sin preguntar <F id="16_gui_2026_mit_65840_raft2_lecture_notes" en="«idea: leases»" />. A cambio, acertar depende ahora de los relojes, y en la penúltima fila se ve lo que pasa cuando el suyo va a la mitad de velocidad. Contesta con un dato viejo y no se entera nadie. Raft solo usa los relojes para notar que alguien falta, y si van mal se retrasa sin equivocarse <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="p. 58" />. Quien pone arrendamientos ha decidido suponer que ninguno se desvía demasiado.
+Un viaje por cada lectura es mucho en un servicio donde casi todo son lecturas. Con un <Define id="arrendamiento">arrendamiento</Define> se ahorra. Quien ha oído al líder hace menos que el plazo mínimo no vota a otro, que es la regla del apartado anterior, así que durante ese tiempo el líder puede leer de su memoria sin preguntar <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§6, p. 11 y §8, p. 13" />. En otra versión sí se puede elegir a otro, y lo que hace el nuevo es no escribir nada hasta que se le haya acabado el plazo al de antes. Las que le votan le dicen cuándo contestaron al viejo por última vez <F id="16_gui_2026_mit_65840_raft2_lecture_notes" en="«idea: leases»" />. A cambio, acertar depende ahora de los relojes, y en la penúltima fila se ve lo que pasa cuando el suyo va a la mitad de velocidad. Contesta con un dato viejo y no se entera nadie. Raft solo usa los relojes para notar que alguien falta, y si van mal se retrasa sin equivocarse <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="p. 58" />. Quien pone arrendamientos ha decidido suponer que ninguno se desvía demasiado.
 
 ## Un servicio que presta cerrojos
 
@@ -397,7 +401,7 @@ Hay dos cosas que no te pueden pasar. Lo que acabas de escribir lo ves, porque t
 
 Para eso está `sync`. Bea lo pide antes de leer, y su máquina se pone al día con todo lo que estaba pendiente antes de contestarle <F id="16_pap_2010_hunt_konar_junqueira_reed_zookeeper_usenix_atc" en="§2.3, p. 5" />. Cuesta un viaje, y lo paga solo quien lo necesita.
 
-De ZooKeeper se oye decir que es <T id="linealizabilidad">linealizable</T>. Lo son las escrituras, y las lecturas solo si pides `sync` antes. En un cerrojo da igual y en un saldo no, y hay que saber cuál de las dos cosas estás haciendo.
+De ZooKeeper se oye decir que es <T id="linealizabilidad">linealizable</T>. Lo son las escrituras. Las lecturas lo son si pides `sync` antes, y ni siquiera del todo. La máquina de Bea se pone al día con el líder, y el líder podría ser S1 con el cable roto. Para estar seguro tendría que confirmar antes una entrada vacía, como en Raft, y los autores prefirieron ahorrársela. Los plazos están puestos para que un líder se dé cuenta de que ya no lo es antes de que las demás lo dejen <F id="16_pap_2010_hunt_konar_junqueira_reed_zookeeper_usenix_atc" en="§4.4, p. 9" />. Es un arrendamiento, y depende otra vez de los relojes. En un cerrojo da igual y en un saldo no, y hay que saber cuál de las dos cosas estás haciendo.
 
 ## Lo que se monta con nodos
 
@@ -465,7 +469,7 @@ En el corte de la escena, S1 apunta lo que le piden, S2 lo copia y se quedan en 
 
 Para que nadie confirme nada hace falta que ningún trozo tenga tres. Vale con partir en dos, dos y una, o con apagar una y partir las otras cuatro por la mitad. Habrá elecciones que no gana nadie, los mandatos subirán, y todo se queda parado hasta que se arregle algo.
 
-S1 sigue mandando si el trozo en el que está tiene tres o más. Si se quedan fuera S4 y S5, el grupo ni lo nota. Las de fuera sí, y suben su mandato una y otra vez, y al volver traen un número tan alto que S1 deja de mandar aunque ellas no puedan ganar. La regla de no hacer caso a quien pide el voto mientras se oye al líder no lo evita del todo, porque S1 les manda latidos y en la respuesta ve el número.
+S1 sigue mandando si el trozo en el que está tiene tres o más. Si se quedan fuera S4 y S5, el grupo ni lo nota. Las de fuera sí, y suben su mandato una y otra vez, y al volver traen un número tan alto que S1 deja de mandar aunque ellas no puedan ganar. La regla de no hacer caso a quien pide el voto mientras se oye al líder no lo evita del todo, porque S1 les manda latidos y en la respuesta ve el número. Se evita preguntando antes. Quien quiere presentarse mira primero si le votaría la mayoría, y hasta que no le dicen que sí no sube su mandato <F id="stanford-2014-ongaro-consensus-bridging-theory-and-practice" en="§9.6, pp. 136-137" />.
 
 Si S1 se queda del lado pequeño puede seguir creyendo que manda todo el tiempo que dure el corte. Eso no estropea nada, porque lo que cuenta es quién confirma.
 

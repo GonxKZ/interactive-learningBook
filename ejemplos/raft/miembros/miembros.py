@@ -4,6 +4,7 @@ máquinas cuentan los votos con la lista vieja y otras con la nueva."""
 from itertools import chain, combinations
 
 TRES, CINCO = {1, 2, 3}, {1, 2, 3, 4, 5}
+CUATRO = {1, 2, 3, 4}
 
 
 # region: basta
@@ -36,8 +37,9 @@ for nombre, unas, otro, otras in (
         ("la vieja", [TRES], "la nueva", [CINCO]),
         ("la vieja", [TRES], "las dos a la vez", [TRES, CINCO]),
         ("las dos a la vez", [TRES, CINCO], "la nueva", [CINCO]),
-        ("tres", [TRES], "cuatro", [TRES | {4}]),
-        ("cuatro", [TRES | {4}], "cinco", [CINCO])):
+        ("tres", [TRES], "cuatro", [CUATRO]),
+        ("cuatro", [CUATRO], "cinco", [CINCO]),
+        ("cuatro y la 5", [CINCO], "cuatro y la 6", [CUATRO | {6}])):
     dos = dos_lideres(unas, otras)
     dice = " y ".join("".join(map(str, sorted(uno))) for uno in dos or ())
     print(f"{nombre:23}{otro:23}{dice or 'no pueden'}")

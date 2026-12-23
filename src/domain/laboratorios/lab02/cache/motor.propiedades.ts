@@ -1,6 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { ESCRITURAS, INCLUSIONES, REEMPLAZOS, defectosDeConfiguracion } from '../comun/cache.ts';
 import type { ConfiguracionDeCache, Nivel, NivelDeAbajo } from '../comun/cache.ts';
 import { copiaDe, datosPorLinea } from './datos.ts';
@@ -173,6 +174,31 @@ describe('con cualquier caché y cualquier programa', () => {
               : copiaDe(antes, nivelDe(partes[3]), linea)?.valores,
           );
         }
+      }
+    },
+  );
+
+  test.prop([configuracion, fc.array(cualquiera, { maxLength: 60 })])(
+    'al leer, la línea sube a la caché que dice la pieza de la que sale',
+    (una, acciones) => {
+      const entrega = (estado: EstadoDeMesa, desde: number | 'memoria'): IdPieza | undefined =>
+        motorDeCache
+          .examinar(estado, desde === 'memoria' ? 'memoria' : `nivel-${desde + 1}`)
+          ?.relaciones.find(({ tipo }) => tipo === 'alimenta')?.hacia;
+      let estado = motorDeCache.iniciar({ ...una, ritmo: 'acceso' });
+      for (const accion of acciones) {
+        const { estado: despues, sucesos } = motorDeCache.reducir(estado, accion);
+        for (const suceso of sucesos) {
+          // Una escritura que no reserva sitio en la primera caché se queda en la segunda, aunque sea exclusiva.
+          if (suceso.tipo !== 'acceso' || despues.carriles[0]?.ultimo?.peticion.tipo !== 'lectura') continue;
+          const sube = suceso.movimientos.find(
+            (movimiento) =>
+              movimiento.tipo === 'relleno' &&
+              (movimiento.desde === 'memoria' || movimiento.desde > movimiento.nivel),
+          );
+          if (sube?.tipo === 'relleno') expect(entrega(estado, sube.desde)).toBe(`nivel-${sube.nivel + 1}`);
+        }
+        estado = despues;
       }
     },
   );

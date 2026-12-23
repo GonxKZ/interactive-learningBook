@@ -199,7 +199,10 @@ const VALOR_DEL_NUCLEO: Readonly<
 };
 
 function elNucleo(vista: Vista): PiezaViva {
-  const { prefijo, padre, carril, preparado } = vista;
+  const { prefijo, padre, configurado, carril, preparado } = vista;
+  const { niveles } = configurado.cache;
+  // Con otra caché detrás, un fallo en la primera puede no llegar a la memoria.
+  const enLaPrimera = niveles.length === 1 ? '' : ` en la ${niveles[0].nombre}`;
   const { valor, explicacion } = VALOR_DEL_NUCLEO[preparado.resultado](vista);
   return {
     id: `${prefijo}nucleo`,
@@ -210,12 +213,12 @@ function elNucleo(vista: Vista): PiezaViva {
     cifras: [
       { nombre: 'Tiempo esperando datos', valor: contar(carril.ciclos, 'ciclo'), categoria: 'ilustracion' },
       {
-        nombre: 'Aciertos',
+        nombre: `Aciertos${enLaPrimera}`,
         valor: numeroEscrito(carril.marcas.filter((marca) => marca === 'acierto').length),
         categoria: 'ilustracion',
       },
       {
-        nombre: 'Fallos',
+        nombre: `Fallos${enLaPrimera}`,
         valor: numeroEscrito(carril.marcas.filter((marca) => marca !== 'acierto').length),
         categoria: 'ilustracion',
       },
@@ -356,6 +359,18 @@ function loQueTarda(ciclos: number, publicado: number | undefined): Cifra {
     : { ...cifra, categoria: 'ilustracion', matiz: 'De ejemplo' };
 }
 
+const esExclusivo = ({ configurado }: Vista, indice: number): boolean => {
+  const nivel = configurado.cache.niveles[indice];
+  return nivel !== undefined && 'inclusion' in nivel && nivel.inclusion === 'exclusiva';
+};
+
+/** El nivel que recibe lo que entrega el que tiene debajo. Uno exclusivo solo guarda lo que echa el de encima. */
+function quienRecibe(vista: Vista, debajo: number): number {
+  let indice = debajo - 1;
+  while (indice > 0 && esExclusivo(vista, indice)) indice -= 1;
+  return indice;
+}
+
 const PUBLICADO_DE_CADA_NIVEL: readonly number[] = [DREPPER.latencias.l1, DREPPER.latencias.l2];
 
 function elNivel(vista: Vista, indice: number): PiezaViva | null {
@@ -367,6 +382,9 @@ function elNivel(vista: Vista, indice: number): PiezaViva | null {
   const conjuntos = conjuntosDe(nivel);
   const dentro = estado.conjuntos.reduce((total, conjunto) => total + ocupadas(conjunto), 0);
   const { consultas, fallos } = estado.cuentas;
+  const guarda = esExclusivo(vista, indice)
+    ? `Guarda las líneas que echa ${nombreDelSitio(configurado, indice - 1)}. Si una vuelve a hacer falta, la entrega y se queda sin ella.`
+    : 'Guarda copias de las líneas que se han usado hace poco.';
   const reparto =
     conjuntos === 1
       ? 'Una línea puede ir a cualquier vía.'
@@ -381,13 +399,13 @@ function elNivel(vista: Vista, indice: number): PiezaViva | null {
     padre,
     nombre: nivel.nombre,
     valor: `${numeroEscrito(dentro)} de ${contar(lineasDe(nivel), 'línea')}`,
-    explicacion: `Guarda copias de las líneas que se han usado hace poco. ${reparto}`,
+    explicacion: `${guarda} ${reparto}`,
     cifras,
     partes: conjuntosALaVista(vista, indice).map((conjunto) => `${id}/conjunto-${conjunto}`),
     relaciones: [
       {
         tipo: 'alimenta',
-        hacia: indice === 0 ? `${prefijo}nucleo` : `${prefijo}nivel-${indice}`,
+        hacia: indice === 0 ? `${prefijo}nucleo` : `${prefijo}nivel-${quienRecibe(vista, indice) + 1}`,
         explicacion:
           indice === 0
             ? `Entrega el dato en ${contar(latencias[0] ?? 0, 'ciclo')} si lo tiene.`
@@ -643,7 +661,7 @@ function laMemoria(vista: Vista, linea: number | null, dato: number | null): Pie
       relaciones: [
         {
           tipo: 'alimenta',
-          hacia: `${prefijo}nivel-${configurado.cache.niveles.length}`,
+          hacia: `${prefijo}nivel-${quienRecibe(vista, configurado.cache.niveles.length) + 1}`,
           explicacion: 'Entrega líneas enteras a quien no las tiene.',
         },
       ],

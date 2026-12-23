@@ -169,6 +169,26 @@ describe('lo que se puede señalar', () => {
     }
   });
 
+  it('una caché exclusiva guarda lo que echa la de encima, y la memoria no le entrega nada', () => {
+    const inicio = iniciar(MATRIZ, [L1, { ...L2, inclusion: 'exclusiva' }]);
+    expect(examinar(inicio, 'nivel-2')?.explicacion).toMatch(
+      /^Guarda las líneas que echa la L1d\. Si una vuelve a hacer falta, la entrega y se queda sin ella\. /u,
+    );
+    expect(examinar(inicio, 'memoria')?.relaciones[0]?.hacia).toBe('nivel-1');
+    const inclusiva = iniciar(MATRIZ, [L1, L2]);
+    expect(examinar(inclusiva, 'nivel-2')?.explicacion).toMatch(/^Guarda copias de las líneas/u);
+    expect(examinar(inclusiva, 'memoria')?.relaciones[0]?.hacia).toBe('nivel-2');
+  });
+
+  it('el núcleo dice de qué caché son sus aciertos si hay más de una', () => {
+    const cifras = (...niveles: readonly NivelDeAbajo[]): readonly string[] | undefined =>
+      examinar(iniciar(MATRIZ, [L1, ...niveles]), 'nucleo')
+        ?.cifras?.map(({ nombre }) => nombre)
+        .slice(1);
+    expect(cifras()).toEqual(['Aciertos', 'Fallos']);
+    expect(cifras(L2)).toEqual(['Aciertos en la L1d', 'Fallos en la L1d']);
+  });
+
   it('la caché sin conjuntos culpa también al reemplazo si no es LRU', () => {
     const culpa = (reemplazo: Nivel['reemplazo']): string | undefined =>
       examinar(iniciar(MATRIZ, [{ ...L1, reemplazo }]), 'gemela')?.explicacion;

@@ -1,0 +1,65 @@
+{
+  "id": "salir-del-proceso/barrera",
+  "huella": "8adca73da0d6f7495a05ecb667e46c813c4775583abfb5dd32c3cce9e0507482",
+  "huellas": {
+    "manifiesto": "aa3d2a4e73b7f91e595342b3d98191d28201fb6c1e096a28193f0672589fc23c",
+    "archivos": [
+      {
+        "nombre": "avisar.c",
+        "huella": "70324e116b9c24fbd00d9360b19b3e267b62a9b46cb60d742a199dc150028f94"
+      },
+      {
+        "nombre": "a-medias.c",
+        "huella": "f5c868ff8ca34f0cc823bb327d632cb6b24aa8ba719959e8b6d08262c56222a0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:03.048Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.57
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=gnu23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -S avisar.c -o - | grep -v '^[[:space:]]*\\.'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin_barrera:\n\tmovl\tcola(%rip), %eax\n\tleaq\thueco(%rip), %rdx\n\tmovl\t%eax, %ecx\n\taddl\t$1, %eax\n\tandl\t$7, %ecx\n\tmovl\t%eax, cola(%rip)\n\tsalq\t$4, %rcx\n\tmovq\t%rdi, (%rdx,%rcx)\n\tmovq\t%rsi, 8(%rdx,%rcx)\n\tret\ncon_barrera:\n\tmovl\tcola_atomica(%rip), %eax\n\tleaq\thueco(%rip), %rdx\n\tmovl\t%eax, %ecx\n\taddl\t$1, %eax\n\tandl\t$7, %ecx\n\tsalq\t$4, %rcx\n\tmovq\t%rdi, (%rdx,%rcx)\n\tmovq\t%rsi, 8(%rdx,%rcx)\n\tmovl\t%eax, cola_atomica(%rip)\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "arm",
+      "orden": "clang -std=gnu23 -O2 --target=aarch64-linux-gnu -ffreestanding -fno-asynchronous-unwind-tables -S avisar.c -o - | grep -v '^[[:space:]]*\\.' | grep -v '^[[:space:]]*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin_barrera:                            // @sin_barrera\n\tadrp\tx8, :got:cola\n\tadrp\tx10, :got:hueco\n\tldr\tx8, [x8, :got_lo12:cola]\n\tldr\tw9, [x8]\n\tldr\tx10, [x10, :got_lo12:hueco]\n\tand\tx11, x9, #0x7\n\tadd\tw9, w9, #1\n\tadd\tx10, x10, x11, lsl #4\n\tstr\tw9, [x8]\n\tstp\tx0, x1, [x10]\n\tret\ncon_barrera:                            // @con_barrera\n\tadrp\tx8, :got:cola_atomica\n\tadrp\tx10, :got:hueco\n\tldr\tx8, [x8, :got_lo12:cola_atomica]\n\tldr\tw9, [x8]\n\tldr\tx10, [x10, :got_lo12:hueco]\n\tand\tx11, x9, #0x7\n\tadd\tw9, w9, #1\n\tadd\tx10, x10, x11, lsl #4\n\tstp\tx0, x1, [x10]\n\tstlr\tw9, [x8]\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=gnu23 -Wall -O1 a-medias.c -o uno && ./uno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2000000 peticiones, 0 leídas a medias\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizando",
+      "orden": "gcc -std=gnu23 -Wall -O2 a-medias.c -o dos && ./dos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2000000 peticiones, 89569 leídas a medias\n",
+      "errores": ""
+    }
+  ]
+}

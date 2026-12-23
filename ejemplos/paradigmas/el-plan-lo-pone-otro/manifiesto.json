@@ -1,0 +1,46 @@
+{
+  "id": "paradigmas/el-plan-lo-pone-otro",
+  "titulo": "La misma consulta con dos planes",
+  "archivos": [
+    "plan.sql",
+    "orden.sql",
+    "tipos.sql"
+  ],
+  "pasos": [
+    {
+      "id": "plan",
+      "titulo": "La suma, sin índice y con él",
+      "orden": "sqlite3 :memory: < plan.sql",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "USING COVERING INDEX por_v (v>?)"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "Las velocidades por orden, sin índice y con él",
+      "orden": "sqlite3 :memory: < orden.sql",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      }
+    },
+    {
+      "id": "tipos",
+      "titulo": "Una velocidad que no es un número y una columna que no existe",
+      "orden": "sqlite3 :memory: < tipos.sql 2>&1",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "no such column: w"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -383,7 +383,7 @@ const c04 = planificar({
     {
       id: 'tapar-la-espera-con-warps',
       compromiso:
-        'Por qué, con una cadena de cargas por warp, pasar de 4 a 32 warps por SM multiplica por ocho el trabajo hecho mientras cada carga sigue tardando lo mismo, y dónde se satura.',
+        'Por qué, con una cadena de cargas por warp, pasar de 1 a 16 warps por SM multiplica casi por catorce el trabajo hecho mientras cada carga tarda poco más que antes, y por qué de 32 en adelante ya no se gana.',
     },
     {
       id: 'divergencia',
@@ -422,7 +422,6 @@ const c04 = planificar({
   hitos: ['ms-2008-cuda-simt-fermi-volkov'],
   laboratorios: ['lab12'],
   laminas: ['lam-sm-de-ada', 'lam-cosas-que-se-llaman-nucleo-o-hilo'],
-  rayosx: ['rx-divergencia-en-sass'],
   terminos: [
     'sm',
     'warp',

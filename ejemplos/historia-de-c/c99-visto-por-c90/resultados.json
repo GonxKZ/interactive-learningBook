@@ -1,0 +1,37 @@
+{
+  "id": "historia-de-c/c99-visto-por-c90",
+  "huella": "5c9af63af9ad31dd647aa864a676a0ce6dd754146efc08882dac9e6d8d0c6cbd",
+  "huellas": {
+    "manifiesto": "bc948bc1ca67d2cd10da927d9f78c655c15739ca7b1356c97826e90e3994c6f2",
+    "archivos": [
+      {
+        "nombre": "novedades.c",
+        "huella": "330974f91e5d7ddf1950e07a92e79f443dc0cb039dc57665eee382cd946f9b11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:38.363Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c99",
+      "orden": "gcc -std=c99 -pedantic-errors novedades.c -o novedades && ./novedades",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n1099511627776 4 2 5 65535\n",
+      "errores": ""
+    },
+    {
+      "id": "c90",
+      "orden": "gcc -std=c90 -pedantic-errors novedades.c -o novedades",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "novedades.c: In function ‘main’:\nnovedades.c:9:10: error: ISO C90 does not support ‘long long’ [-Wlong-long]\n    9 |     long long grande = 1LL << 40;       // más de 32 bits, seguro\n      |          ^~~~\nnovedades.c:9:24: error: use of C99 long long integer constant [-Wlong-long]\n    9 |     long long grande = 1LL << 40;       // más de 32 bits, seguro\n      |                        ^~~\nnovedades.c:9:5: error: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]\n    9 |     long long grande = 1LL << 40;       // más de 32 bits, seguro\n      |     ^~~~\nnovedades.c:9:41: error: C++ style comments are not allowed in ISO C90\n    9 |     long long grande = 1LL << 40;       // más de 32 bits, seguro\n      |                                         ^\nnovedades.c:9:41: note: (this will be reported only once per input file)\nnovedades.c:10:5: error: ISO C90 forbids variable length array ‘cuadrados’ [-Wvla]\n   10 |     int cuadrados[cuantos];             // el tamaño, al ejecutar\n      |     ^~~\nnovedades.c:11:5: error: ‘for’ loop initial declarations are only allowed in C99 or C11 mode\n   11 |     for (int i = 0; i < cuantos; i++)\n      |     ^~~\nnovedades.c:11:5: note: use option ‘-std=c99’, ‘-std=gnu99’, ‘-std=c11’ or ‘-std=gnu11’ to compile your code\nnovedades.c:13:24: error: ISO C90 forbids specifying subobject to initialize [-Wpedantic]\n   13 |     struct punto p = { .y = 2, .x = 1 };\n      |                        ^\nnovedades.c:13:32: error: ISO C90 forbids specifying subobject to initialize [-Wpedantic]\n   13 |     struct punto p = { .y = 2, .x = 1 };\n      |                                ^\nnovedades.c:13:5: error: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]\n   13 |     struct punto p = { .y = 2, .x = 1 };\n      |     ^~~~~~\nnovedades.c:14:38: error: ISO C90 forbids compound literals [-Wpedantic]\n   14 |     struct punto *q = &(struct punto){ 5, 6 };\n      |                                      ^\nnovedades.c:16:12: warning: ISO C90 does not support the ‘ll’ gnu_printf length modifier [-Wformat=]\n   16 |     printf(\"%lld %d %d %d %d\\n\",\n      |            ^~~~~~~~~~~~~~~~~~~~\n"
+    }
+  ]
+}

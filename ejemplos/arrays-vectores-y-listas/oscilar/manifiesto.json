@@ -1,0 +1,21 @@
+{
+  "id": "arrays-vectores-y-listas/oscilar",
+  "titulo": "Encoger a la mitad y encoger a un cuarto",
+  "archivos": [
+    "oscilar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sacar y meter mil veces en el peor sitio",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 oscilar.cpp -o oscilar && ./oscilar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "encoger a 1/4: 0 copias"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

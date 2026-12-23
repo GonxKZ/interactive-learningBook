@@ -1,0 +1,56 @@
+{
+  "id": "nombres-en-python/tres-modelos",
+  "huella": "e2ec5dde75049bf3ff74d9759e2d7b9761b07a38f534c550d22493c071e0beb8",
+  "huellas": {
+    "manifiesto": "f1afff3645497ee51983faa5988dcecef3e5b51ca18e211e23ad9c54483521ad",
+    "archivos": [
+      {
+        "nombre": "asigna.c",
+        "huella": "125940692f7acbf7327e158779aa0c4b27f6e60f91141460cfc0579d7ea2d31c"
+      },
+      {
+        "nombre": "Asigna.java",
+        "huella": "02b4c828c07b7cbba66a1e40cc470fa41b28714fa12b57deae4a15541c926fd2"
+      },
+      {
+        "nombre": "asigna.py",
+        "huella": "966be1014fbd51d75c397a1fc987a8aab570192a857545dfee105f3f15e95cfb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:10:38.306Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall asigna.c -o asigna && ./asigna",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.x = 0, q.x = 9\nn = 5, m = 6\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Asigna.java && java Asigna",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.x = 9, q.x = 9\nn = 5, m = 6\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 asigna.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.x = 9, q.x = 9\nn = 5, m = 6\n",
+      "errores": ""
+    }
+  ]
+}

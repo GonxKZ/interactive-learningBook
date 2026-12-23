@@ -1,0 +1,30 @@
+{
+  "id": "prefijos/segmentada",
+  "huella": "f21d76efe1c05e40df8051976faa49020ecdb50b27055f2a146ebecf2767c314",
+  "huellas": {
+    "manifiesto": "0c70af809fc0a6093406fffae0e62198fa6c3c08b2d904abe8a94523944afdfa",
+    "archivos": [
+      {
+        "nombre": "segmentada.cu",
+        "huella": "9ef30edad38a3e9073fb174d650526710648c50ec3c8aff4859a45ac6041891a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:26:03.731Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 segmentada.cu -o segmentada && ./segmentada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza    1   0   0   1   0   1   0   0\ndatos      5   2   0   9   4   4   1   6\nsumas      5   7   7   9  13   4   5  11\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "id": "paxos/una-decision",
+  "titulo": "Elegir un solo valor, y qué pasa si se quita una regla",
+  "archivos": [
+    "aceptador.py",
+    "dos.py",
+    "explorar.py",
+    "quitar.py",
+    "duelo.py",
+    "disco.py"
+  ],
+  "pasos": [
+    {
+      "id": "dos",
+      "titulo": "Ana, Bea y cinco aceptadores",
+      "orden": "python3 dos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Bea: acepta 2 rojo"
+        }
+      }
+    },
+    {
+      "id": "todas",
+      "titulo": "Una regla menos cada vez",
+      "orden": "python3 quitar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en 14 pasos"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "suyo",
+      "titulo": "Cada uno propone lo suyo",
+      "orden": "python3 quitar.py suyo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "propone azul"
+        }
+      }
+    },
+    {
+      "id": "sin-preparar",
+      "titulo": "Sin preparar",
+      "orden": "python3 quitar.py sin-preparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "propone azul"
+        }
+      }
+    },
+    {
+      "id": "olvida",
+      "titulo": "Un aceptador sin disco",
+      "orden": "python3 quitar.py olvida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin memoria"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "no-sube",
+      "titulo": "Aceptar sin prometer",
+      "orden": "python3 quitar.py no-sube",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "propone rojo"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "duelo",
+      "titulo": "Varios proponentes a la vez",
+      "orden": "python3 duelo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "espera un rato"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "disco",
+      "titulo": "Apagones con y sin sincronizar",
+      "orden": "python3 disco.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en    0 olvida"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

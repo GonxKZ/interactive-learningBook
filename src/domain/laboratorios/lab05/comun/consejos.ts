@@ -52,8 +52,7 @@ const TRAS_LOS_PARAMETROS: ReadonlySet<string> = new Set([
 ]);
 
 /** ¿Lo que dice el analizador es que él no lo lee? Entonces no se sabe si está mal. */
-export const noSeLee = ({ mensaje }: Pick<ErrorDeAnalisis, 'mensaje'>): boolean =>
-  /no se analizan? aquí|aquí no se leen/u.test(mensaje);
+export const noSeLee = ({ limite }: Pick<ErrorDeAnalisis, 'limite'>): boolean => limite === true;
 
 export function consejoDe(palabra: string, lenguaje: Lenguaje): string | null {
   const deVerdad = DE_LOS_COMPILADORES[palabra];

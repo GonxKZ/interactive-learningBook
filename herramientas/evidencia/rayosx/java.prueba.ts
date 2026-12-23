@@ -1,4 +1,4 @@
-/** Con lo que escribieron de verdad javac, javap y `ArbolDeJava.java` de `muestras/Caja.java` y `muestras/Rincones.java`. */
+/** Con lo que escribieron de verdad javac, javap y `ArbolDeJava.java` de los archivos de Java de `muestras`. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { textoDeTramo } from '#dominio/evidencia/trozo.ts';
@@ -275,6 +275,41 @@ const sinAsignaciones = (nodo: NodoDeJava): NodoDeJava => ({
   ...nodo,
   clase: nodo.clase.endsWith('ASSIGNMENT') ? 'OTRA' : nodo.clase,
   hijos: nodo.hijos.map(sinAsignaciones),
+});
+
+describe('más de una cosa en la misma línea', () => {
+  const lineas = leer(
+    muestra('listado.txt', 'Detalles'),
+    muestra('detalle.txt', 'Detalles'),
+    leerArbolDeJava(muestra('arbol.txt', 'Detalles')),
+    muestra('java', 'Detalles'),
+  );
+
+  it('de dos variables que se declaran juntas, la segunda empieza en su nombre', () => {
+    expect(lineas).toContain('int suma; ← int suma');
+    expect(lineas).toContain('int resta; ← resta;');
+    expect(delMetodo('void prueba(', lineas).slice(1, 5)).toEqual([
+      'iconst_1 ← 1',
+      'istore_3 ← int x = 1',
+      'iconst_2 ← 2',
+      'istore 4 ← y = 2;',
+    ]);
+  });
+
+  it('el índice que se convierte a número es del índice', () => {
+    expect(delMetodo('private static void lambda$prueba$0(', lineas).slice(3, 8)).toEqual([
+      'aload_1 ← e',
+      'invokevirtual #34 ← e',
+      'aload_1 ← e',
+      'invokevirtual #34 ← e',
+      'iastore ← otra.datos[e] = e',
+    ]);
+  });
+
+  it('una constante con cuerpo se reconoce aunque lleve dentro una lambda', () => {
+    expect(lineas).toContain('final class Detalles$Pares$1 extends Detalles$Pares { ← NADA');
+    expect(lineas).toContain('final class Detalles$Pares$2 extends Detalles$Pares { ← ALGO');
+  });
 });
 
 describe('emparejar lo que se enseña con lo que lleva información', () => {

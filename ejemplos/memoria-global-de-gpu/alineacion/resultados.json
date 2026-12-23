@@ -1,0 +1,49 @@
+{
+  "id": "memoria-global-de-gpu/alineacion",
+  "huella": "23992561b0bba45c15f017f28b631e2c345203082c5b844560e295928b8caaf7",
+  "huellas": {
+    "manifiesto": "43654067ac699e4177121e7d14cb2f7047ce6397d35ed5c227c8492eb9e1749c",
+    "archivos": [
+      {
+        "nombre": "correr.cu",
+        "huella": "ad786f35e4cc8462814349ce8eb4d985635a551185af81e34e018d755968cd20"
+      },
+      {
+        "nombre": "sueltos.cu",
+        "huella": "91e3dc13b328923b1bf2c8eaf784372a38e4c67e0f432a45244a715254f4319b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:15:14.569Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.3
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 correr.cu -o correr && ./correr",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cudaMalloc da una direccion que es multiplo de 1048576\n\nbytes      sectores    ms, warps    ms, warps\ncorridos   por warp     seguidos   salteados\n       0          4         1.09        1.10\n       4          5         1.08        1.43\n      16          5         1.09        1.43\n      32          4         1.09        1.36\n      48          5         1.09        1.41\n      64          4         1.09        1.37\n",
+      "errores": ""
+    },
+    {
+      "id": "sueltos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sueltos.cu -o sueltos && ./sueltos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bytes    sectores       ms     GB/s\njuntos   por warp\n    32         32     3.34       80\n    64         32     1.71      157\n   128         32     1.10      244\n   256         32     1.08      248\n  1024         32     1.10      245\n  4096         32     1.10      245\n",
+      "errores": ""
+    }
+  ]
+}

@@ -54,6 +54,7 @@ import {
   unirCv,
 } from './tipos.ts';
 import type { Construido, Cv, Limite, Nombrado, ParametroDeTipo, Tipo } from './tipos.ts';
+import { huecosDe } from './huecos.ts';
 
 export interface ErrorDeSignificado extends ErrorDeAnalisis {
   /** Párrafo de la norma que lo prohíbe, o `null` si es un error de escritura. */
@@ -163,16 +164,28 @@ export interface Candado {
   readonly libre: string | null;
 }
 
+/** Una guía de deducción: qué recibe y, como lo que devuelve, qué tipo se obtiene. */
+export interface GuiaLeida {
+  readonly plantilla: string;
+  readonly lectura: Lectura;
+  readonly sentencia: IdNodo;
+  readonly explicita: boolean;
+}
+
 export interface Significado {
   readonly declarados: readonly Declarado[];
   /** Los tipos escritos dentro de una expresión, por su nodo: el de `static_cast<int&&>(x)`. */
   readonly tipos: ReadonlyMap<IdNodo, Tipo | null>;
   /** El tipo de cada valor de un `enum`, por los nombres con los que se puede escribir. */
   readonly enumeradores: ReadonlyMap<string, Tipo>;
+  /** Las guías de deducción, en el orden en que se escriben. */
+  readonly guias: readonly GuiaLeida[];
   readonly errores: readonly ErrorDeSignificado[];
   /** Las clases que al final del texto están definidas. */
   readonly completas: ReadonlySet<string>;
   readonly candados: ReadonlyMap<string, Candado>;
+  /** Los datos de cada clase, y si se rellenan uno a uno. */
+  readonly datos: ReadonlyMap<string, Datos>;
 }
 
 type Conocido =
@@ -261,13 +274,14 @@ class Lector {
   readonly declarados: Declarado[] = [];
   readonly tipos = new Map<IdNodo, Tipo | null>();
   readonly enumeradores = new Map<string, Tipo>();
+  readonly guias: GuiaLeida[] = [];
   readonly errores: ErrorDeSignificado[] = [];
   private readonly analisis: Analisis;
   private readonly lenguaje: Lenguaje;
   private readonly ambitos: Map<string, Conocido>[] = [new Map<string, Conocido>()];
   readonly completas = new Set<string>();
   readonly candados = new Map<string, Candado>();
-  private readonly datos = new Map<string, Datos>();
+  readonly datos = new Map<string, Datos>();
   /** Las estructuras de C que acaban en un array sin tamaño. */
   private readonly conCola = new Set<string>();
   /** Las clases que se están definiendo ahora mismo, de fuera hacia dentro. */
@@ -345,6 +359,18 @@ class Lector {
       case 'expresion':
         this.tiposDentroDe(sentencia, contexto);
         return;
+      case 'guia': {
+        const base: Base = {
+          tipo: { clase: 'marcador', forma: 'auto', concepto: null, cv: SIN_CV },
+          escrito: 'auto',
+          alias: null,
+          nodos: [],
+        };
+        const lectura = this.lectura(sentencia.declarador, base, sentencia.id, contexto);
+        const { plantilla, id, explicita } = sentencia;
+        this.guias.push({ plantilla, lectura, sentencia: id, explicita });
+        return;
+      }
       case 'concepto':
       case 'etiqueta':
         return;
@@ -1185,9 +1211,18 @@ class Lector {
     const conocido = this.buscar(dentro.nombre);
     if (conocido?.clase !== 'valor' || conocido.tipo === null || marcadorDe(conocido.tipo) !== null)
       return opaco;
+    // `decltype(x)` con `T x` depende de `T`, y no es lo mismo que escribir `T` ([temp.type] ¶4).
+    if (this.nombraUnHueco(conocido.tipo)) return opaco;
     if (!entreParentesis || escrito.startsWith('typeof')) return conocido.tipo;
     const referencia = referenciaA(conocido.tipo, 'lvalue', this.lenguaje);
     return referencia.ok ? referencia.tipo : opaco;
+  }
+
+  private nombraUnHueco(tipo: Tipo): boolean {
+    const huecos = this.ambitos.flatMap((ambito) =>
+      [...ambito].flatMap(([nombre, { clase }]) => (clase === 'parametro' ? [nombre] : [])),
+    );
+    return huecosDe(tipo, new Set(huecos)).size > 0;
   }
 
   // ─── Declaradores ───────────────────────────────────────────────────────────────────────────
@@ -1540,6 +1575,7 @@ class Lector {
       case 'designada':
       case 'de-tipo':
       case 'construccion':
+      case 'requiere':
       case 'opaca':
         return false;
     }
@@ -1615,6 +1651,7 @@ class Lector {
       case 'llaves':
       case 'designada':
       case 'construccion':
+      case 'requiere':
       case 'opaca':
         return true;
     }
@@ -1659,6 +1696,7 @@ class Lector {
       case 'llaves':
       case 'designada':
       case 'construccion':
+      case 'requiere':
       case 'opaca':
         return null;
       case 'de-tipo': {
@@ -1856,6 +1894,6 @@ export function entender(analisis: Analisis): Significado {
   for (const sentencia of analisis.sentencias) lector.sentencia(sentencia, FUERA);
   const deSintaxis = analisis.errores.map((error) => ({ ...error, regla: null }));
   const errores = [...deSintaxis, ...lector.errores].sort((a, b) => a.desde - b.desde || a.hasta - b.hasta);
-  const { declarados, tipos, enumeradores, completas, candados } = lector;
-  return { declarados, tipos, enumeradores, errores, completas, candados };
+  const { declarados, tipos, enumeradores, guias, completas, candados, datos } = lector;
+  return { declarados, tipos, enumeradores, guias, errores, completas, candados, datos };
 }

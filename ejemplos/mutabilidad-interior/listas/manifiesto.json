@@ -1,0 +1,53 @@
+{
+  "id": "mutabilidad-interior/listas",
+  "titulo": "Listas que comparten nodos",
+  "archivos": [
+    "pila.rs",
+    "cola.rs",
+    "mirar.rs",
+    "larga.rs"
+  ],
+  "pasos": [
+    {
+      "id": "pila",
+      "titulo": "Una pila que no cambia",
+      "orden": "rustc --edition 2024 pila.rs && ./pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el 2 tiene 3 dueños"
+        }
+      }
+    },
+    {
+      "id": "cola",
+      "titulo": "Una cola por la que se sale y se entra",
+      "orden": "rustc --edition 2024 cola.rs && ./cola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Some(1) None"
+        }
+      }
+    },
+    {
+      "id": "mirar",
+      "titulo": "Devolver una referencia a lo de dentro",
+      "orden": "rustc --edition 2024 mirar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0515]"
+      }
+    },
+    {
+      "id": "larga",
+      "titulo": "Un millón de nodos",
+      "orden": "rustc --edition 2024 larga.rs && ./larga",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": true
+}

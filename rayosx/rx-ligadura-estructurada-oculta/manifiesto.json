@@ -1,0 +1,62 @@
+{
+  "id": "rx-ligadura-estructurada-oculta",
+  "titulo": "El objeto que hay detrás de los corchetes",
+  "archivo": "par.cpp",
+  "capas": [
+    {
+      "id": "arbol",
+      "genera": "arbol-clang",
+      "opciones": "-std=c++23"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "arbol",
+      "de": "auto [letra, nota] = alumno;",
+      "contiene": "DecompositionDecl used 'Alumno'",
+      "texto": "Este es el objeto que no se ve. Es un `Alumno` entero y no tiene nombre."
+    },
+    {
+      "capa": "arbol",
+      "de": "auto [letra, nota] = alumno;",
+      "contiene": "CXXConstructExpr",
+      "texto": "Se crea copiando `alumno`. Es lo que ha pedido el `auto` sin `&`."
+    },
+    {
+      "capa": "arbol",
+      "de": "auto [letra, nota] = alumno;",
+      "contiene": "BindingDecl referenced nota",
+      "texto": "`nota` no es una variable. Es una ligadura, y debajo se ve a qué."
+    },
+    {
+      "capa": "arbol",
+      "de": "auto [letra, nota] = alumno;",
+      "contiene": "MemberExpr 'int' lvalue .nota",
+      "texto": "Al miembro `.nota` del objeto que no se ve."
+    },
+    {
+      "capa": "arbol",
+      "de": "auto& [primero, segundo] = par;",
+      "contiene": "DecompositionDecl used 'std::pair<int, double> &'",
+      "texto": "Con el `&`, lo que no se ve es una referencia a `par`. No se copia nada."
+    },
+    {
+      "capa": "arbol",
+      "de": "auto& [primero, segundo] = par;",
+      "contiene": "BindingDecl primero",
+      "texto": "Con un par, el tipo de cada nombre se pregunta a `std::tuple_element`. Sale un `int`, sin `&`."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "return nota;",
+      "contiene": "shr",
+      "texto": "Con `-O2` ya no hay copia. El `Alumno` llega entero en un registro, y basta con quedarse con su mitad de arriba."
+    }
+  ]
+}

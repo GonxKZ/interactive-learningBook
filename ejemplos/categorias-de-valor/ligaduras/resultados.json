@@ -1,0 +1,57 @@
+{
+  "id": "categorias-de-valor/ligaduras",
+  "huella": "7ec815e609f42bf4673cd36e88152d950085f721fbad603a754a4c1e9fdd5556",
+  "huellas": {
+    "manifiesto": "5932a42d6e163e25165892ca03bf8497d27141063f7e7fd65488eafabd49d415",
+    "archivos": [
+      {
+        "nombre": "tabla.cpp",
+        "huella": "d6e19f8103ccd10999d03333326c47a1ebd9f612b200a59802d437fc7dc1b90c"
+      },
+      {
+        "nombre": "fallos.cpp",
+        "huella": "661f633bb0aa67180a959b74082d08e71d2619b557aec89d719fe9b0af951c20"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:50.012Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                    n               c         std::move(n)    std::move(c)         42\nint&                sí              -               -               -               -       \nconst int&          sí              sí              sí              sí              sí      \nint&&               -               -               sí              -               sí      \nconst int&&         -               -               sí              sí              sí      \n",
+      "errores": ""
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DCONSTANTE -c fallos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos.cpp: In function ‘int main()’:\nfallos.cpp:6:14: error: binding reference of type ‘int&’ to ‘const int’ discards qualifiers\n"
+    },
+    {
+      "id": "temporal",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DTEMPORAL -c fallos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos.cpp: In function ‘int main()’:\nfallos.cpp:9:14: error: cannot bind non-const lvalue reference of type ‘int&’ to an rvalue of type ‘int’\n"
+    },
+    {
+      "id": "variable",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DVARIABLE -c fallos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fallos.cpp: In function ‘int main()’:\nfallos.cpp:12:15: error: cannot bind rvalue reference of type ‘int&&’ to lvalue of type ‘int’\n"
+    }
+  ]
+}

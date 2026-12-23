@@ -1,0 +1,57 @@
+{
+  "id": "categorias-de-valor/devolver",
+  "huella": "0868189dcb451058cb7a0ac0b6ec6f908c520cdecbde2ddf235022b0d8176187",
+  "huellas": {
+    "manifiesto": "45197217cc70da4532b8f7ed7ef951bdb60f56bb670d3351c8e0d4eec37a49f6",
+    "archivos": [
+      {
+        "nombre": "pasar.cpp",
+        "huella": "80af9b4bb39694563f444642aa701efb2403c9c9c4e50f7f2a01b205117ae893"
+      },
+      {
+        "nombre": "antigua.cpp",
+        "huella": "027d0f442288ec2efb790cb07e03ea537b2975e4843996b2ac77d39eddbd9bd8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:26:54.279Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pasar-20",
+      "orden": "g++ -std=c++20 -fno-diagnostics-show-caret -c pasar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pasar.cpp: In function ‘int&& pasar(int&&)’:\npasar.cpp:2:31: error: cannot bind rvalue reference of type ‘int&&’ to lvalue of type ‘int’\n"
+    },
+    {
+      "id": "pasar-23",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c pasar.cpp && echo \"en C++23 compila\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en C++23 compila\n",
+      "errores": ""
+    },
+    {
+      "id": "antigua-20",
+      "orden": "g++ -std=c++20 -Wall -Wextra -c antigua.cpp && echo \"en C++20 compila\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en C++20 compila\n",
+      "errores": ""
+    },
+    {
+      "id": "antigua-23",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c antigua.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "antigua.cpp: In function ‘int& pasar(int&&)’:\nantigua.cpp:2:30: error: cannot bind non-const lvalue reference of type ‘int&’ to an rvalue of type ‘int’\n"
+    }
+  ]
+}

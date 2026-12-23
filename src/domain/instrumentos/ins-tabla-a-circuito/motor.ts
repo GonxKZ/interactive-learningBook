@@ -5,9 +5,11 @@
 import { BIBLIOTECA } from '../../circuitos/biblioteca.ts';
 import { abrirHastaPuertas } from '../../circuitos/puertas.ts';
 import {
+  cabeEn,
   contiene,
   enNand,
   juntar,
+  primosDe,
   productosDe,
   simplificar,
   type Producto,
@@ -120,18 +122,28 @@ function escribirReceta(estado: Estado): Paso {
   return contado(estado, { ...estado, fase: 'juntando', capa }, texto);
 }
 
+/** Al juntar dos entran también en el producto nuevo todas las parejas que darían el mismo. */
 function juntarPareja(antes: Estado, estado: Estado, { uno, otro, junto }: Pareja): Paso {
   const lugar = Array.from(uno).findIndex((cifra, i) => cifra !== otro[i]);
   const { entradas } = estado;
   const decir = (producto: Producto): string => decirProducto(entradas, producto);
+  const caben = estado.capa.filter((producto) => cabeEn(junto, producto));
+  const demas = caben.filter((producto) => producto !== uno && producto !== otro).map(decir);
+  const juntos = Array.from(junto).every((pide) => pide === '-')
+    ? 'Juntos valen siempre 1, sin mirar ninguna entrada.'
+    : `Juntos son ${decir(junto)}, que no la mira.`;
+  const tambien =
+    demas.length === 0
+      ? ''
+      : ` En ese producto caben también ${demas.slice(0, -1).join(', ')} y ${demas.at(-1) ?? ''}.`;
   return contado(
     antes,
     {
       ...estado,
       nuevos: [...estado.nuevos, junto],
-      juntados: [...new Set([...estado.juntados, uno, otro])],
+      juntados: [...estado.juntados, ...caben.filter((producto) => !estado.juntados.includes(producto))],
     },
-    `${decir(uno)} y ${decir(otro)} solo se diferencian en \`${entradas[lugar] ?? ''}\`. Juntos son ${decir(junto)}, que no la mira.`,
+    `${decir(uno)} y ${decir(otro)} solo se diferencian en \`${entradas[lugar] ?? ''}\`. ${juntos}${tambien}`,
   );
 }
 
@@ -206,7 +218,7 @@ function marcar(estado: Estado, fila: number): Paso {
 
 /** Los productos que se ven: los de la capa, los que van saliendo y los que se han quedado sueltos. */
 const productosALaVista = ({ capa, nuevos, sueltos, elegidos, fase }: Estado): readonly Producto[] =>
-  fase === 'elegidos' || fase === 'montado' ? elegidos : [...new Set([...sueltos, ...capa, ...nuevos])];
+  fase === 'elegidos' || fase === 'montado' ? elegidos : [...sueltos, ...capa, ...nuevos];
 
 function producto(estado: Estado, id: string): PiezaViva | null {
   const patron = productosALaVista(estado).find((otro) => idDe(otro) === id);
@@ -317,6 +329,10 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
           (bit, numero) =>
             productosALaVista(estado).some((patron) => contiene(patron, numero)) === (bit === 1),
         ),
+    },
+    {
+      nombre: 'lo que se queda suelto no se podía juntar con nada',
+      seCumple: ({ sueltos, columna }) => sueltos.every((producto) => primosDe(columna).includes(producto)),
     },
     {
       nombre: 'el circuito montado da la misma tabla que se pedía',

@@ -1,0 +1,14 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/mil",
+  "titulo": "Cuántas direcciones siguen valiendo",
+  "archivos": ["mil.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra mil.c -o mil && ./mil",
+      "espera": {"clase": "exito", "salida": {"contiene": "siguen valiendo 488 direcciones de 1000"}}
+    }
+  ],
+  "determinista": true
+}

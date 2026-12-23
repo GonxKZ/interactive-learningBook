@@ -13,11 +13,13 @@ export type Producto = string;
 
 const enBinario = (fila: number, entradas: number): Producto => fila.toString(2).padStart(entradas, '0');
 
+/** ¿Vale 1 el producto siempre que lo vale el otro? */
+export const cabeEn = (producto: Producto, otro: Producto): boolean =>
+  Array.from(producto).every((pide, i) => pide === '-' || pide === otro[i]);
+
 /** ¿Vale 1 el producto en esa fila? */
-export function contiene(producto: Producto, fila: number): boolean {
-  const cifras = enBinario(fila, producto.length);
-  return Array.from(producto).every((pide, i) => pide === '-' || pide === cifras[i]);
-}
+export const contiene = (producto: Producto, fila: number): boolean =>
+  cabeEn(producto, enBinario(fila, producto.length));
 
 /** El producto que cubre lo mismo que los dos, si solo se diferencian en una entrada que ambos miran. */
 export function juntar(uno: Producto, otro: Producto): Producto | null {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { numeroEscrito } from '../texto/numeros.ts';
+import * as numeros from '../texto/numeros.ts';
 import { voltios } from './tension.ts';
 
 vi.mock('../texto/numeros.ts', { spy: true });
@@ -15,9 +15,10 @@ describe('voltios', () => {
     expect(voltios(mv)).toBe(texto);
   });
 
-  it('escribe cada tensión una sola vez, por muchas que sean iguales', () => {
-    vi.mocked(numeroEscrito).mockClear();
-    expect([voltios(1234), voltios(1234), voltios(1234)]).toEqual(['1,234 V', '1,234 V', '1,234 V']);
-    expect(numeroEscrito).toHaveBeenCalledTimes(1);
+  it('una tensión que ya se ha escrito no se vuelve a componer', () => {
+    const veces = vi.mocked(numeros.numeroEscrito);
+    veces.mockClear();
+    expect([1234, 1234, 1235, 1234].map(voltios)).toEqual(['1,234 V', '1,234 V', '1,235 V', '1,234 V']);
+    expect(veces.mock.calls).toEqual([[1.234], [1.235]]);
   });
 });

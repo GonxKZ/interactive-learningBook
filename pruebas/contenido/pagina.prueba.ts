@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { buscarEscena, buscarEscenaDeInstrumento } from '#aplicacion/laboratorio/registro.ts';
 import type { EjemploComprobado, Evidencia } from '#aplicacion/libro/libro.ts';
 import { DIBUJANTES, revisarPaginas } from '#herramientas/contenido/pagina.ts';
 import { leerContenido } from '#infra/contenido/contenido.ts';
@@ -141,6 +142,32 @@ test('una salida pide un paso que existe', async () => {
   ]);
 });
 
+describe('un valor y sus bits', () => {
+  test.each([
+    ['un número', 'valor={-2} tipo="int8" editable'],
+    ['un texto', 'valor="hola" tipo="utf8"'],
+    ['unos bytes sueltos', 'bytes="c0 ae" tipo="utf8" orden="big"'],
+  ])('bien: %s', async (_, atributos) => {
+    expect(await revisar(`<Bytes ${atributos} />`)).toEqual([]);
+  });
+
+  test.each([
+    ['un tipo que no hay', 'valor={1} tipo="int9"', 'tipo="int9"', 'no hay ningún tipo «int9»'],
+    ['un orden que no hay', 'valor={1} tipo="int8" orden="medio"', 'orden="medio"', 'no es un orden'],
+    ['un número que no cabe', 'valor={300} tipo="uint8"', 'valor="300"', 'va de 0 a 255'],
+    ['un número ya redondeado', 'valor={9007199254740993} tipo="int64"', 'valor="90071', 'ha redondeado'],
+    ['nada que guardar', 'tipo="int8"', 'valor=""', 'falta el valor'],
+    ['bytes de un número', 'bytes="ff" tipo="int8"', 'bytes="ff"', 'y el tipo int8 no lo es'],
+    ['bytes y valor', 'valor="a" bytes="61" tipo="utf8"', 'bytes="61"', 'sobra uno de los dos'],
+    ['bytes mal escritos', 'bytes="zz" tipo="utf8"', 'bytes="zz"', 'hexadecimal'],
+  ])('mal: %s', async (_, atributos, donde, aviso) => {
+    const dicho = await revisar(`Uno.\n\n<Bytes ${atributos} />`);
+    expect(dicho).toHaveLength(1);
+    expect(dicho[0]).toContain(`3: <Bytes ${donde}`);
+    expect(dicho[0]).toContain(aviso);
+  });
+});
+
 test('una pista pegada al enunciado, y un ejercicio sin solución', async () => {
   const ejercicio = (dentro: string) =>
     `<Ejercicio id="e" titulo="Uno" tipo="lapiz">\n${dentro}\n</Ejercicio>`;
@@ -168,6 +195,14 @@ test('unos dólares que no son una fórmula y una fórmula mal escrita', async (
   expect((await revisar('Mide $\\frac{1}{2$ metros.')).join('\n')).toMatch(/^1: .*no se puede dibujar/u);
 });
 
+test('un mito que no está, y uno que sí, dos veces', async () => {
+  expect(await revisar('Uno.\n\n<Mito n={6} />')).toEqual([]);
+  expect(await revisar('Uno.\n\n<Mito n={6} />\n\n<Mito n={6} />')).toEqual([
+    '5: <Mito n="6">: ya está en esta página',
+  ]);
+  expect(await revisar('Uno.\n\n<Mito n={9} />')).toEqual(['3: <Mito n="9">: no hay ningún mito 9']);
+});
+
 test('un tema reclamado lejos de su titular', async () => {
   expect(await revisar('## Uno\n\nTexto.\n\n<Desarrolla tema="ocultacion" />')).toEqual([
     'null: <Desarrolla tema="ocultacion">: no va justo debajo de un titular',
@@ -178,6 +213,48 @@ test('lo que ya dice la lectura no se repite, y lo mismo se dice una sola vez', 
   const texto = 'La <T id="pla">pila</T>.\n\nOtra <T id="pla">pila</T>.';
   expect(await revisar(texto)).toEqual(['1: <T id="pla">: no hay ningún término «pla»']);
   expect(await revisar(texto, true)).toEqual([]);
+});
+
+/**
+ * <Laboratorio> e <Instrumento> paran la página si el registro no encaja o si no encuentran la escena que se cita. Lo
+ * primero lo dice la lectura en `defectos`. Lo segundo, aquí, con las mismas palabras que diría la página.
+ */
+describe('una escena', () => {
+  const lab01 = lectura.registro.laboratorios.get('lab01');
+  const insTexto = lectura.registro.instrumentos.get('ins-texto');
+  if (lab01 === undefined || insTexto === undefined) throw new Error('Al libro limpio le faltan sus mesas');
+
+  /** Lo que dice la lectura de «ambito» si su texto fuera este. */
+  const leer = (texto: string): readonly string[] => {
+    const capitulos = lectura.capitulos.map((uno) =>
+      uno.id === 'ambito' ? { ...uno, ...leerCapitulo('ambito', texto), fuente: texto } : uno,
+    );
+    return revisarContenido({ ...lectura, capitulos }, biblioteca)
+      .hallazgos.filter(({ clase, capitulo }) => clase === 'error' && capitulo === 'ambito')
+      .map(({ linea, que }) => `${String(linea)}: ${que}`);
+  };
+  const loQueDiceLaPagina = (encontrada: object): string =>
+    'error' in encontrada ? `1: ${String(encontrada.error)}` : 'nada';
+
+  test.each(['no-esta', 'cache/no-esta', 'no-esta/entera', 'una/de/mas'])(
+    'de un laboratorio que no tiene «%s»',
+    (escena) => {
+      expect(leer(`<Laboratorio id="lab01" escena="${escena}" />`)).toContain(
+        loQueDiceLaPagina(buscarEscena(lab01, escena)),
+      );
+    },
+  );
+
+  test('de un instrumento que no la tiene', () => {
+    expect(leer('<Instrumento id="ins-texto" escena="lunar" />')).toContain(
+      loQueDiceLaPagina(buscarEscenaDeInstrumento(insTexto, 'lunar')),
+    );
+  });
+
+  test('sin decir cuál no hay nada que decir: la página coge la primera', () => {
+    const escenas = (texto: string) => leer(texto).filter((uno) => uno.includes('escena'));
+    expect(escenas('<Laboratorio id="lab01" />\n\n<Instrumento id="ins-texto" />')).toEqual([]);
+  });
 });
 
 /** Señales de que un componente se comprueba al dibujarse, o de que lo hace el que lo rodea. */
@@ -194,7 +271,8 @@ test('ningún componente de la página comprueba algo que la orden no mire', asy
       return COMPRUEBA.test(guion) ? [nombre] : [];
     }),
   );
-  // Las piezas y los recorridos de una lámina los comprueba la lectura del libro.
-  const aqui = [...Object.keys(DIBUJANTES), 'Lamina'].toSorted();
+  // Las piezas y los recorridos de una lámina, y las escenas, los comprueba la lectura del libro. Que una disección
+  // exista también: lo prueba «dis-estatic», en hilos-sueltos.prueba.ts.
+  const aqui = [...Object.keys(DIBUJANTES), 'Diseccion', 'Instrumento', 'Laboratorio', 'Lamina'].toSorted();
   expect(queComprueban.flat().toSorted()).toEqual(aqui);
 });

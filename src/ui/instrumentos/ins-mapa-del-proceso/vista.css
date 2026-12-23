@@ -277,6 +277,7 @@
 
     .mapa__nombres {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.125rem;
     }
 
     .mapa__nombres > p {
@@ -289,7 +290,7 @@
 
     .mapa__nombres > button {
       min-block-size: 44px;
-      font-size: 0.6875rem;
+      font-size: 0.625rem;
       letter-spacing: -0.02em;
     }
   }

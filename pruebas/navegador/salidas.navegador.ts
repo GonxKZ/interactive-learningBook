@@ -132,6 +132,33 @@ for (const ventana of VENTANAS) {
   });
 }
 
+/** Cuántos pliegos dice el libro que tiene y en cuál está lo último que se lee. */
+const pliegos = (pagina: Page): Promise<{ readonly dice: number; readonly tiene: number }> =>
+  pagina.locator('.hojas > .paginas').evaluate((hoja) => {
+    const principio = hoja.getBoundingClientRect().left - hoja.scrollLeft;
+    const bordes = [...hoja.children].flatMap((pieza) => [...pieza.getClientRects()]);
+    const ultimo = Math.max(...bordes.map(({ right }) => right - principio));
+    const enPliegos = (hasta: number): number => Math.ceil((hasta - 1) / hoja.clientWidth);
+    return { dice: enPliegos(hoja.scrollWidth), tiene: enPliegos(ultimo) };
+  });
+
+for (const ventana of VENTANAS) {
+  test(`el libro no cuenta páginas de más por una tabla, a ${ventana.width} de ancho`, async ({ page }) => {
+    await abrir(page, ventana);
+    const { dice, tiene } = await pliegos(page);
+    expect(dice).toBe(tiene);
+    // El doblez de una tabla que cabe tampoco asoma: se queda en el borde de su renglón.
+    const fuera = await page.locator('.hojas > .paginas .sl-doblez').evaluateAll(
+      (dobleces) =>
+        dobleces.filter((doblez) => {
+          const renglon = doblez.parentElement?.getBoundingClientRect();
+          return renglon !== undefined && doblez.getBoundingClientRect().right > renglon.right + 0.5;
+        }).length,
+    );
+    expect(fuera).toBe(0);
+  });
+}
+
 test('lo que no cabe se abre entero en su hoja, y al cerrarla se vuelve al doblez', async ({ page }) => {
   await abrir(page, { width: 390, height: 844 });
   const figura = page.locator('.hojas > .paginas .salida[data-ejemplo="swisstables/ataque"]');

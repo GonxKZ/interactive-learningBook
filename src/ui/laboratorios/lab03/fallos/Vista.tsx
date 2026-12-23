@@ -132,7 +132,7 @@ function Region({
 function ElProceso({ hoja, ...tocable }: { readonly hoja: HojaDibujada } & Tocable) {
   const { proceso, suyo, regiones } = hoja;
   const { estado, pieza } = tocable;
-  const { tiene, paga } = loQueOcupa(estado, proceso);
+  const { pedidas, tiene, paga } = loQueOcupa(estado, proceso);
   const fuera = laDeNadie(estado, proceso);
   const senal = suyo?.senal ?? null;
   return (
@@ -143,7 +143,7 @@ function ElProceso({ hoja, ...tocable }: { readonly hoja: HojaDibujada } & Tocab
         <span className="fal-proceso" {...pieza(idDeProceso(proceso))}>
           <b>{proceso}</b>
           <span data-valor>
-            {senal ?? `tiene ${tiene}${paga === null ? '' : `, paga ${enCentesimas(paga)}`}`}
+            {senal ?? `tiene ${tiene} de ${pedidas}${paga === null ? '' : `, paga ${enCentesimas(paga)}`}`}
           </span>
         </span>
       )}
@@ -276,11 +276,22 @@ function Archivo({ nombre, estado, pieza }: { readonly nombre: string } & SoloEs
 
 // ── Las cuentas ──
 
-const cuantos = (numero: number, uno: string, varios: string): string =>
-  `${numero} ${numero === 1 ? uno : varios}`;
-
 function Cuentas({ estado, pieza }: SoloEstado) {
-  const { accesos, menores, mayores } = estado.cuentas;
+  const { accesos, menores, mayores, aCero, copias, lecturasDeDisco, escriturasEnDisco } = estado.cuentas;
+  const conDisco = Object.keys(estado.disco).length > 0;
+  const veces: readonly (readonly [string, number])[] = [
+    ['accesos', accesos],
+    ['fallos menores', menores],
+    ['mayores', mayores],
+    ['a ceros', aCero],
+    ['copiadas', copias],
+    ...(conDisco
+      ? ([
+          ['del disco', lecturasDeDisco],
+          ['al disco', escriturasEnDisco],
+        ] as const)
+      : []),
+  ];
   const { tope } = loQueCabe(estado);
   return (
     <div className="fal-cuentas" {...pieza('cuentas')}>
@@ -294,11 +305,11 @@ function Cuentas({ estado, pieza }: SoloEstado) {
         </span>
       ))}
       <span className="fal-fallos" data-valor>
-        {[
-          cuantos(accesos, 'acceso', 'accesos'),
-          cuantos(menores + mayores, 'fallo', 'fallos'),
-          ...(mayores === 0 ? [] : [cuantos(mayores, 'mayor', 'mayores')]),
-        ].join(', ')}
+        {veces.map(([que, cuantas]) => (
+          <span key={que}>
+            {que} <b>{cuantas}</b>
+          </span>
+        ))}
       </span>
     </div>
   );

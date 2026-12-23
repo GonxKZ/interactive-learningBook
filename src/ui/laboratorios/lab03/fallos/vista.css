@@ -349,9 +349,23 @@
     );
   }
 
+  /* Cada número tiene su sitio desde el principio, y al crecer no empuja a los demás. */
   .fal-fallos {
     grid-column: 1 / -1;
-    font-weight: var(--peso-fuerte);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e2);
+    color: var(--tinta-secundaria);
+  }
+
+  .fal-fallos > span {
+    white-space: nowrap;
+  }
+
+  .fal-fallos b {
+    display: inline-block;
+    min-inline-size: 2ch;
+    color: var(--tinta);
   }
 
   /* — Según el sitio ————————————————————————————————————————————————————————— */

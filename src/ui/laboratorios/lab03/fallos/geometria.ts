@@ -204,12 +204,12 @@ export function tresCuentas(estado: EstadoDeFallos): {
   };
 }
 
-/** Lo que tiene un proceso en la memoria y lo que le toca pagar, si no lo paga todo él. */
+/** Lo que ha pedido un proceso, lo que tiene en la memoria y lo que le toca pagar, si no lo paga todo él. */
 export function loQueOcupa(
   estado: EstadoDeFallos,
   nombre: string,
-): { readonly tiene: number; readonly paga: number | null } {
+): { readonly pedidas: number; readonly tiene: number; readonly paga: number | null } {
   const tiene = residentes(estado, nombre);
   const paga = proporcional(estado, nombre);
-  return { tiene, paga: Math.abs(paga - tiene) < 0.005 ? null : paga };
+  return { pedidas: reservadas(estado, nombre), tiene, paga: Math.abs(paga - tiene) < 0.005 ? null : paga };
 }

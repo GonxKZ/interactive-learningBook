@@ -151,9 +151,11 @@ function ordenesDe({ nombre, regiones, tabla }: Proceso): readonly Orden[] {
   ];
 }
 
-/** Con la memoria llena, `fork` contesta que no y todo se queda como estaba. */
+/** Sin marcos o sin compromiso para otro proceso, `fork` contesta que no y todo se queda como estaba. */
 const seNiega = (estado: EstadoDeFallos, accion: AccionDeFallos): boolean =>
-  mesaDeFallos.motor.reducir(estado, accion).sucesos.some(({ tipo }) => tipo === 'fork-sin-sitio');
+  mesaDeFallos.motor
+    .reducir(estado, accion)
+    .sucesos.some(({ tipo }) => tipo === 'fork-sin-sitio' || tipo === 'sin-compromiso');
 
 /** Lo que no se hace tocando una página: escribir, devolver, crear un hijo y terminar. */
 export function accionesDelLector(estado: EstadoDeFallos): readonly AccionDeFallos[] {

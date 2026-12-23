@@ -182,8 +182,8 @@ describe('las cuentas', () => {
 
   it('lo que paga un proceso solo se dice si no es todo lo que tiene', () => {
     const cuatro = escena('rss-frente-a-pss');
-    expect(loQueOcupa(enElPaso(cuatro, 5), 'A')).toEqual({ tiene: 4, paga: null });
-    expect(loQueOcupa(enElPaso(cuatro, 6), 'A')).toEqual({ tiene: 4, paga: 2 });
+    expect(loQueOcupa(enElPaso(cuatro, 5), 'A')).toEqual({ pedidas: 4, tiene: 4, paga: null });
+    expect(loQueOcupa(enElPaso(cuatro, 6), 'A')).toEqual({ pedidas: 4, tiene: 4, paga: 2 });
     const suma = ['A', 'B', 'C'].reduce(
       (total, nombre) => total + (loQueOcupa(enElPaso(cuatro, -1), nombre).paga ?? 0),
       0,

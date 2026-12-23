@@ -588,6 +588,27 @@
     min-block-size: 2.25rem;
   }
 
+  .banco__leyenda .apilado {
+    break-inside: avoid;
+  }
+
+  /*
+   * El sitio que se guarda para lo más largo cabe en una página, con lo demás de la leyenda: si no, se vería en blanco.
+   * Si un paso cuenta más, la leyenda crece.
+   */
+  .banco__relatos .apilado__moldes {
+    max-block-size: calc((var(--caja-alto, 44rem) - 8rem) / var(--historias));
+    overflow: hidden;
+  }
+
+  .banco__relatos {
+    --historias: 1;
+  }
+
+  .banco__relatos:has(> :nth-child(2)) {
+    --historias: 2;
+  }
+
   /* Con la letra muy grande no queda sitio para leer al lado de la rueda. */
   @container banco (max-width: 14rem) {
     .banco__pie {
@@ -605,14 +626,7 @@
       margin-block-start: var(--e1);
     }
 
-    .banco__leyenda .apilado {
-      break-inside: avoid;
-    }
-
-    /*
-     * Aquí el sitio de lo más largo puede pasar de una página, y se vería en blanco. Se guarda solo una parte: si un
-     * paso cuenta más, la leyenda crece.
-     */
+    /* Con la rueda encima queda menos página. */
     .banco__leyenda .apilado__moldes {
       max-block-size: 4rem;
       overflow: hidden;

@@ -34,8 +34,7 @@ export interface Hallazgo {
    * `error`: un hilo suelto, que hay que atar para publicar el capítulo.
    * `por-hacer`: algo del propio capítulo que puede llegar en otra entrega.
    * `en-espera`: algo que tiene que hacer otro.
-   * `repasar`: un consejo. Quizá el lector no conozca una palabra, o un capítulo ya no se llame así, y eso solo
-   * lo sabe quien escribe.
+   * `repasar`: un consejo. Quizá el lector no conozca una palabra, y eso solo lo sabe quien escribe.
    */
   readonly clase: 'error' | 'por-hacer' | 'en-espera' | 'repasar';
   /** De qué capítulo es; `null` si no es de ninguno, como el plan de un volumen o un laboratorio. */
@@ -206,7 +205,7 @@ function escenasPerdidas({ apariciones }: CapituloLeido, registro: Registro): re
   });
 }
 
-/** Los enlaces que llaman a un capítulo por un título que no tiene. Es un consejo: podría ser un nombre propio. */
+/** Los enlaces que llaman a un capítulo por un título que no tiene. */
 function crearRevisorDeTitulos({
   contenido,
   capitulos,
@@ -235,14 +234,13 @@ function crearRevisorDeTitulos({
       enlaces,
       (id) => titulos.get(id) ?? null,
       (palabra) => corrientes.has(palabra),
-    ).map(({ capitulo, texto, titulo, linea }) => ({
-      ...error(
+    ).map(({ capitulo, texto, titulo, linea }) =>
+      error(
         linea,
         `«${texto}» no es el título de ${capitulo}, que se llama «${titulo}»`,
         `Escribe «${titulo}», o cuenta con tus palabras de qué va, en minúscula`,
       ),
-      clase: 'repasar',
-    }));
+    );
 }
 
 /** Cada cita a una obra repetida en la biblioteca: la página está en la original. */

@@ -107,6 +107,17 @@ describe('lo que está mal en la configuración', () => {
     ).toEqual([]);
   });
 
+  it.each([
+    ['python', 'nombres.py', 'python3'],
+    ['java', 'Paso', 'java'],
+    ['java', 'javac Paso.java', 'java'],
+  ] as const)('en %s, «%s» no es la orden que lanza el programa', (lenguaje, programa, lanzador) => {
+    expect(defectos({ lenguaje, programa })).toEqual([
+      `«programa» tiene que ser la orden que lo lanza, que empieza por «${lanzador} »`,
+    ]);
+    expect(defectos({ lenguaje, programa: `${lanzador} ${programa}` })).toEqual([]);
+  });
+
   it('una región que no marca ningún archivo', () => {
     expect(defectos({ region: 'nada' })).toEqual([
       'la ejecución pide la región «nada», que no marca ningún archivo del ejemplo',

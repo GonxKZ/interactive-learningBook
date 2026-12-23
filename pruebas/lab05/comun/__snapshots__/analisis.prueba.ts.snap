@@ -7823,12 +7823,13 @@ paso 5, 7:8 «;» sintaxis: Falta el \`)\` que cierra el \`(\` de la línea 1, c
 `;
 
 exports[`el catálogo > mal: falta el nombre en un paréntesis 1`] = `
-"int ();
-a medias, dentro de nodo-3: 4:5 «(»
-a medias, dentro de nodo-1: 4:5 «(»
-a medias, dentro de nada: 0:5 «int (»
-especificador(1) abre-grupo(1) error(0)
-paso 2, 5:6 «)» sintaxis: Aquí falta el nombre que se declara: detrás de \`(\` va un nombre o un \`(\`."
+"int (*);
+a medias, dentro de nodo-4: 5:6 «*»
+a medias, dentro de nodo-3: 4:6 «(*»
+a medias, dentro de nodo-1: 4:6 «(*»
+a medias, dentro de nada: 0:6 «int (*»
+especificador(1) abre-grupo(1) prefijo(1) error(0)
+paso 3, 6:7 «)» sintaxis: Aquí falta el nombre que se declara: detrás de \`*\` va un nombre o un \`(\`."
 `;
 
 exports[`el catálogo > mal: falta el nombre tras dos ampersand 1`] = `

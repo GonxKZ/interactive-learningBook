@@ -42,13 +42,15 @@ jobs:
         with:
           fetch-depth: 2
       - uses: ./.github/actions/preparar
-      - name: Las cuatro primeras, la última vez que corrieron sobre este commit
+      - name: Las primeras, la última vez que corrieron sobre este commit
         id: verdes
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT: ${{ github.event.pull_request.head.sha }}
-          # Los nombres de los cuatro trabajos de abajo. Si uno cambia y aquí no, se repiten los cuatro.
-          PRIMERAS: '["Higiene del repositorio","Tipos y arquitectura","Pruebas unitarias y de propiedades","Construcción y navegador"]'
+          # Los nombres de los trabajos de abajo, uno por cada parte. Si uno cambia y aquí no, se repiten todos.
+          PRIMERAS: >-
+            ["Higiene del repositorio", "Tipos y arquitectura", "Cobertura", "Mil casos al azar", "Construcción",
+            "Chrome (1 de 6)", "Chrome (2 de 6)", "Chrome (3 de 6)", "Chrome (4 de 6)", "Chrome (5 de 6)", "Chrome (6 de 6)"]
         run: |
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$COMMIT/check-runs?per_page=100" |
             jq --raw-output --argjson primeras "$PRIMERAS" '
@@ -106,7 +108,59 @@ jobs:
       - run: pnpm lint
 
   pruebas:
-    name: Pruebas unitarias y de propiedades
+    name: Pruebas unitarias (${{ matrix.parte }} de ${{ strategy.job-total }})
+    needs: verdes
+    if: *comprobar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      # Un fallo no corta a las demás: así se ven todos de una vez.
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/preparar
+      - run: pnpm pruebas:cobertura --shard="$PARTE" --reporter=default --reporter=github-actions --reporter=blob --outputFile.blob="partes/$NOMBRE"
+        env:
+          PARTE: ${{ matrix.parte }}/${{ strategy.job-total }}
+          NOMBRE: parte-${{ matrix.parte }}.json
+          # Una parte sola no llega al mínimo de cobertura. Se mira con todas juntas, en «Cobertura».
+          COBERTURA_POR_PARTES: '1'
+          # En todos los PR, los mismos casos. En `main` va vacía y son nuevos cada vez.
+          SEMILLA: ${{ github.event_name == 'pull_request' && '20261216' || '' }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parte-${{ matrix.parte }}
+          path: partes
+          retention-days: 1
+
+  cobertura:
+    name: Cobertura
+    # Si falla una parte, no hay nada que juntar: este trabajo se salta y «Lista para fusionar» lo cuenta como fallo.
+    needs: pruebas
+    if: ${{ !cancelled() && needs.pruebas.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/preparar
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: parte-*
+          path: partes
+          merge-multiple: true
+      - name: El mínimo de cobertura, con todas las partes juntas
+        run: pnpm exec vitest run --merge-reports=partes --coverage --reporter=default
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: cobertura
+          path: coverage
+          retention-days: 7
+
+  azar:
+    name: Mil casos al azar
     needs: verdes
     if: *comprobar
     runs-on: ubuntu-24.04
@@ -117,17 +171,7 @@ jobs:
           # La fusión del PR y la rama de destino: con eso se sabe qué propiedades cambian.
           fetch-depth: 2
       - uses: ./.github/actions/preparar
-      - run: pnpm pruebas:cobertura
-        env:
-          # En todos los PR, los mismos casos. En `main` va vacía y son nuevos cada vez.
-          SEMILLA: ${{ github.event_name == 'pull_request' && '20261216' || '' }}
-      - name: Las propiedades que cambian, con mil casos al azar
-        if: github.event_name == 'pull_request'
-        env:
-          CASOS: '1000'
-        run: |
-          git diff -z --name-only --diff-filter=d HEAD^1 -- '*.propiedades.ts' '*.propiedades.tsx' |
-            xargs -0 --no-run-if-empty pnpm exec vitest run --testTimeout=120000
+      - run: mkdir -p coverage
       - name: Tiempos del explorador, sin nada más en marcha
         env:
           EXPLORADOR_MEDIDAS: coverage/tiempos-del-explorador.json
@@ -136,20 +180,27 @@ jobs:
         env:
           CONTENIDO_MEDIDAS: coverage/tiempo-del-contenido.json
         run: pnpm exec vitest run pruebas/contenido/medidas.prueba.ts
+      - name: Las propiedades que cambian, con mil casos al azar
+        if: github.event_name == 'pull_request'
+        env:
+          CASOS: '1000'
+        run: |
+          git diff -z --name-only --diff-filter=d HEAD^1 -- '*.propiedades.ts' '*.propiedades.tsx' |
+            xargs -0 --no-run-if-empty pnpm exec vitest run --testTimeout=120000
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: cobertura
+          name: tiempos
           path: coverage
+          if-no-files-found: ignore
           retention-days: 7
 
   construccion:
-    name: Construcción y navegador
+    name: Construcción
     needs: verdes
     if: *comprobar
     runs-on: ubuntu-24.04
-    # Construye el libro entero y mira en Chrome cada página y cada dibujo.
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/preparar
@@ -157,14 +208,45 @@ jobs:
         run: pnpm contenido:comprobar
       - run: pnpm build
       - run: pnpm pruebas:construccion
-      - run: pnpm navegador
+
+  navegador:
+    name: Chrome (${{ matrix.parte }} de ${{ strategy.job-total }})
+    needs: verdes
+    if: *comprobar
+    runs-on: ubuntu-24.04
+    # Mira en Chrome cada página y cada dibujo.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # La fusión del PR y la rama de destino: con eso se sabe qué dibujos hay que mirar.
+          fetch-depth: 2
+      - uses: ./.github/actions/preparar
+      # Algunas pruebas miran el libro publicado, y construirlo es menos de un minuto.
+      - run: pnpm build
+      - name: Qué dibujos usan algo de lo que cambia
+        id: dibujos
+        # En `main` no se elige: se miran todos.
+        if: github.event_name == 'pull_request'
+        # Con `bash` puesto, un fallo del guion no se pierde detrás de `tee`.
+        shell: bash
+        run: node herramientas/calidad/dibujos-afectados.ts HEAD^1 | tee -a "$GITHUB_OUTPUT"
+      - run: pnpm navegador --shard="$PARTE"
+        env:
+          PARTE: ${{ matrix.parte }}/${{ strategy.job-total }}
+          DIBUJOS: ${{ steps.dibujos.outputs.cuales }}
+          DIBUJOS_PORQUE: ${{ steps.dibujos.outputs.porque }}
 
   mutacion:
     name: Mutación de lo que cambia (${{ matrix.parte }} de ${{ strategy.job-total }})
     # Es lo que más máquinas ocupa. Espera a que alguien haya revisado el PR y a que lo demás esté en verde, porque
     # si no habrá que volver a subir. Lo que se suba después con la etiqueta puesta se muta otra vez entero.
     # Un PR sin lógica nueva no ocupa ninguna.
-    needs: [verdes, higiene, calidad, pruebas, construccion]
+    needs: [verdes, higiene, calidad, pruebas, cobertura, azar, construccion, navegador]
     if: >-
       !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
       && github.base_ref == 'main' && contains(github.event.pull_request.labels.*.name, 'revisado')
@@ -198,24 +280,26 @@ jobs:
   lista:
     name: Lista para fusionar
     # Un trabajo que se salta cuenta como bueno en GitHub. Este no se salta: si falta algo, falla y dice qué.
-    needs: [verdes, higiene, calidad, pruebas, construccion, mutacion]
+    needs: [verdes, higiene, calidad, pruebas, cobertura, azar, construccion, navegador, mutacion]
     if: >-
       !cancelled() && github.base_ref == 'main'
       && (needs.verdes.result != 'skipped' || needs.higiene.result != 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Las cuatro primeras y, si toca lógica, la mutación
+      - name: Las primeras y, si toca lógica, la mutación
         env:
-          PRIMERAS: ${{ needs.higiene.result }} ${{ needs.calidad.result }} ${{ needs.pruebas.result }} ${{ needs.construccion.result }}
+          PRIMERAS: >-
+            ${{ needs.higiene.result }} ${{ needs.calidad.result }} ${{ needs.cobertura.result }}
+            ${{ needs.azar.result }} ${{ needs.construccion.result }} ${{ needs.navegador.result }}
           YA_EN_VERDE: ${{ needs.verdes.outputs.repetir == 'false' }}
           PARTES: ${{ needs.verdes.outputs.partes-de-mutacion || needs.higiene.outputs.partes-de-mutacion }}
           REVISADO: ${{ contains(github.event.pull_request.labels.*.name, 'revisado') }}
           MUTACION: ${{ needs.mutacion.result }}
         run: |
           falta() { echo "::error::$1"; exit 1; }
-          [ "$PRIMERAS" = 'success success success success' ] || [ "$YA_EN_VERDE" = true ] ||
-            falta 'Alguna de las cuatro primeras comprobaciones no ha acabado bien.'
+          [ "$PRIMERAS" = 'success success success success success success' ] || [ "$YA_EN_VERDE" = true ] ||
+            falta 'Alguna de las primeras comprobaciones no ha acabado bien.'
           [ -n "$PARTES" ] || falta 'No se ha podido saber si el PR toca lógica.'
           if [ "$PARTES" = '[]' ]; then echo 'No toca lógica: no hace falta la mutación.'; exit 0; fi
           [ "$REVISADO" = true ] || falta 'Toca lógica y no lleva la etiqueta «revisado»: la mutación no ha corrido.'

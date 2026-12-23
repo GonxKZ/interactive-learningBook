@@ -717,10 +717,12 @@ describe('un líder con el registro vacío', () => {
       deTres({ grano: 'mensaje', servidores, confirmadas: 0 }),
       { tipo: 'adelantar', servidor: 's1' },
       { tipo: 'entregar', mensaje: 's1-s2-1' },
+      // Una orden mientras la respuesta va de camino: ahora ya tiene algo, pero la respuesta es de antes.
+      { tipo: 'pedir', servidor: 's1' },
       { tipo: 'entregar', mensaje: 's2-s1-1' },
     );
     expect(contado(contestado)).toBe(
-      'S1 recibe la respuesta de S2. Como en su propio registro no hay nada, tampoco hay nada que comparar.',
+      'S1 recibe la respuesta de S2. Cuando le escribió, S1 no tenía nada en su registro, así que no hay nada que comparar.',
     );
   });
 });

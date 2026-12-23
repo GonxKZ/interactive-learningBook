@@ -6,7 +6,7 @@ from random import Random
 
 # region: ultimo
 class SoloElUltimo:
-    """De cada cliente recuerda la última petición, como en 1984."""
+    """De cada cliente recuerda solo la última petición."""
 
     def __init__(self):
         self.saldo, self.ultima = Counter(), {}

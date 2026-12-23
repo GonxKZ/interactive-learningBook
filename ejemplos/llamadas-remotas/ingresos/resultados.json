@@ -1,16 +1,16 @@
 {
   "id": "llamadas-remotas/ingresos",
-  "huella": "36470102d44bce56924e2f23d85826f2822b4cb4172ab105c0fe3cdef23fe3aa",
+  "huella": "9fd1b1adb8a11375834b39521cd20b8f8bcd2078984e1519057ad00c1fb8a241",
   "huellas": {
     "manifiesto": "fe7e13dd3523bc20c202f17072a3e7305e9a3695ff53f291b5a0436a757e7665",
     "archivos": [
       {
         "nombre": "cuentas.py",
-        "huella": "67c6232eecee32b561cb02127d52ccdcb3f7b80fb7d1ab9e89aad449727b9da6"
+        "huella": "4591e3d57fd9342521ec4d73ecfe1a0379509685942353f7e1e673d5d3c2f0b3"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:47:48.113Z",
+  "ejecutado": "2026-12-23T06:44:13.529Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

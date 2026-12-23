@@ -60,7 +60,7 @@ Con la dirección en la mano, el cliente le pregunta a esa máquina por la inter
 
 <Codigo ejemplo="llamadas-remotas/protocolo" archivo="servidor.py" region="enlace" />
 
-La respuesta son dos números. El índice es la fila de la lista, y ahorra buscar por el nombre en cada llamada. El identificador es el que tenía esa fila en ese momento, y sale de un contador que al arrancar se pone con la hora del reloj, de manera que nunca se repite, ni siquiera después de apagar la máquina <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 10" />. El cabo se guarda los dos, y los pone en todos los paquetes. De momento el identificador parece de adorno, y dentro de dos apartados va a evitar que Bea pague dos veces.
+La respuesta son dos números. El índice es la fila de la lista, y ahorra buscar por el nombre en cada llamada. El identificador es el que tenía esa fila en ese momento, y sale de un contador que al arrancar se pone con la hora del reloj, en segundos, y que después no puede adelantar a la hora. Así no se repite nunca, ni siquiera después de apagar la máquina. A cambio no se puede ofrecer, de media, más de una interfaz por segundo <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 10" />. El cabo se guarda los dos, y los pone en todos los paquetes. De momento el identificador parece de adorno, y dentro de dos apartados va a evitar que Bea pague dos veces.
 
 Fíjate en lo que `importa` no hace. No apunta en ningún sitio que alguien ha preguntado. Un servidor puede tener cientos de clientes y no saber que existen hasta que llaman, y si uno se apaga no deja nada que limpiar <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 12" />.
 
@@ -140,7 +140,7 @@ Para ver qué se puede prometer con todo esto, hemos probado todo lo que les pue
 
 <Salida ejemplo="llamadas-remotas/protocolo" paso="todas" />
 
-En el primer bloque, si hay respuesta, la función se ha ejecutado una vez. Si no la hay se ha ejecutado una o ninguna, y no se dice cuál. Es palabra por palabra lo que prometen Birrell y Nelson <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 13" />. Se suele abreviar en «exactamente una vez», y al abreviar se pierde la mitad que importa.
+En el primer bloque, si hay respuesta, la función se ha ejecutado una vez. Si no la hay se ha ejecutado una o ninguna, y no se dice cuál. Las que no se han hecho son casi la mitad porque, si el servidor se apaga antes de la compra de Bea, su cabo sigue usando el identificador viejo y se la rechazan siempre. Un programa de verdad volvería a preguntar por la interfaz. Es palabra por palabra lo que prometen Birrell y Nelson <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 13" />. Se suele abreviar en «exactamente una vez», y al abreviar se pierde la mitad que importa.
 
 En los otros dos bloques falta una pieza, y hay compras que contestan bien y se han hecho varias veces. Sin la tabla, una llega a hacerse ocho.
 
@@ -199,7 +199,7 @@ Linux lleva la cuenta de los cambios de cada proceso, así que se puede ver. Dos
 
 <Salida ejemplo="llamadas-remotas/cambios" paso="contar" />
 
-Si sobran unas décimas son de otros programas de la máquina, que también quieren su turno. Poner a alguien a repartir hace el programa más ordenado y duplica los cambios.
+Solo cuentan las veces que un proceso se para a esperar, y no las que le quitan el sitio. Poner a alguien a repartir hace el programa más ordenado y duplica los cambios.
 
 Con todo este cuidado, una llamada sin argumentos entre dos máquinas tardaba 1097 microsegundos, y solo 131 los pasaba en el cable. La misma llamada dentro de una máquina tardaba 9 <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 22" />. Son más de cien veces de diferencia, y es la primera cosa que un cabo no puede disimular.
 
@@ -520,6 +520,8 @@ Si había hecho una sola, las dos llevan el número 1. El servidor cree que la d
 
 Dani tiene la butaca 1, que es de Ana, y no se ha vendido ninguna entrada para él. Es peor que el primer final, porque nadie ve ningún error.
 
+Jugando con los tiempos sale otro más. Si el cliente vuelve cuando el servidor ya ha tirado el resultado, a la llamada de Dani le contestan con acuses, como si la función siguiera en marcha, y él espera varios minutos antes de darse por vencido.
+
 Con el identificador de conversación, la llamada de Dani se compara como más nueva que cualquiera de las de antes, y las dos cosas dejan de pasar.
 
 </Solucion>
@@ -574,7 +576,7 @@ Si el identificador se crea al pulsar el botón, ¿qué pasa al pulsarlo dos vec
 
 <Solucion>
 
-El identificador tiene que ser el de la compra. Se crea al preparar el carrito para pagar, antes de que haya un botón que pulsar, y se guarda en el móvil y en el servidor. Así dos pulsaciones, una aplicación que se vuelve a abrir y el ordenador de casa mandan el mismo. Si se cambia algo del carrito se crea otro, y el de antes se anula.
+El identificador tiene que ser el de la compra. Se crea al preparar el carrito para pagar, antes de que haya un botón que pulsar, y se guarda en el móvil y en el servidor. Así dos pulsaciones, una aplicación que se vuelve a abrir y el ordenador de casa mandan el mismo. Si se cambia algo del carrito antes de pagar se crea otro. Con un pago en marcha el carrito no se puede tocar, tampoco desde el ordenador, hasta saber en qué ha quedado. Si se dejara, serían dos identificadores, y el banco cobraría los dos.
 
 En la primera petición el servidor apunta en una transacción el identificador, lo que se compra, el importe y que el pago está **en marcha**. Eso va antes de llamar al banco. No puede meter la llamada al banco en la transacción, porque el banco es otra máquina y su parte no se deshace.
 

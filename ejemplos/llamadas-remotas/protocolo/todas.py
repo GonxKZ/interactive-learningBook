@@ -37,7 +37,7 @@ def prueba(red, apagon, opciones):
     enciende(red, taquilla, **opciones)
     lejos = enlaza(red)
     if apagon is not None:
-        red.dentro_de(apagon, red.sitios.pop, "servidor")
+        red.dentro_de(apagon, red.apaga, "servidor")
         red.dentro_de(apagon + 30, partial(
             enciende, red, taquilla, 2000, **opciones))
     dichos = []

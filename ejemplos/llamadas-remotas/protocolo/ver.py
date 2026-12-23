@@ -52,7 +52,7 @@ def cae_el_servidor(red, taquilla, **opciones):
     lejos = enlaza(red)
     compra(red, lejos, "ana")
     red.dentro_de(20, red.di, "el servidor se apaga")
-    red.dentro_de(20, red.sitios.pop, "servidor")
+    red.dentro_de(20, red.apaga, "servidor")
     red.dentro_de(60, red.di, "vuelve, con otro reloj")
     red.dentro_de(60, partial(enciende, red, taquilla, 1060, **opciones))
     compra(red, lejos, "bea")

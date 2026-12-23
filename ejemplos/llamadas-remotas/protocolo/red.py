@@ -28,6 +28,10 @@ class Red:
             self.sitios[a].recibe(paquete, de)
     # endregion
 
+    def apaga(self, quien):
+        """Ya no le llega nada, y lo que iba a hacer no lo hará."""
+        self.sitios.pop(quien).se_apaga()
+
     def dentro_de(self, cuanto, hacer, *con):
         heappush(self.cola, (self.ahora + cuanto, next(self.orden),
                              hacer, con))

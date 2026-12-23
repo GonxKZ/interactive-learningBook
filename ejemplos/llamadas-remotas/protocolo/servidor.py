@@ -35,8 +35,7 @@ class Servidor:
         if paquete.clase == Clase.ACUSE:
             if ultima and ultima["cual"] == cual:
                 ultima["resultado"] = None  # basta con el número
-                self.red.alarma(ultima["alarma"], OLVIDO,
-                                lambda: self.ultimas.pop(actividad, None))
+                self.red.alarma(ultima["alarma"], OLVIDO, ultima["olvida"])
         elif self.con_tabla and ultima and cual < ultima["cual"]:
             pass  # viene de muy atrás
         elif self.con_tabla and ultima and cual == ultima["cual"]:
@@ -59,7 +58,8 @@ class Servidor:
         if actividad in self.ultimas:  # con esta confirma el resultado de antes
             self.red.alarma(self.ultimas[actividad]["alarma"], None)
         ultima = {"cual": cual, "resultado": None, "alarma": object(),
-                  "acuse": vuelta._replace(clase=Clase.ACUSE)}
+                  "acuse": vuelta._replace(clase=Clase.ACUSE),
+                  "olvida": lambda: self.ultimas.pop(actividad)}
         self.ultimas[actividad] = ultima
         if paquete.pide_acuse and self.tarda:
             self.red.manda("servidor", de, ultima["acuse"])
@@ -75,4 +75,10 @@ class Servidor:
             otro = resultado._replace(pide_acuse=True)
             self.red.alarma(ultima["alarma"], REENVIO, lambda: self.acaba(
                 ultima, otro, de, veces + 1))
+        else:
+            self.red.alarma(ultima["alarma"], OLVIDO, ultima["olvida"])
     # endregion
+
+    def se_apaga(self):
+        for ultima in self.ultimas.values():
+            self.red.alarma(ultima["alarma"], None)

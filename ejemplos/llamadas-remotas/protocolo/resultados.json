@@ -1,6 +1,6 @@
 {
   "id": "llamadas-remotas/protocolo",
-  "huella": "236a4c6621fc1ee447355192890feb5c986ce9ac24c92e1af32e223b1e05bf5e",
+  "huella": "86f53bbb79b06735e34aef0a5b510e94958d3f1d207e1f6f353245fa857462c4",
   "huellas": {
     "manifiesto": "228851b246407b7ee758f10cbe4e0e19389c5f5733958109e486c4ea3cd9919d",
     "archivos": [
@@ -26,19 +26,19 @@
       },
       {
         "nombre": "servidor.py",
-        "huella": "5f28d0369e101ed54570ac929a0a7bc06e3da29137bc7a0522839eb60557faea"
+        "huella": "8c44c8e83ef3c8d8815a28dc80024fc6ad7fe182174996d71e2ad5ffb07697c4"
       },
       {
         "nombre": "red.py",
-        "huella": "855a057912cd2675ff339a392c0d6f935287ef9c2f1101efc432a4a3230db77e"
+        "huella": "8b11a131bdbc2d4ec40f5fd3a8c4929ba09448671ad7928c712080e7daa024d6"
       },
       {
         "nombre": "ver.py",
-        "huella": "92e98f852b903c559835c71bf639244174dcc1996ac4ac759b4e2574c2e97372"
+        "huella": "21655cc9de67b0c1f86a2ffc801b2b3f2d419b70f7613af1d629aead5a712b98"
       },
       {
         "nombre": "todas.py",
-        "huella": "a7f526dcb101de85ad06ac9a503e10a0691d23349c16fd6c7a4152c3cba38fd8"
+        "huella": "58447bf7b17c30275d868728dccf87c656d416000ee466ca0c38877cff2d655d"
       },
       {
         "nombre": "contar.py",
@@ -46,7 +46,7 @@
       },
       {
         "nombre": "sondeos.py",
-        "huella": "5dcf85cb3d64203e5e6b231a106c35af132ba2ffbbe7370a3855749d5bcc3f68"
+        "huella": "890597c184b7626fe700d0f9c3a0e5cee395a037b7ec00ad0efd8c22249abe9d"
       },
       {
         "nombre": "charla.py",
@@ -58,7 +58,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:10:03.371Z",
+  "ejecutado": "2026-12-23T06:43:17.014Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -166,7 +166,7 @@
       "orden": "python3 todas.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "como en 1984, 26244 llamadas\n  contesta y se ha ejecutado 1 vez     12622\n  falla    y se ha ejecutado 0 veces   12819\n  falla    y se ha ejecutado 1 vez       803\nsin la tabla de números, 26244 llamadas\n  contesta y se ha ejecutado 1 vez      5460\n  contesta y se ha ejecutado 2 veces    5430\n  contesta y se ha ejecutado 3 veces     607\n  contesta y se ha ejecutado 4 veces     331\n  contesta y se ha ejecutado 5 veces      66\n  contesta y se ha ejecutado 6 veces      25\n  contesta y se ha ejecutado 7 veces       5\n  contesta y se ha ejecutado 8 veces       1\n  falla    y se ha ejecutado 0 veces   13041\n  falla    y se ha ejecutado 1 vez       587\n  falla    y se ha ejecutado 2 veces     613\n  falla    y se ha ejecutado 3 veces      52\n  falla    y se ha ejecutado 4 veces      26\nsin comprobar el identificador, 26244 llamadas\n  contesta y se ha ejecutado 1 vez     25106\n  contesta y se ha ejecutado 2 veces     988\n  falla    y se ha ejecutado 0 veces      90\n  falla    y se ha ejecutado 1 vez        60\n",
+      "salida": "como en 1984, 26244 llamadas\n  contesta y se ha ejecutado 1 vez     11261\n  falla    y se ha ejecutado 0 veces   12819\n  falla    y se ha ejecutado 1 vez      2164\nsin la tabla de números, 26244 llamadas\n  contesta y se ha ejecutado 1 vez      4803\n  contesta y se ha ejecutado 2 veces    4759\n  contesta y se ha ejecutado 3 veces     579\n  contesta y se ha ejecutado 4 veces     317\n  contesta y se ha ejecutado 5 veces      66\n  contesta y se ha ejecutado 6 veces      25\n  contesta y se ha ejecutado 7 veces       5\n  contesta y se ha ejecutado 8 veces       1\n  falla    y se ha ejecutado 0 veces   13041\n  falla    y se ha ejecutado 1 vez      1244\n  falla    y se ha ejecutado 2 veces    1284\n  falla    y se ha ejecutado 3 veces      80\n  falla    y se ha ejecutado 4 veces      40\nsin comprobar el identificador, 26244 llamadas\n  contesta y se ha ejecutado 1 vez     23920\n  contesta y se ha ejecutado 2 veces    1674\n  falla    y se ha ejecutado 0 veces     106\n  falla    y se ha ejecutado 1 vez       537\n  falla    y se ha ejecutado 2 veces       7\n",
       "errores": ""
     },
     {

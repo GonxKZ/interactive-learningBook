@@ -42,7 +42,7 @@ static void espera_al_repartidor(void) {
 static long cambios(void) {
     struct rusage uso;
     getrusage(RUSAGE_SELF, &uso);
-    return uso.ru_nvcsw + uso.ru_nivcsw;
+    return uso.ru_nvcsw;  // las veces que se ha parado a esperar
 }
 
 static void prueba(const char *nombre, void (*espera)(void)) {

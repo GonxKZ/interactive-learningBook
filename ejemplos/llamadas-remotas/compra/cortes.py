@@ -15,7 +15,9 @@ class ApuntaPrimero(Tienda):
         self.paso()
         with self.todo_o_nada():
             butaca = self.vende(nombre)
-            self.base.execute("UPDATE peticiones SET butaca = ?", (butaca,))
+            self.base.execute(
+                "UPDATE peticiones SET butaca = ? WHERE identificador = ?",
+                (butaca, identificador))
         self.paso()
         return self.entrada(butaca)
 

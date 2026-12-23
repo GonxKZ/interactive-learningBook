@@ -29,7 +29,7 @@ red.sondeos = []
 enciende(red, Taquilla(), tarda=int(sys.argv[1]) * MINUTO)
 lejos = enlaza(red)
 if len(sys.argv) > 2:
-    red.dentro_de(int(sys.argv[2]) * MINUTO, red.sitios.pop, "servidor")
+    red.dentro_de(int(sys.argv[2]) * MINUTO, red.apaga, "servidor")
 try:
     lejos.compra("ana")
     final = "llega el resultado"

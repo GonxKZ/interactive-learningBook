@@ -1,6 +1,6 @@
 {
   "id": "llamadas-remotas/compra",
-  "huella": "779b767dc930084eee7430f41ca362655f82da3139a9eb9cb3b7cc6d31184586",
+  "huella": "c291f7da8e172e50ffb76653fca101df430991591de0aade065295792dd01125",
   "huellas": {
     "manifiesto": "434768fe7b1852e5f76549454817a5cab182e2a5ff0c76afd3aa1e6e643821a2",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "cortes.py",
-        "huella": "84e24f7353ea9cf1e96c2200e938ea066af3720797183a124a19fa6490960af8"
+        "huella": "8b1ce29d2caec70292487d0de16295c616095c11d5ed8e5c543fcfbc2d55d0ae"
       },
       {
         "nombre": "tarde.py",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:47:43.481Z",
+  "ejecutado": "2026-12-23T06:43:56.962Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

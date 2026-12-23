@@ -11,7 +11,8 @@
   }
 
   .luz__lamina {
-    --alto: clamp(22rem, calc(var(--alto-de-dibujo) - 10px), 29rem);
+    /* En un teléfono sobra alto, y las papeletas se cogen con el dedo: cuanto más altas, mejor. */
+    --alto: clamp(22rem, calc(var(--alto-de-dibujo) - 10px), 35rem);
     display: grid;
     gap: var(--e2);
     grid-template: minmax(0, 1fr) 4.25rem / minmax(0, 1fr);
@@ -20,7 +21,7 @@
   }
 
   .luz[data-pequeno] .luz__lamina {
-    --alto: clamp(15.25rem, calc(var(--alto-de-dibujo) - 10px), 18rem);
+    --alto: clamp(15.25rem, calc(var(--alto-de-dibujo) - 10px), 22rem);
   }
 
   .luz__rotulo {
@@ -227,6 +228,17 @@
     background: none;
     cursor: ns-resize;
     touch-action: none;
+  }
+
+  /* La palanca llega hasta las papeletas, y su marco pisaría los nombres: el foco se ve en las tijeras. */
+  .luz .luz__cola > .luz__corte:focus-visible {
+    outline: none;
+  }
+
+  .luz__corte:focus-visible ~ .luz__tijeras svg {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 3px;
+    border-radius: 0.1875rem;
   }
 
   .luz__corte[aria-disabled='true'] {
@@ -583,12 +595,12 @@
 
   @container vista (min-width: 19rem) {
     .luz__lamina {
-      --alto: clamp(21.5rem, calc(var(--alto-de-dibujo) - 10px), 29rem);
+      --alto: clamp(21.5rem, calc(var(--alto-de-dibujo) - 10px), 35rem);
       grid-template-rows: minmax(0, 1fr) 3.5rem;
     }
 
     .luz[data-pequeno] .luz__lamina {
-      --alto: clamp(14.5rem, calc(var(--alto-de-dibujo) - 10px), 18rem);
+      --alto: clamp(14.5rem, calc(var(--alto-de-dibujo) - 10px), 22rem);
     }
 
     .luz,
@@ -639,12 +651,21 @@
     }
 
     .luz__disco {
-      grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 8.25rem) minmax(0, 1fr);
+    }
+
+    /* «confirmación» llena el ancho de su bloque. */
+    .luz__bloque {
+      padding-inline: 0.125rem;
     }
   }
 
   /* Una página ancha y baja: lo que se lee va a la derecha, de la memoria a la placa y de la placa a la nota. */
   @container vista (min-width: 27rem) {
+    .luz__bloque {
+      padding-inline: 0.1875rem;
+    }
+
     .luz__lamina {
       --alto: clamp(17.625rem, calc(var(--alto-de-dibujo) - 10px), 29rem);
       grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 7rem);

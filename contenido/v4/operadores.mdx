@@ -127,7 +127,7 @@ Los que cambian el operando de la izquierda van dentro, como `+=`. Y hay cuatro 
 | `++`, `--`, `!`, y `-` y `*` con un operando | dentro |
 | `+`, `-`, `*`, `==`, `<=>`, `<<` y los demás de dos operandos | fuera |
 
-La tabla es de Rob Murray, y Bruce Eckel la recogió en el 2000 <F id="07-book-2000-eckel-thinking-in-cpp-vol1" en="cap. 12, «Basic guidelines»" />. Sigue valiendo, con el añadido de que hoy las funciones de fuera se suelen escribir dentro.
+La tabla es de Rob Murray, y Bruce Eckel la recogió en el 2000 <F id="07-book-2000-eckel-thinking-in-cpp-vol1" en="cap. 12, «Basic guidelines»" />. En la suya estaba también `->*` entre los obligados, y aquí falta porque la norma no lo pide. Lo demás sigue valiendo, con el añadido de que hoy las funciones de fuera se suelen escribir dentro.
 
 ## Fuera, pero escrita dentro
 
@@ -167,7 +167,7 @@ Con el mismo operador como amigo oculto, ninguno de los operandos es una fracci�
 
 <Codigo ejemplo="operadores/llamada" archivo="fraccion.hpp" region="suma" />
 
-`operator+` recibe `a` por valor, y esa copia es la que va a acabar siendo el resultado. La cuenta está escrita una sola vez, y si mañana se corrige no habrá dos versiones que digan cosas distintas.
+`operator+` recibe `a` por valor, y lo que devuelve sale de esa copia. La cuenta está escrita una sola vez, y si mañana se corrige no habrá dos versiones que digan cosas distintas.
 
 Fíjate en lo que devuelve cada una. `+=` devuelve el propio objeto, por referencia, porque es lo que hace con los números y así se puede seguir usando. `+` tiene que devolver un objeto y no una referencia, porque el que ha calculado se muere al acabar la función y quien la recibiera se quedaría señalando a nada. Si se intenta:
 
@@ -231,7 +231,7 @@ El compilador compara los miembros, y no sabe que juntos son un número. Nuestra
 
 <Codigo ejemplo="operadores/nave" archivo="fraccion.hpp" region="comparar" />
 
-Multiplica en cruz, que es como se comparan dos fracciones sin dividir. Con números grandes esas multiplicaciones se desbordarían, y una clase para uso serio tendría que mirarlo. El `==` sí puede ser el del compilador, porque el constructor deja siempre la fracción reducida y 2/4 ya se guarda como 1/2.
+Multiplica en cruz, que es como se comparan dos fracciones sin dividir. Vale mientras los de abajo sean positivos, y por eso el constructor pone siempre el signo arriba. Con números grandes esas multiplicaciones se desbordarían, y una clase para uso serio tendría que mirarlo. El `==` sí puede ser el del compilador, porque el constructor deja además la fracción reducida y 2/4 ya se guarda como 1/2.
 
 <Codigo ejemplo="operadores/nave" archivo="comparar.cpp" region="comparar" />
 
@@ -263,7 +263,7 @@ Al ver `a < b`, el compilador prueba también a escribirlo de otra forma, `(a <=
 
 <Salida ejemplo="operadores/sin-igual" paso="compilar" />
 
-Podría parecer un descuido, porque `<=>` ya sabe si son iguales. Pero saberlo por ese camino puede salir caro. Para ordenar dos textos largos hay que leerlos hasta la primera diferencia. Para saber si son iguales basta a veces con mirar cuánto miden, porque si no miden lo mismo ya no pueden serlo. El lenguaje prefiere que falte el `==` a que uses sin enterarte el camino lento. Con `= default` sí pone los dos, porque el `==` lo escribe él.
+Podría parecer un descuido, porque `<=>` ya sabe si son iguales. Pero saberlo por ese camino puede salir caro. Para ordenar dos textos largos hay que leerlos hasta la primera diferencia. Para saber si son iguales basta a veces con mirar cuánto miden, porque si no miden lo mismo ya no pueden serlo. El lenguaje prefiere que falte el `==` a que uses sin enterarte el camino lento, y para `==` y `!=` solo busca funciones que se llamen `operator==` u `operator!=` <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.3, párr. 3" />. Con `= default` sí pone los dos, porque el `==` lo escribe él.
 
 ### Qué promete el resultado
 
@@ -291,11 +291,11 @@ La tercera es la de `double`, por culpa del <T id="nan">NaN</T>. Y se contagia. 
 
 Las tres preguntas corrientes dicen que no, y hay una cuarta respuesta, `unordered`, para decir por qué. Es el NaN que en <C id="semantica-de-valor">Copiar un objeto</C> dejaba sin ordenar una lista de alturas. Allí no se veía hasta ejecutar el programa, y con la categoría un algoritmo puede mirar el tipo y negarse a compilar si no le promete bastante.
 
-De una categoría fuerte se puede pasar a otra más débil, y al revés no. Quien pide un orden parcial se conforma también con uno que no tenga excepciones. Y como no son números, solo se comparan con un 0 escrito tal cual. `if (a <=> b)` no compila, y es una suerte, porque con un entero querría decir «si son distintos» y se leería lo contrario.
+De una categoría fuerte se puede pasar a otra más débil, y al revés no. Quien pide un orden parcial se conforma también con uno que no tenga excepciones. Y no son números. El único con el que se comparan es un 0 escrito tal cual, y para lo que no cabe ahí se pregunta por la respuesta entera, como en `== std::partial_ordering::unordered`. `if (a <=> b)` no compila, y es una suerte, porque con un entero querría decir «si son distintos» y se leería lo contrario.
 
 El compilador no puede saber si la promesa es cierta. Si pones `std::strong_ordering` en la clase de los apodos, te creerá.
 
-De todo esto no queda nada en el programa. En `anterior` se comparan los números, y del objeto que devuelve `<=>` no hay rastro:
+De todo esto no queda casi nada en el programa. En `anterior` se comparan los números, y del objeto que devuelve `<=>` solo hay una instrucción de más:
 
 <RayosX id="rx-comparacion-por-defecto" />
 

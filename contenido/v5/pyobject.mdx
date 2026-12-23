@@ -1,0 +1,591 @@
+Un servidor escrito en Python carga en memoria todo lo que va a necesitar y después se copia a sí mismo con `fork`, una vez por cada petición que quiere atender a la vez. Los hijos leen los datos y no los cambian, así que con la <T id="copia-en-escritura">copia en escritura</T> deberían compartirlos sin gastar nada. Instagram y YouTube han usado este truco, y se encontraron con que la manera de contar de Python se comía buena parte del ahorro <F id="09-2022-pep-0683-immortal-objects" en="«Avoiding Copy-on-Write»" />.
+
+Se puede ver en casa. Este programa hace dos listas de dos millones de casillas, una con números de coma flotante, todos distintos, y otra con ceros:
+
+<Codigo ejemplo="pyobject/leer-escribe" archivo="hijo.py" region="listas" />
+
+Después crea tres hijos. El primero no hace nada, el segundo recorre los números con un `for` vacío y el tercero recorre los ceros. Cada uno mira antes y después cuánta memoria tiene que ya no comparte con su padre:
+
+<Codigo ejemplo="pyobject/leer-escribe" archivo="hijo.py" region="hijos" />
+
+<Predice id="leer-escribe" pregunta="Ninguno de los tres cambia nada. ¿Quién acaba con memoria nueva?">
+  <Opcion>Ninguno</Opcion>
+  <Opcion>El que recorre los números y el que recorre los ceros</Opcion>
+  <Opcion correcta>Solo el que recorre los números</Opcion>
+  <Respuesta>
+  61 MiB por mirar dos millones de números, y nada por mirar dos millones de ceros.
+
+  <Salida ejemplo="pyobject/leer-escribe" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Una página se copia cuando alguien escribe en ella. Recorrer los números ha escrito en todas las páginas donde estaban, aunque en el programa no haya ni una asignación a la lista. Para saber quién escribe hay que mirar qué hay en la memoria donde está un objeto, y eso no lo cuenta el lenguaje. Lo que sigue es de CPython, y casi todo, de la versión 3.14.
+
+## Las dos primeras palabras de cualquier objeto
+
+<Desarrolla tema="cabecera-comun" />
+
+En CPython, `id(x)` es la dirección de `x` (<C id="nombres-en-python">En Python las variables son nombres</C>). El módulo `ctypes` deja leer la memoria que hay en una dirección, sin preguntarle nada al objeto. Este programa lee las dos primeras palabras de ocho bytes de una partícula:
+
+<Codigo ejemplo="pyobject/cabecera" archivo="mirar.py" />
+
+<Salida ejemplo="pyobject/cabecera" paso="mirar" />
+
+La primera palabra valía 1, y al escribir `q = p` ha pasado a valer 2. La segunda es la dirección de la clase. Con un 5 ocurre igual, y su clase es `int`.
+
+El intérprete está escrito en C, y allí un objeto es una `struct` que siempre empieza así, en una máquina de 64 bits <F id="09-2026-cpython-include-object" en="`struct _object`" />:
+
+```c
+struct _object {
+    uint32_t ob_refcnt;      /* cuántas referencias hay a este objeto */
+    uint16_t ob_overflow;
+    uint16_t ob_flags;       /* marcas */
+    PyTypeObject *ob_type;   /* de qué tipo es */
+};
+```
+
+A esa `struct` se le llama `PyObject`. Detrás de sus 16 bytes va lo propio de cada tipo, un número, unos caracteres o una fila de punteros. C no tiene herencia, y aquí está hecha a mano. Cualquier puntero a un objeto de Python se puede convertir en un `PyObject *`, porque, sea lo que sea lo que venga detrás, esas dos palabras están ahí <F id="09-2026-python-capi-structures" en="«Base object types and macros»" />.
+
+En el capítulo anterior, ligar un nombre era apuntar en una tabla que se refiere a un objeto. En CPython, lo que se apunta es un `PyObject *`, y el contador del objeto lleva la cuenta de cuántos punteros como ese hay por ahí. Ese es el conteo de referencias que viste en <C id="recolectar-basura">Saber qué memoria sigue viva</C>, y ya se ve quién escribía en los números. Un `for` liga su variable en cada vuelta. Al objeto le suma uno cuando lo coge y le resta uno cuando pasa al siguiente, y para eso tiene que escribir en él aunque el programa solo quiera leerlo.
+
+<Lamina id="lam-cabecera-pyobject" />
+
+El contador ocupa solo la mitad de la primera palabra. Por eso, más adelante, los programas leen de ahí cuatro bytes y no ocho. Con la partícula daba igual, porque la otra mitad estaba a cero.
+
+### Sumar una referencia es escribir en el objeto
+
+Contar una referencia es leer un número, sumarle uno y volverlo a escribir. Estas dos funciones de C hacen lo mismo que `Py_INCREF` y `Py_DECREF`, las dos operaciones con las que CPython lleva la cuenta <F id="09-2026-cpython-include-refcount" en="`Py_INCREF` y `Py_DECREF`" />. La comparación con `INMORTAL` se explica unas páginas más adelante.
+
+<RayosX id="rx-contar-una-referencia" />
+
+En `otra` hay una lectura y una escritura, `movl (%rdi), %edx` y `movl %edx, (%rdi)`. Son pocas instrucciones, y lo caro es que escriban en el propio objeto, porque su línea de caché deja de valer en los demás núcleos y, si la página era compartida con otro proceso, hay que copiarla entera.
+
+## El tipo también es un objeto
+
+<Desarrolla tema="tipos-como-objetos" />
+
+La segunda palabra lleva al tipo, y el tipo es otro objeto, con su contador y su propio tipo:
+
+<Codigo ejemplo="pyobject/tipos" archivo="cadena.py" />
+
+<Salida ejemplo="pyobject/tipos" paso="cadena" />
+
+El tipo de una clase es `type`, y el tipo de `type` es él mismo. Ahí se cierra la cadena. En C, un tipo es un `PyTypeObject`, que empieza con las mismas dos palabras y sigue con una larga fila de punteros a funciones: la que dice cuánto mide el objeto, la que lo suma, la que lo compara, la que lo destruye. Cuando el intérprete llega a `x + y` no sabe si va a sumar números o a pegar textos, así que lee la segunda palabra de `x`, llega a su tipo y llama a la función que encuentra apuntada ahí para sumar. Se parece a la <T id="vtable">tabla virtual</T> de C++, donde también hay una por clase y cada objeto lleva un puntero a la suya.
+
+Esta clase dice que mide 3. Después, a un objeto concreto se le pone otro `__len__` que dice 100:
+
+<Codigo ejemplo="pyobject/tipos" archivo="largo.py" />
+
+<Predice
+  id="len-del-objeto"
+  pregunta="¿Qué contestan `caja.__len__()` y `len(caja)`?"
+  ejemplo="pyobject/tipos"
+  paso="largo"
+>
+  <Opcion salida={'100\n100'}>100 y 100</Opcion>
+  <Opcion salida={'100\n3'}>100 y 3</Opcion>
+  <Opcion salida={'3\n3'}>3 y 3</Opcion>
+  <Respuesta>
+  La primera línea busca un campo llamado `__len__`, y lo encuentra en el propio objeto. `len` hace como la suma, y va directa al tipo.
+
+  <Salida ejemplo="pyobject/tipos" paso="largo" />
+
+  </Respuesta>
+</Predice>
+
+La referencia del lenguaje lo advierte. Los métodos especiales que Python llama por su cuenta solo funcionan con seguridad si están en el tipo <F id="08-guide-2026-python-datamodel" en="§3.3.13" />. Gracias a eso, el intérprete se ahorra mirar en el diccionario del objeto, que es algo que tendría que hacer en cada suma y en cada comparación.
+
+## Un 5 ocupa 28 bytes
+
+<Desarrolla tema="tamanos-reales" />
+
+`sys.getsizeof` dice cuántos bytes ocupa un objeto:
+
+<Codigo ejemplo="pyobject/tamanos" archivo="tabla.py" />
+
+<Salida ejemplo="pyobject/tamanos" paso="tabla" />
+
+`object()` es la cabecera y nada más. El 1.5 añade los ocho bytes de un `double`. El 5 necesita algo más de explicación, porque los enteros de Python no tienen límite. Detrás de la cabecera va una palabra que dice cuántos dígitos tiene el número y su signo, y luego los dígitos. Son 16, 8 y 4 bytes, 28 en total. La tupla, la lista y el diccionario tienen dentro punteros, y de ellos se habla un poco más abajo.
+
+Un dígito, aquí, guarda 30 bits. $2^{30}$ ya necesita dos y ocupa 32 bytes, y $2^{60}$ necesita tres y ocupa 36. Con `ctypes` se pueden leer. El número `n` de este programa es $5 \cdot 2^{30} + 7$, y sus dígitos en base $2^{30}$ son un 7 y un 5, con el pequeño delante:
+
+<Codigo ejemplo="pyobject/tamanos" archivo="digitos.py" />
+
+<Salida ejemplo="pyobject/tamanos" paso="digitos" />
+
+### El ancho de un texto
+
+El texto vacío ocupa 41 bytes y `"hola"`, 45, uno más por letra. Este programa hace cuatro textos de 100 caracteres. Los cuatro empiezan con 99 aes, y solo cambia el último:
+
+<Codigo ejemplo="pyobject/tamanos" archivo="texto.py" />
+
+<Predice
+  id="cien-caracteres"
+  pregunta="Con una `a` al final ocupa 141 bytes. En UTF-8, un emoji son 4 bytes. ¿Cuánto ocupa el texto que acaba en uno?"
+  ejemplo="pyobject/tamanos"
+  paso="texto"
+>
+  <Opcion salida="😀 100 caracteres, 144 bytes">144 bytes</Opcion>
+  <Opcion salida="😀 100 caracteres, 160 bytes">160 bytes</Opcion>
+  <Opcion salida="😀 100 caracteres, 460 bytes">460 bytes</Opcion>
+  <Respuesta>
+  Cuatro bytes por carácter para los cien, y la cabecera, que también es algo mayor.
+
+  <Salida ejemplo="pyobject/tamanos" paso="texto" />
+
+  </Respuesta>
+</Predice>
+
+Python deja pedir `texto[57]`, y para saber dónde está sin recorrer los cincuenta y siete de delante hace falta que todos los caracteres midan lo mismo. Hasta la versión 3.2, el tamaño se elegía al compilar Python y valía para todos los textos. Desde la 3.3, cada texto usa 1, 2 o 4 bytes por carácter, los que pida el más ancho de los suyos <F id="09-2010-pep-0393-flexible-string-repr" en="«Abstract» y «Specification»" />. Un emoji en un texto en español lo pasa entero a cuatro.
+
+### `getsizeof` no sigue los punteros
+
+Una lista guarda punteros a sus elementos, y `getsizeof` suma lo que miden los punteros y no va a ver qué hay al otro lado:
+
+<Codigo ejemplo="pyobject/tamanos" archivo="lista.py" />
+
+<Salida ejemplo="pyobject/tamanos" paso="lista" />
+
+`caja` ocupa 64 bytes, y ocuparía lo mismo si `fila` tuviera un millón de números. `fila` son 56 bytes y mil punteros de ocho. Con los números que hay al otro lado son 36 056 bytes, y mil `int` de C seguidos son 4000. El diccionario de la tabla engaña de la misma manera. Los 184 bytes de `{"x": 5}` son su tabla de dispersión, y ni el texto ni el número están en la cuenta.
+
+Con los objetos de tus clases la cifra engaña por otro lado. Aquí hay diez mil objetos de cada clase, y se compara lo que dice `getsizeof` con los bytes que separan a cada uno del siguiente:
+
+<Codigo ejemplo="pyobject/tamanos" archivo="hueco.py" />
+
+<Salida ejemplo="pyobject/tamanos" paso="hueco" />
+
+<Epi c="observacion">Una `Particula` con dos campos ocupa 96 bytes, el doble de lo que dice `getsizeof`.</Epi> Detrás de la cabecera va el sitio para los valores de sus campos, que `getsizeof` no cuenta. Y delante de la dirección que da `id` hay otros 32 bytes, que sí suma. Dos de esas cuatro palabras se pueden identificar buscando en ellas algo conocido:
+
+<Codigo ejemplo="pyobject/tamanos" archivo="instancia.py" />
+
+<Salida ejemplo="pyobject/tamanos" paso="instancia" />
+
+A 32 bytes por delante está el puntero a la <T id="referencia-debil">referencia débil</T>, si alguien ha hecho una, y a 24, el puntero al diccionario de campos, si alguien lo ha pedido con `__dict__`. Las otras dos palabras son del recolector, y tienen más abajo su apartado.
+
+El sitio para los campos también tiene su historia. Al crear la primera partícula, CPython no sabe cuántos campos va a tener, así que aparta de más, y va ajustando con las siguientes:
+
+<Codigo ejemplo="pyobject/tamanos" archivo="sitio.py" />
+
+<Salida ejemplo="pyobject/tamanos" paso="sitio" />
+
+La primera tiene sitio para 29. Cada una que se crea tiene uno menos, hasta que queda un solo hueco de sobra. Los 96 bytes son los de una partícula cualquiera cuando la clase ya lleva unas cuantas. En la lámina está una de esas.
+
+Con `__slots__` la clase declara de antemano qué campos hay, y como ya no se podrán añadir otros, sus objetos se quedan sin diccionario y sin el puntero para llegar a él. Tampoco se les puede hacer una referencia débil, salvo que la clase lo pida <F id="08-guide-2026-python-datamodel" en="§3.3.2.4" />. `Apretada` ocupa 48 bytes de verdad. Con un millón de partículas son 48 MB menos.
+
+## Cuándo sube la cuenta y cuándo baja
+
+<Desarrolla tema="contar-referencias" />
+
+Este programa apunta la dirección de una partícula y mira su contador después de cada paso. Lee la memoria a partir de la dirección, así que mirar no añade ninguna referencia:
+
+<Codigo ejemplo="pyobject/cuentas" archivo="subir.py" />
+
+<Salida ejemplo="pyobject/cuentas" paso="subir" />
+
+Sube con cada nombre nuevo y con cada casilla de lista, y baja cuando el nombre desaparece o la casilla se vacía. Durante la llamada a `mirar` hay cinco, los dos nombres, las dos casillas y el parámetro. Al volver de la función, el parámetro se va con su <T id="marco-de-llamada">marco de llamada</T>. `caja.clear()` quita dos de golpe.
+
+El módulo `sys` tiene una función para esto, `getrefcount`. Para llamarla hay que pasarle el objeto, y pasarlo es otra referencia, así que suele decirse que hay que restarle uno a lo que conteste. Lo dice también la documentación interna de CPython <F id="09-2026-cpython-garbage-collector" en="«Abstract»" />. Aquí se llama dos veces con una partícula que tiene un solo nombre, una vez fuera de cualquier función y otra dentro:
+
+<Codigo ejemplo="pyobject/cuentas" archivo="uno-mas.py" />
+
+<Predice
+  id="uno-mas"
+  pregunta="Fuera dice 2. ¿Y dentro?"
+  ejemplo="pyobject/cuentas"
+  paso="uno-mas"
+>
+  <Opcion salida="dentro: 1">1</Opcion>
+  <Opcion salida="dentro: 2">2</Opcion>
+  <Opcion salida="dentro: 3">3</Opcion>
+  <Respuesta>
+  Con CPython 3.14, dentro de una función sale la cuenta exacta.
+
+  <Salida ejemplo="pyobject/cuentas" paso="uno-mas" />
+
+  </Respuesta>
+</Predice>
+
+Mientras dura la llamada, `q` sigue siendo un nombre de la función y no va a soltar el objeto. El compilador se da cuenta y usa una instrucción, `LOAD_FAST_BORROW`, que presta la referencia sin contarla y ahorra una suma y una resta <F id="09-2026-cpython-stackrefs" en="«Borrow-friendly opcodes»" />. Los contadores existen para que CPython sepa cuándo llegan a cero, y el glosario avisa de que cuánto valen por el camino puede cambiar de una versión a otra <F id="09-2026-python-glossary" en="«reference count»" />.
+
+### El último en soltarlo lo destruye
+
+`Py_DECREF` resta uno y mira si queda algo. Si no queda, va al tipo del objeto y llama a la función que sabe destruirlo <F id="09-2026-cpython-objects-object" en="`_Py_Dealloc`" />, que a su vez resta uno a todo lo que el objeto tenía apuntado. Alguno de esos puede llegar a cero también.
+
+<Codigo ejemplo="pyobject/cuentas" archivo="cascada.py" />
+
+<Salida ejemplo="pyobject/cuentas" paso="cascada" />
+
+`del tren` deja a la locomotora sin nadie. Al irse suelta el vagón, que se va, y el vagón suelta la caja. La caja tiene otro nombre y se queda. Todo ha ocurrido dentro del `del`, antes de la línea siguiente, sin esperar a que pase un recolector. El reverso es que un `del` puede llevarse por delante un árbol de millones de objetos, y el programa no sigue hasta que termina.
+
+## Quién se compromete a soltarla
+
+<Desarrolla tema="referencias-propias-y-prestadas" />
+
+En un programa de Python las sumas y las restas las pone el intérprete. En una extensión escrita en C las pones tú, y como a cada suma tiene que corresponderle una resta, hace falta saber en cada momento a quién le toca hacerla. Una referencia es *propia* (*strong* u *owned*) de quien se ha comprometido a soltarla con `Py_DECREF`. Es *prestada* (*borrowed*) si la usas sabiendo que la sostiene otro <F id="09-2026-python-glossary" en="«strong reference» y «borrowed reference»" />. En la memoria son el mismo puntero, y el compilador no las distingue. Cada función de la biblioteca de CPython dice en su documentación cuál de las dos da.
+
+Este módulo tiene tres funciones. La primera devuelve el primer elemento de una lista. `PyList_GetItem` lo da prestado, y quien llama a una función espera recibir algo propio, de modo que hay que sumar uno:
+
+<Codigo ejemplo="pyobject/propias" archivo="prestar.c" region="bien" />
+
+La segunda mira el primer elemento con otra función, `PySequence_GetItem`, que da una referencia propia, y se olvida de soltarla:
+
+<Codigo ejemplo="pyobject/propias" archivo="prestar.c" region="fuga" />
+
+Se llama cien veces a cada una con una partícula que está en una lista y tiene un nombre:
+
+<Codigo ejemplo="pyobject/propias" archivo="usar.py" />
+
+<Salida ejemplo="pyobject/propias" paso="usar" />
+
+Con `bien` quedan las dos referencias de verdad. Con `fuga` la cuenta dice 102, y cien de ellas no las tiene nadie. Esa partícula ya no llegará nunca a cero. Es una <T id="fuga-de-memoria">fuga</T>, y el código de Python que use este módulo no puede hacer nada por evitarla.
+
+La tercera función comete el error contrario. Coge la referencia prestada y la devuelve como si fuera propia:
+
+<Codigo ejemplo="pyobject/propias" archivo="prestar.c" region="mal" />
+
+<Codigo ejemplo="pyobject/propias" archivo="romper.py" />
+
+<Salida ejemplo="pyobject/propias" paso="romper" />
+
+Quien ha llamado tira lo que recibe, y al tirarlo resta uno. Era la única referencia que había, la de la lista. La partícula se destruye, y la lista se queda con un puntero a memoria liberada, como en cualquier <T id="uso-tras-liberar">uso tras liberar</T> de C. El programa acaba con `os._exit` para no tocarla. Con una fuga el proceso crece despacio. Con esto se cae en otro sitio y más tarde, cuando alguien usa la lista.
+
+## Objetos que no mueren
+
+<Desarrolla tema="objetos-inmortales" />
+
+`None` está en todas partes. Lo devuelve cualquier función sin `return`, y cada vez hay que sumarle uno y restarle uno a un contador que nunca iba a llegar a cero. Mira cuánto vale:
+
+<Codigo ejemplo="pyobject/inmortales" archivo="ninguno.py" />
+
+<Salida ejemplo="pyobject/inmortales" paso="ejecutar" />
+
+Son tres veces $2^{30}$, y un millón de referencias más no lo han movido. Un objeto al que CPython no le cambia el contador se llama <Define id="objeto-inmortal">objeto inmortal</Define>. Existen desde la versión 3.12 <F id="09-2026-python-capi-refcounting" en="`Py_INCREF`" />. No hay ninguna lista donde estén apuntados. Es inmortal el que tiene un contador así de alto, y `Py_INCREF` lo ve al leerlo y no escribe nada <F id="09-2026-cpython-include-refcount" en="comentario sobre `_Py_IMMORTAL_INITIAL_REFCNT`" />. Era la comparación que quedaba por explicar en los rayos X. En la segunda parte de la salida se ve que lo son también unos cuantos números, el texto vacío, la tupla vacía y la clase `int`. El 257 y la función `print` son objetos corrientes.
+
+La propuesta que los introdujo, PEP 683, dice en su resumen que hasta entonces los objetos inmutables eran en realidad mutables <F id="09-2022-pep-0683-immortal-objects" en="«Abstract»" />. El valor de un `None` no cambiaba, y sus bytes, sin parar. Para un servidor con hijos eso son páginas copiadas. Para dos hilos en dos núcleos son dos cachés que se quitan la misma línea una a otra. A cambio hay una comparación en cada suma y en cada resta. Según la propuesta, una versión sin afinar hacía CPython un 4 % más lento, cuando se había acordado que lo aceptable era un 2 %, y con unos cuantos arreglos se quedó más o menos como estaba <F id="09-2022-pep-0683-immortal-objects" en="«Implementation Summary»" />.
+
+Ya se puede explicar el experimento del principio. Los dos millones de números eran objetos corrientes, cada uno con sus 24 bytes en un hueco de 32. Cada vuelta del `for` ha escrito en uno distinto, y $2\,000\,000 \cdot 32$ bytes son 61 MiB. Los dos millones de ceros eran dos millones de punteros al mismo 0, que es inmortal. El hijo ha leído la lista entera y no ha escrito en ninguna página.
+
+## Los que están hechos de antemano
+
+<Desarrolla tema="enteros-y-cadenas-compartidos" />
+
+El 0 es inmortal porque CPython lo hace al arrancar, junto con los demás enteros de −5 a 256. Con los textos hace dos cosas parecidas <F id="09-2026-cpython-string-interning" en="«Singletons» y «Dynamically allocated strings»" />. Una es llevar una tabla de textos *internados*, en la que de cada contenido hay un solo objeto. Ahí entran los nombres que usas en el programa y los textos que están escritos en él. La otra es tener hechos algunos de un solo carácter, y cuáles son se ve en este programa:
+
+<Codigo ejemplo="pyobject/compartidos" archivo="textos.py" />
+
+<Predice
+  id="textos"
+  pregunta="Las tres últimas líneas sacan la misma letra de dos textos distintos. ¿Con cuáles sale el mismo objeto?"
+  ejemplo="pyobject/compartidos"
+  paso="ejecutar"
+>
+  <Opcion salida={'a True\nñ True\n€ True'}>Con las tres</Opcion>
+  <Opcion salida={'a True\nñ True\n€ False'}>Con la `a` y con la `ñ`</Opcion>
+  <Opcion salida={'a True\nñ False\n€ False'}>Solo con la `a`</Opcion>
+  <Respuesta>
+  CPython tiene hechos los de los 256 primeros caracteres de Unicode. La `ñ` es el 241 y el `€`, el 8364.
+
+  <Salida ejemplo="pyobject/compartidos" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+La tabla existe porque los nombres se buscan sin parar. Para encontrar la clave `"x"` en un diccionario hay que compararla con la que está guardada, y si las dos están internadas basta con mirar si son el mismo puntero.
+
+En las tres primeras líneas de la salida, `a` y `b` son el mismo objeto porque los dos `"neutrino"` están escritos en el programa. El que se ha pegado al ejecutar es otro, y es igual a ellos. Comparar textos con `is` funciona, por tanto, en las pruebas, donde los escribes tú, y falla cuando el texto llega de un archivo o de la red, porque entonces se ha hecho al ejecutar.
+
+## Dos objetos que se sostienen entre ellos
+
+<Desarrolla tema="quien-entra-en-el-recolector" />
+
+Si `a` se refiere a `b` y `b` a `a`, al borrar los dos nombres cada uno conserva la referencia del otro. Los dos contadores valen 1, y así se quedan. La cuenta es correcta. Lo que no dice es si quien te apunta está, a su vez, al alcance de alguien.
+
+Sale más de lo que parece. Una ventana guarda sus botones, y cada botón, su ventana. Un archivo de Python tiene un diccionario con sus funciones, y cada función apunta a ese diccionario. Una excepción guarda los marcos por los que ha pasado, y en uno de ellos está la propia excepción <F id="09-2026-cpython-garbage-collector" en="«Identifying reference cycles»" />.
+
+Para esos casos, CPython tiene además un <Define id="recolector-de-ciclos">recolector de ciclos</Define>, que de vez en cuando busca grupos de objetos que solo se sostienen entre ellos. No mira todos los objetos. Un número o un texto no se refieren a nadie y no pueden formar parte de un círculo. `gc.is_tracked` dice a quién sigue:
+
+<Codigo ejemplo="pyobject/recolector" archivo="siguen.py" />
+
+<Salida ejemplo="pyobject/recolector" paso="siguen" />
+
+Sigue a los contenedores y a los objetos de tus clases. Para entrar, un tipo tiene que llevar una marca y traer una función, `tp_traverse`, que enumera a quién se refiere cada uno de sus objetos <F id="09-2026-cpython-garbage-collector" en="«C APIs»" />. Un tipo escrito en C que no la traiga puede formar círculos que nadie recoja.
+
+Con las tuplas hay un ahorro. Una tupla de números no puede cerrar un círculo, y en esta versión la que se escribe con paréntesis ya no entra. La que sale de sumar otras dos entra, y el recolector la saca la primera vez que la mira. Con los diccionarios se hacía algo parecido hasta la 3.13, y se dejó de hacer en la 3.14 porque comprobar cada valor que se guardaba costaba más de lo que se ahorraba después <F id="09-2026-cpython-garbage-collector" en="«Optimization: delayed untracking containers»" />.
+
+## Dieciséis bytes delante del objeto
+
+<Desarrolla tema="cabecera-del-recolector" />
+
+El recolector necesita recorrer a todos los que sigue, y nadie tiene una lista con ellos. La lista son los propios objetos. Cada uno lleva dos punteros, al anterior y al siguiente:
+
+<Codigo ejemplo="pyobject/recolector" archivo="vecinos.py" />
+
+<Salida ejemplo="pyobject/recolector" paso="vecinos" />
+
+Esos 16 bytes son una `struct` llamada `PyGC_Head`, y están *delante* de la dirección del objeto <F id="09-2026-cpython-garbage-collector" en="«GC for the default build»" />. Son las dos palabras que faltaban en la cuenta de los 48 bytes. Ponerlas delante permite que el contador siga estando en el mismo sitio en todos los objetos, los siga el recolector o no, y que la mayor parte de CPython no tenga que saber que existen. Quien las necesita resta 16.
+
+Una lista doblemente enlazada permite además sacar a un objeto en el momento en que su contador llega a cero, sin buscarlo. Basta con unir a sus dos vecinos.
+
+Los objetos empiezan en direcciones múltiplos de 16, así que los bits bajos de esos punteros serían siempre cero. CPython guarda ahí unas marcas, y por eso el programa los quita con `& ~3` antes de comparar.
+
+## Encontrar un círculo a base de restar
+
+<Desarrolla tema="encontrar-ciclos" />
+
+Aquí hay cinco nodos en dos círculos. Los tres primeros forman uno, y los otros dos, otro. Al final se borran todos los nombres menos `a`:
+
+<Codigo ejemplo="pyobject/recolector" archivo="a_mano.py" region="circulos" />
+
+El recolector no sabe quién apunta a cada nodo. Sabe cuántos, porque lo dice el contador, y puede averiguar cuántas de esas referencias vienen de dentro del grupo, porque `tp_traverse` enumera las de cada uno. Lo que sobre al restar viene de fuera.
+
+<Codigo ejemplo="pyobject/recolector" archivo="a_mano.py" region="restar" />
+
+Los contadores se copian antes de empezar, y se resta de la copia. A `a` le queda 1, que es su nombre. A los otros cuatro no les queda nada. De momento solo se sabe que nadie los tiene desde fuera *directamente*. `b` está a cero y no sobra, porque a él se llega por `a`. Así que falta un paso, salvar a todo el que se alcance desde los que tienen algo:
+
+<Codigo ejemplo="pyobject/recolector" archivo="a_mano.py" region="rescatar" />
+
+<Salida ejemplo="pyobject/recolector" paso="a-mano" />
+
+`d` y `e` son basura, y `gc.collect()` se lleva a esos dos. El programa lee los contadores de verdad de la memoria y hace las cuentas del algoritmo que describe la documentación interna <F id="09-2026-cpython-garbage-collector" en="«Identifying reference cycles»" />.
+
+En el instrumento se hace lo mismo paso a paso, con el grafo que tú quieras. Dibuja los dos círculos, quita la flecha que viene de fuera y mira qué copia del contador llega a cero y cuál se recupera después.
+
+<Instrumento id="ins-conteo-y-ciclos" escena="dos-circulos" />
+
+Compáralo con marcar desde las raíces, como hace el recolector de Java (<C id="recolectar-basura">Saber qué memoria sigue viva</C>). Para marcar hay que saber dónde están todas las raíces, incluidas las que tenga guardadas una extensión escrita en C por otra persona. Restando no hace falta. Una referencia desconocida hace que la cuenta no llegue a cero, y el objeto se salva.
+
+El algoritmo tampoco pide memoria para apuntar nada. La copia del contador se escribe en uno de los dos punteros de `PyGC_Head`, que se rehace al terminar <F id="09-2026-cpython-garbage-collector" en="«Optimization: reusing fields to save memory»" />.
+
+Falta deshacerse de ellos. El recolector no libera a nadie por su cuenta. Le pide a cada objeto que suelte lo que tiene, los contadores del círculo van llegando a cero y cada uno se destruye como cualquier otro.
+
+## Cuándo se pone a buscar
+
+<Desarrolla tema="cuando-recolecta-cpython" />
+
+CPython cuenta cuántos objetos de los que sigue se han creado y cuántos se han liberado. Cuando la diferencia pasa de un umbral, recolecta. Este programa hace doscientas mil listas en cien mil círculos y apunta cada recolección:
+
+<Codigo ejemplo="pyobject/recolector" archivo="cuando.py" />
+
+<Salida ejemplo="pyobject/recolector" paso="cuando" />
+
+El umbral es 2000, y 200 000 entre 2000 son las cien veces que se ha puesto en marcha. Si tu programa no hace círculos, los objetos se van solos, la diferencia no crece y el recolector casi no trabaja.
+
+Lo que hace en cada una de esas veces depende mucho de la versión, y aquí hay que mirar hasta el último número:
+
+<Comparativa titulo="Qué mira una recolección automática">
+
+| Versión | Cómo reparte los objetos | Umbrales |
+|---|---|---|
+| Hasta la 3.13 | En tres generaciones. Mira la joven casi siempre y las otras dos, de tarde en tarde | Se usan los tres |
+| De la 3.14.0 a la 3.14.4 | Quita la generación 1 y avanza por partes, un trozo en cada recolección | El tercero no se usa |
+| Desde la 3.14.5 | Vuelve a las tres generaciones de la 3.13 | Se usan los tres |
+
+</Comparativa>
+
+La tabla sale de las notas de cambios del módulo `gc` <F id="09-2026-python-library-gc" en="`gc.collect`, `gc.get_objects` y `gc.set_threshold`" />. Los programas de este libro se han ejecutado con la 3.14.4, y por eso el tercer umbral es 0 y todas las recolecciones salen con el número 1. Con otra versión verás otra cosa.
+
+Las tres generaciones son la <T id="hipotesis-generacional">hipótesis generacional</T> aplicada a lo que queda después de contar, porque los que mueren jóvenes sin formar círculos ya se han ido. En CPython, promover a un objeto es pasarlo de una lista a otra, y no se mueve de sitio. No podría, porque su dirección es su `id`, y hay punteros en C que no se sabrían corregir.
+
+`gc.disable()` apaga este recolector y deja el contador, que no se puede apagar. `gc.freeze()` aparta a todos los objetos que hay y no los vuelve a mirar. La documentación la recomienda justo antes de un `fork`, para que las recolecciones de los hijos no escriban en lo que han heredado <F id="09-2026-python-library-gc" en="`gc.freeze`" />.
+
+## Un asignador para cosas pequeñas
+
+<Desarrolla tema="pymalloc" />
+
+Un programa de Python crea y destruye objetos de unas pocas decenas de bytes sin parar. Para los de hasta 512 bytes, CPython usa su propio asignador, *pymalloc*. Le pide al sistema operativo trozos de 1 MiB llamados <T id="arena">arenas</T>, divide cada una en partes y reserva cada parte para objetos de un mismo tamaño. Lo que no cabe en 512 bytes se lo pide a `malloc` <F id="09-2026-python-capi-memory" en="«The pymalloc allocator»" />.
+
+<Codigo ejemplo="pyobject/arenas" archivo="seguidos.py" />
+
+<Salida ejemplo="pyobject/arenas" paso="seguidos" />
+
+Los objetos salen uno detrás de otro, y el hueco del que se va lo ocupa el siguiente de su tamaño. Es el motivo de que un `id` guardado pueda acabar siendo de otro.
+
+El programa que viene hace cinco millones de objetos de 16 bytes, y luego los borra. En una ejecución los borra todos. En la otra se queda con uno de cada cuatro mil, que son 1250 objetos y 20 000 bytes.
+
+<Codigo ejemplo="pyobject/arenas" archivo="soltar.py" />
+
+<Predice id="soltar" pregunta="El proceso empieza con 9 MiB y llega a 124. Si se guarda uno de cada cuatro mil, ¿con cuántos MiB se queda?">
+  <Opcion>Con unos 10</Opcion>
+  <Opcion correcta>Con unos 86</Opcion>
+  <Opcion>Con los 124</Opcion>
+  <Respuesta>
+  Borrándolos todos, el proceso vuelve a 10 MiB:
+
+  <Salida ejemplo="pyobject/arenas" paso="ninguno" />
+
+  Quedándose con uno de cada cuatro mil, no:
+
+  <Salida ejemplo="pyobject/arenas" paso="algunos" />
+
+  </Respuesta>
+</Predice>
+
+Una arena se devuelve al sistema cuando está vacía del todo. En 1 MiB caben unos 65 000 objetos de 16 bytes, y guardando uno de cada cuatro mil quedan unos dieciséis en cada arena. Con uno habría bastado para retenerla. Lo que sí vuelve son los 38 MiB de la lista, un solo bloque enorme que pymalloc no había querido.
+
+Esa memoria no se ha perdido, porque los próximos objetos de Python ocuparán los huecos. Pero desde fuera el proceso sigue ocupando 86 MiB, y si un servidor crece en una punta de trabajo y no baja después, puede que no tenga ninguna fuga y que sea esto. Es la <T id="fragmentacion">fragmentación</T> de <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>.
+
+## Contar con varios hilos a la vez
+
+<Desarrolla tema="cabecera-sin-gil" />
+
+`movl (%rdi), %edx`, `addl $1, %edx`, `movl %edx, (%rdi)`. Si dos hilos hacen eso a la vez con el mismo objeto, los dos leen un 3, los dos escriben un 4 y se pierde una referencia. El objeto se destruirá mientras alguien lo usa. CPython lo ha evitado siempre con un cerrojo, el <T id="gil" adelanto="el cerrojo que en CPython solo deja que un hilo ejecute código de Python en cada momento">GIL</T>. Las sumas no se pisan porque no ocurren a la vez.
+
+Desde la 3.13 se puede compilar CPython sin él. Hay que contar de otra manera, y la salida fácil, sumar con instrucciones atómicas (<T id="operacion-atomica" adelanto="una operación que los demás hilos ven hecha del todo o sin hacer">operaciones</T> que ningún otro hilo puede partir por la mitad), saldría cara en cada `x = y`. PEP 703 usa una técnica que Choi, Shull y Torrellas publicaron en 2018 y que se apoya en que, incluso en un programa con varios hilos, a casi todos los objetos los toca uno solo <F id="09-2023-pep-0703-making-gil-optional" en="«Reference Counting»" />.
+
+Cada objeto apunta qué hilo lo creó y lleva dos contadores. Su hilo suma en uno con instrucciones corrientes. Los demás suman en el otro con instrucciones atómicas. A eso se le llama <Define id="conteo-sesgado">conteo sesgado</Define> de referencias, *biased reference counting*. Las referencias que hay son la suma de los dos, y el segundo puede ser negativo, si un hilo suelta lo que otro había contado.
+
+La cabecera pasa a tener 32 bytes <F id="09-2026-cpython-include-object" en="`struct _object`, con `Py_GIL_DISABLED`" />:
+
+```c
+struct _object {
+    uintptr_t ob_tid;            /* de qué hilo es */
+    uint16_t ob_flags;
+    PyMutex ob_mutex;            /* un cerrojo de un byte */
+    uint8_t ob_gc_bits;          /* marcas del recolector */
+    uint32_t ob_ref_local;       /* lo que cuenta su hilo */
+    Py_ssize_t ob_ref_shared;    /* lo que cuentan los demás */
+    PyTypeObject *ob_type;
+};
+```
+
+`PyGC_Head` desaparece. Esa versión usa otro asignador, mimalloc, porque pymalloc no está hecho para que lo usen dos hilos a la vez, y el recolector encuentra a los objetos recorriendo las páginas de ese asignador. Un objeto de los que sigue el recolector se queda como estaba, con 32 bytes entre las dos cabeceras. Un número o un texto, que solo llevaban 16, ocupan 16 más.
+
+Los inmortales importan aquí todavía más. Sin ellos, todos los hilos estarían sumando en el `None` de todos.
+
+<Epi c="ilustracion">En la máquina de este libro no hay una versión sin GIL, así que nada de este apartado ni del siguiente se ha ejecutado.</Epi> Sale de los archivos de CPython y de sus documentos.
+
+## Esperar a que nadie esté mirando
+
+<Desarrolla tema="recuperacion-por-estado-quiescente" />
+
+Sin GIL aparece otro problema. Leer `caja[0]` es ir a la lista, coger la dirección de su fila de punteros y leer el primero. Si entre esas dos lecturas otro hilo añade un elemento y la fila no cabe, la lista pide una mayor, copia y libera la vieja. El primer hilo lee entonces memoria liberada.
+
+Poner un cerrojo en cada lectura lo arregla y hace esperar a los hilos que solo leen. Lo que se hace es no liberar todavía. La fila vieja se aparta, y se libera cuando ningún hilo pueda tener ya su dirección. ¿Cómo se sabe eso sin preguntar qué está haciendo cada uno? Con que cada hilo diga de vez en cuando «ahora mismo no tengo nada entre manos». A ese momento se le llama *estado quiescente*, o de reposo, y a esta manera de esperar, QSBR, *quiescent-state based reclamation* <F id="09-2026-cpython-qsbr" en="«Introduction»" />.
+
+Hay un reloj común, que es un número impar y avanza de dos en dos. Un ejemplo con tres hilos:
+
+1. El hilo 1 aparta la fila vieja y adelanta el reloj de 5 a 7. Le pone a la fila una etiqueta con un 7.
+2. El hilo 2 pasa por un punto de reposo y apunta que ha visto el 7. El hilo 3 está en mitad de una lectura, y lo último que apuntó fue un 5.
+3. Alguien mira el mínimo de lo apuntado, que es 5. La fila espera.
+4. El hilo 3 termina, pasa por su punto de reposo y apunta el 7. El mínimo ya es 7, y la fila se libera.
+
+Cualquier hilo que tuviera la dirección vieja la cogió antes de su último punto de reposo, y en ese punto no le quedaba nada. En CPython, los hilos pasan por él entre instrucciones, cuando el intérprete comprueba si tiene algo pendiente <F id="09-2026-cpython-qsbr" en="«Core Implementation»" />. Un hilo que se quedara parado sin decir nada retendría toda la memoria apartada, y por eso los que se bloquean esperando algo dejan de contar.
+
+Esto sirve para la fila de una lista o para las claves de un diccionario, que no llevan contador. Las demás maneras de esperar, y cuándo conviene cada una, están en <C id="reciclar-memoria-compartida">Reciclar memoria compartida</C>. Quitar el GIL ha llevado a rehacer la cabecera, el asignador, el recolector y las lecturas de una lista, y es lo que cuenta <Hito id="ms-2023-cpython-refcount-qsbr-nogil">el hito de 2023</Hito>.
+
+Todo eso protege los contadores de CPython. Lo que hace tu programa con sus propias variables es otra cuestión, y con GIL también puede salir mal. Para verlo hay que saber entre qué dos instrucciones puede entrar otro hilo, y de esas instrucciones trata <C id="cpython-en-marcha">Cómo ejecuta CPython tu programa</C>.
+
+## Ejercicios
+
+<Ejercicio id="contar-a-mano" titulo="Cuántas referencias quedan" tipo="lapiz">
+
+Di cuánto vale el contador de la partícula al terminar estas líneas, y cuánto valdría si después se ejecutara `del cajas`.
+
+<Codigo ejemplo="pyobject/ej-cuentas" archivo="contar.py" region="programa" />
+
+<Pista>
+
+Dibuja las listas. Hay tres pequeñas dentro de `cajas`, y `copy()` hace una más grande. Solo cuentan las flechas que llegan a la partícula.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="pyobject/ej-cuentas" paso="ejecutar" />
+
+Cuatro y cuatro. A la partícula llegan la casilla de `[p]`, las dos de `[p, p]` y el nombre `q`. `p` ya no, porque se ha ligado a `None`.
+
+`cajas[2] = cajas[1]` añade una referencia a la lista `[p, p]`, y a la partícula, ninguna. Con `copia` pasa igual, porque una copia superficial apunta a las mismas listas pequeñas. Al borrar `cajas` desaparece la lista grande, y las pequeñas siguen vivas porque las tiene `copia`. A la partícula no le ocurre nada.
+
+El error más probable es sumar una por cada camino que lleva hasta ella. El contador solo sabe de las flechas que terminan en el propio objeto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuatro-nodos" titulo="Cuatro nodos y un nombre" tipo="instrumento">
+
+Haz este grafo en el instrumento, o en papel, y aplica el algoritmo. ¿Cuánto vale cada contador, cuánto queda después de restar y a quién se lleva el recolector? Solo `d` conserva su nombre.
+
+<Codigo ejemplo="pyobject/ej-grafo" archivo="grafo.py" region="grafo" />
+
+<Pista>
+
+Cuenta primero las flechas que llegan a cada nodo, sin olvidar el nombre `d`. Después quita las que salen de los cuatro nodos, vivan o no.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="pyobject/ej-grafo" paso="ejecutar" />
+
+Las flechas de dentro son `a → b`, `a → c`, `b → a`, `c → d` y `d → c`. Al restarlas quedan 0 en `a`, en `b` y en `c`, y 1 en `d`. Desde `d` se llega a `c`, que se salva. `a` y `b` se van.
+
+A `c` le llegan dos flechas, y una es de `a`, que es basura. Para el algoritmo no cambia nada, porque se resta igual. El error más probable es dejar vivo a `a` porque apunta a algo que vive. Lo que mantiene vivo a un objeto son las flechas que le llegan.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ventanas-cerradas" titulo="Cien ventanas cerradas" tipo="codigo">
+
+Cada `Ventana` tiene un fondo de un millón de bytes y un botón que recuerda en qué ventana está. El programa abre cien y no se queda con ninguna:
+
+<Codigo ejemplo="pyobject/ej-fuga" archivo="fuga.py" />
+
+<Salida ejemplo="pyobject/ej-fuga" paso="fuga" />
+
+¿Por qué no se ha puesto en marcha el recolector con 100 MB pendientes? Cambia la clase `Boton` para que las ventanas se vayan en el momento en que nadie las usa.
+
+<Pista>
+
+El umbral cuenta objetos y no bytes. Para la segunda parte, piensa cuál de las dos referencias del círculo no debería sostener a nadie.
+
+</Pista>
+
+<Solucion>
+
+Cien ventanas y cien botones son doscientos objetos, y el umbral es 2000. Para el recolector, un objeto de un millón de bytes cuenta igual que uno de cincuenta.
+
+La ventana necesita a su botón. El botón necesita encontrar la ventana, y no que siga viva por él:
+
+<Codigo ejemplo="pyobject/ej-fuga" archivo="debil.py" region="boton" />
+
+<Salida ejemplo="pyobject/ej-fuga" paso="debil" />
+
+Una referencia débil no suma en el contador. Para usarla se llama, `self.ventana()`, y da la ventana o `None` si ya no está. Llamar a `gc.collect()` después de cerrar cada ventana también funciona, y recorre cada vez todos los objetos del programa. El error más probable es ponerla en el lado contrario. Con una referencia débil de la ventana al botón, el botón desaparece nada más crearlo, porque nadie más lo tiene.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="servidor-con-hijos" titulo="Un servidor que comparta de verdad" tipo="diseno">
+
+Vuelve al servidor del principio. Tiene en memoria diez millones de números de coma flotante, y ocho hijos que los leen. ¿Cuánta memoria acaba gastando si están en una lista? ¿Qué cambiarías para que los hijos la compartieran? Di también qué harías si en lugar de números fueran diez millones de textos.
+
+<Pista>
+
+En la lista hay diez millones de contadores en los que escribir. Busca una manera de guardar los números con un solo contador para todos.
+
+</Pista>
+
+<Solucion>
+
+Cada número son 24 bytes en un hueco de 32, y todos se tocan al leer. Son unos 305 MiB por hijo, más de 2,3 GiB entre los ocho, además de los del padre. La lista de punteros, 76 MiB, sí se comparte, porque solo se lee.
+
+Un `array` de Python guarda los números seguidos, como en C, con una sola cabecera para todos:
+
+<Codigo ejemplo="pyobject/ej-servidor" archivo="apretado.py" region="datos" />
+
+<Salida ejemplo="pyobject/ej-servidor" paso="ejecutar" />
+
+Al recorrerlo, Python hace un objeto nuevo para cada número y lo tira en la vuelta siguiente. Esos objetos son del hijo y caben en unas pocas páginas. El `array` no se toca. Además ocupa 8 bytes por número y no 40.
+
+Con textos no hay un `array` que valga. Se pueden pegar todos en un solo `bytes` enorme y tener aparte un `array` con dónde empieza cada uno. El texto se hace al pedirlo. O se pueden dejar en un archivo y proyectarlo con `mmap`, y entonces los hijos comparten las páginas de la caché del sistema.
+
+`gc.freeze()` antes del `fork` también ayuda, y en este caso no arregla nada, porque a los números de coma flotante el recolector no los sigue. El error más probable es quedarse ahí. Evita lo que escribe el recolector en los objetos, y lo que escribe cada lectura sigue igual.
+
+</Solucion>
+
+</Ejercicio>

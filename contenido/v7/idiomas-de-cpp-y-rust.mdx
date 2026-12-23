@@ -1,0 +1,732 @@
+Un juego tiene una clase `Emisor`, que suelta chispas, y ocho niveles que la usan. Todos hacen lo mismo con ella. La crean, la hacen avanzar y preguntan cuántas chispas quedan.
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/cortafuegos" archivo="a-la-vista.hpp" region="vista" />
+
+A alguien se le ocurre que el viento empuje las chispas, y añade un `float` a la parte privada. Ningún nivel puede tocarlo, ni le hace falta saber que existe.
+
+<Predice
+  id="quien-se-compila-otra-vez"
+  pregunta="El juego son diez archivos: los ocho niveles, `juego.cpp`, que los llama, y `emisor.cpp`, que tiene las funciones de la clase. ¿Cuántos vuelve a compilar `make`?"
+  ejemplo="idiomas-de-cpp-y-rust/cortafuegos"
+  paso="cambia"
+>
+  <Opcion>Uno, porque lo privado solo lo usa `emisor.cpp`</Opcion>
+  <Opcion correcta>Nueve, todos menos `juego.cpp`</Opcion>
+  <Opcion>Los diez</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/cortafuegos" paso="cambia" />
+
+Es la primera fila. `juego.cpp` se libra porque no incluye la cabecera.
+
+  </Respuesta>
+</Predice>
+
+En las otras dos filas se compila un solo archivo. Son la misma clase escrita con un truco de C++ que tiene nombre propio, y en este capítulo hay unos cuantos así. Se les llama idiomas. Un patrón como Observer se puede escribir en cualquier lenguaje, mientras que un idioma funciona gracias a algo que hace uno en concreto, y fuera de él no tiene sentido o no hace falta.
+
+Casi todos se explican por lo que evitan, y lo que cuestan se dice de pasada. Aquí se va a contar. De cada uno, cuántos bytes deja en la memoria, cuántas direcciones hay que seguir y cuántas veces se pide memoria.
+
+<Lamina id="lam-idiomas-en-memoria" recorrido="una-chispa-por-dentro" />
+
+## Un miembro privado también se ve desde fuera
+
+<Desarrolla tema="cortafuegos-de-compilacion" />
+
+Para poner un `Emisor` en la pila, el nivel tiene que saber cuánto ocupa, y eso sale de sumar todos los miembros, los privados también. Hay otra razón menos conocida. Cuando se llama a una función, C++ elige primero cuál de las que tienen ese nombre encaja mejor y solo después mira si se tiene permiso, así que una función privada que encaje mejor que la pública hace que la llamada no compile <F id="07-guide-2011-sutter-gotw100" en="«1. What is the Pimpl Idiom, and why is it useful?»" />. Con las dos cosas, quien usa una clase necesita verla entera, y si cambia, hay que volver a compilarlo.
+
+El <T id="pimpl">PImpl</T> deja en la cabecera solo un puntero a algo que se declara y no se dice qué es:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/cortafuegos" archivo="escondido.hpp" region="escondido" />
+
+Lo demás se va a `emisor.cpp`, que es el único archivo que lo ve:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/cortafuegos" archivo="escondido.cpp" region="dentro" />
+
+El nombre viene de *pointer to implementation*, y se lo puso Jeff Sumner en 1996 por llamar `pimpl_` a la variable <F id="07-guide-2011-sutter-gotw100" en="nota 2" />. Ya había salido con los <C id="patrones-clasicos-de-estructura">patrones de estructura</C>, donde servía para cambiar una biblioteca sin tocar el juego. Aquí el juego se compila otra vez, pero solo hace falta con uno de los diez archivos.
+
+Un puntero ocupa siempre lo mismo, y el emisor de antes no era pequeño:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/cortafuegos" paso="mide" />
+
+De esos 5040 bytes, 5000 son del generador de números al azar, y cada nivel los ponía en su pila sin saberlo.
+
+En la última columna, la de añadir una función pública, da igual cómo esté escrita la clase. El cortafuegos protege de lo que se esconde y de nada más, y por eso Sutter recomienda meter detrás del puntero todo lo privado, también las funciones. Solo se quedan fuera las virtuales y las protegidas, porque una clase que herede tiene que poder verlas <F id="07-guide-2011-sutter-gotw100" en="«3. What parts of the class should go into the impl object?», opción 4" />.
+
+### El puntero trae su propia cabecera
+
+Sutter cuenta que ha trabajado en proyectos en los que pasar unas pocas clases muy usadas a PImpl redujo a la mitad el tiempo de construirlo todo <F id="07-guide-2011-sutter-gotw100" en="«1. What is the Pimpl Idiom, and why is it useful?»" />. Eso ya no depende de cuántos archivos se vuelven a compilar, sino de lo que cuesta cada uno, y ahí la primera columna de la tabla no sale como se esperaba. Con `unique_ptr`, cada nivel sigue leyendo 38 307 líneas. `<random>` y `<vector>` ya no están, pero <Epi c="implementacion">en la biblioteca de GCC 15, `<memory>` trae casi todo lo que traían ellas</Epi>.
+
+Con un puntero corriente son 22. A cambio hay que hacer a mano lo que hacía `unique_ptr`, que es escribir el `delete` en el destructor y prohibir la copia:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/cortafuegos" archivo="crudo.hpp" region="crudo" />
+
+En una clase que incluyen doscientos archivos pueden compensar esas dos líneas. En una que incluyen tres, y que de todos modos ya usan `<memory>` para otra cosa, se ganaría muy poco.
+
+## Cada dato escondido está un salto más lejos
+
+<Desarrolla tema="precio-del-pimpl" />
+
+Animado por el resultado, alguien le hace lo mismo a la chispa. Esta es la de antes, y la nueva:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/precio" archivo="chispa.hpp" region="vista" />
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/precio" archivo="chispa.hpp" region="puntero" />
+
+`pahole` lee la información de depuración y dice dónde cae cada miembro. De la nueva solo puede decir que hay un puntero:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/precio" paso="disposicion" />
+
+Los 20 bytes de cada chispa no han desaparecido. Están en otra parte, en un bloque que se pide para ella sola y que, con la cabecera que le pone `malloc`, ocupa 32.
+
+<Predice
+  id="lo-que-tarda-en-sumar"
+  pregunta="Se suman las alturas de cien mil chispas. Con los datos a la vista son 2,5 instrucciones por chispa. ¿Y con el puntero?"
+  ejemplo="idiomas-de-cpp-y-rust/precio"
+  paso="cuesta"
+>
+  <Opcion>Unas 3 o 4, porque hay que leer un puntero más</Opcion>
+  <Opcion correcta>Unas 12</Opcion>
+  <Opcion>Más de 100, por haber pedido memoria cien mil veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/precio" paso="cuesta" />
+
+La segunda fila separa las dos causas. Tiene los datos a la vista y solo ha movido la función `altura` a otro archivo, y ya son 11. Seguir el puntero añade la que falta.
+
+  </Respuesta>
+</Predice>
+
+Lo que más se nota en las instrucciones es que el compilador ha dejado de ver el cuerpo de la función. Si lo ve, copia el `return y` en el bucle y suma varias chispas por vuelta. Si no, tiene que llamar, y volver, cien mil veces.
+
+El puntero se nota en la última columna, la de las líneas de 64 bytes que hay que traer a una caché de 32 KB. Pasan de 0,31 a 0,63 por chispa, y eso que las cien mil se han pedido una detrás de otra y están seguidas en la memoria. Al barajarlas, que con punteros es lo que ocurre en cuanto se ordenan, sale 1,12. Es una línea para cada chispa, más el octavo de línea que ocupa su puntero.
+
+Para el emisor nada de esto importa. Hay uno por hoguera, y en cada llamada mueve cientos de chispas, de modo que un salto al entrar se reparte entre todas. PImpl va bien con objetos grandes de los que hay pocos, y mal con objetos pequeños de los que hay muchos. Prueba con los 20 bytes de la chispa y con los 5040 del emisor:
+
+<Ecuacion id="ec-lo-que-ocupa-esconder" />
+
+### Cuando lo de dentro necesita a lo de fuera
+
+A veces una función escondida tiene que llamar a una pública o a una virtual, y entonces necesita saber dónde está el objeto visible. Se le puede guardar un puntero de vuelta, que son 8 bytes más por objeto y una fuente de errores, porque al mover el emisor su dirección cambia y el puntero se queda señalando al sitio viejo. Sutter recomienda pasar `this` como un parámetro más en las llamadas que lo necesiten. Solo existe mientras dura la llamada, y no se puede quedar anticuado <F id="07-guide-2011-sutter-gotw100" en="«4. Does the impl require a back pointer to the public object?»" />.
+
+## Un búfer dentro del objeto es peor arreglo de lo que parece
+
+<Desarrolla tema="pimpl-rapido" />
+
+Si lo que molesta es pedir memoria, se puede intentar que lo escondido viva dentro del propio emisor. La cabecera reserva un array de bytes del tamaño justo, sin decir para qué es, y el `.cpp` construye ahí el objeto:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/rapido" archivo="bufer.cpp" region="bufer" />
+
+Compila sin avisos, no pide memoria y contesta bien. Al compilarlo con el detector de comportamiento indefinido sale esto:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/rapido" paso="bufer" />
+
+`Dentro` empieza por un `double`, y tiene que estar en una dirección que sea múltiplo de 8. Un array de `char` puede empezar en cualquiera, y aquí empieza en el byte 1, detrás de `activo`. <Epi c="implementacion">En x86-64 leer un `double` torcido casi siempre funciona</Epi>, y por eso el fallo aparece el día que el compilador usa una instrucción que exige la alineación, o el día que se compila para otro procesador.
+
+Lo de la alineación tiene arreglo, con `alignas(8)`. Queda otro problema, que es el de mantenerlo. Alguien quiere ponerles nombre a las chispas:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/rapido" archivo="crece.cpp" region="crece" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/rapido" paso="crece" />
+
+El `static_assert` ha hecho bien su trabajo, y sin él el objeto se habría escrito encima de lo que hubiera detrás. Ahora hay que cambiar el 16 por un 48, y el 16 está en la cabecera. Los ocho niveles se vuelven a compilar, que es lo que se quería evitar.
+
+En 1998 Sutter enseñó este búfer para decir que no se hiciera. Entre sus razones están las dos que acabamos de ver, y también que, si se reserva de más para no tener que tocarlo, se pierde ese sitio en cada objeto <F id="07-guide-1998-sutter-gotw028" en="«Why Attempt #3 is Deplorable»" />. Hoy se llama a menudo *fast pimpl* a ese array, y él le puso ese nombre a otra cosa. Se conserva el puntero, y es la clase escondida la que trae su propio `operator new` <F id="07-guide-1998-sutter-gotw028" en="«A Better Solution: The “Fast Pimpl”»" />:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/rapido" archivo="propio.cpp" region="propio" />
+
+Como todos los bloques van a ser del mismo tamaño, repartirlos es fácil. Se piden de 256 en 256, y los que están libres forman una cadena en la que cada uno guarda la dirección del siguiente:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/rapido" archivo="propio.cpp" region="libres" />
+
+`new Dentro` busca primero si la clase tiene un `operator new` suyo, y lo usa sin que haya que cambiar nada más. Con mil sitios en los que nacen y mueren emisores al azar:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/rapido" paso="compara" />
+
+De cien mil peticiones se ha pasado a tres, y cada vuelta ejecuta la mitad de instrucciones, contando las de elegir el sitio. Tampoco sale gratis. Esos bloques ya no se le devuelven al sistema ni los puede aprovechar otra clase, y Sutter avisa de que tener una lista de libres por cada tamaño reparte los huecos y gasta más memoria en total <F id="07-guide-1998-sutter-gotw028" en="«But Beware!»" />. A esta versión le falta además un cerrojo para que la usen dos hilos a la vez. Él termina pidiendo que se mida antes de ponerlo, y con ocho emisores no habría nada que medir.
+
+<Instrumento id="ins-cortafuegos-de-compilacion" />
+
+## Copiar un puntero no copia lo que hay detrás
+
+<Desarrolla tema="pimpl-con-valor" />
+
+Un nivel quiere dos hogueras iguales y escribe `Emisor otra = una;`. Con los datos a la vista funcionaba, porque el compilador sabe copiar un número y sabe copiar un vector. Un `unique_ptr` es el único dueño de lo que señala, y no se deja:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/valor" paso="copia" />
+
+El destructor da otro error, más difícil de entender, si se olvida declararlo. Este sale al compilar el nivel, y el emisor se había compilado sin quejas:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/valor" paso="sin-destructor" />
+
+Como nadie ha escrito un destructor, lo genera el compilador allí donde hace falta, que es donde muere un emisor, dentro del nivel. Ese destructor tiene que borrar un `Dentro`, y en el nivel `Dentro` es un <T id="tipo-incompleto">tipo incompleto</T>. Por eso en la cabecera de antes ponía `~Emisor();` y en el `.cpp` estaba el `= default`. Es el mismo destructor, generado en el único sitio donde se sabe qué hay que destruir <F id="07-guide-2011-sutter-gotw100" en="«2. What is the best way to express the basic Pimpl Idiom in C++11?»" />.
+
+Hay un tercer hueco que no da ningún error:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/valor" archivo="constante.cpp" region="hueco" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/valor" paso="constante" />
+
+`mira` promete con su `const` que no cambia el emisor, y lo cambia. En una función `const`, el puntero es constante y lo que hay al otro lado no, así que el compilador deja de vigilar justo lo que se ha escondido.
+
+Los tres salen de haber usado un puntero para algo que no es un puntero. El emisor quiere un objeto suyo que, por lo que sea, está en otro sitio. Se puede escribir una clase que diga eso:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/valor" archivo="indirecto.hpp" region="indirecto" />
+
+Copiarla copia lo de dentro, y desde un `Indirecto` constante solo se llega a un `T` constante. Con ella, las funciones del emisor se declaran en la cabecera y en el `.cpp` son todas `= default`:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/valor" archivo="emisor.cpp" region="dentro" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/valor" paso="indirecto" />
+
+Apagar una hoguera no apaga la otra, y el emisor sigue ocupando 8 bytes. La copia, eso sí, pide memoria, y ya no se ve en ningún sitio que lo haga.
+
+C++26 trae una clase así, `std::indirect`, y otra para cuando lo de dentro puede ser de un tipo derivado, `std::polymorphic` <F id="07-paper-2025-coe-parent-p3019r14" en="pp. 1 y 5" />. <Epi c="implementacion">La biblioteca de GCC 15 todavía no las tiene</Epi>, como dice la última línea. Las dos se quedan sin nada dentro después de moverlas, igual que nuestro `Indirecto`, y a partir de ahí leerlas es comportamiento indefinido <F id="07-paper-2025-coe-parent-p3019r14" en="p. 6" />.
+
+## Una función pública que solo llama a otra
+
+<Desarrolla tema="interfaz-publica-no-virtual" />
+
+Las chispas se mueven empujadas por fuerzas, y hay varias clases de fuerza. Lo corriente es una función virtual que cada una escribe a su manera:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/nvi" archivo="fuerzas.hpp" region="publica" />
+
+`en` hace dos trabajos. Es lo que ven los que usan una fuerza, y es también el hueco que rellenan los que hacen una nueva. Si se quiere comprobar que la masa sea positiva, hay que acordarse de hacerlo en cada una. La <T id="interfaz-no-virtual">interfaz no virtual</T> separa los dos:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/nvi" archivo="fuerzas.hpp" region="nvi" />
+
+Quien usa una fuerza llama a `en`, que es la misma para todas y mira la masa. Quien hace una nueva escribe `calcula`. Es privada, y aun así se puede reescribir en una clase derivada, porque `private` decide quién puede llamar a una función y no quién puede dar otra versión:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/nvi" archivo="masa.cpp" region="peso" />
+
+Con una masa de −1, `Peso` no tiene que comprobar nada:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/nvi" paso="masa" />
+
+Ahora hay una función que llama a otra, donde antes había una sola. Estas son las dos llamadas, sin el `assert`, compiladas como para entregar:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/nvi" paso="iguales" />
+
+El cuerpo de `en` está en la cabecera, el compilador lo pone en el sitio de la llamada, y queda el salto por la tabla que ya había. En memoria tampoco cambia nada. Cada fuerza sigue llevando los 8 bytes de la dirección de su tabla.
+
+En 2001 Sutter lo resumió en cuatro reglas <F id="07-paper-2001-sutter-virtuality-nvi" en="«Summary»" />:
+
+1. Que las funciones públicas no sean virtuales.
+2. Que las virtuales sean privadas.
+3. Protegidas, solo si las derivadas tienen que llamar a la versión de la base.
+4. El destructor de la base, público y virtual o protegido y no virtual.
+
+La cuarta va aparte porque un destructor no se puede partir así. Cuando se ejecuta el de la base, la parte derivada ya no existe, y desde ahí una llamada virtual no llegaría a ella. Lo que hay que decidir es si se va a borrar por un puntero a la base. Si se va a borrar, tiene que ser virtual. Si no, haciéndolo protegido el compilador lo impide:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/nvi" archivo="protegido.cpp" region="protegido" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/nvi" paso="protegido" />
+
+Para apoyar la primera contó las funciones virtuales de la biblioteca estándar de entonces. Quitando los destructores, había 142 que no eran públicas y 6 que sí, todas ellas la `what()` de las excepciones <F id="07-paper-2001-sutter-virtuality-nvi" en="«Virtual Question #1: Publicity vs. Privacy?»" />.
+
+Sobra cuando la base solo tiene una función y no hay nada que comprobar ni que hacer antes o después. Es poco lo que se escribe de más, y Sutter lo pondría igual, por si algún día hay que añadir algo.
+
+## Una base que sabe quién hereda de ella
+
+<Desarrolla tema="polimorfismo-sin-tabla-virtual" />
+
+El brillo de una chispa cambia mientras vive, y cada textura lo quiere distinto. Uno baja en línea recta, otro suavemente, otro se apaga de golpe. A todas esas curvas se les pide a veces la media:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/crtp" archivo="curvas.hpp" region="virtual" />
+
+`media` pregunta 64 veces por el valor, y cada una es un salto por la tabla. En este programa cada textura sabe desde que se escribe cuál es su curva, así que no hay nada que decidir al ejecutar. El <T id="crtp">CRTP</T> le dice a la base, al compilar, quién hereda de ella:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/crtp" archivo="curvas.hpp" region="crtp" />
+
+`Recta` hereda de `Curva<Recta>`. Parece un círculo, y se puede hacer porque el cuerpo de `media` no se compila hasta que alguien la llama, y para entonces `Recta` ya está entera. El `static_cast` no comprueba nada ni genera código. Le dice al compilador que esa curva es en realidad una `Recta`, y con eso sabe a qué `en` se llama y puede meterla dentro del bucle.
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/crtp" paso="cuesta" />
+
+Cada curva pierde los 8 bytes de la dirección de la tabla y los 4 de relleno, y se queda en los 4 de su `float`. Por cada valor se ejecutan 5,6 instrucciones en vez de 21. Lo que ha crecido es el código. Con funciones virtuales hay una sola `media`, y ahora el compilador escribe una por curva, con lo que se pasa de 219 bytes a 539. Con tres da igual. Con una base grande y cincuenta clases que heredan de ella son cincuenta copias, que hay que compilar y que luego compiten por la caché de instrucciones.
+
+También se pierde poder juntarlas. `Curva<Recta>` y `Curva<Suave>` son dos clases sin nada en común, y no hay un vector en el que quepan las dos. Si la curva se elige en un menú, con el juego en marcha, hacen falta las virtuales.
+
+Un descuido típico es copiar una curva para hacer otra y olvidarse de cambiar la base:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/crtp" archivo="equivocada.cpp" region="equivocada" />
+
+El `static_cast` se fiaría y trataría un `Parpadeo` como si fuera una `Recta`. Para eso están el constructor privado y la línea `friend Concreta`. Solo `Recta` puede construir una `Curva<Recta>`, y quien se equivoque se entera al compilar:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/crtp" paso="equivocada" />
+
+## C++23 lo hace con herencia corriente
+
+<Desarrolla tema="crtp-sin-recurrencia" />
+
+Todo ese rodeo era para saber de qué tipo es de verdad el objeto. Desde C++23, una función puede recibir su propio objeto como primer parámetro, con la palabra `this` delante, y si su tipo es `auto` se deduce como el de cualquier otro parámetro:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/crtp" archivo="curvas.hpp" region="explicito" />
+
+La base ya no es una plantilla. Cuando se llama a `media` con una `Recta`, `yo` es una `Recta`. La tercera fila de la tabla es la de esta versión, y las cuatro cifras son las de CRTP.
+
+Donde más se agradece es en las funciones que devuelven el propio objeto, para llamar a varias seguidas. Con herencia, así no se puede:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/crtp" archivo="pasos-antes.cpp" region="antes" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/crtp" paso="pasos-antes" />
+
+`que_dure` está en `Chispero` y devuelve un `Chispero`. En el siguiente punto ya nadie se acuerda de que era un `ConTextura`. Con CRTP se arregla para una clase derivada, y para una derivada de la derivada hay que complicarlo bastante más. Los autores de la propuesta enseñan las dos versiones una al lado de otra <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§5.2.1" />. Con el parámetro explícito vale con esto:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/crtp" archivo="pasos.cpp" region="pasos" />
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/crtp" archivo="pasos.cpp" region="usa" />
+
+Hay dos diferencias con CRTP. La primera es que la base no recuerda nada. Si una función recibe un `const Curva&`, lo que se deduce es `Curva`, y una curva a secas no tiene `en`:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/crtp" archivo="por-la-base.cpp" region="base" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/crtp" paso="por-la-base" />
+
+La segunda es que `this auto&&`, que es como se suele ver escrito, genera una función por cada tipo y además por cada manera de tener el objeto. Una sola `media`, llamada con una recta que se puede cambiar, con una constante y con una que se está moviendo, son tres:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/crtp" paso="copias" />
+
+Si la función no va a cambiar el objeto, `this const auto&` deja una por tipo.
+
+## Fuerzas que no heredan de nada
+
+<Desarrolla tema="valor-por-fuera-herencia-por-dentro" />
+
+El campo de fuerzas de un nivel se lee de un archivo, y cada nivel mezcla las que quiere. Ahí sí se decide al ejecutar, y hace falta un vector que las admita todas. Estas tres no heredan de nada ni tienen funciones virtuales. Son números, y una función que devuelve hacia dónde empujan:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/borrado" archivo="fuerzas.hpp" region="tipos" />
+
+La clase `Fuerza` acepta cualquiera de ellas, y cualquier otra que tenga un `en` parecido:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/borrado" archivo="fuerza.hpp" region="fuerza" />
+
+Al construir una `Fuerza` con un `Peso`, el compilador escribe un `Modelo<Peso>`, que guarda el peso y sabe pasarle la llamada. Todos los modelos heredan del mismo `Concepto`, y la `Fuerza` guarda un puntero a él. Desde fuera ya no se sabe qué había. Es el <T id="borrado-de-tipos">borrado de tipos</T>, y los nombres, concepto y modelo, son los que usó Sean Parent en la charla con la que se hizo popular <F id="07-paper-2017-sean-parent-runtime-polymorphism" en="pp. 152 y 260" />.
+
+La herencia no se ha ido. Está escondida en la parte privada de una sola clase.
+
+<Predice
+  id="jerarquia-o-borrado"
+  pregunta="Un vector con tres fuerzas, hecho con una jerarquía de clases, son 4 peticiones de memoria y 128 bytes. ¿Cuánto es con `std::vector<Fuerza>`?"
+  ejemplo="idiomas-de-cpp-y-rust/borrado"
+  paso="ocupa"
+>
+  <Opcion>Más, porque cada fuerza va dentro de un modelo</Opcion>
+  <Opcion correcta>Lo mismo</Opcion>
+  <Opcion>Menos, porque `Peso` ya no lleva la dirección de una tabla</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/borrado" paso="ocupa" />
+
+Un `Modelo<Peso>` es la dirección de una tabla y un `float`, que es lo mismo que era un `Peso` con herencia.
+
+  </Respuesta>
+</Predice>
+
+La diferencia está en lo que se puede hacer con ellas. Un `Peso` suelto ocupa 4 bytes, va en la pila y se prueba sin montar nada, y el mismo tipo puede entrar mañana en otra clase parecida que pida otras funciones. Y el vector se copia con `=`, porque cada modelo sabe hacer una copia de lo suyo. Un vector de punteros a la base no se puede copiar sin escribir una función `clona` en cada clase derivada.
+
+Al llamar se paga lo mismo que con cualquier función virtual, dos lecturas y un salto que el compilador no ve. Un `std::function` sigue la misma idea y añade un búfer para no pedir memoria si lo de dentro es pequeño.
+
+## Lo que se comparte sin querer
+
+<Desarrolla tema="herencia-y-memoria-dinamica" />
+
+Parent llegó a esa clase tirando de un hilo. Si se usa una jerarquía a través de su base, los objetos derivados son de tamaños distintos, y como no se sabe cuánto sitio reservar, van al montón. Si están en el montón, alguien tiene que encargarse de borrarlos. Como llevar esa cuenta es difícil, se acaba usando un puntero que cuenta dueños o un recolector de basura, y entonces compartir es lo más cómodo <F id="07-paper-2017-sean-parent-runtime-polymorphism" en="pp. 57 a 62" />. El último eslabón se ve en cuatro líneas:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/borrado" archivo="sin-querer.cpp" region="sin-querer" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/borrado" paso="sin-querer" />
+
+Se copió el campo de la playa para retocarlo, y lo que se copió fue un vector de punteros. Los dos campos forman ahora una sola estructura, que nadie dibujó ni quiso, y no se puede cambiar uno sin pensar en el otro. Parent las llama estructuras de datos incidentales <F id="07-paper-2017-sean-parent-runtime-polymorphism" en="p. 34" />. Con `std::vector<Fuerza>`, `monte = playa` habría hecho dos campos separados.
+
+Que los tamaños sean distintos no obliga siempre a ir al montón. Si se sabe desde el principio qué fuerzas puede haber, un `std::variant` guarda cualquiera de ellas en el sitio, y todas gastan lo que la mayor. Lo que no admite es una que se añada desde otro archivo.
+
+## Guardar todas las versiones sin copiar los mapas
+
+<Desarrolla tema="historial-que-comparte" />
+
+En el editor de niveles hay que poder deshacer. Con los <C id="patrones-clasicos-de-comportamiento">patrones de comportamiento</C> se hacía apuntando cada orden y cómo volver atrás. Parent guarda el documento entero en cada cambio <F id="07-paper-2017-sean-parent-runtime-polymorphism" en="pp. 299 y 300" />, que parece un disparate y casi no gasta. Compartir era malo porque uno de los dos podía cambiar lo del otro. Si nadie puede cambiarlo, compartir no se nota:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/borrado" archivo="versiones.cpp" region="compartida" />
+
+Es la `Fuerza` de antes, con un `shared_ptr` a algo `const`. Ya no hay `copia()`, porque copiar una fuerza es apuntar que tiene un dueño más. Y el historial son esas dos funciones de una línea. Una guarda otra vez lo último y la otra lo tira.
+
+Para que se note, las fuerzas de este campo son mapas de remolinos, con una rejilla de 64 por 64 flechas cada uno:
+
+<Predice
+  id="otra-version"
+  pregunta="El campo lleva veinte mapas y ocupa 657 296 bytes. ¿Cuánto cuesta guardar otra versión igual?"
+  ejemplo="idiomas-de-cpp-y-rust/borrado"
+  paso="versiones"
+>
+  <Opcion>Otros 657 296 bytes</Opcion>
+  <Opcion>Unos 33 000, lo que ocupa un mapa</Opcion>
+  <Opcion correcta>336 bytes</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/borrado" paso="versiones" />
+
+Son veinte punteros de 16 bytes y el redondeo de `malloc`. Los mapas son los mismos.
+
+  </Respuesta>
+</Predice>
+
+Cambiar la séptima fuerza crea una nueva, y la versión de antes sigue señalando a la suya. Al deshacer se tira un vector de punteros, y con él se va lo que solo tenía esa versión.
+
+<Secuencia id="sec-dos-versiones-de-un-campo" />
+
+Se puede guardar un nivel en el disco desde otro hilo mientras se sigue editando, y Parent lo enseña <F id="07-paper-2017-sean-parent-runtime-polymorphism" en="pp. 301 a 303" />. El hilo se lleva una copia del campo, que son otros 336 bytes, y a partir de ahí nada de lo que tiene va a cambiar.
+
+Todo esto funciona mientras los cambios sean de fuerzas enteras. Quien quiera mover una sola flecha de un mapa tiene que crear un mapa nuevo, y son 33 KB por flecha. También se paga al copiar, porque cada uno de los veinte punteros suma uno a una cuenta que, si hay varios hilos, tiene que ser atómica.
+
+## Una cuenta entera en una sola pasada
+
+<Desarrolla tema="expresiones-sin-temporales" />
+
+Con muchas chispas, las cuentas se hacen con vectores enteros, y lo cómodo es escribirlas como en un papel, `y = (a + b) / (c - d)`. Basta con dar un operador a la clase:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/expresiones" archivo="vectores.hpp" region="temporales" />
+
+Cada operador recorre sus vectores y devuelve otro. Cuando Todd Veldhuizen escribió sobre esto, en 1995, esa línea eran tres vectores temporales y cuatro bucles, el último para copiar el resultado en `y` <F id="08-paper-1995-veldhuizen-expression-templates" en="«Optimizing Vector Expressions»" />. Hoy el último se lo ahorra el movimiento, y quedan tres.
+
+Su idea fue que la suma no sumara. Que devolviera un objeto pequeño que dice qué hay que sumar:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/expresiones" archivo="vectores.hpp" region="nodo" />
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/expresiones" archivo="vectores.hpp" region="operadores" />
+
+`Expresion<E>` es el CRTP de antes, y está para que el operador acepte vectores y cuentas sin hacer, y nada más. La división recibe dos cuentas y hace otra que las lleva dentro. El tipo de lo que sale es la expresión entera, escrita como un árbol:
+
+<Diseccion id="dis-una-cuenta-hecha-tipo" />
+
+Nadie ha sumado nada todavía. Lo hace la asignación, con un único bucle que le pide a la cuenta cada elemento:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/expresiones" archivo="vectores.hpp" region="vec" />
+
+`e.yo()[i]` es una división que pide sus dos lados, y cada uno pide los suyos. Son funciones de una línea cuyo cuerpo está a la vista, y el compilador las pone unas dentro de otras hasta que queda `(a[i] + b[i]) / (c[i] - d[i])`. Son las <T id="plantilla-de-expresiones">plantillas de expresión</T>.
+
+<Instrumento id="ins-arbol-de-una-expresion" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/expresiones" paso="cuesta" />
+
+A partir de mil elementos no se distinguen de un bucle escrito a mano. Los temporales ejecutan cuatro veces más instrucciones y traen más del doble de líneas de caché cuando los vectores no caben, porque cada resultado intermedio se escribe entero y luego se vuelve a leer. Con vectores de diez, lo que pesa son las tres peticiones de memoria.
+
+Veldhuizen midió la suma de tres vectores con Borland C++ 4.0 en un 80486. Con vectores largos llegaba a entre el 95 y el 99,5 % de la velocidad del C escrito a mano, el doble que una clase de vectores corriente, y con los de hasta veinte elementos iba entre 8 y 12 veces más deprisa que ella <F id="08-paper-1995-veldhuizen-expression-templates" en="«Benchmark Results»" />. Esas cifras son de aquel compilador y de aquel procesador. Lo que se mantiene es de dónde sale la ventaja.
+
+### Guardar la cuenta en una variable
+
+<Predice
+  id="la-cuenta-en-auto"
+  pregunta="Alguien parte la línea en dos, `auto cuenta = (a + b) / (c - d);` y después `y = cuenta;`. ¿Qué pasa?"
+  ejemplo="idiomas-de-cpp-y-rust/expresiones"
+  paso="guarda"
+>
+  <Opcion>Lo mismo que antes, solo que en dos líneas</Opcion>
+  <Opcion>La cuenta se hace en la primera y se copia en la segunda</Opcion>
+  <Opcion correcta>La segunda lee memoria de objetos que ya no existen</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/expresiones" paso="guarda" />
+
+`cuenta` guarda dos referencias, a `a + b` y a `c - d`. Eran objetos temporales y murieron al acabar la primera línea.
+
+  </Respuesta>
+</Predice>
+
+En una sola línea no pasa, porque los temporales duran hasta el punto y coma. `auto suma = a + b;` tampoco falla, ya que sus dos referencias son a vectores que siguen vivos, y eso lo hace más traicionero. Los nodos de Veldhuizen se guardaban unos dentro de otros por valor, con un puntero a cada vector, y no tenían el problema. Ocupan más, y si se guarda la cuenta, los vectores tienen que seguir ahí de todas formas.
+
+Compensa si las expresiones son largas y los vectores también. Para sumar dos vectores en un sitio, un bucle se lee mejor, se compila antes y, cuando falla, da errores más cortos.
+
+## Una acción que espera al final del bloque
+
+<Desarrolla tema="deshacer-al-salir" />
+
+La <T id="guarda-de-ambito">guarda de ámbito</T> de <C id="raii">Liberar al salir del ámbito</C> tiene dentro una acción y la ejecuta al salir. Alexandrescu y Marginean la propusieron en 2000 para no tener que escribir un `try` que, en su ejemplo, convertía dos líneas en diez <F id="07-paper-2000-alexandrescu-marginean-scopeguard" en="«Solution 1: Brute Force»" />. Aquí interesa lo que deja en la memoria. Una lambda que captura una variable por referencia son 8 bytes, y con tres cosas son 24. La guarda añade lo que necesita para saber si tiene que actuar:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/guarda" paso="ocupa" />
+
+`scope_exit` lleva un `bool`, y con el relleno son 8 bytes. `scope_fail` lleva además un entero, el número de excepciones que había en marcha cuando nació, y cabe en el mismo hueco <F id="07-paper-2019-sommerlad-p0052r10-scope-guard" en="§7.5.2, pp. 15 a 17" />. Todo está en la pila. Si en vez de una plantilla se usa una clase corriente con un `std::function` dentro, ocupa siempre 32, y en cuanto lo capturado pasa de 16 bytes hay que pedir memoria. Es una petición que puede fallar, hecha precisamente para tratar un fallo.
+
+El camino en el que no falla nada es el que se recorre casi siempre. Aquí hay tres maneras de llevar la cuenta de los archivos abiertos:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/guarda" archivo="tres.cpp" region="tres" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/guarda" paso="camino" />
+
+La guarda con su `release` al final se compila en ese camino a lo mismo que el `try` y `catch`, instrucción por instrucción. El `bool` ha desaparecido, porque el compilador sabe cuánto vale en cada sitio. `scope_fail` se escribe mejor, sin nada que recordar, y paga dos llamadas para preguntar cuántas excepciones hay, una al entrar y otra al salir. Para abrir un archivo no se nota. Dentro de un bucle que da un millón de vueltas, sí.
+
+Sobra cuando lo que se deshace tiene su propia clase. Un `unique_ptr` ya sabe liberar lo suyo.
+
+## El mismo número con otro nombre
+
+<Desarrolla tema="tipo-nuevo" />
+
+De aquí en adelante, los idiomas son de Rust. El primero no deja ni un byte. Un <Define id="tipo-nuevo">tipo nuevo</Define> es una estructura con un solo campo, hecha para que el compilador la distinga de lo que lleva dentro:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/tipo-nuevo" archivo="distancias.rs" region="distancias" />
+
+Kilómetros y millas son el mismo `f64` en la memoria, y para el compilador no tienen nada que ver. Sumarlos sin convertir no compila:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/tipo-nuevo" paso="mezcla" />
+
+Pasarlos por `into()` sí, y ocupan lo que ocupaban:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/tipo-nuevo" paso="distancias" />
+
+El precio está en lo que hay que escribir. Un `f64` se sabe sumar y se sabe escribir en pantalla, y `Kilometros` no sabe hacer nada hasta que se le enseña, función por función <F id="10-2026-rust-design-patterns-print" en="«Newtype», «Disadvantages»" />:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/tipo-nuevo" archivo="distancias.rs" region="de-paso" />
+
+Tener que elegirlas es también la gracia. Nadie ha escrito cómo se multiplican dos distancias, y por eso no se puede. En C++ se hace con una `struct` de un miembro, y lo que puede salir mal, que es sobre todo ponerle un destructor, está en <C id="tipos-con-significado">Tipos que significan algo</C>.
+
+Sirve además para cambiar cómo se comporta algo. El ejemplo del libro de patrones es una contraseña que se escribe con asteriscos <F id="10-2026-rust-design-patterns-print" en="«Newtype», «Example»" />:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/tipo-nuevo" archivo="clave.rs" region="clave" />
+
+<Predice
+  id="la-clave-se-tapa"
+  pregunta="`{}` escribe asteriscos. ¿Qué escribe `println!(&quot;{s:?}&quot;)`, que es como se suele apuntar una sesión en el registro de errores?"
+  ejemplo="idiomas-de-cpp-y-rust/tipo-nuevo"
+  paso="clave"
+>
+  <Opcion>También asteriscos</Opcion>
+  <Opcion>No compila, porque `Clave` no dice cómo hacerlo</Opcion>
+  <Opcion correcta>La contraseña</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/tipo-nuevo" paso="clave" />
+
+`#[derive(Debug)]` genera el código que escribe todos los campos, también el que se quería tapar. En `Clave` hay que escribirlo a mano.
+
+  </Respuesta>
+</Predice>
+
+## Un estado que no está en ninguna parte
+
+<Desarrolla tema="estados-que-no-existen" />
+
+Un pin de una placa puede ser de entrada o de salida, y leer uno de salida no tiene sentido. Con el patrón <T id="state">State</T> del editor de dibujo, el estado se guarda en un objeto y se mira cada vez. Los que escriben para placas prefieren que lo mire el compilador. Es el <T id="estado-de-tipo">estado de tipo</T>, y el libro de Rust para sistemas empotrados lo cuenta con este mismo ejemplo <F id="rust-2026-embedded-book" en="«Design Contracts», «Type States»" />:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/pin" archivo="pin.rs" region="tipos" />
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/pin" archivo="pin.rs" region="transicion" />
+
+`a_salida` se queda con el pin, escribe en su registro y devuelve otro de otro tipo. El de antes ya no se puede usar. `esta_alto` solo existe para los de entrada, y `sube`, para los de salida:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/pin" archivo="usa.rs" region="usa" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/pin" paso="usa" />
+
+`Entrada` es una estructura sin campos, y en Rust ocupa cero bytes. Un pin con su estado mide lo que mide la dirección del registro. En el libro la dirección también está en el tipo, y el pin entero ocupa cero <F id="rust-2026-embedded-book" en="«Zero Cost Abstractions»" />. Si después de pasarlo a salida se le pregunta por la entrada:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/pin" paso="sin-cambiar" />
+
+El cambio de estado se puede comparar con escribir el bit a mano:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/pin" archivo="transicion.rs" region="dos" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/pin" paso="transicion" />
+
+Son tan iguales que el compilador ha escrito una sola función y le ha puesto los dos nombres. El cambio se queda en un `or` sobre el registro.
+
+<RayosX id="rx-tipos-de-tamano-cero" />
+
+En C++ se escribe igual, con una pega. Dos objetos distintos no pueden estar en la misma dirección, así que una clase vacía ocupa un byte, y como miembro arrastra su relleno <F id="07-book-2016-wikibooks-more-cpp-idioms" en="p. 73" />. El pin pasa de 8 a 16 bytes si no se le dice al compilador que esa regla da igual aquí:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/pin" archivo="vacios.cpp" region="vacio" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/pin" paso="vacios" />
+
+Solo sirve si el estado se sabe al escribir el programa. Si es el usuario quien decide con un interruptor de qué es cada pin, el tipo tendría que cambiar con el programa en marcha. Entonces hay que volver a un `enum` y a mirarlo.
+
+## Un guardián que deja las cosas en orden
+
+<Desarrolla tema="guardias-en-rust" />
+
+La escena lleva una caja con lo que ocupan sus chispas, para no dibujarla si está fuera de la pantalla. Hay que rehacerla cada vez que se toca una chispa, y hacerlo con cada cambio es tirar el trabajo si se cambian cien seguidas. En Rust se puede pedir que quien quiera editar pase por un objeto:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/edicion" archivo="escena.rs" region="escena" />
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/edicion" archivo="escena.rs" region="drop" />
+
+Un <Define id="guardia-raii">guardián</Define> es un objeto que da acceso a algo mientras vive y que al morir deja las cosas como tienen que estar. El más conocido es el `MutexGuard` de <C id="cerrojos">Cerrojos de verdad</C>, que suelta el cerrojo. Este rehace la caja, una vez por edición:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/edicion" archivo="usa.rs" region="usa" />
+
+En memoria es una dirección, 8 bytes en la pila. En C++ se haría igual y ocuparía lo mismo. Lo que añade Rust es que no se puede usar mal de las dos maneras más corrientes. La primera es quedarse con las chispas y soltar al guardián:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/edicion" archivo="usa.rs" region="escapa" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/edicion" paso="escapa" />
+
+La referencia salió de `e.chispas()`, que recibe un `&mut self`, y no puede durar más que ese préstamo <F id="10-2026-rust-design-patterns-print" en="«RAII with guards», «Discussion»" />. En C++ compila, y se cambian las chispas con la caja ya hecha.
+
+La segunda es mirar la caja a media edición:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/edicion" archivo="usa.rs" region="dentro" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/edicion" paso="dentro" />
+
+`e` ya no se usa después del `push`, y lo normal sería que su préstamo acabara ahí. El mensaje dice por qué no acaba. Como `Edicion` tiene un `Drop`, al final del bloque se va a ejecutar, y ese código usa la escena. Sin el `Drop`, las mismas líneas compilan, y escriben una caja que no vale:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/edicion" paso="sin-drop" />
+
+### Un guardián se puede olvidar
+
+Lo que Rust no promete es que el `Drop` llegue a ejecutarse:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/edicion" archivo="usa.rs" region="olvida" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/edicion" paso="usa" />
+
+`forget` se queda con el guardián y no lo destruye. La chispa está en el 50 y la caja acaba en el 3. No hace falta `unsafe`, y la documentación explica que las garantías de Rust no incluyen que se ejecuten todos los destructores <F id="10-2026-rust-std-mem-forget" en="«Safety»" />. También se puede perder uno sin querer, en un ciclo de punteros que cuentan dueños. Un guardián vale para que la caja esté al día, y no se le puede confiar algo de lo que dependa que un `unsafe` sea correcto.
+
+## Se cuenta antes de elegir
+
+<Desarrolla tema="medir-un-idioma" />
+
+Con las cuentas de todo el capítulo sale esta tabla. Los bytes y los saltos son de más, comparados con escribirlo de la manera corriente:
+
+<Comparativa titulo="Lo que deja cada idioma y cuándo sobra">
+
+| Idioma | En la memoria | Al usarlo | Sobra cuando |
+|---|---|---|---|
+| PImpl | 8 bytes, y un bloque aparte por objeto | Una llamada que no se ve por dentro y un salto | Los objetos son pequeños y hay muchos |
+| Interfaz no virtual | Nada | Nada | No hay nada que comprobar |
+| CRTP y objeto explícito | Nada, y 8 menos que con virtuales | Nada, y una copia del código por tipo | El tipo se decide al ejecutar |
+| Borrado de tipos | Lo mismo que una jerarquía | Una llamada virtual, y pedir memoria al copiar | Se sabe desde el principio qué tipos hay |
+| Historial compartido | 16 bytes por elemento y versión | Una cuenta que sube y baja | Se cambian trozos pequeños de cosas grandes |
+| Plantillas de expresión | Nada que quede | Nada, y más tiempo compilando | Las cuentas son cortas |
+| Guarda de ámbito | 8 bytes en la pila, si el compilador no los quita | Nada, o dos llamadas con `scope_fail` | Lo que se deshace ya tiene su clase |
+| Tipo nuevo | Nada | Nada, y escribir las funciones de paso | El número no sale de una función |
+| Estado de tipo | Nada en Rust, y un byte con su relleno en C++ | Nada | El estado se decide al ejecutar |
+| Guardián | 8 bytes en la pila | Lo que haga al morir | Se puede hacer en cada cambio y no cuesta |
+
+</Comparativa>
+
+Ninguna fila sale de saber C++ o Rust, y todas se pueden volver a sacar en otro programa con cinco herramientas:
+
+- `sizeof`, o `size_of` en Rust, dice cuánto ocupa, y `pahole`, dónde está cada cosa y cuánto es relleno.
+- Con un `operator new` propio, que solo sume uno y llame a `malloc`, se cuentan las peticiones. Es el `contar.hpp` de los ejemplos, 25 líneas.
+- `objdump -d` enseña si la llamada sigue ahí. Se compila con las opciones de entregar, porque sin optimizar ninguno de estos idiomas desaparece.
+- `valgrind --tool=cachegrind` cuenta las instrucciones y las líneas de caché. Da lo mismo cada vez, aunque la máquina esté ocupada. A cambio, es una caché imaginaria y no son segundos.
+- `g++ -E` enseña lo que lee el compilador en cada archivo, y `make -n`, qué volvería a compilar.
+
+Al medir se compara siempre con algo, y ese algo decide el resultado. CRTP gana por mucho a una función virtual que el compilador no puede adivinar. Si la función que usa la curva y la curva están en el mismo archivo, muchas veces el compilador lo averigua solo y las dos versiones quedan iguales, así que conviene probar con el programa de verdad delante. Estas técnicas se escriben una vez y se leen muchas, y la que no cambia ninguna cifra que importe solo está dando que leer.
+
+<Ejercicio id="un-campo-con-cuatro" titulo="Un campo con cuatro fuerzas" tipo="lapiz">
+
+Con la clase `Fuerza` del borrado de tipos, la que guarda un `unique_ptr`, se hace un `std::vector` con `reserve(4)` y se meten un `Peso` (un `float`), dos `Viento` (tres `float`) y un `Iman` (tres `float`). La máquina es de 64 bits.
+
+1. ¿Cuántas veces se pide memoria, y cuántos bytes en cada una, sin contar lo que añade `malloc`?
+2. ¿Cuántas direcciones se siguen para calcular la fuerza total en un punto?
+3. ¿Qué cambia si se escribe `std::vector<std::variant<Peso, Viento, Iman>>`?
+
+<Pista>
+
+Un `Modelo<T>` empieza por la dirección de su tabla, y su tamaño es múltiplo de 8.
+
+</Pista>
+
+<Pista>
+
+Para llegar a `en` hay que leer el puntero de la `Fuerza`, luego la dirección de la tabla y luego la de la función.
+
+</Pista>
+
+<Solucion>
+
+1. Cinco. Una de 32 bytes para el vector, que son cuatro punteros. Un modelo de `Peso` son 8 de la tabla y 4 del número, que se redondean a 16. Los otros tres son 8 y 12, que se redondean a 24. En total, 32 + 16 + 24 + 24 + 24 = 120 bytes.
+2. Tres por fuerza, así que doce, y la del propio vector. La primera de cada tres está seguida de las demás en el vector. Las otras dos llevan a un modelo, que está donde `malloc` lo haya puesto, y a una tabla, que es de su clase, de modo que los dos vientos comparten la suya.
+3. Hay una sola petición. Cada elemento ocupa 16 bytes, 12 del mayor de los tres y 4 de la marca que dice cuál es, y son 64 en total. No se sigue ninguna dirección para llegar a los datos, y `std::visit` mira la marca para saber a qué función llamar. Lo que se pierde es poder añadir una fuerza nueva sin tocar esa línea y volver a compilar a todos los que la ven.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contar-los-vivos" titulo="Quita el CRTP, si se puede" tipo="codigo">
+
+Esta base cuenta cuántos objetos vivos hay de cada clase que hereda de ella:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/ejercicios" archivo="contado.cpp" region="contado" />
+
+Pásala a herencia corriente, como se hizo con las curvas. Prueba con tres chispas y un emisor antes de darla por buena.
+
+<Pista>
+
+No hay ningún `static_cast`. ¿Para qué sirve entonces el parámetro `T`, si no se usa en ninguna parte?
+
+</Pista>
+
+<Solucion>
+
+No se puede. Al quitar la plantilla, todo compila:
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/ejercicios" archivo="contado.cpp" region="comun" />
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/ejercicios" paso="contado" />
+
+`Contado<Chispa>` y `Contado<Emisor>` son dos clases, y cada una tiene su variable `cuantos`. Una base sin plantilla es una sola clase con una sola variable. El parámetro de objeto explícito averigua el tipo dentro de una función, y aquí hace falta un dato por tipo.
+
+`T` no se usa y es lo que las hace distintas. Si alguien escribiera `struct Emisor : Contado<Chispa>`, volverían a contarse juntos, y por eso también aquí vendría bien el constructor privado con su `friend`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-pin-apagado" titulo="Un pin que también está apagado" tipo="codigo">
+
+El pin del capítulo nace siendo de entrada. En la placa hay además un bit, el 0, que lo enciende, y de recién arrancada está apagado. Añade ese estado a la versión de Rust:
+
+- un pin nace apagado;
+- de apagado se puede pasar a entrada o a salida;
+- de cualquiera se puede pasar a apagado;
+- de entrada a salida no se puede ir sin apagarlo antes.
+
+¿Cuánto ocupa ahora un pin?
+
+<Pista>
+
+Un método que vale para cualquier estado va en un `impl<Estado> Pin<Estado>`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="idiomas-de-cpp-y-rust/ejercicios" archivo="apagado.rs" region="apagado" />
+
+`pasa_a` es privada y puede ir de cualquier estado a cualquier otro. Las que ve quien usa el pin son las cuatro flechas permitidas, y la prohibida no está escrita en ningún sitio:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/ejercicios" paso="sin-apagar" />
+
+Sigue ocupando 8 bytes:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/ejercicios" paso="apagado" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-idioma-pondrias" titulo="Cuatro peticiones" tipo="diseno">
+
+Para cada caso, di qué idioma pondrías, si pondrías alguno, y qué medirías para saber si te has equivocado.
+
+1. Una clase `Sonido` que usan 150 archivos. Hay unos treinta sonidos a la vez, y cambia por dentro cada semana.
+2. Un vector de dos millones de partículas, con una clase `Particula` cuyos datos se quieren esconder porque «así se hace».
+3. Una función que apunta en un registro los accesos de los usuarios. Alguien ha pasado dos veces el identificador de la sesión donde iba el del usuario, y los dos son `u64`.
+4. Un editor en el que los complementos de otras personas añaden herramientas de dibujo.
+
+<Pista>
+
+En cada uno, piensa cuántos objetos hay, cuándo se sabe el tipo y quién tiene que volver a compilar.
+
+</Pista>
+
+<Solucion>
+
+1. PImpl. Hay pocos objetos y muchos archivos que se vuelven a compilar cada semana. Se mira qué compila `make` después de cambiar un miembro privado, y las líneas que lee cada archivo con `-E`. Si `<memory>` pesa mucho, se usa un puntero corriente en esa clase.
+2. Ninguno. Con PImpl serían dos millones de peticiones, el doble de memoria y una línea de caché por partícula en el peor caso. Si lo que se quiere es poder cambiar cómo se guardan, se esconde el vector entero detrás de una clase, y no cada elemento. Se mide sumando un campo de todas, como con las chispas.
+3. Un tipo nuevo para cada identificador. No cuesta nada al ejecutar, y el error deja de compilar. Aquí no hay nada que medir, salvo cuántas llamadas ha señalado el compilador al ponerlo.
+4. Borrado de tipos, o una jerarquía. Los tipos no se conocen al compilar el editor, así que CRTP y `variant` no sirven. Si los complementos se compilan aparte, hay que cuidar además que las dos partes estén de acuerdo en la disposición de las clases, y eso es de <C id="abi-y-ffi">API, ABI y hablar entre lenguajes</C>. Una herramienta se elige una vez y pinta miles de píxeles, de modo que la llamada virtual no se va a notar.
+
+</Solucion>
+
+</Ejercicio>

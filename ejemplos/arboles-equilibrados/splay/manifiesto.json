@@ -10,7 +10,7 @@
   "pasos": [
     {
       "id": "pasadas",
-      "titulo": "Diez mil claves en orden, tres veces",
+      "titulo": "Pedir diez mil claves de menor a mayor, tres veces seguidas",
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 pasadas.cpp -o pasadas && ./pasadas",
       "espera": {
         "clase": "exito",

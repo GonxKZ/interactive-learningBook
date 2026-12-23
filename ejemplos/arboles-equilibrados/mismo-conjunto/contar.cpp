@@ -10,7 +10,8 @@ using Mapa = std::map<long, long>;
 
 // region: apretados
 // Los nodos que mira una búsqueda, repartidos por conjuntos de la caché. Devuelve los que hay en el más lleno.
-std::size_t apretados(const Mapa& t, long clave, std::uintptr_t conjuntos) {
+std::size_t apretados(const Mapa& t, long clave) {
+    constexpr std::uintptr_t conjuntos = 64;  // los de la caché de primer nivel
     std::map<std::uintptr_t, std::size_t> cuantos;
     std::size_t peor = 0;
     const std::_Rb_tree_node_base* fin = t.end()._M_node;
@@ -38,15 +39,10 @@ int main() {
         if (i % 8 == 0) huecos.emplace_back(16 + azar() % 200, ' ');
     }
     std::puts("nodos de una búsqueda que caen en el mismo conjunto, de media");
-    std::puts("                 de 64 conjuntos   de 2048");
     auto fila = [&](const char* nombre, const Mapa& t) {
-        double en64 = 0, en2048 = 0;
-        for (int i = 0; i < 10'000; ++i) {
-            const long k = claves[azar() % n];
-            en64 += double(apretados(t, k, 64));
-            en2048 += double(apretados(t, k, 2048));
-        }
-        std::printf("%-16s %15.1f %9.1f\n", nombre, en64 / 10'000, en2048 / 10'000);
+        double suma = 0;
+        for (int i = 0; i < 10'000; ++i) suma += double(apretados(t, claves[azar() % n]));
+        std::printf("%-12s %5.1f\n", nombre, suma / 10'000);
     };
     fila("revueltas", revuelto);
     fila("en orden", ordenado);

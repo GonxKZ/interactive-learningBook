@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^en orden +1\\d\\.\\d +\\d+\\.\\d$"
+          "patron": "^en orden +1\\d\\.\\d$"
         }
       }
     }

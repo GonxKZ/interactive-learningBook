@@ -222,7 +222,7 @@ La primera da 999 giros y el potencial baja 4252. La suma de las dos cosas es ne
 
 Sumando muchas, los cambios del potencial se cancelan unos con otros y solo quedan el del principio y el del final. En m búsquedas los giros no pasan de m veces ese tope más el potencial que hubiera al empezar, que es como mucho n log₂ n. Si m es bastante mayor que n, cada una sale a unos pocos logaritmos.
 
-La demostración está en el zig-zig. Al subir dos pisos, los nodos que cuelgan de la clave antes de girar y los que cuelgan de su abuelo después son dos grupos sin nada en común, y entre los dos no juntan más que los que cuelgan de ella al final. Si dos partes suman como mucho uno, la suma de sus logaritmos es como mucho −2, y ese 2 es justo lo que hace falta para pagar los dos giros. Subiendo de uno en uno los grupos se solapan, no sobra nada, y cada giro se tiene que pagar aparte. Por eso no hay tope.
+La demostración está en el zig-zig. Al subir dos pisos, los nodos que cuelgan de la clave antes de girar y los que cuelgan de su abuelo después son dos grupos sin nada en común, y entre los dos no juntan más que los que cuelgan de ella al final. Divide cada grupo entre los que cuelgan al final y tendrás dos partes que suman como mucho uno. Entonces la suma de sus logaritmos es como mucho −2, y ese 2 es justo lo que hace falta para pagar los dos giros. Subiendo de uno en uno los grupos se solapan, no sobra nada, y cada giro se tiene que pagar aparte. Por eso no hay tope.
 
 ## Prioridades al azar
 
@@ -230,7 +230,7 @@ La demostración está en el zig-zig. Al subir dos pisos, los nodos que cuelgan 
 
 Volvamos a lo que se vio con las claves revueltas. Un árbol sin corregir sale bien si el orden es cualquiera. Se puede echar a suertes el orden aunque las claves lleguen en fila. A cada una se le da al entrar una prioridad al azar, y se mantiene el árbol que habría salido metiéndolas de mayor a menor prioridad.
 
-Ese árbol tiene arriba la de más prioridad, a un lado las menores y al otro las mayores, y cada rama está hecha igual. Así que se reconoce porque ningún hijo tiene más prioridad que su padre. Para una lista de claves y prioridades distintas solo hay uno. Raimund Seidel y Cecilia Aragon le pusieron <Define id="treap">treap</Define>, de *tree* y *heap* <F id="seidel-aragon-1996-treaps" en="p. 5" />. Jean Vuillemin lo había descrito en 1980 con otro nombre, árbol cartesiano, y ellos lo cuentan en una nota de la misma página.
+Ese árbol tiene arriba la de más prioridad, a un lado las menores y al otro las mayores, y cada rama está hecha igual. Así que se reconoce porque ningún hijo tiene más prioridad que su padre. Para una lista de claves y prioridades distintas solo hay uno. Raimund Seidel y Cecilia Aragon lo llaman <Define id="treap">treap</Define>, de *tree* y *heap*, un nombre que Edward McCreight había usado antes para otra estructura <F id="seidel-aragon-1996-treaps" en="p. 5" />. Jean Vuillemin lo había descrito en 1980 con otro nombre, árbol cartesiano, y ellos lo cuentan en una nota de la misma página.
 
 Una clave nueva se cuelga abajo y sube girando con su padre mientras tenga más prioridad que él.
 
@@ -302,7 +302,7 @@ El programa mete cien mil claves y guarda las cien mil versiones.
 
 Se han creado 22,7 nodos por inserción, los del camino y alguno más por los giros. Copiar el árbol cada vez habría hecho cinco mil millones.
 
-Aquí se paga tener la dirección del padre. Si los nodos la guardaran, los hijos de un nodo copiado tendrían que señalar a la copia, y para eso habría que copiarlos, y a sus hijos, y así todos. Y queda por saber cuándo se puede liberar un nodo que está en miles de versiones. En el programa lo cuenta un `std::shared_ptr`. En los lenguajes donde nada cambia, que es de donde viene la idea, lo hace el recolector de basura, y en <C id="inmutabilidad">Datos que no cambian nunca</C> todas las estructuras son así.
+Aquí se paga tener la dirección del padre. Si los nodos la guardaran, los hijos de un nodo copiado tendrían que señalar a la copia, y para eso habría que copiarlos, y a sus hijos, y así todos. Y queda por saber cuándo se puede liberar un nodo que está en miles de versiones. En el programa lo cuenta un `std::shared_ptr`. En los lenguajes donde nada cambia lo hace el recolector de basura, y en <C id="inmutabilidad">Datos que no cambian nunca</C> todas las estructuras son así.
 
 ## El nodo de `std::map`
 
@@ -426,7 +426,7 @@ Con cien claves, la lista 1, 2, 4, 7, 12, 20, 33, 54, 88, 143 dice que para nuev
 
 <Ejercicio id="cada-cuantas-un-piso" titulo="Cada cuántas claves, un piso" tipo="instrumento">
 
-Vuelve a la escena de las siete claves en fila y sigue poniendo claves mayores que la última. ¿Con cuántas llega el rojinegro a cinco pisos? ¿Y a seis? Con esos números, di con cuántas llegará a siete y a ocho sin ponerlas.
+Vuelve a la escena «Claves que llegan en orden» y sigue poniendo claves mayores que la última. ¿Con cuántas llega el rojinegro a cinco pisos? ¿Y a seis? Con esos números, di con cuántas llegará a siete y a ocho sin ponerlas.
 
 <Laboratorio id="lab08" escena="arboles/libre" />
 
@@ -484,11 +484,11 @@ Numera los nodos por orden de clave. ¿Qué números tienen los que están en lo
 
 Los nodos van seguidos, así que el de la clave k está en la línea k, contando desde el primero. El árbol que sale es casi perfecto. Las claves impares están en las hojas, las que se dividen entre 2 y no entre 4, en el piso siguiente, y así hacia arriba. Quitando los seis pisos de abajo, todos los números que quedan son múltiplos de 64, y todos van al mismo conjunto.
 
-Este programa cuenta, para cada búsqueda, cuántos nodos de su camino se disputan el conjunto más lleno, en la caché de primer nivel y en la de segundo, que tiene 2048.
+Este programa cuenta, para cada búsqueda, cuántos nodos de su camino se disputan el conjunto más lleno de la caché de primer nivel.
 
 <Salida ejemplo="arboles-equilibrados/mismo-conjunto" paso="ejecutar" />
 
-Hay sitio para ocho, también en la de segundo nivel, y quieren entrar catorce en una y más de nueve en la otra. Los nodos de arriba, que son los que pide todo el mundo, se echan unos a otros de las dos cachés. Con las claves revueltas, o con unos cuantos huecos de tamaño cualquiera, las direcciones pierden el compás y se reparten. Es un <T id="fallo-de-conflicto">fallo de conflicto</T>, el mismo que da una matriz cuyo lado es una potencia de dos.
+Hay sitio para ocho y quieren entrar más de catorce. En la de segundo nivel pasa algo parecido. Tiene 2048 conjuntos, y cuál toca depende también de la página en la que haya caído el nodo. Pero dentro de una página de 4 KiB solo hay un sitio de cada 64 para estos nodos, así que, caigan donde caigan sus páginas, pueden ir a 32 de los 2048 conjuntos y a ninguno más. En 32 conjuntos caben 256 líneas, y los nodos de los catorce pisos de arriba son 16 383. Son los que pide todo el mundo, y se echan unos a otros de las dos cachés. Con las claves revueltas, o con unos cuantos huecos de tamaño cualquiera, las direcciones pierden el compás y se reparten. Es un <T id="fallo-de-conflicto">fallo de conflicto</T>, el mismo que da una matriz cuyo lado es una potencia de dos.
 
 Si vas a medir un árbol, mira en qué orden metes las claves.
 

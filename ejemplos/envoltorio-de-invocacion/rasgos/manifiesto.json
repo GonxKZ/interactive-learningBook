@@ -1,0 +1,32 @@
+{
+  "id": "envoltorio-de-invocacion/rasgos",
+  "titulo": "Preguntar sin llamar",
+  "determinista": true,
+  "archivos": [
+    "rasgos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "rasgos",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\nfalse\ntrue\nfalse\ntrue\nfalse"
+        }
+      }
+    },
+    {
+      "id": "rasgos-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\nfalse\ntrue\nfalse\ntrue\nfalse"
+        }
+      }
+    }
+  ]
+}

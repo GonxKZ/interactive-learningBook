@@ -1,0 +1,74 @@
+{
+  "id": "paquetes-y-lambdas/clase",
+  "titulo": "La lambda y la clase",
+  "archivos": [
+    "clase.cpp",
+    "distintas.cpp",
+    "asignar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "clase",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra clase.cpp -o clase && ./clase",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15 15\n4 4 bytes"
+        }
+      }
+    },
+    {
+      "id": "clase-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra clase.cpp -o clase && ./clase",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15 15\n4 4 bytes"
+        }
+      }
+    },
+    {
+      "id": "distintas",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra distintas.cpp -o distintas && ./distintas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "distintas-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra distintas.cpp -o distintas && ./distintas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "asignar",
+      "titulo": "Guardar otra igual, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c asignar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator=’"
+      }
+    },
+    {
+      "id": "asignar-clang",
+      "titulo": "Guardar otra igual, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c asignar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable overloaded '='"
+      }
+    }
+  ],
+  "determinista": true
+}

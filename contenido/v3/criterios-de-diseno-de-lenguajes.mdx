@@ -1,0 +1,557 @@
+A este programa se le ha caído un signo. Donde pone `particulas = 0` tenía que poner `particulas == 0`.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/igual" archivo="igual.c" />
+
+gcc lo traduce sin decir nada, y al ejecutarlo desaparecen siete partículas.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/igual" paso="gcc" />
+
+La condición no pregunta si hay cero, sino que las pone a cero. Y como en C una asignación vale lo que se ha guardado, y el cero cuenta como falso, tampoco se escribe que la caja está vacía. El mismo despiste en Java no llega a ejecutarse.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/igual" paso="java" />
+
+Los dos lenguajes acaban en instrucciones del mismo procesador, y a él le da igual de cuál vengan. La diferencia la pusieron unas personas que tuvieron que decidir qué era una condición, y que al decidirlo querían cosas distintas. Este capítulo va de esas cosas, de cómo se llaman y de qué pasa cuando dos no caben en el mismo lenguaje. Casi todos los que hablan aquí diseñaron alguno, y casi todos hablan mal del de otro.
+
+## Mil setecientos lenguajes
+
+<Desarrolla tema="setecientos-lenguajes-de-landin" />
+
+En julio de 1965, un folleto de una asociación de matemáticos contaba que había 1700 lenguajes de programación especiales, para más de 700 campos distintos. Peter Landin puso la frase al principio de su artículo del año siguiente, <Hito id="ms-1966-landin-strachey-pl-concepts">*The Next 700 Programming Languages*</Hito> <F id="05-1966-landin-next-700-programming-languages" en="p. 1" />.
+
+Landin sospechaba que muchos de esos lenguajes se diferenciaban en menos de lo que parecía. Uno tenía matrices y otro cuentas de banco, y uno escribía los nombres delante y otro detrás. Pero en todos había que dar nombre a las cosas, decir hasta dónde vale cada nombre y aplicar funciones. Si esa parte se hacía una vez y bien, para tener un lenguaje nuevo bastaba con elegir las cosas de las que habla y la manera de escribirlo.
+
+A esa parte la llamó ISWIM, de *If you See What I Mean*, que es algo así como «ya me entiendes». Era una familia de lenguajes sin implementar, como dice él mismo en la primera línea, y cada uno se describe en dos capas. El ISWIM lógico dice qué construcciones hay y cómo se combinan, y el físico, con qué letras se escriben y cómo se colocan en la página <F id="05-1966-landin-next-700-programming-languages" en="p. 2" />. ALGOL ya había hecho algo parecido con sus tres representaciones, que están en <C id="algol-y-bloques" />.
+
+Separar las dos capas sirve para discutir. Java usa llaves y Python sangría, y esa es una diferencia de la capa de fuera. En Java el tipo lo tiene la variable y en Python lo tiene el valor, y eso está en la de dentro y no se quita escribiéndolo de otra manera. Cuando alguien dice que un lenguaje le gusta más que otro, lo primero es preguntar en cuál de las dos está pensando.
+
+## La sangría cuenta
+
+<Desarrolla tema="regla-del-fuera-de-juego" />
+
+Para la capa física, Landin proponía una regla que llamó *the offside rule*, la regla del fuera de juego. Coges la primera letra de una frase y trazas desde ahí una línea hacia la derecha y otra hacia abajo. Toda la frase tiene que caber en ese rincón. Lo que empiece más a la izquierda está fuera, y por tanto ya es otra cosa <F id="05-1966-landin-next-700-programming-languages" en="p. 4" />.
+
+No era obligatoria, se podía mezclar con los paréntesis de siempre, y Landin avisaba de que servía también para otros lenguajes. En Python es obligatoria. Aquí hay cuatro líneas:
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/sangria" archivo="signo.py" />
+
+El módulo `tokenize` enseña las <T id="token" adelanto="cada trozo del texto que la gramática trata como una sola cosa, sea una palabra, un número o un signo">fichas</T> que saca Python antes de mirar la gramática. Este guion las junta por líneas y deja con su nombre las que no se escriben con letras, `NEWLINE`, `INDENT` y `DEDENT`.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/sangria" paso="fichas" />
+
+Cuando una línea empieza más a la derecha que la anterior, sale un `INDENT`, y cuando vuelve a la izquierda, un `DEDENT` por cada nivel que cierra. El `return 1` lleva uno delante, porque sale del `if`. Al final hay otro que cierra la función. A partir de ahí hacen de llave que abre y de llave que cierra, y la gramática, que es de lo que trata <C id="gramaticas" />, no tiene que saber nada de espacios.
+
+A cambio, los espacios tienen que decir algo claro. En este archivo, una línea lleva un tabulador y la otra ocho espacios, que en muchos editores se ven a la misma altura.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/sangria" paso="mezcla" />
+
+Python se niega a adivinar cuánto mide el tabulador. Landin lo habría entendido, porque su regla hablaba de cómo se alinea lo escrito a la vista y no de cuántas letras hay, para que valiera igual a mano que en una imprenta.
+
+Los autores de Go conocían las dos maneras y eligieron las llaves. En Google habían tenido que buscar fallos de programas en los que un trozo de Python iba metido dentro de un archivo de otro lenguaje, y alguien había movido la sangría de alrededor sin darse cuenta. Rob Pike dice que la sangría es agradable en programas pequeños, pero que es mejor renunciar a la comodidad y ganar seguridad <F id="05-2012-pike-go-at-google-language-design" en="§4" />. Nadie discute aquí si las llaves son bonitas. Se ha puesto una cosa por delante de otra y se dice cuál.
+
+## Ciudadanos de segunda
+
+<Desarrolla tema="primera-y-segunda-clase" />
+
+En el verano de 1967, Christopher Strachey dio un curso en Copenhague y se fijó en algo raro de ALGOL. Con un número se puede hacer de todo. Se guarda en una variable, se pasa a un procedimiento y se pone en medio de una expresión, como en `(if x > 1 then a else b) + 6`. Con un procedimiento solo se puede llamarlo o pasárselo a otro. La expresión `(if x > 1 then sin else cos)(x)`, que se entiende perfectamente, no se podía escribir. Los procedimientos, dice Strachey, son en ALGOL ciudadanos de segunda clase <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§3.5.1, pp. 22 y 23" />.
+
+Un <Define id="valor-de-primera-clase">valor de primera clase</Define> es el que se puede guardar, pasar, devolver y poner en una expresión, igual que un número. La pregunta sirve para cualquier cosa de cualquier lenguaje. La expresión de Strachey se escribe hoy en C casi como él quería:
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/segunda-clase" archivo="elige.c" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/segunda-clase" paso="elige" />
+
+Lo que se elige ahí son punteros a función, y un puntero en C se guarda y se devuelve como un número. Pero C no deja escribir una función dentro de otra, y entonces no hay manera de que una función fabrique funciones.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/segunda-clase" archivo="fabrica.c" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/segunda-clase" paso="fabrica-c" />
+
+En Python sale lo que uno espera. Cada función que devuelve `por` se acuerda de su factor, y para eso tiene que llevarse consigo el sitio donde está guardado, que es lo que se llama una <T id="clausura">clausura</T>.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/segunda-clase" archivo="fabrica.py" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/segunda-clase" paso="fabrica-python" />
+
+Que C se quede a medias tiene su explicación. Si las variables de una función viven en la pila y se borran al salir, la función fabricada se quedaría sin su factor. Para que siga ahí hay que guardarlo en otro sitio y que alguien lo borre cuando ya no haga falta, y en C ese alguien es quien escribe el programa. Strachey pensaba que muchas de las cosas más interesantes que se pueden hacer con un lenguaje salen justo de ahí, de funciones que devuelven funciones <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§3.5.1, p. 23" />.
+
+## Lo que pedía Hoare
+
+<Desarrolla tema="cinco-criterios-de-hoare" />
+
+En octubre de 1973, en un congreso en Boston, Tony Hoare dio una charla con consejos para quien fuera a diseñar un lenguaje. Hablaba de lo que llevaba años pensando y probando. En <Hito id="ms-1973-hoare-hints-pl-design">*Hints on Programming Language Design*</Hito> resume lo que hay que pedir en cinco palabras <F id="05-1973-hoare-hints-on-programming-language-design" en="§13.3, p. 5" />. Aquí van con lo que quiere decir cada una y un caso que ya ha salido en el libro.
+
+La primera es la sencillez, y su medida es que quien usa el lenguaje lo pueda conocer entero. Hoare no se conforma con que cada cual aprenda la parte que necesita. Si un programa tropieza sin querer con una pieza que su autor no conoce, el mensaje de error hablará de algo de lo que no ha oído hablar nunca. Java se quedó sin los operadores que en C++ puede definir cada uno. Sus autores decían que lo mismo se hace con una clase y sus métodos, y que el código queda más sencillo <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.7" />.
+
+La segunda es la seguridad, que para él no tiene que ver con los ladrones. Los errores deben salir al compilar, y los que no se pueda, al ejecutar, y sin costar mucho. Lo que no admite es que un error tenga efectos que dependan de la máquina, porque no hay forma de explicarlos con el lenguaje en la mano <F id="05-1973-hoare-hints-on-programming-language-design" en="p. 3" />. Es una descripción bastante exacta del <T id="comportamiento-indefinido" adelanto="lo que la norma de C no dice qué hace, y donde por tanto puede pasar cualquier cosa">comportamiento indefinido</T> de C, escrita dieciséis años antes de que C tuviera norma.
+
+Después viene la traducción rápida. Un programa se compila muchas veces mientras se arregla, y cada una es una espera. La máquina de B tenía tan poca memoria que su compilador no podía guardar el programa entero y tuvo que traducirlo de una pasada. Para eso hubo que cambiar algo la manera de escribir, y el cambio pasó a C <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 3" />.
+
+La cuarta es que el código sea eficiente. Le parece aceptable perder un diez o un veinte por ciento de velocidad a cambio de un lenguaje mejor, y hasta un cuarenta. Lo que no acepta es que se pierda la mitad, o nueve décimas partes, con la excusa de que las máquinas son cada vez más baratas <F id="05-1973-hoare-hints-on-programming-language-design" en="p. 8" />. Y tampoco le vale que lo arregle después un compilador listo.
+
+La última es la legibilidad. Que un programa se lea bien le importa muchísimo más que lo que cueste escribirlo <F id="05-1973-hoare-hints-on-programming-language-design" en="p. 3" />. Un `=` y un `==` se escriben igual de deprisa, y se parecen tanto que al principio del capítulo se han perdido siete partículas.
+
+## El chaleco salvavidas
+
+<Desarrolla tema="seguridad-en-produccion" />
+
+Hoare cuenta que había quien comprobaba los índices de los arrays mientras hacía pruebas, y quitaba las comprobaciones para el programa de verdad. En las pruebas nadie se fía del resultado. Es luego cuando un error puede salir caro. Es, dice, como un aficionado a la vela que se pone el chaleco salvavidas para practicar en tierra y se lo quita al salir al mar <F id="05-1973-hoare-hints-on-programming-language-design" en="p. 6" />.
+
+Sin chaleco pasa esto. Hay cuatro cajas y se lee la quinta.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/indices" archivo="fuera.c" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/indices" paso="c" />
+
+Ha contestado con la clave, que estaba al lado. gcc no ha avisado ni con `-Wall -Wextra`, y en otra máquina, o con otras opciones, podría salir cualquier otra cosa. En Rust el programa se para, y dice en qué línea y por qué.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/indices" paso="rust" />
+
+La pregunta es cuánto cuesta. Estas dos funciones suman las masas que se les indica, y la segunda le dice al compilador que se fíe.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/indices" archivo="suma.rs" region="suma" />
+
+En ensamblador, una vuelta de la primera es esta:
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/indices" paso="bucle" />
+
+El chaleco son la segunda y la tercera línea. `cmp` compara el índice con la longitud y `jae` salta a donde está el error si es igual o mayor. Como el índice no tiene signo, con esa comparación basta para los que se pasan por arriba y para los que serían negativos.
+
+<Predice id="lo-que-cuesta-el-chaleco" pregunta="Son dos instrucciones de siete. Si se quitan, ¿cuántas instrucciones ejecuta el bucle por cada elemento?">
+  <Opcion>Cinco</Opcion>
+  <Opcion>Entre tres y cuatro</Opcion>
+  <Opcion correcta>Menos de tres</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="criterios-de-diseno-de-lenguajes/indices" paso="cuenta" />
+
+  Se ahorran más de las dos. Sin la posibilidad de tener que parar a la mitad, el compilador va de ocho en ocho y pregunta una sola vez por tanda si ha llegado al final. Con la comprobación va de uno en uno, porque cada suma se hace solo si las anteriores no han fallado.
+
+  </Respuesta>
+</Predice>
+
+Son casi tres veces más instrucciones, y Hoare había puesto el límite en un cuarenta por ciento de velocidad. Contar instrucciones no es medir tiempo, porque el procesador hace varias a la vez y el salto que no se toma le cuesta poco. Pero este es un bucle que no hace otra cosa que leer, con los índices sacados de otro array. En otro más normal, la cuenta cambia.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/indices" archivo="seguido.rs" region="suma" />
+
+El índice va de cero a `masas.len()`, así que no se puede salir nunca. El compilador se da cuenta y quita la comprobación. En esta función no queda ninguna llamada a la que avisa del error.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/indices" paso="seguido" />
+
+Donde el compilador puede ver que el índice está dentro, el chaleco sale gratis, y donde no puede verlo se paga. Hoare no contaba con esto, porque desconfiaba de los compiladores que optimizan mucho. Los que conocía eran grandes, lentos y poco de fiar <F id="05-1973-hoare-hints-on-programming-language-design" en="p. 9" />. C deja que lo mire el programador, y de lo que pasa cuando no lo mira trata <C id="defensas-de-memoria" />.
+
+## Enteros complejos
+
+<Desarrolla tema="ortogonalidad-y-sus-excesos" />
+
+Un diseño tiene <Define id="ortogonalidad">ortogonalidad</Define> si cualquier pieza se puede combinar con cualquier otra y significa lo mismo en todas partes. Suena a sencillez, porque ahorra excepciones. En C una función puede devolver una estructura que tenga dentro tres enteros, y no puede devolver tres enteros en un array.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/complejos" archivo="devolver.c" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/complejos" paso="devolver" />
+
+Ese hueco no lo adivina nadie, y hay que aprendérselo. Pero Hoare avisa de que la ortogonalidad es un medio, y de que hay quien la persigue en lugar de la sencillez, y pone un ejemplo. Un lenguaje tiene números enteros, números reales y números complejos hechos con reales. Falta una casilla. ¿Por qué no enteros complejos? <F id="05-1973-hoare-hints-on-programming-language-design" en="p. 5" />
+
+Lo ponía como muestra de hasta dónde se puede llegar. gcc los tiene.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/complejos" archivo="enteros.c" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/complejos" paso="enteros" />
+
+El cuadrado de 2 + 3i es −5 + 12i, así que además funciona. La norma de C no los admite, y gcc lo reconoce si se le pide que sea estricto.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/complejos" paso="norma" />
+
+Alguien los ha tenido que hacer, documentar y probar, y seguirán ahí aunque no los use nadie, porque quizá los use alguien. Cada casilla que se rellena para que la tabla quede completa es una cosa más que hay que saber del lenguaje. Hoare había visto eso mismo en los juegos de instrucciones, donde a veces salían combinaciones raras de bits que hacían algo, y siempre había un programador listo que les encontraba uso.
+
+## Un poco de azúcar
+
+<Desarrolla tema="azucar-sintactico" />
+
+El `for` de C se puede quitar. Se saca fuera lo que va antes del primer punto y coma, se deja la condición en un `while` y se pone al final del cuerpo lo que iba en tercer lugar.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/azucar" archivo="con_for.c" />
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/azucar" archivo="con_while.c" />
+
+Para gcc son lo mismo. Sin optimizar nada, los dos archivos dan las mismas instrucciones, byte por byte.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/azucar" paso="iguales" />
+
+A una construcción que se puede quitar escribiendo en su sitio otras del mismo lenguaje se la llama <Define id="azucar-sintactico">azúcar sintáctico</Define>. No añade nada que no se pudiera hacer, y sí algo que se lee mejor. El `for` junta en una línea las tres cosas que hay que mirar para saber cuántas vueltas da. En C también son azúcar los corchetes, porque `masas[i]` es otra manera de escribir `*(masas + i)`, y en Lua lo es escribir `ficha.titulo` en vez de `ficha["titulo"]` <F id="05-2007-ierusalimschy-et-al-hopl3-evolution-of-lua" en="p. 2" />.
+
+La expresión se la atribuye Hoare a Landin, y la usa para quejarse. Había lenguajes en los que un `END` con el nombre de un procedimiento cerraba de golpe todo lo que estuviera abierto dentro. Era cómodo, hasta que a alguien se le olvidaba un `END` de en medio. El compilador lo ponía por su cuenta donde no era y no avisaba. Eso, dice Hoare, Landin lo llamaría matarratas sintáctico <F id="05-1973-hoare-hints-on-programming-language-design" en="p. 12" />.
+
+<Predice id="un-for-con-continue" pregunta="Este bucle se salta el 2 con un `continue` y escribe `0 1 3 4`. Si se pasa a `while` con la receta de antes, sin cambiar el cuerpo, ¿qué escribe?">
+  <Opcion>Lo mismo</Opcion>
+  <Opcion>`0 1 2 3 4`, porque el `continue` ya no hace nada</Opcion>
+  <Opcion correcta>`0 1`, y no acaba nunca</Opcion>
+  <Respuesta>
+
+  <Codigo ejemplo="criterios-de-diseno-de-lenguajes/azucar" archivo="salta.c" region="con-while" />
+
+  <Salida ejemplo="criterios-de-diseno-de-lenguajes/azucar" paso="salta" />
+
+  La primera línea es la del `for`, y la segunda la del `while`, que ha habido que parar al cabo de un segundo. El 124 es el código que da `timeout` cuando corta un programa. Un `continue` vuelve a la condición, y en el `while` se salta también el `i++`, que ahora es parte del cuerpo. La `i` se queda en 2 para siempre.
+
+  </Respuesta>
+</Predice>
+
+Para quitar ese `for` hay que mirar si dentro hay un `continue` y cambiarlo por un salto al `i++`. Sigue siendo azúcar, y ya no es tan fácil de quitar. Quien hace un compilador lo agradece de todas formas, porque lo que es azúcar se traduce al principio y los pasos siguientes ya no lo ven. En <C id="representacion-intermedia" /> se puede mirar cómo gcc deja un `for` en unos cuantos saltos.
+
+## Elegir lo que ya funciona
+
+<Desarrolla tema="consolidar-no-inventar" />
+
+Al final de la charla, Hoare hace la lista de lo que necesita quien diseña un lenguaje. Tiene que conocer muchas soluciones de otros, elegir las mejores y que encajen, saber para qué va a ser, hacer el compilador, escribir el manual y convencer a la gente. Lo que no debe hacer es meter ideas suyas que no se hayan probado. *His task is consolidation, not innovation* <F id="05-1973-hoare-hints-on-programming-language-design" en="p. 22" />. Su trabajo es juntar lo que ya funciona.
+
+Parece un consejo contra la investigación, y no lo es. Las ideas nuevas hacen falta y se prueban aparte, en lenguajes pequeños que no usa casi nadie. Lo que pide es no hacer las dos cosas a la vez, porque si el lenguaje sale mal no se sabe si la culpa es de la idea o de lo que la rodea, y a quien lo ha adoptado eso no le consuela.
+
+De los de <C id="mapa-de-lenguajes" />, hay varios que lo siguieron. Java se presentó contando lo que quitaba de C++, y Rust, con la lista de lenguajes de los que salía cada cosa. En la otra punta están Lisp y Smalltalk, que trajeron ideas que no había probado nadie. Y el FORTRAN de 1957 lo tenía difícil para juntar lo que ya funcionaba, porque casi no había nada.
+
+## El avión de los botones
+
+<Desarrolla tema="tamano-de-un-lenguaje" />
+
+PL/I salió de IBM en los años sesenta con la idea de que valiera para todo. Dijkstra dijo de él, al recoger el premio Turing en 1972, que usarlo tenía que ser como pilotar un avión con 7000 botones, interruptores y palancas. Y contó una conferencia en la que un usuario entusiasta lo defendió durante una hora y, mientras lo defendía, pidió unas cincuenta cosas más <F id="05-1972-dijkstra-ewd340-the-humble-programmer-transcription" en="párrafo sobre PL/1" />.
+
+Cinco años después, John Backus, el de FORTRAN, recogió el mismo premio con una queja parecida. Los lenguajes son cada vez más enormes y no más fuertes, y han acabado gordos y débiles a la vez <F id="05-1978-backus-liberated-from-von-neumann-style" en="p. 1" />.
+
+Una manera de medir el tamaño es contar las páginas del documento que define el lenguaje.
+
+<Comparativa titulo="Páginas del documento que define cada lenguaje">
+
+| Documento | Año | Páginas |
+| --- | --- | --- |
+| Informe de ALGOL 60 | 1960 | 16 <F id="05-1960-naur-backus-report-algol60" en="el documento entero" /> |
+| Manual de C | 1975 | 31 <F id="05-1975-ritchie-c-reference-manual" en="el documento entero" /> |
+| Informe de Oberon | 1988 | 16 <F id="05-2007-wirth-hopl3-modula2-and-oberon" en="§6, p. 16" /> |
+| Informe de Haskell | 2010 | 329 <F id="05-2010-marlow-haskell-2010-language-report" en="el documento entero" /> |
+| Informe de Scheme, R7RS | 2013 | 88 <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="el documento entero" /> |
+| Borrador de C23 | 2024 | 759 <F id="04-especificacion-2024-wg14-c23-n3220" en="el documento entero" /> |
+| Especificación de Java 27 | 2026 | 892 <F id="09-2026-jls27" en="el documento entero" /> |
+| Borrador de C++26 | 2026 | 2679 <F id="07-spec-2026-wg21-cpp26-n5050" en="el documento entero" /> |
+
+</Comparativa>
+
+La tabla se lee mal con mucha facilidad. El documento de C++ incluye la biblioteca estándar, que empieza en la página 550 del PDF y se lleva 1833 de las 2679 <F id="07-spec-2026-wg21-cpp26-n5050" en="§16 a §33" />. En el de C23 hay 269 de lo mismo <F id="04-especificacion-2024-wg14-c23-n3220" en="§7" />, y el manual de 1975 no tiene ninguna. En el de Java, la biblioteca no está, porque va aparte. Y un documento también crece cuando explica mejor lo mismo. ALGOL cabía en dieciséis páginas y se dejó bastantes cosas sin decidir, que hubo que discutir después. Lo que sí se ve es que explicar C, sin su biblioteca, ha pasado de 31 páginas a unas 180 <F id="04-especificacion-2024-wg14-c23-n3220" en="§5 y §6" />, y que casi nadie lee ya entero el documento del lenguaje que usa.
+
+## Palabra a palabra
+
+<Desarrolla tema="cuello-de-botella-de-backus" />
+
+Backus no se quejaba solo del tamaño. En un ordenador, los datos van de la memoria al procesador y vuelven, de palabra en palabra, por un camino estrecho. Ese es el cuello de botella de von Neumann. Lo que él dice es que los lenguajes lo han copiado, y que la sentencia de asignación es el cuello de botella de los lenguajes <F id="05-1978-backus-liberated-from-von-neumann-style" en="p. 4" />.
+
+Su ejemplo es el producto de dos vectores, que se hace multiplicando cada número por su pareja y sumándolo todo.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/producto" archivo="producto.py" region="palabra-a-palabra" />
+
+Lo que uno quiere decir está en la frase anterior. Lo que hay escrito es una casilla que cambia tres veces, un contador que hay que llevar bien y un índice que vale para los dos vectores a la vez. Para saber qué calcula hay que ejecutarlo en la cabeza. Backus proponía escribir programas juntando otros programas, sin nombrar los datos ni las casillas. En su notación, que aquí se puede leer de derecha a izquierda, el producto es `(/+) ∘ (α×) ∘ Trans`. Primero se emparejan, luego se multiplica cada pareja y al final se suma. Python llega bastante cerca:
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/producto" archivo="producto.py" region="de-una-vez" />
+
+Las dos versiones dan 28 con los vectores del artículo.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/producto" paso="producto" />
+
+La versión de Backus no dice en qué orden se multiplica, así que se podría hacer en cualquiera, o todo a la vez. La culpa, según él, no es solo de los lenguajes. Se hacen para las máquinas que hay, y las máquinas se hacen para los lenguajes que hay, y así no se sale nunca del camino estrecho.
+
+## Una notación para pensar
+
+<Desarrolla tema="notacion-segun-iverson" />
+
+APL empezó siendo una notación con la que Kenneth Iverson escribía y daba clase, y tardó varios años en ejecutarse en un ordenador. Al recibir el premio Turing de 1979, Iverson defendió que un lenguaje de programación debería servir para pensar, como sirve la notación de las matemáticas <F id="05-1980-iverson-notation-as-a-tool-of-thought" en="pp. 2 y 3" />.
+
+Las matemáticas tienen buena notación, y no se ejecuta. Además cambia de un autor a otro, y a veces dentro del mismo libro. Los lenguajes de programación se ejecutan y no son ambiguos, así que con ellos se puede hacer un experimento con una idea. Pero para pensar los veía bastante peores que la notación de los matemáticos. Iverson quería las dos cosas.
+
+En APL, `⍳5` son los números del uno al cinco, y `+/` pone un `+` entre los que haya. La suma de los cinco primeros se escribe `+/⍳5` y vale 15 <F id="05-1980-iverson-notation-as-a-tool-of-thought" en="p. 4" />. Si cambias el `+` por un `×` tienes el factorial, y si en vez de `⍳5` pones otra lista, su suma. Lo que él llama sugerente es eso, que una expresión que resuelve un problema se parezca a las de otros problemas y te los recuerde. Aprender los signos cuesta, y para quien no los sabe un programa de APL no se puede leer ni en voz alta. La legibilidad de Hoare depende de quién lee.
+
+## El tamaño, dentro del tipo
+
+<Desarrolla tema="pascal-segun-kernighan" />
+
+Entre marzo de 1980 y enero de 1981, Brian Kernighan y P. J. Plauger reescribieron en Pascal los programas de su libro *Software Tools*, que estaban en una versión arreglada de Fortran. Kernighan venía de C, y al acabar escribió *Why Pascal Is Not My Favorite Programming Language* <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§1 y §6" />. Reconoce que quizá sea admirable para enseñar, y que las comprobaciones le encontraron algún error de vez en cuando, sobre todo de índices. Lo demás es una lista de lo que no pudo hacer.
+
+Lo peor, según él, es que el tamaño de un array es parte de su tipo. En Pascal, un array de diez enteros y otro de veinte son de tipos distintos, y una función que ordena el primero no admite el segundo <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§2.1" />. En Rust hay un tipo que es así, y sirve para ver el problema.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/tamano-en-el-tipo" archivo="diez.rs" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/tamano-en-el-tipo" paso="diez" />
+
+Con las letras pasaba lo mismo, y una función que buscara una letra en `'hello'` no podía buscarla en `'goodbye'`. Kernighan acabó declarando todos los textos del mismo tamaño, con lo que sobrara al final. Así funcionaban sus programas, y seguía sin poder hacer una biblioteca para otros.
+
+C evita el problema olvidándose del tamaño. Al pasar un array a una función solo llega la dirección del primero.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/tamano-en-el-tipo" archivo="olvida.c" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/tamano-en-el-tipo" paso="olvida" />
+
+La función esperaba diez, le han dado veinte y ella cree que son dos, que es lo que ocupa un puntero contado en enteros. Una sola función vale para todos, y a cambio alguien tiene que decirle aparte cuántos hay y no equivocarse. Rust añade otro tipo, el trozo, que lleva la dirección y la cuenta juntas. Con `&[i32]` la suma sirve para los dos arrays y ninguno pierde su tamaño.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/tamano-en-el-tipo" archivo="trozo.rs" />
+
+La segunda queja es que no hay salida. En Pascal no hay ninguna orden para tomar un valor de un tipo y decir que se trate como de otro. Entonces no se puede escribir en Pascal la función que reparte la memoria, porque lo que devuelve tendría que ser de un tipo cualquiera <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§2.6" />. Entre paréntesis reconoce que hay un agujero. Un registro puede tener varias formas, y si se escribe por una y se lee por otra, el compilador no dice nada. Wirth, el autor de Pascal, pone ese agujero en la misma lista que las salidas que puso aposta en sus lenguajes siguientes, y en 2005 seguía arrepintiéndose. La llama virus. Da el mismo ejemplo que Kernighan, el del que reparte la memoria, y cuenta que en cuanto existe la usa todo el mundo, aunque el manual pida que no se use <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§4.8, p. 19" />.
+
+La tercera es que el Pascal oficial no permitía compilar un programa por trozos, y para cambiar una línea había que volver a compilarlo entero <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§2.4 y §6" />. A Hoare eso le parecía bien. Decía que compilar por separado es un remedio para compiladores lentos y que estropea las comprobaciones, porque el compilador ya no ve los dos lados de una llamada <F id="05-1973-hoare-hints-on-programming-language-design" en="pp. 6 a 8" />. Los dos tienen razón en lo suyo, y en Xerox tenían una respuesta que sirve para los dos, la del lenguaje Mesa, que Wirth se trajo de allí. En Modula-2 cada módulo se compila por su lado y deja un archivo con los tipos de lo que ofrece, y el compilador lo lee cuando compila a quien lo usa <F id="05-2007-wirth-hopl3-modula2-and-oberon" en="pp. 2 y 6" />.
+
+## Peor es mejor
+
+<Desarrolla tema="worse-is-better" />
+
+Richard Gabriel era uno de los que habían diseñado Common Lisp, y en 1991 se preguntaba por qué UNIX y C estaban en todas partes y Lisp no. Para explicárselo dibujó dos escuelas. La del MIT, que era la suya, quiere que las cosas sean correctas y sencillas para quien las usa, aunque por dentro sean complicadas. A la otra la llama la de Nueva Jersey, por los laboratorios donde nació UNIX. Esa quiere que sean sencillas de hacer, aunque quien las usa tenga que apañarse con alguna rareza. Le puso un lema, *worse is better*, y avisa en el mismo texto de que la caricatura es a propósito <F id="05-1991-gabriel-worse-is-better" en="§2.1" />.
+
+La escena que cuenta es una conversación entre los dos. Un programa le pide al sistema algo que tarda, como leer, y a mitad de la lectura llega una interrupción de la que tiene que ocuparse el programa. ¿Qué pasa con la lectura? Lo correcto, dice el del MIT, es deshacer lo hecho y volver a empezarla después, sin que el programa se entere. Eso por dentro es difícil. En UNIX, le contesta el otro, la lectura falla, devuelve un error, y el programa que quiera la repite.
+
+Todavía es así, si la señal se pide con `sigaction`. La función más antigua, `signal`, arregla esto por su cuenta en Linux. Este programa pone una alarma dentro de un segundo y se queda leyendo de un tubo en el que otro escribirá dentro de dos.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/interrumpida" archivo="lee.c" region="lee" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/interrumpida" paso="falla" />
+
+No ha fallado nada. Solo ha sonado la alarma. Con los años se añadió una opción, `SA_RESTART`, para pedirle al sistema que repita la lectura él, y entonces el mismo programa sí lee.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/interrumpida" paso="sigue" />
+
+En Python nadie se tiene que acordar de la opción, porque la lectura se repite sola. La complicación sigue ahí, y la llevan los que hicieron Python.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/interrumpida" paso="python" />
+
+Gabriel cree que la escuela que menos le gusta es la que gana. Un sistema sencillo por dentro se lleva pronto a cualquier máquina, también a las malas, y hace entre la mitad y ocho décimas partes de lo que hacía falta. La gente lo adopta, se acostumbra a sus rarezas y luego hay muchos interesados en mejorarlo. UNIX y C son, dice, los virus informáticos definitivos. El correcto, mientras tanto, tarda mucho en salir y solo va bien en las máquinas buenas.
+
+## Una charla con palabras cortas
+
+<Desarrolla tema="lenguaje-que-crece" />
+
+En 1998 Guy Steele, que había hecho Scheme con Sussman y entonces trabajaba en Java, dio una charla que empezaba de una manera extraña. Daba por sabido qué es un hombre y se paraba a definir qué es una mujer, y luego qué es una persona y qué es una máquina. Al cabo de unos minutos explicó por qué. Solo iba a usar palabras inglesas de una sílaba, y antes de usar cualquier otra tenía que definirla con las que ya tenía. *Man* tiene una y *woman* dos <F id="05-1998-steele-growing-a-language" en="pp. 1 y 3" />.
+
+La charla iba de si un lenguaje debe ser pequeño o grande, y el público acababa de comprobar lo que pasa con uno pequeño. Se aprende enseguida, y luego hay que pasarse un rato definiendo cosas antes de poder decir nada. Con uno grande se tarda mucho en empezar. Steele no quiere ninguno de los dos. Hay que hacer un lenguaje que pueda crecer, y dejar que lo hagan crecer los que lo usan <F id="05-1998-steele-growing-a-language" en="p. 5" />.
+
+Para eso pone una condición. Las palabras que añade un usuario tienen que verse igual que las que venían. En APL no pasa, porque lo que trae el lenguaje son signos y lo que escribe uno son nombres. En Lisp sí, y por eso, según él, los usuarios de Lisp han podido añadir bibliotecas que luego entraron en el lenguaje <F id="05-1998-steele-growing-a-language" en="pp. 6 y 7" />. En Java tampoco pasaba, y lo decía alguien que trabajaba en él. Compara cómo se multiplican y se suman dos `int` y dos enteros de los que no tienen límite.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/sumar" archivo="Sumar.java" region="suma" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/sumar" paso="java" />
+
+Son la misma cuenta. En una se ve y en la otra hay que buscarla. En Python, los enteros grandes son los de siempre, y un tipo escrito por uno mismo puede decir qué hace su `+`.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/sumar" archivo="sumar.py" region="vector" />
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/sumar" archivo="sumar.py" region="suma" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/sumar" paso="python" />
+
+Steele va enumerando lo que le piden a Java. Números complejos, racionales, intervalos, vectores. De cada uno dice que a algunos les hacen mucha falta y que los demás no los van a usar, así que el lenguaje no puede llevarlos todos. Lo que pide son dos cosas que sirven para que se los haga cada cual, tipos genéricos y operadores que pueda definir el usuario <F id="05-1998-steele-growing-a-language" en="pp. 9 a 12" />. Los genéricos llegaron con Java 5. Los operadores siguen sin estar.
+
+## El signo que copiaron todos
+
+<Desarrolla tema="igual-para-asignar" />
+
+En 2005 Wirth, ya jubilado, escribió un repaso de malas ideas de la informática, y una de ellas es el signo con el que empezó el capítulo. FORTRAN usó `=` para asignar en 1957, y después, dice, lo han copiado a ciegas ejércitos de diseñadores de lenguajes <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§4.1, p. 12" />.
+
+Su argumento es que en matemáticas `a = b` es algo que puede ser verdad o mentira, y que da lo mismo escribirlo del revés. Al asignar no da lo mismo, porque un lado cambia y el otro no. ALGOL lo arregló con `:=`, que ya se ve que no es simétrico. Quien se queda `=` para asignar necesita otro signo para comparar, y a los dos les pasa lo del principio, que se parecen. Ritchie, por su parte, cuenta que cambiar el `:=` de BCPL por `=` fue una cuestión de gustos, y que se seguía discutiendo <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 3" />.
+
+Los compiladores han ido poniendo remedios. gcc avisa si se le pide con `-Wall`, y clang avisa sin que se lo pida nadie y hasta propone el arreglo.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/igual" paso="clang" />
+
+En los lenguajes que vinieron luego se puede ver qué aprendió cada uno. Aquí hay tres que se quedaron el `=` y buscaron el arreglo en otra parte. En Java una condición tiene que ser un `boolean` y un número no vale. En Rust una asignación vale siempre `()`, que no es un `bool` ni un número.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/igual" paso="rust" />
+
+En Python la asignación no es una expresión, y no se puede poner ahí. Para quien de verdad quiera asignar dentro de una condición añadieron otro signo, que es el de ALGOL.
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/igual" paso="python" />
+
+En <C id="leer-cualquier-linea" /> hay más construcciones que se leen de una manera y hacen otra. Muchas vienen, como esta, de una decisión que a nadie le pareció importante.
+
+## Una sola estructura
+
+<Desarrolla tema="pocos-mecanismos" />
+
+Hay quien contesta a todo esto quitando. El informe de Oberon, que Wirth hizo después de Pascal y de Modula-2, lleva delante el consejo *Make it as simple as possible* y tenía dieciséis páginas. Para llegar ahí dejó fuera cosas que él mismo había puesto en los otros dos. Se fueron casi todas las maneras de saltarse los tipos, los límites inferiores de los arrays, que ahora empiezan en cero, y casi todos los tipos de conjuntos, que se usaban poco. A cambio comprueba los índices siempre <F id="05-2007-wirth-hopl3-modula2-and-oberon" en="pp. 14, 16 y 19" />.
+
+Lua lo hizo por otro camino, y su historia está en <Hito id="ms-2007-lua-oberon-minimalist-design">un artículo de sus tres autores</Hito>. Tiene una sola estructura de datos, la tabla, que asocia claves con valores <F id="05-2007-ierusalimschy-et-al-hopl3-evolution-of-lua" en="p. 1" />. Con ella se hace lo que en otros lenguajes son tres o cuatro cosas distintas.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/tablas" archivo="tablas.lua" region="tablas" />
+
+Para tener objetos y herencia, sus autores no añadieron objetos. Añadieron una forma de decir qué pasa si se busca una clave que no está, o si se suman dos tablas, y que cada uno se hiciera la herencia que quisiera. Lo llaman *meta-mechanisms* <F id="05-2007-ierusalimschy-et-al-hopl3-evolution-of-lua" en="p. 17" />.
+
+<Codigo ejemplo="criterios-de-diseno-de-lenguajes/tablas" archivo="tablas.lua" region="meta" />
+
+<Salida ejemplo="criterios-de-diseno-de-lenguajes/tablas" paso="tablas" />
+
+En la segunda línea, `ficha.autor` no existía y ha contestado la regla, y lo que sale al sumar la ficha consigo misma es lo que dice `__add`, sus dos años sumados. Lo que se paga es que cada programa acaba con su propia manera de hacer objetos, y dos bibliotecas pueden no entenderse. También se paga por dentro. Una tabla usada como array malgastaba memoria y tiempo, y desde Lua 5.0 el intérprete guarda aparte, sin decirlo, los índices que van seguidos <F id="05-2007-ierusalimschy-et-al-hopl3-evolution-of-lua" en="p. 12" />. Cómo son por dentro sus instrucciones se ve en <C id="maquina-virtual" />.
+
+Son tres personas, y una novedad entra si están de acuerdo las tres. Dicen que es mucho más fácil añadir algo más adelante que quitarlo, y que los lenguajes con éxito, más que diseñarse, se crían <F id="05-2007-ierusalimschy-et-al-hopl3-evolution-of-lua" en="p. 23" />. Hasta en eso hubo que rectificar alguna vez. En Lua 1.1 se comparaba con `=`, y en la 2.1 lo cambiaron por `==` porque la forma nueva de escribir tablas, `{a=3}`, se podía entender de dos maneras <F id="05-2007-ierusalimschy-et-al-hopl3-evolution-of-lua" en="p. 12" />.
+
+## Decir qué se pierde
+
+<Desarrolla tema="criterios-que-chocan" />
+
+Ninguno de los que han hablado aquí pide nada absurdo, y no hay lenguaje que se lo dé todo. En la lámina, cada línea que choca es un caso del capítulo en el que lo que ayuda a un criterio estropea otro. Las hay también de las que se ayudan, que son las que Hoare tenía en la cabeza cuando los puso juntos.
+
+<Lamina id="lam-criterios-que-chocan" />
+
+Con esto ya se puede escribir un juicio que sirva. «C es inseguro» no dice gran cosa. Este dice más: C no comprueba los índices, con lo que gana en cada acceso las instrucciones de la comparación y el salto, y pierde que el error salga donde está. Lo gana quien escribe el bucle de dentro de un programa de cálculo, y lo pierde quien recibe datos de desconocidos. Están la decisión, lo que se gana, lo que se pierde y a quién le toca cada cosa. Con eso se puede estar en desacuerdo, y buscar un caso que lo desmienta.
+
+En la mesa hay siete decisiones como esa. Los criterios se ponen en orden, y en cada decisión manda el que esté más arriba.
+
+<Instrumento id="ins-balanza-de-disenos" escena="la-seguridad-primero" />
+
+Con la seguridad arriba sale Pascal entero. Con el orden de la historia siguiente sale C, menos el tamaño de los arrays, que en C va en el tipo y se pierde por el camino. Ahí se ve qué le pasa a C si se va subiendo la seguridad de puesto en puesto.
+
+<Instrumento id="ins-balanza-de-disenos" escena="sube-la-seguridad" />
+
+Hay puestos en los que no cambia nada. Darle más importancia a algo solo se nota cuando adelanta a lo que le llevaba la contraria, y por eso las discusiones sobre lenguajes en las que todos dicen que la seguridad es muy importante no llevan a ningún sitio. Hay que preguntar más importante que qué.
+
+La mesa simplifica a propósito, porque nadie obedece un orden a rajatabla. Y varias de las mejores ideas del capítulo consisten en no tener que elegir. El trozo de Rust lleva su tamaño y vale para cualquiera. El módulo de Modula-2 se compila aparte y se comprueba como si no. El `for` que llega hasta `len()` lleva chaleco y no lo paga.
+
+Queda una trampa. C está en todas partes y Oberon casi en ninguna, y de ahí no se sigue que C esté mejor diseñado. Se usan los lenguajes que venían con una máquina, que ya sabía la gente o que se podían llevar pronto a cualquier sitio, como explica Gabriel, a quien C no le parecía bien hecho. Tampoco se sigue que esté peor. El éxito dice que a mucha gente le compensó, y para saber por qué hay que volver a mirar las decisiones de una en una.
+
+## Ejercicios
+
+<Ejercicio id="dos-de-hoare-que-chocan" titulo="Una decisión de C" tipo="lapiz">
+
+Busca una decisión de C, que no sea la de los índices, en la que choquen dos de los cinco criterios de Hoare. Escribe el juicio completo.
+
+1. ¿Cuál es la decisión y qué otra cosa se podría haber hecho?
+2. ¿Qué criterio gana y cuál pierde?
+3. ¿A quién le viene bien y a quién mal? Pon un programa de cada.
+
+<Pista>
+
+Fíjate en las cosas que C deja sin poner a cero, en las que convierte sin avisar o en las que deja a la elección de cada compilador.
+
+</Pista>
+
+<Solucion>
+
+Una que vale es que las variables locales no empiezan con ningún valor. La otra opción es ponerlas a cero, como hace Java con los campos, o negarse a compilar si se leen antes de escribirlas, como hace con las locales.
+
+Gana el código eficiente, porque un array local de un megabyte no cuesta nada si solo se van a usar los diez primeros. Pierde la seguridad, en el sentido de Hoare, porque leer una sin haberla escrito es comportamiento indefinido. Suele salir lo que hubiera antes en la pila, y la norma no promete ni eso.
+
+Le viene bien a quien reserva espacio grande en una función que se llama mucho. Le viene mal a quien se deja una rama sin escribir, porque el programa suele funcionar en las pruebas y falla cuando la pila tiene otra cosa. Java demuestra que con las variables sueltas se puede tener lo uno y lo otro, porque el compilador comprueba que se hayan escrito.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-orden-para-python" titulo="Un orden que dé Python" tipo="instrumento">
+
+En la mesa de la balanza, la tercera historia compara lo que sale con Python.
+
+<Instrumento id="ins-balanza-de-disenos" escena="buscar-python" />
+
+1. ¿En cuáles se separa? Para cada una, di qué criterio tendría que adelantar a cuál.
+2. Sube los criterios que haga falta hasta que coincida en todas. ¿Cuántos has tenido que mover?
+3. ¿En qué se parece ese orden al de C, y en qué no?
+4. Lua compara con `==` y asigna con `=`, tiene una sola estructura y deja decir qué hace `+` con una tabla. ¿Cuál de esas decisiones aprobaría Hoare y cuál no?
+
+<Pista>
+
+En cada decisión solo cuentan dos criterios. Haz una lista de parejas, con el que tiene que ir delante, y busca luego un orden que las cumpla todas.
+
+</Pista>
+
+<Solucion>
+
+Se separa en cuatro. En el final de los bloques, la comodidad tiene que adelantar a la seguridad. En el signo de asignar, la comodidad a la legibilidad. En el `+` de los tipos nuevos, que no se quede corto tiene que adelantar a la sencillez, y en el tamaño de un array, a la seguridad. {/* sin enlazar: tipos nuevos */}
+
+Basta con mover dos. Se sube la comodidad hasta el primer puesto y el de no quedarse corto por encima de la seguridad. La seguridad sigue por encima del código rápido, así que los índices se comprueban.
+
+Con C coincide en que los dos ponen la comodidad por delante de la legibilidad, y por eso asignan con `=`. También en que poder crecer va por delante de la seguridad. En lo demás van al revés. C pone el código rápido por encima de la seguridad y la sencillez por encima de poder crecer.
+
+De Lua, Hoare aprobaría la estructura única, porque es sencilla y se puede conocer entera. El signo de asignar no le gustaría por lo mismo que a Wirth, y a él la legibilidad le importaba muchísimo más que escribir deprisa. Con el `+` es más difícil. Hace que se lea bien una suma de vectores y también que haya que buscar qué significa cada `+`. Si has contestado una cosa o la otra y has dicho por qué criterio, está bien contestado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tabuladores-y-espacios" titulo="Romper la sangría" tipo="codigo">
+
+Copia en `signo.py` el programa de la sección de la sangría y mira sus fichas con `python3 -m tokenize signo.py`.
+
+1. Pon la última línea con dos espacios en vez de cuatro. ¿Qué error sale, y en qué se diferencia del de mezclar tabuladores?
+2. Pon un tabulador en lugar de los cuatro espacios en todas las líneas en las que haya sangría, con dos en la del `return -1`. ¿Se queja?
+3. Mete el `return 1` del final entre paréntesis y pártelo en tres líneas, con el `1` pegado al margen izquierdo. ¿Cuántos `INDENT` y `DEDENT` salen de más?
+
+<Pista>
+
+En la tercera, acuérdate de que la regla de Landin hacía una excepción con lo que va entre paréntesis.
+
+</Pista>
+
+<Solucion>
+
+En la primera, el error dice que la sangría no coincide con ningún nivel de fuera (`unindent does not match any outer indentation level`). Python lleva una pila con los niveles abiertos, que son 0, 4 y 8. La línea vuelve hacia la izquierda y no se para en ninguno de los tres. El de mezclar es otro, porque ahí no se puede ni comparar una línea con la otra.
+
+En la segunda no se queja. Le da igual con qué se haga la sangría, mientras no haya que adivinar cuál de dos líneas está más a la derecha.
+
+En la tercera no sale ninguno de más. Mientras hay un paréntesis abierto no se mira la sangría, y los saltos de línea salen con otro nombre, `NL`, que la gramática no ve. Es la excepción de Landin, que dejaba fuera de la regla los trozos entre paréntesis.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-for-de-verdad" titulo="Quitar el azúcar con cuidado" tipo="codigo">
+
+El `for` con un `continue` dentro no se puede pasar a `while` con la receta corta.
+
+1. Escribe una receta que valga siempre, usando `goto`. Pruébala con el bucle del capítulo.
+2. ¿Qué haces si dentro del `for` hay otro bucle, y el `continue` es del de dentro?
+3. ¿Vale tu receta si el `for` está vacío por el medio, como en `for (;;)`?
+
+<Pista>
+
+El `continue` de un `for` salta al tercer trozo, el del `i++`. Ponle una etiqueta.
+
+</Pista>
+
+<Solucion>
+
+Se pone una etiqueta delante del `i++` y cada `continue` de ese bucle se cambia por un salto a ella.
+
+```c
+{
+  int i = 0;
+  while (i < 5) {
+    if (i == 2) goto sigue;
+    printf("%d ", i);
+  sigue:
+    i++;
+  }
+}
+```
+
+Con dos bucles hay que cambiar solo los `continue` que son del de fuera. Los del de dentro son suyos y se quedan, o se cambian cuando le toque a él, con otra etiqueta. Un programa que haga esto no puede buscar la palabra `continue` en el texto y tiene que saber de qué bucle es cada una.
+
+Si falta la condición, se entiende que se cumple siempre, así que hay que escribir `while (1)`. Es una regla más que la receta corta no decía.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-charla-de-steele" titulo="Palabras de una sílaba" tipo="diseno">
+
+La regla de la charla de Steele se parece a la de un lenguaje que se entrega con pocas piezas y crece con bibliotecas.
+
+1. Di a qué corresponden en un lenguaje de programación las palabras de una sílaba, las que va definiendo y la regla general para formar plurales y pasados.
+2. Una vez definida, *woman* se usa en la charla como cualquier otra. ¿Qué tendría que pasar en un lenguaje para que fuera lo mismo?
+3. ¿Qué se pierde al leer la charla por la mitad, sin haber oído el principio? Busca lo mismo en un programa.
+
+<Pista>
+
+En Python, `len(lista)` vale para las listas de fábrica y para una clase tuya, si la clase dice cómo se mide.
+
+</Pista>
+
+<Solucion>
+
+Las de una sílaba son lo que trae el lenguaje. Las que define son las funciones y los tipos de una biblioteca. La regla de los plurales es distinta, porque de golpe hace buenas muchas palabras que nadie ha definido una por una, y se parece más a un tipo genérico, que vale para listas de lo que sea.
+
+Haría falta que lo definido se usara igual que lo de fábrica, que es la condición que pone Steele. En el Java de la charla, `x.multiply(y)` se nota que es un añadido. En Python, un tipo propio puede tener su `+`, su `len` y su `for`.
+
+Quien llega tarde oye palabras corrientes con un sentido que se ha fijado antes, y no sabe cuáles son. En un programa pasa con las bibliotecas grandes, en las que cada línea se entiende si se conocen veinte definiciones de otro archivo. Lo que hace que un lenguaje pueda crecer hace también que cada programa se escriba en un lenguaje un poco distinto, y eso es lo que no querían los que quitaron los operadores de Java.
+
+</Solucion>
+
+</Ejercicio>

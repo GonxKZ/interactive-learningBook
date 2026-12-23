@@ -1,0 +1,33 @@
+{
+  "id": "errores-y-excepciones/errno",
+  "titulo": "Un número para todos los errores",
+  "archivos": [
+    "pisado.cpp",
+    "hilos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pisado",
+      "titulo": "Anotar el error antes de contarlo",
+      "orden": "g++ -std=c++23 -Wall -Wextra pisado.cpp -o pisado && ./pisado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de anotar, 21"
+        }
+      }
+    },
+    {
+      "id": "hilos",
+      "titulo": "Uno por hilo",
+      "orden": "g++ -std=c++23 -Wall -Wextra hilos.cpp -o hilos && ./hilos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en este, 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

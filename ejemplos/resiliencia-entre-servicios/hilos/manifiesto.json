@@ -1,0 +1,32 @@
+{
+  "id": "resiliencia-entre-servicios/hilos",
+  "titulo": "Hilos que esperan a quien no contesta",
+  "archivos": [
+    "hilos.py"
+  ],
+  "pasos": [
+    {
+      "id": "plazos",
+      "titulo": "Cinco plazos",
+      "orden": "python3 hilos.py plazos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5095"
+        }
+      }
+    },
+    {
+      "id": "mamparo",
+      "titulo": "Un tope para la parte rota",
+      "orden": "python3 hilos.py mamparo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sanas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

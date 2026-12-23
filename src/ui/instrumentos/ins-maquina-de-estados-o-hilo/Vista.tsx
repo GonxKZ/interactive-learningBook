@@ -20,9 +20,9 @@ type De = Tocar & { readonly raiz: string; readonly conversacion: Conversacion }
 /* — Lo que hay en las dos hojas ————————————————————————————————————————————— */
 
 interface Renglon {
-  readonly codigo: string;
-  /** Lo que se escribe si el código no cabe. */
-  readonly corto?: string;
+  readonly dice: string;
+  /** El resto de la llamada, si hay sitio. */
+  readonly resto?: string;
 }
 
 /** Dos renglones, y una marca en uno: el valor de `estado` o la línea en la que está parado. */
@@ -33,19 +33,17 @@ const Dos = ({
   readonly cual: 0 | 1;
   readonly renglones: readonly [Renglon, Renglon];
 }) =>
-  renglones.map(({ codigo, corto }, lugar) => (
-    <code key={codigo} data-aqui={lugar === cual ? '' : undefined}>
-      <span data-valor={lugar === cual ? '' : undefined}>
-        <span className={corto === undefined ? undefined : 'par__largo'}>{codigo}</span>
-        {corto !== undefined && <span className="par__corto">{corto}</span>}
-      </span>
+  renglones.map(({ dice, resto }, lugar) => (
+    <code key={dice} data-aqui={lugar === cual ? '' : undefined}>
+      <span data-valor={lugar === cual ? '' : undefined}>{dice}</span>
+      {resto !== undefined && <span className="par__resto">{resto}</span>}
     </code>
   ));
 
-const ESTADOS: readonly [Renglon, Renglon] = [{ codigo: 'ESPERA_CIFRA' }, { codigo: 'ESPERA_LETRA' }];
+const ESTADOS: readonly [Renglon, Renglon] = [{ dice: 'ESPERA_CIFRA' }, { dice: 'ESPERA_LETRA' }];
 const LINEAS: readonly [Renglon, Renglon] = [
-  { codigo: 'read(…, &cifra, 1)', corto: 'primer read' },
-  { codigo: 'read(…, &texto[i], 1)', corto: 'segundo read' },
+  { dice: 'primer read', resto: '(…, &cifra, 1)' },
+  { dice: 'segundo read', resto: '(…, &texto[i], 1)' },
 ];
 
 function Texto({ casillas, rota }: { readonly casillas: readonly Casilla[]; readonly rota: boolean }) {

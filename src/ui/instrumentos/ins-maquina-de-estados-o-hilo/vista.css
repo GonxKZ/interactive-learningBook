@@ -114,7 +114,8 @@
     visibility: visible;
   }
 
-  .par__corto {
+  /* El resto de la llamada, solo si hay sitio. */
+  .par__resto {
     display: none;
   }
 
@@ -243,17 +244,6 @@
     stroke-width: 2.4;
   }
 
-  /* En un teléfono estrecho no cabe la línea entera del hilo. */
-  @container vista (max-width: 18.5rem) {
-    .par__largo {
-      display: none;
-    }
-
-    .par__corto {
-      display: inline;
-    }
-  }
-
   /* Con la letra muy grande, el hilo va debajo de la máquina. */
   @container vista (max-width: 12rem) {
     .par {
@@ -287,6 +277,10 @@
     .par__dos {
       font-size: 0.8125rem;
       line-height: 1.25rem;
+    }
+
+    .par__resto {
+      display: inline;
     }
   }
 }

@@ -75,7 +75,7 @@ describe('la lámina de tres discos', () => {
 it('la lámina del cuerpo pone los tamaños que escribe el programa', async () => {
   const salida = await leer('fisica-de-cuerpos-rigidos/cuerpo/resultados.json');
   const tamano = (pieza: string): string | undefined =>
-    cuerpo.piezas.find(({ id }) => id === pieza)?.cifras?.[0].valor;
+    cuerpo.piezas.find(({ id }) => id === pieza)?.cifras?.[0]?.valor;
   expect(salida).toContain(`el estado ${tamano('estado')}, el cuerpo entero 116`);
   expect(tamano('cuerpo')).toBe('116 bytes');
 });

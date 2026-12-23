@@ -3,6 +3,7 @@ import { revisarMesa } from '../../src/application/laboratorio/revision.ts';
 import {
   PROGRAMAS,
   motorDeInterprete,
+  motorDeLlvm,
   motorDeMaquina,
   motorDeNombres,
   motorDeTipos,
@@ -54,6 +55,7 @@ describe('los motores de L pasan el arnés de los laboratorios', () => {
     ['intérprete que falla', defectosDe(motorDeInterprete, FALLA)],
     ['máquina', defectosDe(motorDeMaquina, PROGRAMAS.CONTADOR)],
     ['máquina que falla', defectosDe(motorDeMaquina, FALLA)],
+    ['LLVM', defectosDe(motorDeLlvm, `${PROGRAMAS.CONTADOR}fn otra(b: Bool) { si b { escribe("*[\`_"); } }`)],
   ])('%s', (_, defectos) => {
     expect(defectos).toEqual([]);
   });

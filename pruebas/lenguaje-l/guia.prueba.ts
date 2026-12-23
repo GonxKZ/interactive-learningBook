@@ -10,8 +10,10 @@ import {
   conflictosLL1,
   ejecutar,
   ejecutarEnMaquina,
+  emitirIr,
   escribirError,
   escribirModulo,
+  escribirModuloDeIr,
   interpretar,
   motorPratt,
   moverParticulas,
@@ -62,6 +64,13 @@ describe('la guía de L', () => {
     const { comprobado } = analizar('fn doble(n: Ent) -> Ent { devuelve n * 2; }');
     if (comprobado === null) throw new Error('El programa de la guía tiene errores');
     expect(guia).toContain(`\`\`\`\n${escribirModulo(compilar(comprobado))}\n\`\`\``);
+  });
+
+  it('enseña el LLVM IR que sale de verdad', () => {
+    const { comprobado } = analizar('fn doble(n: Ent) -> Ent { devuelve n * 2; }');
+    if (comprobado === null) throw new Error('El programa de la guía tiene errores');
+    const [doble = ''] = escribirModuloDeIr(emitirIr(comprobado)).split('\n\n');
+    expect(guia).toContain(`\`\`\`llvm\n${doble}\n\`\`\``);
   });
 
   it('cuenta bien los conflictos de la gramática', () => {

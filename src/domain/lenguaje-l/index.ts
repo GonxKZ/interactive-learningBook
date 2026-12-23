@@ -50,6 +50,7 @@ export {
   type ErrorDeL,
   type Etapa,
 } from './errores.ts';
+export { bytesDeEstructura, emitirIr, tipoDeIr, type SucesoDeIr } from './emisor-llvm.ts';
 export { CLASES_DE_FALLO, EXPLICACION_DE_FALLO, type ClaseDeFallo, type FalloSituado } from './fallos.ts';
 export {
   PALABRAS_BLANDAS,
@@ -63,6 +64,14 @@ export * from './gramatica.ts';
 export type { AccionDeGuion, EstadoDeGuion, MotorDeL } from './guion.ts';
 export { escribirExpresion, escribirPrograma, escribirSentencia, escribirTipo } from './impresor.ts';
 export { interpretar } from './interprete.ts';
+export {
+  escribirFuncionDeIr,
+  escribirModuloDeIr,
+  type BloqueDeIr,
+  type FuncionDeIr,
+  type InstruccionDeIr,
+  type ModuloDeIr,
+} from './ir-llvm.ts';
 export type { EstadoDeInterprete, Tarea, Variable } from './interprete-a-pasos.ts';
 export { candidatas, partirEnFichas, type Candidata, type ResultadoLexico } from './lexico.ts';
 export { ejecutarEnMaquina, type Celda, type MarcoDeMaquina, type Maquina } from './maquina-virtual.ts';
@@ -74,6 +83,7 @@ export type {
   SucesoDeEjecucion,
 } from './motor-de-ejecucion.ts';
 export { motorDeInterprete, type DetalleDeTarea } from './motor-de-interprete.ts';
+export { motorDeLlvm, type SucesoDeEmision, type VistaDeIr } from './motor-de-llvm.ts';
 export { motorDeMaquina, type DetalleDeInstruccion } from './motor-de-maquina.ts';
 export { motorDeNombres, type VistaDeNombres } from './motor-de-nombres.ts';
 export { motorDeTipos, type JuicioEscrito, type VistaDeTipos } from './motor-de-tipos.ts';
@@ -81,6 +91,7 @@ export { motorLexico, type EstadoLexico } from './motor-lexico.ts';
 export { motorDescensoRecursivo, motorPratt, type VistaDeLectura } from './motor-sintactico.ts';
 export { contiene, decirPosicion, trozoDe, type Posicion, type Tramo } from './posicion.ts';
 export { FUERZAS_DE_L, type TablaDeFuerzas } from './pratt.ts';
+export { PRELUDIO_DE_IR } from './preludio-llvm.ts';
 export * as PROGRAMAS from './programas.ts';
 export { REGLAS_DE_TIPO, type NombreDeRegla, type ReglaDeTipo } from './reglas-de-tipo.ts';
 export { resolverNombres, type NombresResueltos, type Simbolo, type SucesoDeNombres } from './resolutor.ts';

@@ -41,8 +41,11 @@
 
   /* El reparto. */
   .reparto {
+    /* Con dos hilos hay seis filas de fichas, y tienen que caber en la página de un teléfono pequeño. */
+    --ficha: clamp(24px, (var(--alto-de-dibujo, 100rem) - 92px) / 6, 30px);
+
     display: grid;
-    gap: 6px;
+    gap: 5px;
   }
 
   .reparto-fases {
@@ -86,7 +89,7 @@
   .reparto-sitio {
     display: grid;
     box-sizing: border-box;
-    block-size: 30px;
+    block-size: var(--ficha);
     border: var(--trazo) solid var(--linea-firme);
     border-radius: 3px;
     background: var(--papel-elevado);
@@ -139,7 +142,7 @@
 
   .reparto-cuentas {
     display: grid;
-    grid-template-columns: 3.4rem repeat(4, minmax(0, 1fr));
+    grid-template-columns: 4.4em repeat(4, minmax(0, 1fr));
     align-items: center;
     gap: 3px;
   }
@@ -151,7 +154,7 @@
     align-items: center;
     gap: 5px;
     box-sizing: border-box;
-    block-size: 30px;
+    block-size: var(--ficha);
     border-block-end: var(--trazo-firme) solid var(--suya);
     background: var(--papel-hundido);
     font-size: 13px;
@@ -176,7 +179,7 @@
   .reparto-sitio {
     grid-template-rows: 1fr auto;
     align-items: center;
-    block-size: 34px;
+    block-size: calc(var(--ficha) + 4px);
     border-style: dashed;
     background: none;
   }
@@ -396,11 +399,23 @@
 
     .reparto-ficha {
       grid-auto-flow: row;
-      block-size: 40px;
+      block-size: 38px;
     }
 
     .reparto {
       gap: 10px;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, ocho por fila serían demasiado estrechos para el dedo. */
+  @container versiones (max-width: 214px) {
+    .reparto-fila,
+    .carriles-fila {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .reparto-ficha {
+      gap: 1px;
     }
   }
 }

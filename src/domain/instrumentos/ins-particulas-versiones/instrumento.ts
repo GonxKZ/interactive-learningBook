@@ -64,13 +64,11 @@ export const mesaDeLasVersiones: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 36,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: '¿Acabará cada partícula en el mismo sitio?',
-        opciones: ['Sí', 'No, porque los dos hilos van a la vez'],
-        correcta: ([{ estado: uno }, { estado: dos }]) => (sitiosDe(uno) === sitiosDe(dos) ? 0 : 1),
+        pregunta: '¿A qué sitio llevará el hilo 1 a su primera partícula, la 8, que es de la celda 2?',
+        opciones: ['Al 8', 'Al 9', 'Al 10'],
+        correcta: ([, { estado }]) => (estado.que === 'repartir' ? estado.sitios.indexOf(8) - 8 : -1),
         explicacion: ([{ estado: uno }, { estado: dos }]) =>
-          sitiosDe(uno) === sitiosDe(dos)
-            ? 'Los sitios son los mismos. En cada celda van primero las del hilo 0, que son las que iban delante en el array, y después las del hilo 1.'
-            : 'Los sitios no son los mismos, y las sumas irán en otro orden.',
+          `Va al ${dos.que === 'repartir' ? dos.sitios.indexOf(8) : ''}. En la celda 2 van primero las que ha contado el hilo 0, que es una. ${sitiosDe(uno) === sitiosDe(dos) ? 'Y todas acaban donde acaban con un hilo solo.' : 'Con un hilo solo acaban en otro orden.'}`,
       },
       fotogramas: [0, 4, 8, 10, 12, 20, 36],
     },
@@ -83,14 +81,12 @@ export const mesaDeLasVersiones: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 40,
       prediccion: {
         segun: 'esta-historia',
-        pregunta: '¿Qué parte de los carriles acabará sumando algo?',
-        opciones: ['Uno de cada dos', 'Uno de cada cinco', 'Menos de uno de cada diez'],
-        correcta: ([{ estado }]) => {
-          const parte = empujones(estado) / (vueltas(estado) * CARRILES);
-          return parte < 0.1 ? 2 : parte < 0.35 ? 1 : 0;
-        },
+        pregunta: '¿Cuántos empujones se sumarán en total, si cada carril puede sumar uno en cada vuelta?',
+        opciones: ['24', '108, las tres en cada vuelta', '576, los dieciséis carriles'],
+        correcta: ([{ estado }]) =>
+          [empujones(estado), 3 * vueltas(estado), CARRILES * vueltas(estado)].indexOf(24),
         explicacion: ([{ estado }]) =>
-          `En ${vueltas(estado)} vueltas pasan ${vueltas(estado) * CARRILES} carriles, y suman ${empujones(estado)}. La mayoría no llevan partícula, y de las que hay, muchas veces la vecina está lejos.`,
+          `Son ${empujones(estado)}. En ${vueltas(estado)} vueltas pasan ${vueltas(estado) * CARRILES} carriles, pero solo tres llevan partícula, y muchas veces la vecina que pasa está lejos.`,
       },
       fotogramas: [0, 1, 8, 16, 24, 36],
     },
@@ -104,12 +100,12 @@ export const mesaDeLasVersiones: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 80,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: '¿Cuántas vueltas dará el bucle en P7?',
-        opciones: ['Las mismas que en P6', 'El doble', 'La mitad'],
+        pregunta: '¿Cuál de las dos sumará más empujones?',
+        opciones: ['P6', 'P7, que da más vueltas', 'Las dos igual'],
         correcta: ([{ estado: p6 }, { estado: p7 }]) =>
-          vueltas(p7) === vueltas(p6) ? 0 : vueltas(p7) > vueltas(p6) ? 1 : 2,
+          empujones(p6) === empujones(p7) ? 2 : empujones(p6) > empujones(p7) ? 0 : 1,
         explicacion: ([{ estado: p6 }, { estado: p7 }]) =>
-          `P6 da ${vueltas(p6)} y P7, ${vueltas(p7)}, y las dos suman ${empujones(p7)} empujones. Todas las vecinas tienen que pasar por cada bloque que tenga alguna partícula de la celda.`,
+          `P6 suma ${empujones(p6)} en ${vueltas(p6)} vueltas y P7, ${empujones(p7)} en ${vueltas(p7)}. Las vecinas pasan una vez por cada bloque, y en cada uno solo trabajan los carriles de esta celda.`,
       },
       fotogramas: [0, 1, 18, 36],
     },

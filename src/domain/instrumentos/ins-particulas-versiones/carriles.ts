@@ -190,9 +190,11 @@ export function examinarCarriles(estado: EstadoDeCarriles, id: IdPieza): PiezaVi
       nombre: 'El registro',
       valor: `${cuantosSuman(carriles)} de ${CARRILES} suman`,
       explicacion:
-        estado.registros.length === 1
-          ? 'La celda entera cabe en uno.'
-          : `Es el ${registro + 1} de ${estado.registros.length}, porque la celda está repartida entre dos bloques.`,
+        estado.desde === estado.hasta
+          ? 'En esta celda no hay ninguna partícula.'
+          : estado.registros.length === 1
+            ? 'La celda entera cabe en uno.'
+            : `Es el ${registro + 1} de ${estado.registros.length}, porque la celda está repartida entre dos bloques.`,
       partes: carriles.map((_, carril): IdPieza => `registro/carril-${carril}`),
     };
   if (id === 'cuenta') {
@@ -233,6 +235,7 @@ export function narrarCarriles(suceso: SucesoDeCarriles): string {
     : `Pasa la partícula ${vecina}`;
   const suya = esSuya ? ', que está en el registro, y su carril se apaga' : '';
   const deCuantas = enElRegistro === 1 ? 'La única del registro' : `De las ${enElRegistro} del registro,`;
+  if (enElRegistro === 0) return `${empieza}. En esta celda no hay nadie, y la vuelta se da igual.`;
   if (enElRegistro === 1)
     return `${empieza}${suya}. ${esSuya ? 'No suma nadie.' : suman === 1 ? `${deCuantas} la tiene cerca y suma.` : `${deCuantas} no la tiene cerca.`}`;
   return `${empieza}${suya}. ${deCuantas} ${suman === 0 ? 'no suma ninguna' : suman === 1 ? 'suma una' : `suman ${suman}`}.`;

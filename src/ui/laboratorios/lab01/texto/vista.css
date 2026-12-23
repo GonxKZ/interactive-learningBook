@@ -6,6 +6,7 @@
 @layer componentes {
   /* Lo que hay de alto, para saber si cabe todo, y alrededor, sitio para el contorno de lo que está en el borde. */
   .texto-sitio {
+    --contorno: 5px;
     --hay: min(var(--alto-de-dibujo, 28rem), 30rem);
 
     container: sitio / size;

@@ -135,7 +135,7 @@ La <Define id="peticion-atada">petición atada</Define> se pone en las dos, y en
 
 <Salida ejemplo="fiabilidad/cola" paso="atadas" />
 
-Con los discos al 60 %, la mediana baja casi a la mitad y el percentil 99,9 pasa de 216 a 73 ms. Son tan buenos tiempos como los de una sola copia con los discos al 30 %. Cuesta un 2 % más de disco, el de las lecturas que han empezado en los dos sitios antes de que llegara el aviso. Pasaría mucho más si las dos salieran a la vez y encontraran las colas vacías, así que la segunda se manda un poco después, lo que tardan dos mensajes.
+Con los discos al 60 %, la mediana baja casi a la mitad y el percentil 99,9 pasa de 216 a 73 ms. Son tan buenos tiempos como los de una sola copia con los discos al 30 %. Los discos pasan del 60 al 62 % del tiempo ocupados, por las lecturas que han empezado en los dos sitios antes de que llegara el aviso. Pasaría mucho más si las dos salieran a la vez y encontraran las colas vacías, así que la segunda se manda un poco después, lo que tardan dos mensajes.
 
 En el sistema de archivos de Google bajaron un 16 % la mediana y casi un 40 % el percentil 99,9, con menos de un 1 % más de disco. Además, con un trabajo de ordenación enorme en las mismas máquinas, las lecturas atadas tardaban casi lo mismo que sin atar en un grupo casi parado <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 5 y tabla 2" />. Eso les permitía juntar en un solo grupo de máquinas lo que antes tenían en dos.
 
@@ -228,7 +228,7 @@ Un tramo ocupa poco, y no guardarlo cuesta casi nada. Este es como los nuestros,
 
 En un servidor de 2,2 GHz de los de 2010, crear y cerrar el primer tramo de una traza llevaba 204 ns, y los demás, 176, porque no tienen que inventarse el número de la traza. Una anotación costaba 40 ns si se guardaba y 9 si no. En el almacén cada tramo ocupaba 426 bytes de media <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="pp. 6-7" />. A los 72 del nuestro les faltan el nombre de la máquina, las anotaciones y casi todo lo que sirve para buscar después.
 
-Son números muy pequeños, y aun así, trazando todas las búsquedas, cada una tardaba un 16 % más. Trazando una de cada dieciséis, un 2 %, que ya no se distinguía del error de la medida <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 7 y tabla 2" />. Dapper empezó con una de cada 1024. En un servicio con miles de peticiones por segundo, lo que pasa a menudo acaba saliendo en alguna. En uno que recibe diez por minuto, no, y por eso cuando escribieron el artículo estaban cambiando la regla, para fijar el número de trazas por unidad de tiempo en lugar de la proporción <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 7" />.
+Son números muy pequeños, y aun así, trazando todas las búsquedas, cada una tardaba un 16 % más. Trazando una de cada dieciséis, un 2 %, y con menos ya no se distinguía del error de la medida <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 7 y tabla 2" />. Dapper empezó con una de cada 1024. En un servicio con miles de peticiones por segundo, lo que pasa a menudo acaba saliendo en alguna. En uno que recibe diez por minuto, no, y por eso cuando escribieron el artículo estaban cambiando la regla, para fijar el número de trazas por unidad de tiempo en lugar de la proporción <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 7" />.
 
 Si la petición no es de las elegidas, no tiene que apuntarla nadie, y eso lo tienen que saber todas las máquinas por las que pasa.
 
@@ -255,6 +255,8 @@ En nuestro árbol B tarda 30 ms, y hacerlo más rápido no serviría de nada. Cu
 
 <Codigo ejemplo="fiabilidad/traza" archivo="cinco.py" region="critico" />
 
+La cuenta supone que lo que se pide después de tener una respuesta la estaba esperando. Si no era así, marca un tramo de más, y mirando la traza no hay manera de saberlo.
+
 En Google un ingeniero escribió algo así para las búsquedas más lentas, y se encontró con que la mayoría habían tenido problemas de red justo en ese camino. Hasta entonces, gente con mucha experiencia se equivocaba una y otra vez sobre la causa <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 11" />. El equipo que revisa los anuncios vio en las suyas llamadas que se hacían una detrás de otra sin necesidad, como la de D y la de E aquí, y preguntas que iban a la base de datos principal y podían haber ido a una copia. Calculan que al terminar tardaban cien veces menos <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 10" />.
 
 Juntando muchas trazas sale también qué servicio depende de cuál, que en un sitio así no está escrito en ninguna parte, y quién está cargando un almacén que usan todos <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="pp. 11-12" />.
@@ -279,7 +281,7 @@ Lanzar una tarea son varias llamadas al planificador del centro de datos, y pued
 
 <Codigo ejemplo="fiabilidad/cron" archivo="relevo.py" region="lider" />
 
-<Predice id="lo-que-hace-la-que-releva" pregunta="La nueva encuentra una tarea de tres trabajos empezada y sin terminar. ¿Qué tiene que hacer para que cada uno salga una sola vez, se apagara donde se apagara la otra?" ejemplo="fiabilidad/cron" paso="tabla">
+<Predice id="lo-que-hace-la-que-releva" pregunta="La nueva encuentra una tarea de tres trabajos empezada y sin terminar. ¿Qué tiene que hacer para que cada uno salga una sola vez?" ejemplo="fiabilidad/cron" paso="tabla">
   <Opcion>Lanzar los tres otra vez, y así no falta ninguno</Opcion>
   <Opcion>No lanzar nada, porque el anuncio estaba hecho</Opcion>
   <Opcion salida="mirando           1 1 1    1 1 1    1 1 1    1 1 1    1 1 1">Mirar cuáles existen y lanzar los que falten</Opcion>
@@ -292,7 +294,15 @@ Lanzar una tarea son varias llamadas al planificador del centro de datos, y pued
 
 <Salida ejemplo="fiabilidad/cron" paso="tabla" />
 
-Para mirar si un trabajo existe hay que saber cómo se llama antes de haberlo lanzado. Los nombres se deciden al anunciarlo y se reparten con el anuncio <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«Resolving partial failures»" />. Si se llamaran igual todas las noches, pasaría esto cuando la segunda noche se apaga justo después de anunciar:
+En la tabla, lo que mandó la antigua había llegado siempre antes de que la nueva mirara. Pero también puede haber mandado el segundo trabajo y haberse apagado con la llamada todavía de camino:
+
+<Codigo ejemplo="fiabilidad/cron" archivo="relevo.py" region="camino" />
+
+<Salida ejemplo="fiabilidad/cron" paso="camino" />
+
+La nueva mira, no lo ve, lo lanza, y después llega el otro. Hace falta que el planificador rechace un trabajo con el nombre de uno que ya tiene. Entonces se podría hasta lanzar los tres otra vez, porque repetirlo no cambia nada. El libro da las dos salidas, y dice que hace falta por lo menos una, que se pueda repetir o que se pueda mirar <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«Resolving partial failures»" />.
+
+Para las dos hay que saber cómo se llama cada trabajo antes de haberlo lanzado. Los nombres se deciden al anunciarlo y se reparten con el anuncio. Si se llamaran igual todas las noches, pasaría esto cuando la segunda noche se apaga justo después de anunciar:
 
 <Codigo ejemplo="fiabilidad/cron" archivo="relevo.py" region="ayer" />
 
@@ -360,7 +370,7 @@ En el libro lo dicen con un chiste conocido, que nadie quiere hacer copias y lo 
 
 En febrero de 2011 desapareció una parte del correo de Gmail, y las defensas de dentro no pudieron con ello. Quedaban las cintas, que hasta entonces no se habían usado para algo tan grande con datos de clientes. Como lo habían ensayado muchas veces, supieron decir cuánto tardarían. Recuperaron más del 99 % antes de la hora anunciada <F id="16_lib_2016_google_sre_26_data_integrity" en="«Sunday, February 27, 2011, late in the evening»" />.
 
-Las canciones de 2012 costaron más. Las cintas estaban en otro sitio y hubo que traer más de 5000 en camiones. Eran 1,5 petabytes. El ensayo anual lo habían hecho pocas semanas antes. En él habían probado la herramienta que usaron, y por otros ensayos sabían que cargar tantas cintas a mano es cientos de veces más rápido que con los robots. En siete días volvieron a sonar 436 223 canciones. Otras 161 000 no estaban en ninguna cinta, porque se habían borrado antes de la primera copia. La mayoría eran compradas o de promoción y seguían en la tienda, y las que había subido la gente se le pidieron al programa de cada uno, que las mandó otra vez <F id="16_lib_2016_google_sre_26_data_integrity" en="«First wave of recovery» y «Second wave of recovery»" />.
+Las canciones de 2012 costaron más. Las cintas estaban en otro sitio y hubo que traer más de 5000 en camiones. Eran 1,5 petabytes. Todos los años hacen un ensayo, y el último había sido pocas semanas antes. En uno habían probado la herramienta que usaron, y en otros habían visto que cargar tantas cintas a mano es cientos de veces más rápido que con los robots. Habían calculado dos días y fueron casi siete, dos de ellos parados por una avería que no tenía que ver. Volvieron a sonar 436 223 canciones. Otras 161 000 no estaban en ninguna cinta, porque se habían borrado antes de la primera copia. La mayoría eran compradas o de promoción y seguían en la tienda, y las que había subido la gente se le pidieron al programa de cada uno, que las mandó otra vez <F id="16_lib_2016_google_sre_26_data_integrity" en="«First wave of recovery» y «Second wave of recovery»" />.
 
 El error estaba entre dos partes del borrado, que tenían que ir una detrás de otra. Se habían hecho con mucho margen entre las dos. Los datos crecieron, la primera empezó a tardar más, se hicieron arreglos para que diera tiempo, y al reescribirlo todo el margen dejó de bastar. Cada vez había más canciones que la segunda miraba antes de que la primera hubiera terminado <F id="16_lib_2016_google_sre_26_data_integrity" en="«Addressing the root cause»" />. Es una <T id="condicion-de-carrera">condición de carrera</T>, aunque los que corran sean dos programas y no dos hilos.
 

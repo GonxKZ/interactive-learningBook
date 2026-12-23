@@ -1,12 +1,12 @@
 {
   "id": "fiabilidad/cron",
-  "huella": "78cac96328da68a203025ae2c2289f6b4425aa2c72500b965753c7f2a774d312",
+  "huella": "c7e89ff8a6a3608868bff15f9b743e6beb81e6184068871a5f15f6224148d226",
   "huellas": {
-    "manifiesto": "6f12ccca4bc7e80f9326237c9782131343de8e5a4e142b01f68abe84d8f28729",
+    "manifiesto": "5b8ed409af9992f94890b557de2448e192f71bf30e3fbce1b4a1ac72b7d8118f",
     "archivos": [
       {
         "nombre": "relevo.py",
-        "huella": "dae148a488ab5268c6d75760cdb4190dbe0cc0f991650e9132835614324b52a6"
+        "huella": "594d522da2700e6816caa454b64cf950bebada8c8af02f9cc85753ea9e9dce76"
       },
       {
         "nombre": "medianoche.py",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:21:39.937Z",
+  "ejecutado": "2026-12-23T11:53:22.648Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -27,6 +27,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "cuántas veces sale cada uno de los tres trabajos\nse apaga al     apuntar      1.º      2.º      3.º   acabar\notra vez          1 1 1    2 1 1    2 2 1    2 2 2    1 1 1\nlo deja           0 0 0    1 0 0    1 1 0    1 1 1    1 1 1\nmirando           1 1 1    1 1 1    1 1 1    1 1 1    1 1 1\n",
+      "errores": ""
+    },
+    {
+      "id": "camino",
+      "orden": "python3 relevo.py camino",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuántas veces sale cada uno, con el segundo todavía de camino\n  el centro admite repetidos  1 2 1\n  el centro los rechaza       1 1 1\n",
       "errores": ""
     },
     {

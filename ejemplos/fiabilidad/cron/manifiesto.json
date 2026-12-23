@@ -18,6 +18,17 @@
       }
     },
     {
+      "id": "camino",
+      "titulo": "Un trabajo que aún no ha llegado",
+      "orden": "python3 relevo.py camino",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el centro admite repetidos  1 2 1"
+        }
+      }
+    },
+    {
       "id": "ayer",
       "titulo": "Dos noches seguidas, con la hora en el nombre y sin ella",
       "orden": "python3 relevo.py ayer",

@@ -8,11 +8,13 @@ LANZA = ["nomina-a", "nomina-b", "nomina-c"]     # una tarea, tres trabajos
 class Centro:
     """El planificador del centro de datos. Recuerda los trabajos."""
 
-    def __init__(self):
+    def __init__(self, rechaza_repetidos=False):
         self.lanzados = []
+        self.rechaza = rechaza_repetidos
 
     def lanza(self, nombre):
-        self.lanzados.append(nombre)
+        if not (self.rechaza and nombre in self.lanzados):
+            self.lanzados.append(nombre)
 
     def existe(self, nombre):
         return nombre in self.lanzados
@@ -80,8 +82,23 @@ def dos_noches(con_la_hora):
 # endregion
 
 
+# region: camino
+def de_camino(rechaza_repetidos):
+    """El líder manda el segundo y se apaga antes de que haya llegado."""
+    centro = Centro(rechaza_repetidos)
+    centro.lanza(LANZA[0])
+    releva("mirando", centro, LANZA)
+    centro.lanza(LANZA[1])               # llega ahora
+    return [centro.lanzados.count(nombre) for nombre in LANZA]
+# endregion
+
+
 if sys.argv[1] == "tabla":
     tabla()
+elif sys.argv[1] == "camino":
+    print("cuántas veces sale cada uno, con el segundo todavía de camino")
+    print("  el centro admite repetidos ", *de_camino(False))
+    print("  el centro los rechaza      ", *de_camino(True))
 else:
     print("trabajos lanzados en dos noches, de seis")
     print("  nombre solo         ", dos_noches(False))

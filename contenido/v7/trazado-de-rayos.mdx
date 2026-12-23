@@ -1,0 +1,509 @@
+En el centro de un claustro hay una rosca de piedra con el relieve muy fino. Con las columnas, el suelo, las cuerdas que cruzan de lado a lado y las hojas caídas, la escena tiene un millón de triángulos. Para saber qué se ve en un píxel se traza una línea que sale del ojo y pasa por él, y se busca el primer triángulo que se encuentra. Una pantalla de 1920 por 1080 tiene dos millones de píxeles. Probando cada línea con cada triángulo son dos billones de cuentas para una sola imagen.
+
+En <C id="deteccion-de-colisiones" /> un disparo cruzaba un barrio de nueve mil cosas mirando 64 cajas, porque las cosas estaban metidas en cajas, y esas cajas en otras más grandes. Aquí se hace ese árbol de muchas maneras para el mismo claustro, y contra todos se lanzan los mismos rayos.
+
+<Predice
+  id="el-arbol-equilibrado"
+  pregunta="Un árbol deja siempre los mismos triángulos a cada lado de cada corte. Otro corta cada caja por el medio, caigan como caigan. ¿Con cuál trabajan menos los rayos?"
+  ejemplo="trazado-de-rayos/claustro"
+  paso="calidad"
+>
+  <Opcion>Con el que reparte los mismos a cada lado, que es el menos profundo</Opcion>
+  <Opcion correcta>Con el que corta por el medio</Opcion>
+  <Opcion>Con los dos igual, porque los triángulos son los mismos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="trazado-de-rayos/claustro" paso="calidad" />
+
+Las cuatro últimas columnas son lo que hace un rayo de media, primero los que salen de la cámara y luego los que rebotan en lo que ha encontrado la cámara. El árbol equilibrado es el peor de los seis, y con él un rayo de la cámara mira el triple de cajas que con el mejor. Que un árbol sea poco profundo importa cuando se baja por una sola rama, como al buscar un número en una lista ordenada. Un rayo baja por todas las que toca.
+
+  </Respuesta>
+</Predice>
+
+Hasta con el peor de los seis, un rayo de la cámara prueba 184 triángulos de un millón, porque en cuanto no toca una caja se olvida de golpe de todo lo que hay dentro.
+
+<Instrumento id="ins-recorrido-de-un-rayo" />
+
+## Un rayo es un trozo de recta
+
+<Desarrolla tema="que-es-un-rayo" />
+
+De un <Define id="rayo">rayo</Define> hay que saber de dónde sale, hacia dónde va y qué trozo interesa:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="arbol.hpp" region="rayo" />
+
+El punto que está a distancia $t$ es `origen + hacia · t`. Lo que caiga antes de `desde` o después de `hasta` no cuenta <F id="15_lib_2019_haines_akenine_moller_ray_tracing_gems_1" en="pp. 56 y 57" />.
+
+Con esos dos números se hacen cosas distintas sin cambiar el programa. Para saber qué se ve, `hasta` empieza en infinito, y cada vez que se encuentra algo se acorta hasta ahí, porque lo que esté más lejos ya no se va a ver. Para saber si a un punto le da la luz de una lámpara se lanza un rayo desde el punto hacia ella, y `hasta` es la distancia que los separa, porque una pared que esté detrás de la lámpara también se cruza con la recta y no hace sombra.
+
+`desde` sirve para no chocar con uno mismo. El punto del que sale el rayo se ha calculado con decimales de menos y puede haber quedado un poco por dentro de la superficie. Si se empezase en cero, lo primero que encontraría sería el triángulo del que sale. En este capítulo los rebotes salen un milímetro por fuera, y en <C id="trazado-de-caminos" /> se ve lo que pasa si se te olvida.
+
+## Una caja recorta el rayo, y un triángulo lo corta en un punto
+
+<Desarrolla tema="rayo-contra-caja-y-triangulo" />
+
+La prueba de la caja ya estaba en <C id="deteccion-de-colisiones" />. El rayo está entre las dos caras de cada eje durante un intervalo, y si los tres intervalos tienen algo en común, la toca. Como cada rayo se va a comparar con cien cajas, aquí se calculan una vez las tres divisiones, y luego en cada caja se multiplica:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="arbol.hpp" region="losas" />
+
+El intervalo empieza siendo el del rayo, así que una caja que esté más allá de lo que ya se ha encontrado también se descarta. `HOLGURA` es uno y un poco más. Al redondear, la salida puede quedar antes de lo debido y dejar fuera una caja que se tocaba por los pelos. En el claustro no he visto ningún rayo que la necesite, y cuesta una multiplicación.
+
+Hay otra cosa que se rompe con facilidad. Un rayo que va recto a lo largo de $x$ tiene un cero en la dirección de $z$, y la división da infinito. No pasa nada, porque infinito sale mayor o menor que lo demás según toque. Pero si además el rayo va justo por la cara de la caja, la resta también da cero, y cero por infinito no es un número. Al compararlo con cualquiera, el <T id="nan">NaN</T> dice siempre que no, y `std::max` devuelve entonces el primero de los dos que le pasaron. Escrito como está, el primero es el bueno.
+
+<Salida ejemplo="trazado-de-rayos/claustro" paso="bordes" />
+
+En la primera línea, «al revés» es la misma función con los dos números de `max` y de `min` cambiados de sitio.
+
+Con el triángulo hay que averiguar tres cosas a la vez. La distancia $t$, y dos números, $u$ y $v$, que dicen cuánto hay que andar desde una esquina hacia cada una de las otras para llegar al punto. Si los dos son positivos y no suman más de uno, el punto cae dentro:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="arbol.hpp" region="triangulo" />
+
+### Un punto de cielo en mitad de una pared
+
+Las otras líneas de la salida son un fallo de esta función. Se lanzan un millón de rayos hacia la arista que comparten dos triángulos, y 83 003 se cuelan entre los dos. En una imagen son puntos sueltos del color del fondo, y parpadean al mover la cámara.
+
+Cada triángulo hace su cuenta desde su propia esquina, con otros números, y los redondeos no son los mismos. A uno le sale que el punto cae fuera por una millonésima y al otro también, así que los dos contestan que no y el rayo sigue hasta lo que haya detrás.
+
+Se arregla haciendo la pregunta de manera que los dos hagan la misma cuenta. Se mira de qué lado de cada arista pasa el rayo:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="bordes.cpp" region="volumen" />
+
+La arista que comparten la recorre un triángulo de `a` a `b` y el otro de `b` a `a`. En `cruz(p, q)`, cambiar `p` por `q` solo cambia el signo del resultado, también con los redondeos, así que si para uno el rayo pasa por fuera, para el otro pasa por dentro. De un millón se cuela uno, y no es por la arista. Es un triángulo que está de canto para ese rayo, tan de canto que no se sabe qué cara enseña.
+
+## Ninguna estructura es la mejor en las dos cosas
+
+<Desarrolla tema="por-que-una-jerarquia" />
+
+A lo que se construye para no probarlo todo se le llama <Define id="estructura-de-aceleracion">estructura de aceleración</Define>. La respuesta tiene que ser la misma con ella y sin ella, y en todas las tablas de este capítulo se comprueba.
+
+Cuando Wald escribía, en 2007, se usaban tres. Las <T id="particion-espacial">rejillas</T> eran las más fáciles de hacer y las más lentas de recorrer. Los árboles kd y los de cajas iban más deprisa y costaban más de construir <F id="15_pap_2007_wald_fast_sah_bvh_construction" en="p. 1" />.
+
+En el claustro se ve qué le pasa a la rejilla. Mide 40 metros, y casi dos tercios de sus triángulos están en una rosca de cinco. Con casillas de un metro hay miles de triángulos en cada una de las que pisa la piedra. Con casillas de un centímetro, una habitación de aire se cruza paso a paso, de centímetro en centímetro. Un árbol tiene cajas grandes donde no hay nada y cajas pequeñas donde hace falta.
+
+## Un árbol corta el espacio y el otro reparte los triángulos
+
+<Desarrolla tema="objetos-o-espacio" />
+
+Un <Define id="arbol-kd">árbol kd</Define> parte el espacio en dos con un plano, luego cada mitad con otro, y así hasta que en cada trozo quedan pocos triángulos. Los planos van siempre en paralelo a los ejes. En <C id="tres-dimensiones-sin-gpu" /> hay un árbol pariente suyo, el que hace que *DOOM* dibuje las paredes por orden, y en ese los cortes van en cualquier dirección.
+
+El otro es el de siempre, la <T id="jerarquia-de-volumenes-envolventes">jerarquía de cajas</T>. Ahí lo que se parte en dos es la lista de triángulos, y luego se mide la caja que ocupa cada mitad <F id="15_pap_2007_wald_fast_sah_bvh_construction" en="p. 2" />. De esa diferencia salen todas las demás:
+
+| | Árbol kd | Árbol de cajas |
+| --- | --- | --- |
+| Las dos mitades | No se pisan, y entre las dos llenan el espacio | Se pueden pisar, y dejan fuera el aire |
+| Un triángulo | Está en todos los trozos que toca | Está una vez |
+| Cuántos nodos | No se sabe hasta que se acaba | Como mucho, dos menos uno por cada triángulo |
+| Si el rayo da en algo | Lo que hay detrás ya no hace falta mirarlo | Puede haber algo más cerca en la otra caja |
+| Si algo se mueve | Hay que volver a cortar | Basta con estirar las cajas |
+
+La cuarta fila es la ventaja del kd. Los trozos se visitan del más cercano al más lejano, y en cuanto hay un acierto dentro de uno se acaba. Con las cajas hay que seguir mirando las que empiecen antes de donde ha dado.
+
+Las demás han pesado más. Que el número de nodos se sepa de antemano permite pedir la memoria una sola vez, antes de empezar <F id="15_pap_2007_wald_fast_sah_bvh_construction" en="pp. 1 y 4" />. Y *PBRT*, el programa del libro de Pharr, Jakob y Humphreys, tiene las cajas como opción de fábrica porque se hacen antes y pierden menos rayos por los redondeos <F id="15_lib_2023_pharr_jakob_humphreys_pbrt4_bvh" en="§ 7.3" />.
+
+## Un corte es bueno si deja aire fuera de las dos cajas
+
+<Desarrolla tema="coste-esperado" />
+
+Con la <T id="heuristica-de-area-superficial">heurística de área</T> se elegía junto a quién poner una hoja nueva. También sirve para decidir por dónde se parte un nodo, y es el uso para el que la escribe casi todo el mundo que traza rayos.
+
+Un rayo ha tocado la caja grande. Si se parte en dos, la probabilidad de que toque una de las pequeñas es su área dividida por la de la grande. Por cada una que toque tendrá que probar los triángulos que tenga dentro:
+
+<Ecuacion id="ec-coste-de-un-corte" />
+
+Las tres cuentas que salen en la lámina son para ocho triángulos puestos en fila, cinco seguidos y tres más allá:
+
+<Lamina id="lam-coste-sah" recorrido="probar-dos" />
+
+Se prueban los cortes, se coge el más barato, y con cada mitad se vuelve a empezar. Cuando ningún corte gana a dejar los triángulos juntos, eso es una hoja. En el programa se hace con esta función, que es la misma para todos los árboles de la primera tabla. Lo que cambia es `elige`:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="construir.hpp" region="parte" />
+
+La cuenta de un corte supone que cada mitad se va a quedar como está, y casi nunca es así, porque luego se parte otra vez. Mirar más allá costaría demasiado. Se hace lo que parece mejor en cada nodo sin volver atrás, y por eso el árbol de «todos los cortes» de la primera tabla es muy bueno sin ser el mejor que se puede hacer con esos triángulos.
+
+La columna «coste» de esa tabla es la misma cuenta para el árbol entero, con uno por cada caja y uno por cada triángulo <F id="15_pap_2013_karras_aila_fast_parallel_high_quality_bvh_trbvh_hpg" en="p. 2" />. Dice 163 para el mejor, y un rayo de la cámara hace 394 pruebas. No aciertan porque la regla imagina rayos que llegan de lejos y desde todas partes, y que no paran hasta salir por el otro lado. Los del claustro empiezan dentro, entre las cuerdas, y paran en lo primero que tocan. Aun así, el orden de la tabla es casi el de la primera columna.
+
+## Probando unos pocos cortes ya casi no se pierde
+
+<Desarrolla tema="cubetas" />
+
+Para probar todos los cortes hay que tener los triángulos ordenados por los tres ejes. Con un millón, eso es ordenar un millón de cosas tres veces, y luego otra vez en cada nodo.
+
+La <Define id="construccion-por-cubetas">construcción por cubetas</Define> mira solo unos pocos sitios, a la misma distancia unos de otros. Se da una pasada por los triángulos, y cada uno se echa en la cubeta en la que cae su centro. No hace falta ordenar:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="construir.hpp" region="cubetas" />
+
+La caja de cada cubeta es la de los triángulos que ha recibido, enteros, y puede sobresalir. Para saber lo que cuesta cortar entre la quinta y la sexta se juntan las cajas de las cinco primeras y las del resto. Son quince cortes con dieciséis cubetas, y ya no importa cuántos triángulos haya.
+
+Wald probó con distintas cantidades. Le pareció que con 4 cubetas salían árboles bastante razonables, y que con 16 se estaba muy cerca de lo mejor <F id="15_pap_2007_wald_fast_sah_bvh_construction" en="p. 5" />. En el claustro el coste es 177 con cuatro, 170 con dieciséis y 169 con treinta y dos, y 163 mirando todos los cortes en los tres ejes. El programa, como el suyo, solo echa en cubetas el eje más largo.
+
+Lo que se ahorra es tiempo. Para un dragón de 252 000 triángulos, a él le costaba 1,16 segundos probarlo todo y 109 milisegundos con cubetas, y los rayos iban al 98 % de velocidad <F id="15_pap_2007_wald_fast_sah_bvh_construction" en="p. 6, tabla 1" />.
+
+<Instrumento id="ins-constructor-de-bvh" />
+
+## Si cada trozo va por su lado, hay que hacerlo de nuevo
+
+<Desarrolla tema="reconstruir-cada-fotograma" />
+
+Cuando los triángulos se mueven, el árbol de ayer sirve si se le corrigen las cajas. En el array de este capítulo los hijos van siempre detrás de su padre, y basta con recorrerlo de atrás adelante:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="mueve.cpp" region="ajusta" />
+
+Son dos uniones por nodo. En una tarjeta, ajustar cuesta unas diez veces menos que hacer otro <F id="15_lib_2019_haines_akenine_moller_ray_tracing_gems_1" en="p. 71" />. Aquí se ve lo que aguanta, con 200 000 triángulos de la rosca:
+
+<Salida ejemplo="trazado-de-rayos/claustro" paso="mueve" />
+
+Si la piedra se retuerce entera, los que eran vecinos lo siguen siendo, y después de un segundo el árbol ajustado es una cuarta parte peor que uno recién hecho. Si revienta y cada triángulo sale por su lado, a los cinco fotogramas ya es más de cuatro veces peor, y al cabo de un segundo, setenta y cinco.
+
+Por eso Wald quería hacerlo entero en cada fotograma, y que no se notase en el tiempo. Con ocho núcleos, el dragón de 252 000 triángulos le costaba 20 milisegundos <F id="15_pap_2007_wald_fast_sah_bvh_construction" en="p. 6, tabla 1" />. A 60 fotogramas por segundo hay 16,7 para todo.
+
+En un juego se mezclan las dos cosas. Un personaje que anda se dobla poco y se ajusta. Algo que se rompe se vuelve a hacer. Y lo que está quieto se hace una vez, al cargar, con todo el cuidado del mundo.
+
+## Un triángulo largo mete aire en muchas cajas
+
+<Desarrolla tema="partir-triangulos" />
+
+En el claustro hay 300 cuerdas que van de una columna a otra, y cada una son dos triángulos largos y finos.
+
+<Predice
+  id="seiscientos"
+  pregunta="Se quitan las cuerdas, 600 triángulos de un millón, y en su sitio se dejan otras tantas hojas en el suelo. ¿Cuántas cajas mira ahora un rayo de la cámara?"
+  ejemplo="trazado-de-rayos/claustro"
+  paso="partidos"
+>
+  <Opcion>Las mismas, más o menos, porque es el 0,06 % de la escena</Opcion>
+  <Opcion>Un 10 % menos</Opcion>
+  <Opcion correcta>La sexta parte</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="trazado-de-rayos/claustro" paso="partidos" />
+
+Sin cuerdas bastan 48 cajas y poco más de un triángulo por rayo.
+
+  </Respuesta>
+</Predice>
+
+Una cuerda en diagonal mide unos centímetros de grueso, y su caja, varios metros en cada dirección. Casi todo es aire. Los rayos que cruzan el patio entran en ella, prueban sus triángulos y no dan en nada, y como hay 300 cajas así, unas encima de otras, a cada uno le pasa decenas de veces.
+
+Repartiendo la lista no tiene arreglo, porque en algún lado hay que poner la cuerda entera. Lo que propusieron Stich, Friedrich y Dietrich en 2009 fue dejar que un triángulo vaya a los dos lados, con la parte que le toca a cada uno <F id="15_pap_2009_stich_friedrich_dietrich_spatial_splits_bvh_sbvh" en="p. 3" />. El triángulo no se corta de verdad. Se apunta dos veces, y cada apunte lleva la caja del pedazo que queda en su lado:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="partir.hpp" region="recorta" />
+
+Es lo que hace un árbol kd con lo que pilla en medio, solo que aquí se hace donde conviene. En cada nodo se busca el mejor reparto de la lista y también el mejor corte del espacio, y gana el que dé menos coste <F id="15_pap_2009_stich_friedrich_dietrich_spatial_splits_bvh_sbvh" en="p. 3" />. Buscar el segundo es caro, y se deja para cuando las dos cajas del primero se pisan.
+
+En la fila «o cortarlos», el árbol apunta un 6 % más de triángulos y los rayos trabajan menos de la mitad. Una misma cuerda puede probarse dos veces, y la respuesta no cambia, porque siempre se prueba entera.
+
+## Una curva por toda la escena, y el árbol sale de ella
+
+<Desarrolla tema="codigos-de-morton" />
+
+Los constructores de antes van de arriba abajo. Primero hay un nodo, luego dos, luego cuatro. Una GPU con miles de hilos no tiene qué darles hasta que ha bajado un buen trozo, porque al principio solo hay un nodo que partir, y eso es lo que Karras les reprochaba a los métodos que había en 2012 <F id="15_pap_2012_karras_parallel_bvh_octree_kdtree_nvidia" en="p. 1" />.
+
+Su camino empieza por ordenar los triángulos una sola vez, en una fila en la que los vecinos estén cerca. Con el <Define id="codigo-de-morton">código de Morton</Define> hay un orden así. Se toma el centro del triángulo, se pasa cada coordenada a un entero de diez bits, y se trenzan los bits de las tres:
+
+<Diseccion id="dis-codigo-de-morton" />
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="morton.hpp" region="codigo" />
+
+Si unes los puntos de la escena en ese orden sale una curva que recorre un octavo entero antes de pasar al siguiente, y dentro de cada octavo hace lo mismo.
+
+<Instrumento id="ins-codigos-de-morton" />
+
+Con la fila ordenada el árbol ya está decidido. Todos los códigos que empiezan por 0 van a un lado de la raíz y los que empiezan por 1, al otro. Cada nodo es un tramo seguido de la fila, y se corta donde cambia el primer bit en el que no están todos de acuerdo. Es un <T id="arbol-radix">árbol radix</T> con enteros en lugar de palabras.
+
+Lo que descubrió Karras es una manera de numerarlos. Con $n$ triángulos hay $n - 1$ nodos de dentro. Si a cada uno se le da el número de uno de los extremos de su tramo, no se repite ninguno, y para saber qué tramo es el del nodo $i$ basta con mirar las claves de alrededor de la $i$ <F id="15_pap_2012_karras_parallel_bvh_octree_kdtree_nvidia" en="pp. 3 y 4" />:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="morton.hpp" region="karras" />
+
+`comunes` cuenta cuántos bits iguales tienen dos claves al principio. El vecino con el que comparte más dice hacia qué lado sigue el tramo, y las dos búsquedas van a saltos que se parten por la mitad, como quien busca en un diccionario. Ningún nodo pregunta nada a otro. En una GPU es un hilo por nodo:
+
+<Salida ejemplo="trazado-de-rayos/tarjeta" paso="gpu" />
+
+Son un millón de nodos en una sola llamada, y todos salen iguales que en la CPU. Las otras dos líneas son rayos, de los que se habla más adelante. Falta ordenar las claves, que es de lo que habla <C id="ordenar" />, y medir las cajas de abajo arriba. Karras lo hacía todo con un dragón de 871 000 triángulos en unos 4 milisegundos, en una tarjeta de 2010 <F id="15_pap_2012_karras_parallel_bvh_octree_kdtree_nvidia" en="p. 6" />.
+
+A cambio, nadie ha mirado las áreas. Los cortes caen en la mitad del espacio, haya allí un hueco o media rosca.
+
+## Un árbol malo se arregla a trozos
+
+<Desarrolla tema="mejorar-un-arbol" />
+
+Karras y Aila volvieron al año siguiente con una idea para arreglarlo después. Se coge un nodo y se abre siempre el hijo más grande hasta tener siete ramas colgando. Lo que hay en cada rama no se toca. Lo que se cambia es quién va con quién, y con siete se pueden mirar todas las combinaciones:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="mejorar.hpp" region="trozo" />
+
+Los siete se apuntan en siete bits, y cada número del 1 al 127 es un grupo. El mejor árbol de un grupo sale de partirlo en dos de la mejor manera, y los dos pedazos son números más pequeños, que ya se han resuelto. En la GPU cada trozo lo lleva un hilo distinto, y se va de abajo arriba.
+
+<Salida ejemplo="trazado-de-rayos/claustro" paso="curva" />
+
+El árbol de la curva sale con un coste de 213, y con una pasada baja a 146, menos que probando todos los cortes de arriba abajo. Con las siguientes mejora poco. Los rayos lo notan, y con tres pasadas miran la mitad de cajas que al principio.
+
+En veinte escenas, ellos llegaron de media a más del 90 % de la velocidad de los árboles de Stich, que son los de antes con triángulos partidos. Los métodos rápidos que había se quedaban en la mitad. Y construían casi 40 millones de triángulos por segundo en una GTX Titan <F id="15_pap_2013_karras_aila_fast_parallel_high_quality_bvh_trbvh_hpg" en="p. 1" />. También cortan triángulos, antes de empezar. Aquí no se ha hecho, y las cuerdas siguen estorbando.
+
+## Cuántos rayos vas a lanzar decide qué árbol te conviene
+
+<Desarrolla tema="calidad-o-rapidez" />
+
+Lo que tarda una imagen es hacer el árbol y luego recorrerlo. Un árbol mejor cuesta más tiempo una vez y ahorra un poco en cada rayo, así que la pregunta es cuántos rayos hay.
+
+A una tarjeta con trazado de rayos se le puede pedir uno u otro. Se le da la lista de triángulos y una preferencia, que se haga pronto o que se recorra pronto, y ella construye el suyo:
+
+<Salida ejemplo="trazado-de-rayos/tarjeta" paso="compara" />
+
+En el claustro, hacerlo con cuidado ha costado 0,7 milisegundos más, y con él cada rayo de la cámara se ahorra unos dos nanosegundos. Se empata a los 355 000 rayos, uno por cada seis píxeles de la pantalla. NVIDIA no publica qué hace en cada caso, y con otra escena la diferencia sería otra. Esta tiene cuerdas.
+
+En un juego de física hay pocas consultas y mucho movimiento, y manda el tiempo de hacerlo. Al trazar rayos manda la calidad <F id="15_pap_2012_karras_parallel_bvh_octree_kdtree_nvidia" en="p. 1" />. Karras y Aila calcularon para el suyo entre qué cantidades era el mejor de todos, contando las dos cosas. Salía de 7 millones a 60 000 millones de rayos por fotograma <F id="15_pap_2013_karras_aila_fast_parallel_high_quality_bvh_trbvh_hpg" en="p. 1" />. Por debajo gana cualquiera que se haga más deprisa. Por encima está el cine, donde una imagen puede tardar horas y da igual gastar unos segundos de más en el árbol.
+
+## Un nodo ocupa media línea de caché
+
+<Desarrolla tema="arbol-en-un-array" />
+
+Un rayo mira más de cien nodos y de cada uno hace unas pocas multiplicaciones. Lo que tarda es traerlos de la memoria. Así los guarda *PBRT*, y así están en el claustro <F id="15_lib_2023_pharr_jakob_humphreys_pbrt4_bvh" en="§ 7.3.4" />:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="arbol.hpp" region="nodo" />
+
+El array sigue el orden en el que se baja. Detrás de cada nodo va su primer hijo, y por eso ese no se apunta en ningún sitio. Del segundo, que cae más lejos, sí se guarda el lugar.
+
+<Lamina id="lam-bvh-en-memoria" recorrido="bajar" />
+
+<RayosX id="rx-nodo-de-bvh" />
+
+`alignas(32)` hace que el array empiece en un múltiplo de 32. Una <T id="linea-de-cache">línea de caché</T> son 64 bytes, y ningún nodo queda partido entre dos.
+
+<Salida ejemplo="trazado-de-rayos/claustro" paso="lineas" />
+
+La última columna es cuántas líneas distintas pisa un rayo que rebota. Con dos punteros de ocho bytes en cada nodo, como sale al escribirlo sin pensar, son 40 bytes. La mitad de los nodos pisan dos líneas, y el rayo trae un tercio más. La última fila es el mismo árbol con los nodos ordenados por niveles, primero la raíz, luego sus dos hijos y luego los cuatro nietos. Ahí los dos hermanos van juntos, pero de un padre a su hijo hay medio árbol de distancia. En <C id="arboles-para-la-cache" /> hay maneras de colocarlo mejores que estas dos.
+
+## El hijo más cercano se mira antes
+
+<Desarrolla tema="recorrer-con-una-pila" />
+
+El recorrido es el de <C id="deteccion-de-colisiones">Detectar choques</C>, con una pila de lo que falta por mirar. Hay dos cosas nuevas:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="arbol.hpp" region="recorre" />
+
+Una es que el rayo se acorta con cada acierto. Desde ese momento, las cajas que empiezan más lejos se descartan solas al sacarlas de la pila.
+
+La otra es el orden. Interesa dar cuanto antes con algo cercano, porque así el rayo se acorta antes y muchas de las cajas que esperan en la pila ya no llegan a abrirse. En cada nodo está apuntado el eje por el que se partió. Si el rayo va hacia la derecha y el corte es en $x$, al hijo de la izquierda llega primero, y para saberlo basta con mirar un signo <F id="15_lib_2023_pharr_jakob_humphreys_pbrt4_bvh" en="§ 7.3.4" />.
+
+<Salida ejemplo="trazado-de-rayos/claustro" paso="orden" />
+
+Con la cámara, empezar por el lejano cuesta un 45 % más de cajas, casi lo mismo que no acortar nunca el rayo. Los rebotes ganan menos. Muchos salen al cielo sin tocar nada, y a esos no hay con qué acortarlos.
+
+La pila mide 128 y aquí sobra. Crece como mucho en uno por cada nivel que se baja, y un árbol con esta cantidad de triángulos tiene unas decenas. Un árbol muy torcido la podría desbordar.
+
+## En la GPU, los rayos van en grupo y al paso del más lento
+
+<Desarrolla tema="recorrer-en-una-gpu" />
+
+En una GPU de NVIDIA los hilos van en grupos de 32. Cada grupo es un <T id="warp" adelanto="un grupo de 32 hilos que hacen todos la misma instrucción a la vez">warp</T>, y sus hilos hacen todos la misma instrucción a la vez. Con un rayo en cada hilo, unos están mirando cajas mientras otros han llegado a una hoja y tienen que probar un triángulo. Esa <T id="divergencia-de-warp" adelanto="lo que pasa cuando los hilos de un grupo quieren hacer cosas distintas y tienen que turnarse">divergencia</T> se paga, porque mientras unos hacen lo suyo los demás se quedan parados.
+
+Aila y Laine compararon en 2009 dos maneras de escribir el bucle <F id="15_pap_2009_aila_laine_ray_traversal_efficiency_gpus_hpg" en="p. 3" />:
+
+- En *while-while*, cada rayo mira cajas hasta que da con una hoja, y luego prueba todos los triángulos que tenga. Los que han encontrado la suya esperan a que la encuentre el último.
+- En *if-if*, en cada vuelta se mira una caja como mucho y se prueba un triángulo como mucho. Nadie espera mucho rato, y en casi todas las vueltas hay alguien que no hace nada en una de las dos mitades.
+
+Este programa apunta todo lo que hace cada rayo y luego los junta de 32 en 32, que es como ellos calculaban lo que daría la tarjeta si la memoria contestara al momento y nadie tuviera que esperar trabajo:
+
+<Salida ejemplo="trazado-de-rayos/claustro" paso="warps" />
+
+Las dos columnas del centro dicen cuántos de los 32 trabajan en cada paso. Con *while-while* y los rayos de la cámara, que van casi paralelos y bajan por las mismas ramas, son 12 mirando cajas y 16 probando triángulos. Al rebotar sale cada uno hacia un lado, y mirando cajas no llegan a seis. Los otros 26 esperan.
+
+En pasos gana *if-if*, y es verdad también para el peor de los warps. Ojo con sacar conclusiones de ahí, porque cada vuelta suya lleva las dos preguntas y hay que hacerlas siempre. Aila y Laine la calculaban un 20 % más lenta, y al medirla en la tarjeta iban casi iguales <F id="15_pap_2009_aila_laine_ray_traversal_efficiency_gpus_hpg" en="p. 3" />.
+
+## Quien acaba pide más trabajo
+
+<Desarrolla tema="hilos-persistentes" />
+
+Que en la tarjeta fuese mejor que en el papel les dio una pista. Con todos los métodos se quedaban entre 1,5 y 2,5 veces por debajo de lo que decía su cuenta. Lo primero que se piensa es que la memoria no da para más, pero los rayos que saltan de un lado a otro, que son los que más la castigan, no perdían más que los otros <F id="15_pap_2009_aila_laine_ray_traversal_efficiency_gpus_hpg" en="pp. 1 y 3" />.
+
+<Hito id="ms-2009-aila-laine-gpu-ray-traversal" />
+
+Era el reparto. El circuito que da trabajo a los hilos estaba pensado para trabajos que duran todos más o menos lo mismo. Un warp con un rayo que se eterniza no suelta su sitio, y mientras tanto hay núcleos sin nada que hacer.
+
+Lo comprobaron quitándole el trabajo al circuito. Se lanzan solo los hilos que caben a la vez, y como ninguno termina hasta que no quedan rayos, el circuito no tiene que repartir nada en mitad de la faena. Cada warp que acaba con los suyos coge otros 32 de un contador que comparten todos <F id="15_pap_2009_aila_laine_ray_traversal_efficiency_gpus_hpg" en="p. 3" />:
+
+<Codigo ejemplo="trazado-de-rayos/tarjeta" archivo="gpu.cu" region="persistentes" />
+
+A los <Define id="hilos-persistentes">hilos persistentes</Define> les bastó con eso. Los paquetes de rayos fueron entre 1,5 y 2,2 veces más rápidos, y se quedaron a un 10 o un 20 % de lo que se podía esperar <F id="15_pap_2009_aila_laine_ray_traversal_efficiency_gpus_hpg" en="p. 3" />.
+
+En la salida de CUDA de unas páginas atrás está el mismo experimento en una tarjeta de 2023. Un hilo por rayo da 445 millones de rayos de cámara por segundo, y con los hilos persistentes son 432. Con los que rebotan, 106 y 104. El circuito de ahora reparte bien, por lo menos estos rayos. El truco se sigue contando en muchos sitios como si hiciera falta. Yo lo mediría antes de escribirlo.
+
+El 1 que hay entre paréntesis es un rayo en el que la tarjeta y la CPU no contestan lo mismo. La tarjeta multiplica y suma en una sola instrucción, con un redondeo en lugar de dos, y si se le prohíbe con `-fmad=false` sale un 0.
+
+## Un árbol de árboles, para no copiar los triángulos
+
+<Desarrolla tema="dos-niveles" />
+
+En una plaza con cinco mil estatuas iguales hay un modelo y cinco mil sitios. Copiar los triángulos es tirar la memoria, y si se mueve una habría que rehacer el árbol de todas.
+
+Las interfaces de trazado piden una <Define id="estructura-de-dos-niveles">estructura de dos niveles</Define> <F id="15_lib_2019_haines_akenine_moller_ray_tracing_gems_1" en="pp. 71 y 72" />. Abajo hay un árbol de triángulos por cada modelo distinto. Arriba, otro con un ejemplar por estatua, que dice cuál es su modelo, dónde está y cómo está girado. En inglés se llaman *bottom-level* y *top-level acceleration structure*, y casi todo el mundo dice BLAS y TLAS.
+
+<Codigo ejemplo="trazado-de-rayos/tarjeta" archivo="nucleo.cpp" region="ejemplar" />
+
+Cuando un rayo llega a la caja de un ejemplar, a quien se mueve es al rayo. Se le aplican el giro y el desplazamiento al revés, y desde ahí baja por el árbol del modelo como si la estatua estuviera en el origen. Para comprobar lo que hace la tarjeta, el programa repite unos cuantos rayos en la CPU de esa manera, con los cinco mil ejemplares uno por uno:
+
+<Salida ejemplo="trazado-de-rayos/tarjeta" paso="niveles" />
+
+Son 3200 millones de triángulos a la vista en 44 megas. Copiados, solo los vértices ocuparían 115 gigas.
+
+El árbol de arriba tiene cinco mil hojas, y hacerlo de nuevo cuesta menos de 0,2 milisegundos. Es lo que se rehace en cada fotograma, aunque se hayan movido todas las estatuas. Lo que tiene quieta la forma no se toca. Y si un modelo se dobla, hay que ajustar o rehacer también el de abajo.
+
+Lo que se pierde es lo de las cuerdas, un piso más arriba. Las cajas de dos ejemplares que se cruzan se pisan, y no hay forma de cortarlos.
+
+## Al trazar rayos, el bucle no lo escribes tú
+
+<Desarrolla tema="sombreadores-de-rayos" />
+
+Al dibujar con triángulos escribes el sombreador de vértices y el de píxeles, y lo de en medio lo hace la tarjeta. Al trazar rayos hay cinco sitios para tu código, y el bucle que baja por el árbol tampoco lo escribes tú <F id="15_lib_2019_haines_akenine_moller_ray_tracing_gems_1" en="pp. 62 y 63" />:
+
+- El de generación empieza. Decide qué rayos se lanzan, normalmente uno por píxel.
+- El de intersección dice dónde corta un rayo a algo que no es un triángulo, como una esfera o un pelo. Para los triángulos ya viene hecho.
+- El de cualquier acierto puede decir que un acierto no vale. Una hoja de árbol suele ser un rectángulo con una textura, y en las partes transparentes el rayo tiene que seguir.
+- El del acierto más cercano se ejecuta una vez, al final, y calcula el color.
+- El de fallo se ejecuta si no se ha dado en nada. Suele leer el color del cielo.
+
+<Secuencia id="sec-los-cinco-sombreadores" />
+
+El nombre del tercero engaña. No se ejecuta en cada acierto. Cuántas veces lo haga depende de la tarjeta y del árbol que haya construido, y puede cambiar <F id="15_lib_2019_haines_akenine_moller_ray_tracing_gems_1" en="p. 63" />. Los triángulos se encuentran sin orden, y uno que está detrás de otro ya encontrado no llega a preguntarse. Si apuntas algo en ese sombreador, como cuántas hojas ha atravesado el rayo, te saldrá un número distinto en cada máquina.
+
+En la cuenta de abajo, cada triángulo que el rayo encuentra se le pregunta al programa, que siempre dice que vale:
+
+<Salida ejemplo="trazado-de-rayos/tarjeta" paso="pregunta" />
+
+Le llega un triángulo por cada dos rayos, y se va un 1 % más despacio, porque aquí la pregunta no hace nada. Un sombreador de verdad leería una textura. La última fila es para sombras. Si solo interesa saber si hay algo en medio, se puede parar en lo primero que aparezca, y ni siquiera hace falta que sea lo más cercano.
+
+## Un circuito que baja por el árbol y nada más
+
+<Desarrolla tema="nucleos-de-trazado" />
+
+En 2018 NVIDIA puso en sus tarjetas un <Define id="nucleo-rt">núcleo de trazado de rayos</Define>. Lo cuenta Martin Stich, el mismo que unos años antes cortaba triángulos <F id="15_lib_2019_haines_akenine_moller_ray_tracing_gems_1" en="pp. 17 y 19" />. Hace el bucle de este capítulo. Recorre un árbol de cajas y prueba el rayo con los triángulos. El programa le da un rayo y se encuentra con la respuesta:
+
+<Codigo ejemplo="trazado-de-rayos/tarjeta" archivo="rayos.comp" region="consulta" />
+
+Con esto ya se pueden comparar tres salidas que has visto por separado. Son los mismos rayos, el mismo claustro y la misma tarjeta:
+
+| Millones de rayos por segundo | De la cámara | De rebote |
+| --- | --- | --- |
+| El programa de CUDA, con el árbol que corta las cuerdas | 445 | 106 |
+| Los núcleos, con el árbol que se hace pronto | 438 | 314 |
+| Los núcleos, con el que se recorre pronto | 3188 | 2378 |
+
+Con el buen árbol, los núcleos van siete veces más deprisa que el programa en los rayos que van juntos, y veintidós en los que rebotan. En el programa, los segundos salen cuatro veces más caros que los primeros, y en el circuito casi igual. Ese precio era en buena parte el de ir de 32 en 32. El árbol tampoco es el mismo, y con el que se hace pronto casi toda la ventaja desaparece.
+
+Los distintos de la penúltima tabla son cero. Los núcleos encuentran la misma distancia que el programa de la CPU en todos los rayos que se han comprobado.
+
+Mientras un rayo está dentro, los hilos quedan libres para otra cosa <F id="15_lib_2019_haines_akenine_moller_ray_tracing_gems_1" en="p. 17" />.
+
+Fuera del circuito queda todo lo demás. Quién lanza el rayo, con qué dirección, qué se hace con lo que ha encontrado, si una hoja tiene un agujero, y hacia dónde sale el siguiente. Eso lo siguen haciendo los hilos de siempre, y en cuanto cada rayo da en un material distinto vuelven a estar unos esperando a otros. Tampoco sabe nadie de fuera cómo es el árbol que recorre. El controlador lo construye en un formato suyo, y tú solo ves cuántos bytes ocupa <F id="15_lib_2019_haines_akenine_moller_ray_tracing_gems_1" en="p. 71" />.
+
+Con miles de millones de rayos por segundo todavía tocan a pocos por píxel. En <C id="trazado-de-caminos" /> se ve lo que se puede hacer con ellos, y por qué la imagen sale con grano.
+
+## Ejercicios
+
+<Ejercicio id="nueve-y-una-cuerda" titulo="Ocho triángulos y una cuerda" tipo="lapiz">
+
+Los ocho triángulos de la lámina ocupan cada uno una caja de un metro de lado. Cinco van seguidos, del metro 0 al 5, y tres del 20 al 23. Se añade una cuerda que va de punta a punta, y su caja mide 23 × 1 × 1.
+
+1. ¿Cuánto cuesta ahora el corte que separaba cinco y tres, si la cuerda se va con los cinco?
+2. ¿Y dejar los nueve en una hoja?
+3. Se corta el espacio en el metro 5, y la cuerda va a los dos lados. ¿Qué mide cada caja, y cuánto cuesta?
+4. ¿Por qué no se corta en el 12, que es la mitad?
+
+<Pista>
+
+El área de una caja de largo $x$ y de un metro de alto y de fondo es $4x + 2$.
+
+</Pista>
+
+<Solucion>
+
+1. La caja de la izquierda mide ahora lo mismo que la del nodo, 94, y tiene seis. Sale `1 + (94 · 6 + 14 · 3) / 94`, que son 7,4.
+2. Nueve. El corte sigue ganando, y por poco.
+3. A la izquierda queda una caja de 5 metros, con 22 de área y seis triángulos. A la derecha, una de 18, con 74 y cuatro. Son `1 + (22 · 6 + 74 · 4) / 94`, 5,6. Hay diez apuntes para nueve triángulos.
+4. Porque la caja de la izquierda se llevaría siete metros de aire. Saldrían `1 + (50 · 6 + 46 · 4) / 94`, 6,1.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="donde-cuatro-pierden" titulo="Una escena en la que cuatro cubetas fallan" tipo="instrumento">
+
+En el instrumento de las cubetas, pon los triángulos en montones, en fila y a la misma distancia.
+
+1. Pon dos, tres y cuatro montones. ¿Cuánto pierden cuatro cubetas frente a probar todos los cortes?
+2. Busca la cantidad de montones con la que empiezan a perder.
+3. Dibuja dónde caen los tres cortes de cuatro cubetas, y explica por qué con esa cantidad salen mal los tres.
+
+<Pista>
+
+Las cubetas se reparten entre el primer centro y el último. Con cuatro, los cortes caen a un cuarto, a la mitad y a tres cuartos.
+
+</Pista>
+
+<Solucion>
+
+Con cinco. Los montones quedan en 0, un cuarto, la mitad, tres cuartos y 1, y los tres cortes caen en mitad de un montón. Con cualquiera de ellos, dos cajas comparten un montón partido.
+
+Si además cada montón está hecho de otros cinco más pequeños, el error se repite en todos los niveles:
+
+<Salida ejemplo="trazado-de-rayos/claustro" paso="montones" />
+
+Con dieciséis cubetas no hay corte que caiga justo en los cinco. Con tres y con seis montones, cuatro cubetas aciertan igual que todas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="destrenzar" titulo="Destrenzar un código" tipo="codigo">
+
+`abre` separa los diez bits de un número y deja dos huecos detrás de cada uno. Las máscaras son `0x030000FF`, `0x0300F00F`, `0x030C30C3` y `0x09249249`.
+
+1. Escribe en binario lo que hace con el 5.
+2. Escribe `cierra`, que coge un código y devuelve la $z$.
+3. ¿Cómo sacas la $x$ y la $y$ con la misma función?
+4. Comprueba las dos con los 1024 valores de cada coordenada.
+
+<Pista>
+
+Es `abre` de abajo arriba, con los desplazamientos hacia el otro lado. Empieza por quitar los bits que no son tuyos.
+
+</Pista>
+
+<Solucion>
+
+1. `101` pasa a ser `1000001`. Entre los dos unos hay cinco ceros. El de en medio ya estaba, y a cada lado se han abierto dos huecos.
+2. Se deshacen los pasos en el orden contrario:
+
+<Codigo ejemplo="trazado-de-rayos/claustro" archivo="morton.hpp" region="cierra" />
+
+3. `cierra(codigo >> 1)` es la $y$ y `cierra(codigo >> 2)` es la $x$.
+4. Como las dos funciones son `constexpr`, la comprobación puede ir en un `static_assert` con un bucle dentro, y entonces no compila si está mal.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-rayo-que-no-suelta" titulo="El rayo que no suelta el sitio" tipo="lapiz">
+
+Lee en el artículo de Aila y Laine los apartados del 3.2 al 3.4 <F id="15_pap_2009_aila_laine_ray_traversal_efficiency_gpus_hpg" en="p. 3" />.
+
+1. ¿Qué diferencia encuentran entre los warps más lentos de los dos bucles?
+2. ¿Por qué eso solo importa si hay núcleos parados?
+3. ¿Qué retiene un rayo largo, y a quién perjudica?
+4. ¿Qué habría pasado al usar hilos persistentes si el problema fuese la memoria?
+
+<Pista>
+
+Al final hay que esperar al último. Piensa en qué hacen mientras tanto los que ya han acabado.
+
+</Pista>
+
+<Solucion>
+
+1. Que los más lentos de *if-if* tardan un 30 % menos. El resto se parecen.
+2. Porque el trabajo total es casi el mismo. Que un warp acabe antes solo ayuda si alguien está esperando su hueco, y eso quiere decir que el reparto no llega a todos.
+3. Uno de los huecos del circuito que reparte trabajo. Mientras no lo suelte no entra otro, y los perjudicados son los núcleos que ya han terminado y no reciben nada.
+4. No habrían ganado nada. Los rayos y los nodos que se leen son los mismos, y a la memoria le da igual quién reparta.
+
+</Solucion>
+
+</Ejercicio>

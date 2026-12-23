@@ -30,7 +30,7 @@
     },
     {
       "id": "igual",
-      "titulo": "Con [=], en C++20",
+      "titulo": "Capturando con un igual, en C++20",
       "orden": "g++ -std=c++20 -Wall -Wextra -c igual.cpp",
       "espera": {
         "clase": "avisa",

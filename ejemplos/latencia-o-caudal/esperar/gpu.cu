@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <numeric>
 #include <random>
@@ -41,8 +42,12 @@ int main() {
         cudaMemcpy(alli, donde.data(), kib * 1024, cudaMemcpyHostToDevice);
         constexpr unsigned pasos = 200'000;
         cudaMemset(final, 0, sizeof *final);
+        // La GPU baja el reloj cuando no hace nada. Se la tiene un segundo trabajando antes de medir.
+        using reloj = std::chrono::steady_clock;
+        for (auto cuando = reloj::now(); reloj::now() - cuando < std::chrono::seconds{1}; cudaDeviceSynchronize())
+            sigue<<<1, 1>>>(alli, pasos, final, ns);
         unsigned long long mejor = ~0ull;
-        for (int vez = 0; vez < 8; vez++) {
+        for (int vez = 0; vez < 10; vez++) {
             sigue<<<1, 1>>>(alli, pasos, final, ns);
             unsigned long long este;
             cudaMemcpy(&este, ns, sizeof este, cudaMemcpyDeviceToHost);

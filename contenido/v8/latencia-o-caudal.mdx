@@ -22,7 +22,7 @@ La que pierde y la que gana son la misma GPU, con la misma memoria. Se puede ser
 
 En las clases de programación paralela de Carnegie Mellon hay una diapositiva con una pregunta, cómo se hace para que un programa vaya más deprisa. La respuesta de antes de 2004 era esperar seis meses y comprar un ordenador nuevo <F id="17-2023-cmu-15418-lec01-whyparallelism" en="diap. 22" />.
 
-Era verdad. Cada generación de transistores era más pequeña, conmutaba más deprisa y gastaba lo mismo por milímetro. Es el <T id="escalado-de-dennard">escalado de Dennard</T>, y se acabó hacia 2005, cuando ya no se pudo bajar más la tensión <F id="17-2020-cuda-refresher-origins" en="introducción" />. Subir la frecuencia pasó a costar calor, e Intel se encontró en 2004 con que no podía sacar más del chip <F id="17-2023-cmu-15418-lec01-whyparallelism" en="diap. 19" />.
+Era verdad. Cada generación de transistores era más pequeña, conmutaba más deprisa y gastaba lo mismo por milímetro. Es el <T id="escalado-de-dennard">escalado de Dennard</T>, y se acabó hacia 2005, cuando ya no se pudo bajar más la tensión <F id="17-2020-cuda-refresher-origins" en="introducción" />. Subir la frecuencia pasó a costar calor, y en 2004 Intel se encontró con que ya no podía sacar más del chip <F id="17-2023-cmu-15418-lec01-whyparallelism" en="diap. 19" />.
 
 La otra manera de acelerar un programa sin tocarlo era <C id="fuera-de-orden">buscar en él instrucciones que se pudieran hacer a la vez</C>. Eso también tiene un final, porque en un programa corriente no hay tantas. Desde 2001 se le sacaba cada vez menos <F id="17-2020-cuda-refresher-origins" en="introducción" />.
 
@@ -46,7 +46,7 @@ La diferencia se ve bien dividiendo. Un núcleo de esta CPU tiene 1 MB de caché
 
 Para medir una <T id="latencia">latencia</T> hay que impedir que el procesador se adelante. Si las direcciones fueran seguidas, la CPU las adivinaría y pediría las siguientes por su cuenta. Si se supieran de antemano, pediría varias a la vez. Por eso la cadena va desordenada, con el orden sacado al azar, y cada dirección es lo que se acaba de leer. A esto se le llama persecución de punteros.
 
-Cambiando el tamaño de la cadena se elige de dónde vienen los datos. Con 16 KiB caben en la caché más cercana, con un mega en la siguiente y con 256 hay que ir a la memoria. Esta es la GPU:
+Cambiando el tamaño de la cadena se elige de dónde vienen los datos. Con 16 KiB caben en la caché más cercana y con 256 MiB hay que ir a la memoria. Un mega es la caché siguiente, la L2. En la CPU es justo todo lo que tiene, así que un trozo de la cadena se le sale y hay que traerlo de la L3. Esta es la GPU:
 
 <Salida ejemplo="latencia-o-caudal/esperar" paso="gpu" />
 
@@ -54,11 +54,11 @@ Y las dos juntas, en nanosegundos por lectura:
 
 | Tamaño de la cadena | CPU | GPU | Cuántas veces más |
 | --- | --- | --- | --- |
-| 16 KiB | 1,4 | 25 | 18 |
+| 16 KiB | 1,4 | 16 | 11 |
 | 1 MiB | 8,1 | 110 | 14 |
 | 256 MiB | 112 | 261 | 2,3 |
 
-La GPU pierde en las tres filas, y donde más pierde es en su propia caché. La L1 de la CPU contesta en 1,4 nanosegundos, y la de la GPU tarda 25, más que la L2 de la otra. Para lo que se hizo la GPU, eso da casi igual, y el resto del capítulo explica por qué.
+La GPU pierde en las tres filas, y donde más pierde es en sus propias cachés. La L1 de la CPU contesta en 1,4 nanosegundos. La de la GPU tarda 16, el doble de lo que tarda la otra con una cadena de un mega. Para lo que se hizo la GPU, eso da casi igual, y el resto del capítulo explica por qué.
 
 <Instrumento id="ins-escalera-de-latencias" />
 
@@ -74,7 +74,7 @@ Para medirlo, este kernel reparte los 256 MiB entre los hilos y los suma:
 
 <Salida ejemplo="latencia-o-caudal/caudal" paso="lee" />
 
-Con todos los hilos salen 245 de los 256, y otros programas de este volumen llegan a 248. Si en vez de leer se copia, y la mitad de lo que pasa por los cables son escrituras, se queda en unos 220. Ese último trozo no se consigue, porque la memoria pierde algo de tiempo en refrescarse y en cambiar de fila y de sentido.
+Con todos los hilos salen 245 de los 256, y otros programas de este volumen llegan a 248. <C id="memoria-global-de-gpu">Si en vez de leer se copia</C>, y la mitad de lo que pasa por los cables son escrituras, se queda en unos 220. Ese último trozo no se consigue, porque la memoria pierde algo de tiempo en refrescarse y en cambiar de fila y de sentido.
 
 Mira la segunda línea. Con 32 hilos, que en esta GPU van siempre juntos, salen 0,46 GB/s. Treinta y dos números de cuatro bytes son 128 bytes. A ese ritmo tardan 278 nanosegundos, y eso ya lo hemos visto. Es la latencia. Piden 128 bytes, esperan a que lleguen y piden otros 128.
 
@@ -102,7 +102,7 @@ Es la <Define id="ocultacion-de-latencia">ocultación de latencia</Define>. El d
 
 Solo sale bien si cambiar de hilo no cuesta nada. Cuando lo hace el sistema operativo hay que <C id="planificacion">guardar los registros de uno y traer los del otro</C>, y se van miles de ciclos. Aquí los registros de todos los hilos están dentro del núcleo a la vez, y en cada ciclo se elige de quién es la siguiente instrucción. Se llama <Define id="multihilo-de-grano-fino">multihilo de grano fino</Define> <F id="17-2024-eth-mutlu-gpu-architecture" en="diap. 14" />, y es en lo que la GPU gasta el sitio que no gasta en cachés. Cada una de sus 36 partes tiene 256 KB de registros, el doble que su caché L1 <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="págs. 8 y 10" />.
 
-Volvamos a la GPU de verdad. El programa del principio, el que persigue la cadena, lo puede ejecutar un hilo o muchos, cada uno empezando en otra casilla. Con 32 hilos, cada lectura tarda 424 nanosegundos.
+Volvamos a la GPU de verdad. El programa del principio, el que persigue la cadena, lo puede ejecutar un hilo o muchos, cada uno empezando en otra casilla. Con 32 hilos, cada lectura tarda 354 nanosegundos.
 
 <Predice id="treinta-y-seis-veces-mas" pregunta="Con 1152 hilos, treinta y seis veces más, ¿cuánto tarda cada lectura?">
   <Opcion>Unas treinta y seis veces más, porque la memoria es la misma</Opcion>
@@ -111,12 +111,12 @@ Volvamos a la GPU de verdad. El programa del principio, el que persigue la caden
   <Respuesta>
   <Salida ejemplo="latencia-o-caudal/muchos" paso="muchos" />
 
-  Pasa de 424 a 594 nanosegundos, y en ese tiempo hay treinta y seis veces más lecturas en marcha. De un hilo a 1152, cada uno tarda casi el doble y entre todos leen seiscientas veces más.
+  Pasa de 354 a 608 nanosegundos, y en ese tiempo hay treinta y seis veces más lecturas en marcha. De un hilo a 1152, cada uno tarda algo más del doble y entre todos leen casi quinientas veces más.
 
   </Respuesta>
 </Predice>
 
-Las dos últimas filas enseñan dónde se acaba. De 9216 hilos a 55 296 hay seis veces más, y entre todos no leen ni una casilla más por segundo. Lo que se multiplica por seis es la espera de cada uno, que llega a casi 20 microsegundos, porque los que se han añadido solo hacen cola.
+Las dos últimas filas enseñan dónde se acaba. De 9216 hilos a 55 296 hay seis veces más, y entre todos no leen ni una casilla más por segundo. Lo que se multiplica por seis es la espera de cada uno, que llega a 22 microsegundos, porque los que se han añadido solo hacen cola.
 
 ## Cuántos hacen falta
 
@@ -128,7 +128,7 @@ Cuando lo que se quiere llenar es la memoria, se cuentan bytes. Si contesta en 2
 
 La CPU también tapa esperas, y de tres maneras. Adivina qué se va a leer y lo pide antes, busca más adelante en el mismo hilo y, en muchos modelos, atiende a dos hilos por núcleo. Con lecturas seguidas basta con la primera, porque los datos ya están ahí cuando hacen falta.
 
-Con la cadena no sirve ninguna de las dos primeras. No hay nada que adivinar, y buscar más adelante tiene un límite. La ventana de este núcleo guarda 320 operaciones <F id="amd-2023-sog-zen4-57647" en="§2.10.3" />, y a 4 GHz los 112 nanosegundos de una lectura son unos 450 ciclos. Aunque solo hiciera una operación por ciclo, que es muy poco para él, se quedaría sin sitio en la ventana antes de que llegara el dato y tendría que pararse a esperarlo.
+Con la cadena no sirve ninguna de las dos primeras. No hay nada que adivinar, y todo lo que viene más adelante necesita justo el dato que falta. En un programa que sí tenga otras cosas que hacer, la segunda ayuda un rato. La ventana de este núcleo guarda 320 operaciones, la mitad si atiende a dos hilos <F id="amd-2023-sog-zen4-57647" en="§2.10.3" />, y los 112 nanosegundos de una lectura son 336 ciclos aunque vaya solo a 3 GHz. Haciendo una operación por ciclo, que es muy poco para él, la ventana se llena antes de que llegue el dato, y entonces se para a esperarlo.
 
 La GPU ni adivina ni busca más adelante. Lleva la tercera manera hasta el final, y por eso no le importa que las direcciones vayan en desorden, siempre que haya otros hilos con los que seguir.
 
@@ -142,7 +142,7 @@ Una máquina de caudal junta tres cosas, y ninguna es suya:
 - en cada núcleo, muchas unidades de cálculo que obedecen a <C id="simd">la misma instrucción</C>, para no pagar a un jefe por cada una;
 - en cada núcleo, muchos hilos entre los que elegir.
 
-Las tres están también en la CPU de este portátil. Tiene ocho núcleos, cada uno con unidades para dieciséis números y con dos hilos <F id="17-2025-stanford-cs149-multicore-simd" en="diap. 58 y 88" />. En la GPU son 36, 128 y 1536. La diferencia es de cantidad, y llega tan lejos que hay que programarla de otra manera.
+Las tres están también en la CPU de este portátil. Tiene ocho núcleos, y cada uno hace dieciséis multiplicaciones con suma por ciclo y atiende a dos hilos <F id="17-2025-stanford-cs149-multicore-simd" en="diap. 58 y 88" />. En la GPU son 36, 128 y 1536. La diferencia es de cantidad, y llega tan lejos que hay que programarla de otra manera.
 
 La clasificación de Flynn, que se usa desde 1966, separa los ordenadores con dos preguntas, cuántas series de instrucciones siguen a la vez y con cuántos datos trabaja cada una <F id="17-2024-llnl-barney-parallel-computing-tutorial" en="«Flynn’s Classical Taxonomy»" />. Una y una es SISD, el ordenador de los libros. Una instrucción para muchos datos es SIMD. Muchas para muchos, MIMD. (MISD, muchas para el mismo dato, se ha quedado casi sin ejemplos.) Las siglas se siguen usando, pero ya no sirven para poner una máquina en un cajón. Esta CPU es MIMD entre sus núcleos y SIMD dentro de cada uno, y la GPU, lo mismo.
 
@@ -209,6 +209,8 @@ En la CPU los calculan dos bucles, que se parecen mucho:
 
 Las tres respuestas están en la tabla, y todas son ciertas. 600 entre 2,3 son 260. 16 entre 2,3 son 7. Y con los viajes, la CPU acaba tres veces antes. Quien quiera vender una GPU puede elegir la primera fila y la cuarta, y no habrá escrito ningún número falso.
 
+A la GPU, además, se le ha perdonado una cosa. Las dos listas ya estaban <C id="cruzar-el-bus">fijadas</C> en la memoria cuando empezó a contar el reloj. Sin eso las copias irían a menos de la mitad de velocidad, y fijarlas cuesta varias veces lo que el viaje. Solo sale a cuenta si se van a mandar muchas veces.
+
 De esto trata un artículo de 2010 que se titula *Debunking the 100X GPU vs. CPU Myth*, algo así como desmontar el mito de las cien veces <F id="17-2010-lee-debunking-100x-gpu-cpu-isca" en="ficha" />. Muchas de esas mejoras salían de comparar un programa de GPU muy trabajado con uno de CPU que usaba un solo hilo y ninguna instrucción vectorial, como nuestra primera fila.
 
 Para que una comparación valga hay que poder contestar a estas preguntas:
@@ -231,7 +233,7 @@ El compilador ve el 10 y sabe que el bucle de dentro da diez vueltas. Lo desplie
 
 <Salida ejemplo="latencia-o-caudal/seno" paso="divisiones" />
 
-`fijo` tiene diez divisiones de dieciséis números a la vez, una por término. (Las cuarenta sueltas son para los que sobran al final, cuando no quedan dieciséis.) En `recibido` hay una sola, de un número, que se ejecuta diez veces para cada uno.
+`fijo` tiene diez divisiones de dieciséis números a la vez, una por término. (Las cuarenta sueltas son para los que sobran al final y para otra copia del bucle que va número a número, por si las dos listas se pisaran. El compilador no sabe que son distintas.) En `recibido` hay una sola, de un número, que se ejecuta diez veces para cada uno.
 
 Yo me lo encontré sin buscarlo. En la primera versión del programa, el hilo suelto llamaba a la función con un 10 escrito y los dieciséis hilos lo recibían de fuera, así que un hilo acababa antes que dieciséis. Cuando una medida dice algo así, antes de buscarle una explicación hay que mirar qué ha escrito el compilador.
 
@@ -245,7 +247,7 @@ En la GPU no hay dos versiones que comparar. Cada hilo escribe su programa con n
 
 Vuelve a la salida del kernel. En la segunda fila calcula diez veces seguidas el seno de cada número, y en la tercera, cien. El viaje es el mismo en las tres, unos 45 milisegundos. Lo que cambia es cuánto se hace con cada dato que ha viajado.
 
-Un hilo de la CPU necesita 63 milisegundos por cada seno. Si con diez por número se repartieran perfectamente entre los ocho núcleos serían unos 80, y la GPU acaba en 57. Con cien, casi 800 contra 164. En cuanto hay bastante que hacer con cada dato, el viaje se paga solo.
+Un hilo de la CPU necesita 63 milisegundos por cada seno. Con diez por número, repartidos perfectamente entre los ocho núcleos, serían unos 80, y la GPU acaba en 57. Con cien, casi 800 contra 164. Y eso escribiendo muy bien el programa de la CPU, porque si se meten las diez vueltas dentro del bucle, como en el kernel, el compilador no sabe vectorizarlo y tarda muchísimo más. Hay que ir por trozos de unos miles de números y llamar diez veces a `fijo` con cada uno. En cuanto hay bastante que hacer con cada dato, el viaje se paga solo.
 
 <Instrumento id="ins-cuando-gana-la-gpu" />
 
@@ -285,7 +287,7 @@ Con los números del capítulo, los senos de una lista que está en la memoria d
 - en la GPU, 25 microsegundos fijos y 0,74 nanosegundos por número, viajes incluidos.
 
 1. ¿A partir de cuántos números conviene la GPU?
-2. ¿Y si los números ya están en la memoria de la GPU y el resultado se queda allí? El kernel solo tarda 0,036 nanosegundos por número, y lanzarlo, 5,5 microsegundos.
+2. ¿Y si los números ya están en la memoria de la GPU y el resultado se queda allí? El kernel solo tarda 0,036 nanosegundos por número, y lanzarlo, 5,5 microsegundos. Calcula el corte y di si te lo crees.
 3. ¿Qué le cambiarías al problema para que conviniera aunque hubiera que viajar?
 
 <Pista>
@@ -297,7 +299,7 @@ En la primera, compara antes que nada los dos costes por número.
 <Solucion>
 
 1. Con ninguno. La GPU cuesta más por cada número y además tiene un coste fijo, así que cuantos más haya, más pierde.
-2. Hay que igualar 0,25 · n y 5500 + 0,036 · n, y sale n ≈ 25 700. Con cien mil números ya gana por más del doble.
+2. Hay que igualar 0,25 · n y 5500 + 0,036 · n, y sale n ≈ 25 700. No es de fiar. Esos 0,25 nanosegundos salieron de una lista de 64 millones, que no cabe en ninguna caché, y con 25 700 números cabe entera en la L2. Allí manda la cuenta y no la memoria. Además había ocho hilos, y crearlos cuesta más que lanzar el kernel. Con el hilo que ya está en marcha, que tarda casi 1 nanosegundo por número, el corte baja a unos 5800. Un número medido en un sitio no se puede llevar a otro sin pensarlo.
 3. Más cuentas por número. Con diez senos por cada uno, la CPU pasa a 1,2 nanosegundos, si se reparte bien, y la GPU a 0,89, y entonces gana la GPU desde unos 80 000 números. También sirve pedirle otras cosas a los mismos datos cuando ya están allí, y viajar solo una vez.
 
 </Solucion>
@@ -335,7 +337,7 @@ En `turnos.py`, cambia `ESPERA` a 261, los nanosegundos de esta GPU, y supón qu
 
 <Solucion>
 
-1. 261 / 10 + 1 son 27,1, y hacen falta 28. Con 27 se queda en el 99,6 %.
+1. 261 / 10 + 1 son 27,1, y hacen falta 28. Con 27 se queda en el 99,6 %, así que el último casi no trabaja.
 2. Con menos de los necesarios, sí, porque a cada uno le da tiempo a salir en cuanto recibe su dato. Con más, no. Los últimos solo entran cuando no puede ninguno de los de delante, y a veces no entran nunca. Con más hilos de la cuenta hay que decidir a quién se atiende, y elegir siempre al primero deja sin turno a los demás.
 
 </Solucion>

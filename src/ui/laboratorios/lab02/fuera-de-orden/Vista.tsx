@@ -59,7 +59,7 @@ function LoQueHaSalido({ estado, pieza }: Suyo) {
     <div className="orden-salidas">
       <b {...pieza('cuentas')}>{ciclo === 0 ? 'Sin empezar' : contar(ciclo, 'ciclo', 'ciclos')}</b>
       <span {...pieza('salida')}>
-        {contar(cuentas.retiradas, 'fuera', 'fuera')}
+        {contar(cuentas.retiradas, 'retirada', 'retiradas')}
         {cuentas.tiradas > 0 && `, ${contar(cuentas.tiradas, 'tirada', 'tiradas')}`}
       </span>
       {error === undefined ? (
@@ -102,14 +102,14 @@ function Ocupado({ estado, pieza }: Suyo) {
         data-lleno={siEs(atasco?.causa === 'bufer')}
         {...pieza('bufer')}
       >
-        <b>Búfer</b> {bufer} de {configuracion.bufer}
+        <b>Búfer</b> {bufer}/{configuracion.bufer}
       </span>
       <span
         style={nivel(estaciones.x + estaciones.f, caben)}
         data-lleno={siEs(atasco?.causa === 'estaciones')}
         {...pieza('estaciones')}
       >
-        <b>Esperan</b> {estaciones.x + estaciones.f} de {caben}
+        <b>Esperan</b> {estaciones.x + estaciones.f}/{caben}
       </span>
       <span data-atasco={siEs(atasco !== null)} {...pieza('frente')}>
         <b>{atasco === null ? 'Entran' : 'No entran'}</b> {frente}
@@ -117,6 +117,13 @@ function Ocupado({ estado, pieza }: Suyo) {
     </div>
   );
 }
+
+/** Un puerto que no admite otra. Con sitio, pone además «hasta». */
+const Candado = () => (
+  <svg className="orden-candado" viewBox="0 0 10 12" aria-hidden>
+    <path d="M1 5h8v6H1ZM3 5V3a2 2 0 0 1 4 0v2" />
+  </svg>
+);
 
 function Puertos({ estado, pieza }: Suyo) {
   const { configuracion, enVuelo, ocupadas, ciclo } = estado;
@@ -138,7 +145,13 @@ function Puertos({ estado, pieza }: Suyo) {
               {dentro.map(({ id }) => (
                 <Numero key={id} id={id} />
               ))}
-              {cerrado !== undefined && <small>hasta {cerrado.hasta}</small>}
+              {cerrado !== undefined && (
+                <small>
+                  <i className="orden-de-largo">hasta </i>
+                  <Candado />
+                  {cerrado.hasta}
+                </small>
+              )}
             </span>
           </span>
         );
@@ -166,24 +179,27 @@ function TrozoDibujado({
 function Instruccion({ estado, una, pieza }: Suyo & { readonly una: EnVuelo }) {
   const { ciclo } = estado;
   const { fase, id, resultado, destino, parada } = una;
-  const medidas: Medidas = { '--carril': CARRIL[fase], '--hecho': hechoDe(una, ciclo) };
+  const carril: Medidas = { '--carril': CARRIL[fase] };
+  const hecho: Medidas = { '--hecho': hechoDe(una, ciclo) };
   return (
-    <div
-      className="orden-tira"
-      style={medidas}
-      data-fase={fase}
-      data-lista={siEs(estaLista(una, estado))}
-      data-fallo={siEs(parada !== null)}
-      {...pieza(idDeInstruccion({ id }))}
-    >
-      <code>
-        {trozosDe(una, estado).map((trozo, lugar) => (
-          <TrozoDibujado key={trozo.operando?.parte ?? lugar} trozo={trozo} pieza={pieza} />
-        ))}
-      </code>
-      {fase === 'terminada' && resultado !== null && destino !== null && (
-        <b className="orden-resultado">{escrito(destino.registro.banco, resultado)}</b>
-      )}
+    <div className="orden-carriles" style={carril}>
+      <div
+        className="orden-tira"
+        style={hecho}
+        data-fase={fase}
+        data-lista={siEs(estaLista(una, estado))}
+        data-fallo={siEs(parada !== null)}
+        {...pieza(idDeInstruccion({ id }))}
+      >
+        <code>
+          {trozosDe(una, estado).map((trozo, lugar) => (
+            <TrozoDibujado key={trozo.operando?.parte ?? lugar} trozo={trozo} pieza={pieza} />
+          ))}
+        </code>
+        {fase === 'terminada' && resultado !== null && destino !== null && (
+          <b className="orden-resultado">{escrito(destino.registro.banco, resultado)}</b>
+        )}
+      </div>
     </div>
   );
 }
@@ -193,42 +209,50 @@ function Carrera({ estado, pieza, relacion }: Suyo & Pick<Props, 'relacion'>) {
   const conSitio = new Set(enElBufer(estado).map(({ id }) => id));
   const primera = enVuelo.find(({ fase }) => fase === 'esperando')?.id;
   return (
-    <div className="orden-lista banco__desliza">
-      <div className="orden-renglones">
-        {enVuelo.map((una) => (
-          <div
-            key={una.id}
-            className="orden-renglon"
-            data-turno={siEs(configuracion.enOrden && una.id === primera)}
-          >
-            {conSitio.has(una.id) ? (
-              <span
-                className="orden-sitio"
-                data-tapado={siEs(una.fase === 'terminada')}
-                {...pieza(`rob-${una.id}`)}
-              >
-                <Numero id={una.id} />
-              </span>
-            ) : (
-              <span className="orden-fuera">
-                <Numero id={una.id} />
-              </span>
-            )}
-            <Instruccion estado={estado} una={una} pieza={pieza} />
-          </div>
-        ))}
-        <svg
-          className="orden-hilos"
-          viewBox={`0 0 10 ${Math.max(1, enVuelo.length) * RENGLON}`}
-          preserveAspectRatio="none"
-          aria-hidden
-        >
-          {hilosDe(estado).map(({ de, a, camino }) => (
-            <path key={`${de} ${a}`} d={camino} {...relacion(de, a)} />
+    <>
+      <p className="orden-ejes" aria-hidden>
+        <span>entra</span>
+        <span>espera</span>
+        <span>trabaja</span>
+        <span>hecha</span>
+      </p>
+      <div className="orden-lista banco__desliza">
+        <div className="orden-renglones">
+          {enVuelo.map((una) => (
+            <div
+              key={una.id}
+              className="orden-renglon"
+              data-turno={siEs(configuracion.enOrden && una.id === primera)}
+            >
+              {conSitio.has(una.id) ? (
+                <span
+                  className="orden-sitio"
+                  data-tapado={siEs(una.fase === 'terminada')}
+                  {...pieza(`rob-${una.id}`)}
+                >
+                  <Numero id={una.id} />
+                </span>
+              ) : (
+                <span className="orden-fuera">
+                  <Numero id={una.id} />
+                </span>
+              )}
+              <Instruccion estado={estado} una={una} pieza={pieza} />
+            </div>
           ))}
-        </svg>
+          <svg
+            className="orden-hilos"
+            viewBox={`0 0 10 ${Math.max(1, enVuelo.length) * RENGLON}`}
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            {hilosDe(estado).map(({ de, a, camino }) => (
+              <path key={`${de} ${a}`} d={camino} {...relacion(de, a)} />
+            ))}
+          </svg>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -249,7 +273,7 @@ function NombreDibujado({
           data-falta={siEs(valor === null)}
           {...pieza(cual)}
         >
-          <small>{fisico}</small> <b data-valor>{valor ?? '…'}</b>
+          <small>{fisico}</small> <b data-valor>{valor ?? '?'}</b>
         </span>
       ))}
     </div>

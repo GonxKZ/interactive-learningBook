@@ -12,7 +12,7 @@ const ecuacion: Ecuacion = {
       nombre: 'lo que se aparta uno',
       seLee: 'ese',
       queEs:
-        'Lo que suele apartarse un solo intento de lo que se busca, comparado con lo que se busca. En la primera imagen del capítulo es un 500 %.',
+        'Lo que suele apartarse un solo intento de lo que se busca, comparado con lo que se busca. En un camino de luz del cuarto es alrededor de un 500 %.',
       unidad: ['%', '%'],
       minimo: 1,
       maximo: 10000,
@@ -48,10 +48,10 @@ const ecuacion: Ecuacion = {
     desarrollo: ['500 % / √1024', '500 % / 32', '15,6 %'],
   },
   limites:
-    'Los intentos tienen que ser independientes. Con uno en cada casilla baja más deprisa, y si de vez en cuando sale un número enorme baja más despacio de lo que dice, porque $s$ no se conoce bien hasta que ha salido unas cuantas veces.',
+    'Los intentos tienen que ser independientes. Con uno en cada casilla baja más deprisa, y si de vez en cuando sale un número enorme baja más despacio de lo que dice, porque la $s$ no se conoce bien hasta que ha salido unas cuantas veces.',
   cita: {
-    recurso: '15_lib_2025_shirley_black_hollasch_ray_tracing_the_rest_of_your_life',
-    lugar: '§ A Simple Monte Carlo Program',
+    recurso: 'georges-2007-statistical-eval',
+    lugar: '§3.2, p. 6',
   },
 };
 

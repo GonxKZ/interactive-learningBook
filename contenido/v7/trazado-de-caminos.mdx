@@ -4,7 +4,7 @@ Las letras de abajo son una imagen. Hay un cuarto cerrado con una lámpara cuadr
 
 A cada punto le llega luz de la lámpara y también de las paredes, que la han recibido de la lámpara, del suelo o de otras paredes. Habría que sumar todos los recorridos posibles, y no se acaban nunca. Este programa ha seguido uno por punto, elegido al azar. Casi todos han dado con poca luz y unos pocos con muchísima, y lo que se ve es sobre todo la suerte de cada uno.
 
-Con 65 536 recorridos por punto sale esto otro:
+Con 65 536 recorridos por punto sale esto otro:
 
 <Salida ejemplo="trazado-de-caminos/cuarto" paso="buena" />
 
@@ -140,13 +140,13 @@ Hasta aquí se han tirado dados sin decir por qué está permitido. Un caso más
 
 <Salida ejemplo="trazado-de-caminos/cuarto" paso="pi" />
 
-Sumar los resultados de muchos intentos y dividir por cuántos son se llama <Define id="integracion-de-monte-carlo">integración de Monte Carlo</Define>. Sirve para cualquier área, volumen o suma de infinitas cosas de las que se pueda coger una al azar, y la luz que llega a un punto desde todas las direcciones es una suma así.
+Sumar los resultados de muchos intentos y dividir por cuántos son se llama <Define id="integracion-de-monte-carlo">integración de Monte Carlo</Define>. Sirve para cualquier área, volumen o suma de infinitas cosas de las que se pueda coger una al azar. La <T id="ecuacion-de-render">ecuación de render</T> es una de ellas, porque junta lo que llega a un punto desde todas las direcciones.
 
 La columna del fallo se ha sacado repitiendo la cuenta 400 veces con puntos distintos. Baja con la raíz, y es por cómo se juntan los errores. Cada punto se equivoca por su cuenta, unos por arriba y otros por abajo, así que al sumar N los errores se compensan en parte y el total crece con la raíz de N en vez de con N. Al dividir por N queda uno entre la raíz:
 
 <Ecuacion id="ec-fallo-de-una-media" />
 
-La $s$ es cuánto se aparta un solo intento, la raíz de su <T id="varianza">varianza</T>. En la fórmula no sale cuántas dimensiones tiene el problema, y esa es la gracia del método. Una rejilla con diez puntos por lado tiene cien en un cuadrado y un billón en doce dimensiones. Aquí se tiran los que se quiera.
+La $s$ es lo que suele apartarse un solo intento. En estadística la llaman desviación típica, y a su cuadrado, varianza. En la fórmula no sale cuántas dimensiones tiene el problema, y esa es la gracia del método. Una rejilla con diez puntos por lado tiene cien en un cuadrado y un billón en doce dimensiones. Aquí se tiran los que se quiera.
 
 Se puede hacer algo con N, que es caro, o con $s$. De eso van los tres apartados siguientes.
 
@@ -162,9 +162,9 @@ Al tirar puntos al azar unos caen juntos y quedan claros en otros sitios. Se pue
 
 <Salida ejemplo="trazado-de-caminos/cuarto" paso="celdas" />
 
-En el cuadrado, con los mismos 4096 puntos, el fallo es casi siete veces más pequeño. Las casillas que quedan enteras dentro del círculo, o enteras fuera, aciertan siempre. Solo pueden fallar las que cruza el borde, que son unas cien.
+En el cuadrado, con los mismos 4096 puntos, el fallo es casi siete veces más pequeño. Las casillas que quedan enteras dentro del círculo, o enteras fuera, aciertan siempre. Solo pueden fallar las que cruza el borde, que son 127.
 
-Bajando por la tabla la ventaja se va perdiendo. Con doce dimensiones no hay más que dos casillas por lado, y casi todas las cruza el borde. Un camino de luz tiene muchas dimensiones, porque cada rebote necesita dos números al azar para decir hacia dónde va <F id="15_lib_2025_shirley_black_hollasch_ray_tracing_the_rest_of_your_life" en="§ Stratified Samples (Jittering)" />. Por eso el libro reparte en casillas el sitio del píxel por el que pasa el rayo, que son dos dimensiones, y deja al azar todo lo demás.
+Bajando por la tabla la ventaja se va perdiendo. Con doce dimensiones no hay más que dos casillas por lado, y ninguna cabe entera dentro. Todos los aciertos salen de casillas que podían fallar. Un camino de luz tiene muchas dimensiones, porque cada rebote necesita dos números al azar para decir hacia dónde va <F id="15_lib_2025_shirley_black_hollasch_ray_tracing_the_rest_of_your_life" en="§ Stratified Samples (Jittering)" />. Por eso el libro reparte en casillas el sitio del píxel por el que pasa el rayo, que son dos dimensiones, y deja al azar todo lo demás.
 
 ## Mirar más hacia donde viene la luz
 
@@ -196,7 +196,7 @@ Lo que llega es el coseno, y la densidad es el coseno partido por π. Al dividir
   </Respuesta>
 </Predice>
 
-Elegir una densidad parecida a lo que se quiere sumar se llama <Define id="muestreo-por-importancia">muestreo por importancia</Define>. Cuanto más se parezcan, antes se llega, y si fueran iguales bastaría una vez <F id="15_lib_2025_shirley_black_hollasch_ray_tracing_the_rest_of_your_life" en="§ Approximating Distributions" />. Casi nunca se puede, porque para eso hay que saber ya lo que se está buscando. Con el cielo más claro arriba el coseno deja de ser perfecto, y todavía falla cuatro veces menos que mirar a todas partes, que es ahorrarse catorce miradas de cada quince.
+Elegir una densidad parecida a lo que se quiere sumar se llama <Define id="muestreo-por-importancia">muestreo por importancia</Define>. Cuanto más se parezcan, antes se llega, y si fueran iguales bastaría una vez <F id="15_lib_2025_shirley_black_hollasch_ray_tracing_the_rest_of_your_life" en="§ Approximating Distributions" />. Casi nunca se puede, porque para eso hay que saber ya lo que se está buscando. Con el cielo más claro arriba el coseno deja de ser perfecto, y todavía falla casi cuatro veces menos que mirar a todas partes, que es ahorrarse trece miradas de cada catorce.
 
 Es lo que hacía el material mate sin decirlo. Al sumar a la normal un paso al azar salen justo esas direcciones, y por eso en `en_mate` no hay ni un coseno ni una división.
 
@@ -230,7 +230,9 @@ Una dirección que ha salido apuntando a la lámpara podría haber salido tambi�
 
 En una habitación, la luz sale de la lámpara, rebota y a veces entra en el ojo. Casi nunca, porque el ojo es muy pequeño. Aquí se va del ojo a la lámpara, y se puede porque los modelos de reflexión que se usan dan lo mismo en los dos sentidos. Si un sitio manda hacia ti una décima parte de lo que le llega de la lámpara, mandaría a la lámpara una décima de lo que le llegara de ti. En PBRT lo dicen así, que la física en la que se basa es reversible en el tiempo <F id="15_lib_2023_pharr_jakob_humphreys_pbrt4_system_overview" en="§ 1.3.6" />.
 
-Con esto ya están las piezas del <Define id="trazado-de-caminos">trazado de caminos</Define>. En cada choque se elige una dirección, echando a suertes si se apunta a la lámpara o decide el material:
+Con esto ya están las piezas del <Define id="trazado-de-caminos">trazado de caminos</Define>. El nombre es de James Kajiya, que lo propuso en <Hito id="ms-1986-bsp-kajiya-graphics-foundations">1986</Hito> en el mismo artículo de la ecuación <F id="15_pap_1986_kajiya_the_rendering_equation_siggraph" en="p. 148" />. Una imagen de 256 por 256 puntos con 40 caminos en cada uno le costó casi nueve horas de un IBM 4341 <F id="15_pap_1986_kajiya_the_rendering_equation_siggraph" en="p. 149" />.
+
+En cada choque se elige una dirección, echando a suertes si se apunta a la lámpara o decide el material:
 
 <Codigo ejemplo="trazado-de-caminos/cuarto" archivo="caminos.hpp" region="elige" />
 
@@ -252,17 +254,21 @@ El suelo que está junto a la pared sale teñido, y no lo ha programado nadie. L
 
 <Desarrolla tema="cuando-parar" />
 
-Del cuarto no se sale. Un camino podría rebotar para siempre, y en cada choque quedaría un poco menos de luz. Lo primero que se piensa es poner un tope <F id="15_lib_2025_shirley_black_hollasch_ray_tracing_in_one_weekend" en="§ Limiting the Number of Child Rays" />. ¿Dónde?
+Del cuarto no se sale, y un camino podría rebotar para siempre. En la ecuación pasa lo mismo. La luz que llega a un punto ha salido de otro, y si en su sitio se vuelve a escribir la ecuación, y así una vez detrás de otra, queda una suma que no se acaba. Primero va la luz que viene derecha de la lámpara, luego la que ha rebotado una vez, luego la que ha rebotado dos <F id="15_pap_1986_kajiya_the_rendering_equation_siggraph" en="p. 145" />. Los sumandos acaban siendo muy pequeños, porque ninguna pared devuelve todo lo que recibe.
+
+Lo primero que se piensa es poner un tope <F id="15_lib_2025_shirley_black_hollasch_ray_tracing_in_one_weekend" en="§ Limiting the Number of Child Rays" />. ¿Dónde?
 
 <Salida ejemplo="trazado-de-caminos/cuarto" paso="rebotes" />
 
-La primera tabla dice en qué rebote se ha encontrado la luz. Con cuatro ya está el 76 %, y el resto se reparte en una cola larga. La luz que dan los rebotes que no se hacen no la repone nadie, así que con el tope en cuatro la imagen se queda con tres cuartos de la luz, por muchos caminos que se lancen. En la segunda tabla se ve. Con 16 caminos es la que menos falla, porque tiene menos cosas que puedan salir mal. Con 4096 es la peor.
+La primera tabla son esos sumandos, medidos. Con cuatro ya está el 76 %, y el resto se reparte en una cola larga. La luz que dan los rebotes que no se hacen no la repone nadie, así que con el tope en cuatro la imagen se queda con tres cuartos de la luz, por muchos caminos que se lancen. En la segunda tabla se ve. Con 16 caminos es la que menos falla, porque tiene menos cosas que puedan salir mal. Con 4096 es la peor.
 
 La <Define id="ruleta-rusa">ruleta rusa</Define> corta sin quitar luz. Pasados unos rebotes, en cada uno se tira un dado para ver si el camino sigue, y cuanto menos luz quede, menos probable es:
 
 <Codigo ejemplo="trazado-de-caminos/cuarto" archivo="caminos.hpp" region="ruleta" />
 
-Los que siguen llevan la parte de los que se han quedado. Si solo sigue uno de cada cuatro, su luz cuenta por cuatro. La media es la misma y casi todos los caminos que iban a aportar poco se han acabado antes. En el cuarto salen 3,5 rayos por camino en lugar de 6, y el fallo queda más o menos donde estaba. Se suele empezar después de unos cuantos rebotes y poner un tope a la probabilidad, que aquí es 0,95, para que tampoco un camino entre espejos dure siempre <F id="15_lib_2021_marrs_shirley_wald_ray_tracing_gems_2" en="p. 225" />.
+Los que siguen llevan la parte de los que se han quedado. Si solo sigue uno de cada cuatro, su luz cuenta por cuatro, y la media es la misma.
+
+En el cuarto salen 3,5 rayos por camino en lugar de 6. El fallo sube cerca de un tercio, porque unos pocos caminos cargan con la luz de muchos. Con los rayos ahorrados se pueden lanzar siete por cada cuatro, y entonces empatan. Aquí la ruleta no ha dado una imagen mejor. Lo que ha hecho es que dé igual dónde esté el tope, que se puede poner en 64 o en mil sin pagarlo y sin perder luz. Se suele empezar después de unos cuantos rebotes y poner un tope a la probabilidad, que aquí es 0,95, para que tampoco un camino entre espejos dure siempre <F id="15_lib_2021_marrs_shirley_wald_ray_tracing_gems_2" en="p. 225" />.
 
 ## Mover el rayo cuesta menos que mover el objeto
 
@@ -280,9 +286,9 @@ Hay dos sitios donde equivocarse, y los dos dan una imagen que parece buena de l
 
 <Salida ejemplo="trazado-de-caminos/cuarto" paso="huevo" />
 
-Al estirar el rayo su dirección deja de medir 1, y da pena no arreglarlo. Pero si se arregla, `t` cuenta metros del espacio de la canica, y al compararla con la de otro objeto gana el que no está delante. Dejándola como sale, la misma `t` vale en los dos espacios. El otro error es la normal. Si se mueve como si fuera un punto se queda torcida, porque al estirar un huevo hacia arriba sus lados se ponen más verticales, y las normales, más horizontales. Hay que usar la inversa cambiando filas por columnas.
+Al estirar el rayo su dirección deja de medir 1, y da pena no arreglarlo. Pero si se arregla, `t` cuenta metros del espacio de la canica, y al compararla con la de otro objeto gana el que no está delante. Dejándola como sale, la misma `t` vale en los dos espacios. El otro error es la normal. Si se mueve como si fuera un punto se queda torcida, porque al estirar un huevo hacia arriba sus lados se ponen más verticales, y las normales, más horizontales. Hay que usar la inversa cambiando filas por columnas. {/* sin enlazar: por columnas */}
 
-Con esto, un modelo de un millón de triángulos se puede poner mil veces en una escena guardándolo una sola vez. Lo que se repite son doce números por <T id="instancia">instancia</T>, y es como funciona el árbol de arriba de una <T id="estructura-de-dos-niveles">estructura de dos niveles</T>.
+Con esto, un modelo de un millón de triángulos se puede poner mil veces en una escena guardándolo una sola vez. Lo que se repite son doce números por copia, y es como funciona el árbol de arriba de una <T id="estructura-de-dos-niveles">estructura de dos niveles</T>.
 
 ## Con materiales distintos, un solo programa hace esperar
 
@@ -295,6 +301,8 @@ En la CPU cada hilo lleva su camino, y si uno acaba antes empieza otro. En una t
 En la escena de este ejemplo hay ocho materiales, y cada uno es un trozo de programa distinto:
 
 <Codigo ejemplo="trazado-de-caminos/tarjeta" archivo="ondas.cu" region="material" />
+
+La `n` es cuántas capas de ruido se suman para sacar el dibujo de la superficie, y con ella se hace un material más barato o más caro.
 
 Los 32 caminos de un grupo salen del ojo juntos, y al segundo rebote cada uno ha dado en una cosa. El grupo pasa por el primer material con los que hayan caído en él mientras los demás esperan, luego por el segundo, y así.
 
@@ -315,7 +323,7 @@ La alternativa es no dejar que un hilo se quede con su camino. Se hace todo por 
 
 <Salida ejemplo="trazado-de-caminos/tarjeta" paso="ondas" />
 
-Con las colas la velocidad no depende casi de lo que cueste el material. Lo que tarda es sacar cada camino de la memoria de la tarjeta y volver a guardarlo, 76 bytes en cada rebote. En el megakernel esos números están en los registros y no se mueven. Hace falta que el material sea caro para que esperar cueste más que copiar.
+Con las colas la velocidad no depende casi de lo que cueste el material. Lo que tarda es sacar cada camino de la <T id="memoria-global">memoria de la tarjeta</T> y volver a guardarlo, 76 bytes en cada rebote. En el megakernel esos números están en los registros y no se mueven. Hace falta que el material sea caro para que esperar cueste más que copiar. Con dieciséis capas de ruido se igualan, y con sesenta y cuatro las colas van casi tres veces más deprisa.
 
   </Respuesta>
 </Predice>
@@ -342,13 +350,15 @@ Después se junta con los vecinos. Un punto solo se mezcla con otro si miran hac
 
 <Codigo ejemplo="trazado-de-caminos/cuarto" archivo="pocas.cpp" region="vuelta" />
 
-Se dan cinco vueltas, y en cada una los vecinos se cogen al doble de distancia. Con veinticinco lecturas en cada una se abarca un cuadrado de 65 por 65 <F id="15_pap_2017_schied_svgf_real_time_denoising_hpg" en="p. 5" />. Y se filtra solo la luz. El color de cada superficie se quita antes de empezar y se pone al acabar, para que el dibujo de una alfombra no se borre como si fuera grano <F id="15_pap_2017_schied_svgf_real_time_denoising_hpg" en="p. 4" />.
+Se dan cinco vueltas de veinticinco lecturas, y en cada una los vecinos se cogen al doble de distancia. Las de la última abarcan un cuadrado de 65 por 65 <F id="15_pap_2017_schied_svgf_real_time_denoising_hpg" en="p. 5" />. Y se filtra solo la luz. El color de cada superficie se quita antes de empezar y se pone al acabar, para que el dibujo de una alfombra no se borre como si fuera grano <F id="15_pap_2017_schied_svgf_real_time_denoising_hpg" en="p. 4" />.
 
 <Salida ejemplo="trazado-de-caminos/cuarto" paso="pocas" />
 
 Las dos imágenes tienen un camino por punto en cada fotograma. El artículo da 10 milisegundos para una pantalla de 1920 por 1080, en una tarjeta de entonces <F id="15_pap_2017_schied_svgf_real_time_denoising_hpg" en="p. 1" />.
 
-La última columna es la media de dieciséis imágenes hechas por separado. Sin filtro el fallo se queda en la cuarta parte, como toca. Con el filtro apenas baja. El borde de una sombra se ha mezclado un poco con lo de al lado, y en las dieciséis se ha mezclado igual. También se paga cuando algo cambia. Si se apaga la lámpara, a los diez fotogramas todavía queda un 11 % de su luz en la pared.
+Con un camino por punto y el filtro la imagen falla como si se hubieran lanzado sesenta. La última columna es la media de dieciséis imágenes hechas por separado. Sin filtro el fallo se queda en la cuarta parte, como toca. Con el filtro apenas baja, porque lo que queda ya no es grano. El programa dice dónde está. Ocho décimas partes las ponen tres puntos de la canica de metal, los del reflejo de la lámpara. Los vecinos son de la misma superficie y miran casi hacia el mismo lado, así que el filtro los junta, y el reflejo sale apagado y más ancho. En las dieciséis imágenes lo ha hecho igual. Los autores avisan de que les pasa, que un reflejo con grano sale borroso <F id="15_pap_2017_schied_svgf_real_time_denoising_hpg" en="p. 11" />.
+
+También se paga cuando algo cambia. Si se apaga la lámpara, a los diez fotogramas todavía queda un 11 % de su luz en la pared.
 
 ## Quedarse con uno de una fila que no se sabe cuándo acaba
 
@@ -386,7 +396,7 @@ El mismo cuarto tiene ahora dos mil bombillas de fuerzas muy distintas, y se mir
 
 <Codigo ejemplo="trazado-de-caminos/cuarto" archivo="muchas.cpp" region="juntar" />
 
-La manera corta es dividir entre todas las que han pasado, `s.vistas`. La otra cuenta solo las de los puntos que habrían podido sacar esa bombilla.
+La manera corta es dividir entre todas las que han pasado, `s.vistas`. La otra cuenta solo las de los puntos que habrían podido sacar esa bombilla. Si el que la ha elegido no la ve, la suelta. De lo contrario se la prestaría en la vuelta siguiente a otro que sí la ve, y en la imagen sobraría luz.
 
 <Predice
   id="la-luz-que-falta"
@@ -401,7 +411,7 @@ La manera corta es dividir entre todas las que han pasado, `s.vistas`. La otra c
 
 <Salida ejemplo="trazado-de-caminos/cuarto" paso="muchas" />
 
-Con los vecinos falta un 6 % de la luz, y juntando también fotogramas, un 17 %. Un vecino que está en el lado de sombra de la canica no podía elegir nunca la bombilla que te alumbra a ti. Al dividir entre sus 32 candidatas como si hubiera podido, tu luz sale más baja.
+Con los vecinos falta un 5 % de la luz, y juntando también fotogramas, un 17 %. Un vecino que está en el lado de sombra de la canica no podía elegir nunca la bombilla que te alumbra a ti. Al dividir entre sus 32 candidatas como si hubiera podido, tu luz sale más baja.
 
   </Respuesta>
 </Predice>
@@ -431,8 +441,8 @@ En la salida de `pi`, la última columna es lo que se aparta un solo punto. La e
 <Solucion>
 
 1. Sale 3,2, y se aparta 0,06. El fallo típico con cien puntos es 1,64 / 10 = 0,16, así que ha habido suerte.
-2. La raíz de N tiene que ser 1,64 / 0,01 = 164, y N, unos 27 000.
-3. Para fallar 6,6 veces menos hacen falta 6,6 · 6,6 ≈ 44 veces más, unos 178 000 puntos en lugar de 4096.
+2. La raíz de N tiene que ser 1,64 / 0,01 = 164, y N, unos 27 000.
+3. Para fallar 6,6 veces menos hacen falta 6,6 · 6,6 ≈ 44 veces más, unos 178 000 puntos en lugar de 4096.
 
 </Solucion>
 
@@ -486,8 +496,8 @@ Es la función `pasa`, con peso 1. ¿Con qué probabilidad se queda la primera l
 <Salida ejemplo="trazado-de-caminos/cuarto" paso="linea" />
 
 2. El peso es la longitud de la línea, y lo demás no cambia.
-3. Con la suma sin actualizar, la primera se compara con 0 y no entra. La segunda se compara con 1, y entra siempre. A partir de ahí todas las nuevas entran más de la cuenta, y las últimas salen de más.
-4. Tres reservas a la vez, cada una con sus dados. Puede salir la misma línea en dos. Si tienen que ser distintas hace falta otro algoritmo, que guarda tres y cuando entra una nueva echa a otra al azar.
+3. La primera no sale nunca. Entra, como tiene que ser, pero la segunda se compara con un 1 en lugar de un 2 y le quita el sitio siempre. Entre las demás el reparto queda igual, y por eso cuesta darse cuenta. Con mil líneas nadie echa de menos una.
+4. Con tres reservas a la vez, cada una con sus dados. Puede salir la misma línea en dos. Si tienen que ser distintas hace falta otro algoritmo, que guarda tres y cuando entra una nueva echa a otra al azar.
 
 </Solucion>
 
@@ -511,7 +521,7 @@ Un rebote son dos rayos, uno para saber dónde da y otro para saber si le llega 
 
 Una que funciona.
 
-1. Con 3 milisegundos para filtrar quedan 7,7 para rayos. Son 18 millones, casi nueve por píxel, si la tarjeta no hiciera nada más. Leer materiales y texturas en cada choque puede llevarse más de la mitad, así que se cuenta con cuatro.
+1. Con 3 milisegundos para filtrar quedan 7,7 para rayos. Son 18 millones, casi nueve por píxel, si la tarjeta no hiciera nada más. Leer materiales y texturas en cada choque puede llevarse más de la mitad, así que hago la cuenta con cuatro.
 2. Lo que ve la cámara se dibuja con triángulos, y no gasta rayos. Uno va a una lámpara elegida con una reserva entre treinta candidatas. Otro sale según el material, y donde da se apunta a otra lámpara, que es el tercero. El cuarto se guarda para seguir un segundo rebote, o para comprobar si los vecinos ven la bombilla que prestan.
 3. En el tope de rebotes, porque en este capítulo con dos había la mitad de la luz, y la que falta es suave y se puede añadir a ojo. En el filtro, porque sin él no hay imagen. En la reserva de los vecinos no me fiaría sin mirarlo. Para comprobarlo se deja la cámara quieta, se promedian unos miles de fotogramas del método completo y se comparan con otros tantos sin tope, sin filtro y sin vecinos. Lo que quede de diferencia es sesgo, y se mira dónde está. Un poco por todas partes no importa. Una sombra que falta, sí.
 

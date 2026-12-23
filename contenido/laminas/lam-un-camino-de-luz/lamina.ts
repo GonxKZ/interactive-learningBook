@@ -5,7 +5,10 @@ import type { Cita } from '#dominio/compartido/identificadores.ts';
 const VIDA = '15_lib_2025_shirley_black_hollasch_ray_tracing_the_rest_of_your_life';
 const FIN = '15_lib_2025_shirley_black_hollasch_ray_tracing_in_one_weekend';
 const PBRT: Cita = { recurso: '15_lib_2023_pharr_jakob_humphreys_pbrt4_system_overview', lugar: '§ 1.3.6' };
-const KAJIYA: Cita = { recurso: '15_pap_1986_kajiya_the_rendering_equation_siggraph', lugar: 'pp. 148 y 149' };
+const KAJIYA: Cita = {
+  recurso: '15_pap_1986_kajiya_the_rendering_equation_siggraph',
+  lugar: 'pp. 148 y 149',
+};
 const VENTANA: Cita = { recurso: FIN, lugar: '§ Sending Rays Into the Scene' };
 const MATE: Cita = { recurso: FIN, lugar: '§ True Lambertian Reflection' };
 const MEZCLA: Cita = { recurso: VIDA, lugar: '§ Mixture Densities' };
@@ -106,7 +109,8 @@ const piezas: readonly Pieza[] = [
     nombre: 'El cuarto',
     categoria: 'ilustracion',
     queEs: 'Una caja de 7,4 metros de ancho y 4 de alto, sin ventanas y con tres canicas de dos metros.',
-    porQue: 'Como está cerrado, un rayo siempre da en algo. Si acaba es porque ha encontrado la lámpara o porque se le corta.',
+    porQue:
+      'Como está cerrado, un rayo siempre da en algo. Si acaba es porque ha encontrado la lámpara o porque se le corta.',
     termino: 'ruleta-rusa',
     cita: PBRT,
   },
@@ -230,6 +234,18 @@ const lamina: Lamina = {
       explicacion: 'El material del suelo ha echado los dados.',
     },
     {
+      tipo: 'controla',
+      desde: 'cuarto/techo',
+      hacia: 'camino/a-la-canica',
+      explicacion: 'Solo puede mandar el rayo hacia abajo.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'cuarto/canica',
+      hacia: 'camino/a-la-lampara',
+      explicacion: 'Le ha tocado apuntar a la lámpara, y desde donde está se ve.',
+    },
+    {
       tipo: 'transforma',
       desde: 'cuarto/pared',
       hacia: 'cuentas/queda',
@@ -260,7 +276,10 @@ const lamina: Lamina = {
       titulo: 'Del ojo a la lámpara',
       pasos: [
         { pieza: 'imagen/letra', texto: 'El rayo sale del ojo y pasa por una letra. Queda 1 de cada color.' },
-        { pieza: 'cuarto/suelo', texto: 'Da en el suelo a 9,2 metros. Se echa a suertes, y elige el material.' },
+        {
+          pieza: 'cuarto/suelo',
+          texto: 'Da en el suelo a 9,2 metros. Se echa a suertes, y elige el material.',
+        },
         {
           pieza: 'cuarto/pared',
           texto: 'Llega a la pared con 1,50 de rojo, 1,46 de verde y 1,40 de azul.',
@@ -284,7 +303,10 @@ const lamina: Lamina = {
         { pieza: 'cuarto/lampara', texto: 'Sale blanca de un sitio cualquiera de la lámpara.' },
         { pieza: 'cuarto/canica', texto: 'Alumbra la canica, que la reparte hacia todas partes.' },
         { pieza: 'cuarto/techo', texto: 'Un poco sube al techo, que está a oscuras.' },
-        { pieza: 'cuarto/pared', texto: 'Del techo baja a la pared. De lo que sale de ella, casi todo es rojo.' },
+        {
+          pieza: 'cuarto/pared',
+          texto: 'Del techo baja a la pared. De lo que sale de ella, casi todo es rojo.',
+        },
         { pieza: 'cuarto/suelo', texto: 'Tiñe el suelo.' },
         { pieza: 'ojo', texto: 'Y del suelo, una parte muy pequeña entra en el ojo.' },
       ],

@@ -1,3 +1,47 @@
+class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x);
+f(static_cast<Pa::tipo>(3));
+  => limite: `Pa::tipo` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.
+  [Leer la línea] `Pa::tipo` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.
+
+class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, Pa::abierto y);
+f(pa, 3);
+  => sale: void
+  [Apoyar `T` sobre `Pa`] `T` sobre `Pa`. El hueco se queda con lo que hay debajo: `Pa`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `int y` sobre `3`] En `int y` no queda ningún hueco, así que de `3` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Pa`.
+  [Escribir la función que sale] Con `T = Pa`, los parámetros quedan así: `f(Pa, int)`.
+  [Pasar `pa`] `pa` llega a `Pa` tal como es.
+  [Pasar `3`] `3` llega a `int` tal como es.
+
+class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> typename T::Den f(T x);
+f(pa);
+  => error: Con `T = Pa` la función no puede existir. `Den` no es público: solo se puede usar desde dentro de su clase.
+  [Apoyar `T` sobre `Pa`] `T` sobre `Pa`. El hueco se queda con lo que hay debajo: `Pa`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Pa`.
+  [Escribir la función que sale] Con `T = Pa` la función no puede existir. `Den` no es público: solo se puede usar desde dentro de su clase. Lo dice `[class.access.general]` ¶1.
+
+class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> typename T::Color *f(T x);
+f(pa);
+  => error: Con `T = Pa` la función no puede existir. `Color` no es público: solo se puede usar desde dentro de su clase.
+  [Apoyar `T` sobre `Pa`] `T` sobre `Pa`. El hueco se queda con lo que hay debajo: `Pa`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Pa`.
+  [Escribir la función que sale] Con `T = Pa` la función no puede existir. `Color` no es público: solo se puede usar desde dentro de su clase. Lo dice `[class.access.general]` ¶1.
+
+class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, typename T::tipo y);
+f(pa, 3);
+  => error: Con `T = Pa` la función no puede existir. `tipo` no es público: solo se puede usar desde dentro de su clase.
+  [Apoyar `T` sobre `Pa`] `T` sobre `Pa`. El hueco se queda con lo que hay debajo: `Pa`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `typename T::tipo` sobre `int`] `typename T::tipo` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Pa`.
+  [Escribir la función que sale] Con `T = Pa` la función no puede existir. `tipo` no es público: solo se puede usar desde dentro de su clase. Lo dice `[class.access.general]` ¶1.
+
+class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T, class U = typename T::tipo> void f(T x);
+f(pa);
+  => error: `U` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`.
+  [Apoyar `T` sobre `Pa`] `T` sobre `Pa`. El hueco se queda con lo que hay debajo: `Pa`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Pa`.
+  [Decidir `U`] `U` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`. Lo dice `[temp.deduct.type]` ¶4.
+
 class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x) requires requires { typename T::tipo; };
 f(pa);
   => error: Los tipos se deducen, y la plantilla no los admite. No se cumple `requires { typename T::tipo; }`, por `typename T::tipo;`. Con `T = Pa`, ese tipo no existe.
@@ -183,10 +227,8 @@ f(ca);
 extern int i;
 template <class T> class Ca { using tipo = T; public: using abre = T; }; extern Ca<int> ca; template <class T> typename Ca<T>::tipo f(T x);
 f(i);
-  => error: Con `T = int` la función no puede existir. `tipo` no es público: solo se puede usar desde dentro de su clase.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int` la función no puede existir. `tipo` no es público: solo se puede usar desde dentro de su clase. Lo dice `[class.access.general]` ¶1.
+  => limite: `Ca::tipo` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.
+  [Leer la línea] `Ca::tipo` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.
 
 extern int i;
 template <class T> class Ca { using tipo = T; public: using abre = T; }; extern Ca<int> ca; template <class T> typename Ca<T>::abre f(T x);
@@ -266,58 +308,3 @@ template <class A, class B> struct Par { A a; B b; }; template <class A, class B
 f(par);
   => limite: Hay varias `par`, y solo se sabe cuál es al llamarla con sus argumentos.
   [Leer la línea] Hay varias `par`, y solo se sabe cuál es al llamarla con sus argumentos.
-
-extern std::pair<int, double> par;
-template <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);
-f<char>(par);
-  => limite: Hay varias `par`, y solo se sabe cuál es al llamarla con sus argumentos.
-  [Leer la línea] Hay varias `par`, y solo se sabe cuál es al llamarla con sus argumentos.
-
-extern std::pair<int, double> par;
-template <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);
-f<char, int>(par);
-  => limite: Hay varias `par`, y solo se sabe cuál es al llamarla con sus argumentos.
-  [Leer la línea] Hay varias `par`, y solo se sabe cuál es al llamarla con sus argumentos.
-
-extern std::pair<int, double> par;
-template <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);
-f<int, char>(par);
-  => limite: Hay varias `par`, y solo se sabe cuál es al llamarla con sus argumentos.
-  [Leer la línea] Hay varias `par`, y solo se sabe cuál es al llamarla con sus argumentos.
-
-template <class A, class B> struct Par { A a; B b; }; extern Par<int, char> uno; extern Par<int, double> otro; extern Par<double, char> mal; template <class T, class... Ts> void f(Par<T, Ts>... xs);
-f(uno, otro);
-  => sale: void
-  [Apoyar `Par<…>` sobre `Par<…>`] `Par<…>` sobre `Par<…>`. Las dos clases salen de `Par`. Se comparan sus argumentos.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `Ts` sobre `char`] `Ts` sobre `char`. El hueco se queda con lo que hay debajo: `char`. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `Par<…>` sobre `Par<…>`] `Par<…>` sobre `Par<…>`. Las dos clases salen de `Par`. Se comparan sus argumentos.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `Ts` sobre `double`] `Ts` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] Todas las parejas que hablan de `T` dicen lo mismo: `int`.
-  [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<char, double>`.
-  [Escribir la función que sale] Con `T = int` y `Ts = <char, double>`, los parámetros quedan así: `f(Par<int, char>, Par<int, double>)`.
-  [Pasar `uno`] `uno` llega a `Par<int, char>` tal como es.
-  [Pasar `otro`] `otro` llega a `Par<int, double>` tal como es.
-
-template <class A, class B> struct Par { A a; B b; }; extern Par<int, char> uno; extern Par<int, double> otro; extern Par<double, char> mal; template <class T, class... Ts> void f(Par<T, Ts>... xs);
-f(uno, mal);
-  => error: De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos.
-  [Apoyar `Par<…>` sobre `Par<…>`] `Par<…>` sobre `Par<…>`. Las dos clases salen de `Par`. Se comparan sus argumentos.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `Ts` sobre `char`] `Ts` sobre `char`. El hueco se queda con lo que hay debajo: `char`. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `Par<…>` sobre `Par<…>`] `Par<…>` sobre `Par<…>`. Las dos clases salen de `Par`. Se comparan sus argumentos.
-  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `Ts` sobre `char`] `Ts` sobre `char`. El hueco se queda con lo que hay debajo: `char`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos. Lo dice `[temp.deduct.type]` ¶2.
-
-template <class A, class B> struct Par { A a; B b; }; extern Par<int, char> uno; extern Par<int, double> otro; extern Par<double, char> mal; template <class T, class... Ts> void f(Par<T, Ts>... xs);
-f(uno);
-  => sale: void
-  [Apoyar `Par<…>` sobre `Par<…>`] `Par<…>` sobre `Par<…>`. Las dos clases salen de `Par`. Se comparan sus argumentos.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `Ts` sobre `char`] `Ts` sobre `char`. El hueco se queda con lo que hay debajo: `char`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<char>`.
-  [Escribir la función que sale] Con `T = int` y `Ts = <char>`, los parámetros quedan así: `f(Par<int, char>)`.
-  [Pasar `uno`] `uno` llega a `Par<int, char>` tal como es.

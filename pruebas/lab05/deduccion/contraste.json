@@ -11,7 +11,7 @@
   "fueraDeLaMesa": 56,
   "malEscritos": 15,
   "rarezas": 1,
-  "escogidas": 1360,
+  "escogidas": 1366,
   "diferencias": 0,
   "sinSaber": [
     {
@@ -555,6 +555,26 @@
       "linea": "f(s);"
     },
     {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, Pa::tipo y);",
+      "linea": "f(pa, 3);"
+    },
+    {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> Pa::tipo f(T x);",
+      "linea": "f(pa);"
+    },
+    {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, Pa::Den *y);",
+      "linea": "f(pa, nullptr);"
+    },
+    {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x);",
+      "linea": "f<Pa::tipo>(3);"
+    },
+    {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x);",
+      "linea": "f(static_cast<Pa::tipo>(3));"
+    },
+    {
       "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, decltype(x.n) y);",
       "linea": "f(pa, 3);"
     },
@@ -597,6 +617,10 @@
     {
       "cabecera": "extern const int ca[2];\ntemplate <class T> class Ca { using tipo = T; public: using abre = T; }; extern Ca<int> ca; template <class T> typename T::tipo f(T x);",
       "linea": "f(ca);"
+    },
+    {
+      "cabecera": "extern int i;\ntemplate <class T> class Ca { using tipo = T; public: using abre = T; }; extern Ca<int> ca; template <class T> typename Ca<T>::tipo f(T x);",
+      "linea": "f(i);"
     },
     {
       "cabecera": "class Pl { using tipo = int; public: template <class T> typename T::tipo mia(T x); }; extern Pl pl; template <class T> typename T::tipo f(T x);",

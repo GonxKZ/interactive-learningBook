@@ -391,31 +391,22 @@ f(pa);
   [Escribir la función que sale] Con `T = Pa`, los parámetros quedan así: `f(Pa)`.
   [Pasar `pa`] `pa` llega a `Pa` tal como es.
 
-class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> typename T::Den f(T x);
-f(pa);
-  => error: Con `T = Pa` la función no puede existir. `Den` no es público: solo se puede usar desde dentro de su clase.
-  [Apoyar `T` sobre `Pa`] `T` sobre `Pa`. El hueco se queda con lo que hay debajo: `Pa`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `Pa`.
-  [Escribir la función que sale] Con `T = Pa` la función no puede existir. `Den` no es público: solo se puede usar desde dentro de su clase. Lo dice `[class.access.general]` ¶1.
-
-class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> typename T::Color *f(T x);
-f(pa);
-  => error: Con `T = Pa` la función no puede existir. `Color` no es público: solo se puede usar desde dentro de su clase.
-  [Apoyar `T` sobre `Pa`] `T` sobre `Pa`. El hueco se queda con lo que hay debajo: `Pa`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `Pa`.
-  [Escribir la función que sale] Con `T = Pa` la función no puede existir. `Color` no es público: solo se puede usar desde dentro de su clase. Lo dice `[class.access.general]` ¶1.
-
-class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, typename T::tipo y);
+class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, Pa::tipo y);
 f(pa, 3);
-  => error: Con `T = Pa` la función no puede existir. `tipo` no es público: solo se puede usar desde dentro de su clase.
-  [Apoyar `T` sobre `Pa`] `T` sobre `Pa`. El hueco se queda con lo que hay debajo: `Pa`. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `typename T::tipo` sobre `int`] `typename T::tipo` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `Pa`.
-  [Escribir la función que sale] Con `T = Pa` la función no puede existir. `tipo` no es público: solo se puede usar desde dentro de su clase. Lo dice `[class.access.general]` ¶1.
+  => limite: `Pa::tipo` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.
+  [Leer la línea] `Pa::tipo` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.
 
-class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T, class U = typename T::tipo> void f(T x);
+class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> Pa::tipo f(T x);
 f(pa);
-  => error: `U` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`.
-  [Apoyar `T` sobre `Pa`] `T` sobre `Pa`. El hueco se queda con lo que hay debajo: `Pa`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `Pa`.
-  [Decidir `U`] `U` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`. Lo dice `[temp.deduct.type]` ¶4.
+  => limite: `Pa::tipo` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.
+  [Leer la línea] `Pa::tipo` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.
+
+class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, Pa::Den *y);
+f(pa, nullptr);
+  => limite: `Pa::Den` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.
+  [Leer la línea] `Pa::Den` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.
+
+class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x);
+f<Pa::tipo>(3);
+  => limite: `Pa::tipo` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.
+  [Leer la línea] `Pa::tipo` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.

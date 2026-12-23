@@ -284,8 +284,7 @@ const lamina: Lamina = {
       nombre: 'Dos paradas',
       ingles: 'procedure linkage table',
       categoria: 'abi',
-      queEs:
-        'Un salto para `printf` y otro para `hypotf`. Cada uno lee adónde ir de una casilla.',
+      queEs: 'Un salto para `printf` y otro para `hypotf`. Cada uno lee adónde ir de una casilla.',
       porQue: 'Así hay que corregir una casilla por función, y no cada llamada.',
       sinElla: 'Habría que escribir en el código cada vez que se cargara el programa.',
       termino: 'plt',

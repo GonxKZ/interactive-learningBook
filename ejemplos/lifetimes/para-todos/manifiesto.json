@@ -1,0 +1,53 @@
+{
+  "id": "lifetimes/para-todos",
+  "titulo": "Una función que vale para todos",
+  "archivos": [
+    "fijo.rs",
+    "todos.rs",
+    "corto.rs",
+    "suelta.rs"
+  ],
+  "pasos": [
+    {
+      "id": "fijo",
+      "titulo": "Quien llama elige el tiempo de vida",
+      "orden": "rustc --edition 2024 fijo.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    },
+    {
+      "id": "todos",
+      "titulo": "La clausura vale para cualquiera",
+      "orden": "rustc --edition 2024 todos.rs && ./todos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    },
+    {
+      "id": "corto",
+      "titulo": "Lo mismo sin escribirlo",
+      "orden": "rustc --edition 2024 corto.rs && ./corto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    },
+    {
+      "id": "suelta",
+      "titulo": "Una clausura guardada antes de usarla",
+      "orden": "rustc --edition 2024 suelta.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "lifetime may not live long enough"
+      }
+    }
+  ],
+  "determinista": true
+}

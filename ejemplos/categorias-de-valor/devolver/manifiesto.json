@@ -1,0 +1,51 @@
+{
+  "id": "categorias-de-valor/devolver",
+  "titulo": "El mismo return en dos normas",
+  "archivos": [
+    "pasar.cpp",
+    "antigua.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pasar-20",
+      "titulo": "Devolver una int&&, en C++20",
+      "orden": "g++ -std=c++20 -fno-diagnostics-show-caret -c pasar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind rvalue reference"
+      }
+    },
+    {
+      "id": "pasar-23",
+      "titulo": "Devolver una int&&, en C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c pasar.cpp && echo \"en C++23 compila\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en C++23 compila"
+        }
+      }
+    },
+    {
+      "id": "antigua-20",
+      "titulo": "Devolver una int&, en C++20",
+      "orden": "g++ -std=c++20 -Wall -Wextra -c antigua.cpp && echo \"en C++20 compila\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en C++20 compila"
+        }
+      }
+    },
+    {
+      "id": "antigua-23",
+      "titulo": "Devolver una int&, en C++23",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c antigua.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind non-const lvalue reference"
+      }
+    }
+  ],
+  "determinista": true
+}

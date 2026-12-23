@@ -1,0 +1,9 @@
+{"id":"rx-mover-son-tres-punteros","titulo":"Mover un vector y moldear un entero","archivo":"mover.cpp",
+"capas":[{"id":"gcc-o2","genera":"ensamblador","compilador":"gcc","opciones":"-std=c++23 -O2"},{"id":"clang-o2","genera":"ensamblador","compilador":"clang","opciones":"-std=c++23 -O2"}],
+"notas":[
+{"capa":"gcc-o2","contiene":"movdqu (%rsi), %xmm0","texto":"Lee del origen dos de los tres punteros, el del principio y el del final, de una vez. Son 16 bytes."},
+{"capa":"gcc-o2","contiene":"movq 16(%rsi), %rdx","texto":"El tercero, el del final de lo reservado."},
+{"capa":"gcc-o2","contiene":"movq $0, 16(%rsi)","texto":"Y aquí se empieza a dejar el origen sin nada. Los otros dos ceros se escriben juntos más abajo."},
+{"capa":"gcc-o2","contiene":"movups %xmm0, (%rdi)","texto":"Los dos primeros punteros llegan al vector nuevo. No hay ningún bucle ni ninguna llamada, tenga los elementos que tenga."},
+{"capa":"clang-o2","contiene":"xorps %xmm0, %xmm0","texto":"Clang hace los ceros así, y los escribe en las dos instrucciones que siguen."}
+]}

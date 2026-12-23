@@ -1,0 +1,44 @@
+{
+  "id": "cerrojos/glibc",
+  "huella": "c349da26f3017956a4d5b0a8f451043ca8b90d8ad2638dcc2a030ee1e3f934d7",
+  "huellas": {
+    "manifiesto": "11ce52cadf963633c7b06f29fe7c16f87ab04c1b2f8087bbd12a9f48caa10df0",
+    "archivos": [
+      {
+        "nombre": "mira.sh",
+        "huella": "d3c1e16bb22111c52566c2d4e0525bd638767fbbb8aa07b351998ed2e18320fb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:01:38.052Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.17
+  },
+  "pasos": [
+    {
+      "id": "esperar",
+      "orden": "bash mira.sh esperar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  a09d0  endbr64\n  a09d4  mov    (%rdi),%eax\n  a09d6  mov    %esi,%r8d\n  a09d9  cmp    $0x2,%eax\n  a09dc  je     a09e9\n  a09de  mov    $0x2,%eax\n  a09e3  xchg   %eax,(%rdi)\n  a09e5  test   %eax,%eax\n  a09e7  je     a0a28\n  a09e9  nop\n  a09ea  mov    %r8d,%esi\n  a09ed  xor    %r10d,%r10d\n  a09f0  mov    $0x2,%edx\n  a09f5  mov    $0xca,%eax\n  a09fa  xor    $0x80,%sil\n  a09fe  syscall\n  a0a00  cmp    $0xfffffffffffff000,%rax\n  a0a06  jbe    a09de\n",
+      "errores": ""
+    },
+    {
+      "id": "soltar",
+      "orden": "bash mira.sh soltar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  a919a  xchg   %eax,(%rdi)\n  a919c  cmp    $0x1,%eax\n  a919f  jle    a918d\n  a91a1  mov    %rdi,-0x8(%rbp)\n  a91a5  call   a0a50\n",
+      "errores": ""
+    }
+  ]
+}

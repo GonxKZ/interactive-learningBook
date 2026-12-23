@@ -1,0 +1,78 @@
+{
+  "id": "analisis-sintactico/c",
+  "huella": "fc7de160fa0483c9cd05319f641ecff24394d241a2d81822d4d450c7482fb546",
+  "huellas": {
+    "manifiesto": "884b498a0b1a63cb402d87b779a1f5529607420422c24cc47c8bfeced38b0fed",
+    "archivos": [
+      {
+        "nombre": "comparadas.c",
+        "huella": "759cd0039614d03bb963b0b558e1f41d9f2e893ed3702915427f6654f8c720bc"
+      },
+      {
+        "nombre": "falta.c",
+        "huella": "94d1b46cc4783fbe20454eb85c74e2be5ddbdb8436e6a5340097ca94499b056c"
+      },
+      {
+        "nombre": "orden.c",
+        "huella": "d9b11fad33a378d18e5f14aecd60b2bb60d1b4dcc7671bb331ea2d5ab22a2c3d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:45:44.972Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "orden-gcc",
+      "orden": "gcc -std=c23 orden.c -o orden\n./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f g h vale 7\ng f vale -1\n",
+      "errores": ""
+    },
+    {
+      "id": "orden-clang",
+      "orden": "clang -std=c23 orden.c -o orden\n./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f g h vale 7\nf g vale -1\n",
+      "errores": ""
+    },
+    {
+      "id": "comparadas",
+      "orden": "gcc -std=c23 -Wall comparadas.c -o comparadas\n./comparadas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": "comparadas.c: In function ‘main’:\ncomparadas.c:5:20: warning: comparisons like ‘X<=Y<=Z’ do not have their mathematical meaning [-Wparentheses]\n    5 |   printf(\"%d\\n\", a > b > c);\n      |                  ~~^~~\n"
+    },
+    {
+      "id": "comparadas-clang",
+      "orden": "clang -std=c23 -fsyntax-only comparadas.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "comparadas.c:5:24: error: chained comparison 'X > Y > Z' does not behave the same as a mathematical expression [-Wparentheses]\n    5 |   printf(\"%d\\n\", a > b > c);\n      |                        ^\n1 error generated.\n"
+    },
+    {
+      "id": "falta-clang",
+      "orden": "clang -std=c23 -fsyntax-only falta.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "falta.c:2:26: error: expected ';' at end of declaration\n    2 |   int total = lado * lado\n      |                          ^\n      |                          ;\n1 error generated.\n"
+    },
+    {
+      "id": "falta-gcc",
+      "orden": "gcc -std=c23 -fsyntax-only falta.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "falta.c: In function ‘area’:\nfalta.c:3:3: error: expected ‘,’ or ‘;’ before ‘return’\n    3 |   return total;\n      |   ^~~~~~\n"
+    }
+  ]
+}

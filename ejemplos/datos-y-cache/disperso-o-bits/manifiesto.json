@@ -1,0 +1,26 @@
+{
+  "id": "datos-y-cache/disperso-o-bits",
+  "titulo": "Vaciar, llenar y recorrer tres conjuntos",
+  "archivos": [
+    "rondas.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Instrucciones en una ronda",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra rondas.cpp -o rondas && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "exponente"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

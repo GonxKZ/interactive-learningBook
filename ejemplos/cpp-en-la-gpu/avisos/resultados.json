@@ -1,8 +1,8 @@
 {
   "id": "cpp-en-la-gpu/avisos",
-  "huella": "c38c684d6399afe1c7271045f6f98a8fbfef15e2307aa4ec50a9e345d7c1ac6b",
+  "huella": "928b74f13869c17cda04fbfa36aad83d55a791627fc03cf0e91f4c34a828085b",
   "huellas": {
-    "manifiesto": "ba082becf4b949b2c90217dce4c9d2ec78bd7cf9491063f7533d22b737efbe4c",
+    "manifiesto": "dd20a3fd5fe4faf963d386bd96ffcc30a7c29a25503e7e71c4333f11c955e76d",
     "archivos": [
       {
         "nombre": "saluda.cu",
@@ -13,12 +13,16 @@
         "huella": "d2ea59888023ad3d51eeb1e221316738e7df934497031040d10903da0867412d"
       },
       {
+        "nombre": "zona.cu",
+        "huella": "ff34def1e04952e7acacd7e263e3c108154de2697c692beefbf738a586cdb3f5"
+      },
+      {
         "nombre": "comprueba.cu",
         "huella": "3bc741fa343845a038b375371111b904f8214b78e17c31c27ed4adb2f32cf05f"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:45:22.200Z",
+  "ejecutado": "2026-12-23T14:39:20.049Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -30,7 +34,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 54.55
+    "carga": 54.36
   },
   "pasos": [
     {
@@ -42,11 +46,19 @@
       "errores": ""
     },
     {
-      "id": "perdidas",
-      "orden": "nvcc -std=c++20 -arch=sm_89 todos.cu -o todos\n./todos | wc -l",
+      "id": "zona",
+      "orden": "nvcc -std=c++20 -arch=sm_89 zona.cu -o zona\n./zona",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "7196\n",
+      "salida": "1769472 bytes, 49152 por cada SM\n",
+      "errores": ""
+    },
+    {
+      "id": "perdidas",
+      "orden": "nvcc -std=c++20 -arch=sm_89 todos.cu -o todos\nfor vez in 1 2 3 4 5 6; do ./todos | wc -l; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16283\n31870\n12224\n9790\n12288\n9056\n",
       "errores": ""
     },
     {

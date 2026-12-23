@@ -139,7 +139,7 @@ Esta división comprueba que no se divida entre cero:
 
 <Salida ejemplo="cpp-en-la-gpu/relajado" paso="ejecuta" />
 
-Con un 4 va bien. Con un 0 el kernel no deja ni el resultado ni el 1 de la línea siguiente, que no tiene nada que ver con la división. El `throw` no se ha podido traducir, y `nvcc` ha supuesto que por ahí no se pasa. El PTX lo enseña:
+Con un 4 va bien. Con un 0 el kernel no deja ni el resultado ni el 1 de la línea siguiente, que no tiene nada que ver con la división. El `throw` no se ha podido traducir, y en su lugar no hay nada. Se ve en el PTX, donde el salto del 0 va a una etiqueta que no tiene ninguna instrucción detrás:
 
 <Salida ejemplo="cpp-en-la-gpu/relajado" paso="ptx" />
 
@@ -244,7 +244,11 @@ Con el cuadrado de la CPU, en la tabla hay una dirección de código x86, y la G
 
 <Salida ejemplo="cpp-en-la-gpu/figuras" paso="entradas" />
 
-El bueno es el 8. Con uno que no es múltiplo de ocho sale el error de antes. Con el 16 el kernel seguía dando vueltas a los cinco segundos, y ha habido que pararlo. Así que lo que ocurre depende de en qué byte haya quedado `area` dentro del ejecutable. Si se compila con `-O2`, GCC pone las funciones en múltiplos de dieciséis, y nuestro programa no da ningún error porque se queda colgado. En un equipo en el que la tarjeta no pueda leer la memoria de la CPU fallaría antes, al leer la tabla.
+El bueno es el 8. Con uno que no es múltiplo de ocho sale el error de antes. Con el 16 el kernel seguía dando vueltas a los cinco segundos, y ha habido que pararlo. Así que lo que ocurre depende de en qué byte haya quedado `area` dentro del ejecutable. Si se compila con `-O2`, GCC pone las funciones en múltiplos de dieciséis, y nuestro programa ya no da ningún error:
+
+<Salida ejemplo="cpp-en-la-gpu/figuras" paso="con-o2" />
+
+Se ha quedado colgado. En un equipo en el que la tarjeta no pueda leer la memoria de la CPU fallaría antes, al leer la tabla.
 
 <Epi c="implementacion">La guía es más tajante. Copiar entre la CPU y la GPU un objeto con funciones virtuales es comportamiento indefinido, también si se hace pasándolo como parámetro de un kernel <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.10.6.5, pág. 587" />.</Epi> Los objetos hay que construirlos en el lado donde se van a usar. Se copian los datos de cada figura, y un kernel las construye.
 
@@ -283,7 +287,7 @@ Con 64 MiB, los tres kernels encuentran sitio sin soltar nada:
 
 <Salida ejemplo="cpp-en-la-gpu/monton" paso="grande" />
 
-Lo que se pide así dura hasta que alguien lo suelta, aunque el kernel haya terminado. Lo puede soltar otro hilo, y también otro kernel. Con `free`, los tres van igual:
+Lo que se pide así dura hasta que alguien lo suelta, aunque el kernel haya terminado. Lo puede soltar otro hilo, y también otro kernel. La CPU no. Con la memoria que da `malloc` en un kernel no valen ni `cudaFree` ni `cudaMemcpy` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.7.4, pág. 552" />. Con `free`, los tres van igual:
 
 <Salida ejemplo="cpp-en-la-gpu/monton" paso="soltando" />
 
@@ -343,7 +347,7 @@ Y esta busca el primer negativo, con un `span` para no llevar el puntero y el ta
 
 Con cinco números da 10, y sin ninguna opción especial. Con nueve, que no caben, el kernel se para y CUDA da un error. Compáralo con lo que hacía el `std::vector`. Los dos se han encontrado con algo que no podían hacer, y solo uno lo ha dicho.
 
-La biblioteca trae bastante más, como `array`, `tuple`, `variant`, `expected`, `complex`, los rasgos de tipos, `chrono` y buena parte de los algoritmos. Fuera de `std` están las cosas de la GPU. La más útil es `cuda::atomic_ref`, que hace operaciones atómicas sobre una variable corriente y pide decir a qué hilos alcanzan, si a los del bloque o a los de toda la tarjeta. Es la que hay que usar en lugar de `std::atomic`. libcu++ se publica junto con Thrust y CUB, que tienen los algoritmos ya hechos con kernels <F id="17-2026-nvidia-cccl-overview" en="«Overview»" /> (<C id="bibliotecas-de-gpu" />).
+La biblioteca trae bastante más, como `array`, `tuple`, `variant`, `expected`, `complex`, los rasgos de tipos, `chrono` y buena parte de los algoritmos. Fuera de `std` están las cosas de la GPU. La más útil es `cuda::atomic_ref`, que hace operaciones atómicas sobre una variable corriente. Es la que hay que usar en lugar de `std::atomic`. Si no se le dice nada valen para todos los hilos, también los de la CPU, y conviene pedir menos cuando solo las van a ver los del bloque o los de la tarjeta. libcu++ se publica junto con Thrust y CUB, que tienen los algoritmos ya hechos con kernels <F id="17-2026-nvidia-cccl-overview" en="«Overview»" /> (<C id="bibliotecas-de-gpu" />).
 
 ## Escribir y comprobar desde un kernel
 
@@ -364,17 +368,21 @@ El kernel no escribe en la pantalla. Deja lo que quiere decir en una zona de mem
 <Predice id="lineas-perdidas" pregunta="Son 65 536 hilos. ¿Cuántas líneas salen?">
 <Opcion>Las 65 536, en cualquier orden.</Opcion>
 <Opcion>Una por bloque, porque los demás hilos esperan a que se vacíe el sitio.</Opcion>
-<Opcion correcta>Menos de la cuarta parte.</Opcion>
+<Opcion correcta>Bastantes menos, y otro número cada vez que se lance.</Opcion>
 <Respuesta>
 
 <Salida ejemplo="cpp-en-la-gpu/avisos" paso="perdidas" />
 
-Las demás se han escrito y se han borrado antes de que la CPU las viera.
+Lo hemos lanzado seis veces. Las líneas que faltan se han escrito y se han borrado antes de que la CPU las viera.
 
 </Respuesta>
 </Predice>
 
-El tamaño de esa zona se fija con `cudaLimitPrintfFifoSize`, y si no se dice nada es de 1 MiB. Se usa en redondo. Cuando se llena se sigue por el principio, y lo que hubiera se pierde <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.7.2, pág. 549" />. No hay ningún aviso, y es fácil pensar que un hilo no ha llegado a una línea cuando lo que pasa es que su mensaje no cabía. Se puede agrandar, aunque lo más práctico es que escriban pocos hilos.
+La guía dice que esa zona mide 1 MiB y que se usa en redondo. Cuando se llena se sigue por el principio, y lo que hubiera se pierde <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.7.2, pág. 549" />. Le hemos preguntado a nuestra tarjeta cuánto mide:
+
+<Salida ejemplo="cpp-en-la-gpu/avisos" paso="zona" />
+
+Es algo más, y sigue siendo poco para tantos hilos. No hay ningún aviso, y es fácil pensar que un hilo no ha llegado a una línea cuando lo que pasa es que su mensaje no cabía. La zona se agranda con `cudaLimitPrintfFifoSize`, antes de lanzar ningún kernel que escriba, aunque lo más práctico es que escriban pocos hilos.
 
 `assert` también está. Aquí el kernel se lanza con ocho hilos y solo hay sitio para seis:
 
@@ -468,9 +476,9 @@ El montón es uno para todos. La pila es una para cada hilo que quepa en la tarj
 
 <Solucion>
 
-Doscientos marcos de 96 bytes son 19 200, y algo más para el kernel. Con 20 KiB por hilo se van 1080 MiB, porque se aparta para los 55 296.
+Doscientos marcos de 96 bytes son 19 200. En 18 KiB no caben y en 19 sí, con 256 bytes de sobra para lo que gasta el kernel. Se van 1026 MiB, porque se aparta para los 55 296 hilos.
 
-Para el montón, 16 MiB serían lo justo, y en la práctica hace falta más del doble, porque no se aprovecha todo. En este equipo, con 64 MiB cabe lo que piden los hilos una vez y no llega a dos:
+Para el montón, en el instrumento bastan 16 MiB, que es lo justo. En la práctica hace falta más del doble, porque no se aprovecha todo. En este equipo, con 64 MiB cabe lo que piden los hilos una vez y no llega a dos:
 
 <Salida ejemplo="cpp-en-la-gpu/monton" paso="de-uno" />
 

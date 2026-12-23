@@ -11,7 +11,7 @@ import { z } from 'zod';
 import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import type { Pieza } from '#dominio/anatomia/anatomia.ts';
-import type { Matiz, Relacion } from '#dominio/anatomia/relacion.ts';
+import type { DosLados, Matiz, MatizDeLamina, Relacion } from '#dominio/anatomia/relacion.ts';
 import { TIPOS_DE_RELACION } from '#dominio/anatomia/relacion.ts';
 import { BLOQUES, CARPETAS, LABORATORIOS, MITOS, VOLUMENES } from '#dominio/compartido/identificadores.ts';
 import type { Cita } from '#dominio/compartido/identificadores.ts';
@@ -187,14 +187,17 @@ const relacion: z.ZodType<Relacion> = z.strictObject({
   cita: opcional(cita),
 });
 
-const matiz: z.ZodType<Matiz> = z.strictObject({
+const dosLados: z.ZodType<DosLados> = z.strictObject({ directa: texto, inversa: texto });
+const deUnMatiz = {
   id: texto,
   verbo: tipoDeRelacion,
   directa: texto,
   inversa: texto,
   ingles: opcional(texto),
   queSignifica: texto,
-});
+};
+const matiz: z.ZodType<Matiz> = z.strictObject({ ...deUnMatiz, detras: opcional(dosLados) });
+const matizDeLamina: z.ZodType<MatizDeLamina> = z.strictObject({ ...deUnMatiz, detras: dosLados });
 
 const paso = z.strictObject({ pieza: texto, texto });
 
@@ -207,6 +210,7 @@ const anatomia = {
 
 export const lamina: z.ZodType<Lamina> = z.strictObject({
   ...anatomia,
+  matices: opcional(z.array(matizDeLamina)),
   id: idLamina,
   titulo: texto,
   pregunta: texto,
@@ -234,18 +238,21 @@ export const diseccion: z.ZodType<Diseccion> = z.strictObject({
   fuentes: z.tuple([cita], cita),
 });
 
+const unidad = z.union([texto, z.tuple([texto, texto])]).nullable();
+const escala = z.enum(['lineal', 'logaritmica']);
+
 const simbolo: z.ZodType<Simbolo> = z.strictObject({
   id: texto,
   tex: texto,
   nombre: texto,
   seLee: texto,
   queEs: texto,
-  unidad: texto.nullable(),
+  unidad,
   minimo: z.number(),
   maximo: z.number(),
   paso: z.number(),
   inicial: z.number(),
-  escala: z.enum(['lineal', 'logaritmica']),
+  escala,
 });
 
 export const ecuacion: z.ZodType<Ecuacion> = z.strictObject({
@@ -258,9 +265,11 @@ export const ecuacion: z.ZodType<Ecuacion> = z.strictObject({
     tex: texto,
     nombre: texto,
     seLee: texto,
-    unidad: texto.nullable(),
+    unidad,
     queEs: texto,
+    escala: opcional(escala),
   }),
+  unidadesDentro: opcional(z.boolean()),
   calcular: z.custom<Ecuacion['calcular']>((valor) => typeof valor === 'function', 'debería ser una función'),
   ejemplo: z.strictObject({ valores: z.record(texto, z.number()), desarrollo: z.array(texto) }),
   limites: texto,

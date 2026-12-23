@@ -12,21 +12,25 @@ describe('partir', () => {
       partir('Lo elige el [descodificador](descodificador-de-filas), *row decoder*.{salp §2.1, p. 3}'),
     ).toEqual([
       { clase: 'texto', texto: 'Lo elige el ' },
-      { clase: 'pieza', texto: 'descodificador', id: 'descodificador-de-filas' },
+      {
+        clase: 'pieza',
+        palabras: [{ clase: 'texto', texto: 'descodificador' }],
+        id: 'descodificador-de-filas',
+      },
       { clase: 'texto', texto: ', ' },
       { clase: 'ingles', texto: 'row decoder' },
       { clase: 'texto', texto: '.' },
       { clase: 'cita', obra: 'salp', lugar: '§2.1, p. 3' },
     ]);
     expect(partir('[se cierra](caso:conflicto-de-fila)')).toEqual([
-      { clase: 'caso', texto: 'se cierra', id: 'conflicto-de-fila' },
+      { clase: 'caso', palabras: [{ clase: 'texto', texto: 'se cierra' }], id: 'conflicto-de-fila' },
     ]);
   });
 
   it('no pierde ni una letra de un texto sin marcas', () => {
     fc.assert(
       fc.property(
-        fc.string().filter((texto) => texto !== '' && !/[[\]{}*`]/u.test(texto)),
+        fc.string().filter((texto) => texto !== '' && !/[[\]{}*`‹›]/u.test(texto)),
         (texto) => {
           expect(partir(texto)).toEqual([{ clase: 'texto', texto }]);
         },
@@ -42,12 +46,30 @@ describe('partir', () => {
     ]);
   });
 
-  it('en las palabras de un enlace, los corchetes del código no lo cierran', () => {
+  it('dentro de un enlace, el código sigue siendo código y sus corchetes no lo cierran', () => {
     expect(partir('Lleva a [`v[i]` y `*p`](lee-bytes).')).toEqual([
       { clase: 'texto', texto: 'Lleva a ' },
-      { clase: 'pieza', texto: 'v[i] y *p', id: 'lee-bytes' },
+      {
+        clase: 'pieza',
+        palabras: [
+          { clase: 'codigo', texto: 'v[i]' },
+          { clase: 'texto', texto: ' y ' },
+          { clase: 'codigo', texto: '*p' },
+        ],
+        id: 'lee-bytes',
+      },
       { clase: 'texto', texto: '.' },
     ]);
+  });
+
+  it('lo que va entre comillas simples dice qué es la pieza que se acaba de nombrar', () => {
+    expect(partir('[Alimentación](vdd), ‹de donde vienen sus datos›.')).toEqual([
+      { clase: 'pieza', palabras: [{ clase: 'texto', texto: 'Alimentación' }], id: 'vdd' },
+      { clase: 'texto', texto: ', ' },
+      { clase: 'acotacion', texto: 'de donde vienen sus datos' },
+      { clase: 'texto', texto: '.' },
+    ]);
+    expect(() => partir('Alimentación, ‹de donde')).toThrow('Hay una marca sin cerrar en «‹de donde»');
   });
 
   it('una obra puede llevar un punto en su nombre', () => {
@@ -124,8 +146,8 @@ describe('relatoDe', () => {
         {
           titulo: 'Con qué está unida',
           parrafos: [
-            'Entrega datos a [nucleo](nucleo). Le da trabajo.{la-guia §2, p. 3}',
-            'Obedece a [nucleo](nucleo). nucleo y cola.',
+            '[nucleo](nucleo), ‹adonde van sus datos›. Le da trabajo.{la-guia §2, p. 3}',
+            '[nucleo](nucleo), ‹al mando de esto›. nucleo y cola.',
             'cola y nucleo.',
           ],
         },
@@ -163,6 +185,43 @@ describe('relatoDe', () => {
     expect(enCifras({})).toBeUndefined();
   });
 
+  it('cuenta en una frase lo que la une a varias por la misma razón, con las palabras de su matiz', () => {
+    const lleva = (desde: string) => ({
+      ...vinculo('apunta', desde, 'cola'),
+      explicacion: 'Lleva su dirección.',
+    });
+    const seguidas = { matiz: 'justo-antes', explicacion: 'Sin hueco.' };
+    const varias = indexarAnatomia({
+      piezas: [cola, pieza('uno'), pieza('dos'), { ...pieza('tres'), nombre: '`idle`' }],
+      relaciones: [
+        lleva('uno'),
+        { ...vinculo('precede', 'uno', 'cola'), ...seguidas },
+        { ...vinculo('precede', 'dos', 'cola'), ...seguidas },
+        lleva('dos'),
+        { ...vinculo('precede', 'cola', 'tres'), ...seguidas },
+        lleva('tres'),
+      ],
+      recorridos: [],
+    });
+    const matices = [
+      {
+        id: 'justo-antes',
+        verbo: 'precede',
+        directa: 'está justo antes que',
+        inversa: 'está justo después de',
+        queSignifica: 'Van seguidas.',
+        detras: { directa: 'justo después de esto', inversa: 'justo antes de esto' },
+      },
+    ] as const;
+    const unida = relatoDe(cola, varias, matices).apartados.find(
+      ({ titulo }) => titulo === 'Con qué está unida',
+    );
+    expect(unida?.parrafos).toEqual([
+      '[uno](uno), [dos](dos) e [`idle`](tres), ‹desde donde se apunta aquí›. Lleva su dirección.',
+      '[uno](uno) y [dos](dos), ‹justo antes de esto›; [`idle`](tres), ‹justo después de esto›. Sin hueco.',
+    ]);
+  });
+
   it('se calla los apartados de los que no sabe nada', () => {
     const { sinElla: _, ...sola } = pieza('sola');
     expect(relatoDe(sola, indexarAnatomia({ ...anatomia, piezas: [sola] }))).toEqual({
@@ -172,7 +231,9 @@ describe('relatoDe', () => {
 
   it('el nombre de la otra pieza conserva su código y pierde las demás marcas, que no caben en un enlace', () => {
     const parrafos = relatoDe(pieza('nucleo'), indice).apartados.flatMap((uno) => uno.parrafos);
-    expect(parrafos).toContain('Recibe datos de [La cola, `rob`](cola). Le da trabajo.{la-guia §2, p. 3}');
+    expect(parrafos).toContain(
+      '[La cola, `rob`](cola), ‹de donde vienen sus datos›. Le da trabajo.{la-guia §2, p. 3}',
+    );
   });
 
   it('todo lo que compone se puede partir y lleva a sitios que existen', () => {

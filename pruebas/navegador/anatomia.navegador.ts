@@ -9,8 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { componerLamina } from '#ui/anatomia/componer-lamina.ts';
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import type { CrearDibujante } from '#ui/anatomia/dibujante.ts';
 import { LaminaViva } from '#ui/anatomia/LaminaViva.tsx';
 import laminaCache from '../../contenido/laminas/lam-linea-de-cache/lamina.ts';
@@ -29,7 +30,23 @@ declare global {
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const leer = (ruta: string): Promise<string> => readFile(join(RAIZ, ruta), 'utf8');
 
-const { compuesta } = componerLamina(laminaCache, createElement(DibujoCache), [laminaCache]);
+/** La lámina publicada, y en la L1 un caso con su recorrido y otro sin él. */
+const conCasos: Lamina = {
+  ...laminaCache,
+  piezas: laminaCache.piezas.map((pieza) =>
+    pieza.id === 'l1d'
+      ? {
+          ...pieza,
+          casos: [
+            { cuando: 'La línea ya está', pasa: 'Se lee sin salir del núcleo.', recorrido: 'acierto' },
+            { cuando: 'No cabe otra', pasa: 'Sale una.' },
+          ],
+        }
+      : pieza,
+  ),
+};
+
+const { compuesta } = componerLamina(conCasos, createElement(DibujoCache), [conCasos]);
 const htmlDeLamina = renderToStaticMarkup(
   createElement(LaminaViva, {
     compuesta,
@@ -208,6 +225,40 @@ test('un hilo se sigue tocando sus números o con las flechas', async ({ page })
   await expect(hilo.locator('.hilo__texto:visible')).toHaveCount(0);
 });
 
+/** Toca el caso y mira que su recorrido empieza por el principio, con el foco en su primer número. */
+async function seVeOcurrir(page: Page, tocar: (caso: Locator) => Promise<void>): Promise<void> {
+  await abrirLamina(page);
+  const ficha = page.locator('.ficha[data-pieza="l1d"]');
+  const [hilo, numeros] = [
+    page.locator('.hilo[data-recorrido="acierto"]'),
+    page.locator('.hilo [aria-current]'),
+  ];
+  await elegir(page, 'l1d');
+  await expect(ficha.locator('.caso button')).toHaveCount(1);
+  await tocar(ficha.getByRole('button', { name: 'La línea ya está' }));
+
+  const primero = hilo.locator('.hilo__numero').first();
+  await expect(primero).toHaveAttribute('aria-current', 'step');
+  await expect(numeros).toHaveCount(1);
+  await expect(primero).toBeFocused();
+  await expect(primero).toBeInViewport();
+  await expect(hilo.locator('.hilo__texto:visible')).toContainText('Una instrucción pide 8 bytes.');
+  await expect(page.locator('.ficha[data-pieza="direccion"]')).toHaveAttribute('data-elegida', '');
+
+  await page.keyboard.press('ArrowRight');
+  await expect(hilo.locator('.hilo__numero').nth(1)).toHaveAttribute('aria-current', 'step');
+
+  // A mitad de camino, tocarlo otra vez lo cuenta desde el principio.
+  await elegir(page, 'l1d');
+  await tocar(ficha.getByRole('button', { name: 'La línea ya está' }));
+  await expect(primero).toHaveAttribute('aria-current', 'step');
+}
+
+test('un caso se ve ocurrir al tocarlo con el ratón', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seVeOcurrir(page, (caso) => caso.click());
+});
+
 test('lo que se toca se cuenta al resto del libro, y al revés', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrirLamina(page);
@@ -254,8 +305,17 @@ test('sin JavaScript y en papel se lee entera', async ({ browser }) => {
   await expect(pagina.locator('.lamina')).not.toHaveAttribute('data-viva', '');
   await expect(pagina.locator('.ficha .ficha__cuerpo')).toHaveCount(9);
   await expect(pagina.locator('.ficha[data-pieza="microetiqueta"] .ficha__que-es')).toBeVisible();
+  // Un caso que se puede tocar se lee como los demás: ni subrayado ni caja.
+  const caso = pagina.locator('.caso button');
+  const seLeeComoTexto = async (): Promise<void> => {
+    await expect(caso).toBeVisible();
+    await expect(caso).toHaveCSS('text-decoration-line', 'none');
+    await expect(caso).toHaveCSS('border-top-width', '0px');
+  };
+  await seLeeComoTexto();
 
   await pagina.emulateMedia({ media: 'print' });
+  await seLeeComoTexto();
   await expect(pagina.locator('.hilo__texto').first()).toBeVisible();
   await expect(pagina.locator('svg.dibujo')).toBeVisible();
   await contexto.close();
@@ -356,6 +416,12 @@ test('con el ratón, señalar un vínculo cuenta qué une y el clic lleva al otr
 
 test.describe('con el dedo', () => {
   test.use({ hasTouch: true });
+
+  test('un caso se ve ocurrir al tocarlo', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seVeOcurrir(page, (caso) => caso.tap());
+  });
 
   test('el primer toque en un vínculo cuenta qué une y el segundo lleva al otro lado', async ({ page }) => {
     const punto = await juntoAUnVinculo(page);

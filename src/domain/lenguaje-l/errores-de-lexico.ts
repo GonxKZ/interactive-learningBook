@@ -1,4 +1,5 @@
 /** Los errores del analizador léxico. */
+import { numeroEscrito } from '../texto/numeros.ts';
 import { cambiar, codigo, enumerar, errorEn, type ErrorDeL } from './errores.ts';
 import { decirFamilia, numeroUnicode } from './parecidas.ts';
 import type { Tramo } from './posicion.ts';
@@ -225,6 +226,28 @@ export const corchete = (caracteres: string, tramo: Tramo): ErrorDeL =>
     mensaje: `L no usa corchetes, y aquí hay ${codigo(caracteres.length > 12 ? '[…]' : caracteres)}.`,
     motivo: 'En otros lenguajes sirven para las listas y los arrays. L no tiene ni unas ni otros.',
     sugerencia: 'Si querías agrupar una operación, usa paréntesis.',
+    tramo,
+  });
+
+export const demasiadoLargo = (bytes: number, maximo: number, tramo: Tramo): ErrorDeL =>
+  error({
+    codigo: 'demasiado-largo',
+    mensaje: `El programa ocupa ${numeroEscrito(bytes)} bytes y L admite ${numeroEscrito(maximo)}.`,
+    motivo:
+      'La máquina virtual guarda en 16 bits la distancia de cada salto. Con este tamaño máximo no hay ninguno que no quepa.',
+    sugerencia: 'Quita lo que no uses o repártelo en varios programas.',
+    tramo,
+  });
+
+/** Un programa correcto que un instrumento tardaría demasiado en recorrer. */
+export const largoParaUnInstrumento = (letras: number, maximo: number, tramo: Tramo): ErrorDeL =>
+  error({
+    codigo: 'largo-para-el-instrumento',
+    mensaje: `El programa tiene ${numeroEscrito(letras)} letras y este instrumento admite ${numeroEscrito(maximo)}.`,
+    motivo:
+      'Aquí cada función se recorre entera muchas veces, y con una tan larga cada cambio se haría esperar.',
+    sugerencia:
+      'El programa está bien y se puede ejecutar. Para verlo por dentro, deja solo la parte que te interese.',
     tramo,
   });
 

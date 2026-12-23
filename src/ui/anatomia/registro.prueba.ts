@@ -15,7 +15,9 @@ describe('las láminas del libro', () => {
   it.each(idsDeLaminas())('de cada pieza de «%s» se puede componer lo que se lee al llegar a ella', (id) => {
     const lamina = datosDeLamina(id);
     const indice = indexarAnatomia(lamina);
-    const defectos = lamina.piezas.flatMap((pieza) => defectosDeRelato(relatoDe(pieza, indice), lamina));
+    const defectos = lamina.piezas.flatMap((pieza) =>
+      defectosDeRelato(relatoDe(pieza, indice, lamina.matices), lamina),
+    );
     expect(defectos).toEqual([]);
   });
 });

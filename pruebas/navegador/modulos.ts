@@ -43,3 +43,33 @@ export async function abrirConModulos(pagina: Page, cuerpo: string): Promise<voi
   });
   await pagina.goto(ORIGEN);
 }
+
+/**
+ * Cambia lo que contesta un método del navegador, desde antes de abrir la página. `cambio` recibe cómo preguntarle al de
+ * verdad y lo que se le ha preguntado. Va a la página como texto: dentro no puede usar nada de fuera.
+ */
+export async function cambiar(
+  pagina: Page,
+  [clase, metodo]: readonly [clase: string, metodo: string],
+  cambio: (preguntar: (...orden: unknown[]) => unknown, ...orden: unknown[]) => unknown,
+): Promise<void> {
+  const content = `{
+    const suyo = ${clase}.prototype, deVerdad = suyo.${metodo}, cambio = ${String(cambio)};
+    suyo.${metodo} = function (...orden) { return cambio((...otra) => deVerdad.apply(this, otra), ...orden); };
+  }`;
+  await pagina.addInitScript({ content });
+}
+
+/**
+ * Deja que el motor pinte con el procesador. En el libro no lo hace: sin tarjeta gráfica se queda la estampa. Hay que
+ * llamarla antes de abrir la página.
+ */
+export async function conElProcesador(pagina: Page): Promise<void> {
+  await cambiar(pagina, ['HTMLCanvasElement', 'getContext'], (pedir, tipo, opciones) =>
+    pedir(tipo, Object.assign({}, opciones, { failIfMajorPerformanceCaveat: false })),
+  );
+  // Sin la ficha, el navegador solo dice que pinta «WebKit WebGL».
+  await cambiar(pagina, ['WebGL2RenderingContext', 'getExtension'], (pedir, cual) =>
+    cual === 'WEBGL_debug_renderer_info' ? null : pedir(cual),
+  );
+}

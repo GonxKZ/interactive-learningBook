@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Recorrido } from '../anatomia/anatomia.ts';
-import { defectosDelMontaje, leerMontaje, suPaso, suRecorrido } from './contrato.ts';
+import { defectosDelMontaje, leerMontaje, pasosDe, suNumero, suPaso, suRecorrido } from './contrato.ts';
 import type { Exportado } from './contrato.ts';
 import type { Montaje, Solido } from './montaje.ts';
 
@@ -28,7 +28,8 @@ const recorrido = (id: string): Recorrido => ({
 const bueno = {
   montaje: (altura: number) => con(altura),
   REPOSO: 7,
-  estadoDelPaso: (cual: string, paso: number) => (suRecorrido(['sube', 'otro'], cual) === 'sube' ? paso : 7),
+  estadoDelPaso: (cual: string, paso: number) =>
+    suRecorrido(['sube', 'otro'], cual) === 'sube' ? suPaso([0, 1], paso) : suPaso([7, 7], paso),
 };
 const fijo: Exportado = { montaje: () => con(3) };
 const loQueDice = (modulo: Exportado, ...ids: readonly string[]) =>
@@ -108,10 +109,22 @@ describe('lo que le falta a un montaje', () => {
   });
 
   it('dibujar un recorrido que no existe es un defecto', () => {
-    const modulo = { ...bueno, estadoDelPaso: (_: string, paso: number) => paso };
+    const modulo = { ...bueno, estadoDelPaso: (_: string, paso: number) => suPaso([0, 1], paso) };
     expect(loQueDice(modulo, 'sube')).toEqual([
       '`estadoDelPaso` contesta a un recorrido que no existe: pásalo por `suRecorrido`',
     ]);
+  });
+
+  it('dibujar un paso de más es un defecto, y se dice cuántos hay', () => {
+    const modulo = {
+      ...bueno,
+      estadoDelPaso: (cual: string, paso: number) =>
+        suRecorrido(['sube', 'otro'], cual) === 'sube' ? paso : 7,
+      SIN_CAMBIO: { otro: 'Se compara, y no se mueve.' },
+    };
+    const deMas = (cual: string) =>
+      `En «${cual}» dibuja un paso 3, y tiene 2: pásalo por \`suPaso\` o por \`suNumero\``;
+    expect(loQueDice(modulo, 'sube', 'otro')).toEqual([deMas('sube'), deMas('otro')]);
   });
 
   it('dos sólidos con el mismo nombre se dicen una vez, estén en reposo o en un paso', () => {
@@ -138,9 +151,9 @@ describe('lo que le falta a un montaje', () => {
   it('un recorrido que falla no esconde lo que le pasa a los demás', () => {
     const modulo = {
       ...bueno,
-      estadoDelPaso: (cual: string) => {
+      estadoDelPaso: (cual: string, paso: number) => {
         if (cual !== 'otro') throw new RangeError('No lo conozco');
-        return 7;
+        return suPaso([7, 7], paso);
       },
     };
     expect(loQueDice(modulo, 'roto', 'otro')).toEqual(['No lo conozco', expect.stringContaining('«otro»')]);
@@ -165,5 +178,14 @@ describe('el paso de un recorrido', () => {
     expect(suPaso([4, 5], 1)).toBe(5);
     expect(() => suPaso([4, 5], 2)).toThrow('no conoce el paso 3');
     expect(() => suPaso([4, 5], -1)).toThrow(RangeError);
+  });
+
+  it('por su número se busca igual, y los pasos los dice la lámina', () => {
+    const lamina = { recorridos: [recorrido('sube'), recorrido('otro')] };
+    expect(pasosDe(lamina, 'otro').map(({ pieza }) => pieza)).toEqual(['a', 'b']);
+    expect(pasosDe(lamina, 'ninguno')).toEqual([]);
+    expect([0, 1].map((paso) => suNumero(pasosDe(lamina, 'otro'), paso))).toEqual([0, 1]);
+    expect(() => suNumero(pasosDe(lamina, 'otro'), 2)).toThrow('no conoce el paso 3');
+    expect(() => suNumero(pasosDe(lamina, 'ninguno'), 0)).toThrow(RangeError);
   });
 });

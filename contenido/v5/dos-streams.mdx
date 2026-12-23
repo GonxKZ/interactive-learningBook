@@ -276,7 +276,17 @@ Un `Spliterator` también dice lo que sabe de su fuente. Aquí se pregunta a sei
 
 <Salida ejemplo="dos-streams/partir" paso="sabe" />
 
-`map` conserva el tamaño, porque de cada elemento sale uno. `filter` lo pierde. Es lo que miraba `count` hace un momento. Un conjunto sabe cuántos tiene y no promete ningún orden. De un archivo se sabe lo que ocupa en bytes, pero no cuántas líneas tiene, porque para eso hay que leerlo entero y ese es justo el trabajo que se quería repartir.
+`map` conserva el tamaño, porque de cada elemento sale uno. `filter` lo pierde. Es lo que miraba `count` hace un momento. Un conjunto sabe cuántos tiene y no promete ningún orden. De un archivo se sabe lo que ocupa en bytes, pero no cuántas líneas tiene, porque para eso hay que leerlo entero.
+
+No saberlo no impide partirlo. Aquí hay un archivo de cien mil líneas, y se corta una vez de cada una de las dos maneras de sacar una tubería de él:
+
+<Codigo ejemplo="dos-streams/partir" archivo="Archivo.java" region="corta" />
+
+<Codigo ejemplo="dos-streams/partir" archivo="Archivo.java" region="archivo" />
+
+<Salida ejemplo="dos-streams/partir" paso="archivo" />
+
+`Files.lines` tiene el archivo a mano. <Epi c="observacion">En OpenJDK 21 se va a la mitad de los bytes y corta en un salto de línea que haya cerca</Epi>, y por eso los dos trozos se parecen sin ser iguales. Un `BufferedReader` solo sabe dar la línea siguiente, así que hace lo mismo que la lista enlazada y junta las 1024 primeras.
 
 <Lamina id="lam-tuberia-de-stream" />
 
@@ -294,7 +304,15 @@ Ya se pueden juntar los dos *streams*. `Files.lines` abre un archivo y devuelve 
 
 `count` ha recorrido el archivo entero, la tubería ya no sirve para nada, y el descriptor sigue abierto. La operación terminal no cierra la fuente. Con una lista daba igual. `Stream` tiene un método `close`, que casi nunca se usa, y aquí es el que cierra el archivo. Por tenerlo se puede poner en el paréntesis de un `try`, y así no hay que acordarse.
 
-Era lo que les pasaba en <C id="genericos-en-java" /> a los mil `Stream<String>` que se quedaron sin descriptores. El tipo no avisa. Hay que fijarse en quién ha dado la tubería, y si ha sido un método de `Files`, cerrarla con un `try`, porque nadie más lo va a hacer a tiempo.
+Eso vale para la que ha abierto el archivo ella misma. La del principio del capítulo salía de un `BufferedReader` que ya estaba abierto, y cerrarla no hace nada:
+
+<Codigo ejemplo="dos-streams/archivo" archivo="Quien.java" region="quien" />
+
+<Salida ejemplo="dos-streams/archivo" paso="quien" />
+
+El archivo lo cierra quien lo ha abierto. Con las capas va en el `try` el lector, y con `Files.lines`, que no te da ningún lector, la tubería.
+
+Los mil `Stream<String>` de <C id="genericos-en-java" /> que se quedaron sin descriptores eran de `Files.lines`, y nadie los cerraba. El tipo no avisa, porque es el mismo en todos los casos. Hay que fijarse en quién ha dado la tubería, y si ha sido un método de `Files`, cerrarla, porque nadie más lo va a hacer a tiempo.
 
 Los errores también cambian de sitio. En `vieja.txt` está «año» en Latin-1, donde la `ñ` es un solo byte, que en UTF-8 solo puede ser el principio de una letra de cuatro. Se lee como UTF-8 de dos maneras, por capas y con `Files.lines`:
 
@@ -312,7 +330,7 @@ Las capas han puesto el rombo y han seguido. `Files.lines` se para. Y lo que lan
 | Quién escribe el bucle | Tú, con `read` | La operación terminal |
 | Cuándo se lee | En cada `read`, o antes si hay un búfer | Al llamar a la operación terminal |
 | Qué se pone encima | Otra capa, que envuelve a la de dentro | Otra operación, que apunta a la anterior |
-| Hay que cerrarlo | Por norma, sí | Solo si detrás hay un archivo o algo parecido |
+| Hay que cerrarlo | Por norma, sí | Si ha abierto ella el archivo, como la de `Files.lines` |
 
 </Comparativa>
 
@@ -372,7 +390,9 @@ Para añadir un elemento, `ArrayList` hace dos cosas. Están en su método `add`
 
 `aastore` guarda el elemento en el array, en la casilla que dice `size`. `iadd` suma uno, y `putfield` guarda la suma en `size`. Supón que `size` vale 10 y que dos hilos lo leen a la vez. Los dos guardan su elemento en la casilla 10, donde solo queda el del que ha llegado después, y los dos escriben un 11. Se han añadido dos elementos y la lista ha crecido en uno.
 
-Los errores y los `null` salen de lo que pasa cuando el array se llena y hay que cambiarlo por otro mayor. Un hilo que tenga todavía el array viejo y lea el `size` nuevo escribe fuera, y eso es la excepción. Otro que escriba en el viejo cuando ya se ha copiado deja una casilla vacía en el nuevo.
+Los errores y los `null` salen de lo que pasa cuando el array se llena y hay que cambiarlo por otro mayor. Un hilo que tenga todavía el array viejo y lea el `size` nuevo escribe fuera, y eso es la excepción. Otro que escriba en el viejo cuando ya se ha copiado deja una casilla vacía en el nuevo, y así sale un `null` suelto.
+
+Para que salgan miles tienen que crecer dos a la vez. Los dos ven el array lleno y los dos preparan uno mayor. El primero en acabar pone el suyo, y los demás hilos escriben ahí mientras el segundo sigue copiando el viejo. Cuando este acaba, pone su array encima del otro, y lo que se había escrito entretanto no está en él. `size` ya ha avanzado, y esas casillas se quedan vacías, todas seguidas.
 
 Esto es una <T id="carrera-de-datos" adelanto="dos hilos usan la misma casilla de memoria a la vez, alguno de los dos escribe, y nada dice quién va antes">carrera de datos</T>. En esta mesa puedes cruzar tú los pasos de dos hilos que suman uno al mismo número. Está escrita para C++, que es más severo y no le da ningún significado a un programa así. En Java el daño es el que has visto, elementos que faltan, casillas vacías y algún error.
 
@@ -458,7 +478,7 @@ El programa las suma de las tres maneras y apunta la memoria que pide cada una. 
 
 <Salida ejemplo="dos-streams/energia" paso="energia" />
 
-El bucle es el que se desvía, en las dos o tres últimas cifras. Las otras dos usan `sum`, y han acertado las dos.
+El bucle es el que se desvía, en las dos o tres últimas cifras. Las otras dos usan `sum`, y han acertado las dos. Los 32 bytes que pide la primera vez son el objeto que lleva la cuenta en ese `for`, el iterador de la lista. Con un millón de partículas ya no los pide, porque para entonces la máquina virtual ha compilado el método y ha visto que se los podía ahorrar.
 
 La tubería pide 288 bytes y la repartida, algo más de 4000. En ninguna de las dos depende de cuántas partículas haya. Ahí están las tareas, una por cada trozo y por cada vez que se parte, con lo que lleva cada una. Detrás de esa memoria hay un trabajo que en la tabla no se ve, el de avisar a los hilos y esperar al último, y se paga lo mismo por mil partículas que por un millón. Con 1024 partículas, a cada trozo le tocan 64, que es muy poca suma para tanto preparativo.
 
@@ -635,7 +655,7 @@ En el tercero también, y casi igual. Partir la lista enlazada obliga a recorrer
 
 En el cuarto, no con esto. Los hilos no calculan, esperan, y son pocos y los comparte todo el programa. Mientras están parados, cualquier otra tubería repartida se queda sin ellos. Para esperar están los hilos virtuales de <C id="asincronia" />.
 
-En el quinto, seguramente no. Leer va de una línea en una línea, escribir en orden obliga a esperarse, y en medio no hay ningún cálculo. Si hubiera uno caro por línea, valdría la pena probarlo.
+En el quinto, seguramente no. La fuente es de las que se cortan por delante, escribir en orden obliga a esperarse, y en medio no hay ningún cálculo. Si hubiera uno caro por línea valdría la pena probarlo, y con `Files.lines`, que se parte mejor.
 
 </Solucion>
 

@@ -1535,9 +1535,9 @@ export const volumen6: PlanDeVolumen = {
       id: 'datos-y-cache',
       titulo: 'Datos a la medida de la caché',
       pregunta:
-        'Con el mismo algoritmo y los mismos datos, ¿por qué mover cuatro millones de partículas cuesta cinco veces menos solo con cambiar cómo se colocan sus campos en memoria?',
+        'Con el mismo algoritmo y los mismos datos, ¿por qué mover cuatro millones de partículas trae cuatro veces menos memoria solo con cambiar cómo se colocan sus campos?',
       promesa:
-        'Sabrás medir qué parte de cada línea de caché usa tu programa, reorganizar los datos en SoA, AoSoA o caliente y frío sin cambiar un solo bit del resultado, y usar conjuntos dispersos y handles con generación en lugar de punteros.',
+        'Sabrás contar qué parte de cada línea de caché usa tu programa, reorganizar los datos en SoA, AoSoA o caliente y frío sin cambiar un solo bit del resultado, y usar conjuntos dispersos y handles con generación en lugar de punteros.',
       bloques: ['M'],
       temas: [
         {
@@ -1563,7 +1563,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'caliente-y-frio',
           compromiso:
-            'Separa los campos que se usan en cada paso de los que casi nunca se usan y mide la diferencia.',
+            'Separa los campos que se usan en cada paso de los que casi nunca se usan y cuenta la diferencia.',
         },
         {
           id: 'agrupar-y-colorear',
@@ -1583,7 +1583,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'paginas-enormes-en-la-practica',
           compromiso:
-            'Pide páginas enormes con madvise en esta máquina y mide cuándo dejan de faltar entradas de la TLB.',
+            'Pide páginas enormes con madvise en esta máquina y cuenta cuándo dejan de faltar entradas de la TLB.',
         },
         {
           id: 'conjunto-disperso',
@@ -1602,7 +1602,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'particulas-caliente-frio-y-soa',
           compromiso:
-            'Lleva las partículas de AoS a caliente y frío y a SoA, comprueba que dan los mismos bits y mide cada versión.',
+            'Lleva las partículas de AoS a caliente y frío y a SoA, comprueba que dan los mismos bits y cuenta lo que mueve cada versión.',
         },
         {
           id: 'contar-bytes-movidos',
@@ -1619,7 +1619,7 @@ export const volumen6: PlanDeVolumen = {
       ],
       laboratorios: ['lab08'],
       laminas: ['lam-aos-soa-aosoa'],
-      instrumentos: ['ins-relleno-de-structs', 'ins-conjunto-disperso'],
+      instrumentos: ['ins-lineas-por-disposicion'],
       rayosx: ['rx-integrar-en-soa'],
       terminos: ['aos', 'soa', 'aosoa', 'caliente-y-frio', 'conjunto-disperso', 'prebusqueda-por-hardware'],
       fuentes: [
@@ -1630,6 +1630,8 @@ export const volumen6: PlanDeVolumen = {
         'chilimbi-2000-cache-conscious',
         'cox-2008-sparse-sets',
         '04-guia_curso-2018-floooh-handles',
+        'amd-2023-sog-zen4-57647',
+        'williams-waterman-patterson-2008-roofline',
         '07-spec-2026-wg21-cpp26-n5050',
       ],
       lecturas: [

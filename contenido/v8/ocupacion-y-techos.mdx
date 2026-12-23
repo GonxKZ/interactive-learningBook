@@ -1,0 +1,474 @@
+La séptima manera que probamos de <C id="multiplicar-matrices">multiplicar dos matrices</C> es más de ocho veces más rápida que la tercera. En cada SM tiene dentro 16 warps, y caben 48. La tercera tiene 32.
+
+Eso choca con lo que dice NVIDIA. Según la guía de su perfilador, una ocupación baja «siempre reduce la capacidad de tapar las latencias» y el rendimiento empeora <F id="17-2026-nvidia-nsight-kernel-profiling-guide" en="§2.2, «Occupancy»" />. Hace falta saber cuántos hilos necesita de verdad un kernel, y qué lo frena cuando ya los tiene. Para lo primero bastan una resta de relojes y una multiplicación. Para lo segundo hay un gráfico que se dibuja con dos medidas.
+
+## Cuánto de lleno está un SM
+
+<Desarrolla tema="ocupacion-teorica-y-alcanzada" />
+
+La <T id="ocupacion">ocupación</T> es la parte de los 48 sitios que tienen un warp dentro. En <C id="registros-de-gpu">el capítulo de los registros</C> salía de una cuenta. Entran bloques enteros hasta que se acaban los warps, los registros, la memoria compartida o los 24 bloques que admite un SM. El resultado es la <Define id="ocupacion-teorica">ocupación teórica</Define>. Se sabe antes de lanzar el kernel, y CUDA la calcula por ti:
+
+<Codigo ejemplo="ocupacion/que-frena" archivo="medir.cu" region="caben" />
+
+La primera función dice cuántos registros por hilo decidió usar el compilador. La segunda, cuántos bloques de ese tamaño caben a la vez en un SM. No hace falta ningún perfilador.
+
+<Salida ejemplo="ocupacion/que-frena" paso="caben" />
+
+La tercera versión calcula un resultado en cada hilo y le bastan 38 registros. En la séptima cada hilo calcula 64 resultados y gasta 123, así que solo entran dos bloques de 256 hilos, y aunque la memoria compartida diera para bastantes más, ya no quedan registros para el tercero.
+
+La teórica dice cuántos warps caben, y no cuántos hay, porque un kernel con pocos bloques deja SM vacíos desde el principio y otro con bloques que tardan distinto los va dejando vacíos al final. La media de los que ha habido dentro mientras duraba el kernel es la <Define id="ocupacion-alcanzada">ocupación alcanzada</Define>, y esa hay que medirla. Más adelante la mediremos. Cuando se separan mucho, suele ser porque el trabajo está mal repartido <F id="17-2026-nvidia-nsight-kernel-profiling-guide" en="§2.2, «Occupancy»" />.
+
+<Laboratorio id="lab12" escena="techo/cuanto-da-de-si" />
+
+## El mismo kernel en otras GPU
+
+<Desarrolla tema="los-limites-de-cada-arquitectura" />
+
+El porcentaje depende también de la tarjeta. Estos son los límites de un SM en cada una, según las guías de ajuste de NVIDIA. La última columna es la ocupación que tendría nuestra séptima versión, con sus 123 registros por hilo:
+
+| | Warps | Bloques | Memoria compartida | La séptima versión |
+|---|---|---|---|---|
+| Turing <F id="17-2026-nvidia-turing-tuning-guide-13-5" en="§1.4.1.3" /> | 32 | 16 | 64 KB | 50 % |
+| Ada, la de este portátil <F id="17-2026-nvidia-ada-tuning-guide-13-5" en="§1.4.1.1" /> | 48 | 24 | 100 KB | 33 % |
+| Hopper, H100 <F id="17-2026-nvidia-hopper-tuning-guide-13-5" en="§1.4.1.1" /> | 64 | 32 | 228 KB | 25 % |
+| Blackwell, B200 <F id="17-2026-nvidia-blackwell-tuning-guide-13-5" en="§1.4.1.1" /> | 64 | 32 | 228 KB | 25 % |
+| Blackwell, serie 12.0 <F id="17-2026-nvidia-blackwell-tuning-guide-13-5" en="§1.4.1.1" /> | 48 | 32 | 128 KB | 33 % |
+
+Todas tienen 65 536 registros por SM. A 128 por hilo, que es lo que cuestan 123, salen 16 warps en cualquiera de ellas. El kernel hace lo mismo en una Turing que en una H100, y el porcentaje es la mitad.
+
+Así que la ocupación no vale como nota. Lo que hay que averiguar es si esos 16 warps tienen siempre algo que hacer, y eso depende de cuánto tarda cada cosa.
+
+## Lo que tarda una cosa detrás de otra
+
+<Desarrolla tema="latencias-de-cada-instruccion" />
+
+Para medir la <T id="latencia">latencia</T> de una `FFMA` se lanza un solo hilo que encadena miles. Cada una necesita el resultado de la anterior, y ninguna puede empezar antes de tiempo:
+
+<Codigo ejemplo="ocupacion/latencias" archivo="latencias.cu" region="ffma" />
+
+`clock64` lee el contador de ciclos del SM. Es lo que hicieron Hamdy Abdelkhalik y otros tres investigadores con las instrucciones de una A100. Un hilo, el reloj antes, el reloj después, y se resta <F id="17-2022-abdelkhalik-demystifying-ampere" en="§IV-A" />. Encontraron dos trampas. Una suma suelta sale a cinco ciclos, y varias seguidas, a dos cada una, porque la primera carga con lo que cuesta arrancar. Y si el reloj se guarda en 32 bits, entre sus dos lecturas aparece una espera que añade unos 33 ciclos. Con 64 desaparece.
+
+En su tabla, una multiplicación con suma sale a 4 ciclos cuando cada una depende de la anterior y a 2 cuando son independientes <F id="17-2022-abdelkhalik-demystifying-ampere" en="tabla II" />. Los dos números son correctos. El primero es lo que tarda, y el segundo es cada cuánto puede empezar otra en el mismo warp en esa GPU.
+
+Con la memoria se hace igual. Se rellena un vector de manera que cada número diga dónde está el siguiente, y no se puede pedir uno sin haber recibido el otro:
+
+<Codigo ejemplo="ocupacion/latencias" archivo="latencias.cu" region="seguir" />
+
+<Predice id="cuanto-tarda-la-dram" pregunta="¿Cuántas `FFMA` encadenadas caben en lo que tarda una lectura de la memoria de la tarjeta?">
+  <Opcion>Unas diez</Opcion>
+  <Opcion>Unas treinta</Opcion>
+  <Opcion correcta>Más de cien</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ocupacion/latencias" paso="medir" />
+
+Una lectura de la DRAM son 523 ciclos. Entre 4, caben unas 130.
+
+  </Respuesta>
+</Predice>
+
+En una RTX 4090, que es de la misma generación, Weile Luo y su equipo midieron 30, 43, 273 y 542 ciclos para los cuatro sitios <F id="17-2024-luo-dissecting-hopper-gpu" en="tabla IV" />. Se parecen mucho a los nuestros.
+
+Un hilo que espera más de 500 ciclos por cada número va muy despacio, y la GPU no hace nada por que espere menos, porque todo su diseño cuenta con que habrá otros hilos con algo que hacer mientras tanto.
+
+## Cuántas cuentas hay que tener empezadas
+
+<Desarrolla tema="little-en-la-gpu" />
+
+Imagina una panadería en la que entran cuatro personas por minuto y cada una se queda cuatro minutos. Si miras dentro en cualquier momento, habrá dieciséis. Da igual cómo compren o en qué orden salgan. Es la <T id="ley-de-little">ley de Little</T>, y Vasily Volkov la usó en 2010 para contar hilos en una GPU <F id="17-2010-volkov-lower-occupancy" en="pág. 10" />.
+
+Aquí la panadería es un SM. Tiene cuatro <T id="planificador-de-warps">planificadores</T>, y cada uno puede empezar una instrucción por ciclo. Una `FFMA` se queda dentro cuatro ciclos. Para que los planificadores no se salten ningún turno tiene que haber en todo momento 4 · 4 = 16 instrucciones a medias. Como cada instrucción la hacen 32 carriles, son 512 `FFMA`.
+
+Con menos de 16, algún ciclo se queda vacío. Con más de 16 no se gana nada, porque los planificadores ya no dan más de sí.
+
+La cuenta no dice de dónde tienen que salir esas 16. La manera más conocida es tener 16 warps, cada uno con su cuenta a medias. La guía de buenas prácticas de NVIDIA llega a decir que ejecutar otros warps mientras uno espera es «la única manera» de tapar las latencias <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§11.1" />.
+
+## Dieciséis warps, o cuatro que hacen cuatro cosas
+
+<Desarrolla tema="mas-warps-o-mas-cadenas" />
+
+Hay otra. Un warp no se para al empezar una `FFMA`. Se para cuando llega a una instrucción que necesita el resultado. Si la siguiente es independiente, la empieza en el ciclo siguiente. Así que un hilo puede llevar varias cadenas de cuentas que no se tocan entre sí:
+
+<Codigo ejemplo="ocupacion/cadenas" archivo="cadenas.cu" region="kernel" />
+
+Con `CADENAS` igual a 1, cada warp empieza una y espera tres ciclos. Con 4, cuando acaba de empezar la cuarta ya tiene el resultado de la primera.
+
+<Predice id="cuatro-warps-con-cuatro-cadenas" pregunta="¿Qué parte del máximo se alcanza con cuatro warps en cada SM, un 8 % de ocupación, si cada hilo lleva cuatro cadenas?">
+  <Opcion>Alrededor del 8 %</Opcion>
+  <Opcion>Alrededor de la cuarta parte</Opcion>
+  <Opcion correcta>Más del 90 %</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ocupacion/cadenas" paso="medir" />
+
+Son 21,2 billones de operaciones por segundo. Con dieciséis warps y una cadena son 20,8.
+
+  </Respuesta>
+</Predice>
+
+En la tabla se ve la ley de Little por todas partes. Cada vez que el producto de warps por cadenas vale 4 salen unos 5,4, y cuando vale 8, unos 10,8. A partir de 16 se acaba lo que puede dar la GPU.
+
+La excepción está en la primera fila. Un warp con ocho cadenas va igual que con cuatro, porque está siempre en el mismo planificador y ese no puede empezar más de una instrucción por ciclo, por muchas que tenga listas. Hacen falta al menos cuatro warps, uno para cada planificador.
+
+<Lamina id="lam-dos-maneras-de-esperar" recorrido="dos-maneras" />
+
+En registros cuestan lo mismo. Cada cuenta a medias necesita uno donde dejar su resultado, de modo que hacen falta 512, y da igual si los tienen 512 hilos con uno cada uno o 128 hilos con cuatro. La diferencia está en lo demás, porque cada hilo lleva también sus índices y sus direcciones, y con la cuarta parte de hilos se guardan cuatro veces menos.
+
+Volkov lo enseñó con una GTX 480. Con una cadena necesitaba 576 hilos por SM para llegar al máximo, y con cuatro, 192 <F id="17-2010-volkov-lower-occupancy" en="págs. 16 a 21" />. Su charla iba en parte contra la guía de buenas prácticas de entonces, que solo contaba hilos <F id="17-2010-volkov-lower-occupancy" en="pág. 26" />. Años después, la guía de ajuste de Turing lo dice como él. Las latencias se tapan con cuatro warps por SM si cada uno tiene cuatro instrucciones independientes, o con 16 si no tiene ninguna <F id="17-2026-nvidia-turing-tuning-guide-13-5" en="§1.4.1.1" />. La de buenas prácticas dice las dos cosas. Un poco más adelante de «la única manera», reconoce que con muchas instrucciones independientes se puede tapar toda la latencia con poca ocupación <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§11.3" />.
+
+En un kernel de verdad las cadenas salen de hacer más trabajo en cada hilo. Si un hilo suma un vector con una sola variable, cada suma espera a la anterior. Con cuatro sumas parciales que se juntan al final hay cuatro cadenas. En la multiplicación de matrices, los 64 resultados de cada hilo son 64 cadenas.
+
+## Con la memoria se cuentan bytes
+
+<Desarrolla tema="bytes-en-vuelo-para-llenar-el-bus" />
+
+La ley sirve igual para las lecturas. La memoria de esta tarjeta da 248 GB por segundo. Una lectura con la GPU casi vacía tarda 287 nanosegundos, como verás en la última línea de la próxima tabla. Son los 523 ciclos de antes, porque con tan poco que hacer esta GPU se queda en unos 1800 MHz. Multiplicados dan 71 KB. Para que la memoria no se quede nunca sin trabajo, tiene que haber en todo momento unos 71 000 bytes pedidos que todavía no han llegado. Se llaman <Define id="bytes-en-vuelo">bytes en vuelo</Define>.
+
+Se pueden conseguir con muchos warps que piden poco o con pocos que piden mucho. Este kernel hace varias lecturas seguidas y solo entonces espera a que lleguen todas:
+
+<Codigo ejemplo="ocupacion/memoria" archivo="leer.cu" region="kernel" />
+
+La suma en `i` nunca cambia nada, porque los datos son ceros. Está para que el hilo no pueda calcular la dirección siguiente sin haber recibido lo que ha pedido.
+
+<Predice id="un-warp-en-cada-sm" pregunta="¿Qué parte de la velocidad de la memoria se alcanza con un solo warp en cada SM, un 2 % de ocupación, si cada hilo pide 64 bytes de una vez?">
+  <Opcion>Un 2 %</Opcion>
+  <Opcion>Alrededor de la cuarta parte</Opcion>
+  <Opcion correcta>Alrededor del 80 %</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ocupacion/memoria" paso="medir" />
+
+Son 199 de los 248 GB/s.
+
+  </Respuesta>
+</Predice>
+
+Busca en la tabla las casillas con 72 KiB. Están en tres filas distintas, con 16 warps, con cuatro y con uno, y van a 217, a 215 y a 199 GB/s. Las de 36 KiB van a 124 y a 119. <Epi c="observacion">La velocidad depende de los bytes que hay pedidos, y muy poco de cuántos warps los piden.</Epi>
+
+Con los 72 KiB que salían en la cuenta se llega como mucho al 87 %. La ley habla de lo que se queda dentro cada cosa, y una lectura se queda más tiempo cuando hay muchas otras delante. Con 144 KiB pedidos y 246 GB/s, cada una tarda unos 600 nanosegundos. A partir de ahí, pedir más solo alarga la cola.
+
+El resultado más llamativo de aquella charla de 2010 era de este tipo. Leyendo 14 grupos de 16 bytes en cada hilo, una GTX 480 copiaba memoria al 84 % de su máximo con una ocupación del 4 % <F id="17-2010-volkov-lower-occupancy" en="pág. 39" />.
+
+En este instrumento eliges los warps y lo que pide cada hilo, y compara lo que dice la cuenta con lo que se ha medido:
+
+<Instrumento id="ins-bytes-en-vuelo" />
+
+## Leer y calcular a la vez
+
+<Desarrolla tema="la-cuspide-de-volkov" />
+
+Para calcular sin huecos hacen falta 16 warps si cada uno tiene una cadena. Para leer sin huecos, de a 4 bytes por hilo, unos 16 también. Falta ver qué pasa con un kernel que hace las dos cosas. En este, cada warp lee, hace unas cuantas `FFMA` con lo que ha leído y vuelve a leer, y nada puede empezar hasta que acabe lo anterior:
+
+<Codigo ejemplo="ocupacion/cuspide" archivo="cuspide.cu" region="kernel" />
+
+Lo hemos lanzado con distintos números de `FFMA` por lectura. En cada caso buscamos con cuántos warps se llega al 90 % de lo más rápido que puede ir.
+
+<Predice id="donde-hacen-falta-mas-warps" pregunta="¿En qué caso hacen falta más warps?">
+  <Opcion>Con una `FFMA` por lectura, porque casi todo es esperar a la memoria</Opcion>
+  <Opcion correcta>Con 128 o con 256, donde hay de las dos cosas</Opcion>
+  <Opcion>Con 4096, porque es el que más trabajo tiene</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ocupacion/cuspide" paso="medir" />
+
+En los extremos hacen falta 18 y 16. Por el medio, 28.
+
+  </Respuesta>
+</Predice>
+
+Volkov lo contó en su tesis, de 2016, y lo llamó cúspide por la forma del dibujo. Lo encontró en cinco generaciones de GPU, y ninguno de los modelos publicados hasta entonces lo predecía <F id="17-2016-volkov-latency-hiding-thesis" en="§1.4 y §4.5" />. Se entiende contando warps parados en cada sitio. Unos están esperando a la memoria y otros a que acabe una `FFMA`, y como en este kernel cada cosa espera a la anterior, ningún warp puede estar en los dos sitios a la vez.
+
+Con pocas cuentas por lectura manda la memoria. Hacen falta los warps que la llenan, y casi nadie está calculando. Con muchas mandan las unidades. Los 16 que las llenan están calculando, y a la memoria se va uno de vez en cuando. En el medio, la memoria va casi al máximo y las unidades también, así que hacen falta los warps que llenan la una y los que llenan las otras, y los dos grupos se suman.
+
+<Ecuacion id="ec-warps-que-hacen-falta" />
+
+La última columna de la tabla es esa cuenta, hecha con la velocidad que se ha medido en cada caso. Se queda corta en todas las filas menos en la última. A Volkov le pasaba lo mismo, y por la misma razón de antes, que la memoria tarda más cuando está ocupada <F id="17-2016-volkov-latency-hiding-thesis" en="§4.5" />.
+
+## Dos medidas para dibujar un tejado
+
+<Desarrolla tema="el-grafico-de-techos-de-esta-gpu" />
+
+Con los warps que hacen falta, un kernel va todo lo deprisa que le dejan. Queda saber quién se lo impide.
+
+Samuel Williams, Andrew Waterman y David Patterson propusieron en 2008 una manera de verlo de un vistazo. La llamaron <T id="modelo-roofline">Roofline</T>, línea de tejado. Se cuenta cuántas operaciones hace el kernel con cada byte que trae de la memoria. Con pocas, lo que limita es la memoria, y el máximo son sus bytes por segundo multiplicados por esas operaciones. Con muchas, limitan las unidades. El máximo es el menor de los dos <F id="williams-waterman-patterson-2008-roofline" en="§3" />.
+
+Para dibujar el de esta GPU usamos un kernel que lee 1 GiB y hace con cada dato las `FFMA` que le digamos:
+
+<Codigo ejemplo="ocupacion/techos" archivo="techos.cu" region="kernel" />
+
+<Salida ejemplo="ocupacion/techos" paso="medir" />
+
+Fíjate de momento en la columna de la memoria. Hasta 32 operaciones por byte, cada vez que se multiplican por cuatro se multiplica por cuatro la velocidad. El tiempo no cambia, porque es lo que tarda en llegar el gigabyte. Después se aplana en unos 22,8 billones por segundo. Las dos rectas se cruzan en 22,8 / 0,248, que son 92 operaciones por byte.
+
+Ese número da una idea de lo difícil que es usar esta tarjeta entera. Un kernel que haga menos de 92 operaciones con cada byte que trae de la memoria tendrá unidades paradas, por muy bien escrito que esté. Los dos procesadores que comparaba el artículo tenían la esquina en 1 y en 4,4 <F id="williams-waterman-patterson-2008-roofline" en="§3" />.
+
+El laboratorio trae un programa de este tipo. Ve doblando las operaciones y mira cómo sube el punto:
+
+<Laboratorio id="lab12" escena="techo/bajo-la-vertiente" />
+
+## Un tejado para cada memoria
+
+<Desarrolla tema="techos-por-niveles" />
+
+Las otras dos columnas son del mismo kernel con menos datos. Con 16 MiB caben en la L2, y con 48 KiB por SM, en la L1. La parte plana es la misma en las tres. La inclinada sube más cuanto más cerca están los datos. De la L2 salen 1600 GB por segundo y la esquina está en 14 operaciones por byte. De la L1 salen más de 10 000, y la esquina baja a 2.
+
+Un gráfico con las tres líneas se llama <Define id="roofline-jerarquico">Roofline jerárquico</Define>. El kernel pone en él un punto por cada nivel, porque los bytes que pide a la L1 no son los mismos que llegan de la memoria. Si los tres puntos están muy separados, las cachés están ahorrando viajes <F id="17-2020-yang-hierarchical-roofline-gpus-nersc" en="§I" />.
+
+Para saber cuántos bytes han salido de cada sitio hay que leer los contadores de la GPU, porque el código solo dice lo que se pide y no quién acaba contestando. Charlene Yang explicó en 2020 cuáles hacen falta y cómo sacarlos, primero con `nvprof` y después con Nsight Compute <F id="17-2020-yang-hierarchical-roofline-gpus-nersc" en="§III-B" />. Su kernel de ejemplo hacía 13 operaciones por byte en una V100. Allí eso ya queda a la derecha de la esquina, y su conclusión es que hay que mirar las cuentas y no la memoria. Hoy Nsight Compute trae varios de estos gráficos preparados <F id="17-2026-nvidia-nsight-compute-guide" en="§Rooflines" />.
+
+Cuando un kernel está debajo de la parte plana, darle datos más deprisa no sirve de nada:
+
+<Laboratorio id="lab12" escena="techo/bajo-lo-llano" />
+
+## Los kernels del volumen, cada uno en su sitio
+
+<Desarrolla tema="cada-kernel-en-su-sitio" />
+
+Sin contadores se puede contar a mano. En el código se ve cuántos bytes pide un warp a la memoria global y cuántas operaciones hace con ellos. Si todos vinieran de la DRAM, el máximo sería el de la tercera columna. La cuarta es lo que medimos en cada capítulo.
+
+| | Operaciones por byte | Techo de la memoria, en TFLOP/s | Medido |
+|---|---|---|---|
+| <C id="reduccion">Sumar un vector</C>, la novena versión | 0,25 | 0,062 | 0,062 |
+| <C id="scan-e-histograma">Sumas de prefijos</C>, en un paso | 0,125 | 0,031 | 0,030 |
+| Histograma, una copia por bloque | 1 | 0,25 | 0,16 |
+| Matrices, primera versión | 0,06 | 0,015 | 0,17 |
+| Matrices, segunda | 0,4 | 0,10 | 1,22 |
+| Matrices, tercera, con teselas de 32 | 8 | 2,0 | 1,67 |
+| Matrices, cuarta, con teselas de 64 | 16 | 4,0 | 5,13 |
+| Matrices, quinta, con teselas de 128 | 32 | 7,9 | 8,23 |
+| Matrices, séptima, con teselas de 128 | 32 | 7,9 | 12,12 |
+| <C id="tensor-cores-y-atencion">Atención fusionada</C>, con 65 536 posiciones | 64 | 16 | 40 |
+
+La suma y los prefijos están pegados a su techo. No hay nada que rascar en ellos, salvo leer menos bytes. El histograma se queda a dos tercios, y ya sabemos que lo suyo son los atómicos.
+
+Seis de los diez están por encima de su techo, y eso no puede ser. Lo que está mal es la segunda columna. Hemos contado los bytes que piden los SM, y no todos han venido de la memoria. En la multiplicación, los bloques que calculan una misma fila de teselas necesitan las mismas filas de A y las piden casi a la vez, así que el primero las trae de la memoria y los demás se las encuentran en la L2. En la primera versión, además, los hilos de un warp vuelven una y otra vez a las mismas líneas de la L1.
+
+Un punto por encima del tejado quiere decir que una caché ha trabajado. Es una manera barata de saberlo cuando no hay contadores.
+
+### Lo que frena a la mejor multiplicación
+
+Quedaba una pregunta de aquel capítulo. La séptima versión y cuBLAS se quedan por debajo de los dos tercios de lo que dan las unidades, y ninguna de las dos choca con la memoria. Para ver en qué se va el tiempo le hemos ido quitando partes. Los resultados salen mal, claro, pero las 512 `FFMA` de cada vuelta siguen todas ahí:
+
+<Salida ejemplo="ocupacion/que-frena" paso="partes" />
+
+Sin las lecturas de la memoria global tarda un 19 % menos, y sin las de la compartida, un 24 %. Ninguna de las dos es el freno. Quitando las dos se ahorra un 29 %, bastante menos que la suma, porque parte de lo que tardaba una quedaba tapado por la otra.
+
+Las barreras no cuestan nada que se pueda medir. Y aun sin leer nada, sale a 20 billones y no a 22,6. La última fila hace el mismo número de `FFMA`, pero uno de los tres números que multiplica y suma es una constante. <Epi c="observacion">Sacar tres registros distintos por instrucción cuesta más de una décima parte de la velocidad.</Epi> Una multiplicación de matrices no puede evitarlo, porque necesita un número de A, otro de B y el resultado que lleva acumulado.
+
+El techo de 22,8 es, entonces, uno que este kernel no puede tocar. Williams y los demás ya contaban con eso, y dibujaban más líneas por debajo del tejado para lo que cada programa no puede aprovechar <F id="williams-waterman-patterson-2008-roofline" en="§4" />. Contra 20, la séptima versión va al 70 %.
+
+## Menos warps y más registros
+
+<Desarrolla tema="mas-ocupacion-no-es-mas-velocidad" />
+
+Ya se puede contestar por qué la versión rápida es la que tiene menos warps. Con 64 resultados por hilo hay cadenas de sobra. Bastarían cuatro warps para llenar las unidades, y hay dieciséis. Los otros doce están para tapar las lecturas.
+
+A cambio de esos sitios vacíos, cada hilo tiene 123 registros. Con ellos cada número que se trae de la memoria compartida sirve para ocho `FFMA` en vez de para una. La tercera versión tiene el doble de ocupación y no le sirve, porque para cada `FFMA` tiene que leer dos números de la memoria compartida y sus 32 warps se pasan el tiempo haciendo cola en ella.
+
+Volkov hizo el mismo camino con el ejemplo de multiplicar matrices que traía CUDA. Con un resultado por hilo iba a 242 Gflop/s y un 67 % de ocupación. Fue doblando los resultados por hilo, y con ocho llegó a 485 con un 33 % <F id="17-2010-volkov-lower-occupancy" en="págs. 54 a 64" />.
+
+La frase de la guía del perfilador es cierta si se cambia una palabra. Una ocupación baja *puede* reducir la capacidad de tapar latencias. Lo hace cuando cada hilo tiene una sola cosa empezada. Si hace trabajo de sobra, los warps que faltan no se notan.
+
+## Treinta y siete bloques
+
+<Desarrolla tema="ondas-de-bloques" />
+
+Hay otra manera de dejar la GPU a medias, y no tiene que ver con las latencias. En este ejemplo cada bloque tiene 1024 hilos, y por el número de warps solo cabe uno en cada SM. Todos hacen el mismo trabajo. Con 36 bloques, hay uno para cada SM.
+
+<Predice id="un-bloque-de-mas" pregunta="¿Cuánto más se tarda con 37 bloques que con 36?">
+  <Opcion>Un 3 %, que es el trabajo que hay de más</Opcion>
+  <Opcion>La mitad más</Opcion>
+  <Opcion correcta>El doble</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ocupacion/ondas" paso="iguales" />
+
+El bloque 37 no puede empezar hasta que acabe alguno, y como los otros 36 acaban todos a la vez, se queda él solo en la GPU mientras los demás SM no hacen nada.
+
+  </Respuesta>
+</Predice>
+
+El tiempo sube a escalones de 36 bloques. A cada tanda la llamaremos <Define id="onda-de-bloques">onda de bloques</Define>. Con 72 vuelve a estar todo lleno, y con 73 empieza otra. En un kernel con dos bloques por SM los escalones serían de 72.
+
+Aquí sí se ve la ocupación alcanzada. Cada warp apunta en qué SM está, cuándo empieza y cuándo termina, y con eso se calcula cuántos había dentro de media:
+
+<Codigo ejemplo="ocupacion/ondas" archivo="ondas.cu" region="alcanzada" />
+
+La teórica es siempre del 67 %, porque caben 32 warps de 48. Con 36 bloques la alcanzada es del 65. Con 37 cae al 34, y ese es el aviso.
+
+Según crece el número de ondas importa menos. Con 361 bloques son once ondas en vez de diez, un 10 % más. La guía de buenas prácticas recomienda lanzar miles de bloques, y con eso el problema casi desaparece <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§11.3" />. Si no puedes, haz que el número de bloques sea múltiplo de los que caben en la GPU entera.
+
+En las matrices de 4096 tenemos 1024 bloques, y caben 72. Son catorce ondas y pico. Con matrices de 4608 salen 1296 bloques, que son dieciocho ondas justas:
+
+<Salida ejemplo="ocupacion/que-frena" paso="con-4096" />
+
+Con 4608 iba a 14,2. La diferencia es de un 3 %, bastante menos de lo que podría costar una onda casi vacía entre quince, porque después de catorce ondas los bloques ya no acaban a la vez y los SM que van quedando libres se llevan los últimos poco a poco. A cuBLAS, que hace teselas de otro tamaño, no le ayuda nada.
+
+<RayosX id="rx-ondas-de-bloques" />
+
+## Bloques que no tardan lo mismo
+
+<Desarrolla tema="trabajo-desigual" />
+
+Nadie decide de antemano qué bloque va a qué SM. Cuando uno termina, en su sitio entra el siguiente que esté esperando. Es un reparto dinámico, como el de <C id="robo-de-trabajo">las tareas de una cola</C> en la CPU. Funciona bien si hay bastantes más bloques que sitios.
+
+En la prueba siguiente el trabajo total es siempre el mismo. En las columnas de la derecha, el primer bloque no hace casi nada y el último hace el doble que la media. Lo único que cambia de una fila a otra es en cuántos trozos está partido.
+
+<Salida ejemplo="ocupacion/ondas" paso="desiguales" />
+
+Con 36 bloques el reparto está hecho, uno por SM, y se tarda lo que el más largo. Con 576 se tarda la mitad, y solo un 6 % más que si todos fueran iguales. Los últimos trozos siguen siendo los más largos, pero ahora duran la dieciseisava parte, de modo que lo que la GPU espera al final es, como mucho, lo que tarda uno de esos.
+
+Conviene partir en muchos trozos, y a la vez no tantos que el reparto cueste más que el trabajo <F id="17-2023-cmu-15418-lec07-perf1" en="pág. 13" />. Aquí, con 2304 bloques, los iguales apenas lo notan.
+
+Si puedes elegir el orden, pon los largos primero <F id="17-2023-cmu-15418-lec07-perf1" en="pág. 16" />. Si el último en empezar es el que más tarda, todos lo esperan. NVIDIA no dice en qué orden reparte los bloques, pero <Epi c="observacion">aquí entran más o menos por su número</Epi>, y en esta prueba los largos están al final.
+
+## Lo que contesta el perfilador
+
+<Desarrolla tema="perfilar-con-nsight-compute" />
+
+Nsight Compute reparte lo que mide en secciones, y cada una contesta a una pregunta de este capítulo <F id="17-2026-nvidia-nsight-kernel-profiling-guide" en="§2.2" />:
+
+| Pregunta | Sección |
+|---|---|
+| ¿Qué va al máximo, la memoria o las unidades? | `SpeedOfLight` |
+| ¿Cuántos warps caben y cuántos hubo? | `Occupancy` |
+| ¿En cuántos ciclos no había ningún warp listo? | `SchedulerStats` |
+| ¿A qué esperaban los warps? | `WarpStateStats` y `SourceCounters` |
+| ¿Dónde cae el kernel en el tejado? | El gráfico de `SpeedOfLight` |
+
+La tercera es la que de verdad decide si faltan hilos. Si los planificadores siempre tienen un warp listo, da igual que la ocupación sea del 10 %. Si se saltan muchos turnos, faltan warps o faltan cadenas. La propia guía aconseja no mirar por qué se paran los warps mientras se siga empezando una instrucción en cada ciclo, porque en ese caso las paradas no le cuestan nada a nadie <F id="17-2026-nvidia-nsight-kernel-profiling-guide" en="§2.2, «Warp State Statistics»" />.
+
+Todo eso sale de los contadores de la GPU, y el controlador puede estar configurado para enseñárselos solo al administrador de la máquina. Es lo que pasa en este portátil:
+
+<Salida ejemplo="ocupacion/ondas" paso="nsight" />
+
+Quien administra la máquina puede abrirlos, y la dirección que da el mensaje entero explica cómo. Si no es tu caso, queda lo que hemos hecho aquí. La ocupación teórica la da una función. La alcanzada se puede apuntar desde dentro del kernel. Los bytes y las operaciones se cuentan en el código. Y para saber qué frena, se quita una parte y se vuelve a medir.
+
+## Por dónde empezar con un kernel lento
+
+<Desarrolla tema="un-orden-para-optimizar" />
+
+Con todo lo anterior sale un orden que ahorra trabajo:
+
+1. Mide cuánto tarda, con la GPU despierta y varias veces. Si dentro del programa entero es poco, déjalo.
+2. Cuenta los bytes que pide y las operaciones que hace. Divide los bytes entre 248 GB/s y las operaciones entre 22 billones por segundo. El tiempo más largo de los dos es lo que tardaría como poco.
+3. Compara con lo medido. Si está cerca de lo que dice la memoria, solo queda leer menos, o que lo mismo se lea desde una caché. Si está cerca de las unidades, está hecho.
+4. Si está lejos de los dos, mira si la GPU está llena. Cuenta los bloques y compáralos con los que caben. Comprueba que duren más o menos lo mismo.
+5. Si está llena, cuenta lo que tiene empezado cada SM. Hacen falta 16 instrucciones que calculen, o 72 KiB pedidos entre todos.
+6. Si hay de sobra, hay un techo más bajo que no has contado. Puede ser la memoria compartida, los atómicos o el número de registros que lee cada instrucción. Quita partes hasta que aparezca.
+
+La ocupación entra en el quinto paso, y solo como una de las maneras de tener trabajo empezado. En <C id="bibliotecas-de-gpu">el capítulo siguiente</C> están los kernels que ya ha escrito otro, y este mismo orden sirve para saber si compensa competir con ellos.
+
+## Ejercicios
+
+<Ejercicio id="bytes-en-vuelo-en-otra-tarjeta" titulo="Otra tarjeta" tipo="lapiz">
+
+Una RTX 4090 tiene 128 SM, su memoria da 1008 GB/s y una lectura tarda 542 ciclos <F id="17-2024-luo-dissecting-hopper-gpu" en="tablas III y IV" />. Supón que va a 2,52 GHz. ¿Cuántos bytes tiene que haber en vuelo para llenarla? Si cada hilo hace dos lecturas de 16 bytes y luego espera, ¿cuántos warps hacen falta en cada SM?
+
+<Pista>
+
+Pasa primero los ciclos a nanosegundos. Un GB por segundo es un byte por nanosegundo.
+
+</Pista>
+
+<Solucion>
+
+542 ciclos a 2,52 GHz son 215 ns. Por 1008 bytes en cada nanosegundo, 217 000 bytes, unos 212 KiB.
+
+Cada hilo pide 32 bytes, y un warp, 1024. Hacen falta 212 warps en toda la tarjeta, que entre 128 SM son 1,7. Con dos warps por SM bastaría si la latencia no creciera al llenarse. Como crece, más o menos al doble, habría que contar con cuatro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="colocar-un-kernel" titulo="Sumar dos vectores" tipo="lapiz">
+
+Un kernel hace `c[i] = a[i] + b[i]` con vectores de 2²⁷ números de tipo `float`. ¿Cuántas operaciones hace por byte? ¿Cuánto tarda como poco? ¿Qué cambiaría si en vez de una suma hiciera `c[i] = a[i] * b[i] + c[i]`?
+
+<Solucion>
+
+Por cada suma lee 8 bytes y escribe 4. Es una operación por cada 12 bytes, 0,083. El techo de la memoria está en 0,083 · 248 = 20,7 mil millones de sumas por segundo, menos de una milésima parte de lo que dan las unidades. Son 1,61 GB, que tardan 6,5 ms.
+
+Con la segunda hay que leer también `c`. Son dos operaciones por cada 16 bytes, 0,125. Hace el doble de operaciones y tarda un tercio más, 8,7 ms, porque lo que cuenta son los bytes.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-ultima-onda" titulo="La última onda" tipo="lapiz">
+
+Un kernel usa bloques de 512 hilos y 40 registros por hilo, y no pide memoria compartida. Lo lanzas con 110 bloques que tardan todos lo mismo. ¿Cuál es su ocupación teórica? ¿Cuánto tiempo se pierde? ¿Qué harías?
+
+<Pista>
+
+Mira cuántos bloques caben en un SM por registros y cuántos por warps.
+
+</Pista>
+
+<Solucion>
+
+Por registros caben 65 536 / (512 · 40) = 3,2, y por warps, 48 / 16 = 3. Son tres bloques, 48 warps y un 100 % de ocupación.
+
+En la GPU caben 108. Con 110 hay dos ondas, y en la segunda trabajan dos bloques, de modo que se tarda el doble que con 108.
+
+Si el trabajo se puede repartir entre 108 bloques, cada uno hace un 2 % más y hay una sola onda. Si no se puede, conviene tener muchos bloques y más cortos. Con la cuarta parte de trabajo en cada uno son 440, que son cinco ondas, y cada onda dura la cuarta parte que antes. Se tarda 1,25 en vez de 2.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-suma-con-una-cadena" titulo="Una suma con una sola cadena" tipo="codigo">
+
+Cada bloque de este kernel suma 4096 números de la memoria compartida, y solo hay cuatro warps por SM:
+
+```cpp
+float suma = 0;
+for (int i = threadIdx.x; i < 4096; i += 128) suma += x[i];
+```
+
+¿Cuántas sumas tiene empezadas cada SM como mucho? Reescríbelo para que haya cuatro veces más. ¿Dará exactamente el mismo resultado?
+
+<Pista>
+
+Cada hilo hace 32 sumas, y la segunda necesita la primera.
+
+</Pista>
+
+<Solucion>
+
+Hay cuatro warps con una cadena, así que son cuatro instrucciones de las 16 que harían falta. Con cuatro sumas parciales:
+
+```cpp
+float s[4] = {};
+for (int i = threadIdx.x; i < 4096; i += 4 * 128)
+    for (int j = 0; j < 4; j++) s[j] += x[i + j * 128];
+float suma = (s[0] + s[1]) + (s[2] + s[3]);
+```
+
+El compilador no lo hace por su cuenta, porque con `float` cambiar el orden de las sumas cambia el redondeo. El resultado puede ser distinto en los últimos bits.
+
+También ayuda con las lecturas. Las cuatro de una vuelta salen seguidas, y se espera una vez en lugar de cuatro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-kernel-con-poca-ocupacion" titulo="Un kernel con un 17 % de ocupación" tipo="diseno">
+
+Te enseñan un kernel con ocho warps por SM que va a 3 TFLOP/s. Quien lo escribió quiere subir la ocupación, y para eso va a compilarlo con un tope de 32 registros. ¿Qué le preguntarías antes? Escribe qué respuestas harían que tuviera razón y cuáles no.
+
+<Solucion>
+
+Lo primero, cuántas operaciones hace por byte. Con doce o menos ya está en el techo de la memoria, 3 TFLOP/s, y tener más warps no cambiará nada.
+
+Si hace más, cuántas cadenas tiene cada hilo. Con ocho warps de una cadena el máximo sería de unos 10,8, y este va a 3, así que no son las cuentas lo que falta.
+
+Después, cuántos bytes pide cada hilo antes de esperar. Con ocho warps que piden 4 bytes por hilo hay 36 KiB en vuelo, y la memoria da la mitad, 124 GB/s. Si hace 24 operaciones por byte, eso son justo 3 TFLOP/s, y tiene razón. Con el doble de warps iría casi el doble de rápido. También con los mismos, si cada hilo pidiera 8 bytes de una vez.
+
+También hay que preguntar qué guarda en los registros. Si son resultados a medias que ahorran lecturas, con un tope de 32 tendrá que <C id="registros-de-gpu">derramarlos</C>, y perderá más de lo que gana. Si son índices que el compilador podría calcular, el tope no hará daño.
+
+Y si hay pocos bloques o duran muy distinto, los warps que faltan están en otros SM. Eso se arregla cambiando la rejilla.
+
+</Solucion>
+
+</Ejercicio>

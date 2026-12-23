@@ -69,7 +69,7 @@ test('con el teclado se mueve la palanca y se abre una puerta', async ({ page })
   const campo = palanca(mesa, 'b');
   await campo.focus();
   await page.keyboard.press('Space');
-  await expect(campo).toHaveValue('3300');
+  await expect(campo).toHaveAttribute('aria-valuenow', '3300');
   await pieza(mesa, 'nand-4').focus();
   await page.keyboard.press('Enter');
   await expect(hoja(mesa)).toHaveAttribute('data-ruta', 'nand-4');

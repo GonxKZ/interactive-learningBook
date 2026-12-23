@@ -38,27 +38,39 @@ function Titulo({
 
 // — La cola ———————————————————————————————————————————————————————————————————————————————————————
 
-/** Las peticiones que esperan, por la fila que quieren. Al tocar una, pasa a ser la primera. */
-function Cola({ estado, pieza, actuar }: DeEstado & Pick<Props, 'actuar'>) {
+/** Las peticiones que esperan, por la fila que quieren. Al tocar una, pasa a ser la primera; en papel no se toca. */
+function Cola({ estado, pieza, actuar, medio }: DeEstado & Pick<Props, 'actuar' | 'medio'>) {
   return (
     <div className="dram-cola" {...pieza('controlador')}>
       <Titulo estado={estado} id="controlador" nombre="Cola del controlador" />
       <div className="dram-fichas banco__desliza">
-        {estado.pendientes.map(({ numero, fila }, lugar) => (
-          <button
-            key={numero}
-            type="button"
-            className="dram-ficha"
-            data-primera={puesto(lugar === 0)}
-            data-en-marcha={puesto(lugar === 0 && estado.encargo !== null)}
-            {...pieza(`peticion-${numero}`)}
-            onClick={() => {
-              if (lugar > 0) actuar?.({ tipo: 'adelantar', peticion: numero });
-            }}
-          >
-            {miles(fila)}
-          </button>
-        ))}
+        {estado.pendientes.map(({ numero, fila }, lugar) => {
+          const ficha = {
+            className: 'dram-ficha',
+            'data-primera': puesto(lugar === 0),
+            'data-en-marcha': puesto(lugar === 0 && estado.encargo !== null),
+            ...pieza(`peticion-${numero}`),
+          };
+          if (medio === 'papel') {
+            return (
+              <span key={numero} {...ficha}>
+                {miles(fila)}
+              </span>
+            );
+          }
+          return (
+            <button
+              key={numero}
+              type="button"
+              {...ficha}
+              onClick={() => {
+                if (lugar > 0) actuar?.({ tipo: 'adelantar', peticion: numero });
+              }}
+            >
+              {miles(fila)}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -212,7 +224,7 @@ function Vista({ estado, configuracion, pieza, relacion, actuar, medio }: Props)
   const conCola = configuracion.cola.length > 0;
   return (
     <div className="dram" data-medio={medio} data-golpeo={puesto(!conCola)}>
-      <Cola estado={estado} pieza={pieza} actuar={actuar} />
+      <Cola estado={estado} pieza={pieza} actuar={actuar} medio={medio} />
       <Banco estado={estado} pieza={pieza} relacion={relacion} />
       <Recibidas estado={estado} pieza={pieza} />
     </div>

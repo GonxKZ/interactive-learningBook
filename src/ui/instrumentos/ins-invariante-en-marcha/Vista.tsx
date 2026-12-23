@@ -148,19 +148,23 @@ function EnElSuelo(props: Props) {
   return (
     <div className="bucle banco__desliza">
       <SueloDibujado {...props} />
-      <p className="bucle__tarea">
-        {toca !== null && actuar !== null && (
-          <button
-            type="button"
-            className="toque bucle__cortar"
-            onClick={() => {
-              actuar({ tipo: 'vuelta' });
-            }}
-          >
-            corta cuadrados de {toca}
-          </button>
-        )}
-      </p>
+      {toca === null ? (
+        <p className="bucle__tarea">ya no queda suelo por cubrir</p>
+      ) : (
+        actuar !== null && (
+          <p className="bucle__tarea">
+            <button
+              type="button"
+              className="toque bucle__cortar"
+              onClick={() => {
+                actuar({ tipo: 'vuelta' });
+              }}
+            >
+              corta cuadrados de {toca}
+            </button>
+          </p>
+        )
+      )}
       <div className="bucle__alPie">
         <Cuentas {...props} />
         <p {...pieza('baldosa')}>

@@ -167,8 +167,13 @@
 
   /* El sitio del letrero está siempre, y al acabar no sube lo de debajo. */
   .bucle__tarea {
+    display: grid;
+    place-items: center;
     min-block-size: 2.75rem;
-    text-align: center;
+  }
+
+  .bucle .toque {
+    min-block-size: 2.75rem;
   }
 
   /* La línea de puntos por donde se va a cortar. */
@@ -238,12 +243,12 @@
   }
 
   .bucle__alPie > .bucle__cuentas {
-    block-size: 4.5rem;
+    block-size: 4.875rem;
     margin: 0;
     overflow: hidden auto;
     padding: 0;
     scrollbar-width: none;
-    font: clamp(11px, 7cqi, 1rem) / 1.5rem var(--letra-codigo);
+    font: clamp(11px, 7cqi, 1rem) / 1.625rem var(--letra-codigo);
   }
 
   .bucle__alPie b {
@@ -297,7 +302,7 @@
 
   .bucle__tabla {
     display: grid;
-    --renglon: max(1.5rem, 1.55em);
+    --renglon: max(1.625rem, 1.55em);
     column-gap: 0.35em;
     /* La cabecera, tres vueltas y la pareja de ahora. Con menos vueltas mide lo mismo, y con más se desplazan. */
     grid-template-rows: var(--renglon) calc(3 * var(--renglon)) var(--renglon);
@@ -363,7 +368,11 @@
     font-weight: var(--peso-fuerte);
   }
 
+  /* Mide lo que la fila, para que al ir a ella con el teclado se vea entera. */
   .bucle__numero {
+    display: grid;
+    place-content: center;
+    align-self: stretch;
     color: var(--tinta-secundaria);
     font-size: max(11px, 0.8125em);
   }
@@ -412,12 +421,16 @@
     align-items: center;
     align-content: start;
     /* Con el botón no cabe en un renglón. */
-    min-block-size: 2lh;
+    min-block-size: calc(1.625rem + 2.75rem);
+  }
+
+  .bucle__final > b {
+    line-height: 1.625rem;
   }
 
   @container vista (min-width: 26rem) {
     .bucle__final {
-      min-block-size: 1lh;
+      min-block-size: 2.75rem;
     }
   }
 

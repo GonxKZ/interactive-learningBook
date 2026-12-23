@@ -1,0 +1,29 @@
+{
+  "id": "operadores/sin-igual",
+  "huella": "199662c2a8f992743eb859ac04da93bf62ee495c13fb86dd02cfcb9397dff247",
+  "huellas": {
+    "manifiesto": "c1052925138cb4ed78743ae2bb2a779f59eb7975e461f8238568b16b0faa8f17",
+    "archivos": [
+      {
+        "nombre": "nombre.cpp",
+        "huella": "535e120414e3b357a1b0793bb4255a43a1a8cbdbfe3e431bd2e14019c3a159ed"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:31:27.696Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c nombre.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "nombre.cpp: In function ‘bool iguales(const Nombre&, const Nombre&)’:\nnombre.cpp:15:59: error: no match for ‘operator==’ in ‘a == b’ (operand types are ‘const Nombre’ and ‘const Nombre’)\n"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "protocolos-de-la-web/navegador",
+  "huella": "2b34ffe4500502f1c3d4f126939d479eb7389689a6eceed3c6b193058c8dc937",
+  "huellas": {
+    "manifiesto": "55eee7e223ea41a495c116580ac4923a950f18dbea309e7278e803adf52ea588",
+    "archivos": [
+      {
+        "nombre": "navegador.py",
+        "huella": "32b18985475e4ebc2f1ddc38eed6ef6a8b56270da1c35855021f47d6c6521b76"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:52:26.410Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "navegador",
+      "orden": "python3 navegador.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ms   0  conexión 1  /pagina    a la vista\nms   1  conexión 2  /noticias  de fondo\nms   5  conexión 3  /foto1     a la vista\nms   5  conexión 4  /foto2     a la vista\nms   5  conexión 5  /foto3     a la vista\nms   5  conexión 6  /foto4     a la vista\nms 100  conexión 1  /estilos   a la vista  ha esperado 80 ms\nms 101  conexión 2  /foto5     a la vista  ha esperado 96 ms\nms 105  conexión 3  /foto6     a la vista  ha esperado 100 ms\nms 105  conexión 4  /anuncio   de fondo    ha esperado 99 ms\nLas dos pestañas tienen todo lo suyo.\n",
+      "errores": ""
+    }
+  ]
+}

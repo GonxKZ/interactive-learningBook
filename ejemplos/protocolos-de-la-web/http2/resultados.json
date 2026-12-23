@@ -1,0 +1,132 @@
+{
+  "id": "protocolos-de-la-web/http2",
+  "huella": "5548eb87e9fcbbc0e81082f2b3fd674145af20261de369e63c877d1eb86c650b",
+  "huellas": {
+    "manifiesto": "7152159817bc07c2e29c129b89f79338521925de155dd7709c33dd727369eaca",
+    "archivos": [
+      {
+        "nombre": "tramas.py",
+        "huella": "b3440142d1b787b8ce1fb53df7abae94af5acd91f713b34fae623e86ad4f28e2"
+      },
+      {
+        "nombre": "hpack.py",
+        "huella": "cfeab69b2c3bbf1dc7d5c1b097f64c26653f36ef924db00c9aa9f349020002d1"
+      },
+      {
+        "nombre": "norma.py",
+        "huella": "9b425c6c89d12daef7a0689efe49bef784c26be85ba7dfa6457a29876c95ff8f"
+      },
+      {
+        "nombre": "servidor.py",
+        "huella": "c274ee8069911a1d6ef3b194d7bdaa1117c76e2b0b87e78e46f0c88f3028e642"
+      },
+      {
+        "nombre": "intercalar.py",
+        "huella": "4651e72e32a1d31a0281faf7d7708c5b4d4d7e3064fd6e68e6d8ac65612587e4"
+      },
+      {
+        "nombre": "leer.py",
+        "huella": "5b1ec368e38b29fd93e9cbab647265d6c1bb63e2a5c3f88c1b2774f1071d937d"
+      },
+      {
+        "nombre": "chrome.txt",
+        "huella": "720762f20756ee5169090cdde41cc12ca5d30d3a4bbad2e080ca40ae2d18943e"
+      },
+      {
+        "nombre": "mensaje.py",
+        "huella": "a98622615e65b872775a5fcfabfeefa06cf691ac1e81bf80315f5841d6531e11"
+      },
+      {
+        "nombre": "chrome-http1.txt",
+        "huella": "492072e50d87de2af408e37f4501762a0c4b507d15e9dc79e6cc0939cb85562c"
+      },
+      {
+        "nombre": "capturar.py",
+        "huella": "57d9c32e9c0f95f5472281258d67f144944f812dedd29447e3ae3a1d41f3c9f2"
+      },
+      {
+        "nombre": "pagina.html",
+        "huella": "578c4fdebc335e998aafca9c84bcb77e53f8d856c23b2ae782637235ce768162"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:52:29.083Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 15.8
+  },
+  "pasos": [
+    {
+      "id": "servidor",
+      "orden": "python3 servidor.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "curl     b'PRI * HTTP/2.0\\r\\n\\r\\nSM\\r\\n\\r\\n'\nservidor 00 00 00 04 00 00 00 00 00  SETTINGS      flujo 0    0 bytes\ncurl     00 00 12 04 00 00 00 00 00  SETTINGS      flujo 0   18 bytes\n             MAX_CONCURRENT_STREAMS = 100\n             INITIAL_WINDOW_SIZE = 65536\n             ENABLE_PUSH = 0\nservidor 00 00 00 04 01 00 00 00 00  SETTINGS      flujo 0    0 bytes  ACK\ncurl     00 00 04 08 00 00 00 00 00  WINDOW_UPDATE flujo 0    4 bytes\ncurl     00 00 1e 01 05 00 00 00 01  HEADERS       flujo 1   30 bytes  END_STREAM END_HEADERS\n             :method: GET   [82]\n             :scheme: http   [86]\n             :authority: 127.0.0.1:8080   [41 8a 08 9d 5c 0b 81 70 dc 78 0f 03]\n             :path: /   [84]\n             user-agent: curl/8.18.0   [7a 88 25 b6 50 c3 cb 85 e5 c1]\n             accept: */*   [53 03 2a 2f 2a]\nservidor 00 00 04 01 04 00 00 00 01  HEADERS       flujo 1    4 bytes  END_HEADERS\nservidor 00 00 05 00 01 00 00 00 01  DATA          flujo 1    5 bytes  END_STREAM\ncurl     00 00 04 08 00 00 00 00 01  WINDOW_UPDATE flujo 1    4 bytes\ncurl     00 00 04 08 00 00 00 00 01  WINDOW_UPDATE flujo 1    4 bytes\ncurl     00 00 00 04 01 00 00 00 00  SETTINGS      flujo 0    0 bytes  ACK\ncurl     00 00 0b 01 05 00 00 00 03  HEADERS       flujo 3   11 bytes  END_STREAM END_HEADERS\n             :method: GET   [82]\n             :scheme: http   [86]\n             :authority: 127.0.0.1:8080   [c0]\n             :path: /otra   [04 84 60 e9 b0 7f]\n             user-agent: curl/8.18.0   [bf]\n             accept: */*   [be]\nservidor 00 00 04 01 04 00 00 00 03  HEADERS       flujo 3    4 bytes  END_HEADERS\nservidor 00 00 07 00 01 00 00 00 03  DATA          flujo 3    7 bytes  END_STREAM\ncurl ha escrito 'hola\\ny otra\\n'\n",
+      "errores": ""
+    },
+    {
+      "id": "turnos",
+      "orden": "python3 intercalar.py turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la conexión: flujo 1 pide /larga, flujo 3 pide /corta\n  hasta el byte  19  flujo 1  aaaaaaaaaa\n  hasta el byte  38  flujo 3  bbbbbbbbbb\n  hasta el byte  57  flujo 1  aaaaaaaaaa\n  hasta el byte  71  flujo 3  bbbbb  /corta está entera\n  hasta el byte  90  flujo 1  aaaaaaaaaa\n  hasta el byte 109  flujo 1  aaaaaaaaaa  /larga está entera\nlarga.txt  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ncorta.txt  bbbbbbbbbbbbbbb\n",
+      "errores": ""
+    },
+    {
+      "id": "seguidas",
+      "orden": "python3 intercalar.py seguidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la conexión: flujo 1 pide /larga, flujo 3 pide /corta\n  hasta el byte  19  flujo 1  aaaaaaaaaa\n  hasta el byte  38  flujo 1  aaaaaaaaaa\n  hasta el byte  57  flujo 1  aaaaaaaaaa\n  hasta el byte  76  flujo 1  aaaaaaaaaa  /larga está entera\n  hasta el byte  95  flujo 3  bbbbbbbbbb\n  hasta el byte 109  flujo 3  bbbbb  /corta está entera\nlarga.txt  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ncorta.txt  bbbbbbbbbbbbbbb\n",
+      "errores": ""
+    },
+    {
+      "id": "norma",
+      "orden": "python3 norma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "petición 1:  52 letras en 17 octetos, iguales a los de la norma: True, y al leerlos sale lo mismo: True\npetición 2:  73 letras en 12 octetos, iguales a los de la norma: True, y al leerlos sale lo mismo: True\npetición 3:  85 letras en 24 octetos, iguales a los de la norma: True, y al leerlos sale lo mismo: True\nla tabla que crece tiene 3 cabeceras y ocupa 164\n",
+      "errores": ""
+    },
+    {
+      "id": "tramas",
+      "orden": "python3 leer.py tramas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SETTINGS      flujo  0   24 bytes\n                HEADER_TABLE_SIZE = 65536\n                ENABLE_PUSH = 0\n                INITIAL_WINDOW_SIZE = 6291456\n                MAX_HEADER_LIST_SIZE = 262144\nWINDOW_UPDATE flujo  0    4 bytes\n                +15663105\nHEADERS       flujo  1  458 bytes  END_STREAM END_HEADERS PRIORITY  /\nSETTINGS      flujo  0    0 bytes  ACK\nHEADERS       flujo  3  107 bytes  END_STREAM END_HEADERS PRIORITY  /pieza/1\nPING          flujo  0    8 bytes\nHEADERS       flujo  5   29 bytes  END_STREAM END_HEADERS PRIORITY  /pieza/2\nHEADERS       flujo  7   29 bytes  END_STREAM END_HEADERS PRIORITY  /pieza/3\nHEADERS       flujo  9   29 bytes  END_STREAM END_HEADERS PRIORITY  /pieza/4\nHEADERS       flujo 11   29 bytes  END_STREAM END_HEADERS PRIORITY  /pieza/5\nHEADERS       flujo 13   29 bytes  END_STREAM END_HEADERS PRIORITY  /pieza/6\nHEADERS       flujo 15   29 bytes  END_STREAM END_HEADERS PRIORITY  /pieza/7\nHEADERS       flujo 17   29 bytes  END_STREAM END_HEADERS PRIORITY  /pieza/8\nWINDOW_UPDATE flujo  0    4 bytes\n                +2041\nHEADERS       flujo 19   34 bytes  END_STREAM END_HEADERS PRIORITY  /apunta?piezas\nHEADERS       flujo 21   26 bytes  END_STREAM END_HEADERS PRIORITY  /fin\n",
+      "errores": ""
+    },
+    {
+      "id": "cabeceras",
+      "orden": "python3 leer.py cabeceras 1 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "flujo 3\n    1  82                 :method: GET\n    1  cb                 :authority: localhost:8443\n    1  87                 :scheme: https\n    8  04 86 62 b3 ...    :path: /pieza/1\n    1  c8                 sec-ch-ua-platform: \"Linux\"\n    1  c6                 user-agent: Mozilla/5.0 (X11; Linux x86_64) Appl...\n    1  ca                 sec-ch-ua: \"Google Chrome\";v=\"159\", \"Not/A)Bran...\n    1  c9                 sec-ch-ua-mobile: ?0\n    5  53 03 2a 2f 2a     accept: */*\n   11  7f 06 88 40 ...    sec-fetch-site: same-origin\n    6  7f 06 83 21 ec 47  sec-fetch-mode: cors\n    7  7f 05 84 2d ...    sec-fetch-dest: empty\n   19  73 91 9d 29 ...    referer: https://localhost:8443/\n    1  c5                 accept-encoding: gzip, deflate, br, zstd\n    1  c4                 accept-language: es-ES,es;q=0.9\n   29  60 9b 41 50 ...    cookie: sesion=5f2b7c1e9a4d4e0c8b6a3f1d2e7c9b0a\n    8  7f 05 85 b6 ...    priority: u=1, i\nflujo 5\n    1  82                 :method: GET\n    1  d2                 :authority: localhost:8443\n    1  87                 :scheme: https\n    8  04 86 62 b3 ...    :path: /pieza/2\n    1  cf                 sec-ch-ua-platform: \"Linux\"\n    1  cd                 user-agent: Mozilla/5.0 (X11; Linux x86_64) Appl...\n    1  d1                 sec-ch-ua: \"Google Chrome\";v=\"159\", \"Not/A)Bran...\n    1  d0                 sec-ch-ua-mobile: ?0\n    1  c4                 accept: */*\n    1  c3                 sec-fetch-site: same-origin\n    1  c2                 sec-fetch-mode: cors\n    1  c1                 sec-fetch-dest: empty\n    1  c0                 referer: https://localhost:8443/\n    1  c7                 accept-encoding: gzip, deflate, br, zstd\n    1  c6                 accept-language: es-ES,es;q=0.9\n    1  bf                 cookie: sesion=5f2b7c1e9a4d4e0c8b6a3f1d2e7c9b0a\n    1  be                 priority: u=1, i\n",
+      "errores": ""
+    },
+    {
+      "id": "comparar",
+      "orden": "python3 leer.py comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "flujo  en HTTP/1.1  en HTTP/2\n    1          663        467  /\n    3          561        116  /pieza/1\n    5          561         38  /pieza/2\n    7          561         38  /pieza/3\n    9          561         38  /pieza/4\n   11          561         38  /pieza/5\n   13          561         38  /pieza/6\n   15          561         38  /pieza/7\n   17          561         38  /pieza/8\n   19          567         43  /apunta?piezas\n   21          557         35  /fin\n              6275        927  85 % menos\n",
+      "errores": ""
+    },
+    {
+      "id": "mensaje",
+      "orden": "python3 mensaje.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 lo que añade a la ida, a la vuelta, y todo junto en el cable\nmensaje de 20 bytes\n  HTTP/1.1        657   27     852 bytes,   2 % es mensaje\n  HTTP/2           37   10     215 bytes,   9 % es mensaje\n  WebSocket         6    0     100 bytes,  20 % es mensaje\n  canal de datos   28    0     113 bytes,  18 % es mensaje\nmensaje de 200 bytes\n  HTTP/1.1        658   27    1033 bytes,  19 % es mensaje\n  HTTP/2           37   10     395 bytes,  51 % es mensaje\n  WebSocket         8    0     282 bytes,  71 % es mensaje\n  canal de datos   28    0     293 bytes,  68 % es mensaje\nmensaje de 1000 bytes\n  HTTP/1.1        659   27    1834 bytes,  55 % es mensaje\n  HTTP/2           37   10    1195 bytes,  84 % es mensaje\n  WebSocket         8    0    1082 bytes,  92 % es mensaje\n  canal de datos   28    0    1093 bytes,  91 % es mensaje\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "protocolos-de-la-web/canal",
+  "huella": "d8567427eb59a0ec5273439a46642de36e047af19fd3c4abefc105a8304306b1",
+  "huellas": {
+    "manifiesto": "bf85cde8356482951c472701fdb081df04186748757904a8d988e6aa6429b81a",
+    "archivos": [
+      {
+        "nombre": "sctp.py",
+        "huella": "1197bbf69dc1b49ea0c0861053d126bb192fc1748094bdc2eadd90a44127f866"
+      },
+      {
+        "nombre": "leer.py",
+        "huella": "59f00224d4f0cb7b379d6ed2f4ba9fa891214af1ed8a8378fa381abd5f009a07"
+      },
+      {
+        "nombre": "chrome.txt",
+        "huella": "710563d2510898cf676f8c8af51847cea0f6c1d6fc53398a00f76da0a97543bd"
+      },
+      {
+        "nombre": "entrega.py",
+        "huella": "474f9f6fa07cfcadcbcb0f367bfd8913c9da96e72aedb3d9dfc3708532ef37ca"
+      },
+      {
+        "nombre": "entero.py",
+        "huella": "099a5be6a187406d5c025c9c5e898847576a24ccfceab92bdb8e4759b6dc10f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:52:25.055Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "paquetes",
+      "orden": "python3 leer.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "15 de 15 paquetes con la suma bien\n  44 bytes  INIT\n  96 bytes  INIT ACK\n  64 bytes  COOKIE ECHO\n  16 bytes  COOKIE ACK\n  44 bytes  DATA n.º 0  flujo 1  turno 0  -BE  orden   abre «chat», tipo 0x00\n  48 bytes  DATA n.º 1  flujo 3  turno 0  -BE  orden   abre «raton», tipo 0x81\n  32 bytes  DATA n.º 2  flujo 1  turno 1  -BE  texto   b'hola', 4 bytes\n  32 bytes  DATA n.º 3  flujo 3  turno 1  -BE  texto   b'hola', 4 bytes\n  48 bytes  DATA n.º 4  flujo 3  turno 2  -BE  binario b'\\x00\\x01\\x02\\x03\\x04\\x05', 20 bytes\n1188 bytes  DATA n.º 5  flujo 1  turno 2  -B-  texto   b'zzzzzz', 1160 bytes\n1188 bytes  DATA n.º 6  flujo 1  turno 2  ---  texto   b'zzzzzz', 1160 bytes\n 708 bytes  DATA n.º 7  flujo 1  turno 2  --E  texto   b'zzzzzz', 680 bytes\n  28 bytes  SACK\n  28 bytes  SACK\n  36 bytes  DATA n.º 8  flujo 3  turno 0  UBE  texto   b'tarde', 5 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "entrega",
+      "orden": "python3 entrega.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ordenado y fiable\n  se ve en el ms 1:28  2:78  3:334  4:334  5:334  6:334  7:334  8:378\n  el rato más largo sin nada nuevo: 256 ms\nsin orden, fiable\n  se ve en el ms 1:28  2:78  3:334  4:178  5:228  6:278  7:328  8:378\n  el rato más largo sin nada nuevo: 100 ms\nsin orden y sin reintentos\n  se ve en el ms 1:28  2:78  3:-  4:178  5:228  6:278  7:328  8:378\n  el rato más largo sin nada nuevo: 100 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "entero",
+      "orden": "python3 entero.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   1 KB     1 paquetes   99,9 %   99,0 %   98,0 %\n  10 KB     9 paquetes   99,1 %   91,4 %   83,4 %\n  40 KB    36 paquetes   96,5 %   69,6 %   48,3 %\n 120 KB   107 paquetes   89,8 %   34,1 %   11,5 %\n",
+      "errores": ""
+    }
+  ]
+}

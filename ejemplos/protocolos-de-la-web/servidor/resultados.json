@@ -1,0 +1,105 @@
+{
+  "id": "protocolos-de-la-web/servidor",
+  "huella": "9fa0768d3d7f682d02ec3bbc18b39cc037968cfd5e385c43ffb6910366562e23",
+  "huellas": {
+    "manifiesto": "065019a280477a5deeeaef78538916193d81faeb8d7c37d8b21f221312965952",
+    "archivos": [
+      {
+        "nombre": "servidor.py",
+        "huella": "3413e869365a2be8758ef05506449c9af300c2ff6053c38caff5cfff991843f1"
+      },
+      {
+        "nombre": "pedir.sh",
+        "huella": "6c639ace597e1110116cff5520cab0769631b44d4954e5cb8a9a9fe25a661f10"
+      },
+      {
+        "nombre": "secreto.txt",
+        "huella": "e3cb140bd1fe00d217c392b7b877cfc494bc6a425f5f8357017fe58e7c56b61a"
+      },
+      {
+        "nombre": "sitio/index.html",
+        "huella": "9060a1d4b67c02beacd22b41a84dd2ffeecc2c568b3f7edcae0e78246f331e0c"
+      },
+      {
+        "nombre": "sitio/notas.txt",
+        "huella": "3abbe0bfc58ea5baee88cfb3954d8df646273ddf8259f485371674d82c52a0ad"
+      },
+      {
+        "nombre": "cgi.py",
+        "huella": "2fc3708c6ea1c24bb938054a122fe7c46f423adc4c43cc71c7989c2a5a43312f"
+      },
+      {
+        "nombre": "hora.py",
+        "huella": "8e01654397b1fa04b98b652fabd79483a2e88191efb458dddbb50562b70aa828"
+      },
+      {
+        "nombre": "cuanto-cuesta.sh",
+        "huella": "2402c1713a10047f1efb0fab7159a683646814df8de7847c1eb1c351404badb1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:52:33.557Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 15.49
+  },
+  "pasos": [
+    {
+      "id": "normal",
+      "orden": "bash pedir.sh con-cuidado / /notas.txt /no-esta.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== /\n<!doctype html>\n<p>Hola, web.</p>\n[200, text/html; charset=utf-8]\n== /notas.txt\nComprar pan.\n[200, text/plain; charset=utf-8]\n== /no-esta.txt\n404 Not Found\n[404, text/plain; charset=utf-8]\n",
+      "errores": ""
+    },
+    {
+      "id": "borrar",
+      "orden": "METODO='-X DELETE' bash pedir.sh con-cuidado /notas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== /notas.txt\n405 Method Not Allowed\n[405, text/plain; charset=utf-8]\n",
+      "errores": ""
+    },
+    {
+      "id": "se-sale",
+      "orden": "bash pedir.sh sin-cuidado /../secreto.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== /../secreto.txt\nLa contraseña es melocotón.\n[200, text/plain; charset=utf-8]\n",
+      "errores": ""
+    },
+    {
+      "id": "no-se-sale",
+      "orden": "bash pedir.sh con-cuidado /../secreto.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== /../secreto.txt\n404 Not Found\n[404, text/plain; charset=utf-8]\n",
+      "errores": ""
+    },
+    {
+      "id": "cgi",
+      "orden": "python3 cgi.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/hora.py?quien=Ana\n  Content-Type: text/plain; charset=utf-8\n  Hola, Ana. Soy el proceso que te ha tocado.\n/hora.py?quien=Bruno+y+Alba\n  Content-Type: text/plain; charset=utf-8\n  Hola, Bruno y Alba. Soy el proceso que te ha tocado.\n",
+      "errores": ""
+    },
+    {
+      "id": "cuanto-cuesta",
+      "orden": "bash cuanto-cuesta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "642 llamadas al sistema en total\n57 para abrir archivos\n1 para escribir la respuesta\n",
+      "errores": ""
+    }
+  ]
+}

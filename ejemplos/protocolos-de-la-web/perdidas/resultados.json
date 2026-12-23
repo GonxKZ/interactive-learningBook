@@ -1,0 +1,29 @@
+{
+  "id": "protocolos-de-la-web/perdidas",
+  "huella": "eede51186014f0ede5d846155d198d52d545728a129cc2e443c6551fdde69010",
+  "huellas": {
+    "manifiesto": "f04e5432d3a4aceec44dfb7651921d97655689811a3f88186340f1a3e6b55f10",
+    "archivos": [
+      {
+        "nombre": "perdidas.py",
+        "huella": "09e56206354ce291046c7daae605f44345398e85ad9eeb15266b997032e8a852"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:52:28.408Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "perdidas",
+      "orden": "python3 perdidas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se pierde   seis de HTTP/1.1   una de HTTP/2\n  0,00 %          16 vueltas         7 vueltas\n  0,01 %          16 vueltas         7 vueltas\n  0,10 %          16 vueltas         8 vueltas\n  0,20 %          17 vueltas        10 vueltas\n  0,50 %          18 vueltas        35 vueltas\n  1,00 %          20 vueltas        64 vueltas\n  2,00 %          26 vueltas       106 vueltas\n",
+      "errores": ""
+    }
+  ]
+}

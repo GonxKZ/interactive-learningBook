@@ -1,0 +1,61 @@
+{
+  "id": "protocolos-de-la-web/peticion",
+  "huella": "2b553d668db9a8bddcf01df67369d726b74d912615a3f2b531819d872075494a",
+  "huellas": {
+    "manifiesto": "09754241639bcfa94d7bd0f0bd60fafea61376f6354b51262a9238ab910feff8",
+    "archivos": [
+      {
+        "nombre": "escuchar.py",
+        "huella": "f8dda1d156e7a1ca33b8d8bafdaac6c5b0117b0e4624135d72f9cf0364f32e2d"
+      },
+      {
+        "nombre": "pesos.py",
+        "huella": "0fc3c2fc63485f781a753c3e27ddcc3b29e16640b9014f9924000a77a3e54280"
+      },
+      {
+        "nombre": "chrome.txt",
+        "huella": "492072e50d87de2af408e37f4501762a0c4b507d15e9dc79e6cc0939cb85562c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:52:30.369Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "get",
+      "orden": "python3 escuchar.py entera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llega\n   0  GET /notas/hoy HTTP/1.1\\r\\n\n  25  Host: 127.0.0.1:8080\\r\\n\n  47  User-Agent: curl/8.18.0\\r\\n\n  72  Accept: */*\\r\\n\n  85  \\r\\n\n  87  bytes en total\nsale\n   0  HTTP/1.1 200 OK\\r\\n\n  17  Content-Length: 5\\r\\n\n  36  \\r\\n\n  38  hola\\n\n  43  bytes en total\ncurl escribe b'hola\\n'\n",
+      "errores": ""
+    },
+    {
+      "id": "post",
+      "orden": "python3 escuchar.py entera -d nota=pan+y+leche",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llega\n   0  POST /notas/hoy HTTP/1.1\\r\\n\n  26  Host: 127.0.0.1:8080\\r\\n\n  48  User-Agent: curl/8.18.0\\r\\n\n  73  Accept: */*\\r\\n\n  86  Content-Length: 16\\r\\n\n 106  Content-Type: application/x-www-form-urlencoded\\r\\n\n 155  \\r\\n\n 157  nota=pan+y+leche\n 173  bytes en total\nsale\n   0  HTTP/1.1 200 OK\\r\\n\n  17  Content-Length: 5\\r\\n\n  36  \\r\\n\n  38  hola\\n\n  43  bytes en total\ncurl escribe b'hola\\n'\n",
+      "errores": ""
+    },
+    {
+      "id": "trozos",
+      "orden": "python3 escuchar.py trozos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llega\n   0  GET /notas/hoy HTTP/1.1\\r\\n\n  25  Host: 127.0.0.1:8080\\r\\n\n  47  User-Agent: curl/8.18.0\\r\\n\n  72  Accept: */*\\r\\n\n  85  \\r\\n\n  87  bytes en total\nsale\n   0  HTTP/1.1 200 OK\\r\\n\n  17  Transfer-Encoding: chunked\\r\\n\n  45  \\r\\n\n  47  6\\r\\n\n  50  primer\\r\\n\n  58  d\\r\\n\n  61   y otro trozo\\r\\n\n  76  0\\r\\n\n  79  \\r\\n\n  81  bytes en total\ncurl escribe b'primer y otro trozo'\n",
+      "errores": ""
+    },
+    {
+      "id": "pesos",
+      "orden": "python3 pesos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 123  User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML,...\n  77  sec-ch-ua: \"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=...\n  49  Cookie: sesion=5f2b7c1e9a4d4e0c8b6a3f1d2e7c9b0a\n  42  Accept-Encoding: gzip, deflate, br, zstd\n  33  Referer: http://localhost:8081/\n  33  Accept-Language: es-ES,es;q=0.9\n  29  sec-ch-ua-platform: \"Linux\"\n  29  Sec-Fetch-Site: same-origin\n  24  Connection: keep-alive\n  23  GET /pieza/1 HTTP/1.1\n  23  Sec-Fetch-Dest: empty\n  22  Host: localhost:8081\n  22  sec-ch-ua-mobile: ?0\n  22  Sec-Fetch-Mode: cors\n  13  Accept: */*\n   2  \n 566  en total\nDe una pieza a otra solo cambia la cifra de la ruta: 1 byte de 566.\nOchenta y ocho peticiones así son 49 808 bytes de subida.\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "protocolos-de-la-web/conexiones",
+  "huella": "28c88283f991928fddb3af0cec3243c1e3c9650629b49ca0a3eb0cf40ee010c2",
+  "huellas": {
+    "manifiesto": "1f83d6c63abb66945271b2834bd1d950e0b2ef6d6e7be2277eb92bdd9c2609e9",
+    "archivos": [
+      {
+        "nombre": "contar.py",
+        "huella": "455a1e802aa2c496a0ae052bb1e9241a73aeffa058325b48bb874ac2325ffa97"
+      },
+      {
+        "nombre": "cuenta.py",
+        "huella": "27985e5cb3bc674cfe9aee03b76461ccc04fb946da4e802499810ea76c7a906b"
+      },
+      {
+        "nombre": "tuberia.py",
+        "huella": "17a70e695bbfde9330d0a0f71714765f64d4dd0959613aec98641b5a08c6099c"
+      },
+      {
+        "nombre": "seis.py",
+        "huella": "7b81735748a94b4504c809490867824d9512f8fed78761000a21cd1970d4d810"
+      },
+      {
+        "nombre": "chrome.txt",
+        "huella": "e474a0e406621733ea9ca704a1d2942d4b603f562f4cf8486458acb611240426"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:52:26.000Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "python3 contar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el servidor cierra al contestar:\n  conexión 1: /uno\n  conexión 2: /dos\n  conexión 3: /tres\nel servidor deja la conexión abierta:\n  conexión 1: /uno, /dos, /tres\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "python3 cuenta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "284 ms  una conexión para cada una\n228 ms  la misma conexión para las dos\n172 ms  las dos peticiones seguidas\n152 ms  y además preparadas a la vez\n",
+      "errores": ""
+    },
+    {
+      "id": "tuberia",
+      "orden": "python3 tuberia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "servidor: en una lectura llegan 3 peticiones\nservidor: /corta está lista\nservidor: /media está lista\nservidor: /lenta está lista\ncliente:  llega /lenta\ncliente:  llega /media\ncliente:  llega /corta\n",
+      "errores": ""
+    },
+    {
+      "id": "seis",
+      "orden": "python3 seis.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "conexión 1  11111111111111111111   77777777777777777777\nconexión 2  22222222222222222222    88888888888888888888\nconexión 3   33333333333333333333\nconexión 4   44444444444444444444\nconexión 5   55555555555555555555\nconexión 6   66666666666666666666\nDos piezas han tenido que esperar 236 y 241 ms.\n",
+      "errores": ""
+    }
+  ]
+}

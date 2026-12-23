@@ -1,0 +1,21 @@
+{
+  "id": "protocolos-de-la-web/perdidas",
+  "titulo": "Seis conexiones o una, según lo que se pierda",
+  "archivos": [
+    "perdidas.py"
+  ],
+  "pasos": [
+    {
+      "id": "perdidas",
+      "titulo": "Vueltas para traer 88 recursos",
+      "orden": "python3 perdidas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "106 vueltas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

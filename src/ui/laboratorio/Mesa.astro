@@ -5,7 +5,7 @@
  * en su sitio hay un aviso. Aquí se decide para todas: el día que entre su `Vista.tsx`, el aviso deja de salir.
  */
 import { createElement } from 'react';
-import { renderToString } from 'react-dom/server';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import type { IdMotor } from '#dominio/compartido/identificadores.ts';
 import papel from '../libro/papel/papel.css?inline';
 import EnObras from '../texto/EnObras.astro';
@@ -44,9 +44,12 @@ async function preparar(suya: NonNullable<typeof registrada>) {
     pintado: renderToString(createElement(Banco, { registrada: suya, escena, escenas, respuestas }), {
       identifierPrefix: prefijo,
     }),
+    fotogramas: renderToStaticMarkup(
+      createElement(Fotogramas, { registrada: suya, escena, respuesta: respuestas[escena] ?? null }),
+    ),
   };
 }
-const lista = registrada === null ? null : { registrada, ...(await preparar(registrada)) };
+const lista = registrada === null ? null : await preparar(registrada);
 ---
 
 {lista === null ? (
@@ -69,11 +72,11 @@ const lista = registrada === null ? null : { registrada, ...(await preparar(regi
           set:html={jsonIncrustado({ escenas, respuestas: lista.respuestas })}
         />
       </estratos-banco>
-      <Fotogramas
-        registrada={lista.registrada}
-        escena={escena}
-        respuesta={lista.respuestas[escena] ?? null}
-      />
+      {/*
+        Con JavaScript, el navegador ni los lee: eran casi la mitad de los elementos de un capítulo. Para el papel los
+        saca `cliente.ts`.
+      */}
+      <noscript data-pagefind-ignore="all" set:html={lista.fotogramas} />
     </figure>
     <script>
       import './cliente.ts';

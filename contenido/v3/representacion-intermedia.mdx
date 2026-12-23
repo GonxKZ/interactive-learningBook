@@ -1,0 +1,596 @@
+Esta función de L calcula lo que se paga por un artículo. Suma un margen de 5 y, si quien compra es socio, descuenta 20.
+
+<Codigo ejemplo="representacion-intermedia/texto" archivo="precio.l" />
+
+`margen` vale 5 desde la primera línea y nadie la cambia, así que el programa podría ahorrarse la variable y llevar el 5 escrito donde la lee. Vamos a pedirle a otro programa que haga ese cambio. Recorre el texto de arriba abajo, apunta el último número que se ha guardado en cada variable y, cuando la encuentra en otra línea, pone el número en su lugar.
+
+<Codigo ejemplo="representacion-intermedia/texto" archivo="cambia.ts" region="cambia" llamadas={['const asigna', 'ultimo.set', 'linea.replace']}>
+  1. Reconoce las líneas que acaban en `nombre = número;`. Los dos últimos paréntesis guardan el nombre y el número.
+  2. De cada variable solo se recuerda el último número.
+  3. En las demás líneas se mira palabra por palabra. Las que son una variable apuntada se cambian por su número, y las otras se copian.
+</Codigo>
+
+A un socio que compra algo de 100 se le cobran 85, antes del cambio y después.
+
+<Predice id="precio-sin-socio" pregunta="¿Cuánto devuelve `precio(100, falso)` cuando el programa ha pasado por `cambia.ts`?">
+  <Opcion>105, lo mismo que antes</Opcion>
+  <Opcion correcta>85</Opcion>
+  <Opcion>100</Opcion>
+  <Respuesta>
+
+Esto es lo que escribe `cambia.ts`.
+
+<Salida ejemplo="representacion-intermedia/texto" paso="cambia" />
+
+La última línea ya no mira `descuento`. Descuenta 20 a todo el mundo, y quien no es socio tenía que pagar 105.
+
+  </Respuesta>
+</Predice>
+
+Fíjate en cuántas veces se asigna cada variable. `margen`, una. `descuento`, dos, y cuál de los dos números hay en ella al llegar a la última línea depende de por dónde haya ido el programa. En el texto esos caminos no están escritos. Una persona los imagina al leer `si`, y `cambia.ts` solo ve una línea detrás de otra.
+
+En este capítulo vas a poner los programas en una forma en la que los caminos se ven y en la que cada nombre recibe su valor en un único sitio. GCC, LLVM, la máquina virtual HotSpot de Java y V8, el motor de JavaScript de Chrome, trabajan con ella por dentro <F id="06-2015-rastello-et-al-static-single-assignment-book" en="§1.4, p. 11" />. La construiremos con herramientas cortas escritas en TypeScript, y compararemos lo que sale con lo que hacen LLVM y GCC.
+
+## El texto estorba, y el árbol también
+
+<Desarrolla tema="por-que-una-ir" />
+
+`cambia.ts` tiene un problema anterior al de los caminos. Reconoce una asignación por su aspecto, y basta con escribir `descuento=20;`, sin espacios, para que no la vea. El <T id="arbol-de-sintaxis-abstracta">árbol</T> quita ese problema, porque en él una asignación es un nodo, se escriba como se escriba. A cambio trae otros dos.
+
+El primero es que el árbol sigue hablando en L. Tiene un nodo para `si`, otro para `para` y otro para `y`, que no calcula su lado derecho cuando el izquierdo es falso. Quien quiera cambiar programas tiene que saber qué hace cada uno con las variables, y volver a pensarlo el día que el lenguaje tenga otro bucle.
+
+El segundo es que las cuentas de en medio no tienen nombre. En `n + margen - descuento` hay dos operaciones, y al resultado de la primera no hay manera de referirse. Para decir «esta suma ya está hecha más arriba» hace falta poder nombrarla.
+
+La tercera posibilidad es escribir instrucciones cortas, todas con la misma forma.
+
+```text
+%4 = suma_e n, margen
+%5 = resta_e %4, descuento
+devuelve %5
+```
+
+Casi todas toman uno o dos datos, hacen una cosa y dejan el resultado en un sitio con nombre. Se las llama de *tres direcciones*, por los dos datos y el destino. Un programa que las recorra solo tiene que saber leer una forma. El curso de compiladores de Cornell pone las tres opciones una al lado de otra, el texto, el árbol y las instrucciones, y se queda con las instrucciones por lo regulares que son <F id="06-2020-cornell-cs6120-lesson-02-representing-programs-bril" en="«Gist»" />.
+
+La forma en que el compilador guarda el programa mientras trabaja con él, entre el lenguaje y el <T id="codigo-maquina">código máquina</T>, se llama <Define id="representacion-intermedia">representación intermedia</Define>, o IR por sus siglas en inglés. También ahorra trabajo. Para llevar cuatro lenguajes a tres procesadores sin nada en medio harían falta doce traductores. Con una representación común son cuatro que la escriben y tres que la leen, y lo que mejora el programa se hace una sola vez, sobre ella <F id="06-2012-stanford-cs143-23-intermediate-representation" en="p. 1" />.
+
+Muchos compiladores tienen varias, y van bajando de una a otra. Las primeras se parecen al lenguaje y las últimas, al procesador <F id="06-2012-stanford-cs143-23-intermediate-representation" en="p. 2" />.
+
+## La representación de L
+
+<Desarrolla tema="la-ir-propia-de-l" />
+
+En <C id="bajar-a-llvm" /> tradujiste L a la representación de LLVM. Allí cada variable es un trozo de memoria que se lee y se escribe, y detrás de cada suma se comprueba si el resultado cabe, con un salto al sitio donde se da el error. Todo eso hace falta para que el programa corra en un procesador. Para ver cómo razona un compilador, estorba. L tiene por eso otra representación más pequeña, y es la que usan los instrumentos de este volumen.
+
+Este bucle suma los cuadrados de los números desde 1 hasta el anterior a `hasta`.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="suma.l" />
+
+Y esto es lo mismo, instrucción a instrucción.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="suma.ir" llamadas={['i.cuenta = copia', '%4 =', 'si %4', 'gasta', 'mul_e']}>
+  1. Un `para` calcula su límite una sola vez y lleva la cuenta aparte. Por eso hay dos variables que no están en el programa, `i.cuenta` e `i.limite`.
+  2. Los resultados de en medio se llaman `%` y un número. Son <T id="registro-virtual">registros virtuales</T>, y hay tantos como hagan falta.
+  3. Si `%4` es cierto se sigue en `para.1.vuelta`, y si no, en `para.1.fin`.
+  4. Quita una unidad del presupuesto de pasos, como hacía el intérprete al empezar cada vuelta.
+  5. La `_e` dice que multiplica valores de tipo `Ent`. Para los `Num` hay otra instrucción, `mul_n`.
+</Codigo>
+
+Cada registro tiene además un tipo, que aquí no se escribe para que las líneas sean cortas. Hay cuatro, `i64` para los `Ent`, `f64` para los `Num`, `i1` para los `Bool` y `ptr` para la dirección de lo que se guarda en otra parte, como un texto o una estructura.
+
+Si una suma no cabe en un `Ent`, el programa se para en esa misma instrucción, y la representación no dibuja ningún salto para eso. Es una simplificación, y tiene un precio. Quien cambie el programa tiene que acordarse de que una suma puede no terminar.
+
+## Tramos que se ejecutan enteros
+
+<Desarrolla tema="bloques-basicos" />
+
+En `suma.ir`, si se ejecuta la línea `gasta` se ejecutan también las cinco siguientes, en ese orden, a no ser que un error pare el programa. Nadie salta a la mitad ni se va desde la mitad. Un tramo así, en el que solo se entra por la primera instrucción y solo se sale por la última, es un <Define id="bloque-basico">bloque básico</Define> <F id="06-2014-cmu-15411-pfenning-06-static-single-assignment" en="§2, p. L6.2" />. Dentro de uno no hay caminos que imaginar, y leer de arriba abajo, como hacía `cambia.ts`, da siempre la respuesta buena.
+
+Para encontrarlos basta con mirar las etiquetas y los saltos. Un bloque empieza en una etiqueta, porque ahí puede llegar un salto, y acaba en un salto o en un `devuelve`. A esa última instrucción, la que dice por dónde se sigue, se la llama *terminador*. El primer bloque de `suma.ir` no tiene ni etiqueta ni terminador, y hay que ponérselos.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="ir.ts" region="partir" llamadas={["let nombre = 'entrada'", 'if (abierto) bloques.push', 'const etiqueta', 'const final = leerFinal', "if (abierto) cierra"]}>
+  1. Al primer bloque se entra al llamar a la función, tenga etiqueta o no.
+  2. Guarda el bloque con su terminador. A lo que va detrás de un salto y no tiene etiqueta no puede llegar nadie, así que se tira.
+  3. Un nombre seguido de dos puntos y nada más en la línea.
+  4. `leerFinal` reconoce `salta`, `si` y `devuelve`, y da `null` con cualquier otra línea.
+  5. A esta etiqueta también se llega desde la línea de arriba. Se escribe el salto que faltaba.
+</Codigo>
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="bloques" />
+
+El cambio está en el `salta` que ha aparecido al final de `entrada`. Ahora cada bloque dice adónde va, y ninguno depende de cuál tiene escrito debajo. Se pueden cambiar de orden en el archivo, o meter uno nuevo entre dos, y el programa hace lo mismo mientras el primero siga siendo el primero.
+
+Una llamada a otra función no corta el bloque. Al volver se sigue por la instrucción de debajo.
+
+## Por dónde puede ir el programa
+
+<Desarrolla tema="grafo-de-flujo" />
+
+Los terminadores dicen adónde se puede ir desde cada bloque. Si dibujas una flecha por cada posibilidad, sale el <Define id="grafo-de-flujo-de-control">grafo de flujo de control</Define>, que en inglés se abrevia CFG. El de `suma_cuadrados` tiene cuatro bloques y cuatro flechas. Una va de `entrada` a `para.1.mira`. De ahí salen dos, a `para.1.vuelta` y a `para.1.fin`. La última vuelve de `para.1.vuelta` a `para.1.mira`, y es todo lo que queda de la palabra `para`.
+
+Los bloques a los que se puede ir desde uno son sus *sucesores*, y los que llevan a él, sus *predecesores*. Para lo que viene ahora usaremos otra función, con un `si` dentro del bucle.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="reparte.l" />
+
+`%` da el resto de la división, y `/`, el cociente sin decimales. La función suma la tercera parte de cada múltiplo de 3 menor que `n`. Con 10 son el 0, el 3, el 6 y el 9, y devuelve 0 + 1 + 2 + 3 = 6. Este es su grafo.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="flujo" />
+
+A `para.1.mira` y a `si.1.fin` se llega desde dos sitios. A un bloque con más de un predecesor lo llamaremos *unión*. Una función tiene una sola entrada, y puede tener varias salidas, una por cada `devuelve`.
+
+El grafo dice por dónde se puede ir, y no por dónde se irá. Si una condición no se cumple nunca, su flecha sigue estando.
+
+Busca la flecha que va de `para.1.vuelta` a `si.1.fin`. Sale de un bloque del que salen más y llega a uno al que llegan más. A las que son así se las llama *aristas críticas*, y tienen una dificultad. No hay ningún sitio donde poner una instrucción para que se ejecute solo cuando se pasa por ahí. Al final de `para.1.vuelta` se ejecutaría también yendo a `si.1.cierto`, y al principio de `si.1.fin`, también viniendo de `si.1.cierto`. Cuando hace falta, se parte la flecha en dos y se pone un bloque nuevo en medio. Lo haremos al salir de la forma SSA.
+
+## Los bloques por los que se pasa siempre
+
+<Desarrolla tema="dominancia" />
+
+`margen` se puede cambiar por 5 porque el programa ha pasado seguro por `margen = 5` y nadie le ha dado otro valor. Lo segundo se comprueba buscando asignaciones. Lo primero es una pregunta sobre el grafo.
+
+Un bloque <Define id="dominancia">domina</Define> a otro cuando todo camino desde la entrada hasta el segundo pasa por el primero <F id="06-2001-cooper-harvey-kennedy-simple-fast-dominance" en="p. 4" />. La idea la publicó Prosser en 1959, en un trabajo sobre diagramas de flujo <F id="06-2001-cooper-harvey-kennedy-simple-fast-dominance" en="p. 3" />. En `reparte`, `para.1.mira` domina a `para.1.fin`, porque del bucle solo se sale después de mirar la condición. `entrada` domina a todos. Y cada bloque se domina a sí mismo, porque para llegar a él hay que pasar por él.
+
+Entre los que dominan a un bloque, sin contarlo a él, hay uno que es el más cercano. Es su *dominador inmediato*. Todos tienen uno, menos la entrada.
+
+<Predice id="quien-domina" pregunta="En `reparte`, ¿cuál es el dominador inmediato de `si.1.fin`, el bloque donde acaba el `si`?">
+  <Opcion>`si.1.cierto`</Opcion>
+  <Opcion correcta>`para.1.vuelta`</Opcion>
+  <Opcion>`para.1.mira`</Opcion>
+  <Respuesta>
+
+A `si.1.fin` se llega desde `si.1.cierto` cuando el resto es 0, y directamente desde `para.1.vuelta` cuando no lo es. Por `si.1.cierto` no se pasa siempre, así que no lo domina. Por `para.1.vuelta` sí, y no hay otro más cerca.
+
+  </Respuesta>
+</Predice>
+
+Si cuelgas cada bloque de su dominador inmediato sale un árbol, el *árbol de dominadores*. Subiendo por él desde un bloque se encuentran todos los que lo dominan.
+
+Para calcularlo sirve una observación. A un bloque se llega siempre desde uno de sus predecesores, y si algo es obligatorio para llegar a todos ellos, también lo es para llegar a él.
+
+$$
+\mathrm{Dom}(b) = \{b\} \cup \bigcap_{p \,\in\, \mathrm{pred}(b)} \mathrm{Dom}(p)
+$$
+
+Se lee «los que dominan a $b$ son él mismo y los que dominan a la vez a todos sus predecesores» <F id="06-2001-cooper-harvey-kennedy-simple-fast-dominance" en="p. 5" />. Con un bucle hay una dificultad. Los dominadores de `para.1.mira` dependen de los de `si.1.fin`, que dependen de los de `para.1.mira`. Se resuelve dando vueltas. Se calculan todos los bloques con lo que se sabe hasta el momento, y se repite hasta que en una vuelta no cambie nada.
+
+Keith Cooper, Timothy Harvey y Ken Kennedy encontraron en 2001 una manera rápida de hacerlo, que guarda muy poco. De cada bloque se apunta solo el dominador inmediato. Los demás salen subiendo por el árbol, y lo que tienen en común dos bloques empieza donde se encuentran las dos subidas <F id="06-2001-cooper-harvey-kennedy-simple-fast-dominance" en="p. 8" />.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="grafo.ts" region="encuentra" llamadas={['orden.indexOf(a) > orden.indexOf(b)', 'return a']}>
+  1. En `orden`, cada bloque va detrás de su dominador. De los dos sube el que está más abajo. `de(mapa, clave)` lee un dato que tiene que estar.
+  2. Los dos han llegado al mismo bloque, que domina a ambos.
+</Codigo>
+
+Lo demás es repetir.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="grafo.ts" region="vueltas" llamadas={['const conocidos', 'conocidos.reduce', 'if (inmediato.get(bloque) !== nuevo)']}>
+  1. Los predecesores de los que ya se sabe algo. En la primera vuelta, cuando toca `para.1.mira`, de `si.1.fin` aún no se sabe nada y no se cuenta con él.
+  2. Los junta de dos en dos con `encuentra`.
+  3. Algo ha cambiado, y otro bloque ya calculado podía depender de ello. Hay que dar otra vuelta.
+</Codigo>
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="dominadores" />
+
+La segunda vuelta sale igual que la primera, y así se sabe que se ha acabado. Con un programa de L basta siempre con esas dos. Para que hagan falta más hay que entrar en un bucle por dos sitios, como en este grafo, que es el de la figura 4 del artículo con letras en lugar de números <F id="06-2001-cooper-harvey-kennedy-simple-fast-dominance" en="p. 8" />.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="enredo.ir" />
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="enredo" />
+
+`c`, `d` y `e` forman el bucle, y se puede entrar por cualquiera de los tres. En la primera vuelta, al calcular `d` no se sabía nada de `e`, y sale `b`. En la segunda se corrige `d`, y en la tercera, `c`, que dependía de él. En L no se puede escribir algo así, porque en el cuerpo de un `para` se entra siempre por la cabecera. En C sí, con un `goto` que salte a la mitad de un bucle. Los grafos en los que cada bucle tiene una sola entrada se llaman *reducibles*.
+
+Sobre el papel, el algoritmo clásico de Thomas Lengauer y Robert Tarjan es más rápido. En las pruebas de 2001 perdía con los grafos de tamaño normal, y los autores calcularon que solo empezaba a alcanzar al suyo con unos 30 000 bloques <F id="06-2001-cooper-harvey-kennedy-simple-fast-dominance" en="p. 3" />. La función más grande de su colección tenía 744 <F id="06-2001-cooper-harvey-kennedy-simple-fast-dominance" en="p. 10" />.
+
+LLVM calcula el mismo árbol y lo enseña si se lo pides. Hemos escrito `reparte` en C, con las mismas variables, y se lo hemos dado.
+
+<Salida ejemplo="representacion-intermedia/otros" paso="domtree" />
+
+El número entre corchetes es la profundidad. `for.cond` es nuestro `para.1.mira`, `for.body` es `para.1.vuelta`, e `if.end`, `si.1.fin`. Clang pone el `i++` en un bloque aparte, `for.inc`, y por eso hay uno más. Lo demás cuelga de los mismos sitios.
+
+## Hasta dónde llega el dominio de un bloque
+
+<Desarrolla tema="frontera-de-dominancia" />
+
+`si.1.cierto` asigna `total`. Al ir de ahí a `si.1.fin` se deja de saber cuánto vale, porque a `si.1.fin` también se llega sin haber pasado por `si.1.cierto`. Es el primer bloque del camino que `si.1.cierto` no domina, y en él se juntan dos valores de `total`, el recién calculado y el que hubiera.
+
+Los bloques donde le ocurre eso a uno forman su <Define id="frontera-de-dominancia">frontera de dominancia</Define>. Un bloque está en la frontera de otro cuando ese otro domina a alguno de sus predecesores y a él no <F id="06-2020-cornell-cs6120-lesson-05-global-analysis-dominance" en="«Dominators»" />. Hay un caso especial. Si desde un bloque se puede volver a él pasando solo por bloques que domina, también está en su propia frontera.
+
+La idea es de Ron Cytron y otros cuatro autores, que en 1991 la presentaron como un concepto nuevo <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="p. 452" />. Diez años después, Cooper, Harvey y Kennedy vieron que se podía calcular al revés, partiendo de las uniones, que son los únicos bloques que pueden estar en una frontera <F id="06-2001-cooper-harvey-kennedy-simple-fast-dominance" en="p. 9" />. Desde cada predecesor de una unión se sube por el árbol de dominadores, y se para en el dominador inmediato de la unión. Todos los bloques que se encuentran antes de parar la tienen en su frontera.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="grafo.ts" region="frontera" llamadas={['if (desde.length < 2)', 'let sube = anterior', '.add(union)']}>
+  1. Con un solo predecesor no hay nada que juntar.
+  2. Sube de dominador en dominador.
+  3. `sube` domina a `anterior`, y a `union` no.
+</Codigo>
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="frontera" />
+
+`para.1.mira` está en su propia frontera. En la cabecera de un bucle se junta lo que traía el programa al llegar con lo que ha hecho la vuelta anterior.
+
+## Un nombre para cada valor
+
+<Desarrolla tema="forma-ssa" />
+
+Volvamos al descuento. `descuento` vale unas veces 0 y otras 20, y con un solo nombre no se distinguen. Se arregla estrenando nombre en cada asignación. El primero será `descuento.1` y el segundo, `descuento.2`. Queda la última línea, que lee uno de los dos según por dónde se haya llegado, y para eso hace falta una instrucción nueva.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="precio-ssa" />
+
+La línea de `descuento.3` se lee «si se viene de `entrada`, lo que valga `descuento.1`, y si se viene de `si.1.cierto`, lo que valga `descuento.2`». Es una <Define id="funcion-phi">función φ</Define>, que se pronuncia «fi». Y un programa en el que cada nombre se asigna en una sola línea está en <Define id="forma-ssa">forma SSA</Define>, siglas de *static single assignment*, asignación única estática <F id="06-2015-rastello-et-al-static-single-assignment-book" en="§1.1, p. 6" />. Estática, porque las asignaciones se cuentan en el texto. En un bucle, la misma línea se ejecuta muchas veces y su nombre recibe un valor nuevo en cada vuelta.
+
+Kenneth Zadeck, uno de los cinco autores, cuenta que al principio las llamaban *phoney functions*, funciones de pega. Era una broma del laboratorio de IBM en el que trabajaban, y de ahí salió el nombre <F id="06-2015-rastello-et-al-static-single-assignment-book" en="§1.2, p. 7, nota 1" />.
+
+Ahora se puede repetir el cambio que salió mal. Este programa busca los nombres que valen siempre lo mismo.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="constantes.ts" region="seguras" llamadas={['const lee', "operacion !== 'copia'", 'otros.some', 'valor.set(destino, uno)']}>
+  1. Un nombre del que ya se sabe el valor se cambia por él. Lo demás se queda como está.
+  2. Solo mira las copias y las φ. Hacer también las sumas de dos números es cosa de <C id="optimizacion" />.
+  3. Si lo que llega no es un número, o si llegan dos distintos, de este nombre no se apunta nada.
+  4. Con uno más conocido puede que ahora se sepa alguno que antes no, y se da otra vuelta.
+</Codigo>
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="precio-constantes" />
+
+El 5 está en su sitio. En la φ han entrado el 0 y el 20, cada uno por su camino, y como son distintos la resta sigue leyendo `descuento.3`. Quien no es socio paga 105.
+
+`constantes.ts` no habla de caminos en ninguna línea, y tampoco le importa en qué orden estén los bloques. Para saber cuánto vale un nombre va a la única instrucción que lo asigna, esté donde esté. Esa es la ventaja de la forma SSA, y se nota en el tamaño de los compiladores. Cuando GCC empezó a usarla, la parte que borra instrucciones inútiles se quedó en el 40 % de las líneas que tenía <F id="06-2015-rastello-et-al-static-single-assignment-book" en="§1.5.1, p. 13" />.
+
+También hay menos que guardar. Una variable que se asigna en 10 sitios y se lee en otros 10 puede dar 100 parejas de quién la escribe y quién la lee. En forma SSA las parejas no pasan del número de flechas del grafo <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="p. 452" />.
+
+<Hito id="ms-1991-cytron-ssa-form" />
+
+Las φ van al principio del bloque. Se leen todas a la vez, con los valores que había al salir del bloque anterior, y antes de ejecutar ninguna otra instrucción <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="p. 458" />. Esta es la cabecera del bucle de `reparte` en forma SSA.
+
+<Diseccion id="dis-cabecera-con-phi" />
+
+## Dónde van las φ
+
+<Desarrolla tema="construccion-de-cytron" />
+
+Se podría poner en cada unión una φ de cada variable. Funcionaría, y llenaría el programa de φ que no eligen nada, porque por todos los caminos les llega el mismo valor. Cytron y los demás las ponen donde se juntan dos asignaciones, y con la frontera esos sitios se encuentran enseguida. Si un bloque asigna `total`, en cada bloque de su frontera hace falta una φ de `total`. Y como la φ también asigna `total`, con los bloques que reciben una hay que hacer lo mismo, hasta que no salga ninguno nuevo <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="p. 455" />.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="ssa.ts" region="coloca" llamadas={['.some((i) => i.destino === variable)', 'if (conPhi.has(union)) continue', 'pendientes.push(union)']}>
+  1. Se empieza con los bloques que asignan la variable.
+  2. Ya tiene una, y con una basta.
+  3. `for … of` llega también a lo que se añade a la lista mientras se recorre.
+</Codigo>
+
+Sigue `total`. Se asigna en `entrada`, que tiene la frontera vacía, y en `si.1.cierto`, que tiene a `si.1.fin`. Ahí va una φ. En la frontera de `si.1.fin` está `para.1.mira`, y ahí va otra. En la de `para.1.mira` solo está él mismo, que ya la tiene.
+
+<Predice id="cuantas-phi" pregunta="El bucle de `reparte` asigna `total`, `resto`, `tercio`, la `i` y la cuenta que el `para` lleva aparte. ¿Cuántas φ coloca este algoritmo en `para.1.mira`?">
+  <Opcion>Una, la de `total`</Opcion>
+  <Opcion>Dos, la de `total` y la de la cuenta</Opcion>
+  <Opcion correcta>Cinco, una de cada</Opcion>
+  <Respuesta>
+
+Todas se asignan en algún bloque del bucle, y desde cualquiera de ellos se acaba en `para.1.mira` siguiendo las fronteras. El algoritmo no ha preguntado si alguien va a leer la variable después.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="minima" />
+
+La sexta es la de `total` en `si.1.fin`.
+
+  </Respuesta>
+</Predice>
+
+Las φ ya están en su sitio y falta poner los nombres. Se recorre el árbol de dominadores desde la entrada, y en cada bloque se lleva apuntado cómo se llama en ese momento cada variable.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="ssa.ts" region="renombra" llamadas={['const ahora', 'i.operandos.map(lee)', 'const nuevo = nuevoNombre', 'final.condicion = lee']}>
+  1. Empieza con los nombres que había al acabar su dominador inmediato.
+  2. Primero se cambian los nombres que la instrucción lee. Los de las φ se dejan para después, porque dependen de por dónde se venga. `suya` dice de qué variable es cada φ.
+  3. Y luego estrena nombre lo que escribe. Al revés, `s = suma_e s, %6` acabaría leyéndose a sí misma.
+  4. El terminador también lee.
+</Codigo>
+
+Al llegar al final de un bloque se sabe cómo se llaman las variables para quien venga después.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="ssa.ts" region="hereda" llamadas={['phi.operandos[phi.vienen.indexOf(bloque.nombre)]', 'renombra(hijo, ahora)']}>
+  1. En las φ de cada sucesor rellena la casilla de este bloque.
+  2. Baja a los que cuelgan de él en el árbol de dominadores.
+</Codigo>
+
+Se baja por el árbol, y no por las flechas del grafo, por un motivo. Si un bloque no tiene una φ de `total`, es que en ningún camino desde su dominador inmediato ha asignado nadie `total`, y entonces sirve el nombre que tenía allí. Aquí está `reparte` entera.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="minima-entera" />
+
+En la lámina puedes seguir las flechas del grafo, el árbol de dominadores y las fronteras, y ver de dónde sale cada φ.
+
+<Lamina id="lam-dominancia-y-phi" />
+
+## φ que nadie lee
+
+<Desarrolla tema="minima-y-podada" />
+
+Lo que hace ese algoritmo se llama forma SSA *mínima*. Tiene las φ justas para que haya una en cada sitio donde se juntan dos asignaciones <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="p. 459" />, y en ese recuento no entra si alguien las lee. `resto.2` no la lee nadie, porque en cada vuelta el resto se calcula antes de usarlo. Con `tercio.2` y con `i.1` pasa lo mismo. Una de las casillas de `i.1` dice `indefinido`, ya que antes de la primera vuelta no hay ninguna `i`.
+
+Esas φ se evitan con una pregunta más antes de poner cada una. Si en ese punto la variable no está <T id="variable-viva" adelanto="que alguien puede leer más adelante el valor que tiene ahora">viva</T>, la φ no se pone. Cómo se averigua lo cuenta <C id="analisis-de-flujo-de-datos" />. Lo que queda se llama forma *podada*, y en `reparte` son tres φ de las seis.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="podada" />
+
+LLVM llega a las mismas cuando `mem2reg` saca las variables de la memoria.
+
+<Salida ejemplo="representacion-intermedia/otros" paso="mem2reg" />
+
+GCC, también. Separa el nombre y la versión con un guion bajo, y pone entre paréntesis el número del bloque por el que llega cada una.
+
+<Salida ejemplo="representacion-intermedia/otros" paso="gcc-ssa" />
+
+Una φ de más es trabajo para todas las etapas que vienen detrás, y hace creer que `resto` llega con algo útil a cada vuelta. Aun así, a los autores de 1991 les parecía mejor dejarlas. En algunas optimizaciones, una φ que nadie lee sirve para darse cuenta de que otra cuenta de más abajo da lo mismo y se puede quitar <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="p. 479, fig. 16" />.
+
+## Poner las φ mientras se traduce
+
+<Desarrolla tema="construccion-de-braun" />
+
+El método de Cytron parte del grafo entero, con las variables todavía sin renombrar, y lo recorre varias veces. Quien traduce desde el árbol tiene que escribir primero una versión del programa que luego se tira. Clang lo resuelve poniendo cada variable en memoria, como hiciste con `alloca`, y dejando que `mem2reg` las saque. Matthias Braun y otros cinco midieron en 2013 cuánto se escribía para borrarlo a continuación, y era una de cada cuatro instrucciones <F id="06-2013-braun-et-al-simple-efficient-ssa-construction" en="p. 2" />.
+
+Su propuesta es poner las φ sobre la marcha, y solo cuando alguien lee una variable. Cada bloque apunta cómo se llama ahora cada variable que ha asignado. Para leer una se mira primero ahí. Si no está, se le pregunta al bloque anterior, y si hay varios anteriores, se pone una φ y se les pregunta a todos <F id="06-2013-braun-et-al-simple-efficient-ssa-construction" en="§2.2, p. 4" />.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="braun.ts" region="lee" llamadas={['if (suyo !== undefined)', 'if (desde.length === 1', "set(variable, phi.destino ?? '')", 'aMedias.push(phi)', 'const valor = completa(phi)']}>
+  1. La ha asignado este bloque, o ya se había preguntado aquí por ella.
+  2. Con un solo camino no hay nada que elegir.
+  3. En un bucle, la pregunta da la vuelta y vuelve a llegar a este bloque. Como la φ ya está apuntada, encuentra su nombre y no sigue.
+  4. Alguno de los anteriores no se ha traducido todavía. La φ se queda a medias hasta entonces.
+  5. Rellena las casillas preguntando a cada bloque anterior.
+</Codigo>
+
+El caso difícil es la cabecera de un bucle. Cuando se traduce, el cuerpo aún no existe, y si en él se asigna o no una variable no se puede saber. Se pone la φ por si acaso. Al completarla puede resultar que en todas sus casillas esté el mismo valor, o ella misma, y entonces sobra.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="braun.ts" region="sobra" llamadas={['otros.delete(ella)', 'if (otros.size > 1)', 'for (const otra of laLeen)']}>
+  1. Que una φ se lea a sí misma quiere decir que por ese camino no ha cambiado nada.
+  2. Llegan dos valores distintos. Se queda.
+  3. Quien la leía lee ahora el valor que ha quedado en su sitio, y puede que a su vez esté de más.
+</Codigo>
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="braun" />
+
+Son las mismas tres. Hay una `i.cuenta.4` y ninguna `i.cuenta.3`, que se gastó en una φ de `si.1.fin`. A ese bloque la cuenta le llega igual por los dos lados, y al completarla se quitó.
+
+Como solo se pone una φ cuando alguien la pide, la forma sale podada, y si el grafo es reducible sale también mínima <F id="06-2013-braun-et-al-simple-efficient-ssa-construction" en="p. 2" />. No ha habido que calcular dominadores, ni fronteras, ni qué variables están vivas. A un compilador que traduce en una sola pasada, y más aún si lo hace mientras el programa corre, como los de <C id="compilacion-jit" />, le conviene.
+
+Las tres formas tienen que calcular lo mismo que el programa del que salen. Las hemos ejecutado para comprobarlo, tal como están y también después de quitarles las φ, que es lo que se hace en el apartado siguiente.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="iguales" />
+
+El instrumento construye la forma SSA del programa de L que escribas, paso a paso y con el método que elijas.
+
+<Instrumento id="ins-construir-ssa-de-l" />
+
+## Ningún procesador tiene una instrucción φ
+
+<Desarrolla tema="salir-de-ssa" />
+
+Antes de elegir instrucciones de la máquina hay que quitar las φ. Lo que hace una φ se puede hacer por el camino, copiando al final de cada bloque anterior la casilla que le toca <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="§7, p. 478" />. Si nadie ha cambiado nada desde que se construyó la forma SSA, es todavía más fácil. Basta con borrar los números, y vuelve a haber una sola `total` <F id="06-2015-rastello-et-al-static-single-assignment-book" en="§3.2, p. 36" />. Las dificultades empiezan cuando el programa ha pasado por alguna optimización.
+
+En cada vuelta de esta función, `a` y `b` se cambian el valor con la ayuda de `t`.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="turnos.l" />
+
+Para `n` igual a 0, 1, 2, 3 y 4 devuelve 1, 2, 1, 2 y 1. En forma SSA las tres líneas del bucle son copias que le ponen otro nombre a un valor que ya tenía uno. Al quitarlas queda esto.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="turnos.ir" resalta="5-6" />
+
+El intercambio se ha quedado en las dos φ. Cada una lee lo que valía la otra en la vuelta anterior. Las cambiamos por copias, que se ponen al final de `para.1.vuelta` según salen.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="turnos-deprisa" />
+
+<Predice id="turnos-con-copias" pregunta="¿Qué devuelve ahora `turnos(2)`?">
+  <Opcion>1, lo mismo que antes</Opcion>
+  <Opcion correcta>2</Opcion>
+  <Opcion>0</Opcion>
+  <Respuesta>
+
+`a.2 = copia b.2` borra el valor de `a.2` antes de que la línea siguiente lo lea. Desde la primera vuelta las dos valen 2.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="turnos" />
+
+La primera columna de resultados ejecuta las φ. La segunda, las copias tal como las hemos puesto.
+
+  </Respuesta>
+</Predice>
+
+Este es el *problema del intercambio*, uno de los dos que Preston Briggs y otros encontraron en el método de 1991 <F id="06-2015-rastello-et-al-static-single-assignment-book" en="§18.3, p. 264" />. Se resuelve mirando el orden. Primero va la copia cuyo destino no tiene que leer ninguna otra. Si no queda ninguna así, se guarda un valor aparte y se sigue.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="turnos-bien" />
+
+El otro es el de la *copia perdida*. Aparece en los bucles que miran la condición al final. En L no hay ninguno, así que este lo hemos escrito directamente en instrucciones. Cuenta hasta `n` y devuelve el número anterior al último.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="penultimo.ir" />
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="penultimo-deprisa" />
+
+La copia `x.2 = copia x.3` tenía que hacerse al volver a `bucle`, y se hace también al salir hacia `fin`, que lee `x.2`. La flecha que va de `bucle` a `bucle` es una arista crítica. Hay que partirla y poner la copia en el bloque nuevo.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="penultimo-bien" />
+
+Estos son los resultados de las dos maneras, al lado de los que dan las φ.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="penultimo" />
+
+En `reparte` pasa con la arista crítica de antes. El bloque nuevo se llama `para.1.vuelta.a.si.1.fin`.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="reparte-sin-phi" />
+
+El programa vuelve a asignar varias veces la misma variable, y se ha llenado de copias. Muchas se podrán borrar. Si `total.2` y `total.4` acaban en el mismo <T id="registro">registro</T> del procesador, copiar una en otra no hace nada. De eso se ocupa quien reparte los registros <F id="06-2014-cmu-15411-pfenning-06-static-single-assignment" en="p. L6.13" />, en <C id="generar-codigo" />.
+
+## Bloques que reciben parámetros
+
+<Desarrolla tema="parametros-de-bloque" />
+
+La misma información se puede escribir de otra manera. Un bloque puede recibir parámetros, como una función, y cada salto llevar los argumentos.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="parametros" />
+
+`para.1.mira` recibe `total.2` e `i.cuenta.2`. Desde `entrada` se le pasan los valores del principio, y desde `si.1.fin`, los de la vuelta que acaba de terminar. Lo que en la φ estaba escrito en la llegada, aquí está en cada salida.
+
+Frank Pfenning lo enseña así en Carnegie Mellon. Cuando llega a las φ avisa de que una función φ no es una función, y la explica como el parámetro de una etiqueta visto desde todos los saltos que van a ella <F id="06-2014-cmu-15411-pfenning-06-static-single-assignment" en="§8, p. L6.14" />. MLIR, una infraestructura para construir representaciones intermedias que Chris Lattner y otros presentaron en 2020, no tiene φ. En su lugar, los terminadores pasan valores a los argumentos del bloque siguiente <F id="06-2020-lattner-et-al-mlir-compiler-infrastructure" en="p. 7" />.
+
+Con parámetros no hace falta acordarse de que las φ van delante y se leen a la vez. Pasar varios argumentos de una vez es lo que se espera de una llamada. Además, el bloque de entrada deja de ser distinto de los otros, porque sus parámetros son los de la función. A cambio, para saber qué valores puede tener `total.2` hay que buscar todos los saltos a `para.1.mira`, y la φ los tenía juntos.
+
+Si lees cada bloque como una función y cada salto como una llamada, lo que hay ahí es un programa funcional, en el que ninguna variable cambia y el bucle es una función que se llama a sí misma <F id="06-2014-cmu-15411-pfenning-06-static-single-assignment" en="§4, p. L6.7" />.
+
+## Otras representaciones, para otros trabajos
+
+<Desarrolla tema="otras-formas-de-ir" />
+
+GCC pasa cada función por tres representaciones. La primera es GENERIC, un árbol que intenta no depender del lenguaje <F id="06-2026-gcc-internals-manual-gccint" en="§11, p. 191" />. Si se le pide que lo enseñe, lo escribe en algo parecido a C.
+
+<Salida ejemplo="representacion-intermedia/otros" paso="generic" />
+
+El `si` de `reparte` todavía es un `if` con llaves, y del `for` ya solo quedan saltos a etiquetas. De GENERIC se pasa a GIMPLE, que parte las expresiones en trozos de tres operandos como mucho, aunque una llamada puede llevar más <F id="06-2026-gcc-internals-manual-gccint" en="§12, p. 249" />. En ella has visto antes las φ de GCC. Y la última, RTL, describe una por una lo que hacen las instrucciones del procesador, con listas entre paréntesis inspiradas en las de Lisp <F id="06-2026-gcc-internals-manual-gccint" en="§15, p. 329" />.
+
+<Salida ejemplo="representacion-intermedia/otros" paso="rtl" />
+
+Dice que se ponga (`set`) en el registro 98 la suma (`plus`) del registro 98 y de 1. `DI` quiere decir que son 64 bits, y entre corchetes recuerda que ese registro es la `i`.
+
+En un árbol se ve de un vistazo qué cuentas van dentro de otras, y eso ayuda al elegir instrucciones, porque una sola del procesador puede hacer varias. Pfenning usa en su curso unos árboles en los que solo quedan anidadas las cuentas que no pueden fallar, y el resto va en orden <F id="06-2014-cmu-15411-pfenning-10-ir-trees" en="§3, p. L10.2" />.
+
+El bytecode de Java es otra representación intermedia, de las que están cerca del lenguaje <F id="06-2012-stanford-cs143-23-intermediate-representation" en="p. 9" />. Este es `suma_cuadrados`, escrito en Java y compilado con `javac`.
+
+<Salida ejemplo="representacion-intermedia/otros" paso="java" />
+
+Como en la máquina virtual de L, los resultados de en medio van a una pila y no tienen nombre. Las dos líneas `lload 4` y la `lmul` hacen lo que `%6 = mul_e i, i`. Para optimizar hacen falta los nombres, y el compilador de servidor de HotSpot los recupera convirtiendo el bytecode en un grafo en forma SSA <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="p. 3" />.
+
+Ese grafo lo idearon Cliff Click y Michael Paleczny. En él no hay bloques con una lista de instrucciones dentro. Cada instrucción es un nodo con flechas hacia las que le dan sus datos, y los sitios donde se juntan los caminos son otros nodos, de tipo REGION <F id="06-1995-click-paleczny-simple-graph-based-ir" en="p. 2" />. Una suma que no depende de nada del bucle no está escrita ni dentro ni fuera de él, y el sitio se decide al final.
+
+MLIR parte de que cada proyecto necesita la suya. Ofrece hechas las piezas que se repiten en todas, y con ellas cada uno define sus instrucciones, agrupadas en lo que llama *dialectos* <F id="06-2020-lattner-et-al-mlir-compiler-infrastructure" en="p. 2" />. En un mismo programa pueden convivir varios, uno que multiplica matrices enteras y otro que habla de bucles, por ejemplo, y se va bajando de uno a otro poco a poco <F id="06-2020-lattner-et-al-mlir-compiler-infrastructure" en="p. 8" />.
+
+De aquí en adelante trabajaremos con la de L en forma SSA. En <C id="analisis-de-flujo-de-datos" /> se le hacen preguntas, como qué variables están vivas en cada punto, y en <C id="optimizacion" /> se cambia el programa con las respuestas.
+
+## Ejercicios
+
+<Ejercicio id="dominadores-a-mano" titulo="Un bucle con dos ramas" tipo="lapiz">
+
+Esta función suma 1 en las vueltas pares y 2 en las impares.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="rebotes.l" />
+
+Dibuja su grafo. Tiene siete bloques, los de `reparte` y uno más, `si.1.falso`. Escribe el dominador inmediato y la frontera de cada uno, y di en qué bloques hace falta una φ de `v`.
+
+<Pista>
+
+Empieza por `si.1.fin`. Apunta los dos caminos que llevan a él desde `para.1.vuelta` y quédate con lo que tienen en común.
+
+</Pista>
+
+<Pista>
+
+Para las φ de `v`, busca los bloques que la asignan, mira su frontera, y luego la frontera de los que hayan salido.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="rebotes" />
+
+`v` se asigna en `entrada`, en `si.1.cierto` y en `si.1.falso`. Los dos últimos tienen a `si.1.fin` en la frontera, y este, a `para.1.mira`. Hacen falta dos φ, una en `si.1.fin`, que elige entre lo que han sumado las dos ramas, y otra en `para.1.mira`, que elige entre el 0 del principio y lo que trae la vuelta anterior.
+
+Es fácil olvidarse de la segunda, porque ningún bloque que asigne `v` en el programa tiene a `para.1.mira` en su frontera. Quien lo tiene es el de la primera φ.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-doble-de-phi" titulo="Más φ de las que se leen" tipo="instrumento">
+
+Con el instrumento, busca un programa de L cuya forma mínima tenga al menos el doble de φ que la podada. Luego di qué tendrías que añadirle para que la diferencia creciera todo lo que quisieras.
+
+<Pista>
+
+Una φ sobra cuando la variable se calcula de nuevo antes de leerla. Declárala fuera del bucle y asígnala dentro.
+
+</Pista>
+
+<Solucion>
+
+Uno de los muchos que sirven.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="triple.l" />
+
+La forma mínima pone seis φ en la cabecera.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="triple-minima" />
+
+La podada deja dos.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="triple-podada" />
+
+`doble`, `cuadrado` y `resto` se asignan en cada vuelta antes de leerlas, y ninguna llega viva a la cabecera. Cada variable más de esa clase añade una φ a la mínima y ninguna a la podada, así que la diferencia crece sin límite.
+
+Declararlas con `sea` dentro del bucle no lo arregla. Quedan como la `i`, que se asigna en un solo sitio y aun así tiene su φ en la forma mínima, con una casilla `indefinido`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="siempre-uno" titulo="Un paso que siempre es 1" tipo="codigo">
+
+En esta función, `paso` vale 1 desde el principio hasta el final.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="firme.l" />
+
+`constantes.ts` no se da cuenta, y la suma sigue leyendo `paso.2`.
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="firme" />
+
+Explica por qué. Después cambia el bucle de `seguras` para que lo descubra, y comprueba que con `precio` sigue sin decir nada de `descuento.3`.
+
+<Pista>
+
+`paso.2` lee `paso.4`, y `paso.4` lee `paso.2`. ¿A cuál de las dos se le puede apuntar primero un valor?
+
+</Pista>
+
+<Pista>
+
+Prueba al revés. En lugar de esperar a estar seguro, haz caso solo a las casillas de las que ya se sabe algo, y prepárate para cambiar de opinión.
+
+</Pista>
+
+<Solucion>
+
+`seguras` apunta un valor cuando conoce todas las casillas, y aquí cada φ está esperando a la otra. Las dos valen 1, y ninguna puede ser la primera en decirlo.
+
+La otra manera de hacerlo empieza suponiendo que todo es constante y se desdice cuando encuentra dos valores distintos.
+
+<Codigo ejemplo="representacion-intermedia/ssa" archivo="constantes.ts" region="supuestas" llamadas={["['varios']", 'vistos.delete(undefined)', "'varios' : uno"]}>
+  1. Una suma o una comparación pueden dar cualquier cosa. Se apunta que hay varios valores posibles, igual que con los parámetros de la función.
+  2. De esa casilla no se sabe nada todavía, y de momento no cuenta.
+  3. Han aparecido dos valores distintos, y ya no se vuelve atrás.
+</Codigo>
+
+<Salida ejemplo="representacion-intermedia/ssa" paso="supuestas" />
+
+`paso.2` mira primero solo la casilla de `entrada`, y dice 1. Con eso `paso.4` dice 1, y en la vuelta siguiente la otra casilla de `paso.2` no la contradice. En `precio`, la φ ve un 0 y un 20 desde el principio y apunta que hay varios.
+
+Mientras está trabajando, lo que tiene apuntado puede ser falso, así que no se puede parar a medias. La primera versión sí se puede cortar en cualquier momento, y lo que haya apuntado es cierto. En el artículo de 1991 se resume un algoritmo de esta clase, que además descarta los caminos por los que no se pasa nunca <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="§1.1, p. 453" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="phi-o-parametros" titulo="Elige para tu compilador" tipo="diseno">
+
+Vas a escribir la representación intermedia de un lenguaje nuevo, en forma SSA, y tienes que decidir entre φ y parámetros de bloque. Lee el apartado 8 de las notas de Pfenning y la página 7 del artículo de MLIR, y contesta para cada una de estas tareas cuál de las dos te da menos trabajo.
+
+1. Añadir un salto nuevo a un bloque que ya existe.
+2. Saber qué valores pueden llegar a un nombre.
+3. Un `si` cuyas dos ramas van al mismo bloque con valores distintos.
+4. Poner una instrucción al principio de un bloque.
+
+<Pista>
+
+En cada tarea, apunta en qué bloques hay que escribir y en cuáles hay que mirar.
+
+</Pista>
+
+<Solucion>
+
+En la primera, los parámetros. El salto nuevo lleva sus argumentos y el bloque al que llega no se toca. Con φ hay que ir a ese bloque y añadir una casilla a cada una.
+
+En la segunda, las φ, que tienen todos los valores en una línea. Con parámetros hay que recorrer los saltos que llegan, y conviene tener apuntados los predecesores de cada bloque.
+
+En la tercera, los parámetros. `si %1, fin(a.1), fin(b.1)` se entiende sin más. Una φ que distingue por el nombre del bloque anterior tendría dos casillas para el mismo, con valores distintos, y no se sabría cuál toca. Habría que partir una de las dos flechas con un bloque vacío.
+
+En la cuarta, los parámetros otra vez, aunque por poco. Con φ hay que buscar dónde acaban, porque ninguna instrucción puede ir delante de ellas.
+
+La respuesta puede cambiar con tu lenguaje. Si lo que más vas a hacer es preguntar de dónde viene cada valor, la segunda tarea pesa más que las otras tres.
+
+</Solucion>
+
+</Ejercicio>

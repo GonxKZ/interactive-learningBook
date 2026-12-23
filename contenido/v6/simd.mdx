@@ -61,7 +61,7 @@ Desde entonces se han ensanchado dos veces.
 
 Los tres nombres son del mismo registro. `xmm0` son los 128 bits de abajo de `ymm0`, y `ymm0`, los 256 de abajo de `zmm0`. AVX2 solo añadió instrucciones, sobre todo para que los enteros usaran también los 256 bits <F id="intel-2026-sdm-vol1" en="§5.16, pág. 146" />. AVX-512 pasó de dieciséis registros a treinta y dos, y trajo además ocho de otra clase, los de máscara, que harán falta más abajo.
 
-Un programa compilado con instrucciones de AVX-512 se muere en un procesador que no las tenga. Para no tener que decidir extensión por extensión, se han agrupado en niveles. `x86-64-v2` llega hasta SSE4.2, `x86-64-v3` incluye AVX2 y `x86-64-v4`, AVX-512 <F id="system-v-2025-amd64-psabi" en="§3.1.1, tabla 3.1, pág. 15" />. Se eligen al compilar, con `-march=x86-64-v3`. Desde ahora los llamaremos v2, v3 y v4.
+Si un programa llega a una instrucción de AVX-512 en un procesador que no la tiene, se muere. Para no tener que decidir extensión por extensión, se han agrupado en niveles. `x86-64-v2` llega hasta SSE4.2, `x86-64-v3` incluye AVX2 y `x86-64-v4`, AVX-512 <F id="system-v-2025-amd64-psabi" en="§3.1.1, tabla 3.1, pág. 15" />. Se eligen al compilar, con `-march=x86-64-v3`. Desde ahora los llamaremos v2, v3 y v4.
 
 El ancho del registro no dice cuánto trabaja el procesador en un ciclo. En Zen 4 los registros son de 512 bits y los circuitos que suman, de 256. Una instrucción de 512 bits entra en dos ciclos seguidos, primero una mitad y después la otra <F id="amd-2023-sog-zen4-57647" en="§2.11, pág. 34" />. El máximo de cuentas por ciclo es el mismo con los dos anchos, y lo que se ahorra es la mitad de las instrucciones.
 
@@ -87,7 +87,7 @@ En <C id="fuera-de-orden" /> bajamos esos tres ciclos de otra manera, llevando v
   <Opcion>Un cincuenta por ciento más deprisa</Opcion>
   <Respuesta>
 
-Zen 4 puede empezar en cada ciclo dos sumas de 256 bits, o una de 512 <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 139" />. De las dos maneras son dieciséis `float` por ciclo. Con ocho acumuladores ya no se espera a ninguna suma, y las unidades están llenas en los dos casos.
+Zen 4 puede empezar en cada ciclo dos sumas de 256 bits, o una de 512 <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 139" />. De las dos maneras son dieciséis `float` por ciclo. Con ocho acumuladores ya no se espera a ninguna suma, y las unidades van casi llenas en los dos casos.
 
   </Respuesta>
 </Predice>

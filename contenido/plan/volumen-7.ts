@@ -205,7 +205,7 @@ const c02 = planificar({
     {
       id: 'spans-ordenados',
       compromiso:
-        'Cómo la lista de aristas y la ordenación de spans por 1/z dibujan el mundo de Quake escribiendo cada píxel una sola vez.',
+        'Cómo la lista de aristas y el reparto de cada línea en spans, por el orden del BSP y solo a veces por 1/z, dibujan el mundo de Quake escribiendo cada píxel una sola vez.',
     },
     {
       id: 'rellenar-profundidad',

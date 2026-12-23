@@ -1,0 +1,45 @@
+{
+  "id": "rx-sacar-de-la-cola",
+  "titulo": "Lo que ejecuta el dueño para sacar una tarea",
+  "archivo": "saca.cpp",
+  "capas": [
+    {
+      "id": "ensamblador",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "maquina",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ensamblador",
+      "de": "c.abajo.store(b, relaxed)",
+      "contiene": "movq",
+      "texto": "Una escritura corriente. Se queda en el búfer de escrituras, donde los demás núcleos todavía no la ven."
+    },
+    {
+      "capa": "ensamblador",
+      "de": "std::atomic_thread_fence(seq_cst)",
+      "contiene": "lock orq",
+      "texto": "La valla. Suma un cero a la cima de la pila con `lock`, y hasta que no se vacía el búfer no se lee nada más."
+    },
+    {
+      "capa": "ensamblador",
+      "de": "c.arriba.compare_exchange_strong(a, a + 1, seq_cst, relaxed)",
+      "contiene": "lock cmpxchgq",
+      "texto": "El único comparar e intercambiar de la función. Solo se llega aquí si queda una tarea."
+    },
+    {
+      "capa": "maquina",
+      "de": "std::atomic_thread_fence(seq_cst)",
+      "contiene": "f0 48",
+      "texto": "Seis bytes. El `f0` del principio es el `lock`."
+    }
+  ]
+}

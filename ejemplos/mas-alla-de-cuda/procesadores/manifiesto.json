@@ -1,0 +1,23 @@
+{
+  "id": "mas-alla-de-cuda/procesadores",
+  "titulo": "Los procesadores que ve Vulkan",
+  "archivos": [
+    "leer.py",
+    "vulkaninfo.txt",
+    "capturar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "lista",
+      "titulo": "Los tres procesadores de este portátil",
+      "orden": "python3 leer.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^llvmpipe"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

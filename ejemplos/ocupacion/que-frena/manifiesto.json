@@ -1,0 +1,81 @@
+{
+  "id": "ocupacion/que-frena",
+  "titulo": "Multiplicar matrices sin una parte del trabajo",
+  "archivos": [
+    "compartida.cu",
+    "kernel.cu",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar los kernels con cuBLAS",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -lcublas -o medir",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 6000
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Medirlos con matrices de 4608",
+      "orden": "./medir 4608 > tabla.txt",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "caben",
+      "titulo": "Lo que ocupan la tercera versión y la séptima",
+      "orden": "sed \"/^$/q\" tabla.txt; grep -E \"^ .*ms|^la \" <(sed \"1,/^$/d\" tabla.txt)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^la septima +\\d+ .* 33 %$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "partes",
+      "titulo": "La séptima, sin una parte y sin otra",
+      "orden": "grep -vE \"^la tercera\" <(sed \"1,/^$/d\" tabla.txt)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^y con una constante +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "con-4096",
+      "titulo": "cuBLAS y la séptima, con matrices de 4096",
+      "orden": "./medir 4096 | sed \"1,/^$/d\" | grep -E \"^ .*ms|^cuBLAS|^la septima\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^la septima, entera +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

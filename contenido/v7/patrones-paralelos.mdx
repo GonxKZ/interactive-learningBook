@@ -376,11 +376,7 @@ Vamos a hacer lo mismo con cuatro cálculos pequeños. El primero compara estrel
 
 Las líneas de caché que hay que traer dicen cuánto se le pide a la memoria. En la plantilla son 125 por cada mil puntos, porque en una línea caben dieciséis `float` y hay que traer la de leer y la de escribir. Pero hay algo que la tabla no dice y el código sí. En los dos últimos, cada vuelta necesita el resultado de la anterior, y no se puede adelantar nada.
 
-Con eso salen tres tiempos, y manda el mayor:
-
-<Ecuacion id="ec-cuantos-hilos-sirven" />
-
-Las cuentas se reparten entre los hilos. El ancho de banda es uno para todos, y no se reparte. Una cadena en la que cada paso espera al anterior tampoco. Para nuestros cuatro cálculos, con un núcleo de 4 GHz que haga cuatro instrucciones por ciclo y lo que se midió en <C id="dram" />, que son 33,73 GB por segundo leyendo de seguido y 116,5 ns cada salto:
+Con eso salen tres tiempos, y manda el mayor. Uno es el de las cuentas, que se reparten entre los hilos. Otro, el de traer las líneas, y el ancho de banda es uno para todos y no se reparte. El tercero es el de la cadena, cuando cada paso espera al anterior, y tampoco se reparte. Para nuestros cuatro cálculos, con un núcleo de 4 GHz que haga cuatro instrucciones por ciclo y lo que se midió en <C id="dram" />, que son 33,73 GB por segundo leyendo de seguido y 116,5 ns cada salto:
 
 <Comparativa titulo="Nanosegundos por cada mil pasos, con un hilo">
 
@@ -392,6 +388,10 @@ Las cuentas se reparten entre los hilos. El ancho de banda es uno para todos, y 
 | `automata`   | 438     | 30               | 1500      | No sirven                         |
 
 </Comparativa>
+
+La última columna de los dos primeros es una división. Los hilos sirven hasta que las cuentas repartidas tardan lo mismo que las líneas:
+
+<Ecuacion id="ec-cuantos-hilos-sirven" />
 
 La cadena del autómata son seis ciclos por letra, cuatro para leer la tabla de la primera caché y un par para calcular la dirección.
 
@@ -499,23 +499,23 @@ Lo que se calcula crece con *n*² y lo que se manda, con *n*. Con una rejilla gr
 
 <Ejercicio id="cuantos-hilos-pongo" titulo="Cuántos hilos pongo" tipo="instrumento">
 
-Usa la fórmula de los tres tiempos. Un cálculo hace por cada mil pasos 2000 ns de cuentas y trae 40 líneas de caché. No tiene ninguna cadena.
+Usa la fórmula de los hilos que sirven. Un cálculo hace por cada mil pasos 2000 ns de cuentas y trae 40 líneas de caché. No tiene ninguna cadena.
 
-1. Con 33,73 GB por segundo, ¿a partir de cuántos hilos da igual poner más?
+1. Con 34 GB por segundo, ¿a partir de cuántos hilos da igual poner más? ¿Cuánto tarda entonces?
 2. ¿Y si se reescribe para que haga la mitad de cuentas?
 3. ¿Qué pasa si lo que se consigue es que traiga la mitad de líneas?
 4. Alguien le añade una línea que acumula una suma en un `float`, una detrás de otra, a cuatro ciclos cada una. ¿Cuánto tarda ahora con dieciséis hilos? ¿Cómo lo arreglarías?
 
 <Pista>
 
-Pon las cuentas y las líneas, y sube los hilos hasta que el resultado deje de bajar.
+Mueve las cuentas y las líneas, y fíjate en qué pasa al doblar unas o partir las otras. Una cadena no entra en la fórmula, y hay que compararla aparte.
 
 </Pista>
 
 <Solucion>
 
-1. Las líneas son 40 · 64 / 33,73, unos 76 ns. Las cuentas bajan de ahí con 2000 / 76, unos 26 hilos.
-2. Bastan 13, y el tiempo de llegada es el mismo, 76 ns. Con muchos hilos, hacer menos cuentas no sirve de nada.
+1. Unos 26. Traer las líneas son 40 · 64 / 34, unos 75 ns, y de ahí no se baja.
+2. Bastan 13, y al final se tarda lo mismo, 75 ns. Con muchos hilos, hacer menos cuentas no sirve de nada.
 3. El suelo baja a 38 ns, y hacen falta 53 hilos para llegar a él. Para una máquina con muchos núcleos este cambio vale más que el anterior, aunque con un solo hilo no se note.
 4. Mil sumas en cadena a un nanosegundo son 1000 ns, y con dos hilos ya manda la cadena. Con dieciséis tarda lo mismo que con dos. La suma es una reducción. Que cada hilo lleve la suya, y si se quiere el mismo resultado con cualquier número de hilos, que los trozos sean fijos.
 

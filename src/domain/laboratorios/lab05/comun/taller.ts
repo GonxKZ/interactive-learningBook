@@ -7,11 +7,11 @@
  */
 import { analizar } from './analizador.ts';
 import type { Analisis } from './analizador.ts';
-import type { Parametro, ParametroDePlantilla } from './arbol.ts';
+import type { IdNodo, Parametro, ParametroDePlantilla } from './arbol.ts';
 import { decltypeDe, juzgar } from './categorias.ts';
 import type { Clase } from './clases.ts';
 import { noSeLee } from './consejos.ts';
-import { entornoDe } from './entorno.ts';
+import { accesoAlTipo, entornoDe } from './entorno.ts';
 import type { Entorno } from './entorno.ts';
 import type { FalloDeExpresion, Juicio } from './categorias.ts';
 import { desglosar, elementoDe, huecosDe, rellenar, transformar } from './huecos.ts';
@@ -82,6 +82,15 @@ const huecosDeEstos = (valores: Valores): readonly Hueco[] =>
 /** Lo que queda sin saber en un tipo: un `typename C::tipo` o un `decltype(x)`. `null` si se sabe todo. */
 export const loQueNoSeSabe = (tipo: Tipo): string | null =>
   sinResolver(tipo) ? elOscuro(escribirTipo(tipo)) : null;
+
+/** Un tipo que está, pero del que aquí no se sabe si se puede nombrar. */
+const sinSaberCual = (escrito: string): Tipo => ({
+  clase: 'nombrado',
+  nombre: `typename ${escrito}`,
+  clave: null,
+  completo: true,
+  cv: [],
+});
 
 /** De `Caja<typename S::tipo> *`, solo `typename S::tipo`. */
 function elOscuro(texto: string): string {
@@ -244,6 +253,10 @@ export class Taller implements Biblioteca {
     if (clase === undefined || miembro === undefined) return null;
     const plantilla = desglosar(clase)?.plantilla ?? clase;
     const alias = declarados.find((uno) => uno.ruta === `${plantilla}::` && uno.nombre === miembro);
+    const dentro = alias?.nodo ?? this.loDeDentro(plantilla, miembro);
+    const acceso = dentro === null ? null : accesoAlTipo(dentro, miembro, this.analisis);
+    if (acceso === 'duda') return { ok: true, tipo: sinSaberCual(suyo) };
+    if (acceso !== null) return { ok: false, prohibicion: acceso };
     if (alias !== undefined) {
       const { padres } = this.analisis;
       // `using otro = Hija;` dentro de `Caja<T>`: es la `Hija` de esa `Caja`, y de esa no se sabe nada.
@@ -264,7 +277,7 @@ export class Taller implements Biblioteca {
     const leida = this.leerArgumento(escrita);
     if (leida?.clase !== 'tipo' || leida.tipo.clase !== 'nombrado') return null;
     if (leida.tipo.clave !== null) return { ok: true, tipo: leida.tipo };
-    if (!this.hayDentro(plantilla, miembro)) return null;
+    if (this.loDeDentro(plantilla, miembro) === null) return null;
     return { ok: true, tipo: { ...leida.tipo, nombre: `typename ${escrita}` } };
   }
 
@@ -359,24 +372,29 @@ export class Taller implements Biblioteca {
     return suyos.find(({ nombre }) => new RegExp(`\\b${nombre}<`, 'u').test(escrito))?.nombre ?? null;
   }
 
-  /** ¿Se escribe dentro de `Caja` una clase o un `enum` con ese nombre? */
-  private hayDentro(clase: string, nombre: string): boolean {
+  /** La clase o el `enum` con ese nombre que se define dentro de `Caja`, o `null` si no hay ninguno. */
+  private loDeDentro(clase: string, nombre: string): IdNodo | null {
     const { padres, nodos } = this.analisis;
-    const define = (id: string, cual: string): boolean => {
-      const nodo = nodos[id];
-      return (
-        nodo?.regla === 'especificador' &&
-        nodo.clase === 'nombre' &&
-        nodo.clave !== null &&
-        nodo.nombre === cual
-      );
+    const laClase = (id: IdNodo): string | null => {
+      for (let actual = padres[id] ?? null; actual !== null; actual = padres[actual] ?? null) {
+        const suyo = nodos[actual];
+        if (suyo?.regla === 'especificador' && suyo.clase === 'nombre' && suyo.miembros !== null)
+          return suyo.nombre;
+      }
+      return null;
     };
-    const dentroDe = (id: string): boolean => {
-      for (let actual = padres[id] ?? null; actual !== null; actual = padres[actual] ?? null)
-        if (define(actual, clase)) return true;
-      return false;
-    };
-    return Object.keys(nodos).some((id) => define(id, nombre) && dentroDe(id));
+    // De `EX::IN`, la de más adentro.
+    const suya = clase.split('::').at(-1);
+    const suyos = Object.values(nodos).flatMap((nodo) =>
+      nodo.regla === 'especificador' &&
+      nodo.clase === 'nombre' &&
+      nodo.nombre === nombre &&
+      (nodo.miembros ?? nodo.enumeradores) !== null &&
+      laClase(nodo.id) === suya
+        ? [nodo.id]
+        : [],
+    );
+    return suyos[0] ?? null;
   }
 
   /** De lo que se sabe todo, se puede decir que algo no está. */

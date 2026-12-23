@@ -35,48 +35,55 @@ function losDe(suya: Deduccion, { puesta }: Pareja): Valores {
 const enEsqueleto = (texto: string): string => texto.replaceAll(/\b(?:const|volatile|noexcept)\b| /gu, '');
 
 describe('en cualquier línea', () => {
-  test.prop([fc.nat(1_000_000)])('con los huecos llenos, el molde tapa el tipo entero', (semilla) => {
-    const { cabecera, linea } = casoDe(semilla);
-    const antes = [...DE_SIEMPRE, ...cabecera].join('\n');
-    const estudiada = estudiarLinea(antes, linea);
-    if (estudiada.clase !== 'deduccion') return;
-    const taller = new Taller(antes);
-    for (const suya of estudiada.candidatas) {
-      if (suya.fallo !== null) continue;
-      const biblioteca = {
-        leerArgumento: taller.leerCon(suya.molde.huecos),
-        resolver: taller.resolver,
-      };
-      for (const pareja of suya.parejas) {
-        if (pareja.puesta === null || !seDeduce(pareja.puesta)) continue;
-        const relleno = rellenar(pareja.moldeListo, losDe(suya, pareja), biblioteca);
-        const queda = relleno.ok ? escribirTipo(relleno.tipo) : relleno.prohibicion.mensaje;
-        expect(enEsqueleto(queda)).toBe(enEsqueleto(escribirTipo(pareja.tipoListo)));
+  test.prop([fc.nat(1_000_000)], { examples: [[158_409]] })(
+    'con los huecos llenos, el molde tapa el tipo entero',
+    (semilla) => {
+      const { cabecera, linea } = casoDe(semilla);
+      const antes = [...DE_SIEMPRE, ...cabecera].join('\n');
+      const estudiada = estudiarLinea(antes, linea);
+      if (estudiada.clase !== 'deduccion') return;
+      const taller = new Taller(antes);
+      for (const suya of estudiada.candidatas) {
+        if (suya.fallo !== null) continue;
+        const biblioteca = {
+          leerArgumento: taller.leerCon(suya.molde.huecos),
+          resolver: taller.resolver,
+        };
+        for (const pareja of suya.parejas) {
+          if (pareja.puesta === null || !seDeduce(pareja.puesta)) continue;
+          const relleno = rellenar(pareja.moldeListo, losDe(suya, pareja), biblioteca);
+          const queda = relleno.ok ? escribirTipo(relleno.tipo) : relleno.prohibicion.mensaje;
+          expect(enEsqueleto(queda)).toBe(enEsqueleto(escribirTipo(pareja.tipoListo)));
+        }
       }
-    }
-  });
+    },
+  );
 
-  test.prop([fc.nat(1_000_000)])('escribir a mano lo que se deduce da la misma función', (semilla) => {
-    const { cabecera, linea, que } = casoDe(semilla);
-    const antes = [...DE_SIEMPRE, ...cabecera].join('\n');
-    const estudiada = estudiarLinea(antes, linea);
-    if (que !== 'llamada' || estudiada.clase !== 'deduccion' || estudiada.candidatas.length > 1) return;
-    const [suya] = estudiada.candidatas;
-    const nombre = /^f\d+/u.exec(linea)?.[0];
-    if (suya?.fallo !== null || nombre === undefined) return;
-    const valores = [...valoresDe(suya).values()];
-    if (valores.length === 0 || valores.some(({ clase }) => clase === 'lista')) return;
-    const escritos = valores.map((valor) =>
-      valor.clase === 'tipo'
-        ? escribirTipo(valor.tipo)
-        : valor.clase === 'numero'
-          ? String(valor.numero)
-          : '',
-    );
-    const conTodo = estudiarLinea(antes, linea.replace(nombre, `${nombre}<${escritos.join(', ')}>`));
-    const otra = conTodo.clase === 'deduccion' ? conTodo.candidatas[0] : undefined;
-    expect(otra?.fallo ?? null).toBeNull();
-    expect(otra?.tipo).toEqual(suya.tipo);
-    expect(otra?.rellenos.every(({ origen }) => origen === 'escrito')).toBe(true);
-  });
+  test.prop([fc.nat(1_000_000)], { examples: [[679_797]] })(
+    'escribir a mano lo que se deduce da la misma función',
+    (semilla) => {
+      const { cabecera, linea, que } = casoDe(semilla);
+      const antes = [...DE_SIEMPRE, ...cabecera].join('\n');
+      const estudiada = estudiarLinea(antes, linea);
+      if (que !== 'llamada' || estudiada.clase !== 'deduccion' || estudiada.candidatas.length > 1) return;
+      const [suya] = estudiada.candidatas;
+      const nombre = /^f\d+/u.exec(linea)?.[0];
+      if (suya?.fallo !== null || nombre === undefined) return;
+      const valores = [...valoresDe(suya).values()];
+      if (valores.length === 0 || valores.some(({ clase }) => clase === 'lista')) return;
+      const escritos = valores.map((valor) =>
+        valor.clase === 'tipo'
+          ? escribirTipo(valor.tipo)
+          : valor.clase === 'numero'
+            ? String(valor.numero)
+            : '',
+      );
+      // Si ya hay algo escrito, va dentro de lo que se escribe ahora: `f<char>(x)` pasa a `f<char, int>(x)`.
+      const conTodo = estudiarLinea(antes, linea.replace(/^[^(]+/u, `${nombre}<${escritos.join(', ')}>`));
+      const otra = conTodo.clase === 'deduccion' ? conTodo.candidatas[0] : undefined;
+      expect(otra?.fallo ?? null).toBeNull();
+      expect(otra?.tipo).toEqual(suya.tipo);
+      expect(otra?.rellenos.every(({ origen }) => origen === 'escrito')).toBe(true);
+    },
+  );
 });

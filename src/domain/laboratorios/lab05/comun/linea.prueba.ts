@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { tiposDeLosParametros } from './deduccion.ts';
+import { tiposDeLosParametros, valoresDe } from './deduccion.ts';
+import { escribirValor } from './huecos.ts';
 import { estudiarLinea } from './linea.ts';
+import { respuestasDe } from './superponer.ts';
 import { escribirTipo } from './tipos.ts';
 
 const V =
@@ -32,6 +34,25 @@ function respuesta(cabecera: string, linea: string): string {
 const enUna = ({ clase, regla }: { readonly clase: string; readonly regla: string | null }): string =>
   regla === null ? clase : `${clase === 'limite' ? 'limite' : 'no'}: ${regla}`;
 
+const PAR =
+  'template <class A, class B> struct Par { A a; B b; }; extern Par<int, char> uno; extern Par<int, double> otro; extern Par<double, char> distinto;';
+
+/** Lo que vale cada hueco y lo que ha dicho cada pareja, con el elemento del paquete del que habla. */
+function loQueSeDice(plantilla: string, linea: string) {
+  const estudiada = estudiarLinea(`${V} ${plantilla}`, linea);
+  const suya = estudiada.clase === 'deduccion' ? estudiada.candidatas[0] : undefined;
+  if (suya === undefined) throw new Error(`${linea} no llega a deducir nada`);
+  return {
+    valores: [...valoresDe(suya)].map(([hueco, valor]) => `${hueco} = ${escribirValor(valor)}`),
+    respuestas: suya.parejas
+      .flatMap(({ puesta }) => (puesta === null ? [] : respuestasDe(puesta)))
+      .map(
+        ({ hueco, valor, posicion }) =>
+          `${hueco}${posicion === null ? '' : `[${posicion}]`} = ${escribirValor(valor)}`,
+      ),
+  };
+}
+
 describe('los paquetes', () => {
   it.each([
     ['template <class... Ts> void f(Ts... xs, int y);', 'f(3);', 'int'],
@@ -46,6 +67,36 @@ describe('los paquetes', () => {
 
   it('uno que no va al final no se deduce', () => {
     expect(respuesta('template <class... Ts> void f(Ts... xs, int y);', 'f(1, 2);')).toMatch(/^no: /u);
+  });
+
+  it('lo que se escribe a mano va delante, y lo que se deduce de cada argumento es el elemento que le toca', () => {
+    expect(loQueSeDice('template <class... Ts> void f(Ts... xs);', 'f<double, int>(2.5, i, d);')).toEqual({
+      valores: ['Ts = <double, int, double>'],
+      respuestas: ['Ts[2] = double'],
+    });
+    expect(
+      loQueSeDice(
+        'template <class T, class U, class... Ts> void f(T &&t, U u, Ts &&... xs);',
+        'f<double, int>(2.5, i, i);',
+      ),
+    ).toEqual({ valores: ['T = double', 'U = int', 'Ts = <int &>'], respuestas: ['Ts[0] = int &'] });
+  });
+
+  it('un hueco corriente dentro de un paquete es el mismo en todos los elementos', () => {
+    const cabecera = `${PAR} template <class T, class... Ts> void f(Par<T, Ts>... xs);`;
+    expect(respuesta(cabecera, 'f(uno, otro);')).toBe('Par<int, char>, Par<int, double>');
+    expect(respuesta(cabecera, 'f(uno, distinto);')).toBe('no: [temp.deduct.type] ¶2');
+  });
+});
+
+describe('lo que se deduce se puede escribir a mano', () => {
+  it.each([
+    ['f<char>(uno);', 'f<char, int>(uno);'],
+    ['f(uno);', 'f<char, int>(uno);'],
+  ])('`%s` y `%s` son la misma función, también con un alias que cambia el orden', (corta, larga) => {
+    const cabecera = `${PAR} template <class A, class B> using Vuelta = Par<B, A>; template <class T, class U> void f(Vuelta<T, U> x);`;
+    expect(respuesta(cabecera, corta)).toBe('Par<int, char>');
+    expect(respuesta(cabecera, larga)).toBe('Par<int, char>');
   });
 });
 
@@ -165,5 +216,37 @@ describe('lo que pide otra deducción', () => {
   it('una coma sin nada detrás es un error de escritura', () => {
     expect(respuesta('template <class T> void f(T x);', 'f(i, );')).toMatch(/^(?:no|error)/u);
     expect(respuesta('template <class T, class U> void f(T x);', 'f<int, >(i);')).toMatch(/^(?:no|error)/u);
+  });
+});
+
+describe('un tipo que una clase no enseña no se puede nombrar desde fuera', () => {
+  const PA = 'class Pa { using tipo = int; struct Den {}; public: using abierto = int; }; extern Pa pa;';
+  it.each(['template <class T> typename T::tipo f(T x);', 'template <class T> typename T::Den *f(T x);'])(
+    '%s',
+    (plantilla) => {
+      const estudiada = estudiarLinea(`${PA} ${plantilla}`, 'f(pa);');
+      const fallo = estudiada.clase === 'deduccion' ? estudiada.candidatas[0]?.fallo : null;
+      expect(fallo?.clase).toBe('sustitucion');
+      expect(fallo?.mensaje).toContain('no es público: solo se puede usar desde dentro de su clase');
+    },
+  );
+
+  it('el que sí enseña, sí', () => {
+    expect(respuesta(`${PA} template <class T> void f(T x, typename T::abierto y);`, 'f(pa, 3);')).toBe(
+      'Pa, int',
+    );
+  });
+
+  it('si la clase tiene plantillas propias o es ella la que está escondida, no se sabe quién pregunta', () => {
+    const conPropias =
+      'class Pl { using tipo = int; public: template <class T> void mia(T x); }; extern Pl pl; template <class T> typename T::tipo f(T x);';
+    expect(respuesta(conPropias, 'f(pl);')).toBe('limite');
+    const escondida =
+      'class Fu { class Ce { public: using tipo = int; }; public: using sale = Ce; }; extern Fu::sale ce; template <class T> typename T::tipo f(T x);';
+    expect(respuesta(escondida, 'f(ce);')).toBe('limite');
+  });
+
+  it('dentro de un `decltype` no se busca nada', () => {
+    expect(respuesta('', 'decltype(v)::value_type x = 3;')).toBe('limite');
   });
 });

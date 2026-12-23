@@ -21,7 +21,7 @@ import type { Biblioteca, Hueco, Valor, Valores } from './huecos.ts';
 import { escribirParametro, ponerEnLosParametros } from './moldes.ts';
 import type { Molde, ParametroDeMolde } from './moldes.ts';
 import { dondeChoca, enPaquete, respuestasDe, sinConvertirElementos, superponer } from './superponer.ts';
-import type { CapaPuesta } from './superponer.ts';
+import type { CapaPuesta, Respuesta } from './superponer.ts';
 import { loQueNoSeSabe } from './taller.ts';
 import type { Pedido, Taller } from './taller.ts';
 import { calificar, cvDe, escribirTipo, esVoid, mismoTipo, sinCv } from './tipos.ts';
@@ -351,6 +351,30 @@ class Emparejador {
 const conPosicion = (puesta: CapaPuesta | null, posicion: number): CapaPuesta | null =>
   puesta === null ? null : enPaquete(puesta, posicion);
 
+type SitioDe = (respuesta: Respuesta) => number | null;
+
+/**
+ * De qué elemento de su paquete habla una respuesta. Los que se escriben a mano van delante, así que los demás se
+ * corren. De un hueco corriente, todas hablan del mismo, aunque salga dentro de un paquete, como `T` en `Par<T, Ts>...`.
+ */
+function elSitioDe(huecos: readonly Hueco[], principio: Principio | null): SitioDe {
+  const delante = new Map(
+    huecos.flatMap(({ nombre, paquete }): [string, number][] =>
+      paquete ? [[nombre, principio?.hueco.nombre === nombre ? principio.valores.length : 0]] : [],
+    ),
+  );
+  return ({ hueco, posicion }) => {
+    const escritos = delante.get(hueco);
+    return escritos === undefined || posicion === null ? null : escritos + posicion;
+  };
+}
+
+const enSuSitio = (puesta: CapaPuesta, sitioDe: SitioDe): CapaPuesta => ({
+  ...puesta,
+  respuestas: puesta.respuestas.map((una) => ({ ...una, posicion: sitioDe(una) })),
+  dentro: puesta.dentro.map((suya) => enSuSitio(suya, sitioDe)),
+});
+
 /** De qué son los elementos de un parámetro al que se le puede dar una lista, o `null` si no se puede. */
 function moldeDeElemento(tipo: Tipo, taller: Taller, huecos: readonly Hueco[]) {
   const directo = tipo.clase === 'referencia' ? tipo.a : tipo;
@@ -448,6 +472,7 @@ export function deducir(molde: Molde, { argumentos, escritos }: Llamada, taller:
     };
   const abiertos = molde.huecos.filter(({ nombre }) => !dados.has(nombre));
   const emparejador = new Emparejador(abiertos, taller);
+  const sitioDe = elSitioDe(abiertos, principio);
   const parejas: Pareja[] = [];
   const dichos = new Map<string, Dicho[]>();
   const decir = (hueco: string, dicho: Dicho): void => {
@@ -458,9 +483,10 @@ export function deducir(molde: Molde, { argumentos, escritos }: Llamada, taller:
     if (parametro === undefined) continue;
     const { parejas: suyas, sueltas } = emparejador.poner(parametro, dado, argumento, posicion);
     for (const suya of suyas) {
-      const pareja = parejas.push(suya) - 1;
-      if (suya.puesta === null) continue;
-      for (const respuesta of respuestasDe(suya.puesta)) {
+      const puesta = suya.puesta === null ? null : enSuSitio(suya.puesta, sitioDe);
+      const pareja = parejas.push({ ...suya, puesta }) - 1;
+      if (puesta === null) continue;
+      for (const respuesta of respuestasDe(puesta)) {
         decir(respuesta.hueco, { pareja, valor: respuesta.valor, posicion: respuesta.posicion });
       }
     }
@@ -623,7 +649,11 @@ const noExiste = (
   { mensaje, regla }: { readonly mensaje: string; readonly regla: string },
   valores: Valores,
 ): FalloDeDeduccion =>
-  fallo('sustitucion', `Con ${listar(valores)} la función no puede existir. ${mensaje}`, regla);
+  fallo(
+    'sustitucion',
+    `${valores.size === 0 ? 'La' : `Con ${listar(valores)} la`} función no puede existir. ${mensaje}`,
+    regla,
+  );
 
 function noEncaja(parejas: readonly Pareja[], cual: number): FalloDeDeduccion {
   const pareja = parejas[cual];

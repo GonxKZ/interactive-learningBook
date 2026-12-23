@@ -1456,6 +1456,10 @@ class Analizador {
       tipo = this.enSilencio(() => this.idDeTipo());
     else expresion = this.expresion(true);
     this.cerrarPareja(abre);
+    if (palabra === 'decltype' && this.es('::'))
+      throw this.fallo(
+        noSeLeeAqui('Esta mesa no busca un tipo dentro de un `decltype`, como en `decltype(v)::value_type`.'),
+      );
     return this.cerrar(marco, (base) => ({
       ...base,
       regla: 'especificador',

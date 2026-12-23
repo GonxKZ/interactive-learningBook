@@ -1355,6 +1355,68 @@ const DE_LO_QUE_NO_SE_SABE: readonly (readonly [string, readonly string[]])[] = 
   ['template <class T> auto f(const T x) -> decltype((x));', ['f(i);', 'f(s);']],
 ];
 
+/** Lo que una clase guarda dentro y no es público, y lo que solo pueden nombrar sus amigos. */
+const CERRADA =
+  'class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa;';
+const DE_CADA =
+  'struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr;';
+const POR_DENTRO =
+  'struct Fu { class De { public: using tipo = int; struct Ho {}; }; private: class Ce { public: using tipo = int; }; public: using sale = Ce; }; extern Fu fu; extern Fu::De de; extern Fu::sale ce;';
+const EN_PLANTILLA =
+  'template <class T> class Ca { using tipo = T; public: using abre = T; }; extern Ca<int> ca;';
+const CON_TYPEDEF = 'class Td { typedef int tipo; public: typedef int si; }; extern Td td;';
+const CON_AMIGOS =
+  'class Pl { using tipo = int; public: template <class T> typename T::tipo mia(T x); }; extern Pl pl;';
+
+const DE_ACCESO: readonly (readonly [string, readonly string[]])[] = [
+  [`${CERRADA} template <class T> typename T::tipo f(T x);`, ['f(pa);', 'f<Pa>(pa);']],
+  [`${CERRADA} template <class T> typename T::abierto f(T x);`, ['f(pa);']],
+  [`${CERRADA} template <class T> typename T::Den f(T x);`, ['f(pa);']],
+  [`${CERRADA} template <class T> typename T::Color *f(T x);`, ['f(pa);']],
+  [`${CERRADA} template <class T> void f(T x, typename T::tipo y);`, ['f(pa, 3);']],
+  [`${CERRADA} template <class T, class U = typename T::tipo> void f(T x);`, ['f(pa);']],
+  [`${CERRADA} template <class T> void f(T x) requires requires { typename T::tipo; };`, ['f(pa);']],
+  [`${CERRADA} template <class T> void f(T x) requires requires { x.n; };`, ['f(pa);']],
+  [`${CERRADA} template <class T> void f(T x) requires requires { x.h(); };`, ['f(pa);']],
+  [`${CERRADA} template <class T> void f(T x) requires requires { x.size(); };`, ['f(pa);']],
+  [`${CERRADA} template <class T> void f(T x, decltype(x.n) y);`, ['f(pa, 3);']],
+  [`${CERRADA} template <class T> auto f(T x) -> decltype(x.n);`, ['f(pa);']],
+  [`${DE_CADA} template <class T> typename T::tipo f(T x);`, ['f(pb);', 'f(hij);', 'f(hpr);']],
+  [`${DE_CADA} template <class T> typename T::otro f(T x);`, ['f(pb);', 'f(hij);']],
+  [`${DE_CADA} template <class T> typename T::Den f(T x);`, ['f(pb);']],
+  [`${DE_CADA} template <class T> typename T::Pro f(T x);`, ['f(pb);', 'f(hij);']],
+  [`${DE_CADA} template <class T> typename T::Pub f(T x);`, ['f(pb);', 'f(hij);', 'f(hpr);']],
+  [`${POR_DENTRO} template <class T> typename T::tipo f(T x);`, ['f(de);', 'f(ce);']],
+  [`${POR_DENTRO} template <class T> typename T::Ho f(T x);`, ['f(de);']],
+  [`${POR_DENTRO} template <class T> typename T::Ce::tipo f(T x);`, ['f(fu);']],
+  [`${POR_DENTRO} template <class T> typename T::De::tipo f(T x);`, ['f(fu);']],
+  [`${POR_DENTRO} template <class T> typename T::sale::tipo f(T x);`, ['f(fu);']],
+  [`${EN_PLANTILLA} template <class T> typename T::tipo f(T x);`, ['f(ca);']],
+  [`${EN_PLANTILLA} template <class T> typename Ca<T>::tipo f(T x);`, ['f(i);']],
+  [`${EN_PLANTILLA} template <class T> typename Ca<T>::abre f(T x);`, ['f(i);']],
+  [`${CON_TYPEDEF} template <class T> typename T::tipo f(T x);`, ['f(td);']],
+  [`${CON_TYPEDEF} template <class T> typename T::si f(T x);`, ['f(td);']],
+  [`${CON_AMIGOS} template <class T> typename T::tipo f(T x);`, ['f(pl);']],
+  [
+    'struct Con { using tipo = int; }; extern Con con;',
+    ['decltype(con)::tipo x = 3;', 'decltype(v)::value_type x = 3;'],
+  ],
+  // Los dos ejemplos que encontraron las propiedades en la CI, y el hueco corriente dentro de un paquete.
+  ['template <class... Ts> void f(Ts... xs);', ['f<double, int>(2.5, i, d);']],
+  [
+    'template <class T, class U, class... Ts> void f(T &&t, U u, Ts &&... xs);',
+    ['f<double, int>(2.5, i, i);'],
+  ],
+  [
+    'template <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);',
+    ['f(par);', 'f<char>(par);', 'f<char, int>(par);', 'f<int, char>(par);'],
+  ],
+  [
+    'template <class A, class B> struct Par { A a; B b; }; extern Par<int, char> uno; extern Par<int, double> otro; extern Par<double, char> mal; template <class T, class... Ts> void f(Par<T, Ts>... xs);',
+    ['f(uno, otro);', 'f(uno, mal);', 'f(uno);'],
+  ],
+];
+
 const queEs = (linea: string): Caso['que'] =>
   /^(?:const )?[A-Z]\w* c\b/u.test(linea) ? 'clase' : /\bauto\b/u.test(linea) ? 'variable' : 'llamada';
 
@@ -1382,6 +1444,7 @@ export const LINEAS: readonly Caso[] = [
   ...DE_LOS_BORDES.flatMap(deUnGrupo),
   ...DE_CLASES.flatMap(deUnGrupo),
   ...DE_LO_QUE_NO_SE_SABE.flatMap(deUnGrupo),
+  ...DE_ACCESO.flatMap(deUnGrupo),
 ];
 
 /** Una línea suelta con lo que necesita, para probarla aparte. */

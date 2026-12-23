@@ -108,12 +108,40 @@ export function impedimentoDe(declarado: Declarado, analisis: Analisis): Impedim
   const { lectura, nodo, nombre } = declarado;
   if (completoDe(declarado, analisis)?.definicion?.forma === 'delete' && lectura.tipo !== null)
     return borradaAMano(declarado, lectura.tipo);
+  return esPublico(nodo, analisis)
+    ? null
+    : noEsPublico(nombre, declarado.que === 'constructor' ? 'un constructor público' : 'público');
+}
+
+const noEsPublico = (nombre: string, que: string): Impedimento => ({
+  mensaje: `\`${nombre}\` no es ${que}: solo se puede usar desde dentro de su clase.`,
+  regla: '[class.access.general] ¶1',
+});
+
+/** Si se puede nombrar desde fuera de la clase en la que se escribe. Lo que no es de ninguna, siempre. */
+function esPublico(nodo: IdNodo, analisis: Analisis): boolean {
   const clase = claseQueLoUsa(nodo, analisis);
-  if (clase === null || publicasDe(clase).has(sentenciaDirecta(nodo, clase.id, analisis))) return null;
-  return {
-    mensaje: `\`${nombre}\` no es ${declarado.que === 'constructor' ? 'un constructor público' : 'público'}: solo se puede usar desde dentro de su clase.`,
-    regla: '[class.access.general] ¶1',
-  };
+  return clase === null || publicasDe(clase).has(sentenciaDirecta(nodo, clase.id, analisis));
+}
+
+/**
+ * Por qué no se puede nombrar desde fuera un tipo que una clase guarda dentro: `Pa::tipo`, con `tipo` privado. Vale
+ * para un alias, una clase y un `enum`. `null` si se puede. `duda` si depende de quién pregunte: la clase tiene amigos
+ * o plantillas propias, o es ella la que no es pública dentro de otra.
+ */
+export function accesoAlTipo(nodo: IdNodo, nombre: string, analisis: Analisis): Impedimento | 'duda' | null {
+  const clase = claseQueLoUsa(nodo, analisis);
+  if (clase === null) return null;
+  for (let fuera: Definida | null = clase; fuera !== null; fuera = claseQueLoUsa(fuera.id, analisis))
+    if (!esPublico(fuera.id, analisis)) return 'duda';
+  if (esPublico(nodo, analisis)) return null;
+  const preguntaAlguienDeDentro = clase.miembros.some(
+    (uno) =>
+      uno.clase === 'plantilla' ||
+      (uno.clase === 'declaracion' &&
+        uno.especificadores.some((suyo) => suyo.clase === 'suelto' && suyo.palabra === 'friend')),
+  );
+  return preguntaAlguienDeDentro ? 'duda' : noEsPublico(nombre, 'público');
 }
 
 export function entornoDe(analisis: Analisis, { declarados }: Pick<Significado, 'declarados'>): Entorno {

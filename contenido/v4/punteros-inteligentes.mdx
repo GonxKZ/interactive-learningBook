@@ -1,0 +1,551 @@
+Estas dos funciones devuelven lo mismo, la dirección de una partícula:
+
+<Codigo ejemplo="punteros-inteligentes/dos-punteros" archivo="particulas.hpp" region="firmas" />
+
+La primera busca la más rápida entre las que ya hay. La segunda hace una nueva, igual que otra. Se usan así:
+
+<Codigo ejemplo="punteros-inteligentes/dos-punteros" archivo="olvidar.cpp" region="usar" />
+
+<Predice id="cual-se-libera" pregunta="¿Cuáles hay que liberar con `delete` al terminar?">
+  <Opcion>Ninguno. Solo se han usado</Opcion>
+  <Opcion>Los dos. Son punteros que ha dado una función</Opcion>
+  <Opcion correcta>`b`, y `a` no</Opcion>
+  <Respuesta>
+
+Si no se libera ninguno, se pierde la partícula de `b`:
+
+<Salida ejemplo="punteros-inteligentes/dos-punteros" paso="olvidar" />
+
+Y si se liberan los dos, el programa se rompe al llegar a `a`, que señala al segundo elemento de un vector:
+
+<Salida ejemplo="punteros-inteligentes/dos-punteros" paso="de-mas" />
+
+  </Respuesta>
+</Predice>
+
+Para acertar has tenido que leer lo que hacían las funciones, porque sus tipos son iguales. En un programa grande las firmas están en un archivo, el código en otro y quien lo escribió, en otra empresa.
+
+## Lo que el puntero no dice
+
+<Desarrolla tema="propiedad-en-el-tipo" />
+
+Un `Particula*` puede ser de alguien que tiene que liberarlo o de alguien que solo mira. Puede señalar a una partícula o a la primera de cien, ser nulo, o señalar a una que ya no existe. Son preguntas distintas y el tipo es siempre el mismo, así que las respuestas acaban en un comentario.
+
+A quien tiene la obligación de liberar un recurso se le llama su dueño, y a esa obligación, <T id="propiedad">propiedad</T>. En <C id="raii">RAII</C> se vio que una clase puede cargar con ella y cumplirla en su destructor. Un <Define id="puntero-inteligente">puntero inteligente</Define> es una clase de esas para la memoria dinámica. Se usa como un puntero, con `*` y con `->`, y su tipo dice de quién es lo que hay al otro lado.
+
+Las mismas dos funciones, dichas así:
+
+<Codigo ejemplo="punteros-inteligentes/con-tipos" archivo="tipos.cpp" region="funciones" />
+
+<Codigo ejemplo="punteros-inteligentes/con-tipos" archivo="tipos.cpp" region="usar" />
+
+`mas_rapida` devuelve una referencia, que nunca es de quien la recibe. `clonar` devuelve un `std::unique_ptr`, que siempre lo es. En `main` ya no hay ningún `delete` y no se pierde nada. Y quien intente seguir como antes se entera al compilar:
+
+<Codigo ejemplo="punteros-inteligentes/con-tipos" archivo="tipos.cpp" region="crudo" />
+
+<Salida ejemplo="punteros-inteligentes/con-tipos" paso="crudo" />
+
+## Un solo dueño
+
+<Desarrolla tema="unique-ptr" />
+
+`std::unique_ptr` es la <Define id="propiedad-exclusiva">propiedad exclusiva</Define> escrita en un tipo. En cada momento hay un dueño y solo uno, y cuando él se destruye suelta lo que tenga <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.1.1, párr. 1 y 4" />.
+
+<Diseccion id="dis-make-unique" />
+
+No se puede copiar, porque habría dos, y se puede mover, que es cambiar de dueño. Aquí una función se queda con la partícula que le den:
+
+<Codigo ejemplo="punteros-inteligentes/traspaso" archivo="traspaso.cpp" region="guardar" />
+
+Si se le pasa `p` a secas no compila:
+
+<Salida ejemplo="punteros-inteligentes/traspaso" paso="copiar" />
+
+Hay que escribir `guardar(mundo, std::move(p))`, y con eso quien lea la llamada sabe que después de ella `p` no tiene nada:
+
+<Salida ejemplo="punteros-inteligentes/traspaso" paso="mover" />
+
+Es el tipo solo movible de <C id="mover">Mover un objeto</C>. Como ocurre con todos, se puede devolver de una función y guardar en un vector.
+
+¿Cuánto cuesta? Por dentro solo lleva la dirección, así que ocupa lo mismo que un puntero, 8 bytes. Lo demás se ve comparándolo con un `delete` escrito a mano. Para que la comparación valga, el de a mano tiene que liberar también si `usar` lanza una excepción, y eso obliga a poner un `catch`:
+
+<RayosX id="rx-unique-ptr-frente-a-delete" />
+
+Si nada falla, las dos funciones hacen las mismas llamadas en el mismo orden, `new`, `usar` y `delete`. `con_dueno` guarda además un registro que solo le haría falta si hubiera una excepción. Y en ese otro camino es más corta que la escrita a mano, porque no tiene que coger la excepción para volver a lanzarla.
+
+Hay un caso en el que sí se paga. Al pasarlo por valor a otra función no viaja en un registro como un puntero, sino a través de la memoria. Se contó en <C id="historia-de-cpp">De C con clases a C++26</C>, y es otra razón para no pasarlo así cuando la función no vaya a quedarse con él.
+
+## Lo que no se suelta con `delete`
+
+<Desarrolla tema="eliminadores" />
+
+Un archivo abierto con `fopen` también tiene dueño, y se suelta con `fclose`. `std::unique_ptr` admite un segundo tipo que dice qué hacer al final. Es el <Define id="eliminador">eliminador</Define>.
+
+<Diseccion id="dis-unique-ptr-con-eliminador" />
+
+<Codigo ejemplo="punteros-inteligentes/archivo" archivo="archivo.cpp" region="usar" />
+
+La función tiene tres salidas y ningún `fclose`. En el ejemplo, el eliminador avisa:
+
+<Salida ejemplo="punteros-inteligentes/archivo" paso="ejecutar" />
+
+En la segunda llamada no se ha podido abrir nada, `f` es nulo y no se cierra nada. Con el mismo molde se guardan las cosas que dan las bibliotecas de C, que casi siempre traen una función para crear y otra para liberar.
+
+También se puede dar como eliminador la propia `fclose`, sin escribir ninguna clase. Entonces el tipo es `std::unique_ptr<FILE, int (*)(FILE*)>`, y ocupa el doble:
+
+<Codigo ejemplo="punteros-inteligentes/tamanos" archivo="tamanos.cpp" region="tipos" />
+
+<Salida ejemplo="punteros-inteligentes/tamanos" paso="ejecutar" />
+
+Con un puntero a función hay que guardar a cuál señala, porque ese tipo vale para cualquiera que reciba un `FILE*`. Con la clase `Cerrar` no hay nada que guardar, ya que la función está en el tipo.
+
+Aun así, un miembro de una clase vacía debería ocupar algo. En C++ dos objetos del mismo tipo no pueden estar en la misma dirección, y por eso una clase sin nada mide un byte. Ese byte, con el relleno para alinear, serían ocho más:
+
+<Codigo ejemplo="punteros-inteligentes/base-vacia" archivo="base.cpp" region="tipos" />
+
+<Salida ejemplo="punteros-inteligentes/base-vacia" paso="ejecutar" />
+
+`Miembro` paga. `Heredada` no, porque a una clase base vacía se le permite no ocupar nada, y las bibliotecas llevan toda la vida aprovechándolo. Se llama optimización de base vacía. Desde C++20 se puede pedir lo mismo para un miembro con `[[no_unique_address]]`. {/* sin enlazar: clase base */}
+
+## Crear sin `new`
+
+<Desarrolla tema="make-unique-y-make-shared" />
+
+`std::make_unique<Particula>(0.0, 2.0)` se puede escribir también `std::unique_ptr<Particula>(new Particula{0.0, 2.0})`. Es más largo y dice el tipo dos veces. Hasta C++17 había además un motivo serio para preferir la primera. En una llamada como esta,
+
+```cpp
+chocar(std::unique_ptr<Particula>(new Particula), std::unique_ptr<Particula>(new Particula));
+```
+
+la norma dejaba mezclar el trabajo de los dos argumentos. El compilador podía hacer los dos `new` seguidos y después los dos punteros, y si el segundo `new` fallaba, la primera partícula no tenía todavía quien la soltara. Con `make_unique` la dirección nunca está suelta. En C++17 se arregló la regla, y cada argumento se termina entero antes de empezar otro, aunque no se diga cuál va primero <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.3, párr. 7" />.
+
+Queda la costumbre, que es buena. Si en un programa no hay ningún `new`, no hay que buscar dónde está su `delete` <F id="07-guide-2026-isocpp-core-guidelines" en="R.11 y R.23" />.
+
+`std::make_shared` tiene otra ventaja, y se ve contando las peticiones de memoria:
+
+<Codigo ejemplo="punteros-inteligentes/pedidas" archivo="pedidas.cpp" region="usar" />
+
+<Salida ejemplo="punteros-inteligentes/pedidas" paso="ejecutar" />
+
+Una petición en lugar de dos, y 32 bytes en lugar de 40. De dónde salen esos 24 de más se cuenta enseguida. La norma no obliga a hacerlo, pero lo recomienda <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.2.2.7, párr. 7.1" />.
+
+Hay ocasiones en las que ninguna de las dos sirve. Cuando el objeto ya existe y lo que se recibe es su dirección, cuando se necesita un eliminador propio, o cuando su constructor es privado y solo lo puede llamar la clase. Y `make_shared` tiene un inconveniente con los objetos grandes que se verá al hablar de `weak_ptr`.
+
+## Cuando no se sabe quién acaba el último
+
+<Desarrolla tema="shared-ptr" />
+
+Una textura la usan el suelo, dos paredes y un personaje. Puede desaparecer cualquiera de ellos en cualquier orden, y la textura sobra cuando se vaya el último. No hay ninguno al que se le pueda encargar que la libere.
+
+Para eso está la <Define id="propiedad-compartida">propiedad compartida</Define>. `std::shared_ptr` se puede copiar, y cada copia es un dueño más. Se lleva la cuenta de cuántos hay, y el que se destruye el último suelta el objeto <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.2.2.1, párr. 1" />.
+
+La idea es muy anterior. Cuando Peter Dimov, Beman Dawes y Greg Colvin lo propusieron para la biblioteca, en 2003, decían que un puntero así se había reinventado miles de veces y que casi nunca salía bien a la primera <F id="07-paper-2003-dimov-n1450-shared-weak-ptr" en="«I.A» y «I.D»" />. Citaban a Scott Meyers, que en 1996 publicó uno en un libro después de que lo revisara mucha gente con experiencia, y durante años le siguieron llegando avisos de errores que lo eran.
+
+En la tabla de los tamaños ocupa 16 bytes, dos direcciones. Una es la del objeto. La otra es la de la cuenta, que no puede estar dentro de ninguno de los dueños porque la tienen que ver todos.
+
+Que sea cómodo no lo hace la opción normal. Con un `std::unique_ptr` se sabe en qué línea muere el objeto. Con un `std::shared_ptr` depende de quién más tenga una copia. Las C++ Core Guidelines piden empezar por el primero y cambiar solo si de verdad hay que repartir <F id="07-guide-2026-isocpp-core-guidelines" en="R.21" />.
+
+## El bloque de control
+
+<Desarrolla tema="bloque-de-control" />
+
+La cuenta está en el <Define id="bloque-de-control">bloque de control</Define>, un trozo de memoria que se crea con el primer dueño y que comparten todos. Este programa hace un entero, le pone dos dueños y alguien que mira, y los va quitando. Avanza línea a línea y fíjate en los dos contadores:
+
+<Ejecucion id="punteros-inteligentes/bloque" />
+
+<Lamina id="lam-bloque-de-control" recorrido="nacer-y-morir" />
+
+<Epi c="implementacion">En la biblioteca de GCC el bloque son 16 bytes si el objeto va dentro.</Epi> Ocho llevan a las funciones que saben destruirlo, y los otros ocho son dos enteros de cuatro. El primero cuenta dueños y el segundo, observadores, que son los `std::weak_ptr` que vienen después. Como con `make_shared` todo va seguido, los contadores están justo delante del objeto y se pueden leer:
+
+<Codigo ejemplo="punteros-inteligentes/bloque" archivo="mirar.cpp" region="mirar" />
+
+<Salida ejemplo="punteros-inteligentes/bloque" paso="mirar" />
+
+(Esto es para mirar y no para usarlo. Con otra biblioteca, o con `new`, ahí habría otra cosa.)
+
+El segundo contador empieza en 1 aunque no haya ningún observador. Mientras queda algún dueño, entre todos cuentan como uno, y así el bloque se devuelve cuando este segundo número llega a cero, sin tener que mirar los dos. En la última línea no hay dueños, el entero está destruido y el bloque sigue ahí.
+
+Si el objeto se creó antes con `new`, el bloque va aparte y necesita 24 bytes, porque tiene que guardar también la dirección que habrá que liberar. Son los 24 de la segunda petición. Y si se le da un eliminador propio, se guarda en el bloque. Por eso, al revés que en `std::unique_ptr`, no cambia el tipo ni el tamaño del puntero. En el artículo de 2003 se decía que era a propósito, para que dos bibliotecas que no se conocen puedan pasarse el mismo tipo <F id="07-paper-2003-dimov-n1450-shared-weak-ptr" en="«I.B»" />.
+
+## Lo que cuesta cada copia
+
+<Desarrolla tema="contador-atomico" />
+
+Usar el objeto no pasa por el bloque. `*p` es seguir una dirección, como con cualquier puntero. Lo que cuesta es copiar y destruir, porque hay que sumar uno en el bloque y después restarlo. Estas dos funciones llaman a otra. Una le pasa el `std::shared_ptr` y la otra, solo lo que hay dentro:
+
+<Codigo ejemplo="punteros-inteligentes/contador" archivo="copiar.cpp" region="copiar" />
+
+<Salida ejemplo="punteros-inteligentes/contador" paso="contar" />
+
+Son instrucciones en el ensamblador de GCC con `-O2`. La segunda función carga una dirección y salta a la otra. La primera tiene que sumar, llamar, restar, mirar si era el último y saber qué hacer si lo era.
+
+Entre las de la primera están estas:
+
+<Salida ejemplo="punteros-inteligentes/contador" paso="atomicas" />
+
+Dos dueños pueden estar en dos hilos, y si los dos suman a la vez sobre el mismo entero se puede perder una de las sumas. La norma exige que la cuenta aguante <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.2.2.1, párr. 5" />, y por eso la instrucción lleva delante un `lock`, que la hace indivisible y bastante más cara. <Epi c="implementacion">GCC se la ahorra cuando puede. Pregunta primero en `__libc_single_threaded` si el programa ha creado algún hilo, y mientras no lo haya hecho suma con un `addl` corriente.</Epi>
+
+Lo peor llega cuando hay varios hilos copiando el mismo puntero. Todos escriben en la misma línea de caché, y los procesadores se la tienen que ir pasando de uno a otro. En <C id="reciclar-memoria-compartida">Reciclar memoria compartida</C> hay maneras de evitarlo.
+
+La cuenta es segura y el objeto no. Que dos hilos tengan cada uno su `std::shared_ptr` no les deja escribir a la vez en lo que hay dentro.
+
+La consecuencia práctica es una regla para las funciones. Si solo va a usar el objeto mientras dure la llamada, que reciba una referencia al objeto <F id="07-guide-2026-isocpp-core-guidelines" en="F.7" />. Quien llama ya tiene un dueño que lo mantiene vivo.
+
+## Mirar sin quedarse
+
+<Desarrolla tema="weak-ptr" />
+
+En el <C id="errores-de-memoria">catálogo de errores de memoria</C> había una cámara que seguía a una partícula. Guardaba su dirección, la partícula moría y la cámara seguía mirando. Si la cámara tuviera un `std::shared_ptr` ya no habría error, pero la partícula no podría morir mientras alguien la enfocase, y eso cambia el juego.
+
+Lo que hace falta es poder preguntar. Un <Define id="puntero-debil">puntero débil</Define>, `std::weak_ptr`, señala al mismo bloque de control y no cuenta como dueño:
+
+<Codigo ejemplo="punteros-inteligentes/camara" archivo="camara.cpp" region="camara" />
+
+<Codigo ejemplo="punteros-inteligentes/camara" archivo="camara.cpp" region="usar" />
+
+<Salida ejemplo="punteros-inteligentes/camara" paso="ejecutar" />
+
+Con la cámara mirando, la partícula tiene un solo dueño. Cuando él la suelta muere, y la cámara lo sabe la siguiente vez que pregunta.
+
+<Diseccion id="dis-weak-lock" />
+
+También existe `expired()`, que contesta sí o no, y sirve de poco. Entre su respuesta y la línea siguiente otro hilo puede haber soltado al último dueño. `lock()` pregunta y se apunta en un solo paso que nadie puede partir <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.2.3.6, párr. 3" />.
+
+Para que la pregunta se pueda hacer, el bloque tiene que durar más que el objeto. Con `make_shared` están en la misma petición de memoria:
+
+<Codigo ejemplo="punteros-inteligentes/grande" archivo="grande.cpp" region="usar" />
+
+<Predice
+  id="mil-bytes"
+  pregunta="La textura ocupa mil bytes. ¿Cuándo se devuelven?"
+  ejemplo="punteros-inteligentes/grande"
+  paso="ejecutar"
+>
+  <Opcion salida={'se va el dueño\n    muere la textura\n    devuelve 1016'}>Al irse el dueño, que es cuando muere</Opcion>
+  <Opcion salida={'se va el dueño\n    muere la textura\nse va el que miraba\n    devuelve 1016'}>Al irse el que miraba, aunque la textura muera antes</Opcion>
+  <Opcion salida={'se va el dueño\nse va el que miraba\n    muere la textura\n    devuelve 1016'}>Al irse el que miraba, que es cuando muere</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="punteros-inteligentes/grande" paso="ejecutar" />
+
+El destructor se ejecuta a su hora. La memoria no se puede devolver a trozos, y espera al último observador.
+
+  </Respuesta>
+</Predice>
+
+Es el inconveniente que faltaba. Si los objetos son grandes y los observadores viven mucho, conviene crearlos con `new`, y entonces lo que se queda esperando son los 24 bytes del bloque. También se arregla sin tocar los punteros, si lo grande está fuera del objeto, como los elementos de un `std::vector`, que se sueltan en el destructor.
+
+<Instrumento id="ins-contadores-de-shared-ptr" />
+
+## Dos que se tienen el uno al otro
+
+<Desarrolla tema="ciclos" />
+
+`Nodo` avisa cuando muere y tiene un puntero a otro nodo:
+
+<Codigo ejemplo="punteros-inteligentes/ciclo" archivo="ciclo.cpp" region="nodo" />
+
+<Codigo ejemplo="punteros-inteligentes/ciclo" archivo="ciclo.cpp" region="usar" />
+
+<Predice
+  id="quien-muere"
+  pregunta="Al cerrar el bloque desaparecen `a` y `b`. ¿Qué nodos mueren?"
+  ejemplo="punteros-inteligentes/ciclo"
+  paso="fuertes"
+>
+  <Opcion salida={'muere b\nmuere a\nfuera del bloque'}>Los dos</Opcion>
+  <Opcion salida={'muere b\nfuera del bloque'}>Uno, y el otro se queda sin nadie</Opcion>
+  <Opcion salida="fuera del bloque">Ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="punteros-inteligentes/ciclo" paso="fuertes" />
+
+  </Respuesta>
+</Predice>
+
+Cada nodo tenía dos dueños, una variable y el otro nodo. Al irse las variables les queda uno. El dueño de `a` está dentro de `b` y el de `b`, dentro de `a`, así que ninguna de las dos cuentas llega a cero, y ya no hay ningún nombre por el que llegar hasta ellos. Es una <T id="fuga-de-memoria">fuga</T> sin que haya ningún `new` a la vista.
+
+Se arregla decidiendo cuál de los dos sentidos no es de propiedad. En `debil.cpp` el miembro es un `std::weak_ptr<Nodo>`, y nada más cambia:
+
+<Salida ejemplo="punteros-inteligentes/ciclo" paso="debil" />
+
+En la vida real casi siempre hay un sentido claro. Una carpeta es dueña de lo que tiene dentro, y lo de dentro solo necesita saber en qué carpeta está. Cuando se encuentra un ciclo en el que ninguno manda sobre el otro, suele faltar alguien que sea el dueño de los dos.
+
+El compilador no puede avisar de esto. En las C++ Core Guidelines, donde debería decir cómo detectarlo, pone que si se supiera hacer no harían falta los `weak_ptr` <F id="07-guide-2026-isocpp-core-guidelines" en="R.24" />. Otros lenguajes lo resuelven mientras el programa se ejecuta. Python también cuenta referencias y tiene el mismo problema, y además un recolector que busca de vez en cuando estos grupos que solo se sostienen entre sí:
+
+<Codigo ejemplo="punteros-inteligentes/ciclo" archivo="ciclo.py" region="usar" />
+
+<Salida ejemplo="punteros-inteligentes/ciclo" paso="python" />
+
+Cómo los encuentra está en <C id="recolectar-basura">Saber qué memoria sigue viva</C>. Los autores de `shared_ptr` tenían hecho uno para C++, como experimento, y lo dejaron fuera de la propuesta <F id="07-paper-2003-dimov-n1450-shared-weak-ptr" en="«III.E.2»" />.
+
+## Un puntero a uno mismo
+
+<Desarrolla tema="shared-from-this" />
+
+A veces un objeto tiene que dar un `std::shared_ptr` de sí mismo, para apuntarse en una lista por ejemplo. Dentro de una función miembro lo que hay es `this`, que es un puntero crudo, y lo primero que se prueba es esto: {/* sin enlazar: puntero crudo */}
+
+<Codigo ejemplo="punteros-inteligentes/desde-dentro" archivo="dos-bloques.cpp" region="mal" />
+
+<Salida ejemplo="punteros-inteligentes/desde-dentro" paso="dos-bloques" />
+
+Construir un `std::shared_ptr` a partir de una dirección crea un bloque de control nuevo. Ahora hay dos para el mismo botón, cada uno convencido de que su cuenta es la buena, y el botón se libera dos veces.
+
+Hace falta que el objeto sepa cuál es su bloque, y para eso se hereda de `std::enable_shared_from_this`, que le añade un `std::weak_ptr` a sí mismo. Lo rellena el primer `std::shared_ptr` que se crea <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.2.2.2, párr. 1, y §20.3.2.5" />:
+
+<Codigo ejemplo="punteros-inteligentes/desde-dentro" archivo="uno-solo.cpp" region="bien" />
+
+<Salida ejemplo="punteros-inteligentes/desde-dentro" paso="uno-solo" />
+
+En un botón que es una variable corriente no hay ningún bloque al que apuntarse, y `shared_from_this()` lanza una excepción. Tampoco vale llamarla en el constructor, porque a esa hora todavía no hay ningún dueño.
+
+El problema contrario es querer compartir solo un trozo. `x` es un `std::shared_ptr<double>` que señala a un miembro y es dueño de la partícula entera:
+
+<Codigo ejemplo="punteros-inteligentes/trozo" archivo="trozo.cpp" region="usar" />
+
+<Salida ejemplo="punteros-inteligentes/trozo" paso="ejecutar" />
+
+Las dos direcciones de un `std::shared_ptr` no tienen por qué hablar de lo mismo. La del bloque es la de la partícula, y la otra puede ser cualquiera que valga mientras la partícula viva. A este constructor se le llama de *aliasing*. Se usa para dar a otro una parte de algo grande sin que tenga que saber de dónde ha salido. La norma avisa de que nadie comprueba que la dirección tenga que ver con el dueño <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.2.2.2, párr. 14 a 16" />.
+
+## Las vistas
+
+<Desarrolla tema="vistas-que-no-poseen" />
+
+La mayoría de las funciones no quieren ser dueñas de nada. Reciben algo, lo usan y se acaban. Para ellas está la <Define id="vista-sin-propiedad">vista sin propiedad</Define>, que lleva hasta el objeto y no se hace cargo de él. Las más corrientes son cuatro:
+
+- una referencia, a un objeto que tiene que existir;
+- un puntero crudo, a un objeto que puede no haber;
+- `std::string_view`, a unas cuantas letras seguidas que guarda otro;
+- `std::span`, a unos cuantos elementos seguidos que guarda otro.
+
+Las dos últimas son una dirección y un tamaño. Con ellas se puede escribir una función que sirva para un `std::vector`, un `std::array` o un trozo de cualquiera de los dos sin copiarlos, y que sepa cuántos hay.
+
+Son baratas porque no prometen nada. Lo que miran tiene que durar más que ellas, y de eso se encarga quien las usa. Aquí no se cumple:
+
+<Codigo ejemplo="punteros-inteligentes/vista" archivo="vista.cpp" region="usar" />
+
+`nombre()` devuelve un `std::string`, que es un temporal. La vista guarda la dirección de sus letras y en el punto y coma el texto se destruye. GCC no dice nada con `-Wall -Wextra`. Clang sí, sin pedírselo:
+
+<Salida ejemplo="punteros-inteligentes/vista" paso="clang" />
+
+Si se ejecuta con el detector, el tamaño sale bien, porque está en la propia vista, y al ir a por las letras se rompe:
+
+<Salida ejemplo="punteros-inteligentes/vista" paso="detector" />
+
+De ahí sale una costumbre. Una vista es buena como parámetro, ya que lo que recibe existe por lo menos hasta que la función vuelve. Guardarla en un miembro, o devolverla, obliga a pensar quién es el dueño y cuánto va a durar.
+
+El puntero que se saca con `get()` es también una vista. Y con un `std::shared_ptr` global hay una trampa. Si una función recibe `*global` y otra a la que ella llama le asigna un valor nuevo a `global`, el objeto muere a mitad de la primera. Las C++ Core Guidelines piden hacer una copia local del `std::shared_ptr` antes de llamar <F id="07-guide-2026-isocpp-core-guidelines" en="R.37" />.
+
+## Qué poner en cada firma
+
+<Desarrolla tema="reglas-de-propiedad" />
+
+Con todo lo anterior, una firma puede contar quién se queda con qué. Las reglas son de las C++ Core Guidelines. Las que empiezan por F están en la sección de las funciones, y las que empiezan por R, en la de los recursos:
+
+| Firma | Lo que dice la función | Regla |
+| --- | --- | --- |
+| `f(Particula& p)` | la uso mientras dure la llamada | <F id="07-guide-2026-isocpp-core-guidelines" en="F.7" /> |
+| `f(Particula* p)` | lo mismo, y puede que no haya ninguna | <F id="07-guide-2026-isocpp-core-guidelines" en="F.60" /> |
+| `f(std::span<Particula> v)` | uso estas, que están seguidas | <F id="07-guide-2026-isocpp-core-guidelines" en="F.24" /> |
+| `f(std::unique_ptr<Particula> p)` | me la quedo | <F id="07-guide-2026-isocpp-core-guidelines" en="R.32" /> |
+| `std::unique_ptr<Particula> f()` | te la quedas tú | <F id="07-guide-2026-isocpp-core-guidelines" en="F.26" /> |
+| `f(std::unique_ptr<Particula>& p)` | puede que te la cambie por otra | <F id="07-guide-2026-isocpp-core-guidelines" en="R.33" /> |
+| `f(std::shared_ptr<Particula> p)` | voy a ser otro de sus dueños | <F id="07-guide-2026-isocpp-core-guidelines" en="R.34" /> |
+| `f(const std::shared_ptr<Particula>& p)` | quizá me quede con una copia | <F id="07-guide-2026-isocpp-core-guidelines" en="R.36" /> |
+
+Las dos primeras filas son para casi todas las funciones. En una buena parte de los programas los punteros inteligentes solo aparecen donde algo se crea y donde cambia de manos.
+
+Falta la regla que sostiene las demás. Un puntero crudo no es dueño de nada <F id="07-guide-2026-isocpp-core-guidelines" en="R.3" />. Si se cumple en todo el programa, la pregunta del principio tiene respuesta, y no hay que liberar ninguno.
+
+En un programa que ya existe no se puede cumplir de un día para otro. Para esos casos las reglas vienen con una biblioteca pequeña, la GSL, que tiene dos ayudas. `owner<T*>` es otro nombre de `T*`, que no hace nada y le dice a quien lee, y a las herramientas, que ese sí hay que liberarlo. `not_null<T*>` promete que no es nulo. En pequeño son así:
+
+<Codigo ejemplo="punteros-inteligentes/apoyo" archivo="apoyo.cpp" region="apoyo" />
+
+<Codigo ejemplo="punteros-inteligentes/apoyo" archivo="apoyo.cpp" region="usar" />
+
+<Salida ejemplo="punteros-inteligentes/apoyo" paso="ejecutar" />
+
+`avanzar` no pregunta si `p` es nulo, porque el tipo ya lo ha comprobado, una vez y en la entrada. Si además se le pasa `nullptr` a la vista, no llega a compilar. Con `owner` el compilador no comprueba nada. `clang-tidy` sí, con `cppcoreguidelines-owning-memory`, que protesta por cada `new` que no va a parar a uno y por cada `delete` de algo que no lo es.
+
+## Lo que se puede comprobar
+
+<Desarrolla tema="cpp-del-siglo-21" />
+
+Unas reglas que hay que recordar se olvidan. En 2025, Bjarne Stroustrup publicó un artículo sobre <Hito id="ms-2025-cpp-core-guidelines-modern-safety">cómo debería escribirse C++ hoy</Hito>. Entre lo que habría que garantizar a todos los programas pone que no se pierda ningún recurso, que no haya punteros colgantes y que no se use nada que un contenedor haya cambiado de sitio <F id="07-paper-2025-stroustrup-21st-century" en="p. 19" />. Dice también que es casi imposible seguir las reglas a mano en un programa grande, y que hace falta que alguien las haga cumplir <F id="07-paper-2025-stroustrup-21st-century" en="p. 22" />.
+
+Lo que propone son *perfiles*. Un perfil es un grupo de reglas que se hacen cumplir y que juntas garantizan algo. Se pide en el propio archivo, con algo como `[[profiles::enforce(type)]]`, y desde ahí el compilador rechaza lo que se salga de las reglas y deja unas pocas comprobaciones, como la de los índices, para cuando se ejecute. Los primeros serían cuatro, el de los tipos, el de la vida de los objetos, el de los límites de los arrays y el de las cuentas que desbordan <F id="07-paper-2025-stroustrup-21st-century" en="p. 22" />. El mismo artículo reconoce que no están disponibles, salvo versiones experimentales y parciales <F id="07-paper-2025-stroustrup-21st-century" en="p. 18" />, y el borrador final de C++26 no habla de ellos.
+
+Mientras llegan, se puede mirar qué ve cada herramienta. Este programa es suyo, casi igual:
+
+<Codigo ejemplo="punteros-inteligentes/vector-que-crece" archivo="crece.cpp" region="usar" />
+
+`p` señala al primer elemento, `f` añade otro, el vector se muda a un sitio más grande y `p` se queda señalando al antiguo. Compila sin avisos en GCC y en Clang, y al ejecutarlo no pasa nada raro. Escribe un 1 y no el 7 que se acababa de poner:
+
+<Salida ejemplo="punteros-inteligentes/vector-que-crece" paso="ejecutar" />
+
+Las reglas del artículo lo rechazarían al compilar. Una función que recibe un `std::vector<int>&` podría añadir elementos, así que después de llamarla no se deja usar ningún puntero que se hubiera tomado antes. Cuenta que hay comprobadores que lo hacen desde 2019 <F id="07-paper-2025-stroustrup-21st-century" en="p. 21" />. Con los dos compiladores del libro, tal como vienen, hay que ejecutarlo con ayuda. AddressSanitizer lo encuentra, y también la biblioteca de depuración de GCC, que se pide con `-D_GLIBCXX_DEBUG`:
+
+<Salida ejemplo="punteros-inteligentes/vector-que-crece" paso="depuracion" />
+
+Los errores de este capítulo se reparten así:
+
+| Error | Al compilar | Al ejecutar |
+| --- | --- | --- |
+| Copiar un `std::unique_ptr` | no compila | |
+| Vista de un temporal | aviso de Clang | AddressSanitizer |
+| Puntero a un vector que ha crecido | nadie | AddressSanitizer y la biblioteca de depuración |
+| Dos bloques de control | nadie | AddressSanitizer |
+| Ciclo de `std::shared_ptr` | nadie | LeakSanitizer |
+
+La columna de la derecha solo encuentra lo que se llega a ejecutar. Si una prueba no pasa por ahí, no hay aviso. La primera fila es distinta, porque ese error no puede existir, y es lo que se gana al poner la propiedad en un tipo. Rust lleva la idea más lejos, y su compilador comprueba también que ninguna vista dure más que el dueño. Se cuenta en <C id="propiedad-en-rust">En Rust cada valor tiene un dueño</C>.
+
+## El que vino antes
+
+<Desarrolla tema="auto-ptr" />
+
+`std::auto_ptr`, de 1998, quería ser esto mismo. En <C id="mover">Mover un objeto</C> se vio que al copiarlo se vaciaba el original. Falta el daño que hacía dentro de otros.
+
+Los algoritmos de la biblioteca están escritos para tipos corrientes, y dan por hecho que una copia es una copia. Este cuenta cuántos elementos son menores que el del medio, y empieza por hacerse una copia de él, como hacen muchas maneras de ordenar:
+
+<Codigo ejemplo="punteros-inteligentes/pivote" archivo="pivote.cpp" region="algoritmo" />
+
+Con tres `std::auto_ptr` que tienen un 1, un 2 y un 3:
+
+<Salida ejemplo="punteros-inteligentes/pivote" paso="ejecutar" />
+
+La cuenta está bien, y el array se ha quedado sin el del medio. Un algoritmo que solo iba a mirar ha destruido un elemento. Howard Hinnant contaba en 2005 que en un diseño anterior se podían meter en un `std::vector`, y que al ordenarlo unas bibliotecas acertaban y otras se estrellaban <F id="07-paper-2005-hinnant-n1856-move-library" en="«Why deprecate auto_ptr?»" />. Se cambió para que no se dejara guardar en los contenedores, y seguía fallando con los arrays y con los contenedores de cada uno.
+
+Su conclusión fue que no se debe mover algo que tiene nombre con la sintaxis de copiar. `std::unique_ptr` salió de ahí, y es el mismo puntero con esa regla cumplida. `std::auto_ptr` desapareció de la norma en C++17. Su nombre sigue en ella, en una lista de los que se reservan porque estuvieron en otra edición. El apartado se titula *zombie names*, nombres zombis <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.5.3.2" />.
+
+## Ejercicios
+
+<Ejercicio id="tres-new" titulo="Tres `new` y tres salidas" tipo="codigo">
+
+Esta función pierde memoria, y no siempre la misma:
+
+<Codigo ejemplo="punteros-inteligentes/tres-new" archivo="antes.cpp" region="antes" />
+
+Di qué se pierde en cada salida. Después reescríbela sin ningún `delete`. Antes de poner tres `std::unique_ptr`, pregúntate si hacen falta los tres.
+
+<Pista>
+
+Un objeto que nace y muere en la función, y que no es grande, puede ser una variable.
+
+</Pista>
+
+<Solucion>
+
+En la primera salida se pierde el reloj. En la del bucle, los tres. Solo la última está bien. Se ha llamado con −1 y con 1000, y el detector encuentra cuatro bloques perdidos:
+
+<Salida ejemplo="punteros-inteligentes/tres-new" paso="antes" />
+
+<Codigo ejemplo="punteros-inteligentes/tres-new" archivo="despues.cpp" region="despues" />
+
+El generador de números es un entero y no necesita memoria dinámica. El reloj no lo usaba nadie. El mapa podría ser también una variable, porque son 256 bytes, y con `std::unique_ptr` seguirá valiendo cuando crezca. Las C++ Core Guidelines tienen una regla para esto, no pedir memoria si basta con una variable <F id="07-guide-2026-isocpp-core-guidelines" en="R.5" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="arbol-de-carpetas" titulo="Carpetas dentro de carpetas" tipo="codigo">
+
+Escribe una clase `Carpeta` con un nombre y una lista de carpetas dentro. Tiene que poder crear una nueva en su interior y decir su ruta completa, como `juego/texturas/suelo`. Quien tenga un puntero a una carpeta de abajo puede seguir usándola aunque se borre la raíz.
+
+¿Qué puntero va hacia abajo y cuál hacia arriba? ¿Qué ruta debe dar la de abajo cuando la raíz ya no está?
+
+<Pista>
+
+Para crear una hija hay que darle un puntero a su madre, y la madre solo tiene `this`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="punteros-inteligentes/arbol" archivo="arbol.cpp" region="nodo" />
+
+<Codigo ejemplo="punteros-inteligentes/arbol" archivo="arbol.cpp" region="usar" />
+
+<Salida ejemplo="punteros-inteligentes/arbol" paso="ejecutar" />
+
+La carpeta de arriba es dueña de las de abajo. Hacia arriba va un `std::weak_ptr`, y con un `std::shared_ptr` ahí no moriría nunca ninguna. Al soltar la raíz mueren ella y `texturas`, porque nadie más las tenía, y `suelo` sigue viva porque la tiene `fotos`. Su ruta empieza ahora en ella misma.
+
+Si no hiciera falta que las de abajo sobrevivieran, bastaría con `std::unique_ptr` hacia abajo y un puntero crudo hacia arriba. La hija no puede vivir más que la madre, y no hay nada que preguntar.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cuatro-tamanos" titulo="Cuatro tamaños" tipo="lapiz">
+
+¿Cuánto ocupa cada uno, en una máquina con punteros de 8 bytes y la biblioteca de GCC?
+
+<Codigo ejemplo="punteros-inteligentes/tamanos" archivo="mas.cpp" region="tipos" />
+
+<Pista>
+
+Una lambda es un objeto de una clase, con un miembro por cada cosa que captura. Un `std::function` ocupa 32 bytes, tenga lo que tenga dentro.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="punteros-inteligentes/tamanos" paso="mas" />
+
+La lambda de `a` no captura nada, así que es una clase vacía y no ocupa. La de `b` guarda una referencia, que son 8 bytes. `c` lleva el `std::function` entero dentro. En `d` el eliminador es el mismo que en `b` y está en el bloque de control, y el puntero mide lo de siempre.
+
+`c` sirve si hay que elegir el eliminador mientras el programa se ejecuta. Si no, es la manera de pagar 32 bytes por nada.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cinco-firmas" titulo="Cinco firmas" tipo="lapiz">
+
+Escribe el tipo de los parámetros y del resultado de cada función:
+
+1. `dibujar`, que pinta una partícula.
+2. `cargar`, que lee un nivel de un archivo y se lo da a quien la llama.
+3. `buscar`, que devuelve la partícula con un número, si existe.
+4. `lanzar_tarea`, que empieza a trabajar con una imagen en otro hilo y vuelve enseguida. La imagen la usan también otros.
+5. `adoptar`, que mete una partícula ya creada en el mundo.
+
+<Pista>
+
+Pregunta en cada una quién tiene que liberar cuando la función haya vuelto.
+
+</Pista>
+
+<Solucion>
+
+1. `void dibujar(const Particula& p)`. La usa mientras dura la llamada, y no la cambia.
+2. `std::unique_ptr<Nivel> cargar(std::string_view ruta)`, o `Nivel` a secas si se mueve barato. El texto de la ruta solo se mira.
+3. `Particula* buscar(int numero)`. Puede no haberla, y no es de quien pregunta. Deja de valer si el mundo se cambia, y hay que decirlo.
+4. `void lanzar_tarea(std::shared_ptr<const Imagen> imagen)`. Cuando la función vuelva, el otro hilo seguirá usándola, así que tiene que ser uno de sus dueños. El `const` está porque otros la están leyendo a la vez.
+5. `void adoptar(std::unique_ptr<Particula> p)`. Se la queda.
+
+En la cuarta es donde más se falla. Con una referencia compila igual, y funciona hasta el día en que quien llamó termina antes que el hilo.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="almacen-de-texturas" titulo="Un almacén de texturas" tipo="diseno">
+
+Un juego carga las texturas del disco, y cargarlas es lento. Quieres un almacén al que se le pida una por su nombre. Si ya está cargada devuelve la misma, y si no, la carga. Cuando ningún personaje use una textura, su memoria se tiene que devolver.
+
+¿Qué guarda el almacén en su mapa, y qué devuelve? ¿Qué pasa si dos hilos piden la misma a la vez? ¿Y si un personaje desaparece y vuelve a aparecer cada medio segundo?
+
+<Pista>
+
+Si el almacén es dueño de las texturas, la cuenta de cada una no baja nunca de uno.
+
+</Pista>
+
+<Solucion>
+
+Devuelve un `std::shared_ptr<const Textura>` y guarda un `std::weak_ptr`. Al pedir una se mira en el mapa y se llama a `lock()`. Si da algo, es esa. Si no, se carga, se guarda el observador y se devuelve el dueño. En la propuesta de 2003 las cachés como esta eran uno de los motivos para que existiera `weak_ptr` <F id="07-paper-2003-dimov-n1450-shared-weak-ptr" en="«I.C»" />.
+
+Quedan los detalles. En el mapa se acumulan nombres de texturas que ya murieron, y hay que barrerlos de vez en cuando. Con `make_shared`, si los puntos están dentro del objeto, su memoria no se devuelve mientras quede el observador del mapa, que es justo lo que se quería evitar. Tienen que ir en un `std::vector`, o la textura crearse con `new`.
+
+Con dos hilos hay que proteger el mapa con un cerrojo. Si se tiene cerrado mientras se carga del disco, los demás esperan aunque pidan otra. Si se suelta, la misma textura puede cargarse dos veces, y al volver hay que mirar otra vez si alguien se ha adelantado.
+
+Para el personaje que va y viene, lo de «cuando nadie la use» resulta demasiado pronto. Se puede tener aparte una lista corta con dueños de las últimas veinte texturas. Con eso el almacén ya decide cuándo se tira cada una, y a eso se le llama tener una política.
+
+</Solucion>
+</Ejercicio>

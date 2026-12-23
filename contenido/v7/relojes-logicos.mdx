@@ -1,18 +1,25 @@
-Un foro está repartido en tres máquinas. Ana pregunta algo en la del norte, Bea le contesta en la del sur, y Caro lo lee en la del este. Cada máquina apunta lo que pasa en ella con su hora, y por la noche alguien junta los tres registros y los ordena:
-
-<Salida ejemplo="relojes-logicos/sucesos" paso="hora" />
-
-Bea contesta 15 milésimas antes de que Ana pregunte. Hay algo peor en la segunda línea, donde la copia de la pregunta llega al sur 55 milésimas antes de salir del norte.
-
-El orden de verdad era este. Una línea que empieza por `>` es un envío, y una que empieza por `<`, su llegada:
+Un foro está repartido en tres máquinas. Ana pregunta algo en la del norte, Bea le contesta en la del sur, y Caro lo lee en la del este. Esto es lo que pasa, en orden. Una línea que empieza por `>` es un envío, y una que empieza por `<`, su llegada:
 
 <Codigo ejemplo="relojes-logicos/sucesos" archivo="historia.py" region="historia" />
 
-Ninguna máquina ha hecho nada mal. Cada una ha mirado su reloj, y los relojes no estaban de acuerdo:
+Cada máquina apunta lo que ocurre en ella con la hora de su reloj, y los tres relojes no están de acuerdo:
 
 <Codigo ejemplo="relojes-logicos/sucesos" archivo="ver.py" region="desfase" />
 
-Aquí se ve porque una respuesta no puede ir delante de su pregunta. Si las dos líneas fueran dos cambios del mismo precio, el programa se quedaría con el que no toca y nadie se enteraría. Primero veremos por qué no se arregla poniendo los relojes en hora, y después cómo se ordena sin ellos.
+Por la noche alguien junta los tres registros y los ordena por la hora.
+
+<Predice id="ordenar-por-la-hora" pregunta="Entre una línea y la siguiente pasan diez milésimas. ¿Dónde sale la respuesta de Bea?" ejemplo="relojes-logicos/sucesos" paso="hora">
+  <Opcion>Detrás de la pregunta, porque un desfase de unas milésimas no cambia nada</Opcion>
+  <Opcion salida="0,530 s  sur    Bea contesta">Delante de la pregunta</Opcion>
+  <Opcion>La última de todas</Opcion>
+  <Respuesta>
+  Bea contesta 15 milésimas antes de que Ana pregunte. Hay algo peor en la segunda línea, donde la copia de la pregunta llega al sur 55 milésimas antes de salir del norte.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="relojes-logicos/sucesos" paso="hora" />
+
+Ninguna máquina ha hecho nada mal. Cada una ha mirado su reloj. Aquí se ve el fallo porque una respuesta no puede ir delante de su pregunta. Si las dos líneas fueran dos cambios del mismo precio, el programa se quedaría con el que no toca y nadie se enteraría. Primero veremos por qué no se arregla poniendo los relojes en hora, y después cómo se ordena sin ellos.
 
 ## Un cristal que vibra, a su manera
 
@@ -28,7 +35,7 @@ La última línea es la de dos relojes de 50 que se equivocan en direcciones con
 
 Hay relojes mucho mejores. Uno atómico de cesio se equivoca en un segundo cada tres millones de años, y cuesta unas veinte mil libras. Un receptor de GPS da la hora de los relojes atómicos que llevan los satélites, con un error de menos de un microsegundo, si tiene una antena desde la que se vea el cielo <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§3.1, p. 26" />. Lo corriente es poner uno de esos en unos pocos sitios y que los demás le pregunten la hora por la red.
 
-## Un minuto puede tener 61 segundos
+## Un segundo de más al final del año
 
 <Desarrolla tema="segundos-intercalares" />
 
@@ -58,7 +65,7 @@ La trampa está en ese «si». Un paquete puede encontrar una cola a la ida y ni
 
 <Salida ejemplo="relojes-logicos/hora" paso="ntp" />
 
-El error es la mitad de la diferencia entre las dos primeras columnas. El cliente solo conoce la tercera. Sabe que el error no puede pasar de la mitad de lo que se ha tardado en la red, que es el caso en que un camino lo ha gastado todo y el otro nada. Por eso pregunta muchas veces, a varios servidores, y se fía más de las respuestas que han tardado poco.
+El error es la mitad de la diferencia entre las dos primeras columnas. El cliente solo conoce la tercera. Sabe que el error no puede pasar de la mitad de lo que se ha tardado en la red, que es el caso en que un camino lo ha gastado todo y el otro nada. La norma de NTP usa esa misma cota, y le suma un poco porque los dos relojes no van exactamente al mismo ritmo mientras dura la pregunta <F id="mills-2010-rfc5905-ntpv4" en="§4, p. 9" />. Por eso pregunta muchas veces, a varios servidores, y se fía más de las respuestas que han tardado poco.
 
 Los servidores están en estratos. En el 0 están los relojes atómicos y los receptores de GPS, los del 1 tienen uno enchufado, los del 2 preguntan a los del 1, y así. Con una red buena se consiguen unos pocos milisegundos de error, y con una mala puede ser mucho más <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§3.2, p. 29" />. En el foro pasaban diez entre una cosa y la siguiente, y entre dos programas del mismo edificio pueden pasar décimas. NTP reduce el problema y no lo quita.
 
@@ -86,9 +93,9 @@ Así que hay un reloj para saber la hora y otro para medir. Para ordenar lo que 
 
 <Desarrolla tema="no-hay-un-ahora-comun" />
 
-En 1978 Leslie Lamport se preguntó qué se puede decir del orden sin mirar ningún reloj. Su artículo empieza con una frase que incomoda. En un sistema distribuido, a veces es imposible decir cuál de dos sucesos ocurrió primero <F id="lamport-1978-time-clocks" en="p. 1" />.
+En 1978 Leslie Lamport se preguntó qué se puede decir del orden sin mirar ningún reloj. En la primera página de su artículo hay una frase que incomoda. En un sistema distribuido, a veces es imposible decir cuál de dos sucesos ocurrió primero <F id="lamport-1978-time-clocks" en="p. 1" />.
 
-En nuestra historia Caro sube una foto justo después de que Ana pregunte. Lo sabemos porque hemos escrito la historia nosotros. La máquina del este no sabe que alguien ha preguntado, y la del norte no sabe que hay una foto. Si se hubieran cambiado de orden, cada una habría apuntado exactamente las mismas líneas y habría mandado los mismos mensajes. Nada de lo que hace el sistema depende de cuál fue antes, y nada de lo que guarda permite averiguarlo.
+En nuestra historia Caro sube una foto justo después de que Ana pregunte. Lo sabemos porque hemos escrito la historia nosotros. La máquina del este no sabe que alguien ha preguntado, y la del norte no sabe que hay una foto. Si se hubieran cambiado de orden, cada una habría apuntado las mismas cosas en el mismo orden y habría mandado los mismos mensajes. Nada de lo que hace el sistema depende de cuál fue antes, y nada de lo que guarda permite averiguarlo.
 
 Lamport lo compara con la relatividad <F id="lamport-1978-time-clocks" en="p. 2" />. Si dos cosas pasan lejos y casi a la vez, no hay tiempo para que una señal vaya de la primera a la segunda, ni a la velocidad de la luz, y ninguna ha podido influir en la otra. Entre ordenadores las señales son los mensajes, y son mucho más lentos.
 
@@ -215,7 +222,7 @@ Las reglas se parecen a las de antes. En cada suceso, una máquina suma uno en s
 
 Vuelve a la tabla y mira ahora los vectores. La llegada de la respuesta al este es `(2, 3, 2)`. Se lee «he visto dos cosas del norte, tres del sur y dos mías». Y dice algo más, porque del norte hubo tres. La que falta es la errata, y Caro todavía no la conoce. Cuando da las gracias, su vector dice exactamente qué había leído.
 
-Cada vector es la lista de todo lo que ocurre antes que ese suceso, contada por máquinas. Con contar basta, porque si se ha visto el segundo suceso de una máquina se ha visto también el primero.
+Cada vector es la lista de todo lo que ocurre antes que ese suceso, y él mismo, contada por máquinas. Con contar basta, porque si se ha visto el segundo suceso de una máquina se ha visto también el primero.
 
 ## Cuándo un vector es menor que otro
 
@@ -247,7 +254,7 @@ Los envíos son estos, el número de la sucursal a la que van y la cantidad, una
 
 <Codigo ejemplo="relojes-logicos/instantanea" archivo="mezclas.py" region="planes" />
 
-Cuatro envíos, y ninguno se pierde. Hemos contado todas las maneras de mezclarlos con las preguntas, y con una cuenta que las recorre todas hemos visto en cuántas sale otra cosa que 300:
+Cuatro envíos, y ninguno se pierde. Hemos recorrido todas las maneras de mezclarlos con las preguntas, y en algunas sale otra cosa que 300:
 
 <Predice id="preguntar-a-cada-una" pregunta="¿En cuántas mezclas se equivoca quien pregunta a cada sucursal?" ejemplo="relojes-logicos/instantanea" paso="cuadra">
   <Opcion>En ninguna, porque cada una dice la verdad</Opcion>
@@ -308,7 +315,7 @@ El banco no estuvo así en ningún momento. Cuando el sur llegó a 120, el norte
 
 Lo que demuestran es que se podría haber pasado por ahí. Desde como estaba el sistema al empezar la foto se puede llegar al estado de la foto, y desde el de la foto se puede llegar a como estaba al terminar <F id="16_pap_1985_chandy_lamport_distributed_snapshots" en="teorema 1, p. 10" />. Solo cambia el orden de sucesos concurrentes, que nadie de dentro podría distinguir. Nuestro programa comprueba las dos cosas en las 944 mezclas.
 
-Y para muchas preguntas es suficiente. Una <Define id="propiedad-estable">propiedad estable</Define> es la que, una vez que es cierta, lo sigue siendo. «Ha terminado» es una, y «hay un interbloqueo» es otra, si nadie viene a romperlo <F id="16_pap_1985_chandy_lamport_distributed_snapshots" en="p. 2" />. Si la foto dice que hay un interbloqueo, lo hay ahora, porque del estado de la foto se llega al de ahora y por el camino no se ha podido ir. Si dice que no, solo sabemos que no lo había al empezar, y habrá que hacer otra más tarde.
+Y para muchas preguntas es suficiente. Una <Define id="propiedad-estable">propiedad estable</Define> es la que, una vez que es cierta, lo sigue siendo. «Ha terminado» es una, y «hay un interbloqueo» es otra, si nadie viene a romperlo <F id="16_pap_1985_chandy_lamport_distributed_snapshots" en="pp. 2-3" />. Si la foto dice que hay un interbloqueo, lo hay ahora, porque del estado de la foto se llega al de ahora y por el camino no se ha podido ir. Si dice que no, solo sabemos que no lo había al empezar, y habrá que hacer otra más tarde.
 
 Sin una foto consistente se ven cosas que no existen. Aquí alguien pregunta a dos máquinas a quién esperan, una detrás de otra:
 
@@ -336,7 +343,7 @@ Sin ninguna promesa, Caro los ve según llegan. Con FIFO la errata nunca va dela
 
 Con la total los seis casos acaban igual, y Dani verá lo mismo. Es lo que hace falta cuando los mensajes son órdenes que cambian un dato, porque así todas las copias acaban igual.
 
-Cada una de las dos primeras es más estricta que la de delante, porque dos mensajes de la misma persona siempre están ordenados. La total es otra cosa. Que todos vean lo mismo no obliga a que tenga sentido, y todos podrían ver la respuesta antes que la pregunta. Se suele pedir junto con la FIFO, y las dos juntas sí incluyen a la causal <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§4.2, p. 43" />.
+La causal incluye a la FIFO, porque dos mensajes de la misma persona siempre están ordenados. La total es otra cosa. Que todos vean lo mismo no obliga a que tenga sentido, y todos podrían ver la respuesta antes que la pregunta. Se suele pedir junto con la FIFO, y las dos juntas sí incluyen a la causal <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§4.2, p. 43" />.
 
 ## Qué hay que saber para entregar
 
@@ -354,11 +361,17 @@ Para la FIFO cada mensaje lleva su número, y se espera al siguiente de esa pers
 
 En las dos primeras, quien manda un mensaje se lo puede enseñar a sí mismo en el momento. En la total no, porque todavía no sabe dónde le va a tocar. Una manera de saberlo es que haya una encargada. Se le manda todo a ella, le pone un número y lo reparte. Es sencillo y rápido, y si se apaga se para todo. Cambiarla por otra sin que se entreguen dos mensajes con el mismo número es bastante más difícil de lo que parece, y es de lo que trata <C id="raft" />.
 
-La otra es la de Lamport, sin encargada. Los mensajes se entregan por su marca, y se espera a tener de cada máquina algo con una marca igual o mayor, para estar seguros de que nada se va a colar delante. Esto le llega a Caro, con sus propios mensajes incluidos:
+La otra es la de Lamport, sin encargada. Los mensajes se entregan por su marca, y se espera a tener de cada persona algo con una marca igual o mayor, para estar seguros de que nada se va a colar delante. Los de cada una tienen que llegar en orden, porque si no, haber oído un 5 de Ana no asegura que no quede un 3 suyo de camino <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§4.3, p. 46" />. Es la misma conversación, con dos mensajes de «sigo aquí»:
+
+<Codigo ejemplo="relojes-logicos/difusion" archivo="con_marcas.py" region="historia" />
+
+Las marcas salen de las dos reglas de siempre. Esto es lo que va recibiendo Caro, con el suyo incluido:
 
 <Salida ejemplo="relojes-logicos/difusion" paso="marcas" />
 
-La respuesta de Bea lleva un 3 y ha llegado la primera. Ha tenido que esperar a la pregunta, que lleva un 1, y después a que Ana mandara otra cosa. La errata está lista cuando Bea vuelve a dar señales de vida. Si Bea no tuviera nada que decir y se callara, no se entregaría nunca, así que las máquinas tienen que ir mandando mensajes vacíos.
+La respuesta de Bea lleva un 3 y ha llegado la primera. Caro la guarda, porque de Ana no ha oído nada todavía y podría venir algo con un número menor. Y viene, la pregunta con un 1 y la errata con un 2, que pasan delante. Antes la errata iba detrás de la respuesta y ahora va delante, y los dos órdenes valen mientras sea el mismo para todos.
+
+La respuesta sigue esperando hasta que Ana manda algo con un número mayor que 3. Si Ana no tuviera nada que decir y se callara, no se entregaría nunca, así que las máquinas tienen que ir mandando mensajes vacíos.
 
 Los dos arreglos se paran cuando falla una máquina, sea la encargada o cualquiera. Entregar en el mismo orden y seguir funcionando cuando alguien se apaga es el problema del consenso, y antes de resolverlo conviene saber <C id="limites-de-lo-distribuido">qué no se puede pedir</C>.
 
@@ -466,7 +479,7 @@ Si llega un envío de después y todavía no te has anotado, te anotas antes de 
 
 La idea del color en los mensajes está en el artículo de Mattern, que propone un algoritmo parecido para canales sin orden <F id="16_pap_1989_mattern_virtual_time_global_states_vector_clocks" en="§11, p. 11" />.
 
-El fallo más común es anotarse solo al recibir el marcador. Con tres sucursales y pocas pruebas a mano parece que funciona.
+Es fácil dejarse la segunda parte y anotarse solo cuando llega el marcador. Es la última línea, y falla en trece de cada cien mezclas, así que con unas pocas pruebas a mano parece que funciona.
 
 </Solucion>
 

@@ -26,5 +26,5 @@ export default definirTermino({
       explicacion: 'Con una basta para descubrir que la propiedad ya se cumple.',
     },
   ],
-  citas: [{ recurso: '16_pap_1985_chandy_lamport_distributed_snapshots', lugar: 'p. 2 y §5, p. 12' }],
+  citas: [{ recurso: '16_pap_1985_chandy_lamport_distributed_snapshots', lugar: 'pp. 2-3 y §5, p. 12' }],
 });

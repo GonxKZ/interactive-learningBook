@@ -1,0 +1,63 @@
+{
+  "id": "teoria-de-tipos/saber",
+  "huella": "bf6dfcb08cb40f260137ccd457d7d3e2c43df8ca692874f78f2b5f06f06f416d",
+  "huellas": {
+    "manifiesto": "d54474bd5b65924596576b9d41969898be1f4a8edc717dbcc8bfae1345077624",
+    "archivos": [
+      {
+        "nombre": "otra.cpp",
+        "huella": "e3385675a65b6ff7503173a64d00b51ee8da8bdf6b791e7df6a55041c21d6dd2"
+      },
+      {
+        "nombre": "otra.rs",
+        "huella": "fa04096f663d155181cb38c89b49116b6aba528dee0b3d4fa23be0cef9892579"
+      },
+      {
+        "nombre": "con-rasgo.rs",
+        "huella": "222ee165f0174cba093482eec4ed4743b80817277e4f30124690413dbae4579c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:27:02.428Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra otra.cpp -o otra && ./otra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra otra.cpp -o otra && ./otra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 otra.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0599]: no associated function or constant named `default` found for type parameter `T` in the current scope\n --> otra.rs:2:8\n  |\n1 | fn igual<T>(x: T) -> T {\n  |          - associated function or constant `default` not found for this type parameter\n2 |     T::default()\n  |        ^^^^^^^ associated function or constant not found in `T`\n  |\n  = help: items from traits can only be used if the type parameter is bounded by the trait\nhelp: the following trait defines an item `default`, perhaps you need to restrict type parameter `T` with it:\n  |\n1 | fn igual<T: Default>(x: T) -> T {\n  |           +++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.\n"
+    },
+    {
+      "id": "con-rasgo",
+      "orden": "rustc --edition 2024 con-rasgo.rs && ./con-rasgo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
+    }
+  ]
+}

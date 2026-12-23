@@ -1,7 +1,12 @@
 /**
- * Reparte la mutación de un PR en varios trabajos de la CI. Cada archivo va entero a un trabajo, así que
- * el umbral por archivo se comprueba allí y no hay que juntar informes.
+ * Reparte la mutación en varios trabajos de la CI. Cada archivo va entero a un trabajo, así que el umbral por archivo
+ * se comprueba allí y no hay que juntar informes.
+ *
+ * Dentro de un trabajo se muta por tandas: los archivos de una carpeta, que comparten pruebas. Antes de empezar, Stryker
+ * pasa una vez todas las pruebas que tocan lo que va a mutar. Con archivos sueltos de todo el libro son casi todas, y
+ * tardan más de lo que dura el trabajo.
  */
+import { posix } from 'node:path';
 
 export interface ArchivoConPeso {
   readonly ruta: string;
@@ -37,6 +42,42 @@ export function repartir(
     menor.carga += Math.max(1, peso);
   }
   return cubos.map(({ rutas }) => rutas);
+}
+
+/** Los archivos que se mutan juntos. */
+export interface Tanda {
+  readonly rutas: readonly string[];
+  readonly peso: number;
+}
+
+const suma = (archivos: readonly ArchivoConPeso[]): number =>
+  archivos.reduce((total, { peso }) => total + peso, 0);
+
+/** Una tanda por carpeta, y varias si la carpeta pesa más de lo que cabe en una. */
+export function enTandas(archivos: readonly ArchivoConPeso[], porTanda: number): readonly Tanda[] {
+  const carpetas = Map.groupBy(archivos, ({ ruta }) => posix.dirname(ruta));
+  return [...carpetas.values()].flatMap((suyos) => {
+    const pesos = new Map(suyos.map(({ ruta, peso }) => [ruta, peso]));
+    const cuantas = cuantasPartes(suyos, { porParte: porTanda, maximo: suyos.length });
+    return repartir(suyos, cuantas).map((rutas) => ({
+      rutas,
+      peso: rutas.reduce((total, ruta) => total + (pesos.get(ruta) ?? 0), 0),
+    }));
+  });
+}
+
+/** Las tandas de cada trabajo. Quien cuenta los trabajos y quien hace el suyo llaman a esta misma función. */
+export function repartirEnTrabajos(
+  archivos: readonly ArchivoConPeso[],
+  { porParte, maximo }: Limites,
+): readonly (readonly Tanda[])[] {
+  const tandas = enTandas(archivos, Math.max(porParte, Math.ceil(suma(archivos) / maximo)));
+  // Un archivo está en una sola tanda: con el primero basta para nombrarla.
+  const porNombre = new Map(tandas.map((tanda) => [tanda.rutas[0] ?? '', tanda]));
+  const conPeso = [...porNombre].map(([ruta, { peso }]) => ({ ruta, peso }));
+  return repartir(conPeso, cuantasPartes(conPeso, { porParte, maximo })).map((nombres) =>
+    nombres.flatMap((nombre) => porNombre.get(nombre) ?? []),
+  );
 }
 
 export interface Parte {

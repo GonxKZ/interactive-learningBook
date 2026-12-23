@@ -4,8 +4,8 @@ const portada: Laboratorio = {
   id: 'lab04',
   titulo: 'Qué hay en la memoria de un programa',
   resumen: 'Cada byte de un programa en marcha tiene un sitio y un motivo para estar en él.',
-  mesas: ['struct', 'asignadores'],
-  previstas: ['mapa', 'errores'],
+  mesas: ['struct', 'asignadores', 'errores'],
+  previstas: ['mapa'],
 };
 
 export default portada;

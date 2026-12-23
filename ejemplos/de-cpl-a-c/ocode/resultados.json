@@ -1,8 +1,8 @@
 {
   "id": "de-cpl-a-c/ocode",
-  "huella": "d964f292aaae4e6772e8d592f65ebf2424a3a2db691eded7ea3217b62df7dad6",
+  "huella": "7089db3ef522b8ea2342fffbcacad074e75b3916cacb0a882765eeee8de77b8d",
   "huellas": {
-    "manifiesto": "6bce879c0ca5d6c4a416d2863c380dab8ed2dca79a5cc30ea0a995133ce84e92",
+    "manifiesto": "9235b51d109d60c4b20a05b556def6f985114aaa0ee303147c4ef298c2469990",
     "archivos": [
       {
         "nombre": "suma.ocode",
@@ -15,10 +15,14 @@
       {
         "nombre": "principal.c",
         "huella": "2dbac35e87db384f9d09b79224b7fd0c9130997dd8103e8dd10d342e3f82c6d8"
+      },
+      {
+        "nombre": "directa.c",
+        "huella": "ab7e8afbbd9fe3d76b05a1d787351426dccbbb1142c1721a3fcfdc9d89fb61d6"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:37:02.025Z",
+  "ejecutado": "2026-12-23T06:00:37.289Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -45,10 +49,10 @@
     },
     {
       "id": "tamano",
-      "orden": "for m in x86 arm; do python3 traduce.py suma.ocode $m | grep -cE '^[a-z][a-z0-9]*( |$)' | sed \"s/^/$m: /; s/$/ instrucciones/\"; done",
+      "orden": "for m in x86 arm; do python3 traduce.py suma.ocode $m | grep -cE '^[a-z][a-z0-9]*( |$)' | sed \"s/^/con la tabla de $m: /\"; done; gcc -std=c23 -Os -fcf-protection=none -S directa.c -o - | grep -cP '^\\t[a-z]' | sed 's/^/desde C, en x86: /'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "x86: 31 instrucciones\narm: 32 instrucciones\n",
+      "salida": "con la tabla de x86: 31\ncon la tabla de arm: 32\ndesde C, en x86: 7\n",
       "errores": ""
     }
   ]

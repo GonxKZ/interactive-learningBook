@@ -1,25 +1,45 @@
 {
   "id": "de-cpl-a-c/ocode",
   "titulo": "Un código intermedio y dos máquinas",
-  "archivos": ["suma.ocode", "traduce.py", "principal.c"],
+  "archivos": [
+    "suma.ocode",
+    "traduce.py",
+    "principal.c",
+    "directa.c"
+  ],
   "pasos": [
     {
       "id": "x86",
       "titulo": "En un x86-64",
       "orden": "python3 traduce.py suma.ocode x86 > suma-x86.s && gcc -std=c23 principal.c suma-x86.s -o suma && ./suma",
-      "espera": { "clase": "exito", "salida": { "contiene": "suma(10) = 55" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suma(10) = 55"
+        }
+      }
     },
     {
       "id": "arm",
       "titulo": "Para un ARM de 64 bits, sin ejecutarlo",
       "orden": "python3 traduce.py suma.ocode arm > suma-arm.s && clang --target=aarch64-linux-gnu -c suma-arm.s -o suma-arm.o && file -b suma-arm.o",
-      "espera": { "clase": "exito", "salida": { "contiene": "aarch64" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aarch64"
+        }
+      }
     },
     {
       "id": "tamano",
-      "titulo": "Lo que sale en cada una",
-      "orden": "for m in x86 arm; do python3 traduce.py suma.ocode $m | grep -cE '^[a-z][a-z0-9]*( |$)' | sed \"s/^/$m: /; s/$/ instrucciones/\"; done",
-      "espera": { "clase": "exito", "salida": { "contiene": "instrucciones" } }
+      "titulo": "Cuántas instrucciones",
+      "orden": "for m in x86 arm; do python3 traduce.py suma.ocode $m | grep -cE '^[a-z][a-z0-9]*( |$)' | sed \"s/^/con la tabla de $m: /\"; done; gcc -std=c23 -Os -fcf-protection=none -S directa.c -o - | grep -cP '^\\t[a-z]' | sed 's/^/desde C, en x86: /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "desde C, en x86: 7"
+        }
+      }
     }
   ],
   "determinista": true

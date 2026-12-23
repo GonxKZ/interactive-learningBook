@@ -30,7 +30,7 @@ export const mesaDeLasCeldas: Mesa<Configuracion, Estado, Accion, Suceso> = {
     fuentes: [
       ritchie('pp. 4, 6 y 7'),
       { recurso: '05-1972-thompson-users-reference-to-b', lugar: '§8.0 y §12.0' },
-      { recurso: '03-spec-2025-system-v-abi-amd64-psabi', lugar: 'figura 3.1' },
+      { recurso: 'system-v-2025-amd64-psabi', lugar: 'figura 3.1' },
     ],
   },
   motor,

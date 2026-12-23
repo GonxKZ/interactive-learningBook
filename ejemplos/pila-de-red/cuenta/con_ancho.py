@@ -3,7 +3,7 @@ from math import ceil
 IDA, SEGMENTO, POR_EL_CABLE = 28, 1460, 1500
 
 
-def descargar(tamaño, megabits, ventana=10, tope=5000):
+def descargar(tamaño, megabits, ventana=10):
     """Milisegundos desde que sale la petición, con la conexión ya abierta."""
     por_segmento = POR_EL_CABLE * 8 / (megabits * 1000)
     reloj, faltan = IDA, ceil(tamaño / SEGMENTO)
@@ -14,7 +14,7 @@ def descargar(tamaño, megabits, ventana=10, tope=5000):
         # Las confirmaciones vuelven mientras se envía. O manda la distancia,
         # o manda el tiempo que tarda en salir la ráfaga.
         reloj += max(2 * IDA, van * por_segmento)
-        ventana = min(ventana * 2, tope)
+        ventana *= 2
     return llega
 
 

@@ -1,6 +1,6 @@
 {
   "id": "pila-de-red/cuenta",
-  "huella": "df4bccdc02405833b3093a3a457fd029801a0541a828206431e397f161f8b17c",
+  "huella": "bd9fe4915dcde955bb8609688ab9c214e7096809c8ff23ee0597242e1a54421d",
   "huellas": {
     "manifiesto": "c7b45f540b04ffdcc0c30edb73355402ab74572e6061e8fc068fc8aa63db7e72",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "con_ancho.py",
-        "huella": "6d1b7bbf257902fcbbe36001c1c046ee70659a17a69284572d2a0f1ce3385db6"
+        "huella": "356dae474fa5e7d900aec14daf3765cd537ec98d61b2f9d01aa94295154ed86f"
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:59:44.253Z",
+  "ejecutado": "2026-12-23T04:30:53.362Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

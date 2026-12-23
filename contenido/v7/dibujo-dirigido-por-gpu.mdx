@@ -1,0 +1,580 @@
+Desde una calle de la ciudad de <C id="dibujar-menos">Dibujar menos</C> se ven 103 de sus 40 000 objetos. Lo averiguaba la CPU, preguntándole a la tarjeta y esperando la respuesta, y preguntar por todos salía once veces más caro que dibujarlos sin preguntar. Para contestar, la tarjeta mira las profundidades que ella misma acaba de escribir. Si además pudiera decidir, no habría que esperar a que la respuesta fuese y volviese.
+
+Aquí se dibuja la misma ciudad de esa manera, y al final la imagen es la misma, píxel a píxel. Luego se multiplica por cuatro.
+
+<Predice
+  id="cuatro-veces-la-ciudad"
+  pregunta="Con 40 000 objetos la CPU da 160 órdenes por fotograma y sube 248 bytes. ¿Y con 160 000?"
+  ejemplo="dibujo-dirigido-por-gpu/ciudad"
+  paso="ciento-sesenta-mil"
+>
+  <Opcion>Unas 640, cuatro veces más</Opcion>
+  <Opcion>Algunas más, porque desde la calle se ven algunos objetos más</Opcion>
+  <Opcion correcta>Las mismas 160 y los mismos 248 bytes</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/ciudad" paso="ciento-sesenta-mil" />
+
+La columna de grupos es lo que acaba dibujando la tarjeta, y eso sí depende de la ciudad. La CPU no llega a saberlo.
+
+  </Respuesta>
+</Predice>
+
+Aquí se cuenta como una orden cada llamada a OpenGL. De las 160, dos dibujan. Las demás preparan, y más de cien son de una sola cosa que se explica dentro de un momento.
+
+<Instrumento id="ins-oclusion-en-dos-fases" />
+
+## Quien sabe lo que se ve es la tarjeta
+
+<Desarrolla tema="dibuja-la-escena" />
+
+Lo primero es que la escena se quede a vivir en la {/* sin enlazar: memoria de la tarjeta */}memoria de la tarjeta. Los objetos se suben una vez, con su sitio, su tamaño y el número de su malla, y también los puntos de todas las mallas, uno detrás de otro en un único búfer. Desde entonces solo hay que mandar lo que cambie. El motor de Unreal funciona así desde unos años antes de Nanite <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 15" />.
+
+Con todo eso delante, un sombreador de cálculo puede hacer lo que hacía la CPU, mirar objeto por objeto si cae dentro de la pantalla y si algo lo tapa. Un <C id="de-dibujar-a-calcular">sombreador de cálculo</C> es un programa corriente que corre en la GPU sin que haya triángulos de por medio. El fotograma se queda en esto:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/ciudad" archivo="dirigida.hpp" region="fotograma" />
+
+`glDispatchCompute` lanza el sombreador, que mira 64 objetos en cada grupo de trabajo. `espera` es una <T id="barrera-de-gpu">barrera</T>. La CPU no se para en ella, solo la apunta en la lista, y es la tarjeta la que no empieza a dibujar hasta que ha terminado de calcular.
+
+En ninguna línea vuelve un dato a la CPU. Haar y Aaltonen lo contaron así en 2015, con el motor de Ubisoft que usaba *Assassin’s Creed Unity* y el de RedLynx, otro estudio de la casa. Se manda una orden que viene a decir «dibuja la escena», y es la GPU la que averigua qué objetos se ven, y qué partes de ellos, sin que la CPU lo sepa <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="p. 4" />.
+
+<Lamina id="lam-cauce-dirigido-por-gpu" recorrido="un-fotograma" />
+
+## La orden la rellena un sombreador
+
+<Desarrolla tema="dibujo-indirecto" />
+
+A una <T id="llamada-de-dibujo">llamada de dibujo</T> hay que decirle cuántos vértices y cuántas copias. Si lo decide un sombreador, esos números nacen en la memoria de la tarjeta, y traerlos a la CPU para que los escriba en la llamada sería otra vez esperar. La salida es una llamada que en lugar de los números lleva la dirección donde están:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/ciudad" archivo="dirigida.hpp" region="indirecta" />
+
+Se llama <Define id="dibujo-indirecto">dibujo indirecto</Define>. En esa dirección hay cuatro enteros, 16 bytes, y el sombreador los declara así:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/ciudad" archivo="descarte.comp" region="orden" />
+
+La CPU deja `vertices` a 384 y `copias` a cero. Cada vez que un hilo encuentra algo que se ve llama a `dibuja`, y `atomicAdd` hace dos trabajos. Suma uno a las copias y devuelve lo que había antes, que es un lugar de la lista que no le ha tocado a nadie más. Ahí se apunta quién es, y si miles de hilos lo hacen a la vez, ninguno pisa a otro. En qué orden quedan depende de quién llegue primero.
+
+En `ordena` hay un segundo sitio en el que pasa lo mismo. `glDispatchComputeIndirect` lanza tantos grupos de trabajo como diga la memoria, porque la CPU tampoco sabe cuántos objetos van a quedar en duda.
+
+Con una llamada se pueden dibujar todas las copias que haga falta. En la prueba de RedLynx había 250 000 objetos que se movían, con más de 10 000 mallas distintas, y la CPU hacía dos llamadas <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="p. 53" />. Pero <C id="dibujar-menos">las copias de una llamada</C> son copias de la misma malla, y aquí hay edificios y farolas.
+
+## Una malla se parte en trozos que se descartan solos
+
+<Desarrolla tema="grupos-de-triangulos" />
+
+Se arregla cortando. Todas las mallas se parten en trozos con el mismo número de triángulos, y entonces lo que se copia es siempre lo mismo, «un trozo de 128 triángulos», aunque uno sea de una fachada y otro de una papelera. A cada trozo se le llama <Define id="grupo-de-triangulos">grupo de triángulos</Define>. En inglés es *cluster*, y las interfaces que han llegado después dicen *meshlet*.
+
+Lo que tiene de particular cada copia lo busca el sombreador de vértices, que no recibe ningún vértice. Recibe un número de copia y un número de vértice, y con ellos va leyendo de los búferes:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/ciudad" archivo="pinta.vert" region="busca" />
+
+En la ciudad, un edificio son 700 triángulos y se queda en 9 grupos, porque el programa no mezcla en un grupo triángulos de dos fachadas. Una farola tiene 100 y ocupa uno. A los que no llegan a 128 se les repite el último punto hasta completar los 384 índices, y esos triángulos sin área no pintan nada. No es gratis. De los 1152 triángulos de los nueve grupos de un edificio, 452 están vacíos.
+
+El tamaño igual para todos sirve para la llamada, y partir sirve para descartar. De un edificio que asoma por una esquina se ve una fachada, y con grupos se pueden dejar fuera las otras tres. Cada uno guarda su caja, y se prueba igual que la de un objeto:
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/ciudad" paso="cuarenta-mil" />
+
+La primera fila es lo que cae dentro de la pantalla. En la segunda se han quitado objetos enteros que estaban tapados, y en la tercera, además, grupos sueltos de los objetos que quedan. La primera fila se ahorra más de cien órdenes, las de preparar lo que hace falta para saber si algo está tapado.
+
+El tamaño lo elige cada uno. Empezaron con tiras de 64 vértices, y en *Assassin’s Creed Unity* acabaron con grupos de 64 triángulos <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="pp. 10 y 12" />. En Nanite son de 128 triángulos <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 45" />.
+
+Hay quien guarda más cosas para descartar más. Ubisoft calculaba al preparar cada malla desde qué lados están de espaldas sus triángulos, y eso quitaba entre el 10 y el 30 % <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="pp. 22–24" />. En Nanite lo probaron con conos y no compensaba, porque casi todos los grupos que dan la espalda están ya tapados por los que dan la cara <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 17" />.
+
+## El búfer de profundidad, cada vez más pequeño
+
+<Desarrolla tema="piramide-de-profundidad" />
+
+Falta lo que hace `tapada`. El búfer de profundidad dice de cada píxel a qué distancia está lo que hay pintado. Una caja está tapada si en todos los píxeles que ocupa hay algo más cerca que ella. Un edificio cercano ocupa decenas de miles, y leerlos uno a uno por cada caja costaría más que dibujar el edificio.
+
+Se hace un resumen. De cada cuatro píxeles se guarda en una copia más pequeña el más lejano de los cuatro, y con esa copia se hace otra, hasta llegar a una casilla:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/ciudad" archivo="piramide.comp" region="reduce" />
+
+Es una <Define id="piramide-de-profundidad">pirámide de profundidad</Define>. Esta empieza en 512 × 256 y tiene diez niveles, y levantarla dos veces por fotograma es lo que gasta tantas órdenes. Si una caja está detrás de lo más lejano que hay en una casilla, está detrás de todo lo que resume esa casilla. Basta con subir hasta el nivel en el que la caja mide menos de una casilla, y allí toca cuatro como mucho:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/ciudad" archivo="descarte.comp" region="tapada" />
+
+`s` es la sombra de la caja en la pantalla, y `s.cerca`, su punto más cercano. Cuatro lecturas valen para una papelera y para un rascacielos. Haar y Aaltonen las hacen con una sola instrucción, `gather4`, que trae cuatro casillas juntas <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="p. 51" />. En Nanite bajan un poco más, hasta que la caja ocupa 4 × 4 <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 17" />.
+
+Las copias pequeñas de una textura corriente se hacen con la media, y la tarjeta tiene quien las haga. Este programa llena de rectángulos una pantalla de 64 × 64, levanta las dos pirámides y prueba cien mil cajas:
+
+<Predice
+  id="la-media-tambien-resume"
+  pregunta="Hay 35 985 cajas tapadas del todo. Con el máximo se quitan 18 406. ¿Qué pasa si la pirámide se hace con la media?"
+  ejemplo="dibujo-dirigido-por-gpu/piramide"
+  paso="piramide"
+>
+  <Opcion>Se quitan menos, porque la media es menos exacta</Opcion>
+  <Opcion>Se quitan más, y alguna rara vez se borra algo que se veía</Opcion>
+  <Opcion correcta>Se quitan más, y por cada dos que quita bien borra una que se veía</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/piramide" paso="piramide" />
+
+Arriba está el nivel de 8 × 8 de la pirámide buena. Donde pone 1.00 hay un trozo de cielo, aunque sea un píxel, y por ese píxel se podría ver algo. La media lo disimula con las otras 63 profundidades.
+
+  </Respuesta>
+</Predice>
+
+Con el máximo no se borra nunca nada que se vea. A cambio se deja pasar casi la mitad de lo que estaba tapado, porque en la casilla entra un hueco que la caja no tocaba. De una prueba así se dice que es conservadora, porque solo se equivoca hacia el lado que no estropea la imagen.
+
+## Lo de ayer tapa lo de hoy
+
+<Desarrolla tema="oclusion-en-dos-fases" />
+
+Para levantar la pirámide de este fotograma hace falta haberlo dibujado, y para dibujarlo se quería la pirámide.
+
+*Assassin’s Creed Unity* rompía el círculo dibujando antes unas cuantas cosas grandes. La tarjeta pintaba los 300 objetos que mejor tapaban, solo la profundidad, y rellenaba lo demás con la del fotograma anterior puesta en el sitio que le tocaba ahora. En una PS4, los 300 costaban unos 600 microsegundos <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="p. 27" />. Mover la profundidad vieja, además, no es seguro. Una pared vista desde otro ángulo tapa otras cosas, y se puede borrar algo que se ve <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 18" />.
+
+RedLynx y Nanite hacen otra cosa. Lo que se veía ayer se seguirá viendo casi todo, así que se dibuja sin más, y con su profundidad se levanta la pirámide de hoy. Con ella se comprueba lo que quedaba. Es la <Define id="oclusion-en-dos-fases">oclusión en dos fases</Define>:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/ciudad" archivo="descarte.comp" region="decide" />
+
+En la primera fase, la que vale 0, cada caja se proyecta con la cámara de ayer y se prueba contra la pirámide de ayer. Es decir, se pregunta si ayer se habría visto. Sería más corto guardar una marca en cada objeto, pero hoy puede tocar otro nivel de detalle, y el grupo que se vio ayer quizá ya no esté ni en la memoria <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 75" />. Si el objeto se ha movido, hay que preguntar por donde estaba ayer.
+
+El que ayer estaba tapado no se tira. Queda en duda, y la segunda fase lo vuelve a probar con la cámara y la pirámide de hoy.
+
+<Secuencia id="sec-oclusion-en-dos-fases" />
+
+Son los tiempos que publicó RedLynx, puestos uno detrás de otro. En la ciudad, la cámara empieza en la calle, se queda quieta, se mueve, gira y salta a otro sitio:
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/ciudad" paso="fotogramas" />
+
+«De ayer» es lo que dibuja la primera fase, y «nuevos», lo que añade la segunda. De esos, «asoman» cuenta los que han dejado algún píxel. «Se ven» son los grupos que tienen algo en la imagen final, y «mal», los píxeles distintos de los que salen dibujando la ciudad entera sin descartar nada. En esa columna no hay ninguno.
+
+En el primer fotograma no hay ayer, y se dibuja todo lo que cae en la pantalla. En el siguiente es la décima parte. Al andar un metro se añaden 10 grupos que ayer se daban por tapados y hoy no se puede asegurar, aunque tapados estaban. Con cinco metros a la derecha son 368, y tampoco se ve ninguno. Al volver diez hacia el otro lado son 735, y 15 de ellos sí se ven. Sin la segunda fase habría un agujero en su sitio.
+
+Los giros se arreglan casi del todo en la primera. Desde el mismo punto se ve lo mismo, mires adonde mires, y lo que entra por el borde se dibuja sin preguntar porque ayer estaba fuera de la imagen. El salto a otra calle es el caso en el que falla la suposición <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 19" />. De lo que se ve allí, ayer no se sabía nada, y se dibujan 47 866 grupos para enseñar 189. Se pierde tiempo, y la imagen sale igual de bien.
+
+Se siguen dibujando unos quince grupos por cada uno que se ve. La pirámide, cuando no está segura, deja pasar, y las cajas ocupan más que lo que llevan dentro. Aun así, de 120 000 grupos se han quedado 2702, y la CPU no ha hecho ni una pregunta.
+
+## Muchas menos órdenes y casi el mismo dibujo
+
+<Desarrolla tema="cifras-de-assassins-creed-unity" />
+
+*Assassin’s Creed Unity* salió en 2014 para PS4, Xbox One y PC, y sus autores dieron las cuentas un año después. En la CPU había entre diez y cien veces menos llamadas de dibujo, y con diez veces más objetos que en el juego anterior de la serie se gastaba un 75 % de lo que gastaba aquel <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="p. 37" />.
+
+En la misma página están las de la GPU, que se citan menos. Al descartar por grupos se quitaba entre el 20 y el 40 % de los triángulos, y con eso se ganaba menos del 10 % de lo que se tardaba en dibujar la geometría. Es lo que cabe esperar, porque un triángulo tapado ya le costaba poco a la tarjeta, que compara profundidades antes de dar color. Donde más se quitaba era en las sombras, entre el 30 y el 80 %. En aquellas consolas lo que más escaseaba era la CPU <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="p. 9" />, y ahí es donde se nota.
+
+La prueba de RedLynx es otra cosa, una escena hecha para apurar el sistema. Con 250 000 objetos moviéndose, a 1080p en una Xbox One, la GPU tardaba 2,3 ms y la CPU 0,2 <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="pp. 53 y 54" />. No es el fotograma de un juego. Detrás faltan la luz, las sombras y todo lo demás.
+
+Con las llamadas resueltas, lo siguiente que sobra son triángulos. En la ciudad había 10 millones, y en la pantalla del programa hay 230 400 píxeles. Descartar no arregla eso, porque una estatua escaneada con un millón de triángulos, puesta en medio de la plaza, se ve casi entera.
+
+## Un nivel de detalle para cada trozo
+
+<Desarrolla tema="jerarquia-de-grupos" />
+
+Karis hace esta cuenta al presentar Nanite. En la pantalla hay los píxeles que hay, y no se debería dibujar más triángulos que píxeles, tenga la escena los que tenga <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 27" />. En <C id="dibujar-menos" /> la malla de cada objeto se cambiaba por otra más basta al alejarse. Con un objeto grande no funciona. De un acantilado que empieza a los pies del jugador y acaba a un kilómetro, el trozo de aquí necesita todos sus triángulos y al del fondo le sobran casi todos.
+
+Si las mallas ya están partidas, cada grupo puede tener su propio nivel. El problema es el borde. Dos grupos vecinos comparten una fila de puntos, y si uno se simplifica y el otro no, las dos filas dejan de coincidir. Por la rendija se ve lo que haya detrás.
+
+Lo más sencillo es prohibir que se toquen los bordes. Se juntan los grupos de dos en dos, se simplifica cada pareja sin mover su contorno, y luego las parejas entre sí, como en un árbol. La primera columna es lo que sale con la rosquilla de estas páginas, que tiene 65 536 triángulos, cuando se le pide la mitad en cada nivel:
+
+<Predice
+  id="el-borde-que-no-se-toca"
+  pregunta="En el nivel 5 deberían quedar 2048 triángulos. ¿Cuántos quedan con los bordes quietos?"
+  ejemplo="dibujo-dirigido-por-gpu/grafo"
+  paso="niveles"
+>
+  <Opcion>Los 2048, porque hay de sobra que quitar por dentro</Opcion>
+  <Opcion correcta>Más de 5000</Opcion>
+  <Opcion>Más de 30 000, porque a partir de ahí no se puede quitar nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/grafo" paso="niveles" />
+
+  </Respuesta>
+</Predice>
+
+El borde entre las dos mitades de la rosquilla no se puede tocar en ningún nivel hasta el último. En cada uno pesa más, porque a su alrededor sí se quita, y se quedan ahí los triángulos más pequeños de la malla. En una malla grande llega un momento en que no se consigue ni reducir a la mitad <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 32" />.
+
+La segunda columna es la de Nanite. Los grupos que se simplifican juntos se eligen de nuevo en cada nivel, y se procura que el borde que antes estaba por fuera caiga ahora por dentro:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/grafo" archivo="grafo.hpp" region="construye" />
+
+`agrupa` junta de cuatro en cuatro los que más aristas comparten. `simplifica` quita la mitad de los triángulos sin mover los puntos de `borde(junto)`, con la medida de error de <C id="dibujar-menos">las mallas progresivas</C>. Y `anade` vuelve a partir lo que queda en grupos de 128, por donde convenga. Cada grupo acaba teniendo dos padres, o tres, y lo que sale es un grafo sin ciclos. Nanite lo hace con grupos de 8 a 32, y reparte con un programa de partir grafos, METIS, que busca los cortes que dejan menos borde <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="pp. 45–51 y 125" />.
+
+<Lamina id="lam-dag-de-grupos" recorrido="subir-un-nivel" />
+
+## Cada grupo decide sin preguntar a nadie
+
+<Desarrolla tema="corte-en-paralelo" />
+
+El grafo se hace una vez, al preparar el modelo. En cada fotograma hay que elegir qué grupos se dibujan, y entre todos tienen que cubrir la rosquilla una vez, sin huecos y sin repetir. Eso es un corte del grafo, y lo natural para encontrarlo sería empezar por la raíz e ir bajando. Con miles de hilos sería mejor que cada grupo lo supiera solo.
+
+Puede hacerlo si guarda dos medidas, la suya y la de su padre. Cada una dice cuánto se aparta de la malla original y dentro de qué esfera está. Con la distancia de la cámara a esa esfera salen los píxeles que se nota, con la misma cuenta que en <C id="dibujar-menos">Dibujar menos</C>:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/grafo" archivo="grafo.hpp" region="corte" />
+
+Un grupo se dibuja cuando a su padre se le notaría y a él no. Para que haya un solo corte, al subir por el grafo el error no puede bajar nunca, y como la simplificación no lo garantiza se hace a la fuerza. A cada padre se le apunta por lo menos el error de sus hijos, y su esfera envuelve a las de ellos <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="pp. 65 y 66" />.
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/grafo" paso="cortes" />
+
+`rotas` cuenta las aristas a las que les falta el triángulo de un lado. A cada distancia se mezclan grupos de dos o tres niveles y no hay ninguna. La última línea es la misma regla con un cambio que parece inocente. Cada grupo mide la distancia hasta su propio centro, que es más exacto que medirla hasta la esfera de toda la familia. Los cuatro que se simplificaron juntos dejan de estar de acuerdo. Uno contesta que se cambia por la versión simple, el de al lado contesta que no, y queda un agujero o un trozo dibujado dos veces. Por eso los hermanos guardan los mismos números, copiados.
+
+<Instrumento id="ins-corte-de-detalle" />
+
+Cambiar de golpe un trozo por otro tendría que notarse como un salto. Si la diferencia es de menos de un píxel no se ve, y lo que quede lo tapa el suavizado que mezcla cada imagen con las anteriores <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 67" />.
+
+Que cada grupo pueda decidir solo no quiere decir que convenga preguntar a todos. En una escena grande, casi todos son demasiado finos para la distancia a la que están. Nanite monta por encima otro árbol, de ocho ramas, que descarta de una vez los que tienen un padre que ya vale. Lo recorren hilos que se lanzan una sola vez y van sacando trabajo de una cola que ellos mismos llenan, y así ahorran alrededor de un 25 % de ese rato. Funciona porque un hilo que ha empezado acaba teniendo turno, y eso no lo promete ninguna norma. Lo dicen ellos mismos <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="pp. 69–73" />. La idea viene de <C id="trazado-de-rayos">recorrer árboles con rayos</C>.
+
+## Geometría que no está entera en la memoria
+
+<Desarrolla tema="virtualizar-la-geometria" />
+
+Con las texturas ya se había hecho. El motor de RedLynx tenía una sola de 262 144 téxeles de lado, partida en páginas de 128 × 128, y en la memoria de la consola había sitio para una milésima parte, 8192 × 8192 <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="p. 40" />. Una tabla decía dónde estaba cada página, y se cargaban las que se veían. Es una <Define id="textura-virtual">textura virtual</Define>, y el nombre viene de la <T id="memoria-virtual">memoria virtual</T>. La diferencia es que aquí nadie se queda parado por un fallo de página. Se pinta con otra más borrosa que sí esté.
+
+Karis cuenta que quería lo mismo para la geometría, que los artistas pusieran lo que quisieran sin hacer cuentas <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 2" />, y que resultó bastante más difícil. Una textura grande ocupa memoria pero no cuesta más de pintar, y una malla grande sí. Una textura se emborrona haciendo medias, y una malla no <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 4" />.
+
+Las dos cosas las da el grafo. Tiene todos los niveles, y se puede cortar por donde haga falta. A la regla de antes se le añade una condición: si los hijos que harían falta no están cargados, se dibuja el padre, aunque se le note.
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/grafo" archivo="paginas.cpp" region="con_lo_que_hay" />
+
+Lo que no se puede es cargar a medias. Un grupo solo sustituye a su padre si están también sus hermanos, así que entran y salen por familias enteras, y con ellas se llenan páginas de un tamaño fijo. La primera, la de la raíz, no se suelta nunca <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="pp. 123 y 124" />.
+
+Para saber cuáles hacen falta hay que haber recorrido el árbol, y eso lo hace la GPU. Pide lo que echa en falta, la CPU lo lee del disco, y cada petición lleva su urgencia, que es lo que se está notando <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="pp. 122–127" />:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/grafo" archivo="paginas.cpp" region="carga" />
+
+La rosquilla con todos sus niveles ocupa 1521 KiB. A este programa se le dejan 256, y puede leer 32 por fotograma. La cámara viene de lejos deprisa y se para muy cerca:
+
+<Predice
+  id="no-cabe-ni-la-sexta-parte"
+  pregunta="Desde tan cerca haría falta casi todo el nivel más fino, y no cabe. ¿Qué se ve mientras tanto, y cuando ya no entra más?"
+  ejemplo="dibujo-dirigido-por-gpu/grafo"
+  paso="paginas"
+>
+  <Opcion>Agujeros en los sitios de los que faltan los triángulos</Opcion>
+  <Opcion>Nada, hasta que quepa un nivel completo</Opcion>
+  <Opcion correcta>La rosquilla entera, con menos triángulos de los que harían falta</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/grafo" paso="paginas" />
+
+En el fotograma 12 la memoria está llena, y así se queda. Faltan 228 familias por entrar, y las que hay son las que más se notarían si no estuvieran. No se ha roto ninguna arista en todo el camino.
+
+  </Respuesta>
+</Predice>
+
+A guardar así las mallas se le llama <Define id="geometria-virtualizada">geometría virtualizada</Define>. Se quita el límite de triángulos de cada modelo, y en su sitio queda uno de memoria para todos juntos. Cuando la escena pide más de lo que cabe, se ve peor, y nadie avisa.
+
+<Instrumento id="ins-cache-con-presupuesto" />
+
+## Un triángulo del tamaño de un píxel
+
+<Desarrolla tema="triangulos-diminutos" />
+
+Si el error ha de ser menor que un píxel, en las zonas con relieve los triángulos acaban midiendo un píxel <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 79" />. Y el circuito de la tarjeta que pinta triángulos está pensado para otra cosa.
+
+Los píxeles se sombrean de cuatro en cuatro, en cuadros de 2 × 2. Para elegir el tamaño de una textura hay que saber cuánto cambia la coordenada de un píxel al siguiente, y se resta la del vecino. Si el triángulo solo cubre uno de los cuatro, los otros tres se calculan también y se tiran. Aquí se cubre el mismo cuadrado de 256 píxeles de lado con triángulos cada vez más pequeños, que es lo que en este programa quiere decir «lado»:
+
+<Predice
+  id="cuatro-por-uno"
+  pregunta="Con triángulos de 32 píxeles de lado se calculan 1,14 píxeles por cada uno que se pinta. ¿Y con triángulos de uno?"
+  ejemplo="dibujo-dirigido-por-gpu/pixeles"
+  paso="cuadros"
+>
+  <Opcion>Casi 2</Opcion>
+  <Opcion correcta>4</Opcion>
+  <Opcion>1,14, porque el cuadrado es el mismo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/pixeles" paso="cuadros" />
+
+  </Respuesta>
+</Predice>
+
+Además, las tarjetas de 2021 preparaban cuatro triángulos por ciclo como mucho, y con la mitad de grandes hay cuatro veces más <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 80" />. Millones de triángulos hacen cola delante de un circuito preparado para que lo que abunde sean los píxeles.
+
+La alternativa es no usarlo. Pintar un triángulo pequeño es mirar los píxeles del rectángulo que lo rodea y quedarse con los que caen al mismo lado de las tres aristas:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/pixeles" archivo="triangulo.hpp" region="recorre" />
+
+`UNO` son 256, porque los vértices van en fracciones de píxel, y `lado` dice a qué lado de una arista queda un punto, con enteros para que no haya redondeos. Es la cuenta de <C id="del-triangulo-al-pixel" />. Eso, hecho con un sombreador de cálculo y un hilo por triángulo, es <Define id="rasterizacion-por-software">rasterización por software</Define>. En Nanite iba de media tres veces más deprisa que la mejor manera que habían encontrado de usar el circuito <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 81" />.
+
+Con triángulos grandes gana el circuito. En un rectángulo grande se miran muchos píxeles para nada, por lo menos la mitad, así que se elige en cada grupo. El límite lo encontraron en 32 píxeles de lado, bastante más de lo que esperaban <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="pp. 87 y 88" />.
+
+## Una profundidad que se compara con una sola instrucción
+
+<Desarrolla tema="profundidad-con-atomicos" />
+
+Sin el circuito de los triángulos se pierde también el que compara profundidades. Hay miles de hilos pintando a la vez, y dos pueden querer el mismo píxel. Leer lo que hay, comparar y escribir son tres pasos, y entre el primero y el último se puede colar otro. Un cerrojo por píxel sería peor que lo que se quería evitar.
+
+Un <T id="operacion-atomica">atómico</T> lo hace de una vez si todo cabe en un número. La profundidad se pone en los bits de arriba y, debajo, a quién pertenece:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/pixeles" archivo="olas.hpp" region="junta" />
+
+<Diseccion id="dis-pixel-de-visibilidad" />
+
+Al comparar dos números de estos manda la profundidad, que crece al acercarse, y el resto viaja con ella. Quedarse con el mayor es quedarse con el que está delante. Este programa de CUDA pinta dos telas onduladas que se cruzan, con un hilo por triángulo:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/pixeles" archivo="pinta.cu" region="atomo" />
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/pixeles" paso="atomico" />
+
+La CPU ha pintado lo mismo triángulo a triángulo, y no hay ni un píxel de diferencia. Sin el atómico, con los tres pasos sueltos, algunos salen mal, y cada vez son otros. De los dos millones de triángulos, más de la mitad no pinta ningún píxel. Son tan pequeños que se cuelan entre los centros de los píxeles, y aun así hay que procesarlos.
+
+Con 27 bits hay sitio para 134 millones de grupos, y con 7, para los 128 triángulos de cada uno. El reparto es el de Nanite <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 84" />. Los grupos grandes los pinta el circuito, pero escribe en la misma imagen y con el mismo atómico, para que los dos se puedan mezclar en cualquier orden.
+
+## Primero qué triángulo, después de qué color
+
+<Desarrolla tema="material-despues" />
+
+En esa imagen todavía no hay colores. De cada píxel se sabe el triángulo, y con el triángulo se puede volver a los búferes, traer sus tres vértices, calcular en qué punto de él cae el píxel y sacar de ahí la coordenada de la textura, la normal y lo que haga falta. Es un búfer de visibilidad, como el de <C id="luz-y-materiales">Luz creíble</C>. El de la ciudad lo escribe un sombreador de dos líneas, con el objeto y el triángulo.
+
+Lo que se gana es que cada píxel se colorea una vez, y no una por cada triángulo que pasó por él. Los cuadros de 2 × 2 siguen existiendo, pero ahora son de la pantalla y pueden caer sobre cuatro triángulos distintos sin tirar ninguno. A cambio, la resta con el vecino ya no sirve cuando el vecino es de otro objeto, y hay que calcular cuánto cambia la coordenada a partir del triángulo <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 106" />.
+
+Los materiales son programas distintos, y en Nanite se da una pasada a la pantalla por cada uno. Para que no haya que mirar todos los píxeles en todas las pasadas se aprovecha el circuito que ahora estaba parado. El número del material se escribe como si fuera una profundidad, y cada pasada pinta un rectángulo a esa profundidad exacta con la prueba puesta en «igual». El circuito descarta de golpe todo lo que es de otro <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="pp. 101–104" />.
+
+Aquí vuelve la CPU, y vuelve a ciegas. Como no sabe qué se ve, da la orden de todos los materiales, aunque de alguno no haya ni un píxel.
+
+Karis dio las cifras de un fotograma de una demostración. De casi 900 000 objetos quedaban 3668 en la primera fase y 365 en la segunda. Se dibujaban 25 millones de triángulos, unos siete por píxel, y por la vía antigua del motor habrían sido más de mil millones. De los grupos, algo más de 192 000 los pintaba el software y unos 7200 el circuito <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 109" />. A unos 2500 × 1400 píxeles, tener la imagen de triángulos costaba 2,5 ms, y los materiales, otros 2 <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 110" />.
+
+## La luz que llega después de rebotar
+
+<Desarrolla tema="luz-indirecta-sin-precalculo" />
+
+El techo de una habitación no ve el sol y no está negro. Le llega la luz que ha dado antes en el suelo, y a ese suelo le ha llegado también de las paredes. Calcular eso es la <Define id="iluminacion-global">iluminación global</Define>. Muchos juegos la traen calculada de casa y pegada a las paredes, en <C id="tres-dimensiones-sin-gpu">mapas de luz</C>, y por eso en ellos ni se mueven las paredes ni cambia la hora.
+
+Lumen, que salió con el mismo motor que Nanite, lo calcula mientras se juega. Sus autores dicen que el proceso que hay que sustituir dispone de cien mil veces más tiempo <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 3" />, y separan tres problemas:
+
+- Cómo se sigue un rayo por la escena, porque no todas las tarjetas saben hacerlo y las que saben no siempre van lo bastante deprisa <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 4" />.
+- De dónde sale la luz del sitio en el que ha dado, que a su vez ha rebotado varias veces <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 10" />.
+- Qué se hace con el ruido, cuando harían falta cientos de rayos por píxel y no hay tiempo ni para uno <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 12" />.
+
+La solución de los tres se parece mucho a lo que se ha visto hasta aquí. Se guarda lo que ya se sabe, se rehace un poco en cada fotograma y se trabaja donde se nota.
+
+## Un campo que dice cuánto se puede avanzar
+
+<Desarrolla tema="trazar-por-software" />
+
+Imagina que en cada punto del aire hubiera escrito un número, lo que falta hasta la superficie más cercana en cualquier dirección. Eso es un <Define id="campo-de-distancias-con-signo">campo de distancias con signo</Define>, y el signo es para cuando el punto está dentro de algo. Un rayo que lea «1,40» puede avanzar 1,40 metros sin mirar, porque en esa distancia no hay nada. Allí vuelve a leer:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/esferas" archivo="esferas.cpp" region="sigue" />
+
+En una habitación de diez metros, con una bola y dos armarios:
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/esferas" paso="esferas" />
+
+La mitad de los rayos llega en 8 saltos o menos. Los que dan muchos pasan rozando algo, porque al lado de una pared los números son pequeños aunque el camino esté libre.
+
+Al preparar cada modelo, Lumen calcula su campo y lo guarda en una rejilla, solo cerca de la superficie y con un byte por muestra <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 34" />. Las dos últimas líneas del programa son lo que pasa entonces con lo que es muy fino. Hay un tabique de 6 centímetros y una muestra cada 20:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/esferas" archivo="esferas.cpp" region="tabique" />
+
+El tabique cae entre dos muestras, y las dos dicen «7 centímetros». En medio se interpola entre 7 y 7, así que el campo no llega a cero en ningún sitio y los rayos pasan. Los 73 que no lo cruzan es que iban casi paralelos y no han llegado. Si al otro lado es de día, la luz entra en la habitación a oscuras a través de la pared. La cura de Lumen es engordar las cosas medio paso de la rejilla. Para no perder las sombras de lo que se toca, el engorde empieza en cero y crece según el rayo se aleja <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="pp. 48–52" />.
+
+¿Y por qué no usar el <C id="trazado-de-rayos">circuito de trazar rayos</C>, que da con el triángulo exacto? Se puede, y Lumen lo usa si se lo piden. Depende de la escena. En una PS5 a 1080p, la cueva de la primera demostración, con unas cien mallas amontonadas en cada punto de la pared, costaba 0,94 ms con el campo de toda la escena junta y 10,03 con el circuito. En otra, *Lyra*, donde las mallas casi no se solapan, 1,21 y 1,41 <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="pp. 134 y 135" />.
+
+## La luz de cada superficie se guarda
+
+<Desarrolla tema="cache-de-superficies" />
+
+El campo dice dónde ha dado el rayo y hacia dónde mira la superficie, pero no de qué color es. No hay triángulos, y sin ellos no hay coordenada de textura <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="pp. 6 y 57" />.
+
+Lumen le hace fotos a cada modelo desde los lados, de frente, y guarda en ellas el color, la normal y también la luz que recibe. A cada una la llama tarjeta. Cuando un rayo da en un sitio, se busca qué tarjetas lo ven y se lee de ahí. El conjunto es la caché de superficies. En <C id="tres-dimensiones-sin-gpu">Quake</C> ya había una con ese nombre y era otra cosa, texturas ya iluminadas para no repetir el producto al pintar la pared. Esta la leen los rayos, y el jugador no la ve nunca directamente.
+
+Con la luz guardada, los rebotes salen casi gratis. Al calcular la luz de una tarjeta se lanzan rayos, y lo que leen es la luz que las otras tenían hace un momento, donde ya estaba el rebote anterior. Un rebote más llega en cada vuelta.
+
+Pero no da tiempo a rehacerlas todas. Hay un presupuesto de téxeles por fotograma, 1024 × 1024 para la luz directa y 512 × 512 para la que rebota, y se elige a quién le toca con una resta <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 74" />:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/luz" archivo="cache.cpp" region="prioridad" />
+
+`usado` es el último fotograma en que un rayo leyó de ese trozo, y `hecho`, el último en que se calculó. Si nadie lo mira, la resta no crece. El programa tiene 4096 trozos, rehace 128 en cada fotograma, y la cámara, que gira despacio, va usando 512:
+
+<Predice
+  id="quien-se-rehace-antes"
+  pregunta="Rehaciéndolos por turno, uno detrás de otro, la luz que se ve tiene 15 fotogramas de vieja, de media. ¿Y con la resta?"
+  ejemplo="dibujo-dirigido-por-gpu/luz"
+  paso="cache"
+>
+  <Opcion>Unos 15, porque se rehacen los mismos 128</Opcion>
+  <Opcion>Unos 8, la mitad</Opcion>
+  <Opcion correcta>Menos de 2</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/luz" paso="cache" />
+
+De los 4096 solo importan 512, y con 128 por fotograma se les da la vuelta en cuatro. A 60 fotogramas por segundo, si apagas una lámpara, la última pared se entera en 67 milisegundos. Por turno habría sido medio segundo.
+
+  </Respuesta>
+</Predice>
+
+Las tarjetas también fallan. Un árbol tiene tantas capas que no hay fotos bastantes, y donde no llega ninguna falta luz. Lo prefieren así, porque la luz que falta se nota menos que la que sale de donde no debe <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="pp. 7 y 83" />.
+
+## Pocos rayos, bien repartidos
+
+<Desarrolla tema="sondas-en-pantalla" />
+
+Queda el ruido. A un punto del suelo le puede llegar luz de cualquier lado, y con un rayo por píxel cada uno mira hacia una sola parte. Si la luz entra por un agujero pequeño del techo, casi todos dan en el techo y ven negro, y el que acierta ve demasiado.
+
+Lumen pone un punto cada 16 píxeles, en horizontal y en vertical, y desde ahí lanza todos los rayos juntos, 8 × 8. Es una <Define id="sonda-de-radiancia">sonda de radiancia</Define>, y guarda la luz que trae cada dirección. Los 256 píxeles de alrededor la reparten entre las sondas que tienen más cerca:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/luz" archivo="sondas.cpp" region="reparte" />
+
+Este suelo tiene encima ese techo con un agujero, y en medio, un poste:
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/luz" paso="sondas" />
+
+Con cuatro veces menos rayos, el error medio baja de cinco veces y media lo que hay que medir a la tercera parte. Los 64 rayos de una sonda van uno a cada zona del cielo, y ninguna se queda sin mirar.
+
+La última columna es lo que se paga. Al pie del poste, por el lado que no ve el agujero, debería estar casi a oscuras, y con las sondas hay unas cuatro veces más luz de la cuenta. El poste mide 8 píxeles y cabe entre dos sondas, así que ninguna está en su sombra. Lo que da la fila de un rayo por píxel ahí, 0.000, es suerte. Son ocho píxeles y no ha acertado ninguno.
+
+Por eso Lumen pone más sondas donde hay más relieve, y las sombras de menos de 16 píxeles las calcula aparte, a resolución completa <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="pp. 146, 148 y 168" />.
+
+Antes las sondas se ponían en el aire, en una rejilla por toda la habitación. Una puede quedar dentro de una pared, o repartir su luz a lo que hay al otro lado <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 143" />. Puestas sobre la pantalla están siempre en una superficie que se ve, y solo se reparte entre píxeles del mismo plano.
+
+Con 64 rayos queda ruido todavía. Las sondas cambian de sitio en cada fotograma y el resultado se mezcla con el de los anteriores, que es como tener muchos más. Lo que se mueve deja un rastro de luz vieja detrás <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 166" />.
+
+## Un rayo que pasa de mano en mano
+
+<Desarrolla tema="cadena-de-trazados" />
+
+Hay entonces varias maneras de seguir un rayo, y ninguna gana siempre. Lumen las usa todas, una detrás de otra. Cada una avanza hasta donde se puede fiar, apunta cuánto ha recorrido y si ha chocado, y la siguiente sigue desde ahí <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="pp. 22 y 46" />:
+
+1. Por la pantalla. El rayo se compara con el búfer de profundidad, que tiene todos los detalles, también los de los personajes. Pero no sabe nada de lo que queda fuera de la imagen ni detrás de lo que se ve.
+2. Por el campo de cada modelo, los dos primeros metros <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 44" />.
+3. Por el campo de toda la escena junta, que es más basto y mucho más rápido.
+4. Si no ha dado en nada, lee el cielo.
+
+Con el circuito de trazar rayos, el segundo y el tercero se cambian por él.
+
+El punto delicado es el relevo. Un rayo que en la pantalla pasa por detrás de una columna no sabe si ha chocado o si hay hueco. Si sigue desde donde se perdió, puede que ya esté dentro de la pared. Tiene que volver al último sitio en que estaba seguro de estar en el aire <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 27" />.
+
+Con esto Lumen tiene dos ajustes. Uno va buscando los 60 fotogramas por segundo, con un rayo para la luz difusa por cada 16 píxeles y sin el paso de los dos metros. El otro, para 30, lanza cuatro veces más <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 192" />. En la cueva, en una PS5 y a 1080p, son 2,8 y 4,6 ms por fotograma <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="p. 193" />.
+
+La cuenta no es exacta, y tampoco lo pretende. Para saber qué se deja, hay que hacerla entera una vez, sin mirar el reloj, y eso es <C id="trazado-de-caminos" />.
+
+## Ejercicios
+
+<Ejercicio id="sesenta-y-cuatro-bits" titulo="Sesenta y cuatro bits para un píxel" tipo="lapiz">
+
+En un píxel coinciden tres triángulos. La profundidad ya está en 30 bits, y crece al acercarse:
+
+| Triángulo | Profundidad | Grupo | Triángulo del grupo |
+| --- | --- | --- | --- |
+| Hoja | 5 | 9 | 3 |
+| Rama | 5 | 2 | 100 |
+| Tronco | 4 | 70 000 | 127 |
+
+1. ¿Qué número de 64 bits le corresponde a cada uno, en función de sus tres partes?
+2. ¿Cuál queda en el píxel? ¿Depende de quién llegue antes?
+3. Alguien pone el grupo arriba y la profundidad abajo. ¿Qué se ve?
+4. Tu motor quiere grupos de 256 triángulos. ¿De dónde sacas el bit, y qué pierdes?
+
+<Pista>
+
+Con 7 bits de triángulo y 27 de grupo, la profundidad empieza en el bit 34.
+
+</Pista>
+
+<Solucion>
+
+1. `profundidad · 2³⁴ + grupo · 2⁷ + triángulo`. La hoja es `5 · 2³⁴ + 1155`, la rama `5 · 2³⁴ + 356` y el tronco `4 · 2³⁴ + 8 960 127`.
+2. La hoja, siempre. Empata con la rama en profundidad, y decide el número de grupo, que no significa nada pero es el mismo en todos los fotogramas. El tronco pierde aunque sus bits de abajo sean mucho mayores, porque ni con todos a uno llegarían a valer `2³⁴`. El máximo no depende del orden en que lleguen.
+3. Siempre gana el grupo de número más alto, y aquí se vería el tronco por delante de la hoja. En la escena entera, los objetos se pintarían por el orden en que se apuntaron en la lista.
+4. Del grupo, que baja a 26 bits y se queda en 67 millones, o de la profundidad, que baja a 29 y tiene la mitad de valores distintos. Los del grupo suelen sobrar. En el fotograma de la demostración de Nanite había menos de 200 000 a la vista, que caben en 18.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="girar-deprisa" titulo="Cuánto trabaja la segunda fase" tipo="instrumento">
+
+En el instrumento de la primera página hay una calle con objetos detrás de las fachadas.
+
+1. Avanza despacio y apunta cuántos objetos dibuja la segunda fase en cada fotograma. Luego gira la cámara deprisa.
+2. ¿En qué movimiento queda más gente en duda y sin dibujar, y en cuál se dibuja más de la cuenta?
+3. Quita la segunda fase. ¿Qué se ve mal, y durante cuánto?
+
+<Pista>
+
+La primera fase puede equivocarse de dos maneras, dibujando algo que hoy ya no se ve o dejando en duda algo que hoy sí. Mira qué le cuesta a la imagen cada una.
+
+</Pista>
+
+<Solucion>
+
+1. Al avanzar se añaden unos pocos, los que estaban justo detrás de un canto. En la ciudad de este capítulo eran 10 grupos con un paso de un metro y 735 con diez metros de lado.
+2. Avanzando es cuando más queda en duda, porque casi todo lo de ayer sigue valiendo. En un giro rápido entra por un lado una franja de la que ayer no se sabía nada, y la primera fase la dibuja sin preguntar. Se dibuja de más, y la segunda fase tiene poco que hacer.
+3. Falta lo que acaba de asomar, y aparece en el fotograma siguiente, porque para entonces ya hay una pirámide en la que se ve. Con la cámara en marcha, los cantos de las fachadas parpadean. Es el fallo que tenían las consultas que no esperaban en <C id="dibujar-menos" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="casillas-mas-finas" titulo="Casillas más finas" tipo="codigo">
+
+La prueba deja pasar la mitad de lo que está tapado. A alguien se le ocurre mirar un nivel con las casillas más pequeñas, que resumen menos, y en esta función cambia `ceil` por `floor`:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/ciudad" archivo="descarte.comp" region="tapada" />
+
+Se dibuja menos y el juego va mejor. De vez en cuando, algo que se ve por una rendija entre dos paredes desaparece un momento.
+
+1. ¿Cuántas casillas puede tocar ahora una caja a lo ancho?
+2. ¿Cuáles lee la función? Dibuja una caja con la que falle.
+3. Quédate con el nivel fino y arréglalo. ¿Cuántas lecturas hacen falta?
+
+<Pista>
+
+En el nivel de antes la caja medía una casilla como mucho. En el de abajo, las casillas miden la mitad.
+
+</Pista>
+
+<Pista>
+
+Coloca una caja de casi dos casillas de ancho, un poco corrida, y marca las cuatro esquinas.
+
+</Pista>
+
+<Solucion>
+
+1. La caja mide ahora hasta dos casillas, y si no empieza justo en una frontera toca tres.
+2. Lee las cuatro de las esquinas, igual que antes. Cuando eran dos por dos no había otras. Con tres por tres, la cruz del centro se queda sin leer. Si el hueco por el que se ve el objeto cae ahí, las esquinas dicen que está tapado.
+3. Hay que leer las nueve:
+
+<Codigo ejemplo="dibujo-dirigido-por-gpu/piramide" archivo="piramide.cpp" region="nueve" />
+
+<Salida ejemplo="dibujo-dirigido-por-gpu/piramide" paso="fina" />
+
+Con las cien mil cajas de antes, el cambio borra 602 que se veían. Son tan pocas que en una partida corta puede no verlas nadie. Leyendo las nueve no borra ninguna, y se quitan 24 478 en lugar de 18 406. Nueve lecturas en vez de cuatro, para dibujar bastante menos. Nanite va por este camino y deja que la caja ocupe 4 × 4 <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 17" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="medio-giga-para-una-isla" titulo="Medio giga para una isla" tipo="diseno">
+
+Un juego pasa en una isla con 200 modelos escaneados, de 5 millones de triángulos cada uno, repetidos miles de veces. Para la geometría hay 512 MB en la tarjeta. La consola dibuja a 2560 × 1440 y el disco da 2 GB por segundo.
+
+Para hacerse una idea, los modelos de la primera demostración de Nanite sumaban 433 millones de triángulos. Con todos los niveles eran 882, y en la memoria habrían ocupado 7,67 GB <F id="15_pap_2021_karis_stubbe_wihlidal_nanite_siggraph" en="p. 144" />.
+
+1. ¿Cuánto ocupan los 200 modelos con todos sus niveles? ¿Qué parte cabe?
+2. Si hiciera falta un triángulo por píxel, ¿cuánta memoria sería? ¿Por qué no basta con eso?
+3. Las páginas son de 128 KB. El jugador da media vuelta en un cuarto de segundo. ¿Cuántas páginas pueden llegar en ese tiempo? ¿Qué se ve mientras?
+4. ¿Qué dejarías cargado siempre? ¿Y qué harías cuando la escena pida 700 MB?
+
+<Pista>
+
+Con esas cifras sale a unos 8,7 bytes por triángulo, contando los de todos los niveles.
+
+</Pista>
+
+<Pista>
+
+Dos copias del mismo modelo a la misma distancia usan las mismas páginas.
+
+</Pista>
+
+<Solucion>
+
+1. Son 1000 millones de triángulos, algo más de 2000 con todos los niveles, y ocupan unos 17,7 GB. Cabe un 3 %.
+2. Hay 3,7 millones de píxeles, y a 8,7 bytes son 32 MB. En la memoria hay sitio para 59 millones de triángulos, dieciséis por píxel. Lo que la llena es la variedad. Cada modelo distinto a cada distancia distinta es otro trozo de grafo, las páginas traen familias enteras, y mucho de lo cargado está detrás de algo o acaba de salir de la pantalla.
+3. En 0,25 segundos llegan 500 MB, casi 4000 páginas. El disco puede cambiar toda la memoria en lo que dura el giro. Queda el retraso, porque la petición sale de la GPU, la recoge la CPU, y tarda en volver unos cuantos fotogramas. Mientras tanto se ve lo que haya, que es más basto, y no hay agujeros. Se puede disimular pidiendo también lo que queda un poco fuera de la imagen.
+4. La primera página de los 200 modelos, 25 MB, para que haya algo que dibujar pase lo que pase, y las medidas de todas las familias, que hacen falta para saber qué pedir. Si se piden 700, yo subiría el error que se tolera, por ejemplo de 1 píxel a 1,3, y la escena pierde un poco en todas partes. Si se deja que falte lo último de la cola, unos sitios se quedan bastos al lado de otros perfectos, y en cada fotograma pueden ser distintos.
+
+A los artistas ya no se les pone límite de triángulos por modelo, y hay que ponerles otro. Doscientos modelos muy distintos en la misma plaza cuestan más memoria que uno repetido diez mil veces.
+
+</Solucion>
+
+</Ejercicio>

@@ -277,6 +277,118 @@ test('una retícula de cientos de copias se pinta entera de una manera, sin cost
   expect(repartos.at(-1)?.copias).toEqual([]);
 });
 
+test('una retícula de decenas de miles de copias cuesta lo mismo se mire desde donde se mire', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await abrir(page);
+  await page.addStyleTag({ content: 'figure { margin: 50px !important; width: 1100px; height: 700px }' });
+  const cuentas = await page.evaluate(() => {
+    window.escena.retirar();
+    // Aquí solo se cuentan. Sin tarjeta, pintar tantos deja al navegador ocupado varios minutos.
+    const { gl } = window.motor;
+    const pinta = gl.drawElementsInstanced.bind(gl);
+    gl.drawElementsInstanced = () => undefined;
+    const LADO = 256;
+    const cuentas = [40, 80, 160, 400].flatMap((distancia) =>
+      [0, 90, 200].map((grados) => {
+        const escena = window.motor.montar(document.querySelector('figure') ?? document.body, {
+          metros: 1e-3,
+          pose: { mira: [0, 0, 0], distancia, grados, altura: 26 },
+          solidos: [
+            {
+              id: 'vasos',
+              forma: 'vaso',
+              en: [-LADO / 2, 0, -LADO / 2],
+              mide: [0.7, 3, 0.7],
+              pared: 0.07,
+              material: 'cobre',
+              copias: { cuantas: [LADO, 1, LADO], paso: [1, 1, 1] },
+            },
+          ],
+        });
+        escena.fijar({ levanta: 1, materia: 1, sombra: 0 });
+        escena.pintar({ muestras: 1 });
+        const { triangulos } = window.motor.cuentas;
+        escena.retirar();
+        return { distancia, grados, triangulos };
+      }),
+    );
+    gl.drawElementsInstanced = pinta;
+    return cuentas;
+  });
+  for (const { distancia, grados, triangulos } of cuentas) {
+    const donde = `a ${String(distancia)} de distancia y ${String(grados)} grados`;
+    // De cerca, las que se ven separadas tienen cuerpo. Todas serían nueve millones de triángulos.
+    if (distancia < 200) expect(triangulos, donde).toBeGreaterThan(20_000);
+    else expect(triangulos, donde).toBeLessThan(1000);
+    expect(triangulos, donde).toBeLessThan(2.5e6);
+  }
+});
+
+test('entre las copias de una retícula grande, el suelo está en sombra por lejos que quede', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await abrir(page);
+  await page.addStyleTag({ content: 'figure { margin: 50px !important; width: 900px; height: 600px }' });
+  const suelo = await page.evaluate(() => {
+    window.escena.retirar();
+    const { gl } = window.motor;
+    const suelo = {
+      id: 'suelo',
+      forma: 'caja',
+      en: [0, -1, 0],
+      mide: [130, 1, 260],
+      material: 'papel',
+    } as const;
+    const pilares = {
+      id: 'pilares',
+      forma: 'caja',
+      en: [-64, 0, -128],
+      mide: [0.6, 4, 0.6],
+      material: 'electrodo',
+      copias: { cuantas: [128, 1, 256], paso: [1, 1, 1] },
+    } as const;
+    // Se mira a lo largo de un pasillo entre dos filas, que se ve hasta el fondo.
+    const PASILLO = 0.5;
+    const claridades = (solidos: Montaje['solidos']): readonly number[] => {
+      const escena = window.motor.montar(document.querySelector('figure') ?? document.body, {
+        metros: 1e-3,
+        pose: { mira: [PASILLO, 0, 0], distancia: 30, grados: 0, altura: 22 },
+        solidos,
+      });
+      escena.fijar({ levanta: 1, materia: 1, sombra: 0 });
+      escena.pintar({ muestras: 1 });
+      const vistas = [0, -20, -40, -60].map((z) => {
+        const { x, y } = escena.enLienzo(0, [PASILLO, 0, z]);
+        const ancho = document.querySelector('canvas')?.clientWidth ?? 1;
+        const punto = new Uint8Array(4);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        const lado = gl.drawingBufferWidth / ancho;
+        gl.readPixels(
+          Math.round(x * lado),
+          gl.drawingBufferHeight - Math.round(y * lado),
+          1,
+          1,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          punto,
+        );
+        return punto[1] ?? 0;
+      });
+      escena.retirar();
+      return vistas;
+    };
+    return { solo: claridades([suelo]), conPilares: claridades([suelo, pilares]) };
+  });
+  // En la primera posición manda el mapa del sol de siempre, y desde la tercera, el de lejos.
+  const [cerca = 0, ...lejos] = suelo.conPilares;
+  expect(Math.min(...suelo.solo), 'sin nada encima, le da la luz').toBeGreaterThan(cerca * 1.25);
+  for (const uno of lejos)
+    expect(uno, `entre los pilares: ${suelo.conPilares.join()}`).toBeLessThan(cerca * 1.1);
+});
+
 test('cuando se mueve una pieza, a la tarjeta solo va esa', async ({ page }) => {
   await abrir(page);
   const subidos = await page.evaluate(() => {
@@ -461,9 +573,9 @@ test('abierto y sin nada levantado ya compila, para que la primera imagen no esp
   );
   await expect(page.locator('body')).toHaveAttribute('data-listo', 'true');
   // Todos, también los del corte, y ahí se para.
-  await expect.poll(() => page.evaluate(() => window.enlaces), { timeout: 30_000 }).toBe(13);
+  await expect.poll(() => page.evaluate(() => window.enlaces), { timeout: 30_000 }).toBe(14);
   await page.waitForTimeout(500);
-  expect(await page.evaluate(() => [window.enlaces, window.motor.cuentas.imagenes])).toEqual([13, 0]);
+  expect(await page.evaluate(() => [window.enlaces, window.motor.cuentas.imagenes])).toEqual([14, 0]);
 });
 
 test('no encarga otra imagen a una tarjeta que no ha acabado la anterior', async ({ page }) => {

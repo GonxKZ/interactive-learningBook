@@ -7,7 +7,7 @@ import type { Gl, Mapa } from './gpu.ts';
 import { LADO_DE_LAS_TINTAS as LADO } from './sombreadores.ts';
 
 /** Unidad de textura en la que se leen. */
-export const SITIO_DE_LAS_TINTAS = 10;
+export const SITIO_DE_LAS_TINTAS = 11;
 
 export class Tintas {
   private readonly gl: Gl;

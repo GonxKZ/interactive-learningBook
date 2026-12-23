@@ -22,13 +22,19 @@ const RECETAS: ReadonlyMap<string, Receta> = new Map([
   ['tintas', [sombreadores.LETRA_VERTICES, sombreadores.TINTA_DEL_TEXTO, 'TINTAS']],
   ['letra', [sombreadores.LETRA_VERTICES, sombreadores.LETRA]],
   ['identidad', [VERTICES, IDENTIDAD]],
+  // Solo lo usan las retículas de miles de copias, donde su superficie se desvanece.
+  ['fondo', [VERTICES, sombreadores.FONDO, 'CORTE']],
   // Calculan la sección píxel a píxel: solo se usan con lo que un corte parte.
   ['solidoCorte', [VERTICES, SOLIDO, 'CORTE']],
   ['sombraCorte', [VERTICES, SOMBRA, 'CORTE']],
   ['papelCorte', [VERTICES, SILUETA, 'PAPEL', 'CORTE']],
   ['identidadCorte', [VERTICES, IDENTIDAD, 'CORTE']],
 ]);
+/** Lo que no hace falta en todas las láminas. */
+export type Aparte = 'corte' | 'fondo';
 const esDelCorte = (nombre: string): boolean => nombre.endsWith('Corte');
+const haceFalta = (nombre: string, tambien: readonly Aparte[]): boolean =>
+  esDelCorte(nombre) ? tambien.includes('corte') : nombre !== 'fondo' || tambien.includes('fondo');
 export const NOMBRES: readonly string[] = [...RECETAS.keys()];
 
 export class Programas {
@@ -45,10 +51,10 @@ export class Programas {
     this.gl = gl;
   }
 
-  /** Si ya están todos o, sin `conCorte`, todos menos los del corte. */
-  estan(conCorte: boolean): boolean {
+  /** Si ya están los que usan todas las láminas, y los de aparte que se pidan. */
+  estan(tambien: readonly Aparte[] = []): boolean {
     const faltan = this.enMarcha === null ? this.quedan : [this.enMarcha.nombre, ...this.quedan];
-    return faltan.every((nombre) => !conCorte && esDelCorte(nombre));
+    return !faltan.some((nombre) => haceFalta(nombre, tambien));
   }
 
   /** Si ese se puede usar sin esperar a la tarjeta. */
@@ -57,10 +63,10 @@ export class Programas {
   }
 
   /**
-   * Si el último ya está, empieza el siguiente; los del corte, solo si se piden. Se llama en cada fotograma y no espera a
+   * Si el último ya está, empieza el siguiente; los de aparte, solo si se piden. Se llama en cada fotograma y no espera a
    * nadie. Devuelve si ha empezado uno.
    */
-  avanzar(conCorte: boolean): boolean {
+  avanzar(tambien: readonly Aparte[] = []): boolean {
     if (this.enMarcha !== null) {
       const { nombre, programa } = this.enMarcha;
       if (!programa.listo()) return false;
@@ -75,7 +81,7 @@ export class Programas {
         this.quedan = this.quedan.filter((uno) => !esDelCorte(uno));
       }
     }
-    const nombre = this.quedan.find((uno) => conCorte || !esDelCorte(uno));
+    const nombre = this.quedan.find((uno) => haceFalta(uno, tambien));
     if (nombre === undefined) return false;
     this.enMarcha = { nombre, programa: this.crear(nombre) };
     return true;

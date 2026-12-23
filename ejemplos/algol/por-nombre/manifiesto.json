@@ -1,0 +1,14 @@
+{
+  "id": "algol/por-nombre",
+  "titulo": "Una suma que recibe la fórmula",
+  "archivos": ["suma.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Por valor y por nombre",
+      "orden": "gcc -std=c23 -Wall -Wextra suma.c -o suma && ./suma",
+      "espera": { "clase": "exito", "salida": { "contiene": "por nombre: 100" } }
+    }
+  ],
+  "determinista": true
+}

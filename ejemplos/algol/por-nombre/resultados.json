@@ -1,0 +1,29 @@
+{
+  "id": "algol/por-nombre",
+  "huella": "9f055bbb55308f5285a3304e86aa6f8b213efce7a42f5900e36c829a3891ae84",
+  "huellas": {
+    "manifiesto": "27c811c0306b82825507600d144a4122cd9498862c4e8523fc1b3b975de80a65",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "60aee313320846ce4fd72548917733149ad03294cd4a31a684aa4c442c09d836"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:04:36.831Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra suma.c -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma(i, v[i], 4) por valor:  120\nsuma(i, v[i], 4) por nombre: 100, y el argumento se ha calculado 4 veces\nsuma(i, i * i, 4) por nombre: 30\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "algol/sin-pila",
+  "huella": "16690b3efbbc8fa7015c5e71d3ef0b4961a64fd8397f374de3f59f6ec706ac2d",
+  "huellas": {
+    "manifiesto": "e03b2e0bf795cbb11b5909be023084c27275968bd34613a0a5fe64edd16567f3",
+    "archivos": [
+      {
+        "nombre": "factorial.c",
+        "huella": "aa448b3eb9768e9234f840fd93fe9da1d928f1321a63e09be2cdd13f92429672"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:04:36.976Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra factorial.c -o factorial && ./factorial",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con un sitio fijo: 0\ncon un sitio nuevo en cada llamada: 120\n",
+      "errores": ""
+    }
+  ]
+}

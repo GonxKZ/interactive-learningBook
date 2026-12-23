@@ -1,0 +1,484 @@
+Hay dos tablas hash con un millón de casillas cada una. Las dos guardan las mismas claves y están llenas hasta los siete octavos. La primera usa sondeo lineal, como las de <C id="tablas-hash">Tablas hash</C>. Se le pide un millón de claves que no tiene y, para saber que cada una no está, compara de media con otras 31,74.
+
+<Predice
+  id="las-que-lee"
+  pregunta="A la segunda tabla se le piden las mismas claves. ¿Con cuántas de las que guarda compara cada una, de media?"
+  ejemplo="swisstables/suiza"
+  paso="contar"
+>
+  <Opcion>Con unas quince</Opcion>
+  <Opcion>Con dos o tres</Opcion>
+  <Opcion salida="0.8750 suiza        1.07      1.11         0.24      2.12      47.2 %">Con menos de una</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="swisstables/suiza" paso="contar" />
+
+En la última fila, 0,24. De cada cuatro búsquedas, al menos tres acaban sin haber leído ninguna clave.
+
+  </Respuesta>
+</Predice>
+
+Para decir que algo no está sin mirar lo que hay, la tabla tiene que guardar algo más que las claves. Guarda un byte por casilla. Se llama <Define id="swisstable">SwissTable</Define> y la contaron los autores de Abseil, la biblioteca de C++ de Google <F id="abseil-2026-swisstables" en="«Swiss Tables Design Notes»" />.
+
+Vamos a construir una entera, que cabe en poco más de cien líneas, y a medirla contra la tabla de C++ y contra la de Rust, que es de esta familia. También veremos lo que se pierde al usarla y cómo se puede atascar, a ella y a casi cualquier otra, con cuarenta mil claves bien elegidas.
+
+## Lo que cuesta un nodo
+
+<Desarrolla tema="lo-que-cuestan-los-nodos" />
+
+A `std::unordered_map` no se le puede hacer esto. La norma le exige que <Epi c="norma">las referencias a sus elementos sigan valiendo cuando la tabla crece</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.2.8.1, párr. 9" />. Un elemento que está dentro del array se tendría que mudar con él, así que cada pareja va en su propio trozo de memoria, en un nodo, y el array guarda direcciones.
+
+Leer una clave cuesta entonces tres lecturas, la casilla, el nodo de delante y el nodo. Cada una trae la dirección de la siguiente, así que no se pueden pedir a la vez, y si la tabla es mucho más grande que la caché son hasta tres viajes a la memoria, uno detrás de otro. Más abajo está medido.
+
+Meter una clave también sale caro. `emplace` casi siempre pide memoria para el nodo antes de saber si la clave estaba, y si estaba lo tira <F id="abseil-2026-swisstables" en="«Allocation Optimizations»" />.
+
+Las tablas abiertas se ahorran todo eso, y a cambio no se pueden llenar. Vuelve a la primera salida y baja por las filas del sondeo lineal. A 0,4375 compara con una clave por fallo. A 0,75, con siete y media. A 0,875, con treinta y dos. Si las claves son números de 8 bytes, están seguidas y se comparan deprisa. Con textos es peor, porque un `std::string` largo tiene las letras en otra parte, y cada comparación puede ser otro viaje.
+
+Se puede acortar el camino, que es lo que hacía Robin Hood. Aquí se va a hacer otra cosa, descartar claves sin leerlas.
+
+## Un hash partido en dos
+
+<Desarrolla tema="h1-y-h2" />
+
+La función hash da 64 bits. Para elegir entre un millón de casillas bastan veinte, y los otros cuarenta y cuatro se tiraban, aunque son bits tan buenos como los primeros y también dicen algo de la clave. Abseil parte el número en dos. <Epi c="implementacion">H1, de 57 bits, dice dónde se empieza a buscar. H2, los 7 que quedan, se guarda en la tabla</Epi> <F id="abseil-2026-swisstables" en="«Metadata Layout»" />.
+
+<Codigo ejemplo="swisstables/suiza" archivo="suiza.hpp" region="trozos" />
+
+En esta tabla H2 son los siete bits de abajo. Podrían ser otros, con una condición. Tienen que ser bits que no se hayan usado para elegir el sitio. Si H2 saliera de los mismos, todas las claves que quieren un sitio tendrían el mismo H2, y no serviría para distinguirlas.
+
+Al buscar se compara primero H2 con el que hay guardado. Si es distinto, la clave de esa casilla no es la buscada, y no hace falta leerla. Si es igual, puede que sí. Siete bits dan 128 valores, de modo que una clave cualquiera coincide por casualidad una vez de cada 128. Las otras 127 quedan descartadas.
+
+## Un byte por casilla
+
+<Desarrolla tema="bytes-de-control" />
+
+Los siete bits se guardan en un byte y sobra uno, que dice si en la casilla hay clave. A cada casilla le corresponde así un <Define id="byte-de-control">byte de control</Define>. Este es el de una vacía.
+
+<Bytes valor={-128} tipo="int8" editable />
+
+Apaga el primer bit y habrá una clave dentro, con H2 igual a cero. Cambia los otros siete y verás el H2 de otras claves. Mientras el primero esté apagado hay clave. Con él encendido quedan 128 combinaciones para decir otras cosas, y el programa solo usa dos.
+
+<Codigo ejemplo="swisstables/suiza" archivo="suiza.hpp" region="estados" />
+
+Para qué sirve la casilla borrada se verá al quitar claves. Abseil hace el mismo reparto, un bit de control y los siete de H2, y entre los dos distinguen si la casilla está vacía, borrada u ocupada <F id="abseil-2026-swisstables" en="«Metadata Information»" />.
+
+Un byte por casilla parece poco, y hay que echar la cuenta entera porque las casillas vacías también lo llevan. Con parejas de 16 bytes, cada casilla gasta 17. Con la tabla a siete octavos salen 17 / 0,875, unos 19 bytes por clave. Si acaba de crecer y está a la mitad de eso, son 39. En `std::unordered_map`, un nodo con la misma pareja ocupa 24 y su casilla 8, que suman 32 si hay tantas casillas como claves, sin contar lo que el asignador añade a cada nodo. Unas veces gana una y otras la otra.
+
+Los bytes no van al lado de cada pareja. Van todos juntos en un array aparte, y eso es lo que permite el paso siguiente. Este es un grupo de dieciséis casillas donde se han metido las claves del 1 al 11.
+
+<Salida ejemplo="swisstables/un-grupo" paso="ejecutar" />
+
+La primera línea son los dieciséis bytes. Los cinco `80` del final son casillas vacías. La clave 1 y la 6 tienen el mismo H2, `35`, y no pasa nada. Al buscar la 7 coincide la casilla 6, que es la suya. La 12 no está, y aun así coincide la casilla 1, porque la clave 2 tiene también `6b`. Ahí hay que leer la clave para darse cuenta de que es otra.
+
+## Dieciséis comparaciones en una
+
+<Desarrolla tema="grupo-de-dieciseis" />
+
+Los procesadores x86-64 tienen registros de 128 bits, donde caben dieciséis bytes, y una instrucción que compara los de dos registros por parejas, todas a la vez. En <C id="simd">Una instrucción, muchos datos</C> están las demás. Con tres pasos se compara H2 con un grupo entero.
+
+<Codigo ejemplo="swisstables/suiza" archivo="suiza.hpp" region="grupo" />
+
+`_mm_set1_epi8` hace dieciséis copias de H2. `_mm_cmpeq_epi8` las compara con los bytes de control y deja `ff` donde son iguales y `00` donde no. `_mm_movemask_epi8` coge el bit de arriba de cada uno de los dieciséis resultados y los junta en un número. Ese número es la máscara, y tiene un 1 por cada casilla que hay que mirar. Es la misma función que enseñan los autores de Abseil <F id="abseil-2026-swisstables" en="«Metadata Lookup»" />.
+
+`sin_clave` se ahorra hasta la comparación. Los bytes de las casillas vacías y de las borradas empiezan por 1 y los demás por 0, así que con juntar los bits de arriba ya está.
+
+<Lamina id="lam-swisstable-grupo-de-control" recorrido="acierto" />
+
+En las instrucciones que genera el compilador se reconocen los tres pasos.
+
+<RayosX id="rx-swisstable-coincidencia-h2" />
+
+Comparar y juntar son una instrucción cada uno. Copiar el byte cuesta más con el x86-64 básico, que no sabe hacerlo de una vez y va doblando las copias. AVX2 trae una instrucción para eso. De todas formas la copia se hace una vez por búsqueda.
+
+Falta recorrer la máscara. Lo normal es que tenga un uno o ninguno, y un bucle de dieciséis vueltas sería tirar el tiempo que se acaba de ganar. Hay un truco que va de uno en uno. Avanza y fíjate en cómo cambia `mascara`.
+
+<Ejecucion id="swisstables/mascara" />
+
+`std::countr_zero` cuenta los ceros que hay a la derecha del primer uno, y esa es su posición. `mascara & (mascara - 1)` lo borra. Al restar 1, el uno de más a la derecha pasa a cero y los ceros que tenía detrás pasan a uno, y con el AND no queda nada de ninguno. El bucle da tantas vueltas como unos hay.
+
+En la escena, a H2 se le llama etiqueta. Dos tablas buscan lo mismo. Una compara los dieciséis bytes de golpe y la otra, uno a uno. Antes de darle, decide qué se ahorra la primera.
+
+<Laboratorio id="lab08" escena="tablas/dieciseis-de-un-vistazo" />
+
+Ya se puede calcular el 0,24 del principio. En los grupos por los que pasa una búsqueda hay unas cuantas claves, y cada una coincide por casualidad una vez de cada 128.
+
+<Ecuacion id="ec-claves-que-se-leen-de-mas" />
+
+Baja los bits de H2 y verás para qué hacen falta siete. Cada bit que se quita dobla las claves que se leen para nada. En la escena se comparan siete con dos.
+
+<Laboratorio id="lab08" escena="tablas/siete-bits-bastan" />
+
+## Cuando el grupo está lleno
+
+<Desarrolla tema="sondeo-entre-grupos" />
+
+Esta es la búsqueda completa.
+
+<Codigo ejemplo="swisstables/suiza" archivo="suiza.hpp" region="buscar" />
+
+Si en el grupo ninguna clave es la buscada, hay dos posibilidades. Queda alguna casilla vacía, y entonces la clave no está en la tabla, porque al meterla se habría quedado ahí. O el grupo está lleno, y pudo irse a otro.
+
+El siguiente no es el de al lado. El primer salto es de un grupo, el segundo de dos, el tercero de tres. En una tabla de ocho grupos, empezando por el 0, se pasa por 0, 1, 3, 6, 2, 7, 5 y 4. Son los ocho, sin repetir ninguno, y uno de los ejercicios pide demostrar que pasa siempre que el número de grupos sea potencia de dos.
+
+¿Por qué no ir de uno en uno? Un grupo lleno manda al de al lado lo que no le cabe, este se llena antes y manda más al siguiente. Se forman tramos, como en el sondeo lineal. Si los saltos van creciendo, dos claves que empezaron en grupos vecinos se separan enseguida.
+
+Una casilla borrada no corta la búsqueda y una vacía sí <F id="abseil-2026-swisstables" en="«Metadata Lookup»" />. En el código está en una línea, la que compara con `vacia` y no llama a `sin_clave`.
+
+<Instrumento id="ins-sonda-por-grupos" />
+
+## Borrar sin dejar marca
+
+<Desarrolla tema="borrar-en-una-swisstable" />
+
+En una tabla abierta, vaciar una casilla sin más pierde claves, las que pasaron por delante cuando estaba ocupada. Uno de los arreglos era dejar una <T id="lapida">lápida</T>, y aquí hace de lápida el byte de casilla borrada. Lo malo es que las lápidas se acumulan. Con grupos, muchas veces no hace falta ponerla.
+
+<Codigo ejemplo="swisstables/suiza" archivo="suiza.hpp" region="quitar" />
+
+Piensa en un grupo donde queda una casilla vacía. Las vacías se gastan al meter claves, y esta función solo devuelve una si queda otra en el grupo, de modo que cuando se gasta la última ya no vuelve a haber ninguna hasta que se rehaga la tabla entera. Por eso, si hay una, el grupo no ha estado lleno nunca. Y si no ha estado lleno, ninguna clave ha tenido que pasar de largo, y se puede vaciar otra casilla sin perder a nadie.
+
+<Predice
+  id="cuantos-dejan-lapida"
+  pregunta="Una tabla tiene ocupadas siete de cada dieciséis casillas. Se hacen cien mil relevos, y en cada uno sale la clave más antigua y entra una nueva. ¿Qué parte de los borrados deja una lápida?"
+  ejemplo="swisstables/suiza"
+  paso="borrar"
+>
+  <Opcion>Todos</Opcion>
+  <Opcion>Cerca de la mitad</Opcion>
+  <Opcion salida="0.4375                 3.9 %              0                1460               1.05">Menos de uno de cada veinte</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="swisstables/suiza" paso="borrar" />
+
+Solo dejan marca los que se hacen en un grupo que se ha llenado alguna vez, y a media carga hay muy pocos.
+
+  </Respuesta>
+</Predice>
+
+Con la tabla más llena hay más grupos llenos, y más de la mitad de los borrados dejan lápida. Se cuentan como si fueran claves. Cuando entre unas y otras llegan a los siete octavos, la tabla se rehace del mismo tamaño y se queda limpia. Mira la última columna. La tabla a 0,75 busca mejor que la de 0,625, que tiene menos claves. La de 0,625 no ha llegado nunca al límite y arrastra más de nueve mil lápidas, mientras que la otra se ha rehecho dos veces, la última hace poco.
+
+En la escena hay un grupo que se llenó y una clave que se tuvo que ir al otro.
+
+<Laboratorio id="lab08" escena="tablas/la-lapida" />
+
+## Hasta siete octavos
+
+<Desarrolla tema="carga-de-siete-octavos" />
+
+Para saber que una clave no está, con la tabla a siete octavos, parece que tendría que bastar casi siempre con un grupo. Si cada casilla está ocupada con probabilidad 7/8, las dieciséis lo están con probabilidad (7/8)¹⁶, un 12 %. Una de cada ocho o nueve búsquedas pasa al segundo grupo, muy pocas al tercero, y la media es 1 / (1 − 0,12), algo más de 1,1.
+
+El programa del principio ha contado 2,12, casi el doble. Y dice que están llenos el 47 % de los grupos y no el 12.
+
+<Salida ejemplo="swisstables/suiza" paso="reparto" />
+
+La cuenta supone que lo que pasa en una casilla no tiene que ver con las de al lado, y no es así. Las claves no eligen casilla. Eligen grupo, y dentro ocupan las que haya. A cada grupo lo quieren 14 de media, pero unos salen con diez y otros con dieciocho. A un tercio lo quieren dieciséis o más, y esos se llenan. Las que no caben se van a otros, y llenan también a algunos de los que tenían sitio.
+
+Con el dato bueno, la media se acerca. El primer grupo está lleno el 47,2 % de las veces. El de detrás de uno lleno, el 58,5 %, porque recibe lo que le sobra al primero. Si a partir de ahí fuera siempre igual, saldrían 1 + 0,472 / (1 − 0,585), unos 2,1.
+
+Dos grupos son 32 bytes, y muchas veces están en la misma línea de caché. Se puede permitir. Un poco más allá empieza a doler, porque con quince dieciseisavos son ya cuatro. Por eso <Epi c="implementacion">Abseil para en el 87,5 % y dobla la tabla, que se queda a la mitad de llena. Casi siempre está entre 0,4375 y 0,875</Epi> <F id="abseil-2026-containers" en="«absl::flat_hash_map and absl::flat_hash_set»" />. En la primera salida, con 0,4375 las búsquedas que fallan miran un solo grupo.
+
+## Direcciones que dejan de valer
+
+<Desarrolla tema="estabilidad-de-punteros" />
+
+Aquí se guarda una pareja en dos tablas y se apunta dónde está. Después entran otras cien.
+
+<Codigo ejemplo="swisstables/suiza" archivo="punteros.cpp" region="guardar" />
+
+<Salida ejemplo="swisstables/suiza" paso="punteros" />
+
+En la tabla plana las parejas están dentro del array. Al crecer se pide otro, se copian y se libera el viejo, y `en_la_plana` apunta a memoria que ya no es de nadie. `std::unordered_map` tiene lo que se llama <Define id="estabilidad-de-punteros">estabilidad de punteros</Define>, y la paga con un nodo por pareja.
+
+En la escena caben catorce claves y se mete la decimoquinta. Busca la 23 antes y después.
+
+<Laboratorio id="lab08" escena="tablas/cuando-se-llena" />
+
+Cambiar `std::unordered_map` por `absl::flat_hash_map` en un programa que guarda direcciones compila sin un solo aviso y falla más tarde, cuando la tabla crezca. Según la documentación de Abseil, <Epi c="implementacion">en `flat_hash_map` dejan de valer iteradores, referencias y punteros cuando se rehace la tabla</Epi>, y da dos salidas <F id="abseil-2026-containers" en="«Hash Tables»" />.
+
+- Si solo tienen que quedarse quietos los valores, `flat_hash_map<Clave, std::unique_ptr<Valor>>`. Lo que se muda es el puntero.
+- Si tienen que quedarse quietas también las claves, `node_hash_map`. Cada pareja vuelve a tener su nodo, y los bytes de control siguen descartando sin leerlos.
+
+Rust no deja llegar a eso. Guardar una referencia a un valor y meter otra clave es un error.
+
+<Codigo ejemplo="swisstables/prestada" archivo="prestada.rs" />
+
+<Salida ejemplo="swisstables/prestada" paso="compilar" />
+
+`insert` necesita la tabla entera para él, y `portada` todavía la está mirando. En <C id="prestamos">Prestar un valor sin entregarlo</C> están las reglas. Al compilador le da igual si la tabla iba a crecer o no.
+
+## Un orden que cambia
+
+<Desarrolla tema="orden-de-iteracion" />
+
+Recorrer una de estas tablas es ir casilla a casilla, y salen las claves en el orden en que hayan caído. Depende de la función hash, del tamaño y de en qué orden entraron. Si la función lleva además un número al azar, cambia cada vez.
+
+Este programa de Rust mete en una tabla los números 1, 1/2, 1/3… hasta 1/10 000 y los suma según salen.
+
+<Codigo ejemplo="swisstables/suma-de-float" archivo="suma.rs" region="sumar" />
+
+<Predice
+  id="sumas-distintas"
+  pregunta="Se hace cien veces, con cien tablas que tienen lo mismo dentro. ¿Cuántos resultados distintos salen?"
+>
+  <Opcion>Uno</Opcion>
+  <Opcion>Dos o tres</Opcion>
+  <Opcion correcta>Más de diez</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="swisstables/suma-de-float" paso="ejecutar" />
+
+Cada suma de dos `f32` se redondea, y según el orden se redondean cosas distintas. En <C id="error-numerico">Cuando sumar está mal</C> se ve por qué.
+
+  </Respuesta>
+</Predice>
+
+Los autores de Abseil avisan de este caso. Un programa que suma `float` guardados en un `std::unordered_set` da siempre lo mismo, se cambia la tabla por una de las suyas y deja de darlo <F id="abseil-2026-containers" en="«Iteration Order Instability»" />. La norma no prometía ningún orden, pero salía el mismo una y otra vez, y alguien acabó contando con él.
+
+Si el orden importa, hay que ponerlo. Se sacan las claves a un vector, se ordenan y se recorre el vector.
+
+## Todos los bits cuentan
+
+<Desarrolla tema="un-hash-que-reparta-todos-los-bits" />
+
+El hash de un entero, en libstdc++, es el propio entero. Con `std::unordered_map` funciona porque después se divide entre un primo. Aquí se usan unos bits para el grupo y otros para H2, tal como vienen. El programa llena tres cuartos de una tabla de 4096 casillas de cinco maneras distintas.
+
+<Salida ejemplo="swisstables/suiza" paso="bits" />
+
+Con todos los bits mezclados se mira un grupo, y casi nunca una clave de más.
+
+En la segunda fila, los siete bits de abajo del hash valen siempre cero. Las claves se reparten bien entre los grupos, pero todos los bytes de control son iguales y no descartan nada. Una búsqueda que falla lee las doce claves de su grupo y alguna más. Es una tabla sin bytes de control.
+
+En la tercera se ha quedado fijo H1. Todas las claves quieren el grupo 0. Hay 3072, que llenan 192 grupos, y para saber que una no está hay que recorrerlos enteros. H2 sigue haciendo su trabajo. De las tres mil se leen 24, una de cada 128.
+
+Las dos últimas usan la clave tal cual, y son las que te vas a encontrar. Con 1, 2, 3…, cada 128 claves seguidas tienen el mismo H1 y quieren el mismo grupo, donde caben dieciséis. Entre las 3072 quieren solo 25 grupos de los 256, y el resto tiene que ir saltando. Con claves que van de 128 en 128, como las direcciones de objetos de ese tamaño, H2 es siempre cero.
+
+Hace falta que un cambio en cualquier bit de la clave se note en todo el hash, lo que se llama efecto avalancha, y las notas de Abseil lo piden al hablar de H1 y H2 <F id="abseil-2026-swisstables" en="«Metadata Layout»" />. Su `absl::Hash` ya lo cumple. El peligro está en llevarse la función de otra tabla.
+
+## Claves con mala intención
+
+<Desarrolla tema="ataque-de-colisiones" />
+
+Hasta aquí las claves eran malas por casualidad. Un servidor que guarda en una tabla los campos de cada petición tiene claves que elige otro. Si ese otro sabe a qué casilla va cada una, puede mandar solo las que van a la misma. Es un <Define id="ataque-de-colisiones">ataque de colisiones</Define>.
+
+Contra `std::unordered_map` de libstdc++ basta con una multiplicación. El hash es la clave y el número de casillas se puede preguntar o averiguar, porque sale siempre de la misma lista de primos. Que sea primo no protege de nada. Los múltiplos de ese número van todos a la casilla 0.
+
+Contra la tabla de este capítulo hay que trabajar algo más, porque la función mezcla bien. Pero se puede deshacer.
+
+<Codigo ejemplo="swisstables/ataque" archivo="ataque.cpp" region="deshacer" />
+
+Multiplicar por un número impar, con 64 bits, siempre tiene vuelta atrás. Hay otro número que multiplicado por él da 1, y el bucle lo encuentra en unas pocas vueltas. Y hacer un XOR con la propia mitad de arriba se deshace repitiéndolo, porque esa mitad no había cambiado. Quien ataca elige el hash que quiere, calcula la clave que lo da y la manda. Aquí pide que los 32 bits de abajo sean cero, así que todas empiezan en el grupo 0 y tienen el mismo H2.
+
+<Codigo ejemplo="swisstables/ataque" archivo="ataque.cpp" region="claves" />
+
+<Salida ejemplo="swisstables/ataque" paso="cpp" />
+
+Con claves normales, cuarenta mil inserciones tardan unos pocos milisegundos. Con las elegidas, segundos. Fíjate en cómo crece. Al doblar las claves el tiempo se multiplica por cuatro, porque cada una que entra se compara con todas las que ya están. Son 1 + 2 + 3 + … hasta `n`, que da n²/2. Con cuarenta mil claves, ochocientos millones de comparaciones.
+
+La tabla con bytes de control aguanta un poco mejor y cae igual. Leer dieciséis bytes de una vez no ayuda cuando los dieciséis coinciden. Y las cuarenta mil claves ocupan 320 KB, que se mandan en un momento.
+
+## Un número que no sabe nadie
+
+<Desarrolla tema="semilla-aleatoria" />
+
+Mejorar la función no sirve si está publicada, porque quien ataca puede probar claves en su ordenador hasta juntar bastantes. Lo que hace falta es que no la conozca. Es la idea del <T id="hashing-universal">hashing universal</T>. La función se elige al azar cuando se crea la tabla, y lo que promete vale para cualquier juego de claves escogido sin saber cuál ha salido <F id="mit-6046j-2015-lec08" en="p. 2" />.
+
+En la práctica se deja fija la función y se le añade una semilla, un número al azar que entra en la cuenta con la clave. El `HashMap` de Rust lo hace sin que nadie se lo pida.
+
+<Codigo ejemplo="swisstables/semilla" archivo="semilla.rs" region="comparar" />
+
+<Salida ejemplo="swisstables/semilla" paso="ejecutar" />
+
+Dos tablas del mismo programa no están de acuerdo ni en el hash de 12 345. Las claves que atascaban a la de C++ no le hacen nada.
+
+<Salida ejemplo="swisstables/ataque" paso="rust" />
+
+La función también cuenta. <Epi c="implementacion">Rust usa SipHash 1-3, y su documentación dice que está elegida para resistir estos ataques y que podría cambiar por otra.</Epi> Poner una semilla delante de una función floja no arregla nada, y en los ejercicios hay ocho mil claves que lo demuestran.
+
+En la escena, la segunda tabla arranca con una semilla que quien ha elegido las claves no sabía.
+
+<Laboratorio id="lab08" escena="tablas/todas-al-mismo-sitio" />
+
+De paso se arregla algo que salió en el capítulo anterior. Copiar una tabla en otra siguiendo el orden de las casillas formaba un tramo enorme, porque las dos usaban la misma función. Con una semilla distinta en cada una, no pasa.
+
+## La de Rust, medida
+
+<Desarrolla tema="swisstable-en-rust" />
+
+El `HashMap` de Rust es una SwissTable. Lo dice su documentación, que la presenta como una adaptación de la de Google. Eso permite comparar la de este capítulo con una hecha para usarse de verdad.
+
+Para que la comparación sea justa, las tablas abiertas usan la misma función hash, la multiplicación y el XOR de `mezclar`. A la de Rust se le puede dar otra función, y basta con escribir esto.
+
+<Codigo ejemplo="swisstables/ciclos" archivo="medir.rs" region="hash" />
+
+A `std::unordered_map` se le ha dejado la suya, la que usa si no se dice nada, y las mismas casillas que a las demás o el primo siguiente. Las parejas son de 16 bytes. Una fila más repite la de Rust con su función de siempre, la de la semilla. Entre búsqueda y búsqueda hay una `lfence`, como en el capítulo anterior, para medir cada una entera.
+
+<Salida ejemplo="swisstables/ciclos" paso="resumen" />
+
+La fila «nada» es el bucle sin tabla, y sus dieciocho ciclos están sumados en todas las demás.
+
+La de Rust y la nuestra van parecidas. Las dos hacen lo mismo, y con cien líneas ya se tiene la idea entera.
+
+`std::unordered_map` es la última en las cuatro cargas. En la tabla grande tarda entre una vez y media y tres veces lo que las que no tienen nodos.
+
+El sondeo lineal, que no lleva bytes de control ni instrucciones especiales, gana en la tabla grande cuando la clave está. Lee una línea y suele acabar ahí. La SwissTable lee dos, una de bytes de control y otra con la pareja, y no puede pedir la segunda hasta que la primera le ha dicho qué casilla es. En ese caso, todo lo que se gana frente a `std::unordered_map` viene de haber quitado los nodos, y los bytes de control no ponen nada.
+
+Cuando la clave no está cambia todo. A la SwissTable le bastan los bytes de control y casi nunca lee una pareja. A siete octavos y en la tabla grande tarda la mitad que el sondeo lineal, que tiene que llegar hasta una casilla vacía.
+
+La función de Rust cuesta más que una multiplicación, entre diez y treinta ciclos en la tabla pequeña. Es lo que se paga por no poder atascarla. Si las claves las pone tu propio programa, se puede cambiar por otra.
+
+Los bytes de control ganan más con claves caras de comparar. Aquí son números de 8 bytes que están en la propia casilla. Con textos, cada clave descartada es un viaje menos.
+
+<Laboratorio id="lab08" escena="tablas/swisstable-frente-a-lista" />
+
+## De 1986 a los grupos
+
+<Desarrolla tema="de-robin-hood-a-los-grupos" />
+
+Las tablas abiertas llevaban décadas con el mismo problema. Llenas, alguna búsqueda salía larguísima. Pedro Celis dejó escrito en su tesis que ahí preocupa la varianza, lo que se separan los casos unos de otros, más que la media, y propuso que al insertar se quedara el sitio la clave que estuviera más lejos del suyo <F id="celis-1986-robin-hood" en="§2.1, pp. 12 y 13" />. En la cronología de este libro, las <Hito id="ms-1986-modern-hashing-swisstable">tablas hash pensadas para la caché</Hito> empiezan ahí.
+
+Robin Hood reparte la mala suerte y permite dejar de buscar antes. Pero sigue leyendo las claves una a una, y con cada una tiene que calcular a qué distancia está de su sitio.
+
+El hashing cuco puso un tope, dos casillas por búsqueda. El precio es que con dos tablas de una clave por casilla no se pasa de la mitad de la carga, y que las dos casillas están en líneas distintas.
+
+La SwissTable no pone tope. Lo que hace es que una búsqueda larga cueste casi lo mismo que una corta. Como dicen sus autores, al reducir dieciséis candidatas a las que coinciden en H2 con unas pocas instrucciones, se recorren cadenas muy largas sin que se note <F id="abseil-2026-swisstables" en="«Metadata Lookup»" />. Firman el diseño muchas personas, y las notas nombran a cuatro, Sam Benzaquen, Alkis Evlogimenos, Matt Kulukundis y Roman Perepelitsa <F id="abseil-2026-swisstables" en="«Credits»" />.
+
+También deja algo sin resolver. Las parejas se mudan al crecer, cada búsqueda que acierta lee dos sitios y la función hash tiene que ser buena. En <C id="estructuras-aproximadas">Responder «quizá»</C> esta idea de guardar unos pocos bits por clave se lleva hasta el final, y desaparecen las claves.
+
+## Ejercicios
+
+<Ejercicio id="pasar-por-todos" titulo="Pasar por todos los grupos" tipo="lapiz">
+
+Una búsqueda salta 1, 2, 3… grupos cada vez. Con ocho grupos pasa por todos antes de repetir. Demuestra que pasa lo mismo con cualquier potencia de dos. Después prueba con seis grupos.
+
+<Pista>
+
+Tras `i` saltos se ha avanzado i·(i + 1)/2. Supón que después de `i` y de `j` saltos se está en el mismo grupo, y mira qué tiene que dividir a (i − j)·(i + j + 1).
+
+</Pista>
+
+<Solucion>
+
+Sea `m` el número de grupos, potencia de dos, y sean `i` y `j` distintos y menores que `m`, con `i` mayor. Si caen en el mismo grupo, i·(i + 1)/2 y j·(j + 1)/2 se diferencian en un múltiplo de `m`. Multiplicando por dos, `2m` divide a i·(i + 1) − j·(j + 1), que es lo mismo que (i − j)·(i + j + 1).
+
+Esos dos factores se diferencian en 2j + 1, que es impar, así que uno de los dos es impar. Como `2m` es una potencia de dos, tiene que dividir al otro entero. Pero los dos son mayores que cero y menores que `2m`. No puede ser, y los `m` primeros grupos son todos distintos.
+
+Con seis se pasa por 0, 1, 3, 0, 4, 3, 3, 4, 0, 3, 1 y 0, y se repite. El 2 y el 5 no salen nunca. En la demostración falla que un número que no es potencia de dos puede repartirse entre los dos factores.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="menos-bits" titulo="Si H2 tuviera tres bits" tipo="lapiz">
+
+Para gastar menos memoria, alguien propone medio byte de control por casilla, con un bit de estado y tres de H2. La tabla se sigue llenando hasta siete octavos y los grupos siguen siendo de dieciséis casillas. ¿Cuántas claves se leen para saber que una no está? ¿Y cuánta memoria se ahorra con parejas de 16 bytes?
+
+<Pista>
+
+Lo llenos que estén los grupos no depende de H2, así que se siguen mirando 2,12. Usa la ecuación con b = 3.
+
+</Pista>
+
+<Solucion>
+
+En 2,12 grupos hay unas 29,7 claves, y ahora coincide una de cada 8. Se leen 3,7 en vez de 0,23, dieciséis veces más.
+
+Cada casilla pasa de 17 bytes a 16,5, un 3 % menos. Con parejas de 16 bytes no compensa. Con parejas muy pequeñas la cuenta cambiaría, porque el byte pesa más y leer una clave de más cuesta poco si está en la misma línea.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="una-lapida-a-proposito" titulo="Una lápida a propósito" tipo="instrumento">
+
+La escena empieza con una tabla de dieciséis casillas, que crece a los siete octavos. ¿Puede aparecer alguna vez una lápida mientras no crezca? Decídelo antes de probar.
+
+Después pon una capacidad de 32 y consigue una. Busca también un borrado que no la deje.
+
+<Laboratorio id="lab08" escena="tablas/libre" />
+
+<Pista>
+
+Un borrado deja lápida si en el grupo no queda ninguna casilla vacía. ¿Cuántos grupos hay con dieciséis casillas, y cuántas claves le caben antes de crecer?
+
+</Pista>
+
+<Solucion>
+
+Con dieciséis casillas hay un solo grupo y caben catorce claves. Quedan siempre dos vacías por lo menos, así que ningún borrado deja lápida.
+
+Con 32 hay dos grupos y caben veintiocho claves, de sobra para llenar uno. Con la semilla 1 van todas al grupo 0 la 1, la 4, la 11, la 13, la 14, la 17, la 19, la 20, la 28, la 29, la 30, la 36, la 38, la 39, la 41 y la 42. Son dieciséis. Ve metiéndolas, además de las que ya hay, hasta que ese grupo se quede sin casillas vacías. Quita entonces cualquiera de las suyas, y la casilla queda marcada. Una clave que haya caído en el grupo 1, que tiene sitio, se va sin dejar rastro.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="grupos-de-64" titulo="Grupos de sesenta y cuatro" tipo="codigo">
+
+Algunos procesadores tienen registros de 512 bits, y con `_mm512_cmpeq_epi8_mask` comparan 64 bytes de una vez y dejan la máscara en un entero de 64 bits. Escribe la comparación de un grupo de 64 casillas y cuenta cuántos grupos y cuántas claves mira una búsqueda que falla con doce, catorce y quince dieciseisavos de carga. Antes, apuesta en qué irá mejor y en qué irá peor que con dieciséis.
+
+<Pista>
+
+Un grupo mayor se reparte mejor, porque el número de claves que lo quieren se aparta menos de la media en proporción. Pero en cada uno hay más claves que pueden coincidir.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="swisstables/grupo-de-64" archivo="anchos.cpp" region="grupos" />
+
+<Salida ejemplo="swisstables/grupo-de-64" paso="ejecutar" />
+
+Se miran menos grupos. Con quince dieciseisavos, dos en lugar de cuatro, así que se podría llenar más la tabla. Y se leen entre dos y tres veces más claves por fallo, una por búsqueda en el caso peor.
+
+Un grupo de 64 ocupa una línea de caché entera. Uno de dieciséis ocupa la cuarta parte, y cuatro seguidos caben en la misma. En líneas, que es lo que se paga con una tabla grande, la diferencia es menor de lo que parece. No todos los procesadores tienen estas instrucciones, y un programa para repartir tendría que llevar las dos versiones.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="una-semilla-que-no-basta" titulo="Una semilla que no basta" tipo="codigo">
+
+Para defender la tabla del capítulo, alguien propone dos arreglos, `mezclar(k) ^ semilla` y `mezclar(k ^ semilla)`, con una semilla al azar en cada arranque. Encuentra miles de claves que caigan en el mismo grupo de una tabla de 65 536 casillas con cualquiera de los dos, sea cual sea la semilla.
+
+<Pista>
+
+En el primero, mira qué hace la semilla con dos claves que ya tenían iguales los bits que eligen el grupo. En el segundo, piensa en claves que solo se distinguen en los bits de arriba. ¿Hasta dónde llega ese cambio después de multiplicar? ¿Y qué bits eligen el grupo?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="swisstables/semilla-debil" archivo="debil.rs" region="claves" />
+
+<Salida ejemplo="swisstables/semilla-debil" paso="ejecutar" />
+
+Ocho mil claves en un solo grupo de 4096, con las tres semillas. Los grupos cambian de una semilla a otra, y eso a quien ataca le da igual.
+
+Con `mezclar(k) ^ semilla`, dos claves con los mismos bits de grupo los siguen teniendo iguales después del XOR.
+
+Con `mezclar(k ^ semilla)`, la semilla cambia todas las claves a la vez, y dos que solo se diferenciaban en los trece bits de arriba se siguen diferenciando solo en esos. Al multiplicar, un cambio en un bit no llega a los que tiene por debajo, así que el producto cambia de la posición 51 para arriba. El XOR con la mitad de arriba lo baja 32 posiciones, hasta la 19. El grupo se elige con los bits del 7 al 18.
+
+La última columna es la función de Rust. Las mismas claves van a unos 3500 grupos, que es lo que saldría echándolas al azar.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-tabla-pones" titulo="Cambiar de tabla sin romper nada" tipo="diseno">
+
+Un programa usa `std::unordered_map` en cuatro sitios, y alguien quiere pasar los cuatro a `absl::flat_hash_map`. Di qué harías en cada uno.
+
+1. Cuenta palabras de un texto. Se recorre una vez, al final, para escribir las cien más frecuentes.
+2. Guarda las ventanas abiertas de una aplicación por su número. Cada ventana guarda un puntero a la que la abrió, que está en la misma tabla.
+3. Guarda precios en `float`. Cada noche se suman todos y se compara el resultado con el de otro ordenador que hace lo mismo.
+4. Un servidor guarda en una tabla los parámetros que llegan en cada petición.
+
+<Pista>
+
+En cada caso, busca qué da por supuesto el programa sobre las direcciones, sobre el orden y sobre quién elige las claves.
+
+</Pista>
+
+<Solucion>
+
+1. Se puede cambiar sin más. Nadie guarda direcciones, y al sacar las cien más frecuentes hay que ordenar de todas formas. Solo hay que cuidar los empates. Si dos palabras salen las mismas veces, que decida el alfabeto y no el orden de la tabla.
+2. Tal cual no. Al abrir muchas ventanas la tabla crecería y los punteros se quedarían colgando. Basta con `flat_hash_map<int, std::unique_ptr<Ventana>>`, porque lo que tiene que quedarse quieto es la ventana, y su número no. Otra salida es que cada ventana guarde el número de la otra y no su dirección.
+3. El orden de la suma cambiaría, y los dos ordenadores no estarían de acuerdo en los últimos decimales. Ya era frágil antes. Hay que sumar en un orden fijo, por ejemplo el de los identificadores, o guardar los precios en céntimos y sumar enteros. Hecho eso, se puede cambiar la tabla.
+4. Aquí es donde más se gana, porque con `std::unordered_map` cualquiera puede atascarlo. Hace falta una función con semilla y que mezcle bien, y conviene además limitar cuántos parámetros se admiten. Con otra tabla y una función conocida se quedaría igual.
+
+</Solucion>
+</Ejercicio>

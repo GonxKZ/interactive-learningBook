@@ -1,0 +1,40 @@
+{
+  "id": "arrays-vectores-y-listas/indices",
+  "huella": "cafc3ad81dcfa12d49ca218926787197f3206dc778456b18dd483c6a3463baad",
+  "huellas": {
+    "manifiesto": "dbb818468855662c6219d14c92007da21b28e66fd962501ef1620525395a801c",
+    "archivos": [
+      {
+        "nombre": "indices.cpp",
+        "huella": "95e77c56e8e09fda61dcb89eda7cb0367996abf59aabccf71c0960fa666fb7c1"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:29.896Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.33
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 indices.cpp -o indices && ./indices",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  elementos   KiB  puntero   KiB  indice\n       1024     8      4.1     4     5.1\n       2048    16      4.1     8     5.0\n       4096    32      5.1    16     5.2\n       8192    64     10.7    32     6.9\n      16384   128     12.5    64    11.3\n      32768   256     15.1   128    13.8\n      65536   512     21.4   256    16.4\n     131072  1024     49.8   512    24.4\n     262144  2048    115.0  1024    50.8\n     524288  4096    193.2  2048   128.7\n    1048576  8192    226.9  4096   185.5\n    2097152 16384    254.8  8192   219.5\n    4194304 32768    289.8 16384   234.0\n    8388608 65536    290.0 32768   234.5\n",
+      "errores": ""
+    }
+  ]
+}

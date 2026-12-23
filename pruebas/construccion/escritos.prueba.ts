@@ -9,7 +9,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { construir } from './construir.ts';
-import { acentosSueltos } from './marcas.ts';
+import { marcasSueltas } from './marcas.ts';
 
 const CONTENIDO = new URL('../../contenido/', import.meta.url);
 
@@ -83,7 +83,7 @@ describe('los capítulos escritos', () => {
 
   it('no enseñan ninguna marca sin interpretar', () => {
     const sueltos = paginas.flatMap(([capitulo, html]) =>
-      acentosSueltos(html).map((trozo) => `${capitulo}: ${trozo}`),
+      marcasSueltas(html).map((trozo) => `${capitulo}: ${trozo}`),
     );
     expect(sueltos).toEqual([]);
   });

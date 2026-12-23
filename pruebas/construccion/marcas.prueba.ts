@@ -3,9 +3,10 @@
  * pregunta de una predicción, el lugar de una cita) no pasan por Markdown, y sus acentos graves saldrían tal
  * cual en la página. En los capítulos escritos lo mira escritos.prueba.ts.
  */
+import { readdir } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { construir } from './construir.ts';
-import { acentosSueltos } from './marcas.ts';
+import { marcasSueltas } from './marcas.ts';
 
 describe('las marcas de los textos que van en un atributo', () => {
   it('se dibujan: código y cursiva en todos los componentes', async () => {
@@ -22,18 +23,35 @@ describe('las marcas de los textos que van en un atributo', () => {
     expect(registro).not.toMatch(/\[ERROR\]/u);
     expect(bien).toBe(true);
     const html = await leer('libro/marcas/index.html');
-    expect(acentosSueltos(html)).toEqual([]);
+    expect(marcasSueltas(html)).toEqual([]);
     for (const dicho of ['recibir', 'mapa', 'main', 'for', '-Wall'])
       expect(html).toContain(`<code>${dicho}</code>`);
     expect(html).toContain('<em>algo</em>');
     expect(html).toContain('aria-label="Nota: Al recibir le falta algo"');
+
+    // Y las páginas del glosario, que se construyen con cualquier libro.
+    const palabras = (await readdir(new URL('../../contenido/ontologia/', import.meta.url)))
+      .filter((archivo) => /^[^_.][^.]*\.ts$/u.test(archivo))
+      .map((archivo) => archivo.slice(0, -3));
+    const paginas = await Promise.all(palabras.map((id) => leer(`glosario/${id}/index.html`)));
+    expect(paginas.length).toBeGreaterThan(100);
+    expect(paginas.flatMap(marcasSueltas)).toEqual([]);
   });
 
-  it('un acento suelto se encuentra donde se lee, y no dentro del código', () => {
-    const pagina = (dentro: string) => acentosSueltos(`<html><head>\`</head><body>${dentro}</body></html>`);
+  it('una marca suelta se encuentra donde se lee, y no dentro del código', () => {
+    const pagina = (dentro: string, titulo = '') =>
+      marcasSueltas(`<html><head><title>${titulo}</title></head><body>${dentro}</body></html>`);
     expect(pagina('<p>Al `recibir`</p>')).toEqual(['Al `recibir`']);
     expect(pagina('<p aria-label="Al `recibir`">Al recibir</p>')).toEqual(['Al `recibir`']);
+    expect(pagina('<a data-lugar="§3, `-Wall`">C23</a>')).toEqual(['§3, `-Wall`']);
+    expect(pagina('', '`volatile` · Glosario')).toEqual(['`volatile` · Glosario']);
     expect(pagina('<template><p>`una`</p></template>')).toEqual(['`una`']);
+    expect(pagina('<p>Un [[puntero]]</p><p>*así*</p><p>o **así**</p>')).toEqual([
+      'Un [[puntero]]',
+      '*así*',
+      'o **así**',
+    ]);
     expect(pagina('<p>En Bash, <code>`date`</code></p><script>`a`</script><pre>`b`</pre>')).toEqual([]);
+    expect(pagina('<p>[14, p. 17, [K65]]</p><p>S* y R*, dirty_*, 3 * 4 * 5</p>')).toEqual([]);
   });
 });

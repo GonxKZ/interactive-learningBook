@@ -1,15 +1,23 @@
 /**
- * Los trozos con un acento grave fuera del código, tal como se leen o como los dice un lector de pantalla.
- * Lo que va en una plantilla también cuenta: es la ficha que se abrirá al tocar una palabra.
+ * Las marcas que se quedan sin dibujar: un acento grave, un `[[termino]]`, una `**negrita**` o una `*cursiva*`.
+ * El asterisco de «S* y R*» y los corchetes de «[K65]» son de la obra que se cita, y no cuentan.
  */
-export function acentosSueltos(html: string): readonly string[] {
+const MARCA = /`|\[\[|\*\*|(?<![\w*])\*(?=\S)[^*\n]{1,80}(?<=\S)\*(?![\w*])/u;
+
+/**
+ * Los trozos con una marca fuera del código, tal como se leen, como los dice un lector de pantalla o como los
+ * copia después la página en una ficha. Lo que va en una plantilla también cuenta: es la ficha que se abrirá al
+ * tocar una palabra.
+ */
+export function marcasSueltas(html: string): readonly string[] {
+  const titulo = /<title>(.*?)<\/title>/su.exec(html.slice(0, html.indexOf('<body')))?.[1] ?? '';
   const sinCodigo = html
     .slice(html.indexOf('<body'))
     .replace(/<(script|style|pre|code|annotation)\b[^>]*>.*?<\/\1>|<!--.*?-->/gsu, '');
-  const dichos = [...sinCodigo.matchAll(/\s(?:aria-label|title|alt)="([^"]*)"/gu)].map(
+  const dichos = [...sinCodigo.matchAll(/\s(?:aria-label|title|alt|data-lugar)="([^"]*)"/gu)].map(
     ([, dicho = '']) => dicho,
   );
-  return [...sinCodigo.replace(/<[^>]*>/gu, '\n').split('\n'), ...dichos].filter((trozo) =>
-    trozo.includes('`'),
+  return [titulo, ...sinCodigo.replace(/<[^>]*>/gu, '\n').split('\n'), ...dichos].filter((trozo) =>
+    MARCA.test(trozo),
   );
 }

@@ -205,10 +205,12 @@ function Tira({ estado, sucesos, pieza }: ParaDibujar & Pick<Props, 'sucesos'>) 
 function Vista({ estado, sucesos, paso, pieza, relacion }: Props) {
   const columnas = tarjetasDe(estado.prueba).length;
   return (
-    <div className="tor" style={con({ '--este-paso': paso, '--columnas': columnas })}>
-      <Programas estado={estado} pieza={pieza} relacion={relacion} />
-      <Fila estado={estado} pieza={pieza} />
-      <Tira estado={estado} sucesos={sucesos} pieza={pieza} />
+    <div className="tor banco__desliza" style={con({ '--este-paso': paso, '--columnas': columnas })}>
+      <div className="tor-lamina">
+        <Programas estado={estado} pieza={pieza} relacion={relacion} />
+        <Fila estado={estado} pieza={pieza} />
+        <Tira estado={estado} sucesos={sucesos} pieza={pieza} />
+      </div>
     </div>
   );
 }

@@ -7,14 +7,22 @@
   .tor {
     --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
     --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    max-inline-size: 42em;
-    margin-inline: auto;
-    font-size: min(4.2cqi, clamp(0.5625rem, 0.4rem + 1.45cqi, 1rem));
+    /* Lo que necesita un dedo: 24 px con la letra más pequeña. */
+    --toque: 2.2em;
+    max-block-size: var(--alto-de-dibujo, none);
+    font-size: clamp(0.6875rem, 0.4rem + 1.45cqi, 1rem);
     line-height: 1.2;
     font-family: var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .tor-lamina {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: max(19.4em, calc(var(--columnas) * 3.2em));
+    max-inline-size: 42em;
+    margin-inline: auto;
   }
 
   .tor p {
@@ -41,13 +49,13 @@
     position: relative;
     display: grid;
     grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
-    grid-template-rows: 1.5em 1.9em auto;
+    grid-template-rows: 1.5em 2.3em auto;
   }
 
   .tor-arcos {
     position: absolute;
     inset-block-start: 1.5em;
-    block-size: 1.9em;
+    block-size: 2.3em;
     pointer-events: none;
   }
 
@@ -97,7 +105,8 @@
     display: grid;
     place-content: center;
     box-sizing: border-box;
-    block-size: 1.9em;
+    block-size: var(--toque);
+    letter-spacing: -0.04em;
     word-spacing: -0.35em;
     white-space: nowrap;
   }
@@ -120,24 +129,33 @@
     color: var(--tinta-secundaria);
   }
 
+  /* La barrera corta el hilo en dos. Se coge por el rótulo; la raya solo se ve. */
   .tor-barrera {
     position: absolute;
-    inset-block: 1.6em 0.15em;
+    inset-block-start: 1.5em;
     inset-inline-start: calc(100% / var(--accesos));
-    border-inline-start: 0.28em solid var(--acento);
-    translate: -0.14em 0;
+    display: grid;
+    place-content: start center;
+    min-inline-size: 2.4em;
+    block-size: 2.3em;
+    translate: -50% 0;
     z-index: 2;
   }
 
-  .tor-barrera > span {
+  .tor-barrera::before {
+    content: '';
     position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: -0.14em;
-    padding-inline: 0.25em;
+    inset: 0 auto -2.4em calc(50% - 0.14em);
+    border-inline-start: 0.28em solid var(--acento);
+    pointer-events: none;
+  }
+
+  .tor-barrera > span {
+    position: relative;
+    padding: 0.1em 0.25em;
     background: var(--acento);
     color: var(--sobre-acento);
     white-space: nowrap;
-    translate: -50% 0;
   }
 
   /* — Los cables —————————————————————————————————————————————————————————— */
@@ -184,8 +202,8 @@
   .tor-puesto {
     display: grid;
     min-inline-size: 0;
-    min-block-size: 1.9em;
-    padding-inline: 0.27em;
+    min-block-size: var(--toque);
+    padding-inline: 0.12em;
   }
 
   .tor-numero {
@@ -241,6 +259,7 @@
   .tor-trozo {
     display: grid;
     flex: 1 1 0;
+    min-inline-size: 0;
     justify-items: center;
     padding-block: 0.25em 0.3em;
     border: var(--trazo) solid var(--linea-firme);
@@ -280,6 +299,11 @@
     color: color-mix(in oklab, var(--sobre-acento) calc(var(--llega) * 100%), var(--tinta));
   }
 
+  /* El número recién leído no va del color del papel teñido. */
+  .tor .tor-trozo[data-tenida] b[data-valor] {
+    color: inherit;
+  }
+
   .tor-trozo[data-otro] .tor-trozo__busca {
     color: var(--tinta);
     font-weight: 700;
@@ -289,6 +313,18 @@
 
   .tor-trozo[data-recien][data-otro] .tor-trozo__busca {
     text-decoration-color: color-mix(in oklab, currentcolor calc(var(--llega) * 100%), transparent);
+  }
+
+  /* En el sitio más estrecho, seis accesos y cuatro resultados caben arrimando las letras. */
+  @container vista (max-width: 15.5rem) {
+    .tor :is(.tor-tarjeta, .tor-hueco) {
+      letter-spacing: -0.07em;
+      word-spacing: -0.5em;
+    }
+
+    .tor-trozo__busca {
+      letter-spacing: -0.05em;
+    }
   }
 
   .tor-tira__dicho {

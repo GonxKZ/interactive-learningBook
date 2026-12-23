@@ -319,7 +319,7 @@ La fila «nada» es el bucle sin tabla, y sus dieciocho o diecinueve ciclos est�
 
 La de Rust y la nuestra van parecidas. La suya tiene más detalles y la idea es la misma.
 
-`std::unordered_map` es la última en las cuatro cargas. En la tabla grande tarda entre una vez y media y tres veces lo que las que no tienen nodos.
+`std::unordered_map` es la última en las cuatro cargas. En la tabla grande tarda entre un tercio más y tres veces lo que las que no tienen nodos.
 
 El sondeo lineal, que no lleva bytes de control ni instrucciones especiales, gana en la tabla grande cuando la clave está. Lee una línea y suele acabar ahí. La SwissTable lee dos, una de bytes de control y otra con la pareja, y no puede pedir la segunda hasta que la primera le ha dicho qué casilla es. En la fila «suiza-pidiendo» se piden antes las cuatro líneas de parejas del grupo, sin saber cuál hará falta, y se queda a la altura del sondeo lineal. Lo que costaba era esperar. A cambio van peor las búsquedas que fallan, que pedían una línea y ahora piden cinco. Cuando la clave está, todo lo que se gana frente a `std::unordered_map` viene de haber quitado los nodos, y los bytes de control no ponen nada.
 

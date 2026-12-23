@@ -1,0 +1,41 @@
+{
+  "id": "de-cuda-a-sass/que-carga",
+  "titulo": "Pedirle al controlador que cargue varios archivos",
+  "archivos": ["avanza.cu", "carga.cpp"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "cubins",
+      "titulo": "Un cubin para cada GPU",
+      "orden": "nvcc -std=c++20 carga.cpp -lcuda -o carga\nfor gpu in sm_75 sm_80 sm_86 sm_87 sm_88 sm_89 sm_90 sm_100; do\n  nvcc -std=c++20 -arch=$gpu -cubin avanza.cu -o $gpu.cubin\ndone\n./carga sm_*.cubin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sm_86.cubin        0 CUDA_SUCCESS"
+        }
+      }
+    },
+    {
+      "id": "versiones",
+      "titulo": "El mismo PTX, cambiando el número del primer renglón",
+      "orden": "nvcc -std=c++20 -arch=compute_89 -ptx avanza.cu -o avanza.ptx\nfor version in 9.2 9.3 9.4; do\n  sed \"s/^.version 9.4/.version $version/\" avanza.ptx > $version.ptx\ndone\n./carga 9.*.ptx",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "current version is '9.2'"
+        }
+      }
+    },
+    {
+      "id": "virtuales",
+      "titulo": "PTX para cuatro GPU virtuales, todos en la versión 9.2",
+      "orden": "for gpu in compute_75 compute_80 compute_89 compute_90; do\n  nvcc -std=c++20 -arch=$gpu -ptx avanza.cu -o - | sed 's/^.version 9.4/.version 9.2/' > $gpu.ptx\ndone\n./carga compute_*.ptx",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CUDA_ERROR_INVALID_PTX"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "rx-objeto-explicito-en-la-llamada",
+  "titulo": "El mismo objeto, por dirección y por valor",
+  "archivo": "punto.cpp",
+  "capas": [
+    {
+      "id": "ir-o2",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ir-o2",
+      "contiene": "@_ZNK5Punto4sumaEv(ptr",
+      "texto": "La función de siempre. El objeto llega por su dirección, en un parámetro que el compilador llama `this`."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "@_ZNH5Punto14suma_explicitaERKS_(ptr",
+      "texto": "La misma función con otro nombre. El parámetro se llama ahora `yo`, y todo lo demás es igual, instrucción a instrucción."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "(i64 %yo.coerce)",
+      "texto": "Por valor no llega ninguna dirección. Los dos `int` del punto viajan juntos en un entero de 64 bits."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "lshr i64 %yo.coerce, 32",
+      "texto": "La `y` estaba en la mitad de arriba, y se baja desplazando 32 bits."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "_ZNK5Punto4sumaEv:",
+      "texto": "`rdi` tiene la dirección del punto. Se lee la `x` de ahí y la `y`, 4 bytes más allá."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "_ZNH5Punto14suma_explicitaERKS_:",
+      "texto": "Las mismas tres instrucciones. Solo cambia el nombre, que lleva una H donde la otra llevaba una K. La K era el `const` de detrás, y aquí no hay nada detrás."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "_ZNH5Punto14suma_por_valorES_:",
+      "texto": "`rdi` tiene ya el punto entero, y la función no lee la memoria ni una vez."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "addl\t%edi, %eax",
+      "texto": "La mitad de abajo de `rdi` es la `x`. Se suma sin haberla sacado de donde venía."
+    }
+  ]
+}

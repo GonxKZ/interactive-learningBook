@@ -1,0 +1,25 @@
+{
+  "id": "gfs-mapreduce-y-bigtable/uniones",
+  "titulo": "Unir dos tablas repartidas",
+  "archivos": [
+    "uniones.py"
+  ],
+  "pasos": [
+    {
+      "id": "uniones",
+      "titulo": "Las filas que viajan",
+      "orden": "python3 uniones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "redistribuir las dos"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

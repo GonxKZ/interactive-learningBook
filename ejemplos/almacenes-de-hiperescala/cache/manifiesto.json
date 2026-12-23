@@ -1,0 +1,41 @@
+{
+  "id": "almacenes-de-hiperescala/cache",
+  "titulo": "Una caché que se queda vacía",
+  "archivos": [
+    "enfriar.py",
+    "tamano.py"
+  ],
+  "pasos": [
+    {
+      "id": "enfriar",
+      "titulo": "La caché arranca vacía",
+      "orden": "python3 enfriar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": " +70 s                       0       100       100"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "tamano",
+      "titulo": "Lo que cabe y lo que acierta",
+      "orden": "python3 tamano.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10.0 %"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

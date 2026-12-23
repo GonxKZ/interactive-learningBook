@@ -702,7 +702,6 @@
       min-block-size: 1lh;
     }
 
-    /* La base y el límite de un segmento caben seguidos. */
     .reparto .reparto__fichero {
       --alto-de-ficha: 4.4375rem;
     }
@@ -711,17 +710,28 @@
       block-size: 1.625rem;
     }
 
-    .reparto__etiquetas[data-esquema='segmentos'] > .reparto__etiqueta {
-      display: block;
-      text-align: center;
-    }
-
     .reparto__tira[data-esquema='paginas'] {
       block-size: 1.375rem;
     }
 
     .reparto__etiquetas[data-esquema='paginas'] {
       block-size: 2rem;
+    }
+
+    /* La base sobre el límite, y la flecha al lado: el renglón de la página no da para los dos seguidos. */
+    .reparto__etiquetas[data-esquema='segmentos'] > .reparto__etiqueta {
+      padding-block-start: 0;
+      font-size: 0.6875rem;
+      line-height: 0.8125rem;
+    }
+
+    .reparto__etiquetas:is([data-esquema='segmentos'], [data-esquema='paginas']) .reparto__gancho {
+      inset-inline-start: auto;
+      inset-inline-end: 0.0625rem;
+    }
+
+    .reparto__etiquetas[data-esquema='paginas'] .reparto__gancho {
+      inline-size: 0.5rem;
     }
 
     /* La petición y las dos cuentas, una al lado de la otra. */

@@ -1,0 +1,29 @@
+{
+  "id": "paradigmas/dos-corchetes",
+  "huella": "5634a0febe857a4eb38240c87def9d8d8ec21ad945f09e559889834445be7e50",
+  "huellas": {
+    "manifiesto": "618a6ea1b6a657356631ad9332da4eda0d44b620a4d2afa9740fb341878727e4",
+    "archivos": [
+      {
+        "nombre": "corchetes.py",
+        "huella": "8b134847bd36576745ff820d36bd7ddcf87c028a83a5f34243883445353509b5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:39:12.812Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 corchetes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_corchetes: suma 166916750000, hasta 19911264 bytes a la vez\nsin_corchetes: suma 166916750000, hasta 376 bytes a la vez\n",
+      "errores": ""
+    }
+  ]
+}

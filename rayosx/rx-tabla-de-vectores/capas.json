@@ -1,0 +1,33 @@
+{"id":"rx-tabla-de-vectores","huella":"df95fb73a6bb9d62f743b35539fd7f526d54a0a4487eee14ae8237995d656562","huellas":{"manifiesto":"c1b47e4fa4fc9e1b69ed27d72496c58256e50dadd079c9ce8c0040aa14b11e53","archivos":[{"nombre":"tabla.c","huella":"49e8a4d5200e4272af8cb113a8809f0618f8666f1f88e1fa5ac3e09033870ee6"}]},"generado":"2026-12-23T01:39:03.430Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"x86-os","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -Os","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -Os -S -o - tabla.c"},"lineas":[
+{"texto":"quedarse_aqui:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":25}]},
+{"texto":"\tendbr64","origenes":[{"linea":5,"columna":26,"lineaFinal":5,"columnaFinal":27}]},
+{"texto":".L2:","origenes":[]},
+{"texto":"\tjmp\t.L2","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"\t.set\tal_fallar,quedarse_aqui","origenes":[{"linea":10,"columna":44,"lineaFinal":10,"columnaFinal":64}]},
+{"texto":"","origenes":[]},
+{"texto":"vectores:","origenes":[{"linea":13,"columna":1,"lineaFinal":18,"columnaFinal":2}]},
+{"texto":"\t.quad\ttope_de_la_pila","origenes":[{"linea":13,"columna":1,"lineaFinal":18,"columnaFinal":2}]},
+{"texto":"\t.quad\tarrancar","origenes":[{"linea":13,"columna":1,"lineaFinal":18,"columnaFinal":2}]},
+{"texto":"\t.quad\t0","origenes":[{"linea":13,"columna":1,"lineaFinal":18,"columnaFinal":2}]},
+{"texto":"\t.quad\tal_fallar","origenes":[{"linea":13,"columna":1,"lineaFinal":18,"columnaFinal":2}]}
+]},
+{"id":"ir-os","profundidad":"intermedia","variante":"Clang 21.1 · -Os","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang -std=gnu23 -Os -fno-discard-value-names -S -emit-llvm -o - tabla.c"},"lineas":[
+{"texto":"@tope_de_la_pila = external global i32, align 4","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":32}]},
+{"texto":"@vectores = internal constant [4 x ptr] [ptr @tope_de_la_pila, ptr @arrancar, ptr null, ptr @al_fallar], section \".vectores\", align 16","origenes":[{"linea":13,"columna":1,"lineaFinal":18,"columnaFinal":2}]},
+{"texto":"@llvm.compiler.used = appending global [1 x ptr] [ptr @vectores], section \"llvm.metadata\"","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"@al_fallar = weak dso_local alias void (), ptr @quedarse_aqui","origenes":[{"linea":10,"columna":44,"lineaFinal":10,"columnaFinal":64}]},
+{"texto":"","origenes":[]},
+{"texto":"define dso_local void @quedarse_aqui() {","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":25}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  br label %for.cond","origenes":[{"linea":6,"columna":3,"lineaFinal":6,"columnaFinal":6}]},
+{"texto":"","origenes":[]},
+{"texto":"for.cond:                                         ; preds = %for.cond, %entry","origenes":[]},
+{"texto":"  br label %for.cond","origenes":[{"linea":6,"columna":3,"lineaFinal":6,"columnaFinal":6}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"declare void @arrancar()","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":20}]}
+]}
+]}

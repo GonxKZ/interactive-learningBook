@@ -1,0 +1,30 @@
+{
+  "id": "historia-de-c/c99-visto-por-c90",
+  "titulo": "Un programa de C99, corregido por C90",
+  "archivos": [
+    "novedades.c"
+  ],
+  "pasos": [
+    {
+      "id": "c99",
+      "titulo": "Con C99",
+      "orden": "gcc -std=c99 -pedantic-errors novedades.c -o novedades && ./novedades",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1099511627776 4 2 5 65535"
+        }
+      }
+    },
+    {
+      "id": "c90",
+      "titulo": "Con C90, a rajatabla",
+      "orden": "gcc -std=c90 -pedantic-errors novedades.c -o novedades",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "ISO C90"
+      }
+    }
+  ],
+  "determinista": true
+}

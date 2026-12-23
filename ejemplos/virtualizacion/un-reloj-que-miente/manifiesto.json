@@ -1,0 +1,33 @@
+{
+  "id": "virtualizacion/un-reloj-que-miente",
+  "titulo": "El invitado pregunta el año y contesta el programa que lo tiene dentro",
+  "archivos": [
+    "invitado.s",
+    "maquina.c"
+  ],
+  "pasos": [
+    {
+      "id": "bytes",
+      "titulo": "Los bytes del invitado",
+      "orden": "as invitado.s -o invitado.o && objcopy -O binary invitado.o invitado.bin && objdump -D -b binary -m i8086 invitado.bin | tail -n 5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hlt"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "as invitado.s -o invitado.o && objcopy -O binary invitado.o invitado.bin && gcc -std=c23 -Wall -O2 maquina.c -o maquina && ./maquina",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el año 62"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

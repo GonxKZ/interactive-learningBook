@@ -27,7 +27,7 @@ const ecuacion: Ecuacion = {
       nombre: 'número de hilos',
       seLee: 'ene',
       queEs: 'Cuántos hilos puede haber cambiando, en miles de millones.',
-      unidad: '10⁹',
+      unidad: '× 10⁹',
       minimo: 0.1,
       maximo: 100,
       paso: 0.1,
@@ -80,7 +80,9 @@ const ecuacion: Ecuacion = {
     seLee: 'pe',
     unidad: 'W',
     queEs: 'La energía que se convierte en calor cada segundo, y que alguien tiene que sacar del chip.',
+    escala: 'logaritmica',
   },
+  unidadesDentro: true,
   // 10⁹ hilos · 10⁻¹⁵ F · 10⁹ Hz deja un factor de mil.
   calcular: ({ alfa = 0, N = 0, C = 0, V = 0, f = 0 }) => alfa * N * C * V * V * f * 1000,
   ejemplo: {

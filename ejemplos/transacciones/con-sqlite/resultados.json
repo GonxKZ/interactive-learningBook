@@ -1,0 +1,29 @@
+{
+  "id": "transacciones/con-sqlite",
+  "huella": "524df3556fd0dfedf04201b09623753918cc42a6fd88ad6bb920339aa7ef8dc6",
+  "huellas": {
+    "manifiesto": "808446b86c2c974720c2c72caaf8fa83a677be85c46da44b5ef571ff70447379",
+    "archivos": [
+      {
+        "nombre": "guardia.py",
+        "huella": "60de2d3ee852196670c5dc01710d11240b94f6c52a3acc4101a7fddd689b2ee9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:07:59.042Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 guardia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Alba ve a 2 de guardia\nBruno ve a 2 de guardia\nAlba deja la guardia\nAlba confirma\nBruno no puede: database is locked (SQLITE_BUSY_SNAPSHOT)\nBruno abandona y vuelve a empezar\nBruno ve a 1 de guardia\nBruno confirma\n",
+      "errores": ""
+    }
+  ]
+}

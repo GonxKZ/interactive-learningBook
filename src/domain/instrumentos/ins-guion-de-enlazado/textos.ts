@@ -38,10 +38,13 @@ export function describir(accion: Accion, { fase }: Estado): string {
   }
 }
 
+/** Un acento grave cerraría el código en el que va lo demás. El guion lo escribe el lector y puede llevarlo. */
+const loEscrito = (que: string): string => (que === '`' ? '«\\`»' : `\`${que}\``);
+
 function contarQueja(queja: Queja): string {
   switch (queja.clase) {
     case 'no-se-entiende':
-      return `En la línea ${queja.linea} hay algo que este enlazador no entiende: \`${queja.que}\`.`;
+      return `En la línea ${queja.linea} hay algo que este enlazador no entiende: ${loEscrito(queja.que)}.`;
     case 'sin-region':
       return `La línea ${queja.linea} habla de la memoria \`${queja.region}\`, que no está en \`MEMORY\`.`;
     case 'fuera-de-las-regiones':

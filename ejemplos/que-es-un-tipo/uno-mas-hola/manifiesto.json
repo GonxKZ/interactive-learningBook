@@ -1,0 +1,62 @@
+{
+  "id": "que-es-un-tipo/uno-mas-hola",
+  "titulo": "Sumar un número y un texto en cuatro lenguajes",
+  "archivos": [
+    "suma.cpp",
+    "suma.rs",
+    "suma.py",
+    "suma.js"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++ con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ola"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En C++ con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "-Wstring-plus-int"
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 suma.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0277"
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 suma.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "javascript",
+      "titulo": "En JavaScript",
+      "orden": "node suma.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1hola"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

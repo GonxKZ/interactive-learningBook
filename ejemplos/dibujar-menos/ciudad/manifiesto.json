@@ -55,6 +55,20 @@
       }
     },
     {
+      "id": "vueltas",
+      "titulo": "Lo mismo con una vuelta cada vez más larga",
+      "orden": ". ./entorno.sh && ./consultas vueltas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20,7"
+        }
+      },
+      "limites": {
+        "segundos": 1800
+      }
+    },
+    {
       "id": "aire",
       "titulo": "Las mismas preguntas desde el aire",
       "orden": ". ./entorno.sh && ./consultas aire",

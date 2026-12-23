@@ -189,20 +189,22 @@ struct Escena {
     }
 };
 
-int main(int, char** argv) {
-    const bool calle = std::string_view{argv[1]} == "calle";
-    Camara c = calle ? en_la_calle() : en_el_aire();
-    Escena e;
-    const std::array<const char*, 5> nombres{"dibujarlo todo", "de uno en uno", "por ramas", "con lo de ayer",
-                                             "ramas y lo de ayer"};
+struct Medida {
     std::array<Resultado, 5> sumas{};
     std::array<double, 5> tarda{};
     std::array<int, 5> faltan{};
-    // La cámara anda y gira. Los dos últimos fotogramas son los que cuentan.
+};
+
+// La cámara anda y gira. Los dos últimos fotogramas son los que cuentan.
+Medida mide(bool calle, double vuelta, const std::array<bool, 5>& cuales) {
+    Camara c = calle ? en_la_calle() : en_el_aire();
+    Escena e;
+    e.precios.vuelta = vuelta;
+    Medida suma;
     for (int f = 0; f < 6; ++f) {
         std::vector<std::uint32_t> buena;
         for (std::size_t m = 0; m < 5; ++m) {
-            if (f < (m < 3 ? 4 : m == 3 ? 3 : 0) || (!calle && (m == 1 || m == 3))) continue;
+            if (f < (m < 3 ? 4 : m == 3 ? 3 : 0) || !cuales[m]) continue;
             e.pintor.empieza(c);
             Resultado r;
             if (m == 0) r = e.todo(c);
@@ -213,20 +215,42 @@ int main(int, char** argv) {
             if (f < 4) continue;
             const std::vector<std::uint32_t> imagen = e.pintor.imagen();
             if (m == 0) buena = imagen;
-            for (std::size_t i = 0; i < imagen.size(); ++i) faltan[m] += imagen[i] != buena[i];
-            sumas[m].preguntas += r.preguntas;
-            sumas[m].dibujados += r.dibujados;
-            sumas[m].reloj.cpu_parada += r.reloj.cpu_parada;
-            sumas[m].reloj.gpu_parada += r.reloj.gpu_parada;
-            tarda[m] += r.reloj.total();
+            for (std::size_t i = 0; i < imagen.size(); ++i) suma.faltan[m] += imagen[i] != buena[i];
+            suma.sumas[m].preguntas += r.preguntas;
+            suma.sumas[m].dibujados += r.dibujados;
+            suma.sumas[m].reloj.cpu_parada += r.reloj.cpu_parada;
+            suma.tarda[m] += r.reloj.total();
         }
         c.rumbo += 0.03F;
         c.ojo.x += 0.1F;
     }
+    return suma;
+}
+
+int main(int, char** argv) {
+    const std::array<const char*, 5> nombres{"dibujarlo todo", "de uno en uno", "por ramas", "con lo de ayer",
+                                             "ramas y lo de ayer"};
+    const std::string_view que = argv[1];
+    if (que == "vueltas") {
+        const std::array<bool, 5> cuales{true, false, false, true, true};
+        const std::array<double, 4> vueltas{10, 100, 1000, 5000};
+        std::array<Medida, 4> medidas;
+        for (std::size_t v = 0; v < 4; ++v) medidas[v] = mide(true, vueltas[v], cuales);
+        std::println("{:<22}{:>9}{:>9}{:>9}{:>9}", "si la vuelta son", "0,01 ms", "0,1 ms", "1 ms", "5 ms");
+        for (std::size_t m = 0; m < 5; ++m) {
+            if (!cuales[m]) continue;
+            std::print("{:<22}", nombres[m]);
+            for (const Medida& una : medidas) std::print("{:>9}", con_coma(una.tarda[m] / 2000, 1));
+            std::println("");
+        }
+        return 0;
+    }
+    const bool calle = que == "calle";
+    const Medida r = mide(calle, Precios{}.vuelta, {true, calle, true, calle, true});
     std::println("{:<22}{:>9}{:>11}{:>12}{:>10}{:>7}", argv[1], "preguntas", "dibujados", "CPU parada", "tarda", "mal");
     for (std::size_t m = 0; m < 5; ++m)
-        if (tarda[m] > 0)
-            std::println("{:<22}{:>9}{:>11}{:>9} ms{:>7} ms{:>7}", nombres[m], sumas[m].preguntas / 2, sumas[m].dibujados / 2,
-                         con_coma(sumas[m].reloj.cpu_parada / 2000, 1), con_coma(tarda[m] / 2000, 1), faltan[m] / 2);
+        if (r.tarda[m] > 0)
+            std::println("{:<22}{:>9}{:>11}{:>9} ms{:>7} ms{:>7}", nombres[m], r.sumas[m].preguntas / 2, r.sumas[m].dibujados / 2,
+                         con_coma(r.sumas[m].reloj.cpu_parada / 2000, 1), con_coma(r.tarda[m] / 2000, 1), r.faltan[m] / 2);
     std::println("mal: los píxeles que no son como al dibujarlo todo");
 }

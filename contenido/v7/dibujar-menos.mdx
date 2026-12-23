@@ -36,7 +36,7 @@ Son dos líneas por árbol, y detrás hay bastante más. La biblioteca comprueba
 
 <Salida ejemplo="dibujar-menos/llamadas" paso="precio" />
 
-La GPU de este programa es también un trozo de la CPU, así que las dos primeras columnas llevan dentro el trabajo de mover los vértices, que en una tarjeta no le tocaría al procesador. Al restarlas queda lo que cuesta dar la orden, unas 5000 instrucciones. El árbol grande tiene 85 veces más triángulos que el pequeño, y su orden cuesta casi lo mismo. Con el controlador de una tarjeta de verdad el número será otro, pero tampoco dependerá de los triángulos.
+La GPU de este programa es también un trozo de la CPU, así que las dos primeras columnas llevan dentro el trabajo de mover los vértices, que en una tarjeta no le tocaría al procesador. Al restarlas queda lo que cuesta dar la orden, como mucho unas 5000 instrucciones, porque algo de esa GPU imitada se cuela en la resta. El árbol grande tiene 85 veces más triángulos que el pequeño, y su orden cuesta casi lo mismo. Con el controlador de una tarjeta de verdad el número será otro, pero tampoco dependerá de los triángulos.
 
 A la ciudad entera le tocan 40 000 llamadas, unos 200 millones de instrucciones por fotograma antes de haber dibujado nada, y para objetos que en su mayoría tienen cien triángulos. Por eso muchas llamadas pequeñas frenan un juego cuando a la GPU todavía le sobra tiempo.
 
@@ -112,7 +112,7 @@ En `pueden` hay un bit por plano. Cuando un nodo está entero dentro de uno, se 
 
 <Salida ejemplo="dibujar-menos/ciudad" paso="frustum" />
 
-En la calle, 1836 planos contra 93 789, y quedan los mismos objetos. Con hojas de un solo objeto se prueban más, porque hay que bajar un piso, y con hojas de 64 también, porque cada hoja que se corta obliga a mirar sus 64 cajas.
+En la calle, 1836 planos contra 93 789, y quedan los mismos objetos. Con hojas de un solo objeto se prueban más, porque hay que bajar uno o dos pisos más, y con hojas de 64 también, porque cada hoja que se corta obliga a mirar sus 64 cajas.
 
 El árbol tiene su propio gasto. Si las cosas se mueven, hay que ir arreglándolo, y para unos miles de coches puede salir mejor una lista corriente y probarlos todos. El tercer ejercicio cuenta cuánto cuesta eso con las esferas bien colocadas en la memoria, y resulta que muy poco.
 
@@ -132,7 +132,7 @@ Si ningún píxel de la caja quedaría delante, tampoco ninguno del edificio, qu
 
 Las dos líneas que apagan cosas hacen falta. Con el color encendido saldrían cajas en la imagen. Con la profundidad encendida, la caja de una farola taparía lo que tiene detrás, y el siguiente por el que se preguntara parecería oculto <F id="15_lib_2004_nvidia_gpugems1_ch29_efficient_occlusion_culling" en="§29.3.2" />. En el programa, además, la caja se agranda un centímetro por cada lado. Si coincidiera con una pared, un redondeo en la profundidad bastaría para darla por tapada.
 
-Quien tapa tiene que estar dibujado antes que lo tapado, así que se va de cerca a lejos. Y si la cámara está metida en la caja no se pregunta. Sus paredes quedan detrás del ojo, no sale ni un píxel, y desaparecería el edificio en el que está el jugador.
+Quien tapa tiene que estar dibujado antes que lo tapado, así que se va de cerca a lejos. Y si la cámara está metida en la caja no se pregunta. Desde dentro solo se ve la pared del fondo, que queda detrás de todo lo que hay en la caja, y se daría por tapado el edificio en el que está el jugador. Muchos juegos ni siquiera dibujan las caras que dan la espalda, y entonces no sale ni un píxel.
 
 Preguntar no es gratis. Hay que dibujar doce triángulos, que a la CPU le cuestan lo que una llamada cualquiera, y además abrir y cerrar la consulta. Sekulic decía en 2004 que dibujar 12 triángulos costaba casi lo mismo que dibujar 200 <F id="15_lib_2004_nvidia_gpugems1_ch29_efficient_occlusion_culling" en="§29.6.1" />. Preguntar por una papelera es tirar el dinero, salvo que con la misma pregunta se decida sobre muchas más cosas.
 
@@ -194,6 +194,12 @@ Mientras quede algo por mirar no se espera a nadie. Las respuestas se recogen se
 
 Son 313 preguntas y 0,8 ms, y la imagen es exacta. La diferencia con lo de Sekulic es que aquí una suposición equivocada solo cuesta tiempo.
 
+Ese tiempo depende de lo larga que sea la vuelta. Al final del fotograma ya no queda nada por mirar, y hay que esperar a que se sepa si ha asomado algo. Si asoma una rama, se pregunta por las que tiene dentro y se vuelve a esperar. Con la misma escena y otras vueltas sale esto, en milisegundos:
+
+<Salida ejemplo="dibujar-menos/ciudad" paso="vueltas" />
+
+Con 5 milisegundos de vuelta, la imagen exacta cuesta más que dibujarlo todo. Lo de Sekulic tarda siempre lo mismo, porque nunca espera, y lo paga con esos 41 píxeles.
+
 <Instrumento id="ins-consultas-de-oclusion" />
 
 ### Desde el aire no compensa
@@ -254,7 +260,7 @@ Para saber cuánto estropea una arista se prueba a juntarla, en un extremo, en e
 
 <Codigo ejemplo="dibujar-menos/malla" archivo="progresiva.cpp" region="coste" />
 
-En una zona llana la distancia es casi cero, y por ahí se empieza. No se puede juntar cualquiera. Si los dos extremos tienen en común algún vecino que no sea de los dos triángulos que se van, al unirlos quedarían dos láminas pegadas:
+En una zona llana la distancia es casi cero, y por ahí se empieza. No se puede juntar cualquiera. Si los dos extremos tienen en común algún vecino que no sea de los dos triángulos que se van, al unirlos quedarían dos láminas pegadas. Y en una malla abierta, como una fachada, los vértices del borde se dejan donde están, porque con ellos se puede romper en dos trozos que solo se tocan en una punta:
 
 <Codigo ejemplo="dibujar-menos/malla" archivo="progresiva.cpp" region="colapsa" />
 
@@ -352,7 +358,7 @@ Que no haya que leerlo entero no quiere decir que haya que creérselo. Los archi
 
 <Salida ejemplo="dibujar-menos/glb" paso="leer" />
 
-La comprobación que se escribe sin pensar es que el trozo quepa, `8 + largo <= queda`. Con números de 32 bits, esa suma da la vuelta y vale 4, que cabe de sobra. Restando en lugar de sumar no se puede dar la vuelta, porque antes se ha mirado que quedan 8. Y el texto también puede mentir. Una lista puede decir que empieza donde no hay nada, o un índice nombrar el vértice mil de una malla de cinco, y todo eso hay que mirarlo antes de mandarlo a la GPU.
+La comprobación que se escribe sin pensar es que el trozo quepa, `8 + largo <= queda`. Con números de 32 bits, esa suma da la vuelta y vale 4, que cabe de sobra. Restando en lugar de sumar no se puede dar la vuelta, porque antes se ha mirado que quedan 8. También se mira que el texto venga el primero, porque la norma lo exige <F id="15_esp_2021_khronos_gltf_2_0_specification" en="§4.4.3.2" />. Y dentro de él puede haber más mentiras. Una lista puede decir que empieza donde no hay nada, o un índice nombrar el vértice mil de una malla de cinco, y todo eso hay que mirarlo antes de mandarlo a la GPU.
 
 ## Traer lo que falta sin parar el juego
 
@@ -386,7 +392,7 @@ Con los precios de antes se puede hacer la cuenta de las capas que decide la CPU
 
 <Salida ejemplo="dibujar-menos/ciudad" paso="cuesta" />
 
-El descarte por frustum gasta medio milisegundo si prueba las cajas una a una, y ahorra 31 en la calle y 7 desde el aire. Se paga solo en los dos casos. Con el árbol gasta más de cincuenta veces menos, y en el total apenas se nota, porque lo que manda es el número de llamadas.
+El descarte por frustum, probando las cajas una a una, gasta medio milisegundo en la calle y ahorra 31. Desde el aire gasta uno y ahorra 7. Se paga solo en los dos casos. Con el árbol gasta más de cincuenta veces menos, y en el total apenas se nota, porque lo que manda es el número de llamadas.
 
 En la última fila no se ha preguntado nada a la GPU. Se dibujan los 8423 objetos que caen delante, también los ocho mil tapados, con el detalle justo y juntando los iguales:
 
@@ -394,7 +400,7 @@ En la última fila no se ha preguntado nada a la GPU. Se dibujan los 8423 objeto
 
 Son 0,22 ms. La mejor manera de preguntar tardaba 0,8, aunque dibujaba más de veinticinco veces menos objetos. Quitar trabajo no siempre es lo más barato. Aquí ha ganado hacerlo de más y en pocas órdenes. Desde el aire gana también, y por mucho más.
 
-Todo esto depende de los cinco precios, y hay que medirlos en cada máquina. Si los píxeles tuvieran un sombreador caro, dibujar ocho mil objetos tapados dejaría de ser una ganga, y más cuando con instancias se pierde el orden de cerca a lejos. Si el controlador fuera más rápido con las llamadas, ganarían las consultas. Lo que no cambia es la manera de decidirlo. Se cuenta lo que gasta la capa, siempre, y lo que ahorra, con la cámara donde menos ahorra. Una capa que quita cinco milisegundos en la calle y añade tres en el aire hace que el juego vaya mal en el aire, y nadie se acuerda de lo bien que va en la calle.
+Todo esto depende de los precios, y hay que medirlos en cada máquina. Los de aquí, además, solo cobran los píxeles de las cajas por las que se pregunta, y no los de lo que se dibuja. Si los píxeles tuvieran un sombreador caro, dibujar ocho mil objetos tapados dejaría de ser una ganga, y más cuando con instancias se pierde el orden de cerca a lejos. Si el controlador fuera más rápido con las llamadas, ganarían las consultas. Lo que no cambia es la manera de decidirlo. Se cuenta lo que gasta la capa, siempre, y lo que ahorra, con la cámara donde menos ahorra. Una capa que quita cinco milisegundos en la calle y añade tres en el aire hace que el juego vaya mal en el aire, y nadie se acuerda de lo bien que va en la calle.
 
 Hay algo que no se deja arreglar desde aquí. Para preguntar por cada objeto hace falta que cada uno vaya en su llamada, y para ahorrar llamadas hace falta que vayan todos en una. La CPU tiene que elegir, porque es ella quien escribe las órdenes y la que se entera tarde de lo que se ve. Las dos cosas caben juntas si la lista de lo que hay que dibujar la escribe la propia GPU, y a eso se llega en <C id="dibujo-dirigido-por-gpu">La GPU decide qué dibujar</C>.
 
@@ -450,7 +456,7 @@ En la segunda, lo que sale pasa de 1. Piensa qué quiere decir.
 
 1. 1,5 entre 4 llamadas de 1 µs es 0,375. Más de una hoja de cada tres tiene que estar tapada. En la calle lo están casi todas.
 2. Sale 1,5. Haría falta que estuviera tapado el 150 % de los objetos, así que no compensa nunca, ni sin esperas. Preguntar cuesta más que lo que se intenta evitar.
-3. Desde el aire, por ramas y esperando cada respuesta. Son 242 ms contra 31,7. Lo encarece el número de preguntas, porque casi todas las cajas del árbol se ven y hay que bajar hasta las hojas, y lo encarece esperar, 199 de los 242 ms. Quitando la espera queda casi en lo mismo que dibujarlo todo.
+3. Desde el aire, por ramas y esperando cada respuesta. Son 242 ms contra 31,7. Lo encarece el número de preguntas, porque casi todas las cajas del árbol se ven y hay que bajar hasta las hojas, y lo encarece esperar, 199 de los 242 ms. Aun sin la espera serían 43, un tercio más que dibujarlo todo.
 
 Una consulta compensa cuando con una sola pregunta se quita mucho. Por eso funciona con edificios enteros detrás de otros edificios, y no con papeleras.
 
@@ -491,7 +497,7 @@ Los seis planos son siempre los mismos. Lo que tiene que ir de ocho en ocho son 
 Las dos dejan pasar las mismas, y la segunda ejecuta casi cinco veces menos instrucciones. El registro de esta compilación es de 32 bytes, ocho números.
 
 2. Porque ocho esferas salen por sitios distintos. A una la quita el primer plano y a la de al lado el quinto, y una instrucción que trabaja sobre las ocho no puede parar para una sola. Hacer las seis cuentas siempre es más trabajo y menos instrucciones.
-3. A 5,6 instrucciones por esfera, las 40 000 de la ciudad son 224 000. Una llamada costaba unas 5000, así que se pagan con 45. En la calle se ahorran más de treinta mil.
+3. A 5,6 instrucciones por esfera, las 40 000 de la ciudad son 224 000. Si una llamada cuesta unas 5000, se pagan con 45. En la calle se ahorran más de treinta mil.
 
 Con esto, el árbol de cajas ya no parece tan necesario para el frustum. Para la oclusión sí, porque allí cada pregunta cuesta como una llamada.
 

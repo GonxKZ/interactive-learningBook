@@ -40,10 +40,14 @@ std::expected<std::vector<Trozo>, std::string> trozos(Bytes todo) {
         if (largo % 4 != 0 || largo > queda.size() - 8)
             return std::unexpected("un trozo dice que mide " +
                                    std::to_string(largo));
-        v.push_back({todo.size() - queda.size(),
-                     std::string(&queda[4], 4), queda.subspan(8, largo)});
+        const std::string tipo(&queda[4], 4);
+        if ((tipo == "JSON") != v.empty())
+            return std::unexpected("el JSON va el primero, y solo hay uno");
+        v.push_back({todo.size() - queda.size(), tipo,
+                     queda.subspan(8, largo)});
         queda = queda.subspan(8 + largo);
     }
+    if (v.empty()) return std::unexpected("no trae ningún trozo");
     return v;
 }
 // endregion
@@ -54,8 +58,8 @@ int main(int, char** argv) {
     const auto v = trozos(todo);
     if (!v) {
         std::println("{}: {}", argv[1], v.error());
-        const std::uint32_t largo = entero(todo, 12);
-        std::println("  sumarle 8 con 32 bits da {}", 8 + largo);
+        if (todo.size() >= 16)
+            std::println("  sumarle 8 con 32 bits da {}", 8 + entero(todo, 12));
         return 0;
     }
     std::println("{}: {} bytes", argv[1], todo.size());

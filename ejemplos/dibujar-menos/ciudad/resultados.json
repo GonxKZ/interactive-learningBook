@@ -1,8 +1,8 @@
 {
   "id": "dibujar-menos/ciudad",
-  "huella": "3653302233dcd9511b517493f261fd8a10fc10c956093c8cc82ff652dee2bb7a",
+  "huella": "aedca044ccf7bfe7ff50f350a63e9d4b214c4b5e5031fe1f12f55dafdbe6d2ea",
   "huellas": {
-    "manifiesto": "93e2e878d11c27854b342ee0a8e791a2fb92797d8b69bb36e756baa62e00fbe3",
+    "manifiesto": "b828d6e999696dcd6fba69f1346692770f46fd8314f14b5f541526630baf9cec",
     "archivos": [
       {
         "nombre": "gl.hpp",
@@ -34,11 +34,11 @@
       },
       {
         "nombre": "consultas.cpp",
-        "huella": "cb46293ee216254f6eda08d0458db0dfa8a0d7540fc603c021f08264e4e58c2c"
+        "huella": "18ac11236d15b85c31aeb872a118932d0489c4a94cb1918be9d98b9fa9a5f29c"
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:14:54.035Z",
+  "ejecutado": "2026-12-23T08:17:56.501Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -67,6 +67,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "calle                 preguntas  dibujados  CPU parada     tarda    mal\ndibujarlo todo                0       8710      0,0 ms    8,7 ms      0\nde uno en uno              8710        135     87,2 ms  100,4 ms      0\npor ramas                   610        302      6,9 ms    8,1 ms      0\ncon lo de ayer             8710        387      0,0 ms   13,1 ms     41\nramas y lo de ayer          313        315      0,0 ms    0,8 ms      0\nmal: los píxeles que no son como al dibujarlo todo\n",
+      "errores": ""
+    },
+    {
+      "id": "vueltas",
+      "orden": ". ./entorno.sh && ./consultas vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si la vuelta son        0,01 ms   0,1 ms     1 ms     5 ms\ndibujarlo todo              8,7      8,7      8,7      8,7\ncon lo de ayer             13,1     13,1     13,1     13,1\nramas y lo de ayer          0,8      1,1      4,7     20,7\n",
       "errores": ""
     },
     {

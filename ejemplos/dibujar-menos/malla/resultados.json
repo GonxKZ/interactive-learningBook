@@ -1,6 +1,6 @@
 {
   "id": "dibujar-menos/malla",
-  "huella": "1bc1f7fb1b9f45b00ebe7147621d3e0f76f502380738943a26642804970af308",
+  "huella": "d8138296b698945b758adc8971a92e56b49bb9252279b0d544752875330fe69d",
   "huellas": {
     "manifiesto": "48db6874adce9763890458e5ea24b35a72834e576c701b61d94d66a954ebf688",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "progresiva.cpp",
-        "huella": "19c72aae72674bdb4c5aba7037a486fdb4a4cc2d689988dff28b2b70061f4377"
+        "huella": "f56b152745191f891e089caba35cf01e9fb38154a78ceb52f241be139cf0ea95"
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:15:48.197Z",
+  "ejecutado": "2026-12-23T08:15:03.709Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

@@ -111,8 +111,10 @@ public:
     }
 
     // Los dos extremos solo pueden compartir dos vecinos, los de los dos
-    // triángulos que van a desaparecer.
+    // triángulos que van a desaparecer. Y el borde, si lo hay, se queda.
     bool se_puede(int s, int t) const {
+        if (triangulos() <= 4 || en_el_borde(s) || en_el_borde(t))
+            return false;
         const std::set<int> a = alrededor(s), b = alrededor(t);
         return std::ranges::count_if(
                    a, [&](int v) { return b.contains(v); }) == 2;
@@ -136,6 +138,12 @@ private:
             for (int u : malla.triangulos[t])
                 if (u != v) s.insert(u);
         return s;
+    }
+    // Alguna de sus aristas es de un solo triángulo.
+    bool en_el_borde(int v) const {
+        return std::ranges::any_of(alrededor(v), [&](int u) {
+            return std::ranges::count_if(vecinos[v], [&](std::size_t t) { return std::ranges::contains(malla.triangulos[t], u); }) == 1;
+        });
     }
     Punto en(int v) const { return malla.puntos[v]; }
 

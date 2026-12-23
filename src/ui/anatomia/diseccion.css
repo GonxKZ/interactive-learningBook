@@ -51,20 +51,16 @@
   /* — El listado ———————————————————————————————————————————————————————————————————————————— */
 
   .diseccion__marco {
-    overflow-x: auto;
     /* El anillo de foco y la sombra del recorte sobresalen de la letra. */
     padding: var(--e1) 2px var(--e2);
   }
 
   /*
    * La letra crece hasta donde deja la línea más larga, que así cabe entera. La del código mide medio
-   * cuerpo de ancho. Por debajo de 11 px ya no se lee, y entonces el listado se desliza.
+   * cuerpo de ancho. Por debajo de 11 px ya no se lee, y entonces la línea que no cabe sigue debajo.
    */
   .diseccion__programa {
     --margen-de-llaves: calc(var(--niveles, 0) * 1.25rem + 0.25rem);
-    position: relative;
-    inline-size: max-content;
-    min-inline-size: 100%;
     font-family: var(--letra-codigo);
     font-size: clamp(
       0.6875rem,
@@ -90,6 +86,32 @@
 
   .diseccion__texto > code {
     font: inherit;
+  }
+
+  /*
+   * Lo que no cabe sigue debajo, más adentro que la propia línea. Solo se parte donde hay un `<wbr>`. Una sangría que
+   * se comería más de un cuarto de la hoja se queda en eso.
+   */
+  .renglon {
+    --entra: min(var(--sangria, 0) * 1ch, 25cqi);
+    display: block;
+    padding-inline-start: calc(var(--entra) + 4ch);
+    text-indent: calc(-1 * (var(--entra) + 4ch));
+  }
+
+  .sangria {
+    display: inline-block;
+    inline-size: var(--entra);
+    text-indent: 0;
+  }
+
+  .trozo[data-renglones] {
+    position: relative;
+  }
+
+  .trozo[data-renglones],
+  .trozo[data-renglones] > span {
+    display: block;
   }
 
   /*
@@ -129,11 +151,13 @@
 
   /* — Las llaves del margen —————————————————————————————————————————————————————————————————— */
 
+  /* Va dentro de su pieza y mide lo que ella, se partan las líneas que se partan. Queda por debajo de las letras,
+     y la de dentro por encima de la de fuera, para que se toque ella. */
   .llave {
     position: absolute;
-    inset-block-start: calc((var(--desde) - 1) * 1lh);
-    inset-inline: calc(var(--nivel) * 1.25rem) 0;
-    block-size: calc(var(--renglones) * 1lh);
+    z-index: calc(var(--nivel) - 9);
+    inset-block: 0;
+    inset-inline: calc(var(--nivel) * 1.25rem - var(--margen-de-llaves)) 0;
     border-radius: var(--radio);
     cursor: pointer;
     transition: background-color var(--cambio);
@@ -157,10 +181,10 @@
   @media (hover: hover) {
     /* Solo la más honda de las que hay bajo el puntero, que es la que se abre al tocar. */
     .trozo:not([data-renglones], [data-elegida]):hover:not(:has(.trozo:hover)) > span,
-    .llave:not([data-elegida]):hover {
+    .trozo[data-renglones]:hover:not(:has(.trozo:hover)) > .llave:not([data-elegida]) {
       background-color: var(--acento-tenue);
     }
-    .llave:hover::before {
+    .trozo[data-renglones]:hover:not(:has(.trozo:hover)) > .llave::before {
       border-color: var(--acento);
     }
   }
@@ -487,9 +511,6 @@
     .papelito {
       margin-block-end: var(--e3);
       break-inside: avoid;
-    }
-    .diseccion__marco {
-      overflow: visible;
     }
   }
 }

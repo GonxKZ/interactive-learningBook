@@ -82,14 +82,6 @@ const conHoja = diseccion !== undefined && reclamarHoja(Astro.locals);
     <diseccion-viva data-modo={modo}>
       <div class="diseccion__marco">
         <div class="diseccion__programa">
-          {llaves.map(({ id: pieza, desde, hasta, nivel }) => (
-            <span
-              class="llave"
-              data-pieza={pieza}
-              style={`--desde:${desde};--renglones:${hasta - desde + 1};--nivel:${nivel}`}
-              aria-hidden="true"
-            />
-          ))}
           <pre class="diseccion__texto"><code aria-label={`${enLlano(diseccion.titulo)}. Sus piezas`} set:html={html} /></pre>
         </div>
       </div>

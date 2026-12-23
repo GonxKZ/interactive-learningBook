@@ -222,7 +222,33 @@ describe('cada error está donde se ha escrito mal', () => {
     ['sea a = 1 +\n\n\n', ['1:12 falta-expresion']],
     ['sea a =\n\nsea b = 1;', ['1:8 falta-expresion']],
     ['sea\n\n', ['1:4 inesperado']],
-    ['fn f(a: Ent,\n b\n\n) {}', ['2:3 inesperado']],
+    ['fn f(a: Ent,\n b\n\n) {}', ['2:2 falta-tipo']],
+    // En `Num x, y` el tipo es de los dos, y deja de serlo en cuanto uno trae el suyo.
+    [
+      'estructura P {\n  double x, y;\n  int z;\n};',
+      ['2:3 tipo-delante', '2:14 punto-y-coma-por-coma', '4:2 sobra-punto-y-coma'],
+    ],
+    ['estructura P { Num x, y: Ent, z }', ['1:16 tipo-delante', '1:31 falta-tipo']],
+    ['estructura P { x; y }', ['1:16 falta-tipo', '1:17 punto-y-coma-por-coma']],
+    ['fn f(a; b) { a; }', ['1:6 falta-tipo', '1:7 punto-y-coma-por-coma']],
+    ['sea p = P { x: 1; y; };', ['1:17 punto-y-coma-por-coma', '1:19 falta-valor-del-campo']],
+    // Con algo que sobra detrás del nombre se sabe igual cuál es el tipo.
+    ['fn f(int a = 3) {}', ['1:6 tipo-delante', '1:12 inesperado']],
+    ['fn f(int a, int b = 2) {}', ['1:6 tipo-delante', '1:19 inesperado']],
+    ['estructura P { Num x y }', ['1:16 tipo-delante', '1:22 inesperado']],
+    ['estructura P { x, Num y, z }', ['1:16 falta-tipo', '1:19 tipo-delante']],
+    ['fn f(void, int a) {}', ['1:6 falta-nombre', '1:12 tipo-delante']],
+    // El `=` que hay donde va la llave se dice una vez, abra algo después o no.
+    ['fn f() = 1;\nsea b = ;', ['1:8 bloque-con-igual', '2:9 falta-expresion']],
+    ['fn f() = {\n  sea a = ;\n}', ['1:8 bloque-con-igual', '2:11 falta-expresion']],
+    // Una llave doblada no abre nada. Si tiene su cierre, es un bloque suelto.
+    ['sea f = fn() { {\n  sea a = ;\n};', ['1:16 llave-de-mas', '2:11 falta-expresion']],
+    // La `}` que ya se ha echado en falta en una función no hace que sobre una `{` en la siguiente.
+    [
+      'fn f() {\n  si cierto {\n    escribe("a");\n}\nfn g() {\n  { sea a = 1; }\n}',
+      ['4:2 sin-cerrar', '6:3 bloque-suelto'],
+    ],
+    ['fn f() { { sea a = ; } }', ['1:10 bloque-suelto', '1:20 falta-expresion']],
   ])('%s', (fuente, errores) => {
     expect(erroresDe(fuente)).toEqual(errores);
   });

@@ -32,7 +32,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
       configuracion: { ...UNA_PARADA, cliente: 'a-su-hora' },
     },
     horizonte: 30,
-    fotogramas: [0, 11, 15, 21, 30],
+    fotogramas: [0, 11, 12, 17, 23],
     prediccion: {
       segun: 'las-dos-historias',
       pregunta: '¿Qué p90 sale con cada uno?',
@@ -80,7 +80,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     configuracion: LENTO,
     comparar: { rotulos: ['Espera', 'A su hora'], configuracion: { ...LENTO, cliente: 'a-su-hora' } },
     horizonte: 30,
-    fotogramas: [0, 5, 15, 30],
+    fotogramas: [0, 5, 15, 25],
     prediccion: {
       segun: 'las-dos-historias',
       pregunta: '¿Cuánto tarda la última petición de cada uno?',

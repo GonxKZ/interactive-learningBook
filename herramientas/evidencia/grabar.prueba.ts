@@ -144,6 +144,30 @@ describe.skipIf(!disponible)('grabar una ejecución', () => {
   );
 
   it(
+    'en un bucle escrito en una línea, lo que se declara dentro no tiene valor hasta que se le da',
+    async () => {
+      const codigo = [
+        'int main(void) {',
+        '    int suma = 0;',
+        '    for (int i = 1; i < 3; i++) { int doble = i * 2; suma += doble; }',
+        '    return suma;',
+        '}',
+      ].join('\n');
+      expect(await grabar('una-linea', 'una.c', codigo)).toMatchObject({ clase: 'guardado' });
+      const grabada = await leer('una-linea');
+      const enElBucle = grabada.instantes
+        .filter(({ hilos }) => hilos[0].linea === 3)
+        .map(({ hilos }) => hilos[0].pila[0]?.datos.map(({ nombre, valor }) => `${nombre} ${valor}`.trim()));
+      expect(enElBucle).toEqual([
+        ['suma 0', 'i'],
+        ['suma 0', 'doble', 'i 1'],
+        ['suma 2', 'doble', 'i 2'],
+      ]);
+    },
+    PACIENCIA,
+  );
+
+  it(
     'en C++, un objeto se construye, se mueve y se destruye',
     async () => {
       const codigo = [
@@ -243,12 +267,243 @@ describe.skipIf(!disponible)('grabar una ejecución', () => {
     PACIENCIA,
   );
 
-  it('un programa en Rust todavía no se graba, y dice por qué', async () => {
-    const enRust = { lenguaje: 'rust', preparar: 'rustc -g prueba.rs', programa: './prueba' } as const;
-    expect(await grabar('en-rust', 'prueba.rs', 'fn main() {}\n', enRust)).toEqual({
-      clase: 'fallo',
-      errores: [expect.stringContaining('no sabe cuándo deja una variable de tener su valor')],
-    });
+  describe.skipIf(!hay('rustc', '--version'))('en Rust', () => {
+    const enRust: Partial<ConfiguracionDeEjecucion> = {
+      lenguaje: 'rust',
+      preparar: 'rustc --edition 2024 -g prueba.rs',
+    };
+
+    it(
+      'lo que se mueve deja de valer, y el bloque cambia de dueño',
+      async () => {
+        const codigo = [
+          'fn main() {',
+          '    let saludo = String::from("hola");',
+          '    let otro = saludo;',
+          '    let vista = &otro;',
+          '    println!("{vista}");',
+          '    drop(otro);',
+          '    println!("fin");',
+          '}',
+        ].join('\n');
+        expect(await grabar('duenos', 'prueba.rs', codigo, enRust)).toMatchObject({ clase: 'guardado' });
+        const grabada = await leer('duenos');
+        expect(lineas(grabada)).toEqual([2, 3, 4, 5, 6, 7, 8]);
+        expect(enLaLinea(grabada, 3, 'marco-1/saludo:2')).toMatchObject({ estado: 'vivo', tipo: 'String' });
+        expect(enLaLinea(grabada, 3, 'marco-1/saludo:2.ptr')).toMatchObject({ apuntaA: 'bloque-1' });
+        expect(enLaLinea(grabada, 4, 'marco-1/saludo:2')).toMatchObject({ estado: 'movido', partes: [] });
+        expect(enLaLinea(grabada, 4, 'marco-1/otro:3.ptr')).toMatchObject({ apuntaA: 'bloque-1' });
+        expect(enLaLinea(grabada, 5, 'marco-1/vista:4')).toMatchObject({
+          tipo: '&String',
+          apuntaA: 'marco-1/otro:3',
+        });
+        expect(enLaLinea(grabada, 7, 'marco-1/otro:3')).toMatchObject({ estado: 'movido' });
+        expect(grabada.instantes.at(-1)?.dinamica).toMatchObject([{ id: 'bloque-1', estado: 'liberado' }]);
+      },
+      PACIENCIA,
+    );
+
+    it(
+      'un Vec enseña los elementos que tiene y no los que le caben, y un enum su variante',
+      async () => {
+        const codigo = [
+          'enum Turno {',
+          '    Libre,',
+          '    De(i32),',
+          '}',
+          'fn main() {',
+          '    let mut notas = Vec::with_capacity(3);',
+          '    notas.push(7);',
+          '    let turno = Turno::De(4);',
+          '    let nadie = Turno::Libre;',
+          '    if let (Turno::De(n), Turno::Libre) = (&turno, &nadie) {',
+          '        println!("{} {n}", notas[0]);',
+          '    }',
+          '}',
+        ].join('\n');
+        expect(await grabar('elementos', 'prueba.rs', codigo, enRust)).toMatchObject({ clase: 'guardado' });
+        const grabada = await leer('elementos');
+        expect(enLaLinea(grabada, 8, 'marco-1/notas:6.len')).toMatchObject({ valor: '1' });
+        expect(enLaLinea(grabada, 8, 'bloque-1/0[0]')).toMatchObject({ valor: '7', estado: 'vivo' });
+        expect(enLaLinea(grabada, 8, 'bloque-1/0[1]')).toMatchObject({
+          valor: '',
+          estado: 'sin-inicializar',
+        });
+        expect(enLaLinea(grabada, 10, 'marco-1/turno:8')).toMatchObject({ valor: 'Turno::De' });
+        expect(enLaLinea(grabada, 10, 'marco-1/turno:8.0')).toMatchObject({ valor: '4' });
+        expect(enLaLinea(grabada, 10, 'marco-1/nadie:9')).toMatchObject({
+          valor: 'Turno::Libre',
+          partes: [],
+        });
+      },
+      PACIENCIA,
+    );
+
+    it(
+      'un movimiento solo cuenta si el programa pasa por él, y volver a llenar un campo lo deshace',
+      async () => {
+        const codigo = [
+          'struct Par {',
+          '    nombre: String,',
+          '    apodo: String,',
+          '}',
+          'fn gasta(texto: String) -> usize {',
+          '    texto.len()',
+          '}',
+          'fn main() {',
+          '    let uno = String::from("uno");',
+          '    let dos = String::from("dos");',
+          '    let cual = std::env::args().count() == 1;',
+          '    let elegido = if cual { uno } else { dos };',
+          '    let tres = String::from("tres");',
+          '    let largo = cual || gasta(tres) > 9;',
+          '    let mut par = Par { nombre: elegido, apodo: String::from("ani") };',
+          '    let sacado = par.nombre;',
+          '    par.nombre = String::from("eva");',
+          '    println!("{largo} {sacado} {} {}", par.nombre, par.apodo);',
+          '}',
+        ].join('\n');
+        expect(await grabar('ramas', 'prueba.rs', codigo, enRust)).toMatchObject({ clase: 'guardado' });
+        const grabada = await leer('ramas');
+        const estado = (linea: number, id: string) => enLaLinea(grabada, linea, `marco-1/${id}`)?.estado;
+        expect([estado(13, 'uno:9'), estado(13, 'dos:10')]).toEqual(['movido', 'vivo']);
+        expect(estado(15, 'tres:13')).toBe('vivo');
+        expect([estado(16, 'par:15'), estado(16, 'par:15.nombre')]).toEqual(['vivo', 'vivo']);
+        expect([estado(17, 'par:15.nombre'), estado(17, 'par:15.apodo')]).toEqual(['movido', 'vivo']);
+        expect(enLaLinea(grabada, 18, 'marco-1/par:15.nombre')).toMatchObject({
+          estado: 'vivo',
+          valor: '"eva"',
+        });
+      },
+      PACIENCIA,
+    );
+
+    it(
+      'un `for` consume su Vec elemento a elemento, y de una Box se puede sacar una parte',
+      async () => {
+        const codigo = [
+          'struct Nodo {',
+          '    texto: String,',
+          '    sigue: Option<Box<Nodo>>,',
+          '}',
+          'fn main() {',
+          '    let nombres = vec![String::from("uno"), String::from("dos")];',
+          '    let mut largo = 0;',
+          '    for nombre in nombres {',
+          '        largo += nombre.len();',
+          '    }',
+          '    let cola = Box::new(Nodo { texto: String::from("fin"), sigue: None });',
+          '    let caja = Box::new(Nodo { texto: String::from("principio"), sigue: Some(cola) });',
+          '    let resto = caja.sigue;',
+          '    let quedan = resto.is_some();',
+          '    println!("{largo} {quedan} {}", caja.texto);',
+          '}',
+        ].join('\n');
+        expect(await grabar('consumidos', 'prueba.rs', codigo, enRust)).toMatchObject({ clase: 'guardado' });
+        const grabada = await leer('consumidos');
+        expect(enLaLinea(grabada, 9, 'marco-1/nombres:6')).toMatchObject({ estado: 'movido', partes: [] });
+        const enElBucle = grabada.instantes
+          .filter(({ hilos }) => hilos[0].linea === 9)
+          .map((instante) =>
+            [...datosDeInstante(instante)]
+              .filter(({ id }) => /^bloque-\d+\/0\[\d\]$/u.test(id))
+              .map(({ estado }) => estado),
+          );
+        expect(enElBucle).toEqual([
+          ['movido', 'vivo'],
+          ['movido', 'movido'],
+        ]);
+        // El nodo sigue en su bloque, sin lo que se le ha sacado: solo un dueño para el siguiente.
+        const alMirar = grabada.instantes.find(({ hilos }) => hilos[0].linea === 14);
+        const datos = [...datosDeInstante(alMirar ?? grabada.instantes[0])];
+        const caja = datos.find(({ id }) => id === 'marco-1/caja:12')?.apuntaA;
+        expect(datos.find(({ id }) => id === `${String(caja)}/0.texto`)).toMatchObject({ estado: 'vivo' });
+        expect(datos.find(({ id }) => id === `${String(caja)}/0.sigue`)).toMatchObject({
+          estado: 'movido',
+          partes: [],
+        });
+        const cola = datos.find(({ id }) => id === 'marco-1/resto:13.0')?.apuntaA;
+        expect(datos.filter(({ apuntaA }) => apuntaA === cola)).toHaveLength(1);
+      },
+      PACIENCIA,
+    );
+
+    it(
+      'los textos se leen aunque el programa use un `char`, y nada sale antes de tener valor',
+      async () => {
+        const codigo = [
+          'fn main() {',
+          '    let saludo = String::from("hola, mundo");',
+          "    let letra = 'a';",
+          '    let decimal = 0.1f32;',
+          '    let r;',
+          '    {',
+          '        let dentro = 5;',
+          '        r = dentro;',
+          '    }',
+          '    println!("{saludo} {letra} {decimal} {r}");',
+          '}',
+        ].join('\n');
+        expect(await grabar('letras', 'prueba.rs', codigo, enRust)).toMatchObject({ clase: 'guardado' });
+        const grabada = await leer('letras');
+        expect(lineas(grabada)).toEqual([2, 3, 4, 7, 8, 10, 11]);
+        expect(enLaLinea(grabada, 3, 'bloque-1/0')).toMatchObject({
+          tipo: '[u8; 11]',
+          valor: '"hola, mundo"',
+        });
+        expect(enLaLinea(grabada, 8, 'marco-1/r:5')).toMatchObject({ estado: 'sin-inicializar', valor: '' });
+        expect(enLaLinea(grabada, 8, 'marco-1/letra:3')).toMatchObject({ tipo: 'char', valor: "'a'" });
+        expect(enLaLinea(grabada, 8, 'marco-1/decimal:4')).toMatchObject({ tipo: 'f32', valor: '0.1' });
+        expect(enLaLinea(grabada, 10, 'marco-1/r:5')).toMatchObject({ estado: 'vivo', valor: '5' });
+      },
+      PACIENCIA,
+    );
+
+    it(
+      'un cierre enseña su parámetro y lo que ha capturado, y `self` tiene el tipo que se ha escrito',
+      async () => {
+        const codigo = [
+          'struct Punto {',
+          '    x: i32,',
+          '}',
+          'impl Drop for Punto {',
+          '    fn drop(&mut self) {',
+          '        println!("cae {}", self.x);',
+          '    }',
+          '}',
+          'fn main() {',
+          '    let otra = Box::new(5);',
+          '    let punto = Punto { x: 7 };',
+          '    let vista = &punto;',
+          '    let suma = |n: i32| n + *otra + vista.x;',
+          '    println!("{}", suma(1));',
+          '}',
+        ].join('\n');
+        expect(await grabar('cierres', 'prueba.rs', codigo, enRust)).toMatchObject({ clase: 'guardado' });
+        const grabada = await leer('cierres');
+        const enElCierre = grabada.instantes.find(({ hilos }) => hilos[0].pila.length === 2);
+        const cierre = enElCierre?.hilos[0].pila.find(({ funcion }) => funcion === 'cierre de main');
+        expect(cierre?.datos.map(({ nombre, tipo, valor, estado }) => [nombre, tipo, valor, estado])).toEqual(
+          [
+            ['n', 'i32', '1', 'vivo'],
+            ['*otra', 'i32', '5', 'vivo'],
+            ['*vista', 'Punto', '', 'vivo'],
+          ],
+        );
+        // Lo capturado está donde lo dejó `main`, y no en el marco del cierre.
+        expect(cierre?.datos.map(({ desplazamiento }) => desplazamiento === null)).toEqual([
+          false,
+          true,
+          true,
+        ]);
+        expect(cierre?.datos.at(-1)?.partes).toMatchObject([
+          { nombre: 'x', valor: '7', desplazamiento: null },
+        ]);
+        const alCaer = grabada.instantes.find(({ hilos }) => hilos[0].linea === 6);
+        expect(alCaer?.hilos[0].pila.at(-1)?.datos).toMatchObject([{ nombre: 'self', tipo: '&mut Punto' }]);
+      },
+      PACIENCIA,
+    );
   });
 
   /** De cada bloque, si sigue vivo. */

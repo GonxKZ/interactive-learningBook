@@ -25,7 +25,7 @@ import { canal } from './canal.ts';
 import { llevarElTabulador } from './foco.ts';
 import { seguirElPuntero } from './gesto.ts';
 import type { QueHacer } from './gesto.ts';
-import { ponerEnSuPliego } from '../libro/en-su-pliego.ts';
+import { comoLosEscribio, ponerEnSuPliego } from '../libro/en-su-pliego.ts';
 import { primeraMitadDe, segundaMitadDe } from '../libro/partir.ts';
 import { levantarHoja } from './hoja.ts';
 import type { HojaEnElAire } from './hoja.ts';
@@ -324,8 +324,10 @@ export function abrirLibro(libro: HTMLElement): void {
 
   /** Los bloques en el orden en que los escribió el autor: una lámina cambia de sitio con la ventana, y no cuenta. */
   const numerados = (): readonly HTMLElement[] =>
-    bloques.flatMap(({ elemento }) =>
-      elemento.matches('.levantable, .otra-mitad, [data-sigue]') ? [] : [elemento],
+    comoLosEscribio(
+      bloques.flatMap(({ elemento }) =>
+        elemento.matches('.levantable, .otra-mitad, [data-sigue]') ? [] : [elemento],
+      ),
     );
 
   function sitioDe(bloque: HTMLElement, letra: number): string {

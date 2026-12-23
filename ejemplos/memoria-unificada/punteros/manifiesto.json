@@ -1,0 +1,25 @@
+{
+  "id": "memoria-unificada/punteros",
+  "titulo": "Un árbol hecho con new, buscado desde la GPU",
+  "archivos": [
+    "arbol.cu"
+  ],
+  "pasos": [
+    {
+      "id": "buscar",
+      "titulo": "Un millón de búsquedas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 arbol.cu -o arbol && ./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "75 encontradas"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

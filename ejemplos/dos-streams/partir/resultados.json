@@ -1,0 +1,54 @@
+{
+  "id": "dos-streams/partir",
+  "huella": "44eb989edbac6a7d9607824ac9f7f086d5671b68a2f8591dce2e0bd5101ddaaa",
+  "huellas": {
+    "manifiesto": "ce4a5ca2b7690d1da423b873e6dd66692216e7dea0dd94e2beb1494b16ac1d08",
+    "archivos": [
+      {
+        "nombre": "Partir.java",
+        "huella": "a870a0049cbba1f3f4d6ff1f796caa76b84349e379434fd4ff09502589b1b6e0"
+      },
+      {
+        "nombre": "Sabe.java",
+        "huella": "dffbc0f1b8997711b463f4877de3d26e389a5134e20bd25a95de0cf93b931cd9"
+      },
+      {
+        "nombre": "Archivo.java",
+        "huella": "d164e467170fb634520e8d5d094212af1fff09c337276dd4577a18e70a277a63"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:40:36.699Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "partir",
+      "orden": "javac Partir.java && java Partir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ArrayList  10000 | 5000 y 5000 | 2500 y 2500 | 1250 y 1250\nLinkedList 10000 | 1024 y 8976 | 2048 y 6928 | 3072 y 3856\n",
+      "errores": ""
+    },
+    {
+      "id": "sabe",
+      "orden": "javac Sabe.java && java Sabe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lista            tamaño sí  orden sí\nlista y map      tamaño sí  orden sí\nlista y filter   tamaño no  orden sí\nconjunto         tamaño sí  orden no\niterate          tamaño no  orden sí\nlíneas           tamaño no  orden sí\n",
+      "errores": ""
+    },
+    {
+      "id": "archivo",
+      "orden": "javac Archivo.java && java Archivo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Files.lines     50926 y 49074\nBufferedReader  1024 y 98976\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "verificar-rust/moneda",
+  "huella": "a3f3e28d1c77006fda9b6009c82f35164bfc989f4aec699ac5a66841a52c9497",
+  "huellas": {
+    "manifiesto": "1aa695b488f478ec31a2469e0d2943d333e20ec5349cd5c6a0759d7104820874",
+    "archivos": [
+      {
+        "nombre": "moneda.rs",
+        "huella": "497757e2047c794fd5f46d69064f8d6d345c984aeca8cbf733a16320914b74b7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:23.204Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "kani": "Kani Rust Verifier 0.69.0 (standalone)",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "orden": "kani --output-format=terse moneda.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Kani Rust Verifier 0.69.0 (standalone)\nCBMC 6.11.0\nChecking harness sale_igual_las_dos_veces...\n\nVERIFICATION RESULT:\n ** 0 of 26 failed\n\nVERIFICATION:- SUCCESSFUL\n\nManual Harness Summary:\nComplete - 1 successfully verified harnesses, 0 failures, 1 total.\n",
+      "errores": ""
+    }
+  ]
+}

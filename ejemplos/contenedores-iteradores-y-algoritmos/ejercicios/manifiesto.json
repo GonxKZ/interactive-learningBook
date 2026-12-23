@@ -1,0 +1,165 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/ejercicios",
+  "titulo": "Programas de los ejercicios",
+  "determinista": true,
+  "archivos": [
+    "seis.cpp",
+    "lista-propia.cpp",
+    "borrar.cpp",
+    "recoger.cpp",
+    "ultimo.cpp",
+    "palabras.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "seis",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 false\n2 true\n3 true\n4 true\n5 false\n6 false"
+        }
+      }
+    },
+    {
+      "id": "seis-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 false\n2 true\n3 true\n4 true\n5 false\n6 false"
+        }
+      }
+    },
+    {
+      "id": "lista-propia",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra lista-propia.cpp -o lista-propia && ./lista-propia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9\n9\n3 4 1 "
+        }
+      }
+    },
+    {
+      "id": "lista-propia-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra lista-propia.cpp -o lista-propia && ./lista-propia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9\n9\n3 4 1 "
+        }
+      }
+    },
+    {
+      "id": "lista-propia-ordenar",
+      "titulo": "Ordenarla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DORDENAR lista-propia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator-’"
+      }
+    },
+    {
+      "id": "lista-propia-ordenar-clang",
+      "titulo": "Ordenarla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DORDENAR lista-propia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    },
+    {
+      "id": "borrar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra borrar.cpp -o borrar && ./borrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[3, 8, 4] [3, 8, 4]"
+        }
+      }
+    },
+    {
+      "id": "borrar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra borrar.cpp -o borrar && ./borrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[3, 8, 4] [3, 8, 4]"
+        }
+      }
+    },
+    {
+      "id": "recoger",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra recoger.cpp -o recoger && ./recoger",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 3, 5, 20, 40, 70, 90, 6, 8]\n3 7"
+        }
+      }
+    },
+    {
+      "id": "recoger-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra recoger.cpp -o recoger && ./recoger",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 3, 5, 20, 40, 70, 90, 6, 8]\n3 7"
+        }
+      }
+    },
+    {
+      "id": "ultimo",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ultimo.cpp -o ultimo && ./ultimo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 4\n[4, 8, 15, 23]"
+        }
+      }
+    },
+    {
+      "id": "ultimo-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ultimo.cpp -o ultimo && ./ultimo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 4\n[4, 8, 15, 23]"
+        }
+      }
+    },
+    {
+      "id": "palabras",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra palabras.cpp -o palabras && ./palabras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos 2\ntres 1\nuno 3"
+        }
+      }
+    },
+    {
+      "id": "palabras-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra palabras.cpp -o palabras && ./palabras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos 2\ntres 1\nuno 3"
+        }
+      }
+    }
+  ]
+}

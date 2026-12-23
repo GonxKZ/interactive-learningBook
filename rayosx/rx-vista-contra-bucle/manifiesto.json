@@ -1,0 +1,56 @@
+{
+  "id": "rx-vista-contra-bucle",
+  "titulo": "La misma suma con vistas y a mano",
+  "archivo": "suma.cpp",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "clang-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2 -fno-unroll-loops"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "v | std::views::filter(par)",
+      "texto": "Una vista dentro de otra. Lo que se recorre es la de fuera."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "if (n % 2 == 0)",
+      "texto": "Lo mismo, con la condición y la cuenta dentro del bucle."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jne\t.L15",
+      "texto": "Con un impar, salta y va a por el siguiente. Este trozo busca el primer par."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "je\t.L13",
+      "texto": "La misma pregunta, repetida para buscar los demás. No queda ni rastro de las dos vistas ni de las dos funciones."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jne\t.L18",
+      "texto": "A mano hay un solo bucle, y también salta cuando el número es impar."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "testb\t$1, (%rdx)",
+      "texto": "La vista pregunta y salta, igual que en GCC."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "cmovnel\t%ecx, %r9d",
+      "texto": "El bucle a mano no salta. Calcula el cuadrado siempre y, si el número era impar, lo cambia por un cero."
+    }
+  ]
+}

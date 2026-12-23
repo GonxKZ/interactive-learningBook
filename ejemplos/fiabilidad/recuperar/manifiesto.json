@@ -1,0 +1,21 @@
+{
+  "id": "fiabilidad/recuperar",
+  "titulo": "Volver a la versión anterior, pero no a cualquiera",
+  "archivos": [
+    "versiones.py"
+  ],
+  "pasos": [
+    {
+      "id": "versiones",
+      "titulo": "Seis cambios de versión",
+      "orden": "python3 versiones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no la deja poner"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

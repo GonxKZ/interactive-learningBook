@@ -1,6 +1,7 @@
 /** El sistema buddy en Chrome: la tira que se corta, la cuenta de la pareja, lo que pide el lector y las notas. */
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { enReposo } from '../laboratorio/accesibilidad.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 import { historia } from '../laboratorio/vista-viva.ts';
@@ -102,7 +103,8 @@ test('el lector pide y libera, también en un teléfono', async ({ page }) => {
   const mesa = await abrir(page, 'libre', 390, 844);
   await mesa.getByRole('button', { name: 'Pide 12 KiB' }).click();
   const sigue = mesa.getByRole('button', { name: 'sigue' });
-  while (await sigue.isVisible()) await sigue.click();
+  // Con el bloque de camino, el relato cambia de largo y «sigue» puede irse antes de que llegue el clic.
+  for (await enReposo(page); await sigue.isVisible(); await enReposo(page)) await sigue.click();
   await expect(mesa.locator('.buddy__bloque[data-estado="dado"]')).toHaveCount(1);
   await mesa.getByRole('button', { name: 'libera a' }).click();
   await expect(mesa.locator('.buddy__bloque[data-estado="dado"]')).toHaveCount(0);

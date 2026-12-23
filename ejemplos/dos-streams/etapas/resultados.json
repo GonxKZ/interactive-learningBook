@@ -1,0 +1,51 @@
+{
+  "id": "dos-streams/etapas",
+  "huella": "a0a88c9d7b5c44334e3d5800169738ac88dcf0334409689356873758093923c3",
+  "huellas": {
+    "manifiesto": "4ca3b794dc418e862557e67e14670729f0660f8820ece0e09e813b738f1fd57b",
+    "archivos": [
+      {
+        "nombre": "Tarde.java",
+        "huella": "286acd0ed0af40559dabd93bedf9bddf465c4231aba23c031c1a785f8c887c17"
+      },
+      {
+        "nombre": "Etapas.java",
+        "huella": "a7ed83d8e3a990e6c051778b83a493028d366d8410ddfb583181f5960d706a07"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:10:44.798Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tarde",
+      "orden": "javac Tarde.java && java Tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[do, re, mi]\n",
+      "errores": ""
+    },
+    {
+      "id": "etapas",
+      "orden": "javac Etapas.java && java Etapas 2>&1 | grep -v 'at java.base'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "java.util.stream.ReferencePipeline$Head\njava.util.stream.ReferencePipeline$2\njava.util.stream.ReferencePipeline$3\nException in thread \"main\" java.lang.IllegalStateException: stream has already been operated upon or closed\n\tat Etapas.main(Etapas.java:15)\n",
+      "errores": ""
+    },
+    {
+      "id": "campos",
+      "orden": "javap -p java.util.stream.AbstractPipeline | grep -E ' (previousStage|nextStage|sourceSpliterator|linkedOrConsumed);' | sed 's/java.util.stream.//; s/java.util.//; s/^ *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "private final AbstractPipeline previousStage;\nprivate AbstractPipeline nextStage;\nprivate Spliterator<?> sourceSpliterator;\nprivate boolean linkedOrConsumed;\n",
+      "errores": ""
+    }
+  ]
+}

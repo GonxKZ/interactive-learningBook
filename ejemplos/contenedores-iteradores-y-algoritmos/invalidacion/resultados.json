@@ -1,0 +1,65 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/invalidacion",
+  "huella": "69fc20b6948049a3c81eddfe6c9b4eb700a6c62d09bc593cac9306e997397d81",
+  "huellas": {
+    "manifiesto": "39b0dcd8a85e86139cf6342c7bba1cd63f3136ba7e00fd7c2306e794e6556180",
+    "archivos": [
+      {
+        "nombre": "crecer.cpp",
+        "huella": "15dcbdbddc5ffd542fa028bc3e769820affa1d0dfe67cd44004b4cb47d0e8ba8"
+      },
+      {
+        "nombre": "realojar.cpp",
+        "huella": "0439817256c117be4175c118a37e1047ca894a29768fe32bb8a3e16920a818ac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:24:12.387Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.28
+  },
+  "pasos": [
+    {
+      "id": "crecer",
+      "orden": "g++ -std=c++23 -Wall -Wextra crecer.cpp -o crecer && ./crecer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 4 8 16 32 64 128 \n",
+      "errores": ""
+    },
+    {
+      "id": "crecer-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra crecer.cpp -o crecer && ./crecer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 4 8 16 32 64 128 \n",
+      "errores": ""
+    },
+    {
+      "id": "realojar-asan",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address realojar.cpp -o realojar && ./realojar 2>&1 | grep -E \"ERROR|READ of|freed by|is located\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ERROR: AddressSanitizer: heap-use-after-free on address ‹A›\nREAD of size 4 at ‹A› thread T0\n‹A› is located 0 bytes inside of 16-byte region [‹A›,‹A+0x10›)\nfreed by thread T0 here:\n",
+      "errores": ""
+    },
+    {
+      "id": "realojar-vigilado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_DEBUG realojar.cpp -o realojar && ./realojar 2>&1 | grep -E \"^Error|state\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Error: attempt to dereference a singular iterator.\n      state = singular;\n",
+      "errores": ""
+    }
+  ]
+}

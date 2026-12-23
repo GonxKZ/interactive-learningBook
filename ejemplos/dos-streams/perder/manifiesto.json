@@ -1,0 +1,64 @@
+{
+  "id": "dos-streams/perder",
+  "titulo": "Cien mil números que no caben en una lista",
+  "archivos": [
+    "Pierde.java",
+    "Junta.java",
+    "Listas.java"
+  ],
+  "pasos": [
+    {
+      "id": "pierde",
+      "titulo": "Ocho veces lo mismo",
+      "orden": "javac Pierde.java && java Pierde",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "anadir",
+      "titulo": "Cómo guarda ArrayList un elemento",
+      "orden": "javap -c -p java.util.ArrayList | sed -n '/private void add/,/return/p' | grep -E 'aastore|iadd|putfield|private'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "putfield"
+        }
+      }
+    },
+    {
+      "id": "junta",
+      "titulo": "Una lista para cada trozo",
+      "orden": "javac Junta.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Junta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[0, 1, 2, 3, 4, 5, 6, 7]"
+        }
+      }
+    },
+    {
+      "id": "listas",
+      "titulo": "Cuántas listas hace para un millón",
+      "orden": "javac Listas.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Listas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 listas"
+        }
+      }
+    },
+    {
+      "id": "objetivo",
+      "titulo": "Cuántos trozos quiere",
+      "orden": "javap -c -p java.util.stream.AbstractTask | sed -n '/int getLeafTarget/,/ireturn/p' | grep -E 'getParallelism|iconst_2|ishl'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ishl"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

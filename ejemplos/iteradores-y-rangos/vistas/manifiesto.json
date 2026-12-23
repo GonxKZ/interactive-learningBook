@@ -1,0 +1,32 @@
+{
+  "id": "iteradores-y-rangos/vistas",
+  "titulo": "Tres números de un millón",
+  "determinista": true,
+  "archivos": [
+    "tamano.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tamano",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 8 16\n0 [0, 7, 7]\ntrue false true"
+        }
+      }
+    },
+    {
+      "id": "tamano-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 8 16\n0 [0, 7, 7]\ntrue false true"
+        }
+      }
+    }
+  ]
+}

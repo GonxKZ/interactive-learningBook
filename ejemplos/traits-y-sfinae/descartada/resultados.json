@@ -1,0 +1,106 @@
+{
+  "id": "traits-y-sfinae/descartada",
+  "huella": "6fc2f188c7b55266a54853a9a49208febaf5b9f0868ca827f497e080ed21aad7",
+  "huellas": {
+    "manifiesto": "07c713314cdaaf09e4e2d0811cbc69e8580fe3be34d05b355d6893da3c2eddb4",
+    "archivos": [
+      {
+        "nombre": "descartada.cpp",
+        "huella": "1274c49598978e9a66c79d3f11a4e956826302932b27da91830ba15929cc8deb"
+      },
+      {
+        "nombre": "fuera.cpp",
+        "huella": "e3990bead3c4995296c7e52c039d3a57db1272fd5a0dafb986b631dbf7ff3132"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:59:52.314Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "descartada",
+      "orden": "g++ -std=c++23 -Wall -Wextra descartada.cpp -o descartada && ./descartada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "número 7\npuntero a 7\n",
+      "errores": ""
+    },
+    {
+      "id": "descartada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra descartada.cpp -o descartada && ./descartada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "número 7\npuntero a 7\n",
+      "errores": ""
+    },
+    {
+      "id": "punto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPUNTO descartada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "descartada.cpp: In instantiation of ‘void escribir(const T&) [with T = main()::Punto]’:\ndescartada.cpp:20:13:   required from here\n   20 |     escribir(p);\n      |     ~~~~~~~~^~~\ndescartada.cpp:11:23: error: static assertion failed: escribir solo sabe de números y de punteros\n   11 |         static_assert(false, \"escribir solo sabe de números y de punteros\");\n      |                       ^~~~~\ndescartada.cpp:11:23: note: ‘false’ evaluates to false\n"
+    },
+    {
+      "id": "punto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPUNTO descartada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "descartada.cpp:11:23: error: static assertion failed: escribir solo sabe de números y de punteros\n   11 |         static_assert(false, \"escribir solo sabe de números y de punteros\");\n      |                       ^~~~~\ndescartada.cpp:20:5: note: in instantiation of function template specialization 'escribir<Punto>' requested here\n   20 |     escribir(p);\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra fuera.cpp -o fuera && ./fuera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "dentro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fuera.cpp -o fuera && ./fuera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "suelta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSUELTA fuera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuera.cpp: In function ‘void dentro(T)’:\nfuera.cpp:5:36: error: there are no arguments to ‘no_declarada’ that depend on a template parameter, so a declaration of ‘no_declarada’ must be available [-Wtemplate-body]\n    5 |     if constexpr (sizeof(T) > 100) no_declarada();\n      |                                    ^~~~~~~~~~~~\nfuera.cpp:5:36: note: (if you use ‘-fpermissive’, G++ will accept your code, but allowing the use of an undeclared name is deprecated)\n"
+    },
+    {
+      "id": "suelta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSUELTA fuera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuera.cpp:5:36: error: use of undeclared identifier 'no_declarada'\n    5 |     if constexpr (sizeof(T) > 100) no_declarada();\n      |                                    ^~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DFUERA fuera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuera.cpp: In function ‘void fuera()’:\nfuera.cpp:13:11: error: request for member ‘no_existe’ in ‘x’, which is of non-class type ‘int’\n   13 |         x.no_existe();\n      |           ^~~~~~~~~\n"
+    },
+    {
+      "id": "fuera-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DFUERA fuera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuera.cpp:13:10: error: member reference base type 'int' is not a structure or union\n   13 |         x.no_existe();\n      |         ~^~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

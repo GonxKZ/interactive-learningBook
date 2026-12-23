@@ -1,0 +1,29 @@
+{
+  "id": "fiabilidad/recuperar",
+  "huella": "560c125f07da6bb7b0d65903b1d4396a4cd9198cc82f55a58c835aea98f83005",
+  "huellas": {
+    "manifiesto": "86cbfc7eb0be31f425209fd1f7ef448788535482d67b884a02507e256ca992f6",
+    "archivos": [
+      {
+        "nombre": "versiones.py",
+        "huella": "03757ab8e5a44ae3af90d1b993fdd59be5d883267148df568a8ab51b33b8d3e7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:21:55.672Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "versiones",
+      "orden": "python3 versiones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tiene   mínima   se le pide\n    7        4   la 8, la que tapa el agujero     puesta\n    8        4   la 7, la 8 falla, y se vuelve    puesta\n    7        4   la 8, arreglado lo que fallaba   puesta\n    8        4   la 9, la siguiente               puesta\n    9        5   la 8, la 9 falla, y se vuelve    puesta\n    8        5   la 7, alguien quiere el agujero  no la deja poner\n",
+      "errores": ""
+    }
+  ]
+}

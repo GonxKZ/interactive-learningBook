@@ -206,6 +206,7 @@ function Vista(props: Props) {
 
 export default registrarVista(mesaDePuertas, {
   Vista,
+  altoFijo: true,
   guardadaEn: (id, estado) => {
     const padre = mesaDePuertas.motor.examinar(estado, id)?.padre ?? null;
     return padre === 'tabla' ? null : padre;

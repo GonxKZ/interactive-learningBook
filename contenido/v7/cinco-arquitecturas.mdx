@@ -1,0 +1,507 @@
+En esta pecera hay chispas, humo y metralla. Las chispas caen, el humo sube y se va frenando, y la metralla cae mucho más deprisa y rebota con menos fuerza. Además se empujan si están cerca. Es la simulación de <C id="particulas-en-cpu" />, con tres clases de partícula en lugar de una.
+
+<Laboratorio id="lab10" escena="arquitecturas/la-misma-pecera" />
+
+La hemos escrito cinco veces, y una sexta que mezcla dos de las anteriores. En una cada partícula es un objeto que sabe moverse, en otra no hay ningún objeto, y ninguna guarda los datos en el mismo sitio que las demás. Cada programa mueve 200 partículas durante veinte fotogramas y escribe los bits de todas. De lo que escribe calculamos la huella SHA-256, y contamos cuántas salen iguales:
+
+<Salida ejemplo="cinco-arquitecturas/pecera" paso="tres-clases" />
+
+Seis programas y una sola huella. No se puede elegir entre ellos por lo que calculan, así que la pregunta es otra. ¿En qué se distinguen, si hacen lo mismo?
+
+## Las tres reglas y lo que hay que respetar
+
+<Desarrolla tema="mismo-problema-cinco-veces" />
+
+Una clase de partícula es aquí un puñado de números, y con ellos se mueven todas:
+
+<Codigo ejemplo="cinco-arquitecturas/formas" archivo="mueve.hpp" region="reglas" />
+
+<Codigo ejemplo="cinco-arquitecturas/formas" archivo="mueve.hpp" region="integrar" />
+
+El `if` del arrastre evita multiplicar por uno cuando no hay nada que frenar. Además de esto, cada clase guarda algo suyo para dibujarse. La chispa, lo larga que es su estela. El humo, dos números de volumen. La metralla, cuatro que dicen qué forma tiene el trozo.
+
+Para que los programas se puedan comparar, todos empiezan igual y respetan lo mismo. Las posiciones y las velocidades salen de una semilla. En cada fotograma se calcula primero cuánto empujan a cada partícula sus vecinas, con todas quietas, y después se mueven. Las operaciones van en el orden en que están escritas arriba, porque con `float` no da igual sumar primero una cosa u otra. Dónde guarda cada programa sus partículas, en qué orden las recorre y cómo sabe cuál es de humo es asunto suyo.
+
+En las páginas que vienen, cada forma aparece recortada, sin la búsqueda de vecinas, que es igual para todas. Las enteras son las del laboratorio, y de ellas salen las huellas y las cuentas.
+
+## Cada partícula sabe moverse
+
+<Desarrolla tema="jerarquia-con-virtuales" />
+
+La primera forma es la que se aprende primero. Hay una clase para lo que tienen todas, otra que hereda de ella para cada clase de partícula, y una <T id="funcion-virtual">función virtual</T>:
+
+<Codigo ejemplo="cinco-arquitecturas/formas" archivo="formas.hpp" region="objetos" />
+
+Quien mueve la pecera no pregunta qué es cada una:
+
+<Codigo ejemplo="cinco-arquitecturas/formas" archivo="formas.hpp" region="objetos-mueve" />
+
+Un vector solo puede tener elementos del mismo tamaño, y un humo mide 56 bytes y un trozo de metralla, 64. Por eso el vector guarda punteros y cada partícula se pide aparte. Con 6000 partículas son 6001 peticiones de memoria, una de ellas para el propio vector.
+
+Para mover una hay que leer su puntero en el vector, ir a la partícula, leer en sus primeros ocho bytes dónde está la <T id="vtable">tabla virtual</T> de su clase, leer en la tabla la dirección de `actualizar` y saltar a ella. Son tres lecturas antes de tocar un solo dato, y un salto que solo se sabe adónde va cuando se ha leído todo lo anterior. En <C id="herencia-y-despacho" /> está contado paso a paso.
+
+A cambio, `Objetos` no nombra ninguna clase. Se puede escribir otra partícula en un archivo que el bucle no ha visto nunca, compilarla aparte y cargarla con el programa en marcha. El bucle la moverá sin que nadie lo haya tocado.
+
+## Un número y una tabla
+
+<Desarrolla tema="tabla-de-funciones" />
+
+En C no hay funciones virtuales, y se hace a mano lo que hace falta. Cada partícula lleva un número que dice de qué clase es, y hay un array con una función para cada número:
+
+<Codigo ejemplo="cinco-arquitecturas/formas" archivo="formas.hpp" region="tabla" />
+
+Ese array es una <Define id="tabla-de-funciones">tabla de funciones</Define>. La plantilla `mover` la usamos para no escribir tres funciones iguales, y en la versión en C están escritas las tres. `COMO` es `constexpr`, así que está hecha antes de que el programa arranque.
+
+Se parece mucho a lo anterior, y cambia una cosa. Al estar la clase dentro de cada partícula, todas pueden medir lo mismo y ponerse una detrás de otra. Lo que cada una tiene de suyo va en una <T id="union">unión</T>, así que miden lo que mediría la más grande, 60 bytes, y las chispas gastan doce que no usan. El vector se pide de una vez y para encontrar la siguiente partícula basta con sumar 60.
+
+El salto sigue siendo a una dirección que se lee de una tabla. Para que haya una clase más se escribe su función, se pone en la tabla, y el bucle ni se entera. Lo que hace el humo está entero en su función, y quien quiera cambiarlo sabe dónde mirar.
+
+El precio está en el número. Un 3 en una tabla de tres es una lectura fuera del array, y el programa salta adonde diga lo que haya detrás. En la versión anterior nadie escribe ese número a mano. Lo pone el constructor.
+
+## Una de tres, y el compilador sabe cuáles
+
+<Desarrolla tema="variant-y-visit" />
+
+`std::variant` es la misma <T id="union-discriminada">unión con su número</T>, y con el compilador vigilando que los dos digan lo mismo:
+
+<Codigo ejemplo="cinco-arquitecturas/formas" archivo="formas.hpp" region="variantes" />
+
+`Una` es una plantilla que recibe la regla de la clase, y por eso `CHISPA` puede ir entre los ángulos, como si fuera un tipo. No hereda ninguna función virtual ni tiene puntero a ninguna tabla. `std::visit` mira qué hay dentro y llama a la lambda con eso, y como la lambda lleva `auto&`, vale para las tres.
+
+Ocupa lo que la mayor de sus alternativas, más un byte para decir cuál es, más lo que haga falta para que la siguiente empiece bien colocada. Aquí 56, 1 y 3, otra vez 60.
+
+La norma no dice cómo se tiene que hacer `visit`. GCC, con tres alternativas, no usa ninguna tabla. Compara el número con uno y con dos, y después de cada comparación están escritas allí mismo las cuentas de esa clase. En la versión de la tabla, la función a la que se salta es una cualquiera, y el compilador no la mete dentro del bucle. Aquí sabe cuáles son las tres.
+
+Por eso mismo hay que decírselas todas. La lista está en el tipo, y para que quepa una clase más hay que cambiarla y volver a compilar a quien la use.
+
+El sitio puede ser un problema si una de ellas es mucho más grande. Metemos en el variant al jefe del nivel, que es uno solo y mide 2000 bytes:
+
+<Codigo ejemplo="cinco-arquitecturas/tamanos" archivo="tamanos.cpp" region="jefe" />
+
+<Salida ejemplo="cinco-arquitecturas/tamanos" paso="tamanos" />
+
+Mientras el jefe esté en la lista, cada chispa mide 2004 bytes, haya jefe o no. Con el jefe aparte y un puntero en su lugar son 48, y el puntero solo se sigue cuando toca moverlo a él.
+
+## Un array por campo y un bucle por clase
+
+<Desarrolla tema="un-array-por-tipo" />
+
+Las tres formas anteriores recorren una fila en la que va de todo y preguntan a cada partícula qué es. Se puede hacer la pregunta una vez, al crearla, y ponerla con las suyas:
+
+<Codigo ejemplo="cinco-arquitecturas/formas" archivo="formas.hpp" region="campos" />
+
+Ya no hace falta guardar la clase de nadie. Lo que está en `humos` es humo, y es la idea de las tablas por estado de <C id="diseno-orientado-a-datos" />, aplicada a las clases. Cada campo está además en su propio array, así que el bucle no trae ni el color ni la edad, que son para dibujar. En la pecera entera, contando los del dibujo, son once arrays por clase y 33 peticiones.
+
+Con todo del mismo tipo y seguido, el procesador podría coger cuatro partículas a la vez, con una instrucción que suma cuatro `float` de golpe. Que el compilador lo haga solo es otra cosa. Lo probamos con un bucle más corto, que mueve humo sin mirar el brillo ni los empujones.
+
+<Predice
+  id="de-cuatro-en-cuatro"
+  pregunta="Se compila el bucle del humo con g++ -O2. ¿Cuántas partículas mueve cada vuelta?"
+  ejemplo="cinco-arquitecturas/a-lo-ancho"
+  paso="gcc"
+>
+  <Opcion>Cuatro, porque los datos están seguidos y no hay que preguntar la clase</Opcion>
+  <Opcion>Cuatro, si el rebote se escribe sin ningún `if`</Opcion>
+  <Opcion correcta>Una, se escriba como se escriba</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cinco-arquitecturas/a-lo-ancho" paso="gcc" />
+
+  </Respuesta>
+</Predice>
+
+El estorbo es la pared. Unas partículas rebotan y otras no, y para ir de cuatro en cuatro hay que hacer las cuentas del rebote con las cuatro y quedarse luego con las que valgan. A GCC eso le parece mal por una razón que casi nadie espera. Si una multiplicación redondea, el procesador lo apunta en un registro que el programa podría consultar, y en el original esa multiplicación de más no estaba. Hay una opción para decirle que nadie mira esos avisos <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="-ftrapping-math" />:
+
+<Salida ejemplo="cinco-arquitecturas/a-lo-ancho" paso="sin-avisos" />
+
+Los resultados son los mismos bit a bit, y las instrucciones bajan de 29,5 a 19. Clang ya da por hecho que nadie los mira. Lo que hace es calcular si le sale a cuenta, y con los `if` cree que no:
+
+<Salida ejemplo="cinco-arquitecturas/a-lo-ancho" paso="clang" />
+
+Así que se lo escribimos sin ninguno. Todas hacen todas las cuentas, y al final cada una elige con cuál se queda:
+
+<Codigo ejemplo="cinco-arquitecturas/a-lo-ancho" archivo="sin-saltos.cpp" region="rebota" />
+
+Así estaba escrita también la segunda fila de GCC, y no le sirvió. GCC reparte las cuentas a su manera, y para ahorrar deja una de las multiplicaciones solo para las que han tocado la pared. De ahí ya no la puede sacar. Si se le pide que apunte lo que va pensando, lo dice:
+
+<Salida ejemplo="cinco-arquitecturas/a-lo-ancho" paso="por-que" />
+
+El `5.0e-1` es el medio del rebote, y *could trap*, que esa multiplicación podría encender un aviso.
+
+En nanosegundos por partícula, con Clang:
+
+<Salida ejemplo="cinco-arquitecturas/reloj" paso="ancho" />
+
+Las otras formas no pueden hacer esto. En una fila mezclada, las cuatro siguientes son una chispa, dos humos y un trozo de metralla, y cada una pide sus cuentas. Aun así, tener un array por campo no basta, y lo de los `if` hay que mirarlo en lo que diga el compilador.
+
+## Lo que tiene cada una dice lo que le pasa
+
+<Desarrolla tema="componentes-y-sistemas" />
+
+En la quinta forma no hay clases de partícula en ninguna parte. Hay datos sueltos, y la partícula es un número que dice cuáles son los suyos:
+
+<Codigo ejemplo="cinco-arquitecturas/formas" archivo="formas.hpp" region="componentes" />
+
+A cada uno de esos datos, la posición, el peso, el freno, se le llama <Define id="componente">componente</Define>, y al número, *entidad*. Las que tienen los mismos componentes van juntas en una tabla. La gravedad y el rebote, que en las otras formas eran constantes del programa, son ahora columnas. La del freno está vacía en las tablas de las chispas y de la metralla, a las que no frena nada.
+
+Quien hace algo son los *sistemas*. Cada uno pide unas columnas, y recorre todas las tablas que las tengan sin saber qué partículas hay dentro:
+
+<Codigo ejemplo="cinco-arquitecturas/formas" archivo="formas.hpp" region="sistemas" />
+
+<Codigo ejemplo="cinco-arquitecturas/formas" archivo="formas.hpp" region="ecs" />
+
+El humo se frena porque tiene un freno. Si a una chispa se le pone uno, pasará a otra tabla y se frenará también, y nadie ha escrito una clase «chispa que se frena». A esto se le llama ECS, por *entity, component, system*.
+
+El movimiento, que era una función, son ahora cuatro bucles. El de caer deja las velocidades cambiadas en la memoria, y el de avanzar las vuelve a leer. En la pecera entera son cinco, porque hay otro para lo que empujan las vecinas. El orden entre ellos forma parte del resultado, y está escrito en `fotograma`.
+
+Aquí las tablas están puestas a mano, una para cada grupo. Un ECS de verdad las crea él cuando aparece una combinación nueva, y tiene que mudar las entidades de una a otra. Hay más de una manera de hacerlo, y es lo que cuenta <C id="ecs" />.
+
+<Lamina id="lam-cinco-formas-en-memoria" recorrido="de-la-suelta-a-la-repartida" />
+
+## La clase cabe en el puntero
+
+<Desarrolla tema="tipo-en-el-puntero" />
+
+Hay otra manera de saber de qué clase es algo, que no la guarda ni en el objeto ni en el sitio donde está. La usa pbrt, un programa que calcula imágenes siguiendo los rayos de luz y que se publica junto con el libro que lo explica.
+
+Sus tres primeras versiones usaban clases con funciones virtuales, como es costumbre. La cuarta tenía que funcionar también en la GPU, y sus autores buscaron algo que se pudiera llevar de un sitio a otro <F id="15_lib_2023_pharr_jakob_humphreys_pbrt4_system_overview" en="§1.3" />. El primer puntero de un objeto con funciones virtuales señala a una tabla que está en la memoria de la CPU, con direcciones de funciones de la CPU. Si se copian sus bytes a la GPU, ese puntero no lleva a ningún sitio. La guía de CUDA avisa de que pasar a un núcleo un parámetro de una clase con funciones virtuales es comportamiento indefinido <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.10.5.4" />.
+
+Un puntero ocupa 64 bits, y ningún ordenador tiene tanta memoria. Durante mucho tiempo los procesadores han usado 48, y los que más, 57. En los punteros de un programa los siete de arriba están a cero, así que en ellos cabe un número del 0 al 127 <F id="15_lib_2023_pharr_jakob_humphreys_pbrt4_containers_memory" en="§B.4.4" />. Este es nuestro, con tres clases:
+
+<Codigo ejemplo="cinco-arquitecturas/tipo-en-el-puntero" archivo="etiqueta.hpp" region="puntero" />
+
+<Diseccion id="dis-puntero-con-su-clase" />
+
+`AMBAS` desaparece si compila g++, y si compila nvcc dice que la función se necesita en los dos sitios. Para mover la partícula se leen los siete bits, un `switch` elige la función, y antes de usar la dirección se le quitan. El objeto no lleva nada. Una chispa mide 16 bytes, que son sus cuatro números.
+
+La misma cabecera, con el mismo `switch`, mueve 10 000 partículas mezcladas en la CPU y en la GPU:
+
+<Codigo ejemplo="cinco-arquitecturas/tipo-en-el-puntero" archivo="gpu.cu" region="nucleo" />
+
+<Salida ejemplo="cinco-arquitecturas/tipo-en-el-puntero" paso="cpu" />
+
+<Salida ejemplo="cinco-arquitecturas/tipo-en-el-puntero" paso="gpu" />
+
+Se pierde lo mismo que con el variant. Todas las clases tienen que estar escritas en el `switch`, y pbrt no puede cargar una nueva con el programa en marcha. También hay que acordarse de quitar la etiqueta. Con un dos en los bits de arriba, el puntero no es una dirección válida.
+
+Sus autores probaron antes a buscar la clase partiendo la lista por la mitad, con funciones que se llamaban unas a otras. Iba igual de rápido y era más corto. Lo quitaron porque al depurar llenaba la pila de llamadas <F id="15_lib_2023_pharr_jakob_humphreys_pbrt4_containers_memory" en="§B.4.4" />.
+
+## Cómo se sabe que hacen lo mismo
+
+<Desarrolla tema="demostrar-que-hacen-lo-mismo" />
+
+Mirar la pantalla no sirve. Una partícula que esté una milésima más allá se ve igual, y al cabo de unos cientos de fotogramas, con los empujones, estará en otra parte. Comparar con un margen tampoco, porque habría que decidir cuánto. Lo que se compara son los bits:
+
+<Codigo ejemplo="cinco-arquitecturas/formas" archivo="huellas.cpp" region="huella" />
+
+<Salida ejemplo="cinco-arquitecturas/formas" paso="huellas" />
+
+La huella de este programa, que mezcla los números con una multiplicación, sirve para mirar si algo ha cambiado sin querer. La de la pecera es un SHA-256 de todas las cifras escritas, que además se puede publicar y repetir en otro ordenador.
+
+Hay tres cosas que pueden dar una huella distinta aunque los dos programas estén bien.
+
+La primera es el orden. El array por campo escribe todas las chispas, luego el humo y luego la metralla, y los objetos van mezclados. Por eso el estado se apunta en el sitio de su identificador antes de calcular nada. Pasa también al borrar, si para no dejar un hueco se trae la última partícula al sitio de la que se ha ido.
+
+La segunda está escondida en la primera. Lo que empuja a una partícula es una suma de lo que la empuja cada vecina, y sumar `float` en otro orden da otro resultado en los últimos bits. Si cada programa sumara las vecinas según las encuentra en su memoria, habría cinco simulaciones distintas y todas buenas. Aquí las busca el mismo código para todos.
+
+La tercera es del compilador. Muchos procesadores multiplican y suman en una sola instrucción, la <T id="fma">FMA</T>, que redondea una vez en lugar de dos. GCC las junta por su cuenta si se le deja, y entonces salen otros bits:
+
+<Salida ejemplo="cinco-arquitecturas/pecera" paso="fundidas" />
+
+Los dos programas coinciden entre sí, y ninguno de los dos con lo que hacía antes. `-ffp-contract=off` se lo prohíbe, y es la opción con la que están compilados los seis.
+
+Que coincidan veinte fotogramas con 200 partículas no demuestra que coincidan siempre. Es una prueba, y se repite con otras semillas, con una sola clase, con los punteros barajados y con una clase más. Lo que sí hace es encontrar errores. Si en el ECS se pone `frenar` delante de `caer`, el humo se mueve casi igual y la huella es otra.
+
+## Lo que se ahorra al ejecutar
+
+<Desarrolla tema="medir-lo-que-cuesta" />
+
+Con 6000 partículas de la pecera entera, contamos cuánta memoria pide cada programa. Después movemos un fotograma dentro de valgrind, con una caché de 32 KB, y apuntamos por partícula las instrucciones, los saltos a una dirección leída de una tabla y las líneas de 64 bytes que hay que traer:
+
+<Salida ejemplo="cinco-arquitecturas/pecera" paso="cuentas" />
+
+Los objetos gastan 66,7 bytes contando su puntero, y falta lo que apunta el montón al lado de cada uno. Los arrays gastan 49,3 porque ninguna partícula reserva sitio para lo de otra. Las instrucciones van de 40 a 64, y casi todas son las de mover, que tienen que hacerlas todos.
+
+Lo que más cambia es la última columna. El array por campo trae 28 bytes por partícula, los siete números que usa, y eso es menos de media línea. El ECS trae más del doble, y sus datos están igual de juntos. Como son cinco bucles, y las velocidades de 2000 partículas ya no caben en la caché con todo lo demás, el segundo que las necesita las tiene que volver a traer.
+
+<Laboratorio id="lab10" escena="arquitecturas/que-lee-cada-fotograma" />
+
+Queda el reloj. Las clases van ahora salteadas al azar, como estarían después de un rato de juego, y no por turnos.
+
+<Predice
+  id="cual-tarda-mas"
+  pregunta="Con 100 000 partículas creadas una detrás de otra, ¿cuánto tarda más la de objetos que la de un array por campo?"
+  ejemplo="cinco-arquitecturas/reloj"
+  paso="cinco"
+>
+  <Opcion>Diez veces, porque cada objeto está suelto en la memoria</Opcion>
+  <Opcion correcta>Entre dos y cinco veces</Opcion>
+  <Opcion>Casi lo mismo, porque las cuentas son las mismas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cinco-arquitecturas/reloj" paso="cinco" />
+
+Son nanosegundos por partícula y fotograma. Sueltos no quiere decir desordenados. El montón ha ido dando los objetos uno a continuación de otro, y al recorrerlos la memoria se lee hacia delante.
+
+  </Respuesta>
+</Predice>
+
+En la tabla hay dos grupos. Con 100 000, las formas que recorren una fila mezclada tardan más del doble que las que tienen a cada clase por su lado. La caché explica poco, porque a los objetos y a la tabla de funciones ya les pasa algo parecido con mil. Es por adivinar. El procesador empieza a ejecutar lo que cree que viene detrás del salto antes de saber adónde va, y si se equivoca lo tira. Con las clases por turnos, una chispa, un humo y un trozo de metralla una y otra vez, acierta:
+
+<Salida ejemplo="cinco-arquitecturas/reloj" paso="turnos" />
+
+Lo que tardan de más los objetos y la tabla son los fallos al adivinar. El array por campo y el ECS no preguntan, y les da igual. Con 10 000, el variant parece que tampoco falla. En la tabla de antes se ve por qué. Hasta esa cantidad, el procesador ha pasado tantas veces por la misma fila que se la ha aprendido. Con 100 000 ya no puede, y tarda alrededor del doble. Un juego en el que nacen y mueren partículas no le daría ocasión.
+
+La fila de los barajados es la otra mitad de la historia. Son los mismos objetos, en los mismos sitios, con los punteros en otro orden, que es como quedan cuando se llevan un rato creando y borrando. Con mil casi no se nota. Con 100 000 el siguiente puede estar en cualquier parte, y cada uno hay que ir a buscarlo a la memoria. Es lo que se contó en <C id="diseno-orientado-a-datos" />, y le puede pasar a cualquier forma que siga punteros.
+
+Con mil partículas, la peor de estas filas tarda unas veinte millonésimas de segundo en total. Quien tenga mil puede elegir por otras razones.
+
+## La cuarta clase
+
+<Desarrolla tema="anadir-un-tipo-nuevo" />
+
+La pecera lleva un mes funcionando y alguien quiere brasas, que caen despacio y se frenan un poco. En los programas del laboratorio, lo que hay que escribir es esto:
+
+<Laboratorio id="lab10" escena="arquitecturas/un-tipo-mas" />
+
+<Comparativa titulo="Qué hay que tocar para que haya brasas">
+
+| Forma              | Líneas | Sitios | Dónde están                                                     |
+| ------------------ | ------ | ------ | --------------------------------------------------------------- |
+| Objetos            | 5      | 2      | La clase, y donde se crean                                      |
+| Tabla de funciones | 3      | 3      | La función, la tabla y la unión                                 |
+| `std::variant`     | 3      | 2      | La clase con la lista, y donde se crean                         |
+| Array por campo    | 5      | 5      | Los arrays, y donde se crean, se mueven, se leen y se empujan   |
+| ECS                | 1      | 1      | Donde se crea su tabla                                          |
+
+</Comparativa>
+
+Los números solos favorecen al ECS, y con razón, porque una brasa no hace nada que no hagan ya las otras. Pesa, se frena y rebota, y para todo eso hay sistemas. Si la brasa prendiera a sus vecinas haría falta un sistema nuevo, y con objetos bastaría con otra función en su clase.
+
+Que haya que tocar cinco sitios no es tan grave como olvidarse de uno.
+
+<Predice
+  id="se-olvida-un-sitio"
+  pregunta="En la versión de los objetos se escribe la clase Brasa y se olvida el `case` donde se crean. ¿Qué pasa al compilar y ejecutar?"
+  ejemplo="cinco-arquitecturas/pecera"
+  paso="olvidos"
+>
+  <Opcion>No compila</Opcion>
+  <Opcion>Compila, y el programa se cae al llegar a la primera brasa</Opcion>
+  <Opcion correcta>Compila sin avisos, y las brasas se mueven como si fueran otra cosa</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cinco-arquitecturas/pecera" paso="olvidos" />
+
+En cada línea falta un trozo y están todos los demás. Al `switch` le han puesto un `default` que crea metralla, y las brasas salen siendo metralla.
+
+  </Respuesta>
+</Predice>
+
+De los trece olvidos, el compilador ve cinco, y en siete el programa hace algo distinto sin que nadie se queje. El que falta no cambia nada, porque la brasa cabe en el sitio de la metralla. El de la tabla lo ve por casualidad. La función se queda sin usar, y le hemos pedido que eso sea un error.
+
+El variant tiene fama de avisar siempre, y lo hace cuando a un `visit` le falta un caso. Donde se crean las partículas hay un `switch` corriente, y ahí está tan ciego como los demás. Al array por campo le pasa lo peor. Hay cuatro sitios que se pueden olvidar, y en uno de ellos las brasas se quedan flotando sin moverse. Es fácil arreglarlo con una función que recorra los cuatro grupos, y entonces los cuatro sitios son uno.
+
+La huella los encuentra todos. Es otra razón para tener dos programas que hagan lo mismo y compararlos.
+
+<Instrumento id="ins-anadir-un-tipo" />
+
+## Tres prisas distintas
+
+<Desarrolla tema="tres-velocidades" />
+
+Nystrom dice que cuando se discute de esto hay tres cosas en juego, y que las tres son velocidades. Una es la del programa al ejecutarse. Otra es lo deprisa que se trabaja en él durante años, que depende de que se entienda y de que tocar una parte no rompa otra. Y la tercera es acabar hoy lo que hay que entregar hoy <F id="15_lib_2014_nystrom_gpp_architecture_performance_games" en="«Striking a Balance»" />. Se estorban entre ellas. Lo más rápido de escribir casi nunca es lo que mejor corre, y lo que se ha exprimido para correr es difícil de cambiar.
+
+Con la pecera se pueden poner nombres. Para tener algo en pantalla esta tarde, los objetos son difíciles de ganar, porque cada clase se escribe entera en un sitio y no hay que pensar dónde va cada dato. Para el programa que más corra hacen falta los arrays, el rebote sin `if` y leer lo que dice el compilador. Lleva mucho más rato, y cuando alguien pida que el humo gire habrá que volver a mirarlo todo. El ECS cuesta más el primer día, hasta que están las tablas y los sistemas, y menos cada vez que se quiere una partícula nueva.
+
+Ninguna de las cinco gana en las tres. Las que corren más lo consiguen porque dan algo por sabido. El array por campo da por sabido que las clases son tres y que se mueven con la misma función. Una función virtual no da casi nada por sabido, y por eso se le puede enchufar cualquier cosa y no se puede adelantar nada. Entre medias están las plantillas y el variant, en los que se elige al compilar <F id="15_lib_2014_nystrom_gpp_architecture_performance_games" en="«Performance and Speed»" />.
+
+<Comparativa titulo="Qué da por sabido cada una y qué permite con eso">
+
+| Forma              | Qué tiene que estar decidido                     | Con eso se puede                             | Lo que cuesta más                                    |
+| ------------------ | ------------------------------------------------ | -------------------------------------------- | ---------------------------------------------------- |
+| Objetos            | Qué funciones tiene una partícula                | Cargar clases nuevas con el programa andando | Recorrerlas si se han desordenado                    |
+| Tabla de funciones | Lo que ocupa la mayor                            | Tenerlas seguidas, y hacerlo en C            | Que nadie se equivoque de número                     |
+| `std::variant`     | La lista completa de clases                      | Que el compilador meta las cuentas en el bucle | Una clase mucho más grande que las otras           |
+| Array por campo    | La lista de clases, y qué campos se leen juntos  | Ir de cuatro en cuatro                       | Mirar una partícula entera                           |
+| ECS                | Qué componentes hay                              | Combinaciones en las que nadie había pensado | Saber todo lo que le pasa a una, y en qué orden      |
+
+</Comparativa>
+
+## El pez que lo hacía todo
+
+<Desarrolla tema="el-objeto-gigante" />
+
+Las partículas son un caso cómodo, porque tienen todas los mismos campos. El problema del que salieron los componentes es otro, y empieza con una sola cosa que hace muchas. En la pecera entra un pez, y lo maneja quien juega:
+
+<Codigo ejemplo="cinco-arquitecturas/pez" archivo="antes.hpp" region="pez" />
+
+Son unas veinte líneas y ya cuesta saber qué es de quién. El golpe suena solo si el pez no estaba dormido, y para saberlo se mira la postura con la que se dibuja. Quien cambie los dibujos puede dejar mudo al pez. Quien toque el sueño, que es de cómo se comporta, tiene que saber que la pared despierta. Todavía le falta comer, crecer, huir y guardarse en el disco. Nystrom describe adónde lleva esto, a un archivo de 5000 líneas donde solo se atreven a entrar unos pocos, y en el que los fallos se acumulan más deprisa que las novedades <F id="15_lib_2014_nystrom_gpp_component" en="«Motivation» y «The Gordian knot»" />.
+
+Lo primero que se hace es partirlo por asuntos. Una clase para el mando, otra para la física, otra para el dibujo y otra para el sonido, y el pez tiene una de cada. Es <T id="composicion">composición</T>, y con ella ya se pueden cambiar los dibujos sin leer la física. Sirve además para más cosas. Una burbuja se mueve y se ve, y nada choca con ella. Un ancla se ve y se choca con ella, y no se mueve. Una corriente se mueve y no se ve. Con <T id="herencia">herencia</T>, ¿de quién hereda el ancla para tener lo de chocar sin lo de moverse? Con cinco capacidades hay 32 combinaciones, y cada una sería una clase.
+
+Pero así el pez sigue siendo el dueño de sus trozos y quien los va llamando. Fabian cuenta que muchos se quedan ahí, y que el paso que falta es que cada asunto lo lleve quien se ocupa de él, para todas las cosas a la vez <F id="15_lib_2018_fabian_dodbook_04_component_based_objects" en="«Away from the hierarchy» y «Towards managers»" />. Cuando se da, a la clase `Pez` no le queda nada:
+
+<Codigo ejemplo="cinco-arquitecturas/pez" archivo="piezas.cpp" region="columnas" />
+
+<Codigo ejemplo="cinco-arquitecturas/pez" archivo="piezas.cpp" region="cosas" />
+
+Aquí las columnas son `map`, que es lo más fácil de leer y no lo más rápido. El pez es el número 0, y se puede decir todo lo que es mirando en qué columnas aparece. La cuestión que plantea Fabian es si hace falta algo más. Dice que los componentes son la entidad, y no unos datos acerca de ella <F id="15_lib_2018_fabian_dodbook_04_component_based_objects" en="«There is no entity»" />.
+
+Como no hay clase, tampoco hay que decidirla al compilar. El pez se duerme y el jugador pasa a llevar el ancla:
+
+<Codigo ejemplo="cinco-arquitecturas/pez" archivo="piezas.cpp" region="en-marcha" />
+
+<Salida ejemplo="cinco-arquitecturas/pez" paso="piezas" />
+
+En los cuatro últimos fotogramas el ancla se va hacia la izquierda y el pez, sin nadie que lo lleve, sigue con el impulso que tenía. Ningún sistema ha cambiado.
+
+Lo que se vuelve más difícil también se ve en el ejemplo. Para enterarse de lo que hace un pez hay que leer cuatro funciones, y ninguna lo nombra. Si el golpe tiene que sonar, el sistema de los choques se lo tiene que decir al del sonido, con una cola o con otro componente. Y con una cosa sola, que no se combina con nada, partirla es trabajo que no arregla nada <F id="15_lib_2014_nystrom_gpp_component" en="«Keep in Mind»" />.
+
+## Las animaciones de un navegador
+
+<Desarrolla tema="un-caso-medido" />
+
+En 2018, Stoyan Nikolov explicó en un congreso cómo mueve Chromium las animaciones de una página web, y cómo las mueve el motor que escribe él, hecho pensando en los datos. No eligió un programa malo. En la misma página en que lo presenta dice que es asombroso y que hay mucho que aprender de él <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="p. 16" />.
+
+En la versión 66, que es la que miró, cada animación en marcha es un objeto, y para avanzarla intervienen más de seis clases. Unos objetos guardan punteros a otros, hay clases abstractas para que cada tipo de propiedad se calcule a su manera, y al acabar es la propia animación la que avisa a los demás y escribe en el elemento de la página <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="pp. 16-24" />.
+
+Para rediseñarlo empezó por contar qué se hace con ellas. El 99,9 % de las veces es avanzarlas un poco, y crear una, pararla o quitarla es lo raro <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="p. 26" />. Así que su motor tiene un vector para cada propiedad que se puede animar, las opacidades en uno y las transformaciones en otro, y separa las que están en marcha de las que han acabado. Quien quiera parar una tiene un número en lugar de un puntero <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="pp. 28-34" />. Son cosas que ya han salido aquí. No se pregunta la clase, porque la dice el vector, y no se pregunta si está en marcha, porque las otras están en otro sitio.
+
+Con las mismas animaciones, Chromium tardaba 6,833 ms y el suyo, 1,116. Sale a 6,12 veces menos <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="p. 38" />.
+
+Hay que leer ese número por lo que mide. Son dos motores enteros escritos por gente distinta. En la tabla en la que los pone uno al lado del otro cambian a la vez la herencia, los punteros, dónde se escribe el resultado y a quién se avisa <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="p. 35" />, y con un solo número no se sabe cuánto pone cada cosa. En la pecera sí se puede, porque las cuentas son las mismas. Con 100 000 partículas, las tres formas que mezclan las clases tardan entre dos y cuatro veces lo que las otras dos, y con los punteros desordenados, diez veces o más.
+
+También comparó lo que cuesta probarlos. Para probar una animación de Chromium hacen falta imitaciones de al menos una docena de clases y un árbol de la página entero. En el suyo basta con unas definiciones y una lista de nodos, y para saber si ha ido bien se miran las tablas que escribe <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="p. 40" />.
+
+Nikolov dedica una página a los inconvenientes. Separar bien los datos es difícil mientras no se conoce el problema. Lo que en una clase era añadir un campo aquí puede obligar a mudar cosas de un array a otro, y un cambio pequeño y rápido cuesta más. También hay que desaprender alguna cosa, y el lenguaje no siempre ayuda <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="p. 42" />. En la siguiente dice qué conservaría de los objetos. Las estructuras sencillas con funciones sencillas le parecen bien, y las interfaces, en lo que usa el cliente y para separar unas partes grandes de otras <F id="15_pap_2018_nikolov_oop_is_dead_long_live_dod_cppcon" en="p. 43" />.
+
+## Todas en el mismo programa
+
+<Desarrolla tema="paradigmas-que-conviven" />
+
+Estas formas se suelen contar como una historia en la que cada una sustituye a la anterior, y quien la cuenta trabaja con la última.
+
+<Mito n={15} />
+
+En la sexta pecera, las chispas y el humo están en las tablas del ECS y la metralla son objetos con su función virtual. El fotograma son dos llamadas:
+
+<Codigo ejemplo="cinco-arquitecturas/pecera" archivo="mezcla.cpp" region="fotograma" />
+
+La huella es la de las demás. Las dos mitades llaman a la misma `rebotar`. Recibe una posición y una velocidad, las cambia, y no sabe si estaban en un objeto o en una columna. Lo que deja depende solo de lo que le dan, que es lo que se le pide a una <T id="funcion-pura">función pura</T>, aunque esta escriba el resultado en el mismo sitio. En <C id="paradigmas" /> se vio que un lenguaje admite varias maneras de escribir. Dentro de un programa se eligen por partes.
+
+Se elige mirando cuántas hay y cuánto se parecen. De chispas hay cien mil y todas hacen lo mismo, y ahí es donde se nota juntar los datos. De jefes hay uno por nivel, con un comportamiento que no se parece al de nadie, y moverlo cuesta veinte nanosegundos o cien, una vez por fotograma. Una clase con sus funciones virtuales se lee de arriba abajo. Lo que se carga de un archivo que han hecho los jugadores no puede estar en ninguna lista escrita al compilar. Y dentro de cada sistema, las cuentas son funciones que no guardan nada de una vez para otra. Se prueban solas, y la GPU también las puede ejecutar.
+
+Fabian, que ha escrito un libro entero sobre el diseño orientado a datos, dice que puede ir al lado de los demás paradigmas, igual que los otros llevan años juntándose entre ellos <F id="15_lib_2018_fabian_dodbook_01_data_oriented_design" en="«Data-Oriented Design»" />.
+
+<Laboratorio id="lab10" escena="arquitecturas/ecs-y-objetos-juntos" />
+
+<Ejercicio id="lo-que-ocupa-cada-una" titulo="Bytes por partícula" tipo="lapiz">
+
+Tres clases de partícula tienen 20, 28 y 36 bytes de datos, todos `float`. Hay las mismas de cada una.
+
+1. ¿Cuánto mide cada una como objeto con una función virtual, y cuánto gasta de memoria con el montón de glibc y su puntero?
+2. ¿Cuánto en un array con un número de clase de 4 bytes y una unión? ¿Y en un `std::variant`?
+3. ¿Y con un array por campo? ¿Cuántos bytes gasta de media cada forma?
+
+<Pista>
+
+El puntero a la tabla mide 8 y obliga a que el objeto mida un múltiplo de 8. El montón de glibc añade 8 bytes y redondea a 16, con 32 como poco.
+
+</Pista>
+
+<Solucion>
+
+1. Miden 28, 36 y 44 con el puntero, que se redondean a 32, 40 y 48. En el montón son 48, 48 y 64, y con los 8 del puntero del vector, 56, 56 y 72. La media es 61,3.
+2. La unión mide 36, y con el número son 40 para las tres. En el variant el número ocupa un byte, y con el relleno son también 40.
+3. Lo que tiene cada una, 20, 28 y 36, que hacen 28 de media. No hay ni número, ni puntero, ni relleno.
+
+<Salida ejemplo="cinco-arquitecturas/tamanos" paso="tamanos" />
+
+La línea del ECS añade 4 bytes por el número de entidad. En la pecera eran más, porque además tiene columnas para el peso y el rebote.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="hasta-que-deja-de-caber" titulo="Hasta que deja de caber" tipo="instrumento">
+
+<Laboratorio id="lab10" escena="arquitecturas/cuando-no-cabe" />
+
+En cada paso hay el doble de partículas, y la caché más cercana guarda 32 KB.
+
+1. Antes de tocar nada, calcula con cuántos objetos deja de caber en ella lo que se recorre. Un objeto mide 56 o 64 bytes, y no es lo único que se trae.
+2. Compruébalo. ¿En qué orden se van saliendo las cinco formas?
+3. ¿Qué parte de lo que tardan de más los objetos seguiría ahí si cupieran todos?
+
+<Pista>
+
+La caché guarda líneas enteras de 64 bytes. ¿Cuántas toca un objeto que no empieza al principio de una? ¿Y qué hay entre un objeto y el siguiente?
+
+</Pista>
+
+<Solucion>
+
+1. Dividir 32 768 entre 56 da 585, y son menos. El montón pone una cabecera delante de cada objeto y redondea, así que del principio de uno al del siguiente hay 64 u 80 bytes. Además se recorre el array de punteros, 8 por partícula. Contando líneas enteras caben 421.
+2. Después de los objetos, a la vez, la tabla en C y el variant, con 545, porque sus filas miden 60 bytes en los dos. Luego el ECS, con 837, y el array por campo, con 1159, que es casi exactamente 32 768 entre 28.
+3. La de los saltos. Las clases están mezcladas, y el procesador falla al adivinar adónde va con mil partículas igual que con un millón. En la tabla de los tiempos, con mil, es la diferencia entre la fila de los objetos y la del ECS.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-gota" titulo="Una clase más en el variant" tipo="codigo">
+
+Este programa mira de cuatro maneras qué partícula hay:
+
+<Codigo ejemplo="cinco-arquitecturas/cuarto-tipo" archivo="tres.cpp" region="tres" />
+
+Se añade `Gota` al `variant`, y nada más. ¿Cuáles de las cuatro funciones dejan de compilar? ¿Cuáles siguen compilando y se equivocan? Cámbialas para que la próxima vez el compilador las señale todas.
+
+<Pista>
+
+Busca en qué sitios del programa está escrita la lista de clases entera, y en cuáles se da por hecho lo que no se dice.
+
+</Pista>
+
+<Solucion>
+
+Solo se queja `area`, en la línea del `visit`, porque la gota no tiene caso:
+
+<Salida ejemplo="cinco-arquitecturas/cuarto-tipo" paso="no-compila" />
+
+`sube` vale para la gota sin tocarla, y está bien. `nombre` y `pesa` compilan. Arreglando solo `area`, esto es lo que dice de una chispa y una gota:
+
+<Salida ejemplo="cinco-arquitecturas/cuarto-tipo" paso="casi" />
+
+La gota es metralla, porque lo que no es ni 0 ni 1 cae en el último `return`. Que pese es verdad de casualidad. Las dos se arreglan escribiéndolas con `visit` y un caso por clase, como `area`. Un `default` o un `auto` que valga para lo que sea vuelve a esconder a la siguiente.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-programas" titulo="Qué forma para qué programa" tipo="diseno">
+
+Di qué forma elegirías en cada caso y qué tendría que pasar para que cambiaras de idea.
+
+1. Un editor de dibujos con unas treinta clases de figura, en el que los usuarios instalan figuras hechas por otros. Un dibujo tiene unos cientos.
+2. Un compilador con nueve clases de nodo que no cambian desde hace años, y treinta pasadas que los recorren.
+3. Una lluvia de dos millones de gotas, todas iguales, en la GPU.
+4. Un juego de estrategia con cuarenta clases de unidad que se distinguen en qué saben hacer de una lista de doce cosas, y diseñadores que inventan una cada semana.
+
+<Pista>
+
+Para cada uno, piensa cuántas hay, si la lista de clases se conoce al compilar, y si lo que se añade a menudo son clases o cosas que hacer con ellas.
+
+</Pista>
+
+<Solucion>
+
+1. Objetos con funciones virtuales. Las figuras de fuera no se conocen al compilar, y con unos cientos no importa que estén sueltas. Cambiaría si los dibujos fueran mapas con un millón de líneas, y entonces solo para las líneas.
+2. Un `variant` o el número en el puntero. La lista está cerrada, y lo que se añade son pasadas, que con funciones virtuales obligarían a tocar nueve clases cada vez. Si alguien quisiera añadir nodos desde fuera dejaría de valer.
+3. Un array por campo, sin nada que distinga clases porque solo hay una. Si unas gotas salpicaran y otras no, dos grupos de arrays.
+4. Componentes. Cada unidad nueva es una combinación de cosas que ya están escritas, y se puede leer de un archivo. Cambiaría si cada unidad tuviera algo que no tiene ninguna otra, porque entonces habría cuarenta sistemas con una entidad cada uno.
+
+</Solucion>
+
+</Ejercicio>

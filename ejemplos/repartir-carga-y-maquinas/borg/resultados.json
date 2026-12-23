@@ -1,6 +1,6 @@
 {
   "id": "repartir-carga-y-maquinas/borg",
-  "huella": "996679a9a4328238e6a1624a860a001c0aa42c10a745c99139cd838633b75a92",
+  "huella": "2f8d030c1b73040b8b9c429ece84f02ddc323a066c88ab3a837c6d20bc2ada34",
   "huellas": {
     "manifiesto": "659f8fb6154d25a14890dbc3d4e96b87fa47ac3ec1bd6546a705f44191caa75e",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "deprisa.py",
-        "huella": "3b2b6a442e1b05340f2dd2ed771071625dfa0780396cf7cf5d212961ee62e043"
+        "huella": "3e21a97e9b5ba98e5b77ca9cfa8f98f7e9ee953698aaff71e911f4b835037fe2"
       },
       {
         "nombre": "reserva.py",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:15:53.757Z",
+  "ejecutado": "2026-12-23T12:37:27.580Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -46,7 +46,7 @@
       "orden": "python3 -B deprisa.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "1000 tareas de seis trabajos, en 1000 máquinas\n                                 veces que se puntúa  máquinas usadas\nmirándolas todas cada vez                  1 000 000               35\nparando al encontrar veinte                   20 007              142\nuna vez por clase, guardándolo                 6 994               35\nlas dos cosas                                  5 855              142\n",
+      "salida": "1000 tareas de seis trabajos, en 1000 máquinas vacías\n                                 veces que se puntúa  máquinas usadas\nmirándolas todas cada vez                  1 000 000               35\nparando al encontrar veinte                   20 007              142\nuna vez por clase, guardándolo                 6 994               35\nlas dos cosas                                  5 855              142\n\nen una celda a medio llenar, tareas de media máquina que caben después\nmirándolas todas                                 278\ncon veinte                                       278\n",
       "errores": ""
     },
     {

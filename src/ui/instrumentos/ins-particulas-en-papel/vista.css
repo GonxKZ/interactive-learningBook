@@ -29,7 +29,10 @@
   }
 
   .caja-papel[data-con='frase'] {
-    grid-template: 'regla' auto 'caja' auto 'frases' auto 'pruebas' auto 'casos' auto / minmax(0, 1fr);
+    grid-template: 'regla' auto 'caja' auto 'numeros' auto 'frases' auto 'pruebas' auto 'casos' auto / minmax(
+        0,
+        1fr
+      );
   }
 
   .caja-papel :is(p, ol) {
@@ -253,6 +256,31 @@
   }
 
   .caja-papel__apunte[data-de='A'] > b {
+    color: var(--acento);
+  }
+
+  .caja-papel__numeros {
+    grid-area: numeros;
+    display: flex;
+    justify-content: space-between;
+    font: 0.8125rem / 1.5rem var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  .caja-papel__numeros > i {
+    color: var(--tinta-secundaria);
+  }
+
+  .caja-papel__numeros > span {
+    display: inline-flex;
+  }
+
+  .caja-papel__numeros [data-pieza] {
+    min-inline-size: 1.5rem;
+    text-align: center;
+  }
+
+  .caja-papel__numeros > [data-de='A'] > b {
     color: var(--acento);
   }
 
@@ -620,6 +648,7 @@
       column-gap: var(--e4);
       grid-template:
         'caja caja' auto
+        'numeros regla' auto
         'frases regla' auto
         'frases pruebas' auto
         'frases casos' minmax(auto, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr);

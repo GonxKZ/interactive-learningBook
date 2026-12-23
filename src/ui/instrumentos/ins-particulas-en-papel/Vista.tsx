@@ -407,6 +407,26 @@ function Hoja({ estado, pieza, actuar, pasos, margen }: EnSuSitio) {
   );
 }
 
+/** Los números de cada una, en un renglón: es de lo que habla la frase. */
+function Numeros({ estado: { ahora }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+  return (
+    <p className="caja-papel__numeros">
+      <i>x, v</i>
+      {ahora.particulas.map(({ nombre, x, v }) => (
+        <span key={nombre} data-de={nombre}>
+          <b>{nombre}</b>
+          <span data-valor {...pieza(`${idDeParticula(nombre)}/x`)}>
+            {escribirNumero(x)}
+          </span>
+          <span data-valor {...pieza(`${idDeParticula(nombre)}/v`)}>
+            {conSigno(v)}
+          </span>
+        </span>
+      ))}
+    </p>
+  );
+}
+
 const PRUEBAS = [
   { id: 'frase/empezar', nombre: 'Vale al empezar' },
   { id: 'frase/conservar', nombre: 'Cada paso la conserva' },
@@ -520,7 +540,10 @@ function Vista(props: Props) {
           <Hoja {...props} margen={margen} />
         </>
       ) : (
-        <Frase {...props} />
+        <>
+          <Numeros estado={estado} pieza={pieza} />
+          <Frase {...props} />
+        </>
       )}
     </div>
   );

@@ -289,27 +289,61 @@ Existe desde Ampere, en algunas tarjetas de centro de datos y profesionales <F i
 
 <Desarrolla tema="la-cpu-y-la-gpu-a-la-vez" />
 
-En este portátil no hay otra GPU, pero sí dos procesadores distintos con un bus en medio, y ahí se puede medir de verdad. El trabajo es calcular el seno de 64 millones de números, sumando los doce primeros términos de su serie. Están en la RAM, y los resultados tienen que acabar en la RAM.
+En este portátil no hay otra GPU, pero sí dos procesadores distintos con un bus en medio. Mientras la GPU trabaja, la CPU suele estar esperándola, y podría hacer una parte.
 
-La GPU los calcula en un par de milisegundos, pero antes tiene que subirlos y después bajarlos. La CPU los tiene al lado y va más despacio. La misma función se compila para las dos:
+Pon que hay que calcular el seno de millones de números que están en la RAM, y que los resultados tienen que acabar en la RAM. La misma función se compila para los dos lados:
 
 <RayosX id="rx-cpu-y-gpu-a-la-vez" />
 
-El reparto más simple es fijo. Se decide antes de empezar qué parte va a la GPU, y los hilos de la CPU se dividen lo demás a partes iguales:
+Las copias y el kernel se piden a la GPU, y esas llamadas vuelven enseguida. El hilo que las ha hecho puede seguir con su parte:
 
-<Codigo ejemplo="varias-gpu/reparto" archivo="reparto.cu" region="fijo" />
+```cpp
+cudaMemcpyAsync(en_gpu, x, 4 * de_gpu, cudaMemcpyHostToDevice, s);
+senos<<<bloques, 256, 0, s>>>(en_gpu, salida, de_gpu);
+cudaMemcpyAsync(y, salida, 4 * de_gpu, cudaMemcpyDeviceToHost, s);
+#pragma omp parallel for
+for (size_t i = de_gpu; i < n; i++) y[i] = seno(x[i]);
+cudaStreamSynchronize(s);  // la que acabe antes espera a la otra
+```
 
-@@REPARTO@@
+Falta saber cuánto vale `de_gpu`. Lo que tarda la GPU no es lo que tarda el kernel. Cada número tiene que subir y cada resultado, bajar, y con 13,4 GB/s no pasan más de 3350 millones de `float` por segundo en cada sentido, por muy rápido que sea lo de en medio. La CPU los tiene al lado y va a lo que den sus núcleos.
+
+Vamos a hacer la cuenta para dos procesadores de velocidades inventadas. Hay 1024 trozos. A hace 60 por milisegundo, y B, 40. Coger trabajo le cuesta a cualquiera de los dos 10 microsegundos.
+
+<Predice id="los-dos-juntos" pregunta="A solo tarda 17,1 ms, y B solo, 25,6. ¿Cuánto tardarán a la vez con el mejor reparto posible?">
+  <Opcion>21,3 ms, la media de los dos</Opcion>
+  <Opcion correcta>10,3 ms</Opcion>
+  <Opcion>8,6 ms, la mitad que A solo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="varias-gpu/dos-velocidades" paso="repartir" />
+
+Juntos hacen 100 trozos por milisegundo, y 1024 trozos son 10,2, más lo que cuesta empezar. Para llegar a eso tienen que acabar a la vez, y acaban a la vez si A se lleva 60 de cada 100.
+
+  </Respuesta>
+</Predice>
+
+La mitad para cada uno parece justo y sale peor, 12,8, porque A termina y se queda mirando. El trabajo se reparte según la velocidad de cada uno, contando en esa velocidad las copias.
+
+Por eso esto casi nunca se hace con una GPU grande. Si uno de los dos es veinte veces más rápido, el otro solo puede ahorrarle una parte de veintiuna, y a cambio hay que escribir el programa dos veces. Sale a cuenta cuando los dos tardan parecido, y con datos que viven en la RAM y un bus estrecho pasa más de lo que parece.
 
 ## El que acaba coge más
 
 <Desarrolla tema="repartir-sobre-la-marcha" />
 
-@@COLA@@
+El 60 % era perfecto con esas velocidades. Mira las otras dos columnas de la salida. Si A va a la mitad de lo que se esperaba, ese mismo reparto tarda el doble, y B se pasa la mitad del tiempo parado después de hacer su parte. Si el que va lento es B, ocurre lo mismo al revés.
 
-<Codigo ejemplo="varias-gpu/reparto" archivo="reparto.cu" region="cola" />
+Las velocidades cambian más de lo que uno cree. La CPU la comparten otros programas. La GPU baja de frecuencia cuando se calienta. En este portátil, <Epi c="observacion">el enlace PCIe pasa de la cuarta generación a la primera cuando la GPU descansa</Epi>, y las primeras copias después de una pausa van mucho más despacio que las siguientes. Un reparto medido ayer puede no valer hoy.
 
-@@COLA2@@
+La solución es no decidirlo. El trabajo se corta en trozos, y el que está libre se lleva los siguientes:
+
+<Codigo ejemplo="varias-gpu/dos-velocidades" archivo="repartir.cpp" region="cola" />
+
+Con las velocidades previstas tarda medio milisegundo más que el reparto perfecto. Cuando una de las dos falla, gana de largo, y nadie le ha dicho nada. El que va lento vuelve menos veces a por trabajo, y eso ya es el ajuste. Es lo que hacen también los hilos de una CPU cuando <C id="robo-de-trabajo">se roban las tareas</C>.
+
+Queda elegir el tamaño del trozo, y se ve en la segunda tabla. De uno en uno hay que ir 1024 veces a por trabajo, y se va más tiempo en pedir que en esperar. De 256 en 256 pasa lo contrario. Hay un momento en que uno coge el último trozo, que es enorme, y el otro se queda sin nada que hacer durante más de cuatro milisegundos. Entre 16 y 64 da casi igual.
+
+Con una CPU y una GPU conviene además que cada una coja una cantidad distinta. A un hilo de la CPU le basta con poco. La GPU necesita mucho de una vez, porque cada viaje son dos copias y un kernel, y porque con unos pocos miles de números <C id="ocupacion-y-techos">no se llena</C>.
 
 ## Cuál toca
 
@@ -426,6 +460,28 @@ El de 1000 millones pide 16 GB y cabe justo en cada una. Se reparten los ejemplo
 El de 8000 millones pide 128 GB. Con una copia en cada tarjeta no cabe ni de lejos, y repartido entre las ocho sí. Sirve ZeRO en su tercera fase, que divide todo entre ocho, o partir las matrices, que también da un octavo a cada una. Las dos dejan 16 GB por tarjeta, sin que sobre nada.
 
 El de 30 000 millones son 480 GB. No cabe en este servidor de ninguna manera. Harían falta 30 tarjetas, o sea, cuatro servidores. Dentro de cada uno se partirían las matrices y entre ellos se repartirían las capas, para que por la red pase poco.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="uno-tarda-en-arrancar" titulo="Uno tarda en arrancar" tipo="lapiz">
+
+Hay 1024 trozos. A hace 60 por milisegundo, pero antes de empezar necesita 2 milisegundos. B hace 40 y empieza al momento. ¿Cuántos trozos hay que darle a A para que acaben a la vez, y cuánto tardan? ¿Con qué tamaño de trabajo es mejor no contar con A?
+
+<Pista>
+
+Llama x a los trozos de A. A acaba en 2 + x / 60, y B, en (1024 − x) / 40.
+
+</Pista>
+
+<Solucion>
+
+Se igualan los dos tiempos y sale x = 566. Tardan 11,4 milisegundos. El 60 % ha bajado al 55, y con menos trabajo bajaría más.
+
+A no aporta nada si B termina antes de que A arranque. En 2 milisegundos B hace 80 trozos, así que con 80 o menos lo mejor es dejar a A en paz.
+
+Es lo que pasa con una GPU cuando hay que subirle los datos. Por debajo de cierto tamaño, la CPU ha acabado antes de que llegue el primero.
 
 </Solucion>
 

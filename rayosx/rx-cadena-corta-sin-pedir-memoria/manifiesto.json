@@ -30,7 +30,7 @@
     {
       "capa": "x86-o2",
       "contiene": "movq $15, 8(%rdi)",
-      "texto": "El tamaño, y se acabó. Nueve instrucciones y ninguna llamada."
+      "texto": "El tamaño, y se acabó. Son nueve instrucciones, sin contar la primera ni el `ret`, y ninguna llamada."
     },
     {
       "capa": "x86-o2",

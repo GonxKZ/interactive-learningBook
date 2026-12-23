@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'rule of five',
   variantes: ['rule of five', 'regla del tres', 'rule of three'],
   necesidad:
-    'Una clase que escribe su destructor porque libera algo a mano se copia mal con la función del compilador, y no hay ningún aviso.',
+    'Una clase que escribe su destructor porque libera algo a mano se copia mal con la función del compilador, y los avisos corrientes no dicen nada.',
   definicion:
     'Si se declara el destructor, una de las dos copias o uno de los dos movimientos, hay que decidir qué se hace con los cinco, aunque sea con `= default` o `= delete`.',
   frontera:

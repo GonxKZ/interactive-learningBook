@@ -52,7 +52,8 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'Hace una estela nueva igual que otra.',
       porQue: 'Se ejecuta en `Estela b = a;`, al pasar una estela por valor y al meterla en un contenedor.',
-      sinElla: 'El compilador pondría la suya, con el puntero compartido.',
+      sinElla:
+        '`Estela b = a;` no compilaría. Con los movimientos declarados, el compilador elimina la copia que falte. Si tampoco estuvieran ellos, pondría la suya, con el puntero compartido.',
     },
     {
       id: 'constructor-de-copia/mirar',
@@ -72,7 +73,8 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'Da a una estela que ya existe el valor de otra.',
       porQue: 'Tiene que ocuparse de las alturas que había, y por eso no vale el constructor.',
-      sinElla: 'Las viejas no se devolverían nunca, y las nuevas se devolverían dos veces.',
+      sinElla:
+        '`b = a;` no compilaría, por lo mismo. Sin los movimientos se usaría la del compilador, que no devuelve las alturas viejas y devolvería dos veces las nuevas.',
     },
     {
       id: 'asignacion-de-copia/devuelve',

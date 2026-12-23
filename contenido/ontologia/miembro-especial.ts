@@ -26,7 +26,7 @@ export default definirTermino({
     },
   ],
   lenguajes: {
-    c: { noExiste: 'Las `struct` se copian byte a byte y no hay ninguna función de por medio.' },
+    c: { noExiste: 'Las `struct` se copian miembro a miembro y no hay ninguna función de por medio.' },
     cpp: {
       como: 'Son seis. Se pide la del compilador con `= default` y se prohíbe con `= delete`.',
       codigo: 'Estela(const Estela&) = default;',

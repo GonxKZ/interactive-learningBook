@@ -236,6 +236,15 @@
     border-inline-start: 5px solid var(--tinta);
   }
 
+  /* El hilo de ahora pasa por detrás de todo lo escrito, también de los números del eje. */
+  .juguete .tiempo-ahora {
+    z-index: 0;
+  }
+
+  .juguete .tiempo-eje > i {
+    background: var(--papel-elevado);
+  }
+
   /* En un papel ancho, cada varilla sigue en su renglón. */
   @container vista (min-width: 26rem) {
     .juguete {

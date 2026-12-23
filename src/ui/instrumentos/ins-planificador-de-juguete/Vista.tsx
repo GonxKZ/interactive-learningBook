@@ -167,11 +167,11 @@ function Vista({ estado, anterior, escena, configuracion, paso, medio, pieza }: 
       </p>
       <Abaco estado={estado} anterior={anterior} pieza={pieza} />
       <Rollo ancho={ancho}>
+        <i className="tiempo-ahora" style={enElInstante(ahora)} />
         {varillas(estado).map((cual) => (
           <Renglon key={cual} estado={estado} pieza={pieza} cual={cual} dedo={DEDO / escala.minima} />
         ))}
         <Eje hasta={ancho} salto={enPapel ? saltoEnPapel(ancho) : escala.salto} />
-        <i className="tiempo-ahora" style={enElInstante(ahora)} />
       </Rollo>
     </div>
   );

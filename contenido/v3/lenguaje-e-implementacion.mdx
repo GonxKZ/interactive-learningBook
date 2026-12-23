@@ -2,7 +2,7 @@ Este programa de C suma los cuadrados de los mil primeros números:
 
 <Codigo ejemplo="lenguaje-e-implementacion/sin-ejecutable" archivo="cuadrados.c" />
 
-Lo voy a ejecutar sin compilarlo hasta el final. `clang` lo deja en una forma intermedia, y `lli`, que viene con LLVM, la va leyendo y haciendo lo que dice. No sale ningún ejecutable:
+Lo voy a ejecutar sin compilarlo hasta el final. `clang` lo deja en una forma intermedia, y `lli`, que viene con LLVM, la va leyendo y haciendo lo que dice. Se lo he pedido con `--force-interpreter`, porque por su cuenta habría compilado cada función al ir a usarla. No sale ningún ejecutable:
 
 <Salida ejemplo="lenguaje-e-implementacion/sin-ejecutable" paso="c" />
 
@@ -143,7 +143,7 @@ Si lo que falta es ver el programa funcionando, se puede compilar entonces. Eso 
 
 Con esa definición, la cosa es tan vieja como los lenguajes. El primer ejemplo publicado que encuentra es el artículo de <C id="lisp">Lisp</C> de 1960 <F id="05-2003-aycock-brief-history-of-jit" en="§2.1, p. 98" />. McCarthy cuenta en una lista de detalles que las funciones compiladas iban unas sesenta veces más rápido que interpretadas, y que compilar era tan rápido que no valía la pena perforar el resultado en tarjetas para otro día <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="p. 30" />. Se compilaba, se usaba y se tiraba.
 
-Quedaba por decidir qué se compila. Lo primero que apetece es compilarlo todo, y suele ser mala idea, porque compilar lleva tiempo y el programa está esperando. En 1974, Gilbert Hansen hizo un FORTRAN que se optimizaba solo mientras corría, y para eso tuvo que contestar a tres preguntas, qué trozos optimizar, cuándo y cuánto <F id="05-2003-aycock-brief-history-of-jit" en="§2.5, p. 100" />. Su respuesta sigue siendo la de casi todos. A cada trozo se le pone un contador, y cuando el contador llega a un número, se compila. Cada vez que vuelve a llegar se le hace una pasada más.
+Quedaba por decidir qué se compila. Lo primero que apetece es compilarlo todo, y suele ser mala idea, porque compilar lleva tiempo y el programa está esperando. En 1974, Gilbert Hansen hizo un FORTRAN que se optimizaba solo mientras corría, y para eso tuvo que contestar a tres preguntas, qué trozos optimizar, cuándo y cómo <F id="05-2003-aycock-brief-history-of-jit" en="§2.5, p. 100" />. Su respuesta sigue siendo la de casi todos. A cada trozo se le pone un contador, y cuando el contador llega a un número, se compila. Cada vez que vuelve a llegar se le hace una pasada más.
 
 Funciona porque los programas se repiten mucho en muy poco sitio. La mayor parte del tiempo se va en una parte pequeña del código, y con unos cuantos contadores se encuentra.
 
@@ -243,7 +243,7 @@ HotSpot, la máquina virtual de Java, lo hace desde hace más de veinte años. E
 
 Al caer en ella se desoptimiza, igual que en Self, y la llamada que estaba a medias la termina el intérprete. El código se marca para que no lo use nadie más, y el método se vuelve a compilar cuando toque, ya sin suponer aquello. A esto se le llama <Define id="optimizacion-especulativa">optimización especulativa</Define>.
 
-El resultado del programa no se arriesga nunca, porque la comprobación va antes de hacer nada. Lo que se juega es tiempo. Si la suposición se cumple, se ahorra en cada llamada. Si no se cumple, se han pagado una compilación, una vuelta atrás y otra compilación.
+El resultado del programa no se arriesga. En cada sitio por el que se puede salir está anotado cuánto vale cada variable, y el intérprete sigue desde esa misma instrucción, sin repetir lo que ya estaba hecho. Lo que se juega es tiempo. Si la suposición se cumple, se ahorra en cada llamada. Si no se cumple, se han pagado una compilación, una vuelta atrás y otra compilación.
 
 <Instrumento id="ins-especular-y-volver" escena="llega-un-texto" />
 
@@ -271,7 +271,7 @@ V8 llama *Smi* a los enteros pequeños, y los guarda de una forma especial. En N
 
 <Salida ejemplo="lenguaje-e-implementacion/v8" paso="codigo" />
 
-La primera columna es la posición de cada instrucción. En la 19 se lee `a`. `testb` mira su último bit, y `jnz` salta a la posición `a0` si es un 1, o sea, si `a` no es un entero pequeño. `sarq` baja la mitad de arriba y deja el número. Luego se hace lo mismo con `b`. La suma es la de la posición 47. Detrás, `jo` salta a `a8` si el resultado no cabe, y `shlq` lo vuelve a poner en la mitad de arriba. Son dieciséis instrucciones, y una de ellas es la suma.
+La primera columna es la posición de cada instrucción. En la 19 se lee `a`. `testb` mira su último bit, y `jnz` salta a la posición `a0` si es un 1, o sea, si `a` no es un entero pequeño. `sarq` baja la mitad de arriba y deja el número, y el `movl` que viene detrás pone a cero la otra mitad del registro. Luego se hace lo mismo con `b`. La suma es la de la posición 47. Detrás, `jo` salta a `a8` si el resultado no cabe, y `shlq` lo vuelve a poner en la mitad de arriba. Son dieciséis instrucciones, y una de ellas es la suma.
 
 Abajo están las tres salidas, y V8 ha apuntado el motivo de cada una. En las dos primeras lo que ha llegado no era un Smi. En la tercera, la suma se ha desbordado.
 
@@ -317,7 +317,7 @@ En <C id="compilacion-jit" /> se mira esto con más cuidado, y también cómo se
 
 <Desarrolla tema="jit-por-trazas-y-metatrazas" />
 
-V8 y HotSpot compilan funciones. Hay otra manera de elegir qué se compila, y parte de que los programas pasan casi todo el tiempo en bucles y de que las vueltas de un bucle se parecen <F id="05-2012-bolz-meta-tracing-jit-rpython-thesis" en="§2.3, p. 15" />. Cuando un bucle ha dado bastantes vueltas, el intérprete graba la siguiente. Apunta cada operación que hace, en fila, y al llegar otra vez al principio deja de grabar. Esa lista se llama traza, y es lo que se compila.
+V8 y HotSpot compilan funciones. Hay otra manera de elegir qué se compila, y parte de que los programas pasan casi todo el tiempo en bucles y de que las vueltas de un bucle se parecen <F id="05-2012-bolz-meta-tracing-jit-rpython-thesis" en="§2.3, p. 15" />. Cuando un bucle ha dado bastantes vueltas, el intérprete graba la siguiente. Apunta cada operación que hace, en fila, y al llegar otra vez al principio deja de grabar. Esa lista se llama traza, y es lo que compila un <T id="jit-de-trazas" adelanto="un compilador que traduce el camino que siguió una vuelta de un bucle en lugar de funciones enteras">JIT de trazas</T>.
 
 Este bucle suma los números, y resta los que acaban en cero:
 
@@ -374,7 +374,7 @@ El programa de Java no crea ningún hilo. Los nombres dicen qué hacen los demá
 
 <Salida ejemplo="lenguaje-e-implementacion/runtime" paso="java" />
 
-`C1` y `C2` son los dos compiladores de HotSpot. `G1` y `GC` son el recolector, que busca la memoria que ya no usa nadie. `Finalizer` y `Reference Handler` avisan cuando un objeto desaparece, y `Signal Dispatcher` atiende las señales del sistema. Para escribir una línea se han puesto en marcha dos compiladores y un recolector.
+`C1` y `C2` son los dos compiladores de HotSpot. `G1` y `GC` son el recolector, que busca la memoria que ya no usa nadie. `Finalizer` y `Reference Handler` avisan cuando un objeto desaparece, y `Signal Dispatcher` atiende las señales del sistema. Los dos que se llaman `java` son el que arrancó el programa y el que ejecuta `main`. Para escribir una línea se han puesto en marcha dos compiladores y un recolector.
 
 Todo eso es el <Define id="runtime">runtime</Define>, lo que tiene que estar funcionando mientras el programa corre para que se cumpla lo que promete el lenguaje. Suele llevar el recolector, la carga de módulos, las excepciones y los hilos. En un lenguaje que va dentro de una máquina virtual está en ella. En Go, que se compila antes, va una copia dentro de cada ejecutable, con su recolector <F id="06-2021-nystrom-crafting-interpreters-02-map-of-the-territory" en="§2.1.8" />. C también tiene uno, aunque sea pequeño. Antes de `main` alguien prepara los argumentos, y después alguien vacía los archivos que se han quedado a medias.
 
@@ -414,7 +414,7 @@ Di de cada uno de estos programas a qué traduce, cuándo lo hace y qué queda e
 
 <Pista>
 
-Hay uno que traduce tres veces, y dos que hacen lo mismo.
+Hay uno que no ejecuta nada, y dos que hacen lo mismo.
 
 </Pista>
 
@@ -470,7 +470,7 @@ Escribe el gasto con JIT como una cantidad fija más un poco por cada vuelta.
 
 <Solucion>
 
-1. Va bajando. Con pocas vueltas llega a ponerse por debajo de 1.
+1. Va bajando, y con pocas vueltas llega a ponerse por debajo de 1. No baja siempre al mismo paso, porque Node tiene dos compiladores. Con mil vueltas solo trabaja el rápido, y con diez mil ya entra también el que optimiza, de modo que el precio se paga en dos plazos.
 2. Sin JIT se divide también, más o menos entre diez, mientras no se llegue a números tan pequeños que lo que se mide es el arranque. Con JIT baja menos, porque hay una parte que no depende de las vueltas, lo que cuesta compilar.
 3. En el ordenador de este libro está alrededor de cien mil. Si compilar cuesta $C$, una vuelta interpretada $a$ y una compilada $b$, empatan cuando $n \cdot a = C + n \cdot b$, o sea, en $n = C / (a - b)$. Un bucle con más trabajo dentro de cada vuelta tendría $a - b$ mayor y empataría antes.
 

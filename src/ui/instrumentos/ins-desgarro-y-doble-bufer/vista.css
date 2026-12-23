@@ -1,0 +1,188 @@
+@layer componentes {
+  .haz {
+    --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
+    /* Doce líneas que se tocan con el dedo, y lo demás se reparte lo que sobra. */
+    --renglon: clamp(24px, calc((var(--alto-de-dibujo, 27rem) - 6.5rem) / 12), 28px);
+    display: grid;
+    gap: var(--e2);
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .haz p {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* — El programa ——————————————————————————————————————————————————————————————————————————————— */
+
+  .haz .haz-programa {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.6em;
+    min-block-size: calc(2.4em + 8px);
+    padding: 3px var(--e2);
+    border: 2px solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .haz-programa[data-tarea='espera'] {
+    border-style: dashed;
+  }
+
+  .haz-programa > span,
+  .haz-cuenta > span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Las hojas ————————————————————————————————————————————————————————————————————————————————— */
+
+  .haz-hojas {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--e2);
+  }
+
+  .haz-hoja {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1.5em auto;
+    min-inline-size: 0;
+  }
+
+  .haz-hoja > p {
+    overflow: hidden;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .haz-pagina[data-se-ve] > p {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .haz-lineas {
+    position: relative;
+    block-size: calc(12 * var(--renglon));
+    outline: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  /* La página que se está leyendo está encima, y la otra, debajo. */
+  .haz-pagina[data-se-ve] > .haz-lineas {
+    outline: 2px solid var(--tinta);
+    box-shadow: 3px 3px 0 var(--linea);
+  }
+
+  .haz-monitor > .haz-lineas {
+    outline: 3px solid var(--tinta);
+    border-radius: 6px;
+    background: var(--papel-hundido);
+    overflow: hidden;
+  }
+
+  .haz-ram > .haz-lineas {
+    outline-style: dashed;
+  }
+
+  .haz-linea {
+    position: relative;
+    box-sizing: border-box;
+    block-size: var(--renglon);
+    border-block-end: var(--trazo) solid var(--linea);
+    outline-offset: -2px;
+  }
+
+  .haz-linea > i,
+  .haz-ram i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * 100%);
+    inline-size: calc(var(--mide) * 100%);
+    background: var(--acento);
+  }
+
+  .haz-ram i {
+    inset-block: calc(var(--linea) * var(--renglon)) auto;
+    block-size: calc(var(--lineas) * var(--renglon));
+  }
+
+  /* Lo que queda en el cristal de la imagen anterior. */
+  .haz-linea[data-vieja] > i {
+    background: repeating-linear-gradient(135deg, var(--acento-suave) 0 3px, var(--linea-firme) 3px 4px);
+  }
+
+  .haz-linea[data-nueva] {
+    background: var(--acento-suave);
+  }
+
+  /* Por aquí ha cambiado la memoria a mitad de la lectura. */
+  .haz-linea[data-corte]::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: -2px;
+    border-block-start: 3px dashed var(--tinta);
+  }
+
+  /* — La lectura ———————————————————————————————————————————————————————————————————————————————— */
+
+  .haz-monitor {
+    padding-inline-start: 24px;
+  }
+
+  .haz-marca {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: calc(1.5em + var(--linea) * var(--renglon));
+    inline-size: 24px;
+    block-size: var(--renglon);
+  }
+
+  .haz-marca::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(50% - 7px);
+    inset-inline: 4px;
+    background: var(--tinta);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .haz-marca[data-vuelve]::before {
+    background: var(--tinta-secundaria);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  /* — Las cuentas ——————————————————————————————————————————————————————————————————————————————— */
+
+  .haz-cuentas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--e2);
+  }
+
+  .haz .haz-cuenta {
+    display: grid;
+    align-content: start;
+    min-block-size: 24px;
+    border-block-start: 2px solid var(--tinta);
+  }
+
+  @container (min-width: 28rem) {
+    .haz {
+      --rotulo: clamp(11px, 2.6cqi, var(--cuerpo-rotulo));
+    }
+
+    .haz-hojas {
+      gap: var(--e4);
+    }
+  }
+
+  .haz[data-medio='papel'] {
+    --renglon: 14px;
+  }
+}

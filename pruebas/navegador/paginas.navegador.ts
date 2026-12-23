@@ -263,11 +263,8 @@ test('con el dedo se abre la pieza que contiene a las que no caben, y una línea
 
   const puertas = await llegar('lam-tres-puertas-al-nucleo');
   const elegida = puertas.locator('.ficha[data-elegida]');
-  const elegir = async (id: string): Promise<void> => {
-    await puertas.locator(`svg .pieza[data-pieza="${id}"]`).dispatchEvent('click');
-    await expect(elegida).toHaveAttribute('data-pieza', id);
-  };
-  await elegir('scause');
+  await puertas.locator('svg .pieza[data-pieza="scause"]').dispatchEvent('click');
+  await expect(elegida).toHaveAttribute('data-pieza', 'scause');
   /** Lo que se ve de la línea que va de una petición a `scause`: su mitad y su punta. */
   const linea = await puertas
     .locator('.vinculo[data-encendida][data-desde="peticion"] .vinculo__linea')
@@ -275,6 +272,14 @@ test('con el dedo se abre la pieza que contiene a las que no caben, y una línea
       const { x, y, width, height } = una.getBoundingClientRect();
       return { x: x + width / 2, mitad: y + height / 2, punta: y + height };
     });
+  // Dentro de una pieza, aunque la punta de la línea esté a 6 px, no se toca la línea.
+  const tocada = puertas.locator('.vinculo[data-tocada]');
+  await page.touchscreen.tap(linea.x, linea.punta + 6);
+  await page.evaluate(
+    () => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo))),
+  );
+  await expect(tocada).toHaveCount(0);
+  await expect(elegida).toHaveAttribute('data-pieza', 'scause');
   // A 10 px de la línea, sobre el fondo, se toca la línea. Al lado hay otra: gana la más cercana.
   const masCerca = await puertas.locator('.vinculo[data-encendida] .vinculo__linea').evaluateAll(
     (lineas, dedo) =>
@@ -288,13 +293,8 @@ test('con el dedo se abre la pieza que contiene a las que no caben, y una línea
     linea.x - 22,
   );
   await page.touchscreen.tap(linea.x - 22, linea.mitad);
-  await expect(puertas.locator('.vinculo[data-tocada]')).toHaveAttribute('data-relacion', masCerca ?? '');
+  await expect(tocada).toHaveAttribute('data-relacion', masCerca ?? '');
   await expect(puertas.locator('.lamina__estado')).toContainText('entrega datos a');
-  // Dentro de una pieza, aunque la punta de la línea esté a 6 px, se toca la pieza.
-  await elegir('peticion');
-  await page.touchscreen.tap(linea.x, linea.punta + 6);
-  await expect(elegida).toHaveAttribute('data-pieza', 'scause');
-  await expect(puertas.locator('.vinculo[data-tocada]')).toHaveCount(0);
   await contexto.close();
 });
 

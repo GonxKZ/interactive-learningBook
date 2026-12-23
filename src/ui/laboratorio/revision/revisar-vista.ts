@@ -9,6 +9,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { congelar, copiar } from '#aplicacion/laboratorio/datos.ts';
 import { crearExaminador } from '#aplicacion/laboratorio/examen.ts';
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { Examinador } from '#aplicacion/laboratorio/examen.ts';
 import { intentar, mensajeDe } from '#aplicacion/laboratorio/revisor.ts';
 import type { Escenario, Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
@@ -69,9 +70,14 @@ const UNA = 'una-de-las-dos-';
 const OTRA = 'otra-de-las-dos-';
 
 /** La primera pieza que no está igual en dos estados, con lo que vale en cada uno; `null` si no hay ninguna. */
-function diferencia<Estado>(examinador: Examinador<Estado>, uno: Estado, otro: Estado): string | null {
+function diferencia<Estado>(
+  examinador: Examinador<Estado>,
+  uno: Estado,
+  otro: Estado,
+  cuenta: (id: IdPieza) => boolean = () => true,
+): string | null {
   const ids = new Set([...examinador.todas(uno), ...examinador.todas(otro)].map(({ id }) => id));
-  for (const id of ids) {
+  for (const id of [...ids].filter(cuenta)) {
     if (!examinador.haCambiado(uno, otro, id)) continue;
     const [antes, ahora] = [uno, otro].map((estado) => examinador.examinar(estado, id)?.valor ?? 'no existe');
     return antes === ahora ? `«${id}» no está igual` : `«${id}»: «${antes}» y «${ahora}»`;
@@ -87,6 +93,7 @@ function crearRevisorDeVista<Configuracion, Estado, Accion, Suceso>(
   type SuMomento = Momento<Configuracion, Estado, Accion, Suceso>;
   type SusPropiedades = PropiedadesDeVista<Configuracion, Estado, Accion, Suceso>;
   const examinador = crearExaminador(motor);
+  const guardadaEn = (id: IdPieza, estado: Estado): IdPieza | null => dibujo.guardadaEn?.(id, estado) ?? null;
 
   const propiedadesDe = ({ escena, instante }: SuMomento, medio: Medio): SusPropiedades => {
     const { configuracion, estado, anterior, sucesos, paso, pasos } = instante;
@@ -123,7 +130,9 @@ function crearRevisorDeVista<Configuracion, Estado, Accion, Suceso>(
     }
     const elementos = leerDibujo(pintado);
     const { estado } = momento.instante;
-    revisarDibujo({ examinador, estado, elementos, medio, pieza: propiedades.pieza }, donde, anotar);
+    const { pieza } = propiedades;
+    const suCaja = (id: IdPieza) => guardadaEn(id, estado);
+    revisarDibujo({ examinador, estado, elementos, medio, pieza, guardadaEn: suCaja }, donde, anotar);
     revisarIdentificadores(elementos, leerDibujo(otraVez), donde, anotar);
     return true;
   };
@@ -162,7 +171,14 @@ function crearRevisorDeVista<Configuracion, Estado, Accion, Suceso>(
         dibujados.set(pintado, momento);
         continue;
       }
-      const cual = diferencia(examinador, otro.instante.estado, momento.instante.estado);
+      const [antes, ahora] = [otro.instante.estado, momento.instante.estado];
+      // Lo que está en una caja cerrada en los dos no se ve, y no tiene que notarse.
+      const cual = diferencia(
+        examinador,
+        antes,
+        ahora,
+        (id) => guardadaEn(id, antes) === null || guardadaEn(id, ahora) === null,
+      );
       if (cual !== null) {
         anotar('cambios', donde, `Se dibuja igual que ${otro.lugar}, y no es lo mismo: ${cual}`);
       }

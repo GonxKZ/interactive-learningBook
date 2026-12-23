@@ -4,7 +4,7 @@
  * sabe sin medir ya lo ha mirado `pruebas/laboratorio/vistas.prueba.ts`.
  */
 import { expect, test } from '@playwright/test';
-import type { Browser, Page } from '@playwright/test';
+import type { Browser } from '@playwright/test';
 import { ARGUMENTOS_DE_CHROME, auditarCondicion } from '../../herramientas/auditoria/navegador/auditar.ts';
 import { condiciones } from '../../herramientas/auditoria/nucleo/condiciones.ts';
 import type { ClaseDeDefecto } from '../../herramientas/auditoria/nucleo/defectos.ts';

@@ -22,7 +22,7 @@ function lasCachesEstanDeAcuerdo({ configuracion, caches }: Estado): boolean {
 
 export const invariantes: readonly Invariante<Estado>[] = [
   {
-    nombre: 'en cada búfer las escrituras esperan en el orden de su programa',
+    nombre: 'cada búfer guarda el orden de su programa',
     seCumple: ({ maquina }) =>
       maquina.nucleos.every(({ bufer }) =>
         bufer.every(
@@ -36,7 +36,7 @@ export const invariantes: readonly Invariante<Estado>[] = [
       configuracion.modelo === 'tso' || maquina.nucleos.every(({ bufer }) => bufer.length === 0),
   },
   {
-    nombre: 'una lectura solo da un 0 o algo que alguien ha escrito en esa variable',
+    nombre: 'solo se lee un 0 o algo que alguien ha escrito',
     seCumple: ({ configuracion, maquina }) =>
       maquina.nucleos.every(({ registros }) =>
         registros.every((lectura) => {
@@ -53,17 +53,17 @@ export const invariantes: readonly Invariante<Estado>[] = [
       ),
   },
   {
-    nombre: 'las cachés están siempre de acuerdo, haya lo que haya en los búferes',
+    nombre: 'las cachés están siempre de acuerdo',
     seCumple: lasCachesEstanDeAcuerdo,
   },
   {
-    nombre: 'lo que dan las cachés es lo último que ha salido de un búfer',
+    nombre: 'las cachés dan lo último que salió de un búfer',
     seCumple: ({ maquina, caches }) =>
       caches === null ||
       caches.vigente.every(({ valor }, variable) => valor === (maquina.visibles[variable]?.valor ?? 0)),
   },
   {
-    nombre: 'todos los finales conseguidos tienen su hueco en el tablero',
+    nombre: 'cada final conseguido tiene su hueco',
     seCumple: ({ configuracion, conseguidos }) => {
       const huecos = finalesImaginables(configuracion);
       return conseguidos.every((final) => huecos.some((hueco) => mismoFinal(hueco, final)));

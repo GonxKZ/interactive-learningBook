@@ -20,7 +20,7 @@
     {
       "id": "tamanos",
       "titulo": "Lo que ocupa cada número",
-      "orden": "python3 varint.py",
+      "orden": "python3 varint.py tamanos",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -36,6 +36,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "10 03"
+        }
+      }
+    },
+    {
+      "id": "negativos",
+      "titulo": "Lo que ocupan los negativos",
+      "orden": "python3 varint.py negativos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "e7 07"
         }
       }
     }

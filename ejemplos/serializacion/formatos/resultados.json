@@ -1,8 +1,8 @@
 {
   "id": "serializacion/formatos",
-  "huella": "89ed9051165224eca32adfae9624e6be48f1dfb2769a7b4b49fd2f1c87d806f9",
+  "huella": "f3bd58ef6cf225de9dd911957190c0705925aa2607916d4635cc5995a4dd27a4",
   "huellas": {
-    "manifiesto": "212cb7f45f37ab8c85851b5e55f9f137319f36037558b5e2d2054d8dc45275e3",
+    "manifiesto": "6bee9e293a1f7df0c7337789c5e285467cf586f7f8689bf78e5ec0d24051958a",
     "archivos": [
       {
         "nombre": "particula.py",
@@ -46,7 +46,7 @@
       },
       {
         "nombre": "masa.py",
-        "huella": "34630ee6d7a5f2fd6476cc9b8366d8bf7266f279b569d13505698717cf857111"
+        "huella": "a89065567c972ee15f85f55fab2811fbdffc8183da378175318adfd1453993cb"
       },
       {
         "nombre": "cambia.py",
@@ -55,10 +55,14 @@
       {
         "nombre": "limite.py",
         "huella": "a045a75bbc88560a1af019f39f0d117de7935487ce7528849ead38e1f9106a8c"
+      },
+      {
+        "nombre": "seguro.py",
+        "huella": "9916b30beebf3afbe1e928a4b0104736919ab083ffebb4722fc5167b90818994"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:54:00.641Z",
+  "ejecutado": "2026-12-23T07:01:12.071Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -138,11 +142,19 @@
       "errores": ""
     },
     {
-      "id": "masa",
-      "orden": "python3 masa.py",
+      "id": "masa-flat",
+      "orden": "python3 masa.py flat",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "FlatBuffers, leído por la versión 2\n  de la versión 1  52 bytes   edad 300, masa 1.0\n  con masa 1       52 bytes   edad 300, masa 1.0\n  con masa 2.5     56 bytes   edad 300, masa 2.5\nCap'n Proto, leído por la versión 2\n  de la versión 1  48 bytes   guarda 00 00 00 00, masa 1.0\n  con masa 1       48 bytes   guarda 00 00 00 00, masa 1.0\n  con masa 2.5     48 bytes   guarda 00 00 a0 7f, masa 2.5\n",
+      "salida": "de la versión 1  52 bytes   edad 300, masa 1.0\ncon masa 1       52 bytes   edad 300, masa 1.0\ncon masa 2.5     56 bytes   edad 300, masa 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "masa-capn",
+      "orden": "python3 masa.py capn",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de la versión 1  48 bytes   guarda 00 00 00 00, masa 1.0\ncon masa 1       48 bytes   guarda 00 00 00 00, masa 1.0\ncon masa 2.5     48 bytes   guarda 00 00 a0 7f, masa 2.5\n",
       "errores": ""
     },
     {
@@ -159,6 +171,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "tres niveles de 4: 22 objetos\ncinco niveles de 64: ha recorrido más de lo que se le permite\n  el mensaje tiene 2576 bytes, y ha pasado por 67108360\ncien niveles de 1: hay más de 64 punteros, uno dentro de otro\n  el mensaje tiene 816 bytes, y ha pasado por 512\nun puntero cambiado: apunta fuera del segmento\n  el mensaje tiene 48 bytes, y ha pasado por 8\n\nlos cinco niveles enteros serían 8 726 282 752 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "seguro",
+      "orden": "python3 seguro.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Vista\n  lee lo mismo                   1516\n  lee otra cosa                  6340\n  revienta con error             5404\nVistaSegura\n  lee lo mismo                   1515\n  lee otra cosa                  6321\n  se niega a leer                5424\n",
       "errores": ""
     }
   ]

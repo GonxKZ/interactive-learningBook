@@ -14,7 +14,8 @@
     "validez.py",
     "masa.py",
     "cambia.py",
-    "limite.py"
+    "limite.py",
+    "seguro.py"
   ],
   "pasos": [
     {
@@ -117,9 +118,20 @@
       }
     },
     {
-      "id": "masa",
-      "titulo": "Un campo nuevo, leído por el programa nuevo",
-      "orden": "python3 masa.py",
+      "id": "masa-flat",
+      "titulo": "Un campo nuevo en FlatBuffers",
+      "orden": "python3 masa.py flat",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "edad 300, masa 2.5"
+        }
+      }
+    },
+    {
+      "id": "masa-capn",
+      "titulo": "Un campo nuevo en Cap'n Proto",
+      "orden": "python3 masa.py capn",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -146,6 +158,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "ha recorrido más de lo que se le permite"
+        }
+      }
+    },
+    {
+      "id": "seguro",
+      "titulo": "Leer bytes estropeados",
+      "orden": "python3 seguro.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se niega a leer"
         }
       }
     }

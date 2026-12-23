@@ -1,8 +1,8 @@
 {
   "id": "serializacion/mensajes",
-  "huella": "25b6d7f33e8488ed5cf944d5380d90bb818436cefa1a7e4d6789aef9f268aae6",
+  "huella": "35414f7ad36136330cbe266c9107b6bb5a5201bf0fa8c2d578da99c7e732c22f",
   "huellas": {
-    "manifiesto": "ba107350cb8622eeec46e7ab4f4bab2eafc2fc9ae8b7f4556914facd11d5bc27",
+    "manifiesto": "1acf4a3d4dcce85a27155d16468b9ddc8378aa44713adf2e9957a6498fd255e6",
     "archivos": [
       {
         "nombre": "version1.proto",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:53:38.236Z",
+  "ejecutado": "2026-12-23T06:58:01.538Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
@@ -62,6 +62,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "00000000: 08 07 15 00 00 c0 3f 1d 00 00 00 40 20 03 20 0c  ......?....@ . .\n00000010: 20 09                                             .\nid: 7\nx: 1.5\nmasa: 2\nchoques: 3\nchoques: 12\nchoques: 9\n",
+      "errores": ""
+    },
+    {
+      "id": "cero",
+      "orden": "echo 'id: 7 x: 0' | protoc --encode=Chispa version2.proto | xxd -g1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 08 07                                            ..\n",
       "errores": ""
     }
   ]

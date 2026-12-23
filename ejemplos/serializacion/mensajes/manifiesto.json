@@ -52,6 +52,17 @@
           "contiene": "20 03 20 0c"
         }
       }
+    },
+    {
+      "id": "cero",
+      "titulo": "Un campo que vale cero",
+      "orden": "echo 'id: 7 x: 0' | protoc --encode=Chispa version2.proto | xxd -g1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "08 07"
+        }
+      }
     }
   ],
   "determinista": true

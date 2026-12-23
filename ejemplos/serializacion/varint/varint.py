@@ -1,5 +1,7 @@
 """Enteros que ocupan lo que necesitan."""
 
+import sys
+
 
 # region: escribe
 def varint(n):
@@ -36,13 +38,20 @@ def deshace(z):
 # endregion
 
 
-print("              número  bytes")
-for n in 0, 1, 127, 128, 150, 16383, 16384, 2**28, 2**32 - 1, 2**64 - 1:
-    assert lee(varint(n)) == n
-    print(f"{n:20}  {len(varint(n)):5}  {varint(n).hex(' ')}")
+def tamanos():
+    print("              número  bytes")
+    for n in (0, 1, 127, 128, 150, 16383, 16384, 2**28, 2**32 - 1,
+              2**64 - 1):
+        assert lee(varint(n)) == n
+        print(f"{n:20}  {len(varint(n)):5}  {varint(n).hex(' ')}")
 
-print("\nnúmero   como int32                     como sint32")
-for n in -1, 1, -2, 63, -64, 64, -500:
-    assert deshace(zigzag(n)) == n
-    print(f"{n:6}   {varint(n & 2**64 - 1).hex(' '):31}"
-          f"{varint(zigzag(n)).hex(' ')}")
+
+def negativos():
+    print("número   como int32                     como sint32")
+    for n in 1, -1, -2, 63, -64, 64, -500:
+        assert deshace(zigzag(n)) == n
+        print(f"{n:6}   {varint(n & 2**64 - 1).hex(' '):31}"
+              f"{varint(zigzag(n)).hex(' ')}")
+
+
+{"tamanos": tamanos, "negativos": negativos}[sys.argv[1]]()

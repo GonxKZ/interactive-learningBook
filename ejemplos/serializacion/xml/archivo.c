@@ -55,6 +55,7 @@ int main(void)
     printf("el archivo ocupa %zu páginas de %ld bytes\n",
            largo / (size_t)pagina + 1, pagina);
     printf("se han copiado %ld, las que ha habido que cambiar\n", cambiadas);
+    printf("%zu nodos en %zu peticiones de memoria\n", nodos, paginas);
     printf("la nota 1 acaba en «%s»\n", raiz->primer_hijo->texto + LARGO - 3);
 
     char otra_vez[32] = {0};

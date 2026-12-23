@@ -1,6 +1,6 @@
 {
   "id": "serializacion/xml",
-  "huella": "f2662e4440558233f48155a5be93e01b458d2f83b4d79f387ed6278835f775b3",
+  "huella": "c6ecb8f80902b97739b9700cf8f492e807b00787a9f933831c973a92d5800071",
   "huellas": {
     "manifiesto": "c6fc273aeb6d30677414150e6a423d49e067975ae96ae9c7cf9afad4825e758b",
     "archivos": [
@@ -18,11 +18,11 @@
       },
       {
         "nombre": "archivo.c",
-        "huella": "b2e37d74e0d23479a232b58699b8471a8fcdbf85c108025fa869c4a475703f76"
+        "huella": "b8a23c1f26756e6e8cdd85cee2c9280525c93f9d4682a7ed6e72b488503ce230"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:53:46.368Z",
+  "ejecutado": "2026-12-23T07:01:18.373Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -42,7 +42,7 @@
       "orden": "gcc -std=c23 -D_DEFAULT_SOURCE -Wall -Wextra -O1 archivo.c xml.c -o archivo && ./archivo",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "el archivo ocupa 4887 páginas de 4096 bytes\nse han copiado 1001, las que ha habido que cambiar\nla nota 1 acaba en «def<»\nel archivo sigue empezando por <notas><nota>\n",
+      "salida": "el archivo ocupa 4887 páginas de 4096 bytes\nse han copiado 1001, las que ha habido que cambiar\n1001 nodos en 2 peticiones de memoria\nla nota 1 acaba en «def<»\nel archivo sigue empezando por <notas><nota>\n",
       "errores": ""
     }
   ]

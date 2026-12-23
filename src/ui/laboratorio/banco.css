@@ -453,8 +453,19 @@
     .banco__historias[data-dos] {
       position: relative;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--pliegue);
+      grid-template-rows: auto auto;
+      gap: 0 var(--pliegue);
       --pliegue: var(--e5);
+    }
+
+    /* Los dos rótulos miden lo mismo. Si uno tiene dos renglones, los dibujos arrancan igual a la misma altura. */
+    .banco__historias[data-dos] > .banco__historia {
+      grid-row: 1 / span 2;
+      grid-template-rows: subgrid;
+    }
+
+    .banco__historias[data-dos] > .banco__historia > .banco__rotulo {
+      margin-block-end: var(--e3);
     }
 
     /* Una raya de sombra y otra de luz, que se pierden al llegar a la tira. */

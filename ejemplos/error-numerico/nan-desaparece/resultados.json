@@ -1,0 +1,37 @@
+{
+  "id": "error-numerico/nan-desaparece",
+  "huella": "d3993a3ae7b281668202a32d44069ea4c37a190bcb945f734a1de343a28bb552",
+  "huellas": {
+    "manifiesto": "73aedddcc5cf592b171a768f0fd731178a77e269808498b9d759c7dd263b658e",
+    "archivos": [
+      {
+        "nombre": "media.c",
+        "huella": "52360a5c7856a1a92ce173d062b20b87a0b669fa630504378bfb6b2168f96a1e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:49.042Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "normal",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 media.c -o media -lm && ./media",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "isnan(0 / 0): 1\n0 / 0 es igual a sí mismo: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "algebra",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -ffast-math media.c -o media -lm && ./media",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "isnan(0 / 0): 0\n0 / 0 es igual a sí mismo: 1\n",
+      "errores": ""
+    }
+  ]
+}

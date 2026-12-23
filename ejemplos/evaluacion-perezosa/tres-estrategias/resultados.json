@@ -1,0 +1,41 @@
+{
+  "id": "evaluacion-perezosa/tres-estrategias",
+  "huella": "d760ec928696d9be4859ffadb09dd91c4fbfe53213ef1dd7dab8f3a9074abe7d",
+  "huellas": {
+    "manifiesto": "32473b48108735e44acbc6e6c0f95263508cd49120ff0b00992000c322acbd6d",
+    "archivos": [
+      {
+        "nombre": "tres.py",
+        "huella": "e04fb9234cfb47ce0870370b4a33332f364f01d5fb7ddf78eb83c94193dbabb6"
+      },
+      {
+        "nombre": "primero.py",
+        "huella": "c847d1fce7170e8d13cfb42fbf72d0376d743cf64e9d6e105034702945df979f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:04:40.451Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "doble",
+      "orden": "python3 tres.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "doble(3 * 4), por valor\n  se calcula 3 * 4\n = 24\ndoble(3 * 4), por nombre\n  se calcula 3 * 4\n  se calcula 3 * 4\n = 24\ndoble(3 * 4), por necesidad\n  se calcula 3 * 4\n = 24\n",
+      "errores": ""
+    },
+    {
+      "id": "primero",
+      "orden": "python3 primero.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "primero(2, 1 / 0), por necesidad\n  se calcula 2\n = 2\nprimero(2, 1 / 0), por valor\n",
+      "errores": "Traceback (most recent call last):\n  File \"primero.py\", line 12, in <module>\n    print(\" =\", primero_por_valor(2, 1 / 0))\n                                     ~~^~~\nZeroDivisionError: division by zero\n"
+    }
+  ]
+}

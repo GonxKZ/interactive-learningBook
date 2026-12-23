@@ -1,0 +1,25 @@
+{
+  "id": "reduccion/constante",
+  "titulo": "Con el tamaño del bloque a la vista, el resto se convierte en una máscara",
+  "archivos": [
+    "constante.cu"
+  ],
+  "pasos": [
+    {
+      "id": "mascaras",
+      "titulo": "Las siete vueltas, desenrolladas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin constante.cu -o v.cubin && cuobjdump -sass v.cubin | sed -nE 's|^ +/\\*[0-9a-f]+\\*/ +(.*;).*|\\1|p' | grep -E 'MUFU|LOP3|BAR'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0x3f, RZ, 0xc0"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

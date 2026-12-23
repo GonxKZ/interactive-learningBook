@@ -1,0 +1,36 @@
+{
+  "id": "swisstables/semilla-debil",
+  "huella": "b8e95e032cca65af4d9615501de7841baadc0cbad690574fe70b9031000a5e2e",
+  "huellas": {
+    "manifiesto": "bf57d557d54fedd74cd8d1f427a4cae6093f03175dd1151b22df49d908bf56bb",
+    "archivos": [
+      {
+        "nombre": "debil.rs",
+        "huella": "9ecd609bf55731b60add5047c32566e40f4324ddfbab81b6ad0f930e16e7dcc4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:59:15.331Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.06
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 -O debil.rs -o debil && ./debil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8192 claves, 4096 grupos. Grupos en los que caen, con tres semillas:\nmezclar(k) ^ semilla   mezclar(k ^ semilla)   RandomState de Rust\n                   1                      1                  3550\n                   1                      1                  3576\n                   1                      1                  3529\n",
+      "errores": ""
+    }
+  ]
+}

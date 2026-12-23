@@ -1,0 +1,41 @@
+{
+  "id": "operadores/temporal",
+  "huella": "1b65a561b397c2a3798b1e38fe88c1cf2419b7cff64e547fb603965aeee4d3db",
+  "huellas": {
+    "manifiesto": "01965ecc8e24736cfc57941b739a8c97d70dd367ef9e921134b0889b4024bf8f",
+    "archivos": [
+      {
+        "nombre": "fraccion.hpp",
+        "huella": "1e8d9849be8e8c8a10f6bc23e3755af0a79a3dd38c29b2742ba5d24fa356b3c0"
+      },
+      {
+        "nombre": "temporal.cpp",
+        "huella": "e090f173bb33a2947bcadd7e099761f7f80cd812e61a4a4f49c36d0327193892"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:31:45.668Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra temporal.cpp -o temporal && ./temporal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1/2 1/2 1/2\n",
+      "errores": ""
+    },
+    {
+      "id": "estricta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DESTRICTA -c temporal.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "temporal.cpp: In function ‘int main()’:\ntemporal.cpp:21:13: error: passing ‘Estricta’ as ‘this’ argument discards qualifiers [-fpermissive]\ntemporal.cpp:6:15: note:   in call to ‘constexpr Estricta& Estricta::operator=(const Estricta&) &’\n"
+    }
+  ]
+}

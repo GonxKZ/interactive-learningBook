@@ -1,0 +1,29 @@
+{
+  "id": "semantica-de-valor/descriptor-repetido",
+  "huella": "9cf72aee443aa8d078cf21ee7942ef8f198839a3c17244cd8294578cb9edca04",
+  "huellas": {
+    "manifiesto": "6cb7c3eb9de910985ea6897b3ae71a48e71ffcea17bacaf30e032239257ea6af",
+    "archivos": [
+      {
+        "nombre": "repetir.cpp",
+        "huella": "82c9b46a618dea1024ca561903934014600c6ded4b7a1a7a32028328f0c171c0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:55:37.025Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra repetir.cpp -o repetir && ./repetir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "son el 3 y el 4\nuno lee  abc\notro lee def\nuno lee  ghi\nabierto aparte lee abc\n",
+      "errores": ""
+    }
+  ]
+}

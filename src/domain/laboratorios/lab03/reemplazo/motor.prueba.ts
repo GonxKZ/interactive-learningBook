@@ -335,6 +335,29 @@ describe('las frases, en los casos de uno', () => {
     const { estado: servido } = reducir(estado, { tipo: 'cargar' });
     expect(motorDeReemplazo.examinar(servido, 'proceso-a')?.valor).toBe('Ha terminado su petición');
   });
+  it('un proceso dice que está suspendido, le pille como le pille', () => {
+    const configuracion = configurar({
+      politica: 'fifo',
+      marcos: 2,
+      programas: [
+        { proceso: 'A', peticiones: cadena('1,2') },
+        { proceso: 'B', peticiones: [] },
+      ],
+    });
+    const suspendido = (pasos: readonly AccionDeReemplazo[], proceso: string): string | undefined => {
+      const estado = pasos.reduce((antes, accion) => reducir(antes, accion).estado, iniciar(configuracion));
+      const id = `proceso-${proceso.toLowerCase()}`;
+      return motorDeReemplazo.examinar(reducir(estado, { tipo: 'suspender', proceso }).estado, id)?.valor;
+    };
+    const pide: AccionDeReemplazo = { tipo: 'siguiente-peticion' };
+    const carga: AccionDeReemplazo = { tipo: 'cargar' };
+    expect(suspendido([], 'A')).toBe('Suspendido, 0 de 2 peticiones');
+    expect(suspendido([pide], 'A')).toBe('Suspendido con una página en camino, 1 de 2 peticiones');
+    expect(suspendido([pide, carga, pide, carga], 'A')).toBe(
+      'Ha terminado sus 2 peticiones y está suspendido',
+    );
+    expect(suspendido([], 'B')).toBe('Suspendido, y sin nada que pedir');
+  });
 });
 
 describe('conjunto de trabajo, demanda de ceros, azar y bordes de acciones', () => {

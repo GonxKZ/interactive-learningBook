@@ -1,0 +1,38 @@
+{
+  "id": "type-id-y-const/constante",
+  "huella": "b6098945816f9628f5f0ddec4c7c4d2786615b86fde266e788613d6261d5bea1",
+  "huellas": {
+    "manifiesto": "cd92275afa935e63a8a5e5c7271ded4fa12608eb511d27623428de2baf674aed",
+    "archivos": [
+      {
+        "nombre": "constante.cpp",
+        "huella": "ddabbd2ec99ce023c40540b0f760158a8cf91366ebe20cdd2d8d2b6dc358a338"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:51:03.890Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c constante.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "constante.cpp:10:21: error: non-constant condition for static assertion\n   10 | static_assert(mitad < 1);\n      |               ~~~~~~^~~\nconstante.cpp:10:15: error: the value of ‘mitad’ is not usable in a constant expression\n   10 | static_assert(mitad < 1);\n      |               ^~~~~\nconstante.cpp:5:14: note: ‘mitad’ was not declared ‘constexpr’\n    5 | const double mitad = 0.5;\n      |              ^~~~~\nconstante.cpp:11:23: error: non-constant condition for static assertion\n   11 | static_assert(elegido < 7);\n      |               ~~~~~~~~^~~\nconstante.cpp:11:15: error: the value of ‘elegido’ is not usable in a constant expression\n   11 | static_assert(elegido < 7);\n      |               ^~~~~~~\nconstante.cpp:4:11: note: ‘elegido’ was not initialized with a constant expression\n    4 | const int elegido = leer();\n      |           ^~~~~~~\n"
+    },
+    {
+      "id": "constante-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c constante.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "constante.cpp:10:15: error: static assertion expression is not an integral constant expression\n   10 | static_assert(mitad < 1);\n      |               ^~~~~~~~~\nconstante.cpp:10:15: note: read of non-constexpr variable 'mitad' is not allowed in a constant expression\nconstante.cpp:5:14: note: declared here\n    5 | const double mitad = 0.5;\n      |              ^\nconstante.cpp:11:15: error: static assertion expression is not an integral constant expression\n   11 | static_assert(elegido < 7);\n      |               ^~~~~~~~~~~\nconstante.cpp:11:15: note: initializer of 'elegido' is not a constant expression\nconstante.cpp:4:11: note: declared here\n    4 | const int elegido = leer();\n      |           ^\n2 errors generated.\n"
+    }
+  ]
+}

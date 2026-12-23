@@ -1,0 +1,89 @@
+{
+  "id": "pila-de-red/tls",
+  "titulo": "TLS sin red",
+  "archivos": [
+    "tls.py",
+    "apretones.py",
+    "registro.py"
+  ],
+  "pasos": [
+    {
+      "id": "certificado",
+      "titulo": "Un certificado para el servidor",
+      "orden": "openssl req -x509 -newkey rsa:2048 -nodes -keyout clave.pem -out certificado.pem -days 2 -subj /CN=servidor 2> /dev/null && ls certificado.pem",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "certificado.pem"
+        }
+      }
+    },
+    {
+      "id": "tls-12",
+      "titulo": "TLS 1.2",
+      "orden": "python3 apretones.py 1.2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperas antes de mandar la petición: 2"
+        }
+      }
+    },
+    {
+      "id": "tls-13",
+      "titulo": "TLS 1.3",
+      "orden": "python3 apretones.py 1.3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperas antes de mandar la petición: 1"
+        }
+      }
+    },
+    {
+      "id": "bytes",
+      "titulo": "Cinco bytes en un registro",
+      "orden": "python3 registro.py bytes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "El registro mide 27"
+        }
+      }
+    },
+    {
+      "id": "de-mas",
+      "titulo": "Lo que añade cada registro",
+      "orden": "python3 registro.py de-mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16385 bytes: 2 registros"
+        }
+      }
+    },
+    {
+      "id": "falta",
+      "titulo": "Falta un byte",
+      "orden": "python3 registro.py falta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el programa lee 0"
+        }
+      }
+    },
+    {
+      "id": "bit",
+      "titulo": "Un bit cambiado",
+      "orden": "python3 registro.py bit",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un bit cambiado"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

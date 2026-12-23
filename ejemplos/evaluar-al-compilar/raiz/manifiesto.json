@@ -1,0 +1,50 @@
+{
+  "id": "evaluar-al-compilar/raiz",
+  "titulo": "Una raíz para compilar y otra para ejecutar",
+  "archivos": [
+    "raiz.cpp",
+    "sin_ella.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "raiz",
+      "titulo": "Las dos",
+      "orden": "clang++ -std=c++23 -Wall -Wextra raiz.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1.414213562373095"
+        }
+      }
+    },
+    {
+      "id": "raiz-gcc",
+      "titulo": "Las dos, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra raiz.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1.414213562373095"
+        }
+      }
+    },
+    {
+      "id": "sin-ella",
+      "titulo": "Con std::sqrt a secas, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin_ella.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "non-constexpr function 'sqrt'"
+      }
+    },
+    {
+      "id": "sin-ella-gcc",
+      "titulo": "Con std::sqrt a secas, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin_ella.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

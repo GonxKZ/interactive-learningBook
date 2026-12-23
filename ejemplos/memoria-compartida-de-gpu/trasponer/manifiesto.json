@@ -1,0 +1,26 @@
+{
+  "id": "memoria-compartida-de-gpu/trasponer",
+  "titulo": "Trasponer una matriz directamente y por teselas",
+  "archivos": [
+    "kernels.cu",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Las cuatro maneras, con matrices que caben en la L2 y con otras que no",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 4096 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

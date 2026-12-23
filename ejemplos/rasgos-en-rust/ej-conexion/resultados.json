@@ -1,0 +1,53 @@
+{
+  "id": "rasgos-en-rust/ej-conexion",
+  "huella": "88141816c51217630195f6f7a7a5c6f675159314f59b99aa7b443e6be12380ed",
+  "huellas": {
+    "manifiesto": "6c9df5d9991fb263a247e6f61cb7304446c13691054d28e0e2f569c3473b42d5",
+    "archivos": [
+      {
+        "nombre": "tipos.rs",
+        "huella": "6f63b147a726fe4a9ab1dfa0f8e33e208a0f24f2bb451bc106dd3518263387f6"
+      },
+      {
+        "nombre": "lista.rs",
+        "huella": "e8814e646aea0e7fbc9bb001db87c93142842b72a9cf4e73d34f8ebe881851f7"
+      },
+      {
+        "nombre": "con-enum.rs",
+        "huella": "edd34df9730706f2488db3a71b197a3ba62fb5f2e58511ac94c49361b32dd6ab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:40:55.669Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "tipos",
+      "orden": "rustc --edition 2024 tipos.rs && ./tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clave mala, otra vez\nada envía «hola» a correo\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "rustc --edition 2024 lista.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n  --> lista.rs:36:30\n   |\n36 |     let abiertas = vec![una, otra];\n   |                              ^^^^ expected `Conexion<Anonima>`, found `Conexion<Identificada>`\n   |\n   = note: expected struct `Conexion<Anonima>`\n              found struct `Conexion<Identificada>`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    },
+    {
+      "id": "con-enum",
+      "orden": "rustc --edition 2024 con-enum.rs && ./con-enum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo: falta identificarse\nada envía «hola» a fotos\n",
+      "errores": ""
+    }
+  ]
+}

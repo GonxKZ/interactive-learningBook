@@ -79,13 +79,7 @@ describe('el guion del capítulo', () => {
   it('deja cada cosa en su sitio', () => {
     expect(motor.piezas(estado)).toEqual(['guion', 'flash', 'sram', 'procesador']);
     expect(motor.examinar(estado, 'flash')?.partes).toEqual(['flash/vectores', 'flash/text', 'flash/data']);
-    expect(motor.examinar(estado, 'sram')?.partes).toEqual([
-      'sram/data',
-      'sram/bss',
-      'caja',
-      'pasos',
-      'huella',
-    ]);
+    expect(motor.examinar(estado, 'sram')?.partes).toEqual(['sram/data', 'sram/bss']);
     expect(valor(estado, 'flash/data')).toBe('32 bytes en 0x080000E4');
     expect(valor(estado, 'sram/data')).toBe('32 bytes en 0x20000000');
     expect(motor.examinar(estado, 'flash/data')?.relaciones.map(({ hacia }) => hacia)).toEqual(['sram/data']);

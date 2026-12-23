@@ -1,0 +1,41 @@
+{
+  "id": "orden-de-evaluacion/incrementos",
+  "huella": "88e31190f34f4f71a1c60d8ac0d53a9b84c3bcb53cf47db0174e817227f726cd",
+  "huellas": {
+    "manifiesto": "f209856eecc759e621030bd8c8002237199b02d5daf790acca988455524429b4",
+    "archivos": [
+      {
+        "nombre": "incrementos.cpp",
+        "huella": "e0726acd4b86f1ae3f3e603ebe5c182d95b91bc8f2901a91a815a217547acd1b"
+      },
+      {
+        "nombre": "constante.cpp",
+        "huella": "30b86217821e881c08b51601c10ca6694934441a7bc67bffa10f65ba5ad80a1f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:03:18.254Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -w incrementos.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: 3 3\nclang++: 2 3\n",
+      "errores": ""
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -w constante.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "23 33\n",
+      "errores": ""
+    }
+  ]
+}

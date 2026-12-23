@@ -1,0 +1,530 @@
+Este método suma dos números y, si el resultado pasa de diez, le quita diez:
+
+<Codigo ejemplo="jvm/suma" archivo="Suma.java" region="suma" />
+
+`javac` lo compila y deja un archivo, `Suma.class`, con estas instrucciones dentro:
+
+<Salida ejemplo="jvm/suma" paso="javap" />
+
+Cada línea es una instrucción, y el número de delante dice en qué byte empieza. `iload_0` pone en una pila el primer número que ha recibido el método, `iload_1` pone el segundo e `iadd` quita los dos y deja su suma. Imagina ahora que el archivo te lo manda otra persona, que no tienes el código y que por el camino ha cambiado un byte. Donde ponía `iload_1` pone `pop`, que quita lo que haya encima de la pila.
+
+<Predice id="un-byte" pregunta="Cuando le toque a `iadd`, en la pila no habrá nada que sumar. ¿Qué pasa al ejecutar ese archivo?">
+  <Opcion>Escribe un número, aunque no es el 5 que tocaba</Opcion>
+  <Opcion>Se para al llegar a `iadd`, porque la pila está vacía</Opcion>
+  <Opcion correcta>Da un error antes de ejecutar nada de `Suma`</Opcion>
+  <Respuesta>
+  <Salida ejemplo="jvm/suma" paso="pila" />
+
+  `main` está en esa misma clase y tampoco ha empezado. El error habla de la instrucción del byte 2, dice qué habría en las variables y en la pila al llegar a ella, y lo sabe sin haberla ejecutado.
+
+  </Respuesta>
+</Predice>
+
+Para ver de qué nos ha librado hay que apagar esa comprobación. Este otro método recibe un número y un objeto, y le pide al objeto su código *hash*:
+
+<Codigo ejemplo="jvm/sin-verificar" archivo="Cambiazo.java" region="metodo" />
+
+En el archivo compilado cambio un byte para que se lo pida al número, que vale 12345678 y no es ningún objeto. La JVM también lo rechaza, así que la arranco con unas opciones pensadas para quien trabaja en ella por dentro. Esto es lo que apunta antes de morir:
+
+<Salida ejemplo="jvm/sin-verificar" paso="a-ciegas" />
+
+`SIGSEGV` es la señal que manda el sistema operativo a quien toca memoria que no tiene, y `si_addr`, la dirección que ha tocado. El número que pasaba el programa, en hexadecimal, es este:
+
+<Salida ejemplo="jvm/sin-verificar" paso="hexadecimal" />
+
+Entre uno y otro hay ocho. La máquina ha tomado el número por la dirección de un objeto y ha ido a leer lo que hay ocho bytes más adelante. Con otro número habría leído otro sitio, y quien elija el número elige qué se lee.
+
+El documento con el que Sun explicaba <Hito id="ms-1996-java-jvm-hotspot-jit">Java en 1996</Hito> contaba con que los programas llegarían por la red, y quien los recibiera no iba a poder saber con qué se habían compilado. Habla de un «compilador hostil» y dice que el sistema no se fía de lo que le llega <F id="05-1996-gosling-mcgilton-java-wp-06-security-in-java" en="§6.3" />. Lo que sigue es cómo se consigue eso.
+
+## El documento dice qué, y HotSpot decide cómo
+
+<Desarrolla tema="contrato-y-representacion" />
+
+Lo que hace `iadd` está escrito en un documento público, la especificación de la <T id="maquina-virtual-de-proceso">máquina virtual</T> de Java. Se suele llamar JVMS, por sus siglas en inglés. La máquina que describe no sabe nada del lenguaje Java. Lo único que conoce es un formato de archivo, el `class`, y cualquier lenguaje que se pueda escribir en ese formato puede usar la máquina <F id="09-2026-jvms27" en="§1.2, p. 2" />. Es lo que hacen Kotlin, Scala y Clojure.
+
+El documento fija lo que un programa puede notar, que es el formato del archivo byte a byte, el efecto de cada instrucción, el momento en que se prepara cada clase y el error que sale cuando algo no encaja. En lo demás deja elegir a quien construye la máquina, y a veces lo dice con todas las letras. No tiene por qué haber un intérprete <F id="09-2026-jvms27" en="§1.2, p. 2" />, no se impone ninguna forma de guardar los objetos <F id="09-2026-jvms27" en="§2.7, p. 22" /> y tampoco en qué memoria tienen que estar las clases <F id="09-2026-jvms27" en="§2.5.4, p. 17" />.
+
+La máquina que viene con OpenJDK se llama HotSpot, y es la que ejecuta los programas de este capítulo, en su versión 21. El documento que cito es el de Java 27, y lo que tomo de él se cumple en los programas de aquí. Cuando algo sea cosa de HotSpot lo diré, porque la versión siguiente puede hacerlo de otra manera. Un ejemplo es cuántas clases necesita para escribir un saludo. El mismo archivo compilado, en la versión 25, carga estas:
+
+<Salida ejemplo="jvm/arranque" paso="otra" />
+
+En la 21 son 444. El programa hace lo mismo en las dos, y ningún documento habla de ese número. Si alguien te dice cuántos bytes ocupa un objeto en Java, está en el mismo caso. Será verdad en una máquina, con una versión y unas opciones.
+
+## Un archivo hecho de nombres
+
+<Desarrolla tema="archivo-class" />
+
+<Define id="archivo-class" />
+
+`Suma.class` mide 498 bytes, y con un programa corto se puede leer entero. Empieza por un número que en hexadecimal se escribe CAFEBABE, sigue la versión del formato y detrás va una tabla. Las letras `>IHHH` le dicen a Python que lea un entero de cuatro bytes y tres de dos, con el byte más importante delante:
+
+<Codigo ejemplo="jvm/suma" archivo="clase.py" region="lee" />
+
+Esto escribe con nuestro archivo:
+
+<Salida ejemplo="jvm/suma" paso="constantes" />
+
+La tabla se llama tabla de constantes y ocupa más de la mitad del archivo. Cada entrada tiene un número, una clase y unos datos, y muchas veces los datos son números de otras entradas. Para leer la 13 hay que tirar del hilo. Dice que es un método, el que está en la clase de la entrada 14 y se llama como diga la 15. La 14 lleva a la 16, que es el texto `Suma`. La 15 lleva a la 17 y a la 18, que son `suma` y `(II)I`.
+
+Las instrucciones apuntan a esa tabla. La llamada de `main` a `suma` ocupa tres bytes, uno para decir que es una llamada y dos para el 13. En todo el archivo no hay ninguna dirección de memoria. `println`, que está en la biblioteca, aparece aquí con el nombre de su clase, el suyo y su tipo, escritos con letras. Un archivo compilado de C también lleva nombres, y <C id="enlazador">el enlazador</C> y el cargador del sistema los cambian por direcciones, casi todos antes de que el programa empiece. En Java eso se hace con el programa en marcha, nombre a nombre.
+
+`(II)I` es el tipo del método, escrito sin gastar mucho. Entre paréntesis van los parámetros y detrás lo que devuelve. La `I` es un `int`, la `J` un `long` y la `Z` un `boolean`. Un corchete quiere decir «array de», y una clase se escribe entre una `L` y un punto y coma. Con eso se lee el de `main`, `([Ljava/lang/String;)V`, que recibe un array de `String` y devuelve `V`, o sea, nada.
+
+<Diseccion id="dis-metodo-con-javap" />
+
+La versión es la 65. Se saca sumando 44 a la de Java, así que la 65 es la de Java 21. Una máquina acepta las versiones antiguas y rechaza las que todavía no conoce. La de Java 27 tiene que admitir desde la 45, que es la de 1996, hasta la 71 <F id="09-2026-jvms27" en="tabla 1.2-A, p. 4, y §4.1, p. 76" />. Si en el archivo escribo un 99, la 21 contesta esto:
+
+<Salida ejemplo="jvm/futuro" paso="noventa-y-nueve" />
+
+Cuando sale en un programa de verdad, casi siempre es que alguien ha compilado con una versión más nueva que la que ejecuta.
+
+Detrás de la tabla van los campos y los métodos, y el código de cada método está metido en un *atributo*, que es un trozo con nombre y largo. `Code` guarda las instrucciones, `LineNumberTable` dice de qué línea salió cada una y `SourceFile` cómo se llamaba el archivo. Como el largo va escrito, un programa puede saltarse los que no conozca, y la especificación obliga a hacerlo sin protestar <F id="09-2026-jvms27" en="§4.7.1, p. 115" />. Así el formato ha podido crecer durante treinta años sin que dejen de funcionar las herramientas viejas.
+
+<Lamina id="lam-archivo-class" />
+
+## Cada método pide su pila antes de empezar
+
+<Desarrolla tema="bytecode-de-pila" />
+
+De qué es una <T id="pila-de-operandos">pila de operandos</T> y de por qué la JVM tiene una suma para cada tipo ya se habló al construir <C id="maquina-virtual">la máquina de L</C>. Aquí vamos a seguir `suma(7, 8)`. Coge papel y haz tú las cinco primeras instrucciones, hasta el `iload_2`. Necesitas una fila con tres casillas para las variables, que empieza en 7, 8 y vacía, y al lado una pila sin nada.
+
+<RayosX id="rx-javap-metodo" />
+
+Para comprobarlo hay una máquina muy pequeña que lee las instrucciones de `Suma.class` y las va haciendo:
+
+<Codigo ejemplo="jvm/suma" archivo="interpreta.py" region="ejecuta" />
+
+Escribe las variables y la pila después de cada instrucción:
+
+<Salida ejemplo="jvm/suma" paso="a-mano" />
+
+Con otros números puede que no pase por la resta. Pruébalo, y párate en el salto:
+
+<Instrumento id="ins-interprete-jvm" />
+
+En la tabla hay más que mirar. Las variables no tienen nombre, solo número, y los parámetros son las primeras. En un método que no fuera `static`, la 0 sería `this`. Un `long` y un `double` ocupan dos números seguidos <F id="09-2026-jvms27" en="§2.6.1, pp. 19 y 20" />, y por eso en el ejemplo de Java que había en el capítulo de la máquina de L se pasaba de `lload_2` a `lload 4`. `if_icmple` compara los dos de encima y salta si el primero es menor o igual que el segundo. El compilador ha dado la vuelta a la condición del `if` para saltarse la resta. Y la resta es un `iinc` con un −10, la única instrucción de las diez que cambia una variable sin pasar por la pila.
+
+`javap -v` enseña dos números que faltaban, `stack=2, locals=3`. Son lo más alta que va a estar la pila y cuántas variables hacen falta. El compilador los calcula y los deja escritos <F id="09-2026-jvms27" en="§2.6, p. 19" />. Con ellos la máquina sabe, antes de empezar el método, cuánto sitio reservar.
+
+## Volver con un número o volver sin él
+
+<Desarrolla tema="marcos-de-la-jvm" />
+
+Ese sitio es el <T id="marco-de-llamada">marco</T> de la llamada. Se crea uno cada vez que se llama a un método, y guarda las variables, la pila de operandos y una referencia a la tabla de constantes de la clase, para poder saber a qué se refiere el 13 de una instrucción <F id="09-2026-jvms27" en="§2.6, p. 19" />. La pila de operandos es de cada marco. Cuando se habla de «la pila» de un programa de Java suele ser otra cosa, la de los marcos, que es la que se desborda con una recursión sin fin.
+
+`media` hace una división, y si falla devuelve −1. `mitad` no se ocupa de los fallos:
+
+<Codigo ejemplo="jvm/excepcion" archivo="Media.java" region="media" />
+
+<Codigo ejemplo="jvm/excepcion" archivo="Media.java" region="main" />
+
+La primera línea de `main` se compila así:
+
+<Salida ejemplo="jvm/excepcion" paso="main" />
+
+Al llegar a la llamada del byte 8, en la pila de `main` hay cuatro cosas: el sitio donde escribir, el 100, el 7 y el 0. Los dos últimos salen de ahí y pasan a ser las variables 0 y 1 del marco de `media`. Lo demás se queda esperando debajo. Si `media` acaba con normalidad, su marco desaparece y el número que devuelve se pone encima del 100, donde lo va a buscar el `iadd` <F id="09-2026-jvms27" en="§2.6.4, pp. 21 y 22" />.
+
+Aquí la división es entre cero, y no hay ningún número que devolver. `idiv` lanza una excepción. En el código de `media` no se ve ninguna instrucción que prepare el `try`:
+
+<Salida ejemplo="jvm/excepcion" paso="tabla" />
+
+Lo que hay es una tabla aparte. Dice que, si algo entre los bytes 0 y 3, sin contar el 3, lanza una `ArithmeticException`, se siga por el 4. La máquina la mira solo cuando ha habido una excepción, así que entrar en un `try` no cuesta ninguna instrucción. Tira lo que hubiera en la pila de `media`, pone en ella la excepción y sigue por donde dice la tabla.
+
+`mitad(null)` falla al pedir la longitud, y su método no tiene tabla. Entonces desaparece el marco entero y la excepción vuelve a saltar en `main`, en la llamada. La especificación lo resume en que quien acaba así no devuelve nunca un valor <F id="09-2026-jvms27" en="§2.6.5, p. 22" />. El segundo 100 estaba en la pila de `main` esperando a que lo sumaran, y como `main` tampoco tiene tabla, se va con su marco:
+
+<Salida ejemplo="jvm/excepcion" paso="ejecutar" />
+
+El mensaje dice «parameter1» porque no puede decir otra cosa. Los nombres de las variables no están en el archivo si no se piden. Con `javac -g` se añade un atributo más, y el mismo programa dice esto:
+
+<Salida ejemplo="jvm/excepcion" paso="nombres" />
+
+## Comprobar el código sin ejecutarlo
+
+<Desarrolla tema="verificacion" />
+
+La máquina pequeña de antes no comprueba nada. Si le doy el archivo con el `pop`, empieza tan tranquila y se da cuenta de que no hay qué sumar cuando ya está sumando:
+
+<Salida ejemplo="jvm/suma" paso="a-ciegas" />
+
+Se podría mirar, antes de cada instrucción, si hay bastantes cosas en la pila y si son del tipo que hace falta. En un bucle de un millón de vueltas se miraría lo mismo un millón de veces. La especificación pide otra cosa, que se compruebe todo una vez, antes de ejecutar, y así el intérprete no tiene que mirar nada <F id="09-2026-jvms27" en="§4.10, p. 200" />. De eso se encarga el verificador.
+
+<Define id="verificador-de-bytecode" />
+
+No puede ejecutar el método para ver qué pasa, porque los parámetros no se conocen y porque podría no acabar. Lo que hace es recorrerlo con los tipos en lugar de los valores. Si `suma` recibe dos números, las variables empiezan siendo `int`, `int` y nada. Después de `iload_0` hay un `int` en la pila, dé igual cuál, y `iadd` necesita dos y deja uno. Estos son los casos, y se parecen mucho a los del intérprete:
+
+<Codigo ejemplo="jvm/suma" archivo="verifica.py" region="casos" />
+
+Los saltos lo complican. Al byte 13 de `suma` se llega por dos caminos, saltando desde el 7 o pasando por la resta, y el `iload_2` que hay allí tiene que valer para los dos. En un bucle, además, se llega a la primera instrucción desde una que todavía no se ha mirado. Antes de la versión 50 del formato, que es de 2006, el verificador se las arreglaba solo. Guardaba lo que sabía de cada sitio y volvía a pasar por él cada vez que aprendía algo nuevo, hasta que nada cambiaba <F id="09-2026-jvms27" en="§4.10.2.2, pp. 349 y 350" />. Es lo mismo que hace un compilador para <C id="analisis-de-flujo-de-datos">saber cosas de un programa sin ejecutarlo</C>.
+
+Desde entonces le ayuda el compilador. En cada sitio al que se puede saltar deja escrito qué tipos tiene que haber, en un atributo que se llama `StackMapTable`. El de `suma` tiene una sola nota:
+
+<Salida ejemplo="jvm/suma" paso="mapa" />
+
+`offset_delta = 13` dice para qué byte es. `append` quiere decir que las variables son las del principio y una más, y `locals = [ int ]`, que esa es un `int`. De la pila no dice nada porque está vacía.
+
+La nota la ha escrito el mismo compilador del que no nos fiamos, y no importa. El verificador no se la cree, la usa para comparar. Cada vez que un camino llega al 13, mira si lo que trae cabe en lo que pone la nota, y si no cabe rechaza la clase. Desde ahí sigue con lo de la nota y se olvida de lo que traía. Una nota falsa solo consigue que no se ejecute el programa. Lo que se gana es que basta con pasar una vez por cada instrucción, por muchos bucles que haya.
+
+Caber no es ser igual. Este método da vueltas:
+
+<Codigo ejemplo="jvm/suma" archivo="Vuelta.java" region="suma" />
+
+<Salida ejemplo="jvm/suma" paso="vuelta" />
+
+La nota es para el byte 0, donde empieza el bucle, y `same` dice que las variables son las del principio, `a` y `b`. De la 2, que es `c`, no dice nada. La primera vez que se pasa por ahí todavía está vacía, y al volver desde el 8 ya tiene un `int`. Los dos caminos valen, porque la nota no promete nada de ella. Y como a partir de la nota no se cuenta con `c`, una instrucción que la leyera en el byte 0 haría que la clase se rechazara.
+
+<Codigo ejemplo="jvm/suma" archivo="verifica.py" region="comprueba" />
+
+Con estas funciones y los casos de antes, el verificador pequeño acepta los dos métodos y dice lo mismo que HotSpot del `pop`. También rechaza que un número se cargue como si fuera un objeto y que se salte adonde no hay nota:
+
+<Salida ejemplo="jvm/suma" paso="mira-tipo" />
+
+<Salida ejemplo="jvm/suma" paso="mira-salto" />
+
+Con tan pocos casos no hay que fiarse. He estropeado las dos clases al azar, 4000 veces en total. Cada vez he cambiado hasta cuatro bytes de las instrucciones, y algunas, también la pila o las variables que pide el método. Esto han dicho los dos:
+
+<Salida ejemplo="jvm/suma" paso="compara" />
+
+El de HotSpot conoce unas doscientas instrucciones, clases, interfaces y objetos a medio construir. Sus reglas ocupan casi 150 páginas de la especificación, y están escritas en <C id="logica-flujos-y-actores">Prolog</C>, con el inglés al lado como explicación <F id="09-2026-jvms27" en="§4.10.1, pp. 200 a 347" />.
+
+En los 257 que valen hay programas que no hacen lo que hacía `suma`. Si cambio el 10 de la comparación por un 20, el verificador no tiene nada que decir, y el programa escribe esto:
+
+<Salida ejemplo="jvm/suma" paso="veinte" />
+
+Lo que asegura es que la pila no se desborda ni se vacía, que las variables se usan bien y que cada instrucción recibe lo que espera <F id="09-2026-jvms27" en="§4.10, p. 200" />. Hay cosas que no se pueden saber sin ejecutar, como si una referencia va a ser `null` o si un índice se sale del array, y esas se miran cada vez. Tampoco dice si el programa acaba, ni si sus cuentas están bien, ni si hace algo que no te gustaría.
+
+<Nota titulo="A quién no comprueba HotSpot">
+
+Estos son los valores que tienen esas opciones si no se tocan:
+
+<Salida ejemplo="jvm/sin-verificar" paso="opciones" />
+
+La que está apagada es la de las clases de la biblioteca que carga la propia máquina. HotSpot se fía de ellas porque vienen con él. Con las tuyas y con las de cualquier otra biblioteca no hace esa excepción.
+
+</Nota>
+
+## Quién trae los bytes
+
+<Desarrolla tema="cargadores-de-clases" />
+
+Hasta aquí el archivo estaba en la carpeta. Alguien ha tenido que saber que `Suma` era `Suma.class`, abrirlo y dar los bytes a la máquina.
+
+<Define id="cargador-de-clases" />
+
+Una JVM recién arrancada tiene tres, y un programa puede preguntar por ellos:
+
+<Codigo ejemplo="jvm/cargadores" archivo="Quien.java" region="principal" />
+
+<Salida ejemplo="jvm/cargadores" paso="quien" />
+
+El de arranque está dentro de la máquina y trae lo más básico, como `String`. `platform` se ocupa de otros módulos de Java, como el de las bases de datos, y `app`, de lo que has escrito tú. Cuando a `app` le piden una clase, pregunta antes a su padre, y su padre al suyo. Solo busca en tu carpeta si ninguno la tiene. Por eso, aunque pongas en ella un `java/lang/String.class`, el programa sigue usando el de siempre. La especificación solo distingue el de arranque de todos los demás, que son objetos de Java corrientes <F id="09-2026-jvms27" en="§5.3, p. 363" />.
+
+Como son objetos corrientes, se pueden escribir. Este se ocupa él mismo de unas clases y pregunta a su padre por las demás. `defineClass` es la puerta por la que se le dan los bytes a la máquina, y no pregunta de dónde han salido:
+
+<Codigo ejemplo="jvm/cargadores" archivo="Propio.java" region="carga" />
+
+Ahora dos cargadores leen el mismo `Punto.class`. `Punto` cuenta en una variable `static` cuántos se han creado, y su `toString` lo dice:
+
+<Codigo ejemplo="jvm/cargadores" archivo="Dos.java" region="principal" />
+
+`cast` devuelve el mismo objeto si es de esa clase, y si no lo es lanza una excepción.
+
+<Predice id="dos-puntos" pregunta="Son los mismos bytes y se llaman igual. ¿Qué sale en las tres últimas líneas?">
+  <Opcion>«punto número 2», «punto número 3» y otra vez «punto número 3»</Opcion>
+  <Opcion>«punto número 2», «punto número 1» y otra vez «punto número 1»</Opcion>
+  <Opcion correcta>«punto número 2», «punto número 1» y un error</Opcion>
+  <Respuesta>
+  <Salida ejemplo="jvm/cargadores" paso="dos" />
+
+  «No se puede convertir un Punto en un Punto». Para la máquina son dos clases, cada una con su contador, porque lo que distingue a una clase es su nombre junto con el cargador que la ha definido <F id="09-2026-jvms27" en="§5.3, p. 365" />.
+
+  </Respuesta>
+</Predice>
+
+Es incómodo la primera vez que sale en un registro de errores, y muy útil para un servidor en el que dos aplicaciones necesitan dos versiones de la misma biblioteca. Cada una tiene su cargador, y en la misma máquina conviven las dos.
+
+Mezclarlas sería peligroso. `Cliente` crea un `Punto` y se lo pasa a `Plano`:
+
+<Codigo ejemplo="jvm/cargadores" archivo="Cliente.java" />
+
+En la segunda mitad de este programa, `Cliente` y su `Punto` vienen de un cargador propio, y `Plano` viene de `app`, igual que el `Punto` que conoce:
+
+<Codigo ejemplo="jvm/cargadores" archivo="Mezcla.java" region="principal" />
+
+<Salida ejemplo="jvm/cargadores" paso="mezcla" />
+
+El verificador no ha encontrado nada malo en `Cliente`, y con razón, porque pasa un `Punto` a un método que quiere un `Punto`. Él trabaja con nombres. Si las dos clases tuvieran campos distintos, `Plano` leería un objeto creyendo que es de otra forma, y volveríamos al número tomado por dirección del principio. Para que no ocurra, cuando una clase usa un método de otra, la máquina exige que los nombres que salen en su tipo signifiquen lo mismo para los dos cargadores, y se acuerda de haberlo exigido por si alguno carga después una clase que lo incumpla <F id="09-2026-jvms27" en="§5.3.4, pp. 368 y 369" />.
+
+<Lamina id="lam-carga-de-una-clase" />
+
+## Un nombre se busca la primera vez que hace falta
+
+<Desarrolla tema="enlace-e-inicializacion" />
+
+`Usa` llama a un método de `Libro` que devuelve un `int`, y guarda la mitad en un `long`:
+
+<Codigo ejemplo="jvm/versiones" archivo="Libro.java" />
+
+<Codigo ejemplo="jvm/versiones" archivo="Usa.java" />
+
+Compiladas juntas, escriben `empieza` y 160. Semanas después alguien cambia `paginas` para que devuelva un `long`, compila `Libro` y sustituye su archivo. `Usa.class` se queda como estaba.
+
+<Predice id="otra-version" pregunta="Si se compilaran otra vez las dos, no habría ningún error. ¿Qué pasa al ejecutar `Usa` sin compilarla?">
+  <Opcion>Escribe `empieza` y 160, porque el resultado se guarda en un `long`</Opcion>
+  <Opcion correcta>Escribe `empieza` y después da un error</Opcion>
+  <Opcion>Da un error antes de escribir `empieza`</Opcion>
+  <Respuesta>
+  <Salida ejemplo="jvm/versiones" paso="una-sola" />
+
+  </Respuesta>
+</Predice>
+
+En la tabla de constantes de `Usa` pone que el método se llama `paginas` y que su tipo es `()I`. El de la clase nueva es `()J`, y para la máquina es otro método. Que el resultado quepa de sobra en un `long` lo habría arreglado el compilador, que ya no está.
+
+Que haya llegado a escribir `empieza` también tiene su explicación. Después de cargar una clase hay que *enlazarla*, y son tres trabajos <F id="09-2026-jvms27" en="§5.4, pp. 375 a 377" />. El primero es verificarla. El segundo es prepararla, que consiste en crear sus variables `static` con un cero, un `false` o un `null` según el tipo. El tercero es resolver sus nombres, o sea, encontrar qué clase, qué campo o qué método hay detrás de cada uno. Los dos primeros se hacen siempre antes de ejecutar nada suyo. Para el tercero, la especificación deja elegir entre hacerlo todo de golpe o cada nombre cuando se usa, y HotSpot hace lo segundo. En cualquiera de los dos casos el error tiene que salir en el sitio del programa que usa el nombre. Una vez resuelto, el resultado se guarda, y la siguiente vez que se pase por ahí no se busca nada.
+
+Este retraso permite que un programa arranque aunque le falte una biblioteca, si no llega a usarla. También hace que falte un archivo y nadie se entere hasta el día en que alguien pulsa el botón que lo necesita.
+
+### El bloque `static` espera
+
+Falta poner en las variables `static` lo que dice el programa, y ejecutar los bloques `static`. Eso es *inicializar* la clase, y es lo primero de todo este camino que ejecuta código suyo. `Hija` hereda de `Padre`, y las dos avisan cuando les toca:
+
+<Codigo ejemplo="jvm/inicio" archivo="Cuando.java" />
+
+<Predice id="cuando-despierta" pregunta="`main` usa `Hija` de cinco maneras. ¿Cuál es la primera que la inicializa?">
+  <Opcion>El array de `Hija`</Opcion>
+  <Opcion>`Hija.TOPE`</Opcion>
+  <Opcion>`Hija.contador`</Opcion>
+  <Opcion correcta>`Hija.CAJA`</Opcion>
+  <Opcion>`new Hija()`</Opcion>
+  <Respuesta>
+  <Salida ejemplo="jvm/inicio" paso="cuando" />
+
+  </Respuesta>
+</Predice>
+
+Una clase se inicializa justo antes de crear el primer objeto, de llamar a uno de sus métodos `static` o de usar uno de sus campos `static`, si el campo no es una constante <F id="09-2026-jls27" en="§12.4.1, pp. 446 y 447" />. Un array de tres huecos no crea ningún `Hija`. `contador` está declarado en `Padre`, y es a `Padre` a quien inicializa, aunque lo hayamos pedido con el nombre de la hija. `CAJA` es un campo de `Hija`, y antes que ella le tocaría a su padre, que ya lo estaba. Con `new` no pasa nada porque llega el último.
+
+Lo de `TOPE` se ve en lo que ha quedado compilado de `main`:
+
+<Salida ejemplo="jvm/inicio" paso="constante" />
+
+En el byte 21 hay un `bipush 10`. El compilador ha copiado el número y en esa línea no queda ni rastro de `Hija`. Lo hace con los campos `final` de tipo primitivo o `String` cuyo valor se puede calcular al compilar <F id="09-2026-jls27" en="§4.12.4, p. 104" />. `CAJA` vale lo mismo, pero es un `Integer`, un objeto que hay que crear.
+
+Los campos y los bloques se ejecutan en el orden en que están escritos. Entre la preparación y la inicialización hay un rato en que valen cero, y se puede llegar a ver:
+
+<Codigo ejemplo="jvm/inicio" archivo="Orden.java" region="orden" />
+
+<Salida ejemplo="jvm/inicio" paso="orden" />
+
+Todo esto ocurre una vez. Si dos hilos llegan a la vez, uno inicializa la clase y el otro espera <F id="09-2026-jvms27" en="§5.5, pp. 397 a 400" />. Tampoco se repite cuando sale mal:
+
+<Codigo ejemplo="jvm/inicio" archivo="Falla.java" region="ajustes" />
+
+<Salida ejemplo="jvm/inicio" paso="falla" />
+
+He pedido dos veces el mismo número sin haber dado la propiedad `hilos`. La primera vez el error cuenta lo que ha pasado. La segunda, la clase ya está marcada como estropeada para siempre, y el mensaje es `NoClassDefFoundError`, que parece decir que falta un archivo. En un servidor lo normal es encontrarse con miles de los segundos, y el que sirve es el primero, que está mucho más arriba. (Aquí el segundo lleva detrás la causa porque esta versión de HotSpot la guarda.)
+
+## Cada forma de llamar busca en un sitio distinto
+
+<Desarrolla tema="invocaciones" />
+
+Hay cinco instrucciones para llamar a un método, y en este se usan todas:
+
+<Codigo ejemplo="jvm/llamadas" archivo="Llamadas.java" region="cinco" />
+
+<Salida ejemplo="jvm/llamadas" paso="javap" />
+
+En los comentarios de `javap` se ve lo que dice la tabla de constantes en cada caso, que es una clase, un nombre y un tipo. Lo que cambia es qué se hace con ellos <F id="09-2026-jvms27" en="§2.11.8, pp. 38 y 39" />.
+
+<Comparativa titulo="Qué método acaba ejecutándose">
+
+| Instrucción | Para qué la usa `javac` | Qué método es |
+|---|---|---|
+| `invokestatic` | `Math.max(3, 4)` | El que se llama así, y no hay más que mirar |
+| `invokevirtual` | `texto.append(m)` | El de la clase del objeto, o el que haya heredado |
+| `invokeinterface` | `lista.add(m)` | Igual, y el objeto puede ser de cualquier clase que tenga esa interfaz |
+| `invokespecial` | `super.toString()` y los constructores | El constructor que se nombra, o el que tenga el padre de quien llama |
+| `invokedynamic` | `x -> 2 * x` | El que diga un método que se ejecuta la primera vez |
+
+</Comparativa>
+
+`invokestatic` queda decidida al resolver el nombre. En `invokevirtual`, resolver solo dice qué método se pide, y falta mirar en cada llamada de qué clase es el objeto, porque una `Hija` puede haber escrito el suyo. <Epi c="implementacion">HotSpot guarda en cada clase una tabla con sus métodos virtuales, y todas las clases de una familia ponen el mismo método en el mismo sitio, así que basta con ir a esa casilla.</Epi> Las <C id="herencia-y-despacho">funciones virtuales de C++</C> se suelen hacer así.
+
+Con una interfaz eso no vale. `List` la tienen clases que no son familia, y `add` puede estar en una casilla distinta en cada una. <Epi c="implementacion">HotSpot tiene que buscar primero la parte de la tabla que corresponde a `List`.</Epi> Para pedir así está `invokeinterface`.
+
+`invokespecial` está para cuando mirar el objeto sería un error. Si un método llama a `super.toString()` y se buscara el de la clase del objeto, se encontraría a sí mismo, y no acabaría nunca.
+
+`invokedynamic` ya salió con <C id="clausuras">las lambdas</C>. La primera vez que se pasa por ella, la máquina ejecuta un método que ha elegido el compilador, y ese método contesta a qué hay que llamar. La respuesta se queda pegada a esa instrucción, y en ninguna otra, aunque digan lo mismo <F id="09-2026-jvms27" en="§5.4.3, p. 378" />. Con las otras cuatro, lo que se puede hacer al llamar está en la especificación. En esta lo decide una biblioteca, y se puede cambiar sin tocar la máquina.
+
+(El 2 que sigue a `#34` es el número de argumentos. Sobra, porque se sabe por el tipo, y sigue ahí por costumbre <F id="09-2026-jvms27" en="p. 516" />.)
+
+## Las clases están fuera del montón
+
+<Desarrolla tema="datos-de-clase-en-hotspot" />
+
+De una clase cargada hay que guardar la tabla de constantes con sus nombres resueltos, los bytecodes, las tablas de métodos y bastantes cosas más. La especificación no dice dónde. HotSpot tiene estas zonas de memoria:
+
+<Salida ejemplo="jvm/metaespacio" paso="zonas" />
+
+Los objetos van en las tres de G1, que son el montón. Lo que se sabe de cada clase va en `Metaspace` y en `Compressed Class Space`, y lo demás es código máquina, del que habla <C id="compilacion-jit">el capítulo de la compilación JIT</C>.
+
+Hasta Java 7 las clases estaban con los objetos, en una zona de tamaño fijo que se llamaba generación permanente. Se elegía con una opción, `-XX:MaxPermSize`, y quien se quedaba corto se encontraba con un error de memoria aunque sobrara montón. Java 8 la quitó. Los datos de las clases pasaron a memoria pedida directamente al sistema operativo, y las variables `static`, al montón, con los objetos <F id="09-2014-jep-122-remove-permgen" en="«Description»" />.
+
+El metaespacio no tiene tope si no se le pone, aunque su zona comprimida viene con uno de 1 GB. Con 40 MB para todo, este programa carga la misma clase muchas veces, cada una con un cargador nuevo, y guarda una referencia a cada una si se le pide:
+
+<Codigo ejemplo="jvm/metaespacio" archivo="Llena.java" region="principal" />
+
+<Salida ejemplo="jvm/metaespacio" paso="guarda" />
+
+El montón está casi vacío y se ha acabado la memoria. Seis mil y pico clases en 40 MB son unos 6 KB por cada una, y el archivo no llega a 300 bytes. Lo que gasta son los bloques, porque HotSpot reserva unos para cada cargador, y aquí cada cargador tiene una sola clase. Sin guardar las referencias, el mismo tope da para las treinta mil:
+
+<Salida ejemplo="jvm/metaespacio" paso="suelta" />
+
+Una clase cargada así no se puede soltar sola. Se van todas las de un cargador a la vez, cuando el recolector puede llevarse el cargador <F id="09-2026-jls27" en="§12.7, p. 460" />, y con ellas se devuelven sus bloques <F id="09-2014-jep-122-remove-permgen" en="«Description»" />. Para eso nadie puede tener una referencia al cargador, ni a sus clases, ni a un objeto de ellas. (Hay unas clases especiales, las ocultas, que la biblioteca fabrica al vuelo y que sí se pueden ir por su cuenta.) En un servidor que vuelve a cargar una aplicación sin apagarse, un solo objeto de la versión vieja que alguien haya dejado en una lista mantiene viva la versión entera.
+
+## Lo que ocurre antes de `main`
+
+<Desarrolla tema="arranque-de-la-jvm" />
+
+Este es el programa más corto que hace algo:
+
+<Codigo ejemplo="jvm/arranque" archivo="Hola.java" />
+
+`-Xlog:class+load` escribe una línea por cada clase que se carga y dice de dónde sale. Contadas:
+
+<Salida ejemplo="jvm/arranque" paso="clases" />
+
+La número uno es `Object`, porque todas las demás heredan de ella. Detrás van las que necesita la propia máquina para funcionar, como `String`, `Class` y `Thread`, y las de los cargadores, que están escritos en Java y también hay que cargar.
+
+Las 440 no se leen de ningún `class`. Con el JDK viene un archivo en el que esas clases ya están leídas, comprobadas y colocadas como las quiere HotSpot en memoria. Al arrancar se <T id="proyeccion-de-memoria">proyecta</T> ese archivo, y las clases aparecen hechas. Si hay varias máquinas virtuales en marcha, comparten las páginas que no hayan tenido que cambiar, y de ahí le viene el nombre, archivo compartido de clases. Se puede apagar, y entonces hay que leerlas una a una de los módulos:
+
+<Salida ejemplo="jvm/arranque" paso="sin-archivo" />
+
+Son 35 clases más. Entre ellas están las que montan el sistema de módulos, que el archivo ya traía montado.
+
+También se puede hacer uno con las clases de tu programa, si vienen en un `.jar`. `-XX:ArchiveClassesAtExit` lo escribe al acabar, y la siguiente vez `Hola` sale de ahí:
+
+<Salida ejemplo="jvm/arranque" paso="propio" />
+
+Cargar clases es solo una parte. HotSpot cuenta por qué etapas va pasando:
+
+<Salida ejemplo="jvm/arranque" paso="etapas" />
+
+`Genesis` prepara el montón y el metaespacio. `Interpreter generation` es la que menos se espera, porque el intérprete de HotSpot no está compilado con el resto del programa. Lo fabrica al arrancar, con un trozo de código máquina para cada instrucción, hecho a la medida del procesador en el que está:
+
+<Salida ejemplo="jvm/arranque" paso="interprete" />
+
+Después se ponen en marcha las clases básicas y el sistema de módulos, que es Java ejecutándose en una máquina a medio montar. Cuando dice `Create VM` está todo, y falta tu programa. El cargador de la aplicación trae `Hola`, se enlaza, se inicializa y se llama a `main`.
+
+Mira otra vez la dirección del principio, 0x0000000000bc6156. La máquina creía tener un objeto en 0x0000000000bc614e y lo primero que quiso leer de él estaba ocho bytes más allá. Buscaba su clase, para saber qué `hashCode` tenía que llamar. En un objeto de verdad, los ocho bytes de delante también están ocupados, con otra cosa. Ninguna de las dos la has declarado tú en ningún programa, y las lleva cada objeto que creas, hasta el que guarda un solo número. De ellas trata <C id="objetos-en-java">el capítulo siguiente</C>.
+
+## Ejercicios
+
+<Ejercicio id="sin-el-codigo" titulo="De las instrucciones al programa" tipo="lapiz">
+
+Este método recibe dos `int` y devuelve otro. Escribe en Java un método que haga lo mismo y di qué calcula. `irem` deja el resto de una división, e `ifeq` salta si lo que hay encima de la pila es 0.
+
+<Salida ejemplo="jvm/misterio" paso="javap" />
+
+El compilador ha dejado también dos notas para el verificador:
+
+<Salida ejemplo="jvm/misterio" paso="mapa" />
+
+`same` quiere decir que las variables son las mismas que en el sitio anterior y que la pila está vacía. El número es la distancia, y el método tiene tres variables. ¿Para qué bytes son las dos notas? ¿Por qué en ninguna aparece la variable 2?
+
+<Pista>
+
+Busca primero el salto hacia atrás. Lo que hay entre el sitio al que va y él se repite.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="jvm/misterio" archivo="Misterio.java" />
+
+Es el algoritmo de Euclides, y calcula el máximo común divisor. Con 462 y 1071 da 21. Los nombres no se pueden recuperar, porque no están en el archivo, y el bucle podría ser igualmente un `for`.
+
+La primera nota es para el byte 0, el principio del bucle, adonde salta el `goto`. La segunda, para el 15, adonde salta el `ifeq`. (La distancia es 14 porque a partir de la primera nota se cuenta uno menos. Dos notas no pueden ser del mismo sitio.) Al byte 0 se llega al entrar en el método, cuando la variable 2 todavía no tiene nada. En la segunda vuelta sí tiene un `int`, y como la nota tiene que valer para los dos caminos, dice que ahí no se puede contar con nada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-parche" titulo="Arreglar un archivo sin tener el código" tipo="codigo">
+
+`suma(5, 5)` da 10, y querrías que en ese caso también se restaran diez y diera 0. No tienes `Suma.java`, solo `Suma.class`. Cambia un byte para conseguirlo. `retoca.py` recibe una carpeta, el número del byte dentro del código de `suma` y el valor nuevo en hexadecimal.
+
+¿Lo aceptará el verificador? ¿Y si te equivocas de instrucción?
+
+<Pista>
+
+Entre las instrucciones que comparan dos `int` y saltan están `if_icmpeq` (9f), `if_icmpne` (a0), `if_icmplt` (a1), `if_icmpge` (a2), `if_icmpgt` (a3) e `if_icmple` (a4).
+
+</Pista>
+
+<Solucion>
+
+La instrucción del byte 7 salta y no resta cuando el resultado es menor o igual que 10. Tiene que saltar solo si es menor, que es `if_icmplt`:
+
+<Salida ejemplo="jvm/suma" paso="parche" />
+
+El orden de los tres resultados es el de `suma(7, 8)`, `suma(5, 5)` y `suma(2, 3)`. El verificador lo acepta, porque las seis instrucciones sacan dos `int` de la pila y saltan al mismo sitio. Por eso mismo aceptaría cualquiera de las otras cinco, y con `if_icmpgt` el programa restaría diez justo cuando no debe. Que una clase pase la comprobación no dice nada de si el parche es bueno.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="constante-vieja" titulo="Una constante que no se entera" tipo="lapiz">
+
+`Tope` y `Lee` están en dos archivos. Se compilan, y `Lee` escribe un 10. Después alguien pone un 20 en `Tope`, compila solo `Tope.java` y vuelve a ejecutar `Lee`.
+
+<Codigo ejemplo="jvm/versiones" archivo="Tope.java" />
+
+<Codigo ejemplo="jvm/versiones" archivo="Lee.java" />
+
+1. ¿Qué escribe la segunda vez?
+2. ¿Qué cambiarías en `Tope` para que no pueda ocurrir?
+
+<Pista>
+
+Piensa qué hay en la tabla de constantes de `Lee`, y qué no hay.
+
+</Pista>
+
+<Solucion>
+
+1. Otra vez 10.
+
+<Salida ejemplo="jvm/versiones" paso="constante" />
+
+`javac` copió el número en `Lee` al compilarla, y ni siquiera se carga la clase `Tope`. No hay ningún error, y esa es la parte mala. En el caso de `Libro` y `Usa`, al menos, el programa se paraba.
+
+2. Que deje de ser una constante para el compilador. La especificación del lenguaje recomienda un campo privado y un método que lo devuelva, y guardar las constantes de este tipo para lo que de verdad no va a cambiar, como π <F id="09-2026-jls27" en="§13.4.9, p. 483" />. La otra salida es compilar siempre el proyecto entero.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="complementos" titulo="Complementos que no se estorban" tipo="diseno">
+
+Escribes un editor de fotos al que se le pueden añadir filtros. Cada filtro lo hace otra persona y llega en su propio archivo con sus bibliotecas. Dos filtros pueden traer versiones distintas de la misma. El editor tiene que poder quitar uno sin cerrarse.
+
+1. ¿Cuántos cargadores pondrías, y quién sería padre de quién?
+2. El editor llama a los filtros con una interfaz, `Filtro`. ¿Dónde tiene que estar? ¿Qué pasa si el autor de un filtro mete también una copia en su archivo?
+3. ¿Qué tiene que hacer el editor para que se libere la memoria de un filtro que se quita?
+
+<Pista>
+
+Para el segundo punto, vuelve al programa de los dos `Punto`. ¿Qué diría el `cast` del editor?
+
+</Pista>
+
+<Solucion>
+
+1. Uno por filtro, y todos con el de la aplicación como padre. Entre ellos no se conocen, así que cada uno puede tener su versión de una biblioteca.
+2. En el editor, para que `Filtro` sea la misma clase para todos. Si un filtro trae una copia, depende de en qué orden busque su cargador. El que pregunta antes al padre usa la del editor y no pasa nada. El que mira primero en su archivo carga la suya, y al convertir el objeto en `Filtro` el editor recibe un «no se puede convertir». Los cargadores que miran primero en lo suyo, como los de muchos servidores, llevan por eso una lista de lo que hay que pedir siempre al padre.
+3. Soltar el objeto del filtro, su clase y su cargador, y todo lo que lleve hasta ellos. Lo que se suele quedar olvidado es lo que el filtro ha dejado en casa de otros, como un aviso apuntado en la ventana, un hilo que sigue en marcha o un valor en una variable `static` del editor. Mientras quede uno, la memoria de ese cargador no se libera.
+
+</Solucion>
+
+</Ejercicio>

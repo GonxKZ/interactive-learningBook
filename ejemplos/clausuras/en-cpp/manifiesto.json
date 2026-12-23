@@ -1,0 +1,45 @@
+{
+  "id": "clausuras/en-cpp",
+  "titulo": "Lo que guarda una lambda de C++",
+  "archivos": [
+    "propia.cpp",
+    "colgada.cpp",
+    "envuelta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "propia",
+      "titulo": "Capturar por valor",
+      "orden": "g++ -std=c++23 -Wall -Wextra propia.cpp -o propia && ./propia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a da 3, b da 3"
+        }
+      }
+    },
+    {
+      "id": "colgada",
+      "titulo": "Capturar una referencia a algo que muere",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address colgada.cpp -o colgada && ASAN_OPTIONS=detect_stack_use_after_return=1 ./colgada 2>&1 | grep -E 'ERROR|SUMMARY|#0' | sed 's/^==[0-9]*==//; s/0x[0-9a-f]*/0x…/g'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "stack-use-after-return"
+        }
+      }
+    },
+    {
+      "id": "envuelta",
+      "titulo": "Cuándo pide memoria std::function",
+      "orden": "g++ -std=c++23 -Wall -Wextra envuelta.cpp -o envuelta && ./envuelta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pide 24 más"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

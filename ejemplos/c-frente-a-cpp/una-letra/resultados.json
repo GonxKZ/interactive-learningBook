@@ -1,0 +1,48 @@
+{
+  "id": "c-frente-a-cpp/una-letra",
+  "huella": "c312566f28788de4174d5cf248c226dbcfe0a40dca62196baff61680b5723b46",
+  "huellas": {
+    "manifiesto": "cd5bb7e8a4f25359e10230eafc82d74a53eb8d5318023749fdf0ae06116b74da",
+    "archivos": [
+      {
+        "nombre": "letra.c",
+        "huella": "b4abcdfd2ec5a43dd7dc3de5adfecb4ebd4eea09a5bfe7fdf1014370ee480216"
+      },
+      {
+        "nombre": "escribir.cpp",
+        "huella": "05822f5afbb5104c48ad92b9186d1afce357d299234efae87b05d8daed1d75c1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:43:06.602Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra letra.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ letra.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "escribir",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra escribir.cpp -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la letra x\nel número 120\nla letra x\nel número 120\n",
+      "errores": ""
+    }
+  ]
+}

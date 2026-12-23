@@ -1,0 +1,53 @@
+{
+  "id": "clausuras/en-python",
+  "huella": "d5f606582e68cde19709b6dd41525642de675f8d8a76777c681a4bb4b99f8bcb",
+  "huellas": {
+    "manifiesto": "1ce7d2fe1b74c31bfd6cfee9596f9a632038ea3390d7a2c20f4956221862fe88",
+    "archivos": [
+      {
+        "nombre": "celdas.py",
+        "huella": "52dd0817471f11a0bfa27486b124ad7837fa2af9de78e85db106f39e387d902f"
+      },
+      {
+        "nombre": "instrucciones.py",
+        "huella": "f2bd2226562bbdcb6e124ec9363dd5d2986c2f1f76f71059448327bca1a59200"
+      },
+      {
+        "nombre": "cuesta.py",
+        "huella": "1bfe640420847e487e090fabeaff07a3f0ed43c0f86cd9fcb9b8de7d54a34a5d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:31:03.997Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "celdas",
+      "orden": "python3 celdas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "variables libres de suma: ('n',)\nlo que hay en su celda: 1\nlee tiene la misma celda: True\nbytes: función 168  tupla 56  celda 40\n",
+      "errores": ""
+    },
+    {
+      "id": "instrucciones",
+      "orden": "python3 instrucciones.py | sed 's/ at 0x[0-9a-f]*, file \"[^\"]*\"//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recuerda\n  --           MAKE_CELL                0 (n)\n\n   3           RESUME                   0\n\n   4           LOAD_FAST_BORROW         0 (n)\n               BUILD_TUPLE              1\n               LOAD_CONST               0 (<code object suma, line 4>)\n               MAKE_FUNCTION\n               SET_FUNCTION_ATTRIBUTE   8 (closure)\n               STORE_FAST               1 (suma)\n\n   6           LOAD_FAST_BORROW         1 (suma)\n               RETURN_VALUE\nsuma\n  --           COPY_FREE_VARS           1\n\n   4           RESUME                   0\n\n   5           LOAD_FAST_BORROW         0 (x)\n               LOAD_DEREF               1 (n)\n               BINARY_OP                0 (+)\n               RETURN_VALUE\n",
+      "errores": ""
+    },
+    {
+      "id": "cuesta",
+      "orden": "python3 cuesta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada clausura ocupa unos 261 bytes\n",
+      "errores": ""
+    }
+  ]
+}

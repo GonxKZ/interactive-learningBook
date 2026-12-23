@@ -1,0 +1,56 @@
+{
+  "id": "inicializacion/basura",
+  "titulo": "Una variable a la que a veces no se da valor",
+  "archivos": [
+    "puntos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "titulo": "Sin optimizar, dos veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra puntos.cpp -o p && ./p && ./p",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con -O2, dos veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 puntos.cpp -o p && ./p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10\n10"
+        }
+      }
+    },
+    {
+      "id": "cpp26",
+      "titulo": "Con -std=c++26, dos veces",
+      "orden": "g++ -std=c++26 puntos.cpp -o p && ./p && ./p",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "patron",
+      "titulo": "Rellenando con un patrón",
+      "orden": "g++ -std=c++23 -Wall -Wextra -ftrivial-auto-var-init=pattern puntos.cpp -o p && ./p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-16843010\n-16843010"
+        }
+      }
+    },
+    {
+      "id": "patron-clang",
+      "titulo": "Lo mismo, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -ftrivial-auto-var-init=pattern puntos.cpp -o p && ./p && ./p",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": false
+}

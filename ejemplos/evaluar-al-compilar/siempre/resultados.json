@@ -1,0 +1,38 @@
+{
+  "id": "evaluar-al-compilar/siempre",
+  "huella": "b5ec013abd94cd13fdec1516812fd71a5864575aa39b8894e952c1243663c8cf",
+  "huellas": {
+    "manifiesto": "b81ff94ef081260897797e4c8ebbc07ff21a259d2bae6295af9ac73778dd8be6",
+    "archivos": [
+      {
+        "nombre": "siempre.cpp",
+        "huella": "372d7d817c83678be7f8760b8b3dce3445b56c449d482677e6387efdd23c0dc9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:31:38.674Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra siempre.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "siempre.cpp: In function ‘constexpr const char* donde()’:\nsiempre.cpp:5:45: warning: ‘std::is_constant_evaluated’ always evaluates to true in ‘if constexpr’ [-Wtautological-compare]\n    5 |     if constexpr (std::is_constant_evaluated()) {\n      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~^~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -Werror siempre.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compilador\n",
+      "errores": ""
+    }
+  ]
+}

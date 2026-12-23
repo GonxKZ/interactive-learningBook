@@ -31,12 +31,19 @@ describe('los rótulos que sin JavaScript no se leerían', () => {
   it('se esconden por debajo de la anchura a la que medirían menos de 11 píxeles', () => {
     // Con cuerpo 22 manda la anchura mínima (550 px); el de 10 deja de leerse por debajo de 1210 px.
     expect(estiloDeLegibilidad(escenaCon([22, 10]), 'lam-x')).toBe(
-      '@container (width < 1210px){.lamina[data-lamina="lam-x"]:not([data-viva]) [data-cuerpo="10"]{visibility:hidden}}',
+      [
+        '@container (width < 1210px){.lamina[data-lamina="lam-x"]:not([data-viva]) [data-cuerpo="10"]{visibility:hidden}',
+        '.lamina[data-lamina="lam-x"]:not([data-viva]) [data-en-vez-de="10"]{visibility:visible}}',
+        '@container (width < 550px){.paginas .lamina[data-lamina="lam-x"]:not([data-viva]) [data-cuerpo="22"]{visibility:hidden}',
+        '.paginas .lamina[data-lamina="lam-x"]:not([data-viva]) [data-en-vez-de="22"]{visibility:visible}}',
+      ].join(''),
     );
   });
 
-  it('no esconde nada que se lea a la anchura mínima del dibujo', () => {
-    expect(estiloDeLegibilidad(escenaCon([22, 22]), 'lam-x')).toBe('');
+  it('solo esconde lo que se lee a la anchura mínima en una página del libro, donde el dibujo encoge más', () => {
+    const estilo = estiloDeLegibilidad(escenaCon([22, 22]), 'lam-x');
+    expect(estilo).toMatch(/^@container \(width < 550px\)/u);
+    expect(estilo.split('.lamina').length).toBe(estilo.split('.paginas .lamina').length);
   });
 });
 

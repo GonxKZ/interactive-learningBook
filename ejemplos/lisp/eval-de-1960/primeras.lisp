@@ -1,0 +1,5 @@
+'(A B C)
+(CAR '(A B C))
+(CDR '(A B C))
+(CONS 'A '(B C))
+((LAMBDA (X Y) (CONS (CAR X) Y)) '(A B) '(C D))

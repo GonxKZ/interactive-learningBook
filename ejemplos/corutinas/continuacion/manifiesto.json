@@ -1,0 +1,21 @@
+{
+  "id": "corutinas/continuacion",
+  "titulo": "Lo que queda por hacer, en una función",
+  "archivos": [
+    "elige.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Usarlo muchas veces",
+      "orden": "python3 elige.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 4 5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

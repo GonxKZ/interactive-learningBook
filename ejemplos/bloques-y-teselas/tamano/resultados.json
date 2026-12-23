@@ -1,0 +1,45 @@
+{
+  "id": "bloques-y-teselas/tamano",
+  "huella": "42db03c9fd3d65968bdafb59df71e2a6e9734aebc0e01af15cbc0a505a2e2d2f",
+  "huellas": {
+    "manifiesto": "5454b36aada042d95fdcd06d201c6e1819cee22b48b9725391b5cc7862aacbec",
+    "archivos": [
+      {
+        "nombre": "teselas.c",
+        "huella": "f6dcb7c923f732a66538e470f4c86830567df2fbc675b900fef19fdfb74ae8f8"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "87b2fd5373cf1633327d84963904bfa3645f3ae62acdaa0770c8f66e68617338"
+      },
+      {
+        "nombre": "ley.sh",
+        "huella": "c58b7be2a418c2894d9b1fe88f7b3c552ff67935abdf0b81be293110c223cb40"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:40:31.143Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fno-tree-vectorize teselas.c -o teselas && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lado  240, sin conjuntos  240, ocho vías  256, ocho vías\n   4                  94              86             109\n   8                  32              32            1158\n  12                  25              25            1102\n  16                  23              17            1087\n  18                  29              29            1070\n  20                  23              23            1076\n  24                  16              17            1062\n  32                 119              82            1048\n  48                 131             131            1038\n 240                1130            1072            1018\n",
+      "errores": ""
+    },
+    {
+      "id": "ley",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fno-tree-vectorize teselas.c -o teselas && sh ley.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caché    mejor lado  fallos por mil\n 2 KiB            8            43.1\n 8 KiB           24            15.6\n32 KiB           56             7.8\n",
+      "errores": ""
+    }
+  ]
+}

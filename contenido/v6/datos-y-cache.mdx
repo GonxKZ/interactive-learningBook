@@ -229,7 +229,7 @@ Este programa salta cien mil veces a una partícula cualquiera, entre un millón
 
 El millón de partículas ocupa 16 MiB, 4096 páginas de 4 KiB. En el primer nivel falta casi siempre la traducción. En el segundo faltan una de cada cuatro, que son las 1024 páginas que no caben en 3072 entradas. En columnas hay que traducir cuatro páginas por salto y falta cuatro veces más.
 
-Esta cuenta es la de una página por entrada. El Zen 4 puede guardar en una sola entrada cuatro páginas seguidas, si también van seguidas en la memoria física <F id="amd-2023-sog-zen4-57647" en="§2.7.1, p. 20" />, y entonces las 4096 cabrían en el segundo nivel. Que pueda hacerlo depende de los marcos que haya dado el sistema, y el simulador no sabe cuáles son. A Slotin, con una TLB de 2048 entradas, un recorrido a saltos se le hacía más lento justo al pasar de 8 MiB, que es lo que cubren 2048 páginas <F id="slotin-2022-alg-04_paging_tlb" en="Memory Paging" />.
+Esta cuenta es la de una página por entrada. El Zen 4 puede guardar en una sola entrada cuatro páginas seguidas, si también van seguidas en la memoria física <F id="amd-2023-sog-zen4-57647" en="§2.7.1, p. 20" />, y entonces las 4096 cabrían en el segundo nivel. Que pueda hacerlo depende de los <T id="marco-de-pagina">marcos de página</T> que haya dado el sistema, y el simulador no sabe cuáles son. A Slotin, con una TLB de 2048 entradas, un recorrido a saltos se le hacía más lento justo al pasar de 8 MiB, que es lo que cubren 2048 páginas <F id="slotin-2022-alg-04_paging_tlb" en="Memory Paging" />.
 
 Con páginas de 2 MiB son ocho páginas y no falta ninguna. Se piden como en <C id="paginas-enormes" />:
 
@@ -237,7 +237,7 @@ Con páginas de 2 MiB son ocho páginas y no falta ninguna. Se piden como en <C 
 
 `madvise` es un consejo, y hay que comprobar qué ha dado el sistema. El programa lo mira en `/proc/self/smaps_rollup`. <Epi c="observacion">En dos ejecuciones seguidas, este portátil dio los 16 MiB la primera vez y solo 4 la segunda.</Epi>
 
-Las páginas enormes pueden empeorar lo del apartado anterior. Las cachés grandes eligen el conjunto con la dirección física. Con páginas de 4 KiB, dos columnas separadas por una potencia de dos acaban en <T id="marco-de-pagina">marcos de página</T> cualesquiera, y eso las reparte. Con una de 2 MiB, los 21 bits de abajo son los mismos en la dirección física, y los choques vuelven. A Slotin le bajaban la espera entre un 10 y un 15 % casi siempre, y con 64 columnas su programa tardaba diez veces más <F id="slotin-2022-alg-02_aos_soa" en="Temporary Storage Contention" />.
+Las páginas enormes pueden empeorar lo del apartado anterior. Las cachés grandes eligen el conjunto con la dirección física. Con páginas de 4 KiB, dos columnas separadas por una potencia de dos acaban en marcos cualesquiera, y eso las reparte. Con una de 2 MiB, los 21 bits de abajo son los mismos en la dirección física, y los choques vuelven. A Slotin le bajaban la espera entre un 10 y un 15 % casi siempre, y con 64 columnas su programa tardaba diez veces más <F id="slotin-2022-alg-02_aos_soa" en="Temporary Storage Contention" />.
 
 ## Un conjunto que se vacía con una asignación
 

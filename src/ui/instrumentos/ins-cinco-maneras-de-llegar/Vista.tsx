@@ -1,12 +1,11 @@
 import type { CSSProperties } from 'react';
 import type { Manera } from '#dominio/instrumentos/ins-cinco-maneras-de-llegar/caja.ts';
-import { particulasDe } from '#dominio/instrumentos/ins-cinco-maneras-de-llegar/caja.ts';
 import { mesaDeLasManeras } from '#dominio/instrumentos/ins-cinco-maneras-de-llegar/instrumento.ts';
-import type { Accion } from '#dominio/instrumentos/ins-cinco-maneras-de-llegar/instrumento.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
-import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
+import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { ACABA, ALTO_DE_CASILLA, ALTO_DE_LUGAR, ANCHO_DE_CASILLA, POR_FILA, dibujar } from './geometria.ts';
 import { useALaVista } from '../comun/a-la-vista.ts';
+import { accionesPosibles, viajesDe } from './gestos.ts';
 import type { Flecha, LugarDibujado, Tarjeta, TrozoDibujado } from './geometria.ts';
 
 type Props = PropsDeVista<typeof mesaDeLasManeras>;
@@ -173,32 +172,6 @@ function Vista({ estado: { mundo }, paso, pieza, relacion }: Props) {
 
 export default registrarVista(mesaDeLasManeras, {
   Vista,
-  viajes: ({ sucesos, estado: { mundo } }) =>
-    sucesos.flatMap((suceso): readonly Viaje[] => {
-      if (suceso.tipo !== 'crece') return [];
-      const [viejo, nuevo] = suceso.bloques;
-      return particulasDe(mundo)
-        .slice(0, suceso.de)
-        .flatMap((letra, posicion) =>
-          letra === null
-            ? []
-            : [
-                {
-                  desde: `bloque/${String(viejo)}/${String(posicion)}`,
-                  hacia: `bloque/${String(nuevo)}/${String(posicion)}`,
-                  que: letra,
-                },
-              ],
-        );
-    }),
-  acciones: ({ mundo }): readonly Accion[] => [
-    { tipo: 'anadir' },
-    ...particulasDe(mundo).flatMap((letra, posicion): readonly Accion[] =>
-      letra === null || (posicion > 0 && letra !== 'c' && posicion < mundo.cuantas - 1)
-        ? []
-        : [{ tipo: 'quitar', posicion }],
-    ),
-    { tipo: 'ordenar' },
-    { tipo: 'pedir-otra' },
-  ],
+  viajes: viajesDe,
+  acciones: accionesPosibles,
 });

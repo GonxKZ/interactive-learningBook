@@ -3091,6 +3091,9 @@ const enlazador = planificar({
     '06-2021-maskray-all-about-plt',
     '06-2021-maskray-copy-relocations-canonical-plt',
     '06-2021-maskray-symbol-processing',
+    'system-v-2025-amd64-psabi',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    '06-2026-gnu-binutils-manual',
   ],
   lecturas: [
     '06-2020-maskray-all-about-symbol-versioning',

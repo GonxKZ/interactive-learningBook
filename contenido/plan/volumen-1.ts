@@ -2261,7 +2261,7 @@ const especulacionYSpectre = planificar({
     {
       id: 'flush-y-reload',
       compromiso:
-        'Cómo se mide si una línea está en caché con `clflush` y `rdtscp`: en el anfitrión, unos 120 ciclos del contador de tiempo si está y unos 480 si no está.',
+        'Cómo se mide si una línea está en caché con `clflush` y `rdtscp`: en el anfitrión, a 1,4 GHz, unos 280 ciclos del contador de tiempo si está y algo más de mil si no está.',
     },
     {
       id: 'spectre-variante-1',

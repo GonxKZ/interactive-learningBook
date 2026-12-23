@@ -1,0 +1,36 @@
+{
+  "id": "especulacion-y-spectre/comparar-a-ciegas",
+  "huella": "6f712c2430e7b842b53dfd6e0477c5270a4e55809a503e8cb792f962f8831f45",
+  "huellas": {
+    "manifiesto": "6f2083b9c34fcc8fec6a8d1291d0472a298ed4bfb6b33dde5d130db1158e2359",
+    "archivos": [
+      {
+        "nombre": "comparar.c",
+        "huella": "ab8a643ef74b3bcd75d8aa0f5ec123c812d1a91be76f7052704c8b0bdcb1b686"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:58:10.918Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 60.5
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 comparar.c -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por comparación\nletras acertadas   sale al primer fallo   las mira todas\n               0                      6                9\n               8                     18                8\n              16                     21                9\n              24                     45                9\n",
+      "errores": ""
+    }
+  ]
+}

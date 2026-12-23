@@ -1,0 +1,22 @@
+{
+  "id": "arboles-equilibrados/saltos",
+  "titulo": "Pasos y punteros de una skip list",
+  "archivos": [
+    "lista.hpp",
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Con mil claves y con un millón",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000000    0.50        21                 2.00                 39.8           41.9"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,45 @@
+{
+  "id": "mover/antes",
+  "huella": "22a6ecfde900eb91a0cb7f5e0f9cd5a03bdc1e4c3be9cd299caeece6b0f0968a",
+  "huellas": {
+    "manifiesto": "02418fd0c4ba3ab7061c19bca4871b17cf53e61819376d0882baf52a759a6856",
+    "archivos": [
+      {
+        "nombre": "auto.cpp",
+        "huella": "d3c11a41ad98c33e8d709aff8ac1c256426dbc903dec9885d8c5ee982fd131f9"
+      },
+      {
+        "nombre": "cambiar.cpp",
+        "huella": "b3209edad4ca5e6d8c34985bbbb6335e36a701548134f9beb2d2ee3078ed1801"
+      },
+      {
+        "nombre": "pedir.hpp",
+        "huella": "574a488abb21626dacf25f71c7391e475da8c4ae59decc0e7674e2327142259b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:06:59.883Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cambiar",
+      "orden": "g++ -std=c++98 -Wall -Wextra cambiar.cpp -o cambiar && ./cambiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "v = crear();      16000 bytes\ncrear().swap(w);  8000 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "auto",
+      "orden": "g++ -std=c++98 -w auto.cpp -o auto && ./auto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hay un 5\na ya no tiene nada\n",
+      "errores": ""
+    }
+  ]
+}

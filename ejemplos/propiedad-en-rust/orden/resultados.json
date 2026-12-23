@@ -1,0 +1,65 @@
+{
+  "id": "propiedad-en-rust/orden",
+  "huella": "70ecfff737e86155f0cf5f8d3da57699b035a48a5f55ed2d51a1fc98543807de",
+  "huellas": {
+    "manifiesto": "6be3915dcbf77c94cef471103af6cb17a3833f62b4a699e0fddd94dcd686be5d",
+    "archivos": [
+      {
+        "nombre": "orden.rs",
+        "huella": "83abca33c8e5945ce356e002fd1455874eaa7a72ea7556200abdfb52e8fe8bbb"
+      },
+      {
+        "nombre": "cerrojo.rs",
+        "huella": "d31d31e8c00ba8337e694bc23d17db8b4fe0600b186a21f2c69aebb23bf7fd1b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:24:56.292Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "campos",
+      "orden": "rustc --edition 2024 orden.rs && ./orden campos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  se destruye b\n  se destruye primero\n  se destruye segundo\n  se destruye a\n",
+      "errores": ""
+    },
+    {
+      "id": "repetido",
+      "orden": "./orden repetido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  hay una, la primera x\n  hay otra, la segunda x\n  se destruye la segunda x\n  se destruye la primera x\n",
+      "errores": ""
+    },
+    {
+      "id": "reasignar",
+      "orden": "./orden reasignar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  antes de asignar, el valor viejo\n  se destruye el valor viejo\n  después, el valor nuevo\n  se destruye el valor nuevo\n",
+      "errores": ""
+    },
+    {
+      "id": "raya",
+      "orden": "./orden raya",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  se destruye el de la raya\n  última línea\n  se destruye el de _x\n",
+      "errores": ""
+    },
+    {
+      "id": "cerrojo",
+      "orden": "rustc --edition 2024 cerrojo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: non-binding let on a synchronization lock\n --> cerrojo.rs:5:9\n  |\n5 |     let _ = saldo.lock();\n  |         ^ this lock is not assigned to a binding and is immediately dropped\n  |\n  = note: `#[deny(let_underscore_lock)]` (part of `#[deny(let_underscore)]`) on by default\nhelp: consider binding to an unused variable to avoid immediately dropping the value\n  |\n5 |     let _unused = saldo.lock();\n  |          ++++++\nhelp: consider immediately dropping the value\n  |\n5 -     let _ = saldo.lock();\n5 +     drop(saldo.lock());\n  |\n\nerror: aborting due to 1 previous error\n\n"
+    }
+  ]
+}

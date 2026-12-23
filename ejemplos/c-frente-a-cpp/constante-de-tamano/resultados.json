@@ -1,0 +1,58 @@
+{
+  "id": "c-frente-a-cpp/constante-de-tamano",
+  "huella": "07fee322b461b7227f65dbb03f2a151a5bb21bf92ae49c06f8db92d32be8b227",
+  "huellas": {
+    "manifiesto": "73783ff1d4771ce29aa55582034efeec15a1746be9078e3d0b725867036f2977",
+    "archivos": [
+      {
+        "nombre": "turnos.c",
+        "huella": "b2804fc8e416ffdbfbd145483631b61cc6a4f35438c4a7ecace8137286abbe3f"
+      },
+      {
+        "nombre": "turnos23.c",
+        "huella": "de65088692aac9412b55959106a88efb38d56042e16dd522282d8af04c826953"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:22.531Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -c turnos.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "turnos.c:2:5: error: variably modified ‘turnos’ at file scope\n    2 | int turnos[LIMITE];\n      |     ^~~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -Wpedantic -c turnos.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "turnos.c:2:5: warning: variable length array folded to constant array as an extension [-Wgnu-folding-constant]\n    2 | int turnos[LIMITE];\n      |     ^\n1 warning generated.\n"
+    },
+    {
+      "id": "cpp",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -Wpedantic -x c++ -c turnos.c && echo \"$c lo acepta\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++ lo acepta\nclang++ lo acepta\n",
+      "errores": ""
+    },
+    {
+      "id": "constexpr",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c turnos23.c && echo \"$c lo acepta\"; done; for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -Wpedantic -x c++ -c turnos23.c && echo \"$c lo acepta\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc lo acepta\nclang lo acepta\ng++ lo acepta\nclang++ lo acepta\n",
+      "errores": ""
+    }
+  ]
+}

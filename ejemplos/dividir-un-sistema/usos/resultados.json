@@ -1,0 +1,81 @@
+{
+  "id": "dividir-un-sistema/usos",
+  "huella": "99f1fd2934fbb6ce56d1428701d0225ffe6b8851cfc7ebf5d1e9a28e4beaf6b1",
+  "huellas": {
+    "manifiesto": "1bf06623c40ede18c09b803c7354d1ccb7f9c37e894f4b3f38e170f16f76f62e",
+    "archivos": [
+      {
+        "nombre": "niveles.py",
+        "huella": "a9b7185be0b3c6376e70468f5312cfa3e86707302f14c7311ffe1a75d1c12f70"
+      },
+      {
+        "nombre": "con-ciclo.txt",
+        "huella": "c424ef572c17ea568a621d016d6deb0fe2e7725509da15e6011a5b652cf055ec"
+      },
+      {
+        "nombre": "partido.txt",
+        "huella": "723ddd4388863f647e709508551811c1e9a17a2736b223a09e1633171b68adce"
+      },
+      {
+        "nombre": "juego.txt",
+        "huella": "a7b993c063c0eb490fb4c7efe93168e35c988d76035fb4fa2f714313d0c14e76"
+      },
+      {
+        "nombre": "juego-partido.txt",
+        "huella": "98d7450b1fa17559028e176926cb496e1e64779e21d24007efea94dd3d8cfe98"
+      },
+      {
+        "nombre": "juego-lienzo.txt",
+        "huella": "84f5db60a3ca44b2e705a9bf00d5eced89a82bc527159e6a153d4894e409cb09"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:21:49.332Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "con-ciclo",
+      "orden": "python3 niveles.py con-ciclo.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "No hay niveles. Hay un ciclo:\n  archivos usa registro usa archivos\n",
+      "errores": ""
+    },
+    {
+      "id": "partido",
+      "orden": "python3 niveles.py partido.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 0  memoria\nnivel 1  disco, apuntes\nnivel 2  red, archivos\nnivel 3  programa, volcado\n\nprograma           5  apuntes, archivos, disco, memoria, red\nvolcado            4  apuntes, archivos, disco, memoria\nred                2  apuntes, memoria\narchivos           3  apuntes, disco, memoria\ndisco              1  memoria\napuntes            1  memoria\nmemoria            0  \n",
+      "errores": ""
+    },
+    {
+      "id": "juego",
+      "orden": "python3 niveles.py juego.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "No hay niveles. Hay un ciclo:\n  ventana usa registro usa ventana\n",
+      "errores": ""
+    },
+    {
+      "id": "juego-partido",
+      "orden": "python3 niveles.py juego-partido.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 0  apuntes, archivos\nnivel 1  reglas, sonido, imagenes\nnivel 2  ventana\nnivel 3  juego, avisos\n\njuego              6  apuntes, archivos, imagenes, reglas, sonido, ventana\navisos             4  apuntes, archivos, imagenes, ventana\nreglas             1  apuntes\nventana            3  apuntes, archivos, imagenes\nsonido             2  apuntes, archivos\nimagenes           1  archivos\napuntes            0  \narchivos           0  \n",
+      "errores": ""
+    },
+    {
+      "id": "juego-lienzo",
+      "orden": "python3 niveles.py juego-lienzo.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 0  lienzo, archivos\nnivel 1  imagenes, registro\nnivel 2  reglas, ventana, sonido\nnivel 3  juego\n\njuego              7  archivos, imagenes, lienzo, registro, reglas, sonido, ventana\nreglas             2  lienzo, registro\nventana            4  archivos, imagenes, lienzo, registro\nsonido             3  archivos, lienzo, registro\nimagenes           1  archivos\nregistro           1  lienzo\nlienzo             0  \narchivos           0  \n",
+      "errores": ""
+    }
+  ]
+}

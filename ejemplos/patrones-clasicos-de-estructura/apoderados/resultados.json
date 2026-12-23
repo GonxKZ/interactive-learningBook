@@ -1,0 +1,58 @@
+{
+  "id": "patrones-clasicos-de-estructura/apoderados",
+  "huella": "2749624a9d68ead77175d7de563c19b5b4e911639c3f4d32b16b3a68c1b1504e",
+  "huellas": {
+    "manifiesto": "bb542b3d255dcda67a14a51b634e037eb64c6863cea35b31ec3abbed7b85bff9",
+    "archivos": [
+      {
+        "nombre": "retratos.cpp",
+        "huella": "579447f3dee43e4564610b033dff24ccdb8dd5440bc11217b389e65582fe93fc"
+      },
+      {
+        "nombre": "puntero.cpp",
+        "huella": "9fdcc7f7cad56597f86f2f2eeffb00f000736aa3ef7b022b01a1d9b8579e34d5"
+      },
+      {
+        "nombre": "puntero.sh",
+        "huella": "7aab396c957c6ca3a3f557c3b5c3af7cc560328ddeccaa43971a388fb576cc87"
+      },
+      {
+        "nombre": "cerrojo.cpp",
+        "huella": "798841fd0bd3dd44f138d8579b808be9a5d9845e693173147868bf6631891576"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:03:19.826Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "retratos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror retratos.cpp -o retratos && ./retratos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de verdad       26.2 MB al abrir     0.0 MB al dibujar tres\naplazados        0.0 MB al abrir     0.8 MB al dibujar tres\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero",
+      "orden": "bash puntero.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Personaje* const&\n   mov    (%rdi),%rax\n   mov    0x4(%rax),%eax\n   ret\nstd::unique_ptr<Personaje, std::default_delete<Personaje> > const&\n   mov    (%rdi),%rax\n   mov    0x4(%rax),%eax\n   ret\nstd::shared_ptr<Personaje> const&\n   mov    (%rdi),%rax\n   mov    0x4(%rax),%eax\n   ret\n",
+      "errores": ""
+    },
+    {
+      "id": "cerrojo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror cerrojo.cpp -o cerrojo && ./cerrojo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mochila->mete\n  cierra\n  mete una llave\n  abre\nsi hay menos de dos, mochila->mete\n  cierra\n  abre\n  cierra\n  mete una cuerda\n  abre\nen una sola frase\n  cierra\n  cierra\n  mete la cosa 2\n  abre\n  abre\n",
+      "errores": ""
+    }
+  ]
+}

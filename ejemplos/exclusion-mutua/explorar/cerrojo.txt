@@ -1,0 +1,3 @@
+espera cambia cerrojo == 0
+DENTRO
+cerrojo = 0

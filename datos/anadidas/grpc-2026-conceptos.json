@@ -1,0 +1,23 @@
+{
+  "id": "grpc-2026-conceptos",
+  "title": "Core concepts, architecture and lifecycle",
+  "authors": ["gRPC Authors"],
+  "year": 2026,
+  "first_year": 2020,
+  "edition": "commit a71aa72, del 21 de diciembre de 2026",
+  "opened": "2026-12-23",
+  "chapters": ["llamadas-remotas"],
+  "category": "guia_curso",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["gRPC", "RPC", "plazos"],
+  "level": "intro",
+  "language": "en",
+  "canonical_url": "https://github.com/grpc/grpc.io/blob/a71aa72f1aa76600e1f5169a54a6c6c2171a336f/content/en/docs/what-is-grpc/core-concepts.md",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_open_source",
+  "license": "CC BY 4.0",
+  "license_family": "Creative Commons BY",
+  "related_ids": ["16_pap_1984_birrell_nelson_implementing_remote_procedure_calls"],
+  "why_essential": "Enseña cómo son hoy las piezas de 1984 y avisa de que el cliente y el servidor pueden acabar una llamada con conclusiones distintas.",
+  "web_ready_summary": "Las ideas de gRPC en una página. Cómo se define un servicio, qué clases de llamada hay, qué es un plazo y cómo termina una llamada en cada lado."
+}

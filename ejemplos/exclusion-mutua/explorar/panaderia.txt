@@ -1,0 +1,8 @@
+eligiendo[yo] = 1
+visto[yo] = numero[otro]
+numero[yo] = visto[yo] + 1
+eligiendo[yo] = 0
+espera eligiendo[otro] == 0
+espera numero[otro] == 0 o (numero[otro], otro) > (numero[yo], yo)
+DENTRO
+numero[yo] = 0

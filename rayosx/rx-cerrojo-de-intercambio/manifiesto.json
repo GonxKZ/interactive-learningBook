@@ -1,0 +1,51 @@
+{
+  "id": "rx-cerrojo-de-intercambio",
+  "titulo": "Coger un cerrojo, escribiendo siempre o mirando antes",
+  "archivo": "cerrojos.cpp",
+  "capas": [
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "bytes",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-64",
+      "de": "while (ocupado.exchange(true, std::memory_order_acquire)) {}",
+      "contiene": "xchg\tal, BYTE PTR ocupado[rip]",
+      "texto": "Se ejecuta en cada vuelta, haya o no sitio. Para escribir, el núcleo tiene que quitarles la línea a los demás."
+    },
+    {
+      "capa": "x86-64",
+      "de": "while (ocupado.exchange(true, std::memory_order_acquire))\n",
+      "contiene": "xchg\tal, BYTE PTR ocupado[rip]",
+      "texto": "Solo al llegar y cada vez que se ha visto libre."
+    },
+    {
+      "capa": "x86-64",
+      "de": "while (ocupado.load(std::memory_order_relaxed)) _mm_pause();",
+      "contiene": "movzx\teax, BYTE PTR ocupado[rip]",
+      "texto": "Mientras nadie escriba, esta lectura la contesta la caché del propio núcleo."
+    },
+    {
+      "capa": "x86-64",
+      "de": "while (ocupado.load(std::memory_order_relaxed)) _mm_pause();",
+      "contiene": "rep nop",
+      "texto": "Así escribe GCC la instrucción pause. Un procesador que no la conozca ejecuta un nop."
+    },
+    {
+      "capa": "x86-64",
+      "de": "void suelta() { ocupado.store(false, std::memory_order_release); }",
+      "contiene": "mov\tBYTE PTR ocupado[rip], 0",
+      "texto": "Soltar es una escritura corriente, sin xchg."
+    }
+  ]
+}

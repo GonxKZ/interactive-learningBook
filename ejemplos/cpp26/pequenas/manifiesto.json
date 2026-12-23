@@ -3,6 +3,7 @@
   "titulo": "Un cine con unas cuantas novedades",
   "archivos": [
     "sala.cpp",
+    "tiene.cpp",
     "plano.txt"
   ],
   "pasos": [
@@ -35,6 +36,17 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "el plano tiene 18 butacas y caben 12"
+      }
+    },
+    {
+      "id": "preguntar",
+      "titulo": "Dos preguntas a los dos",
+      "orden": "for c in g++ clang++; do $c -std=c++26 -Wall -Wextra tiene.cpp -o tiene && echo \"$c: $(./tiene)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang++: la macro no existe, y plano.txt se puede meter"
+        }
       }
     },
     {

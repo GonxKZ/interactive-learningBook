@@ -1,12 +1,16 @@
 {
   "id": "cpp26/pequenas",
-  "huella": "34ac895da8b3d1f56d22d2ee78cd804b0cfec22ebbff50d96758fa2d0890da5f",
+  "huella": "4038e39a9cd413e6c8256027770190dcc37fcd84d52ce346f80677050cda0e73",
   "huellas": {
-    "manifiesto": "bffa6d649cfa5af18c0ec35af74c6fd46a579651d446dabb178d57c16d818e4f",
+    "manifiesto": "815bb2c966b59e6563a0eeebb71d94304c9b520a17e989c6bbc7cc531f55c49d",
     "archivos": [
       {
         "nombre": "sala.cpp",
         "huella": "c2d4dda1d620f2df2d984e941c67fbaeec67283b198cafe19b1f54dcb53885ea"
+      },
+      {
+        "nombre": "tiene.cpp",
+        "huella": "e6b22050c19f0534ea6ebcfe9d91e27c219874a5e50bc15285fb2bbefd13351d"
       },
       {
         "nombre": "plano.txt",
@@ -14,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:24:53.307Z",
+  "ejecutado": "2026-12-23T16:03:40.692Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -45,6 +49,14 @@
       "senal": null,
       "salida": "",
       "errores": "sala.cpp:16:23: error: static assertion failed: el plano tiene 18 butacas y caben 12\nsala.cpp:16:23: note: the comparison reduces to ‘(18 <= 12)’\n"
+    },
+    {
+      "id": "preguntar",
+      "orden": "for c in g++ clang++; do $c -std=c++26 -Wall -Wextra tiene.cpp -o tiene && echo \"$c: $(./tiene)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: la macro vale 202502, y plano.txt se puede meter\nclang++: la macro no existe, y plano.txt se puede meter\n",
+      "errores": ""
     },
     {
       "id": "motivo",

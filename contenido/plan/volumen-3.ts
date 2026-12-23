@@ -2955,6 +2955,13 @@ const archivosObjeto = planificar({
     '06-2026-itanium-cxx-abi',
     '06-2017-dwarf-debugging-information-format-v5',
     '06-2026-gnu-binutils-manual',
+    '03-especificacion-2025-man-man5_elf',
+    '05-1993-stroustrup-hopl2-history-of-cpp-1979-1991',
+    '06-2007-taylor-linkers-complete-20-parts',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    '06-2026-gnu-ld-linker-manual',
+    '07-guide-2026-isocpp-core-guidelines',
+    '07-spec-2023-wg21-cpp23-n4950',
   ],
   lecturas: [
     '06-2026-llvm-kaleidoscope-08-object-code',

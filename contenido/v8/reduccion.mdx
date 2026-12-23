@@ -96,7 +96,7 @@ Los hilos 0, 32, 64 y 96 son el primer carril de cada warp. La última columna, 
   </Respuesta>
 </Predice>
 
-Los hilos que suman están repartidos por igual, de manera que hasta la quinta vuelta los cuatro warps tienen trabajo. Un warp con un carril activo ocupa lo mismo que uno lleno, porque lanza las mismas instrucciones, así que las cinco primeras vueltas cuestan igual aunque en la primera haya 64 sumas y en la quinta solo cuatro. Es la <T id="divergencia-de-warp">divergencia</T> de siempre, llevada al extremo.
+Los hilos que suman están repartidos por igual, de manera que hasta la quinta vuelta los cuatro warps tienen trabajo. Un warp con un carril activo ocupa lo mismo que uno lleno, porque lanza las mismas instrucciones, así que las cinco primeras vueltas cuestan igual aunque en la primera haya 64 sumas y en la quinta solo cuatro. Es el mismo desperdicio de la <T id="divergencia-de-warp">divergencia</T>, llevado al extremo.
 
 Harris añade otra queja. El operador `%` le parece muy lento <F id="17-2007-harris-reduction-cuda" en="p. 9" />. Vamos a mirar las dos cosas por separado, porque aquí no pesan lo mismo.
 
@@ -128,13 +128,13 @@ La segunda versión junta a los que trabajan. En lugar de preguntar a cada hilo 
 
 Ahora la primera vuelta la hacen dos warps llenos, la segunda uno lleno, y las demás uno cada vez más vacío. Los otros warps hacen la comparación y esperan en la barrera.
 
-Mira la columna de las pasadas. La memoria compartida tiene 32 <T id="banco-de-memoria-compartida">bancos</T>, y si varios carriles de un warp piden palabras distintas del mismo banco, salen de una en una. En la segunda vuelta, los 32 carriles piden las palabras 0, 4, 8 y así hasta la 124. Caen en ocho bancos, cuatro en cada uno, y hacen falta cuatro pasadas donde podría bastar una. Es un <T id="conflicto-de-bancos">conflicto de bancos</T>, y puedes verlo aquí con ese mismo paso:
+Mira la columna de las pasadas, que cuenta solo las de los números que cambian en la vuelta (con los que se leen saldría el triple, y en todas las versiones por igual). La memoria compartida tiene 32 <T id="banco-de-memoria-compartida">bancos</T>, y si varios carriles de un warp piden palabras distintas del mismo banco, salen de una en una. En la segunda vuelta, los 32 carriles piden las palabras 0, 4, 8 y así hasta la 124. Caen en ocho bancos, cuatro en cada uno, y hacen falta cuatro pasadas donde podría bastar una. Es un <T id="conflicto-de-bancos">conflicto de bancos</T>, y puedes verlo aquí con ese mismo paso:
 
 <Laboratorio id="lab12" escena="bancos/el-paso-que-lo-estropea" />
 
-En total son 23 pasadas, las mismas que en la versión 1. No es casualidad. En cada vuelta, las dos versiones tocan las mismas palabras. Imagina la memoria compartida como filas de 32, una palabra por banco. Las palabras de una vuelta están en las mismas columnas de todas las filas, así que cada fila que se toca pide su propia pasada. En la versión 1 cada fila la pide un warp distinto, y en la 2 las pide todas el mismo, de manera que la cola se ha mudado de sitio y sigue siendo igual de larga.
+En total son 23 pasadas, las mismas que en la versión 1. No es casualidad. En cada vuelta, las dos versiones tocan las mismas palabras. Imagina la memoria compartida como filas de 32, una palabra por banco. Las palabras de una vuelta están en las mismas columnas de todas las filas, así que cada fila que se toca pide su propia pasada. En la versión 1 cada fila la pide un warp distinto, y en la 2 las piden entre uno o dos, de manera que la cola se ha mudado de sitio y sigue siendo igual de larga.
 
-En la G80, este cambio dividió el tiempo por 2,33 <F id="17-2007-harris-reduction-cuda" en="p. 13" />. Aquí también mejora. Pero hemos cambiado dos cosas a la vez, porque con los warps medio vacíos se ha ido también el `%`. Para saber cuál de las dos era, está la variante que hemos guardado. <Epi c="observacion">En esta GPU, la versión 1 con la máscara tarda lo mismo que la versión 2, con menos de un 3 % de diferencia.</Epi> Juntar a los hilos aquí no ha servido de nada. Lo que se notaba era la división.
+En la G80, este cambio dividió el tiempo por 2,33 <F id="17-2007-harris-reduction-cuda" en="p. 13" />. Aquí también mejora. Pero hemos cambiado dos cosas a la vez, porque con los warps medio vacíos se ha ido también el `%`. Para saber cuál de las dos era, está la variante que hemos guardado. <Epi c="observacion">En esta GPU, la versión 1 con la máscara tarda lo mismo que la versión 2, con menos de un 3 % de diferencia.</Epi> Juntar a los hilos aquí no ha servido de nada. Lo que se notaba era la división. Hicimos también la prueba contraria, una versión 2 en la que todos los hilos calculan el mismo resto sin necesitarlo, y vuelve a tardar como la 1. En la tabla del final están las cuatro.
 
 Quien midiera solo las siete versiones le echaría la culpa a la divergencia. Si dos cambios van juntos, la medida no dice cuál de los dos ha sido.
 
@@ -164,7 +164,7 @@ En la primera vuelta de la versión 3 suman 64 hilos de 128. Los otros 64 han le
 
 El árbol no cambia, y ahora se ocupa de 256 números en vez de 128. Para leer los mismos bytes hacen falta la mitad de bloques, la mitad de árboles y la mitad de barreras.
 
-Es el cambio que más se nota de todo el capítulo cuando los datos están en la memoria global, y también el último que se nota. <Epi c="observacion">Con 256 MiB, la versión 4 ya lee a menos de un 5 % del máximo, y ninguna de las siguientes la mejora en más de un 2 %.</Epi> No pueden. Desde aquí, la GPU espera a la memoria, y lo que haga de más mientras tanto sale gratis.
+Cuando los datos están en la memoria global, este es el último cambio que se nota. <Epi c="observacion">Con 256 MiB, la versión 4 ya lee a menos de un 5 % del máximo, y ninguna de las siguientes la mejora en más de un 2 %.</Epi> No pueden. Desde aquí, la GPU espera a la memoria, y lo que haga de más mientras tanto sale gratis.
 
 Seguimos porque no todos los datos vienen de la memoria global. Si los números los acaba de escribir otro kernel y caben en los 32 MiB de la L2, llegan cuatro veces más deprisa, y entonces lo que frena vuelve a ser el kernel.
 
@@ -295,11 +295,11 @@ Faltan dos ahorros, y los dos son instrucciones que hacen más. `__reduce_add_sy
 
 <Codigo ejemplo="reduccion/versiones" archivo="version-9.cu" region="kernel" />
 
-Quitando las cuentas de los índices, el kernel entero son estas ocho instrucciones:
+El `suelto` es para las longitudes que no son múltiplo de cuatro, en las que sobran uno, dos o tres números que no llenan un `int4`. Quitando las cuentas de los índices, el kernel entero son estas nueve instrucciones:
 
 <Salida ejemplo="reduccion/versiones" paso="sass-9" />
 
-`LDG.E.128` lee los cuatro enteros. El primer `REDUX.SUM` suma el warp, `STS` deja la suma, `BAR.SYNC` espera al bloque, `LDS` la recoge y el segundo `REDUX.SUM` junta los ocho warps. El tercero no lo hemos escrito nosotros. Lo pone el compilador delante del atómico, por si llegaran a él varios carriles a la vez, como vimos en <C id="comunicacion-entre-hilos-de-gpu">Hilos que se pasan datos</C>. `RED` es el atómico.
+`LDG.E.128` lee los cuatro enteros, y `LDG.E`, el suelto. El primer `REDUX.SUM` suma el warp, `STS` deja la suma, `BAR.SYNC` espera al bloque, `LDS` la recoge y el segundo `REDUX.SUM` junta los ocho warps. El tercero no lo hemos escrito nosotros. Lo pone el compilador delante del atómico, por si llegaran a él varios carriles a la vez, como vimos en <C id="comunicacion-entre-hilos-de-gpu">Hilos que se pasan datos</C>. `RED` es el atómico.
 
 Leer 16 bytes de una vez ahorra instrucciones y no ahorra ni un byte. Con los datos en la L2 se nota, y esta versión es la más rápida de todas. Desde la memoria global, los bytes son los mismos y el tiempo queda casi igual.
 
@@ -327,7 +327,7 @@ La última columna es la de los 256 MiB. Entre paréntesis van los GB/s, para co
 
 Las versiones son las mismas y los arreglos también. Lo que ha cambiado es el sitio que había para mejorar. La primera versión de Harris usaba el 2,4 % de lo que podía dar la memoria de su G80, así que por encima quedaba sitio para ir cuarenta veces más deprisa. En la 4070, la primera versión ya usa más de la mitad.
 
-La G80 tenía 128 núcleos CUDA <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="p. 11" /> y 86,4 GB/s. Esta tiene 4608 y una memoria de 256 GB/s sobre el papel. Es treinta y seis veces más de lo primero y tres veces más de lo segundo. Las instrucciones de sobra que en 2007 costaban treinta veces, hoy se ejecutan casi enteras mientras llega el dato siguiente.
+La G80 tenía 128 núcleos CUDA <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="p. 11" /> y 86,4 GB/s. Esta tiene 4608 y una memoria de 256 GB/s sobre el papel. Es treinta y seis veces más de lo primero y tres veces más de lo segundo. De las instrucciones de sobra que en 2007 costaban treinta veces, buena parte se ejecuta ahora mientras llega el dato siguiente.
 
 La lámina pone las versiones en fila, con lo que quita cada una y lo que tardaba en la G80.
 
@@ -339,11 +339,13 @@ La lámina pone las versiones en fila, con lo que quita cada una y lo que tardab
 
 Harris medía con cuatro millones de enteros, que son 16 MiB. Lo natural era repetir su medida con su tamaño, y es lo primero que hicimos. Salió una mejora varias veces mayor que la que acabas de ver, y no era la de la memoria.
 
-La G80 no tenía L2 <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="p. 11" />. La nuestra tiene 32 MiB, y 16 caben enteros. La primera repetición trae los datos y todas las demás los encuentran allí, así que para medir la memoria con ese tamaño hay que echarlos antes de cada intento. El programa escribe 96 MiB de otra cosa, tres veces lo que cabe:
+La G80 no tenía L2 <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="p. 11" />. La nuestra tiene 32 MiB, y 16 caben enteros. La primera repetición trae los datos y todas las demás los encuentran allí, así que para medir la memoria con ese tamaño hay que echarlos antes de cada intento. El programa lee 96 MiB de otra cosa, tres veces lo que cabe:
 
 <Codigo ejemplo="reduccion/versiones" archivo="medir.cu" region="vaciar" />
 
-<Epi c="observacion">Con la caché vaciada, las versiones de la 4 a la 9 vuelven a tardar casi lo mismo unas que otras.</Epi> Con los datos dentro, siguen mejorando hasta la última.
+La primera vez lo hicimos escribiendo, con un `memset`, y las versiones rápidas salían un tercio más lentas de lo que tocaba. Una caché llena de datos escritos tiene que mandarlos a la memoria antes de soltarlos, y por el mismo camino por el que venían los nuestros. Leer no deja nada pendiente.
+
+<Epi c="observacion">Con la caché vaciada, las versiones de la 4 a la 9 vuelven a tardar casi lo mismo unas que otras, y leen casi a la misma velocidad que con 256 MiB.</Epi> Con los datos dentro, siguen mejorando hasta la última.
 
 Las dos medidas son buenas y contestan a preguntas distintas. Si tu reducción va detrás de un kernel que acaba de escribir esos 16 MiB, la tuya es la de la caché llena. Si suma un vector que ocupa media memoria, es la otra. Antes de copiar una optimización de un artículo, mira de dónde venían sus datos y de dónde vienen los tuyos.
 
@@ -420,7 +422,7 @@ La CPU se pasa en 1223 unidades. Los árboles se quedan a menos de una, y los at
   </Respuesta>
 </Predice>
 
-La suma en orden falla por lo que ya sabes de los escalones. Cuando el total pasa de 2²², que es la mitad del camino, los `float` van de 0,5 en 0,5. Al final van de uno en uno, y cada número que llega, entre 0 y 1, se convierte en un 0 o en un 1.
+La suma en orden falla por lo que ya sabes de los escalones. Cuando el total pasa de 2²², que es la mitad del camino, los `float` van de 0,5 en 0,5, y cada número que llega, entre 0 y 1, se convierte en un 0, en un 0,5 o en un 1. Casi todo el error nace en esa segunda mitad. Unos redondeos suben y otros bajan, y lo que queda al final depende de los números. Con otros habría salido otra cifra, a veces por debajo de la exacta.
 
 En el árbol se suman siempre cosas de un tamaño parecido, y cada número pasa por 24 sumas, mientras que en la CPU los primeros pasan por dieciséis millones. La <T id="cota-de-error">cota</T> lo dice en cifras. Con 24 sumas, γ₂₄ vale 1,4 · 10⁻⁶ y el error no puede pasar de unos 12. Con dieciséis millones de sumas seguidas, *nu* vale casi 1 y la cota no promete nada.
 
@@ -438,9 +440,13 @@ CUB no lo tiene. <Epi c="implementacion">La documentación de `cub::DeviceReduce
 
 Con enteros se pide igualdad, sin margen. La referencia es un bucle de la CPU con el total en `long long`, y los datos se eligen para que la suma quepa en un `int`. Con 64 millones de números, en cuanto la media llega a 32 ya no cabe.
 
-Los datos de prueba tienen que ser distintos entre sí. Un vector de unos parece cómodo y tapa muchos errores. Un kernel que lea dos veces el mismo dato y se salte otro suma lo mismo. Los programas de este capítulo usan `i % 10`, y las longitudes que no son múltiplo del bloque se prueban aparte, porque ahí es donde se escapan los índices.
+Los datos de prueba tienen que ser distintos entre sí. Un vector de unos parece cómodo y tapa muchos errores. Un kernel que lea dos veces el mismo dato y se salte otro suma lo mismo. Los programas de este capítulo usan `i % 10`.
 
-Con `float` hay que permitir una diferencia, y decidirla antes de mirar el resultado. La referencia es la suma en `double`. El margen sale de la cota, y en el ejemplo de antes era 12. Si el error pasa de ahí, el fallo está en el kernel y no en el redondeo. Lo que no sirve es comparar con el bucle en `float` de la CPU, que es justo el que se equivocaba en 1223.
+Las longitudes también tienen que ser raras, porque en los bordes es donde se escapan los índices. Nos pasó con la versión 9. La primera que escribimos no tenía las líneas del `suelto`, acertaba con 2²² y con 2²⁶, y así estuvo hasta que alguien la probó con tres números. Estas son todas las versiones con doce longitudes, entre 2 y 16 777 215, y en la última línea aquella:
+
+<Salida ejemplo="reduccion/versiones" paso="longitudes" />
+
+Con `float` hay que permitir una diferencia, y decidirla antes de mirar el resultado. La referencia es la suma en `double`. El margen sale de la cota, y en el ejemplo de antes era 12. Si el error pasa de ahí, el fallo está en el kernel y no en el redondeo. Lo que no sirve es comparar con el bucle en `float` de la CPU, que es justo el que más se equivocaba.
 
 Y hay errores que el resultado no enseña. La versión 5 de Harris da la suma buena en esta GPU, con enteros y con cualquier tamaño que hemos probado. Solo la delata el detector de carreras. Pásalo una vez por cada kernel en el que unos hilos lean lo que otros escriben, aunque los números salgan bien.
 
@@ -494,7 +500,7 @@ El carril 0 tenía que sumar ocho unos y ha contado algunos varias veces. Lo rec
 
 <Ejercicio id="dos-warps-en-el-laboratorio" titulo="Darle la vuelta al bucle" tipo="instrumento">
 
-En la mesa del árbol de reducción, cambia el kernel para que un bloque de 64 hilos sume 64 números. Hay que poner `m[64]`, 64 hilos por bloque, y que `s` empiece en 32. Ejecútalo y apunta cuántas veces se lanza la línea `m[i] += m[i + s]`. Después cambia el bucle por el de la versión 1, con `s` de 1 a 32 y la condición `i % (2 * s) == 0`. Antes de ejecutarlo, piensa cuántas veces se lanzará ahora.
+En la mesa del árbol de reducción, cambia el kernel para que un bloque de 64 hilos sume 64 números. Hay que poner `m[64]`, 64 hilos por bloque, y que `s` empiece en 32. Ejecútalo, toca la línea `m[i] += m[i + s]` y apunta cuántas veces se ha lanzado. Después cambia el bucle por el de la versión 1, con `s` de 1 a 32 y la condición `i % (2 * s) == 0`. Antes de ejecutarlo, piensa cuántas veces se lanzará ahora.
 
 <Pista>
 

@@ -41,7 +41,7 @@ $\setminus$ es quitar y $\cup$ es juntar. El orden importa. En `a = suma_e a, 1`
 
 <Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="vivas-cuota" />
 
-Detrás de cada línea del programa están las vivas de justo antes de ejecutarla. Son las casillas con un «sí», y la cuenta de en medio, `%3`, que la otra tabla no enseñaba. En un programa sin saltos este cálculo es exacto <F id="06-2014-cmu-15411-pfenning-04-liveness-analysis" en="§2, pág. L4.2" />. Una variable está en la lista si se va a leer, y si no está es que no se va a leer.
+Detrás de cada línea del programa están las vivas de justo antes de ejecutarla. Son las casillas con un «sí», y la cuenta de en medio, `%3`, que la otra tabla no enseñaba. En un programa sin saltos este cálculo es exacto <F id="06-2014-cmu-15411-pfenning-04-liveness-analysis" en="§2, pág. L4.2" />. Si el programa llega hasta el final, las que están en la lista se leen, y las que no están, no.
 
 Quien reparte los registros vive de esto. Si dos variables no están vivas nunca a la vez pueden ir en el mismo, y con los quince que deja libres x86-64 hay que aprovecharlos. Es lo primero que hace falta en <C id="generar-codigo" />.
 
@@ -105,7 +105,7 @@ Una regla como esta no lee las condiciones. De cada `si` salen dos flechas, y to
 
 En <C id="lo-indecidible" /> vimos que esto no se arregla con un análisis más listo. Por el <T id="teorema-de-rice">teorema de Rice</T>, en un lenguaje como C ningún programa contesta bien siempre a preguntas como «¿devuelve siempre 3?». Con «¿vale esta variable siempre 3 aquí?» y con «¿se va a leer?» pasa lo mismo, y se demuestra poniendo la línea que importa detrás de un cálculo del que no se sabe si acaba <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§1.2, pág. 4" />.
 
-En L esa excusa no vale del todo. Un programa de L acaba siempre, así que para saber si alguien lee `doble` se podría ejecutar `camino` con todos los números que caben en un `Ent`, uno detrás de otro. Son $2^{64}$. A mil millones por segundo se tarda casi seiscientos años. Los análisis de este capítulo se equivocan por otra razón, que es no distinguir los caminos imposibles de los demás, y eso pasa en cualquier lenguaje.
+En L esa excusa no vale del todo. Un programa de L acaba siempre, así que para saber si alguien lee `doble` se podría ejecutar `camino` con todos los números que caben en un `Ent`, uno detrás de otro. Son $2^{64}$. A mil millones por segundo se tarda casi seiscientos años. El de las vivas se equivoca por otra razón, que es no distinguir los caminos imposibles de los demás, y eso pasa en cualquier lenguaje.
 
 Si se va a equivocar, conviene elegir hacia dónde. El que reparte los registros usa la respuesta «está muerta» para poner otra cosa en ese sitio. Si es mentira, el programa lee un valor que no es el suyo. La respuesta «está viva» la usa para no tocarlo, y si es mentira se gasta un registro en balde. Por eso el análisis de las vivas dice «muerta» solo cuando está seguro, y en la duda dice «viva». Una aproximación que se equivoca solo hacia el lado que no hace daño se llama *segura*, o *conservadora* <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§1.2, pág. 5" />.
 
@@ -203,7 +203,7 @@ $$
 \end{array}
 $$
 
-Abajo está el conjunto vacío, $\varnothing$, que es por donde se empieza. Entre `{hasta}` y `{s}` no hay flecha, porque ninguno contiene al otro. Juntarlos es subir hasta el primero que está por encima de los dos. Un orden en el que cada dos elementos tienen uno así, que sea el más bajo de los que están por encima de ambos, y otro igual por debajo, es un <Define id="reticulo">retículo</Define>. Los símbolos son $\sqsubseteq$, «está por debajo o es el mismo», $\sqcup$, que es juntar, y $\bot$, el de abajo del todo.
+Abajo está el conjunto vacío, $\varnothing$, que es por donde se empieza. Entre `{hasta}` y `{s}` no hay flecha, porque ninguno contiene al otro. Juntarlos es subir hasta el primero que está por encima de los dos. Un orden en el que cada dos elementos tienen uno así, que sea el más bajo de los que están por encima de ambos, y otro que sea el más alto de los que están por debajo, es un <Define id="reticulo">retículo</Define>. Los símbolos son $\sqsubseteq$, «está por debajo o es el mismo», $\sqcup$, que es juntar, y $\bot$, el de abajo del todo.
 
 El número de flechas del camino más largo de abajo arriba es la *altura*. Con conjuntos de variables, es el número de variables, porque en cada peldaño hay que añadir una por lo menos. En este dibujo es 2. En una función con cien variables, 100. Lo que importa es que sea finita.
 
@@ -217,7 +217,7 @@ En L los números se acaban, y esto también acabaría, después de unos nueve t
 
 <Desarrolla tema="funciones-monotonas" />
 
-Una función es *monótona* si, cuando se le da algo que está más arriba, lo que devuelve no baja. Con las vivas se cumple. Si detrás de una línea hay más variables vivas que antes, delante de ella habrá las mismas o más, porque la línea quita siempre la misma y añade siempre las mismas.
+Una función es *monótona* si, cuando se le da algo que está más arriba, lo que devuelve también está más arriba o es lo mismo que antes. No vale que quede al lado, como `{s}` y `{hasta}` en el dibujo. Con las vivas se cumple. Si detrás de una línea hay más variables vivas que antes, delante de ella habrá las mismas o más, porque la línea quita siempre la misma y añade siempre las mismas.
 
 Para ver de qué sirve, nada mejor que una regla que no lo sea. En esta, `x` está al entrar en un bloque si no está al salir.
 
@@ -231,7 +231,7 @@ Con esa ecuación no hay solución que encontrar. `x` estaría en `espera` si y 
 
 Si todas las reglas son monótonas y la altura es finita, eso no puede pasar, y se demuestra en unas pocas líneas <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§4.4, pág. 47" />. Llama $f$ a una vuelta entera, la que coge lo que se sabe de todos los bloques y da lo que se sabe después.
 
-La primera vuelta sale de $\bot$, y por debajo de $\bot$ no hay nada, así que solo puede subir o quedarse. Ya sabemos que $\bot \sqsubseteq f(\bot)$. Como $f$ es monótona, a lo que está más arriba le toca un resultado que no está más abajo, y de ahí sale que $f(\bot) \sqsubseteq f(f(\bot))$. Con el mismo razonamiento, la tercera vuelta no baja de la segunda, ni la cuarta de la tercera.
+La primera vuelta sale de $\bot$, que está por debajo de todo, así que solo puede subir o quedarse. Ya sabemos que $\bot \sqsubseteq f(\bot)$. Como $f$ es monótona, si se les da una vuelta a los dos lados el orden se conserva, y sale que $f(\bot) \sqsubseteq f(f(\bot))$. Con otra vuelta a los dos lados, la tercera queda por encima de la segunda o es la misma, y así con todas.
 
 $$
 \bot \sqsubseteq f(\bot) \sqsubseteq f(f(\bot)) \sqsubseteq f(f(f(\bot))) \sqsubseteq \cdots
@@ -239,7 +239,7 @@ $$
 
 Nunca se baja, y solo se puede subir un número finito de veces. En alguna vuelta no se sube, y ahí está el punto fijo.
 
-Falta que sea el menor. Coge otra solución cualquiera, $x$. Está por encima de $\bot$, porque todo lo está. Si a los dos lados se les da una vuelta, a la izquierda sale $f(\bot)$, y a la derecha sale $x$ otra vez, porque es una solución. Luego $f(\bot) \sqsubseteq x$. Se puede repetir las veces que haga falta, y el punto fijo al que hemos llegado también queda por debajo de $x$. El teorema es de Stephen Kleene.
+Falta que sea el menor. Coge otra solución cualquiera, $x$. Está por encima de $\bot$, porque todo lo está. Si a los dos lados se les da una vuelta, el orden se conserva otra vez. A la izquierda sale $f(\bot)$, y a la derecha sale $x$ otra vez, porque es una solución. Luego $f(\bot) \sqsubseteq x$. Se puede repetir las veces que haga falta, y el punto fijo al que hemos llegado también queda por debajo de $x$. El teorema es de Stephen Kleene.
 
 Nuestro programa hace trampa en una cosa. No espera a acabar la vuelta para usar lo nuevo, y cada bloque mira ya lo último que se sabe de los otros. Se llega al mismo sitio, y antes <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§5.3, págs. 58 a 60" />.
 
@@ -369,7 +369,7 @@ Con la función de los descuentos de <C id="representacion-intermedia" />, donde
 
 Al juntar los caminos, de `x` llegan un 1 y un 2, y de `y`, un 2 y un 1. Las dos varían. Que varíen a la vez, y que cuando una sube la otra baje, no hay dónde apuntarlo.
 
-El análisis junta y después suma. Si sumara por cada camino y juntara después, daría 3 y 3. Un análisis en el que da igual juntar antes o después se llama *distributivo*. El de las vivas lo es <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§5.4, ejercicio 5.26" />, y este no.
+El análisis junta y después suma. Si sumara por cada camino y juntara después, daría 3 y 3. Un análisis en el que da igual juntar antes o después se llama *distributivo*. El de las vivas lo es <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§5.4, ejercicio 5.26" />, y este no. Aquí se puede pasar por los dos caminos, y el error viene solo de haber juntado antes de tiempo.
 
   </Respuesta>
 </Predice>
@@ -386,7 +386,7 @@ GCC suma. Clang devuelve 3 sin preguntar por `socio`. <Epi c="observacion">Con `
 
 <Desarrolla tema="memoria-en-el-analisis" />
 
-Hasta ahora cada línea decía el nombre de lo que cambiaba. En L es siempre así, porque no hay <T id="puntero">punteros</T>. En C, no.
+Hasta ahora cada línea decía el nombre de lo que cambiaba. En L es siempre así, porque no hay <T id="puntero">punteros</T>. En C puede haber funciones como estas dos.
 
 <Codigo ejemplo="analisis-de-flujo-de-datos/memoria" archivo="apunta.c" region="dos" />
 
@@ -410,7 +410,7 @@ En `con_puntero` escribe el 1, escribe el 2 y vuelve a leer. En `con_variable` d
 
 Las dos funciones se distinguen en quién puede tocar cada cosa. Para el análisis, `*q = 2` es una línea que no se sabe qué escribe. Puede cambiar `*p`, y también cualquier otra cosa que esté en memoria y a la que `q` pueda apuntar. Lo que se supiera de todas ellas deja de valer. `x` se salva porque nadie ha tomado su dirección, y ningún puntero puede llevar a ella.
 
-Es muy caro. Una sola escritura por un puntero borra casi todo lo que se había averiguado, y en un programa de C hay una cada pocas líneas. Para perder menos hay que contestar antes a otra pregunta, si dos punteros pueden llevar al mismo sitio. A eso se dedica el <T id="analisis-de-alias" adelanto="averiguar si dos punteros pueden llevar al mismo sitio">análisis de alias</T>, que Pfenning deja para más adelante en su curso porque seguir la pista a la memoria es difícil <F id="06-2014-cmu-15411-pfenning-05-dataflow-analysis" en="§2, pág. L5.2" />. Lo veremos en <C id="optimizacion" />.
+Una sola escritura por un puntero puede borrar casi todo lo que se sabía de la memoria. Para perder menos hay que contestar antes a otra pregunta, si dos punteros pueden llevar al mismo sitio. A eso se dedica el <T id="analisis-de-alias" adelanto="averiguar si dos punteros pueden llevar al mismo sitio">análisis de alias</T>, que Pfenning deja para más adelante en su curso porque seguir la pista a la memoria es difícil <F id="06-2014-cmu-15411-pfenning-05-dataflow-analysis" en="§2, pág. L5.2" />. Lo veremos en <C id="optimizacion" />.
 
 ## Al otro lado de una llamada
 
@@ -434,7 +434,7 @@ La llamada está antes del bucle, y se hace una vez. GCC ha mirado `triple` por 
 
 Esa nota se llama *resumen*. Para hacer los de todo un programa se dibuja el *grafo de llamadas*, con una flecha de cada función a las que llama, y se empieza por las que no llaman a ninguna. Si hay recursión, el resumen de una función depende de sí mismo, y vuelve a hacer falta un punto fijo.
 
-Un resumen es el mismo para todas las llamadas, y eso lo hace poco preciso. Si una función escribe en `i` solo cuando se la llama de cierta manera, el resumen dice que puede escribir en `i`, y quien la llame de otra tiene que creérselo. Se puede hacer uno distinto según quién llame. Con $n$ funciones, serían hasta $n^2$. Si además importa quién llamó a quien llama, $n^3$ <F id="06-2020-cornell-cs6120-lesson-08-global-optimization-loops" en="«Context Sensitivity»" />. Y muchas veces ni siquiera se tienen todas las funciones delante, porque cada archivo se compila por su lado y hay bibliotecas que llegan ya compiladas <F id="06-2020-cornell-cs6120-lesson-08-global-optimization-loops" en="«Open vs. Closed World»" />. Por eso casi todos los compiladores se quedan con resúmenes sencillos, y para ver más allá copian la función pequeña en el sitio de la llamada, donde los análisis de una sola función ya alcanzan.
+Un resumen es el mismo para todas las llamadas, y eso lo hace poco preciso. Si una función escribe en `i` solo cuando se la llama de cierta manera, el resumen dice que puede escribir en `i`, y quien la llame de otra tiene que creérselo. Se puede hacer uno distinto según quién llame. Con $n$ funciones, serían hasta $n^2$. Si además importa quién llamó a quien llama, $n^3$ <F id="06-2020-cornell-cs6120-lesson-08-global-optimization-loops" en="«Context Sensitivity»" />. Y muchas veces ni siquiera se tienen todas las funciones delante, porque cada archivo se compila por su lado y hay bibliotecas que llegan ya compiladas <F id="06-2020-cornell-cs6120-lesson-08-global-optimization-loops" en="«Open vs. Closed World»" />. También se puede copiar la función pequeña en el sitio de la llamada, y entonces los análisis de una sola función ya alcanzan.
 
 ## Cuatro respuestas para la misma máquina
 
@@ -450,7 +450,7 @@ Un resumen es el mismo para todas las llamadas, y eso lo hace poco preciso. Si u
 
 </Comparativa>
 
-La última fila es la que hay que recordar al usarlos. Cada uno puede equivocarse, y siempre hacia el mismo lado. Un compilador que se apoye en el otro lado, en el que sí se puede confiar, no estropeará ningún programa. En <C id="optimizacion" /> cambiaremos el código de L con estas respuestas en la mano.
+La última fila es la que hay que recordar al usarlos. Cada uno puede equivocarse, y siempre hacia el mismo lado. El compilador se apoya en el otro lado, en el que sí se puede confiar. Lo que haga después con la respuesta puede necesitar algo más, como al borrar el `n * 5` de `sobra`, que nadie lee y puede parar el programa. En <C id="optimizacion" /> cambiaremos el código de L con estas respuestas en la mano.
 
 ## Ejercicios
 

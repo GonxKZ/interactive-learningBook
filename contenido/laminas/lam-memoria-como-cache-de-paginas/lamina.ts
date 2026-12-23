@@ -64,6 +64,15 @@ const lamina: Lamina = {
       cita: GORMAN,
     },
     {
+      id: 'ram/inactivas/mas-viejas',
+      padre: 'ram/inactivas',
+      nombre: 'Las que llevan más tiempo en la lista',
+      categoria: 'implementacion',
+      queEs: 'Las del extremo por el que se echa.',
+      porQue: 'Son las primeras que se miran cuando hacen falta marcos.',
+      cita: GORMAN,
+    },
+    {
       id: 'kswapd',
       padre: null,
       nombre: '`kswapd`',
@@ -136,6 +145,12 @@ const lamina: Lamina = {
       explicacion: 'Busca aquí a quién echar, empezando por el extremo más viejo.',
     },
     {
+      tipo: 'controla',
+      desde: 'kswapd',
+      hacia: 'ram/inactivas/mas-viejas',
+      explicacion: 'Son las primeras que mira. Si no se han vuelto a usar, salen ellas.',
+    },
+    {
       tipo: 'alimenta',
       desde: 'kswapd',
       hacia: 'ram/libres',
@@ -206,7 +221,7 @@ const lamina: Lamina = {
           texto: 'Al bajar de la marca, `kswapd` despierta. El programa sigue con lo suyo.',
         },
         {
-          pieza: 'ram/inactivas',
+          pieza: 'ram/inactivas/mas-viejas',
           texto: 'Mira las páginas más viejas de la lista inactiva. A las que se han vuelto a usar las deja.',
         },
         {
@@ -228,8 +243,9 @@ const lamina: Lamina = {
       titulo: 'Cuando no se puede vaciar ninguno',
       pasos: [
         {
-          pieza: 'ram/inactivas',
-          texto: 'Las páginas de archivo ya se han ido, y las que quedan se están usando.',
+          pieza: 'ram',
+          texto:
+            'Las páginas de archivo ya se han ido. Todas las que quedan son anónimas, y se están usando.',
         },
         {
           pieza: 'intercambio',

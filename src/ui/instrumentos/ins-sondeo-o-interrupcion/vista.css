@@ -298,9 +298,20 @@
     font-size: max(9px, 0.92em);
   }
 
+  /* Dos historias en la misma página: la ficha del procesador necesita sitio para decir qué hace. */
   @container vista (max-width: 16rem) {
     .avisos {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
       column-gap: 0.5rem;
+    }
+
+    .avisos__procesador {
+      padding-inline: 0.25rem;
+    }
+
+    .avisos__bandeja {
+      font-size: 9px;
+      letter-spacing: -0.06em;
     }
 
     .avisos__regla > p:last-child {

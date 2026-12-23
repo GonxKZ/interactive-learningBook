@@ -150,11 +150,11 @@ function Nucleo({ estado, pieza, relacion }: Dibujo) {
 
 const QUE_HACE: Readonly<Record<Ocupacion, string>> = {
   entrar: 'atiende un aviso',
-  preguntar: 'pregunta si hay algo',
+  preguntar: 'pregunta si hay',
   tratar: 'trata un paquete',
   calcular: 'corre programas',
   ceder: 'cedido un rato',
-  fin: 'se acabó el tiempo',
+  fin: 'se acabó',
 };
 
 function Programas({ estado: { tiempo, ahora, ayuno }, pieza }: Omit<Dibujo, 'relacion'>) {

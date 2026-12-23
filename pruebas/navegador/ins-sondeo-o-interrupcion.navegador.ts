@@ -53,7 +53,7 @@ test('al acabar la partida, los dos lados de la regla se tocan', async ({ page }
   const mesa = await abrir(page, 'libre');
   await mesa.getByRole('slider').last().focus();
   await page.keyboard.press('End');
-  await expect(pieza(mesa, 'procesador')).toContainText('se acabó el tiempo');
+  await expect(pieza(mesa, 'procesador')).toContainText('se acabó');
   const regla = mesa.locator('.avisos__regla > div');
   const trozos = regla.locator('> span');
   await expect

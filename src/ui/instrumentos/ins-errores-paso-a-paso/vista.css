@@ -339,8 +339,12 @@
 
   /* — El montón ——————————————————————————————————————————————————————————— */
 
-  .errores .errores-memoria {
+  .errores-memoria {
     grid-area: monton;
+    --fila-alta: 1.625rem;
+  }
+
+  .errores .errores-memoria {
     align-self: start;
     align-content: start;
     /* Se ven filas enteras: una a medias parece un corte, y no algo que sigue más abajo. */
@@ -349,7 +353,6 @@
     padding-block-end: 0;
     scroll-padding-block-start: var(--contorno);
     scroll-snap-type: y mandatory;
-    --fila-alta: 1.625rem;
   }
 
   /* Dos sitios de ocho bytes por fila. */
@@ -500,6 +503,16 @@
 
   .errores .errores-lista b {
     font-weight: var(--peso-fuerte);
+  }
+
+  /* Con sitio, lo único que se desplaza es el montón, y el dibujo no tiene que recortar nada. */
+  @media (min-height: 26rem) {
+    @container vista (min-width: 14.01rem) {
+      .errores.banco__desliza {
+        overflow: visible;
+        background: none;
+      }
+    }
   }
 
   /* — Con la letra al doble, ocho bytes por fila ————————————————————————————————— */

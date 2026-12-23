@@ -1,0 +1,19 @@
+{
+  "id": "contenedores/otro-dentro",
+  "titulo": "Un contenedor dentro de otro",
+  "archivos": [
+    "otro.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "sh otro.sh",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

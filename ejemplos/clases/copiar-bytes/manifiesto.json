@@ -1,0 +1,21 @@
+{
+  "id": "clases/copiar-bytes",
+  "titulo": "Un cero que entra byte a byte",
+  "archivos": [
+    "copiar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Copiar dos enteros encima de la fracción",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3/0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

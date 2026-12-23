@@ -1,0 +1,21 @@
+{
+  "id": "virtualizacion/apagar-por-dentro",
+  "titulo": "Un invitado apaga las interrupciones y se queda dando vueltas",
+  "archivos": [
+    "maquina.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 maquina.c -o maquina && ./maquina",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "interrupciones apagadas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "rx-contar-una-referencia",
+  "titulo": "Una referencia más y una menos, en la máquina",
+  "archivo": "contar.c",
+  "capas": [
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "bytes-o2",
+      "genera": "codigo-maquina",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "cuenta < INMORTAL",
+      "contiene": "ja",
+      "texto": "Con un objeto inmortal se salta la escritura, y su página sigue compartida."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "cuenta + 1",
+      "contiene": "movl",
+      "texto": "Aquí se escribe en el objeto, aunque el programa solo quisiera leerlo."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "(int32_t)o->cuenta < 0",
+      "contiene": "js",
+      "texto": "Un contador de 2³¹ o más tiene el bit alto a uno. Leído con signo sale negativo, y así se reconoce a un inmortal."
+    }
+  ]
+}

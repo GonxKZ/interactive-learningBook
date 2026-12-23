@@ -1,0 +1,37 @@
+{
+  "id": "salir-del-proceso/flanco",
+  "huella": "ac3d60a7c2c148a6bf704a67a26f248ce6a4a54bd888dcc2116b3e0d22e8ba37",
+  "huellas": {
+    "manifiesto": "ee7e11150688437cfe176d1b6f3a56056fc6f848f4c9e1b04903896ff549a7b6",
+    "archivos": [
+      {
+        "nombre": "flanco.c",
+        "huella": "e6283effb488461fd4e75ce2b16766a3c108fd3e6d06bb3c99dde2a30fba4c5a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:11:29.521Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "nivel",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 flanco.c -o flanco && ./flanco nivel",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "avisos 1, leo 4\navisos 1, leo 4\navisos 1, leo 2\navisos 0, leo 0\n",
+      "errores": ""
+    },
+    {
+      "id": "flanco",
+      "orden": "./flanco flanco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "avisos 1, leo 4\navisos 0, leo 0\navisos 0, leo 0\navisos 0, leo 0\n",
+      "errores": ""
+    }
+  ]
+}

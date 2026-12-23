@@ -1,0 +1,51 @@
+{
+  "id": "paradigmas/memoria-de-cada-estilo",
+  "huella": "20f026aa8694776355f99cb790e7997e7d93be3e8ecaed82c7f93adc0f8732bc",
+  "huellas": {
+    "manifiesto": "9f94a160b4a4086429ad4d69d461a42ed1b2b8f0c3e052fefd506968e238e63c",
+    "archivos": [
+      {
+        "nombre": "bucle.c",
+        "huella": "943b1bdff7b955485211449ebb00d4481f71585d2c3d3f51c5cbe6b3c15e0406"
+      },
+      {
+        "nombre": "Pedidos.java",
+        "huella": "b5a9ead8f8577b5824485e6a9280038aead309305f30eda910a01060642dc48d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:19:11.790Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -O2 bucle.c -o bucle && ./bucle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bucle en C           166916750000  0 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Pedidos.java && java Pedidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2000 velocidades\n  bucle    0 bytes\n  objeto   24 bytes\n  tubería  344 bytes\n  ordenada 8816 bytes\n1000000 de velocidades\n  bucle    0 bytes\n  objeto   24 bytes\n  tubería  344 bytes\n  ordenada 4098240 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "java-caliente",
+      "orden": "java -Xbatch Pedidos despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2000 velocidades, tras 60000 llamadas a cada una\n  bucle    0 bytes\n  objeto   0 bytes\n  tubería  344 bytes\n  ordenada 8760 bytes\n",
+      "errores": ""
+    }
+  ]
+}

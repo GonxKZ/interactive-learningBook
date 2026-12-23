@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/grafo",
+  "huella": "72a8a68be5022d3119bec347ef95c89237d0946507be863208df891fb426fb97",
+  "huellas": {
+    "manifiesto": "eaeacd44ed39747f033ee34b3c564a799ce55c329a9737b0a931d8bb7886572b",
+    "archivos": [
+      {
+        "nombre": "grafo.py",
+        "huella": "62e9c2c3a1d417d321d5f64fc4d7d1de3b534ce32e9621fccb66f72360c6d13f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:00.538Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 grafo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuadrado(3 + 4)\n-> ((3 + 4) * (3 + 4))\n-> (7 * 7)\n-> 49\n3 cuadrados, uno dentro de otro: 6 pasos, y copiando 14\n10 cuadrados, uno dentro de otro: 20 pasos, y copiando 2046\n20 cuadrados, uno dentro de otro: 40 pasos, y copiando 2097150\n",
+      "errores": ""
+    }
+  ]
+}

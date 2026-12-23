@@ -1,0 +1,25 @@
+{
+  "id": "reduccion/orden",
+  "titulo": "La misma suma de coma flotante, con otros paréntesis",
+  "archivos": [
+    "orden.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sumar 16 millones de float de varias maneras",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 orden.cu -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^arbol, 128 por bloque +8391134\\.0$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,29 @@
+{
+  "id": "paradigmas/dos-ordenes",
+  "huella": "1f44f0f9655ed401c0e0ea79386343d7f1c2850e7e9eb3c7b2052e919206fc0f",
+  "huellas": {
+    "manifiesto": "b547da663737419a128da99faa9e42b1199d0e5ffde24fcbffb25725078cd3da",
+    "archivos": [
+      {
+        "nombre": "ordenes.py",
+        "huella": "7edd356dc17f63457e96aba72a240aac5f09787ff7de1b171fc860cf29cc03e2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:36:03.761Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 ordenes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "doblar y luego frenar -> 5 con la celda, (6, 2) sin ella\nfrenar y luego doblar -> 4 con la celda, (6, 2) sin ella\n",
+      "errores": ""
+    }
+  ]
+}

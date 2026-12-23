@@ -1,0 +1,21 @@
+{
+  "id": "pyobject/ej-servidor",
+  "titulo": "Los mismos números, en una lista y en un array",
+  "archivos": [
+    "apretado.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos hijos que suman",
+      "orden": "python3 apretado.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^lista -> [56]\\d MiB\\narray -> [0-3] MiB$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

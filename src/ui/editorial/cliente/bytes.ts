@@ -3,11 +3,15 @@
  * cifras y pesa, la primera vez que alguien se acerca con el ratón, el dedo o el teclado. Quien solo lee la
  * página no lo descarga.
  */
+const DEDO = ['pointerdown', 'pointerup', 'pointercancel'] as const;
+
 class Bytes extends HTMLElement {
   #pedido = false;
   #listo = false;
   /** Lo que se ha pulsado mientras llegaba el módulo. */
   #pulsado: HTMLElement | null = null;
+  /** Donde se ha posado el dedo mientras llegaba el módulo, si no se ha levantado. */
+  #posado: Element | null = null;
 
   connectedCallback(): void {
     if (this.#pedido || this.#listo) return;
@@ -15,6 +19,7 @@ class Bytes extends HTMLElement {
     this.addEventListener('pointerover', this.#traer);
     this.addEventListener('focusin', this.#traer);
     this.addEventListener('click', this.#apuntar);
+    for (const tipo of DEDO) this.addEventListener(tipo, this.#posar);
   }
 
   #activar(activos: boolean): void {
@@ -28,6 +33,10 @@ class Bytes extends HTMLElement {
     this.#traer();
   };
 
+  readonly #posar = ({ type, button, target }: PointerEvent): void => {
+    this.#posado = type === 'pointerdown' && button === 0 && target instanceof Element ? target : null;
+  };
+
   readonly #traer = (): void => {
     if (this.#pedido) return;
     this.#pedido = true;
@@ -38,6 +47,10 @@ class Bytes extends HTMLElement {
         if (figura !== null) montar(figura);
         this.#listo = true;
         this.#pulsado?.click();
+        // Sigue abajo: es un arrastre que ya ha empezado, y pinta desde donde se posó.
+        this.#posado?.dispatchEvent(
+          new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, buttons: 1 }),
+        );
       },
       () => {
         // Sin conexión no hay nada que enseñar al tocar: la tira se queda como la página impresa.
@@ -51,6 +64,7 @@ class Bytes extends HTMLElement {
     this.removeEventListener('pointerover', this.#traer);
     this.removeEventListener('focusin', this.#traer);
     this.removeEventListener('click', this.#apuntar);
+    for (const tipo of DEDO) this.removeEventListener(tipo, this.#posar);
   }
 }
 

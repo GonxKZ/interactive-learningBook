@@ -1,0 +1,1 @@
+unsigned simular(int pasos);

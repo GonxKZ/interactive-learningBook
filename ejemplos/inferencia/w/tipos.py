@@ -47,13 +47,18 @@ def unifica(a, b):
             unifica(de_a, de_b)
 # endregion
 
+def letra(cuantas):
+    """'a, 'b… 'z, 'a1, 'b1…"""
+    vuelta, lugar = divmod(cuantas, 26)
+    return f"'{chr(ord('a') + lugar)}{vuelta or ''}"
+
 def escribe(tipo, nombres=None):
     """Con `nombres`, las incógnitas que quedan salen como 'a, 'b… Sin ellos, con su número."""
     tipo = al_dia(tipo)
     if isinstance(tipo, Incognita):
         if nombres is None:
             return f"t{tipo.numero}"
-        return nombres.setdefault(tipo.numero, "'" + "abcdefgh"[len(nombres)])
+        return nombres.setdefault(tipo.numero, letra(len(nombres)))
     if not tipo.partes:
         return tipo.nombre
     partes = [escribe(p, nombres) for p in tipo.partes]

@@ -1,8 +1,8 @@
 {
   "id": "inferencia/parametrica",
-  "huella": "cad100f62660304e85855d0a03b97c8f318b343427ae101d65da1cce23426e6f",
+  "huella": "5cdab0d5a8f8bf0d04e5ef4aeea6eac967e0763eac9497417b22e101a0bb8817",
   "huellas": {
-    "manifiesto": "91fc5ed84a017875436ad7db8ab16ad178bc45a669ddf54e1c5b30560fe273ae",
+    "manifiesto": "798ca2907c35eda2d0bf0e448e722471bd352332c590955aaf05b0b2dcbbf16e",
     "archivos": [
       {
         "nombre": "libre.py",
@@ -15,10 +15,14 @@
       {
         "nombre": "solo.rs",
         "huella": "e54d09ad8b0aa20840431c72d01bb365dcc721f2e37963fb8020b97a7ade530e"
+      },
+      {
+        "nombre": "mira.rs",
+        "huella": "9ac21fb75b916bc79f8f27f8b3aaea07de6ca96445cc1bf43cefef84b4754864"
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:46:53.125Z",
+  "ejecutado": "2026-12-23T08:51:31.557Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -51,6 +55,14 @@
       "senal": null,
       "salida": "",
       "errores": "error[E0369]: cannot add `{integer}` to `T`\n --> solo.rs:2:7\n  |\n2 |     x + 1\n  |     - ^ - {integer}\n  |     |\n  |     T\n  |\nhelp: consider restricting type parameter `T` with trait `Add`\n  |\n1 | fn igual<T: std::ops::Add<i32, Output = T>>(x: T) -> T {\n  |           ++++++++++++++++++++++++++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0369`.\n"
+    },
+    {
+      "id": "mira-rust",
+      "orden": "rustc --edition 2024 mira.rs && ./mira",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola 4\n",
+      "errores": ""
     }
   ]
 }

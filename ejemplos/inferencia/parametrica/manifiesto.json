@@ -4,7 +4,8 @@
   "archivos": [
     "libre.py",
     "Mira.java",
-    "solo.rs"
+    "solo.rs",
+    "mira.rs"
   ],
   "pasos": [
     {
@@ -36,6 +37,17 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "E0369"
+      }
+    },
+    {
+      "id": "mira-rust",
+      "titulo": "La misma trampa en Rust",
+      "orden": "rustc --edition 2024 mira.rs && ./mira",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola 4"
+        }
       }
     }
   ],

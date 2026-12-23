@@ -95,11 +95,14 @@ export function unificar(uno: Tipo, otro: Tipo, sabido: Sabido): Arreglo {
 export type Rotulo = (numero: number) => string;
 export const conNumero: Rotulo = (numero) => `t${numero}`;
 
-/** Al acabar, las letras que quedan se llaman `'a`, `'b`, `'c`… en el orden en que salen. */
+/** Al acabar, las letras que quedan se llaman `'a`, `'b`… `'z`, `'a1`… en el orden en que salen. */
 export const comoEnMl =
   (letras: readonly number[]): Rotulo =>
-  (numero) =>
-    `'${'abcdefghijklmnopqrstuvwxyz'.charAt(letras.indexOf(numero))}`;
+  (numero) => {
+    const lugar = letras.indexOf(numero);
+    const vuelta = Math.floor(lugar / 26);
+    return `'${String.fromCodePoint(97 + (lugar % 26))}${vuelta === 0 ? '' : vuelta}`;
+  };
 
 export function escribirTipo(tipo: Tipo, rotulo: Rotulo = conNumero): string {
   const envuelto = (parte: Tipo, ...cuales: readonly string[]): string =>

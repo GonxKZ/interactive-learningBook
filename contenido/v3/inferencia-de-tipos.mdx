@@ -110,6 +110,8 @@ Hay que fiarse de las pocas líneas del núcleo. De todo lo demás se encarga el
 
 Vuelve a `fn x => x + 1`. Has mirado alrededor de `x`, y hay una manera de hacerlo que no necesita ojo ni experiencia. Donde no se sepa un tipo se pone una letra, como en un problema de álgebra. Cada trozo del programa dice algo de esas letras, y cuando lo ha dicho todo se despejan.
 
+{/* sin enlazar: tipo de una función */}
+
 El tipo de una función se escribe con una flecha, `int -> bool`, que se lee «recibe un entero y da verdadero o falso». Si la función devuelve otra función, hay dos flechas. `+` recibe un entero y devuelve la función que le suma ese entero a otro, así que es `int -> int -> int`, y se agrupa por la derecha, `int -> (int -> int)`. (En el ML de Edimburgo solo había números enteros, y eso nos ahorra de momento la pregunta de Strachey.)
 
 Para apuntar lo que dice cada trozo bastan cuatro reglas, una por cada cosa que puede haber en un programa:
@@ -247,7 +249,7 @@ Son las cuatro reglas del principio, con dos cambios. Al encontrar un nombre se 
 
 `fn x => x` tiene muchos tipos. Es `int -> int`, porque si le das un entero devuelve un entero. También es `bool -> bool`, y `(int * bool) -> (int * bool)`. El algoritmo podría haber contestado cualquiera de ellos sin mentir, y ha dicho `'a -> 'a`.
 
-Los otros tres salen de ese cambiando `'a` por algo, y de los otros no se puede volver a él. A un tipo del que salen todos los demás tipos correctos de un programa se le llama <T id="tipo">tipo</T> *principal*. Newman, Curry, Hindley y Milner dieron métodos distintos y todos lo encuentran <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.4, p. 29" />.
+Los otros tres salen de ese cambiando `'a` por algo, y de los otros no se puede volver a él. A un tipo del que salen todos los demás tipos correctos de un programa se le llama <T id="tipo">tipo</T> *principal*. Newman, Curry, Hindley y Milner llegaron cada uno por su lado, y los métodos de los cuatro lo encuentran <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.4, p. 29" />.
 
 Que exista uno mejor que todos tiene consecuencias prácticas. No hay que elegir, así que el compilador no necesita adivinar qué querías. Da igual por dónde empiece a recorrer el programa. Y una función se puede compilar sola y guardar con su tipo, porque nadie que la use después va a necesitar otro que no salga de ese.
 
@@ -274,7 +276,7 @@ Hay 21 867. Muchos son disparates, como `1 true`. De cada uno se busca el tipo
   <Respuesta>
   <Salida ejemplo="inferencia/w" paso="censo" />
 
-  De los 11 443 que tienen tipo, ninguno sale mal. De los 10 424 que no lo tienen, 4 490 van perfectamente.
+  De los 11 443 que tienen tipo, ninguno sale mal. De los 10 424 que no lo tienen, 4490 van perfectamente.
 
   </Respuesta>
 </Predice>
@@ -340,17 +342,25 @@ De aquí salen resultados que se pueden probar. Una función que recibe una list
 
 Con `invierte` y `sin_el_ultimo` sale igual. Con `ordena` no, porque compara los elementos, y como eso no lo puede hacer sin saber qué son, su tipo tiene que confesarlo y pedir además con qué se comparan. Si alguien te enseña una función de tipo `'a list -> 'a list` y dice que ordena, no hace falta leerla para saber que no es verdad.
 
-Esto se cumple si el lenguaje no deja hacer trampas. Java las deja, porque cualquier objeto sabe cuál es su clase y se le puede preguntar:
+Esto se cumple si el lenguaje no deja hacer trampas. Ni Java ni Rust dejan sumarle 1 a una `T`, porque nadie ha dicho que lo que venga se pueda sumar. Así lo cuenta Rust:
+
+<Codigo ejemplo="inferencia/parametrica" archivo="solo.rs" />
+
+<Salida ejemplo="inferencia/parametrica" paso="solo" />
+
+La trampa está en preguntar de qué tipo es lo que ha llegado. En Java cualquier objeto sabe cuál es su clase, y se le puede preguntar:
 
 <Codigo ejemplo="inferencia/parametrica" archivo="Mira.java" region="igual" />
 
 <Salida ejemplo="inferencia/parametrica" paso="mira" />
 
-La función promete un `T` a cambio de un `T`, y suma 1 si resulta que es un entero. Rust se toma el tipo más en serio. Ni siquiera deja sumar mientras no se diga que lo que venga se puede sumar:
+La función promete una `T` a cambio de una `T`, y suma 1 si resulta que es un entero. En su cabecera no se nota nada. Rust también tiene una manera de hacerlo, que es mirar el dato como un `Any`, el tipo de lo que puede ser cualquier cosa, y probar si dentro hay un `i32`:
 
-<Codigo ejemplo="inferencia/parametrica" archivo="solo.rs" />
+<Codigo ejemplo="inferencia/parametrica" archivo="mira.rs" region="igual" />
 
-<Salida ejemplo="inferencia/parametrica" paso="solo" />
+<Salida ejemplo="inferencia/parametrica" paso="mira-rust" />
+
+Aquí algo se ve. Para poder preguntar ha habido que escribir `T: 'static` en la cabecera, que pide que el dato no lleve dentro nada prestado por un rato. Es una pista floja, porque también se pide por otras razones, pero de una cabecera que no la lleva uno puede fiarse un poco más en Rust que en Java.
 
 ## Las cuatro clases de Cardelli y Wegner
 
@@ -391,9 +401,9 @@ Recibe una `List` sin más y devuelve un `Object`. Del `T` no queda nada en la l
 
 <Desarrolla tema="clases-de-tipos" />
 
-Queda el `+`. El ML de Edimburgo se libró del problema porque solo tenía enteros <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.6, p. 33" />. En cuanto hay enteros y reales, `fn x => x * x` es un problema. El `*` de dentro puede ser cualquiera de los dos. El primer Standard ML rechazaba funciones así, y a los principiantes les parecía un misterio. En 1997 se decidió que, a falta de más datos, son enteros <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.7, nota 44, p. 33" />. La función deja de ser un misterio y deja de valer para reales.
+Queda el `+`. El ML de Edimburgo se libró del problema porque solo tenía enteros <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.6, p. 33" />. En cuanto hay enteros y reales, `fn x => x * x` es un problema. El `*` de dentro puede ser cualquiera de los dos. El primer Standard ML rechazaba funciones así, y a los principiantes les parecía un misterio. En 1997 se decidió que, a falta de más datos, son enteros <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.6, nota 44, p. 33" />. La función deja de ser un misterio y deja de valer para reales.
 
-A finales de 1987 un comité se puso a diseñar un lenguaje nuevo, Haskell, con la norma de no inventar nada y usar solo ideas ya probadas. Al llegar a los números y a la igualdad vieron que no había ninguna solución que copiar. En febrero de 1988, Philip Wadler propuso una en un correo <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§3.4, p. 8" />. Rust la tomó de Haskell <F id="05-2026-rust-reference-influences" en="«Influences»" />, y ahí se puede ejecutar:
+A finales de 1987 un comité se puso a diseñar un lenguaje nuevo, Haskell, con la norma de no inventar nada y usar solo ideas ya probadas. Al llegar a los números y a la igualdad vieron que no había ninguna solución que copiar. En febrero de 1988, Philip Wadler propuso una en un correo <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§3.3, p. 8" />. Rust la tomó de Haskell <F id="05-2026-rust-reference-influences" en="«Influences»" />, y ahí se puede ejecutar:
 
 <Codigo ejemplo="inferencia/diccionarios" archivo="cuadrado.rs" region="clase" />
 
@@ -413,13 +423,13 @@ Las dos versiones hacen lo mismo. En la segunda, quien llama elige el diccionari
 
 Con esto lo *ad hoc* queda dentro de lo paramétrico. `cuadrado` no sabe qué le ha tocado y sigue sin poder mirarlo. Solo puede usar lo que viene en el diccionario. (Rust no pasa el diccionario al ejecutar, porque hace una copia de `cuadrado` para cada tipo, como C++ <F id="10-2026-the-rust-programming-language-print" en="«Performance of Code Using Generics»" />. En Haskell suele viajar de verdad, como un parámetro más <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§6.1, p. 17" />.)
 
-El comité adoptó las clases por aclamación, siendo una idea radical que nadie había probado <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§3.4, p. 9" />. Años después reconocían que se habían saltado su propia norma <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§2, p. 4" />.
+El comité adoptó las clases por aclamación, siendo una idea radical que nadie había probado <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§3.3, p. 9" />. Años después reconocían que se habían saltado su propia norma <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§2, p. 4" />.
 
 ## Una caja que cambia
 
 <Desarrolla tema="estado-mutable-y-restriccion-de-valores" />
 
-Hasta aquí, un nombre vale siempre lo mismo. ML tiene también variables que cambian. `ref v` hace una caja con `v` dentro, `!r` mira lo que hay en la caja y `r := v` lo cambia por otra cosa. Mira este programa, que mete en la caja la función que devuelve lo que le dan:
+Hasta aquí, un nombre vale siempre lo mismo. ML tiene también variables que cambian. `ref v` hace una caja con `v` dentro, `!r` mira lo que hay en la caja y `r := v` lo cambia por otra cosa. (En ML, lo que da `r := v` no sirve para nada. En el nuestro da `v`, para no tener que explicar otro tipo.) Mira este programa, que mete en la caja la función que devuelve lo que le dan:
 
 ```txt
 let r = ref (fn x => x) in (r := (fn n => n + 1), (!r) true)
@@ -435,7 +445,7 @@ El algoritmo, tal como lo dejamos en el `let`, lo acepta:
 
 La caja contiene una `t1 -> t1`. Al llegar al `let`, `t1` queda libre y cada `r` tiene su copia, de manera que al escribir es una caja de `int -> int` y al leer es otra de `bool -> bool`, aunque la caja sea la misma. Lo que se había demostrado deja de ser verdad.
 
-El problema ya estaba en el primer ML, que tenía variables que cambian <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.4, p. 29" />, y Milner avisaba en su artículo de que la asignación complicaba la demostración <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 350" />. El primer arreglo fue tener variables de tipo de dos clases, y que las de la segunda, las que podían acabar en una caja, no siempre quedaran libres. En la revisión de Standard ML de 1997 lo cambiaron por una regla de una línea <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.4, pp. 30 a 32" />:
+El problema ya estaba en el primer ML, que tenía variables que cambian <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.4, p. 29" />, y Milner avisaba en su artículo de que la asignación complicaba la demostración <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 350" />. Aquel ML lo tapaba con unas condiciones sobre dónde se podía declarar y cambiar una variable, que los autores de su historia llaman oscuras. Standard ML empezó con dos clases de variables de tipo, y las de la segunda, las que podían acabar en una caja, no siempre quedaban libres. En la revisión de Standard ML de 1997 lo cambiaron por una regla de una línea <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.4, pp. 30 a 32" />:
 
 <Codigo ejemplo="inferencia/w" archivo="w.py" region="valores" />
 
@@ -458,8 +468,8 @@ A muchos programadores esto les llegó con Java, en 2004, y parece una cosa de J
 | Lenguaje | Cuándo | Lo que dicen sus autores |
 |---|---|---|
 | CLU | Está en el manual preliminar de enero de 1975, y al principio se comprobaba al ejecutar <F id="05-1992-liskov-hopl2-history-of-clu" en="apéndice, p. 20" /> | Su autora no supo de ML hasta finales de los setenta <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.6, p. 12" /> |
-| ML | Funcionaba dentro de LCF casi dos años antes de que se publicara la teoría, en 1978 <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 349" /> | Milner cita a CLU, Alphard y Euclid como lenguajes que buscaban una flexibilidad parecida <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 349" /> |
-| C++ | Las plantillas se presentaron en octubre de 1988 y llegaron al compilador de AT&T en la versión 3.0, de septiembre de 1991 <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§6.3" /> | Stroustrup reconoce influencias de Ada, CLU y ML en C++, sin decir en qué <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§9.3.1" /> |
+| ML | Funcionaba dentro de LCF casi dos años antes de que se publicara la teoría, en 1978 <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 349" /> | Milner nombra a CLU, Alphard y Euclid entre los lenguajes en los que uno define sus propios tipos con sus operaciones, como en ML <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 349" /> |
+| C++ | Las plantillas se presentaron en octubre de 1988 y llegaron al compilador de AT&T en la versión 3.0, de septiembre de 1991 <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§6.3" /> | En 1986, Stroustrup ya había escrito que Ada, CLU y ML tenían tipos con parámetros y que a C++ le hacían falta <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§3.7, pp. 30 y 31" /> |
 | GJ | Una ampliación de Java publicada en 1998 | Su antecesor, Pizza, deducía los tipos con una variante de Hindley-Milner, y GJ pasó a mirar solo lo que hay en la propia llamada <F id="08-paper-1998-bracha-odersky-wadler-gj" en="p. 3" /> |
 | Java 5.0 | Septiembre de 2004 <F id="09-2026-jvms27" en="§1.2, tabla 1.2-A, y §4.7, tabla 4.7-A" /> | Los ángulos de `List<String>` ya estaban en GJ, que los eligió porque le sonarían a quien viniera de C++ <F id="08-paper-1998-bracha-odersky-wadler-gj" en="p. 5" /> |
 

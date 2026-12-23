@@ -1,16 +1,16 @@
 {
   "id": "inferencia/w",
-  "huella": "9725bf62179fd16fa1cf77d5a9672b576208b8046e09c17a8df9a25f1086b21a",
+  "huella": "ef69f09c174bd78712d565f3e606182e2b02caa346233d87c470e2bcfbf6efe9",
   "huellas": {
-    "manifiesto": "ef6235c8e72de2c35369752d3c36df0392fbd8dc775dba0e525c15a9bac63a93",
+    "manifiesto": "f6865a7703295f9707f4307a0d78b882118cf4109937e4c31626998c6a587cbc",
     "archivos": [
       {
         "nombre": "ml.py",
-        "huella": "913cf3d1b0b37d7a1ebfb60507e2ebe5e44a86e5894dfaa2860d7fcf4f385dca"
+        "huella": "c0b9fa20b109cee6f8b9555134f35995c2dadbe6725e5ce4609288c15f8a1658"
       },
       {
         "nombre": "tipos.py",
-        "huella": "a3f8eb8693274a7d11ba4f67a96573e21e33ea61b58584f17750f0f426218081"
+        "huella": "844682f166177c4bb030ef6e0447364716c80635cca4420dee15f06ce20ca594"
       },
       {
         "nombre": "ecuaciones.py",
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "ejecuta.py",
-        "huella": "163c624f40b13c593426dbe2c0a62f338d40bab7a04c8b563b5e1dd2fe36e939"
+        "huella": "f418407a49304733689f208899cadeeeffcdfb34f3a79a667c927be7fe3ecccd"
       },
       {
         "nombre": "listas.py",
@@ -34,7 +34,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:50:59.422Z",
+  "ejecutado": "2026-12-23T08:53:08.997Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -135,6 +135,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "let r = ref (fn x => x) in (r := (fn n => n + 1), (!r) true)\n  sale mal: se ha sumado true, que no es un entero\n",
+      "errores": ""
+    },
+    {
+      "id": "contador",
+      "orden": "python3 ejecuta.py 'let r = ref 1 in (r := !r + 1, !r)' 'let g = fn a => fn b => fn c => fn d => fn e => d in (g, !(1, 2))'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "let r = ref 1 in (r := !r + 1, !r)\n  = (2, 2)\nlet g = fn a => fn b => fn c => fn d => fn e => d in (g, !(1, 2))\n  sale mal: se ha usado (1, 2) como si fuera una caja\n",
       "errores": ""
     },
     {

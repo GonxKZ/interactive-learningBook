@@ -27,7 +27,13 @@ def suma(a):
         return a + b
     return con
 
+def abre(caja):
+    if not isinstance(caja, list):
+        raise SaleMal(f"se ha usado {escrito(caja)} como si fuera una caja")
+    return caja
+
 def guarda(caja):
+    abre(caja)
     def con(valor):
         caja[0] = valor
         return valor
@@ -36,9 +42,11 @@ def guarda(caja):
 def escrito(valor):
     if isinstance(valor, tuple):
         return f"({escrito(valor[0])}, {escrito(valor[1])})"
+    if isinstance(valor, list):
+        return "una caja"
     return "una función" if callable(valor) else str(valor).lower()
 
-DE_FABRICA = {"+": suma, "ref": lambda valor: [valor], "!": lambda caja: caja[0], ":=": guarda}
+DE_FABRICA = {"+": suma, "ref": lambda valor: [valor], "!": lambda caja: abre(caja)[0], ":=": guarda}
 
 if __name__ == "__main__":
     for texto in sys.argv[1:]:

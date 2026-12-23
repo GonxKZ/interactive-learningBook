@@ -144,6 +144,17 @@
       }
     },
     {
+      "id": "contador",
+      "titulo": "Primero se suma y después se guarda",
+      "orden": "python3 ejecuta.py 'let r = ref 1 in (r := !r + 1, !r)' 'let g = fn a => fn b => fn c => fn d => fn e => d in (g, !(1, 2))'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "= (2, 2)"
+        }
+      }
+    },
+    {
       "id": "sin-tipo",
       "titulo": "Un programa sin tipo que va bien",
       "orden": "python3 ejecuta.py '(fn f => (f 1, f true)) (fn x => x)'",

@@ -29,6 +29,8 @@ const FICHA = /=>|:=|[A-Za-z_]\w*|\d+|[()=,+!]/y;
 const RESERVADAS: ReadonlySet<string> = new Set(['fn', 'let', 'in', 'true', 'false']);
 const ES_NOMBRE = /^[A-Za-z_]\w*$/;
 
+type Signo = '+' | ':=';
+
 class NoSeEntiende extends Error {}
 
 function enFichas(texto: string): readonly string[] {
@@ -114,15 +116,15 @@ class Lector {
     return this.#operacion();
   }
 
-  /** `a + b` es una llamada como las demás, `((+ a) b)`. */
-  #operacion(): Nodo {
-    let izquierda = this.#llamadas();
-    while (this.#ficha === '+' || this.#ficha === ':=') {
-      const cual = this.#ficha;
+  /** `a + b` es una llamada como las demás, `((+ a) b)`. En `r := !r + 1` se suma antes de guardar. */
+  #operacion(signo: Signo = ':='): Nodo {
+    const lado = (): Nodo => (signo === ':=' ? this.#operacion('+') : this.#llamadas());
+    let izquierda = lado();
+    while (this.#ficha === signo) {
       this.#sitio += 1;
-      const operador: Nodo = { clase: 'nombre', numero: this.#numero(), cual };
+      const operador: Nodo = { clase: 'nombre', numero: this.#numero(), cual: signo };
       const conUno: Nodo = { clase: 'llamada', numero: this.#numero(), funcion: operador, dato: izquierda };
-      izquierda = { clase: 'llamada', numero: this.#numero(), funcion: conUno, dato: this.#llamadas() };
+      izquierda = { clase: 'llamada', numero: this.#numero(), funcion: conUno, dato: lado() };
     }
     return izquierda;
   }
@@ -221,10 +223,20 @@ const escribirMira = (nodo: Nodo): string | null =>
     ? `!${suelto(nodo.dato)}`
     : null;
 
-const esOperador = (nodo: Nodo): nodo is Nodo & { readonly clase: 'nombre' } =>
-  nodo.clase === 'nombre' && (nodo.cual === '+' || nodo.cual === ':=');
+const signoDe = (nodo: Nodo): Signo | null =>
+  nodo.clase === 'nombre' && (nodo.cual === '+' || nodo.cual === ':=') ? nodo.cual : null;
 
-const llamado = (nodo: Nodo): string => (nodo.clase === 'llamada' ? escribir(nodo) : suelto(nodo));
+/** El signo de una operación con sus dos lados. */
+const operacionDe = (nodo: Nodo): Signo | null =>
+  nodo.clase === 'llamada' && nodo.funcion.clase === 'llamada' ? signoDe(nodo.funcion.funcion) : null;
+
+/** Lo que va a un lado de un signo. Entre paréntesis si, sin ellos, se leería otra cosa. */
+function deLado(nodo: Nodo, signo: Signo, derecho: boolean): string {
+  const suyo = operacionDe(nodo);
+  if (suyo === null) return nodo.clase === 'llamada' ? escribir(nodo) : suelto(nodo);
+  const seLeeBien = suyo === signo ? !derecho : suyo === '+';
+  return seLeeBien ? escribir(nodo) : `(${escribir(nodo)})`;
+}
 
 /** El trozo de programa, con los paréntesis que hacen falta. A una suma a medias se le ve que le falta un lado. */
 export function escribir(nodo: Nodo): string {
@@ -243,14 +255,13 @@ export function escribir(nodo: Nodo): string {
       const { funcion, dato } = nodo;
       const mira = escribirMira(nodo);
       if (mira !== null) return mira;
-      if (esOperador(funcion)) return `${llamado(dato)} ${funcion.cual}`;
-      if (funcion.clase === 'llamada' && esOperador(funcion.funcion))
-        return `${llamado(funcion.dato)} ${funcion.funcion.cual} ${esSuma(dato) ? suelto(dato) : llamado(dato)}`;
-      const parentesis = esSuma(funcion) || escribirMira(funcion) !== null;
-      return `${parentesis ? `(${escribir(funcion)})` : llamado(funcion)} ${suelto(dato)}`;
+      const aMedias = signoDe(funcion);
+      if (aMedias !== null) return `${deLado(dato, aMedias, false)} ${aMedias}`;
+      const signo = operacionDe(nodo);
+      if (signo !== null) return `${escribir(funcion)} ${deLado(dato, signo, true)}`;
+      const seguida = funcion.clase === 'llamada' && operacionDe(funcion) === null;
+      const antes = escribirMira(funcion) === null && (seguida || suelto(funcion) === escribir(funcion));
+      return `${antes ? escribir(funcion) : `(${escribir(funcion)})`} ${suelto(dato)}`;
     }
   }
 }
-
-const esSuma = (nodo: Nodo): boolean =>
-  nodo.clase === 'llamada' && nodo.funcion.clase === 'llamada' && esOperador(nodo.funcion.funcion);

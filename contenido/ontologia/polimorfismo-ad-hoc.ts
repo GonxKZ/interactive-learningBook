@@ -21,8 +21,9 @@ export default definirTermino({
   ],
   lenguajes: {
     c: {
-      como: 'Los operadores de la aritmética, y poco más. Una función propia no puede repetir nombre.',
-      codigo: '1 + 2      // suma de enteros\n1.0 + 2    // el 2 se convierte',
+      como: 'Los operadores de la aritmética. Una función no puede repetir nombre, pero `_Generic` elige una según el tipo.',
+      codigo:
+        '1 + 2      // suma de enteros\n1.0 + 2    // el 2 se convierte\n_Generic(x, int: abs, double: fabs)(x)',
     },
     cpp: {
       como: 'Varias funciones con el mismo nombre, y operadores con definición propia.',

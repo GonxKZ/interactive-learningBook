@@ -34,7 +34,10 @@ class Par:              # (a, b)
 # endregion
 
 def lee(texto):
-    fichas = re.findall(r"=>|:=|[A-Za-z_]\w*|\d+|[()=,+!;]", texto) + [None]
+    fichas = re.findall(r"=>|:=|[A-Za-z_]\w*|\d+|\S", texto) + [None]
+    for ficha in fichas[:-1]:
+        if not re.fullmatch(r"=>|:=|\w+|[()=,+!]", ficha):
+            raise SyntaxError(f"aquí no se usa «{ficha}»")
 
     def toma(esperada=None):
         ficha = fichas.pop(0)
@@ -55,15 +58,22 @@ def lee(texto):
             valor = expresion()
             toma("in")
             return Let(nombre, valor, expresion())
-        return suma()
+        return asigna()
 
     # `a + b` es una llamada como las demás: ((suma a) b).
-    def suma():
-        izquierda = llamadas()
-        while fichas[0] in ("+", ":="):
-            operador = toma()
-            izquierda = Llamada(Llamada(Nombre(operador), izquierda), llamadas())
+    def operacion(signo, lado):
+        izquierda = lado()
+        while fichas[0] == signo:
+            toma()
+            izquierda = Llamada(Llamada(Nombre(signo), izquierda), lado())
         return izquierda
+
+    # En `r := !r + 1` primero se suma y después se guarda.
+    def asigna():
+        return operacion(":=", suma)
+
+    def suma():
+        return operacion("+", llamadas)
 
     def llamadas():
         funcion = pieza()

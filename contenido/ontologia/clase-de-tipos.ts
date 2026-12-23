@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Un conjunto de operaciones con nombre, y la lista de [[tipo|tipos]] que las tienen. Una función puede pedir que su tipo esté en la lista y usar esas operaciones sin saber cuál es.',
   frontera:
-    'No tiene que ver con las clases de los objetos. Aquí los que pertenecen a una clase son tipos y no valores, y no se hereda ningún código. Se puede añadir a la lista un tipo que ya existía, sin tocarlo.',
+    'No tiene que ver con las clases de los objetos. Aquí los que pertenecen a una clase son tipos y no valores. Puede traer operaciones ya escritas, que se apoyan en las que pone cada tipo. Se puede añadir a la lista un tipo que ya existía, sin tocarlo.',
   falsosAmigos: [
     {
       palabra: 'clase',

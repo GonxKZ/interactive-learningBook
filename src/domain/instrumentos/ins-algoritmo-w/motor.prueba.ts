@@ -108,6 +108,13 @@ describe('al ejecutarlo', () => {
     expect(textos.at(-1)).toContain('Se había aceptado, y no se debía.');
   });
 
+  it('primero se suma y después se guarda', () => {
+    expect(resultadoDe(historia('let r = ref 1 in (r := !r + 1, !r)').estado)).toEqual({
+      clase: 'bien',
+      escribe: '(2, 2)',
+    });
+  });
+
   it('un programa con tipo puede no acabar', () => {
     const { estado } = historia('let r = ref (fn x => x) in let f = fn n => (!r) n in (r := f, f 1)');
     expect(tipoDe(estado)).not.toBeNull();
@@ -142,6 +149,11 @@ describe('leer lo que se escribe', () => {
     '(fn x => x) (fn y => y 1)',
     '(1 + 2, !(ref 3))',
     'fn c => !c + 1',
+    'fn r => r := !r + 1',
+    'fn r => (r := 1) + 2',
+    'fn r => 1 + (r := 2)',
+    'fn r => fn s => r := (s := 1)',
+    '(!(ref (fn x => x))) 1',
   ])('%s se escribe igual', (programa) => {
     const lectura = leer(programa);
     expect(lectura.bien && escribir(lectura.arbol)).toBe(programa);

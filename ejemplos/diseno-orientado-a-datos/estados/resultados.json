@@ -1,0 +1,57 @@
+{
+  "id": "diseno-orientado-a-datos/estados",
+  "huella": "a5b9e38e35aefd09363d44f73633ea479f1ab7e698a31744ce24750647537904",
+  "huellas": {
+    "manifiesto": "0baffa4e4d6af67efa8d7377c98fcee8530d26c00d94003c8664bcb057f30463",
+    "archivos": [
+      {
+        "nombre": "estados.cpp",
+        "huella": "58076cd06ed8e89060bb6e9db3c7a83ba358317462c42cf3fec8a08ce181352b"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "97c387ccc9a5954518ad295d118bdc5c9e68bf4c236707178fc7fbd7c85ebc71"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:45:35.432Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && ./estados igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pregunta  996408.6250\ncolumna   996408.6250\ntabla     996408.6250\n",
+      "errores": ""
+    },
+    {
+      "id": "arden",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && sh contar.sh pregunta columna tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              líneas  instrucciones  saltos fallados\npregunta       10001          51786              345\ncolumna          639          52378              343\ntabla            284           5646                9\n",
+      "errores": ""
+    },
+    {
+      "id": "clases",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && sh contar.sh virtuales por_clase",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              líneas  instrucciones  saltos fallados\nvirtuales       6271         159876             7486\npor_clase       3754          92497               34\n",
+      "errores": ""
+    },
+    {
+      "id": "cambian",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && sh contar.sh cambian",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cambian de cien    con etiqueta   con tablas\n              0          100002        25065\n              1          100898        27989\n              5          104512        36864\n             10          108992        45549\n             20          118071        61949\n             40          136251        94474\n",
+      "errores": ""
+    }
+  ]
+}

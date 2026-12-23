@@ -1,0 +1,67 @@
+{
+  "id": "diseno-orientado-a-datos/estados",
+  "titulo": "Preguntar por el estado o tener una tabla por estado",
+  "archivos": [
+    "estados.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "igual",
+      "titulo": "La vida que queda tras 128 fotogramas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && ./estados igual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "996408.6250"
+        }
+      }
+    },
+    {
+      "id": "arden",
+      "titulo": "Trescientas que arden entre diez mil",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && sh contar.sh pregunta columna tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tabla"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "clases",
+      "titulo": "Cuatro clases, mezcladas y por separado",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && sh contar.sh virtuales por_clase",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por_clase"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "cambian",
+      "titulo": "Lo que cuesta cambiar de tabla",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror estados.cpp -o estados && sh contar.sh cambian",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

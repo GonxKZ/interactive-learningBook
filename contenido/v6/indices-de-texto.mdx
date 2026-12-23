@@ -1,0 +1,509 @@
+Abre el buscador de este libro y escribe «memcp». Salen decenas de páginas con `memcpy`. Ahora quítale la primera letra en lugar de la última y busca «emcpy».
+
+<Predice id="sin-la-primera-letra" pregunta="¿Qué páginas salen al buscar «emcpy»?">
+  <Opcion>Las mismas</Opcion>
+  <Opcion>Las mismas y alguna más</Opcion>
+  <Opcion correcta>Ninguna por tener `memcpy`</Opcion>
+  <Respuesta>
+  Ninguna por tener `memcpy`. Si sale alguna es porque tiene otra palabra que empieza parecido.
+  </Respuesta>
+</Predice>
+
+El buscador no lee las páginas. Al construir el libro se apuntó qué palabras hay en cada una, y lo que se mira al buscar es ese índice. Por eso contesta tan deprisa, y por eso solo entiende de palabras.
+
+Los índices de este capítulo encuentran cualquier trozo, empiece donde empiece. Hacen falta en los textos que no tienen palabras, y el más conocido es el genoma humano, tres mil millones de letras seguidas de un alfabeto de cuatro. El primero que veremos ocupa quince veces lo que el texto. El último ocupa menos que el texto, y además lo lleva dentro.
+
+Los tiempos están medidos en un portátil en modo de ahorro y con otros programas en marcha. Las proporciones se repiten de una vez a otra, y las cifras sueltas bailan.
+
+## Preparar el texto y no el patrón
+
+<Desarrolla tema="preparar-el-texto" />
+
+En <C id="algoritmos-de-cadenas" /> lo que se preparaba era el patrón, y el texto se leía entero en cada búsqueda. Cuando el texto no cambia y se le van a hacer muchas preguntas, interesa lo contrario <F id="mit-6851-lec16" en="§1, p. 1" />.
+
+Con palabras es fácil. Se apunta en qué párrafos sale cada una y se ordenan. Este programa lo hace con tres capítulos del libro:
+
+<Codigo ejemplo="indices-de-texto/libro" archivo="palabras.py" region="indice" />
+
+Es un <T id="indice-invertido" adelanto="Una lista de palabras en la que cada una dice en qué sitios sale, al revés que un texto, que dice qué palabras hay en cada sitio.">índice invertido</T>. `bisect_left` busca partiendo la lista por la mitad, y como las palabras están en orden, todas las que empiezan por «servid» van seguidas. Las que lo llevan en otro sitio están repartidas por la lista entera:
+
+<Salida ejemplo="indices-de-texto/libro" paso="palabras" />
+
+En un buscador es un buen trato, porque casi nadie busca el final de una palabra y el índice es pequeño. En una cadena de ADN no hay palabras que apuntar.
+
+Lo que se puede gastar en preparar un índice depende de cuántas veces se vaya a usar. Aquí hay 16 millones de letras al azar, y se busca en ellas leyéndolas enteras con `memmem`, que ya salió en el capítulo anterior, y con el array que veremos enseguida:
+
+<Salida ejemplo="indices-de-texto/fm" paso="compensa" />
+
+Una pregunta suelta se contesta leyendo, y a partir de unos cientos el índice ya ha salido gratis. Lo que se tarda en leer crece con el texto, así que con un genoma entero son varios segundos por pregunta, mientras que lo que tarda el índice apenas cambia.
+
+## Todos los finales
+
+<Desarrolla tema="arbol-de-sufijos" />
+
+Busca «ta» en «patata». Está en la tercera letra, y si desde ahí sigues leyendo hasta acabar sale «tata». También está en la quinta, y desde ahí sale «ta». Un trozo cualquiera de un texto es el principio de alguno de sus finales, y por eso, si se guardan todos los finales y se pueden buscar por cómo empiezan, se puede encontrar cualquier trozo. A esos finales se les llama **sufijos**, aunque en gramática la palabra quiera decir otra cosa.
+
+Para guardarlos así sirve un <T id="arbol-radix">árbol radix</T>. Los finales que empiezan igual comparten camino, y se separan en la primera letra distinta. El de todos los finales de un texto se llama **árbol de sufijos** <F id="mit-6851-lec16" en="§3, p. 5" />.
+
+Antes hay que añadirle al texto una letra que no tenga, y se suele usar el \$. Sin ella, «ta» sería un final y también el principio de otro, y acabaría a mitad de una rama, donde no hay nada en que apuntarlo.
+
+<Codigo ejemplo="indices-de-texto/arbol" archivo="arbol.py" region="mete" />
+
+Cada nodo es un diccionario de Python, y cada hoja, un número, el sitio en que empieza ese final. Para buscar se baja letra a letra. Si se puede bajar el patrón entero, está, y sus apariciones son todas las hojas que hay debajo:
+
+<Codigo ejemplo="indices-de-texto/arbol" archivo="arbol.py" region="busca" />
+
+<Salida ejemplo="indices-de-texto/arbol" paso="arbol" />
+
+El tiempo depende de lo que mide el patrón, y el texto puede ser tan largo como se quiera. El árbol contesta también otras preguntas. El trozo más largo que se repite es el que lleva al nodo más hondo con ramas, y si cada nodo guarda cuántas hojas tiene debajo, contar apariciones es leer un número <F id="mit-6851-lec16" en="§3.1, pp. 5-6" />.
+
+Parece que tendría que ser enorme, porque los finales de un texto de *n* letras suman entre todos unas *n*²/2. Pero no hay que copiarlos. En cada rama basta con apuntar de qué letra a qué letra del texto va <F id="mit-6851-lec16" en="§3, p. 5" />. Y nodos hay pocos. Cada final es una hoja, y cada nodo de dentro separa al menos dos caminos, así que no puede haber más nodos de dentro que hojas. En las últimas líneas de la salida, con todo aes, se llega a dos por letra, y no se puede pasar de ahí.
+
+El tamaño crece entonces como el texto, y suena bien hasta que se hacen las cuentas. De cada nodo hay que saber dónde empieza y acaba su rama, cuál es su primer hijo y cuál es su hermano. Son cuatro números de cuatro bytes, y con cuatro letras al azar, que da 1,6 nodos por cada una, salen 26 bytes donde había uno. El árbol de MUMmer, un programa que compara genomas, son 47 GB para el humano <F id="jhu-langmead-2015-sa" en="p. 3" />.
+
+Nuestra función es además lenta, porque baja desde arriba con cada final. Weiner, McCreight, Ukkonen y Farach encontraron maneras de construirlo en un tiempo proporcional al texto <F id="mit-6851-lec16" en="§5, p. 9" />. No las vamos a ver, porque el árbol se puede quitar de en medio.
+
+## Quedarse con las hojas
+
+<Desarrolla tema="array-de-sufijos" />
+
+Vuelve al dibujo del árbol, léelo de arriba abajo y fíjate solo en los números. Son 6, 5, 3, 1, 0, 4 y 2, y es el orden alfabético de los finales. Un <Define id="array-de-sufijos">array de sufijos</Define> es esa lista de números <F id="mit-6851-lec16" en="§4.1, p. 7" />. El 6 es el del \$, y si solo se va a buscar en la lista no hace falta guardarlo.
+
+Los finales que empiezan por el patrón están seguidos, igual que antes las palabras. Hay que encontrar el primero y el último:
+
+<Codigo ejemplo="indices-de-texto/sufijos" archivo="sufijos.hpp" region="busca" />
+
+`equal_range` hace dos búsquedas por la mitad, una para cada extremo. El tramo que devuelve se puede recorrer, y lo que mide es cuántas veces sale el patrón. El último argumento le dice qué tiene que comparar. En la lista hay números, y de cada uno se mira el trozo de texto que empieza ahí, con tantas letras como el patrón.
+
+Con *n* letras, cada búsqueda son log₂ *n* pasos, y en cada paso se comparan como mucho las *m* del patrón. Con los tres mil millones del genoma son 32 pasos. La lista ocupa cuatro bytes por letra, 12 GB en lugar de 47 <F id="jhu-langmead-2015-sa" en="p. 3" />.
+
+<Instrumento id="ins-array-de-sufijos" />
+
+Se ha perdido algo por el camino. El árbol lee el patrón una vez, y aquí en cada paso se vuelve a comparar desde la primera letra. Además, cada paso cae en un sitio del texto que está lejos del anterior, y eso sale caro cuando el texto no cabe en la caché. Volveremos a ello al final.
+
+## Ordenar tres mil millones de finales
+
+<Desarrolla tema="duplicacion-de-prefijos" />
+
+Queda por saber cómo se consigue el orden. Lo que se le ocurre a cualquiera es ordenar los finales como se ordena cualquier lista de cadenas:
+
+<Codigo ejemplo="indices-de-texto/sufijos" archivo="sufijos.hpp" region="comparando" />
+
+<Predice id="ordenar-aes" pregunta="Con el texto de los tres capítulos, que son 114 463 bytes, esto tarda unos 50 milisegundos. ¿Y con otro igual de largo que sea todo aes?">
+  <Opcion>Menos, porque casi está ordenado</Opcion>
+  <Opcion>Más o menos lo mismo</Opcion>
+  <Opcion correcta>Varios segundos</Opcion>
+  <Respuesta>
+  Varios segundos. Para saber cuál de dos finales va antes hay que llegar a la primera letra distinta, y aquí no la hay hasta que se acaba uno de los dos. En cada comparación se leen decenas de miles de letras.
+
+  <Salida ejemplo="indices-de-texto/sufijos" paso="tiempos" />
+
+  </Respuesta>
+</Predice>
+
+Nadie busca en un texto de aes, pero mira la tercera fila. Es la mitad del texto copiada dos veces, como una carpeta que lleva dentro su copia de seguridad. Tarda el triple, y con un texto más largo la diferencia crece.
+
+La columna «doblando» no compara finales. Aprovecha que todos son trozos del mismo texto. Imagina que ya están ordenados por sus dos primeras letras y que cada uno sabe su puesto, el mismo para los que empatan. Ahora hay que ordenarlos por cuatro. Las cuatro primeras letras de «atata» son «at» y «at». El puesto de la primera mitad es el suyo, y el de la segunda es el del final que empieza dos letras más allá, que también está calculado. Comparar cuatro letras se queda en comparar dos números. A la ronda siguiente siguen siendo dos números y ya son ocho letras, y después, dieciséis.
+
+<Codigo ejemplo="indices-de-texto/sufijos" archivo="sufijos.hpp" region="doblando" />
+
+En cada ronda se ordena dos veces, primero por la segunda mitad y luego por la primera, que es como trabaja <T id="radix-sort">radix sort</T>. La primera de las dos sale casi sin hacer nada, porque el final que empieza en `i` es la segunda mitad del que empieza en `i - k`, y `sa` ya los tiene en orden. Para la otra basta con contar cuántos hay de cada puesto, como en <C id="ordenar" />, y colocarlos sin tocar el orden de los que empatan:
+
+<Codigo ejemplo="indices-de-texto/sufijos" archivo="sufijos.hpp" region="reparte" />
+
+Con «patata» son dos rondas. Debajo de cada letra está el puesto del final que empieza en ella:
+
+<Salida ejemplo="indices-de-texto/sufijos" paso="rondas" />
+
+Con dos letras empatan «ata» y «atata», que tienen el 1, y «ta» y «tata», que tienen el 3. Con cuatro ya no empata nadie y se puede parar. Con los tres capítulos hacen falta seis rondas, que son 64 letras. En el peor caso son log₂ *n*, y cada una cuesta lo mismo que leer el texto unas cuantas veces. Los autores del array de sufijos, Udi Manber y Gene Myers, propusieron ya un algoritmo que tarda eso, *n* log *n* <F id="jhu-langmead-2015-sa" en="p. 43" />.
+
+## Sin el logaritmo
+
+<Desarrolla tema="construccion-lineal" />
+
+También se puede quitar el logaritmo. El método se llama DC3, y es de Kärkkäinen, Sanders y Burkhardt <F id="mit-6851-lec16" en="§5, pp. 9-11" />. Se numeran los finales por la posición en que empiezan y se separan según lo que sobra al dividirla entre tres. Los que dejan 1 y 2 se ordenan primero, y son dos de cada tres.
+
+A cada uno se le miran las tres primeras letras. Los tríos se ordenan con tres pasadas de recuento, y a cada trío distinto se le pone un número. Si ninguno se repite, ya está. Si hay repetidos, se escriben esos números seguidos, primero los de los finales que dejan 1 y después los de los que dejan 2, y sale un texto nuevo que mide dos tercios del que había. Su array de sufijos es justo el orden que falta, así que se le pide a la misma función:
+
+<Codigo ejemplo="indices-de-texto/dc3" archivo="dc3.py" region="dc3" />
+
+El tercio que queda sale casi solo. Un final que empieza en un múltiplo de tres es una letra y, detrás, un final de los que dejan 1, que ya tiene puesto, de modo que basta con una pasada más por esa letra.
+
+Falta juntar las dos listas, y para eso hay que poder comparar uno de cada en un solo paso:
+
+<Codigo ejemplo="indices-de-texto/dc3" archivo="dc3.py" region="mezcla" />
+
+A los dos se les quitan las mismas letras de delante hasta que lo que queda de cada uno esté entre los que tienen puesto. Si uno deja 1 y el otro 0, basta con una letra, porque quedan el que deja 2 y el que deja 1. Si dejan 2 y 0 hacen falta dos, y quedan el que deja 1 y el que deja 2.
+
+Esa es la razón de que sean tercios. Con dos mitades, los pares y los impares, al quitar una letra a los dos se cambian los papeles, y nunca caen ambos en la mitad que está ordenada.
+
+Cada llamada trabaja sobre dos tercios de lo que tenía la anterior, y *n* más dos tercios de *n* más cuatro novenos, y así hasta el final, no llega a 3*n*.
+
+<Salida ejemplo="indices-de-texto/dc3" paso="dc3" />
+
+## Hasta dónde se parecen dos vecinos
+
+<Desarrolla tema="array-lcp" />
+
+En la salida de «patata» hay una columna que no hemos mirado, la de las letras que comparte cada final con el que tiene justo encima. «ata» y «atata» empiezan con las mismas tres. Esa columna es el <Define id="array-lcp">array LCP</Define>, por *longest common prefix*.
+
+Comparar cada pareja desde el principio puede costar *n*², y con un cambio de orden sale en un tiempo lineal <F id="mit-6851-lec16" en="§4.1, p. 7" />. En lugar de ir puesto por puesto, se va por el texto, de un final al que empieza una letra después:
+
+<Codigo ejemplo="indices-de-texto/sufijos" archivo="sufijos.hpp" region="kasai" />
+
+Si «atata» comparte tres letras con su vecino, al quitarles la primera a los dos queda «tata» compartiendo dos con uno que también va antes que él. Con su propio vecino, que está aún más cerca, comparte por lo menos esas dos. Así que se empieza a comparar en la tercera. `largo` baja como mucho uno por letra, y para bajar ha tenido que subir antes. Entre todas las vueltas no se comparan más de unas 2*n* letras.
+
+Con esa columna se ve lo que se repite en un texto. El mayor de sus números es lo que mide el trozo más largo que sale dos veces, y está en dos vecinos:
+
+<Codigo ejemplo="indices-de-texto/sufijos" archivo="repetido.cpp" region="repetido" />
+
+<Salida ejemplo="indices-de-texto/sufijos" paso="repetido" />
+
+Al que escribió esos capítulos se le escaparon las mismas palabras dos veces. Con el código de un programa, lo que sale así son los bloques copiados y pegados.
+
+Con el array y esa columna se puede volver a dibujar el árbol. Donde hay un cero se separan dos ramas de la raíz. Entre dos ceros, el número más pequeño dice cuántas letras tienen en común todos los de ese tramo, y por los sitios en que está se vuelve a cortar:
+
+<Codigo ejemplo="indices-de-texto/arbol" archivo="forma.py" region="monta" />
+
+<Salida ejemplo="indices-de-texto/arbol" paso="forma" />
+
+Las hojas son el array, y la columna dice a qué altura se juntan <F id="mit-6851-lec16" en="§4.2, pp. 8-9" />.
+
+Hay un tercer uso, que es buscar más deprisa. Guardando otros dos números por letra, que dicen cuánto comparten los finales por los que puede pasar la búsqueda, se evita volver a comparar y se llega a *m* + log *n* <F id="jhu-langmead-2015-sa" en="pp. 21 y 34" />. Hay también un truco que no guarda nada. Si el patrón comparte 8 letras con el final de un extremo y 5 con el del otro, comparte al menos 5 con todos los de en medio, y se puede empezar por la sexta <F id="jhu-langmead-2015-sa" en="p. 14" />.
+
+Langmead programó los dos en Python y buscó medio millón de trozos de cien letras en el genoma de una bacteria. Sin trucos tardó 103 segundos. Con el que ocupa el triple de memoria, 69. Con el que no guarda nada, 70 <F id="jhu-langmead-2015-sa" en="p. 35" />.
+
+## Un autómata con todos los trozos
+
+<Desarrolla tema="automata-de-sufijos" />
+
+Se pueden guardar todos los trozos de otra manera, con un <T id="automata-finito">autómata</T>. Se empieza en el estado 0 y se lee el trozo. Por cada letra se sigue una flecha, y si en algún momento no hay flecha, ese trozo no está en el texto:
+
+<Codigo ejemplo="indices-de-texto/automata" archivo="automata.py" region="lee" />
+
+Con un estado por cada trozo distinto habría demasiados. «patata» tiene 15, y un texto largo, casi tantos como parejas de letras. Muchos sobran. En «patata», «ta» acaba en la cuarta letra y en la sexta, y «ata» también, así que lo que se puede leer después de uno es lo mismo que después del otro. Comparten estado. «a» no va con ellos, porque acaba además en la segunda. Los estados son los grupos de trozos que acaban en los mismos sitios <F id="cpalg-2026-suffix_automaton" en="«End positions endpos»" />. El que sale de juntarlos es el <Define id="automata-de-sufijos">autómata de sufijos</Define>, el más pequeño que acepta los finales de un texto y ninguna otra cosa.
+
+Se construye añadiendo letras por la derecha. Cada letra nueva trae un estado, el del texto entero hasta ahí. A veces hay que partir en dos uno que ya estaba, porque dos trozos que iban juntos han dejado de hacerlo. En «patata» pasa con la cuarta letra. Hasta entonces «pa» y «a» solo acababan en la segunda y compartían estado. Al llegar otra a, «a» acaba también en la cuarta y «pa» no:
+
+<Codigo ejemplo="indices-de-texto/automata" archivo="automata.py" region="construye" />
+
+<Salida ejemplo="indices-de-texto/automata" paso="automata" />
+
+El primer bloque es el de «patata», y el estado que salió de aquel corte es el 5. Si lees «ata» desde el 0 pasas por el 5 y el 7 y acabas en el 9, y con «ta» llegas al mismo sitio.
+
+La tabla de en medio tiene el peor caso de todos los textos que se pueden escribir con tres letras. Los estados no pasan de 2*n* − 1. Se empieza con uno, las dos primeras letras traen uno cada una, y las demás, dos como mucho <F id="cpalg-2026-suffix_automaton" en="«Number of states»" />. Las flechas no pasan de 3*n* − 4. Para llegar a todos los estados hace falta una flecha menos que estados, 2*n* − 2. A cada una de las que sobran le corresponde un final distinto del texto, y nunca el texto entero, así que son *n* − 1 como mucho. Eso daría 3*n* − 3, y los dos topes no se pueden alcanzar a la vez <F id="cpalg-2026-suffix_automaton" en="«Number of transitions»" />.
+
+Con textos corrientes son algo más de un estado y medio y de dos flechas por letra, bastante más que los cuatro bytes del array. A cambio, el texto puede ir llegando poco a poco, y buscar cuesta un paso por letra del patrón.
+
+## Dar vueltas al texto
+
+<Desarrolla tema="transformada-de-burrows-wheeler" />
+
+El árbol y el array son números que hablan de un texto, y el texto va aparte. Lo que viene ahora guarda el texto mismo, con las letras en otro orden.
+
+En 1994 Michael Burrows y David Wheeler propusieron una manera de comprimir textos <F id="jhu-langmead-2015-bwt" en="p. 2" />. Empieza así. Se escribe el texto empezándolo en cada una de sus letras y dando la vuelta al llegar al final, se ponen en orden todas esas vueltas y se guarda la última letra de cada una:
+
+<Codigo ejemplo="indices-de-texto/bwt" archivo="bwt.py" region="transforma" />
+
+<Salida ejemplo="indices-de-texto/bwt" paso="vueltas" />
+
+A la primera columna se la llama F, de *first*, y a la última, L. La L es la <Define id="transformada-de-burrows-wheeler">transformada de Burrows-Wheeler</Define>. De la columna de números de la derecha hablamos en el apartado siguiente.
+
+En la práctica nadie escribe las vueltas. El \$ corta cualquier comparación antes de llegar a lo que se ha dado la vuelta, así que el orden es el de los finales. Y la última letra de cada vuelta es la que va en el texto justo delante de ese final. Con el array de sufijos, L sale en una pasada <F id="jhu-langmead-2015-bwt" en="p. 6" />.
+
+Con ese orden, cada letra se ha colocado según lo que viene **detrás** de ella, y eso ayuda a comprimir. Esto es lo que hay delante de cada uno de los finales de los tres capítulos que empiezan por «uer»:
+
+<Salida ejemplo="indices-de-texto/libro" paso="agrupadas" />
+
+Fuera, cuerda, querer, suerte. Delante de «uer» puede ir muy poca cosa, y como las palabras iguales quedan juntas, las letras de delante salen repetidas y seguidas.
+
+<Predice id="lo-que-ocupa-l" pregunta="¿Cuánto ocupa la columna L de los tres capítulos, comparada con el texto?">
+  <Opcion>La mitad</Opcion>
+  <Opcion>Dos tercios</Opcion>
+  <Opcion correcta>Lo mismo</Opcion>
+  <Respuesta>
+  Lo mismo. Son las mismas letras en otro orden.
+  </Respuesta>
+</Predice>
+
+La transformada no comprime, pero deja el texto de una forma que se comprime mejor. Una racha son varias letras iguales seguidas, o una sola si las de al lado son distintas, y de casi 112 000 se pasa a menos de la mitad:
+
+<Salida ejemplo="indices-de-texto/libro" paso="medidas" />
+
+El mismo texto con las letras barajadas no mejora nada, y las cuatro letras al azar, tampoco, porque lo que viene detrás no dice nada de la letra. `bzip2`, que hace esta transformada antes de comprimir, le saca partido al libro y no a los otros dos. Las filas de en medio las usaremos más adelante.
+
+## Volver al texto
+
+<Desarrolla tema="mapeo-lf" />
+
+De L se puede sacar el texto, y hace falta muy poco. F son las mismas letras ordenadas, así que se tiene sin guardarla. En cada fila, la letra de L va en el texto justo delante de la de F, porque la vuelta es un círculo. Si se supiera qué letra de F es cada letra de L, se podría ir saltando hacia atrás hasta el principio.
+
+En «patata» hay tres aes. En la salida se ve que la primera de L es la primera de F, la segunda es la segunda y la tercera es la tercera, y que las dos tes hacen lo mismo. Con cualquier texto es así.
+
+Las filas que empiezan por a están ordenadas por lo que viene después de esa a. Las aes de L van delante de sus filas, y lo que viene después de cada una es su propia fila, que también está en orden. Son las mismas aes del texto en dos listas, y las dos están ordenadas por lo mismo. Por eso la *i*-ésima a de L y la *i*-ésima de F son la misma letra, y con las demás ocurre igual <F id="jhu-langmead-2015-bwt" en="pp. 13-14" />.
+
+<Lamina id="lam-matriz-de-burrows-wheeler" recorrido="volver" />
+
+El salto de L a F es la suma de dos cuentas. La primera es cuántas letras del texto son menores que esta, que dice dónde empieza su grupo en F. La segunda, cuántas iguales hay más arriba en L:
+
+<Codigo ejemplo="indices-de-texto/bwt" archivo="bwt.py" region="lf" />
+
+<Codigo ejemplo="indices-de-texto/bwt" archivo="bwt.py" region="vuelve" />
+
+La fila 0 empieza por \$, y su última letra es la última del texto. De ahí se va saltando hasta que aparece el \$ en L, que es cuando delante no queda nada.
+
+## Buscar de atrás adelante
+
+<Desarrolla tema="busqueda-hacia-atras" />
+
+Para buscar por la mitad harían falta las letras de en medio, y no las tenemos. Paolo Ferragina y Giovanni Manzini <Hito id="ms-2000-ferragina-manzini-succinct-fmindex">vieron en 2000</Hito> que con el salto de L a F también se puede buscar <F id="ferragina-manzini-2000-fmindex" en="p. 3" />.
+
+Se empieza por la última letra del patrón. Las filas que empiezan por ella están seguidas, y se sabe cuáles son. De esas filas interesan las que tengan en L la letra anterior del patrón, y el salto lleva cada una a la fila que empieza por las dos letras. Como el salto respeta el orden, también quedan seguidas. No hay que saltar con todas. Basta con mover los dos extremos:
+
+<Codigo ejemplo="indices-de-texto/bwt" archivo="bwt.py" region="busca" />
+
+<Salida ejemplo="indices-de-texto/bwt" paso="buscar" />
+
+«tapa» se queda sin filas a la tercera letra, y ya no hace falta mirar la cuarta. Delante de «pa» no hay ninguna a.
+
+Son dos cuentas por letra del patrón. Lo que mida el texto da igual, y cuántas veces salga, también. A este índice se le llama <Define id="fm-index">índice FM</Define>, y a la manera de preguntarle, <Define id="busqueda-hacia-atras">búsqueda hacia atrás</Define>. Las siglas quieren decir, según dicen, *Full-text Minute-space*, algo así como «texto completo en un espacio diminuto». Langmead añade entre paréntesis cómo se apellidan los dos autores <F id="jhu-langmead-2015-bwt" en="p. 24" />.
+
+<Instrumento id="ins-busqueda-hacia-atras" />
+
+## Una sola línea de caché
+
+<Desarrolla tema="puntos-de-control" />
+
+Queda un detalle del que depende todo. En `van` estaba apuntado, para cada fila, cuántas letras de cada una hay por encima. Con cuatro letras son 16 bytes por fila, cuatro veces más que el array de sufijos, y si no se apunta hay que contarlas leyendo L, que son miles de millones.
+
+Lo que se hace es apuntar cada cierto número de filas y contar lo demás <F id="jhu-langmead-2015-bwt" en="pp. 33-35" />. Si las cuentas y las letras que faltan por contar están juntas, no hay que ir a la memoria más que una vez. Esto ocupa una <T id="linea-de-cache">línea de caché</T> justa:
+
+<Codigo ejemplo="indices-de-texto/fm" archivo="fm.hpp" region="bloque" />
+
+Las cuatro cuentas son 16 bytes, y quedan 48 para las letras. A dos bits cada una caben 192. A es 00, C es 01, G es 10 y T es 11, y se guardan en dos filas de bits, una con los altos y otra con los bajos. Así, para encontrar las G entre 64 letras se invierten los bajos y se hace un «y» con los altos, y quedan a uno los sitios que tienen una G:
+
+<Codigo ejemplo="indices-de-texto/fm" archivo="fm.hpp" region="rango" />
+
+`popcount` cuenta los unos de una palabra. Es una instrucción del procesador, y con tres se cuenta el bloque entero. A la cantidad de veces que sale algo en las primeras casillas se la llama **rango**, y volverá a hacer falta en <C id="estructuras-aproximadas" />.
+
+`primeras` da una palabra con unos en los bits que hay que contar y ceros en los demás. Está escrita sin ningún `if`, y tampoco lo hay en el bucle. Lo que cae a un lado o a otro de la fila que se pregunta es imposible de predecir, y cada fallo costaría más que contar las letras que sobran.
+
+<RayosX id="rx-rango-con-popcount" />
+
+Con las cuentas metidas dentro salen 64 bytes para 192 letras, 2,67 bits por letra. El texto que lee cualquiera, a un byte por letra, ocupa el triple. Y ya no hace falta, porque de L sale entero.
+
+El \$ es una molestia, porque con dos bits no caben cinco letras. Se guarda como si fuera una A y se apunta en qué fila está. Las cuentas de los bloques no lo llevan, así que solo hay que descontarlo dentro del suyo:
+
+<Codigo ejemplo="indices-de-texto/fm" archivo="fm.hpp" region="salta" />
+
+## Decir dónde
+
+<Desarrolla tema="muestra-del-array-de-sufijos" />
+
+El índice dice cuántas filas empiezan por el patrón, y no a qué parte del texto corresponden. Eso es justo lo que decía el array de sufijos, y volver a guardarlo entero sería volver a los cuatro bytes por letra.
+
+Se guardan solo los números que son múltiplos de 32, que son uno de cada 32. Si la fila que interesa es de esas, ya está. Si no lo es, se salta de L a F, que lleva a la fila del final que empieza una letra antes. Como mucho en 31 saltos se llega a una que tiene el número guardado, y se le suman los saltos que se han dado <F id="jhu-langmead-2015-bwt" en="pp. 38-40" />:
+
+<Codigo ejemplo="indices-de-texto/fm" archivo="fm.hpp" region="empieza" />
+
+Las filas que lo tienen se marcan con un bit, y para saber qué número es el suyo se cuentan los unos que hay antes. Es otra vez un rango.
+
+<Salida ejemplo="indices-de-texto/fm" paso="situar" />
+
+Contar las 241 cuesta menos que decir dónde está una sola. Un índice FM es muy bueno cuando se pregunta si algo está o cuántas veces, y regular cuando sale mucho y se quieren todos los sitios. Si se guardan más números se va más rápido y se ocupa más.
+
+En sus diapositivas, Langmead hace la cuenta para el genoma humano con un número guardado de cada 32 y unas cuentas cada 128 filas <F id="jhu-langmead-2015-bwt" en="p. 41" />:
+
+<Ecuacion id="ec-memoria-del-indice" />
+
+En la suya, las cuentas de letras ocupan 100 MB. La fórmula las multiplica por las cuatro letras del alfabeto y el ejemplo no. Son 375 MB, y en total 1,5 GB. De los 47 del árbol se ha pasado a la mitad de lo que ocupa el genoma en un archivo de texto.
+
+## Menos cuanto más se repite
+
+<Desarrolla tema="indice-oportunista" />
+
+El título del artículo de Ferragina y Manzini no habla de índices de texto. Se llama «Estructuras de datos oportunistas con aplicaciones», y explican la palabra en la primera página. Su índice aprovecha que el texto se pueda comprimir para ocupar menos, y la búsqueda no va mucho más despacio por eso <F id="ferragina-manzini-2000-fmindex" en="p. 1" />.
+
+El nuestro no lo hace. Gasta 2,67 bits por letra con cualquier texto de cuatro letras, aunque sean todas iguales. En el suyo L se guarda comprimida, a trozos, con sus cuentas al lado, y para contar solo se abre el trozo que toca <F id="ferragina-manzini-2000-fmindex" en="pp. 5-6" />. Funciona porque L tiene las letras agrupadas.
+
+Hasta dónde se puede llegar lo miden las filas de «bits por letra» de la salida de antes. Si las letras fueran cada una por su lado, a este libro le harían falta 4,34 bits para cada una, porque unas salen más que otras. Sabiendo cuál va delante, la siguiente se adivina mejor y bastan 3,22. Con dos, 2,45. A eso lo llaman **entropía** de orden 0, 1, 2 y así, y es lo menos que puede gastar de media un código que solo mire esas letras. Ellos demuestran que su índice ocupa un número de bits por letra que crece como la entropía del texto, más una parte que se hace despreciable en los textos largos <F id="ferragina-manzini-2000-fmindex" en="p. 1" />.
+
+La última de esas filas tiene trampa, y se ve en la columna del texto barajado. Con tres letras de delante bajan a 2,83 los bits de un texto que no tiene nada que adivinar. Contando mayúsculas, tildes y signos, el libro usa 98 letras, y con ellas hay casi un millón de tríos posibles. El texto solo tiene 112 627, así que dos de cada tres de los que salen lo hacen una o dos veces, y lo que viene detrás parece seguro. Habría que guardar también esa lista de tríos, y ahí se iría lo ganado.
+
+## Con el cronómetro delante
+
+<Desarrolla tema="indices-en-el-silicio" />
+
+El array de sufijos da más pasos cuanto mayor es el texto, y el índice FM, siempre los mismos. Vamos a buscar trozos de 20 letras en textos cada vez más largos.
+
+<Predice id="con-un-texto-corto" pregunta="Con un texto de 16 384 letras, el array y el índice caben de sobra en la caché. ¿Cuál contesta antes?">
+  <Opcion>El índice FM, por bastante</Opcion>
+  <Opcion>Tardan lo mismo</Opcion>
+  <Opcion correcta>El array de sufijos, en la mitad de tiempo</Opcion>
+  <Respuesta>
+  El array, en la mitad. Son unos 14 pasos, y en casi todos basta con mirar unas pocas letras, mientras que el índice tiene que hacer sus cuarenta cuentas, y cada una son decenas de instrucciones.
+
+  <Salida ejemplo="indices-de-texto/fm" paso="medir" />
+
+  </Respuesta>
+</Predice>
+
+Si solo contara el algoritmo, ganaría el array. Al crecer el texto se dan la vuelta. El array se hace unas ocho veces más lento, y de 14 pasos solo ha pasado a 24. El índice no da ni un paso más, y también se frena. Los dos están esperando a la memoria.
+
+Se puede contar cuántas líneas de caché distintas toca cada búsqueda. Son siempre las mismas, vaya como vaya la máquina:
+
+<Salida ejemplo="indices-de-texto/fm" paso="lineas" />
+
+En el array, cada paso lee un número de la lista y va al texto a mirar. Son dos líneas lejos una de otra. Al multiplicar el texto por cuatro hay dos pasos más, y cuatro líneas más. En el índice, los dos extremos empiezan en bloques distintos, y cuando ya quedan pocas filas caen los dos en el mismo. Con un texto cuatro veces mayor eso ocurre una letra más tarde, y es más o menos una línea más.
+
+Y además las tiene más cerca. Con 16 millones de letras, el array y el texto son 80 MB, y la caché de tercer nivel de esta máquina tiene 16. El índice entero son 5 y cabe.
+
+La diferencia de tiempo ronda el doble como mucho, y la de memoria es de quince veces. Por eso, si hay sitio de sobra y los textos son cortos, el array es más sencillo y va mejor. El índice FM se hizo para cuando no lo hay.
+
+<Comparativa titulo="Qué guarda cada índice y qué contesta">
+
+| | Lo que ocupa | Encuentra | Cuesta | Le va mal |
+| --- | --- | --- | --- | --- |
+| <T id="indice-invertido">Índice invertido</T> | Una lista por palabra | Palabras, y lo que empieza una palabra | Una búsqueda por la mitad | Con trozos de en medio |
+| Árbol de sufijos | Hasta dos nodos por letra | Cualquier trozo | Una letra del patrón cada vez | Con la memoria |
+| Array de sufijos | Un número por letra, y el texto | Cualquier trozo | log₂ *n* pasos de hasta *m* letras | Con textos que no caben en la caché |
+| Autómata de sufijos | Menos de dos estados y tres flechas por letra | Si está o no | Una flecha por letra del patrón | Con la memoria, y para decir dónde |
+| Índice FM | Unos bits por letra, sin el texto | Cualquier trozo | Dos cuentas por letra del patrón | Al decir muchos sitios |
+
+</Comparativa>
+
+Ninguno de los cuatro de sufijos, hechos como aquí, admite que alguien cambie una letra de en medio. Al autómata se le pueden añadir letras al final, y los otros hay que volver a hacerlos.
+
+## Ejercicios
+
+<Ejercicio id="barbara" titulo="Las vueltas de «barbara$»" tipo="lapiz">
+
+1. Escribe los finales de «barbara\$» en orden y saca el array de sufijos.
+2. Saca L sin escribir las vueltas.
+3. Tapa el texto y recupéralo a partir de L.
+4. Busca «ar» de atrás adelante. ¿Con qué filas te quedas en cada letra?
+
+<Pista>
+
+Para el segundo, la letra de L es la que va en el texto justo delante de cada final. El final que es el texto entero no tiene nada delante, y le toca el \$.
+
+</Pista>
+
+<Solucion>
+
+1. \$, a\$, ara\$, arbara\$, bara\$, barbara\$, ra\$, rbara\$. El array es 7, 6, 4, 1, 3, 0, 5, 2.
+2. arbbr\$aa.
+3. En F hay un \$, tres aes, dos bes y dos erres, que empiezan en las filas 0, 1, 4 y 6. Desde la 0 se pasa por 1, 6, 2, 4, 7, 3 y 5. Las letras que se van leyendo son a, r, a, b, r, a, b, y del revés, «barbara».
+4. Con la r, las filas 6 y 7. Las dos tienen una a en L, y son la segunda y la tercera, así que quedan las filas 2 y 3, «ara\$» y «arbara\$». Sale dos veces.
+
+El error más corriente es contar las aes de L empezando en la fila donde se está. Hay que contarlas desde arriba del todo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-genoma-en-un-giga" titulo="El genoma en un giga" tipo="lapiz">
+
+Quieres el índice de los tres mil millones de letras en 1 GB. La columna L no se toca, son 0,75 GB. ¿Cada cuántas letras apuntas un sitio y cada cuántas filas las cuentas? Di qué se vuelve más lento con lo que has elegido.
+
+<Pista>
+
+Quedan 0,25 GB para las dos cosas. Los sitios son 12/*s* GB y las cuentas, 48/*r*.
+
+</Pista>
+
+<Solucion>
+
+Hay muchas buenas. Con un sitio cada 128 letras son 0,094 GB, y con las cuentas cada 384 filas, 0,125. En total, 0,97.
+
+Decir dónde está cada aparición cuesta ahora hasta 127 saltos en lugar de 31. Y en cada cuenta hay que mirar hasta 384 letras, que son 96 bytes y ya no caben en una línea. Eso se nota en todas las búsquedas, también cuando solo se quiere contar.
+
+Si casi siempre se cuenta, conviene quitar de los sitios y dejar las cuentas juntas. Con *s* = 256 y *r* = 256 salen 0,98 GB.
+
+El despiste habitual es repartir a partes iguales sin pensar qué se va a preguntar. El otro, olvidar que las cuentas son cuatro por bloque.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="se-vacia-al-final" titulo="Que se vacíe al final" tipo="instrumento">
+
+Con el instrumento, encuentra un texto y un patrón de cuatro letras en el que las filas se acaben al leer la última, que es la primera del patrón. Todas las letras del patrón tienen que estar en el texto. Después, uno en el que se acaben a la segunda.
+
+<Instrumento id="ins-busqueda-hacia-atras" />
+
+<Pista>
+
+El intervalo se queda vacío cuando el trozo leído hasta ahí no está en el texto. ¿Qué tiene que pasar con las tres últimas letras del patrón?
+
+</Pista>
+
+<Solucion>
+
+Las tres últimas juntas tienen que estar, y las cuatro no. En «patata», «ata» lleva delante una p o una t. Con «aata» las filas se acaban justo al leer la primera a.
+
+Para que se acabe a la segunda, las dos últimas letras no pueden ir nunca seguidas. En «patata», cualquiera que acabe en «ap» o en «tt».
+
+Un patrón que no está se descarta antes que uno que sí, y cuanto más raro sea su final, antes. Con el array de sufijos se tarda más o menos lo mismo en los dos casos.
+
+El error frecuente es buscar un patrón con una letra que no esté en el texto. Ese se vacía en cuanto se lee esa letra, y no enseña nada de los intervalos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="trozos-distintos" titulo="Cuántos trozos distintos hay" tipo="codigo">
+
+«patata» tiene 21 trozos si se cuentan todos, y 15 distintos. Escribe una función que cuente los distintos de un texto sin guardarlos en un conjunto, usando el array de sufijos y lo que comparten los vecinos. Después escribe otra con el autómata. Compruébalas con muchos textos al azar contra la que sí usa un conjunto.
+
+<Pista>
+
+Todos los trozos son principios de algún final. Al pasar de un final al siguiente en el orden, ¿cuáles de sus principios no habían salido ya?
+
+</Pista>
+
+<Solucion>
+
+De cada final salen tantos principios como letras tiene. Los que comparte con el de antes ya están contados, y los demás son nuevos, porque si alguno hubiera salido antes lo tendría también su vecino:
+
+<Codigo ejemplo="indices-de-texto/automata" archivo="trozos.py" region="array" />
+
+Con el autómata, cada estado tiene trozos de todos los largos entre el mayor suyo y uno más que el mayor de su enlace:
+
+<Codigo ejemplo="indices-de-texto/automata" archivo="trozos.py" region="automata" />
+
+<Salida ejemplo="indices-de-texto/automata" paso="trozos" />
+
+Un fallo fácil de cometer es comparar cada final con el que tiene delante en el texto en lugar de con el que tiene delante en el orden. Con «aaaaaa» no se nota, porque sale 6 de las dos maneras. Con «patata» salen 21.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="buscar-en-los-mensajes" titulo="Buscar en los mensajes" tipo="diseno">
+
+Una aplicación guarda los mensajes de cada persona, que son unos cientos de miles de letras, y quiere un buscador que encuentre trozos de palabras. Llegan mensajes nuevos todo el rato. ¿Qué índice pondrías, y cuándo lo harías? ¿Cambia algo si es un archivo de registro de un terabyte en el que nunca se borra nada?
+
+<Pista>
+
+Antes de elegir, calcula lo que cuesta leer los mensajes de una persona enteros. Los tienes en la salida del principio.
+
+</Pista>
+
+<Solucion>
+
+Para una persona, ninguno. Medio millón de letras son 32 veces menos que los 16 millones de la salida, y leerlas enteras cuesta menos de un milisegundo. Un índice habría que rehacerlo con cada mensaje.
+
+Con el terabyte sí hace falta, y no se puede rehacer entero cada vez que llega una línea. Lo normal es partirlo por horas o por días. Cada trozo se cierra, se le hace su índice y ya no cambia, y el de hoy se lee entero. Buscar es preguntar a todos los trozos. Es la misma idea que en <C id="arboles-lsm" />.
+
+El array de sufijos no vale, porque ocuparía más de cuatro veces lo que el registro. Un índice FM ocupa menos que el registro, y el oportunista bastante menos, porque en un registro casi todas las líneas se parecen. Si basta con palabras enteras, un índice invertido es más sencillo y se puede ir ampliando.
+
+El error más caro es empezar por el índice. Muchos buscadores de aplicaciones pequeñas irían igual de bien leyendo todo.
+
+</Solucion>
+
+</Ejercicio>
+
+## Contestar sin tener el dato
+
+El índice FM ocupa menos que el texto y contesta siempre bien. En <C id="estructuras-aproximadas" /> se ahorra todavía más, porque se acepta que de vez en cuando la respuesta esté equivocada, y entonces basta con unos pocos bits por dato, mida lo que mida cada uno.

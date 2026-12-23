@@ -213,7 +213,7 @@ Al procesador se le puede pedir que avise de tres maneras. Android las usa así 
 | Modo | Qué pasa cuando las etiquetas no coinciden | Para qué se recomienda |
 |---|---|---|
 | Síncrono | El acceso no se hace y el proceso muere en esa instrucción, con la dirección que falló | Para probar, y para procesos muy expuestos |
-| Asíncrono | El acceso se hace. El proceso muere la próxima vez que entre en el núcleo, sin decir dónde fue | Para el uso diario de programas ya probados |
+| Asíncrono | El acceso se hace. El proceso muere la próxima vez que se entra en el núcleo, sin decir dónde fue | Para el uso diario de programas ya probados |
 | Asimétrico | Las lecturas se comprueban como en el primero y las escrituras, como en el segundo | En vez del asíncrono, si el procesador lo tiene |
 
 </Comparativa>
@@ -390,7 +390,7 @@ En el prototipo, un procesador CHERI montado en un chip programable, costaba de 
 
 Todo lo anterior deja que el programa se equivoque y mira cada acceso mientras funciona. Se puede atacar antes. Hay lenguajes en los que un puntero que se quede viejo o un índice sin comprobar no se pueden escribir, o solo dentro de unas partes señaladas. Unos se apoyan en un <T id="recoleccion-de-basura" adelanto="una parte del programa busca sola los objetos que ya no usa nadie y los libera">recolector de basura</T>, como Java o Go, y Rust hace que el compilador siga la vida de cada objeto. De cómo lo consiguen se ocupa el volumen 5.
 
-En <Hito id="ms-2024-oncd-memory-safety-mandate">febrero de 2024</Hito> la oficina de ciberseguridad de la Casa Blanca publicó un informe que recomienda empezar con uno de esos lenguajes todo lo que sea nuevo. Para lo que ya existe, donde reescribirlo entero es mucho más difícil, propone ir por las funciones de más riesgo. El hardware lo pone como complemento, para sitios como los satélites, donde Rust no se ha probado todavía. De MTE dice que no se debe tomar por una solución completa, y a CHERI lo cita como otra vía <F id="04-paper-2024-whitehouse-oncd-2024" en="págs. 7 a 9" />.
+En <Hito id="ms-2024-oncd-memory-safety-mandate">febrero de 2024</Hito> la oficina de ciberseguridad de la Casa Blanca publicó un informe que recomienda empezar con uno de esos lenguajes todo lo que sea nuevo. Para lo que ya existe, donde reescribirlo entero es mucho más difícil, propone ir por las funciones de más riesgo. El hardware lo pone como complemento, para sitios como los satélites, donde Rust no se había probado todavía. De MTE dice que no se debe tomar por una solución completa, y a CHERI lo cita como otra vía <F id="04-paper-2024-whitehouse-oncd-2024" en="págs. 7 a 9" />.
 
 El caso de Chromium enseña por qué se prueban varias cosas a la vez. Es un navegador escrito sobre todo en C++. Alrededor del 70 % de sus fallos de seguridad graves eran de memoria, y la mitad de esos, usos tras liberar. Mete las páginas en procesos separados desde hace años, y han llegado al punto en que añadir más procesos sale demasiado caro. Entre lo que prueban están bibliotecas de C++ que comprueban, un recolector de basura para parte de sus objetos, MTE, prohibir los punteros corrientes en su propio código y escribir lo nuevo en Rust o en otro lenguaje de este tipo <F id="04-guia_curso-2024-chromium-memsafety" en="«What we’re trying»" />.
 

@@ -138,6 +138,12 @@ class Cuenta {
         return Math.ceil(this.#entre('\\rceil'));
       case '\\lfloor':
         return Math.floor(this.#entre('\\rfloor'));
+      case '\\min': {
+        this.#pide('(');
+        const primero = this.#suma();
+        this.#pide(',');
+        return Math.min(primero, this.#entre(')'));
+      }
       case '\\frac':
       case '\\dfrac': {
         const arriba = this.#grupo();

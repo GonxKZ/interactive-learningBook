@@ -20,6 +20,7 @@ const lamina: Lamina = {
   pregunta: '¿Qué hay dentro de la función, y qué hay fuera?',
   omite: [
     'Cada lenguaje guarda además cosas suyas que aquí no salen, como el nombre de la función o la cabecera de los objetos.',
+    'C++ no está. Con `[n]` guarda lo mismo que Rust con `move`, y con `[&n]`, lo mismo que Rust sin él, solo que nadie comprueba que la variable siga ahí.',
     'Todas las funciones han capturado un solo entero. Con dos, en CPython habría dos celdas, y en los demás un campo más.',
   ],
   fuentes: [lua, goetz, rust, python],
@@ -153,7 +154,8 @@ const lamina: Lamina = {
       ingles: 'closed upvalue',
       categoria: 'implementacion',
       queEs: 'El mismo objeto, con el valor ya dentro.',
-      porQue: 'Se cierra cuando la función de fuera va a volver. Quien lo usa no nota la diferencia.',
+      porQue:
+        'Se cierra cuando la variable sale de su ámbito, por ejemplo al volver la función de fuera. Quien lo usa no nota la diferencia.',
       cita: lua,
     },
   ],
@@ -189,7 +191,7 @@ const lamina: Lamina = {
       tipo: 'transforma',
       desde: 'en-lua/abierto',
       hacia: 'en-lua/cerrado',
-      explicacion: 'Al volver la función de fuera, el valor se copia dentro.',
+      explicacion: 'Cuando la variable sale de su ámbito, el valor se copia dentro.',
     },
     {
       tipo: 'alimenta',

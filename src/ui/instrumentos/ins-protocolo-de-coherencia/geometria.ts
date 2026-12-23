@@ -69,7 +69,7 @@ export const centroDe = (lugar: number | 'memoria', nucleos: number): number =>
 /** De una columna a otra, por debajo de las hojas: baja, va hasta allí y sube. */
 export function curvaDe(desde: number | 'memoria', hacia: number | 'memoria', nucleos: number): string {
   const [sale, llega] = [centroDe(desde, nucleos), centroDe(hacia, nucleos)];
-  return `M${sale} 0V60H${llega}V0`;
+  return `M${sale} 0V68H${llega}V0`;
 }
 
 /** Lo que se lee en el carril de un protocolo cuando no sale ningún mensaje. */

@@ -4,16 +4,20 @@
    * mismas columnas: la diferencia entre ellos se ve mirando de arriba abajo. Al pie, lo que lleva gastado cada uno.
    */
   .pro {
-    max-block-size: var(--alto-de-dibujo, none);
+    /* Lo que necesita un dedo: 24 px con la letra más pequeña. */
+    --toque: 2.2em;
+    --bandas: max(19.4em, calc(3.5em + var(--columnas) * 5.3em));
     --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
     --siglas: 3.5em;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(var(--bandas), 1fr);
     gap: 0.9em;
-    font-size: min(4.2cqi, clamp(0.5625rem, 0.38rem + 1.35cqi, 0.875rem));
+    max-block-size: var(--alto-de-dibujo, none);
+    font-size: clamp(0.6875rem, 0.38rem + 1.35cqi, 0.875rem);
     line-height: 1.2;
     font-family: var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
   }
 
   .pro p {
@@ -37,7 +41,10 @@
     position: absolute;
     inset: 0;
     background: var(--papel-elevado);
-    opacity: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+    --tapa: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+
+    clip-path: inset(0 0 calc((1 - var(--tapa)) * 100%) 0);
+    opacity: var(--tapa);
     pointer-events: none;
   }
 
@@ -147,14 +154,14 @@
   }
 
   .pro-siglas {
-    padding-block-start: 0.25em;
+    padding-block-start: 0.5em;
     font-weight: 700;
   }
 
   .pro-cache {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(max(4.6em, 50% - 0.2em), 1fr));
-    gap: 0.25em 0.3em;
+    gap: 0.2em 0.3em;
     align-content: start;
     padding-inline: 0.2em;
   }
@@ -172,7 +179,7 @@
   .pro-hoja {
     display: grid;
     grid-template-columns: 1.4em minmax(0, 1fr);
-    block-size: 1.7em;
+    block-size: var(--toque);
     min-inline-size: 0;
   }
 
@@ -241,6 +248,10 @@
     color: var(--tinta-secundaria);
   }
 
+  .pro-hoja[data-caducada] > .pro-letra {
+    background: var(--papel-hundido);
+  }
+
   .pro-hoja[data-caducada] .pro-numero {
     padding-inline: 0.1em;
     background: var(--papel-hundido);
@@ -251,7 +262,7 @@
   .pro-carril {
     position: relative;
     grid-column: 2 / -1;
-    block-size: 2.2em;
+    block-size: 2.4em;
   }
 
   .pro-hilo {
@@ -291,7 +302,7 @@
   }
 
   .pro-mensaje {
-    inset-block-start: 0.6em;
+    inset-block-start: 0.9em;
     border: 1.5px solid var(--acento);
     font-weight: 700;
   }
@@ -356,6 +367,13 @@
     );
   }
 
+  @container vista (max-width: 15rem) {
+    .pro-cuentas {
+      column-gap: 0.15em;
+      letter-spacing: -0.03em;
+    }
+  }
+
   @container vista (min-width: 36rem) {
     .pro {
       grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
@@ -367,26 +385,16 @@
 
   @container vista (max-width: 12rem) {
     .pro {
-      grid-template-columns: 94% 94%;
+      grid-template-columns: max(94%, var(--bandas)) max(94%, 19.4em);
       align-items: start;
-      scroll-snap-type: x proximity;
-    }
-
-    .pro > * {
-      scroll-snap-align: start;
     }
   }
 
   @media (max-height: 40rem) {
     @container vista (max-width: 26rem) {
       .pro {
-        grid-template-columns: 94% 94%;
+        grid-template-columns: max(94%, var(--bandas)) max(94%, 19.4em);
         align-items: start;
-        scroll-snap-type: x proximity;
-      }
-
-      .pro > * {
-        scroll-snap-align: start;
       }
     }
   }

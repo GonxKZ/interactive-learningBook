@@ -200,11 +200,14 @@ function Carril({
       {llega.map((lugar) => (
         <span key={lugar} className="pro-punta" style={con({ '--x': `${centroDe(lugar, nucleos)}%` })} />
       ))}
-      {invalidados.map((nucleo) => (
-        <span key={nucleo} className="pro-pierde" style={con({ '--x': `${centroDe(nucleo, nucleos)}%` })}>
-          la pierde
-        </span>
-      ))}
+      {/* Quien manda la línea y se queda sin ella ya se ve en su hilo. */}
+      {invalidados
+        .filter((nucleo) => nucleo !== da)
+        .map((nucleo) => (
+          <span key={nucleo} className="pro-pierde" style={con({ '--x': `${centroDe(nucleo, nucleos)}%` })}>
+            la pierde
+          </span>
+        ))}
       <span
         className="pro-mensaje"
         data-calla={calla === null ? undefined : ''}
@@ -403,7 +406,7 @@ const ACCIONES_COMO_MUCHO = 4;
 /** Los accesos que el lector puede colar: cada núcleo, leer y escribir. Solo con una variable, que es donde caben. */
 function acciones({ sistemas }: Estado): readonly Acceso[] {
   const [sistema] = sistemas;
-  if (sistema === undefined || sistema.variables.length !== 1) return [];
+  if (sistema?.variables.length !== 1) return [];
   const nucleos = sistema.lineas[0]?.copias ?? [];
   if (2 * nucleos.length > ACCIONES_COMO_MUCHO) return [];
   return nucleos.flatMap((_, nucleo): readonly Acceso[] => {

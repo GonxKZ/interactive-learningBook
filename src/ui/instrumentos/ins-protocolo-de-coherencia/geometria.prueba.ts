@@ -105,7 +105,7 @@ describe('el carril', () => {
   it('une los centros de las columnas', () => {
     expect(centroDe(0, 1)).toBe(25);
     expect(centroDe('memoria', 1)).toBe(75);
-    expect(curvaDe('memoria', 0, 1)).toBe('M75 0V60H25V0');
+    expect(curvaDe('memoria', 0, 1)).toBe('M75 0V68H25V0');
   });
 });
 

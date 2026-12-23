@@ -24,7 +24,7 @@ export default definirTermino({
       codigo: 'static const unsigned long veces;',
     },
     cpp: {
-      como: 'Los de C, y además `constexpr`, `inline`, `virtual`, `friend`, `explicit` o `typedef`, según lo que se declare.',
+      como: 'Los de C, y además `virtual`, `explicit`, `friend`, `consteval` y `constinit`, según lo que se declare.',
     },
     java: {
       como: 'Se llaman modificadores y van delante del tipo.',

@@ -35,7 +35,7 @@ El asterisco pertenece al declarador, y pegarlo a `int` no lo mueve de sitio, po
 
 <Codigo ejemplo="declaradores/coma" archivo="arreglo.cpp" resalta="5" />
 
-De ahí que haya dos escuelas. Unos escriben `int *p`, que enseña de quién es el asterisco, y otros escriben `int* p`, que enseña de qué tipo es `p`. Para el compilador son la misma línea. En este libro usamos la segunda y declaramos un nombre por línea, con lo que el problema no aparece.
+De ahí que haya dos escuelas. Unos escriben `int *p`, que enseña de quién es el asterisco, y otros escriben `int* p`, que enseña de qué tipo es `p`. Para el compilador son la misma línea. En este libro usamos la primera en C y la segunda en C++, que es lo que verás en cada sitio, y declaramos un nombre por línea, con lo que el problema no aparece.
 
 Los especificadores, en cambio, se pueden barajar. `static const unsigned long a = 1;` y `long const static unsigned a = 1;` son la misma declaración, aunque de la segunda no te lo agradecerá nadie.
 
@@ -45,7 +45,7 @@ Los especificadores, en cambio, se pueden barajar. `static const unsigned long a
 
 <Desarrolla tema="la-declaracion-imita-al-uso" />
 
-La forma viene de principios de los setenta. Dennis Ritchie estaba añadiendo tipos a un lenguaje que no los tenía, y necesitaba una manera de escribir «puntero a entero» o «función que devuelve un entero». En las expresiones ya había una para llegar al entero, seguir el puntero con `*` o llamar a la función con `()`. Decidió que la declaración fuera igual que la expresión <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 7" />.
+La forma viene de principios de los setenta. NB, el lenguaje del que salió C, tenía enteros, caracteres, arrays y punteros, y ahí se acababa. Dennis Ritchie quería que cualquier tipo se pudiera meter en un array, devolver desde una función o señalar con un puntero, y hacía falta una manera de escribir todas esas combinaciones. En las expresiones ya había una para llegar a lo de dentro, seguir el puntero con `*`, llamar a la función con `()` o elegir una casilla con `[]`. Decidió que la declaración fuera igual que la expresión <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 7" />.
 
 <Codigo ejemplo="declaradores/imita-al-uso" archivo="uso.cpp" resalta="4,7" />
 
@@ -220,7 +220,7 @@ La línea 17 es la definición de `crear`. Con el método sale por partes. A la 
 
 <Diseccion id="dis-crear" />
 
-La línea 22 declara una variable del tipo que devuelve `crear`. Es la misma línea con `buscar` en el sitio de `crear(int modo)`. Y la 23 encadena las tres cosas en el orden de la lectura. `crear(1)` da el puntero, `(8.5)` llama a la función y `*` va a la nota.
+La línea 22 declara una variable del tipo que devuelve `crear`. Es la misma línea con `buscar` en el sitio de `crear(int modo)`. Y la 24 encadena las tres cosas en el orden de la lectura. `crear(1)` da el puntero, `(8.5)` llama a la función y `*` va a la nota.
 
 ### La de `signal`
 
@@ -273,7 +273,7 @@ El parámetro también se puede escribir `int filas[][3]` o `int filas[2][3]`. L
 
 <Desarrolla tema="donde-fallan-los-atajos" />
 
-En internet circulan dos maneras rápidas de leer declaraciones. La de la espiral dice que des vueltas alrededor del nombre, una pieza a la derecha, otra a la izquierda, otra a la derecha. La otra dice que leas la línea de derecha a izquierda. Las dos aciertan con las declaraciones de todos los días, y por eso se siguen recomendando a quien empieza.
+En internet circulan dos maneras rápidas de leer declaraciones. La de la espiral dice que des vueltas alrededor del nombre, una pieza a la derecha, otra a la izquierda, otra a la derecha, acabando lo que haya en unos paréntesis antes de salir de ellos. La otra dice que leas la línea de derecha a izquierda. Las dos aciertan con las declaraciones de todos los días, y por eso se siguen recomendando a quien empieza.
 
 Prueba la espiral con esta:
 
@@ -344,11 +344,11 @@ Nadie tiene por qué escribir la declaración de `signal` de un tirón. Aquí `i
 
 <Codigo ejemplo="declaradores/cuatro-formas" archivo="cuatro.cpp" resalta="3,5-8" />
 
-Compila, y eso ya demuestra que las cuatro líneas dicen lo mismo. Si alguna tuviera otro tipo, sería otra función o daría un error. La norma de C hace lo mismo con `signal`, la escribe de tres formas y dice que «la primera no usa ningún typedef» <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.9, párr. 7" />.
+Compila, y eso ya demuestra que las cuatro líneas dicen lo mismo. Si alguna tuviera otro tipo, sería otra función o daría un error. La norma de C hace lo mismo con `signal`, la escribe de tres formas, la primera sin ningún `typedef` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.9, párr. 7" />.
 
 La línea 6 usa un alias. `Manejador` dice qué papel tiene ese puntero, y la línea se lee de izquierda a derecha.
 
-La línea 8 no necesita alias. Desde C++11 se puede poner `auto` delante y el tipo que se devuelve detrás de una flecha <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 2" />. Es casi lo que proponía Sethi, porque todo queda a la derecha del nombre y se lee seguido. `crear` quedaría así:
+La línea 8 no necesita alias. Desde C++11 se puede poner `auto` delante y el tipo que se devuelve detrás de una flecha <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 2" />. Es casi lo que había visto Sethi, porque todo queda a la derecha del nombre y se lee seguido. `crear` quedaría así:
 
 ```cpp
 auto crear(int) -> auto (*)(double) -> int const*;
@@ -429,7 +429,7 @@ La norma no lo deja a medias. Si algo se puede leer como la declaración de un p
 
 <Codigo ejemplo="declaradores/irritante" archivo="llaves.cpp" resalta="10" />
 
-También lo evita poner el valor detrás de un `=`. Las demás formas de dar el primer valor, con sus trampas, están en <C id="inicializacion">Declarar, inicializar, asignar, llamar</C>.
+También lo evita un `=`, aunque aquí hay que escribir `Nota redondeada = Nota(int(media));`, porque el constructor de `Nota` es `explicit` y no deja convertir un `int` sin decirlo. Las demás formas de dar el primer valor, con sus trampas, están en <C id="inicializacion">Declarar, inicializar, asignar, llamar</C>.
 
 ## Ejercicios
 
@@ -509,7 +509,7 @@ Una está bien.
 4. Está bien. `cuentas` es un array de cuatro arrays de dos.
 5. Declara una función que no recibe nada y devuelve un `std::string`. `std::string nombre;` o `std::string nombre{};`.
 
-La 3 y la 5 son las que dan guerra, porque compilan. El error aparece al usar el nombre, en otra línea y con un mensaje que habla de funciones.
+Las cinco compilan. La 3 y la 5 son las que dan guerra, porque el error aparece al usar el nombre, en otra línea y con un mensaje que habla de funciones. En la 5, si está dentro de una función, GCC y Clang avisan ya en la propia línea.
 
 </Solucion>
 
@@ -521,7 +521,7 @@ En el laboratorio, abre la lectura con las tres recetas a la vez. Busca una decl
 
 <Pista>
 
-La espiral falla cuando hay dos sufijos seguidos y algo a la izquierda. ¿Qué le pasa a la otra con dos sufijos seguidos?
+La espiral falla cuando dentro de un mismo grupo hay dos sufijos seguidos y un asterisco a la izquierda. ¿Qué le pasa a la otra con dos sufijos seguidos?
 
 </Pista>
 
@@ -529,7 +529,7 @@ La espiral falla cuando hay dos sufijos seguidos y algo a la izquierda. ¿Qué l
 
 Solo la espiral es fácil, `int (*b)[3]`. Con los paréntesis, la otra lee los corchetes antes de tiempo.
 
-Solo la de derecha a izquierda pasa de casualidad. Para que la espiral falle hacen falta dos sufijos seguidos y un asterisco, y la otra empieza por el sufijo de más afuera, así que también los lee cambiados. Con `int* m[2][2]` acierta porque los dos números son iguales y al cambiarlos no se nota. Pasa lo mismo con cualquier lista de tamaños capicúa, como `[2][3][2]`.
+Solo la de derecha a izquierda pasa de casualidad. Para que la espiral falle hacen falta dos sufijos seguidos y un asterisco en el mismo grupo. En `int (*b)[2][3]` el asterisco está en otro y la lee bien. La otra empieza por el sufijo de más afuera, así que también los lee cambiados. Con `int* m[2][2]` acierta porque los dos números son iguales y al cambiarlos no se nota. Pasa lo mismo con cualquier lista de tamaños capicúa, como `[2][3][2]`.
 
 Quien diga que no existe ninguna ha razonado bien y se ha dejado ese caso. En un programa donde los tamaños se elijan al azar, la receta sigue siendo mala.
 

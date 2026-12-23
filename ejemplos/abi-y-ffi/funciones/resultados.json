@@ -1,8 +1,8 @@
 {
   "id": "abi-y-ffi/funciones",
-  "huella": "042e885b976c55f8fe37110bffdf90e8adb05806f324f2615525a2926050c1ec",
+  "huella": "ee128586db207d5766a3cf5b31a8b67d9490180543471de334d3367d6dbc91c3",
   "huellas": {
-    "manifiesto": "af1ba235ef89bae700860e02e2eadcee4589a5942a55f9c567ba7c9f19b1ab46",
+    "manifiesto": "378367a35cb3e1d9a81957c5589f8267d7dedcd8d4637973db1f4934c2d2ec39",
     "archivos": [
       {
         "nombre": "motor.h",
@@ -14,12 +14,13 @@
       },
       {
         "nombre": "programa.c",
-        "huella": "baf73d96546bfcf4378e3960fa86573ed0cbe6ffc34487df6d2835c8e45e078d"
+        "huella": "d26c53be14a64807b2f3ad032fc23fd878935c960484d8547609fc24f20a7109"
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:57:32.598Z",
+  "ejecutado": "2026-12-23T10:28:30.888Z",
   "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
@@ -31,14 +32,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "en 2 s cae 19.60 m\nen 2 s cae 19.60 m\nen 2 s cae 19.60 m\n",
-      "errores": ""
+      "errores": "ha arrancado\nha arrancado\nha arrancado\n"
     },
     {
       "id": "quitada",
       "orden": "gcc -std=c23 -O2 -DVERSION=3 -fpic -shared motor.c -o libmotor.so\n./programa 2>&1\ngcc -std=c23 -O2 -DVERSION=3 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa 2>&1 | grep error",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "./programa: symbol lookup error: ./programa: undefined symbol: caida\nprograma.c:5:35: error: implicit declaration of function ‘caida’ [-Wimplicit-function-declaration]\n",
+      "salida": "./programa: symbol lookup error: ./programa: undefined symbol: caida\nprograma.c:6:35: error: implicit declaration of function ‘caida’ [-Wimplicit-function-declaration]\n",
+      "errores": ""
+    },
+    {
+      "id": "perezosa",
+      "orden": "clang -std=c23 -O2 -DVERSION=1 -fpic -shared motor.c -o libmotor.so\nclang -std=c23 -O2 -DVERSION=1 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o perezoso\nclang -std=c23 -O2 -DVERSION=3 -fpic -shared motor.c -o libmotor.so\n./perezoso 2>&1",
+      "codigoDeSalida": 127,
+      "senal": null,
+      "salida": "ha arrancado\n./perezoso: symbol lookup error: ./perezoso: undefined symbol: caida\n",
       "errores": ""
     }
   ]

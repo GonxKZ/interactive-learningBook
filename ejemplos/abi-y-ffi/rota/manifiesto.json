@@ -66,6 +66,17 @@
       }
     },
     {
+      "id": "sin-nombres",
+      "titulo": "Con los valores en orden, sin decir de qué campo son",
+      "orden": "sed \"s/.gravedad = //; s/.rebote = //\" programa.c > en-orden.c\ngrep tierra en-orden.c | head -1\ngcc -std=c23 -Wall -Wextra -O2 -Wno-missing-field-initializers en-orden.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o en-orden\n./en-orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1.80"
+        }
+      }
+    },
+    {
       "id": "al-final",
       "titulo": "El campo nuevo, al final",
       "orden": "cp motor-1.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -g -fsanitize=address -fpic -shared motor.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 -g -fsanitize=address programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\ncp motor-3.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -g -fsanitize=address -fpic -shared con-viento.c -o libmotor.so\n./programa 2>&1 | grep -oE \"AddressSanitizer: stack[a-z-]*|READ of size 4|'tierra' \\(line.*\" | head -3",

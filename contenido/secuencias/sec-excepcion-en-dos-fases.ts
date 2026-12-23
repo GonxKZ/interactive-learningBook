@@ -79,7 +79,8 @@ const secuencia: Secuencia = {
       sale: 13,
       llega: 14,
       texto: 'Recoge',
-      explicacion: 'Ahora sí se entra en el trozo de código que destruye su `Aviso`.',
+      explicacion:
+        'Ahora sí se entra en el trozo de código que destruye su `Aviso`. Después se le vuelve a preguntar, y como ya no le queda nada se pasa a `mueve`. Esa segunda pregunta no está en el dibujo.',
     },
     {
       id: 'limpia-mueve',

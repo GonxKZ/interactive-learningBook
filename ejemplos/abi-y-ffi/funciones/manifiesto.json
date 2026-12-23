@@ -28,6 +28,18 @@
           "contiene": "undefined symbol: caida"
         }
       }
+    },
+    {
+      "id": "perezosa",
+      "titulo": "El mismo programa, enlazado con Clang",
+      "orden": "clang -std=c23 -O2 -DVERSION=1 -fpic -shared motor.c -o libmotor.so\nclang -std=c23 -O2 -DVERSION=1 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o perezoso\nclang -std=c23 -O2 -DVERSION=3 -fpic -shared motor.c -o libmotor.so\n./perezoso 2>&1",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 127,
+        "salida": {
+          "contiene": "ha arrancado"
+        }
+      }
     }
   ],
   "determinista": true

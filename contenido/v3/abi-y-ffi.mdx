@@ -28,6 +28,8 @@ El campo nuevo respeta el primer acuerdo y rompe el segundo. Para verlo basta co
 
 <Salida ejemplo="abi-y-ffi/rota" paso="recompilado" />
 
+Sale bien porque el programa dice de qué campo es cada valor. Con `{9.8f, 0.9f}`, que es como se ha escrito en C muchos años, el 9,8 va a parar a `version`, y sigue dando 1,80 después de recompilar. Para un programa así se han roto los dos acuerdos.
+
 También puede pasar lo contrario. Volvemos a la primera versión y le cambiamos el nombre a `gravedad`, sin moverla de sitio.
 
 <Salida ejemplo="abi-y-ffi/rota" paso="renombrado" />
@@ -130,7 +132,7 @@ De `float` a `double` no se pierde nada si alguien hace la conversión. La hace 
 
 <Salida ejemplo="abi-y-ffi/tipos" paso="recompilado" />
 
-En C++, con los mismos archivos, el error se descubre antes de empezar.
+En C++, con los mismos archivos, hay un error.
 
 <Salida ejemplo="abi-y-ffi/tipos" paso="en-cpp" />
 
@@ -170,10 +172,12 @@ Las direcciones van en la tabla en el orden en que se declaran las funciones <F 
 
 La primera, y la que está 8 bytes después. La primera es ahora `en_reposo`, que da 0, y la segunda, `en_x`.
 
+Añadir una función parece menos peligroso que añadir un campo, porque no se tocan los datos. En una clase con funciones virtuales sí se tocan, los de una tabla que no se ve en la cabecera.
+
   </Respuesta>
 </Predice>
 
-Añadir una función parece menos peligroso que añadir un campo, porque no se tocan los datos. En una clase con funciones virtuales sí se tocan, los de una tabla que no se ve en la cabecera. Compilado otra vez, el programa acierta.
+Compilado otra vez, el programa acierta.
 
 <Salida ejemplo="abi-y-ffi/virtual" paso="recompilado" />
 
@@ -181,7 +185,7 @@ Añadir una función parece menos peligroso que añadir un campo, porque no se t
 
 <Desarrolla tema="excepciones-en-dos-fases" />
 
-Una excepción se lanza en una función y se captura en otra, y entre las dos puede haber funciones de cinco bibliotecas. Todas tienen que haber dejado escrito qué hay que hacer con ellas cuando pase una excepción por encima.
+En C++, `throw` abandona la función en la que está, y la que la llamó, y la que llamó a esa, hasta llegar a una que tenga un `catch` para lo que se ha lanzado. A lo que se lanza se le llama *excepción*. Entre un sitio y el otro puede haber funciones de cinco bibliotecas. Todas tienen que haber dejado escrito qué hay que hacer con ellas cuando les pase una por encima.
 
 <Codigo ejemplo="abi-y-ffi/excepcion" archivo="programa.cpp" region="funciones" />
 
@@ -203,8 +207,6 @@ Es una función con nombre, en una biblioteca compartida. En <C id="enlazador" /
 
 La pila se recorre dos veces. En la primera, la *fase de búsqueda*, se pregunta si alguien quiere la excepción, y no se toca nada. `intenta` tiene un `catch`, pero de otro tipo, y contesta que se siga. Cuando `main` dice que es para él, se vuelve al principio y empieza la *fase de limpieza*, en la que se van destruyendo las variables de cada función hasta llegar a la que ha dicho que sí. Las que tienen algo que destruir salen dos veces, porque al terminar con lo suyo se vuelve a preguntar.
 
-<Secuencia id="sec-excepcion-en-dos-fases" />
-
 <Predice id="nadie-captura" pregunta="Con un 12, `comprueba` lanza un `int`, y ningún `catch` es de `int`. ¿Se destruyen los dos avisos antes de que el programa se pare?">
   <Opcion>Sí, los dos</Opcion>
   <Opcion>Solo el de `comprueba`</Opcion>
@@ -215,10 +217,16 @@ La pila se recorre dos veces. En la primera, la *fase de búsqueda*, se pregunta
 
 La búsqueda llega al final sin que nadie diga que sí, y entonces no hay segunda pasada. Se llama a `std::terminate`, que para el programa, con la pila como estaba en el `throw` <F id="06-2026-itanium-cxx-abi-exception-handling" en="§1.1, «The Unwind Process»" />. A quien abra el volcado con un depurador le viene bien, porque `comprueba` y `mueve` siguen ahí con sus variables.
 
+C++ no obliga a que sea así. Si nadie captura la excepción, destruir o no las variables antes de `std::terminate` lo decide cada implementación <F id="07-spec-2023-wg21-cpp23-n4950" en="[except.terminate], punto 2" />.
+
   </Respuesta>
 </Predice>
 
-El documento reconoce que a C++ le bastaría con una pasada. Se puso la otra pensando en lenguajes que, después de arreglar lo que haya ido mal, pueden seguir desde donde se lanzó la excepción. Para eso hay que haber encontrado a quien la atiende sin deshacer nada por el camino, y con dos fases caben en la misma pila que C++ <F id="06-2026-itanium-cxx-abi-exception-handling" en="§1.1, «The Unwind Process»" />.
+Con el número negativo, el recorrido entero es este.
+
+<Secuencia id="sec-excepcion-en-dos-fases" />
+
+El documento reconoce que a C++ le bastaría con una pasada, y dice que con dos hay ventajas. La que pone de ejemplo es la de los lenguajes que, después de arreglar lo que haya ido mal, pueden seguir desde donde se lanzó la excepción. Para eso hay que haber encontrado a quien la atiende sin deshacer nada por el camino. Con dos fases, funciones de esos lenguajes y de C++ pueden estar en la misma pila <F id="06-2026-itanium-cxx-abi-exception-handling" en="§1.1, «The Unwind Process»" />.
 
 ## Cambiar sin romper
 
@@ -231,20 +239,26 @@ Quien publica una biblioteca no sabe qué programas la usan. Antes de cada cambi
 | Cambio en la biblioteca | ¿Compila su código? | ¿Funciona sin recompilarlo? |
 |---|---|---|
 | Se añade una función | <Epi c="observacion">Sí</Epi> | Sí <F id="03-especificacion-2011-drepper-dsohowto" en="§3.3, p. 35" /> |
-| Se quita una | <Epi c="observacion">No</Epi> | <Epi c="observacion">No arranca</Epi> |
-| Campo nuevo delante | <Epi c="observacion">Sí</Epi> | <Epi c="observacion">No, 1,80 m</Epi> |
+| Se quita una | <Epi c="observacion">No</Epi> | <Epi c="observacion">No, le falta un símbolo</Epi> |
+| Campo nuevo delante | <Epi c="observacion">Sí, si nombra los campos</Epi> | <Epi c="observacion">No, 1,80 m</Epi> |
 | Campo nuevo detrás | <Epi c="observacion">Sí</Epi> | <Epi c="observacion">No, si la `struct` la crea él</Epi> |
 | Un campo cambia de nombre | <Epi c="observacion">No</Epi> | <Epi c="observacion">Sí</Epi> |
 | De `float` a `double`, en C | <Epi c="observacion">Sí</Epi> | <Epi c="observacion">No, 0,00 m</Epi> |
-| Función virtual nueva delante | <Epi c="observacion">Sí</Epi> | <Epi c="observacion">No, llama a otra</Epi> |
+| Función virtual nueva delante | <Epi c="observacion">Sí, si solo la llama</Epi> | <Epi c="observacion">No, llama a otra</Epi> |
 
 </Comparativa>
 
-De los cambios que estropean el programa, solo quitar una función se descubre al arrancar.
+De los cambios que estropean el programa, solo quitar una función da un error que se entiende.
 
 <Salida ejemplo="abi-y-ffi/funciones" paso="quitada" />
 
-Los demás dan un número, y hay que saber que está mal. Tampoco avisa nadie de lo que se copia dentro del programa al compilarlo. Un `#define` o una función `inline` de la cabecera se quedan en cada ejecutable que la haya incluido. Si tenían un error, se arregla la cabecera, y los programas de antes siguen con el error dentro.
+Y no siempre lo da al empezar. Este programa escribe una línea antes de llamar a `caida`, y con GCC no ha llegado a escribirla. Clang, en el mismo equipo, deja los símbolos para la primera vez que se usan (<C id="enlazador" />).
+
+<Salida ejemplo="abi-y-ffi/funciones" paso="perezosa" />
+
+Si la llamada estuviera en una parte del programa que casi nunca se ejecuta, el error podría tardar meses.
+
+Los demás cambios dan un número, y hay que saber que está mal. Tampoco avisa nadie de lo que se copia dentro del programa al compilarlo. Un `#define` o una función `inline` de la cabecera se quedan en cada ejecutable que la haya incluido. Si tenían un error, se arregla la cabecera, y los programas de antes siguen con el error dentro.
 
 Para poder cambiar más, lo primero es enseñar menos. Esta cabecera no dice qué hay en `struct motor`.
 
@@ -260,7 +274,7 @@ A cambio, el programa no puede tener una `struct motor` en su pila, ni un array 
 
 Cada motor se pide con `malloc`, dentro de la biblioteca, y para leer cualquier cosa de él hay que llamar a una función. Con un motor da lo mismo. Con un millón de partículas, no.
 
-Si la forma ya es pública y hay que cambiarla, se puede hacer que lo nuevo no se confunda con lo viejo. Cada biblioteca lleva dentro un nombre, el `soname`, y al enlazar un programa es ese el que se apunta en él, se llame como se llame el archivo. Lo normal es que acabe en un número, y el número se sube cuando se rompe algo.
+Si la forma ya es pública y hay que cambiarla, se puede hacer que lo nuevo no se confunda con lo viejo. Una biblioteca puede llevar dentro un nombre, el `soname`. Si lo lleva, al enlazar un programa es ese el que se apunta en él, se llame como se llame el archivo. Lo normal es que acabe en un número, y el número se sube cuando se rompe algo.
 
 <Salida ejemplo="abi-y-ffi/rota" paso="soname" />
 
@@ -530,7 +544,11 @@ Un `double` empieza en un múltiplo de 8, y detrás de un `char` quedan 7 bytes 
 
 <Salida ejemplo="abi-y-ffi/relleno" paso="los-dos" />
 
-La primera línea es de C y la segunda, de Java. Cambiando el orden, con `peso` delante, el hueco del medio se reduce a nada y la `struct` mide 16. Eso solo lo puede hacer quien la publica, y antes de publicarla.
+La primera línea es de C y la segunda, de Java. El hueco de en medio, si falta, Java lo dice al momento. Con el del final no protesta hasta que se quiere hacer un array.
+
+<Salida ejemplo="abi-y-ffi/relleno" paso="sin-final" />
+
+Con `peso` delante, la `struct` mediría 16 bytes en vez de 24. `tipo` iría en el 8 y `vidas` en el 12, con un hueco de 3 entre los dos y ninguno al final. Ese cambio solo lo puede hacer quien la publica, y antes de publicarla.
 
 </Solucion>
 
@@ -563,6 +581,8 @@ El programa escribe `sizeof` y el compilador pone el tamaño que tenía la `stru
 <Salida ejemplo="abi-y-ffi/con-tamano" paso="despues" />
 
 `viejo` se compiló antes de que hubiera viento. Linux hace esto en algunas llamadas al sistema, y el manual de `clone3` explica que el tamaño se pide para poder añadir campos más adelante <F id="03-especificacion-2025-man-man2_clone" en="«clone3()»" />. Solo se puede añadir por detrás, y un 0 en el campo nuevo tiene que significar que todo sigue como antes. Con el viento es así. Si el campo nuevo fuera el peso de la pelota, no.
+
+Queda el caso contrario, un programa nuevo con la biblioteca de antes. La `struct` que le llega es más grande de lo que ella conoce, y el viento se pierde sin que nadie lo diga. `clone3` mira los bytes de más, y si alguno no es 0 devuelve un error <F id="03-especificacion-2025-man-man2_clone" en="«Errors», `E2BIG`" />.
 
 </Solucion>
 

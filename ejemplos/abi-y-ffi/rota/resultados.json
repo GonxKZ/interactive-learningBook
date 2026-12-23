@@ -1,8 +1,8 @@
 {
   "id": "abi-y-ffi/rota",
-  "huella": "033e4f82cabd908ffdeab8bf909c55eb90defdf6dfb13e654935b627dfd9ac9d",
+  "huella": "e6583e116997062fb6eabd754a1a21e39d80b41a27ad1c5960f46b59e72ac0c4",
   "huellas": {
-    "manifiesto": "591c88fecbbfcf3ba453c9fe1111f6c9fb12e7e38f5d4448b6686ff15a870eaf",
+    "manifiesto": "cd94b5130d24be8b70ae0e289d5f21899a8717fb795f7268b919e7e3b315acd4",
     "archivos": [
       {
         "nombre": "motor-1.h",
@@ -30,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:46:07.276Z",
+  "ejecutado": "2026-12-23T10:28:45.999Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -77,6 +77,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "en 2 s cae 19.60 m\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-nombres",
+      "orden": "sed \"s/.gravedad = //; s/.rebote = //\" programa.c > en-orden.c\ngrep tierra en-orden.c | head -1\ngcc -std=c23 -Wall -Wextra -O2 -Wno-missing-field-initializers en-orden.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o en-orden\n./en-orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    struct ajustes tierra = {9.8f, 0.9f};\nen 2 s cae 1.80 m\n",
       "errores": ""
     },
     {

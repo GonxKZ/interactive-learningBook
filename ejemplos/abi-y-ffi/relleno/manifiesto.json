@@ -3,7 +3,8 @@
   "titulo": "Un enemigo en C y en Java",
   "archivos": [
     "enemigo.c",
-    "Enemigo.java"
+    "Enemigo.java",
+    "SinFinal.java"
   ],
   "pasos": [
     {
@@ -14,6 +15,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "peso en el 8, vidas en el 16, mide 24"
+        }
+      }
+    },
+    {
+      "id": "sin-final",
+      "titulo": "Sin el relleno del final",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java SinFinal.java 2>&1 | grep -v \"^.at \"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno mide 20"
         }
       }
     }

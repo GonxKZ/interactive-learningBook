@@ -1,0 +1,480 @@
+Un perro y un gato saludan de dos maneras. En la primera los dos son animales, con una función virtual. En la segunda no son nada en común, y `saludar` es una plantilla:
+
+<Codigo ejemplo="genericos-o-virtuales/dos" archivo="animales.cpp" resalta="5-8,17,21-24,29-30,34-37" />
+
+<Predice id="cuantos-saludar" pregunta="Los dos bloques escriben «guau» y «miau». ¿Cuántas funciones `saludar` hay en el ejecutable?">
+  <Opcion>Una de cada manera</Opcion>
+  <Opcion correcta>Una con `virtual`, y dos con la plantilla</Opcion>
+  <Opcion>Dos de cada manera</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="genericos-o-virtuales/dos" paso="funciones" />
+
+  </Respuesta>
+</Predice>
+
+En el texto, `saludar` se distingue en una línea. En el programa que se ejecuta son dos cosas muy distintas. La primera es una función que no sabe a quién le habla y lo pregunta cada vez. Las otras dos se han escrito a medida, una para perros y otra para gatos, y ninguna pregunta nada.
+
+## Quién carga con la diferencia
+
+<Desarrolla tema="dos-versiones" />
+
+<Salida ejemplo="genericos-o-virtuales/dos" paso="animales" />
+
+Los dos perros guardan lo mismo, un `int` con su edad. El de la plantilla ocupa esos 4 bytes. El de `virtual` ocupa 16, porque lleva delante los 8 del puntero a su tabla y detrás 4 de relleno. Lo que en un caso va dentro de cada objeto, en el otro va en el código, repartido en dos funciones.
+
+Al hecho de que un mismo texto valga para varios tipos se le llama polimorfismo, y aquí están sus dos momentos. El <Define id="polimorfismo-dinamico">polimorfismo dinámico</Define> se resuelve con el programa en marcha, y el <Define id="polimorfismo-estatico">polimorfismo estático</Define>, al compilar. Cómo funciona la tabla está en <C id="herencia-y-despacho">Herencia y funciones virtuales</C>, y cómo se rellena una plantilla, en <C id="instanciacion">Qué ocurre al usar una plantilla</C>. Este capítulo va de cuál poner, y de unas cuantas maneras de mezclarlas.
+
+<Laboratorio id="lab06" escena="llamar-sin-saber-a-quien/virtual-o-plantilla" />
+
+## Las preguntas que deciden
+
+<Desarrolla tema="como-elegir" />
+
+Casi nunca se elige por la velocidad. Lo que suele decidir es si los tipos se conocen al compilar. Un editor de imágenes que carga filtros de un archivo que ha hecho otra persona no puede usar una plantilla, porque el compilador no ha visto esos filtros, mientras que una función que ordena un vector no gana nada con una tabla, porque quien la llama sabe de sobra qué hay en él.
+
+<Comparativa titulo="Qué da cada una">
+
+| Pregunta | Con `virtual` | Con una plantilla |
+|---|---|---|
+| ¿Pueden llegar tipos que hoy no existen? | Sí, incluso en un archivo que se carga con el programa en marcha | Sí, si se vuelve a compilar |
+| ¿Caben varios tipos en la misma lista? | Sí, con punteros a la base | No. Hace falta una lista por tipo |
+| ¿Qué se le pide al tipo? | Que herede de la base | Que tenga las funciones que se usan |
+| ¿Cuántas copias hay de la función? | Una | Una por tipo |
+| ¿Dónde se escribe la función? | Donde se quiera | En la cabecera, casi siempre |
+| Si se arregla un fallo en ella, ¿qué se compila? | Su archivo | Todos los que la usan |
+
+</Comparativa>
+
+La tercera fila pesa más de lo que parece. Para que una clase de otra biblioteca entre en una lista de `Animal` hay que envolverla, porque no hereda de `Animal` y no se puede cambiar. A una plantilla le sirve tal como está si tiene un `ruido()`.
+
+Las dos últimas importan a quien reparte una biblioteca ya compilada. El código de una plantilla acaba dentro de cada programa que la usa, y arreglarla en la biblioteca no arregla esos programas. Con una clase base sí, aunque a cambio su lista de funciones virtuales queda congelada, porque añadir una puede mover los huecos de la tabla y los programas compilados con la de antes llamarían al hueco equivocado (<C id="abi-y-ffi">API, ABI y hablar entre lenguajes</C>).
+
+También se puede tener las dos a la vez, con una plantilla por fuera y una llamada indirecta por dentro. Es lo que hace `std::function`, y se cuenta en <C id="borrado-de-tipos">Borrar el tipo</C>.
+
+## Una lista de perros no es una lista de animales
+
+<Desarrolla tema="contenedores-invariantes" />
+
+Un perro es un animal, y un `Perro*` se convierte solo en un `Animal*`. Con los vectores no pasa. Lo dicen las líneas 15 a 17:
+
+<Codigo ejemplo="genericos-o-virtuales/lista" archivo="recorte.cpp" resalta="15-17,20-23" />
+
+En <C id="teoria-de-tipos">Lo que dice la teoría de tipos</C> se vio la razón. Si un vector de perros se pudiera usar como uno de animales, alguien podría meter en él un gato. Para C++, además, `std::vector<Perro>` y `std::vector<Animal>` son dos clases escritas a partir de la misma plantilla y no tienen ningún parentesco.
+
+Queda la salida de hacer un `std::vector<Animal>` y meter ahí los perros. Compila, y esto es lo que sale:
+
+<Salida ejemplo="genericos-o-virtuales/lista" paso="recorte" />
+
+El primero no dice «guau». En un hueco del tamaño de un `Animal` solo cabe un `Animal`, y al meter un perro se copia esa parte (es el <T id="recorte">recorte</T> de <C id="semantica-de-valor">Copiar un objeto</C>). El segundo vector guarda punteros, que miden todos lo mismo, y el perro sigue entero donde estaba.
+
+### Con un array de C sí se puede
+
+C++ heredó de C una colección que se convierte sola, y es la peor para hacerlo. Un array de perros da un puntero al primero, y ese `Perro*` vale donde se pide un `Animal const*`:
+
+<Codigo ejemplo="genericos-o-virtuales/lista" archivo="arrays.cpp" resalta="8-11,13-16,20-21" />
+
+<Salida ejemplo="genericos-o-virtuales/lista" paso="arrays" />
+
+Compila sin un aviso. El primero saluda bien, y al llegar al segundo el programa se estrella. `animales[1]` está un `Animal` más allá del principio, o sea, 8 bytes, y los perros miden 16. En ese sitio está la edad del primer perro, y como el programa espera encontrar ahí el puntero a la tabla de un animal, usa un 3 como si fuera una dirección. La norma lo dice de otra manera. Sumar a un puntero cuyo tipo no es el de los elementos del array es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.6, párr. 6" />.
+
+Una función que tenga que recorrer perros o gatos puede ser una plantilla que reciba cualquier lista, y entonces no hace falta convertir nada. Si la lista tiene que ser mixta, es de punteros.
+
+## La base que sabe quién hereda
+
+<Desarrolla tema="crtp" />
+
+Una clase base sirve para dos cosas que se suelen confundir. Una es tener un tipo común con el que llamar a todas. La otra es no escribir lo mismo muchas veces. Si solo se quiere la segunda, la tabla sobra:
+
+<Codigo ejemplo="genericos-o-virtuales/crtp" archivo="figura.cpp" resalta="3-7,9-11,14-18" />
+
+<Salida ejemplo="genericos-o-virtuales/crtp" paso="figura" />
+
+`Cuadrado` ha escrito `area` y tiene además `doble`, que le ha dado su base. Dentro de `Figura` no hay ninguna `area`, ni una virtual que la anuncie. Hay un molde que convierte el objeto en lo que la base sabe que es, porque se lo han dicho entre los ángulos:
+
+<Diseccion id="dis-crtp" />
+
+Se conoce por sus siglas, <Define id="crtp">CRTP</Define>. James Coplien le puso en 1995 un nombre que viene a ser «plantilla curiosamente recurrente», por lo raro que resulta ver a una clase en su propia lista de bases. El objeto ocupa 8 bytes, los de su `double`, y en la llamada no queda nada que decidir:
+
+<RayosX id="rx-crtp-sin-vtable" />
+
+El molde se fía de quien hereda. En `struct Circulo : Figura<Cuadrado>`, que es fácil de escribir al copiar y pegar, el círculo se trataría como un cuadrado, y eso es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.9, párr. 2" />. Para eso están las líneas 9 a 11, que ponen el constructor de la base en la parte privada y hacen amiga a `D`, de modo que solo la clase que está entre los ángulos puede construirla. Con el nombre cambiado ya no compila:
+
+<Salida ejemplo="genericos-o-virtuales/crtp" paso="copiado" />
+
+### Una base para cada una
+
+`Figura<Cuadrado>` y `Figura<Circulo>` son dos clases distintas. No hay un tipo «figura» con el que hacer una lista, y ese es el precio. A veces es justo lo que se busca, como en este contador:
+
+<Codigo ejemplo="genericos-o-virtuales/crtp" archivo="contado.cpp" resalta="3-6,7-11,13-14,19-21" />
+
+<Predice id="dos-contadores" pregunta="Se construyen tres perros y un gato. `Todos` es una clase corriente y `Contado`, una plantilla. ¿Qué escribe el programa?" ejemplo="genericos-o-virtuales/crtp" paso="contado">
+  <Opcion salida={'3 1\n4 4'}>«3 1» y «4 4»</Opcion>
+  <Opcion salida={'4 4\n4 4'}>«4 4» las dos veces</Opcion>
+  <Opcion salida={'3 1\n3 1'}>«3 1» las dos veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="genericos-o-virtuales/crtp" paso="contado" />
+
+  </Respuesta>
+</Predice>
+
+Las dos bases tienen un contador `static`. De `Todos` hay una sola clase, y perros y gatos suman en el mismo sitio. De `Contado` hay dos, y cada una trae su contador.
+
+## El objeto dice quién es
+
+<Desarrolla tema="crtp-con-deducing-this" />
+
+Desde C++23 un método puede declarar el objeto como un parámetro más, con `this` delante (<C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>). Si ese parámetro es `auto`, su tipo se deduce de cómo se ha llamado, y al llamar con un `Cuadrado` es `Cuadrado`. La base ya no necesita que se lo digan:
+
+<Codigo ejemplo="genericos-o-virtuales/crtp" archivo="figura23.cpp" resalta="3-5,7,13-15" />
+
+Han desaparecido la plantilla, el molde y el nombre repetido, y con él la manera de equivocarse al copiarlo. El resultado y el tamaño son los mismos que antes. Los autores de la propuesta la presentaban como «CRTP, without the C, R, or even T» <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§5.2" />.
+
+Cambia también algo que no se ve a primera vista. `Figura` vuelve a ser una sola clase, y se puede tener una referencia a ella. A través de esa referencia, lo que se deduce es `Figura`:
+
+<Salida ejemplo="genericos-o-virtuales/crtp" paso="por-la-base-clang" />
+
+El tipo sale de lo que hay escrito en la llamada, y no del objeto que haya detrás. Sigue siendo polimorfismo estático. Una lista de `Figura*` se puede hacer, y no sirve para llamar a `doble`. Y un contador por clase, como el de `Contado`, ya no se puede escribir así, porque la base es la misma para todas.
+
+## La pública no es virtual
+
+<Desarrolla tema="interfaz-no-virtual" />
+
+Vuelve la tabla, para resolver un problema de organización. Un filtro recibe un texto y lo devuelve cambiado. Los hay de muchas clases, y todos tienen que cumplir lo mismo. No aceptan un texto vacío, no lo hacen crecer, y se cuenta cuántas veces se usan. Si la función pública es virtual, cada filtro tiene que acordarse de las tres cosas. Aquí las hace la base:
+
+<Codigo ejemplo="genericos-o-virtuales/nvi" archivo="filtro.cpp" resalta="10-17,21-22,25-30,31-35" />
+
+<Salida ejemplo="genericos-o-virtuales/nvi" paso="filtro" />
+
+`Repetir` está mal hecho, y su autor no ha tenido que comprobar nada para que se descubra. A `aplicar` no se la puede sobrescribir, porque no es virtual. Lo que cada clase pone es `cambiar`, que está en la parte privada:
+
+<Diseccion id="dis-interfaz-no-virtual" />
+
+Se le llama <Define id="interfaz-no-virtual">interfaz no virtual</Define>. Herb Sutter lo contó en 2001, y el nombre se lo puso después. Su argumento es que una función pública y virtual hace dos trabajos a la vez. Dice cómo se usa la clase y dice qué se puede cambiar en ella, y cada uno tiene motivos distintos para evolucionar. Si van separadas, la base puede añadir mañana una comprobación, o partir el trabajo en dos funciones, sin que se entere quien la usa, porque la función a la que llama es la misma de siempre <F id="07-paper-2001-sutter-virtuality-nvi" en="«Virtual Question #1»" />.
+
+Al que lo ve por primera vez le extraña que se pueda sobrescribir una función privada. Son dos permisos distintos. El acceso decide quién puede llamarla, y ser virtual, quién puede poner otra en su lugar. Sutter contó las que había en la biblioteca estándar de entonces, y encontró 142 funciones virtuales que no eran públicas y 6 que sí. Las seis eran el `what()` de las excepciones <F id="07-paper-2001-sutter-virtuality-nvi" en="«Virtual Question #1»" />.
+
+De los destructores dice algo que se suele citar a medias. El de una clase base tiene que ser público y virtual, o bien protegido y sin `virtual` <F id="07-paper-2001-sutter-virtuality-nvi" en="«Virtual Question #2»" />. Con lo segundo no se puede destruir nada a través de la base, que es lo que se quiere en una base como la `Figura` de antes, donde no hay tabla que diga a qué destructor llamar.
+
+## Guardar la cuenta en vez de hacerla
+
+<Desarrolla tema="plantillas-de-expresiones" />
+
+`d = a + b + c`, con vectores de tres números. El `+` está escrito como se vio en <C id="operadores">Operadores para tus tipos</C>, y devuelve un vector con la suma. El programa cuenta cuántas veces se recorren los vectores y cuántas se pide memoria:
+
+<Codigo ejemplo="genericos-o-virtuales/expresiones" archivo="temporales.cpp" resalta="16-21,26" />
+
+<Salida ejemplo="genericos-o-virtuales/expresiones" paso="temporales" />
+
+El primer `+` pide memoria para un vector, lo llena, y en cuanto el segundo lo ha leído se tira. A mano habría sido un bucle con `a[i] + b[i] + c[i]`, sin ningún vector intermedio. Con mil sumandos serían casi mil recorridos.
+
+Todd Veldhuizen explicó en 1995 cómo hacer que el compilador escriba ese bucle. El `+` no suma. Devuelve un objeto pequeño que dice qué hay que sumar:
+
+<Codigo ejemplo="genericos-o-virtuales/expresiones" archivo="expresion.cpp" resalta="13-20,25-30,33-34,39,45-46" />
+
+<Salida ejemplo="genericos-o-virtuales/expresiones" paso="expresion" />
+
+La última línea es el tipo de `a + b + c`. La expresión entera está ahí, con su orden y sus paréntesis, escrita con plantillas metidas unas en otras. No se ha calculado nada hasta la asignación de la línea 39. El `operator=` recorre los tres huecos una vez, y en cada uno le pide su valor al objeto, que a su vez se lo pide a sus dos partes, una suma y un vector. A esto se le llama <Define id="plantilla-de-expresiones">plantilla de expresiones</Define>.
+
+El ejemplo de Veldhuizen era `y = (a+b)/(c-d)`, que con una biblioteca corriente hacía cuatro bucles. Midió `y = a+b+c` en un 80486. Con vectores de cien elementos corría a entre el 95 y el 99,5 % de la velocidad del C escrito a mano. Comparada con la biblioteca de los vectores intermedios, era de 8 a 12 veces más rápida con vectores muy cortos, y el doble con los largos <F id="08-paper-1995-veldhuizen-expression-templates" en="«Optimizing Vector Expressions» y «Benchmark Results»" />. En la página donde puso después el artículo dice que David Vandevoorde lo había inventado por su cuenta. Las bibliotecas de álgebra lineal de C++ siguen haciéndolo así, y las <C id="iteradores-y-rangos">vistas</C> se basan en la misma idea.
+
+### Lo que no se puede guardar
+
+`auto suma = a + b + c;` parece una manera inocente de darle nombre a la suma. Es la línea 45, y AddressSanitizer dice esto de la 46:
+
+<Salida ejemplo="genericos-o-virtuales/expresiones" paso="colgar" />
+
+Un objeto `Suma` guarda referencias a sus dos partes. La de la izquierda es el resultado de `a + b`, un <T id="objeto-temporal">temporal</T> que se destruye al acabar la línea. En `d = a + b + c` la cuenta se hace antes de que eso pase. Con el `auto`, el objeto dura más que lo que tiene dentro. Quien usa una biblioteca así tiene que saberlo, y escribir `Vector suma = a + b + c;`, con el tipo, cuando quiera un resultado.
+
+## Capas que se ponen encima
+
+<Desarrolla tema="mixins" />
+
+En CRTP la base recibe a la derivada como parámetro. También se puede al revés, y entonces es la derivada la que elige de quién hereda:
+
+<Codigo ejemplo="genericos-o-virtuales/mixins" archivo="pila.cpp" resalta="9-15,16-21,24,29-30" />
+
+`ConRegistro` apunta lo que se mete y `ConLimite` no deja pasar de dos. Ninguna sabe que existe la otra, y las dos valen para cualquier cosa que tenga un `meter`. Una clase así, que añade una sola cosa a otra, es un <Define id="mixin">mixin</Define>.
+
+<Predice id="el-orden-de-las-capas" pregunta="A las dos pilas se les mete un 7, un 8 y un 9, con las capas en distinto orden. ¿Escriben lo mismo?" ejemplo="genericos-o-virtuales/mixins" paso="pila">
+  <Opcion salida={'meter(7) meter(8) quedan [7, 8]\nmeter(7) meter(8) quedan [7, 8]'}>Sí, porque las dos tienen un registro y un límite</Opcion>
+  <Opcion salida={'meter(7) meter(8) quedan [7, 8]\nmeter(7) meter(8) meter(9) quedan [7, 8]'}>No. La segunda apunta también el 9</Opcion>
+  <Opcion salida={'meter(7) meter(8) meter(9) quedan [7, 8]\nmeter(7) meter(8) quedan [7, 8]'}>No. La primera apunta también el 9</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="genericos-o-virtuales/mixins" paso="pila" />
+
+  </Respuesta>
+</Predice>
+
+Cada capa llama a la de debajo, y la de fuera se entera primero. En `ConRegistro<ConLimite<Pila>>` el registro apunta el 9 y después el límite lo rechaza. En la otra, el límite lo para antes. Las dos son razonables, según se quiera saber qué se ha pedido o qué se ha hecho, y el orden se lee en el tipo.
+
+Con herencia múltiple, `struct MiPila : ConRegistro, ConLimite`, no saldría. Las dos bases serían hermanas, cada una con su `meter`, y ninguna podría llamar a la otra. Habría que escribir en `MiPila` a cuál se llama y en qué orden. Con la herencia múltiple se juntan cosas que no se hablan (<C id="herencia-multiple-y-rtti">Herencia múltiple y tipos en ejecución</C>), y con las capas, cosas que se envuelven.
+
+## Una de tres, y ninguna más
+
+<Desarrolla tema="tercer-camino-variant" />
+
+Entre «un tipo cualquiera» y «un solo tipo» hay un caso muy corriente, que es una lista cerrada. Una figura es un círculo, un rectángulo o un triángulo. Para eso está `std::variant`:
+
+<Codigo ejemplo="genericos-o-virtuales/variante" archivo="figuras.cpp" resalta="5-8,10-16,19-21" />
+
+<Salida ejemplo="genericos-o-virtuales/variante" paso="figuras" />
+
+Las tres clases no heredan de nada, y ni siquiera saben que son figuras. Caben en el mismo vector porque una `Figura` ocupa siempre 24 bytes, los 16 de la mayor y un número que dice cuál hay, con su relleno. Es la <T id="union-discriminada">unión con indicador</T> de <C id="tipos-con-significado">Tipos que significan algo</C>.
+
+`std::visit` mira el número y llama a la función con lo que haya dentro. Exige que valga para todas las alternativas, aunque en la lista no haya ninguna de una clase <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.6.7, párr. 5" />. Si `Area` no sabe nada de triángulos, no compila:
+
+<Salida ejemplo="genericos-o-virtuales/variante" paso="falta-clang" />
+
+Es la diferencia de fondo con `virtual`. Al añadir una figura a la lista, el compilador señala todos los sitios que no la tienen en cuenta, aunque para eso hay que poder tocar la lista y volver a compilar a todos los que la usan.
+
+Suele contarse que `std::visit` funciona con una tabla de punteros a función, como la de las virtuales. La norma pide solo que con un `variant` tarde lo mismo haya las alternativas que haya <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.6.7, párr. 8" />. <Epi c="implementacion">En libstdc++ 15, con once alternativas o menos es un `switch`, que el compilador puede optimizar como cualquier otro, y a partir de doce, una tabla. El once está en el código de `variant` con un comentario, «These go to eleven».</Epi>
+
+## Lo que tardan no se explica por la tabla
+
+<Desarrolla tema="medir-las-tres" />
+
+Un millón de figuras de tres clases, en un orden al azar, y hay que sumar sus áreas. Con `virtual` es una lista de punteros, con `variant`, una lista de figuras, y con la plantilla, tres listas, una de cada clase:
+
+<Lamina id="lam-estatico-frente-a-dinamico" recorrido="una-figura" />
+
+Los tres bucles tienen dos líneas:
+
+<Codigo ejemplo="genericos-o-virtuales/medir" archivo="virtual.cpp" />
+
+<Codigo ejemplo="genericos-o-virtuales/medir" archivo="variant.cpp" />
+
+<Codigo ejemplo="genericos-o-virtuales/medir" archivo="plantilla.cpp" />
+
+Lo primero que se puede contar es la memoria:
+
+<Salida ejemplo="genericos-o-virtuales/medir" paso="memoria" />
+
+Los 13 bytes de la plantilla son los datos y nada más. Un círculo tiene un `double`, y las otras dos figuras, dos. Con `variant`, todas ocupan como la mayor. Con `virtual`, a los datos se les suman el puntero a la tabla y el de la lista, y hay una petición por figura. Lo que `new` se queda de más en cada una no está en la cuenta.
+
+En código, al revés. La que menos ocupa es la de `virtual`, que tiene un bucle:
+
+<Salida ejemplo="genericos-o-virtuales/medir" paso="codigo" />
+
+Es muy poco en los tres casos, porque son tres clases y una función de una línea. Con cien clases y una función larga, la copia por tipo se nota.
+
+Y lo que tardan, dividido entre lo que tarda la plantilla. La última línea es la misma lista de punteros, ordenada antes para que estén juntas las figuras de la misma clase:
+
+<Predice id="juntar-las-figuras" pregunta="Con las figuras juntas por clases, el procesador acierta siempre a qué función va a saltar. ¿Qué pasa con el tiempo de la versión con `virtual`?">
+  <Opcion>Baja casi hasta el de la plantilla</Opcion>
+  <Opcion>Se queda en la mitad</Opcion>
+  <Opcion correcta>No baja</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="genericos-o-virtuales/medir" paso="tiempo" />
+
+  </Respuesta>
+</Predice>
+
+La explicación habitual es que las funciones virtuales son lentas porque el procesador no adivina a dónde salta (<C id="prediccion-de-saltos">Adivinar el camino</C>). Un procesador simulado cuenta esos fallos, y cuenta también las veces que un dato no está en ninguna caché y hay que ir a buscarlo a la memoria:
+
+<Salida ejemplo="genericos-o-virtuales/fallos" paso="fallos" />
+
+Al juntar las figuras desaparecen los fallos de adivinar, y el tiempo no mejora. Lo que cuesta es el viaje, porque cada figura está donde `new` la haya puesto, y al ordenar los punteros la memoria se recorre tres veces a saltos en vez de una seguida. La lista de `variant` falla al adivinar tanto como la primera de `virtual`, y viaja mucho menos, porque las figuras están en la propia lista. Con las tres listas de la plantilla no hay ni lo uno ni lo otro.
+
+De aquí no sale que `virtual` sea varias veces más lento. En este bucle el trabajo de cada figura es una multiplicación, y todo lo demás es ir a buscarla. Si cada función tardara un milisegundo, las tres versiones irían igual. Lo que sí enseña es que cambiar `virtual` por otra cosa y dejar los objetos repartidos por la memoria arregla poco. Dónde poner los datos se cuenta en <C id="datos-y-cache">Datos a la medida de la caché</C>, y cómo se hace una medida de la que uno se pueda fiar, en <C id="medir">Medir de verdad</C>.
+
+<Instrumento id="ins-tres-polimorfismos-medidos" />
+
+La plantilla ha hecho algo de trampa. Con tres listas se ha perdido en qué orden llegaron las figuras. Para sumar áreas da igual. Para dibujar unas encima de otras, no, y entonces esa versión no se puede usar.
+
+## Los demás idiomas
+
+<Desarrolla tema="catalogo-de-idiomas" />
+
+Las técnicas de este capítulo no están en la norma. Son maneras de juntar piezas del lenguaje que la gente fue encontrando y a las que alguien puso nombre, y a eso se le llama en C++ un *idioma*. Muchas se escribieron alrededor del año <Hito id="ms-2000-cpp-idioms-pimpl-nvi-scopeguard-erasure">2000</Hito>. Hay un libro abierto que las recoge, *More C++ Idioms*, con más de setenta <F id="07-book-2016-wikibooks-more-cpp-idioms" en="índice" />. Los que siguen siendo útiles están repartidos por este libro, donde hacen falta:
+
+<Comparativa titulo="Dónde está cada idioma">
+
+| Idioma, y su nombre en inglés | Capítulo |
+|---|---|
+| Un recurso, un objeto (RAII), guarda de ámbito (*scope guard*), copiar e intercambiar (*copy-and-swap*) | <C id="raii">Liberar al salir del ámbito</C> |
+| Punteros inteligentes, cuenta de referencias, base vacía (*empty base optimization*) | <C id="punteros-inteligentes">Punteros inteligentes</C> |
+| Copia virtual (*virtual constructor*) | <C id="semantica-de-valor">Copiar un objeto</C> |
+| Constructor de movimiento | <C id="mover">Mover un objeto</C> |
+| Operadores declarados con `friend` (*making new friends*) | <C id="operadores">Operadores para tus tipos</C> |
+| `swap` que no lanza | <C id="nombres-dependientes">Nombres que dependen</C> |
+| Pareja de iteradores (*iterator pair*), borrar y quitar (*erase-remove*) | <C id="contenedores-iteradores-y-algoritmos">Un algoritmo para cualquier contenedor</C> |
+| Compartir el código entre copias de una plantilla (*thin template*) | <C id="instanciacion">Qué ocurre al usar una plantilla</C> |
+| SFINAE, saber si un tipo tiene un miembro (*member detector*), elegir un tipo (*type selection*) | <C id="traits-y-sfinae">Programas que preguntan por tipos</C> |
+| Borrado de tipo (*type erasure*), valores polimórficos | <C id="borrado-de-tipos">Borrar el tipo</C> |
+
+</Comparativa>
+
+Otros han dejado de hacer falta. El *safe bool* era un rodeo para poder escribir `if (p)` sin que `p` se convirtiera en un número, y desde C++11 basta con un `explicit operator bool`. El *type safe enum* es `enum class`. El *final class*, que impedía heredar, es la palabra `final`. Es una buena señal para un lenguaje. Un idioma que mucha gente repite acaba siendo una palabra. <C id="idiomas-de-cpp-y-rust">Idiomas de C++ y de Rust</C> los vuelve a mirar desde lo que ocupan en la memoria.
+
+## El árbol de una expresión
+
+<Desarrolla tema="arbol-del-mini-lenguaje" />
+
+`2 * (3 + 4)` es un árbol con dos operaciones y tres números. En <C id="herencia-y-despacho">Herencia y funciones virtuales</C> cada nodo era una clase que heredaba de `Nodo`. Aquí sabe además escribirse:
+
+<Codigo ejemplo="genericos-o-virtuales/arbol" archivo="virtual.cpp" resalta="6-10,13-18,19-26" />
+
+Y aquí un nodo es una de tres cosas, un número, una suma o un producto:
+
+<Codigo ejemplo="genericos-o-virtuales/arbol" archivo="variante.cpp" resalta="7-12,14-24,26-36" />
+
+<Salida ejemplo="genericos-o-virtuales/arbol" paso="variante" />
+
+Las hojas del segundo no están en ningún otro sitio. Un `Nodo` que es un número lleva el número dentro, y solo las operaciones van detrás de un puntero, porque una `Suma` tiene dos nodos y un nodo no puede llevar dentro algo mayor que él. En un árbol con cien mil números eso es la mitad de las peticiones de memoria:
+
+<Salida ejemplo="genericos-o-virtuales/bosque" paso="bosque" />
+
+La última línea divide el tiempo de calcular el valor de uno entre el del otro. Se parecen mucho más que en la suma de las figuras, y se entiende por lo de antes. Con las dos versiones hay que seguir un puntero para bajar a cada operación, y hay que adivinar qué hay al otro lado, así que ninguna se ahorra lo que de verdad cuesta.
+
+Así que aquí la elección es otra. En la primera versión, todo lo que sabe hacer una suma está junto, en la clase `Suma`. En la segunda, está junto todo lo que hace falta para calcular el valor, en `Valor`.
+
+<Comparativa titulo="Lo que hay que tocar en el árbol">
+
+| Se quiere añadir | Con `virtual` | Con `variant` |
+|---|---|---|
+| Un nodo, como la resta | Una clase nueva, y nada más | La lista, y todas las operaciones |
+| Una operación, como contar las hojas | Todas las clases | Una clase nueva, y nada más |
+
+</Comparativa>
+
+En un programa de dibujo aparecen figuras nuevas a menudo, y las operaciones son casi siempre las mismas. En un lenguaje pasa lo contrario. Los nodos cambian poco, porque los fija la gramática, y cada fase del compilador es otra operación sobre el árbol. Por eso en un compilador compensa la segunda manera, o el <T id="visitor" adelanto="una clase con una función para cada tipo de nodo, que recorre el árbol">patrón Visitor</T>, que consigue lo mismo con funciones virtuales (<C id="patrones-de-recorrido-y-creacion">Patrones clásicos III: recorrer, interpretar y crear</C>).
+
+## Ejercicios
+
+<Ejercicio id="cual-pondrias" titulo="Cuál pondrías" tipo="lapiz">
+
+Para cada caso, di si usarías `virtual`, una plantilla o `std::variant`, y qué dato del enunciado lo decide.
+
+1. Una función que calcula la media de cualquier lista de números.
+2. Un programa de música que carga efectos hechos por otras empresas, cada uno en su archivo.
+3. Los mensajes que un cliente puede mandar a un servidor. Son ocho, y están en el protocolo.
+4. Un registro que se puede escribir en la pantalla, en un archivo o por la red, según lo que diga la configuración al arrancar.
+5. Una matriz de 4 por 4 que vale para `float` y para `double`, en el bucle que más tarda del programa.
+
+<Pista>
+
+Hazte dos preguntas. ¿Quién sabe qué tipo es, el compilador o el programa en marcha? ¿Está cerrada la lista de tipos?
+
+</Pista>
+
+<Solucion>
+
+1. Una plantilla. Quien llama sabe qué lista tiene.
+2. `virtual`. Los efectos se compilan aparte, y quizá después que el programa.
+3. `std::variant`. La lista es cerrada, y si el protocolo añade un mensaje interesa que el compilador señale dónde falta.
+4. `virtual`. El tipo se decide al arrancar. Con `std::variant` también saldría, si las tres salidas fueran las únicas para siempre.
+5. Una plantilla. El tipo se conoce al compilar, y en ese bucle una llamada indirecta impediría que el compilador juntara las operaciones.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="encadenar-llamadas" titulo="Que no se pierda el botón" tipo="codigo">
+
+`Elemento` tiene un método `id` que pone un nombre y devuelve `*this`, para poder encadenar llamadas. `Boton` hereda de él y tiene `rotulo`. Con un `Elemento&` como tipo devuelto, `b.id("guardar").rotulo("Guardar cambios")` no compila. ¿Por qué? Arréglalo de manera que `Elemento` siga siendo una clase corriente.
+
+<Pista>
+
+¿De qué tipo es `b.id("guardar")`? ¿Cómo puede saber `id` con qué se le ha llamado?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="genericos-o-virtuales/ejercicios" archivo="encadenar.cpp" resalta="7,9-12,17-20,26" />
+
+<Salida ejemplo="genericos-o-virtuales/ejercicios" paso="encadenar" />
+
+`id` devolvía un `Elemento&`, y un elemento no tiene `rotulo`. Que el objeto fuera un botón no cuenta, porque el compilador solo mira el tipo de la expresión:
+
+<Salida ejemplo="genericos-o-virtuales/ejercicios" paso="sin-tipo-clang" />
+
+Con `this auto& yo` se deduce `Boton`, y `auto&` lo devuelve como tal. Antes de C++23 se hacía con CRTP, y `Elemento` tenía que ser una plantilla.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="multiplicar-por-un-numero" titulo="También se puede multiplicar" tipo="codigo">
+
+Añade a las plantillas de expresiones la multiplicación por un número, de manera que `d = (a + b * 2) * 10` se haga en una sola pasada.
+
+<Pista>
+
+Hace falta otra clase como `Suma`, con una parte y un número. ¿Cómo tiene que ser el `operator=` de `Vector` para aceptar las dos?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="genericos-o-virtuales/ejercicios" archivo="escala.cpp" resalta="16-23,27-32,37-38,42" />
+
+<Salida ejemplo="genericos-o-virtuales/ejercicios" paso="escala" />
+
+El número se guarda por valor y no con una referencia, porque el `double` que recibe el operador es un parámetro suyo y desaparece al devolver. El `operator=` acepta cualquier cosa que se pueda recorrer con corchetes.
+
+El `operator+` de este programa tiene un defecto. Acepta dos objetos de cualquier tipo, también los que no tienen nada que ver con vectores. En una biblioteca de verdad se le pondría una restricción (<C id="conceptos">Conceptos</C>).
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuanto-ocupa-una-escena" titulo="Cuánto ocupa una escena" tipo="lapiz">
+
+Una escena tiene 90 000 puntos, de dos `float`, y 10 000 líneas, de dos puntos. ¿Cuántos bytes ocupan los datos con una lista por clase? ¿Y con un `std::variant` de las dos? ¿Y con punteros a una base con funciones virtuales, sin contar lo que `new` añade? Calcula también qué pasa con el `std::variant` si se añade un texto con sitio para 40 letras.
+
+<Pista>
+
+Un `float` son 4 bytes, y el indicador del `variant` ocupa lo que haga falta para que el siguiente quede alineado. Un objeto con tabla empieza por un puntero, y su tamaño es múltiplo de 8.
+
+</Pista>
+
+<Solucion>
+
+<Comparativa titulo="Bytes de la escena">
+
+| | Un punto | Una línea | Toda la escena |
+|---|---|---|---|
+| Una lista por clase | 8 | 16 | 720 000 + 160 000 = 880 000 |
+| `std::variant` de las dos | 20 | 20 | 2 000 000 |
+| Punteros a la base | 8 + 16 | 8 + 24 | 2 160 000 + 320 000 = 2 480 000 |
+
+</Comparativa>
+
+Con el texto en la lista, cada hueco pasa a medir 44 bytes, y la escena, 4 400 000, aunque no haya ningún texto. Un `std::variant` va bien cuando sus alternativas miden parecido. Si una es mucho mayor que las demás, se guarda aparte y en la lista se pone un puntero.
+
+Los tamaños los comprueba el compilador:
+
+<Codigo ejemplo="genericos-o-virtuales/ejercicios" archivo="cuentas.cpp" resalta="5-7,13-16,18-21" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contar-las-hojas" titulo="Contar las hojas" tipo="diseno">
+
+Hay que añadir al árbol de `2 * (3 + 4)` una operación que diga cuántos números tiene. Hazlo en la versión con `std::variant` sin tocar nada de lo que ya hay. Después piensa qué habría que cambiar en la otra, y qué pasaría en cada una si en vez de una operación se añadiera la resta.
+
+<Pista>
+
+Sumas y productos se tratan igual, así que no hace falta una función para cada uno.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="genericos-o-virtuales/ejercicios" archivo="hojas.cpp" resalta="38-45" />
+
+<Salida ejemplo="genericos-o-virtuales/ejercicios" paso="hojas" />
+
+La función con `auto` vale para las dos operaciones. En la versión con `virtual` hay que declarar `hojas` en `Nodo` y escribirla en las tres clases.
+
+La resta es al revés. Con `virtual` es una clase nueva. Con `std::variant` se añade a la lista de `Nodo`, y `Valor` y `Texto` dejan de compilar hasta que sepan restar. `Hojas`, no. Su función con `auto` acepta también la resta, y en este caso acierta. Si la operación nueva fuera un cambio de signo, con una sola rama, daría un error por el nombre `b`. Con una operación que tuviera las dos ramas y debiera contarse de otra manera, compilaría y contaría mal. Un `auto` en un visitante apaga el aviso que hacía útil la lista cerrada.
+
+</Solucion>
+
+</Ejercicio>

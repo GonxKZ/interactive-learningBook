@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'memory management scheme',
   variantes: ['regímenes de memoria', 'memory management'],
   necesidad:
-    'Dos versiones del mismo programa piden los mismos objetos en el mismo orden, y una tarda cinco veces más que la otra y ocupa la tercera parte.',
+    'Dos versiones del mismo programa piden los mismos objetos en el mismo orden, y una gasta varias veces más procesador que la otra y ocupa la tercera parte.',
   definicion:
     'Quién decide que un objeto ya no hace falta, y en qué momento. Puede ser quien escribe el programa, su dueño al desaparecer, un contador que llega a cero o un recolector que recorre lo que sigue vivo.',
   frontera:

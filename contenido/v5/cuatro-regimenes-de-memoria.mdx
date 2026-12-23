@@ -20,7 +20,7 @@ En Java es lo mismo sin la función `libera`, que no hace falta. En Rust tampoco
 
   <Salida ejemplo="cuatro-regimenes-de-memoria/arbol" paso="tabla" />
 
-  El de Java gasta menos de la quinta parte que el de C, y ocupa más del triple. En la tabla hay además otras dos versiones, una en C con una arena y una en Rust con contadores.
+  Las dos primeras columnas son el procesador que ha gastado el programa y el que ha gastado el núcleo por su cuenta. Sumadas, el de Java gasta varias veces menos que el de C, y ocupa más del triple de memoria. En la tabla hay además otras dos versiones, una en C con una arena y una en Rust con contadores.
 
   </Respuesta>
 </Predice>
@@ -49,19 +49,20 @@ El programa está elegido para que se note. Se pasa el rato pidiendo y soltando 
 
 <Desarrolla tema="como-medir-sin-enganarse" />
 
-Esta es la función que mide. Lanza el programa y, cuando acaba, le pregunta al sistema qué ha gastado:
+Así se mide. `time` lanza el programa y, cuando acaba, le pregunta al sistema qué ha gastado:
 
 <Codigo
   ejemplo="cuatro-regimenes-de-memoria/arbol"
   archivo="medir.py"
   region="mide"
-  llamadas={['os.wait4', 'uso.ru_utime + uso.ru_stime']}
+  llamadas={['%U %S %M %R', 'for _ in range(vueltas)', 'key=lambda una']}
 >
-  1. Espera a que termine y trae la cuenta que Linux ha ido llevando de ese proceso.
-  2. El tiempo de procesador, sumando el del programa y el que el núcleo ha trabajado para él. Detrás van la memoria física que tenía en el peor momento y los <T id="fallo-de-pagina">fallos de página</T> que se resuelven sin ir al disco.
+  1. Segundos de procesador del programa, segundos que el núcleo ha trabajado para él, memoria física que tenía en el peor momento y <T id="fallo-de-pagina">fallos de página</T> que se resuelven sin ir al disco.
+  2. Una vuelta ejecuta todos los programas, uno detrás de otro. Después viene otra.
+  3. De cada uno se queda la vuelta en la que menos gastó.
 </Codigo>
 
-Mide tiempo de procesador y no de reloj de pared, porque en esta máquina hay otros programas a la vez y el reloj cuenta también lo que se espera por ellos. Repite cada uno tres veces y se queda con la que menos gastó. El ruido solo puede sumar, así que la menor es la que menos ruido lleva.
+Mide tiempo de procesador y no de reloj de pared, porque en esta máquina hay otros programas a la vez y el reloj cuenta también lo que se espera por ellos. Aun así estorban. Se llevan parte de la caché, y el portátil cambia de velocidad según lo que tenga que hacer. Si se midiera cuatro veces seguidas el mismo programa, las cuatro caerían en el mismo rato bueno o malo. Por eso van por turnos.
 
 La JVM reparte trabajo entre varios hilos. Uno ejecuta el programa y otros lo van compilando. El tiempo de procesador los suma todos, así que ninguno sale gratis. En una máquina con núcleos libres, el reloj de pared marcaría menos.
 
@@ -71,7 +72,7 @@ La memoria necesita otra aclaración. El límite de 128 MiB es para los objetos,
 
 Todo eso se paga antes de pedir el primer nodo, y en el programa grande también está. Quien tenga cien programas pequeños lo pagará cien veces.
 
-Los segundos son de esta máquina, un portátil que en ese momento iba a menos de la mitad de su velocidad para gastar poco. En el texto solo se usan proporciones, y aun esas cambiarían algo en otra.
+Los segundos son de esta máquina, un portátil que en ese momento iba a menos de la mitad de su velocidad para gastar poco. Ni siquiera las proporciones se repiten del todo. Entre el de C con `malloc` y el de Java, unas veces ha salido el triple y otras más del quíntuplo. Lo que no ha cambiado en ninguna es cuál gasta menos, y en eso se apoya el capítulo.
 
 ## Sesenta y siete millones de `free`
 
@@ -99,13 +100,13 @@ Faltan por explicar los fallos de página, que son más de doscientos mil. Para 
   </Respuesta>
 </Predice>
 
-Al tirar un árbol de los altos queda libre el final del montón, y en cuanto ese trozo pasa de 128 KiB, `free` baja el final con otro `brk` y se lo devuelve al sistema. El árbol siguiente lo vuelve a pedir, y al tocar cada página hay un fallo, porque el núcleo la entrega nueva y a cero. Así con todos los árboles que ocupan más que eso.
+Al tirar un árbol de los altos queda libre el final del montón, y en cuanto ese trozo pasa de 128 KiB, `free` baja el final con otro `brk` y se lo devuelve al sistema. El árbol siguiente lo vuelve a pedir, y al tocar cada página hay un fallo, porque el núcleo la entrega nueva y a cero. Un árbol de altura 12 ocupa 256 KiB. De esa altura o más hay 1360, y en la cuenta salen 1360 bajadas de 128 KiB justos, una por árbol. Las demás vienen después, según se van juntando los trozos.
 
 El límite se puede subir desde fuera con una variable de entorno, sin tocar el programa:
 
 <Salida ejemplo="cuatro-regimenes-de-memoria/arbol" paso="umbral" />
 
-Los fallos bajan a los ocho mil que hacían falta. El tiempo baja mucho menos, y sigue siendo varias veces el de Java. Lo que queda es el trabajo de los sesenta y siete millones de `malloc` y otros tantos `free`, más el de recorrer cada árbol una vez para contarlo y otra para soltarlo.
+Los fallos bajan a los ocho mil que hacían falta, y casi todo el trabajo del núcleo desaparece. El del programa se queda como estaba, y es la mayor parte. Son los sesenta y siete millones de `malloc` y otros tantos `free`, y recorrer cada árbol una vez para contarlo y otra para soltarlo.
 
 ## Avanzar un puntero
 
@@ -124,7 +125,7 @@ Los nodos de un árbol pequeño se piden seguidos y sobran todos a la vez. Para 
   1. Con esto se tira el árbol entero, tenga 31 nodos o medio millón.
 </Codigo>
 
-Es la fila que menos gasta de la tabla en las tres columnas. Pedir un nodo es una suma, y soltar un árbol, poner un cero. Los nodos no llevan cabecera, así que ocupan 16 bytes. Quedan además seguidos en el orden en que se crearon, que es el mismo en que `cuenta` los recorre, y las <T id="linea-de-cache">líneas de caché</T> llegan con cuatro nodos útiles cada una.
+Es la fila que menos gasta de la tabla, en procesador y en memoria. Pedir un nodo es una suma, y soltar un árbol, poner un cero. Los nodos no llevan cabecera, así que ocupan 16 bytes. Quedan además seguidos en el orden en que se crearon, que es el mismo en que `cuenta` los recorre, y las <T id="linea-de-cache">líneas de caché</T> llegan con cuatro nodos útiles cada una.
 
 Emery Berger estudió en su tesis ocho programas que traían su propio asignador, escrito para ir más deprisa. Los cambió por uno general de los buenos, el de Doug Lea, del que desciende el de glibc. En seis de los ocho no se notó. En los otros dos sí, y los dos usaban regiones, que es otro nombre de las arenas <F id="04-paper-2002-berger-phd-2002" en="§5.4.1" />. A cambio, como en una región no se puede soltar un objeto suelto, ocupaban en el peor momento entre un 6 y un 63 % más que liberando cada uno en cuanto sobra <F id="04-paper-2002-berger-phd-2002" en="§5.4.3 y tabla 5.4" />.
 
@@ -134,7 +135,7 @@ Aquí no pasa, porque los nodos mueren todos juntos. Y la arena deja un peligro 
 
 <Desarrolla tema="duenos-que-liberan" />
 
-La versión con `Box` hace lo mismo que la de `malloc`. Pide los nodos de uno en uno al mismo asignador, porque en Linux Rust usa el de glibc, y los suelta de uno en uno. Los fallos de página salen casi iguales, y también la memoria. En el programa no hay ningún `free`. El compilador lo pone donde el dueño desaparece, y al ser una caja con otras dos dentro, va bajando por el árbol. Gasta algo más de procesador que la de C, alrededor de una décima parte.
+La versión con `Box` hace lo mismo que la de `malloc`. Pide los nodos de uno en uno al mismo asignador, porque en Linux Rust usa el de glibc, y los suelta de uno en uno. Los fallos de página salen casi iguales, y también la memoria. En el programa no hay ningún `free`. El compilador lo pone donde el dueño desaparece, y al ser una caja con otras dos dentro, va bajando por el árbol. Gasta algo más de procesador que la de C.
 
 A cambio no se puede olvidar ninguno ni poner dos veces. Ese es el trabajo que en C hacía la función `libera`, y en un programa más grande que este sería el de comprobar que se la llama en todos los caminos.
 
@@ -162,7 +163,7 @@ CPython también cuenta referencias. No está en la tabla porque tarda demasiado
 
 <Salida ejemplo="cuatro-regimenes-de-memoria/arbol" paso="python" />
 
-La tentación es apuntarle la diferencia al contador. Para saber qué parte es suya habría que quitarlo, y no se puede. Lo que sí se puede quitar es el recolector que busca <T id="ciclo-de-referencias">ciclos</T>, y eso es la tercera fila. Aquí no se nota. En Rust, contar costaba algo más de una décima parte, y aquí se está hablando de más de cinco veces. Casi todo es del intérprete. Para hacer `cuenta(nodo.izq)`, C ejecuta unas cuantas instrucciones y CPython ejecuta varias <T id="bytecode">instrucciones de bytecode</T>, cada una con las suyas, y además crea los números y prepara la llamada. De eso trata <C id="cpython-en-marcha">Cómo ejecuta CPython tu programa</C>.
+La tentación es apuntarle la diferencia al contador. Para saber qué parte es suya habría que quitarlo, y no se puede. Lo que sí se puede quitar es el recolector que busca <T id="ciclo-de-referencias">ciclos</T>, y eso es la tercera fila. Se ahorra algo, y sigue muy lejos de C. En Rust, contar costaba alrededor de una décima parte, y aquí se está hablando de más de cinco veces. Casi todo es del intérprete. Para hacer `cuenta(nodo.izq)`, C ejecuta unas cuantas instrucciones y CPython ejecuta varias <T id="bytecode">instrucciones de bytecode</T>, cada una con las suyas, y además crea los números y prepara la llamada. De eso trata <C id="cpython-en-marcha">Cómo ejecuta CPython tu programa</C>.
 
 ## Lo que hace el recolector con más y con menos sitio
 
@@ -200,7 +201,7 @@ En el programa grande quedan vivos como mucho dos árboles de altura 18. Un nodo
   </Respuesta>
 </Predice>
 
-Cada pasada cuesta según lo que queda vivo, y con menos sitio hay más pasadas. Las completas son las caras, porque recorren también el árbol grande. En una panorámica de 1992, Paul Wilson escribía que un recolector que copia se puede hacer tan eficiente como se quiera, si hay bastante memoria <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.4.2" />. En la tabla se ve hasta dónde llega eso. De 128 MiB para arriba ya no baja, porque lo que queda no es del recolector.
+Cada pasada cuesta según lo que queda vivo, y con menos sitio hay más pasadas. Las completas son las caras, porque recorren también el árbol grande. En una panorámica de 1992, Paul Wilson escribía que un recolector que copia se puede hacer tan eficiente como se quiera, si hay bastante memoria <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.4.2" />. En la tabla se ve hasta dónde llega eso. De 128 MiB para arriba apenas baja, porque lo que queda no es del recolector.
 
 Falta saber si pasa en otros programas. En Java no se puede quitar el recolector y poner los `free` a mano, y comparar un programa de Java con otro de C mezcla dos lenguajes. Matthew Hertz y Emery Berger encontraron la manera <Hito id="ms-2005-hertz-berger-gc-vs-explicit">en 2005</Hito>. Ejecutaban el programa una vez y apuntaban cuándo dejaba de usarse cada objeto. Después lo ejecutaban otra vez sin recolector, y la lista decía en qué momento llamar a `free` para cada uno. Esa lista es un <Define id="oraculo-de-liberacion">oráculo de liberación</Define>. Hicieron dos. Uno suelta cada objeto justo después de usarlo por última vez, y el otro espera hasta que ya no se puede llegar a él. Lo que haría una persona estará entre los dos <F id="04-paper-2005-hertz-gcvsmalloc-2005" en="§3.1" />.
 
@@ -224,7 +225,7 @@ La forma es la de nuestra tabla, y los números no. Allí el recolector alcanzab
 
 Si recolectar cuesta, lo más barato será no hacerlo. Desde Java 11 hay un recolector, Epsilon, que da memoria y no la recupera. Cuando se acaba el montón, el programa se para <F id="09-2018-jep-318-epsilon-noop-gc" en="«Summary»" />. Para los 67 283 631 nodos hacen falta 1540 MiB, así que con 2 GiB llega. Es la última fila de la tabla anterior.
 
-Gasta más del doble que Serial con 128 MiB, sin haber recorrido un solo objeto. Casi todo está en la última columna. Son unos 400 000 fallos, uno por cada 4 KiB que estrena. En cada uno se para el programa, entra el núcleo, busca una página y la llena de ceros. Serial da vueltas sobre las mismas páginas, que ya tiene y que en buena parte siguen en la caché.
+Gasta más del doble que Serial con 128 MiB, sin haber recorrido un solo objeto. En la columna del programa los dos andan cerca. Lo que lo hunde es la del núcleo. Son unos 400 000 fallos, uno por cada 4 KiB que estrena. En cada uno se para el programa, entra el núcleo, busca una página y la llena de ceros. Serial da vueltas sobre las mismas páginas, que ya tiene y que en buena parte siguen en la caché.
 
 En 2004, Stephen Blackburn, Perry Cheng y Kathryn McKinley ya discutían el dicho de que el mejor recolector es el que no recolecta. Con sus programas, lo que se ganaba por pedir los objetos seguidos y reutilizar un trozo pequeño pesaba más que el trabajo de recolectar <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="«Abstract»" />.
 
@@ -240,7 +241,7 @@ La tabla suma el trabajo de todo el programa. No dice si se ha hecho poco a poco
 
 <Salida ejemplo="cuatro-regimenes-de-memoria/pausas" paso="java" />
 
-En Serial, la de en medio es corta porque casi siempre queda poco vivo. La mayor le toca cuando hay un árbol de los altos a medio hacer, y lo tiene que copiar entero.
+En Serial, la de en medio es corta porque casi siempre queda poco vivo. La mayor suele ser la primera o la segunda, cuando hay que copiar el árbol grande entero, y a páginas que nadie había tocado.
 
 ZGC copia con el programa en marcha y solo lo para unos instantes para ponerse de acuerdo con él. El trabajo lo hacen otros hilos a la vez, y no sale gratis:
 
@@ -298,13 +299,13 @@ Son 300 pasos, treinta millones de partículas, y las cinco versiones dan la mis
 
 <Predice
   id="se-repite-la-tabla"
-  pregunta="Con el árbol, Java gastaba menos de la quinta parte que `malloc`. ¿Y con las partículas?"
+  pregunta="Con el árbol, Java gastaba varias veces menos que `malloc`. ¿Y con las partículas?"
   ejemplo="cuatro-regimenes-de-memoria/particulas"
   paso="tabla"
 >
-  <Opcion>Más o menos lo mismo, porque los objetos viven igual de poco</Opcion>
-  <Opcion correcta>Algo más que `malloc`</Opcion>
-  <Opcion>La mitad</Opcion>
+  <Opcion>También varias veces menos, porque los objetos viven igual de poco</Opcion>
+  <Opcion correcta>Más que `malloc`</Opcion>
+  <Opcion>La mitad, más o menos</Opcion>
   <Respuesta>
 
   <Salida ejemplo="cuatro-regimenes-de-memoria/particulas" paso="tabla" />
@@ -312,9 +313,15 @@ Son 300 pasos, treinta millones de partículas, y las cinco versiones dan la mis
   </Respuesta>
 </Predice>
 
-La arena sigue la primera, y `Rc` sigue gastando más que `Box`. Java ha pasado de ganar a `malloc` a perder con él. En este programa `malloc` está en su mejor caso, porque cada `free` deja un hueco del tamaño justo que se lleva el `malloc` siguiente, y el montón no crece ni encoge. A Java le toca uno peor, porque cada vez que pasa el recolector hay cien mil partículas vivas que copiar. El programa dura además tan poco que arrancar la JVM, los dos décimos de segundo de antes, ya es la cuarta parte de la cuenta.
+La arena sigue la primera, y `Rc` sigue gastando más que `Box`. Java ha pasado de ganar a `malloc` a perder con él. Por cuánto cambia de un día a otro. En la tabla es poco, y he visto ratos en que gastaba más del doble. En este programa `malloc` está en su mejor caso, porque cada `free` deja un hueco del tamaño justo que se lleva el `malloc` siguiente, y el montón no crece ni encoge. En el árbol, el núcleo trabajaba más de un segundo para él. Aquí, casi nada.
 
-Con un solo programa se podía haber escrito que Java es cinco veces más rápido que C pidiendo memoria, y con el otro, que es más lento. Los dos están medidos igual, en la misma máquina.
+A Java le toca un caso peor. Cada vez que pasa el recolector hay cien mil partículas vivas que copiar. Esto es lo que suman todas las pausas:
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/particulas" paso="recolector" />
+
+Y el programa dura tan poco que arrancar la JVM, las casi dos décimas de segundo de antes, ya es una parte grande de la cuenta.
+
+Con un solo programa se podía haber escrito que Java pide memoria varias veces más rápido que C, y con el otro, que es más lento. Los dos están medidos igual, en la misma máquina.
 
 ## Lo que no sale en ninguna columna
 

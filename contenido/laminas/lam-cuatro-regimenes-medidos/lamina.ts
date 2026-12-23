@@ -33,7 +33,7 @@ const quienDecide: readonly Pieza[] = [
     nombre: 'La arena',
     categoria: 'observacion',
     queEs: 'Los nodos van seguidos, de 16 bytes cada uno, y se sueltan todos con una asignación.',
-    porQue: 'Es la que menos gasta con el árbol y con las partículas, en procesador y en memoria.',
+    porQue: 'Es la que menos procesador gasta, con el árbol y con las partículas.',
     cita: berger,
   },
   {
@@ -90,7 +90,7 @@ const quienDecide: readonly Pieza[] = [
     nombre: 'Serial con 128 MiB',
     categoria: 'observacion',
     queEs: 'Pasa 45 veces, y ninguna tiene que recorrer el árbol grande entero.',
-    porQue: 'Gasta la quinta parte de procesador que `malloc` y más del triple de memoria.',
+    porQue: 'Gasta varias veces menos procesador que `malloc` y más del triple de memoria.',
     cita: hertz,
   },
   {
@@ -180,7 +180,7 @@ const lamina: Lamina = {
       tipo: 'compite',
       desde: 'con-holgura',
       hacia: 'malloc',
-      explicacion: 'Con el árbol gasta la quinta parte. Con las partículas, algo más que él.',
+      explicacion: 'Con el árbol gasta varias veces menos. Con las partículas, más que él.',
     },
     {
       tipo: 'compite',

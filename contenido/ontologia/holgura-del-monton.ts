@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'heap headroom',
   variantes: ['heap headroom', 'heap size factor'],
   necesidad:
-    'El mismo programa, con el mismo recolector, tarda casi el triple al bajar el montón de 128 a 32 MiB. Vivo tiene lo mismo en los dos casos.',
+    'El mismo programa, con el mismo recolector, gasta más del doble de procesador al bajar el montón de 128 a 32 MiB. Vivo tiene lo mismo en los dos casos.',
   definicion:
     'La memoria que se le da a un programa con recolector por encima de la que ocupan sus objetos vivos. Cuanta más hay, más tarda en llenarse y menos veces hay que recorrer lo vivo.',
   frontera:

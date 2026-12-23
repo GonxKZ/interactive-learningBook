@@ -1,0 +1,538 @@
+Un servidor de Londres prepara una página de 14 KB en un milisegundo. Quien la pide desde Nueva York la ve llegar a los 225. Este programa suma las esperas una detrás de otra, con la distancia entre las dos ciudades y nada más:
+
+<Salida ejemplo="pila-de-red/cuenta" paso="primera" />
+
+<Predice id="cien-veces-mas-ancho" pregunta="La empresa contrata una línea con cien veces más ancho de banda. ¿En cuánto se quedan los 225 milisegundos?">
+  <Opcion>En 2 o 3</Opcion>
+  <Opcion>En unos 110, la mitad</Opcion>
+  <Opcion correcta>En los mismos 225</Opcion>
+  <Respuesta>
+  El programa ni siquiera pregunta por el <T id="ancho-de-banda">ancho de banda</T>. No le hace falta, porque meter 14 KB en una línea de 100 megabits por segundo cuesta poco más de un milisegundo, y eso es todo lo que ahorraría otra cien veces más ancha. Lo demás es ir y venir.
+  </Respuesta>
+</Predice>
+
+La petición no sale hasta el milisegundo 168. Tres cuartas partes del tiempo se van antes de que el servidor sepa qué se le está pidiendo, en los saludos con los que se abren TCP y TLS. Vamos a ver qué se dicen en cada uno, qué bytes viajan y cuáles de esas esperas se pueden quitar.
+
+## Un paquete tarda por cuatro motivos
+
+<Desarrolla tema="cuatro-retardos" />
+
+Los datos cruzan la red en paquetes, trozos de hasta unos 1500 bytes con la dirección del destino delante. Por el camino pasan por varios *routers*, que son máquinas que reciben un paquete por un cable, miran a dónde va y lo sueltan por otro. En cada tramo se pierde tiempo de cuatro maneras <F id="16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth" en="«The Many Components of Latency»" />:
+
+<Comparativa titulo="Las cuatro partes de la latencia">
+
+| | Qué es | De qué depende | Para 1500 bytes a Londres, por una línea de 100 Mbit/s |
+|---|---|---|---|
+| **Propagación** | Lo que tarda cada bit en recorrer el cable | De la distancia | 28 ms |
+| **Transmisión** | Lo que se tarda en poner en el cable todos los bits, uno detrás de otro | Del tamaño y del ancho de banda | 0,12 ms en cada tramo |
+| **Procesamiento** | Lo que tarda el router en leer la cabecera y decidir | Del router | Muy poco |
+| **Cola** | Lo que el paquete espera a que salgan los de delante | De los demás | Nada, o más que todo lo anterior junto |
+
+</Comparativa>
+
+Esta es la ruta completa de nuestra petición. Toca cada parada para ver qué hace allí el paquete y cuánto espera:
+
+<Lamina id="lam-una-peticion-de-nueva-york-a-londres" />
+
+Las dos primeras de la tabla se confunden mucho. Piensa en un tren de cien vagones. La transmisión es lo que tarda el tren en salir de la estación, y se arregla con una vía más rápida o un tren más corto. La propagación es el viaje, que dura lo mismo con un vagón que con cien y que nadie acorta sin acercar las estaciones.
+
+También se confunden las unidades. Las líneas se venden en bits por segundo y los archivos se miden en bytes, y un byte son ocho bits. Un archivo de 10 MB por una línea de 1 Mbit/s tarda ochenta segundos, y mucha gente espera diez <F id="16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth" en="«The Many Components of Latency»" />. La *b* minúscula de Mb son bits y la mayúscula de MB, bytes.
+
+La <T id="latencia">latencia</T> de un paquete es la suma de las cuatro partes, en todos los tramos. Con paquetes pequeños y un destino lejano manda la primera, y esa no se arregla con dinero.
+
+## La luz va por la fibra a dos tercios de su velocidad
+
+<Desarrolla tema="luz-en-la-fibra" />
+
+Nada viaja más deprisa que la luz en el vacío, que hace 299 792 kilómetros por segundo. Dentro del vidrio va más despacio. Cuánto más lo dice su índice de refracción, que en las fibras está entre 1,4 y 1,6. Con 1,5 quedan unos 200 000 kilómetros por segundo, que son 200 por milisegundo <F id="16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth" en="«Speed of Light and Propagation Latency»" />.
+
+Lo que tarda una señal en recorrer el camino es la <Define id="latencia-de-propagacion">latencia de propagación</Define>:
+
+<Ecuacion id="ec-latencia-de-propagacion" />
+
+Casi nunca interesa la ida sola, porque después de preguntar hay que esperar la respuesta. El tiempo que pasa desde que sale un paquete hasta que vuelve la contestación es el <Define id="tiempo-de-ida-y-vuelta">tiempo de ida y vuelta</Define>, o RTT (*round-trip time*). Estos son los de Grigorik, en <Hito id="ms-2013-hpbn-modern-networking-stack">el libro de 2013</Hito> que seguimos en este capítulo <F id="16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth" en="tabla 1-1" />:
+
+<Comparativa titulo="Lo mínimo que puede tardar un paquete por una fibra">
+
+| Desde Nueva York | Distancia | Ida | Ida y vuelta |
+|---|---|---|---|
+| **San Francisco** | 4148 km | 21 ms | 42 ms |
+| **Londres** | 5585 km | 28 ms | 56 ms |
+| **Sídney** | 15 993 km | 80 ms | 160 ms |
+
+</Comparativa>
+
+Son mínimos. Suponen una fibra tendida en línea recta sobre el globo y ningún router. Entre Nueva York y Sídney lo real está entre 200 y 300 milisegundos. En 2015, la empresa Hibernia tendió un cable nuevo entre Nueva York y Londres por el camino más corto. Se calcula que costó más de 300 millones de dólares, y con él la ida y vuelta se quedó en 58,95 ms, unos cinco menos que con los demás <F id="16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth" en="«Decreasing Transatlantic Latency with Hibernia Express»" />. El negocio estaba en quienes compran y venden acciones con programas, para los que llegar cinco milisegundos antes que otro vale mucho dinero.
+
+Ya no queda mucho que rascar, porque ni siquiera con un material de índice 1 bajarían esos 56 de 37. Los demás apartados tratan de ir y volver menos veces.
+
+## El primer kilómetro tarda como un océano
+
+<Desarrolla tema="ultima-milla-y-colas" />
+
+Para ver por dónde pasa un paquete hay un truco antiguo. Cada paquete lleva un número, el tiempo de vida o TTL, que cada router baja en uno. El que lo deja en cero tira el paquete y avisa a quien lo mandó. Si envías uno con un 1, te contesta el primer router. Con un 2, el segundo. Eso hace `traceroute`, que apunta quién ha contestado y cuánto ha tardado <F id="16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth" en="«Measuring Latency with Traceroute»" />. Pruébalo en tu casa con un sitio lejano y busca dónde sube el tiempo de golpe. Suele haber una subida nada más salir, entre tu router y la red del proveedor, y otra donde cruza el mar.
+
+El de casa se llama la última milla. En Estados Unidos, los informes de su comisión de comunicaciones daban de 10 a 20 ms con fibra, de 15 a 40 con cable y de 30 a 65 con ADSL, solo hasta la red del proveedor <F id="16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth" en="«Last-Mile Latency»" />. En 15 ms la luz recorre 3000 kilómetros de fibra, y aquí se van en salir del barrio, donde hay que juntar las señales de muchas casas y llevarlas hasta un nodo.
+
+El peor sitio de ese tramo suele ser tu propio router. Como tu red de casa es más rápida que la línea que sale a la calle, los paquetes se amontonan en su memoria esperando turno. Supón que caben 1 MB en esa cola y que la línea sube 5 Mbit/s. Si alguien está mandando un vídeo, la cola se llena. Un paquete que llegue el último espera a que salga ese megabyte entero, y son 1,6 segundos. Se los traga también el juego que comparte la línea con ese vídeo, aunque su servidor esté al lado.
+
+Parece lógico poner más memoria para no perder ningún paquete, y con eso empeora, porque TCP frena cuando se pierde algo y con una cola enorme la primera pérdida llega tarde, cuando ya está llena. Jim Gettys le puso nombre en 2010, *bufferbloat* <F id="16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth" en="«Bufferbloat in Your Local Router»" />. La respuesta más conocida es CoDel, de Kathleen Nichols y Van Jacobson, que mira cuánto han esperado los paquetes en vez de cuántos hay. Si durante 100 ms no pasa ninguno que haya esperado menos de 5, empieza a tirar alguno, para que quien envía se entere <F id="nichols-2018-rfc8289-codel" en="§3.2 y §4.3" />. Linux lo lleva desde la versión 3.5 <F id="16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth" en="«Bufferbloat in Your Local Router»" />.
+
+Puedes verlo sin instalar nada. Deja un `ping` en marcha y sube un archivo grande. Si el tiempo pasa de veinte a varios cientos de milisegundos, tu router tiene una cola demasiado larga.
+
+## Tres paquetes antes del primer byte
+
+<Desarrolla tema="apreton-de-manos-tcp" />
+
+La red de debajo no promete nada. Un paquete puede perderse, llegar dos veces o llegar después de otro que salió más tarde. TCP pone encima una fila de bytes que llega entera y en orden, y para eso los numera. Antes de mandar ninguno, los dos lados tienen que decirse desde qué número van a contar.
+
+Eso son tres paquetes. Quien llama manda un SYN con su número. El otro contesta con un SYN-ACK, que lleva el suyo y confirma el que ha recibido. El primero confirma el del segundo con un ACK <F id="eddy-2022-rfc9293-tcp" en="§3.5" />. Es el *apretón de manos de tres pasos*.
+
+Los números no empiezan en cero. Se eligen de manera que nadie de fuera los adivine, porque quien los acertara podría colar bytes en una conversación ajena, y que no choquen con paquetes rezagados de una conexión anterior entre los mismos puertos <F id="eddy-2022-rfc9293-tcp" en="§3.4.1" />.
+
+El primero de los tres se puede ver entero. Linux deja que un servidor pida una copia del SYN de cada cliente con la opción `TCP_SAVE_SYN`. Este programa se conecta a sí mismo, la recoge y la escribe:
+
+<Salida ejemplo="pila-de-red/primer-mensaje" paso="bytes" />
+
+Son 60 bytes y no llevan ni uno de datos. Toca cada grupo para ver qué dice:
+
+<Diseccion id="dis-el-primer-paquete" />
+
+El programa los guarda además en un archivo que entiende `tcpdump`, y esto es lo que lee en ellos:
+
+<Salida ejemplo="pila-de-red/primer-mensaje" paso="nombres" />
+
+`Flags [S]` es el SYN. Dice que la suma de comprobación está mal, y es verdad. Linux deja a medias esa cuenta para que la termine la tarjeta de red <F id="linux-2025-checksum-offloads-6-18" en="«TX Checksum Offload»" />, y este paquete no ha pasado por ninguna, porque no ha salido de la máquina.
+
+`connect` vuelve cuando llega el SYN-ACK, y en ese momento el cliente ya puede enviar, detrás del ACK. Ha pasado una ida y vuelta entera, que hasta Londres son 56 ms con cualquier ancho de banda. Esta es nuestra petición completa, con lo que viene después:
+
+<Secuencia id="sec-nueva-york-londres" />
+
+Se ha intentado aprovechar el viaje. Con TCP Fast Open, el cliente mete datos en el propio SYN. La primera vez el servidor le da una marca, hecha para su dirección, y solo quien la enseña puede hacerlo en las siguientes. Tiene una pega. Si a la red se le ocurre repetir un SYN, ahora lleva datos, y en algunos casos raros el servidor atendería dos veces la misma petición. El documento que lo define dice que no lo use quien no pueda soportarlo <F id="cheng-2014-rfc7413-tcp-fast-open" en="«Abstract», §2.1 y §6.1" />. Pedir una página dos veces no hace daño. Pagar dos veces, sí.
+
+## El que recibe dice cuánto le cabe
+
+<Desarrolla tema="ventana-de-recepcion" />
+
+Los bytes que llegan esperan en la memoria del núcleo del sistema operativo a que el programa los lea. Para que no se desborde cuando el programa va lento, cada paquete de vuelta lleva escrito cuántos bytes caben todavía. Es la ventana de recepción, y quien envía no puede tener por el camino más de lo que diga <F id="eddy-2022-rfc9293-tcp" en="§3.8.6" />. A esto se le llama control de flujo.
+
+En este programa el cliente escribe seis veces 16 000 bytes sin que nadie lea. Después el servidor va leyendo. `sin salir` son los bytes que el cliente ha entregado a su núcleo y que siguen en su propia máquina:
+
+<Codigo ejemplo="pila-de-red/ventana" archivo="ventana.c" />
+
+<Salida ejemplo="pila-de-red/ventana" paso="ejecutar" />
+
+La ventana baja hasta cero y el cliente se para, aunque su `send` siga diciendo que sí. Cuando el servidor lee 32 000, sale parte de lo que esperaba y vuelve a llenarse. Un servidor que no lee frena a quien le escribe al otro lado del mundo sin haber programado nada, y sobre eso se apoya <C id="colas-y-contrapresion">la contrapresión</C>.
+
+El campo de la ventana tiene 16 bits, así que no pasa de 65 535 bytes. Para pasar de ahí se añadió una opción que dice cuántos bits hay que desplazar ese número. Con 14, que es lo máximo, se llega a 1 GiB <F id="borman-2014-rfc7323-tcp-high-performance" en="§2.2 y §2.3" />. Búscala en el SYN de antes. Es la última, `03 03 0a`, y el desplazamiento es 10. En los paquetes siguientes de una conexión así, el campo lleva por ejemplo un 64, y son 64 × 1024 = 65 536 bytes.
+
+Se dice una sola vez, en el primer paquete de cada lado, y hay equipos por el camino que borran las opciones que no conocen. Si uno la borra solo del SYN-ACK, el servidor querrá decir 65 536 y el cliente entenderá 64.
+
+## Nadie sabe cuánto cabe por el camino
+
+<Desarrolla tema="arranque-lento" />
+
+La ventana de recepción protege al que recibe. A la red no la protegía nadie, y en 1986 empezó a venirse abajo. Los routers tiraban los paquetes que no les cabían, las máquinas los repetían, y al repetirlos metían más todavía. En algunos casos llegó a pasar mil veces menos de lo que cabía <F id="16_lib_2013_grigorik_hpbn_02_building_blocks_of_tcp" en="«Congestion Avoidance and Control»" />. Dos años después, Van Jacobson y Michael Karels publicaron cómo evitarlo, y desde entonces va dentro de TCP.
+
+Quien envía no puede saber si en medio hay un cable submarino vacío o el router de una cafetería, así que prueba. Lleva su propio límite, la <Define id="ventana-de-congestion">ventana de congestión</Define>, y no tiene por el camino más bytes que la menor de las dos ventanas. Esta otra no viaja en ningún paquete. Empieza con unos pocos segmentos y la sube uno por cada segmento que le confirman, así que en cada ida y vuelta se dobla. A esa manera de empezar la llamaron <Define id="arranque-lento">arranque lento</Define> <F id="allman-2009-rfc5681-tcp-congestion-control" en="§3.1" />.
+
+Linux deja mirarla con `TCP_INFO`. Este programa manda en cada ráfaga todo lo que le deja la ventana y espera a que se lo confirmen:
+
+<Codigo ejemplo="pila-de-red/arranque" archivo="arranque.c" />
+
+<Salida ejemplo="pila-de-red/arranque" paso="ejecutar" />
+
+Las dos últimas líneas las veremos al ajustar el servidor.
+
+El nombre engaña, porque doblar es crecer muy deprisa y lo lento es tener que empezar abajo. Un archivo de 64 KB son 45 segmentos de 1460 bytes. Con diez en la primera ráfaga, veinte en la segunda y quince en la tercera hacen falta tres viajes, por ancha que sea la línea:
+
+<Ecuacion id="ec-viajes-del-arranque-lento" />
+
+Con cuántos se empieza ha cambiado. En 1988 era uno. En abril de 1999, la norma permitía dos <F id="allman-1999-rfc2581-tcp-congestion-control" en="§3.1" />. En 2002 se subió a unos 4 KB, que son tres o cuatro segmentos <F id="allman-2002-rfc3390-initial-window" en="§1" />, y en 2013 un documento de cuatro ingenieros de Google propuso diez <F id="chu-2013-rfc6928-initial-window-10" en="§2" />, que es lo que usa Linux. Esto es lo que tarda nuestro archivo de 64 KB desde Londres con cada una, sin TLS y con un servidor que necesita 40 ms:
+
+<Salida ejemplo="pila-de-red/cuenta" paso="ventanas" />
+
+<Nota titulo="El paso de uno a cuatro no fue en 1999">
+
+El libro de Grigorik dice que el RFC 2581, de 1999, subió la ventana inicial a cuatro segmentos. Ese documento dice dos, y de los cuatro habla como de un experimento que no entra en la norma. El paso a cuatro es del RFC 3390, tres años posterior.
+
+</Nota>
+
+En el instrumento puedes cambiar la distancia, la ventana con la que se empieza y el tamaño del archivo, y ver salir cada ráfaga:
+
+<Instrumento id="ins-arranque-lento" escena="sesenta-y-cuatro-kb" />
+
+Hay sitios que cuidan que su primera respuesta quepa en diez segmentos, que son 14 600 bytes. Por eso la página del principio medía 14 KB. Con 15 habría hecho falta otra ida y vuelta.
+
+## Lo que cabe dentro del cable
+
+<Desarrolla tema="ancho-de-banda-por-retardo" />
+
+Un cable largo guarda bits. Mientras el primero llega a Londres han ido saliendo otros detrás, y todos están en el agua a la vez. Para que la línea no se quede parada hay que mandar sin descanso hasta que vuelva la primera confirmación, que tarda una ida y una vuelta. Lo que se ha mandado mientras tanto es el <Define id="producto-ancho-de-banda-retardo">producto de ancho de banda por retardo</Define>:
+
+<Ecuacion id="ec-ancho-de-banda-por-retardo" />
+
+Si la ventana es menor, el emisor la gasta y se queda mirando. Con 16 KB y 100 ms de ida y vuelta no se pasa de 1,31 Mbit/s, sea como sea la línea. Para llenar una de 10 hacen falta 122,1 KB <F id="16_lib_2013_grigorik_hpbn_02_building_blocks_of_tcp" en="«Bandwidth-Delay Product»" />.
+
+<Predice id="gigabit-sin-escala" pregunta="Entre Nueva York y Londres hay una línea de 1 Gbit/s para ti solo, con 56 ms de ida y vuelta. Un equipo del camino borra la opción de escala de los SYN, y la ventana no puede pasar de 65 535 bytes. ¿Cuánto consigue una descarga?">
+  <Opcion>1 Gbit/s, cuando acabe el arranque lento</Opcion>
+  <Opcion>Unos 500 Mbit/s</Opcion>
+  <Opcion correcta>Unos 9 Mbit/s</Opcion>
+  <Respuesta>
+  65 535 bytes son 524 280 bits, y se pueden mandar una vez cada 56 ms. Salen 9,4 Mbit/s, ni la centésima parte de la línea. Para llenarla harían falta 7 MB en vuelo.
+  </Respuesta>
+</Predice>
+
+No hace falta un océano. Dentro de un edificio, con una red de 1 Gbit/s y una ida y vuelta de 1 ms, la cuenta da los mismos 122 KB, porque se multiplica por cien por un lado y se divide por el otro <F id="16_lib_2013_grigorik_hpbn_02_building_blocks_of_tcp" en="«Bandwidth-Delay Product in High-Speed LANs»" />.
+
+Por eso una descarga puede ir a un décimo de lo que has contratado sin que nadie te engañe. Una prueba de velocidad contra un servidor cercano, o con varias conexiones a la vez, no enseña este límite.
+
+## Un paquete perdido para a los que vienen detrás
+
+<Desarrolla tema="cabeza-de-linea" />
+
+TCP entrega los bytes en orden, pase lo que pase. Si el tercer paquete se pierde y llegan el cuarto, el quinto y el sexto, el núcleo los guarda y al programa no le dice nada, porque los datos ya están en su máquina y no se los puede dar mientras falte uno. Es el <Define id="bloqueo-en-cabeza-de-linea">bloqueo en cabeza de línea</Define>, como en una caja del supermercado cuando el primero no encuentra la tarjeta.
+
+Una llamada de voz manda un paquete cada 20 ms desde Londres, y el número 3 se pierde. Este programa no usa la red. Lleva la cuenta de cuándo sale y cuándo llega cada uno, con 28 ms de viaje. El que envía se entera de la pérdida cuando le confirman tres paquetes posteriores, que es lo que manda la norma <F id="allman-2009-rfc5681-tcp-congestion-control" en="§3.2" />, y lo repite:
+
+<Codigo ejemplo="pila-de-red/cabeza" archivo="cabeza.py" />
+
+<Predice id="cuando-se-lee-el-cuatro" pregunta="El paquete 4 sale a los 80 ms y llega a los 108. ¿Cuánto tarda el programa en poder leerlo, desde que salió?" ejemplo="pila-de-red/cabeza" paso="tcp">
+  <Opcion>28 ms, como los demás</Opcion>
+  <Opcion salida=" 4  sale a los  80 ms y el programa lo lee 124 ms después">124 ms</Opcion>
+  <Opcion>144 ms, lo mismo que el 3</Opcion>
+  <Respuesta>
+  <Salida ejemplo="pila-de-red/cabeza" paso="tcp" />
+
+  Espera a que llegue el 3, y con él esperan el 5, el 6, el 7 y el 8. Los cinco se entregan de golpe en el milisegundo 204.
+  </Respuesta>
+</Predice>
+
+Se ha perdido un paquete y se han retrasado seis. El programa no puede saber por qué. Ve que `read` no vuelve durante un rato y que luego trae un montón de una vez. A esa variación del retraso se la llama *jitter*. El 3 tenía que haberse leído en el milisegundo 88, así que quien escucha tiene 116 milisegundos de silencio y después seis trozos de voz a la vez.
+
+## Hay paquetes que es mejor no esperar
+
+<Desarrolla tema="perder-paquetes-a-proposito" />
+
+En una conversación, 20 ms de sonido que llegan tarde no sirven. Lo mejor es dejar un hueco pequeño, o rellenarlo con algo parecido a lo anterior, y seguir con lo que va llegando. Si es corto puede que nadie lo note <F id="16_lib_2013_grigorik_hpbn_02_building_blocks_of_tcp" en="«Packet Loss Is OK»" />. Con la misma pérdida, y sin orden que respetar:
+
+<Salida ejemplo="pila-de-red/cabeza" paso="udp" />
+
+Con la posición de los jugadores de una partida pasa lo mismo. Si has perdido dónde estaba tu rival hace 50 ms y ya sabes dónde está ahora, no quieres que te retengan lo segundo hasta recuperar lo primero. En <C id="bucle-del-juego" /> se ve cómo rellena un juego los huecos. Con TCP no se puede pedir esto, porque el orden no es una opción.
+
+Hay otra razón para no asustarse de las pérdidas, y es que TCP las necesita. Una pérdida es la señal de que se ha llenado alguna cola del camino. Al verla baja su ventana, y desde ahí vuelve a subir poco a poco hasta la siguiente. La versión clásica la dejaba en la mitad <F id="allman-2009-rfc5681-tcp-congestion-control" en="§3.1" />. CUBIC, que es la que usa Linux, la multiplica por 0,7 <F id="xu-2023-rfc9438-cubic" en="§4.6" />. Si dibujas cuánto manda una conexión larga, sale una sierra. Un router que no tira nunca nada le quita la señal, y ya has visto qué ocurre entonces con la cola.
+
+A veces TCP frena por lo que no es. Un paquete que se pierde por una interferencia en una red inalámbrica baja la ventana igual, aunque no haya ningún atasco.
+
+## UDP pone ocho bytes y nada más
+
+<Desarrolla tema="udp-por-dentro" />
+
+Quien no quiere orden ni repeticiones usa UDP. Lo definió Jon Postel en agosto de 1980, en un documento de tres páginas que sigue en vigor <F id="postel-1980-rfc768-udp" en="«Fields»" />. Cada envío es un <Define id="datagrama">datagrama</Define>, un paquete que viaja por su cuenta y no sabe nada de los demás. Delante de los datos van cuatro campos de dos bytes.
+
+Aquí no hay SYN que guardar, pero Linux tiene otra puerta. Un programa puede pedir la hora a la que sale cada paquete suyo, y con la hora le devuelven una copia del paquete entero <F id="linux-2025-timestamping-6-18" en="§2.1" />. Hemos mandado `hola` y un salto de línea por los dos caminos:
+
+<Salida ejemplo="pila-de-red/por-capas" paso="bytes" />
+
+En los dos, los primeros 20 bytes son la cabecera de IP, con las direcciones. En el de UDP quedan 13. Los ocho primeros son la cabecera, con el puerto de origen, el de destino (`1e 61`, el 7777), la longitud (`00 0d`, que son 13 con la propia cabecera) y una suma para detectar errores. Detrás va `68 6f 6c 61 0a`. En el de TCP, la cabecera ocupa 32, porque además del número de cada byte y de la ventana lleva dos marcas de tiempo.
+
+Esos ocho bytes dicen lo que hace UDP, que es llevar el paquete al programa que toca y comprobar que no se ha estropeado. Todo lo demás falta. Con tres pruebas se ve.
+
+La primera, buena. Dos envíos son dos lecturas, sin que se peguen como en TCP:
+
+<Salida ejemplo="pila-de-red/datagramas" paso="fronteras" />
+
+La segunda es un envío a un puerto en el que no hay nadie. Sin apretón de manos, `sendto` no tiene cómo saberlo:
+
+<Salida ejemplo="pila-de-red/datagramas" paso="nadie" />
+
+La tercera manda mil seguidos a un programa que está vivo, en la misma máquina, y que tarda un poco en ponerse a leer.
+
+<Codigo ejemplo="pila-de-red/datagramas" archivo="datagramas.py" />
+
+<Predice id="mil-datagramas" pregunta="Los mil `send` han ido bien. No hay cable ni routers por medio. ¿Cuántos se pueden leer después?" ejemplo="pila-de-red/datagramas" paso="golpe">
+  <Opcion>Los mil</Opcion>
+  <Opcion>Casi todos, se pierden dos o tres</Opcion>
+  <Opcion salida="enviados 1000, leídos 92">Menos de cien</Opcion>
+  <Respuesta>
+  <Salida ejemplo="pila-de-red/datagramas" paso="golpe" />
+
+  Los que no caben en la cola del socket, Linux los tira. Quien enviaba no se entera, porque en UDP no hay ventana que se lo diga. TCP lo habría frenado.
+  </Respuesta>
+</Predice>
+
+Para casi todo es peor que TCP, y tiene ventajas en dos sitios. Uno es cuando lo viejo no vale, como la voz. El otro, cuando la pregunta y la respuesta caben en un paquete cada una. Así va el DNS, que traduce los nombres de los servidores a direcciones, y que con TCP gastaría una ida y vuelta de saludo por cada pregunta.
+
+<Nota titulo="Un datagrama grande sí se puede partir">
+
+Grigorik escribe que los datagramas no se pueden fragmentar. La capa de debajo sí puede, y hasta los 65 507 bytes de datos que admite UDP en IPv4, un `send` grande se reparte en varios paquetes de IP. Pero si se pierde uno se pierde el datagrama entero, y hay cortafuegos que tiran los trozos. Por eso se recomienda no pasar del tamaño que cabe en un paquete de principio a fin del camino <F id="eggert-2017-rfc8085-udp-guidelines" en="§3.2" />.
+
+</Nota>
+
+## Un traductor que se olvida de ti
+
+<Desarrolla tema="udp-y-nat" />
+
+Tu ordenador tiene seguramente una dirección que empieza por `192.168` o por `10`, y millones de ordenadores tienen esa misma. Como los 4300 millones de direcciones de IPv4 no llegan para todos, se reparte una por casa y el router traduce, según una idea de 1994 <F id="16_lib_2013_grigorik_hpbn_03_building_blocks_of_udp" en="«UDP and Network Address Translators»" />. A eso se le llama NAT. Cuando sale un paquete, el router le cambia la dirección y el puerto de origen por los suyos y lo apunta en una tabla. Cuando llega la respuesta, busca en la tabla de quién era.
+
+Alguna vez hay que borrar esas líneas. Con TCP es fácil, porque el router ve pasar el SYN del principio y la despedida del final. Con UDP no hay ni principio ni final, así que lo único que puede hacer es poner un reloj y olvidarse si durante un rato no pasa nada. Cuánto rato lo decide cada fabricante. Un documento de 2007 pide al menos dos minutos y recomienda cinco <F id="audet-2007-rfc4787-nat-udp" en="§4.3, REQ-5" />. Linux, cuando hace de router, espera <Epi c="implementacion">30 segundos, o 120 si le parece que aquello es una conversación</Epi> <F id="linux-2025-nf-conntrack-sysctl-6-18" en="`nf_conntrack_udp_timeout`" />.
+
+El resultado es un fallo difícil de encontrar. Dos personas hablan por una aplicación que solo manda cuando hay voz, se quedan calladas unos minutos y al seguir una de ellas ya no oye nada, porque los paquetes llegan hasta su router y él no sabe para quién son. Se arregla mandando algo de vez en cuando aunque no haya nada que decir, sin hacerlo más a menudo que cada 15 segundos <F id="eggert-2017-rfc8085-udp-guidelines" en="§3.5" />.
+
+Eso le toca resolverlo a quien construye encima de UDP, y hay una lista de consejos escrita para él. Grigorik cita la de 2008, el RFC 5405, que en 2017 se sustituyó por el RFC 8085. Estos son los principales <F id="eggert-2017-rfc8085-udp-guidelines" en="§3 y tabla 1" />:
+
+- Mide si se pierden paquetes y frena cuando pase. Si no, hundes la red para todos, como en 1986.
+- No mandes más de lo que quepa en un paquete del camino.
+- Cuenta con que falten, se repitan o lleguen cambiados de orden, y con que alguno llegue muy tarde.
+- Deja puesta la suma de comprobación. En IPv4 se puede quitar y en IPv6, salvo casos contados, no.
+- Si puedes usar algo que ya haga todo esto, úsalo.
+
+Quien cumple la lista entera ha escrito medio TCP.
+
+## Dos idas y vueltas más para hablar en secreto
+
+<Desarrolla tema="apreton-de-manos-tls" />
+
+Con TCP abierto, cualquiera de los routers del camino puede leer lo que se manda, y cambiarlo. TLS lo impide. Cifra los datos, comprueba que nadie los ha tocado y, con el certificado, te asegura que al otro lado está quien dice estar. Para cifrar necesitan una clave que conozcan los dos y nadie más, y tienen que acordarla por una línea en la que hay gente escuchando. Las matemáticas que lo permiten son otra historia. Aquí nos importa cuántas veces hay que ir y volver.
+
+Python deja hacer TLS sin red. Cada lado escribe en una memoria lo que quiere mandar, y nosotros lo pasamos al otro a mano. Así se puede ver cada envío entero y contar los viajes:
+
+<Codigo ejemplo="pila-de-red/tls" archivo="apretones.py" />
+
+<Salida ejemplo="pila-de-red/tls" paso="tls-12" />
+
+Con TLS 1.2, que es de 2008, el cliente dice qué sabe hacer. El servidor elige y manda su certificado y su mitad de la clave. El cliente manda la otra mitad, el servidor confirma y entonces sale la petición. Son dos esperas, 112 ms a Londres, que se suman a los 56 de TCP.
+
+Una es fácil de quitar cuando ya os conocéis. El servidor le da al cliente un papel cifrado con lo que acordaron, el cliente se lo enseña la vez siguiente, y con una espera basta. La otra manera se llama False Start y no necesita conocerse. Después de su segundo envío el cliente ya tiene la clave, así que puede mandar la petición sin esperar a que le confirmen <F id="langley-2016-rfc7918-tls-false-start" en="§1" />.
+
+Cuando Grigorik escribía su libro, TLS 1.3 era una intención, una sola espera para los nuevos y ninguna para los conocidos <F id="16_lib_2013_grigorik_hpbn_04_transport_layer_security_tls" en="«TLS Handshake»" />. Se publicó en agosto de 2018.
+
+<Predice id="esperas-de-tls-13" pregunta="El cliente y el servidor no se han visto nunca y no comparten nada. ¿Cómo se puede ahorrar una de las dos esperas?">
+  <Opcion>No se puede. Hay que saber qué admite el otro antes de mandar la clave</Opcion>
+  <Opcion correcta>Mandando ya la mitad de la clave en el primer envío, a riesgo de que no sirva</Opcion>
+  <Opcion>Comprobando el certificado más tarde, cuando ya se han pedido los datos</Opcion>
+  <Respuesta>
+  El cliente adivina qué método va a elegir el servidor y manda su mitad en el primer viaje. TLS 1.3 quitó los métodos viejos y quedan pocos entre los que elegir, así que suele acertar. Si falla, se pierde la espera que se iba a ahorrar.
+
+  <Salida ejemplo="pila-de-red/tls" paso="tls-13" />
+  </Respuesta>
+</Predice>
+
+Con eso, nuestra petición baja de 225 ms a 169.
+
+Quien vuelve puede además meter la petición en ese primer envío, cifrada con lo de la vez pasada, y ahorrarse también esa espera. Tiene el mismo precio que Fast Open. Alguien que haya grabado ese envío puede repetirlo, y la propia norma avisa de que TLS no garantiza que el servidor se dé cuenta <F id="rescorla-2018-rfc8446-tls13" en="§2.3" />.
+
+Mira el tamaño del primer envío, 1460 bytes. El de TLS 1.2 eran 191. La mayor parte es una clave de 1216 bytes, pensada para que un ordenador cuántico del futuro no pueda descifrar lo que alguien grabe hoy. OpenSSL la manda desde la versión 3.5 sin que nadie se la pida <F id="openssl-2025-news-3-5-0" en="«Major changes between OpenSSL 3.4 and OpenSSL 3.5.0»" />, y con ella el saludo ocupa un paquete entero.
+
+## Los datos cifrados van en sobres de 16 KB como mucho
+
+<Desarrolla tema="registro-tls" />
+
+TCP entrega bytes seguidos y TLS necesita saber dónde empieza y acaba cada trozo cifrado. Los mete en un <Define id="registro-tls">registro</Define>, que es una cabecera de 5 bytes, los datos cifrados y una marca que solo puede calcular quien tenga la clave. Estos son los 5 bytes de `hola` y su salto, con TLS 1.3:
+
+<Salida ejemplo="pila-de-red/tls" paso="bytes" />
+
+`17` es un 23 y quiere decir datos. `03 03` es la versión de TLS 1.2, que se sigue poniendo porque hay equipos en el camino que fallan al ver un número que no conocen. `00 16` es la longitud, 22. Son los 5 de datos, un byte con la clase verdadera del registro y 16 de la marca <F id="rescorla-2018-rfc8446-tls13" en="§4.1.3 y §5.2" />. En las versiones que describe Grigorik la marca podía medir hasta 32 bytes, y según el cifrado había que añadir relleno <F id="16_lib_2013_grigorik_hpbn_04_transport_layer_security_tls" en="«TLS Record Protocol»" />.
+
+La marca se calcula con todos los datos. Si cambia un solo bit por el camino, no cuadra, y la conexión se corta:
+
+<Salida ejemplo="pila-de-red/tls" paso="bit" />
+
+De ahí sale una consecuencia incómoda. Un registro lleva como mucho 16 384 bytes de datos <F id="rescorla-2018-rfc8446-tls13" en="§5.1" />. Hemos llenado uno, que con lo añadido mide 16 406, y se lo hemos dado al otro lado sin el último byte.
+
+<Predice id="falta-un-byte" pregunta="Han llegado 16 405 bytes de 16 406. ¿Cuántos puede leer el programa?" ejemplo="pila-de-red/tls" paso="falta">
+  <Opcion>16 383, todos menos el que falta</Opcion>
+  <Opcion>16 368, los que no van junto a la marca</Opcion>
+  <Opcion salida="llegan 16405 bytes de 16406, y el programa lee 0">Ninguno</Opcion>
+  <Respuesta>
+  <Salida ejemplo="pila-de-red/tls" paso="falta" />
+
+  Hasta que no está la marca entera no se puede saber si los datos son buenos, y TLS no entrega nada que no haya comprobado.
+  </Respuesta>
+</Predice>
+
+Es otro bloqueo en cabeza de línea, montado encima del de TCP. Además de llegar en orden, los bytes tienen que haber llegado hasta el final del sobre.
+
+## Sobres pequeños al empezar y grandes después
+
+<Desarrolla tema="tamano-del-registro" />
+
+Lo que se añade es casi lo mismo para un registro grande que para uno pequeño:
+
+<Salida ejemplo="pila-de-red/tls" paso="de-mas" />
+
+Mandar los datos de cien en cien sale caro, y parece que lo mejor son siempre registros de 16 KB. Pero en la primera respuesta de una conexión nueva, un registro lleno ocupa doce segmentos y la ventana de congestión deja salir diez. El navegador recibe diez paquetes llenos y no puede leer ni una letra, porque los dos que faltan están esperando en Londres a que vuelvan las confirmaciones. Son 56 ms mirando una pantalla en blanco con 14 KB de página ya en casa.
+
+Con un registro por segmento, cada paquete se puede leer en cuanto llega. Grigorik hace la cuenta de cuánto cabe. A los 1500 bytes de un paquete se le quitan 40 de la cabecera de IPv6, 20 de la de TCP y otros 40 para sus opciones, y quedan 1400 <F id="16_lib_2013_grigorik_hpbn_04_transport_layer_security_tls" en="«Optimize TLS Record Size»" />.
+
+Con IPv4 y las marcas de tiempo, que son las opciones que hemos visto aquí, caben 1426. Este es un paquete lleno, y los sitios los ha contado el compilador:
+
+<RayosX id="rx-paquete-por-capas" />
+
+Lo pequeño conviene mientras la ventana es pequeña. En una descarga larga ya no importa que haya que esperar a doce segmentos, porque vienen todos en la misma ráfaga, y los registros grandes llevan menos bytes de más. A principios de 2014, los servidores de Google usaban registros de un segmento para el primer megabyte, después los subían a 16 KB, y si pasaba un segundo sin mandar nada volvían a empezar <F id="16_lib_2013_grigorik_hpbn_04_transport_layer_security_tls" en="«TLS optimizations at Google»" />. Esto suele decidirlo el servidor web y no el programa que hay detrás. Mira qué hace el tuyo.
+
+## Lo que se puede ajustar en el servidor
+
+<Desarrolla tema="ajustar-el-servidor" />
+
+La primera recomendación de Grigorik es tener el núcleo al día. Las mejoras de TCP llegan con las versiones nuevas, y muchas no necesitan que nadie toque nada <F id="16_lib_2013_grigorik_hpbn_02_building_blocks_of_tcp" en="«Tuning Server Configuration»" />. Así está Linux 7.0 en esta máquina, sin que nadie lo haya tocado:
+
+<Salida ejemplo="pila-de-red/ajustes" paso="ajustes" />
+
+La escala de la ventana está activada. `tcp_rmem` son los tamaños de la memoria de recepción, el mínimo, el inicial y el máximo, en bytes, y Linux la hace crecer solo cuando la conexión lo necesita. De Fast Open hay un 1, que lo permite a los clientes. Un servidor tiene que pedirlo aparte <F id="linux-2025-ip-sysctl-6-18" en="`tcp_fastopen`" />.
+
+El que sí conviene pensar es `tcp_slow_start_after_idle`. Vuelve a la salida de `arranque.c`. La ventana había llegado a 80, el programa estuvo tres segundos sin mandar nada y se encontró otra vez con 10. Linux supone que en ese rato la red ha podido cambiar y vuelve a empezar, y así lo pide la norma <F id="allman-2009-rfc5681-tcp-congestion-control" en="§4.1" />. Para un usuario que lee un rato y luego pide otra página, cada petición es de nuevo un arranque lento. Grigorik recomienda ponerlo a 0 en servidores con conexiones largas <F id="16_lib_2013_grigorik_hpbn_02_building_blocks_of_tcp" en="«Slow-Start Restart»" />. A cambio, se sueltan de golpe ochenta segmentos en una red que quizá ya no los admite.
+
+Antes de cambiar nada hay que mirar. `ss --tcp --info` enseña lo que sabe el núcleo de cada conexión. Esta acaba de mandar un mebibyte dentro de la misma máquina:
+
+<Salida ejemplo="pila-de-red/ajustes" paso="ss" />
+
+Hay cuatro números por los que empezar. `rtt` es la ida y vuelta media que ha medido, en milisegundos, y su variación. `cwnd` es la ventana de congestión en segmentos. `retrans`, que sale solo si se ha repetido algo, dice cuántos. Y `rwnd_limited` es la parte del tiempo que ha estado parada por la ventana del otro. Aquí ha sido el 100 %, porque no hay red que limite nada y todo depende de lo deprisa que lea el otro, que es un programa en Python. Con esos cuatro se sabe si una descarga va lenta por la distancia, por las pérdidas o porque el otro lado no lee.
+
+## Una conexión abierta ya ha pagado todo eso
+
+<Desarrolla tema="reutilizar-conexiones" />
+
+Esta es la cuenta con la que Grigorik cierra el asunto. Un archivo de 64 KB desde Londres, sin TLS y con un servidor que tarda 40 ms <F id="16_lib_2013_grigorik_hpbn_02_building_blocks_of_tcp" en="«Slow-Start Restart», figuras 2-5 y 2-6" />. La primera vez:
+
+<Salida ejemplo="pila-de-red/cuenta" paso="nueva" />
+
+Y si se pide otra vez por la misma conexión:
+
+<Salida ejemplo="pila-de-red/cuenta" paso="abierta" />
+
+No hay saludo, y la ventana que se ganó la primera vez sigue ahí. Se pasa de 264 a 96 sin cambiar ni el servidor ni la línea.
+
+También se puede contar en paquetes, y eso se mide aquí mismo. Este programa hace veinte preguntas de 100 bytes con respuestas de 1000, primero abriendo una conexión para cada una y después todas por la misma:
+
+<Salida ejemplo="pila-de-red/reutilizar" paso="ejecutar" />
+
+Son diez segmentos por pregunta frente a dos y pico, porque de esos diez hay que descontar los de abrir y los de cerrar.
+
+Abrir una conexión por petición es el error más caro de este capítulo y el más fácil de cometer, porque el código sale más corto. Las bibliotecas que hablan con bases de datos y con otros servicios suelen guardar unas cuantas abiertas y repartirlas. Compruébalo en la que uses.
+
+Quedan dos remedios que ganan a cualquier ajuste. Uno es acercar el servidor. Si el usuario habla con una máquina de su ciudad, a 10 ms de ida y vuelta, abrir TCP, abrir TLS 1.3 y pedir son tres vueltas, y la página tarda 31 ms en vez de 169. Cuando la máquina no la tiene guardada y ha de traerla de Londres por una conexión que ya tenía abierta, se tardan 87. A eso se dedican las redes de distribución de contenido, o CDN. El otro es no mandarlo. «Ningún bit va más rápido que el que no se envía», escribe Grigorik <F id="16_lib_2013_grigorik_hpbn_02_building_blocks_of_tcp" en="«Tuning Application Behavior»" />.
+
+En 2021 se publicó un protocolo que recoge casi todo lo de este capítulo. QUIC va sobre UDP, acuerda la conexión y el cifrado en el mismo viaje y lleva varias filas de bytes a la vez, de modo que un paquete perdido solo para a las que tuvieran algo en él <F id="iyengar-2021-rfc9000-quic" en="§1 y §13" />. Las ventanas, las repeticiones y el control de congestión, que UDP no trae, las hace él.
+
+Nuestra página ya no tarda 225 ms. Con TLS 1.3 son 169, y con la conexión abierta, 57. De ahí no baja mientras el servidor siga en Londres. Qué se dicen el navegador y el servidor por esa conexión, cuando una página necesita decenas de archivos, lo cuenta <C id="protocolos-de-la-web" />.
+
+## Ejercicios
+
+<Ejercicio id="llenar-cien-megabits" titulo="Llenar una línea de cien megabits" tipo="lapiz">
+
+Tienes una línea de 100 Mbit/s y una ida y vuelta de 80 ms. ¿Qué ventana hace falta para llenarla? ¿Qué desplazamiento tiene que llevar como mínimo la opción de escala para poder anunciarla? Si una conexión nueva empieza con 10 segmentos de 1460 bytes, ¿cuántas idas y vueltas tarda la ventana en llegar a ese tamaño?
+
+<Pista>
+
+Pasa todo a bits y a segundos, multiplica y divide entre ocho al final.
+
+</Pista>
+
+<Pista>
+
+El campo de la ventana llega a 65 535. Cada bit de desplazamiento multiplica por dos.
+
+</Pista>
+
+<Solucion>
+
+100 millones de bits por segundo durante 0,08 segundos son 8 millones de bits, que son un millón de bytes.
+
+65 535 por 8 son 524 280, y no llega. Por 16 son 1 048 560, y sí. El desplazamiento es 4.
+
+Un millón de bytes son 685 segmentos. Empezando por 10 y doblando, 20, 40, 80, 160, 320, 640 y 1280. Son siete idas y vueltas, 560 ms. En ese rato la línea habría podido mandar 7 MB, y se ha mandado menos de dos.
+
+El error más corriente es multiplicar por la ida, 40 ms, y quedarse con la mitad. La ventana tiene que durar hasta que vuelva la confirmación.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuatro-o-diez" titulo="Empezar con cuatro o con diez" tipo="instrumento">
+
+En el instrumento del arranque lento, pide un archivo de 64 KB con una ida y vuelta de 56 ms. Compara empezar con 4 segmentos y con 10. ¿Cuántos viajes se ahorran? Prueba después con 5 KB y con 5 MB. ¿En cuál de los tres se nota más el cambio?
+
+<Pista>
+
+Mira cuántos viajes hacen falta en total en cada caso, y no solo cuántos sobran.
+
+</Pista>
+
+<Solucion>
+
+Con 64 KB son cuatro viajes empezando con 4 (4, 8, 16 y 17 segmentos) y tres empezando con 10. Se ahorra uno, 56 ms.
+
+Con 5 KB son 4 segmentos y caben en la primera ráfaga de los dos. No cambia nada.
+
+Con 5 MB son 3425 segmentos. Empezando con 4 hacen falta diez viajes y con 10, nueve. Es el mismo ahorro que antes, repartido en una descarga que dura mucho más. Donde se nota es en los archivos medianos, como las imágenes de una página.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuando-importa-el-ancho" titulo="Cuándo empieza a importar el ancho de banda" tipo="codigo">
+
+El programa del principio no cuenta el ancho de banda. Añádeselo. Cada ráfaga tarda en salir lo que ocupen sus segmentos, a 1500 bytes cada uno, y la siguiente no puede empezar hasta que haya salido la anterior ni hasta que vuelvan las confirmaciones.
+
+Haz una tabla de lo que tardan 14 KB, 1 MB y 100 MB con líneas de 10, 100 y 1000 Mbit/s, con la conexión ya abierta y la ventana en 10. ¿A partir de qué tamaño merece la pena pagar una línea mejor?
+
+<Pista>
+
+En una línea de *m* megabits por segundo, un segmento tarda 12 / *m* milisegundos.
+
+</Pista>
+
+<Pista>
+
+El comienzo de la ráfaga siguiente es el mayor de dos tiempos, la ida y vuelta o lo que ha tardado en salir la ráfaga.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="pila-de-red/cuenta" archivo="con_ancho.py" />
+
+<Salida ejemplo="pila-de-red/cuenta" paso="con-ancho" />
+
+Con 14 KB, pasar de 10 a 1000 megabits ahorra 12 ms. Con 1 MB, de 10 a 100 se gana más de la mitad, y de 100 a 1000, seis milisegundos. Con 100 MB manda la línea, y aun así con mil megabits va seis veces más rápido que con cien, y no diez, porque medio segundo se le va en hacer crecer la ventana.
+
+El programa supone que nada se pierde y que en el router cabe cualquier ráfaga. Es optimista en las dos cosas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-coche-que-da-saltos" titulo="El coche que da saltos" tipo="diseno">
+
+Un juego de carreras manda treinta veces por segundo la posición de cada coche por una conexión TCP. En casa del programador va perfecto. Los jugadores que se conectan por móvil cuentan que cada pocos segundos los rivales se congelan un instante y luego avanzan de golpe varios metros.
+
+Explica qué está pasando y propón un cambio. Además de las posiciones, el juego manda el resultado de la carrera y los mensajes entre jugadores. ¿Lo cambiarías todo?
+
+<Pista>
+
+En casa del programador no se pierde ningún paquete.
+
+</Pista>
+
+<Pista>
+
+Mira qué le pasó al paquete 4 en la llamada de voz, y cuánto habría importado el 3 si se hubiera podido saltar.
+
+</Pista>
+
+<Solucion>
+
+En el móvil se pierde un paquete de vez en cuando, y TCP retiene los siguientes hasta recuperarlo, que cuesta más de una ida y vuelta. Luego los entrega todos juntos. El juego no recibe nada durante 100 o 200 ms y después lee cinco posiciones seguidas, de las que solo le sirve la última. Además TCP toma la pérdida por un atasco y baja la ventana.
+
+Las posiciones deberían ir por UDP, con un número en cada paquete para tirar las que lleguen después de otra más nueva. Cada una lleva la posición completa, y no lo que ha cambiado desde la anterior, porque la anterior puede no haber llegado. Entre dos posiciones el juego dibuja al coche siguiendo su camino.
+
+El resultado y los mensajes no pueden perderse, y a nadie le importa que tarden un poco. Pueden quedarse en TCP. Es corriente llevar las dos cosas a la vez.
+
+Quedan cosas de la lista de UDP. Que cada posición quepa en un paquete, que no se mande más de lo que aguanta la línea del móvil, y que si un jugador se queda parado salga algo cada quince o veinte segundos para que el router no lo olvide. También hay que cifrarlo, porque TLS necesita una fila de bytes sin huecos debajo y aquí no la hay. Existe una variante para datagramas, DTLS.
+
+Otra solución es usar una biblioteca que ya haga todo eso. Si el juego va en un navegador es además la única, porque una página no puede abrir un socket de UDP.
+
+</Solucion>
+
+</Ejercicio>

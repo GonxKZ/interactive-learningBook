@@ -16,12 +16,12 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .bytes :is(p, ol) {
+  .bytes :where(p, ol) {
     margin: 0;
     padding: 0;
   }
 
-  .bytes :is(b, i, strong) {
+  .bytes :where(b, i, strong) {
     font-style: normal;
     font-weight: inherit;
   }
@@ -30,7 +30,8 @@
 
   .bytes__programa.banco__desliza {
     position: relative;
-    block-size: 3.4rem;
+    /* Los 10 px son los del margen. Se corre solo hasta la línea que toca. */
+    block-size: calc(var(--renglones, 3) * 1.05rem + 10px);
     margin: -5px;
     padding: 5px;
     list-style: none;
@@ -97,7 +98,11 @@
     stroke-width: 2;
   }
 
+  /* «Comportamiento indefinido» pide dos renglones, y el subrayado, un poco más. Se guardan desde el principio. */
   .bytes__norma {
+    align-content: center;
+    min-block-size: 2lh;
+    padding-block-end: 4px;
     font-size: 0.75rem;
     line-height: 1.25;
   }
@@ -415,13 +420,13 @@
     .bytes {
       grid-template:
         'programa arbitros' auto 'taller taller' minmax(6rem, auto)
-        'lupa lecturas' auto / minmax(0, 1fr) minmax(0, 13rem);
+        'lupa lupa' auto 'lecturas lecturas' auto / minmax(0, 1fr) minmax(0, 13rem);
       column-gap: var(--e3);
     }
 
-    .bytes__programa.banco__desliza {
+    .bytes__programa {
+      --renglones: 5;
       grid-area: programa;
-      block-size: 4.2rem;
     }
 
     .bytes__arbitros {
@@ -441,21 +446,13 @@
 
     .bytes__lecturas {
       grid-area: lecturas;
-      grid-column-start: 1;
     }
+  }
 
-    .bytes__lupa + .bytes__lecturas {
-      grid-column-start: auto;
-      padding: 0;
-      border: 0;
-    }
-
+  /* La dirección entera, cuando cabe en el ancho de su casilla. */
+  @container vista (inline-size >= 40rem) {
     .bytes__casilla > small > span {
       display: inline;
-    }
-
-    .bytes__casilla > small {
-      font-size: 0.5625rem;
     }
   }
 
@@ -467,8 +464,8 @@
       justify-items: start;
     }
 
-    .bytes__programa.banco__desliza {
-      block-size: 4.2rem;
+    .bytes__programa {
+      --renglones: 5;
     }
   }
 }

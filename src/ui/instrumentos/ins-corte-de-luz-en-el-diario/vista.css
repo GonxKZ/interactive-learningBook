@@ -1,0 +1,666 @@
+/*
+ * El disco abierto. Lo que está en la placa aguanta sin corriente; lo que está en la memoria, no. Todo lo que cambia
+ * en un paso espera a que llegue lo que viaja: `--paso` dice por dónde va y `--este`, qué paso es.
+ */
+@layer componentes {
+  .luz {
+    /* Los dos títulos y los renglones más bajos en los que cabe un dedo. */
+    --titulo: 1rem;
+    --renglon: 1.5rem;
+    --bloque: 2.125rem;
+
+    /* Con la letra muy grande no cabe entero: se ve una parte y se mueve dentro de su sitio. */
+    max-block-size: var(--alto-de-dibujo);
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .luz__lamina {
+    display: grid;
+    gap: 0.5rem;
+    grid-template: minmax(0, 1fr) 3.75rem / minmax(0, 1fr);
+    min-inline-size: 14.875rem;
+    /* En un teléfono sobra alto, y las papeletas se cogen con el dedo: cuanto más altas, mejor. */
+    block-size: clamp(21.875rem, calc(var(--alto-de-dibujo) - 10px), 35rem);
+  }
+
+  .luz[data-pequeno] .luz__lamina {
+    block-size: clamp(14rem, calc(var(--alto-de-dibujo) - 10px), 20rem);
+  }
+
+  .luz__rotulo {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .luz__abreviado {
+    display: inline;
+  }
+
+  .luz :is(.luz__entero, .luz__copia) {
+    display: none;
+  }
+
+  /* — El disco —————————————————————————————————————————————————————————————— */
+
+  .luz__disco {
+    display: grid;
+    gap: 0.375rem;
+    grid-template: minmax(0, 1fr) / 7.75rem minmax(0, 1fr);
+    min-block-size: 0;
+    padding: 0.125rem 0.1875rem 0.125rem 0;
+    border: var(--trazo-firme) solid var(--linea-firme);
+    border-radius: 0.375rem;
+    background: var(--papel);
+  }
+
+  /* Sin corriente, la caja se queda en sombra. Lo escrito se sigue leyendo igual. */
+  .luz[data-fase='a-oscuras'] .luz__disco {
+    border-color: var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 5px)
+      var(--papel-hundido);
+  }
+
+  /* — La memoria: la cola que se corta —————————————————————————————————————— */
+
+  .luz__memoria {
+    display: grid;
+    min-block-size: 0;
+    padding-block-end: 0.375rem;
+    background: var(--papel-hundido);
+  }
+
+  /* Delante de cada papeleta hay un renglón estrecho, por el que se corta. Si toca, lo ocupa una barrera. */
+  .luz__cola {
+    display: grid;
+    grid-template-columns: [corte] 2.75rem [papel] minmax(0, 1fr);
+    grid-template-rows: var(--titulo) repeat(var(--papeletas), minmax(var(--renglon), 1fr) minmax(1px, auto));
+    min-block-size: 0;
+  }
+
+  .luz__rotulo--memoria {
+    grid-row: 1;
+    grid-column: papel;
+  }
+
+  .luz__papeleta {
+    grid-column: papel;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-block-size: 0;
+    padding-inline: 0.1875rem;
+    background: var(--papel-elevado);
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  .luz__papeleta svg {
+    display: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .luz__espera {
+    display: none;
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  /* Las que pueden llegar llevan el borde firme: se cogen y se llevan a la placa. */
+  .luz__papeleta[data-espera='puede'] {
+    box-shadow: inset 0 0 0 1.5px var(--tinta-secundaria);
+  }
+
+  .luz__papeleta[data-escritura] {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .luz__papeleta[data-en-la-mano] {
+    z-index: 5;
+    cursor: grabbing;
+  }
+
+  /* De la que ya está escrita queda el hueco. */
+  .luz__papeleta[data-espera='escrita'] {
+    background: none;
+    box-shadow: none;
+    outline: 1px dashed var(--linea-firme);
+    outline-offset: -1px;
+    color: var(--tinta-secundaria);
+  }
+
+  .luz__papeleta[data-espera='perdida'] {
+    background: none;
+    box-shadow: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .luz__papeleta[data-espera='perdida'] .luz__nombre {
+    text-decoration: line-through;
+  }
+
+  /* Una compuerta: dos rayas y los pernos. Abierta, queda paso por el medio. */
+  .luz__barrera {
+    grid-column: papel;
+    display: grid;
+    place-items: center;
+    block-size: var(--renglon);
+    background:
+      linear-gradient(var(--tinta) 0 0) 0 0.4375rem / 100% 1.5px no-repeat,
+      linear-gradient(var(--tinta) 0 0) 0 calc(100% - 0.4375rem) / 100% 1.5px no-repeat,
+      repeating-linear-gradient(90deg, var(--tinta) 0 2px, transparent 2px 6px) 0 50% / 100% 0.375rem
+        no-repeat;
+    line-height: 1;
+  }
+
+  .luz__barrera > span {
+    grid-area: 1 / 1;
+    padding: 0.125rem 0.1875rem;
+    background: var(--papel-hundido);
+  }
+
+  .luz__barrera:is([data-estado='puede'], [data-estado='escrita']) {
+    background-size:
+      0.625rem 1.5px,
+      0.625rem 1.5px,
+      0.625rem 0.375rem;
+    background-repeat: no-repeat;
+  }
+
+  .luz__barrera:is([data-estado='puede'], [data-estado='escrita'])::after {
+    content: '';
+    grid-area: 1 / 1;
+    justify-self: end;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-block: 1.5px solid var(--tinta);
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0 2px,
+      var(--tinta) 2px 4px,
+      transparent 4px 6px
+    );
+  }
+
+  /* La palanca de las tijeras ocupa todo el margen, y cada raya es un sitio por donde cortar. */
+  .luz__corte {
+    grid-row: 1 / -1;
+    grid-column: corte;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+
+  /* El foco se ve en las tijeras, que es lo que se mueve. */
+  .luz .luz__cola > .luz__corte:focus-visible {
+    outline: none;
+  }
+
+  .luz__corte:focus-visible .luz__tijeras svg {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 3px;
+    border-radius: 0.1875rem;
+  }
+
+  .luz__corte[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  .luz__raya {
+    grid-column: 1;
+    justify-self: end;
+    inline-size: 0.625rem;
+    block-size: 1px;
+    background: linear-gradient(90deg, var(--tinta-secundaria) 60%, transparent 0) 0 0 / 5px 1px;
+    pointer-events: none;
+  }
+
+  .luz__tijeras {
+    grid-column: 1;
+    justify-self: center;
+    display: grid;
+    place-items: center;
+    block-size: 0;
+    pointer-events: none;
+  }
+
+  .luz__tijeras svg {
+    inline-size: 1.5rem;
+    block-size: 0.9375rem;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.2;
+  }
+
+  .luz__tijeras[data-cortado] svg {
+    stroke: var(--tinta);
+    stroke-width: 1.6;
+  }
+
+  /* El tajo, por debajo de la última que llegó: lo que hay en la placa ya no se corta. */
+  .luz__tajo {
+    z-index: 1;
+    grid-column: papel;
+    margin-block: -1px;
+    border-block-start: 2px dashed var(--tinta);
+    pointer-events: none;
+  }
+
+  /* — La placa: lo que aguanta sin corriente ————————————————————————————————— */
+
+  .luz__placa {
+    display: grid;
+    row-gap: 2px;
+    grid-template-columns: minmax(0, 1fr) 0.75rem;
+    grid-template-rows: var(--titulo) repeat(3, minmax(var(--bloque), 1fr));
+    min-block-size: 0;
+    padding-block-end: 0.25rem;
+    background: var(--papel);
+  }
+
+  .luz__placa[data-con-diario] {
+    grid-template-rows:
+      var(--titulo) repeat(var(--apuntes), minmax(var(--renglon), 1fr))
+      var(--titulo) repeat(3, minmax(var(--bloque), 1.4fr));
+  }
+
+  .luz__placa[data-destino] {
+    outline: 1.5px dashed var(--tinta);
+    outline-offset: 1px;
+  }
+
+  .luz__columna {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    min-block-size: 0;
+  }
+
+  .luz__apunte,
+  .luz__bloque {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.25rem;
+    align-items: center;
+    min-block-size: 0;
+    padding-inline: 0.1875rem;
+    background: var(--papel-elevado);
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  /* Los bloques de siempre son del disco: el borde, más gordo. */
+  .luz__bloque {
+    align-content: center;
+    box-shadow: inset 0 0 0 1.5px var(--tinta-secundaria);
+  }
+
+  .luz__bloque > .luz__capas {
+    grid-column: 1 / -1;
+  }
+
+  .luz__procedencia {
+    grid-row: 1;
+    grid-column: 2;
+    color: var(--tinta-secundaria);
+    font-style: italic;
+    text-align: end;
+  }
+
+  /* Solo se dice lo que ha cambiado. */
+  .luz__procedencia [data-procedencia='como-estaba'] {
+    display: none;
+  }
+
+  .luz__apunte[data-hueco] {
+    background: none;
+    box-shadow: none;
+    outline: 1px dashed var(--linea-firme);
+    outline-offset: -1px;
+  }
+
+  .luz__nombre {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .luz__apunte .luz__nombre {
+    position: relative;
+  }
+
+  .luz__apunte[data-hueco] .luz__nombre {
+    color: var(--tinta-secundaria);
+    font-weight: inherit;
+  }
+
+  /* Lo que se descarta al encender se tacha, como lo que se ha perdido. */
+  .luz__columna[data-descartado] .luz__apunte > * {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .luz__capas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .luz__capas > * {
+    grid-area: 1 / 1;
+  }
+
+  .luz__antes {
+    opacity: clamp(0, calc((var(--este) - 0.1 - var(--paso, 0)) * 20), 1);
+    user-select: none;
+  }
+
+  .luz__ahora {
+    opacity: clamp(0, calc((var(--paso, 0) - var(--este) + 0.1) * 20), 1);
+  }
+
+  .luz__letra {
+    font-family: var(--letra-codigo);
+  }
+
+  .luz__ceros {
+    color: var(--tinta-secundaria);
+  }
+
+  .luz__carta {
+    font-style: italic;
+    text-decoration: underline wavy 0.75px var(--tinta-secundaria);
+    text-underline-offset: 0.1em;
+  }
+
+  /* El del bloque nuevo. */
+  .luz__bit {
+    outline: 1px solid var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Un tampón encima de la palabra: con él, lo de arriba vale. */
+  .luz__sello {
+    position: absolute;
+    inset: -0.0625rem -0.125rem;
+    border: 1.5px solid var(--acento);
+    border-radius: 0.1875rem;
+    rotate: -2deg;
+    pointer-events: none;
+  }
+
+  .luz__sello[data-anulado] {
+    border-style: dashed;
+    border-color: var(--tinta);
+  }
+
+  /* — Lo que une un bloque con otro, en el margen ————————————————————————————— */
+
+  .luz :is(.luz__puente, .luz__hilo) {
+    grid-column: 2;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .luz :is(.luz__puente, .luz__hilo) path {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* De una copia a su sitio solo se ve la que se está escribiendo. Las tres a la vez se cruzarían. */
+  .luz__puente {
+    visibility: hidden;
+  }
+
+  .luz__puente:is([data-se-copia], :has([data-encendida])) {
+    visibility: visible;
+  }
+
+  .luz :is(.luz__puente[data-se-copia] path, path[data-encendida]) {
+    stroke-width: 2;
+  }
+
+  .luz__repasada {
+    grid-column: 2;
+    justify-self: center;
+    inline-size: 0.5625rem;
+    block-size: 0.5625rem;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+
+  /* — Lo que se encuentra quien enciende ————————————————————————————————————— */
+
+  .luz__queda {
+    display: grid;
+    gap: 0.375rem;
+    grid-template-columns: 2.75rem minmax(0, 1.5fr) minmax(0, 1fr);
+    min-block-size: 0;
+  }
+
+  .luz__enchufe {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tinta);
+    font: inherit;
+  }
+
+  button.luz__enchufe {
+    cursor: pointer;
+  }
+
+  .luz__enchufe svg {
+    inline-size: 1.75rem;
+    block-size: 1.875rem;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+  }
+
+  .luz__clavija {
+    transform: translateY(3px);
+  }
+
+  .luz__enchufe[data-con-luz] .luz__clavija {
+    transform: translateY(-2.5px);
+  }
+
+  button.luz__enchufe:hover .luz__clavija {
+    transform: none;
+  }
+
+  .luz__nota,
+  .luz__revision {
+    display: grid;
+    gap: 0.125rem;
+    align-content: start;
+    min-block-size: 0;
+    padding: 0.1875rem 0.25rem;
+    white-space: normal;
+  }
+
+  .luz__nota {
+    background: var(--papel);
+    box-shadow:
+      0 0 0 1px var(--linea-firme),
+      0 3px 4px -2px var(--sombra-de-papel);
+  }
+
+  .luz__nota[data-cerrada] {
+    --pauta: calc(1.2em + 0.125rem);
+    background: repeating-linear-gradient(
+        transparent 0 calc(var(--pauta) - 1px),
+        var(--linea) calc(var(--pauta) - 1px) var(--pauta)
+      )
+      content-box border-box var(--papel);
+  }
+
+  .luz__revision {
+    border-inline-start: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  .luz__sin-saber {
+    color: var(--tinta-secundaria);
+  }
+
+  .luz [data-ajeno] {
+    font-style: italic;
+    text-decoration: underline wavy 0.75px;
+    text-underline-offset: 0.1em;
+  }
+
+  /* — En papel —————————————————————————————————————————————————————————————— */
+
+  /* Al lado de cada corte va lo que se encontraría quien encendiera después, y para leerlo hace falta sitio. */
+  .luz[data-papel] {
+    --renglon: 2.125rem;
+  }
+
+  .luz[data-papel] .luz__lamina {
+    min-inline-size: 0;
+    block-size: auto;
+    grid-template-rows: auto auto;
+  }
+
+  .luz[data-papel] .luz__disco {
+    grid-template: auto auto / minmax(0, 1fr);
+    padding-inline-start: 0.1875rem;
+  }
+
+  .luz[data-papel] .luz__memoria {
+    padding-block-end: 1rem;
+  }
+
+  .luz[data-papel] .luz__cola {
+    grid-template-columns: [dice] minmax(0, 1fr) [corte] 2.25rem [papel] minmax(0, 5.5rem);
+  }
+
+  .luz__si-se-corta {
+    grid-column: dice;
+    display: grid;
+    align-items: center;
+    align-self: center;
+    block-size: 0;
+    text-align: end;
+    white-space: normal;
+  }
+
+  .luz__si-se-corta[data-arriba] {
+    align-self: end;
+  }
+
+  /* — Con más sitio ————————————————————————————————————————————————————————— */
+
+  @container vista (min-width: 19rem) {
+    .luz .luz__entero {
+      display: inline;
+    }
+
+    .luz__abreviado {
+      display: none;
+    }
+
+    .luz__disco {
+      grid-template-columns: 8.75rem minmax(0, 1fr);
+    }
+
+    .luz__papeleta svg {
+      display: block;
+    }
+  }
+
+  @container vista (min-width: 27rem) {
+    .luz {
+      font-size: 0.75rem;
+    }
+
+    .luz .luz__copia {
+      display: inline;
+    }
+
+    .luz__disco {
+      gap: 0.5rem;
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+
+    .luz__placa {
+      grid-template-columns: minmax(0, 1fr) 1rem;
+    }
+
+    .luz__papeleta,
+    .luz__apunte,
+    .luz__bloque {
+      padding-inline: 0.375rem;
+    }
+
+    .luz__apunte,
+    .luz__bloque {
+      column-gap: 0.5rem;
+    }
+
+    .luz__nota,
+    .luz__revision {
+      padding: 0.25rem 0.5rem;
+    }
+  }
+
+  @container vista (min-width: 36rem) {
+    .luz {
+      --titulo: 1.25rem;
+      --bloque: 2.5rem;
+
+      font-size: 0.875rem;
+    }
+
+    .luz__lamina {
+      grid-template-rows: minmax(0, 1fr) 4.5rem;
+    }
+
+    .luz__disco {
+      gap: 0.75rem;
+      grid-template-columns: 16rem minmax(0, 1fr);
+    }
+
+    .luz__papeleta {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      column-gap: 0.375rem;
+    }
+
+    .luz__espera {
+      display: block;
+    }
+
+    .luz[data-papel] {
+      font-size: 0.75rem;
+    }
+
+    .luz[data-papel] .luz__disco {
+      grid-template: auto / minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+
+    .luz[data-papel] .luz__cola {
+      grid-template-columns: [dice] minmax(0, 1fr) [corte] 2.25rem [papel] 7rem;
+    }
+
+    .luz[data-papel] .luz__espera {
+      display: none;
+    }
+  }
+}

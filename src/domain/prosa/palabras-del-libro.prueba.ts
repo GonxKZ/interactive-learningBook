@@ -151,6 +151,8 @@ describe('una palabra para dos cosas', () => {
         'Hoard tiene un montón por procesador y uno global.',
         'La JVM elige un montón de entre 1/64 y 1/4 de la memoria.',
         'Simula un montón de 100 bytes.',
+        'Empieza con un montón de unos 132 KiB y pasa a un montón de más de 64 MiB o de menos de una página.',
+        'Cada hilo tiene un montón de dieciséis páginas.',
         'Al fondo hay un montón de páginas que pide memoria al sistema.',
         'Cada hilo tiene un montón de dos niveles, un montón de tres listas o un montón de seis.',
         'Es un montón de bloques, un montón de trozos, un montón de objetos o un montón de nodos.',

@@ -1,0 +1,142 @@
+La receta de la espiral
+La espiral da vueltas alrededor del nombre: derecha, izquierda, derecha. Mira dónde se separa del compilador cuando hay dos corchetes seguidos.
+
+── Una dimensión
+1. [Leer `[2]` (pieza 1)] Lee `[2]`: `m` es un array de 2…
+     · nombre nodo-7 lectura-gramatica lectura-derecha-a-izquierda lectura-espiral lectura-gramatica/1 lectura-derecha-a-izquierda/1 lectura-espiral/1
+2. [Leer `*` (pieza 2)] Lee `*`: `m` es un array de 2 punteros a…
+     · nodo-7 nodo-5 lectura-gramatica lectura-derecha-a-izquierda lectura-espiral lectura-gramatica/2 lectura-derecha-a-izquierda/2 lectura-espiral/2
+3. [Leer el tipo base, `int`] Llega al tipo base, `int`. `m` es un array de 2 punteros a `int`.
+     · nodo-5 base lectura-gramatica lectura-derecha-a-izquierda lectura-espiral tipo lectura-gramatica/3 lectura-derecha-a-izquierda/3 lectura-espiral/3
+
+declaracion · La declaración = `extern int *m[2];`
+  Se lee desde `m` hacia fuera. Van 3 piezas de 3.
+  nombre · El nombre, `m` = Punto de partida
+    La lectura empieza siempre aquí.
+    → precede nodo-7: Es la pieza pegada al nombre.
+  nodo-7 · Array `[2]` (pieza 1) = Leída en el puesto 1
+    Va a la derecha del nombre. Dentro de su paréntesis se lee antes que cualquier `*`.
+    → precede nodo-5: Está más cerca del nombre, así que se lee antes.
+  nodo-5 · Puntero `*` (pieza 2) = Leída en el puesto 2
+    Va a la izquierda del nombre. Espera a que se acabe lo que hay a la derecha.
+    → precede base: Está más cerca del nombre, así que se lee antes.
+  base · Tipo base `int` (pieza 3) = Leída en el puesto 3
+    Lo que hay al final de la cadena. Se lee cuando ya no queda ninguna capa.
+lectura-gramatica · Del nombre hacia fuera = `m` es un array de 2 punteros a `int`.
+  Dentro de cada paréntesis, primero lo que hay a la derecha del nombre y después lo que hay a la izquierda. Es lo que hace el compilador.
+  lectura-gramatica/1 · Del nombre hacia fuera, pieza 1 = un array de 2
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-7: Estas palabras salen de esa pieza.
+  lectura-gramatica/2 · Del nombre hacia fuera, pieza 2 = punteros a
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-5: Estas palabras salen de esa pieza.
+  lectura-gramatica/3 · Del nombre hacia fuera, pieza 3 = `int`
+    Dice lo mismo que entiende el compilador.
+    → dice base: Estas palabras salen de esa pieza.
+lectura-derecha-a-izquierda · De derecha a izquierda = `m` es un array de 2 punteros a `int`.
+  La receta manda empezar por el final de la línea e ir hacia atrás, sin mirar los paréntesis que agrupan.
+  lectura-derecha-a-izquierda/1 · De derecha a izquierda, pieza 1 = un array de 2
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-7: Estas palabras salen de esa pieza.
+  lectura-derecha-a-izquierda/2 · De derecha a izquierda, pieza 2 = punteros a
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-5: Estas palabras salen de esa pieza.
+  lectura-derecha-a-izquierda/3 · De derecha a izquierda, pieza 3 = `int`
+    Dice lo mismo que entiende el compilador.
+    → dice base: Estas palabras salen de esa pieza.
+lectura-espiral · En espiral = `m` es un array de 2 punteros a `int`.
+  La receta manda dar vueltas alrededor del nombre: una pieza a la derecha, una a la izquierda, otra a la derecha.
+  lectura-espiral/1 · En espiral, pieza 1 = un array de 2
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-7: Estas palabras salen de esa pieza.
+  lectura-espiral/2 · En espiral, pieza 2 = punteros a
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-5: Estas palabras salen de esa pieza.
+  lectura-espiral/3 · En espiral, pieza 3 = `int`
+    Dice lo mismo que entiende el compilador.
+    → dice base: Estas palabras salen de esa pieza.
+tipo · El tipo de `m` = `int *[2]`
+  El tipo que ve el compilador cuando ha aplicado todas las capas sobre la base.
+  # `sizeof`: 16 bytes (abi; En x86-64 con Linux)
+  → transforma lectura-gramatica: La frase dice este mismo tipo con palabras.
+
+── Dos dimensiones
+1. [Leer `[2]` (pieza 1)] Lee `[2]`: `m` es un array de 2… La de derecha a izquierda se equivoca aquí: lee `[3]`.
+     · nombre nodo-7 lectura-gramatica lectura-derecha-a-izquierda lectura-espiral lectura-gramatica/1 lectura-derecha-a-izquierda/1 lectura-espiral/1
+2. [Leer `[3]` (pieza 2)] Lee `[3]`: `m` es un array de 2 arrays de 3… La espiral se equivoca aquí: lee `*`.
+     · nodo-7 nodo-9 lectura-gramatica lectura-derecha-a-izquierda lectura-espiral lectura-gramatica/2 lectura-derecha-a-izquierda/2 lectura-espiral/2
+3. [Leer `*` (pieza 3)] Lee `*`: `m` es un array de 2 arrays de 3 punteros a…
+     · nodo-9 nodo-5 lectura-gramatica lectura-derecha-a-izquierda lectura-espiral lectura-gramatica/3 lectura-derecha-a-izquierda/3 lectura-espiral/3
+4. [Leer el tipo base, `int`] Llega al tipo base, `int`. `m` es un array de 2 arrays de 3 punteros a `int`.
+     · nodo-5 base lectura-gramatica lectura-derecha-a-izquierda lectura-espiral tipo lectura-gramatica/4 lectura-derecha-a-izquierda/4 lectura-espiral/4
+
+declaracion · La declaración = `extern int *m[2][3];`
+  Se lee desde `m` hacia fuera. Van 4 piezas de 4.
+  nombre · El nombre, `m` = Punto de partida
+    La lectura empieza siempre aquí.
+    → precede nodo-7: Es la pieza pegada al nombre.
+  nodo-7 · Array `[2]` (pieza 1) = Leída en el puesto 1
+    Va a la derecha del nombre. Dentro de su paréntesis se lee antes que cualquier `*`.
+    → precede nodo-9: Está más cerca del nombre, así que se lee antes.
+  nodo-9 · Array `[3]` (pieza 2) = Leída en el puesto 2
+    Va a la derecha del nombre. Dentro de su paréntesis se lee antes que cualquier `*`.
+    → precede nodo-5: Está más cerca del nombre, así que se lee antes.
+  nodo-5 · Puntero `*` (pieza 3) = Leída en el puesto 3
+    Va a la izquierda del nombre. Espera a que se acabe lo que hay a la derecha.
+    → precede base: Está más cerca del nombre, así que se lee antes.
+  base · Tipo base `int` (pieza 4) = Leída en el puesto 4
+    Lo que hay al final de la cadena. Se lee cuando ya no queda ninguna capa.
+lectura-gramatica · Del nombre hacia fuera = `m` es un array de 2 arrays de 3 punteros a `int`.
+  Dentro de cada paréntesis, primero lo que hay a la derecha del nombre y después lo que hay a la izquierda. Es lo que hace el compilador.
+  lectura-gramatica/1 · Del nombre hacia fuera, pieza 1 = un array de 2
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-7: Estas palabras salen de esa pieza.
+  lectura-gramatica/2 · Del nombre hacia fuera, pieza 2 = arrays de 3
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-9: Estas palabras salen de esa pieza.
+  lectura-gramatica/3 · Del nombre hacia fuera, pieza 3 = punteros a
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-5: Estas palabras salen de esa pieza.
+  lectura-gramatica/4 · Del nombre hacia fuera, pieza 4 = `int`
+    Dice lo mismo que entiende el compilador.
+    → dice base: Estas palabras salen de esa pieza.
+lectura-derecha-a-izquierda · De derecha a izquierda = `m` es un array de 3 arrays de 2 punteros a `int`.
+  La receta manda empezar por el final de la línea e ir hacia atrás, sin mirar los paréntesis que agrupan. Aquí se equivoca en la pieza 1: lee `[3]` y tocaba `[2]`.
+  lectura-derecha-a-izquierda/1 · De derecha a izquierda, pieza 1 = un array de 3
+    Aquí se aparta de lo que entiende el compilador.
+    → dice nodo-9: Estas palabras salen de esa pieza.
+  lectura-derecha-a-izquierda/2 · De derecha a izquierda, pieza 2 = arrays de 2
+    Viene después de una equivocación, así que ya no cuenta la declaración que está escrita.
+    → dice nodo-7: Estas palabras salen de esa pieza.
+  lectura-derecha-a-izquierda/3 · De derecha a izquierda, pieza 3 = punteros a
+    Viene después de una equivocación, así que ya no cuenta la declaración que está escrita.
+    → dice nodo-5: Estas palabras salen de esa pieza.
+  lectura-derecha-a-izquierda/4 · De derecha a izquierda, pieza 4 = `int`
+    Viene después de una equivocación, así que ya no cuenta la declaración que está escrita.
+    → dice base: Estas palabras salen de esa pieza.
+lectura-espiral · En espiral = `m` es un array de 2 punteros a arrays de 3 `int`.
+  La receta manda dar vueltas alrededor del nombre: una pieza a la derecha, una a la izquierda, otra a la derecha. Aquí se equivoca en la pieza 2: lee `*` y tocaba `[3]`.
+  lectura-espiral/1 · En espiral, pieza 1 = un array de 2
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-7: Estas palabras salen de esa pieza.
+  lectura-espiral/2 · En espiral, pieza 2 = punteros a
+    Aquí se aparta de lo que entiende el compilador.
+    → dice nodo-5: Estas palabras salen de esa pieza.
+  lectura-espiral/3 · En espiral, pieza 3 = arrays de 3
+    Viene después de una equivocación, así que ya no cuenta la declaración que está escrita.
+    → dice nodo-9: Estas palabras salen de esa pieza.
+  lectura-espiral/4 · En espiral, pieza 4 = `int`
+    Viene después de una equivocación, así que ya no cuenta la declaración que está escrita.
+    → dice base: Estas palabras salen de esa pieza.
+tipo · El tipo de `m` = `int *[2][3]`
+  El tipo que ve el compilador cuando ha aplicado todas las capas sobre la base.
+  # `sizeof`: 48 bytes (abi; En x86-64 con Linux)
+  → transforma lectura-gramatica: La frase dice este mismo tipo con palabras.
+
+── La pregunta
+¿En cuál de las dos líneas acierta la espiral?
+(x) Solo en `int *m[2]`
+( ) Solo en `int *m[2][3]`
+( ) En las dos
+( ) En ninguna
+Con una dimensión coincide con el compilador. Con dos, después de `[2]` gira a la izquierda y lee el `*`, cuando aún quedaba `[3]` pegado al nombre. Para el compilador, `m` es un array de 2 arrays de 3 punteros a `int`, y ocupa 48 bytes. La espiral diría «un array de 2 punteros a arrays de 3 `int`», que ocuparía 16.

@@ -1,0 +1,21 @@
+{
+  "id": "sumar-con-puertas/acarreo-en-arbol",
+  "titulo": "Sumar 64 bits en seis vueltas",
+  "archivos": [
+    "arbol.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra arbol.c -o arbol && ./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 vueltas en cada suma, 0 sumas mal hechas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

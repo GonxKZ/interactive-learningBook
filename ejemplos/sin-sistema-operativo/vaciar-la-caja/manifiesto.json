@@ -1,0 +1,42 @@
+{
+  "id": "sin-sistema-operativo/vaciar-la-caja",
+  "titulo": "Poner una caja a cero sin biblioteca",
+  "archivos": [
+    "vaciar.c",
+    "limpiar.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-limpiar",
+      "titulo": "Enlazar solo la función que vacía la caja",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c vaciar.c && ld.lld -e vaciar vaciar.o -o caja.elf",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "undefined symbol: __aeabi_memclr4"
+      }
+    },
+    {
+      "id": "con-limpiar",
+      "titulo": "Enlazarla con la función que falta",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c limpiar.c && ld.lld -e vaciar vaciar.o limpiar.o -o caja.elf && llvm-nm caja.elf | grep ' T '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "__aeabi_memclr4"
+        }
+      }
+    },
+    {
+      "id": "sin-la-opcion",
+      "titulo": "La misma función, compilada sin -ffreestanding",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -c limpiar.c && llvm-objdump -dr --no-show-raw-insn limpiar.o | tail -n +6",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R_ARM_THM_CALL"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

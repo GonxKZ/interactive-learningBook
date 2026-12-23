@@ -1,0 +1,56 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/tres-lenguajes",
+  "huella": "bc52c78caf2638eb560fa881eaa3a1477ed9a3cbe65723c6c27be082aadf7910",
+  "huellas": {
+    "manifiesto": "ef7df06786cd521fda0c8aa0a517c7becc12698fcc146db90fb414836c7e06a1",
+    "archivos": [
+      {
+        "nombre": "crece.cpp",
+        "huella": "83d3ec5e4f2da7f376134e07423b06eb49373d7229d7b101820aa73ed5327fe5"
+      },
+      {
+        "nombre": "crece.rs",
+        "huella": "cba548f785f56e47188bd86604b155304a8582bbd79ab3da6c1b5025989bc7e0"
+      },
+      {
+        "nombre": "Crece.java",
+        "huella": "196a41e87101d350df9ba580f4d9e404859ebd40b9f193adb23eaba3cecdd5aa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:04:17.430Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra crece.cpp -o crece && ./crece",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿sigue en el mismo sitio? false\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 crece.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `caja` as mutable more than once at a time\n  --> crece.rs:10:5\n   |\n 9 |     let vigilada = &mut caja[1];\n   |                         ---- first mutable borrow occurs here\n10 |     caja.push(Particula { x: 20, v: 3 });\n   |     ^^^^ second mutable borrow occurs here\n11 |     vigilada.v = 0;\n   |     -------------- first borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac Crece.java && java Crece",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la partícula 2 va a 0\n",
+      "errores": ""
+    }
+  ]
+}

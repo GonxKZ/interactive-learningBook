@@ -2550,7 +2550,7 @@ export const volumen6: PlanDeVolumen = {
       laboratorios: ['lab09', 'lab02'],
       laminas: ['lam-maquina-x86-tso'],
       rayosx: ['rx-una-operacion-cuatro-procesadores'],
-      terminos: ['x86-tso', 'prueba-litmus', 'atomicidad-multicopia', 'iriw', 'dependencia-de-direccion'],
+      terminos: ['x86-tso', 'atomicidad-multicopia', 'iriw', 'dependencia-de-direccion'],
       fuentes: [
         'sewell-2010-x86tso',
         'sarkar-sewell-2011-power',

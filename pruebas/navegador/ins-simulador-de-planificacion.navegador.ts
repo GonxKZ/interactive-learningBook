@@ -35,17 +35,10 @@ const historia = (banco: Locator, cual: number) => banco.locator('.pla').nth(cua
 const tiraDe = (banco: Locator) => banco.getByRole('slider', { name: 'La tira del tiempo' });
 const pieza = (donde: Locator, id: string) => donde.locator(`[data-pieza="${id}"]`);
 
-/** Da pasos con el teclado y espera a que el dibujo se pare en el último. */
+/** Da pasos con el teclado y espera a que la tira esté en el último. */
 async function dar(banco: Locator, pasos: number): Promise<void> {
   for (let paso = 0; paso < pasos; paso += 1) await tiraDe(banco).press('ArrowRight');
-  await expect
-    .poll(() =>
-      banco
-        .locator('.banco__dibujo')
-        .first()
-        .evaluate((dibujo) => getComputedStyle(dibujo).getPropertyValue('--paso')),
-    )
-    .toBe(String(pasos));
+  await expect(tiraDe(banco)).toHaveValue(String(pasos));
 }
 
 test('al tocar un trozo se lee por qué fue de ese y no de otro', async ({ page }) => {
@@ -95,6 +88,7 @@ test('a medio paso el papel está a medio desenrollar, y al volver atrás se rec
   const ahora = () =>
     historia(banco, 0)
       .locator('.tiempo-ahora')
+      .first()
       .evaluate((linea: HTMLElement) => linea.offsetLeft);
   const inicio = await ahora();
   await ir(0);
@@ -162,11 +156,12 @@ test('los trabajos se escriben a mano, y si algo no se entiende se dice', async 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const banco = await abrir(page, 'libre');
   const papel = banco.getByRole('textbox', { name: 'Los trabajos' });
+  const empezar = banco.getByRole('button', { name: 'Empezar con esto' });
   await papel.fill('A, 0, 5\nA, 1, 5');
-  await papel.blur();
+  await empezar.click();
   await expect(banco.getByText('Hay dos trabajos que se llaman A.')).toBeVisible();
   await papel.fill('Z, 0, 5\nY, 1, 5');
-  await papel.blur();
+  await empezar.click();
   await expect(pieza(historia(banco, 0), 'trabajo-z')).toBeVisible();
   await expect(pieza(historia(banco, 0), 'trabajo-y')).toBeVisible();
   await expect(pieza(historia(banco, 0), 'trabajo-a')).toHaveCount(0);

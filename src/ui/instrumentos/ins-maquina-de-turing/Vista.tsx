@@ -42,7 +42,11 @@ function Maquina({ estado, pieza, medio }: Pick<Props, 'estado' | 'pieza' | 'med
   return (
     <div className="turing__maquina banco__desliza" data-medio={medio} ref={ventana}>
       <div className="turing__rollo" style={rollo}>
-        <div className="turing__cinta" {...pieza('cinta')}>
+        <div
+          className="turing__cinta"
+          data-auditoria="permite-tapado: en el centro de la cinta está la cabeza, y se toca ella antes"
+          {...pieza('cinta')}
+        >
           {casillas.map((casilla) => {
             const simbolo = mirar(cinta, casilla);
             return (
@@ -55,7 +59,9 @@ function Maquina({ estado, pieza, medio }: Pick<Props, 'estado' | 'pieza' | 'med
                 <span className="turing__simbolo" data-valor>
                   {simbolo === BLANCO ? '\u00a0' : simbolo}
                 </span>
-                <span className="turing__numero">{casilla < 0 ? `−${-casilla}` : casilla}</span>
+                <span className="turing__numero" aria-hidden="true">
+                  {casilla < 0 ? `−${-casilla}` : casilla}
+                </span>
                 {/* En papel la cinta se parte en renglones, y la cabeza va en el de su casilla. */}
                 {medio === 'papel' && casilla === cabeza && suya}
               </div>
@@ -71,7 +77,12 @@ function Maquina({ estado, pieza, medio }: Pick<Props, 'estado' | 'pieza' | 'med
 function Cabeza({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const parada = estado.estado === SE_PARA;
   return (
-    <div className="turing__cabeza" data-parada={estado.fin === null ? undefined : ''} {...pieza('cabeza')}>
+    <div
+      className="turing__cabeza"
+      data-parada={estado.fin === null ? undefined : ''}
+      data-auditoria="permite-solape: la cabeza va montada encima de la casilla que lee, y por su hueco se toca la casilla"
+      {...pieza('cabeza')}
+    >
       <span className="turing__estado" {...pieza('cabeza/estado')}>
         <span data-valor>{parada ? 'parada' : estado.estado}</span>
       </span>

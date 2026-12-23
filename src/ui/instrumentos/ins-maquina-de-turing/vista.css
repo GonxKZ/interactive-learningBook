@@ -226,8 +226,8 @@
     overflow: hidden auto;
     scrollbar-width: none;
     /* Bajo la cabecera, que se queda arriba. */
-    scroll-padding-block-start: 1.5em;
-    font-size: min(1rem, 7.6cqi);
+    scroll-padding-block-start: max(1.5rem, 1.5em);
+    font-size: clamp(11px, 7.6cqi, 1rem);
     background: var(--papel);
     box-shadow:
       0 0 0 1px var(--sombra-leve),
@@ -242,7 +242,7 @@
     grid-template-columns: subgrid;
     align-items: center;
     justify-items: center;
-    min-block-size: 1.5em;
+    min-block-size: max(1.5rem, 1.5em);
     padding-inline: 0.5em;
     border-block-end: 1px solid var(--linea);
   }
@@ -263,7 +263,7 @@
     column-gap: 0.25em;
     background: var(--papel);
     color: var(--tinta-secundaria);
-    font-size: 0.875em;
+    font-size: max(11px, 0.875em);
     font-style: italic;
     line-height: 1.2;
     text-align: center;
@@ -287,13 +287,13 @@
     }
 
     .turing__fila {
-      min-block-size: 1.45em;
+      min-block-size: 1.5rem;
     }
 
     .turing .turing__tabla[data-doble] {
       grid-template-columns: repeat(10, auto);
       column-gap: 0;
-      font-size: min(1rem, 2.95cqi);
+      font-size: clamp(11px, 2.95cqi, 1rem);
     }
 
     .turing__tabla[data-doble] > :is(.turing__cabecera, .turing__fila) {
@@ -333,6 +333,8 @@
 
   [data-medio='papel'] .turing__cinta {
     grid-template-columns: repeat(auto-fill, minmax(1.875rem, 1fr));
+    /* El carro de la cabeza sobresale por los lados de su casilla, también en la última del renglón. */
+    padding-inline: 1.75rem;
     row-gap: 3.5rem;
     block-size: auto;
     border: 0;

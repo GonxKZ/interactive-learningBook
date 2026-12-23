@@ -99,16 +99,21 @@ const porQueNoSigue = ({ programa, maquina }: Estado): string => {
     : 'El programa se ha acabado y ya no ejecuta nada.';
 };
 
-/** Los renglones que caben en una página: los del programa, los registros de dos en dos y el array, que ocupa tres. */
-const RENGLONES = 13;
+/**
+ * Los renglones que caben en la página de un teléfono, debajo del nombre de la historia y encima de la tira: los del
+ * programa y los registros, de dos en dos. El array se queda con el sitio de uno, porque nunca va con dos historias.
+ */
+const RENGLONES = 8;
+/** Con los dieciséis registros en juego, al programa todavía le quedan estos. */
+const POR_LO_MENOS = 3;
 /**
  * Lo que se ve del programa. Si no cabe entero, se pasa de página en las etiquetas, para que un bucle se vea sin saltos.
  * Cuando la función ha vuelto, se queda en la página de su `ret`.
  */
 export function aLaVista({ programa, maquina, enJuego, ultima }: Estado): readonly Renglon[] {
   const renglones = renglonesDe(programa);
-  const delArray = maquina.zonas.some(({ id, bytes }) => id === 'v' && bytes.length > 0) ? 3 : 0;
-  const caben = RENGLONES - Math.ceil(enJuego.length / 2) - delArray;
+  const delArray = maquina.zonas.some(({ id, bytes }) => id === 'v' && bytes.length > 0) ? 1 : 0;
+  const caben = Math.max(POR_LO_MENOS, RENGLONES - Math.ceil(enJuego.length / 2) - delArray);
   const numero = lineaEn(programa, deHex(maquina.pc))?.numero ?? ultima;
   const toca = Math.max(
     0,

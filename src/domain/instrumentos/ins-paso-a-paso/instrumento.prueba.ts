@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { registro64 } from '../ins-decodificador/x86-nombres.ts';
 import { aLaVista, mesaDePasoAPaso } from './instrumento.ts';
 import type { Accion, Configuracion, Estado } from './instrumento.ts';
 import { deHex } from './numeros.ts';
@@ -152,7 +153,7 @@ describe('las piezas', () => {
   const partida = con('otra: addq (%rdi), %rax\njne otra\nret', [{ registro: 'rdi', valor: 'v' }], [10, -20]);
   const pieza = (id: string) => motor.examinar(partida, id);
   it('solo enseña los registros que usa el programa', () => {
-    expect(pieza('registros')).toMatchObject({ valor: '3 de 16', partes: ['rax', 'rsp', 'rdi'] });
+    expect(pieza('registros')).toMatchObject({ valor: '2 de 16', partes: ['rax', 'rdi'] });
     expect(pieza('rbx')).toBeNull();
   });
   it('un registro se ve entero y por sus partes', () => {
@@ -253,30 +254,33 @@ describe('lo que se ve del programa', () => {
     });
   });
   it('si no cabe, por páginas, y la última acaba con el programa', () => {
-    expect(seVe(con(NOPS))).toEqual(numeros(1, 13));
-    expect(seVe(hastaElFinal(con(NOPS), 12))).toEqual(numeros(1, 13));
-    expect(seVe(hastaElFinal(con(NOPS), 13))).toEqual(numeros(8, 20));
+    expect(seVe(con(NOPS))).toEqual(numeros(1, 8));
+    expect(seVe(hastaElFinal(con(NOPS), 7))).toEqual(numeros(1, 8));
+    expect(seVe(hastaElFinal(con(NOPS), 8))).toEqual(numeros(9, 16));
+    expect(seVe(hastaElFinal(con(NOPS), 16))).toEqual(numeros(13, 20));
     expect(motor.examinar(con(NOPS), 'programa')).toMatchObject({
       valor: '20 líneas',
-      partes: numeros(1, 13).map((numero) => `linea-${numero}`),
+      partes: numeros(1, 8).map((numero) => `linea-${numero}`),
     });
     expect(motor.examinar(con(NOPS), 'programa')?.explicacion).toMatch(
-      / Se ven las 13 que rodean a la que toca\.$/u,
+      / Se ven las 8 que rodean a la que toca\.$/u,
     );
   });
   it('los registros y el array le quitan sitio', () => {
     const tres = ['rax', 'rcx', 'rdx'].map((registro) => ({ registro, valor: '0' }));
-    expect(seVe(con(NOPS, tres))).toHaveLength(11);
-    expect(seVe(con(NOPS, tres, [1]))).toHaveLength(8);
+    expect(seVe(con(NOPS, tres))).toHaveLength(6);
+    expect(seVe(con(NOPS, tres, [1]))).toHaveLength(5);
+    const todos = Array.from({ length: 16 }, (_, cual) => ({ registro: registro64(cual), valor: '0' }));
+    expect(seVe(con(NOPS, todos))).toHaveLength(3);
   });
   it('se pasa de página en una etiqueta, y un bucle no la cambia', () => {
     const escena = escenarios.find(({ id }) => id === 'un-bucle');
     const partida = escena === undefined ? con('') : motor.iniciar(escena.configuracion);
-    expect(seVe(partida)).toEqual(['suma:', ...numeros(2, 5), 'otra:', '7']);
-    const enElBucle = Array.from({ length: 17 }, (_, pasos) => seVe(hastaElFinal(partida, 4 + pasos)));
-    expect(new Set(enElBucle.map((una) => una.join(' ')))).toEqual(new Set(['otra: 7 8 9 10 11 vacio:']));
+    expect(seVe(partida)).toEqual(['suma:', ...numeros(2, 5)]);
+    const enElBucle = Array.from({ length: 16 }, (_, pasos) => seVe(hastaElFinal(partida, 4 + pasos)));
+    expect(new Set(enElBucle.map((una) => una.join(' ')))).toEqual(new Set(['otra: 7 8 9 10']));
     // Cuando ha vuelto, sigue en la página de su `ret`.
-    expect(seVe(hastaElFinal(partida))).toEqual(enElBucle[0]);
+    expect(seVe(hastaElFinal(partida))).toEqual(['10', '11', 'vacio:', '13', '14']);
   });
 });
 

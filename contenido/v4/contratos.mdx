@@ -2,9 +2,26 @@ Esta función resta un gasto del dinero que hay en una cuenta:
 
 <Codigo ejemplo="contratos/assert" archivo="descontar.c" region="descontar" />
 
-Si la cuenta tiene 100 euros y alguien quiere gastar 300, la función resta y sale −200. A la función no le pasa nada raro, porque −200 es un `int` como otro cualquiera, y quien se ha equivocado es quien la ha llamado, que tendría que haber mirado antes el saldo. ¿Dónde pone que tenía que mirarlo?
+Si la cuenta tiene 100 euros y alguien quiere gastar 300, la función no puede saber si eso está bien. Resta dos `int` y sale otro, y quien se ha equivocado es quien la ha llamado.
 
-Podría ponerlo en un comentario, que nadie está obligado a leer. La línea 6 lo dice de una manera que el programa sí lee. En C++26 hay otra, y esa la ve también quien llama.
+<Predice
+  id="descontar-de-mas"
+  pregunta="¿Qué escribe `descontar(100, 300)` si se compila sin comprobar nada?"
+  ejemplo="contratos/assert"
+  paso="sin-comprobar"
+>
+  <Opcion>quedan 0</Opcion>
+  <Opcion salida="quedan -200">quedan -200</Opcion>
+  <Opcion>No escribe nada</Opcion>
+  <Opcion>Un número distinto cada vez</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="contratos/assert" paso="sin-comprobar" />
+
+  </Respuesta>
+</Predice>
+
+¿Dónde pone que había que mirar el saldo antes de llamar? Podría ponerlo en un comentario, que nadie está obligado a leer. La línea 6 lo dice de una manera que el programa sí lee. En C++26 hay otra, y esa la ve también quien llama.
 
 ## Lo que se da por hecho al llamar
 
@@ -22,13 +39,11 @@ Tampoco se puede escribir todo. Una búsqueda por la mitad pide que la lista est
 
 <Desarrolla tema="assert-de-c" />
 
-`assert` es la herramienta más vieja y la que más se usa. Si lo que hay entre paréntesis es falso, dice qué era, en qué línea, y para el programa:
+`assert` es la herramienta más vieja de C para esto. Si lo que hay entre paréntesis es falso, dice qué era, en qué línea, y para el programa:
 
 <Salida ejemplo="contratos/assert" paso="comprobado" />
 
-Comprobar cuesta tiempo, así que se puede quitar definiendo `NDEBUG` al compilar, y muchos proyectos lo hacen en la versión que reparten porque para entonces dan los fallos por encontrados. La <T id="macro">macro</T> se convierte entonces en `((void)0)` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.2.1, párr. 1" />:
-
-<Salida ejemplo="contratos/assert" paso="sin-comprobar" />
+Comprobar cuesta tiempo, así que se puede quitar definiendo `NDEBUG` al compilar, y muchos proyectos lo hacen en la versión que reparten porque para entonces dan los fallos por encontrados. La <T id="macro">macro</T> se convierte entonces en `((void)0)` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.2.1, párr. 1" />, y la cuenta vuelve a quedarse en −200 como al principio.
 
 Este otro programa cobra dos veces, y aprovecha para comprobar que en la caja hay algo:
 
@@ -71,11 +86,13 @@ Con la sintaxis de C++26, la función queda así:
 
 <Codigo ejemplo="contratos/hoy" archivo="cuenta.cpp" region="descontar" />
 
-Cada `pre`, cada `post` y cada `contract_assert` es una <Define id="asercion-de-contrato">aserción de contrato</Define>. Las dos primeras se miran al entrar, cuando los parámetros ya tienen su valor. `contract_assert` va en el cuerpo y se mira al pasar por ella. `post` se mira al volver, después de destruir las variables de la función, y solo si vuelve con normalidad. Si sale por una excepción no hay nada que mirar <F id="08-paper-2025-berne-p2900r14-contracts" en="§2.2" />. Se pueden poner cuantas hagan falta, y se miran en el orden en que están escritas, así que la segunda puede dar por buena la primera. Un `pre(p != nullptr)` seguido de `pre(*p > 0)` es seguro mientras el que falla pare el programa.
+Cada `pre`, cada `post` y cada `contract_assert` es una <Define id="asercion-de-contrato">aserción de contrato</Define>. Los dos `pre` se miran al entrar, cuando los parámetros ya tienen su valor. `contract_assert` va en el cuerpo y se mira al pasar por ella. `post` se mira al volver, después de destruir las variables de la función, y solo si vuelve con normalidad. Si sale por una excepción no hay nada que mirar <F id="08-paper-2025-berne-p2900r14-contracts" en="§2.2" />. Se pueden poner cuantas hagan falta, y se miran en el orden en que están escritas, así que la segunda puede dar por buena la primera. Un `pre(p != nullptr)` seguido de `pre(*p > 0)` es seguro mientras el que falla pare el programa.
 
 <Diseccion id="dis-pre-y-post" />
 
-En `post` se puede dar un nombre a lo que devuelve la función, y aquí es `queda`. También se pueden usar los parámetros, con una condición que explica el `const` de la primera línea. Si `saldo` se pudiera cambiar dentro de la función, `queda <= saldo` estaría comparando con otro número, y quien leyera solo la declaración no podría saberlo. Por eso un parámetro que se pasa por valor y sale en `post` tiene que ser `const` en todas las declaraciones <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.4.1, párr. 7" />.
+En `post` se puede dar un nombre a lo que devuelve la función, y aquí es `queda`. También se pueden usar los parámetros, con una condición que explica el `const` de la primera línea. Si `saldo` se pudiera cambiar dentro de la función, `queda <= saldo` estaría comparando con otro número, y quien leyera solo la declaración no podría saberlo. Una función que pusiera a cero todos sus parámetros y devolviera 0 la cumpliría siempre. Por eso un parámetro que se pasa por valor y sale en `post` tiene que ser `const` en todas las declaraciones <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.4.1, párr. 7" />.
+
+Esta postcondición, además, se queda corta. Lo que se prometía era que la cuenta no acabase en negativo, y con 100 y 300 sale −200, que es menor que 100, y se cumple. Solo se entera si el gasto es negativo. Para lo que se prometía hace falta otra, `post(queda: queda >= 0)`. Aquí eso lo mira el `contract_assert` de dentro, y quien solo lee la cabecera no lo ve. Como una condición floja casi nunca falla, cuesta darse cuenta de que no está comprobando lo que se quería.
 
 Lo normal es que `pre` y `post` vayan en la cabecera, en la primera declaración. En el `.cpp` se pueden repetir iguales o no poner, y las dos cosas quieren decir lo mismo <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.4.1, párr. 4" />. Repetirlos con algún cambio es un error, para que nadie tenga que comparar los dos archivos y preguntarse cuál vale.
 
@@ -116,9 +133,9 @@ Con *quick-enforce* no hay ni aviso. Aquí se ejecuta una instrucción que el pr
 
 <Salida ejemplo="contratos/semanticas" paso="quick-enforce" />
 
-¿Quién querría seguir después de un fallo? A Stroustrup le pareció una locura cuando se lo propusieron. Quien se lo propuso había puesto contratos en un programa enorme que llevaba años funcionando, y contaba que siempre aparecen fallos, unos de verdad y otros de los propios contratos, que también se escriben mal <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.6.1" />. Con *observe* se apuntan todos en un día sin parar el servicio. *quick-enforce* es para cuando ya se confía en ellos y se quiere que ocupen poco.
+¿Quién querría seguir después de un fallo? A Stroustrup le pareció una locura cuando se lo propusieron. Quien se lo propuso había puesto contratos en un programa enorme que llevaba años funcionando, y contaba que siempre aparecen fallos, unos de verdad y otros de los propios contratos, que también se escriben mal <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.6.1" />. Con *observe* se encuentran muchos en una sola ejecución y sin parar el servicio. *quick-enforce* es para cuando ya se confía en ellos y se quiere que ocupen poco.
 
-La norma recomienda que, si nadie pide otra cosa, sea *enforce* <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.11.2, párr. 3" />. Es solo una recomendación, y lo corriente será elegir con una opción del compilador, la misma para todo el archivo. En el C++ que viene se podrá pedir en un contrato concreto que se compruebe siempre, diga lo que diga la opción <F id="07-spec-2026-gcc-cxx-status" en="C++29, «Early Adoption of an Always-Enforced Label»" />.
+La norma recomienda que, si nadie pide otra cosa, sea *enforce* <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.11.2, párr. 3" />. Es solo una recomendación, y lo corriente será elegir con una opción del compilador, la misma para todo el archivo. En el C++ que viene se podrá pedir en un contrato concreto que se compruebe siempre, diga lo que diga la opción <F id="07-spec-2026-gcc-cxx-status" en="C++29, «Early Adoption of an Always-Enforced Label»" />. En la gramática del borrador ya está el hueco para escribirlo, entre `pre` y el paréntesis <F id="08-spec-2026-eel-dcl-contract-func" en="[dcl.contract.func], párr. 1" />.
 
 Elegir por archivos trae una sorpresa que ya se puede ver, porque GCC 15.2 tiene unos contratos anteriores a estos, con otra sintaxis. Esta función va en una cabecera, y la usan dos archivos:
 
@@ -150,7 +167,7 @@ Optimizando sale otra cosa. Cada archivo copia una función tan corta en el siti
   </Respuesta>
 </Predice>
 
-Con dos versiones distintas de una función, esto suele ser una violación de la <T id="regla-de-una-definicion">regla de una definición</T>, y el programa está mal. Con los contratos se ha hecho una excepción a propósito, porque el código fuente es el mismo. El programa es válido, aunque nadie prometa cuál de los tres resultados saldrá <F id="08-paper-2025-berne-p2900r14-contracts" en="§3.5.11" />.
+Con dos versiones distintas de una función, esto suele ser una violación de la <T id="regla-de-una-definicion">regla de una definición</T>, y el programa está mal. Aquí no se incumple. La regla compara lo que hay escrito, y las dos copias están escritas igual, como cuando un archivo se compila optimizando y otro sin optimizar. El programa es válido, y nadie promete cuál de los tres resultados saldrá. Un compilador también puede negarse a mezclar y exigir que todos los archivos se compilen con la misma opción <F id="08-paper-2025-berne-p2900r14-contracts" en="§3.5.11" />.
 
 <Instrumento id="ins-semanticas-de-evaluacion" />
 
@@ -188,7 +205,7 @@ Se llama tres veces a `descontar`. Comprobando, la cuenta es 3, y sin comprobar:
 
 <Salida ejemplo="contratos/efectos" paso="sin-mirar" />
 
-Es lo mismo que pasaba con `assert` y la caja, y en C++26 va más lejos. Aunque se comprueben, los contratos de una llamada se pueden mirar más de una vez. Un compilador podría poner la comprobación donde se llama y también dentro de la función, porque cada archivo se compila sin saber lo que ha hecho el otro. Y si es capaz de saber el resultado sin ejecutar la expresión, puede no ejecutarla <F id="08-paper-2025-berne-p2900r14-contracts" en="§3.5.7 y §3.5.8" />. Un contador así puede acabar en 0, en 3 o en 6.
+Es lo mismo que pasaba con `assert` y la caja, y en C++26 va más lejos. Aunque se comprueben, los contratos de una llamada se pueden mirar más de una vez. Un compilador podría poner la comprobación donde se llama y también dentro de la función, porque cada archivo se compila sin saber lo que ha hecho el otro. Y si es capaz de saber el resultado sin ejecutar la expresión, puede no ejecutarla <F id="08-paper-2025-berne-p2900r14-contracts" en="§3.5.7 y §3.5.8" />. Un contador así puede acabar en 0, en 3 o en 6, aunque la norma recomienda que no se repita ninguna si nadie lo pide <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.11.2, párr. 19" />.
 
 La idea de fondo es que en un programa correcto los contratos tienen que sobrar. Si se quitan todos, tiene que seguir haciendo lo mismo <F id="08-paper-2025-berne-p2900r14-contracts" en="§3.1.1" />. Para ayudar a que sea así, dentro de una condición los nombres de fuera se ven como si fueran `const`. `pre(saldo = 0)` no compila, y tampoco `contract_assert(++consultas < 6)`. A lo que hay detrás de un puntero no llega. `*p = 5` se admite <F id="08-paper-2025-berne-p2900r14-contracts" en="§3.4.2" />.
 
@@ -204,9 +221,9 @@ La primera no comprueba nada. Un `int` que se desborda no tiene un resultado def
 
 <Desarrolla tema="virtuales" />
 
-En C++26, una <T id="funcion-virtual">función virtual</T> no puede llevar `pre` ni `post` <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.4.1, párr. 6" />. La dificultad es de quién sería el contrato. Quien tiene una `Cuenta&` lee el de `Cuenta`, y la función que se ejecuta puede ser la de `CuentaDeEmpresa`, que quizá pida otra cosa. Al ver que no se ponían de acuerdo dejaron el caso fuera, sin compilar, para poder decidirlo luego sin romper nada.
+En C++26, una <T id="funcion-virtual">función virtual</T> no puede llevar `pre` ni `post` <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.4.1, párr. 6" />. La dificultad es de quién sería el contrato. Quien tiene una `Cuenta&` lee el de `Cuenta`, y la función que se ejecuta puede ser la de `CuentaDeEmpresa`, que quizá pida otra cosa. La propuesta cambió de idea dos veces. Las prohibía en la versión 5, las admitió en la 8 y las volvió a prohibir en la 14, que es la que entró <F id="08-paper-2025-berne-p2900r14-contracts" en="«Revision History»" />.
 
-Lo decidieron pronto. En junio de 2026 se añadió al borrador del C++ siguiente <F id="07-spec-2026-wg21-n5055-editors-report" en="CWG Poll 16" />, y en la lista de funciones que no pueden llevar contrato ya no están las virtuales <F id="08-spec-2026-eel-dcl-contract-func" en="[dcl.contract.func], párr. 6" />. Allí se miran las precondiciones de los dos, primero las de la función que ve quien llama y después las de la que se ejecuta. Al volver se hace al revés <F id="07-spec-2026-eel-expr" en="[expr.call], párr. 5" />.
+En C++29 se podrá. En junio de 2026 se añadieron al borrador <F id="07-spec-2026-wg21-n5055-editors-report" en="CWG Poll 16" />, y en la lista de funciones que no pueden llevar contrato ya no están las virtuales <F id="08-spec-2026-eel-dcl-contract-func" en="[dcl.contract.func], párr. 6" />. Allí se miran las precondiciones de los dos, primero las de la función que ve quien llama y después las de la que se ejecuta. Al volver se hace al revés <F id="07-spec-2026-eel-expr" en="[expr.call], párr. 5" />.
 
 ## Cómo se llegó hasta aquí
 
@@ -225,7 +242,7 @@ p->m = 7;
 
 si después de avisar se puede seguir, la segunda línea permite suponer que `p` no es nulo, y con eso se puede borrar la comprobación de la primera. Mientras se discutía cómo arreglarlo llegaron muchas propuestas para cambiar el diseño entero, y ninguna reunió apoyos. En 2019 se sacaron los contratos de C++20 cuando ya casi todos los daban por seguros. Stroustrup lo cuenta como el caso de quien se queda sin nada por querer lo suyo tal cual <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.6.1" />.
 
-Se formó un grupo de estudio solo para esto, el SG21. Su propuesta se llama P2900, y la versión 14, de febrero de 2025, es la que está en C++26. Ya no se escribe con atributos. También ha desaparecido la posibilidad de que el compilador se fíe de un contrato que no ha comprobado, que era lo que más miedo daba, y queda para más adelante, si es que llega <F id="08-paper-2025-berne-p2900r14-contracts" en="§2.3" />.
+Se formó un grupo de estudio solo para esto, el SG21. Su propuesta se llama P2900, y la versión 14, de febrero de 2025, es la que está en C++26. Ya no se escribe con atributos. También ha desaparecido la posibilidad de que el compilador se fíe de un contrato que no ha comprobado, y queda para más adelante, si es que llega <F id="08-paper-2025-berne-p2900r14-contracts" en="§2.3" />.
 
 ## Lo que acepta tu compilador
 
@@ -243,7 +260,7 @@ Esa opción es para los contratos que salieron de C++20, con otras palabras. Son
 
 <Salida ejemplo="contratos/borrador-antiguo" paso="parar" />
 
-Los nuevos están en GCC 16, según su página de estado <F id="07-spec-2026-gcc-cxx-status" en="C++26, «Contracts»" />. En la de Clang siguen sin estar <F id="07-spec-2026-clang-cxx-status" en="C++26, «Contracts»" />. Para saberlo desde un programa hay una macro, `__cpp_contracts`, que en los nuevos vale 202502 o más <F id="07-spec-2026-wg21-cpp26-n5050" en="§15.12, tabla 22" />. No basta con ver si existe, porque GCC 15.2 también la define, con un 201906.
+Los nuevos están en GCC 16, según su página de estado <F id="07-spec-2026-gcc-cxx-status" en="C++26, «Contracts»" />. En la de Clang siguen sin estar <F id="07-spec-2026-clang-cxx-status" en="C++26, «Contracts»" />. Para saberlo desde un programa hay una macro, `__cpp_contracts`, que en los nuevos vale 202502 o más <F id="07-spec-2026-wg21-cpp26-n5050" en="§15.12, tabla 22" />. No basta con ver si existe, porque GCC 15.2 también la define si se usa `-fcontracts`, con un 201906.
 
 El código de este capítulo que usa `pre` y `post` está escrito siguiendo la norma, y ningún compilador del libro lo ha podido probar.
 
@@ -309,7 +326,7 @@ La 2 se puede, con `std::is_sorted`, y en una lista de un millón convierte una 
 
 La 3 no hay manera de mirarla. `pre(p != nullptr)` comprueba una parte, y el resto se queda escrito en palabras.
 
-La 4 es una buena postcondición, porque comprobar el resultado es mucho más fácil que calcularlo. Hay que escribirla con cuidado. Con `x` cerca del mayor `int`, `(r+1)*(r+1)` se desborda, y ya hemos visto lo que pasa entonces con la comprobación. Escribiendo `r+1 > x / (r+1)` se evita, y con `r*r` hay que hacer algo parecido, porque si la función está mal `r` puede ser cualquier cosa.
+La 4 es una buena postcondición, porque comprobar el resultado es mucho más fácil que calcularlo. Hay que escribirla con cuidado. Con `x` cerca del mayor `int`, `(r+1)*(r+1)` se desborda, y ya hemos visto lo que pasa entonces con la comprobación. Escribiendo `r+1 > x / (r+1)` se evita, y con `r*r` hay que hacer algo parecido, porque si la función está mal `r` puede ser cualquier cosa. Si se hace dividiendo entre `r`, hay que apartar antes el cero.
 
 La 5 se puede probar para dos elementos y no para todos, y que hoy dé lo mismo no dice nada de mañana. A la documentación.
 
@@ -399,7 +416,7 @@ Una variable `static` dentro de la función conserva su valor entre llamadas.
 
 Son 2499 llamadas malas y cinco líneas. La norma también le recomienda al manejador que trae la biblioteca que no escriba demasiado cuando se repite un fallo <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.11.3, párr. 2" />.
 
-Con varios hilos se puede llamar a la vez desde dos, y `vistas` tendría que ser un `std::atomic<int>`. Un <T id="mutex" adelanto="un cerrojo que deja pasar a un hilo cada vez">mutex</T> también serviría, con más cuidado. Si algo de lo que hace el manejador con el cerrojo echado incumple otro contrato, volvería a entrar en él y se quedaría esperándose a sí mismo.
+Con varios hilos se puede llamar a la vez desde dos, y `vistas` tendría que ser un `std::atomic<int>`. Con eso solo no basta, porque el código suma y después vuelve a leer `vistas`. Dos hilos podrían sumar antes de que ninguno lea, y los dos verían el mismo número. Hay que quedarse con lo que devuelve la suma, `const int esta = ++vistas;`, y usar `esta` en lo demás. Un <T id="mutex" adelanto="un cerrojo que deja pasar a un hilo cada vez">mutex</T> también serviría, con más cuidado. Si algo de lo que hace el manejador con el cerrojo echado incumple otro contrato, volvería a entrar en él y se quedaría esperándose a sí mismo.
 
 </Solucion>
 </Ejercicio>

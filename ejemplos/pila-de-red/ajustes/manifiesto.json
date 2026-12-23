@@ -1,0 +1,33 @@
+{
+  "id": "pila-de-red/ajustes",
+  "titulo": "Los ajustes de TCP y una conexión por dentro",
+  "archivos": [
+    "ver.sh",
+    "abierta.py"
+  ],
+  "pasos": [
+    {
+      "id": "ajustes",
+      "titulo": "Cinco ajustes de Linux",
+      "orden": "bash ver.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tcp_slow_start_after_idle = 1"
+        }
+      }
+    },
+    {
+      "id": "ss",
+      "titulo": "Lo que ss cuenta de una conexión",
+      "orden": "python3 abierta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cwnd"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

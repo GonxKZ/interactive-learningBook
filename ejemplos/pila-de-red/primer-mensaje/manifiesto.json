@@ -1,0 +1,32 @@
+{
+  "id": "pila-de-red/primer-mensaje",
+  "titulo": "El primer paquete de una conexión",
+  "archivos": [
+    "primero.c"
+  ],
+  "pasos": [
+    {
+      "id": "bytes",
+      "titulo": "Los 60 bytes",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 primero.c -o primero && ./primero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "45 00 00 3c"
+        }
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "Los mismos bytes, leídos por tcpdump",
+      "orden": "./primero > /dev/null && tcpdump -nvr primero.pcap 2> /dev/null",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mss 1460"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

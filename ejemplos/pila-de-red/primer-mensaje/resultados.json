@@ -1,0 +1,44 @@
+{
+  "id": "pila-de-red/primer-mensaje",
+  "huella": "d8647925061b7e8f1efef2b3959a0fd76b0753f5b35057b50db41f90f0a7faa7",
+  "huellas": {
+    "manifiesto": "a00bf34ba43b4d3a866a9bed3ee0cefd4c8ac954659852974103713e63a696a3",
+    "archivos": [
+      {
+        "nombre": "primero.c",
+        "huella": "d0593489ed13556030069247986a63bbee5505990c7e473ebbb803f3abae079d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:12.968Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 60.52
+  },
+  "pasos": [
+    {
+      "id": "bytes",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 primero.c -o primero && ./primero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "45 00 00 3c bf 22 40 00 40 06 7d 97 7f 00 00 01 7f 00 00 01\nd3 60 1e 61 55 b9 11 ba 00 00 00 00 a0 02 fa f0 fe 30 00 00\n02 04 05 b4 04 02 08 0a ab 76 cf c8 00 00 00 00 01 03 03 0a\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "./primero > /dev/null && tcpdump -nvr primero.pcap 2> /dev/null",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00:00:00.000000 IP (tos 0x0, ttl 64, id 53331, offset 0, flags [DF], proto TCP (6), length 60)\n    127.0.0.1.54114 > 127.0.0.1.7777: Flags [S], cksum 0xfe30 (incorrect -> 0xac3a), seq 1925332441, win 64240, options [mss 1460,sackOK,TS val 3367385017 ecr 0,nop,wscale 10], length 0\n",
+      "errores": ""
+    }
+  ]
+}

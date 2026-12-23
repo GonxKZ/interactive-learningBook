@@ -1,0 +1,32 @@
+{
+  "id": "pila-de-red/por-capas",
+  "titulo": "El mismo saludo por UDP y por TCP",
+  "archivos": [
+    "por_capas.py"
+  ],
+  "pasos": [
+    {
+      "id": "bytes",
+      "titulo": "Los paquetes enteros",
+      "orden": "python3 por_capas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "UDP: 33 bytes"
+        }
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "El de UDP, leído por tcpdump",
+      "orden": "tcpdump -nvr UDP.pcap 2> /dev/null",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "UDP, length 5"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

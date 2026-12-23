@@ -1,0 +1,44 @@
+{
+  "id": "pila-de-red/por-capas",
+  "huella": "366b89c5a61b2c130ee58016590f6ad60e482b58e54fe838407cf3827a3e9841",
+  "huellas": {
+    "manifiesto": "bd74277214a54c6f229e619a87621fe28442ca2c8db6d7fdffece047d22ecc2d",
+    "archivos": [
+      {
+        "nombre": "por_capas.py",
+        "huella": "248c52d6802866473b7726f5d166c8845cbf17c99802acddf3f03749cb0d3c6d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:10.721Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 59.96
+  },
+  "pasos": [
+    {
+      "id": "bytes",
+      "orden": "python3 por_capas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "UDP: 33 bytes\n45 00 00 21 bf 1b 40 00 40 11 7d ae 7f 00 00 01 7f 00 00 01 d3 12 1e 61 00 0d fe 20 68 6f 6c 61 0a\nTCP: 57 bytes\n45 00 00 39 02 dd 40 00 40 06 39 e0 7f 00 00 01 7f 00 00 01 d7 12 1e 62 b8 65 bc 8e d3 c4 e7 bf 80 18 00 40 fe 2d 00 00 01 01 08 0a 68 cb 8c 31 83 9c 49 8b 68 6f 6c 61 0a\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "tcpdump -nvr UDP.pcap 2> /dev/null",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00:00:00.000000 IP (tos 0x0, ttl 64, id 48923, offset 0, flags [DF], proto UDP (17), length 33)\n    127.0.0.1.54034 > 127.0.0.1.7777: UDP, length 5\n",
+      "errores": ""
+    }
+  ]
+}

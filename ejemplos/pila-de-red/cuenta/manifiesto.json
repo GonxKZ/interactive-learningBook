@@ -1,0 +1,54 @@
+{
+  "id": "pila-de-red/cuenta",
+  "titulo": "De Nueva York a Londres, sumando esperas",
+  "archivos": [
+    "cuenta.py"
+  ],
+  "pasos": [
+    {
+      "id": "primera",
+      "titulo": "La página de 14 KB",
+      "orden": "python3 cuenta.py primera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "225 ms"
+        }
+      }
+    },
+    {
+      "id": "nueva",
+      "titulo": "La cuenta de Grigorik con una conexión nueva",
+      "orden": "python3 cuenta.py nueva",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "264 ms"
+        }
+      }
+    },
+    {
+      "id": "abierta",
+      "titulo": "La misma, con la conexión abierta",
+      "orden": "python3 cuenta.py abierta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "96 ms"
+        }
+      }
+    },
+    {
+      "id": "ventanas",
+      "titulo": "Con otras ventanas iniciales",
+      "orden": "python3 cuenta.py ventanas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "320 ms"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

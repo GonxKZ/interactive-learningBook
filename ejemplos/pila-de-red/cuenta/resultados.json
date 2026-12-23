@@ -1,0 +1,53 @@
+{
+  "id": "pila-de-red/cuenta",
+  "huella": "369a1af969ff62603bda1e4193feaae2a1c87b914fd62eea854c5fa7857e63da",
+  "huellas": {
+    "manifiesto": "7b73a45b8c1e4e89ecd924699df31205bef03368f8cd55c1292a03601826667e",
+    "archivos": [
+      {
+        "nombre": "cuenta.py",
+        "huella": "28fb889cf8a7dc7b45d095ac5cb9f1b8edb9e58a04e33d389930c6a3148ea148"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:07.556Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "primera",
+      "orden": "python3 cuenta.py primera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Una página de 14 KB\n   56 ms  TCP está abierto\n  168 ms  TLS está listo\n  168 ms  sale la petición\n  197 ms  la respuesta está hecha\n  225 ms  llegan 10 segmentos y faltan 0\n",
+      "errores": ""
+    },
+    {
+      "id": "nueva",
+      "orden": "python3 cuenta.py nueva",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "64 KB, conexión nueva\n   56 ms  TCP está abierto\n   56 ms  sale la petición\n  124 ms  la respuesta está hecha\n  152 ms  llegan 10 segmentos y faltan 35\n  208 ms  llegan 20 segmentos y faltan 15\n  264 ms  llegan 15 segmentos y faltan 0\n",
+      "errores": ""
+    },
+    {
+      "id": "abierta",
+      "orden": "python3 cuenta.py abierta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "64 KB, conexión ya abierta y con la ventana crecida\n    0 ms  sale la petición\n   68 ms  la respuesta está hecha\n   96 ms  llegan 45 segmentos y faltan 0\n",
+      "errores": ""
+    },
+    {
+      "id": "ventanas",
+      "orden": "python3 cuenta.py ventanas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empezando con  1 segmentos, 432 ms\nempezando con  2 segmentos, 376 ms\nempezando con  4 segmentos, 320 ms\nempezando con 10 segmentos, 264 ms\nempezando con 45 segmentos, 152 ms\n",
+      "errores": ""
+    }
+  ]
+}

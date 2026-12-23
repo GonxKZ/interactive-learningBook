@@ -1,0 +1,21 @@
+{
+  "id": "pila-de-red/arranque",
+  "titulo": "La ventana de congestión de una conexión nueva",
+  "archivos": [
+    "arranque.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatro ráfagas y una pausa",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 arranque.c -o arranque && ./arranque",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "van  10 segmentos, y la ventana queda en 20"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

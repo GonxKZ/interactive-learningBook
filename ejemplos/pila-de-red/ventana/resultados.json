@@ -1,0 +1,36 @@
+{
+  "id": "pila-de-red/ventana",
+  "huella": "1b150e3d349e0fd0adc5b4d83e14475579b91e7e302bdf00fd9111c0106d4113",
+  "huellas": {
+    "manifiesto": "9ea652adccd98ad31e0a74d524ada8df6295da9f24da5dd3677bce1b94684632",
+    "archivos": [
+      {
+        "nombre": "ventana.c",
+        "huella": "e0f8281ed77b1e003fd854b31a342fac0bce337ae01145be58e2938bf4ca1fd2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:15.303Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 59.36
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 ventana.c -o ventana && ./ventana",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escrito   7300  leído      0  ventana  33304\nescrito  14600  leído      0  ventana  28960\nescrito  21900  leído      0  ventana  28960\nescrito  29200  leído      0  ventana  28960\nescrito  36500  leído      0  ventana  28960\nescrito  43800  leído      0  ventana  17376\nescrito  51100  leído      0  ventana  17376\nescrito  58400  leído      0  ventana  17376\nescrito  58400  leído   7300  ventana      0\nescrito  58400  leído  14600  ventana      0\nescrito  58400  leído  21900  ventana      0\nescrito  58400  leído  29200  ventana  17376\n",
+      "errores": ""
+    }
+  ]
+}

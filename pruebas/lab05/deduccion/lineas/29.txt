@@ -273,13 +273,11 @@ f(d2);
 
 struct B { using tipo = int; }; struct D : B { }; extern D d2; template <class T> void f(T x, typename T::tipo y);
 f(d2, 3);
-  => limite: Esta mesa no sabe si un `int` se convierte en `typename D::tipo`.
+  => limite: Esta mesa no sabe qué tipo es `typename D::tipo`.
   [Apoyar `T` sobre `D`] `T` sobre `D`. El hueco se queda con lo que hay debajo: `D`. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `typename T::tipo` sobre `int`] `typename T::tipo` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
   [Decidir `T`] De `T` solo habla una pareja, y dice `D`.
-  [Escribir la función que sale] Con `T = D`, los parámetros quedan así: `f(D, typename D::tipo)`.
-  [Pasar `d2`] `d2` llega a `D` tal como es.
-  [Pasar `3`] Esta mesa no sabe si un `int` se convierte en `typename D::tipo`.
+  [Descartar `template <class T> void f(T x, typename T::tipo y)`] Esta mesa no sabe qué tipo es `typename D::tipo`.
 
 struct B { using tipo = int; }; struct D : B { }; extern D d2; template <class T> void f(T x) requires requires { typename T::tipo; };
 f(d2);

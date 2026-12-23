@@ -293,12 +293,13 @@ f(i);
 extern std::vector<int> v;
 template <class T> void f(T x) requires requires { typename T::value_type; };
 f(v);
-  => limite: No se sabe si se cumple `requires { typename T::value_type; }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  => sale: void
   [Apoyar `T` sobre `std::vector<int>`] `T` sobre `std::vector<int>`. El hueco se queda con lo que hay debajo: `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `std::vector<int>`.
   [Comprobar `requires { … }`] `requires { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
-  [Comprobar `typename T::value_type;`] `typename T::value_type;`. Esta mesa no sabe comprobarlo.
-  [Descartar `template <class T> void f(T x)`] No se sabe si se cumple `requires { typename T::value_type; }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Comprobar `typename T::value_type;`] `typename T::value_type;`. Existe, y es `int`. Se cumple. Lo dice `[expr.prim.req.type]` ¶1.
+  [Escribir la función que sale] Con `T = std::vector<int>`, los parámetros quedan así: `f(std::vector<int>)`.
+  [Pasar `v`] `v` llega a `std::vector<int>` tal como es.
 
 extern int i;
 template <class T> void f(T x) requires requires { typename T::value_type; };
@@ -324,13 +325,13 @@ f(s);
 extern std::vector<int> v;
 template <class T> void f(T x, typename T::value_type y);
 f(v, 3);
-  => limite: Esta mesa no sabe si un `int` se convierte en `typename std::vector<int>::value_type`.
+  => sale: void
   [Apoyar `T` sobre `std::vector<int>`] `T` sobre `std::vector<int>`. El hueco se queda con lo que hay debajo: `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `typename T::value_type` sobre `int`] `typename T::value_type` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
   [Decidir `T`] De `T` solo habla una pareja, y dice `std::vector<int>`.
-  [Escribir la función que sale] Con `T = std::vector<int>`, los parámetros quedan así: `f(std::vector<int>, typename std::vector<int>::value_type)`.
+  [Escribir la función que sale] Con `T = std::vector<int>`, los parámetros quedan así: `f(std::vector<int>, int)`.
   [Pasar `v`] `v` llega a `std::vector<int>` tal como es.
-  [Pasar `3`] Esta mesa no sabe si un `int` se convierte en `typename std::vector<int>::value_type`.
+  [Pasar `3`] `3` llega a `int` tal como es.
 
 extern int i;
 template <class T> void f(T x, typename T::value_type y);

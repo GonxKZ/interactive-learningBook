@@ -225,9 +225,8 @@ f(3);
 extern int i;
 template <class T> using Nada = int; template <class T> void f(Nada<T> x);
 f(i);
-  => error: `T` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`.
-  [Mirar la pareja `int x` sobre `i`] En `int x` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
-  [Decidir `T`] `T` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`. Lo dice `[temp.deduct.type]` ¶4.
+  => limite: Esta mesa no sabe qué se deduce a través de `Nada`.
+  [Descartar `template <class T> void f(Nada<T> x)`] Esta mesa no sabe qué se deduce a través de `Nada`.
 
 extern int i;
 template <class T> using Nada = int; template <class T> void f(Nada<T> x);

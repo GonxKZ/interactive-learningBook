@@ -33,6 +33,9 @@ struct Lineal {
 struct Nodos {
     std::unordered_map<u64, u64> t;
 
+    // Pone el primo siguiente de su lista. Sin pedirlo, elegiría otro tamaño por su cuenta.
+    explicit Nodos(std::size_t casillas) { t.rehash(casillas); }
+
     const u64* buscar(u64 k) const {
         const auto donde = t.find(k);
         return donde == t.end() ? nullptr : &donde->second;
@@ -66,7 +69,7 @@ struct Caso {
     Suiza<> suiza;
     std::vector<u64> si, no;
 
-    Caso(std::size_t c, int d) : casillas(c), dieciseisavos(d), lineal(c), suiza(c), si(80'000), no(80'000) {
+    Caso(std::size_t c, int d) : casillas(c), dieciseisavos(d), nodos(c), lineal(c), suiza(c), si(80'000), no(80'000) {
         std::mt19937_64 azar(2026);
         std::vector<u64> dentro(casillas * static_cast<unsigned>(d) / 16);
         for (u64& k : dentro) k = azar();

@@ -1,0 +1,811 @@
+Este programa de Python hace dos veces lo mismo, primero con una lista y después con un número. `append` añade un elemento al final de una lista.
+
+<Codigo ejemplo="nombres-en-python/dos-iguales" archivo="asignar.py" />
+
+<Salida ejemplo="nombres-en-python/dos-iguales" paso="asignar" />
+
+El 8 se ha añadido a `b` y aparece en `a`. En la segunda mitad se le suma 1 a `m`, y `n` sigue valiendo 5.
+
+En C, `b = a` copia los bytes de una variable en otra, y con esa regla ningún cambio se vería desde el otro lado. En Java las dos mitades salen como aquí, y se explican diciendo que hay dos clases de variables, las que guardan un número y las que guardan una referencia (<C id="objetos-en-java">Qué hay dentro de un objeto de Java</C>). Python tiene una sola clase de variable y una sola regla, que vale igual para la lista y para el 5.
+
+Antes de verla, prueba con esto. El programa añade el 8 de dos maneras que parecen la misma:
+
+<Codigo ejemplo="nombres-en-python/dos-iguales" archivo="mas-igual.py" />
+
+<Predice
+  id="mas-igual"
+  pregunta="`b` acaba con el 8 las dos veces. ¿Cuándo lo tiene también `a`?"
+  ejemplo="nombres-en-python/dos-iguales"
+  paso="mas-igual"
+>
+  <Opcion salida={'con +:  [0, 3] [0, 3, 8]\ncon +=: [0, 3] [0, 3, 8]'}>Ninguna de las dos veces</Opcion>
+  <Opcion salida={'con +:  [0, 3] [0, 3, 8]\ncon +=: [0, 3, 8] [0, 3, 8]'}>Solo con `+=`</Opcion>
+  <Opcion salida={'con +:  [0, 3, 8] [0, 3, 8]\ncon +=: [0, 3, 8] [0, 3, 8]'}>Las dos veces</Opcion>
+  <Respuesta>
+  Con `+` sale una lista nueva y `b` pasa a ser su nombre. Con `+=` crece la lista que ya había, que es también la de `a`.
+
+  <Salida ejemplo="nombres-en-python/dos-iguales" paso="mas-igual" />
+
+  </Respuesta>
+</Predice>
+
+En C, `b += 8` y `b = b + 8` dejan lo mismo en `b`. Aquí hay una diferencia que se ve desde otra variable, y para explicarla hace falta saber qué es una variable de Python.
+
+## Asignar es apuntar un nombre en una tabla
+
+<Desarrolla tema="nombres-que-se-ligan" />
+
+Guido van Rossum empezó a escribir Python en diciembre de 1989 <F id="05-2009-vanrossum-brief-timeline-of-python" en="primera fila" />. Veinte años después explicaba en su blog en qué se separa de C. En C, la declaración de una variable sirve también para apartar la memoria donde se va a guardar su valor. En Python, «variables are simply names that refer to objects», las variables son solo nombres que se refieren a objetos <F id="05-2009-vanrossum-history-of-python-introduction" en="párrafo sobre el tipado dinámico" />.
+
+`int n = 5;` aparta en C cuatro bytes, los llama `n` y pone un 5 dentro. `n` queda unida a esos cuatro bytes mientras existe, y darle otro valor es escribir otra cosa en ellos. `n = 5` hace en Python dos cosas, en este orden:
+
+1. Calcula lo que hay a la derecha del igual. De ahí sale un <T id="objeto">objeto</T>.
+2. Apunta en una tabla que `n` se refiere a ese objeto.
+
+Si `n` ya estaba en la tabla, se cambia su línea. Al objeto que tenía antes nadie le ha hecho nada.
+
+A eso de apuntar en la tabla que un nombre se refiere a un objeto se le llama <Define id="ligadura-de-nombre">ligar el nombre</Define>, en inglés *name binding*. Es la palabra que usa la referencia del lenguaje. Los nombres se refieren a objetos, dice, y los introducen las operaciones que ligan nombres <F id="09-2026-python-executionmodel" en="§4.2.1" />.
+
+La tabla se puede tocar. Los nombres que se ligan fuera de cualquier función están en un diccionario, que es una colección de parejas de clave y valor. Aquí la clave es el nombre escrito como texto y el valor, su objeto. `globals()` da ese diccionario, y `tabla["x"]` es lo que hay con la clave `"x"`:
+
+<Codigo ejemplo="nombres-en-python/quien-liga" archivo="tabla.py" />
+
+<Salida ejemplo="nombres-en-python/quien-liga" paso="tabla" />
+
+El programa cambia la línea de `x` en la tabla y `x` vale 6. Luego añade una línea para `y`, y `y` existe, aunque en ningún sitio ponga `y =`. Un módulo es lo que sale de cada archivo de Python, y con un módulo `m`, escribir `m.x = 1` equivale según la referencia a poner la clave `"x"` en su diccionario <F id="08-guide-2026-python-datamodel" en="§3.2.9" />. En un programa de verdad nadie liga así los nombres, porque el igual hace lo mismo y se lee mejor.
+
+Los nombres de dentro de una función están en su marco de llamada, y CPython los guarda numerados en lugar de en un diccionario. La regla es la misma, y de los números se ocupa <C id="cpython-en-marcha">Cómo ejecuta CPython tu programa</C>.
+
+El signo igual tiene compañía. Este programa liga cinco nombres sin usarlo, y al final mira en la tabla de qué tipo es el objeto de cada uno. `pass` no hace nada, y está ahí porque un bloque no puede quedarse vacío. Los cinco textos del último `for`, separados por comas, forman una *tupla*, que es como una lista que no se puede cambiar. Suele escribirse entre paréntesis.
+
+<Codigo ejemplo="nombres-en-python/quien-liga" archivo="ligan.py" />
+
+<Salida ejemplo="nombres-en-python/quien-liga" paso="ligan" />
+
+`import math` da un objeto de tipo módulo y le pone el nombre `math`. `def` hace una función y liga su nombre, y `class` hace lo mismo con una clase, que también es un objeto y cuyo tipo es `type`. El `for` liga su variable en cada vuelta, y por eso `i` sigue ahí al terminar el bucle, con el último valor. `with open(…) as archivo` abre un archivo, liga `archivo` a lo que devuelve `open` y lo cierra al salir del bloque. La lista completa está en la referencia <F id="09-2026-python-executionmodel" en="§4.2.1" />, y empieza por los parámetros de las funciones, que tienen más abajo su propio apartado.
+
+Como la función es un objeto y `avanzar` es solo su nombre, `correr = avanzar` le pone otro, y `correr(0, 3)` da 3. En el sentido contrario, `del` quita un nombre de la tabla y deja el objeto donde estaba, como viste en <C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C>.
+
+En el instrumento se escriben asignaciones y se ven los nombres a un lado, los objetos al otro y a qué se refiere cada nombre. Escribe `a = [0, 3]` y `b = a`, y cuenta las listas que hay. Escribe después `a = 5` y mira qué pasa con `b`.
+
+<Instrumento id="ins-nombres-y-objetos" escena="ligar" />
+
+Hay una lista con dos nombres. Al ligar `a` al 5, `b` se queda con ella. Las asignaciones cambian el nombre que tienen a la izquierda y dejan en paz a los demás, aunque se refieran al mismo objeto.
+
+## El tipo lo lleva el objeto
+
+<Desarrolla tema="identidad-tipo-valor" />
+
+En la tabla solo están los nombres y sus objetos. No hay sitio para el tipo de una variable, y por eso esto funciona:
+
+<Codigo ejemplo="nombres-en-python/quien-liga" archivo="tipos.py" />
+
+<Salida ejemplo="nombres-en-python/quien-liga" paso="tipos" />
+
+Parece que `x` ha cambiado de tipo. Lo que ha cambiado es el objeto al que se refiere. El 5 sigue siendo un entero, y si lo tuviera otro nombre, seguiría teniéndolo.
+
+Un compilador de C necesita saber el tipo de `x` antes de ejecutar nada, porque con él decide cuántos bytes aparta y qué instrucciones usa para sumar. En Python esa decisión se toma al llegar a cada operación, y se toma mirando el objeto. Con `x + 1`, Python le pregunta al objeto de `x` cómo se suma. Si `x` es `"cinco"`, el objeto contesta que con un número no sabe, y el programa se para con un `TypeError` en esa línea y no antes.
+
+Todo objeto tiene una identidad, un tipo y un valor <F id="08-guide-2026-python-datamodel" en="§3.1" />. La identidad no cambia nunca desde que se crea. El tipo tampoco, salvo en unos casos raros que la propia referencia desaconseja en una nota. El valor puede cambiar o no, y de eso trata el apartado que sigue.
+
+De la identidad y del valor se pregunta con dos operadores que ya conoces de <C id="formas-de-llegar-a-un-objeto">Cómo se llega a un objeto</C>:
+
+- `a is b` dice si los dos nombres se refieren al mismo objeto. Ninguna clase puede cambiar lo que significa <F id="09-2026-python-library-stdtypes" en="«Comparisons»" />.
+- `a == b` pregunta si valen lo mismo, y la respuesta la da la clase del objeto con su método `__eq__`.
+
+La referencia aprovecha `is` para hacer una promesa y negar otra <F id="08-guide-2026-python-datamodel" en="§3.1" />. Después de `c = []` y `d = []`, `c` y `d` son seguro dos listas distintas. Después de `a = 1` y `b = 1`, puede que haya un solo 1 con dos nombres o puede que haya dos, según el programa que ejecute tu código. La diferencia entre un caso y otro está en lo que se le puede hacer a una lista y no a un 1.
+
+## Sumarle uno a un número da otro número
+
+<Desarrolla tema="mutables-e-inmutables" />
+
+Hay objetos a los que se les puede cambiar el valor y otros a los que no. A los primeros se les llama mutables y a los segundos, inmutables, y lo decide el tipo <F id="08-guide-2026-python-datamodel" en="§3.1" />.
+
+<Comparativa titulo="A qué objetos se les puede cambiar el valor">
+
+| Tipo | ¿Se puede? | Una operación que lo cambia |
+|---|---|---|
+| Números (`int`, `float`, `bool`) | No | |
+| Texto (`str`) y bytes (`bytes`) | No | |
+| Tuplas (`tuple`) | No | |
+| Listas (`list`) | Sí | `a.append(8)`, `a[0] = 9` |
+| Diccionarios (`dict`) | Sí | `d["x"] = 9` |
+| Conjuntos (`set`) | Sí | `s.add(9)` |
+| Una clase tuya como `Particula` | Sí, si no haces nada por impedirlo | `p.x = 9` |
+
+</Comparativa>
+
+En la primera mitad de la tabla no falta nada. No existe ninguna operación que convierta un 5 en un 6. Entonces, ¿qué hace `n += 1`?
+
+<Codigo ejemplo="nombres-en-python/mutables" archivo="cambia.py" />
+
+<Salida ejemplo="nombres-en-python/mutables" paso="cambia" />
+
+Con el número, la suma ha dado otro objeto y `n` se ha ido con él. `antes` conserva el 5. Con la lista, los dos nombres siguen en el mismo objeto, que ahora tiene un elemento más.
+
+Que `+=` haga dos cosas distintas tiene su explicación. `x += y` mira primero si el objeto de `x` tiene un método llamado `__iadd__`, pensado para cambiarlo a él mismo y devolverlo. Las listas lo tienen. Los enteros, los textos y las tuplas no, y entonces Python calcula `x + y` como si lo hubieras escrito así. En los dos casos, al final se liga `x` a lo que haya salido <F id="08-guide-2026-python-datamodel" en="§3.3.8, `__iadd__`" />. Con la lista, ese último paso liga `x` al objeto que ya tenía y no se nota. En uno de los ejercicios del final se nota mucho.
+
+Con eso se entiende la apuesta del principio. `b = b + [8]` calcula una lista nueva con los elementos de las dos, liga `b` a ella y deja a `a` en la de antes. `b += [8]` alarga la lista de los dos.
+
+### Lo que hay a la izquierda del igual
+
+CPython traduce cada línea a unas instrucciones propias antes de ejecutarla, y el módulo `dis` las enseña. Aquí están cuatro líneas que hacen algo con `b`:
+
+<Salida ejemplo="nombres-en-python/bytecode" paso="ver" />
+
+`LOAD_NAME` busca un nombre en la tabla y `STORE_NAME` lo liga. En `b = a` no hay nada más, así que cuesta lo mismo con una lista de tres elementos que con una de tres millones. `b += 1` hace la suma y acaba con otro `STORE_NAME`.
+
+`b.append(1)` no tiene ninguno. Busca la lista, llama a su método y tira lo que devuelve (`POP_TOP`). El nombre `b` no se toca. Y tampoco se toca en `b[0] = 1`, aunque lleve un signo igual, porque `STORE_SUBSCR` le pide a la lista que cambie su casilla 0.
+
+Para saber qué va a pasar con una asignación, mira lo que hay a la izquierda. Un nombre solo se liga, y el objeto que tenía se queda como estaba. Un nombre con corchetes o con un punto detrás, como `b[0]` o `p.x`, cambia el objeto, y lo verán todos los que se refieran a él.
+
+Dentro de una función pasa lo mismo con otras instrucciones, porque los nombres locales van por número:
+
+<RayosX id="rx-ligadura-con-dis" />
+
+### Métodos que cambian y métodos que devuelven
+
+<Codigo ejemplo="nombres-en-python/mutables" archivo="metodos.py" />
+
+`upper` pasa un texto a mayúsculas y `sort` ordena una lista.
+
+<Predice
+  id="metodos"
+  pregunta="¿Qué dos líneas escribe?"
+  ejemplo="nombres-en-python/mutables"
+  paso="metodos"
+>
+  <Opcion salida={'NEUTRINO\n[0, 3, 8]'}>`NEUTRINO` y `[0, 3, 8]`</Opcion>
+  <Opcion salida={'neutrino\n[0, 3, 8]'}>`neutrino` y `[0, 3, 8]`</Opcion>
+  <Opcion salida={'neutrino\nNone'}>`neutrino` y `None`</Opcion>
+  <Respuesta>
+  Un texto no puede cambiar, así que `upper` devuelve otro, y el programa lo ha tirado. Había que escribir `nombre = nombre.upper()`. `sort` es al revés. Ordena la misma lista y devuelve `None`, y al ligar `caja` a ese `None`, la lista ordenada se queda sin nombre.
+
+  <Salida ejemplo="nombres-en-python/mutables" paso="metodos" />
+
+  </Respuesta>
+</Predice>
+
+Allen Downey pone `t = t.sort()` entre los tropiezos habituales con las listas, y lo achaca a que quien viene de trabajar con textos escribe por costumbre `palabra = palabra.strip()` <F id="09-2015-downey-think-python-2nd-edition" en="§10.13" />. Los métodos de una lista que la cambian casi siempre devuelven `None`. Así, quien se equivoque lo notará en la línea siguiente. `sorted(caja)` hace la otra mitad del trabajo, porque devuelve una lista ordenada nueva y deja la que le das como estaba.
+
+<Nota titulo="Cuando sumar uno falla dentro de una función">
+
+<Codigo ejemplo="nombres-en-python/mutables" archivo="local.py" />
+
+<Salida ejemplo="nombres-en-python/mutables" paso="local" />
+
+Si un nombre se liga en cualquier punto de una función, es local en toda ella <F id="09-2026-python-executionmodel" en="§4.2.2" />. `cuenta += 1` liga `cuenta`, así que Python busca una local para sumarle 1, y todavía no tiene objeto. Con `global cuenta` en la primera línea de la función se liga la de fuera. La regla entera está en <C id="clausuras">Funciones que recuerdan</C>.
+
+</Nota>
+
+## Dos nombres para la misma lista
+
+<Desarrolla tema="alias" />
+
+Cuando dos nombres se refieren al mismo objeto, cada uno es un alias del otro. Es el mismo <T id="aliasing">aliasing</T> de los punteros de C. Con un objeto inmutable da igual que los haya, porque nadie puede cambiar nada por un lado que se note por el otro. Con uno mutable conviene saber si el alias está ahí a propósito.
+
+En este programa no lo está. Alguien quiere saber cuánto se ha movido una caja de partículas y guarda cómo estaba:
+
+<Codigo ejemplo="nombres-en-python/alias" archivo="antes.py" />
+
+<Salida ejemplo="nombres-en-python/alias" paso="antes" />
+
+`antes` es otro nombre de la caja, así que se ha movido con ella. El programa no falla y además contesta algo que podría ser cierto, que la caja no ha cambiado. Un error así se busca con `is`. `antes is caja` da `True`, y entre dos copias daría `False`. Cuando los dos nombres están en funciones que no se ven entre sí, se imprime `id(caja)` en cada una y se comparan los números.
+
+Otras veces el alias es justo lo que se quería:
+
+<Codigo ejemplo="nombres-en-python/alias" archivo="elegida.py" />
+
+<Salida ejemplo="nombres-en-python/alias" paso="elegida" />
+
+`[p.v for p in caja]` hace una lista recorriendo otra, y en esta pone la `v` de cada partícula. La elegida es la de la caja, y pararla por un nombre la para en los dos sitios. Si `elegida` fuera una copia, habría que acordarse de devolverla a su casilla después de cada cambio. Un botón y la ventana en la que está, o un archivo y la carpeta que lo contiene, suelen guardarse así, cada uno con una referencia al mismo objeto que usan los demás.
+
+La lista de `antes.py` y la partícula de `elegida.py` se comportan igual. Lo que cambia es lo que esperaba quien lo escribió, y eso no lo puede saber Python. Por eso no avisa.
+
+## La función le pone su propio nombre a lo que recibe
+
+<Desarrolla tema="llamar-a-una-funcion" />
+
+Multiplicar un número por 2 lo dobla, y multiplicar una lista por 2 la repite, de modo que `[0, 3] * 2` es `[0, 3, 0, 3]`. Esta función sirve para las dos cosas:
+
+<Codigo ejemplo="nombres-en-python/llamar" archivo="doblar.py" />
+
+<Predice
+  id="doblar"
+  pregunta="`doblar` no devuelve nada. ¿Qué se imprime?"
+  ejemplo="nombres-en-python/llamar"
+  paso="doblar"
+>
+  <Opcion salida="8 [0, 3, 0, 3]">`8 [0, 3, 0, 3]`</Opcion>
+  <Opcion salida="4 [0, 3]">`4 [0, 3]`</Opcion>
+  <Opcion salida="4 [0, 3, 0, 3]">`4 [0, 3, 0, 3]`</Opcion>
+  <Respuesta>
+  La lista se ha repetido y el número sigue igual.
+
+  <Salida ejemplo="nombres-en-python/llamar" paso="doblar" />
+
+  </Respuesta>
+</Predice>
+
+Los <T id="parametro">parámetros</T> son los primeros de la lista de construcciones que ligan nombres <F id="09-2026-python-executionmodel" en="§4.2.1" />. Al llamar a `doblar(n)`, Python liga `cosa` al objeto de `n`, igual que si la función empezara por `cosa = n`. Desde ahí todo lo que pasa ya lo conoces. `cosa *= 2` con un 4 calcula un 8 y liga `cosa` a él. `cosa` es un nombre de la función y se va con ella. `n` no se ha enterado. Con la lista, `*=` cambia el objeto, que es el de `caja`.
+
+Las tres funciones de este programa reciben una lista. El `for` del final recorre las propias funciones, que son objetos y se pueden poner en una tupla, y `__name__` es el nombre con el que se escribió cada una. Fíjate en lo que hay en ellas a la izquierda del igual, o en que no hay igual:
+
+<Codigo ejemplo="nombres-en-python/llamar" archivo="tres.py" />
+
+<Salida ejemplo="nombres-en-python/llamar" paso="tres" />
+
+`cambiar` liga su propio nombre a otra lista, y la de fuera no lo nota. `caja[:]` es la lista entera, de la primera casilla a la última, y a la izquierda del igual sustituye lo que hay en todas ellas <F id="09-2026-python-library-stdtypes" en="«Mutable Sequence Types»" />. `vaciar` cambia el objeto, y desde fuera se ve vacío.
+
+Una función puede entonces cambiar el objeto que le das, si es de los que cambian, y no puede ligar tu nombre a otro objeto, porque tu nombre no le ha llegado. En C se consigue que una función intercambie dos variables tuyas pasándole sus direcciones. Un nombre de Python no tiene dirección que pasar:
+
+<Codigo ejemplo="nombres-en-python/llamar" archivo="intercambiar.py" />
+
+<Salida ejemplo="nombres-en-python/llamar" paso="intercambiar" />
+
+`intercambiar` cambia sus dos nombres, `a` y `b`, y se los lleva al terminar. La última asignación sí funciona, porque está escrita donde están los nombres. La parte derecha se calcula entera antes de ligar nada, y de ahí salen los dos objetos. Después se ligan los dos nombres, cada uno al que le toca. Por eso no hace falta la variable auxiliar que se usa en C. Cuando una función tiene que darte un número nuevo, lo devuelve, y tú ligas tu nombre: `n = doble(n)`.
+
+De todo esto se discute mucho con dos expresiones de otros lenguajes, y ninguna le sienta bien. Si dices que Python pasa los argumentos *por valor*, quien viene de C entiende que la función recibe una copia, y `meter` le demuestra que no. Si dices que los pasa *por referencia*, quien conoce el `int &` de C++ entiende que la función puede darle otro valor a su variable, y `cambiar` le demuestra que tampoco. Java pasa por valor las referencias, y lo que se ve desde fuera con un objeto es lo mismo que en Python.
+
+## El valor por defecto se hace una sola vez
+
+<Desarrolla tema="argumentos-por-defecto" />
+
+Un parámetro puede llevar un valor por defecto, que se usa cuando quien llama no da ninguno. `anotar` añade una posición a la caja que le den y, si no le dan caja, a una vacía:
+
+<Codigo ejemplo="nombres-en-python/por-defecto" archivo="anotar.py" />
+
+<Predice
+  id="anotar"
+  pregunta="Las dos llamadas se hacen sin caja. ¿Qué se imprime?"
+  ejemplo="nombres-en-python/por-defecto"
+  paso="anotar"
+>
+  <Opcion salida="[0] [3]">`[0] [3]`</Opcion>
+  <Opcion salida="[0] [0, 3]">`[0] [0, 3]`</Opcion>
+  <Opcion salida="[0, 3] [0, 3]">`[0, 3] [0, 3]`</Opcion>
+  <Respuesta>
+  Las dos llamadas han usado la misma lista y la han devuelto. `uno` y `otro` son dos nombres suyos, y cuando se imprime ya tiene el 0 y el 3.
+
+  <Salida ejemplo="nombres-en-python/por-defecto" paso="anotar" />
+
+  </Respuesta>
+</Predice>
+
+En C, la definición de una función la lee el compilador, y al ejecutar el programa no ocurre nada en esas líneas. En Python, `def` es una instrucción que se ejecuta cuando el programa llega a ella. Hace un objeto función y le liga su nombre. Los valores por defecto se calculan en ese momento y se guardan dentro de la función. Para verlo basta con que hacer la caja se note:
+
+<Codigo ejemplo="nombres-en-python/por-defecto" archivo="cuando.py" />
+
+<Salida ejemplo="nombres-en-python/por-defecto" paso="cuando" />
+
+La caja se hace una vez, antes de la primera llamada. `__defaults__` es la tupla donde la función guarda sus valores por defecto <F id="08-guide-2026-python-datamodel" en="§3.2.8.1, `__defaults__`" />, y se ve cómo la lista que hay dentro va creciendo. Cada llamada sin caja liga el parámetro a esa lista, y `append` la cambia. Por lo mismo, un valor por defecto que fuera la hora actual daría en todas las llamadas la hora a la que se ejecutó el `def`.
+
+Downey le dedica un ejercicio con canguros. Hay que encontrar el fallo de un programa en el que un canguro tiene en la bolsa cosas que nadie le ha metido, y lo presenta como uno de los errores de Python más corrientes y más difíciles de encontrar <F id="09-2015-downey-think-python-2nd-edition" en="ejercicio 17.2" />. La solución que publica en la web del libro pone `None` por defecto y hace la lista dentro. Con `anotar` queda así:
+
+<Codigo ejemplo="nombres-en-python/por-defecto" archivo="arreglada.py" />
+
+<Salida ejemplo="nombres-en-python/por-defecto" paso="arreglada" />
+
+`caja = []` está ahora en el cuerpo, que sí se ejecuta en cada llamada. Se compara con `is` porque solo existe un `None` <F id="08-guide-2026-python-datamodel" en="§3.2.1" />, y así una lista vacía que te pase quien llama no se confunde con que no te haya pasado nada.
+
+Con un número o un texto por defecto no hay nada que arreglar. También se comparten entre todas las llamadas, y como no pueden cambiar, da lo mismo.
+
+## Lo que hay en las casillas de una lista
+
+<Desarrolla tema="contenedores-y-referencias" />
+
+`[0] * 3` da `[0, 0, 0]`. Repitiendo una fila de ceros se hace un tablero:
+
+<Codigo ejemplo="nombres-en-python/contenedores" archivo="tablero.py" />
+
+<Predice
+  id="tablero"
+  pregunta="Se pone un 9 en la primera casilla de la primera fila. ¿Cómo queda el tablero?"
+  ejemplo="nombres-en-python/contenedores"
+  paso="tablero"
+>
+  <Opcion salida="[[9, 0, 0], [0, 0, 0]]">`[[9, 0, 0], [0, 0, 0]]`</Opcion>
+  <Opcion salida="[[9, 0, 0], [9, 0, 0]]">`[[9, 0, 0], [9, 0, 0]]`</Opcion>
+  <Opcion salida="[[9, 9, 9], [0, 0, 0]]">`[[9, 9, 9], [0, 0, 0]]`</Opcion>
+  <Respuesta>
+  El 9 sale en las dos filas, porque solo hay una.
+
+  <Salida ejemplo="nombres-en-python/contenedores" paso="tablero" />
+
+  </Respuesta>
+</Predice>
+
+Una lista no tiene dentro los objetos que le metes. Tiene referencias a ellos, una por casilla. Una casilla se comporta como un nombre al que no le has puesto letras. `caja[0] = 9` la liga a otro objeto, y `caja[0].append(9)` cambia el que tenía. Los objetos que guardan referencias a otros se llaman contenedores, y también lo son las tuplas y los diccionarios <F id="08-guide-2026-python-datamodel" en="§3.1" />.
+
+Repetir una lista repite sus referencias. La documentación avisa de que los elementos no se copian y de que esto «often haunts new Python programmers», persigue a menudo a quien empieza con Python <F id="09-2026-python-library-stdtypes" en="«Common Sequence Operations»" />. En `[[0] * 3] * 2` hay una fila y dos referencias a ella.
+
+En `[0] * 3` ocurre lo mismo, tres referencias al mismo 0, y nadie se queja. `tablero[0][0] = 9` no le hace nada al 0. Liga la casilla a un 9, y las otras dos siguen con su cero. Compartir solo molesta cuando lo compartido puede cambiar.
+
+El arreglo es hacer una fila en cada vuelta de un bucle. Dentro de los corchetes, `[0] * 3` se calcula una vez por cada valor de `fila`:
+
+<Codigo ejemplo="nombres-en-python/contenedores" archivo="filas.py" />
+
+<Salida ejemplo="nombres-en-python/contenedores" paso="filas" />
+
+### Una tupla con una lista dentro
+
+Las tuplas no se pueden cambiar. Esta tiene una lista dentro:
+
+<Codigo ejemplo="nombres-en-python/contenedores" archivo="tupla.py" />
+
+<Salida ejemplo="nombres-en-python/contenedores" paso="tupla" />
+
+El 8 ha entrado, y la asignación del final falla. Lo que una tupla tiene fijo es a qué objetos se refiere. La lista sigue siendo la misma después de crecer, así que la tupla no ha cambiado de objetos, aunque al imprimirla salga otra cosa. La referencia lo reconoce sin rodeos. El valor de un contenedor inmutable cambia si cambia un objeto mutable de los que contiene, y se le sigue llamando inmutable porque su colección de objetos es siempre la misma <F id="08-guide-2026-python-datamodel" en="§3.1" />. En <C id="inmutabilidad">Datos que no cambian nunca</C> viste el mismo caso con otros nombres.
+
+### Una lista dentro de sí misma
+
+Si una casilla guarda una referencia, puede guardar la de la propia lista. `a` empieza siendo `[0, 3]` y se le añade ella misma con `a.append(a)`.
+
+<Predice
+  id="dentro-de-si"
+  pregunta="¿Cuántos elementos tiene `a` después?"
+  ejemplo="nombres-en-python/contenedores"
+  paso="dentro"
+>
+  <Opcion>Infinitos, y el programa acaba con la memoria</Opcion>
+  <Opcion salida={'3\n[0, 3, [...]]'}>Tres</Opcion>
+  <Opcion>Ninguno nuevo, porque Python no lo permite</Opcion>
+  <Respuesta>
+  `append` solo guarda una referencia más. Al imprimirla, Python se da cuenta de que ya está dentro de esa lista y escribe `[...]`.
+
+  <Codigo ejemplo="nombres-en-python/contenedores" archivo="dentro.py" />
+
+  <Salida ejemplo="nombres-en-python/contenedores" paso="dentro" />
+
+  </Respuesta>
+</Predice>
+
+Parece un juego, y sale solo en cuanto una ventana guarda sus botones y cada botón guarda su ventana. A una lista así siempre le queda una referencia, la suya, aunque no la use nadie más. Contar referencias no basta para saber cuándo se puede liberar, y CPython necesita además un recolector que busque estos círculos (<C id="pyobject">En CPython todo es un PyObject</C>).
+
+## Hasta dónde llega una copia
+
+<Desarrolla tema="copias" />
+
+El programa que guardaba cómo estaba la caja necesitaba una copia. Aquí se guarda de tres maneras. Cada partícula es una lista con su posición y su velocidad, y después de guardar se mueven todas y entra una más.
+
+<Codigo ejemplo="nombres-en-python/copias" archivo="guardar.py" />
+
+<Predice id="tres-fotos" pregunta="¿Cuál de los tres nombres sigue enseñando la caja del principio, `[[0, 3], [10, -1]]`?">
+  <Opcion>`otra_lista` y `otra_entera`</Opcion>
+  <Opcion>Solo `otra_lista`</Opcion>
+  <Opcion correcta>Solo `otra_entera`</Opcion>
+  <Respuesta>
+  `otra_lista` no tiene la partícula nueva, pero las dos que tiene se han movido.
+
+  <Salida ejemplo="nombres-en-python/copias" paso="guardar" />
+
+  </Respuesta>
+</Predice>
+
+`caja.copy()` hace una lista nueva y pone en ella las mismas referencias. A eso se le llama copia superficial, *shallow copy*, y `caja[:]` hace lo mismo <F id="09-2026-python-library-stdtypes" en="«Mutable Sequence Types», `copy`" />. Como la lista es otra, la partícula que entra después no está en la copia. Como las partículas son las de siempre, cuando se mueven se nota en los dos sitios.
+
+`copy.deepcopy` hace una copia profunda. Copia la lista, y también lo que hay en sus casillas, y lo que haya dentro de eso.
+
+<Comparativa titulo="Qué comparte cada nombre con la caja original">
+
+| | La lista | Las partículas | Listas nuevas |
+|---|---|---|---|
+| `otro_nombre = caja` | La misma | Las mismas | Ninguna |
+| `otra_lista = caja.copy()` | Otra | Las mismas | Una |
+| `otra_entera = copy.deepcopy(caja)` | Otra | Otras | Tres |
+
+</Comparativa>
+
+Una copia profunda tiene dos problemas que resolver. Si un objeto está en dos casillas, en la copia tiene que seguir siendo uno, y con una lista que se contiene a sí misma no puede quedarse dando vueltas. La función lleva la cuenta de lo que ya ha copiado, y cuando se lo encuentra otra vez pone la copia que hizo:
+
+<Codigo ejemplo="nombres-en-python/copias" archivo="repetida.py" />
+
+<Salida ejemplo="nombres-en-python/copias" paso="repetida" />
+
+La última línea enseña que el 1000 no se ha copiado. De un objeto que no puede cambiar no hace falta tener dos.
+
+De ahí sale cuándo usar cada una. Si en las casillas hay números o textos, con `copy()` tienes una copia completa. Si hay objetos que alguien va a cambiar, hace falta `deepcopy`, y con mil partículas son mil una listas nuevas cada vez que guardas. Si eso es demasiado, se puede guardar cada partícula como una tupla. Ya nadie la cambia, se sustituye por otra, y la copia superficial vuelve a bastar. El último ejercicio va de eso.
+
+Hay objetos que no se dejan copiar. <Epi c="observacion">Con un archivo abierto, `deepcopy` lanza un `TypeError` en CPython 3.14.</Epi> Dos objetos no podrían llevar cada uno por su lado la misma posición dentro del archivo.
+
+## Qué puede ser clave de un diccionario
+
+<Desarrolla tema="hashable" />
+
+Un diccionario encuentra una clave entre un millón sin mirarlas todas. De cada clave calcula un número, su *hash*, y ese número dice por qué hueco de su tabla hay que empezar a mirar. Un conjunto hace lo mismo con sus elementos. Cómo se reparten los huecos lo cuenta <C id="tablas-hash">Tablas hash</C>. Aquí importa lo que ese truco le exige a la clave.
+
+El hash no puede cambiar mientras el objeto exista. Si cambiara, se buscaría en un hueco distinto de aquel en el que se guardó. Y dos claves iguales según `==` tienen que dar el mismo hash, porque si no, buscar con una no encontraría lo que se guardó con la otra. Un objeto que cumple las dos cosas es un <Define id="objeto-hashable">objeto hashable</Define> <F id="09-2026-python-glossary" en="«hashable»" />.
+
+¿Y qué pasa si un objeto dice que las cumple y no es verdad? Esta clase saca el hash de la posición, y la posición cambia:
+
+<Codigo ejemplo="nombres-en-python/claves" archivo="perdida.py" />
+
+<Predice
+  id="perdida"
+  pregunta="`p` está en el conjunto y se mueve. ¿Qué contestan las dos preguntas?"
+  ejemplo="nombres-en-python/claves"
+  paso="perdida"
+>
+  <Opcion salida={'está: True\nestá: True'}>`True` y `True`</Opcion>
+  <Opcion salida={'está: True\nestá: False'}>`True` y `False`</Opcion>
+  <Opcion>La segunda lanza un error</Opcion>
+  <Respuesta>
+  El conjunto tiene un elemento, ese elemento es `p`, y dice que `p` no está.
+
+  <Salida ejemplo="nombres-en-python/claves" paso="perdida" />
+
+  </Respuesta>
+</Predice>
+
+La partícula sigue en el hueco que le tocó cuando estaba en la posición 0. Con `p.x` igual a 3 se busca en otro, y allí no hay nada. Las listas evitan esto de raíz, porque no tienen hash. De las clases que se pueden cambiar y definen su propio `__eq__`, la referencia dice que no deberían definir `__hash__` <F id="08-guide-2026-python-datamodel" en="§3.3.1, `__hash__`" />.
+
+Estas son cinco candidatas a clave. El programa intenta hacer un diccionario con cada una dentro de un `try`, y si salta un `TypeError`, en lugar de pararse ejecuta lo que hay en `except`:
+
+<Codigo ejemplo="nombres-en-python/claves" archivo="cuales.py" />
+
+<Salida ejemplo="nombres-en-python/claves" paso="cuales" />
+
+Una tupla calcula su hash con el de sus elementos. La de números sirve, y la que tiene una lista dentro no, porque a esa lista no hay hash que pedirle <F id="09-2026-python-library-stdtypes" en="«Immutable Sequence Types»" />. Las dos son igual de inmutables. Lo que se le pide a una clave es que no cambie su *valor*, y ya has visto que una tupla puede cambiar de valor sin cambiar de objetos.
+
+La segunda condición también da sorpresas:
+
+<Codigo ejemplo="nombres-en-python/claves" archivo="unos.py" />
+
+<Predice
+  id="unos"
+  pregunta="Se escriben tres claves. ¿Qué diccionario sale?"
+  ejemplo="nombres-en-python/claves"
+  paso="unos"
+>
+  <Opcion salida="{1: 'entero', 1.0: 'con coma', True: 'cierto'}">`{1: 'entero', 1.0: 'con coma', True: 'cierto'}`</Opcion>
+  <Opcion salida="{1: 'cierto'}">`{1: 'cierto'}`</Opcion>
+  <Opcion salida="{True: 'cierto'}">`{True: 'cierto'}`</Opcion>
+  <Respuesta>
+  Para un diccionario, `1`, `1.0` y `True` son la misma clave, porque son iguales y tienen el mismo hash. Se queda la primera que llegó con el último valor.
+
+  <Salida ejemplo="nombres-en-python/claves" paso="unos" />
+
+  </Respuesta>
+</Predice>
+
+La documentación dice que los valores que son iguales, y pone de ejemplo esos tres, sirven para llegar a la misma entrada <F id="09-2026-python-library-stdtypes" en="«Mapping types»" />. Son objetos de tipos distintos, y en el diccionario eso no se mira.
+
+Los objetos de una clase tuya se pueden usar de clave sin hacer nada. Mientras no escribas un `__eq__`, dos partículas solo son iguales si son la misma, y el hash sale de su identidad, que no cambia <F id="09-2026-python-glossary" en="«hashable»" />. Se pueden mover todo lo que quieras.
+
+<Nota titulo="El hash de un texto cambia cada vez que arrancas Python">
+
+Dentro de un mismo proceso no cambia. Entre un arranque y otro sí, porque Python mezcla en él un número al azar, si no le dices lo contrario. Si fuera siempre el mismo, alguien podría mandarle a tu servidor miles de claves escogidas para que cayeran todas en el mismo hueco, y el diccionario tardaría muchísimo en guardarlas <F id="08-guide-2026-python-datamodel" en="§3.3.1, `__hash__`" />. Si necesitas un número que siga valiendo mañana, `hash` no sirve.
+
+</Nota>
+
+## Cómo pide un for el elemento siguiente
+
+<Desarrolla tema="protocolo-de-iteracion" />
+
+`for` funciona con una lista, con un texto, con un diccionario y con un archivo abierto, y no sabe nada de ninguno de ellos. A todos les pide lo mismo. Este programa recorre una caja con un `for` y después hace a mano lo que ha hecho el `for`:
+
+<Codigo ejemplo="nombres-en-python/iterar" archivo="a-mano.py" />
+
+<Salida ejemplo="nombres-en-python/iterar" paso="a-mano" />
+
+`iter(caja)` le pide a la lista un iterador, un objeto que sabe por dónde va. `next` le pide a ese iterador el elemento siguiente. Cuando no queda ninguno, el iterador lanza la excepción `StopIteration`, y ahí se acaba. Ese acuerdo entre quien recorre y lo recorrido se llama <Define id="protocolo-de-iteracion">protocolo de iteración</Define>, y lo cumple cualquier objeto con los métodos que hay detrás de esas dos funciones, `__iter__` y `__next__` <F id="09-2026-python-library-stdtypes" en="«Iterators»" />.
+
+<Diseccion id="dis-un-for-por-dentro" />
+
+Un iterador solo va hacia delante. `zip` junta dos listas por parejas, y lo que devuelve es un iterador. `for x, v in parejas` liga dos nombres en cada vuelta, uno por cada elemento de la pareja. `sum` cuenta aquí cuántas cumplen la condición, porque `True` suma 1 y `False` suma 0:
+
+<Codigo ejemplo="nombres-en-python/iterar" archivo="una-vez.py" />
+
+<Predice
+  id="una-vez"
+  pregunta="De las tres velocidades, dos no son cero y una sí. ¿Qué dice la segunda línea?"
+  ejemplo="nombres-en-python/iterar"
+  paso="una-vez"
+>
+  <Opcion salida="quietas: 1">`quietas: 1`</Opcion>
+  <Opcion salida="quietas: 0">`quietas: 0`</Opcion>
+  <Opcion salida="Traceback">Ninguna, porque se para con un error</Opcion>
+  <Respuesta>
+  La primera suma se ha llevado las tres parejas. La segunda pide una, le contestan que no hay más y suma cero cosas.
+
+  <Salida ejemplo="nombres-en-python/iterar" paso="una-vez" />
+
+  </Respuesta>
+</Predice>
+
+Un iterador que ha acabado tiene que seguir diciendo que ha acabado cada vez que se le pregunte <F id="09-2026-python-library-stdtypes" en="«Iterators»" />. Para el `for`, eso es igual que recorrer algo vacío, y no hay aviso. Con una lista no pasa, porque hace un iterador nuevo cada vez que se le pide:
+
+<Codigo ejemplo="nombres-en-python/iterar" archivo="dos.py" />
+
+<Salida ejemplo="nombres-en-python/iterar" paso="dos" />
+
+`uno` va por la segunda casilla y `otro` empieza por la primera, y ninguno le quita nada al otro. Pedirle un iterador a un iterador, en cambio, da el mismo. Si vas a necesitar las parejas dos veces, guárdalas en una lista con `list(zip(…))`.
+
+### Quitar elementos mientras se recorre
+
+Se quieren quitar los números negativos. `remove` borra de la lista el primer elemento igual al que le das, y los que van detrás se corren una casilla.
+
+<Codigo ejemplo="nombres-en-python/iterar" archivo="quitar.py" />
+
+<Predice
+  id="quitar"
+  pregunta="¿Con qué se queda la caja?"
+  ejemplo="nombres-en-python/iterar"
+  paso="quitar"
+>
+  <Opcion salida="[3, 5]">`[3, 5]`</Opcion>
+  <Opcion salida="[-2, 3, 5]">`[-2, 3, 5]`</Opcion>
+  <Opcion salida="Traceback">Con nada, porque el programa se para con un error</Opcion>
+  <Respuesta>
+  Queda el −2, y nadie se ha quejado.
+
+  <Salida ejemplo="nombres-en-python/iterar" paso="quitar" />
+
+  </Respuesta>
+</Predice>
+
+El iterador no hace una copia de la lista. Se refiere a la misma, así que es otro alias. <Epi c="implementacion">El de CPython guarda esa referencia y el número de la casilla que toca.</Epi> En la primera vuelta da el −1, de la casilla 0, y el programa lo quita. El −2 pasa entonces a la casilla 0, y el iterador ya va por la 1. Con el −4 ocurre lo mismo, y si detrás hubiera otro negativo se lo saltaría también.
+
+La salida corriente es hacer otra lista con lo que se queda, `caja = [x for x in caja if x >= 0]`, sabiendo que así `caja` se liga a otro objeto. Si hay más nombres que se refieren a la lista y tienen que ver el cambio, se escribe `caja[:]` a la izquierda. Con un diccionario, quitar claves mientras se recorre puede lanzar un `RuntimeError` o dejar entradas sin visitar <F id="09-2026-python-library-stdtypes" en="«Dictionary view objects»" />.
+
+### Un recorrido hecho por ti
+
+Una clase con esos dos métodos se puede poner en un `for`. Esta da las posiciones de una partícula hasta que se sale de la caja:
+
+<Codigo ejemplo="nombres-en-python/iterar" archivo="pasos.py" />
+
+<Salida ejemplo="nombres-en-python/iterar" paso="pasos" />
+
+En ningún momento hay una lista con todas las posiciones. Cada una se calcula cuando el `for` la pide. Con un generador, como los de <C id="evaluacion-perezosa">Calcular solo cuando hace falta</C>, el mismo recorrido son cuatro líneas, y Python escribe por ti los dos métodos.
+
+## Lo que promete Python y lo que hace CPython
+
+<Desarrolla tema="lenguaje-frente-a-cpython" />
+
+Python está descrito en un manual. CPython es un programa que ejecuta lo que dice ese manual, el que se descarga de python.org y el que casi seguro tienes tú. Hay otros, como Jython e IronPython <F id="09-2026-python-glossary" en="«CPython»" />. El manual separa lo que vale para todos de lo que solo hace uno, y lo segundo va marcado como *CPython implementation detail*. Que `id(x)` sea la dirección de memoria de `x` es una de esas marcas <F id="08-guide-2026-python-datamodel" en="§3.1" />.
+
+Otra es cuándo desaparece un objeto. Python llama a `__del__`, si la clase lo tiene, cuando se va a deshacer de él:
+
+<Codigo ejemplo="nombres-en-python/lenguaje-o-cpython" archivo="adios.py" />
+
+<Salida ejemplo="nombres-en-python/lenguaje-o-cpython" paso="adios" />
+
+Al quitar el primer nombre no pasa nada. Al quitar el segundo, la partícula se va en ese mismo instante, antes de que se escriba `fin`. <Epi c="implementacion">CPython lleva en cada objeto la cuenta de sus referencias y a casi todos los libera cuando llega a cero.</Epi> El lenguaje promete bastante menos. Una implementación puede dejarlo para después o no recoger nunca nada, siempre que no se lleve algo que todavía se pueda alcanzar <F id="08-guide-2026-python-datamodel" en="§3.1" />. Quien cierra sus archivos olvidándose de ellos tiene un programa que funciona en CPython y que en otro sitio los puede dejar abiertos. Para eso está `with`, que los cierra al salir del bloque haya o no quien los recoja.
+
+La tercera es qué objetos se comparten. Ya sabes que CPython 3.14 tiene hechos los enteros de −5 a 256 y fabrica los demás. `int("257")` convierte un texto en un entero:
+
+<Codigo ejemplo="nombres-en-python/lenguaje-o-cpython" archivo="iguales.py" />
+
+<Predice
+  id="dos-257"
+  pregunta="¿Cuáles son el mismo objeto?"
+  ejemplo="nombres-en-python/lenguaje-o-cpython"
+  paso="iguales"
+>
+  <Opcion salida={'a is b: False\na is c: False'}>Ninguno, son tres 257 distintos</Opcion>
+  <Opcion salida={'a is b: True\na is c: False'}>`a` y `b`, y `c` es otro</Opcion>
+  <Opcion salida={'a is b: True\na is c: True'}>Los tres</Opcion>
+  <Respuesta>
+  Con la regla de los enteros pequeños tendrían que ser tres. Pero los dos 257 están escritos en el programa, y CPython guarda una sola vez cada constante que se repite en un mismo trozo de código. El de `c` se calcula al ejecutar.
+
+  <Salida ejemplo="nombres-en-python/lenguaje-o-cpython" paso="iguales" />
+
+  </Respuesta>
+</Predice>
+
+<Epi c="observacion">Si escribes esas líneas una a una en la consola de Python, `a is b` da `False`,</Epi> porque cada línea se traduce por separado. El mismo código da dos respuestas según dónde lo pongas, y las dos son correctas, porque el manual no promete ninguna. Comparar números con `is` es tan mala idea que Python avisa cuando lo ve escrito:
+
+<Salida ejemplo="nombres-en-python/lenguaje-o-cpython" paso="aviso" />
+
+<Comparativa titulo="Con qué puedes contar en cualquier Python">
+
+| Lo que ves en tu máquina | ¿Lo promete el lenguaje? |
+|---|---|
+| `id(x)` no cambia mientras `x` exista | Sí |
+| `id(x)` es una dirección de memoria | No, es de CPython |
+| Dos `[]` escritos por separado son dos listas | Sí |
+| Dos `1` escritos por separado son el mismo objeto | No |
+| Un objeto se va en cuanto pierde su último nombre | No, es de CPython |
+| Un diccionario se recorre en el orden en que se llenó | Sí, desde Python 3.7 |
+
+</Comparativa>
+
+La última fila ha cambiado de lado. En Python 3.6 ese orden era un detalle de CPython, y la 3.7 lo convirtió en promesa <F id="09-2026-python-library-stdtypes" en="«Mapping types»" />. Al contrario también puede pasar. Lo que hoy hace CPython sin prometerlo, mañana lo puede hacer de otra manera, y con los enteros pequeños ya ha ocurrido, porque desde la 3.15 llegan hasta 1024 <F id="python-2025-registro-de-cambios-3-15-0a1" en="gh-133059" />.
+
+## El mismo igual en C, en Java y en Python
+
+<Desarrolla tema="variables-en-c-java-y-python" />
+
+Tres programas crean una partícula `p`, escriben `q = p` y cambian `q`. Después hacen lo mismo con dos números. En C:
+
+<Codigo ejemplo="nombres-en-python/tres-modelos" archivo="asigna.c" />
+
+<Salida ejemplo="nombres-en-python/tres-modelos" paso="c" />
+
+En Java:
+
+<Codigo ejemplo="nombres-en-python/tres-modelos" archivo="Asigna.java" />
+
+<Salida ejemplo="nombres-en-python/tres-modelos" paso="java" />
+
+Y en Python:
+
+<Codigo ejemplo="nombres-en-python/tres-modelos" archivo="asigna.py" />
+
+<Salida ejemplo="nombres-en-python/tres-modelos" paso="python" />
+
+<Lamina id="lam-tres-modelos-de-variable" />
+
+En C, `q = p` copia los ocho bytes de la partícula. Hay dos, y la primera no se entera de lo que le pasa a la segunda. `m = n` copia otros cuatro.
+
+En Java, `p` y `q` guardan una referencia cada una, y el igual copia la referencia. Hay una sola partícula. `n` y `m` son de tipo `int`, no guardan referencias, y el igual copia el número. Con objetos y con números, el igual copia lo que hay en la variable, y lo que cambia es qué hay en ella.
+
+En Python, `p`, `q`, `n` y `m` son cuatro nombres. `q = p` y `m = n` hacen lo mismo, ligar un segundo nombre. `m = 6` liga `m` a otro objeto y deja a `n` con el 5, y `q.x = 9` cambia el único objeto que hay.
+
+<Comparativa titulo="Las mismas preguntas en los tres">
+
+| | C | Java | Python |
+|---|---|---|---|
+| Qué hay en una variable | El valor entero | Un número (o `boolean`), o una referencia | Una referencia a un objeto |
+| Quién tiene el tipo | La variable | La variable, y además el objeto | El objeto |
+| Qué hace `q = p` con una partícula | Copia sus bytes | Copia la referencia | Liga `q` al mismo objeto |
+| Cómo se pregunta si son la misma | Comparando sus direcciones, `&p == &q` | `p == q` | `p is q` |
+
+</Comparativa>
+
+La salida de Java y la de Python coinciden, y por fuera los dos modelos se confunden. La diferencia está en el 5. En Java, `n` guarda los 32 bits del número y para sumarle uno basta con tenerlos. En Python hay que ir hasta un objeto que lleva dentro su tipo, además del 5. <Epi c="observacion">En CPython 3.14, `sys.getsizeof(5)` dice que ese objeto ocupa 28 bytes.</Epi> A cambio, la regla es una sola, y una lista puede tener un número en una casilla y una función en la siguiente.
+
+Rust hace otra cosa con el mismo signo. Con una partícula como esta, `let q = p;` se la lleva a `q`, y el compilador no deja volver a usar `p` (<C id="propiedad-en-rust">En Rust cada valor tiene un dueño</C>).
+
+Para saber cuándo sobra un objeto, CPython tiene que apuntar cada nombre que se liga a él y cada nombre que se va. Lo apunta dentro del propio objeto, al lado de su tipo, y con un 5, que está en todas partes, eso da más trabajo del que parece. Para verlo hay que dejar el manual y mirar los bytes, y es lo que hace <C id="pyobject">En CPython todo es un PyObject</C>.
+
+## Ejercicios
+
+<Ejercicio id="cuantas-listas" titulo="Cuántas listas hay" tipo="lapiz">
+
+Dibuja los nombres `a`, `b` y `c` y todas las listas que hay al terminar este programa, con una flecha por cada referencia. ¿Cuántas listas son? ¿Qué escriben los dos `print`?
+
+<Codigo ejemplo="nombres-en-python/ej-dibujo" archivo="dibujo.py" region="programa" />
+
+<Pista>
+
+Cada par de corchetes escrito en el programa hace una lista, y `copy()` hace otra. Todo lo demás son flechas.
+
+</Pista>
+
+<Solucion>
+
+Hay cuatro listas. Dos salen de los corchetes `[0, 3]`, una es la de `b`, y la otra, la copia.
+
+- `a` se refiere a `[0, 3, 8]`.
+- Las casillas 0 y 1 de `b` se refieren a esa misma lista. La 2, a la otra `[0, 3]`, que acaba siendo `[0, 3, 9]`.
+- `c` empieza con las mismas tres referencias que `b`. `c[0] = 7` liga su primera casilla a un 7, y como la lista de `c` es otra, `b` no lo nota. Las casillas 1 y 2 siguen compartidas.
+
+El programa se comprueba a sí mismo contando identidades distintas con un conjunto:
+
+<Codigo ejemplo="nombres-en-python/ej-dibujo" archivo="dibujo.py" region="comprobar" />
+
+<Salida ejemplo="nombres-en-python/ej-dibujo" paso="ejecutar" />
+
+El error más probable es pensar que `copy()` ha separado también lo de dentro, y poner `[0, 3]` en la casilla 2 de `c`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="iguales-y-unidas" titulo="Dos listas distintas que cambian a la vez" tipo="instrumento">
+
+En el instrumento, consigue dos nombres `a` y `b` que cumplan tres cosas: `a == b` da `True`, `a is b` da `False` y, al hacer un cambio por `a`, se nota en `b`. Tiene que salir en tres líneas.
+
+<Pista>
+
+Si las listas son distintas, `a.append(8)` solo se nota en una. Lo que compartan tiene que estar en una casilla.
+
+</Pista>
+
+<Solucion>
+
+`a = [[0, 3]]`, `b = a.copy()` y `a[0].append(8)`.
+
+La copia es otra lista con la misma referencia en su única casilla. Después del `append`, las dos valen `[[0, 3, 8]]`. Si en la tercera línea escribes `a[0] = [0, 3, 8]`, las dos dejan de ser iguales, porque eso liga la casilla de `a` a otro objeto y la de `b` se queda con el de antes. A la izquierda del igual hay corchetes las dos veces que se cambia algo. Lo que hay que mirar es de quién es la casilla.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="caja-compartida" titulo="Dos cajas que se mezclan" tipo="codigo">
+
+Este programa hace dos cajas vacías, mete un 3 en una y aparece en las dos. Y la lista `mias`, que era tuya, acaba con un 8 que no has puesto tú.
+
+<Codigo ejemplo="nombres-en-python/ej-caja" archivo="mala.py" />
+
+<Salida ejemplo="nombres-en-python/ej-caja" paso="mala" />
+
+Arregla las dos cosas cambiando solo `__init__`.
+
+<Pista>
+
+Son dos alias distintos. Con `None` arreglas el primero. El segundo sigue ahí, porque la caja guarda la lista que le dan.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="nombres-en-python/ej-caja" archivo="buena.py" region="arreglo" />
+
+<Salida ejemplo="nombres-en-python/ej-caja" paso="buena" />
+
+`list(dentro)` hace una lista nueva con los elementos de lo que le den, en cada llamada. Así la caja tiene la suya y la tuya no la toca nadie. De paso, el valor por defecto puede ser una tupla vacía, que se comparte entre todas las cajas sin peligro, y la clase acepta cualquier cosa que se pueda recorrer.
+
+El error más probable es arreglar solo el valor por defecto, comprobar las dos cajas vacías y dar el trabajo por hecho. También habría que preguntarse si quien llama quería compartir la lista. Si es así, tiene que decirlo la documentación de la clase, porque desde fuera no se ve.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tupla-que-falla" titulo="Una suma que falla y funciona" tipo="lapiz">
+
+`t` es una tupla con una lista dentro.
+
+<Codigo ejemplo="nombres-en-python/ej-tupla" archivo="tupla.py" />
+
+La línea del `+=` lanza un `TypeError`. Sin ejecutarlo, ¿qué escribe el `print` del final? Explica por qué hay error y por qué queda así la tupla.
+
+<Pista>
+
+`x += y` hace dos cosas, y la segunda es ligar. Escríbelas por separado con `t[0]` en el lugar de `x`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="nombres-en-python/ej-tupla" paso="tupla" />
+
+Los dos pasos, uno detrás de otro:
+
+<Codigo ejemplo="nombres-en-python/ej-tupla" archivo="por-dentro.py" />
+
+<Salida ejemplo="nombres-en-python/ej-tupla" paso="por-dentro" />
+
+Primero se le pide a la lista que se sume `[8]`, y la lista puede y lo hace. Después hay que guardar el resultado en la casilla 0 de la tupla, y eso la tupla no lo permite, aunque lo que se quiere guardar sea lo que ya había. El `TypeError` llega cuando la lista ya ha crecido, y nadie la devuelve a como estaba. `t[0].append(8)` hace solo la primera mitad y no falla.
+
+La referencia advierte de que una asignación con `+=` puede dar errores inesperados en casos como este y de que forma parte del modelo de datos <F id="08-guide-2026-python-datamodel" en="§3.3.8, `__iadd__`" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="deshacer" titulo="Un botón de deshacer" tipo="diseno">
+
+Una caja tiene diez mil partículas, cada una con su posición y su velocidad. En cada paso se mueven todas, y quieres poder volver atrás los últimos cien pasos. Piensa qué guardas antes de cada paso con cada una de estas ideas, cuántos objetos nuevos cuesta y qué puede salir mal:
+
+1. Las partículas son listas `[x, v]` que se cambian, y guardas `caja`.
+2. Lo mismo, y guardas `caja.copy()`.
+3. Lo mismo, y guardas `copy.deepcopy(caja)`.
+4. Las partículas son tuplas `(x, v)`, que se sustituyen al mover, y guardas `caja.copy()`.
+
+<Pista>
+
+Pregúntate en cada caso qué comparte lo guardado con la caja de ahora, y si eso compartido puede cambiar.
+
+</Pista>
+
+<Solucion>
+
+La primera guarda cien veces la misma lista, y deshacer no hace nada. La segunda guarda cien listas distintas con las mismas diez mil partículas dentro, y deshacer tampoco devuelve ninguna a su sitio. Las dos parecen funcionar mientras solo pruebes a añadir o a quitar partículas con la segunda.
+
+La tercera funciona. En cada paso hace 10 001 listas, y con cien pasos guardados hay más de un millón.
+
+La cuarta también funciona, y al guardar hace una lista. Al mover aparecen diez mil tuplas nuevas, que son las de la posición nueva y hacen falta de todas formas. Las viejas siguen vivas porque la copia se refiere a ellas:
+
+<Codigo ejemplo="nombres-en-python/ej-deshacer" archivo="deshacer.py" />
+
+<Salida ejemplo="nombres-en-python/ej-deshacer" paso="ejecutar" />
+
+Si en un paso solo se mueven tres partículas, la cuarta idea comparte con el pasado las otras 9997, y la tercera las vuelve a copiar todas. De ahí salen las estructuras de <C id="inmutabilidad">Datos que no cambian nunca</C>, que evitan también copiar la lista de diez mil referencias.
+
+El error más probable está en `deshacer`. Si escribes `caja = historia.pop()` dentro de la función, ligas un nombre local y la caja de fuera se queda como estaba. Con `caja[:]` se cambia el contenido de la que tienen todos.
+
+</Solucion>
+
+</Ejercicio>

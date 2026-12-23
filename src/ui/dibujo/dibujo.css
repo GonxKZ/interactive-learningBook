@@ -221,11 +221,11 @@
     --tenue: 1;
   }
 
-  .dibujo .vinculo {
+  .dibujo :is(.vinculo, .verbo) {
     display: none;
   }
 
-  .dibujo .vinculo[data-encendida] {
+  .dibujo :is(.vinculo, .verbo)[data-encendida] {
     display: inline;
   }
 
@@ -243,7 +243,7 @@
     }
   }
 
-  .dibujo .vinculo .rotulo text {
+  .dibujo .verbo .rotulo text {
     fill: var(--acento);
   }
 
@@ -251,11 +251,11 @@
     stroke-width: calc(3.5 / var(--zoom));
   }
 
-  .dibujo .vinculo[data-tocada] .verbo__fondo {
+  .dibujo .verbo[data-tocada] .verbo__fondo {
     fill: var(--acento);
   }
 
-  .dibujo .vinculo[data-tocada] .rotulo text {
+  .dibujo .verbo[data-tocada] .rotulo text {
     fill: var(--sobre-acento);
   }
 
@@ -266,14 +266,14 @@
     stroke-linejoin: round;
   }
 
-  .dibujo .vinculo .verbo__fondo {
+  .dibujo .verbo__fondo {
     fill: var(--papel);
     stroke: var(--acento);
     stroke-width: calc(1 / var(--zoom));
   }
 
   /* Un verbo que no se leería no deja su fondo vacío. */
-  .dibujo .vinculo:has(.rotulo[data-ilegible]) .verbo__fondo {
+  .dibujo .verbo:has(.rotulo[data-ilegible]) .verbo__fondo {
     visibility: hidden;
   }
 

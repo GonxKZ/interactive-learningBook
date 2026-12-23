@@ -1,0 +1,106 @@
+{
+  "id": "limites-del-recolector/archivos",
+  "huella": "8a30a94ba05822b06fca4f3424e1f0e98ebd64012968e3fcf0de7da87b7c8f82",
+  "huellas": {
+    "manifiesto": "51b72324b58f00b3873edb557e62ea5c04fbc7e08f551ab24023f3c259397b71",
+    "archivos": [
+      {
+        "nombre": "Abre.java",
+        "huella": "c0108c6ba13f926d0544e4a5f3596213f04b4b89030a1ca299eca84e61214f3e"
+      },
+      {
+        "nombre": "Recoge.java",
+        "huella": "d58a765b17ef47992bed93dde76abffa9441a03dc0dacfe59d263cd5a5b948ec"
+      },
+      {
+        "nombre": "Cierra.java",
+        "huella": "15a65ee7f6c6bcf63607470d2f31c19aa931a9afe97ff74ea41c6f7070c4a37f"
+      },
+      {
+        "nombre": "abre.py",
+        "huella": "cd4625d7efb8c565c51bf0bd5c9dbfdfe4ed7d178262e8f8b2e757767f466444"
+      },
+      {
+        "nombre": "guarda.py",
+        "huella": "0560ef30346a2b535d3b1af622af1a7ae41468af25b80d1f71fd0efcadebae5c"
+      },
+      {
+        "nombre": "saludo.txt",
+        "huella": "133ee989293f92736301280c6f14c89d521200c17dcdcecca30cd20705332d44"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:21:56.442Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 28.53
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "javac Abre.java && ulimit -n 256 && java Abre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abiertos 252, y el siguiente falla: saludo.txt (Too many open files)\n",
+      "errores": ""
+    },
+    {
+      "id": "registro",
+      "orden": "javac Abre.java && ulimit -n 256 && java -Xlog:gc:stdout:tags Abre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[gc] Using G1\nabiertos 252, y el siguiente falla: saludo.txt (Too many open files)\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "javac Abre.java Recoge.java && ulimit -n 256 && for cada in 100 200; do echo \"cada $cada\"; for vez in 1 2 3 4 5; do java Recoge \"$cada\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada 100\nabiertos los 1000\nabiertos los 1000\nabiertos los 1000\nabiertos los 1000\nabiertos los 1000\ncada 200\nabiertos 451, y el siguiente falla\nabiertos los 1000\nabiertos los 1000\nabiertos 451, y el siguiente falla\nabiertos 252, y el siguiente falla\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "ulimit -n 256 && python3 abre.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abiertos los 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "ulimit -n 256 && python3 -X dev abre.py 2>&1 | head -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abre.py:7: ResourceWarning: unclosed file <_io.TextIOWrapper name='saludo.txt' mode='r' encoding='UTF-8'>\n",
+      "errores": ""
+    },
+    {
+      "id": "en-circulo",
+      "orden": "ulimit -n 256 && python3 guarda.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abiertos 253, y el siguiente falla: [Errno 24] Too many open files: 'saludo.txt'\n",
+      "errores": ""
+    },
+    {
+      "id": "cierra",
+      "orden": "javac Cierra.java && ulimit -n 256 && java Cierra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abiertos los 1000\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "limites-del-recolector/finalizar",
+  "huella": "2e2736bfb33b226d78b76b491c5b9b3cf09821f610496d68125eff63148acce7",
+  "huellas": {
+    "manifiesto": "240d83936b8db036fc8591dd5fb3cf143a9440422cc590c14a337319306b2a6d",
+    "archivos": [
+      {
+        "nombre": "Vuelve.java",
+        "huella": "7784f1578ce6b42975c218ad898a312ac26889aee0255ebc44d9883d839ab378"
+      },
+      {
+        "nombre": "Limpia.java",
+        "huella": "bd2703c66aec4078b972ab97091f0d58f87e0645bf3ee8d950218794440a2945"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:19:29.200Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 32.58
+  },
+  "pasos": [
+    {
+      "id": "vuelve",
+      "orden": "javac -Xlint:-removal Vuelve.java 2> n; java Vuelve",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "finalize de Ana, en el hilo Finalizer\ndespués de la primera: vuelve a estar\ndespués de la segunda: no está\n",
+      "errores": ""
+    },
+    {
+      "id": "apagado",
+      "orden": "javac -Xlint:-removal Vuelve.java 2> n; java --finalization=disabled Vuelve",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "después de la primera: no está\ndespués de la segunda: no está\n",
+      "errores": ""
+    },
+    {
+      "id": "limpia",
+      "orden": "javac Limpia.java && java Limpia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se usa a\nse cierra a\nnadie tiene ya ni b ni c\nse cierra b\nfin\n",
+      "errores": ""
+    }
+  ]
+}

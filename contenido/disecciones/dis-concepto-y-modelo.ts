@@ -38,7 +38,7 @@ const diseccion: Diseccion = {
     encargo: [{ linea: 7, columna: 9, lineaFinal: 7, columnaFinal: 56 }],
     dato: [{ linea: 8, columna: 9, lineaFinal: 8, columnaFinal: 16 }],
     puntero: [{ linea: 10, columna: 5, lineaFinal: 10, columnaFinal: 39 }],
-    constructor: [{ linea: 12, columna: 5, lineaFinal: 12, columnaFinal: 42 }],
+    creador: [{ linea: 12, columna: 5, lineaFinal: 12, columnaFinal: 42 }],
   },
   piezas: [
     {
@@ -92,7 +92,7 @@ const diseccion: Diseccion = {
       sinElla: 'No se podrían poner cajas con cosas distintas en el mismo vector.',
     },
     {
-      id: 'constructor',
+      id: 'creador',
       padre: null,
       nombre: 'El constructor',
       categoria: 'norma',
@@ -103,7 +103,7 @@ const diseccion: Diseccion = {
     },
   ],
   relaciones: [
-    { tipo: 'alimenta', desde: 'constructor', hacia: 'modelo', explicacion: 'Le da el tipo y el objeto.' },
+    { tipo: 'alimenta', desde: 'creador', hacia: 'modelo', explicacion: 'Le da el tipo y el objeto.' },
     { tipo: 'describe', desde: 'concepto', hacia: 'modelo', explicacion: 'Dice qué tiene que saber hacer.' },
     { tipo: 'alimenta', desde: 'dato', hacia: 'encargo', explicacion: 'Es lo que se dibuja.' },
     { tipo: 'apunta', desde: 'puntero', hacia: 'modelo', explicacion: 'Hay uno, y no se sabe de qué tipo.' },
@@ -114,7 +114,7 @@ const diseccion: Diseccion = {
       id: 'al-guardar',
       titulo: 'Se guarda un círculo',
       pasos: [
-        { pieza: 'constructor', texto: '`T` es `Circulo`.' },
+        { pieza: 'creador', texto: '`T` es `Circulo`.' },
         { pieza: 'modelo', texto: 'El compilador escribe `Modelo<Circulo>`.' },
         { pieza: 'dato', texto: 'El círculo se mueve dentro.' },
         { pieza: 'puntero', texto: 'Queda un puntero a `Concepto`. Aquí ya no se sabe que era un círculo.' },

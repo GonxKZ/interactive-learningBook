@@ -15,7 +15,7 @@ La comparación da un 1 o un 0, y `base` avanza media lista o se queda donde est
 
 <Salida ejemplo="arboles-para-la-cache/busquedas" paso="resumen" />
 
-Son ciclos por búsqueda. `con-saltos` es `std::lower_bound` y `sin-saltos`, la de arriba.
+Son ciclos por búsqueda, y ya se han restado los 26 que cuesta medir sin buscar nada. `con-saltos` es `std::lower_bound` y `sin-saltos`, la de arriba.
 
   </Respuesta>
 </Predice>
@@ -170,7 +170,7 @@ Hay dos razones. La primera se ve abriendo el nodo. Cada hijo necesita un punter
 
 La segunda es que las líneas de un nodo no se esperan una detrás de otra. En cuanto se sabe dónde empieza, se sabe dónde están todas, y el procesador las pide a la vez. Ir a buscar cuatro cuesta poco más que ir a buscar una. Lo que no se puede adelantar es el nodo siguiente, porque su dirección está escrita en este. El modelo de los viajes cuenta líneas, y lo que de verdad hace esperar son los pisos.
 
-Es la cuenta de Bayer y McCreight con otros números, una espera larga al principio y después cada cosa barata. Por eso sale parecida, con un mínimo ancho y bastantes claves por nodo. Pasado el mínimo, el de 4 KiB vuelve a perder, porque leer sesenta y cuatro líneas y comparar cientos de claves también es trabajo.
+Es la cuenta de Bayer y McCreight con otros números, una espera larga al principio y después cada cosa barata. Por eso sale parecida, con un mínimo ancho y bastantes claves por nodo. Pasado el mínimo, el de 4 KiB vuelve a perder, porque leer sesenta y cuatro líneas y comparar cientos de claves también es trabajo. Buscando por mitades dentro del nodo se tocarían muchas menos, pero cada una se pediría cuando hubiera llegado la anterior, y se volvería a esperar en fila.
 
 <Laboratorio id="lab08" escena="arboles/arbol-b-frente-a-binario" />
 
@@ -204,7 +204,7 @@ La primera es la del principio, quitar el salto. Con mil claves todo está en la
 
 <Diseccion id="dis-avanzar-sin-saltar" />
 
-Sin el `if`, GCC hace las dos cosas con una instrucción que elige un número u otro, un <T id="movimiento-condicional">movimiento condicional</T>. No hay nada que adivinar. Los 85 ciclos son diez vueltas a unos ocho cada una.
+Sin el `if`, GCC hace las dos cosas con una instrucción que elige un número u otro, un <T id="movimiento-condicional">movimiento condicional</T>. No hay nada que adivinar. Los 83 ciclos de la tabla, con el trabajo de medir ya restado, son diez vueltas a unos ocho cada una.
 
 <RayosX id="rx-busqueda-sin-saltos" />
 
@@ -212,7 +212,7 @@ Mira la segunda columna. Clang hace justo lo contrario. En `std::lower_bound` po
 
 <Salida ejemplo="arboles-para-la-cache/busquedas" paso="clang" />
 
-Slotin avisa de que el truco es frágil <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Removing Branches»" />. Escribir la función sin `if` es una sugerencia. Para saber qué ha salido hay que mirar el ensamblador, o medir. Y la segunda tabla sirve también de prueba de que la diferencia la hacen los saltos, porque lo único que ha cambiado es quién los tiene.
+Slotin avisa de que el truco es frágil <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Removing Branches»" />. Escribir la función sin `if` es una sugerencia. Para saber qué ha salido hay que mirar el ensamblador, o medir. Y la segunda tabla sirve también de prueba de que la diferencia la hacen los saltos, porque lo que ha cambiado de una función a la otra es quién los tiene.
 
 ## Equivocarse la mitad de las veces y ganar
 
@@ -296,7 +296,7 @@ Con diez millones es dos veces más rápida que `std::lower_bound`. En su proces
 
 Falta una parte de la espera. El programa usa direcciones virtuales, y antes de leer cada clave el procesador tiene que saber en qué página de memoria está de verdad. Las últimas traducciones se guardan en la <T id="tlb">TLB</T>, que tiene su capítulo en <C id="tlb">Una caché para las traducciones</C>. La grande de este procesador guarda 3072 <F id="amd-2023-sog-zen4-57647" en="§2.7.2" />. Con páginas de 4 KiB, eso son 12 MiB.
 
-Un array de diez millones de enteros ocupa 38. En la tabla de los bloques se ve qué supone. Con un millón de claves, la búsqueda binaria tocaba diez páginas distintas. Con diez millones son trece o catorce, y las de los últimos pasos cambian en cada búsqueda y no están ni en la TLB. Para cada una hay que bajar por la tabla de páginas, que también es un árbol, también está en la memoria, y cuyos nodos pueden no estar en la caché. Se paga un árbol para bajar un piso del otro.
+Un array de diez millones de enteros ocupa 38. En la tabla de los bloques se ve qué supone. Con un millón de claves, la búsqueda binaria tocaba diez páginas distintas. Con diez millones son trece o catorce, y las de los últimos pasos cambian en cada búsqueda y casi nunca están en la TLB. Para cada una hay que bajar por la tabla de páginas, que también es un árbol, también está en la memoria, y cuyos nodos pueden no estar en la caché. Se paga un árbol para bajar un piso del otro.
 
 La salida es la misma que en el resto del capítulo, bloques más grandes. Con <T id="pagina-enorme">páginas enormes</T>, de 2 MiB, el array entero son veinte páginas y caben todas hasta en la TLB pequeña. En <C id="paginas-enormes">Páginas enormes</C> hay un programa que separa lo que cuesta traducir de lo que cuesta leer. Salta al azar por una región de memoria tocando una línea en cada página, y hace el mismo recorrido con los dos tamaños:
 

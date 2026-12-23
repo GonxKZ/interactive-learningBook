@@ -1,0 +1,563 @@
+De dos números, queremos quedarnos con el mayor. `std::max` lo da, y como a una referencia se le suele llamar «otro nombre del objeto», parece natural ponerle un nombre al que gane y ahorrarse la copia.
+
+<Codigo ejemplo="referencias/maximo" archivo="maximo.cpp" resalta="5" />
+
+<Predice id="el-mayor-de-dos" pregunta="Compila con `-Wall` sin un solo aviso. ¿Qué escribe?">
+  <Opcion>7</Opcion>
+  <Opcion>3</Opcion>
+  <Opcion correcta>Cualquier cosa</Opcion>
+  <Respuesta>
+
+Sin optimizar, GCC ha escrito esto:
+
+<Salida ejemplo="referencias/maximo" paso="sin-optimizar" />
+
+Con `-O2` escribe otra cosa, y avisa desde dentro de la biblioteca de que hay algo sin inicializar:
+
+<Salida ejemplo="referencias/maximo" paso="optimizado" />
+
+Clang, sin optimizar, ha escrito un 7. Es el peor de los tres resultados, porque el programa parece correcto.
+
+  </Respuesta>
+</Predice>
+
+`mejor` es otro nombre de un objeto que ya no existe. El 7 se guardó en algún sitio para poder dárselo a `std::max`, y ese sitio se acabó en el punto y coma de la línea 5. El nombre sigue ahí, sin nada detrás.
+
+«Otro nombre» es una buena primera idea, y la propia norma la usa <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.3, párr. 1, nota 1" />. Se queda corta en dos sitios. No dice de quién es la vida del objeto, que es lo que ha fallado aquí. Y no explica por qué una `struct` con una referencia dentro ocupa 8 bytes, cuando un nombre no debería ocupar nada.
+
+## Lo que dice la norma
+
+<Desarrolla tema="que-dice-la-norma" />
+
+Una <Define id="referencia">referencia</Define> se declara con un `&` pegado al nombre, y siempre a partir de algo que existe. Una variable de C++ puede ser un objeto o una referencia, y como una referencia no es un objeto, hay cosas que con ella no se pueden hacer:
+
+<Codigo ejemplo="referencias/cuatro" archivo="prohibido.cpp" />
+
+<Salida ejemplo="referencias/cuatro" paso="prohibido" />
+
+No hay punteros a referencias, ni arrays de referencias, ni referencias a referencias, y no se puede declarar una sin decir a qué se liga <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.3, párr. 5" />. Un puntero necesita la dirección de un objeto y un array está hecho de objetos seguidos. Una referencia no es ninguno.
+
+Sí puede haber una referencia a un puntero, `int*& p`, porque un puntero es un objeto como otro cualquiera. Es lo que recibe una función que tiene que cambiar adónde señala el puntero de quien la llama.
+
+Las que se escriben con dos `&`, como `int&&`, siguen estas mismas reglas y se diferencian en a qué se pueden ligar. Se ven en <C id="categorias-de-valor">Categorías de valor</C> y se usan en <C id="mover">Mover un objeto</C>.
+
+## Ligar una vez y asignar las que quieras
+
+<Desarrolla tema="ligar-y-asignar" />
+
+<Codigo ejemplo="referencias/ligar" archivo="ligar.cpp" resalta="5,6,7" />
+
+<Predice id="ligar-o-asignar" pregunta="¿Qué escribe la primera línea de la salida, con `casa`, `visita` y `marcador`?" ejemplo="referencias/ligar" paso="ejecutar">
+  <Opcion salida="10 99 99">10 99 99</Opcion>
+  <Opcion salida="20 99 20">20 99 20</Opcion>
+  <Opcion salida="20 99 99">20 99 99</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="referencias/ligar" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+El `=` de la línea 5 liga. Dice que `marcador` es `casa`, y eso ya no se puede cambiar <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.4, párr. 2" />. El de la línea 6 asigna. Copia el 20 que hay en `visita` y lo guarda en `casa`, porque escribir `marcador` es escribir `casa`. Cuando `visita` cambia después, a `casa` no le pasa nada.
+
+La segunda línea de la salida lo confirma con las direcciones. Después de la asignación, `&marcador` sigue siendo la dirección de `casa`.
+
+<Laboratorio id="lab05" escena="categorias/ligar-o-asignar" />
+
+Al copiar desde una referencia se copia el objeto, y lo que nace es otro. Tampoco `auto` conserva el `&`, y para tener otro nombre hay que escribirlo, `auto& otra = marcador;` (<C id="deduccion-con-auto">Lo que deducen auto y decltype</C>).
+
+<Codigo ejemplo="referencias/copiar" archivo="copiar.cpp" resalta="5-7" />
+
+<Salida ejemplo="referencias/copiar" paso="ejecutar" />
+
+Son dos operaciones distintas que se escriben con el mismo signo, y la que toca depende de si la línea declara la referencia o la usa. Pasar un argumento y devolver un resultado cuentan como declarar, así que ahí también se liga.
+
+## Cuatro palabras que se confunden
+
+<Desarrolla tema="cuatro-cosas-distintas" />
+
+<Mito n={4} />
+
+Hablando se cambian unas por otras, y casi nunca pasa nada. Al leer un error o decidir qué recibe una función sí hace falta separarlas:
+
+<Lamina id="lam-referencia-y-puntero" recorrido="del-programa-a-la-memoria" />
+
+En este programa se le suma 1 a tres de ellas:
+
+<Codigo ejemplo="referencias/cuatro" archivo="cuatro.cpp" resalta="13-15" />
+
+<Salida ejemplo="referencias/cuatro" paso="cuatro" />
+
+La referencia ha cambiado el entero. El puntero ha pasado al entero siguiente, 4 bytes más allá, porque sabe de qué tipo es lo que señala. La dirección, guardada como un número, ha avanzado un byte.
+
+<Comparativa titulo="Qué se puede hacer con cada una">
+
+| | Identificador | Referencia | Puntero | Dirección |
+|---|---|---|---|---|
+| Qué es | Una palabra del código | Otro nombre de un objeto | Un objeto que guarda dónde está otro | El sitio |
+| Puede no llevar a nada | No, si se ha declarado | No, en un programa correcto | Sí, con `nullptr` | Sí, hay sitios sin ningún objeto |
+| Cambiar a otro objeto | No | No | Sí | Es un número, y se puede guardar otro |
+| Sumarle 1 | Suma 1 al objeto | Suma 1 al objeto | Pasa al objeto siguiente | Pasa al byte siguiente |
+| Hacer un array de ellos | No | No | Sí | Sí, de números |
+
+</Comparativa>
+
+En otros lenguajes se usa la misma palabra para otra cosa. Lo que Java llama referencia es un valor que se guarda en una variable y que lleva a un objeto, y el `=` cambia a cuál. Se parece a un puntero de C++ sin las sumas. El mismo marcador de antes, en Java, se va con la visita y deja la casa como estaba:
+
+<Codigo ejemplo="referencias/otros" archivo="Marcador.java" resalta="9,10" />
+
+<Salida ejemplo="referencias/otros" paso="java" />
+
+Por eso «pasar por referencia» confunde tanto cuando se habla de Java, y tiene su apartado en <C id="objetos-en-java">Qué hay dentro de un objeto de Java</C>.
+
+De vuelta a C++, un mismo objeto puede tener varios nombres, como `casa` y `marcador`, o ninguno. El entero que crea `new int` no tiene. Se llega a él con un puntero, y si se quiere darle un nombre se puede ligar una referencia, `int& n = *p;`.
+
+## Cuándo ocupa sitio
+
+<Desarrolla tema="cuando-ocupa-memoria" />
+
+La norma dice que no está especificado si una referencia necesita almacenamiento <F id="07-spec-2026-eel-dcl-ref" en="[dcl.ref], párr. 4" />. Lo deja a cada compilador, y la respuesta depende de para qué se use:
+
+<Codigo ejemplo="referencias/ocupa" archivo="ocupa.cpp" resalta="5,10,13" />
+
+<Salida ejemplo="referencias/ocupa" paso="ejecutar" />
+
+`Atada` ocupa 8 bytes, igual que la que lleva un puntero. Cada objeto `Atada` puede estar ligado a un entero distinto, y lo único que tiene para saber a cuál es lo que lleve dentro. <Epi c="implementacion">GCC y Clang guardan ahí la dirección.</Epi>
+
+La última línea dice 4, y no es lo que ocupa `r`. `sizeof` de una referencia da el tamaño del objeto <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.5, párr. 2" />, como cualquier otra cosa que se le haga. No hay ninguna manera de preguntar por la referencia misma, y por eso para verla ha hecho falta meterla en una `struct`.
+
+La de una variable local suele desaparecer. Si el compilador sabe que `r` es `n`, escribe `n` donde pone `r` y no guarda nada.
+
+## El mismo código que un puntero
+
+<Desarrolla tema="mismo-codigo-que-un-puntero" />
+
+Una función no puede saber qué objeto le van a dar, así que ahí sí hay que pasar algo. <Epi c="abi">La ABI de Itanium dice que un parámetro de tipo referencia se pasa como un puntero al objeto</Epi> <F id="06-2026-itanium-cxx-abi" en="§3.1.2.5" />.
+
+<RayosX id="rx-referencia-como-puntero" />
+
+Las dos primeras funciones son la misma instrucción. La dirección llega en `rdi` y se escribe un 7 en ese sitio. En `local`, la referencia se ha ido.
+
+Lo que las distingue está en el tipo, y se acaba al compilar. A la que recibe `int&` no se le puede dar un nulo, ni cambiarle el objeto, ni sumarle uno para pasar al siguiente. El compilador se lo cuenta al optimizador, y eso se ve en la capa de en medio. El parámetro de la primera lleva `nonnull` y `dereferenceable(4)`, que quieren decir que no es nulo y que hay 4 bytes que se pueden leer. El del puntero no lleva ninguna de las dos.
+
+Por eso «una referencia es un puntero que se sigue solo» describe bastante bien lo que hace la máquina y muy mal lo que se puede escribir.
+
+## Un nombre para algo que no lo tenía
+
+<Desarrolla tema="temporales-y-const" />
+
+A la derecha de una referencia no siempre hay una variable. Puede haber el resultado de una función:
+
+<Codigo ejemplo="referencias/temporales" archivo="sin-const.cpp" resalta="3,4" />
+
+<Salida ejemplo="referencias/temporales" paso="sin-const" />
+
+`doble(4)` da un 8 que no está en ninguna variable. Para ligar una referencia hace falta un objeto, y el compilador crea uno sin nombre, un <Define id="objeto-temporal">objeto temporal</Define>. Con `const` está permitido. Sin él no, porque quien escribe en `mal` cree que está cambiando algo y ese algo no lo ve nadie más.
+
+También puede aparecer donde no se espera. Aquí hay una variable, y no es del tipo que se pide:
+
+<Codigo ejemplo="referencias/temporales" archivo="convertida.cpp" resalta="5,6" />
+
+<Predice id="la-media-cambia" pregunta="`media` pasa a valer 2.5. ¿Qué escribe?">
+  <Opcion>2 2.5</Opcion>
+  <Opcion correcta>7 2.5</Opcion>
+  <Opcion>7.8 2.5</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="referencias/temporales" paso="convertida" />
+
+  </Respuesta>
+</Predice>
+
+`entera` no puede ser otro nombre de `media`, que es un `double`. El compilador convierte el 7.8 en un 7, lo guarda en un `int` temporal y liga la referencia a él.
+
+<Diseccion id="dis-const-ref-a-temporal" />
+
+### Cuánto dura
+
+Un temporal muere al acabar la expresión en la que nace, casi siempre en el punto y coma <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 4" />. Si se liga una referencia a él, dura lo que dure ella <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 6" />. Es la <Define id="prolongacion-de-vida">prolongación de vida</Define>. Este faro avisa cuando nace y cuando muere:
+
+<Codigo ejemplo="referencias/temporales" archivo="vive.cpp" resalta="12,14,15" />
+
+<Salida ejemplo="referencias/temporales" paso="vive" />
+
+Al primero no se ha ligado nada, así que se apaga antes de la línea siguiente. El segundo tiene una referencia y sigue encendido hasta que acaba `main`, que es donde acaba ella.
+
+La regla mira solo la línea en la que se liga. Si en medio hay una función que recibe una referencia y devuelve otra, el compilador ve el tipo de lo que devuelve y nada más. No sabe que es el mismo objeto que entró, y no lo alarga:
+
+<Codigo ejemplo="referencias/excepciones" archivo="parametro.cpp" resalta="9,12" />
+
+<Salida ejemplo="referencias/excepciones" paso="parametro" />
+
+Es lo que ha pasado con `std::max`, que recibe dos `const T&` y devuelve una <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.8.9" />.
+
+En Rust, una función que devuelve una referencia tiene que decir de cuál de sus parámetros sale. En `mayor`, la `'a` dice que lo que devuelve no puede durar más que `a` ni que `b`. Con eso el compilador sí ve el problema, y propone el arreglo:
+
+<Codigo ejemplo="referencias/otros" archivo="mejor.rs" resalta="1,8" />
+
+<Salida ejemplo="referencias/otros" paso="rust" />
+
+<Laboratorio id="lab05" escena="categorias/cuanto-vive-el-temporal" />
+
+La norma enumera los casos en los que ligar una referencia no alarga nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párrs. 6.9 a 6.12" />. El temporal que se da a un parámetro dura hasta que acaba la expresión de la llamada. El que se liga en un `return` muere al salir. Y si un objeto tiene un miembro referencia, depende de cómo se construya:
+
+<Codigo ejemplo="referencias/excepciones" archivo="agregado.cpp" resalta="10,14,16,18" />
+
+<Salida ejemplo="referencias/excepciones" paso="agregado" />
+
+Con llaves, el faro dura lo que `uno`. Con paréntesis o con `new`, no, y `dos.faro` y `tres->faro` se quedan sin faro. Clang avisa de las dos sin que se le pida, y GCC no dice nada ni con `-Wextra`. Es una lista difícil de recordar, así que lo práctico es no guardar referencias a algo que no tenga nombre.
+
+Queda un caso, el de un miembro referencia que se liga a un temporal en la lista de un constructor. Está prohibido <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 8" />:
+
+<Codigo ejemplo="referencias/excepciones" archivo="constructor.cpp" resalta="5" />
+
+<Salida ejemplo="referencias/excepciones" paso="constructor-clang" />
+
+<Epi c="observacion">GCC 15.2 lo compila, y con `-Wextra` avisa de que el texto solo dura lo que dure el constructor.</Epi>
+
+<Instrumento id="ins-vida-del-temporal" />
+
+## Cuando el objeto muere antes que el nombre
+
+<Desarrolla tema="referencias-colgantes" />
+
+Una <Define id="referencia-colgante">referencia colgante</Define> es la que ha durado más que su objeto. Es lo mismo que un <T id="puntero-colgante">puntero colgante</T>, y cuesta más verla, porque en la línea que la usa no hay ni un `*` que haga sospechar.
+
+Que cuelgue no quiere decir que «otro nombre» estuviera mal dicho. Un nombre tampoco mantiene vivo a nadie. Lo que pasa es que con una variable corriente el nombre y el objeto acaban en la misma llave, y uno se acostumbra a que vayan juntos. Con una referencia son de dos sitios distintos, y hay que preguntarse quién acaba primero. Casi todas las que uno se encuentra son de una de estas tres clases.
+
+### Devolver una a algo local
+
+<Codigo ejemplo="referencias/colgantes" archivo="local.cpp" resalta="1,3" />
+
+`nota` muere al salir de la función. Con C++20, los dos compiladores avisan y lo compilan. Con C++23 ya no compila:
+
+<Salida ejemplo="referencias/colgantes" paso="local-23" />
+
+El mensaje no habla de que la variable vaya a morir, y se entiende mejor sabiendo qué cambió. Desde C++23, una variable local en un `return` se trata como algo que está a punto de desaparecer <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.1.3, párr. 1" />, y a eso no se puede ligar un `int&`. El cambio se hizo para mover objetos con menos reglas, y de paso ha cerrado este agujero. Una referencia `const` a una variable local todavía se cuela, con su aviso.
+
+Con un temporal ha tardado una edición más. `saludo` promete una referencia a un `std::string`, y como se le da un literal, el compilador fabrica un texto temporal que muere al salir:
+
+<Codigo ejemplo="referencias/colgantes" archivo="devuelto.cpp" resalta="3" />
+
+En C++23 los dos compiladores avisan. En C++26 es un error <F id="07-spec-2026-wg21-cpp26-n5050" en="§8.8.4, párr. 6" />:
+
+<Salida ejemplo="referencias/colgantes" paso="devuelto-26" />
+
+### Un temporal que muere en su línea
+
+Es el caso de `std::max`. GCC avisa, pero solo con `-Wextra`:
+
+<Salida ejemplo="referencias/maximo" paso="con-wextra" />
+
+Hay una versión que ha hecho perder muchas horas. `datos()` devuelve una referencia a un vector que está dentro de la caja, y a la caja que da `abrir()` nadie le ha puesto nombre:
+
+<Codigo ejemplo="referencias/bucle" archivo="bucle.cpp" resalta="8,9,12,15" />
+
+Con C++20, la caja se vacía antes de la primera vuelta y el bucle recorre memoria liberada. Con AddressSanitizer se ve:
+
+<Salida ejemplo="referencias/bucle" paso="cpp20" />
+
+Con C++23, el mismo programa es correcto:
+
+<Salida ejemplo="referencias/bucle" paso="cpp23" />
+
+La norma añadió un caso para la cabecera de los `for`, y todos los temporales que aparecen en ella duran hasta que acaba el bucle <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 7" />. Solo vale ahí. Si se saca `abrir().datos()` a una línea aparte, vuelve a fallar.
+
+### Un vector que crece
+
+<Codigo ejemplo="referencias/colgantes" archivo="crece.cpp" resalta="6,7,8" />
+
+`primera` es otro nombre del primer entero del vector. Al añadir el cuarto no cabe, el vector pide un trozo de memoria más grande, copia todo y libera el viejo. `primera` sigue siendo el nombre del entero de antes:
+
+<Salida ejemplo="referencias/colgantes" paso="crece" />
+
+Aquí no avisa nadie al compilar, ni con `-Wall -Wextra`, porque para verlo habría que saber lo que hace `push_back` por dentro. Rust rechaza este programa por lo que dicen los tipos, como se vio en <C id="que-es-un-tipo">Qué es un tipo</C>.
+
+El arreglo es casi siempre el mismo, guardar un valor. `int const mejor = std::max(3, 7);` copia un entero y no depende de nadie. Una referencia es buena idea cuando su objeto tiene un nombre y dura más que ella, y los parámetros de una función cumplen las dos cosas casi siempre.
+
+## Cómo pasar un argumento
+
+<Desarrolla tema="paso-de-parametros" />
+
+Una función puede recibir una copia, el objeto mismo o el objeto con la promesa de no tocarlo:
+
+<Codigo ejemplo="referencias/parametros" archivo="tres.cpp" resalta="10-12,16,18,20,21" />
+
+<Predice id="cuantas-copias" pregunta="¿Cuántas veces escribe «copia»?">
+  <Opcion>Ninguna</Opcion>
+  <Opcion correcta>Una</Opcion>
+  <Opcion>Tres</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="referencias/parametros" paso="tres" />
+
+  </Respuesta>
+</Predice>
+
+`por_valor` trabaja con una copia, y borrar el nombre en ella no cambia la de fuera. `por_referencia` cambia la ficha de `main`. `solo_mirar` ni copia ni cambia, y además acepta la última llamada, en la que se le da un texto. El compilador fabrica una `Ficha` temporal que dura lo que la llamada.
+
+¿Es siempre mejor no copiar? Con algo pequeño, no. Un punto con dos `double` cabe en dos registros:
+
+<Codigo ejemplo="referencias/parametros" archivo="suma.cpp" />
+
+<Salida ejemplo="referencias/parametros" paso="suma" />
+
+Por valor llegan los dos números y solo hay que sumarlos. Por referencia llega una dirección, y hay que ir a la memoria a por ellos. Además, dentro de la función el compilador ya no puede dar por hecho que nadie más cambia el objeto, que es lo que le pasó a la división en <C id="type-id-y-const">Tipos sin nombre y const por capas</C>.
+
+<Comparativa titulo="Con qué empezar">
+
+| La función… | Recibe | Por ejemplo |
+|---|---|---|
+| Lee algo pequeño, de hasta dos o tres palabras | `T` | `int`, un puntero, un `std::string_view` |
+| Lee algo más grande | `T const&` | `std::string`, `std::vector` |
+| Tiene que cambiarlo | `T&` | `ordenar(notas)` |
+| Puede no recibir nada | `T const*` | `buscar(nullptr)` |
+| Se queda con ello | `T` | Se explica en <C id="mover">Mover un objeto</C> |
+
+</Comparativa>
+
+La primera línea sale de las guías de C++, que ponen ahí el límite de «barato de copiar» <F id="07-guide-2026-isocpp-core-guidelines" en="F.16" />. Escribir `const int&` por costumbre no ahorra nada. Obliga a leer de la memoria algo que cabía en un registro.
+
+La cabecera de un `for` declara una variable en cada vuelta, y ahí vale la misma regla. Sin el `&`, cada vuelta trabaja con una copia. Es un fallo tan corriente que un curso de Stanford lo enseña como «el clásico» <F id="07-course-2026-stanford-cs106l-03" en="pp. 37 a 39" />:
+
+<Codigo ejemplo="referencias/vueltas" archivo="vueltas.cpp" resalta="6,8" />
+
+<Salida ejemplo="referencias/vueltas" paso="ejecutar" />
+
+El paso por referencia tiene un precio que paga quien lee, porque en `ordenar(notas)` nada dice que `notas` vaya a cambiar. Si eso preocupa, la función puede recibir un puntero, y entonces en la llamada se ve un `&`. A cambio, hay que decidir qué hace con un nulo.
+
+## Un nombre para un array entero
+
+<Desarrolla tema="referencias-a-arrays-y-funciones" />
+
+Un array que se da a una función se convierte en un puntero a su primer elemento, y el tamaño se pierde. Si se liga una referencia, no se convierte:
+
+<Diseccion id="dis-referencia-a-array" />
+
+<Codigo ejemplo="referencias/arrays" archivo="arrays.cpp" resalta="4,7,10,11" />
+
+<Salida ejemplo="referencias/arrays" paso="arrays" />
+
+La primera función solo sabe que hay un puntero. La segunda sabe que son tres enteros, y no acepta otra cosa:
+
+<Salida ejemplo="referencias/arrays" paso="otro-tamano" />
+
+La tercera es una <T id="plantilla" adelanto="una receta con huecos de la que el compilador saca funciones">plantilla</T>, y el compilador pone en `N` el tamaño del array que le den. Es la manera en que `std::size` sabe cuántos elementos tiene un array, y se explica en <C id="deduccion-de-plantillas">Cómo se deduce T</C>.
+
+Con las funciones pasa algo parecido, y se nota menos:
+
+<Codigo ejemplo="referencias/arrays" archivo="funcion.cpp" resalta="6,7" />
+
+<Salida ejemplo="referencias/arrays" paso="funcion" />
+
+`hacer` es otro nombre de `doble`. Al llamarla se comporta igual que un puntero a función, sin el asterisco y sin poder ser nula ni cambiar.
+
+## Una clase atada a un objeto
+
+<Desarrolla tema="miembros-referencia" />
+
+Un miembro referencia se liga al construir el objeto y se queda así:
+
+<Codigo ejemplo="referencias/atada" archivo="atada.cpp" resalta="2,6-9" />
+
+<Salida ejemplo="referencias/atada" paso="asignar" />
+
+Copiar al crear, en la línea 7, se puede. La copia se liga al mismo entero, y `copia.nota = 5;` cambia `una`. Asignar, en la línea 9, no. Habría que hacer que `a.nota` pasara a ser otro entero, y eso con una referencia no se puede. El compilador no sabe qué hacer y borra la asignación, y con ella dejan de funcionar cosas que cuentan con poder asignar, como `std::swap` y `std::sort`.
+
+Las guías de C++ aconsejan no poner miembros `const` ni referencias en una clase que se vaya a copiar, y usar un puntero en su lugar <F id="07-guide-2026-isocpp-core-guidelines" en="C.12" />. Una clase pequeña que vive dentro de una función y no se copia no tiene ese problema. Una lambda que captura con `&` se parece mucho a eso.
+
+Un miembro referencia también se salta el `const`:
+
+<Codigo ejemplo="referencias/atada" archivo="const.cpp" resalta="9,10" />
+
+Escribe un 5. En un objeto constante no se puede cambiar a quién está atada la referencia, y eso ya era así antes del `const`. Del entero no dice nada, igual que pasaba con un miembro puntero.
+
+## No hay referencia nula
+
+<Desarrolla tema="no-hay-referencia-nula" />
+
+Si una función recibe `int&`, siempre hay un entero. ¿Y si alguien le da `*p` con un `p` nulo?
+
+<Codigo ejemplo="referencias/nula" archivo="nula.cpp" resalta="3,7" />
+
+<Predice id="direccion-de-una-nula" pregunta="Sin optimizar, GCC escribe `false`. ¿Y con `-O2`?" ejemplo="referencias/nula" paso="optimizado">
+  <Opcion salida="false">Lo mismo, `false`</Opcion>
+  <Opcion salida="true">`true`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="referencias/nula" paso="optimizado" />
+
+  </Respuesta>
+</Predice>
+
+El error está en la línea 7, antes de que exista ninguna referencia. Seguir un puntero nulo es comportamiento indefinido, y la norma concluye que en un programa bien definido no puede haber una referencia nula <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.3, párr. 5, nota 2" />. El compilador se lo cree. Al optimizar, `&nota != nullptr` se cambia por `true` sin mirar nada, y la comprobación que alguien puso por si acaso no comprueba.
+
+El detector de comportamiento indefinido señala el sitio exacto:
+
+<Salida ejemplo="referencias/nula" paso="vigilado" />
+
+Hay que preguntar por el puntero antes de seguirlo. Y si «no hay nota» es una respuesta normal, la función tiene que recibir algo que lo pueda decir <F id="07-guide-2026-isocpp-core-guidelines" en="F.60" />:
+
+<Codigo ejemplo="referencias/nula" archivo="quiza.cpp" resalta="3-6,11,12" />
+
+## Una referencia que se puede guardar y cambiar
+
+<Desarrolla tema="reference-wrapper" />
+
+Un vector guarda objetos, y una referencia no lo es:
+
+<Salida ejemplo="referencias/envoltorio" paso="vector" />
+
+`std::reference_wrapper` es una clase pequeña que guarda la dirección de un objeto y se convierte sola en una referencia a él. Ella sí es un objeto, y se puede copiar y asignar <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.6.1" />.
+
+<Codigo ejemplo="referencias/envoltorio" archivo="envoltorio.cpp" resalta="7,9,10" />
+
+<Salida ejemplo="referencias/envoltorio" paso="ejecutar" />
+
+Para escribir en el entero hay que pedirlo con `get()`. Un `=` a secas cambia a cuál se refiere, al revés que en una referencia. En la línea 10, `marcadores[1]` deja de ser `casa` y pasa a ser `visita`.
+
+Se usa sobre todo con funciones que copian lo que se les da. `std::jthread` copia sus argumentos para que el hilo tenga los suyos, y si se quiere que trabaje con la variable de fuera hay que decirlo con `std::ref`:
+
+<Codigo ejemplo="referencias/envoltorio" archivo="hilo.cpp" resalta="5,9" />
+
+<Salida ejemplo="referencias/envoltorio" paso="hilo" />
+
+Sin `std::ref` no compila, y es una suerte, porque el hilo sumaría en una copia y `total` seguiría en 0.
+
+## Ejercicios
+
+<Ejercicio id="cual-cuelga" titulo="Cuáles cuelgan" tipo="lapiz">
+
+`std::string leer();` devuelve un texto por valor. Di en qué líneas la referencia sigue valiendo en la línea siguiente.
+
+1. `std::string const& a = leer();`
+2. `char const& b = leer()[0];`
+3. `std::string const& c = leer() + "!";`
+4. `std::string_view d = leer();`
+5. `std::string e = leer(); char const& f = e[0];`
+
+<Pista>
+
+Mira qué da lo último que se ejecuta antes de ligar, un objeto nuevo o una referencia que devuelve una función.
+
+</Pista>
+
+<Solucion>
+
+Valen la 1, la 3 y la 5.
+
+En la 1 y la 3 se liga directamente a un temporal, el que da `leer` y el que da la suma, y duran lo que la referencia.
+
+En la 2, `[0]` es una función de `std::string` que devuelve una referencia a una letra de dentro. La regla no ve el texto, y muere en el punto y coma.
+
+La 4 es la que más se falla. `d` es un objeto que guarda dónde empiezan las letras, y la regla solo habla de referencias, así que no hay nada que alargar. Cuelga igual que la 2.
+
+En la 5 el texto tiene nombre. `f` vale mientras no se cambie `e`, porque si crece puede mudarse como el vector.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-cuarta-manera" titulo="Una cuarta manera" tipo="codigo">
+
+Escribe un programa que deje una referencia colgando sin usar `return`, ni un temporal, ni un contenedor de la biblioteca. Compruébalo con `-fsanitize=address`.
+
+<Pista>
+
+Hace falta un objeto que muera antes que su nombre. Puedes acabar con uno tú mismo, o cerrar una llave.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="referencias/cuarta" archivo="cuarta.cpp" resalta="5-7" />
+
+<Salida ejemplo="referencias/cuarta" paso="vigilado" />
+
+`nota` es otro nombre del entero que creó `new`. `delete p` acaba con él, y el nombre no se entera. Con un `std::reference_wrapper` declarado fuera de unas llaves y ligado a una variable de dentro sale lo mismo.
+
+Quien lo intenta con un bloque y una referencia corriente no lo consigue. La referencia tiene que nacer ligada, así que o nace dentro, y muere a la vez, o nace fuera, y entonces el objeto ya existía.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="seis-parametros" titulo="Qué recibe cada función" tipo="lapiz">
+
+Escribe el tipo del parámetro para cada caso y di por qué.
+
+1. Un `int` que se lee.
+2. Un `std::string` que se lee.
+3. Un `std::string` al que se le quitan los espacios del final.
+4. Un `std::vector<double>` con un millón de medidas, para calcular la media.
+5. Una `struct` con dos `double`, que se lee.
+6. El nombre de un amigo, que puede no tener.
+
+<Pista>
+
+Pregunta primero si la función lo cambia. Después, si puede faltar. El tamaño va lo último.
+
+</Pista>
+
+<Solucion>
+
+1. `int`. Cabe en un registro.
+2. `std::string const&`, o mejor `std::string_view`, que también acepta un literal sin crear un temporal.
+3. `std::string&`. O recibirlo por valor y devolver el nuevo, si se prefiere que en la llamada se vea.
+4. `std::vector<double> const&`. Copiarlo serían 8 MB en cada llamada. `std::span<double const>` acepta además un array.
+5. Por valor. Son 16 bytes, y en x86-64 van en dos registros.
+6. `std::string const*`, con `nullptr` si no hay. Una referencia prometería que siempre hay uno.
+
+En la 5 mucha gente escribe `const&` por costumbre. No está mal, y en una función que se expanda dará lo mismo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="escena-del-temporal" titulo="Hacer que el temporal dure" tipo="instrumento">
+
+En la escena del temporal, el segundo programa lee un objeto muerto. Cambia una sola línea para que no pase, sin quitar `laMisma`. Busca dos arreglos distintos.
+
+<Pista>
+
+Puedes darle un nombre al objeto antes de llamar a la función, o dejar de guardar una referencia.
+
+</Pista>
+
+<Solucion>
+
+`const T r = laMisma(crear());` copia el objeto mientras el temporal sigue vivo, que es hasta el punto y coma. `r` es otro objeto y no depende de nadie.
+
+El otro es leer el dato en la misma línea, `int n = laMisma(crear()).n;`. El temporal está vivo hasta el final de la expresión, y para entonces el número ya se ha copiado.
+
+Poner `T&&` en lugar de `const T&` no arregla nada. Además no compila, porque lo que devuelve `laMisma` es un `const T&`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-vista-de-la-agenda" titulo="Una vista que no copia" tipo="diseno">
+
+Escribes una clase `Filtro` que recibe un vector de contactos y deja recorrer los que cumplen una condición, sin copiarlos. Decide si guarda una referencia, un puntero o una copia. Di qué pasa con `Filtro f{leer_contactos()};`, qué pasa si el vector crece mientras alguien recorre el filtro y qué dirías en la documentación.
+
+<Pista>
+
+Hay tres personas que pueden equivocarse, quien construye el filtro, quien lo guarda y quien cambia el vector.
+
+</Pista>
+
+<Solucion>
+
+Una respuesta posible.
+
+Guardaría un puntero al vector, y no una referencia, para que el filtro se pueda asignar. El constructor recibe `std::vector<Contacto> const&`, porque así no se le puede dar un nulo, y por dentro toma la dirección.
+
+Con eso, `Filtro f{leer_contactos()};` compila y cuelga, porque el vector muere en el punto y coma. Se puede prohibir declarando también `Filtro(std::vector<Contacto>&&) = delete;`, que gana cuando lo que se da no tiene nombre. A cambio deja de poder usarse en una sola línea, donde sí habría funcionado.
+
+Si el vector crece, los iteradores que ya se hayan dado dejan de valer. No hay manera de evitarlo sin copiar o sin que el vector lo sepa, así que hay que escribirlo donde se declara la clase, «vale mientras el vector viva y no cambie de tamaño».
+
+Las vistas de la biblioteca estándar resuelven lo primero de otra forma. Si se les da algo sin nombre, se lo quedan.
+
+</Solucion>
+
+</Ejercicio>

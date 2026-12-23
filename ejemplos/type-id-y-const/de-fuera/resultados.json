@@ -1,16 +1,16 @@
 {
   "id": "type-id-y-const/de-fuera",
-  "huella": "27283e66e1a7a159bdb589f8fa6de83cb9eac26fa4b7db5ebd0b83f9f6142772",
+  "huella": "047c949b250de679ce17c69560b7825c4eb7479f6dc96ed0cc9dcd91bd2cc2bc",
   "huellas": {
     "manifiesto": "81b9e660b074525c56a010fa8fe4e3a8ea17c1d9c4945d9d1f019b059563e67d",
     "archivos": [
       {
         "nombre": "dos-funciones.cpp",
-        "huella": "7e5c1611b2f36cc36393dd53b4e980fe555336fe7e36b5c8ec12586b1e086151"
+        "huella": "a8a170d6905ff9c93e2621051c71af77445b8f028121458fd1538bbc25fc692e"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:51:24.315Z",
+  "ejecutado": "2026-12-23T06:29:38.614Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

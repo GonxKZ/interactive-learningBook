@@ -50,7 +50,7 @@ En la línea 17, `new int[2][3]` pide sitio para dos filas y devuelve un puntero
 
 Un type-id se lee con el método de siempre. Falta saber por dónde empezar, porque no hay nombre. Lo que queda alrededor de su sitio se llama <Define id="declarador-abstracto">declarador abstracto</Define>, y la norma asegura que ese sitio es único <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.2, párr. 1" />.
 
-Para encontrarlo, busca la posición en la que un nombre daría una declaración bien escrita. Tiene que estar detrás de todos los asteriscos y delante de todos los corchetes y parámetros. Si hay unos paréntesis que solo encierran un asterisco o un `&`, es ahí dentro, pegado al que cierra.
+Para encontrarlo, busca la posición en la que un nombre daría una declaración bien escrita. Tiene que estar detrás de todos los asteriscos y delante de todos los corchetes y de las listas de parámetros. Los asteriscos que hay dentro de una lista de parámetros no cuentan, porque son de otro tipo, que tiene su propio hueco. Si hay unos paréntesis que solo encierran un asterisco o un `&`, es ahí dentro, pegado al que cierra.
 
 <Diseccion id="dis-type-id-de-funcion" />
 
@@ -115,7 +115,7 @@ Con dos asteriscos hay tres objetos y las cosas se combinan igual:
 
 ### El `const` de la propia variable
 
-El `const` que está más afuera, el que cierra el nombre que se declara, solo le importa a quien declara. Al copiar el valor se pierde, porque la copia es otro objeto. Con un `int const fija = 7;`, `int nota = fija;` da un `int` corriente.
+El `const` que está más afuera, el que cierra el nombre que se declara, solo le importa a quien declara. Al copiar el valor se pierde, porque la copia es otro objeto. Con un `const int fija = 7;`, `int nota = fija;` da un `int` corriente.
 
 En los parámetros de una función se nota más, porque un parámetro es una copia de lo que se pasa.
 
@@ -175,7 +175,9 @@ El agujero está en el paso 2. Se ha podido guardar algo en `pc` creyendo que er
 
 <Codigo ejemplo="type-id-y-const/doble-puntero" archivo="seguro.cpp" resalta="6" />
 
-La regla general sale de aquí. Si se añade `const` en un piso, hay que ponerlo en todos los que quedan entre ese y el nombre. Las reglas de C no llegan tan lejos. Con este mismo programa escrito en C, GCC y Clang rechazan también la última forma, y hace falta un molde aunque no haya ningún peligro.
+La regla general sale de aquí. Si se añade `const` en un piso, hay que ponerlo en todos los que quedan entre ese y el nombre. Las reglas de C no llegan tan lejos y no permiten tampoco la última forma, aunque no haya ningún peligro. Con el mismo programa escrito en C, GCC da un error y Clang lo compila con un aviso:
+
+<Salida ejemplo="type-id-y-const/doble-puntero" paso="en-c-clang" />
 
 <Instrumento id="ins-tabla-de-calificacion" />
 
@@ -199,7 +201,7 @@ Rust hace la promesa que aquí falta. Un `&i32` asegura que el entero no cambiar
 
 <Salida ejemplo="type-id-y-const/otros" paso="rust" />
 
-El `final` de Java promete menos que cualquiera de los `const` de C++. Impide que la variable pase a señalar a otro objeto, como el `const` pegado al nombre, y del objeto no dice nada. A una lista `final` se le pueden añadir elementos:
+El `final` de Java promete lo mismo que el `const` pegado al nombre. Impide que la variable pase a señalar a otro objeto, y del objeto no dice nada. A una lista `final` se le pueden añadir elementos:
 
 <Codigo ejemplo="type-id-y-const/otros" archivo="Lista.java" resalta="5,6" />
 
@@ -234,7 +236,11 @@ Con una constante que está fuera de las funciones el resultado es otro:
 
 <Codigo ejemplo="type-id-y-const/dos-valores" archivo="global.cpp" resalta="3,7" />
 
-<Epi c="observacion">En Linux este programa muere con una violación de segmento.</Epi> Las constantes globales van a una parte del ejecutable que el sistema carga en páginas de solo lectura (<C id="del-archivo-al-proceso">De un archivo a un proceso</C>), y la escritura no llega a hacerse. Son dos resultados distintos para el mismo error, y la norma no promete ninguno.
+<Epi c="observacion">En Linux, sin optimizar, este programa muere con una violación de segmento.</Epi> Las constantes globales van a una parte del ejecutable que el sistema carga en páginas de solo lectura (<C id="del-archivo-al-proceso">De un archivo a un proceso</C>), y la escritura no llega a hacerse. Con Clang y `-O2` no muere. El compilador quita la escritura, porque en un programa correcto no puede ocurrir, y pone el 10 en los dos sitios:
+
+<Salida ejemplo="type-id-y-const/dos-valores" paso="global-optimizado" />
+
+Son tres resultados para el mismo error, y la norma no promete ninguno.
 
 Si el programa se ejecuta al compilar, el compilador sí tiene que verlo:
 
@@ -242,11 +248,11 @@ Si el programa se ejecuta al compilar, el compilador sí tiene que verlo:
 
 <Salida ejemplo="type-id-y-const/dos-valores" paso="al-compilar" />
 
-`const_cast` solo es correcto cuando el objeto no nació `const`. Aquí `hueco` es un `int` corriente y el `const` lo había puesto el camino:
+Escribir después de un `const_cast` solo es correcto cuando el objeto no nació `const`. Aquí `hueco` es un `int` corriente y el `const` lo había puesto el camino:
 
 <Codigo ejemplo="type-id-y-const/dos-valores" archivo="permitido.cpp" resalta="3,6" />
 
-Está permitido y sigue siendo mala idea, porque quien llama a `rellenar` ve un `int const*` y cree que su variable está a salvo. Las guías de C++ dicen que deja a `const` por mentiroso <F id="07-guide-2026-isocpp-core-guidelines" en="ES.50" />. El uso honrado es llamar a una función vieja a la que se le olvidó poner el `const`.
+Está permitido y sigue siendo mala idea, porque quien llama a `rellenar` ve un `int const*` y cree que su variable está a salvo. Las guías de C++ dicen que deja a `const` por mentiroso <F id="07-guide-2026-isocpp-core-guidelines" en="ES.50" />. El uso honrado es llamar a una función vieja que no escribe y a la que se le olvidó poner el `const`.
 
 ## Funciones que prometen no tocar el objeto
 
@@ -305,7 +311,7 @@ Un `std::vector` constante no deja cambiar sus elementos, y lo consigue así. Un
 
 A veces la promesa molesta. Esta clase calcula la suma de las notas la primera vez que se la piden y se la guarda para las siguientes:
 
-<Codigo ejemplo="type-id-y-const/mutable" archivo="cache.cpp" resalta="7,17,22" />
+<Codigo ejemplo="type-id-y-const/mutable" archivo="cache.cpp" resalta="8,18,23" />
 
 <Salida ejemplo="type-id-y-const/mutable" paso="cache" />
 
@@ -546,7 +552,7 @@ Piensa quién es el dueño de la última ruta. ¿Es algo del mapa o de quien la 
 
 Una respuesta posible.
 
-Para dibujar, una función `const` que devuelva algo que deje leer sin copiar, por ejemplo `std::span<Casilla const> casillas() const`. El `const` de dentro cierra las casillas y el de fuera dice que la función no toca el mapa. Hacen falta los dos, porque un `span` constante deja cambiar lo que mira.
+Para dibujar, una función `const` que devuelva algo que deje leer sin copiar, por ejemplo `std::span<Casilla const> casillas() const`. El `const` de dentro cierra las casillas, y hace falta porque un `span` a secas dejaría cambiarlas. El de fuera dice que la función no toca el mapa, y sin él no se podría llamar con un `Mapa const&`.
 
 La última ruta se puede guardar en el mapa con un `mutable` y un mutex. Funciona, y todos los hilos se pararían a esperar en el mismo sitio. Me parece mejor sacarla fuera, a un `BuscadorDeRutas` que tiene cada hilo, con una referencia constante al mapa y su última ruta como miembro corriente. No hace falta `mutable` ni mutex, y el mapa vuelve a ser solo un mapa.
 

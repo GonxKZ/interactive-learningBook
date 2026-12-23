@@ -1,8 +1,8 @@
 {
   "id": "type-id-y-const/dos-valores",
-  "huella": "15b179e2a4f39a0cf40a6a6d8debccf80d63d752abba4760b648a3fa5a62b3cb",
+  "huella": "76682897abe81db919edb96020abebc69c741548c21c183e9bf2397567711791",
   "huellas": {
-    "manifiesto": "38879426e574c331f2a8513ad9baced9d4f0b44bd0a49d1fc76b40a4c8e59d2c",
+    "manifiesto": "c80a55c1d2dfefb9f6738a2ce6619b67078f53c8593dba6e3700fbe9f82ac319",
     "archivos": [
       {
         "nombre": "local.cpp",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:52:24.085Z",
+  "ejecutado": "2026-12-23T06:30:51.735Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -60,6 +60,14 @@
       "codigoDeSalida": null,
       "senal": "SIGSEGV",
       "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "global-optimizado",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra global.cpp -o global && ./global",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 10\n",
       "errores": ""
     },
     {

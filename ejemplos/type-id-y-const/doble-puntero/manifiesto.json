@@ -5,7 +5,8 @@
   "archivos": [
     "cinco.cpp",
     "forzado.cpp",
-    "seguro.cpp"
+    "seguro.cpp",
+    "seguro.c"
   ],
   "pasos": [
     {
@@ -68,6 +69,24 @@
         "salida": {
           "contiene": "hola"
         }
+      }
+    },
+    {
+      "id": "en-c",
+      "titulo": "El mismo programa en C, con GCC",
+      "orden": "gcc -std=c23 -c seguro.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "from incompatible pointer type"
+      }
+    },
+    {
+      "id": "en-c-clang",
+      "titulo": "El mismo programa en C, con Clang",
+      "orden": "clang -std=c23 -c seguro.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "discards qualifiers in nested pointer types"
       }
     }
   ]

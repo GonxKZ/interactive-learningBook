@@ -50,6 +50,17 @@
       }
     },
     {
+      "id": "global-optimizado",
+      "titulo": "Una variable global, con Clang y -O2",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra global.cpp -o global && ./global",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 10"
+        }
+      }
+    },
+    {
       "id": "al-compilar",
       "titulo": "Al compilar, con GCC",
       "orden": "g++ -std=c++23 -Wall -Wextra -c al-compilar.cpp",

@@ -1,12 +1,12 @@
 {
   "id": "type-id-y-const/mutable",
-  "huella": "156ee0eb78d40c241836f63d705ef147543d0543db91bd8b6b2af9e82b1730a3",
+  "huella": "f2f9daf2a84e7368ce37f47f140fb221726ff1b212427ce8f45fb54f0c092040",
   "huellas": {
     "manifiesto": "a5b9676503eb8d3ee2d1408e8582bbc273b32db0dd7022b78d2343174897b391",
     "archivos": [
       {
         "nombre": "cache.cpp",
-        "huella": "142e739ea03f3d73e2b82b604c3e1c0e0e8228b59b2de5fc14f74c0705e9c24e"
+        "huella": "8cba4812dccfdc6e45b7599d3e73786fd4c99a49a255b66929d29cc13d7fdea5"
       },
       {
         "nombre": "hilos.cpp",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:53:04.757Z",
+  "ejecutado": "2026-12-23T06:30:58.153Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

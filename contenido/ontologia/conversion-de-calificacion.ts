@@ -14,7 +14,7 @@ export default definirTermino({
   falsosAmigos: [],
   lenguajes: {
     c: {
-      como: 'Solo se puede añadir en el primer piso. `int **` no se convierte solo ni en `int const *const *`.',
+      como: 'Solo se puede añadir en el primer piso. Pasar de `int **` a `int const *const *` no está permitido, y GCC da un error y Clang un aviso.',
       codigo: 'int const *p = &n;',
     },
     cpp: {

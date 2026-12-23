@@ -7,7 +7,7 @@ void mirar(int const* nota) { std::println("solo mira {}", *nota); }
 void mirar(int* nota) { std::println("cambia {}", ++*nota); }
 
 int main() {
-    int const fija = 7;
+    const int fija = 7;
     int nota = fija;
     anotar(nota);
     mirar(&nota);

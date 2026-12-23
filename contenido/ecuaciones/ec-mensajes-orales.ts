@@ -2,10 +2,10 @@ import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 
 const ecuacion: Ecuacion = {
   id: 'ec-mensajes-orales',
-  titulo: 'Los mensajes que se mandan cuando todos cuentan lo que han oído',
-  tex: 'M = \\sum_{k=0}^{m} (n-1)(n-2)\\cdots(n-1-k)',
+  titulo: 'Los mensajes de la última vuelta, que son casi todos',
+  tex: 'M = \\frac{(n - 1)!}{(n - m - 2)!}',
   seLee:
-    'Los mensajes son la suma de los de cada vuelta. En la primera hay uno por teniente, y en cada vuelta siguiente se multiplican por los generales que quedan por oírlo.',
+    'Los mensajes son el producto de los tenientes que hay, por los que quedan por oírlo en la vuelta siguiente, y así una vez por cada traidor.',
   simbolos: [
     {
       id: 'n',
@@ -39,32 +39,29 @@ const ecuacion: Ecuacion = {
     nombre: 'los mensajes',
     seLee: 'eme mayúscula',
     unidad: ['mensaje', 'mensajes'],
-    queEs: 'Los que hacen falta para repartir una sola orden.',
+    queEs: 'Los de la última vuelta. En las de antes se mandan muchos menos.',
     escala: 'logaritmica',
   },
   calcular: ({ n = 4, m = 1 }) => {
-    let deEstaVuelta = 1;
-    let total = 0;
-    for (let k = 0; k <= m; k += 1) {
-      deEstaVuelta *= Math.max(0, n - 1 - k);
-      total += deEstaVuelta;
-    }
-    return total;
+    if (n - m - 2 < 0) return 0;
+    let mensajes = 1;
+    for (let quedan = n - 1; quedan > n - m - 2; quedan -= 1) mensajes *= quedan;
+    return mensajes;
   },
   ejemplo: {
     valores: { n: 7, m: 2 },
     desarrollo: [
       'En la primera vuelta, el comandante se lo dice a 6.',
       'En la segunda, cada uno de los 6 se lo cuenta a los otros 5. Son 30.',
-      'En la tercera, de cada uno de esos 30 se habla a los 4 que faltan. Son 120.',
-      '6 + 30 + 120 son 156.',
+      'En la tercera, de cada uno de esos 30 se habla a los 4 que faltan. Son 120, que es lo que da la fórmula.',
+      'Entre las tres vueltas, 6 + 30 + 120 son 156.',
     ],
   },
   limites:
     'Cuenta cada cosa que se dice como un mensaje. Se pueden meter varias en el mismo sobre, y entonces hay menos sobres con lo mismo dentro.',
   cita: {
     recurso: '16_pap_1982_lamport_shostak_pease_byzantine_generals_problem',
-    lugar: '§3, p. 7, y §7, p. 20',
+    lugar: '§7, p. 20',
   },
 };
 

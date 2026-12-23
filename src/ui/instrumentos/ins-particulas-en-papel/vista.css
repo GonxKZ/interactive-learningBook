@@ -663,6 +663,8 @@
     .caja-papel__nota > .caja-papel__entera {
       grid-column: 1 / 3;
       font-size: 0.75rem;
+      align-self: stretch;
+      align-content: center;
     }
 
     [data-con='hoja'] > .caja-papel__nota > :nth-child(2) {

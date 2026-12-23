@@ -174,7 +174,7 @@ Para ver si se pueden intercambiar, un guion coge cada una de las cuatro líneas
 
 Nueve de los doce no compilan. `consteval` solo vale para funciones, y ahí caen tres, `casillas`, `turnos` y `jugadores`. `turnos` se incrementa, y con `const` o `constexpr` no se podría. `jugadores` depende de con cuántos argumentos se arranque el programa, y eso no se sabe al compilar, así que tampoco puede ser `constexpr`.
 
-`constinit` solo se puede poner en una variable que viva todo el programa. `color` es una función y `jugadores` vive lo que dura `main`. `casillas` sí vive todo el programa, y falla por otra razón. `constinit` la inicializa al compilar y después deja cambiarla, y algo que puede cambiar no sirve como tamaño de un array.
+`constinit` solo se puede poner en una variable que viva todo el programa. `color` es una función y `jugadores` vive lo que dura `main`. `casillas` sí vive todo el programa, y falla por otra razón. `constinit` la inicializa al compilar y después deja cambiarla, y el tamaño de un array no puede ser algo que cambie.
 
 Los tres que compilan son los que mantienen vivo el malentendido. Con `const int casillas = 8;` el tamaño del tablero sigue valiendo, porque a un entero constante con un valor conocido se le permite. Si algún día el 8 pasa a leerse de un archivo, con `constexpr` el error sale en esa línea, y con `const`, en todas las que lo usaban como tamaño.
 

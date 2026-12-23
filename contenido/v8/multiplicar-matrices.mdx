@@ -1,0 +1,473 @@
+Multiplicar dos matrices son tres bucles. Para cada fila de la primera y cada columna de la segunda, los números se multiplican por parejas y se suman, y ese total es un número del resultado. En la GPU los dos bucles de fuera se convierten en hilos, uno por cada número que hay que calcular, y queda un kernel de cuatro líneas.
+
+Con dos matrices de 4096 × 4096, ese kernel hace 170 000 millones de operaciones por segundo en la RTX 4070 de este portátil. A cuBLAS, la biblioteca de NVIDIA, le das las mismas matrices en la misma GPU y hace trece billones. Las multiplicaciones son las mismas, las sumas van en el mismo orden y el resultado coincide hasta el último bit.
+
+En 2022, Simon Boehm se propuso alcanzar a cuBLAS partiendo de un kernel como ese, y fue apuntando cada intento en <Hito id="ms-2022-nvidia-cccl-cutlass-matmul-worklog">un diario</Hito>. Empezó en el 1,3 % de lo que daba la biblioteca y acabó en el 94 % <F id="17-2022-boehm-cuda-matmul-worklog" en="tabla del principio" />. Vamos a seguir su camino con código nuestro y en otra GPU. Casi todos los pasos buscan lo mismo, que cada número que se lee sirva para más multiplicaciones.
+
+## Mucho que calcular y poco que leer
+
+<Desarrolla tema="cuentas-de-una-gemm" />
+
+La operación se llama <Define id="gemm">GEMM</Define>, *general matrix multiply*, desde que la bautizó así la biblioteca BLAS. Calcula C = α·A·B + β·C, y con números `float` es SGEMM. Aquí α vale 1 y β vale 0, así que es el producto de toda la vida.
+
+Cada número del resultado es una suma de 4096 productos. Un producto con su suma son dos operaciones, y en la GPU las hace una sola instrucción, la `FFMA`, que es una <T id="fma">multiplicación con suma</T> de un solo redondeo. Hay 16 777 216 resultados, así que en total salen 137 000 millones de operaciones.
+
+Los datos, en cambio, son poca cosa. Cada matriz ocupa 64 MiB. Esta GPU puede hacer unos 22 billones de operaciones por segundo, como veremos al final, y a ese paso las cuentas son 6 milisegundos. Su memoria da unos 250 GB/s. Leer A y B enteras, una vez, es medio milisegundo.
+
+El problema es que cada número de A hace falta 4096 veces, una por cada columna del resultado, y a los de B les pasa lo mismo. Si cada `FFMA` fuera a la memoria a por sus dos números, por el bus pasarían 550 GB y tardarían más de dos segundos. Entre el medio milisegundo y los dos segundos largos, lo que decide es cuántas veces se usa cada número mientras lo tienes cerca. En <C id="bloques-y-teselas">la CPU</C> era la misma cuenta, con las cachés en medio.
+
+## Un hilo por resultado
+
+<Desarrolla tema="version-ingenua" />
+
+Este es el kernel de cuatro líneas. Las matrices están guardadas por filas, como en C, y la rejilla tiene 128 × 128 bloques de 32 × 32 hilos:
+
+<Codigo ejemplo="matrices/versiones" archivo="ingenua.cu" region="kernel" />
+
+La primera línea reparte el trabajo. `threadIdx.x` da la fila y `threadIdx.y`, la columna. También se puede hacer al revés, con `x` para la columna y `y` para la fila. Las cuentas son las mismas y las posiciones que se leen, también.
+
+<Predice id="filas-o-columnas" pregunta="¿Qué pasa con el tiempo si `x` da la columna y `y` da la fila?">
+  <Opcion>Nada, porque cada hilo hace lo mismo que antes hacía otro</Opcion>
+  <Opcion>Tarda alrededor de la mitad</Opcion>
+  <Opcion correcta>Tarda unas siete veces menos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="matrices/versiones" paso="ingenuas" />
+
+Los <T id="warp">warps</T> se forman con hilos seguidos en `x`. En la primera versión, los 32 de un warp están en 32 filas distintas y en la misma columna. En cada vuelta leen el mismo número de B y 32 números de A, uno de cada fila, que en la memoria están separados por 16 KiB. La memoria entrega trozos de 32 bytes, así que hacen falta 32 trozos, y en esa vuelta se usan cuatro bytes de cada uno.
+
+Con la segunda, los 32 están en la misma fila. Leen el mismo número de A y 32 números de B seguidos, que son 128 bytes y salen de una vez. Es un <T id="acceso-agrupado">acceso agrupado</T>.
+
+  </Respuesta>
+</Predice>
+
+A Boehm le pasó igual. Cambiar esas dos líneas lo llevó de 309 a 1986 GFLOP/s, y comprobó que el compilador generaba las mismas instrucciones en los dos casos. Es el hardware el que, al ejecutar la lectura, mira si las 32 direcciones caen juntas <F id="17-2022-boehm-cuda-matmul-worklog" en="§Kernel 2" />.
+
+## Traerse un trozo y usarlo entero
+
+<Desarrolla tema="teselas-en-memoria-compartida" />
+
+La segunda versión lee bien, y aun así pide dos números a la memoria global por cada `FFMA`. El arreglo es el que ya conoces de la CPU, el <T id="teselado">teselado</T>. Cada bloque calcula un cuadrado de 32 × 32 resultados, que es su <Define id="tesela-de-bloque">tesela de bloque</Define>, y como para eso solo necesita 32 filas de A y 32 columnas de B, se las va trayendo por tramos a la <T id="memoria-compartida-de-bloque">memoria compartida</T>:
+
+<Codigo ejemplo="matrices/versiones" archivo="compartida.cu" region="kernel" />
+
+En cada vuelta de fuera, los 1024 hilos copian un número de A y otro de B cada uno. Después del `__syncthreads()` están todos, y con ellos se hacen 32 768 multiplicaciones. Cada número que ha venido de la memoria global se usa 32 veces.
+
+<Predice id="con-teselas" pregunta="¿Cuánto más rápida es esta versión que la segunda?">
+  <Opcion>Unas treinta veces, porque lee de la memoria treinta veces menos</Opcion>
+  <Opcion>Unas cuatro veces</Opcion>
+  <Opcion correcta>Menos de una vez y media</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="matrices/versiones" paso="compartida" />
+
+Hay dos motivos. El primero es que la segunda versión ya reutilizaba datos sin que nadie se lo pidiera. Los 32 warps de un bloque leen las mismas 32 columnas de B, y cuando el primero las trae se quedan en la L1 para los demás. En el último ejercicio lo comprobamos.
+
+El segundo está en el bucle de dentro.
+
+  </Respuesta>
+</Predice>
+
+Hemos contado, en el código máquina de cada versión, cuántas `FFMA` hay en el bucle y cuántas instrucciones que leen datos:
+
+<Salida ejemplo="matrices/versiones" paso="cargas" />
+
+Fíjate en `compartida`. Tiene más cargas que multiplicaciones. Ya casi ninguna va a la memoria global, pero la memoria compartida también tiene su límite. En cada ciclo, un SM puede empezar una `FFMA` de cuatro warps, uno por <T id="planificador-de-warps">planificador</T>. Cuando se lee de cuatro en cuatro bytes, de su memoria compartida salen 64 bytes por ciclo, que es lo que mide la mesa del techo del laboratorio. Un warp en el que cada hilo pide un `float` necesita 128, que son dos ciclos, y como en esos dos ciclos cabían ocho `FFMA`, esta versión no puede pasar de la octava parte de lo que da la GPU por muy bien que vaya lo demás.
+
+Boehm lo vio con el perfilador. La mayoría de las instrucciones que se ejecutaban eran lecturas de la memoria compartida, y los warps se pasaban el rato parados porque su cola estaba llena <F id="17-2022-boehm-cuda-matmul-worklog" en="§Kernel 3" />.
+
+En esta mesa se ve el otro lado de la cuenta, lo que las teselas le quitan a la memoria global. Las matrices son de 8192 y cada vez que doblas el lado se dobla lo que se hace con cada byte.
+
+<Laboratorio id="lab12" escena="techo/subir-por-los-bytes" />
+
+<Ecuacion id="ec-lo-que-deja-la-memoria" />
+
+## Que un número valga para ocho cuentas
+
+<Desarrolla tema="varios-resultados-por-hilo" />
+
+Hasta ahora cada hilo calcula un resultado. El hilo de la derecha usa los mismos números de A y el de abajo los mismos de B, pero como un hilo no puede leer los <T id="presion-de-registros">registros</T> de otro, los tres piden por su cuenta lo mismo a la memoria compartida.
+
+La salida es que cada hilo calcule varios resultados que compartan datos. Se llama <Define id="tesela-de-hilo">tesela de hilo</Define>. En esta versión son ocho resultados de la misma columna, y el bloque pasa a hacer 64 × 64 con 512 hilos:
+
+<Codigo ejemplo="matrices/versiones" archivo="ocho-por-hilo.cu" region="interior" />
+
+El número de B se lee una vez, se queda en un registro y sirve para las ocho filas. En cada vuelta de `k` hay nueve lecturas para ocho `FFMA`, donde antes hacían falta dieciséis. En la tabla sale todavía mejor, 24 cargas para 64. El compilador ha desplegado el bucle, ha visto que `a[fila][k]`, `a[fila][k + 1]` y los dos siguientes están seguidos en la memoria, y por eso los trae juntos con una sola instrucción de 16 bytes, `LDS.128`.
+
+## Un cuadrado en vez de una tira
+
+<Desarrolla tema="producto-exterior-en-registros" />
+
+Una tira de ocho comparte los números de B, pero los de A siguen sirviendo para una sola cuenta cada uno. Con un cuadrado se comparten los dos. Un hilo que lleva 8 × 8 resultados lee en cada vuelta ocho números de A, los de una columna, y ocho de B, los de una fila, y con esos dieciséis hace 64 multiplicaciones, cada uno de A con cada uno de B:
+
+<Codigo ejemplo="matrices/versiones" archivo="ocho-por-ocho.cu" region="interior" />
+
+En álgebra eso es un producto exterior. Una columna por una fila da una matriz entera, y la suma de los productos exteriores de todas las `k` es el resultado. Los tres bucles son los mismos del principio, solo que ahora `k` va por fuera. En la CPU, el <T id="micronucleo-de-gemm">micronúcleo</T> hace esto mismo con registros vectoriales.
+
+<Salida ejemplo="matrices/versiones" paso="registros" />
+
+De la tercera a la cuarta el tiempo se divide por tres, y de la cuarta a la quinta se queda en menos de dos tercios. Las teselas de bloque ahora son de 128 × 128, y las hacen 256 hilos.
+
+En esta vista puedes seguir el bucle de dentro instrucción a instrucción, con sus cargas y sus `FFMA`:
+
+<RayosX id="rx-producto-exterior-en-sass" />
+
+Y aquí puedes cambiar los tamaños y ver cuántas multiplicaciones salen de cada carga y cuántos registros pide cada hilo:
+
+<Instrumento id="ins-reutilizacion-por-tesela" />
+
+## Cargas de dieciséis bytes
+
+<Desarrolla tema="cargas-de-16-bytes-y-traspuesta" />
+
+Una instrucción que trae cuatro números cuesta lo que una. Para usarla, los cuatro tienen que estar seguidos y empezar en una dirección múltiplo de 16. En la memoria compartida lo sabe el compilador, porque es él quien la coloca, pero de los punteros `A` y `B`, que llegan de fuera cuando el kernel ya está compilado, no sabe nada y no se arriesga. Con `float4` se lo prometes tú <F id="17-2022-boehm-cuda-matmul-worklog" en="§Kernel 6" />:
+
+<Codigo ejemplo="matrices/versiones" archivo="de-cuatro-en-cuatro.cu" region="cargar" />
+
+Hay otro cambio escondido ahí. Cada hilo quiere en cada vuelta ocho números de una columna de A, y guardada por filas los tendría separados. Por eso `a` se guarda traspuesta. Los cuatro números que han llegado juntos se reparten en cuatro sitios, y cuando toque multiplicar, los ocho de la columna estarán seguidos.
+
+Entre la quinta versión y la sexta cambian esas dos cosas y una más, que hace el compilador por su cuenta. En la quinta dejó el bucle de `k` como estaba, y en la sexta lo despliega. Para saber de quién es el mérito, aquí va cada cambio añadido al anterior:
+
+<Salida ejemplo="matrices/paso-a-paso" paso="instrucciones" />
+
+Al desplegar el bucle, el compilador vuelve a encontrar números seguidos y desaparecen las cargas de cuatro bytes, las `LDS`. Las de 16 bytes en la memoria global dejan ocho `LDG` en dos. Trasponer A ya no quita ninguna carga, porque quedaban 32 y quedan 32. Los tiempos dicen esto:
+
+<Salida ejemplo="matrices/paso-a-paso" paso="medir" />
+
+<Epi c="observacion">El cambio que más quita es desplegar el bucle, que no lo ha escrito nadie.</Epi> Y trasponer A mejora un poco sin quitar cargas. Puede ser porque, sin trasponer, cada carga trae números de cuatro vueltas distintas, y los tres que todavía no hacen falta ocupan un registro hasta que les toca. No lo hemos podido comprobar.
+
+Quedan 512 `FFMA` y 32 cargas, dieciséis por cada una. Un warp pide 512 bytes con cada `LDS.128`, y con cargas anchas un SM saca unos 125 por ciclo. Las cuatro cargas de una vuelta ocupan entonces dieciséis ciclos, si no se ahorra nada cuando varios hilos piden lo mismo. Las 64 `FFMA` de esa vuelta ocupan otros dieciséis. Para llegar al techo, la memoria compartida y las unidades tendrían que ir a la vez y sin un hueco.
+
+## Pocos warps y muchos registros
+
+<Desarrolla tema="registros-frente-a-ocupacion-en-gemm" />
+
+Sesenta y cuatro resultados a medias son 64 registros. Con los dieciséis números que se están multiplicando y los índices, el hilo llega a 127. Un SM tiene 65 536 registros para todos sus hilos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="tabla 34" />, y a 128 por hilo salen 512 hilos, que son 16 warps. Podría tener 48.
+
+Con tan pocos cuesta tapar lo que tarda la memoria. Mira el bucle desde uno de los bloques. Pide a la memoria global los números del tramo siguiente, espera a que lleguen, los deja en la memoria compartida, y mientras tanto ninguno de sus ocho warps tiene nada que multiplicar. Cuando por fin están, las cuentas de un tramo ocupan al SM unos mil ciclos, 0,4 microsegundos. Una lectura de la memoria global tarda <C id="simt">entre 0,3 y 0,7</C>. Con dos bloques por SM, uno calcula mientras el otro espera.
+
+CUTLASS, la biblioteca de NVIDIA para construir multiplicaciones, lo resuelve con un doble búfer <F id="17-2026-nvidia-cutlass-efficient-gemm" en="§Pipelining" />. En la memoria compartida caben dos tramos. El hilo pide los números del siguiente, no espera, y se pone a multiplicar los del que ya tiene. Cuando acaba, los nuevos han llegado:
+
+<Codigo ejemplo="matrices/doble-bufer" archivo="kernels.cu" region="dos" />
+
+La línea de `pedir` va delante de `multiplicar`, y eso basta. Una carga no detiene al warp que la lanza. Lo detiene la primera instrucción que necesita el dato, y como aquí esa instrucción está en `dejar`, detrás de las 512 `FFMA`, la espera transcurre mientras se calcula.
+
+Para ver cuánto se nota, lanzamos los dos kernels de dos maneras. En la normal caben dos bloques en cada SM. En la otra pedimos memoria compartida de sobra, que nadie usa, para que quepa solo uno.
+
+<Predice id="con-un-solo-bloque" pregunta="Con un bloque por SM, ¿cuánto le quita el segundo búfer al tiempo?">
+  <Opcion>Nada, porque los datos tardan lo mismo en llegar</Opcion>
+  <Opcion>Alrededor de una décima parte, lo mismo que con dos bloques</Opcion>
+  <Opcion correcta>Más de la cuarta parte</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="matrices/doble-bufer" paso="medir" />
+
+Con dos bloques ya se tapaban la espera el uno al otro, y el segundo búfer quita una décima parte. Con uno solo, el SM se pasaba buena parte del tiempo sin nada que hacer, y ahí quita la tercera.
+
+Los dos kernels gastan los mismos registros y hacen las mismas cuentas. La diferencia es la espera.
+
+  </Respuesta>
+</Predice>
+
+CUTLASS usa el mismo truco una vez más, entre la memoria compartida y los registros, y en las GPU desde Hopper separa los papeles. Unos warps solo traen datos y otros solo multiplican <F id="17-2026-nvidia-cutlass-efficient-gemm" en="§Hopper Warp Specialization" />.
+
+## Teselas dentro de teselas
+
+<Desarrolla tema="la-jerarquia-de-teselas" />
+
+Han ido saliendo dos tamaños de tesela, la del bloque y la del hilo. Entre las dos hay otra que no aparece en el código. Un warp son 32 hilos, y sus 32 cuadrados de 8 × 8 forman también una figura. Es la <Define id="tesela-de-warp">tesela de warp</Define>. En la sexta versión los hilos se numeran por filas de 16, así que un warp son dos filas y su tesela mide 16 × 128. Con dos líneas distintas mide 64 × 32:
+
+<Codigo ejemplo="matrices/versiones" archivo="por-warps.cu" region="colocar" />
+
+Con las tres teselas, la multiplicación queda ordenada así. Es el esquema que sigue CUTLASS <F id="17-2026-nvidia-cutlass-efficient-gemm" en="§Hierarchical Structure" />:
+
+```text
+para cada tesela de bloque              a la vez, en distintos bloques
+  para cada tramo de K                  uno detrás de otro
+    traer A y B a la compartida
+    para cada tesela de warp            a la vez, en distintos warps
+      para cada k del tramo             uno detrás de otro
+        traer 8 y 8 a los registros
+        para cada tesela de hilo        a la vez, en distintos hilos
+          64 FFMA                       una detrás de otra
+```
+
+Cada nivel tiene su memoria y algo que le pone límite. La tesela de bloque decide cuánto se lee de la memoria global. Si es grande se lee menos, y a cambio ocupa más memoria compartida y salen menos bloques para repartir. La de hilo decide cuántas cargas de la memoria compartida hacen falta, y la limitan los registros. La de warp decide qué números piden a la vez los 32 hilos.
+
+De esta última se esperaría que ganase la más cuadrada. Una tesela de 64 × 32 necesita en cada vuelta 64 números de A y 32 de B, que son 96. Una de 16 × 128 necesita 144, y los otros hilos repiten lo que ya ha pedido alguien. En la tabla de antes están las cuatro formas. <Epi c="observacion">La de 64 × 32 va algo mejor que la de 16 × 128. La de 32 × 64, que lee los mismos 96, no mejora, y la de 128 × 16, que lee 144, va tan bien como la mejor.</Epi> Aquí ganan las altas, y no sabemos por qué.
+
+A Boehm le ocurrió algo parecido. Probó unas 400 combinaciones de tamaños con un programa, encontró que la mejor cambiaba de una GPU a otra y escribió que no sabía explicar por qué ganaban justo esas <F id="17-2022-boehm-cuda-matmul-worklog" en="§Kernel 9" />. En <C id="programar-por-teselas">un capítulo posterior</C> verás herramientas que hacen esa búsqueda por ti.
+
+La lámina reúne las siete versiones, con lo que cambia en cada una y lo que le dieron a él.
+
+<Lamina id="lam-de-808-a-10-ms" />
+
+## Qué teselas van a la vez
+
+<Desarrolla tema="orden-de-los-bloques-y-l2" />
+
+Las teselas de la misma fila usan el mismo trozo de A. Las de la misma columna, el mismo de B. Si se calculan a la vez, el primer bloque que pide un trozo lo trae de la memoria y los demás lo encuentran en la L2, porque la L2 es una sola para toda la GPU.
+
+En esta caben 72 bloques nuestros a la vez, dos en cada uno de los 36 SM. Hemos lanzado la séptima versión en tres órdenes. Con las teselas por filas, los 72 comparten una o dos filas de A. En cuadros de 8 × 8 comparten filas y columnas. En el tercero las repartimos aposta para que casi nunca coincidan:
+
+<Salida ejemplo="matrices/orden" paso="medir" />
+
+Con matrices de 4096 solo hay 32 teselas por lado, y aunque quieras separarlas acaban coincidiendo. Con las de 16 384 hay 128, y los 72 bloques dispersos no comparten nada. Cada byte sirve entonces para 32 operaciones, y con los 250 GB/s de la memoria no se puede pasar de ocho TFLOP/s. <Epi c="observacion">Se quedan en la mitad de eso, y por filas o por cuadros van más del doble de rápido.</Epi>
+
+CUTLASS llama a esto <T id="orden-agrupado-de-bloques" adelanto="numerar los bloques para que los que van seguidos compartan datos">rasterización</T> y trae varias funciones para numerar las teselas. Cuentan con que los bloques se lanzan más o menos por orden, y CUDA no lo promete, como se vio con <C id="scan-e-histograma">los prefijos</C>. Si no se cumple, el resultado sigue siendo bueno y solo se pierde velocidad. Boehm lo intentó y no ganó nada, porque el 80 % de las lecturas ya acertaban en la L2 <F id="17-2022-boehm-cuda-matmul-worklog" en="§Kernel 10" />.
+
+En esta mesa las teselas son de 32 y el orden pesa mucho más. Mira también qué techo aparece cuando la memoria deja de estorbar.
+
+<Laboratorio id="lab12" escena="techo/debajo-hay-otro-techo" />
+
+### Cuando solo hay una tesela
+
+Las teselas parten el resultado, y si el resultado es pequeño no hay nada que partir. Supón que A tiene 128 filas y 262 144 columnas, y que B es al revés. El producto es de 128 × 128, una sola tesela, y hay 8600 millones de operaciones que hacer. Un bloque las haría en un SM mientras los otros 35 miran.
+
+Queda otro sitio por donde partir. Cada resultado es una suma de 262 144 productos, y una suma se puede hacer por partes. Varios bloques calculan la misma tesela, cada uno con un tramo de `k`, y al final se suman las teselas parciales con una <T id="reduccion-paralela">reducción</T>. Es el <Define id="reparto-de-k">reparto de K</Define>, *split K*.
+
+<Salida ejemplo="matrices/pocas-filas" paso="medir" />
+
+Con 64 bloques ya hay para todos los SM, y con 256 no se gana más. La última columna dice en cuánto se aparta el resultado del de cuBLAS. No es cero porque las sumas se han agrupado de otra manera, y eso va a volver dentro de un momento.
+
+## Lo que lanza cuBLAS
+
+<Desarrolla tema="cublas-por-dentro" />
+
+A cuBLAS se le llama con una función. Tiene el orden de los argumentos de BLAS y una costumbre que viene de Fortran, que las matrices van por columnas <F id="17-2026-nvidia-cublas-13-5" en="§1.1" />. Las nuestras van por filas. No hace falta trasponer nada, porque una matriz por filas y su traspuesta por columnas son los mismos bytes, y como la traspuesta de A·B es Bᵀ·Aᵀ, basta con pasar B en el sitio de A, A en el de B, e intercambiar filas y columnas:
+
+<Codigo ejemplo="matrices/tamanos" archivo="cual.cu" region="llamada" />
+
+Por fuera es siempre la misma llamada. Para ver lo que lanza por dentro no hace falta el código fuente. Nsight Systems apunta cada kernel que pasa por la GPU, con su nombre y su rejilla. Le hemos pasado seis formas de matrices y una repetición con otro modo de cálculo:
+
+<Salida ejemplo="matrices/tamanos" paso="cuales" />
+
+Los nombres se dejan leer. `128x64` es la tesela de bloque. La hacen 128 hilos, y eso son 64 resultados por hilo, los mismos que en nuestras últimas versiones. Con 12 KiB de memoria compartida caben 128 + 64 números en 16 valores de `k`. Para el producto de 4096 × 4096 lanza 32 × 64 teselas de esas. Con K = 64 prefiere otras de 64 × 64.
+
+En la penúltima forma está el reparto de K. Con el resultado de 128 × 128 salen dos teselas, y cada una la calculan 36 bloques, uno por SM. Detrás va el kernel que suma las partes, `splitKreduce_kernel`. También lo usa con las matrices de 64, que son tan pequeñas que de otro modo no habría trabajo para casi nadie.
+
+Boehm hizo la misma prueba y encontró 16 kernels distintos solo con matrices cuadradas de hasta 4096 <F id="17-2022-boehm-cuda-matmul-worklog" en="§Kernel 10" />. El archivo de la biblioteca que los contiene ocupa más de 500 MB. Lleva versiones para muchas formas, muchos tipos y varias generaciones de GPU, y en cada llamada elige una.
+
+## El techo de una GPU de portátil
+
+<Desarrolla tema="el-techo-de-esta-gpu" />
+
+Llevamos rato hablando del techo sin medirlo. Cada SM tiene 128 unidades que empiezan una `FFMA` por ciclo. Con 36 SM y dos operaciones por instrucción son 9216 operaciones por ciclo, y falta saber cuántos ciclos hay en un segundo.
+
+Lo medimos con un kernel que no lee nada, solo encadena `FFMA`. Antes dejamos la GPU doce segundos sin trabajo.
+
+<Predice id="recien-despertada" pregunta="Lanzamos el mismo kernel 3000 veces seguidas. ¿Cómo va el primer lanzamiento comparado con el número 1000?">
+  <Opcion>Igual, porque hace las mismas cuentas</Opcion>
+  <Opcion>Algo más rápido, porque la GPU está fría</Opcion>
+  <Opcion correcta>Bastante más lento</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="matrices/techo" paso="medir" />
+
+Sin trabajo, la GPU baja la frecuencia para gastar menos, y al llegar el primer kernel tarda un rato en volver a subirla. Quien mida un solo lanzamiento creerá que el techo está un 40 % más abajo.
+
+A 2490 MHz, las 9216 operaciones por ciclo son 22,9 TFLOP/s. El kernel llega al 96 %. Lo que falta se le va, entre otras cosas, en contar las vueltas del bucle.
+
+  </Respuesta>
+</Predice>
+
+Tampoco se queda quieto. Tras 3000 lanzamientos la GPU está más caliente y ha bajado a 2445 MHz. Por eso conviene medir el techo en la misma tanda que lo demás. Así salen las siete versiones, cuBLAS y el kernel de solo `FFMA`, lanzados por turnos:
+
+<Salida ejemplo="matrices/versiones" paso="todas" />
+
+La primera versión tiene las mismas unidades que las demás, y las deja paradas el 99 % del tiempo. La séptima se queda muy cerca de cuBLAS, y ninguna de las dos llega a los dos tercios del techo. Por qué se queda ahí el mejor kernel de NVIDIA es una pregunta para <C id="ocupacion-y-techos">otro capítulo</C>.
+
+## Saber que está bien
+
+<Desarrolla tema="verificar-una-gemm" />
+
+La última columna de esa tabla compara cada resultado con el de cuBLAS. De los 16 millones de números no cambia ni un bit, y con `float` eso llama la atención. Pasa porque todas las versiones suman los productos en el mismo orden, de `k` = 0 en adelante, y todas con `FFMA`, que redondea una vez, así que repartir los resultados entre hilos no cambia ninguna suma.
+
+Con matrices de 512 lo hemos comparado con un bucle normal, en la CPU, que también usa FMA.
+
+<Predice id="mismos-bits" pregunta="¿Cuántos de los 262 144 resultados de cuBLAS son idénticos, bit a bit, a los del bucle?">
+  <Opcion>Todos</Opcion>
+  <Opcion>Alrededor de la mitad</Opcion>
+  <Opcion correcta>Menos de uno de cada diez</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="matrices/precision" paso="bits" />
+
+En la lista de kernels, con matrices de 512 la rejilla era de 4 × 8 × 2. Ese 2 son dos bloques por tesela. Si el bucle de la CPU parte cada suma en dos tramos de 256 y los junta al final, coinciden todos.
+
+  </Respuesta>
+</Predice>
+
+Ninguno de los dos está mal. Son dos maneras de redondear la misma suma. NVIDIA promete los mismos bits al repetir una llamada en GPU con la misma arquitectura y el mismo número de SM, y no los promete entre versiones de la biblioteca <F id="17-2026-nvidia-cublas-13-5" en="§2.1.4" />. Comparar con `==` funciona hasta que cambias el tamaño o actualizas CUDA. Lo que aguanta es calcular el resultado en `double` y mirar cuánto se aparta cada uno:
+
+<Salida ejemplo="matrices/precision" paso="errores" />
+
+Hay otra trampa que no tiene nada que ver con los decimales. Si las siete versiones escriben en el mismo sitio y un lanzamiento falla, por ejemplo porque el bloque pide demasiada memoria compartida, el resultado de la anterior sigue ahí y la comprobación sale bien. Antes de cada versión hay que llenar C de basura.
+
+## Un adelanto, con menos bits
+
+<Desarrolla tema="un-adelanto-de-tf32" />
+
+En la tabla de las siete versiones sobra una fila. `cuBLAS con TF32` va por encima del 90 % del techo y tarda bastante menos que cuBLAS a secas. La llamada es la misma, con una línea delante que cambia el modo:
+
+<Codigo ejemplo="matrices/versiones" archivo="medir.cu" region="cublas" />
+
+Esa línea deja que la biblioteca redondee A y B a <T id="tf32" adelanto="un formato de 32 bits que solo usa 19">TF32</T>, un formato con el rango de un `float` y menos cifras, antes de multiplicar <F id="17-2026-nvidia-cublas-13-5" en="§2.2.10" />. Con números más cortos puede usar los <T id="tensor-core" adelanto="la unidad de la GPU que multiplica matrices pequeñas">Tensor Cores</T>, unas unidades que multiplican matrices pequeñas enteras. En la lista aparece con otro nombre, `cutlass_80_tensorop_s1688gemm_128x128_32x3`, y ya sabes leer casi todo. Es un kernel hecho con CUTLASS, con teselas de bloque de 128 × 128, tramos de K de 32 y tres búferes. Las cuentas salen, porque (128 + 128) · 32 · 3 números de cuatro bytes son los 96 KiB que pide.
+
+El precio está en la tabla de errores. Con números entre 0 y 1 el resultado se aparta como mucho dos diezmilésimas. Con números de los dos signos, cerca de un 1 %, porque los productos se cancelan entre ellos y el error se queda. Que te valga depende de lo que hagas con esas matrices, y de eso trata <C id="tensor-cores">el capítulo siguiente</C>.
+
+## Cuándo merece la pena escribirla
+
+<Desarrolla tema="cuando-escribir-tu-gemm" />
+
+Para multiplicar dos matrices y ya está, llama a cuBLAS. Nuestra séptima versión empata con ella en un tamaño y pierde en casi todos los demás:
+
+<Salida ejemplo="matrices/tamanos" paso="medir" />
+
+Con matrices pequeñas ni siquiera cuBLAS va deprisa. Lanzar un kernel cuesta unos microsegundos aunque no haga nada, y las cuentas de 128 × 128 a pleno rendimiento serían menos de uno. Si tienes miles de productos pequeños, la solución es pasárselos todos en una llamada, con `cublasSgemmStridedBatched`.
+
+Escribir la tuya compensa cuando la multiplicación no viene sola. Imagina que a cada resultado hay que aplicarle una función y sumarle un número. Con cuBLAS son dos kernels, y el segundo vuelve a leer y a escribir C, que son 134 MB y medio milisegundo. Sobre los diez de la multiplicación apenas se nota. Pero si K es 64 en lugar de 4096, la multiplicación hace 64 veces menos cuentas, baja a unas décimas, y ese segundo paso cuesta más que ella. Si fundes los dos kernels en uno, ese viaje desaparece, porque a cada resultado se le aplica la función cuando todavía está en los registros y C solo se escribe una vez.
+
+Para eso existe CUTLASS. Es una biblioteca de plantillas en la que eliges los tamaños de las tres teselas y la función del final, que allí se llama *epilogue* <F id="17-2026-nvidia-cutlass-efficient-gemm" en="§Epilogue" />. Por dentro hace lo que has visto en este capítulo, y <C id="programar-por-teselas">más adelante</C> la usaremos. Antes hay que ver qué cambia cuando la instrucción de dentro deja de multiplicar dos números y multiplica dos matrices.
+
+## Ejercicios
+
+<Ejercicio id="operaciones-por-byte" titulo="Teselas para no esperar a la memoria" tipo="lapiz">
+
+Un bloque calcula una tesela de 32 × 32. ¿Cuántas operaciones hace por cada byte que lee de la memoria global? ¿Y con una de 128 × 128? Con una memoria de 250 GB/s y sin contar con la L2, ¿a cuántos TFLOP/s se puede llegar como mucho con cada una?
+
+Después haz la cuenta al revés. ¿Qué lado haría falta para que la memoria no frenara a unas unidades que hacen 22 TFLOP/s?
+
+<Pista>
+
+Fíjate en un solo valor de `k`. Con teselas de lado *b* se leen *b* números de A y *b* de B, y con ellos se hacen *b*² multiplicaciones con su suma.
+
+</Pista>
+
+<Solucion>
+
+Son 2*b*² operaciones por 8*b* bytes, *b*/4 operaciones por byte. Con 32 salen 8, y con 128, 32. A 250 GB/s dan 2 y 8 TFLOP/s.
+
+Para 22 hacen falta 88 operaciones por byte, y eso es una tesela de 352 de lado. Una tan grande no cabe. Solo los resultados a medias serían 123 904 registros, y un SM tiene 65 536. Lo que salva a las versiones de este capítulo es que los bloques que van a la vez comparten filas y columnas, y la L2 les sirve el mismo dato a varios.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tesela-de-hilo-de-dieciseis-por-cuatro" titulo="Sesenta y cuatro resultados de otra forma" tipo="lapiz">
+
+Un hilo puede llevar 64 resultados como 8 × 8, como 16 × 4 o como 64 × 1. ¿Cuántos números lee en cada vuelta de `k` con cada forma, y cuántas `FFMA` salen de cada número leído? ¿Por qué no se usa una de 16 × 16, que sería todavía mejor?
+
+<Pista>
+
+Con *m* × *n* resultados se leen *m* números de A y *n* de B. Para lo último, cuenta los registros de un hilo. El máximo es 255.
+
+</Pista>
+
+<Solucion>
+
+Con 8 × 8 lee 16 números y salen 4 `FFMA` de cada uno. Con 16 × 4 lee 20 y salen 3,2. Con 64 × 1 lee 65 y sale una. La versión 4 es de esta última clase, con ocho filas en vez de 64.
+
+Con 16 × 16 leería 32 números para 256 cuentas, ocho de cada uno. Pero 256 resultados a medias son 256 registros, y un hilo no puede tener más de 255 <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="tabla 34" />. El compilador tendría que ir guardando resultados en la memoria y volviendo a leerlos, que es justo lo que se quería evitar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="llamar-con-matrices-por-filas" titulo="Tres filas por cinco columnas" tipo="codigo">
+
+A tiene 3 filas y 7 columnas, B tiene 7 filas y 5 columnas, y las dos están guardadas por filas, sin huecos. Escribe la llamada a `cublasSgemm` que deja en C el producto, también por filas y sin trasponer nada. ¿Qué pasa si te olvidas de cambiar de sitio A y B y dejas los tamaños de las matrices como están?
+
+<Pista>
+
+Cada matriz, vista por columnas, es su traspuesta. La primera que recibe cuBLAS tiene que tener tantas filas, por columnas, como el resultado. La separación entre columnas de cada una es lo que mide una fila en C.
+
+</Pista>
+
+<Solucion>
+
+```cpp
+cublasSgemm(cublas, CUBLAS_OP_N, CUBLAS_OP_N, 5, 3, 7, &uno, B, 5, A, 7, &cero, C, 5);
+```
+
+cuBLAS cree que recibe una matriz de 5 × 7, que son los bytes de B, y otra de 7 × 3, que son los de A. Las multiplica y deja una de 5 × 3 por columnas, que leída por filas es la de 3 × 5 que querías.
+
+<Salida ejemplo="matrices/por-filas" paso="ejecutar" />
+
+La última llamada es la otra, con `3, 5, 7, &uno, A, 3, B, 7, &cero, C, 3`. Cumple todo lo que pide cuBLAS, no da ningún error y el resultado no tiene sentido, porque lee los 21 números de A como si estuvieran por columnas. Con matrices cuadradas es más traicionero. Sale B·A, que tiene el mismo tamaño que A·B.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-ordenes-en-la-mesa" titulo="Un techo distinto para cada orden" tipo="instrumento">
+
+En la mesa libre, elige el programa que multiplica matrices, con teselas de 64, y ejecútalo con los tres órdenes. ¿Qué techo lo frena en cada uno? Después dobla el lado de la tesela con los bloques por filas. ¿Pasa a los cuadros de 64?
+
+<Laboratorio id="lab12" escena="techo/libre" />
+
+<Pista>
+
+Antes de mirar los puntos, piensa cuántos bloques aprovechan cada panel de A y cada panel de B que llega de la memoria.
+
+</Pista>
+
+<Solucion>
+
+Con los bloques dispersos y con los bloques por filas lo frena la memoria. Dispersos, ninguno aprovecha lo de otro y se queda en unos cuatro billones de operaciones por segundo. Por filas comparten el panel de A, pero cada uno trae el suyo de B, así que el techo se dobla, y va a unos ocho. En cuadros comparten los dos, la memoria deja de estorbar y lo que frena es la memoria compartida, cerca de los once.
+
+Con teselas de 128 por filas llega a unos trece y adelanta a los cuadros de 64. Doblar el lado reduce a la mitad lo que hay que leer de la memoria global, y también lo que se lee de la compartida, porque cada hilo pasa de 4 × 4 a 8 × 8 resultados.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-buferes" titulo="¿Y un tercer búfer?" tipo="diseno">
+
+El kernel de cuBLAS con TF32 reserva tres búferes en vez de dos. ¿Qué tendría que pasar para que el segundo no bastara? Dibuja en una línea de tiempo cuándo se pide cada tramo, cuándo llega y cuándo se usa, con lecturas que tardan 700 ciclos y cuentas que tardan 1000. Repítelo con cuentas de 250 ciclos.
+
+<Pista>
+
+Con dos búferes, mientras se calcula un tramo solo puede haber otro de camino.
+
+</Pista>
+
+<Solucion>
+
+Con cuentas de 1000 ciclos, el tramo siguiente se pide al empezar y llega en el 700. Cuando hace falta lleva 300 ciclos esperando, y dos búferes bastan.
+
+Con cuentas de 250, el tramo que se pidió al empezar no ha llegado cuando se acaban. Faltan 450 ciclos, y en ese rato el SM no hace nada. Con un tercer búfer se puede pedir también el tramo de después, así que hay dos de camino a la vez. Cada 700 ciclos se pueden hacer entonces dos tramos en vez de uno, 500 de cuentas y 200 de espera. Para no esperar nada harían falta cuatro, porque tres tramos de 250 ya cubren los 700.
+
+Es lo que les pasa a los Tensor Cores. Multiplican tan deprisa que las cuentas de un tramo duran mucho menos que la lectura del siguiente. En esta GPU el tercer búfer cabe por poco, porque los tres ocupan 96 de los 100 KB que tiene cada SM <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="tabla 34" />, y no queda sitio para otro bloque.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="quien-reutiliza-en-la-segunda" titulo="Quién ayudaba a la segunda versión" tipo="codigo">
+
+El texto dice que la segunda versión ya reutilizaba datos, porque los warps de un bloque encontraban en la L1 lo que había traído otro. Busca una manera de comprobarlo. Antes de ejecutar nada, di qué tiene que pasarle al tiempo si la explicación es buena.
+
+<Pista>
+
+Hay una instrucción de PTX, `ld.global.cg`, que lee sin guardar el dato en la L1. Se puede meter en el kernel con `asm`. Otra manera es dejar un solo warp en cada bloque.
+
+</Pista>
+
+<Solucion>
+
+Esta función lee por el camino de siempre o sin pasar por la L1:
+
+<Codigo ejemplo="matrices/quien-reutiliza" archivo="agrupada.cu" region="leer" />
+
+Si la L1 estaba ayudando, al quitarla el tiempo tiene que subir. Y tiene que subir más con B, porque de B se piden 128 bytes en cada vuelta y de A, cuatro:
+
+<Salida ejemplo="matrices/quien-reutiliza" paso="medir" />
+
+Sin la L1 para ninguna de las dos matrices tarda casi el doble. La última fila lo confirma por otro lado. Con bloques de un warp el kernel hace lo mismo, pero en el SM caen bloques de columnas distintas y se aprovechan menos unos de otros.
+
+Si el tiempo no hubiera cambiado, la reutilización habría que buscarla en la L2.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,94 @@
+{
+  "id": "sin-sistema-operativo/entero-pequeno",
+  "huella": "faa95b07032023e1df91763563d24a5546cc5c24224cb844d79d85e5f03fc4b7",
+  "huellas": {
+    "manifiesto": "c0cb84df3f6331673dcab2774df7947fc55166b28dbbedef720f661d45b6ce11",
+    "archivos": [
+      {
+        "nombre": "caja.c",
+        "huella": "cf6e4f31fa446f38ff76005b77882f0520cc1cf54e6cf5f35c6b814a0017b0d9"
+      },
+      {
+        "nombre": "caja.h",
+        "huella": "ccbe97f44924fb733ce2d0a7cbbea4e3fb03dcc3dba450f327fdfceb4745b7c2"
+      },
+      {
+        "nombre": "linux.c",
+        "huella": "3da17ba6fa9cae0dfe6a697dde6d9a65d2b2b428b6c510fa013580b026db26d9"
+      },
+      {
+        "nombre": "chip.c",
+        "huella": "c9a97261725db9d584876f18bee2bf9d469f888f404548abfc1600e98f2be1e7"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "73a62120ea3dd4b7a99d3470d59d6d3d7a158f46d9aa3e2a9205c5399331f48b"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "18af11ae987579a1d9104d73ce08a9dd74700a45e04053305de8083c09eb2951"
+      },
+      {
+        "nombre": "emular.py",
+        "huella": "b828df5befdff9aac3af5bc123826101a0c70ca1bae2d36434450f07e7ac6f99"
+      },
+      {
+        "nombre": "traza.txt",
+        "huella": "c30b66206b513074ad3a43e17c5db9828fa5dbca4fbe80c3937cfbda31a6ca1f"
+      },
+      {
+        "nombre": "traza-con-signo.txt",
+        "huella": "082fa66475f0932cea00ec4ae301b934a66c746fb3031629b36c4848aecba6ed"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:08:11.119Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "linux",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 caja.c linux.c -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "huella 3bd5f\n",
+      "errores": ""
+    },
+    {
+      "id": "chip",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c chip.c arranque.c -o caja.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "huella, en 0x20000000: 0x3c5e1\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-signo",
+      "orden": "gcc -std=c23 -O2 -funsigned-char caja.c linux.c -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "huella 3c5e1\n",
+      "errores": ""
+    },
+    {
+      "id": "con-signo",
+      "orden": "sed -i 's/^  char /  signed char /' caja.c && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c chip.c arranque.c -o con-signo.elf && head -n 1 traza-con-signo.txt | sha256sum --check --quiet && tail -n +2 traza-con-signo.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "huella, en 0x20000000: 0x3bd5f\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano",
+      "orden": "llvm-size con-signo.elf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    144\t      0\t      4\t    148\t     94\tcon-signo.elf\n",
+      "errores": ""
+    }
+  ]
+}

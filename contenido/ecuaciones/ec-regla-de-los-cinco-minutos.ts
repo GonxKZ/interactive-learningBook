@@ -40,11 +40,11 @@ const ecuacion: Ecuacion = {
       nombre: 'tamaño de la página',
       seLee: 'pe',
       queEs: 'Lo que ocupa en la memoria aquello que se trae del disco en un acceso.',
-      unidad: 'kB',
-      minimo: 1,
-      maximo: 64,
-      paso: 1,
-      inicial: 4,
+      unidad: 'MB',
+      minimo: 0.001,
+      maximo: 0.064,
+      paso: 0.001,
+      inicial: 0.004,
       escala: 'lineal',
     },
   ],
@@ -56,9 +56,9 @@ const ecuacion: Ecuacion = {
     queEs:
       'El tiempo entre dos usos con el que da igual tenerla en la memoria que en el disco. Si se usa más a menudo, sale más barata en la memoria.',
   },
-  calcular: ({ A = 25, m = 100, p = 4 }) => A / (m * (p / 1000)),
+  calcular: ({ A = 25, m = 100, p = 0.004 }) => A / (m * p),
   ejemplo: {
-    valores: { A: 25, m: 100, p: 4 },
+    valores: { A: 25, m: 100, p: 0.004 },
     desarrollo: [
       'Una página de 4 kB son 0,004 MB, y en la memoria de 1995 costaba 100 · 0,004 = 0,4 dólares.',
       'Pedirla al disco una vez por segundo costaba 25 dólares. Pedirla cada τ segundos, 25 / τ.',

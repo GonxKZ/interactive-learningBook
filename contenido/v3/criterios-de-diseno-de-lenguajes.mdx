@@ -291,7 +291,7 @@ La función esperaba diez, le han dado veinte y ella cree que son dos, que es lo
 
 La segunda queja es que no hay salida. En Pascal no se puede tomar un valor de un tipo y decir que se trate como de otro. Entonces no se puede escribir en Pascal la función que reparte la memoria, porque lo que devuelve tendría que ser de un tipo cualquiera <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§2.6" />. Wirth, el autor de Pascal, puso en sus lenguajes alguna salida de ese tipo, y en 2005 seguía arrepintiéndose. La llama virus. Da el mismo ejemplo que Kernighan, el del que reparte la memoria, y cuenta que en cuanto existe la usa todo el mundo, aunque el manual pida que no se use <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§4.8, p. 19" />.
 
-La tercera es que el Pascal oficial no permitía compilar un programa por trozos, y para cambiar una línea había que volver a compilarlo entero <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§2.4 y §6" />. A Hoare eso le parecía bien. Decía que compilar por separado es un remedio para compiladores lentos y que estropea las comprobaciones, porque el compilador ya no ve los dos lados de una llamada <F id="05-1973-hoare-hints-on-programming-language-design" en="pp. 6 a 8" />. Los dos tienen razón en lo suyo, y Wirth encontró una respuesta que a ninguno de los dos se le había ocurrido pedir. En Modula-2 cada módulo se compila por su lado y deja un archivo con los tipos de lo que ofrece, y el compilador lo lee cuando compila a quien lo usa <F id="05-2007-wirth-hopl3-modula2-and-oberon" en="p. 6" />.
+La tercera es que el Pascal oficial no permitía compilar un programa por trozos, y para cambiar una línea había que volver a compilarlo entero <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§2.4 y §6" />. A Hoare eso le parecía bien. Decía que compilar por separado es un remedio para compiladores lentos y que estropea las comprobaciones, porque el compilador ya no ve los dos lados de una llamada <F id="05-1973-hoare-hints-on-programming-language-design" en="pp. 6 a 8" />. Los dos tienen razón en lo suyo, y Wirth ya había dado con una respuesta que sirve para los dos. En Modula-2 cada módulo se compila por su lado y deja un archivo con los tipos de lo que ofrece, y el compilador lo lee cuando compila a quien lo usa <F id="05-2007-wirth-hopl3-modula2-and-oberon" en="p. 6" />.
 
 ## Peor es mejor
 
@@ -339,7 +339,7 @@ Son la misma cuenta. En una se ve y en la otra hay que buscarla. En Python, los 
 
 <Salida ejemplo="criterios-de-diseno-de-lenguajes/sumar" paso="python" />
 
-Steele va enumerando lo que le piden a Java. Números complejos, racionales, intervalos, vectores. De cada uno dice que a algunos les hacen mucha falta y que los demás no los van a usar, así que el lenguaje no puede llevarlos todos. Lo que pide son dos cosas que sirven para que se los haga cada cual, tipos genéricos y operadores que pueda definir el usuario <F id="05-1998-steele-growing-a-language" en="pp. 9 a 12" />. Los genéricos llegaron en Java 5. Los operadores no, y el motivo es el de antes, que el código sea sencillo.
+Steele va enumerando lo que le piden a Java. Números complejos, racionales, intervalos, vectores. De cada uno dice que a algunos les hacen mucha falta y que los demás no los van a usar, así que el lenguaje no puede llevarlos todos. Lo que pide son dos cosas que sirven para que se los haga cada cual, tipos genéricos y operadores que pueda definir el usuario <F id="05-1998-steele-growing-a-language" en="pp. 9 a 12" />. Los genéricos llegaron con Java 5. Los operadores siguen sin estar.
 
 ## El signo que copiaron todos
 
@@ -353,7 +353,7 @@ Los compiladores han ido poniendo remedios. gcc avisa si se le pide con `-Wall`,
 
 <Salida ejemplo="criterios-de-diseno-de-lenguajes/igual" paso="clang" />
 
-En los lenguajes que vinieron luego se puede ver qué aprendió cada uno. Todos se quedaron el `=`, porque la gente ya estaba acostumbrada, y buscaron el arreglo en otra parte. En Java una condición tiene que ser un `boolean` y un número no vale. En Rust una asignación no da ningún valor.
+En los lenguajes que vinieron luego se puede ver qué aprendió cada uno. Todos se quedaron el `=`, porque la gente ya estaba acostumbrada, y buscaron el arreglo en otra parte. En Java una condición tiene que ser un `boolean` y un número no vale. En Rust una asignación vale siempre `()`, que no es un `bool` ni un número.
 
 <Salida ejemplo="criterios-de-diseno-de-lenguajes/igual" paso="rust" />
 
@@ -379,7 +379,7 @@ Para tener objetos y herencia, sus autores no añadieron objetos. Añadieron una
 
 <Salida ejemplo="criterios-de-diseno-de-lenguajes/tablas" paso="tablas" />
 
-En la segunda línea, `ficha.autor` no existía y ha contestado la regla, y lo que sale al sumar la ficha consigo misma es lo que dice `__add`, sus dos años sumados. Lo que se paga es que cada programa acaba con su propia manera de hacer objetos, y dos bibliotecas pueden no entenderse. También se paga por dentro. Una tabla usada como array malgastaba memoria y tiempo, y desde Lua 5.0 el intérprete guarda aparte, sin decirlo, los índices que van seguidos <F id="05-2007-ierusalimschy-et-al-hopl3-evolution-of-lua" en="p. 12" />. El intérprete está desmontado en <C id="maquina-virtual" />.
+En la segunda línea, `ficha.autor` no existía y ha contestado la regla, y lo que sale al sumar la ficha consigo misma es lo que dice `__add`, sus dos años sumados. Lo que se paga es que cada programa acaba con su propia manera de hacer objetos, y dos bibliotecas pueden no entenderse. También se paga por dentro. Una tabla usada como array malgastaba memoria y tiempo, y desde Lua 5.0 el intérprete guarda aparte, sin decirlo, los índices que van seguidos <F id="05-2007-ierusalimschy-et-al-hopl3-evolution-of-lua" en="p. 12" />. Cómo son por dentro sus instrucciones se ve en <C id="maquina-virtual" />.
 
 Son tres personas, y una novedad entra si están de acuerdo las tres. Dicen que es mucho más fácil añadir algo más adelante que quitarlo, y que los lenguajes con éxito, más que diseñarse, se crían <F id="05-2007-ierusalimschy-et-al-hopl3-evolution-of-lua" en="p. 23" />. Hasta en eso hubo que rectificar alguna vez. En Lua 1.1 se comparaba con `=`, y en la 2.1 lo cambiaron por `==` porque la forma nueva de escribir tablas, `{a=3}`, se podía entender de dos maneras <F id="05-2007-ierusalimschy-et-al-hopl3-evolution-of-lua" en="p. 12" />.
 

@@ -2512,7 +2512,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'escena-de-hilos',
           compromiso:
-            'La escena del laboratorio 7 sobre hilos: la mutación concurrente que Rust rechaza al compilar y las dos formas de arreglarla.',
+            'La escena del laboratorio 9 en la que dos hilos suman a la vez: los finales que salen al cruzarlos a mano y por qué C++ no da ningún valor a la que tiene carrera.',
         },
       ],
       prerrequisitos: ['mutabilidad-interior', 'hilos'],
@@ -2526,7 +2526,7 @@ export const volumen5: PlanDeVolumen = {
         'patrones-de-concurrencia',
       ],
       hiperaristas: ['he-concurrency-and-memory-models'],
-      laboratorios: ['lab07'],
+      laboratorios: ['lab09'],
       instrumentos: ['ins-una-carrera-en-tres-lenguajes'],
       laminas: ['lam-send-y-sync'],
       rayosx: ['rx-clonar-arc'],

@@ -82,9 +82,11 @@ Hay uno que no estaba en la tabla, `time`, que se añadió después y da a cada 
 
 El programa del principio era el proceso 3. Para el resto de la máquina tiene otro número, de siete cifras, y con él lo encuentra quien mire desde fuera. Los dos son suyos. El núcleo le da uno en cada espacio de PID en el que está, porque los espacios se meten unos dentro de otros, y los apunta todos en la línea `NSpid` de `/proc/PID/status` <F id="03-especificacion-2025-man-man5_proc_pid_status" en="NSpid" />. <Epi c="observacion">Al buscar desde la terminal un proceso de un contenedor nuestro, la línea decía `2210106 2`.</Epi> Es el 2210106 de la máquina y el 2 de su contenedor.
 
-La vista solo está recortada en un sentido. Desde fuera se ve todo lo que hay dentro, y el administrador de la máquina puede terminar cualquiera de esos procesos. Desde dentro no se puede ni nombrar a los de fuera, porque no tienen número.
+La vista solo está recortada en un sentido. Desde fuera se ve todo lo que hay dentro, y el administrador de la máquina puede mandar señales a cualquiera de esos procesos. Desde dentro no se puede ni nombrar a los de fuera, porque no tienen número.
 
-El 1 es especial. En <C id="procesos" /> viste que los huérfanos pasan a ser hijos del proceso 1, que se encarga de recogerlos. En un espacio nuevo, el 1 es el primero que entra, y hereda el cargo quiera o no. Si es un servicio que no espera a nadie, los zombis se le van acumulando. Y cuando el 1 termina, el núcleo termina con todos los demás del espacio.
+El 1 es especial. En <C id="procesos" /> viste que los huérfanos pasan a ser hijos del proceso 1, que se encarga de recogerlos. En un espacio nuevo, el 1 es el primero que entra, y hereda el cargo quiera o no. Si es un servicio que no espera a nadie, los zombis se le van acumulando.
+
+Hay dos cosas más que solo le pasan a él. Cuando termina, el núcleo termina con todos los demás del espacio. <Epi c="observacion">Un `sleep` que dejamos en segundo plano dentro de uno desapareció en cuanto acabó su proceso 1.</Epi> Y las señales que no haya dicho cómo atender no le hacen nada. Con un proceso corriente, `kill` a secas lo termina. <Epi c="observacion">A un `sleep` que era el 1 de su espacio le mandamos ese mismo `kill` desde fuera y siguió como si nada. Hizo falta `kill -9`.</Epi> Un servicio que no se escribió para ser el 1 parece entonces que no se quiere apagar.
 
 ### El dueño del archivo no es nadie
 
@@ -208,7 +210,7 @@ Con cuatro llamadas no se puede ni pedir memoria. Solo sirve para un proceso que
 
 ### Un filtro a medida
 
-Desde 2012 se puede decidir llamada por llamada. El proceso le da al núcleo un programa muy corto, y el núcleo lo ejecuta cada vez que el proceso llama al sistema, antes de hacerle caso. El programa recibe el número de la llamada y sus argumentos, y contesta qué hacer.
+También se puede decidir llamada por llamada. El proceso le da al núcleo un programa muy corto, y el núcleo lo ejecuta cada vez que el proceso llama al sistema, antes de hacerle caso. El programa recibe el número de la llamada y sus argumentos, y contesta qué hacer.
 
 Se escribe en BPF, que es un lenguaje de máquina inventado para que el núcleo ejecute código ajeno sin peligro. Este no tiene bucles, y por eso acaba siempre. Las macros de Linux son difíciles de leer, así que las hemos envuelto en tres con nombre.
 
@@ -218,7 +220,7 @@ Se escribe en BPF, que es un lenguaje de máquina inventado para que el núcleo 
 
 Síguelo con una llamada a `socket`, que es la que pide un extremo de una conexión de red. En la línea 0 se lee la arquitectura. En la 1 se compara con la de x86-64, es igual y se salta una, la que mata. La 3 lee el número de la llamada. En la 4 coincide con el de `socket`, no se salta ninguna y la línea siguiente contesta con un error, `EPERM`. Cualquier otra llamada se salta esa línea y llega a la última, que la deja pasar.
 
-La comprobación de la arquitectura parece de más y es la que cierra la puerta de atrás. Un proceso de 64 bits puede hacer también llamadas de las de 32, y allí los números son otros. El 41, que aquí es `socket`, es allí `dup`.
+La comprobación de la arquitectura parece de más y cierra una puerta de atrás. Un proceso de 64 bits puede hacer también llamadas de las de 32, y allí los números son otros. El 41, que aquí es `socket`, es allí `dup`.
 
 <Codigo ejemplo="contenedores/filtro" archivo="filtro.c" region="poner" />
 
@@ -232,9 +234,45 @@ Y arrancado desde `filtro`:
 
 El filtro ha sobrevivido al `execl`, y lo heredarían sus hijos. No hay ninguna manera de quitarlo. Se pueden añadir más, y entonces se ejecutan todos y gana el más severo. De esa forma, quien monta el contenedor pone el filtro y después arranca el servicio, que nace ya con él.
 
-`PR_SET_NO_NEW_PRIVS` es una condición. Quien la activa promete que ni él ni nadie que descienda de él ganará permisos al ejecutar un programa. Sin ella habría una trampa. Recuerda los ejecutables con *set-user-ID* de <C id="procesos" />, que corren como `root` los arranque quien los arranque. Podrías ponerte un filtro que conteste mal a una llamada concreta, arrancar uno de esos y hacer que `root` crea que ha renunciado a sus permisos cuando no lo ha hecho.
+`PR_SET_NO_NEW_PRIVS` es lo que se le pide a cambio a quien no es administrador. Quien lo activa promete que ni él ni nadie que descienda de él ganará permisos al ejecutar un programa. Sin esa promesa habría una trampa. Recuerda los ejecutables con *set-user-ID* de <C id="procesos" />, que corren como `root` los arranque quien los arranque. Podrías ponerte un filtro que conteste mal a una llamada concreta, arrancar uno de esos y hacer que `root` crea que ha renunciado a sus permisos cuando no lo ha hecho.
 
 El filtro ve los argumentos y no puede seguir los punteros. Puede dejar `write` solo en el descriptor 1. No puede dejar `open` solo en una carpeta, porque la ruta está en la memoria del proceso, y aunque la leyera, otro hilo podría cambiarla antes de que la leyera el núcleo.
+
+### Prohibir una llamada no prohíbe lo que hace
+
+El filtro ha dicho que no a `socket`. Hay otra forma de pedir lo mismo. `io_uring`, que salió en <C id="llamadas-al-sistema" />, es un anillo, una cola en memoria que el programa comparte con el núcleo. El programa deja peticiones apuntadas en ella, avisa y recoge las respuestas. Está pensada para leer y escribir mucho <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§4.0" />, y hoy admite también otras peticiones. Una es abrir un socket.
+
+<Codigo ejemplo="contenedores/otra-puerta" archivo="anillo.c" region="pedir" />
+
+Lo de antes prepara la cola con otra llamada, `io_uring_setup`, y la trae a la memoria del programa con tres `mmap`. `anillo` intenta primero abrir el socket con `socket` y después así.
+
+<Predice
+  id="otra-puerta"
+  pregunta="Se le pone el mismo filtro que a `red` y se arranca `anillo`. ¿Consigue el socket?"
+  ejemplo="contenedores/otra-puerta"
+  paso="prohibida"
+>
+  <Opcion>No, ninguna de las dos veces</Opcion>
+  <Opcion correcta>Con `socket` no, con `io_uring` sí</Opcion>
+  <Opcion>Con las dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="contenedores/otra-puerta" paso="prohibida" />
+
+El filtro no se ha saltado. Ha visto pasar `io_uring_setup` e `io_uring_enter`, que no estaban prohibidas, y no puede leer lo que pone en la cola.
+
+  </Respuesta>
+</Predice>
+
+Quien hizo el filtro habría tenido que saber que esa petición existía. Un filtro que enumera lo prohibido se queda corto cada vez que el núcleo aprende algo. Se arregla dándole la vuelta, con la lista de lo que el programa necesita.
+
+<Codigo ejemplo="contenedores/otra-puerta" archivo="permitidas.c" region="permitidas" />
+
+Son diecinueve, y salen de mirar con `strace` cuáles usa `anillo` hasta que llega a lo suyo. Casi todas son para arrancar.
+
+<Salida ejemplo="contenedores/otra-puerta" paso="permitidas" />
+
+Cuesta más de mantener. Si una versión nueva de la biblioteca de C usa una llamada que no está, el programa falla sin haber hecho nada malo, y hay que añadirla.
 
 ### Quién lleva uno puesto
 
@@ -418,7 +456,7 @@ Los números van de fuera adentro. ¿Qué tiene de particular el último?
 <Solucion>
 
 1. En tres, uno dentro de otro. Hay un contenedor dentro de un contenedor. Es lo corriente cuando un servicio que compila programas de otros monta un contenedor para cada compilación y él mismo vive en uno.
-2. El primero manda la señal a este proceso, porque en su espacio es el 17. El de más adentro no lo conoce por ese número. Si allí hay un 17, le llegará a ese, y si no, `kill` contesta que no existe.
+2. El primero manda la señal a este proceso, porque en su espacio es el 17. Que le haga caso es otra cosa. Es el 1 del espacio de más adentro, y si no tiene preparado qué hacer con esa señal, sigue en marcha. El de más adentro no lo conoce por ese número. Si allí hay un 17, le llegará a ese, y si no, `kill` contesta que no existe.
 3. Es el número 1 de ese espacio, así que el núcleo termina todos los que queden en él. Los del espacio de en medio siguen.
 
 </Solucion>
@@ -449,7 +487,7 @@ La función `fork` de glibc no usa la llamada `fork`. Usa `clone`, que hace lo m
 
 Los saltos van menguando porque cada línea está una más cerca de la última.
 
-Este filtro tiene un precio. Los hilos se crean también con `clone`, así que el programa se queda sin ellos. Y tiene un defecto que comparten todos los que hacen una lista de lo prohibido. Una versión nueva de Linux puede traer una quinta llamada que cree procesos y el filtro la dejará pasar. Los que se usan en serio van al revés. Hacen la lista de lo permitido y contestan que no a lo demás.
+Este filtro tiene un precio. Los hilos se crean también con `clone`, así que el programa se queda sin ellos. Y es una lista de lo prohibido, con el defecto que tienen todas. `clone3` llegó con Linux 5.3 <F id="03-especificacion-2025-man-man2_clone" en="HISTORY" />, y un filtro escrito antes no la nombra, así que la deja pasar.
 
 </Solucion>
 

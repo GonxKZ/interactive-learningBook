@@ -1703,6 +1703,7 @@ const contenedores = planificar({
     '03-especificacion-2025-kdoc-psi',
     '16_pap_2015_verma_borg_cluster_management_google_eurosys',
     'linux-2025-control-group-v2-6-18',
+    '16_pap_2019_axboe_efficient_io_with_io_uring',
   ],
 });
 

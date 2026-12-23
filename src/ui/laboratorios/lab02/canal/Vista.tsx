@@ -33,7 +33,7 @@ import {
   lazo,
   pendientesDe,
 } from './geometria.ts';
-import type { Huella, Operando, Salida } from './geometria.ts';
+import type { Columna, Huella, Operando, Salida } from './geometria.ts';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDeCanal>;
@@ -180,31 +180,6 @@ function BurbujaDibujada({
   );
 }
 
-function EtapaDibujada({
-  estado,
-  etapa,
-  pieza,
-}: Pick<Props, 'estado' | 'pieza'> & { readonly etapa: Etapa }) {
-  const ocupante = estado.etapas[etapa];
-  const fila: Medidas = { '--fila': 2 * ETAPAS.indexOf(etapa) + 2 };
-  const burbuja =
-    ocupante?.tipo === 'burbuja'
-      ? estado.burbujas.find(({ numero }) => numero === ocupante.numero)
-      : undefined;
-  return (
-    <div className="canal-etapa" data-etapa={etapa} style={fila} {...pieza(`etapa-${etapa}`)}>
-      <span className="canal-sigla">
-        <b>{SIGLA[etapa]}</b>
-        <span>{QUE_HACE[etapa]}</span>
-      </span>
-      {ocupante?.tipo === 'instruccion' && (
-        <Instruccion estado={estado} etapa={etapa} instruccion={ocupante} pieza={pieza} />
-      )}
-      {burbuja !== undefined && <BurbujaDibujada estado={estado} burbuja={burbuja} pieza={pieza} />}
-    </div>
-  );
-}
-
 /** La huella no es otra pieza: se enciende con la suya, para ver por dónde ha pasado la que se toca. */
 const encendida = (suya: AtributosDePieza): '' | undefined => suya['data-elegida'] ?? suya['data-senalada'];
 
@@ -219,22 +194,49 @@ function CasillaDeHuella({ huella, pieza }: Pick<Props, 'pieza'> & { readonly hu
   }
 }
 
-function HuellaDibujada({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+function EtapaDibujada({
+  estado,
+  etapa,
+  pasados,
+  pieza,
+}: Pick<Props, 'estado' | 'pieza'> & { readonly etapa: Etapa; readonly pasados: readonly Columna[] }) {
+  const ocupante = estado.etapas[etapa];
+  const fila: Medidas = { '--fila': 2 * ETAPAS.indexOf(etapa) + 2 };
+  const burbuja =
+    ocupante?.tipo === 'burbuja'
+      ? estado.burbujas.find(({ numero }) => numero === ocupante.numero)
+      : undefined;
   return (
-    <div className="canal-huella" aria-hidden>
-      <div className="canal-huella-tira">
-        {huellas(estado, CICLOS_DE_HUELLA).map(({ ciclo, etapas }) => (
-          <span key={ciclo} className="canal-columna">
-            <small>{ciclo}</small>
-            {ETAPAS.map((etapa) => (
-              <CasillaDeHuella key={etapa} huella={etapas[etapa]} pieza={pieza} />
-            ))}
-          </span>
-        ))}
-      </div>
+    <div className="canal-etapa" data-etapa={etapa} style={fila} {...pieza(`etapa-${etapa}`)}>
+      <span className="canal-sigla">
+        <b>{SIGLA[etapa]}</b>
+        <span>{QUE_HACE[etapa]}</span>
+      </span>
+      <span className="canal-huella" aria-hidden>
+        <span className="canal-huella-tira">
+          {pasados.map(({ ciclo, etapas }) => (
+            <CasillaDeHuella key={ciclo} huella={etapas[etapa]} pieza={pieza} />
+          ))}
+        </span>
+      </span>
+      {ocupante?.tipo === 'instruccion' && (
+        <Instruccion estado={estado} etapa={etapa} instruccion={ocupante} pieza={pieza} />
+      )}
+      {burbuja !== undefined && <BurbujaDibujada estado={estado} burbuja={burbuja} pieza={pieza} />}
     </div>
   );
 }
+
+/** Qué ciclo es cada columna de la huella. */
+const CiclosPasados = ({ pasados }: { readonly pasados: readonly Columna[] }) => (
+  <span className="canal-huella" aria-hidden>
+    <span className="canal-huella-tira">
+      {pasados.map(({ ciclo }) => (
+        <small key={ciclo}>{ciclo}</small>
+      ))}
+    </span>
+  </span>
+);
 
 function Cables({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'relacion'>) {
   const { adelantamiento, resolucionDeSalto, bancoEnDosMitades, segmentado } = estado.configuracion;
@@ -393,16 +395,18 @@ function Vista({ estado, paso, pieza, relacion }: Props) {
     // Las que se tocan luego van en este mismo sitio, o se llega a ellas deslizando: el dibujo no crece.
     '--palabras': Math.max(estado.configuracion.datos?.length ?? 0, 1),
   };
+  const pasados = huellas(estado, CICLOS_DE_HUELLA);
   return (
     <div className="canal banco__desliza" style={medidas}>
       <div className="canal-cauce" {...pieza('cauce')}>
         <div className="canal-maquina">
           <LoSiguiente estado={estado} />
+          <CiclosPasados pasados={pasados} />
           {ETAPAS.map((etapa, i) => {
             const compuerta = ENTRE[i];
             const fila: Medidas = { '--fila': 2 * i + 3 };
             return [
-              <EtapaDibujada key={etapa} estado={estado} etapa={etapa} pieza={pieza} />,
+              <EtapaDibujada key={etapa} estado={estado} etapa={etapa} pasados={pasados} pieza={pieza} />,
               compuerta !== undefined && (
                 <span key={compuerta.id} className="canal-compuerta" style={fila} {...pieza(compuerta.id)}>
                   <span>{compuerta.rotulo}</span>
@@ -412,7 +416,6 @@ function Vista({ estado, paso, pieza, relacion }: Props) {
             ];
           })}
           <Cables estado={estado} pieza={pieza} relacion={relacion} />
-          <HuellaDibujada estado={estado} pieza={pieza} />
         </div>
       </div>
       <div className="canal-almacen banco__desliza">
@@ -424,4 +427,4 @@ function Vista({ estado, paso, pieza, relacion }: Props) {
   );
 }
 
-export default registrarVista(mesaDeCanal, { Vista, viajes, ajustes });
+export default registrarVista(mesaDeCanal, { Vista, viajes, ajustes, altoFijo: true });

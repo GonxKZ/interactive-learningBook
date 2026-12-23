@@ -11,29 +11,59 @@
     --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
     /* De 0 a 1 y otra vez a 0: lo que se levanta una ficha mientras baja. */
     --vuelo: calc(4 * var(--parte) * (1 - var(--parte)));
-    /* Los registros y la memoria, que en una columna estrecha van debajo. */
+    /* Los registros y la memoria, que en una columna estrecha van debajo. Se ven los renglones que quepan, enteros. */
     --columnas: 3;
+    --casilla: 26px;
     --renglones: calc(
       round(up, calc(var(--registros) / var(--columnas)), 1) + round(up, calc((var(--palabras) + 1) / 2), 1)
     );
-    --lo-demas: calc(4.75rem + 1.625rem * var(--renglones));
-    --etapa: clamp(2.0625rem, calc((var(--alto) - var(--lo-demas)) / 6.64), 4rem);
-    /* 41 de cada 100, como en `geometria.ts`. */
-    --compuerta: calc(0.41 * var(--etapa));
+    --cabeza: 13px;
+    --renglon-de-cuentas: 24px;
+    --cuentas: calc(2 * var(--renglon-de-cuentas));
+    --hueco: 2px;
+    --fijo: calc(var(--cabeza) + var(--cuentas) + 2 * var(--hueco));
+    /* Una etapa y su compuerta suman 49 px: 24 para cada una, que es lo que necesita un dedo, y uno de redondeo. */
+    --etapa-minima: 33px;
+    --almacen: clamp(
+      var(--casilla),
+      round(down, calc(var(--alto) - var(--fijo) - 7 * var(--etapa-minima)), var(--casilla)),
+      calc(var(--renglones) * var(--casilla))
+    );
+    --etapa: clamp(
+      var(--etapa-minima),
+      round(down, calc((var(--alto) - var(--fijo) - var(--almacen)) / 7), 1px),
+      4rem
+    );
+    /* La mitad, como en `geometria.ts`. */
+    --compuerta: calc(var(--etapa) / 2);
     --letra: clamp(var(--cuerpo-rotulo), calc(0.27 * var(--etapa)), 0.875rem);
+    --apunte: var(--cuerpo-rotulo);
+    --interlineado: 1.2;
+    --sello: 0.6875rem;
     --sigla: 2.875rem;
     --cables: 1.25rem;
     --celda: 1.125rem;
     display: grid;
-    gap: 0.25rem;
+    gap: var(--hueco);
     grid-template: 'cauce' auto 'cuentas' auto 'almacen' auto / minmax(0, 1fr);
     align-content: start;
     box-sizing: border-box;
     /* Mide siempre lo mismo. Con poco sitio se desliza, y lo primero que se ve es la máquina entera. */
-    block-size: calc(min(var(--alto), calc(var(--lo-demas) + 6.64 * var(--etapa))) + 2 * var(--contorno));
+    block-size: calc(
+      min(var(--alto), calc(var(--fijo) + var(--almacen) + 7 * var(--etapa))) + 2 * var(--contorno)
+    );
     font-size: var(--cuerpo-rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Lo que se elige se marca por dentro, y así nada tiene que dejar sitio a su alrededor. */
+  .canal .banco__desliza {
+    --contorno: 0px;
+  }
+
+  .canal .banco__desliza [data-pieza] {
+    outline-offset: -2px;
   }
 
   .canal p {
@@ -72,7 +102,7 @@
     background: var(--acento);
     color: var(--papel);
     font-family: var(--letra-interfaz, inherit);
-    font-size: 0.6875rem;
+    font-size: var(--sello);
     font-weight: var(--peso-fuerte);
     line-height: 1;
   }
@@ -87,7 +117,7 @@
   .canal-maquina {
     display: grid;
     grid-template-columns: minmax(var(--sigla), 1fr) minmax(0, 11.75rem) var(--cables);
-    grid-template-rows: 1rem repeat(4, var(--etapa) var(--compuerta)) var(--etapa);
+    grid-template-rows: var(--cabeza) repeat(4, var(--etapa) var(--compuerta)) var(--etapa);
   }
 
   /* La que buscará IF: todavía sin recortar, asoma por encima de la máquina. */
@@ -102,7 +132,7 @@
     border-start-start-radius: 2px;
     border-start-end-radius: 2px;
     color: var(--tinta-secundaria);
-    line-height: calc(1rem - 1px);
+    line-height: calc(var(--cabeza) - 1px);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -114,6 +144,10 @@
     border: 0;
     color: var(--tinta);
     font-weight: var(--peso-fuerte);
+  }
+
+  .canal-siguiente[data-fallo] + .canal-huella {
+    display: none;
   }
 
   .canal-etapa,
@@ -128,6 +162,7 @@
   }
 
   .canal-sigla {
+    grid-area: 1 / 1;
     position: relative;
     z-index: 1;
     display: grid;
@@ -144,7 +179,7 @@
 
   .canal-sigla > span {
     color: var(--tinta-secundaria);
-    font-size: 0.6875rem;
+    font-size: var(--sello);
   }
 
   /* Pasan por debajo: la tira hace sombra en la ficha que asoma. */
@@ -155,7 +190,7 @@
     background: var(--papel-elevado);
     box-shadow: 0 2px 2px -1px var(--sombra-de-papel);
     color: var(--tinta-secundaria);
-    font-size: 0.6875rem;
+    font-size: var(--sello);
     line-height: 1;
     white-space: nowrap;
   }
@@ -164,7 +199,7 @@
   .canal-compuerta::after {
     content: '';
     position: absolute;
-    inset: min(0px, calc((var(--compuerta) - 1.5rem) / 2)) 0;
+    inset: min(0px, calc((var(--compuerta) - 24px) / 2)) 0;
   }
 
   .canal-compuerta > b {
@@ -188,7 +223,7 @@
 
   .canal-ficha,
   .canal-burbuja {
-    grid-column: 2;
+    grid-area: 1 / 2;
     position: relative;
     box-sizing: border-box;
     display: grid;
@@ -245,18 +280,27 @@
     text-overflow: ellipsis;
   }
 
-  /* Tantos renglones como quepan enteros debajo del nombre. */
+  /*
+   * Tantos renglones como quepan enteros debajo del nombre. Su caja sube por encima del nombre, y así un dato
+   * responde en todo el alto de la ficha aunque esté escrito en un renglón.
+   */
   .canal-apunte {
+    --renglon: calc(var(--interlineado) * var(--apunte));
     display: flex;
     flex-wrap: wrap;
     gap: 0 0.5em;
     align-items: center;
     max-block-size: max(
-      1.2em,
-      round(down, calc(var(--etapa) - 1.2 * max(var(--letra), 0.9453125rem) - 5px), 1.2em)
+      var(--renglon),
+      round(down, calc(var(--etapa) - max(1.2 * var(--letra), 1.25 * var(--sello)) - 5px), var(--renglon))
     );
+    margin-block-start: -4rem;
+    padding-block-start: 4rem;
     overflow: hidden;
+    pointer-events: none;
     color: var(--tinta-secundaria);
+    font-size: var(--apunte);
+    line-height: var(--interlineado);
   }
 
   .canal-apunte[data-espera] {
@@ -268,13 +312,14 @@
   /* Se toca también por encima, que ahí solo está el nombre de su ficha. */
   .canal-dato {
     position: relative;
-    min-inline-size: 1.5rem;
+    min-inline-size: 24px;
+    pointer-events: auto;
   }
 
   .canal-dato::after {
     content: '';
     position: absolute;
-    inset: -0.75rem -0.125rem 0;
+    inset: -4rem -0.125rem 0;
   }
 
   .canal-dato > b {
@@ -413,54 +458,54 @@
   /* — La huella de los ciclos anteriores ——————————————————————————————————————— */
 
   .canal-huella {
-    grid-area: 1 / 1 / -1 / 2;
-    margin-inline-start: var(--sigla);
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: stretch;
+    /* Casillas enteras: la que no cabe no asoma. */
+    inline-size: round(down, calc(100% - var(--sigla)), var(--celda));
     overflow: hidden;
     display: flex;
     justify-content: flex-end;
-    mask: linear-gradient(90deg, transparent, #000 0.5rem);
   }
 
   /* El ciclo que acaba de pasar sale de debajo de la máquina y empuja a los demás. */
   .canal-huella-tira {
+    flex: none;
     display: flex;
     translate: calc((1 - var(--parte)) * var(--celda));
   }
 
-  .canal-columna {
+  .canal-huella-tira > * {
     flex: none;
+    box-sizing: border-box;
     inline-size: var(--celda);
-    display: grid;
-    grid-template-rows: calc(1rem - var(--compuerta)) repeat(5, var(--etapa));
-    row-gap: var(--compuerta);
-    align-items: center;
     text-align: center;
   }
 
-  .canal-columna > small {
-    align-self: start;
-    block-size: 1rem;
+  .canal-huella-tira > small {
     color: var(--tinta-secundaria);
-    font-size: 0.6875rem;
-    line-height: 1rem;
+    font-size: var(--sello);
+    line-height: var(--cabeza);
   }
 
-  .canal-columna > i {
+  .canal-huella-tira > i {
     display: grid;
     place-content: center;
     block-size: calc(100% - 9px);
-    margin-inline: 1px;
+    align-self: center;
+    border-inline: 1px solid transparent;
     border-radius: 1px;
+    background-clip: padding-box !important;
     color: var(--acento);
-    font-size: 0.6875rem;
+    font-size: var(--sello);
     font-weight: var(--peso-fuerte);
   }
 
-  .canal-columna > i:not(:empty) {
+  .canal-huella-tira > i:not(:empty) {
     background: var(--acento-suave);
   }
 
-  .canal-columna > i[data-encendida] {
+  .canal-huella-tira > i[data-encendida] {
     outline: 2px solid var(--acento);
     outline-offset: -1px;
   }
@@ -470,8 +515,9 @@
   .canal-almacen {
     grid-area: almacen;
     display: grid;
-    gap: 0.375rem;
+    gap: 2px;
     align-content: start;
+    max-block-size: calc(var(--almacen) - 2px);
   }
 
   .canal-banco,
@@ -488,6 +534,7 @@
   .canal-titulo {
     align-self: center;
     font-weight: var(--peso-fuerte);
+    line-height: calc(var(--casilla) - 2px);
   }
 
   .canal-banco > .canal-titulo {
@@ -501,7 +548,7 @@
     justify-content: space-between;
     gap: 0.25em;
     align-items: center;
-    min-block-size: 1.5rem;
+    block-size: calc(var(--casilla) - 2px);
     padding-inline: 0.3125rem;
     overflow: hidden;
     border-radius: 1px;
@@ -537,7 +584,7 @@
   .canal-cuentas {
     grid-area: cuentas;
     display: grid;
-    grid-template: 1.5rem 1.5rem / 1fr auto auto;
+    grid-template: var(--renglon-de-cuentas) var(--renglon-de-cuentas) / 1fr auto auto;
     column-gap: 0.75rem;
     align-items: center;
     color: var(--tinta-secundaria);
@@ -549,7 +596,7 @@
   }
 
   .canal-cuentas > :not(.canal-cinta) {
-    line-height: 1.5rem;
+    line-height: var(--renglon-de-cuentas);
   }
 
   /* Va del revés para que lo que se vea sin deslizarla sea lo último. */
@@ -571,8 +618,8 @@
     display: grid;
     place-content: center;
     box-sizing: border-box;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
+    inline-size: 25px;
+    block-size: 24px;
     border-block: var(--trazo) solid var(--linea-firme);
   }
 
@@ -593,15 +640,16 @@
   /* A lo ancho de una página, los registros van al lado de la máquina. */
   @container vista (min-width: 25rem) {
     .canal {
-      --lo-demas: 2.75rem;
+      --cuentas: var(--renglon-de-cuentas);
+      --fijo: calc(var(--cabeza) + var(--cuentas) + var(--hueco));
+      --almacen: 0px;
       --letra: clamp(var(--cuerpo-rotulo), calc(0.27 * var(--etapa)), 0.9375rem);
       grid-template: 'cauce almacen' auto 'cuentas cuentas' auto / minmax(0, 1fr) 6.25rem;
       column-gap: 1rem;
     }
 
     .canal-almacen {
-      max-block-size: calc(1rem + 6.64 * var(--etapa) + 2 * var(--contorno));
-      box-sizing: border-box;
+      max-block-size: calc(round(down, var(--cabeza) + 7 * var(--etapa), var(--casilla)) - 2px);
     }
 
     .canal-banco,
@@ -614,7 +662,7 @@
     }
 
     .canal-cuentas {
-      grid-template: 1.5rem / auto auto auto minmax(0, 1fr);
+      grid-template: var(--renglon-de-cuentas) / auto auto auto minmax(0, 1fr);
     }
 
     .canal-cinta {
@@ -623,16 +671,21 @@
   }
 
   /* Dos historias a media página cada una. De una carga ya dice la compuerta a qué dirección va. */
-  @container vista (width < 14.5rem) {
+  @container vista (width < 16.5rem) {
     .canal {
       --letra: clamp(0.6875rem, calc(0.27 * var(--etapa)), 0.75rem);
+      --apunte: 0.6875rem;
+      --interlineado: 1.15;
       --sigla: 2.75rem;
-      --cables: 0.875rem;
+      --cables: 1.125rem;
+    }
+
+    .canal-numero {
+      block-size: 1.25em;
     }
 
     .canal-apunte {
       gap: 0 0.375em;
-      font-size: 0.6875rem;
     }
 
     .canal-ficha,
@@ -655,9 +708,55 @@
     }
   }
 
-  @container vista (14.5rem <= width < 25rem) {
+  @container vista (16.5rem <= width < 25rem) {
     .canal {
       --columnas: 4;
+    }
+  }
+
+  /*
+   * Con la letra al doble, la página se queda en la mitad de ancho que de letra. El dibujo crece hasta donde da el
+   * papel, y de cada etapa queda la sigla.
+   */
+  @container vista (width < 10.5rem) {
+    .canal {
+      --cuerpo-rotulo: clamp(11px, 6.4cqi, 1rem);
+      --letra: var(--cuerpo-rotulo);
+      --apunte: var(--cuerpo-rotulo);
+      --sello: clamp(11px, 6cqi, 1rem);
+      --cabeza: calc(1.3 * var(--cuerpo-rotulo));
+      --etapa-minima: calc(3 * var(--cuerpo-rotulo));
+      --sigla: calc(2.4 * var(--cuerpo-rotulo));
+      --interlineado: 1.2;
+      --cables: 18px;
+      --columnas: 2;
+    }
+
+    .canal-siguiente {
+      margin-inline: 2px;
+      padding-inline: 4px;
+    }
+
+    .canal-sigla > span {
+      display: none;
+    }
+
+    .canal-texto {
+      gap: 3px;
+    }
+
+    .canal-ficha,
+    .canal-burbuja {
+      padding-inline: 4px 2px;
+    }
+
+    .canal-registro,
+    .canal-palabra {
+      padding-inline: 4px;
+    }
+
+    .canal-cuentas {
+      column-gap: 6px;
     }
   }
 

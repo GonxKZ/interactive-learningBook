@@ -254,7 +254,7 @@ export function pendientesDe(estado: EstadoDeCanal, registro: Registro): readonl
 // — Dónde va cada cable ———————————————————————————————————————————————————————————————————
 
 /** Alto de una etapa y de una compuerta, en las unidades del dibujo de los cables. `vista.css` usa la misma proporción. */
-export const ALTO = { etapa: 100, compuerta: 41 } as const;
+export const ALTO = { etapa: 100, compuerta: 50 } as const;
 const PASO = ALTO.etapa + ALTO.compuerta;
 export const ALTO_DEL_CAUCE = ETAPAS.length * PASO - ALTO.compuerta;
 /** Lo que sobresale el cable más largo, de 10 que hay. */

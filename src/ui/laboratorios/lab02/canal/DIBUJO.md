@@ -25,9 +25,15 @@ El número de una instrucción es el mismo sello en todas partes: en su ficha, e
 
 ## Medidas
 
-El dibujo mide siempre lo mismo mientras avanza la historia. El alto de una etapa sale del sitio que deja la página, entre 33 y 64 px, y el de las compuertas, del de las etapas. Por debajo de 25 rem los registros y la memoria van debajo. Por encima van a la derecha, y la huella enseña más ciclos cuanto más ancha es la hoja.
+El dibujo mide siempre lo mismo mientras avanza la historia. El alto de una etapa sale del sitio que deja la página, entre 33 y 64 px, y una compuerta mide la mitad. Las dos juntas son 49 px, y así un dedo tiene 24 para cada una.
 
-Con la letra al 200 % y en 320 px el dibujo no cabe entero y se desliza por dentro.
+La huella se dibuja dentro del carril de su etapa, con casillas enteras: la que no cabe no asoma. Un dato se toca en todo el alto de su ficha, aunque esté escrito en un renglón.
+
+Por debajo de 25 rem los registros y la memoria van debajo, en los renglones que quepan, y se deslizan si hay más. Por encima van a la derecha, y la huella enseña más ciclos cuanto más ancha es la hoja.
+
+Con la letra al 200 % y en 320 px, de cada etapa queda la sigla, y la letra crece hasta donde deja el papel, sin bajar de 11 px.
+
+El título puede ir en la página de delante (`altoFijo`), porque dos cauces a media página no caben debajo de él.
 
 ## Las cuentas
 

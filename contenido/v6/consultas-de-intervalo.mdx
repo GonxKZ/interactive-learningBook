@@ -59,7 +59,7 @@ Una quita el último uno y la otra lo suma. `k & -k` deja solo el último uno, y
 
 <RayosX id="rx-bit-mas-bajo" />
 
-Los procesadores x86 de los últimos diez años tienen una instrucción para cada una de las dos cosas. `k & (k - 1)` hace lo mismo que `k - (k & -k)`, y es como lo escribía ya Fenwick <F id="fenwick-1993-bit-tr88" en="p. 3" />.
+Casi todos los procesadores x86 de los últimos diez años tienen una instrucción para cada una de las dos cosas. `k & (k - 1)` hace lo mismo que `k - (k & -k)`, y es como lo escribía ya Fenwick <F id="fenwick-1993-bit-tr88" en="p. 3" />.
 
 <Salida ejemplo="consultas-de-intervalo/fenwick" paso="fenwick" />
 
@@ -99,7 +99,7 @@ Cuando todos los minutos tienen algún cliente, de cada acumulado saca su sitio.
 
 Fenwick lo sabía. En el artículo avisa de que falla con los ceros, dice que no parece que tenga arreglo eficiente y propone sumar una cantidad fija a todos los elementos para que no haya ninguno <F id="fenwick-1993-bit-tr88" en="p. 6" />. Los compresores que tienen en cuenta muchas letras anteriores tienen las tablas casi vacías, justo el caso malo, y menos de dos años después publicó otro informe de cinco páginas para corregirlo <F id="fenwick-1995-bit-tr110" en="pp. 2-3" />.
 
-El arreglo está en qué se compara. En lugar de avanzar mientras no se pase, hay que avanzar solo si con esos **todavía no se llega**. Así se acaba en el último sitio donde faltaba algo, y la respuesta es el siguiente. Además vale para cualquier cantidad, coincida o no con un acumulado:
+El arreglo está en qué se compara. En lugar de avanzar mientras no se pase, hay que avanzar solo si con esos **todavía no se llega**. Así se acaba en el último sitio donde faltaba algo, y la respuesta es el siguiente. Además vale para cualquier cantidad, coincida o no con un acumulado, mientras no pase del total. Si pasa, contesta el último sitio sin avisar:
 
 <Codigo ejemplo="consultas-de-intervalo/buscar" archivo="buscar.py" region="de-1995" />
 
@@ -279,7 +279,7 @@ Se puede comprobar quitando los saltos. En lugar de decidir si se suma, se suma 
 
 <Codigo ejemplo="consultas-de-intervalo/medir" archivo="arboles.h" region="sin-saltos" />
 
-Es la fila «sin saltos». Con el mismo árbol y más sumas que antes tarda más o menos la tercera parte.
+Es la fila «sin saltos». Con el mismo árbol y más sumas que antes tarda más o menos la tercera parte. Con el árbol más grande la ventaja desaparece. Allí lo que cuesta es traer las casillas de la memoria, y este las lee todas, también las que no iba a sumar.
 
 La segunda es que cambiar en el de Fenwick no sale más barato, y eso que da la mitad de pasos. El de segmentos da siempre 17, uno por piso, y el de Fenwick, 9 de media. Pero unas veces da 3 y otras 15, y el procesador no sabe cuándo se va a acabar el bucle. Para ver cuánto pesa eso hemos medido lo mismo eligiendo solo posiciones que den todas las mismas vueltas:
 
@@ -452,7 +452,7 @@ El error habitual es apuntar al corredor antes de preguntar. Entonces se cuenta 
 
 <Ejercicio id="las-habitaciones" titulo="Las habitaciones del hotel" tipo="diseno">
 
-El hotel tiene 80 habitaciones iguales y acepta reservas con dos años de antelación. Una reserva es una fecha de entrada y otra de salida, y se acepta si ninguna de esas noches está el hotel lleno. También hay cancelaciones. ¿Qué guardarías, qué operación usarías y qué estructura elegirías? Después repítelo para una empresa que alquila 40 000 ordenadores por segundos y guarda un año.
+El hotel tiene 80 habitaciones iguales, reparte las llaves al llegar y acepta reservas con dos años de antelación. Una reserva es una fecha de entrada y otra de salida, y se acepta si ninguna de esas noches está el hotel lleno. También hay cancelaciones. ¿Qué guardarías, qué operación usarías y qué estructura elegirías? Después repítelo para una empresa que alquila 40 000 ordenadores por segundos y guarda un año.
 
 <Pista>
 

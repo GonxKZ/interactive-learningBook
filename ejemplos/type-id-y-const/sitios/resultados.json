@@ -1,0 +1,38 @@
+{
+  "id": "type-id-y-const/sitios",
+  "huella": "8f0167de8ae4532ad373f613838b6d1d924b4a6a3a824046e17fdcf536d70c38",
+  "huellas": {
+    "manifiesto": "2e865ba85c92bc26a5fb0413476940f05ec1ffa6caccab3cf0023ce7fb514527",
+    "archivos": [
+      {
+        "nombre": "sitios.cpp",
+        "huella": "3b6ae6922a0691ad625f000f66501330f13a7234982c779cc2f41995be55011b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:53:01.497Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sitios",
+      "orden": "g++ -std=c++23 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "24 8\n6\n4\n6 8\n",
+      "errores": ""
+    },
+    {
+      "id": "sitios-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "24 8\n6\n4\n6 8\n",
+      "errores": ""
+    }
+  ]
+}

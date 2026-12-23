@@ -1,0 +1,41 @@
+{
+  "id": "analisis-sintactico/python",
+  "huella": "0d402cdadf18a4b1a245ed779d0c05e9b37ce7fd48608baf0cec119fa457e908",
+  "huellas": {
+    "manifiesto": "fd2f3956eff28ed93df59c9097bf3583045b810245c6dad9f97db48152ce0e5e",
+    "archivos": [
+      {
+        "nombre": "arboles.py",
+        "huella": "d15f88170a70a64f1b38ce69681a2ea6c4e5edccc6ad7d6c5e0883c5c2e3b6b9"
+      },
+      {
+        "nombre": "errores.py",
+        "huella": "706a3d0d829f375df5dba3f92b3cb757005f290a9caea06b3f6bf0d2e04a5405"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:45:37.263Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "arboles",
+      "orden": "python3 arboles.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-2 ** 2 vale -4\nUnaryOp(\n  op=USub(),\n  operand=BinOp(\n    left=Constant(value=2),\n    op=Pow(),\n    right=Constant(value=2))) \n\n2 ** 3 ** 2 vale 512\nBinOp(\n  left=Constant(value=2),\n  op=Pow(),\n  right=BinOp(\n    left=Constant(value=3),\n    op=Pow(),\n    right=Constant(value=2))) \n\n3 > 2 > 1 vale True\nCompare(\n  left=Constant(value=3),\n  ops=[\n    Gt(),\n    Gt()],\n  comparators=[\n    Constant(value=2),\n    Constant(value=1)]) \n\n",
+      "errores": ""
+    },
+    {
+      "id": "errores",
+      "orden": "python3 errores.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "'if x = 3: pass'\n    1:4  invalid syntax. Maybe you meant '==' or ':=' instead of '='?\n'f(1 2)'\n    1:3  invalid syntax. Perhaps you forgot a comma?\n'print \"hola\"'\n    1:1  Missing parentheses in call to 'print'. Did you mean print(...)?\n'lista = [1, 2\\nx = 3'\n    1:9  '[' was never closed\n'a b'\n    1:3  invalid syntax\n",
+      "errores": ""
+    }
+  ]
+}

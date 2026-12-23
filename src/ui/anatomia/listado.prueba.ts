@@ -115,11 +115,14 @@ describe('listadoHtml', () => {
     expect(partida('valor_de_la_izquierda<<=desplazamiento<=que_cabe')).toBe(
       'valor_de_la_izquierda&lt;&lt;=desplazamiento&lt;=que_cabe',
     );
+    expect(partida('mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32')).toBe(
+      'mma.·sync.·aligned.·m16n8k16.·row.·col.·f32.·f16.·f16.·f32',
+    );
     expect(partida('/usr/lib/crti.o -> f(1)')).toBe('/usr/lib/crti.o ·-&gt; ·f(1)');
   });
 
   it('una palabra que cabe justa se parte también si la línea empieza muy adentro', () => {
-    const palabra = '!record.compare_exchange_weak(visto,';
+    const palabra = '!record.compare_exchange(visto,x';
     const cortes = (sangria: string): readonly number[] =>
       [...cortesDe(`a\n${sangria}${palabra}`)].filter((corte) => corte > sangria.length + 2);
     expect(palabra).toHaveLength(PALABRA_LARGA);

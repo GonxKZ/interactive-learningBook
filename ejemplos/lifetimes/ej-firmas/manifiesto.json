@@ -1,0 +1,31 @@
+{
+  "id": "lifetimes/ej-firmas",
+  "titulo": "Cinco firmas",
+  "archivos": [
+    "original.rs",
+    "comprobadas.rs"
+  ],
+  "pasos": [
+    {
+      "id": "original",
+      "titulo": "Las cinco como estaban",
+      "orden": "rustc --edition 2024 original.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0106]"
+      }
+    },
+    {
+      "id": "comprobadas",
+      "titulo": "Comprobar los tipos",
+      "orden": "rustc --edition 2024 comprobadas.rs && ./comprobadas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola Ada, 1.0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

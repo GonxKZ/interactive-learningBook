@@ -1,0 +1,53 @@
+{
+  "id": "simd/producto",
+  "titulo": "El producto escalar, con tipos vectoriales",
+  "archivos": [
+    "producto.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "Con uno, dos, cuatro y ocho acumuladores",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 producto.cpp -o producto && ./producto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "un acumulador +0\\.[23]\\d+ .*\\ndos +0\\.1\\d+ "
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Dos acumuladores y cada vez más parejas",
+      "orden": "./producto tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "2048 parejas +3\\d\\d ciclos .* \\d+ por mitades"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Qué frena un producto escalar cuando ya no se espera a las sumas?",
+    "magnitud": "Ciclos por pareja",
+    "unidad": "ciclos",
+    "variable": "Cuántos vectores de totales se llevan a la vez",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite doscientas veces y se apunta la más corta, a la que se le resta lo que cuesta medir una función vacía.",
+      "Con 2048 parejas los dos arrays ocupan 16 KiB, la mitad de la caché de primer nivel, y con 3072, 24 KiB."
+    ]
+  }
+}

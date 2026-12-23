@@ -29,10 +29,10 @@ export interface Renglon {
 export const renglonesDelNucleo = ({ tarea }: Estado): readonly Renglon[] => [
   { texto: 'apunta las puertas', tarea: 'apuntar-puertas' },
   { texto: 'pone el reloj', tarea: 'poner-reloj' },
-  // El mismo renglón: al volver, o guarda los registros o cierra al que se ha equivocado.
+  // El mismo renglón: al volver, o guarda registros o cierra al que se ha equivocado.
   tarea === 'cerrar'
     ? { texto: 'cierra A', tarea: 'cerrar' }
-    : { texto: 'guarda los registros', tarea: 'guardar' },
+    : { texto: 'guarda registros', tarea: 'guardar' },
   { texto: 'elige quién sigue', tarea: 'elegir' },
   { texto: 'suelta', tarea: 'soltar' },
 ];

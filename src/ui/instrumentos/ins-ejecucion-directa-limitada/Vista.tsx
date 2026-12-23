@@ -134,7 +134,7 @@ function Reloj({ estado, pieza }: Omit<Dibujo, 'relacion'>) {
             Array.from({ length: INSTRUCCIONES_POR_TURNO }, (_, lugar) => (
               <i key={lugar} data-queda={lugar < faltan ? '' : undefined} />
             ))}
-          <span data-valor>{sinAtender ? 'suena' : (faltan ?? 'sin poner')}</span>
+          <span data-valor>{sinAtender ? 'suena' : (faltan ?? 'parado')}</span>
         </>
       ) : (
         <span data-valor>sin reloj</span>
@@ -151,7 +151,7 @@ function Interrupciones({ estado, pieza }: Omit<Dibujo, 'relacion'>) {
         <path d="M3.4 12C4.6 10.8 4.6 9.4 4.7 7.6 4.9 5 6 3.6 8 3.6S11.1 5 11.3 7.6C11.4 9.4 11.4 10.8 12.6 12ZM6.8 13.6C7.3 14.5 8.7 14.5 9.2 13.6" />
         {!interrupciones && <path d="M2 2 14 14.6" />}
       </svg>
-      <span data-valor>{interrupciones ? 'oye' : teclaPendiente ? 'hay tecla' : 'no oye'}</span>
+      <span data-valor>{interrupciones ? 'oye' : teclaPendiente ? 'tecla' : 'no oye'}</span>
     </span>
   );
 }
@@ -212,8 +212,8 @@ const Renglones = ({ de, tarea }: { readonly de: readonly Renglon[]; readonly ta
 /** El núcleo está parado mientras corre un programa. En una rutina suya puede estar corriendo A. */
 function comoEstaElNucleo({ quien, tarea }: Dibujo['estado']): string {
   if (quien !== 'nucleo') return 'parado';
-  if (tarea === 'rutina') return 'en la rutina';
-  return tarea === 'salir-de-la-rutina' ? 'sale de ella' : 'corriendo';
+  if (tarea === 'rutina') return 'en rutina';
+  return tarea === 'salir-de-la-rutina' ? 'volviendo' : 'corriendo';
 }
 
 function Nucleo({ estado, pieza, relacion }: Dibujo) {

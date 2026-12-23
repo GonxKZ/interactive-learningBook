@@ -189,6 +189,7 @@
 
   /* Un palote por instrucción. */
   .tres .tres__cuenta {
+    grid-row: 4;
     display: flex;
     flex-wrap: wrap;
     gap: 0 0.1875em;
@@ -226,14 +227,15 @@
     print-color-adjust: exact;
   }
 
-  .tres__muro > * {
+  .tres .tres__muro > * {
     display: grid;
     place-content: center;
-    padding-inline: 0.25em;
+    padding-inline: 0.2em;
     background: var(--papel);
     font-size: max(9px, 0.625em);
     line-height: 1.05;
     text-align: center;
+    white-space: nowrap;
   }
 
   .tres__muro > .tres__puerta {
@@ -241,17 +243,17 @@
   }
 
   /* El trozo de muro que queda debajo de A. Si nadie lo impide, se cruza por ahí. */
-  .tres__muro > .tres__brecha {
-    inline-size: 4.5em;
-    margin-inline-start: 0.5em;
+  .tres .tres__muro > .tres__brecha {
+    inline-size: 5em;
+    white-space: normal;
   }
 
-  .tres__muro > [data-abierta] {
+  .tres .tres__muro > [data-abierta] {
     background: var(--tinta);
     color: var(--papel);
   }
 
-  .tres__muro > small {
+  .tres .tres__muro > small {
     color: var(--tinta-secundaria);
   }
 
@@ -346,7 +348,7 @@
   .tres__procesador {
     z-index: 2;
     display: grid;
-    grid-template: 0.875em 1fr 1fr / 2.375em minmax(0, 1fr);
+    grid-template: 0.875em 1fr 1fr / 2em minmax(0, 1fr);
     box-sizing: border-box;
     block-size: var(--ficha);
     border-radius: 0.1875em;
@@ -380,9 +382,19 @@
   .tres :is(.tres__reloj, .tres__avisos) {
     display: flex;
     grid-column: 2;
-    gap: 0.25em;
+    gap: 0.2em;
     align-items: center;
     font-size: max(9px, 0.6875em);
+  }
+
+  /* Sobre la tinta, lo que acaba de cambiar no puede ir en el color de los datos: no se leería. */
+  .tres__procesador [data-valor] {
+    color: inherit;
+  }
+
+  .tres__procesador [data-cambiada]:not(.tres__nivel) > [data-valor] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .tres :is(.tres__reloj, .tres__avisos) > svg {
@@ -403,8 +415,8 @@
   .tres__hilos {
     position: absolute;
     inset-block: 0.875em 0;
-    inset-inline-start: 1.95em;
-    inline-size: 0.625em;
+    inset-inline-start: 1.6em;
+    inline-size: 0.6em;
     block-size: calc(100% - 0.875em);
     pointer-events: none;
     opacity: 0.6;
@@ -454,7 +466,7 @@
     .tres__tablero {
       --programa: calc(2 * var(--margen) + var(--titulo) + var(--codigo) + var(--cuenta));
       --nucleo: calc(2 * var(--margen) + 5.75em);
-      --ancho: 6.5em;
+      --ancho: 6em;
     }
 
     .tres [data-en='a'] {
@@ -476,6 +488,20 @@
       grid-template: var(--titulo) var(--codigo) var(--cuenta) / minmax(0, 1fr) var(--ancho);
     }
 
+    .tres__programa > * {
+      grid-column: 1;
+    }
+
+    .tres .tres__cuenta {
+      grid-row: 3;
+    }
+
+    /* Al lado de la ficha, el renglón más largo tiene que caber en catorce letras. */
+    .tres__codigo {
+      font-size: max(9px, 0.5625em);
+      line-height: calc(0.9375em / 0.5625);
+    }
+
     .tres__nucleo {
       grid-template: auto 1fr / minmax(0, 1fr) var(--ancho) minmax(0, 1fr);
     }
@@ -490,6 +516,17 @@
     .tres__rutina {
       grid-column: 3;
       align-self: end;
+    }
+  }
+
+  /* Dos historias en la misma página. */
+  @container vista (max-width: 16rem) {
+    .tres :is(.tres__programa, .tres__tareas, .tres__rutina) > p {
+      font-size: max(9px, 0.75em);
+    }
+
+    .tres__muro {
+      gap: 0.125em;
     }
   }
 

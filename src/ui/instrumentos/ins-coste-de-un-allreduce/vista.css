@@ -345,7 +345,7 @@
 
   @container suma (max-width: 15rem) {
     .suma-hoja .suma-que,
-    .suma-lamina .suma-trozo > small {
+    .suma-lamina[data-cuantas] .suma-trozo > small {
       display: none;
     }
 

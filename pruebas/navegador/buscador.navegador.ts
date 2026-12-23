@@ -142,6 +142,31 @@ test('el capítulo siguiente sale en el índice aunque solo lo sepa el libro abi
   await expect(page).toHaveURL(/\/glosario\/tlb\/$/u);
 });
 
+test('en un teléfono se abre desde el índice general, y sin JavaScript lleva a su página', async ({
+  browser,
+}) => {
+  for (const javaScriptEnabled of [true, false]) {
+    const contexto = await browser.newContext({
+      javaScriptEnabled,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const telefono = await contexto.newPage();
+    await telefono.goto(`${servidor.origen}/volumenes/`);
+    const enlace = telefono.getByRole('link', { name: 'índice alfabético' });
+    await expect(enlace).toBeInViewport();
+    // El punto va pegado: el formateador parte la línea y podría dejar un espacio dentro del enlace.
+    expect(await enlace.evaluate((uno) => uno.parentElement?.textContent)).toMatch(
+      /índice alfabético\.\s*$/u,
+    );
+    await enlace.tap();
+    if (javaScriptEnabled) await expect(palabra(telefono)).toBeFocused();
+    else await expect(telefono).toHaveURL(/\/buscar\/$/u);
+    await contexto.close();
+  }
+});
+
 test('lo que se teclea antes de que llegue la paleta no se pierde', async ({ page }) => {
   await page.goto(servidor.origen + CAPITULO);
   await page.route('**/*.js', async (peticion) => {

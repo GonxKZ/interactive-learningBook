@@ -210,6 +210,15 @@
     }
   }
 
+  /* Con dos historias en una página, deja sitio encima del título para el renglón con el que acaba el párrafo de antes. */
+  @media screen and (min-width: 40rem) {
+    @container vista (max-width: 25.99rem) {
+      .reparto {
+        block-size: min(var(--alto-de-dibujo) - 1rem, 26rem);
+      }
+    }
+  }
+
   /* — Con la letra al doble en un teléfono, o con dos historias a la vez ———————————————————————— */
 
   @container vista (max-width: 11rem) {
@@ -223,7 +232,7 @@
     }
 
     .reparto__hoja {
-      --renglon: 1.5rem;
+      --renglon: 0.8125rem;
     }
 
     .reparto__titulo {
@@ -239,28 +248,9 @@
       column-gap: 0.25rem;
     }
 
-    /* De arriba abajo y después al lado, para que los cuatro quepan en dos renglones. */
-    .reparto .reparto__hoja {
-      --renglones: 3;
-    }
-
-    .reparto__kernels {
-      grid: repeat(2, var(--renglon)) / auto-flow minmax(0, 1fr);
-      grid-row: span 2;
-    }
-
-    .reparto__renglon[data-cual^='kernel'] > span > span {
-      display: none;
-    }
-
     /* Los trozos son más bajos que un número. */
     .reparto__trozo {
       font-size: 0;
-    }
-
-    .reparto__renglon[data-cual^='kernel'] > b {
-      white-space: normal;
-      text-align: end;
     }
 
     /* De la tarjeta quedan las cifras. La tira no cabe. */

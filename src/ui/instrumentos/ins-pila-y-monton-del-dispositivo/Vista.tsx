@@ -46,10 +46,7 @@ function Renglon({ id, estado, pieza }: Pick<Props, 'estado' | 'pieza'> & { read
       {...pieza(id)}
     >
       <i />
-      <span>
-        {suya.nombre.startsWith('Kernel ') ? <span>Kernel </span> : null}
-        {suya.nombre.replace('Kernel ', '')}
-      </span>
+      <span>{suya.nombre}</span>
       <b data-valor>{suya.valor}</b>
     </span>
   );

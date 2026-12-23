@@ -1,0 +1,29 @@
+{
+  "id": "clases/ordenar",
+  "huella": "b056aa3bb78dc0e74a872161be76634a2e02a94878f1eb23b9a5f304c8235939",
+  "huellas": {
+    "manifiesto": "fc19a95381059a9c326ec1b520079339d50fe11e2e2f90a65eacf7536cc91d4a",
+    "archivos": [
+      {
+        "nombre": "ordenar.cpp",
+        "huella": "373004cc29e9f9076b678028efff2fb75d42b3ff4a71bd3f60597e714c5f3084"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:47:16.517Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pahole",
+      "orden": "g++ -std=c++23 -g -c ordenar.cpp && pahole ordenar.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "class Desordenada {\n\tchar                       a_;                   /*     0     1 */\n\n\t/* XXX 7 bytes hole, try to pack */\n\n\tdouble                     b_;                   /*     8     8 */\n\tchar                       c_;                   /*    16     1 */\n\n\t/* XXX 3 bytes hole, try to pack */\n\n\tint                        d_;                   /*    20     4 */\n\n\t/* size: 24, cachelines: 1, members: 4 */\n\t/* sum members: 14, holes: 2, sum holes: 10 */\n\t/* last cacheline: 24 bytes */\n};\nclass Ordenada {\n\tdouble                     b_;                   /*     0     8 */\n\tint                        d_;                   /*     8     4 */\n\tchar                       a_;                   /*    12     1 */\n\tchar                       c_;                   /*    13     1 */\n\n\t/* size: 16, cachelines: 1, members: 4 */\n\t/* padding: 2 */\n\t/* last cacheline: 16 bytes */\n};\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "historia-de-cpp/dos-frases",
+  "titulo": "Dos novedades que el blog cuenta igual",
+  "archivos": [
+    "primera.cpp",
+    "turno.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "primera-gcc",
+      "titulo": "La primera, en GCC con C++26",
+      "orden": "g++ -std=c++26 -Wall -Wextra primera.cpp -o primera && ./primera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "primera-clang",
+      "titulo": "La primera, en Clang con C++26",
+      "orden": "clang++ -std=c++26 -Wall -Wextra primera.cpp -o primera && ./primera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "primera-23",
+      "titulo": "La primera, en GCC con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra primera.cpp -o primera && ./primera",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "pack indexing only available with"
+      }
+    },
+    {
+      "id": "turno-gcc",
+      "titulo": "La segunda, en GCC con C++26",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c turno.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot be defaulted"
+      }
+    },
+    {
+      "id": "turno-clang",
+      "titulo": "La segunda, en Clang con C++26",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c turno.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "may be defaulted"
+      }
+    }
+  ],
+  "determinista": true
+}

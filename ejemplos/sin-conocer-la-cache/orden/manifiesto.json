@@ -1,0 +1,75 @@
+{
+  "id": "sin-conocer-la-cache/orden",
+  "titulo": "El mismo árbol en cuatro órdenes",
+  "archivos": [
+    "orden.hpp",
+    "bloques.cpp",
+    "conjuntos.cpp",
+    "apretados.cpp",
+    "buscar.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "bloques",
+      "titulo": "Bloques distintos que toca una búsqueda",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra bloques.cpp -o bloques && ./bloques",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "van Emde Boas"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "conjuntos",
+      "titulo": "En qué conjuntos caen los nodos de arriba",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra conjuntos.cpp -o conjuntos && ./conjuntos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1023 líneas"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "apretados",
+      "titulo": "Líneas y páginas, sin punteros",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra apretados.cpp -o apretados && ./apretados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nodos de una línea"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Fallos por búsqueda en cada caché",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra buscar.cpp -o buscar && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "claves"
+        }
+      },
+      "limites": {
+        "segundos": 1500,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

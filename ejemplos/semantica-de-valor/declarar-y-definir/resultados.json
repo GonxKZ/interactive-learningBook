@@ -1,0 +1,37 @@
+{
+  "id": "semantica-de-valor/declarar-y-definir",
+  "huella": "8c2904ae5d5d5cc30ab4e056523c93eac6e679836036b44abe21c3b5903cec7d",
+  "huellas": {
+    "manifiesto": "0f46894c7e29943cb04a90c8d8ca0f53e5036485579043efb386f3cc46067928",
+    "archivos": [
+      {
+        "nombre": "turno.cpp",
+        "huella": "e91e4afbc23420b802d3fa030ccb97ed6d77236be72506237d46d2fa8f6677f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:55:26.126Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-copiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra turno.cpp -o turno && ./turno && echo \"compila y acaba bien\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila y acaba bien\n",
+      "errores": ""
+    },
+    {
+      "id": "copiando",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCOPIANDO -fno-diagnostics-show-caret -c turno.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "turno.cpp: In function ‘int main()’:\nturno.cpp:16:18: error: use of deleted function ‘Turno::Turno(const Turno&)’\nturno.cpp:6:8: note: ‘Turno::Turno(const Turno&)’ is implicitly deleted because the default definition would be ill-formed:\nturno.cpp: At global scope:\nturno.cpp:6:8: error: use of deleted function ‘std::mutex::mutex(const std::mutex&)’\nIn file included from /usr/include/c++/15/mutex:49,\n                 from turno.cpp:1:\n/usr/include/c++/15/bits/std_mutex.h:109:5: note: declared here\nturno.cpp:6:8: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\nturno.cpp: In function ‘int main()’:\nturno.cpp:16:18: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n"
+    }
+  ]
+}

@@ -116,7 +116,7 @@ La misma página de Wikipedia señala lo que abunda en los textos escritos por p
 
 ## Cómo se comprueba
 
-1. `pnpm prosa <archivo>`, una orden que se está construyendo en otra rama, señala todo lo que una máquina puede reconocer. Las fórmulas sin uso legítimo y los restos detendrán la construcción. Lo que depende del contexto (tríadas, ritmo, densidad de vocabulario) sale como aviso, y hay que mirarlo.
+1. `pnpm prosa <archivo>` señala todo lo que una máquina puede reconocer ([qué significa cada aviso](revision-de-estilo.md)). Las fórmulas sin uso legítimo y los restos son errores. Lo que depende del contexto (tríadas, ritmo, densidad de vocabulario) sale como aviso, y hay que mirarlo.
 2. Lee el texto en voz alta, de corrido.
 3. Lo revisa otra persona solo con esta guía en la mano, sin mirar todavía si el contenido es correcto. Marca cada frase que podría estar en cualquier otro libro.
 

@@ -1,0 +1,57 @@
+Un patrón alrededor de `auto`
+Alrededor de `auto` cabe todo lo que cabe alrededor de un tipo. Aquí hay dos variables en la misma línea, cada una con su molde y las dos con el mismo hueco.
+
+── La historia
+1. [Apoyar `const auto` sobre `int`] `const auto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-1 hueco-1-1 linea
+2. [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+     · pareja-1-2 capa-1-2-1 linea
+3. [Apoyar `const auto` sobre `const int`] `const auto` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-2 capa-1-2-2 linea
+4. [Decidir `auto`] Todas las parejas que hablan de `auto` dicen lo mismo: `int`.
+     · hueco-1-1 linea
+5. [Escribir el tipo que sale] Con `auto = int`, `n` es de tipo `const int` y `p` es de tipo `const int *`.
+     · funcion-1 linea
+6. [Pasar `3`] `3` llega a `int` tal como es.
+     · llegada-1-1 linea
+7. [Pasar `&tope`] `&tope` llega a `const int *` tal como es.
+     · llegada-1-2 linea
+
+linea · La línea = Compila
+  `const auto n = 3, *p = &tope;`. El compilador trata `auto` como el hueco de una plantilla, y lo que hay detrás del `=`, como su argumento.
+  molde-1 · `const auto n, const auto *p` = Vale
+    Tiene un hueco: `auto`.
+    pareja-1-1 · `const auto n` sobre `3` = Encaja
+      `3` es un prvalue de tipo `int`. Se pone `const auto` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `const auto` sobre `int` = `auto = int`
+        `const auto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    pareja-1-2 · `const auto *p` sobre `&tope` = Encaja
+      `&tope` es un prvalue de tipo `const int *`. Se pone `const auto *` encima de `const int *`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-2: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-2-1 · `*` sobre `*` = Coinciden
+        `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+        capa-1-2-2 · `const auto` sobre `const int` = `auto = int`
+          `const auto` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+          → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `auto` = `int`
+      Todas las parejas que hablan de `auto` dicen lo mismo: `int`.
+    funcion-1 · Lo que sale del molde = `const int n` y `const int *p`
+      Con `auto = int`, `n` es de tipo `const int` y `p` es de tipo `const int *`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `3` en `const auto n` = Llega
+      `3` llega a `int` tal como es.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+    llegada-1-2 · `&tope` en `const auto *p` = Llega
+      `&tope` llega a `const int *` tal como es.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+── La pregunta
+¿Qué pone el compilador donde dice `auto`?
+(x) `int` para las dos
+( ) `int` para `n` y `const int` para `p`
+( ) No compila: una es un número y la otra, un puntero
+`auto = int`, y vale para las dos. El `const` está escrito delante y es de las dos. El `*` es solo de `p`. Cada variable se deduce por su lado y al final tienen que haber dicho lo mismo.

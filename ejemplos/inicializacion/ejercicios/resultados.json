@@ -1,0 +1,94 @@
+{
+  "id": "inicializacion/ejercicios",
+  "huella": "8dc7d945f1fd1d00228d22da59d7fa1264b8f29df396462beb69717dfc8f6c87",
+  "huellas": {
+    "manifiesto": "8eaf5bfaa77ecf8051b6516b53f028098b96ee76b96bfa98a9641a1baa218337",
+    "archivos": [
+      {
+        "nombre": "contar.cpp",
+        "huella": "a98304bbb45ec78fb5950cfad33600cfc513c8a7d71f800094d1eaa98ee8cfe1"
+      },
+      {
+        "nombre": "leer.cpp",
+        "huella": "ab852ace4d48091ac56a6f315b5b8147e2d7d26f6a3b6476042406acb9097425"
+      },
+      {
+        "nombre": "leida.cpp",
+        "huella": "8e2bde410fdea8c164dcdcfbda0aaafc5095754f9f1eb9b802202780c6da266c"
+      },
+      {
+        "nombre": "olvido.cpp",
+        "huella": "04039a0c8b2a00d2a2acff6ef2f6b0fca8742ba11d1539233c7303f98962ff22"
+      },
+      {
+        "nombre": "recordado.cpp",
+        "huella": "67829b6d7d927e1111281254c0256e39e9f66f718be2a6527a7b916184a2075a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:36:03.143Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 2 3 1 3 3 2\n",
+      "errores": ""
+    },
+    {
+      "id": "contar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contar.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 2 3 1 3 3 2\n",
+      "errores": ""
+    },
+    {
+      "id": "leer",
+      "orden": "clang++ -std=c++23 -c leer.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "leer.cpp:9:27: warning: parentheses were disambiguated as a function declaration [-Wvexing-parse]\n    9 |     std::vector<int> notas(Numeros(archivo), Numeros());\n      |                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nleer.cpp:9:28: note: add a pair of parentheses to declare a variable\n    9 |     std::vector<int> notas(Numeros(archivo), Numeros());\n      |                            ^               \n      |                            (               )\nleer.cpp:10:29: error: member reference base type 'std::vector<int> (Numeros, Numeros (*)())' (aka 'vector<int> (istream_iterator<int>, istream_iterator<int> (*)())') is not a structure or union\n   10 |     std::println(\"{}\", notas.size());\n      |                        ~~~~~^~~~~\n1 warning and 1 error generated.\n"
+    },
+    {
+      "id": "leida",
+      "orden": "echo '4 6 8' > notas.txt && g++ -std=c++23 -Wall -Wextra leida.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[4, 6, 8] [4, 6, 8]\n",
+      "errores": ""
+    },
+    {
+      "id": "olvido",
+      "orden": "clang++ -std=c++23 -c olvido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "olvido.cpp:12:15: error: static assertion expression is not an integral constant expression\n   12 | static_assert(vidas_iniciales() == 0);\n      |               ^~~~~~~~~~~~~~~~~~~~~~\nolvido.cpp:9:12: note: read of uninitialized object is not allowed in a constant expression\n    9 |     return n.vidas;\n      |            ^~~~~~~\nolvido.cpp:12:15: note: in call to 'vidas_iniciales()'\n   12 | static_assert(vidas_iniciales() == 0);\n      |               ^~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "olvido-gcc",
+      "orden": "g++ -std=c++23 -c olvido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "olvido.cpp:12:33: error: non-constant condition for static assertion\n   12 | static_assert(vidas_iniciales() == 0);\n      |               ~~~~~~~~~~~~~~~~~~^~~~\nolvido.cpp:12:30:   in ‘constexpr’ expansion of ‘vidas_iniciales()’\nolvido.cpp:9:14: error: accessing uninitialized member ‘Nave::vidas’\n    9 |     return n.vidas;\n      |            ~~^~~~~\n"
+    },
+    {
+      "id": "recordado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c recordado.cpp && clang++ -std=c++23 -Wall -Wextra -c recordado.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

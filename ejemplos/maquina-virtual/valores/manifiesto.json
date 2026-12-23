@@ -1,0 +1,19 @@
+{
+  "id": "maquina-virtual/valores",
+  "titulo": "Dónde lleva un valor su tipo",
+  "archivos": ["valores.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que ocupa cada una",
+      "orden": "gcc -std=c23 -Wall -Wextra valores.c -o valores -lm && ./valores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,57 @@
+{
+  "id": "tensor-cores/caudal",
+  "titulo": "Lo más que dan los Tensor Cores con cada formato",
+  "archivos": [
+    "mma.cuh",
+    "caudal.cu",
+    "latencia.cu"
+  ],
+  "pasos": [
+    {
+      "id": "sass",
+      "titulo": "En qué instrucción acaba cada mma.sync",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin caudal.cu -o c.cubin && cuobjdump -sass c.cubin | awk 'BEGIN { split(\"tf32.tf32.f32 bf16.bf16.f32 f16.f16.f32 f16.f16.f16 e4m3.e4m3.f32 e4m3.e4m3.f16 s8.s8.s32\", p, \" \") } /Function :/ { k = $NF; sub(/.*Formato/, \"\", k); sub(/E.*/, \"\", k) } /MMA/ && !(k in ya) { ya[k] = $2 } END { for (i = 0; i < 7; i++) printf \"%-16s %s\\n\", p[i + 1], ya[i] }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^s8\\.s8\\.s32 +IMMA\\.16832\\.S8\\.S8$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "El intento más rápido de 60, por turnos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 caudal.cu -o caudal && ./caudal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^INT8, suma en INT32 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "latencia",
+      "titulo": "Un SM solo, con pocos warps y pocas cadenas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 latencia.cu -o latencia && ./latencia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +8 +2 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

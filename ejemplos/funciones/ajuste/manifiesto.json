@@ -1,0 +1,62 @@
+{
+  "id": "funciones/ajuste",
+  "titulo": "Lo que un parámetro acaba siendo",
+  "archivos": [
+    "suma.cpp",
+    "tipos.cpp",
+    "repetida.cpp",
+    "referencia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "compila",
+      "titulo": "Compila en los dos sin un aviso",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -c suma.cpp && echo \"$c no dice nada\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang++ no dice nada"
+        }
+      }
+    },
+    {
+      "id": "vigilado",
+      "titulo": "Con la memoria vigilada",
+      "orden": "g++ -std=c++23 -g -fsanitize=address suma.cpp -o p && ./p",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "tipos",
+      "titulo": "Los tres ajustes, comprobados",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tipos.cpp && clang++ -std=c++23 -Wall -Wextra -c tipos.cpp && echo \"se cumple\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se cumple"
+        }
+      }
+    },
+    {
+      "id": "repetida",
+      "titulo": "La misma función, dos veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c repetida.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "redefinition of ‘int doble(int)’"
+      }
+    },
+    {
+      "id": "referencia",
+      "titulo": "Con una referencia al array",
+      "orden": "clang++ -std=c++23 -Wall -Wextra referencia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no known conversion from 'int[4]' to 'const int[3]'"
+      }
+    }
+  ],
+  "determinista": true
+}

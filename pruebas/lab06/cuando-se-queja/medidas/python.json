@@ -1,0 +1,234 @@
+{
+  "herramientas": ["Python 3.14.4"],
+  "mensajes": [
+    "Traceback (most recent call last):\n  File \"caso.py\", line 27, in <module>\n    print(mayor(Carta(7), Carta(7)).n)\n          ~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"caso.py\", line 24, in mayor\n    a.mostrar()\n    ^^^^^^^^^\nAttributeError: 'Carta' object has no attribute 'mostrar'",
+    "Traceback (most recent call last):\n  File \"caso.py\", line 27, in <module>\n    print(mayor(Punto(7), Punto(9)).n)\n          ~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"caso.py\", line 22, in mayor\n    if a > b: return a\n       ^^^^^\nTypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+    "Traceback (most recent call last):\n  File \"caso.py\", line 27, in <module>\n    print(mayor(Punto(7), Punto(7)).n)\n          ~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"caso.py\", line 22, in mayor\n    if a > b: return a\n       ^^^^^\nTypeError: '>' not supported between instances of 'Punto' and 'Punto'"
+  ],
+  "casos": [
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["a.mostrar()"],
+          "mensaje": "AttributeError: 'Carta' object has no attribute 'mostrar'",
+          "largo": 8,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["if a > b: return a"],
+          "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["if a > b: return a"],
+          "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+          "largo": 8,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["a.mostrar()"],
+          "mensaje": "AttributeError: 'Carta' object has no attribute 'mostrar'",
+          "largo": 8,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["if a > b: return a"],
+          "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["if a > b: return a"],
+          "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+          "largo": 8,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["a.mostrar()"],
+          "mensaje": "AttributeError: 'Carta' object has no attribute 'mostrar'",
+          "largo": 8,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["if a > b: return a"],
+          "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["if a > b: return a"],
+          "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+          "largo": 8,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["a.mostrar()"],
+          "mensaje": "AttributeError: 'Carta' object has no attribute 'mostrar'",
+          "largo": 8,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["if a > b: return a"],
+          "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "ejecutar",
+          "senala": ["if a > b: return a"],
+          "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+          "largo": 8,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    }
+  ]
+}

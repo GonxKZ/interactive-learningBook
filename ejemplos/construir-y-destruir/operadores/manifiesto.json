@@ -1,0 +1,21 @@
+{
+  "id": "construir-y-destruir/operadores",
+  "titulo": "A qué función llama cada new",
+  "archivos": [
+    "operadores.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Escuchar las peticiones",
+      "orden": "g++ -std=c++23 -Wall -Wextra operadores.cpp -o operadores && ./operadores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "align_val_t"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

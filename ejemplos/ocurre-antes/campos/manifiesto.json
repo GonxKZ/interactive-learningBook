@@ -1,0 +1,31 @@
+{
+  "id": "ocurre-antes/campos",
+  "titulo": "Dos hilos y dos campos de bits",
+  "archivos": [
+    "campos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Mil partidas con los campos juntos y otras mil con ellos aparte",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 campos.cpp -o campos && ./campos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^aparte, faltan sumas en 0 de 1000$"
+        }
+      }
+    },
+    {
+      "id": "detector",
+      "titulo": "Con ThreadSanitizer",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread campos.cpp -o campos && ./campos 2>&1 >/dev/null | grep -E 'WARNING|of size|#0 .*campos.cpp' | sed 's/ (campos.*//' | head -5 >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "thread",
+        "aviso": "data race"
+      }
+    }
+  ],
+  "determinista": false
+}

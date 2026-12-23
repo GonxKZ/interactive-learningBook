@@ -1,0 +1,12 @@
+dato = 0, normal
+turno = 0, atómica
+
+hilo 1:
+    dato = 42
+    turno = 5, release
+    turno = 6, relaxed
+
+hilo 2:
+    r1 = turno, acquire
+    si r1 == 6:
+        r2 = dato

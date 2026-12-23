@@ -11,13 +11,24 @@ const HOJAS = [
   'src/ui/estilo/tokens.css',
   'src/ui/estilo/tramas.css',
   'src/ui/editorial/editorial.css',
+  'src/ui/editorial/papel/lapiz.css',
+  'src/ui/editorial/papel/solapa.css',
+  'src/ui/editorial/apuesta.css',
   'src/ui/editorial/ejercicio.css',
+  'src/ui/editorial/mito.css',
+  'src/ui/editorial/cronologia.css',
+  'src/ui/editorial/bytes/bytes.css',
+  'src/ui/editorial/ecuacion/ecuacion.css',
 ];
 const MODULOS = [
   '#ui/editorial/cliente/visor.ts',
   '#ui/editorial/cliente/predice.ts',
   '#ui/editorial/cliente/comparativa.ts',
   '#ui/editorial/cliente/ejercicio.ts',
+  '#ui/editorial/cliente/mito.ts',
+  '#ui/editorial/cliente/cronologia.ts',
+  '#ui/editorial/cliente/bytes.ts',
+  '#ui/editorial/cliente/ecuacion.ts',
 ];
 
 /** Lo que hace en la muestra la página de lectura, que todavía no existe en esta rama. */

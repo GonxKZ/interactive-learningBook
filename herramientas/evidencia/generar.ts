@@ -1,7 +1,8 @@
 /**
  * Generar el resultado de un ejemplo: ejecutarlo dos veces aislado, juzgar y guardar.
  */
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { access, cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { jsonCanonico } from '#dominio/evidencia/huella.ts';
@@ -19,7 +20,7 @@ import type {
 import { juzgarEjemplo, programasDeUnaOrden } from '#dominio/evidencia/juicio.ts';
 import type { PasoEjecutado } from '#dominio/evidencia/juicio.ts';
 import { carpetaDeEjemplo, identidadDeEstaMaquina, leerEjemplo } from '#infra/evidencia/carpetas.ts';
-import { CARPETA_DENTRO, ejecutarAislado, tomarCerrojo } from './aislamiento.ts';
+import { CARPETA_DENTRO, ejecutarAislado, KVM, tomarCerrojo } from './aislamiento.ts';
 import type { Entorno } from './aislamiento.ts';
 import { vigilarLaMaquina } from './estado.ts';
 import type { Desenlace } from './reparto.ts';
@@ -32,12 +33,32 @@ export const usaLaGpu = (manifiesto: ManifiestoDeEjemplo): boolean =>
   manifiesto.archivos.some((archivo) => archivo.endsWith('.cu')) ||
   manifiesto.pasos.some(({ orden }) => DE_GPU.test(orden));
 
+const INCLUYE_KVM = /^\s*#\s*include\s*<linux\/kvm\.h>/mu;
+
+/** Si algún archivo del ejemplo incluye la cabecera con la que se crean máquinas virtuales. */
+async function usaKvm(origen: string, { archivos }: ManifiestoDeEjemplo): Promise<boolean> {
+  const textos = await Promise.all(archivos.map((archivo) => readFile(join(origen, archivo), 'utf8')));
+  return textos.some((texto) => INCLUYE_KVM.test(texto));
+}
+
+/** Por qué no se pueden crear máquinas virtuales aquí, o `null` si se puede. */
+const sinMaquinasVirtuales = async (ruta: string): Promise<string | null> =>
+  access(ruta, constants.R_OK | constants.W_OK).then(
+    () => null,
+    () => `crea una máquina virtual y aquí no se puede abrir ${ruta}. Ejecútalo en un equipo que lo tenga`,
+  );
+
+interface Dispositivos {
+  readonly gpu: boolean;
+  readonly kvm: boolean;
+}
+
 /** Una ejecución completa, en una copia nueva de los archivos declarados. */
 async function ronda(
   entorno: Entorno,
   origen: string,
   manifiesto: ManifiestoDeEjemplo,
-  gpu: boolean,
+  dispositivos: Dispositivos,
 ): Promise<PasoEjecutado[]> {
   const copia = await mkdtemp(join(tmpdir(), 'estratos-ejemplo-'));
   try {
@@ -51,7 +72,7 @@ async function ronda(
         orden: paso.orden,
         segundos,
         memoriaMiB,
-        gpu,
+        ...dispositivos,
       });
       pasos.push({ codigo, senal, salida, errores, cortado });
     }
@@ -64,11 +85,17 @@ async function ronda(
 /** Lo guardado y lo nuevo son lo mismo si solo cambia cuándo se hizo y cómo estaba entonces la máquina. */
 const sinFecha = ({ ejecutado: _, estado: __, ...resto }: ResultadoDeEjemplo): string => jsonCanonico(resto);
 
+export interface OpcionesDeGenerar {
+  readonly forzar?: boolean;
+  /** Dónde se mira si hay KVM. Las pruebas ponen otra ruta para hacer de equipo que no lo tiene. */
+  readonly dispositivoDeKvm?: string;
+}
+
 export async function generarEjemplo(
   entorno: Entorno,
   raiz: string,
   id: string,
-  { forzar = false }: { readonly forzar?: boolean } = {},
+  { forzar = false, dispositivoDeKvm = KVM }: OpcionesDeGenerar = {},
 ): Promise<Desenlace> {
   const lectura = await leerEjemplo(raiz, id);
   if (!lectura.bien) return { clase: 'fallo', errores: lectura.defectos };
@@ -78,19 +105,26 @@ export async function generarEjemplo(
   if (delManifiesto.length > 0 || carpeta.huella === null) return { clase: 'fallo', errores: delManifiesto };
   if (!forzar && defectosDeEjemplo(carpeta).length === 0) return { clase: 'al-dia' };
 
+  const programas = [...new Set(manifiesto.pasos.flatMap(({ orden }) => programasDeUnaOrden(orden)))];
+  const sinInstalar = programas.flatMap((programa) => entorno.faltan.get(programa) ?? []);
+  if (sinInstalar.length > 0) return { clase: 'fallo', errores: sinInstalar };
+
   const origen = carpetaDeEjemplo(raiz, id);
+  const kvm = await usaKvm(origen, manifiesto);
+  const motivo = kvm ? await sinMaquinasVirtuales(dispositivoDeKvm) : null;
+  if (motivo !== null) return { clase: 'saltado', motivo };
   const gpu = usaLaGpu(manifiesto);
   const soltar = gpu ? await tomarCerrojo(CERROJO_DE_GPU) : () => undefined;
   const terminar = await vigilarLaMaquina();
   let estado: EstadoDeLaMaquina;
   let rondas: readonly [PasoEjecutado[], PasoEjecutado[]];
   try {
-    rondas = [await ronda(entorno, origen, manifiesto, gpu), await ronda(entorno, origen, manifiesto, gpu)];
+    const unaRonda = (): Promise<PasoEjecutado[]> => ronda(entorno, origen, manifiesto, { gpu, kvm });
+    rondas = [await unaRonda(), await unaRonda()];
   } finally {
     soltar();
     estado = await terminar();
   }
-  const programas = [...new Set(manifiesto.pasos.flatMap(({ orden }) => programasDeUnaOrden(orden)))];
   const veredicto = juzgarEjemplo({
     manifiesto,
     rondas,

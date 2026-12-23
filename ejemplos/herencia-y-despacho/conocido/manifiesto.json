@@ -1,0 +1,33 @@
+{
+  "id": "herencia-y-despacho/conocido",
+  "titulo": "Cuatro maneras de llamar",
+  "archivos": [
+    "nodos.hpp",
+    "conocido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -fno-stack-protector -std=c++23 -O2 -c conocido.cpp && objdump -d -M intel --no-show-raw-insn -r -C conocido.o | grep -E '>:|call|jmp|R_X86' | grep -vE 'vtable|stack_chk|LC'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de_una_cerrada"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -O2 -c conocido.cpp && objdump -d -M intel --no-show-raw-insn -r -C conocido.o | grep -E '>:|call|jmp|R_X86' | grep -vE 'vtable|stack_chk|LC'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de_una_cerrada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

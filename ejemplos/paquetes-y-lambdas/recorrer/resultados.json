@@ -1,0 +1,58 @@
+{
+  "id": "paquetes-y-lambdas/recorrer",
+  "huella": "1688beca17eab8b9bcfbd77e3b34accb4a3b0daf1e79f1908d9034dd3fa2aa41",
+  "huellas": {
+    "manifiesto": "35eaebc2e1205199dfdf2a91a5fbbeaa4b8f6a9f663d485c12e054a416960409",
+    "archivos": [
+      {
+        "nombre": "recursion.cpp",
+        "huella": "ccbd6787cd34d3fb1f9fac87c097a13f74a9549a66e0fd0f67110ebfc5c83852"
+      },
+      {
+        "nombre": "plegado.cpp",
+        "huella": "89681f554a6cbd2c56d3d35529b773a16f52a8b5531ded16e994f0fe5c56c347"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:52.672Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "recursion",
+      "orden": "g++ -std=c++23 -Wall -Wextra recursion.cpp -o recursion && ./recursion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 2.5 hola \n",
+      "errores": ""
+    },
+    {
+      "id": "plegado",
+      "orden": "g++ -std=c++23 -Wall -Wextra plegado.cpp -o plegado && ./plegado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 2.5 hola \n",
+      "errores": ""
+    },
+    {
+      "id": "plegado-clang",
+      "orden": "for f in recursion plegado; do clang++ -std=c++23 -Wall -Wextra $f.cpp -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 2.5 hola \n7 2.5 hola \n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas",
+      "orden": "for f in recursion plegado; do g++ -std=c++23 -c $f.cpp && echo \"$f:\" && nm -C $f.o | grep -o \"escribir.*\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recursion:\nescribir<char [5]>(char const (&) [5])\nescribir<double, char [5]>(double const&, char const (&) [5])\nescribir<int, double, char [5]>(int const&, double const&, char const (&) [5])\nescribir()\nplegado:\nescribir<int, double, char [5]>(int const&, double const&, char const (&) [5])\n",
+      "errores": ""
+    }
+  ]
+}

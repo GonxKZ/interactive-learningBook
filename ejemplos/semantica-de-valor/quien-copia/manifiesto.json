@@ -1,0 +1,22 @@
+{
+  "id": "semantica-de-valor/quien-copia",
+  "titulo": "Qué función se ejecuta en cada línea",
+  "archivos": [
+    "testigo.hpp",
+    "usar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seguir a unos cuantos testigos",
+      "orden": "g++ -std=c++23 -Wall -Wextra usar.cpp -o usar && ./usar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "constructor de movimiento"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

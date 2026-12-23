@@ -492,7 +492,7 @@ El terabyte tiene 524 288 tramos de 2 MiB, y hay la mitad de bloques. Casi tod
 
 La idea de usar la MMU como índice es buena cuando los números van juntos. Con números dispersos hay que juntar los datos y buscar por otro lado. Los bloques se guardan seguidos, en 1 GiB sin huecos, y una tabla hash dice en qué puesto está cada cliente. Con 16 bytes por cliente son unos 4 MiB, y las tablas de páginas bajan a 2 MiB. Se pierde la sencillez y se paga una búsqueda más en cada consulta.
 
-Páginas más grandes no arreglan este caso. Con páginas de 2 MiB hay un piso menos que recorrer, pero cada tramo con algún bloque obliga a tener 2 MiB de RAM detrás. Con los 206 000 de antes son unos 403 GiB.
+Páginas más grandes no arreglan este caso. Con páginas de 2 MiB hay un piso menos que recorrer, pero cada tramo con algún bloque obliga a tener 2 MiB de RAM detrás. Con los 206 000 de antes son unos 403 GiB.
 
 </Solucion>
 

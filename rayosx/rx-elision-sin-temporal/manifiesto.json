@@ -1,0 +1,6 @@
+{"id":"rx-elision-sin-temporal","titulo":"Un objeto que nace en casa de quien lo pide","archivo":"elision.cpp",
+"capas":[{"id":"gcc-o2","genera":"ensamblador","compilador":"gcc","opciones":"-std=c++23 -O2 -fno-stack-protector"},{"id":"gcc-o0","genera":"ensamblador","compilador":"gcc","opciones":"-std=c++23 -O0 -fno-stack-protector"}],
+"notas":[
+{"capa":"gcc-o2","contiene":"movq $7, (%rdi)","texto":"El 7 se escribe en la dirección que ha llegado en `rdi`, que es la del objeto de quien llama. `g` no tiene un sitio propio."},
+{"capa":"gcc-o2","contiene":"movq %rdi, %rax","texto":"Lo que se devuelve en `rax` es esa misma dirección. Los 64 bytes no viajan."}
+]}

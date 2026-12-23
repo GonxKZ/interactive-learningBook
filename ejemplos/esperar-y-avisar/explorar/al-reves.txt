@@ -1,0 +1,20 @@
+huecos = 1
+datos = 0
+libre = 1
+hay = 0
+
+2 hilos mete, en bucle:
+    baja libre
+    baja huecos
+    exige hay == 0
+    hay = hay + 1
+    sube libre
+    sube datos
+
+2 hilos saca, en bucle:
+    baja libre
+    baja datos
+    exige hay == 1
+    hay = hay - 1
+    sube libre
+    sube huecos

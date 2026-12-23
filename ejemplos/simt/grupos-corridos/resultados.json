@@ -1,0 +1,37 @@
+{
+  "id": "simt/grupos-corridos",
+  "huella": "d37f28e05c35b364494cfa0f9295f7e91e1d8acbe178ac1ca656e09459e46a36",
+  "huellas": {
+    "manifiesto": "ca1219e827f87232add837d39b5083d55745e2aabf4a968e716951c637039ed9",
+    "archivos": [
+      {
+        "nombre": "corridos.cu",
+        "huella": "194745009e0ed274fe35af168c6cd0ee9f7bb7380dfdb3170a85eed4181b8d2d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:10:22.284Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 40.05
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 corridos.cu -o corridos && ./corridos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ancho   1: 5.20 ms\nancho   2: 5.22 ms\nancho   4: 5.20 ms\nancho   8: 5.21 ms\nancho  16: 5.20 ms\nancho  32: 5.21 ms\nancho  64: 4.29 ms\nancho 128: 4.13 ms\n",
+      "errores": ""
+    }
+  ]
+}

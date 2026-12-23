@@ -1,0 +1,45 @@
+{
+  "id": "herencia-multiple-y-rtti/compartida",
+  "huella": "99451d1e45d70affe14ee98bf4c11f1be8b119d4bb7bfbc33b128a4f699c2c2c",
+  "huellas": {
+    "manifiesto": "6121df9e1b33f804549ba78d6d1cec8319d946d321c62275632b9cc00e681d85",
+    "archivos": [
+      {
+        "nombre": "compartida.cpp",
+        "huella": "47d297e81f53b92092d6fb491e4b533eb726f7b0e7f3d4860d6129c2fa1f0d75"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:30:50.269Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra compartida.cpp -o compartida && ./compartida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "calculo el 1\naviso al 1\nCelda mide 32 y Numero, 16\ndel Nodo al id, 24 en la celda y 8 en el número\n",
+      "errores": ""
+    },
+    {
+      "id": "volcado",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c compartida.cpp && sed -n '/^Vtable for Celda/,/^$/p' compartida.cpp.*.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Vtable for Celda\nCelda::_ZTV5Celda: 13 entries\n0     24\n8     (int (*)(...))0\n16    (int (*)(...))(& _ZTI5Celda)\n24    (int (*)(...))Celda::valor\n32    (int (*)(...))Celda::~Celda\n40    (int (*)(...))Celda::~Celda\n48    (int (*)(...))Celda::avisar\n56    16\n64    (int (*)(...))-8\n72    (int (*)(...))(& _ZTI5Celda)\n80    (int (*)(...))Celda::_ZThn8_N5Celda6avisarEv\n88    (int (*)(...))Celda::_ZThn8_N5CeldaD1Ev\n96    (int (*)(...))Celda::_ZThn8_N5CeldaD0Ev\n\n",
+      "errores": ""
+    },
+    {
+      "id": "hacia-abajo",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DHACIA_ABAJO -c compartida.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "compartida.cpp:52:74: error: cannot convert from pointer to base class ‘Numerado’ to pointer to derived class ‘Celda’ because the base is virtual\n",
+      "errores": ""
+    }
+  ]
+}

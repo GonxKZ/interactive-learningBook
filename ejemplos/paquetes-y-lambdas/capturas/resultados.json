@@ -1,0 +1,78 @@
+{
+  "id": "paquetes-y-lambdas/capturas",
+  "huella": "4200b317aac645f9e71514b28626a9f3ea8710e3052b37561701648fe78ea538",
+  "huellas": {
+    "manifiesto": "7ef5b59f3f6127fcf81e0bac8d610b457de21fedac724a40e2f76926e6e38fc3",
+    "archivos": [
+      {
+        "nombre": "cuando.cpp",
+        "huella": "399264186bd8c99f20d4d1b02753b567e9e48827a233a2f080452e8ba15cbfe1"
+      },
+      {
+        "nombre": "estatica.cpp",
+        "huella": "21d7dbc3ee843461367c4b8f6743fb494ddc9c33382e72133b7758bc35f1c8b9"
+      },
+      {
+        "nombre": "mudanza.cpp",
+        "huella": "d719ab1a4a382478cb52cce1e36e5df74a0ff8fdeec9f1cf0d89b8875125c6cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:59:53.116Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuando",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuando.cpp -o cuando && ./cuando",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100 40\n",
+      "errores": ""
+    },
+    {
+      "id": "cuando-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuando.cpp -o cuando && ./cuando",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100 40\n",
+      "errores": ""
+    },
+    {
+      "id": "estatica",
+      "orden": "g++ -std=c++23 -Wall -Wextra estatica.cpp -o estatica && ./estatica",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "40, 1 byte\n",
+      "errores": ""
+    },
+    {
+      "id": "estatica-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra estatica.cpp -o estatica && ./estatica",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "40, 1 byte\n",
+      "errores": ""
+    },
+    {
+      "id": "mudanza",
+      "orden": "g++ -std=c++23 -Wall -Wextra mudanza.cpp -o mudanza && ./mudanza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7, y carta está vacía: true\n",
+      "errores": ""
+    },
+    {
+      "id": "mudanza-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mudanza.cpp -o mudanza && ./mudanza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7, y carta está vacía: true\n",
+      "errores": ""
+    }
+  ]
+}

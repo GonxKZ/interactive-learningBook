@@ -1,0 +1,80 @@
+{
+  "id": "trabajos-del-fotograma/linea",
+  "titulo": "Un fotograma repartido entre los núcleos",
+  "archivos": [
+    "linea.py"
+  ],
+  "pasos": [
+    {
+      "id": "seis",
+      "titulo": "Seis núcleos, medio milisegundo por letra",
+      "orden": "python3 linea.py seis",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mmmmjjjjiiiiiiccrrrrrrrraaaaaaaapppppp···dddddddeeeeeeeeeeee"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "nucleos",
+      "titulo": "Con más núcleos",
+      "orden": "python3 linea.py nucleos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24,8"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "trozos",
+      "titulo": "Con trozos más pequeños",
+      "orden": "python3 linea.py trozos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "185 trabajos"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "solapar",
+      "titulo": "Varios fotogramas a la vez",
+      "orden": "python3 linea.py solapar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "18,2"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "dibujo",
+      "titulo": "Dos fotogramas solapados",
+      "orden": "python3 linea.py dibujo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mmmmjjjjiiiiiiDDDDDDDEEEEEEEEEEEEpkkMMMMJJJJIIIIIIdddddddeeeeeeeeeee"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,57 @@
+{
+  "id": "abi-y-ffi/con-tamano",
+  "huella": "4f1828dbc01c4a001cdd12590f0d63a8d40ff34d8494d8d118b281f528158fb8",
+  "huellas": {
+    "manifiesto": "2e639319859343bada49168410dfa90736805ff13384d89a22af57c654a078ac",
+    "archivos": [
+      {
+        "nombre": "motor-1.h",
+        "huella": "fb43369db7ed192b56adfa25968096eedf2ceaad0da07dfb83b6875dba5f42cd"
+      },
+      {
+        "nombre": "motor-2.h",
+        "huella": "8025548e18afa1d3e43cf0ff6d3cd4ee8104901a78cf1d7c1614d51a72b0f6bc"
+      },
+      {
+        "nombre": "motor-1.c",
+        "huella": "3668f3698c44fc1c9b56af1c60d3859478d32eb941d530a6913ef312dc7ca996"
+      },
+      {
+        "nombre": "motor-2.c",
+        "huella": "2eb70304116349a2f4c9e3dede3d628e7a9eb5370c3bad110be29c367a00fb5b"
+      },
+      {
+        "nombre": "viejo.c",
+        "huella": "fc655be72018c66ac9a7adad887b3764d223fff04a427a8bd302947cfcf40c88"
+      },
+      {
+        "nombre": "nuevo.c",
+        "huella": "06979961931d213c28d57c3f3ddb9045d28f5ee5fac47e2c111eb750b2e40002"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:46:30.250Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "cp motor-1.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor-1.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 viejo.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o viejo\n./viejo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 2 s cae 19.60 m\n",
+      "errores": ""
+    },
+    {
+      "id": "despues",
+      "orden": "cp motor-2.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor-2.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 nuevo.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o nuevo\n./viejo && ./nuevo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 2 s cae 19.60 m\ncon viento, 16.00 m\n",
+      "errores": ""
+    }
+  ]
+}

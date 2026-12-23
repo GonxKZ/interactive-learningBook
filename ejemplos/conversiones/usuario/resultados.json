@@ -1,0 +1,49 @@
+{
+  "id": "conversiones/usuario",
+  "huella": "d7724a3e2de91ba6298491ab2d3ea784105c69dba1b103e157a51dc928333b4b",
+  "huellas": {
+    "manifiesto": "a772ae588b23586502a112af2c7204e828994120aedeaf716980908268e87d94",
+    "archivos": [
+      {
+        "nombre": "nombre.cpp",
+        "huella": "5a3b6355232b5834d480cbc02f9a4fb79087b721d5f4fc40186613ae3144370e"
+      },
+      {
+        "nombre": "grados.cpp",
+        "huella": "57fd981d5d45e9930aa1e3bcd481968f49f7671a87b5dcdbf0f1fe5d69c70817"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:57:03.604Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombre.cpp -o nombre && ./nombre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Hola, Ada\nHola, Blas\n",
+      "errores": ""
+    },
+    {
+      "id": "directo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDIRECTO nombre.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "nombre.cpp: In function ‘int main()’:\nnombre.cpp:17:13: error: could not convert ‘(const char*)\"Carla\"’ from ‘const char*’ to ‘Nombre’\n   17 |     saludar(\"Carla\");\n      |             ^~~~~~~\n      |             |\n      |             const char*\n"
+    },
+    {
+      "id": "grados",
+      "orden": "g++ -std=c++23 -Wall -Wextra grados.cpp -o grados && ./grados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "21\n42\n",
+      "errores": ""
+    }
+  ]
+}

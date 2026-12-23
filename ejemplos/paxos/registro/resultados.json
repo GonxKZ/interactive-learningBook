@@ -1,0 +1,53 @@
+{
+  "id": "paxos/registro",
+  "huella": "a479b16b42704203386c345249ae9858d4165fc51bd2607625e0119488018a32",
+  "huellas": {
+    "manifiesto": "62edd5fac1454c71ce3eca9e3f736d3087a759f2297358c785d581bfbd9b11a2",
+    "archivos": [
+      {
+        "nombre": "aceptador.py",
+        "huella": "8070f1f2709ec11095fdeabba5a32954dc23fdbddff5b0662f6e3b4f71a159e5"
+      },
+      {
+        "nombre": "relevo.py",
+        "huella": "06c4a967eb0b0c4d4798daacdfdf4280b3c915e3ca3da4aac66e3f6826ef602d"
+      },
+      {
+        "nombre": "grupo.py",
+        "huella": "2929b396e9710f7b16127714309406bea55708e0703e7b97ab1e3954635099a2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:00:30.411Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "relevo",
+      "orden": "python3 relevo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "135 propone «orden 135», la aceptan ABCDE\n136 propone «no hacer nada», la aceptan ABCDE\n137 propone «no hacer nada», la aceptan ABCDE\n138 ya la sabía\n139 ya la sabía\n140 propone «orden 140», la aceptan ABCDE\nla próxima que pida un cliente será la 141\n",
+      "errores": ""
+    },
+    {
+      "id": "decidido",
+      "orden": "python3 grupo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "oye las decisiones una vez\n  réplica 1: sabe  953 y ha aplicado   10\n  réplica 2: sabe  947 y ha aplicado   15\n  réplica 3: sabe  952 y ha aplicado    2\n  réplica 4: sabe  941 y ha aplicado    2\n  réplica 5: sabe  951 y ha aplicado    2\nademás pregunta\n  réplica 1: sabe 1000 y ha aplicado 1000\n  réplica 2: sabe 1000 y ha aplicado 1000\n  réplica 3: sabe 1000 y ha aplicado 1000\n  réplica 4: sabe 1000 y ha aplicado 1000\n  réplica 5: sabe 1000 y ha aplicado 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "tormenta",
+      "orden": "python3 grupo.py tormenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "red normal      insiste cada 20 ms   14775 mensajes\nred normal      insiste doblando     14775 mensajes\nred con atasco  insiste cada 20 ms  162752 mensajes\nred con atasco  insiste doblando     48878 mensajes\n",
+      "errores": ""
+    }
+  ]
+}

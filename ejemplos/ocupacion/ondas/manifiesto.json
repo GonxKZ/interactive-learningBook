@@ -1,0 +1,67 @@
+{
+  "id": "ocupacion/ondas",
+  "titulo": "Un bloque de más, y bloques que no tardan lo mismo",
+  "archivos": [
+    "ondas.cu"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 ondas.cu -o ondas",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "iguales",
+      "titulo": "De uno a 361 bloques iguales",
+      "orden": "./ondas iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +361 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "desiguales",
+      "titulo": "El mismo trabajo, en más y más bloques",
+      "orden": "./ondas desiguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +2304 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "nsight",
+      "titulo": "Lo que contesta Nsight Compute sin permisos",
+      "orden": "ncu --section Occupancy ./ondas iguales 2>&1 | grep -oE \"ERR_NVGPUCTRPERM - [^.]*\\.\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ERR_NVGPUCTRPERM"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

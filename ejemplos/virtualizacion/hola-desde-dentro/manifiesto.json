@@ -1,0 +1,22 @@
+{
+  "id": "virtualizacion/hola-desde-dentro",
+  "titulo": "Un puerto que escribe en la terminal",
+  "archivos": [
+    "invitado.s",
+    "maquina.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "as invitado.s -o invitado.o && objcopy -O binary invitado.o invitado.bin && gcc -std=c23 -Wall -O2 maquina.c -o maquina && ./maquina",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola desde dentro"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,53 @@
+{
+  "id": "de-cpl-a-c/sin-prototipo",
+  "huella": "d16da81f7ead8a845f4d4808ab24799662b01da6c2c9f8fe9895c5da29d67a27",
+  "huellas": {
+    "manifiesto": "57618faed3f9ed89b317e7d94aa2732ab2dd9fad855396eb44359bfb62bbb2fa",
+    "archivos": [
+      {
+        "nombre": "mitad.c",
+        "huella": "650c2821821f07646403a878fa364fc0ce84c42351c6f5ba37a3f5c477339e8f"
+      },
+      {
+        "nombre": "como-antes.c",
+        "huella": "e916d5bbaeff22ff11a62c1cf1bdfdb4dcd0bba8ce4aec2fddd44c53d74f5de7"
+      },
+      {
+        "nombre": "como-ahora.c",
+        "huella": "d77c4754ac0ea8b2f71e6282cfff4f2f7d79b9751a7b08e7e0da054a1e239693"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:37:20.676Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "gcc -std=c89 -pedantic -Wall -Wextra como-antes.c mitad.c -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no da 3.5\n",
+      "errores": ""
+    },
+    {
+      "id": "ahora",
+      "orden": "gcc -std=c89 -pedantic -Wall -Wextra como-ahora.c mitad.c -o ahora && ./ahora",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "da 3.5\n",
+      "errores": ""
+    },
+    {
+      "id": "c23",
+      "orden": "gcc -std=c23 como-antes.c mitad.c -o antes",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "como-antes.c: In function ‘main’:\ncomo-antes.c:6:18: error: too many arguments to function ‘mitad’; expected 0, have 1\n    6 |   printf(\"%s\\n\", mitad(7) == 3.5 ? \"da 3.5\" : \"no da 3.5\");\n      |                  ^~~~~ ~\ncomo-antes.c:3:8: note: declared here\n    3 | double mitad();         /* solo dice lo que devuelve */\n      |        ^~~~~\n"
+    }
+  ]
+}

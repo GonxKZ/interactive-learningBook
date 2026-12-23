@@ -1,0 +1,51 @@
+{
+  "id": "unidades-de-traduccion/fases",
+  "titulo": "Un programa que depende del orden de las fases",
+  "archivos": [
+    "fases.c",
+    "juntos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que escribe",
+      "orden": "gcc -std=c23 fases.c -o fases && ./fases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "m/s2"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso que da con -Wall",
+      "orden": "gcc -std=c23 -Wall -c fases.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "multi-line comment"
+      }
+    },
+    {
+      "id": "sin-comentarios",
+      "titulo": "Lo que queda después de la cuarta fase",
+      "orden": "gcc -std=c23 -E -P fases.c | tail -n 5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\"9,8\" \" m/s\" \"\\x32\""
+        }
+      }
+    },
+    {
+      "id": "juntos",
+      "titulo": "Cinco signos seguidos, y los mismos con un comentario en medio",
+      "orden": "gcc -std=c23 -c juntos.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "lvalue required"
+      }
+    }
+  ],
+  "determinista": true
+}

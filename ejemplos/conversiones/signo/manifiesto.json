@@ -1,0 +1,50 @@
+{
+  "id": "conversiones/signo",
+  "titulo": "Menos uno y cero",
+  "archivos": [
+    "signo.cpp",
+    "largo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra signo.cpp -o signo && ./signo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false\nfalse\ntrue"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra signo.cpp -o signo && ./signo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false\nfalse\ntrue"
+        }
+      }
+    },
+    {
+      "id": "linux",
+      "titulo": "Para Linux de 64 bits",
+      "orden": "clang++ -std=c++23 --target=x86_64-linux-gnu -fsyntax-only largo.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "windows",
+      "titulo": "Para Windows de 64 bits",
+      "orden": "clang++ -std=c++23 --target=x86_64-pc-windows-msvc -fsyntax-only largo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "static assertion failed"
+      }
+    }
+  ],
+  "determinista": true
+}

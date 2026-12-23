@@ -1,0 +1,33 @@
+{
+  "id": "inmutabilidad/tupla",
+  "titulo": "Una tupla con una lista dentro",
+  "archivos": [
+    "dentro.py",
+    "clave.py"
+  ],
+  "pasos": [
+    {
+      "id": "dentro",
+      "titulo": "Un error que deja las cosas hechas",
+      "orden": "python3 dentro.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "([1, 2, 3, 4], 5)"
+        }
+      }
+    },
+    {
+      "id": "clave",
+      "titulo": "Una tupla como clave",
+      "orden": "python3 clave.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "unhashable"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

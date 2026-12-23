@@ -1,0 +1,83 @@
+{
+  "id": "abi-y-ffi/duenos",
+  "titulo": "Un texto que pide C y nadie libera",
+  "archivos": [
+    "textos.h",
+    "textos.c",
+    "pierde.py",
+    "devuelve.py",
+    "cruzado.cpp",
+    "recuerda.c",
+    "se_va.py",
+    "Cerrada.java"
+  ],
+  "pasos": [
+    {
+      "id": "pierde",
+      "titulo": "Python se queda con una copia",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared textos.c -o libtextos.so\npython3 pierde.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 sin liberar"
+        }
+      }
+    },
+    {
+      "id": "devuelve",
+      "titulo": "Python devuelve el original",
+      "orden": "python3 devuelve.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 sin liberar"
+        }
+      }
+    },
+    {
+      "id": "cruzado",
+      "titulo": "Pedir con uno y soltar con otro",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -c textos.c\ng++ -std=c++23 -Wall -Wextra -g -fsanitize=address cruzado.cpp textos.o -o cruzado\n./cruzado 2>&1 | grep -oE 'AddressSanitizer: alloc.*\\]\\)|SUMMARY.*(mismatch)|^casilla 3'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "malloc vs operator delete []"
+        }
+      }
+    },
+    {
+      "id": "sin-avisar",
+      "titulo": "Lo mismo, sin sanitizador",
+      "orden": "g++ -std=c++23 -w cruzado.cpp textos.o -o suelto && ./suelto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "casilla 3"
+        }
+      }
+    },
+    {
+      "id": "se-va",
+      "titulo": "Python se deshace de lo que C recuerda",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared recuerda.c -o librecuerda.so\npython3 se_va.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuera, ¿es un 7? False"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "La memoria de Java, después de cerrarla",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java Cerrada.java 2>&1 | grep -v '^\\s*at '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Already closed"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -9,26 +9,21 @@
     "esperar-con.c",
     "arranque.c",
     "enlazado.ld",
-    "huellas.txt",
-    "traza-led.txt",
-    "traza-esperar.txt"
+    "trazar.py"
   ],
   "pasos": [
     {
       "id": "compilar",
-      "titulo": "Compilar para Cortex-M4 y comprobar que son los binarios de las trazas",
-      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld led.c arranque.c -o led.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld recibir.c esperar-sin.c arranque.c -o esperar-sin.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld recibir.c esperar-con.c arranque.c -o esperar-con.elf && sha256sum -c huellas.txt",
+      "titulo": "Compilar para Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld led.c arranque.c -o led.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld recibir.c esperar-sin.c arranque.c -o esperar-sin.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld recibir.c esperar-con.c arranque.c -o esperar-con.elf",
       "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "esperar-con.elf: OK"
-        }
+        "clase": "exito"
       }
     },
     {
       "id": "traza-led",
       "titulo": "Lo que ejecutó el emulador al encender la luz",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-led.txt",
+      "orden": "cortexm trazar.py led",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -39,7 +34,7 @@
     {
       "id": "traza-esperar",
       "titulo": "Lo que ejecutó el emulador al esperar un byte",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-esperar.txt",
+      "orden": "cortexm trazar.py esperar",
       "espera": {
         "clase": "exito",
         "salida": {

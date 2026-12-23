@@ -1,0 +1,20 @@
+{
+  "id": "serializacion/crudo",
+  "titulo": "Mandar la memoria tal como está",
+  "archivos": ["particula.h", "escribe.c", "lee.c"],
+  "pasos": [
+    {
+      "id": "igual",
+      "titulo": "Los dos programas con la misma estructura",
+      "orden": "gcc -std=c23 -Wall escribe.c -o escribe && gcc -std=c23 -Wall lee.c -o lee && ./escribe && ./lee",
+      "espera": { "clase": "exito", "salida": { "contiene": "id 9" } }
+    },
+    {
+      "id": "version-2",
+      "titulo": "Quien lee ya tiene la versión 2",
+      "orden": "gcc -std=c23 -Wall -DCON_MASA lee.c -o lee2 && ./lee2",
+      "espera": { "clase": "exito", "salida": { "contiene": "leídos de 32 en 32 bytes" } }
+    }
+  ],
+  "determinista": true
+}

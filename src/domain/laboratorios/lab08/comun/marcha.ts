@@ -6,6 +6,7 @@
  * memoria después. Lo demás es igual en todas y está aquí: qué toca ahora, la caché por la que pasan
  * los accesos, las cuentas y lo que se cuenta al lector.
  */
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { crearCache, recorrer } from '#dominio/laboratorios/lab02/comun/cache.ts';
 import type {
   ConfiguracionDeCache,
@@ -89,7 +90,8 @@ export type Accion<Operacion> =
 
 export type Suceso<Operacion, Paso, Resultado> =
   | { readonly tipo: 'empieza'; readonly operacion: Operacion }
-  | { readonly tipo: 'paso'; readonly paso: Paso }
+  /** `sinCambio` son las piezas del paso que al acabar la acción están igual que al empezarla. */
+  | { readonly tipo: 'paso'; readonly paso: Paso; readonly sinCambio?: readonly IdPieza[] }
   /** Direcciones de las líneas que el paso ha tenido que traer de la memoria. */
   | { readonly tipo: 'trae'; readonly lineas: readonly number[] }
   | {
@@ -118,6 +120,18 @@ export const configuracionDeCache = (geometria: Geometria): ConfiguracionDeCache
 export function lineasEnCache({ niveles: [primero] }: EstadoDeCache): number {
   return primero.conjuntos.reduce((suma, { vias }) => suma + vias.filter((via) => via !== null).length, 0);
 }
+
+/** Cada conjunto lleva apuntado en qué orden ha usado las vías ocupadas, sin olvidar ninguna, y no repite líneas. */
+export const cacheEntera = ({ niveles: [{ conjuntos }] }: EstadoDeCache): boolean =>
+  conjuntos.every(({ vias, orden }) => {
+    const ocupadas = vias.flatMap((via, lugar) => (via === null ? [] : [lugar]));
+    const etiquetas = new Set(vias.flatMap((via) => via?.etiqueta ?? []));
+    return (
+      etiquetas.size === ocupadas.length &&
+      orden.length === ocupadas.length &&
+      ocupadas.every((lugar) => orden.includes(lugar))
+    );
+  });
 
 /** Las cuentas de la operación en curso o, si no hay ninguna, las de la última. */
 export function cuentasDeAhora<Datos, Operacion, Paso, Resultado>({

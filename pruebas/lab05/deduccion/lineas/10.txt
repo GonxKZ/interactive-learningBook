@@ -1,0 +1,483 @@
+template <class T> struct Par { T uno; T otro; };
+Par c{1, 2, 3};
+  => error: Pide 0 argumentos, y se le dan 3.
+  [Mirar `template <class T> Par()`] Pide 0 argumentos, y se le dan 3. Lo dice `[over.match.viable]` ¶2.
+  [Mirar `template <class T> Par(Par<T>) -> Par<T>`] Pide 1 argumento, y se le dan 3. Lo dice `[over.match.viable]` ¶2.
+  [Elegir entre las que valen] Ninguna vale, y la línea no compila. Lo dice `[over.match.general]` ¶3.
+
+template <class A, class B> struct Dos { Dos(A, B); };
+Dos c(1, 2.5);
+  => sale: Dos<int, double>
+  [Apoyar `A` sobre `int`] `A` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `B` sobre `double`] `B` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `A`] De `A` solo habla una pareja, y dice `int`.
+  [Decidir `B`] De `B` solo habla una pareja, y dice `double`.
+  [Escribir la clase que sale] Con `A = int` y `B = double`, sale `Dos<int, double>`.
+  [Pasar `1`] `1` llega a `int` tal como es.
+  [Pasar `2.5`] `2.5` llega a `double` tal como es.
+  [Mirar `template <class A, class B> Dos(Dos<A, B>) -> Dos<A, B>`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
+  [Elegir entre las que valen] Se queda con la llamada `template <class A, class B> Dos(A, B)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Dos<int, double>`] La clase es `Dos<int, double>`, y el objeto lo hace su constructor `Dos(int, double)`.
+
+template <class A, class B> struct Dos { Dos(A, B); };
+Dos c(1);
+  => error: Pide 2 argumentos, y se le da 1.
+  [Mirar `template <class A, class B> Dos(A, B)`] Pide 2 argumentos, y se le da 1. Lo dice `[over.match.viable]` ¶2.
+  [Apoyar `Dos<A, B>` sobre `int`] `Dos<A, B>` sobre `int`. El molde pide una clase hecha con `Dos`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class A, class B> Dos(Dos<A, B>) -> Dos<A, B>`] `template <class A, class B> Dos(Dos<A, B>) -> Dos<A, B>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Ninguna vale, y la línea no compila. Lo dice `[over.match.general]` ¶3.
+
+extern int *p;
+template <class A, class B> struct Dos { Dos(A, B); };
+Dos c(p, "hola");
+  => sale: Dos<int *, const char *>
+  [Apoyar `A` sobre `int *`] `A` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `B` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Apoyar `B` sobre `const char *`] `B` sobre `const char *`. El hueco se queda con lo que hay debajo: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `A`] De `A` solo habla una pareja, y dice `int *`.
+  [Decidir `B`] De `B` solo habla una pareja, y dice `const char *`.
+  [Escribir la clase que sale] Con `A = int *` y `B = const char *`, sale `Dos<int *, const char *>`.
+  [Pasar `p`] `p` llega a `int *` tal como es.
+  [Pasar `"hola"`] De `"hola"` llega un puntero a su primer elemento: `const char *`.
+  [Mirar `template <class A, class B> Dos(Dos<A, B>) -> Dos<A, B>`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
+  [Elegir entre las que valen] Se queda con la llamada `template <class A, class B> Dos(A, B)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Dos<int *, const char *>`] La clase es `Dos<int *, const char *>`, y el objeto lo hace su constructor `Dos(int *, const char *)`.
+
+template <class T = int> struct Vacia { };
+Vacia c;
+  => sale: Vacia<int>
+  [Decidir `T`] De `T` no ha dicho nada nadie, y se queda con su valor por omisión: `int`.
+  [Escribir la clase que sale] Con `T = int`, sale `Vacia<int>`.
+  [Mirar `template <class T = int> Vacia(Vacia<T>) -> Vacia<T>`] Pide 1 argumento, y se le dan 0. Lo dice `[over.match.viable]` ¶2.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T = int> Vacia()`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Vacia<int>`] La clase es `Vacia<int>`, y el objeto lo hace su constructor `Vacia()`.
+
+template <class T = int> struct Vacia { };
+Vacia c{};
+  => sale: Vacia<int>
+  [Decidir `T`] De `T` no ha dicho nada nadie, y se queda con su valor por omisión: `int`.
+  [Escribir la clase que sale] Con `T = int`, sale `Vacia<int>`.
+  [Mirar `template <class T = int> Vacia(Vacia<T>) -> Vacia<T>`] Pide 1 argumento, y se le dan 0. Lo dice `[over.match.viable]` ¶2.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T = int> Vacia()`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Vacia<int>`] La clase es `Vacia<int>`, y el objeto lo hace su constructor `Vacia()`.
+
+template <class... Ts> struct Tupla { Tupla(Ts...); };
+Tupla c(1, 2.5);
+  => sale: Tupla<int, double>
+  [Apoyar `Ts` sobre `int`] `Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Ts` sobre `double`] `Ts` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<int, double>`.
+  [Escribir la clase que sale] Con `Ts = <int, double>`, sale `Tupla<int, double>`.
+  [Pasar `1`] `1` llega a `int` tal como es.
+  [Pasar `2.5`] `2.5` llega a `double` tal como es.
+  [Mirar `template <class... Ts> Tupla(Tupla<Ts...>) -> Tupla<Ts...>`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
+  [Elegir entre las que valen] Se queda con la llamada `template <class... Ts> Tupla(Ts...)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Tupla<int, double>`] La clase es `Tupla<int, double>`, y el objeto lo hace su constructor `Tupla(int, double)`.
+
+extern int i;
+template <class... Ts> struct Tupla { Tupla(Ts...); };
+Tupla c(i);
+  => sale: Tupla<int>
+  [Apoyar `Ts` sobre `int`] `Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<int>`.
+  [Escribir la clase que sale] Con `Ts = <int>`, sale `Tupla<int>`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Apoyar `Tupla<Ts...>` sobre `int`] `Tupla<Ts...>` sobre `int`. El molde pide una clase hecha con `Tupla`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class... Ts> Tupla(Tupla<Ts...>) -> Tupla<Ts...>`] `template <class... Ts> Tupla(Tupla<Ts...>) -> Tupla<Ts...>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class... Ts> Tupla(Ts...)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Tupla<int>`] La clase es `Tupla<int>`, y el objeto lo hace su constructor `Tupla(int)`.
+
+template <class T> struct Caja { T valor; Caja(T); }; extern Caja<int> k; extern const Caja<double> kc;
+Caja c(k);
+  => sale: Caja<int>
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la clase que sale] Con `T = Caja<int>`, sale `Caja<Caja<int>>`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Apoyar `Caja<…>` sobre `Caja<…>`] `Caja<…>` sobre `Caja<…>`. Las dos clases salen de `Caja`. Se comparan sus argumentos.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(Caja<T>) -> Caja<T>`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Construir `Caja<int>`] La clase es `Caja<int>`, y el objeto se construye a partir de otro igual.
+
+template <class T> struct Caja { T valor; Caja(T); }; extern Caja<int> k; extern const Caja<double> kc;
+Caja c(kc);
+  => sale: Caja<double>
+  [Preparar la pareja `T` sobre `kc`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<double>`] `T` sobre `Caja<double>`. El hueco se queda con lo que hay debajo: `Caja<double>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<double>`.
+  [Escribir la clase que sale] Con `T = Caja<double>`, sale `Caja<Caja<double>>`.
+  [Pasar `kc`] `kc` llega a `Caja<double>` tal como es.
+  [Preparar la pareja `Caja<T>` sobre `kc`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `Caja<…>` sobre `Caja<…>`] `Caja<…>` sobre `Caja<…>`. Las dos clases salen de `Caja`. Se comparan sus argumentos.
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Escribir la clase que sale] Con `T = double`, sale `Caja<double>`.
+  [Pasar `kc`] `kc` llega a `Caja<double>` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(Caja<T>) -> Caja<T>`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Construir `Caja<double>`] La clase es `Caja<double>`, y el objeto se construye a partir de otro igual.
+
+template <class T> struct Caja { T valor; Caja(T); }; extern Caja<int> k; extern const Caja<double> kc;
+Caja c = k;
+  => sale: Caja<int>
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la clase que sale] Con `T = Caja<int>`, sale `Caja<Caja<int>>`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Apoyar `Caja<…>` sobre `Caja<…>`] `Caja<…>` sobre `Caja<…>`. Las dos clases salen de `Caja`. Se comparan sus argumentos.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(Caja<T>) -> Caja<T>`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Construir `Caja<int>`] La clase es `Caja<int>`, y el objeto se construye a partir de otro igual.
+
+template <class T> struct Caja { T valor; Caja(T); }; extern Caja<int> k; extern const Caja<double> kc;
+Caja c(std::move(k));
+  => sale: Caja<int>
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la clase que sale] Con `T = Caja<int>`, sale `Caja<Caja<int>>`.
+  [Pasar `std::move(k)`] `std::move(k)` llega a `Caja<int>` tal como es.
+  [Apoyar `Caja<…>` sobre `Caja<…>`] `Caja<…>` sobre `Caja<…>`. Las dos clases salen de `Caja`. Se comparan sus argumentos.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
+  [Pasar `std::move(k)`] `std::move(k)` llega a `Caja<int>` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(Caja<T>) -> Caja<T>`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Construir `Caja<int>`] La clase es `Caja<int>`, y el objeto se construye a partir de otro igual.
+
+extern int a[3];
+template <class T, int N> struct Lista { Lista(const T (&)[N]); };
+Lista c(a);
+  => sale: Lista<int, 3>
+  [Preparar la pareja `const T (&)[N]` sobre `a`] Se pide una referencia. Se compara `const T[N]`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `[N]` sobre `[3]`] `[N]` sobre `[3]`. Los dos son arrays. Se compara cuántos elementos tienen y de qué son.
+  [Apoyar `N` sobre `3`] `N` sobre `3`. El número de elementos es parte del tipo del array, así que también se deduce: 3. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Decidir `N`] De `N` solo habla una pareja, y dice `3`.
+  [Escribir la clase que sale] Con `T = int` y `N = 3`, sale `Lista<int, 3>`.
+  [Pasar `a`] `const int (&)[3]` se liga a `a`, sin copiar nada.
+  [Preparar la pareja `Lista<T, N>` sobre `a`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `int *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Apoyar `Lista<T, N>` sobre `*`] `Lista<T, N>` sobre `*`. El molde pide una clase hecha con `Lista`, y debajo hay un puntero: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T, int N> Lista(Lista<T, N>) -> Lista<T, N>`] `template <class T, int N> Lista(Lista<T, N>) -> Lista<T, N>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T, int N> Lista(const T (&)[N])`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Lista<int, 3>`] La clase es `Lista<int, 3>`, y el objeto lo hace su constructor `Lista(const int (&)[3])`.
+
+template <class T, int N> struct Lista { Lista(const T (&)[N]); };
+Lista c("hola");
+  => sale: Lista<char, 5>
+  [Preparar la pareja `const T (&)[N]` sobre `"hola"`] Se pide una referencia. Se compara `const T[N]`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `[N]` sobre `[5]`] `[N]` sobre `[5]`. Los dos son arrays. Se compara cuántos elementos tienen y de qué son.
+  [Apoyar `N` sobre `5`] `N` sobre `5`. El número de elementos es parte del tipo del array, así que también se deduce: 5. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `const char`] `const T` sobre `const char`. El hueco se queda con lo que hay debajo: `char`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `char`.
+  [Decidir `N`] De `N` solo habla una pareja, y dice `5`.
+  [Escribir la clase que sale] Con `T = char` y `N = 5`, sale `Lista<char, 5>`.
+  [Pasar `"hola"`] `const char (&)[5]` se liga a `"hola"`, sin copiar nada.
+  [Preparar la pareja `Lista<T, N>` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Apoyar `Lista<T, N>` sobre `*`] `Lista<T, N>` sobre `*`. El molde pide una clase hecha con `Lista`, y debajo hay un puntero: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T, int N> Lista(Lista<T, N>) -> Lista<T, N>`] `template <class T, int N> Lista(Lista<T, N>) -> Lista<T, N>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T, int N> Lista(const T (&)[N])`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Lista<char, 5>`] La clase es `Lista<char, 5>`, y el objeto lo hace su constructor `Lista(const char (&)[5])`.
+
+template <std::integral T> struct Num { Num(T); };
+Num c(3);
+  => sale: Num<int>
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Comprobar `std::integral<T>`] `std::integral<T>`. `int` es un tipo entero. Se cumple. Lo dice `[concepts.lang]`.
+  [Escribir la clase que sale] Con `T = int`, sale `Num<int>`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Apoyar `Num<T>` sobre `int`] `Num<T>` sobre `int`. El molde pide una clase hecha con `Num`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> Num(Num<T>) -> Num<T>`] `template <class T> Num(Num<T>) -> Num<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Num(T)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Num<int>`] La clase es `Num<int>`, y el objeto lo hace su constructor `Num(int)`.
+
+template <std::integral T> struct Num { Num(T); };
+Num c(2.5);
+  => error: Los tipos se deducen, y la plantilla no los admite. No se cumple `std::integral<T>`. `double` no es un tipo entero.
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Comprobar `std::integral<T>`] `std::integral<T>`. `double` no es un tipo entero. No se cumple. Lo dice `[concepts.lang]`.
+  [Descartar `template <class T> Num(T)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::integral<T>`. `double` no es un tipo entero. Lo dice `[temp.deduct.general]` ¶5.
+  [Apoyar `Num<T>` sobre `double`] `Num<T>` sobre `double`. El molde pide una clase hecha con `Num`, y debajo hay un tipo del lenguaje: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> Num(Num<T>) -> Num<T>`] `template <class T> Num(Num<T>) -> Num<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Ninguna vale, y la línea no compila. Lo dice `[over.match.general]` ¶3.
+
+template <class T> void f(const T* x);
+extern const char* const nombre;
+f(nombre);
+  => sale: void
+  [Preparar la pareja `const T *x` sobre `nombre`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `const T` sobre `const char`] `const T` sobre `const char`. El hueco se queda con lo que hay debajo: `char`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `char`.
+  [Escribir la función que sale] Con `T = char`, los parámetros quedan así: `f(const char *)`.
+  [Pasar `nombre`] `nombre` llega a `const char *` tal como es.
+
+template <class R, class A> void f(R (*x)(const A&));
+double media(const int&);
+f(media);
+  => sale: void
+  [Preparar la pareja `R (*x)(const A &)` sobre `media`] Se pide un valor, y las funciones no se copian: llega un puntero, `double (*)(const int &)`. Lo dice `[temp.deduct.call]` ¶2.2.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `(const A &)` sobre `(const int &)`] `(const A &)` sobre `(const int &)`. Las dos son funciones. Se compara lo que devuelve y lo que recibe cada una.
+  [Apoyar `R` sobre `double`] `R` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `&` sobre `&`] `&` sobre `&`. Los dos llevan `&` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `const A` sobre `const int`] `const A` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `R`] De `R` solo habla una pareja, y dice `double`.
+  [Decidir `A`] De `A` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `R = double` y `A = int`, los parámetros quedan así: `f(double (*)(const int &))`.
+  [Pasar `media`] De `media` llega un puntero: `double (*)(const int &)`.
+
+extern const int& limite;
+auto a = limite;
+  => sale: int
+  [Preparar la pareja `auto a` sobre `limite`] `limite` se declaró como `const int &`. Al usarla se habla de lo que hay detrás, que es de tipo `const int`. Lo dice `[expr.type]` ¶1. Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `auto` sobre `int`] `auto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `int`.
+  [Escribir el tipo que sale] Con `auto = int`, `a` es de tipo `int`.
+  [Pasar `limite`] `limite` llega a `int` tal como es.
+
+extern const int& limite;
+auto& a = limite;
+  => sale: const int &
+  [Preparar la pareja `auto &a` sobre `limite`] `limite` se declaró como `const int &`. Al usarla se habla de lo que hay detrás, que es de tipo `const int`. Lo dice `[expr.type]` ¶1. Se pide una referencia. Se compara `auto`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `auto` sobre `const int`] `auto` sobre `const int`. El hueco se queda con lo que hay debajo: `const int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `const int`.
+  [Escribir el tipo que sale] Con `auto = const int`, `a` es de tipo `const int &`.
+  [Pasar `limite`] `const int &` se liga a `limite`, sin copiar nada.
+
+extern const int tope;
+const auto n = 3, *p = &tope;
+  => sale: const int
+  [Apoyar `const auto` sobre `int`] `const auto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `const auto` sobre `const int`] `const auto` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] Todas las parejas que hablan de `auto` dicen lo mismo: `int`.
+  [Escribir el tipo que sale] Con `auto = int`, `n` es de tipo `const int` y `p` es de tipo `const int *`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Pasar `&tope`] `&tope` llega a `const int *` tal como es.
+
+extern int i;
+decltype(auto) a = i;
+  => sale: int
+  [Mirar `i`] `i` es un nombre escrito sin paréntesis. Vale el tipo con el que se declaró: `int`.
+  [Escribir el tipo de `a`] Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int`, como se declaró. Lo dice `[dcl.type.auto.deduct]` ¶4.
+
+extern int i;
+decltype(auto) a = (i);
+  => sale: int &
+  [Mirar `(i)`] `(i)` es un lvalue de tipo `int`. Los lvalues llevan un `&`.
+  [Escribir el tipo de `a`] Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int &`, con el signo de su categoría puesto. Lo dice `[dcl.type.auto.deduct]` ¶4.
+
+template <class T> void f(T&& x);
+extern int i;
+f(i);
+  => sale: void
+  [Preparar la pareja `T &&x` sobre `i`] Se pide una referencia. Se compara `T`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `int &` en lugar de con `int`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int &`] `T` sobre `int &`. El hueco se queda con lo que hay debajo: `int &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int &`.
+  [Escribir la función que sale] Con `T = int &`, los parámetros quedan así: `f(int &)`.
+  [Pasar `i`] `int &` se liga a `i`, sin copiar nada.
+
+template <class T> void f(T&& x);
+extern int i;
+f(3);
+  => sale: void
+  [Preparar la pareja `T &&x` sobre `3`] Se pide una referencia. Se compara `T`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int &&)`.
+  [Pasar `3`] `int &&` se liga a un temporal en el que se guarda `3`.
+
+template <class T> void f(T x);
+extern int dias[7];
+f(dias);
+  => sale: void
+  [Preparar la pareja `T x` sobre `dias`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `int *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
+  [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
+  [Pasar `dias`] De `dias` llega un puntero a su primer elemento: `int *`.
+
+template <class T, int N> void f(T (&x)[N]);
+extern int dias[7];
+f(dias);
+  => sale: void
+  [Preparar la pareja `T (&x)[N]` sobre `dias`] Se pide una referencia. Se compara `T[N]`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `[N]` sobre `[7]`] `[N]` sobre `[7]`. Los dos son arrays. Se compara cuántos elementos tienen y de qué son.
+  [Apoyar `N` sobre `7`] `N` sobre `7`. El número de elementos es parte del tipo del array, así que también se deduce: 7. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Decidir `N`] De `N` solo habla una pareja, y dice `7`.
+  [Escribir la función que sale] Con `T = int` y `N = 7`, los parámetros quedan así: `f(int (&)[7])`.
+  [Pasar `dias`] `int (&)[7]` se liga a `dias`, sin copiar nada.
+
+template <class T> T mayor(T a, T b);
+mayor(1, 2.5);
+  => error: De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos. Lo dice `[temp.deduct.type]` ¶2.
+
+template <class T> void poner(T a, std::type_identity_t<T> b);
+poner(2.5, 1);
+  => sale: void
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `std::type_identity_t<T>` sobre `int`] `std::type_identity_t<T>` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `T = double`, los parámetros quedan así: `poner(double, double)`.
+  [Pasar `2.5`] `2.5` llega a `double` tal como es.
+  [Pasar `1`] `1` se convierte en `double`.
+
+template <class T> void poner(T a, T b);
+poner(2.5, 1);
+  => error: De `T` se dicen dos cosas: `double` y `int`. El compilador no busca un tipo que valga para las dos.
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` se dicen dos cosas: `double` y `int`. El compilador no busca un tipo que valga para las dos. Lo dice `[temp.deduct.type]` ¶2.
+
+template <class T> concept Sumable = requires (T a, T b) { { a + b } -> std::same_as<T>; };
+template <Sumable T> T suma(T a, T b);
+suma('a', 'b');
+  => error: Los tipos se deducen, y la plantilla no los admite. No se cumple `Sumable<T>`, por `std::same_as<int, char>`. `int` y `char` son tipos distintos.
+  [Apoyar `T` sobre `char`] `T` sobre `char`. El hueco se queda con lo que hay debajo: `char`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `T` sobre `char`] `T` sobre `char`. El hueco se queda con lo que hay debajo: `char`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] Todas las parejas que hablan de `T` dicen lo mismo: `char`.
+  [Comprobar `Sumable<T>`] `Sumable<T>`. `Sumable` pide `requires (T a, T b) { { a + b } -> std::same_as<T>; }`, aquí con `T = char`.
+  [Comprobar `requires (T a, T b) { … }`] `requires (T a, T b) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Comprobar `{ a + b } -> std::same_as<T>;`] `{ a + b } -> std::same_as<T>;`. `a + b` compila y da `int`. Eso tiene que cumplir `std::same_as<T>`.
+  [Comprobar `std::same_as<decltype((a + b)), T>`] `std::same_as<int, char>`. `int` y `char` son tipos distintos. No se cumple. Lo dice `[concepts.lang]`.
+  [Descartar `template <class T> T suma(T a, T b)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Sumable<T>`, por `std::same_as<int, char>`. `int` y `char` son tipos distintos. Lo dice `[temp.deduct.general]` ¶5.
+
+template <class T> concept Recipiente = requires (T t) {
+  t.cuantos();
+  typename T::elemento;
+  { t.cuantos() } -> std::same_as<unsigned long>;
+  requires std::integral<typename T::elemento>;
+};
+template <Recipiente T> void guardar(T t);
+struct Pila { using elemento = double; unsigned long cuantos() const; };
+extern Pila p;
+guardar(p);
+  => error: Los tipos se deducen, y la plantilla no los admite. No se cumple `Recipiente<T>`, por `std::integral<typename T::elemento>`. `double` no es un tipo entero.
+  [Apoyar `T` sobre `Pila`] `T` sobre `Pila`. El hueco se queda con lo que hay debajo: `Pila`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Pila`.
+  [Comprobar `Recipiente<T>`] `Recipiente<T>`. `Recipiente` pide `requires (T t) { t.cuantos(); typename T::elemento; { t.cuantos() } -> std::same_as<unsigned long>; requires std::integral<typename T::elemento>; }`, aquí con `T = Pila`.
+  [Comprobar `requires (T t) { … }`] `requires (T t) { … }`. Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.
+  [Comprobar `t.cuantos();`] `t.cuantos();`. Con `T = Pila`, `t.cuantos()` compila. Se cumple. Lo dice `[expr.prim.req.simple]` ¶1.
+  [Comprobar `typename T::elemento;`] `typename T::elemento;`. Existe, y es `double`. Se cumple. Lo dice `[expr.prim.req.type]` ¶1.
+  [Comprobar `{ t.cuantos() } -> std::same_as<unsigned long>;`] `{ t.cuantos() } -> std::same_as<unsigned long>;`. `t.cuantos()` compila y da `unsigned long`. Eso tiene que cumplir `std::same_as<unsigned long>`.
+  [Comprobar `std::same_as<decltype((t.cuantos())), unsigned long>`] `std::same_as<unsigned long, unsigned long>`. `unsigned long` y `unsigned long` son el mismo tipo. Se cumple. Lo dice `[concepts.lang]`.
+  [Comprobar `requires std::integral<typename T::elemento>;`] `requires std::integral<typename T::elemento>;`. Dentro hay otra condición, y tiene que cumplirse.
+  [Comprobar `std::integral<typename T::elemento>`] `std::integral<typename T::elemento>`. `double` no es un tipo entero. No se cumple. Lo dice `[concepts.lang]`.
+  [Descartar `template <class T> void guardar(T t)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `Recipiente<T>`, por `std::integral<typename T::elemento>`. `double` no es un tipo entero. Lo dice `[temp.deduct.general]` ¶5.
+
+template <class T> struct Caja { T valor; Caja(T v); };
+Caja c("hola");
+  => sale: Caja<const char *>
+  [Preparar la pareja `T v` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Apoyar `T` sobre `const char *`] `T` sobre `const char *`. El hueco se queda con lo que hay debajo: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `const char *`.
+  [Escribir la clase que sale] Con `T = const char *`, sale `Caja<const char *>`.
+  [Pasar `"hola"`] De `"hola"` llega un puntero a su primer elemento: `const char *`.
+  [Preparar la pareja `Caja<T>` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Apoyar `Caja<T>` sobre `*`] `Caja<T>` sobre `*`. El molde pide una clase hecha con `Caja`, y debajo hay un puntero: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T v)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+  [Construir `Caja<const char *>`] La clase es `Caja<const char *>`, y el objeto lo hace su constructor `Caja(const char *)`.
+
+template <class T> struct Caja { T valor; Caja(T v); };
+Caja(const char*) -> Caja<std::string>;
+Caja c("hola");
+  => sale: Caja<std::string>
+  [Preparar la pareja `T v` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Apoyar `T` sobre `const char *`] `T` sobre `const char *`. El hueco se queda con lo que hay debajo: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `const char *`.
+  [Escribir la clase que sale] Con `T = const char *`, sale `Caja<const char *>`.
+  [Pasar `"hola"`] De `"hola"` llega un puntero a su primer elemento: `const char *`.
+  [Preparar la pareja `Caja<T>` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Apoyar `Caja<T>` sobre `*`] `Caja<T>` sobre `*`. El molde pide una clase hecha con `Caja`, y debajo hay un puntero: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Preparar la pareja `const char *` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Mirar la pareja `const char *` sobre `"hola"`] En `const char *` no queda ningún hueco, así que de `"hola"` no se deduce nada. Ya se verá si llega.
+  [Escribir la clase que sale] Sale `Caja<std::string>`.
+  [Pasar `"hola"`] De `"hola"` llega un puntero a su primer elemento: `const char *`.
+  [Elegir entre las que valen] Se queda con la llamada `Caja(const char *) -> Caja<std::string>`. Reciben los argumentos igual de bien, y esta no es una plantilla. Lo dice `[over.match.best.general]` ¶2.4.
+  [Construir `Caja<std::string>`] Las guías ya no cuentan. La clase es `Caja<std::string>`, y el objeto lo hace su constructor `Caja(std::string)`.
+
+struct Nota { int n; template <class Yo> void leer(this Yo&& yo); };
+extern const Nota fija;
+fija.leer();
+  => sale: void
+  [Preparar la pareja `Yo &&yo` sobre `fija`] Se pide una referencia. Se compara `Yo`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `const Nota &` en lugar de con `const Nota`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Yo` sobre `const Nota &`] `Yo` sobre `const Nota &`. El hueco se queda con lo que hay debajo: `const Nota &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Yo`] De `Yo` solo habla una pareja, y dice `const Nota &`.
+  [Escribir la función que sale] Con `Yo = const Nota &`, los parámetros quedan así: `leer(const Nota &)`.
+  [Pasar `fija`] `const Nota &` se liga a `fija`, sin copiar nada.
+
+struct Nota { int n; template <class Yo> void leer(this Yo&& yo); };
+extern const Nota fija;
+Nota{1}.leer();
+  => sale: void
+  [Preparar la pareja `Yo &&yo` sobre `Nota{1}`] Se pide una referencia. Se compara `Yo`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Yo` sobre `Nota`] `Yo` sobre `Nota`. El hueco se queda con lo que hay debajo: `Nota`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Yo`] De `Yo` solo habla una pareja, y dice `Nota`.
+  [Escribir la función que sale] Con `Yo = Nota`, los parámetros quedan así: `leer(Nota &&)`.
+  [Pasar `Nota{1}`] `Nota &&` se liga a un temporal en el que se guarda `Nota{1}`.
+
+template <class T, class... Resto> void f(const T& primero, Resto&&... demas);
+extern int i;
+extern const double d;
+f("hola", i, d, 3);
+  => sale: void
+  [Preparar la pareja `const T &primero` sobre `"hola"`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `const char[5]`] `const T` sobre `const char[5]`. El hueco se queda con lo que hay debajo: `char[5]`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `Resto &&... demas` sobre `i`] Se pide una referencia. Se compara `Resto`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `int &` en lugar de con `int`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Resto` sobre `int &`] `Resto` sobre `int &`. El hueco se queda con lo que hay debajo: `int &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `Resto &&... demas` sobre `d`] Se pide una referencia. Se compara `Resto`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `const double &` en lugar de con `const double`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Resto` sobre `const double &`] `Resto` sobre `const double &`. El hueco se queda con lo que hay debajo: `const double &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `Resto &&... demas` sobre `3`] Se pide una referencia. Se compara `Resto`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Resto` sobre `int`] `Resto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `char[5]`.
+  [Decidir `Resto`] En el paquete `Resto` va, por orden, lo que se ha dicho de él: `<int &, const double &, int>`.
+  [Escribir la función que sale] Con `T = char[5]` y `Resto = <int &, const double &, int>`, los parámetros quedan así: `f(const char (&)[5], int &, const double &, int &&)`.
+  [Pasar `"hola"`] `const char (&)[5]` se liga a `"hola"`, sin copiar nada.
+  [Pasar `i`] `int &` se liga a `i`, sin copiar nada.
+  [Pasar `d`] `const double &` se liga a `d`, sin copiar nada.
+  [Pasar `3`] `int &&` se liga a un temporal en el que se guarda `3`.
+
+extern const int ci;
+template <class T> std::remove_const_t<T> *f(T &x);
+f(ci);
+  => sale: int *
+  [Preparar la pareja `T &x` sobre `ci`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `const int`] `T` sobre `const int`. El hueco se queda con lo que hay debajo: `const int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `const int`.
+  [Escribir la función que sale] Con `T = const int`, los parámetros quedan así: `f(const int &)`.
+  [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
+
+extern volatile int vi;
+template <class T> std::remove_const_t<T> *f(T &x);
+f(vi);
+  => sale: volatile int *
+  [Preparar la pareja `T &x` sobre `vi`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `volatile int`] `T` sobre `volatile int`. El hueco se queda con lo que hay debajo: `volatile int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `volatile int`.
+  [Escribir la función que sale] Con `T = volatile int`, los parámetros quedan así: `f(volatile int &)`.
+  [Pasar `vi`] `volatile int &` se liga a `vi`, sin copiar nada.
+
+extern int i;
+template <class T> std::remove_const_t<T> *f(T &x);
+f(i);
+  => sale: int *
+  [Preparar la pareja `T &x` sobre `i`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int &)`.
+  [Pasar `i`] `int &` se liga a `i`, sin copiar nada.

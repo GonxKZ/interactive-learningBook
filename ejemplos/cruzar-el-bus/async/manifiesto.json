@@ -1,0 +1,57 @@
+{
+  "id": "cruzar-el-bus/async",
+  "titulo": "Lo que tarda en volver una copia asíncrona",
+  "archivos": [
+    "vuelve.cu",
+    "seguidas.cu",
+    "pisar.cu"
+  ],
+  "pasos": [
+    {
+      "id": "vuelve",
+      "titulo": "Con la GPU ocupada unos 20 ms en un kernel",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vuelve.cu -o vuelve && ./vuelve",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +65536 +\\d{5} +\\d+ +\\d{5} +\\d+$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "seguidas",
+      "titulo": "Copias seguidas desde malloc con la GPU ocupada",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 seguidas.cu -o seguidas && ./seguidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +1024 KiB +3$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "pisar",
+      "titulo": "Cambiar el dato después de pedir la copia",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pisar.cu -o pisar && ./pisar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cudaMallocHost  a la GPU le llega un 2"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

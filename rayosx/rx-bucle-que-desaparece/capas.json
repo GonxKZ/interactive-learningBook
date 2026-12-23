@@ -1,0 +1,15 @@
+{"id":"rx-bucle-que-desaparece","huella":"17c03c49dcaa387cf550dd1bbec96adf3a15c15a945eba833115339b2a42ee01","huellas":{"manifiesto":"95ff7f7fc681e536ee51b0aaf9d812b3a43b390faee83cfbf09a5c51bb1d71fb","archivos":[{"nombre":"recoge.cpp","huella":"1665b6f0960cb38ae30e585300f9bb7ef0ab1046d2255f592e6c2bf513df7eae"}]},"generado":"2026-12-23T08:04:07.458Z","herramientas":{"g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"gcc-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fno-pic -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -fno-pic -fcf-protection=none -masm=intel -S -o - recoge.cpp"},"lineas":[
+{"texto":"_Z6recogev:","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":13}]},
+{"texto":"\tmov\teax, DWORD PTR dato[rip]","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z14recoge_atomicav:","origenes":[{"linea":12,"columna":1,"lineaFinal":12,"columnaFinal":21}]},
+{"texto":".L4:","origenes":[]},
+{"texto":"\tmovzx\teax, BYTE PTR avisado[rip]","origenes":[{"linea":13,"columna":13,"lineaFinal":13,"columnaFinal":52}]},
+{"texto":"\ttest\tal, al","origenes":[{"linea":13,"columna":12,"lineaFinal":13,"columnaFinal":52}]},
+{"texto":"\tje\t.L4","origenes":[{"linea":13,"columna":12,"lineaFinal":13,"columnaFinal":52}]},
+{"texto":"\tmov\teax, DWORD PTR dato[rip]","origenes":[{"linea":15,"columna":1,"lineaFinal":15,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":15,"columna":1,"lineaFinal":15,"columnaFinal":2}]}
+]}
+]}

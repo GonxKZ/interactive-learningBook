@@ -1,0 +1,3 @@
+expresion = [ expresion , ( "+" | "-" ) ] , termino ;
+termino   = [ termino , ( "*" | "/" ) ] , factor ;
+factor    = "(" , expresion , ")" | NUMERO ;

@@ -1,0 +1,32 @@
+{
+  "id": "paquetes-y-lambdas/puntos",
+  "titulo": "Los puntos delante y los puntos detrás",
+  "archivos": [
+    "restas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "restas",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra restas.cpp -o restas && ./restas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5\n9"
+        }
+      }
+    },
+    {
+      "id": "restas-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra restas.cpp -o restas && ./restas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5\n9"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -35,8 +35,10 @@ const HASTA_BUSCAR: readonly Accion[] = [
   ...veces(6, 'sentencia'),
 ];
 
-/** Todo el programa, sentencia a sentencia. */
-const ENTERO = 912;
+/** Todo el programa, con cada vuelta de un bucle en un paso. */
+const ENTERO = 44;
+/** Hasta que rebota C, que es la primera, y `main` lo apunta en `rebotes`. */
+const HASTA_EL_PRIMER_REBOTE = 254;
 
 const C = 2;
 const dondeEsta = ({ estado }: { readonly estado: Estado }): number =>
@@ -50,7 +52,7 @@ const escenarios: readonly [
     id: 'de-un-tiron',
     titulo: 'El programa y la hoja',
     invitacion: 'Déjalo correr hasta el final y mira la línea marcada y la hoja, que gana una fila cada vez.',
-    configuracion: DESDE_EL_PRINCIPIO,
+    configuracion: { ...DESDE_EL_PRINCIPIO, ritmo: 'vuelta' },
     horizonte: ENTERO,
     fotogramas: [0, ENTERO],
   },
@@ -87,7 +89,7 @@ const escenarios: readonly [
     titulo: 'Del principio, sentencia a sentencia',
     invitacion: 'Antes de cada avance, di qué va a cambiar en la hoja. Después compruébalo.',
     configuracion: DESDE_EL_PRINCIPIO,
-    horizonte: ENTERO,
+    horizonte: HASTA_EL_PRIMER_REBOTE,
     fotogramas: [0, 6, 8],
   },
   {

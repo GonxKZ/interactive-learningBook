@@ -1,0 +1,36 @@
+{
+  "id": "esperar-y-avisar/barrera",
+  "huella": "6e709abbc48a7f7b534d2c881535ad821f9c366c6e91240b59d85e4a5b752a55",
+  "huellas": {
+    "manifiesto": "c1f80668ed3db84a16c816e494acbe9132353ebf95b9babd04b0c47ae8d78437",
+    "archivos": [
+      {
+        "nombre": "barrera.cpp",
+        "huella": "8ede75d921aee8f3d46c71096d094e3fc6aa7cbf1d6a3ae11c71218549918c2c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:03:50.153Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.68
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra barrera.cpp -o barrera && ./barrera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 20 30\nventaja máxima, sin barrera: 10000\ncon la nuestra: 1\ncon std::barrier: 1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "patrones-de-la-nube/anomalias",
+  "huella": "fa73033302f8cea0d1663b960f7be3f3c86903c101579facd67ba5320fbeaa50",
+  "huellas": {
+    "manifiesto": "7aceea71ff56eedc50b1991f8f02a452aa4dca44752f3c1b9d4fa9da808190c9",
+    "archivos": [
+      {
+        "nombre": "ordenes.py",
+        "huella": "5ec3652677f9e9f6aa00c8b643131997ad903a3a57b7bb4daf8341d773ec5b9f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:40:01.638Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ordenes",
+      "orden": "python3 ordenes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           órdenes  mal\nlectura sucia                    4    2\n  con cerrojo semántico          2    0\n  y si Ana paga                  2    0\n  cobrando antes                 2    0\nactualización perdida            6    4\n  sumando                        2    0\nlectura no repetible             3    1\n  volviendo a leer               3    0\n",
+      "errores": ""
+    }
+  ]
+}

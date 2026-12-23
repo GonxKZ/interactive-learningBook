@@ -1,0 +1,21 @@
+{
+  "id": "contratos/cada-pocos",
+  "titulo": "Un manejador que no llena el registro",
+  "archivos": [
+    "limite.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "2499 fallos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-continuation-mode=on limite.cpp -o limite && ./limite",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y van 2000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -58,7 +58,7 @@ const diseccion: Diseccion = {
       porQue:
         'El mismo recorrido sirve para escribir letras, para pintar y para comprobar el orden con cien mil rayos.',
       sinElla: 'Habría que escribir el recorrido tres veces.',
-      cita: { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§9.3.4.6 [dcl.fct]' },
+      cita: { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§9.3.4.6 \\[dcl.fct\\]' },
     },
     {
       id: 'fin',
@@ -107,7 +107,7 @@ const diseccion: Diseccion = {
       porQue:
         'Da la rama misma, y no una copia, porque las dos son variables del mismo tipo. Un `unique_ptr` no se puede copiar.',
       sinElla: 'Harían falta dos `if` con las mismas tres líneas cambiadas de orden.',
-      cita: { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§7.6.16 [expr.cond]' },
+      cita: { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§7.6.16 \\[expr.cond\\]' },
     },
     {
       id: 'cerca/get',
@@ -117,7 +117,7 @@ const diseccion: Diseccion = {
       queEs: 'Da el puntero que guarda el `unique_ptr`, sin quitárselo.',
       porQue: 'La función mira el árbol y no se queda con él.',
       sinElla: 'No compilaría, porque un `unique_ptr` no se convierte solo en un puntero.',
-      cita: { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§20.3.1.3.5 [unique.ptr.single.observers]' },
+      cita: { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§20.3.1.3.5 \\[unique.ptr.single.observers\\]' },
     },
     {
       id: 'visita',

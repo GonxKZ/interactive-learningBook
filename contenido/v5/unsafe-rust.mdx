@@ -1,0 +1,459 @@
+Esta función da la letra que hay en una posición de un texto, o nada si el texto no llega hasta ahí. Primero comprueba la posición. Luego lee con `get_unchecked`, que no la vuelve a comprobar.
+
+<Codigo ejemplo="unsafe-rust/ficha" archivo="ficha.rs" />
+
+`#[repr(C)]` está para que los dos campos queden en memoria uno detrás de otro, en el orden en que se han escrito.
+
+<Predice
+  id="la-letra-que-no-esta"
+  pregunta="Compilado con `-O`, ¿qué escribe `./ficha 4`? Las posiciones se cuentan desde 0."
+  ejemplo="unsafe-rust/ficha"
+  paso="optimizado"
+>
+  <Opcion>`None`</Opcion>
+  <Opcion correcta>`Some('7')`</Opcion>
+  <Opcion>Nada, porque el programa se para con un error</Opcion>
+  <Respuesta>
+
+  La primera letra de la clave. Antes hemos pedido la 3, que sí es del nombre.
+
+  <Salida ejemplo="unsafe-rust/ficha" paso="optimizado" />
+
+  </Respuesta>
+</Predice>
+
+El `<=` tenía que ser un `<`. En `main` no hay ningún `unsafe` y ha leído un campo que no le habían dado, y la línea equivocada tampoco está dentro del `unsafe`. Está en la comprobación, que es Rust de todos los días. Si se compila sin optimizar, `get_unchecked` sí mira el índice, porque la biblioteca estándar lleva algunas comprobaciones que solo se activan así, y el programa se para:
+
+<Salida ejemplo="unsafe-rust/ficha" paso="depurando" />
+
+El propio mensaje advierte de que con esa comprobación no se puede contar.
+
+## Cinco cosas más, y todo lo demás igual
+
+<Desarrolla tema="las-cinco-operaciones" />
+
+En el <Define id="codigo-inseguro">código `unsafe`</Define> se pueden hacer cinco cosas que fuera no se pueden <F id="10-2026-rustonomicon-print" en="«What Unsafe Rust Can Do»" />. Aquí están las cinco:
+
+<Codigo
+  ejemplo="unsafe-rust/cinco"
+  archivo="cinco.rs"
+  llamadas={['unsafe { *p }', 'leer(p)', 'unsafe impl DeCeros for u32', 'LLAMADAS += 1', 'bits.como_numero']}
+>
+  1. Leer o escribir por un <Define id="puntero-crudo">puntero crudo</Define>, `*const T` o `*mut T`. El compilador no sabe si lleva a algún sitio. Hacer el puntero, en cambio, no tiene ningún peligro, y `&raw const x` está fuera.
+  2. Llamar a una función `unsafe`. Tiene unas condiciones, y quien la llama dice que las ha mirado.
+  3. Implementar un rasgo `unsafe`, como `Send` cuando no lo pone el compilador. La promesa la hace el tipo.
+  4. Tocar una variable global que cambia. Otro hilo podría estar escribiendo en ella.
+  5. Leer un campo de una `union`. Los cuatro bytes del 1.0 se leen aquí como un entero.
+</Codigo>
+
+La palabra hace dos papeles. Delante de una función o de un rasgo pide algo, y delante de un bloque o de un `impl` promete que se cumple. Lo que se pide se cuenta en un apartado de la documentación llamado `# Safety`, y en qué se basa quien promete, en un comentario que empieza por `SAFETY:`. Son costumbres, y el compilador no lee ninguno de los dos. Desde la edición 2024 avisa además si dentro de una función `unsafe` se hace alguna de las cinco sin abrir otro bloque, para que se vea cuál es <F id="10-2026-rust-edition-guide-print" en="«unsafe_op_in_unsafe_fn warning»" />.
+
+Sin el bloque, leer por un puntero no compila:
+
+<Salida ejemplo="unsafe-rust/cinco" paso="sin" />
+
+Mucha gente cree que `unsafe` apaga el comprobador de préstamos. Este programa pide dos `&mut` del mismo entero dentro de un bloque:
+
+<Codigo ejemplo="unsafe-rust/cinco" archivo="sigue.rs" />
+
+<Salida ejemplo="unsafe-rust/cinco" paso="sigue" />
+
+El error es el de siempre. Los tipos y los préstamos se comprueban igual dentro que fuera. Lo que pasa es que los punteros crudos no se comprueban en ninguna parte, y con ellos se puede llegar por un rodeo a lo que por el camino directo está prohibido.
+
+## La lista de lo que no puede pasar
+
+<Desarrolla tema="comportamiento-indefinido-en-rust" />
+
+La referencia del lenguaje tiene una lista de cosas que un programa no puede hacer nunca, tampoco dentro de un `unsafe` <F id="10-2026-the-rust-reference-print" en="«Behavior considered undefined» y «Behavior not considered unsafe»" />. Si hace una, es <T id="comportamiento-indefinido">comportamiento indefinido</T>, y lo que se espere del programa deja de valer. Al lado hay otra con cosas que están mal y que aun así Rust no considera un peligro:
+
+| Indefinido | Mal, pero definido |
+|---|---|
+| Leer o escribir en memoria que no está viva, o donde el puntero no llega | Perder memoria que nadie va a liberar |
+| Una <T id="carrera-de-datos" adelanto="dos hilos que tocan el mismo dato sin ponerse de acuerdo, y al menos uno escribe">carrera de datos</T> | Que dos hilos se queden esperándose |
+| Escribir en lo que otro tiene prestado para leer | Que una suma de enteros se desborde |
+| Fabricar un valor que su tipo no tiene, como un `bool` que vale 2 | Que una comparación diga cosas contradictorias |
+| Llamar a una función de otro lenguaje con los parámetros cambiados | |
+
+En C, desbordar un `int` estaría en la columna de la izquierda. Aquí el programa se para o da la vuelta, según cómo se compile, y las dos cosas están escritas.
+
+Con memoria liberada pasa esto:
+
+<Codigo ejemplo="unsafe-rust/liberado" archivo="liberado.rs" />
+
+<Salida ejemplo="unsafe-rust/liberado" paso="tres-veces" />
+
+Cada vez sale un número, y el programa acaba como si todo hubiera ido bien. El 42 ya no está. En su sitio, `free` ha apuntado algo para acordarse de que ese bloque está libre. Quien se da cuenta es Miri, un intérprete que ejecuta el programa siguiendo las reglas de Rust en vez de las del procesador. Lleva la cuenta de cada bloque y se para en la primera cosa indefinida:
+
+<Salida ejemplo="unsafe-rust/liberado" paso="miri" />
+
+AddressSanitizer también lo descubre, con el programa compilado y ejecutándose de verdad. Los dos se comparan al final del capítulo.
+
+Tampoco se puede contar con que el programa siga como si nada. Volvamos a la función del principio, ahora con las posiciones escritas en el programa:
+
+<Codigo ejemplo="unsafe-rust/ficha" archivo="fija.rs" region="main" />
+
+<Salida ejemplo="unsafe-rust/ficha" paso="fija" />
+
+Ni la segunda línea ni la tercera. Con el 4 a la vista, el compilador ha visto que esa llamada es indefinida, ha supuesto que por ahí no se pasa y ha puesto, en lugar del resto de `main`, una instrucción que no existe. Al llegar a ella, el sistema mata el programa.
+
+## Un `bool` que vale 2
+
+<Desarrolla tema="validez-y-seguridad" />
+
+`transmute` coge los bytes de un valor y dice que son de otro tipo. Aquí hace un `bool` con un 2:
+
+<Codigo ejemplo="unsafe-rust/validos" archivo="booleano.rs" />
+
+<Predice
+  id="un-bool-con-un-dos"
+  pregunta="Optimizado, ¿qué dan `luz == true` y `luz == false`?"
+  ejemplo="unsafe-rust/validos"
+  paso="booleano"
+>
+  <Opcion>`true` y `false`</Opcion>
+  <Opcion>`false` y `true`</Opcion>
+  <Opcion>`false` y `false`</Opcion>
+  <Opcion correcta>`true` y `true`</Opcion>
+  <Respuesta>
+
+  Las dos son ciertas a la vez, y la bombilla es de un color que no existe.
+
+  <Salida ejemplo="unsafe-rust/validos" paso="booleano" />
+
+  </Respuesta>
+</Predice>
+
+«negra» tiene cinco letras y «blanca», una más, así que el compilador ha calculado la longitud del texto sumando 5 y el propio `bool`. Con un 2 salen siete. Detrás de «negra» estaba guardada «blanca», y de ahí vienen la `b` y la `l`. No hay ningún error en esas cuentas, que son correctas para un 0 y para un 1.
+
+Ralf Jung llamó a esto <Define id="invariante-de-validez">invariante de validez</Define> en 2018. Es lo que el compilador da por hecho de cada tipo en todo momento, y para que el programa sea indefinido basta con que exista un valor que no lo cumple, aunque nadie lo mire <F id="10-2018-jung-two-kinds-of-invariants" en="«An Invariant for the Compiler»" />. Hay otra clase de promesa, que se ve en este programa:
+
+<Codigo ejemplo="unsafe-rust/validos" archivo="texto.rs" />
+
+<Salida ejemplo="unsafe-rust/validos" paso="texto" />
+
+`0xe2` es el primer byte de un carácter de tres, y los otros dos no están. El `String` se crea, dice que mide 2 bytes y no pasa nada. Donde se rompe es al recorrerlo, porque `chars` busca los dos bytes que faltan, sin mirar si quedan, ya que en un `String` siempre quedan. Al compilador le daba igual. Para él son dos bytes escritos. Quien contaba con el UTF-8 era una función de la biblioteca, y eso es un <Define id="invariante-de-seguridad">invariante de seguridad</Define>, lo que puede dar por hecho de un tipo cualquier función sin `unsafe`.
+
+Se distinguen por cuándo se pueden romper. El de validez, nunca. El de seguridad se puede romper un rato, dentro de un `unsafe`, si está arreglado cuando el valor vuelve a manos de los demás. `Vec` lo hace cada vez que crece, porque cambia primero el puntero y después la capacidad, y entre lo uno y lo otro no cuadran.
+
+<Lamina id="lam-dos-invariantes" />
+
+## Memoria en la que nadie ha escrito
+
+<Desarrolla tema="memoria-sin-inicializar" />
+
+Un `u8` es menor que 120, igual o mayor. No parece que haya manera de que esta función dé `false`:
+
+<Codigo ejemplo="unsafe-rust/sin-escribir" archivo="nada.rs" />
+
+`MaybeUninit` es sitio para un valor que a lo mejor todavía no está, y `assume_init` dice que ya se ha escrito. Aquí es mentira. Sin optimizar sale `true`, y optimizado el programa muere antes de escribir nada:
+
+<Salida ejemplo="unsafe-rust/sin-escribir" paso="optimizado" />
+
+El ejemplo es de Jung, de 2019. Entonces la función devolvía `false` <F id="10-2019-jung-what-the-hardware-does-is-not-what-your-program-does" en="«The pitfalls of uninitialized memory»" />. Suele decirse que en la memoria sin escribir hay basura, un número cualquiera que dejó otro. En el chip es así. En las reglas con las que trabaja el compilador, cada byte es un número entre 0 y 255 o está sin escribir, y comparar uno sin escribir con 120 es indefinido <F id="04-guia_curso-2018-ralfj-ptr1" en="«Uninitialized Memory»" />. Así el compilador no tiene que decidir qué número es, ni acordarse de haber dicho otro antes.
+
+`rustc` avisa de este programa, y hemos callado el aviso para que no estorbe. Hay un error parecido del que no avisa:
+
+<Codigo ejemplo="unsafe-rust/sin-escribir" archivo="asigna.rs" />
+
+<Salida ejemplo="unsafe-rust/sin-escribir" paso="asigna" />
+
+Asignar algo encima de un `String` destruye el que había, y aquí no había ninguno. Se intenta liberar una dirección que nunca se escribió. En su lugar hay que usar `p.write(…)`, que escribe sin mirar lo que había. Boqin Qin y otros revisaron en 2020 los fallos de memoria de varios proyectos, y de los diez en los que se liberaba algo que no se debía, cinco eran este <F id="10-2020-qin-et-al-understanding-memory-thread-safety-rust-pldi20" en="§5.1, «Invalid free»" />. En C no puede pasar, porque una asignación solo copia.
+
+## Encerrar el `unsafe` en una función
+
+<Desarrolla tema="abstraccion-segura" />
+
+En <C id="prestamos">Prestar un valor sin entregarlo</C> salía `split_at_mut`, que parte una porción en dos y deja escribir en las dos a la vez. Lo primero que se ocurre no compila:
+
+<Codigo ejemplo="unsafe-rust/partir" archivo="seguro.rs" region="parte" />
+
+<Salida ejemplo="unsafe-rust/partir" paso="seguro" />
+
+El comprobador ve dos préstamos de `datos` y no hace cuentas con los índices. Quien escribe la función sabe que los trozos no se tocan, así que lo hace con punteros:
+
+<Codigo ejemplo="unsafe-rust/partir" archivo="partir.rs" />
+
+Para que esté bien tienen que cumplirse cuatro cosas, y conviene saber dónde se cumple cada una:
+
+| Condición | De dónde sale |
+|---|---|
+| Los dos trozos caen dentro de `datos` | Del `assert!`, que está fuera del `unsafe` |
+| No comparten ningún elemento | De que uno acaba donde empieza el otro |
+| El puntero sirve para llegar a todos | De pedirlo con `as_mut_ptr`, que presta la porción entera |
+| Nadie toca `datos` mientras los trozos vivan | De la firma, que alarga el préstamo hasta que se dejan de usar |
+
+A una función así, que lleva `unsafe` por dentro y que desde fuera no se puede usar mal, se le llama <Define id="abstraccion-segura">abstracción segura</Define>, y del código se dice que es *sound* <F id="10-2026-unsafe-code-guidelines-print" en="«Soundness (of code / of a library)»" />. Con cualquier `medio` que se le dé, o parte bien o se para. `Vec`, `Rc`, `Mutex` y casi todo lo que has usado hasta ahora está hecho de esta manera, y por eso no es verdad que en un programa sin `unsafe` no lo haya. Lo hay debajo, y lo ha revisado otro.
+
+<Instrumento id="ins-frontera-segura" escena="partir-en-dos" />
+
+### Hasta dónde hay que revisar
+
+Esta pila guarda como mucho `N` elementos, sin pedir memoria al montón. Los sitios que no se han usado están sin escribir, y `cuantos` dice cuáles sí:
+
+<Codigo ejemplo="unsafe-rust/pila" archivo="pila.rs" region="pila" />
+
+<Salida ejemplo="unsafe-rust/pila" paso="ejecutar" />
+
+Los dos `unsafe` se apoyan en el comentario que hay encima de `cuantos`. El compilador no sabe nada de esa relación. Si alguien añade al módulo una función que haga `self.cuantos = N`, sin ningún `unsafe`, `ver` enseñará memoria sin escribir. Por eso lo que hay que revisar no acaba en las llaves del bloque. Llega hasta donde llegan los campos privados, que es el módulo entero <F id="10-2026-rustonomicon-print" en="«Working with Unsafe»" />. Desde fuera nadie puede tocar `cuantos`.
+
+Es también lo que pasaba en la función de la clave. El `unsafe` estaba bien escrito para un índice bien comprobado.
+
+### De quién se puede fiar
+
+Un `ExactSizeIterator` es un iterador que dice de antemano cuántos elementos va a dar. Con eso se puede pedir el sitio de una vez y ahorrarse las comprobaciones:
+
+<Codigo ejemplo="unsafe-rust/mentira" archivo="mentira.rs" />
+
+<Salida ejemplo="unsafe-rust/mentira" paso="ejecutar" />
+
+`Dice(3)` dice que trae trescientos y trae tres. Los otros 297 están sin escribir y la función los da por buenos. Implementar mal un rasgo corriente es un error, pero no lleva `unsafe`, y entonces la culpa de lo que pase es de `reune`. El código `unsafe` puede fiarse de los tipos que conoce y no de uno que le pase quien lo llama. `BTreeMap`, por ejemplo, tiene que aguantar que las claves se comparen de cualquier manera <F id="10-2026-rustonomicon-print" en="«How Safe and Unsafe Interact»" />. Puede salir desordenado, y no puede leer donde no debe. Cuando no hay manera de defenderse, el rasgo se declara `unsafe` y la promesa la hace quien lo implementa. A `Send` y `Sync` les pasa eso.
+
+## Un puntero que sale de un número
+
+<Desarrolla tema="procedencia" />
+
+Un puntero de Rust lleva una dirección y una <T id="procedencia">procedencia</T>, la memoria a la que tiene permiso para llegar <F id="10-2023-rfc-3559-rust-has-provenance" en="«Summary»" />. En <C id="procedencia-de-punteros">De dónde viene un puntero</C> está contado por qué. Aquí se saca la dirección, se vuelve a hacer un puntero con ella y se compara con el original:
+
+<Codigo ejemplo="unsafe-rust/puntero" archivo="entero.rs" />
+
+<Salida ejemplo="unsafe-rust/puntero" paso="entero" />
+
+Son iguales, y por uno se puede leer y por el otro no, porque el número no dice de qué variable salió <F id="04-guia_curso-2020-ralfj-ptr2" en="«What went wrong?»" />. Las dos maneras correctas de volver son partir de un puntero que todavía se tenga, con `with_addr`, o avisar antes al compilador con `expose_provenance` <F id="10-2026-rust-std-ptr-provenance" en="«Strict Provenance» y «Exposed Provenance»" />. Ese aviso tiene que quedarse en el programa aunque nadie use el número, y por eso hacen falta dos funciones donde C tiene una conversión <F id="04-guia_curso-2022-ralfj-ptr3" en="«Casts have a side-effect»" />.
+
+<Lamina id="lam-puntero-con-procedencia" />
+
+El permiso cuenta también para sumar. `add` promete que el resultado sigue dentro del mismo bloque, y pasarse es indefinido aunque luego no se lea:
+
+<Codigo ejemplo="unsafe-rust/puntero" archivo="lejos.rs" />
+
+<Salida ejemplo="unsafe-rust/puntero" paso="lejos" />
+
+Si de verdad hace falta calcular una dirección de fuera, está `wrapping_add`, que no promete nada.
+
+## Quién ha perdido el permiso
+
+<Desarrolla tema="modelos-de-aliasing" />
+
+El compilador saca partido de que dos `&mut` no lleven al mismo sitio. La misma función, con referencias y con punteros:
+
+<RayosX id="rx-dos-mut-que-no-se-solapan" />
+
+Con dos punteros crudos hechos referencia se le puede llamar con el mismo entero dos veces:
+
+<Codigo ejemplo="unsafe-rust/prestado" archivo="escribe.rs" region="main" />
+
+Sin optimizar da 2 y optimizado, 1. Está claro que alguien ha hecho algo que no debía, y falta decir qué. Hasta que no se diga, ni quien escribe el `unsafe` sabe qué está permitido ni el compilador sabe qué puede suponer. Un <Define id="modelo-de-aliasing">modelo de *aliasing*</Define> son esas reglas.
+
+El primero es *Stacked Borrows*, de Jung y otros, de 2020. Cada byte lleva una pila con los punteros que pueden usarlo. Una referencia nueva se pone encima de aquella de la que sale. Para usar una tiene que estar en la pila, y al usarla se quitan todas las que tenga encima <F id="04-paper-2020-jung-stacked-borrows-2020" en="§3.1 y §3.2" />. En nuestro programa, `&mut *p` pone la primera encima de `p`. La segunda sale también de `p`, así que al hacerla se usa `p`, y la primera desaparece. Cuando la función va a usarla ya no está, y Miri lo dice así:
+
+<Salida ejemplo="unsafe-rust/prestado" paso="escribe-pila" />
+
+La pila resultó demasiado estricta. En 2023, Neven Villani propuso *Tree Borrows*, donde los punteros forman un árbol, cada uno colgado de aquel del que salió, y lo que importa es qué hacen los de las otras ramas <F id="10-2023-villani-tree-borrows-internship-report" en="§3.2 y §4" />. Una `&mut` empieza reservada, y mientras no se escriba por ella deja leer a los demás. Al escribir pasa a activa. Si después lee alguien de otra rama, solo podrá leer, y si escribe, ya no podrá nada. Se ve la diferencia en dos programas:
+
+<Codigo ejemplo="unsafe-rust/prestado" archivo="lecturas.rs" />
+
+<Codigo ejemplo="unsafe-rust/prestado" archivo="primero.rs" />
+
+| Programa | Qué hace | *Stacked Borrows* | *Tree Borrows* |
+|---|---|---|---|
+| `escribe.rs` | Dos `&mut` al mismo entero, y se escribe por las dos | No | No |
+| `lecturas.rs` | Dos `&mut` al mismo entero, y solo se lee | No | Sí |
+| `primero.rs` | Un puntero al primer elemento, usado para el segundo | No | Sí |
+
+Los dos primeros son lo mismo hasta que se escribe. En el tercero, la pila solo da permiso para los cuatro bytes de `notas[0]`, y el árbol lo va dando según se usa. Quien viene de C escribe `&mut notas[0]` sin pensarlo, y con `notas.as_mut_ptr()` vale para los dos modelos.
+
+Ninguno es oficial. La referencia dice que las reglas exactas no están decididas, y adelanta algunos principios <F id="10-2026-the-rust-reference-print" en="«Behavior considered undefined»" />. Los avisos de Miri dicen también que son experimentales. Usa la pila mientras no se le diga otra cosa, así que un programa que le guste está del lado prudente.
+
+## Funciones que no son de Rust
+
+<Desarrolla tema="atributos-unsafe" />
+
+Al llamar a una función de C, el compilador se fía de cómo se la hayan descrito. Si se ha escrito mal un tipo, los parámetros llegarán cambiados, y nadie puede comprobarlo porque del otro lado solo hay código máquina.
+
+<Codigo ejemplo="unsafe-rust/desde-c" archivo="ce.rs" />
+
+<Salida ejemplo="unsafe-rust/desde-c" paso="ejecutar" />
+
+El `unsafe` delante de `extern` es de la edición 2024. Escribir la lista ya es prometer que está bien copiada, y eso antes no se veía. A cambio se puede marcar con `safe` una función como `abs`, a la que da igual con qué entero se la llame. `getenv` no puede llevarlo, porque hay que darle un texto acabado en cero, y `variable` la envuelve para que quien la use no tenga que saberlo.
+
+Con los atributos pasó lo mismo. `no_mangle` hace que una función se llame tal cual para el enlazador, y si ya había otra con ese nombre la puede sustituir. En <C id="rasgos-en-rust">Rasgos y genéricos en Rust</C> una función llamada `write` dejaba mudo al programa. Se podía escribir sin ningún `unsafe` a la vista, y quien buscara dónde estaba el peligro no la encontraba. Ahora hay que poner `#[unsafe(no_mangle)]` <F id="10-2022-rfc-3325-unsafe-attributes" en="«Motivation»" />.
+
+## Sin sistema operativo
+
+<Desarrolla tema="sin-biblioteca-estandar" />
+
+`std` necesita un sistema que le dé memoria, archivos e hilos. En un microcontrolador, o al escribir el propio sistema, no hay a quién pedírselos. Con `#![no_std]` se renuncia a ella y queda `core`, que es la parte que solo necesita un procesador, con los enteros, las porciones, `Option`, los iteradores o los punteros. Si además hay de dónde sacar memoria, se puede añadir `alloc`, con `Vec`, `Box` y `String`.
+
+<Codigo
+  ejemplo="unsafe-rust/sin-std"
+  archivo="sinstd.rs"
+  llamadas={['#![no_main]', '#[panic_handler]', '#[unsafe(no_mangle)]']}
+>
+  1. El `main` de Rust lo prepara `std`. Sin ella hay que poner el punto de entrada que espere la plataforma.
+  2. Un índice fuera de sitio sigue siendo un pánico, y alguien tiene que decir qué se hace. Este se queda dando vueltas, y en una placa se podría encender una luz o reiniciar.
+  3. Quien arranca el programa busca una función llamada `main`, así que el nombre no se puede adornar.
+</Codigo>
+
+`println!` no está, porque escribe por la salida que da el sistema. Aquí se usa `puts`, de C, porque lo hemos compilado para Linux y así se puede ejecutar. Este es un <Define id="sin-biblioteca-estandar">programa `no_std`</Define> que sí tiene sistema debajo. Al lado, el mismo saludo con `std`:
+
+<Salida ejemplo="unsafe-rust/sin-std" paso="ejecutar" />
+
+En una placa de verdad falta lo que hay que preparar para llegar a `main`, que se cuenta en <C id="arranque-sin-sistema">Del botón de encendido a main</C> <F id="10-2026-rustonomicon-print" en="«Beneath std»" />.
+
+## Quién se da cuenta
+
+<Desarrolla tema="herramientas-para-unsafe" />
+
+Hemos escrito seis programas mal hechos, casi todos con errores que ya has visto. Uno lee memoria liberada, otro se sale de un campo y cae en el siguiente, otro lee sin haber escrito, otro fabrica un `bool`, otro escribe por dos `&mut` a la vez y en el último dos hilos suman en una variable global.
+
+<Predice id="cuantos-ve-asan" pregunta="¿Cuántos de los seis descubre AddressSanitizer?">
+  <Opcion correcta>Uno</Opcion>
+  <Opcion>Dos</Opcion>
+  <Opcion>Cuatro</Opcion>
+  <Opcion>Los seis</Opcion>
+  <Respuesta>
+
+  Solo el de la memoria liberada.
+
+  <Salida ejemplo="unsafe-rust/quien-avisa" paso="tabla" />
+
+  </Respuesta>
+</Predice>
+
+Las dos primeras columnas son el programa a solas, y en casi todas las casillas no pasa nada. En la que avisa, el programa optimizado muere, que es otra manera de enterarse. ASan pone zonas prohibidas alrededor de cada bloque y mira si se pisan, y Valgrind lleva la cuenta de qué bytes se han reservado y escrito. Los dos trabajan con el programa ya compilado, donde un campo no se distingue del de al lado y un `bool` es un byte como otro. Miri conserva los tipos, los permisos de cada puntero y el orden entre hilos, y ve los seis.
+
+A cambio, Miri solo ve lo que ejecuta. Si el fallo está en una rama por la que no se ha pasado, no dice nada. Tampoco puede con el código de otros lenguajes, y con el programa de antes se queda en la primera función de C:
+
+<Salida ejemplo="unsafe-rust/desde-c" paso="miri" />
+
+Es además mucho más lento que el programa compilado, porque interpreta cada operación. Conviene pasarlo por las pruebas de la parte que lleva `unsafe`, y para lo que mezcla lenguajes quedan ASan y Valgrind. Para las carreras de datos en C y en C++ está ThreadSanitizer, que en Rust obliga a recompilar la biblioteca estándar. Y ninguna herramienta puede decir que un `unsafe` está bien para todos los datos, porque cada una mira una ejecución.
+
+## Cuánto `unsafe` hay por ahí
+
+<Desarrolla tema="unsafe-en-la-practica" />
+
+En enero de 2020, Vytautas Astrauskas y otros pasaron un programa por los 31 867 paquetes de crates.io que consiguieron compilar. El 76,4 % no tenía nada de `unsafe`. De todas las funciones `unsafe` que encontraron, un 44,6 % eran declaraciones de funciones de otros lenguajes, así que el uso más corriente de la palabra es hablar con código que ya existía <F id="10-2020-astrauskas-et-al-how-do-programmers-use-unsafe-rust-oopsla20" en="§5.2.1, tabla 1 y §5.2.5" />.
+
+El otro estudio de aquel año, el de Qin, miró los errores. En todos los fallos de memoria había código `unsafe` de por medio, menos en uno de cuando el compilador dejaba pasar más cosas. Pero de los 21 en que se leía o se escribía fuera de sitio, en 17 la cuenta estaba mal hecha en código sin `unsafe`, y el acceso venía después <F id="10-2020-qin-et-al-understanding-memory-thread-safety-rust-pldi20" en="§5.1, «Buffer overflow», e «Insight 4»" />. Son como la función del principio, y si se buscan solo entre las llaves del `unsafe` no se encuentran.
+
+## Demostrar que está bien encerrado
+
+<Desarrolla tema="rustbelt" />
+
+Queda la duda de si todo esto se sostiene. Un programa puede juntar veinte bibliotecas con `unsafe` por dentro, cada una revisada por su autor y bien por separado, y que juntas no lo estén. Ya había ocurrido en 2015 con los hilos y `Rc`, en lo que se contó en <C id="propiedad-en-rust">En Rust cada valor tiene un dueño</C>.
+
+<Hito id="ms-2018-rustbelt-stacked-tree-borrows">RustBelt</Hito>, de Jung, Jacques-Henri Jourdan, Robbert Krebbers y Derek Dreyer, fue la primera demostración formal de que sí se sostiene, comprobada por ordenador y para una parte de Rust hecha a escala <F id="10-2018-jung-et-al-rustbelt-popl18" en="resumen y §1.2" />. Para cada biblioteca con `unsafe` dice qué hay que demostrar de ella, y si se demuestra, se puede juntar con cualquier programa sin `unsafe` y con las demás. Lo hicieron con `Arc`, `Rc`, `Cell`, `RefCell`, `Mutex`, `RwLock` y unas cuantas más, y por el camino encontraron un error de Rust que nadie había visto.
+
+Su Rust es más pequeño que el de verdad. No tiene rasgos, los atómicos son solo los más estrictos, y su memoria no quita permisos como hacen los modelos de *aliasing*, que llegaron después. Qué hay que saber para leer una demostración de esas, y hasta dónde han llegado las que vinieron luego, está en <C id="verificar-rust">Demostrar que un programa en Rust es correcto</C>.
+
+## Ejercicios
+
+<Ejercicio id="valido-y-seguro" titulo="Válidos y seguros" tipo="lapiz">
+
+Di de cada uno si es válido para su tipo y, si lo es, si es seguro.
+
+1. Un `char` con el número `0xD800`.
+2. Un `Vec<u8>` con longitud 5 y capacidad 3.
+3. Un `NonNull<i32>` que lleva a memoria ya liberada.
+4. Un `&i32` que lleva a memoria ya liberada, y que nadie lee.
+5. Un `u32` en el que solo se han escrito tres bytes.
+6. Una `Pila` como la del capítulo con `cuantos` a 0 y los tres sitios escritos.
+
+<Pista>
+
+En los que son `struct`, mira cada campo por separado para saber si es válido y todos juntos para saber si es seguro.
+
+</Pista>
+
+<Solucion>
+
+1. No es válido. Los números de `0xD800` a `0xDFFF` no son caracteres, y el compilador cuenta con ello.
+2. Válido, porque los tres campos lo son. No es seguro, y leer el cuarto elemento se saldría del bloque.
+3. Las dos cosas. Un `NonNull` solo promete que no es nulo, y para leer por él hace falta `unsafe`.
+4. No es válido. Una referencia tiene que llevar a memoria viva desde que existe, la lea alguien o no.
+5. No es válido. Un entero tiene que estar escrito entero.
+6. Las dos cosas. Se pierden tres elementos sin destruirlos, y eso no es indefinido.
+
+La lista completa está en la referencia <F id="10-2026-the-rust-reference-print" en="«Invalid values»" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-funciones-para-la-pila" titulo="Dos funciones de una línea" tipo="codigo">
+
+A una pila parecida, de tres `Box<u32>`, le han añadido `olvida`, que hace `self.cuantos = 0`, y `llena`, que hace `self.cuantos = 3`. Ninguna lleva `unsafe`, y aun así hay que quitar una. Decide cuál y compruébalo con Miri.
+
+<Pista>
+
+Para cada una, piensa qué verá `ver` después y qué pasa con lo que ya había en los sitios.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="unsafe-rust/ej-pila" archivo="pila.rs" />
+
+`llena` sobra. Después de ella, `ver` da por escritos dos sitios que no lo están:
+
+<Salida ejemplo="unsafe-rust/ej-pila" paso="llena" />
+
+Con `olvida`, la pila se queda en un estado permitido, el de una recién creada. La caja que había se pierde, y Miri lo dice, pero no lo llama comportamiento indefinido:
+
+<Salida ejemplo="unsafe-rust/ej-pila" paso="fuga" />
+
+Será un error o no según lo que se quisiera hacer. El tipo sigue siendo una abstracción segura.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-a-la-vez" titulo="Dos elementos para escribir" tipo="codigo">
+
+Escribe `dos(datos, i, j)`, que preste a la vez dos elementos de una porción para escribir en ellos. Devuelve un `Option`. Apunta en el comentario `SAFETY:` todo lo que haga falta para que esté bien.
+
+<Pista>
+
+Hay tres maneras de llamarla mal, y una de ellas da dos índices que existen.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="unsafe-rust/ej-dos-a-la-vez" archivo="dos.rs" region="dos" />
+
+La que se olvida es `i == j`. Con los dos iguales, los índices están dentro y saldrían dos `&mut` al mismo elemento. El puntero se saca de la porción entera y no de `&mut datos[i]`, que con *Stacked Borrows* no llegaría al otro.
+
+La biblioteca ya la trae para cualquier número de índices, y se llama `get_disjoint_mut`. El `main` del ejemplo prueba las dos:
+
+<Salida ejemplo="unsafe-rust/ej-dos-a-la-vez" paso="ejecutar" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-cola-que-presta" titulo="La cola que presta y quita" tipo="codigo">
+
+Qin y sus compañeros encontraron una cola parecida a esta en la biblioteca estándar <F id="10-2020-qin-et-al-understanding-memory-thread-safety-rust-pldi20" en="§4.3, figura 5" />. En `main` no hay `unsafe`. ¿Qué hace mal, y de quién es la culpa? Arréglalo sin tocar `main` más de lo necesario.
+
+<Codigo ejemplo="unsafe-rust/ej-cola" archivo="cola.rs" />
+
+<Pista>
+
+Mira cuánto dura lo que presta `primera` y qué necesita `quita` para funcionar.
+
+</Pista>
+
+<Solucion>
+
+`primera` presta una frase de dentro, y `quita` la saca y la destruye mientras sigue prestada. El `println!` lee memoria liberada, y Miri lo ve:
+
+<Salida ejemplo="unsafe-rust/ej-cola" paso="miri" />
+
+`main` solo ha usado funciones sin `unsafe`, así que la culpa es de la cola. `quita` cambia lo que hay dentro y dice que le basta con `&self`. Con `&mut self`, el comprobador ve el choque y el programa deja de compilar, que es lo que se buscaba:
+
+<Salida ejemplo="unsafe-rust/ej-cola" paso="arreglada" />
+
+</Solucion>
+
+</Ejercicio>

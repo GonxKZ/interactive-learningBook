@@ -94,6 +94,8 @@ const pagina = (tokens: string): string => `
     const parte = (lista, k) => [...lista].sort((a, b) => a - b)[Math.floor((lista.length - 1) * k)] ?? 0;
     // Los puntos que cambian al escribir un texto y no están en la letra ni pegados a ella: dos píxeles, como mucho.
     globalThis.manchas = (como) => {
+      // Antes, otra lámina con más letra: de ella no puede quedar nada.
+      puntosDe(montaje('█'.repeat(8), como), {}, [], 1);
       const [sin, con] = [puntos('', como, {}, []), puntos('H  H', como, {}, [])];
       const { ancho, alto } = sin;
       const cambia = Uint8Array.from({ length: ancho * alto }, (_, i) =>
@@ -165,26 +167,27 @@ const pagina = (tokens: string): string => `
       );
     };
     // Una cara de cada material, a medias entre la luz y la sombra de un listón: el borde le pasa por mitad del texto.
-    const EN_DOS = ['papel', 'resina', 'cobre', 'laca', 'silicio', 'dato'];
+    const EN_DOS = [['papel', 0], ['papel', -0.35], ['papel', -0.5], ['papel', -0.65], ['cobre', 0], ['dato', 0]];
     const sitioDe = (i) => [((i % 2) * 2 - 1) * 9.5, (Math.floor(i / 2) - 1) * 8.4];
-    const enDos = (texto) => ({
+    const enDos = (texto, conSombra) => ({
       metros: 1e-3, pose: { ...pose, distancia: 52 },
-      solidos: EN_DOS.flatMap((material, i) => {
+      solidos: EN_DOS.flatMap(([material, tono], i) => {
         const [x, z] = sitioDe(i);
         const haciaLaLuz = enElMontaje(ejesDe(pose.grados, pose.altura), LUZ).map((v) => v * 30);
         return [
-          { id: material, pieza: material, forma: 'caja', en: [x, 0, z], mide: [16, 0.6, 5], material,
+          { id: 'cara-' + i, pieza: 'cara-' + i, forma: 'caja', en: [x, 0, z], mide: [16, 0.6, 5], material, tono,
             impresos: texto === '' ? [] : tintas.map((tinta, j) => ({ texto, en: [0, (j - 1) * 1.55], cuerpo: 1.4, tinta })) },
-          { id: 'liston-' + material, forma: 'caja', material: 'papel', mide: [8, 0.1, 6],
+          { id: 'liston-' + i, forma: 'caja', material: 'papel', mide: [8, 0.1, 6],
             en: [x + 4 + haciaLaLuz[0], 0.6 + haciaLaLuz[1], z + haciaLaLuz[2]] },
-        ];
+        ].slice(0, conSombra ? 2 : 1);
       }),
     });
     globalThis.partidas = () => {
-      const [sin, borron, letra] = ['', '█'.repeat(11), 'HEHEHEHEHEH'].map((texto) => puntosDe(enDos(texto), {}, []));
+      // Palos sueltos: lo que hay a dos píxeles de uno no es el borde de otro.
+      const [sin, borron, letra] = ['', '█'.repeat(11), 'I I I I I I'].map((texto) => puntosDe(enDos(texto, true), { claridad: 0.6 }, []));
       const { ancho, alto } = letra;
       const escala = ancho / motor.gl.canvas.getBoundingClientRect().width;
-      return EN_DOS.flatMap((material, i) => tintas.map((tinta, j) => {
+      return EN_DOS.flatMap(([material, tono], i) => tintas.map((tinta, j) => {
         const [x, z] = sitioDe(i);
         const donde = (a, b) => { const p = enLaCara(x, z, 0)([a, (j - 1) * 1.55 + b]); return [Math.round(p.x * escala), Math.round(alto - 1 - p.y * escala)]; };
         const claridad = (imagen, [px, py]) => claridadEn(imagen, (py * ancho + px) * 4);
@@ -200,15 +203,15 @@ const pagina = (tokens: string): string => `
           const cerca = (r) => { for (let dy = -r; dy <= r; dy += 1) for (let dx = -r; dx <= r; dx += 1) if (deLaLetra(px + dx, py + dy)) return true; return false; };
           if (!cerca(1) && cerca(2)) alrededor.push(contraste(claridad(letra, [px, py]), impresa));
         }
-        return { quien: material + ', en ' + tinta, caras, impresas, alrededor: alrededor.length, peor: parte(alrededor, 0.05) };
+        return { quien: material + ' ' + tono + ', en ' + tinta, caras, impresas, alrededor: alrededor.length, peor: parte(alrededor, 0.05) };
       }));
     };
     // Con qué claridad cambia de tinta un texto, al ir aclarando la escena y al volver a oscurecerla.
     globalThis.cambios = () => {
-      puntosDe(enDos('█'.repeat(11)), {}, [], 1);
+      puntosDe(enDos('█'.repeat(11), false), {}, [], 1);
       const { gl } = motor;
       const escala = gl.drawingBufferWidth / gl.canvas.getBoundingClientRect().width;
-      const pasos = Array.from({ length: 25 }, (_, i) => 0.2 * 1.13 ** i);
+      const pasos = Array.from({ length: 34 }, (_, i) => 0.08 * 1.13 ** i);
       const recorrer = (luces) => luces.map((claridad) => {
         escena.fijar({ claridad }); escena.avanzar(0); escena.pintar({ muestras: 1 });
         return EN_DOS.map((_, i) => {
@@ -222,7 +225,7 @@ const pagina = (tokens: string): string => `
       });
       const [sube, baja] = [recorrer(pasos), recorrer(pasos.toReversed())];
       const deUna = (lista, i, luces) => lista.flatMap((estado, k) => (k > 0 && estado[i] !== lista[k - 1][i] ? [luces[k]] : []));
-      return EN_DOS.map((material, i) => ({ material, sube: deUna(sube, i, pasos), baja: deUna(baja, i, pasos.toReversed()) }));
+      return EN_DOS.map(([material, tono], i) => ({ material: material + ' ' + tono, sube: deUna(sube, i, pasos), baja: deUna(baja, i, pasos.toReversed()) }));
     };
     document.body.dataset.listo = String(motor !== null);
   </script>`;
@@ -336,10 +339,12 @@ for (const tema of ['light', 'dark'] as const)
     const textos = await page.evaluate(() => window.partidas());
     const carpeta = process.env['CAPTURA'];
     if (carpeta !== undefined) await page.screenshot({ path: `${carpeta}/${tema}-partidas.png` });
-    // El borde de la sombra pasa de verdad por en medio: en el papel, un lado pide letra negra y el otro, blanca.
-    const papel = textos.find(({ quien }) => quien.startsWith('papel'));
-    expect(Math.max(...(papel?.caras ?? []))).toBeGreaterThan(0.3);
-    expect(Math.min(...(papel?.caras ?? [1]))).toBeLessThan(0.17);
+    // El borde de la sombra pasa de verdad por en medio: en alguna cara, un lado pide letra negra y el otro, blanca.
+    const enDosTintas = textos.filter(({ caras }) => Math.max(...caras) > 0.22 && Math.min(...caras) < 0.14);
+    expect(
+      enDosTintas.length,
+      JSON.stringify(textos.map(({ quien, caras }) => [quien, Math.max(...caras), Math.min(...caras)])),
+    ).toBeGreaterThan(0);
     for (const { quien, impresas, alrededor, peor } of textos) {
       expect
         .soft(Math.max(...impresas) - Math.min(...impresas), `${quien}: una sola tinta`)
@@ -353,7 +358,7 @@ test('un texto no vuelve a cambiar de tinta hasta que la otra se lee claramente 
   await abrir(page, 'light', 0.25);
   const visto = await page.evaluate(() => window.cambios());
   const quienesCambian = visto.filter(({ sube }) => sube.length > 0);
-  expect(quienesCambian.length).toBeGreaterThan(2);
+  expect(quienesCambian.length, JSON.stringify(visto)).toBeGreaterThan(2);
   for (const { material, sube, baja } of quienesCambian) {
     expect(sube, material).toHaveLength(1);
     expect(baja, material).toHaveLength(1);

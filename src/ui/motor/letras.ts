@@ -53,6 +53,8 @@ const luzDe = ({ solido, ahora }: Vivo): number => (solido.material === 'dato' ?
 export class Letras {
   readonly textura: WebGLTexture;
   readonly tintas: Tintas;
+  /** Con el que se borra la lámina. */
+  private readonly borrador: WebGLFramebuffer;
   private readonly gl: Gl;
   /** Dónde guarda su tinta cada texto de un sólido: siempre en el mismo sitio, aunque pase a decir otra cosa. */
   private readonly memorias = new WeakMap<Vivo, number[]>();
@@ -81,6 +83,9 @@ export class Letras {
     // ahora porque la primera vez se espera a la tarjeta, y en mitad de una imagen es medio segundo.
     const alSesgo = gl.getExtension('EXT_texture_filter_anisotropic');
     if (alSesgo !== null) gl.texParameterf(gl.TEXTURE_2D, alSesgo.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    this.borrador = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.borrador);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.textura, 0);
     this.tintas = new Tintas(gl);
   }
 
@@ -93,6 +98,9 @@ export class Letras {
 
   private vaciar(): void {
     const { gl } = this;
+    // Lo que quede de la anterior asomaría por el borde de los textos nuevos.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.borrador);
+    gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]);
     for (const { buffer, vao } of this.impresos.values()) {
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
@@ -265,7 +273,6 @@ export class Letras {
     this.x += ancho + HUECO * 2;
     this.sitios.set(clave, sitio);
     if (pincel === null) return sitio;
-    // Va a la tarjeta con el hueco que lo rodea, por si ahí queda algo de la lámina anterior.
     const [w, h] = [ancho + HUECO * 2, alto + HUECO * 2];
     pincel.clearRect(0, 0, w, h);
     pincel.textAlign = 'center';

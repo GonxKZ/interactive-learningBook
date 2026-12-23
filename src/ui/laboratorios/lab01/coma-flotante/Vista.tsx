@@ -1,10 +1,10 @@
 /**
- * El programa y sus variables arriba, con cada tira de bits partida en signo, exponente y fracción. Debajo, el camino
+ * El programa y sus variables arriba, con sus bits repartidos en signo, exponente y fracción. Debajo, el camino
  * de la cuenta y la regla de los números que existen: el resultado exacto cuelga donde cae, y el alfiler solo se clava
  * en una marca.
  */
-import { useRef } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import { Fragment, useRef, useState } from 'react';
+import type { CSSProperties, MouseEventHandler, ReactNode } from 'react';
 import type { Avisos } from '#dominio/laboratorios/lab01/comun/camino.ts';
 import { MODOS, NOMBRES_DE_FORMATO, patronDeTexto } from '#dominio/laboratorios/lab01/comun/flotante.ts';
 import type { NombreDeFormato } from '#dominio/laboratorios/lab01/comun/flotante.ts';
@@ -24,13 +24,15 @@ import {
 } from '#dominio/laboratorios/lab01/coma-flotante/programa.ts';
 import type { Zona } from '#dominio/laboratorios/lab01/coma-flotante/programa.ts';
 import { escribirLinea, NOMBRES_DE_TIPO } from '#dominio/laboratorios/lab01/coma-flotante/textos.ts';
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import { useALaVista } from '#ui/instrumentos/comun/a-la-vista.ts';
 import { useEfectoDeDibujo } from '#ui/laboratorio/Lienzos.tsx';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Bits } from '#ui/libro/papel/Bits.tsx';
 import { potenciaEscrita } from '#ui/libro/papel/bits.ts';
-import type { Bit, GrupoDeBits } from '#ui/libro/papel/bits.ts';
-import { bitALaVista, colocar, marcasVistas } from './regla.ts';
+import type { Bit } from '#ui/libro/papel/bits.ts';
+import { colocar, marcasVistas, primerBitDistinto } from './regla.ts';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDeFlotante>;
@@ -71,18 +73,15 @@ function Programa({ estado, pieza }: Parte) {
         const va = numero < linea ? 'hecha' : numero === linea ? 'toca' : 'pendiente';
         const respuesta = respuestas[numero] ?? null;
         return (
-          <li
-            key={numero}
-            className="flotante__linea"
-            data-va={va}
-            {...pieza(`programa/linea-${String(numero + 1)}`)}
-          >
-            <span aria-hidden="true">{SENAL[va]}</span>
-            <code>{escribirLinea(una)}</code>
-            {una.clase === 'siguiente' && (
-              <small>{`${String(va === 'hecha' ? una.veces : vueltas)} de ${String(una.veces)}`}</small>
-            )}
-            {respuesta !== null && <strong>{respuesta ? 'sí' : 'no'}</strong>}
+          <li key={numero}>
+            <span className="flotante__linea" data-va={va} {...pieza(`programa/linea-${String(numero + 1)}`)}>
+              <span aria-hidden="true">{SENAL[va]}</span>
+              <code>{escribirLinea(una)}</code>
+              {una.clase === 'siguiente' && (
+                <small>{`${String(va === 'hecha' ? una.veces : vueltas)} de ${String(una.veces)}`}</small>
+              )}
+              {respuesta !== null && <strong>{respuesta ? 'sí' : 'no'}</strong>}
+            </span>
           </li>
         );
       })}
@@ -108,30 +107,32 @@ const camposDe = (estado: Props['estado']): readonly Campo[] => {
   ];
 };
 
-interface PropsDeVariable extends Pick<Props, 'estado' | 'pieza' | 'actuar' | 'escena' | 'medio'> {
+interface PropsDeVariable extends Pick<Props, 'estado' | 'pieza' | 'actuar' | 'escena'> {
   readonly una: VariableViva;
+  /** El campo que está abierto bit a bit, si hay alguno. */
+  readonly abierto: IdPieza | null;
+  readonly alAbrir: (campo: IdPieza | null) => void;
 }
 
-/** Con cada bit suelto: una cinta que se corre hasta lo que hay que mirar. */
-function ConBits({ una, estado, pieza, actuar, escena, medio }: PropsDeVariable) {
+const CAMPO_ABIERTO = /^(var-[^/]+\/(?:exponente|fraccion))\/bit-\d+$/u;
+
+/** Los campos seguidos, en cuatros. Con la cuenta por dentro, tocar el exponente o la fracción los abre bit a bit. */
+function Campos({ una, estado, pieza, actuar, escena, abierto, alAbrir }: PropsDeVariable) {
   const { nombre, patron } = una;
-  const ventana = useRef<HTMLDivElement>(null);
-  const f = formatoDe(estado);
-  const mira = bitALaVista(estado, nombre);
+  const { anchura, bitSigno, bitsFraccion } = formatoDe(estado);
   const cambia = actuar !== null && escena === 'libre' && !esConstante(nombre) ? actuar : null;
-  useEfectoDeDibujo(() => {
-    const marco = ventana.current;
-    const bits = marco?.querySelectorAll<HTMLElement>('.bits__bit');
-    const suyo = bits?.[f.anchura - 1 - mira];
-    if (marco === null || suyo === undefined) return;
-    const [caja, suya] = [marco.getBoundingClientRect(), suyo.getBoundingClientRect()];
-    marco.scrollLeft += suya.right - caja.right + (mira === 0 ? 4 : suya.width);
-  }, [mira, f, patron === null]);
+  const distinto = primerBitDistinto(estado, nombre);
+  const campos = camposDe(estado);
+  const suyo = campos.find(({ id }) => `var-${nombre}/${id}` === abierto);
+  const cifraDe = (posicion: number): '0' | '1' | '·' => {
+    if (patron === null) return '·';
+    return ((patron >> BigInt(posicion)) & 1n) === 1n ? '1' : '0';
+  };
   const bitDe = (posicion: number, campo: Campo): Bit => ({
     id: `var-${nombre}/${campo.id}/bit-${String(posicion)}`,
-    valor: patron === null ? null : ((patron >> BigInt(posicion)) & 1n) === 1n ? 1 : 0,
+    valor: patron === null ? null : cifraDe(posicion) === '1' ? 1 : 0,
     // En el exponente, lo que suma. En la fracción, lo que vale detrás de la coma.
-    peso: potenciaEscrita(posicion - f.bitsFraccion),
+    peso: potenciaEscrita(posicion - bitsFraccion),
     alTocar:
       cambia === null
         ? null
@@ -139,56 +140,60 @@ function ConBits({ una, estado, pieza, actuar, escena, medio }: PropsDeVariable)
             cambia({ tipo: 'alternar-bit', nombre, posicion });
           },
   });
-  const [signo, ...otros] = camposDe(estado);
-  if (signo === undefined) return null;
-  const grupos: readonly GrupoDeBits[] = otros.map((campo) => ({
-    id: `var-${nombre}/${campo.id}`,
-    nombre: null,
-    bits: Array.from({ length: campo.cuantos }, (_, lugar) =>
-      bitDe(campo.desde + campo.cuantos - 1 - lugar, campo),
-    ),
-  }));
-  const negativo = patron === null ? null : (patron & f.bitSigno) === 0n ? '0' : '1';
+  const posiciones = ({ desde, cuantos }: Campo): readonly number[] =>
+    Array.from({ length: cuantos }, (_, lugar) => desde + cuantos - 1 - lugar);
+  /** Lo que hace tocar un campo, además de abrir su nota. */
+  const alTocar = (id: Campo['id']): MouseEventHandler | undefined => {
+    if (id === 'signo') {
+      if (cambia === null) return undefined;
+      return (evento) => {
+        // El toque es para cambiarlo: que no abra además su nota.
+        evento.preventDefault();
+        cambia({ tipo: 'alternar-bit', nombre, posicion: anchura - 1 });
+      };
+    }
+    if (!estado.porDentro) return undefined;
+    return (evento) => {
+      if (cambia !== null) evento.preventDefault();
+      const campo = `var-${nombre}/${id}`;
+      alAbrir(campo === abierto ? null : campo);
+    };
+  };
   return (
-    <div className="flotante__ventana banco__desliza" ref={ventana} data-medio={medio}>
-      <span
-        className="flotante__signo"
-        data-bit={negativo ?? 'vacio'}
-        {...pieza(`var-${nombre}/signo`)}
-        onClick={
-          cambia === null
-            ? undefined
-            : (evento) => {
-                evento.preventDefault();
-                cambia({ tipo: 'alternar-bit', nombre, posicion: f.anchura - 1 });
-              }
-        }
-      >
-        <b data-valor>{negativo ?? '·'}</b>
-      </span>
-      <Bits grupos={grupos} pieza={pieza} {...(medio === 'papel' ? {} : { forma: 'cinta' })} />
-    </div>
-  );
-}
-
-/** Sin abrir la cuenta por dentro, cada campo es una pieza entera. */
-function PorCampos({ una, estado, pieza }: Pick<PropsDeVariable, 'una' | 'estado' | 'pieza'>) {
-  return (
-    <div className="flotante__campos" data-corto={formatoDe(estado).anchura === 8 ? '' : undefined}>
-      {camposDe(estado).map(({ id, desde, cuantos }) => {
-        const escrito =
-          una.patron === null
-            ? '·'.repeat(cuantos)
-            : ((una.patron >> BigInt(desde)) & ((1n << BigInt(cuantos)) - 1n))
-                .toString(2)
-                .padStart(cuantos, '0');
-        return (
-          <span key={id} className="flotante__campo" data-campo={id} {...pieza(`var-${una.nombre}/${id}`)}>
-            <b data-valor>{escrito.replaceAll(/(?<=.)(?=(?:.{4})+$)/gu, ' ')}</b>
+    <>
+      <div className="flotante__campos" data-corto={anchura === 8 ? '' : undefined}>
+        {campos.map((campo) => (
+          <span
+            key={campo.id}
+            className="flotante__campo"
+            data-campo={campo.id}
+            data-bit={
+              campo.id === 'signo' && patron !== null ? ((patron & bitSigno) === 0n ? 0 : 1) : undefined
+            }
+            data-abierto={campo === suyo ? '' : undefined}
+            {...pieza(`var-${nombre}/${campo.id}`)}
+            onClick={alTocar(campo.id)}
+          >
+            <b data-valor>
+              {posiciones(campo).map((posicion, lugar) => (
+                <Fragment key={posicion}>
+                  {lugar > 0 && (posicion + 1 - campo.desde) % 4 === 0 && ' '}
+                  {posicion === distinto ? <u>{cifraDe(posicion)}</u> : cifraDe(posicion)}
+                </Fragment>
+              ))}
+            </b>
           </span>
-        );
-      })}
-    </div>
+        ))}
+      </div>
+      {suyo !== undefined && (
+        <Bits
+          grupos={[
+            { id: null, nombre: null, bits: posiciones(suyo).map((posicion) => bitDe(posicion, suyo)) },
+          ]}
+          pieza={pieza}
+        />
+      )}
+    </>
   );
 }
 
@@ -201,6 +206,7 @@ function loQueVale(dicho: string): string {
 function Variables(props: Props) {
   const { estado, pieza } = props;
   const marco = useRef<HTMLDivElement>(null);
+  const [abierto, abrir] = useState<IdPieza | null>(null);
   const linea = estado.lineas[Math.min(estado.linea, estado.lineas.length - 1)];
   const activa = linea === undefined ? null : linea.clase === 'compara' ? linea.b : linea.en;
   const cual = estado.variables.findIndex(({ nombre }) => nombre === activa);
@@ -217,11 +223,7 @@ function Variables(props: Props) {
             <span className="flotante__nombre">{una.nombre}</span>
             <b data-valor>{loQueVale(valorDePieza({ estado }, `var-${una.nombre}`))}</b>
           </p>
-          {estado.porDentro ? (
-            <ConBits {...props} una={una} />
-          ) : (
-            <PorCampos una={una} estado={estado} pieza={pieza} />
-          )}
+          <Campos {...props} una={una} abierto={abierto} alAbrir={abrir} />
         </div>
       ))}
     </div>
@@ -281,10 +283,8 @@ function Camino({ estado, pieza, medio }: Parte & Pick<Props, 'medio'>) {
   return (
     <div className="flotante__camino" {...pieza('camino')}>
       <p className="flotante__etapa">
-        <b data-valor>
-          {etapa}
-          {cuenta !== undefined && <code>{` ${cuenta}`}</code>}
-        </b>
+        <b data-valor>{etapa}</b>
+        {cuenta !== undefined && <code>{cuenta}</code>}
       </p>
       <div className="flotante__cuentas banco__desliza" ref={ventana} data-medio={medio}>
         {fila('camino/a', 'a')}
@@ -390,13 +390,13 @@ function Sellos({ estado, pieza }: Parte) {
 
 /* Todos los de 8 bits ----------------------------------------------------------------------------- */
 
-const NOMBRE_DE_ZONA: Readonly<Record<Zona, string>> = {
+const NOMBRE_DE_ZONA: Readonly<Record<Zona, ReactNode>> = {
   cero: 'el 0',
   'entre-cero-y-uno': 'entre 0 y 1',
   'de-uno-a-dos': 'de 1 a 2',
   'desde-dos': 'de 2 a 240',
   infinito: 'infinito',
-  nan: 'NaN',
+  nan: <code>NaN</code>,
   negativos: 'negativos',
 };
 
@@ -440,13 +440,20 @@ function Censo({ estado, pieza, hasta }: Parte & { readonly hasta: bigint }) {
   );
 }
 
+/** En un teléfono no cabe todo a la vez: se ve el sitio donde acaba de pasar algo. */
+const LO_QUE_CAMBIA = ['variable', 'fila', 'exacto', 'elegido', 'zona']
+  .map((cosa) => `.flotante__${cosa}[data-cambiada]`)
+  .join(', ');
+
 function Vista(props: Props) {
   const { estado, pieza } = props;
+  const hoja = useALaVista<HTMLDivElement>(LO_QUE_CAMBIA, estado);
   const cuentas = estado.lineas.some(({ clase }) => clase === 'cuenta');
   const hasta = recorrido(estado);
   return (
     <div
       className="flotante banco__desliza"
+      ref={hoja}
       data-por-dentro={cuentas && estado.porDentro ? '' : undefined}
       data-censo={hasta === null ? undefined : ''}
       data-formato={estado.formato}
@@ -565,4 +572,10 @@ const ajustes: readonly AjusteDeFlotante[] = [
   },
 ];
 
-export default registrarVista(mesaDeFlotante, { Vista, viajes, ajustes });
+export default registrarVista(mesaDeFlotante, {
+  Vista,
+  viajes,
+  ajustes,
+  // Los bits de un campo se ven al tocarlo.
+  guardadaEn: (id) => CAMPO_ABIERTO.exec(id)?.[1] ?? null,
+});

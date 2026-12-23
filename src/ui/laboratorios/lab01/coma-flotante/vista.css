@@ -4,16 +4,18 @@
  */
 @layer componentes {
   .flotante {
-    --casilla-de-cinta: 1.5rem;
     display: grid;
     box-sizing: border-box;
-    /* Los 10 px son el margen que se toma `banco__desliza` para los contornos. */
-    block-size: calc(min(var(--alto-de-dibujo, 30rem), 34rem) + 10px);
+    block-size: min(var(--alto-de-dibujo, 30rem), 34rem);
     grid-template:
-      'formato' auto 'programa' auto 'variables' minmax(3.25rem, 1fr)
-      'camino' auto 'regla' auto 'avisos' auto / minmax(0, 1fr);
-    gap: 0.375rem;
-    overflow: hidden auto;
+      'formato' max-content 'programa' max-content 'variables' minmax(5.25rem, 1fr)
+      'camino' max-content 'regla' max-content 'avisos' max-content / minmax(0, 1fr);
+    gap: 0.3125rem;
+    /* A media página o en una entera cabe todo. */
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
     font: 0.8125rem / 1.35 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
 
@@ -32,8 +34,38 @@
     }
   }
 
+  /* En un teléfono, la cuenta por dentro no cabe de una vez: se desliza hasta donde acaba de pasar algo. */
+  @container banco (max-width: 28rem) {
+    .flotante {
+      block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+      margin: calc(-1 * var(--contorno));
+      padding: var(--contorno);
+      overflow: hidden auto;
+    }
+  }
+
   .flotante :where(p, figure) {
     margin: 0;
+  }
+
+  /* Todo lo que se toca mide al menos 1.5rem de alto. */
+  .flotante
+    :is(
+      .flotante__formato,
+      .flotante__linea,
+      .flotante__campo,
+      .flotante__fila,
+      .flotante__exacto,
+      .flotante__abajo,
+      .flotante__arriba,
+      .flotante__elegido,
+      .flotante__aviso,
+      .flotante__zona,
+      .flotante__pie-del-camino > p,
+      .flotante__de-mas > span
+    ) {
+    box-sizing: border-box;
+    min-block-size: 1.5rem;
   }
 
   .flotante :where(b) {
@@ -42,6 +74,7 @@
 
   .flotante__formato {
     grid-area: formato;
+    align-content: center;
     color: var(--tinta-secundaria);
     font-size: 0.75rem;
   }
@@ -51,9 +84,10 @@
   .flotante__programa {
     position: relative;
     grid-area: programa;
-    /* Tres líneas a la vista, y si hay más se corre hasta la que toca. */
-    box-sizing: border-box;
-    block-size: calc(min(var(--lineas), var(--a-la-vista, 3)) * 1.125rem + 10px);
+    /* Tres líneas a la vista, y si hay más se corre hasta la que toca. No asoma: el contorno de cada una va por dentro. */
+    margin: 0;
+    padding: 0;
+    block-size: calc(min(var(--lineas), var(--a-la-vista, 3)) * 1.5rem);
     overflow: hidden auto;
     list-style: none;
     font: 0.8125rem / 1.125rem var(--letra-codigo);
@@ -66,8 +100,9 @@
   .flotante__linea {
     display: grid;
     grid-template-columns: 1rem minmax(0, 1fr) auto auto;
-    align-items: baseline;
+    align-items: center;
     padding-inline-end: 4px;
+    outline-offset: -2px;
   }
 
   .flotante__linea code {
@@ -122,62 +157,11 @@
     overflow-wrap: anywhere;
   }
 
-  .flotante__ventana {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    overflow: auto hidden;
-    /* Hacia arriba y hacia abajo no se corre, y su margen taparía el nombre de la variable. */
-    margin-block: 0;
-    padding-block: 1px;
-  }
-
-  .flotante__ventana[data-medio='papel'] {
-    flex-wrap: wrap;
-  }
-
-  .flotante__signo {
-    display: grid;
-    flex: none;
-    box-sizing: border-box;
-    place-content: center;
-    inline-size: var(--casilla-de-cinta);
-    block-size: var(--casilla-de-cinta);
-    border: var(--trazo) solid var(--linea-firme);
-    border-radius: 50%;
-    background: var(--papel-elevado);
-    color: var(--tinta-secundaria);
-    font: 500 0.9375rem / 1 var(--letra-codigo);
-  }
-
-  .flotante__signo[data-bit='1'] {
-    border: var(--canto) solid var(--tinta);
-    background: var(--relleno);
-  }
-
-  .flotante__signo[data-bit='1'] > b:not([data-en-camino]) {
-    color: var(--en-el-relleno);
-  }
-
-  .flotante__signo[data-bit='vacio'] {
-    border-style: dashed;
-  }
-
-  /* El exponente, sobre una raya doble; la fracción, sobre una sencilla. */
-  .flotante__ventana .bits__grupo {
-    padding-block-end: 2px;
-    border-block-end: 2px solid var(--tinta-secundaria);
-  }
-
-  .flotante__ventana .bits__grupo:first-child {
-    border-block-end: 3px double var(--tinta-secundaria);
-  }
-
   .flotante__campos {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 0.5rem;
-    font: 0.75rem / 1.35 var(--letra-codigo);
+    gap: 2px 0.5rem;
+    font: 0.75rem / 1.0625rem var(--letra-codigo);
     letter-spacing: -0.03em;
   }
 
@@ -186,16 +170,47 @@
     letter-spacing: 0.08em;
   }
 
+  /* El signo, en un círculo; el exponente, sobre una raya doble, y la fracción, sobre una sencilla. */
   .flotante__campo {
+    display: grid;
+    align-items: center;
+    min-inline-size: 1.5rem;
     border-block-end: 2px solid var(--tinta-secundaria);
   }
 
   .flotante__campo[data-campo='signo'] {
-    border-block-end-style: dotted;
+    justify-items: center;
+    border: var(--trazo) dashed var(--linea-firme);
+    border-radius: 50%;
+    letter-spacing: 0;
+  }
+
+  .flotante__campo[data-campo='signo'][data-bit] {
+    border: var(--canto) solid var(--tinta-secundaria);
+  }
+
+  .flotante__campo[data-bit='1'] {
+    background: var(--relleno);
+  }
+
+  .flotante__campo[data-bit='1'] > b:not([data-en-camino]) {
+    color: var(--en-el-relleno);
   }
 
   .flotante__campo[data-campo='exponente'] {
     border-block-end: 3px double var(--tinta-secundaria);
+  }
+
+  .flotante__campo[data-abierto] {
+    background: var(--acento-tenue);
+  }
+
+  /* El primer bit en el que no coinciden las dos que se comparan. */
+  .flotante__campo u {
+    padding-inline: 2px;
+    border: var(--trazo) solid var(--tinta);
+    font-weight: var(--peso-fuerte);
+    text-decoration: none;
   }
 
   /* — El camino ——————————————————————————————————————————————————————— */
@@ -204,17 +219,18 @@
     grid-area: camino;
     display: grid;
     gap: 1px;
-    padding: 3px 5px;
+    padding: 2px 5px;
     background: var(--papel-hundido);
   }
 
   .flotante__etapa {
-    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--e2);
     font-size: 0.75rem;
     font-weight: var(--peso-fuerte);
-    line-height: 1.25;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.125rem;
   }
 
   .flotante__etapa code {
@@ -230,7 +246,7 @@
     overflow: auto hidden;
     margin-block: 0;
     padding-block: 1px;
-    font: 0.6875rem / 1.1875rem var(--letra-codigo);
+    font: 0.6875rem / 1.4375rem var(--letra-codigo);
   }
 
   .flotante__fila {
@@ -268,9 +284,14 @@
   .flotante__pie-del-camino {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: 2px var(--e2);
     font-size: 0.75rem;
+  }
+
+  .flotante__pie-del-camino > p {
+    align-content: center;
   }
 
   .flotante__de-mas {
@@ -282,7 +303,7 @@
     min-inline-size: 1.5rem;
     border: var(--trazo) dashed var(--linea-firme);
     background: var(--papel-elevado);
-    font: 0.6875rem / 1.4 var(--letra-codigo);
+    font: 0.6875rem / 1.375rem var(--letra-codigo);
     text-align: center;
   }
 
@@ -304,7 +325,7 @@
     display: grid;
     grid-template: 'exacto exacto' auto 'eje eje' 1.875rem 'abajo arriba' auto 'elegido elegido' auto / 1fr 1fr;
     font-size: 0.75rem;
-    line-height: 1.25;
+    line-height: 1.5rem;
     white-space: nowrap;
   }
 
@@ -405,7 +426,7 @@
   /* El alfiler. Mientras no se clava, espera tumbado en el borde. */
   .flotante__elegido > i {
     position: absolute;
-    inset-block-start: 1.0625rem;
+    inset-block-start: 1.625rem;
     inset-inline-start: calc(100% * var(--en));
     margin-inline-start: -0.375rem;
     /* La cabeza es solo borde, que se imprime aunque no haya fondos. */
@@ -437,11 +458,12 @@
   }
 
   .flotante__aviso {
-    padding: 1px 4px;
+    min-inline-size: 1.5rem;
+    padding-inline: 4px;
     border: var(--trazo) dashed var(--linea-firme);
     color: var(--tinta-secundaria);
     font-size: 0.6875rem;
-    line-height: 1.35;
+    line-height: 1.375rem;
   }
 
   .flotante__aviso[data-encendido] {
@@ -454,7 +476,9 @@
   /* — Los 256 de 8 bits ————————————————————————————————————————————————— */
 
   .flotante[data-censo] {
-    grid-template: 'formato' auto 'programa' auto 'variables' 3.25rem 'censo' 1fr / minmax(0, 1fr);
+    grid-template:
+      'formato' max-content 'programa' max-content 'variables' 3.5rem 'censo' minmax(max-content, 1fr)
+      / minmax(0, 1fr);
   }
 
   .flotante__censo {
@@ -491,7 +515,11 @@
     gap: var(--e2);
     align-items: center;
     font-size: 0.75rem;
-    line-height: 1.3;
+    line-height: 1.125rem;
+  }
+
+  .flotante__zona code {
+    font: 0.75rem / 1 var(--letra-codigo);
   }
 
   .flotante__zona > i {
@@ -504,13 +532,9 @@
     font-weight: var(--peso-fuerte);
   }
 
-  /* — A media página: las casillas encogen, que ahí no se cambian, y los cinco avisos caben en un renglón ——————————— */
+  /* — A media página, los cinco avisos caben en un renglón ————————————————————————————————————————— */
 
-  @container vista (inline-size < 15rem) {
-    .flotante {
-      --casilla-de-cinta: 1.25rem;
-    }
-
+  @container vista (inline-size < 17rem) {
     .flotante__variables {
       gap: 3px;
     }
@@ -519,17 +543,29 @@
       line-height: 1.15;
     }
 
-    .flotante__cuentas {
-      line-height: 1.0625rem;
-    }
-
     .flotante__avisos {
-      gap: 3px;
+      justify-content: space-between;
+      gap: 3px 2px;
     }
 
     .flotante__aviso {
-      padding: 1px 2px;
-      font-size: 0.625rem;
+      padding-inline: 1px;
+      letter-spacing: -0.03em;
+    }
+  }
+
+  /* Con la letra al doble, cada número en su renglón. */
+  @container vista (inline-size < 12rem) {
+    .flotante .flotante__regla {
+      grid-template: 'exacto' auto 'eje' 1.875rem 'abajo' auto 'arriba' auto 'elegido' auto / minmax(0, 1fr);
+      line-height: 1.125rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .flotante__etapa {
+      min-block-size: 4.5rem;
+      align-content: start;
     }
   }
 
@@ -538,28 +574,39 @@
   @container vista (inline-size >= 27rem) {
     .flotante {
       grid-template:
-        'formato avisos' auto 'programa camino' auto 'variables camino' auto 'variables regla' 1fr / minmax(
-          0,
-          1fr
-        )
-        minmax(0, 1fr);
+        'formato avisos' max-content 'programa camino' max-content 'variables camino' max-content
+        'variables regla' minmax(max-content, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
       gap: 0.5rem 1rem;
     }
 
     .flotante:not([data-por-dentro]) {
       grid-template:
-        'formato avisos' auto 'programa regla' auto 'variables regla' 1fr / minmax(0, 1fr)
-        minmax(0, 1fr);
+        'formato avisos' max-content 'programa regla' max-content 'variables regla' minmax(5rem, 1fr)
+        / minmax(0, 1fr) minmax(0, 1fr);
     }
 
     .flotante[data-censo] {
       grid-template:
-        'formato variables' auto 'programa variables' auto 'censo censo' 1fr / minmax(0, 1fr)
-        minmax(0, 1fr);
+        'formato variables' max-content 'programa variables' max-content 'censo censo' minmax(
+          max-content,
+          1fr
+        )
+        / minmax(0, 1fr) minmax(0, 1fr);
     }
 
     .flotante__censo {
-      gap: 2px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px var(--e4);
+    }
+
+    .flotante__censo > :is(.flotante__etapa, .flotante__entera) {
+      grid-column: 1 / -1;
+    }
+
+    .flotante__variables {
+      /* Lo que mide no lo pone lo que lleva dentro: se queda con el alto de la otra columna. */
+      block-size: 0;
+      min-block-size: 100%;
     }
 
     .flotante__regla {
@@ -567,14 +614,12 @@
     }
 
     .flotante__avisos {
-      flex-wrap: nowrap;
       gap: 3px;
       justify-content: end;
     }
 
     .flotante__aviso {
-      padding: 1px 2px;
-      font-size: 0.625rem;
+      padding-inline: 2px;
     }
   }
 }

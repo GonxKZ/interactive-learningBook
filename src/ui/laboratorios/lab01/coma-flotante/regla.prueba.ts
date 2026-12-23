@@ -2,7 +2,7 @@ import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import type { ConfiguracionDeFlotante } from '#dominio/laboratorios/lab01/coma-flotante/estado.ts';
 import { CON_CALMA, configurar, historia, PLAZO } from './_pruebas/historia.ts';
-import { aNumero, bitALaVista, colocar, marcasVistas } from './regla.ts';
+import { aNumero, colocar, marcasVistas, primerBitDistinto } from './regla.ts';
 
 const elFinal = (configuracion: ConfiguracionDeFlotante) => {
   const ultimo = historia(configuracion).at(-1);
@@ -61,21 +61,23 @@ describe('la regla', () => {
   });
 });
 
-describe('el bit que hay que mirar', () => {
-  it('al empezar el signo, al redondear el último, y al comparar el primero distinto', () => {
-    const bits = historia(configurar(['0.1', '0.2', '0.3'], { formato: 'binary64' })).map(({ estado }) =>
-      bitALaVista(estado, 's'),
-    );
-    expect(bits[0]).toBe(63);
-    expect(bits[2]).toBe(0);
+describe('el primer bit distinto', () => {
+  it('no hay ninguno hasta que se comparan, y después es el mismo en las dos variables', () => {
+    const pasos = historia(configurar(['0.1', '0.2', '0.3'], { formato: 'binary64' }));
+    const en = (nombre: string) => pasos.map(({ estado }) => primerBitDistinto(estado, nombre));
+    expect(
+      en('s')
+        .slice(0, -1)
+        .every((bit) => bit === null),
+    ).toBe(true);
     // 0,30000000000000004 y 0,3 son vecinos: 0x…3334 y 0x…3333.
-    expect(bits.at(-1)).toBe(2);
+    expect(en('s').at(-1)).toBe(2);
+    expect(en('c').at(-1)).toBe(2);
+    expect(en('a').at(-1)).toBeNull();
   });
 
-  it('si son iguales, o si no es ninguna de las dos, no hay ninguno distinto', () => {
-    const estado = elFinal(configurar(['1', '2', '3']));
-    expect(bitALaVista(estado, 's')).toBe(31);
-    expect(bitALaVista(estado, 'a')).toBe(0);
+  it('si son iguales no hay ninguno', () => {
+    expect(primerBitDistinto(elFinal(configurar(['1', '2', '3'])), 's')).toBeNull();
   });
 });
 

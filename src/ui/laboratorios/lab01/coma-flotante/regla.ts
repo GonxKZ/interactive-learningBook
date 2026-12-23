@@ -1,10 +1,10 @@
-/** Las cuentas del dibujo: dónde cae cada cosa en la regla y qué bits hay que tener a la vista. */
+/** Las cuentas del dibujo: dónde cae cada cosa en la regla y en qué bit se distinguen dos números. */
 import { FORMATOS, valorDe } from '#dominio/laboratorios/lab01/comun/flotante.ts';
 import type { FormatoFlotante } from '#dominio/laboratorios/lab01/comun/flotante.ts';
 import type { Racional } from '#dominio/laboratorios/lab01/comun/racional.ts';
 import type { EstadoDeFlotante } from '#dominio/laboratorios/lab01/coma-flotante/estado.ts';
 import { lugarEnElHueco, reglaDe } from '#dominio/laboratorios/lab01/coma-flotante/piezas.ts';
-import { bitsDe, formatoDe } from '#dominio/laboratorios/lab01/coma-flotante/programa.ts';
+import { bitsDe } from '#dominio/laboratorios/lab01/coma-flotante/programa.ts';
 
 /** Con seis cifras sobra para un dibujo, y así no se pasa por números que un `number` no puede guardar. */
 export const aNumero = ({ num, den }: Racional): number => Number((num * 1_000_000n) / den) / 1_000_000;
@@ -52,19 +52,12 @@ function dondeSeClava(elegido: bigint | null, laDeAbajo: bigint, abajo: number, 
   return elegido === laDeAbajo ? abajo : arriba;
 }
 
-/**
- * El bit que hay que tener a la vista en una tira que no cabe entera. Antes de empezar, el del signo. Al comparar, el
- * primero en el que se distinguen las dos variables. Si no, el último de la fracción, que es lo que cambia al redondear.
- */
-export function bitALaVista(estado: EstadoDeFlotante, nombre: string): number {
-  const f = formatoDe(estado);
-  if (estado.linea === 0 && estado.cuenta === null) return f.anchura - 1;
-  const compara = [estado.lineas[estado.linea], estado.lineas[estado.linea - 1]].find(
-    (linea) => linea?.clase === 'compara',
-  );
-  if (compara?.clase !== 'compara' || (compara.a !== nombre && compara.b !== nombre)) return 0;
+/** Al comparar, el primer bit en el que se distinguen las dos variables. `null` si son iguales o no se comparan. */
+export function primerBitDistinto(estado: EstadoDeFlotante, nombre: string): number | null {
+  const compara = estado.lineas[estado.linea - 1];
+  if (compara?.clase !== 'compara' || (compara.a !== nombre && compara.b !== nombre)) return null;
   const distintos = bitsDe(estado, compara.a) ^ bitsDe(estado, compara.b);
-  return distintos === 0n ? f.anchura - 1 : distintos.toString(2).length - 1;
+  return distintos === 0n ? null : distintos.toString(2).length - 1;
 }
 
 /** El último valor finito de 8 bits. */

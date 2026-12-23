@@ -185,6 +185,25 @@ const diseccion: Diseccion = {
     },
     {
       tipo: 'alimenta',
+      desde: 'aplicar/arriba',
+      hacia: 'velocidad',
+      explicacion:
+        'Cambia la velocidad del disco. La próxima vez que toque este contacto, aquí saldrá otra cosa.',
+    },
+    {
+      tipo: 'invalida',
+      desde: 'aplicar/abajo',
+      hacia: 'velocidad',
+      explicacion: 'Cambia también la velocidad que ya había arreglado el contacto de más abajo.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'aplicar/suelo',
+      hacia: 'masa',
+      explicacion: 'Con el suelo debajo solo se cuenta la masa de un disco.',
+    },
+    {
+      tipo: 'alimenta',
       desde: 'golpe/antes',
       hacia: 'golpe/diferencia',
       explicacion: 'Lo nuevo es la suma de ahora menos la de antes.',

@@ -1,0 +1,89 @@
+{
+  "id": "clases/orden-de-los-miembros",
+  "huella": "c7a7c9691390c7fb2698c3129c9fedb69c716f1b3cb56abf047ea8e5476b803f",
+  "huellas": {
+    "manifiesto": "4402d43478e55d581aaa26fb28c6b9945638a475f744d97a67d764c7621e1051",
+    "archivos": [
+      {
+        "nombre": "orden.cpp",
+        "huella": "0ab1f5f98b526944a6eef6aeda91550b508829fb552cf294abee998b854a99fc"
+      },
+      {
+        "nombre": "tramo.cpp",
+        "huella": "c9a82455e85ad436035cf3b34315e0680db0999deca3fb9c5b2c0b0f7f9ae9e9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:05:01.426Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 35.31
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace ancho\nnace alto\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tramo.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "tramo.cpp: In constructor ‘Tramo::Tramo(int, int)’:\ntramo.cpp:11:9: warning: ‘Tramo::inicio_’ will be initialized after [-Wreorder]\n   11 |     int inicio_;\n      |         ^~~~~~~\ntramo.cpp:10:9: warning:   ‘int Tramo::fin_’ [-Wreorder]\n   10 |     int fin_;\n      |         ^~~~\ntramo.cpp:5:5: warning:   when initialized here [-Wreorder]\n    5 |     Tramo(int inicio, int largo)\n      |     ^~~~~\ntramo.cpp:6:33: warning: member ‘Tramo::inicio_’ is used uninitialized [-Wuninitialized]\n    6 |         : inicio_{inicio}, fin_{inicio_ + largo} {}\n      |                                 ^~~~~~~\ntramo.cpp: In constructor ‘Tramo::Tramo(int, int)’:\ntramo.cpp:6:33: warning: ‘*this.Tramo::inicio_’ is used uninitialized [-Wuninitialized]\n    6 |         : inicio_{inicio}, fin_{inicio_ + largo} {}\n      |                                 ^~~~~~~\n"
+    },
+    {
+      "id": "gcc-sin-optimizar",
+      "orden": "g++ -std=c++23 -w -O0 tramo.cpp -o tramo && ./tramo && ./tramo && ./tramo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "acaba en 30719\nacaba en 31396\nacaba en 31452\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-optimizando",
+      "orden": "g++ -std=c++23 -w -O2 tramo.cpp -o tramo && ./tramo && ./tramo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "acaba en 5\nacaba en 5\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-sin-optimizar",
+      "orden": "clang++ -std=c++23 -w -O0 tramo.cpp -o tramo && ./tramo && ./tramo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "acaba en 5\nacaba en 5\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-optimizando",
+      "orden": "clang++ -std=c++23 -w -O2 tramo.cpp -o tramo && ./tramo && ./tramo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "acaba en 105\nacaba en 105\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-por-dentro",
+      "orden": "clang++ -std=c++23 -w -O2 -S tramo.cpp -o - | grep -F '$105,'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmovl\t$105, 4(%rsp)\n",
+      "errores": ""
+    }
+  ]
+}

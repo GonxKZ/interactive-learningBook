@@ -1,0 +1,29 @@
+{
+  "id": "clases/anidados",
+  "huella": "01bdc6985c4af806c1e679734c4065f2e3812f4d15a78f827d88c94cb418935e",
+  "huellas": {
+    "manifiesto": "3bb4bb80e0e0c3da7619cc40301ba6f28e66c876839bbf69b8d863aaab5dd31c",
+    "archivos": [
+      {
+        "nombre": "historial.cpp",
+        "huella": "a683edd56b2480f2b284528b8b393be701cd8ebf515dd32eb90f19464c0f72f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:42.823Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra historial.cpp -o historial && ./historial",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.75 y 6\n",
+      "errores": ""
+    }
+  ]
+}

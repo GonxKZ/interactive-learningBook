@@ -1,0 +1,74 @@
+{
+  "id": "clases/orden-de-los-miembros",
+  "titulo": "Los miembros se construyen en el orden en que se declaran",
+  "archivos": [
+    "orden.cpp",
+    "tramo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "orden",
+      "titulo": "Construir la ventana",
+      "orden": "g++ -std=c++23 orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nace ancho"
+        }
+      }
+    },
+    {
+      "id": "avisos-gcc",
+      "titulo": "Lo que avisa GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tramo.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wreorder]"
+      }
+    },
+    {
+      "id": "gcc-sin-optimizar",
+      "titulo": "GCC, sin optimizar, tres veces",
+      "orden": "g++ -std=c++23 -w -O0 tramo.cpp -o tramo && ./tramo && ./tramo && ./tramo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "gcc-optimizando",
+      "titulo": "GCC, con -O2",
+      "orden": "g++ -std=c++23 -w -O2 tramo.cpp -o tramo && ./tramo && ./tramo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "clang-sin-optimizar",
+      "titulo": "Clang, sin optimizar",
+      "orden": "clang++ -std=c++23 -w -O0 tramo.cpp -o tramo && ./tramo && ./tramo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "clang-optimizando",
+      "titulo": "Clang, con -O2",
+      "orden": "clang++ -std=c++23 -w -O2 tramo.cpp -o tramo && ./tramo && ./tramo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "clang-por-dentro",
+      "titulo": "El número que escribe Clang",
+      "orden": "clang++ -std=c++23 -w -O2 -S tramo.cpp -o - | grep -F '$105,'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "$105"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

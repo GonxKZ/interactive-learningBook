@@ -1,7 +1,7 @@
 @layer componentes {
   /* Un trozo de la tabla mide siempre lo mismo a lo ancho, y lo que cada copia tiene para ella, en proporción. */
   .numero {
-    --trozo: max(24px, min(2.25rem, calc((100cqi - 14rem) / (var(--partes) + var(--suya)))));
+    --trozo: clamp(24px, calc((100cqi - 14rem) / (var(--partes) + var(--suya))), 2.25rem);
     --fila: 24px;
     --rotulo: clamp(10px, 3.9cqi, var(--cuerpo-rotulo));
     display: flex;
@@ -40,13 +40,13 @@
   .numero-regla {
     display: flex;
     box-sizing: border-box;
-    block-size: 7px;
+    block-size: 6px;
     border: var(--trazo) solid var(--linea-firme);
     background: var(--papel);
   }
 
   .numero-grupo .numero-regla {
-    block-size: 16px;
+    block-size: 14px;
   }
 
   .numero [data-que='tabla'] {
@@ -110,18 +110,20 @@
   .numero-maquina,
   .numero-grupo {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
 
   .numero-grupo {
-    margin-block-start: 4px;
+    margin-block-start: 2px;
   }
 
   /* — Las copias, una por fila, y los trozos de la tabla, que las cruzan ———————————————————————————— */
 
   .numero-medio {
     display: grid;
-    gap: var(--e2) var(--e3);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px var(--e3);
   }
 
   .numero-cabeza,
@@ -133,14 +135,22 @@
       repeat(var(--partes), var(--trozo));
   }
 
+  /* La cabecera se queda arriba al bajar por las copias, y va con ellas si hay que moverse a lo ancho. */
   .numero-cabeza {
+    position: sticky;
+    z-index: 2;
+    inset-block-start: 0;
+    block-size: var(--cabeza);
+    background: var(--papel-elevado);
     color: var(--tinta-secundaria);
-    font-size: max(9px, 0.85em);
+    font-size: 9px;
+    line-height: var(--cabeza);
+    white-space: nowrap;
   }
 
-  .numero-cabeza > :nth-child(2) {
-    justify-self: end;
-    white-space: nowrap;
+  .numero-copias {
+    inline-size: max-content;
+    min-inline-size: 100%;
   }
 
   .numero-cabeza i {
@@ -149,9 +159,11 @@
   }
 
   .numero-ventana {
-    block-size: calc(4 * var(--fila));
-    overflow: hidden auto;
+    --cabeza: 12px;
+    block-size: calc(4 * var(--fila) + var(--cabeza));
+    overflow: auto;
     overscroll-behavior: contain;
+    scroll-padding-block-start: var(--cabeza);
     scrollbar-width: none;
     background: var(--papel-hundido);
   }
@@ -217,9 +229,7 @@
   /* — Las tres cuentas de cada copia ————————————————————————————————————————————————————————————— */
 
   .numero-cuentas {
-    block-size: calc(4 * 1.45em);
-    scroll-padding-block-start: 1.45em;
-    overflow: hidden auto;
+    overflow: auto hidden;
     scrollbar-width: none;
   }
 
@@ -227,8 +237,8 @@
     inline-size: 100%;
     margin: 0;
     border-collapse: collapse;
-    font-size: inherit;
-    line-height: 1.45;
+    font: inherit;
+    line-height: 1.3;
   }
 
   .numero-cuentas :is(th, td) {
@@ -243,12 +253,20 @@
     text-align: start;
   }
 
-  .numero-cuentas thead th {
-    position: sticky;
-    inset-block-start: 0;
-    background: var(--papel-elevado);
-    color: var(--tinta-secundaria);
+  .numero-cuentas th {
     font-weight: normal;
+  }
+
+  .numero-cuentas :is(th, td) + :is(th, td) {
+    padding-inline-start: var(--e2);
+  }
+
+  .numero-cuentas thead th {
+    color: var(--tinta-secundaria);
+  }
+
+  .numero-cuentas td {
+    font-weight: var(--peso-fuerte);
   }
 
   /* El signo de cada cuenta: todo el cuadro, su parte de tinta, o entero de tinta. */
@@ -296,7 +314,7 @@
     }
 
     .numero-medio {
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, max-content) minmax(10rem, 1fr);
       align-items: start;
     }
 

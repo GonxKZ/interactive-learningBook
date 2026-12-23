@@ -104,15 +104,15 @@ function Copias({ estado, pieza }: DeEstado) {
   const { procesos, partes } = estado;
   const ventana = useLasUltimas(procesos.length);
   return (
-    <div className="numero-copias">
-      <p className="numero-cabeza" aria-hidden>
-        <span>copia</span>
-        <span>suya</span>
-        {Array.from({ length: partes }, (_, parte) => (
-          <i key={parte}>{parte + 1}</i>
-        ))}
-      </p>
-      <div className="numero-ventana banco__desliza" ref={ventana}>
+    <div className="numero-ventana banco__desliza" ref={ventana}>
+      <div className="numero-copias">
+        <p className="numero-cabeza" aria-hidden>
+          <span>copia</span>
+          <span />
+          {Array.from({ length: partes }, (_, parte) => (
+            <i key={parte}>{parte + 1}</i>
+          ))}
+        </p>
         <div className="numero-filas">
           {procesos.map(({ n }, fila) => (
             <div
@@ -135,11 +135,12 @@ function Copias({ estado, pieza }: DeEstado) {
 }
 
 const CUENTAS = [
-  ['residente', 'residente', 'todo lo que ve'],
-  ['proporcional', 'proporcional', 'su parte'],
-  ['unica', 'única', 'solo lo suyo'],
+  ['residente', 'residente'],
+  ['proporcional', 'proporcional'],
+  ['unica', 'única'],
 ] as const;
 
+/** Las tres cuentas, con una columna por cada grupo de copias que tiene los mismos números. */
 function Cuentas({ estado }: Pick<DeEstado, 'estado'>) {
   const juntas = cuentasJuntas(estado);
   return (
@@ -153,19 +154,21 @@ function Cuentas({ estado }: Pick<DeEstado, 'estado'>) {
         <thead>
           <tr>
             <th scope="col">copia</th>
-            {CUENTAS.map(([cual, nombre]) => (
-              <th key={cual} scope="col" data-cual={cual}>
-                {nombre}
+            {juntas.map(({ copias }) => (
+              <th key={copias.join(' ')} scope="col">
+                {escribirCopias(copias)}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {juntas.map(({ copias, cuentas }) => (
-            <tr key={copias.join(' ')}>
-              <th scope="row">{escribirCopias(copias)}</th>
-              {CUENTAS.map(([cual]) => (
-                <td key={cual}>{soloNumero(cuentas[cual])}</td>
+          {CUENTAS.map(([cual, nombre]) => (
+            <tr key={cual}>
+              <th scope="row" data-cual={cual}>
+                {nombre}
+              </th>
+              {juntas.map(({ copias, cuentas }) => (
+                <td key={copias.join(' ')}>{soloNumero(cuentas[cual])}</td>
               ))}
             </tr>
           ))}

@@ -28,7 +28,7 @@ Para entender ese error hay que saber quién trabaja entre la orden y el program
 
 <Desarrolla tema="el-controlador" />
 
-El primero de la lista, `/usr/bin/gcc`, no sabe C. Lee la orden, decide qué hace falta para cumplirla, llama a los demás uno detrás de otro y al final borra los archivos que se han ido pasando. Un programa que hace ese trabajo se llama <Define id="controlador-del-compilador">controlador</Define>, *driver* en inglés. Se nota hasta en lo que ocupa.
+Con esa orden se ponen en marcha siete programas, y el primero, `/usr/bin/gcc`, no sabe C. Lee la orden, decide qué hace falta para cumplirla, llama a los demás uno detrás de otro y al final borra los archivos que se han ido pasando. Un programa que hace ese trabajo se llama <Define id="controlador-del-compilador">controlador</Define>, *driver* en inglés. Se nota hasta en lo que ocupa.
 
 <Salida ejemplo="compilar-un-programa-en-c/particulas" paso="cuanto-ocupan" />
 
@@ -138,7 +138,7 @@ Lo tuyo está al final, y casi no ha cambiado. Esta es la diferencia entre el fi
 
 <Salida ejemplo="compilar-un-programa-en-c/particulas" paso="cambios" />
 
-El comentario ha desaparecido y donde ponía `GRAVEDAD` pone `9.8f`. Desde aquí se trabaja con el número. La palabra solo volverá a salir en los mensajes de error, porque el preprocesador deja apuntado de qué línea ha salido cada trozo. Un <T id="depurador" adelanto="el programa con el que se para otro a mitad y se mira qué tiene dentro">depurador</T>, en cambio, no suele poder decirte cuánto vale `GRAVEDAD`. `rebote`, que es una <T id="variable">variable</T> con su tipo, sí llega a la etapa siguiente.
+El comentario ha desaparecido y donde ponía `GRAVEDAD` pone `9.8f`. Desde aquí se trabaja con el número. La palabra solo volverá a salir en los mensajes de error, porque el preprocesador deja apuntado de qué línea ha salido cada trozo. Un <T id="depurador" adelanto="el programa con el que se para otro a mitad y se mira qué tiene dentro">depurador</T>, en cambio, no podrá decirte cuánto vale `GRAVEDAD`, salvo que compiles con GCC y `-g3`, que guarda también las macros <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.11, `-g3`" />. `rebote`, que es una <T id="variable">variable</T> con su tipo, sí llega a la etapa siguiente.
 
 ## La misma cuenta, escrita de cuatro maneras
 
@@ -216,7 +216,7 @@ Hay una queja por cada hueco. Como el bucle da tres vueltas y eso se sabe al com
   </Respuesta>
 </Predice>
 
-De paso has aprendido a distinguir los errores. Si el mensaje habla de una línea de tu programa, lo ha escrito el compilador y el fallo está en el texto. Si dice *undefined reference*, lo ha escrito el enlazador. Cada `.c` se ha compilado sin problemas, y casi siempre lo que falta es un archivo o una biblioteca en la orden. Otras veces el nombre está escrito de una manera en la cabecera y de otra en el `.c` que lo define.
+De paso has aprendido a reconocer un error. Si dice *undefined reference*, lo ha escrito el enlazador, aunque nombre una línea de tu programa, cosa que hace cuando compilas con `-g`. En esa línea no hay ningún error de C. Cada `.c` se ha compilado sin problemas, y casi siempre lo que falta es un archivo o una biblioteca en la orden. Otras veces el nombre está escrito de una manera en la cabecera y de otra en el `.c` que lo define.
 
 ## El programa no empieza en `main`
 
@@ -259,16 +259,18 @@ En el objeto, las dos llamadas son iguales, un `e8` y cuatro ceros. La variable 
   <Opcion>Ceros, hasta que el programa arranque</Opcion>
   <Respuesta>
 
-Lo que se escribe es una distancia, y cada llamada está en un sitio.
-
-<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="rellenos" />
+Lo que se escribe es una distancia, y cada llamada está en un sitio. Detrás del `e8` hay `2c 01 00 00` en la primera, `cd 00 00 00` en la segunda y `72 00 00 00` en la tercera.
 
   </Respuesta>
 </Predice>
 
 ### La llamada a una función tuya
 
-La primera de esas líneas era en el objeto `e8 00 00 00 00`, y ahora es `e8 2c 01 00 00`. Tócala por partes.
+Estas son las llamadas de `main` en el ejecutable, y con ellas la lectura de `pasos_dados`.
+
+<Salida ejemplo="compilar-un-programa-en-c/particulas" paso="rellenos" />
+
+La primera línea era en el objeto `e8 00 00 00 00`, y ahora es `e8 2c 01 00 00`. Tócala por partes.
 
 <Diseccion id="dis-llamada-a-avanza" />
 
@@ -284,7 +286,9 @@ Así se entiende el `-0x4` de la nota. El enlazador sabe dónde está el hueco, 
 
 ### La llamada a una función de fuera
 
-`e8 5d fe ff ff` va hacia atrás. Son −419 bytes, y no llevan a `printf`, sino a un sitio del propio ejecutable que `objdump` llama `printf@plt`. El enlazador no puede poner la distancia hasta `printf` porque `printf` está en `libc.so.6`, otro archivo, que se cargará cada vez en un lugar. Lo que hace es construir una parada intermedia, un salto que lee de una casilla la dirección verdadera. Las paradas forman la <T id="plt" adelanto="la lista de paradas del ejecutable, una por cada función que está en una biblioteca">PLT</T>, y las casillas, la <T id="got" adelanto="la tabla de direcciones que se rellena al cargar el programa">GOT</T>. Las cuatro llamadas a `printf` van a la misma parada, así que al cargar el programa hay que rellenar una casilla y no cuatro.
+`e8 5d fe ff ff` va hacia atrás. Son −419 bytes, y no llevan a `printf`, sino a un sitio del propio ejecutable que `objdump` llama `printf@plt`. El enlazador no puede poner la distancia hasta `printf` porque `printf` está en `libc.so.6`, otro archivo, que se cargará cada vez en un lugar. Lo que hace es construir una parada intermedia, un salto que lee de una casilla la dirección verdadera. Las paradas forman la <T id="plt" adelanto="la lista de paradas del ejecutable, una por cada función que está en una biblioteca">PLT</T>, y las casillas, la <T id="got" adelanto="la tabla con las direcciones de lo que está en otros archivos">GOT</T>. Las cuatro llamadas a `printf` van a la misma parada, así que hay que rellenar una casilla y no cuatro.
+
+De rellenarla se ocupa el <T id="cargador">cargador</T>, y en este ejecutable espera a que alguien llame a `printf` por primera vez. El de GCC en Ubuntu las trae todas puestas antes de empezar, porque el controlador ha pasado `-z now` al enlazador <F id="06-2026-gnu-ld-linker-manual" en="§2.1, `-z now`" />. Como después ya no hay que escribir en las casillas, pueden quedar en solo lectura.
 
 ### La lectura de una variable de otro archivo
 
@@ -318,7 +322,7 @@ El código de `hypotf` no está dentro. Lo trae el <T id="cargador">cargador</T>
 
 <Salida ejemplo="compilar-un-programa-en-c/particulas" paso="al-arrancar" />
 
-A la primera la llama `_start`, y las otras dos son las nuestras. Entre corchetes va una versión. No es la de la biblioteca instalada, que aquí es la 2.43, sino la de la función que se quiere. `hypotf` tiene una que apareció en la glibc 2.35, y el ejecutable la pide por su nombre. Si lo copias a un ordenador con una glibc más antigua, el cargador dirá que no encuentra `GLIBC_2.35` y el programa no llegará a empezar. Con el mismo texto compilado allí no pasaría.
+A la primera la llama `_start`, y las otras dos son las nuestras, en el orden en que `main` las necesita. Para escribir la primera línea hace falta la rapidez, y por eso `hypotf` va antes que `printf`. Entre corchetes va una versión. No es la de la biblioteca instalada, que aquí es la 2.43, sino la de la función que se quiere. `hypotf` tiene una que apareció en la glibc 2.35, y el ejecutable la pide por su nombre. Si lo copias a un ordenador con una glibc más antigua, el cargador dirá que no encuentra `GLIBC_2.35` y el programa no llegará a empezar. Con el mismo texto compilado allí no pasaría.
 
 ## Tres bytes que nadie ha pedido
 
@@ -363,7 +367,7 @@ Clang ha metido `avanza` en `main`, ha visto que la partícula empieza siempre e
   </Respuesta>
 </Predice>
 
-Las posiciones están escritas en el ejecutable, entre las constantes.
+El compilador ha hecho las cuentas por adelantado, y las posiciones están escritas en el ejecutable, entre las constantes.
 
 <Salida ejemplo="compilar-un-programa-en-c/particulas" paso="posiciones-escritas" />
 
@@ -568,7 +572,7 @@ En el primero se repiten las tres primeras etapas de `fisica.c` y se vuelve a en
 
 En el segundo hay que recompilar los doscientos. `GRAVEDAD` ha desaparecido al preprocesar, y en los objetos no queda ningún nombre por el que preguntar, así que una herramienta prudente recompila todo lo que incluye la cabecera. Es fácil que solo uno use la constante. Si es así, basta con llevársela a `fisica.c`, o con declarar en la cabecera `extern const float gravedad;` y definirla en un solo sitio. Entonces cambiarla cuesta un archivo. A cambio, los demás no saben cuánto vale al compilar, y ya no podrán hacer cuentas con ella por adelantado.
 
-En el tercero no se repite nada. El ejecutable solo guarda el nombre de la biblioteca, y en la próxima ejecución el cargador encontrará la nueva. Si se hubiera enlazado de forma estática habría que volver a enlazar.
+En el tercero no se repite nada si la función nueva conserva su versión, que es lo normal cuando solo cambia la velocidad. El ejecutable guarda el nombre de la biblioteca y `GLIBC_2.35`, y en la próxima ejecución el cargador encontrará la nueva. Con otra versión seguiría usando la antigua, que la biblioteca conserva, hasta que lo enlazaras de nuevo. Si se hubiera enlazado de forma estática habría que volver a enlazar.
 
 La respuesta equivocada más frecuente es «en el segundo, solo `fisica.c`». Es la que daría alguien que recompila a mano, y deja a unos objetos con la gravedad de la Tierra y a otros con la de la Luna.
 

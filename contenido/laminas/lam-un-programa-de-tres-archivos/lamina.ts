@@ -480,7 +480,7 @@ const lamina: Lamina = {
       tipo: 'controla',
       desde: 'cargador',
       hacia: 'ejecutable/paradas',
-      explicacion: 'Rellena la casilla de cada parada con la dirección de la función.',
+      explicacion: 'Rellena la casilla de cada parada la primera vez que el programa pasa por ella.',
     },
     {
       tipo: 'necesita',
@@ -526,7 +526,11 @@ const lamina: Lamina = {
         },
         { pieza: 'ejecutable/necesita', texto: 'En el ejecutable apunta que hace falta `libm.so.6`.' },
         { pieza: 'cargador', texto: 'Cada vez que lo ejecutas, el cargador busca ese archivo y lo trae.' },
-        { pieza: 'libm', texto: 'Ahí está el código, y su dirección acaba en la casilla de la parada.' },
+        {
+          pieza: 'libm',
+          texto:
+            'Ahí está el código. En la primera llamada, su dirección queda escrita en la casilla de la parada.',
+        },
       ],
     },
     {

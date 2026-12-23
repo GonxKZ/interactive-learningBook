@@ -49,7 +49,7 @@ const secuencia: Secuencia = {
       llega: 5,
       texto: 'Termina con 0',
       explicacion:
-        'El 0 quiere decir que ha ido bien. Con un error de sintaxis terminaría con otro número, y `gcc` no pasaría de aquí.',
+        'El 0 quiere decir que ha ido bien. Con un error de sintaxis terminaría con otro número. `gcc` seguiría con `fisica.c`, por si también tiene errores, y no llegaría a enlazar.',
     },
     {
       id: 'ensambla-principal',

@@ -85,10 +85,14 @@ const diseccion: Diseccion = {
       nombre: '`-z relro`',
       ingles: 'relocation read-only',
       categoria: 'implementacion',
-      queEs: 'Pide que las tablas que se rellenan al cargar queden después en solo lectura.',
-      porQue: 'Quien consiguiera escribir en ellas podría desviar una llamada hacia donde quisiera.',
+      queEs: 'Pide que las tablas que se rellenan antes de empezar queden después en solo lectura.',
+      porQue:
+        'Entre ellas están las listas de funciones que se ejecutan antes y después de `main`. Quien consiguiera cambiarlas podría meter la suya.',
       capitulo: 'del-archivo-al-proceso',
-      cita: { recurso: LD, lugar: '§2.1, `-z relro`' },
+      detalle: [
+        'Las casillas de `printf` y de `hypotf` se quedan fuera, porque se rellenan más tarde, en la primera llamada. Para protegerlas hace falta también `-z now`. El GCC de Ubuntu lo pasa y Clang no.',
+      ],
+      cita: { recurso: LD, lugar: '§2.1, `-z relro` y `-z now`' },
     },
     {
       id: 'identidad',
@@ -371,7 +375,8 @@ const diseccion: Diseccion = {
       tipo: 'protege',
       desde: 'relro',
       hacia: 'interprete',
-      explicacion: 'Lo que el enlazador dinámico deja escrito en las tablas pasa a ser de solo lectura.',
+      explicacion:
+        'Lo que el enlazador dinámico ha escrito antes de que empiece el programa pasa a ser de solo lectura.',
     },
     {
       tipo: 'controla',

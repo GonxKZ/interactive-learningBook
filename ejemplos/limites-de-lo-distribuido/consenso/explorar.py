@@ -13,8 +13,7 @@ def siguientes(estado):
     vivas = tuple(p for p in TODAS if p != muerta)
     for primera in maneras(vivas):
         for segunda in maneras(vivas):
-            nuevos, ahora = ronda(valores, primera, segunda,
-                                  lambda p: 1 - par)
+            nuevos, ahora = ronda(valores, primera, segunda, 1 - par)
             junto = tuple(d if d is not None else a
                           for d, a in zip(decidido, ahora))
             yield nuevos, junto, 1 - par, muerta

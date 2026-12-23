@@ -1,28 +1,28 @@
 {
   "id": "limites-de-lo-distribuido/consenso",
-  "huella": "acf1fd6c77d9a5f907af4a1b337747b493bd6407a7997cf830a7400b9057319d",
+  "huella": "42e55dd346675f531e92d9f5b47b3c43e05d32dd99f24eaea7f6afac1ffc2455",
   "huellas": {
     "manifiesto": "6ead6f96b40f5b09f8b5d9500b19531710bb63ff800c55d8f7eaf7666ce8e2af",
     "archivos": [
       {
         "nombre": "ronda.py",
-        "huella": "8b8aed6d5a3818e152fc29bb0dca9cf2f74388f04895b959b5176f9d34e79bc5"
+        "huella": "5441cb4468696cc20d706e5f95a6fc3f1406fb2292835515355d1800df0d3cef"
       },
       {
         "nombre": "explorar.py",
-        "huella": "50da8cb9b297a2a6ab3c196165a9c065b59f130c51d1926c6b70a869ac155d79"
+        "huella": "86ddc13795ada52c78af1e69615621911c4f86b9ed76be3688d2ff7933e92ffe"
       },
       {
         "nombre": "adversario.py",
-        "huella": "46ed889e77ee224b483ccf524727f5f558d628dbb8c176b4ad9b52fd490f824a"
+        "huella": "06b188dc5e78ff53ff43762572e1ab0e593d39a7ca66604fd6ed507de4607bae"
       },
       {
         "nombre": "salidas.py",
-        "huella": "6294050e95a989be21a553a817a2fb2671c46c45be5b63d2989ea3aab661c977"
+        "huella": "bc28fee6f754438cee62068e80bcb78472f50ed606759641062407447a9e370e"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:15:18.180Z",
+  "ejecutado": "2026-12-23T06:45:12.552Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -50,7 +50,7 @@
       "orden": "python3 salidas.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "si la red se calma, con las tres vivas se decide en 1 ronda como mucho\nsi la red se calma, con una muerta     se decide en 2 rondas como mucho\n\ncon monedas, rondas y probabilidad de seguir sin decidir\n   1   1,0000\n   2   0,7500\n   3   0,5625\n   5   0,3164\n  10   0,0751\n  20   0,0042\n",
+      "salida": "si la red se calma, con las tres vivas se decide en 1 ronda como mucho\nsi la red se calma, con una muerta     se decide en 2 rondas como mucho\n\ncon monedas, rondas y probabilidad de seguir sin decidir\n   1   1,0000\n   2   0,8750\n   3   0,8125\n   5   0,7070\n  10   0,4999\n  20   0,2499\n  40   0,0624\n",
       "errores": ""
     }
   ]

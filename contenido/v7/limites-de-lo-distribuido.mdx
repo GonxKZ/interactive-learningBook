@@ -45,7 +45,7 @@ Antes de demostrar algo hay que decir qué puede fallar. Con los enlaces de red 
 
 El enlace fiable entrega todo lo que se manda y nada más, aunque puede tardar y cambiar el orden. En el <Define id="enlace-con-perdidas-justas">enlace con pérdidas justas</Define> los mensajes se pierden y se repiten, pero no hay ninguno que se pierda siempre. Si insistes, acaba llegando. Y en el arbitrario hay alguien en medio que puede leer, cambiar, inventar y tirar lo que quiera.
 
-Se puede pasar de uno a otro. TLS convierte el arbitrario en uno con pérdidas justas, porque quien está en medio ya no puede leer ni cambiar nada, y solo le queda cortar. El segundo se convierte en el primero con dos cosas que ya usa TCP, repetir hasta que haya acuse y tirar los repetidos. Hacen falta las dos. La tienda le pide un cobro al banco, y esto es lo que hace cada uno:
+Se puede pasar de uno a otro. TLS convierte el arbitrario en uno con pérdidas justas si quien está en medio no corta para siempre, porque ya no puede leer ni cambiar nada y lo único que le queda es tirar mensajes. El segundo se convierte en el primero con dos cosas que ya usa TCP, repetir hasta que haya acuse y tirar los repetidos. Hacen falta las dos. La tienda le pide un cobro al banco, y esto es lo que hace cada uno:
 
 <Codigo ejemplo="limites-de-lo-distribuido/mensajes" archivo="enlace.py" region="tienda" />
 
@@ -55,7 +55,7 @@ Hemos probado todo lo que le puede pasar a cuatro intentos, siempre que alguno a
 
 Sin reintentar, a veces no se cobra. Reintentando se cobra siempre, y a veces de más, porque lo que se perdió fue el acuse. Lo arregla que el banco apunte los pedidos que ya ha cobrado. La cuarta fila vuelve a fallar aunque el enlace sea el mismo, y de eso va el apartado siguiente.
 
-TCP hace esto con los bytes de una conexión y se rinde al cabo de un rato, normalmente alrededor de un minuto. Si el corte dura más, o si la conexión se cierra y se abre otra, tiene que hacerlo el programa.
+TCP hace esto con los bytes de una conexión y al cabo de un rato se rinde <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.3, p. 18" />. Si el corte dura más, o si la conexión se cierra y se abre otra, tiene que hacerlo el programa.
 
 ## Caerse, volver y mentir
 
@@ -97,7 +97,7 @@ Desde fuera, una máquina muerta, una que está parada, un latido perdido y uno 
 
 Con un plazo corto, cualquier retraso es una muerte. Con uno largo, el día que se muera de verdad se tardarán cinco segundos en reaccionar. Las pausas nos las hemos inventado, de entre dos décimas y cuatro segundos, y en un sistema real nadie te dice cuánto dura la más larga.
 
-La última línea hace otra cosa. Cada vez que da por muerta a la máquina y resulta que no, dobla el plazo. Se ha equivocado cinco veces y ya no se equivoca más, porque el plazo ha pasado de lo que dura cualquier pausa. Con eso se consigue lo que se llama un detector perfecto a la larga. Puede equivocarse al principio, en las dos direcciones, y llega un momento a partir del cual acierta siempre. Lo que no puede es decirte si ese momento ya ha llegado.
+La última línea hace otra cosa. Cada vez que da por muerta a la máquina y resulta que no, dobla el plazo. Se ha equivocado cinco veces en toda la hora. Todavía le puede quedar una, porque el plazo está en 3840 milisegundos y las pausas llegan a cuatro segundos. Si la hay, el siguiente ya será más largo que cualquier pausa. Con eso se consigue lo que se llama un detector perfecto a la larga. Puede equivocarse al principio, en las dos direcciones, y llega un momento a partir del cual acierta siempre. Lo que no puede es decirte si ese momento ya ha llegado.
 
 ## Elegir todas lo mismo
 
@@ -117,9 +117,9 @@ Este es un protocolo para tres máquinas que eligen entre 0 y 1. Va por rondas, 
 
 <Codigo ejemplo="limites-de-lo-distribuido/consenso" archivo="ronda.py" region="ronda" />
 
-Una máquina no puede esperar a oír a las otras dos, porque una podría estar muerta y se quedaría esperando para siempre. En cuanto ha oído a una sigue adelante. Lo que llegue tarde se tira.
+Una máquina no puede esperar a oír a las otras dos, porque una podría estar muerta y se quedaría esperando para siempre. Espera un plazo por si llegan los dos mensajes, y cuando se acaba sigue con los que tenga, siempre que haya por lo menos uno. Lo que llegue tarde se tira.
 
-Con eso basta para que no se decidan nunca dos cosas distintas. Si alguna decide es porque ha visto dos propuestas iguales, y siendo tres, cualquier otra ha tenido que oír por lo menos una de las dos. Así que en la ronda siguiente todas tienen ese valor. No nos hemos fiado y hemos recorrido todo lo que puede pasar, con cualquier retraso y con una máquina que se muera en cualquier momento:
+Con eso basta para que no se decidan nunca dos cosas distintas, esté bien puesto el plazo o no. En una misma ronda no se pueden proponer el 0 y el 1, porque harían falta dos máquinas con cada valor y solo hay tres. Si alguna decide es porque ha visto dos propuestas iguales, y cualquier otra ha tenido que oír por lo menos una de las dos. Así que en la ronda siguiente todas tienen ese valor. No nos hemos fiado y hemos recorrido todo lo que puede pasar, con cualquier retraso y con una máquina que se muera en cualquier momento:
 
 <Salida ejemplo="limites-de-lo-distribuido/consenso" paso="explorar" />
 
@@ -142,7 +142,7 @@ Un protocolo de consenso tiene que aguantar que se muera una máquina, porque si
 
 Lo demostraron Michael Fischer, Nancy Lynch y Michael Paterson, y se conoce por sus iniciales como la <Define id="imposibilidad-flp">imposibilidad de FLP</Define>. Dice que ningún protocolo de consenso puede garantizar que acaba si se cumplen estas condiciones <F id="16_pap_1985_fischer_lynch_paterson_impossibility_consensus_flp" en="pp. 2-4" />:
 
-- El sistema es asíncrono. No hay relojes en común ni plazos, y no se puede saber si alguien ha muerto.
+- El sistema es asíncrono. No hay relojes en común, un mensaje puede tardar más que cualquier plazo, y no se puede saber si alguien ha muerto.
 - Las máquinas son deterministas. Lo que hacen depende solo de lo que han visto.
 - Puede morirse una, sin avisar. No mienten.
 - La red es buena. Entrega todos los mensajes, una vez cada uno, aunque tarde lo que quiera.
@@ -161,11 +161,11 @@ Si lo da la propia P, déjala callada justo ahí. Las demás no saben si ha muer
 
 Con eso está hecho. Quien reparta los mensajes coge el más antiguo, busca cómo entregarlo acabando en una bivalente, y vuelve a empezar con el siguiente. Todos los mensajes llegan, no se muere nadie, y no se decide nunca.
 
-En nuestro protocolo se puede ver. Hay seis estados bivalentes, y desde los seis hay una ronda que lleva a otro. Este programa los busca, eligiendo solo a quién oye a tiempo cada máquina. `A←B` es que A ha oído a B:
+En nuestro protocolo se puede ver. Hay seis estados bivalentes, y desde los seis hay una ronda que lleva a otro. Este programa los busca, eligiendo solo a quién ha oído cada máquina cuando se le acaba el plazo. `A←B` es que A ha oído a B:
 
 <Salida ejemplo="limites-de-lo-distribuido/consenso" paso="adversario" />
 
-A la tercera ronda están como al principio. Los mensajes que faltan llegan después, cuando ya no cuentan. Prueba tú a repartirlos:
+A la tercera ronda están como al principio. Los mensajes que faltan llegan después del plazo, cuando ya no cuentan. Prueba tú a repartirlos:
 
 <Instrumento id="ins-configuraciones-bivalentes" escena="tres-maquinas" />
 
@@ -179,13 +179,13 @@ Cada condición es una puerta. Con el mismo protocolo se pueden probar dos:
 
 <Salida ejemplo="limites-de-lo-distribuido/consenso" paso="salidas" />
 
-La primera es la sincronía parcial. Mientras los mensajes van como quieren puede no decidirse nada, y en cuanto la red se calma y cada máquina oye a todas las que quedan vivas, se acaba en un par de rondas. Esté como esté al calmarse, porque el programa lo ha mirado desde todos los estados.
+La primera es la sincronía parcial. Mientras los mensajes tarden más que el plazo puede no decidirse nada. Cuando la red se calma el plazo basta, cada máquina oye a todas las que quedan vivas y se acaba en un par de rondas, esté como esté al calmarse, porque el programa lo ha mirado desde todos los estados. Como nadie sabe cuánto tarda una red en calma, lo normal es alargar el plazo cada vez que se queda corto, igual que hacía el detector.
 
-La segunda es dejar de ser determinista. Donde antes se cambiaba al valor que tocaba, ahora cada máquina tira una moneda. Quien reparte los mensajes ve todas las que han salido y hace lo peor que puede, y ni así. En cada ronda hay por lo menos una posibilidad entre cuatro de que las monedas coincidan, y la probabilidad de seguir sin decidir se va haciendo todo lo pequeña que quieras. Michael Ben-Or lo publicó el mismo año en que se presentó este resultado, y el artículo lo cita <F id="16_pap_1985_fischer_lynch_paterson_impossibility_consensus_flp" en="p. 8, ref. 2" />. Lo que se pierde es la palabra «siempre», que se cambia por «con probabilidad 1».
+La segunda es dejar de ser determinista. Donde antes se cambiaba al valor que tocaba, ahora cada máquina tira una moneda. Quien reparte los mensajes ve cada moneda en cuanto sale. Puede dejar a una máquina atrás, esperar a lo que les salga a las otras dos y elegir entonces a quién ha oído la rezagada. El programa busca lo peor que puede hacer en cada paso, y ni así aguanta. Cada diez rondas, la probabilidad de seguir sin decidir se queda en la mitad, y con las suficientes es todo lo pequeña que quieras. Michael Ben-Or lo publicó el mismo año en que se presentó este resultado, y el artículo lo cita <F id="16_pap_1985_fischer_lynch_paterson_impossibility_consensus_flp" en="p. 8, ref. 2" />. Lo que se pierde es la palabra «siempre», que se cambia por «con probabilidad 1».
 
 La tercera puerta son los detectores de fallos. No hace falta que acierten. Basta con que a la larga dejen de equivocarse, y para eso ya hemos visto que hace falta que la red se calme.
 
-<C id="paxos">Paxos</C> y <C id="raft">Raft</C> salen por la primera. Cuando deciden, deciden bien, pase lo que pase con los relojes y con la red. Los plazos solo sirven para saber cuándo volver a intentarlo. Si la red está muy mal pueden pasarse un rato sin avanzar, y FLP dice que eso no se puede quitar del todo. Hacerlo al revés, y decidir algo para no quedarse parado, es como se acaba con dos máquinas que mandan a la vez.
+<C id="paxos">Paxos</C> y <C id="raft">Raft</C> salen por la primera. Cuando deciden, deciden bien, pase lo que pase con los relojes y con la red. Los plazos cuentan para lo que tardan en decidir, y nunca para qué deciden. Si la red está muy mal pueden pasarse un rato sin avanzar, y FLP dice que eso no se puede quitar del todo. Hacerlo al revés, y decidir algo para no quedarse parado, es como se acaba con dos máquinas que mandan a la vez.
 
 ## Una conjetura sobre servicios web
 
@@ -347,9 +347,9 @@ Con dos personas, dos datos y dos operaciones cada una se pueden probar todas la
 
 <Salida ejemplo="limites-de-lo-distribuido/historias" paso="todas" />
 
-Cada promesa incluye a la siguiente, porque no ha salido ninguna historia que cumpla una y no la que tiene a su derecha.
+Cada promesa incluye a la siguiente. Un orden que respeta el reloj es también un orden para todos. Y si hay un orden para todos, al quitar las lecturas de los demás queda uno para cada persona, en el que cada cosa va detrás de lo que ha podido influir en ella. En la tabla se ve que al revés no vale, porque en cada paso hay historias que se quedan fuera.
 
-La causal tiene algo que las otras dos no tienen. Una copia aislada puede seguir contestando y cumplirla, porque le basta con no enseñar nada cuya causa no tenga. Para eso sirven los <T id="reloj-vectorial">relojes vectoriales</T>. Brewer cita un resultado que dice que, si se elige estar siempre disponible, no se puede prometer mucho más <F id="16_pap_2012_brewer_cap_twelve_years_later" en="«Managing partitions»" />.
+La causal tiene algo que las otras dos no tienen. Una copia aislada puede seguir contestando y cumplirla para quien siga hablando con ella, porque le basta con no enseñar nada cuya causa no tenga. Para eso sirven los <T id="reloj-vectorial">relojes vectoriales</T>. Quien cambia de copia ha podido ver en la otra algo que aquí no ha llegado, y a ese hay que hacerle esperar. Brewer cita un resultado que dice que, si se elige estar siempre disponible, no se puede prometer mucho más <F id="16_pap_2012_brewer_cap_twelve_years_later" en="«Managing partitions»" />.
 
 ## Lo que nota una persona
 
@@ -380,11 +380,11 @@ La <Define id="consistencia-eventual">consistencia eventual</Define> dice que, s
 
 (En inglés, *eventually* quiere decir «al final, tarde o temprano». «A la larga» sería mejor traducción, pero ya es tarde para cambiarla.)
 
-Así que cuando una base de datos la anuncia hay que preguntar dos cosas más. La primera es qué hace si dos personas cambian lo mismo a la vez. Lo más corriente es quedarse con el que tenga la hora más reciente, que hace iguales a todas las copias a costa de borrar un cambio, y <C id="relojes-logicos">a veces no es el más antiguo</C>. La segunda es qué promete mientras tanto. Se puede ofrecer consistencia eventual y además lecturas monótonas, o causal.
+Así que cuando una base de datos la anuncia hay que preguntar dos cosas más. La primera es qué hace si dos personas cambian lo mismo a la vez. Lo más corriente es quedarse con el que tenga la hora más reciente, que hace iguales a todas las copias a costa de borrar uno de los dos cambios. Como los relojes no van a la par, <C id="relojes-logicos">a veces se borra el más nuevo</C>. La segunda es qué promete mientras tanto. Se puede ofrecer consistencia eventual y además lecturas monótonas, o causal.
 
 La consistencia eventual fuerte añade algo que sí se puede comprobar. Dos copias que han recibido los mismos cambios están igual, aunque los hayan recibido en distinto orden y sin esperar a hablar con nadie. Ya no hay un «ya se pondrán de acuerdo», porque no tienen nada que acordar. Hay tipos de datos hechos para eso, y se cuentan en <C id="crdt" />.
 
-Puestas en fila, lo que cuesta cada una es a quién hay que esperar. Para el consenso y para comparar e intercambiar hay que esperar a una mayoría, y que la red se calme. Para leer y escribir de forma linealizable basta con la mayoría. Para la causal y la eventual no hay que esperar a nadie <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.3, p. 78" />.
+Puestas en fila, lo que cuesta cada una es a quién hay que esperar. Para el consenso y para comparar e intercambiar hay que esperar a una mayoría, y que la red se calme. Para leer y escribir de forma linealizable basta con la mayoría. Para la causal y la eventual no hay que esperar a nadie, si cada persona sigue siempre en su copia <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.3, p. 78" />.
 
 ## Lo que dejó de valer al salir de la máquina
 

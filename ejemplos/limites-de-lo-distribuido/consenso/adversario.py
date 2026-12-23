@@ -16,8 +16,7 @@ def retrasa(valores, par, alcanza):
     """Busca una ronda en la que nadie decida y sigan cabiendo las dos
     decisiones. No mata a nadie, solo elige qué llega a tiempo."""
     for primera, segunda in product(maneras(TODAS), repeat=2):
-        nuevos, decide = ronda(valores, primera, segunda,
-                               lambda p: 1 - par)
+        nuevos, decide = ronda(valores, primera, segunda, 1 - par)
         estado = nuevos, decide, 1 - par, None
         if decide == (None,) * 3 and len(alcanza[estado]) == 2:
             return nuevos, primera, segunda

@@ -607,7 +607,7 @@ const c05 = planificar({
   ],
   hitos: ['ms-2006-game-loop-physics-bvh'],
   laminas: ['lam-linea-de-tiempo-del-bucle'],
-  instrumentos: ['ins-paso-de-tiempo', 'ins-lockstep-y-prediccion'],
+  instrumentos: ['ins-lockstep-y-prediccion'],
   terminos: [
     'bucle-de-juego',
     'paso-de-tiempo-fijo',

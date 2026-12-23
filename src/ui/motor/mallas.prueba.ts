@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Hoja } from '#dominio/montaje/montaje.ts';
 import { mallaDeHoja } from './hojas.ts';
-import { crearMallas } from './mallas.ts';
+import { MALLAS } from './mallas.ts';
 import type { Malla } from './mallas.ts';
 
 type Punto = readonly [number, number, number];
@@ -56,7 +56,7 @@ function rendijas(caras: readonly (readonly [Punto, Punto, Punto])[]): number {
 }
 
 describe('las formas', () => {
-  const mallas = crearMallas();
+  const mallas = Object.fromEntries([...MALLAS].map(([nombre, crear]) => [nombre, crear()]));
   const de = (nombre: string): Malla => {
     const malla = mallas[nombre];
     if (malla === undefined) throw new Error(`Falta la malla «${nombre}»`);

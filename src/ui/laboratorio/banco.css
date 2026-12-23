@@ -430,9 +430,22 @@
         0 2px 3px -1px var(--sombra-leve);
     }
 
-    /* La tira va con la segunda, que es la que tiene encima. */
+    /*
+     * La tira va con la segunda, que es la que tiene encima. En bloque: en una rejilla, si la tira no cabe, Chrome no
+     * vuelve atrás a cortar entre las dos historias, y la parte a ella.
+     */
+    .banco__hoja:has(> .banco__historias[data-dos]),
+    .banco__historias[data-dos] {
+      display: block;
+    }
+
+    .banco__historias[data-dos] > .banco__historia + .banco__historia {
+      margin-block-start: var(--e4);
+    }
+
     .banco__historias[data-dos] + .tira {
       break-before: avoid;
+      margin-block-start: var(--e4);
     }
   }
 
@@ -761,16 +774,25 @@
 
   /* — Al pie, lo que no puede fallar —————————————————————————————————————— */
 
+  /*
+   * En bloque y sin atar unas a otras: si todas tuvieran que ir juntas, saltarían de página y dejarían la anterior casi en
+   * blanco. Cada una sí va entera.
+   */
   .banco__invariantes {
-    display: grid;
-    break-inside: avoid;
-    gap: var(--e1);
     align-content: end;
     padding-block-start: var(--e2);
     color: var(--tinta-secundaria);
     font-size: 0.9em;
     /* El filete corto de las notas al pie. */
     background: linear-gradient(var(--linea-firme) 0 0) 0 0 / 5rem 1px no-repeat;
+  }
+
+  .banco__invariantes > li {
+    break-inside: avoid;
+  }
+
+  .banco__invariantes > li + li {
+    margin-block-start: var(--e1);
   }
 
   .banco__sello::after {

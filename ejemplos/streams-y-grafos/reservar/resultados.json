@@ -1,0 +1,37 @@
+{
+  "id": "streams-y-grafos/reservar",
+  "huella": "5d10c5b74477d3e8f9fdf059cb67c9d7f9898daf8c28487d1031e634ca1fb525",
+  "huellas": {
+    "manifiesto": "99c66d9c4eb22d405201752f08692e7c72300b6755037beee3f3906c01a1b4f5",
+    "archivos": [
+      {
+        "nombre": "reservar.cu",
+        "huella": "793f4b87f83085b1034adb1eba428a9bb75ada62669d07bf7840403614380280"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:22:29.955Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.87
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 reservar.cu -o reservar && ./reservar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                             Async, esperando     Async, esperando\n   MiB       cudaMalloc            Async       en cada vuelta         y con umbral\n     1         331.5 us          20.0 us             923.4 us              15.4 us\n    16         482.6 us          17.0 us             892.1 us              14.8 us\n   256        5005.8 us          77.1 us            7929.1 us              16.5 us\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "streams-y-grafos/escondidas",
+  "huella": "2863f59daa888af1cb881f6298c4aaca24ab931b65e44475f58f34a7a4fb5625",
+  "huellas": {
+    "manifiesto": "658294a2567e66009ca93c517581d425df44e360579d379524384da27bd25dfb",
+    "archivos": [
+      {
+        "nombre": "escondidas.cu",
+        "huella": "ed6798dc2b26f7009a05da958fdc6a99dbdd89a919174bf19b55f077b392ef78"
+      },
+      {
+        "nombre": "bucle.cu",
+        "huella": "2ec9bb05a3ce38418e1188e2261d5c6434e44cfd9a5e49d83acf86244a844c2d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:24:11.377Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 71.48
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 escondidas.cu -o escondidas && ./escondidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                          GPU libre    NonBlocking         normal\nun kernel en otro stream                    0.01 ms        0.01 ms        0.01 ms\nun kernel sin decir stream                  0.01 ms        0.01 ms        0.02 ms\ncudaMemcpyAsync, fijada                     0.01 ms        0.02 ms        0.04 ms\ncudaMemcpyAsync, malloc                     2.94 ms        3.12 ms        3.16 ms\ncudaMemcpy, fijada                          1.51 ms        1.52 ms       21.47 ms\ncudaMemset                                  0.01 ms        0.01 ms        0.03 ms\ncudaMalloc                                  0.20 ms        0.30 ms        0.53 ms\ncudaMalloc y cudaFree                       0.47 ms       20.42 ms       20.46 ms\ncudaMallocAsync y cudaFreeAsync             0.59 ms        0.43 ms        0.53 ms\ncudaMallocHost y cudaFreeHost              57.64 ms       52.49 ms       41.23 ms\ncudaStreamCreate                            0.01 ms        0.01 ms        0.04 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 bucle.cu -o bucle && nsys profile -t cuda -f true -o registro ./bucle > /dev/null 2>&1 && nsys stats -q --report cuda_api_sum --format csv registro.nsys-rep 2> /dev/null | LC_ALL=C awk -F, 'NR == 1 { printf \"%-18s %10s %12s\\n\", \"llamada\", \"veces\", \"ms en total\" } $3 == 100 && /Launch|Malloc|Free/ { printf \"%-18s %10d %12.1f\\n\", $NF, $3, $2 / 1e6 }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llamada                 veces  ms en total\ncudaFree                  100        333.1\ncudaMalloc                100         44.7\ncudaLaunchKernel          100          9.8\n",
+      "errores": ""
+    }
+  ]
+}

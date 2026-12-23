@@ -1,0 +1,65 @@
+{
+  "id": "propiedad-en-rust/llamar",
+  "titulo": "Entregar un valor a una función",
+  "archivos": [
+    "entregar.rs",
+    "devolver.rs",
+    "prestar.rs",
+    "tirar.rs",
+    "a-mano.rs"
+  ],
+  "pasos": [
+    {
+      "id": "entregar",
+      "titulo": "Usarlo después de entregarlo",
+      "orden": "rustc --edition 2024 entregar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0382]"
+      }
+    },
+    {
+      "id": "devolver",
+      "titulo": "Pedirlo de vuelta",
+      "orden": "rustc --edition 2024 devolver.rs && ./devolver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "«hola» tiene 4"
+        }
+      }
+    },
+    {
+      "id": "prestar",
+      "titulo": "Prestarlo",
+      "orden": "rustc --edition 2024 prestar.rs && ./prestar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "«hola» tiene 4"
+        }
+      }
+    },
+    {
+      "id": "tirar",
+      "titulo": "Una función que no hace nada",
+      "orden": "rustc --edition 2024 tirar.rs && ./tirar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se destruye a\núltima línea"
+        }
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Llamar al destructor",
+      "orden": "rustc --edition 2024 a-mano.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0040]"
+      }
+    }
+  ],
+  "determinista": true
+}

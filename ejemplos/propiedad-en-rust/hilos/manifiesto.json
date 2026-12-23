@@ -1,0 +1,31 @@
+{
+  "id": "propiedad-en-rust/hilos",
+  "titulo": "Un hilo que mira lo que es de otro",
+  "archivos": [
+    "suelto.rs",
+    "dentro.rs"
+  ],
+  "pasos": [
+    {
+      "id": "suelto",
+      "titulo": "Un hilo suelto",
+      "orden": "rustc --edition 2024 suelto.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0373]"
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "Hilos que acaban antes que sus datos",
+      "orden": "rustc --edition 2024 dentro.rs && ./dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[14, 16, 18]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

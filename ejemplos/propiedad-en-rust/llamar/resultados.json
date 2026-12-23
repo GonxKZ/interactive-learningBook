@@ -1,0 +1,77 @@
+{
+  "id": "propiedad-en-rust/llamar",
+  "huella": "3827afae1c35efafa477900d291393c4c01af3f2f1bd0fe04e3c1ffdc5e0eb32",
+  "huellas": {
+    "manifiesto": "4730a21ec2ccf7553991ce6ee14b58617b710e2b27f1bfddb2dd30e3938aa28c",
+    "archivos": [
+      {
+        "nombre": "entregar.rs",
+        "huella": "ff965667de4d8d75de81a012a791c88940611ead6e1ff5f38c77f8aa15bb3faa"
+      },
+      {
+        "nombre": "devolver.rs",
+        "huella": "08d3b1b72ba5b890c69e242a297bddf8bdd848c6f4e584c3673393da27871d6f"
+      },
+      {
+        "nombre": "prestar.rs",
+        "huella": "16cc4ed48ba4482e3d7690783e1a1586da88f3f460edd589ec1aa0a589fa1895"
+      },
+      {
+        "nombre": "tirar.rs",
+        "huella": "898fb15635f0e54ab7171e09a5bcc61d8f921eac6836ee5ce8670a41a7d22686"
+      },
+      {
+        "nombre": "a-mano.rs",
+        "huella": "4d7324272c4cfd96b50dac4768fa5113761aa6f73eff6cda6763a7220bc3882f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:34.123Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "entregar",
+      "orden": "rustc --edition 2024 entregar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `nota`\n --> entregar.rs:8:17\n  |\n6 |     let nota = String::from(\"hola\");\n  |         ---- move occurs because `nota` has type `String`, which does not implement the `Copy` trait\n7 |     let cuantas = contar(nota);\n  |                          ---- value moved here\n8 |     println!(\"«{nota}» tiene {cuantas}\");\n  |                 ^^^^ value borrowed here after move\n  |\nnote: consider changing this parameter type in function `contar` to borrow instead if owning the value isn't necessary\n --> entregar.rs:1:18\n  |\n1 | fn contar(texto: String) -> usize {\n  |    ------        ^^^^^^ this parameter takes ownership of the value\n  |    |\n  |    in this function\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n7 |     let cuantas = contar(nota.clone());\n  |                              ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    },
+    {
+      "id": "devolver",
+      "orden": "rustc --edition 2024 devolver.rs && ./devolver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«hola» tiene 4\n",
+      "errores": ""
+    },
+    {
+      "id": "prestar",
+      "orden": "rustc --edition 2024 prestar.rs && ./prestar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«hola» tiene 4\n",
+      "errores": ""
+    },
+    {
+      "id": "tirar",
+      "orden": "rustc --edition 2024 tirar.rs && ./tirar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se destruye a\núltima línea\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "rustc --edition 2024 a-mano.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0040]: explicit use of destructor method\n  --> a-mano.rs:11:7\n   |\n11 |     a.drop();\n   |       ^^^^ explicit destructor calls not allowed\n   |\nhelp: consider using `drop` function\n   |\n11 -     a.drop();\n11 +     drop(a);\n   |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0040`.\n"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "propiedad-en-rust/orden",
+  "titulo": "En qué orden se destruye",
+  "archivos": [
+    "orden.rs"
+  ],
+  "pasos": [
+    {
+      "id": "campos",
+      "titulo": "Variables y campos",
+      "orden": "rustc --edition 2024 orden.rs && ./orden campos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se destruye b\n  se destruye primero\n  se destruye segundo\n  se destruye a"
+        }
+      }
+    },
+    {
+      "id": "repetido",
+      "titulo": "El mismo nombre dos veces",
+      "orden": "./orden repetido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se destruye la segunda x\n  se destruye la primera x"
+        }
+      }
+    },
+    {
+      "id": "reasignar",
+      "titulo": "Otro valor en la misma variable",
+      "orden": "./orden reasignar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se destruye el valor viejo\n  después, el valor nuevo"
+        }
+      }
+    },
+    {
+      "id": "raya",
+      "titulo": "Con una raya",
+      "orden": "./orden raya",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se destruye el de la raya\n  última línea"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

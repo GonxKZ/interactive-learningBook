@@ -1,0 +1,66 @@
+{
+  "id": "propiedad-en-rust/olvidar",
+  "huella": "8bd8f0afe4a85497a55023f4b4ff8d1845213bf11d9916892957360dd5a21847",
+  "huellas": {
+    "manifiesto": "a28669e06850ea271dba7717b1709e2db6aa7a34a3d34c58498bae137ec87358",
+    "archivos": [
+      {
+        "nombre": "olvidar.rs",
+        "huella": "a0d537f441cd67f8b15ead37c9b13b105819a39c8efff6cbb2fa8196934c83cd"
+      },
+      {
+        "nombre": "fuga.rs",
+        "huella": "2deb181138b054212d62be343b6f46c00d2d2b70cc5c73dd45b99f4751bcf7e4"
+      },
+      {
+        "nombre": "ciclo.rs",
+        "huella": "80dfb5838c87250b0d7a32538305902f2d5a061d8e122057ffb06ae564301604"
+      },
+      {
+        "nombre": "vaciar.rs",
+        "huella": "4988ca104875b5e82c17f443682d0b25a8ea6b9d23f3d4f9b98c9fca603c2cd6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:44.846Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "olvidar",
+      "orden": "rustc --edition 2024 olvidar.rs && ./olvidar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "última línea\nse destruye b\n",
+      "errores": ""
+    },
+    {
+      "id": "fuga",
+      "orden": "rustc --edition 2024 fuga.rs && valgrind ./fuga 2>&1 | sed -n 's/^==[0-9]*== *\\(.* lost:.*\\)/\\1/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "definitely lost: 1,005,000 bytes in 2 blocks\nindirectly lost: 0 bytes in 0 blocks\npossibly lost: 0 bytes in 0 blocks\n",
+      "errores": ""
+    },
+    {
+      "id": "ciclo",
+      "orden": "rustc --edition 2024 ciclo.rs && ./ciclo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "última línea\nse destruye suelto\n",
+      "errores": ""
+    },
+    {
+      "id": "vaciar",
+      "orden": "rustc --edition 2024 vaciar.rs && ./vaciar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  se destruye 1\nquedan 0\n",
+      "errores": ""
+    }
+  ]
+}

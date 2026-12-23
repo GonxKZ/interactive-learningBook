@@ -1,0 +1,57 @@
+{
+  "id": "propiedad-en-rust/olvidar",
+  "titulo": "Destructores que no se ejecutan",
+  "archivos": [
+    "olvidar.rs",
+    "fuga.rs",
+    "ciclo.rs",
+    "vaciar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "olvidar",
+      "titulo": "Olvidar un valor",
+      "orden": "rustc --edition 2024 olvidar.rs && ./olvidar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "última línea\nse destruye b"
+        }
+      }
+    },
+    {
+      "id": "fuga",
+      "titulo": "Contar lo que se pierde",
+      "orden": "rustc --edition 2024 fuga.rs && valgrind ./fuga 2>&1 | sed -n 's/^==[0-9]*== *\\(.* lost:.*\\)/\\1/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "definitely lost: 1,005,000 bytes in 2 blocks"
+        }
+      }
+    },
+    {
+      "id": "ciclo",
+      "titulo": "Dos que se sujetan",
+      "orden": "rustc --edition 2024 ciclo.rs && ./ciclo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "última línea\nse destruye suelto"
+        }
+      }
+    },
+    {
+      "id": "vaciar",
+      "titulo": "Olvidar a mitad de vaciar",
+      "orden": "rustc --edition 2024 vaciar.rs && ./vaciar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

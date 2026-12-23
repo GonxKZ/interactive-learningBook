@@ -1,0 +1,53 @@
+{
+  "id": "propiedad-en-rust/orden",
+  "huella": "c9638e8ff5184d7cbcf2b613c47f80e407f180448427a1db289522a11f02665a",
+  "huellas": {
+    "manifiesto": "e6a7f3f95277d95b920b1c8dd1465ad7ae103879444ba2e915520aefe8c934de",
+    "archivos": [
+      {
+        "nombre": "orden.rs",
+        "huella": "83abca33c8e5945ce356e002fd1455874eaa7a72ea7556200abdfb52e8fe8bbb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:40.344Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "campos",
+      "orden": "rustc --edition 2024 orden.rs && ./orden campos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  se destruye b\n  se destruye primero\n  se destruye segundo\n  se destruye a\n",
+      "errores": ""
+    },
+    {
+      "id": "repetido",
+      "orden": "./orden repetido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  hay una, la primera x\n  hay otra, la segunda x\n  se destruye la segunda x\n  se destruye la primera x\n",
+      "errores": ""
+    },
+    {
+      "id": "reasignar",
+      "orden": "./orden reasignar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  antes de asignar, el valor viejo\n  se destruye el valor viejo\n  después, el valor nuevo\n  se destruye el valor nuevo\n",
+      "errores": ""
+    },
+    {
+      "id": "raya",
+      "orden": "./orden raya",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  se destruye el de la raya\n  última línea\n  se destruye el de _x\n",
+      "errores": ""
+    }
+  ]
+}

@@ -403,7 +403,7 @@ const tapa = (
   [ancho, fondo]: readonly [number, number],
   texto: string,
 ): Solido =>
-  caja(id, pieza, puesta ? en : [en[0], 0.1, en[2]], puesta ? [ancho, 0.4, fondo] : [2, 0.2, 1], 'laca', {
+  caja(id, pieza, puesta ? en : [en[0], 0.1, en[2]], puesta ? [ancho, 0.4, fondo] : [2, 0.2, 1], 'papel', {
     aparte: puesta ? ENCIMA : EN_SU_SITIO,
     turno: 0.2,
     impresos: puesta ? [letra(texto, 1.7, [0, 0], 'claro')] : [],

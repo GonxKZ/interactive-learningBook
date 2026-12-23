@@ -62,7 +62,8 @@ const TIPOS: readonly Tipo[] = [
   {
     id: 'vec',
     nombre: '`Vec<T>`',
-    valido: 'Su puntero no es nulo, y la longitud y la capacidad son números escritos.',
+    valido:
+      'Su puntero no es nulo, la longitud es un número escrito, y la capacidad, uno que no pasa de `isize::MAX`.',
     aprovecha: 'Un `Option<Vec<T>>` ocupa lo mismo que un `Vec<T>`.',
     siNo: 'Pasa lo que pase con el campo que esté mal.',
     seguro:

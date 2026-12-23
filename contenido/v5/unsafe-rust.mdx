@@ -94,7 +94,7 @@ Tampoco se puede contar con que el programa siga como si nada. Volvamos a la fun
 
 <Salida ejemplo="unsafe-rust/ficha" paso="fija" />
 
-Ni la segunda línea ni la tercera. Con el 4 a la vista, el compilador ha visto que esa llamada es indefinida, ha supuesto que por ahí no se pasa y ha puesto, en lugar del resto de `main`, una instrucción que no existe. Al llegar a ella, el sistema mata el programa.
+Ni la segunda línea ni la tercera. Con el 4 a la vista, el compilador ha visto que esa llamada es indefinida, ha supuesto que por ahí no se pasa y ha puesto, en lugar del resto de `main`, una instrucción que solo sirve para fallar. Al llegar a ella, el sistema mata el programa.
 
 ## Un `bool` que vale 2
 
@@ -222,7 +222,7 @@ Son iguales, y por uno se puede leer y por el otro no, porque el número no dice
 
 <Lamina id="lam-puntero-con-procedencia" />
 
-El permiso cuenta también para sumar. `add` promete que el resultado sigue dentro del mismo bloque, y pasarse es indefinido aunque luego no se lea:
+El permiso cuenta también para sumar. `add` promete que el resultado sigue dentro del mismo bloque o justo detrás del último elemento, como en `parte`. Pasarse de ahí es indefinido aunque luego no se lea:
 
 <Codigo ejemplo="unsafe-rust/puntero" archivo="lejos.rs" />
 
@@ -244,7 +244,7 @@ Con dos punteros crudos hechos referencia se le puede llamar con el mismo entero
 
 Sin optimizar da 2 y optimizado, 1. Está claro que alguien ha hecho algo que no debía, y falta decir qué. Hasta que no se diga, ni quien escribe el `unsafe` sabe qué está permitido ni el compilador sabe qué puede suponer. Un <Define id="modelo-de-aliasing">modelo de *aliasing*</Define> son esas reglas.
 
-El primero es *Stacked Borrows*, de Jung y otros, de 2020. Cada byte lleva una pila con los punteros que pueden usarlo. Una referencia nueva se pone encima de aquella de la que sale. Para usar una tiene que estar en la pila, y al usarla se quitan todas las que tenga encima <F id="04-paper-2020-jung-stacked-borrows-2020" en="§3.1 y §3.2" />. En nuestro programa, `&mut *p` pone la primera encima de `p`. La segunda sale también de `p`, así que al hacerla se usa `p`, y la primera desaparece. Cuando la función va a usarla ya no está, y Miri lo dice así:
+El primero es *Stacked Borrows*, de Jung y otros, de 2020. Cada byte lleva una pila con los punteros que pueden usarlo. Una referencia nueva se pone encima de aquella de la que sale. Para usar una tiene que estar en la pila. Al escribir por ella se quitan todas las que tenga encima, y al leer se quedan las que solo leen <F id="04-paper-2020-jung-stacked-borrows-2020" en="§3.1 y §3.2" />. En nuestro programa, `&mut *p` pone la primera encima de `p`. La segunda sale también de `p`, y hacer una `&mut` cuenta como escribir por aquello de lo que sale, así que la primera desaparece. Cuando la función va a usarla ya no está, y Miri lo dice así:
 
 <Salida ejemplo="unsafe-rust/prestado" paso="escribe-pila" />
 
@@ -262,7 +262,7 @@ La pila resultó demasiado estricta. En 2023, Neven Villani propuso *Tree Borrow
 
 Los dos primeros son lo mismo hasta que se escribe. En el tercero, la pila solo da permiso para los cuatro bytes de `notas[0]`, y el árbol lo va dando según se usa. Quien viene de C escribe `&mut notas[0]` sin pensarlo, y con `notas.as_mut_ptr()` vale para los dos modelos.
 
-Ninguno es oficial. La referencia dice que las reglas exactas no están decididas, y adelanta algunos principios <F id="10-2026-the-rust-reference-print" en="«Behavior considered undefined»" />. Los avisos de Miri dicen también que son experimentales. Usa la pila mientras no se le diga otra cosa, así que un programa que le guste está del lado prudente.
+Ninguno es oficial. La referencia dice que las reglas exactas no están decididas, y adelanta algunos principios <F id="10-2026-the-rust-reference-print" en="«Behavior considered undefined»" />. Los avisos de Miri dicen también que son experimentales. Usa la pila mientras no se le diga otra cosa, y la pila suele ser la más estricta. No lo es en todos los casos, porque hay programas que la pila acepta y el árbol no, así que lo prudente es pasar las pruebas con las dos.
 
 ## Funciones que no son de Rust
 
@@ -274,7 +274,7 @@ Al llamar a una función de C, el compilador se fía de cómo se la hayan descri
 
 <Salida ejemplo="unsafe-rust/desde-c" paso="ejecutar" />
 
-El `unsafe` delante de `extern` es de la edición 2024. Escribir la lista ya es prometer que está bien copiada, y eso antes no se veía. A cambio se puede marcar con `safe` una función como `abs`, a la que da igual con qué entero se la llame. `getenv` no puede llevarlo, porque hay que darle un texto acabado en cero, y `variable` la envuelve para que quien la use no tenga que saberlo.
+El `unsafe` delante de `extern` es de la edición 2024. Escribir la lista ya es prometer que está bien copiada, y eso antes no se veía. A cambio se puede marcar con `safe` una función como `ffs`, que dice en qué posición está el primer bit a 1 y tiene respuesta para todos los enteros. `abs` no valdría, porque en C el valor absoluto del entero más pequeño no está definido, y una promesa equivocada aquí es comportamiento indefinido en el programa de Rust. `getenv` no puede llevarlo, porque hay que darle un texto acabado en cero, y `variable` la envuelve para que quien la use no tenga que saberlo.
 
 Con los atributos pasó lo mismo. `no_mangle` hace que una función se llame tal cual para el enlazador, y si ya había otra con ese nombre la puede sustituir. En <C id="rasgos-en-rust">Rasgos y genéricos en Rust</C> una función llamada `write` dejaba mudo al programa. Se podía escribir sin ningún `unsafe` a la vista, y quien buscara dónde estaba el peligro no la encontraba. Ahora hay que poner `#[unsafe(no_mangle)]` <F id="10-2022-rfc-3325-unsafe-attributes" en="«Motivation»" />.
 
@@ -320,13 +320,13 @@ Hemos escrito seis programas mal hechos, casi todos con errores que ya has visto
   </Respuesta>
 </Predice>
 
-Las dos primeras columnas son el programa a solas, y en casi todas las casillas no pasa nada. En la que avisa, el programa optimizado muere, que es otra manera de enterarse. ASan pone zonas prohibidas alrededor de cada bloque y mira si se pisan, y Valgrind lleva la cuenta de qué bytes se han reservado y escrito. Los dos trabajan con el programa ya compilado, donde un campo no se distingue del de al lado y un `bool` es un byte como otro. Miri conserva los tipos, los permisos de cada puntero y el orden entre hilos, y ve los seis.
+Las dos primeras columnas son el programa a solas, y en casi todas las casillas no pasa nada. En la que avisa, el programa optimizado muere, que es otra manera de enterarse. ASan pone zonas prohibidas alrededor de cada bloque y mira si se pisan, y Valgrind, con su herramienta de siempre, Memcheck, lleva la cuenta de qué bytes se han reservado y escrito. Los dos trabajan con el programa ya compilado, donde un campo no se distingue del de al lado y un `bool` es un byte como otro. Miri conserva los tipos, los permisos de cada puntero y el orden entre hilos, y ve los seis.
 
 A cambio, Miri solo ve lo que ejecuta. Si el fallo está en una rama por la que no se ha pasado, no dice nada. Tampoco puede con el código de otros lenguajes, y con el programa de antes se queda en la primera función de C:
 
 <Salida ejemplo="unsafe-rust/desde-c" paso="miri" />
 
-Es además mucho más lento que el programa compilado, porque interpreta cada operación. Conviene pasarlo por las pruebas de la parte que lleva `unsafe`, y para lo que mezcla lenguajes quedan ASan y Valgrind. Para las carreras de datos en C y en C++ está ThreadSanitizer, que en Rust obliga a recompilar la biblioteca estándar. Y ninguna herramienta puede decir que un `unsafe` está bien para todos los datos, porque cada una mira una ejecución.
+Es además mucho más lento que el programa compilado, porque interpreta cada operación. Conviene pasarlo por las pruebas de la parte que lleva `unsafe`, y para lo que mezcla lenguajes quedan ASan y Valgrind. Para las carreras de datos hay otras dos, Helgrind, que viene con Valgrind, y ThreadSanitizer, que en Rust obliga a recompilar la biblioteca estándar. Y ninguna herramienta puede decir que un `unsafe` está bien para todos los datos, porque cada una mira una ejecución.
 
 ## Cuánto `unsafe` hay por ahí
 

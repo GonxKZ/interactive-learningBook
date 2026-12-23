@@ -1,7 +1,8 @@
 use std::ffi::{CStr, c_char, c_int};
 
 unsafe extern "C" {
-    safe fn abs(n: c_int) -> c_int;
+    /// La posición del primer bit a 1, contando desde 1, o 0 si no hay ninguno.
+    safe fn ffs(n: c_int) -> c_int;
     unsafe fn getenv(nombre: *const c_char) -> *const c_char;
 }
 
@@ -18,6 +19,6 @@ fn variable(nombre: &CStr) -> Option<String> {
 }
 
 fn main() {
-    println!("{}", abs(-3));
+    println!("{} {}", ffs(40), ffs(0));
     println!("{:?} {:?}", variable(c"USER"), variable(c"NO_ESTA"));
 }

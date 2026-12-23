@@ -11,7 +11,7 @@ import { z } from 'zod';
 import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import type { Pieza } from '#dominio/anatomia/anatomia.ts';
-import type { Matiz, Relacion } from '#dominio/anatomia/relacion.ts';
+import type { DosLados, Matiz, MatizDeLamina, Relacion } from '#dominio/anatomia/relacion.ts';
 import { TIPOS_DE_RELACION } from '#dominio/anatomia/relacion.ts';
 import { BLOQUES, CARPETAS, LABORATORIOS, MITOS, VOLUMENES } from '#dominio/compartido/identificadores.ts';
 import type { Cita } from '#dominio/compartido/identificadores.ts';
@@ -132,6 +132,12 @@ export const mito: z.ZodType<Mito> = z.strictObject({
 
 const cuantos = z.strictObject({ cuantos: z.number(), de: texto });
 const lugar = z.union([z.number(), prefijado('0x')]);
+const caso = z.strictObject({
+  cuando: texto,
+  pasa: texto,
+  recorrido: opcional(texto),
+  cita: opcional(cita),
+});
 
 const pieza: z.ZodType<Pieza> = exacto<Pieza>()(
   z.strictObject({
@@ -163,6 +169,7 @@ const pieza: z.ZodType<Pieza> = exacto<Pieza>()(
     familia: opcional(z.strictObject({ cuantas: z.number(), seDistinguenPor: texto })),
     cabida: opcional(z.tuple([cuantos], cuantos)),
     ocupa: opcional(z.strictObject({ regla: texto, desde: lugar, hasta: lugar })),
+    casos: opcional(z.array(caso)),
   }),
 );
 
@@ -180,14 +187,17 @@ const relacion: z.ZodType<Relacion> = z.strictObject({
   cita: opcional(cita),
 });
 
-const matiz: z.ZodType<Matiz> = z.strictObject({
+const dosLados: z.ZodType<DosLados> = z.strictObject({ directa: texto, inversa: texto });
+const deUnMatiz = {
   id: texto,
   verbo: tipoDeRelacion,
   directa: texto,
   inversa: texto,
   ingles: opcional(texto),
   queSignifica: texto,
-});
+};
+const matiz: z.ZodType<Matiz> = z.strictObject({ ...deUnMatiz, detras: opcional(dosLados) });
+const matizDeLamina: z.ZodType<MatizDeLamina> = z.strictObject({ ...deUnMatiz, detras: dosLados });
 
 const paso = z.strictObject({ pieza: texto, texto });
 
@@ -200,6 +210,7 @@ const anatomia = {
 
 export const lamina: z.ZodType<Lamina> = z.strictObject({
   ...anatomia,
+  matices: opcional(z.array(matizDeLamina)),
   id: idLamina,
   titulo: texto,
   pregunta: texto,

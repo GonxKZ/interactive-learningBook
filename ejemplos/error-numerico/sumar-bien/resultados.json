@@ -1,0 +1,54 @@
+{
+  "id": "error-numerico/sumar-bien",
+  "huella": "a758274df945423ae69c3bcfbc9b4380d82cb98b8b9185f38d43b98996508b2f",
+  "huellas": {
+    "manifiesto": "caa24a6ee6bf3077a7403376755f60f97d1d044395f4a704075dde4075cf22a3",
+    "archivos": [
+      {
+        "nombre": "sumas.c",
+        "huella": "93f66a0ae063b8a04533206eb1fe1ff9fcdd67e703ce2c38e1cae940466d2386"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:58.871Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "normal",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 sumas.c -o sumas -lm && ./sumas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ingenua  1087937.0000\nparejas  1000000.0000\nKahan    1000000.0000\ndouble   1000000.0149\n",
+      "errores": ""
+    },
+    {
+      "id": "algebra",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -ffast-math sumas.c -o sumas -lm && ./sumas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ingenua  975599.1250\nparejas  1000000.3125\nKahan    975599.1250\ndouble   1000000.0149\n",
+      "errores": ""
+    },
+    {
+      "id": "vectores",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 -march=native -ffast-math sumas.c -o sumas -lm && ./sumas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ingenua  1005958.5625\nparejas  1000000.3125\nKahan    1005958.5625\ndouble   1000000.0149\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 sumas.c -o sumas -lm && ./sumas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ingenua  1087937.0000\nparejas  1000000.0000\nKahan    1000000.0000\ndouble   1000000.0149\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "sin-sistema-operativo/antes-de-main",
+  "huella": "af83b1052cbd9990d1bc6951df40a0a23eb962ec73cf0bb8ccb90c3d60a7f60a",
+  "huellas": {
+    "manifiesto": "30e7521510fa7656f506ce5a49b7de187c43efae63acccf8d8cb99d482734e25",
+    "archivos": [
+      {
+        "nombre": "caja.c",
+        "huella": "eda13854297d00410ed7d83ea3f4edca0bdd5cc0eb2e6be96b04810cd038bbb5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:16.977Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "peticiones",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 caja.c -o caja && env -i strace -o traza ./caja && cat traza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "o..o...o.o\nexecve(\"./caja\", [\"./caja\"], ‹A› /* 0 vars */) = 0\nbrk(NULL)                               = ‹B›\nmmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = ‹C›\naccess(\"/etc/ld.so.preload\", R_OK)      = -1 ENOENT (No such file or directory)\nopenat(AT_FDCWD, \"/etc/ld.so.cache\", O_RDONLY|O_CLOEXEC) = 3\nfstat(3, {st_mode=S_IFREG|0644, st_size=101643, ...}) = 0\nmmap(NULL, 101643, PROT_READ, MAP_PRIVATE, 3, 0) = ‹D›\nclose(3)                                = 0\nopenat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libc.so.6\", O_RDONLY|O_CLOEXEC) = 3\nread(3, \"\\177ELF\\2\\1\\1\\3\\0\\0\\0\\0\\0\\0\\0\\0\\3\\0>\\0\\1\\0\\0\\0 \\250\\2\\0\\0\\0\\0\\0\"..., 832) = 832\npread64(3, \"\\6\\0\\0\\0\\4\\0\\0\\0@\\0\\0\\0\\0\\0\\0\\0@\\0\\0\\0\\0\\0\\0\\0@\\0\\0\\0\\0\\0\\0\\0\"..., 840, 64) = 840\nfstat(3, {st_mode=S_IFREG|0755, st_size=2190608, ...}) = 0\npread64(3, \"\\6\\0\\0\\0\\4\\0\\0\\0@\\0\\0\\0\\0\\0\\0\\0@\\0\\0\\0\\0\\0\\0\\0@\\0\\0\\0\\0\\0\\0\\0\"..., 840, 64) = 840\nmmap(NULL, 2231696, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = ‹E›\nmmap(‹F›, 1671168, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x28000) = ‹F›\nmmap(‹G›, 319488, PROT_READ, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x1c0000) = ‹G›\nmmap(‹H›, 24576, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x20e000) = ‹H›\nmmap(‹H+0x6000›, 52624, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = ‹H+0x6000›\nclose(3)                                = 0\nmmap(NULL, 12288, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = ‹D-0x3000›\narch_prctl(ARCH_SET_FS, ‹D-0x28c0›) = 0\nset_tid_address(‹D-0x2298›)         = 11\nset_robust_list(‹D-0x25e0›, 24)     = 0\nrseq(‹D-0x2980›, 0x21, 0, 0x53053053) = 0\nmprotect(‹H›, 16384, PROT_READ) = 0\nmprotect(‹I›, 4096, PROT_READ) = 0\nmprotect(‹J›, 8192, PROT_READ) = 0\nprlimit64(0, RLIMIT_STACK, NULL, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0\ngetrandom(\"\\x05\\xf9\\x21\\xb9\\xc8\\x34\\x35\\xdd\", 8, GRND_NONBLOCK) = 8\nmunmap(‹D›, 101643)          = 0\nfstat(1, {st_mode=S_IFSOCK|0777, st_size=0, ...}) = 0\nbrk(NULL)                               = ‹B›\nbrk(‹K›)                     = ‹K›\nwrite(1, \"o..o...o.o\\n\", 11)            = 11\nexit_group(0)                           = ?\n+++ exited with 0 +++\n",
+      "errores": ""
+    },
+    {
+      "id": "recuento",
+      "orden": "echo \"antes de write: $(grep -n '^write' traza | cut -d: -f1 | awk '{ print $1 - 1 }')\"; echo \"en total: $(grep -c '(' traza)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes de write: 33\nen total: 35\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "stat -L -c '%n: %s bytes' caja /lib/x86_64-linux-gnu/libc.so.6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caja: 15960 bytes\n/lib/x86_64-linux-gnu/libc.so.6: 2190608 bytes\n",
+      "errores": ""
+    }
+  ]
+}

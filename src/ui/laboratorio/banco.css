@@ -109,6 +109,25 @@
     color: var(--tinta-secundaria);
   }
 
+  /*
+   * El sitio que guarda la solapa no pasa de una página. Una respuesta más larga, con la letra al doble en un teléfono,
+   * dejaba la segunda mitad de la solapa en la página siguiente, sin nada escrito. Al levantarla sale entera.
+   */
+  .banco-apuesta .solapa {
+    break-inside: avoid;
+  }
+
+  .banco-apuesta .solapa__hueco {
+    max-block-size: calc(var(--caja-alto, 44rem) - 2 * var(--e3));
+    overflow: hidden;
+  }
+
+  .banco-apuesta .solapa:not([data-levantada]) > .solapa__debajo {
+    box-sizing: border-box;
+    max-block-size: var(--caja-alto, 44rem);
+    overflow: hidden;
+  }
+
   /* No hace falta en este paso, pero conserva su renglón: lo de debajo no se mueve. */
   .banco [data-guardado] {
     visibility: hidden;

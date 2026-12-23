@@ -324,6 +324,19 @@ test('en el libro, dos renglones de código seguidos de un dibujo no se pisan', 
   expect(entreLosDos).toBeGreaterThanOrEqual(-0.5);
 });
 
+test('en el libro, una respuesta de más de una página se tapa con una solapa que cabe en ella', async ({
+  page,
+}) => {
+  const { origen, pagina } = await abiertas().ponerEnElLibro('ins-muestra');
+  await abrirElLibro(page, `${origen}${pagina}`, { ancho: 320, alto: 568, letra: 100 });
+  const solapas = await page.locator('.solapa__debajo > div').evaluateAll((respuestas) => {
+    for (const respuesta of respuestas) respuesta.textContent = 'Una respuesta larga. '.repeat(80);
+    return respuestas.length;
+  });
+  expect(solapas).toBeGreaterThan(0);
+  expect(await page.evaluate(laminasQueNoCaben)).toEqual([]);
+});
+
 test('dos momentos que solo se diferencian en un atributo se ven iguales', async ({ page }) => {
   const momento = (paso: number, fase: string) =>
     `<div data-momento="paso ${paso}"><p data-fase="${fase}">Hilo 1</p></div>`;

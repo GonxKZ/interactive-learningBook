@@ -20,7 +20,7 @@ El número que recibe es el de páginas que hay vivas a la vez. Lo demás no cam
   </Respuesta>
 </Predice>
 
-Con Parallel y con G1, las 450 000 páginas cuestan bastante más que las 50 000. Shenandoah y ZGC casi siempre se paran menos de una décima de milisegundo, haya las que haya.
+Con Parallel y con G1, las 450 000 páginas cuestan bastante más que las 50 000. Shenandoah y ZGC casi siempre se paran menos de una décima de milisegundo, haya las que haya. A Shenandoah se le escapa alguna de varios milisegundos, y tampoco crece con el montón.
 
 ## Lo que se hace con el programa parado
 
@@ -169,7 +169,7 @@ Para eso, las funciones que leen, `CAR` y `CDR`, miran lo que van a devolver. Si
 >
   1. La referencia lleva al sitio viejo y hay una mudanza en marcha. Si nadie lo ha copiado todavía, lo copia el propio programa.
   2. Corrige la referencia, y la próxima lectura no tendrá que hacer nada.
-  3. El recolector también mira antes si ya está copiado. Quien llega primero lo hace, y el otro lo respeta.
+  3. El recolector también mira antes si ya está copiado. Quien llega primero lo hace, y el otro lo respeta. Con dos hilos de verdad hace falta una instrucción atómica que decida quién ha sido el primero.
 </Codigo>
 
 Con ella, los 15 órdenes acaban en 7.
@@ -190,7 +190,7 @@ En 2011, Tene, Balaji Iyengar y Wolf presentaron C4, que hace lo mismo en proces
 
 <Desarrolla tema="punteros-coloreados" />
 
-ZGC está en todas las JVM de OpenJDK desde la 11. Para saber en qué estado está cada referencia, lo escribe en la propia referencia, en bits que la dirección no necesita. Es un <Define id="puntero-coloreado">puntero coloreado</Define>. Java no deja ver esos bits, pero la clase `Unsafe` lee la memoria tal como está:
+ZGC entró en OpenJDK en la 11, como experimento y solo para Linux <F id="09-2018-jep-333-zgc-experimental" en="«Goals» y «Building and Invoking»" />. Para saber en qué estado está cada referencia, lo escribe en la propia referencia, en bits que la dirección no necesita. Es un <Define id="puntero-coloreado">puntero coloreado</Define>. Java no deja ver esos bits, pero la clase `Unsafe` lee la memoria tal como está:
 
 <Codigo ejemplo="recoleccion-concurrente/color" archivo="Color.java" region="mirar" />
 
@@ -226,7 +226,7 @@ Tiene dos partes. La rápida está escrita en medio del código del programa y m
 
 Cuál es el color bueno depende de la fase. Al empezar una, el recolector para un instante, cambia el color que se espera, y con eso todas las referencias del montón se vuelven sospechosas a la vez, sin tocar ninguna. Se van corrigiendo según las lee el programa o según pasa el recolector.
 
-Queda por decidir dónde se apunta la dirección nueva. En una copia con el programa parado iba en el objeto viejo. Shenandoah nació con una palabra más en cada objeto, que apunta a su copia buena, o a sí mismo si no se ha mudado <F id="09-2019-jep-189-shenandoah-experimental" en="«Description»" />. Se llega siempre, y se paga en memoria. ZGC lo apunta en una tabla aparte. Así puede volver a usar el sitio de los objetos mudados antes de haber corregido las referencias que llevaban a ellos <F id="09-2018-jep-333-zgc-experimental" en="«Description»" />. Si la nota estuviera dentro del objeto viejo, habría que conservarlo hasta que nadie la necesitara.
+Queda por decidir dónde se apunta la dirección nueva. En una copia con el programa parado iba en el objeto viejo. Shenandoah nació con un puntero de más en cada objeto, que llevaba a su copia buena <F id="09-2019-jep-189-shenandoah-experimental" en="«Description»" />. Se llega siempre, y se paga en memoria. Ya no lo lleva. <Epi c="observacion">En Java 21, un `Object` ocupa con él los mismos 16 bytes que con Serial.</Epi> ZGC lo apunta en una tabla aparte. Así puede volver a usar el sitio de los objetos mudados antes de haber corregido las referencias que llevaban a ellos <F id="09-2018-jep-333-zgc-experimental" en="«Description»" />. Si la nota estuviera dentro del objeto viejo, habría que conservarlo hasta que nadie la necesitara.
 
 El primer ciclo de ZGC en el programa del principio, sin las fases más cortas:
 
@@ -244,7 +244,7 @@ Para eso necesita saber qué viejos apuntan a jóvenes, y añadió una barrera d
 
 <Salida ejemplo="recoleccion-concurrente/color" paso="zgc-generacional" />
 
-El último grupo es el color y lo de delante, la dirección. Puestos así, una sola instrucción de desplazamiento los quita y a la vez comprueba si eran los buenos <F id="09-2023-jep-439-generational-zgc" en="«No multi-mapped memory»" />. Lo que hay en las variables locales va sin color.
+El último grupo es el color y lo de delante, la dirección. Puestos así, una sola instrucción de desplazamiento los quita y a la vez comprueba si eran los buenos <F id="09-2023-jep-439-generational-zgc" en="«No multi-mapped memory»" />. Cuántos sitios hay que desplazar depende del color, trece en unas filas y quince en otras, y por eso parece que la dirección ha ido tan lejos. Lo que hay en las variables locales va sin color.
 
 En el JDK 21 hay que pedirlo con `-XX:+ZGenerational`. En el 23 pasó a ser lo normal <F id="09-2024-jep-474-zgc-generational-default" en="«Summary»" /> y en el 24 se quitó el modo antiguo, para no mantener los dos <F id="09-2025-jep-490-zgc-remove-nongenerational" en="«Summary»" />. Shenandoah tiene también un modo con generaciones, que entró como experimental <F id="09-2025-jep-404-generational-shenandoah" en="«Summary»" />.
 
@@ -265,7 +265,7 @@ Con Parallel y con G1 coincide con la pausa mayor, o casi. Con ZGC la pausa mayo
   paso="apretado"
 >
   <Opcion>Lo mismo, porque las pausas de ZGC no dependen de lo que hay vivo</Opcion>
-  <Opcion>El doble, porque hay el doble de páginas</Opcion>
+  <Opcion>El triple, porque hay el triple de páginas</Opcion>
   <Opcion correcta>Más de un segundo</Opcion>
   <Respuesta>
 
@@ -276,7 +276,13 @@ Con Parallel y con G1 coincide con la pausa mayor, o casi. Con ZGC la pausa mayo
 
 Las pausas siguen siendo mínimas. Lo que ha pasado es que el programa ha pedido memoria y no quedaba. El recolector estaba trabajando, pero no había acabado, y el hilo ha tenido que esperarlo. La JVM lo apunta como *Allocation Stall* y no lo cuenta entre las pausas, y la peor de esas esperas dura lo mismo que la peor vuelta. Un recolector concurrente necesita terminar antes de que se llene lo que queda libre, y para eso hace falta más <T id="holgura-del-monton" adelanto="la memoria que se le da al programa por encima de la que ocupan sus objetos vivos">holgura</T> que con uno que pare.
 
-Shenandoah, con el mismo montón, no ha llegado a eso. Una razón puede ser que ZGC necesita referencias de 64 bits, para tener dónde poner el color <F id="09-2023-jep-439-generational-zgc" en="«Design»" />, y Shenandoah trabaja con las de 32 que usa Java en montones pequeños. Sus objetos ocupan menos, y le queda más sitio libre.
+Shenandoah, con el mismo montón, no ha llegado a eso. Lleva un freno. Mientras hay una recolección en marcha, a quien pide memoria se le hace esperar un poco, para que no la gaste antes de que se recupere otra. Se puede quitar:
+
+<Codigo ejemplo="recoleccion-concurrente/freno" archivo="freno.sh" />
+
+<Salida ejemplo="recoleccion-concurrente/freno" paso="freno" />
+
+Sin él también se atasca, y tiene que acabar varias recogidas con el programa parado. Es la idea de Baker, un poco de peaje en cada `new` para no pagarlo de golpe. Esas esperas tampoco salen en la lista de pausas.
 
 Está también el procesador. Aquí va lo que gastan los cuatro con 300 000 páginas:
 

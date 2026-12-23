@@ -6,6 +6,7 @@ import { renglones } from '#dominio/instrumentos/ins-quien-libera/piezas.ts';
 import { enC, PROGRAMA } from '#dominio/instrumentos/ins-quien-libera/textos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import { useALaVista } from '../comun/a-la-vista.ts';
 import { dibujar } from './geometria.ts';
 import type { Dibujado, Vida } from './geometria.ts';
 import { viajesDe } from './viajes.ts';
@@ -170,7 +171,7 @@ function VidaDibujada({ vida, cierre, pieza }: { readonly vida: Vida; readonly c
           style={enFila(etiqueta.fila)}
           {...pieza(etiqueta.id)}
         >
-          {etiqueta.nombre}
+          <span>{etiqueta.nombre}</span>
         </span>
       ))}
       {tropiezo !== null && (
@@ -187,12 +188,13 @@ function VidaDibujada({ vida, cierre, pieza }: { readonly vida: Vida; readonly c
   );
 }
 
-function Vista({ estado, pieza, actuar }: Props) {
+function Vista({ estado, paso, pieza, actuar }: Props) {
+  const trozo = useALaVista<HTMLDivElement>('[data-cuando="ahora"]', paso);
   const { configuracion, fin } = estado;
   const dibujado = dibujar(estado);
   const { cierre, columnas, vidas, siguiente } = dibujado;
   return (
-    <div className="libera banco__desliza">
+    <div ref={trozo} className="libera banco__desliza">
       <div className="libera-hoja" style={conNumeros({ '--columnas': columnas, '--filas': cierre })}>
         <div className="libera-programa" {...pieza(PROGRAMA)}>
           {renglones(configuracion).map((renglon, i) => (

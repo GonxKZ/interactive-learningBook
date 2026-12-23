@@ -1,0 +1,61 @@
+{
+  "id": "ocupacion/ondas",
+  "huella": "5a46c2e31b4254f46dd9d000a220fafe40a4f968497b8fcc631fa21304a14830",
+  "huellas": {
+    "manifiesto": "9983875c16a74a951f13a1c7c24b91ed5f825a7bdbb3766951f1afbf9e86bb79",
+    "archivos": [
+      {
+        "nombre": "ondas.cu",
+        "huella": "126de4985b46e88f4024cddc8c217c54b750fd498cda5349c6a4068ecddb9ad0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:14:11.197Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.5
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 ondas.cu -o ondas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "./ondas iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloques    ms   ocupacion alcanzada\n      1  2.61            2 %\n     18  2.04           33 %\n     36  2.05           65 %\n     37  4.08           34 %\n     72  4.07           65 %\n     73  6.08           44 %\n    108  6.09           65 %\n    109  8.08           49 %\n    360 20.13           65 %\n    361 22.13           59 %\n",
+      "errores": ""
+    },
+    {
+      "id": "desiguales",
+      "orden": "./ondas desiguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            iguales                desiguales\nbloques    ms   alcanzada         ms   alcanzada\n     36  2.03        65 %      4.05        34 %    \n     72  2.03        65 %      3.04        44 %    \n    144  2.04        65 %      2.55        53 %    \n    288  2.05        65 %      2.29        58 %    \n    576  2.06        65 %      2.19        61 %    \n   2304  2.08        65 %      2.17        64 %    \n",
+      "errores": ""
+    },
+    {
+      "id": "nsight",
+      "orden": "ncu --section Occupancy ./ondas iguales 2>&1 | grep -oE \"ERR_NVGPUCTRPERM - [^.]*\\.\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0.\n",
+      "errores": ""
+    }
+  ]
+}

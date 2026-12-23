@@ -1,0 +1,29 @@
+{
+  "id": "conversiones/dinamico",
+  "huella": "7f8e1e21a72609df31152bbb4b200dd23a8d37c6572d2726c14c490c8abc5a9b",
+  "huellas": {
+    "manifiesto": "cce1b01c246c5803cd5e9cf1abfbc91614f87b8e7853d9a4dd5a21de2320f970",
+    "archivos": [
+      {
+        "nombre": "dinamico.cpp",
+        "huella": "c3a1c378890e8979fd4d12a7b6682f8e4e2018c816be2f794cf1c0c80ecc66d6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:54:16.446Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra dinamico.cpp -o dinamico && ./dinamico",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tiene 3 huesos\nno es un perro\ncon una referencia, lanza\n",
+      "errores": ""
+    }
+  ]
+}

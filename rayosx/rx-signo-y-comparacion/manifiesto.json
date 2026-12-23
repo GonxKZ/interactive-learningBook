@@ -1,0 +1,63 @@
+{
+  "id": "rx-signo-y-comparacion",
+  "titulo": "La misma comparación, con y sin signo",
+  "archivo": "comparar.cpp",
+  "capas": [
+    {
+      "id": "arbol",
+      "genera": "arbol-clang",
+      "compilador": "clang",
+      "opciones": "-std=c++23"
+    },
+    {
+      "id": "ir",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O1"
+    },
+    {
+      "id": "gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "arbol",
+      "de": "bool mezclados(int a, unsigned b) { return a < b; }",
+      "contiene": "<IntegralCast>",
+      "texto": "Aquí está la conversión que nadie ha escrito. La `a`, ya leída, pasa de `int` a `unsigned int`."
+    },
+    {
+      "capa": "arbol",
+      "de": "bool con_signo(int a, int b) { return a < b; }",
+      "contiene": "|-ImplicitCastExpr 'int' <LValueToRValue>",
+      "texto": "Con dos `int` solo hay que leer las variables."
+    },
+    {
+      "capa": "ir",
+      "de": "bool mezclados(int a, unsigned b) { return a < b; }",
+      "contiene": "icmp ult",
+      "texto": "`ult` es «menor, sin signo». La conversión no ha costado ninguna instrucción, porque los bits son los mismos."
+    },
+    {
+      "capa": "ir",
+      "de": "bool con_signo(int a, int b) { return a < b; }",
+      "contiene": "icmp slt",
+      "texto": "`slt` es «menor, con signo»."
+    },
+    {
+      "capa": "gcc",
+      "de": "bool mezclados(int a, unsigned b) { return a < b; }",
+      "contiene": "setb",
+      "texto": "Mira el acarreo de la resta, que es lo que dice cuál es menor entre números sin signo."
+    },
+    {
+      "capa": "gcc",
+      "de": "bool con_signo(int a, int b) { return a < b; }",
+      "contiene": "setl",
+      "texto": "La resta de arriba es igual que la otra. Cambia lo que se mira después, que aquí es el signo y el desbordamiento."
+    }
+  ]
+}

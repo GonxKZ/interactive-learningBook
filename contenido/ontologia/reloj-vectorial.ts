@@ -4,7 +4,7 @@ export default definirTermino({
   id: 'reloj-vectorial',
   nombre: 'reloj vectorial',
   ingles: 'vector clock',
-  variantes: ['relojes vectoriales', 'vector de versiones'],
+  variantes: ['relojes vectoriales'],
   necesidad:
     'Dos personas cambian el mismo dato en dos copias, y hay que saber si una había visto el cambio de la otra antes de borrar ninguno.',
   definicion:

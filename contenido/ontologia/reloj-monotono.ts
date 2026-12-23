@@ -26,8 +26,7 @@ export default definirTermino({
     python: { como: '`time.monotonic()` y `time.perf_counter()`. La hora la da `time.time()`.' },
     rust: { como: '`std::time::Instant`. La hora la da `SystemTime`.' },
     cuda: {
-      noExiste:
-        'Una función de la GPU no pregunta la hora al sistema. Lo que tarda se mide desde la CPU o con sucesos.',
+      como: '`clock64()` cuenta los ciclos del multiprocesador en que se ejecuta la función. No da la hora, y no se comparan los de dos multiprocesadores.',
     },
   },
   vecinos: [

@@ -353,7 +353,7 @@ En el instrumento se hace lo mismo paso a paso, con el grafo que tú quieras. Di
 
 <Instrumento id="ins-conteo-y-ciclos" escena="dos-circulos" />
 
-Compáralo con marcar desde las raíces, como hace el recolector de Java (<C id="recolectar-basura">Saber qué memoria sigue viva</C>). Para marcar hay que saber dónde están todas las raíces, incluidas las que tenga guardadas una extensión escrita en C por otra persona. Restando no hace falta. Una referencia desconocida hace que la cuenta no llegue a cero, y el objeto se salva. La 3.14.4 también marca antes de restar lo que se alcanza desde las raíces que conoce, para quitarse trabajo <F id="cpython-2026-gc-c-3-14-4" en="`mark_at_start`" />. Si se le escapa una raíz no pasa nada, porque quien decide es la resta.
+Compáralo con marcar desde las raíces, como hace el recolector de Java (<C id="recolectar-basura">Saber qué memoria sigue viva</C>). Para marcar hay que saber dónde están todas las raíces, incluidas las que tenga guardadas una extensión escrita en C por otra persona. Restando no hace falta. Una referencia desconocida hace que la cuenta no llegue a cero, y el objeto se salva. La 3.14.4 también marca. Antes de restar aparta lo que se alcanza desde las raíces que conoce, y así se quita trabajo <F id="cpython-2026-gc-c-3-14-4" en="`mark_at_start`" />. Si se le escapa una raíz no pasa nada, porque quien decide es la resta.
 
 El algoritmo tampoco pide memoria para apuntar nada. La copia del contador se escribe en uno de los dos punteros de `PyGC_Head`, que se rehace al terminar <F id="09-2026-cpython-garbage-collector" en="«Optimization: reusing fields to save memory»" />.
 

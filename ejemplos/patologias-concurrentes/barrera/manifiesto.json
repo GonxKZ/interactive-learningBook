@@ -1,0 +1,25 @@
+{
+  "id": "patologias-concurrentes/barrera",
+  "titulo": "Más hilos que procesadores",
+  "archivos": [
+    "barrera.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gasto",
+      "titulo": "Lo que dura una ronda, en veces el trabajo que tiene",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra barrera.cpp -o barrera && ./barrera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +16 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

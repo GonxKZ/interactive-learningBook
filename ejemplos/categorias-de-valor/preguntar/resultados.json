@@ -1,0 +1,65 @@
+{
+  "id": "categorias-de-valor/preguntar",
+  "huella": "1a21172d2ea7124db5a62428d257a0e4362c208bf0f21c5692147f29f39e3991",
+  "huellas": {
+    "manifiesto": "735cb113b7b2350b44a2f672c72fa6f3eeb0c130e654c6d0e469584b8464a15f",
+    "archivos": [
+      {
+        "nombre": "categorias.cpp",
+        "huella": "7c62091bb8df1d4e658b96e470cf72eca917bf2c565018855bd19dce479e377d"
+      },
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "63c95b1801786fb564c0761c430af118d607312c2247a4ef591c37e80d38d746"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:28:04.228Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c comprobar.cpp && echo \"las cuatro son verdad\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "las cuatro son verdad\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "g++ -std=c++23 -Wall -Wextra categorias.cpp -o categorias && ./categorias nombres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "i                      lvalue\nr                      lvalue\n42                     prvalue\n\"abc\"                  lvalue\nnullptr                prvalue\n",
+      "errores": ""
+    },
+    {
+      "id": "llamadas",
+      "orden": "./categorias llamadas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por_valor()            prvalue\npor_referencia()       lvalue\nprestada()             xvalue\nstd::move(i)           xvalue\nstatic_cast<int&&>(i)  xvalue\n",
+      "errores": ""
+    },
+    {
+      "id": "miembros",
+      "orden": "./categorias miembros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "s.m                    lvalue\nS{}.m                  xvalue\nstd::move(s).m         xvalue\n",
+      "errores": ""
+    },
+    {
+      "id": "operadores",
+      "orden": "./categorias operadores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "++i                    lvalue\ni++                    prvalue\ni = 3                  lvalue\ni + 1                  prvalue\n*p                     lvalue\n&i                     prvalue\na[0]                   lvalue\n(i, r)                 lvalue\ni > 0 ? i : r          lvalue\ni > 0 ? i : 1          prvalue\n",
+      "errores": ""
+    }
+  ]
+}

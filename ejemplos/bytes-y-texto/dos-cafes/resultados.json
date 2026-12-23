@@ -1,0 +1,42 @@
+{
+  "id": "bytes-y-texto/dos-cafes",
+  "huella": "c238466f6db1701facc55c97837a5e3b3cbea92f364d823154a45a07d186a732",
+  "huellas": {
+    "manifiesto": "9629c51af61cb68eb0c046070b966e7c257bbce0f7bfd75753eea3e55fe905ea",
+    "archivos": [
+      {
+        "nombre": "dos.py",
+        "huella": "d1972c3eab2f3170454b7c431521539de3226c95d53e16a6b6ee50ae8e15e955"
+      },
+      {
+        "nombre": "carpeta.sh",
+        "huella": "5ed7787b677fac8d0910a3c31600f14e28e360371a130d482e8db3a16cc03937"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:19:49.856Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "python3 dos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "café café False\n63 61 66 c3 a9\n63 61 66 65 cc 81\nTrue\n",
+      "errores": ""
+    },
+    {
+      "id": "carpeta",
+      "orden": "LC_ALL=C.UTF-8 bash carpeta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "café.txt\ncafé.txt\n",
+      "errores": ""
+    }
+  ]
+}

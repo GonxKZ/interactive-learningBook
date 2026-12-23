@@ -1,0 +1,54 @@
+{
+  "id": "structs-por-dentro/bits-e-hilos",
+  "huella": "464b187a75b229c1ab8aef93cd9b85c9865c9b2acd16352cb98f9783ec4a9151",
+  "huellas": {
+    "manifiesto": "7b1d4587fe70052dec149c3b4cd94f96d023f8f3715166502571b715a85e2b7c",
+    "archivos": [
+      {
+        "nombre": "vueltas.c",
+        "huella": "b22c08023e5d2367fe22939a01ca66e4ff674b1ba02dc0d5f74812f6b1a825eb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:09:55.359Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 vueltas.c -o vueltas && ./vueltas && ./vueltas && ./vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vueltas: 4996846\nvueltas: 5004044\nvueltas: 5000000\n",
+      "errores": ""
+    },
+    {
+      "id": "accesos",
+      "orden": "objdump -d --no-show-raw-insn vueltas | grep -E '<(parpadear|contar|main)>:|<e>$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000000011a9 <parpadear>:\n    11be:\tmovzbl 0x2e4f(%rip),%eax        # 4014 <e>\n    11d3:\tmovzbl 0x2e3a(%rip),%eax        # 4014 <e>\n    11df:\tmov    %al,0x2e2f(%rip)        # 4014 <e>\n00000000000011f9 <contar>:\n    120e:\tmov    0x2e00(%rip),%eax        # 4014 <e>\n    1221:\tmov    0x2ded(%rip),%eax        # 4014 <e>\n    122c:\tmov    %eax,0x2de2(%rip)        # 4014 <e>\n0000000000001246 <main>:\n    12bd:\tmov    0x2d51(%rip),%eax        # 4014 <e>\n",
+      "errores": ""
+    },
+    {
+      "id": "separados",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 -DSEPARADOS vueltas.c -o aparte && ./aparte && ./aparte && ./aparte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vueltas: 5000000\nvueltas: 5000000\nvueltas: 5000000\n",
+      "errores": ""
+    },
+    {
+      "id": "detector",
+      "orden": "gcc -std=gnu23 -O1 -g -fsanitize=thread vueltas.c -o vigilado && setarch -R ./vigilado",
+      "codigoDeSalida": 66,
+      "senal": null,
+      "salida": "vueltas: 5000000\n",
+      "errores": "==================\nWARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Read of size 4 at ‹A› by thread T2:\n    #0 contar vueltas.c:22 (vigilado+0x1304) (BuildId: 16e74e064edb86795005cf2fb12798433d3729a1)\n\n  Previous write of size 4 at ‹A› by thread T1:\n    #0 parpadear vueltas.c:17 (vigilado+0x12c8) (BuildId: 16e74e064edb86795005cf2fb12798433d3729a1)\n\n  Location is global 'e' of size 4 at ‹A› (vigilado+0x4014)\n\n  Thread T2 (tid=‹tid›, running) created by main thread at:\n    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1078 (libtsan.so.2+0x5cb02) (BuildId: 2166df8c8dbf4187aab26ede687581333ee4fcec)\n    #1 main vueltas.c:29 (vigilado+0x13c8) (BuildId: 16e74e064edb86795005cf2fb12798433d3729a1)\n\n  Thread T1 (tid=‹tid›, running) created by main thread at:\n    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1078 (libtsan.so.2+0x5cb02) (BuildId: 2166df8c8dbf4187aab26ede687581333ee4fcec)\n    #1 main vueltas.c:28 (vigilado+0x13aa) (BuildId: 16e74e064edb86795005cf2fb12798433d3729a1)\n\nSUMMARY: ThreadSanitizer: data race vueltas.c:22 in contar\n==================\n==================\nWARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Write of size 4 at ‹A› by thread T2:\n    #0 contar vueltas.c:22 (vigilado+0x1349) (BuildId: 16e74e064edb86795005cf2fb12798433d3729a1)\n\n  Previous write of size 4 at ‹A› by thread T1:\n    #0 parpadear vueltas.c:17 (vigilado+0x12c8) (BuildId: 16e74e064edb86795005cf2fb12798433d3729a1)\n\n  Location is global 'e' of size 4 at ‹A› (vigilado+0x4014)\n\n  Thread T2 (tid=‹tid›, running) created by main thread at:\n    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1078 (libtsan.so.2+0x5cb02) (BuildId: 2166df8c8dbf4187aab26ede687581333ee4fcec)\n    #1 main vueltas.c:29 (vigilado+0x13c8) (BuildId: 16e74e064edb86795005cf2fb12798433d3729a1)\n\n  Thread T1 (tid=‹tid›, finished) created by main thread at:\n    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1078 (libtsan.so.2+0x5cb02) (BuildId: 2166df8c8dbf4187aab26ede687581333ee4fcec)\n    #1 main vueltas.c:28 (vigilado+0x13aa) (BuildId: 16e74e064edb86795005cf2fb12798433d3729a1)\n\nSUMMARY: ThreadSanitizer: data race vueltas.c:22 in contar\n==================\nThreadSanitizer: reported 2 warnings\n"
+    }
+  ]
+}

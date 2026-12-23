@@ -1,0 +1,190 @@
+{
+  "id": "compilacion-jit/hotspot",
+  "titulo": "Lo que hace HotSpot con cuatro programas",
+  "archivos": [
+    "Areas.java",
+    "Monedero.java",
+    "Vueltas.java",
+    "Casos.java",
+    "desarma.py"
+  ],
+  "pasos": [
+    {
+      "id": "compila",
+      "titulo": "Lo que apunta PrintCompilation de este método",
+      "orden": "javac Areas.java && java -Xbatch -XX:+PrintCompilation Areas | grep -E 'Areas::suma|E[78]$' | sed 's/^ *[0-9]*  *\\([0-9]*  .*suma\\)/\\1/; s/^ *\\([0-9]* %\\)/\\1/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "made not entrant"
+        }
+      }
+    },
+    {
+      "id": "perfil",
+      "titulo": "Lo que ha apuntado el intérprete de la llamada",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintMethodData Areas | sed -n '/^static Areas::suma/,/^---/p' | grep -E 'suma|invocation_count|backedge|invokeinterface|VirtualCallData|Areas.C' | sed 's/^ *//; s/  */ /g'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Cuadrado"
+        }
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "Lo que decide C2 en cada compilación",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Areas | grep -E -A4 ' b  4 .*suma \\(' | grep -E 'suma \\(|@ 27|TypeProfile' | grep -v 'made not' | sed 's/^ *[0-9]*  *\\([0-9]* *b  4\\)/\\1/; s/^          *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "inline (hot)"
+        }
+      }
+    },
+    {
+      "id": "codigo",
+      "titulo": "El último bucle de lo que genera C2",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Areas::suma Areas 2>&1 | python3 desarma.py 2 bucle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmp"
+        }
+      }
+    },
+    {
+      "id": "salida",
+      "titulo": "El sitio al que salta si no es un cuadrado",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Areas::suma Areas 2>&1 | python3 desarma.py 2 salida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call   vuelve-al-intérprete"
+        }
+      }
+    },
+    {
+      "id": "trampas",
+      "titulo": "Las trampas que saltan",
+      "orden": "java -Xbatch -Xlog:deoptimization=debug:stdout:none Areas | sed 's/ pc=.*//' | uniq -c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "class_check"
+        }
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Los bytes de código máquina en cada nivel",
+      "orden": "for nivel in 1 2 3; do java -Xbatch -XX:TieredStopAtLevel=$nivel -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Areas::suma Areas 2>&1 | grep -A5 'Compiled method.*suma (' | grep 'main code' | head -1 | sed \"s/.* = /nivel $nivel: /\"; done; java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Areas::suma Areas 2>&1 | grep -A5 '(c2).*suma (' | grep 'main code' | head -1 | sed 's/.* = /nivel 4: /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nivel 4"
+        }
+      }
+    },
+    {
+      "id": "fases",
+      "titulo": "En el registro de la compilación",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+LogCompilation -XX:LogFile=registro.xml Areas > /dev/null; sed -n \"/<task .*method='Areas suma.*level='3'/,/<task_done/p\" registro.xml | python3 -c \"import re,sys; n=0\nfor l in sys.stdin.read().split('<task_done')[0].splitlines():\n  m=re.search('<phase name=.([a-zA-Z_]+)',l)\n  if m: print('  '*n+m[1]); n+=1\n  elif '</phase' in l: n-=1\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "linearScan"
+        }
+      }
+    },
+    {
+      "id": "monedero",
+      "titulo": "Los bytecodes de gasta",
+      "orden": "javac Monedero.java && javap -c Monedero | sed -n '/int gasta/,/ireturn/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ifge"
+        }
+      }
+    },
+    {
+      "id": "codigo-monedero",
+      "titulo": "Lo que hace C2 con gasta",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Monedero::gasta Monedero 2>&1 | python3 desarma.py 1 cuerpo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmovl"
+        }
+      }
+    },
+    {
+      "id": "vueltas",
+      "titulo": "Doce veces seguidas",
+      "orden": "javac Vueltas.java && java -Xbatch Vueltas | grep bytes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vez 12: 0 bytes"
+        }
+      }
+    },
+    {
+      "id": "niveles",
+      "titulo": "Las mismas, con lo que se compila entre una y otra",
+      "orden": "java -Xbatch -XX:+PrintCompilation Vueltas | grep -E '::suma|bytes$' | grep -v 'made not' | tail -6 | sed 's/^ *[0-9]*  *\\([0-9]* .*suma\\)/\\1/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Vueltas::suma"
+        }
+      }
+    },
+    {
+      "id": "sin-analisis",
+      "titulo": "Sin el análisis",
+      "orden": "java -Xbatch -XX:-DoEscapeAnalysis Vueltas | grep 'vez 12'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vez 12: 960000 bytes"
+        }
+      }
+    },
+    {
+      "id": "sin-insertar",
+      "titulo": "Sin meter mas dentro de suma",
+      "orden": "java -Xbatch -XX:CompileCommand=quiet '-XX:CompileCommand=dontinline,*Vec::mas' Vueltas | grep 'vez 12'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vez 12: 960000 bytes"
+        }
+      }
+    },
+    {
+      "id": "codigo-vueltas",
+      "titulo": "El último bucle de suma",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=print,Vueltas::suma Vueltas 2>&1 | python3 desarma.py 2 bucle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vmulsd"
+        }
+      }
+    },
+    {
+      "id": "casos",
+      "titulo": "Tres bucles en los que no puede",
+      "orden": "javac Casos.java && java -Xbatch Casos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "arrastra"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

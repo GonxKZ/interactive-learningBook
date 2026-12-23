@@ -1,0 +1,21 @@
+{
+  "id": "diseno-orientado-a-datos/lejanas",
+  "titulo": "Apagar las chispas lejanas, con su prueba",
+  "archivos": [
+    "lejanas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Los cinco casos, con el bucle bueno y con el malo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror lejanas.cpp -o lejanas && ./lejanas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cae otra lejana     bien    MAL"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

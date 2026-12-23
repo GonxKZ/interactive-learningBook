@@ -9,12 +9,12 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import type { Marca } from '#aplicacion/progreso/progreso.ts';
-import type { AlmacenDelNavegador } from '#infra/navegador/progreso.ts';
+import type { AlmacenQueDura } from '#aplicacion/progreso/diario.ts';
 import paquete from '../../package.json' with { type: 'json' };
 
 declare global {
   interface Window {
-    almacen: AlmacenDelNavegador;
+    almacen: AlmacenQueDura;
   }
 }
 

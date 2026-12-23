@@ -1,0 +1,46 @@
+{
+  "id": "analisis-de-flujo-de-datos/memoria",
+  "huella": "26c27e780555c8980e46d1f9e0da1838115ca1d076b9a60006da089393f63032",
+  "huellas": {
+    "manifiesto": "010735bc509241c7cce29c7bd417844ebdf9e75a306f7e7b9e3f30d7e5d8e550",
+    "archivos": [
+      {
+        "nombre": "apunta.c",
+        "huella": "37dcfef787b502a0db9159d2afa1b2527c8d92f9d71a1cf950112c166531a1c4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:07:33.853Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 apunta.c -o apunta\n./apunta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "distintos: 1\nel mismo:  2\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - apunta.c | sed -n '/^con_/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_puntero:\n\tmov\tDWORD PTR [rdi], 1\n\tmov\tDWORD PTR [rsi], 2\n\tmov\teax, DWORD PTR [rdi]\n\tret\ncon_variable:\n\tmov\tDWORD PTR [rdi], 2\n\tmov\teax, 1\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - apunta.c | grep -v '^\\s*[.#]' | sed -n 's/ *#.*//;/^con_/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_puntero:\n\tmov\tdword ptr [rdi], 1\n\tmov\tdword ptr [rsi], 2\n\tmov\teax, dword ptr [rdi]\n\tret\ncon_variable:\n\tmov\tdword ptr [rdi], 2\n\tmov\teax, 1\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

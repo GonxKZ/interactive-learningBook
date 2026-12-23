@@ -1,0 +1,30 @@
+{
+  "id": "operadores/solo-los-suyos",
+  "titulo": "Comparar dos compases",
+  "archivos": [
+    "compas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "libre",
+      "titulo": "Con la función fuera de la clase",
+      "orden": "g++ -std=c++23 -Wall -Wextra compas.cpp -o compas && ./compas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "amiga",
+      "titulo": "Con la función dentro, como amiga",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DAMIGA -c compas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator==’"
+      }
+    }
+  ],
+  "determinista": true
+}

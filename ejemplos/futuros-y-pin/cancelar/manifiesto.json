@@ -1,0 +1,21 @@
+{
+  "id": "futuros-y-pin/cancelar",
+  "titulo": "Un traspaso que se suelta a la mitad",
+  "archivos": [
+    "cancelar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que imprime",
+      "orden": "rustc --edition 2024 cancelar.rs && ./cancelar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada tiene 0 y Grace 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

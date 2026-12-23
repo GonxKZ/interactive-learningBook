@@ -1,0 +1,21 @@
+{
+  "id": "operadores/restar",
+  "titulo": "Restar y cambiar de signo",
+  "archivos": [
+    "restar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatro restas",
+      "orden": "g++ -std=c++23 -Wall -Wextra restar.cpp -o restar && ./restar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1/2 1/6 -1/2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

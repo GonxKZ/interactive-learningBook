@@ -1,0 +1,38 @@
+{
+  "id": "tipos-con-significado/borrar-una-version",
+  "huella": "b4845ebcc16d719252a4311ace4b9ffadf21cca9e1078fc42ba2f1aae3e363fc",
+  "huellas": {
+    "manifiesto": "bffa473ec9b7bed77e885ae3327ed5cb8b47aae020c3588054e9161a3441e669",
+    "archivos": [
+      {
+        "nombre": "borrada.cpp",
+        "huella": "d05b42ebd9494d67f11d678e8802d7ee3bda57c067d1464ce25df2ae39280d16"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:48:52.107Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++26 -c borrada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "borrada.cpp: In function ‘void prueba()’:\nborrada.cpp:10:21: error: use of deleted function ‘void eliminar_usuario(int)’: envuelve el número en un IdUsuario\n   10 |     eliminar_usuario(10);\n      |     ~~~~~~~~~~~~~~~~^~~~\nborrada.cpp:7:6: note: declared here\n    7 | void eliminar_usuario(int) = delete(\"envuelve el número en un IdUsuario\");\n      |      ^~~~~~~~~~~~~~~~\nborrada.cpp:10:21: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n   10 |     eliminar_usuario(10);\n      |     ~~~~~~~~~~~~~~~~^~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++26 -c borrada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "borrada.cpp:10:5: error: call to deleted function 'eliminar_usuario': envuelve el número en un IdUsuario\n   10 |     eliminar_usuario(10);\n      |     ^~~~~~~~~~~~~~~~\nborrada.cpp:7:6: note: candidate function has been explicitly deleted\n    7 | void eliminar_usuario(int) = delete(\"envuelve el número en un IdUsuario\");\n      |      ^\nborrada.cpp:6:6: note: candidate function not viable: no known conversion from 'int' to 'IdUsuario' for 1st argument\n    6 | void eliminar_usuario(IdUsuario usuario);\n      |      ^                ~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

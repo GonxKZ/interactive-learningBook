@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/mapeada",
+  "titulo": "Un kernel que lee la memoria de la CPU",
+  "archivos": [
+    "mapeada.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Leerla desde el kernel o copiarla antes",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 mapeada.cu -o mapeada && ./mapeada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^todos, diez veces +\\d{3}"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,29 @@
+{
+  "id": "lo-indecidible/sin-valor-en-rust",
+  "huella": "77932c32821ca6e1c577fd1f6548a375417ced8c706e7a05a987723208539e35",
+  "huellas": {
+    "manifiesto": "63ef6eebe7233121717cd7f35b07662485d5d0021f8d4e0d3c9b7347f87fbc79",
+    "archivos": [
+      {
+        "nombre": "abrigo.rs",
+        "huella": "ccce100499101cebc914a534bea70f27e5411e9966c1da9c363bff643607ab5b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:08.058Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "abrigo",
+      "orden": "rustc --edition 2024 abrigo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0381]: used binding `capas` is possibly-uninitialized\n --> abrigo.rs:7:16\n  |\n2 |     let capas;\n  |         ----- binding declared here but left uninitialized\n3 |     if grados < 15 {\n  |        ----------- if this `if` condition is `false`, `capas` is not initialized\n4 |         capas = 2;\n5 |     }\n  |      - an `else` arm might be missing here, initializing `capas`\n6 |     if grados < 15 {\n7 |         return capas;\n  |                ^^^^^ `capas` used here but it is possibly-uninitialized\n  |\n  = note: when checking initialization, the compiler describes possible control-flow paths without evaluating whether branch conditions can actually have the values shown\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0381`.\n"
+    }
+  ]
+}

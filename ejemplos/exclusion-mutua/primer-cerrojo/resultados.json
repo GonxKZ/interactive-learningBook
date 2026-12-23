@@ -1,0 +1,29 @@
+{
+  "id": "exclusion-mutua/primer-cerrojo",
+  "huella": "48b1538da766c6c9f3b2e98c8839a871f75a2ba99105bab193b29bc774880d36",
+  "huellas": {
+    "manifiesto": "09ca1efc5ee4dca720ee55805fc2db574681ee5b27e6ed450aea95d8ef6d400a",
+    "archivos": [
+      {
+        "nombre": "cerrojo.cpp",
+        "huella": "9a47294691b4de325893b2f343eb73fac3c6464254c552ad8f793921ac85609d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:43:59.700Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "usar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cerrojo.cpp -o cerrojo && ./cerrojo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4000000 y -4000000\n",
+      "errores": ""
+    }
+  ]
+}

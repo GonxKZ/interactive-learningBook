@@ -1,0 +1,77 @@
+{
+  "id": "jvm/arranque",
+  "titulo": "Lo que hay antes de main",
+  "archivos": [
+    "Hola.java",
+    "cuenta.py"
+  ],
+  "pasos": [
+    {
+      "id": "clases",
+      "titulo": "De dónde salen las clases",
+      "orden": "javac Hola.java && python3 cuenta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en total"
+        }
+      }
+    },
+    {
+      "id": "sin-archivo",
+      "titulo": "Sin el archivo compartido",
+      "orden": "python3 cuenta.py -Xshare:off",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en total"
+        }
+      }
+    },
+    {
+      "id": "etapas",
+      "titulo": "Las etapas del arranque",
+      "orden": "java -Xlog:startuptime Hola | grep -v 'compiler stubs' | sed -E 's/^\\[.*\\] //; s/, [0-9.,]+ secs//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Create VM"
+        }
+      }
+    },
+    {
+      "id": "interprete",
+      "titulo": "El intérprete recién hecho",
+      "orden": "java -XX:+UnlockDiagnosticVMOptions -XX:+PrintInterpreter Hola 2>/dev/null | grep -E 'code size|codelets'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "codelets"
+        }
+      }
+    },
+    {
+      "id": "propio",
+      "titulo": "Un archivo compartido hecho a medida",
+      "orden": "jar cf hola.jar Hola.class && java -XX:ArchiveClassesAtExit=hola.jsa -cp hola.jar Hola 2>/dev/null && java -XX:SharedArchiveFile=hola.jsa -Xlog:class+load -cp hola.jar Hola | grep -o \" Hola source.*\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "shared objects file (top)"
+        }
+      }
+    },
+    {
+      "id": "otra",
+      "titulo": "La misma clase en Java 25",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java Hola && /usr/lib/jvm/java-25-openjdk-amd64/bin/java -Xlog:class+load Hola | grep -c source:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

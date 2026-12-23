@@ -1,0 +1,48 @@
+{
+  "id": "abi-y-ffi/tipos",
+  "titulo": "El mismo nombre con otro tipo",
+  "archivos": [
+    "caida-1.h",
+    "caida-2.h",
+    "caida-1.c",
+    "caida-2.c",
+    "programa.c"
+  ],
+  "pasos": [
+    {
+      "id": "en-c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -O2 -fpic -shared caida-1.c -o libcaida.so\ngcc -std=c23 -O2 programa.c -L. -lcaida -Wl,-rpath,'$ORIGIN' -o programa\n./programa\ngcc -std=c23 -O2 -fpic -shared caida-2.c -o libcaida.so\n./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.00"
+        }
+      }
+    },
+    {
+      "id": "recompilado",
+      "titulo": "En C, con el programa compilado otra vez",
+      "orden": "sed s/caida-1/caida-2/ programa.c > otra-vez.c\ngcc -std=c23 -O2 otra-vez.c -L. -lcaida -Wl,-rpath,'$ORIGIN' -o otra-vez\n./otra-vez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "19.60"
+        }
+      }
+    },
+    {
+      "id": "en-cpp",
+      "titulo": "Lo mismo, compilado como C++",
+      "orden": "g++ -x c++ -O2 -fpic -shared caida-1.c -o libcaida.so\ng++ -x c++ -O2 programa.c -L. -lcaida -Wl,-rpath,'$ORIGIN' -o programa\n./programa\ng++ -x c++ -O2 -fpic -shared caida-2.c -o libcaida.so\n./programa 2>&1",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 127,
+        "salida": {
+          "contiene": "undefined symbol: _Z5caidaf"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,62 @@
+{
+  "id": "reenvio-perfecto/devolver",
+  "huella": "f26fa755a42081bbf23b186fa4c8a6dc49f95f352394ae2556c9d4e54d95c9c3",
+  "huellas": {
+    "manifiesto": "175deb0719ec2f722ceae6c3004f54e133f09f2ccdcf8f7d5800b463eda44460",
+    "archivos": [
+      {
+        "nombre": "devolver.cpp",
+        "huella": "d3f3bd0dd7b5f3f828341182416d6393e0cf678638b4d4e87f4ec5df556163e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:52:02.804Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "devolver",
+      "orden": "g++ -std=c++23 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno más: uno más: Eva y Zoe\nuno más: un texto que no cabe en el sitio de los cortos\n",
+      "errores": ""
+    },
+    {
+      "id": "devolver-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno más: uno más: Eva y Zoe\nuno más: un texto que no cabe en el sitio de los cortos\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCOLGANTE -c devolver.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "devolver.cpp: In function ‘int main()’:\ndevolver.cpp:26:12: warning: possibly dangling reference to a temporary [-Wdangling-reference]\n   26 |     auto&& mala = contando(std::string(\"un texto que no cabe en el sitio de los cortos\"));\n      |            ^~~~\ndevolver.cpp:26:33: note: ‘std::string’ {aka ‘std::__cxx11::basic_string<char>’} temporary created here\n   26 |     auto&& mala = contando(std::string(\"un texto que no cabe en el sitio de los cortos\"));\n      |                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "colgante",
+      "orden": "g++ -std=c++23 -w -g -fsanitize=address -DCOLGANTE devolver.cpp -o devolver && ./devolver 2>&1 | grep -m1 -o 'ERROR: AddressSanitizer: [a-z-]*'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ERROR: AddressSanitizer: stack-use-after-scope\n",
+      "errores": ""
+    },
+    {
+      "id": "colgante-clang",
+      "orden": "clang++ -std=c++23 -w -g -fsanitize=address -DCOLGANTE devolver.cpp -o devolver && ./devolver 2>&1 | grep -m1 -o 'ERROR: AddressSanitizer: [a-z-]*'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ERROR: AddressSanitizer: stack-use-after-scope\n",
+      "errores": ""
+    }
+  ]
+}

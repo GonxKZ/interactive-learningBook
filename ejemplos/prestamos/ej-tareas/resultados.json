@@ -1,0 +1,53 @@
+{
+  "id": "prestamos/ej-tareas",
+  "huella": "36689a464ed40e6bf5d6fb0844c734d4ac40afa55c538ae37b31eae0916edfad",
+  "huellas": {
+    "manifiesto": "a92ab74087bf07a669dd213a08f0f2df0052e22ac7ecd6db0b89baf4021f37da",
+    "archivos": [
+      {
+        "nombre": "referencia.rs",
+        "huella": "2a6dd8b3f003922596535cd55615ef4908d6b8418b974f6e4130866060ef355b"
+      },
+      {
+        "nombre": "indice.rs",
+        "huella": "a24866427d20a4597250d965aae8771ceae04fa0634fc624db75a42997cd0fa8"
+      },
+      {
+        "nombre": "numero.rs",
+        "huella": "2e6c4e2c47cc7bcc5cee74936b36f72e83a1fc29b56b72a9743d4ebb70ddb400"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:31.209Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "referencia",
+      "orden": "rustc --edition 2024 referencia.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `lista.tareas` as mutable because it is also borrowed as immutable\n  --> referencia.rs:9:5\n   |\n 8 |     lista.elegida = Some(&lista.tareas[0]);\n   |                           ------------ immutable borrow occurs here\n 9 |     lista.tareas.push(String::from(\"escribir\"));\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here\n10 |     println!(\"{:?}\", lista.elegida);\n   |                      ------------- immutable borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    },
+    {
+      "id": "indice",
+      "orden": "rustc --edition 2024 indice.rs && ./indice",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Some(\"leer\")\nSome(\"escribir\")\n",
+      "errores": ""
+    },
+    {
+      "id": "numero",
+      "orden": "rustc --edition 2024 numero.rs && ./numero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Some(\"leer\")\nNone\n",
+      "errores": ""
+    }
+  ]
+}

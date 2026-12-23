@@ -1,0 +1,74 @@
+{
+  "id": "teoria-de-tipos/matrices",
+  "huella": "3f920fc80203b389da63ba118c1d16066fc4d5966096090c6ff2b25a823c6480",
+  "huellas": {
+    "manifiesto": "7c7d0ea1f0f63badbbb48cadc3b01dac68529fe343a9e8d51bc0583eb4a94513",
+    "archivos": [
+      {
+        "nombre": "matriz.cpp",
+        "huella": "6d6936aef810da6fca29981e036212f90fa328af225d5321ff832eea4085dd8b"
+      },
+      {
+        "nombre": "al-ejecutar.cpp",
+        "huella": "ea31e80cf6f6d478b18da019b1e5d9e7eaa37ba8473aa7babc765cdea3794328"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:26:10.590Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "matriz",
+      "orden": "g++ -std=c++23 -Wall -Wextra matriz.cpp -o matriz && ./matriz",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 16\n",
+      "errores": ""
+    },
+    {
+      "id": "matriz-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra matriz.cpp -o matriz && ./matriz",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 16\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DAL_REVES matriz.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "matriz.cpp: In function ‘int main()’:\nmatriz.cpp:25:7: error: no match for ‘operator*’ (operand types are ‘Matriz<3, 1>’ and ‘Matriz<2, 3>’)\n   25 |     b * a;\n      |     ~ ^ ~\n      |     |   |\n      |     |   Matriz<2,3>\n      |     Matriz<3,1>\nmatriz.cpp:25:7: note: there is 1 candidate\n   25 |     b * a;\n      |     ~~^~~\nmatriz.cpp:11:14: note: candidate 1: ‘template<long unsigned int F, long unsigned int N, long unsigned int C> Matriz<F, C> operator*(const Matriz<F, N>&, const Matriz<N, C>&)’\n   11 | Matriz<F, C> operator*(Matriz<F, N> const& a, Matriz<N, C> const& b) {\n      |              ^~~~~~~~\nmatriz.cpp:11:14: note: template argument deduction/substitution failed:\nmatriz.cpp:25:9: note:   deduced conflicting values for non-type parameter ‘N’ (‘1’ and ‘2’)\n   25 |     b * a;\n      |         ^\n"
+    },
+    {
+      "id": "al-reves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DAL_REVES matriz.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "matriz.cpp:25:7: error: invalid operands to binary expression ('Matriz<3, 1>' and 'Matriz<2, 3>')\n   25 |     b * a;\n      |     ~ ^ ~\nmatriz.cpp:11:14: note: candidate template ignored: deduced conflicting values for parameter 'N' (1 vs. 2)\n   11 | Matriz<F, C> operator*(Matriz<F, N> const& a, Matriz<N, C> const& b) {\n      |              ^\n1 error generated.\n"
+    },
+    {
+      "id": "al-ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c al-ejecutar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "al-ejecutar.cpp: In function ‘int main(int, char**)’:\nal-ejecutar.cpp:6:22: error: the value of ‘n’ is not usable in a constant expression\n    6 |     std::array<int, n> notas{};\n      |                      ^\nal-ejecutar.cpp:5:17: note: ‘std::size_t n’ is not const\n    5 |     std::size_t n = static_cast<std::size_t>(argc);\n      |                 ^\nal-ejecutar.cpp:6:22: note: in template argument for type ‘long unsigned int’\n    6 |     std::array<int, n> notas{};\n      |                      ^\nal-ejecutar.cpp:6:24: warning: unused variable ‘notas’ [-Wunused-variable]\n    6 |     std::array<int, n> notas{};\n      |                        ^~~~~\n"
+    },
+    {
+      "id": "al-ejecutar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c al-ejecutar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "al-ejecutar.cpp:6:21: error: non-type template argument is not a constant expression\n    6 |     std::array<int, n> notas{};\n      |                     ^\nal-ejecutar.cpp:6:21: note: read of non-const variable 'n' is not allowed in a constant expression\nal-ejecutar.cpp:5:17: note: declared here\n    5 |     std::size_t n = static_cast<std::size_t>(argc);\n      |                 ^\n1 error generated.\n"
+    }
+  ]
+}

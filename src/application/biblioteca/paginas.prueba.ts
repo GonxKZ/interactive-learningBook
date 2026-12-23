@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
+import type { Biblioteca } from '#aplicacion/libro/libro.ts';
 import type { Recurso } from '#dominio/catalogo/recurso.ts';
 import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
 import { indexarConexiones } from '#dominio/conexiones/conexiones.ts';
 import { carpeta, hipergrafo, obra, ruta, tema } from './_pruebas/obras.ts';
+import { compactar } from './catalogo.ts';
 import {
   carpetasPublicables,
+  obrasAnadidas,
   obrasPublicables,
   prepararCarpeta,
   prepararObra,
   tamanoLegible,
 } from './paginas.ts';
 
-function bibliotecaDePrueba(obras: readonly Recurso[]) {
+function bibliotecaDePrueba(obras: readonly Recurso[], modo: Biblioteca['modo'] = 'completa') {
   return {
+    modo,
     recursos: new Map<IdRecurso, Recurso>(obras.map((una) => [una.id, una])),
     hipergrafo: hipergrafo({
       carpetas: [
@@ -116,6 +120,26 @@ describe('páginas de la biblioteca', () => {
     ]);
     expect(prepararObra(biblioteca, '00-origen')).toBeNull();
     expect(prepararCarpeta(biblioteca, '00_fuentes_origen')).toBeNull();
+  });
+
+  it('una obra añadida tiene página y no cuenta con las de la biblioteca ni con las de su materia', () => {
+    const anadida = { edicion: 'la 3.15.3', abierta: '2026-12-22', capitulos: ['enteros'] };
+    const enteros = obra({ id: 'enteros-3-15', titulo: 'Integer Objects', anadida });
+    const abaco = obra({ id: 'abaco', titulo: 'Ábaco', anadida, carpeta: '00_fuentes_origen' });
+    const sumada = bibliotecaDePrueba([origen, turing, enteros, comercial, copia, abaco]);
+    expect(obrasPublicables(sumada)).toEqual(obrasPublicables(biblioteca));
+    expect(carpetasPublicables(sumada)).toEqual(carpetasPublicables(biblioteca));
+    expect(prepararCarpeta(sumada, '01_fundamentos_calculo_y_maquina')?.total).toBe(2);
+    expect(compactar(sumada)).toEqual(compactar(biblioteca));
+    expect(obrasAnadidas(sumada).map(({ id }) => id)).toEqual(['abaco', 'enteros-3-15']);
+    expect(obrasAnadidas(biblioteca)).toEqual([]);
+    expect(prepararObra(sumada, 'enteros-3-15')).toMatchObject({
+      recurso: { anadida },
+      enlaceLocal: null,
+      enlaceOficial: 'https://ejemplo.org/enteros-3-15',
+      formato: null,
+      tamano: null,
+    });
   });
 
   it('prepara una obra con archivo local codificado, hitos, temas, rutas y citas del libro', () => {
@@ -255,6 +279,18 @@ describe('páginas de la biblioteca', () => {
     const pagina = prepararObra(suya, 'una');
     expect(pagina?.formato).toBe(nombre);
     expect(pagina?.enlaceLocal).toBe('/documentos/a.x');
+  });
+
+  it('solo enlaza el documento si se ha comprobado que está en esta máquina', () => {
+    const archivo = { ruta: 'a.pdf', sha256: 'c'.repeat(64), bytes: 2048, formato: 'pdf', paginas: 7 };
+    const obras = [obra({ id: 'una', archivo })];
+    const conBiblioteca = prepararObra(bibliotecaDePrueba(obras, 'completa'), 'una');
+    const sinBiblioteca = prepararObra(bibliotecaDePrueba(obras, 'instantanea'), 'una');
+    expect(conBiblioteca?.enlaceLocal).toBe('/documentos/a.pdf');
+    // Lo que se sabe del documento se sigue contando: lo dice el catálogo.
+    expect(sinBiblioteca).toEqual({ ...conBiblioteca, enlaceLocal: null });
+    expect(sinBiblioteca?.formato).toBe('PDF');
+    expect(sinBiblioteca?.paginas).toBe(7);
   });
 
   it('cada sitio del libro que cita la obra sale una vez, y solo si la cita', () => {

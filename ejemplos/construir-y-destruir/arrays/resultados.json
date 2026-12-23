@@ -1,0 +1,41 @@
+{
+  "id": "construir-y-destruir/arrays",
+  "huella": "f4603456c80fc1ecc9f19337c6c2c3cda43708171fbf5ddae787dfad288d34f4",
+  "huellas": {
+    "manifiesto": "1ee9b5a40835c9a0d65db31b1f1dc2a8ab1f783110d8c8e01c66594f2718db79",
+    "archivos": [
+      {
+        "nombre": "arrays.cpp",
+        "huella": "2a53e114489c1911e46cf693717680b78e46d639a8bd30003edb61256b9bc031"
+      },
+      {
+        "nombre": "ejercicio.cpp",
+        "huella": "69f005afc519932e53a3b793c6cfda5da0244e7428464821e34d770b536cbeaf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:22:15.910Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra arrays.cpp -o arrays && ./arrays",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Punto 8, Ficha 4, Vector 16 bytes\nnew Punto[3]: 24 bytes pedidos, el primero a  0 del principio\nnew Ficha[3]: 20 bytes pedidos, el primero a  8 del principio, y justo delante un 3\nnew Vector[3]: 64 bytes pedidos, el primero a 16 del principio, y justo delante un 3\n",
+      "errores": ""
+    },
+    {
+      "id": "ejercicio",
+      "orden": "g++ -std=c++23 -Wall -Wextra ejercicio.cpp -o ejercicio && ./ejercicio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un std::string mide 32\nnew char[100]:       100 bytes\nnew std::string[2]:  72 bytes\nnew std::string[0]:  8 bytes\nnew std::string*[2]: 16 bytes\n",
+      "errores": ""
+    }
+  ]
+}

@@ -358,7 +358,7 @@ const lamina: Lamina = {
         {
           pieza: 'bus',
           texto:
-            'Llegan los dos números de memoria. Cada uno pasa por el bus con su etiqueta, y las dos estaciones recogen el que esperaban.',
+            'Llegan los dos números de memoria, uno detrás de otro. Cada uno pasa por el bus con su etiqueta, y las dos estaciones recogen el que esperaban.',
         },
         {
           pieza: 'sumador',

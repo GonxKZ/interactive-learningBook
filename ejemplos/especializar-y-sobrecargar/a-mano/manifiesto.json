@@ -1,0 +1,50 @@
+{
+  "id": "especializar-y-sobrecargar/a-mano",
+  "titulo": "Un nombre sin argumentos",
+  "determinista": true,
+  "archivos": [
+    "a-mano.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "a-mano",
+      "titulo": "Dos veces el doble, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[14, 18]\n[28, 36]"
+        }
+      }
+    },
+    {
+      "id": "a-mano-clang",
+      "titulo": "Dos veces el doble, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[14, 18]\n[28, 36]"
+        }
+      }
+    },
+    {
+      "id": "nombre",
+      "titulo": "Con el nombre a secas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNOMBRE a-mano.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "unresolved overloaded function type"
+      }
+    },
+    {
+      "id": "nombre-clang",
+      "titulo": "Con el nombre a secas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNOMBRE a-mano.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument"
+      }
+    }
+  ]
+}

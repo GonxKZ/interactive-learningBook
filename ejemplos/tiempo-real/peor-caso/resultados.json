@@ -1,0 +1,29 @@
+{
+  "id": "tiempo-real/peor-caso",
+  "huella": "78311d7ea8b41d573e6bfbf92cd22038e4884c1475d06c2ee9be43837819fa52",
+  "huellas": {
+    "manifiesto": "f72b06388e900c89b4dcd144980f5ef22ed1888d17ace1e270b39ba864b6f4dd",
+    "archivos": [
+      {
+        "nombre": "ordenar.c",
+        "huella": "475008eb95229f6b5b5a7fb92bcf166749975966d0b3989a069e96b1f59ec612"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:09:11.658Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 ordenar.c -o ordenar && ./ordenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en un millón de pruebas, el peor caso ha movido 63 datos (1 vez)\ncon los datos del revés mueve 66\n",
+      "errores": ""
+    }
+  ]
+}

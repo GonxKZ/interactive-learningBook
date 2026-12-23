@@ -1,0 +1,51 @@
+{
+  "id": "que-es-un-tipo/tres-programas",
+  "titulo": "Un programa que no compila y otro que suma lo que no se suma",
+  "archivos": [
+    "texto.cpp",
+    "suma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "texto",
+      "titulo": "Guardar un texto en la posición",
+      "orden": "g++ -std=c++23 -Wall -Wextra texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion"
+      }
+    },
+    {
+      "id": "texto-clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incompatible type"
+      }
+    },
+    {
+      "id": "suma",
+      "titulo": "Sumar la posición consigo misma",
+      "orden": "g++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "está en 14"
+        }
+      }
+    },
+    {
+      "id": "suma-clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "está en 14"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

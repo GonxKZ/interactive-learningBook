@@ -98,6 +98,14 @@ export function destinoDe(memoria: Memoria, apuntaA: string): Destino | null {
   return { id: texto, byte: Number(caracter?.[2]) };
 }
 
+/** Lo señalado está en un bloque que ya se ha devuelto. */
+export function estaLibre(memoria: Memoria, apuntaA: string | null): boolean {
+  const destino = apuntaA === null ? null : destinoDe(memoria, apuntaA);
+  if (destino === null) return false;
+  const contenedor = memoria.fichas.get(destino.id)?.contenedor ?? memoria.contenedores.get(destino.id);
+  return contenedor?.clase === 'bloque' && contenedor.bloque.estado === 'liberado';
+}
+
 /** El contenido entero de un bloque: señalar uno es señalar el otro. */
 export function esRaizDeBloque({ contenedor, padre }: Ficha): boolean {
   return contenedor.clase === 'bloque' && padre === null;
@@ -112,7 +120,11 @@ function principioDe(memoria: Memoria, apuntaA: string): string {
   if (destino === null || destino.byte > 0) return apuntaA;
   const ficha = memoria.fichas.get(destino.id);
   if (ficha === undefined) return destino.id;
-  if (ficha.padre?.desplazamiento === ficha.dato.desplazamiento) return principioDe(memoria, ficha.padre.id);
+  const { desplazamiento } = ficha.dato;
+  // En Python y en Java no se sabe dónde está nada, y de dos sitios que no se saben no se puede decir que sean el mismo.
+  if (desplazamiento !== null && ficha.padre?.desplazamiento === desplazamiento) {
+    return principioDe(memoria, ficha.padre.id);
+  }
   return esRaizDeBloque(ficha) ? ficha.contenedor.id : ficha.dato.id;
 }
 
@@ -158,6 +170,51 @@ export function nombrar(memoria: Memoria, id: string): string {
 /** Un array de `char` viene sin partes: cada byte es un carácter. */
 export function esTexto(dato: DatoEnMemoria): boolean {
   return (
-    dato.partes.length === 0 && dato.bytes > 0 && (dato.valor.startsWith('"') || dato.tipo.endsWith(']'))
+    dato.partes.length === 0 &&
+    (dato.bytes ?? 0) > 0 &&
+    (dato.valor.startsWith('"') || dato.tipo.endsWith(']'))
   );
+}
+
+/** Un objeto de Python o de Java sin nada dentro que enseñar: una lista vacía, o uno del que solo se sabe el tipo. */
+export const estaVacio = ({ bytes, valor, apuntaA, partes }: DatoEnMemoria): boolean =>
+  bytes === null && valor === '' && apuntaA === null && partes.length === 0;
+
+/** Los datos que no se dividen más, en orden: los que de verdad ocupan bytes. */
+export function hojas(dato: DatoEnMemoria): readonly DatoEnMemoria[] {
+  return dato.partes.length === 0 ? [dato] : dato.partes.flatMap(hojas);
+}
+
+/** También uno nulo o sin valor: lo dice su tipo. */
+export function esPuntero(dato: DatoEnMemoria): boolean {
+  return dato.partes.length === 0 && (dato.apuntaA !== null || /[*&]\s*(?:const)?$/u.test(dato.tipo));
+}
+
+export const esNulo = ({ apuntaA, valor }: Pick<DatoEnMemoria, 'apuntaA' | 'valor'>): boolean =>
+  apuntaA === null && /^(?:0x0|0|nullptr|NULL|\(nil\)|nulo)$/iu.test(valor);
+
+const sePisan = (uno: DatoEnMemoria, otro: DatoEnMemoria): boolean =>
+  uno.desplazamiento !== null &&
+  otro.desplazamiento !== null &&
+  uno.desplazamiento < otro.desplazamiento + (otro.bytes ?? 0) &&
+  otro.desplazamiento < uno.desplazamiento + (uno.bytes ?? 0);
+
+/**
+ * Las variables de una función, sin las que aún no han nacido y tienen reservado el sitio de otra. El compilador da los
+ * mismos bytes a dos que nunca coinciden, y el depurador las nombra a las dos desde el principio.
+ */
+export const sinLasQueEsperanSuSitio = (datos: readonly DatoEnMemoria[]): readonly DatoEnMemoria[] =>
+  datos.filter(
+    (dato, lugar) =>
+      dato.estado !== 'sin-inicializar' ||
+      !datos.some(
+        (otro, suyo) =>
+          suyo !== lugar && sePisan(dato, otro) && (otro.estado !== 'sin-inicializar' || suyo < lugar),
+      ),
+  );
+
+/** La línea en la que se declara una variable, que es parte de su identidad: `marco-1/i:5`. */
+export function naceEn(id: string): number | null {
+  const linea = /:(\d+)(?:-\d+)?$/u.exec(id)?.[1];
+  return linea === undefined ? null : Number(linea);
 }

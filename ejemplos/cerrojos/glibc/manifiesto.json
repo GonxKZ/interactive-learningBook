@@ -1,0 +1,32 @@
+{
+  "id": "cerrojos/glibc",
+  "titulo": "El mutex de la biblioteca de C, en instrucciones",
+  "archivos": [
+    "mira.sh"
+  ],
+  "pasos": [
+    {
+      "id": "esperar",
+      "titulo": "Lo que se ejecuta cuando está cogido",
+      "orden": "bash mira.sh esperar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "xchg +%eax,\\(%rdi\\)"
+        }
+      }
+    },
+    {
+      "id": "soltar",
+      "titulo": "Lo que se ejecuta al soltarlo",
+      "orden": "bash mira.sh soltar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "xchg +%eax,\\(%rdi\\)"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { dato, instante, marco } from './_pruebas/fabrica.ts';
 import type { Contenido } from './_pruebas/fabrica.ts';
+import { GRABADAS, paradasDe } from './_pruebas/grabadas.ts';
 import { Historia } from './cambios.ts';
 import type { Origen } from './cambios.ts';
 import type { Fuente } from './expresiones.ts';
@@ -148,7 +149,7 @@ describe('dos escrituras posibles', () => {
     expect(pasar(5, 2, 3)).toBe("'0'");
   });
 
-  it('un bucle de una línea hecho de golpe no se explica con su primera vuelta', () => {
+  it('un bucle de una línea hecho de golpe se explica con su última vuelta', () => {
     const nada = dato('i', { estado: 'sin-inicializar' });
     expect(
       origenes(
@@ -156,7 +157,7 @@ describe('dos escrituras posibles', () => {
         [nada, entero('x', 0), entero('v', 3)],
         [entero('i', 4), entero('x', 3), entero('v', 3)],
       ),
-    ).toEqual({ i: 'linea', x: 'linea' });
+    ).toEqual({ i: 'i', x: 'v' });
     expect(
       origenes(
         'for (i = 0; i < 4; i++) x = i;',
@@ -164,6 +165,15 @@ describe('dos escrituras posibles', () => {
         [entero('i', 2), entero('x', 2)],
       ),
     ).toEqual({ i: 'i', x: 'i' });
+  });
+
+  it('contando se puede volver a un número de la línea si antes se ha escrito otra cosa', () => {
+    const pasar = (codigo: string): string | undefined =>
+      origenes(codigo, [entero('k', 1), entero('i', 5)], [entero('k', 2), entero('i', 0)])['i'];
+    expect(pasar('for (k = 0; k < 3; k++) { i = 0; i = 1; i--; }')).toBe('linea');
+    expect(pasar('for (k = 0; k < 3; k++) { i = 0; if (i--) k; else i++; }')).toBe('linea');
+    // Contando desde el 0 no se vuelve al 0: si vale 0, es que no se ha contado.
+    expect(pasar('for (k = 0; k < 3; k++) { i = 0; if (k > 7) i++; }')).toBe("'0'");
   });
 
   it.each([
@@ -198,6 +208,89 @@ describe('dos escrituras posibles', () => {
         [texto('a', 'uno'), texto('b', 'uno'), texto('c', 'uno')],
       ),
     ).toEqual({ a: `'"uno"'`, b: 'linea' });
+  });
+});
+
+describe('un bucle en una sola línea, con varias vueltas en un paso', () => {
+  const pasar = (
+    codigo: string,
+    antes: Readonly<Record<string, number>>,
+    despues: Readonly<Record<string, number>>,
+  ) =>
+    origenes(
+      codigo,
+      Object.entries(antes).map(([id, valor]) => entero(id, valor)),
+      Object.entries({ ...antes, ...despues }).map(([id, valor]) => entero(id, valor)),
+    );
+
+  it.each<
+    readonly [
+      codigo: string,
+      antes: Readonly<Record<string, number>>,
+      despues: Readonly<Record<string, number>>,
+      origen: Readonly<Record<string, string>>,
+    ]
+  >([
+    ['while (a < 3) a++;', { a: 0 }, { a: 2 }, { a: 'a' }],
+    ['do { x = a; a++; } while (a < 3);', { a: 0, x: 9 }, { a: 3, x: 2 }, { a: 'a', x: 'a' }],
+    [
+      'for (i = 0; i < 9; i++) { if (i == 2) break; x = i; }',
+      { i: 5, x: 7 },
+      { i: 2, x: 1 },
+      { i: 'i', x: 'i' },
+    ],
+    [
+      'for (i = 0; i < 3; i++) { if (i == 1) continue; x = v; }',
+      { i: 9, x: 0, v: 5 },
+      { i: 3, x: 5 },
+      { i: 'i', x: 'v' },
+    ],
+    // No acaba nunca, pero siempre hace lo mismo.
+    ['for (;;) x = v;', { x: 0, v: 3 }, { x: 3 }, { x: 'v' }],
+    [
+      'for (i = 0; i < 2; i++) x = (char)a == 3 ? (int)v : 9;',
+      { i: 7, x: 0, a: 3, v: 5 },
+      { i: 2, x: 5 },
+      { i: 'i', x: 'v' },
+    ],
+    [
+      'for (i = 0; i < 2; i++) x = sizeof(int) > 8 ? 5 : v;',
+      { i: 7, x: 0, v: 5 },
+      { i: 2, x: 5 },
+      { i: 'i', x: 'v' },
+    ],
+    // De lo que señala un puntero con el tipo cambiado no se sabe nada, pero el resto de la línea sí.
+    [String.raw`for (i = 0; i < 2; i++) printf("%p\n", (void *)&v);`, { i: 7, v: 5 }, { i: 2 }, { i: 'i' }],
+  ])('%s', (codigo, antes, despues, origen) => {
+    expect(pasar(codigo, antes, despues)).toEqual(origen);
+  });
+
+  it('si dos caminos dejan la memoria igual y no dicen lo mismo, no se elige', () => {
+    const codigo = 'for (i = 0; i < 2; i++) { if (i) x = v; else x = w; }';
+    expect(pasar(codigo, { i: 9, x: 0, v: 4, w: 4 }, { i: 1, x: 4 })).toEqual({ i: 'i', x: 'linea' });
+    expect(pasar(codigo, { i: 9, x: 0, v: 4, w: 5 }, { i: 1, x: 4 })).toEqual({ i: 'i', x: 'v' });
+  });
+
+  it.each([
+    'for (i = 0; i < 2; i++) x = otra(v);',
+    'for (i = 0; i < 2; i++) switch (i) { case 0: x = v; }',
+    'for (i = 0; i < 2; i++) { int &r = x; r = v; }',
+    'for (i = 0; i < 2; i++) { x = v;',
+    'for (i = 0; i < 100000; i++) x = v;',
+  ])('lo que no se sabe seguir hasta el final no se afirma: %s', (codigo) => {
+    const lejos = codigo.includes('100000') ? 99_999 : 2;
+    expect(pasar(codigo, { i: 9, x: 0, v: 4 }, { i: lejos, x: 4 })).toEqual({ i: 'linea', x: 'linea' });
+  });
+
+  it('un `return` dentro del bucle devuelve lo de la vuelta en la que se sale', () => {
+    const main = marco('m', 'main', [], 5);
+    const busca = marco('f', 'busca', [entero('f/n', 2, 'n'), entero('f/i', 9, 'i')], 2);
+    const h = historia(
+      'int busca(int n) {\n  int i; for (i = 0; ; i++) if (i == n) return i;\n}\nint main(void) {\n  busca(2);\n}',
+      { linea: 2, pila: [main, busca] },
+      { linea: 5, pila: [main], devuelto: { marco: 'f', valor: '2', apuntaA: null } },
+    );
+    expect(deFuentes(h.cambios(0).devuelto)).toBe('f/i');
   });
 });
 
@@ -249,14 +342,36 @@ describe('lo que se lee antes y lo que se lee después', () => {
     });
   });
 
-  it('sin signo, restar no baja de cero', () => {
+  it('sin signo, restar no baja de cero: da la vuelta', () => {
     const datos = (x: number) => [
       entero('x', x),
       dato('u', { valor: '0', tipo: 'unsigned int' }),
       entero('a', 1),
       entero('b', 1),
     ];
-    expect(origenes('x = u - 1 < 0 ? a : b;', datos(0), datos(1))).toEqual({ x: 'linea' });
+    expect(origenes('x = u - 1 < 0 ? a : b;', datos(0), datos(1))).toEqual({ x: 'b' });
+  });
+
+  it('contar en un `uint8_t` da la vuelta, también dentro de un bucle', () => {
+    const datos = (i: number, o: number) => [
+      entero('i', i),
+      dato('o', { tipo: 'uint8_t', bytes: 1, valor: `${o} ','` }),
+      entero('a', 250),
+    ];
+    const bucle = 'for (i = 0; i < 2; i++) o += a;';
+    expect(origenes(bucle, datos(5, 4), datos(2, 248))).toEqual({ i: 'i', o: 'o a' });
+    expect(origenes('o = a + 10;', datos(5, 7), datos(5, 4))).toEqual({ o: "a '10'" });
+  });
+
+  it('un campo de bits guarda solo los suyos', () => {
+    const datos = (bajo: number) => [
+      dato('bajo', { tipo: 'unsigned int : 3', bytes: 1, valor: String(bajo) }),
+      entero('i', 0),
+      entero('a', 9),
+      entero('b', 1),
+    ];
+    expect(origenes('if (i == 0) bajo = a; else bajo = b;', datos(0), datos(1))).toEqual({ bajo: 'linea' });
+    expect(origenes('while (i == 0) { bajo = a; break; }', datos(0), datos(1))).toEqual({ bajo: 'a' });
   });
 
   it('un número que no cabe se recorta al guardarlo, así que no se descarta', () => {
@@ -385,5 +500,143 @@ describe('lo que sale por pantalla', () => {
     // Si el primer 1 aún no se ha visto, sale ahora: no se sabe cuál es cuál.
     expect(impresos(flujo, [a], '11\n', vuelta)).toEqual([]);
     expect(impresos('printf("%d %d\\n", mayor(a, 0), mayor(1, a));', [a], '1 1\n', vuelta)).toEqual([]);
+  });
+});
+
+describe('programas grabados con GDB', () => {
+  /** `marco-1/i:5` es la `i`. */
+  const nombre = (id: string): string => id.slice(id.indexOf('/') + 1).replace(/:\d+/u, '');
+
+  it.each<readonly [keyof typeof GRABADAS, readonly string[]]>([
+    [
+      // Un paréntesis con comas y una macro pueden escribir: con uno en medio no se sigue la línea.
+      'comas',
+      ["3: a ← '0', b ← '0', c ← '2'", '4: i ← linea', '4: a ← linea, b ← linea, i ← linea'],
+    ],
+    [
+      'macros',
+      [
+        "5: a ← '0', b ← '4', c ← '4'",
+        '6: i ← linea',
+        '6: a ← linea, i ← linea',
+        "7: a ← '0'",
+        '8: a ← linea',
+      ],
+    ],
+    [
+      // `bits & 2` es 2, y en un `bool` queda 1. El paso pudo empezar detrás de esa cuenta, así que `x` no se sabe.
+      'logico',
+      ["3: hay ← 'false'", "4: x ← '0', b ← '4', c ← '4', bits ← '6'", "5: i ← '0'", '5: x ← linea, i ← i'],
+    ],
+    [
+      'flotante',
+      [
+        "3: f ← '0.1f'",
+        "4: b ← '4', c ← '4', x ← '0'",
+        "5: i ← '0'",
+        '5: x ← linea, i ← i',
+        "6: x ← '0'",
+        '7: x ← b',
+      ],
+    ],
+    [
+      'referencia',
+      [
+        "10: a ← '0'",
+        "11: r ← linea, b ← '4', c ← '4'",
+        "3: x ← '9'",
+        "4: i ← '0'",
+        '4: x ← linea, i ← i',
+        "5: i ← '0'",
+        "5: x ← b '1', i ← i",
+        "6: i ← '0'",
+        '6: x ← b, i ← i',
+        "12: hay ← 'false'",
+        '13: visto ← linea',
+        "14: n ← '1', m ← '1', y ← '0'",
+        "15: i ← '0'",
+        '15: y ← m, i ← i',
+      ],
+    ],
+    [
+      'sinsigno',
+      [
+        "3: a ← '1', b ← '4', c ← '4', x ← '0'",
+        "4: i ← '0'",
+        '4: x ← linea, i ← i',
+        "5: x ← '0'",
+        '6: x ← c',
+        "7: grande ← '3000000000u'",
+        "8: x ← '0'",
+        "9: i ← '0'",
+        '9: x ← linea, i ← i',
+        "10: x ← '0'",
+        '11: x ← c',
+      ],
+    ],
+    [
+      'precio',
+      [
+        "3: cambio ← '0.1f'",
+        "4: barato ← '4.5', caro ← '7.25', precio ← '0'",
+        "5: i ← '0'",
+        '5: precio ← barato, i ← i',
+        "7: total ← '3000000000u'",
+        "8: precio ← '0'",
+        "9: i ← '0'",
+        '9: precio ← barato, i ← i',
+        "11: deuda ← '1'",
+        "12: precio ← '0'",
+        "13: i ← '0'",
+        '13: precio ← barato, i ← i',
+      ],
+    ],
+    [
+      'refdoble',
+      [
+        "10: urgente ← '0'",
+        "11: urgente ← linea, normal ← '4.5', rapido ← '7.25'",
+        "3: precio ← '0'",
+        "4: i ← '0'",
+        '4: precio ← normal, i ← i',
+        "6: i ← '0'",
+        '6: i ← i',
+      ],
+    ],
+    [
+      // Un `metros` se ve como 3, sin decimales, y dividido entre dos no da 1.
+      'otroNombre',
+      [
+        "4: m ← '3'",
+        "5: r ← '7'",
+        "6: b ← '2', c ← '2', x ← '0'",
+        '7: x ← linea',
+        "8: x ← '0'",
+        '9: x ← linea',
+        "10: x ← '0'",
+        '11: i ← linea',
+        '11: x ← linea, i ← linea',
+        "12: x ← '0'",
+        "13: i ← '0'",
+        '13: x ← b, i ← i',
+      ],
+    ],
+    [
+      // La `i` de la línea 5 ya se ve al acabar la 4, y no es la suya.
+      'unpaso',
+      ["3: suma ← '0'", "4: suma ← i '5'", "5: i ← '0'", '5: v[0] ← i'],
+    ],
+  ])('%s: de dónde sale cada valor', (cual, esperado) => {
+    const { codigo, paradas } = GRABADAS[cual];
+    const h = new Historia(paradasDe({ paradas }), new Map([['p.c', codigo]]));
+    const dicho = paradas.slice(1).flatMap((_, paso) => {
+      const { linea, escrituras } = h.cambios(paso);
+      const suyas = escrituras.map(
+        ({ id, origen }) =>
+          `${nombre(id)} ← ${enCorto(origen).replaceAll(/marco-\d+\/([^ :]+):\d+/gu, '$1')}`,
+      );
+      return suyas.length === 0 ? [] : [`${linea?.numero ?? 0}: ${suyas.join(', ')}`];
+    });
+    expect(dicho).toEqual(esperado);
   });
 });

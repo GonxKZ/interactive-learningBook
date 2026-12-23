@@ -1,0 +1,53 @@
+{
+  "id": "historia-de-cpp/ordenar-antes-y-despues",
+  "titulo": "El mismo programa en 1998 y en 2011",
+  "archivos": [
+    "antes.cpp",
+    "ahora.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "Con C++98",
+      "orden": "g++ -std=c++98 -pedantic -Wall -Wextra antes.cpp -o antes && ./antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Lee\nKoenig\nStepanov"
+        }
+      }
+    },
+    {
+      "id": "antes-26",
+      "titulo": "El de C++98, compilado como C++26",
+      "orden": "g++ -std=c++26 -pedantic -Wall -Wextra antes.cpp -o antes && ./antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Lee\nKoenig\nStepanov"
+        }
+      }
+    },
+    {
+      "id": "ahora",
+      "titulo": "Con C++11, en los dos",
+      "orden": "g++ -std=c++11 -pedantic -Wall -Wextra ahora.cpp -o ahora && ./ahora && clang++ -std=c++11 -pedantic -Wall -Wextra ahora.cpp -o ahora && ./ahora",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Lee\nKoenig\nStepanov"
+        }
+      }
+    },
+    {
+      "id": "ahora-98",
+      "titulo": "El de C++11, compilado como C++98",
+      "orden": "g++ -std=c++98 -pedantic ahora.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "forbids declaration of"
+      }
+    }
+  ],
+  "determinista": true
+}

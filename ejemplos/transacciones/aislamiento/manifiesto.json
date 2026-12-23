@@ -1,0 +1,227 @@
+{
+  "id": "transacciones/aislamiento",
+  "titulo": "Un almacén con varias maneras de aislar transacciones",
+  "archivos": [
+    "almacen.py",
+    "sesiones.py",
+    "escenas.py",
+    "niveles.py",
+    "ver.py",
+    "tabla.py",
+    "comparar.py",
+    "recibos.py",
+    "reserva.py"
+  ],
+  "pasos": [
+    {
+      "id": "guardia",
+      "titulo": "Los médicos, con instantáneas",
+      "orden": "python3 ver.py \"sesgo de escritura\" SI 1 1 2 2 1 2 1 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "alba libre, bruno libre"
+        }
+      }
+    },
+    {
+      "id": "escritura-sucia",
+      "titulo": "Escritura sucia",
+      "orden": "python3 ver.py \"escritura sucia\" nada 1 2 2 2 1 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ana 900, luis 600"
+        }
+      }
+    },
+    {
+      "id": "escritura-espera",
+      "titulo": "La misma, con un cerrojo de escritura",
+      "orden": "python3 ver.py \"escritura sucia\" RU 1 2 1 1 2 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "espera"
+        }
+      }
+    },
+    {
+      "id": "lectura-sucia",
+      "titulo": "Lectura sucia",
+      "orden": "python3 ver.py \"lectura sucia\" RU 1 2 1 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee ana: 700"
+        }
+      }
+    },
+    {
+      "id": "no-repetible",
+      "titulo": "Lectura no repetible",
+      "orden": "python3 ver.py \"lectura no repetible\" RC 1 2 2 1 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee ana: 50"
+        }
+      }
+    },
+    {
+      "id": "perdida",
+      "titulo": "Actualización perdida",
+      "orden": "python3 ver.py \"actualización perdida\" RC 1 2 2 2 1 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ana 130"
+        }
+      }
+    },
+    {
+      "id": "interbloqueo",
+      "titulo": "La misma, con bloqueo en dos fases",
+      "orden": "python3 ver.py \"actualización perdida\" 2PL 1 2 1 2 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "interbloqueo"
+        }
+      }
+    },
+    {
+      "id": "fantasma",
+      "titulo": "Un fantasma",
+      "orden": "python3 ver.py \"fantasma\" RR 1 2 2 1 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "perro 1"
+        }
+      }
+    },
+    {
+      "id": "marcas",
+      "titulo": "La actualización perdida, con marcas de tiempo",
+      "orden": "python3 ver.py \"actualización perdida\" \"marcas de tiempo\" 1 2 2 2 1 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aborta"
+        }
+      }
+    },
+    {
+      "id": "optimista",
+      "titulo": "Los médicos, con control optimista",
+      "orden": "python3 ver.py \"sesgo de escritura\" optimista 1 1 2 2 1 2 1 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "confirma: aborta"
+        }
+      }
+    },
+    {
+      "id": "sesgo-de-lectura",
+      "titulo": "Sesgo de lectura",
+      "orden": "python3 ver.py \"sesgo de lectura\" RC 1 2 2 2 1 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee luis: 150"
+        }
+      }
+    },
+    {
+      "id": "sesgo-con-instantanea",
+      "titulo": "La misma, con instantáneas",
+      "orden": "python3 ver.py \"sesgo de lectura\" SI 1 2 2 2 1 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee luis: 100"
+        }
+      }
+    },
+    {
+      "id": "perdida-con-instantanea",
+      "titulo": "La actualización perdida, con instantáneas",
+      "orden": "python3 ver.py \"actualización perdida\" SI 1 2 2 2 1 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "confirma: aborta"
+        }
+      }
+    },
+    {
+      "id": "filas-nuevas",
+      "titulo": "Dos tareas nuevas a la vez",
+      "orden": "python3 ver.py \"sesgo con filas nuevas\" SI 1 2 1 1 2 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gato 1"
+        }
+      }
+    },
+    {
+      "id": "guardia-ssi",
+      "titulo": "Los médicos, con SSI",
+      "orden": "python3 ver.py \"sesgo de escritura\" SSI 1 1 2 2 1 2 1 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aborta"
+        }
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Cada anomalía en cada nivel",
+      "orden": "python3 tabla.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sesgo de escritura"
+        }
+      }
+    },
+    {
+      "id": "comparar",
+      "titulo": "Lo que hace cada protocolo",
+      "orden": "python3 comparar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "interbloqueo"
+        }
+      }
+    },
+    {
+      "id": "recibos",
+      "titulo": "Con una tercera que solo lee",
+      "orden": "python3 recibos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de más"
+        }
+      }
+    },
+    {
+      "id": "reserva",
+      "titulo": "Reservando al leer",
+      "orden": "python3 reserva.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "interbloqueos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

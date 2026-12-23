@@ -1,0 +1,82 @@
+{
+  "id": "inicializacion/ejercicios",
+  "titulo": "Los programas de los ejercicios",
+  "archivos": [
+    "contar.cpp",
+    "leer.cpp",
+    "leida.cpp",
+    "olvido.cpp",
+    "recordado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Cuántos hay en cada uno",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 2 3 1 3 3 2"
+        }
+      }
+    },
+    {
+      "id": "contar-clang",
+      "titulo": "Cuántos hay en cada uno, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contar.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 2 3 1 3 3 2"
+        }
+      }
+    },
+    {
+      "id": "leer",
+      "titulo": "Un vector que es una función",
+      "orden": "clang++ -std=c++23 -c leer.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not a structure or union"
+      }
+    },
+    {
+      "id": "leida",
+      "titulo": "Dos arreglos",
+      "orden": "echo '4 6 8' > notas.txt && g++ -std=c++23 -Wall -Wextra leida.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[4, 6, 8] [4, 6, 8]"
+        }
+      }
+    },
+    {
+      "id": "olvido",
+      "titulo": "El miembro que nadie ha tocado",
+      "orden": "clang++ -std=c++23 -c olvido.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "read of uninitialized object is not allowed in a constant expression"
+      }
+    },
+    {
+      "id": "olvido-gcc",
+      "titulo": "El miembro que nadie ha tocado, en GCC",
+      "orden": "g++ -std=c++23 -c olvido.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "uninitialized"
+      }
+    },
+    {
+      "id": "recordado",
+      "titulo": "Con los valores en la clase",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c recordado.cpp && clang++ -std=c++23 -Wall -Wextra -c recordado.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

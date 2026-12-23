@@ -212,7 +212,7 @@ En RISC-V, las cuentas y la memoria van por separado. Tiene un solo modo, un reg
 
 <Salida ejemplo="leer-ensamblador/lea" paso="cuentas" />
 
-`a * 9` es `a + 8·a`, y cabe en un `lea`. La cuenta de `mezcla` también cabría, con un 3 delante del paréntesis. Clang ha preferido gastar dos instrucciones, y GCC lo hace en una. Cuando te encuentres uno, no des por hecho que hay un puntero cerca.
+`a * 9` es `a + 8·a`, y cabe en un `lea`. La cuenta de `mezcla` también cabría, con un 3 delante del paréntesis. Clang ha preferido gastar dos instrucciones, y GCC lo hace en una. Cuando te encuentres un `lea`, no des por hecho que hay un puntero cerca.
 
 El `nopw` que hay detrás de `por_nueve` también lleva paréntesis y tampoco va a la memoria. Es relleno, para que lo siguiente empiece en una dirección redonda, y el procesador lo ejecuta sin cambiar nada. Con el nombre de `nop`, `nopw` o `nopl` aparece en muchos listados entre una función y otra, o justo antes de un bucle.
 
@@ -260,7 +260,7 @@ Las letras son las iniciales de *less* y *greater* para los números con signo, 
   <Opcion correcta>`jg` no salta y `ja` sí</Opcion>
   <Opcion>`jg` salta y `ja` no</Opcion>
   <Respuesta>
-  Con signo, −1 es menor que 1 y `jg` no salta. Sin signo, esos 64 unos son 18 446 744 073 709 551 615, bastante más que 1, y `ja` salta. El registro es el mismo y la comparación también. El tipo de la variable ha acabado en la letra del salto.
+  Con signo, −1 es menor que 1 y `jg` no salta. Sin signo, esos 64 unos son 18 446 744 073 709 551 615, bastante más que 1, y `ja` salta. El registro es el mismo y la comparación también. El tipo de la variable ha acabado en la letra del salto.
   </Respuesta>
 </Predice>
 
@@ -424,7 +424,7 @@ Los ocho primeros bytes son otra cosa. Desde `402008` están las direcciones, co
 
 Mira otra vez la única comparación, `cmpl $0x7, %edi` y `ja`. `orden` es un `int`, con signo, y aun así el salto es el de los números sin signo. Es un truco. Si `orden` fuera −3, leído sin signo sería un número enorme, mayor que 7, y saltaría al `default` como los demás que se salen. Con una comparación se comprueban las dos puntas. El manual de RISC-V propone lo mismo para vigilar los límites de un array <F id="riscv-2026-isa-spec" en="§2.1.5.2" />.
 
-Una tabla solo compensa si los casos están juntos. Con los casos 1, 40, 900, 5000 y 70 000 haría falta una de setenta mil direcciones, casi todas repetidas, y el compilador vuelve a las comparaciones:
+Una tabla solo compensa si los casos están juntos. Con los casos 1, 40, 900, 5000 y 70 000 haría falta una de setenta mil direcciones, casi todas repetidas, y el compilador vuelve a las comparaciones:
 
 <Salida ejemplo="leer-ensamblador/tabla-de-saltos" paso="salteado" />
 
@@ -594,7 +594,7 @@ Hay una versión sin el salto de dentro: el bit que buscas vale 1 justo cuando e
 
 <Ejercicio id="ja-contra-jg" titulo="Cuándo se separan `ja` y `jg`" tipo="instrumento">
 
-En la escena libre del paso a paso, escribe `cmpq %rsi, %rdi` y busca parejas de valores en las que `ja` y `jg` tomen caminos distintos. Encuentra una en la que salte `ja` y no `jg`, y otra al contrario. Di qué bandera las separa.
+La escena libre del paso a paso compara `rdi` con `rsi`. Después deja en `al` un 1 si `ja` saltaría y en `cl` un 1 si saltaría `jg`. Cambia los dos registros hasta encontrar una pareja en la que salte `ja` y no `jg`, y otra al contrario. Di qué bandera las separa.
 
 <Instrumento id="ins-paso-a-paso" escena="libre" />
 

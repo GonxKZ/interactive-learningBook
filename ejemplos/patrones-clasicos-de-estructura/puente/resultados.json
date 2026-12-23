@@ -1,0 +1,53 @@
+{
+  "id": "patrones-clasicos-de-estructura/puente",
+  "huella": "1bbc093faacd3d4a35cd60e12a09c6fbe263960b1d7bd5b87c7bdac3b1cd9f2e",
+  "huellas": {
+    "manifiesto": "558ba7939724f30fda043ce0acff70ce814029c0e84594cda05c428242497708",
+    "archivos": [
+      {
+        "nombre": "directo-1.hpp",
+        "huella": "690680e913d26322b8c94dfe2a211ac5d7177cf661e57a2b48ea20f63efe564b"
+      },
+      {
+        "nombre": "directo-2.hpp",
+        "huella": "3d8d0e6f922a945cb3a1e8c9dd23185f6fca233ecf72ef977e66305e474fc119"
+      },
+      {
+        "nombre": "directo.cpp",
+        "huella": "2a64ce98df77bb8e978211cfdb3a7af654031cac26105a2a7bab6de8ba7299d6"
+      },
+      {
+        "nombre": "puente.hpp",
+        "huella": "1d105f24d6d9d48bc2d23d5b48d06f05dbc9f6d2ed7ecd62482e9a72d4d4c70f"
+      },
+      {
+        "nombre": "puente.cpp",
+        "huella": "45fdc86abb2dc8880adb994b16f1d442abb0810ae1ff7612bc58d20ee7ae85b8"
+      },
+      {
+        "nombre": "juego.cpp",
+        "huella": "deca9f10638c7a81e8342f0f5bbe0930a407f3a93ea8d30c0547c315ba16629c"
+      },
+      {
+        "nombre": "cambia.sh",
+        "huella": "74bc791788ecf712c6e9e2854a9bbf8aec0d02b985fa4695e93b62bc5c66bfd4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:42:45.608Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cambia",
+      "orden": "bash cambia.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "directo, con la biblioteca UNO\n  8 bytes por mapa, 952 casillas de hierba\ndirecto, con la biblioteca DOS\n  ERROR: AddressSanitizer: stack-buffer-overflow\n  WRITE of size 8\n  Mapa::Mapa(), en directo.cpp:3\npuente, con la biblioteca UNO\n  8 bytes por mapa, 952 casillas de hierba\npuente, con la biblioteca DOS\n  8 bytes por mapa, 952 casillas de hierba\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "clases/iguales",
+  "huella": "c646548116f1b3fa29863ebd469b63a1ca901fd34bd077942722e36abbdd02f9",
+  "huellas": {
+    "manifiesto": "51c467e2a15556fe5dbdf49fcd17a59fd227393fbdbc5d27043d886e35b85e63",
+    "archivos": [
+      {
+        "nombre": "iguales.cpp",
+        "huella": "af9ead7202064fbc33dc0833e79e62a895d10ba650f18bec750513f6e62020ff"
+      },
+      {
+        "nombre": "reducida.cpp",
+        "huella": "cb48e585bba217a058257ffac4402fd4a73035b3f4d7428d3b6ab28ceef815c9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:07.465Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "suelta",
+      "orden": "g++ -std=c++23 -Wall -Wextra iguales.cpp -o iguales && ./iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "media == otra         true\n&media == &otra       false\nmedia == dos_cuartos  false\n",
+      "errores": ""
+    },
+    {
+      "id": "reducida",
+      "orden": "g++ -std=c++23 -Wall -Wextra reducida.cpp -o reducida && ./reducida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1/2\ntrue true\n",
+      "errores": ""
+    }
+  ]
+}

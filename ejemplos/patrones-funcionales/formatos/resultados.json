@@ -1,0 +1,45 @@
+{
+  "id": "patrones-funcionales/formatos",
+  "huella": "4f7231d6582ff383c6bfb648e11b09b1819953f35e30a4312e0d9b2e683fc7c6",
+  "huellas": {
+    "manifiesto": "691e5e1947db67996259ef7825b71c9985aea2fe53474983f8274166d8132907",
+    "archivos": [
+      {
+        "nombre": "contar.rs",
+        "huella": "77acef7b18f8bf1a8692741803a851b5a774a74e5e6f3364605ff0097c199465"
+      },
+      {
+        "nombre": "formatos.rs",
+        "huella": "ba0a2dab45c1ae9e6ac8cd0b37bf3734f32d9e74588fdc083d34f0d54d0c7d21"
+      },
+      {
+        "nombre": "opticas.rs",
+        "huella": "72d1606b08314f884f217c3572d42572b48ccf6b8899a70563a689b63bd5efdf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:02:16.754Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "formatos",
+      "orden": "rustc --edition 2024 -D warnings formatos.rs && ./formatos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dorsal=117\nnombre=Ana\nclub=Las Liebres\n20 bytes: [75, 00, 00, 00, 03, 41, 6e, 61]\ndirecta: 0 peticiones, con árbol: 6\n",
+      "errores": ""
+    },
+    {
+      "id": "opticas",
+      "orden": "rustc --edition 2024 -D warnings opticas.rs && ./opticas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Some(13930) None\n3:52:10\nde 86400 marcas, 0 no vuelven igual\nocupan 0 y 0 bytes\n",
+      "errores": ""
+    }
+  ]
+}

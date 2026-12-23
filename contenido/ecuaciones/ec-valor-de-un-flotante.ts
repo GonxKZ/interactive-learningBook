@@ -40,7 +40,7 @@ const ecuacion: Ecuacion = {
       nombre: 'fracción',
       seLee: 'efe',
       queEs:
-        'Los 23 bits de la fracción, leídos como un entero sin signo. Llega hasta 8 388 607. El mando avanza de dieciseisavo en dieciseisavo de ventana.',
+        'Los 23 bits de la fracción, leídos como un entero sin signo. Llega hasta 8 388 607. El mando avanza de dieciseisavo en dieciseisavo de ventana.',
       unidad: null,
       minimo: 0,
       maximo: 7864320,
@@ -55,12 +55,13 @@ const ecuacion: Ecuacion = {
     seLee: 'uve',
     unidad: null,
     queEs: 'El número que representan los 32 bits.',
+    escala: 'logaritmica',
   },
   calcular: ({ s = 0, e = 0, f = 0 }) => (s === 1 ? -1 : 1) * (1 + f / 8388608) * 2 ** (e - 127),
   ejemplo: {
     valores: { s: 0, e: 129, f: 5242880 },
     desarrollo: [
-      'f / 2²³ = 5 242 880 / 8 388 608 = 0,625',
+      'f / 2²³ = 5 242 880 / 8 388 608 = 0,625',
       '1 + 0,625 = 1,625',
       'E − 127 = 129 − 127 = 2',
       '1,625 × 2² = 6,5',

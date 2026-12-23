@@ -1,0 +1,33 @@
+{
+  "id": "corutinas/desde-otra-funcion",
+  "titulo": "Pararse desde una función auxiliar",
+  "archivos": [
+    "recorrido.py",
+    "arreglado.py"
+  ],
+  "pasos": [
+    {
+      "id": "sin-delegar",
+      "titulo": "Llamar a la función sin más",
+      "orden": "python3 recorrido.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "['tres']"
+        }
+      }
+    },
+    {
+      "id": "delegando",
+      "titulo": "Con yield from",
+      "orden": "python3 arreglado.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "['uno', 'dos', 'tres']"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

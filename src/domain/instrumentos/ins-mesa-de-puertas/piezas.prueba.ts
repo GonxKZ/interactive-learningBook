@@ -28,7 +28,7 @@ describe('lo que dice un hilo', () => {
     ['gnd', 'Tierra', /Aquí acaban todos los ceros/u],
     ['a', 'Entrada a', /lo decide quien usa el circuito/u],
     ['s', 'Salida s', /^Un camino de interruptores que conducen lo une con tierra\.$/u],
-    ['n1/abajo', 'Hilo n1/abajo', /lo une con tierra/u],
+    ['n1/abajo', 'Hilo entre `n1` y `n2`', /lo une con tierra/u],
   ])('«%s» se llama %s y cuenta de dónde sale su tensión', (id, nombre, texto) => {
     expect(examinar(conUnos, id)?.nombre).toBe(nombre);
     expect(explicacion(conUnos, id)).toMatch(texto);
@@ -113,12 +113,16 @@ describe('lo que dice un interruptor', () => {
   it('señala hacia dónde deja pasar, desde el lado de la pila', () => {
     const conUnos = quieta(nand.tablero, { entradas: { a: 1, b: 1 } });
     expect(uniones(conUnos, 'n2')).toEqual([['n1/abajo', 'Mientras conduce, lo une con tierra.']]);
-    expect(uniones(conUnos, 'n1')).toEqual([['s', 'Mientras conduce, lo une con `n1/abajo`.']]);
+    expect(uniones(conUnos, 'n1')).toEqual([
+      ['s', 'Mientras conduce, lo une con el hilo entre `n1` y `n2`.'],
+    ]);
     expect(uniones(conUnos, 'p1')).toEqual([]);
 
     const conCeros = quieta(nor.tablero, { entradas: { a: 0, b: 0 } });
     expect(uniones(conCeros, 'p1')).toEqual([['p1/abajo', 'Mientras conduce, lo une con la alimentación.']]);
-    expect(uniones(conCeros, 'p2')).toEqual([['s', 'Mientras conduce, lo une con `p1/abajo`.']]);
+    expect(uniones(conCeros, 'p2')).toEqual([
+      ['s', 'Mientras conduce, lo une con el hilo entre `p1` y `p2`.'],
+    ]);
   });
 
   it('del revés, un nMOS baja lo que le llega de la alimentación y un pMOS lo que le llega de tierra', () => {
@@ -172,7 +176,7 @@ describe('lo que dice una caja', () => {
     const iguales = quieta(BIBLIOTECA['iguales-4'].tablero, {
       entradas: { a0: 1, a1: 0, a2: 1, a3: 0, b0: 0, b1: 0, b2: 1, b3: 0 },
     });
-    expect(examinar(iguales, 'cero')?.valor).toBe('1 0 0 0 → 0');
+    expect(examinar(iguales, 'final')?.valor).toBe('1 0 0 0 → 0');
 
     const alu = quieta(BIBLIOTECA['alu-1'].tablero, { entradas: { a: 1, b: 1, c: 0, op0: 0, op1: 0 } });
     expect(examinar(alu, 'elige')?.valor).toBe('001100 → 0');

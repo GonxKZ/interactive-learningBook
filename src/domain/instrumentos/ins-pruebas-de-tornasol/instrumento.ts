@@ -353,7 +353,7 @@ export const mesaDeTornasol: Mesa<Configuracion, Estado, Accion, Suceso> = {
         'Busca una fila en la que los dos hilos lean 0. Después inténtalo con consistencia secuencial.',
       configuracion: { prueba: 'dos-ceros', modelo: 'tso', barreras: SIN },
       comparar: {
-        rotulos: ['x86', 'Consistencia secuencial'],
+        rotulos: ['x86', 'En una fila'],
         configuracion: { prueba: 'dos-ceros', modelo: 'sc', barreras: SIN },
       },
       horizonte: 4,
@@ -416,7 +416,7 @@ export const mesaDeTornasol: Mesa<Configuracion, Estado, Accion, Suceso> = {
         'El que avisa ata sus escrituras y el que mira ata sus lecturas. Comprueba que ya no se puede ver el aviso sin el dato.',
       configuracion: { prueba: 'aviso', modelo: 'debil', barreras: ['escrituras', 'lecturas'] },
       comparar: {
-        rotulos: ['Barrera en los dos', 'Solo en quien avisa'],
+        rotulos: ['Dos barreras', 'Una barrera'],
         configuracion: { prueba: 'aviso', modelo: 'debil', barreras: ['escrituras', null] },
       },
       horizonte: 4,

@@ -1,0 +1,78 @@
+{
+  "id": "dos-streams/perder",
+  "huella": "13e4cc261f8bf81842b58f3d8a7ce346777b46be156f65562135283fb2ae2e90",
+  "huellas": {
+    "manifiesto": "680fe22d6f98f6fab683dec6caefc9e7c0853df3d1c130575b756c1489771238",
+    "archivos": [
+      {
+        "nombre": "Pierde.java",
+        "huella": "c905534e4770396b8fff8627b372618ab2d39d2254fd5b1d7e954e2411c7d4c2"
+      },
+      {
+        "nombre": "Junta.java",
+        "huella": "d1a66de9ca4f86d918a410b5cd9513fc7a794478983202f443811b46a3f62c65"
+      },
+      {
+        "nombre": "Listas.java",
+        "huella": "0a3d5a98b53f383eaf3d22f4275f7cc2e7b4e9c9964049c971b452741813e8c8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:11:07.552Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 35.95
+  },
+  "pasos": [
+    {
+      "id": "pierde",
+      "orden": "javac Pierde.java && java Pierde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "92587 números, 0 null\nArrayIndexOutOfBoundsException\nArrayIndexOutOfBoundsException\n76907 números, 0 null\nArrayIndexOutOfBoundsException\n40022 números, 3094 null\n8790 números, 0 null\n87042 números, 0 null\n",
+      "errores": ""
+    },
+    {
+      "id": "anadir",
+      "orden": "javap -c -p java.util.ArrayList | sed -n '/private void add/,/return/p' | grep -E 'aastore|iadd|putfield|private'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  private void add(E, java.lang.Object[], int);\n      14: aastore\n      18: iadd\n      19: putfield      #48                 // Field size:I\n",
+      "errores": ""
+    },
+    {
+      "id": "junta",
+      "orden": "javac Junta.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Junta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[6] y [7]\n[4] y [5]\n[4, 5] y [6, 7]\n[0] y [1]\n[2] y [3]\n[0, 1] y [2, 3]\n[0, 1, 2, 3] y [4, 5, 6, 7]\n[0, 1, 2, 3, 4, 5, 6, 7]\n",
+      "errores": ""
+    },
+    {
+      "id": "listas",
+      "orden": "javac Listas.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Listas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000 números en 16 listas\n",
+      "errores": ""
+    },
+    {
+      "id": "objetivo",
+      "orden": "javap -c -p java.util.stream.AbstractTask | sed -n '/int getLeafTarget/,/ireturn/p' | grep -E 'getParallelism|iconst_2|ishl'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      18: invokevirtual #33                 // Method java/util/concurrent/ForkJoinPool.getParallelism:()I\n      21: iconst_2\n      22: ishl\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "colas-y-contrapresion/lotes",
+  "huella": "7d8fd5cb0f1196f35a6dc488b810208bf0ea5462e71024b3ab74ec0e8b8f6356",
+  "huellas": {
+    "manifiesto": "679f46985d048162f654dbab364f3bb6572681f57aab90235d564a694b45ebe5",
+    "archivos": [
+      {
+        "nombre": "red.py",
+        "huella": "f3b60ff4bf7012587aae7ff2629835785470695ad84937996a07d88bfe3fff3a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:36:10.391Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "red",
+      "orden": "python3 red.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo que tarda cada mensaje, y cuántos van en cada viaje\npor segundo   de uno en uno      esperar un poco      solo con atasco\n       1000      21 µs, 1.0          205 µs, 1.2           21 µs, 1.0\n      40000      77 µs, 1.0          141 µs, 9.0           29 µs, 1.3\n     200000    no da abasto         165 µs, 41.0           39 µs, 5.0\n",
+      "errores": ""
+    }
+  ]
+}

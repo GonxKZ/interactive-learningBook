@@ -1,0 +1,12 @@
+---
+/** Las cuatro escenas de la caja, cada una como sale en el capítulo. */
+import { mesaDeLaCaja } from '#dominio/instrumentos/ins-particulas-en-papel/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-caja">
+  <h2 id="muestra-caja">La caja de partículas</h2>
+  {mesaDeLaCaja.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaCaja.ficha.id} escena={id} />
+  ))}
+</section>

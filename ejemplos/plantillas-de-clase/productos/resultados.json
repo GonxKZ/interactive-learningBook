@@ -1,0 +1,38 @@
+{
+  "id": "plantillas-de-clase/productos",
+  "huella": "3237dc0566979b4140df313ceadd56e5adda0ce8e7bcba8e7b805e0e84f8f044",
+  "huellas": {
+    "manifiesto": "1af0c0960fefa97b83aa1ee6e542ef79a31302a2fe258ca0c9c2d8edfc0617a7",
+    "archivos": [
+      {
+        "nombre": "productos.cpp",
+        "huella": "bc075c57d7d5ad48192ca982baed592502f05a1a59e82aaa7d3a9aad43ff2435"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:48:53.047Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "productos",
+      "orden": "g++ -std=c++23 -Wall -Wextra productos.cpp -o productos && ./productos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Fila   16 bytes: 0 4 8\npair    8 bytes: 0 4\ntuple  16 bytes: 12 8 0\n",
+      "errores": ""
+    },
+    {
+      "id": "productos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra productos.cpp -o productos && ./productos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Fila   16 bytes: 0 4 8\npair    8 bytes: 0 4\ntuple  16 bytes: 12 8 0\n",
+      "errores": ""
+    }
+  ]
+}

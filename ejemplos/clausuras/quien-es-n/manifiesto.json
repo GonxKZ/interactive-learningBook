@@ -1,0 +1,31 @@
+{
+  "id": "clausuras/quien-es-n",
+  "titulo": "Cómo clasifica Python cada nombre",
+  "archivos": [
+    "nombres.py",
+    "sin-declarar.py"
+  ],
+  "pasos": [
+    {
+      "id": "nombres",
+      "titulo": "Local, libre o global",
+      "orden": "python3 nombres.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "total   libre"
+        }
+      }
+    },
+    {
+      "id": "sin-declarar",
+      "titulo": "Sin nonlocal",
+      "orden": "python3 sin-declarar.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

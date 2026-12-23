@@ -1,0 +1,61 @@
+{
+  "id": "trabajos-del-fotograma/linea",
+  "huella": "d331485878551496b863686409032ae82c62db8f1992b1b2eddfbed57bc0e866",
+  "huellas": {
+    "manifiesto": "6cf5c15fe796080ced36f21baeb3c853fd128f7b7c0c8ba642bf4733c42028f3",
+    "archivos": [
+      {
+        "nombre": "linea.py",
+        "huella": "3912af2272c1585372dc4bd02e4c90df6c0e00bc0dc99c4a2a4e7f43af892369"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:33:00.226Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "seis",
+      "orden": "python3 linea.py seis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1 mmmmjjjjiiiiiiccrrrrrrrraaaaaaaapppppp···dddddddeeeeeeeeeeee\n 2 ········iiiiiicc········aaaaaaaapppppp···ddddddd············\n 3 ········iiiiiicc········aaaaaaaapppkkvvvvddddddd············\n 4 ········iiiiiicc········aaaaaaaappp··vvvvddddddd············\n 5 ········iiiiii··········aaaaaaaappp··vvvvddddddd············\n 6 ········iiiiii··········aaaaaaaappp······ddddddd············\n",
+      "errores": ""
+    },
+    {
+      "id": "nucleos",
+      "orden": "python3 linea.py nucleos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "trabajo 100 ms, camino más largo 24,8 ms\n1 núcleo                             100,0 ms     0% parados\n2 núcleos                             58,5 ms    15% parados\n4 núcleos                             38,2 ms    35% parados\n6 núcleos                             30,0 ms    44% parados\n8 núcleos                             28,5 ms    56% parados\n12 núcleos                            24,8 ms    66% parados\n24 núcleos                            24,8 ms    83% parados\n",
+      "errores": ""
+    },
+    {
+      "id": "trozos",
+      "orden": "python3 linea.py trozos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 núcleos, 50 trabajos                30,0 ms    44% parados\n6 núcleos, 95 trabajos                29,0 ms    43% parados\n6 núcleos, 185 trabajos               29,1 ms    43% parados\n",
+      "errores": ""
+    },
+    {
+      "id": "solapar",
+      "orden": "python3 linea.py solapar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                      cada cuánto  de punta a punta\nuno detrás de otro                      30,0 ms          30,0 ms\nsolapados                               25,0 ms          36,5 ms\nsolapados, el juego primero             20,5 ms          36,8 ms\nlo mismo, en trozos la mitad de grandes  18,2 ms          34,8 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "dibujo",
+      "orden": "python3 linea.py dibujo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1 mmmmjjjjiiiiiiDDDDDDDEEEEEEEEEEEEpkkMMMMJJJJIIIIIIdddddddeeeeeeeeeee\n 2 PPVV·DDDiiiiiiccrrrrrrrraaaaaaaaaapppppvvddddIIIIIICCRRRRRRRRAAAAAAA\n 3 PPVV·DDDiiiiiiccDDDD····aaaaaaaaaapppppvvddddIIIIIICCddd·····AAAAAAA\n 4 PPVV·DDDiiiiiiccDDDD····aaaaaaaaaapppppvvddddIIIIIICCddd·····AAAAAAA\n 5 PVVVVDDDiiiiiicDDDDDD···aaaaaaaaaapppvvvvddddIIIIIICddddd····AAAAAAA\n 6 PPVV·DDDiiiiiicDDDDDD···aaaaaaaappppppvv·ddddIIIIIICddddd····AAAAAAA\n",
+      "errores": ""
+    }
+  ]
+}

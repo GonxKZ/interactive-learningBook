@@ -1,0 +1,50 @@
+{
+  "id": "paquetes-y-lambdas/ligadura",
+  "huella": "26172fd9fdb8ea84abc7b2695de321ec9b14fbf1c4d5fa08a0254e223f1699dd",
+  "huellas": {
+    "manifiesto": "c445e23eb760dbf5a37c93ac4252cc2b35a897e1f52869a75beaa3c6056de9c2",
+    "archivos": [
+      {
+        "nombre": "ligadura.cpp",
+        "huella": "c1a66dddf4e9994d351fc779b1656284812626bd50aa93a26882ea26acc0b3b9"
+      },
+      {
+        "nombre": "antes.cpp",
+        "huella": "619be067b4c1c412d0e76986954943820a7d8da12aa2d1c4e1bdf865be76368c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:02:43.322Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra ligadura.cpp -o ligadura && ./ligadura",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c ligadura.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ligadura.cpp: In function ‘int sumar(const T&)’:\nligadura.cpp:6:11: error: expected identifier before ‘...’ token [-Wtemplate-body]\n    6 |     auto [...n] = tupla;\n      |           ^~~\nligadura.cpp:6:11: error: expected ‘]’ before ‘...’ token [-Wtemplate-body]\n    6 |     auto [...n] = tupla;\n      |           ^~~\n      |           ]\nligadura.cpp:6:10: error: empty structured binding declaration [-Wtemplate-body]\n    6 |     auto [...n] = tupla;\n      |          ^\nligadura.cpp:7:23: error: ‘n’ was not declared in this scope [-Wtemplate-body]\n    7 |     return (0 + ... + n);\n      |                       ^\n"
+    },
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++23 -Wall -Wextra antes.cpp -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "categorias-de-valor/condicional",
+  "titulo": "Una referencia a uno de dos",
+  "archivos": [
+    "condicional.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un texto y un literal",
+      "orden": "g++ -std=c++23 -Wall -Wextra condicional.cpp -o condicional && ./condicional",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada"
+        }
+      }
+    },
+    {
+      "id": "variables",
+      "titulo": "Dos variables",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DVARIABLES condicional.cpp -o condicional && ./condicional",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Eva"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

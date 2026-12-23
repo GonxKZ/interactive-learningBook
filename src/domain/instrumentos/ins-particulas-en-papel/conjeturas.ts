@@ -5,8 +5,17 @@
 import type { Caja, Particula, Sentido } from './caja.ts';
 import { darPaso, estaDentro } from './caja.ts';
 
-export type IdConjetura =
-  'bandos' | 'a-sola' | 'suma-impar' | 'suma-fija' | 'dos-y-dos' | 'b-antes-que-c' | 'dentro';
+/** En el orden en que se le ofrecen al lector. */
+export const IDS_DE_CONJETURA = [
+  'a-sola',
+  'suma-impar',
+  'suma-fija',
+  'dos-y-dos',
+  'b-antes-que-c',
+  'dentro',
+  'bandos',
+] as const;
+export type IdConjetura = (typeof IDS_DE_CONJETURA)[number];
 
 export interface Conjetura {
   readonly texto: string;
@@ -174,4 +183,26 @@ export function examinarConjetura(id: IdConjetura, caja: Caja, rebote: boolean):
     primeraVezFalsa: primera === -1 ? null : primera,
     estados,
   };
+}
+
+const RECORDADOS = 64;
+const recordados = new Map<string, Examen>();
+
+/**
+ * El mismo examen, sin repetirlo para la misma caja y la misma frase. Mirar 160 000 estados tarda más de
+ * lo que dura un gesto del lector, y la respuesta es siempre la misma.
+ */
+export function examinarUnaVez(id: IdConjetura, caja: Caja, rebote: boolean): Examen {
+  const clave = JSON.stringify([
+    id,
+    caja.ancho,
+    caja.particulas.map(({ nombre, x, v }) => [nombre, x, v]),
+    rebote,
+  ]);
+  const sabido = recordados.get(clave);
+  if (sabido !== undefined) return sabido;
+  if (recordados.size >= RECORDADOS) recordados.clear();
+  const examen = examinarConjetura(id, caja, rebote);
+  recordados.set(clave, examen);
+  return examen;
 }

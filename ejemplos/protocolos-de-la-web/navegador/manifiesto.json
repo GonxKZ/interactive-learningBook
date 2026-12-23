@@ -1,0 +1,21 @@
+{
+  "id": "protocolos-de-la-web/navegador",
+  "titulo": "Un navegador en miniatura",
+  "archivos": [
+    "navegador.py"
+  ],
+  "pasos": [
+    {
+      "id": "navegador",
+      "titulo": "Dos pestañas y seis conexiones",
+      "orden": "python3 navegador.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha esperado 80"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

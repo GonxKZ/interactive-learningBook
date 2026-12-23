@@ -1,0 +1,111 @@
+{
+  "id": "deduccion-con-auto/ejercicios",
+  "titulo": "Los ejercicios",
+  "determinista": true,
+  "archivos": [
+    "tipo.hpp",
+    "tabla.cpp",
+    "no-valen.cpp",
+    "elemento.cpp",
+    "que-tipo.cpp",
+    "suma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Dieciocho casillas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "tabla-clang",
+      "titulo": "Dieciocho casillas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "no-valen",
+      "titulo": "Las dos que no compilan, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c no-valen.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "non-const lvalue reference"
+      }
+    },
+    {
+      "id": "no-valen-clang",
+      "titulo": "Las dos que no compilan, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c no-valen.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind to a temporary"
+      }
+    },
+    {
+      "id": "elemento",
+      "titulo": "El elemento i, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra elemento.cpp -o elemento && ./elemento",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10\nint&"
+        }
+      }
+    },
+    {
+      "id": "elemento-clang",
+      "titulo": "El elemento i, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra elemento.cpp -o elemento && ./elemento",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10\nint &"
+        }
+      }
+    },
+    {
+      "id": "que-tipo",
+      "titulo": "El tipo de los nombres, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c que-tipo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Muestra<int&>"
+      }
+    },
+    {
+      "id": "que-tipo-clang",
+      "titulo": "El tipo de los nombres, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c que-tipo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Muestra<int &>"
+      }
+    },
+    {
+      "id": "suma",
+      "titulo": "Tres maneras de sumar, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 7.5 7.5"
+        }
+      }
+    },
+    {
+      "id": "suma-clang",
+      "titulo": "Tres maneras de sumar, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 7.5 7.5"
+        }
+      }
+    }
+  ]
+}

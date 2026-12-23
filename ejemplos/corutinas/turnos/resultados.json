@@ -1,0 +1,29 @@
+{
+  "id": "corutinas/turnos",
+  "huella": "b15e591fcb8977acf11f18309a2a26478b7f56ec6db817fcf9e5f72cdd9659a5",
+  "huellas": {
+    "manifiesto": "7a5c7f0e02035e5955beb9037bb604a388636a5fc2069b3eeb3c06fd542edad8",
+    "archivos": [
+      {
+        "nombre": "turnos.py",
+        "huella": "572179e7f2bda9a1d7bc6b34018139008639be490e3b1d7407070b07235ae449"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:56.214Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 turnos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "arroz, minuto 1\nhuevo, minuto 1\npasta, minuto 1\narroz, minuto 2\npasta, minuto 2\narroz, minuto 3\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "envoltorio-de-invocacion/invocar",
+  "titulo": "El envoltorio entero",
+  "determinista": true,
+  "archivos": [
+    "invocar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "invocar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra invocar.cpp -o invocar && ./invocar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5\n5\n5\n15\nAna saluda a Zoe\n31\n32"
+        }
+      }
+    },
+    {
+      "id": "invocar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra invocar.cpp -o invocar && ./invocar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5\n5\n5\n15\nAna saluda a Zoe\n31\n32"
+        }
+      }
+    }
+  ]
+}

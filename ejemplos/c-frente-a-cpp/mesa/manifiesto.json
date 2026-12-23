@@ -1,0 +1,43 @@
+{
+  "id": "c-frente-a-cpp/mesa",
+  "titulo": "Dos cosas que se llaman igual",
+  "archivos": [
+    "mesa.c"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "Como C",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra mesa.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "396"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Como C++",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ mesa.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    },
+    {
+      "id": "uno-y-otro",
+      "titulo": "Primero como C y después como C++",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wpedantic mesa.c -o c && g++ -std=c++23 -Wall -Wextra -Wpedantic -x c++ mesa.c -o cpp && ./c && ./cpp",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "396\n4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

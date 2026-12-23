@@ -1,0 +1,33 @@
+{
+  "id": "rx-un-salto-o-muchos",
+  "titulo": "Una máquina de cinco instrucciones, con `switch` y con `goto`",
+  "archivo": "despacho.c",
+  "capas": [{ "id": "clang", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=gnu23 -O2" }],
+  "notas": [
+    {
+      "capa": "clang",
+      "contiene": "jmpq *%rcx",
+      "texto": "El único salto indirecto de `con_switch`. Por aquí pasan todas las instrucciones."
+    },
+    {
+      "capa": "clang",
+      "contiene": "ja .LBB0_1",
+      "texto": "¿Está el número en la tabla? Esta comprobación la pone el compilador, y en `con_goto` no la hay."
+    },
+    {
+      "capa": "clang",
+      "contiene": "movslq (%rax,%rcx,4), %rcx",
+      "texto": "Lee en la tabla a qué distancia está el código de esa instrucción."
+    },
+    {
+      "capa": "clang",
+      "contiene": "leaq con_goto.adonde(%rip), %rax",
+      "texto": "La tabla de `con_goto`. Se carga una vez y ya no se suelta."
+    },
+    {
+      "capa": "clang",
+      "contiene": "shlq (%rcx)",
+      "texto": "Doblar es esta instrucción. Las tres que siguen ya son de la que viene detrás."
+    }
+  ]
+}

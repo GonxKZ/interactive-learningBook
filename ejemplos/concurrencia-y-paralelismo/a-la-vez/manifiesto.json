@@ -1,0 +1,21 @@
+{
+  "id": "concurrencia-y-paralelismo/a-la-vez",
+  "titulo": "Dos hilos que miran si el otro se mueve",
+  "archivos": [
+    "a-la-vez.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mirar",
+      "titulo": "En un procesador y en dos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra a-la-vez.cpp -o a-la-vez && ./a-la-vez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^en un procesador: \\d{1,2} de 1000\\nen dos: (9\\d\\d|1000) de 1000$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

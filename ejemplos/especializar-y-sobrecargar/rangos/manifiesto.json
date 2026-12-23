@@ -1,0 +1,73 @@
+{
+  "id": "especializar-y-sobrecargar/rangos",
+  "titulo": "Del más barato al más caro",
+  "determinista": true,
+  "archivos": [
+    "rangos.cpp",
+    "detalles.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "rangos",
+      "titulo": "Un `short` ante cada pareja, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra rangos.cpp -o rangos && ./rangos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "exacta\npromoción\nconversión\nconstructor"
+        }
+      }
+    },
+    {
+      "id": "rangos-clang",
+      "titulo": "Un `short` ante cada pareja, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra rangos.cpp -o rangos && ./rangos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "exacta\npromoción\nconversión\nconstructor"
+        }
+      }
+    },
+    {
+      "id": "detalles",
+      "titulo": "Cuando los rangos son iguales, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra detalles.cpp -o detalles && ./detalles",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::string&\nstd::string const&\nstd::string&&\nMamifero\nvoid const*"
+        }
+      }
+    },
+    {
+      "id": "detalles-clang",
+      "titulo": "Cuando los rangos son iguales, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra detalles.cpp -o detalles && ./detalles",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::string&\nstd::string const&\nstd::string&&\nMamifero\nvoid const*"
+        }
+      }
+    },
+    {
+      "id": "copiar",
+      "titulo": "Por valor y por referencia, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOPIAR detalles.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘copiar(int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "copiar-clang",
+      "titulo": "Por valor y por referencia, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCOPIAR detalles.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'copiar' is ambiguous"
+      }
+    }
+  ]
+}

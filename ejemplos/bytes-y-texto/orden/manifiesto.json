@@ -1,0 +1,34 @@
+{
+  "id": "bytes-y-texto/orden",
+  "titulo": "En qué orden guarda un entero sus cuatro bytes",
+  "archivos": [
+    "volcar.c",
+    "numero.c",
+    "ordenes.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar en un x86-64",
+      "orden": "gcc -std=c23 -Wall -Wextra volcar.c -o volcar && ./volcar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cd 34 ab 12"
+        }
+      }
+    },
+    {
+      "id": "procesadores",
+      "titulo": "Compilar el mismo número para cinco procesadores y mirar los cuatro bytes de cada archivo",
+      "orden": "bash ordenes.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "s390x      12ab34cd"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

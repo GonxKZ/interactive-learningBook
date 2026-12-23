@@ -1,0 +1,41 @@
+{
+  "id": "unsafe-rust/cinco",
+  "titulo": "Las cinco cosas que pide hacer unsafe, y lo que no cambia",
+  "archivos": [
+    "cinco.rs",
+    "sin.rs",
+    "sigue.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las cinco, ejecutadas",
+      "orden": "rustc --edition 2024 cinco.rs -o c && ./c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "los bits de 1.0: 0x3f800000"
+        }
+      }
+    },
+    {
+      "id": "sin",
+      "titulo": "Leer por un puntero crudo sin decirlo",
+      "orden": "rustc --edition 2024 sin.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0133]"
+      }
+    },
+    {
+      "id": "sigue",
+      "titulo": "Dos préstamos para escribir, dentro de unsafe",
+      "orden": "rustc --edition 2024 -Aunused_unsafe sigue.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    }
+  ],
+  "determinista": true
+}

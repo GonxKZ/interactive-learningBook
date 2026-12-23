@@ -1,0 +1,60 @@
+{
+  "id": "medir/contra-si-mismo",
+  "huella": "62e0d49227a1fce1956c88ca5695d2db91c7c693b8cb437a96ac3256da7f0039",
+  "huellas": {
+    "manifiesto": "bd47bced5f280a5c8613c7d3a634793dc2c6e0c597b30254eb6d814f15786d0a",
+    "archivos": [
+      {
+        "nombre": "estadistica.hpp",
+        "huella": "d4b51de9bd83327d8013907aec87ab2e0281559aeb45848885d05a9733099f4a"
+      },
+      {
+        "nombre": "lo-mismo.hpp",
+        "huella": "a6663ce2c8292fdcfac47df4d26085b8f599efe80ecfba4044ae3c556231c5e0"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "muestras.cpp",
+        "huella": "5e23d51e2c1f70aadeec3160654334c7175b1bc8ddf69eb5e90bd91fdd5c4d59"
+      },
+      {
+        "nombre": "dos-veces.cpp",
+        "huella": "56d8fdb3d1ea0ee740697fb4c04ae7fc130ac29fde3561115660b9784e65456a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:29:55.259Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.9
+  },
+  "pasos": [
+    {
+      "id": "muestras",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra muestras.cpp -o muestras && ./muestras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    menor  mediana   media   95 % de la media  de la mediana\nA   207.2    214.7   217.4   213.7 a  221.1  210.8 a 217.4\nB   207.3    214.0   381.3    68.6 a  694.1  212.0 a 216.1\npareja      A      B\n     1  231.3  208.3\n     2  207.2 4806.9\n     3  208.8  215.1\n     4  210.1  207.3\n     5  229.8  212.5\n     6  217.4  212.3\n     7  213.5  212.2\n     8  236.3  209.7\n     9  208.8  209.9\n    10  209.6  216.2\n    11  209.2  361.2\n    12  209.8  208.8\n    13  214.5  210.6\n    14  209.6  234.6\n    15  211.1  215.1\n    16  210.1  210.8\n    17  210.8  233.6\n    18  215.5  211.4\n    19  210.9  212.0\n    20  216.1  211.1\n    21  232.9  212.3\n    22  214.9  213.6\n    23  213.9  214.7\n    24  242.5  214.3\n    25  216.1  216.1\n    26  219.1  216.0\n    27  239.7  220.5\n    28  215.2  217.9\n    29  218.8  218.1\n    30  217.9  476.5\n",
+      "errores": ""
+    },
+    {
+      "id": "ordenes",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra dos-veces.cpp -o dos-veces && ./dos-veces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de 500 experimentos, alguna gana en\n                      medias  medianas\nprimero A, luego B        62        74\nbarajadas                  3         0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "parametrizar/notas",
+  "titulo": "Ordenar con la comparación equivocada",
+  "determinista": true,
+  "archivos": [
+    "notas.c",
+    "ordena.cpp",
+    "punteros.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "notas",
+      "titulo": "qsort con una comparación de double, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra notas.c -o notas && ./notas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 2 9 5 1 3 4 8"
+        }
+      }
+    },
+    {
+      "id": "notas-clang",
+      "titulo": "qsort con una comparación de double, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra notas.c -o notas && ./notas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 2 9 5 1 3 4 8"
+        }
+      }
+    },
+    {
+      "id": "vigilado",
+      "titulo": "Lo mismo, vigilado por UBSan",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined notas.c -o notas && ./notas 2>&1 | grep -m1 error",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "load of misaligned address"
+        }
+      }
+    },
+    {
+      "id": "ordena",
+      "titulo": "std::sort con una comparación de double, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordena.cpp -o ordena && ./ordena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 2, 3, 4, 5, 7, 8, 9]"
+        }
+      }
+    },
+    {
+      "id": "ordena-clang",
+      "titulo": "std::sort con una comparación de double, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ordena.cpp -o ordena && ./ordena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 2, 3, 4, 5, 7, 8, 9]"
+        }
+      }
+    },
+    {
+      "id": "punteros",
+      "titulo": "std::sort con una comparación de punteros a double",
+      "orden": "clang++ -std=c++23 -fsyntax-only -ferror-limit=1 punteros.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cannot initialize a parameter of type 'const double *'"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "objetos/capas",
+  "titulo": "Un camión pegado a su enlace",
+  "archivos": [
+    "capas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los dos, en la misma cola",
+      "orden": "g++ -std=c++23 -Wall -Wextra capas.cpp -o capas && ./capas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en la cola hay 2"
+        }
+      }
+    },
+    {
+      "id": "disposicion",
+      "titulo": "Los bytes de un camión, según Clang",
+      "orden": "clang++ -std=c++23 -fsyntax-only -Xclang -fdump-record-layouts capas.cpp | sed -n '/0 | struct camion/,/int toneladas/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int toneladas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

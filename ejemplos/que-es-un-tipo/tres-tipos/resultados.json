@@ -1,0 +1,74 @@
+{
+  "id": "que-es-un-tipo/tres-tipos",
+  "huella": "76e29be47055dcda6e8fe75351cb745b03e0c2e340f899433a26ae2de9a8ddd6",
+  "huellas": {
+    "manifiesto": "47584b1f9c1457d9112f0c1d5280c897a8b67bbe029f168817af8f4ef2ac11c5",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "11fd65391f9758d47f21a4a3f445afd7a29e2e08e069e3394489bbee523f276f"
+      },
+      {
+        "nombre": "dividir.cpp",
+        "huella": "b1487c57cb5fd0da27616a386a103fe3f7518357b5ba95f96da55bdb2eb5e25b"
+      },
+      {
+        "nombre": "resto.cpp",
+        "huella": "1d80291bcdfa316a9893b50ad671c9b2fca43d6ea7d0cb615833d8d3df0e07b6"
+      },
+      {
+        "nombre": "largos.cpp",
+        "huella": "4e78db9a6a09f6a71e21b4cb4401f2ffacde055c52561cafad7ed4d10185e207"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:50.269Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int    4 bytes   01 00 00 00\ndouble 8 bytes   00 00 00 00 00 00 f0 3f\nbool   1 bytes   01\n",
+      "errores": ""
+    },
+    {
+      "id": "dividir",
+      "orden": "g++ -std=c++23 -Wall -Wextra dividir.cpp -o dividir && ./dividir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n3.5\n",
+      "errores": ""
+    },
+    {
+      "id": "resto",
+      "orden": "g++ -std=c++23 -Wall -Wextra resto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "resto.cpp: In function ‘int main()’:\nresto.cpp:2:16: error: invalid operands of types ‘double’ and ‘double’ to binary ‘operator%’\n    2 |     return 7.0 % 2.0 > 0;\n      |            ~~~ ^ ~~~\n      |            |     |\n      |            |     double\n      |            double\n"
+    },
+    {
+      "id": "largos",
+      "orden": "g++ -std=c++23 -Wall -Wextra largos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "largos.cpp: In function ‘int main()’:\nlargos.cpp:3:20: error: invalid conversion from ‘long int*’ to ‘long long int*’ [-fpermissive]\n    3 |     long long* p = &n;\n      |                    ^~\n      |                    |\n      |                    long int*\nlargos.cpp:3:16: warning: unused variable ‘p’ [-Wunused-variable]\n    3 |     long long* p = &n;\n      |                ^\n"
+    },
+    {
+      "id": "largos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra largos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "largos.cpp:3:16: error: cannot initialize a variable of type 'long long *' with an rvalue of type 'long *'\n    3 |     long long* p = &n;\n      |                ^   ~~\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "herencia-multiple-y-rtti/composicion",
+  "titulo": "Tener en vez de ser",
+  "archivos": [
+    "composicion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Avisar a la oreja",
+      "orden": "g++ -std=c++23 -Wall -Wextra composicion.cpp -o composicion && ./composicion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mide 40"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

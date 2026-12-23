@@ -1,0 +1,37 @@
+{
+  "id": "ocupacion/cuspide",
+  "huella": "99b4f7e596e8f36b6e158da86a1c180011c7e13d87ab3e898c998e052c82733d",
+  "huellas": {
+    "manifiesto": "81ae70612e808694d21d8f5ee5ad85712984ec777581eae2f8d9b2c11d2e1bd4",
+    "archivos": [
+      {
+        "nombre": "cuspide.cu",
+        "huella": "d4341a4e4deb180f7efbebdd260a68a97d1042611578735783f51614c9bc758c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:11:25.048Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.22
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuspide.cu -o cuspide && ./cuspide",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  FFMA por                              warps que hacen falta\n   lectura      GB/s   TFLOP/s     medidos  segun Little\n     1         241       0.1         18         15\n     4         241       0.5         20         15\n    16         242       1.9         20         17\n    32         241       3.9         20         18\n    64         238       7.6         24         20\n   128         233      14.9         28         25\n   256         149      19.1         28         23\n   512          81      20.7         24         20\n  1024          42      21.5         20         18\n  4096          11      22.0         16         17\n",
+      "errores": ""
+    }
+  ]
+}

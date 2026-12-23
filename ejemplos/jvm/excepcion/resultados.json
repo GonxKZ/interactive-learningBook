@@ -1,0 +1,55 @@
+{
+  "id": "jvm/excepcion",
+  "huella": "c2096066591f21ccbe5c5c86a7b91af0f3bcba6f577743e49cee62bfb5a8a66d",
+  "huellas": {
+    "manifiesto": "70490a99dbb2b2664a8e108acee4c8872e8f3cf2af1d1e3e2391b62fc570ceae",
+    "archivos": [
+      {
+        "nombre": "Media.java",
+        "huella": "dce096e977f20cafee3d4c3fb2f3a908d45f6bbc8738df756cb9f515ff151757"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:39:04.841Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "javac Media.java && java Media",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "99\n",
+      "errores": "Exception in thread \"main\" java.lang.NullPointerException: Cannot read the array length because \"<parameter1>\" is null\n\tat Media.mitad(Media.java:19)\n\tat Media.main(Media.java:15)\n"
+    },
+    {
+      "id": "tabla",
+      "orden": "javap -c Media | sed -n '/int media/,/Arithmetic/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static int media(int, int);\n    Code:\n       0: iload_0\n       1: iload_1\n       2: idiv\n       3: ireturn\n       4: astore_2\n       5: iconst_m1\n       6: ireturn\n    Exception table:\n       from    to  target type\n           0     3     4   Class java/lang/ArithmeticException\n",
+      "errores": ""
+    },
+    {
+      "id": "main",
+      "orden": "javap -c Media | sed -n '/void main/,/println/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  public static void main(java.lang.String[]);\n    Code:\n       0: getstatic     #9                  // Field java/lang/System.out:Ljava/io/PrintStream;\n       3: bipush        100\n       5: bipush        7\n       7: iconst_0\n       8: invokestatic  #15                 // Method media:(II)I\n      11: iadd\n      12: invokevirtual #21                 // Method java/io/PrintStream.println:(I)V\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "javac -g Media.java && java Media",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "99\n",
+      "errores": "Exception in thread \"main\" java.lang.NullPointerException: Cannot read the array length because \"datos\" is null\n\tat Media.mitad(Media.java:19)\n\tat Media.main(Media.java:15)\n"
+    }
+  ]
+}

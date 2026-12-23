@@ -1,0 +1,119 @@
+{
+  "id": "nombres-dependientes/ejercicios",
+  "titulo": "Las soluciones",
+  "determinista": true,
+  "archivos": [
+    "arreglado.cpp",
+    "cinco.cpp",
+    "ordenar.cpp",
+    "crecer.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "arreglado",
+      "titulo": "La plantilla arreglada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglado.cpp -o arreglado && ./arreglado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2\n[(\"mar\", 1), (\"sol\", 2)]"
+        }
+      }
+    },
+    {
+      "id": "arreglado-clang",
+      "titulo": "La plantilla arreglada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arreglado.cpp -o arreglado && ./arreglado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2\n[(\"mar\", 1), (\"sol\", 2)]"
+        }
+      }
+    },
+    {
+      "id": "cinco",
+      "titulo": "Las cuatro que compilan, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cinco.cpp -o cinco && ./cinco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mar::zarpar(Barco)\n::zarpar(long)\nmar::zarpar(Barco)\nmar::zarpar(int)"
+        }
+      }
+    },
+    {
+      "id": "cinco-clang",
+      "titulo": "Las cuatro que compilan, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cinco.cpp -o cinco && ./cinco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mar::zarpar(Barco)\n::zarpar(long)\nmar::zarpar(Barco)\nmar::zarpar(int)"
+        }
+      }
+    },
+    {
+      "id": "quinta",
+      "titulo": "La quinta, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DQUINTA cinco.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘atracar’ was not declared in this scope"
+      }
+    },
+    {
+      "id": "quinta-clang",
+      "titulo": "La quinta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DQUINTA cinco.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'atracar'"
+      }
+    },
+    {
+      "id": "ordenar",
+      "titulo": "La vuelta, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "90 1 [4, 9, 7]"
+        }
+      }
+    },
+    {
+      "id": "ordenar-clang",
+      "titulo": "La vuelta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "90 1 [4, 9, 7]"
+        }
+      }
+    },
+    {
+      "id": "crecer",
+      "titulo": "La biblioteca que no contesta, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra crecer.cpp -o crecer && ./crecer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::registrar\nlib::registrar\ntrue"
+        }
+      }
+    },
+    {
+      "id": "crecer-clang",
+      "titulo": "La biblioteca que no contesta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra crecer.cpp -o crecer && ./crecer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "app::registrar\nlib::registrar\ntrue"
+        }
+      }
+    }
+  ]
+}

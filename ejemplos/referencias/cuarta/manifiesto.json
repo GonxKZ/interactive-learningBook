@@ -1,0 +1,20 @@
+{
+  "id": "referencias/cuarta",
+  "titulo": "Un objeto que se libera antes que su nombre",
+  "determinista": true,
+  "archivos": [
+    "cuarta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "vigilado",
+      "titulo": "Con AddressSanitizer",
+      "orden": "g++ -std=c++23 -g -fsanitize=address cuarta.cpp -o cuarta && ./cuarta",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    }
+  ]
+}

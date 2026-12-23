@@ -1,0 +1,37 @@
+{
+  "id": "teselas/disposiciones",
+  "huella": "da6f2e69571fc9c1f5dc120731d32eb936ba39eb3072778ce66afb9988002722",
+  "huellas": {
+    "manifiesto": "cf286f8d109717213ed1fa3fc78945f239be1f912b2434cb19aa7dd368b05898",
+    "archivos": [
+      {
+        "nombre": "componer.cpp",
+        "huella": "a54f402a24a8d8d0b6b9927e28737e064757f021f235f21557212796cd5c1e63"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:05:41.651Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "componer",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra componer.cpp -o componer && ./componer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la tesela         (16, 128) : (1, 8192)\nocho numeros              8 : 1\n128 hilos           (2, 64) : (8, 8192)\ndos viajes                2 : 524288\n\n2048 direcciones iguales de 2048\n",
+      "errores": ""
+    },
+    {
+      "id": "tumbada",
+      "orden": "./componer b",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la tesela         (128, 16) : (1, 8192)\nocho numeros              8 : 1\n128 hilos           (16, 8) : (8, 8192)\ndos viajes                2 : 65536\n\n2048 direcciones iguales de 2048\n",
+      "errores": ""
+    }
+  ]
+}

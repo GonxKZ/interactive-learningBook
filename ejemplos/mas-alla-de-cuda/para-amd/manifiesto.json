@@ -1,0 +1,45 @@
+{
+  "id": "mas-alla-de-cuda/para-amd",
+  "titulo": "Un kernel de CUDA compilado para AMD",
+  "archivos": [
+    "suma.cu",
+    "nombres.h",
+    "matrices.cu"
+  ],
+  "pasos": [
+    {
+      "id": "suma",
+      "titulo": "La suma en una MI300",
+      "orden": "clang -x hip --offload-arch=gfx942 --cuda-device-only -nogpuinc -nogpulib -O3 -S suma.cu -o suma.s\nsed -n '/^_Z4suma.*:/,/s_endpgm/p' suma.s | sed 's/ *; @.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "v_add_f32"
+        }
+      }
+    },
+    {
+      "id": "mascara",
+      "titulo": "Lo que ocupa la máscara de los activos",
+      "orden": "echo 'MI300'\nclang -x hip --offload-arch=gfx942 --cuda-device-only -nogpuinc -nogpulib -O3 -S suma.cu -o - | grep -E 'saveexec|, exec'\necho 'Radeon 780M'\nclang -x hip --offload-arch=gfx1103 --cuda-device-only -nogpuinc -nogpulib -O3 -S suma.cu -o - | grep -E 'saveexec|, exec'\necho 'Radeon 780M, de 64 en 64'\nclang -x hip --offload-arch=gfx1103 -mwavefrontsize64 --cuda-device-only -nogpuinc -nogpulib -O3 -S suma.cu -o - | grep -E 'saveexec|, exec'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "exec_lo"
+        }
+      }
+    },
+    {
+      "id": "matrices",
+      "titulo": "Dos matrices de 32 × 32 con una instrucción",
+      "orden": "clang -x hip --offload-arch=gfx942 --cuda-device-only -nogpuinc -nogpulib -O3 -S matrices.cu -o - | grep -E 'mfma|nop'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "v_mfma_f32_32x32x1_2b_f32"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

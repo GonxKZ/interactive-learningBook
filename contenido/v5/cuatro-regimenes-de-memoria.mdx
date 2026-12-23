@@ -1,0 +1,475 @@
+Este programa en C hace un árbol grande y se lo guarda. Después hace otros 349 520 más pequeños, uno detrás de otro. De cada uno cuenta los nodos y lo tira. Al final cuenta los del grande.
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/arbol" archivo="arbol.c" region="arbol" />
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/arbol" archivo="arbol.c" region="programa" />
+
+En Java es lo mismo sin la función `libera`, que no hace falta. En Rust tampoco se escribe, porque cada nodo es dueño de sus hijos y al desaparecer se los lleva.
+
+<Predice
+  id="quien-gasta-menos"
+  pregunta="A la máquina de Java se le dejan 128 MiB para los objetos. ¿Cuál de los tres gasta menos procesador?"
+  ejemplo="cuatro-regimenes-de-memoria/arbol"
+  paso="tabla"
+>
+  <Opcion>El de C, porque libera cada nodo en cuanto sobra y no lleva nada más encima</Opcion>
+  <Opcion>El de Rust, porque el compilador sabe dónde se libera cada cosa</Opcion>
+  <Opcion correcta>El de Java</Opcion>
+  <Opcion>Los tres casi lo mismo, porque piden los mismos nodos</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="cuatro-regimenes-de-memoria/arbol" paso="tabla" />
+
+  Las dos primeras columnas son el procesador que ha gastado el programa y el que ha gastado el núcleo por su cuenta. Sumadas, el de Java gasta varias veces menos que el de C, y ocupa más del triple de memoria. En la tabla hay además otras dos versiones, una en C con una arena y una en Rust con contadores.
+
+  </Respuesta>
+</Predice>
+
+## Un árbol que se queda y muchos que se van
+
+<Desarrolla tema="el-programa-de-prueba" />
+
+El árbol grande tiene altura 18, que son 524 287 nodos. Los pequeños van de altura 4 a altura 18, de dos en dos. De los más bajos se hacen 262 144, y de los más altos, 16. Para cada altura salen unos ocho millones de nodos, y en total son 67 283 631. Las seis versiones llegan al mismo número:
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/arbol" paso="iguales" />
+
+Cambian poco de una a otra. En Rust, con `Box`:
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/arbol" archivo="con-box.rs" region="arbol" />
+
+Y en Java:
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/arbol" archivo="Arbol.java" region="arbol" />
+
+A la manera de decidir cuándo sobra un objeto la llamamos aquí <Define id="regimen-de-memoria">régimen de memoria</Define>. En esta comparación hay cuatro. Lo decide quien escribe el programa, lo decide el dueño del objeto al desaparecer, lo decide un contador al llegar a cero o lo decide un recolector que recorre lo que sigue vivo.
+
+El programa está elegido para que se note. Se pasa el rato pidiendo y soltando memoria. Los objetos son pequeños y todos del mismo tamaño, y de cada cien mueren enseguida noventa y nueve. Es justo lo que espera un recolector que separa a <T id="hipotesis-generacional">los objetos jóvenes de los viejos</T>. Uno que se pasara el tiempo multiplicando matrices tardaría casi lo mismo con cualquiera de los cuatro, porque apenas pediría memoria, y uno que guardara todo lo que crea daría otra tabla. Al final del capítulo hay otro programa, para ver si se repite.
+
+## Qué cuenta la tabla y qué no
+
+<Desarrolla tema="como-medir-sin-enganarse" />
+
+Así se mide. `time` lanza el programa y, cuando acaba, le pregunta al sistema qué ha gastado:
+
+<Codigo
+  ejemplo="cuatro-regimenes-de-memoria/arbol"
+  archivo="medir.py"
+  region="mide"
+  llamadas={['%U %S %M %R', 'for _ in range(vueltas)', 'key=lambda una']}
+>
+  1. Segundos de procesador del programa, segundos que el núcleo ha trabajado para él, memoria física que tenía en el peor momento y <T id="fallo-de-pagina">fallos de página</T> que se resuelven sin ir al disco.
+  2. Una vuelta ejecuta todos los programas, uno detrás de otro. Después viene otra.
+  3. De cada uno se queda la vuelta en la que menos gastó.
+</Codigo>
+
+Mide tiempo de procesador y no de reloj de pared, porque en esta máquina hay otros programas a la vez y el reloj cuenta también lo que se espera por ellos. Aun así estorban. Se llevan parte de la caché, y el portátil cambia de velocidad según lo que tenga que hacer. Si se midiera cuatro veces seguidas el mismo programa, las cuatro caerían en el mismo rato bueno o malo. Por eso van por turnos.
+
+La JVM reparte trabajo entre varios hilos. Uno ejecuta el programa y otros lo van compilando. El tiempo de procesador los suma todos, así que ninguno sale gratis. En una máquina con núcleos libres, el reloj de pared marcaría menos.
+
+La memoria necesita otra aclaración. El límite de 128 MiB es para los objetos, y la JVM necesita sitio para sí misma. Con un árbol de 31 nodos, que no ocupa nada, sale esto:
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/arbol" paso="vacia" />
+
+Todo eso se paga antes de pedir el primer nodo, y en el programa grande también está. Quien tenga cien programas pequeños lo pagará cien veces.
+
+Los segundos son de esta máquina, un portátil que en ese momento iba a menos de la mitad de su velocidad para gastar poco. Ni siquiera las proporciones se repiten del todo. Entre el de C con `malloc` y el de Java, unas veces ha salido el triple y otras más del quíntuplo. Lo que no ha cambiado en ninguna es cuál gasta menos, y en eso se apoya el capítulo.
+
+## Sesenta y siete millones de `free`
+
+<Desarrolla tema="liberar-a-mano" />
+
+En la versión con `malloc`, cada nodo se pide y se devuelve por separado. Por dentro es lo que se vio en <C id="asignador-por-dentro">Un asignador por dentro</C>. Un nodo son 16 bytes, y con la cabecera y el redondeo ocupa 32. En el peor momento hay dos árboles de altura 18, y salen los 32 MiB de la tabla.
+
+Faltan por explicar los fallos de página, que son más de doscientos mil. Para 32 MiB bastarían unos ocho mil.
+
+<Predice
+  id="cuantas-veces-crece"
+  pregunta="El montón crece con la llamada al sistema `brk`. ¿Cuántas hace este programa?"
+  ejemplo="cuatro-regimenes-de-memoria/arbol"
+  paso="brk"
+>
+  <Opcion>Dos o tres, las primeras, y después reutiliza lo que tiene</Opcion>
+  <Opcion>Unas 250, hasta llegar a los 32 MiB</Opcion>
+  <Opcion correcta>Más de diez mil</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="cuatro-regimenes-de-memoria/arbol" paso="brk" />
+
+  La segunda línea es el mismo programa cuando a glibc se le dice que no devuelva nada.
+
+  </Respuesta>
+</Predice>
+
+Al tirar un árbol de los altos queda libre el final del montón, y en cuanto ese trozo pasa de 128 KiB, `free` baja el final con otro `brk` y se lo devuelve al sistema. El árbol siguiente lo vuelve a pedir, y al tocar cada página hay un fallo, porque el núcleo la entrega nueva y a cero. Un árbol de altura 12 ocupa 256 KiB. De esa altura o más hay 1360, y en la cuenta salen 1360 bajadas de 128 KiB justos, una por árbol. Las demás vienen después, según se van juntando los trozos.
+
+El límite se puede subir desde fuera con una variable de entorno, sin tocar el programa:
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/arbol" paso="umbral" />
+
+Los fallos bajan a los ocho mil que hacían falta, y casi todo el trabajo del núcleo desaparece. El del programa se queda como estaba, y es la mayor parte. Son los sesenta y siete millones de `malloc` y otros tantos `free`, y recorrer cada árbol una vez para contarlo y otra para soltarlo.
+
+## Avanzar un puntero
+
+<Desarrolla tema="arenas-y-regiones" />
+
+Los nodos de un árbol pequeño se piden seguidos y sobran todos a la vez. Para eso está la <T id="arena">arena</T>. Se pide un trozo grande al empezar, cada nodo es el siguiente hueco y para tirar el árbol se vuelve al principio:
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/arbol" archivo="arena.c" region="arena" />
+
+<Codigo
+  ejemplo="cuatro-regimenes-de-memoria/arbol"
+  archivo="arena.c"
+  region="programa"
+  llamadas={['para_los_cortos.usados = 0']}
+>
+  1. Con esto se tira el árbol entero, tenga 31 nodos o medio millón.
+</Codigo>
+
+Es la fila que menos gasta de la tabla, en procesador y en memoria. Pedir un nodo es una suma, y soltar un árbol, poner un cero. Los nodos no llevan cabecera, así que ocupan 16 bytes. Quedan además seguidos en el orden en que se crearon, que es el mismo en que `cuenta` los recorre, y las <T id="linea-de-cache">líneas de caché</T> llegan con cuatro nodos útiles cada una.
+
+Emery Berger estudió en su tesis ocho programas que traían su propio asignador, escrito para ir más deprisa. Los cambió por uno general de los buenos, el de Doug Lea, del que desciende el de glibc. En seis de los ocho no se notó. En los otros dos sí, y los dos usaban regiones, que es otro nombre de las arenas <F id="04-paper-2002-berger-phd-2002" en="§5.4.1" />. A cambio, como en una región no se puede soltar un objeto suelto, ocupaban en el peor momento entre un 6 y un 63 % más que liberando cada uno en cuanto sobra <F id="04-paper-2002-berger-phd-2002" en="§5.4.3 y tabla 5.4" />.
+
+Aquí no pasa, porque los nodos mueren todos juntos. Y la arena deja un peligro que no se ve en ninguna columna. Si alguien guardara un puntero a un nodo de un árbol pequeño, a la vuelta siguiente apuntaría a un nodo de otro árbol, y nadie avisaría.
+
+## Los mismos `free`, puestos por el compilador
+
+<Desarrolla tema="duenos-que-liberan" />
+
+La versión con `Box` hace lo mismo que la de `malloc`. Pide los nodos de uno en uno al mismo asignador, porque en Linux Rust usa el de glibc, y los suelta de uno en uno. Los fallos de página salen casi iguales, y también la memoria. En el programa no hay ningún `free`. El compilador lo pone donde el dueño desaparece, y al ser una caja con otras dos dentro, va bajando por el árbol. Gasta algo más de procesador que la de C.
+
+A cambio no se puede olvidar ninguno ni poner dos veces. Ese es el trabajo que en C hacía la función `libera`, y en un programa más grande que este sería el de comprobar que se la llama en todos los caminos.
+
+Lo que Rust pone difícil es la arena. La traducción directa, con un vector y referencias a los nodos de dentro, no compila:
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/ej-indices" archivo="referencias.rs" />
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/ej-indices" paso="referencias" />
+
+Mientras alguien tenga una referencia a un nodo, el vector no puede crecer, porque para crecer quizá tenga que mudarse. En C la mudanza habría dejado los punteros apuntando al sitio de antes. Se puede hacer con números en lugar de referencias, y es uno de los ejercicios. También hay bibliotecas de arenas que por dentro usan `unsafe`.
+
+## Dos contadores en cada nodo
+
+<Desarrolla tema="contar-referencias-medido" />
+
+Con `Rc` cambia una palabra del tipo, y el nodo se suelta cuando su contador llega a cero:
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/arbol" archivo="con-rc.rs" region="arbol" />
+
+Los contadores son dos, de 8 bytes cada uno, el de los dueños y el de las <T id="referencia-debil">referencias débiles</T>. El nodo pasa de 16 a 32, y con la cabecera y el redondeo, a 48. Dos árboles de altura 18 son entonces 48 MiB, y es lo que dice la tabla. En procesador es un poco más que `Box`.
+
+En este programa nadie comparte nada. Cada contador empieza en 1 y baja a 0, y todo ese gasto no sirve para nada. Un `Rc` se pone cuando de verdad hay varios dueños, y entonces lo que hay que comparar es otra cosa, como copiar el dato para que cada uno tenga el suyo. En un ejercicio sale una diferencia de decenas de veces a favor de `Rc`.
+
+CPython también cuenta referencias. No está en la tabla porque tarda demasiado, y se ha medido aparte con un árbol de altura 16, que son cuatro veces y media menos nodos:
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/arbol" paso="python" />
+
+La tentación es apuntarle la diferencia al contador. Para saber qué parte es suya habría que quitarlo, y no se puede. Lo que sí se puede quitar es el recolector que busca <T id="ciclo-de-referencias">ciclos</T>, y eso es la tercera fila. Se ahorra algo, y sigue muy lejos de C. En Rust, contar costaba alrededor de una décima parte, y aquí se está hablando de más de cinco veces. Casi todo es del intérprete. Para hacer `cuenta(nodo.izq)`, C ejecuta unas cuantas instrucciones y CPython ejecuta varias <T id="bytecode">instrucciones de bytecode</T>, cada una con las suyas, y además crea los números y prepara la llamada. De eso trata <C id="cpython-en-marcha">Cómo ejecuta CPython tu programa</C>.
+
+## Lo que hace el recolector con más y con menos sitio
+
+<Desarrolla tema="recorrer-lo-vivo-medido" />
+
+La generación joven de Java pide memoria como la arena, avanzando un puntero. Cuando se llena, el recolector copia los objetos que siguen vivos a otro sitio y se olvida del resto. Un árbol pequeño que ya se ha contado no le cuesta nada, porque ni lo mira. Le cuestan los que quedan, y de esos hay que copiar cada uno y corregir los punteros que llevaban a él. Cuando un objeto ha sobrevivido a unas cuantas pasadas, se muda a la generación vieja, que se recorre muy de vez en cuando. Ahí acaba el árbol grande.
+
+### El mismo árbol, con tres nodos
+
+<Desarrolla tema="escenas-de-cuatro-regimenes" />
+
+En esta mesa del laboratorio hay un árbol de tres nodos que se crea y se tira, y otro objeto que sigue vivo. El programa es el mismo en C, C++, Python y Java, y debajo de cada uno se va contando su trabajo. En C son las veces que se llama a `free`; en C++, las que lo llama el destructor sin que nadie lo escriba. En Python son los cambios de contador, y en Java, los objetos por los que pasa el recolector. Son cuentas de cosas distintas y no se pueden restar unas de otras. Sirven para ver de qué depende cada una, si de los objetos que mueren o de los que quedan. Para cambiar esa proporción, añade más objetos vivos y vuelve a recolectar.
+
+<Laboratorio id="lab07" escena="cuatro-maneras/cuatro-regimenes" />
+
+### Cuánto sitio de más hace falta
+
+En el programa grande quedan vivos como mucho dos árboles de altura 18. Un nodo de Java ocupa 24 bytes, así que son 24 MiB. Lo que se le dé por encima de eso es la <Define id="holgura-del-monton">holgura del montón</Define>. Estas son las veces que pasa el recolector según el límite que se le ponga:
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/arbol" paso="colecciones" />
+
+<Predice
+  id="java-con-poco-sitio"
+  pregunta="¿Cuánto gasta Java con 32 MiB, comparado con lo que gastaba con 128?"
+  ejemplo="cuatro-regimenes-de-memoria/arbol"
+  paso="java"
+>
+  <Opcion>Lo mismo, porque los objetos vivos siguen siendo los mismos</Opcion>
+  <Opcion correcta>Entre dos y tres veces más, y aun así menos que C</Opcion>
+  <Opcion>Diez veces más, y pierde con C, porque se pasa el rato recolectando</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="cuatro-regimenes-de-memoria/arbol" paso="java" />
+
+  </Respuesta>
+</Predice>
+
+Cada pasada cuesta según lo que queda vivo, y con menos sitio hay más pasadas. Las completas son las caras, porque recorren también el árbol grande. En una panorámica de 1992, Paul Wilson escribía que un recolector que copia se puede hacer tan eficiente como se quiera, si hay bastante memoria <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.4.2" />. En la tabla se ve hasta dónde llega eso. De 128 MiB para arriba apenas baja, porque lo que queda no es del recolector.
+
+Falta saber si pasa en otros programas. En Java no se puede quitar el recolector y poner los `free` a mano, y comparar un programa de Java con otro de C mezcla dos lenguajes. Matthew Hertz y Emery Berger encontraron la manera <Hito id="ms-2005-hertz-berger-gc-vs-explicit">en 2005</Hito>. Ejecutaban el programa una vez y apuntaban cuándo dejaba de usarse cada objeto. Después lo ejecutaban otra vez sin recolector, y la lista decía en qué momento llamar a `free` para cada uno. Esa lista es un <Define id="oraculo-de-liberacion">oráculo de liberación</Define>. Hicieron dos. Uno suelta cada objeto justo después de usarlo por última vez, y el otro espera hasta que ya no se puede llegar a él. Lo que haría una persona estará entre los dos <F id="04-paper-2005-hertz-gcvsmalloc-2005" en="§3.1" />.
+
+En la media de sus programas, con un recolector generacional y contra el segundo oráculo:
+
+| Memoria que se le da | Tiempo frente a liberar a mano |
+|---|---|
+| Cinco veces la necesaria | Igual, o algo menos |
+| Tres veces | Un 17 % más |
+| Dos veces | Casi un 70 % más |
+
+Las cifras son del resumen del artículo <F id="04-paper-2005-hertz-gcvsmalloc-2005" en="«Abstract»" />. Avisan también de que, si la memoria física no llega y hay que ir al disco, los recolectores que probaron tardan diez veces más o peor.
+
+La forma es la de nuestra tabla, y los números no. Allí el recolector alcanzaba a liberar a mano con cinco veces la memoria, y aquí con 32 MiB ya va por delante. Su programa medio hace otras cosas además de pedir memoria, y tira menos. Sus máquinas y su asignador tampoco eran estos.
+
+<Lamina id="lam-cuatro-regimenes-medidos" />
+
+## No recolectar nunca
+
+<Desarrolla tema="no-recolectar" />
+
+Si recolectar cuesta, lo más barato será no hacerlo. Desde Java 11 hay un recolector, Epsilon, que da memoria y no la recupera. Cuando se acaba el montón, el programa se para <F id="09-2018-jep-318-epsilon-noop-gc" en="«Summary»" />. Para los 67 283 631 nodos hacen falta 1540 MiB, así que con 2 GiB llega. Es la última fila de la tabla anterior.
+
+Gasta más del doble que Serial con 128 MiB, sin haber recorrido un solo objeto. En la columna del programa los dos andan cerca. Lo que lo hunde es la del núcleo. Son unos 400 000 fallos, uno por cada 4 KiB que estrena. En cada uno se para el programa, entra el núcleo, busca una página y la llena de ceros. Serial da vueltas sobre las mismas páginas, que ya tiene y que en buena parte siguen en la caché.
+
+En 2004, Stephen Blackburn, Perry Cheng y Kathryn McKinley ya discutían el dicho de que el mejor recolector es el que no recolecta. Con sus programas, lo que se ganaba por pedir los objetos seguidos y reutilizar un trozo pequeño pesaba más que el trabajo de recolectar <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="«Abstract»" />.
+
+Con otro programa sale al revés. Aleksey Shipilëv, que es el autor de Epsilon, probó con una lista a la que se añaden cien millones de objetos sin quitar ninguno. Epsilon tardó 1,4 segundos, y los demás, entre 2 y 17,7 <F id="09-2019-shipilev-quark-03-gc-design-and-pauses" en="«Experiment»" />. Allí todo sigue vivo, y cada pasada del recolector es trabajo perdido.
+
+Epsilon se hizo para medir a los demás y para programas que acaban antes de llenar la memoria <F id="09-2018-jep-318-epsilon-noop-gc" en="«Motivation»" />. Un programa en C que no llame nunca a `free` hace lo mismo, y para uno que dura medio segundo es una decisión razonable.
+
+## El rato que no contesta
+
+<Desarrolla tema="pausas-y-latencia" />
+
+La tabla suma el trabajo de todo el programa. No dice si se ha hecho poco a poco o de golpe. Mientras Serial recolecta, el programa está parado. La JVM apunta cada pausa, y aquí están las de tres recolectores con el mismo árbol y 256 MiB:
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/pausas" paso="java" />
+
+En Serial, la de en medio es corta porque casi siempre queda poco vivo. La mayor suele ser la primera o la segunda, cuando hay que copiar el árbol grande entero, y a páginas que nadie había tocado.
+
+ZGC copia con el programa en marcha y solo lo para unos instantes para ponerse de acuerdo con él. El trabajo lo hacen otros hilos a la vez, y no sale gratis:
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/pausas" paso="procesador" />
+
+De cómo mueve objetos que alguien está usando trata <C id="recoleccion-concurrente">Recolectar sin parar el programa</C>.
+
+Liberar a mano también tiene sus pausas. Esta es la de soltar un árbol de altura 18 en C, nodo a nodo:
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/pausas" paso="soltar" />
+
+Con `Box` y con `Rc` pasa lo mismo, y es más fácil no verlo, porque ocurre en una llave de cierre. La diferencia es que está en un sitio del programa que se puede mirar y cambiar. Se puede soltar en otro hilo, o a trozos. La pausa del recolector llega cuando se llena la memoria, y quien la llena puede ser cualquier línea.
+
+Que eso importe depende de quién espera. Un programa que convierte vídeos durante la noche solo tiene que acabar pronto, y prefiere pocas pausas largas si en total son menos. En un juego a 60 imágenes por segundo hay 16,7 ms para cada una, y una pausa de 30 se ve. En un servidor, los que piden algo durante la pausa esperan todos a la vez, y son los que salen en la cola de la <T id="percentil" adelanto="el valor por debajo del cual queda un tanto por ciento de las medidas">distribución</T> de tiempos.
+
+## Pedir y recuperar son dos decisiones
+
+<Desarrolla tema="asignar-y-recuperar-por-separado" />
+
+La arena de C y la generación joven de Java dan memoria del mismo modo, y en la tabla están cerca. `malloc` y `Rc` también comparten asignador, y están cerca. Lo que se parece no es el lenguaje.
+
+Hay dos preguntas distintas. Una es de dónde sale el hueco para un objeto nuevo. La otra es la <Define id="politica-de-recuperacion">política de recuperación</Define>, cómo vuelven a quedar libres los huecos de los que sobran. Con las versiones de este capítulo:
+
+| | De dónde sale el hueco | Cómo vuelve |
+|---|---|---|
+| C con `malloc`, Rust con `Box` | De una lista de huecos de su tamaño | De uno en uno, cuando se dice o cuando se va el dueño |
+| Rust con `Rc`, CPython | De una lista de huecos de su tamaño | De uno en uno, cuando el contador llega a cero |
+| C con arena | Del siguiente sitio | Todos a la vez |
+| Java, generación joven | Del siguiente sitio | Todos a la vez, después de mudar a los vivos |
+| Java con Epsilon | Del siguiente sitio | No vuelve |
+
+Wilson comparaba la manera de pedir de un recolector que copia con la de una pila <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.4.1" />. Tres años después, con Mark Johnstone, Michael Neely y David Boles, repasó más de treinta años de asignadores, y se quejaba de que se hubiera prestado tanta atención a los mecanismos y tan poca a las decisiones que ponen en práctica <F id="04-paper-1995-wilson-alloc-1995" en="«Abstract»" />. De esos trabajos y de la tesis de Berger sale <Hito id="ms-2006-wilson-okasaki-boehm-memory-reclamation-bridge">la costumbre de separar las dos preguntas</Hito>. Las combinaciones que faltan en la tabla también existen. CPython sin GIL usa mimalloc, otro asignador, y sigue contando referencias.
+
+La segunda pregunta cambia además dónde quedan los objetos. Al mudar a los vivos, el recolector los pone juntos. Shipilëv lo midió con una lista de un millón de objetos desordenados en la memoria. Recorrerla después de una recolección costaba casi cuatro veces menos que con Epsilon, que los deja donde nacieron <F id="09-2019-shipilev-quark-11-moving-gc-locality" en="«Experiment»" />. `malloc` tampoco los mueve, porque no sabría a quién avisar.
+
+Contar referencias y recorrer lo vivo parecen lo contrario. David Bacon, Perry Cheng y V. T. Rajan, que habían escrito recolectores de las dos clases, vieron que cuanto más los mejoraban más se parecían. Uno trabaja con los objetos vivos y el otro con los muertos, y cada operación del primero tiene su contraria en el segundo. Los rápidos son mezclas <F id="09-2004-bacon-cheng-rajan-unified-theory-of-gc" en="«Abstract»" />. El de CPython lo es, porque cuenta y de vez en cuando recorre.
+
+En este instrumento eliges el régimen y el tamaño del montón para un árbol pequeño, y se cuenta lo que hace cada uno.
+
+<Instrumento id="ins-trabajo-de-cada-regimen" escena="arbol-de-quince" />
+
+## Cien mil partículas nuevas en cada paso
+
+<Desarrolla tema="particulas-en-cuatro-regimenes" />
+
+Las partículas del libro sirven para ver si la tabla se repite. Son cien mil, y en cada paso no se cambian. Se hace una nueva con la posición siguiente y se tira la vieja, como en <C id="inmutabilidad">el capítulo de lo que no cambia</C>. En Java es esto:
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/particulas" archivo="Particulas.java" region="paso" />
+
+En C, la versión con arena tiene dos zonas y las va alternando. La otra usa `malloc` y `free`:
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/particulas" archivo="particulas.c" region="paso" />
+
+Son 300 pasos, treinta millones de partículas, y las cinco versiones dan la misma suma.
+
+<Predice
+  id="se-repite-la-tabla"
+  pregunta="Con el árbol, Java gastaba varias veces menos que `malloc`. ¿Y con las partículas?"
+  ejemplo="cuatro-regimenes-de-memoria/particulas"
+  paso="tabla"
+>
+  <Opcion>También varias veces menos, porque los objetos viven igual de poco</Opcion>
+  <Opcion correcta>Más que `malloc`</Opcion>
+  <Opcion>La mitad, más o menos</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="cuatro-regimenes-de-memoria/particulas" paso="tabla" />
+
+  </Respuesta>
+</Predice>
+
+La arena sigue la primera, y `Rc` sigue gastando más que `Box`. Java ha pasado de ganar a `malloc` a perder con él. Por cuánto cambia de un día a otro. En la tabla es poco, y he visto ratos en que gastaba más del doble. En este programa `malloc` está en su mejor caso, porque cada `free` deja un hueco del tamaño justo que se lleva el `malloc` siguiente, y el montón no crece ni encoge. En el árbol, el núcleo trabajaba más de un segundo para él. Aquí, casi nada.
+
+A Java le toca un caso peor. Cada vez que pasa el recolector hay cien mil partículas vivas que copiar. Esto es lo que suman todas las pausas:
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/particulas" paso="recolector" />
+
+Y el programa dura tan poco que arrancar la JVM, las casi dos décimas de segundo de antes, ya es una parte grande de la cuenta.
+
+Con un solo programa se podía haber escrito que Java pide memoria varias veces más rápido que C, y con el otro, que es más lento. Los dos están medidos igual, en la misma máquina.
+
+## Lo que no sale en ninguna columna
+
+<Desarrolla tema="lo-que-no-resuelve-ninguno" />
+
+Hay cosas que ninguna versión tenía que resolver. En los árboles no hay ciclos, y con contadores un ciclo no se suelta nunca. En C++ son dos objetos y un `shared_ptr` en cada uno:
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/ciclo" archivo="ciclo.cpp" />
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/ciclo" paso="fuga" />
+
+En el laboratorio se ve en qué se quedan los contadores, y qué cambia si una de las dos flechas es débil:
+
+<Laboratorio id="lab07" escena="cuatro-maneras/raii-y-shared-ptr-ciclo" />
+
+Tampoco había archivos abiertos, conexiones ni cerrojos. Un recolector sabe cuánta memoria queda y no sabe nada de los archivos, y por eso en Java se cierran con `try` y no se dejan para él. Un destructor de C++ o de Rust los cierra a la vez que suelta la memoria. En C se cierran a mano, como todo. Se cuenta en <C id="limites-del-recolector">Lo que el recolector no hace</C>.
+
+Y falta el trabajo de quien programa, que aquí no se ha medido. La versión en C tiene una función más, que en un programa de treinta líneas se escribe sin pensar. En uno de cien mil hay que saber, para cada puntero que se recibe, a quién le toca soltarlo. En Rust esa pregunta se contesta una vez, en los tipos, y el compilador obliga a contestarla aunque el programa sea de usar y tirar. Con un recolector casi nunca se hace, hasta el día en que hay que averiguar por qué el montón no deja de crecer.
+
+## Ejercicios
+
+<Ejercicio id="altura-veinte" titulo="Dos pisos más" tipo="lapiz">
+
+El programa se ejecuta ahora con altura 20. Calcula, sin ejecutarlo, cuánta memoria necesitan en el peor momento las versiones con `malloc`, con arena, con `Rc` y en Java, y di si a Java le bastan los 128 MiB.
+
+<Pista>
+
+Un árbol de altura 20 tiene 2<sup>21</sup> − 1 nodos. Los bytes de cada nodo están en el capítulo.
+
+</Pista>
+
+<Solucion>
+
+En el peor momento hay dos árboles de altura 20, que son 4 194 302 nodos, cuatro veces más que antes.
+
+| | Bytes por nodo | Dos árboles |
+|---|---|---|
+| Arena | 16 | 64 MiB |
+| Java | 24 | 96 MiB |
+| `malloc` | 32 | 128 MiB |
+| `Rc` | 48 | 192 MiB |
+
+A Java le quedan 32 MiB de holgura, un tercio de lo que hay vivo. Con altura 18 y un límite de 32 MiB pasaba lo mismo, 24 vivos y 8 libres, y era la fila en que gastaba entre dos y tres veces más. Si el límite se calcula a ojo para los datos de hoy, el programa se vuelve lento bastante antes de quedarse sin memoria.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mas-trabajo-para-java" titulo="Que Java trabaje más que C" tipo="instrumento">
+
+En la escena de los cuatro regímenes, C suelta más objetos que los que recorre Java. Escribe en la mesa un programa en el que sea al revés, y otro en el que Java no recorra ninguno.
+
+<Laboratorio id="lab07" escena="cuatro-maneras/libre" />
+
+<Pista>
+
+Uno cuenta los que mueren y el otro, los que quedan. ¿Cuántas veces puede pasar el recolector sin que muera nadie?
+
+</Pista>
+
+<Solucion>
+
+Crea dos objetos, recolecta dos veces y libera los dos. Java recorre cuatro, dos en cada pasada, y C suelta dos. Con cada pasada de más, Java suma otros dos y C ninguno. Es lo que hace un programa que carga muchos datos al empezar y después recolecta a menudo.
+
+Para que no recorra ninguno, suelta todo antes de recolectar, o no recolectes. Lo segundo es Epsilon.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="arena-en-rust" titulo="La arena, en Rust" tipo="codigo">
+
+Escribe en Rust la versión con arena sin usar `unsafe`. Cada árbol va en un `Vec`, y para tirar los pequeños basta con vaciarlo sin soltar su memoria. Después di qué errores de la versión en C ya no se pueden cometer y cuál sigue siendo posible.
+
+<Pista>
+
+Un nodo puede guardar en qué posición del vector están sus hijos. `clear` vacía el vector y deja la capacidad como estaba.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/ej-indices" archivo="indices.rs" region="arena" />
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/ej-indices" archivo="indices.rs" region="programa" />
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/ej-indices" paso="tabla" />
+
+Los números son de 32 bits, así que un nodo ocupa la mitad que con punteros. En procesador gasta algo más del doble que la de C, porque en cada acceso se comprueba que la posición esté dentro del vector y `push` mira si queda sitio. Sigue muy por debajo de `malloc`.
+
+Ya no se puede leer fuera de la zona ni una zona que se haya soltado. El programa se pararía con un pánico. Lo que sigue siendo posible es guardar un número de un árbol pequeño y usarlo a la vuelta siguiente. Daría un nodo bueno, de otro árbol. Rust sabe que el número está dentro y no de qué árbol es.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuando-gana-rc" titulo="Un programa en que gane `Rc`" tipo="codigo">
+
+En el árbol, `Rc` gasta más que `Box` y no da nada a cambio. Escribe dos programas que den el mismo resultado, uno con cada uno, y en los que el de `Rc` gaste mucho menos. Mídelos.
+
+<Pista>
+
+Con `Box` cada valor tiene un solo dueño. Si cincuenta lo necesitan, ¿qué hay que hacer?
+
+</Pista>
+
+<Solucion>
+
+Un mapa de diez millones de casillas que miran cincuenta jugadores:
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/ej-compartir" archivo="compartir.rs" region="programa" />
+
+Con `Box`, cada uno necesita su copia:
+
+<Codigo ejemplo="cuatro-regimenes-de-memoria/ej-compartir" archivo="copiar.rs" region="programa" />
+
+<Salida ejemplo="cuatro-regimenes-de-memoria/ej-compartir" paso="tabla" />
+
+Clonar un `Rc` es sumar uno, y clonar el mapa es copiarlo. Hay una tercera manera, que es prestarlo. Con `&Mapa` no se cuenta ni se copia, y vale siempre que el mapa dure más que los jugadores. `Rc` hace falta cuando no se sabe quién acabará el último.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuatro-encargos" titulo="Cuatro encargos" tipo="diseno">
+
+Elige cómo pedir y cómo recuperar la memoria en cada uno, y di qué medirías antes de darlo por bueno.
+
+1. Un juego crea miles de chispas y sonidos en cada imagen, y casi ninguno dura más de una.
+2. Un servidor contesta peticiones que tocan una caché de 20 GB, y se ha prometido que 99 de cada 100 se contestan en menos de 10 ms.
+3. Un programa lee un archivo, lo convierte y acaba. Dura dos segundos.
+4. Un editor de planos tiene objetos que se apuntan unos a otros en todas las direcciones, y extensiones escritas por otra gente.
+
+<Pista>
+
+En cada uno, mira cuándo mueren los objetos, si mueren juntos, cuántos quedan vivos y quién espera si el programa se para.
+
+</Pista>
+
+<Solucion>
+
+Una posibilidad, que no es la única:
+
+1. Una arena por imagen, que se vacía al empezar la siguiente. Lo que dura más va aparte. Hay que medir la imagen peor y no la media, y cuánto ocupa la arena en ese momento.
+2. Con un recolector, 20 GB vivos no se pueden recorrer con el programa parado, así que tendría que ser uno concurrente, con holgura. O sacar la caché del montón y soltarla a mano. Se mide el percentil 99 con la caché llena, porque con la caché vacía van bien todos.
+3. Lo más cómodo, y puede que ni siquiera soltar la memoria. Se mide con el archivo más grande que vaya a llegar, porque sin soltar nada la memoria crece con él.
+4. Un recolector, porque hay ciclos por todas partes y las extensiones guardarán referencias sin avisar. Se mide si el montón vuelve a su tamaño al cerrar un plano. Si no vuelve, alguien se lo está guardando.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,41 @@
+{
+  "id": "rx-bit-mas-bajo",
+  "titulo": "Quedarse con el último uno, y quitarlo",
+  "archivo": "bits.c",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "gcc-v3",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -march=x86-64-v3"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "gcc-o2",
+      "contiene": "negl",
+      "texto": "El negativo. La línea siguiente se queda con los bits que están en los dos números."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "leal\t-1(%rdi), %eax",
+      "texto": "`k - 1`, escrito en otro registro. Todos los bits a la izquierda del último uno siguen igual."
+    },
+    {
+      "capa": "gcc-v3",
+      "contiene": "blsi",
+      "texto": "Las dos cuentas en una instrucción. El nombre viene de *extract lowest set isolated bit*."
+    },
+    {
+      "capa": "gcc-v3",
+      "contiene": "blsr",
+      "texto": "Y quitarlo, también en una. *Reset lowest set bit*."
+    }
+  ]
+}

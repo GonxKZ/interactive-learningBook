@@ -1,0 +1,45 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/por-warp",
+  "huella": "e5b4d62d06f10f3770d80ffbda0ad72d4ac776edfa1fec5857f8978549d4f145",
+  "huellas": {
+    "manifiesto": "10cf775e56a160add293f1fb9ef5e804784bd7e0a465e61ceb522ac2df61fe6a",
+    "archivos": [
+      {
+        "nombre": "turnos.cu",
+        "huella": "7660b576c458412fe8bd585a3eafd3168292ab575b086095c720ba91a0de5bb6"
+      },
+      {
+        "nombre": "medir.h",
+        "huella": "778d157c7b5063feccd19b33ffff03744c4faf160ae773076144d5ec4a7cd1d1"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "2aa4822333ca35ffdb98c9fca12844a84988cf8d5aa87aba610de6708f4da59d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:12:08.628Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 37.81
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16777216 números, 8388608 pares\n\nun atómico por hilo                5.24 ms  están todos\natomicAdd(fin, 1)                   0.44 ms  están todos\ncon coalesced_threads               0.43 ms  están todos\n",
+      "errores": ""
+    }
+  ]
+}

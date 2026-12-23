@@ -1,0 +1,581 @@
+Este programa busca estrellas en las fotos que ha hecho un telescopio en una noche. A cada foto le quita lo que la cámara mide a oscuras, la suaviza para que el ruido no parezca una estrella, saca el brillo medio y apunta los puntos que lo pasan de largo y brillan más que todos sus vecinos:
+
+<Codigo ejemplo="patrones-paralelos/estrellas" archivo="en-serie.hpp" region="buscar" />
+
+<Salida ejemplo="patrones-paralelos/estrellas" paso="noche" />
+
+A la izquierda está un trozo de la cuarta foto, la que mira a la Vía Láctea, ya sin el fondo de la cámara. A la derecha, el mismo trozo suavizado y con una `O` donde el programa ha visto una estrella:
+
+<Salida ejemplo="patrones-paralelos/estrellas" paso="cielo" />
+
+Funciona, y usa un núcleo. El portátil tiene ocho. En el volumen anterior has visto cómo se crean los hilos, cómo se esperan y cómo se estropean unos a otros los datos. Falta lo que hay que hacer primero, que es decidir por dónde se corta un programa que ya está escrito.
+
+## Hasta 2005 bastaba con esperar
+
+<Desarrolla tema="muro-de-la-potencia" />
+
+Durante mucho tiempo casi nadie se lo preguntaba, y había un buen motivo. Entre 1986 y 2002, un procesador de un solo núcleo mejoraba un 52 % al año. Quien necesitaba que su programa fuera el doble de rápido podía pasarse meses partiéndolo, o comprarse otro ordenador al cabo de veinte meses.
+
+En 2006, once investigadores de Berkeley publicaron <Hito id="ms-2006-plpp-berkeley-parallel-patterns">un informe</Hito> sobre lo que había cambiado, después de casi dos años de reuniones. Empieza con una lista de parejas. A un lado ponen lo que todo el mundo daba por sabido, y al otro, lo que era verdad entonces <F id="16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns" en="p. 5 y 6 (PDF 7 y 8)" />. Antes la potencia era gratis y lo caro eran los transistores. Ahora en un chip caben más transistores de los que se pueden encender a la vez. Antes multiplicar era lento y leer de la memoria, rápido. Ahora una multiplicación son cuatro ciclos y una lectura de la DRAM puede llegar a doscientos. Y la que más nos importa, que antes no merecía la pena paralelizar un programa, porque bastaba esperar un poco. La respuesta de 2006 es que la espera iba a ser muy larga. Desde 2002 la mejora se había quedado en menos de un 20 % al año.
+
+El porqué, que es una historia de vatios, está en <C id="concurrencia-y-paralelismo" />. Lo que interesa aquí es lo que dejó detrás. Había millones de programas escritos para un núcleo, y de pronto a quien los mantenía le tocaba repartirlos.
+
+## Primero, qué tiene que seguir saliendo igual
+
+<Desarrolla tema="paralelizar-lo-que-ya-existe" />
+
+Berna Massingill, Timothy Mattson y Beverly Sanders llevaban desde finales de los noventa escribiendo un catálogo de patrones para programar en paralelo, el *Pattern Language for Parallel Programming*, PLPP. Estaba pensado para quien empieza de cero. En 2005 le añadieron una puerta de entrada para el otro caso, el de quien tiene un programa que ya funciona y gente que lo usa <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 1 y 6" />.
+
+Lo primero que piden no tiene nada que ver con hilos. Hay que decidir qué quiere decir que siga funcionando. Los usuarios esperan los resultados de siempre, y puede que no acepten otros aunque sean igual de buenos. Así que antes de tocar una línea hace falta una prueba que se pueda repetir sola, y saber si se va a exigir el mismo resultado bit a bit o se admite alguna diferencia. Después se cambia el programa en pasos pequeños, cada uno con el mismo resultado que el anterior, y se pasa la prueba en cada paso <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 6, 7 y 9" />. Con hilos esto vale más que de costumbre. Un fallo de los que salen una vez de cada mil es mucho más fácil de encontrar en las veinte líneas de hoy que en las dos mil de este mes.
+
+Nuestra prueba es la lista de estrellas de las ocho fotos. Tiene que salir la misma, y en el mismo orden, con los hilos que sean.
+
+Lo segundo es mirar dónde se va el tiempo, porque ahí es donde hay algo que ganar. Se puede leer el código buscando los bucles grandes, y se puede medir. Aquí, `valgrind` ha contado las instrucciones que ejecuta cada función:
+
+<Salida ejemplo="patrones-paralelos/estrellas" paso="perfil" />
+
+`buscar` es lo que gastan sus propios bucles, sin contar lo que llama. Lo que más pesa es suavizar, y de ahí sale el primer impulso.
+
+<Predice id="repartir-lo-que-mas-pesa" pregunta="Si se reparte entre ocho hilos solo la función que más gasta, ¿cuánto antes acaba el programa?">
+  <Opcion>Ocho veces antes</Opcion>
+  <Opcion>Unas cuatro veces, la mitad de ocho</Opcion>
+  <Opcion correcta>Ni siquiera dos veces</Opcion>
+  <Respuesta>
+
+El 48 % que se reparte pasa a costar la octava parte. El 52 % restante cuesta lo mismo que antes, y lo hace uno solo mientras los demás miran. Queda $1 / (0{,}52 + 0{,}48 / 8) \approx 1{,}7$. Con infinitos hilos tampoco se llegaría a 2.
+
+  </Respuesta>
+</Predice>
+
+Es la <C id="leyes-del-rendimiento">ley de Amdahl</C>, y dice que hay que repartir casi todo o no se nota. PLPP recomienda empezar por lo que más pesa, pero mirando antes los puntos calientes que vienen detrás, por si la misma manera de cortar sirve para todos <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 10" />. En nuestro programa sirve. Todas las funciones van fila a fila.
+
+## De lo que se puede hacer a la vez a los hilos
+
+<Desarrolla tema="cuatro-espacios-de-diseno" />
+
+El catálogo está ordenado en cuatro partes, que ellos llaman espacios de diseño. Cada una contesta a una pregunta, y se va bajando de la primera a la última <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 2 a 5" />:
+
+1. Encontrar la concurrencia. ¿Qué partes del problema se podrían hacer a la vez, y qué necesita cada una de las otras?
+2. La estructura del algoritmo. ¿Cómo se organiza el cálculo para aprovecharlo?
+3. Las estructuras de apoyo. ¿Qué forma tiene eso en el programa? ¿Quién ejecuta qué, y dónde está cada dato?
+4. Los mecanismos. ¿Con qué se hace en este lenguaje y en esta máquina? Aquí están los hilos, las barreras y los mensajes. Los propios autores dicen que esto ya no son patrones, y que lo incluyen para que haya un camino entero hasta el código.
+
+El orden evita un error muy corriente, que es empezar por la cuarta. Quien ya ha decidido que va a usar un <T id="mutex">mutex</T> busca dónde ponerlo. Quien sabe que cada fila se calcula sin mirar a las demás descubre que no le hace falta ninguno.
+
+No es una escalera de un solo sentido. Muchas veces una idea que en el segundo escalón parecía buena obliga en el tercero a mover tantos datos que hay que volver al primero y cortar de otra manera, y ellos cuentan con eso.
+
+<Lamina id="lam-espacios-de-plpp" recorrido="bajar-los-cuatro" />
+
+## Se pueden repartir los trabajos o los datos
+
+<Desarrolla tema="descomponer-tareas-y-datos" />
+
+En el programa hay tres cortes posibles.
+
+Se pueden repartir las fotos, que no saben nada unas de otras. Se pueden repartir las fases, uno que limpie, otro que suavice y otro que busque, pasándose las fotos como en una cadena de montaje. Y se puede cortar cada foto en franjas y dar una a cada hilo.
+
+En los dos primeros se piensa en lo que hay que hacer, y en el tercero, en los datos. Suele dar igual por qué lado se empiece. Si el trabajo es «suavizar las filas de la 60 a la 119», ya está dicho qué datos le tocan, y si una franja es de un hilo, ya está dicho qué trabajo hace <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 11" />.
+
+Nos quedamos de momento con las franjas, que es el corte más difícil. Falta saber qué se comparten. Hay que mirar cada dato del programa y preguntarse quién lo lee y quién lo escribe. PLPP distingue cuatro casos <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 19" />, y aquí salen los cuatro:
+
+<Comparativa titulo="Quién toca cada dato cuando la foto se corta en franjas">
+
+| Dato                                       | Quién lo toca                                         | Qué hay que hacer                                |
+| ------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------ |
+| La foto cruda y la que se hizo a oscuras   | Lo leen todos y nadie lo escribe                      | Nada                                             |
+| El centro de cada franja                   | Solo su hilo                                          | Nada                                             |
+| Las filas del borde de cada franja         | Las escribe su hilo y las lee también el de al lado   | Que el de al lado espere a que estén escritas    |
+| El brillo total y la lista de estrellas    | Todos quieren añadir algo                             | Que cada uno lleve lo suyo y al final se junte   |
+
+</Comparativa>
+
+Las dos primeras filas son casi toda la memoria del programa, y no piden nada. El trabajo de paralelizar está en las otras dos.
+
+## Las filas del borde son de uno y las leen dos
+
+<Desarrolla tema="plantillas-y-tuberias" />
+
+Quitar el fondo es lo más fácil que hay. Cada punto sale de otros dos que están en su mismo sitio, y se puede hacer en cualquier orden y entre los hilos que se quiera:
+
+<Codigo ejemplo="patrones-paralelos/estrellas" archivo="fases.hpp" region="limpiar" />
+
+A eso se le llama mapa, como el `map` de los <C id="patrones-funcionales">lenguajes funcionales</C>. Suavizar se parece mucho, pero cada punto es la media de nueve, el suyo y los ocho de alrededor:
+
+<Codigo ejemplo="patrones-paralelos/estrellas" archivo="fases.hpp" region="suavizar" />
+
+Es una *plantilla* (*stencil*), la misma forma que tenía el calor de la barra en <C id="sin-conocer-la-cache" />. El nombre viene de imaginar un cartón con nueve agujeros que se va poniendo sobre cada punto. Y tiene dos trampas.
+
+La función recibe dos fotos, una de la que lee y otra en la que escribe. Si fueran la misma, la media de una fila usaría la de arriba ya suavizada. Ni siquiera hacen falta hilos para que salga mal.
+
+La otra trampa es el corte. Con ocho hilos a cada uno le tocan 60 filas, y para suavizar la última necesita la primera del siguiente.
+
+<Predice
+  id="cada-uno-en-su-franja"
+  pregunta="Cada hilo suaviza su franja como si fuera una foto entera, sin mirar las de al lado. En la foto de la Vía Láctea hay 801 estrellas. ¿Qué lista sale?"
+  ejemplo="patrones-paralelos/estrellas"
+  paso="trozos"
+>
+  <Opcion>La misma, porque el suavizado casi no cambia nada</Opcion>
+  <Opcion>Faltan unas pocas, las que caen en los cortes</Opcion>
+  <Opcion correcta>Faltan unas pocas y aparecen otras que no existen</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-paralelos/estrellas" paso="trozos" />
+
+En cada corte hay dos filas que se quedan sin suavizar, porque a una le falta la de abajo y a la otra la de arriba. Están a cero. Una estrella que caiga ahí se pierde, y cualquier punto algo claro de la fila siguiente gana a unos vecinos que no tienen nada.
+
+  </Respuesta>
+</Predice>
+
+La segunda línea de la salida es la primera trampa, la de leer y escribir en la misma foto. Las dos listas son creíbles, y ese es el peligro. Nadie las distinguiría de la buena sin la prueba del principio.
+
+El arreglo es que cada franja vea una fila más por cada lado. Esas filas prestadas son su <Define id="zona-halo">halo</Define>. Con los hilos de un mismo programa no hay que copiar nada, porque la memoria es de todos. Basta con que nadie empiece a suavizar hasta que todos hayan acabado de limpiar:
+
+<Secuencia id="sec-esperar-la-fila-del-vecino" />
+
+Entre máquinas distintas, en cambio, cada una guarda una copia de las filas vecinas, y hay que mandárselas en cada paso.
+
+Cortar los datos en trozos seguidos, dar uno a cada hilo y que solo se hablen por los bordes se llama <Define id="descomposicion-geometrica">descomposición geométrica</Define>. Funciona bien porque un trozo tiene mucho más dentro que borde. De una franja de 60 filas, el hilo escribe las 60 y lee 62.
+
+La proporción empeora según se corta más. Con 480 hilos cada uno tendría una fila y leería tres. Con cuadrados se aguanta mejor que con franjas. Una imagen de 4096 por 4096 entre 64 hilos son franjas de 64 filas, y entre todos leen del vecino 516 096 puntos. En ocho por ocho cuadrados son 114 884, menos de la cuarta parte. Pero el borde de los lados de un cuadrado es una columna, y sus puntos están en la memoria a 4096 de distancia, así que por cada uno hay que traer una <T id="linea-de-cache">línea de caché</T> entera. Con una fila vienen dieciséis por línea.
+
+## Un número entre todos, y siempre el mismo
+
+<Desarrolla tema="mapa-reduccion-y-escaneo" />
+
+Para el brillo medio hay que sumar toda la foto. Juntar muchos valores en uno es una *reducción*, y se reparte bien, porque da igual sumar de izquierda a derecha que hacer ocho sumas y después sumar las ocho. Es lo que quiere decir que una operación sea asociativa.
+
+Con números de verdad da igual. Con `float` hay que probarlo:
+
+<Codigo ejemplo="patrones-paralelos/estrellas" archivo="suma.cpp" region="por-hilos" />
+
+<Predice
+  id="quien-suma-peor"
+  pregunta="La suma exacta es 4 460 772,28. ¿Con cuántos hilos sale el resultado que más se equivoca?"
+  ejemplo="patrones-paralelos/estrellas"
+  paso="suma"
+>
+  <Opcion correcta>Con uno</Opcion>
+  <Opcion>Con ocho</Opcion>
+  <Opcion>Se equivocan todos en lo mismo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-paralelos/estrellas" paso="suma" />
+
+En la segunda columna cada hilo suma su trozo y luego se juntan. Cuando un `float` va por los cuatro millones solo distingue de medio en medio, y cada punto que se le suma, que vale unas decenas, se redondea. Con ocho hilos, la suma de cada uno se queda en medio millón, y ahí se redondea mucho menos. Lo cuenta <C id="error-numerico" />.
+
+  </Respuesta>
+</Predice>
+
+Massingill, Mattson y Sanders avisan de esto. El resultado cambia con el orden de las sumas, y elegir uno de los órdenes, por ejemplo el que tenía el programa de antes, y llamarlo «el correcto» no tiene justificación <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 8" />. Aquí el orden más natural, un punto detrás de otro, es el que sale peor.
+
+Aun así, un programa que da un número distinto según los núcleos que tenga la máquina es muy incómodo de probar. La última columna no tiene ese problema:
+
+<Codigo ejemplo="patrones-paralelos/estrellas" archivo="suma.cpp" region="por-filas" />
+
+Los trozos son las filas, sean cuantos sean los hilos. Cada hilo suma las que le tocan y al final se juntan las 480 en orden, así que los paréntesis caen siempre en el mismo sitio. El programa del principio ya sumaba de esta manera, y por eso se le puede exigir el mismo resultado bit a bit.
+
+La lista de estrellas es más difícil. Todos quieren añadir al mismo vector, y si se protege con un cerrojo salen en el orden en que cada uno llegue. La salida es que cada hilo guarde las suyas aparte y las copie después. Para eso tiene que saber en qué sitio empieza, y le basta con cuántas han encontrado los de delante. Si han encontrado 5, 2, 0 y 9, empiezan en 0, 5, 7 y 7. Es una suma de la que se guardan también los pasos intermedios, y se llama *escaneo* (*scan*) o <T id="suma-de-prefijos-paralela" adelanto="lista en la que cada sitio tiene lo que suman los anteriores">suma de prefijos</T>.
+
+Con ocho cuentas las acumula uno solo y no se nota. Con miles de hilos también hay que repartir esa suma, que parece imposible porque cada paso necesita el anterior, y de cómo se hace se ocupa <C id="scan-e-histograma" />. Aquí importa reconocerla. Donde haya un bucle con algo que se arrastra de una vuelta a la siguiente, si lo que se arrastra se puede juntar con una operación asociativa, hay un escaneo.
+
+{/* sin enlazar: por columnas */}
+
+Uno que no se ve venir es este. El telescopio quiere saber cuánta luz hay en un rectángulo cualquiera de la foto, y lo pregunta miles de veces. Se hace una tabla con dos escaneos, uno por filas y otro por columnas de lo que sale:
+
+<Codigo ejemplo="patrones-paralelos/areas" archivo="areas.cpp" region="tabla" />
+
+<Salida ejemplo="patrones-paralelos/areas" paso="areas" />
+
+A la izquierda está la foto y a la derecha la tabla. En cada sitio pone lo que suma todo lo que hay por encima y a su izquierda. La luz de un rectángulo son cuatro lecturas:
+
+<Codigo ejemplo="patrones-paralelos/areas" archivo="areas.cpp" region="rectangulo" />
+
+Al quitar lo de arriba y lo de la izquierda la esquina se ha quitado dos veces y hay que devolverla. Da igual que el rectángulo tenga nueve puntos o nueve mil. La idea es de Franklin Crow, de 1984, y con ella se puede suavizar cada punto con un cuadrado de distinto tamaño sin que cueste más <F id="15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda" en="§39.3.2" />.
+
+## La forma de los datos dice cómo organizarse
+
+<Desarrolla tema="estructuras-de-algoritmo" />
+
+El segundo espacio de PLPP tiene seis patrones <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 3" />, y la descomposición geométrica es uno de ellos. Los otros cinco también se pueden ver en el observatorio.
+
+El más fácil son las tareas independientes. Cada foto es un trabajo entero, y ningún hilo necesita nada de otro:
+
+<Codigo ejemplo="patrones-paralelos/estrellas" archivo="comprobar.cpp" region="noche" />
+
+No hay barreras, ni halos, ni nada que juntar. Si el problema se deja, es la mejor de las seis, y vamos a volver a ella.
+
+*Divide y vencerás* es para lo que ya era recursivo. Para ordenar las estrellas por brillo se parte la lista en dos, se ordena cada mitad y se mezclan. Las dos mitades no se tocan, así que una la puede hacer otro hilo, y dentro de cada una pasa lo mismo. La mezcla del final la hace uno solo. En <C id="robo-de-trabajo" /> está hecho hasta el final.
+
+Los *datos recursivos* son listas y árboles, en los que parece que hay que ir de uno en uno. Cada foto de la noche guarda el nombre de la siguiente, y se quiere saber cuántas quedan detrás de cada una. Lo natural es ir al final y volver contando. Pero también se puede hacer que todas pregunten a la vez a su siguiente dos cosas, cuántas lleva contadas y a quién apunta ella:
+
+<Codigo ejemplo="patrones-paralelos/saltos" archivo="saltos.cpp" region="salto" />
+
+<Salida ejemplo="patrones-paralelos/saltos" paso="saltos" />
+
+En cada vuelta la flecha salta el doble de lejos. Ocho fotos están en tres vueltas, y un millón estaría en veinte. Se paga trabajando más. De uno en uno son siete sumas, y aquí son ocho en cada vuelta, así que con dos hilos se tardaría más que con uno.
+
+Quedan los dos que se organizan por el camino que siguen los datos. Uno es la *tubería*. Cada hilo hace siempre lo mismo y las fotos van pasando, como en la cadena de montaje de antes. En este dibujo leer una foto del disco son 2 momentos, buscar en ella 6, y guardar la lista 1. Cada cifra es la foto que tiene cada uno en ese momento:
+
+<Salida ejemplo="patrones-paralelos/tuberia" paso="uno" />
+
+Trabajan tres hilos y se tarda 39 en lugar de 54, cuando la tercera parte serían 18. Una tubería va al paso de su etapa más lenta. Quien guarda está casi siempre esperando, y quien lee ha terminado en el momento 12, cuando la segunda foto está a medias. Las otras cuatro están en la memoria sin que nadie las mire, y si la noche fuera de diez mil no cabrían. Por eso entre etapa y etapa se pone una <T id="cola-acotada" adelanto="cola con un número fijo de sitios, en la que quien quiere meter algo espera si está llena">cola con pocos sitios</T>, que hace esperar a quien va demasiado deprisa.
+
+El arreglo es poner más gente donde se atasca:
+
+<Salida ejemplo="patrones-paralelos/tuberia" paso="tres" />
+
+Ahora sale una foto cada 2 momentos, que es lo que tarda en leerse, y añadir un cuarto buscador ya no serviría de nada. La tubería sola no aprovecha más hilos que etapas tenga. Casi siempre se combina con las tareas independientes, como aquí.
+
+El último es la *coordinación por eventos*, para cuando no se sabe de antemano quién va a necesitar a quién. En una foto aparece un punto que ayer no estaba, y eso pone en marcha otra foto del mismo sitio, que a su vez puede avisar a otro telescopio. Cada trabajo empieza cuando le llega lo que necesita, y se organiza con colas o con un <C id="trabajos-del-fotograma">grafo de trabajos</C>.
+
+En la práctica no se usan todos igual. Cuando se parte de un programa ya hecho, los autores dicen que casi siempre se acaba en tareas, en descomposición geométrica o en divide y vencerás. Los otros tres obligan a rehacer demasiado <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 11" />.
+
+## Ocho hilos con el mismo programa
+
+<Desarrolla tema="estructuras-de-apoyo" />
+
+Con el corte decidido, toca escribirlo. Un hilo no sabe qué filas son suyas hasta que alguien se lo dice, y basta con un número:
+
+<Codigo ejemplo="patrones-paralelos/estrellas" archivo="equipo.hpp" region="tramo" />
+
+<Codigo ejemplo="patrones-paralelos/estrellas" archivo="equipo.hpp" region="equipo" />
+
+Los ocho ejecutan la misma función, cada uno con su `yo`. Esa manera de escribir un programa se llama <Define id="spmd">SPMD</Define>, un solo programa y muchos datos (*single program, multiple data*). Así queda la búsqueda entera:
+
+<Codigo ejemplo="patrones-paralelos/estrellas" archivo="a-la-vez.hpp" region="buscar" />
+
+Las variables de fuera del equipo son de todos, y las de dentro, de cada uno. Entre `suavizar` y `sumar` no hay barrera, porque cada hilo suma filas que ha suavizado él. Las cinco <T id="barrera-de-hilos">barreras</T> están donde uno necesita algo que ha escrito otro, y si se quita cualquiera habrá una <T id="carrera-de-datos">carrera</T>. La segunda vale por dos, porque espera a que esté `fila`, que hace falta para el umbral, y también a que esté `suave`, de la que cada hilo lee dos filas ajenas al buscar los máximos. `fila` y `donde` los escriben todos sin cerrojo, porque cada uno escribe en su casilla.
+
+<Salida ejemplo="patrones-paralelos/estrellas" paso="comprobar" />
+
+La primera línea es la de una foto por hilo, y las demás, la de las franjas. Con 5 hilos las franjas no miden todas igual y con 16 miden 30 filas, y la lista no cambia. ThreadSanitizer tampoco encuentra nada que decir.
+
+SPMD es la más general de las estructuras de apoyo. Hay otras seis en el catálogo <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 4" />, y casi todas las has usado sin este nombre:
+
+<Comparativa titulo="Quién hace qué, y de quién es cada dato">
+
+| Estructura               | Qué hace cada hilo                                 | Dónde están los datos                                                  |
+| ------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------- |
+| SPMD                     | Lo mismo que los demás, con su número              | Un trozo para cada uno, y lo común entre barreras                      |
+| Paralelismo de bucles    | Unas vueltas de un bucle que ya existía            | En los arrays de siempre                                               |
+| Maestro y trabajadores   | Pide un trabajo, lo hace y pide otro               | La lista de trabajos la tocan todos, y cada trabajo, uno               |
+| *Fork* y *join*          | Lanza a otros y los espera                         | Quien lanza presta trozos que no se pisan, y al esperar los recupera   |
+| Datos compartidos        | Entra por turnos                                   | En un solo sitio, con un cerrojo o con atómicos                        |
+| Cola compartida          | Unos meten y otros sacan                           | En la cola, y al sacarlos cambian de dueño                             |
+| Array distribuido        | Trabaja con su parte y pide los bordes             | Repartidos entre memorias distintas                                    |
+
+</Comparativa>
+
+El paralelismo de bucles es el que menos cambia el programa. Con OpenMP es una línea delante del `for`, y para unos bucles como los nuestros habría sido lo más corto. SPMD da más trabajo, y a cambio sirve también cuando la memoria no es común, porque ya está dicho de quién es cada cosa <F id="16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp" en="p. 11 y 12" />.
+
+<Instrumento id="ins-patron-y-dependencias" />
+
+## Cuando los trozos no cuestan lo mismo
+
+Falta un paso. Para saber a qué parte del cielo mira la foto, el programa compara cada estrella con todas las que van detrás de ella en la lista. Con 801 estrellas son 320 400 comparaciones, y las repartimos como las filas, cien estrellas a cada hilo.
+
+<Predice
+  id="cien-estrellas-cada-uno"
+  pregunta="Ocho hilos, y a cada uno le tocan cien estrellas. ¿Cuántas veces antes que uno solo acaban?"
+  ejemplo="patrones-paralelos/reparto"
+  paso="reparto"
+>
+  <Opcion>Ocho</Opcion>
+  <Opcion>Algo menos de ocho, por lo que cuesta crear los hilos</Opcion>
+  <Opcion correcta>Poco más de cuatro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-paralelos/reparto" paso="reparto" />
+
+La primera estrella se compara con 800 y la última con ninguna. El primer hilo hace casi la cuarta parte de todo, y los demás lo esperan.
+
+  </Respuesta>
+</Predice>
+
+En la segunda mitad de la salida nadie tiene nada asignado. Cada hilo coge diez estrellas, y cuando acaba coge otras diez. El que tuvo las caras vuelve más tarde, y las cuentas se igualan solas. Son <Define id="maestro-y-trabajadores">maestro y trabajadores</Define>, y aquí el maestro se queda en un contador:
+
+<Codigo ejemplo="patrones-paralelos/reparto" archivo="pares.cpp" region="pedir" />
+
+`fetch_add` suma diez y devuelve lo que había, y ningún otro hilo puede recibir el mismo número. (Las cuentas de la salida no son de una ejecución con reloj. Suponen que todas las comparaciones cuestan igual, y que pide quien menos lleva hecho.)
+
+El tamaño del trozo es lo que hay que elegir. Muy grandes, y al final uno sigue trabajando mientras los demás esperan. Muy pequeños, y los ocho hilos se pasan el rato peleándose por el contador. Por mucho que se afine, nunca se acaba antes que el trozo más caro.
+
+## Repartir también cuesta
+
+<Desarrolla tema="elegir-el-patron-de-paralelismo" />
+
+Ya tenemos dos programas que dan la lista buena, uno que reparte las fotos y otro que reparte las franjas. ¿Cuál se usa?
+
+Las ocho fotos son 151 millones de instrucciones, y cada una, unos 19 millones. A 1,4 GHz, que es como iba el portátil cuando medimos <C id="concurrencia-y-paralelismo">lo que cuesta crear un hilo</C>, y a unas cuatro instrucciones por ciclo, son unos 3,4 ms por foto. Entre ocho hilos tocan a 0,42 ms cada uno. Crear los ocho costó allí 86 µs por hilo, 0,69 ms en total. En `buscar_a_la_vez` se tarda más en crear el equipo que en usarlo.
+
+Se puede arreglar creando el equipo una vez para toda la noche. Entonces el precio son las barreras. En aquella misma medida, despertar a un hilo que espera costaba 1,7 µs, y una fila entera, con todas sus fases, son unos 7. Con franjas de 60 filas no se nota. Con franjas de una sola fila, cinco barreras costarían más que las cuentas.
+
+Repartiendo las fotos no hay nada de eso. Cada hilo hace 19 millones de instrucciones seguidas sin hablar con nadie. Si lo que se quiere es acabar la noche, esa es la respuesta, y es bastante peor pensar en franjas, halos y barreras que no hacían falta.
+
+Las franjas tienen su momento. Cuando hay una sola foto y se quiere ya, para decidir adónde mira el telescopio dentro de un segundo, repartir las fotos no sirve, porque con una sola trabaja un hilo y siete miran. Y si cada foto ocupara cuatro gigabytes, tener ocho abiertas a la vez puede que no cupiera en la memoria.
+
+Al recorrer los cuatro espacios con un problema delante, esto es lo que más ahorra haber mirado antes:
+
+- Si hay trabajos enteros que no se necesiten entre sí. Esos se reparten los primeros, y lo de dentro de cada uno se queda en serie.
+- Si hay que cortar uno, por dónde se comparten menos datos. Se cuenta lo que hay dentro de cada trozo y lo que hay en su borde.
+- Si los trozos cuestan lo mismo. Cuando no, que se pidan, y que sean pequeños comparados con el total.
+- Cuánto dura un trozo. Tiene que ser mucho más que lo que cuesta darlo y esperarlo, decenas de veces más si puede ser.
+
+Queda algo que no se ve mirando cómo se reparte. Un programa puede estar perfectamente repartido y que con ocho hilos vaya igual que con tres.
+
+## Los enanos de Berkeley
+
+<Desarrolla tema="trece-enanos" />
+
+El informe de Berkeley no iba dirigido a quien programa. Querían saber qué procesadores habría que construir, y para eso lo normal es coger muchos programas conocidos, un *benchmark*, y ver cómo de rápido van. Les pareció mala idea. Nadie sabía aún cuál era la mejor manera de escribir un programa paralelo, y si los de prueba estaban escritos de la manera antigua, saldrían máquinas para la manera antigua <F id="16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns" en="p. 7 (PDF 9)" />.
+
+Hacía falta algo más abstracto que un programa. Phil Colella había hecho en 2004 una lista de siete métodos numéricos que creía que la ciencia iba a seguir necesitando por lo menos diez años, y de ahí sacaron la idea. Un <Define id="enano-de-berkeley">enano</Define> (*dwarf*) es una clase de cálculos que se parecen en lo que calculan y en cómo mueven los datos. Dos programas del mismo enano pueden no compartir ni una línea.
+
+Buscaron los siete en otras colecciones de programas, de sistemas empotrados y de ordenadores corrientes, y les preguntaron a sus colegas de aprendizaje automático, de bases de datos y de juegos. Salieron seis más. Los juegos no añadieron ninguno, y a ellos mismos les sorprendió <F id="16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns" en="p. 7 a 14 (PDF 9 a 16)" />:
+
+<Comparativa titulo="Los trece, en el orden en que los numeran">
+
+| Enano                                | Qué se hace                                                          | Por ejemplo                                 |
+| ------------------------------------ | -------------------------------------------------------------------- | ------------------------------------------- |
+| 1. Álgebra lineal densa              | Operaciones con matrices llenas                                      | <C id="multiplicar-matrices" />             |
+| 2. Álgebra lineal dispersa           | Lo mismo, con matrices casi todas ceros, guardadas sin ellos         | Las fuerzas entre las barras de un puente   |
+| 3. Métodos espectrales               | Pasar una señal a frecuencias                                        | La transformada rápida de Fourier           |
+| 4. N cuerpos                         | Cada uno depende de todos los demás                                  | Comparar cada estrella con las otras        |
+| 5. Rejillas regulares                | Cada punto sale de sus vecinos                                       | Suavizar la foto                            |
+| 6. Rejillas irregulares              | Igual, pero los vecinos están apuntados en una lista                 | El aire alrededor de un ala                 |
+| 7. MapReduce                         | Lo mismo muchas veces por separado, y al final se junta              | Las ocho fotos de la noche                  |
+| 8. Lógica combinacional              | Operaciones de bits sobre muchos datos                               | Cifrar, o calcular un CRC                   |
+| 9. Recorrer un grafo                 | Ir de un nodo a otro siguiendo enlaces                               | Una lista, un árbol de búsqueda             |
+| 10. Programación dinámica            | Resolver casos pequeños y armar con ellos los grandes                | <C id="programacion-dinamica" />            |
+| 11. Vuelta atrás, ramificar y podar  | Buscar entre muchísimas soluciones y descartar ramas enteras         | Un programa de ajedrez                      |
+| 12. Modelos gráficos                 | Grafos de variables al azar que dependen unas de otras               | Reconocer la voz                            |
+| 13. Autómatas finitos                | Pasar de un estado a otro según lo que llega                         | <C id="gramaticas" />                  |
+
+</Comparativa>
+
+La de los ejemplos es nuestra. El séptimo se llamaba al principio Montecarlo. Le cambiaron el nombre al ver que el MapReduce de Google, que se había publicado en 2004, era lo mismo más general <F id="16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns" en="p. 12 (PDF 14)" />.
+
+Un programa de verdad tiene varios. El nuestro lleva el quinto, el séptimo y el cuarto, uno detrás de otro. Y tampoco es una ley de la naturaleza. Esperaban que la lista creciera, y lo dicen en la misma página en que la resumen <F id="16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns" en="p. 16 (PDF 18)" />.
+
+## Si la memoria diera todos los datos que se piden
+
+<Desarrolla tema="que-limita-a-cada-enano" />
+
+A uno de los autores lo invitaron a una reunión con una pregunta curiosa. ¿Qué harías si tuvieras un ancho de banda infinito con la memoria? IBM pensaba que podía llegar a algo parecido con otra manera de empaquetar los chips. Contestaron pasando lista a los enanos, a ver a cuáles les serviría <F id="16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns" en="p. 45 (PDF 47)" />.
+
+Vamos a hacer lo mismo con cuatro cálculos pequeños. El primero compara estrellas por parejas, el segundo es una plantilla de cuatro vecinos, y los otros dos son estos:
+
+<Codigo ejemplo="patrones-paralelos/frenos" archivo="frenos.cpp" region="enlaces" />
+
+<Codigo ejemplo="patrones-paralelos/frenos" archivo="frenos.cpp" region="automata" />
+
+`enlaces` sigue una lista de 64 MB en la que cada dato dice dónde está el siguiente. `automata` lee un texto letra a letra, y una tabla de cuatro kilobytes le dice a qué estado pasa. De cada uno hemos contado dos cosas, con una caché simulada para que el resultado no dependa de la máquina:
+
+<Salida ejemplo="patrones-paralelos/frenos" paso="contar" />
+
+Las líneas de caché que hay que traer dicen cuánto se le pide a la memoria. En la plantilla son 125 por cada mil puntos, porque en una línea caben dieciséis `float` y hay que traer la de leer y la de escribir. Pero hay algo que la tabla no dice y el código sí. En los dos últimos, cada vuelta necesita el resultado de la anterior, y no se puede adelantar nada.
+
+Con eso salen tres tiempos, y manda el mayor. Uno es el de las cuentas, que se reparten entre los hilos. Otro, el de traer las líneas, y el ancho de banda es uno para todos y no se reparte. El tercero es el de la cadena, cuando cada paso espera al anterior, y tampoco se reparte. Para nuestros cuatro cálculos, con un núcleo de 4 GHz que haga cuatro instrucciones por ciclo y lo que se midió en <C id="dram" />, que son 33,73 GB por segundo leyendo de seguido y 116,5 ns cada salto:
+
+<Comparativa titulo="Nanosegundos por cada mil pasos, con un hilo">
+
+| Cálculo      | Cuentas | Traer las líneas | La cadena | Hasta dónde sirven los hilos      |
+| ------------ | ------- | ---------------- | --------- | --------------------------------- |
+| `parejas`    | 303     | 1                | 0         | Hasta unos trescientos            |
+| `plantilla`  | 624     | 237              | 0         | Hasta tres                        |
+| `enlaces`    | 188     | 1897             | 116 500   | No sirven                         |
+| `automata`   | 438     | 30               | 1500      | No sirven                         |
+
+</Comparativa>
+
+La última columna de los dos primeros es una división. Los hilos sirven hasta que las cuentas repartidas tardan lo mismo que las líneas:
+
+<Ecuacion id="ec-cuantos-hilos-sirven" />
+
+La cadena del autómata son seis ciclos por letra, cuatro para leer la tabla de la primera caché y un par para calcular la dirección.
+
+<Predice id="memoria-infinita" pregunta="La memoria pasa a dar todas las líneas que se le pidan a la vez, aunque cada una tarde lo mismo en llegar. Con ocho hilos, ¿cuáles de los cuatro acaban antes?">
+  <Opcion>Los cuatro, y el que más, el de los enlaces</Opcion>
+  <Opcion>Los dos que más líneas traen, la plantilla y los enlaces</Opcion>
+  <Opcion correcta>Solo la plantilla</Opcion>
+  <Respuesta>
+
+Con ocho hilos, a la plantilla le quedan 78 ns de cuentas y espera 237 por las líneas. Es la única en la que manda esa columna. Los enlaces son los que más memoria piden, y no ganan nada, porque lo que tardan es en saber qué pedir.
+
+  </Respuesta>
+</Predice>
+
+Esto es lo que contestaron en Berkeley, con los trece:
+
+<Comparativa titulo="Lo que frenaba a cada enano en 2006">
+
+| Qué lo frena               | Enanos                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Las cuentas                | Álgebra densa, N cuerpos, y el cifrado dentro de la lógica combinacional                               |
+| El ancho de banda          | Rejillas regulares, los CRC, y la mitad del tiempo del álgebra dispersa                                |
+| La latencia de la memoria  | Espectrales, rejillas irregulares, grafos y programación dinámica                                      |
+| Depende del problema       | MapReduce                                                                                              |
+| Un signo de interrogación  | Vuelta atrás y modelos gráficos                                                                        |
+| *Nothing helps!*           | Autómatas finitos                                                                                      |
+
+</Comparativa>
+
+La conclusión fue que el problema mayor era la latencia y no el ancho de banda. Lo contaron como un estudio rápido, y añadían que, estuviera bien o mal la respuesta, por lo menos ahora tenían con qué buscarla <F id="16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns" en="p. 45 (PDF 47)" />. Nuestros cuatro caen donde ellos dijeron.
+
+Que un cálculo esté frenado por la latencia no quiere decir que los hilos no sirvan nunca. Una lista no se puede partir, pero ocho listas distintas se pueden seguir a la vez, y en <C id="dram" /> se midió que ocho cadenas daban siete veces más nodos por segundo que una, en un solo hilo. Una tarjeta gráfica vive de eso. Tiene miles de hilos esperando a la memoria, y mientras unos esperan calculan otros.
+
+<Instrumento id="ins-enanos-y-limites" />
+
+## El último de la lista tampoco era imposible
+
+De los autómatas, el informe dice que quizá sean «vergonzosamente secuenciales», y que lo que haga falta sea cambiar de algoritmo <F id="16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns" en="p. 14 (PDF 16)" />. Hay uno.
+
+El catálogo de estrellas es un texto con los campos separados por comas, y algunos llevan comas dentro, entre comillas. Hay que contar las que separan. Es un autómata de dos estados, dentro y fuera, y lo cortamos en cuatro trozos. Al segundo le toca `enorme",0.5,Rige`. ¿Cuántas comas de las que separan hay ahí? Si empieza fuera, ninguna, porque las comillas abren un campo. Si empieza dentro, dos. Quien tiene ese trozo no puede saberlo, y lo que le falta está en el trozo anterior, que otro hilo está mirando ahora.
+
+Lo que sí puede hacer es contestar a las dos preguntas:
+
+<Codigo ejemplo="patrones-paralelos/comillas" archivo="comillas.cpp" region="trozo" />
+
+<Salida ejemplo="patrones-paralelos/comillas" paso="comillas" />
+
+Cada trozo se convierte en una tabla pequeña que dice cómo se sale de él según cómo se entre. Dos tablas seguidas se juntan en una, y esa operación es asociativa. Se puede hacer por parejas y en cualquier agrupación. El autómata entero, que era una cadena, es ahora una reducción, y si se quiere saber el estado en cada letra, un escaneo. Blelloch tenía el análisis léxico y la búsqueda de expresiones regulares en su lista de usos de los prefijos en 1990 <F id="17-1990-blelloch-prefix-sums" en="p. 37" />.
+
+Sale caro, porque cada trozo se recorre una vez por cada estado posible. Con dos estados y ocho hilos se va cuatro veces más deprisa. Con ocho estados no se gana nada, y con dieciséis se pierde. Pero la cadena que no se podía partir se ha partido, y ha bastado con que cada trozo devolviera una función en vez de un número.
+
+## Una tarjeta que solo sabía hacer mapas
+
+<Desarrolla tema="de-sombreadores-a-calculo" />
+
+Mientras los procesadores pasaban de un núcleo a dos, algunas tarjetas gráficas tenían ya más de cien. Kurt Akeley fue uno de los que hicieron OpenGL a principios de los noventa, y en 2007 contó en el prólogo de *GPU Gems 3* cómo se había llegado hasta ahí <F id="15_lib_2007_nvidia_gpugems3_foreword_index" en="«Foreword»" />.
+
+Las primeras tarjetas hacían siempre los mismos pasos en el mismo orden. Se les daban triángulos y se elegían unas cuantas opciones. Lo que buscaba OpenGL era que esas operaciones se pudieran combinar, para que un programador sacara de ellas cosas que a nadie se le habían ocurrido, y en el año 2000 un artículo demostró que, dando pasada tras pasada, se podía calcular con ellas cualquier sombreador de RenderMan, el programa de las películas de Pixar. Después las tarjetas dejaron escribir programas pequeños, los <C id="del-triangulo-al-pixel">sombreadores</C>, para dos de sus pasos, los vértices y los píxeles. Y con CUDA, recién salida cuando escribe, el programa podía ser cualquiera.
+
+Un sombreador de píxeles es la función de un mapa. Recibe un punto, puede leer lo que quiera y devuelve el color de ese punto y de ningún otro. `limpiar`, `suavizar` y `es_estrella` se podrían haber escrito así. Quien lo escribe no dice cuántos hilos hay ni quién hace cada píxel, y Akeley ve ahí lo más importante. Las tarjetas siguientes tendrían miles de procesadores, y esos programas no habría que cambiarlos.
+
+Lo que no cabe en un mapa costaba mucho más. Juntar las estrellas en una lista, que es lo último que hace nuestro programa, pide escribir en un sitio que se decide sobre la marcha, y un sombreador de píxeles solo puede escribir en el suyo. En el mismo libro, tres autores contaban cómo hacerlo con un escaneo, y qué añadía CUDA para que fuera razonable <F id="15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda" en="§39.3.1" />. Ahí empieza <C id="de-dibujar-a-calcular">el volumen siguiente</C>.
+
+## Las partículas, con estos nombres
+
+<Desarrolla tema="particulas-en-patrones" />
+
+Las partículas que vienen con nosotros desde el principio del libro tienen casi todo lo de este capítulo. Esta es la versión con hilos de <C id="particulas-en-cpu" />. `mias` son las partículas que le tocan a un hilo, y `mis_celdas`, sus celdas de la rejilla:
+
+<Codigo ejemplo="particulas/cpu" archivo="p8.cpp" region="avanzar" />
+
+Es SPMD, con su número y sus barreras. Cada hilo cuenta cuántas de sus partículas caen en cada celda, y esas cuentas se juntan, que es una reducción de muchos números a la vez. `acumular` es un escaneo, y dice en qué sitio empieza cada celda y dónde pone las suyas cada hilo. Es la lista de estrellas otra vez. `fuerzas` es una descomposición geométrica. Un hilo calcula las de sus celdas y lee las nueve vecinas, y las del borde son de otro, así que hay una barrera antes de que nadie se mueva. `mover` es un mapa.
+
+Faltan dos cosas que se piden a menudo. La energía total es una reducción, con el mismo cuidado con el orden de las sumas que tuvimos con el brillo. Y si las partículas pudieran morir, quitarlas sin dejar huecos sería marcar con un 1 las vivas, escanear los unos y copiar cada una a su sitio.
+
+Con los nombres puestos se ve también lo que la frena. Mover es la columna de las cuentas. Colocar las partículas en sus celdas es la del ancho de banda, porque todo se copia de un array a otro. Al cambiar los ocho hilos por los miles de una tarjeta, los patrones siguen siendo los mismos, y lo que cambia es cuál de las tres columnas manda.
+
+## Ejercicios
+
+<Ejercicio id="franjas-o-cuadrados" titulo="Franjas o cuadrados" tipo="lapiz">
+
+Una rejilla de 4096 por 4096 `float` se calcula entre 64 máquinas, cada una con su memoria. Cada punto necesita los cuatro de alrededor. Después de cada paso, cada máquina manda sus bordes a las vecinas.
+
+1. En franjas de 64 filas, ¿cuántos puntos manda una máquina de las de en medio, y a cuántas? ¿Y en cuadrados de 512?
+2. Mandar un mensaje cuesta 2 µs, y además 1 ns por cada 4 bytes. ¿Qué corte tarda menos en intercambiar los bordes?
+3. ¿Desde qué tamaño de rejilla ganan los cuadrados, si las máquinas siguen siendo 64?
+
+<Pista>
+
+Una franja tiene dos vecinas y un cuadrado tiene cuatro. Los mensajes de una misma máquina van uno detrás de otro.
+
+</Pista>
+
+<Solucion>
+
+1. Una franja manda dos filas de 4096, 8192 puntos, a dos vecinas. Un cuadrado manda cuatro bordes de 512, que son 2048 puntos, a cuatro.
+2. La franja tarda 2 · 2 + 8,192, unos 12,2 µs. El cuadrado, 4 · 2 + 2,048, unos 10. Se manda la cuarta parte y se gana poco, porque los dos mensajes de más cuestan casi lo mismo que los puntos que se ahorran.
+3. Con lado *n*, la franja son 4 + 2*n* / 1000 microsegundos y el cuadrado, 8 + 4 · (*n* / 8) / 1000. Se igualan cuando 1,5*n* / 1000 son 4, con *n* cerca de 2670. Por debajo ganan las franjas.
+
+Lo que se calcula crece con *n*² y lo que se manda, con *n*. Con una rejilla grande el intercambio casi no se nota, y es con una pequeña repartida entre muchos donde hay que mirar esto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantos-hilos-pongo" titulo="Cuántos hilos pongo" tipo="instrumento">
+
+Usa la fórmula de los hilos que sirven. Un cálculo hace por cada mil pasos 2000 ns de cuentas y trae 40 líneas de caché. No tiene ninguna cadena.
+
+1. Con 34 GB por segundo, ¿a partir de cuántos hilos da igual poner más? ¿Cuánto tarda entonces?
+2. ¿Y si se reescribe para que haga la mitad de cuentas?
+3. ¿Qué pasa si lo que se consigue es que traiga la mitad de líneas?
+4. Alguien le añade una línea que acumula una suma en un `float`, una detrás de otra, a cuatro ciclos cada una. ¿Cuánto tarda ahora con dieciséis hilos? ¿Cómo lo arreglarías?
+
+<Pista>
+
+Mueve las cuentas y las líneas, y fíjate en qué pasa al doblar unas o partir las otras. Una cadena no entra en la fórmula, y hay que compararla aparte.
+
+</Pista>
+
+<Solucion>
+
+1. Entre 26 y 27, así que el que hace 27 ya no ayuda. Traer las líneas son 40 · 64 / 34, unos 75 ns, y de ahí no se baja.
+2. Entre 13 y 14, y al final se tarda lo mismo, 75 ns. Con muchos hilos, hacer menos cuentas no sirve de nada.
+3. El suelo baja a 38 ns, y hacen falta 53 hilos para llegar a él. Para una máquina con muchos núcleos este cambio vale más que el anterior, aunque con un solo hilo no se note.
+4. Mil sumas en cadena a un nanosegundo son 1000 ns, y con dos hilos ya manda la cadena. Con dieciséis tarda lo mismo que con dos. La suma es una reducción. Que cada hilo lleve la suya, y si se quiere el mismo resultado con cualquier número de hilos, que los trozos sean fijos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-tercera-barrera" titulo="Quitar la tercera barrera" tipo="codigo">
+
+En `buscar_a_la_vez`, después de sumar las filas el hilo 0 calcula el umbral y los demás esperan a que lo escriba. Son 480 sumas, y para eso se paran todos.
+
+1. ¿Qué pasaría si se quitara esa barrera y nada más?
+2. Haz que no haga falta, sin que cambie ni un bit del resultado.
+3. ¿Se puede hacer lo mismo con la quinta, la que espera a que esté `estrellas`?
+
+<Pista>
+
+Nada obliga a que una cuenta la haga uno solo. PLPP habla de decidir qué datos se reparten y cuáles se repiten.
+
+</Pista>
+
+<Solucion>
+
+1. Un hilo podría leer `umbral` antes de que el 0 lo escriba. Es una carrera, o sea, comportamiento indefinido. Lo más probable es que alguno lo leyera a cero y diera por estrella cualquier punto que gane a sus vecinos.
+2. Que lo calculen todos:
+
+<Codigo ejemplo="patrones-paralelos/estrellas" archivo="sin-una.hpp" region="replicada" />
+
+`fila` ya está escrita, y entre las barreras segunda y tercera nadie la toca. Cada hilo hace las 480 sumas en el mismo orden, así que a todos les sale lo mismo. Con ocho hilos son 3360 sumas de más, alrededor de un microsegundo por hilo, a cambio de no esperarse una vez. El programa que comprueba las listas prueba también esta versión, y si alguna fuera distinta lo diría.
+
+3. A medias. Cada hilo puede acumular él las cuentas de `donde` en una copia suya, y así sabe su sitio sin que nadie se lo diga. Pero alguien tiene que hacer que `estrellas` mida lo que tiene que medir antes de que los demás escriban. Se puede evitar si cada uno devuelve su lista y las junta quien ha creado el equipo, que tiene que esperar de todas formas a que acaben.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-noche-en-directo" titulo="Una noche en directo" tipo="diseno">
+
+El telescopio nuevo da una foto de 100 millones de puntos cada 15 segundos, durante diez horas. Si aparece una estrella que ayer no estaba, hay que avisar a otros observatorios antes de un minuto. Al acabar la noche se vuelven a procesar todas las fotos con más calma, y tiene que estar listo a mediodía. La máquina tiene 64 núcleos. Buscar en una foto cuesta a un núcleo unos 90 segundos, y luego hay que compararla con la de ayer, que está en el disco.
+
+1. ¿Cuántas fotos son? ¿Llega un núcleo por foto para ir al día?
+2. ¿Qué organización usarías por la noche, y qué por la mañana? ¿Por qué no la misma?
+3. ¿Dónde pondrías colas, y de cuántos sitios?
+4. Unas fotos tienen mil estrellas, y las de la Vía Láctea, un millón. ¿Qué cambia?
+
+<Pista>
+
+Separa dos cosas, cuántas fotos se acaban por minuto y cuánto se tarda en acabar una.
+
+</Pista>
+
+<Solucion>
+
+No hay una respuesta única. Esta es una que funciona.
+
+1. Son 2400 fotos. Con un núcleo por foto hay 90 / 15, unas 6 a la vez, y sobran 58 núcleos. Al ritmo se llega de sobra. A los avisos no, porque una foto sale a los 90 segundos y había 60.
+2. Por la noche importa lo que tarda una, así que hay que cortarla. Entre 16 hilos, en franjas con halo, son unos 6 segundos y queda casi todo el minuto para compararla. Alrededor va una tubería, leer del telescopio, buscar, comparar y avisar, que deja traer del disco la foto de ayer mientras se busca en la de hoy. Por la mañana solo importa acabarlas todas. Una foto por núcleo, sin barreras, son 2400 · 90 / 64, algo menos de una hora.
+3. Entre el telescopio y la búsqueda, y entre la búsqueda y la comparación. Con dos o tres sitios basta, porque cada foto en `float` son 400 MB. Si se llenan es que no se va al día, y conviene enterarse ahí y no cuando se acabe la memoria. El telescopio no puede esperar, así que hay que decidir de antemano qué se hace entonces, por ejemplo guardar la foto en el disco y dejarla para la mañana.
+4. Buscar cuesta lo mismo, porque se miran todos los puntos. Comparar cuesta según las estrellas. Con franjas iguales unos hilos acabarían mucho antes que otros, y ahí es mejor que pidan trozos pequeños de la lista. Y si se comparan todas con todas, un millón de estrellas son medio billón de parejas y no hay reparto que lo arregle. Hay que dividir el cielo en celdas y mirar solo las de al lado, como con las partículas.
+
+</Solucion>
+
+</Ejercicio>

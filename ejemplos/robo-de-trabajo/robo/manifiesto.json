@@ -1,0 +1,93 @@
+{
+  "id": "robo-de-trabajo/robo",
+  "titulo": "El equipo que roba",
+  "archivos": [
+    "cola.h",
+    "equipo.h",
+    "dibujo.h",
+    "mapa.cpp",
+    "extremos.cpp",
+    "cola-con-cerrojo.h",
+    "precio.cpp",
+    "ordena.cpp",
+    "pilas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mapa",
+      "titulo": "Quién ha pintado cada trozo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "1024 trozos, \\d+ robos"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "extremos",
+      "titulo": "Robar por arriba o por abajo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra extremos.cpp -o extremos && ./extremos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "por abajo +\\d+"
+        }
+      },
+      "limites": {
+        "segundos": 90,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "precio",
+      "titulo": "Lo que cuesta una tarea",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra precio.cpp -o precio && ./precio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "una tarea +1\\d\\n"
+        }
+      },
+      "limites": {
+        "segundos": 90,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "umbral",
+      "titulo": "Ordenar 131 072 números con tareas de distinto tamaño",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra ordena.cpp -o ordena && ./ordena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "4096 +31 +(0\\.9|1\\.0)\\d +7\\.7"
+        }
+      },
+      "limites": {
+        "segundos": 200,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "pilas",
+      "titulo": "Llamadas sin acabar en una sola pila",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pilas.cpp -o pilas && ./pilas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": " +1 +10\\n +8 +1\\d"
+        }
+      },
+      "limites": {
+        "segundos": 90,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

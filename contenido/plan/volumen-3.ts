@@ -2756,6 +2756,8 @@ const generarCodigo = planificar({
     '06-2010-wimmer-franz-linear-scan-register-allocation-ssa',
     '06-2014-cmu-15411-pfenning-02-instruction-selection',
     '06-2014-cmu-15411-pfenning-03-register-allocation',
+    'agner-fog-2025-instruction-tables',
+    'intel-2026-optimization-manual-vol1',
   ],
   lecturas: [
     '06-2014-cmu-15411-pfenning-11-calling-conventions',

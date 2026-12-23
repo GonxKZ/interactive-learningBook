@@ -28,5 +28,42 @@
       "opciones": "-std=c23 -O2 -mllvm=-regalloc=pbqp"
     }
   ],
-  "notas": []
+  "notas": [
+    {
+      "capa": "greedy",
+      "de": "c = v[2] * 7",
+      "contiene": "subq",
+      "texto": "Siete veces un número es ocho veces menos una."
+    },
+    {
+      "capa": "greedy",
+      "de": "otra()",
+      "contiene": "callq",
+      "texto": "Aquí hay cinco productos en registros preservados, y también `v`, en `rbx`. Los otros siete están en la pila."
+    },
+    {
+      "capa": "basic",
+      "de": "c = v[2] * 7",
+      "contiene": "subq",
+      "texto": "Resta sin sacar el valor de la pila. Con esta, son dos las veces que se escribe."
+    },
+    {
+      "capa": "basic",
+      "de": "otra()",
+      "contiene": "callq",
+      "texto": "En la pila también hay siete."
+    },
+    {
+      "capa": "fast",
+      "de": "otra()",
+      "contiene": "callq",
+      "texto": "Solo quedan cuatro productos en registros. Los otros ocho están en la pila, y `v` también."
+    },
+    {
+      "capa": "pbqp",
+      "de": "otra()",
+      "contiene": "callq",
+      "texto": "Cinco productos y `v`, como *greedy*, aunque los productos no son los mismos."
+    }
+  ]
 }

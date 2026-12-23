@@ -1,0 +1,596 @@
+En una carrera popular se ha caído un corredor y hay que avisar a su entrenador. De él solo se sabe el dorsal. El programa de la organización tiene cuatro tablas, y en todas puede faltar algo:
+
+<Codigo ejemplo="patrones-funcionales/cadena" archivo="carrera.hpp" region="carrera" />
+
+Hay que dar cuatro pasos y parar en cuanto uno no dé nada. Se puede escribir con un `if` detrás de cada paso:
+
+<Codigo ejemplo="patrones-funcionales/cadena" archivo="llama.cpp" region="con-if" />
+
+O encadenar los pasos, y que de comprobar se encargue `and_then`:
+
+<Codigo ejemplo="patrones-funcionales/cadena" archivo="llama.cpp" region="encadenada" />
+
+`and_then` mira si hay valor. Si lo hay, llama a la función que se le ha dado, y si no, devuelve otro opcional vacío.
+
+<Predice
+  id="if-o-cadena"
+  pregunta="Se compilan las dos con `-O2`, y la segunda tiene tres lambdas y tres llamadas a `and_then`. ¿Cuántas instrucciones más ejecuta en cada consulta?"
+  ejemplo="patrones-funcionales/cadena"
+  paso="cuesta"
+>
+  <Opcion>Ninguna, porque el compilador lo quita todo</Opcion>
+  <Opcion>Unas diez por cada paso</Opcion>
+  <Opcion correcta>Depende del compilador. Con uno, ninguna, y con otro, diez en total</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-funcionales/cadena" paso="cuesta" />
+
+Con Clang las dos hacen lo mismo. GCC no deja ninguna llamada en ninguna de las dos, pero en la encadenada copia cada opcional varias veces de un sitio a otro de la pila.
+
+  </Respuesta>
+</Predice>
+
+Encadenar, transformar por dentro, recorrer juntando y calcular solo lo que se pide son patrones con más de treinta años. Se inventaron o se les puso nombre en lenguajes como Haskell, y hoy están en las bibliotecas de C++ y de Rust. Se suelen explicar con teoría de categorías. También se pueden mirar como se ha mirado Observer o PImpl, por lo que hay en la memoria en cada paso y las instrucciones que salen.
+
+## Un criterio es una función
+
+<Desarrolla tema="clausuras-como-patron" />
+
+La organización da un premio a quien baje de tres horas, otro a quien pase de setenta años y otro a quien decida el patrocinador. Con objetos, cada criterio es una clase que hereda de otra:
+
+<Codigo ejemplo="patrones-funcionales/pasar" archivo="criterios.hpp" region="objeto" />
+
+Es el patrón Strategy de los <C id="patrones-clasicos-de-comportamiento">patrones de comportamiento</C>. Si el lenguaje deja guardar una función en una variable, basta con pasar la función:
+
+<Codigo ejemplo="patrones-funcionales/pasar" archivo="cuenta.cpp" region="usa" />
+
+En 1996 Peter Norvig puso los dos frente a frente en una transparencia. Un objeto son unos datos con un comportamiento pegado, y una <T id="clausura">clausura</T>, un comportamiento con unos datos pegados <F id="16_pap_1996_norvig_design_patterns_in_dynamic_programming" en="p. 14" />. En la memoria se nota. `objeto` ocupa 16 bytes, la dirección de su tabla y el tope, y `lambda`, los 4 del tope. Con Strategy, dice Norvig dos páginas después, el patrón se vuelve invisible, porque la estrategia es una variable cuyo valor es una función.
+
+Lo que cuesta depende de cómo se pase. Hay dos maneras corrientes:
+
+<Codigo ejemplo="patrones-funcionales/pasar" archivo="criterios.hpp" region="funcion" />
+
+<Salida ejemplo="patrones-funcionales/pasar" paso="cuesta" />
+
+`std::function` admite cualquier función con esa forma, y para eso tiene que olvidar cuál es. En cada marca comprueba que no está vacía y salta a un código suyo, que es el que conoce a la lambda, y por eso sale algo más cara que el objeto. Con la plantilla, el compilador escribe una `cuantas_directa` para esta lambda y pone la comparación dentro del bucle. Si el criterio se elige al escribir el programa, va mejor la plantilla. Si lo elige el patrocinador en una pantalla, hay que guardarlo en una variable cuyo tipo no diga cuál es, y ahí se paga el salto.
+
+## Juntar trozos que no saben uno del otro
+
+<Desarrolla tema="pegamento-entre-modulos" />
+
+En 1989 John Hughes escribió que lo que hace modular a un lenguaje es el pegamento con el que se pueden juntar los trozos, y que los lenguajes funcionales traen dos nuevos <F id="09-1989-hughes-why-functional-programming-matters" en="p. 3" />. Uno es pasar funciones a otras funciones. El otro es la evaluación perezosa, con la que un trozo produce solo lo que el siguiente le va pidiendo.
+
+Sirve para separar dos cosas que en un bucle van siempre mezcladas, cómo se sacan los datos y cuándo se deja de sacarlos. Hughes parte así el cálculo de una raíz cuadrada, con una lista de aproximaciones que no acaba nunca y otra función que decide cuándo ya vale <F id="09-1989-hughes-why-functional-programming-matters" en="pp. 9 y 10" />. Con nuestra carrera, se quieren los tres primeros del archivo que bajen de tres horas:
+
+<Codigo ejemplo="patrones-funcionales/perezosos" archivo="primeros.rs" region="cadena" />
+
+Ni `segundos` ni el filtro saben que solo hacen falta tres. Lo sabe `take`, que va al final. Si cada paso se hiciera entero antes de empezar el siguiente, sería así:
+
+<Codigo ejemplo="patrones-funcionales/perezosos" archivo="primeros.rs" region="vectores" />
+
+<Predice
+  id="lineas-leidas"
+  pregunta="El archivo tiene cien mil líneas, y una de cada cinco baja de tres horas. La segunda versión las lee todas. ¿Cuántas lee la primera?"
+  ejemplo="patrones-funcionales/perezosos"
+  paso="primeros"
+>
+  <Opcion>También cien mil, porque `take` va el último</Opcion>
+  <Opcion correcta>Nueve</Opcion>
+  <Opcion>Tres</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-funcionales/perezosos" paso="primeros" />
+
+Las dos últimas líneas de la salida son de otra cosa, y salen más abajo.
+
+  </Respuesta>
+</Predice>
+
+Quien tira de la cadena es `collect`. Le pide una marca a `take`, que se la pide al filtro, y el filtro va pidiendo líneas hasta que una pasa. Con la tercera, `take` dice que se ha acabado y nadie vuelve a leer.
+
+<Secuencia id="sec-tres-marcas-pedidas" />
+
+El ejemplo largo de Hughes es un juego de mesa. Una función construye el árbol con todas las jugadas posibles, que puede no tener fin, y otra lo recorre buscando la mejor <F id="09-1989-hughes-why-functional-programming-matters" en="pp. 16 y 17" />. La que construye no sabe hasta dónde se va a mirar. Como el árbol se va haciendo a medida que se mira, las ramas que la segunda descarta no llegan a existir.
+
+En Haskell todo es así si no se dice lo contrario. En C++ y en Rust es perezoso lo que alguien ha escrito para que lo sea, como los iteradores, y una función corriente recibe sus argumentos ya calculados.
+
+## Aplicar una función sin sacar lo de dentro
+
+<Desarrolla tema="aplicar-dentro" />
+
+Leer una marca puede no dar nada, y lo que se quiere es el ritmo por kilómetro. No hace falta sacar los segundos, mirar si estaban y volver a guardar el resultado:
+
+<Codigo ejemplo="patrones-funcionales/mapa" archivo="mapa.rs" region="opcion" />
+
+`map` hace la cuenta si hay marca, y si no la hay deja las cosas como están. Es la misma idea que recorrer un vector aplicando una función a cada elemento. Un tipo que contiene otros y sobre el que se puede hacer eso se llama <Define id="funtor">funtor</Define>. En Rust la función se llama `map`, tanto en `Option` como en los iteradores, y en C++23 los opcionales la llaman `transform`.
+
+Se le pide una cosa más, que la forma no cambie. De un vector de mil sale otro de mil y en el mismo orden, y de un opcional vacío, otro vacío. Eso permite juntar dos aplicaciones en una. Da igual aplicar `suma` a todos y luego `doble` a todos que aplicar una sola vez las dos seguidas:
+
+<Codigo ejemplo="patrones-funcionales/mapa" archivo="mapa.rs" region="ley" />
+
+Los resultados son iguales. La memoria no:
+
+<Salida ejemplo="patrones-funcionales/mapa" paso="mapa" />
+
+Es la última línea. Una petición menos, y una pasada menos por los datos. Quien quita vectores intermedios de un programa está usando esa igualdad, aunque no la llame ley.
+
+Las tres primeras líneas de la salida son de esto otro:
+
+<Codigo ejemplo="patrones-funcionales/mapa" archivo="mapa.rs" region="vector" />
+
+`into_iter` se queda con el vector, y nadie más va a usarlo. <Epi c="implementacion">La biblioteca de Rust se da cuenta de que un `f32` ocupa lo mismo que un `u32` y va escribiendo los resultados encima</Epi>. Mil marcas, y no se pide ni un byte. Un `f64` ocupa el doble que un `f32` y no cabe en el hueco que deja, así que en el segundo caso hay que pedir otro vector aunque el primero tampoco lo vaya a usar nadie.
+
+## El mismo intérprete, con cuatro mónadas
+
+<Desarrolla tema="monadas-en-un-interprete" />
+
+`and_then` se parece a `map`, y se distinguen en lo que devuelve la función que reciben. A `map` se le da una que siempre da un valor. A `and_then`, una que puede no darlo. Con ella y con algo que convierta un valor corriente en un opcional ya hay una <T id="monada">mónada</T>, que se vio al final de <C id="evaluacion-perezosa" />.
+
+En 1992 Philip Wadler enseñó para qué sirven con un intérprete. En un lenguaje sin variables que cambien, dice, añadirle errores obliga a tocar todas las llamadas, y añadirle un contador, otra vez todas <F id="09-1992-wadler-essence-of-functional-programming" en="pp. 1 y 2" />. Si en vez de llamar directamente se ata cada cálculo con el siguiente, basta con cambiar qué significa atar. Lo escribió en Haskell, y en C++ queda así:
+
+<Codigo ejemplo="patrones-funcionales/interprete" archivo="interpreta.hpp" region="interpreta" />
+
+`M` pone el tipo de los cálculos y las funciones que los manejan. Con la primera no se añade nada, y el intérprete es el de siempre:
+
+<Codigo ejemplo="patrones-funcionales/interprete" archivo="monadas.hpp" region="nada" />
+
+Para que haya errores, un cálculo pasa a ser un resultado o un motivo:
+
+<Codigo ejemplo="patrones-funcionales/interprete" archivo="monadas.hpp" region="errores" />
+
+Y en esta, un cálculo es una función. Recibe cuántas operaciones se llevan hechas y devuelve el resultado y cuántas van:
+
+<Codigo ejemplo="patrones-funcionales/interprete" archivo="monadas.hpp" region="cuenta" />
+
+La cuarta guarda todos los resultados posibles, y con ella una variable puede valer varias cosas a la vez:
+
+<Codigo ejemplo="patrones-funcionales/interprete" archivo="monadas.hpp" region="varios" />
+
+<Codigo ejemplo="patrones-funcionales/interprete" archivo="prueba.cpp" region="usa" />
+
+`interpreta` no ha cambiado en ninguna:
+
+<Salida ejemplo="patrones-funcionales/interprete" paso="prueba" />
+
+Con dos dados hay 36 resultados y seis de ellos suman 7. Nadie ha escrito el bucle que los combina. Está en `ata`.
+
+La tabla de abajo es lo que Wadler no cuenta. Con `Nada`, el compilador deja un cálculo en 8 bytes y no pide memoria. Un cálculo que puede fallar ocupa 40, porque tiene que caber un `std::string`. Los que son funciones o vectores van al montón, tres veces en uno y trece en otro, para una cuenta de tres operaciones. En un lenguaje en el que cualquier variable puede cambiar, el contador se escribe con una referencia y un `++`, y así es como conviene escribirlo, porque no pide memoria y lo entiende quien no haya oído hablar de mónadas. Lo que se gana aquí es que el intérprete se puede probar sin errores, con errores o con todos los casos a la vez sin tocarlo.
+
+## Dónde se guarda que no hay nada
+
+<Desarrolla tema="opcional-en-memoria" />
+
+Un `std::optional<int>` es un `int` y un `bool`. Un `double` tiene que estar en una dirección múltiplo de 8, así que el `bool` de un `std::optional<double>` arrastra otros 7 bytes que no guardan nada:
+
+<Salida ejemplo="patrones-funcionales/tamanos" paso="cpp" />
+
+Rust hace lo mismo cuando no le queda otro remedio. Si el tipo tiene algún valor que no puede ser, usa ese para decir que no hay nada, y es la <T id="optimizacion-de-nicho">optimización de nicho</T> de <C id="rasgos-en-rust" />:
+
+<Salida ejemplo="patrones-funcionales/tamanos" paso="rust" />
+
+En C++ la marca cuesta siempre una alineación entera de lo que haya dentro:
+
+<Ecuacion id="ec-lo-que-ocupa-un-opcional" />
+
+<Lamina id="lam-opcionales-en-memoria" recorrido="del-bool-al-texto" />
+
+Un puntero de C++ tampoco puede ser cualquier cosa, y aun así `std::optional<std::unique_ptr<int>>` son 16 bytes. El nulo ya quiere decir algo en un `unique_ptr`, que no tiene a quién apuntar, y es distinto de que no haya `unique_ptr`. En Rust, un `Box` no puede ser nulo, y ese hueco queda libre.
+
+En una variable suelta no importa. En un vector con un millón de temperaturas que a veces faltan son 16 MB en lugar de 8, y en cada línea de caché caben cuatro y no ocho. Por eso se guardan aparte, un vector con los números y otro con un bit por cada uno.
+
+<Predice
+  id="tres-option"
+  pregunta="Un `bool` usa dos de los 256 valores de su byte. ¿Cuánto ocupa un `Option<Option<Option<bool>>>`?"
+  ejemplo="patrones-funcionales/tamanos"
+  paso="bytes"
+>
+  <Opcion>4 bytes, uno por cada nivel y el del `bool`</Opcion>
+  <Opcion>2 bytes, el `bool` y otro para los tres niveles</Opcion>
+  <Opcion correcta>1 byte</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-funcionales/tamanos" paso="bytes" />
+
+Cada nivel gasta uno de los 254 valores que sobraban. Cuál gasta lo decide el compilador, y no hay que contar con ello.
+
+  </Respuesta>
+</Predice>
+
+Que el tamaño no cambie está prometido en pocos casos. Con una referencia lo está, porque su nicho es la dirección 0 <F id="10-2026-unsafe-code-guidelines-print" en="«Niche»" />. Lo del `bool` es lo que hace hoy el compilador.
+
+## Un error que se devuelve
+
+<Desarrolla tema="errores-como-valores" />
+
+Una marca puede estar mal de varias maneras, y con un opcional no se sabe cuál ha sido. `std::expected<T, E>`, de C++23, guarda un valor o un error, los dos en el mismo sitio <F id="08-paper-2022-botet-p0323r12-std-expected" en="§3.1" />. Es el `Result` de Rust, y se encadena igual:
+
+<Codigo ejemplo="patrones-funcionales/errores" archivo="expected.cpp" region="segundos" />
+
+Con tres pasos detrás de otro, y uno que solo mira los errores, queda así:
+
+<Diseccion id="dis-una-cadena-de-expected" />
+
+Quienes lo propusieron lo compararon con las otras dos maneras que había <F id="08-paper-2022-botet-p0323r12-std-expected" en="§2" />. Un código de error se ve en la firma, ocupa el sitio de lo que se devuelve y es fácil no mirarlo. Una excepción puede llevar lo que se quiera, y al leer el programa no se ve por dónde puede salir. `expected` se ve en la firma, lleva lo que se quiera y no deja llegar al valor sin haber pasado por él. Dijeron también que era mucho más fácil de optimizar, y eso se puede medir:
+
+<Predice
+  id="lo-que-cuesta-fallar"
+  pregunta="Se leen mil marcas con cada una de las tres maneras. Si no falla ninguna, son entre 320 y 345 instrucciones por línea. ¿Qué pasa si falla una de cada cien?"
+  ejemplo="patrones-funcionales/errores"
+  paso="cuesta"
+>
+  <Opcion>Casi nada, porque son muy pocas</Opcion>
+  <Opcion>Con las tres se nota, y más con las excepciones</Opcion>
+  <Opcion correcta>Con excepciones sube la media más de la mitad, y las otras dos se quedan igual</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-funcionales/errores" paso="cuesta" />
+
+  </Respuesta>
+</Predice>
+
+Lanzar una excepción y cogerla dos funciones más arriba son unas 18 600 instrucciones, porque hay que pedir memoria para ella y recorrer la pila buscando quién la espera. Si no se lanza no cuesta nada, y sale incluso algo mejor que las otras, que miran el resultado después de cada llamada. La primera y la última columna dicen cuándo va cada una. En un archivo que escribe otro programa, una línea mala es algo que casi nunca pasa. En lo que teclea una persona pasa a todas horas.
+
+Que `expected` y el código de error salgan iguales no está escrito en ninguna parte. Aquí el valor es un `int` y el error, un byte, y juntos caben en un registro. Con un `std::string` como error, `expected` pasa a ocupar 40 bytes y hay que devolverlo en la memoria.
+
+## El registro que se copia una y otra vez
+
+<Desarrolla tema="registro-que-se-arrastra" />
+
+Otra cosa que se quiere hacer sin que se note es apuntar lo que va pasando. Bartosz Milewski lo cuenta en C++ con funciones que devuelven un par, lo que han calculado y un texto <F id="08-book-2019-milewski-ctfp" en="pp. 41 y 42" />. Quien las junta le pasa el valor a la siguiente y pega los textos:
+
+<Codigo ejemplo="patrones-funcionales/registro" archivo="registro.cpp" region="writer" />
+
+Es otra mónada. Ninguna función sabe que hay un registro ni toca una variable de fuera, y se prueban de una en una. En una carrera de mil pasos:
+
+<Codigo ejemplo="patrones-funcionales/registro" archivo="registro.cpp" region="arrastrado" />
+
+<Salida ejemplo="patrones-funcionales/registro" paso="registro" />
+
+El texto de cuatro mil pasos ocupa 76 KB, y para hacerlo se han pedido 152 MB. Al doble de pasos, cuatro veces más. `c.second + nuevo` hace un texto nuevo en cada paso, y copia en él todos los anteriores.
+
+En la segunda columna se escribe `std::move(c.second) + nuevo`. Es la misma suma, y como el texto de la izquierda se va a tirar de todas formas, lo nuevo se escribe a continuación en el sitio que le sobra. Con eso el gasto es como el de la tercera, que lleva el registro por referencia:
+
+<Codigo ejemplo="patrones-funcionales/registro" archivo="registro.cpp" region="aparte" />
+
+Pegar textos es asociativo, y al agrupar de otra manera sale el mismo registro. Lo que cuesta no es igual. Si se junta lo de la izquierda primero, el texto largo está siempre a la izquierda y se puede aprovechar. Si se empieza por la derecha, hay que poner cada línea delante de todas las demás, y con `std::string` eso vuelve a ser copiar. La tercera ley de las mónadas dice que da igual cómo se agrupe <F id="09-1995-wadler-monads-for-functional-programming" en="§3, p. 11" />. Habla del resultado, y lo que cuesta cada manera hay que mirarlo aparte.
+
+## Todas las quejas de una vez
+
+<Desarrolla tema="efectos-independientes" />
+
+Para apuntarse a la carrera hay un formulario, y cada campo se comprueba con una función que da el valor o una queja. Encadenadas:
+
+<Codigo ejemplo="patrones-funcionales/validar" archivo="formulario.cpp" region="atadas" />
+
+Con cuatro campos mal, el corredor arregla el nombre, lo envía, y entonces se entera de lo de la edad. No es un descuido de quien lo ha escrito. `and_then` recibe una función que necesita el nombre para seguir, y sin nombre no hay a quién llamar. Lo que hace falta es algo que pida menos:
+
+<Codigo ejemplo="patrones-funcionales/validar" archivo="formulario.cpp" region="junta" />
+
+`junta` recibe las cuatro comprobaciones ya hechas, y ninguna depende de otra:
+
+<Codigo ejemplo="patrones-funcionales/validar" archivo="formulario.cpp" region="juntas" />
+
+<Salida ejemplo="patrones-funcionales/validar" paso="formulario" />
+
+Un tipo con el que se pueden juntar así cálculos independientes es un <Define id="funtor-aplicativo">funtor aplicativo</Define>. Los presentaron Conor McBride y Ross Paterson, y entre sus ejemplos está este, el de acumular los errores en vez de parar en el primero <F id="09-2008-mcbride-paterson-applicative-programming-with-effects" en="§5, p. 9" />. Es menos potente que una mónada, porque en una mónada el resultado de un cálculo puede decidir cuál es el siguiente, y aquí ya están todos decididos <F id="09-2008-mcbride-paterson-applicative-programming-with-effects" en="§5, p. 7" />.
+
+<Instrumento id="ins-validar-de-dos-maneras" />
+
+De que estén decididos salen más cosas. Si cada cálculo es una pregunta a otro ordenador, se puede guardar qué hay que preguntar y no preguntarlo todavía:
+
+<Codigo ejemplo="patrones-funcionales/validar" archivo="viajes.cpp" region="consulta" />
+
+<Codigo ejemplo="patrones-funcionales/validar" archivo="viajes.cpp" region="junta" />
+
+Al juntar dos consultas se juntan las listas, y las dos preguntas van en el mismo viaje. Con `ata` no se puede. La segunda pregunta la elige la respuesta a la primera, y hay que esperarla:
+
+<Codigo ejemplo="patrones-funcionales/validar" archivo="viajes.cpp" region="usa" />
+
+<Salida ejemplo="patrones-funcionales/validar" paso="viajes" />
+
+Con una red en la que cada viaje tarda 40 milisegundos, esa diferencia es casi todo el tiempo del programa. Como las dos preguntas no se necesitan, también se podrían calcular a la vez en dos núcleos.
+
+McBride y Paterson lo resumen en una moraleja que se lee en los dos sentidos. Tener una mónada es mejor que tener un aplicativo, y necesitar solo un aplicativo es mejor que necesitar una mónada <F id="09-2008-mcbride-paterson-applicative-programming-with-effects" en="p. 8" />.
+
+## Contar varias cosas en una sola vuelta
+
+<Desarrolla tema="recorrer-y-acumular" />
+
+Al leer una lista de textos sale una lista de marcas que pueden faltar. Lo que se quiere casi siempre es lo contrario, la lista entera si no falta ninguna. Recorrer una lista aplicando a cada elemento una función que puede fallar, y juntar los resultados en uno solo, se llama <Define id="traverse">*traverse*</Define>. De juntarlos se encarga un aplicativo, el que sea. En Rust lo hace `collect`, si se le dice qué tipo se espera:
+
+<Codigo ejemplo="patrones-funcionales/perezosos" archivo="primeros.rs" region="recorrer" />
+
+Son las dos últimas líneas de antes, `Some([9910, 10859, 15120])` y `None`. En cuanto una no se puede leer, `collect` no sigue <F id="10-2024-drysdale-effective-rust-print" en="«Item 9», «Building Collections from Result Values»" />.
+
+Jeremy Gibbons y Bruno Oliveira lo usaron para partir un programa muy conocido, el `wc` que cuenta líneas, palabras y letras <F id="09-2009-gibbons-oliveira-essence-of-the-iterator-pattern" en="§6.1, pp. 17 a 19" />. Así está en el libro de Kernighan y Ritchie, pasado a C++:
+
+<Codigo ejemplo="patrones-funcionales/contar" archivo="a-mano.cpp" region="a-mano" />
+
+Los tres recuentos están mezclados. Separados, cada uno cabe en tres líneas, y para contar palabras hay que recordar si se estaba dentro de una:
+
+<Codigo ejemplo="patrones-funcionales/contar" archivo="por-partes.cpp" region="partes" />
+
+Si hay una manera de juntar dos recuentos en uno que mire la misma letra, el texto se recorre una sola vez:
+
+<Codigo ejemplo="patrones-funcionales/contar" archivo="por-partes.cpp" region="recorre" />
+
+<Codigo ejemplo="patrones-funcionales/contar" archivo="por-partes.cpp" region="usa" />
+
+Gibbons y Oliveira señalan que hacer un recorrido por cada cuenta es ineficiente, y que sus leyes permiten juntarlos en uno <F id="09-2009-gibbons-oliveira-essence-of-the-iterator-pattern" en="p. 19" />. Con un millón de letras:
+
+<Salida ejemplo="patrones-funcionales/contar" paso="cuesta" />
+
+Juntos traen la mitad de líneas a la caché, y ejecutan más instrucciones que por separado. Dando tres vueltas, el compilador ve que la de las letras es la longitud del texto y ni la da, y la de las líneas la hace de dieciséis en dieciséis bytes. Metidas las tres en el mismo bucle, ya no puede. El de Kernighan y Ritchie gana a los dos, porque con cada letra salta por encima de lo que no le toca, y las partes juntas suman en todas el cero o el uno de las líneas. Con un texto que cabe en la caché convienen las tres vueltas, y con un archivo de varios gigas, juntarlas, porque ahí lo que se espera es a que lleguen los datos y con una sola vuelta llegan una vez.
+
+<Instrumento id="ins-contar-palabras-por-partes" />
+
+## Una cadena que acaba en un solo bucle
+
+<Desarrolla tema="iteradores-perezosos" />
+
+Estas dos funciones suman los cuadrados de los números pares:
+
+<Codigo ejemplo="patrones-funcionales/perezosos" archivo="suma.rs" region="indice" />
+
+<Codigo ejemplo="patrones-funcionales/perezosos" archivo="suma.rs" region="cadena" />
+
+En la segunda, `filter` y `map` no recorren nada. Cada uno devuelve un objeto con el anterior dentro, y en total son 16 bytes, los dos punteros de `v.iter()`, porque las lambdas no capturan nada. El bucle lo pone `sum`. Y esta hace cada paso entero antes del siguiente:
+
+<Codigo ejemplo="patrones-funcionales/perezosos" archivo="suma.rs" region="vectores" />
+
+<Salida ejemplo="patrones-funcionales/perezosos" paso="suma" />
+
+Las dos primeras ejecutan lo mismo. La tercera, dos veces y media más, y pide memoria trece veces, porque `collect` no sabe cuántos pares hay y el vector va creciendo. Las vistas de C++20 funcionan igual. La propuesta dice que las cadenas de adaptadores se evalúan de forma perezosa, a medida que se recorre el resultado <F id="08-paper-2018-niebler-p0896r4-ranges" en="§23.7, p. 92" />.
+
+De los iteradores de Rust se dice además que se ahorran comprobaciones. `v[i]` mira si `i` está dentro del vector, y `v.iter()` no lo necesita. Drysdale lo da como razón para usarlos, y también avisa de que se mida <F id="10-2024-drysdale-effective-rust-print" en="«Item 9: Consider using iterator transforms instead of explicit loops»" />. Aquí están dos casos en los que debería notarse, multiplicar dos vectores y comparar cada marca con la anterior:
+
+<Codigo ejemplo="patrones-funcionales/perezosos" archivo="suma.rs" region="vecinos" />
+
+<Salida ejemplo="patrones-funcionales/perezosos" paso="indices" />
+
+En el primero no hay diferencia. El compilador saca la comprobación del bucle, porque ve hasta dónde llega `i`. En el segundo gana el índice. Con otra versión del compilador puede salir al revés, y lo que se elige por costumbre es lo que se lea mejor.
+
+## Un tipo que dice cómo se junta
+
+<Desarrolla tema="clases-de-tipos" />
+
+Sumar, quedarse con el menor y pegar textos tienen la misma forma. Hay un valor con el que se empieza y una manera de juntar dos. En Haskell sería una clase de tipos, y en Rust es un rasgo:
+
+<Codigo ejemplo="patrones-funcionales/copias" archivo="resumen.rs" region="rasgo" />
+
+`resume` está escrita una vez y vale para todo lo que se acumule. Dos cosas que se acumulan por separado se acumulan también juntas, y se dice en un `impl`:
+
+<Codigo ejemplo="patrones-funcionales/copias" archivo="resumen.rs" region="casos" />
+
+<Codigo ejemplo="patrones-funcionales/copias" archivo="resumen.rs" region="usa" />
+
+<Salida ejemplo="patrones-funcionales/copias" paso="resumen" />
+
+Para el compilador, `resume` con `Suma` y `resume` con `(Suma, Mejor)` son dos funciones distintas, y escribe las dos <F id="10-2026-rust-design-patterns-print" en="«Generics as Type Classes»" />. Es la <T id="monomorfizacion">monomorfización</T>:
+
+<Salida ejemplo="patrones-funcionales/copias" paso="copias" />
+
+Cada copia está hecha para su caso, y por eso no miden lo mismo. A cambio, el programa crece con cada tipo que se use. En Rust se puede pedir lo contrario con un <T id="objeto-rasgo">objeto rasgo</T>. Hay una sola función, y cada vez que necesita algo del tipo lo busca en una tabla:
+
+<Codigo ejemplo="patrones-funcionales/copias" archivo="una-sola.rs" region="copias" />
+
+<Codigo ejemplo="patrones-funcionales/copias" archivo="una-sola.rs" region="una" />
+
+Con ocho tipos que solo se distinguen en un número:
+
+<Salida ejemplo="patrones-funcionales/copias" paso="dyn" />
+
+Las ocho copias ocupan cuatro veces más y ejecutan cuatro instrucciones menos por marca. En un programa pequeño gana la primera sin discusión. Con un tipo genérico que se usa con doscientos tipos distintos, el código no cabe en la caché de instrucciones y tarda más en compilar, y entonces lo que se hace es dejar genérica solo una capa fina, que llame a una función que no lo sea.
+
+`Acumula` no se puede usar con `dyn`. `vacio` devuelve un valor del tipo sin recibir ninguno, y sin objeto no hay tabla en la que mirar. `Cuenta` está escrito de otra manera por eso.
+
+## Leer y escribir sin saber el formato
+
+<Desarrolla tema="opticas-en-serde" />
+
+Una marca se escribe `3:52:10` en el archivo y se guarda como 13 930 segundos. Hacen falta dos funciones, una para cada sentido, y tienen que estar de acuerdo. En programación funcional se guardan juntas y se llaman <Define id="optica">óptica</Define>. La más sencilla es la *iso*, dos funciones que se deshacen la una a la otra:
+
+<Codigo ejemplo="patrones-funcionales/formatos" archivo="opticas.rs" region="iso" />
+
+Con un texto la vuelta puede fallar, porque `3:72:10` no es una hora. Cuando escribir se puede siempre y leer solo a veces, es un *prisma*:
+
+<Codigo ejemplo="patrones-funcionales/formatos" archivo="opticas.rs" region="prisma" />
+
+Se juntan como cualquier otra función, y lo que sale se puede comprobar entero:
+
+<Codigo ejemplo="patrones-funcionales/formatos" archivo="opticas.rs" region="junta" />
+
+<Codigo ejemplo="patrones-funcionales/formatos" archivo="opticas.rs" region="ley" />
+
+<Salida ejemplo="patrones-funcionales/formatos" paso="opticas" />
+
+Escribir y volver a leer tiene que dar lo mismo, y con un día entero se prueban todos los casos. Los dos objetos ocupan cero bytes, que es lo que ocupa en Rust una lambda que no captura nada, así que pasarlos de un sitio a otro no cuesta y cada llamada se puede resolver al compilar.
+
+Con esas ideas explica el libro de patrones de Rust por qué Serde, la biblioteca con la que casi todo el mundo guarda datos en Rust, tiene la forma que tiene <F id="10-2026-rust-design-patterns-print" en="«Functional Language Optics»" />. Una iso va de un tipo fijo a otro tipo fijo. Si uno de los dos es genérico, como en `FromStr` y `ToString`, que valen para cualquier tipo que se pueda leer de un texto, el libro la llama *iso polimórfica*. Ahí el formato es siempre el mismo. Serde necesita que cambien los dos, el tipo y el formato, y no quiere que cada tipo sepa de JSON ni que cada formato sepa de inscripciones.
+
+Lo consigue con dos rasgos que hablan entre ellos. Esta es la mitad que escribe, reducida a lo mínimo:
+
+<Codigo ejemplo="patrones-funcionales/formatos" archivo="formatos.rs" region="formato" />
+
+<Codigo ejemplo="patrones-funcionales/formatos" archivo="formatos.rs" region="tipo" />
+
+`Inscripcion` cuenta lo que lleva dentro sin saber quién escucha. Cada formato lo apunta a su manera:
+
+<Codigo ejemplo="patrones-funcionales/formatos" archivo="formatos.rs" region="dos-formatos" />
+
+Con diez tipos y cuatro formatos son catorce trozos de código, y no cuarenta. En Serde, los de los tipos los escribe además una macro.
+
+Hay otra manera de separarlos, y es la que se le ocurre a cualquiera. El tipo se convierte en un árbol de nodos, y cada formato sabe escribir árboles:
+
+<Codigo ejemplo="patrones-funcionales/formatos" archivo="formatos.rs" region="arbol" />
+
+<Predice
+  id="arbol-intermedio"
+  pregunta="Se escribe una inscripción de tres campos en un vector que ya tiene sitio. ¿Cuántas veces se pide memoria de cada manera?"
+  ejemplo="patrones-funcionales/formatos"
+  paso="formatos"
+>
+  <Opcion>Ninguna de las dos pide nada, porque el árbol desaparece al compilar</Opcion>
+  <Opcion correcta>Ninguna sin árbol, y seis con él</Opcion>
+  <Opcion>Tres sin árbol, una por campo, y seis con él</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-funcionales/formatos" paso="formatos" />
+
+Con el árbol son los nombres de los tres campos, los dos textos y el vector que los lleva. Los bytes que salen son los mismos.
+
+  </Respuesta>
+</Predice>
+
+Para leer hay que darle la vuelta, porque es el formato el que sabe qué viene. Va llamando a un objeto *visitante*, que pone cada cosa en su sitio o protesta si no la esperaba. Es el patrón Visitor aplicado a unos datos que todavía no existen. De los formatos, y de qué pasa cuando un programa viejo lee lo que ha escrito uno nuevo, se ocupa <C id="serializacion" />.
+
+## Lo que decide si sale gratis
+
+<Desarrolla tema="precio-de-encadenar" />
+
+Volvamos al entrenador. En Rust la búsqueda se puede escribir de tres maneras. Con un `match` detrás de cada paso, con `?`, que sale de la función si no hay nada, o encadenada:
+
+<Codigo ejemplo="patrones-funcionales/cadena" archivo="carrera.rs" region="pregunta" />
+
+<Codigo ejemplo="patrones-funcionales/cadena" archivo="carrera.rs" region="encadenada" />
+
+<Salida ejemplo="patrones-funcionales/cadena" paso="iguales" />
+
+Son las mismas instrucciones, una por una. Con dos pasos se puede seguir cómo se van yendo las llamadas:
+
+<RayosX id="rx-cadena-de-opcionales" />
+
+Lo de Rust y Clang contra GCC del principio enseña de qué depende. Para que una cadena se quede en unos cuantos saltos, el compilador tiene que hacer dos cosas. Una es meter el cuerpo de cada lambda en el sitio en que se llama, y las tres versiones lo consiguen. La otra es darse cuenta de que los opcionales intermedios no hacen falta y tener sus dos partes en registros. Ahí se queda corto GCC con `std::optional`, que vuelve a escribirlos en la pila en cada paso.
+
+Las dos cosas se pueden perder, y en este capítulo han salido las maneras de hacerlo:
+
+<Comparativa titulo="Lo que se paga y cuándo">
+
+| Qué se ha escrito                                     | Qué queda en el programa                              | Cuánto ha sido aquí                                |
+| ----------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- |
+| Una cadena de `and_then` sobre opcionales de 16 bytes | Los mismos saltos que con `if`, o alguna copia de más | Nada en Rust y Clang, diez instrucciones con GCC   |
+| Una cadena de iteradores que acaba en `sum`           | Un solo bucle                                         | Nada                                               |
+| La misma, con un `collect` en cada paso               | Un vector por paso                                    | 13 peticiones, y dos veces y media más de trabajo  |
+| Una lambda guardada en `std::function`                | Una llamada a través de un puntero                    | 8 instrucciones por marca más que con la plantilla |
+| Una mónada cuyos cálculos son funciones               | Una petición por cada función que no cabe             | 3 peticiones para tres operaciones                 |
+| Un registro que se pega con `+`                       | Una copia de todo lo anterior en cada paso            | 152 MB para un texto de 76 KB                      |
+
+</Comparativa>
+
+Las tres últimas tienen algo en común. El tipo de la función, o el tamaño de lo que se lleva, deja de estar a la vista del compilador, y ya no puede quitar nada. Mientras todo sean lambdas que se pasan directamente a plantillas o a funciones genéricas, la cadena acaba siendo el mismo bucle. En cuanto una se guarda, se devuelve desde una función virtual o pasa a otro archivo, hay una llamada de verdad.
+
+Sobre lo que se lee mejor no hay instrucciones que contar. Una cadena de cuatro pasos sin nada raro se sigue de arriba abajo. Cuando hace falta un valor de hace tres pasos, las lambdas empiezan a meterse unas dentro de otras, como en el formulario, y suele ganar `?` o un `if`. Drysdale aconseja usar las transformaciones en lugar de los `match` escritos a mano <F id="10-2024-drysdale-effective-rust-print" en="«Item 3: Prefer Option and Result transforms over explicit match expressions»" />, y dejar el bucle normal cuando el cuerpo es largo o hace varias cosas.
+
+<Ejercicio id="opciones-dentro-de-opciones" titulo="Lo que ocupa un opcional dentro de otro" tipo="lapiz">
+
+Di cuánto ocupa cada uno en Rust, en una máquina de 64 bits, sin ejecutar nada:
+
+1. `Option<Option<bool>>`
+2. `Option<Option<u32>>`
+3. `Option<(u32, bool)>`
+4. `[Option<bool>; 100]`
+5. `Option<Option<&u32>>`
+
+<Pista>
+
+Busca en cada uno si hay algún valor que nunca se use. Un `u32` los usa todos. Un `bool`, no.
+
+</Pista>
+
+<Pista>
+
+Una referencia tiene un valor que no puede ser, el 0. ¿Y cuántos hacen falta para dos `Option`?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="patrones-funcionales/ejercicios" paso="nichos" />
+
+1. Un byte. Al `bool` le sobran 254 valores, y se usan dos.
+2. Ocho. Un `u32` no tiene ninguno libre, así que el primer `Option` necesita una marca, y con el relleno son 8 bytes. El segundo se guarda en esa misma marca, que tiene valores de sobra.
+3. Ocho, los mismos que `(u32, bool)`. El hueco está en el `bool`, y vale aunque sea solo una parte del valor.
+4. Cien. En un vector o una matriz es donde se nota.
+5. Dieciséis. La referencia solo ofrece el 0. El `Option` de dentro lo gasta, y el de fuera se queda sin nada y tiene que añadir una marca, que con el relleno son otros 8 bytes.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="escribirla-sin-if" titulo="Un mismo mensaje para todos los errores" tipo="codigo">
+
+Esta función lee los minutos de una carrera de diez kilómetros y da los segundos por kilómetro. Las tres a las que llama devuelven un `std::expected<int, std::string>`:
+
+<Codigo ejemplo="patrones-funcionales/ejercicios" archivo="cadena.cpp" region="antes" />
+
+Escríbela sin ningún `if`. Tiene que dar los mismos errores.
+
+<Pista>
+
+`std::expected` tiene `and_then` para seguir con el valor y otra función que solo toca el error.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="patrones-funcionales/ejercicios" archivo="cadena.cpp" region="despues" />
+
+<Salida ejemplo="patrones-funcionales/ejercicios" paso="cadena" />
+
+`transform_error` va una sola vez, al final. Si hay un error, da igual de cuál de las tres venga, porque llega hasta ahí sin que nadie lo toque. En la versión larga, el mensaje está escrito tres veces, y el día que se cambie en dos nadie se va a enterar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="parar-en-el-primero" titulo="Que pare cuando debe" tipo="instrumento">
+
+En el instrumento de la validación, deja mal el nombre y la distancia.
+
+1. ¿Cuántas quejas da cada manera?
+2. Consigue que las dos den el mismo número de quejas sin arreglar el formulario del todo.
+3. Se añade una comprobación nueva, que en la distancia elegida queden plazas para esa edad. ¿Con cuál de las dos la escribirías?
+
+<Instrumento id="ins-validar-de-dos-maneras" />
+
+<Pista>
+
+La comprobación nueva necesita la edad y la distancia. ¿Y si alguna de las dos está mal?
+
+</Pista>
+
+<Solucion>
+
+1. Una la atada, la del nombre. La otra, dos.
+2. Con un solo campo mal, el que sea, dan las dos una. Con dos o más, la atada sigue dando una y la otra una por campo.
+3. Con las dos. Primero se juntan los cuatro campos, que no dependen unos de otros, y al resultado se le ata con `and_then` la comprobación de las plazas, que no se puede hacer hasta saber que la edad y la distancia son números. Es lo corriente en un formulario. Se junta todo lo que se puede y se ata lo que no queda otro remedio.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-forma-elegirias" titulo="Qué forma pondrías" tipo="diseno">
+
+Di cómo escribirías cada uno y qué medirías para saber si te has equivocado.
+
+1. Un programa lee un archivo de diez millones de medidas de un sensor. Una de cada mil está mal, y hay que saltársela.
+2. Un servidor busca los datos de un usuario, sus últimos cinco pedidos y las ofertas del día. Cada cosa está en un ordenador distinto.
+3. Una biblioteca de gráficos deja que quien la usa ponga la función que decide el color de cada píxel.
+4. Hay que apuntar por qué se ha rechazado cada préstamo, con todos los pasos que se han dado.
+
+<Pista>
+
+Para cada uno, piensa si un paso necesita el resultado del anterior y cuántas veces por segundo se llama a la función.
+
+</Pista>
+
+<Solucion>
+
+1. Que la función que lee devuelva un `expected` o un opcional, y un `filter_map` que se quede con las buenas. Con excepciones, una de cada mil sube la media de 323 a unas 340 instrucciones en el ejemplo del capítulo, así que tampoco sería un desastre. Se mide el archivo entero, y también uno con muchas más malas, que es lo que pasa cuando se estropea el sensor.
+2. Los pedidos y los datos del usuario se piden a la vez, juntando las consultas, porque con el identificador ya se saben hacer las dos. Las ofertas tampoco dependen de ninguna. Si dependieran de lo que el usuario ha comprado, habría que atarlas. Se cuentan los viajes, y no las instrucciones.
+3. Una plantilla, si la función se conoce al compilar. En una imagen de ocho millones de píxeles, las 8 instrucciones de más de `std::function` son 64 millones por imagen, y además impiden hacer varios píxeles a la vez. Si la función llega en marcha, se le pasa una fila entera en vez de un píxel, y la llamada se reparte entre todos los de la fila.
+4. Un registro que cada paso devuelva, como el de Milewski, si interesa probar los pasos por separado y son pocos. Se guarda como una lista de motivos, y no como un texto que se va pegando. Si son miles, por referencia. Se miran los bytes pedidos al doblar el número de pasos. Si se multiplican por cuatro, alguien está copiando.
+
+</Solucion>
+
+</Ejercicio>

@@ -106,7 +106,7 @@
     },
     {
       "id": "deriva",
-      "titulo": "El tipo de precio * 2 > 10",
+      "titulo": "El tipo de `precio * 2 > 10`",
       "orden": "node deriva.ts 'precio * 2 > 10' precio:Ent",
       "espera": {
         "clase": "exito",
@@ -120,7 +120,7 @@
     },
     {
       "id": "deriva-mal",
-      "titulo": "El tipo de precio * 2.0 > 10",
+      "titulo": "El tipo de `precio * 2.0 > 10`",
       "orden": "node deriva.ts 'precio * 2.0 > 10' precio:Ent",
       "espera": {
         "clase": "exito",

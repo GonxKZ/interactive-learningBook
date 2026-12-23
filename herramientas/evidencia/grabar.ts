@@ -25,6 +25,7 @@ import { programasDeUnaOrden } from '#dominio/evidencia/juicio.ts';
 import { limpiarEscrito } from '#dominio/evidencia/limpieza.ts';
 import type { MaquinaDeEjecucion } from '#dominio/evidencia/limpieza.ts';
 import { sustituirDirecciones } from '#dominio/evidencia/direcciones.ts';
+import { leerTraspasos } from '#dominio/evidencia/traspasos.ts';
 import { componerObjetos } from '#dominio/evidencia/objetos.ts';
 import { BYTE_DE_RELLENO, compararInstantes, componerInstantes } from '#dominio/evidencia/observacion.ts';
 import { carpetaDeEjemplo, identidadDeEstaMaquina } from '#infra/evidencia/carpetas.ts';
@@ -44,12 +45,19 @@ const SEGUNDOS = 120;
 const MAYOR_ARCHIVO = 3.5 * 1024 * 1024;
 const APOYO = fileURLToPath(new URL('.', import.meta.url));
 
+/** Lo que rustc deja además del programa: su forma intermedia y el objeto sin la biblioteca. */
+const MIR = '.estratos.mir';
+const OBJETO = '.estratos.o';
 /**
- * GDB enseña una variable de Rust con todos sus bytes aunque su valor ya sea de otra. Grabarlo así diría que tiene
- * dos dueños.
+ * Rust guarda en la información de depuración dónde está cada variable, pero no cuándo deja de valer. Se le pide
+ * además el MIR con su línea y su columna, que solo da con las opciones de desarrollo abiertas.
  */
-const RUST_TODAVIA_NO =
-  'los programas en Rust todavía no se pueden seguir: el depurador no sabe cuándo deja una variable de tener su valor';
+const CON_MIR = [
+  'rustc() {',
+  '  command rustc "$@" &&',
+  `    RUSTC_BOOTSTRAP=1 command rustc "$@" -Awarnings -Ccodegen-units=1 -Zmir-include-spans=on --emit=mir=${CARPETA_DENTRO}/${MIR},obj=${CARPETA_DENTRO}/${OBJETO};`,
+  '}',
+].join('\n');
 
 /** Un fallo que se le cuenta al autor tal cual. */
 class NoSePuedeGrabar extends Error {}
@@ -142,11 +150,14 @@ async function observar(
   configuracion: ConfiguracionDeEjecucion,
   primera: Grabada | null,
 ): Promise<Grabada> {
+  const mir = await readFile(join(compilado, MIR), 'utf8').catch(() => null);
   const pedido = {
     ...queSePide(carpeta, configuracion),
     lenguaje: configuracion.lenguaje,
     relleno: primera === null ? null : BYTE_DE_RELLENO,
     alineacion: primera?.alineacion ?? null,
+    vidas: mir === null ? null : leerTraspasos(mir, carpeta.fuentes),
+    objeto: mir === null ? null : `${CARPETA_DENTRO}/${OBJETO}`,
     registro: `${TALLER_DENTRO}/registro.so`,
     salida: `${TALLER_DENTRO}/salida.txt`,
     resultado: `${TALLER_DENTRO}/resultado.json`,
@@ -155,6 +166,7 @@ async function observar(
     copia: {
       'registro.so': join(registros, 'registro.so'),
       'observar_gdb.py': join(APOYO, 'observar_gdb.py'),
+      'rust_en_gdb.py': join(APOYO, 'rust_en_gdb.py'),
     },
     escribe: { 'configuracion.json': JSON.stringify(pedido) },
     orden: `ESTRATOS_OBSERVAR=${TALLER_DENTRO}/configuracion.json gdb -q -batch -nx -x ${TALLER_DENTRO}/observar_gdb.py > /dev/null`,
@@ -247,7 +259,7 @@ async function compilar(
   entorno: Entorno,
   origen: string,
   archivos: readonly string[],
-  { preparar: orden }: ConfiguracionDeEjecucion,
+  { lenguaje, preparar: orden }: ConfiguracionDeEjecucion,
 ): Promise<string> {
   const copia = await mkdtemp(join(tmpdir(), 'estratos-ejemplo-'));
   for (const archivo of archivos) {
@@ -257,7 +269,7 @@ async function compilar(
   if (orden === undefined) return copia;
   const { codigo, errores, salida } = await ejecutarAislado(entorno, {
     carpeta: copia,
-    orden,
+    orden: lenguaje === 'rust' ? `${CON_MIR}\n${orden}` : orden,
     segundos: SEGUNDOS,
     memoriaMiB: LIMITE_DE_MEMORIA.omision,
     gpu: false,
@@ -313,7 +325,6 @@ export async function grabarEjecucion(
   const configuracion = manifiesto.ejecucion;
   if (configuracion === undefined)
     return { clase: 'fallo', errores: ['su manifiesto no tiene la clave «ejecucion»'] };
-  if (configuracion.lenguaje === 'rust') return { clase: 'fallo', errores: [RUST_TODAVIA_NO] };
   const mal = [
     ...defectosDelManifiesto({ id, manifiesto, presentes: [...fuentes.keys()] }),
     ...defectosDeLaConfiguracion(manifiesto, fuentes),

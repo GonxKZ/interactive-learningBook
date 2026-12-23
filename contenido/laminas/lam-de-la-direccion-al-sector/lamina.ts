@@ -2,6 +2,7 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const guia = (lugar: string) => ({ recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar });
 const nsight = { recurso: '17-2026-nvidia-nsight-kernel-profiling-guide', lugar: 'pág. 31' };
+const harris = { recurso: '17-2013-harris-global-memory-coalescing', lugar: '§Misaligned Data Accesses' };
 const ajuste = { recurso: '17-2026-nvidia-ada-tuning-guide-13-5', lugar: '§1.4.2.2' };
 
 const lamina: Lamina = {
@@ -13,7 +14,7 @@ const lamina: Lamina = {
     'La traducción de las direcciones, que también tiene sus cachés.',
     'Cómo se reparten las direcciones entre los chips de memoria. NVIDIA no lo cuenta.',
   ],
-  fuentes: [guia('§2.3.4.1'), nsight, ajuste],
+  fuentes: [guia('§2.3.4.1'), nsight, ajuste, harris],
   matices: [
     {
       id: 'sirve',
@@ -52,7 +53,8 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Trozos de 32 bytes que empiezan en un múltiplo de 32. Se apunta cada uno una sola vez.',
       porQue: 'La memoria no sabe dar menos. Con que un carril quiera un byte de un sector, viaja entero.',
-      sinElla: 'Habría que hacer 32 viajes aunque los 32 datos estuvieran seguidos.',
+      sinElla:
+        'Cada carril tendría que hacer su viaje. En la primera GPU con CUDA pasaba en cuanto los datos no estaban alineados.',
       cifras: [
         {
           nombre: 'Como poco',

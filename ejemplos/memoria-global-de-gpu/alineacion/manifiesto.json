@@ -1,8 +1,9 @@
 {
   "id": "memoria-global-de-gpu/alineacion",
-  "titulo": "Empezar a leer unos bytes más allá",
+  "titulo": "Empezar unos bytes más allá, y sectores que no están juntos",
   "archivos": [
-    "correr.cu"
+    "correr.cu",
+    "sueltos.cu"
   ],
   "pasos": [
     {
@@ -13,6 +14,21 @@
         "clase": "exito",
         "salida": {
           "patron": "^ +4 +5 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sueltos",
+      "titulo": "Los mismos sectores, juntos y desperdigados",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sueltos.cu -o sueltos && ./sueltos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +4096 +32 "
         }
       },
       "limites": {

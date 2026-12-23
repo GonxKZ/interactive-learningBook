@@ -54,7 +54,7 @@ Si los carriles piden 32 `float` seguidos, son 128 bytes en cuatro sectores y no
 
 <Laboratorio id="lab12" escena="accesos/todos-en-una-linea" />
 
-No hace falta que cada carril lea el elemento que va detrás del de su vecino. Los 32 pueden pedir los mismos 32 números en cualquier orden y siguen siendo cuatro sectores. Lo que cuenta es cuántos sectores se tocan y cuánto se aprovecha de cada uno.
+No hace falta que cada carril lea el elemento que va detrás del de su vecino. Los 32 pueden pedir los mismos 32 números en cualquier orden y siguen siendo cuatro sectores. Para saber cuánto viaja basta con contar los sectores que se tocan.
 
 Escribir va igual. Un warp que escribe 32 `float` seguidos llena cuatro sectores.
 
@@ -72,7 +72,7 @@ A partir de ahí no hay más que perder, porque un carril arrastra un solo secto
 
 La última columna cuenta todo lo que viaja, con lo que sobra y con lo que se escribe. <Epi c="observacion">Salvo en la primera fila, está siempre entre 220 y 245 GB/s.</Epi> La memoria trabaja lo mismo en todos los casos, y lo que cambia es para qué. Con paso 1, cada elemento son 8 bytes de tráfico, cuatro que se leen y cuatro que se escriben. Con paso 8 son 36. Es 4,5 veces más, y el tiempo se multiplica por 4,8.
 
-La cuenta sirve para cualquier kernel que lea mucho de la memoria global. Se suman los bytes de todos los sectores que toca, se divide entre 250 GB/s y sale lo que va a tardar como poco.
+La cuenta sirve para cualquier kernel que lea mucho de la memoria global. Se suman los bytes de todos los sectores que toca, se divide entre 250 GB/s y sale lo que va a tardar como poco. Si los sectores están desperdigados tarda bastante más, y en la sección siguiente se ve cuánto.
 
 ## Empezar cuatro bytes más allá
 
@@ -90,7 +90,15 @@ Con los warps seguidos da igual por dónde se empiece, porque el quinto sector d
 
 <Laboratorio id="lab12" escena="accesos/desalineado-por-cuatro-bytes" />
 
-Con los warps salteados no hay nadie que aproveche ese sector, y se tarda un 30 % más. Hay algo que no esperábamos. Si se empieza 32 o 64 bytes más allá, vuelven a ser cuatro sectores, pero repartidos entre dos líneas, y <Epi c="observacion">cuesta casi tanto como cuando son cinco</Epi>. No hemos encontrado dónde lo explica NVIDIA.
+Con los warps salteados no hay nadie que aproveche ese sector, y se tarda un 30 % más. Hay algo que no esperábamos. Si se empieza 32 o 64 bytes más allá, vuelven a ser cuatro sectores, pero repartidos entre dos líneas, y <Epi c="observacion">cuesta casi tanto como cuando son cinco</Epi>. Así que no basta con contar los sectores, y también hay que mirar si están juntos.
+
+Para verlo solo, este kernel lee en todos los casos los mismos 256 MiB, un sector por carril. Los sectores van en grupos que están juntos en la memoria, y lo que se baraja son los grupos:
+
+<Codigo ejemplo="memoria-global-de-gpu/alineacion" archivo="sueltos.cu" region="sueltos" />
+
+<Salida ejemplo="memoria-global-de-gpu/alineacion" paso="sueltos" />
+
+Un sector que está solo cuesta el triple que uno que va con los otros tres de su línea, y <Epi c="observacion">a partir de 128 bytes juntos ya no se gana nada</Epi>. No hemos encontrado dónde lo explica NVIDIA. Los 250 GB/s de la cuenta valen si el kernel lee trozos de 128 bytes o más, y si consulta sitios sueltos hay que contar con unos 80.
 
 De modo que en un vector que se recorre entero no hay que preocuparse. En una tabla de fichas de 128 bytes que se consultan salteadas, sí conviene que cada una empiece en un múltiplo de 128.
 
@@ -256,7 +264,7 @@ El último carril empieza en el byte 31 · 24 = 744 y acaba en el 751. Son 752 b
 
 <Salida ejemplo="memoria-global-de-gpu/contar" paso="ejecutar" />
 
-En la última línea los 32 carriles piden el mismo `float`. Se usa una octava parte de lo que viaja, igual que en una columna, y sin embargo es un solo sector. Mirar solo el porcentaje engaña. Lo que cuesta es el número de sectores.
+En la última línea los 32 carriles piden el mismo `float`. Se usa una octava parte de lo que viaja, igual que en una columna, y sin embargo es un solo sector. Mirar solo el porcentaje engaña. Hay que mirar cuántos sectores son y si están juntos.
 
 </Solucion>
 
@@ -300,7 +308,7 @@ Son 62,9 millones de bytes. Sin partirlo, las dos pasadas vienen de la DRAM. A 2
 
 Partido en trozos, la primera pasada sigue costando 252. La segunda sale de la L2, que con 20 MiB da más de 1300 GB/s, y son unos 48 microsegundos. En total, 300. El kernel hace las mismas lecturas y tarda un 40 % menos.
 
-Con diez pasadas la diferencia crece, porque solo la primera va a la DRAM. Serían 2516 microsegundos contra unos 690.
+Con diez pasadas la diferencia crece, porque solo la primera va a la DRAM. Serían 2516 microsegundos contra unos 685.
 
 </Solucion>
 
@@ -320,9 +328,9 @@ La tabla de 1 KiB tiene 32 sectores, tantos como carriles. ¿Es fácil que caiga
 
 <Solucion>
 
-Con 32 sectores y 32 carriles, a un sector concreto no lo elige nadie con probabilidad (31/32)³², que es 0,36. Así que se tocan de media unos 20 de los 32. En la de 64 KiB hay 2048 sectores y casi nunca coinciden dos carriles, de modo que son 32 o 31.
+Con 32 sectores y 32 carriles, a un sector concreto no lo elige nadie con probabilidad (31/32)³², que es 0,36. Así que se tocan de media unos 20 de los 32. En la de 64 KiB hay 2048 sectores, y solo una de cada cinco veces coinciden dos carriles, de modo que son 32 o 31.
 
-Si la tabla cabe en la L1 eso importa poco, porque los sectores se traen una vez y ya se quedan. Importa cuando no cabe. Entonces cada consulta de 4 bytes arrastra 32, y la única manera de aprovecharlos es que lo que se consulta junto esté guardado junto.
+Si la tabla cabe en la L1 eso importa poco, porque los sectores se traen una vez y ya se quedan. Importa cuando no cabe. Entonces cada consulta de 4 bytes arrastra 32. Y si vienen de la DRAM son 32 bytes sueltos, que van a la tercera parte de la velocidad. Las dos cosas se arreglan de la misma manera, guardando junto lo que se consulta junto.
 
 </Solucion>
 

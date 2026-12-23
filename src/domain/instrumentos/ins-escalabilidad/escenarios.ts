@@ -19,7 +19,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     id: 'ponerse-de-acuerdo',
     titulo: 'De ocho hilos a dieciséis',
     invitacion:
-      'En los dos programas hay una parte de cada pedido, la vigésima, que se hace por turnos. En el segundo los hilos escriben además en los mismos sitios, y cada hilo tiene que enterarse de lo que han cambiado los otros. Eso cuesta un cincuentavo de pedido por cada pareja.',
+      'En los dos programas hay una parte de cada pedido, la vigésima, que se hace por turnos. En el segundo los hilos escriben además en los mismos sitios, y cada hilo tiene que enterarse de lo que ha cambiado cada uno de los otros. Enterarse de lo de uno cuesta un cincuentavo de pedido.',
     configuracion: TURNOS,
     comparar: {
       rotulos: ['Solo turnos', 'Turnos y acuerdo'],

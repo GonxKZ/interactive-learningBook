@@ -53,7 +53,11 @@ inline long cambios() {
 
 inline std::uint64_t ciclos() {
     std::uint32_t bajos, altos;
-    asm volatile("rdpru" : "=a"(bajos), "=d"(altos) : "c"(1));
+    // Las vallas hacen que lo de antes haya acabado y lo de después no
+    // haya empezado.
+    asm volatile("lfence; rdpru; lfence"
+                 : "=a"(bajos), "=d"(altos)
+                 : "c"(1));
     return std::uint64_t{altos} << 32 | bajos;
 }
 

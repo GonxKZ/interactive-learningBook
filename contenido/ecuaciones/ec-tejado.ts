@@ -28,8 +28,8 @@ const ecuacion: Ecuacion = {
       unidad: 'bytes por ciclo',
       minimo: 1,
       maximo: 64,
-      paso: 1,
-      inicial: 12,
+      paso: 0.1,
+      inicial: 13.7,
       escala: 'logaritmica',
     },
     {
@@ -56,12 +56,12 @@ const ecuacion: Ecuacion = {
   },
   calcular: ({ pico = 1, ancho = 1, intensidad = 1 }) => Math.min(pico, ancho * intensidad),
   ejemplo: {
-    valores: { pico: 32, ancho: 12, intensidad: 0.25 },
+    valores: { pico: 32, ancho: 13.7, intensidad: 0.25 },
     desarrollo: [
       'El producto escalar hace dos operaciones con cada 8 bytes, y 2 / 8 = 0,25.',
-      '12 · 0,25 = 3',
-      'El menor de 32 y 3 es 3.',
-      'Hará tres operaciones por ciclo como mucho, aunque el núcleo pueda con 32.',
+      '13,7 · 0,25 = 3,425',
+      'El menor de 32 y 3,425 es 3,425.',
+      'Hará 3,4 operaciones por ciclo como mucho, aunque el núcleo pueda con 32.',
     ],
   },
   limites:

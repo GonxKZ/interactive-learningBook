@@ -98,7 +98,7 @@ Con la ley de Amdahl no se puede hacer una curva que baje, porque en ella un hil
 
 <Ecuacion id="ec-ley-universal" />
 
-Lo que hay debajo de la raya es lo que cuesta un pedido con $p$ hilos, si con uno cuesta 1. El término de σ es esperar turno, y crece con los otros hilos que hay. Con κ a cero queda la ley de Amdahl. El de κ es ponerse de acuerdo. Cada hilo tiene que enterarse de lo que han hecho los otros, y eso son parejas. Con cuatro hilos hay 6, y con ocho, 28.
+Lo que hay debajo de la raya es lo que cuesta un pedido con $p$ hilos, si con uno cuesta 1. El término de σ es esperar turno, y crece con los otros hilos que hay. Con κ a cero queda la ley de Amdahl. El de κ es ponerse de acuerdo. Cada hilo tiene que enterarse de lo que han hecho los otros, y eso son parejas. Con cuatro hilos hay 6, y con ocho, 28. La fórmula cuenta cada pareja dos veces, una por cada lado, y por eso multiplica κ por $p(p - 1)$.
 
 En nuestro programa las parejas se ven, porque para sumar en un total un núcleo necesita <C id="coherencia">su línea de caché para él solo</C>, y si la tiene otro se la tiene que quitar y esperar a que llegue. Si cada hilo tiene sus ocho totales, no hay nada que quitarle a nadie:
 
@@ -136,7 +136,7 @@ Prueba a hacerlo a mano. Es difícil ver a la primera cuál de los dos números 
 
 <Instrumento id="ins-escalabilidad" escena="libre" />
 
-Amdahl, Gustafson y Gunther están juntos en <Hito id="ms-1988-amdahl-gustafson-usl">la cronología</Hito>. Entre el primero y el último hay cuarenta años, y siguen siendo tres maneras de contestar a quien pide más máquinas sin haber mirado qué hacen las que tiene.
+Amdahl, Gustafson y Gunther están juntos en <Hito id="ms-1988-amdahl-gustafson-usl">la cronología</Hito>. Gunther publicó la suya por primera vez en 1993 <F id="gunther-2008-usl" en="referencia 4, p. 13" />, así que entre el primero y el último hay veintiséis años. Siguen siendo tres maneras de contestar a quien pide más máquinas sin haber mirado qué hacen las que tiene.
 
 ## Cuántas cosas hay a medias
 
@@ -156,16 +156,16 @@ Está escrito en un solo hilo, sin nada especial. Las lecturas de cadenas distin
 
 <Salida ejemplo="leyes-del-rendimiento/cadenas" paso="ejecutar" />
 
-Hasta ocho cadenas va el doble de bien con el doble. De dieciséis en adelante casi no mejora. El portátil iba a 1,4 GHz mientras medíamos, porque estaba en modo de ahorro. A más velocidad cada viaje serían más ciclos, y la última columna quedaría parecida.
+Hasta ocho cadenas, con el doble se lee casi el doble. De dieciséis en adelante casi no mejora. El portátil iba a 1,4 GHz mientras medíamos, porque estaba en modo de ahorro. A más velocidad cada viaje serían más ciclos, y la última columna quedaría parecida.
 
   </Respuesta>
 </Predice>
 
-La última columna sale de una cuenta que ya conoces si has pasado por <C id="colas-y-contrapresion" />. Si en una tienda entra una persona cada minuto y cada una se queda diez, dentro hay diez. Los que hay dentro son los que entran por lo que se quedan, y a eso se le llama <Define id="ley-de-little">ley de Little</Define>. Vale para las peticiones de un servidor <F id="09-2023-jep-444-virtual-threads" en="«The thread-per-request style»" /> y vale para las lecturas de un núcleo. Con una cadena entra una cada 395 ciclos y hay una dentro. Con ocho entra una cada 49, y como cada una sigue tardando 395, tiene que haber ocho a la vez.
+La última columna sale de una cuenta que ya conoces si has pasado por <C id="colas-y-contrapresion" />. Si en una tienda entra una persona cada minuto y cada una se queda diez, dentro hay diez. Los que hay dentro son los que entran por lo que se quedan, y a eso se le llama <Define id="ley-de-little">ley de Little</Define>. Vale para las peticiones de un servidor <F id="09-2023-jep-444-virtual-threads" en="«The thread-per-request style»" /> y vale para las lecturas de un núcleo. Con una cadena entra una cada 397 ciclos y hay una dentro. Con ocho entra una cada 52, y si cada una sigue tardando 397 tiene que haber entre siete y ocho a la vez.
 
 Leída al revés dice qué hace falta para ir más rápido. Como el viaje a la DRAM no se puede acortar desde el programa, la única manera de leer más por segundo es tener más lecturas a medias, y para eso no pueden esperarse unas a otras. Eso es lo que hacen el <T id="prebusqueda-por-hardware">prebuscador</T>, la ejecución fuera de orden y los hilos.
 
-Y siempre hay un tope. <Epi c="implementacion">Un núcleo Zen 4 apunta cada fallo de caché en una lista con 24 sitios</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 40" />. Cuando se llena, la lectura siguiente espera, aunque se sepa la dirección. A nosotros nos salen 16. O no llegamos a llenar la lista, o con 24 a la vez cada viaje se alarga y tarda 24 · 24 = 576 ciclos. Con lo que hemos medido no se puede distinguir.
+Y siempre hay un tope. <Epi c="implementacion">Un núcleo Zen 4 apunta cada fallo de caché en una lista con 24 sitios</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 40" />. Cuando se llena, la lectura siguiente espera, aunque se sepa la dirección. A nosotros nos salen 16. O no llegamos a llenar la lista, o con 24 a la vez cada viaje se alarga y tarda 24 · 25 = 600 ciclos. Con lo que hemos medido no se puede distinguir.
 
 ## Lo más que sabe hacer un núcleo
 
@@ -234,7 +234,9 @@ Ya hay dos límites. El núcleo hace 32 cuentas por ciclo, y la memoria le trae 
 
 El producto escalar multiplica dos números y suma el resultado. Son dos cuentas por cada ocho bytes, 0,25. La tríada hace otras dos y lee doce, 0,17. El bucle del apartado anterior, con dieciséis vueltas, hace 32 por cada cuatro bytes, que son 8.
 
-Hay que contar lo que viaja entre la memoria y las cachés, y no lo que se lee en el código <F id="williams-waterman-patterson-2008-roofline" en="§3, p. 3 del PDF" />. Por eso el mismo cálculo puede tener dos intensidades. La tríada directa hace dos cuentas por cada ocho bytes leídos, y ha pasado de 0,17 a 0,25 sin cambiar el resultado.
+Hay que contar lo que viaja entre la memoria y las cachés, y no lo que se lee en el código <F id="williams-waterman-patterson-2008-roofline" en="§3, p. 3 del PDF" />. En el código de la tríada se leen ocho bytes por vuelta, y los otros cuatro son los del destino, que se traen para pisarlos. Los autores cuentan también lo que vuelve a la memoria, y a ellos la tríada les daría 2 / 16, 0,125. Aquí contamos solo lo que llega, porque los 13,7 bytes por ciclo son de lectura y en este núcleo es ese lado el que se llena.
+
+Así el mismo cálculo puede tener dos intensidades. La tríada directa hace dos cuentas por cada ocho bytes leídos, y ha pasado de 0,17 a 0,25 sin cambiar el resultado.
 
 Con las matrices se ve mejor. En <C id="bloques-y-teselas" />, una multiplicación con teselas de lado $s$ hace $2s^3$ cuentas y trae tres teselas de $8s^2$ bytes. Son $s/12$ cuentas por byte. Con teselas de 4 hay 0,33, y con teselas de 48, 4. No se ha quitado ni una multiplicación. Se han aprovechado más los números que ya estaban en casa.
 
@@ -290,7 +292,7 @@ En <C id="bloques-y-teselas" /> quedó pendiente una columna, la que decía qué
 
 <Desarrolla tema="energia" />
 
-Queda otra medida, que en un portátil es la batería y en un centro de datos la factura. El procesador tiene un sensor que da los vatios que gasta el chip entero. Un vatio son un julio por segundo, así que basta con ir sumando y dividir entre las cuentas que se han hecho:
+Queda otra medida, que en un portátil es la batería y en un centro de datos la factura. El procesador tiene un sensor que da los vatios que gasta el chip entero. Un vatio es un julio por segundo, así que basta con ir sumando y dividir entre las cuentas que se han hecho:
 
 <Codigo ejemplo="leyes-del-rendimiento/energia" archivo="energia.cpp" region="gasto" />
 

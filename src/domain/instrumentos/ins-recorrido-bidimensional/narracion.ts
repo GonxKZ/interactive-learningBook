@@ -25,6 +25,8 @@ export type Suceso =
       readonly fisica: number;
       readonly marco: number;
       readonly cuantas: number;
+      /** Se acaba de saber al leer. Al empezar otra página, la fila ya decía lo mismo. */
+      readonly esNuevo: boolean;
     }
   | { readonly tipo: 'apunta-la-fisica'; readonly fisica: number; readonly marco: number }
   | { readonly tipo: 'apunta-la-tabla'; readonly fila: number; readonly fisica: number }
@@ -78,7 +80,7 @@ export function narrar(suceso: Suceso): Narracion {
     case 'ya-se-sabe':
       return {
         texto: `La página «física» ${suceso.fisica} ya se tradujo antes y está en el marco ${suceso.marco}. Se ahorran ${lecturas(suceso.cuantas)}.`,
-        piezas: [idDeFila(suceso.fila), 'cuenta/esta'],
+        piezas: [...(suceso.esNuevo ? [idDeFila(suceso.fila)] : []), 'cuenta/esta'],
       };
     case 'apunta-la-fisica':
       return {
@@ -93,8 +95,7 @@ export function narrar(suceso: Suceso): Narracion {
     case 'conoce-la-tabla':
       return {
         texto: `El procesador recuerda en qué página «física» está la ${enOrden(suceso.fila)} tabla del invitado y empieza por ella. Se ahorran ${lecturas(suceso.cuantas)}.`,
-        // Las filas de antes ya no hacen falta.
-        piezas: [...Array.from({ length: suceso.fila }, (_, fila) => idDeFila(fila)), 'cuenta/esta'],
+        piezas: ['cuenta/esta'],
       };
     case 'llega': {
       const { marco, peor } = suceso;

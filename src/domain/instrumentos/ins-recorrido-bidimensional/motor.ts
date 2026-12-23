@@ -39,7 +39,7 @@ const ahorrarFila = (celdas: Estado['celdas'], fila: number, hasta: number): Est
   );
 
 /** Si se acaba de entrar en una fila cuyo marco ya se sabe, se salta las tablas del hipervisor. */
-function saltarLoSabido(estado: Estado): Paso {
+function saltarLoSabido(estado: Estado, esNuevo: boolean): Paso {
   const toca = loQueToca(estado);
   if (toca?.columna !== 0 || estado.anfitrion === 0) return { estado, sucesos: [] };
   const fisica = fisicaDe(estado, caminoDeFila(estado, toca.fila));
@@ -47,7 +47,14 @@ function saltarLoSabido(estado: Estado): Paso {
   return {
     estado: { ...estado, celdas: ahorrarFila(estado.celdas, toca.fila, estado.anfitrion) },
     sucesos: [
-      { tipo: 'ya-se-sabe', fila: toca.fila, fisica, marco: marcoDe(fisica), cuantas: estado.anfitrion },
+      {
+        tipo: 'ya-se-sabe',
+        fila: toca.fila,
+        fisica,
+        marco: marcoDe(fisica),
+        cuantas: estado.anfitrion,
+        esNuevo,
+      },
     ],
   };
 }
@@ -86,7 +93,7 @@ function empezar(antes: Estado, cual: number): Paso {
   };
   const sucesos: Suceso[] = cual === 0 ? [] : [{ tipo: 'empieza', cual }];
   if (desde > 0) sucesos.push({ tipo: 'conoce-la-tabla', fila: desde, cuantas: cuantas(estado, 'ahorrada') });
-  const saltado = saltarLoSabido(estado);
+  const saltado = saltarLoSabido(estado, false);
   return mirarSiHaLlegado({ estado: saltado.estado, sucesos: [...sucesos, ...saltado.sucesos] });
 }
 
@@ -141,6 +148,7 @@ function leer(estado: Estado): Paso {
   const seApunta = esTabla && estado.guarda.tablas;
   const saltado = saltarLoSabido(
     seApunta ? { ...leida, tablas: [...estado.tablas, clave(siguiente)] } : leida,
+    true,
   );
   return mirarSiHaLlegado({
     estado: saltado.estado,

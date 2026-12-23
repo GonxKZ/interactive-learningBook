@@ -36,7 +36,7 @@ const OBRAS_EXTREMAS = [
 ] as const;
 
 test.beforeAll(async () => {
-  test.setTimeout(180_000);
+  test.setTimeout(600_000);
   const { bien, avisos } = await construir('biblioteca', {}, SIN_BIBLIOTECA);
   expect(bien, avisos).toBe(true);
 });

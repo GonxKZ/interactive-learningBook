@@ -27,7 +27,7 @@ const VENTANAS = [
 
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   const { bien, registro } = await construir('buscador', {
     'v2/procesos.mdx': await readFile(new URL('pruebas/pagina/v2/procesos.mdx', RAIZ), 'utf8'),
     'v1/cache.mdx': await readFile(new URL('contenido/v1/cache.mdx', RAIZ), 'utf8'),

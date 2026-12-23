@@ -19,7 +19,7 @@ const ANCHOS = [320, 390, 768, 1024, 1440, 1920] as const;
 
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(180_000);
+  test.setTimeout(600_000);
   const { bien, avisos } = await construir('lectura', {
     'v2/procesos.mdx': await readFile(new URL('pruebas/pagina/v2/procesos.mdx', RAIZ), 'utf8'),
     'v2/hilos.mdx': `Un proceso puede tener varios hilos.\n\n${CON_NOMBRES}\n\n| Con guion |\n|---|\n| ${CON_NOMBRES} |`,

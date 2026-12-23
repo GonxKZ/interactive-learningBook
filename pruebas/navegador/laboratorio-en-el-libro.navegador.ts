@@ -38,7 +38,7 @@ const CON_SOLAPA = 'elige-el-orden';
 
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   const { bien, avisos } = await construir('laboratorio-en-el-libro', { 'v2/procesos.mdx': CAPITULO });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(

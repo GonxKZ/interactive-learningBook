@@ -279,9 +279,20 @@ test('la tabla que se va a otra página al ordenarla se lleva la vista con ella'
 });
 
 test('las líneas que faltan salen a la vista, aunque el botón esté al pie de la página', async ({ page }) => {
+  const boton = page.locator('.salida-resto > summary');
   await abrir(page);
   await llevarAlPie(page, 'figure.salida', '.salida-resto > summary');
-  const boton = page.locator('.salida-resto > summary');
+  // Encima del botón hay siempre las mismas líneas. Para que quede al pie, la página mide lo justo para ellas y para él.
+  const sobra = await boton.evaluate((suyo) => {
+    const hoja = suyo.closest('.paginas');
+    if (hoja === null) throw new Error('No está en el libro');
+    const { paddingBlockEnd } = getComputedStyle(hoja);
+    return (
+      hoja.getBoundingClientRect().bottom - parseFloat(paddingBlockEnd) - suyo.getBoundingClientRect().bottom
+    );
+  });
+  await abrir(page, 1440, 900 - Math.max(0, Math.floor(sobra) - 12));
+  await llevarAlPie(page, 'figure.salida', '.salida-resto > summary');
   await boton.scrollIntoViewIfNeeded();
   await calma(page);
   const antes = await pliegoDe(boton);

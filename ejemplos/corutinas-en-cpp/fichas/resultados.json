@@ -1,0 +1,45 @@
+{
+  "id": "corutinas-en-cpp/fichas",
+  "huella": "894e2fef9265834006f4f52bd06c217d8ee44f0ab856ca66c6d5cc8dc79fdeb6",
+  "huellas": {
+    "manifiesto": "6e1ff66ff02815aaa6e6c68fdf27b9f32a7e7c873ef07f1a8cdd97139216bba9",
+    "archivos": [
+      {
+        "nombre": "generador.hpp",
+        "huella": "65f4005e44d890d1db87e5e222fd0cc37bb73ee572bdaade0321bb026b1d298e"
+      },
+      {
+        "nombre": "fichas.cpp",
+        "huella": "40b037477e14625048ba02c17fb34410e55e0bfd51adba24493f11340fb7a752"
+      },
+      {
+        "nombre": "firma.cpp",
+        "huella": "c5c2a683cb20905f18961d31eb45c341d7d11e13d46dd8f034233c514ca16f29"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:02:16.850Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra fichas.cpp -o fichas && ./fichas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ya tengo el lector\n(empieza a leer)\n  sea\n  total\n  =\n  12\n  +\n  iva\n  ;\n(no hay más texto)\n",
+      "errores": ""
+    },
+    {
+      "id": "firma",
+      "orden": "g++ -std=c++23 -Wall -Wextra firma.cpp -o firma && ./firma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 2 4 6 0 2 4 \n",
+      "errores": ""
+    }
+  ]
+}

@@ -18,9 +18,25 @@ export default definirTermino({
     },
   ],
   lenguajes: {
+    c: {
+      como: 'La norma no dice qué algoritmo usa `qsort`, y ha cambiado de una versión a otra de glibc.',
+    },
     cpp: {
       como: 'Es lo que hay dentro de `std::sort` en libstdc++. La norma no obliga a que sea este.',
       codigo: 'std::sort(v.begin(), v.end());',
+    },
+    java: {
+      como: '`Arrays.sort` con enteros es un quicksort de dos pivotes que también tiene heapsort de reserva.',
+    },
+    python: {
+      como: 'No lo usa. `sort` tiene que ser estable, y mezcla tramos.',
+    },
+    rust: {
+      como: '`sort_unstable` viene de esta familia, y además mira cómo llegan los datos.',
+      codigo: 'v.sort_unstable();',
+    },
+    cuda: {
+      como: 'No se usa. En una GPU se ordena por cifras o por mezcla.',
     },
   },
   vecinos: [

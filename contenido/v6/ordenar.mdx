@@ -1,0 +1,563 @@
+Hay dieciséis millones de enteros al azar en un array. `std::sort` los ordena en algo más de un segundo en este ordenador. Esta función, en un cuarto de segundo:
+
+<Codigo ejemplo="ordenar/radix" archivo="radix.hpp" region="radix" />
+
+Pasa cuatro veces por la lista, y cada vez reparte los números en montones según ocho de sus bits.
+
+<Predice id="cuantas-comparaciones" pregunta="¿Cuántas veces compara dos números para saber cuál es menor?">
+  <Opcion>Más de veinte por número, como `std::sort`</Opcion>
+  <Opcion>Cuatro por número</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+
+En todo el programa no hay ningún `<` entre dos números de la lista. `repartir` mira ocho bits de uno y con eso sabe a cuál de los 256 montones va, sin que le importen los demás. Cómo lo hace está en «Contar en lugar de comparar».
+
+  </Respuesta>
+</Predice>
+
+Quien sí compara tiene un límite, y no depende de lo listo que sea. Con dieciséis millones de números hay que hacer por lo menos 22,5 comparaciones por cada uno. Se demuestra con un dibujo muy pequeño.
+
+## Las preguntas que hacen falta
+
+<Desarrolla tema="cota-inferior-por-comparaciones" />
+
+Ordena tres números, `a`, `b` y `c`, preguntando solo cuál de dos es menor. Según lo que te contesten harás una pregunta u otra, y al final dirás en qué orden van:
+
+<Lamina id="lam-arbol-de-decision" recorrido="tres-preguntas" />
+
+Tres números pueden estar de seis maneras, y cada una tiene que acabar en una hoja distinta. Si dos acabaran en la misma, el programa habría movido los números igual en los dos casos, y uno de los dos estaría mal. Con dos preguntas solo hay cuatro hojas, así que aunque a veces basten, porque las respuestas han sido buenas, alguna de las seis maneras necesita la tercera.
+
+El mismo dibujo vale para cualquier programa que ordene comparando, por raro que sea. Pon una pregunta en cada bifurcación y una respuesta en cada rama. Si en el peor caso hace C preguntas, el árbol tiene 2ᶜ hojas como mucho, y hace falta una por cada manera de colocar n números, que son n! <F id="dpv-2006-ch02" en="p. 63" />.
+
+<Ecuacion id="ec-comparaciones-necesarias" />
+
+Este programa ordena todas las permutaciones de hasta nueve números de tres formas, y apunta la que más comparaciones ha costado:
+
+<Salida ejemplo="ordenar/cota" paso="contar" />
+
+La inserción y la mezcla son las que se contaron en <C id="coste-y-complejidad">Cuánto cuesta calcular</C>. Con nueve números hacen falta 19 comparaciones. La mezcla se queda a dos de ese mínimo. La inserción hace 36, una por cada pareja. `std::sort` hace todavía ocho más, porque con tan pocos también va por inserción y además compara cada número con el primero de todos antes de buscarle sitio, que tiene su motivo y se ve más adelante.
+
+Con una n grande, log₂ n! se parece mucho a n · log₂ n − 1,44 · n. Con un millón de números son 18,6 comparaciones por cada uno. Que la lista venga al azar no ayuda, porque la media tampoco puede bajar de n · log₂ n menos algo proporcional a n <F id="mehlhorn-sanders-2007-toolbox" en="p. 108" />.
+
+## Partir el problema en dos
+
+<Desarrolla tema="divide-y-venceras" />
+
+La inserción hace unas n²/2 comparaciones en el peor caso. Dos mitades son (n/2)²/2 cada una, o sea n²/4 entre las dos. Con partir la lista por el medio ya se ha ahorrado la mitad, y como juntar dos mitades ordenadas cuesta solo una pasada, lo que ha salido a cuenta una vez saldrá también al ordenar cada mitad, y la mitad de cada mitad.
+
+A esa manera de trabajar se la llama *divide y vencerás*. Lo que tarda se escribe con la propia función, porque no se sabe otra cosa de los trozos:
+
+T(n) = 2 · T(n/2) + n
+
+Para resolverla se dibujan los pisos. Arriba hay un trozo de n números, debajo dos de n/2, luego cuatro de n/4. En cada piso se juntan n números entre todos los trozos, y hay log₂ n pisos, que son las veces que se puede partir n por la mitad. En total, n · log₂ n.
+
+Otros algoritmos parten de otra manera. Supón que salen a trozos, cada uno b veces más pequeño, y que juntar los de tamaño n cuesta nᵈ. Al bajar un piso hay a veces más trozos, y cada uno cuesta bᵈ veces menos, así que el trabajo de un piso es el del anterior multiplicado siempre por lo mismo:
+
+<Ecuacion id="ec-trabajo-por-nivel" />
+
+Cuando r vale 1, todos los pisos cuestan igual y el total es uno de ellos por los que haya, nᵈ · log n. Si es menor que 1, cada piso cuesta menos que el de encima y lo que cuenta es el primero, nᵈ. Si es mayor, casi todo el trabajo está en el último, que tiene tantos trozos como n elevado al logaritmo en base b de a <F id="dpv-2006-ch02" en="pp. 59 y 60" />. Es lo que en los libros se llama *teorema maestro*.
+
+Ordenar por mitades tiene a = 2, b = 2 y d = 1, y sale r = 1. Si solo hubiera que seguir con una de las dos mitades, r sería 1/2 y se tardaría lo mismo que en leer la lista un par de veces. Eso también sirve para algo, y sale en «Solo uno de ellos».
+
+## Juntar dos listas que ya están en orden
+
+<Desarrolla tema="mergesort" />
+
+<Define id="mergesort">Mergesort</Define> parte la lista por el medio sin mirar qué hay, ordena cada mitad y las junta. Todo el trabajo está en juntar, y es fácil, porque el menor de todos tiene que ser el primero de una de las dos:
+
+<Codigo ejemplo="ordenar/mezcla" archivo="mezcla.cpp" region="mezclar" />
+
+Aquí hay ocho corredores, con los minutos que ha tardado cada uno y la letra de su nombre. Un trozo de uno ya está en orden, así que se puede empezar por el final y juntarlos de dos en dos, luego de cuatro en cuatro:
+
+<Salida ejemplo="ordenar/mezcla" paso="ejecutar" />
+
+`b`, `d` y `g` han tardado los tres 47 minutos y quedan en el orden en que llegaron. Una ordenación que respeta a los que empatan es una <Define id="ordenacion-estable">ordenación estable</Define>, y esta lo es por un solo signo. `b->minutos < a->minutos` da falso si son iguales, y entonces pasa antes el de la izquierda. Con `<=` pasaría el de la derecha. Los minutos saldrían igual de bien y los corredores, no.
+
+La tabla de debajo son listas al azar. Con un millón hace 18,7 comparaciones por número, y la cota era 18,6. Comparando ya no se puede ganar casi nada.
+
+Lo que da a cambio es otro array igual de grande y una copia de cada número en cada pasada. Puede parecer mucho mover, pero mira por dónde pasa. En este dibujo, que ha hecho un programa apuntando cada casilla que toca mergesort al ordenar 4096 enteros, el tiempo va de izquierda a derecha y las casillas del array, de arriba abajo. El signo dice si se han tocado poco (`.`) o mucho (`#`), y la raya separa los dos arrays.
+
+<Salida ejemplo="ordenar/huellas" paso="mezcla" />
+
+Cada raya inclinada es una pasada. Siempre va hacia delante, casilla a casilla, así que de cada <T id="linea-de-cache">línea</T> que se trae se aprovechan los dieciséis enteros, y la siguiente se puede pedir antes de que haga falta.
+
+## Separar antes para no juntar después
+
+<Desarrolla tema="quicksort-y-particion" />
+
+<Define id="quicksort">Quicksort</Define> pone el trabajo antes. Elige un número, el *pivote*, pone los menores a su izquierda y los mayores a su derecha, y luego ordena cada parte de la misma manera. Al final no hay nada que juntar, y todo ocurre dentro del mismo array <F id="mit-6046j-2015-lec06" en="p. 3" />.
+
+Separar sin usar otro array se puede hacer de dos maneras muy conocidas. Una es la partición de Lomuto:
+
+<Codigo ejemplo="ordenar/particion" archivo="particiones.hpp" region="lomuto" />
+
+La otra es la de Tony Hoare, el que inventó quicksort:
+
+<Codigo ejemplo="ordenar/particion" archivo="particiones.hpp" region="hoare" />
+
+Aquí están las dos con los mismos doce números. Los corchetes son los que se acaban de cambiar.
+
+<Salida ejemplo="ordenar/particion" paso="ver" />
+
+La de Lomuto va juntando los menores al principio, y cada vez que encuentra uno lo cambia por el primero de los otros. El 31 y el 60 van dando saltos hacia la derecha, uno por cada menor que aparece detrás de ellos. La de Hoare pone un dedo en cada punta y los acerca. Cada dedo se para en un número que está en el lado que no es, y al cambiarlos se arreglan los dos de una vez.
+
+<Ejecucion id="ordenar/paso-a-paso" />
+
+Cuántos intercambios hace cada una se puede saber sin ejecutar nada. Llama x a la parte de la lista que es menor que el pivote. Lomuto mueve todos esos números, x · n. Hoare solo mueve los que habían caído en la parte de los mayores, que con una lista al azar son x · (1 − x) · n. Si el pivote está justo en medio, la mitad. Y si es uno cualquiera, de media son n/2 frente a n/6.
+
+Lo que de verdad las separa son los repetidos. Toma diez mil números iguales.
+
+<Predice id="todos-iguales" pregunta="¿Con cuál de las dos particiones se queda atascado quicksort?">
+  <Opcion>Con la de Hoare</Opcion>
+  <Opcion correcta>Con la de Lomuto</Opcion>
+  <Opcion>Con ninguna</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ordenar/particion" paso="contar" />
+
+Son las dos últimas filas, y la columna «niveles» dice cuántas llamadas hay abiertas a la vez. Ninguno es menor que el pivote, así que Lomuto los deja a todos en el mismo lado, aparta uno y vuelve a empezar con 9999. En total, cincuenta millones de comparaciones.
+
+Hoare para los dos dedos en cada número, aunque sea igual que el pivote, y hace 64 608 intercambios que no cambian nada. Gracias a eso los dedos se encuentran en el medio.
+
+  </Respuesta>
+</Predice>
+
+Por eso la partición de Hoare compara con `<` en los dos lados. Pararse en los iguales parece perder el tiempo, y es lo que reparte los empates entre los dos lados. Con dieciséis valores distintos, Lomuto hace diecinueve veces más comparaciones que Hoare. Y una columna que se repite mucho (un código postal, una categoría, un año) es de lo más corriente.
+
+Ninguna de las dos es estable. Un intercambio puede llevar a alguien de una punta a otra por encima de todos los que empatan con él.
+
+## El pivote, a suertes
+
+<Desarrolla tema="quicksort-aleatorio" />
+
+Con números distintos, todo depende de dónde caiga el pivote. Quien coge siempre el primero descubre que la peor lista posible es la que ya estaba en orden:
+
+<Salida ejemplo="ordenar/pivote" paso="contar" />
+
+El primero es entonces el menor de todos. Los demás van al mismo lado, y se repite con uno menos hasta que no queda ninguno. La suma es n(n − 1)/2, las mismas que la inserción en su peor caso, y listas casi en orden hay por todas partes.
+
+Con el pivote al azar ese caso no desaparece, pero deja de haber una lista mala. La suerte la pone el programa y no quien trae los números, así que la media es la misma para cualquier entrada <F id="mit-6046j-2015-lec06" en="p. 4" />. El curso del MIT lo demuestra con una versión que llama «paranoica», que vuelve a sortear hasta que cada lado se queda con una cuarta parte por lo menos. La mitad de los números sirven, así que de media bastan dos sorteos <F id="mit-6046j-2015-lec06" en="pp. 4 y 5" />.
+
+La media exacta se saca mirando a los números por parejas. Numéralos según el sitio que tendrán al final, y piensa en el que hará i y el que hará j. Solo se comparan si uno de los dos es el pivote mientras están en el mismo trozo. Mientras los pivotes salgan de fuera de ese tramo, los dos siguen juntos, y el primero que salga de dentro lo decide todo. Si es uno de los dos, se comparan. Si es uno de los que hay entre medias, cada uno va a un lado y ya no se vuelven a ver. En el tramo hay j − i + 1 números y todos tienen la misma probabilidad de salir, así que se comparan con probabilidad 2/(j − i + 1) <F id="mehlhorn-sanders-2007-toolbox" en="p. 111" />.
+
+Dos vecinos se comparan siempre. El primero y el último de un millón, dos veces de cada millón. Al sumar todas las parejas queda esto:
+
+<Ecuacion id="ec-quicksort-al-azar" />
+
+En logaritmos de base dos son 1,39 · n · log₂ n, así que por elegir al azar se paga un 39 % más. La fórmula se pasa un poco. La suma completa da 155 772 con diez mil números, y la media de los mil intentos de la tabla es 155 586. El peor de esos mil ha hecho un 19 % más. Para llegar a los cincuenta millones de la segunda columna habría que sacar casi siempre el menor o el mayor de los que quedan.
+
+## Cuando los cortes salen mal
+
+<Desarrolla tema="introsort" />
+
+`std::sort` no sortea nada. <Epi c="implementacion">En libstdc++ mira tres números, el segundo, el de en medio y el último, y se queda con el mediano de los tres.</Epi> Sale más barato, y si la lista está en orden o del revés acierta de lleno. A cambio, vuelve a haber listas malas, y se pueden fabricar.
+
+En 1999, Douglas McIlroy publicó un programa que las hace sin conocer el código del que quiere fastidiar. Le da a ordenar unas casillas vacías, y no les pone número hasta que le preguntan por dos de ellas. Entonces decide lo que más estorbe:
+
+<Codigo ejemplo="ordenar/enemigo" archivo="enemigo.cpp" region="enemigo" />
+
+La que sale en muchas preguntas seguidas tiene que ser el pivote. A esa le toca un número pequeño, menor que todas las que siguen vacías, y casi toda la lista cae en el mismo lado.
+
+<Salida ejemplo="ordenar/enemigo" paso="contar" />
+
+La columna «quicksort» usa la misma partición que `std::sort` y nada más. Con 64 000 números hace mil millones de comparaciones, y `std::sort`, tres. Su truco se llama <Define id="introsort">introsort</Define>:
+
+<Codigo ejemplo="ordenar/introsort" archivo="introsort.hpp" region="introsort" />
+
+<Codigo ejemplo="ordenar/introsort" archivo="introsort.hpp" region="bucle" />
+
+Lleva la cuenta de los cortes que hay desde la lista entera hasta cada trozo. Si llegan al doble de log₂ n y el trozo todavía tiene más de dieciséis números, se termina con <T id="heapsort">heapsort</T>, que no tiene listas malas. Los de dieciséis o menos se dejan como están, y al acabar se pasa una inserción por el array entero, que sale barata porque a nadie le faltan más de quince casillas para llegar a su sitio.
+
+¿Es esto lo que hace la biblioteca? Para saberlo, los dos ordenan siete listas de un millón de números contando comparaciones. Una de ellas va del 0 al 524 287 en orden y, detrás, otra vez del 0 al 524 287.
+
+<Predice id="dos-mitades" pregunta="¿Cuántas comparaciones hace `std::sort` con esa lista?">
+  <Opcion>Muchas menos que con una al azar</Opcion>
+  <Opcion>Más o menos las mismas</Opcion>
+  <Opcion correcta>El doble</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ordenar/introsort" paso="comparar" />
+
+Son 55,9 por número frente a 25,6, y casi todos acaban en heapsort.
+
+  </Respuesta>
+</Predice>
+
+Las siete cuentas salen idénticas, hasta la última cifra, así que el programa de arriba hace lo mismo que el de la biblioteca. Con las dos mitades en orden el pivote sale muy mal, y se puede ver corte a corte:
+
+<Salida ejemplo="ordenar/introsort" paso="cortes" />
+
+El segundo número de la lista es el 1, el de en medio es un 0 y el último, 524 287. El mediano es el 1, y a la izquierda quedan cuatro números. En lo que queda pasa lo mismo, y cada corte quita solo el doble que el anterior. Llegar a la mitad son diecisiete cortes, y ahí empieza otra vez por la otra punta. El límite con un millón es cuarenta.
+
+Una lista así sale al pegar dos que ya estaban en orden, que no es nada rebuscado. Aun con ella `std::sort` cumple, porque la norma le pide <Epi c="norma">del orden de N · log N comparaciones, sea cual sea la entrada</Epi> <F id="08-spec-2026-eel-alg-sorting" en="[sort], párr. 5" />.
+
+Si heapsort no tiene listas malas, se podría usar siempre. Este es el dibujo de `std::sort` con los 4096 enteros de antes:
+
+<Salida ejemplo="ordenar/huellas" paso="rapida" />
+
+Y este, el de heapsort:
+
+<Salida ejemplo="ordenar/huellas" paso="monticulo" />
+
+`std::sort` cruza el array entero, luego un trozo, luego un trozo de ese trozo, y no sale de él hasta que lo acaba, así que por pequeña que sea la caché llega un momento en que el trozo cabe. La raya fina que baja al final es la inserción. Heapsort está en todas partes durante todo el rato. Con un millón de enteros y una caché de 32 KiB imitada por programa, se nota en las líneas que hay que traer:
+
+<Salida ejemplo="ordenar/huellas" paso="lineas" />
+
+## Una partición sin ningún `if`
+
+<Desarrolla tema="particion-sin-saltos" />
+
+El mejor pivote es el que deja la mitad a cada lado, y con él la pregunta «¿es menor?» sale que sí la mitad de las veces. El procesador no espera a la respuesta, porque para cuando llegue habría podido hacer muchas otras cosas. Adivina por qué lado del `if` se irá y sigue adelante, como se cuenta en <C id="prediccion-de-saltos">Adivinar el camino</C>, y aquí adivina tan bien como una moneda.
+
+La partición de Lomuto se puede escribir para que no haya nada que adivinar:
+
+<Codigo ejemplo="ordenar/sin-saltos" archivo="particion.hpp" region="con-salto" />
+
+<Codigo ejemplo="ordenar/sin-saltos" archivo="particion.hpp" region="sin-salto" />
+
+La segunda cambia siempre los dos números, haga falta o no. La comparación da un 0 o un 1, y eso se suma a la cuenta de los menores. Si no era menor, la cuenta no avanza, y lo que se ha movido son dos números del mismo lado. Esto es <Define id="codigo-sin-saltos">código sin saltos</Define>, *branchless* en inglés <F id="slotin-2022-alg13-branchless_programming" en="«Predication»" />. En el ensamblador se ve qué ha desaparecido:
+
+<RayosX id="rx-particion-sin-saltos" />
+
+Un programa que imita al procesador y a su adivino ha contado esto al partir una sola vez un millón de números:
+
+<Salida ejemplo="ordenar/sin-saltos" paso="contar" />
+
+Por cada mil números hace 2500 instrucciones más y se ahorra 500 fallos, y cada fallo tira a la basura lo que se había adelantado. Con la lista en orden no hay fallos que ahorrar, porque la respuesta es siempre la misma, y solo quedan las instrucciones de más. En una prueba parecida, Sergey Slotin pasa de unos 14 ciclos por número a unos 7, y calcula que el `if` solo gana si se acierta más de tres de cada cuatro veces <F id="slotin-2022-alg13-branchless_programming" en="«Predication» y «When Predication Is Beneficial»" />.
+
+<Instrumento id="ins-particion-sin-saltos" />
+
+Falta ponerlo dentro de un quicksort entero. En esta tabla, las columnas «con salto» y «sin salto» son el mismo programa con una partición o con la otra. Los números son nanosegundos por elemento, y cada fila es un tamaño de lista:
+
+<Salida ejemplo="ordenar/tiempos" paso="por-tamano" />
+
+Con dieciséis números no se parte nada y las dos tardan igual. De 8192 en adelante, la que no salta tarda menos de la mitad aunque ejecute más instrucciones. Más de la mitad del tiempo se iba en saltos mal adivinados.
+
+<Nota titulo="Cómo está medido">
+
+Cada número es la tanda más rápida de cinco, compilando con GCC 15.2 y `-O2`. El ordenador estaba haciendo otras cosas a la vez y todas las columnas salen altas. Sirven para compararlas entre sí. Sin nada más en marcha, `std::sort` tarda 1,1 segundos con los dieciséis millones y radix, 0,26.
+
+</Nota>
+
+## Mirar antes de trabajar
+
+<Desarrolla tema="ordenar-mirando-los-datos" />
+
+`std::sort` hace las mismas comparaciones con una lista que ya está en orden que con una al azar, unas veinticinco por número. Comprobar que está en orden costaba una.
+
+Los dos de Rust, `sort` y `sort_unstable`, sí lo comprueban. Con el millón de números en orden hacen exactamente una comparación por número, y con ellos al revés, también. Si solo hay dieciséis valores distintos, cinco, cuando `std::sort` hace dieciocho. <Epi c="implementacion">`sort_unstable` es de Lukas Bergdoll y Orson Peters, se llama ipnsort, y su documentación promete un tiempo proporcional a n · log k cuando hay k valores distintos.</Epi> Con dieciséis, log₂ k son cuatro.
+
+Las ideas vienen de pdqsort, que Peters había escrito antes para C++ como una ampliación del introsort (github.com/orlp/pdqsort). Es el mismo quicksort, y después de cada partición se fija en cómo ha salido.
+
+Si no ha habido que cambiar a nadie de sitio, sospecha que el trozo ya venía en orden y prueba a terminarlo por inserción, y en cuanto ve que hay que mover más de unos pocos lo deja y sigue como si nada. Perder esa apuesta le cuesta muy poco, y ganarla le ahorra todos los cortes que quedaban.
+
+Con los repetidos aprovecha algo que ya se sabe. A la izquierda de cada trozo hay un número que es menor o igual que todos los del trozo, porque fue el que lo separó. Si el pivote nuevo es igual que ese, en el trozo no puede haber ninguno menor, así que se apartan todos los que sean iguales y no se vuelven a mirar. Cada valor distinto se quita de en medio de una vez, y de ahí sale el log k.
+
+Y si una partición deja a un lado menos de la octava parte, cambia de sitio cuatro números en cada lado, para romper el dibujo que estaba engañando al pivote. Heapsort sigue detrás por si pasa muchas veces. Con las dos mitades en orden, `sort_unstable` hace 24,8 comparaciones por número en lugar de 55,9.
+
+## Los que empatan
+
+<Desarrolla tema="tramos-y-estabilidad" />
+
+Vuelve a la carrera. Se quiere la lista por minutos y, si dos empatan, por nombre. Se podría escribir un comparador que mire las dos cosas. Con una ordenación estable basta con ordenar primero por nombre y después por minutos, porque en la segunda nadie adelanta a otro con el que empata. Es lo que uno espera al pulsar en una tabla la cabecera de una columna y luego la de otra.
+
+<Diseccion id="dis-ordenar-por-una-clave" />
+
+`std::stable_sort` es un mergesort. La norma le deja hacer <Epi c="norma">N · log N comparaciones si encuentra memoria para el otro array, y N · log² N si no</Epi> <F id="08-spec-2026-eel-alg-sorting" en="[stable.sort], párr. 5" />. <Epi c="implementacion">En libstdc++ empieza ordenando trozos de siete por inserción.</Epi>
+
+<Salida ejemplo="ordenar/patrones" paso="cpp" />
+
+Con la lista en orden hace casi la mitad que con una al azar. No es que se haya dado cuenta. Al mezclar dos trozos en orden se acaba siempre antes el de la izquierda, y el resto del otro se copia sin preguntar.
+
+Otros sí buscan lo que ya está hecho. Un *tramo* es un trozo que venía en orden. Se recorre la lista apuntando dónde empieza y dónde acaba cada uno, y luego se mezclan entre ellos. Así trabaja la que lleva Python desde hace más de veinte años, que Tim Peters llamó timsort (lo cuenta en `Objects/listsort.txt`, dentro del código de CPython), y también la estable de Rust. Las dos mitades en orden son dos tramos. Se encuentran con una comparación por número, se mezclan con otra, y `sort` termina con dos.
+
+Un tramo al revés también se aprovecha, dándole la vuelta. Falta probar uno con repetidos. Un millón de números, de mayor a menor, y cada uno sale dos veces, como en 8 8 7 7 6 6.
+
+<Predice id="al-reves-por-parejas" pregunta="¿Cuántas comparaciones por número hace `sort`, la estable de Rust?">
+  <Opcion>Una</Opcion>
+  <Opcion>Dos</Opcion>
+  <Opcion correcta>Casi veintidós</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ordenar/patrones" paso="rust" />
+
+Tantas como con la lista al azar. Sin los repetidos, en la fila «al revés», hacía una.
+
+  </Respuesta>
+</Predice>
+
+Al darle la vuelta, los dos 8 cambiarían de orden entre ellos, y como una ordenación estable no puede hacer eso, solo se fía de los tramos en los que cada número es menor que el anterior, sin ningún empate. Aquí el más largo de esos tiene dos números. La estabilidad la paga quien ordena, y a veces sale así de cara.
+
+## Contar en lugar de comparar
+
+<Desarrolla tema="ordenacion-por-recuento" />
+
+Ahora de cada corredor solo interesa la categoría, que es 0, 1 o 2. No hay que comparar a nadie con nadie. Se cuenta cuántos hay de cada una. Si son tres de la 0 y dos de la 1, los de la 1 empiezan detrás de tres casillas y los de la 2, detrás de cinco. Con eso se vuelve a recorrer la lista, y cada uno va a la primera casilla que quede libre entre las de su categoría.
+
+<Codigo ejemplo="ordenar/radix" archivo="radix.hpp" region="recuento" />
+
+<Salida ejemplo="ordenar/radix" paso="categorias" />
+
+El primer bucle es el histograma, el segundo suma lo que va antes de cada montón y el tercero reparte. Son dos pasadas por la lista y una por los montones, y ahí se acaba el trabajo <F id="mehlhorn-sanders-2007-toolbox" en="p. 116" />.
+
+La cota del principio sigue siendo verdad. Valía para quien solo puede preguntar cuál de dos es menor, y aquí se pregunta otra cosa. La clave dice por sí sola en qué montón va, y de una pregunta salen tantas ramas como montones haya, en lugar de dos.
+
+Es además estable, porque la segunda pasada va de izquierda a derecha y el primero que llega ocupa la primera casilla de los suyos. En <C id="scan-e-histograma">Sumas de prefijos, histogramas y ordenar</C> estos tres bucles se reparten entre miles de hilos.
+
+El límite está en los montones. Para ordenar enteros de 32 bits de una vez harían falta más de cuatro mil millones de contadores.
+
+## Cifra a cifra
+
+<Desarrolla tema="radix-sort" />
+
+En lugar de repartir por el número entero se puede repartir por una de sus cifras, y luego por otra. Con tres cifras decimales:
+
+<Salida ejemplo="ordenar/radix" paso="cifras" />
+
+Se empieza por las unidades, que parece justo lo contrario de lo que habría que hacer. Al repartir por las decenas, los que tienen la misma quedan como estaban, y estaban por unidades, así que después de cada reparto la lista está en orden si solo se miran las cifras que ya han pasado. Funciona porque cada reparto es estable, y con uno que no lo fuera se perdería lo hecho <F id="mehlhorn-sanders-2007-toolbox" en="p. 117" />.
+
+Es un <Define id="radix-sort">radix sort</Define>. El que empieza por la cifra que menos pesa se llama LSD, *least significant digit*. Es más viejo que los ordenadores. Procesar el censo de Estados Unidos de 1880 había ocupado a 1500 personas durante siete años, y Herman Hollerith hizo para el de 1890 unas máquinas que contaban y clasificaban <F id="mehlhorn-sanders-2007-toolbox" en="p. 99" />. Cada vuelta de aquellas clasificadoras era uno de estos repartos <F id="mehlhorn-sanders-2007-toolbox" en="p. 117" />.
+
+La función del principio usa bytes. Hay 256 montones, y un entero de 32 bits tiene cuatro cifras. Este es su dibujo:
+
+<Salida ejemplo="ordenar/huellas" paso="radix" />
+
+En cada reparto, el array que se lee tiene dos rayas, la de contar y la de repartir. En el otro solo hay una nube, porque se escribe en 256 sitios a la vez. Aun así cada montón se llena seguido. Mientras quepa en la caché una línea de cada uno, y 256 líneas son 16 KiB, ninguna se tira a medio llenar. Con 11 bits bastarían tres repartos, pero serían 2048 montones y 128 KiB.
+
+En la tabla de las líneas, radix trae alguna más que `std::sort`, 0,95 por número en lugar de 0,64. La diferencia está en lo demás. Sin contar los contadores, toca la memoria doce veces por número, tres en cada reparto, y `std::sort`, sesenta. Y no hay ningún salto que dependa de los datos, así que no se falla ninguno. De ahí sale que ordene dieciséis millones en la cuarta parte de tiempo.
+
+<Instrumento id="ins-radix-por-pasadas" />
+
+En la primera fila de la tabla de tiempos, con dieciséis números, pasa lo contrario, y radix tarda varias veces más que cualquiera. Cada reparto pone a cero 256 contadores y luego los suma, aunque solo haya que repartir dieciséis números. Las claves largas también le hacen daño. Con 64 bits son ocho repartos, y si son cadenas de texto de distinto largo no hay una última letra por la que empezar.
+
+Con los `int` negativos hay un detalle. Su bit más alto vale 1, y un reparto que solo mire bits los pondría detrás de los positivos. Se arregla dándole la vuelta a ese bit antes de usarlo.
+
+## Lo que promete un comparador
+
+<Desarrolla tema="orden-debil-estricto" />
+
+`std::sort` hace 25 comparaciones por número, y con un millón de números hay medio billón de parejas. Casi todas las deduce. Si `a` va antes que `b` y `b` va antes que `c`, da por hecho que `a` va antes que `c`, y no lo pregunta.
+
+La norma dice qué puede dar por hecho. El comparador tiene que ser un <Define id="orden-debil-estricto">orden débil estricto</Define> <F id="08-spec-2026-eel-alg-sorting" en="[alg.sorting.general], párr. 3 y 4" />. Nadie va antes que sí mismo, y «va antes que» pasa de uno a otro. Hay otra condición de la que casi nadie se acuerda, que también pase de uno a otro empatar. Dos empatan si ninguno va antes que el otro. Si `a` empata con `b` y `b` con `c`, `a` tiene que empatar con `c`.
+
+Con números de coma flotante falla justo esa. Dos corredores han abandonado, y sus minutos son un <T id="nan">NaN</T>:
+
+<Codigo ejemplo="ordenar/comparador" archivo="nan.cpp" region="abandonos" />
+
+<Salida ejemplo="ordenar/comparador" paso="nan" />
+
+Cualquier comparación con un NaN da falso, como se vio en <C id="coma-flotante">Números con coma</C>. El NaN empata entonces con el 41 y también con el 61, y el 41 y el 61 no empatan. En la primera fila el 49 y el 55 han acabado al final, detrás del 61. Y ha habido suerte, porque <Epi c="norma">con un comparador que no cumple la condición el comportamiento no está definido</Epi> <F id="08-spec-2026-eel-alg-sorting" en="[alg.sorting.general], párr. 3" />. `std::strong_order` sí sabe dónde poner los NaN, y a estos los deja al final.
+
+El otro error es mucho más corriente, y consiste en escribir `<=`:
+
+<Codigo ejemplo="ordenar/comparador" archivo="iguales.cpp" region="iguales" />
+
+<Salida ejemplo="ordenar/comparador" paso="iguales" />
+
+Son veinte números iguales, y `std::sort` ha leído detrás del vector. En la partición, el dedo de la izquierda avanza mientras encuentre menores que el pivote y no mira si se ha acabado el array. No le hace falta, porque el pivote es el mediano de tres y en el trozo se ha quedado al menos uno que no es menor que él. Con `<=` y todos iguales, todos pasan por menores y el dedo sigue de largo. La función lo avisa en su nombre, `__unguarded_partition`, partición sin vigilar.
+
+La inserción se ahorra la misma vigilancia. Primero compara el número nuevo con el del principio. Si no es menor que él, puede ir hacia atrás sin comprobar dónde empieza el array, porque el primero lo parará. Era la comparación de más que hacía `std::sort` con las listas pequeñas.
+
+Mientras se desarrolla, GCC lo dice mejor si se compila con `-D_GLIBCXX_DEBUG`:
+
+<Salida ejemplo="ordenar/comparador" paso="avisa" />
+
+En Rust, `sort` no compila con una lista de `f32`, porque ese tipo no es `Ord`, y hay que decir qué se hace con los NaN, por ejemplo con `f32::total_cmp`. A quien escribe un comparador que se contradice, su documentación le avisa de que el programa puede entrar en pánico, pero la lista seguirá teniendo los mismos elementos.
+
+## Solo uno de ellos
+
+<Desarrolla tema="seleccion" />
+
+Si se quiere saber quién ha quedado en el puesto quinientos mil, ordenar a todos es demasiado. Quicksort parte la lista, y el que se busca está en uno de los dos lados. El otro se puede olvidar:
+
+<Codigo ejemplo="ordenar/k-esimo" archivo="k-esimo.cpp" region="quickselect" />
+
+Es *quickselect*. En los pisos del principio, a vale 1 porque solo se sigue con un trozo, y r queda en 1/2 si el pivote cae en medio. El segundo piso cuesta la mitad que el primero, el tercero, la cuarta parte, y todos juntos no llegan a dos pasadas. Con un pivote cualquiera la mitad de las veces se quita al menos un cuarto de la lista, y la suma sigue siendo proporcional a n <F id="dpv-2006-ch02" en="pp. 64 a 66" />.
+
+<Salida ejemplo="ordenar/k-esimo" paso="contar" />
+
+En C++ es `std::nth_element`, que promete <Epi c="norma">un tiempo lineal de media</Epi> <F id="08-spec-2026-eel-alg-sorting" en="[alg.nth.element], párr. 5" />. Además deja a la izquierda todos los que no son mayores, sin ordenar, que es justo lo que hace falta para quedarse con los mejores mil. Rust llama a la suya `select_nth_unstable`, y promete tiempo lineal siempre. Si los pivotes le salen mal pasa a otra manera de elegirlos, la mediana de medianas, que cuesta más y nunca falla.
+
+Para los diez primeros, y ya en orden, está `std::partial_sort`. Guarda los diez mejores en un <T id="monticulo">montículo</T>, y a casi todos los demás les basta una comparación con el peor de los diez para quedarse fuera. Hasta la mitad de la lista, en cambio, hace diecisiete por número.
+
+## Cuando no caben
+
+<Desarrolla tema="ordenacion-externa" />
+
+Un archivo tiene 256 MiB de números y solo hay 8 MiB de memoria. En lo que se tarda en leer un bloque del disco caben muchísimas comparaciones, así que se cuentan solo los bloques que van y vienen. Es el <T id="modelo-de-memoria-externa">modelo de memoria externa</T> <F id="slotin-2022-alg-08_external_memory_model" en="«Cache-Aware Model»" />.
+
+La <Define id="ordenacion-externa">ordenación externa</Define> empieza llenando la memoria, ordenándola como sea y escribiéndola. Se repite hasta el final del archivo, y quedan 32 tramos de 8 MiB. Para mezclarlos no hace falta tenerlos enteros. De cada uno solo interesa el primer número que le queda, así que basta con tener en memoria el bloque por el que va, y de esos caben los 32 a la vez:
+
+<Codigo ejemplo="ordenar/externa" archivo="externa.cpp" region="mezclar" />
+
+Sacar el menor de 32 una y otra vez es el trabajo de una <T id="cola-de-prioridad">cola de prioridad</T>. Cuando se gasta un bloque se lee el siguiente del mismo tramo.
+
+<Salida ejemplo="ordenar/externa" paso="ejecutar" />
+
+Mezclando de dos en dos hacen falta cinco pasadas, y cada una lee y escribe el archivo entero. Con los 32 a la vez basta una.
+
+<Ecuacion id="ec-bloques-de-una-ordenacion" />
+
+Cuántos tramos se pueden mezclar de golpe depende de cuántos bloques caben en la memoria, M/B. Con una sola mezcla se llega hasta n = M²/B <F id="mehlhorn-sanders-2007-toolbox" en="p. 120" />. Con 16 GiB de memoria y bloques de 1 MiB son 256 TiB, y por eso casi nadie tiene que hacer dos.
+
+Las mismas cuentas sirven un piso más arriba, con la caché en el sitio de la memoria y la memoria en el del disco. Hay una manera de ordenar que mueve igual de pocos bloques sin saber lo que miden M ni B, y está en <C id="sin-conocer-la-cache">Algoritmos que no conocen la caché</C>.
+
+## Cuál usar
+
+<Desarrolla tema="patrones-de-entrada" />
+
+Aquí están los cinco con dieciséis millones de enteros y siete maneras de llegar. Son milisegundos. Las tres primeras columnas son de C++ y las otras dos, de Rust:
+
+<Salida ejemplo="ordenar/tiempos" paso="por-patron" />
+
+`std::sort` hace casi las mismas comparaciones en las dos primeras filas y en la segunda tarda varias veces menos. Con la lista en orden se adivinan todos los saltos. La peor de las suyas es la última, la de heapsort.
+
+`sort_unstable` tarda con los números al azar mucho menos que `std::sort`, y solo hace un 20 % menos de comparaciones. Lo que se ahorra son saltos fallados. Aquí están contados al ordenar un millón:
+
+<Salida ejemplo="ordenar/fallos" paso="cpp" />
+
+<Salida ejemplo="ordenar/fallos" paso="rust" />
+
+En orden y al revés tarda lo que se tarda en leer la lista. `sort`, la estable, gana a todas con las dos mitades, que para ella son dos tramos.
+
+Radix hace siempre lo mismo y le da casi igual cómo vengan. Con enteros al azar es el más rápido de los cinco, y con una lista que ya estaba en orden ha perdido toda la ventaja.
+
+Para enteros por millones, y si hay sitio para otro array, radix. Para lo demás, la de la biblioteca, vigilando que el comparador diga que no cuando dos empatan. La estable, si el orden de los que empatan significa algo o si la lista se ha hecho pegando trozos que ya estaban en orden. Si solo se quieren los primeros, `std::partial_sort` o `std::nth_element`.
+
+Todas estas tablas ordenan enteros, y comparar dos enteros es una instrucción. Con nombres de archivo que empiezan todos por la misma carpeta, cada comparación tiene que pasar por encima de lo que comparten antes de encontrar la primera letra distinta. Ahí vuelve a mandar cuántas se hacen, y el que se queda a un paso de la cota es mergesort.
+
+## Ejercicios
+
+<Ejercicio id="media-lista-basta" titulo="Con media lista basta" tipo="lapiz">
+
+Demuestra que log₂ n! es mayor o igual que (n/2) · log₂ (n/2), sin usar la aproximación con 1,44. ¿Por qué basta con eso para decir que ordenar comparando es del orden de n · log n?
+
+<Pista>
+
+n! es un producto de n números. Quédate con la mitad mayor.
+
+</Pista>
+
+<Solucion>
+
+En 1 · 2 · … · n, por lo menos n/2 factores valen n/2 o más. Si se tiran los demás, que valen al menos 1, el producto no crece, y queda n! ≥ (n/2) elevado a n/2. El logaritmo baja el exponente y sale lo que se pedía.
+
+(n/2) · log₂ (n/2) es la mitad de n · log₂ n menos n/2. Con n grande lo que se resta no cuenta, y queda la mitad de n · log₂ n. La cota de verdad es casi el doble, pero para saber cómo crece da igual la constante. Es el argumento que usa el libro de Dasgupta, Papadimitriou y Vazirani <F id="dpv-2006-ch02" en="p. 63" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="en-tres-trozos" titulo="Mergesort en tres trozos" tipo="lapiz">
+
+Alguien propone partir la lista en tres en lugar de en dos y mezclar los tres a la vez. Escribe la recurrencia y di cuánto vale r. ¿Hace menos comparaciones? ¿Y menos copias?
+
+<Pista>
+
+Para saber cuál es el menor de tres hacen falta dos comparaciones.
+
+</Pista>
+
+<Solucion>
+
+T(n) = 3 · T(n/3) + n, y r = 3/3¹ = 1. Crece igual que el de siempre.
+
+Los pisos son log₃ n, que es 0,63 · log₂ n. Cada piso copia los n números una vez, así que hay un 37 % menos de copias. Las comparaciones son dos por número y piso, 2 · 0,63 = 1,26 veces las del de dos trozos. Empeora en lo que se cuenta casi siempre y mejora en lo que se mueve.
+
+Cuando lo caro es mover, conviene seguir por ahí. Con 32 trozos hay un solo piso donde había cinco, y es lo que hace la ordenación externa. Las comparaciones no se disparan, porque una cola de prioridad con 32 candidatos tiene cinco pisos y saca el menor sin compararlos a todos.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="el-doble-de-intercambios" titulo="El doble de intercambios" tipo="instrumento">
+
+Busca una lista y un pivote con los que la partición de Lomuto haga más o menos el doble de intercambios que la de Hoare. Después busca otra con la que la diferencia sea de diez veces.
+
+<Instrumento id="ins-particion-sin-saltos" />
+
+<Pista>
+
+Lomuto hace x · n y Hoare, x · (1 − x) · n.
+
+</Pista>
+
+<Solucion>
+
+El cociente es 1/(1 − x). Vale 2 cuando x = 1/2, con el pivote en medio de una lista bien mezclada. Para que valga 10, x tiene que ser 0,9, y el pivote ser mayor que nueve de cada diez. Lomuto mueve entonces casi todos los números, y Hoare solo a los pocos menores que habían caído en la última décima parte.
+
+La cuenta de Hoare supone que los menores están repartidos por toda la lista. Con una que ya esté en orden no mueve a ninguno, y Lomuto cambia cada menor consigo mismo.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="con-algo-detras" titulo="Radix con algo detrás de cada clave" tipo="codigo">
+
+El radix de este capítulo ordena enteros sueltos. Casi siempre cada clave lleva algo detrás, el número de una fila o un puntero. Haz una versión que ordene parejas de clave y valor, y comprueba que es estable. ¿Con qué listas la probarías?
+
+<Pista>
+
+`repartir` ya es una plantilla y recibe la función que saca la cifra. Para saber si es estable tiene que haber empates.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="ordenar/pares" archivo="pares.cpp" region="pares" />
+
+Para probarla se compara con `std::stable_sort`, que se sabe que lo es, con muchas listas pequeñas al azar:
+
+<Codigo ejemplo="ordenar/pares" archivo="pares.cpp" region="probar" />
+
+<Salida ejemplo="ordenar/pares" paso="probar" />
+
+Con claves de 32 bits al azar y tres mil parejas no habría casi ningún empate, y una versión que no fuera estable pasaría la prueba. Por eso las claves se sacan de un grupo que a veces es de una sola y otras veces enorme. El valor es la posición en la que estaba, y así cualquier cambio entre iguales se nota.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="al-final-o-en-el-momento" titulo="Al final o en el momento" tipo="codigo">
+
+El introsort de libstdc++ deja sin ordenar los trozos de dieciséis o menos y al terminar da una sola pasada de inserción por todo el array. Escribe la otra versión, que ordena cada trozo en cuanto sale. Las comparaciones son casi las mismas. ¿Cuál trae menos líneas a la caché con un millón de enteros?
+
+<Pista>
+
+¿Dónde está un trozo de dieciséis números en el momento en que se acaba de partir?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="ordenar/insercion" archivo="lineas.cpp" region="insercion" />
+
+<Salida ejemplo="ordenar/insercion" paso="lineas" />
+
+La que ordena en el momento trae 62 líneas menos por cada mil números, casi las que ocupan mil enteros, que son 62,5. El trozo recién partido está en la caché. Si se deja para el final, cuando le toca ya se ha ido, y la última pasada tiene que volver a traer el array entero. Mehlhorn y Sanders lo cuentan igual en una nota. La pasada única ejecuta menos instrucciones, y aun así la otra gana en las máquinas de hoy <F id="mehlhorn-sanders-2007-toolbox" en="p. 111, nota 3" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cual-para-cada-uno" titulo="Cuál para cada uno" tipo="diseno">
+
+Di con qué ordenarías cada cosa y qué comprobarías antes de decidirte:
+
+1. Las puntuaciones de cien millones de partidas, enteros de 32 bits, para guardarlas en orden.
+2. Un registro de cien mil líneas que ya está por fecha, salvo unas pocas que llegaron tarde.
+3. Las veinte canciones más escuchadas de un millón.
+4. Una tabla de clientes que se ordena por ciudad después de haberla ordenado por apellido.
+5. Los usuarios de una web, por el nombre que ha elegido cada uno, con un servidor al que cualquiera puede mandar datos.
+
+<Pista>
+
+En cada caso, ¿qué es lo caro? Puede ser comparar, mover, fallar saltos o que alguien venga con mala intención.
+
+</Pista>
+
+<Solucion>
+
+1. Radix. La clave es corta y hay muchísimas. Hay que comprobar que caben otros 400 MB para el segundo array.
+2. Una que busque tramos, como `sort` de Rust o la de Python. En C++, `std::stable_sort` hace menos comparaciones que `std::sort` con una lista casi en orden, y se ve en la fila «en orden, y mil sueltos».
+3. `std::partial_sort`, o un montículo de veinte si las canciones van llegando de una en una.
+4. Una estable. Con `std::sort` se perdería el orden de los apellidos dentro de cada ciudad, y solo a veces, que es peor.
+5. Cualquiera que tenga un peor caso de n · log n, y todas las de este capítulo que vienen en una biblioteca lo tienen. Un quicksort escrito en casa, con el pivote en un sitio fijo, se puede bloquear con una lista hecha para eso. Hay que fijarse además en lo que cuesta comparar, porque los nombres pueden ser muy largos y empezar todos igual.
+
+</Solucion>
+</Ejercicio>

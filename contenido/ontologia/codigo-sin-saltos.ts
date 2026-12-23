@@ -26,9 +26,19 @@ export default definirTermino({
     cpp: {
       como: 'Igual que en C.',
     },
+    java: {
+      como: 'Lo decide el compilador JIT, según lo que haya visto al ejecutar. No se puede pedir desde el código.',
+    },
+    python: {
+      como: 'No tiene sentido, porque el intérprete salta muchas veces en cada operación.',
+    },
     rust: {
       como: 'Con un `bool` convertido en número.',
       codigo: 'menores += usize::from(x < pivote);',
+    },
+    cuda: {
+      como: 'Evita que los hilos de un mismo grupo se separen y tengan que ir por turnos.',
+      codigo: 'menores += x < pivote;',
     },
   },
   vecinos: [

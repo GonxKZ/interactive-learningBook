@@ -25,6 +25,9 @@ export default definirTermino({
     },
   ],
   lenguajes: {
+    c: {
+      como: 'La función que recibe `qsort` devuelve un entero, y un cero es un empate. No puede contradecirse.',
+    },
     cpp: {
       como: 'Lo piden `std::sort`, `std::map` y todo lo que recibe un `Compare`.',
       codigo: '[](int a, int b) { return a < b; }',
@@ -32,9 +35,15 @@ export default definirTermino({
     java: {
       como: '`compareTo` devuelve un entero, y un cero es un empate.',
     },
+    python: {
+      como: 'Se usa el `<` de los elementos o de lo que devuelva `key`. Con un NaN en la lista tampoco sale en orden.',
+    },
     rust: {
       como: 'El tipo tiene que ser `Ord`, y `f64` no lo es.',
       codigo: 'v.sort_by(f64::total_cmp);',
+    },
+    cuda: {
+      como: 'Lo piden los comparadores de Thrust, que imitan a los de C++.',
     },
   },
   vecinos: [

@@ -1,0 +1,514 @@
+Esta función suma dos cosas. El programa enseña los bytes de sus instrucciones, la llama dos veces y los vuelve a enseñar:
+
+<Codigo ejemplo="cpython-en-marcha/dos-veces" archivo="suma.py" />
+
+`_co_code_adaptive` empieza por un guion bajo, que es como se dice en Python que algo es de uso interno. Aquí interesa porque da los bytes tal como están en ese momento.
+
+<Predice id="dos-veces" pregunta="Nadie toca la función entre un `print` y el otro. ¿Cómo salen las dos líneas?">
+  <Opcion>Iguales, porque el código de un programa no cambia mientras se ejecuta</Opcion>
+  <Opcion correcta>Distintas</Opcion>
+  <Opcion>La segunda, con un resultado guardado detrás</Opcion>
+  <Respuesta>
+  Han cambiado tres sitios.
+
+  <Salida ejemplo="cpython-en-marcha/dos-veces" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+El `8000` del principio ahora es `c400`, el `2c` es un `82`, y donde ponía `1100` pone `4003`. La función sigue sumando, y lo hace de otra manera. Para entender esos tres cambios hay que saber de dónde han salido los bytes, quién los lee y qué le ha hecho cambiar de opinión.
+
+## El archivo entero se compila antes de la primera línea
+
+<Desarrolla tema="de-texto-a-bytecode" />
+
+Estos dos programas empiezan igual, con un `print("hola")`. Al primero le faltan los dos puntos de un `if`:
+
+<Codigo ejemplo="cpython-en-marcha/dos-errores" archivo="sintaxis.py" />
+
+El segundo está bien escrito y usa un nombre que no existe:
+
+<Codigo ejemplo="cpython-en-marcha/dos-errores" archivo="nombre.py" />
+
+<Predice id="hola" pregunta="El error está en los dos casos después del `print`. ¿Cuál llega a decir hola?">
+  <Opcion>Los dos</Opcion>
+  <Opcion correcta>Solo el del nombre que no existe</Opcion>
+  <Opcion>Ninguno</Opcion>
+  <Respuesta>
+  Al que le faltan los dos puntos no ha hecho nada:
+
+  <Salida ejemplo="cpython-en-marcha/dos-errores" paso="sintaxis" />
+
+  El otro sí:
+
+  <Salida ejemplo="cpython-en-marcha/dos-errores" paso="nombre" />
+
+  </Respuesta>
+</Predice>
+
+A veces se dice que Python lee una línea, la ejecuta y pasa a la siguiente. CPython lee el archivo entero, lo compila y después lo ejecuta, y por eso el error de la línea 3 impide ejecutar la 1. Los nombres no los comprueba, porque hasta que se ejecuta no se sabe qué va a haber en cada uno (<C id="nombres-en-python">En Python las variables son nombres</C>).
+
+El resultado de compilar no es código máquina. Es <T id="bytecode">bytecode</T>, instrucciones para una máquina que no existe y a la que imita un programa, como las de la <C id="maquina-virtual">máquina virtual de L</C>. Se puede ver cada paso del camino con esta función:
+
+<Codigo ejemplo="cpython-en-marcha/etapas" archivo="mitad.py" />
+
+Primero se corta en piezas. Las del `if` son estas:
+
+<Salida ejemplo="cpython-en-marcha/etapas" paso="piezas" />
+
+Con ellas se hace un árbol. La condición es una comparación, y de ella cuelga la multiplicación, porque hace falta antes:
+
+<Salida ejemplo="cpython-en-marcha/etapas" paso="arbol" />
+
+Recorriendo el árbol sale una primera secuencia de instrucciones. El programa que la escribe usa un módulo que CPython trae para sus propias pruebas. A la izquierda está la línea de donde sale cada una:
+
+<Salida ejemplo="cpython-en-marcha/etapas" paso="secuencia" />
+
+Se parece mucho a lo que uno escribiría a mano sin pensar en ahorrar. Pone un 2, pone un 3 y los multiplica con el `BINARY_OP 5`. Las dos últimas instrucciones no son de ninguna línea del archivo. Devuelven `None`, y el compilador las pone en todas las funciones por si se llega al final sin un `return`.
+
+Esa secuencia se corta por los saltos y se convierte en un <T id="grafo-de-flujo-de-control">grafo de flujo de control</T>, y en él se arregla lo que se pueda antes de escribir los bytes <F id="09-2026-cpython-compiler" en="«AST to CFG to bytecode»" />. El resultado lo enseña el módulo `dis`:
+
+<Salida ejemplo="cpython-en-marcha/etapas" paso="bytecode" />
+
+De 17 instrucciones quedan 12. La cuenta `2 * 3` ya está hecha, y es el 6 de `LOAD_SMALL_INT`. El `return None` ha desaparecido porque no se podía llegar a él, y de las constantes solo queda la del `/ 2`, aunque ya nadie la usa.
+
+<Lamina id="lam-de-texto-a-bytecode" />
+
+### Compilar una vez y guardarlo
+
+Compilar lleva un rato, así que CPython guarda el resultado de los archivos que se importan. Lo deja en una carpeta `__pycache__`:
+
+<Codigo ejemplo="cpython-en-marcha/etapas" archivo="guardado.py" />
+
+<Salida ejemplo="cpython-en-marcha/etapas" paso="guardado" />
+
+Está el de `mitad.py`, que se ha importado, y no el de `guardado.py`, que es el que se ha lanzado. El nombre lleva la versión de Python, y dentro hay además un número que cambia cada vez que cambia el bytecode, porque el de una versión no tiene por qué servirle a otra <F id="09-2026-cpython-interpreter" en="«Introducing a new bytecode instruction»" />.
+
+## Dos funciones con las mismas instrucciones
+
+<Desarrolla tema="objetos-de-codigo" />
+
+En el bytecode de `mitad`, a `x` se la llama por un número, el 0. Ese número señala un sitio en una tabla de variables. Hay otra tabla para las constantes y otra para los nombres globales, y todas ellas y las instrucciones van juntas en un <Define id="objeto-de-codigo">objeto de código</Define>. Se llega a él desde la función, por `__code__`:
+
+<Codigo ejemplo="cpython-en-marcha/codigo" archivo="objeto.py" />
+
+<Salida ejemplo="cpython-en-marcha/codigo" paso="objeto" />
+
+`x` es una variable de `avanzar`. `paso` no lo es, y aparece aparte porque viene de la función de fuera. La pila de 3 la ha calculado el compilador siguiendo qué pone y qué quita cada instrucción, y así, cuando alguien llame a la función, se podrá apartar el sitio de una vez.
+
+La función y su código son dos objetos distintos. Aquí se fabrican dos funciones con el mismo `def`, y solo se llama a la primera:
+
+<Codigo ejemplo="cpython-en-marcha/codigo" archivo="compartido.py" />
+
+<Salida ejemplo="cpython-en-marcha/codigo" paso="compartido" />
+
+`dos` no se ha usado nunca y su suma también ha cambiado. El archivo se compiló una vez y dentro de `fabricar` hay un solo `avanzar` compilado. Cada `def` que se ejecuta hace un objeto función, que es pequeño y lleva el valor de `paso`, y todos apuntan al mismo código.
+
+Hasta la 3.10, las instrucciones eran un `bytes` corriente, que no se puede cambiar. En la 3.11 pasaron a estar dentro del propio objeto de código, y uno de los motivos fue poder escribir en ellas <F id="09-2026-cpython-code-objects" en="introducción" />. Si le pides `co_code` te da unos bytes sin los cambios, como si nadie las hubiera tocado. Por eso el primer programa ha tenido que ir por la puerta de atrás.
+
+## Un bucle y una pila
+
+<Desarrolla tema="bucle-del-interprete" />
+
+Quien lee esos bytes es una función de C con un bucle. Coge dos bytes, el código de la instrucción y su dato, va al trozo de C que la hace y vuelve por los dos siguientes <F id="09-2026-cpython-interpreter" en="«Instruction decoding»" />. Los valores intermedios los deja en una pila. Esta función tiene seis instrucciones, y sin contar la del principio, que no hace ninguna cuenta, son cinco:
+
+<Codigo ejemplo="cpython-en-marcha/bucle" archivo="area.py" />
+
+<Salida ejemplo="cpython-en-marcha/bucle" paso="area" />
+
+Tócalas una por una. Los bytes del dibujo son los que hay en la memoria recién compilada la función, con un `11 00` donde `co_code` enseña ceros:
+
+<Diseccion id="dis-bytes-de-una-funcion" />
+
+Con esas seis instrucciones se puede escribir un intérprete en Python que ejecute el bytecode de verdad de `area`. Las lee con `dis`, tiene una lista que hace de pila y un caso por instrucción, y después de cada una escribe cómo ha quedado la pila:
+
+<Codigo ejemplo="cpython-en-marcha/bucle" archivo="interprete.py" region="bucle" />
+
+<Salida ejemplo="cpython-en-marcha/bucle" paso="interprete" />
+
+El orden al sacar importa. El último que entró es el de la derecha de la operación, y por eso `derecha` se saca primero. Con una multiplicación no se notaría, y con una división, sí.
+
+El de verdad tiene un caso por cada instrucción que existe y no se escribe a mano. Sale de un archivo, `bytecodes.c`, donde cada una dice qué saca de la pila y qué deja. Para saltar de un caso a otro usa `switch`, o goto calculado si el compilador lo permite, que es lo que comparaba el <C id="maquina-virtual">capítulo de la máquina virtual</C>.
+
+## A la segunda llamada, la suma cambia
+
+<Desarrolla tema="especializacion-adaptativa" />
+
+Haz a mano lo que tiene que hacer un `BINARY_OP` con un `+`. No sabe qué le va a llegar. Tiene que mirar el tipo del de la izquierda y buscar en él cómo se suma, mirar también el de la derecha, por si es de una clase derivada que lo hace a su manera, llamar a la función que toque y, si contesta que no sabe, probar con la otra <F id="08-guide-2026-python-datamodel" en="§3.3.8" />. Todo eso para un `2 + 3`.
+
+Sin embargo, por cada `+` de un programa suelen pasar siempre los mismos tipos. Desde la 3.11, CPython lo aprovecha. Cuando una instrucción general ha visto con qué trabaja, se cambia a sí misma por otra que solo sabe hacer ese caso. A eso se le llama <Define id="especializacion-adaptativa">especialización adaptativa</Define> <F id="09-2021-pep-0659-specializing-adaptive-interpreter" en="«Abstract»" />.
+
+Este programa mira qué instrucción hay en `suma` después de cada llamada con enteros. Después le da decimales y cuenta cuántas veces hay que llamarla hasta que se da cuenta:
+
+<Codigo ejemplo="cpython-en-marcha/especializa" archivo="cuando.py" />
+
+<Predice
+  id="cuando-cambia"
+  pregunta="Con enteros se especializa a la segunda. ¿Cuántas sumas con decimales necesita para cambiar de idea?"
+  ejemplo="cpython-en-marcha/especializa"
+  paso="cuando"
+>
+  <Opcion salida="tras 1 con decimales">Una</Opcion>
+  <Opcion salida="tras 2 con decimales">Dos, como la otra vez</Opcion>
+  <Opcion salida="tras 53 con decimales">53</Opcion>
+  <Respuesta>
+  <Salida ejemplo="cpython-en-marcha/especializa" paso="cuando" />
+
+  </Respuesta>
+</Predice>
+
+Durante 52 llamadas, la instrucción de sumar enteros ha recibido decimales, y ninguna suma ha salido mal. `BINARY_OP_ADD_INT` empieza por comprobar que los dos objetos son `int` <F id="cpython-2026-bytecodes-c-3-14-4" en="`_GUARD_TOS_INT` y `_GUARD_NOS_INT`" />. Si no lo son, se hace lo de la instrucción general y se apunta un fallo.
+
+Los dos números están escogidos, y el motivo está escrito en un comentario del código <F id="cpython-2026-pycore-code-h-3-14-4" en="`ADAPTIVE_WARMUP_VALUE` y `ADAPTIVE_COOLDOWN_VALUE`" />. Que algo se ejecute dos veces dice mucho más de si se va a repetir que verlo una sola vez, y esperar a la tercera o a la cuarta casi no aporta nada. En cambio, después de equivocarse conviene esperar bastante, para no estar cambiando a cada momento. Y 53 es primo, así que un programa que cambie de tipo cada cierto número de vueltas no coincide siempre con el momento de volver a probar.
+
+No todas las sumas tienen su instrucción:
+
+<Codigo ejemplo="cpython-en-marcha/especializa" archivo="tipos.py" />
+
+`replace()` hace una copia del objeto de código con las instrucciones sin estrenar. Hace falta porque, si no, todas las pruebas compartirían las mismas, como `uno` y `dos`.
+
+<Salida ejemplo="cpython-en-marcha/especializa" paso="tipos" />
+
+Pegar textos la tiene. Un entero con un decimal comparte otra con unos cuantos casos más. Sumar dos listas se queda en la general, y ahí la especialización no ahorra nada.
+
+En el instrumento puedes llamar a una función con los tipos que quieras y ver sus instrucciones después de cada llamada, con el contador de cada una.
+
+<Instrumento id="ins-bytecode-que-se-especializa" escena="suma" />
+
+## Lo aprendido se apunta entre las instrucciones
+
+<Desarrolla tema="caches-en-linea" />
+
+En los bytes de `area` había diez detrás de cada `BINARY_OP`. Son una <T id="cache-en-linea">caché en línea</T>, sitio que el compilador deja a ceros para que la instrucción apunte allí lo que aprenda. El intérprete se los salta, y como todas las instrucciones de una familia dejan los mismos, se puede cambiar una por otra sin mover nada <F id="09-2026-cpython-interpreter" en="«Inline cache entries» y «Families of instructions»" />.
+
+Los dos primeros bytes son la cuenta atrás. En el programa del principio valían `1100` y luego `4003`. Van con el pequeño delante, así que son 0x0011 y 0x0340, y la cuenta está en los doce bits altos. Era un 1 y ahora es un 52. Ya puedes leer entera la segunda línea de aquel programa. El `82` es la suma de enteros, y el `4003`, los 52 fallos que se le permiten antes de volver a probar con el siguiente. El `c4` del principio es un `RESUME` que ya se ha ejecutado una vez, y que comprueba con una sola comparación que no hay nada pendiente <F id="cpython-2026-bytecodes-c-3-14-4" en="`RESUME_CHECK`" />.
+
+Donde más se gana es con los campos. Para leer `p.x` hay que buscar `"x"` en la clase y después en el objeto. Este programa llama a `mover` con cuarenta partículas y luego mira qué han apuntado las dos lecturas:
+
+<Codigo ejemplo="cpython-en-marcha/cache" archivo="campos.py" />
+
+<Salida ejemplo="cpython-en-marcha/cache" paso="ejecutar" />
+
+El 32 y el 24 los conoces. En <C id="pyobject">En CPython todo es un PyObject</C>, leyendo la memoria de una partícula, `x` estaba 32 bytes detrás del comienzo del objeto y `v`, 24. La instrucción se ha apuntado eso. Con ello, `p.x` consiste en mirar si `p` es de la clase de siempre y, si lo es, leer ocho bytes en `p` más 32. `dis` llama `keys_version` a ese campo porque otras instrucciones de la familia guardan ahí otra cosa.
+
+Lo de «la clase de siempre» se comprueba con un número. Cada clase tiene una versión, y la instrucción recuerda la que vio <F id="cpython-2026-bytecodes-c-3-14-4" en="`LOAD_ATTR_INSTANCE_VALUE`" />. <Epi c="observacion">Si alguien le pone un campo nuevo a la clase, la versión que tenía deja de valer, y lo apuntado con ella, también.</Epi>
+
+### Un bucle entero, después de una sola llamada
+
+En una función de verdad cambian casi todas. Esta mueve cien partículas, y con una llamada basta, porque las instrucciones de dentro del bucle ya se han ejecutado cien veces. A la izquierda está la instrucción que puso el compilador y a la derecha, la que hay ahora:
+
+<Codigo ejemplo="cpython-en-marcha/especializa" archivo="bucle.py" />
+
+<Salida ejemplo="cpython-en-marcha/especializa" paso="bucle" />
+
+El `for` ya sabe que recorre una lista. En vez de pedirle el siguiente a un iterador cualquiera, mira por qué casilla va y coge lo que hay en ella. Las dos lecturas y la escritura de los campos van directas a su sitio.
+
+`PASO` es un nombre global, y los nombres globales están en un diccionario (<C id="nombres-en-python">En Python las variables son nombres</C>). `LOAD_GLOBAL_MODULE` se apunta en qué casilla del diccionario lo encontró y qué versión tenía su lista de claves. Mientras nadie añada nombres nuevos al archivo, leer `PASO` es mirar que la versión sea la misma y coger lo que haya en esa casilla. El valor puede cambiar sin que pase nada, porque lo que se ha guardado es el sitio <F id="09-2021-pep-0659-specializing-adaptive-interpreter" en="«LOAD_GLOBAL»" />.
+
+La última es el `None` que devuelve la función al terminar. Como es inmortal, se especializa en una instrucción que lo pone en la pila sin preguntarse nada sobre su contador.
+
+## Los marcos de llamada van seguidos y fuera de la pila de C
+
+<Desarrolla tema="marcos-de-cpython" />
+
+Cada llamada necesita un <T id="marco-de-llamada">marco de llamada</T> con sus variables, su pila de valores y por dónde va. En C, los marcos están en la pila del hilo, que en Linux suele tener un tope de 8 MiB. Este programa hace 200 000 llamadas, unas dentro de otras, de dos maneras. En la primera, una función de Python se llama a sí misma. En la segunda, `len` llama a `__len__`, que llama a `len` con la caja de dentro. El límite que pone Python a la recursión se ha subido para que no estorbe:
+
+<Codigo ejemplo="cpython-en-marcha/marcos" archivo="hondo.py" />
+
+<Predice id="hondo" pregunta="Las dos bajan 200 000 pisos. ¿Quién llega al fondo?">
+  <Opcion>Las dos</Opcion>
+  <Opcion correcta>Solo la función que se llama a sí misma</Opcion>
+  <Opcion>Solo la de las cajas</Opcion>
+  <Opcion>Ninguna, porque no caben</Opcion>
+  <Respuesta>
+  La de las cajas ha gastado la pila de C.
+
+  <Salida ejemplo="cpython-en-marcha/marcos" paso="hondo" />
+
+  </Respuesta>
+</Predice>
+
+Cuando una función de Python llama a otra, el bucle del intérprete no se llama a sí mismo. Aparta un marco nuevo detrás del último, en una zona de memoria que tiene cada hilo para eso, y sigue leyendo instrucciones, ahora las de la otra función <F id="09-2026-cpython-frames" en="«Allocation»" />. La pila de C se queda como estaba. `len`, en cambio, está escrita en C. Para llamar a `__len__` tiene que poner en marcha otro bucle, y cada piso gasta un trozo de los 8 MiB <F id="09-2026-cpython-interpreter" en="«Python-to-Python calls»" />.
+
+Hasta la 3.10 se hacía de la segunda manera siempre, y cada marco era además un objeto que había que pedir y liberar. Ahora solo se fabrica un objeto si alguien quiere ver el marco, por ejemplo para enseñar por dónde ha pasado un error.
+
+Los generadores son la excepción. Cuando uno da un valor, su función no ha terminado, y su marco tiene que seguir ahí la próxima vez que se le pida algo. Si estuviera en esa zona, lo pisaría la siguiente llamada. Así que va dentro del propio objeto generador:
+
+<Codigo ejemplo="cpython-en-marcha/marcos" archivo="generador.py" />
+
+<Salida ejemplo="cpython-en-marcha/marcos" paso="generador" />
+
+Antes de empezar solo está el argumento. A la mitad está también `n`, con el valor que tenía al parar. Y un generador con seis variables más ocupa 48 bytes más, ocho por cada una.
+
+<Lamina id="lam-marcos-en-la-pila-por-hilo" />
+
+## Prestar en vez de contar
+
+<Desarrolla tema="referencias-etiquetadas" />
+
+Poner una variable en la pila es hacer otra referencia a su objeto, y quitarla es deshacerla. En `a + a` son dos sumas y dos restas en un contador que acaba como empezó, y cada una escribe en la memoria del objeto (<C id="pyobject">En CPython todo es un PyObject</C>).
+
+En la pila de CPython no hay direcciones a secas. Los objetos empiezan en múltiplos de 16, así que a una dirección le sobran los bits bajos, y ahí se pone una marca que dice de quién es esa referencia <F id="09-2026-cpython-stackrefs" en="«Shape and tagging»" />. Si es prestada, al quitarla de la pila no se resta nada. `LOAD_FAST_BORROW`, que es de la 3.14, pone una variable en la pila así, prestada, y no toca el contador. Otra marca dice que en los demás bits va directamente un entero pequeño, y entonces no hay ni objeto.
+
+Para prestar hay que estar seguro de que el dueño no se va a ir antes. Compara estas dos funciones:
+
+<Codigo ejemplo="cpython-en-marcha/prestadas" archivo="prestar.py" />
+
+<Salida ejemplo="cpython-en-marcha/prestadas" paso="ejecutar" />
+
+En `raro`, la `a` de la izquierda ya está en la pila cuando `a := 1` liga la variable a otro objeto. Si estuviera prestada, el objeto viejo podría destruirse con la pila apuntando a él. El compilador lo ve y usa `LOAD_FAST`, que sí cuenta. El compilador de Rust hace la misma pregunta con los punteros de tu programa, y cuando la respuesta es que no, no compila (<C id="prestamos">Prestar un valor sin entregarlo</C>). Aquí, si hay duda, se cuenta y ya está.
+
+## Un cerrojo para todo el intérprete
+
+<Desarrolla tema="el-gil" />
+
+Un programa con varios <C id="hilos">hilos</C> tiene varias pilas de marcos, y el sistema operativo puede ejecutar cada hilo en un núcleo. Aquí se reparte la misma cuenta entre cuatro. Se mide cinco veces con un hilo y cinco con cuatro, y se compara la mejor de cada una:
+
+<Codigo ejemplo="cpython-en-marcha/gil" archivo="cuatro.py" />
+
+<Salida ejemplo="cpython-en-marcha/gil" paso="cuatro" />
+
+Con cuatro hilos y núcleos de sobra, el trabajo no baja ni a la mitad del tiempo. Para ejecutar bytecode hay que tener un cerrojo, y solo hay uno para todo el intérprete, el <Define id="gil">GIL</Define>, *global interpreter lock* <F id="09-2026-python-glossary" en="«global interpreter lock»" />. Los cuatro hilos existen y se turnan.
+
+El motivo lo tienes en el capítulo anterior. Sumar uno en un contador de referencias es leer, sumar y escribir, y dos hilos que lo hagan a la vez en el mismo objeto pierden una cuenta. Lo mismo pasa con el tamaño de una lista o con las tablas de un diccionario. Con un solo cerrojo, nada de eso ocurre a la vez.
+
+Un hilo que quiere el GIL espera 5 milisegundos y, si no lo ha conseguido, deja una marca pidiéndolo. El que lo tiene mira esa marca cada poco, y cuando la ve lo suelta <F id="cpython-2026-ceval-gil-c-3-14-4" en="«Notes about the implementation»" />.
+
+### Dónde puede entrar otro hilo
+
+Cada cuánto la mira importa mucho. No lo hace después de cada instrucción. La mira al empezar una función, al volver al principio de un bucle y después de algunas llamadas <F id="cpython-2026-bytecodes-c-3-14-4" en="`_CHECK_PERIODIC`" />. Entre esos sitios, si no se llama a nada que suelte el GIL por su cuenta, no entra nadie.
+
+Estas dos funciones suman uno a un contador, muchas veces. En la segunda, el uno lo da una función:
+
+<Codigo ejemplo="cpython-en-marcha/gil" archivo="pierde.py" region="sumar" />
+
+Cuatro hilos ejecutan cada una 300 000 veces con el mismo contador, así que tendría que acabar en 1 200 000.
+
+<Predice id="pierde" pregunta="Las dos leen el contador, le suman uno y lo escriben. ¿A cuál le faltan sumas al final?">
+  <Opcion>A ninguna, porque con el GIL solo se ejecuta un hilo cada vez</Opcion>
+  <Opcion>A las dos</Opcion>
+  <Opcion correcta>Solo a la que llama a una función</Opcion>
+  <Respuesta>
+  A una no le falta ninguna, y a la otra, varios cientos de miles.
+
+  <Salida ejemplo="cpython-en-marcha/gil" paso="pierde" />
+
+  </Respuesta>
+</Predice>
+
+En `contador.valor + uno()`, primero se lee el contador y se deja en la pila. Después se llama a `uno`, y al empezar una función se mira la marca. Si alguien la ha puesto, este hilo se para ahí, con un número viejo en su pila. Los otros tres suman durante unos milisegundos, miles y miles de veces. Cuando este vuelve, le suma uno a su número viejo y lo escribe encima de todo lo que han hecho.
+
+En `contador.valor += 1`, entre la lectura y la escritura no hay ninguna función de Python ni ninguna vuelta de bucle, y el hilo no puede pararse en medio. Mucha gente enseña este ejemplo para demostrar que los hilos pierden sumas, y con la versión 3.14.4 no pierde ninguna. No te fíes por eso. Nadie ha prometido que vaya a seguir siendo así, y basta con que `valor` sea una propiedad, que al leerla llama a una función. Con el mismo bucle y los mismos hilos, se pierde cerca de la mitad:
+
+<Salida ejemplo="cpython-en-marcha/gil" paso="propiedad" />
+
+### El saldo que se queda en menos cien
+
+Con cosas que se comprueban antes de hacerlas pasa lo mismo, y no hace falta tanta mala suerte. Dos hilos quieren sacar 100 de una cuenta que tiene 100. El `sleep` está en el lugar de la consulta al banco:
+
+<Codigo ejemplo="cpython-en-marcha/gil" archivo="saldo.py" region="sacar" />
+
+<Salida ejemplo="cpython-en-marcha/gil" paso="saldo" />
+
+Los dos han visto que había bastante, y los dos han restado. El GIL ha hecho su trabajo, porque ningún contador ni ninguna tabla del intérprete se ha estropeado. Que el saldo no pueda ser negativo es una regla tuya, y él no la conoce <F id="09-2023-pep-0703-making-gil-optional" en="«Container Thread-Safety»" />. Para eso hace falta un cerrojo tuyo, que no deje a nadie mirar hasta que el otro haya restado:
+
+<Codigo ejemplo="cpython-en-marcha/gil" archivo="cerrojo.py" region="sacar" />
+
+<Salida ejemplo="cpython-en-marcha/gil" paso="cerrojo" />
+
+## Esperar no necesita turno
+
+<Desarrolla tema="hilos-para-esperar" />
+
+Visto lo anterior parece que los hilos no sirven para nada en Python. Aquí hay diez, y cada uno espera 0,3 segundos. Uno detrás de otro serían 3 segundos:
+
+<Codigo ejemplo="cpython-en-marcha/esperar" archivo="diez.py" />
+
+<Salida ejemplo="cpython-en-marcha/esperar" paso="ejecutar" />
+
+Esperar no es ejecutar bytecode. Antes de pedir algo que puede tardar, como leer de la red o de un disco, CPython suelta el GIL, y lo vuelve a coger cuando tiene la respuesta <F id="09-2026-python-glossary" en="«global interpreter lock»" />. Mientras tanto trabaja otro. Un programa que descarga cien páginas pasa casi todo el tiempo esperando, y con hilos tarda mucho menos.
+
+Algunas bibliotecas escritas en C hacen lo mismo durante una cuenta larga, si en ella no tocan objetos de Python. Comprimir o calcular el resumen criptográfico de un archivo son dos de los ejemplos que da la documentación. Con ellas, cuatro hilos sí usan cuatro núcleos.
+
+Para cuentas largas escritas en Python queda usar varios procesos. Cada uno tiene su intérprete y su GIL. A cambio no comparten los objetos, y lo que tengan que decirse hay que copiarlo.
+
+## Qué hay que cambiar para quitar el GIL
+
+<Desarrolla tema="python-sin-gil" />
+
+Desde la 3.13, CPython se puede compilar con `--disable-gil`, y entonces varios hilos ejecutan bytecode a la vez. Todo lo que aquel cerrojo protegía necesita otra protección, y casi todo lo has visto ya:
+
+- Los contadores de referencias pasan a ser dos por objeto, uno para su hilo y otro para los demás, y las cabeceras crecen. Es el conteo sesgado de <C id="pyobject">En CPython todo es un PyObject</C>.
+- El asignador es otro, mimalloc, preparado para varios hilos.
+- Cada objeto lleva en su cabecera un cerrojo de un byte, y las listas, los diccionarios y los conjuntos lo usan. Leer una lista o un diccionario casi nunca obliga a cogerlo.
+- Las instrucciones que se cambian a sí mismas también son un problema, porque dos hilos podrían estar cambiando la misma. Cada hilo tiene su copia del bytecode <F id="cpython-2026-bytecodes-c-3-14-4" en="`_LOAD_BYTECODE`" />.
+
+Eso cuesta. Según la documentación, un programa con un solo hilo va entre un 1 % más lento en un Mac con ARM y un 8 % en Linux con x86-64 <F id="09-2026-python-howto-free-threading" en="«Single-threaded performance»" />. La memoria también sube.
+
+Tu programa no se vuelve seguro ni deja de serlo. El del saldo falla igual, y el de `contador.valor += 1` ya no tiene quien lo salve por casualidad. Las listas y los diccionarios se protegen a sí mismos, y aun así la documentación recomienda usar un `Lock` antes que contar con ello <F id="09-2026-python-howto-free-threading" en="«Thread safety»" />. Y si importas una biblioteca en C que no dice estar preparada, el intérprete vuelve a encender el GIL para todo el programa y avisa.
+
+<Epi c="ilustracion">En la máquina de este libro no hay una compilación sin GIL. Este apartado sale de sus documentos, y no se ha ejecutado.</Epi>
+
+### En qué punto está
+
+<Desarrolla tema="fases-de-pep-779" />
+
+Quitar el GIL a un lenguaje con millones de programas se hace despacio. PEP 703, la propuesta que lo planteó, se aceptó con tres fases. En la primera, que empezó con la 3.13, la compilación sin GIL existe y es experimental. En la segunda tiene soporte oficial y sigue siendo aparte. En la tercera sería la que se instala si no pides otra cosa <F id="09-2025-pep-0779-free-threaded-supported" en="«Abstract»" />.
+
+PEP 779 puso las condiciones para pasar a la segunda. Con las pruebas de rendimiento de siempre, tenía que ir como mucho un 15 % más lenta y gastar como mucho un 20 % más de memoria, y las funciones para escribir extensiones en C tenían que estar asentadas <F id="09-2025-pep-0779-free-threaded-supported" en="«Specification»" />. Se aceptó en junio de 2025, y la 3.14 es la primera versión en la segunda fase <F id="python-2025-novedades-3-14" en="«Free-threaded Python is officially supported»" />. Para la tercera no hay fecha, y la propia propuesta la deja para otra que aún hay que escribir. Dependerá de cuántas bibliotecas se adapten y de si el beneficio se ve en programas reales.
+
+## Código máquina, apagado de momento
+
+<Desarrolla tema="jit-de-cpython" />
+
+Una instrucción especializada sigue siendo una instrucción que un bucle lee y reparte. El paso que queda es traducir a código máquina los trozos que más se repiten, y CPython lleva desde la 3.13 un <C id="compilacion-jit">JIT</C> experimental que lo hace. En esta máquina está compilado y apagado. Se enciende con una variable de entorno:
+
+<Codigo ejemplo="cpython-en-marcha/jit" archivo="bucle.py" />
+
+<Salida ejemplo="cpython-en-marcha/jit" paso="apagado" />
+
+<Salida ejemplo="cpython-en-marcha/jit" paso="encendido" />
+
+Se nota en la instrucción que vuelve al principio del bucle. Con el JIT encendido se especializa en una que además lleva la cuenta de las vueltas, para saber cuándo merece la pena traducir lo que se está repitiendo.
+
+Sobre cuánto se gana, lo que dice la lista de novedades de la 3.14 es que, según el programa, puede ir desde un 10 % más lento hasta un 20 % más rápido, y que no se recomienda para programas en producción <F id="python-2025-novedades-3-14" en="«Binary releases for the experimental just-in-time compiler»" />. Con ese margen no se puede saber de antemano si a ti te conviene. Hay que medir tu programa con él y sin él, y repetirlo unas cuantas veces.
+
+## Con la JVM al lado
+
+<Desarrolla tema="cpython-frente-a-la-jvm" />
+
+«Python es interpretado y Java, compilado» se queda corto para las dos. Las dos compilan el programa a bytecode antes de empezar, y las dos miran qué tipos pasan por cada sitio y se preparan para ellos. Lo que hacen con eso es distinto:
+
+<Comparativa titulo="Qué hace cada una con lo que ha visto">
+
+| | CPython 3.14 | HotSpot |
+|---|---|---|
+| Cuándo se compila a bytecode | Al importar o al lanzar el programa | Antes, con `javac` |
+| Qué hace con un sitio que se repite | Cambia una instrucción por otra | Traduce el método a código máquina |
+| Dónde lo apunta | En el propio bytecode, al lado de la instrucción | En una ficha aparte para cada método |
+| Cuándo empieza | A la segunda ejecución | Cuando el método se ha usado mucho |
+| Qué pasa si se equivoca | Hace el caso general y sigue | Abandona ese código y vuelve al intérprete |
+| Cuántos hilos ejecutan a la vez | Uno, si lleva GIL | Los que haya |
+
+</Comparativa>
+
+Lo de HotSpot está en <C id="compilacion-jit">el capítulo de la compilación JIT</C>. Traducir un método cuesta mucho más que cambiar una instrucción, y por eso HotSpot espera a tener motivos. CPython puede permitirse probar a la segunda y rectificar después. Es lo que buscaban los autores de PEP 659, que un programa corto también lo note <F id="09-2021-pep-0659-specializing-adaptive-interpreter" en="«Motivation»" />.
+
+Con el código ya traducido, Java va a seguir siendo bastante más rápido en un bucle con cuentas. Ahí no hay ninguna instrucción que leer ni un objeto por cada número. Cada vuelta de `total += i * i` en Python hace objetos nuevos para `i`, para el producto y para el total en cuanto pasan de 256, por muy especializadas que estén las dos operaciones.
+
+Los documentos en los que se apoya este capítulo y el anterior son los que escriben los propios autores de CPython para quien quiera trabajar en él, y <Hito id="ms-2026-python-314-capi-internals-transparency">haberlos publicado junto al código</Hito> es lo que permite comprobarlos línea a línea. Todo lo que cuentan es de una versión. Cuando actualices, vuelve a ejecutar los programas y mira qué ha cambiado.
+
+## Ejercicios
+
+<Ejercicio id="seguir-la-pila" titulo="La pila, instrucción a instrucción" tipo="lapiz">
+
+Escribe el bytecode de esta función y, para `mover(10, 3)`, cómo queda la pila después de cada instrucción. ¿Cuántos valores hay en ella como mucho?
+
+<Codigo ejemplo="cpython-en-marcha/ej-pila" archivo="pila.py" region="funcion" />
+
+<Pista>
+
+En `x + v * 2`, la `x` se pone en la pila antes de multiplicar, y se queda esperando debajo. Para guardar en una variable hay otra instrucción, `STORE_FAST`, que saca el valor de arriba.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="cpython-en-marcha/ej-pila" paso="ejecutar" />
+
+| Instrucción | Pila | `x` |
+|---|---|---|
+| `RESUME` | vacía | 10 |
+| `LOAD_FAST_BORROW_LOAD_FAST_BORROW` | 10, 3 | 10 |
+| `LOAD_SMALL_INT 2` | 10, 3, 2 | 10 |
+| `BINARY_OP *` | 10, 6 | 10 |
+| `BINARY_OP +` | 16 | 10 |
+| `STORE_FAST x` | vacía | 16 |
+| `LOAD_FAST_BORROW x` | 16 | 16 |
+| `LOAD_SMALL_INT 1` | 16, 1 | 16 |
+| `BINARY_OP -` | 15 | 16 |
+| `RETURN_VALUE` | vacía | |
+
+Como mucho hay tres, y es lo que dice `co_stacksize`. El error más probable es sumar primero `x + v` porque está escrito a la izquierda. El orden lo puso el árbol, y en él la multiplicación está más abajo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tipos-que-se-turnan" titulo="Un sitio por el que pasan dos tipos" tipo="instrumento">
+
+En el instrumento, llama a `suma` una vez con enteros y otra con decimales, y así muchas veces. ¿Cada cuántas llamadas cambia la instrucción? ¿Merece la pena especializar ese sitio?
+
+<Pista>
+
+Después de especializarse aguanta 52 fallos y cambia con el siguiente. Si los tipos se turnan, falla una llamada sí y otra no.
+
+</Pista>
+
+<Solucion>
+
+Es el mismo experimento que hace este programa, que escribe una línea cada vez que cambia:
+
+<Codigo ejemplo="cpython-en-marcha/ej-mezcla" archivo="mezcla.py" region="mezcla" />
+
+<Salida ejemplo="cpython-en-marcha/ej-mezcla" paso="ejecutar" />
+
+Cambia cada 105 llamadas. Desde que se especializa hasta el fallo 53 hay 53 llamadas malas y 52 buenas en medio.
+
+En ese sitio, la mitad de las sumas acierta y la otra mitad comprueba, falla y hace lo de siempre. Ahorra algo en unas y pierde un poco en las otras. Si importara, se podrían convertir los enteros a decimales antes de llegar, y todas acertarían. El error más probable es pensar que al cabo del tiempo dejará de intentarlo. Mientras cada cambio salga bien, la espera sigue siendo la misma.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contador-sin-perdidas" titulo="Un contador que no pierda nada" tipo="codigo">
+
+Arregla `con_llamada` para que cuatro hilos no pierdan ninguna suma, sin quitar la llamada a `uno()`. Intenta que un hilo no haga esperar a los demás mientras calcula lo que va a sumar. Después explica por qué no basta con escribir `paso = uno()` y en la línea siguiente `contador.valor += paso`, aunque al probarlo no falle.
+
+<Pista>
+
+Lo que no se puede partir es leer, sumar y escribir. Calcular `uno()` puede quedar fuera.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="cpython-en-marcha/ej-contador" archivo="contador.py" region="sumar" />
+
+<Salida ejemplo="cpython-en-marcha/ej-contador" paso="ejecutar" />
+
+El cerrojo cubre una línea. `uno()` se llama antes, y si tardara, los otros hilos podrían sumar mientras tanto.
+
+Sin el cerrojo y con `contador.valor += paso`, la 3.14.4 no pierde nada, porque entre leer y escribir no hay ningún sitio donde ceder el turno. Eso no lo dice ninguna documentación. En una compilación sin GIL no hay turnos, y dos hilos pueden leer a la vez. El error más probable es dar por bueno el programa porque ha salido bien mil veces.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="miniaturas" titulo="Un servicio que hace miniaturas" tipo="diseno">
+
+Un servicio recibe la dirección de una foto, la descarga y la reduce. Descargarla son 100 ms de espera, y reducirla, 200 ms de cuentas. La máquina tiene cuatro núcleos. Calcula cuántas fotos por segundo puede hacer como mucho con un solo hilo, con muchos hilos y con cuatro procesos, si la reducción está escrita en Python. Repítelo si la hace una biblioteca en C que suelta el GIL. ¿Qué elegirías? ¿Y qué cambia si el intérprete no tiene GIL?
+
+<Pista>
+
+Mira en cada caso qué es lo que solo puede hacer uno a la vez. Si son 200 ms por foto, de ahí no pasan más de cinco por segundo.
+
+</Pista>
+
+<Solucion>
+
+| | Reducción en Python | Reducción en C, sin el GIL |
+|---|---|---|
+| Un hilo | 3,3 por segundo | 3,3 |
+| Muchos hilos | 5 | 20 |
+| Cuatro procesos con varios hilos | 20 | 20 |
+
+Con un hilo, cada foto son 300 ms. Con muchos, las descargas se solapan, pero los 200 ms de cuentas necesitan el GIL y van de uno en uno. Con cuatro procesos hay cuatro GIL. Y si la cuenta la hace C sin el GIL, los hilos llegan a los cuatro núcleos ellos solos.
+
+Yo empezaría por mirar si hay una biblioteca que lo haga en C, porque además es fácil que tarde bastante menos de 200 ms, y con ella usaría hilos en un solo proceso. Si la cuenta tiene que ser en Python, procesos, sabiendo que cada uno tendrá su copia de lo que carguen.
+
+Sin GIL, los hilos llegarían también a 20 con la cuenta en Python, menos lo que se pierda en cada uno. Hay que comprobar antes que todas las bibliotecas del servicio estén preparadas, porque con que una no lo esté se vuelve a encender. El error más probable es poner hilos, ver que con dos va mejor que con uno y seguir subiendo. Con cinco fotos por segundo ya no hay más, y cada hilo nuevo solo alarga la cola.
+
+</Solucion>
+
+</Ejercicio>

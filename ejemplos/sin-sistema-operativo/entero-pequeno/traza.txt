@@ -1,0 +1,2 @@
+f255da497a411dabb84334a2d361e9db616081d932f9adcbdecedcd7719355ef  caja.elf
+huella, en 0x20000000: 0x3c5e1

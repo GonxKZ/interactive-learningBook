@@ -58,9 +58,16 @@ export function bytes(cantidad: number): string {
   return `${decimal(cantidad, 0)}${FINO}B`;
 }
 
-/** Un caudal dado en bytes por nanosegundo, que son gigabytes por segundo: «13,4 GB/s». */
+/** Un caudal dado en bytes por nanosegundo, que son gigabytes por segundo: «13,4 GB/s», «10,6 TB/s». */
 export function caudal(bytesPorNs: number): string {
+  if (bytesPorNs >= 1000) return `${significativas(bytesPorNs / 1000)}${FINO}TB/s`;
   return `${bytesPorNs >= 100 ? decimal(bytesPorNs, 0) : decimal(bytesPorNs, 1)}${FINO}GB/s`;
+}
+
+/** Operaciones por nanosegundo, que son miles de millones por segundo: «437 GFLOP/s», «20,6 TFLOP/s». */
+export function operaciones(porNs: number): string {
+  if (porNs >= 1000) return `${significativas(porNs / 1000)}${FINO}TFLOP/s`;
+  return `${porNs === 0 ? '0' : significativas(porNs)}${FINO}GFLOP/s`;
 }
 
 /** Una fracción entre 0 y 1 como porcentaje entero: «17 %». */

@@ -1,0 +1,29 @@
+{
+  "id": "tablas-hash/cuanto-cabe",
+  "huella": "b8e5eff1dd39deb229b22711d49accf7817c409bf52df98c5c6a9c38b56933cd",
+  "huellas": {
+    "manifiesto": "4e751213ad30dc828fa495d4483019ba34a9d91bff2318018f2e5ff4e36d98b7",
+    "archivos": [
+      {
+        "nombre": "cabe.cpp",
+        "huella": "3d7cdb9853a0a0421438446cecc77a30026db56761d438de3393ef52a23d5551"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:29.922Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cabe.cpp -o cabe && ./cabe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carga    de 200 intentos, caben    escrituras por clave si caben\n0.25                  200                    1.24\n0.40                  199                    1.44\n0.45                  200                    1.56\n0.48                  195                    1.65\n0.49                  185                    1.70\n0.50                  165                    1.75\n0.51                  112                    1.82\n0.52                   56                    1.89\n",
+      "errores": ""
+    }
+  ]
+}

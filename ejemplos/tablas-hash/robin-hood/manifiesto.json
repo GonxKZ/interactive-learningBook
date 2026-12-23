@@ -1,0 +1,21 @@
+{
+  "id": "tablas-hash/robin-hood",
+  "titulo": "Las mismas claves con y sin la regla de Celis",
+  "archivos": [
+    "robin.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Media, desviación y peor caso",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 robin.cpp -o robin && ./robin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^0\\.90 Robin Hood +5\\.47 +4\\.77 +52 +5\\.93$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/tuberia-java",
+  "titulo": "Una tubería de Java, con chivatos",
+  "archivos": [
+    "Traza.java"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El primero y todos",
+      "orden": "javac Traza.java && java Traza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la tubería está hecha"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

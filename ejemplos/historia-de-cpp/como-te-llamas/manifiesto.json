@@ -1,0 +1,44 @@
+{
+  "id": "historia-de-cpp/como-te-llamas",
+  "titulo": "Leer un nombre en C y en C++",
+  "archivos": [
+    "nombre.c",
+    "nombre.cpp",
+    "corto.txt",
+    "largo.txt"
+  ],
+  "pasos": [
+    {
+      "id": "c-corto",
+      "titulo": "En C, con un nombre corto",
+      "orden": "gcc -std=c23 -Wall -Wextra nombre.c -o nombre && ./nombre < corto.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Hola, Hubert"
+        }
+      }
+    },
+    {
+      "id": "c-largo",
+      "titulo": "En C, con un nombre largo",
+      "orden": "gcc -std=c23 -Wall -Wextra nombre.c -o nombre && exec ./nombre < largo.txt",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "cpp-largo",
+      "titulo": "En C++, con el nombre largo",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombre.cpp -o nombre && ./nombre < largo.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Hola, Wolfeschlegelsteinhausenbergerdorff"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

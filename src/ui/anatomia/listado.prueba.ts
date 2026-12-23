@@ -98,7 +98,7 @@ describe('listadoHtml', () => {
     );
   });
 
-  it('una palabra que no cabe en un móvil se parte detrás de una barra o de un paréntesis', () => {
+  it('una palabra que no cabe en un móvil se parte detrás de una barra, de un paréntesis o del «<» de una plantilla', () => {
     const partida = (programa: string): string =>
       listadoHtml([texto(0, programa.length)], enNegro(programa))
         .replaceAll('<wbr>', '·')
@@ -107,7 +107,13 @@ describe('listadoHtml', () => {
       '/·usr/·lib/·gcc/·x86_64-linux-gnu/·15/·crtbeginS.o',
     );
     expect(partida('std::launder(reinterpret_cast<Carta*>(bytes_));')).toBe(
-      'std::launder(·reinterpret_cast&lt;Carta*&gt;(·bytes_));',
+      'std::launder(·reinterpret_cast&lt;·Carta*&gt;(·bytes_));',
+    );
+    expect(partida('std::chrono::duration_cast<std::chrono::milliseconds>(fotograma);')).toBe(
+      'std::chrono::duration_cast&lt;·std::chrono::milliseconds&gt;(·fotograma);',
+    );
+    expect(partida('valor_de_la_izquierda<<=desplazamiento<=que_cabe')).toBe(
+      'valor_de_la_izquierda&lt;&lt;=desplazamiento&lt;=que_cabe',
     );
     expect(partida('/usr/lib/crti.o -> f(1)')).toBe('/usr/lib/crti.o ·-&gt; ·f(1)');
   });

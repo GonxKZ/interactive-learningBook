@@ -1,0 +1,30 @@
+{
+  "id": "dificultar-el-ataque/campo",
+  "titulo": "Dos copias y dos ideas de cuánto cabe",
+  "archivos": [
+    "campo.c"
+  ],
+  "pasos": [
+    {
+      "id": "memcpy",
+      "titulo": "Con memcpy",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra campo.c -o campo && ./campo memcpy Penelope1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "administrador: 49"
+        }
+      }
+    },
+    {
+      "id": "strcpy",
+      "titulo": "Con strcpy",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra campo.c -o campo && exec ./campo strcpy Penelope1",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": true
+}

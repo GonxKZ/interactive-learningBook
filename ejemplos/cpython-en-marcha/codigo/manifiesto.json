@@ -1,0 +1,33 @@
+{
+  "id": "cpython-en-marcha/codigo",
+  "titulo": "Lo que hay en un objeto de código",
+  "archivos": [
+    "objeto.py",
+    "compartido.py"
+  ],
+  "pasos": [
+    {
+      "id": "objeto",
+      "titulo": "Sus campos",
+      "orden": "python3 objeto.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "constantes:  (1000,)"
+        }
+      }
+    },
+    {
+      "id": "compartido",
+      "titulo": "Dos funciones y un código",
+      "orden": "python3 compartido.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno: BINARY_OP_ADD_INT\ndos: BINARY_OP_ADD_INT"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

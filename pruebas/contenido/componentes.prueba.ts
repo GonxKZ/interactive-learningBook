@@ -23,10 +23,10 @@ function claseDe(tipo: string): string {
 }
 
 /**
- * Lo que un capítulo no escribe. `evidencia` y `explicadas` las pasan las pruebas, y `modo`, la página
- * propia de una lámina.
+ * Lo que un capítulo no escribe. `evidencia` y `explicadas` las pasan las pruebas; `modo`, la página propia de una
+ * lámina, y `breve`, la de un momento de la historia, que cuenta debajo por qué está unido con cada uno.
  */
-const AJENOS_AL_CAPITULO: ReadonlySet<string> = new Set(['evidencia', 'explicadas', 'modo']);
+const AJENOS_AL_CAPITULO: ReadonlySet<string> = new Set(['evidencia', 'explicadas', 'modo', 'breve']);
 
 /** Los atributos de un componente que un capítulo puede escribir. */
 function declarados(fuente: string): readonly string[] {

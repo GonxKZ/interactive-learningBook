@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Comprueba con Kani que una función de Rust cumple lo que se le pide con todos los datos posibles, y si no, dice cuál falla.
+#
+#   kani programa.rs               comprueba sus funciones «#[kani::proof]»
+#   kani --opcion programa.rs      lo mismo, con opciones de Kani
+#   kani --instalar                instala lo que hace falta, con la versión de más abajo
+#   kani --donde                   dice en qué carpeta está instalado
+#   kani --version                 dice la versión
+#
+# Kani va con una versión concreta de Rust. Se instala aparte, en ~/.cache/estratos, y no cambia el Rust que uses.
+set -uo pipefail
+
+# La versión y la huella de su archivo, tal como la publica GitHub, y el Rust con el que se hizo.
+VERSION=0.69.0
+HUELLA=1e1085ea784c153027bc0160b37fc530efbebad31751158f2a8063684de23e35
+RUST=beta-2026-12-22
+COMMIT=0330530c0
+PLATAFORMA=x86_64-unknown-linux-gnu
+aqui=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+instalada=${XDG_CACHE_HOME:-$HOME/.cache}/estratos/kani-$VERSION
+
+# Dentro del aislamiento de «pnpm ejemplos» no hay carpeta personal: se monta al lado.
+paquete=
+for carpeta in "$aqui/../paquete" "$instalada"; do
+  if [ -x "$carpeta/bin/kani-driver" ]; then paquete=$(realpath "$carpeta") && break; fi
+done
+
+instalar() {
+  if [ -x "$instalada/bin/kani-driver" ]; then echo "kani: ya estaba instalado en $instalada" && return 0; fi
+  command -v rustup > /dev/null || { echo 'kani: para instalarlo hace falta rustup' >&2 && return 1; }
+  mkdir -p "$(dirname "$instalada")"
+  # Se instala en otra carpeta y se cambia de nombre al final: si se corta a medias, no parece instalado.
+  local provisional nombre=kani-$VERSION suya
+  provisional=$(mktemp -d "$(dirname "$instalada")/kani-XXXXXX") || return 1
+  # shellcheck disable=SC2064
+  trap "rm -rf '${provisional:?}'" EXIT
+  curl -fsSL -o "$provisional/kani.tar.gz" \
+    "https://github.com/model-checking/kani/releases/download/$nombre/$nombre-$PLATAFORMA.tar.gz" || return 1
+  if ! echo "$HUELLA  $provisional/kani.tar.gz" | sha256sum --check --status; then
+    echo 'kani: el archivo que ha llegado no tiene la huella esperada' >&2 && return 1
+  fi
+  tar -xzf "$provisional/kani.tar.gz" -C "$provisional" || return 1
+  export RUSTUP_HOME=$provisional/rustup CARGO_HOME=$provisional/cargo
+  rustup toolchain install "$RUST" --profile minimal --component rust-src --no-self-update || return 1
+  # Con «rustup run», y no con el «rustc» del PATH, que puede ser otro: esta carpeta se mueve al final.
+  suya=$(rustup run "$RUST" rustc --print sysroot) || return 1
+  case $(realpath "$suya") in
+    "$(realpath "$provisional")"/*) ;;
+    *) echo "kani: rustup ha dado una carpeta que no es la que se acaba de instalar: $suya" >&2 && return 1 ;;
+  esac
+  case $("$suya/bin/rustc" --version) in
+    *"($COMMIT "*) ;;
+    *) echo "kani: lo que ha llegado no es el Rust $COMMIT" >&2 && return 1 ;;
+  esac
+  mv "$suya" "$provisional/$nombre/toolchain" && mv "$provisional/$nombre" "$instalada" &&
+    echo "kani: instalado en $instalada"
+}
+
+# Kani pone siempre un aviso sobre sí mismo, y lo que ha tardado, que cambia cada vez. Lo demás sale como lo escribe.
+sin_su_aviso() {
+  awk 'BEGIN { RS = ""; ORS = "\n\n" }
+    /requested on the command line with `--force-warn unstable-features`/ { suyos++; next }
+    suyos == 1 && $0 == "warning: 1 warning emitted" { next }
+    { print }'
+}
+sin_el_tiempo() { sed '/^Verification Time: /d'; }
+
+case "${1:-}" in
+  '' | -h | --help | --ayuda)
+    sed -n '2,11s/^#\( \|$\)//p' "${BASH_SOURCE[0]}"
+    [ -n "${1:-}" ] && exit 0 || exit 2
+    ;;
+  --instalar) instalar && exit 0 || exit 1 ;;
+esac
+if [ -z "$paquete" ]; then
+  echo "kani: falta Kani, que va con su propia versión de Rust. Instálalo con «$0 --instalar»." >&2
+  exit 127
+fi
+if [ "$1" = --donde ]; then echo "$paquete" && exit 0; fi
+PATH=$paquete/bin:$paquete/toolchain/bin:$PATH
+# Según el nombre con el que se le llame, comprueba un archivo o un proyecto de cargo.
+{ (exec -a kani "$paquete/bin/kani-driver" "$@") 2>&3 | sin_el_tiempo; } 3> >(sin_su_aviso >&2)
+codigo=${PIPESTATUS[0]}
+wait
+exit "$codigo"

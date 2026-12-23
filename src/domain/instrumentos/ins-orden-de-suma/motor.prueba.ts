@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { origenDePieza } from '#aplicacion/laboratorio/examen.ts';
+import { alargar, empezar } from '#aplicacion/laboratorio/pista.ts';
 import { mesaDelOrden } from './instrumento.ts';
+import { nodoDe, sumasDe } from './lectura.ts';
 import { motor } from './motor.ts';
 import type { Accion, Configuracion, Estado, Manera } from './motor.ts';
 
@@ -70,47 +73,51 @@ describe('la misma lista en cuatro órdenes', () => {
 describe('el árbol', () => {
   it('en fila, el primero pasa por todas las sumas y el último, por una', () => {
     const { estado } = historia({ numeros: '1; 2; 3; 4; 5; 6; 7; 8' });
-    expect(cifra(estado, 'numero-1', 'Sumas por las que ha pasado')).toBe('7');
-    expect(cifra(estado, 'numero-8', 'Sumas por las que ha pasado')).toBe('1');
+    expect(motor.examinar(estado, 'numero-1')?.explicacion).toContain('Ha pasado por 7 sumas,');
+    expect(motor.examinar(estado, 'numero-8')?.explicacion).toContain('Ha pasado por una suma,');
   });
 
   it('por parejas, ocho números pasan por tres sumas', () => {
     const { estado } = historia({ numeros: '1; 2; 3; 4; 5; 6; 7; 8', manera: 'parejas' });
-    for (let cual = 1; cual <= 8; cual += 1)
-      expect(cifra(estado, `numero-${String(cual)}`, 'Sumas por las que ha pasado')).toBe('3');
+    for (let cual = 1; cual <= 8; cual += 1) expect(sumasDe(estado, `numero-${String(cual)}`)).toBe(3);
   });
 
   it('por parejas y con una lista impar, el que sobra espera a la ronda siguiente', () => {
     const { estado } = historia({ numeros: '1; 2; 3; 4; 5', manera: 'parejas' });
-    expect(motor.examinar(estado, 'suma-1')?.partes).toEqual(['numero-1', 'numero-2']);
-    expect(motor.examinar(estado, 'suma-2')?.partes).toEqual(['numero-3', 'numero-4']);
-    expect(motor.examinar(estado, 'suma-3')?.partes).toEqual(['suma-1', 'suma-2']);
-    expect(motor.examinar(estado, 'suma-4')?.partes).toEqual(['suma-3', 'numero-5']);
+    expect(nodoDe(estado, 'suma-1')?.hijos).toEqual(['numero-1', 'numero-2']);
+    expect(nodoDe(estado, 'suma-2')?.hijos).toEqual(['numero-3', 'numero-4']);
+    expect(nodoDe(estado, 'suma-3')?.hijos).toEqual(['suma-1', 'suma-2']);
+    expect(nodoDe(estado, 'suma-4')?.hijos).toEqual(['suma-3', 'numero-5']);
   });
 
   it('empezando por los pequeños, junta los dos menores y va añadiendo el que toca', () => {
     const { estado } = historia({ numeros: '30; 2; −1; 40', manera: 'pequenos-primero' });
-    expect(motor.examinar(estado, 'suma-1')?.partes).toEqual(['numero-3', 'numero-2']);
-    expect(motor.examinar(estado, 'suma-2')?.partes).toEqual(['suma-1', 'numero-1']);
-    expect(motor.examinar(estado, 'suma-3')?.partes).toEqual(['suma-2', 'numero-4']);
+    expect(nodoDe(estado, 'suma-1')?.hijos).toEqual(['numero-3', 'numero-2']);
+    expect(nodoDe(estado, 'suma-2')?.hijos).toEqual(['suma-1', 'numero-1']);
+    expect(nodoDe(estado, 'suma-3')?.hijos).toEqual(['suma-2', 'numero-4']);
   });
 
-  it('un número sumado está dentro de su suma y deja el primer nivel', () => {
+  it('los números y las sumas están todos al mismo nivel, y el balance llega al final', () => {
     const estado = hacer({ numeros: '1; 2; 3' }, AVANZAR);
-    expect(motor.piezas(estado)).toEqual(['suma-1', 'numero-3']);
-    expect(motor.examinar(estado, 'numero-2')?.padre).toBe('suma-1');
-    expect(motor.examinar(estado, 'numero-3')?.padre).toBeNull();
+    expect(motor.piezas(estado)).toEqual(['numero-1', 'numero-2', 'numero-3', 'suma-1']);
+    expect(motor.piezas(seguir(estado).estado).at(-1)).toBe('balance');
   });
 
-  it('señala las piezas que cambian, con los números de debajo', () => {
+  it('cada paso solo cambia la suma que hace', () => {
     const paso = motor.reducir(hacer({ numeros: '1; 2; 3; 4' }, AVANZAR), AVANZAR);
-    expect(paso.sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? []).toSorted()).toEqual([
-      'numero-1',
-      'numero-2',
-      'numero-3',
-      'suma-1',
-      'suma-2',
-    ]);
+    expect(paso.sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? [])).toEqual(['suma-2']);
+  });
+
+  it('la nota de cada suma dice el paso que la hizo, aunque después la use otra', () => {
+    const [escenario] = mesaDelOrden.escenarios;
+    if (escenario === undefined) throw new Error('Falta la escena');
+    const partida = empezar(motor, escenario, { ...BASE, manera: 'parejas' });
+    const pista = alargar(motor, partida, escenario.horizonte, 100);
+    const sumas = pista.pasos.map((_, indice) => indice + 1);
+    expect(sumas).toHaveLength(6);
+    expect(
+      sumas.map((cual) => origenDePieza(motor, pista, `suma-${String(cual)}`, sumas.length)?.paso),
+    ).toEqual(sumas);
   });
 });
 
@@ -120,7 +127,7 @@ describe('lo que puede hacer el lector', () => {
       { numeros: '1; 1000; −1000' },
       { tipo: 'juntar', uno: 'numero-2', otro: 'numero-3' },
     );
-    expect(motor.piezas(estado)).toEqual(['numero-1', 'suma-1']);
+    expect(estado.raices).toEqual(['numero-1', 'suma-1']);
     expect(valor(seguir(estado).estado, 'suma-2')).toBe('1');
   });
 
@@ -274,11 +281,18 @@ describe('lo que se lee en cada pieza', () => {
       nombre: 'El número 3 de la lista',
       valor: '0,385',
       explicacion:
-        'Uno de los sumandos. Por cada suma en la que participa, lo que queda de él se redondea una vez más.',
-      cifras: ['Escrito: 0,3851', 'Sumas por las que ha pasado: 1'],
+        'Uno de los sumandos. Al escribirlo con 3 cifras ya ha perdido algo. Ha pasado por una suma, y en cada una se redondea lo que queda de él.',
+      cifras: ['Escrito: 0,3851'],
       relaciones: [],
     });
-    expect(leer(estado, 'numero-1')?.cifras).toEqual(['Sumas por las que ha pasado: 2']);
+    expect(leer(estado, 'numero-1')).toMatchObject({
+      explicacion:
+        'Uno de los sumandos. Ha pasado por 2 sumas, y en cada una se redondea lo que queda de él.',
+      cifras: [],
+    });
+    expect(leer(hacer({ numeros: '1; 2' }), 'numero-1')?.explicacion).toBe(
+      'Uno de los sumandos. Todavía no ha entrado en ninguna suma.',
+    );
   });
 
   it('una suma que ha redondeado y otra que no', () => {
@@ -288,6 +302,7 @@ describe('lo que se lee en cada pieza', () => {
       explicacion:
         'Esta suma no cabía y se ha redondeado. Lo perdido no vuelve, aunque después se siga sumando bien.',
       cifras: [
+        'Junta: 4,17 y 8,26',
         'Antes de redondear: 12,43',
         'Error de este redondeo: 0,03',
         'Error que lleva acumulado: 0,03',
@@ -295,7 +310,7 @@ describe('lo que se lee en cada pieza', () => {
       ],
       relaciones: [],
     });
-    expect(motor.examinar(estado, 'suma-1')).toMatchObject({ padre: 'suma-2', termino: 'redondeo' });
+    expect(motor.examinar(estado, 'suma-1')).toMatchObject({ padre: null, termino: 'redondeo' });
     expect(leer(historia({ numeros: '1; 2' }).estado, 'suma-1')?.explicacion).toBe(
       'Esta suma ha cabido entera. El error que lleve viene de los números que ha juntado.',
     );
@@ -314,12 +329,9 @@ describe('lo que se lee en cada pieza', () => {
     expect(valor(historia({ numeros: '1; 2' }).estado, 'balance')).toBe('sin error');
   });
 
-  it('el final señala el balance, y la última suma, lo que ha juntado', () => {
+  it('el final señala la última suma y el balance', () => {
     const paso = motor.reducir(hacer({ numeros: '1; 2' }), AVANZAR);
-    expect(paso.sucesos.map((suceso) => motor.narrar(suceso).piezas)).toEqual([
-      ['numero-1', 'numero-2', 'suma-1'],
-      ['balance'],
-    ]);
+    expect(paso.sucesos.map((suceso) => motor.narrar(suceso).piezas)).toEqual([['suma-1'], ['balance']]);
     expect(motor.narrar({ tipo: 'no-procede', texto: 'Nada.', piezas: [] })).toEqual({ texto: 'Nada.' });
   });
 });

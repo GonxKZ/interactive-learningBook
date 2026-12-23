@@ -19,6 +19,7 @@ export interface NodoColocado {
 
 export interface Rama {
   readonly clave: string;
+  /** El de abajo. */
   readonly desde: NodoColocado;
   readonly hasta: NodoColocado;
 }

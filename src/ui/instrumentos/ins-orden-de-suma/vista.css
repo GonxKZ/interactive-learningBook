@@ -20,23 +20,30 @@
     margin: 0.75rem 0.75rem calc(0.75rem + var(--escalones) * var(--bajada));
   }
 
-  .orden__ramas {
+  /* Una caja con dos bordes, el que sube desde el número de abajo y el que va hasta la suma. */
+  .orden__rama {
     position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    overflow: visible;
+    inset-block-end: calc(100% * var(--y) - var(--escalon) * var(--bajada));
+    inset-inline-start: calc(100% * var(--x) - var(--trazo-firme) / 2);
+    box-sizing: border-box;
+    inline-size: calc(100% * var(--ancho) + var(--trazo-firme) / 2);
+    block-size: calc(100% * var(--sube) + var(--escalon) * var(--bajada));
+    border: 0 solid var(--linea-firme);
+    border-block-start-width: var(--trazo-firme);
+    border-inline-start-width: var(--trazo-firme);
   }
 
-  .orden__ramas path {
-    fill: none;
-    stroke: var(--linea-firme);
-    stroke-width: var(--trazo-firme);
-    vector-effect: non-scaling-stroke;
+  .orden__rama[data-hacia='izquierda'] {
+    inset-inline: auto calc(100% - 100% * var(--x) - var(--trazo-firme) / 2);
+    border-inline-width: 0 var(--trazo-firme);
+  }
+
+  .orden__nodo,
+  .orden__rama {
+    --escalon: max(var(--con-muchos), var(--si-es-estrecho) * var(--estrecho));
   }
 
   .orden__nodo {
-    --escalon: max(var(--con-muchos), var(--si-es-estrecho) * var(--estrecho));
     position: absolute;
     inset-block-end: calc(100% * var(--y) - var(--escalon) * var(--bajada));
     inset-inline-start: calc(100% * var(--x));
@@ -55,22 +62,6 @@
     line-height: 1.2;
     white-space: nowrap;
     transform: translate(-50%, 50%);
-  }
-
-  /* El número que ha bajado un escalón cuelga de su rama. */
-  .orden__nodo::before {
-    content: '';
-    position: absolute;
-    inset-block-end: 100%;
-    inset-inline-start: 50%;
-    block-size: calc(var(--escalon) * var(--bajada) - 50%);
-    border-inline-start: var(--trazo-firme) solid var(--linea-firme);
-    transform: translateX(-50%);
-  }
-
-  /* Mientras nadie lo ha sumado no hay rama de la que colgar. */
-  .orden__nodo[data-suelto]::before {
-    display: none;
   }
 
   .orden__nodo b {

@@ -1,16 +1,20 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { mesaDeLoQueNoSeEscribe } from '#dominio/instrumentos/ins-lo-que-no-se-escribe/instrumento.ts';
 import type { Accion } from '#dominio/instrumentos/ins-lo-que-no-se-escribe/instrumento.ts';
 import { LENGUAJES, PROGRAMAS } from '#dominio/instrumentos/ins-lo-que-no-se-escribe/programas.ts';
 import type { Lenguaje, Operacion } from '#dominio/instrumentos/ins-lo-que-no-se-escribe/programas.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
-import { useALaVista } from './a-la-vista.ts';
+import { useALaVista } from '../comun/a-la-vista.ts';
 import { leer } from './lectura.ts';
 import type { Renglon } from './lectura.ts';
 
 type Props = PropsDeVista<typeof mesaDeLoQueNoSeEscribe>;
 type ConPieza = Pick<Props, 'pieza'>;
+
+const conNumeros = (
+  numeros: Readonly<Record<`--${string}`, number>>,
+): CSSProperties & Readonly<Record<`--${string}`, number>> => numeros;
 
 /** Una seña al margen por cada operación, como las que se ponen al leer con un lápiz. */
 const SENAS: Readonly<Record<Operacion, ReactNode>> = {
@@ -43,8 +47,17 @@ function Lengua({
   );
 }
 
+/** Con cuántos espacios empieza un renglón. */
+const sangriaDe = (trozos: Renglon['trozos']): number =>
+  trozos
+    .map(({ texto }) => texto)
+    .join('')
+    .search(/\S|$/u);
+
 const Codigo = ({ trozos }: Pick<Renglon, 'trozos'>) => (
-  <code>{trozos.map(({ texto, ahora }, i) => (ahora ? <mark key={i}>{texto}</mark> : texto))}</code>
+  <code style={conNumeros({ '--sangria': sangriaDe(trozos) })}>
+    {trozos.map(({ texto, ahora }, i) => (ahora ? <mark key={i}>{texto}</mark> : texto))}
+  </code>
 );
 
 function RenglonDibujado({
@@ -53,7 +66,11 @@ function RenglonDibujado({
   pieza,
 }: { readonly renglon: Renglon; readonly ahora: Operacion | null } & ConPieza) {
   return (
-    <div className="callado-fila" data-ahora={trozos.some((uno) => uno.ahora) ? '' : undefined}>
+    <div
+      className="callado-fila"
+      data-ahora={trozos.some((uno) => uno.ahora) ? '' : undefined}
+      data-con-sena={operaciones.length > 0 ? '' : undefined}
+    >
       <span className="callado-margen">
         {operaciones.map((operacion) => (
           <span
@@ -115,7 +132,7 @@ function AlLado({ estado: { calculo }, pieza }: Pick<Props, 'estado' | 'pieza'>)
 
 function Lenguas({ estado: { lenguaje }, actuar }: Pick<Props, 'estado' | 'actuar'>) {
   return (
-    <div className="callado-lenguas" role="group" aria-label="Lenguaje">
+    <div className="callado-lenguas banco__desliza" role="group" aria-label="Lenguaje">
       {LENGUAJES.map((uno) => (
         <button
           key={uno}

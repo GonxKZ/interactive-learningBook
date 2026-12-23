@@ -1,5 +1,10 @@
-import { useEffect, useRef } from 'react';
+/**
+ * Lo que no cabe en un dibujo se desliza dentro de su sitio (`banco__desliza`), y lo que cambia en un paso tiene que
+ * verse sin buscarlo. Se desliza antes de que el banco mida el dibujo: así cada pieza sale de donde se veía.
+ */
+import { useRef } from 'react';
 import type { RefObject } from 'react';
+import { useEfectoDeDibujo } from '#ui/laboratorio/Lienzos.tsx';
 
 /** Cuánto hay que deslizar un trozo para que se vea entero lo que va de `desde` a `hasta`. */
 export function deslizarHasta(
@@ -16,7 +21,7 @@ export function useALaVista<Trozo extends HTMLElement>(
   paso: unknown,
 ): RefObject<Trozo | null> {
   const trozo = useRef<Trozo>(null);
-  useEffect(() => {
+  useEfectoDeDibujo(() => {
     const suyo = trozo.current;
     const cosas = suyo === null ? [] : [...suyo.querySelectorAll(cambiado)];
     if (suyo === null || cosas.length === 0 || suyo.scrollHeight <= suyo.clientHeight) return;

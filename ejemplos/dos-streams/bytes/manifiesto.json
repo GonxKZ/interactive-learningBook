@@ -1,0 +1,26 @@
+{
+  "id": "dos-streams/bytes",
+  "titulo": "Bytes, letras y una eñe partida",
+  "archivos": ["Bytes.java", "Corta.java", "Trozos.java", "nota.txt"],
+  "pasos": [
+    {
+      "id": "bytes",
+      "titulo": "El mismo archivo, leído en bytes y en letras",
+      "orden": "javac Bytes.java && java Bytes",
+      "espera": { "clase": "exito", "salida": { "contiene": "97 195 177 111 10" } }
+    },
+    {
+      "id": "corta",
+      "titulo": "Contar los cuatro bytes 10, 20, 255 y 30",
+      "orden": "printf '\\012\\024\\377\\036' > datos.bin && javac Corta.java && java Corta",
+      "espera": { "clase": "exito", "salida": { "contiene": "2" } }
+    },
+    {
+      "id": "trozos",
+      "titulo": "Leer de dos en dos y convertir cada trozo",
+      "orden": "javac Trozos.java && java Trozos",
+      "espera": { "clase": "exito", "salida": { "contiene": "o" } }
+    }
+  ],
+  "determinista": true
+}

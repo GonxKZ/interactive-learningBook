@@ -19,7 +19,7 @@ f(i);
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Elegir entre las que valen] `template <class T> int f(T x)` y `template <class T> long f(T x)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el molde de cada una encaja sobre el de la otra. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+  [Elegir entre las que valen] `template <class T> int f(T x)` y `template <class T> long f(T x)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el patrón de cada una encaja sobre el de la otra. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
 
 extern double d;
 int f(double x); int f(double x); template <class T> long f(T *x);
@@ -28,7 +28,7 @@ f(d);
   [Mirar la pareja `double x` sobre `d`] En `double x` no queda ningún hueco, así que de `d` no se deduce nada. Ya se verá si llega.
   [Escribir la función que sale] Los parámetros quedan así: `f(double)`.
   [Pasar `d`] `d` llega a `double` tal como es.
-  [Apoyar `*` sobre `double`] `*` sobre `double`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `*` sobre `double`] `*` sobre `double`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `double`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> long f(T *x)`] `template <class T> long f(T *x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Elegir entre las que valen] Se queda con la llamada `int f(double x)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
 
@@ -169,7 +169,7 @@ f(i);
   [Decidir `T`] De `T` solo habla una pareja, y dice `int &`.
   [Escribir la función que sale] Con `T = int &`, los parámetros quedan así: `f(int &)`.
   [Pasar `i`] `int &` se liga a `i`, sin copiar nada.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T &x)`. Reciben los argumentos igual de bien, y el molde de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no. Lo dice `[temp.deduct.partial]` ¶9.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T &x)`. Reciben los argumentos igual de bien, y el patrón de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no. Lo dice `[temp.deduct.partial]` ¶9.
 
 template <class T> int f(T &x); template <class T> long f(T &&x);
 f(3);
@@ -200,14 +200,14 @@ f(g);
   [Decidir `T`] De `T` solo habla una pareja, y dice `int (&)(double)`.
   [Escribir la función que sale] Con `T = int (&)(double)`, los parámetros quedan así: `f(int (&)(double))`.
   [Pasar `g`] `int (&)(double)` se liga a `g`, sin copiar nada.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T &x)`. Reciben los argumentos igual de bien, y el molde de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no. Lo dice `[temp.deduct.partial]` ¶9.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T &x)`. Reciben los argumentos igual de bien, y el patrón de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no. Lo dice `[temp.deduct.partial]` ¶9.
 
 extern int i;
 template <class T> long f(const T &x); template <class T> int f(T &&x);
 f(i);
   => sale: int
   [Preparar la pareja `const T &x` sobre `i`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int &)`.
   [Pasar `i`] `const int &` se liga a `i`, sin copiar nada.
@@ -222,7 +222,7 @@ template <class T> long f(const T &x); template <class T> int f(T &&x);
 f(3);
   => sale: int
   [Preparar la pareja `const T &x` sobre `3`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int &)`.
   [Pasar `3`] `const int &` se liga a un temporal en el que se guarda `3`.
@@ -238,7 +238,7 @@ template <class T> long f(const T &x); template <class T> int f(T &&x);
 f(ci);
   => sale: long
   [Preparar la pareja `const T &x` sobre `ci`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int &)`.
   [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
@@ -247,7 +247,7 @@ f(ci);
   [Decidir `T`] De `T` solo habla una pareja, y dice `const int &`.
   [Escribir la función que sale] Con `T = const int &`, los parámetros quedan así: `f(const int &)`.
   [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> long f(const T &x)`. Reciben los argumentos igual de bien, y el molde de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no. Lo dice `[temp.deduct.partial]` ¶9.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> long f(const T &x)`. Reciben los argumentos igual de bien, y el patrón de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no. Lo dice `[temp.deduct.partial]` ¶9.
 
 long f(int x, double y); long f(double x, int y); template <class T> int f(T *x);
 f(1, 2);
@@ -280,7 +280,7 @@ f(1, 2.5);
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, double)`.
   [Pasar `1`] `1` llega a `int` tal como es.
   [Pasar `2.5`] `2.5` llega a `double` tal como es.
-  [Elegir entre las que valen] `template <class T> long f(int x, T y)` y `template <class T> long f(T x, double y)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el molde de una no encaja sobre el de la otra, ni al revés. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+  [Elegir entre las que valen] `template <class T> long f(int x, T y)` y `template <class T> long f(T x, double y)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el patrón de una no encaja sobre el de la otra, ni al revés. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
 
 template <class T> long f(int x, T y); template <class T> long f(T x, double y);
 f(1, 2);

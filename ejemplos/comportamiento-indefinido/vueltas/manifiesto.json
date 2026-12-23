@@ -1,0 +1,52 @@
+{
+  "id": "comportamiento-indefinido/vueltas",
+  "titulo": "Un bucle hasta el mayor de los enteros",
+  "archivos": ["vueltas.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "niveles",
+      "titulo": "Sin optimizar y con -O2",
+      "orden": "for nivel in -O0 -O2; do\n  clang -std=c23 $nivel vueltas.c -o vueltas\n  echo \"$nivel: $(timeout 3 ./vueltas || echo 'tres segundos después sigue dando vueltas')\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-O2: 2147483648"
+        }
+      }
+    },
+    {
+      "id": "fwrapv",
+      "titulo": "Los dos con -O2 y -fwrapv",
+      "orden": "for cc in gcc clang; do\n  $cc -std=c23 -O2 -fwrapv vueltas.c -o vueltas\n  echo \"$cc: $(timeout 3 ./vueltas || echo 'tres segundos después sigue dando vueltas')\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang: 1"
+        }
+      }
+    },
+    {
+      "id": "clang-fwrapv",
+      "titulo": "vueltas, con Clang, -O2 y -fwrapv",
+      "orden": "clang -O2 -fwrapv -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - vueltas.c | sed -n '/^vueltas:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb'| grep -v 'Lfunc\\|kill' | sed 's/ *# .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmovge"
+        }
+      }
+    },
+    {
+      "id": "sin-suponerlo",
+      "titulo": "Clang, con -O2, -fwrapv y -fno-finite-loops",
+      "orden": "clang -std=c23 -O2 -fwrapv -fno-finite-loops vueltas.c -o vueltas\ntimeout 3 ./vueltas || echo 'tres segundos después sigue dando vueltas'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue dando vueltas"
+        }
+      }
+    }
+  ]
+}

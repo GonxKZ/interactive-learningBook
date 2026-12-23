@@ -118,26 +118,35 @@ describe('cuánto ocupa', () => {
     }
   });
 
-  it('cada franja empieza donde acaba la de encima, a lo alto y en corto', () => {
-    const { franjas, alto, cabecera, corto } = plano(enFase('enlazado'), 'sram');
-    let [y, yEnCorto] = [cabecera, corto.cabecera];
-    for (const franja of franjas) {
-      expect(franja.y).toBeCloseTo(y);
-      expect(franja.corto.y).toBeCloseTo(yEnCorto);
-      y += franja.alto;
-      yEnCorto += franja.corto.alto;
+  it('cada franja empieza donde acaba la de encima, de las tres maneras', () => {
+    const suyo = plano(enFase('enlazado'), 'sram');
+    for (const manera of ['alto', 'corto', 'estrecho'] as const) {
+      const { cabecera, alto } = manera === 'alto' ? suyo : suyo[manera];
+      let y = cabecera;
+      for (const franja of suyo.franjas) {
+        const sitio = manera === 'alto' ? franja : franja[manera];
+        expect(sitio.y).toBeCloseTo(y);
+        y += sitio.alto;
+      }
+      expect(alto).toBeCloseTo(y);
     }
-    expect(alto).toBeCloseTo(y);
-    expect(corto.alto).toBeCloseTo(yEnCorto);
+  });
+
+  it('en estrecho, dos nombres de la misma dirección van uno debajo de otro', () => {
+    const marcas = plano(enFase('enlazado'), 'sram').franjas.filter(({ clase }) => clase === 'marca');
+    expect(marcas.map(({ corto }) => corto.alto)).toEqual([0.65, 0.65, 0.65, 0.65]);
+    expect(marcas.map(({ estrecho }) => estrecho.alto)).toEqual([0.65, 1.3, 0.65, 0.65]);
   });
 
   it('una sección guarda sitio para lo que tendrá al encender', () => {
     const altos = new Map(
       plano(enFase('escrito'), 'sram').franjas.flatMap((franja) =>
-        franja.clase === 'seccion' ? [[franja.una.id, [franja.alto, franja.corto.alto]] as const] : [],
+        franja.clase === 'seccion'
+          ? [[franja.una.id, [franja.alto, franja.corto.alto, franja.estrecho.alto]] as const]
+          : [],
       ),
     );
     // Su cabecera y las dos filas de la caja; su cabecera, `pasos` y `huella`. En corto, la cabecera va al lado.
-    expect(Object.fromEntries(altos)).toEqual({ 'sram/data': [3, 2], 'sram/bss': [3, 2] });
+    expect(Object.fromEntries(altos)).toEqual({ 'sram/data': [3, 2, 2], 'sram/bss': [3, 2, 2.55] });
   });
 });

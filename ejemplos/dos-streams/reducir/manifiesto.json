@@ -1,0 +1,38 @@
+{
+  "id": "dos-streams/reducir",
+  "titulo": "La misma cuenta, agrupada de otra manera",
+  "archivos": ["Resta.java", "Principio.java", "Cuatro.java", "Dobles.java"],
+  "pasos": [
+    {
+      "id": "resta",
+      "titulo": "Restar seguido y restar por trozos",
+      "orden": "javac Resta.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Resta",
+      "espera": { "clase": "exito", "salida": { "contiene": "-36" } }
+    },
+    {
+      "id": "principio",
+      "titulo": "Empezar en cien",
+      "orden": "javac Principio.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Principio",
+      "espera": { "clase": "exito", "salida": { "contiene": "836" } }
+    },
+    {
+      "id": "cuatro",
+      "titulo": "Cuatro números que suman dos",
+      "orden": "javac Cuatro.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Cuatro",
+      "espera": { "clase": "exito", "salida": { "contiene": "0.0" } }
+    },
+    {
+      "id": "dobles",
+      "titulo": "Un millón de números, con cuatro hilos y con dieciséis",
+      "orden": "javac Dobles.java && for otros in 3 15; do echo \"con $otros hilos además del que llama\"; java -Djava.util.concurrent.ForkJoinPool.common.parallelism=$otros Dobles; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "500096.5194916043" } }
+    },
+    {
+      "id": "compensa",
+      "titulo": "Lo que usa sum por dentro",
+      "orden": "javap -c -p java.util.stream.DoublePipeline | grep -o 'Collectors.sumWithCompensation' | sort -u",
+      "espera": { "clase": "exito", "salida": { "contiene": "sumWithCompensation" } }
+    }
+  ],
+  "determinista": true
+}

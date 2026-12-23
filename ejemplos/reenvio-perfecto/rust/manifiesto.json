@@ -1,0 +1,21 @@
+{
+  "id": "reenvio-perfecto/rust",
+  "titulo": "El mismo mostrador en Rust",
+  "determinista": true,
+  "archivos": [
+    "maleta.rs"
+  ],
+  "pasos": [
+    {
+      "id": "maleta",
+      "titulo": "Prestada y entregada",
+      "orden": "rustc --edition 2024 maleta.rs -o maleta && ./maleta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se mira\nse factura"
+        }
+      }
+    }
+  ]
+}

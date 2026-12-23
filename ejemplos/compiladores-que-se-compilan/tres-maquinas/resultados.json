@@ -1,0 +1,74 @@
+{
+  "id": "compiladores-que-se-compilan/tres-maquinas",
+  "huella": "51bbb4c4e20c75beaf344e7f41e72157fc5405e1514b369597a8a03c287ded03",
+  "huellas": {
+    "manifiesto": "b419e4f0ac4bb21847c706eab3b1a78ebef5ee49832ed22f8b91447dc092176e",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "993b9ae1e34801dc13816e5dc10abca8a1130d4a3639879df34a54ec29ec4642"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "c9292a48fd394366dbdc9b494ffea6f1c5fc5fedf24ecc0f0e08cd52d0fa4670"
+      },
+      {
+        "nombre": "compila.sh",
+        "huella": "f5162e9940c6e6f700e817d8b46bc913364fc2a8d0f3ab6d54cd222466134315"
+      },
+      {
+        "nombre": "ascii.c",
+        "huella": "80c985be4b5480b90a1dfcb4d14394f73b3020444adfa225a0a4e3e8fb9dea5f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:38:09.879Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "sh compila.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Advanced Micro Devices X86-64\n               \tleal\t(%rdi,%rsi), %eax\n               \tretq\nAArch64\n               \tadd\tw0, w1, w0\n               \tret\nRISC-V\n               \taddw\ta0, a0, a1\n               \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantos",
+      "orden": "clang -print-target-triple && clang -print-targets | grep -c ' - '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86_64-pc-linux-gnu\n47\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "gcc -dumpmachine",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86_64-linux-gnu\n",
+      "errores": ""
+    },
+    {
+      "id": "sistema",
+      "orden": "for destino in aarch64-linux-gnu arm64-apple-macos; do echo \"$destino: $(clang --target=$destino -O1 -S ascii.c -o - | grep -E 'wzr|ubfx')\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aarch64-linux-gnu: \tmov\tw0, wzr\narm64-apple-macos: \tubfx\tw0, w0, #7, #1\n",
+      "errores": ""
+    },
+    {
+      "id": "enlazar",
+      "orden": "clang --target=aarch64-linux-gnu suma.c main.c -o programa 2>&1 | grep -v '^clang'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/usr/bin/x86_64-linux-gnu-ld.bfd: unrecognised emulation mode: aarch64linux\nSupported emulations: elf_x86_64 elf_i386 elf32_x86_64 elf_iamcu i386pep i386pe\n",
+      "errores": ""
+    }
+  ]
+}

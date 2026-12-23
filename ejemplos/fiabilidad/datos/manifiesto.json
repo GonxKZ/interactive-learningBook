@@ -1,0 +1,33 @@
+{
+  "id": "fiabilidad/datos",
+  "titulo": "De dónde se saca lo que se ha borrado",
+  "archivos": [
+    "capas.py",
+    "restaurar.py"
+  ],
+  "pasos": [
+    {
+      "id": "capas",
+      "titulo": "Según cuándo se note, lo que se puede recuperar",
+      "orden": "python3 capas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "45 días        900        600     235         65"
+        }
+      }
+    },
+    {
+      "id": "restaurar",
+      "titulo": "Dos copias de la misma tienda, abiertas para contar",
+      "orden": "python3 restaurar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ok           9000       9000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

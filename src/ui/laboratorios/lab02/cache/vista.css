@@ -381,12 +381,14 @@
   .cache-titulo i {
     justify-self: center;
     padding-inline: 2px;
+    /* El sitio del subrayado está siempre, y la regla no crece cuando se pide algo. */
+    border-block-end: 3px dotted transparent;
     color: var(--tinta-secundaria);
     font-size: max(11px, min(0.6875rem, 4.1cqi));
   }
 
   .cache-titulo i[data-ahora] {
-    border-block-end: 3px dotted var(--tinta);
+    border-block-end-color: var(--tinta);
     color: var(--tinta);
     font-weight: var(--peso-fuerte);
   }
@@ -562,7 +564,8 @@
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    min-block-size: 0;
+    /* Ocupa lo que le den. Sin esto pediría un alto para ella, el que sale de su ancho. */
+    contain: size;
     fill: var(--linea-firme);
     background: repeating-linear-gradient(
       to right,

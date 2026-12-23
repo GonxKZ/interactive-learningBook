@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import {
   cuantas,
   loQueToca,
+  marcoDe,
   sinGuardarNada,
 } from '#dominio/instrumentos/ins-recorrido-bidimensional/estado.ts';
 import { mesaDelRecorridoAnidado } from '#dominio/instrumentos/ins-recorrido-bidimensional/instrumento.ts';
@@ -102,16 +103,20 @@ function Cuadricula({ estado, pieza }: SoloEstado) {
 
 // ── Lo que recuerda el procesador ──
 
+/** La última que se ha apuntado, con el marco en el que está. */
+const laFisica = (fisica: number | undefined): string =>
+  fisica === undefined ? '' : `${fisica} → ${marcoDe(fisica)}`;
+
 function Guardado({ estado, pieza }: SoloEstado) {
   const { guarda, fisicas, tablas } = estado;
   const partes = [
-    ['guardado/fisicas', guarda.fisicas, fisicas.length, 'marcos'],
-    ['guardado/tablas', guarda.tablas, tablas.length, 'tablas'],
+    ['guardado/fisicas', guarda.fisicas, fisicas.length, 'marcos', laFisica(fisicas.at(-1))],
+    ['guardado/tablas', guarda.tablas, tablas.length, 'tablas', tablas.at(-1) ?? ''],
   ] as const;
   return (
     <div className="rec-guardado" {...pieza('guardado')}>
       <span className="rec-rotulo">recuerda</span>
-      {partes.map(([id, puede, cuantos, que]) => (
+      {partes.map(([id, puede, cuantos, que, ultima]) => (
         <span key={id} className="rec-parte" data-apagada={si(!puede)} {...pieza(id)}>
           <span>{que}</span>
           <b data-valor>{puede ? cuantos : 'no'}</b>
@@ -120,6 +125,7 @@ function Guardado({ estado, pieza }: SoloEstado) {
               <i key={cual} />
             ))}
           </span>
+          <code>{ultima}</code>
         </span>
       ))}
     </div>

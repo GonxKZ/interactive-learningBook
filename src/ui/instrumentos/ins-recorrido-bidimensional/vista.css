@@ -186,8 +186,21 @@
   }
 
   .rec-guardado {
-    grid-template-columns: auto repeat(2, minmax(0, 1fr));
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
+  }
+
+  .rec-rotulo {
+    grid-row: 1 / span 2;
+  }
+
+  .rec-guardado > .rec-parte {
+    grid-column: 2;
+    min-block-size: 1.5rem;
+  }
+
+  .rec-parte > code {
+    font-size: 0.75rem;
   }
 
   .rec-cuenta {
@@ -268,6 +281,15 @@
     .rec :is(.rec-guardado, .rec-cuenta) {
       grid-template-columns: minmax(0, 1fr);
       white-space: normal;
+    }
+
+    .rec .rec-guardado > * {
+      grid-area: auto;
+    }
+
+    .rec .rec-guardado > .rec-parte {
+      flex-wrap: wrap;
+      min-block-size: 3.25rem;
     }
   }
 }

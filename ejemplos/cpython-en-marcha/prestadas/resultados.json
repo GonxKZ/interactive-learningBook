@@ -1,0 +1,29 @@
+{
+  "id": "cpython-en-marcha/prestadas",
+  "huella": "2fba4f518c38679863ceaf0703dffa76ea6ea0811a69c1e77f7a23e5083b2c68",
+  "huellas": {
+    "manifiesto": "8a1302b7e579634e96155439364fc95b5df1111a2cdd8e5972079f2f55709249",
+    "archivos": [
+      {
+        "nombre": "prestar.py",
+        "huella": "c63b9292fbc34eb0f8ce8999ba18239fde2f2ac909d3d85808df0e23693b613d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:19:09.951Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 prestar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  3           RESUME                   0\n\n  4           LOAD_FAST_BORROW_LOAD_FAST_BORROW 0 (a, a)\n              BINARY_OP                0 (+)\n              RETURN_VALUE\n\n  6           RESUME                   0\n\n  7           LOAD_FAST                0 (a)\n              LOAD_SMALL_INT           1\n              COPY                     1\n              STORE_FAST               0 (a)\n              BINARY_OP                0 (+)\n              RETURN_VALUE\n",
+      "errores": ""
+    }
+  ]
+}

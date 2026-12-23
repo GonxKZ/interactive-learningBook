@@ -19,7 +19,7 @@ public:
     }
 
     void primera(char c) {
-        if (letras_ != nullptr) letras_[0] = c;
+        if (*leer() != '\0') letras_[0] = c;
     }
     const char* leer() const { return letras_ != nullptr ? letras_ : ""; }
 
@@ -37,5 +37,10 @@ int main() {
     a = std::move(b);
     b = a;
     std::println("{} {}", a.leer(), b.leer());
+
+    const Etiqueta sin_letras = std::move(a);
+    Etiqueta copia = a;
+    copia.primera('p');
+    std::println("«{}» «{}»", sin_letras.leer(), copia.leer());
     static_assert(std::is_nothrow_move_constructible_v<Etiqueta>);
 }

@@ -1,6 +1,6 @@
 {
   "id": "semantica-de-valor/etiqueta",
-  "huella": "eedfc311142bf1acb1ae097d398f83ca68dacf1fcdefd8c6d8fde7fb17c8d455",
+  "huella": "a065bff01837412d46910e87eb050263def7d695c36f673c63a87dbfaaa60eac",
   "huellas": {
     "manifiesto": "c53ca06a4455a6ff75f0afc061a2557a414d7f1d8e035ff901fcff0b3f57507f",
     "archivos": [
@@ -10,15 +10,15 @@
       },
       {
         "nombre": "cinco.cpp",
-        "huella": "a0a750054eaa2739eea09b257671a1f9be8cc339cb918732eae52e09b0ab6fe5"
+        "huella": "2f78dfb5e6180128ecc0eb8a8cf558cc1572e2d4cabaa1ec57ca89c86f942246"
       },
       {
         "nombre": "cero.cpp",
-        "huella": "1a301c79de6c02b834b9819dd96573a2958306792ab0fcc69ddcb0f804fb0853"
+        "huella": "f9d514dbc7bfb7fd443d5e6ed6e607058868e46afbc43ef373d0e69c996de753"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:56:13.883Z",
+  "ejecutado": "2026-12-23T05:34:20.517Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,10 +26,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 31.44
+    "carga": 39.61
   },
   "pasos": [
     {
@@ -45,7 +45,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address cinco.cpp -o cinco && ./cinco",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "gato pato\npato pato\n",
+      "salida": "gato pato\npato pato\n«pato» «»\n",
       "errores": ""
     },
     {
@@ -53,7 +53,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address cero.cpp -o cero && ./cero",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "gato pato\n",
+      "salida": "gato pato\n«»\n",
       "errores": ""
     }
   ]

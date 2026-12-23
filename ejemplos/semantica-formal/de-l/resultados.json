@@ -1,0 +1,329 @@
+{
+  "id": "semantica-formal/de-l",
+  "huella": "a043b807ff00ec6f950715ad8ff41d5e1eaadcea7b7082e54b1fa451f029f4cc",
+  "huellas": {
+    "manifiesto": "a13dcf56ebd2b01c6d577167f7b19ff1cf9115658d74ab760494f2d8e57c058c",
+    "archivos": [
+      {
+        "nombre": "antes.ts",
+        "huella": "8916d19d7349a206637b29ae2a73d13239b58ca3883ec42bb6920ef8af648623"
+      },
+      {
+        "nombre": "arbol.ts",
+        "huella": "6cde9e5cf902d4e37b539a640708813982046c6a42bf32c80223a249ab5093a1"
+      },
+      {
+        "nombre": "azar.ts",
+        "huella": "ff92acbcc0028cd76141e3cda293fbbff0b5807e122bd8f6c3ec1735cc846f45"
+      },
+      {
+        "nombre": "corta.l",
+        "huella": "43c5062bfc893dd7b594b58bfb4ae5108869717dceb1ef30987e57e60196c363"
+      },
+      {
+        "nombre": "cuadrados.l",
+        "huella": "42c8c28bf84191dec1999d05e51590ba35ef3e8a724c4519a085d50ba0af47dd"
+      },
+      {
+        "nombre": "denota.ts",
+        "huella": "67714827f70695b4c57f83c37e4aec0eaa9ab5c71f2211c7c82b8c38ecaaa954"
+      },
+      {
+        "nombre": "derecha.diff",
+        "huella": "54a3866e95d0caa8c75c824befb8f2e1e019eb387e2ea60a54ab54ca39d6672c"
+      },
+      {
+        "nombre": "deriva.ts",
+        "huella": "22b7823087768ea74cfe0fc96703c8a69a35a8ca0b5de7a1e8f92338c2efd86d"
+      },
+      {
+        "nombre": "division.l",
+        "huella": "b7fcdeb8c08a10bd09d6d7c50dfbdb8763dd3d407641d1fe200de85b7779c62f"
+      },
+      {
+        "nombre": "dos-x.l",
+        "huella": "d0e2d1680f549c510b7eae7848bcd26d7aa96580ba1bcef4cc2c313c82bfe951"
+      },
+      {
+        "nombre": "expresiones.ts",
+        "huella": "9bd27d69feae9fa7de489dc3e73d8b9865d1f6e671ff678f953322c744328a0e"
+      },
+      {
+        "nombre": "fichas.ts",
+        "huella": "00a88604c79305d7b4cec71066337b15b4374c0a892379ace5517f5ce51e831a"
+      },
+      {
+        "nombre": "flechas.l",
+        "huella": "905b071abde1f10ddb93139d39209eff4806d09344b99a277ace1e00c938b953"
+      },
+      {
+        "nombre": "grande.ts",
+        "huella": "da5ac5cd67356a6dba9901ae699adc4e04bf1df943ada25cc110e3f920244a5c"
+      },
+      {
+        "nombre": "iguales.ts",
+        "huella": "0956d0e8ab497af071c2f99a83601c8d955361d83edd583a1b57907a4856f554"
+      },
+      {
+        "nombre": "invariante.ts",
+        "huella": "ae02f6e8c3ba54cbba696a09273930fea51f3955f92c82d763580d15c7cf4c6c"
+      },
+      {
+        "nombre": "lector.ts",
+        "huella": "5228f0d0297f4f97c12a5e6c5dd01f5410016b82ccfc10d5afffb50ca0174094"
+      },
+      {
+        "nombre": "lee.ts",
+        "huella": "7e2932d7fd9fda3758559005fab3922db66f4c35157d516833ed591f80da9852"
+      },
+      {
+        "nombre": "pasos.ts",
+        "huella": "77c9a9b85abc10c021e10d93f6810c8582bb6862f2e85bba79417021232fdb86"
+      },
+      {
+        "nombre": "pequeno.ts",
+        "huella": "b39f7c8dbe42c16005bebe67d97336ff38a1e530b5142039357fa64c6a23ebe4"
+      },
+      {
+        "nombre": "progreso.ts",
+        "huella": "8b80e20bda96e5a1421cb678b54c9a015ebf2354dc1e534a72b215bb7036462b"
+      },
+      {
+        "nombre": "recupera.ts",
+        "huella": "2c15f94beeda119f8a13fb6bcec8eb1bccbdecbd3e325f5815b599f22f9fe217"
+      },
+      {
+        "nombre": "sentencias.ts",
+        "huella": "4ff748de7061e798493a1750e0fdf7dd2786cc5d77c215bee5a8bbad98475976"
+      },
+      {
+        "nombre": "siete.l",
+        "huella": "39bafea89f75af7a229447ac48df080f35cd45e57cefcb0562fcf80bed585413"
+      },
+      {
+        "nombre": "texto.ts",
+        "huella": "e677af35ce10831e10bb2801fa41a32dec2f379dbf7a2bca17fb6eb3ead8f3c5"
+      },
+      {
+        "nombre": "tipos.ts",
+        "huella": "381921eb3b0327585dd53062feed5d42fc6af30cee778fe45cf52b713e17625d"
+      },
+      {
+        "nombre": "valida.ts",
+        "huella": "fc03ce08803cec55e13ab9c47cdf6e74f029b8d82c520eeff56664f64a4c2a30"
+      },
+      {
+        "nombre": "valores.ts",
+        "huella": "abcb44c6bc788cc4502b2a70268ceeec4542f557a1a02945e51d3d327779535e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:29:27.812Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "deriva",
+      "orden": "node deriva.ts 'precio * 2 > 10' precio=7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "───────────────   ──────────\n⟨precio, σ⟩ ⇓ 7   ⟨2, σ⟩ ⇓ 2\n────────────────────────────   ────────────\n    ⟨precio * 2, σ⟩ ⇓ 14       ⟨10, σ⟩ ⇓ 10\n───────────────────────────────────────────\n       ⟨precio * 2 > 10, σ⟩ ⇓ cierto\n\nσ = {precio: 7}\n",
+      "errores": ""
+    },
+    {
+      "id": "deriva-si",
+      "orden": "node deriva.ts 'si x > 2 { y = x * 2; }' x=7 y=0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                          ──────────   ──────────\n                          ⟨x, σ⟩ ⇓ 7   ⟨2, σ⟩ ⇓ 2\n                          ───────────────────────\n                              ⟨x * 2, σ⟩ ⇓ 14\n──────────   ──────────   ───────────────────────\n⟨x, σ⟩ ⇓ 7   ⟨2, σ⟩ ⇓ 2    ⟨y = x * 2;, σ⟩ ⇓ σ₁\n───────────────────────   ────────────────────────\n  ⟨x > 2, σ⟩ ⇓ cierto     ⟨{ y = x * 2; }, σ⟩ ⇓ σ₁\n──────────────────────────────────────────────────\n        ⟨si x > 2 { y = x * 2; }, σ⟩ ⇓ σ₁\n\nσ = {x: 7, y: 0}\nσ₁ = {x: 7, y: 14}\n",
+      "errores": ""
+    },
+    {
+      "id": "deriva-dos",
+      "orden": "node deriva.ts 'r = r - b; q = q + 1;' r=7 b=3 q=0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "──────────   ──────────   ───────────   ───────────\n⟨r, σ⟩ ⇓ 7   ⟨b, σ⟩ ⇓ 3   ⟨q, σ₁⟩ ⇓ 0   ⟨1, σ₁⟩ ⇓ 1\n───────────────────────   ─────────────────────────\n    ⟨r - b, σ⟩ ⇓ 4             ⟨q + 1, σ₁⟩ ⇓ 1\n───────────────────────   ─────────────────────────\n ⟨r = r - b;, σ⟩ ⇓ σ₁       ⟨q = q + 1;, σ₁⟩ ⇓ σ₂\n───────────────────────────────────────────────────\n        ⟨{ r = r - b; q = q + 1; }, σ⟩ ⇓ σ₂\n\nσ = {r: 7, b: 3, q: 0}\nσ₁ = {r: 4, b: 3, q: 0}\nσ₂ = {r: 4, b: 3, q: 1}\n",
+      "errores": ""
+    },
+    {
+      "id": "deriva-corto",
+      "orden": "node deriva.ts 'n != 0 y 10 / n > 2' n=0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    ──────────   ──────────\n    ⟨n, σ⟩ ⇓ 0   ⟨0, σ⟩ ⇓ 0\n    ───────────────────────\n      ⟨n != 0, σ⟩ ⇓ falso\n────────────────────────────────\n⟨n != 0 y 10 / n > 2, σ⟩ ⇓ falso\n\nσ = {n: 0}\n",
+      "errores": ""
+    },
+    {
+      "id": "pasos",
+      "orden": "node pasos.ts 'precio * 2 > 10' precio=7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  precio * 2 > 10\n→ 7 * 2 > 10                        nombre\n→ 14 > 10                           cuenta\n→ cierto                            cuenta\n",
+      "errores": ""
+    },
+    {
+      "id": "corto",
+      "orden": "node pasos.ts 'n != 0 y 10 / n > 2' n=0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  n != 0 y 10 / n > 2\n→ 0 != 0 y 10 / n > 2               nombre\n→ falso y 10 / n > 2                cuenta\n→ falso                             «y» ya se sabe\n",
+      "errores": ""
+    },
+    {
+      "id": "atasco",
+      "orden": "node pasos.ts '2 * 3 + cierto'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  2 * 3 + cierto\n→ 6 + cierto                        cuenta\n  atascado: no hay ninguna regla\n",
+      "errores": ""
+    },
+    {
+      "id": "desborda",
+      "orden": "node pasos.ts 'cola + 1 > 0' cola=9223372036854775807",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  cola + 1 > 0\n→ 9223372036854775807 + 1 > 0       nombre\n→ desbordamiento\n",
+      "errores": ""
+    },
+    {
+      "id": "para",
+      "orden": "node pasos.ts --programa --32 'var s = 0; para i en 1..3 { s = s + i; }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 var s = 0;                      {}\ndeclara          para i en 1..3 { s = s + i; }   {s: 0}\npara sigue       { sea i = 1; s = s + i; }       {s: 0}\nbloque           sea i = 1;                      {s: 0}\ndeclara          s = s + i;                      {s: 0, i: 1}\nnombre           s = 0 + i;                      {s: 0, i: 1}\nnombre           s = 0 + 1;                      {s: 0, i: 1}\ncuenta           s = 1;                          {s: 0, i: 1}\nasigna           fin del bloque                  {s: 1, i: 1}\nsale del bloque  para i en 2..3 { s = s + i; }   {s: 1}\npara sigue       { sea i = 2; s = s + i; }       {s: 1}\nbloque           sea i = 2;                      {s: 1}\ndeclara          s = s + i;                      {s: 1, i: 2}\nnombre           s = 1 + i;                      {s: 1, i: 2}\nnombre           s = 1 + 2;                      {s: 1, i: 2}\ncuenta           s = 3;                          {s: 1, i: 2}\nasigna           fin del bloque                  {s: 3, i: 2}\nsale del bloque  para i en 3..3 { s = s + i; }   {s: 3}\npara acaba       (nada)                          {s: 3}\n",
+      "errores": ""
+    },
+    {
+      "id": "una-tabla",
+      "orden": "node pasos.ts --programa --una-tabla dos-x.l | tail -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escribe: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "celdas",
+      "orden": "node pasos.ts --programa --celdas --32 dos-x.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 var x = 1;\ndeclara          si cierto { var x = 2; }        x→0     0: 1\nsi cierto        { var x = 2; }                  x→0     0: 1\nbloque           var x = 2;                      x→0     0: 1\ndeclara          fin del bloque                  x→1     0: 1  1: 2\nsale del bloque  escribe(texto(x));              x→0     0: 1  1: 2\nnombre           escribe(texto(1));              x→0     0: 1  1: 2\ntexto            escribe(\"1\");                   x→0     0: 1  1: 2\nescribe          (nada)                          x→0     0: 1  1: 2\n\nescribe: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "node iguales.ts 20000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "atascado            16450\nllegan al final     3072\ndesbordamiento      244\ndivision-por-cero   234\n\ndan algo distinto: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "progreso",
+      "orden": "node progreso.ts 100000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "programas al azar            100000\nlos acepta el comprobador    10010\npasos que dan                94176\nincumplen algo               0\n",
+      "errores": ""
+    },
+    {
+      "id": "si-con-entero",
+      "orden": "node progreso.ts 100000 --si-con-entero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "programas al azar            100000\nlos acepta el comprobador    10821\npasos que dan                99182\nincumplen algo               758\n\nel más corto, después de declarar a, b y c:\n  si 2 { c = c; }\nse atasca en: si 2 { c = c; }\n",
+      "errores": ""
+    },
+    {
+      "id": "siete",
+      "orden": "node pasos.ts --programa --38 siete.l > pasos.txt\nhead -n 7 pasos.txt; echo …; tail -n 4 pasos.txt\necho \"$(($(wc -l < pasos.txt) - 1)) pasos\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 var b = 3;                            {}\ndeclara          var r = 7;                            {b: 3}\ndeclara          var q = 0;                            {b: 3, r: 7}\ndeclara          para vuelta en 0..7 { si r >= b { r…  {b: 3, r: 7, q: 0}\npara sigue       { sea vuelta = 0; si r >= b { r = r…  {b: 3, r: 7, q: 0}\nbloque           sea vuelta = 0;                       {b: 3, r: 7, q: 0}\ndeclara          si r >= b { r = r - b; q = q + 1; }   {b: 3, r: 7, q: 0, vuelta: 0}\n…\ncuenta           si falso { r = r - b; q = q + 1; }    {b: 3, r: 1, q: 2, vuelta: 6}\nsi falso         fin del bloque                        {b: 3, r: 1, q: 2, vuelta: 6}\nsale del bloque  para vuelta en 7..7 { si r >= b { r…  {b: 3, r: 1, q: 2}\npara acaba       (nada)                                {b: 3, r: 1, q: 2}\n78 pasos\n",
+      "errores": ""
+    },
+    {
+      "id": "denota",
+      "orden": "node denota.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x             0  1  2  3  4  5  6  7  8\nf0            ·  ·  ·  ·  ·  ·  ·  ·  ·\nf1            0  ·  ·  ·  ·  ·  ·  ·  ·\nf2            0  ·  1  ·  ·  ·  ·  ·  ·\nf3            0  ·  1  ·  2  ·  ·  ·  ·\nf4            0  ·  1  ·  2  ·  3  ·  ·\nf5            0  ·  1  ·  2  ·  3  ·  4\n",
+      "errores": ""
+    },
+    {
+      "id": "antes-uno",
+      "orden": "node antes.ts 'x = x + 1;' 'x == 5'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                x == 5\nx = x + 1;      x + 1 == 5\n",
+      "errores": ""
+    },
+    {
+      "id": "antes",
+      "orden": "node antes.ts 'r = r - b; q = q + 1;' 'a == r + b * q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                a == r + b * q\nq = q + 1;      a == r + b * (q + 1)\nr = r - b;      a == r - b + b * (q + 1)\n",
+      "errores": ""
+    },
+    {
+      "id": "cambio",
+      "orden": "node antes.ts 'x = x + y; y = x - y; x = x - y;' 'x == v y y == u'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                x == v y y == u\nx = x - y;      x - y == v y y == u\ny = x - y;      x - (x - y) == v y x - y == u\nx = x + y;      x + y - (x + y - y) == v y x + y - y == u\n",
+      "errores": ""
+    },
+    {
+      "id": "debil",
+      "orden": "node invariante.ts division.l 'b >= 1 y a >= 0' \\\n  'a == r + b * q' 'a == r + b * q y r < b'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "es verdad al empezar      sí, en 42 estados\ncada vuelta lo conserva   sí, en 447 estados\nal acabar basta           no, con a=0 b=1 r=1 q=-1\n",
+      "errores": ""
+    },
+    {
+      "id": "fuerte",
+      "orden": "node invariante.ts division.l 'b >= 1 y a >= 0' \\\n  'a == r + b * q y r >= 0 y (r < b o r <= a - vuelta)' \\\n  'a == r + b * q y r < b'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "es verdad al empezar      sí, en 42 estados\ncada vuelta lo conserva   sí, en 215 estados\nal acabar basta           sí, en 42 estados\n",
+      "errores": ""
+    },
+    {
+      "id": "corta",
+      "orden": "node invariante.ts corta.l 'b >= 1 y a >= 0' \\\n  'a == r + b * q y r >= 0 y (r < b o r <= a - vuelta)' \\\n  'a == r + b * q y r < b'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "es verdad al empezar      sí, en 42 estados\ncada vuelta lo conserva   sí, en 118 estados\nal acabar basta           no, con a=1 b=1 r=1 q=0\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrados",
+      "orden": "node invariante.ts cuadrados.l 'n >= 0' \\\n  '6 * s == (i - 1) * i * (2 * i - 1)' \\\n  '6 * s == (n - 1) * n * (2 * n - 1)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "es verdad al empezar      sí, en 7 estados\ncada vuelta lo conserva   sí, en 18 estados\nal acabar basta           sí, en 4 estados\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "mkdir -p otro && cp *.ts otro && patch -s otro/pequeno.ts derecha.diff\nfor d in . otro; do\n  node $d/pasos.ts 'cola + 1 + 1 / cero' cola=9223372036854775807 cero=0 | tail -n 1\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "→ desbordamiento\n→ division-por-cero\n",
+      "errores": ""
+    },
+    {
+      "id": "valida",
+      "orden": "node valida.ts 'doble = precio * 2;' 'resto = total - pagado - fianza;' 'uno = n / 1;'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "doble = precio * 2;\n  doble = precio + precio;              vale\nresto = total - pagado - fianza;\n  resto = total - (pagado - fianza);    no lo firma\nuno = n / 1;\n  uno = n;                              no lo firma\n",
+      "errores": ""
+    }
+  ]
+}

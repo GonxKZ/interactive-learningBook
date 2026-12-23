@@ -1,20 +1,20 @@
 {
   "id": "sin-conocer-la-cache/ordenar",
-  "huella": "fb0f22fbfb545b442ffe497ef10c50f4ed8c975c52a887284d860f69cafa8c3c",
+  "huella": "9535b5fa97c01a8cd66e64728b2bc94be998ff16f353919615558b696802a1ff",
   "huellas": {
-    "manifiesto": "93d7b185a539c93986d3b214623021f608a4576e32db6f3b368e8a68399b3aa0",
+    "manifiesto": "ab3cba4e05e24f50b930ae7f17da7c15bd14937df99de5e42345530395305e51",
     "archivos": [
       {
         "nombre": "ordenar.cpp",
-        "huella": "efaf0f2e5f4a8660f624aeaf9ff1dfcd9460c3f1829cbb50d8b8e256490d64b2"
+        "huella": "4ff20050981fc9d1000bff0e0a563b6eb63d9b7bd15ba668faae82724372993a"
       },
       {
         "nombre": "contar.sh",
-        "huella": "9e2485c0fe85e6fcc6ecea3cc3793c2ff6ff9ede4543af8b74a9861229fb0ec1"
+        "huella": "6e8ce14dbe8934800ee3f741dc78d23734d5f08781410e646704a54e3f34e106"
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:22:08.562Z",
+  "ejecutado": "2026-12-23T10:12:58.011Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -23,10 +23,10 @@
   "pasos": [
     {
       "id": "comprobar",
-      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fsanitize=address,undefined ordenar.cpp -o o && for n in 0 3 6 9 12 16; do ./o embudo $n; done | sort | uniq -c",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fsanitize=address,undefined ordenar.cpp -o o && for n in 0 3 6 9 12 16; do for como in mezcla embudo-64 embudo; do ./o $como $n; done; done | sort | uniq -c",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "      6 ordenado\n",
+      "salida": "     18 ordenado\n",
       "errores": ""
     },
     {
@@ -34,7 +34,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra ordenar.cpp -o ordenar && sh contar.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "cómo       instr.       L1       L2      TLB\nmezcla         288    2.642    1.024    0.027\nembudo         429    1.021    0.421    0.248\nsort           142    0.643    0.240    0.006\n",
+      "salida": "cómo       instr.       L1       L2      TLB\nmezcla         218    1.267    0.625    0.014\nembudo-64      419    0.836    0.422    0.248\nembudo         372    0.707    0.386    0.015\nsort           156    0.643    0.240    0.006\n",
       "errores": ""
     }
   ]

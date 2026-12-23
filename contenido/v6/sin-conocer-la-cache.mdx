@@ -10,7 +10,7 @@ La última fila es un programa sin ningún lado que elegir. Queda segunda con 4,
 
 <Desarrolla tema="conocer-o-no-conocer-la-cache" />
 
-Un algoritmo con teselas conoce la caché. Lleva dentro un número que alguien ha calculado para una máquina. Si hay tres cachés y dos TLB hacen falta cinco números, y en el curso del MIT los llamaban vudú.
+Un algoritmo con teselas conoce la caché. Lleva dentro un número que alguien ha calculado para una máquina. Si hay tres cachés y dos TLB hacen falta cinco números, los que en el curso del MIT llaman vudú <F id="mit-6172-2018-lec14" en="pp. 26 a 28" />.
 
 En 1999, Matteo Frigo, Charles Leiserson, Harald Prokop y Sridhar Ramachandran preguntaron si se podía hacer igual de bien sin saber ninguno <F id="demaine-2002-cache-oblivious" en="p. 1" />. Se puede para muchos problemas. Son los <Define id="algoritmo-que-no-conoce-la-cache">algoritmos que no conocen la caché</Define>. Por aquellos años hubo <Hito id="ms-2002-cache-conscious-and-oblivious">dos maneras de tomarse en serio la memoria</Hito>, y la otra era colocar los datos a la medida de una línea, como en <C id="datos-y-cache" />.
 
@@ -214,7 +214,7 @@ Son elementos movidos por cada uno que entra, contando el que entra. Con un mill
 
 La cota es $O(\log^2 N)$ de media, y para verla sirve que las ventanas grandes se llenen menos. Llama $H$ a los pisos de ventanas. De un piso al siguiente, lo que se admite baja en $1/(2H)$ de las casillas.
 
-Cuando se reparte una ventana, sus dos mitades quedan igual de llenas que ella, y eso es menos de lo que ellas admiten. Para que una de las mitades se vuelva a llenar tienen que entrar en ella $1/(2H)$ de sus casillas en claves nuevas. Si la ventana tiene $W$ casillas, son $W/(4H)$ claves. El reparto movió $W$ elementos como mucho. Toca a $4H$ por cada clave que ha entrado. Cada clave está en una ventana de cada piso y paga en todos, $4H^2$ en total. Y $H$ es menos que $\log_2 N$.
+Cuando se reparte una ventana, sus dos mitades quedan igual de llenas que ella, y eso es menos de lo que ellas admiten. Para que una de las mitades se vuelva a llenar tienen que entrar en ella $1/(2H)$ de sus casillas en claves nuevas. Si la ventana tiene $W$ casillas, son $W/(4H)$ claves. El reparto movió $W$ elementos como mucho. Toca a $4H$ por cada clave que ha entrado. Cada clave está en una ventana de cada piso y paga en todos, $4H^2$ en total. Y $H$ es menos que $\log_2 N$. Queda por sumar el trozo de abajo del todo, que se reparte casi cada vez, pero mide unas $\log_2 N$ casillas y no cambia la cota.
 
 Es una media. Una clave suelta puede obligar a repartirlo todo, y habrá muchas después que casi no muevan nada, como al crecer un <C id="arrays-vectores-y-listas">array dinámico</C>.
 
@@ -224,7 +224,7 @@ Es una media. Una clave suelta puede obligar a repartirlo todo, y habrá muchas 
 
 Con las dos piezas se construye un árbol en el que se puede buscar y meter sin saber cuánto mide un bloque. Lo hicieron Michael Bender, Erik Demaine y Martin Farach-Colton. La versión más fácil de contar es posterior <F id="demaine-2002-cache-oblivious" en="p. 22" />.
 
-Los elementos viven en un archivo ordenado con huecos. Encima se pone un árbol binario completo, con una hoja por cada casilla, y cada nodo guarda la mayor clave que tiene debajo. El árbol se guarda en la disposición de van Emde Boas, y no cambia nunca de forma. Lo único que cambia son los números que lleva dentro.
+Los elementos viven en un archivo ordenado con huecos. Encima se pone un árbol binario completo, con una hoja por cada casilla, y cada nodo guarda la mayor clave que tiene debajo. El árbol se guarda en la disposición de van Emde Boas y no cambia de forma mientras el archivo no se llene y haya que pasarlo todo a otro del doble. Lo que cambia son los números que lleva dentro.
 
 Para buscar se baja por el árbol, en $\log_B N$ bloques. Para recorrer se va por el archivo, donde los elementos están seguidos con algún hueco. Para meter se busca, se reparte una ventana del archivo y se corrigen los nodos que hay encima de ella. La ventana mide $\log^2 N$ de media y está seguida, así que son $\log^2 N / B$ bloques más.
 
@@ -248,13 +248,17 @@ Llenarlo de una vez es lo que ahorra. Si cada dato subiera por su cuenta desde l
 
 Los tamaños están escogidos para que las cuentas salgan. Un embudo de $k$ listas saca $k^3$ datos de cada vez, y en sus depósitos caben $k^2$, mucho menos que lo que pasa por él. Con eso y una caché alta, los viajes son los $\frac{N}{B} \log_{M/B} \frac{N}{B}$ del mínimo, salvo un factor <F id="mit-6851-lec9" en="p. 1" />.
 
-Hemos ordenado un millón de enteros de tres maneras, con la mezcla de dos en dos, con el embudo y con el `std::sort` de GCC:
+Hemos ordenado un millón de enteros con la mezcla de dos en dos, con el embudo y con el `std::sort` de GCC. La segunda fila es el mismo embudo con los depósitos del corte de 64 enteros, cuando les tocan 2048:
 
 <Salida ejemplo="sin-conocer-la-cache/ordenar" paso="contar" />
 
-El embudo falla menos de la mitad que la mezcla en las dos cachés. En la TLB, nueve veces más. La primera mezcla junta 128 listas, cada una en otra página, y la TLB recuerda 72. Es otra vez la caché que no es alta.
+Por cada diez veces que falla la mezcla, el embudo falla entre cinco y seis en la L1 y unas seis en la L2.
 
-Y `std::sort` gana en todo. Ordena por particiones, que son recorridos seguidos sobre el propio array, y tampoco conoce la caché. Va partiendo por la mitad hasta que el trozo cabe. Necesita $\log_2(N/M)$ pasadas donde el embudo necesita una o dos, y con 4 MiB y una L2 de uno son dos pasadas. El óptimo salvo un factor puede perder contra algo que no lo es mientras los datos no sean mucho mayores que la caché.
+En la segunda fila se ve para qué son los depósitos grandes. Con un millón de datos hay 128 listas, cada una en otra página, y ocho embudos pequeños que comen de 16 listas cada uno. Si sacan 64 enteros y dejan el sitio a otro, entre todos van tocando las 128 páginas, y la TLB recuerda 72. Son 16 páginas nuevas cada 64 datos, las 0,25 de la tabla. Si cada uno saca 2048 antes de parar, trabaja un buen rato con 16 páginas, que sí caben.
+
+`std::sort` les gana a todos y tampoco conoce la caché. Va partiendo el array por la mitad hasta que el trozo cabe, y cada pasada lee y escribe en las mismas líneas. Un entero es la dieciseisava parte de una línea. De los 4 MiB a los 32 KiB de la L1 hay siete pasadas, que son 0,44 líneas por entero, y hasta la L2 solo dos.
+
+El embudo da muchas menos pasadas, pero en cada una trae las listas, escribe la salida en otro sitio y llena y vacía los depósitos del corte, que con 128 listas ocupan 64 KiB y tampoco caben en la L1. La cuenta que lo hace óptimo lleva un factor delante, y con un millón de enteros ese factor pesa más que las pasadas que se ahorra.
 
 ## Partir los bits
 

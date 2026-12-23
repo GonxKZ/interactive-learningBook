@@ -9,11 +9,11 @@
     {
       "id": "comprobar",
       "titulo": "Ordena bien, de 1 a 65 536 elementos",
-      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fsanitize=address,undefined ordenar.cpp -o o && for n in 0 3 6 9 12 16; do ./o embudo $n; done | sort | uniq -c",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fsanitize=address,undefined ordenar.cpp -o o && for n in 0 3 6 9 12 16; do for como in mezcla embudo-64 embudo; do ./o $como $n; done; done | sort | uniq -c",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "6 ordenado"
+          "contiene": "18 ordenado"
         }
       },
       "limites": {

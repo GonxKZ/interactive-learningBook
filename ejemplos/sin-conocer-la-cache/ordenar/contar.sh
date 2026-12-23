@@ -15,7 +15,7 @@ cuenta() { # cómo, primera caché, segunda, si es la TLB
     rm -f cuenta.out
 }
 echo 'cómo       instr.       L1       L2      TLB'
-for como in mezcla embudo sort; do
+for como in mezcla embudo-64 embudo sort; do
     printf '%-10s' $como
     cuenta $como 32768,8,64 1048576,8,64 ''
     cuenta $como 294912,72,4096 12582912,24,4096 sí

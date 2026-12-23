@@ -93,5 +93,5 @@ export function huecosDe({ cerca, configuracion, orden, hechas }: Estado): reado
   });
 }
 
-/** Con pocas columnas cabe escrito en cada casilla qué dato es. */
-export const conNumeros = ({ columnas }: Configuracion): boolean => columnas <= 8;
+/** Una tabla de hasta ocho filas y ocho columnas cabe entera con casillas que se aciertan con el dedo. */
+export const cabeEntera = ({ filas, columnas }: Configuracion): boolean => filas <= 8 && columnas <= 8;

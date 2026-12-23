@@ -1,18 +1,15 @@
 @layer componentes {
   .externa {
     --rotulo: clamp(10px, 4.6cqi, var(--cuerpo-rotulo));
-    --alto-de-casilla: 19px;
+    --casilla: 24px;
+    --plano: 150px;
     display: flex;
     flex-direction: column;
-    gap: var(--e2);
+    gap: 6px;
     max-block-size: var(--alto-de-dibujo, none);
     font-size: var(--rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
-  }
-
-  .externa[data-grande] {
-    --alto-de-casilla: 12px;
   }
 
   .externa p {
@@ -36,22 +33,23 @@
   }
 
   .externa-titulo span,
-  .externa-cuenta p > span {
+  .externa-cuenta > span {
     color: var(--tinta-secundaria);
   }
 
   .externa-lejos {
     flex: none;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 3px;
   }
 
-  /* — La tabla: cada renglón es una fila, y los cortes gruesos separan los bloques ———————————————————— */
+  /* — La tabla: cada renglón es una fila, y los huecos separan los bloques ——————————————————————————— */
 
   .externa-tabla {
     display: grid;
     grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
-    gap: 2px;
+    column-gap: 2px;
   }
 
   .externa-bloque {
@@ -60,7 +58,6 @@
     grid-template-columns: subgrid;
     column-gap: 0;
     padding-block-end: 3px;
-    background: linear-gradient(to top, var(--linea-firme) 1px, transparent 0);
   }
 
   /* El que tiene copia cerca va subrayado. */
@@ -72,7 +69,7 @@
     box-sizing: border-box;
     display: grid;
     place-content: center;
-    block-size: var(--alto-de-casilla);
+    block-size: var(--casilla);
     border: var(--trazo) solid var(--linea-firme);
     border-inline-start-width: 0;
     background: var(--papel);
@@ -81,58 +78,120 @@
     line-height: 1;
   }
 
-  .externa-dato:first-child {
+  .externa-dato:first-of-type {
     border-inline-start-width: var(--trazo);
   }
 
   /* Costó un viaje. */
-  .externa-dato[data-coste='viaje'] {
+  .externa :is(.externa-dato, .externa-plano > i)[data-coste='viaje'] {
     background: var(--acento);
     color: var(--sobre-acento);
   }
 
   /* Lo trajo otro: solo la raya de abajo. */
-  .externa-dato[data-coste='gratis'] {
-    background: linear-gradient(to top, var(--acento) 25%, var(--acento-suave) 0);
+  .externa :is(.externa-dato, .externa-plano > i)[data-coste='gratis'] {
+    background: linear-gradient(to top, var(--acento) 20%, var(--acento-suave) 0);
     color: var(--tinta);
   }
 
-  .externa-dato[data-ahora] {
+  .externa :is(.externa-dato, .externa-plano > i)[data-ahora] {
     outline: 2px solid var(--tinta);
-    outline-offset: 0;
+    outline-offset: -1px;
     position: relative;
     z-index: 1;
+  }
+
+  /* — Una tabla grande: entera y en pequeño a un lado, y sus bloques al otro ————————————————————————— */
+
+  .externa-lupa {
+    display: grid;
+    grid-template-columns: var(--plano) minmax(0, 1fr);
+    gap: var(--e2);
+    block-size: var(--plano);
+  }
+
+  .externa-plano {
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .externa-plano > i {
+    margin-block-end: 2px;
+    background: var(--papel-hundido);
+  }
+
+  .externa-plano > [data-acaba] {
+    margin-inline-end: 2px;
+  }
+
+  .externa-plano > [data-cerca] {
+    margin-block-end: 0;
+    border-block-end: 2px solid var(--tinta);
+  }
+
+  .externa-bloques {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, calc((var(--por-bloque) + 1) * var(--casilla))), 1fr)
+    );
+    align-content: start;
+    gap: 3px var(--e2);
+  }
+
+  .externa-bloques > .externa-bloque {
+    grid-column: auto;
+    grid-template-columns: repeat(auto-fill, var(--casilla));
+    align-content: start;
+  }
+
+  .externa-bloques > .externa-bloque > b {
+    align-self: center;
+    padding-inline-end: 4px;
+    text-align: end;
+    color: var(--tinta-secundaria);
+    font-weight: normal;
+  }
+
+  .externa-bloques > .externa-bloque[data-cerca] > b {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
   }
 
   /* — La memoria de cerca ————————————————————————————————————————————————————————————————————— */
 
   .externa-lado {
+    flex: 0 1 auto;
     display: flex;
     flex-direction: column;
-    gap: var(--e2);
+    gap: 6px;
     min-block-size: 0;
   }
 
   .externa-cerca {
     flex: 0 1 auto;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 3px;
     min-block-size: 0;
   }
 
   .externa-huecos {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(5.5em, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
     grid-auto-rows: 24px;
     gap: 2px;
+    max-block-size: 50px;
   }
 
   .externa-hueco {
     position: relative;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: 1.7em minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: 3px;
     padding-inline: 9px 3px;
@@ -144,13 +203,9 @@
     background: var(--papel);
   }
 
-  .externa-hueco > b {
-    text-align: end;
-  }
-
   /* La misma punta que en la caché: el próximo en salir. */
   .externa-hueco[data-irse]::before,
-  .externa-clave [data-signo='irse']::before {
+  .externa-clave > span::before {
     content: '';
     inline-size: 6px;
     block-size: 11px;
@@ -180,6 +235,7 @@
   }
 
   .externa-clave {
+    display: none;
     color: var(--tinta-secundaria);
   }
 
@@ -194,13 +250,11 @@
   .externa-cuenta {
     flex: none;
     display: grid;
-    gap: 3px;
-  }
-
-  .externa-cuenta p {
-    display: flex;
-    justify-content: space-between;
+    grid-template-columns: auto minmax(2rem, 1fr) auto;
+    align-items: center;
     gap: var(--e2);
+    min-block-size: 24px;
+    white-space: nowrap;
   }
 
   /* Todas las lecturas de la tabla, de punta a punta: primero los viajes y detrás las que salen gratis. */
@@ -208,11 +262,16 @@
     --hasta-viajes: calc(var(--viajes) * 100%);
     --hasta-gratis: calc((var(--viajes) + var(--gratis)) * 100%);
     box-sizing: border-box;
-    block-size: 13px;
+    block-size: 14px;
     border: var(--trazo) solid var(--linea-firme);
     background:
-      linear-gradient(to right, transparent var(--hasta-viajes), var(--acento) 0) 0 100% / var(--hasta-gratis)
-        4px no-repeat,
+      linear-gradient(
+          to right,
+          transparent var(--hasta-viajes),
+          var(--acento) 0 var(--hasta-gratis),
+          transparent 0
+        )
+        0 100% / 100% 3px no-repeat,
       linear-gradient(
         to right,
         var(--acento) var(--hasta-viajes),
@@ -224,18 +283,34 @@
   @container (min-width: 28rem) {
     .externa {
       --rotulo: clamp(10px, 2.6cqi, var(--cuerpo-rotulo));
-      --alto-de-casilla: 26px;
+      --plano: 180px;
+    }
+
+    .externa:not([data-grande]) {
       display: grid;
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
       gap: var(--e4);
     }
 
-    .externa[data-grande] {
-      --alto-de-casilla: 11px;
+    .externa:not([data-grande]) .externa-clave {
+      display: block;
+    }
+
+    .externa[data-grande] .externa-lado {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+      gap: var(--e3);
     }
   }
 
-  .externa[data-medio='papel'] {
+  .externa[data-medio='papel'],
+  .externa[data-medio='papel'] :is(.externa-huecos, .externa-lupa) {
+    block-size: auto;
     max-block-size: none;
+  }
+
+  .externa[data-medio='papel'] .externa-plano {
+    block-size: var(--plano);
   }
 }

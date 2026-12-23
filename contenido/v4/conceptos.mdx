@@ -107,7 +107,7 @@ La restricción se comprueba al compilar y no llega al ejecutable. Las tres func
 
 <RayosX id="rx-concepto-sin-coste" />
 
-Lo que cambia es el nombre con el que se guardan, porque la restricción forma parte de él. <Epi c="observacion">GCC 15.2 y Clang 21 no escriben igual la parte de la cláusula `requires`.</Epi> Una función con cláusula que se rellena en un archivo compilado con uno no la encuentra, al enlazar, otro archivo compilado con el otro. Con el concepto en el sitio de `typename` los dos escriben el mismo nombre, y se encuentran.
+Lo que cambia es el nombre con el que se guardan, porque la restricción forma parte de él. <Epi c="observacion">GCC 15.2 y Clang 21 no escriben igual la parte de la cláusula `requires`.</Epi> Se nota si un archivo compilado con GCC deja sin rellenar una función con cláusula, porque ya la rellena otro, y ese otro se ha compilado con Clang. Al enlazar, no la encuentra. Con el concepto en el sitio de `typename`, los dos escriben el mismo nombre y no hay problema.
 
 ## La palabra que sale dos veces
 
@@ -215,7 +215,15 @@ Alguien quiere un concepto para los tipos de más de cuatro bytes. Escribe el pr
   </Respuesta>
 </Predice>
 
-`sizeof(char) > 4` se puede escribir. Vale `false`, y nadie ha preguntado cuánto vale. Es un requisito simple, y solo pide que la expresión compile. Con un `requires` delante pasa a ser anidado y entonces se mira la respuesta. Lo mismo ocurre con `std::integral<T>;` o con `std::is_integral_v<T>;` sueltos entre las llaves, que se cumplen con cualquier tipo. <Epi c="observacion">Ni GCC 15.2 ni Clang 21 avisan, con `-Wall -Wextra`.</Epi>
+`sizeof(char) > 4` se puede escribir. Vale `false`, y nadie ha preguntado cuánto vale. Es un requisito simple, y solo pide que la expresión compile. Con un `requires` delante pasa a ser anidado y entonces se mira la respuesta. <Epi c="observacion">Ni GCC 15.2 ni Clang 21 avisan, con `-Wall -Wextra`.</Epi>
+
+Lo mismo ocurre con un concepto o con un rasgo sueltos entre las llaves:
+
+<Codigo ejemplo="conceptos/no-comprueba" archivo="sueltos.cpp" resalta="5,8,10" />
+
+Los dos se cumplen con un `double`, que no es un entero. Clang no dice nada de ninguno. GCC avisa del primero, sin pedírselo, y propone el arreglo:
+
+<Salida ejemplo="conceptos/no-comprueba" paso="sueltos" />
 
 Cuando la condición no necesita objetos imaginarios, se ahorra el problema quien la escribe fuera, como en `concept Grande = sizeof(T) > 4;`.
 
@@ -270,13 +278,15 @@ El concepto con el que `sort` se protege es `std::strict_weak_order`, y el `stat
   </Respuesta>
 </Predice>
 
-Para repartir los elementos, `sort` toma uno de referencia y avanza mientras los que encuentra vayan antes que él. En libstdc++ ese bucle no mira si se ha acabado el vector, y con un orden de verdad no le hace falta, porque siempre hay alguno que lo para. Ninguno va antes que sí mismo, y uno igual que el de referencia tampoco va antes. Con `<=`, un 7 va antes que otro 7, el bucle no encuentra dónde pararse y sigue leyendo memoria que no es suya. Sin el detector, el programa muere en los dos compiladores con una violación de segmento.
+Para repartir los elementos, `sort` toma uno de referencia y avanza mientras los que encuentra vayan antes que él. En libstdc++ ese bucle no mira si se ha acabado el vector, y con un orden de verdad no le hace falta, porque siempre hay alguno que lo para. Ninguno va antes que sí mismo, y uno igual que el de referencia tampoco va antes. Con `<=`, un 7 va antes que otro 7, el bucle no encuentra dónde pararse y sigue leyendo memoria que no es suya. <Epi c="observacion">Sin el detector, el programa muere en los dos compiladores con una violación de segmento.</Epi>
+
+<Epi c="observacion">Con quince sietes en lugar de cuarenta, el 1 sale delante y el detector no encuentra nada.</Epi> libstdc++ no reparte las listas de dieciséis elementos o menos, y las ordena de otra manera. Un fallo así pasa las pruebas, que suelen tener listas cortas, y aparece el día que alguien usa el programa.
 
 Lo que `sort` necesita se llama <T id="orden-debil-estricto" adelanto="una manera de decir quién va antes en la que puede haber empates">orden débil estricto</T>. Ningún elemento va antes que él mismo. Si `a` va antes que `b` y `b` antes que `c`, `a` va antes que `c`. Y si `a` empata con `b` y `b` con `c`, `a` empata con `c` <F id="08-spec-2026-eel-alg-sorting" en="[alg.sorting.general], párrs. 3 y 4" />. Nada de eso se puede preguntar con una expresión, porque habría que probarlo con todos los valores, y el compilador solo tiene los tipos.
 
-En la norma, la definición de `std::strict_weak_order<R, T, U>` es `relation<R, T, U>`, y ya está <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.7.7" />. La de `std::equivalence_relation`, el concepto para «ser igual que», es la misma, letra por letra <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.7.6" />. Son dos ideas contrarias, y para el compilador son iguales. Lo que las distingue es una frase en inglés, debajo del código.
+En la norma, la definición de `std::strict_weak_order<R, T, U>` es `relation<R, T, U>`, y ya está <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.7.7" />. La de `std::equivalence_relation`, el concepto para «ser igual que», es la misma, letra por letra <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.7.6" />. Son dos ideas distintas, y para el compilador son la misma. Lo que las distingue es una frase en inglés, debajo del código.
 
-Por eso la norma usa dos verbos. Un tipo *satisface* un concepto cuando el compilador contesta que sí. Lo *modela* cuando además cumple lo que está escrito en prosa <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.5.11, párr. 1" />. Si satisface y no modela, el programa está mal hecho, y el compilador no tiene la obligación de decirlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.5.11, párr. 2" />. La biblioteca de GCC puede comprobar una parte mientras ordena, si se compila con `-D_GLIBCXX_DEBUG`:
+Por eso la norma usa dos verbos. Un tipo *satisface* un concepto cuando el compilador contesta que sí. Lo *modela* cuando además cumple lo que está escrito en prosa <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.5.11, párr. 1" />. Si satisface y no modela, y el programa depende de que lo haga, está mal hecho, y el compilador no tiene la obligación de decirlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.5.11, párr. 2" />. La biblioteca de GCC puede comprobar una parte mientras ordena, si se compila con `-D_GLIBCXX_DEBUG`:
 
 <Salida ejemplo="conceptos/orden" paso="depura" />
 
@@ -338,9 +348,9 @@ Aquel *concept map* era una declaración en la que alguien decía que un tipo cu
 
 En 2009, los conceptos ocupaban 91 páginas del borrador, la biblioteca necesitaba unos 125, y el compilador que los entendía era más de diez veces más lento que los demás <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.2.6, pág. 75" />. El comité votó quitarlos por una gran mayoría, y Stroustrup votó con ella <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.2.6, pág. 77" />.
 
-Dos años después, Stepanov juntó a unos cuantos en Palo Alto durante una semana. En vez de discutir el lenguaje escribieron cómo tendría que verse la biblioteca, y de ahí sacaron lo mínimo que hacía falta <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3, pág. 78" />. Sin *concept maps*, sin axiomas y sin comprobar el cuerpo. A esa versión la llamaron *Concepts Lite*, y muchos la dieron por incompleta. La cuenta que hicieron es que nueve de cada diez ventajas están en comprobar la llamada, y que quien escribe plantillas ya sabe defenderse <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3.1, pág. 79" />. Después vieron que comprobar el cuerpo tenía además un precio, porque para escribir una traza dentro de una función habría que pedirlo en su firma <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3.1, págs. 79 y 80" />.
+Dos años después, Stepanov juntó a unos cuantos en Palo Alto durante una semana. En vez de discutir el lenguaje escribieron cómo tendría que verse la biblioteca, y de ahí sacaron lo mínimo que hacía falta <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3, pág. 78" />. Sin *concept maps*, sin axiomas y sin comprobar el cuerpo. A esa versión la llamaron *Concepts Lite*, y muchos la dieron por incompleta. La cuenta que hicieron, a ojo, es que nueve de cada diez ventajas están en comprobar la llamada, y que quien escribe plantillas ya sabe defenderse <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3.1, pág. 79" />. Después vieron que comprobar el cuerpo tenía además un precio, porque para escribir una traza dentro de una función habría que pedirlo en su firma <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3.1, págs. 79 y 80" />.
 
-Todavía se quedaron fuera de C++17, con 25 votos a favor, 31 en contra y 8 abstenciones <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3.8, pág. 87" />. Entraron en el borrador de C++20 en 2017. La forma corta tardó un año más, porque en `void sort(Sortable& x)` no se ve que haya una plantilla. El `auto` de `void sort(Sortable auto& x)` se puso para que se viera <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.4, págs. 87 y 88" /> <F id="08-paper-2018-sutter-p1141r2-constrained-declarations" en="«Abstract»" />.
+Todavía se quedaron fuera de C++17, con 25 votos a favor, 31 en contra y 8 abstenciones <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3.8, pág. 87" />. Entraron en el borrador de C++20 en 2017. La forma corta tardó un año más, entre otras cosas porque en `void sort(Sortable& x)` no se ve que haya una plantilla. El `auto` de `void sort(Sortable auto& x)` se puso para que se viera <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.4, págs. 87 y 88" /> <F id="08-paper-2018-sutter-p1141r2-constrained-declarations" en="«Abstract»" />.
 
 ## Leer los porqués
 
@@ -372,7 +382,9 @@ En los dos hay que saltarse las otras candidatas, las que no eran la que quería
 
 <Salida ejemplo="conceptos/numero" paso="textos-clang" />
 
-Un texto ya no pasa por número, y lo que ha fallado es la resta, que `total` ni siquiera usa. Parece pedir de más, y tiene una ventaja. La función sumaba antes con `+` y ahora con `+=`, y a quien la llamaba con un `Numero` le da igual. Si el concepto pidiera lo justo para el cuerpo de hoy, cada retoque de ese cuerpo cambiaría lo que se pide, y dejarían de compilar programas de gente que no ha tocado nada <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.3, págs. 11 y 12" />.
+Un texto ya no pasa por número, y lo que ha fallado es la resta, que `total` ni siquiera usa. Las flechas piden `std::convertible_to` y no `std::same_as` para que `short`, que también es un número, no se quede fuera como al principio.
+
+Exigir una resta que no se usa parece pedir de más, y tiene una ventaja. La función sumaba antes con `+` y ahora con `+=`, y a quien la llamaba con un `Numero` le da igual. Si el concepto pidiera lo justo para el cuerpo de hoy, cada retoque de ese cuerpo cambiaría lo que se pide, y dejarían de compilar programas de gente que no ha tocado nada <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.3, págs. 11 y 12" />.
 
 El otro ejemplo del mismo texto es `Drawable`, lo que tiene un `draw()`. Lo cumple una figura, que se dibuja en la pantalla, y también un vaquero, que desenfunda <F id="08-paper-2017-stroustrup-p0557r1-good-concepts" en="§5.1, pág. 9" />. Con un requisito solo es fácil acertar sin querer. Con diez, no.
 
@@ -470,7 +482,7 @@ Cumple el concepto y no es un orden. 1 empata con 3, y 3 con 5, pero 1 va antes 
 
 <Salida ejemplo="conceptos/ejercicios" paso="cerca" />
 
-<Epi c="observacion">Esta vez `sort` no se ha salido de ningún sitio y ha dejado el 5 delante del 1.</Epi> El programa está mal igual, y con otros números o con otra biblioteca puede hacer cualquier otra cosa. Se arregla agrupando antes las medidas, por ejemplo con `a / 3 < b / 3`, que sí es un orden.
+<Epi c="observacion">Esta vez `sort` no se ha salido de ningún sitio y ha dejado el 5 delante del 1.</Epi> El programa está mal igual, y con otros números o con otra biblioteca puede hacer cualquier otra cosa. Se arregla agrupando antes las medidas, por ejemplo con `a / 3 < b / 3`, que sí es un orden. A cambio, 2 y 3 caen en grupos distintos, y se llevan uno. Un margen de dos alrededor de cada medida y un orden no se pueden tener a la vez.
 
 </Solucion>
 
@@ -482,21 +494,29 @@ Quieres una función `mezclar(a, b, t)` que dé un valor a medio camino entre do
 
 <Pista>
 
-Escribe la cuenta con números, `a + (b - a) * t`, y mira qué operaciones usa y de qué tipo es cada resultado.
+Escribe la cuenta con números, `a + (b - a) * t`, y mira qué operaciones usa y de qué tipo es cada resultado. Con `t` igual a 1, ¿da siempre `b`?
 
 </Pista>
 
 <Solucion>
 
-<Codigo ejemplo="conceptos/ejercicios" archivo="mezclar.cpp" resalta="4-10,12-13,27-28" />
+<Codigo ejemplo="conceptos/ejercicios" archivo="mezclar.cpp" resalta="4-9,11-12,23-24" />
 
 <Salida ejemplo="conceptos/ejercicios" paso="mezclar" />
 
-Hay que poder sumar, restar y multiplicar por un número, que es lo que en matemáticas se le pide a un vector. Los dos axiomas están en la línea 10, y se pueden probar con unos cuantos valores.
+Hay que poder sumar y multiplicar por un número, que es lo que en matemáticas se le pide a un vector. Los dos axiomas están en la línea 9, y con ellos se cae la cuenta de la pista. Este programa la prueba con cuatrocientas parejas y `t` igual a 1, y prueba también la que se ha usado arriba:
 
-`int` se queda fuera porque un `int` por un `double` da un `double`. Es una suerte, porque a medio camino entre 1 y 2 no hay ningún entero, y el segundo axioma se seguiría cumpliendo mientras los valores de en medio se perdían.
+<Codigo ejemplo="conceptos/ejercicios" archivo="axioma.cpp" resalta="3-4,11-12" />
 
-Un `std::string` no tiene resta. Un tipo de fechas podría tenerla, y que la resta de dos fechas fuera una duración, así que tampoco cumple, y ese es el caso en el que habría que decidir si se quiere un concepto con dos tipos.
+<Salida ejemplo="conceptos/ejercicios" paso="axioma" />
+
+La resta se redondea, y a veces lo que se le quita a `b` no vuelve al sumar `a`. El concepto habría dicho que sí a las dos cuentas. El fallo lo encuentra el axioma.
+
+`t` es un `float` para que entren `float` y `double`. Si fuera un `double`, un `float` por `t` sería un `double`, y `Mezclable<float>` contestaría que no.
+
+`int` se queda fuera porque un `int` por un `float` da un `float`. Es una suerte, porque a medio camino entre 1 y 2 no hay ningún entero, y el segundo axioma se seguiría cumpliendo mientras los valores de en medio se perdían.
+
+Un `std::string` no se puede multiplicar por un número. Dos fechas tampoco se pueden sumar, y sin embargo a medio camino entre dos fechas hay otra. Si hicieran falta, habría que pedir otras operaciones, una resta que dé una duración y una suma de fecha y duración, y el concepto preguntaría por dos tipos.
 
 </Solucion>
 

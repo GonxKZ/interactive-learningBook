@@ -23,7 +23,9 @@ export default definirTermino({
     c: { noExiste: 'No hay plantillas.' },
     cpp: { como: 'Desde C++20.', codigo: 'auto doble(std::integral auto n) { return 2 * n; }' },
     java: { noExiste: 'Los parámetros de tipo se escriben siempre.' },
-    python: { noExiste: 'Los parámetros no llevan tipo.' },
+    python: {
+      noExiste: 'Un parámetro puede llevar una anotación de tipo, y al ejecutar nadie la comprueba.',
+    },
     rust: { como: 'Con `impl` y un rasgo en el tipo del parámetro.', codigo: 'fn pinta(x: impl Display)' },
     cuda: { como: 'Igual que en C++.' },
   },

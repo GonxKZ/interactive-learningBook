@@ -31,15 +31,19 @@ export function capaDeCPython(
       `«${completa}»`,
     );
     const tramo = tramoEnBytes(codigo);
-    return deCPython.parse(JSON.parse(await readFile(ruta('bytecode.json'), 'utf8'))).map(({ texto, origenes }) => ({
-      texto,
-      origenes: origenes.map((sitio) => {
-        const suyo = tramo(sitio);
-        if (suyo === null) {
-          throw new NoSePuedeRadiografiar(`CPython sitúa «${texto.trim()}» en ${sitio.join(':')}, que no está en ${archivo}`);
-        }
-        return suyo;
-      }),
-    }));
+    return deCPython
+      .parse(JSON.parse(await readFile(ruta('bytecode.json'), 'utf8')))
+      .map(({ texto, origenes }) => ({
+        texto,
+        origenes: origenes.map((sitio) => {
+          const suyo = tramo(sitio);
+          if (suyo === null) {
+            throw new NoSePuedeRadiografiar(
+              `CPython sitúa «${texto.trim()}» en ${sitio.join(':')}, que no está en ${archivo}`,
+            );
+          }
+          return suyo;
+        }),
+      }));
   });
 }

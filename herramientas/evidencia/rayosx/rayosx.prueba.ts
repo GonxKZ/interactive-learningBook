@@ -121,13 +121,16 @@ describe.skipIf(!disponible)('generar unos rayos X', () => {
       expect(suyas.get('o2')?.variante).toMatch(/^x86-64 · GCC \d+\.\d+ · -O2$/u);
       expect(conTexto(EN_C, suyas.get('o2'), 'addl (%rdi)')).toEqual([['s += v[i]']]);
       expect(conTexto(EN_C, suyas.get('o2'), 'suma:')).toEqual([['int suma(const int *v, int n)']]);
-            // «mitad» se ha integrado en «suma»: la instrucción sale de su división y de quien la llama.
+      // «mitad» se ha integrado en «suma»: la instrucción sale de su división y de quien la llama.
       expect(conTexto(EN_C, suyas.get('o2'), 'sarl')).toContainEqual(['x / 2', 'mitad(s)']);
       expect(conTexto(EN_C, suyas.get('o0'), /./u).flat()).toContain('s = DOBLE(s)');
       expect(conTexto(EN_C, suyas.get('o0'), '.comm veces')).toEqual([['static int veces']]);
       expect(conTexto(EN_C, suyas.get('bytes'), '<suma>:')).toEqual([['int suma(const int *v, int n)']]);
       expect(await generarRayosX(entorno, raiz, 'rx-gcc', false)).toEqual({ clase: 'al-dia' });
-      expect(await generarRayosX(entorno, raiz, 'rx-gcc', true)).toEqual({ clase: 'guardado', cambios: false });
+      expect(await generarRayosX(entorno, raiz, 'rx-gcc', true)).toEqual({
+        clase: 'guardado',
+        cambios: false,
+      });
     },
     PACIENCIA,
   );
@@ -164,7 +167,9 @@ describe.skipIf(!disponible)('generar unos rayos X', () => {
           const direccion = /^\s+([0-9a-f]+):\t/u.exec(texto)?.[1];
           return direccion === undefined ? [] : [{ direccion, origen, texto }];
         });
-        expect(propias.map(({ direccion }) => direccion)).toEqual(segunObjdump.map(([direccion]) => direccion));
+        expect(propias.map(({ direccion }) => direccion)).toEqual(
+          segunObjdump.map(([direccion]) => direccion),
+        );
         const discrepan = propias.filter(({ origen }, indice) => {
           const esperada = segunObjdump[indice]?.[1] ?? 0;
           return origen !== undefined && (esperada < origen.linea || esperada > origen.lineaFinal);
@@ -408,7 +413,8 @@ int ultima(int a) { return a; } // Aquí acaba.
   it(
     'una capa vacía no se guarda, y dice qué ha desaparecido',
     async () => {
-      const codigo = 'int f(int x) {\n    // region: nada\n    int y = x * 3;\n    // endregion\n    return x;\n}\n';
+      const codigo =
+        'int f(int x) {\n    // region: nada\n    int y = x * 3;\n    // endregion\n    return x;\n}\n';
       const pedido = { capas: [{ id: 'o2', genera: 'ensamblador', opciones: '-O2' }] } as const;
       expect(await generar('rx-vacia', 'f.c', codigo, { ...pedido, region: 'nada' })).toEqual({
         clase: 'fallo',
@@ -426,9 +432,14 @@ int ultima(int a) { return a; } // Aquí acaba.
       });
       expect(desenlace).toMatchObject({ clase: 'fallo' });
       expect(JSON.stringify(desenlace)).toContain('roto.c:1:22: error');
-      const sinCabeceras = await generar('rx-cabecera', 'f.c', '#include <stdio.h>\nint f(void) { return 1; }\n', {
-        capas: [{ id: 'arm', genera: 'ensamblador', arquitectura: 'aarch64' }],
-      });
+      const sinCabeceras = await generar(
+        'rx-cabecera',
+        'f.c',
+        '#include <stdio.h>\nint f(void) { return 1; }\n',
+        {
+          capas: [{ id: 'arm', genera: 'ensamblador', arquitectura: 'aarch64' }],
+        },
+      );
       expect(JSON.stringify(sinCabeceras)).toContain('Para aarch64 no hay biblioteca de C');
     },
     PACIENCIA,
@@ -542,7 +553,10 @@ class Caja:
 `;
       await generar('rx-java', 'Suma.java', codigo, { capas: [{ id: 'jvm', genera: 'bytecode-jvm' }] });
       const jvm = (await capas('rx-java')).get('jvm');
-      expect(jvm?.procedencia).toEqual({ clase: 'generada', orden: 'javac Suma.java && javap -c -p *.class' });
+      expect(jvm?.procedencia).toEqual({
+        clase: 'generada',
+        orden: 'javac Suma.java && javap -c -p *.class',
+      });
       expect(jvm?.variante).toMatch(/^javac \d+$/u);
       expect(conTexto(codigo, jvm, 'arraylength')).toEqual([['for (int x : v)']]);
       expect(conTexto(codigo, jvm, 'iadd')).toEqual([['s += x']]);
@@ -580,8 +594,13 @@ fn main() {
       });
       expect(desenlace).toEqual({ clase: 'guardado', cambios: true });
       const suyas = await capas('rx-rust');
-      expect([...suyas.values()].slice(1).map(({ variante, procedencia }) => [variante, procedencia])).toEqual([
-        [expect.stringMatching(/^rustc \d+\.\d+$/u), { clase: 'generada', orden: 'rustc --emit=mir -o - suma.rs' }],
+      expect(
+        [...suyas.values()].slice(1).map(({ variante, procedencia }) => [variante, procedencia]),
+      ).toEqual([
+        [
+          expect.stringMatching(/^rustc \d+\.\d+$/u),
+          { clase: 'generada', orden: 'rustc --emit=mir -o - suma.rs' },
+        ],
         [expect.stringMatching(/^rustc .* · -C opt-level=0$/u), expect.anything()],
         [
           expect.stringMatching(/^x86-64 · rustc .* · -C opt-level=0$/u),

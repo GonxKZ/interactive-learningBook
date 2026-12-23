@@ -23,7 +23,8 @@ export interface LineaIntermedia {
 const TABLA = /^!(\d+) = (?:distinct )?!(\w+)\((.*)\)$/u;
 const CAMPO = /(\w+): ("(?:[^"\\]|\\.)*"|!\d+|[^,]+)/gu;
 const DE_CABECERA = /^(?:; ModuleID|source_filename|target |attributes |!|\s*#dbg_|; Function Attrs)/u;
-const DEFINE = /^(?:define\b[^@]*@("[^"]*"|[\w.$]+)\(|declare\b[^@]*@("[^"]*"|[\w.$]+)\(|[@%]("[^"]*"|[\w.$]+) = )/u;
+const DEFINE =
+  /^(?:define\b[^@]*@("[^"]*"|[\w.$]+)\(|declare\b[^@]*@("[^"]*"|[\w.$]+)\(|[@%]("[^"]*"|[\w.$]+) = )/u;
 /** Calcular dónde está lo que se va a leer es parte de leerlo. */
 const LEE = /^\s*%\S+ = (?:load|getelementptr)\b/u;
 const LLAMA = /^\s*(?:%\S+ = )?(?:(?:tail|musttail|notail) )?(?:call|invoke)\b/u;

@@ -46,7 +46,9 @@ function numeroDe({ nombre, operando, nota }: InstruccionDeJava): number | null 
   const [, cual] = /^[ilfd]const_(m?\d)$/u.exec(nombre) ?? [];
   if (cual !== undefined) return NUMEROS[cual] ?? Number(cual);
   if (nombre === 'bipush' || nombre === 'sipush') return Number(operando);
-  const [, deLaTabla] = nombre.startsWith('ldc') ? (/^(?:int|long|float|double) (.+?)[lfd]?$/u.exec(nota) ?? []) : [];
+  const [, deLaTabla] = nombre.startsWith('ldc')
+    ? (/^(?:int|long|float|double) (.+?)[lfd]?$/u.exec(nota) ?? [])
+    : [];
   return deLaTabla === undefined ? null : Number(deLaTabla);
 }
 
@@ -104,7 +106,8 @@ export function cotejar(
     calculados.length = llevamos;
     return false;
   };
-  const alguna = (...caminos: readonly (() => boolean)[]): boolean => caminos.some((camino) => intentar(camino));
+  const alguna = (...caminos: readonly (() => boolean)[]): boolean =>
+    caminos.some((camino) => intentar(camino));
 
   const tomar = (de: NodoDeJava, vale: (una: InstruccionDeJava) => boolean): boolean => {
     for (;;) {
@@ -133,7 +136,8 @@ export function cotejar(
     const lugarDeDetras = (): number => instrucciones[nodos.length + 1]?.lugar ?? Number.POSITIVE_INFINITY;
     return tomar(de, ({ nombre, operando, lugar }) => {
       const [, corto] = new RegExp(`^[ilfda]${hace}(?:_(\\d))?$`, 'u').exec(nombre) ?? [];
-      const suya = hace === 'iinc' ? nombre === 'iinc' : new RegExp(`^[ilfda]${hace}(?:_\\d)?$`, 'u').test(nombre);
+      const suya =
+        hace === 'iinc' ? nombre === 'iinc' : new RegExp(`^[ilfda]${hace}(?:_\\d)?$`, 'u').test(nombre);
       if (!suya) return false;
       const hueco = Number(corto ?? /^\d+/u.exec(operando)?.[0]);
       // Una variable empieza a existir detrás de la instrucción que le da su primer valor.
@@ -149,7 +153,11 @@ export function cotejar(
   /** El objeto en el que se está, o el de la clase de fuera, que las de dentro guardan en «this$0». */
   const esteObjeto = (de: NodoDeJava): boolean => {
     if (!local(de, 'load', 'this')) return false;
-    for (let una = siguiente(); una?.nombre === 'getfield' && /^this\$\d+$/u.test(loQueUsa(una.nota)); una = siguiente()) {
+    for (
+      let una = siguiente();
+      una?.nombre === 'getfield' && /^this\$\d+$/u.test(loQueUsa(una.nota));
+      una = siguiente()
+    ) {
       nodos.push(de);
     }
     return true;
@@ -193,7 +201,9 @@ export function cotejar(
   const delante = ({ hijos: [quien] }: NodoDeJava): boolean => quien === undefined || valor(quien);
 
   const invocar = (de: NodoDeJava): boolean => {
-    const aQuien = de.hijos.find(({ papel, clase }) => papel === '' && /^(?:MEMBER_SELECT|IDENTIFIER)$/u.test(clase));
+    const aQuien = de.hijos.find(
+      ({ papel, clase }) => papel === '' && /^(?:MEMBER_SELECT|IDENTIFIER)$/u.test(clase),
+    );
     if (aQuien === undefined) return false;
     if (/^(?:super|this)$/u.test(de.nombre)) {
       return esteObjeto(de) && conArgumentos(de, () => usa(de, /^invokespecial$/u, '<init>'));
@@ -229,7 +239,9 @@ export function cotejar(
     };
     /** La orden dice cuántos trozos recibe: si no son los que se han calculado, no es este reparto. */
     const losJunta = ({ nombre, nota }: InstruccionDeJava): boolean =>
-      nombre === 'invokedynamic' && loQueUsa(nota).startsWith('makeConcat') && cuantosRecibe(nota) === cuantos;
+      nombre === 'invokedynamic' &&
+      loQueUsa(nota).startsWith('makeConcat') &&
+      cuantosRecibe(nota) === cuantos;
     // «a + b + "x"» suma primero: hay que ver cuántos del principio son una cuenta y no un texto.
     const cuentas = [queda];
     for (let nivel = 1; nivel < trozos.length; nivel += 1) {
@@ -238,25 +250,19 @@ export function cotejar(
       if (suma !== undefined && suma !== de) cuentas.push(suma);
     }
     return alguna(
-      ...cuentas.map(
-        (cuenta, indice) => () => {
-          cuantos = indice === 0 ? 0 : 1;
-          return (
-            (indice === 0 ? trozo(cuenta) : valor(cuenta)) &&
-            trozos.slice(indice + 1).every(trozo) &&
-            tomar(de, losJunta)
-          );
-        },
-      ),
+      ...cuentas.map((cuenta, indice) => () => {
+        cuantos = indice === 0 ? 0 : 1;
+        return (
+          (indice === 0 ? trozo(cuenta) : valor(cuenta)) &&
+          trozos.slice(indice + 1).every(trozo) &&
+          tomar(de, losJunta)
+        );
+      }),
     );
   };
 
   /** Dónde se guarda algo: primero se calcula el sitio, luego lo que va en él, y al final se guarda. */
-  const guardar = (
-    de: NodoDeJava,
-    donde: NodoDeJava,
-    { lee, calcula, copia }: ModoDeGuardar,
-  ): boolean => {
+  const guardar = (de: NodoDeJava, donde: NodoDeJava, { lee, calcula, copia }: ModoDeGuardar): boolean => {
     /** Si el valor se usa después, se deja una copia debajo: la del valor nuevo o, en «i++», la del que había. */
     const calculado = (patron: RegExp): boolean =>
       (copia !== 'antes' || llamada(de, patron)) && calcula() && (copia !== 'despues' || llamada(de, patron));
@@ -331,7 +337,8 @@ export function cotejar(
         guardar(de, donde, {
           lee: true,
           copia,
-          calcula: () => valor(que) && llamada(de, new RegExp(`^[ilfd]${operacion}$`, 'u')) && evaluado(de, true),
+          calcula: () =>
+            valor(que) && llamada(de, new RegExp(`^[ilfd]${operacion}$`, 'u')) && evaluado(de, true),
         }),
     );
   };
@@ -345,7 +352,10 @@ export function cotejar(
     if (de.clase.endsWith('ASSIGNMENT') || CAMBIA_EN_UNO.test(de.clase)) return asignar(de, true);
     if (de.clase in COMPARA || /^(?:CONDITIONAL_AND|CONDITIONAL_OR|LOGICAL_COMPLEMENT)$/u.test(de.clase)) {
       return (
-        condicion(de) && llamada(de, /^iconst_[01]$/u) && llamada(de, /^goto$/u) && llamada(de, /^iconst_[01]$/u)
+        condicion(de) &&
+        llamada(de, /^iconst_[01]$/u) &&
+        llamada(de, /^goto$/u) &&
+        llamada(de, /^iconst_[01]$/u)
       );
     }
     const operacion = ARITMETICA[de.clase];
@@ -378,7 +388,13 @@ export function cotejar(
           () => cargaConstante(de),
         );
       case 'ARRAY_ACCESS':
-        return uno !== undefined && otro !== undefined && valor(uno) && valor(otro) && llamada(de, /^[ilfdabcs]aload$/u);
+        return (
+          uno !== undefined &&
+          otro !== undefined &&
+          valor(uno) &&
+          valor(otro) &&
+          llamada(de, /^[ilfdabcs]aload$/u)
+        );
       case 'UNARY_PLUS':
         return uno !== undefined && valor(uno);
       case 'UNARY_MINUS':
@@ -404,7 +420,13 @@ export function cotejar(
         );
       case 'TYPE_CAST': {
         const [que] = conPapel(de, 'valor');
-        return que !== undefined && alguna(() => valor(que), () => yaCalculada(de));
+        return (
+          que !== undefined &&
+          alguna(
+            () => valor(que),
+            () => yaCalculada(de),
+          )
+        );
       }
       case 'INSTANCE_OF': {
         const [que] = conPapel(de, 'valor');
@@ -430,7 +452,10 @@ export function cotejar(
       case 'NEW_ARRAY': {
         const dimensiones = conPapel(de, 'dimension');
         if (dimensiones.length === 0) return lista(de, conPapel(de, 'elemento'));
-        return dimensiones.every(valor) && llamada(de, dimensiones.length > 1 ? /^multianewarray$/u : /^a?newarray$/u);
+        return (
+          dimensiones.every(valor) &&
+          llamada(de, dimensiones.length > 1 ? /^multianewarray$/u : /^a?newarray$/u)
+        );
       }
       case 'LAMBDA_EXPRESSION': {
         // Lo que usa de fuera se lee antes de crearla, aunque esté escrito dentro.
@@ -456,7 +481,10 @@ export function cotejar(
   };
   function valor(de: NodoDeJava): boolean {
     if (de.clase === 'PARENTHESIZED') return valor(sinParentesis(de));
-    return evaluado(de, intentar(() => calcular(de)));
+    return evaluado(
+      de,
+      intentar(() => calcular(de)),
+    );
   }
 
   function condicion(entera: NodoDeJava): boolean {

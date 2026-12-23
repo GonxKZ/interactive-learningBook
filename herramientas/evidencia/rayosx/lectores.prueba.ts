@@ -137,7 +137,9 @@ describe('el listado del compilador', () => {
     );
 
     it('una instrucción con su etiqueta en la misma línea es una instrucción', () => {
-      expect(cerrojo.lineas.map(({ clase, enCodigo }) => `${clase} ${enCodigo ? 'en el código' : '-'}`)).toEqual([
+      expect(
+        cerrojo.lineas.map(({ clase, enCodigo }) => `${clase} ${enCodigo ? 'en el código' : '-'}`),
+      ).toEqual([
         'etiqueta -',
         'instruccion en el código',
         'instruccion en el código',
@@ -161,7 +163,9 @@ describe('el listado del compilador', () => {
     });
 
     it.each(['.size\tf, .-f', '.cfi_endproc'])('detrás de «%s», ya no es de esa función', (final) => {
-      const { lineas } = leerListado(`f:\n\t.loc 1 2 3\n\tret\n\t${final}\nsuelta:\n\tnop\n\t.loc 1 9 1\n\tret`);
+      const { lineas } = leerListado(
+        `f:\n\t.loc 1 2 3\n\tret\n\t${final}\nsuelta:\n\tnop\n\t.loc 1 9 1\n\tret`,
+      );
       expect(lineas.map(({ punto }) => punto?.linea ?? null)).toEqual([null, 2, null, null, 9]);
     });
 
@@ -215,7 +219,15 @@ describe('el listado del compilador', () => {
 
   it('las secciones que se apilan y las que vuelven a la anterior', () => {
     const { lineas } = leerListado(
-      ['\t.pushsection .init,"ax"', '\tnop', '\t.popsection', '\thlt', '\t.data', '\t.previous', '\tret'].join('\n'),
+      [
+        '\t.pushsection .init,"ax"',
+        '\tnop',
+        '\t.popsection',
+        '\thlt',
+        '\t.data',
+        '\t.previous',
+        '\tret',
+      ].join('\n'),
     );
     expect(lineas.map(({ seccion }) => seccion)).toEqual(['.init', '.text', '.text']);
   });
@@ -385,15 +397,17 @@ entry:
 !5 = !DILocation(line: 2, column: 3, scope: !4)
 !6 = !DILocation(line: 3, column: 4, scope: !4)
 `);
-    expect(varias.map(({ hace, puntos }) => `${hace} ${puntos.map(({ linea }) => linea).join(' ')}`)).toEqual([
-      'otra ',
-      'otra ',
-      'lee 2',
-      ...['llama 3', 'llama 3'],
-      ...['destruye 2', 'destruye 2'],
-      ...['otra 3', 'otra 3', 'otra 3'],
-      'otra ',
-    ]);
+    expect(varias.map(({ hace, puntos }) => `${hace} ${puntos.map(({ linea }) => linea).join(' ')}`)).toEqual(
+      [
+        'otra ',
+        'otra ',
+        'lee 2',
+        ...['llama 3', 'llama 3'],
+        ...['destruye 2', 'destruye 2'],
+        ...['otra 3', 'otra 3', 'otra 3'],
+        'otra ',
+      ],
+    );
   });
 });
 
@@ -417,8 +431,8 @@ describe('el árbol de Clang', () => {
       "FunctionDecl f 'int ()'",
     ],
     [
-      "`-StringLiteral 0x5a856eeca820 <<invalid sloc>, col:9> 'char[13]' lvalue \"ve a 0x5a856eeca780 y <col:21>\"",
-      "`-StringLiteral 'char[13]' lvalue \"ve a 0x5a856eeca780 y <col:21>\"",
+      '`-StringLiteral 0x5a856eeca820 <<invalid sloc>, col:9> \'char[13]\' lvalue "ve a 0x5a856eeca780 y <col:21>"',
+      '`-StringLiteral \'char[13]\' lvalue "ve a 0x5a856eeca780 y <col:21>"',
     ],
     [
       "  |-array_filler: ImplicitValueInitExpr 0x5a856eeca820 <<invalid sloc>> 'int'",
@@ -568,7 +582,11 @@ struct /*ñ*/ caja { struct { int lado; } dentro; };
     );
 
   it('se distinguen por su nombre completo', () => {
-    expect(leer(' 0 | struct a::P\n 0 |   int x\n 4 |   int y')).toEqual(['struct P { int', 'int x', 'int y']);
+    expect(leer(' 0 | struct a::P\n 0 |   int x\n 4 |   int y')).toEqual([
+      'struct P { int',
+      'int x',
+      'int y',
+    ]);
     expect(leer(' 0 | struct P\n 0 |   char c\n 8 |   double y')).toEqual([
       'struct P { char',
       'char c',
@@ -584,7 +602,11 @@ struct /*ñ*/ caja { struct { int lado; } dentro; };
   it('si aun así puede ser cualquiera de los dos, se enseña sin origen', () => {
     const otro = tipo('CXXRecordDecl', 'P', 'struct fuera', [campo('char c'), campo('double y')]);
     const funcion = tipo('FunctionDecl', 'f', 'struct', [otro]);
-    expect(leer(' 0 | struct P\n 0 |   char c\n 8 |   double y', [...arbol, funcion])).toEqual([null, null, null]);
+    expect(leer(' 0 | struct P\n 0 |   char c\n 8 |   double y', [...arbol, funcion])).toEqual([
+      null,
+      null,
+      null,
+    ]);
     // Con otros campos, el que está dentro de una función ya no se confunde.
     const corto = tipo('CXXRecordDecl', 'P', 'struct fuera', [campo('int x')]);
     expect(leer(' 0 | struct P\n 0 |   int x', [...arbol, { ...funcion, hijos: [corto] }])).toEqual([

@@ -30,7 +30,9 @@ const leer = (listado = LISTADO, detalle = DETALLE, arbol = ARBOL, codigo = CODI
     });
 const delMetodo = (empieza: string, lineas = leer()): readonly string[] => {
   const desde = lineas.findIndex((linea) => linea.startsWith(empieza));
-  const acaba = lineas.findIndex((linea, indice) => indice > desde + 1 && /^[^←]*\);(?: ←|$)|^\}$/u.test(linea));
+  const acaba = lineas.findIndex(
+    (linea, indice) => indice > desde + 1 && /^[^←]*\);(?: ←|$)|^\}$/u.test(linea),
+  );
   return lineas.slice(desde, acaba).filter((linea) => linea !== 'Code:');
 };
 
@@ -164,7 +166,16 @@ describe('el bytecode de Java', () => {
     const otra = DETALLE.replace('line 11: 30', 'line 5: 30');
     expect(otra).not.toBe(DETALLE);
     const mete = delMetodo('int mete(', leer(LISTADO, otra));
-    expect(mete.slice(19, 27)).toEqual(['iload_3', 'aload_1', 'iload 4', 'iaload', 'iconst_2', 'imul', 'iadd', 'istore_3']);
+    expect(mete.slice(19, 27)).toEqual([
+      'iload_3',
+      'aload_1',
+      'iload 4',
+      'iaload',
+      'iconst_2',
+      'imul',
+      'iadd',
+      'istore_3',
+    ]);
   });
 });
 
@@ -210,7 +221,9 @@ describe('los rincones de javac', () => {
   });
 
   it('las constantes de una enumeración con cuerpo, cada una con su clase', () => {
-    expect(lineas).toContain('public static final Rincones$Color VERDE; ← VERDE(2) { int peso() { return 3; } }');
+    expect(lineas).toContain(
+      'public static final Rincones$Color VERDE; ← VERDE(2) { int peso() { return 3; } }',
+    );
     expect(lineas).toContain('final class Rincones$Color$1 extends Rincones$Color { ← VERDE(2)');
     expect(lineas).toContain('final class Rincones$Color$2 extends Rincones$Color { ← AZUL');
     const pesos = lineas.flatMap((linea, indice) =>
@@ -225,9 +238,13 @@ describe('los rincones de javac', () => {
   it('el campo que añade javac no le quita su código al método de antes', () => {
     expect(lineas).toContain('private static final Rincones$Color[] $VALUES;');
     const metodos = leerDetalle(detalle);
-    expect(metodos.find(({ declara }) => declara.startsWith('private int lambda$apuntar$4('))?.anadido).toBe(true);
+    expect(metodos.find(({ declara }) => declara.startsWith('private int lambda$apuntar$4('))?.anadido).toBe(
+      true,
+    );
     // `$VALUES` va detrás de la última lambda de la clase de fuera, y delante de `values()`, que nadie ha marcado.
-    expect(metodos.filter(({ declara }) => declara.includes(' values()')).map(({ anadido }) => anadido)).toEqual([false]);
+    expect(
+      metodos.filter(({ declara }) => declara.includes(' values()')).map(({ anadido }) => anadido),
+    ).toEqual([false]);
     const [campo] = leerDetalle(
       '{\n  int f();\n    flags: (0x0000)\n  private static final int[] $VALUES;\n    flags: (0x101a) ACC_SYNTHETIC\n}',
     );
@@ -236,7 +253,13 @@ describe('los rincones de javac', () => {
 
   it('en `b++` el cambio de tipo es de la suma, y la coma no es de ninguna variable', () => {
     const vueltas = delMetodo('static int vueltas(', lineas);
-    expect(vueltas.slice(3, 8)).toEqual(['iload_1 ← b', 'iconst_1 ← b++', 'iadd ← b++', 'i2b ← b++', 'istore_1 ← b++']);
+    expect(vueltas.slice(3, 8)).toEqual([
+      'iload_1 ← b',
+      'iconst_1 ← b++',
+      'iadd ← b++',
+      'i2b ← b++',
+      'istore_1 ← b++',
+    ]);
     expect(vueltas).toContain('istore_2 ← int i = 0');
   });
 
@@ -255,7 +278,12 @@ const sinAsignaciones = (nodo: NodoDeJava): NodoDeJava => ({
 });
 
 describe('emparejar lo que se enseña con lo que lleva información', () => {
-  const una = (nombre: string, lugar: number, operando = ''): InstruccionDeJava => ({ nombre, lugar, operando, nota: '' });
+  const una = (nombre: string, lugar: number, operando = ''): InstruccionDeJava => ({
+    nombre,
+    lugar,
+    operando,
+    nota: '',
+  });
 
   it('los saltos a la instrucción de al lado que quita javac no estorban', () => {
     const limpias = [una('iconst_0', 0), una('goto', 1, '4'), una('return', 4)];
@@ -283,7 +311,9 @@ describe('emparejar lo que se enseña con lo que lleva información', () => {
 describe('repartir una sentencia', () => {
   const nodos = ARBOL.flatMap(conSusHijos);
   const mete = leerDetalle(DETALLE).find(({ declara }) => declara.startsWith('int mete('));
-  const suma = nodos.find(({ clase, desde }) => clase === 'EXPRESSION_STATEMENT' && CODIGO.startsWith('s += v', desde));
+  const suma = nodos.find(
+    ({ clase, desde }) => clase === 'EXPRESSION_STATEMENT' && CODIGO.startsWith('s += v', desde),
+  );
   const deLaSuma = mete?.instrucciones.filter(({ lugar }) => lugar >= 30 && lugar <= 38) ?? [];
   const variables = mete?.variables ?? [];
 
@@ -301,7 +331,9 @@ describe('repartir una sentencia', () => {
     expect(probar(deLaSuma.slice(0, -1))).toBeUndefined();
     expect(probar(deLaSuma.slice(1))).toBeUndefined();
     expect(probar([...deLaSuma, ...deLaSuma.slice(-1)])).toBeUndefined();
-    expect(probar(deLaSuma.toSpliced(6, 1, { lugar: 36, nombre: 'isub', operando: '', nota: '' }))).toBeUndefined();
+    expect(
+      probar(deLaSuma.toSpliced(6, 1, { lugar: 36, nombre: 'isub', operando: '', nota: '' })),
+    ).toBeUndefined();
     // Sin saber qué variable hay en cada hueco, tampoco.
     expect(probar(deLaSuma, [])).toBeUndefined();
   });

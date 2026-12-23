@@ -43,7 +43,10 @@ const LINEAS_DE_ERROR = 12;
 /** Ejecuta un guion dentro del aislamiento con una carpeta de trabajo y devuelve lo que haya que leer de ella. */
 export async function enElTaller<T>(
   { entorno, carpeta }: Taller,
-  usar: (ejecutar: (guion: string, que: string) => Promise<void>, ruta: (nombre: string) => string) => Promise<T>,
+  usar: (
+    ejecutar: (guion: string, que: string) => Promise<void>,
+    ruta: (nombre: string) => string,
+  ) => Promise<T>,
 ): Promise<T> {
   const taller = await mkdtemp(join(tmpdir(), 'estratos-rayosx-'));
   const ejecutar = async (guion: string, que: string): Promise<void> => {
@@ -59,10 +62,13 @@ export async function enElTaller<T>(
     if (codigo === 0) return;
     const lineas = errores.trim().split('\n');
     // Si no caben todas, los avisos que haya delante del primer error sobran.
-    const primero = lineas.length > LINEAS_DE_ERROR ? lineas.findIndex((linea) => /\berror\b/iu.test(linea)) : 0;
+    const primero =
+      lineas.length > LINEAS_DE_ERROR ? lineas.findIndex((linea) => /\berror\b/iu.test(linea)) : 0;
     const suyas = lineas.slice(Math.max(primero, 0));
     const mas = suyas.length > LINEAS_DE_ERROR ? '\n…' : '';
-    throw new NoSePuedeRadiografiar(`${que} ha fallado:\n${suyas.slice(0, LINEAS_DE_ERROR).join('\n')}${mas}`);
+    throw new NoSePuedeRadiografiar(
+      `${que} ha fallado:\n${suyas.slice(0, LINEAS_DE_ERROR).join('\n')}${mas}`,
+    );
   };
   try {
     return await usar(ejecutar, (nombre) => join(taller, nombre));

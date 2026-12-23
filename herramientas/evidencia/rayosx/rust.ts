@@ -72,7 +72,12 @@ export function leerMir(situado: string, archivo: string, codigo: CodigoDeRust):
 }
 
 /** De la línea que empieza una función en el MIR, su cabecera en el código. */
-function declaracionDe(linea: string, siguientes: readonly LineaDeMir[], archivo: string, codigo: CodigoDeRust): Trozo | null {
+function declaracionDe(
+  linea: string,
+  siguientes: readonly LineaDeMir[],
+  archivo: string,
+  codigo: CodigoDeRust,
+): Trozo | null {
   const [, conValores, sinValores] = DECLARA.exec(linea) ?? [];
   const entera = conValores ?? sinValores;
   if (entera === undefined) return null;

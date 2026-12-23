@@ -76,7 +76,8 @@ export function emparejar(
     return trozos;
   };
   const llevaALaDeAlLado = (donde: number): boolean =>
-    informadas[donde]?.nombre === 'goto' && Number(informadas[donde].operando) === informadas[donde + 1]?.lugar;
+    informadas[donde]?.nombre === 'goto' &&
+    Number(informadas[donde].operando) === informadas[donde + 1]?.lugar;
   const [aqui, alli] = [porTrozos(limpias), porTrozos(informadas)];
   if (aqui.length !== alli.length) return null;
   const parejas: (number | null)[] = [];
@@ -85,10 +86,13 @@ export function emparejar(
     const suyas = todas.length === mias.length ? todas : todas.filter((donde) => !llevaALaDeAlLado(donde));
     const [mia, suya] = [limpias[mias.at(-1) ?? -1], informadas[todas.at(-1) ?? -1]];
     const sonSaltos = mia?.nombre === 'goto' || suya?.nombre === 'goto';
-    if (!sonSaltos && mia !== undefined && (suya === undefined || sinDestino(mia) !== sinDestino(suya))) return null;
-    for (const lugar of mias.keys()) parejas.push(suyas.length === mias.length ? (suyas[lugar] ?? null) : null);
+    if (!sonSaltos && mia !== undefined && (suya === undefined || sinDestino(mia) !== sinDestino(suya)))
+      return null;
+    for (const lugar of mias.keys())
+      parejas.push(suyas.length === mias.length ? (suyas[lugar] ?? null) : null);
     // Aunque no se sepa de dónde sale un salto, la que va detrás de ellos sí tiene pareja.
-    if (suyas.length !== mias.length && mia !== undefined && !sonSaltos) parejas[parejas.length - 1] = todas.at(-1) ?? null;
+    if (suyas.length !== mias.length && mia !== undefined && !sonSaltos)
+      parejas[parejas.length - 1] = todas.at(-1) ?? null;
   }
   return parejas;
 }
@@ -139,11 +143,14 @@ function situarRangos(rangos: readonly Rango[], { nodos, posicion }: Archivo): r
     null;
   /** De «e -> cuenta += e», javac dice que todo sale de «cuenta»: es de la asignación entera. */
   const conLoQueSeAsigna = (nodo: NodoDeJava | null): NodoDeJava | null =>
-    nodos.find(({ clase, hijos: [donde] }) => clase.endsWith('ASSIGNMENT') && donde === nodo && nodo !== null) ?? nodo;
+    nodos.find(
+      ({ clase, hijos: [donde] }) => clase.endsWith('ASSIGNMENT') && donde === nodo && nodo !== null,
+    ) ?? nodo;
   const situados = rangos.flatMap((rango): readonly RangoSituado[] => {
     if (rango.clases.includes('block')) return [];
     // La condición y el salto que depende de ella van en dos rangos seguidos con el mismo código.
-    if (delSalto(rango) && rangos.some((otro) => otro.hasta === rango.desde - 1 && mismoCodigo(rango, otro))) return [];
+    if (delSalto(rango) && rangos.some((otro) => otro.hasta === rango.desde - 1 && mismoCodigo(rango, otro)))
+      return [];
     const salto = rangos.find(
       (otro) => otro.desde === rango.hasta + 1 && mismoCodigo(rango, otro) && delSalto(otro),
     );
@@ -165,7 +172,9 @@ function situarRangos(rangos: readonly Rango[], { nodos, posicion }: Archivo): r
   const largo = ({ instrucciones: { desde, hasta } }: RangoSituado): number => hasta - desde;
   // Si dos tienen las mismas instrucciones, después la que esté dentro de la otra.
   const escrito = ({ nodo }: RangoSituado): number => (nodo === null ? Infinity : nodo.hasta - nodo.desde);
-  return situados.toSorted((uno, otro) => largo(otro) - largo(uno) || Math.sign(escrito(otro) - escrito(uno)) || 0);
+  return situados.toSorted(
+    (uno, otro) => largo(otro) - largo(uno) || Math.sign(escrito(otro) - escrito(uno)) || 0,
+  );
 }
 
 /** De qué código sale cada instrucción de un método compilado con información. */
@@ -200,7 +209,8 @@ export function origenesDelMetodo(
             cotejar(nodo, suCodigo, variables, { modo: 'valor' }))
           : cotejar(nodo, suCodigo, variables, { modo: 'sentencia' });
     // De un nombre no salen más instrucciones que las de leerlo: si no cuadran, el rango está mal.
-    if (reparto === null && bucle === undefined && NOMBRE.test(nodo.clase)) for (const lugar of libres) origenes[lugar] = null;
+    if (reparto === null && bucle === undefined && NOMBRE.test(nodo.clase))
+      for (const lugar of libres) origenes[lugar] = null;
     for (const [indice, suyo] of (reparto ?? []).entries()) {
       const lugar = lugares[indice];
       if (lugar === undefined) continue;
@@ -238,9 +248,7 @@ interface ClaseDeJava {
 }
 
 /** De qué declaración es cada línea de «javap» que no es una instrucción. */
-function declaraciones(
-  { nodos, codigo, posicion }: Archivo,
-): {
+function declaraciones({ nodos, codigo, posicion }: Archivo): {
   readonly clase: (linea: string, metodos: readonly MetodoDeJava[]) => ClaseDeJava | null;
   readonly campo: (clase: ClaseDeJava, linea: string) => NodoDeJava | null;
   readonly metodo: (clase: ClaseDeJava, metodo: MetodoDeJava) => NodoDeJava | null;
@@ -264,7 +272,9 @@ function declaraciones(
       const suyos = tipos.filter((uno) => uno.nombre === nombre);
       const rangos = metodos.flatMap((metodo) => metodo.rangos);
       // Dos clases sin nombre se distinguen por dónde está escrito lo que hacen.
-      const cuerpo = unico(suyos) ?? (rangos.length === 0 ? null : unico(suyos.filter((uno) => rangos.every(estaEn(uno)))));
+      const cuerpo =
+        unico(suyos) ??
+        (rangos.length === 0 ? null : unico(suyos.filter((uno) => rangos.every(estaEn(uno)))));
       // La que no tiene nombre se declara al crear su objeto: «new Iterator<T>() { … }». La de una constante de una
       // enumeración, «VERDE(2) { … }», no lleva «new».
       const crea = nodos.find(
@@ -275,7 +285,9 @@ function declaraciones(
     },
     campo: ({ cuerpo }, linea) => {
       const nombre = /([\w$]+)(?: = .*)?;$/u.exec(linea)?.[1] ?? '';
-      return unico((cuerpo?.hijos ?? []).filter((hijo) => hijo.clase === 'VARIABLE' && hijo.nombre === nombre));
+      return unico(
+        (cuerpo?.hijos ?? []).filter((hijo) => hijo.clase === 'VARIABLE' && hijo.nombre === nombre),
+      );
     },
     metodo: ({ nombre: clase, cuerpo }, { declara, anadido, rangos, lineas: [primera] }) => {
       const nombre = /([\w$.]+)\(/u.exec(sinGenericos(declara))?.[1]?.replace(/^.*\./u, '') ?? '';
@@ -302,7 +314,10 @@ function declaraciones(
       const enSuLinea = candidatos.filter(
         ({ desde, hasta }) => empieza === null || (empieza < hasta && (acaba ?? codigo.length) > desde),
       );
-      return unico(enSuLinea) ?? unico(enSuLinea.filter((uno) => uno.nombre.endsWith(` ${String(cuantosRecibe(declara))}`)));
+      return (
+        unico(enSuLinea) ??
+        unico(enSuLinea.filter((uno) => uno.nombre.endsWith(` ${String(cuantosRecibe(declara))}`)))
+      );
     },
   };
 }
@@ -319,11 +334,15 @@ export function unir(
   const declara = declaraciones(archivo);
   const de = (trozo: Trozo | null | undefined): readonly Tramo[] => {
     if (!trozo) return [];
-    if (trozo.hasta <= trozo.desde) throw new Error(`un trozo del código acaba antes de empezar: ${codigo.slice(trozo.hasta, trozo.desde)}`);
+    if (trozo.hasta <= trozo.desde)
+      throw new Error(
+        `un trozo del código acaba antes de empezar: ${codigo.slice(trozo.hasta, trozo.desde)}`,
+      );
     // La coma de «int i = 0, j = n» separa las dos variables: no es de ninguna.
     return [tramo(codigo[trozo.hasta - 1] === ',' ? { ...trozo, hasta: trozo.hasta - 1 } : trozo)];
   };
-  const deNodo = (nodo: NodoDeJava | null | undefined): readonly Tramo[] => de(nodo ? deCabecera(nodo) : null);
+  const deNodo = (nodo: NodoDeJava | null | undefined): readonly Tramo[] =>
+    de(nodo ? deCabecera(nodo) : null);
 
   const lineas = listado.trimEnd().split('\n');
   const abreClase = (linea: string): boolean => /^\S.*\{$/u.test(linea);

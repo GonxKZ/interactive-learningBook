@@ -40,8 +40,7 @@ export interface MetodoDeJava {
 
 /** «javap» escribe las opciones de un «switch» debajo, y no llevan nombre de instrucción. */
 const INSTRUCCION = /^\s+(\d+): ([a-z]\w*)(?:\s+(.*?))?(?:\s+\/\/ (.*))?$/u;
-const RANGO =
-  /\/\/\s*(\d+),\s*(\d+),\s*(\d+):(\d+),\s*(\d+):(\d+)((?:,\s*[a-z-]+)*)\s*$/u;
+const RANGO = /\/\/\s*(\d+),\s*(\d+),\s*(\d+):(\d+),\s*(\d+):(\d+)((?:,\s*[a-z-]+)*)\s*$/u;
 const VARIABLE = /^\s+(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+\S+$/u;
 const LINEA = /^\s+line (\d+): (\d+)$/u;
 /** Una declaración va a dos espacios del margen: «  static int suma(int[], int);». */

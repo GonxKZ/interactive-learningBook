@@ -43,7 +43,9 @@ describe('el MIR', () => {
   });
 
   it('de lo que lleva un bloque, solo lo que va delante', () => {
-    expect(new Set(deLasQue('goto -> bb2;'))).toEqual(new Set(['while i < self.0.len() && self.0[i] > corte']));
+    expect(new Set(deLasQue('goto -> bb2;'))).toEqual(
+      new Set(['while i < self.0.len() && self.0[i] > corte']),
+    );
     expect(deLasQue('switchInt(move _18)')).toEqual(['match self.0.pop()']);
   });
 
@@ -69,7 +71,9 @@ describe('el MIR', () => {
     const sinSitio = SITUADO.replaceAll(/(goto -> bb2; +\/\/ scope 2 at ).*$/gmu, '$1no-location');
     expect(sinSitio).not.toBe(SITUADO);
     const lineas = capaDeMir(LIMPIO, sinSitio, 'pila.rs', CODIGO);
-    const saltos = lineas?.filter(({ texto }) => texto.trim() === 'goto -> bb2;').map(({ origenes }) => origenes.length);
+    const saltos = lineas
+      ?.filter(({ texto }) => texto.trim() === 'goto -> bb2;')
+      .map(({ origenes }) => origenes.length);
     expect(saltos).toContain(0);
     expect(lineas?.map(({ texto }) => texto)).toEqual(
       capaDeMir(LIMPIO, SITUADO, 'pila.rs', CODIGO)?.map(({ texto }) => texto),
@@ -96,7 +100,8 @@ describe('lo que solo sabe dónde empieza', () => {
   const [sinOptimizar, optimizado] = [false, true].map((optimiza) =>
     origenesDeRust(SITUADO, 'pila.rs', CODIGO, { simbolos, optimiza }),
   );
-  const texto = (tramo: Tramo | null | undefined): string | null => (tramo ? textoDeTramo(CODIGO, tramo) : null);
+  const texto = (tramo: Tramo | null | undefined): string | null =>
+    tramo ? textoDeTramo(CODIGO, tramo) : null;
 
   it('es lo mayor que empieza ahí', () => {
     expect(texto(sinOptimizar?.delPunto(punto(7, 'tope * 2'), 'otra'))).toBe('tope * 2');
@@ -114,7 +119,9 @@ describe('lo que solo sabe dónde empieza', () => {
     expect(texto(sinOptimizar?.delPunto(punto(22, 'copied()'), 'llama'))).toBe('v.iter().copied()');
   });
   it('lo que hace una macro sale de su llamada', () => {
-    expect(texto(sinOptimizar?.delPunto(punto(18, 'println'), 'otra'))).toBe('println!("adiós, {}", self.0.len())');
+    expect(texto(sinOptimizar?.delPunto(punto(18, 'println'), 'otra'))).toBe(
+      'println!("adiós, {}", self.0.len())',
+    );
   });
   it('si solo hay línea, es la función', () => {
     expect(texto(sinOptimizar?.delPunto({ linea: 17, columna: 0 }, 'otra'))).toBe('fn drop(&mut self)');
@@ -125,7 +132,9 @@ describe('lo que solo sabe dónde empieza', () => {
     expect(texto(sinOptimizar?.delPunto({ linea: 99, columna: 1 }, 'otra'))).toBeNull();
   });
   it('un símbolo es la función en la que está su primera instrucción', () => {
-    expect(texto(sinOptimizar?.delSimbolo('suma'))).toBe('pub(crate) unsafe extern "C" fn suma(v: &[i32]) -> i32');
+    expect(texto(sinOptimizar?.delSimbolo('suma'))).toBe(
+      'pub(crate) unsafe extern "C" fn suma(v: &[i32]) -> i32',
+    );
     expect(texto(sinOptimizar?.delSimbolo('saca'))).toBe('pub fn saca(&mut self, tope: i32) -> Option<i32>');
     expect(sinOptimizar?.delSimbolo('de_fuera')).toBeNull();
     expect(sinOptimizar?.delSimbolo('nadie')).toBeNull();

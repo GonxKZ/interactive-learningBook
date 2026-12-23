@@ -117,7 +117,8 @@ export function leerCodigoDeRust(codigo: string): CodigoDeRust {
       // que acaba un bloque sí: ahí se destruye lo que era suyo.
       if (/^[)\]"';]$/u.test(codigo.slice(trozo.desde, trozo.hasta))) return null;
       const partida = fichas.find(({ desde, hasta }) => desde < trozo.desde && trozo.desde < hasta);
-      if (partida !== undefined && /^[\p{ID_Start}_]/u.test(partida.texto) && !partida.texto.includes('"')) return null;
+      if (partida !== undefined && /^[\p{ID_Start}_]/u.test(partida.texto) && !partida.texto.includes('"'))
+        return null;
       const primera = fichas.findIndex(({ desde }) => desde === trozo.desde);
       const { texto = '' } = fichas[primera] ?? {};
       if (texto === '{' && codigo.slice(trozo.desde, trozo.hasta).includes('\n')) return null;
@@ -147,7 +148,7 @@ export function leerCodigoDeRust(codigo: string): CodigoDeRust {
       funciones.findLast(({ desde, hasta }) => desde <= posicion && posicion < hasta) ?? null,
     deLaLinea: (linea) => {
       const suyas = funciones.filter(
-        ({ desde, hasta }) => (enElMapa(desde)[0] <= linea) && linea <= enElMapa(hasta)[0],
+        ({ desde, hasta }) => enElMapa(desde)[0] <= linea && linea <= enElMapa(hasta)[0],
       );
       const empiezanEnElla = suyas.filter(({ desde }) => enElMapa(desde)[0] === linea);
       return empiezanEnElla.length > 1 ? null : (suyas.at(-1) ?? null);

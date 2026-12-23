@@ -40,11 +40,9 @@ function gramaticaDe({ genera, arquitectura }: CapaGeneradaPedida): string {
   return arquitectura === 'riscv64' ? 'riscv' : 'asm';
 }
 /** Una instrucción que llama a otra función o que salta a ella para no volver. */
-const LLAMA =
-  /^\s*(?:(?:notrack|bnd)\s+)?(?:(?:callq?|bl|blr|jalr?|tail)\b|(?:jmpq?|b|br|jr)\s+(?!\.L))/u;
+const LLAMA = /^\s*(?:(?:notrack|bnd)\s+)?(?:(?:callq?|bl|blr|jalr?|tail)\b|(?:jmpq?|b|br|jr)\s+(?!\.L))/u;
 /** Una instrucción que trae algo de la memoria: en la sintaxis de AT&T, en la de Intel, en AArch64 y en RISC-V. */
-const LEE =
-  /^\s*(?:v?mov\w*\s+(?:\S*\([^)]*\),\s*%|[^,[(]+,[^[]*\[)|ld\w+\s|f?l[bhwdq]u?\s)/u;
+const LEE = /^\s*(?:v?mov\w*\s+(?:\S*\([^)]*\),\s*%|[^,[(]+,[^[]*\[)|ld\w+\s|f?l[bhwdq]u?\s)/u;
 
 export const queHace = (instruccion: string): Operacion => {
   if (LLAMA.test(instruccion)) return DESTRUCTOR.test(instruccion) ? 'destruye' : 'llama';
@@ -170,9 +168,11 @@ export function varianteDe(
   const cuenta =
     !['arbol-clang', 'llvm-ir', 'mir', 'bytecode-cpython', 'bytecode-jvm'].includes(capa.genera) ||
     arquitectura !== 'x86-64';
-  return [...(cuenta ? [arquitectura] : []), compilador, ...(opciones.length > 0 ? [opciones.join(' ')] : [])].join(
-    ' · ',
-  );
+  return [
+    ...(cuenta ? [arquitectura] : []),
+    compilador,
+    ...(opciones.length > 0 ? [opciones.join(' ')] : []),
+  ].join(' · ');
 }
 
 /** Une los orígenes de una línea: el de la propia instrucción y, si venía de otra función, los de quien la llama. */
@@ -218,7 +218,8 @@ function sinElFinalDelArchivo(
   let prepara = false;
   return listado.map((una) => {
     const { clase, simbolo } = una.linea;
-    if (clase === 'etiqueta' && simbolo?.startsWith('.L') === false) prepara = PREPARA_LAS_GLOBALES.test(simbolo);
+    if (clase === 'etiqueta' && simbolo?.startsWith('.L') === false)
+      prepara = PREPARA_LAS_GLOBALES.test(simbolo);
     if (!prepara) return una;
     const puntos = una.puntos.filter((punto) => punto.linea !== lineas.length || punto.columna !== columna);
     return { ...una, puntos };
@@ -565,7 +566,8 @@ export async function generarCapas(
       manifiesto.region,
     );
     if (lineas.every(({ texto }) => texto === '')) {
-      const deDonde = manifiesto.region === undefined ? manifiesto.archivo : `la región «${manifiesto.region}»`;
+      const deDonde =
+        manifiesto.region === undefined ? manifiesto.archivo : `la región «${manifiesto.region}»`;
       throw new NoSePuedeRadiografiar(
         `la capa «${capa.id}» sale vacía: de ${deDonde} no queda nada con «${completa}»`,
       );

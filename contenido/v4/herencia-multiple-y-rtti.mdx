@@ -1,0 +1,517 @@
+En una hoja de cálculo, una celda hace dos papeles. Para quien calcula una fórmula es un nodo más del árbol, y tiene un valor. Para las celdas de las que depende es alguien a quien hay que avisar cuando cambien. Son dos listas de operaciones que no tienen nada que ver, y en C++ una clase puede cumplir las dos:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/dos-direcciones" archivo="celda.cpp" region="clases" />
+
+Este programa guarda la celda como observador y compara los dos punteros. Primero tal como están, y después convertidos en direcciones a secas:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/dos-direcciones" archivo="celda.cpp" region="comparar" />
+
+<Predice
+  id="iguales-o-distintos"
+  pregunta="Los dos señalan a la misma celda. ¿Qué escribe?"
+  ejemplo="herencia-multiple-y-rtti/dos-direcciones"
+  paso="ejecutar"
+>
+  <Opcion salida={'como punteros, iguales\ncomo direcciones, iguales'}>Iguales las dos veces, porque es un solo objeto</Opcion>
+  <Opcion salida={'como punteros, iguales\ncomo direcciones, distintas'}>Iguales como punteros y distintas como direcciones</Opcion>
+  <Opcion salida={'como punteros, distintos\ncomo direcciones, distintas'}>Distintos las dos veces, porque son de dos tipos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="herencia-multiple-y-rtti/dos-direcciones" paso="ejecutar" />
+
+`observador` y `&celda` guardan números distintos, y sin embargo `==` dice que son iguales. Para compararlos, el compilador convierte antes uno en el tipo del otro, y al convertirlo le suma algo. En `const void*` ya no queda ningún tipo que mirar, y se ven los números como son.
+
+  </Respuesta>
+</Predice>
+
+Un puntero a un objeto parecía una dirección y nada más. Aquí la dirección cambia al cambiar de tipo, así que quien convierta sin que el compilador se entere acabará señalando a otro sitio. En este capítulo se ve qué se suma, quién lo resta cuando hace falta y cómo puede saber un programa, cuando ya está corriendo, si una conversión es posible.
+
+## Dos objetos dentro de uno
+
+<Desarrolla tema="dos-bases" />
+
+Que una clase tenga más de una base directa se llama <Define id="herencia-multiple">herencia múltiple</Define>. Una `Celda` lleva dentro un `Nodo` entero y un `Observador` entero, y los dos no pueden empezar en el mismo byte. Con el mismo `lejos` de <C id="herencia-y-despacho">Herencia y funciones virtuales</C>:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/por-dentro" archivo="dentro.cpp" region="mirar" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/por-dentro" paso="ejecutar" />
+
+Cada base tiene su propio puntero oculto, y por eso hay 16 bytes antes del primer dato. `guardado` y `al_dia` van detrás.
+
+El primer `Nodo` coincide con el principio de la celda. El `Observador` está 8 bytes más allá, y eso es lo que se ha sumado. La conversión de vuelta, con `static_cast`, los resta. El compilador puede hacerlo porque conoce la clase entera y sabe a qué distancia está cada base:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/molde" archivo="convertir.cpp" region="convertir" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/molde" paso="convertir" />
+
+Con la referencia es una suma. Con el puntero hay que mirar antes si es nulo, porque un puntero nulo tiene que seguir siéndolo y si se le sumaran 8 dejaría de serlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.12, párr. 3" />.
+
+`reinterpret_cast` no suma nada. Cambia el tipo y deja la dirección como estaba. Aquí se avisa dos veces a la misma celda, y la segunda llega mal convertida:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/molde" archivo="molde.cpp" region="molde" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/molde" paso="ejecutar" />
+
+Se ha llamado a `avisar` y se ha ejecutado `valor`. `cambiar` esperaba en esa dirección el puntero oculto de un `Observador` y ha encontrado el de un `Nodo`, así que ha ido a la tabla del nodo, ha cogido la primera función y la ha llamado. Es <T id="comportamiento-indefinido">comportamiento indefinido</T>, y podría haber pasado cualquier otra cosa. Clang avisa sin que se le pida nada:
+
+<Salida ejemplo="herencia-multiple-y-rtti/molde" paso="aviso" />
+
+GCC no dice nada, ni con `-Wall -Wextra`. Un molde escrito a la manera de C, `(Observador*)&celda`, sí hace la conversión buena mientras el compilador haya visto que `Celda` deriva de `Observador`. Si en ese archivo solo ha visto `struct Celda;`, hace la mala y no avisa, mientras que un `static_cast` en el mismo sitio no compila.
+
+## Corregir la dirección antes de entrar
+
+<Desarrolla tema="ajuste-de-this" />
+
+`Celda::avisar` se ha compilado una vez, y dentro busca `al_dia` a 24 bytes del principio de la celda. Quien la llame por un `Observador*` le va a dar una dirección que está 8 bytes más allá. Alguien tiene que restarlos, y no puede ser quien llama, porque solo sabe que tiene un observador y cada clase de observador puede necesitar un ajuste distinto.
+
+A esa resta se le llama <Define id="ajuste-de-this">ajuste de `this`</Define>. La ABI de Itanium pone en la tabla la dirección de un trocito de código que la hace y sigue hasta la función. Ese trocito se llama <Define id="thunk-de-ajuste">*thunk*</Define> <F id="06-2026-itanium-cxx-abi" en="§1.1 y §2.5.2" />. Se ve en el ensamblador de una celda que, al cambiar, pide que la vuelvan a pintar:
+
+<RayosX id="rx-thunk-de-ajuste" />
+
+`_ZThn8_N5Celda6avisarEv` es el nombre que le da la ABI. `Th` quiere decir que es un *thunk*, y `n8`, que ajusta 8 hacia atrás <F id="06-2026-itanium-cxx-abi" en="§5.1.4.2" />. Son dos instrucciones, una resta y un salto. (`endbr64` está al principio de casi todas las funciones y no hace nada aquí.)
+
+Con `-O2` GCC va más lejos. En vez de saltar, copia el cuerpo de la función y mete la resta en los desplazamientos:
+
+<Salida ejemplo="herencia-multiple-y-rtti/ajuste" paso="dos" />
+
+`al_dia` estaba en el byte 24 de la celda, que es el 16 contando desde el observador. La resta aparece solo al final, porque a `repintar` hay que darle la celda de verdad. Clang lo hace así desde `-O1`.
+
+<Laboratorio id="lab06" escena="llamar-sin-saber-a-quien/ajuste-de-this" />
+
+## Una tabla para cada entrada
+
+<Desarrolla tema="vtables-secundarias" />
+
+El puntero oculto del `Nodo` y el del `Observador` no pueden señalar a la misma tabla. En la de un nodo la primera función es `valor`, y en la de un observador, `avisar`. GCC escribe las dos seguidas:
+
+<Salida ejemplo="herencia-multiple-y-rtti/ajuste" paso="volcado" />
+
+Las seis primeras posiciones son la tabla primaria. Sirve para la celda y también para su `Nodo`, porque los dos empiezan en el mismo sitio y comparten el puntero oculto. Al final se ha añadido `avisar`, para quien llame desde una `Celda`. Ahí está la función sin ajustar.
+
+A partir del byte 48 está la secundaria, la del `Observador`. En ella las tres funciones son *thunks*, y la primera posición, que en la otra era 0, vale −8. Es la distancia desde ese puntero oculto hasta el principio del objeto entero. Con ella, quien tenga un observador cualquiera puede encontrar el objeto del que forma parte sin saber de qué clase es <F id="06-2026-itanium-cxx-abi" en="§2.5.2" />.
+
+La segunda posición es la misma en las dos. Es la dirección de la ficha de la clase, `_ZTI5Celda`, y hay una sola por clase.
+
+Una clase con cinco bases que tengan funciones virtuales tendrá cinco tablas, todas en el mismo bloque, y cada objeto llevará cinco punteros.
+
+## La misma base dos veces
+
+<Desarrolla tema="diamante" />
+
+Para encontrar errores viene bien que cada objeto tenga un número. Se escribe una base que lo reparte, y se le pone a los nodos y a los observadores:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/diamante" archivo="repetida.cpp" region="clases" />
+
+<Codigo ejemplo="herencia-multiple-y-rtti/diamante" archivo="repetida.cpp" region="usar" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/diamante" paso="ejecutar" />
+
+Hay una celda y dos números. `Numerado` es base de `Nodo` y de `Observador`, cada uno lleva el suyo, y la celda los tiene a los dos. En el registro de errores parecerán dos objetos distintos. Así queda por dentro, según GCC:
+
+<Salida ejemplo="herencia-multiple-y-rtti/diamante" paso="volcado" />
+
+Detrás de cada nombre está el byte en el que empieza. El segundo `Numerado` está en el 24, dentro del observador que empieza en el 16. (También se ve que una base no siempre va al principio. En un `Nodo`, el puntero oculto se ha puesto en el byte 0 y `Numerado`, que no tiene nada virtual, en el 8.)
+
+A la figura que forman las flechas, con `Numerado` arriba, las dos clases en medio y la celda abajo, se le llama diamante. {/* sin enlazar: diamante */} Pedir el `id` a secas no compila, y convertir una celda en un `Numerado` tampoco:
+
+<Salida ejemplo="herencia-multiple-y-rtti/diamante" paso="ambiguo" />
+
+El compilador ha encontrado dos y no elige. Se puede decir cuál se quiere, con `celda.Nodo::id` <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.7.2, párr. 5" />. A veces eso basta, porque las dos copias son lo que se quería. Aquí no lo son.
+
+## Una sola base para los dos
+
+<Desarrolla tema="herencia-virtual" />
+
+Con `virtual` delante del nombre de la base, todos los que la hayan pedido así comparten una <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.7.2, párr. 4" />. Es la <Define id="herencia-virtual">herencia virtual</Define>:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/compartida" archivo="compartida.cpp" region="clases" />
+
+<Diseccion id="dis-herencia-virtual" />
+
+`Celda`, `calcular` y `cambiar` no han cambiado:
+
+<Salida ejemplo="herencia-multiple-y-rtti/compartida" paso="ejecutar" />
+
+Ahora la celda tiene un número. La última línea explica lo que ha costado. `hasta_el_id` recibe un `Nodo` y mide lo que hay hasta su `id`. En la celda son 24 bytes y en un `Numero`, que solo es un nodo, son 8. Ya no se puede saber al compilar a qué distancia de un `Nodo` está su base, porque depende del objeto que tenga alrededor.
+
+Así que se apunta en la tabla:
+
+<Salida ejemplo="herencia-multiple-y-rtti/compartida" paso="volcado" />
+
+Es el 24 del principio. Quien quiera el `id` de un nodo lee el puntero oculto, saca de la tabla ese número y se lo suma a la dirección. En la tabla secundaria el número es 16, lo que hay del observador al mismo `Numerado`.
+
+<Lamina id="lam-diamante-en-memoria" recorrido="llegar-al-id" />
+
+Al compartir la base se pierde un camino. De un `Numerado*` no se puede volver a la celda con `static_cast`, porque la distancia no se conoce y desde un `Numerado`, que no tiene puntero oculto, tampoco hay dónde mirarla:
+
+<Salida ejemplo="herencia-multiple-y-rtti/compartida" paso="hacia-abajo" />
+
+También hay que decidir quién construye la base compartida. `Nodo` y `Observador` querrían hacerlo los dos, cada uno a su manera:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/construccion" archivo="quien.cpp" region="clases" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/construccion" paso="quien" />
+
+La construye la clase del objeto que se está creando, y lo hace antes que todo lo demás. Lo que `Nodo` y `Observador` ponían para `Numerado` se ignora, menos cuando se crea un nodo suelto <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 7 y 13" />. Si `Celda` se olvida y `Numerado` no sabe construirse sin argumentos, no compila:
+
+<Salida ejemplo="herencia-multiple-y-rtti/construccion" paso="sin-decirlo" />
+
+Esto se propaga. Quien derive de `Celda` también tendrá que saber construir un `Numerado`, aunque nunca lo haya visto.
+
+La biblioteca estándar tiene un diamante de estos. Un `std::iostream` es un `std::istream` y un `std::ostream`, y los dos comparten el `std::ios` en el que se guarda si algo ha ido mal:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/flujos" archivo="flujos.cpp" region="mirar" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/flujos" paso="ejecutar" />
+
+Se le ha dicho a la entrada que se ha llegado al final, y la salida lo sabe. Con dos copias no se habría enterado.
+
+## A medio construir
+
+<Desarrolla tema="vtt" />
+
+En el capítulo anterior, mientras se ejecutaba el constructor de `Nodo` el objeto era un `Nodo`, y su puntero oculto señalaba a la tabla de `Nodo`. Con una base compartida eso ya no funciona. Este `Nodo` dice en su constructor de qué clase es y a qué distancia tiene el `id`:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/construccion" archivo="a-medias.cpp" region="clases" />
+
+Se crean un nodo suelto y una celda, así que el mismo constructor se ejecuta dos veces:
+
+<Predice
+  id="a-que-distancia"
+  pregunta="¿Qué cambia de una vez a otra?"
+  ejemplo="herencia-multiple-y-rtti/construccion"
+  paso="a-medias"
+>
+  <Opcion salida={'soy un 4Nodo y mi id está a 8 bytes\nsoy un 4Nodo y mi id está a 8 bytes'}>Nada, porque las dos veces es un `Nodo`</Opcion>
+  <Opcion salida={'soy un 4Nodo y mi id está a 8 bytes\nsoy un 4Nodo y mi id está a 24 bytes'}>La distancia</Opcion>
+  <Opcion salida={'soy un 4Nodo y mi id está a 8 bytes\nsoy un 5Celda y mi id está a 24 bytes'}>La clase y la distancia</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="herencia-multiple-y-rtti/construccion" paso="a-medias" />
+
+(El 4 delante de `Nodo` es de la manera de escribir los nombres, que está un poco más abajo.) En la segunda línea es un `Nodo`, porque de la celda todavía no hay nada, y a la vez tiene la base a 24 bytes, que es donde la ha puesto la celda.
+
+  </Respuesta>
+</Predice>
+
+La tabla de `Nodo` no vale, porque dice 8. La de `Celda` tampoco, porque dice que es una celda. Hace falta una tercera, con las funciones de `Nodo` y las distancias de la celda, que solo se usa durante ese rato. La ABI la llama tabla de construcción <F id="06-2026-itanium-cxx-abi" en="§2.6.1" />. {/* sin enlazar: tabla de construcción */} En el archivo objeto están las dos que necesita una celda:
+
+<Salida ejemplo="herencia-multiple-y-rtti/construccion" paso="tablas" />
+
+El constructor de `Nodo` no puede saber qué tabla le toca, y se lo tienen que decir. El de `Celda` le pasa un argumento escondido, la dirección de un sitio en una lista de tablas que se llama VTT <F id="06-2026-itanium-cxx-abi" en="§2.6.2" />: {/* sin enlazar: VTT */}
+
+<Salida ejemplo="herencia-multiple-y-rtti/construccion" paso="vtt" />
+
+La primera y la última son las dos tablas de una celda terminada. Las de en medio son las de construcción, la de un `Nodo` en el byte 0 de una celda y la de un `Observador` en el 8. Al destruir se recorre lo mismo al revés.
+
+No hace falta recordar nada de esto para usar herencia virtual. Explica por qué se nota en el tamaño del programa, y qué son esos nombres si un día aparecen en un error del enlazador.
+
+## La ficha de cada clase
+
+<Desarrolla tema="typeid-y-type-info" />
+
+En todas las tablas que han salido, la segunda posición era una dirección que empezaba por `_ZTI`. Es una ficha con lo que el programa sabe de la clase cuando ya está corriendo, y al conjunto de todas y a lo que se hace con ellas se le llama <Define id="rtti">RTTI</Define>, de *run-time type information*. `typeid` da la ficha de un tipo o de un objeto, como un <Define id="type-info">`std::type_info`</Define>:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/preguntar" archivo="tipos.cpp" region="preguntar" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/preguntar" paso="ejecutar" />
+
+El asterisco importa. `typeid(nodo)` pregunta por el puntero, y ese tipo se sabe al compilar. `typeid(*nodo)` pregunta por el objeto, y como `Nodo` tiene funciones virtuales hay que ir a mirarlo. Con una clase que no las tuviera, también contestaría el tipo escrito <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.8, párr. 3 y 4" />.
+
+De una ficha se puede sacar poco. Se compara con otra y da un nombre, y la norma no dice cuál <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.7.3, párr. 1 y 8" />. <Epi c="abi">GCC y Clang dan el que usa el enlazador</Epi>, que es `5Celda` para `Celda` y `PK4Nodo` para `const Nodo*` <F id="06-2026-itanium-cxx-abi" en="§2.9.5" />. El número es cuántas letras vienen detrás. El 3.5 es un `double`, y el suyo es `d`. Para traducirlos, la ABI trae una función:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/preguntar" archivo="tipos.cpp" region="legible" />
+
+Comparar los nombres en vez de las fichas es mala idea, porque nadie ha prometido que dos clases distintas los tengan distintos. Lo que se compara es `typeid(a) == typeid(b)`.
+
+`==` contesta si las dos clases son la misma, y una `Celda` no es un `Nodo` a esos efectos. Preguntar si *deriva* de otra es más trabajo.
+
+El compilador escribe la ficha junto con la tabla de la clase. Un `Punto` sin nada virtual no la tiene, salvo que alguien pregunte por él:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/preguntar" archivo="fichas.cpp" region="fichas" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/preguntar" paso="fichas" />
+
+La de `Nodo` son dos punteros. La de `Numero` lleva uno más, el que señala a la ficha de su base. Las fichas están enlazadas unas con otras, y con ellas se puede reconstruir el árbol de la familia.
+
+## Convertir preguntando
+
+<Desarrolla tema="dynamic-cast" />
+
+La hoja de cálculo tiene una lista de nodos. A los que además escuchen hay que avisarlos, y un `Nodo*` no dice si detrás hay un observador. `dynamic_cast` hace la conversión si se puede, y si no, devuelve un puntero nulo:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/conversiones" archivo="conversiones.cpp" region="avisar" />
+
+`Nodo` y `Observador` no son parientes. Lo que se está preguntando es si el objeto entero tiene también un observador, y para eso hay que llegar hasta él y volver a bajar por el otro lado. Con `static_cast` ni compilaría. La otra pregunta posible es hacia abajo, de `Nodo` a `Celda`. Y hay dos formas más, con una referencia y con `void*`:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/conversiones" archivo="conversiones.cpp" region="usar" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/conversiones" paso="ejecutar" />
+
+Una referencia nula no existe, así que cuando falla se lanza `std::bad_cast` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.7, párr. 9" />. Las C++ Core Guidelines proponen usar esa diferencia. Una referencia cuando que no lo sea es un error, y un puntero cuando es una respuesta como otra cualquiera <F id="07-guide-2026-isocpp-core-guidelines" en="C.147 y C.148" />.
+
+<Diseccion id="dis-dynamic-cast-a-referencia" />
+
+`dynamic_cast<const void*>` devuelve el principio del objeto entero, sea de la clase que sea. Con lo que ya sabemos se entiende cómo. En la tabla está la distancia, y es lo único que hay que leer:
+
+<Salida ejemplo="herencia-multiple-y-rtti/conversiones" paso="gcc" />
+
+En `de_lado` no hay ningún truco. Se llama a `__dynamic_cast`, una función de la biblioteca de C++, con cuatro argumentos: el puntero, la ficha de la que se parte, la ficha a la que se quiere llegar y un número que le ahorra trabajo. Ese −2 le dice que un `Nodo` no es base de `Observador`, y que por ahí no busque <F id="06-2026-itanium-cxx-abi" en="§2.9.7" />.
+
+Lo que hace dentro son los dos pasos que describe la norma <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.7, párr. 8" />:
+
+1. Con la tabla del objeto encuentra el principio y la ficha de su clase.
+2. Desde esa ficha recorre las bases, y las bases de las bases. Si por encima del punto de partida hay un solo objeto de la clase pedida, es ese. Si no, busca uno en todo el objeto, y tiene que haber uno solo y ser público.
+
+Para decir que no, tiene que haberlos mirado todos. Cuanto más alta sea la familia, más fichas. En este programa cada nivel deriva del anterior y se pide una clase que no está:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/coste" archivo="cadena.cpp" region="cadena" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/coste" paso="cadena" />
+
+Son instrucciones por conversión. Cada nivel añade 116.
+
+La excepción es una clase `final`. De ella no deriva nadie, y entonces basta con comparar la tabla del objeto con la suya. <Epi c="implementacion">Clang 21 lo aprovecha y GCC 15.2 no.</Epi>
+
+<Salida ejemplo="herencia-multiple-y-rtti/conversiones" paso="final" />
+
+## Con números primos
+
+<Desarrolla tema="dynamic-cast-con-primos" />
+
+Michael Gibbs, de Lockheed Martin, y Bjarne Stroustrup publicaron en 2006 una manera de hacer esa pregunta sin recorrer nada. La querían para sistemas en los que cada operación tiene que tardar siempre lo mismo.
+
+A cada clase se le da un número primo. Su identificador es ese primo por los de todas sus bases. Una clase deriva de otra si su identificador se puede dividir entre el de la otra <F id="07-paper-2006-gibbs-stroustrup-dynamic-cast" en="p. 141" />. Con nuestras clases:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/primos" archivo="primos.cpp" region="numeros" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/primos" paso="ejecutar" />
+
+Funciona porque un número se descompone en primos de una sola manera. Si en 462 hay un 3, es que por algún lado hay un `Observador`. El programa lo comprueba al compilar con todas las parejas, comparándolo con lo que dice `std::is_base_of_v`:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/primos" archivo="primos.cpp" region="comprobar" />
+
+Dividir cuesta lo mismo con dos clases que con doscientas. El inconveniente es que los productos crecen deprisa. La última línea de la salida dice que en 64 bits caben 15 primos distintos, y no más. Los autores reparten los números con cuidado. Repiten el mismo primo en ramas que no se pueden juntar y dejan los pequeños para las clases con más descendientes, y calculan que con 64 bits hay para familias muy grandes, de nueve niveles por lo menos <F id="07-paper-2006-gibbs-stroustrup-dynamic-cast" en="pp. 141, 144 y 156" />.
+
+Con el resto se sabe si la conversión se puede hacer. Falta saber cuánto hay que sumar, y para eso proponen otro número por clase, que se calcula con el teorema chino del resto <F id="07-paper-2006-gibbs-stroustrup-dynamic-cast" en="p. 151" />.
+
+Veinte años después, GCC y Clang siguen llamando a `__dynamic_cast`. Hay dos obstáculos escritos. El primero está en el propio artículo. Los números los tiene que repartir el enlazador, porque es el que ve todas las clases a la vez, y eso deja de cumplirse cuando hay bibliotecas que se cargan con el programa ya en marcha. Los autores esbozan una salida y no se pronuncian sobre si sería práctica <F id="07-paper-2006-gibbs-stroustrup-dynamic-cast" en="p. 152" />. El segundo lo dan las Guidelines. Les parece que `dynamic_cast` es más lento de lo que debería y citan este artículo, y añaden que la compatibilidad hace difícil cambiarlo aunque todos estén de acuerdo <F id="07-guide-2026-isocpp-core-guidelines" en="C.146" />. Las fichas y las tablas están en la ABI, y cambiarlas obligaría a volver a compilarlo todo.
+
+## Lo que cuesta cada cosa
+
+<Desarrolla tema="coste-de-cada-mecanismo" />
+
+En 2006 el comité publicó un informe sobre el rendimiento de C++, con medidas en cinco combinaciones de compilador y máquina. No da las unidades, y lo que se puede leer son las proporciones. En la primera, una llamada virtual está en 0,025, una conversión hacia abajo en 0,116 y una de lado en 0,305, que son casi 5 y 12 veces más <F id="07-spec-2006-iso-tr18015" en="p. 31" />. De `typeid` dice que parece muy lento para lo poco que hace, y sospecha que nadie se había molestado en optimizarlo <F id="07-spec-2006-iso-tr18015" en="p. 30" />.
+
+Aquí están las mismas operaciones, con GCC 15.2:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/coste" archivo="operaciones.cpp" region="operaciones" />
+
+`p.nodo` y `p.observador` señalan a una `Celda` que deriva de `Escuchado`, y `Escuchado`, de `Nodo` y de `Observador`. Los números son instrucciones de más respecto a `nada`:
+
+<Salida ejemplo="herencia-multiple-y-rtti/coste" paso="contar" />
+
+Las dos llamadas virtuales cuestan lo mismo. El ajuste ha desaparecido dentro del *thunk*, porque la función es corta y GCC la ha copiado con las distancias ya corregidas. Si no la copia, son una resta y un salto. En el informe de 2006 ya había dos compiladores en los que la segunda base no costaba más que la primera <F id="07-spec-2006-iso-tr18015" en="p. 28" />.
+
+Comparar dos fichas son 11, así que lo de que `typeid` es lento se ha quedado viejo.
+
+En `dynamic_cast` depende de lo que se pida. Si la clase del objeto es justo la que se busca, la función lo ve enseguida, y son 58. Si es una del medio hay que recorrer, y son 326. De lado, 470. El último es un `Numero` al que se le pregunta si escucha, y decir que no cuesta 201. En la ABI está escrito que esto se hizo a propósito. Se descartó una tabla que habría acelerado los casos difíciles, para no perjudicar un poco al más corriente <F id="06-2026-itanium-cxx-abi" en="§2.9.7" />.
+
+Una instrucción no es una cantidad de tiempo, y con estos números no se puede decir cuánto tarda nada. Sirven para saber que preguntar por una clase del medio es otra clase de operación que una llamada virtual, y que ponerlo en el bucle que se repite un millón de veces hay que pensarlo.
+
+<Instrumento id="ins-desplazamientos-de-subobjetos" />
+
+## Quitarlo todo
+
+<Desarrolla tema="sin-rtti" />
+
+Con `-fno-rtti` el compilador no escribe las fichas, y lo que dependía de ellas deja de compilar:
+
+<Salida ejemplo="herencia-multiple-y-rtti/sin-rtti" paso="prohibido" />
+
+`dynamic_cast<const void*>` no está en la lista, porque solo necesita la distancia, que sigue en la tabla. Las funciones virtuales funcionan igual, y también las excepciones. Para atrapar una hay que saber de qué tipo es, y <Epi c="implementacion">GCC escribe esas fichas aunque se le haya dicho que no.</Epi>
+
+Se quitan por el espacio. El informe de 2006 calculaba unos 40 bytes por clase <F id="07-spec-2006-iso-tr18015" en="p. 24" />, y en nuestro `Numero` son 24 de la ficha y 8 del nombre. Parece poco. En un aparato con unos cuantos kilobytes para todo el programa se nota, y además es difícil de quitar, porque cada tabla señala a su ficha y el enlazador no puede saber que nadie la va a leer <F id="wg21-2019-p0829r4-freestanding" en="apartado «RTTI»" />. En los videojuegos también es corriente apagarlo. La documentación de EnTT, una biblioteca muy usada en ellos, dice que es una de las cosas que más se desactivan de C++, y trae su propio sistema <F id="15_esp_2026_entt_core_architecture_docs" en="«Built-in RTTI support»" />.
+
+La sustitución más sencilla es que cada objeto diga lo que es:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/sin-rtti" archivo="a-mano.cpp" region="a-mano" />
+
+<Codigo ejemplo="herencia-multiple-y-rtti/sin-rtti" archivo="a-mano.cpp" region="usar" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/sin-rtti" paso="a-mano" />
+
+`como<Celda>(nodo)` es una comparación. LLVM, el proyecto del que sale Clang, hace algo parecido con `isa<>`, `cast<>` y `dyn_cast<>`, y pone como ventaja que sirve también para clases sin funciones virtuales <F id="06-2026-llvm-programmers-manual" en="«The isa<>, cast<> and dyn_cast<> templates»" />. Lo que se pierde es que hay que mantener la lista a mano. Y tal como está escrito arriba solo contesta por la clase exacta, como `typeid`.
+
+## Antes de escribir la segunda base
+
+<Desarrolla tema="alternativas" />
+
+La herencia múltiple llegó a C++ en 1989, con la versión 2.0, y Stroustrup escribió después que ponerla ahí había sido un error. No porque sobrara, sino porque las plantillas hacían más falta. Se había dicho que era muy difícil de implementar bien, y él sabía cómo. La idea venía de Stein Krogdahl, que la había pensado para Simula, y luego descubrieron que Ole-Johan Dahl la había descartado en 1966 porque complicaba el recolector de basura <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 33" />.
+
+El uso que casi nadie discute es el de este capítulo, una clase que cumple dos interfaces. Las Guidelines lo recomiendan, y avisan de que lo normal es que esas bases sean abstractas <F id="07-guide-2026-isocpp-core-guidelines" en="C.135" />. Si no tienen datos, que haya dos copias de una da igual, porque no hay nada que se pueda contradecir, y los diamantes dejan de ser un problema. Lo que ocupan es un puntero cada una:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/interfaces" archivo="interfaces.cpp" region="interfaces" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/interfaces" paso="ejecutar" />
+
+Cuando una base se quiere por su código, y nadie de fuera la va a usar como tal, hay otras maneras.
+
+La primera es tenerla en vez de serla. La celda guarda dentro un objeto pequeño que es el observador, y lo presta:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/composicion" archivo="composicion.cpp" region="celda" />
+
+Ya no hay dos bases. A cambio son 40 bytes en vez de 32, porque la oreja tiene que saber de quién es, y hay que escribir `celda.oreja()`. Con este arreglo una celda puede tener dos orejas y distinguir quién la avisa, que heredando dos veces de `Observador` no se puede. (Al copiar una celda, la oreja de la copia seguiría señalando a la original. Habría que prohibirlo o escribirlo.)
+
+La segunda es una base que sea una plantilla. Sirve para añadir algo a muchas clases sin que ninguna se use a través de ello:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/mezclas" archivo="mezclas.cpp" region="mezcla" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/mezclas" paso="ejecutar" />
+
+`Contada<Celda>` y `Contada<Numero>` son dos clases, y cada una lleva su cuenta. No tienen nada virtual ni ningún dato propio en cada objeto, así que no ocupan nada. A estas bases se las suele llamar *mixins*, {/* sin enlazar: mixin */} y al truco de pasarle a la base la clase que deriva de ella, CRTP. {/* sin enlazar: CRTP */} Está en <C id="idiomas-de-cpp-y-rust">Idiomas de C++ y de Rust</C>.
+
+Y si las clases posibles se saben de antemano, un `std::variant` las guarda sin bases ni punteros, y `std::visit` lleva cada una a su función. Es el tercer ejercicio.
+
+## Ejercicios
+
+<Ejercicio id="tres-bases" titulo="Tres bases" tipo="lapiz">
+
+Dibuja una `Celda` byte a byte y escribe sus tablas, posición por posición, con los ajustes:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/tres-bases" archivo="tres.cpp" region="clases" />
+
+<Pista>
+
+Empieza por los tamaños de las tres bases. En la tabla primaria van primero las funciones de `Nodo`. ¿En qué orden van las demás?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="herencia-multiple-y-rtti/tres-bases" paso="volcado" />
+
+`Nodo` ocupa 16 bytes, aunque solo usa 12, y `Observador` empieza en el 16. `Dibujable` va en el 24, con su puntero, `x` e `y`. Detrás, en el 40, está `guardado`.
+
+La tabla primaria empieza por `valor`, que es la única de `Nodo`, aunque en `Celda` se haya declarado la tercera. Las otras siguen el orden de `Celda`: `dibujar`, `borrar`, `avisar`. En las secundarias cada una va como en su base, con un ajuste de 16 y otro de 24.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="ida-y-vuelta" titulo="El aviso que no llega" tipo="codigo">
+
+Una biblioteca de C guarda una función y un `void*`, y más tarde llama a la función con ese dato:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/ida-y-vuelta" archivo="mal.cpp" region="biblioteca" />
+
+<Codigo ejemplo="herencia-multiple-y-rtti/ida-y-vuelta" archivo="mal.cpp" region="celda" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/ida-y-vuelta" paso="mal" />
+
+La celda dice que sigue al día. Di qué función se ha ejecutado, arréglalo de dos maneras y elige una.
+
+<Pista>
+
+¿Qué dirección se guarda, y qué cree `al_cambiar` que hay en ella?
+
+</Pista>
+
+<Solucion>
+
+Se ha ejecutado `Celda::valor`, y su resultado se ha perdido. `&celda` se convierte en `void*` tal cual, sin sumar nada. Al volver, `static_cast<Observador*>` cree que en ese sitio hay un observador. En un `void*` no queda nada que diga lo contrario, y ningún compilador avisa. <Epi c="norma">La norma asegura la vuelta cuando se recoge el mismo tipo que se entregó</Epi> <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.9, párr. 14" />, y aquí se entrega una celda y se recoge un observador.
+
+La primera manera es convertir antes de entregar:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/ida-y-vuelta" archivo="bien.cpp" region="celda" resalta="13" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/ida-y-vuelta" paso="bien" />
+
+La segunda es que `al_cambiar` recupere una `Celda*`. Si la función solo va a servir para celdas es más clara, porque se entrega `&celda` y se recoge una celda. Con la primera vale para cualquier observador. En los dos casos conviene que la función y el `Encargo` se escriban juntos, porque el tipo del uno depende del otro y nadie más lo va a comprobar.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="lista-cerrada" titulo="Una pregunta por clase" tipo="codigo">
+
+Esta función escribe un nodo según lo que sea. Alguien ha añadido `Texto` y no se ha acordado de ella:
+
+<Codigo ejemplo="herencia-multiple-y-rtti/cerrada" archivo="con-moldes.cpp" region="escribir" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/cerrada" paso="moldes" />
+
+El programa no va a tener más clases de nodo que esas tres. Reescríbelo para que olvidarse de una no compile. Después di cuándo sería mejor una función virtual.
+
+<Pista>
+
+`std::variant<Numero, Celda, Texto>` guarda uno de los tres y sabe cuál.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="herencia-multiple-y-rtti/cerrada" archivo="con-variant.cpp" region="clases" />
+
+<Codigo ejemplo="herencia-multiple-y-rtti/cerrada" archivo="con-variant.cpp" region="escribir" />
+
+<Codigo ejemplo="herencia-multiple-y-rtti/cerrada" archivo="con-variant.cpp" region="usar" />
+
+<Salida ejemplo="herencia-multiple-y-rtti/cerrada" paso="variant" />
+
+Sin la tercera función, el error habla de lo que falta:
+
+<Salida ejemplo="herencia-multiple-y-rtti/cerrada" paso="olvido" />
+
+`Numero`, `Celda` y `Texto` ya no son parientes, no llevan puntero oculto y van en el vector uno detrás de otro, sin pedir memoria para cada uno. Lo que ocupan es lo que ocupe el mayor.
+
+Una virtual es mejor cuando las clases no se conocen todas, por ejemplo si las puede añadir otra persona. También cuando la operación es cosa de la clase, y entonces `escribir` estaría dentro de cada una y no haría falta preguntar nada. Es lo primero que hay que pensar al ver una fila de `dynamic_cast`.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="repartir-primos" titulo="Repartir los primos" tipo="lapiz">
+
+`Dibujable` y `Nodo` no tienen base. `Texto` e `Imagen` derivan de `Dibujable`. `Etiqueta` deriva de `Texto` y de `Nodo`, y `Foto`, de `Imagen`.
+
+1. Dale a cada clase un primo y calcula su identificador.
+2. Contesta con una división si una `Etiqueta` es un `Dibujable`, si una `Foto` es un `Nodo` y si una `Etiqueta` es una `Imagen`.
+3. `Texto` e `Imagen` no pueden tener el mismo primo. ¿Por qué? ¿Y si nadie derivara de las dos, ahora ni nunca?
+
+<Pista>
+
+Para la 3, escribe qué identificador tendrían las dos y divide uno entre otro.
+
+</Pista>
+
+<Solucion>
+
+Un reparto posible es `Dibujable` 2, `Nodo` 3, `Texto` 5, `Imagen` 7, `Etiqueta` 11 y `Foto` 13. Los identificadores son 2, 3, 5 × 2 = 10, 7 × 2 = 14, 11 × 10 × 3 = 330 y 13 × 14 = 182.
+
+330 entre 2 da exacto, luego una etiqueta se puede dibujar. 182 entre 3 deja 2, y una foto no es un nodo. 330 entre 14 deja 8, y una etiqueta no es una imagen.
+
+Con el mismo primo, `Texto` e `Imagen` tendrían el mismo identificador, 10. Uno se dividiría exactamente entre el otro, y cada una diría que es la otra. Que nadie derive de las dos no lo arregla. Los hermanos tienen que ser distintos siempre. Los que pueden repetir primo son los hijos de cada una. `Foto` podría llevar el 11 de `Etiqueta`, y sería 11 × 14 = 154, que no se puede dividir entre 330 ni al revés.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="lo-que-hay-detras" titulo="Seguir el `this`" tipo="instrumento">
+
+Abre otra vez la escena de las dos bases:
+
+<Laboratorio id="lab06" escena="llamar-sin-saber-a-quien/ajuste-de-this" />
+
+En la historia sin el ajuste, la función a la que se llega es la correcta y el resultado no. ¿Desde qué byte del objeto cree la función que lee el radio, y desde cuál lee? Compara con lo que pasaba en este capítulo con `reinterpret_cast`, donde se ejecutaba otra función. ¿Por qué falla cada uno en un sitio distinto?
+
+<Pista>
+
+En un caso está mal la tabla. En el otro está mal el puntero con el que se ha llegado a ella.
+
+</Pista>
+
+<Solucion>
+
+En el laboratorio, la segunda base está en el byte 16 y el radio, en el 24. El objeto es bueno, y el puntero también, así que se llega a la tabla de esa base y de ahí a la función. Lo que falta es la resta. La función cree que lee el byte 24 y lee el 40, que ya está fuera del objeto.
+
+Con `reinterpret_cast` el puntero ya estaba mal antes de llamar. Señalaba al principio de la celda, donde está el puntero oculto del `Nodo`, y se ha usado la tabla del `Nodo` como si fuera la del observador. La función es otra, y su `this` es bueno por casualidad, porque las funciones de la tabla primaria no necesitan ajuste.
+
+</Solucion>
+</Ejercicio>

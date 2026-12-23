@@ -69,7 +69,7 @@ def de_cero():
     with abre() as db, db:
         db.execute("CREATE TABLE reserva (quien TEXT PRIMARY KEY)")
         db.execute("CREATE TABLE bandeja"
-                   " (numero INTEGER PRIMARY KEY, mensaje TEXT)")
+                   " (numero INTEGER PRIMARY KEY AUTOINCREMENT, mensaje TEXT)")
 
 
 print(f"{'':18}{'cortes':>8}{'calladas':>10}{'inventadas':>12}"

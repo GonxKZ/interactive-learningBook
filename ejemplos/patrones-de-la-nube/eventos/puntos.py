@@ -49,6 +49,15 @@ def reconstruye(lista):
 # endregion
 
 
+# region: vale-desde
+def vale_desde(evento, lista):
+    """Una corrección vale desde el día de lo que corrige."""
+    if "corrige" in evento:
+        return lista[evento["corrige"] - 1]["dia"]
+    return evento["dia"]
+# endregion
+
+
 def del_principio():
     if os.path.exists(ARCHIVO):
         os.remove(ARCHIVO)
@@ -78,13 +87,13 @@ def cuenta_su_vida():
 
         # El vuelo del 3 de febrero no lo cogió. Se cancela con otro evento.
         guarda(db, "ana", 5, tipo="corrige", dia="2026-04-01", puntos=-120,
-               motivo="el evento 2 no era suyo")
+               corrige=2, motivo="no era suyo")
         lista = [evento for _, evento in eventos(db, "ana")]
         print("corregido", reconstruye(lista))
-        marzo = [e for e in lista if e["dia"] < "2026-03-01"]
-        print("lo que creíamos el 1 de marzo", reconstruye(marzo))
-        del marzo[1]
-        print("lo que tenía el 1 de marzo", reconstruye(marzo))
+        creiamos = [e for e in lista if e["dia"] < "2026-03-01"]
+        print("lo que creíamos el 1 de marzo", reconstruye(creiamos))
+        tenia = [e for e in lista if vale_desde(e, lista) < "2026-03-01"]
+        print("lo que tenía el 1 de marzo", reconstruye(tenia))
 
 
 def dos_a_la_vez():

@@ -37,7 +37,7 @@ def sin_coordinador(pasos):
     suceso, mensajes = ("hecho", 0), 0
     while suceso := reacciona(pasos, suceso):
         mensajes += 1
-    return mensajes - 1                  # el último no hace falta mandarlo
+    return mensajes                      # el último es para Ana, que espera
 
 
 llamadas, apuntes = [], []

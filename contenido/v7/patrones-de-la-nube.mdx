@@ -23,7 +23,7 @@ Hay además un efecto que crece muy deprisa. Una transacción que toca más fila
 
 <Salida ejemplo="patrones-de-la-nube/interbloqueos" paso="cuarta" />
 
-El análisis supone que casi nadie espera. Con cuarenta cerrojos ya se espera bastante, y quien está parado tarda más en soltar los suyos. Hemos repetido la cuenta con el doble de filas, donde las esperas son más raras, y de diez a veinte sale 16.
+No sale 16 justo por dos razones. Quien pide el primer cerrojo no tiene todavía ninguno y no puede cerrar un ciclo, y ese comienzo pesa más en las transacciones cortas. Con cuarenta, además, se espera bastante, y quien está parado tarda más en soltar los suyos.
 
 ## Confirmar a trozos
 
@@ -122,7 +122,7 @@ Con nuestros servicios, contando lo que se mandan y lo que se escribe, sale esto
 
 <Salida ejemplo="patrones-de-la-nube/viaje" paso="coreografia" />
 
-Los mensajes bajan a menos de la mitad, porque un «hecho» sirve de respuesta y de orden para el siguiente. La columna de los apuntes a cero engaña un poco. El coordinador ya no apunta nada, pero cada servicio tiene que asegurarse de que su aviso sale aunque se apague justo después de confirmar, y para eso también hay que escribir algo.
+Los mensajes bajan a la mitad, porque un «hecho» sirve de respuesta y de orden para el siguiente. El último es para Ana, que está esperando. La columna de los apuntes a cero engaña un poco. El coordinador ya no apunta nada, pero cada servicio tiene que asegurarse de que su aviso sale aunque se apague justo después de confirmar, y para eso también hay que escribir algo.
 
 Lo que se paga de verdad está en `reacciona`. Aquí toda la lista de pasos cabe en una función porque la hemos escrito junta. En una coreografía real cada rama está en el programa de un equipo distinto. La pregunta de en qué paso está el viaje de Ana no la puede contestar nadie, y para meter el alquiler del coche entre el hotel y el pago hay que cambiar dos servicios que no son el del coche. La guía de Microsoft la aconseja para pocos servicios y flujos sencillos, y cuando crece prefiere un coordinador, que a cambio es una pieza más que se puede apagar <F id="16_gui_2026_microsoft_cloud_pattern_saga" en="«Choreography» y «Orchestration»" />.
 
@@ -136,16 +136,16 @@ Bea ha leído un dato que luego se deshizo, que es lo que en <C id="transaccione
 
 <Codigo ejemplo="patrones-de-la-nube/anomalias" archivo="ordenes.py" region="ordenes" />
 
-Cada saga es una lista de pasos que cambian unos datos comunes. Los de Ana y Bea son estos:
+Cada saga es una lista de pasos que cambian unos datos comunes. Mirar si queda y restar van en el mismo paso, porque si fueran en dos se podrían quedar las dos con el mismo asiento. Los de Ana y Bea son estos:
 
 <Codigo ejemplo="patrones-de-la-nube/anomalias" archivo="ordenes.py" region="sucia" />
 
-<Predice id="bea-se-queda-sin-asiento" pregunta="Hay siete órdenes posibles. ¿En cuántos se va Bea y al final sobra el asiento?" ejemplo="patrones-de-la-nube/anomalias" paso="ordenes">
+<Predice id="bea-se-queda-sin-asiento" pregunta="Hay cuatro órdenes posibles. ¿En cuántos se va Bea y al final sobra el asiento?" ejemplo="patrones-de-la-nube/anomalias" paso="ordenes">
   <Opcion>En ninguno, porque Ana lo acaba soltando</Opcion>
-  <Opcion salida="lectura sucia                    7    2">En dos</Opcion>
-  <Opcion>En todos menos uno</Opcion>
+  <Opcion salida="lectura sucia                    4    2">En dos</Opcion>
+  <Opcion>En todos menos en uno</Opcion>
   <Respuesta>
-  En dos, los que hacen que Bea pregunte entre que Ana aparta el asiento y lo suelta. En la simulación son dos de siete. En la vida real depende de lo que tarde el banco.
+  En dos, los que hacen que Bea llegue entre que Ana aparta el asiento y lo suelta. En la vida real, cuántas veces pase depende de lo que tarde el banco.
   </Respuesta>
 </Predice>
 
@@ -155,7 +155,7 @@ El primer remedio es decir la verdad. El asiento de Ana está en el aire, y se a
 
 <Codigo ejemplo="patrones-de-la-nube/anomalias" archivo="ordenes.py" region="cerrojo-semantico" />
 
-Con eso Bea puede esperar, o apuntarse en una lista, o irse sabiendo que quizá quede uno. El segundo remedio es cambiar el orden y cobrar antes de tocar el asiento. Si el banco dice que no, no ha llegado a verse nada. A cambio puede pasar que se cobre a dos personas por el último asiento y haya que devolverle el dinero a una, así que solo compensa si lo que falla casi siempre es el pago.
+Aquí Bea espera a que se sepa. También podría apuntarse en una lista, o irse sabiendo que quizá quede uno. El segundo remedio es cambiar el orden y cobrar antes de tocar el asiento. Si el banco dice que no, no ha llegado a verse nada. A cambio puede pasar que se cobre a dos personas por el último asiento y haya que devolverle el dinero a una, así que solo compensa si lo que falla casi siempre es el pago.
 
 Las otras dos anomalías también tienen nombre conocido. En la actualización perdida, dos sagas leen el precio del billete, una le suma la maleta y otra el asiento con más sitio, y la que escribe última borra lo de la otra. Se quita escribiendo «suma 30» en vez de «pon 130», porque las sumas dan lo mismo en cualquier orden. En la lectura no repetible, a Ana le dicen 60 euros y cuando va a pagar son 90. Se quita volviendo a leer antes de cobrar, y si ha cambiado se le vuelve a preguntar. La lista de remedios es de la guía de Microsoft, y el último es no usar una saga para lo que valga mucho, y pagar en esos casos una transacción distribuida <F id="16_gui_2026_microsoft_cloud_pattern_saga" en="«Strategies to address data anomalies»" />.
 
@@ -182,6 +182,8 @@ Algunos se pueden repetir sin más. Preguntar un precio no cambia nada. Para los
 La tabla `hecho` de nuestros servicios es lo más sencillo que se le parece. Hay un caso que no cubre. En el laboratorio, el coordinador se cansa de esperar a pagos y manda cancelar, y el cobro que daba por perdido llega después:
 
 <Laboratorio id="lab11" escena="fallos/la-orden-que-llega-tarde" />
+
+Con nuestros servicios, si `ana-C3` llega antes que `ana-T3`, el banco le da a Ana 300 euros que nadie le había cobrado y se los quita al rato. En los dos casos se arregla igual. La anulación se apunta aunque no haya nada que anular, y cuando llega el cobro se encuentra con ella y no hace nada.
 
 ### Apartar sin prometer
 
@@ -216,7 +218,9 @@ Helland lo pinta como una pesadilla. El programa manda el mensaje, la transacci�
 
 <Salida ejemplo="patrones-de-la-nube/viaje" paso="bandeja" />
 
-Las dos primeras maneras dejan errores que no se pueden arreglar después, porque nadie sabe que falta un aviso o que sobra. Un aviso repetido sí se nota, con la clave de siempre. La bandeja cambia dos errores que no tienen arreglo por uno que sí.
+Al arrancar, nadie le pide a ninguna de las tres que repita la reserva. Las dos primeras maneras dejan entonces errores que no se pueden arreglar, porque nadie sabe que falta un aviso o que sobra. Un aviso repetido sí se nota, con la clave de siempre. La bandeja cambia dos errores que no tienen arreglo por uno que sí.
+
+Esa clave es el número de la bandeja, y tiene una trampa. SQLite le da a cada fila nueva el mayor número que haya más uno, así que al vaciarse la tabla volvería a empezar por el 1, y quien recibe los avisos tiraría por repetidos unos que son nuevos. Por eso la tabla se crea con `AUTOINCREMENT`, que no vuelve a usar un número aunque se borre su fila.
 
 Lo que hace que funcione se ve en los bytes. Este es un apunte del registro de una base de datos muy pequeña, con la reserva y su mensaje:
 
@@ -244,7 +248,11 @@ Con cuatro eventos ya se le pueden hacer preguntas que a un número suelto no:
 
 <Salida ejemplo="patrones-de-la-nube/eventos" paso="puntos" />
 
-Ana tiene 1420 puntos hasta que alguien ve que el vuelo del 3 de febrero no lo hizo ella. Eso es lo que echa de menos. El evento no se borra. Se añade otro que lo corrige, como hacen los contables, que tampoco borran un apunte equivocado <F id="16_gui_2005_fowler_event_sourcing" en="«Events and Accounts»" />. Después de corregirlo hay dos respuestas distintas para el 1 de marzo, lo que creíamos ese día y lo que era verdad, y a veces hace falta cada una. Si a Ana le negaron algo aquel día por no tener bastantes puntos, la que importa es la primera.
+Ana tiene 1420 puntos hasta que alguien ve que el vuelo del 3 de febrero no lo hizo ella. Eso es lo que echa de menos. El evento no se borra. Se añade otro que lo corrige, como hacen los contables, que tampoco borran un apunte equivocado. El nuevo es del 1 de abril y dice que corrige el 2, así que tiene dos fechas, la de cuándo se supo y la de lo que corrige:
+
+<Codigo ejemplo="patrones-de-la-nube/eventos" archivo="puntos.py" region="vale-desde" />
+
+Con ellas salen dos respuestas para el 1 de marzo, los 470 que creíamos ese día y los 350 que tenía de verdad, y a veces hace falta cada una. Si a Ana le dieron algo aquel día por tener más de 400, la que lo explica es la primera.
 
 Las dos ventanillas del final han leído los mismos 950 puntos y quieren gastar 600. El número de cada evento hace de árbitro. Las dos intentan escribir el 2, la segunda no puede, y tiene que volver a leer. Entonces ve que quedan 350. Es un <T id="control-optimista">control optimista</T> que sale gratis con la clave de la tabla.
 
@@ -276,9 +284,9 @@ Los eventos no se cambian y el programa que los lee sí. En 2019 nuestra tabla g
 
 <Salida ejemplo="patrones-de-la-nube/eventos" paso="versiones" />
 
-En la primera línea se ve el `None` del vuelo de 2019. Cada función pasa un evento de una versión a la siguiente al leerlo, y en el disco se queda como estaba. Cuando salga la cuarta solo hay que escribir una más <F id="16_gui_2026_microsoft_cloud_pattern_event_sourcing" en="«Problems and considerations»" />.
+En la primera línea se ve el `None` del vuelo de 2019. Si detrás viene otro evento, el programa intenta sumarle algo a ese `None` y entonces sí se para. Cada función pasa un evento de una versión a la siguiente al leerlo, y en el disco se queda como estaba. Cuando salga la cuarta solo hay que escribir una más <F id="16_gui_2026_microsoft_cloud_pattern_event_sourcing" en="«Problems and considerations»" />.
 
-También cambian las reglas. Desde el 18 de noviembre se da un punto cada 8 kilómetros, y los vuelos de antes siguen valiendo lo de antes. La regla vieja se tiene que quedar en el programa para siempre, con su fecha:
+También cambian las reglas. Desde el 18 de noviembre se da un punto cada 8 kilómetros, y los vuelos de antes siguen valiendo lo de antes. La regla vieja se tiene que quedar en el programa para siempre, con su fecha. De los eventos de la versión 2 no se sabe el día, y `de_2_a_3` lo deja en blanco. Si pusiera el 1 de enero para salir del paso, dentro de dos años nadie sabría qué fechas son de verdad. Qué hacer con los que no la tienen lo dice la regla:
 
 <Codigo ejemplo="patrones-de-la-nube/eventos" archivo="versiones.py" region="regla" />
 
@@ -288,7 +296,7 @@ Con diez mil eventos, sumarlos todos cada vez que alguien abre la página es dem
 
 <Salida ejemplo="patrones-de-la-nube/eventos" paso="largo" />
 
-Las fotos se pueden tirar y volver a hacer. Si se cambia una regla hay que tirarlas, porque están calculadas con la anterior.
+Aquí la última foto es la del 9900, que es lo peor que puede tocar. Las fotos se pueden tirar y volver a hacer. Si se cambia una regla hay que tirarlas, porque están calculadas con la anterior.
 
 Queda un problema que no es de rendimiento. Si Ana pide que borren sus datos, hay una ley que le da la razón y una tabla de la que no se borra nada. Lo más limpio es no meter en los eventos ni su nombre ni su correo, solo un número, y tener lo demás en una tabla corriente. Si ya están dentro, se cifran con una clave distinta para cada persona, y para borrarla se tira la clave <F id="16_gui_2026_microsoft_cloud_pattern_event_sourcing" en="«Problems and considerations»" />.
 
@@ -329,7 +337,7 @@ Es <T id="consistencia-eventual">consistencia eventual</T>, y para una pantalla 
 
 <Codigo ejemplo="patrones-de-la-nube/eventos" archivo="lectura.py" region="espera" />
 
-Otras veces basta con que la pantalla añada lo que acaba de hacer esa persona, sin preguntar a nadie. Lo que no se puede hacer es decidir con la proyección. Si para vender el último asiento se mira la tabla de leer, se venderá dos veces.
+Otras veces basta con que la pantalla añada lo que acaba de hacer esa persona, sin preguntar a nadie. Lo que no se puede hacer es decidir con la proyección. Si para vender el último asiento se mira la tabla de leer, se puede vender dos veces.
 
 Lo bueno de tener los eventos es que mañana se puede pedir otra tabla, los billetes por día de la semana, y empezarla desde el primer evento. Sale con los datos de tres años el mismo día que se inventa.
 
@@ -350,13 +358,13 @@ Para saber qué hacía el viejo no basta con leer el manual. Antes de cambiar un
   <Opcion>En unas pocas raras</Opcion>
   <Opcion salida="498 respuestas distintas de 1000">En casi la mitad</Opcion>
   <Respuesta>
-  En casi la mitad. La vieja quita los céntimos y la nueva redondea, que es un euro de diferencia. Y en los vuelos cortos no cobraba la segunda maleta, cosa que no estaba escrita en ningún sitio.
+  En casi la mitad. La vieja quita los céntimos y la nueva redondea, y por ese euro salen 483. En las otras 15 la vieja no cobraba la segunda maleta, porque eran vuelos cortos, cosa que no estaba escrita en ningún sitio.
   </Respuesta>
 </Predice>
 
 <Salida ejemplo="patrones-de-la-nube/higuera" paso="sombra" />
 
-Ahora hay que preguntar a alguien si lo de la maleta era una oferta o un fallo. A lo mejor hay clientes que cuentan con ella.
+Quien vea casi quinientas diferencias de un euro y dé la causa por sabida no encontrará las quince de treinta. Ahora hay que preguntar a alguien si lo de la maleta era una oferta o un fallo. A lo mejor hay clientes que cuentan con ella.
 
 Esto vale para lo que solo contesta. Si la ruta cobra, no se puede probar la nueva a la sombra sin cobrar dos veces. Los datos tampoco se dejan partir tan bien como las rutas, y durante el cambio los dos programas suelen necesitar las mismas tablas. Además la fachada es un salto más en cada petición, y si se cae se cae todo <F id="16_gui_2026_microsoft_cloud_pattern_strangler_fig" en="«Problems and considerations»" />. Se quita al acabar, y mucha gente no acaba nunca. Se pasan las rutas fáciles, las difíciles se quedan donde estaban y a partir de entonces hay que mantener dos programas y una fachada.
 
@@ -364,7 +372,7 @@ Esto vale para lo que solo contesta. Si la ruta cobra, no se puede probar la nue
 
 <Desarrolla tema="lo-que-cuestan-los-patrones" />
 
-Si los asientos, las habitaciones y el dinero estuvieran en una sola base de datos, el viaje de Ana sería una transacción, con una escritura en el disco y ningún mensaje. Partido en tres servicios con coordinador son seis mensajes y seis confirmaciones, tres de los pasos y tres de la libreta. Y si a la última le dicen que no, diez de cada. Con mensajes de medio milisegundo no se nota. Con un proveedor que contesta en 300, reservar cuesta casi un segundo, y arrepentirse, segundo y medio.
+Si los asientos, las habitaciones y el dinero estuvieran en una sola base de datos, el viaje de Ana sería una transacción, con una escritura en el disco y ningún mensaje. Partido en tres servicios con coordinador son seis mensajes y seis confirmaciones, tres de los pasos y tres de la libreta. Si el tercero dice que no, son diez mensajes y nueve confirmaciones. Con mensajes de medio milisegundo no se nota. Con un proveedor que contesta en 300, reservar cuesta casi un segundo, y arrepentirse, segundo y medio.
 
 La bandeja añade una fila por mensaje, que se escribe con el cambio y se borra después. En los rayos X, el apunte pasa de 24 bytes a 48. No hay otra espera al disco, que es lo que más cuesta, pero alguien tiene que mirar la tabla de vez en cuando, y lo que tarda en mirar es lo que tardan en enterarse los demás.
 

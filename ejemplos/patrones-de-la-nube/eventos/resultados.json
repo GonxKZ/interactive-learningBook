@@ -1,12 +1,12 @@
 {
   "id": "patrones-de-la-nube/eventos",
-  "huella": "5a6837472a50472c9c9d678ee62d5e202b38ef6512d58211d6395158b787c5bd",
+  "huella": "79e0983c94e7252d9d0493c552a3c4f23d147c1bacd05e7ac46db25afe89c58f",
   "huellas": {
     "manifiesto": "3b9acbaa9abfeba9b9d9d5531ac3c6c541aa6a233466ec675dd447749df55c28",
     "archivos": [
       {
         "nombre": "puntos.py",
-        "huella": "0f6352bf8b741efcdc6992bc942a397badcc00b1d42c637f4c26a37c0562ac6a"
+        "huella": "a78dedc0d448cd63e81ca9eb002144c835a02b37dc6ffeb7aa0045e436d7f7ec"
       },
       {
         "nombre": "largo.py",
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "versiones.py",
-        "huella": "7e1757ab45b4c33d12bc6b98a6ee447c755e4c66a085a3bc349fff3995feace8"
+        "huella": "32268d6154f3b51e994461e940cd56ef5823c204500c3e553a98dd5abda57974"
       },
       {
         "nombre": "lectura.py",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:12:42.004Z",
+  "ejecutado": "2026-12-23T10:40:12.222Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -62,7 +62,7 @@
       "orden": "python3 versiones.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "sin subirlos: [None, 950, 120, 950]\n  9495 km, el 2026-01-01    949 puntos\n  9500 km, el 2026-01-01   1899 puntos\n  1200 km, el 2026-01-01   2019 puntos\n  9500 km, el 2026-11-20   3206 puntos\n",
+      "salida": "sin subirlos: [None, 950, 120, 950]\n  9495 km  sin fecha     949 puntos\n  9500 km  sin fecha    1899 puntos\n  1200 km  sin fecha    2019 puntos\n  9500 km  2026-11-20   3206 puntos\n",
       "errores": ""
     },
     {

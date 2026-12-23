@@ -25,6 +25,8 @@ NO_AUN = object()                    # ese paso tiene que esperar
 
 # region: sucia
 def ana_aparta(d):
+    if d["libres"] == 0:
+        return []                    # se le ha adelantado Bea
     d["libres"] -= 1
 
 
@@ -36,32 +38,33 @@ def ana_suelta(d):
     d["libres"] += 1
 
 
-def bea_pregunta(d):
+def bea_aparta(d):
     if d["libres"] == 0:
         d["a bea"] = "no quedan"
-        return []
-
-
-def bea_aparta(d):
-    d["libres"] -= 1
+    else:
+        d["libres"] -= 1
 # endregion
 
 
 # region: cerrojo-semantico
 def ana_aparta_y_avisa(d):
-    d["libres"] -= 1
-    d["en el aire"] += 1
+    d["en el aire"] = d["libres"] > 0
+    return ana_aparta(d)
+
+
+def ana_paga(d):
+    d["en el aire"] = False
 
 
 def ana_suelta_y_avisa(d):
     d["libres"] += 1
-    d["en el aire"] -= 1
+    d["en el aire"] = False
 
 
-def bea_pregunta_bien(d):
-    if d["libres"] == 0 and d["en el aire"]:
-        return NO_AUN                # puede quedar libre, y espera
-    return bea_pregunta(d)
+def bea_aparta_o_espera(d):
+    if d["en el aire"]:
+        return NO_AUN                # puede quedar libre
+    return bea_aparta(d)
 # endregion
 
 
@@ -105,21 +108,26 @@ def sube_precio(d):
 # endregion
 
 
-UN_ASIENTO = {"libres": 1, "en el aire": 0, "a bea": ""}
+UN_ASIENTO = {"libres": 1, "en el aire": False, "a bea": ""}
 BILLETE = {"total": 100}
 PRECIO = {"precio": 60}
 
+
+def asiento_mal(d):
+    """Vendido dos veces, o vacío después de decirle a Bea que no."""
+    return d["libres"] < 0 or (d["libres"] > 0 and d["a bea"] != "")
+
+
 CASOS = [
     ("lectura sucia", UN_ASIENTO,
-     [ana_aparta, ana_no_paga], [bea_pregunta, bea_aparta],
-     lambda d: d["libres"] > 0 and d["a bea"] != ""),
+     [ana_aparta, ana_no_paga], [bea_aparta], asiento_mal),
     ("  con cerrojo semántico", UN_ASIENTO,
      [ana_aparta_y_avisa, lambda d: [ana_suelta_y_avisa]],
-     [bea_pregunta_bien, bea_aparta],
-     lambda d: d["libres"] > 0 and d["a bea"] != ""),
+     [bea_aparta_o_espera], asiento_mal),
+    ("  y si Ana paga", UN_ASIENTO,
+     [ana_aparta_y_avisa, ana_paga], [bea_aparta_o_espera], asiento_mal),
     ("  cobrando antes", UN_ASIENTO,
-     [lambda d: []], [bea_pregunta, bea_aparta],
-     lambda d: d["libres"] > 0 and d["a bea"] != ""),
+     [lambda d: []], [bea_aparta], asiento_mal),
     ("actualización perdida", BILLETE,
      [lee_total("maleta"), escribe_total("maleta", 30)],
      [lee_total("asiento"), escribe_total("asiento", 12)],

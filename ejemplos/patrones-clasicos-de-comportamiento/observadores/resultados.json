@@ -1,0 +1,95 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/observadores",
+  "huella": "1ecca83f5942d2c41018bfd2b868469a29c41bc3fb9ed0c859532bdca48d430e",
+  "huellas": {
+    "manifiesto": "151a0980a6b65d9c3b9a537e7e8630080b3f9d00be8229ad05ef47c769352352",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "2d3de3716bca0005de8ce8e85388486a50670a59141799ba6384f45c29e72f7c"
+      },
+      {
+        "nombre": "lienzo.hpp",
+        "huella": "632a9284a11f9ddb353f409a04a8b23449871f8176cb337f6908f86fb684b330"
+      },
+      {
+        "nombre": "enlazado.hpp",
+        "huella": "5048c06ca6315d898598c1b4a34a52fe798adc06d6dc90b289cb46f7046c9266"
+      },
+      {
+        "nombre": "con_huecos.hpp",
+        "huella": "fb521eef825c721d01509b5c3021b6e1c149e4886c8275aefd4edd522266e9a9"
+      },
+      {
+        "nombre": "registrar.cpp",
+        "huella": "3d4beee3a711143968c47b1c0b02e96aebdce8d5683e89d0fe05a4c026d96115"
+      },
+      {
+        "nombre": "a_mitad.cpp",
+        "huella": "1a4eef0c82b72506ef727a6c8494b0f4da2ab29f7b90e11c281fb454d4736bc2"
+      },
+      {
+        "nombre": "colgado.cpp",
+        "huella": "02ba8e24c7eaa40049da682eb56928c34f3656fd09f51821bcea909124db2a3e"
+      },
+      {
+        "nombre": "colgado.sh",
+        "huella": "92f1bdd522b31ad9efd0c261de248139dedf521873ecdaf3d22d238f39d426e3"
+      },
+      {
+        "nombre": "olvidado.py",
+        "huella": "689c3d2e04fbc318c129c19950f92636767869c6a29bb069cf7d5def3c6608af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:34:17.946Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "registrar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror registrar.cpp -o registrar && ./registrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  al apuntar   al avisar    avisos bytes de cada\nvector                    11           0    100000            16\nlista por dentro           0           0    100000            32\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mitad",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror a_mitad.cpp -o a_mitad && ./a_mitad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el vector\n  trazo 1, se enteran: ventana ayuda copia\n  trazo 2, se enteran: ventana miniatura copia\n",
+      "errores": ""
+    },
+    {
+      "id": "aguantan",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror a_mitad.cpp -o a_mitad && ./a_mitad bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el vector y sus huecos\n  trazo 1, se enteran: ventana ayuda miniatura copia\n  trazo 2, se enteran: ventana miniatura copia\ncon la lista por dentro\n  trazo 1, se enteran: ventana ayuda miniatura copia\n  trazo 2, se enteran: ventana miniatura copia\ncon la lista, y la ayuda borra a la miniatura\n  trazo 1, se enteran: ventana ayuda copia\n  trazo 2, se enteran: ventana ayuda copia\n",
+      "errores": ""
+    },
+    {
+      "id": "colgado",
+      "orden": "bash colgado.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ERROR: AddressSanitizer: heap-use-after-free\n  READ of size 8\n    lienzo.hpp:26  Lienzo::pinta(Zona const&)\n    colgado.cpp:17  main\n  freed by\n    colgado.cpp:4  Miniatura::~Miniatura()\n    colgado.cpp:16  main\n  previously allocated by\n    colgado.cpp:12  main\n",
+      "errores": ""
+    },
+    {
+      "id": "olvidado",
+      "orden": "python3 olvidado.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Lienzo       paneles vivos  100, repintados con un trazo  100\nLienzoDebil  paneles vivos    0, repintados con un trazo    0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -96,25 +96,23 @@ function Direccion({
   const entera = cifras(estado.direccion).padStart(4, '0');
   return (
     <div className="trad-cabeza">
-      <div className="trad-direccion" data-cortada={si(cortada)} {...pieza('direccion')}>
-        <code className="trad-entera" data-valor>
-          {`0x${entera}`}
-        </code>
-        <span className="trad-tira">
-          {trozos.map((dibujado) =>
-            dibujado.sitio === 'tira' ? (
-              <Trozo key={dibujado.trozo.id} dibujado={dibujado} {...tocable} />
-            ) : (
-              <span
-                key={dibujado.trozo.id}
-                className="trad-hueco"
-                style={conVariables({ '--celdas': dibujado.trozo.ancho })}
-              />
-            ),
-          )}
-        </span>
-      </div>
+      <code className="trad-direccion" {...pieza('direccion')}>
+        <span data-valor>{`0x${entera}`}</span>
+      </code>
       {children}
+      <span className="trad-tira" data-cortada={si(cortada)}>
+        {trozos.map((dibujado) =>
+          dibujado.sitio === 'tira' ? (
+            <Trozo key={dibujado.trozo.id} dibujado={dibujado} {...tocable} />
+          ) : (
+            <span
+              key={dibujado.trozo.id}
+              className="trad-hueco"
+              style={conVariables({ '--celdas': dibujado.trozo.ancho })}
+            />
+          ),
+        )}
+      </span>
     </div>
   );
 }
@@ -376,13 +374,19 @@ function Linea({
 }: {
   readonly marco: number;
   readonly linea: LineaDibujada;
-  /** El trozo de la dirección que la elige está encima de su número. */
+  /** El trozo de la dirección que la elige hace de número. */
   readonly elegida: boolean;
 } & Tocable) {
   const donde = { marco, linea };
   return (
-    <span className="trad-linea" data-usada={si(usada)} data-entera={entera} {...tocable.pieza(id)}>
-      <span className="trad-numero">{!elegida && linea}</span>
+    <span
+      className="trad-linea"
+      data-con-trozo={si(elegida)}
+      data-usada={si(usada)}
+      data-entera={entera}
+      {...tocable.pieza(id)}
+    >
+      {!elegida && <span className="trad-numero">{linea}</span>}
       <span className="trad-lleva" data-pagina={si(aPagina)} data-nada={si(!valida)}>
         <b data-valor>{lleva}</b>
       </span>
@@ -416,6 +420,16 @@ function Nivel({
   const { nombre, situacion, abierta, cerradas } = dibujado;
   const { pieza, configuracion } = tocable;
   const nota = abierta === null ? 'no hace falta' : SIN_LEER[situacion];
+  /** Las demás tablas de este nivel, que asoman por detrás de la abierta. */
+  const lomos = cerradas.length > 0 && (
+    <span className="trad-cerradas">
+      {cerradas.map((marco) => (
+        <span key={marco} className="trad-cerrada" {...pieza(idDeTabla(marco))}>
+          {cifras(marco)}
+        </span>
+      ))}
+    </span>
+  );
   return (
     <div
       className="trad-nivel"
@@ -445,20 +459,13 @@ function Nivel({
           </span>
           <Linea marco={abierta.marco} linea={abierta.linea} elegida={trozo !== undefined} {...tocable} />
           {trozo !== undefined && <Trozo dibujado={trozo} {...tocable} />}
+          {lomos}
         </div>
       )}
       {nota !== undefined && (!conVecinas(dibujado) || !configuracion.tablasPorDentro) && (
         <span className="trad-nota">{nota}</span>
       )}
-      {cerradas.length > 0 && (
-        <span className="trad-cerradas">
-          {cerradas.map((marco) => (
-            <span key={marco} className="trad-cerrada" {...pieza(idDeTabla(marco))}>
-              {cifras(marco)}
-            </span>
-          ))}
-        </span>
-      )}
+      {abierta === null && lomos}
     </div>
   );
 }
@@ -500,7 +507,6 @@ function Marcos({
         <span className="trad-hoja trad-la-suya">
           <span className="trad-lo-suyo" {...pieza(idDeMarco(elSuyo.marco))}>
             <b>{cifras(elSuyo.marco)}</b>
-            {fisica !== null && <code>{`0x${cifras(fisica)}`}</code>}
             <span className="trad-contenido">
               <span data-valor>{elSuyo.contenido}</span>
               <span className="trad-dueno">
@@ -515,6 +521,7 @@ function Marcos({
               ))}
             </span>
           )}
+          {fisica !== null && <code>{`0x${cifras(fisica)}`}</code>}
         </span>
       )}
       <span className="trad-pila">

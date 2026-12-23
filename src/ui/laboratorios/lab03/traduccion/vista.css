@@ -21,7 +21,8 @@
     gap: var(--e1);
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    font: 0.75rem / 1.2 var(--letra-interfaz);
+    /* Un número entero de píxeles, para que ningún renglón empiece a medio píxel. */
+    font: 0.75rem / 0.9375rem var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
   }
 
@@ -56,7 +57,8 @@
 
   .trad-cabeza {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: 1.625rem auto / auto minmax(0, 1fr);
+    align-items: center;
   }
 
   .trad[data-no-cabe] .trad-cabeza {
@@ -66,30 +68,23 @@
     background: var(--papel-elevado);
   }
 
-  .trad-cabeza > * {
-    grid-area: 1 / 1;
-  }
-
-  .trad-direccion {
+  .trad .trad-direccion {
     display: grid;
-    grid-template: 1.5rem auto / minmax(0, 1fr);
     align-items: center;
-  }
-
-  .trad .trad-entera {
-    justify-self: start;
+    block-size: 1.5rem;
     font-size: 0.8125rem;
   }
 
   /* Una tira de papel. Al usarla se corta, y entre trozo y trozo se ve la mesa. */
   .trad-tira {
+    grid-column: 1 / -1;
     display: flex;
     gap: 3px;
     background: var(--papel-hundido);
     box-shadow: 0 0 0 1px var(--linea);
   }
 
-  .trad-direccion[data-cortada] .trad-tira {
+  .trad-tira[data-cortada] {
     background: none;
     box-shadow: none;
   }
@@ -138,7 +133,6 @@
 
   .trad-cuentas {
     justify-self: end;
-    align-self: start;
     display: flex;
     flex-direction: row-reverse;
     gap: var(--e1);
@@ -359,7 +353,7 @@
   }
 
   .trad[data-con-numero]:not([data-de-lejos]) .trad-arranque > .trad-registro:not([data-otro])::after {
-    inset-block-end: -1rem;
+    inset-block-end: calc(-0.9375rem - 1px);
     block-size: 1.25rem;
   }
 
@@ -447,7 +441,19 @@
     display: grid;
   }
 
-  /* El índice, encima del número de la línea que ha elegido. */
+  .trad-linea[data-con-trozo] {
+    grid-column-start: 3;
+  }
+
+  .trad-linea[data-con-trozo] > .trad-lleva {
+    grid-column: 1;
+  }
+
+  .trad-linea[data-con-trozo] > .trad-bits {
+    grid-column: 2;
+  }
+
+  /* El índice hace de número de la línea que ha elegido. */
   .trad-cuaderno > .trad-trozo {
     grid-area: 2 / 2;
     block-size: 1.5rem;
@@ -608,10 +614,10 @@
   .trad-arranque > .trad-registro:not([data-otro])::after {
     content: '';
     position: absolute;
-    inset-block-end: -0.1875rem;
+    inset-block-end: -1px;
     inset-inline-start: 0.75rem;
     inline-size: 2px;
-    block-size: 0.5rem;
+    block-size: 0.375rem;
     background: var(--acento);
   }
 
@@ -626,7 +632,7 @@
   /* — El marco ————————————————————————————————————————————————————————————— */
 
   .trad-ram {
-    --hoja: 2.375rem;
+    --hoja: 2.625rem;
 
     position: relative;
     display: grid;
@@ -664,26 +670,28 @@
       2px 2px 0 1px var(--linea);
   }
 
-  /* El número del marco, el desplazamiento pegado a él y, detrás, la dirección física que hacen entre los dos. */
+  /* El número del marco, el desplazamiento pegado a él y, debajo, la dirección física que hacen entre los dos. */
   .trad-la-suya {
-    grid-template: 1.375rem auto / auto auto minmax(0, 1fr);
+    grid-template: 1.5rem auto / minmax(0, 1fr) auto;
     gap: 0 2px;
     align-items: center;
-    justify-items: start;
+    justify-items: stretch;
   }
 
   .trad-lo-suyo {
-    grid-area: 1 / 1 / -1 / -1;
+    grid-area: 1 / 1 / -1 / auto;
     display: grid;
-    grid-template: subgrid / subgrid;
+    grid-template: subgrid / minmax(0, 1fr);
     align-self: stretch;
     align-items: center;
-    justify-self: stretch;
   }
 
-  .trad-lo-suyo > code {
-    grid-area: 1 / 3;
-    padding-inline-start: 0.25rem;
+  .trad-lo-suyo > b {
+    justify-self: end;
+  }
+
+  .trad-la-suya > code {
+    grid-area: 2 / 2;
   }
 
   .trad-union {
@@ -694,15 +702,14 @@
 
   .trad-union > .trad-trozo {
     flex: none;
-    block-size: 1.375rem;
+    block-size: 1.5rem;
     inline-size: calc(var(--celdas) * 0.25rem);
   }
 
   .trad-contenido {
-    grid-area: 2 / 1 / auto / -1;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--e2);
+    gap: var(--e2);
+    white-space: nowrap;
   }
 
   .trad-dueno {
@@ -756,6 +763,10 @@
     grid-area: 1 / 4 / auto / 6;
   }
 
+  .trad[data-de-lejos] .trad-linea[data-con-trozo] {
+    grid-column-start: 5;
+  }
+
   .trad[data-de-lejos] .trad-cuaderno > .trad-trozo {
     grid-area: 1 / 4;
   }
@@ -792,8 +803,25 @@
 
   /* — Los bits, debajo de su línea, cuando no caben al lado —————————————————— */
 
-  /* Sin columnas que los nombren, cada bit lleva encima su nombre. */
+  /* Sin columnas que los nombren, cada bit lleva encima su nombre. El índice sube al renglón de la tabla. */
   @container vista (min-width: 13.01rem) and (max-width: 17.24rem) {
+    .trad[data-muchas-columnas] {
+      --cabecera: var(--fila);
+    }
+
+    .trad[data-muchas-columnas]:not([data-de-lejos]) .trad-cuaderno > .trad-trozo {
+      grid-area: 1 / 4;
+      inline-size: 2rem;
+    }
+
+    .trad[data-muchas-columnas]:not([data-de-lejos]) .trad-cuaderno:has(> .trad-trozo) > .trad-vecinas {
+      padding-inline-start: 2.25rem;
+    }
+
+    .trad[data-muchas-columnas]:not([data-de-lejos]) .trad-linea > .trad-lleva {
+      grid-column: 2;
+    }
+
     .trad[data-muchas-columnas]:not([data-de-lejos]) .trad-nivel {
       grid-template-rows: var(--cabecera) var(--fila) auto;
     }
@@ -841,21 +869,23 @@
       grid-template-rows: subgrid;
     }
 
-    .trad-cuaderno > .trad-trozo {
-      grid-row: 4;
+    .trad .trad-linea > .trad-lleva {
+      grid-column: 2;
     }
 
-    .trad-la-suya {
-      grid-template-rows: 1.375rem auto auto;
+    .trad:not([data-de-lejos]) .trad-cuaderno > .trad-trozo {
+      grid-area: 1 / 4;
+      inline-size: 2.25rem;
     }
 
-    .trad-lo-suyo > code {
-      grid-area: 2 / 1 / auto / -1;
-      padding-inline-start: 0;
+    .trad[data-de-lejos] .trad-linea[data-con-trozo] > .trad-lleva {
+      grid-column: 1;
     }
 
-    .trad-lo-suyo > .trad-contenido {
-      grid-row: 3;
+    .trad-contenido {
+      flex-wrap: wrap;
+      gap: 0 var(--e2);
+      white-space: normal;
     }
 
     .trad :is(.trad-vecinas, .trad-cerradas) {
@@ -864,7 +894,7 @@
       justify-self: start;
     }
 
-    .trad .trad-bits {
+    .trad .trad-linea > .trad-bits {
       grid-area: 2 / 1 / auto / -1;
       grid-template-columns: repeat(auto-fill, var(--ojal));
       justify-content: start;
@@ -883,8 +913,8 @@
       font-size: 0.6875rem;
     }
 
-    .trad-cabeza > * {
-      grid-area: auto;
+    .trad-cabeza {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .trad .trad-cerradas {
@@ -927,6 +957,10 @@
 
     .trad[data-de-lejos] .trad-linea {
       grid-area: 2 / 2 / auto / -1;
+    }
+
+    .trad[data-de-lejos] .trad-linea[data-con-trozo] {
+      grid-column-start: 3;
     }
 
     .trad[data-de-lejos] .trad-cuaderno > .trad-trozo {

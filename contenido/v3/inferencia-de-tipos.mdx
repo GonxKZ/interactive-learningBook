@@ -14,7 +14,7 @@ Prueba ahora con otra.
 fn f => fn g => fn x => f (g x)
 ```
 
-Recibe `f`, `g` y `x`, le da `x` a `g`, y lo que salga se lo da a `f`. En ML una función se llama poniendo el dato detrás, así que `g x` es lo que en C sería `g(x)`. Las funciones toman los parámetros de uno en uno, y por eso hay tres `fn` seguidos (es la <T id="currificacion">currificación</T>). Aquí no hay números ni sumas de los que tirar. Sin embargo, no vale cualquier cosa en el sitio de `f`, ni en el de `g`, y lo que tiene que ser cada una se puede calcular con lápiz. Al acabar el capítulo sabrás hacerlo con esta y con las que quieras.
+Recibe `f`, `g` y `x`, le da `x` a `g`, y lo que salga se lo da a `f`. En ML una función se llama poniendo el dato detrás, así que `g x` es lo que en C sería `g(x)`. Las funciones toman los parámetros de uno en uno, y por eso hay tres `fn` seguidos (a eso se le llama <T id="currificacion" adelanto="una función de varios datos escrita como una que recibe el primero y devuelve otra que espera los demás">currificación</T>). Aquí no hay números ni sumas de los que tirar. Sin embargo, no vale cualquier cosa en el sitio de `f`, ni en el de `g`, y lo que tiene que ser cada una se puede calcular con lápiz. Al acabar el capítulo sabrás hacerlo con esta y con las que quieras.
 
 ## Escribirlo todo o no escribir nada
 
@@ -50,7 +50,7 @@ La otra manera es no declarar nada y mirar al ejecutar, como Lisp o Python:
 
 Robin Milner, que daba clase en Edimburgo, empezó por ahí el artículo en el que se basa este capítulo. Escribir funciones que valen para muchos tipos es casi imprescindible, decía, y en Lisp se paga con el tiempo que se tarda en encontrar errores bastante inescrutables. Su ejemplo es quien aplica `CDR` a un átomo por error y acaba sumándole a un entero una lista de propiedades <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 348" />. Quería las dos cosas, la función escrita una vez y el error señalado en su sitio.
 
-## Dos maneras de valer para varios tipos
+## Un nombre para varias cosas
 
 <Desarrolla tema="dos-polimorfismos-de-strachey" />
 
@@ -172,6 +172,10 @@ En la primera hay una letra sola a la izquierda, `t2`, que pasa a ser `t3 -> t4`
 
 Con `'a` en lugar de `t4`, `'b` en lugar de `t5` y `'c` en lugar de `t3`, es lo mismo de arriba. Léelo en voz alta. Dame una función que convierta `'a` en `'b`, otra que convierta `'c` en `'a`, y un `'c`, y te doy un `'b`. Lo de en medio tiene que coincidir, y nada más. Nadie le ha explicado al programa qué es componer dos funciones.
 
+<Diseccion id="dis-tipo-de-la-composicion" />
+
+Y este es el camino entero, desde las letras hasta el tipo:
+
 <Lamina id="lam-unificacion-paso-a-paso" />
 
 Milner llamó W a su algoritmo. Hace lo que has hecho tú, con una diferencia. Tú has apuntado las dos ecuaciones y después las has resuelto, y W resuelve cada una en cuanto aparece, mientras recorre el programa <F id="05-1978-milner-theory-of-type-polymorphism" en="§4.1, p. 366" />. Sale lo mismo. Así escrito es bastante torpe, porque va pasando de un sitio a otro la lista de lo que se sabe de cada letra. En el mismo artículo hay otra versión, J, que guarda esa lista en un solo sitio y la va cambiando, y es la que tenían funcionando <F id="05-1978-milner-theory-of-type-polymorphism" en="§4.3, pp. 369 a 371" />. El de este capítulo, con las letras que se apuntan lo que son, se parece más a J.
@@ -215,7 +219,7 @@ En el primero, `id` es el nombre que se le ha puesto a la función. En el segund
 
 En `fn f => (f 1, f true)` la función se lee sola, y puede venir cualquiera a llamarla. `f` tiene una letra, `t1`. La primera llamada dice que recibe un entero, la segunda que recibe un booleano, y no puede ser. Para aceptarla habría que decir que `f` tiene que valer para todos los tipos, y ninguna ecuación dice eso.
 
-Con `let` se sabe más. Cuando le toca a `(id 1, id true)`, la función ya se ha visto entera, ya tiene su tipo, `t1 -> t1`, y nadie más va a decir nada sobre `t1`. Entonces se puede dejar libre y usar una copia con letras nuevas en cada sitio. En el primer uso la copia es `t2 -> t2`, y `t2` acaba siendo `int`. En el segundo es otra copia, y su letra acaba siendo `bool`. Milner explica la diferencia entre los dos programas con este mismo ejemplo, `let I = λx.x in I(I)`, y la justifica así, porque lo que hay en un `let` está a la vista y lo que entra por un parámetro no <F id="05-1978-milner-theory-of-type-polymorphism" en="§2.2, pp. 354 y 355" />.
+Con `let` se sabe más. Cuando le toca a `(id 1, id true)`, la función ya se ha visto entera, ya tiene su tipo, `t1 -> t1`, y nadie más va a decir nada sobre `t1`. Entonces se puede dejar libre y usar una copia con letras nuevas en cada sitio. En el primer uso la copia es `t2 -> t2`, y `t2` acaba siendo `int`. En el segundo es otra copia, y su letra acaba siendo `bool`. Milner explica la diferencia entre los dos programas con este mismo ejemplo, `let I = λx.x in I(I)`, y la justifica así, porque lo que hay en un `let` está a la vista y lo que entra por un parámetro no <F id="05-1978-milner-theory-of-type-polymorphism" en="§2, pp. 354 y 355" />.
 
 <Codigo ejemplo="inferencia/w" archivo="w.py" region="esquema" />
 
@@ -261,7 +265,7 @@ Una demostración vale para todos los programas. Nosotros podemos hacer algo má
 
 <Codigo ejemplo="inferencia/w" archivo="censo.py" region="todos" />
 
-Hay 21 867. La mayoría son disparates, como `1 true`. De cada uno se busca el tipo y después se ejecuta, tenga tipo o no, con un intérprete que se para al sumar algo que no es un entero o al llamar a algo que no es una función.
+Hay 21 867. La mayoría son disparates, como `1 true`. De cada uno se busca el tipo y después se ejecuta, tenga tipo o no, con un intérprete que se para al sumar algo que no es un entero o al llamar a algo que no es una función.
 
 <Predice id="el-censo" pregunta="¿Qué se encuentra entre los que no tienen tipo?">
   <Opcion>Todos salen mal al ejecutarlos</Opcion>
@@ -270,7 +274,7 @@ Hay 21 867. La mayoría son disparates, como `1 true`. De cada uno se busca el t
   <Respuesta>
   <Salida ejemplo="inferencia/w" paso="censo" />
 
-  De los 11 443 que tienen tipo, ninguno sale mal. De los 10 424 que no lo tienen, 4 490 van perfectamente.
+  De los 11 443 que tienen tipo, ninguno sale mal. De los 10 424 que no lo tienen, 4 490 van perfectamente.
 
   </Respuesta>
 </Predice>
@@ -354,7 +358,7 @@ La función promete un `T` a cambio de un `T`, y suma 1 si resulta que es un ent
 
 En 1985 había más lenguajes que clasificar, y sobre todo estaban los de objetos. Una función que recibe un vehículo sirve también para un camión y para un autobús, y eso no encajaba en ninguna de las dos de Strachey. Luca Cardelli y Peter Wegner hicieron una división nueva <F id="05-1985-cardelli-wegner-on-understanding-types-polymorphism" en="§1.3, pp. 4 y 5" />.
 
-<Comparativa titulo="Cuatro maneras de que algo tenga varios tipos">
+<Comparativa titulo="Cómo puede algo tener más de un tipo">
 
 | Clase | Qué pasa | Un caso |
 |---|---|---|
@@ -621,7 +625,7 @@ En la segunda, cuenta cuántas cajas hay. En la tercera, piensa en una función 
 
 1. El de `(id 1, id true)`, y con él la posibilidad de escribir una función una vez y usarla con varios tipos dentro del mismo programa. Es lo que hace Rust con las clausuras. En sus funciones con nombre se escriben los tipos, y ahí sí hay parámetros.
 2. Se hacen dos cajas. En una se escribe la que suma 1 y en la otra sigue la función del principio, así que `(!r) true` da `true`. No hay error de tipos, y tampoco hay una variable compartida, que es para lo que se quería la caja.
-3. Dentro de una clausura. Una función que hace una caja y devuelve otra función que la usa puede tener un tipo como `'a -> 'a`, sin ningún `ref` a la vista. Por eso los arreglos que se probaron antes de 1997 tenían que marcar las letras, y las marcas acababan saliendo en los tipos de funciones que solo usaban una caja por dentro <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.4, p. 30" />.
+3. Dentro de una clausura. Una función que hace una caja y devuelve otra función que la usa puede tener un tipo como `'a -> 'a`, sin ningún `ref` a la vista. Por eso los arreglos que se probaron antes de 1997 tenían que marcar las letras, y las marcas acababan saliendo en el tipo de alguna función que solo usaba una caja por dentro <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.4, p. 30" />.
 
 </Solucion>
 

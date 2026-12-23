@@ -1,0 +1,256 @@
+/** El ML del capítulo, el mismo que lee `ml.py`: funciones, llamadas, `let`, parejas, enteros, booleanos y cajas. */
+
+interface ConNumero {
+  /** El sitio en el que está al leer de izquierda a derecha. Es su nombre dentro del árbol. */
+  readonly numero: number;
+}
+
+export type Nodo =
+  | ({ readonly clase: 'constante'; readonly valor: number | boolean } & ConNumero)
+  | ({ readonly clase: 'nombre'; readonly cual: string } & ConNumero)
+  | ({ readonly clase: 'funcion'; readonly parametro: string; readonly cuerpo: Nodo } & ConNumero)
+  | ({ readonly clase: 'llamada'; readonly funcion: Nodo; readonly dato: Nodo } & ConNumero)
+  | ({
+      readonly clase: 'let';
+      readonly nombre: string;
+      readonly valor: Nodo;
+      readonly cuerpo: Nodo;
+    } & ConNumero)
+  | ({ readonly clase: 'pareja'; readonly uno: Nodo; readonly otro: Nodo } & ConNumero);
+
+export type Lectura =
+  { readonly bien: true; readonly arbol: Nodo } | { readonly bien: false; readonly motivo: string };
+
+/** Con más piezas, un tipo puede llegar a tener miles de letras aunque el programa quepa en una línea. */
+export const PIEZAS_COMO_MUCHO = 24;
+const LARGO_COMO_MUCHO = 160;
+
+const FICHA = /=>|:=|[A-Za-z_]\w*|\d+|[()=,+!]/y;
+const RESERVADAS: ReadonlySet<string> = new Set(['fn', 'let', 'in', 'true', 'false']);
+const ES_NOMBRE = /^[A-Za-z_]\w*$/;
+
+class NoSeEntiende extends Error {}
+
+function enFichas(texto: string): readonly string[] {
+  const fichas: string[] = [];
+  let sitio = 0;
+  while (sitio < texto.length) {
+    if (/\s/.test(texto.charAt(sitio))) {
+      sitio += 1;
+      continue;
+    }
+    FICHA.lastIndex = sitio;
+    const ficha = FICHA.exec(texto)?.[0];
+    if (ficha === undefined) throw new NoSeEntiende(`Aquí no se usa «${texto.charAt(sitio)}».`);
+    fichas.push(ficha);
+    sitio += ficha.length;
+  }
+  return fichas;
+}
+
+class Lector {
+  #sitio = 0;
+  #piezas = 0;
+  readonly #fichas: readonly string[];
+
+  constructor(fichas: readonly string[]) {
+    this.#fichas = fichas;
+  }
+
+  get #ficha(): string | undefined {
+    return this.#fichas[this.#sitio];
+  }
+
+  #numero(): number {
+    this.#piezas += 1;
+    if (this.#piezas > PIEZAS_COMO_MUCHO)
+      throw new NoSeEntiende(
+        `Es demasiado largo para seguirlo paso a paso. Caben ${PIEZAS_COMO_MUCHO} piezas.`,
+      );
+    return this.#piezas;
+  }
+
+  #toma(esperada: string): void {
+    if (this.#ficha !== esperada)
+      throw new NoSeEntiende(
+        this.#ficha === undefined
+          ? `Se acaba y falta «${esperada}».`
+          : `Aquí va «${esperada}» y hay «${this.#ficha}».`,
+      );
+    this.#sitio += 1;
+  }
+
+  #nombre(): string {
+    const ficha = this.#ficha;
+    if (ficha === undefined || !ES_NOMBRE.test(ficha) || RESERVADAS.has(ficha))
+      throw new NoSeEntiende(`Aquí va un nombre${ficha === undefined ? '' : ` y hay «${ficha}»`}.`);
+    this.#sitio += 1;
+    return ficha;
+  }
+
+  programa(): Nodo {
+    const arbol = this.#expresion();
+    if (this.#ficha !== undefined) throw new NoSeEntiende(`Sobra desde «${this.#ficha}».`);
+    return arbol;
+  }
+
+  #expresion(): Nodo {
+    if (this.#ficha === 'fn') {
+      const numero = this.#numero();
+      this.#sitio += 1;
+      const parametro = this.#nombre();
+      this.#toma('=>');
+      return { clase: 'funcion', numero, parametro, cuerpo: this.#expresion() };
+    }
+    if (this.#ficha === 'let') {
+      const numero = this.#numero();
+      this.#sitio += 1;
+      const nombre = this.#nombre();
+      this.#toma('=');
+      const valor = this.#expresion();
+      this.#toma('in');
+      return { clase: 'let', numero, nombre, valor, cuerpo: this.#expresion() };
+    }
+    return this.#operacion();
+  }
+
+  /** `a + b` es una llamada como las demás, `((+ a) b)`. */
+  #operacion(): Nodo {
+    let izquierda = this.#llamadas();
+    while (this.#ficha === '+' || this.#ficha === ':=') {
+      const cual = this.#ficha;
+      this.#sitio += 1;
+      const operador: Nodo = { clase: 'nombre', numero: this.#numero(), cual };
+      const conUno: Nodo = { clase: 'llamada', numero: this.#numero(), funcion: operador, dato: izquierda };
+      izquierda = { clase: 'llamada', numero: this.#numero(), funcion: conUno, dato: this.#llamadas() };
+    }
+    return izquierda;
+  }
+
+  #empiezaPieza(): boolean {
+    const ficha = this.#ficha;
+    if (ficha === undefined) return false;
+    return ficha === '(' || ficha === '!' || (/^\w/.test(ficha) && !['in', 'fn', 'let'].includes(ficha));
+  }
+
+  #llamadas(): Nodo {
+    let funcion = this.#pieza();
+    while (this.#empiezaPieza())
+      funcion = { clase: 'llamada', numero: this.#numero(), funcion, dato: this.#pieza() };
+    return funcion;
+  }
+
+  #pieza(): Nodo {
+    const ficha = this.#ficha;
+    if (ficha === undefined) throw new NoSeEntiende('Se acaba antes de tiempo.');
+    if (ficha === '(') {
+      this.#sitio += 1;
+      const uno = this.#expresion();
+      if (this.#ficha !== ',') {
+        this.#toma(')');
+        return uno;
+      }
+      this.#sitio += 1;
+      const otro = this.#expresion();
+      this.#toma(')');
+      return { clase: 'pareja', numero: this.#numero(), uno, otro };
+    }
+    if (ficha === '!') {
+      this.#sitio += 1;
+      const mira: Nodo = { clase: 'nombre', numero: this.#numero(), cual: '!' };
+      return { clase: 'llamada', numero: this.#numero(), funcion: mira, dato: this.#pieza() };
+    }
+    if (/^\d+$/.test(ficha)) {
+      this.#sitio += 1;
+      return { clase: 'constante', numero: this.#numero(), valor: Number(ficha) };
+    }
+    if (ficha === 'true' || ficha === 'false') {
+      this.#sitio += 1;
+      return { clase: 'constante', numero: this.#numero(), valor: ficha === 'true' };
+    }
+    return { clase: 'nombre', cual: this.#nombre(), numero: this.#numero() };
+  }
+}
+
+/** Los nombres que ya están puestos. */
+export const DE_FABRICA = ['+', 'ref', '!', ':='] as const;
+
+function sinDueño(nodo: Nodo, puestos: readonly string[]): string | null {
+  switch (nodo.clase) {
+    case 'constante':
+      return null;
+    case 'nombre':
+      return puestos.includes(nodo.cual) ? null : nodo.cual;
+    case 'funcion':
+      return sinDueño(nodo.cuerpo, [...puestos, nodo.parametro]);
+    case 'llamada':
+      return sinDueño(nodo.funcion, puestos) ?? sinDueño(nodo.dato, puestos);
+    case 'let':
+      return sinDueño(nodo.valor, puestos) ?? sinDueño(nodo.cuerpo, [...puestos, nodo.nombre]);
+    case 'pareja':
+      return sinDueño(nodo.uno, puestos) ?? sinDueño(nodo.otro, puestos);
+  }
+}
+
+export function leer(texto: string): Lectura {
+  if (texto.trim() === '') return { bien: false, motivo: 'No hay nada escrito.' };
+  if (texto.length > LARGO_COMO_MUCHO)
+    return { bien: false, motivo: `Es demasiado largo. Caben ${LARGO_COMO_MUCHO} letras.` };
+  try {
+    const arbol = new Lector(enFichas(texto)).programa();
+    const suelto = sinDueño(arbol, DE_FABRICA);
+    return suelto === null
+      ? { bien: true, arbol }
+      : { bien: false, motivo: `Nadie ha dicho qué es \`${suelto}\`.` };
+  } catch (error) {
+    if (error instanceof NoSeEntiende) return { bien: false, motivo: error.message };
+    throw error;
+  }
+}
+
+const suelto = (nodo: Nodo): string =>
+  nodo.clase === 'constante' ||
+  nodo.clase === 'nombre' ||
+  nodo.clase === 'pareja' ||
+  escribirMira(nodo) !== null
+    ? escribir(nodo)
+    : `(${escribir(nodo)})`;
+
+const escribirMira = (nodo: Nodo): string | null =>
+  nodo.clase === 'llamada' && nodo.funcion.clase === 'nombre' && nodo.funcion.cual === '!'
+    ? `!${suelto(nodo.dato)}`
+    : null;
+
+const esOperador = (nodo: Nodo): nodo is Nodo & { readonly clase: 'nombre' } =>
+  nodo.clase === 'nombre' && (nodo.cual === '+' || nodo.cual === ':=');
+
+const llamado = (nodo: Nodo): string => (nodo.clase === 'llamada' ? escribir(nodo) : suelto(nodo));
+
+/** El trozo de programa, con los paréntesis que hacen falta. A una suma a medias se le ve que le falta un lado. */
+export function escribir(nodo: Nodo): string {
+  switch (nodo.clase) {
+    case 'constante':
+      return String(nodo.valor);
+    case 'nombre':
+      return nodo.cual;
+    case 'funcion':
+      return `fn ${nodo.parametro} => ${escribir(nodo.cuerpo)}`;
+    case 'let':
+      return `let ${nodo.nombre} = ${escribir(nodo.valor)} in ${escribir(nodo.cuerpo)}`;
+    case 'pareja':
+      return `(${escribir(nodo.uno)}, ${escribir(nodo.otro)})`;
+    case 'llamada': {
+      const { funcion, dato } = nodo;
+      const mira = escribirMira(nodo);
+      if (mira !== null) return mira;
+      if (esOperador(funcion)) return `${llamado(dato)} ${funcion.cual}`;
+      if (funcion.clase === 'llamada' && esOperador(funcion.funcion))
+        return `${llamado(funcion.dato)} ${funcion.funcion.cual} ${esSuma(dato) ? suelto(dato) : llamado(dato)}`;
+      const parentesis = esSuma(funcion) || escribirMira(funcion) !== null;
+      return `${parentesis ? `(${escribir(funcion)})` : llamado(funcion)} ${suelto(dato)}`;
+    }
+  }
+}
+
+const esSuma = (nodo: Nodo): boolean =>
+  nodo.clase === 'llamada' && nodo.funcion.clase === 'llamada' && esOperador(nodo.funcion.funcion);

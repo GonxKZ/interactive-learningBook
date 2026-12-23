@@ -218,7 +218,7 @@ function seguirLosRecorridos(quieta: number): Promise<Seguido> {
     const que =
       debajo === null
         ? 'está fuera de la ventana'
-        : `lo tapa «${debajo.getAttribute('class') ?? debajo.tagName}»`;
+        : `lo tapa «${debajo.getAttribute('class') ?? debajo.tagName}» en ${String(Math.round(x))}, ${String(Math.round(y))}`;
     defectos.push(`${cuando} no se puede tocar «${boton.textContent.trim()}»: ${que}`);
     return false;
   };
@@ -251,6 +251,7 @@ function seguirLosRecorridos(quieta: number): Promise<Seguido> {
     );
   };
   return (async () => {
+    let sitioAntes: number | null = null;
     for (const parada of figura.querySelectorAll<HTMLElement>('[data-mando="parada"]')) {
       const hilo = parada.closest('.hilo');
       const titulo = hilo?.querySelector('.hilo__titulo')?.textContent.trim() ?? '';
@@ -264,6 +265,13 @@ function seguirLosRecorridos(quieta: number): Promise<Seguido> {
       pasos += 1;
       mirarLaPieza(cuando);
       if (parada.getAttribute('aria-current') !== 'step') defectos.push(`${cuando} no se marca su número`);
+      // Si algo de encima cambia de alto, el dibujo salta, o el navegador mueve la página para que no se note.
+      const sitioAhora = sitio.getBoundingClientRect().top + scrollY;
+      if (sitioAntes !== null && Math.abs(sitioAhora - sitioAntes) > 1)
+        defectos.push(
+          `${cuando} el dibujo cambia de sitio en la página: ${String(sitioAhora - sitioAntes)} px`,
+        );
+      sitioAntes = sitioAhora;
     }
     return { pasos, defectos };
   })();
@@ -283,6 +291,8 @@ for (const id of conDibujo) {
       { ancho: 390, alto: 844, letra: 100 },
       { ancho: 320, alto: 568, letra: 100 },
       { ancho: 390, alto: 844, letra: 200 },
+      { ancho: 320, alto: 568, letra: 200 },
+      { ancho: 844, alto: 390, letra: 200 },
     ]) {
       await pagina.setViewportSize({ width: ancho, height: alto });
       await pagina.evaluate((tamano) => {
@@ -310,6 +320,72 @@ test('con la cámara viajando y la página deslizándose, al llegar se ve la pie
   const pagina = await contexto.newPage();
   await abrirLamina(pagina, 'lam-linea-de-cache', false);
   expect((await pagina.evaluate(seguirLosRecorridos, 400)).defectos).toEqual([]);
+  await contexto.close();
+});
+
+test('el dedo desliza el dibujo sin mover la página', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const contexto = await browser.newContext({
+    hasTouch: true,
+    reducedMotion: 'reduce',
+    viewport: { width: 320, height: 568 },
+  });
+  const pagina = await contexto.newPage();
+  await abrirLamina(pagina, 'lam-linea-de-cache', false);
+  await pagina.addStyleTag({ content: 'html { font-size: 200%; } main { padding-block: 100vh; }' });
+  await pagina.locator('[data-mando="parada"]').first().tap();
+  await pagina.waitForTimeout(800);
+  const cdp = await contexto.newCDPSession(pagina);
+  const estado = () =>
+    pagina.evaluate(() => {
+      const de = (selector: string): Element => {
+        const uno = document.querySelector(selector);
+        if (uno === null) throw new Error(`Falta ${selector}`);
+        return uno;
+      };
+      return {
+        pagina: Math.round(scrollY),
+        deLado: Math.round(scrollX),
+        dibujo: Math.round(de('.lamina__dibujo').scrollLeft),
+        paso: de('[data-mando="parada"][aria-current="step"]').textContent,
+      };
+    });
+  /**
+   * Un dedo de verdad: baja en el centro de lo que se ve del dibujo, recorre esa distancia y se levanta. Van los
+   * toques uno a uno porque `synthesizeScrollGesture` no mueve aquí ni una caja cualquiera.
+   */
+  const arrastrar = async (enX: number, enY: number) => {
+    const { x, y } = await pagina.evaluate(() => {
+      const { left, right, top, bottom } =
+        document.querySelector('.lamina__dibujo')?.getBoundingClientRect() ?? new DOMRect();
+      return { x: (left + right) / 2, y: (Math.max(0, top) + Math.min(bottom, innerHeight)) / 2 };
+    });
+    const antes = await estado();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 12; i += 1) {
+      const touchPoints = [{ x: x + (enX * i) / 12, y: y + (enY * i) / 12 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints });
+      await pagina.waitForTimeout(16);
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await pagina.waitForTimeout(250);
+    return { antes, despues: await estado() };
+  };
+
+  const deLado = await arrastrar((await estado()).dibujo > 60 ? 100 : -100, 0);
+  expect(Math.abs(deLado.despues.dibujo - deLado.antes.dibujo)).toBeGreaterThan(40);
+  expect(deLado.despues).toEqual({ ...deLado.antes, dibujo: deLado.despues.dibujo });
+
+  // Al llegar al borde del dibujo tampoco se mueve la página.
+  for (let i = 0; i < 4; i += 1) await arrastrar(140, 0);
+  const enElBorde = await arrastrar(140, 0);
+  expect(enElBorde.antes.dibujo).toBe(0);
+  expect(enElBorde.despues).toEqual(enElBorde.antes);
+
+  // De arriba abajo sí: quien pasa el dedo por el dibujo para seguir leyendo no se queda atrapado en él.
+  const haciaAbajo = await arrastrar(0, -80);
+  expect(haciaAbajo.despues.pagina - haciaAbajo.antes.pagina).toBeGreaterThan(40);
+  expect(haciaAbajo.despues.dibujo).toBe(haciaAbajo.antes.dibujo);
   await contexto.close();
 });
 

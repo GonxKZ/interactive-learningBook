@@ -1,0 +1,69 @@
+{
+  "id": "asincronia/color",
+  "titulo": "Llamar a una función asíncrona desde donde no se puede",
+  "archivos": [
+    "olvido.py",
+    "fuera.py",
+    "anidado.py",
+    "bien.py",
+    "clave.py"
+  ],
+  "pasos": [
+    {
+      "id": "olvido",
+      "titulo": "Sin `await`",
+      "orden": "python3 olvido.py 2>&1 | grep -oE \"RuntimeWarning: .*awaited|^TypeError.*\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "never awaited"
+        }
+      }
+    },
+    {
+      "id": "fuera",
+      "titulo": "Con `await` en una función corriente",
+      "orden": "python3 fuera.py 2>&1 | tail -3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "outside async function"
+        }
+      }
+    },
+    {
+      "id": "anidado",
+      "titulo": "Poniendo en marcha otro bucle",
+      "orden": "python3 anidado.py 2>&1 | grep -E \"^(desde|RuntimeError)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cannot be called from a running event loop"
+        }
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Con todas cambiadas",
+      "orden": "python3 bien.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Son 11 euros"
+        }
+      }
+    },
+    {
+      "id": "clave",
+      "titulo": "Una función asíncrona donde se espera una corriente",
+      "orden": "python3 clave.py 2>&1 | tail -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "TypeError"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

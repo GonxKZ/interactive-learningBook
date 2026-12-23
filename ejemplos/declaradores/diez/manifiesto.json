@@ -1,0 +1,26 @@
+{
+  "id": "declaradores/diez",
+  "titulo": "Diez declaraciones y sus tipos",
+  "determinista": true,
+  "archivos": [
+    "diez.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comprobar",
+      "titulo": "Las cinco difíciles, comprobadas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c diez.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "comprobar-clang",
+      "titulo": "Las cinco difíciles, comprobadas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c diez.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

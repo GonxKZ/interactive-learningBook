@@ -1,0 +1,41 @@
+{
+  "id": "comportamiento-indefinido/desborda",
+  "titulo": "Dos cuentas que dan la vuelta",
+  "archivos": ["desborda.c", "prueba.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "niveles",
+      "titulo": "Con cada compilador y cada nivel",
+      "orden": "for con in \"gcc -O0\" \"gcc -O2\" \"clang -O0\" \"clang -O2\" \"gcc -O2 -fwrapv\" \"clang -O2 -fwrapv\"; do\n  $con -std=c23 desborda.c prueba.c -o desborda\n  printf \"%-18s %s\\n\" \"$con\" \"$(./desborda)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang -O0"
+        }
+      }
+    },
+    {
+      "id": "gcc-o0",
+      "titulo": "doble_y_mitad, con GCC y sin optimizar",
+      "orden": "gcc -O0 -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - desborda.c | sed -n '/^doble_y_mitad:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb' | sed 's/ *# .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ret"
+        }
+      }
+    },
+    {
+      "id": "clang-o0",
+      "titulo": "doble_y_mitad, con Clang y sin optimizar",
+      "orden": "clang -O0 -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - desborda.c | sed -n '/^doble_y_mitad:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb'| grep -v Lfunc | sed 's/ *# .*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "idiv"
+        }
+      }
+    }
+  ]
+}

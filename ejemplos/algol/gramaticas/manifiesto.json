@@ -1,0 +1,33 @@
+{
+  "id": "algol/gramaticas",
+  "titulo": "Contar de cuántas maneras se lee un texto",
+  "archivos": [
+    "bnf.py",
+    "numeros.bnf",
+    "numeros.txt",
+    "si-1960.bnf",
+    "si-1963.bnf",
+    "sentencias.txt"
+  ],
+  "pasos": [
+    {
+      "id": "numeros",
+      "titulo": "Los números del informe",
+      "orden": "python3 bnf.py numeros.bnf '<número>' numeros.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "0  5." } }
+    },
+    {
+      "id": "si-1960",
+      "titulo": "Las condiciones, con la gramática de 1960",
+      "orden": "python3 bnf.py si-1960.bnf '<sentencia>' sentencias.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "2  if B1 then for..do" } }
+    },
+    {
+      "id": "si-1963",
+      "titulo": "Las mismas, con la gramática corregida",
+      "orden": "python3 bnf.py si-1963.bnf '<sentencia>' sentencias.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "1  if B1 then for..do" } }
+    }
+  ],
+  "determinista": true
+}

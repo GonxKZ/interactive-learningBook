@@ -1834,7 +1834,7 @@ export const volumen5: PlanDeVolumen = {
       hitos: ['ms-2023-cpython-refcount-qsbr-nogil'],
       instrumentos: ['ins-conteo-y-ciclos'],
       laminas: ['lam-cabecera-pyobject'],
-      rayosx: ['rx-pyobject-con-ctypes'],
+      rayosx: ['rx-contar-una-referencia'],
       terminos: ['objeto-inmortal', 'recolector-de-ciclos', 'conteo-sesgado'],
       fuentes: [
         '09-2026-cpython-include-object',
@@ -1936,7 +1936,7 @@ export const volumen5: PlanDeVolumen = {
       hitos: ['ms-2026-python-314-capi-internals-transparency'],
       instrumentos: ['ins-bytecode-que-se-especializa'],
       laminas: ['lam-de-texto-a-bytecode', 'lam-marcos-en-la-pila-por-hilo'],
-      rayosx: ['rx-dis-adaptativo'],
+      rayosx: ['rx-mitad-en-bytecode'],
       terminos: ['objeto-de-codigo', 'especializacion-adaptativa', 'gil'],
       fuentes: [
         '09-2026-cpython-compiler',
@@ -2512,7 +2512,7 @@ export const volumen5: PlanDeVolumen = {
         {
           id: 'escena-de-hilos',
           compromiso:
-            'La escena del laboratorio 7 sobre hilos: la mutación concurrente que Rust rechaza al compilar y las dos formas de arreglarla.',
+            'La escena del laboratorio 9 en la que dos hilos suman a la vez: los finales que salen al cruzarlos a mano y por qué C++ no da ningún valor a la que tiene carrera.',
         },
       ],
       prerrequisitos: ['mutabilidad-interior', 'hilos'],
@@ -2526,7 +2526,7 @@ export const volumen5: PlanDeVolumen = {
         'patrones-de-concurrencia',
       ],
       hiperaristas: ['he-concurrency-and-memory-models'],
-      laboratorios: ['lab07'],
+      laboratorios: ['lab09'],
       instrumentos: ['ins-una-carrera-en-tres-lenguajes'],
       laminas: ['lam-send-y-sync'],
       rayosx: ['rx-clonar-arc'],
@@ -2719,7 +2719,7 @@ export const volumen5: PlanDeVolumen = {
       hiperaristas: ['he-provenance-aliasing-and-memory-safety', 'he-embedded-freestanding-and-real-time'],
       instrumentos: ['ins-frontera-segura'],
       laminas: ['lam-dos-invariantes', 'lam-puntero-con-procedencia'],
-      rayosx: ['rx-uso-tras-liberar', 'rx-dos-mut-que-no-se-solapan'],
+      rayosx: ['rx-dos-mut-que-no-se-solapan'],
       terminos: [
         'codigo-inseguro',
         'puntero-crudo',
@@ -2827,7 +2827,6 @@ export const volumen5: PlanDeVolumen = {
       hitos: ['ms-2021-rust-polonius-tree-borrows-evolution'],
       instrumentos: ['ins-regla-del-marco'],
       laminas: ['lam-familia-de-verificadores'],
-      rayosx: ['rx-pruebas-frente-a-demostracion'],
       terminos: [
         'logica-de-separacion',
         'regla-del-marco',

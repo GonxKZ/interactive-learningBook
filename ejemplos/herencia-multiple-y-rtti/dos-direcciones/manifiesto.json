@@ -1,0 +1,21 @@
+{
+  "id": "herencia-multiple-y-rtti/dos-direcciones",
+  "titulo": "Dos punteros iguales con direcciones distintas",
+  "archivos": [
+    "celda.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Comparar de dos maneras",
+      "orden": "g++ -std=c++23 -Wall -Wextra celda.cpp -o celda && ./celda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "como punteros, iguales"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

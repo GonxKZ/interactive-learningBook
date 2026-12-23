@@ -1,0 +1,643 @@
+Michael Abrash escribió una demostración en la que veinte cometas vuelan delante de un paisaje con su montaña, su sol y una casa que echa humo por la chimenea. La pantalla tiene 320 píxeles de ancho y 240 de alto y cambia hasta 60 veces por segundo. En un 386 a 20 MHz, cuenta, el movimiento es suavísimo <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 49, «Mode X Animation in Action» y «Works Fast, Looks Great»" />.
+
+Echando cuentas, no debería. Ese procesador da 20 millones de ciclos por segundo, así que entre una imagen y la siguiente hay 333 333. Repartidos entre los 76 800 píxeles de la pantalla, tocan a cuatro y pico.
+
+<Ecuacion id="ec-presupuesto-del-fotograma" />
+
+Con cuatro ciclos no se hace casi nada. Escribir un número en la memoria ya cuesta dos <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, MOV" />, y eso en la memoria corriente. La de la pantalla está en la tarjeta de vídeo, al otro lado de un bus, y el tiempo lo marca la tarjeta. Abrash midió unas cuantas en un 486 a 33 MHz. La mejor de las que se enchufaban al bus corriente del PC atendía una escritura cada 300 nanosegundos, que son seis ciclos de nuestro 386, y muchas tardaban la mitad más o el doble. Leer era peor, alrededor de un microsegundo <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 45, «VGA Access Times»" />. Con la mejor, pintar la pantalla entera de un solo color, byte a byte, son 23 milisegundos. Entre dos imágenes hay 16,7.
+
+Las cometas vuelan porque Abrash no hace ninguna de las dos cosas que acabamos de suponer. No repinta la pantalla y no escribe los píxeles de uno en uno. Vamos a rehacer su demostración por partes, en orden, y cada parte sale de un número como estos.
+
+## Lo que cabe entre dos imágenes
+
+<Desarrolla tema="presupuesto-de-fotograma" />
+
+El tiempo que hay entre una imagen y la siguiente es el <Define id="presupuesto-de-fotograma">presupuesto de fotograma</Define>, y se puede contar en lo que haga falta: milisegundos, ciclos o encargos a la tarjeta. A 60 imágenes por segundo son 16,7 ms. Un VGA va a 70 en casi todos sus modos <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 32" />, y entonces quedan 14,3 ms, o 285 714 ciclos de un 386 a 20 MHz.
+
+Lo que sobra en una imagen no se guarda para la siguiente. Y si el dibujo está listo una milésima tarde, el monitor ya ha empezado otra vuelta con lo que había, y lo nuevo tiene que esperar a la próxima. Un juego que tarda 17 ms por imagen en una pantalla de 60 no va a 59 imágenes por segundo. Va a 30. Los trabajos con un plazo que se repite tienen capítulo propio, <C id="tiempo-real">Llegar a tiempo</C>.
+
+Contado en encargos sale la cifra que manda en este capítulo. Con uno cada 300 ns, en 16,7 ms caben 55 555, y da lo mismo lo deprisa que vaya el procesador. En la pantalla hay más píxeles que eso. Se puede cambiar el 386 por otro el doble de rápido, o reescribir el programa entero en ensamblador, y la pantalla seguirá sin dejarse pintar byte a byte en una imagen.
+
+Lo primero que se le ocurre a cualquiera es mandar los bytes de dos en dos, porque en ese bus caben. Con la mejor tarjeta son 11,5 ms, más de dos tercios del fotograma, y con una corriente, entre 17 y 23. Eso para llevar una imagen que alguien ha tenido que dibujar antes.
+
+Para que sobre tiempo quedan dos salidas, que son tocar menos píxeles y conseguir que cada encargo valga por muchos. Y hay un tercer gasto, el de las cuentas. Un 386 no trae unidad de coma flotante, y los decimales hay que hacerlos con enteros. Eso va al final.
+
+## La imagen es un array que otro lee sin parar
+
+<Desarrolla tema="bufer-de-fotograma" />
+
+La tarjeta manda la imagen al monitor línea a línea, de arriba abajo, y cuando acaba vuelve a empezar. La saca de su propia memoria. Ese trozo de memoria es el <Define id="bufer-de-fotograma">búfer de fotograma</Define>. En el modo más cómodo de un VGA, el 13h, que se llama así por el número con el que se pide, son 320 × 200 píxeles a un byte cada uno, todos seguidos <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 31, «Display Memory Organization in 320x400 Mode»" />. Pintar un píxel es escribir en un array:
+
+```c
+video[y * 320 + x] = color;
+```
+
+`video` apunta a la dirección 655 360, justo donde se acaban los 640 KiB de la memoria corriente del PC. En los libros la verás escrita como A000:0000. Lo que se guarda ahí no va a la RAM. Va por el bus hasta la tarjeta, igual que los avisos a <C id="registros-del-hardware">los registros de un aparato</C>, solo que aquí el byte se queda y no pasa nada más. No hay ninguna orden de dibujar. La próxima vez que la lectura pase por esa dirección, el píxel saldrá del color nuevo.
+
+### Quien lee no espera a que termines
+
+<Desarrolla tema="desgarro" />
+
+Este programa hace una pantalla de doce líneas con una barra vertical en la columna 4, y se guarda aparte lo que ve el monitor, que lee una línea en cada turno. Cuando va por la quinta, el programa empieza a llevarse la barra a la columna 14:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/haz" archivo="haz.c" region="carrera" />
+
+`memoria` es el búfer de fotograma y `pintar(y, x)` deja una línea con la barra en la columna `x`. En `visto` se va copiando lo que lee el monitor.
+
+<Predice
+  id="la-barra-que-se-mueve"
+  pregunta="El programa escribe tres líneas por turno y el monitor lee una. ¿Qué se ve en esa imagen?"
+>
+  <Opcion>La barra entera en el sitio viejo. El cambio se verá en la imagen siguiente</Opcion>
+  <Opcion correcta>La barra partida, con lo de arriba en el sitio viejo y lo de abajo en el nuevo</Opcion>
+  <Opcion>Dos barras enteras, la vieja y la nueva</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/haz" paso="ejecutar" />
+
+El programa sale con cuatro líneas de retraso, va tres veces más deprisa y alcanza al monitor en la sexta. Hasta ahí se ha leído lo viejo, y a partir de ahí, lo nuevo. En la memoria, a la derecha, no hay nada roto.
+
+  </Respuesta>
+</Predice>
+
+Eso es un <Define id="desgarro">desgarro</Define>. Dura una imagen y se arregla solo en la siguiente, pero si algo cruza la pantalla sin parar hay uno en cada imagen, y se ve como una línea que lo quiebra.
+
+Todavía molesta más el parpadeo. Para mover una cometa hay que borrarla y pintarla en otro sitio. Si se hace en la imagen que se está viendo, unas veces la lectura pasa entre las dos cosas y en esa imagen no hay cometa. Con varias figuras que se tapan pasa lo mismo, porque la de atrás asoma un momento antes de que la de delante la cubra <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 45, «Dirty-Rectangle Animation»" />.
+
+En un Commodore 64 la solución está en el manual. El circuito de vídeo tiene un registro que dice por qué línea va la lectura. La imagen ocupa de la 51 a la 251, y hay que hacer los cambios cuando no esté entre esas dos <F id="commodore-1982-c64-programmers-reference-guide" en="cap. 3, «Raster Register»" />. Sirve si lo que hay que cambiar es poco. Para una pantalla entera no da tiempo.
+
+<Instrumento id="ins-desgarro-y-doble-bufer" />
+
+## Con un byte por píxel hay que elegir 256 colores
+
+<Desarrolla tema="color-indexado" />
+
+Un color es una cantidad de rojo, otra de verde y otra de azul. Con un byte para cada una, una pantalla de 320 × 200 son 192 000 bytes. De dos en dos y en la mejor tarjeta se tarda en escribirlos 28,8 ms, el doble de lo que dura una imagen en ese modo. Tampoco caben por la ventana, porque desde un programa del PC la memoria de la tarjeta se ve en un trozo de 64 KiB.
+
+El VGA guarda un solo byte por píxel, y ese byte es un número de casilla. En un chip aparte, el DAC, hay una tabla con 256 colores. Cuando la tarjeta lee un píxel camino del monitor, mira qué color tiene la casilla con ese número y manda el color. Es lo que se llama <Define id="color-indexado">color indexado</Define>, y a la tabla se le llama paleta. Cada casilla guarda 18 bits, seis para cada componente, de modo que los 256 se eligen entre 262 144 <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 33, «The DAC»" />.
+
+El límite es que en una imagen no puede haber más de 256 colores distintos, y hay que haberlos escogido antes. Un juego con bosques verdes, cuevas azules y explosiones naranjas tiene que repartirse las casillas.
+
+A cambio, el color de miles de píxeles está en un solo sitio. En DOOM, cuando te dan, la pantalla se tiñe de rojo de golpe y el rojo se va quitando poco a poco. El juego no toca para ello ninguno de sus 64 000 píxeles. En sus datos lleva 14 paletas de 768 bytes, ocho de ellas cada vez más rojas, y la función `ST_doPaletteStuff` elige una según el daño y se la da a la tarjeta <F id="id-software-1997-linuxdoom-1-10" en="st_stuff.c, ST_doPaletteStuff" />.
+
+### Un río que corre sin que nadie lo pinte
+
+<Desarrolla tema="ciclo-de-paleta" />
+
+Si se cambia la paleta en cada imagen, el dibujo se mueve. En este programa hay un trozo de río de 40 × 5 píxeles que se pinta una vez, con números del 0 al 7 repetidos en diagonal. La paleta tiene ocho tonos, que aquí son letras, de `.` a `#`. En cada fotograma se corre un puesto:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/rio" archivo="rio.c" region="girar" />
+
+El bucle va del final al principio para no pisar un tono antes de haberlo movido. El último se guarda aparte y pasa al primer puesto.
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/rio" paso="ejecutar" />
+
+Sigue un `#` de un fotograma a otro y verás que avanza una columna. Se han escrito ocho casillas, y habrían sido las mismas ocho con un río que ocupara media pantalla. Abrash pone ese ejemplo y el de un sol que se va apagando mientras se pone <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 34, «Color Cycling»" />.
+
+<Predice
+  id="las-256-casillas"
+  pregunta="La paleta entera son 768 bytes, y la pantalla, 64 000. En un PC AT a 8 MHz, ¿da tiempo a cambiar las 256 casillas en cada imagen sin que se note?"
+>
+  <Opcion>Sí, y sobra casi todo el fotograma</Opcion>
+  <Opcion>Sí, si no se hace nada más en ese fotograma</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+
+Tarda unos 2 ms <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 34, «The Heart of the Problem»" />, y en un modo de 70 imágenes por segundo el fotograma dura 14,3. Tiempo hay de sobra. El problema es que solo se puede usar una parte muy pequeña.
+
+Mientras se manda la imagen, la tarjeta consulta la tabla con cada píxel. Si el programa escribe en ella a la vez, salen puntos sueltos por la pantalla, que Abrash llama nieve. Hay que esperar al rato en el que no se manda nada, entre la última línea de una imagen y la primera de la siguiente. En un modo de 400 líneas, el VGA cuenta 447 con las que no se ven <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 45, «Hi-Res VGA Page Flipping»" />, así que ese rato es de milisegundo y medio.
+
+  </Respuesta>
+</Predice>
+
+Lo que hacían los programas era ceñirse a unas pocas casillas. Abrash propone, por ejemplo, 32 para una puesta de sol, y las otras 224 quietas. Si hay varias cosas que animar, un fotograma se cambian los colores de las estrellas, al siguiente los de los meteoros y al otro los de los motores de la nave <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 34, «Color Cycling Approaches that Work»" />.
+
+<Instrumento id="ins-paleta-y-ciclo-de-color" />
+
+## En cada dirección del VGA viven cuatro píxeles
+
+<Desarrolla tema="memoria-vga" />
+
+La tarjeta tiene 256 KiB y la ventana por la que se ve es de 64. Caben porque la memoria está partida en cuatro planos de 64 KiB que comparten las mismas direcciones. En la dirección 0 hay cuatro bytes, uno por plano, y un registro que se llama *Map Mask* dice en cuáles se guarda lo que escriba el procesador <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 23, «Color Plane Manipulation»" />.
+
+<Lamina id="lam-memoria-de-video-vga" />
+
+El modo 13h esconde todo esto. La tarjeta elige el plano ella sola según la dirección, y el programa ve 64 000 bytes seguidos. Es muy cómodo, y deja 192 KiB a los que no se puede llegar <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 31, «Reading and Writing Pixels»" />.
+
+Si se le quita esa ayuda, los píxeles quedan repartidos. Los cuatro primeros de una línea están en la misma dirección, cada uno en su plano, y el quinto empieza la dirección siguiente. En una pantalla de 320 de ancho, una línea ocupa 80 direcciones:
+
+$$
+\text{plano} = x \bmod 4 \qquad\qquad \text{dirección} = 80\,y + \lfloor x / 4 \rfloor
+$$
+
+Los corchetes sin tapa de arriba quieren decir que se tira la parte decimal. El píxel de la columna 6 de la línea 2 está en el plano 2 y en la dirección 161.
+
+Este programa imita la tarjeta con cuatro arrays y cuenta lo que se le pide. `elegir_planos` recibe cuatro bits, uno por plano, y hace las veces de `OUT`, la instrucción con la que un PC habla con los registros de la tarjeta:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/planos" archivo="planos.c" region="tarjeta" />
+
+Y pinta tres veces el mismo cuadrado de 64 × 64. `1u << p` es un 1 en el bit `p` y ceros en los demás, y 15 son los cuatro bits puestos:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/planos" archivo="planos.c" region="maneras" />
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/planos" paso="ejecutar" />
+
+La segunda manera hace las mismas escrituras y se ahorra casi todos los `OUT`. En la tercera, cada escritura deja cuatro píxeles.
+
+<Predice
+  id="cuanto-mas-rapida"
+  pregunta="Abrash midió las tres borrando la pantalla de un 386 a 20 MHz. ¿Cuántas veces más rápida es la tercera que la primera?"
+>
+  <Opcion>Dos</Opcion>
+  <Opcion>Cuatro, porque hay cuatro veces menos escrituras</Opcion>
+  <Opcion correcta>Casi diez</Opcion>
+  <Respuesta>
+
+Cuatro veces es lo que le saca a la segunda, y la segunda es 2,5 veces más rápida que la primera <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 47, «Designing from a Mode X Perspective» y «Hardware Assist from an Unexpected Quarter»" />. Cambiar de plano también es un encargo a la tarjeta, y en la primera manera hay uno por píxel. Un `OUT` son 11 ciclos en el manual del 386 <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, OUT" />, poco más de medio microsegundo, y eso sin contar lo que tarde la tarjeta en contestar. Abrash cronometró dos en un 486. Donde el manual decía 0,3 microsegundos, una tardaba 0,8 y la otra llegó a 2,5 <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 45, «VGA Access Times» y tabla 45.1" />.
+
+  </Respuesta>
+</Predice>
+
+### El modo del que IBM no dijo nada
+
+<Desarrolla tema="modo-x" />
+
+Lo que está usando el programa de antes es el modo X. Se pide el 13h, se cambian a mano unos cuantos registros y sale una pantalla de 320 × 240 con los planos a la vista. IBM no lo mencionaba en la documentación del VGA. El nombre se lo puso Abrash en su columna de *Dr. Dobb’s Journal*, y por eso mucha gente cree que es suyo. Él dice que nunca ha afirmado haberlo inventado, que lo descubrió por su cuenta y que en el mundillo de los juegos ya lo conocían otros y se lo guardaban <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 47, «Introducing the VGA’s Undocumented “Animation-Optimal” Mode»" />.
+
+De las cuatro veces más rápido ya hemos hablado. Trae otras dos cosas:
+
+- Los píxeles son cuadrados. Una pantalla de 4 × 3 con 320 × 200 tiene los píxeles un 20 % más altos que anchos, y para dibujar un círculo hay que calcular una elipse.
+- Se llega a los 256 KiB, así que en la tarjeta caben la pantalla que se ve y bastante más. Un poco más adelante hará falta.
+
+Lo que cuesta es que todo se complica. Un rectángulo de la columna 3 a la 17 empieza y acaba a mitad de un grupo de cuatro. En la primera dirección de cada línea solo se puede escribir en el plano 3, en las del medio en los cuatro y en la última en el 0 y el 1. Son tres casos con sus tres valores para el registro. Copiar una imagen que está en la RAM pide cuatro pasadas, una por plano. Y escribir una letra con las funciones que trae el PC deja de funcionar, porque no saben nada de esto.
+
+## Un nivel entero cabe en ochenta bytes
+
+<Desarrolla tema="mapa-de-mosaicos" />
+
+Un Commodore 64 tiene, como dice su nombre, 64 KiB de memoria, y un procesador de más o menos 1 MHz. Su pantalla de 320 × 200 puntos ocupa 8000 bytes, y eso con un solo bit por punto <F id="commodore-1982-c64-programmers-reference-guide" en="cap. 3, «Bit Mapped Graphics»" />. Prueba a poner esos números en la ecuación del principio.
+
+El modo en el que arranca la máquina guarda otra cosa. Hay 1000 casillas de 8 × 8 puntos, y en cada una se apunta un número del 0 al 255. El circuito de vídeo busca el dibujo que le toca a ese número en un juego de 256 letras y símbolos que ocupa 2048 bytes. Con cambiar un registro, los dibujos se pueden coger de la RAM y ser los que uno quiera <F id="commodore-1982-c64-programmers-reference-guide" en="cap. 3, «Character Graphics» y «Programmable Characters»" />. Entonces el 2 ya no es una letra. Es un ladrillo, y poner un ladrillo en la pantalla es escribir un byte.
+
+Una imagen contada así, con números que eligen bloques, es un <Define id="mapa-de-mosaicos">mapa de mosaicos</Define>. A los bloques se les llama teselas. Este nivel tiene cuatro, dibujadas con letras:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/mosaicos" archivo="nivel.c" region="datos" />
+
+Cada tesela mide cuatro casillas de ancho y dos de alto. Para pintar un trozo del nivel, desde la columna que se quiera, se recorre la ventana y en cada casilla se pregunta qué tesela cae ahí y qué parte de ella:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/mosaicos" archivo="nivel.c" region="ventana" />
+
+`mapa[y / 2][x / 4]` es el número de la tesela. Los restos, `y % 2` y `x % 4`, dicen qué fila y qué columna de su dibujo.
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/mosaicos" paso="ejecutar" />
+
+El mapa y las teselas suman 112 bytes, y el nivel dibujado, 640. En uno de tamaño normal la diferencia es otra. Veinte pantallas de 40 × 25 casillas son 20 000 números. Dibujadas a un byte por punto serían 1 280 000.
+
+Andar por el nivel es cambiar `origen`. En el C64 se hace en dos tiempos. Tres bits de un registro corren la imagen entera de 0 a 7 puntos, sin mover un solo byte, y cuando se acaban hay que mover los números una casilla y empezar otra vez por el 0 <F id="commodore-1982-c64-programmers-reference-guide" en="cap. 3, «Smooth Scrolling»" />.
+
+El VGA no tiene mapas de mosaicos y sí tiene un origen. Unos registros dicen en qué dirección de su memoria empieza la primera línea. Si en la tarjeta se guarda una imagen más ancha que la pantalla, sumarle uno a esa dirección la corre toda cuatro píxeles, y otro registro hace los pasos más finos <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 23, «Smooth Panning»" />. Las teselas se copian solo en la franja que asoma por el borde.
+
+<Instrumento id="ins-mapa-de-mosaicos" />
+
+## Una nave no es un rectángulo
+
+<Desarrolla tema="sprite-con-mascara" />
+
+Las figuras se guardan en rectángulos, y casi ninguna lo es. Si se copia el rectángulo tal cual, las esquinas vacías tapan el fondo. Hay que saltárselas. Un <Define id="sprite">sprite</Define> es una imagen pequeña que lleva apuntado cuáles de sus píxeles se pintan. Se puede apuntar en una segunda imagen de unos y ceros, la máscara, o reservar un color que quiera decir «aquí no hay nada». Con el color reservado se ocupa menos, y ese color ya no se puede usar para dibujar <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 46, «Masked Images»" />.
+
+En este programa, el color reservado es el punto:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/mascara" archivo="mascara.c" region="pintar" />
+
+`Sprite` guarda el ancho, el alto y las filas. Con `todo` a `true` se copia el rectángulo entero, y sin él se saltan los puntos. `main` pinta un árbol y una nave tres veces. A la izquierda, con los rectángulos enteros. En medio, saltándose los puntos. A la derecha también, pero con la nave primero y el árbol después:
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/mascara" paso="ejecutar" />
+
+Entre la segunda y la tercera solo cambia el orden. Lo que se pinta después tapa lo que había, así que se va de lo más lejano a lo más cercano. Se le llama <T id="algoritmo-del-pintor" adelanto="pintar de lo más lejano a lo más cercano">algoritmo del pintor</T>, y sirve mientras se sepa quién está delante de quién. Con dos dibujos planos es fácil. Con las paredes de una casa hay que pensarlo bastante más, y ahí empieza <C id="tres-dimensiones-sin-gpu">Tres dimensiones sin GPU</C>.
+
+<Lamina id="lam-sprite-con-mascara" />
+
+Preguntar en cada píxel sale caro. Un 386 copia una fila sin mirar a cuatro ciclos por cada cuatro bytes, uno por píxel, con `REP MOVSD` <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, REP" />. Para mirarlo antes, lo menos que se puede hacer en ensamblador es leerlo, que son 4 ciclos, compararlo, 2, no saltar, 3, y escribirlo, otros 2. Son 11, y si es transparente salen más, porque un salto que se da cuesta 7 y lo que se tarde en cargar la instrucción siguiente <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, MOV, CMP y Jcc" />.
+
+DOOM no pregunta. Guarda cada figura por columnas, y cada columna es una lista de tramos. De cada tramo se apunta en qué fila empieza, cuántos píxeles tiene y cuáles son. Los huecos no están en ningún sitio. `V_DrawPatch` va de tramo en tramo y copia <F id="id-software-1997-linuxdoom-1-10" en="v_video.c, V_DrawPatch" />. La decisión se tomó una vez, cuando se preparó el dibujo.
+
+En un C64, los sprites los pone el circuito de vídeo. Hay ocho, de 24 × 21 puntos, que ocupan 63 bytes cada uno. Para mover uno se cambia su posición en un registro y no se toca nada más, porque el circuito lo coloca encima mientras lee la imagen. El orden es fijo, con el 0 delante de todos y el 7 detrás <F id="commodore-1982-c64-programmers-reference-guide" en="cap. 3, «Sprites» y «Sprite Display Priorities»" />. En un PC el sprite se escribe en la imagen, y para moverlo hay que acordarse de qué había debajo.
+
+### Cuando la nave sale por el borde
+
+Falta un detalle que tira muchos programas. Una nave que asoma por la derecha tiene píxeles en la columna 321, y `y * 320 + 321` es la columna 1 de la línea de abajo. Los trozos que se salen por un lado aparecen por el otro. Si se sale por arriba, la dirección es negativa y se escribe en memoria que no es de la pantalla.
+
+Se arregla antes de empezar, calculando qué parte del sprite cae dentro:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/recorte" archivo="recorte.c" region="pintar" />
+
+`mayor` y `menor` dan el mayor y el menor de dos números. Si `x0` es −4, el bucle empieza en la columna 4 de la nave. Si `x0` es 12 y la pantalla mide 16, acaba en la 4. Cuando no queda nada dentro, el principio está después del final y no da ninguna vuelta.
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/recorte" paso="ejecutar" />
+
+Las cuatro son la misma nave, con la esquina en (−4, 1), (4, −1), (12, 3) y (20, 1).
+
+## Leer un byte de la tarjeta y mover cuatro píxeles
+
+<Desarrolla tema="blit" />
+
+Poner una cometa, reponer el fondo que tapaba y escribir una letra son lo mismo. Se copia un rectángulo de píxeles de un sitio a otro, fila a fila, y a veces con una máscara. Es un <Define id="blit">blit</Define>, y un juego de estos se pasa la vida haciéndolos.
+
+Desde la RAM, cada píxel del rectángulo es una escritura. Si el dibujo ya está en la tarjeta hay algo mejor. El VGA tiene cuatro registros de un byte, los *latches*, uno en cada plano. Cada vez que el procesador lee una dirección, los cuatro bytes que hay en ella se quedan en los latches, aunque a él le llegue uno solo. Y otro registro le puede decir a la tarjeta que, en las escrituras, no haga caso de lo que mande el procesador y guarde lo que hay en los latches <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 48" />. Una lectura y una escritura mueven cuatro píxeles, y ninguno ha salido de la tarjeta.
+
+Cada latch, eso sí, solo sabe guardar en su plano. Un píxel de la columna 0 puede ir a parar a la 8 o a la 100, que también son del plano 0, y no a la 9. Para poner la cometa en cualquier columna, Abrash la guarda en la tarjeta cuatro veces, corrida cero, uno, dos y tres píxeles, y en cada sitio usa la que le toca. La máscara sale gratis, o casi. Con el *Map Mask* se eligen los planos en los que se escribe, así que basta con llevar apuntados, para cada grupo de cuatro píxeles, los cuatro bits de los que se pintan <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 49, «Faster Masked Copying»" />.
+
+Ya se pueden sumar los encargos de la demostración con los precios del principio:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/cuentas" archivo="cuentas.c" region="precios" />
+
+<Predice
+  id="el-fondo-con-latches"
+  pregunta="Pintar la pantalla de un color, píxel a píxel, son 23 ms. ¿Cuánto se tarda en copiar encima un fondo que ya está en la tarjeta, con los latches?"
+  ejemplo="maquinas-de-8-y-16-bits/cuentas"
+  paso="ejecutar"
+>
+  <Opcion salida="latches      5.">Unos 6 ms, porque van de cuatro en cuatro</Opcion>
+  <Opcion salida="latches     12.">Unos 12 ms, porque cada cuatro píxeles son dos encargos</Opcion>
+  <Opcion salida="latches     24.">Unos 25 ms</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/cuentas" paso="ejecutar" />
+
+Cada cuatro píxeles son una lectura y una escritura, y leer cuesta más de tres veces lo que escribir. Ni con los latches da tiempo a reponer el fondo entero. La última fila es lo que hace la demostración. En cada imagen se copia el fondo donde estaba cada cometa y se pinta la cometa en el sitio nuevo. Con veinte se va algo más de la cuarta parte del fotograma en hablar con la tarjeta.
+
+  </Respuesta>
+</Predice>
+
+En esa cuenta no está lo que hace el procesador entre un encargo y otro, y los precios son redondos y de los buenos. <Epi c="implementacion">En una tarjeta buena las lecturas salían más baratas, y en las que vinieron después, con un bus más rápido, a veces ganaba traer los píxeles de la RAM.</Epi> Lo dice el propio Abrash <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 48, «Copying Pixel Blocks within Display Memory»" />.
+
+## Se cambia de imagen entre una lectura y la siguiente
+
+<Desarrolla tema="cambio-de-pagina" />
+
+Con esto las cometas van a tiempo y siguen parpadeando, porque se borran y se pintan a la vista de todos. Para que no se vea se dibuja en otra parte. En la tarjeta se guardan dos imágenes enteras, las páginas. Una se ve y en la otra se dibuja, y cuando está acabada se cambia la dirección de inicio, el mismo registro que servía para desplazar el fondo. El cambio son dos bytes, tenga la pantalla los píxeles que tenga.
+
+<Secuencia id="sec-cambio-de-pagina" />
+
+La tarjeta no mira la dirección de inicio a todas horas. Si lo hiciera, cambiarla a mitad de una imagen la partiría en dos. Coge una copia una vez por imagen, normalmente justo cuando empieza el sincronismo vertical, el pulso que separa una imagen de la siguiente <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 23, «Page Flipping»" />. Este programa lo imita con dos variables, `registro`, donde escribe el programa, y `en_pantalla`, que es la copia:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/pagina" archivo="pagina.c" />
+
+Con el argumento `antes`, pide la página y luego espera. Sin él, espera primero y la pide después.
+
+<Predice
+  id="esperar-y-cambiar"
+  pregunta="A primera vista, lo prudente es esperar al sincronismo, cuando no se está mandando imagen, y cambiar entonces la página. ¿Qué pasa si se hace así?"
+>
+  <Opcion>Funciona, y las dos páginas se van turnando</Opcion>
+  <Opcion correcta>El programa acaba dibujando en la página que se está viendo</Opcion>
+  <Opcion>La página no cambia nunca</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/pagina" paso="despues" />
+
+Cuando el programa ve el sincronismo, la tarjeta ya ha cogido su copia. La página que pide entonces no sale hasta la imagen siguiente, y mientras tanto él se pone a dibujar en la que cree que ha quedado libre. Al revés sale bien:
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/pagina" paso="antes" />
+
+  </Respuesta>
+</Predice>
+
+Queda un hueco por el que se cuela otro fallo. La dirección son dos registros de un byte, y se escriben de uno en uno. Si el sincronismo cae entre los dos, la tarjeta coge medio número de cada página y la imagen pega un salto. Por eso Abrash espera primero a estar en plena imagen, lejos del sincronismo, cambia los dos y entonces espera <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 23, «Page Flipping»" />. Otra manera es colocar las dos páginas en direcciones con el mismo byte bajo y no tener que escribir más que el alto <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 45, «Hi-Res VGA Page Flipping»" />.
+
+En memoria cuesta otra pantalla entera, y en el modo 13h no la hay. Es la segunda razón para usar el modo X. En tiempo cuesta la espera. Y hay algo que se olvida siempre la primera vez. La página en la que toca dibujar no tiene la imagen anterior. Tiene la de hace dos. Una cometa hay que borrarla de donde estaba entonces, así que de cada una se guardan dos posiciones.
+
+Tener dos páginas no arregla nada por sí solo. Si se cambia de una a otra cuando la lectura va por la mitad, la imagen se parte igual que con una.
+
+## Copiar a la pantalla solo lo que ha cambiado
+
+<Desarrolla tema="rectangulos-sucios" />
+
+En el modo 13h no hay sitio para dos páginas. La alternativa es dibujar en la RAM, que es rápida y no la mira nadie, y llevar el resultado a la tarjeta. Llevarlo entero son 64 000 bytes. De dos en dos, en la mejor tarjeta, se va en ello 9,6 ms de los 14,3 que hay, y en una corriente el fotograma entero. Pero de una imagen a otra casi todo sigue igual. Si se apunta qué <Define id="rectangulos-sucios">rectángulos</Define> se han tocado, los que se llaman sucios, basta con copiar esos.
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/sucios" archivo="sucios.c" region="fotograma" />
+
+`ram` y `pantalla` son dos arrays de 320 × 200. `cuadrado` trabaja en `ram`, y con un 0 repone el fondo. `llevar` copia un rectángulo de `ram` a `pantalla` y cuenta los bytes. Cada cuadrado mide 16 × 16 y avanza dos píxeles, de modo que un rectángulo de 18 × 16 cubre lo que ha dejado y lo que ha ocupado. Al acabar el fotograma se comprueba que los dos arrays son iguales.
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/sucios" paso="veinte" />
+
+Con veinte se copia un 9 % de la pantalla. Es menos de lo que gasta un cambio de página, porque allí cada píxel se escribe dos veces, una al borrar y otra al pintar, y aquí llega solo el resultado <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 45, «So Why Not Use Page Flipping?»" />.
+
+<Predice
+  id="cuatrocientos-cuadrados"
+  pregunta="Con cuatrocientos cuadrados, amontonados en una franja que es la tercera parte de la pantalla, ¿cuántos bytes copia por fotograma?"
+  ejemplo="maquinas-de-8-y-16-bits/sucios"
+  paso="muchos"
+>
+  <Opcion salida="400 sprites:  2">Unos 22 000, lo que ocupa la franja</Opcion>
+  <Opcion salida="400 sprites:  64000">Los 64 000 de la pantalla entera, que es lo más que se puede copiar</Opcion>
+  <Opcion salida="400 sprites: 115200">Más de 115 000</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/sucios" paso="muchos" />
+
+La columna de la derecha dice cuántos bytes distintos había que llevar. Donde se juntan cinco cuadrados, el mismo trozo se copia cinco veces, y con cuatrocientos se copia casi el doble que llevando la pantalla entera.
+
+  </Respuesta>
+</Predice>
+
+Los programas que lo hacían en serio partían los rectángulos que se pisaban para no copiar nada dos veces, y así nunca se copia más que la pantalla <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 46, «Dirty-Rectangle Management»" />. Quake lo dejó en algo mucho más sencillo. En cada imagen decide entre tres zonas: la pantalla entera, todo menos la barra de abajo, o solo la vista en tres dimensiones <F id="id-software-1997-quake" en="WinQuake/screen.c, SCR_UpdateScreen" />.
+
+Aquí no se espera a nadie, y eso se paga. La copia puede pillar a la lectura a mitad de un rectángulo, y en esa imagen sale partido. Es un desgarro pequeño, dentro de una figura, y Abrash lo llama *shearing*, cizalla. Con figuras pequeñas casi no se nota. Se nota más si primero se copian todos los rectángulos que borran y luego todos los que pintan, porque entre uno y otro pasa un rato y hay medias figuras a la vista. Abrash los ordena por la línea en que empiezan y luego por la columna, y así los dos de cada figura van casi seguidos <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 46, «Drawing Order and Visual Quality»" />.
+
+Y hay un caso en el que no sirve de nada. Si el fondo entero se desplaza, han cambiado todos los píxeles.
+
+## Un estado que se lee y otro que se escribe
+
+<Desarrolla tema="doble-bufer-como-patron" />
+
+Quita los píxeles de las dos páginas y la idea sigue en pie. Alguien lee algo mientras otro lo cambia, y no debe ver los pasos intermedios. Se tienen dos copias, se lee de una y se escribe en la otra, y al final se intercambian de una vez. A eso se le llama <Define id="doble-bufer">doble búfer</Define>, sea de una pantalla o de cualquier otra cosa.
+
+Aquí hay ocho personas en fila. La primera sabe un rumor. En cada paso, cada una se entera de lo que ya supiera la de su izquierda. El programa da un solo paso, primero con un array y después con dos:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/a-la-vez" archivo="rumor.c" region="paso" />
+
+<Predice
+  id="el-rumor"
+  pregunta="Con un solo array, ¿cuántas personas saben el rumor después de un paso?"
+>
+  <Opcion>Dos, la primera y la de al lado</Opcion>
+  <Opcion>Una. Hace falta otro paso para que se note</Opcion>
+  <Opcion correcta>Las ocho</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/a-la-vez" paso="ejecutar" />
+
+El bucle va de izquierda a derecha. Cuando le toca a la tercera, la segunda ya se ha enterado en este mismo paso. Si el bucle fuera de derecha a izquierda saldrían dos. Con dos arrays se lee siempre lo de antes, y el orden da igual.
+
+  </Respuesta>
+</Predice>
+
+Robert Nystrom lo cuenta con tres cómicos que se dan bofetadas. Cada uno, si le pegan, pega al siguiente. Según en qué orden estén en el array, la bofetada da la vuelta entera en un fotograma o tarda tres <F id="15_lib_2014_nystrom_gpp_double_buffer" en="«Artificial unintelligence» y «Buffered slaps»" />. En <C id="bucle-del-juego">El bucle del juego</C> pasaba con dos que se disparaban a la vez.
+
+El intercambio se puede hacer de dos maneras, y son las dos de antes. Si se cambia un puntero no se copia nada, y lo que queda para escribir es lo de hace dos pasos. Si se copia de una a otra cuesta lo que ocupe, y lo que queda es lo del último <F id="15_lib_2014_nystrom_gpp_double_buffer" en="«How are the buffers swapped?»" />. El cambio de página es lo primero, y los rectángulos sucios, lo segundo.
+
+## Los decimales se hacen con enteros
+
+<Desarrolla tema="punto-fijo-16-16" />
+
+Las cometas van de píxel en píxel y no necesitan decimales. En cuanto algo gira, sí. Un 386 no trae unidad de <T id="coma-flotante">coma flotante</T>, que era otro chip y se vendía aparte. Sin él, cada operación con decimales es una función con docenas de instrucciones. Un producto podía tardar cien veces más que hecho con enteros <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 52, «Three Keys to Realtime Animation Performance»" />.
+
+La salida es la <T id="coma-fija">coma fija</T>, que ya salió en <C id="coma-flotante">Números con coma</C>. En un entero de 32 bits, los 16 de arriba son la parte entera y los 16 de abajo, la fracción. Se escribe 16.16. El 1,5 se guarda como 98 304, que son 65 536 y la mitad:
+
+<Bytes valor={98304} tipo="int32" editable />
+
+Sumar dos números de estos es sumar dos enteros, y restar también. Para multiplicar y dividir hay que recolocar la coma:
+
+<Diseccion id="dis-producto-en-coma-fija" />
+
+El 386 parecía hecho para esto. Su `IMUL` multiplica dos números de 32 bits y deja los 64 del resultado en dos registros, y `SHRD` corre los dos como si fueran uno. La multiplicación tarda entre 9 y 38 ciclos, según lo grande que sea el factor, y la división, 43 <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, IMUL e IDIV" />. Aquí están la versión con enteros y la de decimales, para aquel procesador y para dos de hoy:
+
+<RayosX id="rx-multiplicacion-en-punto-fijo" />
+
+En la columna del 386, el producto con decimales es una llamada a `__mulsf3`, la función que lo hace a base de enteros, y sus instrucciones no salen aquí. En las de hoy es una sola instrucción. Guárdalo para el final del capítulo.
+
+Con esta aritmética, y sin ningún chip aparte, Abrash hacía girar doce cubos a unas 15 imágenes por segundo en el mismo 386 de las cometas. Son 96 vértices y 72 caras en cada imagen. El programa entero, con lo que tarda en pintar, iba más de diez veces más rápido que la versión con decimales <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 52" />.
+
+<Instrumento id="ins-punto-fijo-16-16" />
+
+## La coma fija se acaba enseguida
+
+<Desarrolla tema="limites-del-punto-fijo" />
+
+Con 16 bits de parte entera y signo se llega a 32 767. Un mundo no puede medir más de 65 536 unidades de lado a lado, sean metros o centímetros. Para las posiciones da para mucho. Lo malo son las cuentas. Este programa usa las dos funciones de la disección y no lleva ninguna comprobación:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/fuera" archivo="fuera.c" region="cuentas" />
+
+<Predice
+  id="doscientos-por-doscientos"
+  pregunta="200 cabe de sobra en 16.16, y 40 000 no. ¿Qué imprime la segunda línea?"
+  ejemplo="maquinas-de-8-y-16-bits/fuera"
+  paso="cabe"
+>
+  <Opcion salida="200 * 200 = 32767.000">32 767, el mayor que cabe</Opcion>
+  <Opcion salida="200 * 200 = -25536.000">Un número negativo</Opcion>
+  <Opcion salida="200 * 200 = 0.000">Cero</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/fuera" paso="cabe" />
+
+Los 64 bits del producto están bien, y al volver a 32 tampoco se pierde ninguno. Lo que cambia es cómo se lee el de más peso. En el resultado valía 32 768, y en un entero con signo ese lugar es el del signo. 40 000 se convierte en 40 000 − 65 536 sin que avise nadie, y con elevar al cuadrado una distancia de 200 unidades ya ha pasado.
+
+  </Respuesta>
+</Predice>
+
+La última línea es otra trampa. Para dibujar en perspectiva se divide entre `z`, lo lejos que está cada punto de los ojos. A medida que algo se acerca, el cociente crece y deja de caber. Con `z` a una milésima sale esto:
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/fuera" paso="cerca" />
+
+100 entre 0,001 son 100 000, y ha salido un número negativo. Si se acerca hasta una cienmilésima, `z` ya no llega a un solo paso de la escala y se guarda como 0. El programa muere al dividir:
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/fuera" paso="encima" />
+
+El remedio de Abrash es no dibujar nada que esté a menos de una unidad de los ojos, y así `z` nunca baja de ahí <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 52, «Drawbacks»" />. El de DOOM está dentro de la propia división. Antes de hacerla compara los dos números, y si el resultado no va a caber devuelve el mayor o el menor que haya <F id="id-software-1997-linuxdoom-1-10" en="m_fixed.c, FixedDiv" />.
+
+El tercer límite tarda más en verse. Los números van de paso en paso, de 1/65 536 cada uno, y lo que cae entre dos se redondea. Para girar un grado hace falta su seno, y aquí hay un vector que mide 100 y da vueltas de grado en grado, cada vez a partir de donde estaba. La tabla dice cuánto mide después de una vuelta, de diez y de cien, y cuánto se ha separado de su sitio, que es el 0:
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/giro" paso="ejecutar" />
+
+El seno se ha redondeado en menos de un cuarto de paso. Basta para que el vector gire en cada imagen un pelo más de un grado, y ese pelo se repite 36 000 veces. Después de cien vueltas está 13 unidades fuera de donde debería, y como el coseno también está redondeado, ha encogido casi una. El `float` se equivoca menos, 0,05 en lo que mide. Un cubo que girase así se iría deformando. Abrash propone rehacer de vez en cuando una fila de la matriz a partir de las otras dos, o lo más limpio, que es no girar lo ya girado y partir siempre del original y del ángulo total. Así el seno se redondea una sola vez <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 52, «Drawbacks»" />. De cómo se juntan los errores pequeños se habla en <C id="error-numerico">Cuando sumar está mal</C>.
+
+## Qué se quedó y qué ya no hace falta
+
+<Desarrolla tema="restriccion-que-caduca" />
+
+El Pentium salió con la unidad de coma flotante dentro, y con ella partida en etapas, de modo que podía empezar una suma por ciclo aunque cada una tardara tres. Una división eran 39 ciclos como mucho y un producto, 3. En Quake hay decimales hasta en el bucle que pinta los píxeles <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 63, «Not Your Father’s Floating-Point» y «Pipelining, Latency, and Throughput»" />. Abrash, que había dedicado capítulos enteros a la coma fija, cuenta en ese que no la va a echar de menos.
+
+En un procesador de hoy la ventaja se ha dado la vuelta. Esta es la cuenta de girar puntos, la misma en decimales y en 16.16:
+
+<Codigo ejemplo="maquinas-de-8-y-16-bits/hoy" archivo="girar.c" />
+
+GCC convierte los dos bucles en instrucciones que trabajan con ocho números a la vez. El de los decimales se queda así, y cada vuelta gira ocho puntos:
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/hoy" paso="bucle" />
+
+Hay dos productos, una resta y guardar el resultado. `ymm` son los registros de 256 bits en los que caben ocho `float`. Si se cuentan las instrucciones que usan esos registros en cada función, sale esto:
+
+<Salida ejemplo="maquinas-de-8-y-16-bits/hoy" paso="contar" />
+
+El producto de dos números de 32 bits ocupa 64, así que los ocho no caben en un registro. Hay que separarlos en dos grupos, hacer cada cuenta dos veces, correr los resultados y volver a juntarlos. <Epi c="observacion">Son instrucciones contadas, y una puede tardar más que otra.</Epi>
+
+Cada técnica del capítulo contestaba a algo que faltaba. Para saber si una sigue valiendo se busca qué era y se mira si falta todavía.
+
+<Comparativa id="tab-que-queda-de-cada-tecnica" titulo="Qué faltaba y qué queda de cada técnica">
+
+| | Qué faltaba | Qué queda hoy |
+|---|---|---|
+| **Color indexado** | Memoria en la tarjeta y tiempo para llenarla | Cambiar una tabla en lugar de todo lo que la usa |
+| **Modo X** | Escrituras rápidas | Nada. Era un rincón de un circuito |
+| **Mapa de mosaicos** | Memoria para el nivel dibujado | Guardar una vez lo que se repite |
+| **Cambio de página** | Una tarjeta que dejara de leer | Todo. El monitor sigue leyendo línea a línea |
+| **Rectángulos sucios** | Tiempo para copiar la pantalla | Vale donde cambia poco y copiar cuesta |
+| **Coma fija 16.16** | Una unidad de coma flotante | Los procesadores que no la llevan, y las cuentas que tienen que salir iguales en todas partes |
+
+</Comparativa>
+
+Las cuentas del modo X se podrían tirar enteras, porque eran las de un circuito que ya no se fabrica. Las otras se apoyan en cosas que siguen pasando, como que leer de un sitio lejano cueste más que calcular o que el monitor no pregunte si has terminado.
+
+La demostración de las cometas ya está completa. El fondo y las cuatro cometas corridas viven en la parte de la tarjeta que no se ve. En cada imagen se borran veinte con los latches, se pintan veinte, se pide la otra página y se espera. Con lo que sobra se puede hacer un juego. Lo que no se puede es andar por él, porque una cometa tiene siempre el mismo tamaño y una pared crece al acercarse. Eso necesita otra manera de decidir qué se pinta.
+
+## Ejercicios
+
+<Ejercicio id="producto-a-mano" titulo="1,5 por −0,25 sin ordenador" tipo="lapiz">
+
+Escribe 1,5 y −0,25 en 16.16 y multiplícalos siguiendo la función `por`. ¿Qué entero sale y qué número es? ¿Habría dado lo mismo multiplicar en 32 bits? ¿Y con 1,5 × 1,5?
+
+<Pista>
+
+Cada número se guarda multiplicado por 65 536.
+
+</Pista>
+
+<Pista>
+
+En 32 bits con signo caben los números hasta 2 147 483 647, y los negativos hasta −2 147 483 648.
+
+</Pista>
+
+<Solucion>
+
+1,5 es 98 304 y −0,25 es −16 384. El producto es −1 610 612 736. Al dividir entre 65 536 quedan −24 576 pasos, que son −0,375.
+
+Este producto cabe en 32 bits por poco, así que habría dado lo mismo. El de 1,5 × 1,5 es 9 663 676 416, más de cuatro veces el mayor que cabe. En 32 bits se desbordaría, y 1,5 no es ningún número raro. Por eso el producto se hace siempre en 64.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="paginas-que-caben" titulo="Cuántas páginas caben en un VGA" tipo="lapiz">
+
+La demostración de las cometas usa el modo X, con 320 × 240 píxeles, en una tarjeta de 256 KiB. ¿Cuántas pantallas enteras caben y cuánto sobra? ¿Le alcanza para las dos páginas, el fondo y las imágenes de la cometa, que mide 10 × 16 y se guarda corrida de cuatro maneras?
+
+<Pista>
+
+En los cuatro planos hay sitio para 262 144 píxeles.
+
+</Pista>
+
+<Pista>
+
+Una cometa de 10 píxeles corrida tres empieza en la columna 3 y acaba en la 12. ¿Cuántos grupos de cuatro toca?
+
+</Pista>
+
+<Solucion>
+
+Cada pantalla son 76 800 píxeles. Caben tres, que son 230 400, y sobran 31 744.
+
+Dos son las páginas y la tercera, el fondo. Una cometa corrida cero o uno o dos píxeles toca tres grupos de cuatro, y corrida tres, cuatro. Reservando siempre cuatro grupos, cada versión ocupa 16 × 16 = 256 píxeles y las cuatro, 1024. Queda sitio para otras treinta figuras como esa.
+
+En el modo 13h no habría nada que repartir. De los 64 KiB a los que se llega, la pantalla ocupa 64 000 bytes y sobran 1536.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="quita-el-desgarro" titulo="Quita el desgarro de dos maneras" tipo="instrumento">
+
+En el instrumento del haz, dibuja directamente en la pantalla hasta que veas un corte. Quítalo primero con dos páginas y después con rectángulos sucios. Apunta en cada caso los bytes que se han escrito en la tarjeta y el tiempo que el programa ha pasado esperando. ¿Con cuál de las dos puede volver a salir un corte?
+
+<Pista>
+
+Con dos páginas, prueba a cambiar de una a otra sin esperar al sincronismo.
+
+</Pista>
+
+<Solucion>
+
+Dibujando directamente hay corte siempre que la lectura y la escritura se crucen, y se cruzan casi siempre.
+
+Con dos páginas y esperando no hay ninguno, y a cambio el programa se queda parado al final de cada imagen. Sin esperar, el corte vuelve, porque la mitad de la pantalla sale de cada página.
+
+Con rectángulos sucios se escriben menos bytes que con las páginas y no se espera nada. El corte puede salir, dentro del rectángulo que se esté copiando cuando pase la lectura.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="blit-que-mira-antes" titulo="Un blit que decide una sola vez" tipo="codigo">
+
+La función `pintar` pregunta en cada píxel si es transparente. Escribe otra que no pregunte al dibujar. Convierte antes el sprite en una lista de tramos, como los de DOOM pero por filas, y pinta los tramos con `memcpy`. ¿Cuántas comparaciones se ahorra en cada dibujo una figura de 32 × 32 con forma de círculo?
+
+<Pista>
+
+Un tramo es una fila, una columna de inicio, un largo y un puntero a sus píxeles.
+
+</Pista>
+
+<Pista>
+
+Para el círculo, piensa cuántos tramos tiene cada fila.
+
+</Pista>
+
+<Solucion>
+
+```c
+typedef struct { int fila, columna, largo; const char *pixeles; } Tramo;
+
+int preparar(Sprite s, Tramo tramos[]) {
+    int n = 0;
+    for (int y = 0; y < s.alto; y++)
+        for (int x = 0; x < s.ancho; x++) {
+            if (s.filas[y][x] == TRANSPARENTE) continue;
+            int x0 = x;
+            while (x < s.ancho && s.filas[y][x] != TRANSPARENTE) x++;
+            tramos[n++] = (Tramo){y, x0, x - x0, &s.filas[y][x0]};
+        }
+    return n;
+}
+
+void pintar_tramos(Imagen fondo, const Tramo t[], int n, int x, int y) {
+    for (int i = 0; i < n; i++)
+        memcpy(&fondo[y + t[i].fila][x + t[i].columna], t[i].pixeles,
+               (size_t)t[i].largo);
+}
+```
+
+`preparar` se llama una vez al cargar el dibujo. El `while` deja la `x` en el primer píxel transparente después del tramo, o en el final de la fila. El array `tramos` tiene que tener sitio para todos, y en el peor caso son la mitad de los píxeles más uno por fila.
+
+En un círculo cada fila es un solo tramo, así que hay 32 copias. La otra función hace 1024 comparaciones en cada dibujo. Un sprite con muchos agujeros sueltos, como una reja, da tramos muy cortos, y entonces se gana poco.
+
+Falta el recorte. Un tramo que asoma por un borde hay que acortarlo antes de copiarlo, y eso son dos comparaciones por tramo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-juego-de-plataformas" titulo="Dos páginas o rectángulos sucios" tipo="diseno">
+
+Vas a hacer un juego de plataformas para un 386 a 20 MHz con un VGA. El fondo es un mapa de mosaicos que se desplaza cuando el jugador anda, y encima hay diez enemigos de 16 × 16. ¿Cambio de página o rectángulos sucios? Decide también el modo de vídeo y qué guardas en la tarjeta. Después cambia un dato: el juego pasa en una sola pantalla fija y hay cien enemigos.
+
+<Pista>
+
+Cuenta cuántos píxeles cambian de una imagen a la siguiente cuando el fondo se mueve.
+
+</Pista>
+
+<Pista>
+
+En el modo X, mover el fondo entero son dos bytes.
+
+</Pista>
+
+<Solucion>
+
+Con el fondo en marcha cambian todos los píxeles, y los rectángulos sucios se quedan en copiar la pantalla entera. En la mejor tarjeta se lleva dos tercios del fotograma, y en una corriente no cabe. Hace falta que lo mueva la tarjeta. Modo X, dos páginas algo más anchas que la pantalla, la dirección de inicio para desplazarlas y los latches para poner las teselas de la franja que asoma. Las teselas se guardan en la parte de la tarjeta que no se ve, y los enemigos también, corridos de cuatro maneras.
+
+Con páginas de 336 × 240 se gastan 161 280 píxeles y quedan 100 864 para dibujos. Borrar y pintar diez enemigos de 16 × 16 son 2,7 ms con los precios de antes, y copiar una franja de teselas de 16 píxeles de ancho son 960 grupos de cuatro y otros 1,2 ms. Hay tiempo de sobra.
+
+Con la pantalla fija la cuenta cambia. Cien enemigos que avanzan dos píxeles son 28 800 bytes por imagen con rectángulos sucios, que de dos en dos se escriben en 4,3 ms, o en 8,7 con una tarjeta de las lentas. Con páginas y latches son 100 veces borrar y pintar, unos 27 ms, que no caben. Ganan los rectángulos sucios, y además se puede usar el modo 13h, que es mucho más sencillo. Se paga con alguna figura cortada de vez en cuando.
+
+Si los enemigos se amontonan, los rectángulos se pisan y hay que juntarlos. Y si más adelante alguien pide que la pantalla tiemble al explotar una bomba, habrá que volver a empezar.
+
+</Solucion>
+
+</Ejercicio>
+
+{/* sin enlazar: memoria de la tarjeta, por columnas */}

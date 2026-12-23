@@ -9,6 +9,7 @@ import type { Locator, Page } from '@playwright/test';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
+import { laminasQueNoCaben } from '../laboratorio/en-el-libro.ts';
 
 const PARRAFO =
   'Dos hilos del mismo proceso comparten la memoria. Si los dos suman uno a la misma cuenta sin ponerse de acuerdo, a veces una de las dos sumas se pierde.';
@@ -27,13 +28,17 @@ ${PARRAFO}
 ${PARRAFO}
 
 ${PARRAFO}
+
+<Mesa mesa="ins-muestra" escena="elige-el-orden" />
+
+${PARRAFO}
 `;
 const ESCENAS = ['libre', 'con-y-sin'] as const;
+const CON_SOLAPA = 'elige-el-orden';
 
-test.describe.configure({ mode: 'default' });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   const { bien, avisos } = await construir('laboratorio-en-el-libro', { 'v2/procesos.mdx': CAPITULO });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(
@@ -220,4 +225,68 @@ test('la marca de la rueda no asoma en la página de antes', async ({ page }) =>
     return suya.getBoundingClientRect().top + marca - pie.getBoundingClientRect().top;
   });
   expect(asoma).toBeGreaterThanOrEqual(0);
+});
+
+/** Los renglones de la respuesta, según se vean o no, y en cuántas páginas caen. */
+const renglonesDe = (solapa: Locator) =>
+  solapa.evaluate((suya) => {
+    const debajo = suya.querySelector('.solapa__debajo');
+    const texto = debajo?.querySelector(':scope > div:last-child');
+    const hoja = suya.querySelector('.solapa__hoja');
+    const paginas = document.querySelector('.paginas');
+    if (!debajo || !texto || !hoja || !paginas) throw new Error('No es una solapa del libro');
+    const dentro = (renglon: DOMRect, caja: DOMRect): boolean =>
+      renglon.left >= caja.left - 1 &&
+      renglon.right <= caja.right + 1 &&
+      renglon.top >= caja.top - 1 &&
+      renglon.bottom <= caja.bottom + 1;
+    const todo = document.createRange();
+    todo.selectNodeContents(texto);
+    const renglones = [...todo.getClientRects()].filter(({ width, height }) => width * height > 0);
+    const pie = paginas.getBoundingClientRect().bottom - parseFloat(getComputedStyle(paginas).paddingBottom);
+    const papeles = [...debajo.getClientRects()];
+    const [tapa] = hoja.getClientRects();
+    const aLaVista = renglones.filter(
+      (renglon) =>
+        papeles.some((papel) => dentro(renglon, papel)) && !(tapa !== undefined && dentro(renglon, tapa)),
+    );
+    return {
+      todos: renglones.length,
+      aLaVista: aLaVista.length,
+      enSuPagina: aLaVista.filter(({ bottom }) => bottom <= pie + 1).length,
+      paginas: papeles.length,
+    };
+  });
+
+test('una respuesta de más de una página no asoma por debajo de la solapa, y al levantarla se lee entera', async ({
+  page,
+}) => {
+  // Una ventana baja y la letra al doble: la explicación de la muestra ocupa así dos páginas.
+  await abrir(page, 390, 600, 200);
+  const suya = lamina(page, CON_SOLAPA);
+  await dibujo(page, CON_SOLAPA).first().focus();
+  await expect(suya).toHaveAttribute('data-viva', '');
+  const solapa = suya.locator('.solapa');
+  const cuantasPaginas = () =>
+    page.locator('.paginas').evaluate((libro) => Math.round(libro.scrollWidth / libro.clientWidth));
+
+  const cerrada = await renglonesDe(solapa);
+  expect(cerrada).toMatchObject({ aLaVista: 0, paginas: 1 });
+  expect(await page.evaluate(laminasQueNoCaben)).not.toContainEqual(expect.stringContaining('en blanco'));
+  const antes = await cuantasPaginas();
+
+  await suya.getByRole('button', { name: 'Prefiero mirar sin apostar' }).click();
+  await suya.getByRole('button', { name: /levanta la solapa/u }).click();
+  await expect(solapa).toHaveAttribute('data-levantada', '');
+  await expect
+    .poll(async () => {
+      const { todos, aLaVista, enSuPagina, paginas } = await renglonesDe(solapa);
+      return { sinVer: todos - aLaVista, fuera: aLaVista - enSuPagina, enVarias: paginas > 1 };
+    })
+    .toEqual({ sinVer: 0, fuera: 0, enVarias: true });
+  // El libro vuelve a contar sus páginas, que ahora son más.
+  const despues = await cuantasPaginas();
+  expect(despues).toBeGreaterThan(antes);
+  await expect(page.locator('[data-aviso]')).toHaveText(new RegExp(` de ${despues + 1}$`, 'u'));
+  expect(await page.evaluate(laminasQueNoCaben)).not.toContainEqual(expect.stringContaining('en blanco'));
 });

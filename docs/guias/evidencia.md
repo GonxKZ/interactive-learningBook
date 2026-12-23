@@ -42,7 +42,7 @@ Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente
 <Salida ejemplo="memoria-virtual/copia-en-escritura" paso="ejecutar" />
 ```
 
-Los once ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y dos que se siguen paso a paso.
+Los catorce ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y cinco que se siguen paso a paso.
 
 ## Qué escribo para conseguir esto
 
@@ -56,7 +56,7 @@ Los once ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lengu
 | Que muere por una señal | `{ "clase": "muere-por", "senal": "SIGSEGV" }` | `<Salida … />` | `trampa-en-llvm` |
 | Que lo descubre un detector | `-fsanitize=thread` en la orden y `{ "clase": "detectado-por", "herramienta": "thread", "aviso": "data race" }` | `<Salida … />` | `carrera-entre-hilos` |
 | Un trozo del código | `// region: nombre` y `// endregion` en el archivo | `<Codigo ejemplo="…" archivo="…" region="nombre" />` | |
-| El programa avanzando, con su memoria | la clave `ejecucion` ([paso a paso](#paso-a-paso)) | `<Ejecucion id="…" />` | `lista-enlazada`, `objeto-que-se-mueve` |
+| El programa avanzando, con su memoria | la clave `ejecucion` ([paso a paso](#paso-a-paso)) | `<Ejecucion id="…" />` | `lista-enlazada`, `objeto-que-se-mueve`, `nombres-en-python`, `referencias-en-java` |
 | Cómo baja una construcción hasta la máquina | una carpeta `rayosx/rx-nombre/` ([rayos X](#rayos-x)) | `<RayosX id="rx-nombre" />` | |
 
 Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<nombre>` y subir la carpeta con lo que haya generado. Para seguir el programa paso a paso, además, `pnpm ejecuciones <capítulo>/<nombre>`. Los rayos X van aparte, con `pnpm rayosx rx-<nombre>`.
@@ -116,7 +116,8 @@ Cada ejecución empieza en una copia nueva de los archivos declarados, montada e
 - no tiene red;
 - ve las mismas herramientas del sistema que tú, en el mismo orden. Rust y Node, si los instalaste en tu carpeta personal, se montan aparte;
 - tiene como mucho 120 s de reloj, 2.048 MiB de memoria (contando lo que escriba en `/tmp`), 512 procesos, archivos de 256 MiB y 1 MiB de salida por canal. Lo que se pase se corta y el paso falla, sin guardar nada;
-- si usa la tarjeta gráfica (un `.cu`, o `nvcc`, `compute-sanitizer` o `nvidia-smi` en una orden), espera su turno en `/tmp/estratos-gpu.lock`. La espera no cuenta en el límite.
+- si usa la tarjeta gráfica (un `.cu`, o `nvcc`, `compute-sanitizer` o `nvidia-smi` en una orden), espera su turno en `/tmp/estratos-gpu.lock`. La espera no cuenta en el límite;
+- si algún archivo suyo incluye `<linux/kvm.h>`, ve `/dev/kvm` y puede crear máquinas virtuales. Los demás ejemplos no lo ven. En un equipo sin `/dev/kvm`, o que no deje abrirlo, `pnpm ejemplos` lo salta, dice por qué y deja `resultados.json` como estaba. Con `pnpm ejecuciones` no se puede: el programa que se graba paso a paso no ve `/dev/kvm`.
 
 ## Programas para una placa que no tienes
 
@@ -144,6 +145,52 @@ Al contar un resultado, di quién ha hecho cada parte. Unicorn ejecuta las instr
 Esa lista dice también qué pasa con lo que falta. Si el programa hace algo que en el chip es un fallo, se para con `ErrorDelPrograma`. Si llega a algo que el chip sabe hacer y el arnés no, como la MPU o el contador de ciclos, se para con `LimiteDelArnes`. Y hay cosas que siguen como si nada: que un programa funcione aquí no quiere decir que funcione en la placa.
 
 Tres tropiezos conocidos. Una interrupción que pides con `cpu.pedir()` se queda esperando si el programa no la ha permitido en `NVIC_ISER`, como en la placa. Con `-O1`, si `main` está en el mismo archivo que el arranque, Clang la mete dentro y nadie salta a ella: ponlas en archivos distintos. Y la memoria empieza llena de ruido, como en una placa: si el arranque no pone a cero `.bss`, se nota.
+
+## Programas de Rust con Miri
+
+Miri es un intérprete de Rust que ejecuta el programa paso a paso y se para en cuanto hace algo indefinido, también si el procesador no se quejaría. Se instala una vez, y sirve para todas las copias del repositorio que tengas:
+
+```sh
+herramientas/evidencia/miri/miri --instalar
+```
+
+Viene solo con la versión nocturna de Rust, y no hay que cambiar la tuya. El guion instala otra en `~/.cache/estratos`, con su propio `RUSTUP_HOME`, y no la pone en tu `PATH` ni en la lista de `rustup`. Necesita `rustup`, ocupa unos 700 MB y tarda unos minutos, porque prepara la biblioteca estándar. Para quitarla basta con borrar su carpeta, que es la que dice `miri --donde`.
+
+La versión está fijada por su fecha en `herramientas/evidencia/miri/miri`, y cada resultado guarda la suya. Solo hace falta tenerlo para ejecutar un ejemplo que lo use: `pnpm evidencia:comprobar` y GitHub miran lo guardado sin volver a ejecutar nada.
+
+En el manifiesto se usa como cualquier otro programa:
+
+```json
+{ "id": "miri", "titulo": "Con Miri", "orden": "miri colgante.rs",
+  "espera": { "clase": "detectado-por", "herramienta": "miri", "aviso": "has been freed" } }
+```
+
+Usa siempre la edición 2024, y no se le puede pedir otra. Las opciones van delante del archivo: `miri -Zmiri-tree-borrows prestado.rs`. Que Miri no diga nada significa que esa ejecución no ha hecho nada indefinido que él sepa ver. Con otros datos, u otro orden de los hilos, puede haberlo.
+
+## Demostrar con Kani
+
+Kani no ejecuta el programa con unos datos, sino que comprueba si puede fallar con alguno de los posibles. Mira los `assert!`, los pánicos, las cuentas que no caben y los accesos fuera de sitio. Si puede fallar, dice dónde. Si no, queda demostrado para todos los datos que se le hayan dejado elegir. Se instala una vez, como Miri:
+
+```sh
+herramientas/evidencia/kani/kani --instalar
+```
+
+Trae una versión concreta de Rust y no hay que cambiar la tuya. Va también a `~/.cache/estratos`, necesita `rustup` y ocupa unos 1200 MB. La versión y la huella del archivo que se descarga están fijadas en `herramientas/evidencia/kani/kani`. Para quitarlo, borra su carpeta, que es la que dice `kani --donde`. Tampoco hace falta para mirar lo guardado.
+
+```json
+{ "id": "todos", "titulo": "Con todos los enteros", "orden": "kani --output-format=terse absoluto.rs",
+  "espera": { "clase": "termina-con", "codigo": 1, "salida": { "contiene": "attempt to negate with overflow" } } }
+```
+
+En el manifiesto hay que mirar siempre lo que escribe, porque el código engaña. Termina con 0 cuando lo demuestra, y también si el archivo no tiene ningún `#[kani::proof]` o si lo que se supone es imposible. Termina con 1 cuando encuentra un fallo, y también si el programa no compila. Para lo demostrado, pide `VERIFICATION:- SUCCESSFUL`, y para lo que falla, el nombre del fallo.
+
+Pon `--output-format=terse`, porque sin eso escribe el registro entero de CBMC. Para que diga con qué dato falla, añade `-Z concrete-playback --concrete-playback=print`. El guion quita dos cosas de lo que escribe: el tiempo que ha tardado, que cambia cada vez, y un aviso de `rustc` sobre una opción que pone el propio Kani.
+
+Lo que demuestra tiene los límites que se le pongan:
+
+- Un bucle se sigue vuelta a vuelta, y si Kani no sabe cuántas da puede no acabar nunca. `#[kani::unwind(n)]` lo corta, y `n` tiene que ser una más de las que da, porque en la última comprueba que ha terminado. Si se queda corto, falla.
+- Los datos que no cumplen un `kani::assume` no se miran.
+- Con hilos no sirve.
 
 ## Dos ejecuciones, y qué se guarda
 
@@ -209,7 +256,7 @@ Para que el lector vea avanzar el programa línea a línea, con sus pilas, su me
 pnpm ejecuciones memoria-virtual/copia-en-escritura
 ```
 
-La orden lo sigue con un depurador, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C y C++. Rust, Python y Java llegan en una entrega posterior, y hasta entonces `pnpm evidencia:comprobar` revisa que la clave esté bien escrita. En el capítulo se enseña con `<Ejecucion id="memoria-virtual/copia-en-escritura" />`.
+La orden sigue el programa, guarda `ejecucion.json` junto a `resultados.json` y tarda unos segundos. Funciona con C, C++, Rust, Python y Java. En el capítulo se enseña con `<Ejecucion id="memoria-virtual/copia-en-escritura" />`.
 
 ```json
 "ejecucion": {
@@ -226,7 +273,7 @@ La orden lo sigue con un depurador, guarda `ejecucion.json` junto a `resultados.
 |---|---|
 | `lenguaje` | `c`, `cpp`, `rust`, `python` o `java`. |
 | `preparar` | Opcional. La orden que compila con información de depuración: `-g -O0` en GCC y Clang, `-g` en `rustc` y en `javac`. |
-| `programa` | Lo que se observa: `./ocultar` en C, C++ y Rust; `nombres.py` en Python; la clase principal en Java. |
+| `programa` | La orden que lanza lo que se observa: `./ocultar` en C, C++ y Rust; `python3 nombres.py` en Python; `java Paso` en Java. |
 | `funciones` | Opcional. Solo se para dentro de estas funciones. Por omisión, en todas las de los archivos del ejemplo. |
 | `region` | Opcional. Solo se para en las líneas de esa región. |
 | `instantes` | Opcional. Cuántos instantes se guardan como mucho, entre 1 y 5.000. Por omisión, 500. |
@@ -256,6 +303,35 @@ El programa se sigue dos veces. La primera, tal cual. La segunda, con las direcc
 
 Si el manifiesto dice `"determinista": true`, todo lo demás tiene que ser igual las dos veces. Un programa que lee memoria sin inicializar o que depende de una dirección no pasa, y el mensaje dice en qué instante y en qué variable se nota. Además se ejecuta una tercera vez sin depurador, y tiene que escribir lo mismo.
 
+### Rust
+
+La información de depuración de Rust dice dónde está cada variable, pero no cuándo deja de valer: los bytes de un `String` que se ha movido siguen en su sitio. Eso lo sabe el compilador, que lo comprueba en el MIR, su forma intermedia. La orden lee en él dónde se da valor a cada variable y dónde se mueve, y se para en la instrucción que lo hace. Por eso un movimiento escrito en la rama que no se ejecuta no cuenta, y de `par.nombre` se marca solo ese campo.
+
+- Lo que se ha movido sale como `movido`, sin valor y sin flechas. Lo que se ha destruido y todavía está a la vista, como `terminado`, igual que una referencia al bloque que tenía.
+- Al recorrer un `Vec` con `for n in numeros`, los elementos que el bucle ya ha entregado salen movidos dentro del bloque.
+- De un `Vec` y de un `String` se enseñan los elementos que tienen; el resto de su capacidad sale sin inicializar. De un `HashMap` se dice cuántos elementos hay, porque su orden cambia en cada ejecución.
+- El programa que se sigue se compila dos veces: con la orden de `preparar` y, para mirarlo, con esa misma orden y `-Zmir-opt-level=0`, que deja el MIR como está escrito el programa. Lo que escribe tiene que ser igual en las dos.
+- En la llave final de una función se destruyen sus variables, y la información de depuración deja ahí de contarlas: puede quedar algún bloque sin nadie que lo señale. Si ese momento importa, enséñalo con un `drop` en su propia línea.
+
+### Python y Java
+
+Se graban y se enseñan igual que los demás. Como no se sabe lo que ocupa cada dato, en el dibujo va uno por fila, sin escala, y la frase dice a qué objeto lleva cada nombre, sin hablar de bytes ni de direcciones.
+
+En estos lenguajes una variable no es un trozo de memoria: es un nombre que lleva a un objeto, y el lenguaje no dice dónde está ni cuánto ocupa. La grabación tiene el mismo formato que las demás, con estas diferencias:
+
+- cada objeto es un bloque de la memoria dinámica, y cada variable que lleva a él lo señala con `apuntaA`. El desplazamiento, los `bytes` y la `representacion` son `null`: no se saben. Un 0 en `bytes` sí es un dato, y dice que no ocupa nada;
+- las partes de un bloque son los elementos o los atributos del objeto. Un elemento se llama por su índice o por su clave, como `[0]` o `['ana']`. Los de un conjunto, que no tienen orden, van ordenados por su valor;
+- después de la última línea hay un instante más, con `linea` a `null`, que enseña cómo ha quedado todo. En Java solo está si cambia algo respecto a la llave de `main`. Si pides `funciones` o `region`, no está;
+- solo se sigue un hilo. Con más, la orden falla y lo dice.
+
+Mirar un objeto no llama a ninguno de sus métodos, así que un `__repr__` o un `toString` que escriban algo no estropean la salida.
+
+En **Python**, los valores que no cambian y no llevan a nada más (números, textos, `None`, fechas) se escriben en la propia variable, sin bloque aparte. Que dos nombres lleven al mismo número no se ve. Un objeto pasa a `liberado` en el instante en que el intérprete lo destruye, también cuando es el recolector el que deshace un ciclo. Hace falta CPython 3.13 o posterior. No se enseñan los módulos importados ni lo que llega con un `import`, pero sí las variables de los otros módulos del ejemplo. Mirar los atributos de un objeto hace que CPython le cree su diccionario, que también cuenta `gc.collect()`: no escribas el número que devuelve.
+
+En **Java**, compila con `javac -g`: sin esa opción no se guardan los nombres de las variables. Todo lo que no es primitivo es un bloque, también un `String` o un `Integer`, y así se ve cuándo dos variables llevan al mismo. Un objeto al que ya no lleva nadie sigue `reservado`, porque sigue en la memoria hasta que pasa el recolector. Las variables `static` van en una región por clase. De la biblioteca se enseñan por dentro las listas, los mapas, los conjuntos, las colas, `StringBuilder`, `Optional` y el mensaje de una excepción; de cualquier otra clase, solo su nombre. Lo que recuerda una lambda se ve cuando se ejecuta.
+
+La segunda pasada cambia el reparto de los textos en los conjuntos de Python y los números con los que Java identifica sus objetos. Un programa que escribe `{"uno", "dos"}` o `new Object()` no sale igual las dos veces, y no se puede guardar como determinista.
+
 ### Varios hilos
 
 Solo avanza un hilo cada vez, y los turnos son de una línea, así que la grabación sale siempre igual. Es un orden posible entre muchos. Si un hilo espera un cerrojo que tiene otro, pierde el turno hasta que se lo devuelvan, y se ve parado. Si todos esperan a otro, la grabación acaba ahí y cuenta que se han bloqueado: es la manera de enseñar un interbloqueo.
@@ -284,7 +360,7 @@ Viven en su propia carpeta, `rayosx/rx-<nombre>/`, con un solo archivo de códig
 }
 ```
 
-Con `pnpm rayosx rx-suma` se genera `capas.json`, que se sube con lo demás. Mientras no esté, `pnpm evidencia:comprobar` avisa sin fallar y la página dice que está en obras. Hoy sabe hacer las capas de C y de C++; las de Rust, Java, Python y CUDA tienen el formato fijado y llegan después.
+Con `pnpm rayosx rx-suma` se genera `capas.json`, que se sube con lo demás. Mientras no esté, `pnpm evidencia:comprobar` avisa sin fallar y la página dice que está en obras. Sabe hacer las capas de C, C++, Rust, Java y Python; las de CUDA tienen el formato fijado y llegan después.
 
 Si una nota no encuentra su línea, la orden falla y te enseña las líneas que hay, pero deja escrito `capas.json`: corriges la nota y no hace falta volver a compilar. Cambiar un texto tampoco obliga a generar nada.
 
@@ -306,7 +382,8 @@ Cada capa generada:
 | `genera` | Qué capa (tabla siguiente). |
 | `compilador` | Solo en C y C++: `gcc`, que es el de omisión, o `clang`. El árbol, el LLVM IR, la disposición y todo lo que no es para x86-64 solo lo da Clang, y ahí no hace falta decirlo. |
 | `arquitectura` | `x86-64`, que es la de omisión, `aarch64` o `riscv64`. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. |
-| `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. Ni `-g`, ni `-S`, ni `-c`, ni `-o`: eso lo pone la herramienta según la capa. |
+| `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. En Rust, `-C opt-level=2`, y `--crate-type=lib` si el archivo no tiene `main`. Ni `-g`, ni `-S`, ni `-c`, ni `-o`, ni `--emit`: eso lo pone la herramienta según la capa. |
+| `fichas` | Solo en el LLVM IR: qué etiquetas se enseñan, como `["tbaa"]`. Las instrucciones las llevan detrás (`!tbaa !5`), y al final de la capa salen las fichas a las que apuntan (`!5 = !{…}`). Si no pides ninguna, se quitan todas, que suelen estorbar. |
 
 | `genera` | Profundidad | Lenguajes |
 |---|---|---|
@@ -340,6 +417,16 @@ El compilador señala un punto, como la línea 11, columna 11, donde está el `+
 - Hay líneas sin origen: las etiquetas de los saltos, los textos y los números que el compilador guarda aparte, el relleno entre funciones y un `__asm__` escrito fuera de ellas.
 - Con `-O2` hay además instrucciones que el compilador no sabe de dónde salen, porque las ha creado él al mover o al juntar cuentas. Un depurador diría que son de la línea anterior. Aquí se quedan sin origen. Una nota sobre una de ellas no puede llevar `de`.
 
+### En Rust, en Java y en Python
+
+Se hace igual: una vez como lo pide el autor, y otra pidiendo además de dónde sale cada cosa. Cambia lo que sabe decir cada herramienta.
+
+- **Rust.** En la capa `mir`, rustc dice dónde empieza y dónde acaba el código de cada línea. Más abajo solo dice dónde empieza, y el origen es la expresión más grande que empiece ahí: en `s > 9`, leer `s` también sale de `s > 9`. Con optimización, los saltos de `a && b` se funden, y salen de la condición entera. Lo que se destruye al acabar un bloque sale de su llave de cierre. Lo que viene de una macro de la biblioteca, como `println!`, sale de la llamada en el ensamblador, y de ningún sitio en el MIR. Las funciones de la biblioteca que rustc copia en tu programa se enseñan sin origen: con `--crate-type=lib`, sin `main`, hay muchas menos.
+- **Java.** javac dice de qué sentencia y de qué condición sale cada instrucción. Dentro de ellas, la herramienta recorre las expresiones en el orden en que Java obliga a evaluarlas y reparte las instrucciones. Si no cuadran todas, no reparte ninguna, y la sentencia entera es el origen. En `for (int x : v)`, el índice y la longitud que nadie ha escrito salen de `for (int x : v)`. No tienen origen el constructor que añade javac, lo que genera un `record` ni las comparaciones con `hashCode` de un `switch` sobre textos.
+- **Python.** CPython guarda dónde empieza y dónde acaba el código de cada instrucción, y es lo que enseña el módulo `dis`. Cuando una no sale de ninguna parte, como el `return None` del final o el salto que cierra un bucle, CPython le copia el sitio de la anterior: aquí se queda sin origen. De la salida de `dis` se quitan los números de línea y las direcciones de los objetos, que cambian cada vez.
+
+La capa `bytecode-jvm` lleva todas las clases del archivo, también las que no tienen nombre. La `bytecode-cpython` lleva el módulo y, detrás, cada función y cada clase.
+
 El código no puede llevar la directiva `#line`, porque con ella el compilador cuenta otras líneas. Tampoco vale `-march=native`: compila para el procesador de tu máquina, y quien copie la orden vería otra cosa. Di cuál, como `-march=x86-64-v4`.
 
 El ensamblador de x86 sale en la sintaxis de AT&T, que es la del libro. Si una capa tiene que ir en la de Intel, pon `-masm=intel` en sus `opciones`.
@@ -357,7 +444,9 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `_modelos/suma-en-ensamblador` | C y ensamblador x86-64 | `termina-con` y `no-enlaza` |
 | `_modelos/carrera-entre-hilos` | C++ con hilos | `exito` con `patron`, y `detectado-por` ThreadSanitizer, en un ejemplo que no es determinista |
 | `_modelos/prestamo-que-no-compila` | Rust | `no-compila` y la versión arreglada |
-| `_modelos/referencias-en-java` | Java | `exito` con `contiene` |
+| `_modelos/colgante-en-rust` | Rust con Miri | `exito` sin que nadie mire, y `detectado-por` Miri |
+| `_modelos/absoluto-en-rust` | Rust con Kani | `termina-con` con `salida` cuando encuentra un fallo, y `exito` cuando demuestra que no lo hay |
+| `_modelos/referencias-en-java` | Java | `exito` con `contiene`, y una `ejecucion` con dos referencias al mismo objeto |
 | `_modelos/identidad-en-python` | Python | `avisa`, y `no-compila` con los avisos convertidos en errores |
 | `_modelos/precision-en-typescript` | TypeScript con Node | `exito` con `contiene` |
 | `_modelos/suma-en-la-gpu` | CUDA | `exito` en la tarjeta gráfica |
@@ -365,6 +454,8 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `_modelos/arranque-en-cortex-m4` | C sin sistema operativo | `exito` con `contiene`, seguido con `cortexm` |
 | `_modelos/lista-enlazada` | C | una `ejecucion` con `malloc`, punteros y `free` |
 | `_modelos/objeto-que-se-mueve` | C++ | una `ejecucion` con constructores, un movimiento y destructores |
+| `_modelos/duenos-en-rust` | Rust | una `ejecucion` con dueños, préstamos y un traspaso |
+| `_modelos/nombres-en-python` | Python | una `ejecucion` con dos nombres para un objeto, que desaparece con el último |
 
 ## Cuando protesta
 
@@ -374,7 +465,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `solo a veces` | El resultado depende del azar. Haz el ejemplo más robusto o cambia lo que esperas por algo que se cumpla siempre. |
 | `dice que el ejemplo es determinista, pero…` | Si el cambio es del programa (hilos, tiempos, `rand`), pon `"determinista": false`. Si es una dirección que no se ha reconocido, imprímela con `%p`. Si es el tiempo que tardó la herramienta, como «Finished … in 0.16s» de cargo o «Configuring done (0.3s)» de CMake, haz que calle (`cargo run -q`, `cmake -S . -B build > /dev/null`) y deja el ejemplo como determinista. |
 | `se cortó porque tardó más de…` | Sube `limites.segundos` solo si el ejemplo de verdad lo necesita. |
-| `usa «cortexm»… y aquí no está instalado` | Instálalo con la orden que da el mensaje ([programas para una placa](#programas-para-una-placa-que-no-tienes)). |
+| `usa «cortexm»… y aquí no está instalado`, `usa «miri»…` o `usa «kani»…` | Instálalo con la orden que da el mensaje ([programas para una placa](#programas-para-una-placa-que-no-tienes), [Miri](#programas-de-rust-con-miri), [Kani](#demostrar-con-kani)). |
 | `está en la carpeta, pero el manifiesto no lo nombra` | Suele ser un ejecutable que compilaste a mano. Bórralo. |
 | `guardaría una ruta de esta máquina` | El programa escribe una ruta que la limpieza no conoce. Haz que escriba rutas relativas. |
 | `el depurador no se ha parado en ninguna línea` | Falta `-g` en `preparar`, o el programa no pasa por las `funciones` o la `region` que pides. |

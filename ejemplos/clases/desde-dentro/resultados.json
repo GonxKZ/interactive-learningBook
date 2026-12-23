@@ -1,0 +1,53 @@
+{
+  "id": "clases/desde-dentro",
+  "huella": "44dfaa8d8425d6bdec3f1469c2b748ccff292578bd9f5d24dce07a5fb4048771",
+  "huellas": {
+    "manifiesto": "b5c63357326d6c5ea2e4c001bfdc3e9012964049ab58cb01a7a5f6728b5766ed",
+    "archivos": [
+      {
+        "nombre": "fraccion.hpp",
+        "huella": "67dfa625e5293eaf548f4b568d9487ca560de578d470098aa1a866a52034d257"
+      },
+      {
+        "nombre": "desborda.cpp",
+        "huella": "c4e10162db0fe45c61d80274372fff9653316151a6fc925fe2ad8d96a89feed1"
+      },
+      {
+        "nombre": "arreglada.cpp",
+        "huella": "bc8ddf986c9ed61b40f389ab59e1631cdc29dbd153804627c930465518741862"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:08.730Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra desborda.cpp -o desborda && ./desborda",
+      "codigoDeSalida": null,
+      "senal": "SIGFPE",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "detector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=undefined -fno-sanitize-recover=signed-integer-overflow desborda.cpp -o desborda && ./desborda",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fraccion.hpp:14:21: runtime error: signed integer overflow: 65536 * 65536 cannot be represented in type 'int'\n"
+    },
+    {
+      "id": "arreglada",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglada.cpp -o arreglada && ./arreglada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el denominador no cabe, y sigue en 65536\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/igual",
+  "huella": "e6decd234e3db8dc0170eb628b64d1dd56f2ef8cd850c1c1456eca88224ac342",
+  "huellas": {
+    "manifiesto": "07e3a4dd7382650e8b1c103d6781a6c422b2979b918e80e9d3f3391e1dd3bae6",
+    "archivos": [
+      {
+        "nombre": "igual.c",
+        "huella": "2c18c3ffbbab3a19e63825103feafbb9d222a6f3bb9b0423c709d0b9dbf27f88"
+      },
+      {
+        "nombre": "Igual.java",
+        "huella": "96c01e32c44dcf53d5f38c2f6aa437c692a08cf96a9a3a0aeebb694071ccf42d"
+      },
+      {
+        "nombre": "igual.py",
+        "huella": "396c72dce9302c43da2db1f37092b9dcd36db01078b9b7538c3ebfdc35adbf8b"
+      },
+      {
+        "nombre": "igual.rs",
+        "huella": "12df1e2baa6195712326a3dbe497f093a248e770704ba8bb8e931cde6efe637e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:58:25.814Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc igual.c -o igual && ./igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hay 0 partículas\n",
+      "errores": ""
+    },
+    {
+      "id": "wall",
+      "orden": "gcc -Wall igual.c -o igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "igual.c: In function ‘main’:\nigual.c:5:7: warning: suggest parentheses around assignment used as truth value [-Wparentheses]\n    5 |   if (particulas = 0) {\n      |       ^~~~~~~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang igual.c -o igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "igual.c:5:18: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]\n    5 |   if (particulas = 0) {\n      |       ~~~~~~~~~~~^~~\nigual.c:5:18: note: place parentheses around the assignment to silence this warning\n    5 |   if (particulas = 0) {\n      |                  ^  \n      |       (             )\nigual.c:5:18: note: use '==' to turn this assignment into an equality comparison\n    5 |   if (particulas = 0) {\n      |                  ^\n      |                  ==\n1 warning generated.\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac Igual.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Igual.java:4: error: incompatible types: int cannot be converted to boolean\n        if (particulas = 0) {\n                       ^\n1 error\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc igual.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n --> igual.rs:3:8\n  |\n3 |     if particulas = 0 {\n  |        ^^^^^^^^^^^^^^ expected `bool`, found `()`\n  |\nhelp: you might have meant to compare for equality\n  |\n3 |     if particulas == 0 {\n  |                    +\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    },
+    {
+      "id": "python",
+      "orden": "python3 igual.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "  File \"igual.py\", line 2\n    if particulas = 0:\n       ^^^^^^^^^^^^^^\nSyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?\n"
+    }
+  ]
+}

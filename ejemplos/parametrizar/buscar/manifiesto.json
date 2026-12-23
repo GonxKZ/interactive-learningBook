@@ -1,0 +1,32 @@
+{
+  "id": "parametrizar/buscar",
+  "titulo": "Un algoritmo para tres estructuras",
+  "determinista": true,
+  "archivos": [
+    "buscar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "buscar",
+      "titulo": "Un vector, una lista y un array, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra buscar.cpp -o buscar && ./buscar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 Bruno a\ntrue"
+        }
+      }
+    },
+    {
+      "id": "buscar-clang",
+      "titulo": "Un vector, una lista y un array, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra buscar.cpp -o buscar && ./buscar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 Bruno a\ntrue"
+        }
+      }
+    }
+  ]
+}

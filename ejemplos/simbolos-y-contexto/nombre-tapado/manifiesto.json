@@ -1,0 +1,28 @@
+{
+  "id": "simbolos-y-contexto/nombre-tapado",
+  "titulo": "Una variable que se llama como un tipo",
+  "determinista": true,
+  "archivos": [
+    "tapado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tapado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected ‘;’ before ‘b’"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tapado.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "must use 'struct' tag"
+      }
+    }
+  ]
+}

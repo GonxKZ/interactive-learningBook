@@ -1,0 +1,58 @@
+{
+  "id": "dos-streams/bytes",
+  "huella": "fd63ef851d95e68e6bd3a1308ee941aed4cb50844546f8181ae02625b1771e4c",
+  "huellas": {
+    "manifiesto": "36119db333a25f3681dac00976e98a574d87a7d8747d54473ef1c396474916ad",
+    "archivos": [
+      {
+        "nombre": "Bytes.java",
+        "huella": "7abf39b2916c3ae08f62abe8afdf2b9f344c2c77917566e1cc35562f6d59e899"
+      },
+      {
+        "nombre": "Corta.java",
+        "huella": "655776eb3ace76f896815e749b0a9fcdc93ea5dcaca10c0a2b7f5200b6560cd9"
+      },
+      {
+        "nombre": "Trozos.java",
+        "huella": "d3f6efc27e9a30a8fe6689479c06be2a49ae4a1e62cc257bc1e8ae4aeff900c2"
+      },
+      {
+        "nombre": "nota.txt",
+        "huella": "d8f0d4cc122ba9ba5091aaeaf10b1c9c3e556a100f289ef219e2a947fbc49314"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:05:46.285Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bytes",
+      "orden": "javac Bytes.java && java Bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "97 195 177 111 10 \n97 241 111 10 \n",
+      "errores": ""
+    },
+    {
+      "id": "corta",
+      "orden": "printf '\\012\\024\\377\\036' > datos.bin && javac Corta.java && java Corta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "trozos",
+      "orden": "javac Trozos.java && java Trozos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a��o\n",
+      "errores": ""
+    }
+  ]
+}

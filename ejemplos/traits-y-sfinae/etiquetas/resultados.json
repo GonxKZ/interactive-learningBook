@@ -1,0 +1,38 @@
+{
+  "id": "traits-y-sfinae/etiquetas",
+  "huella": "ed4039cc5f121208b14951904c898d8d465cfb78e7986a94323012b872df6801",
+  "huellas": {
+    "manifiesto": "7650d470d9ec1d0473a048cb51edb6276f764329525bf87e4295e58d664b2977",
+    "archivos": [
+      {
+        "nombre": "avanzar.cpp",
+        "huella": "baf48e92380ad119e81fe1210dc317f8c02ed13e5eed8a34de108f0412625009"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:04:20.904Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "avanzar",
+      "orden": "g++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de un salto: 4\nde uno en uno: 4\n",
+      "errores": ""
+    },
+    {
+      "id": "avanzar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de un salto: 4\nde uno en uno: 4\n",
+      "errores": ""
+    }
+  ]
+}

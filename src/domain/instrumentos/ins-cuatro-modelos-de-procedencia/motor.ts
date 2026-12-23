@@ -104,7 +104,54 @@ export function duenos({ dudas }: EstadoDeModelo, procedencia: Procedencia): rea
 const enLista = (textos: readonly string[]): string =>
   textos.length < 2 ? textos.join('') : `${textos.slice(0, -1).join(', ')} y ${textos.slice(-1).join('')}`;
 
-function narrarPaso({ instruccion, antes, despues }: Suceso): string {
+/** Los modelos, nombrados dentro de una frase. */
+export const nombrar = (modelos: readonly Modelo[]): string =>
+  enLista(modelos.map((modelo) => (modelo === 'concreto' ? 'el modelo de direcciones' : NOMBRES[modelo])));
+
+/** Lo que cambia sin que nadie se queje: qué memoria se expone y de quién pasa a ser un puntero. */
+function narrarDeQuienEs({
+  antes: { 'pnvi-ae-udi': antes },
+  despues: { 'pnvi-ae-udi': despues },
+}: Suceso): string {
+  const nuevas = despues.expuestas.filter((variable) => !antes.expuestas.includes(variable));
+  const punteros = PUNTEROS.flatMap((nombre) => {
+    const valor = despues.punteros[nombre];
+    if (valor?.procedencia.clase !== 'dudosa') return [];
+    const eran = antes.dudas[valor.procedencia.duda]?.length ?? 0;
+    const mismo = antes.punteros[nombre] === valor;
+    return [{ nombre: codigo(nombre), mismo, eran, son: duenos(despues, valor.procedencia) }];
+  });
+  const dudosos = punteros.filter(({ mismo, son }) => !mismo && son.length > 1);
+  const decididos = punteros.filter(({ eran, son }) => eran > 1 && son.length === 1);
+  const suyo = decididos.flatMap(({ son }) => son)[0];
+  return [
+    ...(nuevas.length === 0
+      ? []
+      : [` En PNVI-ae-udi, además, la memoria de ${enLista(nuevas.map(codigo))} queda expuesta.`]),
+    ...dudosos.map(
+      ({ nombre, son }) =>
+        ` En PNVI-ae-udi, ${nombre} puede ser de ${son.map(codigo).join(' o de ')}. Se decidirá al usarlo.`,
+    ),
+    ...(suyo === undefined
+      ? []
+      : [
+          ` En PNVI-ae-udi queda decidido que ${enLista(decididos.map(({ nombre }) => nombre))} ${decididos.length > 1 ? 'son' : 'es'} de ${codigo(suyo)}.`,
+        ]),
+  ].join('');
+}
+
+/** Qué hace la instrucción en los modelos que la aceptan. Si alguno ya estaba parado, dice cuáles la ejecutan. */
+function narrarLoQueVale({ instruccion, antes, despues }: Suceso, siguen: readonly Modelo[]): string {
+  const imprime = siguen.map((modelo) => despues[modelo].leido)[0];
+  const lee = instruccion.clase === 'lee' && typeof imprime === 'number';
+  const todos = MODELOS.every((modelo) => antes[modelo].falta === null);
+  if (todos) return lee ? `imprime ${String(imprime)} en los cuatro modelos.` : 'no rompe ninguna regla.';
+  const quien = siguen.length === 1 ? `solo lo ejecuta ${nombrar(siguen)}` : `lo ejecutan ${nombrar(siguen)}`;
+  return `${quien}, ${lee ? `e imprime ${String(imprime)}` : 'y no rompe ninguna regla'}.`;
+}
+
+function narrarPaso(suceso: Suceso): string {
+  const { instruccion, antes, despues } = suceso;
   const hecho = codigo(enC(instruccion));
   if (MODELOS.every((modelo) => antes[modelo].falta !== null))
     return `${hecho} ya no lo ejecuta ningún modelo. Todos habían dejado de responder del programa.`;
@@ -113,21 +160,18 @@ function narrarPaso({ instruccion, antes, despues }: Suceso): string {
     return falta === null || antes[modelo].falta !== null ? [] : [{ modelo, motivo: porQueFalla(falta) }];
   });
   const siguen = MODELOS.filter((modelo) => despues[modelo].falta === null);
-  const nuevas = despues['pnvi-ae-udi'].expuestas.filter(
-    (variable) => !antes['pnvi-ae-udi'].expuestas.includes(variable),
-  );
-  const expone =
-    nuevas.length === 0
-      ? ''
-      : ` Con PNVI-ae-udi, además, la memoria de ${enLista(nuevas.map(codigo))} queda expuesta.`;
-  if (caen.length === 0) return `${hecho} no rompe ninguna regla.${expone}`;
-  const motivos = [...new Set(caen.map(({ motivo }) => motivo))].map(
-    (motivo) =>
-      `Con ${enLista(caen.filter((caida) => caida.motivo === motivo).map(({ modelo }) => NOMBRES[modelo]))}, ${motivo}.`,
-  );
+  const deQuienEs = narrarDeQuienEs(suceso);
+  if (caen.length === 0) return `${hecho} ${narrarLoQueVale(suceso, siguen)}${deQuienEs}`;
+  const motivos = [...new Set(caen.map(({ motivo }) => motivo))].map((motivo, cual) => {
+    const suyos = caen.filter((caida) => caida.motivo === motivo).map(({ modelo }) => modelo);
+    const donde = suyos.length === MODELOS.length ? 'los cuatro modelos' : nombrar(suyos);
+    return cual === 0 ? `es comportamiento indefinido en ${donde}: ${motivo}.` : `En ${donde}, ${motivo}.`;
+  });
   const resto =
-    siguen.length === 0 ? '' : ` Sigue definido con ${enLista(siguen.map((modelo) => NOMBRES[modelo]))}.`;
-  return `${hecho} es comportamiento indefinido. ${motivos.join(' ')}${resto}${expone}`;
+    siguen.length === 0
+      ? ''
+      : ` ${siguen.length === 1 ? 'Solo lo acepta' : 'Lo aceptan'} ${nombrar(siguen)}.`;
+  return `${hecho} ${motivos.join(' ')}${resto}${deQuienEs}`;
 }
 
 const categoria = 'ilustracion' as const;
@@ -252,7 +296,12 @@ function examinar({ modelos }: Pick<Estado, 'modelos'>, id: string): PiezaViva |
         padre: null,
         nombre: NOMBRES[modelo],
         categoria,
-        valor: estado.falta === null ? 'definido' : `indefinido: ${porQueFalla(estado.falta)}`,
+        valor:
+          estado.falta !== null
+            ? `indefinido: ${porQueFalla(estado.falta)}`
+            : estado.leido === null
+              ? 'definido'
+              : `definido, y ha leído ${String(estado.leido)}`,
         explicacion: REGLAS[modelo],
         partes: partesDe(modelo, estado),
         relaciones: [],

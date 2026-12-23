@@ -1,0 +1,43 @@
+{
+  "id": "unsafe-rust/ej-pila",
+  "titulo": "Dos funciones más para la pila, sin unsafe",
+  "archivos": [
+    "pila.rs"
+  ],
+  "pasos": [
+    {
+      "id": "olvida",
+      "titulo": "Con olvida",
+      "orden": "miri -Zmiri-ignore-leaks pila.rs -- olvida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[]"
+        }
+      }
+    },
+    {
+      "id": "fuga",
+      "titulo": "Con olvida, mirando también lo que se pierde",
+      "orden": "miri pila.rs -- olvida",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "[]"
+        }
+      }
+    },
+    {
+      "id": "llena",
+      "titulo": "Con llena",
+      "orden": "miri pila.rs -- llena",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "uninitialized"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,690 @@
+Este programa llama con dos números a una función que no recibe ninguno.
+
+<Codigo ejemplo="historia-de-c/dos-ediciones" archivo="area.c" />
+
+Se lo damos a dos compiladores al día, GCC 15.2 y Clang 21, en la misma máquina y sin pedirles nada especial. Apuesta antes de seguir.
+
+<Predice id="area-dos-compiladores" pregunta="¿Qué hacen con él?">
+  <Opcion>Los dos se niegan a compilarlo</Opcion>
+  <Opcion>Los dos lo compilan, y el programa imprime 12</Opcion>
+  <Opcion correcta>GCC se niega y Clang lo compila</Opcion>
+  <Opcion>Clang se niega y GCC lo compila</Opcion>
+  <Respuesta>
+
+GCC dice que sobran argumentos y no hace ningún programa.
+
+<Salida ejemplo="historia-de-c/dos-ediciones" paso="gcc" />
+
+Clang avisa y sigue adelante. El programa que sale imprime 12.
+
+<Salida ejemplo="historia-de-c/dos-ediciones" paso="clang" />
+
+  </Respuesta>
+</Predice>
+
+Podrías pensar que GCC es más estricto. Pídele a cada uno lo contrario con una opción, `-std`, y los papeles se cambian. Con `-std=c17`, GCC compila `area.c` sin un solo aviso.
+
+<Salida ejemplo="historia-de-c/dos-ediciones" paso="gcc-c17" />
+
+Con `-std=c23`, Clang lo rechaza.
+
+<Salida ejemplo="historia-de-c/dos-ediciones" paso="clang-c23" />
+
+Ninguno de los dos se ha equivocado. Cada uno obedece a un documento, y son dos documentos distintos. En el de 2018, unos paréntesis vacíos no le dan al compilador nada con lo que comparar las llamadas. En el de 2024, los mismos paréntesis dicen que a esa función no se le puede pasar nada. Alguien escribió esas dos reglas, alguien votó la segunda y las dos se pueden leer. Lo que sigue es el camino hasta ellas, y al final habrás leído los párrafos exactos.
+
+## Cada compilador trae puesta una edición
+
+<Desarrolla tema="comprobar-en-compiladores" />
+
+De C se han publicado varias ediciones, y la opción `-std` elige con cuál trabaja el compilador. Si no la escribes, elige él. Para saber cuál ha elegido hay un nombre que el compilador define solo, sin que nadie lo declare, y que vale un número con el año y el mes de la edición.
+
+<Codigo ejemplo="historia-de-c/que-edicion" archivo="edicion.c" />
+
+`#ifdef` pregunta si ese nombre existe. Si existe, se compila el primer `printf`, y si no, el segundo. Sin elegir edición, nuestros dos compiladores contestan esto.
+
+<Salida ejemplo="historia-de-c/que-edicion" paso="sin-elegir" />
+
+Ahí está la diferencia del principio. <Epi c="observacion">GCC 15.2 trabaja con C23 si no se le dice otra cosa, y Clang 21, con C17.</Epi> Un programa que alguien compiló hace unos años con un `gcc area.c` puede dejar de compilar al actualizar GCC, sin que nadie haya tocado el programa. Por eso conviene escribir siempre la edición en la orden.
+
+Si pasamos por todas, salen los mismos números en los dos, menos en la última.
+
+<Salida ejemplo="historia-de-c/que-edicion" paso="gcc" />
+
+La primera no tiene el nombre, porque se inventó con la enmienda de 1995 <F id="07-spec-2018-wg14-c17-n2310" en="nota 182" />. Y `c2y` es la edición que se está escribiendo. Su borrador pone `202ymmL`, con las letras en el sitio de las cifras que faltan <F id="07-spec-2026-wg14-c2y-n3998" en="anexo M.2" />. Cada compilador se ha inventado un valor provisional, 202500 en GCC y 202400 en Clang, así que no sirve para compararlos.
+
+Tampoco conviene fiarse demasiado de los otros. El número dice a qué edición aspira el compilador, y tenerla entera lleva años. Los dos proyectos publican una tabla con cada novedad y la versión en la que la añadieron. En la de Clang, C23, C17 y C11 siguen marcadas como parciales, y C99 está completa desde Clang 17 <F id="07-spec-2026-clang-c-status" en="tabla del principio" />. GCC llama «experimental e incompleto» a lo que tiene de C2y <F id="07-spec-2026-gcc-c-status" en="«C2y Support in GCC»" />.
+
+<Nota titulo="Con añadidos y sin ellos">
+
+Lo que traen puesto los dos es la edición más unos cuantos añadidos suyos, que se piden también con `-std=gnu23` o `-std=gnu17`. Con `-std=c23` se quitan los que chocan con la norma, y con `-pedantic-errors` se rechaza casi todo lo que la norma no permite. Es la forma de saber si un programa depende de tu compilador.
+
+</Nota>
+
+## Un libro hizo de norma durante más de diez años
+
+<Desarrolla tema="de-kr-a-c89" />
+
+Al principio no había ningún documento oficial. <Hito id="ms-1972-ritchie-c-language">C</Hito> era lo que aceptaba el compilador de Dennis Ritchie (<C id="de-cpl-a-c">De CPL a C</C>). En 1978, Brian Kernighan y él publicaron *The C Programming Language*, con un manual de referencia en un apéndice, y ese libro, que todo el mundo llama K&R, sirvió de norma durante más de diez años <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="«Portability», p. 9" />.
+
+A principios de los ochenta, casi todos los compiladores salían de uno, el de Steve Johnson (<Hito id="ms-1978-johnson-pcc-portable-compiler">pcc</Hito>), y las dudas se resolvían probando. En 1985 había ya muchos escritos por separado. Ritchie cuenta que en 1982 estaba claro que el libro no bastaba <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="«Growth in Usage» y «Standardization», p. 10" />. No mencionaba `void` ni `enum`, que se habían añadido después, y en muchos detalles no era lo bastante preciso. Además, C empezaba a usarse en contratos de empresas y del gobierno, y ahí pesaba que hubiera un texto oficial. En el verano de 1983, la organización de normas de Estados Unidos, ANSI, formó un comité, el X3J11.
+
+El encargo era describir el C que ya existía. En las palabras del propio comité, había que recoger «la definición común y existente de C» <F id="04-especificacion-2003-wg14-c99-rationale" en="§0, p. 1" />. La norma salió a finales de 1989, y al año siguiente la adoptó la organización internacional, ISO, con el número 9899. Por eso la misma edición se llama C89 y también C90. Además del lenguaje describía una biblioteca, que es donde se fue buena parte del trabajo. Hasta entonces, `printf` era cosa de Unix.
+
+### El único cambio importante venía de C++
+
+Según Ritchie, el comité cambió una sola cosa importante del lenguaje <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 10" />. En K&R, para usar una función de otro archivo se escribía `double sin();`. Decía que `sin` devuelve un `double` y callaba qué recibe. El comité copió de C++ la forma `double sin(double);`, con el tipo de cada parámetro. Una declaración así es un *prototipo*.
+
+Con este par de archivos se ve qué se gana. La función suma dos enteros y está escrita a la manera de K&R, con los tipos de los parámetros entre los paréntesis y la llave.
+
+<Codigo ejemplo="historia-de-c/sin-prototipo" archivo="suma.c" />
+
+El otro archivo la declara sin decir qué recibe y la llama dos veces, la segunda con números decimales.
+
+<Codigo ejemplo="historia-de-c/sin-prototipo" archivo="antes.c" resalta="3" />
+
+<Predice id="suma-de-decimales" pregunta="¿Qué imprime la segunda llamada, `suma(2.0, 3.0)`?">
+  <Opcion>5, porque 2,0 y 3,0 se convierten en 2 y 3</Opcion>
+  <Opcion>No llega a compilar</Opcion>
+  <Opcion>0, porque los enteros están en los bytes que valen cero</Opcion>
+  <Opcion correcta>Un número distinto cada vez</Opcion>
+  <Respuesta>
+
+Lo hemos ejecutado tres veces. El 5 de la primera llamada sale siempre, y el otro número no se repite.
+
+<Salida ejemplo="historia-de-c/sin-prototipo" paso="antes" />
+
+  </Respuesta>
+</Predice>
+
+El compilador ha hecho lo que le han dicho. Nadie le ha dicho que `suma` quiere enteros, así que prepara dos `double`. Míralo en el ensamblador, que aquí enseña solo las líneas que colocan los argumentos.
+
+<Salida ejemplo="historia-de-c/sin-prototipo" paso="ensamblador" />
+
+<Epi c="abi">En x86-64 con Linux, los dos primeros enteros viajan en `edi` y `esi`, y los dos primeros decimales, en `xmm0` y `xmm1`</Epi> (<C id="llamadas-y-pila">Llamar y volver</C>). En la primera llamada, `suma` busca en `edi` y `esi` y encuentra 2 y 3. En la segunda, los números están en `xmm0` y `xmm1`. `suma` mira donde siempre y suma lo que haya dejado allí la llamada anterior a `printf`. Nadie ha avisado de nada, porque el compilador ve un archivo cada vez.
+
+Con el prototipo, el compilador convierte 2,0 en 2 y 3,0 en 3 antes de llamar.
+
+<Codigo ejemplo="historia-de-c/sin-prototipo" archivo="ahora.c" resalta="3" />
+
+<Salida ejemplo="historia-de-c/sin-prototipo" paso="ahora" />
+
+Prohibir la forma antigua habría dejado sin compilar casi todo el C que había. El comité dejó las dos, y Ritchie habla de un compromiso «inevitable» <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 10" />. Si `f(int)` dice qué recibe la función y `f(void)` dice que no recibe nada, `f()` se quedó con el significado de siempre, no decir nada.
+
+La idea era que durara poco. El comité escribió que confiaba en que el estilo nuevo se extendiera y en que «alguna futura norma de C» pudiera retirar el viejo <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.11.6" />. Esa norma ha sido C23, 35 años después. Nuestros dos compiladores discuten por eso, porque uno trabaja con el compromiso y el otro sin él.
+
+### Las reglas para tocar un lenguaje que ya usa todo el mundo
+
+El comité publicó también sus razones, en un documento aparte que se llama *Rationale* y que se ha seguido manteniendo. Empieza con una lista de principios <F id="04-especificacion-2003-wg14-c99-rationale" en="§0, pp. 2 a 4" />. Tres de ellos explican casi todo lo que viene después.
+
+- «El código existente importa, las implementaciones existentes no.» Si hay que molestar a alguien, que sea a quien hace compiladores.
+- «Evitar los cambios callados.» Es peor cambiar el significado de un programa que seguirá compilando que hacerlo dejar de compilar. En el segundo caso, al menos te enteras.
+- «Una norma es un tratado entre quien implementa y quien programa.» Cada parte sabe qué puede exigir y qué tiene que dar.
+
+En 1994 añadieron otro que verás cumplirse cada vez que aparezca una novedad. Solo se aceptan ideas que ya se hayan probado en algún sitio.
+
+Con esas reglas se han hecho <Hito id="ms-2024-c99-c11-c23-evolution">todas las ediciones que siguieron</Hito>. Contando la primera son cinco, más una enmienda. Señala cualquiera para ver qué trajo y en qué documento se lee.
+
+<Lamina id="lam-linea-de-las-normas-de-c" recorrido="de-una-edicion-a-otra" />
+
+## Lo que C99 dejó entrar y lo que dejó de perdonar
+
+<Desarrolla tema="c95-y-c99" />
+
+La primera ampliación fue pequeña. En 1995 se añadió una enmienda, que se suele llamar C95, con funciones para caracteres que no caben en un byte y con otra forma de escribir signos como las llaves, que faltaban en los juegos de caracteres de algunos países <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo M.5" /> <F id="04-especificacion-2003-wg14-c99-rationale" en="§5.2.1.1" />.
+
+C99 sí cambió la manera de escribir C. Este programa junta unas cuantas de sus novedades y no tiene ni un aviso con `-std=c99`.
+
+<Codigo ejemplo="historia-de-c/c99-visto-por-c90" archivo="novedades.c" />
+
+Hoy parece C corriente. Dáselo a un compilador que solo sepa C90 y protestará en casi todas las líneas.
+
+<Salida ejemplo="historia-de-c/c99-visto-por-c90" paso="c90" />
+
+De arriba abajo, estas son las novedades.
+
+- **`long long`** es un entero con 64 bits como mínimo <F id="07-spec-2007-wg14-c99-n1256" en="§5.2.4.2.1" />. Un `long` puede tener 32, y en Windows los tiene.
+- **`//`** empieza un comentario que acaba con la línea. En C90 esas dos barras son un error.
+- **`int cuadrados[cuantos]`** es un array cuyo tamaño se decide al ejecutar. Vive en la pila, y nadie te avisa si no cabe.
+- **`for (int i = 0; …)`** declara la variable dentro del bucle. En C90, todas las declaraciones de un bloque van al principio, y tres de los diez errores son por eso.
+- **`{ .y = 2, .x = 1 }`** da valores nombrando los miembros, en cualquier orden y sin contar posiciones.
+- **`(struct punto){ 5, 6 }`** crea un objeto sin nombre en mitad de una expresión. Ya lo conoces de <C id="structs-por-dentro">Una struct por dentro</C>.
+- **`uint16_t`**, de `<stdint.h>`, es un entero de 16 bits justos. De esta GCC no protesta, porque la cabecera está en la máquina aunque la edición no la tenga.
+
+La lista entera es más larga <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo M.5" />. En otros capítulos aparecen tres que casi no se ven y pesan mucho, `inline` (<C id="optimizacion">Optimizar sin cambiar el significado</C>), `restrict` y las reglas de con qué tipo se puede leer cada objeto (<C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C>). Y `_Bool`, que tiene un nombre tan raro por el primer principio. Muchos programas habían definido ya su propio `bool`, y una palabra nueva con ese nombre los habría roto. Los nombres que empiezan por guion bajo y mayúscula estaban reservados, así que ningún programa correcto los usaba. La cabecera `<stdbool.h>` ofrece `bool` a quien lo pida.
+
+### Usar una función sin declararla
+
+C99 también quitó cosas. C venía de lenguajes sin tipos y, cuando no le decías uno, ponía `int`. Se podía escribir `contador;` como declaración, y se podía llamar a una función que nadie había declarado. El compilador suponía que devolvía un `int` y seguía adelante.
+
+Aquí falta la línea que declara `duplicar`, que está en otro archivo. Pide memoria con `malloc`, copia allí el texto y devuelve la dirección.
+
+<Codigo ejemplo="historia-de-c/declaracion-implicita" archivo="olvido.c" resalta="4" />
+
+Con `-std=c90` se compila con un aviso.
+
+<Salida ejemplo="historia-de-c/declaracion-implicita" paso="c90" />
+
+Al ejecutarlo, Linux lo mata.
+
+<Salida ejemplo="historia-de-c/declaracion-implicita" paso="ejecutar" />
+
+`duplicar` ha devuelto una dirección de 64 bits. `main` cree que ha recibido un `int`, se queda con los 32 bits de abajo y los estira otra vez hasta 64 para tener un puntero. Esa dirección ya no es la del texto. En las máquinas en las que un `int` y un puntero medían lo mismo funcionaba, y por eso el error podía pasar años escondido, hasta que alguien compilaba el programa en una máquina nueva.
+
+Con C99, el mismo descuido no compila.
+
+<Salida ejemplo="historia-de-c/declaracion-implicita" paso="c99" />
+
+Fíjate en qué hicieron. No cambiaron lo que significa el programa, que habría sido un cambio callado. Hicieron que la norma obligue a avisar. El *Rationale* dice que lo que se busca es garantizar ese diagnóstico, y que después el compilador puede seguir si quiere <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.5.2.2" />.
+
+## C11 admite que hay más de un hilo
+
+<Desarrolla tema="c11-y-c17" />
+
+Hasta 2011, la norma de C describía una máquina que hace una cosa detrás de otra. Se escribían programas con hilos, y mucho, con bibliotecas de fuera. Si dos hilos tocaban la misma variable, la norma no decía nada. El compilador, que solo respondía ante la norma, podía reordenar las escrituras como si el otro hilo no existiera.
+
+C11 contó por primera vez cuándo ve un hilo lo que ha escrito otro, y añadió variables que se pueden tocar a la vez, en `<stdatomic.h>`, y funciones para crear hilos, en `<threads.h>` <F id="04-especificacion-2011-wg14-c11-n1570" en="prólogo, párr. 6" />. Es su aportación más importante y tiene capítulo propio (<C id="orden-de-la-memoria">El orden que nadie prometió</C>).
+
+Otras dos se entienden con un programa corto.
+
+<Codigo ejemplo="historia-de-c/elegir-por-tipo" archivo="tipos.c" />
+
+`_Generic` mira el tipo de lo que hay delante de la coma y se queda con la expresión de su mismo tipo <F id="04-especificacion-2011-wg14-c11-n1570" en="§6.5.1.1" />. Lo hace al compilar, y en el programa no queda rastro de la elección.
+
+<Salida ejemplo="historia-de-c/elegir-por-tipo" paso="ejecutar" />
+
+`c` es un `char`, y `c + 1` ya es un `int`, porque C convierte los enteros pequeños antes de operar (<C id="enteros">Cómo se guarda un entero</C>). `_Generic` deja ver esas conversiones, que de otro modo no se notan. `_Static_assert` comprueba una condición al compilar y, si no se cumple, para ahí y enseña el mensaje. Y la `union` de dentro de `struct medida` no tiene nombre, así que se escribe `m.real` en lugar de `m.valor.real`.
+
+### Una función que no se podía usar bien
+
+`gets` lee una línea del teclado y la guarda en el array que le das. Lo que no le puedes decir es cuánto mide el array.
+
+<Codigo ejemplo="historia-de-c/gets" archivo="saluda.c" />
+
+Con `Ana` funciona. Con `Maximiliano`, que son once letras para un array de ocho, sigue escribiendo por encima de lo que haya detrás.
+
+<Salida ejemplo="historia-de-c/gets" paso="largo" />
+
+Al programa lo ha parado una comprobación que GCC pone por su cuenta (<C id="dificultar-el-ataque">Ponérselo difícil al atacante</C>). Sin ella, quien elige lo que se teclea elige también qué se escribe en la pila. No hay ninguna forma correcta de llamar a `gets`, porque el tamaño de la línea lo decide quien está al otro lado. C11 la quitó de la norma <F id="04-especificacion-2011-wg14-c11-n1570" en="prólogo, párr. 6" />, y el mismo archivo deja de compilar.
+
+<Salida ejemplo="historia-de-c/gets" paso="c11" />
+
+GCC propone `fgets`, que recibe el tamaño y se para a tiempo.
+
+### Partes que se pueden no tener
+
+C11 dejó más cosas a elección de cada compilador, y entre ellas algunas que C99 obligaba a tener <F id="04-especificacion-2011-wg14-c11-n1570" en="prólogo, párr. 6" />. Los arrays que deciden su tamaño al ejecutar son una. Los hilos de `<threads.h>`, otra. Y otra es el anexo K, con versiones de las funciones de texto que reciben el tamaño del destino, como `strcpy_s`. Un programa puede preguntar por cada una con su propio nombre <F id="04-especificacion-2011-wg14-c11-n1570" en="§6.10.8.3" />.
+
+<Codigo ejemplo="historia-de-c/anexo-k" archivo="acotada.c" />
+
+<Salida ejemplo="historia-de-c/anexo-k" paso="preguntar" />
+
+<Epi c="observacion">La biblioteca de este Linux, glibc 2.43, no trae el anexo K.</Epi> Estar en la norma y estar en tu máquina son dos cosas, y con las partes opcionales la diferencia no se arregla con esperar.
+
+C17 vino después sin cambios importantes. Su historial dice que solo hubo «correcciones técnicas y aclaraciones» <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo M.3" />. Un documento de varios cientos de páginas también tiene erratas, y a veces dos párrafos se contradicen. Ninguna función ni ninguna palabra del lenguaje es nueva. Lo que sí hizo fue apuntar dos cosas más en la lista de las que se podrán retirar, y una de ellas la verás al final del capítulo.
+
+## C23 pone palabras donde había trucos
+
+<Desarrolla tema="c23" />
+
+La edición vigente es ISO/IEC 9899:2024, que todo el mundo llama C23, y es la que usa este libro mientras no diga otra cosa. Su lista de novedades ocupa más de dos páginas <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo M.2" />, y leída de corrido parece un cajón de sastre. Hay un orden si te fijas en qué se hacía antes. La mayoría dan una forma directa de hacer algo que quienes programan en C ya hacían con un rodeo, con una macro, con otro programa o confiando en un añadido de su compilador. Las que siguen están agrupadas por el rodeo que quitan.
+
+### Constantes que lo son de verdad
+
+Este programa parece correcto. `LADOS` no puede cambiar, y sirve para dar tamaño a un array.
+
+<Codigo ejemplo="historia-de-c/constantes" archivo="con-const.c" resalta="3-4" />
+
+<Salida ejemplo="historia-de-c/constantes" paso="const-gcc" />
+
+En C, `const` promete que el programa no va a escribir en la variable. No promete que el compilador sepa su valor. Clang lo acepta como un favor, y con `-pedantic` avisa de que es un añadido suyo. El rodeo de siempre era `#define LADOS 3`, un nombre sin tipo que el preprocesador cambia por un 3 en todo el archivo. C23 trae `constexpr` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.2" />, que obliga a que el valor se conozca al compilar.
+
+<Codigo ejemplo="historia-de-c/constantes" archivo="con-constexpr.c" resalta="3" />
+
+Con el puntero nulo pasaba algo parecido. `NULL` se define en la biblioteca, y la norma permite que sea un `0` corriente <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.21, párr. 4 y §6.3.2.3, párr. 3" />. Si se lo pasas a una función con argumentos variables, como `printf`, puede viajar un entero de 4 bytes donde se espera una dirección de 8. `nullptr` es una palabra del lenguaje con un tipo propio, `nullptr_t`, que ocupa lo mismo que un puntero a `char` y guarda los mismos bits que uno nulo <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.4.6 y §7.21.2, párr. 3" />.
+
+### Tipos a la medida del problema
+
+<Codigo ejemplo="historia-de-c/bits-exactos" archivo="bits.c" />
+
+<Salida ejemplo="historia-de-c/bits-exactos" paso="ejecutar" />
+
+`unsigned _BitInt(12)` es un entero sin signo de doce bits. Si vale 4095 y le sumas uno con `++`, vuelve a cero, que es lo que hace el campo de doce bits de un aparato. Antes había que usar un entero más ancho y borrar a mano los bits que sobraban.
+
+<Diseccion id="dis-bitint" />
+
+`enum color : uint8_t` fija cuánto ocupa la enumeración, que hasta entonces elegía el compilador. `1'000'000` se lee mejor que `1000000`. `0b` escribe números en binario, y `%b` los imprime. El tipo de la enumeración, el separador y el `0b` ya estaban en C++ <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.7.1 y §5.13.2" />, y así cumplen el principio de 1994.
+
+También vienen de fuera `typeof(x)`, que nombra el tipo de una expresión, y `auto`, que pone a una variable el tipo de su valor inicial. Los compiladores tenían el primero desde hacía años. El segundo se parece al de C++, y su capítulo es <C id="deduccion-con-auto">Lo que deducen auto y decltype</C>.
+
+### Un archivo entero dentro del programa
+
+Un juego necesita sus imágenes y el programa de un aparato necesita su tipo de letra. Para llevarlos dentro del ejecutable se usaba otro programa, que convertía el archivo en una lista enorme de números escrita en C, y el compilador tenía que leer esa lista número a número. `#embed` lo hace en una línea.
+
+<Diseccion id="dis-embed" />
+
+<Codigo ejemplo="historia-de-c/incrustar" archivo="firma.c" />
+
+El archivo `datos.bin` contiene `ABCDEFGH`. En el archivo objeto están sus cuatro primeros bytes, 41, 42, 43 y 44 en hexadecimal, tal como estaban en el disco.
+
+<Salida ejemplo="historia-de-c/incrustar" paso="objeto" />
+
+El compilador trata esos bytes como los de cualquier array, y eso le deja hacer cosas que llaman la atención. En estos rayos X, el programa se incluye a sí mismo. Se lleva dentro los dieciséis primeros caracteres de su propio texto, `const unsigned c`.
+
+<Predice id="primero-de-si-mismo" pregunta="La función `primero` devuelve `principio[0]`. Con `-O2`, ¿cuántas veces lee la memoria?">
+  <Opcion>Una, para traer el byte</Opcion>
+  <Opcion>Dos, una para la dirección y otra para el byte</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+
+Devuelve 99 directamente, que es el código de la letra `c`. El compilador conoce el contenido del archivo y ha hecho la cuenta antes que el programa.
+
+  </Respuesta>
+</Predice>
+
+<RayosX id="rx-embed-a-bytes" />
+
+`cualquiera` sí tiene que ir a la memoria, porque el índice no se sabe hasta que alguien la llama.
+
+### Borrar una clave de verdad
+
+Una función pide una contraseña, la usa y, antes de volver, la borra de la pila con `memset`. Hay dos versiones, y la segunda usa una función nueva de C23.
+
+<Codigo ejemplo="historia-de-c/borrar-la-clave" archivo="borrar.c" />
+
+<Predice id="memset-que-desaparece" pregunta="Compilamos con `-O2` y miramos qué funciones llama cada versión. ¿Qué falta?">
+  <Opcion>Nada, las dos borran la clave</Opcion>
+  <Opcion correcta>En la primera falta el borrado</Opcion>
+  <Opcion>En la segunda falta el borrado</Opcion>
+  <Opcion>En las dos, porque `clave` deja de existir al volver</Opcion>
+  <Respuesta>
+
+`con_memset` pide la clave, entra y vuelve. El `memset` no está.
+
+<Salida ejemplo="historia-de-c/borrar-la-clave" paso="gcc" />
+
+  </Respuesta>
+</Predice>
+
+El compilador razona que nadie va a leer `clave` después del `memset`, así que esa escritura no se nota y se puede quitar. Clang hace lo mismo. Con las reglas de la norma tienen razón, y la contraseña se queda en la pila hasta que algo la pise. `memset_explicit` escribe lo mismo, y la norma dice que su propósito es que esa información quede inaccesible <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.26.6.2, párr. 2" />. Una nota al pie explica la intención, que la escritura se haga siempre aunque se optimice. En la salida se llama `__memset_explicit_chk`. <Epi c="observacion">Es la versión de glibc que antes de escribir comprueba que lo que se borra cabe en el array, y en Ubuntu GCC la pone al optimizar.</Epi> La llamada a `__stack_chk_fail`, que está en las dos, es la comprobación de la pila de antes.
+
+<Nota titulo="Lo demás de C23, en pocas líneas">
+
+Los atributos se escriben entre dobles corchetes. `[[nodiscard]]` hace que el compilador avise si no miras lo que devuelve una función, y `[[fallthrough]]`, que no avise si un `case` cae en el siguiente a propósito. `unreachable()` le dice que por ahí no se pasa nunca (<C id="comportamiento-indefinido">Comportamiento indefinido</C>). `<stdckdint.h>` suma avisando de si el resultado cabe, y `<stdbit.h>` cuenta y busca bits. `strdup`, que venía de POSIX, ya es de C.
+
+</Nota>
+
+### Un cambio que no avisa
+
+Desde C23, `bool`, `true` y `false` son palabras del lenguaje, como `int`, y no hace falta incluir nada. Este programa incluye `<stdbool.h>`, así que compila en todas las ediciones desde C99.
+
+<Codigo ejemplo="historia-de-c/lo-que-mide-true" archivo="verdadero.c" />
+
+<Predice id="lo-que-mide-true" pregunta="Lo compilamos con `-std=c17` y con `-std=c23`, pidiendo todos los avisos. ¿Qué pasa?">
+  <Opcion>Imprime 1 las dos veces</Opcion>
+  <Opcion>Imprime 4 las dos veces</Opcion>
+  <Opcion correcta>Imprime 4 y después 1, y nadie avisa</Opcion>
+  <Opcion>Imprime 4 y después 1, y el compilador avisa del cambio</Opcion>
+  <Respuesta>
+
+Con C17, en GCC y en Clang, 4. Con C23, en los dos, 1. Sin ningún aviso.
+
+<Salida ejemplo="historia-de-c/lo-que-mide-true" paso="c17" />
+
+<Salida ejemplo="historia-de-c/lo-que-mide-true" paso="c23" />
+
+  </Respuesta>
+</Predice>
+
+<Epi c="norma">En C17, `true` es un nombre que `<stdbool.h>` cambia por la constante entera 1</Epi> <F id="07-spec-2018-wg14-c17-n2310" en="§7.18, párr. 3" />, o sea, un `int` de 4 bytes. <Epi c="norma">En C23 es una constante de tipo `bool`</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.4.6, párr. 3" />, que ocupa uno. El mismo programa quiere decir otra cosa. Es justo lo que el principio de los cambios callados pide evitar, y el propio *Rationale* admite que a veces no se cumple y marca esos casos con las palabras QUIET CHANGE, en mayúsculas <F id="04-especificacion-2003-wg14-c99-rationale" en="§0, p. 3" />.
+
+Casi ningún programa mide `true`. Los que usan `_Generic` sí pueden notarlo, porque la macro `TIPO` de antes, con `TIPO(true)`, pasa de contestar `int` a contestar `otro`.
+
+## Lo que ya se puede probar de la edición siguiente
+
+<Desarrolla tema="c2y" />
+
+En enero de 2024, con C23 cerrada, empezó el trabajo en la siguiente. Nadie sabe el año en que saldrá, y por eso se llama C2y. Lo que hay es un texto que cambia después de cada reunión. El último que hemos leído se compiló el 21 de octubre de 2026 y se llama N3998 <F id="07-spec-2026-wg14-c2y-n3998" en="portada, p. i" />.
+
+Hemos escrito un programa de pocas líneas para siete cosas. Las seis primeras están en el borrador.
+
+- `countof` cuenta los elementos de un array con `_Countof(notas)`.
+- `si` declara una variable en la propia cabecera de un `if`.
+- `bucles` sale de dos bucles a la vez con `break filas`, porque el de fuera tiene un nombre.
+- `rangos` escribe `case 'a' ... 'm':`.
+- `octal` escribe quince en octal como `0o17`.
+- `contador` usa `__COUNTER__`, que da un número distinto cada vez que aparece.
+- `aplazar` usa `_Defer`, que deja una orden pendiente para cuando se salga del bloque.
+
+Este es el de los bucles.
+
+<Codigo ejemplo="historia-de-c/c2y-hoy" archivo="bucles.c" resalta="4,9" />
+
+Compilamos los siete de tres maneras con cada compilador. En la segunda columna se le pide que rechace lo que no sea C23.
+
+<Salida ejemplo="historia-de-c/c2y-hoy" paso="gcc" />
+
+<Salida ejemplo="historia-de-c/c2y-hoy" paso="clang" />
+
+<Instrumento id="ins-estado-de-c-en-compiladores" />
+
+Hay tres casos distintos. <Epi c="observacion">GCC 15.2 tiene los `if` con declaración y los bucles con nombre, y le falta `_Countof`. A Clang 21 le pasa al revés.</Epi> Nadie ha empezado por el mismo sitio. Los rangos, el octal y el contador están en los dos, y GCC tenía los rangos desde la versión 2.0 <F id="07-spec-2026-gcc-c-status" en="«Case range expressions»" />. Aquí la norma va detrás de los compiladores. Y `_Defer` no lo tiene ninguno, porque ni siquiera está en el borrador. Dentro de un rato verás dónde está.
+
+Si te preguntas para qué hace falta un operador que cuenta elementos, mira qué hace la división de siempre dentro de una función.
+
+<Codigo ejemplo="historia-de-c/cuantos-elementos" archivo="division.c" />
+
+<Salida ejemplo="historia-de-c/cuantos-elementos" paso="division" />
+
+El parámetro `notas` es un puntero, aunque esté escrito con corchetes (<C id="punteros-y-arrays">Punteros y arrays en C</C>). Mide 8 bytes, un `int` mide 4, y sale que en siete notas hay dos. `_Countof` solo acepta arrays.
+
+<Salida ejemplo="historia-de-c/cuantos-elementos" paso="operador" />
+
+<Diseccion id="dis-countof" />
+
+El borrador arregla también lo de antes. Una variable entera declarada con `const`, con un valor constante y que no se vea desde otros archivos, contará como una constante sin tener que escribir `constexpr` <F id="07-spec-2026-wg14-c2y-n3998" en="§6.6.1, párr. 8" />. Bastará con `static const int LADOS = 3;`. Todavía no lo tiene ninguno de los dos. Con `-std=c2y`, GCC 15.2 rechaza el array, y Clang 21 lo compila diciendo que es una extensión suya:
+
+<Salida ejemplo="historia-de-c/constantes" paso="c2y-clang" />
+
+## Cuatro papeles que se confunden
+
+<Desarrolla tema="cuatro-estatutos" />
+
+«Esto es C» se dice de cosas muy distintas. Sigue un rato a `_Countof` y verás cuatro.
+
+Empezó siendo una propuesta, un documento de unas páginas con un número, N3369, que pedía añadir un operador llamado `_Lengthof`. En la reunión de otoño de 2024 se aceptó y pasó al borrador. En febrero de 2025, otra propuesta, la N3469, le cambió el nombre <F id="07-spec-2026-wg14-c2y-n3998" en="portada, pp. ii y iii" />. Un <Define id="borrador-de-trabajo">borrador de trabajo</Define> es la norma entera con los cambios aceptados hasta un día concreto. Tiene número, se puede leer, y en la reunión siguiente puede cambiar, como se vio con el nombre.
+
+El equipo de Clang programó el operador mientras tanto, y salió en la versión 21. Los de GCC lo anuncian para la 16 <F id="07-spec-2026-gcc-c-status" en="«_Countof»" />. Y en la <Define id="norma-publicada">norma publicada</Define>, la que se ha votado y tiene número de ISO y año, no está. La última es C23. En ella, `_Countof` es solo un nombre reservado, por empezar con guion bajo y mayúscula, y no quiere decir nada.
+
+<Comparativa id="tab-cuatro-estatutos" titulo="De qué habla cada uno cuando dice «C»">
+
+| | Quién puede cambiarlo | Cómo se cita | Qué dice hoy de `_Countof` |
+|---|---|---|---|
+| **Norma publicada** | Nadie. Se publica otra edición | C23, §6.5.3.3, párr. 2 | Nada |
+| **Borrador de trabajo** | El comité, en cada reunión | N3998, §6.5.4.5 | Que cuenta los elementos de un array |
+| **Propuesta** | Quien la escribe | N3469 | Por qué se llama así |
+| **Compilador** | Su equipo, en cada versión | Clang 21 con `-std=c2y` | Lo compila Clang 21 y no GCC 15.2 |
+
+</Comparativa>
+
+Cuando leas en un foro que algo «está en C23», pregunta en cuál de los cuatro lo ha visto. Una propuesta con «C23» en el título pudo quedarse fuera. Un compilador puede aceptar algo con `-std=c23` que no está en C23, como acabas de ver en la primera columna de las dos tablas de arriba. La respuesta que vale es un número de párrafo.
+
+<Nota titulo="Por qué citamos N3220 en lugar de C23">
+
+La norma se vende, y no se puede copiar aquí. El comité publica gratis los borradores, y N3220 es casi el mismo texto. Su portada dice que es el primer borrador de C2y y que el único cambio respecto a C23 es una nota al pie. Para C17 se usa N2310, para C11, N1570, y para C99, N1256, que lleva dentro tres tandas de correcciones <F id="07-spec-2026-wg14-projects" en="«Revision of the C standard»" />.
+
+</Nota>
+
+## Publicar una idea sin meterla en la norma
+
+<Desarrolla tema="especificaciones-tecnicas" />
+
+Todo lo que entra en la norma se queda ahí décadas. `gets` tardó más de veinte años en salir. Cuando una idea parece buena y nadie la ha usado lo suficiente, hace falta un sitio intermedio.
+
+Ese sitio es la <Define id="especificacion-tecnica">especificación técnica</Define>, o TS, un documento que ISO publica aparte y que describe un añadido completo. Un compilador puede seguir la norma y no hacer caso de ninguna TS. Quien quiera la puede programar, y con lo que se aprenda se decide si pasa a la edición siguiente, si se cambia o si se olvida.
+
+La TS 25755 describe `_Defer`, el del séptimo de nuestros programas, y recomienda que se pueda escribir también `defer` <F id="04-especificacion-2026-wg14-defer-n3928" en="§6.2" />.
+
+<Codigo ejemplo="historia-de-c/c2y-hoy" archivo="aplazar.c" resalta="4" />
+
+Con ella, este programa imprimiría `hola` y después `adiós`, porque la orden aplazada se ejecuta al salir del bloque. La introducción explica que se escribe para que los recursos se liberen solos al acabar un ámbito, y que cada compilador y cada programa decidirán si la usan <F id="04-especificacion-2026-wg14-defer-n3928" en="Introducción" />. Su portada advierte de que todavía es un borrador, el N3928, y de que no se puede citar como especificación hasta que se publique. Aquí no podemos enseñarte qué imprime, porque ninguno de nuestros dos compiladores la tiene.
+
+<Salida ejemplo="historia-de-c/c2y-hoy" paso="aplazar" />
+
+C++ resuelve ese problema de otra manera, en <C id="raii">RAII</C>.
+
+La TS 6010 sí está publicada, desde mayo de 2025 <F id="07-spec-2026-wg14-projects" en="«TS 6010»" />. Dice de qué objeto sale cada puntero y qué se puede hacer con él, un asunto que la norma dejaba a medias y que cada compilador entendía a su modo. Está escrita como una lista de cambios sobre el texto de C17 <F id="04-especificacion-2024-wg14-ts6010-n3231" en="p. ii" />, y se cuenta entera en <C id="procedencia-de-punteros">De dónde viene un puntero</C>.
+
+El final puede ser cualquiera. Las tres primeras partes de la TS 18661, sobre coma flotante, están enteras en C23, y la cuarta, solo en parte <F id="07-spec-2026-wg14-projects" en="«TS 18661»" />. Las funciones del anexo K se publicaron primero aparte, en 2007, con otra clase de documento que se llama informe técnico, y C11 las adoptó sin obligar a nadie a tenerlas.
+
+## Quién decide, y cómo
+
+<Desarrolla tema="como-trabaja-wg14" />
+
+Detrás de cada una de esas decisiones hay un grupo de personas. Se llama <Define id="comite-wg14">WG14</Define>, por *Working Group 14*, y es el grupo de trabajo de ISO y de la otra gran organización internacional de normas, IEC, que se encarga de C. Quienes participan representan a los organismos de normas de sus países <F id="04-especificacion-2003-wg14-c99-rationale" en="§0, p. 1" />. El comité de Estados Unidos, el que empezó todo en 1983, se llamaba J11 cuando se hizo C99, y trabajaron juntos. Según contaba entonces, a J11 lo formaban unas veinte o treinta personas, entre ellas fabricantes, autores de compiladores, consultores y profesores.
+
+Cualquier cosa que se discuta tiene un número con una N delante, sea una propuesta, un acta o la norma entera. N3369, N3469, N3928 y N3998 salen de la misma lista. No dicen de qué trata el documento ni si se aceptó, solo en qué orden llegó.
+
+Una idea sigue este camino.
+
+1. Alguien escribe una propuesta con el texto exacto que hay que cambiar en la norma, y se le da un número.
+2. Se discute en una reunión. Puede volver a su autor varias veces.
+3. Si el comité la acepta, quien edita el borrador la incorpora y la apunta en la portada, debajo del nombre de la reunión. Así hemos sabido cuándo entró `_Countof`.
+4. Cuando se da por cerrada la edición, el texto se reparte a los países que son miembros, y votan. Para publicarlo hace falta que lo aprueben tres cuartas partes de los que votan <F id="04-especificacion-2011-wg14-c11-n1570" en="prólogo, párr. 3" />.
+
+Todo eso lleva años. En la portada de N3998 hay reuniones en Estrasburgo, Minneapolis, Graz, Brno y Ottawa, además de tres por internet, en menos de tres años, y la edición sigue sin fecha. Entre C99 y C11 pasaron doce años. Entre C17 y C23, seis.
+
+La página del comité tiene una tabla con cada edición, el borrador que más se le parece y las especificaciones en marcha <F id="07-spec-2026-wg14-projects" en="«Revision of the C standard»" />. Es el sitio donde mirar cuándo salió algo. Con cuidado, porque se escribe a mano. Al leerla para este capítulo hemos visto que C99 aparece fechada en 1999 en una lista y en 2000 en otra. Las dos hablan de la misma edición. Se adoptó en 1999 <F id="04-especificacion-2003-wg14-c99-rationale" en="§0, p. 1" />, y la segunda lista pone la publicación un año después.
+
+<Lamina id="lam-linea-de-las-normas-de-c" recorrido="un-operador" />
+
+## Buscar un párrafo y leerlo entero
+
+<Desarrolla tema="leer-la-norma-de-c" />
+
+Ya puedes contestar a la pregunta del principio por tu cuenta. Queríamos saber si `area(3, 4)` es correcto cuando `area` se ha escrito con los paréntesis vacíos.
+
+Un documento de más de setecientas páginas no se lee seguido. Está hecho para entrar por el índice, y las partes grandes son siempre las mismas <F id="04-especificacion-2024-wg14-c23-n3220" en="Introducción, párr. 3" />.
+
+- Las cuatro primeras cláusulas dan definiciones y dicen qué es seguir la norma.
+- La 5 habla del entorno, desde cómo se traduce un archivo hasta dónde empieza el programa.
+- La 6 es el lenguaje.
+- La 7 es la biblioteca, cabecera a cabecera.
+
+La nuestra es una pregunta sobre el lenguaje, y va de llamar a una función. En la cláusula 6 buscamos «Function calls», que es §6.5.3.3. Los apartados de esa cláusula tienen casi todos la misma forma, con unos títulos en negrita que conviene no saltarse. *Syntax* dice cómo se escribe. *Constraints* son restricciones, cosas que un programa tiene prohibidas. *Semantics* cuenta qué significa lo que sí está permitido, y detrás suele haber ejemplos.
+
+El párrafo 2 está debajo de *Constraints* y dice que «el número de argumentos coincidirá con el número de parámetros» <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.3, párr. 2" />. Falta saber cuántos parámetros tiene `area`. Eso es de la declaración, y en «Function declarators» está la otra mitad. Si no se dice qué recibe, el efecto es el mismo que si se hubiera escrito `void` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.7.4, párr. 13" />. Cero parámetros y dos argumentos. No coinciden.
+
+¿Y qué tiene que hacer el compilador? Que la frase esté en *Constraints* es lo que decide. <Epi c="norma">Cuando un programa incumple una restricción, el compilador está obligado a decir algo</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.1.3, párr. 1" />. Los dos nos lo han dicho.
+
+Ahora el mismo paseo por C17. En «Function calls», que allí es §6.5.2.2, la restricción empieza de otra manera. El número tiene que coincidir «si» el tipo de la función «incluye un prototipo» <F id="07-spec-2018-wg14-c17-n2310" en="§6.5.2.2, párr. 2" />. `int area()` no lo incluye. Una lista vacía en la definición dice que la función no tiene parámetros <F id="07-spec-2018-wg14-c17-n2310" en="§6.7.6.3, párr. 14" />, y no crea un prototipo con el que comparar las llamadas. Se pasa entonces a *Semantics*, y el párrafo 6 dice que, si los números no coinciden, el comportamiento no está definido <F id="07-spec-2018-wg14-c17-n2310" en="§6.5.2.2, párr. 6" />. Con <T id="comportamiento-indefinido">comportamiento indefinido</T>, el compilador no tiene que avisar. GCC se calló y Clang avisó, y los dos estaban en su derecho.
+
+Todo el desacuerdo entre los dos compiladores estaba en esas frases.
+
+<Nota titulo="Lo que se puede saltar y lo que no">
+
+*Shall*, que aquí hemos traducido con un futuro, es la palabra que obliga. Si está en *Constraints*, el compilador tiene que avisar. Si está en cualquier otro sitio, incumplirla es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§4, párr. 2" />.
+
+Los ejemplos y las notas al pie ayudan a entender y no mandan. De los anexos, unos forman parte de la norma y otros son información, y lo pone debajo del título, *normative* o *informative*. El anexo M, del que hemos sacado las novedades de cada edición, es de los segundos.
+
+</Nota>
+
+Cuando cites la norma, di siempre la edición y el párrafo. Los apartados cambian de número. «Function calls» era §6.5.2.2 en C17 y es §6.5.3.3 en C23.
+
+## Lo que la norma deja en blanco
+
+<Desarrolla tema="tres-clases-de-comportamiento" />
+
+En este programa todo es C de hace más de treinta años. La función devuelve cuántas veces la han llamado.
+
+<Codigo ejemplo="historia-de-c/orden-de-los-argumentos" archivo="orden.c" resalta="9" />
+
+<Salida ejemplo="historia-de-c/orden-de-los-argumentos" paso="gcc" />
+
+<Salida ejemplo="historia-de-c/orden-de-los-argumentos" paso="clang" />
+
+<Epi c="observacion">Compilado con GCC 15.2 imprime `2 1`, y con Clang 21, `1 2`.</Epi> Con la misma edición, sin avisos y sin que haya ningún fallo. La norma no dice en qué orden se calculan los argumentos de una llamada <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.1, punto 16" />. GCC, en esta máquina, empieza por el último, y Clang, por el primero.
+
+A lo que deja abierto, la norma le pone tres etiquetas. Las verás con todo detalle en <C id="comportamiento-indefinido">Comportamiento indefinido</C>, y para leerla basta con saber qué puedes esperar de cada una <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5" />.
+
+<Comparativa titulo="Qué puedes esperar cuando la norma no decide">
+
+| | Qué te prometen | Ejemplo | Lista |
+|---|---|---|---|
+| **Definido por la implementación** | Cada compilador elige y está obligado a contarlo en su manual | Qué pasa con el signo al desplazar a la derecha un número negativo | Anexo J.3 |
+| **No especificado** | Será una de varias posibilidades. No tienen que decirte cuál | El orden de los argumentos | Anexo J.1 |
+| **Indefinido** | Nada | Leer a través de un puntero nulo | Anexo J.2 |
+
+</Comparativa>
+
+Las tres listas están en el anexo J, que es informativo y no añade reglas. Junta en unas páginas lo que está repartido por todo el documento, y dice de cada caso en qué apartado se explica. Es útil al llevar un programa a otra máquina, porque puedes repasar la J.3 con el manual del compilador nuevo al lado.
+
+Casi siempre es a propósito. El *Rationale* explica que muchas operaciones se definen según lo que haga la máquina, para que salgan baratas en todas <F id="04-especificacion-2003-wg14-c99-rationale" en="§0, p. 3" />. Un comité que tiene que contentar a fabricantes de aparatos muy distintos deja huecos donde no hay acuerdo.
+
+## Con un sistema debajo y sin él
+
+<Desarrolla tema="alojada-y-autonoma" />
+
+Hemos dicho varias veces que un compilador «sigue la norma». Esa frase también tiene su párrafo. La norma habla de *implementación*, que es el compilador con su biblioteca y sus opciones, y llama <Define id="implementacion-conforme">implementación conforme</Define> a la que acepta todos los programas que solo usan lo que la norma garantiza <F id="04-especificacion-2024-wg14-c23-n3220" en="§4, párr. 7" />. Puede tener añadidos, con tal de que no cambien lo que hacen esos programas, y tiene que venir con un documento que cuente lo que ha elegido.
+
+Lo de aceptarlos todos es mucho pedir si no hay pantalla ni archivos. Por eso hay dos maneras de ser conforme. Una da el entorno que conoces, con la biblioteca entera. La otra es la <Define id="implementacion-autonoma">implementación autónoma</Define>, que acepta el lenguaje completo y solo una parte pequeña de la biblioteca, la que no necesita un sistema operativo. Ya has trabajado con una en <C id="sin-sistema-operativo">Un ordenador sin sistema operativo</C>, donde preguntaste por sus once cabeceras. Desde aquí se ve otra cosa, que esa lista es una decisión del comité y cambia con cada edición. En C17 eran nueve. En C23 se añadieron `<stdbit.h>`, casi todo `<string.h>` y una función suelta de `<stdlib.h>`, `memalignment` <F id="04-especificacion-2024-wg14-c23-n3220" en="§4, párr. 7" />.
+
+El compilador contesta a `__STDC_HOSTED__` con un 1 o con un 0, según se lo pidas.
+
+<Salida ejemplo="historia-de-c/con-y-sin-sistema" paso="alojada" />
+
+<Salida ejemplo="historia-de-c/con-y-sin-sistema" paso="autonoma" />
+
+Pero decir 0 no lo convierte en una implementación autónoma de C23. Este archivo solo necesita una de las cabeceras nuevas, y se lo hemos dado a GCC dejándole ver únicamente las que trae él.
+
+<Codigo ejemplo="historia-de-c/con-y-sin-sistema" archivo="bits.c" />
+
+<Salida ejemplo="historia-de-c/con-y-sin-sistema" paso="stdbit" />
+
+A Clang le pasa lo mismo. En un ordenador con Linux, esa cabecera la pone la biblioteca de C, y para un microcontrolador la tiene que poner quien prepare las herramientas del chip. Si tu programa va a vivir en uno, la edición del compilador es la mitad de la respuesta. La otra mitad es con qué biblioteca viene. <C id="arranque-sin-sistema">Arrancar sin sistema</C> cuenta qué más falta.
+
+## Quitar cuesta más que añadir
+
+<Desarrolla tema="retirar-un-rasgo" />
+
+Añadir una palabra molesta a quien ya la usaba como nombre. Quitar algo que funcionaba rompe programas que llevan años en marcha, a veces sin nadie que sepa arreglarlos. La norma tiene una manera de hacerlo por pasos. Primero declara la cosa *obsolescente*, que quiere decir que se podría retirar en el futuro. Se conserva porque se usa mucho, y se desaconseja en programas nuevos <F id="04-especificacion-2024-wg14-c23-n3220" en="Introducción, párr. 2" />. Las listas están en dos apartados que se llaman *Future language directions* y *Future library directions*. Si quieres saber qué va a dejar de compilar dentro de quince años, empieza por ahí.
+
+| Qué | El aviso | La retirada |
+|---|---|---|
+| `gets` | En C99, con sus correcciones <F id="07-spec-2007-wg14-c99-n1256" en="§7.26.9, párr. 2" /> | C11 |
+| Las funciones escritas a la manera de K&R, como `suma(a, b) int a, b;` | Desde C89 <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.11.6" /> y aún en C17 <F id="07-spec-2018-wg14-c17-n2310" en="§6.11.7" /> | C23 |
+| Que `f()` no diga qué recibe | Todavía en C17 <F id="07-spec-2018-wg14-c17-n2310" en="§6.11.6" /> | C23, que le da otro significado |
+| Los enteros negativos en otros formatos que no sean complemento a dos | No está en la lista de C17 | C23 |
+| Que `realloc(p, 0)` haga algo previsto | En C17 <F id="07-spec-2018-wg14-c17-n2310" en="§7.31.12, párr. 2" /> | C23, que lo deja sin definir <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.7, párr. 3" /> |
+| Los octales como `017`, con un cero delante | En el borrador de C2y <F id="07-spec-2026-wg14-c2y-n3998" en="§6.11.5" /> | Sin fecha |
+
+Mira cuánto pasa entre las dos columnas. La forma de K&R estuvo obsolescente 35 años antes de desaparecer. Ahora, el `suma.c` de antes da errores que no se entienden, porque el compilador ya no sabe que eso fue C.
+
+<Salida ejemplo="historia-de-c/sin-prototipo" paso="c23" />
+
+La cuarta fila es distinta. Permitía representar los negativos de tres maneras, y hacía décadas que casi todas las máquinas usaban la misma (<C id="enteros">Cómo se guarda un entero</C>). Quitar lo que nadie usa cuesta poco.
+
+La de `realloc` es la que apuntó C17. Pedir que un trozo pase a medir cero bytes lo liberaba en unas bibliotecas y en otras no <F id="07-spec-2018-wg14-c17-n2310" en="§7.22.3.5, párr. 3" />. En la edición siguiente ya era <T id="comportamiento-indefinido">comportamiento indefinido</T>. Aquí no hay ningún error al compilar que lo cuente, y quien tenía esa llamada en su programa la sigue teniendo.
+
+La última está empezando. `010` vale ocho, y ha engañado a mucha gente que ponía ceros delante para cuadrar una columna de números. C2y trae `0o10` para escribirlo de una forma que se vea, y pone la otra en la lista. GCC ha añadido la forma nueva y no protesta por la vieja <F id="07-spec-2026-gcc-c-status" en="«Obsolete implicitly octal literals»" />. Clang 21, con `-std=c2y`, ya avisa:
+
+<Salida ejemplo="historia-de-c/octales" paso="clang" />
+
+Para el código viejo queda una salida, y es la que has estado usando. El compilador guarda todas las ediciones. El programa de 1978 se sigue compilando con `-std=c90`, y seguirá mientras alguien mantenga esa parte de GCC.
+
+Con todo esto, C crece poco y despacio, y es a propósito. En los principios de 1994 hay una frase sobre su vecino. El comité se conforma «con dejar que C++ sea el lenguaje grande y ambicioso» <F id="04-especificacion-2003-wg14-c99-rationale" en="§0, p. 4" />. Los prototipos y los comentarios con `//` estuvieron antes en el lenguaje del que salió C++ <F id="07-paper-2002-stroustrup-sibling-rivalry" en="p. 4" />, y `constexpr` y `nullptr` estaban en C++ desde 2011. Cómo se construye un lenguaje cuando la idea es que crezca se cuenta en <C id="historia-de-cpp">la historia de C++</C>. Y si te preguntas si el pequeño cabe dentro del grande, la respuesta está en <C id="c-frente-a-cpp">C++ no contiene a C</C>.
+
+## Ejercicios
+
+<Ejercicio id="la-edicion-mas-vieja" titulo="La edición más vieja" tipo="lapiz">
+
+Di cuál es la edición de C más antigua en la que es correcta cada línea. Contesta sin compilar, y para comprobarlo usa después `-std` y `-pedantic-errors`.
+
+1. `long long distancia;`
+2. `_Static_assert(sizeof(int) == 4, "int de 32 bits");`
+3. `static_assert(sizeof(int) == 4);`, sin incluir ninguna cabecera
+4. `unsigned char mascara = 0b0000'1111;`
+5. `int tabla[] = { [3] = 7 };`
+6. `void apagar(void);`
+
+<Pista>
+
+Dos de las líneas son la misma idea con trece años de diferencia. En la 3 cambian dos cosas respecto a la 2.
+
+</Pista>
+
+<Solucion>
+
+1. C99, que añadió `long long`.
+2. C11, que añadió la comprobación al compilar con ese nombre y con el mensaje obligatorio.
+3. C23. `static_assert` pasó a ser palabra del lenguaje y el mensaje, opcional. En C11 había una macro con ese nombre en `<assert.h>`, y seguía haciendo falta el mensaje.
+4. C23, por dos motivos, el `0b` y el separador.
+5. C99. Nombrar la posición de un array es la misma novedad que nombrar un miembro de una `struct`. El array mide cuatro.
+6. C89. En K&R no había `void` ni prototipos.
+
+El error habitual está en la 4. Muchos compiladores aceptaban `0b` antes de C23, y quien lo ha usado siempre cree que era C. Sin `-pedantic-errors`, el compilador no te saca del error.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mirar-dentro-del-embed" titulo="Lo que sabe el compilador" tipo="instrumento">
+
+Vuelve a los rayos X de `#embed`. Señala primero `principio[0]` y después `principio[i]`, y mira qué se ilumina en cada capa.
+
+1. ¿En qué capa deja de haber un archivo y pasa a haber dieciséis bytes?
+2. ¿Por qué el ensamblador de `primero` no nombra `principio`?
+3. Si borraras la función `cualquiera` y pusieras `static` delante del array, ¿seguirían los dieciséis bytes en el archivo objeto?
+
+<Pista>
+
+Para la 3, pregúntate quién podría leer el array si solo se ve en ese archivo y `primero` ya no lo necesita.
+
+</Pista>
+
+<Solucion>
+
+1. En la primera que se enseña, el árbol. Clang guarda ya una cadena, `"const unsigned c"`. La directiva la ha gastado el preprocesador, y ninguna capa posterior sabe que hubo un archivo.
+2. Porque el índice es constante y el contenido también. El compilador lee `principio[0]` él mismo y deja `$99` en la instrucción.
+3. No, si optimizas. Sin nadie más que lo lea, el array sobra. Es el mismo razonamiento que quitó el `memset` de la contraseña. Sin `static` tiene que quedarse, porque otro archivo podría declararlo con `extern`.
+
+Pruébalo con `gcc -std=c23 -O2 -c` y `objdump -s -j .rodata`. Si te equivocaste en la 3, seguramente pensaste que un dato escrito en el programa siempre acaba en el programa.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="preguntar-por-un-rasgo" titulo="Una macro para todos los compiladores" tipo="codigo">
+
+Quieres una macro `CUANTOS(v)` que use `_Countof` cuando exista y la división cuando no. Alguien propone preguntar por la edición, porque C2y es posterior a C23.
+
+<Codigo ejemplo="historia-de-c/preguntar-por-un-rasgo" archivo="por-edicion.c" resalta="3-7" />
+
+Funciona con uno de nuestros dos compiladores. ¿Con cuál, y por qué falla el otro? Escribe una versión que valga para los dos.
+
+<Pista>
+
+Mira qué contestaba GCC a `__STDC_VERSION__` con `-std=c2y`, y qué decía la tabla de los siete programas. C23 trae una forma de preguntar si una cabecera existe, `__has_include`.
+
+</Pista>
+
+<Solucion>
+
+Va con Clang 21 y falla con GCC 15.2.
+
+<Salida ejemplo="historia-de-c/preguntar-por-un-rasgo" paso="edicion-gcc" />
+
+GCC dice 202500, que es mayor que 202311, y no tiene el operador. El número cuenta a qué edición aspira y no qué partes ha terminado. Hay que preguntar por lo que se quiere usar. `_Countof` llegó con una cabecera, y por una cabecera se puede preguntar.
+
+<Codigo ejemplo="historia-de-c/preguntar-por-un-rasgo" archivo="por-cabecera.c" resalta="3-10" />
+
+<Salida ejemplo="historia-de-c/preguntar-por-un-rasgo" paso="cabecera" />
+
+Queda un defecto. Con la división, pasar un puntero compila y da un número falso, así que el mismo descuido se detecta en un compilador y en el otro no. Y con `-std=c23 -pedantic-errors`, Clang encuentra la cabecera y rechaza el operador. La pregunta perfecta no existe, y por eso las bibliotecas grandes prueban a compilar un programa pequeño antes de empezar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="elegir-edicion" titulo="Qué edición le pides a quien use tu biblioteca" tipo="diseno">
+
+Vas a publicar una biblioteca de C que se usará en servidores con Linux y en microcontroladores cuyo fabricante entrega un compilador que se actualiza cada muchos años. Decide qué edición exiges a quien la compile, en qué edición están escritas las cabeceras que incluye quien la usa y cómo compruebas que cumples las dos cosas.
+
+<Pista>
+
+Las dos partes no tienen por qué usar la misma. La cabecera la compila otra persona con sus opciones, junto con su propio código.
+
+</Pista>
+
+<Solucion>
+
+Una respuesta que se defiende bien separa las dos partes. Las cabeceras, en C99 y sin añadidos de ningún compilador, porque se meten en programas que no controlas. Con C99 hay `<stdint.h>`, que hace falta para decir cuánto mide cada cosa. El código de dentro, en la edición más nueva que tengan todos los compiladores que prometes, que puede ser C11 o C17.
+
+Escribe siempre los prototipos con `void` cuando no haya parámetros. `int area(void);` quiere decir lo mismo en todas las ediciones, y `int area();`, no.
+
+Para comprobarlo, compila las cabeceras solas con `-std=c99 -pedantic-errors` en dos compiladores, y el conjunto con cada edición que prometas. Añade C23 aunque no la exijas, porque `bool` y `true` ahora son palabras del lenguaje y un nombre tuyo puede chocar con ellas.
+
+Exigir C23 para todo también se puede defender. Ganas `constexpr`, `nullptr` y `<stdckdint.h>`, y pierdes a quien tenga un compilador viejo. Si la biblioteca es para tu empresa y eliges tú las herramientas, es buena opción. Lo que no se sostiene es no decidir, porque entonces la edición la elige el compilador de cada cual, que es como ha empezado este capítulo.
+
+</Solucion>
+
+</Ejercicio>

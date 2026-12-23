@@ -1,0 +1,77 @@
+{
+  "id": "acquire-y-release/terminan",
+  "huella": "d9eb57808ba0f06a53759e2bc80c0b312fca59cf170aa2f33fe12d6958d7cbdd",
+  "huellas": {
+    "manifiesto": "5b308939806918c3a2c04736c7b5125b9356c03644137fce96c045a988cc93ff",
+    "archivos": [
+      {
+        "nombre": "terminan.cpp",
+        "huella": "07c1f6deb5c2e2e152244616452584e27c4ff7405137efd09687ad3e8291959f"
+      },
+      {
+        "nombre": "terminan.rs",
+        "huella": "3f54ddce377cbec518ccd462b51727f594e5d2bfd8845fdabe3d139d75e9bb3e"
+      },
+      {
+        "nombre": "corriente.rs",
+        "huella": "572093c4130e6f0e08cf76a56fa063850cef58863065cfa6793443a57339aa83"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:42:56.676Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.15
+  },
+  "pasos": [
+    {
+      "id": "cuenta",
+      "orden": "g++ -std=c++23 -O2 -DRELAJADO terminan.cpp -o t && ./t",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "499500\n",
+      "errores": ""
+    },
+    {
+      "id": "relajado",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread -DRELAJADO terminan.cpp -o t && ./t 2>&1 >/dev/null | head -8 | grep -E 'WARNING|of size|terminan.cpp:' | sed 's/ (BuildId.*//; s/ (t+0x.*//; s/<lambda().*const/{lambda}/; s|/[^ ]*/||' >&2",
+      "codigoDeSalida": 66,
+      "senal": null,
+      "salida": "",
+      "errores": "WARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Read of size 4 at ‹A› by main thread:\n    #0 main terminan.cpp:26\n  Previous write of size 4 at ‹A› by thread T1:\n    #0 trabaja(int) terminan.cpp:18\n"
+    },
+    {
+      "id": "ordenado",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread terminan.cpp -o t && ./t 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "499500\n",
+      "errores": ""
+    },
+    {
+      "id": "en-rust",
+      "orden": "rustc --edition 2024 -O terminan.rs && ./terminan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "499500\n",
+      "errores": ""
+    },
+    {
+      "id": "corriente",
+      "orden": "rustc --edition 2024 corriente.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0594]: cannot assign to `PARTE[_]`, as `PARTE` is an immutable static item\n --> corriente.rs:7:24\n  |\n3 | static PARTE: [u32; 2] = [0, 0]; // sin atómicos ni mutex\n  | ---------------------- this `static` cannot be written to\n...\n7 |         hilos.spawn(|| PARTE[0] = 10);\n  |                        ^^^^^^^^^^^^^ cannot assign\n\nerror[E0594]: cannot assign to `PARTE[_]`, as `PARTE` is an immutable static item\n --> corriente.rs:8:24\n  |\n3 | static PARTE: [u32; 2] = [0, 0]; // sin atómicos ni mutex\n  | ---------------------- this `static` cannot be written to\n...\n8 |         hilos.spawn(|| PARTE[1] = 20);\n  |                        ^^^^^^^^^^^^^ cannot assign\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0594`.\n"
+    }
+  ]
+}

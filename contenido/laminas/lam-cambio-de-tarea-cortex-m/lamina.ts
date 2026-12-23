@@ -295,6 +295,7 @@ const lamina: Lamina = {
       verbo: 'controla',
       directa: 'deja pendiente a',
       inversa: 'queda pendiente por',
+      detras: { directa: 'que esto deja pendiente', inversa: 'que deja esto pendiente' },
       queSignifica: 'Escribe un bit que dice que hay que atender esa excepción en cuanto se pueda.',
     },
   ],

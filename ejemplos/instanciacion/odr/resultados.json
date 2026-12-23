@@ -1,0 +1,45 @@
+{
+  "id": "instanciacion/odr",
+  "huella": "5b072e8a647f677e07fdd397f05cdd763db28582a06a01ca0076e2f0eb821f08",
+  "huellas": {
+    "manifiesto": "fd8eda31aecf7a7170982dcf9a67f01f17ee1488e14b077181c9276fa2a19cbd",
+    "archivos": [
+      {
+        "nombre": "maximo.hpp",
+        "huella": "0405e9d063aa77dad8b853639a04fcf7067eb66ba0aa0d79b021292deb230eef"
+      },
+      {
+        "nombre": "bien.cpp",
+        "huella": "4b30c6a8b90cefd63bb347f43d94885928c52aebd900269786baa9f00885ea38"
+      },
+      {
+        "nombre": "mal.cpp",
+        "huella": "8b008cc5404839d9fd1e0120d7dbd79a3064f5a7c618240b5ca4a46472a026cb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:27:35.409Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "odr",
+      "orden": "g++ -std=c++23 -c bien.cpp\ng++ -std=c++23 -DDEPURAR -c mal.cpp\ng++ bien.o mal.o -o uno && ./uno\ng++ mal.o bien.o -o otro && ./otro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bien: 7\nmal: 7\nbien: 3\nmal: 3\n",
+      "errores": ""
+    },
+    {
+      "id": "odr-o2",
+      "orden": "g++ -std=c++23 -O2 -c bien.cpp\ng++ -std=c++23 -O2 -DDEPURAR -c mal.cpp\ng++ bien.o mal.o -o uno && ./uno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bien: 7\nmal: 3\n",
+      "errores": ""
+    }
+  ]
+}

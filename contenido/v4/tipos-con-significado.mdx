@@ -1,0 +1,700 @@
+Este programa elimina a un usuario. O eso dice.
+
+<Codigo ejemplo="tipos-con-significado/dos-alias" archivo="alias.cpp" resalta="3,4,11" />
+
+`IdUsuario` e `IdProyecto` están bien puestos, y quien lee `eliminar_usuario(proyecto)` ve enseguida que algo no va. Lo que se le pasa es el identificador de un proyecto.
+
+<Predice id="dos-alias" pregunta="Lo compilamos con `-Wall -Wextra`. ¿Se da cuenta el compilador?">
+  <Opcion>Sí, y no compila</Opcion>
+  <Opcion>Compila con un aviso</Opcion>
+  <Opcion correcta>No dice nada</Opcion>
+  <Respuesta>
+
+Ni GCC ni Clang dicen una palabra, y el usuario 10 se queda sin cuenta porque el proyecto 10 estaba de sobra.
+
+<Salida ejemplo="tipos-con-significado/dos-alias" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+En <C id="que-es-un-tipo">Qué es un tipo</C> viste que el compilador compara tipos y que con eso rechaza muchos errores. Este se le escapa porque aquí no hay dos tipos. Vamos a dárselos, y a mirar en el ensamblador cuánto cuesta.
+
+## Un alias es otro nombre para el mismo tipo
+
+<Desarrolla tema="alias-crean-nombres" />
+
+`using IdUsuario = int;` declara un <Define id="alias-de-tipo">alias de tipo</Define>. La forma antigua, que viene de C, es `typedef int IdUsuario;`, y hace lo mismo. La norma dice de las dos que el nombre nuevo es un sinónimo y que no se crea ningún tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.4, párrs. 1 y 2" />. Donde pone `IdUsuario`, el compilador lee `int`.
+
+Se nota al escribir la misma función para los dos:
+
+<Codigo ejemplo="tipos-con-significado/dos-alias" archivo="repetida.cpp" />
+
+<Salida ejemplo="tipos-con-significado/dos-alias" paso="repetida" />
+
+Para el compilador son dos veces `void eliminar(int)`, y una función no se puede definir dos veces.
+
+Los alias tienen su utilidad. Acortan un nombre larguísimo y permiten decidir en un solo sitio con qué tipo se guarda algo. `std::uint32_t` es uno de ellos, y gracias a él el mismo programa pide 32 bits en máquinas donde ese entero se llama de maneras distintas. También ayudan a quien lee. El problema aparece al confiar en que además comprueben algo.
+
+## Una struct con un número dentro
+
+<Desarrolla tema="envoltorio-fuerte" />
+
+Cada clase que escribes es un tipo distinto de todos los demás, aunque lleve lo mismo dentro que otra. Con eso basta. Metemos el entero en una `struct` para los usuarios y en otra para los proyectos:
+
+<Codigo ejemplo="tipos-con-significado/dos-tipos" archivo="fuerte.cpp" resalta="3-6,8-11,19" />
+
+<Salida ejemplo="tipos-con-significado/dos-tipos" paso="gcc" />
+
+El mensaje dice lo que pasa con las palabras del programa. Tiene un `IdProyecto`, le piden un `IdUsuario` y no sabe convertir uno en otro. Clang lo cuenta de otra manera, y termina en lo mismo:
+
+<Salida ejemplo="tipos-con-significado/dos-tipos" paso="clang" />
+
+A un tipo así, hecho para una sola cosa del programa y con uno corriente dentro, se le llama <Define id="tipo-fuerte">tipo fuerte</Define>. Toca cada palabra de la `struct` para ver qué hace:
+
+<Diseccion id="dis-envoltorio-explicit" />
+
+### La palabra `explicit`
+
+De esas cuatro líneas, la que más se olvida es una palabra. Sin ella, `eliminar_usuario(10)` compila:
+
+<Codigo ejemplo="tipos-con-significado/un-numero-suelto" archivo="sin-explicit.cpp" resalta="4,13" />
+
+<Salida ejemplo="tipos-con-significado/un-numero-suelto" paso="sin-explicit" />
+
+Un constructor que se puede llamar con un solo argumento es también una conversión, y el compilador la aplica por su cuenta cuando le hace falta <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.8.2, párr. 1" />. Ve un `int`, necesita un `IdUsuario`, encuentra una manera de fabricarlo y la usa. Con `explicit` solo se puede usar cuando alguien escribe el nombre del tipo:
+
+<Salida ejemplo="tipos-con-significado/un-numero-suelto" paso="con-explicit" />
+
+El 10 puede haber salido de cualquier sitio, y ahora quien llama tiene que escribir `IdUsuario{10}`, o sea, decir de quién es. Las guías que mantienen Stroustrup y Herb Sutter piden que los constructores de un argumento sean `explicit` salvo que haya un motivo <F id="07-guide-2026-isocpp-core-guidelines" en="C.46" />.
+
+Hay una versión más corta, sin constructor. `struct IdUsuario { int valor; };` también es un tipo aparte, y tampoco acepta un 10 a secas. Pero deja una puerta abierta, la de las llaves:
+
+<Codigo ejemplo="tipos-con-significado/un-numero-suelto" archivo="llaves.cpp" resalta="3-5,12" />
+
+<Salida ejemplo="tipos-con-significado/un-numero-suelto" paso="llaves" />
+
+`{10}` rellena la `struct` miembro a miembro y no hay que decir de qué tipo es. Es menos protección a cambio de una línea menos. Para unas unidades que se escriben a menudo, como las de más abajo, puede compensar.
+
+### Qué se cuela todavía
+
+El tipo impide pasar un `IdProyecto`. No impide sacar el número de uno y meterlo en el otro, `IdUsuario{proyecto.valor}`, y esa línea compila. La diferencia es que ahora hay que escribirlo, y al leerlo se ve.
+
+En otros lenguajes hay lo mismo con otro nombre. En Rust, `type` hace alias y una `struct` con un campo sin nombre crea uno distinto. Allí se le llama <T id="tipo-nuevo" adelanto="una struct de Rust con un solo campo, hecha para que el compilador la distinga de lo que lleva dentro">*newtype*</T>:
+
+<Codigo ejemplo="tipos-con-significado/en-rust" archivo="ids.rs" />
+
+<Salida ejemplo="tipos-con-significado/en-rust" paso="rustc" />
+
+## Cuánto cuesta en el programa compilado
+
+<Desarrolla tema="coste-cero-medido" />
+
+Se ha añadido una clase, un constructor y un nombre más a cada acceso. Aquí hay dos funciones que suman uno, una con un `int` y otra con un `IdUsuario`.
+
+<Predice id="coste-del-envoltorio" pregunta="Con `-O2`, ¿cuántas instrucciones más tiene la del `IdUsuario`?">
+  <Opcion correcta>Ninguna</Opcion>
+  <Opcion>Una, para sacar el número de la `struct`</Opcion>
+  <Opcion>Una llamada al constructor, por lo menos</Opcion>
+  <Respuesta>
+
+Señala una suma y luego la otra. En el ensamblador son la misma instrucción.
+
+<RayosX id="rx-envoltorio-sin-coste" />
+
+  </Respuesta>
+</Predice>
+
+<Epi c="observacion">GCC 15.2 y Clang 21 generan para las dos lo mismo, un `lea` que suma uno y un `ret`.</Epi> El tipo ha hecho su trabajo antes, al compilar, y en el programa no queda rastro de él. Un vector con un millón de `IdUsuario` ocupa también lo mismo que uno de `int`, porque la `struct` mide 4 bytes y no lleva nada más.
+
+Eso es con el programa optimizado. Sin optimizar, la función del `IdUsuario` llama de verdad al constructor:
+
+<Salida ejemplo="tipos-con-significado/coste" paso="sin-optimizar" />
+
+Con Clang son doce instrucciones, más las del constructor, donde la versión con `int` tiene siete. En un programa que se está depurando se puede notar, y más si el tipo está en el bucle que más trabaja.
+
+### Un destructor vacío cambia la llamada
+
+La igualdad depende de algo que no se ve en la función. En Linux y x86-64, los argumentos enteros van en registros, y una `struct` que solo tiene un entero viaja como él <F id="system-v-2025-amd64-psabi" en="§3.2.3, clasificación, regla 4" />. Añadimos un destructor que no hace nada, `~ConDestructor() {}`.
+
+<Predice id="destructor-vacio" pregunta="El destructor está vacío. Con `-O2`, ¿cambia la función que suma uno?">
+  <Opcion>No, porque un destructor vacío desaparece al optimizar</Opcion>
+  <Opcion>Sí, llama al destructor antes de volver</Opcion>
+  <Opcion correcta>Sí, lee y escribe en la memoria</Opcion>
+  <Respuesta>
+
+La llamada al destructor sí ha desaparecido. Lo que ha cambiado es cómo llega el número.
+
+<Salida ejemplo="tipos-con-significado/coste" paso="gcc" />
+
+  </Respuesta>
+</Predice>
+
+En `rsi` viene ahora una dirección, y la función lee el número de allí. En `rdi` viene otra, la del sitio donde hay que dejar el resultado. En la capa del árbol de los rayos X, Clang tenía apuntado `pass_in_registers` para `IdUsuario`. A esta clase no se lo pone. Para el compilador, un destructor escrito a mano significa que al morir el objeto pasa algo, y que ese algo puede depender de dónde esté. La norma solo permite llevar en registros los objetos que se copian y se destruyen de forma *trivial*, sin ninguna función escrita a mano para eso <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 3 y nota 4" />. Los demás tienen que tener la misma dirección para quien llama y para la función <F id="system-v-2025-amd64-psabi" en="§3.2.3, clasificación, regla 2 y nota 17" />.
+
+<Lamina id="lam-envoltorio-fuerte" recorrido="por-la-memoria" />
+
+Que el cuerpo esté vacío no cuenta, porque las reglas de una llamada tienen que poder saberse sin ver el cuerpo. Si no necesitas un destructor, no lo escribas. Si quieres dejarlo dicho, `~IdUsuario() = default;` dentro de la clase sigue siendo trivial. El constructor que recibe el `int` no cuenta para esto, y `IdUsuario` lo tenía desde el principio.
+
+## Qué operaciones tiene sentido darle
+
+<Desarrolla tema="operaciones-con-sentido" />
+
+Al envolver el entero se pierden sus operaciones. `usuario + usuario` no compila, `usuario == usuario` tampoco, y hay que decidir cuáles se devuelven. Es un trabajo, y es la parte que más se aprovecha, porque obliga a pensar qué significa cada una.
+
+Sumar dos identificadores no quiere decir nada. Sumar dos distancias, sí. Restar dos posiciones da la distancia que las separa, y sumar dos posiciones es una pregunta sin respuesta. ¿Cuánto es Madrid más Lisboa?
+
+<Comparativa titulo="Qué significa cada operación según lo que se guarda">
+
+| | Un identificador | Una distancia | Una posición |
+|---|---|---|---|
+| **`a == b`** | Si son el mismo | Si miden lo mismo | Si están en el mismo sitio |
+| **`a + b`** | Nada | Otra distancia | Nada |
+| **`a - b`** | Nada | Otra distancia | Una distancia |
+| **`a * 2`** | Nada | El doble | Nada |
+| **`a < b`** | Un orden para guardarlos en una lista, sin más significado | Cuál es menor | Cuál está antes, si van en línea |
+
+</Comparativa>
+
+En C++ no hace falta prohibir las que no tienen sentido. Una clase empieza sin ninguna de estas, y basta con no escribirlas. Hay una excepción importante. Si le das al tipo una manera de volver solo a `int`, vuelven todas de golpe:
+
+<Codigo ejemplo="tipos-con-significado/puerta-de-salida" archivo="salida.cpp" resalta="5,11,18" />
+
+<Predice id="puerta-de-salida" pregunta="Compara un usuario con un proyecto y después los suma. ¿Qué pasa?">
+  <Opcion>No compila, porque son dos tipos distintos</Opcion>
+  <Opcion correcta>Compila sin avisos y escribe `true 20`</Opcion>
+  <Opcion>Compila, y la comparación da `false`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tipos-con-significado/puerta-de-salida" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+`operator int()` es una función que convierte el objeto en un `int`, y sin `explicit` se usa sola, igual que el constructor de antes. El compilador no sabe sumar un usuario y un proyecto, pero sabe convertir los dos en enteros y sumar enteros. Con `explicit operator int()` deja de hacerlo:
+
+<Salida ejemplo="tipos-con-significado/puerta-de-salida" paso="explicita" />
+
+Las guías lo piden también para este lado, evitar las conversiones de salida que se aplican solas <F id="07-guide-2026-isocpp-core-guidelines" en="C.164" />.
+
+Hay veces en que sí conviene prohibir algo por escrito, porque se sabe que alguien lo va a intentar. Una función se declara y se borra con `= delete`, y quien la llame no compila. Desde C++26 se le puede poner el motivo:
+
+<Codigo ejemplo="tipos-con-significado/borrar-una-version" archivo="borrada.cpp" resalta="7" />
+
+<Salida ejemplo="tipos-con-significado/borrar-una-version" paso="gcc" />
+
+`eliminar_usuario(10)` ya no compilaba. Lo que se gana es que el mensaje lo escribes tú, y quien lo lea sabrá qué hacer. Cómo se escriben los operadores para un tipo tuyo está en <C id="operadores">Operadores para tus tipos</C>.
+
+## Unidades en el tipo
+
+<Desarrolla tema="unidades-de-medida" />
+
+Esta partícula se mueve a 3 metros por segundo. `mover` la hace avanzar durante un tiempo `dt`, y se la llama diez veces con una décima de segundo cada vez.
+
+<Codigo ejemplo="tipos-con-significado/mover" archivo="mover.cpp" resalta="9-12" />
+
+Al cabo de un segundo tendría que estar en el 3.
+
+<Salida ejemplo="tipos-con-significado/mover" paso="numeros" />
+
+Falta multiplicar por `dt` en la línea 10. A una posición en metros se le ha sumado una velocidad, y con `double` por todas partes las dos son números. Los mismos cálculos, con un tipo para cada magnitud:
+
+<Codigo ejemplo="tipos-con-significado/mover" archivo="unidades.h" />
+
+<Codigo ejemplo="tipos-con-significado/mover" archivo="con-unidades.cpp" resalta="11-14" />
+
+<Salida ejemplo="tipos-con-significado/mover" paso="unidades" />
+
+En `unidades.h` están las cuentas que tienen sentido, y sumar metros con metros por segundo no está entre ellas. Una velocidad por un tiempo sí, y da metros. Con `p.x + p.v * dt` compila, y la partícula llega al 3:
+
+<Salida ejemplo="tipos-con-significado/mover" paso="arreglado" />
+
+Los errores de unidades no siempre se quedan en una pantalla. En 1999 se perdió la nave Mars Climate Orbiter por una diferencia de unidades que nadie detectó. Stroustrup cuenta que eso le llevó a interesarse por los sistemas de unidades <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.7, pág. 49" />. No fue un fallo de C++, ni de ningún lenguaje. Dos números se dieron por buenos sin que llevaran escrito en qué estaban medidos.
+
+### Los tiempos de la biblioteca
+
+Escribir a mano un tipo por unidad se acaba pronto, porque también hay milisegundos, minutos y horas, y en el fondo son la misma magnitud. La biblioteca de C++ lo resuelve para los tiempos con un tipo, `std::chrono::duration`, que lleva dos cosas entre los ángulos, con qué se cuenta y cuánto vale cada unidad en segundos:
+
+<Diseccion id="dis-duracion-chrono" />
+
+La proporción forma parte del tipo y no ocupa sitio en la memoria. Un `std::chrono::milliseconds` son 8 bytes con una cuenta. Al saberla, el compilador puede mezclar unidades:
+
+<Codigo ejemplo="tipos-con-significado/duraciones" archivo="sumar.cpp" />
+
+<Salida ejemplo="tipos-con-significado/duraciones" paso="sumar" />
+
+`2s` y `500ms` son literales de la biblioteca, y `using namespace std::chrono_literals;` es lo que permite escribirlos. `1s + 500ms` da milisegundos, la unidad en la que caben los dos sin perder nada. Una hora entre un minuto da 60, sin unidad, porque es cuántas veces cabe uno en el otro.
+
+<Predice id="milisegundos-a-segundos" pregunta="¿Qué hace `std::chrono::seconds s = std::chrono::milliseconds{1500};`?">
+  <Opcion>Guarda 1, tirando el medio</Opcion>
+  <Opcion>Guarda 2, redondeando</Opcion>
+  <Opcion>Guarda 1,5</Opcion>
+  <Opcion correcta>No compila</Opcion>
+  <Respuesta>
+
+La cuenta de `seconds` es un entero, y 1500 milisegundos no son un número entero de segundos.
+
+<Salida ejemplo="tipos-con-significado/duraciones" paso="pierde" />
+
+GCC abrevia los tipos con `[...]` y deja lo que los distingue, `ratio<…,1000>` y `ratio<…,1>`.
+
+  </Respuesta>
+</Predice>
+
+Cuando la cuenta de destino es entera, una duración se convierte sola si no se puede perder nada. Eso pasa al ir de una unidad a otra que la divide exactamente, como de segundos a milisegundos, y contando las dos con enteros. Si la cuenta de destino es de coma flotante, se permite siempre <F id="07-spec-2023-wg21-cpp23-n4950" en="§29.5.2, párr. 3" />, y por eso `duration<double> s = 1500ms;` ha dado 1,5. Ahí sí se puede perder algo, porque a una cuenta muy larga no le caben todas las cifras. Con `float`, 16 777 217 nanosegundos se quedan en 16 777 216, y ningún compilador avisa. El compilador lo decide mirando los tipos. Con `milliseconds{2000}` tampoco compila, aunque salgan dos segundos justos, porque el número no se mira.
+
+Para pasar a una cuenta entera perdiendo algo hay que decirlo, y se puede elegir cómo:
+
+<Codigo ejemplo="tipos-con-significado/duraciones" archivo="cortar.cpp" resalta="8-9" />
+
+<Salida ejemplo="tipos-con-significado/duraciones" paso="cortar" />
+
+`duration_cast` corta hacia el cero, como la división de enteros. `floor` va siempre hacia abajo, y `round`, al más cercano. Con −1500 se ve la diferencia. (Con 1500, los dos segundos más cercanos están igual de lejos, y `round` elige el par.)
+
+<Instrumento id="ins-unidades-chrono" />
+
+La biblioteca separa también los tiempos de los instantes, que es la diferencia entre distancia y posición de la tabla de antes. Dos instantes se pueden restar, y sale un tiempo. Sumarlos no compila:
+
+<Codigo ejemplo="tipos-con-significado/duraciones" archivo="instantes.cpp" resalta="6-7" />
+
+<Salida ejemplo="tipos-con-significado/duraciones" paso="instantes" />
+
+<Nota titulo="Lo que esos tipos no vigilan">
+
+La unidad se comprueba. Que el número quepa, no. Aquí se cuentan 3 segundos en nanosegundos con un `int`, y tres mil millones no caben en 32 bits:
+
+<Codigo ejemplo="tipos-con-significado/duraciones" archivo="desborda.cpp" resalta="6" />
+
+<Salida ejemplo="tipos-con-significado/duraciones" paso="desborda" />
+
+<Epi c="implementacion">Las unidades con nombre de esta biblioteca llevan la cuenta en 64 bits.</Epi> El riesgo aparece al elegir tú con qué se cuenta.
+
+</Nota>
+
+## Firmas que se explican solas
+
+<Desarrolla tema="firmas-que-explican" />
+
+`mover` recibe ahora una distancia y un tiempo, y calcula la velocidad que hace falta. Los dos parámetros son `double`.
+
+<Codigo ejemplo="tipos-con-significado/firmas" archivo="cambiados.cpp" resalta="9,15" />
+
+<Salida ejemplo="tipos-con-significado/firmas" paso="cambiados" />
+
+Diez metros en dos segundos son cinco metros por segundo. Los argumentos están al revés, y el comentario dice lo contrario que el código. Ese error lo favorece quien escribió la función. Las guías de C++ piden evitar dos parámetros seguidos que se puedan intercambiar sin que nadie se entere, salvo que el orden dé igual, como en `max(a, b)` <F id="07-guide-2026-isocpp-core-guidelines" en="I.24" />. Con un tipo para cada uno, el mismo descuido no compila:
+
+<Salida ejemplo="tipos-con-significado/firmas" paso="con-tipos" />
+
+Además de impedirlo, la firma cuenta algo que antes estaba en la documentación, si es que estaba. `void mover(Particula& p, double distancia, double duracion)` no dice si la duración va en segundos o en milisegundos. `void mover(Particula& p, Metros distancia, Segundos duracion)` lo dice, y quien escribe la llamada tiene que ponerlo: `mover(p, Metros{10}, Segundos{2})`. En las guías está dicho en una línea, «los tipos son la documentación más sencilla y la mejor» <F id="07-guide-2026-isocpp-core-guidelines" en="I.4" />. Esta, además, no se queda vieja, porque si deja de ser cierta el programa no compila.
+
+Y se puede escribir la misma función para dos cosas distintas, que con los alias era un error:
+
+<Codigo ejemplo="tipos-con-significado/firmas" archivo="dos-versiones.cpp" resalta="6-7" />
+
+<Salida ejemplo="tipos-con-significado/firmas" paso="dos-versiones" />
+
+El compilador elige por el tipo del argumento. Con dos `double` no habría manera de saber si `esperar(2)` son segundos o fotogramas.
+
+## Una lista de valores con nombre
+
+<Desarrolla tema="enumeraciones-con-ambito" />
+
+A veces los valores posibles caben en una lista corta. En <C id="leer-un-programa">Leer un programa en C</C> viste el `enum` de C, que les pone nombre. C++ lo tiene también, y con él se puede escribir esto:
+
+<Codigo ejemplo="tipos-con-significado/enumeraciones" archivo="mezcla.cpp" resalta="3-4,8-9" />
+
+Se suma uno a la dificultad del juego, y después se pregunta si es mayor o igual que una puerta abierta.
+
+<Salida ejemplo="tipos-con-significado/enumeraciones" paso="mezcla-gcc" />
+
+GCC avisa de la segunda y no dice nada de la primera. Los valores de un `enum` de estos se convierten en enteros en cuanto hace falta <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.7.1, párr. 11" />, y entre enteros todo se puede comparar. En C++23, comparar dos enumeraciones distintas está obsoleto <F id="07-spec-2023-wg21-cpp23-n4950" en="anexo D.2" />, y el borrador de C++26 lo prohíbe <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.4, párr. 1.3" />. <Epi c="observacion">Con `-std=c++26`, Clang 21 ya lo rechaza, y GCC 15.2 sigue solo avisando.</Epi>
+
+Hay un problema más, que se ve en los nombres. `facil`, `normal` y `dificil` quedan sueltos en el archivo. Si otra enumeración del mismo sitio quiere tener un `normal`, chocan.
+
+Con una palabra más, `class`, se arreglan las dos cosas:
+
+<Codigo ejemplo="tipos-con-significado/enumeraciones" archivo="con-ambito.cpp" resalta="1-2,6-7" />
+
+<Salida ejemplo="tipos-con-significado/enumeraciones" paso="con-ambito" />
+
+Es una <Define id="enumeracion-con-ambito">enumeración con ámbito</Define>. Los nombres viven dentro del tipo y se escriben con él delante, `Dificultad::Normal`, y no hay conversión a entero si no la pides. Antes de C++11 había que conseguirlo a mano, con una plantilla que envolvía el `enum` y escribía una a una las comparaciones <F id="07-book-2016-wikibooks-more-cpp-idioms" en="«Type Safe Enum», pág. 247" />.
+
+El entero que la guarda por dentro se llama <Define id="tipo-subyacente">tipo subyacente</Define>, y se puede elegir:
+
+<Diseccion id="dis-enum-class" />
+
+En un `enum` sin ámbito, si no lo dices, lo elige el compilador. En uno con ámbito es `int` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.7.1, párrs. 5 y 7" />. Elegirlo tú tiene sentido cuando se guardan muchos o cuando el número sale del programa hacia un archivo o hacia la red.
+
+### Una lista que no está cerrada
+
+Este `Color` tiene tres valores con nombre y ocupa un byte. ¿Puede valer otra cosa?
+
+<Codigo ejemplo="tipos-con-significado/enumeraciones" archivo="fuera.cpp" resalta="7-14,18" />
+
+<Salida ejemplo="tipos-con-significado/enumeraciones" paso="fuera" />
+
+Puede. Cuando el tipo subyacente está fijado, todos los números que caben en él son valores de la enumeración, tengan nombre o no <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.7.1, párr. 8" />. `static_cast<Color>(7)` es correcto y da un color sin nombre. (Con el `enum dificultad` de antes, que no tiene tipo elegido, meter un 7 sería comportamiento indefinido, porque para tres nombres basta con dos bits <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.9, párr. 10 y §9.7.1, párr. 8" />.) Por eso `nombre` lleva una línea después del `switch`. Si el número llega de fuera, hay que comprobarlo antes de convertirlo.
+
+A cambio, el compilador ayuda en otra cosa. Si se añade un color a la lista y se olvida en un `switch`, avisa:
+
+<Codigo ejemplo="tipos-con-significado/enumeraciones" archivo="falta.cpp" resalta="1,4-8" />
+
+<Salida ejemplo="tipos-con-significado/enumeraciones" paso="falta" />
+
+Ese aviso está en `-Wall` y desaparece si en el `switch` hay un `default`. Es una razón para no ponerlo cuando se tratan todos los casos.
+
+### Cuándo usar cada una
+
+Por defecto, la que lleva `class` <F id="07-guide-2026-isocpp-core-guidelines" en="Enum.3" />. La otra viene bien cuando se quiere justo lo que hace, usar los nombres como enteros. Pasa con las posiciones de un array, `precio[pan]`, y con los juegos de interruptores que se juntan con `|`. Con `enum class` esas operaciones hay que escribirlas. A cambio, solo existen las que has puesto <F id="07-guide-2026-isocpp-core-guidelines" en="Enum.4" />.
+
+## Que lo imposible no se pueda escribir
+
+<Desarrolla tema="estados-imposibles" />
+
+Un juego carga un nivel. Puede no haber empezado, puede ir por el 40 %, puede haber terminado o puede haber fallado. Una manera corriente de apuntarlo es una bandera para cada cosa, y al lado los datos que hagan falta:
+
+<Codigo ejemplo="tipos-con-significado/estados" archivo="banderas.cpp" resalta="4-10,28-30" />
+
+<Predice id="banderas" pregunta="La carga falla al 40 %. ¿Qué ve quien está jugando?">
+  <Opcion>«no se pudo cargar: no hay archivo»</Opcion>
+  <Opcion correcta>«cargando, 40 %», para siempre</Opcion>
+  <Opcion>«pulsa para cargar»</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tipos-con-significado/estados" paso="banderas" />
+
+Nadie ha apagado `cargando`, y `pintar` lo mira primero.
+
+  </Respuesta>
+</Predice>
+
+Se arregla con una línea, y mañana se olvidará en otro sitio. Tres banderas dan ocho combinaciones, y solo cuatro quieren decir algo. Un nivel que está cargando y listo a la vez no existe, y el tipo permite escribirlo. También permite leer el porcentaje de un nivel que ha fallado, o el motivo de uno que va bien.
+
+La alternativa es un tipo por estado, cada uno con lo suyo, y uno más que diga que hay exactamente uno de ellos. Ese último lo da la biblioteca y se llama `std::variant`:
+
+<Codigo ejemplo="tipos-con-significado/estados" archivo="estados.cpp" resalta="5-10,12-17" />
+
+`Nivel` guarda un `SinCargar`, o un `Cargando`, o un `Listo`, o un `Fallido`, y sabe cuál. Es la <T id="union">unión</T> con su etiqueta, sin poder equivocarse de miembro. Al asignarle un `Fallido`, el `Cargando` que había deja de existir, con su porcentaje. No hay nada que apagar.
+
+Para usarlo está `std::visit`, que mira qué hay dentro y llama a la versión que toca. `Pintar` es una `struct` con una función para cada estado, y se llaman `operator()` para que un objeto suyo se pueda usar como si fuera una función.
+
+<Salida ejemplo="tipos-con-significado/estados" paso="estados" />
+
+El compilador comprueba que no falte ninguna. Si se quita la de `Fallido`, no compila. El mensaje completo ocupa una pantalla, y esta es su primera línea:
+
+<Salida ejemplo="tipos-con-significado/estados" paso="falta" />
+
+Habla de `invoke_result`, que es una pieza de la biblioteca, y al final está lo que importa: con un `Pintar` y un `Fallido` no sabe qué hacer. Que los errores de las plantillas se lean mal es un precio de verdad, y hay técnicas para que se lean mejor en <C id="conceptos">Conceptos</C>. Con más estados y transiciones entre ellos se dibuja una <T id="maquina-de-estados">máquina de estados</T>.
+
+En <C id="teoria-de-tipos">Lo que dice la teoría de tipos</C> se verá por qué salían ocho y cuatro. Una `struct` multiplica los valores de sus miembros y un `std::variant` los suma.
+
+## Un valor que solo existe si es bueno
+
+<Desarrolla tema="construccion-validada" />
+
+Un porcentaje de descuento va de 0 a 100. Si es un `int`, cada función que lo reciba tiene que decidir si comprueba que no le llega un 130, y casi ninguna lo hará. Se puede comprobar una vez, al crearlo, y no dejar que haya otra forma de crear uno:
+
+<Codigo ejemplo="tipos-con-significado/porcentaje" archivo="porcentaje.cpp" resalta="6-9,13" />
+
+El constructor está en la parte `private`, así que desde fuera no se puede usar. La única puerta es `crear`, que mira el número y, si no vale, devuelve `std::nullopt`, que quiere decir que no hay nada.
+
+<Salida ejemplo="tipos-con-significado/porcentaje" paso="ejecutar" />
+
+Quien intenta saltársela no compila:
+
+<Salida ejemplo="tipos-con-significado/porcentaje" paso="directo" />
+
+A partir de aquí, una función que recibe un `Porcentaje` no tiene que comprobar nada. La frase «está entre 0 y 100» es cierta para todos los que existen, porque es cierta al nacer y ninguna función de la clase lo cambia. Es un <T id="invariante">invariante</T>, y a eso se dedica <C id="clases">Una clase y su invariante</C>.
+
+Cuando el número no vale hay que contárselo a alguien. Depende de quién tenga la culpa.
+
+<Comparativa titulo="Qué hacer con un porcentaje de 130">
+
+| | Cómo se escribe | Cuándo conviene |
+|---|---|---|
+| **Devolver que no hay nada** | `std::optional<Porcentaje>` | El número lo ha escrito alguien en un formulario, y basta con decirle que no |
+| **Devolver por qué no** | `std::expected<Porcentaje, Motivo>`, desde C++23 | Lo mismo, y hay que explicar qué está mal |
+| **Lanzar una excepción** | Un constructor que lanza | Quien llama ya tendría que haberlo comprobado, o el fallo se trata muy lejos de aquí |
+| **No compilar** | Una función `consteval` | El número está escrito en el propio programa |
+
+</Comparativa>
+
+La última merece un ejemplo. Una función `consteval` se ejecuta al compilar, siempre, y si algo va mal en ella no hay programa:
+
+<Codigo ejemplo="tipos-con-significado/porcentaje" archivo="literal.cpp" resalta="5-8,11" />
+
+<Salida ejemplo="tipos-con-significado/porcentaje" paso="literal" />
+
+Las otras tres se comparan en <C id="errores-y-excepciones">Cuando algo sale mal</C>.
+
+Queda un cabo suelto, los datos que no pasan por `crear`. Si lees de un archivo los bytes de un `Porcentaje` y los copias encima de uno, nadie los ha mirado. Lo que viene de fuera se lee como `int` y se convierte después.
+
+## Decir que puede no haber nada
+
+<Desarrolla tema="optional-como-ausencia" />
+
+`crear` ha devuelto un `std::optional`. Se entiende mejor viendo lo que se hace sin él. Esta función busca un producto en una lista y devuelve su posición, o −1 si no está:
+
+<Codigo ejemplo="tipos-con-significado/buscar" archivo="menos-uno.cpp" resalta="7,14" />
+
+<Predice
+  id="menos-uno"
+  pregunta="El producto 99 no está. ¿Qué escribe la última línea?"
+  ejemplo="tipos-con-significado/buscar"
+  paso="menos-uno"
+>
+  <Opcion salida="cuesta -1">cuesta -1</Opcion>
+  <Opcion salida="cuesta 0">cuesta 0</Opcion>
+  <Opcion salida="cuesta 300">cuesta 300, el último</Opcion>
+  <Opcion>Nada, el programa se para</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tipos-con-significado/buscar" paso="menos-uno" />
+
+  </Respuesta>
+</Predice>
+
+Es la peor respuesta posible, porque parece un precio. `precios[-1]` lee lo que haya en la memoria justo antes del primer precio, y ahí glibc guarda el tamaño del trozo, que cabe de sobra en la mitad de sus 8 bytes. Se han leído los otros cuatro, que son ceros. Es <T id="comportamiento-indefinido">comportamiento indefinido</T> y podría haber salido cualquier cosa. <Epi c="observacion">Sin optimizar, la biblioteca de GCC 15 comprueba los índices y para el programa.</Epi> Con `-O2`, que es como se suelen entregar, no lo hace.
+
+El −1 es un *valor centinela*, uno de los valores del tipo reservado para decir otra cosa. Quien llama tiene que saberlo, y no lo pone en ningún sitio. `std::optional<std::size_t>` lo pone:
+
+<Codigo ejemplo="tipos-con-significado/buscar" archivo="con-if.cpp" resalta="5,8,14-17" />
+
+<Salida ejemplo="tipos-con-significado/buscar" paso="con-if" />
+
+Dentro hay una posición o no hay nada. El `if` pregunta si la hay, y `*sitio` la saca. Si alguien lo mete directamente entre los corchetes, como antes, no compila:
+
+<Salida ejemplo="tipos-con-significado/buscar" paso="no-entra" />
+
+Un `optional` recuerda que hay que mirar. Lo que no hace es mirar por ti. `*sitio` con el `optional` vacío es comportamiento indefinido otra vez <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.5.3.6" />. `sitio.value()` comprueba y lanza una excepción, y `sitio.value_or(0)` da un valor de repuesto. Si has escrito ya el `if`, usa el asterisco.
+
+### Lo que ocupa
+
+Para saber si hay algo hace falta apuntarlo.
+
+<Predice id="lo-que-ocupa-optional" pregunta="Un `int` mide 4 bytes. ¿Y un `std::optional<int>`?">
+  <Opcion>4</Opcion>
+  <Opcion>5</Opcion>
+  <Opcion correcta>8</Opcion>
+  <Opcion>16</Opcion>
+  <Respuesta>
+
+El valor, un byte para decir si está y tres de <T id="relleno">relleno</T>.
+
+<Salida ejemplo="tipos-con-significado/buscar" paso="medidas" />
+
+  </Respuesta>
+</Predice>
+
+El relleno sale de la <T id="alineacion">alineación</T>, que en un array obliga a que cada `int` empiece en un múltiplo de 4 (<C id="structs-por-dentro">Una struct por dentro</C>). Con `double` el byte se convierte en ocho. En un vector de un millón de `std::optional<double>` la mitad de la memoria es relleno y marcas, y ahí un centinela bien elegido, como un NaN, puede tener sentido. Lo razonable es que ese centinela no salga de la clase que lo usa.
+
+Hay un `optional` que engaña, el de `bool`:
+
+<Codigo ejemplo="tipos-con-significado/buscar" archivo="tres.cpp" resalta="5-6" />
+
+<Salida ejemplo="tipos-con-significado/buscar" paso="tres" />
+
+Ha contestado que no, y el programa entiende que sí. `if (acepta)` pregunta si hay respuesta, y la hay. Tiene tres valores posibles, y un `if` solo separa dos. Aquí se lee mejor una enumeración con `SinContestar`, `Acepta` y `Rechaza`.
+
+## Cuándo no merece la pena
+
+<Desarrolla tema="cuando-no-compensa" />
+
+Todo esto lo pagas al escribir. Un `int` se puede comparar, imprimir y usar como clave de una tabla sin hacer nada. A un `IdUsuario` hay que enseñarle cada cosa:
+
+<Codigo ejemplo="tipos-con-significado/amueblar" archivo="amueblar.cpp" resalta="7,11-14,16-21" />
+
+<Salida ejemplo="tipos-con-significado/amueblar" paso="ejecutar" />
+
+Son once líneas para comparar dos, para buscarlos en un `std::unordered_map` y para que `std::println` sepa escribirlos. Con un tipo no es nada. Con treinta, alguien acabará escribiendo una plantilla que las genere, y habrá que mantenerla.
+
+Lo otro que se paga es el trato con quien no conoce tus tipos. Una biblioteca que calcula medias pide un puntero a `double`:
+
+<Codigo ejemplo="tipos-con-significado/amueblar" archivo="biblioteca.cpp" />
+
+<Salida ejemplo="tipos-con-significado/amueblar" paso="biblioteca" />
+
+En la memoria hay una fila de `double`, uno detrás de otro, y aun así el tipo es otro. Hay que copiar los números a un vector de `double`, o guardar las alturas en uno y envolverlas al sacarlas. Si un programa se pasa el día haciendo `.valor` para llamar a una función y `Metros{…}` para guardar lo que devuelve, las conversiones escritas a mano son un sitio nuevo donde equivocarse, y los tipos protegen poco.
+
+Para decidir, sirve preguntarse por el error y no por el dato:
+
+- Si dos cosas que se guardan igual se cruzan en las mismas funciones, como un usuario y un proyecto, un tipo para cada una se paga solo.
+- Si una función recibe dos números seguidos y el orden importa, también.
+- Si hay valores que no deben existir, como un porcentaje de 130, un tipo que los rechace al nacer ahorra todas las comprobaciones siguientes.
+- Un contador dentro de un bucle, o una variable que nace y muere en cinco líneas, está bien como `int`. No hay distancia suficiente para confundirla con nada.
+- Si casi todo lo que se hace con el dato es dárselo a una biblioteca, conviene envolverlo solo en la frontera, donde entra y donde sale.
+
+Tampoco hay que esperar que un tipo compruebe lo que no lleva escrito. `IdUsuario{10}` es un usuario para el compilador, y si el 10 no existe en la base de datos no lo va a saber. Lo que ha dejado de pasar es que le llegue un proyecto.
+
+## Ejercicios
+
+<Ejercicio id="mover-con-tipos" titulo="Una llamada que deja de compilar" tipo="codigo">
+
+Una biblioteca de animación tiene `void encoger(Caja& c, double ancho, double alto, double segundos)`. Cámbiala para que ninguna llamada con los argumentos en otro orden compile, y escribe dos llamadas que antes compilaban y ahora no. ¿Queda alguna confusión posible?
+
+<Pista>
+
+Cuenta cuántos tipos distintos necesitas. El ancho y el alto se miden en lo mismo.
+
+</Pista>
+
+<Solucion>
+
+Con `Pixeles` y `Segundos` no basta. `encoger(c, Segundos{1}, Pixeles{200}, Pixeles{100})` deja de compilar, y el ancho y el alto se pueden seguir cambiando, porque los dos son `Pixeles`.
+
+Hay dos salidas. Una es `Ancho` y `Alto`, dos tipos que por dentro guardan lo mismo. La otra es juntarlos en `struct Tamano { Pixeles ancho; Pixeles alto; };` y llamar con `Tamano{.ancho = …, .alto = …}`. Los nombres en las llaves obligan a decir cuál es cuál, y se quedan en su orden.
+
+Con la segunda, `encoger(c, Tamano{…}, Segundos{1})` se lee sin mirar la documentación. Queda una confusión que ningún tipo ve, escribir `.ancho` y poner detrás el alto.
+
+El error habitual es usar alias, `using Ancho = double;`. La firma queda preciosa y todo sigue compilando.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="porcentaje-que-suma" titulo="Un porcentaje que se pueda sumar" tipo="codigo">
+
+A la clase `Porcentaje` del capítulo le falta sumar. Dos descuentos del 60 y del 50 dan 110, que no es un porcentaje. Escribe la suma sin romper lo que promete la clase, y pruébala con 60 + 30 y con 60 + 50.
+
+<Pista>
+
+La suma puede fallar. ¿Qué devuelve ya la clase cuando algo puede no salir?
+
+</Pista>
+
+<Solucion>
+
+Lo más directo es una función que devuelva `std::optional<Porcentaje>` y que use la puerta que ya hay:
+
+```cpp
+std::optional<Porcentaje> sumar(Porcentaje a, Porcentaje b) {
+    return Porcentaje::crear(a.valor() + b.valor());
+}
+```
+
+Con 60 y 30 da 90, y con 60 y 50 no da nada. No necesita ver la parte privada, y si mañana cambia la regla de la clase, esta función la sigue.
+
+Llamarla `operator+` es discutible. Quien escribe `a + b` espera otro porcentaje, y se encontraría un `optional`. También se puede decidir que la suma se quede en 100. Es otra operación, y merece otro nombre, `sumar_hasta_100`.
+
+Lo que no vale es devolver `Porcentaje{a.valor() + b.valor()}` desde una función de la clase, que compila porque desde dentro sí se ve el constructor. Así nace un porcentaje de 110.
+
+Aparte de esto, dos descuentos seguidos del 60 y del 50 no hacen un 110. El segundo se aplica a lo que queda, y juntos son un 80. Que el tipo rechace la suma ha servido para preguntárselo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-conversion-compila" titulo="Cuál de estas compila" tipo="lapiz">
+
+Sin compilar, di cuáles son correctas y qué valor queda. Los literales son los de `std::chrono_literals`.
+
+1. `std::chrono::seconds a = 2min;`
+2. `std::chrono::minutes b = 120s;`
+3. `std::chrono::duration<double> c = 1500ms;`
+4. `std::chrono::milliseconds d = 1.5s;`
+5. `std::chrono::duration<double, std::milli> e = 1.5s;`
+6. `std::chrono::duration<int, std::ratio<1, 30>> f = 1s;`
+
+<Pista>
+
+Hazte dos preguntas. Si la cuenta de destino es entera, ¿la unidad de origen es un múltiplo exacto de la de destino? ¿Y la cuenta de origen es entera?
+
+</Pista>
+
+<Solucion>
+
+1. Compila, 120 segundos.
+2. No compila. 120 segundos son dos minutos justos, pero el compilador mira los tipos, y de segundos a minutos se puede perder.
+3. Compila, 1,5. El destino cuenta con `double`.
+4. No compila. `1.5s` cuenta con coma flotante y el destino con un entero. Que dé 1500 justos no se mira.
+5. Compila, 1500.
+6. Compila, 30. Es una unidad de un treintavo de segundo, la de un vídeo a 30 imágenes por segundo, y un segundo son 30.
+
+El fallo más corriente está en la 2 y en la 4, pensar que se comprueba el número. Si se comprobara el número habría que esperar a ejecutar el programa, y un día fallaría con otro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="buscar-el-envoltorio" titulo="Dónde se queda el envoltorio" tipo="instrumento">
+
+Vuelve a los rayos X de las dos funciones que suman uno.
+
+1. ¿En qué capa sale por última vez el nombre `IdUsuario` pegado a un tipo, y no al nombre de una función?
+2. En el ensamblador, las dos funciones siguen teniendo nombres distintos. ¿Por qué?
+3. Si el envoltorio llevara un `double`, ¿llegaría en `edi`?
+
+<Pista>
+
+Para la segunda, piensa en qué tendrá que buscar otro archivo que llame a `siguiente` con un `IdUsuario`.
+
+</Pista>
+
+<Solucion>
+
+1. En el árbol. Allí cada nudo lleva su tipo, y el del parámetro es `IdUsuario`. En la representación intermedia el parámetro ya es un entero de 32 bits.
+2. Porque hay dos funciones que se llaman `siguiente`, y quien las enlace tiene que distinguirlas. El compilador mete el tipo de los parámetros en el nombre del símbolo.
+3. No. Llegaría en `xmm0`, como un `double` suelto. La `struct` se clasifica por lo que lleva dentro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantos-estados" titulo="Contar los estados que sobran" tipo="lapiz">
+
+Una conexión se guarda en `struct Conexion { bool abierta; bool cifrada; int reintentos; std::string error; };`. Solo hay cifrado si está abierta, los reintentos se cuentan mientras está cerrada y se vuelve a intentar, y el error solo existe si se ha rendido. ¿Cuántas combinaciones de los dos `bool` tienen sentido? Escribe el mismo dato con un tipo por estado.
+
+<Pista>
+
+Empieza por escribir en una frase cada situación en la que puede estar la conexión, sin pensar en los campos.
+
+</Pista>
+
+<Solucion>
+
+De las cuatro combinaciones de los `bool` sobra una, cerrada y cifrada. Con la cuenta y el texto sobran muchas más, porque una conexión abierta puede llevar un error y uno no sabe si creérselo.
+
+Las situaciones son tres:
+
+```cpp
+struct Intentando { int reintentos; };
+struct Abierta { bool cifrada; };
+struct Rendida { std::string error; };
+
+using Conexion = std::variant<Intentando, Abierta, Rendida>;
+```
+
+`cifrada` sigue siendo un `bool` porque las dos respuestas tienen sentido, y solo está donde lo tienen. Quien quiera leer el error tiene que preguntar antes si está rendida.
+
+Si has puesto cuatro tipos, con `AbiertaCifrada` y `AbiertaSinCifrar`, también vale, y conviene si hay funciones que solo admiten una de las dos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tipos-para-una-tienda" titulo="Tipos para una tienda" tipo="diseno">
+
+Una tienda guarda clientes, pedidos, productos, precios en varias monedas, cantidades, porcentajes de IVA, fechas de entrega y textos con la dirección. Decide para cuáles creas un tipo, con qué operaciones, y para cuáles no. Justifica dos de los que dejas como están.
+
+<Pista>
+
+Para cada dato, escribe el error que quieres impedir. Si no se te ocurre ninguno que haya pasado o que pueda pasar, ya tienes la respuesta.
+
+</Pista>
+
+<Solucion>
+
+Hay más de una respuesta buena. Esta es una.
+
+Un tipo para cada identificador, `IdCliente`, `IdPedido` e `IdProducto`, con comparación y nada más. Viajan juntos por las mismas funciones y se confunden.
+
+`Dinero`, con la cantidad en céntimos enteros y la moneda. Suma solo si la moneda es la misma, y se multiplica por una cantidad. Si las monedas se conocen al escribir el programa, la moneda puede ir en el tipo, como la unidad en `duration`, y mezclar euros y dólares no compila. Si llegan de fuera, tiene que ser un dato, y la suma puede fallar.
+
+`Porcentaje`, creado con comprobación. La fecha, con los tipos de `<chrono>`, que ya están hechos.
+
+La cantidad puede quedarse como `int`. Se confunde poco, y lo que hay que vigilar, que no sea negativa, se comprueba al recibir el pedido. La dirección puede ser un `std::string`. Solo se guarda y se imprime, y nadie va a sumarla con otra. Si un día se separan la calle y el código postal, el código postal sí querrá su tipo, porque hay textos que no son un código postal.
+
+Envolverlo todo también se defiende en un programa grande y con mucha gente. Lo que suele salir mal es empezar por la dirección y dejar los identificadores como `int`.
+
+</Solucion>
+
+</Ejercicio>

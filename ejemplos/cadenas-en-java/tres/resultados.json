@@ -1,0 +1,116 @@
+{
+  "id": "cadenas-en-java/tres",
+  "huella": "e1167964fa81461e846fcd9cdd638a494df089b5ed420cbbf44ee696919bbf4e",
+  "huellas": {
+    "manifiesto": "e2bb9cf28bc9dcf7bb26e9ffd430ee48628b5ba68e85c2c802e5726a63f38682",
+    "archivos": [
+      {
+        "nombre": "Mide.java",
+        "huella": "2cbfbd8452fdbaecea0d5786cb38f0bf620f1395c54890ceddc076fa15fdb645"
+      },
+      {
+        "nombre": "mide.py",
+        "huella": "a97caf010e5f6b57ef5cb344f4b0c7d7d587678b3ce7bcb57929a54453cb10ab"
+      },
+      {
+        "nombre": "mide.rs",
+        "huella": "8c39cafe258506da3a1628183611d2bf9e33982414e1b82b024b1e2b62fd2bcc"
+      },
+      {
+        "nombre": "Medida.java",
+        "huella": "810e77ae836cd01a2330139f2a78396ee289bca25aa7dc952637427d80df25f4"
+      },
+      {
+        "nombre": "Mil.java",
+        "huella": "bb0c57e68d8dcf5a8013db5e8a2f423743e52cd58052fcce00c1995973cf5ace"
+      },
+      {
+        "nombre": "mil.py",
+        "huella": "d17c731c71bacd2b6e533e3d15fd12bcc27fd813c2efe077879c7f01db26e776"
+      },
+      {
+        "nombre": "mil.rs",
+        "huella": "e343d13558e7aa80e880a262b317bb4d5899d12e2d8ba471fab79c1ee77ca0b4"
+      },
+      {
+        "nombre": "indice.rs",
+        "huella": "5e5e826148f9e479a6e70b0bae63d5b0edb0228db0ff1b2bed92a16f6729d859"
+      },
+      {
+        "nombre": "letras.rs",
+        "huella": "24020b8f0049bae2a53124a1e6eb80ed2354c193e142f14c132447a193aa294c"
+      },
+      {
+        "nombre": "parte.rs",
+        "huella": "40bb9f3a461c0441c5fcffc5042e593fc294b36851cd88fd7afd3551414419d9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:49:52.179Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "mide",
+      "orden": "java Mide.java && python3 mide.py && rustc mide.rs && ./mide",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Java    length 6\nPython  len 5\nRust    len 9\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Medida.java Mil.java && java Mil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 aes             length 1000  1040 bytes\n1000 eñes            length 1000  1040 bytes\n1000 euros           length 1000  2040 bytes\n999 aes y una clave  length 1001  2048 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 mil.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 aes             len 1000  1041 bytes\n1000 eñes            len 1000  1057 bytes\n1000 euros           len 1000  2058 bytes\n999 aes y una clave  len 1000  4060 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc mil.rs && ./mil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 aes             len 1000  1024 bytes\n1000 eñes            len 2000  2024 bytes\n1000 euros           len 3000  3024 bytes\n999 aes y una clave  len 1003  1027 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "indice",
+      "orden": "rustc indice.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: the type `str` cannot be indexed by `{integer}`\n --> indice.rs:4:25\n  |\n4 |     println!(\"{}\", nota[2]);\n  |                         ^ string indices are ranges of `usize`\n  |\n  = help: the trait `SliceIndex<str>` is not implemented for `{integer}`\n  = note: you can use `.chars().nth()` or `.bytes().nth()`\n          for more information, see chapter 8 in The Book: <https://doc.rust-lang.org/book/ch08-02-strings.html#indexing-into-strings>\nhelp: `usize` implements trait `SliceIndex<T>`\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/slice/index.rs:179:0\n  |\n  = note: `SliceIndex<[T]>`\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/bstr/traits.rs:197:0\n  |\n  = note: `SliceIndex<ByteStr>`\n  = note: required for `String` to implement `Index<{integer}>`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    },
+    {
+      "id": "letras",
+      "orden": "rustc letras.rs && ./letras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[97, 195, 177, 111]\nSome('o')\n0:a 1:ñ 3:o \nNone y Some(\"añ\")\n",
+      "errores": ""
+    },
+    {
+      "id": "parte",
+      "orden": "rustc parte.rs && ./parte",
+      "codigoDeSalida": 101,
+      "senal": null,
+      "salida": "",
+      "errores": "\nthread 'main' (‹tid›) panicked at parte.rs:4:22:\nend byte index 2 is not a char boundary; it is inside 'ñ' (bytes 1..3 of string)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    }
+  ]
+}

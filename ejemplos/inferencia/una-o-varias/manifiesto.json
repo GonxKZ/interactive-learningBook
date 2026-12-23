@@ -1,0 +1,44 @@
+{
+  "id": "inferencia/una-o-varias",
+  "titulo": "Una copia o una por tipo",
+  "archivos": [
+    "ultimo.cpp",
+    "Ultimo.java"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "Las copias de C++",
+      "orden": "g++ -std=c++23 -c ultimo.cpp && nm -C ultimo.o | grep ' ultimo'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int ultimo<int>"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "La única de Java",
+      "orden": "javac Ultimo.java && javap -p -c Ultimo | grep 'Method ultimo'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Method ultimo:(Ljava/util/List;)Ljava/lang/Object;"
+        }
+      }
+    },
+    {
+      "id": "java-corre",
+      "titulo": "Lo que escribe",
+      "orden": "javac Ultimo.java && java Ultimo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 2.5 b"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

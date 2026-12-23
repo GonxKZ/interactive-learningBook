@@ -1,0 +1,19 @@
+{
+  "id": "tipos-con-significado/en-rust",
+  "titulo": "Los dos identificadores en Rust",
+  "determinista": true,
+  "archivos": [
+    "ids.rs"
+  ],
+  "pasos": [
+    {
+      "id": "rustc",
+      "titulo": "Con rustc",
+      "orden": "rustc --edition 2024 ids.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "mismatched types"
+      }
+    }
+  ]
+}

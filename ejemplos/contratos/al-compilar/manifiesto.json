@@ -1,0 +1,28 @@
+{
+  "id": "contratos/al-compilar",
+  "titulo": "Lo que se ve al compilar",
+  "archivos": [
+    "constante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "corriente",
+      "titulo": "Con dos constantes a la vista",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -O2 constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "Pidiendo una constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fno-diagnostics-show-caret -DCONSTANTE constante.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "contract predicate is false"
+      }
+    }
+  ],
+  "determinista": true
+}

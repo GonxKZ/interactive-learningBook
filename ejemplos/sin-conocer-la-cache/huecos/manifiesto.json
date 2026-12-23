@@ -1,0 +1,25 @@
+{
+  "id": "sin-conocer-la-cache/huecos",
+  "titulo": "Un array ordenado con huecos",
+  "archivos": [
+    "huecos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Elementos que se mueven por inserción",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra huecos.cpp -o huecos && ./huecos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000000"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

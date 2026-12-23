@@ -1,0 +1,41 @@
+{"id":"rx-maximo-bocado-en-c","huella":"cfa5b223e496b2aa1a5048f6ce50c923ef9de9b2935acc97d523d5dc452a21cf","huellas":{"manifiesto":"10ffcb975355046183ef9d99b614950604dba51571af81b7a581703d812a4cd2","archivos":[{"nombre":"bocado.c","huella":"d8724dd41112124d233d0b7903cb9840a08f9399ccf279e5ff69efae438bf62e"}]},"generado":"2026-12-23T05:45:45.924Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"arbol","profundidad":"arbol","variante":"Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang -std=c23 -fsyntax-only -Xclang -ast-dump bocado.c"},"lineas":[
+{"texto":"VarDecl used cuenta 'int'","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":11}]},
+{"texto":"FunctionDecl suma 'int (int)'","origenes":[{"linea":3,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"|-ParmVarDecl used b 'int'","origenes":[{"linea":3,"columna":10,"lineaFinal":3,"columnaFinal":15}]},
+{"texto":"`-CompoundStmt","origenes":[{"linea":3,"columna":17,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"  `-ReturnStmt","origenes":[{"linea":4,"columna":3,"lineaFinal":4,"columnaFinal":20}]},
+{"texto":"    `-BinaryOperator 'int' '+'","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":20}]},
+{"texto":"      |-UnaryOperator 'int' postfix '++'","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":18}]},
+{"texto":"      | `-DeclRefExpr 'int' lvalue Var 'cuenta' 'int'","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":16}]},
+{"texto":"      `-ImplicitCastExpr 'int' <LValueToRValue>","origenes":[{"linea":4,"columna":19,"lineaFinal":4,"columnaFinal":20}]},
+{"texto":"        `-DeclRefExpr 'int' lvalue ParmVar 'b' 'int'","origenes":[{"linea":4,"columna":19,"lineaFinal":4,"columnaFinal":20}]}
+]},
+{"id":"x86-o0","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O0 -fno-pic","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O0 -fno-pic -fno-verbose-asm -S -o - bocado.c"},"lineas":[
+{"texto":"suma:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":16}]},
+{"texto":"\tpushq\t%rbp","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":16}]},
+{"texto":"\tmovq\t%rsp, %rbp","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":16}]},
+{"texto":"\tmovl\t%edi, -4(%rbp)","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":16}]},
+{"texto":"\tmovl\tcuenta, %eax","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":18}]},
+{"texto":"\tmovl\t%eax, %ecx","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":18}]},
+{"texto":"\taddl\t$1, %ecx","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":18}]},
+{"texto":"\tmovl\t%ecx, cuenta","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":18}]},
+{"texto":"\taddl\t-4(%rbp), %eax","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":20}]},
+{"texto":"\tpopq\t%rbp","origenes":[{"linea":4,"columna":3,"lineaFinal":4,"columnaFinal":20}]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":3,"lineaFinal":4,"columnaFinal":20}]},
+{"texto":"","origenes":[]},
+{"texto":"cuenta:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":11}]},
+{"texto":"\t.long\t0","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":11}]}
+]},
+{"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2 -fno-pic","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -fno-pic -fno-verbose-asm -S -o - bocado.c"},"lineas":[
+{"texto":"suma:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":16}]},
+{"texto":"\tmovl\tcuenta(%rip), %eax","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":18}]},
+{"texto":"\tleal\t1(%rax), %ecx","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":18}]},
+{"texto":"\tmovl\t%ecx, cuenta(%rip)","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":18}]},
+{"texto":"\taddl\t%edi, %eax","origenes":[{"linea":4,"columna":10,"lineaFinal":4,"columnaFinal":20}]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":3,"lineaFinal":4,"columnaFinal":20}]},
+{"texto":"","origenes":[]},
+{"texto":"cuenta:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":11}]},
+{"texto":"\t.long\t0","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":11}]}
+]}
+]}

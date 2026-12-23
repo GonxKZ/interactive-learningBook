@@ -1,0 +1,42 @@
+{
+  "id": "motor-de-almacenamiento/sin-permiso",
+  "titulo": "Dejárselo al sistema",
+  "archivos": [
+    "traspaso.py",
+    "recortado.py"
+  ],
+  "pasos": [
+    {
+      "id": "traspaso",
+      "titulo": "Apagarse a mitad de un traspaso",
+      "orden": "python3 traspaso.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "170"
+        }
+      }
+    },
+    {
+      "id": "con-pread",
+      "titulo": "Una página que no se puede leer",
+      "orden": "python3 recortado.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Se avisa"
+        }
+      }
+    },
+    {
+      "id": "con-mmap",
+      "titulo": "La misma, con mmap",
+      "orden": "python3 recortado.py mmap",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGBUS"
+      }
+    }
+  ],
+  "determinista": true
+}

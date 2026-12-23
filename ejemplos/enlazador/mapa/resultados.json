@@ -1,0 +1,54 @@
+{
+  "id": "enlazador/mapa",
+  "huella": "0e1c2a53ea46fdd6026469aff509bb4ded9d67b8da3b5fb8024fc84ccc8c0b76",
+  "huellas": {
+    "manifiesto": "02128337f63e597904e16373ddf6d18dcf98e94f33f513e6bb27acfde0fccc02",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:06:49.723Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "mapa",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c\nclang principal.o fisica.o -lm -Wl,-Map=mapa.txt -o particulas\ngrep -E '^ \\.(text|bss|rodata\\S*) .*(principal|fisica)\\.o|^\\.(text|rodata|bss)' mapa.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".text           0x0000000000001060      0x2cf\n .text          0x0000000000001150      0x15f principal.o\n .text          0x00000000000012b0       0x7f fisica.o\n.rodata         0x0000000000002000       0x82\n .rodata.cst4   0x0000000000002010        0x0 principal.o\n .rodata        0x0000000000002010       0x1c principal.o\n .rodata.cst4   0x0000000000002082        0x0 fisica.o\n.rodata1\n.bss            0x0000000000004020        0x8\n .bss           0x0000000000004024        0x4 fisica.o\n",
+      "errores": ""
+    },
+    {
+      "id": "constantes",
+      "orden": "for o in principal.o fisica.o; do echo \"$o:\"; readelf -x .rodata.cst4 $o | sed '1,2d;$d'; done\nreadelf -x .rodata particulas | sed '1,2d;$d' | head -2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "principal.o:\n  0x00000000 0000803e                            ...>\nfisica.o:\n  0x00000000 cdcc1cc1 666666bf                   ....fff.\n  0x00002000 01000200 0000803e cdcc1cc1 666666bf .......>....fff.\n  0x00002010 07000000 00000000 0000803f 0000803f ...........?...?\n",
+      "errores": ""
+    },
+    {
+      "id": "texto",
+      "orden": "sed -n '/^\\.text/,/^\\.fini/p' mapa.txt | grep -E '^ \\.text|^ \\*fill' | sed 's/\\S*\\///'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " .text          0x0000000000001060       0x26 Scrt1.o\n .text          0x0000000000001086        0x0 crti.o\n *fill*         0x0000000000001086        0xa \n .text          0x0000000000001090       0xb9 crtbeginS.o\n *fill*         0x0000000000001149        0x7 \n .text          0x0000000000001150      0x15f principal.o\n *fill*         0x00000000000012af        0x1 \n .text          0x00000000000012b0       0x7f fisica.o\n .text          0x000000000000132f        0x0 crtendS.o\n .text          0x000000000000132f        0x0 crtn.o\n",
+      "errores": ""
+    }
+  ]
+}

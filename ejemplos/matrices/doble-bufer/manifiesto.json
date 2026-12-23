@@ -1,0 +1,26 @@
+{
+  "id": "matrices/doble-bufer",
+  "titulo": "Pedir la tesela siguiente mientras se multiplica esta",
+  "archivos": [
+    "kernels.cu",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Con dos bloques en cada SM y con uno",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^dos buferes +\\d+ +58 KiB +1 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

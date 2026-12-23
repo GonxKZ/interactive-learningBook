@@ -1,0 +1,12 @@
+---
+/** Las cinco escenas de la memoria flash, cada una como sale en el capítulo. */
+import { instrumento } from '#dominio/instrumentos/ins-memoria-flash/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-memoria-flash">
+  <h2 id="muestra-memoria-flash">Una memoria que no se puede sobrescribir</h2>
+  {instrumento.escenarios.map(({ id }) => (
+    <Mesa mesa={instrumento.ficha.id} escena={id} />
+  ))}
+</section>

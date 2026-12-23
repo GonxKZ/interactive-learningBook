@@ -1,0 +1,21 @@
+{
+  "id": "cpython-en-marcha/cache",
+  "titulo": "Dónde está cada campo",
+  "archivos": [
+    "campos.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer la caché",
+      "orden": "python3 campos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sitio: 32"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

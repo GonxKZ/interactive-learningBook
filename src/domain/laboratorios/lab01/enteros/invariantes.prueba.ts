@@ -83,22 +83,38 @@ describe('los invariantes del motor de `enteros`', () => {
     motor.iniciar({ anchura: 8, operacion, a, b, signoA: 'con-signo', signoB: 'con-signo' });
   const acabar = (operacion: ConfiguracionDeEnteros['operacion'], a: bigint, b: bigint): EstadoDeEnteros =>
     motor.reducir(inicio(operacion, a, b), { tipo: 'completar' } satisfies AccionDeEnteros).estado;
-  /** Los números de los invariantes que no se cumplen. */
-  const fallan = (estado: EstadoDeEnteros): readonly number[] =>
-    motor.invariantes.flatMap(({ seCumple }, cual) => (seCumple(estado) ? [] : [cual]));
+  const LA_CUENTA =
+    'lo que lleva hecho la cuenta es exacto: sumar, multiplicar o dividir a medias da siempre lo que toca';
+  const LA_AGUJA = 'con signo o sin él, la aguja acaba en la misma marca';
+  const EL_PROCESADOR = 'al terminar, los bits y las banderas son los que deja el procesador';
+  const EL_SIGNO =
+    'el bit de signo del resultado y la bandera de signo dicen lo mismo después de sumar o restar';
+  /** Los nombres de los invariantes que no se cumplen. */
+  const fallan = (estado: EstadoDeEnteros): readonly string[] =>
+    motor.invariantes.flatMap(({ nombre, seCumple }) => (seCumple(estado) ? [] : [nombre]));
 
   it('con un estado bueno, a medias o terminado, se cumplen todos', () => {
     const estados = [inicio('add', 1n, 2n), acabar('add', 0x7fn, 1n), acabar('truncar', 0x7fn, 1n)];
     for (const estado of estados) expect(fallan(estado)).toEqual([]);
   });
 
-  it('el de la rueda avisa si las dos lecturas no acaban en la misma marca', () => {
+  it('el de la cuenta avisa si la columna no es la que corresponde a lo sumado', () => {
     const estado = acabar('add', 3n, 0x80n);
     expect(fallan(estado)).toEqual([]);
-    // Un sumando con un bit de más, fuera de los ocho: sin signo cuenta 256 y con signo no.
     const { cuenta } = estado;
     if (cuenta.clase !== 'sumar') throw new Error('no es una suma');
-    expect(fallan({ ...estado, cuenta: { ...cuenta, columna: 7 } })).toContain(0);
+    expect(fallan({ ...estado, cuenta: { ...cuenta, columna: 7 } })).toEqual([LA_CUENTA]);
+  });
+
+  // Este no se puede romper cambiando el estado: las dos lecturas de `giroDe` son la misma suma módulo 2ⁿ. Avisaría si
+  // se estropeara `giroDe`, y de eso se ocupan sus pruebas en `cuenta.prueba.ts` y `cuenta.propiedades.ts`.
+  it('el de la aguja no depende de lo que haya en el estado', () => {
+    const deLaAguja = motor.invariantes.find(({ nombre }) => nombre === LA_AGUJA);
+    const estado = acabar('add', 3n, 0x80n);
+    const { cuenta } = estado;
+    if (cuenta.clase !== 'sumar') throw new Error('no es una suma');
+    for (const cambio of [{ columna: 7 }, { x: 0x1ffn }, { y: 0x180n }, { suma: 0n }])
+      expect(deLaAguja?.seCumple({ ...estado, cuenta: { ...cuenta, ...cambio } })).toBe(true);
   });
 
   it('el del procesador avisa si cambia el resultado, la otra mitad, la excepción o una bandera', () => {
@@ -106,20 +122,21 @@ describe('los invariantes del motor de `enteros`', () => {
     const { final, banderas } = estado;
     if (final === null) throw new Error('la cuenta no ha terminado');
     const finales: readonly Partial<Final>[] = [{ resultado: 1n }, { otraMitad: 1n }, { excepcion: true }];
-    for (const cambio of finales) expect(fallan({ ...estado, final: { ...final, ...cambio } })).toEqual([2]);
+    for (const cambio of finales)
+      expect(fallan({ ...estado, final: { ...final, ...cambio } })).toEqual([EL_PROCESADOR]);
     const contraria = (cual: 'cf' | 'of' | 'sf' | 'zf'): Banderas => ({
       ...banderas,
       [cual]: banderas[cual] === 1 ? 0 : 1,
     });
     for (const cual of ['cf', 'of', 'sf', 'zf'] as const)
-      expect(fallan({ ...estado, banderas: contraria(cual) }), cual).toEqual([2]);
+      expect(fallan({ ...estado, banderas: contraria(cual) }), cual).toEqual([EL_PROCESADOR]);
   });
 
   it('el del bit de signo avisa si SF o ZF no dicen lo que hay en la suma, y solo mira sumas terminadas', () => {
     const estado = acabar('add', 0x7fn, 1n);
     const { banderas } = estado;
-    expect(fallan({ ...estado, banderas: { ...banderas, sf: 0 } })).toEqual([2, 3]);
-    expect(fallan({ ...estado, banderas: { ...banderas, zf: 1 } })).toEqual([2, 3]);
+    expect(fallan({ ...estado, banderas: { ...banderas, sf: 0 } })).toEqual([EL_PROCESADOR, EL_SIGNO]);
+    expect(fallan({ ...estado, banderas: { ...banderas, zf: 1 } })).toEqual([EL_PROCESADOR, EL_SIGNO]);
     expect(fallan({ ...estado, final: null, banderas: { ...banderas, sf: 0 } })).toEqual([]);
     expect(fallan(acabar('add', 0xffn, 1n))).toEqual([]);
   });

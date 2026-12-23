@@ -1,0 +1,41 @@
+{
+  "id": "prestamos/mirar",
+  "huella": "af4864fd6c13e856e487a74affcedcf4673a89f0118dd249eb6b89cfe072afe6",
+  "huellas": {
+    "manifiesto": "536b042b6016cd34794f92a81d239e62c2c088ed8894108c4d755dcf42b81f33",
+    "archivos": [
+      {
+        "nombre": "mirar.rs",
+        "huella": "8784a6167c71883583da52d0e6009c24c28692b51279f60653d5948a7bff8fc9"
+      },
+      {
+        "nombre": "sin-mut.rs",
+        "huella": "7fecd6d46e6a8d1b71b69c8036e87eee0d2b0c9caeb930b9e20092b131aa64d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:33.839Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 mirar.rs && ./mirar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hay 3\nahora, [7, 8, 9, 10]\nuna referencia ocupa 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-mut",
+      "orden": "rustc --edition 2024 sin-mut.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0596]: cannot borrow `notas` as mutable, as it is not declared as mutable\n --> sin-mut.rs:3:24\n  |\n3 |     let quien_cambia = &mut notas;\n  |                        ^^^^^^^^^^ cannot borrow as mutable\n  |\nhelp: consider changing this to be mutable\n  |\n2 |     let mut notas = vec![7, 8, 9];\n  |         +++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0596`.\n"
+    }
+  ]
+}

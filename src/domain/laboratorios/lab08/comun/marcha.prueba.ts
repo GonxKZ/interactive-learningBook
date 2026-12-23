@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { crearCache, recorrer } from '#dominio/laboratorios/lab02/comun/cache.ts';
 import { estructuraDeCajones, motorDeCajones } from './_pruebas/cajones.ts';
-import { cuentasDeAhora, iniciarMarcha, lineasEnCache, quedaAlgo, reducirMarcha } from './marcha.ts';
+import {
+  cacheEntera,
+  configuracionDeCache,
+  cuentasDeAhora,
+  iniciarMarcha,
+  lineasEnCache,
+  quedaAlgo,
+  reducirMarcha,
+} from './marcha.ts';
 import type { Accion } from './marcha.ts';
 import { enReposo } from './taller.ts';
 
@@ -148,6 +157,39 @@ describe('la caché por la que pasan los accesos', () => {
     const otraVez = hacer(estado, ENFRIAR);
     expect(otraVez.estado).toBe(estado);
     expect(otraVez.sucesos).toEqual([{ tipo: 'ya-fria' }]);
+  });
+});
+
+describe('una caché entera', () => {
+  // Cuatro vías en un solo conjunto: dos con una línea y dos libres.
+  const configuracion = configuracionDeCache({ bytes: 256, vias: 4, bytesPorLinea: 64 });
+  const vacia = crearCache(configuracion);
+  const { estado: cache } = recorrer(configuracion, vacia, [
+    { tipo: 'lectura', direccion: 0, bytes: 8 },
+    { tipo: 'lectura', direccion: 64, bytes: 8 },
+  ]);
+  const [primero] = cache.niveles;
+  const con = (cambios: Partial<(typeof primero.conjuntos)[number]>): typeof cache => ({
+    ...cache,
+    niveles: [{ ...primero, conjuntos: primero.conjuntos.map((uno) => ({ ...uno, ...cambios })) }],
+  });
+  const { vias = [], orden = [] } = primero.conjuntos[0] ?? {};
+  const [una = null, , ...libres] = vias;
+
+  it('lo está al empezar y después de usarla', () => {
+    expect(orden).toEqual([1, 0]);
+    expect(cacheEntera(vacia)).toBe(true);
+    expect(cacheEntera(cache)).toBe(true);
+  });
+
+  it.each([
+    ['repite una línea', { vias: [una, una, ...libres] }],
+    ['olvida una vía ocupada', { orden: orden.slice(1) }],
+    ['apunta dos veces la misma', { orden: [0, 0] }],
+    ['apunta una que está libre', { orden: [...orden, 2] }],
+    ['pierde una línea sin quitarla del orden', { vias: [una, null, ...libres] }],
+  ])('no lo está si %s', (_, cambios) => {
+    expect(cacheEntera(con(cambios))).toBe(false);
   });
 });
 

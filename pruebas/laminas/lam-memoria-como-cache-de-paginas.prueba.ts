@@ -28,12 +28,16 @@ describe('el montaje de la memoria', () => {
     expect(() => estadoDelPaso('otro', 0)).toThrow(RangeError);
   });
 
-  it.each(ESTADOS)('no repite sólidos y todos son piezas de la lámina: %o', (estado) => {
-    const { solidos } = montaje(estado);
-    expect(new Set(solidos.map(({ id }) => id)).size).toBe(solidos.length);
-    const piezas = new Set(lamina.piezas.map(({ id }) => id));
-    expect(solidos.filter(({ pieza }) => pieza === undefined || !piezas.has(pieza))).toEqual([]);
-  });
+  it.each(ESTADOS)(
+    'no repite sólidos y todos son piezas de la lámina, menos las dos hojas de muestra: %o',
+    (estado) => {
+      const { solidos } = montaje(estado);
+      expect(new Set(solidos.map(({ id }) => id)).size).toBe(solidos.length);
+      const piezas = new Set(lamina.piezas.map(({ id }) => id));
+      const sueltos = solidos.filter(({ pieza }) => pieza === undefined || !piezas.has(pieza));
+      expect(sueltos.map(({ id }) => id)).toEqual(['muestra-de-archivo', 'muestra-de-anonima']);
+    },
+  );
 
   it.each(ESTADOS)('tiene siempre los mismos marcos, y dos no caen en el mismo sitio: %o', (estado) => {
     const marcos = marcosDe(estado);
@@ -83,10 +87,10 @@ describe('el montaje de la memoria', () => {
       false,
     ]);
     expect(pasos.map((paso) => buscar(estado(paso), 'hoja-7')?.pieza)).toEqual([
-      'ram/inactivas',
-      'ram/inactivas',
-      'ram/inactivas',
-      'ram/inactivas',
+      'ram/inactivas/mas-viejas',
+      'ram/inactivas/mas-viejas',
+      'ram/inactivas/mas-viejas',
+      'ram/inactivas/mas-viejas',
       'intercambio',
       'intercambio',
     ]);

@@ -1,0 +1,55 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/parent",
+  "titulo": "Bucles que tienen nombre",
+  "determinista": true,
+  "archivos": [
+    "bucle.cpp",
+    "slide.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "bucle",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra bucle.cpp -o bucle && ./bucle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[3, -2, 8, 4]\n[3, 8, 4]"
+        }
+      }
+    },
+    {
+      "id": "bucle-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bucle.cpp -o bucle && ./bucle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[3, -2, 8, 4]\n[3, 8, 4]"
+        }
+      }
+    },
+    {
+      "id": "slide",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra slide.cpp -o slide && ./slide",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[\"Ana\", \"Eva\", \"Fran\", \"Bea\", \"Cleo\", \"Dani\", \"Gema\"]\n1 3"
+        }
+      }
+    },
+    {
+      "id": "slide-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra slide.cpp -o slide && ./slide",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[\"Ana\", \"Eva\", \"Fran\", \"Bea\", \"Cleo\", \"Dani\", \"Gema\"]\n1 3"
+        }
+      }
+    }
+  ]
+}

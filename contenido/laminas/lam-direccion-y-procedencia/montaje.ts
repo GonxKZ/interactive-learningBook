@@ -113,8 +113,8 @@ const BANDEJA: readonly Solido[] = [
     mide: [2 * LADO + 1.6, 0.3, 5.4],
     material: 'carton',
     impresos: [
-      { texto: '0x1000', en: [-LADO + 0.3, 2.2], cuerpo: 0.55, letra: 'codigo' },
-      { texto: '0x1008', en: [LADO - 0.3, 2.2], cuerpo: 0.55, letra: 'codigo' },
+      { texto: '0x1000', en: [-LADO + 0.3, 2.2], cuerpo: 0.6, letra: 'codigo' },
+      { texto: '0x1008', en: [LADO - 0.3, 2.2], cuerpo: 0.6, letra: 'codigo' },
     ],
     turno: 0,
   },
@@ -125,7 +125,7 @@ const BANDEJA: readonly Solido[] = [
     en: [0, 0.3, FONDO + 2.2],
     mide: [2.4, 0.08, 0.8],
     material: 'papel',
-    impresos: [{ texto: '0x1004', en: [0, 0], cuerpo: 0.55, letra: 'codigo' }],
+    impresos: [{ texto: '0x1004', en: [0, 0], cuerpo: 0.6, letra: 'codigo' }],
     turno: 0.2,
   },
 ];

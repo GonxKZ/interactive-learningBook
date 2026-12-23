@@ -1,0 +1,236 @@
+import type { Cifra } from '#dominio/anatomia/anatomia.ts';
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const PSABI = 'system-v-2025-amd64-psabi';
+const DREPPER = '03-especificacion-2011-drepper-dsohowto';
+
+/** Dónde queda cada cosa, según `ejemplos/enlazador/perezoso`. */
+const sitio = (valor: string): Cifra => ({
+  nombre: 'Dirección',
+  valor,
+  categoria: 'observacion',
+  matiz: 'contada desde donde se carga el ejecutable, con Clang 21.1.8 y GNU ld 2.46',
+});
+
+const lamina: Lamina = {
+  id: 'lam-got-y-plt',
+  titulo: 'De `rapidez` a `hypotf`, que está en otro archivo',
+  pregunta: '¿Por dónde pasa una llamada a una función cuya dirección nadie sabía al enlazar?',
+  omite: [
+    'La parada de `printf`, que es igual que la de `hypotf`, con otra casilla y un 0 en vez de un 1.',
+    'La PLT que hace GCC en Ubuntu, que parte cada parada en dos secciones. El camino es el mismo.',
+    'Las tablas propias de `libm.so.6`. Cada archivo cargado tiene su GOT y su PLT.',
+  ],
+  fuentes: [
+    { recurso: PSABI, lugar: '§5.2, p. 82 a 85' },
+    { recurso: DREPPER, lugar: '§1.5' },
+  ],
+  piezas: [
+    {
+      id: 'ejecutable',
+      padre: null,
+      nombre: 'El ejecutable',
+      categoria: 'abi',
+      queEs: '`perezoso`, tal como queda en la memoria del proceso.',
+      porQue: 'Lleva todo lo necesario para llegar a una función que no tiene.',
+      sinElla: 'No habría quien llamara.',
+    },
+    {
+      id: 'ejecutable/codigo',
+      padre: 'ejecutable',
+      nombre: 'El salto de `rapidez`',
+      categoria: 'implementacion',
+      queEs: 'Un `jmp` con la distancia hasta la parada de `hypotf`.',
+      porQue: 'La parada está en este mismo archivo, y su distancia se sabe al enlazar.',
+      sinElla: 'La parada estaría ahí sin que nadie la usara.',
+      termino: 'relocalizacion',
+      cifras: [sitio('132a')],
+    },
+    {
+      id: 'ejecutable/plt',
+      padre: 'ejecutable',
+      nombre: 'La PLT',
+      ingles: 'procedure linkage table',
+      categoria: 'abi',
+      queEs: 'Tres trozos de 16 bytes, la cabecera y dos paradas.',
+      porQue: 'Es código, y está en páginas que no se pueden escribir y que comparten todos los procesos.',
+      termino: 'plt',
+      cifras: [sitio('1020')],
+      cita: { recurso: PSABI, lugar: '§5.2, fig. 5.2' },
+    },
+    {
+      id: 'ejecutable/plt/cabecera',
+      padre: 'ejecutable/plt',
+      nombre: 'La cabecera',
+      categoria: 'abi',
+      queEs: 'Guarda en la pila la segunda casilla de la GOT y salta a lo que diga la tercera.',
+      porQue: 'Es el camino hasta el enlazador dinámico, igual para todas las paradas.',
+      sinElla: 'La primera llamada no sabría a quién preguntar.',
+      cifras: [sitio('1020')],
+      cita: { recurso: PSABI, lugar: '§5.2, p. 84' },
+    },
+    {
+      id: 'ejecutable/plt/hypotf',
+      padre: 'ejecutable/plt',
+      nombre: 'La parada de `hypotf`',
+      categoria: 'abi',
+      queEs: 'Salta a lo que haya en su casilla. Detrás tiene lo que hace falta la primera vez.',
+      porQue: 'El código no puede llevar una dirección que cambia en cada proceso.',
+      sinElla: 'Habría que corregir cada salto a `hypotf` al cargar el programa.',
+      cifras: [sitio('1040')],
+      cita: { recurso: PSABI, lugar: '§5.2, fig. 5.2' },
+    },
+    {
+      id: 'ejecutable/got',
+      padre: 'ejecutable',
+      nombre: 'La GOT',
+      ingles: 'global offset table',
+      categoria: 'abi',
+      queEs: 'Una fila de direcciones de 8 bytes, en una zona que se puede escribir.',
+      porQue: 'Lo que cambia de un proceso a otro va aquí, en los datos, y el código queda igual para todos.',
+      termino: 'got',
+      cifras: [sitio('3fe8')],
+      cita: { recurso: PSABI, lugar: '§5.2, p. 82' },
+    },
+    {
+      id: 'ejecutable/got/reservadas',
+      padre: 'ejecutable/got',
+      nombre: 'Las tres primeras casillas',
+      categoria: 'abi',
+      queEs:
+        'La primera la usa el propio enlazador dinámico. La segunda dice qué archivo es este, y la tercera, dónde está la función que busca.',
+      porQue: 'El ejecutable tampoco sabe dónde se ha cargado el enlazador dinámico.',
+      sinElla: 'La cabecera no tendría a dónde saltar.',
+      cita: { recurso: PSABI, lugar: '§5.2, p. 82 y 84' },
+    },
+    {
+      id: 'ejecutable/got/hypotf',
+      padre: 'ejecutable/got',
+      nombre: 'La casilla de `hypotf`',
+      categoria: 'abi',
+      queEs:
+        'Al empezar apunta a la segunda instrucción de la parada. Después de la primera llamada, a `libm.so.6`.',
+      porQue: 'Con cambiar estos 8 bytes cambia el destino de todas las llamadas del ejecutable a `hypotf`.',
+      sinElla: 'La parada no sabría a dónde ir.',
+      termino: 'enlazado-perezoso',
+      cifras: [sitio('4008')],
+    },
+    {
+      id: 'ejecutable/notas',
+      padre: 'ejecutable',
+      nombre: '`.rela.plt`, las notas pendientes',
+      categoria: 'abi',
+      queEs:
+        'Una relocalización por parada, con el nombre que hay que buscar y la casilla que hay que rellenar.',
+      porQue: 'El número que la parada deja en la pila es un puesto en esta lista.',
+      sinElla: 'El enlazador dinámico recibiría un 1 y no sabría qué quiere decir.',
+      termino: 'relocalizacion',
+      cita: { recurso: PSABI, lugar: '§5.2, p. 84' },
+    },
+    {
+      id: 'dinamico',
+      padre: null,
+      nombre: 'El enlazador dinámico',
+      ingles: 'dynamic linker',
+      categoria: 'implementacion',
+      queEs: '`ld-linux-x86-64.so.2`. Está cargado en el proceso como una biblioteca más.',
+      porQue: 'Es el único que sabe en qué dirección ha quedado cada archivo.',
+      sinElla: 'La casilla no cambiaría nunca, y la llamada daría vueltas en la parada.',
+      termino: 'enlazado-dinamico',
+      cita: { recurso: DREPPER, lugar: '§1.5' },
+    },
+    {
+      id: 'libm',
+      padre: null,
+      nombre: '`hypotf`, en `libm.so.6`',
+      categoria: 'implementacion',
+      queEs: 'El código que calcula. Está en otro archivo, en una dirección distinta en cada proceso.',
+      porQue: 'Un solo archivo sirve a todos los programas que calculan raíces.',
+      sinElla: 'El programa no arrancaría, porque el enlazador dinámico no encontraría la biblioteca.',
+      termino: 'biblioteca-compartida',
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'precede',
+      desde: 'ejecutable/codigo',
+      hacia: 'ejecutable/plt/hypotf',
+      explicacion: 'Salta a `1040`, sin saber qué hay al otro lado.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'ejecutable/plt/hypotf',
+      hacia: 'ejecutable/got/hypotf',
+      explicacion: 'Lee en ella a dónde tiene que saltar.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'ejecutable/plt/cabecera',
+      hacia: 'ejecutable/got/reservadas',
+      explicacion: 'Una casilla se guarda en la pila y la otra dice a dónde ir.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'ejecutable/plt/cabecera',
+      hacia: 'dinamico',
+      explicacion: 'Le pasa el control, con dos números en la pila.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'dinamico',
+      hacia: 'ejecutable/notas',
+      explicacion: 'Con el 1 encuentra el nombre `hypotf` y la casilla `4008`.',
+    },
+    {
+      tipo: 'transforma',
+      desde: 'dinamico',
+      hacia: 'ejecutable/got/hypotf',
+      explicacion: 'Escribe en ella la dirección que ha encontrado.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'ejecutable/got/hypotf',
+      hacia: 'libm',
+      explicacion: 'Después de la primera llamada, o desde el arranque si se enlaza con `-z now`.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'primera-llamada',
+      titulo: 'La primera llamada',
+      pasos: [
+        { pieza: 'ejecutable/codigo', texto: '`rapidez` salta a `1040`.' },
+        { pieza: 'ejecutable/plt/hypotf', texto: 'La parada mira su casilla.' },
+        { pieza: 'ejecutable/got/hypotf', texto: 'Dice `1046`, que es otra vez la parada.' },
+        { pieza: 'ejecutable/plt/cabecera', texto: 'Con un 1 en la pila, se va a la cabecera.' },
+        { pieza: 'ejecutable/got/reservadas', texto: 'La tercera casilla dice dónde está quien busca.' },
+        { pieza: 'dinamico', texto: 'Toma el control y saca el 1 de la pila.' },
+        { pieza: 'ejecutable/notas', texto: 'La nota número 1 dice `hypotf` y `4008`.' },
+        { pieza: 'ejecutable/got/hypotf', texto: 'Se escribe la dirección encontrada.' },
+        { pieza: 'libm', texto: 'Y se salta a ella, con los argumentos intactos.' },
+      ],
+    },
+    {
+      id: 'segunda-llamada',
+      titulo: 'La segunda',
+      pasos: [
+        { pieza: 'ejecutable/codigo', texto: 'El mismo salto a `1040`.' },
+        { pieza: 'ejecutable/plt/hypotf', texto: 'La parada mira su casilla.' },
+        { pieza: 'ejecutable/got/hypotf', texto: 'Ya tiene la dirección de la biblioteca.' },
+        { pieza: 'libm', texto: 'Se llega con un salto y una lectura de más.' },
+      ],
+    },
+    {
+      id: 'inmediato',
+      titulo: 'Con `-z now`, antes de `main`',
+      pasos: [
+        { pieza: 'dinamico', texto: 'No espera a que nadie llame.' },
+        { pieza: 'ejecutable/notas', texto: 'Recorre la lista entera.' },
+        { pieza: 'ejecutable/got/hypotf', texto: 'Rellena cada casilla y después cierra la tabla.' },
+        { pieza: 'libm', texto: 'Todas las llamadas son como la segunda.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

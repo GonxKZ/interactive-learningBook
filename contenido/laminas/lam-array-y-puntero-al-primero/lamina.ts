@@ -210,6 +210,7 @@ const lamina: Lamina = {
       verbo: 'precede',
       directa: 'está justo antes que',
       inversa: 'está justo después de',
+      detras: { directa: 'justo después de esto', inversa: 'justo antes de esto' },
       queSignifica: 'Sus bytes van seguidos en la memoria. Habla de dónde están y no de cuándo ocurren.',
     },
     {
@@ -217,6 +218,7 @@ const lamina: Lamina = {
       verbo: 'equivale',
       directa: 'da lo mismo que',
       inversa: 'da lo mismo que',
+      detras: { directa: 'con el mismo valor', inversa: 'con el mismo valor' },
       queSignifica: 'Las dos expresiones tienen el mismo valor y el mismo tipo.',
     },
     {
@@ -224,6 +226,7 @@ const lamina: Lamina = {
       verbo: 'equivale',
       directa: 'tiene la misma dirección que',
       inversa: 'tiene la misma dirección que',
+      detras: { directa: 'en la misma dirección', inversa: 'en la misma dirección' },
       queSignifica: 'El número coincide, pero el tipo es otro, y se nota al sumar.',
     },
   ],

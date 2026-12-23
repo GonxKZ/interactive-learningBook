@@ -1,0 +1,21 @@
+{
+  "id": "exclusion-mutua/aforo",
+  "titulo": "Una sala con cien sitios",
+  "archivos": [
+    "aforo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "llenar",
+      "titulo": "Ocho hilos empujando",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra aforo.cpp -o aforo && ./aforo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lo más lleno que ha estado: 100\nrechazados: sí"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

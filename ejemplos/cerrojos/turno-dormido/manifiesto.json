@@ -1,0 +1,21 @@
+{
+  "id": "cerrojos/turno-dormido",
+  "titulo": "Tiquetes que se duermen",
+  "archivos": [
+    "turno.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sumar",
+      "titulo": "Entrar cincuenta mil veces desde ocho hilos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra turno.cpp -o turno && ./turno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^400000$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

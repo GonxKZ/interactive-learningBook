@@ -197,7 +197,7 @@ function lamina(i: number, { etapa }: Estado): Solido {
     aparte: [0, 0, puesta ? 1.9 : 0],
     turno: TURNOS.laminas,
     impresos: seLee
-      ? [{ texto: String(MIB_POR_LAMINA), en: [0, 1.1], cuerpo: 0.44, letra: 'codigo', tinta: 'claro' }]
+      ? [{ texto: String(MIB_POR_LAMINA), en: [0, 1.1], cuerpo: 0.55, letra: 'codigo', tinta: 'claro' }]
       : [],
   };
 }

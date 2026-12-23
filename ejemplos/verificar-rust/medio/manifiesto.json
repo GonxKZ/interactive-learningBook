@@ -1,0 +1,34 @@
+{
+  "id": "verificar-rust/medio",
+  "titulo": "La mitad entre dos posiciones",
+  "archivos": [
+    "suma.rs",
+    "cabe.rs"
+  ],
+  "pasos": [
+    {
+      "id": "suma",
+      "titulo": "Sumando y partiendo por dos",
+      "orden": "kani --output-format=terse suma.rs",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "attempt to add with overflow"
+        }
+      }
+    },
+    {
+      "id": "cabe",
+      "titulo": "La suma, con posiciones que pueden existir",
+      "orden": "kani --output-format=terse cabe.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "VERIFICATION:- SUCCESSFUL"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

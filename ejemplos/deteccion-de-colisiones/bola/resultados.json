@@ -1,0 +1,29 @@
+{
+  "id": "deteccion-de-colisiones/bola",
+  "huella": "ad1b6479cb7c92bc4760972fae3d4c7f2196a3c7af7862b2ec58674225fdb8f1",
+  "huellas": {
+    "manifiesto": "7d973aea362d168e285471fd5d7d78d69a5a875bbe9ecd284a0e483ef8e152e1",
+    "archivos": [
+      {
+        "nombre": "bola.cpp",
+        "huella": "cb3be6eb4d3405943cb3d9920d007af05edcbc9b159d835e5c34ab9f8eb72fdb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:49:50.440Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bola.cpp -o bola && ./bola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bolas que atraviesan una pared, de cada 100\n        grosor  hacia el +x  hacia el -x\n             0            0           40\n             8            0            0\n            16            0           20\n            24            0           20\n            32            0            0\n",
+      "errores": ""
+    }
+  ]
+}

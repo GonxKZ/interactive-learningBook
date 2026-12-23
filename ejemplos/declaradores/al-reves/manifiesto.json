@@ -1,0 +1,43 @@
+{
+  "id": "declaradores/al-reves",
+  "titulo": "De la frase a la declaración",
+  "determinista": true,
+  "archivos": [
+    "callback.cpp",
+    "tabla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "callback",
+      "titulo": "El puntero a función, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c callback.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "callback-clang",
+      "titulo": "El puntero a función, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c callback.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "El array del ejercicio, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tabla.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "tabla-clang",
+      "titulo": "El array del ejercicio, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tabla.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

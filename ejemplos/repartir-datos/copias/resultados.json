@@ -1,0 +1,53 @@
+{
+  "id": "repartir-datos/copias",
+  "huella": "9453c946399b659593cae3983215cc20dca3ea760574aabb6e549732d23e5d6d",
+  "huellas": {
+    "manifiesto": "88cdc8302b571743b041434b1c7cd664024c3b0813abc46f46bf1d11d318b7ac",
+    "archivos": [
+      {
+        "nombre": "quorum.py",
+        "huella": "c4819460666a7582f220614077943ba6fd2dbb1a156dc0821f8b2e1973f9f86f"
+      },
+      {
+        "nombre": "marcas.py",
+        "huella": "8989bf8d8fab9235966123357d895ad41e0f0ef2122b5f168c23aee0d3d63941"
+      },
+      {
+        "nombre": "relajado.py",
+        "huella": "3f17aa18523970f8ea1ffe3c0dc5a1c72c45d59bb0f7abbb4658f425fbba38e5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:13:26.057Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "quorum",
+      "orden": "python3 quorum.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "N  W  R   lo ven   puede faltar al escribir   y al leer\n3  1  1     33 %             2                   2\n3  2  1     67 %             1                   2\n3  2  2    100 %             1                   1\n3  3  1    100 %             0                   2\n3  1  3    100 %             2                   0\n5  3  3    100 %             2                   2\n4  2  2     83 %             2                   2\n",
+      "errores": ""
+    },
+    {
+      "id": "marcas",
+      "orden": "python3 marcas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin reparar 540 historias, y en 12 Bea ve algo más viejo que Ana\nreparando   540 historias, y en 0 Bea ve algo más viejo que Ana\n",
+      "errores": ""
+    },
+    {
+      "id": "relajado",
+      "orden": "python3 relajado.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con A y B caídas, sin relajar:  no se puede\ncon A y B caídas, relajado:     escrito en [C, D, E]\nvuelven A y B y cae C, se lee:  un libro\nD y E devuelven lo suyo:        dos libros\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "semantica-de-valor/ordenar-con-nan",
+  "titulo": "Ordenar seis alturas, y una es un NaN",
+  "archivos": [
+    "ordenar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sin apartarlo y apartándolo",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2 3 4 5 nan"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

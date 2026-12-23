@@ -1,0 +1,33 @@
+{"id":"rx-tres-sumas-de-java","huella":"8e08a0a399f4057247032cf8a0a42c9923d4141c9de295b2b61818a97fc15aa4","huellas":{"manifiesto":"0a407db88256f1d1df0498f79cd6f4df753d08e1af3c5d5db3e10cad32e55780","archivos":[{"nombre":"Sumas.java","huella":"0437126d0ad987c1f2625ff873d8fdd4d9c2bcbaa5bc2648aa7c254f0f51c6f4"}]},"generado":"2026-12-23T12:28:03.990Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","javac":"javac 21.0.13.1","javap":"21.0.13.1","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"bytecode","profundidad":"intermedia","variante":"javac 21","gramatica":"texto","procedencia":{"clase":"generada","orden":"javac Sumas.java && javap -c -p *.class"},"lineas":[
+{"texto":"Compiled from \"Sumas.java\"","origenes":[]},
+{"texto":"class Sumas {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":12}]},
+{"texto":"  Sumas();","origenes":[]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: aload_0","origenes":[]},
+{"texto":"       1: invokespecial #1                  // Method java/lang/Object.\"<init>\":()V","origenes":[]},
+{"texto":"       4: return","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"  static int enteros(int, int);","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":37}]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: iload_0","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"       1: iload_1","origenes":[{"linea":3,"columna":20,"lineaFinal":3,"columnaFinal":21}]},
+{"texto":"       2: iadd","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":21}]},
+{"texto":"       3: ireturn","origenes":[{"linea":3,"columna":9,"lineaFinal":3,"columnaFinal":22}]},
+{"texto":"","origenes":[]},
+{"texto":"  static double reales(double, double);","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":45}]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: dload_0","origenes":[{"linea":7,"columna":16,"lineaFinal":7,"columnaFinal":17}]},
+{"texto":"       1: dload_2","origenes":[{"linea":7,"columna":20,"lineaFinal":7,"columnaFinal":21}]},
+{"texto":"       2: dadd","origenes":[{"linea":7,"columna":16,"lineaFinal":7,"columnaFinal":21}]},
+{"texto":"       3: dreturn","origenes":[{"linea":7,"columna":9,"lineaFinal":7,"columnaFinal":22}]},
+{"texto":"","origenes":[]},
+{"texto":"  static java.lang.String textos(java.lang.String, java.lang.String);","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":50}]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: aload_0","origenes":[{"linea":11,"columna":16,"lineaFinal":11,"columnaFinal":19}]},
+{"texto":"       1: aload_1","origenes":[{"linea":11,"columna":22,"lineaFinal":11,"columnaFinal":26}]},
+{"texto":"       2: invokedynamic #7,  0              // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;","origenes":[{"linea":11,"columna":16,"lineaFinal":11,"columnaFinal":26}]},
+{"texto":"       7: areturn","origenes":[{"linea":11,"columna":9,"lineaFinal":11,"columnaFinal":27}]},
+{"texto":"}","origenes":[]}
+]}
+]}

@@ -1,0 +1,119 @@
+{
+  "id": "parametrizar/ejercicios",
+  "huella": "c8a266af43cc5c4f5ecb96317573f56163363365783d7cd36c490929f9f7931e",
+  "huellas": {
+    "manifiesto": "bb65790b69a2ea282fe18c4bf35aebef21f55783fccc50869fdfa398449e9c88",
+    "archivos": [
+      {
+        "nombre": "cuantas.cpp",
+        "huella": "e5feff932d9095fef9fd7756e0897346873d9257354b2dd305cee6f773aa4043"
+      },
+      {
+        "nombre": "una-vez.cpp",
+        "huella": "4148fe538cd457d1c612ca0798a4f5ffea915445ccb1f5915a991ad98c2bfd57"
+      },
+      {
+        "nombre": "arreglos.cpp",
+        "huella": "2a4b563dac733171a9774c3812f86f182e653eb946291170a83334c531b8179c"
+      },
+      {
+        "nombre": "media.cpp",
+        "huella": "e3e2913e891f7b7f9b6e12069e588da14b3d54c794e1fbaea39213f57ae6841a"
+      },
+      {
+        "nombre": "media-texto.cpp",
+        "huella": "b89cbafac65ecc9b2ad06d2aed858f820f77dc63ba724041c62d75a6de58b780"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:11:30.765Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "cuantas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cuantas.cpp && nm -C cuantas.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 T todas(short)\n0000000000000000 W char maximo<char>(char, char)\n0000000000000000 W double maximo<double>(double, double)\n0000000000000000 W int maximo<int>(int, int)\n0000000000000000 W unsigned int maximo<unsigned int>(unsigned int, unsigned int)\n0000000000000000 W short maximo<short>(short, short)\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cuantas.cpp && nm -C cuantas.o | grep maximo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 W char maximo<char>(char, char)\n0000000000000000 W double maximo<double>(double, double)\n0000000000000000 W int maximo<int>(int, int)\n0000000000000000 W unsigned int maximo<unsigned int>(unsigned int, unsigned int)\n0000000000000000 W short maximo<short>(short, short)\n",
+      "errores": ""
+    },
+    {
+      "id": "una-vez",
+      "orden": "g++ -std=c++23 -Wall -Wextra una-vez.cpp -o una-vez && ./una-vez",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "m = 5, i = 6\n",
+      "errores": ""
+    },
+    {
+      "id": "una-vez-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra una-vez.cpp -o una-vez && ./una-vez",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "m = 5, i = 6\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglos",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglos.cpp -o arreglos && ./arreglos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n3\n1.5\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arreglos.cpp -o arreglos && ./arreglos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n3\n1.5\n",
+      "errores": ""
+    },
+    {
+      "id": "media",
+      "orden": "g++ -std=c++23 -Wall -Wextra media.cpp -o media && ./media",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2.3333333333333335\n2\n",
+      "errores": ""
+    },
+    {
+      "id": "media-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra media.cpp -o media && ./media",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2.3333333333333335\n2\n",
+      "errores": ""
+    },
+    {
+      "id": "media-texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c media-texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "media-texto.cpp: In instantiation of ‘T media(const std::vector<T>&) [with T = std::__cxx11::basic_string<char>]’:\nmedia-texto.cpp:12:10:   required from here\n   12 |     media(std::vector<std::string>{\"Ana\", \"Zoe\"});\n      |     ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nmedia-texto.cpp:8:18: error: no match for ‘operator/’ (operand types are ‘std::__cxx11::basic_string<char>’ and ‘int’)\n    8 |     return total / static_cast<int>(v.size());\n      |            ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "media-texto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c media-texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "media-texto.cpp:8:18: error: invalid operands to binary expression ('std::basic_string<char>' and 'int')\n    8 |     return total / static_cast<int>(v.size());\n      |            ~~~~~ ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~\nmedia-texto.cpp:12:5: note: in instantiation of function template specialization 'media<std::basic_string<char>>' requested here\n   12 |     media(std::vector<std::string>{\"Ana\", \"Zoe\"});\n      |     ^\n1 error generated.\n"
+    }
+  ]
+}

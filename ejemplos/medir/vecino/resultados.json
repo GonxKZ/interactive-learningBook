@@ -1,0 +1,40 @@
+{
+  "id": "medir/vecino",
+  "huella": "d360c27b8f5408842a112fc89bbcbc65218697b53ac1de57e2944d52d31278a6",
+  "huellas": {
+    "manifiesto": "5ce19e0539fd702fcb81d62f45dd41307c5d15ee1743fdb58641afaf94e40f77",
+    "archivos": [
+      {
+        "nombre": "vecino.cpp",
+        "huella": "10220c0073c97e317638b56aeb6c116595ff0935a5b84cb49d936c4dda7e3614"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:31:06.796Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.46
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra vecino.cpp -o vecino && cut -d\" \" -f1-3 /proc/loadavg && ./vecino",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "39.27 42.15 43.57\nsin tocar nada\n 130   6571 ####\n 200   2903 #\n 210   3766 ##\n 220   6445 ####\n 230   9230 ######\n 240  13265 ########\n 250  29113 ###################\n 260  20966 #############\n 270   5741 ###\n 280   1105 \notro    895\ncon un hilo al lado\n 220   1655 #\n 230   1992 #\n 240   3401 ##\n 250   3797 ##\n 260  83241 #######################################################\n 270   2923 #\n 280   1068 \notro   1923\n",
+      "errores": ""
+    }
+  ]
+}

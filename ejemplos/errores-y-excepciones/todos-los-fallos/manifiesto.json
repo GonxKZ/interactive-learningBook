@@ -1,0 +1,21 @@
+{
+  "id": "errores-y-excepciones/todos-los-fallos",
+  "titulo": "Más de un fallo a la vez",
+  "archivos": [
+    "revisar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El primero y todos",
+      "orden": "g++ -std=c++23 -Wall -Wextra revisar.cpp -o revisar && ./revisar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "espera no es un número"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

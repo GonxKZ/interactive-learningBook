@@ -1,0 +1,29 @@
+{
+  "id": "arrays-vectores-y-listas/capacidades",
+  "huella": "2c61bf8a3c937ce476f94df9cfeef06d0bdf61f161b5ffaf0fd94ba117dee8d8",
+  "huellas": {
+    "manifiesto": "d27941f4eee6f93e440bc1195bdd76f388eb80a25640f3df53a34a56f5876aa3",
+    "archivos": [
+      {
+        "nombre": "capacidades.cpp",
+        "huella": "602c79221af8dcd9f56cc8530567dbfafb7b1d90ca3e500df25f97bd2ccdaf4f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:51:43.308Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 capacidades.cpp -o capacidades && ./capacidades",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 2 4 8 16 32 64 128 256 512 1024\nquedan 10 y caben 1024\ntras shrink_to_fit caben 10\n",
+      "errores": ""
+    }
+  ]
+}

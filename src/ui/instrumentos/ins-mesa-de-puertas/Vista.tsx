@@ -1,0 +1,223 @@
+/**
+ * La mesa de puertas, vista desde arriba. A la izquierda, las palancas; en medio, el circuito entre los dos carriles
+ * de la pila; a la derecha, lo que sale; y al lado, la tabla. Una puerta de cartulina se abre al tocarla, y debajo
+ * están sus transistores, que son los mismos que están decidiendo lo que sale.
+ */
+import { useEffect, useRef } from 'react';
+import type { KeyboardEvent } from 'react';
+import { TENSIONES } from '#dominio/circuitos/conduccion.ts';
+import type { Tablero } from '#dominio/circuitos/red.ts';
+import { cajonDe } from '#dominio/instrumentos/ins-mesa-de-puertas/circuito.ts';
+import { mesaDePuertas } from '#dominio/instrumentos/ins-mesa-de-puertas/instrumento.ts';
+import { padreDe, tableroEn } from '#dominio/instrumentos/ins-mesa-de-puertas/nombres.ts';
+import type { Estado } from '#dominio/instrumentos/ins-mesa-de-puertas/tipos.ts';
+import { registrarVista } from '../../laboratorio/vista.ts';
+import type { PropsDeVista } from '../../laboratorio/vista.ts';
+import { Dentro } from './Dentro.tsx';
+import { componer, idDeCable, PISTA } from './geometria.ts';
+import type { Plano } from './geometria.ts';
+import { Hilos } from './Hilos.tsx';
+import { Lineas, useHojas } from './Hoja.tsx';
+import { medidasDe } from './medidas.ts';
+import type { Medidas } from './medidas.ts';
+import { mirar } from './mirada.ts';
+import { Palanca } from './Palanca.tsx';
+import { Piezas } from './Piezas.tsx';
+import { planoDe } from './planos.ts';
+import { usePunteria } from './punteria.ts';
+import { hayTabla, Tabla } from './Tabla.tsx';
+
+type Props = PropsDeVista<typeof mesaDePuertas>;
+
+/** Lo que se tarda en ver un paso antes de que llegue el siguiente. */
+const ENTRE_PASOS = 750;
+
+/** Lo que se monta a la vista acaba siempre igual, y son pocos circuitos: se guardan por lo que llevan. */
+const montajes = new Map<string, Plano>();
+
+/**
+ * El circuito como quedará al acabar lo que se está montando, para que nada se mueva mientras se monta. Lo que quita o
+ * encierra piezas cambia la mesa entera, y hasta ahí se cuenta.
+ */
+function yaMontado(estado: Estado): Tablero {
+  let final = estado;
+  for (const accion of estado.guion) {
+    if (accion.tipo !== 'coloca' && accion.tipo !== 'cablea') break;
+    final = mesaDePuertas.motor.reducir(final, accion).estado;
+  }
+  return final.tablero;
+}
+
+/** El plano de la mesa, con solo lo que ya está puesto. */
+function planoDeLaMesa(estado: Estado, seMonta: boolean): Plano {
+  if (!seMonta) return planoDe(estado.tablero, estado, { bordes: 'mandos' });
+  const final = yaMontado(estado);
+  const clave = JSON.stringify([final, estado.cajas]);
+  const plano =
+    montajes.get(clave) ?? componer(final, cajonDe(estado.cajas), { bordes: 'mandos', enOrden: true });
+  montajes.set(clave, plano);
+  const puestas = new Set(estado.tablero.piezas.map(({ id }) => id));
+  const cables = new Set(estado.tablero.cables.map(([desde, hasta]) => idDeCable(desde, hasta)));
+  return {
+    ...plano,
+    piezas: plano.piezas.filter(({ puesta }) => puestas.has(puesta.id)),
+    ramales: plano.ramales.filter(({ id }) => cables.has(id)),
+  };
+}
+
+/** Si a media historia el circuito se mete en una caja, la mesa pasa a medir otra cosa. */
+const seEncierra = ({ guion }: Props['configuracion']): boolean =>
+  guion.some(({ tipo }) => tipo === 'encierra');
+
+/** La fila de la tabla que forman las entradas, o `null` si alguna no es ni 0 ni 1. */
+function filaActual({ tablero, entradas }: Estado): number | null {
+  let fila = 0;
+  for (const nombre of tablero.entradas) {
+    const mv = entradas[nombre] ?? 0;
+    if (mv !== 0 && mv !== TENSIONES.vdd) return null;
+    fila = fila * 2 + (mv === 0 ? 0 : 1);
+  }
+  return fila;
+}
+
+/** Después de mover una palanca, el circuito sigue solo hasta quedarse quieto, y entonces se apunta lo que sale. */
+function useQueSiga({ estado, paso, irA }: Props): () => void {
+  /** El estado en el que se movió la palanca. El banco lo pinta otra vez antes de enseñar el siguiente. */
+  const desde = useRef<Estado | null>(null);
+  useEffect(() => {
+    if (desde.current === null || irA === null) return undefined;
+    const toca = mesaDePuertas.motor.siguiente(estado)?.tipo;
+    if (toca !== 'paso' && toca !== 'apunta') {
+      if (desde.current !== estado) desde.current = null;
+      return undefined;
+    }
+    const espera = setTimeout(() => {
+      irA(paso + 1);
+    }, ENTRE_PASOS);
+    return () => {
+      clearTimeout(espera);
+    };
+  }, [estado, paso, irA]);
+  return () => {
+    desde.current = estado;
+  };
+}
+
+function Vista(props: Props) {
+  const { estado, anterior, configuracion, paso, medio, pieza, actuar } = props;
+  const queSiga = useQueSiga(props);
+  const mirada = mirar(estado, anterior);
+  const plano = planoDeLaMesa(estado, configuracion.guion.length > 0);
+  const { raiz, abierta, levantar, cerrar } = useHojas((ruta) => tableroEn(estado, ruta) !== null);
+
+  const bajar = (): void => {
+    const padre = abierta === null ? null : padreDe(abierta.ruta);
+    if (padre === null) cerrar();
+    else levantar(padre);
+  };
+  usePunteria(raiz, cerrar);
+  const alAbrir = (ruta: string): void => {
+    // Tocar otra vez la misma la cierra.
+    if (ruta === abierta?.ruta) cerrar();
+    else levantar(ruta);
+  };
+  const alTeclear = (evento: KeyboardEvent<HTMLDivElement>): void => {
+    if (evento.key !== 'Escape' || abierta === null) return;
+    bajar();
+    evento.preventDefault();
+    evento.stopPropagation();
+  };
+  const poner =
+    actuar === null
+      ? null
+      : (entrada: string, mv: number): void => {
+          queSiga();
+          actuar({ tipo: 'entrada', entrada, mv });
+        };
+  const medidas: Medidas = {
+    ...medidasDe(plano),
+    '--renglones': estado.tablero.entradas.length + estado.tablero.salidas.length,
+    '--t': `clamp(0, calc(var(--paso, ${paso}) - ${Math.max(0, paso - 1)}), 1)`,
+    ...(abierta !== null && { '--cabe': `${abierta.alto}px` }),
+  };
+  return (
+    <div
+      ref={raiz}
+      className="puertas"
+      style={medidas}
+      data-tabla={hayTabla(estado) ? '' : undefined}
+      data-con-cajas={mirada.red.cajas.length > 0 ? '' : undefined}
+      data-se-monta={seEncierra(configuracion) ? '' : undefined}
+      data-abierta={abierta?.modo}
+      onKeyDown={alTeclear}
+    >
+      <div className="puertas__campo banco__desliza">
+        <div className="puertas__mesa">
+          <div className="puertas__tablero puertas__plano">
+            <svg className="puertas__dibujo" viewBox={`0 0 ${plano.ancho * PISTA} ${plano.alto * PISTA}`}>
+              <Hilos mirada={mirada} ruta="" plano={plano} pieza={pieza} conLetreros />
+              <Piezas
+                mirada={mirada}
+                anterior={anterior}
+                ruta=""
+                plano={plano}
+                pieza={pieza}
+                abierta={abierta?.ruta.split('/')[0] ?? null}
+                alAbrir={medio === 'papel' ? null : alAbrir}
+              />
+            </svg>
+            {plano.entradas.map((puerto) => (
+              <Palanca
+                key={puerto.nombre}
+                puerto={puerto}
+                mv={estado.entradas[puerto.nombre] ?? 0}
+                enPapel={medio === 'papel'}
+                poner={
+                  poner === null
+                    ? null
+                    : (mv) => {
+                        poner(puerto.nombre, mv);
+                      }
+                }
+              />
+            ))}
+          </div>
+        </div>
+        {hayTabla(estado) && <Tabla estado={estado} pieza={pieza} actual={filaActual(estado)} />}
+      </div>
+      {abierta?.modo === 'lupa' && <Lineas ruta={abierta.ruta} />}
+      {abierta !== null && (
+        <Dentro
+          key={abierta.ruta}
+          mirada={mirada}
+          anterior={anterior}
+          ruta={abierta.ruta}
+          modo={abierta.modo}
+          pieza={pieza}
+          planoDe={(tablero, opciones) => planoDe(tablero, estado, opciones)}
+          poner={poner}
+          alCerrar={bajar}
+          alAbrir={alAbrir}
+        />
+      )}
+    </div>
+  );
+}
+
+export default registrarVista(mesaDePuertas, {
+  Vista,
+  altoFijo: true,
+  guardadaEn: (id, estado) => {
+    const padre = mesaDePuertas.motor.examinar(estado, id)?.padre ?? null;
+    return padre === 'tabla' ? null : padre;
+  },
+  viajes: ({ sucesos, estado }) =>
+    sucesos.flatMap((suceso) => {
+      if (suceso.tipo !== 'apuntada') return [];
+      const fila = filaActual(estado);
+      const salida = estado.tablero.salidas[0];
+      const leido = estado.tabla.find((otra) => otra.fila === fila)?.salidas[0]?.bit;
+      if (fila === null || salida === undefined || leido === undefined || leido === null) return [];
+      return [{ desde: salida, hacia: `tabla/fila-${fila}`, que: String(leido) }];
+    }),
+});

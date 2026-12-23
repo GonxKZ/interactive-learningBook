@@ -4,7 +4,7 @@ import random
 
 # region: diario
 class Diario:
-    """Lo escrito se queda como está. Solo se añade al final."""
+    """Lo ya leído no cambia, y cada línea nueva va al final."""
 
     def __init__(self):
         self.lineas = []
@@ -49,9 +49,9 @@ class SoloLasUltimas(Capa):
 # endregion
 
 
-# region: propiedad
-def cumple(diario, azar):
-    """Lo que ya se ha leído no cambia, pase lo que pase después."""
+# region: propiedades
+def no_cambia(diario, azar):
+    """Lo que ya se ha leído sigue igual, pase lo que pase después."""
     leido = {}
     for paso in range(100):
         if azar.random() < 0.5 or diario.cuantas() == 0:
@@ -60,6 +60,23 @@ def cumple(diario, azar):
         if leido.setdefault(i, diario.lee(i)) != diario.lee(i):
             return False
     return True
+
+
+def crece(diario, azar):
+    """Anotar una línea hace que haya una más."""
+    for paso in range(azar.randrange(1, 20)):
+        antes = diario.cuantas()
+        diario.anota(f"línea {paso}")
+        if diario.cuantas() != antes + 1:
+            return False
+    return True
+
+
+def se_lee_igual(diario, azar):
+    """La última línea es la que se acaba de anotar."""
+    linea = f"línea {azar.randrange(1000)}"
+    diario.anota(linea)
+    return diario.lee(diario.cuantas() - 1) == linea
 # endregion
 
 
@@ -79,18 +96,22 @@ class Lector:
 
 
 if __name__ == "__main__":
+    print("de 1000 veces   no cambia  crece  se lee igual  el lector enseña")
     for nombre, crea in [
         ("Diario", Diario),
         ("EnMayusculas", lambda: EnMayusculas(Diario())),
         ("SoloLasUltimas", lambda: SoloLasUltimas(Diario())),
     ]:
         azar = random.Random(1994)
-        bien = sum(cumple(crea(), azar) for _ in range(1000))
+        bien = [
+            sum(cumple(crea(), azar) for _ in range(1000))
+            for cumple in (no_cambia, crece, se_lee_igual)
+        ]
         diario = crea()
         lector = Lector(diario)
         vistas = 0
         for n in range(20):
             diario.anota(f"turno {n}")
             vistas += len(lector.nuevas())
-        print(f"{nombre:15} cumple {bien:4} de 1000, "
-              f"y el lector enseña {vistas:2} de 20")
+        print(f"{nombre:15} {bien[0]:9} {bien[1]:6} {bien[2]:13} "
+              f"{vistas:10} de 20")

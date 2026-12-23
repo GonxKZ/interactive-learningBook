@@ -25,6 +25,7 @@ struct Mapa {
             for (int x = 0; x < lado; ++x)
                 casillas.push_back(&clases[que_hay(x, y)]);
     }
+    Mapa(const Mapa&) = delete;  // las casillas señalan a estas clases
     static std::size_t que_hay(int x, int y) {
         if (x >= 400 + y / 9 && x < 406 + y / 9) return 2;
         return (x * 7 + y * 13) % 10 == 0 ? 1 : 0;

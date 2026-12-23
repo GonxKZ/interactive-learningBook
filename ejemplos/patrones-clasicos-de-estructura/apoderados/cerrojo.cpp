@@ -1,3 +1,4 @@
+#include <format>
 #include <print>
 #include <string>
 #include <vector>
@@ -42,5 +43,9 @@ int main() {
     std::println("si hay menos de dos, mochila->mete");
     // region: hueco
     if (mochila->cuantas() < 2) mochila->mete("una cuerda");
+    // endregion
+    std::println("en una sola frase");
+    // region: dos
+    mochila->mete(std::format("la cosa {}", mochila->cuantas()));
     // endregion
 }

@@ -1,16 +1,16 @@
 {
   "id": "patrones-clasicos-de-estructura/terreno",
-  "huella": "a28f839ef652e073926723eba0b78a494af11b893567a753e6c99d61f2e8d73e",
+  "huella": "7cf7558e3dc322412ab0425c8783d11e1e02aeb93b4d272f6ec2e3247df54fb1",
   "huellas": {
     "manifiesto": "9a018859fde82a339da7ed8be105e289f1c3b8710b06da9ceccaf1685ac002b5",
     "archivos": [
       {
         "nombre": "terreno.cpp",
-        "huella": "7725decbc932df2c2af89eaa47f7d157587a77978171a7218f2c1b37b75384d3"
+        "huella": "f59599da7a2f80d09a815340e65d1144de8da8824d65bcf5527ed3e424ab8915"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:43:34.737Z",
+  "ejecutado": "2026-12-23T07:05:29.639Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

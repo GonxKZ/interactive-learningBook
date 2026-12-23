@@ -143,9 +143,7 @@ function situarRangos(rangos: readonly Rango[], { nodos, posicion }: Archivo): r
     null;
   /** De «e -> cuenta += e», javac dice que todo sale de «cuenta»: es de la asignación entera. */
   const conLoQueSeAsigna = (nodo: NodoDeJava | null): NodoDeJava | null =>
-    nodos.find(
-      ({ clase, hijos: [donde] }) => clase.endsWith('ASSIGNMENT') && donde === nodo && nodo !== null,
-    ) ?? nodo;
+    nodos.find(({ clase, hijos: [donde] }) => clase.endsWith('ASSIGNMENT') && donde === nodo) ?? nodo;
   const situados = rangos.flatMap((rango): readonly RangoSituado[] => {
     if (rango.clases.includes('block')) return [];
     // La condición y el salto que depende de ella van en dos rangos seguidos con el mismo código.

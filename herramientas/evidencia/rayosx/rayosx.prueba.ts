@@ -525,8 +525,8 @@ class Caja:
           .map(({ origenes }) => origenes.map(({ linea, columna }) => `${String(linea)}:${String(columna)}`));
       // La «x» que se carga es la de su comparación, que está escrita antes, y no la del generador de al lado.
       expect(donde(/STORE_FAST_LOAD_FAST.*\(x, x\)/u)).toEqual([
-        ['2:27', '2:17'],
-        ['2:53', '2:43'],
+        ['2:23', '2:13'],
+        ['2:49', '2:39'],
       ]);
       expect(donde(/STORE_FAST_LOAD_FAST.*\(a, b\)/u)).toEqual([['3:5', '3:13']]);
       expect(donde(/STORE_FAST_STORE_FAST.*\(b, a\)/u)).toEqual([['4:8', '4:5']]);

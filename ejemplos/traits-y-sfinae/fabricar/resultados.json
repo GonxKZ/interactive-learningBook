@@ -1,0 +1,58 @@
+{
+  "id": "traits-y-sfinae/fabricar",
+  "huella": "b2127b843f6ea5f5256e91a889788e823b390228be411eeded7885ccf92beeb4",
+  "huellas": {
+    "manifiesto": "b28a1ed42f71edf3f6f1a0c0f5a838783a00a780fefc7a031eb8b1fff42dcfd9",
+    "archivos": [
+      {
+        "nombre": "fabricar.cpp",
+        "huella": "6f85bf2dc888fe4de341080476d41166ea839c65e52dc1728d518cad6362420a"
+      },
+      {
+        "nombre": "deshacer.cpp",
+        "huella": "f9e3c970432d6c2916382ae749b1f97f88e1a4b9d4a8026d5bdcbe2f2275306e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:05:49.970Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "fabricar",
+      "orden": "g++ -std=c++23 -Wall -Wextra fabricar.cpp -o fabricar && ./fabricar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 7\n",
+      "errores": ""
+    },
+    {
+      "id": "fabricar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fabricar.cpp -o fabricar && ./fabricar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 7\n",
+      "errores": ""
+    },
+    {
+      "id": "deshacer",
+      "orden": "g++ -std=c++23 -Wall -Wextra deshacer.cpp -o deshacer && ./deshacer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7.5 0.75\n",
+      "errores": ""
+    },
+    {
+      "id": "deshacer-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra deshacer.cpp -o deshacer && ./deshacer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7.5 0.75\n",
+      "errores": ""
+    }
+  ]
+}

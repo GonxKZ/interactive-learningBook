@@ -1,0 +1,114 @@
+{
+  "id": "traits-y-sfinae/ejercicios",
+  "huella": "d1da3891269612accf36f6de819c84f717d575c203adae1ef526aca9a1ef33f1",
+  "huellas": {
+    "manifiesto": "73d874bbcf1bef4a24892c84d3a701f7aa1550f2fe347d7c3c436491d19b9411",
+    "archivos": [
+      {
+        "nombre": "rasgos.cpp",
+        "huella": "5d123ef9be8c504ed2a094604d2fe85cfdb021d462182b7b72e8ef3c6737df35"
+      },
+      {
+        "nombre": "escribible.cpp",
+        "huella": "9cfaf6e37457d79a3254b15122dba821c0ae4a56d5022371094e84726553ed06"
+      },
+      {
+        "nombre": "avanzar.cpp",
+        "huella": "04476854fc2545647d065ae357ffc6cf165bf05144211ff58c61b9664ad1606b"
+      },
+      {
+        "nombre": "retira.cpp",
+        "huella": "dfc872eee3ed1b80beb59abc733ea8bf03ec46ba6a8b13fc265dae697877af89"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:02:22.609Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "rasgos",
+      "orden": "g++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "rasgos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "escribible",
+      "orden": "g++ -std=c++23 -Wall -Wextra escribible.cpp -o escribible && ./escribible",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\nhola\n(no se puede escribir)\n",
+      "errores": ""
+    },
+    {
+      "id": "escribible-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escribible.cpp -o escribible && ./escribible",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\nhola\n(no se puede escribir)\n",
+      "errores": ""
+    },
+    {
+      "id": "avanzar",
+      "orden": "g++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de un salto: 4\nde uno en uno: 4\n",
+      "errores": ""
+    },
+    {
+      "id": "avanzar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de un salto: 4\nde uno en uno: 4\n",
+      "errores": ""
+    },
+    {
+      "id": "retira",
+      "orden": "g++ -std=c++23 -Wall -Wextra retira.cpp -o retira && ./retira",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-1 -1\n",
+      "errores": ""
+    },
+    {
+      "id": "retira-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra retira.cpp -o retira && ./retira",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-1 -1\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDOS retira.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "retira.cpp: In instantiation of ‘auto dos(T) [with T = int]’:\nretira.cpp:20:27:   required from here\n   20 |     std::println(\"{}\", dos(7));\n      |                        ~~~^~~\nretira.cpp:9:26: error: request for member ‘size’ in ‘x’, which is of non-class type ‘int’\n    9 | auto dos(T x) { return x.size(); }\n      |                        ~~^~~~\n"
+    },
+    {
+      "id": "dos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDOS retira.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "retira.cpp:9:25: error: member reference base type 'int' is not a structure or union\n    9 | auto dos(T x) { return x.size(); }\n      |                        ~^~~~~\nretira.cpp:20:24: note: in instantiation of function template specialization 'dos<int>' requested here\n   20 |     std::println(\"{}\", dos(7));\n      |                        ^\n1 error generated.\n"
+    }
+  ]
+}

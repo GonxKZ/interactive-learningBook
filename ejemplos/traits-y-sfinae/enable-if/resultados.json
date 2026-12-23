@@ -1,0 +1,110 @@
+{
+  "id": "traits-y-sfinae/enable-if",
+  "huella": "6c23e8d3f63ac8c870671e5131c6d38427b48e83885346121b28aa7e75ae3c0a",
+  "huellas": {
+    "manifiesto": "4ddc643a108697a721c76b4acd2009188778ca48ac29f7c9aa5e46f5b652c972",
+    "archivos": [
+      {
+        "nombre": "cierto.cpp",
+        "huella": "f1097e2340519b8ac07bd72575b8490a53ff45dd0955857b3bd7be9516ae68f7"
+      },
+      {
+        "nombre": "doble.cpp",
+        "huella": "72abf6f3f15834499974763a0af0fa7640b76c3e0d172c5fe8f59a0c25b4ebe6"
+      },
+      {
+        "nombre": "repetida.cpp",
+        "huella": "6d58c969e936428a79dc65d374502b1013f8d74f7ebd2c5228bf3f1c94991465"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:02:54.974Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cierto",
+      "orden": "g++ -std=c++23 -Wall -Wextra cierto.cpp -o cierto && ./cierto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "cierto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cierto.cpp -o cierto && ./cierto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "falso",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DFALSO cierto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cierto.cpp:12:34: error: ‘type’ in ‘struct SiPasa<false, int>’ does not name a type\n   12 | using Nada = SiPasa<false, int>::type;\n      |                                  ^~~~\n"
+    },
+    {
+      "id": "falso-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DFALSO cierto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cierto.cpp:12:14: error: no type named 'type' in 'SiPasa<false, int>'; did you mean 'SiPasa<true, int>::type'?\n   12 | using Nada = SiPasa<false, int>::type;\n      |              ^~~~~~~~~~~~~~~~~~~~~~~~\n      |              SiPasa<true, int>::type\ncierto.cpp:7:11: note: 'SiPasa<true, int>::type' declared here\n    7 |     using type = T;\n      |           ^\n1 error generated.\n"
+    },
+    {
+      "id": "doble",
+      "orden": "g++ -std=c++23 -Wall -Wextra doble.cpp -o doble && ./doble",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14 jaja\n",
+      "errores": ""
+    },
+    {
+      "id": "doble-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra doble.cpp -o doble && ./doble",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14 jaja\n",
+      "errores": ""
+    },
+    {
+      "id": "repetida",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c repetida.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "repetida.cpp:7:6: error: redefinition of ‘template<class T, class> void probar(T)’\n    7 | void probar(T) {}\n      |      ^~~~~~\nrepetida.cpp:5:6: note: ‘template<class T, class> void probar(T)’ previously declared here\n    5 | void probar(T) {}\n      |      ^~~~~~\nrepetida.cpp: In function ‘int main()’:\nrepetida.cpp:15:31: error: no matching function for call to ‘probar(double)’\n   15 | int main() { probar(7), probar(2.5); }\n      |                         ~~~~~~^~~~~\nrepetida.cpp:15:31: note: there is 1 candidate\nrepetida.cpp:5:6: note: candidate 1: ‘template<class T, class> void probar(T)’\n    5 | void probar(T) {}\n      |      ^~~~~~\nrepetida.cpp:5:6: note: template argument deduction/substitution failed:\nIn file included from repetida.cpp:1:\n/usr/include/c++/15/type_traits: In substitution of ‘template<bool _Cond, class _Tp> using std::enable_if_t = typename std::enable_if::type [with bool _Cond = false; _Tp = void]’:\nrepetida.cpp:4:23:   required from here\n    4 | template <typename T, typename = std::enable_if_t<std::is_integral_v<T>>>\n      |                       ^~~~~~~~\n/usr/include/c++/15/type_traits:2838:11: error: no type named ‘type’ in ‘struct std::enable_if<false, void>’\n 2838 |     using enable_if_t = typename enable_if<_Cond, _Tp>::type;\n      |           ^~~~~~~~~~~\n"
+    },
+    {
+      "id": "repetida-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c repetida.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "repetida.cpp:6:34: error: template parameter redefines default argument\n    6 | template <typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>\n      |                                  ^\nrepetida.cpp:4:34: note: previous default template argument defined here\n    4 | template <typename T, typename = std::enable_if_t<std::is_integral_v<T>>>\n      |                                  ^\nrepetida.cpp:7:6: error: redefinition of 'probar'\n    7 | void probar(T) {}\n      |      ^\nrepetida.cpp:5:6: note: previous definition is here\n    5 | void probar(T) {}\n      |      ^\nrepetida.cpp:15:14: error: no matching function for call to 'probar'\n   15 | int main() { probar(7), probar(2.5); }\n      |              ^~~~~~\nrepetida.cpp:7:6: note: candidate template ignored: requirement 'std::is_floating_point_v<int>' was not satisfied [with T = int]\n    7 | void probar(T) {}\n      |      ^\nrepetida.cpp:15:25: error: no matching function for call to 'probar'\n   15 | int main() { probar(7), probar(2.5); }\n      |                         ^~~~~~\nrepetida.cpp:7:6: note: candidate template ignored: substitution failure [with T = double, $1 = std::enable_if_t<std::is_floating_point_v<double>>]\n    7 | void probar(T) {}\n      |      ^\n4 errors generated.\n"
+    },
+    {
+      "id": "arreglo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DARREGLO repetida.cpp -o repetida && ./repetida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "arreglo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DARREGLO repetida.cpp -o repetida && ./repetida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

@@ -37,10 +37,10 @@ int main() {
     const V espejo = n * (2 * punto(n, v)) - v;  // hacia dónde mira el reflejo
     // La base en la que el reflejo es el eje z, para emborronar alrededor.
     const V lado{espejo.z, 0, -espejo.x}, arriba{0, 1, 0};
-    std::println("rugosidad   la suma entera   en dos mitades   diferencia");
+    std::println("rugosidad     entera     en dos mitades     y mirada de frente");
     for (double r : {0.1, 0.3, 0.5, 0.7, 0.9}) {
         const double a = r * r;
-        double entera = 0, tabla = 0, borrosa = 0, pesos = 0;
+        double entera = 0, tabla = 0, vista = 0, cosenos = 0, borrosa = 0, pesos = 0;
         int cuantos = 0;
         espejitos(a, [&](V h) {
             ++cuantos;
@@ -49,6 +49,8 @@ int main() {
             if (l.z > 0) {
                 entera += llega(l) * peso(v, h, l, a, 0.9);
                 tabla += peso(v, h, l, a, 0.9);  // sin mirar la habitación
+                vista += llega(l) * l.z;         // solo la habitación
+                cosenos += l.z;
             }
             // endregion
             // region: borrosa
@@ -61,10 +63,13 @@ int main() {
             }
             // endregion
         });
-        // region: partida
         const double suma = entera / cuantos;
-        const double partida = (borrosa / pesos) * (tabla / cuantos);
+        const auto falla = [suma](double otra) { return std::round(100 * (otra / suma - 1)) + 0.0; };
+        // region: partida
+        const double mitades = (vista / cosenos) * (tabla / cuantos);
+        const double de_frente = (borrosa / pesos) * (tabla / cuantos);
         // endregion
-        std::println("{:9.1f}{:17.2f}{:17.2f}{:12.0f} %", r, suma, partida, std::round(100 * (partida / suma - 1)) + 0.0);
+        std::println("{:9.1f}{:11.2f}{:12.2f} {:4.0f} %{:16.2f} {:4.0f} %", r, suma, mitades, falla(mitades),
+                     de_frente, falla(de_frente));
     }
 }

@@ -104,11 +104,12 @@ const diseccion: Diseccion = {
       categoria: 'implementacion',
       queEs:
         'Qué parte de esos espejitos se ve desde la luz y desde los ojos a la vez. Ya lleva dividido el 4 · `nl` · `nv` de la fórmula, que se va con los dos del numerador.',
-      porQue: 'En una superficie rugosa, unos espejitos hacen sombra a otros.',
+      porQue:
+        'En una superficie rugosa, unos espejitos hacen sombra a otros. Unreal usa una fórmula parecida que se ahorra la raíz.',
       sinElla: 'Los bordes de las bolas rugosas brillarían demasiado.',
       cita: {
         recurso: '15_pap_2013_karis_real_shading_unreal_engine_4_siggraph',
-        lugar: 'p. 3, ecuaciones 2 y 4',
+        lugar: 'p. 3, ecuación 2 y «Specular G»',
       },
     },
     {
@@ -119,7 +120,10 @@ const diseccion: Diseccion = {
       queEs: 'La aproximación de Schlick. De frente rebota un 4 %, y rozando rebota todo.',
       porQue: 'El 0,04 es lo que reflejan de frente casi todas las cosas que no son metal.',
       sinElla: 'El suelo mojado no se vería brillante a lo lejos.',
-      cita: { recurso: '15_pap_2013_karis_real_shading_unreal_engine_4_siggraph', lugar: 'p. 3, ecuación 5' },
+      cita: {
+        recurso: '15_pap_2013_karis_real_shading_unreal_engine_4_siggraph',
+        lugar: 'p. 6, «Environment BRDF»',
+      },
     },
     {
       id: 'sale',

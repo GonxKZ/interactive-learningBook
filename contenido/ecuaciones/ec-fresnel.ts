@@ -12,7 +12,8 @@ const ecuacion: Ecuacion = {
       tex: 'f_0',
       nombre: 'lo que rebota de frente',
       seLee: 'efe sub cero',
-      queEs: 'Alrededor de 0,04 en el plástico, la madera o la piedra. En los metales pasa de la mitad.',
+      queEs:
+        'Alrededor de 0,04 en el plástico, la madera o la piedra. En los metales es mucho mayor, y distinto en cada color.',
       unidad: null,
       minimo: 0.02,
       maximo: 1,
@@ -48,7 +49,10 @@ const ecuacion: Ecuacion = {
   },
   limites:
     'Es la aproximación de Schlick. Las fórmulas de Fresnel de verdad dependen de cuánto frena la luz el material, y cambian con el color.',
-  cita: { recurso: '15_pap_2013_karis_real_shading_unreal_engine_4_siggraph', lugar: 'p. 3, ecuación 5' },
+  cita: {
+    recurso: '15_pap_2013_karis_real_shading_unreal_engine_4_siggraph',
+    lugar: 'p. 6, «Environment BRDF»',
+  },
 };
 
 export default ecuacion;

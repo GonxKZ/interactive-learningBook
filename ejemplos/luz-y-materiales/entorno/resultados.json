@@ -1,6 +1,6 @@
 {
   "id": "luz-y-materiales/entorno",
-  "huella": "b14a8f655404e8b654b53739c71bbc99b7967060ce1cdb705a38427ffada3223",
+  "huella": "b7a75acb2a884078bb72f070d4ed17409693b0efcd167d996abe9553341be8bc",
   "huellas": {
     "manifiesto": "2118bfad7d7809f15a98e37211a790cff020903592b0ac815732aa979f33f6c4",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "partida.cpp",
-        "huella": "898f63332a87ca794937e61c75a9dda72c2fed574103a0c0261f3c4d11650a40"
+        "huella": "670482515a024de2ab896455b7ea79b086da4cca1a70052e257edd08e4a95a4f"
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:44:51.142Z",
+  "ejecutado": "2026-12-23T16:54:38.976Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,7 +26,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror partida.cpp -o partida && ./partida",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "rugosidad   la suma entera   en dos mitades   diferencia\n      0.1            17.94            17.94           0 %\n      0.3            14.57            14.31          -2 %\n      0.5             7.47             7.18          -4 %\n      0.7             3.00             3.27           9 %\n      0.9             1.18             1.57          32 %\n",
+      "salida": "rugosidad     entera     en dos mitades     y mirada de frente\n      0.1      17.94       17.95    0 %           17.94    0 %\n      0.3      14.57       14.67    1 %           14.31   -2 %\n      0.5       7.47        7.79    4 %            7.18   -4 %\n      0.7       3.00        3.44   15 %            3.27    9 %\n      0.9       1.18        1.50   27 %            1.57   32 %\n",
       "errores": ""
     }
   ]

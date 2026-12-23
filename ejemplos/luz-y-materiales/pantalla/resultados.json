@@ -1,6 +1,6 @@
 {
   "id": "luz-y-materiales/pantalla",
-  "huella": "214e5722f7e0c292facbec27a89d0a1e815e353ad2b0d42bf17830fc1d8086bb",
+  "huella": "7e1bee5cb79d7066bdd5eaa82201ecca9c8b3364440df835df6fe3683bd2249e",
   "huellas": {
     "manifiesto": "7cbe7a203921d6a42bb2fcb65a0d49875489688b5a136f33b75b95871adf3db4",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "gamma.cpp",
-        "huella": "df5b1a1520d3b54688c56ef26ea098ca6f0ed717d582fff1a7b9e0240e486b1e"
+        "huella": "61ace3966482fcce856037bcd3b43443db251106d5d2c2c6972a88177e068122"
       },
       {
         "nombre": "exposicion.cpp",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:37:50.212Z",
+  "ejecutado": "2026-12-23T16:55:53.156Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

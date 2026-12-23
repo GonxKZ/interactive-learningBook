@@ -78,7 +78,7 @@ No vale cualquier función. Si se cambian de sitio la lámpara y los ojos tiene 
 
 La suma da π. Una pared que refleje todo tiene que llevar entonces un 1/π en su función, y una de color ρ, un ρ/π, que es lo que había en la fórmula del principio. El π que falta en muchos programas antiguos no se veía, porque alguien había subido las lámparas a ojo hasta que quedaba bien.
 
-La tercera cuenta es de un plástico blanco. Si a la parte mate se le suma el brillo sin más, sale un 7 % más de luz de la que entra. La que ha rebotado en la superficie ya no puede entrar en el material, y hay que quitársela a la otra parte. En las últimas líneas se cambian de sitio la luz y los ojos cien mil veces y no se nota.
+La tercera cuenta es de un plástico blanco, mirado a 60 grados. Si a la parte mate se le suma el brillo sin más, sale un 7 % más de luz de la que entra. La que ha rebotado en la superficie ya no puede entrar en el material, y hay que quitársela a la otra parte. En las últimas líneas se cambian de sitio la luz y los ojos cien mil veces y no se nota.
 
 ## La rugosidad dice cuánto se desordenan unos espejitos
 
@@ -172,11 +172,11 @@ Con el brillo no se puede. La suma depende de hacia dónde mira la superficie, d
 
 <Codigo ejemplo="luz-y-materiales/entorno" archivo="partida.cpp" region="partida" />
 
-La primera mitad es la habitación borrosa, más borrosa cuanto más rugoso sea el material. Se guardan unas cuantas versiones, cada una con la mitad de lado que la anterior, que es algo que las tarjetas ya saben leer. La segunda no mira la habitación para nada, y cabe en una tabla con el ángulo por un lado y la rugosidad por el otro. En el juego se leen las dos y se multiplican. Este es el reflejo de una habitación con una ventana muy clara, con la suma de verdad y con la partida:
+La primera mitad es la habitación borrosa, más borrosa cuanto más rugoso sea el material. Se guardan unas cuantas versiones, cada una con la mitad de lado que la anterior, que es algo que las tarjetas ya saben leer. La segunda no mira la habitación para nada, y cabe en una tabla con el ángulo por un lado y la rugosidad por el otro. En el juego se leen las dos y se multiplican. Este es el reflejo de una habitación con una ventana muy clara, con la suma entera y con las dos mitades:
 
 <Salida ejemplo="luz-y-materiales/entorno" paso="ejecutar" />
 
-Con el metal pulido no se distinguen. Con el rugoso sale un 32 % más de luz de la que debería. No todo el error es de partir la suma. La habitación se emborrona como si siempre se mirara de frente, porque para guardarla con todos los ángulos haría falta otra dimensión, y Karis ya avisaba de que esa suposición es la que más se nota.
+Con el metal pulido no se distinguen. Con el más rugoso, solo con partir la suma sale ya un 27 % más de luz de la que debería. La última columna lleva además otro atajo. La habitación se emborrona como si siempre se mirara de frente, porque para guardarla con todos los ángulos haría falta otra dimensión. En esta habitación los dos errores van uno contra otro hasta 0,7, y con 0,9 se suman. Karis encontró lo contrario en las suyas, donde mirar de frente se notaba más que partir <F id="15_pap_2013_karis_real_shading_unreal_engine_4_siggraph" en="p. 5" />. Depende de lo que haya alrededor.
 
 ## Las cuentas se hacen con luz y se guardan con otros números
 
@@ -268,7 +268,7 @@ La `T` es la tapia, vista desde arriba. En el primer dibujo el suelo se hace som
   </Respuesta>
 </Predice>
 
-Cada casilla del mapa guarda una sola distancia, la de su centro, y tapa un trozo de suelo de algo más de medio metro. Como el sol da de lado, una parte de ese trozo está más cerca que el centro y otra, más lejos. La de más lejos se cree tapada. A esas rayas se las llama acné.
+Cada casilla del mapa guarda una sola distancia, la de su centro, y tapa un trozo de suelo de algo más de medio metro. Como el sol da de lado, una parte de ese trozo está más cerca que el centro y otra, más lejos. La de más lejos se cree tapada. A esas rayas se las llama <T id="acne-de-sombra" adelanto="una superficie que se hace sombra a sí misma por un error de cuentas">acné</T>.
 
 Se quitan restando un poco a la distancia antes de comparar. Eso es el sesgo, y si es demasiado, falla por el otro lado. En el tercer dibujo la sombra empieza a más de un metro de la tapia, y la tapia parece flotar. En inglés lo llaman *peter panning*, por la sombra que se le escapó a Peter Pan. No hay un sesgo bueno para todo. Depende de lo grandes que sean las casillas y de lo inclinada que llegue la luz, y lo corriente es ponerlo mayor donde la luz llega más de lado <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 35, pp. 292 y 293" />.
 
@@ -323,7 +323,7 @@ Los píxeles vecinos suelen tener las mismas. Se parte la pantalla en mosaicos d
   paso="ejecutar"
 >
   <Opcion>Las que tocan el tronco y las que tocan la pared</Opcion>
-  <Opcion correcta>Todas las que hay entre los 4 y los 60 metros</Opcion>
+  <Opcion correcta>Todas las que pasen por ese mosaico entre los 4 y los 60 metros</Opcion>
   <Opcion>Cada píxel, las de su sitio</Opcion>
   <Respuesta>
 
@@ -364,7 +364,7 @@ Después, en cada píxel, se vuelve a por los tres vértices, se colocan en la p
 
 La normal sale igual, porque es la misma cuenta hecha más tarde. Con el G-búfer se ha calculado 295 104 veces, contando lo que acabó tapado, y de esta manera 184 658, una por píxel. Con las texturas pasa lo mismo, y leerlas es más caro.
 
-A cambio hay que traer los vértices de cada triángulo que se ve, y aquí son más de cincuenta mil. Sale a cuenta si los píxeles vecinos comparten triángulo, porque entonces los vértices ya están en la <T id="linea-de-cache">caché</T>. Con triángulos de un píxel, cada uno trae tres vértices para él solo. En sus pruebas, con una muestra por píxel casi no se ganaba nada, y con ocho, bastante, sobre todo en las tarjetas integradas, que tienen poca memoria rápida y mucha caché <F id="15_pap_2013_burns_hunt_visibility_buffer_jcgt" en="§ 4" />.
+A cambio hay que traer los vértices de cada triángulo que se ve, y aquí son más de cincuenta mil. Sale a cuenta si los píxeles vecinos comparten triángulo, porque entonces los vértices ya están en la <T id="linea-de-cache">caché</T>. Con triángulos de un píxel, cada uno trae tres vértices para él solo. En sus pruebas, con una muestra por píxel casi no se ganaba nada, y con ocho, bastante, sobre todo en las tarjetas integradas, que tienen la memoria más lenta <F id="15_pap_2013_burns_hunt_visibility_buffer_jcgt" en="§ 4" />.
 
 Las cuatro maneras, juntas:
 
@@ -403,7 +403,7 @@ Un juego mezcla tres cosas. Hay leyes que se cumplen, hay atajos que se apartan 
 |---|---|---|---|
 | La luz de una lámpara | El cuadrado de la distancia y el coseno | Que no tenga tamaño | Hasta dónde llega |
 | El brillo | Que no salga más luz de la que entra | Los espejitos, que pierden luz con rugosidades altas | Que sean parámetros de 0 a 1 |
-| El entorno | Que todo alumbre | La suma partida en dos | Qué imagen se pone |
+| El entorno | Que todo alumbre | La suma partida en dos y mirada de frente | Qué imagen se pone |
 | Las sombras | Que lo que está en medio tape | Las casillas y el sesgo | |
 | La pantalla | Que la luz de dos lámparas se sume | Los ocho bits por color | La curva de tonos |
 
@@ -491,7 +491,7 @@ La mitad de abajo cabe en las cuatro esquinas que sobran, doblando cada cara hac
 
 <Codigo ejemplo="luz-y-materiales/bytes" archivo="normal.c" region="redondear" />
 
-La peor se tuerce 0,0037 grados, cien veces menos que con tres bytes. Al recuperarla hay que volver a dividir entre su longitud, porque los puntos del octaedro no están a distancia 1 del centro.
+La peor se tuerce 0,0037 grados, cien veces menos que guardando la `x`, la `y` y la `z` en tres bytes. Al recuperarla hay que volver a dividir entre su longitud, porque los puntos del octaedro no están a distancia 1 del centro.
 
 El ángulo se saca con `atan2` del producto vectorial y del escalar. Con el arcocoseno, a esta escala, saldrían ceros y saltos, y parecería que el fallo está en la función que guarda.
 
@@ -505,7 +505,7 @@ Hay que dibujar el pasillo de una nave con 500 luces pequeñas, a 1920 × 1080 y
 
 <Pista>
 
-Calcula primero cuánto se lleva de los 25 GB/s cada una, solo en escribir y leer lo que guarda.
+Calcula primero cuánto se lleva de los 25 GB/s cada una, solo en escribir una vez y leer otra lo que guarda en cada muestra. La profundidad la guardan todas, y son otros 4 bytes.
 
 </Pista>
 
@@ -517,17 +517,17 @@ En un pasillo se ve muy lejos por el centro de la pantalla. Piensa qué les pasa
 
 <Solucion>
 
-Con cuatro muestras son 8,3 millones por imagen.
+Con cuatro muestras son 8,3 millones por imagen. Cada una se escribe y se lee, 60 veces por segundo.
 
 | | Bytes por muestra | Tráfico | Cristales |
 |---|---|---|---|
-| Diferido | 24 | 23,9 GB/s | Aparte |
-| Visibilidad | 4 | 4,0 GB/s | Aparte |
-| Una pasada, con clústeres | 0 de más | 0 | Con lo demás |
+| Diferido | 24 y 4 de profundidad | 27,9 GB/s | Aparte |
+| Visibilidad | 4 y 4 de profundidad | 8,0 GB/s | Aparte |
+| Una pasada, con clústeres | 8 de color y 4 de profundidad | 11,9 GB/s | Con lo demás |
 
-El diferido se queda sin memoria antes de leer una textura. Entre los otros dos, una pasada con clústeres es lo más sencillo, porque los cristales leen las mismas listas y las cuatro muestras las hace el propio circuito. Tiene que haber listas en cualquier caso, ya que sin ellas serían 500 luces por píxel. Y tienen que ser por clústeres, porque en el centro del pasillo un mosaico va desde la mampara hasta el fondo y se llevaría casi todas las luces.
+El diferido no cabe, y eso antes de leer una textura. De los otros dos, el búfer de visibilidad es el que menos memoria mueve, y la pasada con clústeres se lleva casi la mitad de lo que hay. Aun así es la que elegiría, porque los cristales leen las mismas listas que lo demás y con visibilidad habría que escribir otro camino solo para ellos. Tiene que haber listas en cualquier caso, ya que sin ellas serían 500 luces por píxel. Y tienen que ser por clústeres, porque en el centro del pasillo un mosaico va desde la mampara hasta el fondo y se llevaría casi todas las luces.
 
-Con una pasada se paga lo que se tape después. En un pasillo es poco si se dibuja de cerca a lejos, o si antes se hace una pasada solo de profundidad. El búfer de visibilidad gana si los materiales son caros o las paredes llevan muchísimos triángulos que se tapan unos a otros. Se decidiría midiendo las dos en la consola, con los cristales puestos.
+Con una pasada se paga además lo que se tape después. En un pasillo es poco si se dibuja de cerca a lejos, o si antes se hace una pasada solo de profundidad. El búfer de visibilidad gana si los materiales son caros, si las paredes llevan muchísimos triángulos que se tapan unos a otros o si esos 4 GB/s de diferencia hacen falta para otra cosa. Se decidiría midiendo las dos en la consola, con los cristales puestos.
 
 </Solucion>
 

@@ -1,4 +1,5 @@
 // Qué número le toca a cada cantidad de luz.
+#include <algorithm>
 #include <print>
 #include <string>
 
@@ -10,11 +11,11 @@ int main(int cuantos, char**) {
         std::println("la mitad de la luz del blanco es el {}", octeto(a_srgb(mitad)));
         std::println("el 128 es un {:.1f} % de la luz del blanco", 100 * a_luz(128.0 / 255));
         std::println("\nmedio píxel rojo y medio verde");
-        std::println("  haciendo la media de los números  ({}, {}, 0)", 128, 128);
+        std::println("  haciendo la media de los números  ({0}, {0}, 0)", (255 + 0 + 1) / 2);
         std::println("  haciendo la media de la luz       ({0}, {0}, 0)", octeto(a_srgb(0.5)));
         std::println("\ndos lámparas iguales sobre un gris de 100");
         const double una = a_luz(100.0 / 255);
-        std::println("  sumando los números  {}", 200);
+        std::println("  sumando los números  {}", std::min(255, 100 + 100));
         std::println("  sumando la luz       {}", octeto(a_srgb(2 * una)));
         return 0;
     }

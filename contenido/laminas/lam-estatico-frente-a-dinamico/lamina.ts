@@ -1,0 +1,168 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
+
+const lamina: Lamina = {
+  id: 'lam-estatico-frente-a-dinamico',
+  titulo: 'Tres maneras de guardar figuras',
+  pregunta: '¿Quién sabe qué es cada una?',
+  omite: [
+    'Lo que tarda cada una, que depende de cuántas haya y de en qué orden estén.',
+    'La memoria que añade el asignador a cada petición.',
+  ],
+  fuentes: [{ recurso: CPP23, lugar: '§11.7.3 y §22.6' }],
+  piezas: [
+    {
+      id: 'dinamico',
+      padre: null,
+      nombre: 'Con `virtual`',
+      categoria: 'ilustracion',
+      queEs: 'Una lista de punteros a objetos sueltos.',
+      porQue: 'Cada objeto puede ser de un tipo distinto, y de uno que aún no existe.',
+      termino: 'polimorfismo-dinamico',
+    },
+    {
+      id: 'dinamico/lista',
+      padre: 'dinamico',
+      nombre: 'La lista',
+      categoria: 'ilustracion',
+      queEs: 'Ocho bytes por figura, uno detrás de otro.',
+      porQue: 'Los objetos miden distinto y no pueden ir en la propia lista.',
+    },
+    {
+      id: 'dinamico/objeto',
+      padre: 'dinamico',
+      nombre: 'Un objeto',
+      categoria: 'ilustracion',
+      queEs: 'El puntero a la tabla y sus datos.',
+      porQue: 'Sin ese puntero no se sabría qué es.',
+      detalle: ['Está donde lo haya puesto `new`.'],
+      termino: 'vptr',
+    },
+    {
+      id: 'dinamico/funcion',
+      padre: 'dinamico',
+      nombre: 'Una función `sumar`',
+      categoria: 'ilustracion',
+      queEs: 'La misma para todas las figuras.',
+      porQue: 'No sabe nada de ninguna, y pregunta en cada vuelta.',
+      termino: 'despacho-dinamico',
+    },
+    {
+      id: 'variante',
+      padre: null,
+      nombre: 'Con `std::variant`',
+      categoria: 'ilustracion',
+      queEs: 'Una lista de huecos iguales.',
+      porQue: 'En cada hueco cabe la mayor de las figuras, y un número dice cuál hay.',
+      termino: 'union-discriminada',
+      cita: { recurso: CPP23, lugar: '§22.6.3' },
+    },
+    {
+      id: 'variante/hueco',
+      padre: 'variante',
+      nombre: 'Un hueco',
+      categoria: 'ilustracion',
+      queEs: 'Los datos y el número.',
+      porQue: 'Van en la propia lista, sin punteros.',
+      detalle: ['A las pequeñas les sobra sitio.'],
+    },
+    {
+      id: 'variante/funcion',
+      padre: 'variante',
+      nombre: 'Una función con ramas',
+      categoria: 'ilustracion',
+      queEs: 'Mira el número y va a una rama.',
+      porQue: 'Los tipos están todos escritos en el programa, y el compilador ve todas las ramas.',
+    },
+    {
+      id: 'estatico',
+      padre: null,
+      nombre: 'Con una plantilla',
+      categoria: 'ilustracion',
+      queEs: 'Una lista por tipo.',
+      porQue: 'En cada una son todas iguales, y no hay nada que preguntar.',
+      termino: 'polimorfismo-estatico',
+    },
+    {
+      id: 'estatico/listas',
+      padre: 'estatico',
+      nombre: 'Las listas',
+      categoria: 'ilustracion',
+      queEs: 'Solo los datos, seguidos.',
+      porQue: 'Lo que son lo dice la lista en la que están.',
+      sinElla: 'No se sabría en qué orden llegaron, porque se ha perdido.',
+    },
+    {
+      id: 'estatico/funciones',
+      padre: 'estatico',
+      nombre: 'Una función por tipo',
+      categoria: 'ilustracion',
+      queEs: 'Tres copias del mismo bucle.',
+      porQue: 'En cada una el área está copiada dentro.',
+      detalle: ['Un tipo más es una copia más.'],
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'apunta',
+      desde: 'dinamico/lista',
+      hacia: 'dinamico/objeto',
+      explicacion: 'Hay que ir a buscarlo.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'dinamico/objeto',
+      hacia: 'dinamico/funcion',
+      explicacion: 'Su tabla dice a dónde saltar.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'variante/hueco',
+      hacia: 'variante/funcion',
+      explicacion: 'Su número elige la rama.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'estatico/listas',
+      hacia: 'estatico/funciones',
+      explicacion: 'Cada lista va a la suya.',
+    },
+    {
+      tipo: 'compite',
+      desde: 'dinamico',
+      hacia: 'estatico',
+      explicacion: 'Una deja añadir tipos y la otra deja no preguntar.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'una-figura',
+      titulo: 'Qué se lee para sumar una',
+      pasos: [
+        { pieza: 'dinamico/lista', texto: 'Se lee un puntero.' },
+        { pieza: 'dinamico/objeto', texto: 'Se va al objeto y se lee el de la tabla.' },
+        { pieza: 'dinamico/funcion', texto: 'Se lee la tabla y se salta.' },
+        { pieza: 'variante/hueco', texto: 'Se leen los datos y el número, que están juntos.' },
+        { pieza: 'variante/funcion', texto: 'Se va a la rama.' },
+        { pieza: 'estatico/listas', texto: 'Se leen los datos.' },
+        { pieza: 'estatico/funciones', texto: 'Se suma.' },
+      ],
+    },
+    {
+      id: 'un-tipo-mas',
+      titulo: 'Si llega un triángulo',
+      pasos: [
+        { pieza: 'dinamico', texto: 'Se escribe la clase. `sumar` no se toca, ni se compila otra vez.' },
+        {
+          pieza: 'variante',
+          texto: 'Se añade a la lista de tipos, y el compilador se para en cada sitio donde falte.',
+        },
+        { pieza: 'variante/hueco', texto: 'Si es mayor que las demás, crecen todos los huecos.' },
+        { pieza: 'estatico', texto: 'Hay una lista y una función más.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

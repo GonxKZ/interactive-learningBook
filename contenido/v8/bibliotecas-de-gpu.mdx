@@ -504,7 +504,7 @@ El turno tiene cuatro números de 32 bits, y en cada llamada salen cuatro.
 
 El turno puede llevar el número de la partícula y el del paso, y la semilla, la de la simulación:
 
-```cuda
+```cpp
 const uint4 r = philox({particula, paso, 0, 0}, {semilla, 0});
 ```
 

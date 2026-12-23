@@ -1,0 +1,29 @@
+{
+  "id": "asignadores-multinucleo/por-cpu",
+  "huella": "a776a1ec46b29f7686bff8353f09b8b89c5a16151a02db949dbf9cdc8be1ed4d",
+  "huellas": {
+    "manifiesto": "536d2c33b8be1cbb15fb59636f9425f12d5ff3830cb342f594990d209be95142",
+    "archivos": [
+      {
+        "nombre": "por-cpu.c",
+        "huella": "640b837a0eb1e43352f1af7146cdf89e92b49902e9e9049cd107fde83e290650"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:55:45.813Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 por-cpu.c -o por-cpu && ./por-cpu",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "64 hilos en 16 procesadores, 64000000 sumas\na pelo                     faltan 16049344 sumas, se empezó de nuevo 0 veces\ncon secuencia reiniciable  faltan 0 sumas, se empezó de nuevo 72 veces\n",
+      "errores": ""
+    }
+  ]
+}

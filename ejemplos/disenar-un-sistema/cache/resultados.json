@@ -1,0 +1,41 @@
+{
+  "id": "disenar-un-sistema/cache",
+  "huella": "254e308afef52d890acb5c21a4d324383cf54c652483e26de52b2b9b1713953a",
+  "huellas": {
+    "manifiesto": "5ee128192c2662e0ef56d7585ebd4e87213bc680826dea297ff832ce6e257824",
+    "archivos": [
+      {
+        "nombre": "estampida.py",
+        "huella": "38ca6ce98fc5bb20061864c21b32cd7046fefef5d5344972755fd0abd7d4f14e"
+      },
+      {
+        "nombre": "orden.py",
+        "huella": "87a9587e0ebc4e7c6e470c360ac5e3a36ded223c638334b346ac045ecfb73012"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:35:27.175Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "estampida",
+      "orden": "python3 estampida.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin juntar    100 lecturas del disco\njuntando        1 lecturas del disco\ny de estos trozos, en KB: 0-64 192-256 64-128 512-576 128-192 32-96\nse leen: 0-256 512-576\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "python3 orden.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en cuántos órdenes queda en la caché algo que ya no vale\ndos escriben, y lo ponen en la caché    2 de 6\ndos escriben, y lo borran de ella       0 de 6\nuno lee, y otro borra y escribe         6 de 10\nuno lee, y otro escribe y borra         1 de 10\n",
+      "errores": ""
+    }
+  ]
+}

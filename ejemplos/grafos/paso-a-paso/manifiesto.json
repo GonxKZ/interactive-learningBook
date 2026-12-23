@@ -1,0 +1,44 @@
+{
+  "id": "grafos/paso-a-paso",
+  "titulo": "Un recorrido, línea a línea",
+  "archivos": [
+    "bfs.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seis vértices",
+      "orden": "g++ -std=c++23 -Wall -Wextra bfs.cpp -o bfs && ./bfs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 1 2 1 1 2"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 bfs.cpp -o bfs",
+    "programa": "./bfs",
+    "comentarios": [
+      {
+        "en": "const int v = cola[sale];",
+        "texto": "Sale el que lleva más tiempo esperando. Detrás de él puede haber otros que están igual de lejos o uno más allá."
+      },
+      {
+        "en": "for (int k = inicio[v]; k < inicio[v + 1]; ++k) {",
+        "texto": "Los vecinos de `v` están seguidos. Empiezan donde dice `inicio[v]` y acaban donde empiezan los del siguiente."
+      },
+      {
+        "en": "if (lejos[w] == -1) {",
+        "texto": "Si ya tiene distancia, alguien llegó antes a él, y no pudo llegar por un camino más largo."
+      },
+      {
+        "en": "cola[entran] = w;",
+        "texto": "Entra por el final. Le tocará cuando hayan salido todos los que están más cerca."
+      }
+    ]
+  }
+}

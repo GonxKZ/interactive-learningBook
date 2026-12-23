@@ -1,0 +1,165 @@
+{
+  "id": "de-cuda-a-sass/avanza",
+  "titulo": "Mil partículas que avanzan un paso",
+  "archivos": ["avanza.cu", "fases.sh", "vidas.awk"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "sin-decir-nada",
+      "titulo": "Sin decir para qué GPU",
+      "orden": "nvcc -std=c++20 avanza.cu -o primero && ./primero",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "222: the provided PTX"
+        }
+      }
+    },
+    {
+      "id": "para-esta",
+      "titulo": "Con -arch=sm_89",
+      "orden": "nvcc -std=c++20 -arch=sm_89 avanza.cu -o avanza && ./avanza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la última está en 2.5"
+        }
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "Lo que hay para la GPU en cada ejecutable",
+      "orden": "for programa in primero avanza; do\n  cuobjdump --list-elf --list-ptx $programa\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "avanza.1.sm_89.ptx"
+        }
+      }
+    },
+    {
+      "id": "fases",
+      "titulo": "Los programas que lanza nvcc",
+      "orden": "sh fases.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ptxas"
+        }
+      }
+    },
+    {
+      "id": "ptx",
+      "titulo": "El kernel en PTX",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx avanza.cu -o avanza.ptx\nsed -n '/^.version/,$p' avanza.ptx | grep -v '^$\\|globl'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".version 9.4"
+        }
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "El kernel en SASS",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -cubin avanza.cu -o avanza.cubin\ncuobjdump -sass avanza.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/STG/,/EXIT/{/EXIT/q}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDG.E"
+        }
+      }
+    },
+    {
+      "id": "en-bits",
+      "titulo": "Una instrucción y los 128 bits que ocupa",
+      "orden": "cuobjdump -sass avanza.cubin | grep -A1 'IMAD R4' | sed 's/^ *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "IMAD R4"
+        }
+      }
+    },
+    {
+      "id": "generaciones",
+      "titulo": "Leer, calcular y escribir, en tres generaciones",
+      "orden": "for gpu in sm_75 sm_89 sm_120; do\n  nvcc -std=c++20 -arch=$gpu -cubin avanza.cu -o otra.cubin\n  echo $gpu\n  cuobjdump -sass otra.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/STG/,/EXIT/{/EXIT/q}' | grep 'IMAD.WIDE\\|LDG\\|FFMA\\|STG'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDG.E.SYS"
+        }
+      }
+    },
+    {
+      "id": "la-virtual-mas-baja",
+      "titulo": "La misma GPU, a través de dos PTX distintos",
+      "orden": "for virtual in 75 89; do\n  nvcc -std=c++20 -gencode arch=compute_$virtual,code=sm_89 -cubin avanza.cu -o otra.cubin\n  cuobjdump -sass otra.cubin | grep '/\\*' > por-$virtual.txt\ndone\ncmp por-75.txt por-89.txt && echo 'el mismo SASS'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el mismo SASS"
+        }
+      }
+    },
+    {
+      "id": "varias",
+      "titulo": "Un ejecutable para dos generaciones y las que vengan",
+      "orden": "nvcc -std=c++20 -gencode arch=compute_75,code=[sm_75,sm_89,compute_75] avanza.cu -o varias\ncuobjdump --list-elf --list-ptx varias\nCUDA_DISABLE_PTX_JIT=1 ./varias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la última está en 2.5"
+        }
+      }
+    },
+    {
+      "id": "forzar",
+      "titulo": "El que funcionaba, obligado a usar su PTX",
+      "orden": "CUDA_FORCE_PTX_JIT=1 ./avanza",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "222"
+        }
+      }
+    },
+    {
+      "id": "sin-jit",
+      "titulo": "El que no funcionaba, con el JIT prohibido",
+      "orden": "CUDA_DISABLE_PTX_JIT=1 ./primero",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "223"
+        }
+      }
+    },
+    {
+      "id": "recursos",
+      "titulo": "Lo que gasta",
+      "orden": "cuobjdump --dump-resource-usage avanza.cubin | grep -A1 Function",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "REG:10"
+        }
+      }
+    },
+    {
+      "id": "vidas",
+      "titulo": "Los registros ocupados en cada instrucción",
+      "orden": "nvdisasm -c -plr -lrm narrow avanza.cubin | awk -f vidas.awk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDG"
+        }
+      }
+    }
+  ]
+}

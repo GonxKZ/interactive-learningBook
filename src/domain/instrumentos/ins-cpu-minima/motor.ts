@@ -40,7 +40,7 @@ export type Accion =
   | { readonly tipo: 'a-mano'; readonly mandos: Mandos }
   | { readonly tipo: 'escribe'; readonly celda: number; readonly valor: number };
 
-interface HaPasado {
+export interface HaPasado {
   readonly tipo: 'ciclo';
   readonly antes: Maquina;
   readonly despues: Maquina;
@@ -111,14 +111,15 @@ const NOMBRE_DE_NAND: Readonly<Record<IdDeNand, string>> = {
   y: 'NAND que da la vuelta',
 };
 
-const NOMBRE_DE_FASE: Readonly<Record<Fase, string>> = {
+export const NOMBRE_DE_FASE: Readonly<Record<Fase, string>> = {
   buscar: 'busca la orden',
   preparar: 'mira qué pide y trae el dato',
   ejecutar: 'la ejecuta',
   parada: 'parada',
 };
 
-const mandosAhora = ({ maquina, aMano, guion }: Estado): Mandos | null => {
+/** Los mandos que están puestos ahora, y que harán algo cuando suba el reloj. */
+export const mandosAhora = ({ maquina, aMano, guion }: Estado): Mandos | null => {
   if (!aMano) return maquina.fase === 'parada' ? null : mandosDe(maquina);
   return guion[0] ?? null;
 };
@@ -172,7 +173,7 @@ function examinarCelda({ maquina }: Estado, id: IdPieza): PiezaViva | null {
 }
 
 /** Lo que hace ahora la ALU. Si nadie mira su salida sigue sumando, porque un circuito no se apaga. */
-const calculoDeAhora = (estado: Estado) => {
+export const calculoDeAhora = (estado: Estado) => {
   const operacion = mandosAhora(estado)?.alu ?? 'suma';
   return { operacion, ...calcular(operacion, estado.maquina.acumulador, estado.maquina.dato) };
 };

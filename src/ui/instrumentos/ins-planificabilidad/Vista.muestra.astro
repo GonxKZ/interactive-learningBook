@@ -1,0 +1,9 @@
+---
+/** Todas las escenas de las tareas periódicas, una debajo de otra. */
+import { mesaDePlanificabilidad } from '#dominio/instrumentos/ins-planificabilidad/instrumento.ts';
+import Mesa from '#ui/laboratorio/Mesa.astro';
+---
+
+{mesaDePlanificabilidad.escenarios.map(({ id }) => (
+  <Mesa mesa={mesaDePlanificabilidad.id} escena={id} />
+))}

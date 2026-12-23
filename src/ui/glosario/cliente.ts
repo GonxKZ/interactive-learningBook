@@ -7,7 +7,7 @@ import { crearRed } from '#dominio/ontologia/red.ts';
 import type { Red } from '#dominio/ontologia/red.ts';
 import { prefiereMenosMovimiento } from '#ui/movimiento/movil.ts';
 import { vistasDe } from './alrededor.ts';
-import { desenredar, trazar } from './hilos.ts';
+import { cuelga, desenredar, trazar } from './hilos.ts';
 import type { Caja } from './hilos.ts';
 
 interface Palabra {
@@ -25,6 +25,7 @@ interface Lamina {
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
+const NUDOS = ['data-nudo-arriba', 'data-nudo-abajo'] as const;
 const ANCLA = '#palabra-';
 const PASOS = 'palabrasMiradas';
 
@@ -289,6 +290,7 @@ class Estratos extends HTMLElement {
     const origen = papel.getBoundingClientRect();
     const cajas = new Map<string, Caja>();
     for (const [id, { enlace }] of this.#enLamina) {
+      for (const nudo of NUDOS) enlace.removeAttribute(nudo);
       const { left, top, width, height } = enlace.getBoundingClientRect();
       cajas.set(id, { x: left - origen.left, y: top - origen.top, ancho: width, alto: height });
     }
@@ -297,6 +299,11 @@ class Estratos extends HTMLElement {
       for (const abajo of this.#red.necesita(arriba)) {
         const desde = cajas.get(abajo);
         if (desde === undefined) continue;
+        // Un nudo donde se ata: el hilo que solo pasa por detrás de una palabra no lo tiene.
+        this.#enLamina
+          .get(abajo)
+          ?.enlace.setAttribute(cuelga(desde, hasta) ? 'data-nudo-abajo' : 'data-nudo-arriba', '');
+        this.#enLamina.get(arriba)?.enlace.setAttribute('data-nudo-abajo', '');
         const hilo = document.createElementNS(SVG, 'path');
         const subiendo = this.#red.estrato(abajo) >= altura;
         const lejos = subiendo ? this.#red.estrato(abajo) - altura : altura - this.#red.estrato(arriba);

@@ -80,13 +80,16 @@ export function desenredar(capas: Capas, necesita: Necesita): Capas {
 
 const redondo = (numero: number): number => Math.round(numero * 10) / 10;
 
+/** Si las dos están a la misma altura, el hilo cuelga por debajo de ellas. */
+export const cuelga = (hacefalta: Caja, necesitada: Caja): boolean =>
+  hacefalta.y < redondo(necesitada.y + necesitada.alto);
+
 /** El hilo que va de la palabra que hace falta a la que la necesita. */
 export function trazar(hacefalta: Caja, necesitada: Caja): string {
   const x1 = redondo(hacefalta.x + hacefalta.ancho / 2);
   const x2 = redondo(necesitada.x + necesitada.ancho / 2);
   const pie = redondo(necesitada.y + necesitada.alto);
-  if (hacefalta.y < pie) {
-    // A la misma altura: cuelga por debajo de las dos.
+  if (cuelga(hacefalta, necesitada)) {
     const otroPie = redondo(hacefalta.y + hacefalta.alto);
     const hondo = redondo(Math.max(pie, otroPie) + 22);
     return `M${x1} ${otroPie}C${x1} ${hondo} ${x2} ${hondo} ${x2} ${pie}`;

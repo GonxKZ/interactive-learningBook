@@ -2543,7 +2543,7 @@ const c25 = planificar({
   id: 'particulas-en-gpu',
   titulo: 'Las partículas en la GPU',
   pregunta:
-    'Mi simulación de partículas ya va con 16 hilos y SIMD en la CPU: si la paso a la GPU, ¿cuánto gano de verdad contando las copias, y cómo compruebo que calcula exactamente lo mismo?',
+    'Mi simulación de partículas ya va con 16 hilos y SIMD en la CPU: si la paso a la GPU, ¿qué puedo esperar contando las copias, y cómo compruebo que calcula exactamente lo mismo?',
   promesa:
     'Sabrás llevar la versión con rejilla del proyecto de partículas a la GPU (ordenar por celdas, reunir, buscar inicios, un hilo por partícula), medir el tiempo de cada paso y el total con copias, y conseguir los mismos bits que la CPU, sabiendo qué opción del compilador los rompe.',
   bloques: ['Q', 'P', 'O', 'T'],
@@ -2571,17 +2571,17 @@ const c25 = planificar({
     {
       id: 'donde-va-el-tiempo-de-un-paso',
       compromiso:
-        'Cuánto tarda cada kernel de un paso con un millón de partículas (fuerzas de 0,38 a 0,43 ms, reunir de 0,19 a 0,25, ordenar 0,15) y cuál conviene mejorar primero.',
+        'Cuánto tarda cada kernel de un paso con un millón de partículas (fuerzas, unos 0,2 ms; reunir, casi lo mismo; ordenar, 0,15) y cuál conviene mejorar primero.',
     },
     {
       id: 'tiempos-totales-con-copias',
       compromiso:
-        'Cuánto tarda la simulación entera con las copias de ida y vuelta, y cuánto si la CPU necesita las posiciones en cada paso para dibujarlas (de 0,83 a 1,72 ms por paso con un millón).',
+        'Cuánto tarda la simulación entera con las copias de ida y vuelta, y cuánto si la CPU necesita las posiciones en cada paso para dibujarlas (cerca del doble por paso con un millón), y cómo se tapa parte de la copia con el paso siguiente.',
     },
     {
       id: 'contra-que-cpu-se-compara',
       compromiso:
-        'Cómo se compara con honradez contra la CPU: la misma versión (P1 con 16 hilos) y la mejor del volumen 6 (P9), con la misma N y la misma densidad, y cuándo la CPU de un hilo hace parecer enorme la ganancia.',
+        'Cómo se compara con honradez contra la CPU: qué versión del volumen 6 hay que poner al lado (P1, P8 o P9), con qué N y qué densidad, qué diferencia cabe esperar por lo que puede dar cada máquina y cuándo la CPU de un hilo hace parecer enorme la ganancia.',
     },
     {
       id: 'los-mismos-bits',
@@ -2591,7 +2591,7 @@ const c25 = planificar({
     {
       id: 'la-fma-que-rompe-la-igualdad',
       compromiso:
-        'Por qué la opción por defecto de nvcc, que fusiona `a*b+c` en FMA, hace que 5058 de 16 384 partículas difieran tras un solo paso, y cómo se evita con `-ffp-contract=off` en la CPU y `--fmad=false` en nvcc, o con FMA explícita en las dos máquinas.',
+        'Por qué la opción por defecto de nvcc, que fusiona `a*b+c` en FMA, hace que 11 918 de 16 384 partículas difieran tras un solo paso, y cómo se evita con `-ffp-contract=off` en la CPU y `--fmad=false` en nvcc, o con FMA explícita en las dos máquinas.',
     },
     {
       id: 'caos-y-tolerancias',
@@ -2631,6 +2631,9 @@ const c25 = planificar({
     '17-2023-cmu-15418-lec08-perf2',
     '17-2026-nvidia-cuda-programming-guide-13-5',
     '17-2026-nvidia-cccl-overview',
+    '17-2010-lee-debunking-100x-gpu-cpu-isca',
+    'amd-2023-sog-zen4-57647',
+    '04-especificacion-2025-gcc-optimize-strict-aliasing',
   ],
   hilos: ['particulas'],
   hiperaristas: [

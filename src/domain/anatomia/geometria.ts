@@ -97,6 +97,18 @@ export function distanciaACaja(punto: Punto, caja: Caja): number {
   return dx + dy;
 }
 
+/** Distancia en línea recta desde un punto hasta lo más cercano de una línea quebrada. Sin puntos, infinita. */
+export function distanciaALinea(punto: Punto, linea: readonly Punto[]): number {
+  const distancias = linea.map((b, i) => {
+    const a = linea[i - 1] ?? b;
+    const [dx, dy] = [b.x - a.x, b.y - a.y];
+    const cuanto = ((punto.x - a.x) * dx + (punto.y - a.y) * dy) / (dx * dx + dy * dy || 1);
+    const t = Math.min(1, Math.max(0, cuanto));
+    return Math.hypot(punto.x - a.x - t * dx, punto.y - a.y - t * dy);
+  });
+  return Math.min(...distancias);
+}
+
 /**
  * Un segmento con cualquier inclinación entra en el interior de la caja. Tocar una esquina o correr
  * por un borde no cuenta. Se recorta el segmento contra la caja (Liang y Barsky) y se mira si el punto

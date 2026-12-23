@@ -3,7 +3,7 @@ import type { Mesa, Motor, PiezaViva } from '../../laboratorios/nucleo/motor.ts'
 import { registro64 } from '../ins-decodificador/x86-nombres.ts';
 import { enBytes } from '../ins-paso-a-paso/ensamblar.ts';
 import { ejecutar, encender, valorDe } from '../ins-paso-a-paso/maquina.ts';
-import type { Zona } from '../ins-paso-a-paso/maquina.ts';
+import type { Paso, Zona } from '../ins-paso-a-paso/maquina.ts';
 import { comoDireccion, deHex, enUtf8 } from '../ins-paso-a-paso/numeros.ts';
 import { examinarComun, piezasDistintas, SE_DEVUELVEN } from '../ins-paso-a-paso/piezas.ts';
 import type { Vista } from '../ins-paso-a-paso/piezas.ts';
@@ -357,6 +357,17 @@ const estanIntactas = ({ maquina, marcos }: Estado): boolean =>
 const nombreDeFuncion = (programa: Programa, direccion: bigint): string =>
   comoSeLlama(programa, direccion).replaceAll('`', '');
 
+const trasUnPaso = (estado: Estado, paso: Paso): Estado => ({
+  ...estado,
+  maquina: paso.maquina,
+  ...seguir(estado, paso, nombreDeFuncion(estado.programa, deHex(paso.maquina.pc))),
+  masHondo: Math.min(estado.masHondo, Number(valorDe(paso.maquina, RSP))),
+});
+
+/** La instrucción siguiente, sin contar qué piezas ha cambiado: buscarlas cuesta más que ejecutarla. */
+export const avanzar = (estado: Estado): Estado =>
+  seHaAcabado(estado) ? estado : trasUnPaso(estado, ejecutar(estado.maquina));
+
 function reducir(estado: Estado): { readonly estado: Estado; readonly sucesos: readonly Suceso[] } {
   const { maquina, programa } = estado;
   if (seHaAcabado(estado)) {
@@ -364,12 +375,7 @@ function reducir(estado: Estado): { readonly estado: Estado; readonly sucesos: r
   }
   const linea = lineaEn(programa, deHex(maquina.pc));
   const paso = ejecutar(maquina);
-  const nuevo: Estado = {
-    ...estado,
-    maquina: paso.maquina,
-    ...seguir(estado, paso, nombreDeFuncion(programa, deHex(paso.maquina.pc))),
-    masHondo: Math.min(estado.masHondo, Number(valorDe(paso.maquina, RSP))),
-  };
+  const nuevo = trasUnPaso(estado, paso);
   const siguiente = linea === null ? 0n : BigInt(linea.direccion + linea.bytes.length);
   const relato = relatar(paso, programa, siguiente);
   const pisada = estanIntactas(estado) && !estanIntactas(nuevo);

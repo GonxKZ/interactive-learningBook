@@ -105,6 +105,14 @@ export type Hecho =
   | { readonly clase: 'termina'; readonly linea: number; readonly codigo: number }
   | { readonly clase: 'se-para'; readonly linea: number; readonly motivo: string };
 
+/** Un dato que una sentencia ha ido a buscar a la memoria. */
+export interface Lectura {
+  readonly lugar: Lugar;
+  readonly valor: string;
+  /** `camino` si solo dice dónde está otro, como la `i` de `caja[i].x`. */
+  readonly para: 'valor' | 'camino';
+}
+
 const INT: Tipo = { clase: 'int' };
 const UNSIGNED: Tipo = { clase: 'unsigned' };
 const DOUBLE: Tipo = { clase: 'double' };
@@ -236,6 +244,9 @@ class Paso {
   objetos: Record<string, Objeto>;
   escrito: string;
   readonly hechos: Hecho[] = [];
+  readonly leidos: Lectura[] = [];
+  /** Más de cero mientras se averigua dónde está algo. */
+  #buscando = 0;
   readonly #llamada: Llamada;
   readonly #linea: number;
 
@@ -255,6 +266,11 @@ class Paso {
     const nombre = nombreDe(this.objetos, lugar);
     if (valor === undefined) return para(`lee \`${nombre}\`, que no existe`);
     if (valor === 'sin-valor') return para(`lee \`${nombre}\`, que todavía no tiene valor`);
+    this.leidos.push({
+      lugar,
+      valor: mostrar(this.objetos, tipo, valor),
+      para: this.#buscando > 0 ? 'camino' : 'valor',
+    });
     return { tipo, valor };
   }
 
@@ -279,6 +295,13 @@ class Paso {
 
   /** Dónde está lo que nombra una expresión, sin leerlo. */
   lugarDe(expresion: Expresion): Donde {
+    this.#buscando += 1;
+    const donde = this.#buscar(expresion);
+    this.#buscando -= 1;
+    return donde;
+  }
+
+  #buscar(expresion: Expresion): Donde {
     if (expresion.clase === 'nombre') return this.#lugarDelNombre(expresion.nombre);
     if (expresion.clase === 'indice') {
       const { tipo, lugar } = this.#seguir(this.calcular(expresion.array));
@@ -372,13 +395,14 @@ class Paso {
     }
   }
 
-  #conSigno({ signo, de }: Extract<Expresion, { clase: 'signo' }>): Dato {
+  #conSigno(expresion: Extract<Expresion, { clase: 'signo' }>): Dato {
+    const { signo, de } = expresion;
     if (signo === '-') return operar('-', { tipo: INT, valor: 0 }, this.calcular(de));
     if (signo === '&') {
       const { tipo, lugar } = this.lugarDe(de);
       return { tipo: { clase: 'puntero', hacia: tipo }, valor: { clase: 'puntero', hacia: lugar } };
     }
-    return this.leer(this.#seguir(this.calcular(de)));
+    return this.leer(this.lugarDe(expresion));
   }
 
   #imprimir({ formato, argumentos }: Extract<Expresion, { clase: 'imprime' }>): Dato {
@@ -518,6 +542,19 @@ export function avanzar(
       hechos: [{ clase: 'se-para', ...problema }],
     };
   }
+}
+
+/** Lo que va a leer la sentencia que toca, en el orden en que lo lee. No cambia nada. */
+export function loQueLee(programa: Programa, maquina: Maquina): readonly Lectura[] {
+  const toca = loQueToca(programa, maquina);
+  if (toca === null) return [];
+  const paso = new Paso(maquina, toca.llamada, toca.orden.linea);
+  try {
+    hacer(programa, maquina, paso, toca.orden, toca.llamada);
+  } catch (fallo) {
+    if (!(fallo instanceof Indefinido)) throw fallo;
+  }
+  return paso.leidos;
 }
 
 function hacer(programa: Programa, maquina: Maquina, paso: Paso, orden: Orden, llamada: Llamada): Maquina {

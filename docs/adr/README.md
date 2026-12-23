@@ -20,3 +20,4 @@ Cada documento recoge **una** decisión: el problema que había, lo que se eligi
 | [0014](0014-auditoria-visual.md) | Los defectos visuales se miden | Aceptada |
 | [0015](0015-dos-sentidos-de-lectura.md) | Dos sentidos de lectura y un solo lugar donde estás | Aceptada |
 | [0016](0016-un-libro-con-paginas.md) | Un libro con páginas | Aceptada |
+| [0017](0017-laminas-que-se-levantan.md) | Las láminas se levantan de la página | Aceptada |

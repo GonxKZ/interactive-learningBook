@@ -1,0 +1,58 @@
+{
+  "id": "sin-sistema-operativo/ayudas",
+  "huella": "70d8655ec1f9ee11203004db569e62ac95158bdac0148c639c30a38d9234724e",
+  "huellas": {
+    "manifiesto": "2f2df64c8bb70afcecc21000501f6c126dc2670df08ee343bc4398a9d0536d02",
+    "archivos": [
+      {
+        "nombre": "ayudas.c",
+        "huella": "f7d2d59c12cc42d087eeddd98f38acf0a46e3669b36976ba93a18d4162590517"
+      },
+      {
+        "nombre": "decimo.c",
+        "huella": "9317e14999d8db22d70474873ee5863885c0be0369b2c01972ebb03e2b5483a6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:08:10.261Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "cortex-m4",
+      "orden": "clang --target=thumbv7em-none-eabihf -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -c ayudas.c && llvm-objdump -dr ayudas.o | awk '/>:/ { f = $2 } /R_ARM/ { print f, $NF }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<vaciar>: __aeabi_memclr4\n<dividir64>: __aeabi_uldivmod\n<sumar_double>: __aeabi_dadd\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-coma-flotante",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4+nofp -std=c23 -Os -ffreestanding -c ayudas.c && llvm-objdump -dr ayudas.o | awk '/>:/ { f = $2 } /R_ARM/ { print f, $NF }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<vaciar>: __aeabi_memclr4\n<dividir64>: __aeabi_uldivmod\n<sumar_float>: __aeabi_fadd\n<sumar_double>: __aeabi_dadd\n",
+      "errores": ""
+    },
+    {
+      "id": "cortex-m0",
+      "orden": "clang --target=thumbv6m-none-eabi -mcpu=cortex-m0 -std=c23 -Os -ffreestanding -c ayudas.c && llvm-objdump -dr ayudas.o | awk '/>:/ { f = $2 } /R_ARM/ { print f, $NF }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<vaciar>: __aeabi_memclr4\n<dividir32>: __aeabi_uidiv\n<dividir64>: __aeabi_uldivmod\n<multiplicar64>: __aeabi_lmul\n<sumar_float>: __aeabi_fadd\n<sumar_double>: __aeabi_dadd\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-la-f",
+      "orden": "clang --target=thumbv7em-none-eabihf -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -c decimo.c && llvm-objdump -dr --no-show-raw-insn decimo.o | awk '/>:/ { f = $2 } /R_ARM/ { print f, $NF } /vadd/ { print f, \"una instrucción, vadd.f32\" }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<sin_f>: __aeabi_f2d\n<sin_f>: __aeabi_dadd\n<sin_f>: __aeabi_d2f\n<con_f>: una instrucción, vadd.f32\n",
+      "errores": ""
+    }
+  ]
+}

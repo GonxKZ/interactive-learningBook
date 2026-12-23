@@ -1,0 +1,66 @@
+{
+  "id": "enlazador/debil",
+  "huella": "4956e644a4de1acf8f3ed29c91594d2bdc2d89125bb3f2d6ef1b4321e931ca28",
+  "huellas": {
+    "manifiesto": "e3ff47a91236c09352a2c7e56f32c5d079c3c7688d031b9244535984b3a85fa6",
+    "archivos": [
+      {
+        "nombre": "motor.c",
+        "huella": "eb9953bb201e5944f6ce31e00e571173d3edaf132617c3f964b4ccf77f67322a"
+      },
+      {
+        "nombre": "propio.c",
+        "huella": "d0aaac1e04344217370f7ecea231db9fa2f0c90403794399fb37088ec68cf782"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:06:45.420Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "solo",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c motor.c propio.c\ngcc motor.o -o programa && ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "motor de serie\nnadie graba\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "nm motor.o | grep -E ' (nombre|graba|main|puts)$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 w graba\n0000000000000000 T main\n0000000000000000 W nombre\n                 U puts\n",
+      "errores": ""
+    },
+    {
+      "id": "con-propio",
+      "orden": "gcc motor.o propio.o -o programa && ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "motor de partículas\ngrabado el paso 1\n",
+      "errores": ""
+    },
+    {
+      "id": "en-biblioteca",
+      "orden": "ar rcs libpropio.a propio.o\ngcc motor.o libpropio.a -o programa && ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "motor de serie\nnadie graba\n",
+      "errores": ""
+    },
+    {
+      "id": "entera",
+      "orden": "gcc motor.o -Wl,--whole-archive libpropio.a -Wl,--no-whole-archive \\\n  -o programa && ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "motor de partículas\ngrabado el paso 1\n",
+      "errores": ""
+    }
+  ]
+}

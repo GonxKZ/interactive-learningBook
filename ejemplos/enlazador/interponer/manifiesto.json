@@ -1,0 +1,58 @@
+{
+  "id": "enlazador/interponer",
+  "titulo": "Dos `rapidez` en el mismo proceso",
+  "archivos": [
+    "particulas.h",
+    "energia.c",
+    "cien.c",
+    "firme.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "normal",
+      "titulo": "Sin nada raro",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared energia.c -lm -o libenergia.so\ngcc -std=c23 -Wall -Wextra -O2 principal.c -L. -lenergia -Wl,-rpath,'$ORIGIN' -o programa && ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rapidez 5, energía 12.5"
+        }
+      }
+    },
+    {
+      "id": "delante",
+      "titulo": "Con otra biblioteca delante",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared cien.c -o libcien.so\nLD_PRELOAD=./libcien.so ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rapidez 100, energía 5000"
+        }
+      }
+    },
+    {
+      "id": "atada",
+      "titulo": "La biblioteca, compilada de otras tres maneras",
+      "orden": "for c in 'gcc -Wl,-Bsymbolic' 'gcc -fno-semantic-interposition' clang; do\n  $c -std=c23 -O2 -fpic -shared energia.c -lm -o libenergia.so\n  echo \"$c:\"; LD_PRELOAD=./libcien.so ./programa\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rapidez 100, energía 12.5"
+        }
+      }
+    },
+    {
+      "id": "firme",
+      "titulo": "Con la cuenta en una función escondida",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared firme.c -lm -o libenergia.so\nnm -D libenergia.so | grep -E 'mide|rapidez|energia'\nLD_PRELOAD=./libcien.so ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rapidez 100, energía 12.5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

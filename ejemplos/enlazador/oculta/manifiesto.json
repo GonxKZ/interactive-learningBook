@@ -1,0 +1,44 @@
+{
+  "id": "enlazador/oculta",
+  "titulo": "El mismo acceso, antes y después de enlazar",
+  "archivos": [
+    "acceso.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "objeto",
+      "titulo": "En el objeto",
+      "orden": "gcc -std=c23 -O2 -fpic -fcf-protection=none -c acceso.c principal.c\nobjdump -dr acceso.o | sed -n '/<leer>:/,/ret/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R_X86_64_REX_GOTPCRELX"
+        }
+      }
+    },
+    {
+      "id": "ejecutable",
+      "titulo": "En un ejecutable",
+      "orden": "gcc acceso.o principal.o -o programa\nobjdump -d programa | sed -n '/<leer>:/,/ret/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lea "
+        }
+      }
+    },
+    {
+      "id": "biblioteca",
+      "titulo": "En una biblioteca",
+      "orden": "gcc -shared acceso.o -o libacceso.so\nobjdump -d libacceso.so | sed -n '/<leer>:/,/ret/p'\nreadelf -rW libacceso.so | awk '/pasos_dados/ {print $1, $3, $5}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R_X86_64_GLOB_DAT"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

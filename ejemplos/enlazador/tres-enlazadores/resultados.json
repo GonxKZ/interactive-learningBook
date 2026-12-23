@@ -1,0 +1,46 @@
+{
+  "id": "enlazador/tres-enlazadores",
+  "huella": "795cb4a3ce8190ec2839eefc98aa151aaf532762416b966217537c8dbf3d6e20",
+  "huellas": {
+    "manifiesto": "87ca14fc2b67ddb08c855fbd4147f5008e22b3b40c55ac5634bf0633ba6583e3",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:07:04.607Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "firma",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c\nfor e in bfd lld mold; do\n  clang -fuse-ld=$e principal.o fisica.o -lm -o con-$e\n  echo \"$e: $(stat -c %s con-$e) bytes\"\n  readelf -p .comment con-$e | grep -iE 'lld|mold' | cut -c13-\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bfd: 16192 bytes\nlld: 6976 bytes\nLinker: Ubuntu LLD 21.1.8\nmold: 9584 bytes\nmold 2.40.4 (compatible with GNU ld)\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "for e in bfd lld mold; do ./con-$e | md5sum; done | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      3 1512c47b4104e31055a547d47676f74b  -\n",
+      "errores": ""
+    }
+  ]
+}

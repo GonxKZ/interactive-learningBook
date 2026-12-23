@@ -1,0 +1,78 @@
+{
+  "id": "enlazador/perezoso",
+  "titulo": "La primera llamada a `hypotf` y las siguientes",
+  "archivos": [
+    "particulas.h",
+    "fisica.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "plt",
+      "titulo": "La PLT del programa",
+      "orden": "clang -std=c23 -O2 -g principal.c fisica.c -lm -o perezoso\nobjdump -d -j .plt perezoso | sed 1,6d",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<hypotf@plt>:"
+        }
+      }
+    },
+    {
+      "id": "casillas",
+      "titulo": "Las casillas que hay que rellenar",
+      "orden": "readelf -rW perezoso | awk '/JUMP_SLOT/ {print $1, $3, $5}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R_X86_64_JUMP_SLOT"
+        }
+      }
+    },
+    {
+      "id": "gdb",
+      "titulo": "La casilla de `hypotf`, antes y después de la primera llamada",
+      "orden": "cat > mira.gdb <<'FIN'\nset debuginfod enabled off\nbreak main\nrun\ninfo symbol *(long *)((char *)main - 0x1150 + $casilla)\nbreak rapidez\ncontinue\nfinish\ninfo symbol *(long *)((char *)main - 0x1150 + $casilla)\nFIN\ngdb -q -batch -ex 'set $casilla = 0x4008' -x mira.gdb ./perezoso 2>&1 | grep ' in section ' | sed 's/ of .*\\// de /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hypotf@plt + 6"
+        }
+      }
+    },
+    {
+      "id": "ahora",
+      "titulo": "Lo mismo, enlazado con `-z now`",
+      "orden": "clang -std=c23 -O2 -g principal.c fisica.c -lm -Wl,-z,now -o inmediato\nreadelf -rW inmediato | awk '/hypotf/ {print $1, $3, $5}'\ngdb -q -batch -ex 'set $casilla = 0x3fd0' -x mira.gdb ./inmediato 2>&1 | grep ' in section ' | sed 's/ of .*\\// de /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de libm.so.6"
+        }
+      }
+    },
+    {
+      "id": "busca",
+      "titulo": "En qué archivos se busca `hypotf`",
+      "orden": "LD_DEBUG=symbols ./perezoso 2>&1 | grep 'symbol=hypotf' | sed 's/^ *[0-9]*:\\t//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lookup in file=./perezoso"
+        }
+      }
+    },
+    {
+      "id": "versiones",
+      "titulo": "La versión que pide cada símbolo",
+      "orden": "nm -D perezoso | grep ' U '\nobjdump -T /lib/x86_64-linux-gnu/libm.so.6 | awk '$NF == \"hypotf\" {print $1, $(NF-1), $NF}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hypotf@GLIBC_2.35"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,51 @@
+{
+  "id": "enlazador/oculta",
+  "huella": "4f2a25ceb97051c28be0bc11b43bc5f2ad924e1fff4ca94320b0518dc89c8d8f",
+  "huellas": {
+    "manifiesto": "6299cd53c78a3a5fe5dc907dc298b1a1314e0344de753d775258d98670cb80ff",
+    "archivos": [
+      {
+        "nombre": "acceso.c",
+        "huella": "c9b84844f3f5be700ddb75ca08e0fad40595155a8e6a5fbed7a5916020c90dd8"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "73ddb9fc0e2533a33e84e6ab082cd147d29ba6c083dbe1c016d3f5efa18d4bda"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:15:27.932Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "objeto",
+      "orden": "gcc -std=c23 -O2 -fpic -fcf-protection=none -c acceso.c principal.c\nobjdump -dr acceso.o | sed -n '/<leer>:/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <leer>:\n   0:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # 7 <leer+0x7>\n\t\t\t3: R_X86_64_REX_GOTPCRELX\tpasos_dados-0x4\n   7:\t8b 00                \tmov    (%rax),%eax\n   9:\tc3                   \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutable",
+      "orden": "gcc acceso.o principal.o -o programa\nobjdump -d programa | sed -n '/<leer>:/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001140 <leer>:\n    1140:\t48 8d 05 cd 2e 00 00 \tlea    0x2ecd(%rip),%rax        # 4014 <pasos_dados>\n    1147:\t8b 00                \tmov    (%rax),%eax\n    1149:\tc3                   \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "biblioteca",
+      "orden": "gcc -shared acceso.o -o libacceso.so\nobjdump -d libacceso.so | sed -n '/<leer>:/,/ret/p'\nreadelf -rW libacceso.so | awk '/pasos_dados/ {print $1, $3, $5}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001100 <leer>:\n    1100:\t48 8b 05 d1 2e 00 00 \tmov    0x2ed1(%rip),%rax        # 3fd8 <pasos_dados-0x34>\n    1107:\t8b 00                \tmov    (%rax),%eax\n    1109:\tc3                   \tret\n0000000000003fd8 R_X86_64_GLOB_DAT pasos_dados\n",
+      "errores": ""
+    }
+  ]
+}

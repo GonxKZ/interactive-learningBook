@@ -1,0 +1,70 @@
+{
+  "id": "enlazador/interponer",
+  "huella": "4cee0bece98487822d5497f9c23c0e0187c5e1d2613b556242a39121e87d946a",
+  "huellas": {
+    "manifiesto": "105e9ecd61ec99eb3d509fb42940ddb861387ddc77a1e0c2eaf887e1a29927c6",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "energia.c",
+        "huella": "7f11aabe33c6ab783c6b5fbd00af9f75d1e7d4dacfcbf12fa3caa063b877db49"
+      },
+      {
+        "nombre": "cien.c",
+        "huella": "f7ee5aada1863423a2982e3a40b91f28f652bcd9abd95c8ec5b908bf326beb89"
+      },
+      {
+        "nombre": "firme.c",
+        "huella": "a338da82ed7fe4cb8bb94124a34551a24a31e5345c1118f819418c183346ef3b"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "cd3c2bb9fdae35a900584a6de9e0393390e07c68606eb3177882ca34a127fa7e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:18:21.158Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "normal",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared energia.c -lm -o libenergia.so\ngcc -std=c23 -Wall -Wextra -O2 principal.c -L. -lenergia -Wl,-rpath,'$ORIGIN' -o programa && ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rapidez 5, energía 12.5\n",
+      "errores": ""
+    },
+    {
+      "id": "delante",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared cien.c -o libcien.so\nLD_PRELOAD=./libcien.so ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rapidez 100, energía 5000\n",
+      "errores": ""
+    },
+    {
+      "id": "atada",
+      "orden": "for c in 'gcc -Wl,-Bsymbolic' 'gcc -fno-semantic-interposition' clang; do\n  $c -std=c23 -O2 -fpic -shared energia.c -lm -o libenergia.so\n  echo \"$c:\"; LD_PRELOAD=./libcien.so ./programa\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -Wl,-Bsymbolic:\nrapidez 100, energía 12.5\ngcc -fno-semantic-interposition:\nrapidez 100, energía 12.5\nclang:\nrapidez 100, energía 12.5\n",
+      "errores": ""
+    },
+    {
+      "id": "firme",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared firme.c -lm -o libenergia.so\nnm -D libenergia.so | grep -E 'mide|rapidez|energia'\nLD_PRELOAD=./libcien.so ./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001160 T energia\n0000000000001140 T rapidez\nrapidez 100, energía 12.5\n",
+      "errores": ""
+    }
+  ]
+}

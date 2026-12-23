@@ -57,7 +57,14 @@ const lamina: Lamina = {
       porQue: 'Con él los triángulos pueden llegar en cualquier orden.',
       sinElla: 'Se vería lo último que se ha dibujado, y no lo que está delante.',
       termino: 'bufer-de-profundidad',
-      cifras: [{ nombre: 'Por píxel', valor: '24 bits', categoria: 'norma', matiz: 'lo más corriente' }],
+      cifras: [
+        {
+          nombre: 'Por píxel',
+          valor: '24 bits',
+          categoria: 'observacion',
+          matiz: 'en casi todos los sistemas de 2020',
+        },
+      ],
       cita: lo('cap. 22, p. 174'),
     },
     {

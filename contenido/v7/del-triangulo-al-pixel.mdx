@@ -2,7 +2,7 @@
 
 Los 48 bytes de arriba son un triángulo. Cada fila es un vértice, con tres números para decir dónde está y cuatro bytes para el color. Debajo están los mismos bytes, leídos.
 
-En el primer vértice, la segunda tanda es `00 00 80 3f`. Se guarda al revés, con el byte de menos valor delante, y es un 1 en <C id="coma-flotante">coma flotante</C>. Cambia algún bit y mira cuánto se mueve la punta del triángulo:
+En el primer vértice, la segunda tanda es `00 00 80 3f`. Se guarda al revés, con el byte de menos valor delante, y es un 1 en <C id="coma-flotante">coma flotante</C>. Cambia algún bit y mira en qué número se convierte:
 
 <Bytes valor={1} tipo="float32" editable />
 
@@ -70,7 +70,7 @@ Un <Define id="sombreador">sombreador</Define> es el programa que se pone en una
 
 En una tarjeta todo esto pasa a la vez. Mientras se colorea un triángulo, el siguiente se está rasterizando y se leen los vértices de otro. Aun así, el resultado tiene que ser el mismo que si fueran de uno en uno y en el orden en que se pidieron.
 
-## Cuatro números para poder dividir al final
+## La división por la distancia se deja para el final
 
 <Desarrolla tema="espacios-de-coordenadas" />
 
@@ -102,7 +102,7 @@ Sigue los vértices 1 y 2. En el triángulo estaban a la misma altura, a −0,75
 
 Las letras de la imagen dicen qué vértice manda en cada píxel. La `R` es el rojo, la `V` el verde y la `A` el azul.
 
-## Tres cuentas dicen si un píxel está dentro
+## Un píxel está dentro si cae al mismo lado de todos los bordes
 
 <Desarrolla tema="funciones-de-arista" />
 
@@ -173,7 +173,7 @@ Ya se puede comparar. Este es el mismo triángulo, dibujado con nuestro programa
 
 Los triángulos llegan en cualquier orden. Para que se vea el que está delante, la tarjeta lleva un <T id="bufer-de-profundidad">búfer de profundidad</T>, con una distancia por píxel. Un fragmento que está más lejos que lo guardado se tira. Si está más cerca, se escribe su color y su distancia.
 
-Lo más corriente es guardarla en 24 bits, que son 16,8 millones de números. La cámara tiene un plano cercano y otro lejano, y hay que repartir los números entre los dos.
+Puede guardarse en 16, 24 o 32 bits. En 2020 casi todos los sistemas daban 24 <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 22, p. 174" />, que son 16,8 millones de números. La cámara tiene un plano cercano y otro lejano, y hay que repartir los números entre los dos.
 
 <Predice
   id="el-primer-metro"
@@ -203,7 +203,15 @@ Este es un cartel puesto dos centímetros por delante de una pared. Donde gana e
 
 <Salida ejemplo="del-triangulo-al-pixel/profundidad" paso="pelea" />
 
-A 50 metros se ve entero. A 200 empieza a tener agujeros, y a 800 manda casi siempre la pared, porque en caso de empate se queda lo que estaba. Al mover la cámara los agujeros cambian de sitio y el cartel parpadea. Se llama *z-fighting*, la pelea por la z. Se arregla separando las dos cosas, alejando el plano cercano o usando más bits.
+A 50 metros se ve entero. A 200 empieza a tener agujeros, y a 800 manda casi siempre la pared, porque en caso de empate se queda lo que estaba. Al mover la cámara los agujeros cambian de sitio y el cartel parpadea. Se llama *z-fighting*, la pelea por la z. Se arregla separando las dos cosas o alejando el plano cercano.
+
+También se puede cambiar la manera de guardarla. Con 32 bits en <C id="coma-flotante">coma flotante</C> parece que tendría que bastar, y por sí solo no sirve de nada. El truco es darle además la vuelta, con el 1 en el plano cercano y el 0 en el lejano:
+
+<Codigo ejemplo="del-triangulo-al-pixel/profundidad" archivo="reves.cpp" region="maneras" />
+
+<Salida ejemplo="del-triangulo-al-pixel/profundidad" paso="reves" />
+
+Los números con decimales están muy juntos cerca del 0 y mucho más separados cerca del 1. Al guardarla del derecho, todo lo que está lejos cae cerca del 1, justo donde menos números hay. Del revés cae cerca del 0, donde hay números de sobra. A 900 metros un paso son menos de diez milésimas de milímetro. La salida solo cuenta lo que se pierde al guardar, y las cuentas que hace la tarjeta antes de llegar aquí también pierden algo. Una de ellas lo estropea todo. Aquí la `z` llega entre −1 y 1, y al sumarle 1 para que empiece en 0 los números muy pequeños pierden las cifras que se querían salvar. Hay que pedirle a la tarjeta que vaya de 0 a 1 desde el principio.
 
 <Instrumento id="ins-precision-de-profundidad" />
 
@@ -231,6 +239,8 @@ Escribe en la profundidad el valor que el fragmento ya tenía, y la imagen no ca
 <Salida ejemplo="del-triangulo-al-pixel/profundidad" paso="antes" />
 
 La pantalla tiene 65 536 píxeles, y las diez paredes, 655 360. Con la línea nueva la profundidad la decide el programa, y hasta que no acabe no se sabe qué comparar. Que el número salga igual no ayuda, porque la tarjeta tampoco lo sabe hasta el final.
+
+Desde OpenGL 4.2 se le puede prometer algo. Si el sombreador declara `layout (depth_greater) out float gl_FragDepth`, dice que solo va a escribir números mayores que el que ya había, y lo que estaba tapado con el número de antes vuelve a descartarse sin ejecutarlo <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 29, p. 231" />.
 
   </Respuesta>
 </Predice>
@@ -271,7 +281,7 @@ A tirarlos se le llama <Define id="descarte-de-caras-traseras">descarte de caras
 
 Con una hoja de papel, o con un objeto de cristal, hay que dejarlo apagado.
 
-## Medio píxel tapado se guarda como un cuarto número
+## Lo que tapa un píxel a medias se guarda con su color
 
 <Desarrolla tema="canal-alfa-y-porter-duff" />
 
@@ -289,7 +299,7 @@ Hay una razón mejor. Una fila de seis píxeles cruza el borde de una figura roj
 
 El de en medio debería ser rosa, y con el color directo sale (191, 128, 128), más oscuro. El píxel de fuera estaba vacío y tenía guardado un negro que nadie veía, pero al hacer la media de los colores por un lado y la de los alfas por otro, ese negro ha entrado en la cuenta como si se viera. Premultiplicado, un píxel vacío es (0, 0, 0, 0) y no pone nada. De ahí sale el cerco oscuro que se ve alrededor de muchas figuras recortadas, porque reducir, ampliar y girar una imagen son medias de píxeles vecinos.
 
-### Dos números bastan para cualquier mezcla
+### Con los factores sale cualquier mezcla
 
 Dentro de un píxel, dos figuras dejan cuatro zonas. Hay una sin nada, otra solo con A, otra solo con B y otra con las dos. En la primera no hay nada que decidir. En las dos siguientes se deja la figura o se quita, y en la última puede quedar A, B o nada, así que salen doce combinaciones. Todas se escriben con dos números, qué parte de A sobrevive y qué parte de B:
 
@@ -416,7 +426,7 @@ Con eso se hace casi todo lo que se le añade a una imagen al final, como el bri
 
 Leer y escribir la misma textura en un mismo dibujo no vale, porque no se sabe si un fragmento verá lo de antes o lo de después. Se usan dos, y se cambian en cada pasada.
 
-## Un millón de números en diez dibujos
+## Dibujar cada vez más pequeño también es calcular
 
 <Desarrolla tema="calcular-con-el-cauce" />
 

@@ -134,6 +134,13 @@
   @container vista (inline-size <= 13rem) {
     .aho .aho-casillas {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2px;
+    }
+
+    /* Dos cifras llenan la casilla, y no queda sitio ni para la raya de al lado ni para la negrita. */
+    .aho .aho-casilla {
+      border-inline-start: 0;
+      font-weight: var(--peso-normal);
     }
 
     .aho .aho-ventanas {

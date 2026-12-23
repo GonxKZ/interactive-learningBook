@@ -135,7 +135,7 @@ También ayuda con las funciones de una clase. Un compilador que va leyendo `Fil
 
 <Codigo ejemplo="funciones/retorno" archivo="detras.cpp" resalta="6,12" />
 
-En las lambdas es la única forma. En lo demás es cuestión de gusto, y hay proyectos que la usan en todas partes para que los nombres queden alineados.
+En las lambdas es la única forma de escribir lo que devuelven. En lo demás es cuestión de gusto, y hay proyectos que la usan en todas partes porque así los nombres quedan alineados y se busca antes una función.
 
 Si se pone `auto` y no se pone la flecha, el compilador mira los `return` y lo deduce él. Para eso tiene que haber visto el cuerpo:
 
@@ -143,7 +143,7 @@ Si se pone `auto` y no se pone la flecha, el compilador mira los `return` y lo d
 
 <Salida ejemplo="funciones/retorno" paso="sin-definir" />
 
-Por eso una función así no puede estar declarada en una cabecera y definida en otro archivo. Las reglas de la deducción están en <C id="deduccion-con-auto">Lo que deducen auto y decltype</C>.
+Por eso una función con `auto` y sin flecha no puede estar declarada en una cabecera y definida en otro archivo, porque quien incluye la cabecera no ve el cuerpo. Las reglas de la deducción están en <C id="deduccion-con-auto">Lo que deducen auto y decltype</C>.
 
 ## Un valor que se pone en cada llamada
 
@@ -191,7 +191,7 @@ En C++ puede haber varias funciones que se llamen igual si reciben cosas distint
   </Respuesta>
 </Predice>
 
-El compilador reúne las que se llaman así, descarta las que no pueden recibir esos argumentos y se queda con la que encaja mejor <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.1, párr. 1" />. Pasar de `char` a `int` o de `float` a `double` es una *promoción*, y gana a cualquier otra conversión. Con un `long` no hay promoción, las dos conversiones valen lo mismo y no elige:
+El compilador reúne las que se llaman así, descarta las que no pueden recibir esos argumentos y se queda con la que encaja mejor <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.1, párr. 1" />. Pasar de `char` a `int` o de `float` a `double` es una *promoción*, y gana a cualquier otra conversión. Un `long` no tiene promoción a ninguno de los dos, así que las dos conversiones valen lo mismo y el compilador se niega a elegir:
 
 <Salida ejemplo="funciones/sobrecarga" paso="larga" />
 
@@ -245,7 +245,7 @@ Estas son las combinaciones que se usan <F id="07-spec-2023-wg21-cpp23-n4950" en
 | `static int partidas;` | Con la clase delante, `Partida::partidas` | Todo el programa, y hay una para todos los objetos |
 | `static Partida nueva();` | Con la clase delante | Es una función que no recibe ningún objeto |
 
-Las funciones se ven desde todo el programa si no se dice otra cosa, así que `extern` delante de una no añade nada. Para lo que solo usa un archivo, en C++ se prefiere el espacio de nombres sin nombre, que sirve también para los tipos.
+Una función que está fuera de las clases se ve desde todo el programa si no se dice otra cosa, así que ponerle `extern` delante no añade nada. Para lo que solo usa un archivo, en C++ se prefiere el espacio de nombres sin nombre, que sirve también para los tipos.
 
 Lo que dura cada objeto, y en qué orden nacen y mueren los que duran todo el programa, está en <C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C>. El <T id="enlace">enlace</T>, que es como se llama a «desde dónde se ve», sigue en <C id="archivos-objeto">Archivos objeto</C>.
 
@@ -352,11 +352,11 @@ La primera da −1 en los dos. La segunda da −2 con GCC y 2147483646 con Clang
   </Respuesta>
 </Predice>
 
-Cuando la excepción llega a la salida de `leer_seguro` se llama a `std::terminate`, y el `catch` de fuera no llega a verla <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 5" />. No es que el compilador haya comprobado que no se lanza. La norma le prohíbe rechazar el programa por eso <F id="07-spec-2026-eel-except-spec" en="[except.spec], nota del párr. 5" />, y como mucho avisa si el `throw` está a la vista:
+Cuando la excepción llega a la salida de `leer_seguro` se llama a `std::terminate`, y el `catch` de fuera no llega a verla <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 5" />. No es que el compilador haya comprobado que no se lanza. La norma le prohíbe rechazar el programa por eso <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 5, nota 1" />, y como mucho avisa si el `throw` está a la vista:
 
 <Salida ejemplo="funciones/noexcept" paso="a-la-vista" />
 
-`noexcept(leer(3))`, con algo entre los paréntesis, es otra cosa. Es una pregunta que se contesta al compilar, sin llamar a `leer`. Dice si todo lo que hay en esa expresión ha prometido no lanzar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.7" />. La primera línea de la salida es `false true` por eso.
+`noexcept(leer(3))`, con algo entre los paréntesis, es otra cosa. Es una pregunta que se contesta al compilar, sin llamar a `leer`. Dice si todo lo que hay en esa expresión ha prometido no lanzar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.7" />. Los destructores cuentan como si lo hubieran prometido, aunque no se escriba <F id="07-spec-2026-eel-except-spec" en="[except.spec], párr. 4" />. La primera línea de la salida es `false true` por eso.
 
 La pregunta la hacen sobre todo las bibliotecas. Cuando un `std::vector` se queda sin sitio y tiene que llevar sus elementos a otro, los mueve si moverlos no puede fallar, y si no, los copia, que es más lento pero deja los viejos enteros. Un `noexcept` olvidado en un constructor se paga ahí, y lo medimos en <C id="mover">Mover un objeto</C>.
 
@@ -434,7 +434,7 @@ El 1 sirve para distinguirlas. Las direcciones de las funciones de una clase son
 
 `usar` suma `adj` a la dirección del objeto. Mira si `ptr` es impar, y si lo es busca la dirección en la tabla. Después salta. Una llamada por un puntero a miembro cuesta, por tanto, algo más que una por un puntero a función, y tampoco se puede convertir uno en otro.
 
-Hoy se escriben menos. Para guardar «lo que hay que hacer» suele ser más claro una lambda, que lleva el objeto dentro. Siguen apareciendo en tablas de botones, en bibliotecas de interfaces y en los mensajes de error, y entonces hay que saber leerlos.
+Para guardar «lo que hay que hacer» suele ser más claro usar una lambda, que lleva el objeto dentro. Los punteros a miembro siguen teniendo sentido en una tabla como la del último ejercicio de código, donde la acción se elige mucho antes de saber con qué objeto se va a usar.
 
 ## Pedir una función y prohibirla
 

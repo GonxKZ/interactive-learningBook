@@ -20,10 +20,13 @@ export default definirTermino({
     },
   ],
   lenguajes: {
-    c: { como: 'Desde C23, con la misma escritura.', codigo: '[[nodiscard]] int guardar(void);' },
+    c: {
+      como: 'Desde C23, con la misma escritura.',
+      codigo: '[[nodiscard("mira si ha fallado")]] int guardar(void);',
+    },
     cpp: {
       como: 'Desde C++11. Los de un compilador llevan su nombre delante, como `[[gnu::hot]]`.',
-      codigo: '[[nodiscard]] bool guardar();',
+      codigo: '[[nodiscard("mira si ha fallado")]] bool guardar();',
     },
     java: {
       como: 'Son las anotaciones. Se pueden escribir nuevas y leerlas mientras el programa corre.',

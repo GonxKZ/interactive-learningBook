@@ -3,7 +3,8 @@
   "titulo": "Ordenar lo que no se puede ordenar así",
   "determinista": true,
   "archivos": [
-    "lista.cpp"
+    "lista.cpp",
+    "protegida.cpp"
   ],
   "pasos": [
     {
@@ -25,6 +26,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "29\n38"
+        }
+      }
+    },
+    {
+      "id": "protegida",
+      "titulo": "Con un requisito propio",
+      "orden": "g++ -std=c++23 -c protegida.cpp 2>&1 | grep -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ordenar necesita saltar a cualquier posición"
+        }
+      }
+    },
+    {
+      "id": "protegida-lineas",
+      "titulo": "Cuántas líneas da ahora cada uno",
+      "orden": "g++ -std=c++23 -c protegida.cpp 2>&1 | wc -l\nclang++ -std=c++23 -c protegida.cpp 2>&1 | wc -l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "17\n59"
         }
       }
     }

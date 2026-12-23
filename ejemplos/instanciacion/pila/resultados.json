@@ -1,16 +1,20 @@
 {
   "id": "instanciacion/pila",
-  "huella": "9a6f7c72608185dbd5b95cd73818e0fedf3cfcf4bece71ef9e5a96ceef2b2fff",
+  "huella": "fd713917a70c61a0dc265456cb3c867ba0d296034a30ff86600c08437fbcf369",
   "huellas": {
-    "manifiesto": "2abb768370f9c91cc5764c55d5891775beb0de7ac238149e49d98ba02bc175ec",
+    "manifiesto": "67bf0ccaf0af06389956cc41ec9fac63244347246cf82b2669b78f1335f554d4",
     "archivos": [
       {
         "nombre": "lista.cpp",
         "huella": "4a7d016936c66f144e9fa753212584a576f6fd735433913ba6c594b6a00d11d7"
+      },
+      {
+        "nombre": "protegida.cpp",
+        "huella": "6ff94cf5afdcf1de5e486f240eb4b75c3a5c8b8273d33f80a2d72305078a0dd3"
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:26:43.587Z",
+  "ejecutado": "2026-12-23T10:36:38.686Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -32,6 +36,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "29\n38\n",
+      "errores": ""
+    },
+    {
+      "id": "protegida",
+      "orden": "g++ -std=c++23 -c protegida.cpp 2>&1 | grep -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "protegida.cpp:7:24: error: static assertion failed: ordenar necesita saltar a cualquier posición\n    7 |     static_assert(std::random_access_iterator<It>, \"ordenar necesita saltar a cualquier posición\");\n      |                   ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~\n",
+      "errores": ""
+    },
+    {
+      "id": "protegida-lineas",
+      "orden": "g++ -std=c++23 -c protegida.cpp 2>&1 | wc -l\nclang++ -std=c++23 -c protegida.cpp 2>&1 | wc -l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "17\n59\n",
       "errores": ""
     }
   ]

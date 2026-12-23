@@ -36,26 +36,37 @@ function punta(x: number, y: number, haciaAbajo: boolean, { porRenglon }: Tirada
   return `M${redondear(x - ancho)} ${atras}L${x} ${y}L${redondear(x + ancho)} ${atras}`;
 }
 
+/** Un sitio debajo de un bloque en el que la regla no lleva nada escrito: los números van en las páginas pares. */
+function entreNumeros({ inicio, orden }: Bloque, { porRenglon }: Tirada): number {
+  const lugar = inicio % porRenglon;
+  if (orden === 0) return lugar + (lugar % 2 === 0 ? 0.85 : 0.5);
+  return lugar + 2 * Math.floor(paginasDe(orden) / 4) + 1.5;
+}
+
 /** El camino de un bloque que espera hasta el que le hace esperar, por encima de la tira. */
 export function arcoEntre(espera: Bloque, esperado: Bloque, tirada: Tirada): string {
   const { porRenglon, aire, papel } = tirada;
   const renglonDe = ({ inicio }: Bloque): number => Math.floor(inicio / porRenglon);
   const centroDe = ({ inicio, orden }: Bloque): number => (inicio % porRenglon) + paginasDe(orden) / 2;
   const cimaDe = (bloque: Bloque): number => renglonDe(bloque) * altoDe(tirada) + aire;
+  const [sale, desde, hasta] = [centroDe(espera), cimaDe(espera), cimaDe(esperado)];
+  if (desde !== hasta) {
+    // En el otro renglón: cruza la regla recto y sin pisar ningún número, y se tuerce en el aire que hay debajo.
+    const baja = desde < hasta;
+    const frontera = altoDe(tirada);
+    const medio = frontera + aire / 2;
+    const [arriba, abajo] = baja ? [espera, esperado] : [esperado, espera];
+    const [porArriba, porAbajo] = [entreNumeros(arriba, tirada), centroDe(abajo)];
+    const [cima, fondo] = [cimaDe(arriba) + papel, cimaDe(abajo)];
+    return baja
+      ? `M${porArriba} ${cima}V${frontera}C${porArriba} ${medio} ${porAbajo} ${medio} ${porAbajo} ${fondo}${punta(porAbajo, fondo, true, tirada)}`
+      : `M${porAbajo} ${fondo}C${porAbajo} ${medio} ${porArriba} ${medio} ${porArriba} ${frontera}L${porArriba} ${cima}${punta(porArriba, cima, false, tirada)}`;
+  }
   const lado = Math.sign(espera.inicio - esperado.inicio);
   // Los que vienen de más lejos llegan por fuera, y así no se cruzan.
   const llega = redondear(
     centroDe(esperado) + lado * paginasDe(esperado.orden) * (0.18 - 0.13 * espera.orden),
   );
-  const [sale, desde, hasta] = [centroDe(espera), cimaDe(espera), cimaDe(esperado)];
-  if (desde !== hasta) {
-    // En el otro renglón: por el aire que hay entre los dos.
-    const baja = desde < hasta;
-    const [arranca, acaba] = baja ? [desde + papel, hasta] : [desde, hasta + papel];
-    const medio = redondear((arranca + acaba) / 2);
-    const x = sale + 1;
-    return `M${x} ${arranca}C${x} ${medio} ${llega} ${medio} ${llega} ${acaba}${punta(llega, acaba, baja, tirada)}`;
-  }
   // Un arco sube tres cuartos de lo que se separan sus asas.
   const asa = redondear(desde - (aire * (0.45 + 0.17 * espera.orden)) / 0.75);
   return `M${sale} ${desde}C${sale} ${asa} ${llega} ${asa} ${llega} ${desde}${punta(llega, desde, true, tirada)}`;

@@ -69,6 +69,23 @@ describe('los arcos', () => {
     expect([abajo.sale[1], abajo.llega[1]]).toEqual([3, 5]);
   });
 
+  it('al pasar de un renglón a otro no pisan ningún número de la regla', () => {
+    for (const [inicio, orden] of [
+      [0, 0],
+      [1, 0],
+      [4, 0],
+      [0, 1],
+      [2, 1],
+      [0, 2],
+      [0, 3],
+    ] as const) {
+      const [x = 0] = extremosDe(arcoEntre(hueco(8, 3), hueco(inicio, orden), EN_DOS)).llega;
+      expect(x % 2).toBeGreaterThan(0.6);
+      expect(x).toBeGreaterThan(inicio);
+      expect(x).toBeLessThan(inicio + 2 ** orden);
+    }
+  });
+
   it('nunca se salen del lienzo por los lados', () => {
     const estados = fc
       .array(fc.oneof(fc.integer({ min: 1, max: 64 }), fc.constantFrom(...'abcdefgh')), { maxLength: 10 })

@@ -9,7 +9,7 @@
     display: grid;
     gap: 0.5rem;
     grid-template: auto auto minmax(2.375rem, 1fr) / minmax(0, 1fr);
-    block-size: min(var(--alto-de-dibujo), 32rem);
+    block-size: min(var(--alto-de-dibujo), 28rem);
     font-family: var(--letra-codigo);
     font-size: 0.8125rem;
     line-height: 1;
@@ -39,7 +39,7 @@
 
   /* En dos renglones de 32 KiB, uno debajo del otro. */
   .buddy__terreno {
-    --u: clamp(0.875rem, 5.5cqb, 1.5rem);
+    --u: clamp(0.875rem, 7cqb, 2.25rem);
     position: relative;
     display: grid;
     grid-template: repeat(2, var(--u) calc(2 * var(--u)) var(--u)) / repeat(8, minmax(0, 1fr));
@@ -195,10 +195,20 @@
   .buddy__dueno {
     display: flex;
     gap: 0.375rem;
-    place-content: center;
+    place-self: center;
     align-items: center;
     min-inline-size: 0;
     white-space: nowrap;
+  }
+
+  /* Ni el rayado ni la raya del corte tachan lo que está escrito. */
+  .buddy__usado ~ .buddy__dueno {
+    background: var(--acento-suave);
+  }
+
+  .buddy__corte ~ .buddy__dueno {
+    padding: 0.1875rem 0.375rem;
+    background: var(--papel);
   }
 
   .buddy__dueno > strong {
@@ -430,16 +440,64 @@
     }
   }
 
+  /* — Con la letra al doble en un teléfono —————————————————————————————————————————— */
+
+  @container vista (max-width: 13.5rem) {
+    .buddy {
+      gap: 0.25rem;
+      font-size: 0.6875rem;
+    }
+
+    .buddy .buddy__terreno {
+      --u: clamp(0.625rem, 4.5cqb, 1.5rem);
+    }
+
+    .buddy__margen {
+      flex-wrap: wrap;
+      gap: 0.125rem 0.5rem;
+    }
+
+    .buddy__cuenta {
+      gap: 0.125rem 0.375rem;
+    }
+
+    .buddy__sin-servir {
+      display: flex;
+      gap: 0.375rem;
+      min-block-size: 24px;
+    }
+
+    .buddy__bloque[data-orden='1'] small,
+    .buddy__lista > i > span {
+      display: none;
+    }
+
+    .buddy__en-blanco {
+      grid-auto-columns: minmax(0, 1fr);
+      font-size: 0.625rem;
+    }
+
+    .buddy__en-blanco > button,
+    .buddy__liberar > :is(input, button) {
+      min-block-size: 44px;
+      block-size: 44px;
+    }
+  }
+
   /* — La tira entera, a lo ancho de la página ———————————————————————————————————————— */
 
   @container vista (min-width: 26rem) {
+    .buddy[data-con-mandos] {
+      block-size: min(var(--alto-de-dibujo), 32rem);
+    }
+
     .buddy__terreno {
-      --u: clamp(1.25rem, 6.5cqb, 2rem);
+      --u: clamp(1.25rem, 10cqb, 3rem);
       grid-template: calc(2 * var(--u)) calc(2 * var(--u)) var(--u) / repeat(16, minmax(0, 1fr));
     }
 
     [data-con-mandos] .buddy__terreno {
-      --u: clamp(1.125rem, 5.5cqb, 1.75rem);
+      --u: clamp(1.125rem, 8.5cqb, 3rem);
     }
 
     [data-en-papel] .buddy__terreno {

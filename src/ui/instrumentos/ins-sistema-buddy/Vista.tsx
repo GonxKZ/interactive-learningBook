@@ -212,7 +212,10 @@ function Listas({ estado: { bloques }, pieza }: Props) {
             data-vacia={huecos.length === 0 ? '' : undefined}
             {...pieza(`orden-${orden}`)}
           >
-            <i>{`${kibDe(orden)} KiB`}</i>
+            <i>
+              {kibDe(orden)}
+              <span> KiB</span>
+            </i>
             <span data-valor>{huecos.length === 0 ? '–' : huecos.join(' ')}</span>
           </span>
         );

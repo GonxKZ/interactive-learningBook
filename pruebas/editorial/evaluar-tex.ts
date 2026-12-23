@@ -49,7 +49,7 @@ class Cuenta {
     // El tamaño de los paréntesis y los espacios no cambian la cuenta. `30\,000` es un número.
     const limpio = tex
       .replace(/(\d)\\,(?=\d)/gu, '$1')
-      .replace(/\\(?:left|right|bigl|bigr|Bigl|Bigr)(?![a-z])|\\[,!; ]|\\quad|\s+/gu, ' ');
+      .replace(/\\(?:left|right|bigl|bigr|Bigl|Bigr)(?![a-z])|\\[,!; ]|\\q?quad|\s+/gu, ' ');
     this.#fichas = limpio.match(/\\[a-zA-Z]+|\d+|[^\s\\]/gu) ?? [];
     this.#valores = valores;
   }
@@ -172,7 +172,7 @@ export function hacerLaCuenta(ecuacion: Ecuacion, valores: Readonly<Record<strin
     ]),
   );
   const marcas = simbolos.map((simbolo, lugar) => ({ id: String(lugar), tex: simbolo.tex }));
-  const [principal = '', ...aclaraciones] = tex.split(/,\s*\\quad/u);
+  const [principal = '', ...aclaraciones] = tex.split(/,\s*\\q?quad/u);
   const partes = principal.split('=');
   const suyo = partes.at(-1) ?? '';
   if (partes[0]?.trim() !== resultado.tex) throw new Error(`No empieza por ${resultado.tex}`);

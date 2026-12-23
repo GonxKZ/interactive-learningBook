@@ -2,7 +2,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { abrirBanco } from '../../../../pruebas/editorial/banco.ts';
 import type { Banco } from '../../../../pruebas/editorial/banco.ts';
-import { ecuacionesDePrueba, libroDeFormulas } from '../../../../pruebas/editorial/ecuaciones.ts';
+import { ecuacionesDePrueba } from '../../../../pruebas/editorial/ecuaciones.ts';
+import { libroDeFormulas } from '../../../../pruebas/editorial/libro-de-formulas.ts';
 import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 import {
   conUnidad,

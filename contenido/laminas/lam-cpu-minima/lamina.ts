@@ -10,6 +10,8 @@ const lamina: Lamina = {
   omite: [
     'La memoria contesta aquí en un ciclo. La de un ordenador está fuera del procesador y puede tardar cientos.',
     'No dibuja el reloj, que llega a todos los registros y a la memoria, ni cómo se ponen a cero al encender.',
+    'Tampoco salen los cables con los que el control manda a las demás piezas. Son siete y taparían la mesa.',
+    'Un cable de la mesa se enciende cuando por él pasa algo. Dentro de la ALU, una puerta y sus cables se encienden cuando valen 1.',
     'La unidad de control sale como una caja. Dentro hay puertas y dos biestables que recuerdan la fase.',
   ],
   fuentes: [DIVE, { recurso: EDVAC, lugar: '§2.2 a §2.5, p. 1 a 3' }],
@@ -168,6 +170,14 @@ const lamina: Lamina = {
       capitulo: 'transistores-y-puertas',
     },
     {
+      id: 'alu/cifra/nand/primera',
+      padre: 'alu/cifra/nand',
+      nombre: 'La primera NAND de la cifra',
+      categoria: 'implementacion',
+      queEs: 'La que mira las dos cifras que se suman. Vale 0 si las dos son 1.',
+      porQue: 'Ese 0 avisa de que hay que llevarse una.',
+    },
+    {
       id: 'acumulador',
       padre: null,
       nombre: 'Acumulador',
@@ -230,6 +240,12 @@ const lamina: Lamina = {
     },
     {
       tipo: 'alimenta',
+      desde: 'alu/cifra/nand/primera',
+      hacia: 'alu/cifra/nand',
+      explicacion: 'Lo que contesta entra en otras puertas de la cifra, y una de ellas saca el acarreo.',
+    },
+    {
+      tipo: 'alimenta',
       desde: 'instruccion/codigo',
       hacia: 'control',
       explicacion: 'Dice qué hay que hacer.',
@@ -288,11 +304,17 @@ const lamina: Lamina = {
         },
         {
           pieza: 'control',
-          texto: 'Ve un código 1, que es LOAD. Cambia el multiplexor y pide otra lectura.',
+          texto: 'Ve un código 1, que es LOAD. Va a cambiar el multiplexor y a pedir otra lectura.',
         },
         { pieza: 'instruccion/direccion', texto: 'Ahora la dirección es la de la orden, el 10.' },
-        { pieza: 'dato', texto: 'La celda 10 contiene un 5. Sube el reloj y el registro de dato lo copia.' },
-        { pieza: 'alu', texto: 'El control le pide que deje pasar el dato tal cual.' },
+        {
+          pieza: 'dato',
+          texto: 'La celda 10 contiene un 5, y ese número ya espera delante del registro de dato.',
+        },
+        {
+          pieza: 'alu',
+          texto: 'Ha subido el reloj y el 5 está en el dato. El control pide que pase tal cual.',
+        },
         { pieza: 'acumulador', texto: 'Sube el reloj por tercera vez y el 5 está en el acumulador.' },
       ],
     },
@@ -321,7 +343,7 @@ const lamina: Lamina = {
           texto: 'La de las unidades recibe un 1 de cada uno. Saca un 0 y se lleva una.',
         },
         {
-          pieza: 'alu/cifra/nand',
+          pieza: 'alu/cifra/nand/primera',
           texto:
             'La primera de sus puertas ve dos unos y contesta 0. De ahí sale el acarreo, una puerta después.',
         },

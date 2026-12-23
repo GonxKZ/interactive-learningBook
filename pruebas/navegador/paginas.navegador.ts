@@ -246,6 +246,7 @@ test('con el dedo se abre la pieza que contiene a las que no caben, y una línea
     return lamina;
   };
   const modos = await llegar('lam-modos-del-procesador-y-puertas-de-entrada');
+  const hoja = modos.locator('.lamina__leyenda');
   const chica = modos.locator('svg .pieza[data-pieza="cpl-3"]');
   await expect(chica).toBeHidden();
   const caja = await chica.evaluate((pieza) => {
@@ -256,70 +257,48 @@ test('con el dedo se abre la pieza que contiene a las que no caben, y una línea
   const ficha = modos.locator('.ficha[data-elegida]');
   await expect(ficha).toHaveAttribute('data-pieza', 'cpl');
   await expect(ficha.locator('.ficha__partes li')).toHaveCount(2);
-  await page.keyboard.press('Escape');
+  expect((await hoja.boundingBox())?.height, 'la ficha no se come la página').toBeLessThan(0.5 * 844);
+  await page.keyboard.press('PageDown');
+  await expect(ficha).toHaveCount(0);
 
   const puertas = await llegar('lam-tres-puertas-al-nucleo');
-  const elegir = async (): Promise<void> => {
-    await puertas.locator('svg .pieza[data-pieza="scause"]').evaluate((pieza) => {
-      pieza.dispatchEvent(new MouseEvent('click', { bubbles: true, ...centroDe(pieza) }));
-      function centroDe(una: Element): { clientX: number; clientY: number } {
-        const { x, y, width, height } = una.getBoundingClientRect();
-        return { clientX: x + width / 2, clientY: y + height / 2 };
-      }
+  const elegida = puertas.locator('.ficha[data-elegida]');
+  const elegir = async (id: string): Promise<void> => {
+    await puertas.locator(`svg .pieza[data-pieza="${id}"]`).evaluate((pieza) => {
+      const { x, y, width, height } = pieza.getBoundingClientRect();
+      const donde = { clientX: x + width / 2, clientY: y + height / 2 };
+      pieza.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, ...donde }));
     });
-    await expect(puertas.locator('.ficha[data-elegida]')).toHaveAttribute('data-pieza', 'scause');
+    await expect(elegida).toHaveAttribute('data-pieza', id);
   };
-  await elegir();
-  /** Un punto a 10 px de una línea sobre el fondo, y otro dentro de una pieza a menos de 12 de una línea. */
-  const { fondo, pieza } = await puertas.evaluate((lamina) => {
-    const dibujo = lamina.querySelector('svg.dibujo');
-    const puntos = [
-      ...lamina.querySelectorAll<SVGPolylineElement>(
-        '.vinculo[data-encendida]:not(:has(.rotulo)) .vinculo__linea',
-      ),
-    ].flatMap((linea) => {
-      const matriz = linea.getScreenCTM();
-      const largo = linea.getTotalLength();
-      return Array.from({ length: 60 }, (_, i) => {
-        const { x, y } = linea.getPointAtLength((largo * i) / 59).matrixTransform(matriz ?? undefined);
-        return { x, y };
-      });
+  await elegir('scause');
+  /** Lo que se ve de la línea que va de una petición a `scause`: su mitad y su punta. */
+  const linea = await puertas
+    .locator('.vinculo[data-encendida][data-desde="peticion"] .vinculo__linea')
+    .evaluate((una) => {
+      const { x, y, width, height } = una.getBoundingClientRect();
+      return { x: x + width / 2, mitad: y + height / 2, punta: y + height };
     });
-    const lejos = (x: number, y: number): number =>
-      Math.min(...puntos.map((uno) => Math.hypot(uno.x - x, uno.y - y)));
-    const piezaEn = (x: number, y: number): string | undefined =>
-      document
-        .elementsFromPoint(x, y)
-        .flatMap((uno) =>
-          dibujo?.contains(uno) === true ? (uno.closest<SVGElement>('.pieza') ?? []) : [],
-        )[0]?.dataset['pieza'];
-    const alrededor = puntos.flatMap(({ x, y }) =>
-      [-10, 10].flatMap((lado) => [
-        { x: x + lado, y },
-        { x, y: y + lado },
-      ]),
-    );
-    const deVista = lamina.querySelector<SVGElement>('.vinculo[data-encendida]:not(:has(.rotulo))')?.dataset[
-      'vista'
-    ];
-    return {
-      fondo: alrededor.find(({ x, y }) => lejos(x, y) > 9 && lejos(x, y) < 11 && piezaEn(x, y) === deVista),
-      pieza: alrededor
-        .map((punto) => ({ ...punto, id: piezaEn(punto.x, punto.y) }))
-        .find(
-          ({ x, y, id }) =>
-            lejos(x, y) > 4 && lejos(x, y) < 11 && id !== undefined && id !== deVista && id !== 'scause',
-        ),
-    };
-  });
-  if (fondo === undefined || pieza === undefined)
-    throw new Error('La lámina ya no tiene líneas junto a piezas');
-  await page.touchscreen.tap(fondo.x, fondo.y);
-  await expect(puertas.locator('.vinculo[data-tocada]')).toHaveCount(1);
+  // A 10 px de la línea, sobre el fondo, se toca la línea. Al lado hay otra: gana la más cercana.
+  const masCerca = await puertas.locator('.vinculo[data-encendida] .vinculo__linea').evaluateAll(
+    (lineas, dedo) =>
+      lineas
+        .map((una) => {
+          const { x, width } = una.getBoundingClientRect();
+          const suya = una.closest<SVGElement>('.vinculo')?.dataset['relacion'] ?? '';
+          return { suya, lejos: Math.abs(x + width / 2 - dedo) };
+        })
+        .sort((a, b) => a.lejos - b.lejos)[0]?.suya,
+    linea.x - 22,
+  );
+  await page.touchscreen.tap(linea.x - 22, linea.mitad);
+  await expect(puertas.locator('.vinculo[data-tocada]')).toHaveAttribute('data-relacion', masCerca ?? '');
   await expect(puertas.locator('.lamina__estado')).toContainText('entrega datos a');
-  await page.touchscreen.tap(pieza.x, pieza.y);
+  // Dentro de una pieza, aunque la punta de la línea esté a 6 px, se toca la pieza.
+  await elegir('peticion');
+  await page.touchscreen.tap(linea.x, linea.punta + 6);
+  await expect(elegida).toHaveAttribute('data-pieza', 'scause');
   await expect(puertas.locator('.vinculo[data-tocada]')).toHaveCount(0);
-  await expect(puertas.locator('.ficha[data-elegida]')).not.toHaveAttribute('data-pieza', 'scause');
   await contexto.close();
 });
 

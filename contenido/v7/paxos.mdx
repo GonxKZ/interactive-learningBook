@@ -178,7 +178,7 @@ Se ejecuta con el algoritmo como es, y después quitándole una regla cada vez. 
 
 <Salida ejemplo="paxos/una-decision" paso="todas" />
 
-Con todas las reglas no se eligen dos valores en ninguno de los estados. Con eso no queda demostrado que valga para cinco máquinas o para veinte números, y para eso está el razonamiento de antes. Lo que sí queda demostrado es que las reglas quitadas hacían falta, porque de cada una hay una historia que acaba mal, y como el programa mira primero los estados más cercanos es la más corta que hay.
+Con todas las reglas no se eligen dos valores en ninguno de los estados. Son los de tres máquinas con dos o tres propuestas, y con eso no queda demostrado que valga para cinco máquinas o para veinte números, y para eso está el razonamiento de antes. Lo que sí queda demostrado es que las reglas quitadas hacían falta, porque de cada una hay una historia que acaba mal, y como el programa mira primero los estados más cercanos es la más corta que hay.
 
 Una de las más cortas es la de no preparar:
 
@@ -224,11 +224,11 @@ Cada una consigue sus promesas, y al conseguirlas anula las de la otra. Pueden s
 
 <Codigo ejemplo="paxos/una-decision" archivo="duelo.py" region="esperas" />
 
-Son 200 pruebas por fila:
+Son 200 pruebas por fila. La primera columna de tiempos dice cuándo han aceptado lo mismo tres máquinas, y la segunda, cuándo se entera alguien:
 
 <Salida ejemplo="paxos/una-decision" paso="duelo" />
 
-Con dos que vuelven enseguida ya se nota. Con diez, la mitad de las veces se tarda más de diez segundos en hacer algo que uno solo suele hacer en 121 milisegundos, y en cuatro de las 200 pasa un minuto sin que se elija nada. La espera al azar lo arregla casi todo, porque tarde o temprano uno se queda solo el tiempo que necesita.
+Con dos que vuelven enseguida ya se nota. Con diez, la mitad de las veces se tarda más de diez segundos en saber algo que uno solo suele saber en 121 milisegundos, y en cuatro de las 200 pasa un minuto y sigue sin saberlo nadie. Es peor de lo que parece, porque en esas cuatro ya había algo elegido. Al que lo había conseguido le llegó antes la noticia de que había un número más alto que el tercer voto, así que lo dio por perdido y volvió a empezar. La espera al azar lo arregla casi todo, porque tarde o temprano uno se queda solo el tiempo que necesita.
 
 Lo mejor es que haya uno solo desde el principio. A ese se le llama <Define id="proponente-distinguido">proponente distinguido</Define>, o líder, y los demás le pasan lo que quieren proponer. Si llega a hablar con una mayoría y usa un número bastante alto, acaba <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.4, p. 10" />.
 
@@ -319,15 +319,25 @@ Hemos hecho ese programa. Cinco máquinas piden dos sumas cada una y tienen cuar
 
 <Salida ejemplo="paxos/cluster" paso="probar" />
 
-La última columna es la que promete Paxos. En ninguna de las 800 pruebas hay dos réplicas con órdenes distintas en la misma posición. Lo que falla es que acabe. Tal como está publicado, sin perder un solo mensaje, ocho de cada cien veces hay quien se queda esperando. Si se pierde uno de cada veinte, son 69 de cada cien.
+Empecemos por las dos columnas de en medio, que dicen cuántas veces acaba. Tal como está publicado, sin perder un solo mensaje, ocho de cada cien veces hay quien se queda esperando. Si se pierde uno de cada veinte, son 69 de cada cien.
 
-Hemos encontrado tres causas y las tres se parecen. Un líder que acaba de ganar apunta lo que le cuentan las promesas y no lo vuelve a mandar. Un comentario del código dice que ya lo pedirán otra vez las réplicas. Lo piden, y el líder mira, ve que esa posición la tiene apuntada, y no hace nada porque cree que ya está en marcha. Lo mismo le pasa a uno que perdió el puesto a mitad y lo recupera después. La tercera está en la réplica, que cuando insiste lo hace en la primera posición donde puso su orden, aunque en esa ya haya salido otra. Se arreglan así:
+Hay tres causas y las tres se parecen. Un líder que acaba de ganar apunta lo que le cuentan las promesas y no lo vuelve a mandar. Un comentario del código dice que ya lo pedirán otra vez las réplicas. Lo piden, y el líder mira, ve que esa posición la tiene apuntada, y no hace nada porque cree que ya está en marcha. Lo mismo le pasa a uno que perdió el puesto a mitad y lo recupera después. La tercera está en la réplica, que cuando insiste lo hace en la primera posición donde puso su orden, aunque en esa ya haya salido otra. Se arreglan así:
 
-<Codigo ejemplo="paxos/cluster" archivo="probar.py" region="arreglos" />
+<Codigo ejemplo="paxos/cluster" archivo="arreglos.py" region="acaba" />
 
 La primera causa está en el artículo. Es lo que hacía nuestro líder nuevo con la 135 y la 140. Las otras dos no están, porque salen de cómo se hablan entre sí las piezas de este programa. Lo curioso es que el autor cuenta que ya había visto el síntoma, réplicas que piden y un líder que no hace caso. Venía de que la red simulada perdía mensajes de una máquina a sí misma, y lo arregló ahí <F id="16_lib_2016_aosa_500l_clustering_by_consensus" en="«Leader, Scout, and Commander»" />.
 
-De ahí le viene a Paxos buena parte de la fama. Las veinte líneas que deciden no han fallado nunca. Lo que cuesta es todo lo de alrededor, que no viene en la demostración y que solo falla de vez en cuando.
+La última columna es la que promete Paxos. En ninguna de las mil pruebas hay dos réplicas con órdenes distintas en la misma posición, y dan ganas de decir que esa parte está bien. No lo está. Esto es el Cluster publicado, con tres máquinas, y lo único que se ha elegido es qué se le pide a cada una y cuándo llega cada mensaje:
+
+<Salida ejemplo="paxos/cluster" paso="dos" />
+
+Sigue el número de A, que es la columna de la derecha. Pregunta con el 1, y la promesa de C tarda. Entretanto le llega la contestación a una propuesta vieja, donde se entera de que B va por el 2, y se pasa al 3. Entonces llega la promesa, que era para el 1. A no mira para cuál era, se da por elegido y se pone a mandar con el 3, un número con el que no ha preguntado a nadie. En ese hueco B ha conseguido el azul, y A, que no se lo ha oído a ninguno, propone el rojo con un número más alto.
+
+Es la fila de «no se prepara» de nuestra primera tabla, dentro de un programa que sí se prepara. Se arregla en dos líneas. En la tabla de las mil pruebas es la segunda fila, y las de debajo también lo llevan:
+
+<Codigo ejemplo="paxos/cluster" archivo="arreglos.py" region="mira" />
+
+Mil pruebas al azar no lo encontraron porque hace falta que un mensaje tarde lo que otras dos máquinas necesitan para hablar entre ellas varias veces, y en esa red todos tardan entre 10 y 50 milisegundos. Para encontrarlo hay que probar todos los órdenes, como hacía el programa de antes con las reglas sueltas. De ahí le viene a Paxos buena parte de la fama. Las reglas caben en una página, y lo que cuesta es que no se rompa ninguna en todo lo de alrededor, que no viene en la demostración y que solo falla de vez en cuando.
 
 ## Cuántas copias hacen falta
 
@@ -517,13 +527,15 @@ Se guarda, se sincroniza y después se contesta. Cada cambio es una línea nueva
 
 <Codigo ejemplo="paxos/una-decision" archivo="disco.py" region="disco" />
 
-La prueba corta la luz después de cada mensaje y deja el disco en todos los estados en que podría haberse quedado, byte a byte. Después sigue con los mensajes que faltan y vuelve a cortar:
+En la prueba se va la luz después de cada mensaje, con lo último que se escribió cortado en cualquier byte. Prueba también con ceros desde el corte hasta el final, porque un archivo puede quedarse con el tamaño nuevo y sin los datos. Después sigue con los mensajes que faltan y se vuelve a ir:
 
 <Salida ejemplo="paxos/una-decision" paso="disco" />
 
 `ContestaAntes` escribe la línea, contesta y deja la sincronización para luego. Olvida en casi todos los cortes que hemos probado, y mientras no se vaya la luz no se nota nada.
 
 El fallo que más cuesta encontrar es el de la línea a medias. El primero que escribimos leía hasta la primera línea rota y paraba. Con un apagón iba bien. Con dos no, porque la línea nueva se escribía pegada a la rota, y al volver por segunda vez no se leía ninguna de las dos. Por eso al arrancar se salta lo que no se entiende, y si el archivo no acaba en un salto de línea se añade uno.
+
+El otro fallo no lo encontró la prueba, porque solo miraba los números. En JSON no hay tuplas, así que al aceptador que volvía le quedaba una lista, y a Bea le fallaba el programa al compararla con lo que le contaban los demás. Un aceptador puede recordarlo todo y aun así romper a quien le pregunta. Ahora la prueba compara la propuesta entera, igual que hace `que_propone`.
 
 El archivo crece sin parar. De vez en cuando se escribe uno nuevo con una sola línea y se cambia por el viejo de golpe, como se cuenta en <C id="sistemas-de-archivos" />.
 
@@ -565,9 +577,11 @@ Una propuesta son cinco máquinas, dos en cada centro y una en la oficina. Se pi
 
 El líder, en la ciudad. Si acabara en la oficina, cada escritura costaría 45 milisegundos sin ningún motivo, así que conviene que esa máquina no se presente.
 
-Con tres máquinas, una en cada sitio, también se aguanta que se pierda un sitio, pero al apagar una para actualizarla ya no queda margen. Para aguantar la última fila harían falta más. Con siete, tres en cada centro y una en la oficina, si se pierde un centro quedan cuatro de siete, que son la mayoría justa, y con una en obras tampoco llega. Hace falta que en la oficina haya más peso, por ejemplo tres, tres y tres, y entonces quedan seis de nueve y con una en obras cinco, que son mayoría.
+Con tres máquinas, una en cada sitio, también se aguanta que se pierda un sitio, pero al apagar una para actualizarla ya no queda margen. Para aguantar la última fila hacen falta más, y también ponerlas donde toca. Con siete, tres en cada centro y una en la oficina, si se pierde un centro quedan cuatro, que son la mayoría justa, y con una en obras no llega. Con dos en cada centro y tres en la oficina sí, porque quedan cinco y, quitando la de las obras, cuatro. Un día normal el líder encuentra sus cuatro en la ciudad y tarda 1 milisegundo, como antes.
 
-Nueve máquinas para eso puede ser mucho. Con más sitios haría falta menos, porque con cinco sitios y una máquina en cada uno se puede perder un sitio con otra máquina en obras y quedan tres de cinco. Y si no hay más sitios, lo barato es no empezar una obra cuando falta un centro, y tener escrito qué se hace si se juntan las dos cosas.
+Lo que se paga aparece en las otras filas. Con una máquina de la ciudad en obras quedan allí tres, y cada escritura tiene que esperar a la oficina. Y si se pierde la oficina con otra en obras, se para. Con nueve, tres en cada sitio, no pasa ninguna de las dos cosas.
+
+Siete o nueve máquinas para eso puede ser mucho. Con más sitios haría falta menos, porque con cinco sitios y una máquina en cada uno se puede perder un sitio con otra máquina en obras y quedan tres de cinco. Y si no hay más sitios, lo barato es no empezar una obra cuando falta un centro, y tener escrito qué se hace si se juntan las dos cosas.
 
 </Solucion>
 

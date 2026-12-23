@@ -960,6 +960,8 @@ test.describe('al quitar una pieza', () => {
 
   test('lo que se apaga pierde el color', async ({ page }) => {
     await abrir(page);
+    // Hasta la primera imagen no se sabe qué hay en cada punto.
+    await pinta(page, 0);
     const color = (): Promise<number> =>
       page.evaluate(() => {
         const { escena, motor } = window;

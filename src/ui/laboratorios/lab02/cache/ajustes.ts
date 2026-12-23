@@ -158,16 +158,9 @@ const conPrograma = (mesa: Mesa, programa: Programa): Mesa => {
 
 function nombreDelPrograma(mesa: Mesa): string {
   const programa = programaDe(mesa);
-  switch (programa.tipo) {
-    case 'sumar-matriz':
-      return programa.orden;
-    case 'seguir-punteros':
-      return 'punteros';
-    case 'acumular':
-      return 'acumular';
-    default:
-      return 'lecturas';
-  }
+  if (programa.tipo === 'sumar-matriz') return programa.orden;
+  if (programa.tipo === 'seguir-punteros') return 'punteros';
+  return programa.tipo === 'acumular' ? 'acumular' : 'lecturas';
 }
 
 const LECTURAS = 40;
@@ -308,7 +301,7 @@ const VALOR_DEL_LECTOR = 99;
 export function acciones({ configuracion, carriles }: EstadoDeMesa): readonly AccionDeMesa[] {
   const [carril] = carriles;
   const [configurado] = configuracion.carriles;
-  if (!configuracion.gemela || carril === undefined || carril.enCurso !== null || carril.ultimo === null) {
+  if (!configuracion.gemela || carril?.enCurso !== null || carril.ultimo === null) {
     return [];
   }
   const [nivel] = configurado.cache.niveles;

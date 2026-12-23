@@ -1,0 +1,67 @@
+{
+  "id": "rx-tres-finales-para-un-desbordamiento",
+  "titulo": "La misma copia, con tres protecciones distintas",
+  "archivo": "copia.c",
+  "capas": [
+    {
+      "id": "sin",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fno-stack-protector -U_FORTIFY_SOURCE -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "canario",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fstack-protector-strong -U_FORTIFY_SOURCE -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "fortify",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fno-stack-protector -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "char hueco[16];",
+      "texto": "Aquí el compilador ve el tamaño del destino. En la otra función solo le llega una dirección."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "void donde_me_digan(char *hueco, const char *nombre, size_t cuantos) {",
+      "texto": "No tiene ningún array suyo. El que se puede desbordar está en la función que la llamó, o en el montón."
+    },
+    {
+      "capa": "canario",
+      "contiene": "mov\trdx, QWORD PTR fs:40",
+      "texto": "Trae el canario. `fs` apunta a unos datos propios de cada hilo, y el canario está 40 bytes detrás."
+    },
+    {
+      "capa": "canario",
+      "contiene": "mov\tQWORD PTR 24[rsp], rdx",
+      "texto": "Lo deja en la pila, encima del array, que ocupa del 0 al 15."
+    },
+    {
+      "capa": "canario",
+      "contiene": "sub\trax, QWORD PTR fs:40",
+      "texto": "Al final lo resta del original. Si no sale cero, alguien lo ha cambiado."
+    },
+    {
+      "capa": "canario",
+      "contiene": "call\t__stack_chk_fail@PLT",
+      "texto": "Escribe el mensaje y termina el programa. De aquí no se vuelve."
+    },
+    {
+      "capa": "fortify",
+      "contiene": "mov\tecx, 16",
+      "texto": "Un cuarto argumento que no está en tu código. Es lo que mide `hueco`."
+    },
+    {
+      "capa": "fortify",
+      "contiene": "call\t__memcpy_chk@PLT",
+      "texto": "Otra función de la biblioteca. Compara los dos tamaños antes de copiar el primer byte."
+    }
+  ]
+}

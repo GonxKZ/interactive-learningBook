@@ -1,0 +1,29 @@
+{
+  "id": "bucle-del-juego/treinta-y-cinco",
+  "huella": "6373cb8601966dcd0d78f92bd6111b41c54b42873ab895e8dbae447096294132",
+  "huellas": {
+    "manifiesto": "ed4c7b1b900e228339ae5dce4f82c0f22a68c2eb187bb2e05cdb22fe3d2b169c",
+    "archivos": [
+      {
+        "nombre": "pasos.cpp",
+        "huella": "63e2d45624f220be3c9d7a18a99dd386df42b1af9850db6e64d9db05ca798953"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:19.439Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror pasos.cpp -o pasos && ./pasos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 0 1 1 2 2 3 4 4 5 5 6 7 7 8 8 9 9 10 11\n11 12 12 13 14 14 15 15 16 16 17 18 18 19 19 20 21 21 22 22\n23 23 24 25 25 26 26 27 28 28 29 29 30 30 31 32 32 33 33 34\n35 imágenes distintas de 60\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "allman-2002-rfc3390-initial-window",
+  "title": "Increasing TCP's Initial Window",
+  "authors": ["M. Allman", "S. Floyd", "C. Partridge"],
+  "year": 2002,
+  "first_year": 2002,
+  "edition": "RFC 3390",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["TCP", "control de congestión"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc3390.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "El documento que subió la ventana inicial a unos cuatro segmentos.",
+  "web_ready_summary": "Por qué y cuánto se subió en 2002 la ventana con la que empieza una conexión de TCP."
+}

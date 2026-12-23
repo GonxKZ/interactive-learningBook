@@ -1,0 +1,32 @@
+{
+  "id": "bucle-del-juego/espiral",
+  "titulo": "Lo que dura cada fotograma cuando los pasos cuestan caros",
+  "archivos": [
+    "espiral.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-tope",
+      "titulo": "Sin tope",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror espiral.cpp -o espiral && ./espiral",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 ms por paso:  16  28  28  40  52  64  88 112 136 160 196 244"
+        }
+      }
+    },
+    {
+      "id": "con-tope",
+      "titulo": "Con un tope de 50 ms",
+      "orden": "./espiral con-tope",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 ms por paso:  16  28  28  40  52  64  64  64  64  64  64  64"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

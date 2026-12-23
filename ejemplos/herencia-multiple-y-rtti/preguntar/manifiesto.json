@@ -1,0 +1,55 @@
+{
+  "id": "herencia-multiple-y-rtti/preguntar",
+  "titulo": "Preguntar de qué clase es",
+  "archivos": [
+    "tipos.cpp",
+    "fichas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "typeid de un puntero y de lo que hay detrás",
+      "orden": "g++ -std=c++23 -Wall -Wextra tipos.cpp -o tipos && ./tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::bad_typeid"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wno-potentially-evaluated-expression tipos.cpp -o tipos && ./tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "PK4Nodo"
+        }
+      }
+    },
+    {
+      "id": "fichas",
+      "titulo": "Las que hay en el archivo objeto",
+      "orden": "g++ -std=c++23 -c fichas.cpp && nm -C -S -t d fichas.o | awk '/typeinfo/ {printf \"%2d bytes  \", $2; print $4, $5, $6, $7}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "typeinfo for Numero"
+        }
+      }
+    },
+    {
+      "id": "sin",
+      "titulo": "Sin ellas",
+      "orden": "g++ -std=c++23 -fno-rtti -c fichas.cpp && echo \"$(nm -C fichas.o | grep -c typeinfo) fichas\" && g++ -std=c++23 -fno-rtti -fdump-lang-class -c fichas.cpp && sed -n '/^Vtable for Numero/,/^$/p' fichas.cpp.*.class",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Numero::valor"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

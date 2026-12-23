@@ -1,0 +1,32 @@
+{
+  "id": "plantillas-de-clase/sin-valor",
+  "titulo": "Una variante que se queda sin nada",
+  "determinista": true,
+  "archivos": [
+    "sin-valor.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-valor",
+      "titulo": "Un cambio que falla a medias, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-valor.cpp -o sin-valor && ./sin-valor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::visit: variant is valueless"
+        }
+      }
+    },
+    {
+      "id": "sin-valor-clang",
+      "titulo": "Un cambio que falla a medias, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sin-valor.cpp -o sin-valor && ./sin-valor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::visit: variant is valueless"
+        }
+      }
+    }
+  ]
+}

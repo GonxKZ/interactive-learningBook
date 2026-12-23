@@ -22,7 +22,6 @@ const VENTANAS = [
 ] as const;
 const PARRAFO = 'Un párrafo del capítulo, para que cada programa empiece a una altura distinta de la hoja. ';
 
-test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);

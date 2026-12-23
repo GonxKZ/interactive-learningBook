@@ -1,0 +1,11 @@
+{
+  "id": "idiomas-de-cpp-y-rust/tipo-nuevo",
+  "titulo": "Kilómetros, millas y una clave",
+  "archivos": ["distancias.rs", "clave.rs"],
+  "pasos": [
+    {"id": "distancias", "titulo": "Sumar kilómetros y millas", "orden": "rustc --edition 2024 -D warnings --check-cfg 'cfg(mezcla)' distancias.rs && ./distancias", "espera": {"clase": "exito", "salida": {"contiene": "19.6 km"}}, "limites": {"segundos": 300}},
+    {"id": "mezcla", "titulo": "Sumarlos sin convertir", "orden": "rustc --edition 2024 -D warnings --cfg mezcla distancias.rs", "espera": {"clase": "no-compila", "diagnostico": "error[E0308]"}, "limites": {"segundos": 300}},
+    {"id": "clave", "titulo": "La clave que se tapa al escribirla", "orden": "rustc --edition 2024 -D warnings clave.rs && ./clave", "espera": {"clase": "exito", "salida": {"contiene": "tejado7"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

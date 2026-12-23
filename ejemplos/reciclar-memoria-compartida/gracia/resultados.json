@@ -1,0 +1,29 @@
+{
+  "id": "reciclar-memoria-compartida/gracia",
+  "huella": "ad9f10529082ee05309027e6d045f972aa4ee721d0de3f83876d452ea6746770",
+  "huellas": {
+    "manifiesto": "b02f91c5d900bd65e287f6730762982e49e66509ee254c8bb09778a559416801",
+    "archivos": [
+      {
+        "nombre": "gracia.py",
+        "huella": "8412f5128b89e358b8208a3c44e7c9970cb013503de129d9f2e6bcba259fc3e0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:32:56.976Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "dibujo",
+      "orden": "python3 gracia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana     ..[=====]......[====]..  se le espera\nBlas    [==].....[==]..........\nCarla   ....[============].....  se le espera\nDiego   ..........[====].......\nretirado      ^\nperiodo       ~~~~~~~~~~~> se puede liberar en 17\n",
+      "errores": ""
+    }
+  ]
+}

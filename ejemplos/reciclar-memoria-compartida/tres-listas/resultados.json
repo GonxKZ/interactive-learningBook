@@ -1,0 +1,29 @@
+{
+  "id": "reciclar-memoria-compartida/tres-listas",
+  "huella": "3ca374c9bbb26b4f7a3588769bf9bbcb67e01a04d2f8cd8af846217060cf5dd3",
+  "huellas": {
+    "manifiesto": "0fd9f9c94cb2a157b9818450eabaa1afbc302b8df3e8edbc683336d6a06c327f",
+    "archivos": [
+      {
+        "nombre": "tres.py",
+        "huella": "2d1ce297241edb87c15f109f3cca7a4010a9a84842414ded5dcd6d6f8a3a7406"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:34:27.204Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "buscar",
+      "orden": "python3 tres.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Con 2 listas: falla\n    Blas lee la época, 6\n    Blas anuncia que está en la 6\n    Blas entra\n            la época pasa a ser la 7\n    Ana lee la época, 7\n    Ana anuncia que está en la 7\n    Ana entra\n    Ana lee la dirección del nodo\n    Blas desengancha el nodo\n    Blas lo guarda en la lista 0\n    Blas sale\n            la época pasa a ser la 8\n    Blas lee la época, 8\n    Blas anuncia que está en la 8\n    Blas entra\n    Blas vacía la lista 0\n    Ana usa el nodo\nCon 3 listas: bien en los 8275 estados\n",
+      "errores": ""
+    }
+  ]
+}

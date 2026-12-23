@@ -5,5 +5,5 @@ import Mesa from '#ui/laboratorio/Mesa.astro';
 ---
 
 {mesaDelTiempoVirtual.escenarios.map(({ id }) => (
-  <Mesa mesa={mesaDelTiempoVirtual.id} escena={id} />
+  <Mesa mesa={mesaDelTiempoVirtual.ficha.id} escena={id} />
 ))}

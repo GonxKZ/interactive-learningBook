@@ -51,12 +51,21 @@ describe('cada suceso se cuenta con una frase', () => {
       'Trae el bloque 1 del disco. El descriptor dice que la tabla de inodos empieza en el bloque 4.',
     ],
     [
-      { tipo: 'abre-inodo', inodo: 12, nombre: 'apuntes', clase: 'directorio', primero: 11, ...lectura },
+      {
+        tipo: 'abre-inodo',
+        escalon: 1,
+        inodo: 12,
+        nombre: 'apuntes',
+        clase: 'directorio',
+        primero: 11,
+        ...lectura,
+      },
       'Trae el bloque 4 del disco. El inodo 12 es un directorio y su contenido empieza en el bloque 11.',
     ],
     [
       {
         tipo: 'abre-inodo',
+        escalon: 2,
         inodo: 13,
         nombre: 'nota.txt',
         clase: 'archivo',
@@ -67,27 +76,27 @@ describe('cada suceso se cuenta con una frase', () => {
       'Mira el bloque 4, que ya tiene en la memoria. El inodo 13 es un archivo y su contenido empieza en el bloque 12.',
     ],
     [
-      { tipo: 'sigue-enlace', inodo: 15, ruta: 'apuntes/nota.txt', ...lectura },
+      { tipo: 'sigue-enlace', escalon: 1, escalones: 5, inodo: 15, ruta: 'apuntes/nota.txt', ...lectura },
       'Trae el bloque 4 del disco. El inodo 15 es un enlace simbólico. Guarda la ruta «apuntes/nota.txt», y ahora hay que seguirla.',
     ],
     [
-      { tipo: 'no-se-puede-entrar', nombre: 'nota.txt', ...lectura },
+      { tipo: 'no-se-puede-entrar', escalon: 2, nombre: 'nota.txt', ...lectura },
       'Trae el bloque 4 del disco. «nota.txt» es un archivo, así que no se puede buscar nada dentro.',
     ],
     [
-      { tipo: 'encuentra', nombre: 'apuntes', inodo: 12, bloque: 6, delDisco: true },
+      { tipo: 'encuentra', escalon: 1, nombre: 'apuntes', inodo: 12, bloque: 6, delDisco: true },
       'Trae el bloque 6 del disco. En el bloque 6 está «apuntes», y a su lado el número de inodo 12.',
     ],
     [
-      { tipo: 'no-esta-aqui', nombre: 'x', quedan: 0, bloque: 6, delDisco: true },
+      { tipo: 'no-esta-aqui', escalon: 0, nombre: 'x', quedan: 0, bloque: 6, delDisco: true },
       'Trae el bloque 6 del disco. «x» no está en el bloque 6, y al directorio no le quedan más.',
     ],
     [
-      { tipo: 'no-esta-aqui', nombre: 'x', quedan: 1, bloque: 6, delDisco: true },
+      { tipo: 'no-esta-aqui', escalon: 0, nombre: 'x', quedan: 1, bloque: 6, delDisco: true },
       'Trae el bloque 6 del disco. «x» no está en el bloque 6. Al directorio le queda 1 bloque por mirar.',
     ],
     [
-      { tipo: 'no-esta-aqui', nombre: 'x', quedan: 3, bloque: 6, delDisco: true },
+      { tipo: 'no-esta-aqui', escalon: 0, nombre: 'x', quedan: 3, bloque: 6, delDisco: true },
       'Trae el bloque 6 del disco. «x» no está en el bloque 6. Al directorio le quedan 3 bloques por mirar.',
     ],
     [
@@ -130,9 +139,32 @@ describe('cada suceso se cuenta con una frase', () => {
   });
 
   test('y nombra las piezas a las que afecta', () => {
-    expect(motor.narrar({ tipo: 'terminado' }).piezas).toEqual(['nucleo']);
-    expect(motor.narrar({ tipo: 'ya-en-memoria', bloque: 3 }).piezas).toEqual(['nucleo', 'bloque-3']);
-    expect(motor.narrar({ tipo: 'fuera-del-disco', bloque: 64 }).piezas).toEqual(['nucleo']);
+    const piezasDe = (suceso: Suceso): readonly string[] => motor.narrar(suceso).piezas;
+    const deUno = { ...lectura, escalon: 1, nombre: 'x' };
+    expect(piezasDe({ tipo: 'terminado' })).toEqual([]);
+    expect(piezasDe({ tipo: 'fuera-del-disco', bloque: 64 })).toEqual([]);
+    expect(piezasDe({ tipo: 'pide', ruta: '/x', recuerda: 0 })).toEqual([]);
+    expect(piezasDe({ tipo: 'olvida', bloques: 2 })).toEqual(['nucleo']);
+    expect(piezasDe({ tipo: 'ya-en-memoria', bloque: 3 })).toEqual(['bloque-3']);
+    expect(piezasDe({ tipo: 'sin-motivo', bloque: 3, esElFinal: false })).toEqual(['nucleo', 'bloque-3']);
+    expect(piezasDe({ ...deUno, tipo: 'encuentra', inodo: 12 })).toEqual(['nucleo', 'bloque-4', 'camino/1']);
+    expect(piezasDe({ ...deUno, tipo: 'no-se-puede-entrar' })).toEqual([
+      'nucleo',
+      'bloque-4',
+      'camino/1/contenido',
+    ]);
+    expect(piezasDe({ ...deUno, tipo: 'no-esta-aqui', quedan: 1 }).at(-1)).toBe('camino/1/contenido');
+    expect(piezasDe({ ...deUno, tipo: 'no-esta-aqui', quedan: 0 }).at(-1)).toBe('camino/2');
+    expect(piezasDe({ ...deUno, tipo: 'sigue-enlace', escalones: 4, inodo: 15, ruta: 'x' })).toEqual([
+      'nucleo',
+      'bloque-4',
+      'camino',
+      'camino/1/contenido',
+      'camino/2',
+      'camino/2/contenido',
+      'camino/3',
+      'camino/3/contenido',
+    ]);
   });
 });
 

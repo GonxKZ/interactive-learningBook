@@ -87,7 +87,8 @@
     columns: 1;
     column-fill: auto;
     column-gap: var(--e6);
-    block-size: calc(100% + var(--contorno));
+    /* Al alto se le suma el relleno, y por arriba se sale lo mismo que mide el contorno. */
+    block-size: calc(100% - var(--contorno));
     margin-block-end: 0;
     overflow: auto hidden;
     scroll-padding-inline: var(--contorno);
@@ -146,6 +147,7 @@
   }
 
   .callado-renglon {
+    flex: 1;
     display: grid;
     min-inline-size: 0;
     min-block-size: 1rem;

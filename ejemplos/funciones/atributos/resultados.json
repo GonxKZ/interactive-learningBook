@@ -1,0 +1,74 @@
+{
+  "id": "funciones/atributos",
+  "huella": "12170bfc9c061a042a75c686917b683213bec8bb617754da34467f89114b42ee",
+  "huellas": {
+    "manifiesto": "61e7573409e800d16ed79ca9d5409d88c38fc75c17e22b36bb4d33b9aef45b27",
+    "archivos": [
+      {
+        "nombre": "avisos.cpp",
+        "huella": "78c4318b52804c7c127f7dab25dff41018029042ec9df833005980b92b3e25e2"
+      },
+      {
+        "nombre": "mitad.cpp",
+        "huella": "ed6ae3958a3ddf3fa137698ec3cb73d0aecd70182716e5b9fde428afcdd7fa7e"
+      },
+      {
+        "nombre": "mentira.cpp",
+        "huella": "36cba7db7c7fa942af17ac1afacc9fe071cc4c93ec9b993b18bafb7b5da8e153"
+      },
+      {
+        "nombre": "vacia.cpp",
+        "huella": "b1a22cfc5799db9b220923e7ffdc96e69f3b8e3d51ebb89805c715e18558fdae"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:22:10.898Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c avisos.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "avisos.cpp:4:36: warning: ‘nodicard’ attribute directive ignored [-Wattributes]\n    4 | [[nodicard]] int sumar(int a, int b);\n      |                                    ^\navisos.cpp:5:36: warning: ‘taller::rapido’ scoped attribute directive ignored [-Wattributes]\n    5 | [[taller::rapido]] int doblar(int n);\n      |                                    ^\navisos.cpp: In function ‘void jugar()’:\navisos.cpp:8:11: warning: ignoring return value of ‘int restar(int, int)’, declared with attribute ‘nodiscard’ [-Wunused-result]\n    8 |     restar(3, 2);\n      |     ~~~~~~^~~~~~\navisos.cpp:1:19: note: declared here\n    1 | [[nodiscard]] int restar(int a, int b);\n      |                   ^~~~~~\navisos.cpp:9:12: warning: ignoring return value of ‘bool guardar()’, declared with attribute ‘nodiscard’: ‘si falla, la partida se pierde’ [-Wunused-result]\n    9 |     guardar();\n      |     ~~~~~~~^~\navisos.cpp:2:54: note: declared here\n    2 | [[nodiscard(\"si falla, la partida se pierde\")]] bool guardar();\n      |                                                      ^~~~~~~\navisos.cpp:10:11: warning: ‘int quitar(int, int)’ is deprecated: usa restar [-Wdeprecated-declarations]\n   10 |     quitar(3, 2);\n      |     ~~~~~~^~~~~~\navisos.cpp:3:34: note: declared here\n    3 | [[deprecated(\"usa restar\")]] int quitar(int a, int b);\n      |                                  ^~~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c avisos.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "avisos.cpp:4:3: warning: unknown attribute 'nodicard' ignored; did you mean 'nodiscard'? [-Wunknown-attributes]\n    4 | [[nodicard]] int sumar(int a, int b);\n      |   ^~~~~~~~\n      |   nodiscard\navisos.cpp:5:3: warning: unknown attribute 'taller::rapido' ignored [-Wunknown-attributes]\n    5 | [[taller::rapido]] int doblar(int n);\n      |   ^~~~~~~~~~~~~~\navisos.cpp:8:5: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]\n    8 |     restar(3, 2);\n      |     ^~~~~~ ~~~~\navisos.cpp:9:5: warning: ignoring return value of function declared with 'nodiscard' attribute: si falla, la partida se pierde [-Wunused-result]\n    9 |     guardar();\n      |     ^~~~~~~\navisos.cpp:10:5: warning: 'quitar' is deprecated: usa restar [-Wdeprecated-declarations]\n   10 |     quitar(3, 2);\n      |     ^\navisos.cpp:3:3: note: 'quitar' has been explicitly marked deprecated here\n    3 | [[deprecated(\"usa restar\")]] int quitar(int a, int b);\n      |   ^\n5 warnings generated.\n"
+    },
+    {
+      "id": "mitad",
+      "orden": "clang++ -std=c++23 -O2 -masm=intel -fno-asynchronous-unwind-tables -S mitad.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mitad(int):\n\tmov\teax, edi\n\tshr\teax, 31\n\tadd\teax, edi\n\tsar\teax\n\tret\nmitad_de_positivo(int):\n\tmov\teax, edi\n\tshr\teax\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "mentira",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 mitad.cpp mentira.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: -1 -2\nclang++: -1 2147483646\n",
+      "errores": ""
+    },
+    {
+      "id": "vacia",
+      "orden": "g++ -std=c++23 -Wall -Wextra vacia.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra vacia.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 4\n8 4\n",
+      "errores": ""
+    }
+  ]
+}

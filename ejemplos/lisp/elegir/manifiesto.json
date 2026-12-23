@@ -1,0 +1,21 @@
+{
+  "id": "lisp/elegir",
+  "titulo": "Elegir entre dos cosas ya calculadas, y elegir cuál se calcula",
+  "archivos": [
+    "elegir.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El factorial de 5, de las dos maneras",
+      "orden": "python3 elegir.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con la condicional: 120"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

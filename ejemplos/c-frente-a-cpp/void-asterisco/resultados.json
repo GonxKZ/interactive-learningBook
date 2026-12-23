@@ -1,0 +1,46 @@
+{
+  "id": "c-frente-a-cpp/void-asterisco",
+  "huella": "4ab24cd9463c35279aeb37a72b8c6a89a343ebaf11ee65dda222043e6ada30c5",
+  "huellas": {
+    "manifiesto": "e274d347ea5c48f63994827338259ed82a8939cb4e51628a2995b43fb2402283",
+    "archivos": [
+      {
+        "nombre": "apagar.c",
+        "huella": "e301299c2289d330392a71145d8b6fc03f326013c3ff978f089cb3236a7a52cc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:43:10.309Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c apagar.c && echo \"$c no dice nada\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc no dice nada\nclang no dice nada\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilado",
+      "orden": "gcc -std=c23 -g -fsanitize=address -static-libasan apagar.c -o p && ./p 2>&1 | grep -oE \"stack-buffer-overflow|WRITE of size [0-9]+\" | sort -u",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "WRITE of size 4\nstack-buffer-overflow\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ apagar.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "apagar.c: In function ‘void apagar(void*)’:\napagar.c:2:19: error: invalid conversion from ‘void*’ to ‘int*’ [-fpermissive]\n    2 |     int *numero = algo;\n      |                   ^~~~\n      |                   |\n      |                   void*\n"
+    }
+  ]
+}

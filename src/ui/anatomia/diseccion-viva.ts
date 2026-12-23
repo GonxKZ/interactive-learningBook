@@ -362,15 +362,17 @@ export class DiseccionViva extends HTMLElement {
       nota.toggleAttribute('data-sigue', false);
       nota.style.width = `${ancho}px`;
       nota.style.setProperty('--alto', 'none');
-      // Se está desplegando, y lo que ocupa girada en la ventana no es lo que mide. Va redondeado, y de ahí el píxel.
-      const altoNatural = nota.offsetHeight + 1;
+      // Se está desplegando, y lo que ocupa girada en la ventana no es lo que mide. Va redondeado, y de ahí el píxel: es
+      // para el texto, que si le falta medio sigue a la vuelta sin necesidad.
+      const alto = nota.offsetHeight;
+      const altoNatural = alto + 1;
       const sitio = dondeCae(
         { bloque, pieza },
         { ventana, reservaArriba, margen: MARGEN, separacion: SEPARACION },
         { anchoPreferido: ancho, altoNatural, altoMinimo: rem(12) },
         { desplazar },
       );
-      const borde = altoNatural - texto.offsetHeight;
+      const borde = alto - texto.offsetHeight;
       return { sitio, borde, cabe: sitio.modo !== 'desplazar' && sitio.altoMaximo >= altoNatural };
     };
     const libre = ventana.ancho - 2 * MARGEN;

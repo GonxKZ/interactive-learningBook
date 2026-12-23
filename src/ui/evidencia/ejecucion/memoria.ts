@@ -120,9 +120,11 @@ function principioDe(memoria: Memoria, apuntaA: string): string {
   if (destino === null || destino.byte > 0) return apuntaA;
   const ficha = memoria.fichas.get(destino.id);
   if (ficha === undefined) return destino.id;
-  const { padre, dato } = ficha;
-  if (padre !== null && dato.desplazamiento !== null && padre.desplazamiento === dato.desplazamiento)
-    return principioDe(memoria, padre.id);
+  const { desplazamiento } = ficha.dato;
+  // En Python y en Java no se sabe dónde está nada, y de dos sitios que no se saben no se puede decir que sean el mismo.
+  if (desplazamiento !== null && ficha.padre?.desplazamiento === desplazamiento) {
+    return principioDe(memoria, ficha.padre.id);
+  }
   return esRaizDeBloque(ficha) ? ficha.contenedor.id : ficha.dato.id;
 }
 

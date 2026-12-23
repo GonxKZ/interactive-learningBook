@@ -1,0 +1,73 @@
+{
+  "id": "trabajos-del-fotograma/trabajos",
+  "huella": "456961fc952cd9e9b1f491dd32c89cafede0edf2fc63ccc51bf942c294d4f9f5",
+  "huellas": {
+    "manifiesto": "264880554aa35e0c5c76714144bd218142429c737696349853c922b0c8fa51dd",
+    "archivos": [
+      {
+        "nombre": "trabajos.hpp",
+        "huella": "1a2e5d725dfac582ada826192126047f51c071f41a93b7fff149969a83d2b7f6"
+      },
+      {
+        "nombre": "cambia.S",
+        "huella": "8ff5056cbe98130db5e69660080ccb359a5e85a0cc59882ff9dac5db72984f7f"
+      },
+      {
+        "nombre": "animar.cpp",
+        "huella": "333ffeae908f772bb744a36431fee643f9caaa9a539ec208734a219051ab44cd"
+      },
+      {
+        "nombre": "fibras.cpp",
+        "huella": "065e464309ce2b4b29c9b811599b7511912885ffe6819cd3aa05448e60094b04"
+      },
+      {
+        "nombre": "despues.cpp",
+        "huella": "f65cb6c9c87c5bea184c62ba52ecee21ce5015c3fb7ff9fcf4c8e3b14d00568b"
+      },
+      {
+        "nombre": "bucle.cpp",
+        "huella": "2d4b58d76d6885c7c6d19d2ae367df89e6fdaf998c93fbe752d9e1343a190f1c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:17:09.981Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "animar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror animar.cpp cambia.S -o animar && ./animar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fibra 1: lanza 5 trabajos y espera\nfibra 2: anima el objeto 1\nfibra 2: anima el objeto 2\nfibra 2: anima el objeto 3\nfibra 2: anima el objeto 4\nfibra 2: anima el objeto 5\nfibra 1: sigue, están todos\n",
+      "errores": ""
+    },
+    {
+      "id": "fibras",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror fibras.cpp cambia.S -o fibras && ./fibras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 hilos, 1 trabajos que esperan: 2 hijos hechos, 8 fibras\n6 hilos, 5 trabajos que esperan: 10 hijos hechos, 12 fibras\n6 hilos, 6 trabajos que esperan: 12 hijos hechos, 13 fibras\nno quedan fibras: las 12 están ocupadas\n",
+      "errores": ""
+    },
+    {
+      "id": "despues",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror despues.cpp cambia.S -o despues && ./despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha lanzado la carga y sigue con lo suyo\n  lee del disco el nivel siguiente\nla recoge, hay 42 enemigos\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bucle.cpp cambia.S -o bucle && ./bucle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno por trozo        1563 trabajos, 1563 trozos, suma 333328333350000\nuno por hilo            8 trabajos, 1563 trozos, suma 333328333350000\n",
+      "errores": ""
+    }
+  ]
+}

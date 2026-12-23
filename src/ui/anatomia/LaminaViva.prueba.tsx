@@ -145,6 +145,7 @@ describe('LaminaViva en HTML estático', () => {
         obras: new Map(),
       }),
     );
-    expect(html).not.toMatch(/`|\*\*|\[\[/u);
+    // En el código pueden ser parte del programa: `[[nodiscard]]`.
+    expect(html.replace(/<code\b.*?<\/code>/gsu, '')).not.toMatch(/`|\*\*|\[\[/u);
   });
 });

@@ -1,0 +1,37 @@
+{
+  "id": "categorias-de-valor/condicional",
+  "huella": "6b1af9e2d18ce30e52b4e631acac60331e3aa9933f3f9e50157e665c12be853b",
+  "huellas": {
+    "manifiesto": "6e1ac1c47dbc740170157bfa4613e053adb6c2234afc6750206c0a53515e9fa1",
+    "archivos": [
+      {
+        "nombre": "condicional.cpp",
+        "huella": "b7756d3a290cd39bde10943e371a134efe6ba6866ec6496c5fd17f9d37c91cd0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:10.211Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra condicional.cpp -o condicional && ./condicional",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada\n",
+      "errores": ""
+    },
+    {
+      "id": "variables",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DVARIABLES condicional.cpp -o condicional && ./condicional",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Eva\n",
+      "errores": ""
+    }
+  ]
+}

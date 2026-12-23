@@ -1,0 +1,26 @@
+{
+  "id": "type-id-y-const/alias",
+  "titulo": "Un alias y una macro",
+  "determinista": true,
+  "archivos": [
+    "alias.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "alias",
+      "titulo": "Los dos tipos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c alias.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "alias-clang",
+      "titulo": "Los dos tipos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c alias.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

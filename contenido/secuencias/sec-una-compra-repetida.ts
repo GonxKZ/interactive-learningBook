@@ -1,0 +1,123 @@
+import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
+
+const secuencia: Secuencia = {
+  id: 'sec-una-compra-repetida',
+  titulo: 'Una respuesta que se pierde y una compra que se hace dos veces',
+  unidadDeTiempo: null,
+  participantes: [
+    { id: 'juego', nombre: 'El juego', queEs: 'Llama a `compra` como si la tienda estuviera aquí.' },
+    {
+      id: 'apoderado',
+      nombre: 'El apoderado',
+      queEs: 'Tiene las mismas funciones que la tienda y las manda por la red.',
+      termino: 'proxy',
+    },
+    {
+      id: 'tienda',
+      nombre: 'La tienda',
+      queEs: 'Está en otro ordenador. Hace lo que le piden cada vez que se lo piden.',
+    },
+  ],
+  intercambios: [
+    {
+      id: 'pide',
+      de: 'juego',
+      a: 'apoderado',
+      sale: 0,
+      llega: 1,
+      texto: 'compra(4)',
+      explicacion: 'Para el juego es una llamada como otra cualquiera.',
+    },
+    {
+      id: 'va',
+      de: 'apoderado',
+      a: 'tienda',
+      sale: 2,
+      llega: 6,
+      texto: 'compra(4)',
+      explicacion: 'El apoderado la manda por la red.',
+    },
+    {
+      id: 'se-pierde',
+      de: 'tienda',
+      a: 'apoderado',
+      sale: 8,
+      llega: null,
+      texto: 'quedan 93',
+      explicacion: 'La tienda ya ha cobrado 7 monedas. Lo que no llega es la respuesta.',
+    },
+    {
+      id: 'va-otra',
+      de: 'apoderado',
+      a: 'tienda',
+      sale: 16,
+      llega: 20,
+      texto: 'compra(4)',
+      explicacion: 'Como nadie contesta, lo intenta otra vez. Para la tienda es una compra nueva.',
+    },
+    {
+      id: 'vuelve',
+      de: 'tienda',
+      a: 'apoderado',
+      sale: 22,
+      llega: 26,
+      texto: 'quedan 86',
+      explicacion: 'Ha cobrado por segunda vez.',
+    },
+    {
+      id: 'da',
+      de: 'apoderado',
+      a: 'juego',
+      sale: 27,
+      llega: 28,
+      texto: '86',
+      explicacion: 'El juego recibe un número corriente. No hay nada que le diga que está mal.',
+    },
+  ],
+  actividades: [
+    {
+      id: 'espera-juego',
+      de: 'juego',
+      desde: 1,
+      hasta: 27,
+      texto: 'Espera',
+      explicacion: 'La llamada tarda lo que tarden los dos viajes, y el juego no sabe por qué.',
+      espera: true,
+    },
+    {
+      id: 'cobra',
+      de: 'tienda',
+      desde: 6,
+      hasta: 8,
+      texto: 'Cobra',
+      explicacion: 'Aquí quedan 93.',
+      espera: false,
+    },
+    {
+      id: 'sin-saber',
+      de: 'apoderado',
+      desde: 7,
+      hasta: 16,
+      texto: 'Espera la respuesta',
+      explicacion: 'No puede saber si se ha perdido la pregunta o la respuesta. Desde aquí se ven igual.',
+      espera: true,
+    },
+    {
+      id: 'cobra-otra',
+      de: 'tienda',
+      desde: 20,
+      hasta: 22,
+      texto: 'Cobra otra vez',
+      explicacion: 'Aquí quedan 86.',
+      espera: false,
+    },
+  ],
+  citas: [
+    {
+      recurso: '16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing',
+      lugar: '§4.3, pp. 7 y 8',
+    },
+  ],
+};
+
+export default secuencia;

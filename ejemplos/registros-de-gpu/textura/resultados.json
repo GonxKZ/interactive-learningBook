@@ -1,0 +1,30 @@
+{
+  "id": "registros-de-gpu/textura",
+  "huella": "8fc261a500b0b6c622015bafdc14ec88a148090894aa02e3efdd3a9cde5b1baf",
+  "huellas": {
+    "manifiesto": "be385cfd4add2080ed4596ed6ad577f13f07b6dfacc942482a5a0a4193572853",
+    "archivos": [
+      {
+        "nombre": "textura.cu",
+        "huella": "7656c13e74943388216e7fa4d6c602c2b1f0cafcab01a07fee0c04815c75aa9c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:53:51.710Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 textura.cu -o textura && ./textura",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  parte   textura        por 256\n -2.000   0.00000000     0.00\n  0.000   0.00000000     0.00\n  0.001   0.00000000     0.00\n  0.002   0.00390625     1.00\n  0.100   0.10156250    26.00\n  0.300   0.30078125    77.00\n  0.500   0.50000000   128.00\n  5.000   1.00000000   256.00\n",
+      "errores": ""
+    }
+  ]
+}

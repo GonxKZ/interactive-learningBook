@@ -1,0 +1,78 @@
+{
+  "id": "unidades-de-traduccion/cuanto-texto",
+  "huella": "407fee5a0b70ba3766c5fd02401484da7fc2bb990363efa502a46b389040043b",
+  "huellas": {
+    "manifiesto": "d8dfe14ae46c950f71ce8766503bbde2fa0a66d7fbb087ab83f2807c6f948eef",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      },
+      {
+        "nombre": "hola.cpp",
+        "huella": "3e96a1b801d5050a2d6777cfefabd3431f66ef47f94009fe37110100800199b3"
+      },
+      {
+        "nombre": "reparte.awk",
+        "huella": "b39b3f3b711301010017fdb6f7a19750006b7e68026b43b1225278c3eabf7753"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:53:18.782Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lineas",
+      "orden": "for f in principal fisica; do gcc -std=c23 -E $f.c > $f.i; done\nwc -l principal.c principal.i fisica.c fisica.i | sed '$d'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   13 principal.c\n  595 principal.i\n   22 fisica.c\n 1292 fisica.i\n",
+      "errores": ""
+    },
+    {
+      "id": "arbol",
+      "orden": "gcc -std=c23 -H -fsyntax-only principal.c 2>&1 | grep '^\\.' > lista; wc -l < lista\nsed 's|/usr/lib/gcc/x86_64-linux-gnu/15|(gcc)|' lista | sed -n '1,10p;$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "33\n. /usr/include/stdio.h\n.. /usr/include/x86_64-linux-gnu/bits/libc-header-start.h\n... /usr/include/features.h\n.... /usr/include/features-time64.h\n..... /usr/include/x86_64-linux-gnu/bits/wordsize.h\n..... /usr/include/x86_64-linux-gnu/bits/timesize.h\n...... /usr/include/x86_64-linux-gnu/bits/wordsize.h\n.... /usr/include/x86_64-linux-gnu/sys/cdefs.h\n..... /usr/include/x86_64-linux-gnu/bits/wordsize.h\n..... /usr/include/x86_64-linux-gnu/bits/long-double.h\n.. (gcc)/include/stdbool.h\n",
+      "errores": ""
+    },
+    {
+      "id": "reparto",
+      "orden": "gcc -std=c23 -E principal.c | awk -f reparte.awk | sort -rn | sed 's|/usr/include/||; s|/usr/lib/gcc/.*/||'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 240  en total\n  92  stdio.h\n  63  x86_64-linux-gnu/bits/types.h\n  40  x86_64-linux-gnu/bits/types/struct_FILE.h\n  10  principal.c\n  10  particulas.h\n   9  x86_64-linux-gnu/bits/types/__mbstate_t.h\n   5  x86_64-linux-gnu/bits/types/__fpos_t.h\n   5  x86_64-linux-gnu/bits/types/__fpos64_t.h\n   2  x86_64-linux-gnu/bits/types/__FILE.h\n   2  x86_64-linux-gnu/bits/types/FILE.h\n   1  stddef.h\n   1  stdarg.h\n",
+      "errores": ""
+    },
+    {
+      "id": "comunes",
+      "orden": "for f in principal fisica; do\n  gcc -std=c23 -H -fsyntax-only $f.c 2>&1 | grep '^\\.' | tr -d '. ' | sort -u > $f.lista; done\nwc -l < principal.lista; wc -l < fisica.lista; comm -12 principal.lista fisica.lista | wc -l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "26\n24\n13\n",
+      "errores": ""
+    },
+    {
+      "id": "hola",
+      "orden": "g++ -std=c++23 -E hola.cpp > hola.ii; wc -m hola.cpp hola.ii | sed '$d'\ng++ -std=c++23 -H -fsyntax-only hola.cpp 2>&1 | grep -c '^\\.'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     63 hola.cpp\n1808550 hola.ii\n285\n",
+      "errores": ""
+    }
+  ]
+}

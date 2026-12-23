@@ -1,0 +1,9 @@
+{
+  "id": "patrones-clasicos-de-estructura/puente",
+  "titulo": "Una biblioteca que cambia por dentro",
+  "archivos": ["directo-1.hpp", "directo-2.hpp", "directo.cpp", "puente.hpp", "puente.cpp", "juego.cpp", "cambia.sh"],
+  "pasos": [
+    { "id": "cambia", "titulo": "Cambiar la biblioteca sin compilar el juego", "orden": "bash cambia.sh", "espera": { "clase": "exito", "salida": { "contiene": "stack-buffer-overflow" } }, "limites": { "segundos": 600 } }
+  ],
+  "determinista": true
+}

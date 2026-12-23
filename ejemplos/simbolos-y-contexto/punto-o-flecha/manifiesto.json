@@ -1,0 +1,28 @@
+{
+  "id": "simbolos-y-contexto/punto-o-flecha",
+  "titulo": "El punto y la flecha en un puntero inteligente",
+  "determinista": true,
+  "archivos": [
+    "punto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "clang",
+      "titulo": "Clang",
+      "orden": "clang++ -std=c++23 -c punto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "did you mean to use"
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "GCC",
+      "orden": "g++ -std=c++23 -c punto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has no member named"
+      }
+    }
+  ]
+}

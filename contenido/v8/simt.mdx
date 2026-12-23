@@ -192,7 +192,7 @@ Con 16 warps, los cuatro planificadores lanzan una instrucción en casi todos lo
 
 <Desarrolla tema="tapar-la-espera-con-warps" />
 
-Cuatro ciclos se tapan con cuatro warps. Un dato que viene de la memoria de la tarjeta tarda cientos.
+Cuatro ciclos se tapan con cuatro warps por planificador. Un dato que viene de la memoria de la tarjeta tarda cientos.
 
 El siguiente programa ata las lecturas igual que antes las cuentas. `siguiente` es un array de 256 MiB en el que cada casilla dice cuál hay que leer después, y la siguiente siempre está lejos. Es la persecución de punteros de <C id="latencia-o-caudal">Dos maneras de ir rápido</C>. Aquí los 32 hilos de un warp siguen la misma cadena, así que cada warp tiene una sola lectura en camino.
 
@@ -341,9 +341,9 @@ Lo que se hace es pedirlo. `__syncwarp()` espera a que lleguen los 32 carriles d
 
 Para pasarse un número entre carriles ni siquiera hace falta la hoja. `__shfl_sync(0xffffffff, numero, carril + 1)` devuelve el `numero` que tiene el carril de al lado, de registro a registro. El primer argumento es una máscara que escribe quien programa, y dice qué carriles van a participar. La GPU los espera a todos antes de hacer nada <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.6.6" />. Todas las funciones que acaban en `_sync` llevan esa máscara, y si uno de los que has nombrado no llega nunca, el kernel se puede quedar colgado. En <C id="comunicacion-entre-hilos-de-gpu">el capítulo de la comunicación entre hilos</C> se usan para sumar, votar y repartir trabajo.
 
-<Nota titulo="`__activemask()` no sirve para esto">
+<Nota titulo="La máscara de este momento no sirve">
 
-Hay una función que devuelve la máscara de activos del momento, y es tentador pasársela a las demás para no pensar quién participa. La guía pone ese caso como ejemplo de lo que no hay que hacer. Los hilos que la leen juntos pueden no seguir juntos en la línea siguiente, y dentro de una rama puede devolver solo una parte de los que entraron <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.6.1" />.
+`__activemask()` devuelve la máscara de activos que hay al llamarla, y es tentador pasársela a las demás para no pensar quién participa. La guía pone ese caso como ejemplo de lo que no hay que hacer. Los hilos que la leen juntos pueden no seguir juntos en la línea siguiente, y dentro de una rama puede devolver solo una parte de los que entraron <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.6.1" />.
 
 </Nota>
 

@@ -248,12 +248,13 @@
     min-inline-size: 1.5rem;
     block-size: var(--banderas);
     padding-block-end: 0.125rem;
-    line-height: 1.25rem;
+    /* Si la etiqueta fuera más alta que su renglón, taparía lo que hay escrito en la fila de arriba. */
+    line-height: calc(var(--banderas) - 0.25rem);
   }
 
   .aritmetica-bandera code {
     display: block;
-    padding-inline: 0.25rem;
+    padding: 0 0.25rem;
     background: var(--tinta);
     color: var(--papel-elevado);
   }

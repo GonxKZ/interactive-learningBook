@@ -247,6 +247,8 @@
   .orden-lista {
     box-sizing: border-box;
     block-size: calc(var(--de-la-lista) + var(--contorno) + 2px);
+    /* Al traer un operando a la vista viene con toda su zona para el dedo. */
+    scroll-padding-block: 0.25rem;
     /* Por abajo, el margen justo para que no asome la letra del renglón siguiente. */
     margin-block-end: -2px;
   }
@@ -625,6 +627,13 @@
 
     .orden-cinta {
       grid-area: 1 / 3;
+    }
+
+    /* Al lado de la lista, los datos llegan hasta donde llegue ella. */
+    .orden-datos {
+      block-size: calc(
+        round(down, min(var(--alto), var(--entero)) - 1.875rem, var(--fila)) + var(--contorno) + 2px
+      );
     }
 
     .orden-de-largo {

@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const DIBUJOS = '**/vistas.navegador.ts';
+const GESTOS = '**/gesto-de-la-lamina.navegador.ts';
 
 /** Pruebas en Chrome de verdad. Cada una levanta o intercepta lo que necesita. */
 export default defineConfig({
@@ -16,7 +17,9 @@ export default defineConfig({
   use: { channel: 'chrome', locale: 'es-ES' },
   // Los dibujos tardan cinco veces más que lo demás y no miran el libro construido: en la CI van en otras máquinas.
   projects: [
-    { name: 'paginas', testIgnore: DIBUJOS },
+    { name: 'paginas', testIgnore: [DIBUJOS, GESTOS] },
     { name: 'dibujos', testMatch: DIBUJOS },
+    // Mueven una lámina en 3D sin tarjeta gráfica. Con un libro construyéndose al lado no llegan a tiempo.
+    { name: 'gestos', testMatch: GESTOS },
   ],
 });

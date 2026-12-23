@@ -1,0 +1,11 @@
+x = 0, atómica
+y = 0, atómica
+probar 42
+
+hilo 1:
+    r1 = y, relaxed
+    x = r1, relaxed
+
+hilo 2:
+    r2 = x, relaxed
+    y = r2, relaxed

@@ -1,0 +1,641 @@
+El analizador sintáctico lee este programa, hace un árbol con él y no tiene ninguna queja.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="caja.l" />
+
+<Predice
+  id="lineas-mal"
+  pregunta="Todas las fichas están en su sitio. ¿En cuántas de las cinco líneas de `principal` hay algo mal?"
+>
+  <Opcion>En dos</Opcion>
+  <Opcion>En cuatro</Opcion>
+  <Opcion correcta>En las cinco</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-semantico/de-l" paso="caja" />
+
+Son fallos corrientes. Nadie multiplica un texto por un número a propósito, y un nombre que no se ha declarado suele ser una errata.
+
+  </Respuesta>
+</Predice>
+
+El árbol dice qué hay dentro de qué, y para él todo eso está bien. En este capítulo escribiremos lo que encuentra los fallos de esta clase. Recorre el árbol dos veces. En la primera une cada nombre con su declaración, y en la segunda averigua de qué tipo es cada expresión.
+
+## Reglas que miran a otra parte del programa
+
+<Desarrolla tema="lo-que-la-gramatica-no-dice" />
+
+En <C id="gramaticas" /> quedó pendiente un trabajo. La regla que lee un nombre es la misma en todo el programa, y que el nombre valga o no depende de lo que se haya escrito antes, quizá muy lejos. Una gramática libre de contexto no puede mirar allí. Las demás reglas de esta clase son parecidas. En L no se puede repetir un nombre en el mismo bloque, ni cambiar una variable que se declaró con `sea`, ni llamar a una función con argumentos de más. Los tipos tienen que encajar.
+
+En C hay otra más, porque un `break` solo puede estar dentro de un bucle o de un `switch` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.8.7.4, ¶1" />. Esa sí cabría en la gramática. Habría que escribir dos veces las reglas de las sentencias, unas para dentro de los bucles y otras para fuera, y es más corto comprobarlo después. La norma pone la gramática de cada cosa en un párrafo que se titula *Syntax*, y lo que hay que cumplir además, en otro, *Constraints*. El compilador tiene que avisar si se incumple cualquiera de los dos <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.1.3, ¶1" />.
+
+Todas estas reglas tienen algo en común. Se puede saber si un programa las cumple sin ejecutarlo, y juntas son su <Define id="semantica-estatica">semántica estática</Define>. Comprobarlas es el *análisis semántico*, la última ocasión de rechazar un programa antes de traducirlo <F id="06-2012-stanford-cs143-18-semantic-analysis" en="pág. 1" />.
+
+## A cuál de todas las `x`
+
+<Desarrolla tema="ambito-lexico" />
+
+El primer recorrido tiene que contestar a una sola pregunta. Cuando aparece un nombre, ¿de qué declaración es? Si cada nombre se declarase una vez no habría nada que pensar. Aquí hay tres variables que se llaman igual, y el programa es correcto.
+
+<Codigo ejemplo="analisis-semantico/en-c" archivo="sombra.c" region="cuenta" />
+
+<Predice id="cuenta-de-cinco" pregunta="¿Cuánto devuelve `cuenta(5)`?" ejemplo="analisis-semantico/en-c" paso="sombra">
+  <Opcion>201, porque dentro de la función solo hay una `x`</Opcion>
+  <Opcion correcta>106</Opcion>
+  <Opcion>11</Opcion>
+  <Respuesta>
+
+`antes` coge el 1 de la `x` de fuera, porque en esa línea la de `cuenta` todavía no se ha declarado. La `x` de la suma final es la segunda, que vale 5. La tercera, la del `100`, desapareció al cerrar las llaves del `if`, y lo que queda de ella es el 100 que se guardó en `n`.
+
+  </Respuesta>
+</Predice>
+
+La regla es la misma en C y en L. Se mira en el bloque que rodea al uso. Si antes que él no se ha declarado allí ese nombre, se mira en el de fuera, y así hasta encontrarlo <F id="06-2021-nystrom-crafting-interpreters-11-resolving-and-binding" en="§11.1" />. Esa regla habla del texto y no de lo que se ha ejecutado, así que cada uso tiene una declaración y es la misma siempre. Se llama <T id="ambito-lexico">ámbito léxico</T>, y averiguar la declaración de cada uso es la <Define id="resolucion-de-nombres">resolución de nombres</Define>.
+
+En los rayos X, señala cada `x` del código y mira qué se enciende en el ensamblador.
+
+<RayosX id="rx-a-que-x-se-refiere" />
+
+De las tres solo ha quedado un nombre, el de la global. Las otras dos son sitios de la pila, `-8(%rbp)` y `-4(%rbp)`. El compilador ha decidido de cuál era cada uso, y el procesador no tendrá que buscar nada.
+
+Para aplicar la regla basta con una pila de ámbitos. Al abrir un bloque se pone encima una tabla vacía. Lo que se declara se apunta en la de arriba, y un nombre se busca empezando por esa y bajando. Al cerrar el bloque, su tabla se quita.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="nombres.ts" region="busca" />
+
+Todo lo que hay que saber de la regla está en ese bucle. Se queda con el más interior porque empieza por el final de la lista. Y se queda con el anterior porque lo que viene después en el texto aún no se ha apuntado.
+
+## Primero el valor y después el nombre
+
+El resto del resolutor es un recorrido del árbol que va abriendo, apuntando y buscando.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="nombres.ts" region="recorre" llamadas={['primero el valor', "case 'bloque'", "case 'para'", 'default']}>
+  1. El valor se recorre cuando el nombre nuevo todavía no está en la pila.
+  2. Un bloque es un ámbito.
+  3. Un `para` es otro, con su variable dentro.
+  4. Las sumas, las llamadas y todo lo demás no declaran nada. Se mira dentro de ellas y ya está.
+</Codigo>
+
+Vamos a verlo con dos funciones. La primera devuelve otra, que cuenta cuántas veces la llaman.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="visitas.l" />
+
+A la derecha de cada paso está la pila. Cada par de llaves es un ámbito, y el primero es el del programa.
+
+<Salida ejemplo="analisis-semantico/de-l" paso="pasos" />
+
+Hay dos `n`. La de la línea 2 y la de la línea 14 no se ven nunca a la vez, y el resolutor no las confunde porque cuando llega a la segunda ya ha quitado el ámbito en el que estaba la primera. Fíjate también en `principal`. Su nombre se apunta al final, cuando ya se ha recorrido el cuerpo, y lo mismo pasa con todas las funciones. Una función de L no se ve a sí misma, y por eso en L no hay recursión.
+
+<Instrumento id="ins-resolutor-de-nombres-de-l" escena="tres-ambitos" />
+
+Que primero vaya el valor y luego el nombre es una decisión, y no todos los lenguajes toman la misma. Mira este programa de C.
+
+<Codigo ejemplo="analisis-semantico/en-c" archivo="suya.c" resalta="4" />
+
+<Predice id="x-mas-uno" pregunta="En la línea marcada, ¿qué `x` se lee para sumarle 1?">
+  <Opcion>La de fuera, que vale 5</Opcion>
+  <Opcion correcta>La que se está declarando en esa línea</Opcion>
+  <Opcion>Ninguna, porque no compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-semantico/en-c" paso="suya" />
+
+Compila con los dos, y los dos avisan de que se usa sin haberle dado un valor. El aviso de que la primera `x` no se usa dice lo mismo desde el otro lado.
+
+En C el ámbito de una variable empieza en cuanto se acaba de escribir su nombre y su tipo, antes del igual <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.1, ¶7" />. Sirve para cosas como `malloc(sizeof *p)` en la línea que declara `p`.
+
+  </Respuesta>
+</Predice>
+
+Este es el mismo programa en L. Debajo, a la izquierda está el sitio de cada uso de `x`, con su línea y su columna, y a la derecha el de la declaración que le toca.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="suya.l" />
+
+<Salida ejemplo="analisis-semantico/de-l" paso="suya" />
+
+La de la línea 4 va con la 2, porque el nombre nuevo aún no se ha apuntado cuando se recorre su valor.
+
+Buscar un nombre puede salir mal de una manera, que no esté. Declararlo, de otra, que ya hubiera uno en el mismo ámbito. Si está en uno de más afuera no pasa nada, porque taparlo es legal. En C, GCC avisa de eso cuando se le pide con `-Wshadow`. Queda comprobar que nadie cambie lo que no se puede cambiar.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="nombres.ts" region="asigna" />
+
+Son tres de los cinco errores del principio.
+
+## Lo que se apunta de cada nombre
+
+<Desarrolla tema="tabla-de-simbolos" />
+
+De cada declaración se guarda una ficha.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="nombres.ts" region="simbolo" />
+
+El conjunto de esas fichas, con la manera de encontrarlas por su nombre, es la <Define id="tabla-de-simbolos">tabla de símbolos</Define>. El tipo se añadirá en el segundo recorrido.
+
+La nuestra tiene una tabla por ámbito, puestas en una pila. Es fácil de escribir, y para llegar a una variable global desde un bloque muy metido hay que mirar todas las de en medio. Otra manera es tener una sola para todo el programa, en la que cada nombre lleva la lista de sus declaraciones con la más interior delante. Buscar es inmediato. Lo que cuesta es cerrar un bloque, porque hay que recorrerla quitando lo suyo <F id="06-2012-stanford-cs143-18-semantic-analysis" en="pág. 13" />. Y si el compilador está escrito sin variables que cambien, la tabla es una lista a la que se le van poniendo cosas delante. Para salir de un bloque se vuelve a la lista de antes, que nadie ha tocado <F id="06-2010-mogensen-basics-of-compiler-design" en="§4.2.2, pág. 115" />.
+
+Los objetos que deja un compilador también llevan una tabla de símbolos, y es otra cosa. Esto es lo que hay en el objeto de `sombra.c`.
+
+<Salida ejemplo="analisis-semantico/en-c" paso="objeto" />
+
+De las tres `x` ha llegado una. Aquella tabla es para el enlazador, que solo necesita los nombres que se ven desde otros archivos, y de sus tipos no dice nada (<C id="archivos-objeto" />). La del análisis semántico tiene también las variables locales y los parámetros, y se tira cuando el compilador acaba.
+
+## El mismo programa, según quién lo lea
+
+<Desarrolla tema="resolver-antes-de-ejecutar" />
+
+En las funciones que se guardan para llamarlas después es donde más se nota la regla de cada lenguaje. En C++, `informa` es una función que escribe `clima`. Se crea antes de que se declare la segunda.
+
+<Codigo ejemplo="analisis-semantico/clima" archivo="clima.cpp" llamadas={['[&]', 'const char *clima = "lluvia"']}>
+  1. Una función sin nombre, que puede usar las variables que tiene alrededor.
+  2. Otra variable. La primera sigue ahí, tapada.
+</Codigo>
+
+<Predice id="segunda-llamada" pregunta="La segunda llamada a `informa` está debajo de `lluvia`. ¿Qué escribe?">
+  <Opcion correcta>`sol`</Opcion>
+  <Opcion>`lluvia`</Opcion>
+  <Opcion>Nada, no compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-semantico/clima" paso="cpp" />
+
+Dentro de `informa`, la declaración anterior más cercana es la de fuera. Que se la llame antes o después no cambia el texto que tiene alrededor. La tercera línea es la del `puts` del final, que está fuera de la función y detrás de la segunda declaración.
+
+  </Respuesta>
+</Predice>
+
+Para saber cómo lo entiende L, le damos el mismo programa al resolutor.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="clima.l" />
+
+<Salida ejemplo="analisis-semantico/de-l" paso="clima" />
+
+El uso de la línea 4 va con la declaración de la línea 2, como en C++. En otros lenguajes, el programa traducido palabra por palabra hace otra cosa.
+
+<Comparativa titulo="Qué hace `informa` en cada lenguaje">
+
+| Lenguaje | Primera llamada | Segunda llamada | Su regla |
+|---|---|---|---|
+| L, C++ y Rust | <Epi c="observacion">`sol`</Epi> | <Epi c="observacion">`sol`</Epi> | Vale la declaración anterior |
+| JavaScript | <Epi c="observacion">Error</Epi> | No llega | Una `const` ocupa su bloque entero, y no se puede leer hasta su línea |
+| Python | <Epi c="observacion">Error</Epi> | No llega | Lo que se asigna en una función es suyo en toda ella |
+| Java | <Epi c="observacion">No compila</Epi> | No compila | Una variable local no puede tapar a otra |
+| Bash | <Epi c="observacion">`sol`</Epi> | <Epi c="observacion">`lluvia`</Epi> | Vale la última que se haya declarado al ejecutar |
+
+</Comparativa>
+
+En JavaScript y en Python, la `clima` de dentro ya es la buena en la primera llamada, aunque su línea esté más abajo. Todavía no tiene valor, y los dos se quejan de eso.
+
+<Salida ejemplo="analisis-semantico/clima" paso="js" />
+
+<Salida ejemplo="analisis-semantico/clima" paso="python" />
+
+Bash tiene *ámbito dinámico*. No mira dónde está escrita la función. Mira qué variables hay vivas cuando la llaman, y eso depende de quién la llame y de en qué momento. El primer Lisp también era así, y hasta Scheme, más de diez años después, no se arregló <F id="06-2023-krishnamurthi-plai-3ed-v3-2-5" en="pág. 52" />.
+
+Se puede tener la segunda columna de Bash sin querer. Un intérprete que no resuelve los nombres los busca mientras ejecuta, y si guarda cada bloque en una tabla a la que va añadiendo cosas, la segunda vez que `informa` busque `clima` encontrará en ella la nueva. Nystrom tropieza con eso en su libro y lo arregla con un resolutor como este, que busca una vez, antes de empezar, y deja apuntado lo que encuentra <F id="06-2021-nystrom-crafting-interpreters-11-resolving-and-binding" en="§11.1 y §11.2" />. De paso se ahorra trabajo, porque un nombre que está en un bucle de mil vueltas se busca una vez en lugar de mil.
+
+## Un sitio para cada variable
+
+<Desarrolla tema="ranuras-y-capturas" />
+
+Quien ejecute el programa no necesita los nombres para nada. Necesita saber dónde está guardada cada variable. En L, una función que está en marcha tiene una lista de valores, y el resolutor le da a cada variable su lugar en ella, su *ranura*.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="nombres.ts" region="crea" />
+
+Al salir de un bloque, las ranuras que ocupaba quedan libres.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="nombres.ts" region="en-ambito" />
+
+<Predice id="ranura-de-n" pregunta="En `principal`, `portada` va en la ranura 0. Un `para` ocupa dos que no se ven, para saber por dónde va y dónde acaba, y después van `i` y `frase`. ¿En qué ranura va la `n` del final?">
+  <Opcion>En la 5</Opcion>
+  <Opcion correcta>En la 1</Opcion>
+  <Opcion>En la 3</Opcion>
+  <Respuesta>
+
+Cuando se declara, el `para` ya ha terminado y ha dejado libres la 1, la 2, la 3 y la 4.
+
+  </Respuesta>
+</Predice>
+
+La función sin nombre que devuelve `contador` no tiene variables propias. Usa `n` y `nombre`, que son de `contador`. Una variable está *capturada* si la usa una función escrita dentro de la suya. Hay que saberlo porque `contador` termina y devuelve esa función, y lo normal es que al terminar una función se pierda lo que había en sus ranuras. Las capturadas tienen que durar más, así que habrá que guardarlas en otro sitio.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="nombres.ts" region="captura" resalta="6" />
+
+La línea marcada es para cuando hay una función en medio. Si `a` tiene dentro a `b`, y `b` a `c`, y `c` usa una variable de `a`, también la captura `b`, aunque no la nombre. Es ella la que crea a `c`, y tiene que tener la variable para poder dársela.
+
+Esta es la cuenta completa de las tres funciones de `visitas.l`, y la lámina la dibuja sobre los ámbitos.
+
+<Salida ejemplo="analisis-semantico/de-l" paso="tabla" />
+
+<Lamina id="lam-ambitos-y-ranuras" />
+
+Las ranuras y las marcas las usan después todos los que ejecutan L, cada uno a su manera. El <C id="interprete">intérprete</C> guarda aparte las capturadas, la <C id="maquina-virtual">máquina virtual</C> convierte cada ranura en un número dentro de una orden, y <C id="bajar-a-llvm" /> les reserva sitio en la pila o fuera de ella según tengan la marca o no.
+
+## Reglas con una raya en medio
+
+<Desarrolla tema="reglas-de-tipos-como-juicios" />
+
+Queda el segundo recorrido. Cada expresión tiene un tipo, y el de una suma sale de los de sus dos lados. Es lo que se llama <Define id="comprobacion-de-tipos">comprobación de tipos</Define>. Se puede contar con palabras, y para las cuatro cosas que hace L daría igual. Con un lenguaje de verdad las palabras se quedan cortas enseguida, así que los libros usan una escritura propia. Así se dice que la suma de dos enteros es un entero.
+
+$$
+\frac{\Gamma \vdash a : \texttt{Ent} \qquad \Gamma \vdash b : \texttt{Ent}}{\Gamma \vdash a + b : \texttt{Ent}}
+$$
+
+La raya se lee «si pasa lo de arriba, entonces pasa lo de abajo». Los dos puntos se leen «es de tipo». La letra griega $\Gamma$, *gamma*, es la lista de las variables que se conocen, cada una con su tipo, y $\vdash$ quiere decir «sabiendo eso». La frase entera sería que si, con lo que sabemos de las variables, `a` es `Ent` y `b` es `Ent`, entonces `a + b` es `Ent`. A cada una de las tres partes se la llama *juicio*, a las de arriba *premisas*, y a la de abajo *conclusión* <F id="06-2014-cmu-15411-pfenning-12-static-semantics" en="§5 y §9" />.
+
+<Diseccion id="dis-una-regla-de-tipos" />
+
+Un número no necesita premisas. Un nombre tiene una, que esté en la lista.
+
+$$
+\frac{}{\Gamma \vdash 2 : \texttt{Ent}}
+\qquad\qquad
+\frac{(x : T) \in \Gamma}{\Gamma \vdash x : T}
+$$
+
+Con estas reglas se puede demostrar de qué tipo es una expresión. Se escribe abajo, encima de ella las premisas que pide su regla, encima de cada premisa las suyas, y se acaba cuando arriba ya no queda nada que demostrar. Si `precio` es un `Ent`, para `precio * 2 > 10` sale esto.
+
+<Salida ejemplo="analisis-semantico/de-l" paso="deriva" />
+
+Se llama *derivación*, y si la giras es el árbol de la expresión, con un juicio en cada nodo. Con `precio * 2.0` no sale, porque ninguna regla de la multiplicación tiene un `Ent` a un lado y un `Num` al otro.
+
+<Salida ejemplo="analisis-semantico/de-l" paso="deriva-mal" />
+
+Donde tendría que ir el tipo hay un `?`. La línea de abajo del todo se queda sin demostrar, aunque nuestro programa la escriba, porque le falta una premisa. De por qué la escribe hablaremos cuando lleguemos a los mensajes de error.
+
+Lo bueno de escribirlas así es que cada regla se convierte en código sin pensar mucho. Se lee de abajo arriba. Para saber el tipo de `a + b` hay que preguntar por el de `a` y el de `b`, y preguntar es llamar a la misma función con un trozo más pequeño <F id="06-2014-cmu-15411-pfenning-12-static-semantics" en="§6 y §10" />.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="comprueba.ts" region="binaria" llamadas={['nodo.hijos.map', 'const bien', "sale !== 'lo mismo'"]}>
+  1. Las premisas. `valor` devuelve el tipo de cada lado.
+  2. ¿Se cumplen? Los dos lados son iguales y el operador los admite.
+  3. La conclusión.
+</Codigo>
+
+La $\Gamma$ de las reglas es aquí un `Map`, de cada símbolo a su tipo. Como el resolutor ya ha unido cada uso con su símbolo, buscar el tipo de una variable es mirar en ese `Map`, y da igual que haya tres que se llamen igual.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="comprueba.ts" region="nombre" />
+
+## Las reglas de L
+
+<Desarrolla tema="comprobador-de-tipos-de-l" />
+
+Las de los operadores caben en una tabla, y el código de antes las saca de ahí.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="tipos.ts" region="operadores" />
+
+En L no se mezclan enteros y reales. `precio * dias`, con un `Num` y un `Ent`, no pasa.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="mezcla.l" />
+
+<Salida ejemplo="analisis-semantico/de-l" paso="mezcla" />
+
+Se arregla con `num(dias)`. C lo convertiría sin decir nada. Es más cómodo, y también es la manera de perder cifras sin enterarse, porque un `Ent` de más de 53 bits no siempre cabe en un `Num` (<C id="coma-flotante" />).
+
+Las demás reglas son estas.
+
+<Comparativa titulo="Qué tiene que cumplir cada cosa">
+
+| Cosa | Qué se le pide | Qué tipo tiene |
+|---|---|---|
+| `sea x = e;` | Que `e` dé un valor | `x` se queda con el de `e` |
+| `var x = e;` | Lo mismo, y que ese tipo no lleve funciones dentro | El de `e` |
+| `x = e;` | Que `e` sea del tipo de `x` | |
+| `si c { … }` | Que `c` sea un `Bool`. Un número no vale | |
+| `para i en a..b { … }` | Que `a` y `b` sean `Ent` | `i` es `Ent` |
+| `f(a, b)` | Un argumento por parámetro, cada uno del suyo | El que devuelve `f` |
+| `p.vx` | Que `p` sea una estructura y tenga ese campo | El del campo |
+| `Punto { x: 1.0 }` | Todos los campos, una vez cada uno | `Punto` |
+| `p con { x: 1.0 }` | Que `p` sea una estructura con esos campos | El de `p` |
+| `fn(a: T) -> R { … }` | Que se devuelva un `R` por todos los caminos | `fn(T) -> R` |
+
+</Comparativa>
+
+Las sentencias no tienen tipo. De una asignación o de un `si` solo se puede decir que está bien, y eso es lo que concluye su regla. En el código, el tipo de una expresión se pregunta, y en una sentencia ya se sabe cuál tiene que salir y se exige.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="comprueba.ts" region="valor" />
+
+De `devuelve e;` se sabe por la cabecera de la función, que es lo primero que se lee de ella. El comprobador la guarda mientras recorre el cuerpo.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="comprueba.ts" region="sale" />
+
+Queda por decir cuándo son iguales dos tipos.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="medidas.l" />
+
+<Predice id="metros-y-pies" pregunta="`Metros` y `Pies` tienen los mismos campos. ¿Acepta L este programa?">
+  <Opcion>Sí, porque por dentro son iguales</Opcion>
+  <Opcion correcta>No, porque son dos tipos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-semantico/de-l" paso="medidas" />
+
+L mira si los dos salen de la misma declaración, y así un descuido con las unidades es un error de tipos.
+
+  </Respuesta>
+</Predice>
+
+Hay lenguajes que comparan los tipos por dentro, campo a campo, y otros, por su nombre <F id="06-2012-stanford-cs143-18-semantic-analysis" en="pág. 10 y 11" />. {/* sin enlazar: tipo nuevo */}En C, ponerle otro nombre a `double` con `typedef` da un sinónimo y no un tipo nuevo <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.9, ¶3" />. Este programa, que suma cien metros a unos pies, compila sin un aviso.
+
+<Codigo ejemplo="analisis-semantico/en-c" archivo="medidas.c" />
+
+El tipo de una función no tiene nombre. En L se comparan sus parámetros y lo que devuelven, y para todo lo demás se mira si es el mismo.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="tipos.ts" region="encaja" />
+
+La regla más rara de la tabla es la de `var`. Para ver de dónde sale, mira este programa de JavaScript, que no la tiene.
+
+<Codigo ejemplo="analisis-semantico/tarde" archivo="vuelta.js" />
+
+<Predice id="funcion-en-var" pregunta="¿Qué escribe?">
+  <Opcion>2</Opcion>
+  <Opcion>3</Opcion>
+  <Opcion correcta>Un error, porque se llama a sí misma sin parar</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-semantico/tarde" paso="vuelta" />
+
+La segunda función usa la variable `f`, con lo que tenga cuando se la llame. Y en ese momento `f` ya es ella.
+
+  </Respuesta>
+</Predice>
+
+Escrito en L, el comprobador no lo deja pasar.
+
+<Salida ejemplo="analisis-semantico/de-l" paso="vuelta" />
+
+Una función de L no puede nombrarse a sí misma, y con una variable que guardase funciones habría una manera de darle la vuelta a eso. Todos los programas de L terminan, y dejaría de ser verdad.
+
+En el instrumento, cada nodo del árbol tiene la regla que se le ha aplicado y lo que ha salido de cada premisa.
+
+<Instrumento id="ins-comprobador-de-tipos-de-l" escena="entero-mas-real" />
+
+## Qué `max` se llama
+
+<Desarrolla tema="sobrecarga-resuelta-al-compilar" />
+
+`texto`, `abs`, `min` y `max` valen para varios tipos. Dentro hay una función por tipo, porque comparar dos enteros y comparar dos reales son instrucciones distintas del procesador, y todas se llaman igual. Christopher Strachey llamó a esto *polimorfismo ad hoc* en 1967, y puso de ejemplo los operadores aritméticos <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§3.6.4" />. Hoy se dice más *sobrecarga*.
+
+Cuando el comprobador llega a una de estas llamadas ya sabe el tipo de los argumentos, y elige.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="comprueba.ts" region="elige" />
+
+Lo que apunta es el nombre de la versión. Esta función usa `max` con dos `Num`.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="factura.l" />
+
+El árbol, después de los dos recorridos, lleva escrito casi todo lo que hace falta para ejecutarlo, el tipo de cada nodo, la declaración de cada nombre y, en la llamada, `max_n`.
+
+<Salida ejemplo="analisis-semantico/de-l" paso="decora" />
+
+Al ejecutar no hay que elegir nada. A cambio, el nombre solo no quiere decir nada, y `sea f = texto;` es un error, porque de las cuatro no se sabe a cuál se refiere.
+
+## Que no falte un `devuelve`
+
+<Desarrolla tema="todos-los-caminos-devuelven" />
+
+Una función que promete un `Texto` tiene que devolver uno, pase lo que pase.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="signo.l" />
+
+<Predice id="tres-preguntas" pregunta="Un número es mayor que cero, menor o cero, así que una de las tres condiciones se cumple siempre. ¿Lo acepta el comprobador?">
+  <Opcion>Sí</Opcion>
+  <Opcion correcta>No, dice que hay un camino que no devuelve nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-semantico/de-l" paso="signo" />
+
+La regla no mira qué dicen las condiciones.
+
+  </Respuesta>
+</Predice>
+
+Esto es todo lo que mira el comprobador.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="comprueba.ts" region="devuelve" />
+
+Un bloque devuelve si alguna de sus sentencias lo hace. Un `si` devuelve cuando tiene `sino` y devuelven sus dos ramas. En `signo` ninguno de los tres tiene `sino`, así que para `devuelve`, detrás del tercero se puede seguir. Hay que quitar la última pregunta y dejar solo su `devuelve "cero";`.
+
+Se podría intentar que entendiera las condiciones. Con estas tres no sería difícil, y siempre habría otras con las que no podría, porque saber si una condición cualquiera se cumple alguna vez es una pregunta que ningún programa contesta en todos los casos (<C id="lo-indecidible" />). La regla corta tiene otra ventaja. Quien escribe el programa puede aplicarla él, y saber si le van a decir que no. En Java y en Rust es igual, y la misma función se rechaza.
+
+<Salida ejemplo="analisis-semantico/caminos" paso="java" />
+
+C es más blando. Llegar a la llave de cierre sin haber devuelto nada está permitido, y lo que no está definido es usar después el resultado <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.9.2, ¶13" />. GCC y Clang avisan y compilan.
+
+<Salida ejemplo="analisis-semantico/caminos" paso="c" />
+
+Hay otra regla que se comprueba siguiendo los caminos, y es que una variable tenga valor antes de que alguien la lea. En L no hace falta, porque no se puede declarar una sin darle el suyo. En Java sí se puede, y el compilador mira que todos los caminos que llevan a un uso pasen por una asignación.
+
+<Codigo ejemplo="analisis-semantico/caminos" archivo="Mesas.java" />
+
+<Salida ejemplo="analisis-semantico/caminos" paso="sin-valor" />
+
+Dice *might not*, que podría no tenerlo. Las dos reglas son de la misma clase. Piden que algo pase por todos los caminos, y para eso las ramas de un `if` se juntan con un «y». Si se pregunta en cambio si algo puede pasar, como que una variable se use en algún sitio, basta con que ocurra en una de las dos y se juntan con un «o» <F id="06-2014-cmu-15411-pfenning-12-static-semantics" en="§3 y §4" />.
+
+## Un error y un solo aviso
+
+<Desarrolla tema="mensajes-de-error-utiles" />
+
+El único fallo de este programa está en la línea 2.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="cascada.l" />
+
+De la multiplicación no sale ningún tipo. ¿Qué se apunta para `precio`, entonces? Si se apunta uno que no encaja con nada, falla también todo lo que usa `precio`, y lo que usa lo que usa `precio`.
+
+<Salida ejemplo="analisis-semantico/de-l" paso="cascada-sin" />
+
+Quien lee eso no sabe por dónde empezar. Nuestro comprobador tiene un tipo más, `ERROR`, que en los mensajes es un `?` y que encaja con todo. Está en la primera línea de `encaja`. Lo que toca algo que ya se ha señalado se da por bueno, y queda un aviso <F id="06-2010-mogensen-basics-of-compiler-design" en="ejercicio 6.3, pág. 144" />.
+
+<Salida ejemplo="analisis-semantico/de-l" paso="cascada" />
+
+Otra manera es suponer qué tipo se quería y seguir con ese. Si la suposición es mala salen errores que no existen, y por eso a los que vienen detrás del primero hay que hacerles menos caso <F id="06-2010-mogensen-basics-of-compiler-design" en="§6.5, pág. 136" />.
+
+Lo demás que hace falta para que un mensaje se entienda ya lo tenemos en la mano. El sitio está en el nodo. Lo que se esperaba y lo que hay son los dos tipos que no encajaron. Y qué regla se ha incumplido se sabe, porque cada `avisa` está en una premisa. «Tipos incompatibles» obliga a volver al programa y adivinar. «El argumento 1 es `Metros`, y hay `Pies`» casi dice qué hay que escribir. GCC, además, pone debajo de cada lado el tipo que tiene.
+
+<Salida ejemplo="analisis-semantico/tarde" paso="tres-c" />
+
+## El árbol que ve Clang
+
+<Desarrolla tema="arbol-decorado-de-clang" />
+
+Un compilador de verdad hace lo mismo con más reglas, y Clang deja verlo. Esta función suma un `int` y un `double`.
+
+<Codigo ejemplo="analisis-semantico/en-c" archivo="media.c" />
+
+Con `-Xclang -ast-dump` escribe su árbol, un nodo por línea <F id="06-2026-clang-introduction-to-ast" en="«Examining the AST»" />. Los números con almohadilla los hemos puesto nosotros en lugar de las direcciones de memoria de cada nodo, que son largas y cambian cada vez.
+
+<Salida ejemplo="analisis-semantico/en-c" paso="media" />
+
+Son once nodos, y cuatro de ellos no los has escrito tú. Los `ImplicitCastExpr` son conversiones que pide la norma y añade Clang. `IntegralToFloating` pasa un entero a real, y hay dos, uno para `a` y otro para el 2. `LValueToRValue` es leer una variable. Lo que en L es un error, en C es un nodo más.
+
+<Diseccion id="dis-un-uso-en-el-arbol-de-clang" />
+
+Volviendo a la función de las tres `x`, estas son las líneas en las que aparecen.
+
+<Salida ejemplo="analisis-semantico/en-c" paso="arbol" />
+
+Hay tres `VarDecl`, la 1, la 3 y la 4. En cada `DeclRefExpr` está el número de la suya. El primer uso va con la 1, el de dentro del `if`, con la 4, y el de la suma, con la 3. Es lo que hacía nuestro resolutor, y cuando no se entiende por qué un programa usa la variable que usa, el árbol lo dice.
+
+## Lo que se queda para la ejecución
+
+<Desarrolla tema="estatico-y-dinamico" />
+
+`"tres" * 2` no pasa en L ni en C. En otros lenguajes sí, y cada uno hace una cosa. <Epi c="observacion">En Python sale `trestres`</Epi>, porque multiplicar un texto es repetirlo. <Epi c="observacion">En JavaScript, `NaN`</Epi>, porque intenta leer un número en `tres` y no lo hay. Los dos deciden al llegar a esa línea, mirando el valor que tienen delante. Son comprobaciones *dinámicas*, y las nuestras, *estáticas*.
+
+Se nota cuando la línea mala está en un sitio por el que se pasa poco.
+
+<Codigo ejemplo="analisis-semantico/tarde" archivo="tarde.py" />
+
+<Salida ejemplo="analisis-semantico/tarde" paso="python" />
+
+Con tres personas ha ido bien. El fallo estaba desde el primer día y ha aparecido con trescientas. El comprobador de L lo habría visto sin ejecutar nada, y también ve los que no van a pasar nunca.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="nunca.l" />
+
+<Salida ejemplo="analisis-semantico/de-l" paso="nunca" />
+
+Ese programa habría funcionado, porque la primera línea no se ejecuta. Un comprobador estático rechaza programas que irían bien, y a cambio, si acepta uno, ninguna operación se encontrará con un valor de otra clase <F id="06-2023-krishnamurthi-plai-3ed-v3-2-5" en="pág. 142" />. Que lo segundo sea verdad en L hay que demostrarlo, y lo haremos en <C id="semantica-formal">el capítulo siguiente</C>.
+
+Tampoco ve todo lo que puede ir mal.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="tope.l" />
+
+<Salida ejemplo="analisis-semantico/de-l" paso="tope" />
+
+Los dos lados de la suma son `Ent`, y el resultado también lo sería si cupiera. No cabe, y al ejecutarlo se para con un error. El tipo dice qué clase de valor hay, y cuál es se sabe al llegar. Lo mismo pasa con dividir por cero <F id="06-2012-stanford-cs143-18-semantic-analysis" en="pág. 4" />. En este caso los números están a la vista y un compilador podría avisar. Si vinieran del teclado, no podría.
+
+Con esto sabemos qué programas de L están bien escritos. Lo que hace cada uno todavía no lo ha dicho nadie. Cuando `cola + 1` no cabe, ¿por qué se para en lugar de dar la vuelta, como en un `unsigned` de C? Para contestar hay que escribir también las reglas de la ejecución.
+
+## Ejercicios
+
+<Ejercicio id="ranuras-a-mano" titulo="Las ranuras de un reparto" tipo="lapiz">
+
+Una función reparte `total` monedas entre unos amigos y devuelve otra, que dice cuántas le tocan a cada uno.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="reparto.l" />
+
+Escribe qué ranura le toca a cada variable de `reparto`, cuáles están capturadas y qué captura cada una de las dos funciones de dentro.
+
+<Pista>
+
+Lleva la pila de ámbitos en un papel. Al salir del bloque del `si`, su ranura queda libre.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="analisis-semantico/de-l" paso="reparto" />
+
+`justo` y `sobra` van en la misma, la 3, porque nunca existen a la vez. Las dos están capturadas, y no hay ningún lío, porque las capturadas no se quedan en su ranura.
+
+`amigos` y `total` no están capturadas, aunque se usen para calcular `parte` y `sobra`. Las cuentas se hacen en `reparto`, y las funciones de dentro solo usan el resultado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="derivar" titulo="Demostrar un tipo" tipo="lapiz">
+
+Con `dias` de tipo `Ent` y `precio` de tipo `Num`, escribe la derivación de `no (dias == 0) y precio < 9.5`.
+
+Después cambia `9.5` por `9`. ¿En qué juicio se atasca, y cuáles quedan bien?
+
+<Pista>
+
+Empieza por abajo y por lo último que se hace. En esta expresión es el `y`, así que las dos premisas son sus dos lados.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="analisis-semantico/de-l" paso="deriva-ejercicio" />
+
+Con un `9`, que es `Ent`, no hay regla para `precio < 9`. Todo el lado izquierdo del `y` sigue estando bien. El juicio de abajo no se puede escribir, porque le falta una premisa. Un comprobador que siga después del error diría que el conjunto es un `Bool`, y es razonable. Un `<` da un `Bool` sea lo que sea lo que se compara, y así el error no llega más abajo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="falla-en-una-rama" titulo="Un tipo que falla en una sola rama" tipo="instrumento">
+
+Escribe en el instrumento una función que devuelva un `Num`, con un `si` dentro, de manera que una regla de tipos falle en una de las dos ramas y en la otra no.
+
+Mira qué premisa aparece marcada. ¿Se queja también de que falta un `devuelve`?
+
+<Pista>
+
+Un número sin punto es un `Ent`.
+
+</Pista>
+
+<Solucion>
+
+Por ejemplo, esta, con el precio de alquilar algo unos días y un máximo de cien.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="ramas.l" />
+
+<Salida ejemplo="analisis-semantico/de-l" paso="ramas" />
+
+La que falla es la premisa de `devuelve 100;`, porque la función prometía un `Num`. Se arregla con `100.0`. De que falte un `devuelve` no se queja. Esa regla solo mira si lo hay, y lo hay en los dos caminos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-leer" titulo="Variables que nadie lee" tipo="codigo">
+
+Añade al resolutor un aviso para las variables locales que se declaran y no se usan. Pruébalo con este programa, en el que sobran dos.
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="olvidos.l" />
+
+<Pista>
+
+El resolutor ya guarda en `usos` a qué símbolo va cada uso. Te falta saber qué símbolos no aparecen ahí.
+
+</Pista>
+
+<Pista>
+
+Una de las dos sí aparece. ¿Qué clase de nodo es su uso?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="analisis-semantico/de-l" archivo="olvidos.ts" region="olvidos" />
+
+<Salida ejemplo="analisis-semantico/de-l" paso="olvidos" />
+
+`ultima` sale en `usos`, porque se le asigna un valor en cada vuelta. Pero nadie lo lee, y darle valores a algo que no se lee es tan inútil como no usarlo. Por eso se separan las dos clases de uso.
+
+`mesas` no se cambia nunca y está declarada con `var`. Con las mismas dos listas se podría avisar también de eso.
+
+Los parámetros se dejan fuera. Una regla de L tiene que recibir una partícula y un tiempo aunque no use el tiempo, y para ella el aviso saldría siempre.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="con-recursion" titulo="Si L tuviera recursión" tipo="diseno">
+
+Quieres que en L se pueda escribir `fn factorial(n: Ent) -> Ent { … }` con `factorial(n - 1)` dentro. Di qué hay que cambiar en el resolutor y qué en el comprobador de tipos. Piensa también en dos funciones que se llaman la una a la otra, y en una función sin nombre guardada con `sea`.
+
+¿Qué se pierde?
+
+<Pista>
+
+Para comprobar una llamada hace falta el tipo de la función. ¿Se puede saber sin haber mirado el cuerpo?
+
+</Pista>
+
+<Solucion>
+
+En el resolutor basta con cambiar el orden y apuntar el nombre antes de recorrer el cuerpo. Las globales no se capturan, así que no hay nada más que tocar.
+
+En el comprobador, el tipo se apunta después de mirar el cuerpo, y hay que hacerlo antes. Se puede, porque en L los parámetros llevan el tipo escrito, y lo que se devuelve, también. Si hubiera que deducir lo que devuelve a partir del cuerpo, y el cuerpo la llamara, haría falta algo más (<C id="inferencia-de-tipos" />).
+
+Para dos que se llaman la una a la otra no vale ningún orden, porque una de las dos va delante. Lo corriente es recorrer dos veces el nivel superior, la primera para apuntar todos los nombres con sus tipos y la segunda para mirar los cuerpos. Eso tiene una consecuencia. Una función podría llamar a otra que usa un `sea` de más abajo, cuando todavía no se ha calculado. En C se escribe delante la declaración de la que falta, con sus tipos y sin cuerpo, y basta con un recorrido.
+
+En `sea f = fn(n: Ent) -> Ent { devuelve f(n - 1); };` habría que apuntar `f` antes que su valor, y entonces `sea x = x + 1;` leería la `x` nueva, como en C. Se puede hacer una excepción para cuando el valor es una función, o pedir otra palabra para las que se llaman a sí mismas.
+
+Lo que se pierde es que todos los programas de L terminen. Con eso se va también la seguridad de que una regla no puede dejar parada la simulación, y habría que buscar otra manera de cortar la que no acaba. La regla que prohíbe guardar funciones en una `var` se quedaría sin motivo, porque estaba para impedir la recursión.
+
+</Solucion>
+
+</Ejercicio>

@@ -22,7 +22,7 @@ export default definirTermino({
       palabra: 'tipado fuerte',
       idioma: 'es',
       aclaracion:
-        'No tiene una definición aceptada. En un texto de Cardelli de 1985 equivale casi a este, y en otro de 1996 llama «fuertemente comprobado» a LISP, que es dinámico.',
+        'No tiene una definición aceptada. Con un texto de Cardelli de 1985, C sería fuerte por ser de tipado estático. En otro de 1996, el propio Cardelli lo pone entre los débiles, y entre los fuertes a LISP, que es dinámico.',
     },
   ],
   lenguajes: {

@@ -27,7 +27,7 @@ export default definirTermino({
       como: 'La norma fija un ancho mínimo para los enteros, y cada implementación decide el suyo. `sizeof` lo dice.',
     },
     java: {
-      como: 'Son ocho y se llaman primitivos, `boolean`, `byte`, `short`, `int`, `long`, `char`, `float` y `double`. Miden lo mismo en todas las máquinas.',
+      como: 'Son ocho y se llaman primitivos, `boolean`, `byte`, `short`, `int`, `long`, `char`, `float` y `double`. Los siete de números miden lo mismo en todas las máquinas.',
     },
     python: {
       noExiste:

@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Un [[tipo|tipo]] del que todavía no se sabe el tamaño ni qué hay dentro. Es el de una clase declarada y no definida, el de un array sin número de elementos y, siempre, `void`.',
   frontera:
-    'Se puede apuntar a él, hacerle referencia y declarar funciones que lo reciban o lo devuelvan. No se puede crear uno, medirlo, mirar dentro ni avanzar un puntero suyo. Destruirlo con `delete` compila en C++23 y puede dejar sin llamar al destructor, y en C++26 no compila.',
+    'Se puede apuntar a él y, salvo con `void`, hacerle referencia y declarar funciones que lo reciban o lo devuelvan. No se puede crear uno, medirlo, mirar dentro ni avanzar un puntero suyo. Destruirlo con `delete` compila en C++23 y puede dejar sin llamar al destructor, y en C++26 no compila.',
   falsosAmigos: [
     {
       palabra: 'clase abstracta',
@@ -21,7 +21,7 @@ export default definirTermino({
   ],
   lenguajes: {
     c: {
-      como: 'Es la base de los tipos opacos. `FILE` se puede usar por puntero sin conocer sus campos.',
+      como: 'Es la base de los tipos opacos. Una biblioteca da punteros a `struct motor` y se guarda para ella los campos.',
       codigo: 'struct motor;\nvoid arrancar(struct motor *m);',
     },
     cpp: {

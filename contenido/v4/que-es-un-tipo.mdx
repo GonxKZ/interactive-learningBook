@@ -21,7 +21,7 @@ Un vector guarda sus elementos en un trozo de memoria. <Epi c="implementacion">E
 
 <Nota titulo="De dónde sale ese número">
 
-Lo escribe glibc, la biblioteca que reparte la memoria. Apunta en una lista los trozos que se liberan, como viste en <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>, y la lista la guarda dentro de los propios trozos, donde estaba la partícula. <Epi c="observacion">Aquí ha escrito encima de `x` la dirección del trozo sin sus tres últimas cifras hexadecimales.</Epi> La dirección cambia cada vez que se ejecuta el programa, y con ella el número. Este programa escribe los dos para compararlos:
+Lo escribe glibc, la biblioteca que reparte la memoria. Apunta en una lista los trozos que se liberan, como viste en <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>, y la lista la guarda dentro de los propios trozos, donde estaba la partícula. <Epi c="observacion">Aquí ha escrito encima de la partícula la dirección del trozo sin sus tres últimas cifras hexadecimales, y en `x` caben ocho de las que quedan.</Epi> La dirección cambia cada vez que se ejecuta el programa, y con ella el número. Este programa escribe los dos para compararlos:
 
 <Codigo ejemplo="que-es-un-tipo/la-caja-crece" archivo="quien.cpp" />
 
@@ -281,7 +281,7 @@ El de C++ no llega a existir.
   </Respuesta>
 </Predice>
 
-El compilador de C++ comprueba todas las líneas de una función corriente, se vaya a pasar por ellas o no. Solo con las plantillas espera a saber los tipos. Python no ha dicho nada porque aún no ha mirado. Si se le escribe algo detrás en la terminal, entra en el `if` y entonces sí:
+El compilador de C++ comprueba todas las líneas de una función corriente, se vaya a pasar por ellas o no. En una plantilla, lo que depende de un tipo que todavía falta espera a que se sepa. Python no ha dicho nada porque aún no ha mirado. Si se le escribe algo detrás en la terminal, entra en el `if` y entonces sí:
 
 <Salida ejemplo="que-es-un-tipo/no-se-ejecuta" paso="python-pasa" />
 
@@ -399,11 +399,11 @@ La lista completa de las conversiones de C++, y cómo apagar las tuyas, está en
 
 Si has oído hablar de tipos, habrás oído que tal lenguaje es «fuertemente tipado» y tal otro no. Antes de discutirlo conviene preguntar qué quiere decir. Hay varias respuestas, y dos de ellas llevan la misma firma.
 
-En 1985, Luca Cardelli y Peter Wegner llamaron *fuertemente tipado* a un lenguaje cuyo compilador garantiza que los programas que acepta se ejecutarán sin errores de tipo, y añadieron que todo lenguaje de tipado estático lo es <F id="05-1985-cardelli-wegner-on-understanding-types-polymorphism" en="§1.2" />. En 1996, Cardelli escribió un repaso de los sistemas de tipos en el que avisa al principio de que va a evitar la expresión, por corriente que sea, porque es ambigua <F id="08-paper-1996-cardelli-type-systems" en="pág. 1" />. En su lugar habla de lenguajes *fuertemente comprobados*, aquellos en los que ningún programa comete un error prohibido, lo impida quien lo impida. LISP lo es, y no comprueba nada antes de ejecutar <F id="08-paper-1996-cardelli-type-systems" en="pág. 4" />. Con la frase de 1985 en la mano no lo sería, porque acepta programas que después se paran con un error de tipos.
+En 1985, Luca Cardelli y Peter Wegner llamaron *fuertemente tipado* a un lenguaje en el que todas las expresiones son coherentes con sus tipos, aunque para conseguirlo haya que comprobar algo al ejecutar, y añadieron que todo lenguaje de tipado estático lo es <F id="05-1985-cardelli-wegner-on-understanding-types-polymorphism" en="§1.2" />. En 1996, Cardelli escribió un repaso de los sistemas de tipos en el que avisa al principio de que va a evitar la expresión, por corriente que sea, porque es ambigua <F id="08-paper-1996-cardelli-type-systems" en="pág. 1" />. En su lugar habla de lenguajes *fuertemente comprobados*, aquellos en los que ningún programa comete un error prohibido, lo impida quien lo impida. LISP lo es, y no comprueba nada antes de ejecutar. C no lo es, y lo pone entre los *débilmente comprobados* <F id="08-paper-1996-cardelli-type-systems" en="pág. 4" />. Pero C es de tipado estático, y para el texto de 1985 eso bastaba para ser fuerte. Son dos respuestas del mismo autor sobre el mismo lenguaje.
 
 La especificación de Java da una tercera. Dice que Java es fuertemente tipado porque sus tipos limitan los valores que puede tener una variable y las operaciones que admiten <F id="09-2026-jls27" en="§4" />. Eso lo hace cualquier lenguaje con tipos, también C.
 
-El mismo lenguaje es fuerte o no lo es según qué texto abras. Es más útil hacer estas tres preguntas, que tienen respuesta:
+Es más útil hacer estas tres preguntas, que tienen respuesta:
 
 <Comparativa titulo="Tres preguntas en lugar de una etiqueta">
 
@@ -428,7 +428,7 @@ Repasa con los tipos en la mano la línea que falla, `std::println("está en {}"
 
 Lo que falla es el momento. `Particula&` promete que ahí hay una partícula, y era verdad cuando se escribió. Dos líneas más abajo ya no, y en el tipo no hay dónde apuntarlo. La pregunta que contesta el compilador es si cada operación encaja con el tipo de lo que recibe. La que habría hecho falta es si ese objeto sigue vivo.
 
-En C++ se puede contestar mientras el programa corre, con un vigilante. `-fsanitize=address` añade comprobaciones a cada acceso a la memoria, y con él el programa se para en la línea del fallo. Del informe, que es largo, estas son las dos líneas que importan:
+En C++ casi siempre se puede contestar mientras el programa corre, con un vigilante. `-fsanitize=address` añade comprobaciones a cada acceso a la memoria, y con él el programa se para en la línea del fallo. Solo mira las líneas por las que pasa, y si el trozo ya se lo ha llevado otro no ve nada raro. Del informe, que es largo, estas son las dos líneas que importan:
 
 <Salida ejemplo="que-es-un-tipo/la-caja-crece" paso="dos-lineas" />
 
@@ -571,9 +571,9 @@ Hay otra clasificación, que dice qué confianzas puedes tomarte con un tipo. La
 
 Un tipo **trivialmente copiable** se puede copiar con `memcpy`, byte a byte, y la copia vale lo mismo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 3" />. Lo son los escalares, los arrays de escalares y las clases hechas de ellos que no tienen funciones virtuales y en las que nadie ha escrito nada especial para copiar ni para destruir. `std::string` no lo es, porque guarda la dirección de su texto, y con una copia de los bytes habría dos cadenas que creerían ser dueñas del mismo.
 
-Uno de **disposición estándar** tiene sus miembros colocados de una manera que se puede describir desde fuera, y sirve para entenderse con programas de otros lenguajes <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.2, nota 3" />. Entre otras cosas, no puede tener funciones virtuales, ni mezclar miembros públicos con privados. Que `std::string` lo sea es cosa de esta biblioteca, y la norma no lo promete.
+Uno de **disposición estándar** tiene sus miembros colocados de una manera que se puede describir desde fuera, y sirve para entenderse con programas de otros lenguajes <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.2, nota 3" />. Entre otras cosas, no puede tener funciones virtuales, ni mezclar datos públicos con datos privados. Que `std::string` lo sea es cosa de esta biblioteca, y la norma no lo promete.
 
-Un **agregado** se rellena miembro a miembro entre llaves, como `Particula p{7, 3}`. Son agregados los arrays y las clases que no tienen constructores propios, ni miembros privados, ni funciones virtuales <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.2, párr. 1" />. A `Contador` le basta un miembro privado para dejar de serlo. Si alguien pudiera escribir `Contador{-5}`, la parte privada no protegería nada.
+Un **agregado** se rellena miembro a miembro entre llaves, como `Particula p{7, 3}`. Son agregados los arrays y las clases que no tienen constructores propios, ni datos privados, ni funciones virtuales <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.2, párr. 1" />. A `Contador` le basta un dato privado para dejar de serlo. Si alguien pudiera escribir `Contador{-5}`, la parte privada no protegería nada.
 
 Encontrarás también la palabra **trivial**. En C++23 es un tipo trivialmente copiable que además se puede crear sin hacer nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.2, párr. 2" />. Mezclaba dos preguntas en una, casi nunca hacían falta las dos, y el borrador de la norma siguiente ya no la define <F id="07-spec-2026-eel-basic-types" en="[basic.types.general], párr. 8" />. Con `-std=c++26`, GCC 15 avisa a quien la usa de que pregunte por separado:
 
@@ -583,7 +583,7 @@ Encontrarás también la palabra **trivial**. En C++23 es un tipo trivialmente c
 
 | Si un tipo es… | Puedes… | Lo es | No lo es |
 |---|---|---|---|
-| De objeto | Guardarlo en una variable o en un array | `int*` | `int&` |
+| De objeto | Hacer arrays con él, si está completo y no es una <T id="clase-abstracta" adelanto="una clase con alguna función sin cuerpo, de la que no se pueden crear objetos">clase abstracta</T> | `int*` | `int&` |
 | Trivialmente copiable | Copiarlo con `memcpy` o con `std::bit_cast` | `Contador` | `std::string` |
 | De disposición estándar | Compartirlo con código de C | `Particula` | Una clase con funciones virtuales |
 | Agregado | Rellenarlo entre llaves, miembro a miembro | `Particula` | `Contador` |
@@ -799,11 +799,17 @@ Para cada tipo, pregúntate si quien solo lee la cabecera necesita saber cuánto
 
 <Solucion>
 
-Puede cambiar tres por una declaración. `struct Textura;` basta para un puntero, `struct Camara;` para una referencia y `struct Informe;` para declarar una función que lo devuelve. Quien llame a esa función necesitará la definición de `Informe`, pero esa inclusión va en su archivo.
+Tres se cambian por una declaración sin más. `struct Textura;` basta para un puntero, `struct Camara;` para una referencia y `struct Informe;` para declarar una función que lo devuelve. Quien llame a esa función necesitará la definición de `Informe`, pero esa inclusión va en su archivo.
 
-La de `Particula` se queda. Declarar el miembro se puede desde C++17 aunque `Particula` esté incompleta, pero tiene que estar completa antes de usar cualquier función del vector <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.1, párr. 4" />. Crear o destruir una `Escena` ya las usa, así que quien incluya esta cabecera y declare una `Escena` la va a necesitar.
+La de `Particula` también se puede quitar, con una condición. El miembro se puede declarar desde C++17 aunque `Particula` esté incompleta, y tiene que estar completa donde se use alguna función del vector <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.1, párr. 4" />. Crear, destruir y copiar una `Escena` las usan. Si esas funciones las escribe el compilador, lo hace en el archivo de quien declara la `Escena`, y allí falta la definición. Hay que declararlas en la clase y escribirlas en `escena.cpp`:
 
-Hay una trampa. Si `Escena` es dueña de la textura y la destruye con `delete` en una función escrita dentro de la propia cabecera, se repite el caso de `tirar`. El destructor de `Escena` tiene que ir en un archivo donde `Textura` esté completa.
+<Codigo ejemplo="que-es-un-tipo/escena" archivo="escena.h" />
+
+Con eso, otro archivo puede crear una `Escena` sin haber visto nunca una `Particula`.
+
+<Salida ejemplo="que-es-un-tipo/escena" paso="ejecutar" />
+
+El destructor tenía que ir ahí de todas formas. Si `Escena` es dueña de la textura y la destruye con `delete` dentro de la cabecera, se repite el caso de `tirar`. En `escena.cpp`, `Textura` está completa.
 
 </Solucion>
 

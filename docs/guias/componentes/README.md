@@ -125,6 +125,14 @@ Simulaciones que controla el lector. Un laboratorio es un sistema completo y se 
 <Instrumento id="ins-texto-y-tiempo" escena="dos-llamadas" />
 ```
 
+### `<CajaDeParticulas titulo version? cuantas? pasos? seguida?>`
+
+La caja de partículas del libro y, enfrente, dónde está cada byte de la que se sigue. El lector la mueve con una manivela, coge una partícula, le cambia un bit o cambia de versión. Todas sus propiedades están en [su guía](particulas.md#la-caja-que-se-ve).
+
+```mdx
+<CajaDeParticulas titulo="Sesenta y cuatro partículas, y los bytes de una" pasos={1} seguida={37} />
+```
+
 ### `<Secuencia id>`
 
 Quién le dice qué a quién y cuándo: hilos, núcleos o máquinas. Los datos están en `contenido/secuencias/<id>.ts`.
@@ -253,7 +261,7 @@ Si no hay un programa detrás, la buena se marca con `correcta`:
 
 ### `<Mito n>`
 
-El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`.
+El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`. Antes de apostar se ve entero el programa que lo desmiente: si su ejemplo tiene varios archivos, el mito dice cuál en `contraejemplo.archivo`, y sin él la página no se construye.
 
 ```mdx
 <Mito n={6} />

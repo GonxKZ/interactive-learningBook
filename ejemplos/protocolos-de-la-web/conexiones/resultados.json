@@ -1,6 +1,6 @@
 {
   "id": "protocolos-de-la-web/conexiones",
-  "huella": "28c88283f991928fddb3af0cec3243c1e3c9650629b49ca0a3eb0cf40ee010c2",
+  "huella": "0fc4dfcdecca70ba8b5bf813d880e2e410a987cadc3db51c067b75a03db6eef6",
   "huellas": {
     "manifiesto": "1f83d6c63abb66945271b2834bd1d950e0b2ef6d6e7be2277eb92bdd9c2609e9",
     "archivos": [
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "tuberia.py",
-        "huella": "17a70e695bbfde9330d0a0f71714765f64d4dd0959613aec98641b5a08c6099c"
+        "huella": "f44647f6fc115a4169b02e94481b02d6d9496955a06985e7cdd826400fdfc682"
       },
       {
         "nombre": "seis.py",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:52:26.000Z",
+  "ejecutado": "2026-12-23T05:04:59.704Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

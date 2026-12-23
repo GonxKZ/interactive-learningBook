@@ -23,12 +23,10 @@ def servir(oido):
         listas = {ruta: threading.Event() for ruta in rutas}
         for ruta in rutas:
             threading.Thread(target=preparar, args=(ruta, listas)).start()
-        # region en-orden
         for ruta in rutas:
             listas[ruta].wait()
             cuerpo = ruta.encode()
             conexion.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n%b" % (len(cuerpo), cuerpo))
-        # endregion en-orden
 
 
 with socket.create_server(("127.0.0.1", 8080)) as oido:

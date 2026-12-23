@@ -5,10 +5,22 @@
     "sctp.py",
     "leer.py",
     "chrome.txt",
+    "oferta.txt",
     "entrega.py",
     "entero.py"
   ],
   "pasos": [
+    {
+      "id": "oferta",
+      "titulo": "Lo que un navegador le cuenta al otro",
+      "orden": "grep -E '^(m|a=(candidate|ice-ufrag|fingerprint|setup|sctp|max))' oferta.txt | cut -c1-94",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "m=application"
+        }
+      }
+    },
     {
       "id": "paquetes",
       "titulo": "Los paquetes de dos canales",

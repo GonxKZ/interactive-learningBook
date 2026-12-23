@@ -1,6 +1,5 @@
 """Las tramas de HTTP/2, según el RFC 9113."""
 
-# region tipos
 PREFACIO = b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
 
 TIPOS = [
@@ -11,10 +10,8 @@ DATA, HEADERS, PRIORITY, RST_STREAM, SETTINGS, _, PING, GOAWAY, WINDOW_UPDATE, _
 
 FIN, ACUSE = 0x01, 0x01  # el mismo bit, según el tipo
 FIN_DE_CABECERAS, RELLENO, PRIORIDAD = 0x04, 0x08, 0x20
-# endregion tipos
 
 
-# region trama
 def poner(tipo, banderas, flujo, carga=b""):
     return (
         len(carga).to_bytes(3)
@@ -36,7 +33,6 @@ def sacar(datos):
         tramas.append((tipo, banderas, flujo, datos[i + 9 : i + 9 + largo]))
         i += 9 + largo
     return tramas, datos[i:]
-# endregion trama
 
 
 def nombre(tipo):

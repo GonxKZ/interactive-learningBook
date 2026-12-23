@@ -1,16 +1,16 @@
 {
   "id": "protocolos-de-la-web/websocket",
-  "huella": "f0de390b5f8ee63da07ba9dceb0692f713c823358886f47a227850e5dc7d92e3",
+  "huella": "297d0fe1f8f6e208cf7527eeb7c8db102a4a1bf107e0457e05793bc8e7255f4e",
   "huellas": {
     "manifiesto": "10a9f223d9a53a86a50d8c0934ce7f752b7ae9c6e22956bf52637453b2b3e00c",
     "archivos": [
       {
         "nombre": "websocket.py",
-        "huella": "cf05f830c311eb20bfd27a6ff734e61cbd7c0dc1bbeb9fd111a23164a12f3406"
+        "huella": "748c232f28a8e069a6017162176cee98ea1d234a229284559489acaf43e3aa64"
       },
       {
         "nombre": "leer.py",
-        "huella": "ae7e007274236d62c05ff65f417b4c3e349d915d472ff7edebbcdc395b83d3f4"
+        "huella": "30c08ca02c360f999234878de92f3275dca553240e3d43df647b2375161afd05"
       },
       {
         "nombre": "chrome.txt",
@@ -22,15 +22,15 @@
       },
       {
         "nombre": "por-medio.py",
-        "huella": "0bc286a14d8209e3c445db2d04265194ddd76bb2fbdb5610df78bb784f93a435"
+        "huella": "6a9e265151b36fdf59fe968ebd037cee2d196bfd1ab1577bf46f6fc371eb76e7"
       },
       {
         "nombre": "eco.py",
-        "huella": "1289dd91688b454d34e40b089e6633ce846a5e29121cb1c992a38858942d3f76"
+        "huella": "83db40c45b1947fd3dace6e313e59efa36b7da36705db34a90e17e851ec3cfce"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:52:33.216Z",
+  "ejecutado": "2026-12-23T05:05:16.699Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

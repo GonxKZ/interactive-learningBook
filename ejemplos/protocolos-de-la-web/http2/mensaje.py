@@ -45,12 +45,12 @@ def canal(largo):
     return 12 + 16 + -largo % 4, 0
 
 
-# region debajo
+# region: debajo
 TCP_CON_TLS = 20 + 32 + 22  # IP, TCP con sus marcas de tiempo y el sobre de TLS 1.3
 UDP_CON_DTLS = 20 + 8 + 37  # IP, UDP y el sobre de DTLS 1.2 con AES-GCM
-# endregion debajo
+# endregion
 
-print("                 lo que añade a la ida, a la vuelta, y todo junto en el cable")
+print("del navegador al servidor: lo que se añade a la ida, a la vuelta, y todo junto en el cable")
 for largo in TAMAÑOS:
     print(f"mensaje de {largo} bytes")
     for nombre, como, debajo in (
@@ -62,3 +62,13 @@ for largo in TAMAÑOS:
         ida, vuelta = como(largo)
         cable = ida + largo + debajo + (vuelta + debajo if vuelta else 0)
         print(f"  {nombre:14} {ida:4}  {vuelta:3}   {cable:5} bytes, {100 * largo / cable:3.0f} % es mensaje")
+
+# Un evento del servidor es «data:», el mensaje y dos saltos de línea. HTTP/1.1 lo manda como un
+# trozo, con su tamaño en hexadecimal delante, y HTTP/2, en una trama DATA.
+evento = "data:" + "m" * TAMAÑOS[0] + "\n\n"
+en_http1 = f"{len(evento):x}\r\n{evento}\r\n"
+print(f"del servidor al navegador, lo que se añade a {TAMAÑOS[0]} bytes")
+print(f"  WebSocket {2:19}")
+print(f"  evento, por HTTP/1.1 {len(en_http1) - TAMAÑOS[0]:8}")
+print(f"  evento, por HTTP/2 {len(poner(DATA, 0, 1, evento.encode())) - TAMAÑOS[0]:10}")
+print(f"  canal de datos {canal(TAMAÑOS[0])[0]:14}")

@@ -34,7 +34,6 @@ def recibir_peticiones(conexion, cuantas):
     return pedidas
 
 
-# region por-turnos
 def por_turnos(paginas):
     """Un trozo de cada una hasta que se acaben: (flujo, trozo, si es el último)."""
     quedan = dict(paginas)
@@ -44,7 +43,6 @@ def por_turnos(paginas):
             yield flujo, trozo, not quedan[flujo]
             if not quedan[flujo]:
                 del quedan[flujo]
-# endregion por-turnos
 
 
 def de_una_en_una(paginas):

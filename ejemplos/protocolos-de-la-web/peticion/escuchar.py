@@ -17,12 +17,10 @@ def enseñar(datos):
 
 RESPUESTAS = {
     "entera": b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhola\n",
-    # region trozos
     "trozos": b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n"
     b"6\r\nprimer\r\n"
     b"d\r\n y otro trozo\r\n"
     b"0\r\n\r\n",
-    # endregion trozos
 }
 
 respuesta, *orden = sys.argv[1:]

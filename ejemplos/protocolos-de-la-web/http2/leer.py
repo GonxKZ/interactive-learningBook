@@ -25,7 +25,6 @@ def en_http1(cabeceras):
     return primera + maquina + demas + 2
 
 
-# region recorrer
 def recorrer(tramas):
     """Las tramas en orden, con las cabeceras de las que las llevan."""
     tabla = Tabla()
@@ -34,7 +33,6 @@ def recorrer(tramas):
             yield tipo, banderas, flujo, carga, tabla.leer(bloque(banderas, carga))
         else:
             yield tipo, banderas, flujo, carga, []
-# endregion recorrer
 
 
 if sys.argv[1] == "tramas":

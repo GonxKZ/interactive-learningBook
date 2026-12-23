@@ -1,16 +1,16 @@
 {
   "id": "protocolos-de-la-web/perdidas",
-  "huella": "eede51186014f0ede5d846155d198d52d545728a129cc2e443c6551fdde69010",
+  "huella": "62577ee0fe02881c5449c53b10d5ffa07b8aecbf4591322e48ea43ffc537025e",
   "huellas": {
-    "manifiesto": "f04e5432d3a4aceec44dfb7651921d97655689811a3f88186340f1a3e6b55f10",
+    "manifiesto": "3376fcd29a034e8e8d982d416cfdc5a393170b1d5170de04460eae1dcf32428e",
     "archivos": [
       {
         "nombre": "perdidas.py",
-        "huella": "09e56206354ce291046c7daae605f44345398e85ad9eeb15266b997032e8a852"
+        "huella": "7a5c0438ffc62e4292badc9bd60723c73b9588ae437c012afa9135c72e570929"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:52:28.408Z",
+  "ejecutado": "2026-12-23T05:05:16.520Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -19,10 +19,18 @@
   "pasos": [
     {
       "id": "perdidas",
-      "orden": "python3 perdidas.py",
+      "orden": "python3 perdidas.py 88 11",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "se pierde   seis de HTTP/1.1   una de HTTP/2\n  0,00 %          16 vueltas         7 vueltas\n  0,01 %          16 vueltas         7 vueltas\n  0,10 %          16 vueltas         8 vueltas\n  0,20 %          17 vueltas        10 vueltas\n  0,50 %          18 vueltas        35 vueltas\n  1,00 %          20 vueltas        64 vueltas\n  2,00 %          26 vueltas       106 vueltas\n",
+      "errores": ""
+    },
+    {
+      "id": "grandes",
+      "orden": "python3 perdidas.py 8 1000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se pierde   seis de HTTP/1.1   una de HTTP/2\n  0,00 %           9 vueltas        10 vueltas\n  0,01 %           9 vueltas        10 vueltas\n  0,10 %          24 vueltas       137 vueltas\n  0,20 %          41 vueltas       243 vueltas\n  0,50 %          77 vueltas       432 vueltas\n  1,00 %         135 vueltas       641 vueltas\n  2,00 %         223 vueltas       940 vueltas\n",
       "errores": ""
     }
   ]

@@ -1,12 +1,12 @@
 {
   "id": "protocolos-de-la-web/servidor",
-  "huella": "9fa0768d3d7f682d02ec3bbc18b39cc037968cfd5e385c43ffb6910366562e23",
+  "huella": "0edea69e99118fd6cd54d6476cc5bb0bd8d5f153f0e97c65f026b9c570b6385e",
   "huellas": {
     "manifiesto": "065019a280477a5deeeaef78538916193d81faeb8d7c37d8b21f221312965952",
     "archivos": [
       {
         "nombre": "servidor.py",
-        "huella": "3413e869365a2be8758ef05506449c9af300c2ff6053c38caff5cfff991843f1"
+        "huella": "41391cc88ba9d5cd78244134847e8f4b0835b34e04de6566ae839ae46c4c675c"
       },
       {
         "nombre": "pedir.sh",
@@ -26,7 +26,7 @@
       },
       {
         "nombre": "cgi.py",
-        "huella": "2fc3708c6ea1c24bb938054a122fe7c46f423adc4c43cc71c7989c2a5a43312f"
+        "huella": "936317f30509941a35ea33b936a2cab783b16bf20760b83f6fb1cc84e5cf182b"
       },
       {
         "nombre": "hora.py",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:52:33.557Z",
+  "ejecutado": "2026-12-23T05:05:14.133Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -47,10 +47,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1399,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 15.49
+    "carga": 36.05
   },
   "pasos": [
     {

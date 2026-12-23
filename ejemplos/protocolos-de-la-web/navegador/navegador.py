@@ -16,7 +16,7 @@ PESTAÑAS = {
 }
 
 
-# region pestaña
+# region: pestaña
 def pestaña(canal, quiere):
     """No puede abrir conexiones. Escribe lo que quiere y espera las respuestas."""
     for cuando, prioridad, ruta in quiere:
@@ -24,10 +24,9 @@ def pestaña(canal, quiere):
     canal.shutdown(socket.SHUT_WR)
     respuestas = canal.makefile().read().splitlines()
     os._exit(0 if len(respuestas) == len(quiere) else 1)
-# endregion pestaña
+# endregion
 
 
-# region repartir
 def repartir(peticiones):
     """Cada petición coge una conexión cuando hay una libre, y no antes."""
     libres, ocupadas, esperan = list(range(1, POR_SERVIDOR + 1)), [], []
@@ -48,7 +47,6 @@ def repartir(peticiones):
             conexion = heapq.heappop(libres)
             heapq.heappush(ocupadas, (reloj + TARDA, conexion))
             yield reloj, conexion, ruta, quien, reloj - cuando
-# endregion repartir
 
 
 canales, hijos = {}, []

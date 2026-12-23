@@ -1,17 +1,18 @@
-"""88 recursos de 15 KB por seis conexiones de HTTP/1.1 o por una de HTTP/2.
+"""Traer unos recursos por seis conexiones de HTTP/1.1 o por una de HTTP/2.
 
 Un modelo por vueltas: en cada una, cada conexión manda lo que le deja su ventana.
 Lo que se pierde se repite en la vuelta siguiente. Todo lo demás es ideal.
 """
 
 import random
+import sys
 from statistics import median
 
-RECURSOS, SEGMENTOS = 88, 11
+# 88 recursos de 11 segmentos son los de una página corriente de 2013, de 15 KB cada uno.
+RECURSOS, SEGMENTOS = map(int, sys.argv[1:])
 VECES = 201
 
 
-# region conexion
 class Conexion:
     def __init__(self):
         self.ventana, self.creciendo_deprisa = 10, True
@@ -26,10 +27,8 @@ class Conexion:
         elif salen == self.ventana:
             self.ventana += self.ventana if self.creciendo_deprisa else 1
         return salen - pierde
-# endregion conexion
 
 
-# region dos
 def con_http2(perdida, azar):
     """Todos los recursos están pedidos desde el principio."""
     conexion, faltan, vueltas = Conexion(), RECURSOS * SEGMENTOS, 0
@@ -50,15 +49,13 @@ def con_http1(perdida, azar, cuantas=6):
             suya[1] -= suya[0].vuelta(suya[1], perdida, azar)
         vueltas += 1
     return vueltas
-# endregion dos
 
 
 def mediana(como, perdida):
     return median(como(perdida, random.Random(semilla)) for semilla in range(VECES))
 
 
-if __name__ == "__main__":
-    print("se pierde   seis de HTTP/1.1   una de HTTP/2")
-    for perdida in (0, 0.0001, 0.001, 0.002, 0.005, 0.01, 0.02):
-        seis, una = mediana(con_http1, perdida), mediana(con_http2, perdida)
-        print(f"{100 * perdida:6.2f} %   {seis:9} vueltas   {una:7} vueltas".replace(".", ",", 1))
+print("se pierde   seis de HTTP/1.1   una de HTTP/2")
+for perdida in (0, 0.0001, 0.001, 0.002, 0.005, 0.01, 0.02):
+    seis, una = mediana(con_http1, perdida), mediana(con_http2, perdida)
+    print(f"{100 * perdida:6.2f} %   {seis:9} vueltas   {una:7} vueltas".replace(".", ",", 1))

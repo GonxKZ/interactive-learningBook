@@ -16,7 +16,6 @@ if sys.argv[1] == "saludo":
     print("El servidor tiene que contestar", respuesta_a(clave))
     print(f"El saludo entero son {sum(len(r) + 2 for r in renglones)} bytes.")
 
-# region lector
 if sys.argv[1] == "tramas":
     for renglon in Path("chrome.txt").read_text().splitlines():
         datos, i = bytes.fromhex(renglon.rstrip(".")), 0
@@ -30,4 +29,3 @@ if sys.argv[1] == "tramas":
         cabecera = 2 + {126: 2, 127: 8}.get(datos[1] & 0x7F, 0) + len(mascara)
         print(f"{NOMBRES[tipo]:8} cabecera de {cabecera:2}: {datos[:cabecera].hex(' ')}")
         print(f"         viaja {datos[cabecera:][:8].hex(' ')}, y es {carga[:8]!r}")
-# endregion lector

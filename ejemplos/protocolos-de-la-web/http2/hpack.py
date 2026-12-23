@@ -1,6 +1,5 @@
 """Las cabeceras de HTTP/2, según el RFC 7541."""
 
-# region tabla
 FIJA = [
     (nombre, valor)
     for nombre, _, valor in (
@@ -69,9 +68,7 @@ via
 www-authenticate""".splitlines()
     )
 ]
-# endregion tabla
 
-# region huffman
 # Cuántos bits ocupa cada octeto, del 0 al 255. El 256 es el final.
 BITS = [
     13, 23, 28, 28, 28, 28, 28, 28, 28, 24, 30, 28, 28, 30, 28, 28,
@@ -94,6 +91,7 @@ BITS = [
 ]
 
 
+# region: huffman
 def repartir(bits):
     """Un código por símbolo, contando desde cero y del más corto al más largo."""
     codigos, codigo, antes = {}, -1, 0
@@ -102,6 +100,7 @@ def repartir(bits):
         antes = bits[simbolo]
         codigos[simbolo] = f"{codigo:0{antes}b}"
     return codigos
+# endregion
 
 
 CODIGOS = repartir(BITS)
@@ -122,10 +121,8 @@ def soltar(octetos):
             salida.append(SIMBOLOS[codigo])
             codigo = ""
     return salida.decode()
-# endregion huffman
 
 
-# region numeros
 def poner_numero(numero, bits, arriba=0):
     """Un número en los `bits` de abajo de un octeto, y en más si no cabe."""
     lleno = (1 << bits) - 1
@@ -149,7 +146,6 @@ def sacar_numero(datos, i, bits):
             if datos[i - 1] < 128:
                 break
     return numero, i
-# endregion numeros
 
 
 def poner_texto(texto):
@@ -169,7 +165,7 @@ def sacar_texto(datos, i):
 class Tabla:
     """Lo que recuerda un lado de la conexión. El otro lleva una copia igual."""
 
-    # region tabla-que-crece
+    # region: tabla-que-crece
     def __init__(self, tope=4096):
         self.nuevas, self.tope = [], tope
 
@@ -183,9 +179,8 @@ class Tabla:
 
     def todas(self):
         return FIJA + self.nuevas
-    # endregion tabla-que-crece
+    # endregion
 
-    # region escribir
     def escribir(self, cabeceras):
         """Devuelve los octetos de cada cabecera, por separado."""
         trozos = []
@@ -203,7 +198,6 @@ class Tabla:
             trozos.append(trozo + poner_texto(valor))
             self.recordar(cabecera)
         return trozos
-    # endregion escribir
 
     def leer(self, datos):
         """Devuelve cada cabecera con los octetos en los que venía."""

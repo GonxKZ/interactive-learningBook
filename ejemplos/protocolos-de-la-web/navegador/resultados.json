@@ -1,16 +1,16 @@
 {
   "id": "protocolos-de-la-web/navegador",
-  "huella": "2b34ffe4500502f1c3d4f126939d479eb7389689a6eceed3c6b193058c8dc937",
+  "huella": "144022762ada8772f7ed8f4a83a9378701d4e02fabd7dc06f1a4b95220bd99b6",
   "huellas": {
     "manifiesto": "55eee7e223ea41a495c116580ac4923a950f18dbea309e7278e803adf52ea588",
     "archivos": [
       {
         "nombre": "navegador.py",
-        "huella": "32b18985475e4ebc2f1ddc38eed6ef6a8b56270da1c35855021f47d6c6521b76"
+        "huella": "7f6d8323c89804cb3c3e2ee550173a5f613453f5a2bd7842f0873d284d46846e"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:52:26.410Z",
+  "ejecutado": "2026-12-23T05:05:00.465Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

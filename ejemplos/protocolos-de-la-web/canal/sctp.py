@@ -6,7 +6,6 @@ TROZOS = {
 CLASES = {50: "orden", 51: "texto", 53: "binario"}
 
 
-# region suma
 def crc32c(datos):
     """La suma de comprobación de SCTP, bit a bit."""
     suma = 0xFFFFFFFF
@@ -20,10 +19,8 @@ def crc32c(datos):
 def suma_bien(paquete):
     """La suma viaja en los bytes 8 a 11, y se calcula con ellos a cero."""
     return crc32c(paquete[:8] + bytes(4) + paquete[12:]) == int.from_bytes(paquete[8:12], "little")
-# endregion suma
 
 
-# region trozos
 def trozos(paquete):
     i = 12
     while i < len(paquete):
@@ -42,4 +39,3 @@ def datos(carga):
         int.from_bytes(carga[8:12]),
         carga[12:],
     )
-# endregion trozos

@@ -1,12 +1,12 @@
 {
   "id": "protocolos-de-la-web/peticion",
-  "huella": "2b553d668db9a8bddcf01df67369d726b74d912615a3f2b531819d872075494a",
+  "huella": "4441e0ed71f23a0d466353a86c391df33335e71acaa743f16cb1a60ec66182e9",
   "huellas": {
     "manifiesto": "09754241639bcfa94d7bd0f0bd60fafea61376f6354b51262a9238ab910feff8",
     "archivos": [
       {
         "nombre": "escuchar.py",
-        "huella": "f8dda1d156e7a1ca33b8d8bafdaac6c5b0117b0e4624135d72f9cf0364f32e2d"
+        "huella": "9749c276e651819e793591690318b65b6f524cf237568525dc1d9ef7551b4609"
       },
       {
         "nombre": "pesos.py",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:52:30.369Z",
+  "ejecutado": "2026-12-23T05:05:08.304Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

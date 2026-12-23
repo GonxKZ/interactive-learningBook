@@ -19,7 +19,6 @@ def contar(quien, tipo, banderas, flujo, carga):
           f"{marcas(tipo, banderas)}".rstrip())
 
 
-# region servir
 def servir(conexion, cuantas):
     suyas, mias = Tabla(), Tabla()
 
@@ -50,7 +49,6 @@ def servir(conexion, cuantas):
                 enviar(DATA, FIN, flujo, pagina)
                 cuantas -= 1
         datos += conexion.recv(65536) if cuantas else b""
-# endregion servir
 
 
 with socket.create_server(("127.0.0.1", PUERTO)) as oido:

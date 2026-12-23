@@ -1,12 +1,12 @@
 {
   "id": "protocolos-de-la-web/canal",
-  "huella": "d8567427eb59a0ec5273439a46642de36e047af19fd3c4abefc105a8304306b1",
+  "huella": "87e75f7c6532ca123b9737584c7dc60c9a286d0c27c523b988eb70afc222ab6d",
   "huellas": {
-    "manifiesto": "bf85cde8356482951c472701fdb081df04186748757904a8d988e6aa6429b81a",
+    "manifiesto": "e8eec6a6d9ebdf2d175c513884b64f3786b7f4ced0a8e7305004f42fda9ac9d3",
     "archivos": [
       {
         "nombre": "sctp.py",
-        "huella": "1197bbf69dc1b49ea0c0861053d126bb192fc1748094bdc2eadd90a44127f866"
+        "huella": "e9e5217903d14d367e26535e1c1b6b341757fd20e78336806a9fc9f76d55eea5"
       },
       {
         "nombre": "leer.py",
@@ -17,8 +17,12 @@
         "huella": "710563d2510898cf676f8c8af51847cea0f6c1d6fc53398a00f76da0a97543bd"
       },
       {
+        "nombre": "oferta.txt",
+        "huella": "415caf31eee2de9ac71a093095dc7b62bb440e3f295cf80eadd60bc7842313bd"
+      },
+      {
         "nombre": "entrega.py",
-        "huella": "474f9f6fa07cfcadcbcb0f367bfd8913c9da96e72aedb3d9dfc3708532ef37ca"
+        "huella": "12d560d79f57bdd475ef33d074282638980a27334eeb93073786af993fc0470f"
       },
       {
         "nombre": "entero.py",
@@ -26,13 +30,21 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:52:25.055Z",
+  "ejecutado": "2026-12-23T05:04:58.779Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "python3": "Python 3.14.4"
   },
   "pasos": [
+    {
+      "id": "oferta",
+      "orden": "grep -E '^(m|a=(candidate|ice-ufrag|fingerprint|setup|sctp|max))' oferta.txt | cut -c1-94",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "m=application 9 UDP/DTLS/SCTP webrtc-datachannel\na=candidate:2054714541 1 udp 2113937151 f30335fd-28ec-4f8b-b221-7e0cd9e46ff8.local 40959 typ h\na=candidate:839762083 1 udp 2113939711 739e2daf-d7f8-4915-8bfc-20f3d8589cc8.local 56888 typ ho\na=ice-ufrag:AImR\na=fingerprint:sha-256 A9:0A:9C:64:FA:85:10:4C:1A:DE:07:F4:51:A9:29:09:B7:C7:56:5C:88:11:D4:3D:\na=setup:actpass\na=sctp-port:5000\na=max-message-size:262144\n",
+      "errores": ""
+    },
     {
       "id": "paquetes",
       "orden": "python3 leer.py",

@@ -14,7 +14,6 @@ def llegadas(reintentos):
     return llegan | {PERDIDO: tercer_aviso + IDA}
 
 
-# region entregar
 def entregar(llegan, en_orden):
     """Cuándo los ve el programa."""
     vistos, tope = {}, 0
@@ -24,7 +23,6 @@ def entregar(llegan, en_orden):
         tope = max(tope, cuando)
         vistos[n] = tope if en_orden else cuando
     return vistos
-# endregion entregar
 
 
 for titulo, en_orden, reintentos in (

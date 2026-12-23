@@ -9,7 +9,7 @@ TIPOS = {".html": "text/html; charset=utf-8", ".txt": "text/plain; charset=utf-8
 FRASES = {200: "OK", 400: "Bad Request", 404: "Not Found", 405: "Method Not Allowed"}
 
 
-# region casos
+# region: casos
 def buscar(ruta, con_cuidado):
     """Qué contestar a esa ruta: un código y un archivo, o un código y nada."""
     archivo = Path(f"{SITIO}{ruta}")
@@ -18,10 +18,9 @@ def buscar(ruta, con_cuidado):
     if archivo.is_dir():
         archivo = archivo / "index.html"
     return (200, archivo) if archivo.is_file() else (404, None)
-# endregion casos
+# endregion
 
 
-# region leer
 def leer_peticion(conexion):
     datos = b""
     while b"\r\n\r\n" not in datos:
@@ -32,10 +31,8 @@ def leer_peticion(conexion):
     primera, *_ = datos.decode("latin-1").split("\r\n")
     partes = primera.split(" ")
     return partes if len(partes) == 3 else None
-# endregion leer
 
 
-# region contestar
 def contestar(conexion, codigo, archivo):
     cuerpo = archivo.read_bytes() if archivo else f"{codigo} {FRASES[codigo]}\n".encode()
     tipo = TIPOS.get(archivo.suffix if archivo else ".txt", "application/octet-stream")
@@ -57,7 +54,6 @@ def atender(conexion, con_cuidado):
     if metodo != "GET":
         return contestar(conexion, 405, None)
     return contestar(conexion, *buscar(ruta, con_cuidado))
-# endregion contestar
 
 
 if __name__ == "__main__":

@@ -8,7 +8,6 @@ from websocket import CONTINUACION, NOMBRES, PING, TEXTO, poner, respuesta_a, sa
 
 PUERTO = 8080
 
-# region casos
 CASOS = {
     "un ping": [
         poner(TEXTO, b"buenas ", ultima=False),
@@ -21,7 +20,6 @@ CASOS = {
         poner(CONTINUACION, b"tardes"),
     ],
 }
-# endregion casos
 
 
 def probar(tramas, puerto):

@@ -9,7 +9,7 @@ PUERTO = 8080
 ERROR_DE_PROTOCOLO, NORMAL = 1002, 1000
 
 
-# region atender
+# region: atender
 def atender(conexion):
     llega = conexion.makefile("rb")
     cabeceras = {}
@@ -31,7 +31,7 @@ def atender(conexion):
             conexion.sendall(poner(PONG, carga))
         elif tipo != PONG:
             conexion.sendall(poner(tipo, carga, ultima=ultima))
-# endregion atender
+# endregion
 
 
 def servir(oido, cuantos):

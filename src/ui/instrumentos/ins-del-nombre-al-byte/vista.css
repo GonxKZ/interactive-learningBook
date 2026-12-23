@@ -210,9 +210,9 @@
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     min-block-size: 0;
-    padding: 0.25rem 0.375rem;
+    padding: 0.375rem;
     border: 2px solid var(--tinta);
-    background: var(--papel);
+    background: var(--papel-elevado);
   }
 
   .nombre__abierto[data-nada] {
@@ -403,6 +403,9 @@
     .nombre__disco {
       grid-area: disco;
       grid-template-columns: repeat(8, minmax(0, 1fr));
+      /* Las ocho filas llegan hasta el núcleo. */
+      grid-auto-rows: minmax(1.5625rem, 1fr);
+      align-content: stretch;
     }
 
     .nombre__abierto {
@@ -422,10 +425,6 @@
 
     .nombre__camino {
       block-size: calc(5.5rem + 10px);
-    }
-
-    .nombre__disco {
-      grid-auto-rows: 2.125rem;
     }
 
     .nombre__bloque svg {

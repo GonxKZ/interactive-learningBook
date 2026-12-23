@@ -1,8 +1,8 @@
 {
   "id": "mover-lo-vivo/orden",
-  "huella": "207011ef7bf05fa3d150a0225fc4629d7a0671d3e98889dca18f7a87fffd162c",
+  "huella": "ffd0647142702c8117358f69387eb704b6456635160258ab5dc0890aefee2af5",
   "huellas": {
-    "manifiesto": "898f082c98c78b9295eae910d182ca9a084f0acbaeaa7186fc6b4dc5b6c61497",
+    "manifiesto": "a794ff911c3e60b8c48b148fb3166b1acaad6f3924e9d16379fdf984394c9b4e",
     "archivos": [
       {
         "nombre": "Orden.java",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:37:57.219Z",
+  "ejecutado": "2026-12-23T13:49:21.869Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -19,10 +19,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1399,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 36.42
+    "carga": 45.87
   },
   "pasos": [
     {
@@ -46,7 +46,15 @@
       "orden": "for cual in Serial Parallel G1; do for que in nueva entera; do java -XX:+Use\"$cual\"GC -Xms512m -Xmx512m Orden $que 2>/dev/null | tail -1 | sed \"s/tras recoger: */$cual, $que: /\"; done; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Serial, nueva: 1000\nSerial, entera: 0\nParallel, nueva: 987\nParallel, entera: 962\nG1, nueva: 993\nG1, entera: 0\n",
+      "salida": "Serial, nueva: 1000\nSerial, entera: 0\nParallel, nueva: 993\nParallel, entera: 973\nG1, nueva: 994\nG1, entera: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "un-hilo",
+      "orden": "for cual in Parallel G1; do java -XX:+Use\"$cual\"GC -XX:ParallelGCThreads=1 -Xms512m -Xmx512m Orden nueva 2>/dev/null | tail -1 | sed \"s/tras recoger: */$cual, un hilo: /\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Parallel, un hilo: 1000\nG1, un hilo: 1000\n",
       "errores": ""
     },
     {

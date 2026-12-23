@@ -39,6 +39,17 @@
       }
     },
     {
+      "id": "un-hilo",
+      "titulo": "Los que copian con un solo hilo",
+      "orden": "for cual in Parallel G1; do java -XX:+Use\"$cual\"GC -XX:ParallelGCThreads=1 -Xms512m -Xmx512m Orden nueva 2>/dev/null | tail -1 | sed \"s/tras recoger: */$cual, un hilo: /\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "G1, un hilo: 1000"
+        }
+      }
+    },
+    {
       "id": "parallel-registro",
       "titulo": "Lo que apunta Parallel con System.gc()",
       "orden": "java -XX:+UseParallelGC -Xms512m -Xmx512m -Xlog:gc Orden entera 2>/dev/null | grep Pause | sed -E 's/^.*(GC.[0-9])/\\1/; s/ [0-9.,]+ms$//; s/ [0-9]+M->.*//'",

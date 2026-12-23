@@ -9,7 +9,7 @@
     {
       "id": "mapa",
       "titulo": "El mapa que deja C2",
-      "orden": "javac Mapas.java && java -Xbatch -XX:-TieredCompilation -XX:-UseCompressedOops -XX:CompileCommand=quiet -XX:CompileCommand=dontinline,Mapas::* -XX:CompileCommand=print,Mapas::medio Mapas 2>/dev/null > mapas.txt; grep -A1 -m1 -o 'ImmutableOopMap.*' mapas.txt",
+      "orden": "javac Mapas.java && java -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand=dontinline,Mapas::* -XX:CompileCommand=print,Mapas::medio Mapas 2>/dev/null > mapas.txt; grep -A1 -m1 -o 'ImmutableOopMap.*' mapas.txt",
       "espera": {
         "clase": "exito",
         "salida": {

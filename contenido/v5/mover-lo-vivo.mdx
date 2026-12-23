@@ -28,7 +28,7 @@ Es lo mismo que hace `malloc`, y tiene <C id="asignador-por-dentro">el mismo pro
 
 <Desarrolla tema="reserva-por-incremento" />
 
-Si todo lo libre está junto, no hace falta ninguna lista. Se guarda la dirección donde empieza, se entrega y se le suma lo que se ha pedido. Es como la pila cuando se llama a una función, y se llama <Define id="reserva-por-incremento">reserva por incremento</Define>, o en inglés *bump allocation*. HotSpot la escribe entera en el código de quien pide. Estas son todas las instrucciones que le salen al compilador C2 para `new Punto(x, y)`:
+Si todo lo libre está junto, no hace falta ninguna lista. Se guarda la dirección donde empieza, se entrega y se le suma lo que se ha pedido. Es como la pila cuando se llama a una función, y se llama <Define id="reserva-por-incremento">reserva por incremento</Define>, o en inglés *bump allocation*. HotSpot la escribe entera en el código de quien pide. Estas son las que escribe el compilador C2 para `new Punto(x, y)`, todas las que se ejecutan si hay sitio:
 
 <Salida ejemplo="mover-lo-vivo/sumar" paso="sumar" />
 
@@ -54,7 +54,7 @@ La primera es marcar lo que se alcanza y deslizarlo hacia un extremo del montón
 
 <Codigo ejemplo="mover-lo-vivo/compacta" archivo="compacta.py" region="pasadas" />
 
-Hacen falta tres vueltas <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.3, p. 10" />. En la primera se decide a dónde irá cada uno. En la segunda se cambian las referencias, que todavía señalan a los sitios viejos. La tercera los mueve. No se puede mover antes de corregir, porque encima de un objeto que ya se ha ido se escribe otro, y se perdería lo que hubiera que consultar allí.
+Hacen falta tres vueltas <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.3, p. 10" />. En la primera se decide a dónde irá cada uno. En la segunda se cambian las referencias, que todavía señalan a los sitios viejos. La tercera los mueve. Aquí las direcciones nuevas están en un diccionario, y las dos últimas vueltas podrían cambiarse de orden. Un recolector de verdad las apunta dentro de los propios objetos para no gastar más memoria, y entonces tiene que corregir antes de mover, porque al mover uno se escribe encima de otro.
 
 <Salida ejemplo="mover-lo-vivo/compacta" paso="compacta" />
 
@@ -129,7 +129,7 @@ Lo pruebo con cuatro objetos en rombo. `arriba` señala a `uno` y a `otro`, y lo
 
 <Desarrolla tema="coste-proporcional-a-lo-vivo" />
 
-Copiar no visita la basura ni para borrarla. El trabajo de una recogida es el de copiar lo que está en uso, haya al lado un megabyte de restos o cien. De ahí sale una cuenta que parece una trampa. Un programa pide 20 MB en total, en objetos pequeños, y en cada momento solo usa uno. Con dos mitades de 3 MB, después de cada recogida quedan 2 MB libres. Se recoge unas diez veces, y se copian unos 10 MB, la mitad de lo que se ha pedido <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.4.2, p. 13" />.
+Copiar no visita la basura ni para borrarla. El trabajo de una recogida es el de copiar lo que está en uso, haya al lado un megabyte de restos o cien. De ahí sale una cuenta que parece una trampa. Un programa pide 20 MB en total, en objetos pequeños, y en cada momento solo usa uno. Con dos mitades de 3 MB, después de cada recogida quedan 2 MB libres. Se recoge una vez por cada 2 MB que se piden, unas diez, y se copian unos 10 MB, la mitad de lo que se ha pedido <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.4.2, p. 13" />.
 
 <Predice id="doble-de-sitio" pregunta="Si cada mitad pasa de 3 a 6 MB, ¿cuánto se copia en total?">
   <Opcion>El doble, porque hay el doble de memoria que recoger</Opcion>
@@ -139,7 +139,7 @@ Copiar no visita la basura ni para borrarla. El trabajo de una recogida es el de
   <Respuesta>
   <Salida ejemplo="mover-lo-vivo/copia" paso="cuanto" />
 
-  En cada recogida se copia lo mismo, un megabyte, y entre una y la siguiente caben cinco en lugar de dos. Con mitades de 11 MB solo se recoge una vez.
+  En cada recogida se copia lo mismo, un megabyte, y entre una y la siguiente caben cinco en lugar de dos. Con mitades de 11 MB solo se recoge una vez. (Con las de 3 salen nueve y no diez, porque la primera empieza vacía.)
 
   </Respuesta>
 </Predice>
@@ -158,7 +158,11 @@ Ya se puede explicar el array del principio. El recolector copió primero el arr
 
 <Salida ejemplo="mover-lo-vivo/orden" paso="los-tres" />
 
-Al copiar, los tres ordenan. Parallel y G1 no llegan a mil porque trabajan con varios hilos, y donde acaba el trozo de uno empieza el de otro. Al recoger el montón entero, Serial y G1 dejan cero. Han juntado los puntos respetando el orden que tenían, que era el de antes de barajar.
+Al copiar, los tres ordenan. Parallel y G1 no llegan a mil porque trabajan con varios hilos, y donde acaba el trozo de uno empieza el de otro. Si se les deja uno solo, con `-XX:ParallelGCThreads=1`, llegan:
+
+<Salida ejemplo="mover-lo-vivo/orden" paso="un-hilo" />
+
+Al recoger el montón entero, Serial y G1 dejan cero. Han juntado los puntos respetando el orden que tenían, que era el de antes de barajar.
 
 La raya que no encaja es la de Parallel con `System.gc()`. Lo que apunta mientras trabaja lo aclara:
 
@@ -186,7 +190,7 @@ Copiar deja los objetos juntos y hace barato crear los nuevos. Barrer aprovecha 
 
 Con la misma memoria para los dos, el que copiaba recogía entre una vez y media y el doble de veces que el otro <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="§5.4.1" />, y cuando la memoria era justa perdía por eso. Pero el programa, sin contar al recolector, iba entre un 7 y un 15 % más rápido con los objetos copiados <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="§5.3.1" />. Con memoria de sobra se recoge poco, eso pasa a ser lo importante, y gana copiar. El cambio llegaba cuando la memoria era 2,2 veces la mínima con la que el programa podía funcionar, en un Pentium 4, y cuatro veces en un PowerPC <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="§5.5" />.
 
-Buscaron de dónde salía la ventaja. Sumar a una dirección es más rápido que mirar una lista, un 11 % en su prueba, pero crear objetos era menos de la décima parte del tiempo, así que por ahí no se ganaba casi nada. Tampoco venía de haber ordenado los objetos viejos. Venía de que los recién creados estaban juntos, y un programa usa sobre todo lo que acaba de crear <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="§5.3.1 y §5.3.2" />.
+Buscaron de dónde salía la ventaja. Sumar a una dirección es más rápido que mirar una lista, un 11 % en su prueba, pero crear objetos era menos de la décima parte del tiempo, así que por ahí no se ganaba casi nada. Tampoco venía, en casi todos los programas, de haber ordenado los objetos viejos. Venía de que los recién creados estaban juntos, y un programa usa sobre todo lo que acaba de crear. Hubo dos excepciones, una de ellas una base de datos, que se pasaban el tiempo leyendo lo viejo, como hace quien recorre nuestro array <F id="09-2004-blackburn-cheng-mckinley-myths-and-realities-gc-performance" en="§5.3.1 y §5.3.2" />.
 
 ## Saber qué es una dirección
 
@@ -228,7 +232,7 @@ El primero se ha quedado porque había un entero con el mismo valor que su direc
 
 Casualidades hay pocas. Las direcciones son números muy grandes, y los enteros de un programa suelen ser pequeños. También ayuda decirle qué trozos no llevan punteros, como un texto o una imagen, para que no los mire por dentro <F id="09-1988-boehm-weiser-gc-uncooperative-environment" en="p. 9" />. Los autores se lo pusieron a dos programas de C muy grandes, escritos por otros, y funcionaron sin tocar una línea <F id="09-1988-boehm-weiser-gc-uncooperative-environment" en="p. 3" />.
 
-Lo que no puede hacer es mover nada. Si trasladara el primer trozo tendría que cambiar `parece`, y si resultara ser un contador, habría cambiado un contador. Un objeto señalado por algo dudoso se queda en su sitio, y con él vuelven los huecos y las listas. Wilson añade otra ventaja de los que no mueven. Se puede pasar la dirección de un objeto a una función escrita en otro lenguaje y olvidarse del asunto <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.6, pp. 15 y 16" />.
+Lo que no puede hacer es mover un objeto del que duda. Si trasladara el primer trozo tendría que cambiar `parece`, y si resultara ser un contador, habría cambiado un contador. Como este duda de todos, no mueve ninguno, y vuelven los huecos y las listas. Wilson añade otra ventaja de los que no mueven. Se puede pasar la dirección de un objeto a una función escrita en otro lenguaje y olvidarse del asunto <F id="09-1992-wilson-uniprocessor-garbage-collection-techniques" en="§2.6, pp. 15 y 16" />.
 
 ## Cambiar de lista en vez de cambiar de sitio
 
@@ -267,7 +271,7 @@ Para ver qué hace el recolector, un hilo entra en C y se queda medio segundo co
   <Respuesta>
   <Salida ejemplo="mover-lo-vivo/prestar" paso="espera" />
 
-  Con una función de C lenta, el programa entero puede quedarse esperando. En Java 25 ya no pasa:
+  Con una función de C lenta, el programa entero puede quedarse esperando. Entre esa versión y la 25 lo cambiaron:
 
   <Salida ejemplo="mover-lo-vivo/prestar" paso="sujeta" />
 
@@ -316,7 +320,7 @@ Primero se copian los objetos a los que señalan las raíces, en su orden. `mira
 
 </Ejercicio>
 
-<Ejercicio id="java-25-no-ordena" titulo="El mismo recolector, cuatro años después" tipo="codigo">
+<Ejercicio id="java-25-no-ordena" titulo="El mismo recolector, dos años después" tipo="codigo">
 
 El programa `Orden` con Parallel y `System.gc()` hace esto en Java 25:
 

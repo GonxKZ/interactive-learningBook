@@ -14,7 +14,7 @@ export default definirTermino({
     'En un programa de C nadie ha apuntado qué bytes son direcciones, y se quiere recoger basura sin cambiar el compilador.',
   definicion: 'El que da por referencia cualquier palabra cuyo valor coincida con la dirección de un objeto.',
   frontera:
-    'Si se equivoca, un objeto que sobraba se queda, y nada más. Por eso mismo no puede mover ninguno, ya que tendría que cambiar un número que quizá no era una dirección.',
+    'Si se equivoca, un objeto que sobraba se queda, y nada más. Por eso mismo no puede mover un objeto del que dude, ya que tendría que cambiar un número que quizá no era una dirección.',
   falsosAmigos: [
     {
       palabra: 'conservador',

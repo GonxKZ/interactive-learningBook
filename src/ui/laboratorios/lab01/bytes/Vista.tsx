@@ -352,7 +352,7 @@ function Vista({ estado, pieza, relacion, escena, medio, actuar }: Props) {
   const mueve = escena === 'libre' ? actuar : null;
   const { mirando } = estado;
   return (
-    <div className="bytes" data-medio={medio} data-dice={comoLoVeC(estado)}>
+    <div className="bytes banco__desliza" data-medio={medio} data-dice={comoLoVeC(estado)}>
       <Programa estado={estado} pieza={pieza} />
       <Arbitros estado={estado} pieza={pieza} />
       <ConHilos

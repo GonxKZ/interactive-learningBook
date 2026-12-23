@@ -1,6 +1,6 @@
 {
   "id": "repartir-carga-y-maquinas/borg",
-  "huella": "2f8d030c1b73040b8b9c429ece84f02ddc323a066c88ab3a837c6d20bc2ada34",
+  "huella": "3040695f8aa99436acc3f1ac58a166f908b9b660a5aab5dfe440f8666c51cd53",
   "huellas": {
     "manifiesto": "659f8fb6154d25a14890dbc3d4e96b87fa47ac3ec1bd6546a705f44191caa75e",
     "archivos": [
@@ -14,11 +14,11 @@
       },
       {
         "nombre": "reserva.py",
-        "huella": "ce3f07a33ad8e27f57c6ae8b98c9f9c5bc9aa8e0d411ab6b0a78d0929ed45661"
+        "huella": "18c541fcf5f593b06790f3f20c79c09c42b97d3095a22ad7cf2edafc0928de34"
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:37:27.580Z",
+  "ejecutado": "2026-12-23T12:59:53.939Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -54,7 +54,7 @@
       "orden": "python3 reserva.py historia",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "minuto   pide   gasta   se le guarda   queda para otros\n     0     24     5.6           24.0            1 tareas\n    10     24     6.4           12.0           20 tareas\n    20     24     5.9            8.1           23 tareas\n    30     24     6.3            7.9           24 tareas\n    40     24    20.1           24.0            8 tareas\n    41     24    20.2           24.0            8 tareas\n    50     24     6.2           12.0           20 tareas\n    60     24     6.3            7.9           24 tareas\n",
+      "salida": "minuto   pide   gasta   se le guarda   queda para otros\n     0     24     5.6           24.0            1 tarea\n    10     24     6.4           12.0           20 tareas\n    20     24     5.9            8.1           23 tareas\n    30     24     6.3            7.9           24 tareas\n    40     24    20.1           24.0            8 tareas\n    41     24    20.2           24.0            8 tareas\n    50     24     6.2           12.0           20 tareas\n    60     24     6.3            7.9           24 tareas\n",
       "errores": ""
     },
     {

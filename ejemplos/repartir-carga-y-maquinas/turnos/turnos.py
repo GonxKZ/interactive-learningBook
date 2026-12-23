@@ -39,16 +39,18 @@ class Cliente:
 # endregion
 
 
-def simular(manera, roto=None, castigo=0.0, segundos=60):
+def simular(manera, roto=None, castigo=0.0, cuantos=CLIENTES,
+            segundos=60):
     azar = random.Random(20)
-    clientes = [Cliente(manera) for _ in range(CLIENTES)]
+    cada = CADA * cuantos / CLIENTES    # entre todos piden lo mismo
+    clientes = [Cliente(manera) for _ in range(cuantos)]
     for numero, cliente in enumerate(clientes):
         cliente.turno = numero
     gastado, atendidas = [0.0] * SERVIDORES, [0] * SERVIDORES
     errores = total = 0
     sucesos = []
-    for numero in range(CLIENTES):
-        heapq.heappush(sucesos, (azar.expovariate(1 / CADA), numero, "pide",
+    for numero in range(cuantos):
+        heapq.heappush(sucesos, (azar.expovariate(1 / cada), numero, "pide",
                                  0))
     notas = 1000.0
     while sucesos:
@@ -78,7 +80,7 @@ def simular(manera, roto=None, castigo=0.0, segundos=60):
             atendidas[cual] += 1
             tarda = trabajo + RED
         heapq.heappush(sucesos, (ahora + tarda, numero, "acaba", cual))
-        heapq.heappush(sucesos, (ahora + azar.expovariate(1 / CADA), numero,
+        heapq.heappush(sucesos, (ahora + azar.expovariate(1 / cada), numero,
                                  "pide", 0))
     ocupados = [100 * g / (segundos * 1000) for g in gastado]
     return ocupados, 100 * errores / total
@@ -96,12 +98,13 @@ def politicas():
 def sumidero():
     print("de veinte servidores, uno contesta un error en 1 ms")
     print("peticiones que acaban en error")
-    for nombre, manera, castigo in (
-        ("por turno", "por turno", 0),
-        ("al menos cargado", "al menos cargado", 0),
-        ("y contando los errores", "al menos cargado", 1000),
+    for nombre, *como in (
+        ("por turno", "por turno", 3),
+        ("al menos cargado", "al menos cargado", 3),
+        ("y contando los errores", "al menos cargado", 3, 1000),
+        ("sin contarlos, 20 clientes", "al menos cargado", 3, 0, 20),
     ):
-        print(f"{nombre:24}{simular(manera, 3, castigo)[1]:6.1f} %")
+        print(f"{nombre:28}{simular(*como)[1]:6.1f} %")
 
 
 {"politicas": politicas, "sumidero": sumidero}[sys.argv[1]]()

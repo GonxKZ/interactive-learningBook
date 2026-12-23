@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Manera de repartir en la que el balanceador solo ve los paquetes que entran. El servidor contesta a la persona sin pasar por él, y pone como remite la dirección virtual del servicio.',
   frontera:
-    'El servidor tiene que recibir el paquete con las direcciones del principio, y por eso el balanceador no puede cambiarlas. Lo mete entero dentro de otro.',
+    'El servidor tiene que recibir el paquete con las direcciones del principio, y por eso el balanceador no puede cambiarlas. Cambia solo la dirección de Ethernet, si los dos están en la misma red, o mete el paquete entero dentro de otro.',
   falsosAmigos: [],
   lenguajes: null,
   vecinos: [

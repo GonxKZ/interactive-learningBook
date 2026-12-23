@@ -272,11 +272,13 @@ La información buena la tiene el servidor. En cada respuesta manda cuántas pet
 
 ### El que contesta más deprisa
 
-Con la regla del menos cargado hay además una trampa. Contestar «no puedo» lleva mucho menos tiempo que hacer el trabajo. Un servidor roto, que devuelve un error en un milisegundo, no tiene nunca nada a medias. A ojos de todos es el más libre.
+Con la regla del menos cargado hay además una trampa. Contestar «no puedo» lleva mucho menos tiempo que hacer el trabajo. Un servidor roto, que devuelve un error en un milisegundo, casi nunca tiene nada a medias. Para quien está esperando algo de todos los demás, es el más libre.
 
 <Salida ejemplo="repartir-carga-y-maquinas/turnos" paso="sumidero" />
 
-Uno de veinte se lleva cuatro de cada diez peticiones y las estropea. El libro dice que lo aprendieron por las malas, y que se arregla contando cada error reciente como si fuera una petición a medias <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«Least-Loaded Round Robin»" />. Cuando se programa una regla como esta se piensa en servidores lentos, y es fácil no probarla nunca con uno que falle deprisa.
+Uno de veinte se lleva cuatro de cada diez peticiones y las estropea. En la simulación hay cuatro clientes, y cada uno suele tener una o dos a medias con cada servidor. Cuantas más tengan, más se lleva el roto. En la última línea se piden las mismas entre veinte clientes. Cada uno lleva pocas, ve a cero a casi todos los servidores, y el roto es uno más.
+
+El libro dice que lo aprendieron por las malas, y que se arregla contando cada error reciente como si fuera una petición a medias <F id="16_lib_2016_google_sre_20_load_balancing_datacenter" en="«Least-Loaded Round Robin»" />. Cuando se programa una regla como esta se piensa en servidores lentos, y es fácil no probarla nunca con uno que falle deprisa.
 
 ## En qué máquina corre cada programa
 
@@ -335,7 +337,7 @@ Hemos hecho la cuenta con mil máquinas y mil tareas de seis trabajos, apretando
 
 <Salida ejemplo="repartir-carga-y-maquinas/borg" paso="deprisa" />
 
-Mirándolas todas es un millón. Con seis clases de tareas basta con seis mil, y después una más por cada máquina en la que entra algo. La tercera idea tiene un precio. Si las máquinas están casi todas vacías, entre veinte al azar no suele haber ninguna a medio llenar, y las tareas acaban en 142 máquinas en vez de en 35. Con la celda a medias, que es como están las de verdad, ya no se nota. Después caben las mismas tareas grandes mirándolas todas que mirando veinte.
+Mirándolas todas es un millón. Con seis clases de tareas basta con seis mil, y después una más por cada máquina en la que entra algo. La tercera idea tiene un precio. Si las máquinas están casi todas vacías, entre veinte al azar no suele haber ninguna a medio llenar, y las tareas acaban en 142 máquinas en vez de en 35. Con la celda a medias, que es como están las de verdad, casi no se nota. Aquí después caben las mismas tareas grandes mirándolas todas que mirando veinte.
 
 Los autores probaron a colocar desde cero todo lo que corre en una celda. Tardaba unos cientos de segundos. Quitando las tres ideas, a los tres días no había terminado <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§3.4, p. 6" />.
 
@@ -367,7 +369,7 @@ Al principio guarda todo lo que se ha pedido, porque arrancar gasta mucho. A los
 
 En el minuto 40 el servicio necesita casi todo lo que había pedido, y lo tiene. Quienes pagan son dieciséis tareas de lotes, que se paran y volverán a la cola. Al buscar sitio para una tarea de producción, Borg no cuenta con lo recuperado. Mira lo que han pedido las demás, no lo que gastan. En una celda mediana, alrededor del 20 % del trabajo corre en recursos que son de otro.
 
-Una idea así suena bien, y hace falta saber si de verdad ahorra. Mirar cuánto se usan las máquinas de media engaña, porque unas veces sobra sitio y no se puede usar. Lo que hacen es coger la carga de una celda, ir quitando máquinas y volver a colocarlo todo hasta que ya no cabe <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§5.1, p. 8" />. La política que lo mete en menos máquinas es mejor.
+Una idea así suena bien, y hace falta saber si de verdad ahorra. Mirar cuánto se usan las máquinas de media engaña, porque unas veces sobra sitio y no se puede usar. Lo que hacen es coger la carga de una celda, ir quitando máquinas y volver a colocarlo todo hasta que ya no cabe <F id="16_pap_2015_verma_borg_cluster_management_google_eurosys" en="§5.1, p. 7" />. La política que lo mete en menos máquinas es mejor.
 
 <Codigo ejemplo="repartir-carga-y-maquinas/borg" archivo="colocar.py" region="compacta" />
 

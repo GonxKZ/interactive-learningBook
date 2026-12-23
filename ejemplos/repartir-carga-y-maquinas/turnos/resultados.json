@@ -1,16 +1,16 @@
 {
   "id": "repartir-carga-y-maquinas/turnos",
-  "huella": "4327112cf40ceea2430bbfcc91d1f44a85fd57b632e1da55e6c088f8a2c273df",
+  "huella": "ce2b791d81cc51554e1ba980d38fc492f7f0f99e87bc280d7cbd0e5e007778b9",
   "huellas": {
     "manifiesto": "d634a9e43fc1d37b22b36c7982c5f3870693ec298b56f7ff5a61fb35317be8d7",
     "archivos": [
       {
         "nombre": "turnos.py",
-        "huella": "f211f26dca0a79f30f8323068b5c23cdc37ef5549a8f3293645973c03d5f602e"
+        "huella": "21906f158142135486be53accc7f7e1eb160dde3c02acc8fb7e3069646f370f2"
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:12:28.369Z",
+  "ejecutado": "2026-12-23T12:59:15.918Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -30,7 +30,7 @@
       "orden": "python3 turnos.py sumidero",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "de veinte servidores, uno contesta un error en 1 ms\npeticiones que acaban en error\npor turno                  5.0 %\nal menos cargado          39.7 %\ny contando los errores     0.7 %\n",
+      "salida": "de veinte servidores, uno contesta un error en 1 ms\npeticiones que acaban en error\npor turno                      5.0 %\nal menos cargado              39.7 %\ny contando los errores         0.7 %\nsin contarlos, 20 clientes     5.0 %\n",
       "errores": ""
     }
   ]

@@ -36,7 +36,8 @@ def historia():
         por_lotes = min(por_lotes + 1, libre)
         if segundo % 600 == 0 or segundo == 2460:
             print(f"{segundo // 60:6}{limite:7.0f}{gasta:8.1f}"
-                  f"{guarda:15.1f}{por_lotes:13} tareas")
+                  f"{guarda:15.1f}{por_lotes:13} tarea"
+                  f"{'s' if por_lotes != 1 else ''}")
 
 
 # region: aprieto

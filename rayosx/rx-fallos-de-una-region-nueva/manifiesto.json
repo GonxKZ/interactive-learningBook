@@ -1,0 +1,58 @@
+{
+  "id": "rx-fallos-de-una-region-nueva",
+  "titulo": "La escritura que provoca un fallo de página, vista por dentro",
+  "archivo": "estrenar.c",
+  "capas": [
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=gnu23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=gnu23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=gnu23 -O2" }
+  ],
+  "explicadas": [
+    {
+      "id": "maquina-intel",
+      "explica": "maquina",
+      "variante": "Intel 64, la primera escritura en una página sin marco",
+      "categoria": "norma",
+      "cita": { "recurso": "intel-2026-sdm-vol3a", "lugar": "§5.7 y §7.15, interrupción 14" },
+      "lineas": [
+        {
+          "texto": "La MMU busca la traducción, recorre las tablas y encuentra una entrada con el bit de presente a cero. La escritura no se hace.",
+          "en": "p[i * 4096] = 1;",
+          "sigueEn": ["termino:fallo-de-pagina"]
+        },
+        {
+          "texto": "El procesador guarda en CR2 la dirección y prepara un código de error. En esta escritura valdría 6, que son dos bits: era para escribir y venía de modo usuario.",
+          "en": "p[i * 4096] = 1;"
+        },
+        {
+          "texto": "Guarda también la dirección de la instrucción, la de esta misma y no la de la siguiente. Es la que se ejecutará al volver.",
+          "en": "p[i * 4096] = 1;"
+        },
+        {
+          "texto": "Vuelve a ejecutarla. Los registros valen lo mismo que la primera vez, y ahora la entrada tiene un marco. En esta página no volverá a fallar.",
+          "en": "p[i * 4096] = 1;"
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "p[i * 4096] = 1;",
+      "contiene": "movb",
+      "texto": "Una sola instrucción, la misma para una página nueva y para una usada. Nada en ella dice que pueda tardar cien veces más."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "p[i * 4096] = 1;",
+      "contiene": "salq",
+      "texto": "Multiplicar por 4096 es correr el número 12 sitios a la izquierda. La posición dentro de la página queda a cero, así que siempre se toca el primer byte."
+    },
+    {
+      "capa": "bytes-o2",
+      "de": "p[i * 4096] = 1;",
+      "contiene": "movb",
+      "texto": "Cuatro bytes. Entre que empieza a ejecutarse y acaba cabe el viaje entero al núcleo y la vuelta."
+    }
+  ]
+}

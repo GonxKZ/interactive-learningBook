@@ -1,0 +1,40 @@
+{
+  "id": "bytes-y-texto/codificar",
+  "titulo": "Pasar un punto de código a UTF-8",
+  "archivos": [
+    "codificar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra codificar.c -o codificar && ./codificar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "U+20AC: e2 82 ac"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 codificar.c -o codificar",
+    "programa": "./codificar",
+    "comentarios": [
+      {
+        "en": "b[i] = 0x80 | (punto & 0x3f);",
+        "texto": "`punto & 0x3f` se queda con los seis bits bajos, y `0x80 |` les pone delante el `10` de los bytes de continuación."
+      },
+      {
+        "en": "punto = punto >> 6;",
+        "texto": "Quita los seis bits que ya están colocados."
+      },
+      {
+        "en": "b[0] = (0xf0 << (4 - cuantos)) | punto;",
+        "texto": "Lo que queda va en el primer byte, detrás de tantos unos como bytes tenga la letra. Los bits que se salen por la izquierda se pierden al guardarlo en un byte."
+      }
+    ]
+  }
+}

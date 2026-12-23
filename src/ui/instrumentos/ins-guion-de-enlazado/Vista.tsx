@@ -135,7 +135,13 @@ function Guion({ estado, pieza, medio }: Trozos & Pick<Props, 'medio'>) {
   const caja = useALaVista('[data-activa], [data-falla]', estado);
   const enPapel = medio === 'papel';
   return (
-    <div className="enlazado-guion banco__desliza" ref={caja} {...pieza('guion')}>
+    <div
+      className="enlazado-guion banco__desliza"
+      ref={caja}
+      {...pieza('guion')}
+      // Se desliza en todos los pasos, y con el teclado tiene que poderse llegar a él.
+      tabIndex={enPapel ? undefined : 0}
+    >
       <p className="enlazado-titulo">
         Guion <span data-valor>{examinar(estado, 'guion')?.valor}</span>
       </p>

@@ -87,6 +87,10 @@ test('en un teléfono, lo que acaba de cambiar queda a la vista', async ({ page 
   ] as const;
   for (const [paso, id] of cambia) {
     await alPaso(mesa, paso);
+    // La tira está debajo de las dos historias. Dentro del libro, cada una va en su página.
+    await historia.evaluate((una) => {
+      una.scrollIntoView({ block: 'start' });
+    });
     await expect
       .poll(() => estaALaVista(pieza(historia, id)), { message: `paso ${String(paso)}` })
       .toBe(true);
@@ -121,9 +125,10 @@ test('el guion de una historia se cambia sin tocar la otra', async ({ page }) =>
   const [con, sin] = [mesa.locator('.banco__historia').first(), mesa.locator('.banco__historia').nth(1)];
   await alPaso(mesa, 0);
   await con.getByRole('button', { name: 'Cambiar' }).click();
-  await con.getByLabel('Guion de enlazado').fill(SIN_AT);
+  const editor = con.getByRole('textbox', { name: 'Guion de enlazado' });
+  await editor.fill(SIN_AT);
   await con.getByRole('button', { name: 'Enlazar con este' }).click();
-  await expect(con.getByLabel('Guion de enlazado')).toHaveCount(0);
+  await expect(editor).toHaveCount(0);
   await tira(mesa).press('End');
   await expect(pieza(con, 'flash/data')).toHaveCount(0);
   await expect(pieza(sin, 'flash/data')).toHaveCount(0);

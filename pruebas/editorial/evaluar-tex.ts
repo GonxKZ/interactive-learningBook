@@ -46,11 +46,12 @@ class Cuenta {
   #lugar = 0;
 
   constructor(tex: string, valores: Readonly<Record<string, string>>) {
-    // El tamaño de los paréntesis y los espacios no cambian la cuenta. `30\,000` es un número.
+    // El tamaño de los paréntesis y los espacios no cambian la cuenta. `30\,000` es un número, y `299{,}79` también.
     const limpio = tex
       .replace(/(\d)\\,(?=\d)/gu, '$1')
+      .replace(/(\d)\{,\}(?=\d)/gu, '$1.')
       .replace(/\\(?:left|right|bigl|bigr|Bigl|Bigr)(?![a-z])|\\[,!; ]|\\q?quad|\s+/gu, ' ');
-    this.#fichas = limpio.match(/\\[a-zA-Z]+|\d+|[^\s\\]/gu) ?? [];
+    this.#fichas = limpio.match(/\\[a-zA-Z]+|\d+(?:\.\d+)?|[^\s\\]/gu) ?? [];
     this.#valores = valores;
   }
 
@@ -127,7 +128,7 @@ class Cuenta {
   }
   #pieza(): number {
     const ficha = this.#coge();
-    if (/^\d+$/u.test(ficha)) return Number(ficha);
+    if (/^\d/u.test(ficha)) return Number(ficha);
     switch (ficha) {
       case '(':
         return this.#entre(')');
@@ -147,6 +148,8 @@ class Cuenta {
         const base = this.#grupo();
         return Math.log2(this.#potencia()) / Math.log2(base);
       }
+      case '\\ln':
+        return Math.log(this.#potencia());
       case 'e':
         return Math.E;
       case '\\vale': {

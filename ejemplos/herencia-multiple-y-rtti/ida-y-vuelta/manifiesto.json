@@ -1,6 +1,6 @@
 {
   "id": "herencia-multiple-y-rtti/ida-y-vuelta",
-  "titulo": "Un puntero que pasa por void*",
+  "titulo": "Un puntero que pierde su tipo",
   "archivos": [
     "mal.cpp",
     "bien.cpp"

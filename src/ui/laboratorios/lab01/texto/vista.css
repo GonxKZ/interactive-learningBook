@@ -9,6 +9,7 @@
     --hay: min(var(--alto-de-dibujo, 28rem), 30rem);
 
     container: sitio / size;
+    box-sizing: border-box;
     block-size: calc(var(--hay) + 2 * var(--contorno));
     margin: calc(-1 * var(--contorno));
     padding: var(--contorno);

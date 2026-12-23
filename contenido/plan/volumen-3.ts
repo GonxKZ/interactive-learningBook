@@ -3189,6 +3189,8 @@ const abiYFfi = planificar({
     '03-especificacion-2011-drepper-dsohowto',
     '09-2024-jep-454-foreign-function-memory-api',
     '10-2026-rustonomicon-print',
+    '03-especificacion-2025-man-man2_clone',
+    '07-spec-2023-wg21-cpp23-n4950',
   ],
   lecturas: ['06-2014-cmu-15411-pfenning-11-calling-conventions'],
   hilos: ['particulas'],

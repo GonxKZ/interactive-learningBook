@@ -173,7 +173,7 @@ const QUIETOS: readonly Solido[] = [
     material: 'silicio',
     turno: 0,
     impresos: [
-      { texto: 'memoria física', en: [-11.6, 5.7], cuerpo: 1.4, tinta: 'claro' },
+      { texto: 'memoria física', en: [-10.7, 5.7], cuerpo: 1.4, tinta: 'claro' },
       { texto: ROTULO_DE.archivo, en: [2.6, 5.7], cuerpo: 1.4, tinta: 'claro' },
       { texto: ROTULO_DE.anonima, en: [11.4, 5.7], cuerpo: 1.4, tinta: 'claro' },
     ],
@@ -198,7 +198,7 @@ const QUIETOS: readonly Solido[] = [
     material: 'carton',
     tono: -0.3,
     turno: 0.1 + orden * 0.1,
-    impresos: [{ texto: ROTULOS[lista], en: [-13.4, 0.9], cuerpo: 1.28 }],
+    impresos: [{ texto: ROTULOS[lista], en: [-12.8, 0.9], cuerpo: 1.28 }],
   })),
   tarjeta('tarjeta-de-kswapd', 'kswapd', KSWAPD, 'kswapd', 0.45),
   hilo(
@@ -348,7 +348,7 @@ export function montaje(estado: Estado): Montaje {
   };
   return {
     metros: 0.01,
-    pose: { mira: [5, 1, -4], distancia: 79, grados: -14, altura: 46 },
+    pose: { mira: [3.7, 1, -4], distancia: 82, grados: -14, altura: 46 },
     solidos: [...QUIETOS, ...solidosDe(estado)].map(conLuz),
   };
 }

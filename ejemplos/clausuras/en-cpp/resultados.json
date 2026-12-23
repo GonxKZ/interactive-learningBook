@@ -1,6 +1,6 @@
 {
   "id": "clausuras/en-cpp",
-  "huella": "f82d0a01de522279a1155df9202949bb93745e93de39d981a0d6dc2c510714f5",
+  "huella": "b54f48ee862f181e6ae4ac62049ea5bcaeb60d5c8e0dbaf2cade7276ebcead72",
   "huellas": {
     "manifiesto": "d417ec967e570a541dc2f8a45a5ad580ce8f92ba1f321f506f82f213bb70d4da",
     "archivos": [
@@ -14,11 +14,11 @@
       },
       {
         "nombre": "envuelta.cpp",
-        "huella": "ae573a67c04891d16182fc7a4ac35488b74c6f7b6b3998aeeaf06d074de93514"
+        "huella": "1d455a06dabb2ee68a2a7f32fee874d91e52ffc8efdbda6b1ed7346b2602c409"
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:31:42.866Z",
+  "ejecutado": "2026-12-23T04:12:13.010Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -46,7 +46,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra envuelta.cpp -o envuelta && ./envuelta",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "dos long: la lambda ocupa 16, function 32 y pide 0 más\ntres long: la lambda ocupa 24, function 32 y pide 24 más\n",
+      "salida": "dos long: la lambda ocupa 16, function 32 y pide 0 más\ntres long: la lambda ocupa 24, function 32 y pide 24 más\nun shared_ptr: la lambda ocupa 16, function 32 y pide 16 más\n",
       "errores": ""
     }
   ]

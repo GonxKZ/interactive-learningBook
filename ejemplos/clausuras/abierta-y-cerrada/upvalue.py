@@ -32,7 +32,7 @@ print("n", n, "| pila", pila)
 n.escribe(n.lee() + 1)      # suma(), con contador() todavía en marcha
 print("n", n, "| pila", pila)
 
-n.cierra()                  # contador() vuelve
+n.cierra()                  # contador() vuelve, y n sale de su ámbito
 pila.pop()
 print("n", n, "| pila", pila)
 

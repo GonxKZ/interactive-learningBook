@@ -1,5 +1,6 @@
 #include <cstdlib>
 #include <functional>
+#include <memory>
 #include <new>
 #include <print>
 
@@ -26,4 +27,6 @@ int main() {
     long a = 1, b = 2, c = 3;
     envuelve("dos long", [a, b] { return a + b; });
     envuelve("tres long", [a, b, c] { return a + b + c; });
+    auto p = std::make_shared<long>(1);
+    envuelve("un shared_ptr", [p] { return *p; });
 }

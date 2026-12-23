@@ -7,7 +7,8 @@
     "Prueba.java",
     "vecinas.mjs",
     "vecinas.py",
-    "tick.py"
+    "tick.py",
+    "llaves.mjs"
   ],
   "pasos": [
     {
@@ -73,6 +74,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "[2]"
+        }
+      }
+    },
+    {
+      "id": "llaves-js",
+      "titulo": "La lista, en un ámbito aparte",
+      "orden": "node --expose-gc llaves.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_llaves: responde 1000000 y quedan 0 millones"
         }
       }
     }

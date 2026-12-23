@@ -1,8 +1,8 @@
 {
   "id": "clausuras/lo-que-se-queda",
-  "huella": "037b1128047c3c6c60a92bb51a42274787174a97047148c504a45e287f0ba052",
+  "huella": "58045d0ac71aeeea2b06c9d270ffc636537d1a6e635bc740895775aa6c9cbad3",
   "huellas": {
-    "manifiesto": "7f81c08775f867d76fce79595a4570cecf1253eaf599089b17438aa6883dad35",
+    "manifiesto": "aaf8003bdc2d9253d143950f6004532b10dc222cf369fc1b4b025c86b408f16d",
     "archivos": [
       {
         "nombre": "retiene.py",
@@ -27,10 +27,14 @@
       {
         "nombre": "tick.py",
         "huella": "dffac9fb9a93d64b6a58d0f5537f48053db8f875ecd8879a31b473033651069a"
+      },
+      {
+        "nombre": "llaves.mjs",
+        "huella": "c894e141358a3ef007f25b0209a8883f389777390183ec57e0824680b7922953"
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:50:50.260Z",
+  "ejecutado": "2026-12-23T04:12:14.611Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -86,6 +90,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "CreateFunctionContext [0], [2]\n",
+      "errores": ""
+    },
+    {
+      "id": "llaves-js",
+      "orden": "node --expose-gc llaves.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_llaves: responde 1000000 y quedan 0 millones de bytes\n",
       "errores": ""
     }
   ]

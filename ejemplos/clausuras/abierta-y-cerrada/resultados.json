@@ -1,16 +1,16 @@
 {
   "id": "clausuras/abierta-y-cerrada",
-  "huella": "3553b7c19b9ffc97a839915709e776bce702c37596852cef15098dba4e61f4df",
+  "huella": "6f3bf2d7ad5a8f65238c8d678021a4ac2b143c0dde7e05259af0c10ecc16abf8",
   "huellas": {
     "manifiesto": "50e9137d237848b70d7957aa478ac77181c92f77a9044ebc0c710d23d0857407",
     "archivos": [
       {
         "nombre": "upvalue.py",
-        "huella": "55c5e47779f2045d3e67788f90a6a615f98e9b69d7ea540ba1e99f54bb04e629"
+        "huella": "e4384c0df94b033344799d7448a0e3443d97381fcc77b0bb074ef0479ef961b1"
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:30:50.799Z",
+  "ejecutado": "2026-12-23T04:11:27.534Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

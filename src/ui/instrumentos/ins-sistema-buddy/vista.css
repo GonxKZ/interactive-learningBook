@@ -48,7 +48,7 @@
   }
 
   [data-con-mandos] .buddy__terreno {
-    --u: clamp(0.8125rem, (100cqb - 13.25rem) / 8, 1.5rem);
+    --u: clamp(0.6875rem, (100cqb - 13.25rem) / 8, 1.5rem);
   }
 
   .buddy__trazos {
@@ -494,6 +494,10 @@
 
     .buddy .buddy__terreno {
       --u: clamp(0.625rem, 4.5cqb, 1.5rem);
+    }
+
+    .buddy[data-con-mandos] .buddy__terreno {
+      --u: 0.5rem;
     }
 
     .buddy__margen {

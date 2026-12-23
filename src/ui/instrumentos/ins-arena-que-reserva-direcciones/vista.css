@@ -463,6 +463,10 @@
       font-size: 0.625rem;
     }
 
+    .banco__historias[data-dos] .arena:not([data-en-papel]) {
+      grid-template-rows: auto auto minmax(56px, 1fr);
+    }
+
     .arena__medida {
       grid-template-rows: auto 0.3125rem;
       row-gap: 0.0625rem;

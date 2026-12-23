@@ -144,7 +144,10 @@ const lamina: Lamina = {
       titulo: 'El mismo cálculo con dos instrucciones y con una',
       pasos: [
         { pieza: 'x', texto: 'En los dos caminos se parte de 1,0008.' },
-        { pieza: 'producto', texto: 'Su cuadrado tiene 47 cifras binarias. Cada taco es una.' },
+        {
+          pieza: 'producto',
+          texto: 'Su cuadrado tiene 47 cifras binarias. Cada taco es una: el alto, un 1, y el bajo, un 0.',
+        },
         {
           pieza: 'redondeado',
           texto: 'La instrucción de multiplicar entrega 24, las que caben. Las otras 23 se van.',

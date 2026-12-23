@@ -290,7 +290,7 @@ function laRegla(cuenta: Vuelta, fase: Fase): readonly Solido[] {
       'suma-exacta',
       'redondeo',
       [0, 0, Z.exacta],
-      8.4,
+      10.4,
       sumada ? `${escrito(s)} + ${escrito(restar(exacta, s))} = ${escrito(exacta)}` : 's + y',
       sumada ? 0.4 : 0,
       0.64,

@@ -28,7 +28,7 @@ const ecuacion: Ecuacion = {
       queEs: 'Lo que tarda este ordenador en calcular un paso del mundo.',
       unidad: 'ms',
       minimo: 0,
-      maximo: 7.8,
+      maximo: 9.9,
       paso: 0.1,
       inicial: 5,
       escala: 'lineal',
@@ -40,7 +40,7 @@ const ecuacion: Ecuacion = {
       seLee: 'delta te',
       queEs: 'Lo que avanza el mundo en cada paso. Es una constante del juego.',
       unidad: 'ms',
-      minimo: 8,
+      minimo: 10,
       maximo: 40,
       paso: 0.5,
       inicial: 10,
@@ -53,7 +53,7 @@ const ecuacion: Ecuacion = {
     seLee: 'te',
     unidad: 'ms',
     queEs:
-      'La media a la que se llega después de unos cuantos fotogramas. Con 16,7 ms se ven 60 imágenes por segundo.',
+      'La media a la que se llega después de unos cuantos fotogramas. Si dibujar no tuviera que esperar al monitor, con 16,7 ms saldrían 60 imágenes por segundo.',
   },
   calcular: ({ d = 4, c = 5, dt = 10 }) => d / (1 - c / dt),
   ejemplo: {
@@ -61,7 +61,7 @@ const ecuacion: Ecuacion = {
     desarrollo: ['4 / (1 − 5 / 10)', '4 / 0,5', '8'],
   },
   limites:
-    'Solo vale si un paso cuesta menos de lo que dura. Si cuesta lo mismo o más, no hay ningún valor en el que estabilizarse y los fotogramas crecen sin parar, así que los deslizadores no llegan hasta ahí. Es una media. Como los pasos son enteros, un fotograma dura un poco más y el siguiente un poco menos. Tampoco cuenta la espera a la pantalla. Con ella encendida, si el resultado sale menor de lo que dura un barrido, el fotograma dura un barrido.',
+    'Solo vale si un paso cuesta menos de lo que dura. Si cuesta lo mismo o más, no hay ningún valor en el que estabilizarse y los fotogramas crecen sin parar, así que los deslizadores no llegan hasta ahí. Es una media. Como los pasos son enteros, un fotograma dura un poco más y el siguiente un poco menos. Tampoco cuenta la espera al monitor. Con ella, un fotograma al que le toca un paso más que a la media puede llegar tarde, y entonces dura el doble y arrastra a los siguientes.',
   cita: { recurso: '15_gui_2004_fiedler_fix_your_timestep', lugar: '«Semi-fixed timestep»' },
 };
 

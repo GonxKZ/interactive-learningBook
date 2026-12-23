@@ -174,12 +174,12 @@ const diseccion: Diseccion = {
       categoria: 'ilustracion',
       queEs: 'Un cuarto de segundo, el número que puso Fiedler. Lo que pase de ahí se tira.',
       porQue:
-        'Si calcular un paso cuesta más de lo que dura, cada vuelta tiene más pasos que dar que la anterior. El tope corta esa cadena.',
+        'Un fotograma puede durar mucho por cosas que no tienen que ver con el juego. Simular de golpe todo ese tiempo no le sirve a nadie.',
       detalle: [
-        'También salva el caso de quien para el programa en el depurador diez minutos. Sin el tope, al seguir habría que simular diez minutos.',
+        'Pasa cada vez que alguien para el programa en el depurador. Si han sido diez minutos, sin el tope habría que simular diez minutos.',
       ],
-      sinElla: 'En un ordenador lento, el juego acabaría parado en la espiral de la muerte.',
-      termino: 'espiral-de-la-muerte',
+      sinElla:
+        'Después de una pausa larga, el juego se quedaría un buen rato calculando lo que nadie ha jugado.',
       cita: { recurso: FIEDLER, lugar: '«The final touch»' },
     },
     {
@@ -267,8 +267,8 @@ const diseccion: Diseccion = {
       padre: null,
       nombre: 'Dibujar',
       categoria: 'ilustracion',
-      queEs: 'Enseña el mundo como estaba un paso antes del momento actual.',
-      porQue: 'Ese momento cae siempre entre los dos últimos estados, y se puede calcular.',
+      queEs: 'Enseña un momento que cae entre los dos últimos estados.',
+      porQue: 'La pantalla pide una imagen cuando le toca, y casi nunca coincide con el final de un paso.',
       detalle: [
         'Va fuera del bucle de dentro. Se dibuja una vez por vuelta, se hayan dado cero pasos o doce.',
       ],

@@ -34,7 +34,9 @@ while (jugando) {
 
 Eso es un <Define id="bucle-de-juego">bucle de juego</Define>. A cada vuelta y a la imagen que sale de ella se las llama fotograma. El de DOOM, que se llama `D_DoomLoop`, tiene las mismas tres partes, y además el sonido <F id="id-software-1997-linuxdoom-1-10" en="d_main.c, D_DoomLoop" />.
 
-De las tres, `actualizar` es la que da problemas, porque hay que decidir cuánto es «un poco».
+`dibujar` hace algo más que pintar. Un monitor cambia de imagen a su propio ritmo, muchos 60 veces por segundo, y si se le entrega una nueva cuando va por la mitad, arriba se ve la vieja y abajo la nueva. Para que no pase, lo normal es que el programa se quede parado en `dibujar` hasta que el monitor termine la que está enseñando <F id="15_lib_2014_nystrom_gpp_game_loop" en="«How do you control gameplay speed?»" />. Por eso el `while` da 60 vueltas por segundo y no mil. También por eso llegar tarde por muy poco sale caro. Si la imagen está lista una décima de milisegundo después de que el monitor empiece otra, le toca esperar a la siguiente, y ese fotograma dura el doble.
+
+De las tres partes, `actualizar` es la que da más problemas, porque hay que decidir cuánto es «un poco».
 
 ### A veces el bucle es de otro
 
@@ -107,6 +109,10 @@ No hace falta un ordenador lento para pasarse. Aquí hay dos bolas en un juego q
 
 Un solo fotograma ha multiplicado por casi mil cuatrocientos la energía de la primera, y después nadie se la quita. En un juego, lo que cuelgue de ese muelle sale volando y no vuelve, y quien tenga que arreglarlo no va a conseguir que ocurra otra vez, porque en su ordenador ese fotograma no se atasca.
 
+El mismo fotograma largo tiene otro efecto en un personaje que corre hacia un muro. Fiedler lo pone entre los fallos del paso variable, junto a los muelles que explotan <F id="15_gui_2004_fiedler_fix_your_timestep" en="«Variable delta time»" />.
+
+<Laboratorio id="lab10" escena="bucle/el-tiron" />
+
 ### Recortar los fotogramas largos no basta
 
 Quake se defendía poniendo límites. Si un fotograma dura más de una décima de segundo, se cuenta como una décima, y si dura menos de una milésima, como una milésima <F id="id-software-1997-quake" en="WinQuake/host.c, Host_FilterTime" />. QuakeWorld, la versión para jugar por internet, parte por la mitad los movimientos de más de 50 milésimas, y vuelve a partirlos si hace falta <F id="id-software-1997-quake" en="QW/client/cl_pred.c, CL_PredictUsercmd" />.
@@ -163,13 +169,19 @@ Antes de llegar a eso ya se nota. Estos son los milisegundos que duran los doce 
 
 <Salida ejemplo="bucle-del-juego/espiral" paso="sin-tope" />
 
-La última fila es la espiral. Las otras tres se estabilizan, y lo hacen en sitios que quizá no esperabas. Con 5 ms por paso, el fotograma ronda los 8. Con 8, que todavía deja un 20 % libre, se va a 20 ms, y de 60 imágenes por segundo no hay ni que hablar.
+Ese programa no espera al monitor, y por eso le salen fotogramas de 9 ms. La última fila es la espiral. Las otras tres se estabilizan, y lo hacen en sitios que quizá no esperabas. Con 5 ms por paso, el fotograma ronda los 8. Con 8, que todavía deja un 20 % libre, se va a 20 ms, y de 60 imágenes por segundo no hay ni que hablar.
 
 Se puede calcular dónde para. Si un fotograma dura $T$, el siguiente tiene que dar $T/\Delta t$ pasos, y cada uno cuesta $C$. A eso se le suma $D$, lo que se tarda en dibujar. Cuando la cosa se estabiliza, el fotograma siguiente dura otra vez $T$, así que $T = D + (T/\Delta t)\,C$. Se despeja $T$:
 
 <Ecuacion id="ec-fotograma-con-pasos" />
 
 Sube el coste poco a poco y mira el resultado. Con 9 ms por paso la fórmula da 40, y en la tabla la fila de 9 va por 31 y todavía no ha terminado de subir. Cerca de 10 se dispara.
+
+La fórmula da la media, y hay que fiarse poco de ella, porque no cuenta con la espera. Según ella, dibujando en 4 ms se llega a 60 imágenes por segundo mientras un paso no cueste más de 7,6. Delante de un monitor de 60 Hz pasa esto:
+
+<Laboratorio id="lab10" escena="bucle/una-decima-de-mas" />
+
+Un juego se queda sin tiempo en su peor fotograma. Con pasos de 10 ms y 60 imágenes por segundo casi siempre tocan dos, y es con dos con los que hay que echar la cuenta.
 
 ### Poner un tope es perder tiempo a propósito
 
@@ -550,11 +562,11 @@ Si en la primera imagen te ha salido un paso, has contado el estado inicial como
 
 <Ejercicio id="provocar-la-espiral" titulo="Provoca la espiral y sal de ella" tipo="instrumento">
 
-En el laboratorio puedes cambiar lo que dura un paso, lo que cuesta calcularlo, lo que cuesta dibujar y el tope.
+En el laboratorio puedes cambiar lo que dura un paso, lo que cuesta calcularlo, lo que cuesta dibujar, el monitor y el tope.
 
 1. Con pasos de 10 ms y 4 ms de dibujo, busca el coste por paso con el que empieza la espiral.
 2. Con ese coste, sal de ella de dos maneras que no sean abaratar el paso. ¿Qué pierdes con cada una?
-3. Sin espiral, ¿hasta dónde puede subir el coste del paso para que se sigan viendo 60 imágenes por segundo?
+3. En un monitor de 60 Hz, el paso puede costar hasta 6,3 ms sin que se pierda ninguna imagen. ¿Hasta cuánto en uno de 144? ¿Y en uno de 30?
 
 <Laboratorio id="lab10" escena="bucle/libre" />
 
@@ -566,17 +578,17 @@ Para la primera, compara lo que cuesta un paso con lo que avanza. Los 4 ms de di
 
 <Pista>
 
-Para la tercera, usa la fórmula del fotograma y despeja $C$ con $T = 16,7$.
+Para la tercera, piensa en el fotograma al que más pasos le tocan. En 6,9 ms cabe un paso de 10 como mucho, y a veces ninguno. ¿Cuántos tocan en 33,3?
 
 </Pista>
 
 <Solucion>
 
-1. Con 10 ms. Justo ahí, cada fotograma arrastra todo lo del anterior y le suma los 4 del dibujo, así que crece de 4 en 4. Por encima crece cada vez más deprisa.
-2. Una manera es alargar el paso. Con pasos de 20 ms que cuestan 12, la fórmula da 4 / (1 − 12/20) = 10 ms por fotograma. Pierdes exactitud, y si hay muelles rígidos pueden explotar. La otra es poner un tope. El fotograma deja de crecer y el juego va a cámara lenta.
-3. Hasta 7,6 ms. De 16,7 = 4 / (1 − C/10) sale 1 − C/10 = 0,24. Queda libre casi la cuarta parte del tiempo, y con 1 ms más por paso cada fotograma se va a 29 ms.
+1. Con 10 ms. Justo ahí, cada fotograma arrastra todo lo del anterior y le suma el dibujo y la espera, así que no deja de crecer. Por encima crece cada vez más deprisa.
+2. Una manera es alargar el paso. Con pasos de 20 ms que cuestan 10, la fórmula da 4 / (1 − 10/20) = 8 ms por fotograma, y a cada imagen le toca un paso como mucho. Pierdes exactitud, y si hay muelles rígidos pueden explotar. La otra es poner un tope. El fotograma deja de crecer y el juego va a cámara lenta.
+3. Con 144 Hz, hasta 2,9 ms. Una imagen dura 6,9, y el paso y los 4 del dibujo tienen que caber en ella. Con 30 Hz, hasta 7,3. Hay fotogramas de cuatro pasos, y 4 × 7,3 + 4 son los 33,2 ms que caben en uno de 33,3.
 
-Quien busca el límite en 10 ms tiene un juego que no se cuelga y va a saltos. El tirón empieza bastante antes que la espiral.
+Si te han salido 4,2 y 8,8, has usado la fórmula de la media. Un monitor más rápido le deja al paso menos tiempo, y uno lento le perdona más, porque los 4 ms del dibujo se reparten entre más pasos.
 
 </Solucion>
 

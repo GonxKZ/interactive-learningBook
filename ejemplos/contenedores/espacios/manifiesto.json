@@ -1,0 +1,21 @@
+{
+  "id": "contenedores/espacios",
+  "titulo": "Los espacios de nombres de un proceso",
+  "archivos": [
+    "espacios.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "sh espacios.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "user:"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

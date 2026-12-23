@@ -1,0 +1,33 @@
+{
+  "id": "paradigmas/cambiar-por-su-valor",
+  "titulo": "Cambiar una llamada por su resultado",
+  "archivos": [
+    "valor.py",
+    "caja.py"
+  ],
+  "pasos": [
+    {
+      "id": "valor",
+      "titulo": "Dos funciones, con la llamada y con su valor",
+      "orden": "python3 valor.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "siguiente, por su valor: 6"
+        }
+      }
+    },
+    {
+      "id": "caja",
+      "titulo": "Una caja vacía o dos",
+      "orden": "python3 caja.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b tiene 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

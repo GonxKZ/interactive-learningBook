@@ -1,0 +1,21 @@
+{
+  "id": "paradigmas/dos-corchetes",
+  "titulo": "Dos corchetes que cambian la memoria",
+  "archivos": [
+    "corchetes.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir las dos versiones",
+      "orden": "python3 corchetes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin_corchetes: suma 166916750000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

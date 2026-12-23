@@ -1,0 +1,20 @@
+{
+  "id": "arrays-vectores-y-listas/se-ha-movido",
+  "titulo": "Una referencia que se queda mirando al sitio viejo",
+  "archivos": [
+    "movido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "vigilado",
+      "titulo": "Con AddressSanitizer",
+      "orden": "set -o pipefail; g++ -std=c++23 -g -fsanitize=address movido.cpp -o vigilado && ./vigilado 2>&1 >/dev/null | grep -E 'ERROR|READ|movido.cpp:|freed by|located' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    }
+  ],
+  "determinista": true
+}

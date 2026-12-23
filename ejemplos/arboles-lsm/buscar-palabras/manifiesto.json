@@ -1,0 +1,14 @@
+{
+  "id": "arboles-lsm/buscar-palabras",
+  "titulo": "Un índice que va de las palabras a los documentos",
+  "archivos": ["indice.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatro documentos y uno más",
+      "orden": "python3 indice.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "disco y orden:" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,52 @@
+{
+  "id": "contenedores/cuanta-maquina-ve",
+  "huella": "af2745c355a10307fedb7e35443a1c54e59595615e17213d64309439dcd91b66",
+  "huellas": {
+    "manifiesto": "5aa63d543df7b8f03869f4a36a604e075844968d0cb43fb369f6a5e9531e6d5e",
+    "archivos": [
+      {
+        "nombre": "grupo.sh",
+        "huella": "103b7bacf2d7be2c80217cc2c498abb1efa8d3028cf3f46409b5387455edf46b"
+      },
+      {
+        "nombre": "cuanta.c",
+        "huella": "ec69b8de5a94765bfa19c4d15bbdb5b8b79e1d72dbbced6a1ada0844fe7d3bc4"
+      },
+      {
+        "nombre": "lleva.sh",
+        "huella": "e9d0f7b87a12c3f747dec5414b2fb18b5d949718c337775f608f3e3b7e6582bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:20:32.082Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.44
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 cuanta.c -o cuanta && GRUPO=$(sh grupo.sh) ./cuanta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "memoria de la máquina  30816 MiB\nprocesadores              16\nmemoria permitida        256 MiB\nprocesos permitidos      512\n",
+      "errores": ""
+    },
+    {
+      "id": "lleva",
+      "orden": "sh lleva.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "esta máquina lleva encendida 103728 segundos\nsu primer proceso lleva en marcha       0 segundos\n",
+      "errores": ""
+    }
+  ]
+}

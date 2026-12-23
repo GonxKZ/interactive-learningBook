@@ -246,6 +246,54 @@ describe('un tipo que una clase no enseña no se puede nombrar desde fuera', () 
     expect(respuesta(escondida, 'f(ce);')).toBe('limite');
   });
 
+  describe('si se nombra sin pasar por el hueco, esta mesa no lo contesta', () => {
+    const CAJAS =
+      'template <class T> struct Caja { T t; }; template <class T> class Ca { using tipo = T; public: using abre = T; };';
+    const DOBLE =
+      'struct Fu { class De { public: using tipo = int; }; private: class Ce { public: using tipo = int; }; };';
+    it.each([
+      ['un parámetro', 'template <class T> void f(T x, Pa::tipo y);', 'f(pa, 3);'],
+      ['el tipo que devuelve', 'template <class T> Pa::tipo f(T x);', 'f(pa);'],
+      ['una clase de dentro', 'template <class T> void f(T x, Pa::Den *y);', 'f(pa, nullptr);'],
+      ['un argumento escrito a mano', 'template <class T> void f(T x);', 'f<Pa::tipo>(3);'],
+      ['un molde', 'template <class T> void f(T x);', 'f(static_cast<Pa::tipo>(3));'],
+      ['el tipo de una variable', '', 'auto y = Pa::tipo(3);'],
+      ['dentro de otro tipo', 'template <class T> void f(T x, Caja<Pa::tipo> *y);', 'f(pa, nullptr);'],
+      ['de una plantilla de clase', 'template <class T> void f(T x, Ca<int>::tipo y);', 'f(pa, 3);'],
+      ['a través de una clase escondida', 'template <class T> void f(T x, Fu::Ce::tipo y);', 'f(pa, 3);'],
+    ])('%s', (_, plantilla, linea) => {
+      const estudiada = estudiarLinea(`${PA} ${CAJAS} ${DOBLE} ${plantilla}`, linea);
+      expect(estudiada.clase).toBe('fallo');
+      if (estudiada.clase !== 'fallo') return;
+      expect(estudiada.fallo.clase).toBe('limite');
+      expect(estudiada.fallo.mensaje).toContain('no es público');
+    });
+
+    it.each([
+      ['el público, sí', 'template <class T> void f(T x, Pa::abierto y);', 'f(pa, 3);', 'Pa, int'],
+      [
+        'el de una clase pública de otra',
+        'template <class T> void f(T x, Fu::De::tipo y);',
+        'f(pa, 3);',
+        'Pa, int',
+      ],
+      [
+        'el público de una plantilla',
+        'template <class T> void f(T x, Ca<int>::abre y);',
+        'f(pa, 3);',
+        'Pa, int',
+      ],
+      [
+        'el escondido, desde su propia clase',
+        'class Yo { using tipo = int; public: Yo::tipo m; }; extern Yo yo; template <class T> void f(T x);',
+        'f(yo);',
+        'Yo',
+      ],
+    ])('%s', (_, plantilla, linea, sale) => {
+      expect(respuesta(`${PA} ${CAJAS} ${DOBLE} ${plantilla}`, linea)).toBe(sale);
+    });
+  });
+
   it('dentro de un `decltype` no se busca nada', () => {
     expect(respuesta('', 'decltype(v)::value_type x = 3;')).toBe('limite');
   });

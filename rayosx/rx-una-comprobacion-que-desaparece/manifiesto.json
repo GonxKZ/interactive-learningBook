@@ -1,0 +1,52 @@
+{
+  "id": "rx-una-comprobacion-que-desaparece",
+  "titulo": "La segunda pregunta no está",
+  "archivo": "cabe.c",
+  "capas": [
+    {
+      "id": "gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "clang",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "da-la-vuelta",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -fno-strict-overflow"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "gcc",
+      "contiene": "\taddq\t%rdx, %rdi",
+      "texto": "`libre + largo`. Es la única suma, y la única cuenta que queda."
+    },
+    {
+      "capa": "gcc",
+      "contiene": "\tsetb\t%al",
+      "texto": "Pone un 1 si `fin` queda por debajo. En ningún sitio se pone un 2."
+    },
+    {
+      "capa": "clang",
+      "contiene": "\tseta\t%al",
+      "texto": "Pone un 1 si la suma se pasa de `fin`. Aquí tampoco puede salir un 2."
+    },
+    {
+      "capa": "da-la-vuelta",
+      "contiene": "\tcmpq\t%rdi, %rdx",
+      "texto": "La segunda pregunta. Compara la suma con el puntero de partida."
+    },
+    {
+      "capa": "da-la-vuelta",
+      "contiene": "\taddl\t%eax, %eax",
+      "texto": "Un 1 por dos. Es el 2 que devuelve la función si la suma ha dado la vuelta."
+    }
+  ]
+}

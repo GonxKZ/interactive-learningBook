@@ -1,4 +1,4 @@
-/** Las piezas de la mesa del molde: qué es cada una, cuánto vale ahora y por qué. */
+/** Las piezas de la mesa del patrón: qué es cada una, cuánto vale ahora y por qué. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { citar, codigo } from '../comun/citas.ts';
@@ -113,7 +113,7 @@ function laLinea(estado: Encajando, { linea, hechos }: Estudio): PiezaViva {
           ? linea.fallo.mensaje
           : `${linea.fallo.mensaje} Lo dice ${citar(linea.fallo.regla)}.`
         : linea.clase === 'copia'
-          ? `En ${codigo(estado.linea)}, \`decltype(auto)\` copia el tipo de lo que hay detrás del \`=\`, sin moldes.`
+          ? `En ${codigo(estado.linea)}, \`decltype(auto)\` copia el tipo de lo que hay detrás del \`=\`, sin ningún patrón.`
           : `${codigo(estado.linea)}. ${LO_QUE_SE_DEDUCE[linea.que]}`,
     partes,
     relaciones: [],
@@ -226,7 +226,7 @@ function laConstruccion(estado: Encajando, construccion: Construccion, conGuias:
   };
 }
 
-// ─── El molde y sus parejas ─────────────────────────────────────────────────────────────────────
+// ─── El patrón y sus parejas ─────────────────────────────────────────────────────────────────────
 
 const ORIGEN: Readonly<Record<Deduccion['molde']['origen'], (clase: string) => string>> = {
   funcion: () => '',
@@ -363,7 +363,7 @@ function unaCapa({ estado, estudio, c, suya }: Mirada, p: number, k: number): Pi
           ? 'La mesa no lo sabe'
           : ENCAJES[capa.encaje]
         : codigo(`${respuesta.hueco} = ${escribirValor(respuesta.valor)}`),
-    explicacion: puesta ? texto(estudio, mia) : 'El molde todavía no ha llegado a esta capa.',
+    explicacion: puesta ? texto(estudio, mia) : 'El patrón todavía no ha llegado a esta capa.',
     categoria: 'norma',
     partes: capas.flatMap(({ padre: suPadre }, cual) => (suPadre === k ? [id.capa(c, p, cual)] : [])),
     relaciones: puesta
@@ -479,7 +479,7 @@ function laFuncion({ estado, estudio, c, suya }: Mirada): PiezaViva | null {
   return {
     id: mia,
     padre: id.molde(c),
-    nombre: 'Lo que sale del molde',
+    nombre: 'Lo que sale del patrón',
     valor: !escrita ? 'Sin escribir' : tipo === null ? 'No puede existir' : loQueSale,
     explicacion: !escrita
       ? 'Con los huecos llenos, la plantilla se convierte en una función de verdad.'

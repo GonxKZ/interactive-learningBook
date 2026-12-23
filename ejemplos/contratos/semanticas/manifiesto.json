@@ -1,0 +1,61 @@
+{
+  "id": "contratos/semanticas",
+  "titulo": "Las cuatro semánticas, escritas a mano",
+  "archivos": [
+    "a-mano.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ignore",
+      "titulo": "ignore",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano ignore",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan -200"
+        }
+      }
+    },
+    {
+      "id": "observe",
+      "titulo": "observe",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano observe",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no se cumple"
+        }
+      }
+    },
+    {
+      "id": "enforce",
+      "titulo": "enforce",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano enforce",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "quick-enforce",
+      "titulo": "quick-enforce",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano quick-enforce",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGILL"
+      }
+    },
+    {
+      "id": "lanzar",
+      "titulo": "enforce, con un manejador que lanza",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano enforce lanzar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "atrapada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

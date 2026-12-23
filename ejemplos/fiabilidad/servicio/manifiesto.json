@@ -1,0 +1,32 @@
+{
+  "id": "fiabilidad/servicio",
+  "titulo": "Lo que deja caer un objetivo y quién lo mide",
+  "archivos": [
+    "objetivo.py"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Los minutos que permite cada porcentaje",
+      "orden": "python3 objetivo.py tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "99.95 %    43.2 s      21.6 min     262.8 min"
+        }
+      }
+    },
+    {
+      "id": "mide",
+      "titulo": "El mismo día, medido de tres maneras",
+      "orden": "python3 objetivo.py mide",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y si solo espera un segundo  98.87 %"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

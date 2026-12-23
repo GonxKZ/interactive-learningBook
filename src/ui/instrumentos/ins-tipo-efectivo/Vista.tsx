@@ -196,6 +196,7 @@ function sitioDe(valor: string): Sitio {
 
 export default registrarVista(mesaDelTipoEfectivo, {
   Vista,
+  altoFijo: true,
   ajustes: [
     {
       clase: 'elegir',

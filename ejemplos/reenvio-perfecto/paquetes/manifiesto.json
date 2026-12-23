@@ -1,0 +1,97 @@
+{
+  "id": "reenvio-perfecto/paquetes",
+  "titulo": "Construir donde haga falta",
+  "determinista": true,
+  "archivos": [
+    "maleta.hpp",
+    "crear.cpp",
+    "emplace.cpp",
+    "diez.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "crear",
+      "titulo": "Tres argumentos distintos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra crear.cpp -o crear && ./crear",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movida a Lugo, y quedan 9 billetes"
+        }
+      }
+    },
+    {
+      "id": "crear-clang",
+      "titulo": "Tres argumentos distintos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra crear.cpp -o crear && ./crear",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movida a Lugo, y quedan 9 billetes"
+        }
+      }
+    },
+    {
+      "id": "emplace",
+      "titulo": "`push_back` y `emplace_back`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra emplace.cpp -o emplace && ./emplace",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "emplace_back: copiada"
+        }
+      }
+    },
+    {
+      "id": "emplace-clang",
+      "titulo": "`push_back` y `emplace_back`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra emplace.cpp -o emplace && ./emplace",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "emplace_back: copiada"
+        }
+      }
+    },
+    {
+      "id": "diez",
+      "titulo": "Un 3 para un vector de vectores, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra diez.cpp -o diez && ./diez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[[0, 0, 0]]"
+        }
+      }
+    },
+    {
+      "id": "diez-clang",
+      "titulo": "Un 3 para un vector de vectores, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra diez.cpp -o diez && ./diez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[[0, 0, 0]]"
+        }
+      }
+    },
+    {
+      "id": "push",
+      "titulo": "Con `push_back`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPUSH diez.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call"
+      }
+    },
+    {
+      "id": "push-clang",
+      "titulo": "Con `push_back`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPUSH diez.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching member function for call"
+      }
+    }
+  ]
+}

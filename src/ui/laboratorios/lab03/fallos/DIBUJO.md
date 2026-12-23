@@ -30,7 +30,7 @@ El sitio de lo que va a haber está desde el principio: se sigue el guion hasta 
 
 ## Qué se toca
 
-Todo abre su nota. En `libre`, tocar una ventana hace que el programa la lea. Con los botones se escribe, se devuelve una página, se termina un proceso y se crean hasta dos hijos de A, que tienen su hoja guardada desde el principio. Antes de empezar se eligen los marcos, qué reservas se aceptan y cómo funciona `fork`.
+Todo abre su nota. En `libre` y en `rss-frente-a-pss`, tocar una ventana hace que el programa la lea. Con los botones se escribe, se devuelve una página, se termina un proceso y se crean hasta dos hijos de A, que tienen su hoja guardada desde el principio. Antes de empezar se eligen los marcos, qué reservas se aceptan y cómo funciona `fork`.
 
 ## Según el sitio
 

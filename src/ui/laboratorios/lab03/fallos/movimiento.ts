@@ -161,8 +161,11 @@ export function accionesDelLector(estado: EstadoDeFallos): readonly AccionDeFall
   const vivos = estado.procesos.filter(estaVivo);
   // Los hijos son siempre del primero: su hoja es la que se les ha guardado.
   const padre = vivos.find(({ nombre }) => nombre === estado.configuracion.procesos[0]);
-  const hijo = HIJOS_DEL_LECTOR.find((nombre) =>
-    estado.procesos.every((proceso) => proceso.nombre !== nombre),
+  // Los hijos que la escena va a crear sola no se ofrecen: llegarían dos con el mismo nombre.
+  const hijo = HIJOS_DEL_LECTOR.find(
+    (nombre) =>
+      estado.procesos.every((proceso) => proceso.nombre !== nombre) &&
+      estado.configuracion.guion.every((orden) => orden.tipo !== 'fork' || orden.hijo !== nombre),
   );
   const crear: readonly Orden[] =
     padre === undefined || hijo === undefined ? [] : [{ tipo: 'fork', proceso: padre.nombre, hijo }];

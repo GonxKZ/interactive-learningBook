@@ -135,7 +135,7 @@ const invariantes: readonly Invariante<EstadoDeFallos>[] = [
     },
   },
   {
-    nombre: 'las partes suman lo ocupado',
+    nombre: 'las partes suman lo que se usa',
     seCumple: (estado) => {
       const suma = estado.procesos.reduce((total, { nombre }) => total + proporcional(estado, nombre), 0);
       return Math.abs(suma - usosDeMarcos(estado).size) < CASI;

@@ -28,6 +28,7 @@ import type { QueHacer } from './gesto.ts';
 import { levantarHoja } from './hoja.ts';
 import type { HojaEnElAire } from './hoja.ts';
 import { atenderMandos } from './mandos.ts';
+import { vigilar } from './vigilar.ts';
 
 /** Lo que se espera, como mucho, a quien tenga algo levantado de la página. */
 const ESPERA = 300;
@@ -103,11 +104,6 @@ export function abrirLibro(libro: HTMLElement): void {
   let seccion: string | null = null;
   let pendiente = 0;
 
-  /** Algo del texto ha cambiado de tamaño: una respuesta que se abre, una solapa que se levanta. */
-  const vigia = new MutationObserver(() => {
-    pedirRecomponer();
-  });
-
   // — Medir ————————————————————————————————————————————————————————————————
   const paginaEn = (x: number): number =>
     Math.min(
@@ -119,6 +115,8 @@ export function abrirLibro(libro: HTMLElement): void {
     return caja === undefined ? null : paginaEn(caja.left);
   };
 
+  const vigia = vigilar(paginas, paginaDe, pedirRecomponer);
+
   function componer(): void {
     libro.style.setProperty('--pliegos', '0');
     hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
@@ -128,13 +126,19 @@ export function abrirLibro(libro: HTMLElement): void {
     libro.style.setProperty('--pliegos', String(Math.ceil(total / hojas)));
     bloques = medirBloques(paginas, ancho);
     notas = repartirNotas(paginas.querySelectorAll<HTMLElement>('.ed-f:not([data-caja] *)'), paginaDe);
-    for (const cifra of paginas.querySelectorAll<HTMLElement>('[data-pagina-de]')) {
+    // Primero se miran todas y luego se escriben: cada cifra escrita obligaría a colocar otra vez el capítulo para mirar
+    // la siguiente.
+    const cifras = [...paginas.querySelectorAll<HTMLElement>('[data-pagina-de]')].map((cifra) => {
       const destino = document.getElementById(cifra.dataset['paginaDe'] ?? '');
       const suya = destino === null ? null : paginaDe(destino);
-      cifra.textContent = suya === null ? '' : folio(suya);
-    }
-    // Lo que se acaba de escribir aquí no es un cambio del texto.
-    vigia.takeRecords();
+      return { cifra, destino, texto: suya === null ? '' : folio(suya) };
+    });
+    vigia.repartido(
+      cifras.flatMap(({ destino }) => destino ?? []),
+      () => {
+        for (const { cifra, texto } of cifras) if (cifra.textContent !== texto) cifra.textContent = texto;
+      },
+    );
   }
 
   /** En un libro, las pares caen a la izquierda: la portadilla es la 2. */
@@ -604,7 +608,7 @@ export function abrirLibro(libro: HTMLElement): void {
   });
   paginas.addEventListener('scroll', () => {
     // Si ha cambiado el tamaño, esto lo mueve el navegador al recolocar el texto, y no quien lee.
-    if (vuelo !== null || pendiente !== 0 || haCambiado()) return;
+    if (vuelo !== null || pendiente !== 0 || vigia.hayMovidos() || haCambiado()) return;
     if (Math.abs(paginas.scrollLeft - (pagina - 1) * ancho) < 1.5) {
       if (paginas.scrollTop !== 0) mostrar(pagina);
       return;
@@ -655,15 +659,6 @@ export function abrirLibro(libro: HTMLElement): void {
   });
   medidor.observe(paginas);
   medidor.observe(vara);
-  vigia.observe(paginas, {
-    subtree: true,
-    childList: true,
-    attributes: true,
-    attributeFilter: ['open', 'hidden', 'data-apostado'],
-  });
-  void document.fonts.ready.then(pedirRecomponer);
-  // Y las que se piden después, al llegar a la primera cursiva o a la primera fórmula.
-  document.fonts.addEventListener('loadingdone', pedirRecomponer);
 
   componer();
   quedarse(pliegoDe(paginaDeLaDireccion() ?? 1, hojas), { enDireccion: false });

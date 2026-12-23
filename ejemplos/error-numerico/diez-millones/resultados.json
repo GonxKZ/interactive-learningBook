@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/diez-millones",
+  "huella": "35590d7799ffc129b6ccd5fa9b1848416dcfd7095a37258c7836f1d30934ae03",
+  "huellas": {
+    "manifiesto": "bc3e912fd85cc8635cd4493941fdb8a012e54fc7464e35a01cd2434e1864ae49",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "9b8071790d50b0f7bc12e7be8498833e95516eb0af46234919ab9b8a87e6df29"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:47.193Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 suma.c -o suma -lm && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1087937.0000\n",
+      "errores": ""
+    }
+  ]
+}

@@ -178,6 +178,14 @@ describe('mientras se escribe', () => {
     expect(buscar('xilófono c')).toEqual([]);
   });
 
+  it('lo que solo comparte las palabras pequeñas no sale', () => {
+    // «rincón» podría ser una abreviatura que acaba en «con…», y por eso se mira «confirmación».
+    const local = prepararMotor([nombrado('termino:confirmacion-en-grupo', 'confirmación en grupo')]);
+    const encontrados = (texto: string) => local.buscar({ texto, clases: [], maximo: 5 });
+    expect(encontrados('en un rincón')).toEqual([]);
+    expect(encontrados('confirmación en un rincón')).toHaveLength(1);
+  });
+
   it('una vez arriba, lo que se busca no se mueve al seguir escribiendo', () => {
     const consulta = 'memoria virtual';
     let llegado = false;

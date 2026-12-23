@@ -144,7 +144,10 @@ document.addEventListener('click', (evento) => {
   const fila = evento.target.closest('.salida-texto .sl[data-fila]');
   const boton = botonDe(fila?.closest('.salida-texto'));
   if (fila === null || boton === null || !estaDoblada(boton)) return;
-  if (evento.clientX - fila.getBoundingClientRect().left >= boton.offsetLeft) boton.click();
+  if (evento.clientX - fila.getBoundingClientRect().left < boton.offsetLeft) return;
+  // Al cerrar la hoja, el foco vuelve a quien lo tenía al abrirla. Una fila no lo coge al tocarla.
+  boton.focus({ preventScroll: true });
+  boton.click();
 });
 
 for (const hoja of document.querySelectorAll<HTMLElement>('.hoja-suelta')) {

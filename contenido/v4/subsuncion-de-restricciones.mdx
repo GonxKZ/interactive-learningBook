@@ -50,7 +50,15 @@ Con cuatro conceptos pequeños se ve mejor:
 
 <Lamina id="lam-forma-normal" recorrido="desmontar-corto" />
 
-El orden también cuenta, aunque para otra cosa. Al comprobar un `&&` se mira primero lo de la izquierda, y si no se cumple, lo de la derecha ni se rellena <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.2.2, párr. 2" />. Eso permite poner delante lo que protege a lo de detrás, como en `requires (TieneTipo<T> && sizeof(typename T::tipo) > 4)`.
+El orden también cuenta, aunque para otra cosa. Al comprobar un `&&` se mira primero lo de la izquierda, y si no se cumple, lo de la derecha ni se rellena <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.2.2, párr. 2" />. Casi siempre da igual. Si un átomo no se puede escribir con ese tipo, no se cumple, y el compilador sigue. Deja de dar igual cuando el átomo llama a una función, porque lo que falla entonces es el cuerpo de la función:
+
+<Codigo ejemplo="subsuncion-de-restricciones/forma" archivo="proteger.cpp" resalta="3-4,8-11,14,16" />
+
+`Protegido<int>` contesta que no. Un `int` no tiene ningún `tipo` dentro, y a `grande` ni se la llama. `Suelto<int>` no llega a contestar:
+
+<Salida ejemplo="subsuncion-de-restricciones/forma" paso="suelto" />
+
+El `TieneTipo<T>` de `Protegido` tiene que ir delante <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.5.2.2, párr. 4" />.
 
 ## Quién pide más
 
@@ -105,7 +113,7 @@ Es la situación de `Corto` y `Entero` en el programa de antes. Con `-DCON_ENTER
 
 <Desarrolla tema="orden-por-restricciones" />
 
-Las restricciones son lo último que se mira. Antes hay otras cosas que deciden, y si alguna basta, lo que pida cada función da igual:
+Las restricciones son casi lo último que se mira. Antes hay otras cosas que deciden, y si alguna basta, lo que pida cada función da igual:
 
 <Codigo ejemplo="subsuncion-de-restricciones/antes" archivo="antes.cpp" resalta="4-5,7-10,13-17" />
 
@@ -167,7 +175,7 @@ Un concepto es la manera de que dos condiciones salgan del mismo sitio. La defin
 
 La `is_signed_v<T>` de la línea 13 sigue suelta y no molesta, porque nadie más la usa. En cuanto dos sobrecargas compartan una condición, tiene que tener un nombre.
 
-La primera redacción, de 2017, pedía que los dos átomos salieran «from the same expression» <F id="08-paper-2017-sutton-p0734r0-concepts" en="§17.10.1.2, pág. 32" />, y se podía entender de las dos maneras. La de ahora dice «from the same appearance of the same expression», de la misma aparición. Parece quisquillosa, y le evita al compilador tener que decidir si dos expresiones escritas en sitios distintos son equivalentes, que en una plantilla puede ser muy difícil.
+La redacción de 2017, con la que entraron en C++20, pedía que los dos átomos salieran «from the same expression» <F id="08-paper-2017-sutton-p0734r0-concepts" en="§17.10.1.2, pág. 32" />, y se podía entender de las dos maneras. La de ahora dice «from the same appearance of the same expression», de la misma aparición. Parece quisquillosa, y le evita al compilador tener que decidir si dos expresiones escritas en sitios distintos son equivalentes, que en una plantilla puede ser muy difícil.
 
 ## Lo que no se desmonta
 
@@ -238,7 +246,13 @@ Los métodos de una plantilla de clase también pueden llevar una condición, y 
   </Respuesta>
 </Predice>
 
-La primera caja miente. Tiene un `==` declarado, y para contestar basta con la declaración. El cuerpo no se rellena hasta que alguien compara, y es entonces cuando falla, en la línea 7. La segunda dice en su firma cuándo existe ese `==`, y el concepto se entera. Le pasa a cualquier clase que guarde algo de un tipo que no conoce, con todas las operaciones que dependan de él.
+La primera caja miente. Tiene un `==` declarado, y para contestar basta con la declaración. El cuerpo no se rellena hasta que alguien compara, y es entonces cuando falla, en la línea 7. La segunda dice en su firma cuándo existe ese `==`, y el concepto se entera. Le pasa a cualquier clase que guarde algo de un tipo que no conoce, con todas las operaciones que dependan de él. También a las de la biblioteca. Este programa pregunta por el `==` de una lista de `SinIgual` y por la copia de una de `std::unique_ptr`, y hace las mismas preguntas con `std::optional`:
+
+<Codigo ejemplo="subsuncion-de-restricciones/miente" archivo="biblioteca.cpp" resalta="7-8,11-16" />
+
+<Salida ejemplo="subsuncion-de-restricciones/miente" paso="biblioteca" />
+
+<Epi c="implementacion">El `std::vector` de GCC 15 miente las dos veces, y su `std::optional`, ninguna.</Epi> Para saber si una lista se puede comparar hay que preguntar también por lo que guarda.
 
 ### Un destructor para cada caso
 
@@ -252,7 +266,7 @@ Hay que elegir, y la elección depende de `T`. La clase tiene los dos, y al cerr
 
 <Salida ejemplo="subsuncion-de-restricciones/caja" paso="caja" />
 
-Antes de C++20 había que escribir la clase varias veces, una especialización por cada caso, y con la copia y el movimiento los casos se multiplican. <Epi c="implementacion">En la cabecera `<optional>` de GCC 15 siguen las especializaciones, y al lado, para los compiladores con conceptos, los constructores con su `requires` y un comentario que dice que se ponen ahí para no tener que usarlas.</Epi>
+Antes de C++20 había que escribir la clase varias veces, una especialización por cada caso, y con la copia y el movimiento los casos se multiplican. <Epi c="implementacion">En las cabeceras `<optional>` y `<variant>` de GCC 15, la unión donde se guarda el valor tiene los dos destructores, escritos igual que aquí. Las especializaciones siguen al lado, para los compiladores que no entienden los conceptos.</Epi>
 
 ## Condiciones sobre muchos tipos
 
@@ -302,13 +316,15 @@ Clang ha contestado que no la segunda vez, con la clase ya escrita. No ha vuelto
 
 En un programa de verdad pasa cuando una cabecera pregunta por una clase que solo está anunciada. La respuesta equivocada se queda para el resto del archivo, y lo que falla está en otra parte. Se evita no preguntando nunca por un tipo a medio hacer.
 
-Aunque se guarden, la primera vez hay que calcularlas. Para medirlo, un guion escribe trescientas clases vacías, trescientas funciones `elige`, una para cada clase, y trescientas llamadas. Cada llamada tiene que mirar las trescientas funciones, que son noventa mil preguntas. Se comparan funciones corrientes, plantillas con `std::enable_if_t` y plantillas con un concepto:
+Aunque se guarden, la primera vez hay que calcularlas. Para medirlo, un guion escribe trescientas clases vacías, trescientas funciones `elige`, una para cada clase, y trescientas llamadas. Cada llamada tiene que mirar las trescientas funciones, que son noventa mil preguntas. Se comparan funciones corrientes, plantillas con `std::enable_if_t` y plantillas con un concepto. De estas últimas hay dos versiones más, una con solo cien llamadas y otra con las trescientas escritas dos veces:
 
-<Codigo ejemplo="subsuncion-de-restricciones/coste" archivo="generar.sh" resalta="5-8,15-17,23" />
+<Codigo ejemplo="subsuncion-de-restricciones/coste" archivo="generar.sh" resalta="5-8,15-17,23,29-30" />
 
 <Salida ejemplo="subsuncion-de-restricciones/coste" paso="coste" />
 
-<Epi c="observacion">Es el tiempo de procesador, dividido entre el de las funciones corrientes, y la mejor de cinco veces.</Epi> Con conceptos y con `enable_if` se tarda parecido. En GCC, al repetir la medida, unas veces va delante uno y otras, el otro. Las dos maneras son varias veces más caras que no tener ninguna plantilla. Stroustrup cuenta que el primer compilador que los tuvo era más rápido con ellos que con `enable_if` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3, pág. 79" />, y puede que lo siga siendo con otros programas. Este no se parece a ninguno que se haya escrito para algo. Sirve para saber que lo que cuesta es el número de candidatas por el número de llamadas, y que un nombre muy repetido, como `operator<<`, se paga en cada uso.
+<Epi c="observacion">Es el tiempo de procesador, dividido entre el de las funciones corrientes, y la mejor de tres veces.</Epi> Con conceptos y con `enable_if` se tarda parecido. En GCC, al repetir la medida, unas veces va delante uno y otras, el otro. Las dos maneras son varias veces más caras que no tener ninguna plantilla. Stroustrup cuenta que con las primeras versiones del compilador de Andrew Sutton, el que trajo los conceptos de ahora, se compilaba más deprisa que con `enable_if` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.3, pág. 79" />, y puede que lo siga siendo con otros programas. Este no se parece a ninguno que se haya escrito para algo.
+
+Los dos últimos renglones dicen de dónde sale el tiempo. Con cien tipos en lugar de trescientos se queda en la tercera parte, más o menos. Con el doble de llamadas y los mismos tipos sube poco, porque las respuestas ya estaban guardadas. Lo que se paga es cada función candidata por cada tipo distinto con el que se la llama. Un nombre con muchas sobrecargas, como `operator<<`, cuesta la primera vez que se usa con cada tipo.
 
 ## Ejercicios
 
@@ -316,7 +332,7 @@ Aunque se guarden, la primera vez hay que calcularlas. Para medirlo, un guion es
 
 En cada `struct` hay dos funciones. Di si con un `int` gana la `a`, la `b` o es ambigua. Haz las listas de maneras y de exigencias.
 
-<Codigo ejemplo="subsuncion-de-restricciones/ejercicios" archivo="pares.cpp" resalta="4-6,8-13,14-19,20-25" />
+<Codigo ejemplo="subsuncion-de-restricciones/ejercicios" archivo="pares.cpp" resalta="5-7,9-14,15-20,21-26" />
 
 <Pista>
 
@@ -376,7 +392,7 @@ Con el `int` se cumplen las condiciones de los dos constructores. ¿Cuál tiene 
 
 <Salida ejemplo="subsuncion-de-restricciones/ejercicios" paso="copiar" />
 
-Los dos piden `std::copy_constructible<T>`, y el primero añade que la copia sea trivial. Todo lo que se copia trivialmente se puede copiar, así que la primera condición parece de más. Sin ella no habría relación entre los dos, y con un `int` la elección sería ambigua. `std::construct_at` construye un objeto en un sitio que ya se tiene.
+Los dos piden `std::copy_constructible<T>`, y el primero añade que la copia sea trivial. Lo que se copia trivialmente casi siempre se puede copiar, así que la primera condición parece de más. Sin ella no habría relación entre los dos, y con un `int` la elección sería ambigua. `std::construct_at` construye un objeto en un sitio que ya se tiene.
 
 Si solo estuviera el segundo sin condición, `Quizas<std::unique_ptr<int>>` diría que se puede copiar, y mentiría como la caja de antes.
 

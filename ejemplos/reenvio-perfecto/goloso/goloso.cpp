@@ -1,6 +1,6 @@
+#include <concepts>
 #include <print>
 #include <string>
-#include <type_traits>
 #include <utility>
 
 struct Persona {
@@ -8,10 +8,17 @@ struct Persona {
 
     template <typename T>
 #ifdef CON_REQUISITO
-        requires(!std::is_same_v<std::remove_cvref_t<T>, Persona>)
+        requires std::constructible_from<std::string, T>
 #endif
     explicit Persona(T&& n) : nombre(std::forward<T>(n)) {}
 };
+
+#ifdef CON_REQUISITO
+struct Alumna : Persona {
+    explicit Alumna(char const* n) : Persona(n) {}
+    Alumna(Alumna const& otra) : Persona(otra) {}
+};
+#endif
 
 int main() {
     Persona ana("Ana");
@@ -21,5 +28,9 @@ int main() {
 #ifdef COPIA
     Persona copia(ana);
     std::println("{}", copia.nombre);
+#endif
+#ifdef CON_REQUISITO
+    Alumna zoe("Zoe");
+    std::println("{}", Alumna(zoe).nombre);
 #endif
 }

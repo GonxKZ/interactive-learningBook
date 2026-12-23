@@ -1,16 +1,16 @@
 {
   "id": "reenvio-perfecto/goloso",
-  "huella": "1f3ddde15d0fb3a550296d076193ad207d10954f0ada7b7292378589556a4222",
+  "huella": "f397bcc11f808c4bec25ed89119756ce91044ed073c0a4d0a0b9fbcd35e90eab",
   "huellas": {
     "manifiesto": "c6ed872476f92b03d256973d7bb5500d8a62f94e4d6950aa2a1caf824a04b1fc",
     "archivos": [
       {
         "nombre": "goloso.cpp",
-        "huella": "4b91d2c7f861f26516845ff6dd2e6a01ccb051caa8e515eecbc0cbc8a1895a78"
+        "huella": "50326b31bfcc53c890f8ee797ad276f54c0b212c9b7fa12d39ba6c27f4edaa44"
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:59:45.813Z",
+  "ejecutado": "2026-12-23T12:37:17.361Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -55,7 +55,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -DCOPIA -DCON_REQUISITO goloso.cpp -o goloso && ./goloso",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Eva\nAna\n",
+      "salida": "Eva\nAna\nZoe\n",
       "errores": ""
     },
     {
@@ -63,7 +63,7 @@
       "orden": "clang++ -std=c++23 -Wall -Wextra -DCOPIA -DCON_REQUISITO goloso.cpp -o goloso && ./goloso",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Eva\nAna\n",
+      "salida": "Eva\nAna\nZoe\n",
       "errores": ""
     }
   ]

@@ -1,12 +1,12 @@
 {
   "id": "reenvio-perfecto/no-lo-es",
-  "huella": "3e30b98e456abbe9cb7ae8b8ad05a6a6cdbc6934e07dc4fdffea8ab90891e79e",
+  "huella": "0bab427a7e51a6d4ba096463931006bac04a76bed6fcc6976e59d510d5aeebac",
   "huellas": {
-    "manifiesto": "39b9159bfcee78d0702d2ba226c5fd809c46c031f2790f003505339fbcd2b88d",
+    "manifiesto": "00ca91eed01bd4dba6b08bd46fc1bc85a479f84934bfc2edd046cc5e86ae225f",
     "archivos": [
       {
         "nombre": "no-lo-es.cpp",
-        "huella": "4f635839416e872d392ac6536b3e40f406cf304b89be5131163fb661c0fe149d"
+        "huella": "7c799e54ad7cb2f75bbed1aa0a77ad2e1fc8a0aeb84a135e1c51dd7a6d705ce2"
       },
       {
         "nombre": "bits.cpp",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:02:57.592Z",
+  "ejecutado": "2026-12-23T12:36:06.379Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -44,7 +44,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:23:15: error: cannot bind rvalue reference of type ‘const int&&’ to lvalue of type ‘int’\n   23 |     constante(nota);\n      |               ^~~~\nno-lo-es.cpp:5:16: note: initializing argument 1 of ‘void constante(const T&&) [with T = int]’\n    5 | void constante(T const&&) {}\n      |                ^~~~~~~~~\n"
+      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:29:15: error: cannot bind rvalue reference of type ‘const int&&’ to lvalue of type ‘int’\n   29 |     constante(nota);\n      |               ^~~~\nno-lo-es.cpp:5:16: note: initializing argument 1 of ‘void constante(const T&&) [with T = int]’\n    5 | void constante(T const&&) {}\n      |                ^~~~~~~~~\n"
     },
     {
       "id": "constante-clang",
@@ -52,7 +52,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "no-lo-es.cpp:23:5: error: no matching function for call to 'constante'\n   23 |     constante(nota);\n      |     ^~~~~~~~~\nno-lo-es.cpp:5:6: note: candidate function [with T = int] not viable: expects an rvalue for 1st argument\n    5 | void constante(T const&&) {}\n      |      ^         ~~~~~~~~~\n1 error generated.\n"
+      "errores": "no-lo-es.cpp:29:5: error: no matching function for call to 'constante'\n   29 |     constante(nota);\n      |     ^~~~~~~~~\nno-lo-es.cpp:5:6: note: candidate function [with T = int] not viable: expects an rvalue for 1st argument\n    5 | void constante(T const&&) {}\n      |      ^         ~~~~~~~~~\n1 error generated.\n"
     },
     {
       "id": "lista",
@@ -60,7 +60,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:26:11: error: cannot bind rvalue reference of type ‘std::vector<int, std::allocator<int> >&&’ to lvalue of type ‘std::vector<int, std::allocator<int> >’\n   26 |     lista(notas);\n      |           ^~~~~\nno-lo-es.cpp:8:12: note: initializing argument 1 of ‘void lista(std::vector<T>&&) [with T = int]’\n    8 | void lista(std::vector<T>&&) {}\n      |            ^~~~~~~~~~~~~~~~\n"
+      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:32:11: error: cannot bind rvalue reference of type ‘std::vector<int, std::allocator<int> >&&’ to lvalue of type ‘std::vector<int, std::allocator<int> >’\n   32 |     lista(notas);\n      |           ^~~~~\nno-lo-es.cpp:8:12: note: initializing argument 1 of ‘void lista(std::vector<T>&&) [with T = int]’\n    8 | void lista(std::vector<T>&&) {}\n      |            ^~~~~~~~~~~~~~~~\n"
     },
     {
       "id": "lista-clang",
@@ -68,7 +68,23 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "no-lo-es.cpp:26:5: error: no matching function for call to 'lista'\n   26 |     lista(notas);\n      |     ^~~~~\nno-lo-es.cpp:8:6: note: candidate function [with T = int] not viable: expects an rvalue for 1st argument\n    8 | void lista(std::vector<T>&&) {}\n      |      ^     ~~~~~~~~~~~~~~~~\n1 error generated.\n"
+      "errores": "no-lo-es.cpp:32:5: error: no matching function for call to 'lista'\n   32 |     lista(notas);\n      |     ^~~~~\nno-lo-es.cpp:8:6: note: candidate function [with T = int] not viable: expects an rvalue for 1st argument\n    8 | void lista(std::vector<T>&&) {}\n      |      ^     ~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "sobre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSOBRE no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:38:20: error: class template argument deduction failed:\n   38 |     Sobre otro(nota);\n      |                    ^\nno-lo-es.cpp:38:20: error: no matching function for call to ‘Sobre(int&)’\nno-lo-es.cpp:38:20: note: there are 2 candidates\nno-lo-es.cpp:17:14: note: candidate 1: ‘Sobre(T&&) -> Sobre<T> [with T = int]’ (near match)\n   17 |     explicit Sobre(T&&) {}\n      |              ^~~~~\nno-lo-es.cpp:17:14: note: conversion of argument 1 would be ill-formed:\nno-lo-es.cpp:38:16: error: cannot bind rvalue reference of type ‘int&&’ to lvalue of type ‘int’\n   38 |     Sobre otro(nota);\n      |                ^~~~\nno-lo-es.cpp:16:8: note: candidate 2: ‘template<class T> Sobre(Sobre<T>) -> Sobre<T>’\n   16 | struct Sobre {\n      |        ^~~~~\nno-lo-es.cpp:16:8: note: template argument deduction/substitution failed:\nno-lo-es.cpp:38:20: note:   mismatched types ‘Sobre<T>’ and ‘int’\n   38 |     Sobre otro(nota);\n      |                    ^\n"
+    },
+    {
+      "id": "sobre-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSOBRE no-lo-es.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-lo-es.cpp:38:11: error: no viable constructor or deduction guide for deduction of template arguments of 'Sobre'\n   38 |     Sobre otro(nota);\n      |           ^\nno-lo-es.cpp:17:14: note: candidate function [with T = int] not viable: expects an rvalue for 1st argument\n   17 |     explicit Sobre(T&&) {}\n      |              ^     ~~~\nno-lo-es.cpp:17:14: note: implicit deduction guide declared as 'template <typename T> explicit Sobre(T &&) -> Sobre<T>'\nno-lo-es.cpp:16:8: note: candidate template ignored: could not match 'Sobre<T>' against 'int'\n   16 | struct Sobre {\n      |        ^\nno-lo-es.cpp:16:8: note: implicit deduction guide declared as 'template <typename T> Sobre(Sobre<T>) -> Sobre<T>'\n1 error generated.\n"
     },
     {
       "id": "caja",
@@ -76,7 +92,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:29:16: error: cannot bind rvalue reference of type ‘int&&’ to lvalue of type ‘int’\n   29 |     caja.poner(nota);\n      |                ^~~~\nno-lo-es.cpp:12:16: note: initializing argument 1 of ‘void Caja<T>::poner(T&&) [with T = int]’\n   12 |     void poner(T&&) {}\n      |                ^~~\n"
+      "errores": "no-lo-es.cpp: In function ‘int main()’:\nno-lo-es.cpp:35:16: error: cannot bind rvalue reference of type ‘int&&’ to lvalue of type ‘int’\n   35 |     caja.poner(nota);\n      |                ^~~~\nno-lo-es.cpp:12:16: note: initializing argument 1 of ‘void Caja<T>::poner(T&&) [with T = int]’\n   12 |     void poner(T&&) {}\n      |                ^~~\n"
     },
     {
       "id": "caja-clang",
@@ -84,7 +100,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "no-lo-es.cpp:29:16: error: rvalue reference to type 'int' cannot bind to lvalue of type 'int'\n   29 |     caja.poner(nota);\n      |                ^~~~\nno-lo-es.cpp:12:19: note: passing argument to parameter here\n   12 |     void poner(T&&) {}\n      |                   ^\n1 error generated.\n"
+      "errores": "no-lo-es.cpp:35:16: error: rvalue reference to type 'int' cannot bind to lvalue of type 'int'\n   35 |     caja.poner(nota);\n      |                ^~~~\nno-lo-es.cpp:12:19: note: passing argument to parameter here\n   12 |     void poner(T&&) {}\n      |                   ^\n1 error generated.\n"
     },
     {
       "id": "bits",

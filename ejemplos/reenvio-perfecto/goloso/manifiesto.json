@@ -57,7 +57,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "Eva\nAna"
+          "contiene": "Eva\nAna\nZoe"
         }
       }
     },
@@ -68,7 +68,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "Eva\nAna"
+          "contiene": "Eva\nAna\nZoe"
         }
       }
     }

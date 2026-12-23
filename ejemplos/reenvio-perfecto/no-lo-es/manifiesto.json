@@ -1,6 +1,6 @@
 {
   "id": "reenvio-perfecto/no-lo-es",
-  "titulo": "Tres `&&` que no reenvían, y uno que sí",
+  "titulo": "Cuatro `&&` que no reenvían, y uno que sí",
   "determinista": true,
   "archivos": [
     "no-lo-es.cpp",
@@ -9,7 +9,7 @@
   "pasos": [
     {
       "id": "no-lo-es",
-      "titulo": "Con `std::move` valen los tres, con GCC",
+      "titulo": "Con `std::move` valen los cuatro, con GCC",
       "orden": "g++ -std=c++23 -Wall -Wextra no-lo-es.cpp -o no-lo-es && ./no-lo-es",
       "espera": {
         "clase": "exito"
@@ -17,7 +17,7 @@
     },
     {
       "id": "no-lo-es-clang",
-      "titulo": "Con `std::move` valen los tres, con Clang",
+      "titulo": "Con `std::move` valen los cuatro, con Clang",
       "orden": "clang++ -std=c++23 -Wall -Wextra no-lo-es.cpp -o no-lo-es && ./no-lo-es",
       "espera": {
         "clase": "exito"
@@ -57,6 +57,24 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "expects an rvalue for 1st argument"
+      }
+    },
+    {
+      "id": "sobre",
+      "titulo": "Una variable para el `T&&` de un constructor, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSOBRE no-lo-es.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind rvalue reference of type ‘int&&’ to lvalue"
+      }
+    },
+    {
+      "id": "sobre-clang",
+      "titulo": "Una variable para el `T&&` de un constructor, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSOBRE no-lo-es.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable constructor or deduction guide"
       }
     },
     {

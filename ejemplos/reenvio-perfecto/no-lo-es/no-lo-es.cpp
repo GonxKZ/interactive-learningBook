@@ -12,6 +12,11 @@ struct Caja {
     void poner(T&&) {}
 };
 
+template <typename T>
+struct Sobre {
+    explicit Sobre(T&&) {}
+};
+
 int main() {
     int nota = 7;
     std::vector notas{7, 9};
@@ -19,6 +24,7 @@ int main() {
     constante(std::move(nota));
     lista(std::move(notas));
     caja.poner(std::move(nota));
+    Sobre sobre(std::move(nota));
 #ifdef CONSTANTE
     constante(nota);
 #endif
@@ -27,5 +33,8 @@ int main() {
 #endif
 #ifdef CAJA
     caja.poner(nota);
+#endif
+#ifdef SOBRE
+    Sobre otro(nota);
 #endif
 }

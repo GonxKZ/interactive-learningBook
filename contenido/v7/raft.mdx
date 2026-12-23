@@ -1,0 +1,550 @@
+Cinco máquinas guardan la configuración de todas las demás, y la que manda es S1. A media mañana se rompe un cable. S1 y S2 se quedan a un lado, y S3, S4 y S5 al otro. A S1 nadie le ha dicho nada, así que para él todo sigue igual y continúa atendiendo a quien le llega.
+
+<Predice id="s1-se-queda-aislado" pregunta="Un cliente que está en el lado de S1 le pide que apunte una dirección nueva. ¿Qué hace S1?">
+  <Opcion>La apunta y contesta que está hecho, porque sigue siendo el que manda</Opcion>
+  <Opcion>Contesta enseguida que no puede, porque nota que falta gente</Opcion>
+  <Opcion correcta>La apunta, se la pasa a S2 y se queda esperando sin contestar</Opcion>
+  <Respuesta>
+  Puede apuntarla, y lo que no puede es decir que está hecha. Para eso tiene que tenerla más de la mitad, tres de cinco, y a este lado del corte solo son dos. Los de enfrente sí son tres, y pueden elegir a otro que mande y seguir trabajando.
+  </Respuesta>
+</Predice>
+
+Cuando arreglen el cable habrá dos máquinas que creen mandar, dos registros distintos y una orden a medias. Este capítulo va de cómo se arregla eso sin que nadie tenga que mirar qué ha pasado.
+
+## Por qué no se arregla con dos
+
+<Desarrolla tema="primario-y-copia" />
+
+Lo más sencillo para no perder datos es tener dos máquinas. Una es el primario, que atiende a los clientes y le pasa cada cambio a la otra antes de contestar, y la otra es la copia. Si el primario se apaga, la copia ocupa su sitio. Así funcionan muchos sistemas, y cada vez hay que responder a la misma pregunta, que es quién decide que el primario se ha apagado.
+
+No puede ser la copia. Lo que ella ve es que el primario no contesta, y eso es lo mismo que vería si se hubiera roto el cable entre los dos <F id="16_gui_2026_mit_65840_raft_lecture_notes" en="«the problem: computers cannot distinguish…»" />. Si se pone a mandar y el otro no estaba apagado, hay dos mandando y cada uno apunta cosas distintas. Es el <T id="cerebro-dividido">cerebro dividido</T> con el que empezaba el capítulo de <C id="paxos">Paxos</C>.
+
+Se puede poner una tercera máquina que vigile a las dos y diga quién manda, y entonces nadie duda. Es lo que hace un <C id="gfs-mapreduce-y-bigtable">sistema de archivos de Google</C> con sus copias. Pero ahora hay una máquina que, si se apaga, deja a todas las demás sin quien decida, y volvemos a la misma pregunta un piso más arriba. Durante mucho tiempo se quedó ahí, con una persona a la que despertaban de madrugada para que mirase qué había pasado <F id="16_gui_2026_mit_65840_raft_lecture_notes" en="«this difficulty seemed insurmountable…»" />.
+
+Lo que quita a la persona es que mandar dependa de más de la mitad de un grupo. Dos mitades y pico no caben en un grupo, así que no puede haber dos que las tengan a la vez. Paxos lo hace así, y Raft también.
+
+## Un algoritmo pensado para que se entienda
+
+<Desarrolla tema="comprensible-como-objetivo" />
+
+Con Paxos ya se puede hacer todo esto. Diego Ongaro y John Ousterhout lo estudiaron para montar un sistema, y cuentan que no lo entendieron del todo hasta que habían leído varias explicaciones simplificadas y habían diseñado su propia alternativa, lo que les llevó casi un año <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§3, p. 2" />. Además, lo que está bien demostrado es cómo se decide una cosa sola, y entre eso y un servicio que funciona hay mucho que cada uno rellena como puede.
+
+Así que se pusieron otro objetivo, que fuera fácil de entender, y lo usaron para elegir cada vez que había dos maneras de hacer algo. Partieron el problema en trozos que se pueden explicar por separado, que son elegir a quien manda, copiar el registro y demostrar que nada confirmado se pierde. Y quitaron posibilidades. En Raft los registros no pueden tener huecos, y las órdenes van en una sola dirección, del que manda a los demás <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§4, p. 3" />.
+
+Después lo midieron. A 43 estudiantes de dos universidades les dieron una clase en vídeo de cada algoritmo y un examen de cada una. De media sacaron 25,7 puntos de 60 en el de Raft y 20,8 en el de Paxos, y a 33 de los 43 les fue mejor en el de Raft. Quince ya sabían algo de Paxos, y su vídeo era un poco más largo. También hay que saber que quien preparó las clases y los exámenes fueron los autores de Raft, que explican qué hicieron para que no se notara <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§9.1, p. 14" />.
+
+El artículo es <Hito id="ms-2014-paxos-pbft-raft-consensus">de 2014</Hito>, y cuando salió ya había unas 25 implementaciones hechas por otros a partir de los borradores <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§9, p. 13" />. Hoy lo lleva dentro etcd, donde Kubernetes guarda su estado, y también bases de datos como CockroachDB <F id="16_gui_2026_mit_65840_raft2_lecture_notes" en="«building block for large-scale distributed systems»" />.
+
+De Paxos se reconoce casi todo. Hay números que crecen, hay mayorías que siempre comparten a alguien y hay cosas que se guardan en el disco antes de contestar. Lo que cambia es que en Raft no se decide nada sin alguien que mande.
+
+## El tiempo, contado en mandatos
+
+<Desarrolla tema="estados-y-mandatos" />
+
+Cada máquina del grupo está en uno de tres estados. Casi siempre hay un líder, que atiende a los clientes, y las otras son seguidoras, que no hacen nada por su cuenta y solo contestan a lo que les llega. El tercer estado es el de candidata, y se está en él mientras se intenta ganar una elección <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.1, p. 5" />.
+
+El tiempo se divide en <Define id="mandato">mandatos</Define>, numerados desde el 1. Un mandato empieza con una elección. Si alguien gana, manda hasta que se acabe, y si no gana nadie, el mandato se queda sin líder y empieza el siguiente. Nunca hay dos líderes en el mismo.
+
+Nadie lleva la cuenta desde fuera, y las máquinas no se enteran a la vez de que ha empezado uno nuevo. Alguna puede pasar varios sin saber que han existido. Por eso todos los mensajes llevan el mandato de quien los manda, y al recibir uno se compara con el propio:
+
+<Codigo ejemplo="raft/servidor" archivo="servidor.py" region="mandato" />
+
+Quien va por detrás se pone al día, y si estaba mandando lo deja en ese momento. Y si el que va por detrás es el que ha mandado el mensaje, se le contesta que no, y con la respuesta se entera él. Es un <C id="relojes-logicos">reloj lógico</C>, porque dice qué va antes y qué va después sin que nadie mire la hora. A S1, el del cable roto, le basta con oír un número mayor que el suyo para saber que hace un rato que no manda.
+
+## Dos mensajes para todo
+
+<Desarrolla tema="dos-llamadas" />
+
+Raft funciona con dos peticiones. Una es para pedir el voto, `RequestVote`, y la otra para añadir entradas al registro, `AppendEntries`. La segunda se manda vacía cada poco, y entonces sirve de latido. Hay una tercera, para cuando alguien se ha quedado muy atrás, que veremos más adelante.
+
+Esto es lo que lleva cada una <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="figura 2, p. 4" />:
+
+| `RequestVote` | `AppendEntries` | Para qué está |
+| --- | --- | --- |
+| `term` | `term` | El mandato de quien lo manda |
+| `candidateId` | `leaderId` | A quién se vota, y a quién se le envían los clientes que se equivocan de máquina |
+| `lastLogIndex`, `lastLogTerm` | | La última entrada de quien se presenta |
+| | `prevLogIndex`, `prevLogTerm` | La entrada que va justo delante de las nuevas |
+| | `entries` | Las entradas nuevas, o ninguna |
+| | `leaderCommit` | Hasta qué entrada está confirmado |
+
+A las dos se contesta con el mandato propio y un sí o un no. No hay más. Todo lo que viene ahora son reglas sobre cuándo se mandan y qué se contesta, y cada campo raro de la tabla tapa un agujero que iremos encontrando.
+
+Lo que se manda con cada latido es muy poco, y para saber si dos registros coinciden se lee una sola entrada, aunque tengan un millón. Más adelante veremos por qué basta:
+
+<RayosX id="rx-append-entries" />
+
+## El que se cansa de esperar se presenta
+
+<Desarrolla tema="elegir-lider" />
+
+El líder manda un latido a cada seguidora cada poco. Las seguidoras no lo vigilan. Cada una tiene un plazo, y lo pone a cero cuando oye al líder o cuando vota a alguien. Si se le acaba, supone que no hay nadie mandando y empieza la <Define id="eleccion-de-lider">elección</Define>. Sube su mandato en uno, se vota a sí misma y pide el voto a las demás <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.2, p. 6" />.
+
+Cada máquina vota una sola vez en cada mandato, a la primera que se lo pida:
+
+<Codigo ejemplo="raft/servidor" archivo="servidor.py" region="votar" />
+
+La última condición es la que compara registros, y tiene su propio apartado. Las otras dos ya bastan para que no haya dos líderes en un mandato. Para ganar hace falta más de la mitad de los votos, y dos que ganaran tendrían que haber recibido los dos el voto de alguna máquina, que solo tiene uno.
+
+Una elección acaba de tres maneras. Puede ganar, y entonces manda un latido enseguida para que nadie más se presente. Puede recibir el latido de otra que ha ganado en ese mandato o en uno posterior, y vuelve a ser seguidora. O puede que no gane nadie, que es lo que pasa cuando se reparten los votos.
+
+<Laboratorio id="lab11" escena="raft/se-cae-el-lider" />
+
+## Que no se cansen todos a la vez
+
+<Desarrolla tema="votos-divididos" />
+
+Si a cuatro seguidoras se les acaba el plazo a la vez, las cuatro se presentan, las cuatro se votan a sí mismas y ninguna tiene votos que dar a otra. Esperan un rato, y si todas esperan lo mismo vuelve a pasar.
+
+Lo hemos simulado con cinco máquinas. El líder se apaga, los mensajes tardan entre 5 y 10 milisegundos, y cada seguidora saca su plazo al azar entre dos números:
+
+<Codigo ejemplo="raft/servidor" archivo="elecciones.py" region="plazo" />
+
+<Predice id="cuanto-azar-hace-falta" pregunta="Con plazos de entre 150 y 155 milisegundos hay solo cinco de diferencia, y la mitad de las veces se tarda más de segundo y medio en tener líder. ¿Y con plazos de entre 150 y 200?" ejemplo="raft/servidor" paso="plazos">
+  <Opcion>Algo más, porque algunas esperan más</Opcion>
+  <Opcion salida="150 a 200           150 ms">Unas diez veces menos</Opcion>
+  <Opcion>Más o menos lo mismo</Opcion>
+  <Respuesta>
+  Lo que se tarda en pedir el voto y recibirlo son entre 10 y 20 milisegundos. Con 50 de margen, más de la mitad de las veces a la primera le da tiempo a ganar antes de que se presente otra.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="raft/servidor" paso="plazos" />
+
+Sin azar no se acaba en los diez segundos que dura cada prueba. Los autores midieron algo parecido con máquinas de verdad y mensajes de unos 15 milisegundos. Sin azar pasaban de diez segundos, con 5 milisegundos bastaban 287 en la mitad de los casos, y con 50, el peor de mil intentos tardó 513. Recomiendan entre 150 y 300 <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§9.3, pp. 15-16" />.
+
+La primera idea que tuvieron era otra. Cada máquina tendría un puesto, y si se presentaban dos ganaría la de puesto más alto. Encontraron que la de puesto más bajo podía tener que esperar a que la otra se apagara para volver a intentarlo, y que si lo intentaba antes de tiempo estropeaba una elección que iba bien. Lo arreglaron varias veces y cada arreglo traía un caso nuevo, hasta que vieron que con el azar no hacía falta pensar en ninguno <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.2, p. 6" />.
+
+<Instrumento id="ins-plazos-de-eleccion" />
+
+## De la petición a la confirmación
+
+<Desarrolla tema="replicar-el-registro" />
+
+Ya hay quien mande. Un cliente le pide algo, él lo apunta al final de su registro con el número de su mandato y se lo manda a las demás. Cuando lo tiene más de la mitad, contando la suya, la entrada está confirmada. Entonces la aplica y le contesta al cliente <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.3, pp. 6-7" />.
+
+<Secuencia id="sec-una-orden-en-raft" />
+
+El <Define id="registro-replicado">registro replicado</Define> es esa lista de la que cada una tiene su copia. Las seguidoras no saben que algo está confirmado hasta que se lo dice el líder, y se lo dice en el mensaje siguiente, sea el que sea. Mientras tanto la tienen apuntada y no la aplican. A la que no contesta, el líder se la sigue mandando sin parar, aunque ya haya contestado al cliente.
+
+El coste es un viaje de ida y vuelta hasta la mitad del grupo, y las lentas no estorban. Es lo mismo que cuesta Paxos cuando hay un líder que se mantiene.
+
+## Una coincidencia vale por todas
+
+<Desarrolla tema="propiedad-de-coincidencia" />
+
+Con cada mensaje, el líder dice también qué va justo delante de las entradas que manda, en qué posición y de qué mandato. La seguidora lo busca en su registro, y si no tiene eso mismo contesta que no:
+
+<Codigo ejemplo="raft/servidor" archivo="servidor.py" region="anadir" />
+
+De una comprobación tan pequeña sale algo bastante fuerte. Si dos registros tienen en la misma posición una entrada del mismo mandato, esa entrada es la misma orden, y todo lo que hay delante también es igual en los dos <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.3, p. 7" />.
+
+Lo primero se cumple porque en un mandato solo hay un líder, y un líder pone una sola entrada en cada posición y no la cambia de sitio. Para lo segundo hay que pensar en cómo llegó ahí. Quien la apuntó había comprobado antes que la anterior era la misma que la del líder. Y cuando apuntó la anterior había comprobado la de delante de esa, y así hasta la primera. Como los registros vacíos son iguales, y cada paso conserva la igualdad, no hay por dónde colar una diferencia.
+
+Por eso basta con comparar una entrada para saber si dos registros de un millón coinciden hasta ahí.
+
+## Volver al sitio en que coincidían
+
+<Desarrolla tema="reparar-registros" />
+
+Mientras el líder no cambia, la comprobación nunca falla. Los líos vienen de los que se apagaron con órdenes a medio copiar. En esta lámina el líder acaba de ganar el mandato 8, y tres de los otros registros no se parecen al suyo:
+
+<Lamina id="lam-registros-divergentes" />
+
+El líder arregla los registros de los demás, y el suyo no lo toca nunca. Para cada seguidora lleva apuntado qué entrada le toca. Empieza probando por el final, y cada vez que le contestan que no retrocede una. Cuando por fin le dicen que sí, manda desde ahí todo lo suyo, y lo que hubiera en su lugar se borra. Lo hace con los mismos mensajes con los que copia entradas nuevas, sin ningún modo especial para reparar <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.3, pp. 7-8" />.
+
+De una en una puede ser lento. Si la seguidora dice además qué mandato tiene en esa posición y dónde empieza, el líder se salta el mandato entero:
+
+<Codigo ejemplo="raft/servidor" archivo="figura7.py" region="reparar" />
+
+Probamos las dos maneras con los seis casos que dibuja el artículo. En cada columna está cuántas veces le dicen que no:
+
+<Salida ejemplo="raft/servidor" paso="reparar" />
+
+A `f` le van ocho de once. Mandó en el 2 y en el 3, apuntó esas órdenes y se apagó sin que las copiara nadie. Como no llegaron a la mitad, no se le dijo a ningún cliente que estuvieran hechas, y se pueden borrar.
+
+Los autores del artículo dudan de que saltar mandatos haga falta, porque los fallos son raros y casi nunca hay tantas entradas distintas <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.3, p. 8" />. Donde se nota es en una máquina que vuelve después de un día apagada y a la que le faltan millones, porque de una en una serían millones de viajes.
+
+## Quién puede ganar
+
+<Desarrolla tema="restriccion-de-eleccion" />
+
+Si el líder pisa los registros de los demás, no puede mandar cualquiera. Una máquina a la que le falte una orden confirmada la borraría de todas las que la tienen. Así que antes de dar el voto se comparan las últimas entradas, y si la de quien se presenta va por detrás de la propia, se le niega. Es la <Define id="restriccion-de-eleccion">restricción de elección</Define>.
+
+Va por delante la que tiene la última entrada de un mandato mayor. Si los mandatos son iguales, la que tiene el registro más largo <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.4.1, p. 8" />.
+
+<Predice id="el-registro-mas-largo" pregunta="El líder de la lámina se apaga y quedan los otros seis, que necesitan cuatro votos. El registro de «f» tiene once entradas, casi todas del 2 y del 3. ¿Puede ganar «f»?" ejemplo="raft/servidor" paso="votos">
+  <Opcion>Sí, porque solo hay uno más largo que el suyo</Opcion>
+  <Opcion salida="f  11122233333  no gana  le votan f">No, y solo se vota a sí misma</Opcion>
+  <Opcion>Depende de a quién le pida antes el voto</Opcion>
+  <Respuesta>
+  Hasta la que tiene cuatro entradas va por delante, porque su última es del mandato 4 y la de «f» es del 3. Que un registro sea largo solo dice que alguien apuntó muchas cosas.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="raft/servidor" paso="votos" />
+
+Pueden ganar tres, y no todas tienen lo mismo. Si gana `d` se quedan las dos entradas del mandato 7, y si gana `a` se pierden. Las dos cosas valen, porque nunca estuvieron en la mayoría. Lo que está confirmado lo tienen las tres.
+
+La comparación mira el mandato antes que el largo porque las entradas de un mandato mayor las puso alguien que ganó más tarde, con los votos de más de la mitad, y esa mitad ya había comprobado que no le faltaba nada confirmado.
+
+## Está en tres de cinco y se pierde
+
+<Desarrolla tema="entradas-de-mandatos-anteriores" />
+
+Con lo visto hasta aquí parece que una entrada está a salvo en cuanto la tiene la mayoría. Hay una historia en la que no, y en el artículo ocupa una figura entera. La hemos escrito con los mismos servidores de antes. Cada entrada se escribe con su mandato y su letra:
+
+<Salida ejemplo="raft/servidor" paso="contando" />
+
+La «b» es del mandato 2 y S1 la termina de copiar cuando ya manda en el 4. Está en tres de cinco, la da por confirmada y se la aplica. Pero S5 tiene en ese sitio una del mandato 3, que es mayor que 2, así que S2 y S3 le votan, y al ganar les cambia la «b» por la «c». Dos máquinas han aplicado cosas distintas en la misma posición, que es lo único que no podía pasar.
+
+Que la tenga la mayoría no la protege, porque la restricción compara mandatos y la «b» lleva uno viejo. Lo que la protegería es tener encima una entrada del mandato 4. Por eso el líder solo confirma contando copias las entradas de su propio mandato, y cuando confirma una, las de detrás quedan confirmadas con ella <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.4.2, pp. 8-9" />:
+
+<Codigo ejemplo="raft/servidor" archivo="figura8.py" region="confirmar" />
+
+<Salida ejemplo="raft/servidor" paso="con-cuidado" />
+
+Ahora S1 no dice nada de la «b» hasta que ha copiado también la «d», que es del 4. Con ella encima, S2 y S3 van por delante de S5 y no le votan.
+
+Se podría haber arreglado de otra manera, poniéndole a la «b» el mandato 4 al volver a copiarla, que es lo que hace Paxos con lo que hereda. Los autores prefirieron que una entrada conserve siempre su número, porque así se entiende mejor lo que hay en un registro <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.4.2, p. 9" />.
+
+En el laboratorio están las dos versiones una al lado de la otra:
+
+<Laboratorio id="lab11" escena="raft/la-figura-8" />
+
+## Lo confirmado está en todos los líderes que vengan
+
+<Desarrolla tema="argumento-de-seguridad" />
+
+Con esa regla se puede razonar que no se pierde nada. Supongamos que sí. Un líder confirma una entrada en su mandato, digamos el 5, y más adelante gana alguien que no la tiene. De todos los que ganaron sin tenerla nos quedamos con el primero.
+
+La entrada estaba en más de la mitad, y al que ganó le votó más de la mitad. Al menos una máquina hizo las dos cosas, guardar la entrada y votarle. Llamémosla Vera. Vera recibió la entrada antes de votar, porque después ya habría estado en un mandato mayor y se la habría rechazado al líder del 5. Y al votar todavía la tenía, porque todos los líderes que hubo en medio la tenían también, y un líder solo quita lo que choca con lo suyo.
+
+Si Vera votó al nuevo, el registro de él estaba por lo menos tan al día como el de ella. Hay dos maneras. Si las últimas entradas de los dos eran del mismo mandato, el de él era igual de largo o más, y como los registros coinciden, contenía todo lo de Vera. La entrada también. Si la última de él era de un mandato mayor que la de Vera, y por tanto mayor que 5, la puso un líder anterior a él. Ese líder sí tenía la entrada, porque el nuevo es el primero al que le falta, y por la misma coincidencia el nuevo también la tiene <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.4.3, p. 9" />.
+
+No hay sitio para alguien que gane sin tenerla. Y de ahí sale lo que queríamos, que si una máquina ha aplicado una orden en una posición, ninguna aplicará otra distinta en esa posición.
+
+El segundo caso es el que falla sin la regla de antes. Con la «b» del mandato 2, había en medio un líder del 3 que no la tenía, y nunca estuvo confirmada en el mandato en que se apuntó.
+
+## Repetir no hace daño
+
+<Desarrolla tema="caidas-y-reintentos" />
+
+Si se apaga una seguidora, el líder le sigue mandando lo mismo hasta que vuelva. Al volver le llega el primer mensaje, contesta que no, el líder retrocede, y en unos cuantos viajes está como las demás. Si la que se apaga es una candidata se hace lo mismo, volver a mandarle lo que no ha contestado <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.5, p. 10" />.
+
+También puede apagarse después de apuntar la entrada y antes de contestar. Entonces recibe otra vez algo que ya tiene. En `anade` se ve qué pasa, y es que compara cada entrada nueva con la que hay, y si es igual no hace nada. Recibir dos veces el mismo mensaje deja el registro como estaba.
+
+Esa comparación tiene más miga de lo que parece. Lo más corto habría sido borrar todo lo que hay detrás de la anterior y poner lo que llega. Pero los mensajes se pueden adelantar unos a otros, y si después de recibir seis entradas llegara uno viejo que solo traía tres, se borrarían las tres últimas, que quizá ya estaban contadas como copiadas. Solo se borra cuando hay una que choca.
+
+## Tres tiempos que no se pueden parecer
+
+<Desarrolla tema="tiempo-y-disponibilidad" />
+
+Los plazos no hacen falta para que Raft acierte, y sí para que avance. Con plazos mal puestos puede haber elecciones sin parar, y aun así no se pierde nada confirmado. Repetimos la simulación de antes con plazos de 150 a 300, y ahora son los mensajes los que cada vez tardan más:
+
+<Salida ejemplo="raft/servidor" paso="viajes" />
+
+En cuanto pedir el voto y recibirlo cuesta lo mismo que el plazo, a las demás se les acaba mientras votan, se presentan ellas y anulan la elección que estaba en marcha. El líder que salga tampoco dura, porque sus latidos llegan tarde.
+
+Lo que se tarda en hablar con todas tiene que ser mucho menor que el plazo, y el plazo, mucho menor que el tiempo que pasa de media entre dos caídas de una máquina. Los autores dan órdenes de magnitud. Lo primero son entre medio milisegundo y 20, y lo que más pesa es el disco, porque hay que guardar antes de contestar. El plazo suele estar entre 10 y 500. Y entre dos caídas de la misma máquina pasan meses <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.6, p. 10" />.
+
+Del plazo depende cuánto tiempo al año no hay quien confirme nada:
+
+<Ecuacion id="ec-tiempo-sin-lider" />
+
+Con un plazo corto se nota antes que el líder se ha apagado, y con uno demasiado corto se le quita el puesto cada vez que tarda un poco en contestar.
+
+## Lo que hay que recordar al volver
+
+<Desarrolla tema="lo-que-va-a-disco" />
+
+Una máquina que se apaga y vuelve tiene que recordar tres cosas, su mandato, a quién ha votado en él y su registro. Hasta dónde está confirmado se puede olvidar, porque se lo dirá el líder, y lo que lleva aplicado también, porque se empieza desde el principio.
+
+Para ver si las tres hacen falta de verdad, un programa prueba con tres máquinas todo lo que puede pasar hasta el mandato 3, con una sola posición en el registro. Cualquiera puede apagarse y volver cuando quiera, y cada vez olvida una de las cosas:
+
+<Codigo ejemplo="raft/servidor" archivo="olvidos.py" region="vuelve" />
+
+<Salida ejemplo="raft/servidor" paso="olvidos" />
+
+Olvidar el voto o el mandato acaba igual, votando a dos en el mismo mandato. Olvidar el registro tarda más en notarse:
+
+<Salida ejemplo="raft/servidor" paso="sin-registro" />
+
+En el paso 4 la orden de A está en dos de tres y queda confirmada. Después A se apaga y pierde su copia, así que solo la tiene B. A y C juntas ya son mayoría, y ninguna de las dos sabe que existió.
+
+Las tres cosas se guardan antes de contestar, y con cada entrada nueva hay que esperar al disco. Ahí se va casi todo el tiempo. En una escritura que llega de verdad al plato de un disco duro se tardan unos 10 milisegundos, y en un SSD, 0,1. Con una escritura por orden salen entre 100 y 10 000 órdenes por segundo, mientras que un viaje por la red de una sala cuesta bastante menos de un milisegundo. Para pasar de ahí se juntan muchas órdenes en cada escritura, como hace una base de datos con su <C id="registro-y-recuperacion">registro</C> <F id="16_gui_2026_mit_65840_raft2_lecture_notes" en="«persistence is often the bottleneck for performance»" />.
+
+<Laboratorio id="lab11" escena="raft/el-disco-vacio" />
+
+## Un registro que no crezca siempre
+
+<Desarrolla tema="instantaneas-del-registro" />
+
+El registro de un servicio que lleva un año encendido tiene todas las órdenes del año. Ocupa mucho, y al arrancar habría que aplicarlas otra vez de una en una. Casi todas dan igual, porque de las mil veces que se ha cambiado una dirección solo importa la última.
+
+Cada máquina escribe de vez en cuando una instantánea, que es el estado tal como ha quedado, y borra las órdenes que ya están contadas en él. Con el estado se guarda la posición y el mandato de la última que contiene, porque la siguiente entrada que llegue preguntará por ella, y también qué máquinas forman el grupo <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§7, p. 12" />. Solo se puede quitar lo confirmado. Lo demás todavía podría cambiar.
+
+Cada una lo hace por su cuenta, sin preguntarle al líder. No hay nada que decidir, porque lo confirmado ya no cambia.
+
+Queda un caso. A una máquina que ha estado mucho tiempo apagada le hacen falta entradas que el líder ya ha borrado. En ese caso el líder le manda la instantánea entera, en trozos, y sigue desde ahí. Es la tercera petición, `InstallSnapshot` <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§7 y figura 13, p. 12" />.
+
+Hacerla muy a menudo gasta disco, y hacerla poco llena el registro. Lo que proponen es fijar un tamaño y hacerla cuando el registro lo pase. Tampoco se puede parar el servicio mientras se escribe, así que se aprovecha la <C id="memoria-virtual">copia en escritura</C>. Se hace un `fork`, el hijo escribe el estado que había en ese momento y el padre sigue atendiendo <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§7, p. 13" />.
+
+## Cambiar las máquinas sin parar
+
+<Desarrolla tema="cambiar-de-miembros" />
+
+Un día hay que pasar de tres máquinas a cinco. La lista de quién está en el grupo se puede cambiar con una orden más, en el registro. El problema es que no les llega a todas a la vez, y durante un rato unas cuentan los votos con la lista vieja y otras con la nueva.
+
+Un programa busca dos grupos que no compartan a nadie y que ganen los dos, cada uno con su lista:
+
+<Codigo ejemplo="raft/miembros" archivo="miembros.py" region="basta" />
+
+<Salida ejemplo="raft/miembros" paso="listas" />
+
+De tres a cinco de golpe se puede romper. La 1 y la 2 no saben nada del cambio y son dos de tres, y la 3, la 4 y la 5 son tres de cinco. Habría dos líderes en el mismo mandato.
+
+Raft pasa por un estado intermedio, el <Define id="consenso-conjunto">consenso conjunto</Define>. El líder apunta una entrada con las dos listas. Quien la recibe empieza a usarla en ese momento, sin esperar a que esté confirmada, y a partir de ahí para cualquier cosa necesita más de la mitad de la vieja y más de la mitad de la nueva, contadas por separado. Cuando esa entrada está confirmada, el líder apunta otra que solo lleva la lista nueva <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§6, pp. 10-11" />.
+
+En la tabla se ve por qué funciona. La vieja sola y las dos a la vez pueden convivir, y las dos a la vez y la nueva sola también. La vieja sola y la nueva sola no, y nunca coinciden, porque la nueva sale cuando la conjunta ya está en más de la mitad de la vieja, y desde entonces nadie que siga solo con la vieja puede ganar.
+
+Las dos últimas filas dicen que si se añade una sola máquina cada vez no hace falta nada de esto, porque cualquier mayoría de antes y cualquiera de después comparten a alguien.
+
+Hay tres detalles más. Las máquinas nuevas llegan vacías, y si contaran desde el primer día el grupo podría pasarse un rato sin mayoría, así que primero reciben el registro sin tener voto. El líder puede ser una de las que se van, y entonces se retira cuando la lista nueva está confirmada. Y las que ya no están dejan de recibir latidos, se les acaba el plazo y se presentan una y otra vez con mandatos cada vez mayores, que echan al líder bueno. Para que no pase, quien ha oído a su líder hace menos que el plazo mínimo no hace caso de quien le pide el voto <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§6, p. 11" />.
+
+## Pedir otra vez, y leer
+
+<Desarrolla tema="clientes-y-lecturas" />
+
+El cliente habla con una máquina cualquiera, y si no es la que manda le dice quién es. Si el líder se apaga, el cliente se cansa de esperar y prueba con otra.
+
+Ahí puede pasar algo feo. El líder confirma la orden, la aplica y se apaga antes de contestar. El cliente no sabe si se ha hecho, la repite, y el líder nuevo la hace otra vez. Si era «suma diez euros», suma veinte. Lo arregla el cliente, poniéndole a cada orden un número suyo. El servicio recuerda el último número de cada cliente y lo que le contestó, y si le llega uno repetido devuelve la misma respuesta sin hacer nada <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§8, p. 13" />. Esa memoria forma parte del estado. Va en las instantáneas y es igual en todas las máquinas, y así la reconoce también un líder que no estaba allí.
+
+Leer parece que no necesita nada de esto. El líder tiene todo lo confirmado, así que mira en su memoria y contesta. Pero S1, el del cable roto, también cree que manda:
+
+<Codigo ejemplo="raft/servidor" archivo="lecturas.py" region="maneras" />
+
+<Predice id="el-lider-viejo-lee" pregunta="El corte es en el 0. En el 180 los otros eligen a alguien, y en el 200 el saldo pasa de 100 a 30. En el 250 un cliente le pregunta el saldo a S1. ¿Qué contesta si lo mira en su memoria?" ejemplo="raft/servidor" paso="lecturas">
+  <Opcion salida="de memoria                      saldo 100       saldo 100">100</Opcion>
+  <Opcion>30, porque ya está confirmado</Opcion>
+  <Opcion>Nada, porque a esas alturas ya no manda</Opcion>
+  <Respuesta>
+  No manda, y no lo sabe. Nadie se lo puede decir hasta que se arregle el cable.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="raft/servidor" paso="lecturas" />
+
+Una lectura también tiene que pasar por la mayoría. Antes de contestar, el líder manda un latido, y si le responde más de la mitad es que en ese momento seguía mandando. Con eso no hace falta apuntar la lectura en el registro.
+
+Falta otra precaución. Un líder recién elegido tiene todo lo confirmado, y no sabe hasta dónde llega, porque no puede contar copias de entradas de antes. Por eso lo primero que hace al ganar es apuntar una entrada vacía, y cuando la confirma ya sabe que lo de detrás también lo está <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§8, p. 13" />. Es el 8 que tenía al final el líder de la lámina.
+
+Un viaje por cada lectura es mucho en un servicio donde casi todo son lecturas. Con un <Define id="arrendamiento">arrendamiento</Define> se ahorra. Las seguidoras se comprometen a no votar a otro hasta que pase cierto tiempo desde el último latido que contestaron, y mientras dure ese tiempo el líder puede leer de su memoria sin preguntar <F id="16_gui_2026_mit_65840_raft2_lecture_notes" en="«idea: leases»" />. A cambio, acertar depende ahora de los relojes, y en la penúltima fila se ve lo que pasa cuando el suyo va a la mitad de velocidad. Contesta con un dato viejo y no se entera nadie. Raft solo usa los relojes para notar que alguien falta, y si van mal se retrasa sin equivocarse <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="p. 58" />. Quien pone arrendamientos ha decidido suponer que ninguno se desvía demasiado.
+
+## Un servicio que presta cerrojos
+
+<Desarrolla tema="chubby" />
+
+Raft es una biblioteca que se mete dentro de un programa. En Google habían hecho antes otra cosa, que contaron en 2006. Chubby es un servicio aparte, y lo que ofrece son cerrojos. Quien coge uno manda, y los demás programas no tienen que saber nada de consenso.
+
+Mike Burrows, que lo escribió, cuenta por qué. Los programas suelen empezar siendo pequeños, y cuando crecen es más fácil añadirles dos líneas para coger un cerrojo que rehacerlos alrededor de una biblioteca de consenso. Casi siempre el que gana tiene que decir además a los otros dónde está, así que el servicio guarda archivos pequeños. Y todo el mundo cree que sabe usar un cerrojo, aunque el propio Burrows dice que en un sistema distribuido casi todos se equivocan <F id="16_pap_2006_burrows_chubby_lock_service_osdi" en="§2.1, p. 2" />.
+
+Una celda de Chubby son cinco máquinas. Con un algoritmo de consenso eligen a una, el maestro, que consigue de las demás la promesa de que no elegirán a otra durante unos segundos. Es otro arrendamiento, que va renovando. Las escrituras se copian a más de la mitad, y las lecturas las contesta el maestro solo, y puede hacerlo por esa promesa. Si se apaga, las otras eligen a otro cuando se acaba el plazo, normalmente en unos segundos, aunque han visto alguna elección de 30 <F id="16_pap_2006_burrows_chubby_lock_service_osdi" en="§2.2, p. 3" />.
+
+Los cerrojos son para mucho rato. Una aplicación coge uno para elegir a su jefe y lo tiene horas o días, de modo que a Chubby le llega poco trabajo aunque la aplicación tenga mucho, y si el servicio falla un rato se nota menos <F id="16_pap_2006_burrows_chubby_lock_service_osdi" en="§2.1, p. 3" />. Y son consultivos. Coger el cerrojo de un archivo solo impide que otro coja el mismo cerrojo, y no que lo lea o lo escriba <F id="16_pap_2006_burrows_chubby_lock_service_osdi" en="§2.4, p. 5" />.
+
+El cliente mantiene una sesión con el maestro, que también es un arrendamiento, de 12 segundos si nadie dice otra cosa. Se renueva con mensajes que van y vienen todo el rato, y mientras dure valen sus cerrojos y los archivos que tenga guardados en su caché. Cuando alguien cambia un archivo, el maestro no hace el cambio hasta que ha avisado a todos los que lo tienen en la caché, o hasta que se les ha acabado la sesión <F id="16_pap_2006_burrows_chubby_lock_service_osdi" en="§2.7 y §2.8, pp. 6-7" />.
+
+Lo hicieron para prestar cerrojos y acabó sirviendo sobre todo para buscar nombres. En el DNS cada respuesta caduca al cabo de un tiempo, y para enterarse pronto de los cambios hay que preguntar a menudo. Un trabajo de tres mil procesos en el que todos hablan con todos necesitaría 150 000 consultas por segundo. En Chubby la respuesta vale hasta que el maestro avise, y mientras nada cambie no hay que preguntar <F id="16_pap_2006_burrows_chubby_lock_service_osdi" en="§4.3, p. 12" />.
+
+## El cerrojo que ya no es tuyo
+
+<Desarrolla tema="un-cerrojo-distribuido" />
+
+Un <C id="exclusion-mutua">mutex</C> lo suelta quien lo tiene, y si ese hilo se muere se muere el programa entero. Entre máquinas no puede ser así, porque quien lo tiene se puede apagar y nadie más lo volvería a coger. Tiene que caducar solo, y entonces aparece un caso que con hilos no existe. Quien lo tiene se queda parado un rato, el cerrojo caduca, lo coge otro, y el primero despierta y sigue trabajando como si nada.
+
+No sirve de mucho mirar el cerrojo antes de cada escritura, porque se puede quedar parado entre mirar y escribir, y la escritura puede tardar en llegar. La comprobación la tiene que hacer el que la recibe.
+
+En Chubby, quien acaba de coger un cerrojo pide un <Define id="secuenciador">secuenciador</Define>, un texto con el nombre del cerrojo y un número que crece cada vez que alguien lo coge. Lo manda con cada petición, y el servidor de archivos la rechaza si no es el último que ha visto <F id="16_pap_2006_burrows_chubby_lock_service_osdi" en="§2.4, p. 5" />. Es la misma idea que el mandato, que en Raft va en todos los mensajes, y es lo que en otro capítulo pedíamos para el <C id="limites-de-lo-distribuido">turno que había caducado</C>.
+
+No todos los servidores se pueden cambiar para que miren un número. Para esos hay algo peor pero más fácil. Si un cerrojo se suelta bien, otro lo puede coger enseguida. Si se queda libre porque su dueño ha desaparecido, Chubby no se lo da a nadie durante un rato, un minuto como mucho, a ver si mientras tanto llegan las peticiones que el primero dejó en camino <F id="16_pap_2006_burrows_chubby_lock_service_osdi" en="§2.4, p. 5" />.
+
+## Un árbol para ponerse de acuerdo
+
+<Desarrolla tema="zookeeper" />
+
+En Yahoo hicieron algo parecido y quitaron los cerrojos. ZooKeeper, de 2010, guarda un árbol de datos pequeños, y de ahí cada uno se monta lo que necesite. Cada nodo del árbol es un <Define id="znodo">znodo</Define>, y se nombra con una ruta, como un archivo. Los hay normales, que duran hasta que alguien los borra, y efímeros, que desaparecen con la sesión de quien los creó. Al crear cualquiera de los dos se puede pedir que sea secuencial, y entonces se le añade al nombre un número que crece <F id="16_pap_2010_hunt_konar_junqueira_reed_zookeeper_usenix_atc" en="§2.1, p. 3" />.
+
+Al leer un nodo se puede dejar encargado un aviso. Llega una vez, cuando cambia, y dice que ha cambiado sin decir a qué. Para saberlo hay que volver a leer.
+
+Un juguete con lo justo cabe en una pantalla:
+
+<Codigo ejemplo="raft/cerrojos" archivo="zookeeper.py" region="arbol" />
+
+Ninguna de estas operaciones se queda esperando a que otro cliente haga algo. Si un cliente muy lento tiene un nodo, los demás pueden seguir leyendo y escribiendo, y con un cerrojo dentro del servicio eso no se puede prometer <F id="16_pap_2010_hunt_konar_junqueira_reed_zookeeper_usenix_atc" en="§1, p. 2" />.
+
+ZooKeeper promete dos cosas sobre el orden. Las escrituras, las de todos, van en una sola fila, como si las hiciera una máquina. Las ordena un líder y se copian a más de la mitad, con un protocolo suyo que se llama Zab. Y las peticiones de un mismo cliente se hacen en el orden en que las mandó, sin que tenga que esperar a que le contesten una para mandar la siguiente <F id="16_pap_2010_hunt_konar_junqueira_reed_zookeeper_usenix_atc" en="§2.3, p. 4" />.
+
+Lo segundo da mucho de sí. Un jefe nuevo tiene que cambiar 5000 nodos de configuración, y nadie debe usarla a medias. Borra un nodo que se llama `ready`, cambia los 5000 y vuelve a crear `ready`. Lo manda todo de una vez, y como se hace en orden, quien vea `ready` ve también los cambios. A 2 milisegundos cada uno, esperando la respuesta de cada petición serían 10 segundos, y así es menos de uno <F id="16_pap_2010_hunt_konar_junqueira_reed_zookeeper_usenix_atc" en="§2.3, p. 4" />.
+
+## Leer de la máquina de al lado
+
+<Desarrolla tema="lecturas-locales-y-sync" />
+
+En Raft y en Chubby las lecturas pasan por quien manda, y por muchas máquinas que se pongan no se leen más cosas por segundo. En el programa de Yahoo que recorría la red buscando páginas, uno de los que usaban ZooKeeper, había entre diez y cien lecturas por cada escritura en las horas de más trabajo <F id="16_pap_2010_hunt_konar_junqueira_reed_zookeeper_usenix_atc" en="§3, p. 7" />. Así que cada cliente se conecta a una máquina cualquiera y ella le contesta con lo que tiene, sin preguntar a nadie. Con más máquinas se lee más, y a cambio lo que se lee puede ser viejo.
+
+Hay dos cosas que no te pueden pasar. Lo que acabas de escribir lo ves, porque tus peticiones van en orden. Y no ves una configuración y luego otra anterior. Lo que sí puede pasar es esto. Ana cambia la configuración y llama a Bea por teléfono para contárselo. Bea lee, y su máquina, que va un poco retrasada, le enseña la de antes. ZooKeeper no sabe nada de la llamada y no ha incumplido nada.
+
+Para eso está `sync`. Bea lo pide antes de leer, y su máquina se pone al día con todo lo que estaba pendiente antes de contestarle <F id="16_pap_2010_hunt_konar_junqueira_reed_zookeeper_usenix_atc" en="§2.3, p. 5" />. Cuesta un viaje, y lo paga solo quien lo necesita.
+
+De ZooKeeper se oye decir que es <T id="linealizabilidad">linealizable</T>. Lo son las escrituras, y las lecturas solo si pides `sync` antes. En un cerrojo da igual y en un saldo no, y hay que saber cuál de las dos cosas estás haciendo.
+
+## Lo que se monta con nodos
+
+<Desarrolla tema="recetas-de-coordinacion" />
+
+Con ese árbol se hacen casi todas las formas de coordinarse que necesita un grupo de programas. Ninguna está dentro de ZooKeeper. Son maneras de usarlo, y las escribe cada cliente <F id="16_pap_2010_hunt_konar_junqueira_reed_zookeeper_usenix_atc" en="§2.4, pp. 5-6" />.
+
+La configuración es un nodo normal. Los programas lo leen al arrancar y dejan encargado un aviso, y cuando les llega vuelven a leerlo y encargan otro. Con el mismo truco quedan un jefe y unos trabajadores que arrancan a la vez, cuando todavía no se sabe en qué dirección estará el jefe. Los trabajadores vigilan un nodo vacío y el jefe la escribe ahí al arrancar.
+
+Para saber quién está vivo en un grupo, cada uno crea un nodo efímero dentro del nodo del grupo. La lista de hijos es la lista de los que están, y el que se cae desaparece solo cuando se acaba su sesión.
+
+Un cerrojo se puede hacer con un nodo efímero. Quien consigue crearlo lo tiene, y los demás dejan encargado que les avisen cuando desaparezca. Funciona, y con muchos esperando tiene un problema, que se despiertan todos y solo lo consigue uno. Es el <Define id="efecto-manada">efecto manada</Define>. Poniéndose en fila no pasa, y eso lo dejamos para los ejercicios.
+
+Un cerrojo de lectura y escritura es la misma fila con dos nombres. Quien quiere escribir espera al que tenga justo delante, y quien quiere leer, solo al último que quiera escribir de los que van antes que él. Cuando ese acaba se despiertan a la vez todos los lectores que lo esperaban, y ahí la manada es lo que se busca.
+
+Una barrera doble sirve para que un trabajo empiece cuando estén todos y acabe cuando hayan acabado todos. Cada uno crea un nodo al llegar, y el que completa el número crea otro que se llama `ready`, que es el que miran los demás. Al terminar cada uno borra el suyo, y se van cuando no queda ninguno.
+
+Para elegir a quien manda vale el cerrojo. El primero de la fila es el jefe, y si se cae, su nodo desaparece y le toca al siguiente. Solo hay que acordarse del apartado anterior, porque el jefe viejo puede no haberse enterado. El número de su nodo crece con cada uno, y se puede mandar con cada escritura para que el que la reciba rechace las de jefes anteriores.
+
+## Ejercicios
+
+<Ejercicio id="contesta-lo-viejo" titulo="El líder que contesta lo viejo" tipo="lapiz">
+
+Hay tres máquinas, S1, S2 y S3, y manda S1. El plazo es de 150 a 300 milisegundos, y las lecturas se contestan de memoria, sin preguntar a nadie.
+
+1. Dibuja las tres máquinas y el tiempo hacia abajo, y escribe una historia en la que un cliente lee un valor y otro cliente, que pregunta después, lee uno anterior.
+2. ¿En qué momento podría haberse dado cuenta S1 con un latido?
+3. Ahora S1 usa un arrendamiento de 135 milisegundos desde el último latido que le contestaron. ¿Cuánto tendría que retrasarse su reloj para que la historia volviera a salir?
+
+<Pista>
+
+Hace falta que el líder viejo siga hablando con algún cliente mientras no puede hablar con las otras dos.
+
+</Pista>
+
+<Solucion>
+
+En el 0 S1 manda un latido, le contestan las dos y justo después se queda aislado con un cliente, Carla. Como pronto en el 150 a S2 se le acaba el plazo, y en unos milisegundos es líder con el voto de S3. En el 160 Dani escribe un valor nuevo y S2 lo confirma con S3. En el 170 Dani lee y ve el nuevo. En el 180 Carla lee de S1 y ve el viejo, después de que otro haya visto el nuevo.
+
+Con un latido antes de contestar no pasa. En el 180 S1 no reúne a nadie, así que no puede contestar a Carla. Y si el corte se hubiera arreglado, le contestarían con un mandato mayor y dejaría de mandar.
+
+Con el arrendamiento, S1 deja de contestar cuando su reloj marca 135. La lectura mala es en el 180, así que su reloj tendría que marcar menos de 135 cuando han pasado 180, o sea ir a menos de tres cuartos de la velocidad. Ningún cristal de cuarzo se equivoca tanto. Una máquina virtual parada unos segundos y puesta otra vez en marcha, sí, si el reloj que mira se para con ella.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="partir-de-otra-manera" titulo="Un corte peor" tipo="instrumento">
+
+En la escena hay un corte que deja a S1 y S2 a un lado. Mira primero cómo acaba.
+
+Después prueba otros. Busca un corte en el que ningún lado pueda confirmar nada, y otro en el que S1 siga mandando como si no hubiera pasado. En cada caso, pídele algo a S1 y di antes de mirar qué va a pasar con ello.
+
+<Laboratorio id="lab11" escena="raft/partido-en-dos" />
+
+<Pista>
+
+Se pueden cortar cables sueltos, y también apagar máquinas.
+
+</Pista>
+
+<Solucion>
+
+En el corte de la escena, S1 apunta lo que le piden, S2 lo copia y se quedan en dos de cinco. Al otro lado son tres, eligen a alguien en un mandato mayor y confirman lo suyo. Al arreglarse el cable, S1 ve ese mandato, deja de mandar y su orden se borra. Al cliente no se le había contestado, así que nadie le ha mentido, y tendrá que repetirla.
+
+Para que nadie confirme nada hace falta que ningún trozo tenga tres. Vale con partir en dos, dos y una, o con apagar una y partir las otras cuatro por la mitad. Habrá elecciones que no gana nadie, los mandatos subirán, y todo se queda parado hasta que se arregle algo.
+
+S1 sigue mandando si el trozo en el que está tiene tres o más. Si se quedan fuera S4 y S5, el grupo ni lo nota. Las de fuera sí, y suben su mandato una y otra vez, y al volver traen un número tan alto que S1 deja de mandar aunque ellas no puedan ganar. La regla de no hacer caso a quien pide el voto mientras se oye al líder no lo evita del todo, porque S1 les manda latidos y en la respuesta ve el número.
+
+Si S1 se queda del lado pequeño puede seguir creyendo que manda todo el tiempo que dure el corte. Eso no estropea nada, porque lo que cuenta es quién confirma.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cerrojo-en-fila" titulo="Un cerrojo en fila" tipo="codigo">
+
+Este cerrojo funciona, y al soltarlo despierta a todos:
+
+<Codigo ejemplo="raft/cerrojos" archivo="cerrojos.py" region="todos" />
+
+Escribe otro con nodos efímeros y secuenciales en el que cada uno espere solo al que tiene delante. Usa el árbol de juguete, y cuenta cuántos avisos y cuántas peticiones hacen falta para que pasen cien clientes.
+
+¿Qué pasa si se cae uno que está en medio de la fila? ¿Y si el de delante desaparece justo entre que pides la lista y que dejas encargado el aviso?
+
+<Pista>
+
+Cada uno crea su nodo una sola vez. Lo que se repite es mirar la lista.
+
+</Pista>
+
+<Pista>
+
+Que te avisen de que el de delante se ha ido no quiere decir que te toque.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="raft/cerrojos" archivo="cerrojos.py" region="fila" />
+
+<Salida ejemplo="raft/cerrojos" paso="cuestan" />
+
+Con cien esperando y despertando a todos salen 4950 avisos, que son 99 y 98 y 97 y así hasta 1. En fila sale uno cada vez que se suelta.
+
+Si se cae el de en medio, su nodo desaparece y avisan al siguiente, que vuelve a mirar la lista y encuentra que ahora tiene delante a otro:
+
+<Salida ejemplo="raft/cerrojos" paso="se-cae" />
+
+Por eso al recibir el aviso hay que volver a `mira`, y no dar por hecho que toca. Y si el de delante se va antes de que dejes el aviso, `existe` contesta que no está, y también se vuelve a mirar. Si solo se comprobara si existe, sin hacer caso de la respuesta, te quedarías esperando un aviso que no va a llegar nunca.
+
+Las peticiones han bajado mucho, y cada una de las que piden la lista trae la lista entera. Con mil esperando son mil nombres cada vez.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="quien-manda-en-los-informes" titulo="Un solo programa hace los informes" tipo="diseno">
+
+Tres copias de un programa están encendidas por si alguna se cae. Cada noche una de ellas, y solo una, tiene que leer las ventas del día, hacer un informe, guardarlo en un almacén de archivos y mandarlo por correo a los jefes. Tienes ZooKeeper.
+
+Di cómo eliges cuál lo hace. Di qué pasa si la elegida se queda parada cuarenta segundos con el informe a medias y su sesión dura diez, y qué cambiarías para que no haya dos informes distintos en el almacén ni dos correos.
+
+<Pista>
+
+La que se ha parado no sabe que se ha parado. Pregúntate quién puede darse cuenta.
+
+</Pista>
+
+<Pista>
+
+El almacén puede guardar un número al lado de cada archivo. El correo, no.
+
+</Pista>
+
+<Solucion>
+
+Para elegir vale la fila de nodos efímeros y secuenciales. La primera hace el informe y las otras vigilan a la de delante.
+
+Con la parada, a los diez segundos su sesión se acaba, su nodo desaparece y la segunda empieza el informe. A los cuarenta la primera despierta y sigue donde estaba. ZooKeeper le dirá que su sesión ya no vale, y puede que antes de leerlo ya haya escrito el archivo encima del bueno.
+
+En el almacén se arregla con el número del nodo. Quien escribe manda el suyo, el almacén guarda con el archivo el más alto que ha visto y rechaza los menores. Si el almacén no sabe hacer eso, cada una escribe un archivo con su número en el nombre, y al final se cambia un solo nodo de ZooKeeper que dice cuál es el bueno, con la condición de que nadie lo haya cambiado antes.
+
+Con el correo no hay número que valga, porque un correo mandado no se puede retirar y el servidor no compara nada. Lo que se puede hacer es decidir de qué lado se falla. Si se apunta en ZooKeeper «mandado» antes de mandarlo, puede que un día no llegue ninguno. Si se apunta después, puede que lleguen dos. Para un informe es mejor lo segundo, y ayuda que el asunto lleve la fecha, para que quien reciba dos vea que son el mismo.
+
+Lo que no arregla nada es alargar la sesión a un minuto. Quita esta parada y no la siguiente, y cuando la elegida se muera de verdad se tardará un minuto en enterarse, que aquí, de noche, da igual, y en otros sitios no.
+
+</Solucion>
+
+</Ejercicio>

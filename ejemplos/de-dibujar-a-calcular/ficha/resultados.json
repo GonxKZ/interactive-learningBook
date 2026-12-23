@@ -1,0 +1,50 @@
+{
+  "id": "de-dibujar-a-calcular/ficha",
+  "huella": "3cb9685117a737f58ed15fb071ae0e85587d30a4ede3b1fe7ca9c4191443e9c8",
+  "huellas": {
+    "manifiesto": "301bbd0a416dc27eb1c203e4be687a5fe3bdcbb9caa345434db1003d627474c7",
+    "archivos": [
+      {
+        "nombre": "consulta.cu",
+        "huella": "f33a1b4c684aabd1388aa3fcc0cef9da709b373a11bb19ec3824edd8af3198c9"
+      },
+      {
+        "nombre": "las-dos.sh",
+        "huella": "a7e2ae43fb729b5055ef3fb9ce976b8fdc4a64fc89ad6e9832b2132e2b0c8dea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:47:50.316Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.81
+  },
+  "pasos": [
+    {
+      "id": "consulta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 consulta.cu -o consulta && ./consulta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "NVIDIA GeForce RTX 4070 Laptop GPU\ncapacidad de cómputo  8.9\nSM                    36\ncaché L2              32 MiB\nmemoria               7.6 GiB\ncables hasta ella     128\nintegrada             no\n",
+      "errores": ""
+    },
+    {
+      "id": "las-dos",
+      "orden": "bash las-dos.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AMD\n  memoria apartada solo para ella:  512 MiB\n  de la memoria del ordenador:      15408 MiB\nNVIDIA, al otro lado de 8 pares de cables a 16.0 GT/s PCIe\n",
+      "errores": ""
+    }
+  ]
+}

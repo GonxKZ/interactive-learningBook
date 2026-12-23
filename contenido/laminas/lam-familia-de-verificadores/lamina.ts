@@ -202,7 +202,7 @@ const lamina: Lamina = {
       tipo: 'alimenta',
       desde: 'aeneas',
       hacia: 'comprueba',
-      explicacion: 'Entrega funciones puras a un asistente. El de su artículo es F*.',
+      explicacion: 'Entrega funciones puras a un asistente. El de su artículo es `F*`.',
     },
     {
       tipo: 'describe',

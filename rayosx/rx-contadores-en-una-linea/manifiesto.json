@@ -1,0 +1,45 @@
+{
+  "id": "rx-contadores-en-una-linea",
+  "titulo": "El mismo contador, junto a los demás y aparte",
+  "archivo": "casillas.cpp",
+  "capas": [
+    {
+      "id": "ensamblador",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "maquina",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ensamblador",
+      "de": "juntas[1].letras++",
+      "contiene": "addq",
+      "texto": "Suma 1 en la memoria, 8 bytes más allá de donde empiezan los contadores. Es donde está el segundo."
+    },
+    {
+      "capa": "ensamblador",
+      "de": "aparte[1].letras++",
+      "contiene": "addq",
+      "texto": "La misma instrucción. Aquí el segundo está 64 bytes más allá, al principio de otra línea."
+    },
+    {
+      "capa": "maquina",
+      "de": "juntas[1].letras++",
+      "contiene": "48 83",
+      "texto": "Cinco bytes. El cuarto es la distancia, `08`."
+    },
+    {
+      "capa": "maquina",
+      "de": "aparte[1].letras++",
+      "contiene": "48 83",
+      "texto": "Otros cinco. Solo ha cambiado el cuarto, que ahora es `40`, 64 en hexadecimal."
+    }
+  ]
+}

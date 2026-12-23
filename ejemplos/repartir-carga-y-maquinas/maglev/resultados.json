@@ -1,0 +1,61 @@
+{
+  "id": "repartir-carga-y-maquinas/maglev",
+  "huella": "f89789ebc856d8f3d83194cfd65dbadead54cc077217382e0557ac87533145d0",
+  "huellas": {
+    "manifiesto": "ae9afcdac04d275f9cd7253e921f6a68380627d251a7a63990a7d527de4bd410",
+    "archivos": [
+      {
+        "nombre": "tabla.py",
+        "huella": "e7ffee5f0472d88baa07dddcb6c9610899dc580df105b59ff954b672045b501b"
+      },
+      {
+        "nombre": "conexiones.py",
+        "huella": "df24cbb5abf6b7bce02cf35d3e5371904d0fdce448b07e6b14510cfe4e54c6ed"
+      },
+      {
+        "nombre": "pesos.py",
+        "huella": "458ff81bde9b816475a50ebe401f70bd9ce11148231350856186cd9125d7aa5a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:27:10.284Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "siete",
+      "orden": "python3 tabla.py siete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "B0  empieza en 3 y salta 4: 3 0 4 1 5 2 6\nB1  empieza en 0 y salta 2: 0 2 4 6 1 3 5\nB2  empieza en 3 y salta 1: 3 4 5 6 0 1 2\ncasilla   0  1  2  3  4  5  6\ncon los tres B1 B0 B1 B0 B2 B2 B0\nsin B1       B0 B0 B0 B0 B2 B2 B2\n",
+      "errores": ""
+    },
+    {
+      "id": "compara",
+      "orden": "python3 tabla.py compara",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "65537 casillas\n                             el que menos  el que más  cambian\n  100 el resto de dividir          99.9 %     100.1 %   98.1 %\n  100 anillo, 1000 puntos          92.6 %     110.5 %    0.0 %\n  100 Maglev                       99.9 %     100.1 %    0.6 %\n 1000 el resto de dividir          99.2 %     100.7 %   99.9 %\n 1000 anillo, 1000 puntos          59.5 %     135.8 %    0.0 %\n 1000 Maglev                       99.2 %     100.7 %    0.6 %\n",
+      "errores": ""
+    },
+    {
+      "id": "conexiones",
+      "orden": "python3 -B conexiones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de cada cien conexiones, las que se cortan sin tener la culpa\n                                     cae un  falta un  las dos\n                                   servidor    Maglev    cosas\nel resto de dividir                  98.3 %     0.0 %   98.3 %\nel resto, y apuntando                 0.0 %     0.0 %   85.8 %\ntabla de Maglev                       0.5 %     0.0 %    0.5 %\ntabla de Maglev, y apuntando          0.0 %     0.0 %    0.4 %\n",
+      "errores": ""
+    },
+    {
+      "id": "pesos",
+      "orden": "python3 -B pesos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con todos iguales, la misma tabla de antes: True\ny entre el que más y el que menos, 1\nsi s3 vale por dos: 11916 casillas, y s4, 5958\ncambian de dueño sin ser para s3: 107\n",
+      "errores": ""
+    }
+  ]
+}

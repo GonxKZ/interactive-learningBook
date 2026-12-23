@@ -1,0 +1,29 @@
+{
+  "id": "maquinas-de-8-y-16-bits/planos",
+  "huella": "eccf6c0534c9c613501d74d987086442cffe1d27de4bed2f992571a6109f7f0f",
+  "huellas": {
+    "manifiesto": "110400d3785a532a542b056858cc1b50bae395c5d4e8503bda6d527ceeec32bc",
+    "archivos": [
+      {
+        "nombre": "planos.c",
+        "huella": "932601486b31e36c6101551361028cf0b0f525ceed573b96ce9eacb887c0279d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:54:30.011Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror planos.c -o planos && ./planos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "píxel a píxel       4096 píxeles, 4096 OUT, 4096 escrituras\nplano a plano       4096 píxeles,    4 OUT, 4096 escrituras\nlos cuatro a la vez 4096 píxeles,    1 OUT, 1024 escrituras\n",
+      "errores": ""
+    }
+  ]
+}

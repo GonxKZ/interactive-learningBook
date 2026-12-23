@@ -1,0 +1,14 @@
+{
+  "id": "ecs/paginas",
+  "titulo": "El array disperso, entero y por páginas",
+  "archivos": ["paginas.cpp"],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Lo que ocupan cincuenta con 200 000 entidades",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror paginas.cpp -o paginas && ./paginas",
+      "espera": { "clase": "exito", "salida": { "contiene": "solo la última               39062           277" } }
+    }
+  ],
+  "determinista": true
+}

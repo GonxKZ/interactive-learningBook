@@ -1,0 +1,40 @@
+{
+  "id": "patologias-concurrentes/vivo",
+  "titulo": "Los dos se apartan",
+  "archivos": [
+    "pasillo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "igual",
+      "titulo": "Reintentar enseguida",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pasillo.cpp -o pasillo && ./pasillo igual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "más de 10 +\\d{2,}"
+        }
+      },
+      "limites": {
+        "segundos": 90,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "azar",
+      "titulo": "Esperar un rato al azar antes de reintentar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pasillo.cpp -o pasillo && ./pasillo azar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "diez mil y nada +0"
+        }
+      },
+      "limites": {
+        "segundos": 90,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

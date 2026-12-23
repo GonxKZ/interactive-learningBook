@@ -98,7 +98,7 @@ La hoja que viaja es la misma pieza antes de salir, por el camino y al llegar, p
 
 **A 1440 px.** El montaje ocupa 880 × 520 y la tabla va debajo, impresa a todo el ancho de la columna, con la narración al lado. En una comparación, dos montajes de 580 px con el mismo reloj y una sola tabla entre los dos si el protocolo es el mismo.
 
-**A 320 px.** Los núcleos, de dos en dos. De cada hoja se enseñan solo las casillas con variable, y una marca de corte dice que sigue. La tabla se queda en la fila que se acaba de usar, y tocándola se abre entera. Lo que se toca mide 44 px o más. Ningún rótulo baja de 12 px.
+**A 320 px.** Con tres o cuatro núcleos no cabe todo a lo ancho, y se desliza con el dedo. Si además la pantalla es baja, o la letra va al doble, la tabla pasa al lado de la máquina. Cada una ocupa entonces todo el ancho, porque un trozo de tabla que asoma por el borde no se puede leer. Ningún rótulo baja de 11 px, y lo que se toca mide 24 px o más.
 
 ## Sin algo
 

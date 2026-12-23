@@ -1,0 +1,38 @@
+{
+  "id": "iteradores-y-rangos/registro",
+  "huella": "fdbe0d44000359042e0604194126500375a04df2820f2486bbd23646771e8c9e",
+  "huellas": {
+    "manifiesto": "15593b4574ed1293c52ac779d8c0927e7d999b1dfcc8eea0b65690dc443339ce",
+    "archivos": [
+      {
+        "nombre": "registro.cpp",
+        "huella": "ae9a8c4271cc17095221e0414785346d970e5a95b7946232857a704d81571b58"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:48:43.343Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "registro",
+      "orden": "g++ -std=c++23 -Wall -Wextra registro.cpp -o registro && ./registro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[\"/favicon.ico\", \"/buscar\", \"/favicon.ico\"]\n{\"/buscar\": 1, \"/favicon.ico\": 2}\n",
+      "errores": ""
+    },
+    {
+      "id": "registro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra registro.cpp -o registro && ./registro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[\"/favicon.ico\", \"/buscar\", \"/favicon.ico\"]\n{\"/buscar\": 1, \"/favicon.ico\": 2}\n",
+      "errores": ""
+    }
+  ]
+}

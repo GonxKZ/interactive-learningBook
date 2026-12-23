@@ -1,0 +1,22 @@
+{
+  "id": "corutinas-en-cpp/iterar",
+  "titulo": "El generador en un for",
+  "archivos": [
+    "generador.hpp",
+    "iterar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los pares hasta seis",
+      "orden": "g++ -std=c++23 -Wall -Wextra iterar.cpp -o iterar && ./iterar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 2 4 6"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

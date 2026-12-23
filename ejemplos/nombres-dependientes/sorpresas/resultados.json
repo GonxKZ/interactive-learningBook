@@ -1,0 +1,90 @@
+{
+  "id": "nombres-dependientes/sorpresas",
+  "huella": "15749b9ec006134aa29f2a4ebf32ab7aa121d78e5a1c943c73df5a8a3e1136b6",
+  "huellas": {
+    "manifiesto": "7277f09349ae6a525530e12ce1e5bc5b33ff96c6fa49a0049affae53bc73aba7",
+    "archivos": [
+      {
+        "nombre": "distancia.cpp",
+        "huella": "9c013acf138f5d9ba25132cb1f153a34ee3aa233abfd3aa017628490ae65d7f2"
+      },
+      {
+        "nombre": "registrar.cpp",
+        "huella": "0c3fed43eb89b755525ef44b34739918dae248b1381feae66dadd369318d7a55"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:25:11.989Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "distancia",
+      "orden": "g++ -std=c++23 -Wall -Wextra distancia.cpp -o distancia && ./distancia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "distancia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra distancia.cpp -o distancia && ./distancia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "vector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DVECTOR distancia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "distancia.cpp: In function ‘int main()’:\ndistancia.cpp:13:32: error: call of overloaded ‘distance(std::vector<int, std::allocator<int> >::iterator, std::vector<int, std::allocator<int> >::iterator)’ is ambiguous\n   13 |     std::println(\"{}\", distance(notas.begin(), notas.end()));\n      |                        ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~\ndistancia.cpp:13:32: note: there are 2 candidates\ndistancia.cpp:5:5: note: candidate 1: ‘int distance(I, I) [with I = __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >]’\n    5 | int distance(I a, I b) { return b - a; }\n      |     ^~~~~~~~\nIn file included from /usr/include/c++/15/bits/stl_algobase.h:66,\n                 from /usr/include/c++/15/array:45,\n                 from /usr/include/c++/15/format:45,\n                 from /usr/include/c++/15/print:43,\n                 from distancia.cpp:1:\n/usr/include/c++/15/bits/stl_iterator_base_funcs.h:150:5: note: candidate 2: ‘constexpr typename std::iterator_traits<_Iterator>::difference_type std::distance(_InputIterator, _InputIterator) [with _InputIterator = __gnu_cxx::__normal_iterator<int*, vector<int, allocator<int> > >; typename iterator_traits<_Iterator>::difference_type = long int]’\n  150 |     distance(_InputIterator __first, _InputIterator __last)\n      |     ^~~~~~~~\n"
+    },
+    {
+      "id": "vector-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DVECTOR distancia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "distancia.cpp:13:24: error: call to 'distance' is ambiguous\n   13 |     std::println(\"{}\", distance(notas.begin(), notas.end()));\n      |                        ^~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/stl_iterator_base_funcs.h:150:5: note: candidate function [with _InputIterator = __gnu_cxx::__normal_iterator<int *, std::vector<int>>]\n  150 |     distance(_InputIterator __first, _InputIterator __last)\n      |     ^\ndistancia.cpp:5:5: note: candidate function [with I = __gnu_cxx::__normal_iterator<int *, std::vector<int>>]\n    5 | int distance(I a, I b) { return b - a; }\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "registrar",
+      "orden": "g++ -std=c++23 -Wall -Wextra registrar.cpp -o registrar && ./registrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::registrar\n",
+      "errores": ""
+    },
+    {
+      "id": "registrar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra registrar.cpp -o registrar && ./registrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::registrar\n",
+      "errores": ""
+    },
+    {
+      "id": "version-2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DVERSION_2 registrar.cpp -o registrar && ./registrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lib::registrar\n",
+      "errores": ""
+    },
+    {
+      "id": "version-2-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DVERSION_2 registrar.cpp -o registrar && ./registrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lib::registrar\n",
+      "errores": ""
+    }
+  ]
+}

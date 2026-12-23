@@ -1,0 +1,77 @@
+{
+  "id": "representacion-intermedia/otros",
+  "huella": "e95fc9e3b67a79da8cd2e54a313e7e1b213092fca60b995003c6e1564cd6ffa8",
+  "huellas": {
+    "manifiesto": "c6bd34831c6da09bc1ac7112ea7c99a84b40ff440b0b5125d16a24e925a83fec",
+    "archivos": [
+      {
+        "nombre": "reparte.c",
+        "huella": "6645d7dd57658e6109167cdeba2d0c1b0ba49f53a61af5b97a7c83203fabaab7"
+      },
+      {
+        "nombre": "Suma.java",
+        "huella": "18d2478f4ce20e9060e1bd110d17600669cada4af46678c89df20fe3ddf58859"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:55:02.162Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "opt": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "mem2reg",
+      "orden": "clang -O0 -Xclang -disable-O0-optnone -fno-discard-value-names \\\n  -S -emit-llvm reparte.c -o reparte.ll\nopt -passes=mem2reg -S reparte.ll | grep -E '^[a-z.]+:|phi' | sed 's/ *;.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entry:\nfor.cond:\n  %total.0 = phi i64 [ 0, %entry ], [ %total.1, %for.inc ]\n  %i.0 = phi i64 [ 0, %entry ], [ %inc, %for.inc ]\nfor.body:\nif.then:\nif.end:\n  %total.1 = phi i64 [ %add, %if.then ], [ %total.0, %for.body ]\nfor.inc:\nfor.end:\n",
+      "errores": ""
+    },
+    {
+      "id": "domtree",
+      "orden": "clang -O0 -Xclang -disable-O0-optnone -fno-discard-value-names \\\n  -S -emit-llvm reparte.c -o reparte.ll\nopt -disable-output -passes='mem2reg,print<domtree>' reparte.ll 2>&1 |\n  grep '\\] %' | sed 's/ {.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  [1] %entry\n    [2] %for.cond\n      [3] %for.body\n        [4] %if.then\n        [4] %if.end\n          [5] %for.inc\n      [3] %for.end\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-ssa",
+      "orden": "gcc -O1 -fdump-tree-ssa=/dev/stdout -c reparte.c | grep -E '^  <bb|PHI'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  <bb 2> :\n  <bb 3> :\n  <bb 4> :\n  <bb 5> :\n  # total_1 = PHI <total_2(3), total_13(4)>\n  <bb 6> :\n  # total_2 = PHI <total_4(2), total_1(5)>\n  # i_3 = PHI <i_7(2), i_14(5)>\n  <bb 7> :\n",
+      "errores": ""
+    },
+    {
+      "id": "generic",
+      "orden": "gcc -fdump-tree-original=/dev/stdout -c reparte.c | grep -A8 'if (resto'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    if (resto == 0)\n      {\n        total = total + tercio;\n      }\n    i++ ;\n    <D.2841>:;\n    if (i < n) goto <D.2840>; else goto <D.2838>;\n    <D.2838>:;\n  }\n",
+      "errores": ""
+    },
+    {
+      "id": "rtl",
+      "orden": "gcc -O2 -fdump-rtl-expand=/dev/stdout -c reparte.c |\n  grep -B1 -A1 'plus:DI (reg/v:DI [0-9]* \\[ i \\])'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            (set (reg/v:DI 98 [ i ])\n                (plus:DI (reg/v:DI 98 [ i ])\n                    (const_int 1 [0x1])))\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Suma.java\njavap -c Suma.class | sed -n '/ cuadrados/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static long cuadrados(long);\n    Code:\n       0: lconst_0\n       1: lstore_2\n       2: lconst_1\n       3: lstore        4\n       5: lload         4\n       7: lload_0\n       8: lcmp\n       9: ifge          29\n      12: lload_2\n      13: lload         4\n      15: lload         4\n      17: lmul\n      18: ladd\n      19: lstore_2\n      20: lload         4\n      22: lconst_1\n      23: ladd\n      24: lstore        4\n      26: goto          5\n      29: lload_2\n      30: lreturn\n}\n",
+      "errores": ""
+    }
+  ]
+}

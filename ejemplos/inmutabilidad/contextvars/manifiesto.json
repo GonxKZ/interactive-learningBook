@@ -1,0 +1,21 @@
+{
+  "id": "inmutabilidad/contextvars",
+  "titulo": "El trie que lleva CPython",
+  "archivos": [
+    "dentro.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los nodos de un contexto",
+      "orden": "python3 dentro.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hamt_bitmap_node"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

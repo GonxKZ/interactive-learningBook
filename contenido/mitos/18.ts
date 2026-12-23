@@ -2,7 +2,7 @@ import { definirMito } from '#dominio/mitos/mito.ts';
 
 export default definirMito({
   id: 18,
-  creencia: 'Si las cachés son coherentes, los hilos ven la memoria en orden',
+  creencia: 'Si las cachés son coherentes, los hilos ven la memoria en orden.',
   porQueConvence:
     'La coherencia consigue que nadie lea un valor viejo de la caché de otro, y en un programa que usa una sola variable compartida eso basta. Además se cuenta con palabras que parecen decir más, como «todos los núcleos ven lo mismo».',
   reto: {

@@ -1,0 +1,14 @@
+{
+  "e-096": "C++ escribe una función para cada tipo con el que se usa la plantilla. Java borra los tipos al compilar y deja una sola, para que el código nuevo funcione con las bibliotecas de antes.",
+  "e-097": "En C++, un objeto del que se ha movido sigue existiendo, y los de la biblioteca estándar quedan con algún valor válido. En Rust, el compilador no deja volver a usarlo.",
+  "e-098": "Se llaman casi igual y no tienen que ver. Pin impide que un valor de Rust cambie de dirección. La memoria fijada de CUDA es la que el sistema operativo no puede mover ni mandar al disco mientras la usa la GPU.",
+  "e-099": "Son tres maneras de saber cuándo se devuelve la memoria: buscar con un recolector lo que ya no se usa, liberarla a mano o que el compilador siga al dueño de cada valor.",
+  "e-100": "ZGC busca los objetos vivos mientras el programa corre. CPython cuenta las referencias de cada objeto, y sin el cerrojo global necesita además saber cuándo ningún hilo mira lo que va a liberar.",
+  "e-101": "Los patrones de 1995 se montan con clases y métodos virtuales. En C++ y en Rust se escriben hoy varios de ellos con tipos y funciones, sin herencia.",
+  "e-102": "El procesador trae la memoria en líneas enteras y adelanta las que vienen seguidas. Por eso un motor de juego va más deprisa con los datos en fila que saltando de objeto en objeto.",
+  "e-103": "SwissTable guarda un byte de control por casilla y compara dieciséis a la vez con una instrucción vectorial. Así mira muchas casillas tocando muy pocas líneas de caché.",
+  "e-104": "Que las cachés estén de acuerdo sobre cada dirección no dice en qué orden se ven las escrituras en direcciones distintas. De eso se encarga el modelo de memoria.",
+  "e-105": "Roofline cuenta cuántas operaciones se hacen por cada byte que se trae. FlashAttention hace menos viajes a la memoria de la GPU porque calcula por partes, dentro del chip.",
+  "e-106": "Un banco de DRAM sirve más deprisa la fila que ya tiene abierta, y la memoria de otro procesador tarda más. Un asignador con bloques propios para cada hilo evita parte de esos viajes.",
+  "e-107": "Mesh junta en una sola página física dos páginas medio vacías cuyos objetos no se pisan, y deja las dos direcciones apuntando a ella. Compacta la memoria sin cambiar ningún objeto de dirección."
+}

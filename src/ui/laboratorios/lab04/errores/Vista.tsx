@@ -32,12 +32,12 @@ const EN_CORTO: Readonly<Record<Clase, string>> = {
   nada: 'sin nada',
   sombra: 'ASan',
   valores: 'MSan',
-  generaciones: 'tabla',
+  generaciones: 'el handle',
   capacidades: 'CHERI',
 };
 
 const SELLO: Readonly<Record<Respuesta['final']['clase'], string>> = {
-  niega: 'niega',
+  niega: 'se niega',
   avisa: 'para',
   muere: 'muere',
 };
@@ -120,7 +120,7 @@ function TrozoDibujado({
       style={conNumeros({ '--y': y, '--alto': alto })}
       {...pieza(id)}
     >
-      <p className="defensas-titulo" data-con-cabecera={cabecera === null ? undefined : ''}>
+      <p className="defensas-titulo">
         <span>
           <b>{lugar}</b> {dueno}
         </span>
@@ -251,14 +251,15 @@ function PuestoEnLaPagina({
   readonly antes: Antes | null;
 } & ConPieza &
   ConRelacion) {
-  const { clase, alto, altoDeMemoria, trozos, variables, debajo, listasEn, hilos, porDentro, limites } =
+  const { clase, alto, altoDeMemoria, vacia, trozos, variables, debajo, listas, hilos, porDentro, limites } =
     dibujar(estado, puesto);
   const ultima = puesto.respuestas.at(-1);
-  const renglones = (suGrupo: Renglon['grupo']) =>
+  /** Los de un grupo, contados desde donde empieza su caja. */
+  const renglones = (suGrupo: Renglon['grupo'], desde = 0) =>
     debajo
       .filter(({ grupo }) => grupo === suGrupo)
       .map(({ id, y, rotulo, valor }) => (
-        <span key={id} className="defensas-renglon" style={conNumeros({ '--y': y })} {...pieza(id)}>
+        <span key={id} className="defensas-renglon" style={conNumeros({ '--y': y - desde })} {...pieza(id)}>
           <span>{rotulo}</span> <b>{valor}</b>
         </span>
       ));
@@ -291,6 +292,11 @@ function PuestoEnLaPagina({
             {trozos.map((trozo) => (
               <TrozoDibujado key={trozo.id} trozo={trozo} antes={antes} pieza={pieza} />
             ))}
+            {vacia && (
+              <span className="defensas-renglon" style={conNumeros({ '--y': 0 })}>
+                <span>todavía no hay ningún bloque</span>
+              </span>
+            )}
             {renglones('memoria')}
             {limites.map(({ variable, y, alto: largo, etiqueta }) => (
               <span
@@ -305,14 +311,18 @@ function PuestoEnLaPagina({
           {clase === 'sombra' && (
             <Sombra trozos={trozos} altoDeMemoria={altoDeMemoria} pieza={pieza} relacion={relacion} />
           )}
-          {listasEn !== null && (
-            <div className="defensas-listas" {...pieza('nada/listas')}>
+          {listas !== null && (
+            <div
+              className="defensas-listas"
+              style={conNumeros({ '--y': listas.y, '--alto': listas.alto })}
+              {...pieza('nada/listas')}
+            >
               {debajo.every(({ grupo }) => grupo !== 'listas') && (
-                <span className="defensas-renglon" style={conNumeros({ '--y': listasEn })}>
+                <span className="defensas-renglon" style={conNumeros({ '--y': 0 })}>
                   <span>todavía no hay ningún bloque libre</span>
                 </span>
               )}
-              {renglones('listas')}
+              {renglones('listas', listas.y)}
             </div>
           )}
           {renglones(null)}

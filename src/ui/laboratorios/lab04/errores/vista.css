@@ -7,7 +7,8 @@
     --fila: 1.625rem;
     /* Cuánto se agranda el alto de todo. Con la letra al doble, una fila son dos renglones. */
     --escala: 1;
-    --hueco: 0.625rem;
+    /* Lo que se desliza asoma 5 px por cada lado: con esto, el programa y la memoria no se tocan. */
+    --hueco: 0.75rem;
     --alto-del-programa: calc(var(--programa) * 1rem);
     --alto-de-la-memoria: calc(var(--memoria) * 1rem);
     display: grid;
@@ -39,6 +40,12 @@
 
   .defensas p {
     margin: 0;
+  }
+
+  /* Un renglón del programa no es una palabra suelta en mitad de un párrafo. */
+  .defensas code {
+    padding: 0;
+    background: none;
   }
 
   /* — El programa ———————————————————————————————————————————————————————————— */
@@ -123,7 +130,7 @@
     margin-block-start: 0.75rem;
   }
 
-  .defensas-nombre {
+  .defensas .defensas-nombre {
     display: flex;
     flex-wrap: wrap;
     column-gap: 0.5rem;
@@ -281,7 +288,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    block-size: calc(1.125rem * var(--escala));
+    block-size: calc(var(--fila) * var(--escala));
     padding-inline-start: 0.25rem;
     font-family: var(--letra-interfaz);
     line-height: 0.75rem;
@@ -289,10 +296,6 @@
 
   .defensas .defensas-titulo b {
     font-weight: var(--peso-fuerte);
-  }
-
-  .defensas-titulo[data-con-cabecera] {
-    block-size: calc(var(--fila) * var(--escala));
   }
 
   /* Está en la misma memoria que los datos: por eso se puede pisar. */
@@ -324,6 +327,8 @@
     grid-column: span var(--cuantos, 1);
     overflow: hidden;
     line-height: 0.75rem;
+    /* A media página, entre un byte y otro no cabe un espacio entero. */
+    word-spacing: -0.25em;
     text-align: center;
     white-space: pre-line;
   }
@@ -461,9 +466,19 @@
     font-family: var(--letra-interfaz);
   }
 
+  .defensas-listas {
+    position: absolute;
+    inset-block-start: calc(var(--y) * var(--escala) * 1rem);
+    inset-inline: 0 var(--por-dentro);
+    block-size: calc(var(--alto) * var(--escala) * 1rem);
+  }
+
+  .defensas-plano > .defensas-renglon {
+    inset-inline: 0 var(--por-dentro);
+  }
+
   .defensas-plano > .defensas-renglon,
   .defensas-listas .defensas-renglon {
-    inset-inline: 0 var(--por-dentro);
     border-block-start: var(--trazo) dashed var(--linea-firme);
   }
 
@@ -513,6 +528,8 @@
       --escala: 2;
       grid-template-rows: 5.5rem minmax(0, 1fr);
       block-size: 24rem;
+      /* El rótulo de una historia puede partirse en dos renglones, y la tira tiene que caber debajo. */
+      max-block-size: calc(var(--alto-de-dibujo) - 1.5rem);
     }
 
     .defensas-linea {

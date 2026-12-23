@@ -17,8 +17,6 @@ import type { Byte, Fila, Guardado, Renglon, Trozo } from './trozos.ts';
 
 /** Lo que se toca con el dedo mide al menos esto, y le queda aire hasta lo de al lado. */
 export const FILA = 1.625;
-/** El título de un trozo que no tiene cabecera. */
-const TITULO = 1.125;
 const ENTRE_TROZOS = 0.375;
 
 type ConSitio<Cosa> = Cosa & { readonly y: number };
@@ -57,11 +55,13 @@ export interface PuestoDibujado {
   readonly alto: number;
   /** Hasta dónde llega la memoria, sin lo que se escribe debajo de ella. */
   readonly altoDeMemoria: number;
+  /** No hay nada que dibujar en ella. */
+  readonly vacia: boolean;
   readonly trozos: readonly TrozoEnSuSitio[];
   readonly variables: readonly VariableEnSuSitio[];
   readonly debajo: readonly ConSitio<Renglon>[];
-  /** Dónde empiezan las listas de libres, si las lleva. También cuando todavía no hay ninguna. */
-  readonly listasEn: number | null;
+  /** El sitio de las listas de libres, si las lleva. También cuando todavía no hay ninguna. */
+  readonly listas: { readonly y: number; readonly alto: number } | null;
   readonly hilos: readonly Hilo[];
   /** Los del asignador: del enlace de un bloque libre al siguiente, de una lista a su primero. */
   readonly porDentro: readonly Hilo[];
@@ -72,13 +72,16 @@ function colocarTrozos(trozos: readonly Trozo[]): { suyos: readonly TrozoEnSuSit
   let hasta = 0;
   const suyos = trozos.map((trozo): TrozoEnSuSitio => {
     const y = hasta;
-    const primera = y + (trozo.cabecera === null ? TITULO : FILA);
-    const alto = primera - y + trozo.filas.length * FILA;
+    const primera = y + FILA;
+    const alto = FILA + trozo.filas.length * FILA;
     hasta = y + alto + ENTRE_TROZOS;
     return { ...trozo, y, alto, filas: trozo.filas.map((fila, i) => ({ ...fila, y: primera + i * FILA })) };
   });
   return { suyos, hasta };
 }
+
+/** Sin ningún bloque todavía, ni un terreno del que cortarlos, se deja un renglón para decirlo. */
+const VACIA = FILA + ENTRE_TROZOS;
 
 /** Cada variable, a la altura de lo que señala. Si varias señalan lo mismo, una debajo de otra. */
 function colocarVariables(
@@ -103,7 +106,9 @@ function colocarVariables(
 export function dibujar(estado: EstadoDeErrores, puesto: Puesto): PuestoDibujado {
   const { clase } = puesto.memoria;
   const { trozos, guardado, debajo } = contenidoDe(puesto, estado.programa, estado.hechas);
-  const { suyos, hasta } = colocarTrozos(trozos);
+  const { suyos, hasta: acaban } = colocarTrozos(trozos);
+  const vacia = trozos.length === 0 && debajo.every(({ grupo }) => grupo !== 'memoria');
+  const hasta = vacia ? VACIA : acaban;
   const porId = new Map(suyos.map((trozo) => [trozo.id, trozo]));
   /** A qué trozo lleva una pieza, según el motor. */
   const destinosDe = (id: IdPieza): readonly TrozoEnSuSitio[] =>
@@ -118,7 +123,8 @@ export function dibujar(estado: EstadoDeErrores, puesto: Puesto): PuestoDibujado
     clase,
   );
   const renglones = debajo.map((renglon, i) => ({ ...renglon, y: hasta + i * FILA }));
-  const listasEn = clase === 'nada' ? hasta + FILA : null;
+  const cuantasListas = debajo.filter(({ grupo }) => grupo === 'listas').length;
+  const listas = clase === 'nada' ? { y: hasta + FILA, alto: Math.max(1, cuantasListas) * FILA } : null;
   const hiloA = (desde: IdPieza, de: number, vieja: boolean): readonly Hilo[] =>
     destinosDe(desde).map((trozo) => ({ desde, hacia: trozo.id, de, a: trozo.y + FILA / 2, vieja }));
   return {
@@ -126,15 +132,16 @@ export function dibujar(estado: EstadoDeErrores, puesto: Puesto): PuestoDibujado
     trozos: suyos,
     variables,
     debajo: renglones,
+    vacia,
     altoDeMemoria: Math.max(
       FILA,
       ...suyos.map((trozo) => trozo.y + trozo.alto),
       ...renglones.flatMap(({ grupo, y }) => (grupo === 'memoria' ? [y + FILA] : [])),
     ),
-    listasEn,
+    listas,
     alto: Math.max(
       FILA,
-      (listasEn ?? 0) + FILA,
+      listas === null ? 0 : listas.y + listas.alto,
       hasta + renglones.length * FILA,
       ...variables.map(({ y }) => y + FILA),
     ),

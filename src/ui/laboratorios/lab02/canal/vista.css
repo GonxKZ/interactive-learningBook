@@ -5,6 +5,7 @@
    * y el tamaño de la letra, del alto del carril.
    */
   .canal {
+    --alto: var(--alto-de-dibujo);
     /* De 0 a 1 mientras dura el paso, también hacia atrás. */
     --parte: clamp(0, var(--paso) - var(--este-paso) + 1, 1);
     --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
@@ -16,7 +17,7 @@
       round(up, calc(var(--registros) / var(--columnas)), 1) + round(up, calc((var(--palabras) + 1) / 2), 1)
     );
     --lo-demas: calc(4.75rem + 1.625rem * var(--renglones));
-    --etapa: clamp(2.0625rem, calc((var(--alto-de-dibujo) - var(--lo-demas)) / 6.64), 4rem);
+    --etapa: clamp(2.0625rem, calc((var(--alto) - var(--lo-demas)) / 6.64), 4rem);
     /* 41 de cada 100, como en `geometria.ts`. */
     --compuerta: calc(0.41 * var(--etapa));
     --letra: clamp(var(--cuerpo-rotulo), calc(0.27 * var(--etapa)), 0.875rem);
@@ -29,9 +30,7 @@
     align-content: start;
     box-sizing: border-box;
     /* Mide siempre lo mismo. Con poco sitio se desliza, y lo primero que se ve es la máquina entera. */
-    block-size: calc(
-      min(var(--alto-de-dibujo), calc(var(--lo-demas) + 6.64 * var(--etapa))) + 2 * var(--contorno)
-    );
+    block-size: calc(min(var(--alto), calc(var(--lo-demas) + 6.64 * var(--etapa))) + 2 * var(--contorno));
     font-size: var(--cuerpo-rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
@@ -681,6 +680,22 @@
 
     .canal-ficha {
       outline: 1px solid CanvasText;
+    }
+  }
+
+  /*
+   * El banco cuenta con que el rótulo de cada historia ocupe un renglón. En un teléfono pequeño puede ocupar dos, y con
+   * la letra al doble, tres: el dibujo les deja su sitio, para no separarse de la tira.
+   */
+  @container banco (max-width: 17rem) {
+    .banco__historias[data-dos] .canal {
+      --alto: calc(var(--alto-de-dibujo) - 1.5rem);
+    }
+  }
+
+  @container banco (max-width: 12rem) {
+    .banco__historias[data-dos] .canal {
+      --alto: calc(var(--alto-de-dibujo) - 3.5rem);
     }
   }
 }

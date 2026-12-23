@@ -456,12 +456,12 @@ function fuera({ alcance, encargo, lineas }: Estado): readonly Solido[] {
 
 const FILA = 9;
 
-/** Dónde se posa la ficha del encargo en cada puerta. */
+/** Dónde se posa la ficha del encargo en cada puerta. Delante de las que llevan un letrero, para no taparlo. */
 const POSADA: Readonly<Record<Puerta, V3>> = {
   registros: [REGISTROS.x - 4, 1.2, REGISTROS.z],
   'tlb-l1': [TLB.x, 1.5, TLB.chica],
-  'l1-de-datos': [-20, SUELO + 4.2, 14.5],
-  'prebuscadores-l1': [-25.6, SUELO + 1.2, 11.6],
+  'l1-de-datos': [-20, SUELO + 0.2, 17.2],
+  'prebuscadores-l1': [-28.2, SUELO + 0.2, 19.6],
   'fallos-en-camino': [FALLOS.x - 2, 1.4, FALLOS.z],
   l2: [-20, SUELO + 8.2, 5.8],
   l3: [TACOS.l3.en[0] + CONJUNTO.columna, ARRIBA_DE_LA_L3 + 0.2, -9.8],
@@ -473,21 +473,17 @@ const POSADA: Readonly<Record<Puerta, V3>> = {
 function encargos({ encargo, lineas }: Estado): readonly Solido[] {
   if (encargo === null) return [];
   const [x, y, z] = POSADA[encargo];
-  return rango(lineas).map((cual) => {
-    // Los prebuscadores hacen un encargo cada uno, y luego van los tres juntos.
-    const alLado: V3 = encargo === 'prebuscadores-l1' ? [x, y, z + cual * 2.6] : [x + cual * 2.6, y, z];
-    return {
-      id: `encargo/${String(cual)}`,
-      forma: 'caja',
-      en: alLado,
-      mide: [2.3, 0.25, 1.6],
-      material: 'dato',
-      luz: 1,
-      impresos: [{ texto: '¿?', en: [0, 0], cuerpo: 1.1 }],
-      aparte: [0, 9, 0],
-      turno: 0,
-    };
-  });
+  return rango(lineas).map((cual) => ({
+    id: `encargo/${String(cual)}`,
+    forma: 'caja',
+    en: [x + cual * 2.6, y, z],
+    mide: [2.3, 0.25, 1.6],
+    material: 'dato',
+    luz: 1,
+    impresos: [{ texto: '¿?', en: [0, 0], cuerpo: 1.1 }],
+    aparte: [0, 9, 0],
+    turno: 0,
+  }));
 }
 
 /** Dónde está una de las líneas pedidas. */

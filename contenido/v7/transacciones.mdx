@@ -94,7 +94,7 @@ Con ocho pasos hay setenta planificaciones, y se pueden probar todas:
 
 Solo en doce acaba como en una de las dos en serie. En casi todas las demás hay euros que aparecen o que se pierden, y la primera fila tiene trampa. Las cuentas suman 2200, que es lo que tienen que sumar, así que quien compruebe solo la suma la dará por buena, y sin embargo Ana no ha pagado el traspaso.
 
-Dos planificaciones son equivalentes si, partan de los datos que partan, acaban igual. Una es <Define id="planificacion-serializable">serializable</Define> si equivale a alguna de las que van en serie <F id="16_gui_2024_cmu_15445_16_concurrencycontrol" en="§6, p. 3" />. Es lo que se le pide al aislamiento. Las transacciones pueden mezclarse todo lo que quieran mientras el resultado se pudiera haber conseguido de una en una.
+Dos planificaciones son equivalentes si, partan de los datos que partan, cada transacción lee lo mismo en las dos y al final quedan los mismos datos. Una es <Define id="planificacion-serializable">serializable</Define> si equivale a alguna de las que van en serie <F id="16_gui_2024_cmu_15445_16_concurrencycontrol" en="§6, p. 3" />. Es lo que se le pide al aislamiento. Las transacciones pueden mezclarse todo lo que quieran mientras el resultado se pudiera haber conseguido de una en una.
 
 ## Los pasos que no se pueden cambiar de sitio
 
@@ -200,7 +200,7 @@ Otra es poner el cerrojo sobre la condición, «tareas de esta persona», exista
 
 Lo que se suele hacer es cerrar en el índice. Las filas están ordenadas por clave en un <T id="arbol-b-mas">árbol B+</T>, y se cierran las que hay y también los huecos entre ellas, de modo que quien quiera meter una fila nueva encuentra cerrado el sitio donde le toca <F id="16_gui_2024_cmu_15445_18_timestampordering" en="§3, pp. 2-3" />.
 
-El cerrojo de un hueco protege de más. Si se cierra entre «compra» y «plancha», no se puede meter «coche», aunque sea de alguien a quien nadie había preguntado por ella. Y si no hay un índice por el que buscar, solo queda cerrar todas las páginas de la tabla o la tabla entera <F id="16_gui_2024_cmu_15445_18_timestampordering" en="§3, p. 3" />.
+El cerrojo de un hueco protege de más. Si se cierra entre «compra» y «plancha», no se puede meter «gato», aunque sea de alguien a quien nadie había preguntado por ella. Y si no hay un índice por el que buscar, solo queda cerrar todas las páginas de la tabla o la tabla entera <F id="16_gui_2024_cmu_15445_18_timestampordering" en="§3, p. 3" />.
 
 ## Dar número al llegar
 
@@ -218,7 +218,9 @@ Si la 5 quiere leer un dato que ya ha escrito la 8, ha llegado tarde, porque seg
 
 No puede haber interbloqueos, porque las que esperan son siempre posteriores a la que esperan. A cambio, leer un dato obliga a escribir su marca. Gray lo señalaba entre los problemas del método, y también que donde con cerrojos se espera, aquí se aborta <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«Time-domain addressing», p. 12" />.
 
-Falta decidir de dónde salen los números. El reloj del ordenador se atrasa cuando alguien lo ajusta, y con el cambio de hora hay sesenta minutos que se repiten. Un contador no tiene ese problema, y tiene otros dos. Se acaba algún día, y si la base de datos está repartida en varias máquinas hay que mantenerlo de acuerdo entre todas <F id="16_gui_2024_cmu_15445_18_timestampordering" en="§1, p. 1" />. En <C id="relojes-logicos" /> se ve cómo ordenar sin un reloj común.
+Las marcas están en los datos que existen, y una fila nueva no tiene ninguna. Si la 5 ha buscado las tareas de una persona y la 4 añade una después, nadie compara nada y el fantasma pasa. Contra eso hace falta lo mismo que con los cerrojos, apuntar también la búsqueda o el hueco del índice.
+
+Falta decidir de dónde salen los números. El reloj del ordenador se atrasa cuando alguien lo ajusta, y si guarda la hora local, con el cambio de otoño hay sesenta minutos que se repiten. Un contador no tiene ese problema, y tiene otros dos. Se acaba algún día, y si la base de datos está repartida en varias máquinas hay que mantenerlo de acuerdo entre todas <F id="16_gui_2024_cmu_15445_18_timestampordering" en="§1, p. 1" />. En <C id="relojes-logicos" /> se ve cómo ordenar sin un reloj común.
 
 ## Hacerlo todo y mirar al final si valía
 
@@ -469,7 +471,7 @@ En todo el capítulo, confirmar ha sido una línea que cambia un par de dicciona
 
 <Ejercicio id="el-grafo-de-los-medicos" titulo="El grafo de los médicos" tipo="lapiz">
 
-Llama A a la fila de Alba y B a la de Bruno. La historia del principio es `r1(A) r1(B) r2(B) r2(A) w1(A) w2(B)`. Dibuja su grafo de dependencias y di si es serializable. Después cambia de sitio un solo paso, sin salirte de lo que harían los programas, para que lo sea.
+Llama A a la fila de Alba y B a la de Bruno. La historia del principio es `r1(A) r1(B) r2(B) r2(A) w1(A) w2(B)`. Dibuja su grafo de dependencias y di si es serializable. Después cambia de sitio un solo paso para que lo sea, sin alterar el orden de los que da cada transacción.
 
 <Pista>
 
@@ -591,9 +593,9 @@ El límite de cuatro entradas se parece mucho a una de las filas de la tabla de 
 
 El plano es una lectura que no decide nada. Con `READ COMMITTED` basta, y si enseña libre una butaca que acaba de venderse, la persona se enterará al elegirla.
 
-Elegir butaca es una transacción corta que la marca como apartada hasta dentro de diez minutos. Puede ser una sola orden, «ponla a mi nombre si está libre o si su plazo ha vencido», y mirar si ha cambiado alguna fila. Dos personas que van a por la misma escriben en la misma fila, así que el conflicto lo ve cualquier nivel que impida la actualización perdida. La mayoría de los choques serán por las butacas buenas, y conviene que quien pierde lo sepa enseguida y elija otra, sin reintentar la misma.
+Elegir butaca es una transacción corta que la marca como apartada hasta dentro de diez minutos. Puede ser una sola orden, «ponla a mi nombre si está libre o si su plazo ha vencido», y mirar si ha cambiado alguna fila. Con `READ COMMITTED` sigue bastando, porque se mira y se escribe en la misma orden. La segunda persona espera el cerrojo de la fila, y cuando lo consigue la butaca ya no está libre. Si el programa leyera primero y escribiera después, habría que subir a un nivel que impida la actualización perdida. La mayoría de los choques serán por las butacas buenas, y conviene que quien pierde lo sepa enseguida y elija otra, sin reintentar la misma.
 
-El límite de cuatro es el sesgo con filas nuevas. Quien abra cinco pestañas a la vez cuenta cuatro veces tres entradas y aparta una más en cada una. Ni las instantáneas ni `REPEATABLE READ` lo paran. Hace falta serializable, o escribir también en una fila de esa persona con su número de entradas, para que el conflicto exista. Lo segundo solo hace esperar a la misma persona consigo misma, y es lo que yo haría.
+El límite de cuatro es el sesgo con filas nuevas. Quien ya tiene tres y abre cinco pestañas a la vez cuenta tres en todas y aparta una más en cada una, con lo que se lleva ocho. Ni las instantáneas ni `REPEATABLE READ` lo paran. Hace falta serializable, o escribir también en una fila de esa persona con su número de entradas, para que el conflicto exista. Lo segundo solo hace esperar a la misma persona consigo misma, y es lo que yo haría.
 
 Pagar tarda y ocurre en otro sitio. Va fuera de cualquier transacción, con un número para que un reintento no cobre dos veces. Cuando el banco dice que sí, otra transacción corta comprueba que la butaca sigue apartada a ese nombre y la marca vendida. Si el plazo venció y la tiene otra persona, no hay nada que deshacer en la base de datos, y sí una compensación, que es devolver el dinero.
 

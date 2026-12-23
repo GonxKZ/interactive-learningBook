@@ -8,7 +8,7 @@ export default definirTermino({
   necesidad:
     'Mezclar transacciones da resultados que nadie quería, y hace falta una regla que diga cuáles son aceptables sin saber qué calcula cada una.',
   definicion:
-    'Orden de los pasos de varias transacciones que deja los datos como los habría dejado alguna manera de ejecutarlas de una en una.',
+    'Orden de los pasos de varias transacciones en el que cada una lee lo que habría leído, y los datos quedan como habrían quedado, con alguna manera de ejecutarlas de una en una.',
   frontera:
     'No dice cuál tiene que ser ese orden, y órdenes distintos pueden dar resultados distintos, todos buenos. Tampoco tiene que ser el orden en que llegaron. Las bases de datos comprueban una condición más fuerte, que no haya ciclos de conflictos, y rechazan algunas que habrían acabado bien.',
   falsosAmigos: [

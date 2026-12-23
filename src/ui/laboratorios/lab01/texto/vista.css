@@ -4,6 +4,17 @@
  * 1.5rem por cada lado.
  */
 @layer componentes {
+  /* Lo que hay de alto, para saber si cabe todo. */
+  .texto-sitio {
+    container: sitio / size;
+    block-size: min(var(--alto-de-dibujo, 28rem), 30rem);
+  }
+
+  /* Si no lee nadie, no queda un hueco en su sitio. */
+  .texto-sitio:not(:has(> [data-lee])) {
+    block-size: min(var(--alto-de-dibujo, 28rem), 21rem);
+  }
+
   .texto {
     /* Cuántos renglones del programa se ven a la vez: los que quepan en la cuarta parte del dibujo. */
     --alto-del-programa: max(1.5rem, round(down, var(--alto-de-dibujo, 28rem) * 0.25, 1.5rem));
@@ -11,7 +22,7 @@
 
     display: grid;
     box-sizing: border-box;
-    block-size: min(var(--alto-de-dibujo, 28rem), 30rem);
+    block-size: 100%;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: max-content max-content minmax(4.125rem, 1fr) max-content;
     gap: 5px;
@@ -59,11 +70,6 @@
 
     grid-template-rows: max-content max-content minmax(4.125rem, 1fr) max-content max-content max-content;
     row-gap: 4px;
-  }
-
-  /* Si no lee nadie, no queda un hueco en su sitio. */
-  .texto:not([data-lee]) {
-    block-size: min(var(--alto-de-dibujo, 28rem), 21rem);
   }
 
   .texto :where(b, i) {
@@ -602,32 +608,32 @@
     }
   }
 
-  /*
-   * En una ventana baja todo se aprieta: un renglón del programa, y las medidas en el suyo. Con la lupa ni así cabe, y
-   * se desliza hasta lo que acaba de cambiar.
-   */
-  @media (max-height: 40rem) {
-    @container vista (12rem <= inline-size < 27rem) {
-      .texto[data-lee],
-      .texto:has(> .texto__sitio-de-la-lupa) {
-        --alto-del-programa: 1.5rem;
-        --alto-del-lector: 4.125rem;
+  /* Si hay poco alto, todo se aprieta: el programa, con lo que sobre, y las medidas, en un renglón. */
+  @container sitio (12rem <= inline-size < 27rem) and (block-size < 22rem) {
+    .texto:is([data-lee], :has(> .texto__sitio-de-la-lupa)) {
+      --alto-del-programa: max(
+        1.5rem,
+        round(down, min(var(--alto-de-dibujo) * 0.25, var(--alto-de-dibujo) - 13.5rem), 1.5rem)
+      );
+      --alto-del-lector: 4.125rem;
 
-        row-gap: 3px;
+      row-gap: 5px;
+
+      & .texto__letras {
+        padding-block-start: 5px;
       }
 
-      .texto:has(> .texto__sitio-de-la-lupa) {
-        margin: calc(-1 * var(--contorno));
-        padding: var(--contorno);
-        block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
-        overflow: hidden auto;
+      & .texto__nombre {
+        padding-block-start: 0.25rem;
       }
 
-      .texto__medidas {
+      & .texto__medidas {
         grid-template-columns: repeat(4, auto);
+        margin-block-start: -2px;
+        padding-block-start: 0;
       }
 
-      .texto__medida {
+      & .texto__medida {
         grid-auto-flow: column;
         gap: 3px;
         align-items: baseline;
@@ -637,21 +643,49 @@
         letter-spacing: -0.02em;
       }
 
-      .texto__medida > b {
+      & .texto__medida > b {
         font-size: 0.8125rem;
       }
+    }
+
+    .texto:has(> .texto__sitio-de-la-lupa) {
+      --alto-del-programa: 1.5rem;
+    }
+  }
+
+  /* Con la lupa puede no caber ni así, y entonces se desliza hasta lo que acaba de cambiar. */
+  @container sitio (12rem <= inline-size < 27rem) and (block-size < 21rem) {
+    .texto:has(> .texto__sitio-de-la-lupa) {
+      block-size: calc(100% + 2 * var(--contorno));
+      margin: calc(-1 * var(--contorno));
+      padding: var(--contorno);
+      overflow: hidden auto;
     }
   }
 
   /* Con la letra al doble, cada cosa en su renglón, y lo que no cabe se desliza. */
+  @container sitio (inline-size < 12rem) and (block-size < 14rem) {
+    .texto {
+      --se-desliza: hidden auto;
+    }
+  }
+
+  @container sitio (inline-size < 12rem) and (block-size < 23.5rem) {
+    .texto[data-lee] {
+      --se-desliza: hidden auto;
+    }
+  }
+
   @container vista (inline-size < 12rem) {
-    .texto,
-    .texto:not([data-lee]),
-    .texto:has(> .texto__sitio-de-la-lupa) {
+    .texto {
       margin: calc(-1 * var(--contorno));
       padding: var(--contorno);
-      block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
-      overflow: hidden auto;
+      block-size: calc(100% + 2 * var(--contorno));
+      overflow: var(--se-desliza, visible);
+    }
+
+    .texto:has(> .texto__sitio-de-la-lupa) {
+      --se-desliza: hidden auto;
     }
 
     .texto[data-lee] {

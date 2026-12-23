@@ -348,25 +348,27 @@ function Vista({ estado, pieza, escena, actuar }: Props): ReactNode {
   // Con la letra al doble no cabe todo a la vez: se ve el sitio donde acaba de pasar algo.
   const hoja = useTrozoALaVista<HTMLDivElement>(LO_QUE_CAMBIA, estado);
   return (
-    <div className="texto banco__desliza" data-lee={seLee ? '' : undefined} ref={hoja}>
-      <Programa estado={estado} pieza={pieza} />
-      <Texto estado={estado} pieza={pieza} />
-      <Bytes estado={estado} pieza={pieza} elegido={numero} alElegir={suelta ? elegir : null} />
-      {suelta && (
-        <div className="texto__sitio-de-la-lupa">
-          {byte !== undefined && (
-            <Lupa
-              byte={byte}
-              numero={numero}
-              alTocar={(bit) => {
-                actuar({ tipo: 'alternar-bit', byte: numero, bit });
-              }}
-            />
-          )}
-        </div>
-      )}
-      {seLee && <Lector estado={estado} pieza={pieza} />}
-      <Medidas estado={estado} pieza={pieza} />
+    <div className="texto-sitio">
+      <div className="texto banco__desliza" data-lee={seLee ? '' : undefined} ref={hoja}>
+        <Programa estado={estado} pieza={pieza} />
+        <Texto estado={estado} pieza={pieza} />
+        <Bytes estado={estado} pieza={pieza} elegido={numero} alElegir={suelta ? elegir : null} />
+        {suelta && (
+          <div className="texto__sitio-de-la-lupa">
+            {byte !== undefined && (
+              <Lupa
+                byte={byte}
+                numero={numero}
+                alTocar={(bit) => {
+                  actuar({ tipo: 'alternar-bit', byte: numero, bit });
+                }}
+              />
+            )}
+          </div>
+        )}
+        {seLee && <Lector estado={estado} pieza={pieza} />}
+        <Medidas estado={estado} pieza={pieza} />
+      </div>
     </div>
   );
 }

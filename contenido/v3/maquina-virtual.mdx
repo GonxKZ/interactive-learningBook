@@ -1,0 +1,579 @@
+Este programa de Python suma los cuadrados de los números menores que `n`.
+
+<Codigo ejemplo="maquina-virtual/otras-maquinas" archivo="suma.py" />
+
+Si otro archivo hace `import suma`, al terminar hay en el disco algo que nadie ha pedido.
+
+<Salida ejemplo="maquina-virtual/otras-maquinas" paso="pyc" />
+
+<Predice id="que-hay-en-el-pyc" pregunta="Casi todo el mundo dice que Python es un lenguaje interpretado. ¿Qué guarda en ese archivo `.pyc`?">
+  <Opcion>El mismo texto, comprimido para leerlo más deprisa</Opcion>
+  <Opcion>El árbol del programa</Opcion>
+  <Opcion>Instrucciones del procesador de este ordenador</Opcion>
+  <Opcion correcta>Instrucciones de un procesador que no existe</Opcion>
+  <Respuesta>
+
+Son órdenes como «carga esta variable» o «multiplica», y las cumple un programa escrito en C que hace de procesador. En un rato las leerás.
+
+  </Respuesta>
+</Predice>
+
+El intérprete que escribiste en <C id="interprete">Un intérprete que recorre el árbol</C> era lento porque en cada vuelta de cada bucle volvía a averiguar lo mismo. Se puede averiguar una vez y dejarlo apuntado.
+
+En este capítulo se hace ese cambio con L. Escribiremos un compilador que convierte el árbol en una lista de instrucciones y una máquina que las ejecuta, que es lo que llevan dentro Python, Ruby, Lua y Java. Los programas tendrán que hacer exactamente lo mismo que antes, y al final habrá que comprobarlo.
+
+## Un árbol puesto en fila
+
+<Desarrolla tema="de-arbol-a-secuencia" />
+
+Empecemos por el programa más corto del capítulo anterior, el que escribe el resultado de `1 + 2 * 3`. Nuestro compilador lo deja así.
+
+<Salida ejemplo="maquina-virtual/de-l" paso="principio-codigo" />
+
+La primera columna es el byte en el que empieza cada instrucción, y la segunda, la línea del programa de la que sale. Detrás va el nombre, con sus números si los lleva. `CONST 1` quiere decir «carga la constante número 1», y a la derecha se ha apuntado que es un 2.
+
+`MUL_E` no dice qué multiplica. Toma los dos últimos valores que haya en una <Define id="pila-de-operandos">pila</Define>, los quita y deja en su lugar el producto. Esto es lo que hay en la pila justo antes de cada instrucción:
+
+<Salida ejemplo="maquina-virtual/de-l" paso="principio-pasos" />
+
+La palabra `principal:` del fondo es la función que se está ejecutando, y más abajo se verá qué hace ahí. Sigue el 1. Entra el primero y se queda esperando mientras encima de él se multiplican el 2 y el 3. Es el mismo 1 que en el intérprete aguardaba en una variable de TypeScript, dentro de una llamada a medias. Ahora tiene un sitio nuestro, y la espera ya no necesita ninguna llamada.
+
+Fíjate también en el orden. En la traza del intérprete, el producto terminaba antes que la suma. En la lista, `MUL_E` va antes que `SUMA_E`. Un nodo del árbol se convierte en una instrucción en el momento en que el intérprete habría acabado con él, cuando sus dos lados ya valen algo.
+
+A una lista así se la llama <T id="bytecode">bytecode</T>, porque cada instrucción se identifica con un byte. El programa que la ejecuta es una <Define id="maquina-virtual-de-proceso">máquina virtual</Define>. Hace de procesador, un procesador inventado con las instrucciones que le vienen bien al lenguaje. (También se llaman así los ordenadores simulados en los que se instala otro sistema operativo. Esta es mucho más modesta y corre dentro de un proceso.)
+
+<Lamina id="lam-de-arbol-a-bytecode" pieza="mul" />
+
+Con esto se ahorra casi todo lo que hacía lento al intérprete. La lista de este programa ocupa 20 bytes seguidos. El árbol son varios objetos repartidos por la memoria, y para pasar de uno a otro hay que seguir un puntero, que a veces lleva a un sitio que no está en la <C id="cache">caché</C>. Nystrom dice que solo por la localidad ya valdría la pena cambiar de representación <F id="06-2021-nystrom-crafting-interpreters-14-chunks-of-bytecode" en="§14.1.1" />. Pero hay más. Pasar a la instrucción siguiente es sumar uno a un número, y con el árbol era una llamada a función, con su ida y su vuelta. Y las preguntas que se contestan mirando el programa, como a qué variable se refiere un nombre, se contestan una vez, al compilar.
+
+## Con pila o con registros
+
+<Desarrolla tema="pila-o-registros" />
+
+Python también usa una pila. Lo que hay en su `.pyc` se puede leer con un módulo que se llama `dis`, y esta es la función `suma` del principio.
+
+<Salida ejemplo="maquina-virtual/otras-maquinas" paso="python" />
+
+`LOAD_FAST` carga una variable y `STORE_FAST` guarda en ella lo que haya encima de la pila. Los nombres más largos, como `LOAD_FAST_BORROW`, son variantes más baratas que han ido añadiendo las últimas versiones. La JVM, la máquina de Java, tiene las mismas ideas con otros nombres. Aquí está la misma función, compilada con `javac` y enseñada con `javap`.
+
+<Salida ejemplo="maquina-virtual/otras-maquinas" paso="java" />
+
+`lload` carga un `long`, `lmul` multiplica los dos de encima y `ladd` los suma. Aunque no hayas visto nunca código de la JVM, después del apartado anterior se puede leer.
+
+Hay otra familia. V8, el motor de JavaScript que lleva Node, también compila a un bytecode, y lo enseña si se lo pides.
+
+<Salida ejemplo="maquina-virtual/otras-maquinas" paso="v8" />
+
+Aquí las instrucciones dicen dónde están sus operandos. `r0` y `r1` son `s` e `i`, y `Mul r1` multiplica por lo que haya en `r1`. Es una <T id="registro">máquina de registros</T>, solo que los registros son también inventados y puede haber los que haga falta. (V8 tiene uno especial, el acumulador, que no sale escrito. `Ldar r1` lleva `r1` al acumulador y `Star0` guarda el acumulador en `r0`.)
+
+La primera de registros que usó mucha gente fue, hasta donde saben sus autores, la de Lua 5.0, de 2003 <F id="06-2005-ierusalimschy-implementation-of-lua-5-0" en="pág. 2" />. Llevaban diez años con una de pila y se cansaron de copiar valores de un sitio a otro. Este es el cuerpo del bucle, `s = s + i * i`, en cada una. La fila de Lua la hemos traducido a mano con la tabla de instrucciones del artículo.
+
+<Comparativa titulo="`s = s + i * i` en cuatro máquinas">
+
+| Máquina | Instrucciones | Bytes |
+|---|---|---|
+| La nuestra | `LOCAL_CARGA`, `LOCAL_CARGA`, `LOCAL_CARGA`, `MUL_E`, `SUMA_E`, `LOCAL_GUARDA` | 14 |
+| JVM | `lload_2`, `lload 4`, `lload 4`, `lmul`, `ladd`, `lstore_2` | 8 |
+| V8 | `Ldar r1`, `Mul r1`, `Add r0`, `Star0` | 9 |
+| Lua 5.0 | `MUL 3 1 1`, `ADD 0 0 3` | 8 |
+
+</Comparativa>
+
+Con registros salen menos instrucciones y cada una es más larga, porque tiene que decir de dónde toma los datos y dónde deja el resultado. Los autores de Lua nombran los dos inconvenientes, el tamaño del código y el trabajo de separar los operandos de cada instrucción, y cuentan por qué en su caso eran pequeños <F id="06-2005-ierusalimschy-implementation-of-lua-5-0" en="pág. 12" />. A cambio se ahorran saltos. Pasar de una instrucción a la siguiente cuesta más de lo que parece, como se verá más abajo, y con registros se hace menos veces.
+
+L usa una pila porque el compilador es más corto. Con registros, para traducir `i * i` hay que decidir en qué registro se deja el producto y saber cuándo vuelve a estar libre. Con una pila, el sitio es siempre el mismo, encima.
+
+## El compilador también recorre el árbol
+
+<Desarrolla tema="compilar-l-a-bytecode" />
+
+El compilador es una función recursiva con un caso para cada clase de nodo, como `evaluar`. Donde aquella hacía la cuenta, esta escribe una instrucción que la hará.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="compilador.ts" region="binaria" />
+
+Olvida de momento las dos líneas de `siHaceFalta`. Lo demás es compilar el lado izquierdo, compilar el derecho y añadir la instrucción que junta los dos. Al ejecutarse, el código del lado izquierdo dejará un valor en la pila, el del derecho dejará otro encima, y `MUL_E` o la que toque se los encontrará ahí. No hace falta pasarle nada a nadie. Lo único que hay que respetar es que el código de cualquier expresión, por larga que sea, deje en la pila un valor y nada más.
+
+Añadir una instrucción es añadir bytes al final de una lista.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="compilador.ts" region="emite" />
+
+El primer byte es el número de la instrucción. Un operando que puede llegar a 65 535 se parte en dos bytes, con el menor delante. En `sitios` se apunta de qué línea y columna ha salido, para poder decirlo si algo falla. Lo que no cabe en dos bytes, como un número grande o un texto, va aparte en una tabla de constantes, y en el código queda su lugar en la tabla. Todo lo de una función está en un `Trozo`, que Nystrom llama *chunk*:
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="codigo.ts" region="trozo" />
+
+Una función escrita dentro de otra se compila por su cuenta, y su trozo es una constante más de la función de fuera.
+
+### Dónde está cada variable
+
+<Predice
+  id="declarar-una-variable"
+  pregunta="`var s = 0;` crea una variable y le da valor. ¿En cuántas instrucciones se convierte?"
+>
+  <Opcion>Tres, reservar el sitio, cargar el 0 y guardarlo</Opcion>
+  <Opcion>Dos, cargar el 0 y guardarlo</Opcion>
+  <Opcion correcta>Una, cargar el 0</Opcion>
+  <Respuesta>
+
+`CONST` deja el 0 encima de la pila. Con eso basta, porque el sitio en el que ha caído pasa a ser el de `s`.
+
+  </Respuesta>
+</Predice>
+
+En el intérprete, declarar una variable era hacer una celda y añadir un eslabón a una cadena. Con el compilador hay que contestar a la misma pregunta, dónde va a estar el valor, y se puede contestar antes de que haya ningún valor.
+
+Las variables locales viven en la misma pila que los resultados intermedios. Una declaración calcula un valor y lo deja ahí, y el compilador apunta que a partir de ese momento el lugar 0, o el que sea, se llama `s`. En el código no queda ningún rastro de haberlo decidido.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="compilador.ts" region="locales" />
+
+Sale bien por cómo es L. Una declaración es una sentencia, y cuando empieza una sentencia no hay ninguna cuenta a medias, así que lo que hay en la pila son solo variables. Al cerrar un bloque, las suyas son las que están más arriba, y basta con un `SACA` por cada una. Nystrom cuenta que diseñó Lox para que pasara esto <F id="06-2021-nystrom-crafting-interpreters-22-local-variables" en="§22.1" />, y L se ha aprovechado. A cambio de esa disciplina, leer una variable es mirar un lugar de una lista. El nombre se ha quedado en el compilador.
+
+Este es el bucle del capítulo anterior, el que suma los cuadrados de los mil primeros números, con todo lo que hemos visto y algunas cosas que faltan por ver.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="cuadrados.l" />
+
+<Salida ejemplo="maquina-virtual/de-l" paso="cuadrados-codigo" />
+
+`s` es el lugar 0, e `i`, el 3. En el 1 y el 2 hay dos cosas del bucle que en el programa no tienen nombre. Busca las seis instrucciones de `s = s + i * i`.
+
+## Una suma para cada tipo
+
+<Desarrolla tema="instrucciones-tipadas" />
+
+La `E` de `SUMA_E` es de `Ent`. Para los `Num` hay otra instrucción, `SUMA_N`. El programa pone un `+` en los dos casos, y es el compilador quien elige.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="compilador.ts" region="operacion" />
+
+Puede elegir porque sabe el tipo. En el libro lo ha averiguado el <C id="analisis-semantico">comprobador</C> y lo ha dejado escrito en el árbol. Este compilador es más pequeño y lo calcula al pasar, y por eso `expresion` y `binaria` devuelven un `Tipo`.
+
+Vuelve al código de Python y compara. Tiene un `BINARY_OP (+)` para todo, porque `s + i` puede ser una suma de enteros, una de decimales o dos textos que se juntan, y puede cambiar de una vuelta a la siguiente. Quien ejecute esa instrucción tendrá que mirar de qué tipo son los dos lados cada vez. (Las versiones recientes apuntan qué tipos vieron la última vez y prueban primero con esos. Está en <C id="cpython-en-marcha" />.) En Java, como en L, el tipo se sabe antes, y `ladd` ya dice que son `long`. La pregunta se hace una vez, al compilar, y no se repite en cada una de las mil vueltas.
+
+Las comparaciones también van por tipos, y hay algo raro en la lista.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="codigo.ts" region="instrucciones" />
+
+Para comparar dos `Num` hay `MENOR_N`, `MENOR_IG_N`, `MAYOR_N` y `MAYOR_IG_N`, además de `IGUAL_N`. Parece que sobran. `a >= b` es lo contrario de `a < b`, así que se podría compilar como `MENOR_N` y después `NO`, que ya existe. Es lo primero que se le ocurre a cualquiera para tener una máquina más pequeña. Guárdate la idea, que más abajo la pondremos a prueba.
+
+## Saltar a un sitio que aún no está escrito
+
+<Desarrolla tema="saltos-y-bucles" />
+
+En una lista no hay ramas. Para que un `si` ejecute una parte y se salte la otra hacen falta <T id="salto-condicional">saltos</T>, igual que en ensamblador. `SALTA_SI_FALSO 32` quita un valor de la pila y, si es falso, avanza 32 bytes.
+
+El compilador tiene un problema con ese 32. Cuando escribe el salto todavía no ha compilado el bloque que hay que saltarse, así que no sabe cuánto mide. Lo resuelve como quien deja un hueco en un formulario. Escribe el salto con un cero, compila el bloque y vuelve atrás a poner el número.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="compilador.ts" region="si" />
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="compilador.ts" region="hasta-aqui" />
+
+`emite` había devuelto en qué byte empezaba el salto, y `hastaAqui` mira cuántos bytes hay desde el final de esa instrucción hasta el lugar por el que va ahora. En inglés se llama *backpatching* <F id="06-2021-nystrom-crafting-interpreters-23-jumping-back-and-forth" en="§23.1" />. Un <C id="enlazador">enlazador</C> hace lo mismo con las llamadas a funciones de otro archivo.
+
+Los operadores `y` y `o` también son saltos. En el capítulo anterior eran dos líneas de TypeScript que miraban el valor de la izquierda antes de evaluar la derecha.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="division.l" />
+
+<Salida ejemplo="maquina-virtual/de-l" paso="division-codigo" />
+
+Con `entre` igual a 0, el `NO` del byte 7 deja un `falso` y el salto va directo al 23. La división está en el 18 y nadie pasa por ella. La palabra `QUEDA` del nombre dice que el valor no se quita de la pila. Si la izquierda ya decide, ese `falso` es el resultado de todo el `y`. Si no decide, `SACA` lo tira y su sitio lo ocupa lo que valga la derecha.
+
+Un `para` es un salto hacia delante y otro hacia atrás.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="compilador.ts" region="para" />
+
+Antes de empezar se calculan los dos límites, y se quedan en la pila como dos variables que el programa no puede nombrar. Cada vuelta carga por dónde va el bucle y esa copia es la `i` que ve el programa. Así cada vuelta estrena variable, que es lo que pide L.
+
+`GASTA` cobra la unidad del presupuesto, y su sitio no se ha elegido al azar. Está detrás de la comparación, de manera que la última, la que sale del bucle, no paga. El intérprete tampoco la cobraba. Si estuviera una instrucción más arriba, un bucle de mil vueltas costaría 1001 y los dos dejarían de estar de acuerdo.
+
+Ya se pueden contar. En cada vuelta de `cuadrados.l` se ejecutan dieciocho instrucciones, y en el programa entero:
+
+<Salida ejemplo="maquina-virtual/de-l" paso="cuadrados-cuenta" />
+
+El intérprete de árbol entraba en seis nodos por vuelta, tres veces menos. Que haya más pasos no quiere decir que se tarde más, porque estos son mucho más cortos. `LOCAL_CARGA 3` lee un lugar de una lista. El nodo `i` recorría una cadena comparando textos.
+
+<Instrumento id="ins-maquina-virtual-de-l" escena="un-bucle" />
+
+Avanza una vuelta entera y mira cómo crece y mengua la pila. Después cambia el cuerpo por `s = i * i + s;` y busca en qué momento hay más valores esperando.
+
+## Llamar es apuntar por dónde ibas
+
+<Desarrolla tema="marcos-y-llamadas" />
+
+Cuando una función llama a otra, la máquina tiene que recordar tres cosas de la primera: qué función era, por qué byte iba y en qué lugar de la pila está su variable 0. Eso es un <T id="marco-de-llamada">marco</T>.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="maquina.ts" region="marcos" />
+
+En este trozo de `hola.l`, la función `principal` llama a `cuadrado` con el valor de `i`, que en la primera vuelta es 1:
+
+<Salida ejemplo="maquina-virtual/de-l" paso="hola-pasos" />
+
+`GLOBAL_CARGA` pone en la pila la función, y `LOCAL_CARGA`, el argumento. Al ejecutar `LLAMA 1` no se mueve nada. El argumento ya está donde la función nueva espera su variable 0, así que basta con abrir un marco que empiece ahí <F id="06-2021-nystrom-crafting-interpreters-24-calls-and-functions" en="§24.5.1" />. Los dos puntos detrás de `cuadrado` señalan que está en marcha. La primera línea y la quinta son la misma instrucción, `LOCAL_CARGA 0`, y no cargan lo mismo. Para `principal` el lugar 0 es la variable `suma`, y para `cuadrado`, su parámetro, porque se cuenta desde la base de cada marco.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="maquina.ts" region="entra" />
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="maquina.ts" region="llamadas" />
+
+`DEVUELVE` se guarda el resultado, corta la pila por debajo de la función, con lo que desaparecen de golpe ella y todas sus variables, y vuelve a poner el resultado. Para quien la llamó, ha sido como cargar un valor. Da igual en qué bucle estuviera metida la función al volver. En el intérprete, un `devuelve` tenía que ir saliendo de una llamada de TypeScript tras otra, y aquí es una instrucción más.
+
+La máquina no se llama a sí misma en ningún momento. Hay un solo bucle, y las funciones de L que estén abiertas son elementos de una lista. Por eso cuántas puede haber lo decidimos nosotros, y no la pila de JavaScript. El programa de los diez mil unos sigue sin funcionar, pero el que se queda ahora sin pila es el compilador, que sí es recursivo.
+
+## Una variable que se muda
+
+<Desarrolla tema="upvalues-abiertos-y-cerrados" />
+
+Con las variables en la pila vuelve un problema que el intérprete tenía resuelto. Allí, cada variable tenía su celda, y las celdas duraban lo que hiciera falta. Aquí, al salir de `contador` se corta la pila, y la `n` que tenía dentro desaparece con todo lo demás. La función que ha devuelto la necesita.
+
+Se podrían poner todas las variables en celdas, como antes, y se perdería lo que se ha ganado. Lua encontró en su versión 5.0 una manera de pagar solo cuando hace falta <F id="06-2005-ierusalimschy-implementation-of-lua-5-0" en="pág. 8 a 10" />, y Nystrom la usa en su máquina <F id="06-2021-nystrom-crafting-interpreters-25-closures" en="§25.2 y §25.4" />. Una variable empieza siempre en la pila. Si una función de dentro la usa, se crea una celda que dice *en qué lugar de la pila está*. Y cuando ese lugar va a desaparecer, el valor se muda a la celda.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="maquina.ts" region="celdas" />
+
+A esa celda los autores de Lua la llamaron <Define id="upvalue">*upvalue*</Define>. Está *abierta* mientras apunta a la pila y *cerrada* cuando guarda ella el valor. Vamos a verla en los dos estados. Este programa no sale de `principal` en ningún momento:
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="comparte.l" />
+
+<Salida ejemplo="maquina-virtual/de-l" paso="comparte-pasos" />
+
+`fn[→1]` es la función con su celda, que apunta al lugar 1. (El 0 lo ocupa `principal`. Esta columna cuenta desde el fondo de la pila.) Sigue `CAPTURA_GUARDA`. La función escribe en su celda, la celda dice que la variable está en el lugar 1, y lo que cambia es la pila. `principal` lee su `n` con un `LOCAL_CARGA` corriente y ve el valor nuevo sin saber que alguien más la usa.
+
+Ahora una función que sí se marcha.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="escapa.l" />
+
+<Salida ejemplo="maquina-virtual/de-l" paso="escapa-pasos" />
+
+En el `DEVUELVE` de `busca`, la celda todavía es `→5`, el sitio de `i`. En la línea siguiente ya no quedan ni `busca` ni sus variables, y la función que ha salido lleva el 8 dentro. A ella no le afecta el cambio, porque siempre pregunta a la celda y es la celda la que sabe dónde mirar.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="maquina.ts" region="abre-y-cierra" />
+
+`abre` tiene una precaución. Antes de crear una celda mira si ya hay una para ese lugar. Sin ella, dos funciones que usaran la misma variable tendrían dos celdas, y al cerrarse cada una se llevaría su copia. Mientras estuvieran abiertas no se notaría nada, porque las dos apuntarían al mismo lugar.
+
+¿Y cómo sabe `CLAUSURA` qué tiene que llevarse? Se lo ha dejado escrito el compilador detrás de la instrucción. En `contador.l` pone `local 0`:
+
+<Salida ejemplo="maquina-virtual/de-l" paso="contador-codigo" />
+
+Cuando la variable es de una función que está más lejos, la de en medio también la captura, aunque no la use, para tenerla a mano y poder pasársela a la de dentro. En ese caso, en lugar de `local` pondría `captura`.
+
+Python lo hace de otra manera. Decide al compilar qué variables van a compartirse y a esas les da una celda desde el principio. Este es su `contador`, con la función de dentro al final. `MAKE_CELL` hace la celda, y para tocar `n` hay instrucciones aparte, `STORE_DEREF` y `LOAD_DEREF`:
+
+<Salida ejemplo="maquina-virtual/otras-maquinas" paso="python-celdas" />
+
+Con esa solución no hay que mudar nada ni llevar la lista de las abiertas. A cambio, la función que declara la variable paga la celda en cada lectura, aunque la otra función no llegue a crearse.
+
+<Instrumento id="ins-maquina-virtual-de-l" escena="una-variable-que-se-muda" />
+
+Para la máquina justo antes del `DEVUELVE` de `busca`, avanza una instrucción y mira qué ha cambiado en la función y qué ha desaparecido de la pila.
+
+## Estructuras que nadie puede modificar
+
+<Desarrolla tema="estructuras-en-el-monton" />
+
+Un `Punto` tiene dos campos y no cabe en un lugar de la pila. Los campos van en la memoria dinámica, en un objeto que crea `NUEVO`, y en la pila hay una referencia.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="punto.l" />
+
+<Salida ejemplo="maquina-virtual/de-l" paso="punto-codigo" />
+
+`NUEVO 1` crea una estructura del tipo número 1 con los campos vacíos, y cada `FIJA` rellena uno. (El tipo 0 es `Particula`, que viene con L.) Los campos también han perdido el nombre, y `y` es el 1. En `a con { y: 9.0 }` se carga `a`, se hace una copia y se cambia un campo de la copia.
+
+<Salida ejemplo="maquina-virtual/de-l" paso="punto-pasos" />
+
+`COPIA` parece un lujo cuando lo que se quiere es cambiar un campo. Pero `a` y lo que se acaba de cargar son dos referencias al mismo objeto, y sin la copia se vería el 9 también en `a`. En L una estructura no se modifica, y `COPIA` es donde se cumple esa promesa. `FIJA` sí escribe en el objeto, y puede, porque es una copia recién hecha que todavía no tiene nadie más.
+
+A cambio, al pasar una partícula a una función se copia la referencia y ya está. Nadie tiene que preguntarse si la función la va a cambiar, ni hacer una copia por si acaso, ni avisar a otro <T id="hilo">hilo</T> de que la está leyendo. Falta saber quién devuelve la memoria de las que ya no se usan. Aquí lo hace JavaScript sin decirlo, y en <C id="limites-del-recolector">el recolector</C> le tocará a la máquina.
+
+## Lo que cuesta pasar a la siguiente
+
+<Desarrolla tema="el-bucle-de-despacho" />
+
+Quitando los casos, uno por instrucción, la máquina entera es este bucle <F id="06-2021-nystrom-crafting-interpreters-15-a-virtual-machine" en="§15.1.1" />.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="maquina.ts" region="corre" />
+
+Leer un byte, averiguar qué instrucción es e ir al código que la hace se llama <Define id="despacho-de-bytecode">despacho</Define>. Es lo único que se repite en todas, y es donde se va el tiempo cuando la máquina está escrita en C o en ensamblador. La nuestra está en TypeScript, y de su tiempo no se puede sacar nada en claro, porque debajo hay otra máquina virtual. Para mirar el despacho de cerca usaremos una de diez instrucciones escrita en C, con lo justo para un bucle que suma `i * i % 7`.
+
+<Codigo ejemplo="maquina-virtual/despacho" archivo="despacho.c" region="switch" />
+
+`ip` es por dónde va el programa, y `cima`, el primer lugar libre de la pila. Esto es lo que hace Clang con `switch (*ip++)`:
+
+<Salida ejemplo="maquina-virtual/despacho" paso="un-despacho" />
+
+Lee la instrucción, avanza, comprueba que el número está entre 0 y 9, busca en una tabla dónde está su código y salta. Son ocho instrucciones del procesador. El código de `SUMA`, que está al otro lado del salto, son cuatro, y la última es para volver aquí. Con órdenes tan pequeñas se gasta más en llegar que en hacer el trabajo.
+
+El último `jmp` es el caro. Los saltos corrientes llevan escrito adónde van. Este va a donde diga un registro, que puede ser distinto cada vez, y se le llama *salto indirecto*. Un procesador va empezando instrucciones mucho antes de terminar las anteriores, y al llegar a un salto así tiene que <C id="prediccion-de-saltos">adivinar el destino</C>. Si falla, tira lo que llevaba adelantado.
+
+Anton Ertl y David Gregg midieron en 2003 cuatro intérpretes rápidos. Entre el 3,2 y el 13 % de todas las instrucciones que ejecutaban eran saltos indirectos, cuando los programas que se usaban entonces para estudiar esos saltos no pasaban del 2,1 % <F id="06-2003-ertl-gregg-structure-performance-interpreters" en="pág. 1 y 9" />. En varias de las configuraciones que simularon, más de la mitad del tiempo se iba en ellos. La causa la tienes delante. Cada instrucción del bytecode hace uno.
+
+## Un salto para todas o uno para cada una
+
+<Desarrolla tema="switch-o-goto-calculado" />
+
+En el `switch` hay un solo salto y por él pasan todas las instrucciones. El procesador intenta adivinar adónde irá esta vez, y las veces anteriores le ayudan poco, porque el mismo salto ha ido a la multiplicación, a la carga y al final del bucle. ¿Y si cada instrucción llevara al final su propia copia del despacho? El salto que hay detrás de `MENOR` iría casi siempre a `SI_FALSO`.
+
+En C no se puede escribir. GCC y Clang lo permiten con una extensión. `&&suma` es la dirección de la etiqueta `suma`, se puede guardar en una tabla, y `goto *` salta a una dirección guardada.
+
+<Codigo ejemplo="maquina-virtual/despacho" archivo="despacho.c" region="goto" />
+
+La macro repite el despacho detrás de cada instrucción, y ya no hay bucle. Al terminar la suma se salta a la siguiente sin volver a ningún sitio. A esta forma se la llama *goto calculado*, y a la idea de encadenar así las instrucciones, <Define id="codigo-enhebrado">código enhebrado</Define>. En la versión más pura, la que miden Ertl y Gregg, ni siquiera hay tabla, porque el bytecode lleva directamente las direcciones <F id="06-2003-ertl-gregg-structure-performance-interpreters" en="pág. 4 y 5" />.
+
+<RayosX id="rx-un-salto-o-muchos" />
+
+Señala cada `goto` y busca su `jmpq`. En la máquina de diez instrucciones hay diez veces `SIGUIENTE`. Al contar los saltos indirectos que ha dejado cada compilador sale esto:
+
+<Salida ejemplo="maquina-virtual/despacho" paso="saltos" />
+
+Con `goto` no son diez en ninguno de los dos. GCC ha juntado dos en uno, y Clang ha hecho dos copias de más, en las dos instrucciones que tienen dos caminos por dentro, `RESTO` y `SI_FALSO`. El compilador es libre de hacerlo, así que quien quiera un despacho por instrucción tiene que mirar lo que ha salido.
+
+¿Cuánto se gana? Se puede simular lo más simple que hace un procesador, que es apostar por que cada salto irá adonde fue la última vez. Le hemos dado a ese predictor la lista de instrucciones que ejecuta nuestra máquina con `cuadrados.l`.
+
+<Predice
+  id="aciertos-del-predictor"
+  pregunta="En cada vuelta se ejecutan las mismas dieciocho instrucciones en el mismo orden. Si hay un solo salto para todas, ¿cuántas veces acierta quien apuesta por «lo mismo que la última vez»?"
+  ejemplo="maquina-virtual/de-l"
+  paso="predictor"
+>
+  <Opcion salida="un salto para todas:  95 %">Casi siempre, porque el bucle se repite</Opcion>
+  <Opcion salida="un salto para todas:  50 %">Cerca de la mitad</Opcion>
+  <Opcion salida="un salto para todas:  22 %">Una de cada cinco</Opcion>
+  <Respuesta>
+
+Acierta cuando hay dos instrucciones iguales seguidas. Con una sola memoria para todas, «la última vez» es la instrucción de justo antes. Si cada una tiene la suya, acierta detrás de `MENOR_E`, que siempre va seguida de lo mismo. Donde falla es en `LOCAL_CARGA`, que sale siete veces en cada vuelta y casi nunca lleva detrás lo que llevó la vez anterior.
+
+<Salida ejemplo="maquina-virtual/de-l" paso="predictor" />
+
+  </Respuesta>
+</Predice>
+
+Con un salto detrás de cada instrucción, el procesador recuerda un destino para cada uno. «La última vez» ya no es la instrucción de antes. Es la última vez que se pasó por ese salto, y detrás de `MENOR_E` casi siempre viene lo mismo.
+
+Ertl y Gregg lo midieron con programas grandes. Con esta clase de predictor, dos de los intérpretes con `switch` fallaban el 98 % de las veces, y los enhebrados, alrededor del 60 % <F id="06-2003-ertl-gregg-structure-performance-interpreters" en="pág. 14" />. Pero también probaron otro que recuerda los últimos destinos, y no solo uno. Con ese lo corriente era fallar menos del 10 % de las veces, con un salto o con muchos. Los <C id="prediccion-de-saltos">procesadores de ahora</C> se parecen más al segundo. Lo que se mantiene es que el código enhebrado ejecuta menos instrucciones, porque no comprueba el número ni vuelve al principio del bucle.
+
+Por eso no te fíes de quien diga que el `goto` calculado siempre gana. Depende del procesador, y también del compilador, que a veces convierte una cosa en la otra. Con el programa delante se puede medir en un minuto. Compílalo con cada compilador y compara `time ./despacho switch 300000000` con `time ./despacho goto 300000000`, varias veces y alternándolos.
+
+## Qué es un valor
+
+<Desarrolla tema="representar-valores" />
+
+En la pila de una máquina escrita en C, ¿de qué tipo son los elementos? En Python o en Lua un lugar puede tener un número ahora y un texto dentro de un rato, y la instrucción de sumar no sabe qué se va a encontrar. El valor lo tiene que decir él.
+
+<Codigo ejemplo="maquina-virtual/valores" archivo="valores.c" region="etiqueta" />
+
+Es una <T id="union">unión</T> con una etiqueta al lado, y así lo hacía Lua 5.0 <F id="06-2005-ierusalimschy-implementation-of-lua-5-0" en="pág. 5" />. La etiqueta cabe en un byte y hace que el valor ocupe el doble, porque el `double` necesita empezar en un múltiplo de ocho. En cada línea de caché caben la mitad de valores.
+
+Hay un truco para ahorrarse la etiqueta. Un `double` tiene muchísimas maneras de decir «esto no es un número». Lo es siempre que los once bits del exponente sean unos y en la mantisa haya alguno, y eso deja 51 bits libres <F id="06-2021-nystrom-crafting-interpreters-30-optimization" en="§30.3.1" />. Una dirección cabe en 48. Así que se puede guardar un puntero *dentro de un NaN*.
+
+<Codigo ejemplo="maquina-virtual/valores" archivo="valores.c" region="nan" />
+
+<Salida ejemplo="maquina-virtual/valores" paso="ejecutar" />
+
+Un `double` corriente se queda como está. Lo que tenga a uno los catorce primeros bits es una dirección disfrazada. En la última línea hay un NaN de verdad, la raíz de −1, y no se confunde, porque el que produce el procesador deja un cero en uno de esos catorce. El truco se llama *NaN boxing*.
+
+L no necesita ninguna de las dos cosas. Quien sabe el tipo es la instrucción. Si `SUMA_E` saca dos valores de la pila, el comprobador ha demostrado antes que son dos `Ent`, y en una máquina escrita en C serían ocho bytes sin más explicaciones. (La nuestra guarda valores de JavaScript, que lleva sus propias etiquetas por debajo, y no se las podemos quitar.) Quien quiera ver al mismo programa vivir sin etiquetas lo tiene en <C id="bajar-a-llvm">Bajar hasta LLVM</C>, donde un `Ent` es un registro.
+
+## Dos programas que tienen que decir lo mismo
+
+<Desarrolla tema="misma-salida-que-el-arbol" />
+
+Ahora hay dos maneras de ejecutar un programa de L, y el <T id="implementacion-de-referencia">intérprete de árbol manda</T>. Si la máquina hace otra cosa, la máquina está mal. Se compara todo lo que se puede ver desde fuera:
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="compara.ts" region="lo-mismo" />
+
+Los mensajes, la clase del fallo, la línea y la columna, y lo que se ha gastado del presupuesto. Empecemos por tres programas conocidos, el que se desborda, el que gasta 999 001 unidades y el que necesita una más de las que hay.
+
+<Salida ejemplo="maquina-virtual/de-l" paso="mismos-limites" />
+
+Los tres dicen lo que decía el árbol. La columna 25 sale de la tabla `sitios`, que relaciona cada byte con el lugar del texto del que salió. Las máquinas de Python y de Java llevan tablas parecidas. Sin ellas, un error solo podría decir que ha pasado algo en el byte 38.
+
+Unos pocos programas escritos a mano solo prueban lo que se le ha ocurrido a quien los escribe. Este bucle escribe programas al azar, los ejecuta de las dos maneras y aparta los que no coinciden.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="compara.ts" region="compara" />
+
+<Salida ejemplo="maquina-virtual/de-l" paso="compara" />
+
+A esto se le llama <T id="prueba-diferencial" adelanto="ejecutar el mismo caso en dos programas que deberían hacer lo mismo y comparar">prueba diferencial</T>. No hace falta saber qué tendría que escribir cada programa, porque basta con que los dos digan lo mismo. Fíjate en que muchos fallan, y es a propósito. Los programas están llenos de números enormes, de ceros y de raíces de negativos, que es donde dos implementaciones suelen separarse.
+
+Es el momento de volver a la idea que dejamos esperando. Este cambio compila `a >= b` como «no es menor»:
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="nan.diff" />
+
+<Predice id="programas-distintos" pregunta="Con ese compilador, ¿encuentra la comparación algún programa que no haga lo mismo?">
+  <Opcion>No, porque `a >= b` y `no (a < b)` son lo mismo</Opcion>
+  <Opcion correcta>Sí, unas decenas entre mil</Opcion>
+  <Opcion>Sí, todos los que tengan un `>=` o un `<=`</Opcion>
+  <Respuesta>
+
+Este es el más corto de los que ha encontrado.
+
+<Salida ejemplo="maquina-virtual/de-l" paso="compara-nan" />
+
+  </Respuesta>
+</Predice>
+
+Cuando los dos no coinciden, `compara.ts` enseña el programa más corto de los que ha encontrado. En uno de cinco líneas se ve el motivo mirando, y en uno de cuarenta hay que ir quitando cosas.
+
+La raíz de un número negativo es `nan`, y cualquier comparación con `nan` es falsa, también las dos contrarias a la vez (<C id="coma-flotante">Números con coma</C>). `nan <= 1.0` es falso y `nan > 1.0` también. Quien compila la primera como lo contrario de la segunda convierte ese falso en un cierto. Con enteros la idea habría funcionado, y si nadie prueba con un `nan`, parece que con decimales también. Por eso hay `MENOR_IG_N` y `MAYOR_IG_N`. `!=` sí se puede hacer con `IGUAL_N` y `NO`, porque en L `nan != nan` tiene que ser cierto.
+
+El compilador del libro ha pasado por la misma prueba, y este pequeño también se ha comparado con él. <Epi c="observacion">En 5000 programas al azar, cada función tenía los mismos bytes en los dos</Epi>.
+
+## El bytecode de los navegadores
+
+<Desarrolla tema="webassembly" />
+
+Durante mucho tiempo, el único lenguaje que un navegador entendía sin añadidos fue JavaScript. Quien quería llevar a la web un programa escrito en C lo traducía a un trozo pequeño de JavaScript que los motores sabían ejecutar deprisa. En 2017, gente de Google, Mozilla, Microsoft y Apple contó en un artículo lo que habían diseñado entre todos para dejar de hacer eso, un bytecode de bajo nivel que no pertenece a ningún lenguaje, <Hito id="ms-2017-webassembly-portable-isa">WebAssembly</Hito> <F id="05-2017-haas-rossberg-et-al-bringing-web-up-to-speed-webassembly" en="pág. 1 y 2" />.
+
+Clang sabe escribirlo. Este bucle de C
+
+<Codigo ejemplo="maquina-virtual/webassembly" archivo="restos.c" />
+
+se convierte en esto:
+
+<Salida ejemplo="maquina-virtual/webassembly" paso="texto" />
+
+Se puede leer de corrido con lo que ya sabes. `local.get 2` carga la variable 2, que es `i`. `i64.mul` y `i64.add` llevan el tipo en el nombre, como las nuestras. `local.tee` guarda y además deja el valor en la pila. Es el producto, el resto entre 7, la suma, y un `br_if` que vuelve a empezar si `i` y `n` son distintos.
+
+Lo raro es adónde salta ese `br_if`. No da una dirección. El 0 quiere decir «el bloque más cercano de los que me rodean», y como ese bloque es un `loop`, saltar a él es volver a su principio. En WebAssembly solo se puede saltar a un bloque que te contenga. No hay manera de saltar a mitad de un bucle ni al medio de una instrucción, porque no hay manera de escribirlo <F id="05-2017-haas-rossberg-et-al-bringing-web-up-to-speed-webassembly" en="§2.3, pág. 4" />.
+
+Se renuncia a los saltos libres porque el programa viene de internet, y antes de ejecutarlo hay que asegurarse de que está bien formado. Nuestra máquina se fía. Si a `SUMA_E` le falta un valor en la pila, se entera al ir a buscarlo. WebAssembly lo comprueba antes, *sin ejecutar nada*. Aquí hay un módulo escrito byte a byte, y una copia en la que falta cargar el segundo número:
+
+<Codigo ejemplo="maquina-virtual/webassembly" archivo="valida.mjs" />
+
+<Salida ejemplo="maquina-virtual/webassembly" paso="valida" />
+
+El navegador ha recorrido la función una vez y ha llevado la cuenta de los tipos que habría en la pila en cada punto. Le basta una pasada porque los saltos están ordenados en bloques y a cada sitio se llega siempre con la misma pila. Los autores comparan las reglas con las de la JVM, que tiene saltos libres. Comprobar un programa ocupa allí más de 150 páginas de la especificación, y en WebAssembly, una <F id="05-2017-haas-rossberg-et-al-bringing-web-up-to-speed-webassembly" en="pág. 14" />.
+
+Al señalar una línea de C se ve qué ha salido de ella, en WebAssembly y para x86-64.
+
+<RayosX id="rx-webassembly-de-un-bucle" />
+
+Node lleva dentro el mismo motor que Chrome, así que también se puede ejecutar aquí:
+
+<Salida ejemplo="maquina-virtual/webassembly" paso="ejecutar" />
+
+Y todavía queda una sorpresa. Es una máquina de pila que casi nunca tiene pila. Como se sabe de antemano qué hay en cada lugar, los navegadores traducen el módulo a instrucciones del procesador y usan sus registros <F id="05-2017-haas-rossberg-et-al-bringing-web-up-to-speed-webassembly" en="pág. 3 y 5" />. La pila se eligió porque así los programas ocupan menos que con registros, y un programa de una página web hay que descargarlo antes de usarlo.
+
+## Ejercicios
+
+<Ejercicio id="mayor-a-mano" titulo="Compílalo tú" tipo="lapiz">
+
+Escribe el código de `mayor` como lo escribiría nuestro compilador, con el byte en el que empieza cada instrucción y el número de los saltos. Después di qué hay en la pila antes de cada instrucción cuando se llama a `mayor(3, 8)`.
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="mayor.l" />
+
+<Pista>
+
+`LOCAL_CARGA` y `SALTA_SI_FALSO` ocupan tres bytes, y `MAYOR_E` y `DEVUELVE`, uno. La distancia de un salto se cuenta desde el byte que va detrás de él.
+
+</Pista>
+
+<Pista>
+
+El `si` no tiene `sino`. Mira en la región `si` del compilador si en ese caso se escribe algún `SALTA`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="maquina-virtual/de-l" paso="mayor-codigo" />
+
+Antes de la primera instrucción hay en la pila tres cosas de esta llamada, la función, el 3 y el 8. Después van entrando el 3 y el 8 otra vez, `MAYOR_E` deja `falso`, el salto lo quita y va al 14, y `LOCAL_CARGA 1` pone el 8.
+
+La distancia es 4, los bytes que ocupan `LOCAL_CARGA 0` y `DEVUELVE`. El fallo más corriente es poner 7, contando desde el principio del salto. La máquina ya ha leído esos tres bytes cuando hace la suma, así que acabaría en el 17, en el `DEVUELVE` del final, y devolvería lo que hubiera encima de la pila. Ahí está `b`, así que el programa daría el resultado correcto por casualidad, y nadie se enteraría hasta que cambiara la función.
+
+Si has añadido un `NADA` y un `DEVUELVE` al final, no estorban y no se ejecutan nunca. El compilador los pone solo en las funciones que no devuelven nada, porque en las demás el comprobador ya ha visto que todos los caminos acaban en un `devuelve`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="celda-cerrada" titulo="Con la celda cerrada" tipo="instrumento">
+
+En `comparte.l`, la función se usa mientras la celda está abierta. Escribe en el instrumento un programa en el que dos funciones compartan una variable, la celda se cierre y, después de cerrarse, una de las dos cambie la variable y la otra lo vea.
+
+<Instrumento id="ins-maquina-virtual-de-l" escena="dos-que-comparten" />
+
+<Pista>
+
+Una función de L devuelve un solo valor. Una estructura es un solo valor, y sus campos pueden ser funciones.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="par.l" />
+
+<Salida ejemplo="maquina-virtual/de-l" paso="par" />
+
+Las dos funciones se crean mientras `n` está en la pila. La primera abre la celda y la segunda encuentra que ya hay una para ese lugar. Al volver de `contador` se cierra, con el 0 dentro, y las dos se quedan con la misma.
+
+Quita de `abre` la línea que devuelve la celda que ya estaba y vuelve a ejecutarlo. Sale un 0, porque `suma` cambia su celda y `mira` lee otra. Con `comparte.l`, en cambio, no se nota.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-cargas" titulo="Dos cargas en una" tipo="codigo">
+
+En el código de Python de más arriba hay una instrucción que se llama `LOAD_FAST_BORROW_LOAD_FAST_BORROW`. Carga dos variables, y se ahorra un despacho. En nuestro `cuadrados.l` hay varias parejas de `LOCAL_CARGA` seguidas.
+
+Añade a la máquina una instrucción `DOS_LOCALES`, con dos operandos, y haz que el compilador la use cuando vaya a escribir un `LOCAL_CARGA` detrás de otro. ¿Cuántas instrucciones por vuelta te ahorras? Pasa después `compara.ts` con cinco mil programas.
+
+<Pista>
+
+En `emite` puedes recordar cuál ha sido la última instrucción. Si es un `LOCAL_CARGA` y viene otro, quita los tres últimos bytes y escribe la nueva.
+
+</Pista>
+
+<Pista>
+
+Si `compara.ts` encuentra programas distintos, mira en ellos un `para` cuyo límite sea una variable. ¿Adónde salta `VUELTA`?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="maquina-virtual/de-l" archivo="dos-locales.diff" />
+
+<Salida ejemplo="maquina-virtual/de-l" paso="dos-locales" />
+
+De dieciocho instrucciones por vuelta se pasa a quince. Había siete cargas, y seis se juntan de dos en dos.
+
+La dificultad está en las dos líneas con el comentario «aquí llega un salto». En `para i en 0..n`, el código de `n` es un `LOCAL_CARGA`, y la primera instrucción del bucle es otro. Son dos instrucciones seguidas, y no se pueden juntar, porque `VUELTA` tiene que volver a la segunda y no a la primera. Si se juntan, cada vuelta mete en la pila un valor de más y los lugares de todas las variables se descolocan. Sin esas dos líneas:
+
+<Salida ejemplo="maquina-virtual/de-l" paso="sin-cuidado" />
+
+Son muy pocos entre mil. Un puñado de programas escritos a mano habría pasado sin quejarse. Es una regla que vale para cualquier optimización de este tipo: solo se pueden juntar instrucciones si a la segunda no llega nadie de fuera, y un trozo de código así tiene nombre, <T id="bloque-basico" adelanto="una lista de instrucciones en la que solo se entra por la primera y solo se sale por la última">bloque básico</T>.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="codigo-de-un-desconocido" titulo="El código de un desconocido" tipo="diseno">
+
+Quieres guardar el resultado de compilar en un archivo, como hace Python con sus `.pyc`, para no repetirlo cada vez. Funciona, y al cabo de un mes la gente empieza a pasarse esos archivos por correo. Nuestra máquina se cree todo lo que lee.
+
+Haz una lista de lo que puede ir mal al ejecutar un archivo que no ha escrito nuestro compilador, y diseña una comprobación que se haga una sola vez, al cargarlo. ¿Qué tendrías que añadir al archivo? ¿Qué se queda sin poder comprobar?
+
+<Pista>
+
+Piensa en cada operando. ¿Qué pasa si `CONST 9` está en una función con tres constantes, si un salto cae en mitad de otra instrucción o si `LOCAL_CARGA 40` lee un lugar que no es de esta función?
+
+</Pista>
+
+<Pista>
+
+Para los tipos, haz como WebAssembly y recorre el código llevando la cuenta de lo que habría en la pila. ¿Qué haces cuando a un sitio se puede llegar por dos caminos?
+
+</Pista>
+
+<Solucion>
+
+Hay tres clases de problemas. Los de los números: una constante, una global, un campo o una función que no existen. Se comprueban mirando cada operando una vez. Los de los saltos: se apunta en qué bytes empieza una instrucción y se exige que todos los destinos sean uno de ellos. Y los de la pila, que son los difíciles.
+
+Para la pila se recorre el código con una lista de tipos en lugar de valores. `CONST` añade el de la constante, `SUMA_E` exige dos `Ent` y deja uno. Cuando se juntan dos caminos, las dos listas tienen que ser iguales, y si no lo son se rechaza el archivo. Con nuestros saltos libres hay que guardar la lista de cada destino y volver a pasar si aparece otra distinta. WebAssembly se ahorra ese trabajo con sus bloques.
+
+Al archivo hay que añadirle los tipos de los parámetros, de los resultados y de los campos, que ahora se quedan en el compilador. Y una cabecera con la versión, porque un archivo de hace un año puede usar números que ya significan otra cosa. Los `.pyc` la llevan.
+
+Así se evita que un archivo rompa la máquina. No se evita que haga algo que no quieres. Un programa bien formado puede escribir mil líneas de insultos o gastar el presupuesto entero. Para eso están el presupuesto y que el anfitrión decida qué funciones le deja usar.
+
+Una respuesta corriente es «lo firmo». Una firma dice quién lo ha escrito, y no si está bien. Un compilador de confianza que tenga un defecto también firma lo que escribe.
+
+</Solucion>
+
+</Ejercicio>

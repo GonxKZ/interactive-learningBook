@@ -41,7 +41,9 @@ export type Fila =
       readonly de: DatoEnMemoria;
       readonly cuantos: number;
       readonly lugar: 'antes' | 'despues';
-    };
+    }
+  /** Datos seguidos que no se tocan: la hoja va doblada por ahí y solo se ve cómo se llaman. */
+  | { readonly clase: 'doblez'; readonly de: readonly DatoEnMemoria[] };
 
 export interface OpcionesDeFilas {
   /** Lo que ocupa la zona entera. Por omisión, del primer dato al último. */
@@ -52,6 +54,8 @@ export interface OpcionesDeFilas {
   readonly maximo: number;
   /** El dato que hay que enseñar aunque caiga en lo que se recorta. */
   readonly interes?: string | null | undefined;
+  /** Los datos que hay que enseñar cuando no cabe todo: lo que no está aquí se dobla. */
+  readonly aLaVista?: ReadonlySet<string> | undefined;
 }
 
 interface Hoja {
@@ -127,7 +131,8 @@ function recortar(
     cuantos > 0 ? [{ clase: 'resto', de: raiz, cuantos, lugar }] : [];
   const visibles = Math.min(filas.length, maximo);
   const lugar = filas.findIndex(({ piezas }) => piezas.some(({ dato }) => dato.id === interes));
-  const ultima = Math.max(visibles, Math.min(filas.length, lugar + 2));
+  // Detrás de la que interesa se ve otra, si caben dos.
+  const ultima = Math.max(visibles, Math.min(filas.length, lugar + Math.min(2, visibles)));
   const primera = ultima - visibles;
   const [titulo] = filas;
   return [
@@ -138,6 +143,42 @@ function recortar(
       .map((fila, i) => (i === 0 && primera > 0 ? { ...fila, rotulos: titulo?.rotulos ?? [] } : fila)),
     ...resto(cuantosHay(filas.slice(ultima), raiz) + sinGrabar(raiz), 'despues'),
   ];
+}
+
+/**
+ * Dobla lo que no se toca. Un compuesto se abre o se dobla entero, y una variable suelta entre dos que se ven se
+ * queda como está: doblarla no ahorra casi nada y esconde su valor.
+ */
+function doblar(
+  filas: readonly Fila[],
+  raices: ReadonlyMap<string, DatoEnMemoria>,
+  aLaVista: ReadonlySet<string>,
+): readonly Fila[] {
+  const abiertas = new Set([...aLaVista].map((id) => raices.get(id)?.id ?? id));
+  const dobladas: Fila[] = [];
+  let seguidas: Fila[] = [];
+  const cerrar = (): void => {
+    const duenyos = seguidas.flatMap((fila) =>
+      fila.clase === 'datos' ? fila.piezas.map(({ dato }) => raices.get(dato.id) ?? dato) : [],
+    );
+    const de = [...new Map(duenyos.map((dato) => [dato.id, dato])).values()];
+    const compensa = de.length > 1 || de.some(llevaRotulo);
+    if (compensa) dobladas.push({ clase: 'doblez', de });
+    else dobladas.push(...seguidas);
+    seguidas = [];
+  };
+  for (const fila of filas) {
+    const seVe =
+      fila.clase === 'datos'
+        ? fila.piezas.some(({ dato }) => abiertas.has(raices.get(dato.id)?.id ?? dato.id))
+        : fila.clase === 'resto' && abiertas.has(fila.de.id);
+    if (seVe) {
+      cerrar();
+      dobladas.push(fila);
+    } else seguidas.push(fila);
+  }
+  cerrar();
+  return dobladas;
 }
 
 export function filasDe(datos: readonly DatoEnMemoria[], opciones: OpcionesDeFilas): readonly Fila[] {
@@ -219,5 +260,5 @@ export function filasDe(datos: readonly DatoEnMemoria[], opciones: OpcionesDeFil
   }
   cerrar();
   cerrarHueco(palabraDe(fin + PALABRA - 1));
-  return filas;
+  return opciones.aLaVista === undefined ? filas : doblar(filas, raices, opciones.aLaVista);
 }

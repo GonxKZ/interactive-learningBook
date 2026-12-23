@@ -7,20 +7,21 @@
  */
 import { evaluar, RESORTES } from '#dominio/fisica/resorte.ts';
 import type { InstanteDeEjecucion } from '#dominio/evidencia/evidencia.ts';
+import type { DetalleAntesDePasar } from '#ui/armazon/libro.ts';
 import { escapar } from '../codigo/html.ts';
+import { llevarA, seVe } from '../en-el-libro.ts';
 import { ajusteDe, crearProyeccion, SOMBRA, transformacion } from './camara.ts';
 import type { Camara } from './camara.ts';
 import { Historia } from './cambios.ts';
 import { esCompartido, repartir } from './compartir.ts';
+import { explicarDato, quienEscribio } from './contar.ts';
 import { Disposicion } from './escena.ts';
-import type { Hoja, Letrero } from './escena.ts';
+import type { Hoja } from './escena.ts';
 import { hebraDe } from './hebra.ts';
-import { hojas, nombrar } from './memoria.ts';
+import type { Unidades } from './hebra.ts';
 import { Pelicula, viajar } from './movimiento.ts';
 import type { Fotograma, HojaEnEscena, Lugar } from './movimiento.ts';
-import { atributosDeHoja, cajaEn, contenidoDeHoja, letreroHtml, plural } from './pintar.ts';
-import { MESAS } from './mesas.ts';
-import type { CualMesa } from './mesas.ts';
+import { atributosDeHoja, cajaEn, contenidoDeHoja, letreroHtml, sueloHtml } from './pintar.ts';
 
 interface Paso {
   readonly linea: number | null;
@@ -36,6 +37,9 @@ const tiene = <C extends string>(valor: unknown, clave: C): valor is Readonly<Re
 /** Los escribe `VistaDeEjecucion.astro` en la misma página. */
 const sonDatos = (valor: unknown): valor is Datos =>
   tiene(valor, 'instantes') && tiene(valor, 'fuentes') && tiene(valor, 'pasos');
+
+const dejaEsperar = (detalle: unknown): detalle is DetalleAntesDePasar =>
+  tiene(detalle, 'esperar') && typeof detalle.esperar === 'function';
 
 const calma = matchMedia('(prefers-reduced-motion: reduce)');
 /** Lo que tarda en recorrer muchos pasos seguidos: el papel pasa deprisa, pero se ve pasar. */
@@ -61,31 +65,34 @@ interface HojaPuesta {
   hoja: Hoja | null;
   /** Su sitio en la mesa, ya escrito: mientras no cambie, solo se mueve con `transform`. */
   caja: string;
+  /** Dónde queda cada valor dentro de la hoja, en píxeles. Se mide al salir o llegar uno, y vale hasta que cambie. */
+  readonly valores: Map<string, Punto>;
 }
+interface Punto {
+  readonly x: number;
+  readonly y: number;
+}
+/** Lo que mide la mesa en la página, en píxeles. */
+type Medidas = Pick<Camara, 'ancho' | 'alto'>;
 
 /** Una mesa en marcha: sabe pintar cualquier fotograma. */
 class MesaViva {
   readonly pelicula: Pelicula;
-  readonly #mesa: HTMLElement;
   readonly #plano: HTMLElement;
   readonly #hilos: SVGSVGElement;
   readonly #hojas = new Map<string, HojaPuesta>();
   readonly #trazos = new Map<string, SVGGElement>();
   #letreros = '';
 
-  constructor(
-    mesa: HTMLElement,
-    plano: HTMLElement,
-    hilos: SVGSVGElement,
-    historia: Historia,
-    cual: CualMesa,
-  ) {
-    this.#mesa = mesa;
+  constructor(mesa: HTMLElement, plano: HTMLElement, hilos: SVGSVGElement, historia: Historia) {
     this.#plano = plano;
     this.#hilos = hilos;
-    this.pelicula = new Pelicula(historia, new Disposicion(historia, MESAS[cual]));
+    // La misma mesa con la que se imprimió: el primer fotograma es la página.
+    const { enFila, tope } = mesa.dataset;
+    const medidas = { enFila: enFila !== undefined, conBytes: false, alto: Number(tope) };
+    this.pelicula = new Pelicula(historia, new Disposicion(historia, medidas));
     for (const nodo of plano.querySelectorAll<HTMLElement>('.ej-hoja')) {
-      this.#hojas.set(nodo.dataset['hoja'] ?? '', { nodo, hoja: null, caja: '' });
+      this.#hojas.set(nodo.dataset['hoja'] ?? '', { nodo, hoja: null, caja: '', valores: new Map() });
     }
     for (const trazo of hilos.querySelectorAll<SVGGElement>('.ej-hilo')) {
       this.#trazos.set(trazo.dataset['hilo'] ?? '', trazo);
@@ -96,16 +103,51 @@ class MesaViva {
     return this.#plano;
   }
 
-  /** Lo último del suelo: los letreros van encima, y encima de ellos las hojas. */
-  get #suelo(): Element {
-    return [...this.#plano.querySelectorAll('.ej-suelo')].at(-1) ?? this.#plano;
+  #unidades({ ancho, alto }: Medidas): Unidades {
+    const { disposicion } = this.pelicula;
+    return { byte: ancho / disposicion.ancho, cuarto: alto / disposicion.alto };
   }
 
-  pintar(fotograma: Fotograma, levanta: number): void {
+  /** El centro de una hoja o de un valor en un fotograma, desde la esquina de la mesa. */
+  centro(lugar: Lugar, fotograma: Fotograma, camara: Camara): Punto | null {
+    if (lugar.clase !== 'casilla' && lugar.clase !== 'hoja') return null;
+    const casilla = lugar.clase === 'casilla' ? this.casilla(lugar.id, lugar.byte) : null;
+    const id = lugar.clase === 'hoja' ? lugar.id : casilla?.closest<HTMLElement>('.ej-hoja')?.dataset['hoja'];
+    const postura = fotograma.hojas.find((hoja) => hoja.id === id)?.postura;
+    if (postura === undefined) return null;
+    const { byte, cuarto } = this.#unidades(camara);
+    const dentro =
+      casilla === null
+        ? { x: (postura.ancho * byte) / 2, y: (postura.alto * cuarto) / 2 }
+        : this.#valorEn(id ?? '', casilla);
+    return crearProyeccion(camara)(
+      postura.x * byte + dentro.x,
+      postura.y * cuarto + dentro.y,
+      postura.z * cuarto,
+    );
+  }
+
+  #valorEn(hoja: string, casilla: HTMLElement): Punto {
+    const { dato = '', byte = '' } = casilla.dataset;
+    const { valores } = this.#hojas.get(hoja) ?? { valores: new Map<string, Punto>() };
+    const clave = `${dato} ${byte}`;
+    const sabido = valores.get(clave);
+    if (sabido !== undefined) return sabido;
+    const valor = casilla.querySelector<HTMLElement>('.ej-valor, .ej-letras');
+    const suyo = valor ?? casilla;
+    const punto = {
+      x: casilla.offsetLeft + (valor?.offsetLeft ?? 0) + suyo.offsetWidth / 2,
+      y: casilla.offsetTop + (valor?.offsetTop ?? 0) + suyo.offsetHeight / 2,
+    };
+    valores.set(clave, punto);
+    return punto;
+  }
+
+  /** Solo escribe: lo que mide la mesa se lo dan. Medir a medio pintar obliga a componer la página otra vez. */
+  pintar(fotograma: Fotograma, levanta: number, medidas: Medidas): void {
     const { disposicion, historia } = this.pelicula;
-    const { width: ancho, height: alto } = this.#mesa.getBoundingClientRect();
-    if (ancho === 0) return;
-    const unidades = { byte: ancho / disposicion.ancho, cuarto: alto / disposicion.alto };
+    const { ancho, alto } = medidas;
+    const unidades = this.#unidades(medidas);
     this.#plano.style.transform = transformacion({ levanta, ancho, alto });
     const destino = Math.min(fotograma.indice + (fotograma.parte > 0 ? 1 : 0), this.pelicula.ultimo);
     // Parado, lo que ha escrito el último paso: es lo que hay que mirar.
@@ -115,27 +157,29 @@ class MesaViva {
     );
 
     const puestas = new Set<string>();
-    for (const una of fotograma.hojas) {
+    const enOrden = fotograma.hojas.map((una) => {
       puestas.add(una.id);
-      this.#pintarHoja(una, { levanta, destino, indice: fotograma.indice, cambiados, ...unidades });
-    }
+      return this.#pintarHoja(una, { levanta, destino, indice: fotograma.indice, cambiados, ...unidades });
+    });
     for (const [id, { nodo }] of this.#hojas) {
       if (puestas.has(id)) continue;
       nodo.remove();
       this.#hojas.delete(id);
     }
+    this.#ordenar(enOrden);
     for (const casilla of this.#plano.querySelectorAll('[data-consultado]')) {
       casilla.removeAttribute('data-consultado');
     }
     for (const id of fotograma.consultados) this.casilla(id)?.setAttribute('data-consultado', '');
 
-    const letreros = disposicion.escena(destino).letreros.map(letreroHtml).join('');
+    const zonas = disposicion.escena(destino).letreros;
+    const letreros = sueloHtml(zonas, disposicion.alto) + zonas.map(letreroHtml).join('');
     if (letreros !== this.#letreros) {
       this.#letreros = letreros;
-      for (const viejo of this.#plano.querySelectorAll('.ej-letrero')) viejo.remove();
-      this.#suelo.insertAdjacentHTML('afterend', letreros);
+      for (const viejo of this.#plano.querySelectorAll('.ej-suelo, .ej-letrero')) viejo.remove();
+      this.#plano.insertAdjacentHTML('afterbegin', letreros);
     }
-    this.#subirLetreros(disposicion.escena(destino).letreros, fotograma, { levanta, ancho, alto });
+    this.#subirLetreros(fotograma, { levanta, ancho, alto });
     this.#pintarHilos(fotograma, crearProyeccion({ levanta, ancho, alto }), { ...unidades, cambiados });
   }
 
@@ -143,27 +187,40 @@ class MesaViva {
    * Una hoja levantada se ve más arriba de donde está. Si llega a tapar el letrero de su zona, el letrero sube lo
    * justo para seguir encima: más, y taparía él a la zona de antes.
    */
-  #subirLetreros(letreros: readonly Letrero[], { hojas: puestas }: Fotograma, camara: Camara): void {
+  #subirLetreros({ hojas: puestas, letreros }: Fotograma, camara: Camara): void {
     const cuarto = camara.alto / this.pelicula.disposicion.alto;
     const { inclina, crece } = ajusteDe(camara);
     const cae = Math.tan((inclina * Math.PI) / 180) / crece;
-    for (const { id, caja } of letreros) {
+    for (const { letrero, y: suya } of letreros) {
+      const { id, caja } = letrero;
       const siguiente = letreros
-        .filter((otro) => otro.caja.x === caja.x && otro.caja.y > caja.y)
-        .reduce((y, otro) => Math.min(y, otro.caja.y), Infinity);
-      const pie = caja.y + caja.alto;
+        .filter((otro) => otro.letrero.caja.x === caja.x && otro.y > suya)
+        .reduce((y, otro) => Math.min(y, otro.y), Infinity);
+      const pie = suya + caja.alto;
       const alturas = puestas.map(({ antes, despues, grueso, postura }) => {
         const hoja = despues ?? antes;
         if (hoja?.caja.x !== caja.x) return 0;
-        if (hoja.caja.y < caja.y || hoja.caja.y >= siguiente) return 0;
+        const y = antes === null ? hoja.caja.y : postura.y;
+        if (y < suya || y >= siguiente) return 0;
         // La que llega volando cuenta por la altura a la que se va a quedar.
         const z = Math.min(postura.z, hoja.nivel * grueso) * camara.levanta;
-        const y = antes === null ? hoja.caja.y : postura.y;
         return (z * cae - (y - pie)) * postura.opacidad;
       });
       const alza = cae === 0 ? 0 : (Math.max(0, ...alturas) / cae) * cuarto;
       const nodo = this.#plano.querySelector<HTMLElement>(`[data-letrero="${CSS.escape(id)}"]`);
-      if (nodo !== null) nodo.style.transform = `translateZ(${alza.toFixed(2)}px)`;
+      const baja = (suya - caja.y) * cuarto;
+      if (nodo !== null)
+        nodo.style.transform = `translateY(${baja.toFixed(2)}px) translateZ(${alza.toFixed(2)}px)`;
+    }
+  }
+
+  /** Las hojas, en el mismo orden se venga de donde se venga: es en el que se leen y se recorren con las flechas. */
+  #ordenar(nodos: readonly (HTMLElement | null)[]): void {
+    let previo: Element | null = [...this.#plano.querySelectorAll('.ej-suelo, .ej-letrero')].at(-1) ?? null;
+    for (const nodo of nodos) {
+      if (nodo === null) continue;
+      if (previo !== null && previo.nextElementSibling !== nodo) previo.after(nodo);
+      previo = nodo;
     }
   }
 
@@ -175,8 +232,9 @@ class MesaViva {
     );
   }
 
-  hoja(id: string): HTMLElement | null {
-    return this.#hojas.get(id)?.nodo ?? null;
+  /** Con otro tamaño, los valores quedan en otro sitio. */
+  olvidar(): void {
+    for (const { valores } of this.#hojas.values()) valores.clear();
   }
 
   tocar(id: string | null): void {
@@ -198,11 +256,11 @@ class MesaViva {
       /** De cada dato que cambia, qué bytes, si es un texto. */
       readonly cambiados: ReadonlyMap<string, readonly number[]>;
     },
-  ): void {
+  ): HTMLElement | null {
     const { levanta, indice, destino, byte, cuarto, cambiados } = marcha;
     const deAntes = antes !== null && tinta < 0.5;
     const hoja = deAntes ? antes : (despues ?? antes);
-    if (hoja === null) return;
+    if (hoja === null) return null;
     let puesta = this.#hojas.get(id);
     if (puesta === undefined) {
       const nodo = document.createElement('div');
@@ -210,7 +268,7 @@ class MesaViva {
       nodo.dataset['hoja'] = id;
       nodo.setAttribute('role', 'group');
       this.#plano.append(nodo);
-      puesta = { nodo, hoja: null, caja: '' };
+      puesta = { nodo, hoja: null, caja: '', valores: new Map() };
       this.#hojas.set(id, puesta);
     }
     const { nodo } = puesta;
@@ -220,6 +278,7 @@ class MesaViva {
       const deEntonces =
         deAntes || this.pelicula.disposicion.escena(destino).hojas.get(id) !== hoja ? indice : destino;
       nodo.innerHTML = contenidoDeHoja(this.pelicula.historia.memoria(deEntonces), hoja);
+      puesta.valores.clear();
       for (const viejo of ['data-activa', 'data-libre']) nodo.removeAttribute(viejo);
       for (const [nombre, valor] of Object.entries(atributosDeHoja(hoja))) nodo.setAttribute(nombre, valor);
     }
@@ -251,6 +310,7 @@ class MesaViva {
     // El canto se ve por debajo y por el lado contrario a la luz, y nunca es más grueso que lo que hay debajo.
     nodo.style.setProperty('--canto', Math.min(5, grueso * cuarto * 0.3 * levanta).toFixed(2));
     nodo.style.setProperty('--tinta-nueva', antes === null ? '1' : Math.abs(tinta * 2 - 1).toFixed(3));
+    return nodo;
   }
 
   #pintarHilos(
@@ -295,10 +355,46 @@ class MesaViva {
   }
 }
 
+/** De cada renglón de la tira, a qué altura empieza y cuántos ocupa. Se miden todos de una vez. */
+interface RolloMedido {
+  /** Renglones que caben en la tira y que tiene el código entero. */
+  readonly caben: number;
+  readonly todos: number;
+  readonly lineas: ReadonlyMap<HTMLElement, { readonly desde: number; readonly ocupa: number }>;
+}
+
+function medirRollo(rollo: HTMLElement, codigo: HTMLElement): RolloMedido {
+  const renglon = Number.parseFloat(getComputedStyle(codigo).lineHeight);
+  const en = (pixeles: number): number => Math.round(pixeles / renglon);
+  return {
+    caben: Math.max(1, en(rollo.parentElement?.clientHeight ?? 0)),
+    todos: en(codigo.offsetHeight),
+    lineas: new Map(
+      [...codigo.querySelectorAll<HTMLElement>('.ej-linea')].map((linea) => [
+        linea,
+        { desde: en(linea.offsetTop), ocupa: en(linea.offsetHeight) },
+      ]),
+    ),
+  };
+}
+
+interface Medido extends Medidas {
+  readonly mesa: MesaViva;
+  readonly lamina: HTMLElement;
+  /** Dónde empieza la mesa dentro de la lámina. */
+  readonly esquina: Punto;
+  readonly rollos: Map<HTMLElement, RolloMedido>;
+}
+
 class Ejecucion extends HTMLElement {
   #datos: Datos | null = null;
   #historia: Historia | null = null;
-  readonly #mesas = new Map<CualMesa, MesaViva>();
+  readonly #mesas = new Map<HTMLElement, MesaViva>();
+  /** Lo que mide cada cosa en la página. Se mira una vez, y se vuelve a mirar si la figura cambia de tamaño. */
+  #medido: Medido | null = null;
+  /** De dónde sale o a dónde llega cada valor que vuela, si no es la mesa. Vale mientras dura el paso. */
+  readonly #sitios = new Map<string, Punto | null>();
+  #paso = -1;
   #t = 0;
   #levanta = 0;
   /** El instante y la altura a los que se va. */
@@ -310,6 +406,8 @@ class Ejecucion extends HTMLElement {
   #alzado: ((ms: number) => number | null) | null = null;
   readonly #empezo = { marcha: 0, alzado: 0 };
   #escrito = -1;
+  /** A quién hay que avisar cuando el papel vuelva a la página. */
+  #alPosarse: (() => void) | null = null;
 
   connectedCallback(): void {
     if (this.#datos !== null) return;
@@ -322,11 +420,9 @@ class Ejecucion extends HTMLElement {
     this.classList.add('con-vida');
     const pisadas = new Set(datos.pasos.map(({ archivo, linea }) => `${archivo}:${linea ?? ''}`));
     for (const linea of this.querySelectorAll<HTMLElement>('.ej-linea')) {
-      const archivo = linea.closest<HTMLElement>('.ej-listado')?.dataset['archivo'] ?? '';
+      const archivo = linea.closest<HTMLElement>('[data-archivo]')?.dataset['archivo'] ?? '';
       linea.toggleAttribute('data-pisada', pisadas.has(`${archivo}:${linea.dataset['linea'] ?? ''}`));
     }
-    const pasos = this.querySelector<HTMLDetailsElement>('.ej-pasos');
-    if (pasos !== null) pasos.open = false;
     const tirador = this.#tirador;
     if (tirador !== null) {
       tirador.disabled = false;
@@ -341,10 +437,18 @@ class Ejecucion extends HTMLElement {
       tirador.addEventListener('pointerdown', () => {
         tirador.step = 'any';
       });
-      tirador.addEventListener('change', () => {
+      const soltar = (): void => {
+        if (tirador.step === '1') return;
         tirador.step = '1';
         this.#ir(Math.round(this.#t));
-      });
+      };
+      tirador.addEventListener('change', soltar);
+      // Si se pulsa el nudo y no se mueve, no hay ningún cambio que avise de que se ha soltado.
+      for (const fin of ['pointerup', 'pointercancel']) {
+        tirador.addEventListener(fin, () => {
+          setTimeout(soltar);
+        });
+      }
       tirador.addEventListener('keydown', (evento) => {
         const salto = AL_TIRAR[evento.key];
         if (salto === undefined) return;
@@ -358,18 +462,34 @@ class Ejecucion extends HTMLElement {
     document.addEventListener('pointerdown', ({ target }) => {
       if (this.#levanta > 0 && target instanceof Node && !this.contains(target)) this.#alzar(0);
     });
+    // La hoja del libro se pasa con el papel en su sitio.
+    this.#libro?.addEventListener('libro:antes-de-pasar', (evento) => {
+      if (this.#levanta === 0 && this.#alzado === null) return;
+      this.#alzar(0);
+      if (!(evento instanceof CustomEvent) || !dejaEsperar(evento.detail)) return;
+      evento.detail.esperar(
+        new Promise<void>((posado) => {
+          this.#alPosarse = posado;
+        }),
+      );
+    });
     // Impreso no hay nada levantado ni a medias.
     matchMedia('print').addEventListener('change', ({ matches }) => {
       if (!matches) return;
       [this.#marcha, this.#alzado, this.#t, this.#levanta] = [null, null, this.#destino, 0];
+      this.#medido = null;
       this.#pintar(performance.now());
     });
     new ResizeObserver(() => {
+      this.#medido = null;
       this.#pedir();
     }).observe(this);
     this.#anunciar(0);
   }
 
+  get #libro(): Element | null {
+    return this.closest('[data-libro]');
+  }
   get #tirador(): HTMLInputElement | null {
     return this.querySelector('input[data-tirador]');
   }
@@ -377,20 +497,28 @@ class Ejecucion extends HTMLElement {
     return (this.#datos?.instantes.length ?? 1) - 1;
   }
 
-  /** La mesa que se ve a este ancho. Se prepara la primera vez que hace falta. */
-  get #mesa(): MesaViva | null {
-    for (const cual of ['ancha', 'estrecha'] as const) {
-      const nodo = this.querySelector<HTMLElement>(`.ej-mesa[data-mesa="${cual}"]`);
-      if (nodo === null || nodo.offsetParent === null || this.#historia === null) continue;
-      const lista = this.#mesas.get(cual);
-      if (lista !== undefined) return lista;
+  /** La mesa que se ve en esta página y dónde está. Se prepara la primera vez que hace falta. */
+  #medir(): Medido | null {
+    if (this.#medido !== null || this.#historia === null) return this.#medido;
+    const lamina = this.querySelector<HTMLElement>('.ej-lamina');
+    const nodo = [...this.querySelectorAll<HTMLElement>('.ej-mesa')].find((mesa) => mesa.offsetWidth > 0);
+    if (lamina === null || nodo === undefined) return null;
+    let mesa = this.#mesas.get(nodo);
+    if (mesa === undefined) {
       const [plano, hilos] = [nodo.querySelector<HTMLElement>('.ej-plano'), nodo.querySelector('svg')];
       if (plano === null || hilos === null) return null;
-      const nueva = new MesaViva(nodo, plano, hilos, this.#historia, cual);
-      this.#mesas.set(cual, nueva);
-      return nueva;
+      mesa = new MesaViva(nodo, plano, hilos, this.#historia);
+      this.#mesas.set(nodo, mesa);
     }
-    return null;
+    mesa.olvidar();
+    this.#sitios.clear();
+    const { left, top } = lamina.getBoundingClientRect();
+    const { left: x, top: y, width: ancho, height: alto } = nodo.getBoundingClientRect();
+    this.#medido = { mesa, lamina, ancho, alto, esquina: { x: x - left, y: y - top }, rollos: new Map() };
+    return this.#medido;
+  }
+  get #mesa(): MesaViva | null {
+    return this.#medir()?.mesa ?? null;
   }
 
   // — Lo que toca el lector ——————————————————————————————————————————————————————————
@@ -402,10 +530,28 @@ class Ejecucion extends HTMLElement {
     const escrito = target.closest<HTMLElement>('[data-paso]');
     if (target.closest('[data-adelante]') !== null) this.#ir(this.#destino + 1);
     else if (target.closest('[data-atras]') !== null) this.#ir(this.#destino - 1);
-    else if (escrito !== null) this.#ir(Number(escrito.dataset['paso']) + 1);
-    else if (casilla !== null) this.#explicar(casilla.dataset['dato'] ?? '');
-    else if (linea !== null && getSelection()?.isCollapsed !== false) this.#ejecutar(linea);
+    else if (escrito !== null) {
+      // Lo que se ha tocado se vuelve a escribir: el foco no puede irse con ello.
+      if (escrito.contains(document.activeElement)) this.#tirador?.focus({ preventScroll: true });
+      this.#alaLamina(() => {
+        this.#ir(Number(escrito.dataset['paso']) + 1);
+      });
+    } else if (casilla !== null) this.#explicar(casilla.dataset['dato'] ?? '');
+    else if (linea !== null && getSelection()?.isCollapsed !== false) {
+      this.#alaLamina(() => {
+        this.#ejecutar(linea);
+      });
+    }
   };
+
+  /** El dibujo, con un nombre al que se pueda ir. */
+  #alaLamina(luego: () => void): void {
+    const lamina = this.querySelector<HTMLElement>('.ej-lamina');
+    if (lamina === null) return;
+    if (lamina.id === '')
+      lamina.id = `ejecucion-${[...document.querySelectorAll('es-ejecucion')].indexOf(this) + 1}`;
+    llevarA(lamina, luego);
+  }
 
   readonly #teclear = (evento: KeyboardEvent): void => {
     if (evento.key === 'Escape' && this.#levanta > 0) {
@@ -427,7 +573,7 @@ class Ejecucion extends HTMLElement {
 
   /** La próxima vez que el programa pasa por esa línea; si ya no vuelve a pasar, la primera. */
   #ejecutar(linea: HTMLElement): void {
-    const archivo = linea.closest<HTMLElement>('.ej-listado')?.dataset['archivo'];
+    const archivo = linea.closest<HTMLElement>('[data-archivo]')?.dataset['archivo'];
     const numero = Number(linea.dataset['linea']);
     const pasos = this.#datos?.pasos ?? [];
     const esEsa = (paso: Paso): boolean => paso.linea === numero && paso.archivo === archivo;
@@ -436,29 +582,21 @@ class Ejecucion extends HTMLElement {
     if (indice !== -1) this.#ir(indice + 1);
   }
 
-  /** Qué es una casilla y qué línea dejó ahí lo que tiene. */
+  /** Qué guarda una casilla, qué es y qué línea lo dejó ahí. */
   #explicar(id: string): void {
     const [historia, mesa, frase] = [this.#historia, this.#mesa, this.querySelector('[data-frase]')];
     if (historia === null || mesa === null || frase === null) return;
-    const n = this.#destino;
-    const memoria = historia.memoria(n);
-    const dato = memoria.fichas.get(id)?.dato;
-    if (dato === undefined) return;
+    const explicacion = explicarDato(historia, this.#destino, id);
+    if (explicacion === null) return;
     this.#levantar();
     mesa.tocar(id);
-    let paso = n - 1;
-    const suyos = new Set([id, ...hojas(dato).map((hoja) => hoja.id)]);
-    while (paso >= 0 && !historia.cambios(paso).escrituras.some((una) => suyos.has(una.id))) paso--;
-    const nombre = escapar(nombrar(memoria, id)).replace(/`([^`]*)`/gu, '<code>$1</code>');
-    const que = `${nombre} es un <code>${escapar(dato.tipo)}</code> de ${plural(dato.bytes, 'byte', 'bytes')}.`;
-    const linea = this.#datos?.pasos[paso]?.linea ?? null;
-    const quien =
-      paso >= 0 && linea !== null
-        ? ` Lo que tiene lo escribió <button type="button" class="ej-cita" data-paso="${paso}">la línea ${linea}, en el paso ${paso + 1}</button>.`
-        : dato.estado === 'sin-inicializar'
-          ? ' Nadie ha escrito en él todavía: lo que hay es lo que quedaba de antes.'
-          : ' Ya estaba así cuando empezó lo que ves aquí.';
-    frase.innerHTML = que + quien;
+    const { que, escrito } = explicacion;
+    frase.innerHTML = conCodigo(que);
+    if (escrito !== null) {
+      const [quien, donde] = quienEscribio(escrito);
+      const cita = `<button type="button" class="ej-cita" data-paso="${escrito.paso}">${conCodigo(donde)}</button>`;
+      frase.insertAdjacentHTML('beforeend', ` ${quien}${cita}.`);
+    }
     this.#escrito = -1;
   }
 
@@ -537,12 +675,17 @@ class Ejecucion extends HTMLElement {
       this.#levanta = levanta ?? this.#hastaDonde;
       if (levanta === null) this.#alzado = null;
     }
-    const mesa = this.#mesa;
-    if (mesa !== null) {
+    if (this.#levanta === 0 && this.#alzado === null) {
+      this.#alPosarse?.();
+      this.#alPosarse = null;
+    }
+    const medido = this.#medir();
+    if (medido !== null) {
+      const { mesa } = medido;
       const fotograma = mesa.pelicula.fotograma(this.#t);
-      mesa.pintar(fotograma, this.#levanta);
-      this.#marcarLinea(fotograma);
-      this.#pintarViajeros(fotograma, mesa);
+      mesa.pintar(fotograma, this.#levanta, medido);
+      this.#marcarLinea(fotograma, medido);
+      this.#pintarViajeros(fotograma, medido);
       const tirador = this.#tirador;
       if (tirador?.step === '1') tirador.value = String(Math.round(this.#t));
       const casillas = mesa.plano.querySelectorAll<HTMLElement>('button.ej-casilla');
@@ -552,44 +695,62 @@ class Ejecucion extends HTMLElement {
     if (this.#marcha !== null || this.#alzado !== null) this.#pedir();
   };
 
-  #lineaEn(archivo: string, numero: number | null): Element | null {
-    return this.querySelector(
-      `.ej-listado[data-archivo="${CSS.escape(archivo)}"] .ej-linea[data-linea="${numero ?? ''}"]`,
-    );
+  /** Una línea está dos veces: en el listado y en la tira que va con el dibujo. */
+  #lineasEn(archivo: string, numero: number | null): readonly HTMLElement[] {
+    const linea = `[data-archivo="${CSS.escape(archivo)}"] .ej-linea[data-linea="${numero ?? ''}"]`;
+    return [...this.querySelectorAll<HTMLElement>(linea)];
   }
 
   /** La línea que se está ejecutando; parado, la que espera. */
-  #marcarLinea({ indice, parte }: Fotograma): void {
-    const instante = this.#datos?.instantes[indice];
-    const hilo = instante?.hilos[0];
-    if (hilo === undefined) return;
-    const actual = this.querySelector('.ej-linea[data-actual]');
-    for (const listado of this.querySelectorAll<HTMLElement>('.ej-listado')) {
-      listado.hidden = listado.dataset['archivo'] !== hilo.archivo;
+  #marcarLinea({ indice, parte }: Fotograma, medido: Medido): void {
+    const { archivo = '', linea = null } = this.#datos?.instantes[indice]?.hilos[0] ?? {};
+    const nuevas = this.#lineasEn(archivo, linea);
+    for (const vieja of this.querySelectorAll('.ej-linea[data-actual]')) {
+      if (nuevas.some((nueva) => nueva === vieja)) continue;
+      vieja.removeAttribute('data-actual');
+      vieja.removeAttribute('aria-current');
     }
-    const nueva = this.#lineaEn(hilo.archivo, hilo.linea);
-    if (actual !== nueva) {
-      actual?.removeAttribute('data-actual');
-      nueva?.setAttribute('data-actual', '');
+    for (const nueva of nuevas) {
+      nueva.setAttribute('data-actual', '');
+      nueva.toggleAttribute('data-en-marcha', parte > 0);
+      if (nueva.closest('.ej-tira') === null) nueva.setAttribute('aria-current', 'step');
     }
-    nueva?.toggleAttribute('data-en-marcha', parte > 0);
+    for (const rollo of this.querySelectorAll<HTMLElement>('.ej-rollo')) {
+      const suyo = rollo.dataset['archivo'] === archivo;
+      if (rollo.hidden === suyo) rollo.hidden = !suyo;
+      if (suyo) this.#correr(rollo, nuevas.find((nueva) => rollo.contains(nueva)) ?? null, medido);
+    }
   }
 
-  #pintarViajeros({ viajeros }: Fotograma, mesa: MesaViva): void {
-    const plana = this.querySelector<HTMLElement>('.ej-plana');
-    if (plana === null) return;
-    let capa = plana.querySelector<HTMLElement>('.ej-vuelo');
+  /** Lleva la tira del código a la línea en curso: en el centro y sin cortar ningún renglón. */
+  #correr(rollo: HTMLElement, linea: HTMLElement | null, { rollos }: Medido): void {
+    const codigo = rollo.querySelector<HTMLElement>('.ej-codigo');
+    if (codigo === null || linea === null) return;
+    const { caben, todos, lineas } = rollos.get(rollo) ?? medirRollo(rollo, codigo);
+    rollos.set(rollo, { caben, todos, lineas });
+    const { desde, ocupa } = lineas.get(linea) ?? { desde: 0, ocupa: 1 };
+    const centrada = desde - Math.max(0, Math.floor((caben - ocupa) / 2));
+    const corrido = String(Math.max(0, Math.min(centrada, todos - caben)));
+    if (codigo.style.getPropertyValue('--corrido') !== corrido)
+      codigo.style.setProperty('--corrido', corrido);
+  }
+
+  #pintarViajeros(fotograma: Fotograma, medido: Medido): void {
+    const { lamina } = medido;
+    if (fotograma.indice !== this.#paso) this.#sitios.clear();
+    this.#paso = fotograma.indice;
+    let capa = lamina.querySelector<HTMLElement>('.ej-vuelo');
     if (capa === null) {
       capa = document.createElement('div');
       capa.className = 'ej-vuelo';
       capa.setAttribute('aria-hidden', 'true');
-      plana.append(capa);
+      lamina.append(capa);
     }
-    const origen = plana.getBoundingClientRect();
     const vivos = new Set<string>();
-    for (const { id, texto, de, a, recorrido } of viajeros) {
+    for (const { id, texto, de, a, recorrido } of fotograma.viajeros) {
       if (recorrido <= 0 || recorrido >= 1 || texto === '') continue;
-      const [desde, hasta] = [this.#sitioDe(de, mesa), this.#sitioDe(a, mesa)];
+      const desde = this.#sitioDe(de, `${id} de`, fotograma, medido);
+      const hasta = this.#sitioDe(a, `${id} a`, fotograma, medido);
       if (desde === null || hasta === null) continue;
       vivos.add(id);
       let nodo = capa.querySelector<HTMLElement>(`[data-viajero="${CSS.escape(id)}"]`);
@@ -603,8 +764,8 @@ class Ejecucion extends HTMLElement {
       const p = viajar(recorrido);
       const arco = Math.sin(Math.PI * p);
       const lejos = Math.hypot(hasta.x - desde.x, hasta.y - desde.y);
-      const x = desde.x + (hasta.x - desde.x) * p - origen.x;
-      const y = desde.y + (hasta.y - desde.y) * p - origen.y - arco * Math.min(56, lejos * 0.22);
+      const x = desde.x + (hasta.x - desde.x) * p;
+      const y = desde.y + (hasta.y - desde.y) * p - arco * Math.min(56, lejos * 0.22);
       nodo.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${(1 + arco * 0.3).toFixed(3)})`;
       nodo.style.opacity = String(Math.min(1, recorrido * 8, (1 - recorrido) * 8));
     }
@@ -613,33 +774,40 @@ class Ejecucion extends HTMLElement {
     }
   }
 
-  /** El centro de un sitio, en píxeles de la ventana. */
-  #sitioDe(lugar: Lugar, mesa: MesaViva): { readonly x: number; readonly y: number } | null {
-    const centro = (rect: DOMRect | undefined) =>
-      rect === undefined || (rect.width === 0 && rect.height === 0)
-        ? null
-        : { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-    switch (lugar.clase) {
-      case 'casilla': {
-        const casilla = mesa.casilla(lugar.id, lugar.byte);
-        return centro((casilla?.querySelector('.ej-valor, .ej-letras') ?? casilla)?.getBoundingClientRect());
-      }
-      case 'hoja':
-        return centro(mesa.hoja(lugar.id)?.getBoundingClientRect());
-      case 'codigo': {
-        const { archivo = '', linea: numero } = this.#datos?.instantes[Math.floor(this.#t)]?.hilos[0] ?? {};
-        const linea = this.#lineaEn(archivo, numero ?? null)?.querySelector('.linea-codigo') ?? null;
-        if (linea === null) return null;
-        // El texto colorado puede venir sin los blancos de delante.
-        const entera = this.#historia?.textoDeLinea(archivo, numero ?? 0) ?? '';
-        const sangria = Math.max(0, entera.length - linea.textContent.replace(/\n$/u, '').length);
-        return centro(trozoDe(linea, lugar.desde - sangria, lugar.hasta - sangria));
-      }
-      case 'salida': {
-        const ultimo = [...this.querySelectorAll('[data-salida] [data-paso]')].at(-1);
-        return centro(ultimo === undefined ? undefined : trozoDe(ultimo, lugar.lugar, lugar.lugar + 1));
-      }
+  /** El centro de un sitio, desde la esquina de la lámina. */
+  #sitioDe(lugar: Lugar, clave: string, fotograma: Fotograma, medido: Medido): Punto | null {
+    if (lugar.clase === 'casilla' || lugar.clase === 'hoja') {
+      const { mesa, esquina, ancho, alto } = medido;
+      const punto = mesa.centro(lugar, fotograma, { ancho, alto, levanta: this.#levanta });
+      return punto === null ? null : { x: esquina.x + punto.x, y: esquina.y + punto.y };
     }
+    const sabido = this.#sitios.get(clave);
+    if (sabido !== undefined) return sabido;
+    const caja = lugar.clase === 'codigo' ? this.#enElCodigo(lugar) : this.#enLaSalida(lugar.lugar);
+    const { left, top } = medido.lamina.getBoundingClientRect();
+    const sitio =
+      caja === undefined || (caja.width === 0 && caja.height === 0)
+        ? null
+        : { x: caja.x + caja.width / 2 - left, y: caja.y + caja.height / 2 - top };
+    this.#sitios.set(clave, sitio);
+    return sitio;
+  }
+
+  #enElCodigo({ desde, hasta }: { readonly desde: number; readonly hasta: number }): DOMRect | undefined {
+    const { archivo = '', linea: numero } = this.#datos?.instantes[Math.floor(this.#t)]?.hilos[0] ?? {};
+    const enLaTira = this.#lineasEn(archivo, numero ?? null).find((una) => una.closest('.ej-tira') !== null);
+    const linea = enLaTira?.querySelector('.linea-codigo') ?? null;
+    if (linea === null) return undefined;
+    // El texto coloreado puede venir sin los blancos de delante.
+    const entera = this.#historia?.textoDeLinea(archivo, numero ?? 0) ?? '';
+    const sangria = Math.max(0, entera.length - linea.textContent.replace(/\n$/u, '').length);
+    return trozoDe(linea, desde - sangria, hasta - sangria);
+  }
+
+  #enLaSalida(lugar: number): DOMRect | undefined {
+    const ultimo = [...this.querySelectorAll('[data-salida] [data-paso]')].at(-1);
+    // La salida va con el listado: si está en otra página, la frase ya dice lo que se ha escrito.
+    return ultimo === undefined || !seVe(ultimo) ? undefined : trozoDe(ultimo, lugar, lugar + 1);
   }
 
   // — Lo que se lee ——————————————————————————————————————————————————————————————————
@@ -659,15 +827,21 @@ class Ejecucion extends HTMLElement {
       );
     }
     const siguiente = this.#datos?.instantes[paso]?.hilos[0].linea ?? null;
-    const [adelante, atras] = [
+    const [adelante, atras, largo] = [
       this.querySelector<HTMLElement>('[data-adelante]'),
       this.querySelector<HTMLElement>('[data-atras]'),
+      this.querySelector<HTMLElement>('[data-adelante-largo]'),
     ];
-    if (adelante !== null) {
-      adelante.hidden = paso >= this.#ultimo;
-      adelante.textContent = siguiente === null ? 'sigue' : `ejecuta la línea ${siguiente}`;
+    if (largo !== null) largo.textContent = siguiente === null ? 'sigue' : `ejecuta la línea ${siguiente}`;
+    for (const [boton, sobra] of [
+      [adelante, paso >= this.#ultimo],
+      [atras, paso === 0],
+    ] as const) {
+      if (boton === null) continue;
+      // El que se esconde no se lleva el foco: pasa al nudo, que hace lo mismo.
+      if (sobra && boton.contains(document.activeElement)) tirador?.focus({ preventScroll: true });
+      boton.hidden = sobra;
     }
-    if (atras !== null) atras.hidden = paso === 0;
     this.#escribirSalida(paso);
   }
 
@@ -696,6 +870,9 @@ class Ejecucion extends HTMLElement {
     }
   }
 }
+
+/** El marcado mínimo de las frases: solo llevan código. */
+const conCodigo = (texto: string): string => escapar(texto).replaceAll(/`([^`]*)`/gu, '<code>$1</code>');
 
 /** El rectángulo de unos caracteres dentro de un elemento, aunque los colores lo partan en trozos. */
 function trozoDe(elemento: Element, desde: number, hasta: number): DOMRect | undefined {

@@ -98,6 +98,14 @@ export function destinoDe(memoria: Memoria, apuntaA: string): Destino | null {
   return { id: texto, byte: Number(caracter?.[2]) };
 }
 
+/** Lo señalado está en un bloque que ya se ha devuelto. */
+export function estaLibre(memoria: Memoria, apuntaA: string | null): boolean {
+  const destino = apuntaA === null ? null : destinoDe(memoria, apuntaA);
+  if (destino === null) return false;
+  const contenedor = memoria.fichas.get(destino.id)?.contenedor ?? memoria.contenedores.get(destino.id);
+  return contenedor?.clase === 'bloque' && contenedor.bloque.estado === 'liberado';
+}
+
 /** El contenido entero de un bloque: señalar uno es señalar el otro. */
 export function esRaizDeBloque({ contenedor, padre }: Ficha): boolean {
   return contenedor.clase === 'bloque' && padre === null;

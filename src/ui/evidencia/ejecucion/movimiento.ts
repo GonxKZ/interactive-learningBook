@@ -9,7 +9,7 @@
 import { duracion, evaluar, RESORTES } from '#dominio/fisica/resorte.ts';
 import type { Resorte } from '#dominio/fisica/resorte.ts';
 import type { Cambios, Escritura, Historia } from './cambios.ts';
-import type { Disposicion, Escena, Hilo, Hoja } from './escena.ts';
+import type { Disposicion, Escena, Hilo, Hoja, Letrero } from './escena.ts';
 import type { Fuente } from './expresiones.ts';
 import { destinoDe } from './memoria.ts';
 import type { Memoria } from './memoria.ts';
@@ -43,7 +43,10 @@ export function partituraDe(cambios: Cambios, nuevos: ReadonlySet<string>, estre
   const hay = {
     irse: cambios.marcosIdos.length > 0,
     cambiar:
-      cambios.escrituras.length > 0 || cambios.bloquesLiberados.length > 0 || cambios.impresion !== null,
+      cambios.escrituras.length > 0 ||
+      cambios.bloquesLiberados.length > 0 ||
+      cambios.enLibres.length > 0 ||
+      cambios.impresion !== null,
     llegar: nuevos.size > 0,
     estrenar: estrena,
   };
@@ -161,6 +164,8 @@ export interface Fotograma {
   /** Datos que se están leyendo para calcular algo: el índice, el puntero que se sigue. */
   readonly consultados: ReadonlySet<string>;
   readonly partitura: Partitura | null;
+  /** Los nombres de las zonas y la altura a la que van: si se cierra lo de encima, suben con ello. */
+  readonly letreros: readonly { readonly letrero: Letrero; readonly y: number }[];
 }
 
 /** Altura entre dos hojas seguidas, y la de la pila más alta: con muchas llamadas, cada hoja es más fina. */
@@ -312,6 +317,7 @@ export class Pelicula {
       viajeros: [],
       consultados: new Set(),
       partitura: null,
+      letreros: escena.letreros.map((letrero) => ({ letrero, y: letrero.caja.y })),
     };
   }
 
@@ -369,6 +375,12 @@ export class Pelicula {
         mandar(fuente, { clase: 'hoja', id: `${devuelto.marco}~devuelto` }, partitura.irse, `devuelto<${i}`);
       });
     }
+    // En un bloque libre no hay casillas: lo escrito cae en la hoja, y ahí se pierde de vista.
+    cambios.enLibres.forEach(({ bloque, fuentes }, i) => {
+      fuentes.forEach((fuente, j) => {
+        mandar(fuente, { clase: 'hoja', id: bloque }, partitura.cambiar, `libre<${i}.${j}`);
+      });
+    });
     cambios.impresion?.datos.forEach(({ fuentes, lugar }, i) => {
       fuentes.forEach((fuente, j) => {
         mandar(fuente, { clase: 'salida', lugar }, partitura.cambiar, `salida<${i}.${j}`);
@@ -391,7 +403,8 @@ export class Pelicula {
 
   #enMarcha(indice: number, p: number): Fotograma {
     const paso = this.#paso(indice);
-    const { partitura } = paso;
+    const { partitura, antes, despues } = paso;
+    const colocadas = colocarse(avance(p, partitura.colocar));
     return {
       indice,
       parte: p,
@@ -400,6 +413,10 @@ export class Pelicula {
       viajeros: paso.viajes.map(({ tramo, ...viaje }) => ({ ...viaje, recorrido: avance(p, tramo) })),
       consultados: p < partitura.cambiar[1] ? paso.consultados : new Set(),
       partitura,
+      letreros: despues.letreros.map((letrero) => {
+        const previo = antes.letreros.find(({ id }) => id === letrero.id) ?? letrero;
+        return { letrero, y: entre(previo.caja.y, letrero.caja.y, colocadas) };
+      }),
     };
   }
 

@@ -68,6 +68,13 @@
     text-indent: calc(-1 * var(--cuelga));
     overflow-wrap: anywhere;
   }
+  /* Ni las tres primeras ni las tres últimas se quedan solas en una página. */
+  .ej-codigo .ej-linea:nth-child(-n + 2) {
+    break-after: avoid;
+  }
+  .ej-codigo .ej-linea:nth-last-child(-n + 2) {
+    break-before: avoid;
+  }
   .ej-linea .linea {
     display: contents;
   }
@@ -112,31 +119,139 @@
     cursor: pointer;
   }
 
-  /* Un dibujo no se parte entre dos páginas, ni la frase se separa de su hilo. */
-  .ej-mesa,
-  .ej-salida,
-  .ej-pie {
+  .ej-salida {
     break-inside: avoid;
   }
+
+  /*
+   * La lámina: el código en curso, el dibujo, lo que acaba de pasar y el hilo de los pasos. Cabe en una página y no
+   * se parte. El dibujo mide lo que pide la página (mesas.ts) y lo que sobra se lo queda el código.
+   */
+  .ej-lamina {
+    --renglon-de-codigo: 1.5rem;
+    --renglon-de-frase: var(--renglon, calc(1.5 * var(--cuerpo-prosa)));
+    --hueco: 0.5rem;
+    --mesa: var(--fila-alta);
+    --renglones: var(--frase-en-fila);
+
+    position: relative;
+    min-width: 0;
+    break-inside: avoid;
+  }
+  /*
+   * Uno debajo de otro y cada uno con su alto fijo, sin rejilla: así el navegador compone solo el trozo que cambia y
+   * no el capítulo entero. En una página del libro, eso separa un movimiento continuo de uno a tirones.
+   */
+  .ejecucion .ej-lamina > * + * {
+    margin-block-start: var(--hueco);
+  }
+  .ej-frase,
+  .ej-plano,
+  .ej-vuelo {
+    contain: layout size;
+  }
+  .ej-lamina:focus {
+    outline: none;
+  }
+  .ej-tira {
+    --libre: calc(
+      var(--caja-alto, 60rem) - var(--mesa) * 0.25rem - var(--renglones) * var(--renglon-de-frase) - 2.75rem -
+        3 * var(--hueco)
+    );
+
+    position: relative;
+    height: clamp(
+      var(--renglon-de-codigo),
+      round(down, var(--libre), var(--renglon-de-codigo)),
+      5 * var(--renglon-de-codigo)
+    );
+    overflow: clip;
+    contain: strict;
+  }
+  .ej-tira .ej-codigo {
+    line-height: var(--renglon-de-codigo);
+    transform: translateY(calc(-1 * var(--corrido, 0) * var(--renglon-de-codigo)));
+    transition: transform var(--duracion-media, 260ms) var(--curva-suave, ease);
+  }
+  /* El nombre del archivo, si hay varios: en su esquina, sin quitarle un renglón al código. */
+  .ej-tira .ej-archivo {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    padding-inline: 0.5rem 0;
+    line-height: var(--renglon-de-codigo);
+  }
+
   .ej-mesa {
     position: relative;
+    display: none;
     container-type: inline-size;
     height: calc(var(--alto) * 0.25rem);
     min-width: 0;
+    break-inside: avoid;
   }
-  .ej-mesa[data-mesa='ancha'] {
-    display: none;
+  @container ejecucion (width < 25rem) {
+    .ej-lamina {
+      --mesa: var(--columna-alta);
+      --renglones: var(--frase-en-columna);
+    }
+    @media (height >= 52.5rem) {
+      .ej-mesa[data-cabe~='columna-alta'] {
+        display: block;
+      }
+    }
+    @media (46.5rem <= height < 52.5rem) {
+      .ej-lamina {
+        --mesa: var(--columna-media);
+      }
+      .ej-mesa[data-cabe~='columna-media'] {
+        display: block;
+      }
+    }
+    @media (height < 46.5rem) {
+      .ej-lamina {
+        --mesa: var(--columna-baja);
+      }
+      .ej-mesa[data-cabe~='columna-baja'] {
+        display: block;
+      }
+    }
+  }
+  /* En un teléfono estrecho, la frase va en letra pequeña: con la del texto pediría otro renglón, y no hay sitio. */
+  @container ejecucion (width < 19.5rem) {
+    .ej-lamina {
+      --renglon-de-frase: 1.3125rem;
+      --letra-de-frase: 0.875rem;
+    }
+  }
+  @container ejecucion (width >= 25rem) {
+    @media (height >= 56rem) {
+      .ej-mesa[data-cabe~='fila-alta'] {
+        display: block;
+      }
+    }
+    @media (49.5rem <= height < 56rem) {
+      .ej-lamina {
+        --mesa: var(--fila-media);
+      }
+      .ej-mesa[data-cabe~='fila-media'] {
+        display: block;
+      }
+    }
+    @media (height < 49.5rem) {
+      .ej-lamina {
+        --mesa: var(--fila-baja);
+      }
+      .ej-mesa[data-cabe~='fila-baja'] {
+        display: block;
+      }
+    }
   }
   @container ejecucion (width >= 46rem) {
     .ej-plana {
       grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
       align-items: start;
-    }
-    .ej-mesa[data-mesa='ancha'] {
-      display: block;
-    }
-    .ej-mesa[data-mesa='estrecha'] {
-      display: none;
     }
   }
   .ej-plano {
@@ -173,18 +288,22 @@
     padding: 0;
     font-size: var(--cuerpo-rotulo);
   }
+  /* Si no caben los dos, se queda el nombre: la nota baja a otro renglón, que no se ve. */
   .ej-pestana {
     display: flex;
-    gap: var(--e2);
-    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 var(--e2);
     justify-content: space-between;
     height: 1.75rem;
     padding-inline: 0.5rem;
+    overflow: hidden;
+    line-height: 1.75rem;
     white-space: nowrap;
   }
   .ej-pestana b {
+    max-width: 100%;
     overflow: hidden;
-    font: var(--peso-fuerte) var(--cuerpo-nota) / 1.3 var(--letra-codigo);
+    font: var(--peso-fuerte) var(--cuerpo-nota) / 1.75rem var(--letra-codigo);
     text-overflow: ellipsis;
   }
   .ej-pestana span {
@@ -230,8 +349,13 @@
     font: var(--cuerpo-nota) / 1.25 var(--letra-codigo);
     text-align: center;
   }
-  .es-texto {
+  .es-texto,
+  .es-estrecha {
     padding-inline: 0;
+  }
+  /* En un byte tienen que caber tres letras: `'a'` o `255`. */
+  .es-estrecha .ej-valor {
+    font-size: min(var(--cuerpo-interfaz), calc(var(--byte) * var(--an) * 0.55));
   }
   .ej-rotulo,
   .ej-hueco,
@@ -243,6 +367,12 @@
     overflow: hidden;
     font: var(--cuerpo-rotulo) / 1.2 var(--letra-interfaz);
     white-space: nowrap;
+  }
+  /* Los nombres de lo que no se enseña: si no caben todos, acaban en puntos y no a mitad de letra. */
+  .ej-doblez {
+    display: block;
+    align-content: center;
+    text-overflow: ellipsis;
   }
   .ej-rotulo.es-al-reves {
     justify-content: end;
@@ -284,9 +414,10 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .ej-vuelo {
+  .ejecucion .ej-vuelo {
     position: absolute;
     inset: 0;
+    margin: 0;
     z-index: 5;
     pointer-events: none;
   }
@@ -299,14 +430,44 @@
     will-change: transform;
   }
 
-  .ej-pie {
-    margin-block-start: var(--e4);
-  }
   .ej-frase {
-    /* Dos renglones siempre: al cambiar de paso no se mueve lo de debajo. */
-    min-height: calc(2 * var(--interlinea-prosa) * 1em);
-    font: var(--cuerpo-prosa) / var(--interlinea-prosa) var(--letra-prosa);
+    /* El sitio de la más larga: al cambiar de paso no se mueve nada. */
+    height: calc(var(--renglones) * var(--renglon-de-frase));
+    font: var(--letra-de-frase, var(--cuerpo-prosa)) / var(--renglon-de-frase) var(--letra-prosa);
     overflow-wrap: anywhere;
+  }
+  .ej-mandos {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--e4);
+    align-items: center;
+  }
+  /* El primero no tiene a dónde volver y el último no tiene a dónde seguir, pero su sitio se guarda. */
+  .ej-mandos .ej-cita[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+  .ej-mandos .ej-cita {
+    min-width: 2.75rem;
+  }
+  .ej-mandos .ej-cita[data-adelante] {
+    text-align: end;
+  }
+  @container ejecucion (width < 30rem) {
+    .ej-mandos {
+      gap: var(--e3);
+    }
+    .ej-largo {
+      display: none;
+    }
+  }
+  @container ejecucion (width >= 30rem) {
+    .ej-mandos .ej-cita[data-adelante] {
+      min-width: 10em;
+    }
+    .ej-corto {
+      display: none;
+    }
   }
   .ejecucion :is(.ej-frase, .ej-pasos) code {
     font: 0.88em / 1 var(--letra-codigo);
@@ -314,7 +475,6 @@
   /* El hilo: una raya con sus paradas y un nudo del que se tira. Por dentro es un control de los de siempre. */
   .ej-hilo-de-pasos {
     position: relative;
-    margin-block-start: var(--e2);
   }
   .ej-hilo-de-pasos::before,
   .ej-hilo-de-pasos::after {
@@ -367,12 +527,6 @@
     height: 1rem;
     border-radius: 50%;
   }
-  .ej-seguir {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--e5);
-    justify-content: space-between;
-  }
   .ej-cita {
     min-height: 2.75rem;
     padding: 0;
@@ -405,10 +559,16 @@
     content: '. ';
   }
 
+  /* Sin nadie que la mueva, la tira repite lo que ya está en el listado. */
   @media (scripting: none) {
-    .ej-hilo-de-pasos,
-    .ej-seguir {
+    .ej-tira,
+    .ej-mandos {
       display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ej-tira .ej-codigo {
+      transition: none;
     }
   }
 
@@ -433,6 +593,15 @@
   .con-vida .ej-linea[data-pisada]:hover::before {
     color: var(--acento);
     text-decoration: underline;
+  }
+  /* Un recorte del listado, entre dos cortes. */
+  .ej-tira {
+    box-shadow:
+      inset 0 var(--trazo) var(--linea),
+      inset 0 calc(-1 * var(--trazo)) var(--linea);
+  }
+  .ej-tira .ej-archivo {
+    background: linear-gradient(90deg, transparent, var(--papel) 0.5rem);
   }
   .ej-linea[data-actual]::after {
     background: var(--acento-tenue);
@@ -612,11 +781,15 @@
   }
 
   @media print {
-    .ej-hilo-de-pasos,
-    .ej-seguir,
-    .ej-pasos:not([open]),
+    .ej-tira,
+    .ej-mandos,
     .ej-vuelo {
       display: none;
+    }
+    /* Los pasos se leen siempre, también si en la pantalla estaban plegados. */
+    .ej-pasos::details-content {
+      content-visibility: visible;
+      block-size: auto;
     }
     .ej-plano {
       transform: none !important;

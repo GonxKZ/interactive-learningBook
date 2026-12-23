@@ -4,17 +4,18 @@ import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
 import { evidenciaDePrueba } from '../../../../pruebas/visores/evidencia.ts';
 import { Historia } from './cambios.ts';
 import { Disposicion } from './escena.ts';
-import { MESAS } from './mesas.ts';
 import { contenidoDeHoja, hojaHtml, valorVisible } from './pintar.ts';
 import { prepararEjecucion } from './preparar.ts';
 import { dato, instante, marco } from './_pruebas/fabrica.ts';
 
 const evidencia = evidenciaDePrueba();
+const EN_FILA = { enFila: true, conBytes: false, alto: 116 } as const;
+const EN_COLUMNA = { enFila: false, conBytes: false, alto: 150 } as const;
 
 async function abrir(nombre: string) {
   const preparada = await prepararEjecucion(evidencia, { id: `ejecuciones/${nombre}` });
   const historia = new Historia(preparada.instantes, preparada.fuentes);
-  return { preparada, historia, disposicion: new Disposicion(historia, MESAS.ancha) };
+  return { preparada, historia, disposicion: new Disposicion(historia, EN_FILA) };
 }
 
 describe('las hojas de la mesa', () => {
@@ -70,7 +71,7 @@ describe('las hojas de la mesa', () => {
       'Constantes que guardan direcciones: se rellenan al cargar el programa y no cambian más';
     const region = { id: 'r', nombre: '.data.rel.ro', queGuarda, datos: [dato('r/n', { valor: '1' })] };
     const historia = new Historia([instante({ regiones: [region] })], new Map());
-    const [hoja] = new Disposicion(historia, MESAS.estrecha).escena(0).hojas.values();
+    const [hoja] = new Disposicion(historia, EN_COLUMNA).escena(0).hojas.values();
     const html = hoja === undefined ? '' : hojaHtml(historia.memoria(0), hoja);
     expect(html).toContain('<b>.data.rel.ro</b><span>direcciones fijas</span>');
     expect(html).toContain(`aria-label=".data.rel.ro, ${queGuarda}"`);
@@ -80,7 +81,7 @@ describe('las hojas de la mesa', () => {
     const cifras = dato('cifras', { tipo: 'char [2]', bytes: 2, desplazamiento: -1, representacion: '3700' });
     const n = dato('n', { tipo: 'int', bytes: 4, desplazamiento: -8, valor: '1' });
     const historia = new Historia([instante({ pila: [marco('m', 'main', [n, cifras])] })], new Map());
-    const rotulos = [...new Disposicion(historia, MESAS.estrecha).escena(0).hojas.values()]
+    const rotulos = [...new Disposicion(historia, EN_COLUMNA).escena(0).hojas.values()]
       .flatMap(({ impresos }) => impresos)
       .filter(({ clase }) => clase === 'rotulo');
     expect(rotulos).toMatchObject([{ alReves: true, caja: { x: 4, ancho: 4 } }]);
@@ -90,7 +91,7 @@ describe('las hojas de la mesa', () => {
     const otro = dato('lugar', { bytes: 4, desplazamiento: -24, valor: '7' });
     const dibujar = (array: DatoEnMemoria): string => {
       const historia = new Historia([instante({ pila: [marco('m', 'main', [otro, array])] })], new Map());
-      const [hoja] = new Disposicion(historia, MESAS.estrecha).escena(0).hojas.values();
+      const [hoja] = new Disposicion(historia, EN_COLUMNA).escena(0).hojas.values();
       return hoja === undefined ? '' : hojaHtml(historia.memoria(0), hoja);
     };
     const texto = (bytes: number, cambios: Partial<DatoEnMemoria> = {}): DatoEnMemoria =>

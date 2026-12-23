@@ -9,8 +9,18 @@ import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
 import type { Cambios, Escritura, Historia } from './cambios.ts';
 import type { Fuente } from './expresiones.ts';
-import { destinoDe, esNulo, esPuntero, esTexto, nombrar } from './memoria.ts';
-import type { Memoria } from './memoria.ts';
+import {
+  destinoDe,
+  esNulo,
+  esPuntero,
+  esRaizDeBloque,
+  esTexto,
+  estaLibre,
+  hojas,
+  nombrar,
+  rutaDe,
+} from './memoria.ts';
+import type { Ficha, Memoria } from './memoria.ts';
 
 /** A partir de aquí no se cuentan una a una: un bucle entero en una línea escribe muchas casillas. */
 const CASILLAS_CONTADAS = 3;
@@ -53,6 +63,10 @@ function procedencia(previa: Memoria, fuentes: readonly Fuente[], quien: string)
   return [...new Set(partes)];
 }
 
+/** «al bloque 1, que ya está libre». */
+export const aDonde = (memoria: Memoria, apuntaA: string): string =>
+  `${aAlgo(nombrar(memoria, apuntaA))}${estaLibre(memoria, apuntaA) ? ', que ya está libre' : ''}`;
+
 function contarPuntero(posterior: Memoria, { id, despues, origen }: Escritura): string {
   const quien = sujeto(posterior, id);
   // Se acaba de decir qué bloque nace.
@@ -63,7 +77,7 @@ function contarPuntero(posterior: Memoria, { id, despues, origen }: Escritura): 
   // Un `uintptr_t` lleva una dirección, pero es un número: no apunta.
   if (destino !== null) {
     return /[*&]/u.test(despues.tipo)
-      ? `${quien} apunta ${aAlgo(destino)}.`
+      ? `${quien} apunta ${aDonde(posterior, despues.apuntaA ?? '')}.`
       : `${quien} guarda la dirección ${deAlgo(destino)}.`;
   }
   return esNulo(despues) ? `${quien} queda en nulo: no apunta a nada.` : `${quien} cambia de dirección.`;
@@ -99,6 +113,47 @@ function contarValor(previa: Memoria, posterior: Memoria, escritura: Escritura):
   return `${cambio}. Sale ${enumerar(de.map(deAlgo))}.`;
 }
 
+const sitioDe = (memoria: Memoria, escritura: Escritura | undefined): string | null =>
+  memoria.fichas.get(escritura?.id ?? '')?.contenedor.id ?? null;
+
+/** Las escrituras, en tandas de las que van seguidas al mismo sitio. */
+function seguidasEn(memoria: Memoria, escrituras: readonly Escritura[]): readonly (readonly Escritura[])[] {
+  const tandas: Escritura[][] = [];
+  for (const escritura of escrituras) {
+    const ultima = tandas.at(-1);
+    if (ultima !== undefined && sitioDe(memoria, ultima[0]) === sitioDe(memoria, escritura))
+      ultima.push(escritura);
+    else tandas.push([escritura]);
+  }
+  return tandas;
+}
+
+/**
+ * Dos o tres datos seguidos del mismo sitio, sin repetir de quién son: «En el bloque 1, `id` vale `7` y `v` vale `3`».
+ * Si de alguno hay más que decir, se cuentan por separado.
+ */
+function contarJuntas(posterior: Memoria, escrituras: readonly Escritura[]): string | null {
+  const sitio = sitioDe(posterior, escrituras[0]);
+  if (escrituras.length < 2 || sitio === null || sitio === posterior.activo?.id) return null;
+  const partes = escrituras.map(({ id, antes, despues, origen }) => {
+    const nombre = `\`${rutaDe(posterior, id)}\``;
+    if (esTexto(despues) || origen.clase === 'reserva' || origen.clase === 'direccion') return null;
+    if (esPuntero(despues)) {
+      if (esNulo(despues)) return `${nombre} queda en nulo`;
+      const destino = senalado(posterior, despues);
+      return destino === null ? null : `${nombre} apunta ${aDonde(posterior, despues.apuntaA ?? '')}`;
+    }
+    const deDatos = origen.clase === 'fuentes' && origen.fuentes.some(({ clase }) => clase !== 'literal');
+    if (deDatos) return null;
+    return antes === null
+      ? `${nombre} vale ${valorDe(despues)}`
+      : `${nombre} pasa de ${valorDe(antes)} a ${valorDe(despues)}`;
+  });
+  const dichas = partes.filter((parte) => parte !== null);
+  if (dichas.length < partes.length) return null;
+  return `En ${conArticulo(nombrar(posterior, sitio))}, ${enumerar(dichas)}.`;
+}
+
 function contarEscrituras(
   historia: Historia,
   indice: number,
@@ -106,11 +161,14 @@ function contarEscrituras(
 ): readonly string[] {
   const [previa, posterior] = [historia.memoria(indice), historia.memoria(indice + 1)];
   if (escrituras.length <= CASILLAS_CONTADAS) {
-    return escrituras.map((escritura) =>
+    const uno = (escritura: Escritura): string =>
       esPuntero(escritura.despues) && !esTexto(escritura.despues)
         ? contarPuntero(posterior, escritura)
-        : contarValor(previa, posterior, escritura),
-    );
+        : contarValor(previa, posterior, escritura);
+    return seguidasEn(posterior, escrituras).flatMap((seguidas) => {
+      const juntas = contarJuntas(posterior, seguidas);
+      return juntas === null ? seguidas.map(uno) : [juntas];
+    });
   }
   const porSitio = new Map<string, number>();
   for (const { id } of escrituras) {
@@ -163,6 +221,19 @@ function contarLlamadas(posterior: Memoria, { marcosNuevos }: Cambios): readonly
   });
 }
 
+/** «la línea 14» o, si el programa tiene varios archivos, «la línea 14 de `circulo.c`». */
+export function lineaDicha(historia: Historia, archivo: string, numero: number): string {
+  return historia.archivos.length > 1 ? `la línea ${numero} de \`${archivo}\`` : `la línea ${numero}`;
+}
+
+function contarEnLibre(posterior: Memoria, { enLibres, escrituras }: Cambios): readonly string[] {
+  return enLibres.map(({ bloque, valor }) => {
+    const donde = `en ${conArticulo(nombrar(posterior, bloque))}, que ya está libre`;
+    const nadaMas = escrituras.length === 0 ? ' Ninguna variable cambia.' : '';
+    return `Escribe ${valor === null ? '' : `\`${valor}\` `}${donde}.${nadaMas}`;
+  });
+}
+
 /** Lo que hace la línea que se ejecuta entre el instante `indice` y el siguiente. */
 export function contarPaso(historia: Historia, indice: number): string {
   const cambios = historia.cambios(indice);
@@ -173,6 +244,7 @@ export function contarPaso(historia: Historia, indice: number): string {
   );
   const texto = cambios.impresion?.texto ?? '';
   const visible = texto.replace(/\n$/u, '').replaceAll('\n', '↵');
+  const espera = cambios.enEspera?.trimEnd() ?? '';
   const frases = [
     ...contarVueltas(historia, indice, cambios),
     ...cambios.bloquesNuevos.map((id) => {
@@ -181,14 +253,82 @@ export function contarPaso(historia: Historia, indice: number): string {
       return `Se reserva ${conArticulo(nombrar(posterior, id))}, de ${numeroEscrito(bytes)} ${bytes === 1 ? 'byte' : 'bytes'}.`;
     }),
     ...contarEscrituras(historia, indice, propias),
+    ...contarEnLibre(posterior, cambios),
     ...cambios.bloquesLiberados.map((id) => `Se libera ${conArticulo(nombrar(posterior, id))}.`),
     // Lo que escribe la línea antes de llamar va antes: el `i++` de `for (…; i++) insertar(…)`.
     ...contarLlamadas(posterior, cambios),
     ...(texto === '' ? [] : [visible === '' ? 'Escribe un salto de línea.' : `Escribe \`${visible}\`.`]),
+    ...(espera === '' ? [] : [`\`${espera}\` queda preparado: se verá con el próximo salto de línea.`]),
   ];
   if (frases.length > 0) return frases.map(mayuscula).join(' ');
-  const siguiente = posterior.instante.hilos[0].linea;
-  return siguiente === null
+  const { archivo, linea } = posterior.instante.hilos[0];
+  if (indice + 1 >= historia.instantes.length - 1) return 'No cambia nada en la memoria, y aquí acaba.';
+  return linea === null
     ? 'No cambia nada en la memoria.'
-    : `No cambia nada en la memoria. Sigue por la línea ${siguiente}.`;
+    : `No cambia nada en la memoria. Sigue por ${lineaDicha(historia, archivo, linea)}.`;
+}
+
+/** Lo que se dice al tocar una casilla. */
+export interface Explicacion {
+  /** Qué tiene y qué es, con el marcado mínimo de los datos. */
+  readonly que: string;
+  /** El paso que lo dejó así, desde 0, y su línea; `null` si es de antes de lo que se ve. */
+  readonly escrito: { readonly paso: number; readonly linea: string } | null;
+}
+
+/** Lo que guarda un dato, dicho entero: en una casilla estrecha no siempre cabe. */
+function contarContenido(memoria: Memoria, ficha: Ficha): string {
+  const { dato } = ficha;
+  // La casilla está señalada en el dibujo: no hace falta decir de quién es.
+  const quien = esRaizDeBloque(ficha)
+    ? conArticulo(nombrar(memoria, dato.id))
+    : `\`${rutaDe(memoria, dato.id)}\``;
+  if (dato.estado === 'sin-inicializar') return `${quien} todavía no tiene valor`;
+  if (dato.apuntaA !== null && senalado(memoria, dato) !== null)
+    return `${quien} apunta ${aDonde(memoria, dato.apuntaA)}`;
+  if (esPuntero(dato) && esNulo(dato)) return `${quien} está en nulo: no apunta a nada`;
+  const letra = /^‹(?<letra>.+)›$/u.exec(dato.valor)?.groups?.['letra'];
+  if (letra !== undefined) return `${quien} guarda la dirección ${letra}, que aquí no es de nadie`;
+  if (dato.valor === '') return `${quien} guarda una dirección que aquí no es de nadie`;
+  return `${quien} vale ${valorDe(dato)}`;
+}
+
+/** Qué hay en una casilla en un instante y qué línea lo dejó ahí. */
+export function explicarDato(historia: Historia, indice: number, id: string): Explicacion | null {
+  const memoria = historia.memoria(indice);
+  const ficha = memoria.fichas.get(id);
+  if (ficha === undefined) return null;
+  const { dato } = ficha;
+  const tipo = dato.tipo === '' ? '' : ` Es un \`${dato.tipo}\``;
+  // Un puntero ocupa la fila entera, y todos miden lo mismo.
+  const bytes =
+    dato.bytes === 0 || esPuntero(dato)
+      ? ''
+      : ` de ${numeroEscrito(dato.bytes)} ${dato.bytes === 1 ? 'byte' : 'bytes'}`;
+  const que = `${mayuscula(contarContenido(memoria, ficha))}.${tipo === '' ? '' : `${tipo}${bytes}.`}`;
+  if (dato.estado === 'sin-inicializar') return { que, escrito: null };
+  const suyos = new Set([id, ...hojas(dato).map((hoja) => hoja.id)]);
+  for (let paso = indice - 1; paso >= 0; paso--) {
+    const { escrituras, linea } = historia.cambios(paso);
+    if (!escrituras.some((una) => suyos.has(una.id))) continue;
+    return {
+      que,
+      escrito: linea === null ? null : { paso, linea: lineaDicha(historia, linea.archivo, linea.numero) },
+    };
+  }
+  return { que, escrito: null };
+}
+
+/** Lo que se dice de quién escribió una casilla, partido por donde va el enlace a su paso. */
+export const quienEscribio = ({
+  paso,
+  linea,
+}: NonNullable<Explicacion['escrito']>): readonly [string, string] => [
+  'Lo escribió ',
+  `${linea}, en el paso ${paso + 1}`,
+];
+
+/** La explicación entera, sin enlaces. */
+export function dichaEntera({ que, escrito }: Explicacion): string {
+  return escrito === null ? que : `${que} ${quienEscribio(escrito).join('')}.`;
 }

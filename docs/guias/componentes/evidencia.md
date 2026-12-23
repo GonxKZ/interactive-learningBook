@@ -63,7 +63,10 @@ Los diagnósticos se reconocen por su forma en GCC, Clang, rustc, javac, nvcc, P
 
 ## `<Ejecucion>`
 
-Un programa grabado con el depurador, para verlo funcionar por dentro: el listado, la memoria con cada dato en su sitio y al tamaño que ocupa, y lo que hace cada línea.
+Un programa grabado con el depurador, para verlo funcionar por dentro. Tiene dos partes:
+
+- **El listado entero**, desde la cabecera de la primera función por la que se pasa. Puede seguir en la página siguiente.
+- **La lámina**: unos renglones con el código en curso, la memoria con cada dato en su sitio y al tamaño que ocupa, la frase de lo que acaba de pasar y el hilo de los pasos. Cabe en una página y no se parte.
 
 ```mdx
 <Ejecucion id="ambito-y-vida/recursion" />
@@ -78,9 +81,9 @@ Un programa grabado con el depurador, para verlo funcionar por dentro: el listad
 
 Qué puede hacer el lector:
 
-- Tocar una línea la ejecuta: el programa avanza hasta la próxima vez que pasa por ella. Si ya no vuelve a pasar, va a la primera.
+- Tocar una línea la ejecuta: el programa avanza hasta la próxima vez que pasa por ella. Si ya no vuelve a pasar, va a la primera. Vale igual en el listado que en los renglones de la lámina. Si la lámina está en otra página, el libro va a ella.
 - Tirar del hilo del pie lleva el programa adelante y atrás, también a medio paso.
-- Tocar una casilla dice qué dato es, cuánto ocupa y qué línea escribió lo que tiene. Esa línea lleva a su paso.
+- Tocar una casilla dice qué vale o a qué apunta, de qué tipo es, cuánto ocupa y qué línea lo escribió. Esa línea lleva a su paso.
 - Tocar un trozo de la salida lleva a la línea que lo escribió.
 - Tocar fuera, o la tecla Escape, posa otra vez el papel en la página.
 
@@ -90,10 +93,13 @@ Cómo se lee la memoria:
 - La pila crece hacia arriba, hacia las direcciones más bajas. Las llamadas que no caben se cierran y enseñan solo el canto.
 - Un puntero no enseña su dirección, que cambia en cada ejecución. Enseña un hilo hasta lo que señala. Si lo que señalaba ya no existe, el hilo es de puntos y acaba en un aro vacío.
 - «?» es un dato en el que nadie ha escrito todavía.
+- Si no cabe todo, en cada paso se abre lo que importa en él: donde se escribe y lo que señala la función en curso. Lo demás se cierra y se lee su nombre, y lo que nadie señala se queda de canto. En una página muy baja, la función en curso también se dobla por los datos que no toca.
+
+El alto de la página depende de la ventana, y al construir no se conoce. Por eso la lámina se imprime para tres altos con la pila y el montón uno al lado del otro, y para otros tres con uno encima del otro (`mesas.ts`). Las que salen iguales se imprimen una vez, y la hoja de estilos enseña la que toca. Lo que sobra de la página se lo quedan los renglones de código, de uno a cinco.
 
 La frase de cada paso la escribe `contar.ts` a partir de la grabación. No hay que redactarla, y no afirma de dónde sale un valor si la grabación no lo demuestra.
 
-Sin JavaScript se ven el listado y la memoria en el primer instante, y la lista con todos los pasos contados. Con movimiento reducido el papel no se levanta y cada paso aparece ya hecho.
+Sin JavaScript se ven el listado y la memoria en el primer instante, y la lista con todos los pasos contados. En papel, la lista sale siempre. Con movimiento reducido el papel no se levanta y cada paso aparece ya hecho.
 
 ## `<RayosX>`
 

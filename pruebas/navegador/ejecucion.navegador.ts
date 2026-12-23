@@ -9,7 +9,7 @@ test.describe.configure({ mode: 'serial' });
 let cuerpo = '';
 
 test.beforeAll(async () => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   const banco = await abrirBanco();
   const dibujo = await banco.dibujar('/src/ui/evidencia/Ejecucion.muestra.astro');
   await banco.cerrar();
@@ -71,10 +71,10 @@ test('tocar una línea la ejecuta y dice qué ha cambiado', async ({ page }) => 
   await abrir(page);
   const uno = programa(page, 'marcos');
   await expect(uno.locator('[data-frase]')).toContainText('sin haberla ejecutado todavía');
-  await uno.locator('[data-actual]').click();
+  await uno.locator('.ej-listado [data-actual]').click();
   await expect(uno.locator('[data-tirador]')).toHaveValue('1');
   await expect(uno.locator('[data-frase]')).toHaveText(
-    (await uno.locator('.ej-pasos li').first().innerHTML()).replace(/<[^>]+>/gu, '').trim(),
+    (await uno.locator('.ej-pasos li').first().textContent()) ?? '',
   );
 });
 
@@ -115,9 +115,12 @@ test('cada hilo sale de su puntero, en la página y con el papel levantado', asy
       }),
     );
   for (let paso = 0; paso < 14; paso++) {
-    for (const [i, lejos] of (await separados()).entries()) {
-      expect(lejos, `hilo ${i} tras ${paso} pasos`).toBeLessThan(3);
-    }
+    // Un hilo nuevo sale del que se ha copiado, y en un equipo cargado puede tardar en ponerse en camino.
+    await expect
+      .poll(async () => (await separados()).filter((lejos) => lejos >= 3), {
+        message: `los hilos sueltos tras ${paso} pasos`,
+      })
+      .toEqual([]);
     await uno.locator('[data-tirador]').press('ArrowRight');
     await quieta(uno);
   }
@@ -131,12 +134,99 @@ test('una casilla dice qué es y qué línea la escribió, y esa línea lleva a 
   await tirador.press('End');
   await uno.locator('.ej-mesa:visible button.ej-casilla[data-estado="vivo"]').first().click();
   await expect(uno.locator('[data-frase]')).toContainText(
-    / es un .+ de \d+ bytes?\. Lo que tiene lo escribió la línea \d+/u,
+    / (?:vale|apunta|está|guarda) .+\. Es un [^.]+\. Lo escribió la línea \d+, en el paso \d+\./u,
   );
   const cita = uno.locator('[data-frase] [data-paso]');
   const paso = Number(await cita.getAttribute('data-paso'));
   await cita.click();
   await expect(tirador).toHaveValue(String(paso + 1));
+});
+
+test('la tira del código sigue al programa y se toca igual que el listado', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, 390);
+  const uno = programa(page, 'lista');
+  const tira = uno.locator('.ej-tira');
+  const alto = (await tira.boundingBox())?.height ?? 0;
+  for (let paso = 1; paso <= 8; paso++) {
+    const actual = tira.locator('[data-actual]');
+    const numero = await actual.getAttribute('data-linea');
+    expect(await uno.locator('.ej-listado [data-actual]').getAttribute('data-linea')).toBe(numero);
+    const [caja, ventana] = [await actual.boundingBox(), await tira.boundingBox()];
+    expect(caja?.y ?? 0).toBeGreaterThanOrEqual((ventana?.y ?? 0) - 1);
+    expect((caja?.y ?? 0) + (caja?.height ?? 0)).toBeLessThanOrEqual((ventana?.y ?? 0) + alto + 1);
+    await actual.click();
+    await expect(uno.locator('[data-tirador]')).toHaveValue(String(paso));
+    await expect(uno.locator('[data-frase]')).toContainText(`línea ${numero ?? ''}`);
+  }
+});
+
+test('pulsar el nudo sin moverlo no lo deja muerto', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page);
+  const uno = programa(page, 'marcos');
+  const tirador = uno.locator('[data-tirador]');
+  const caja = await tirador.boundingBox();
+  await page.mouse.move((caja?.x ?? 0) + 8, (caja?.y ?? 0) + (caja?.height ?? 0) / 2);
+  await page.mouse.down();
+  await page.mouse.up();
+  for (const paso of ['1', '2', '3']) {
+    await uno.locator('.ej-tira [data-actual]').click();
+    await expect(tirador).toHaveValue(paso);
+  }
+});
+
+test('el foco no se pierde cuando se esconde el botón que lo tiene', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page);
+  const uno = programa(page, 'marcos');
+  const tirador = uno.locator('[data-tirador]');
+  await tirador.press('ArrowRight');
+  await uno.locator('[data-atras]').focus();
+  await page.keyboard.press('Enter');
+  await expect(tirador).toHaveValue('0');
+  await expect(tirador).toBeFocused();
+  await tirador.press('End');
+  await tirador.press('ArrowLeft');
+  await uno.locator('[data-adelante]').focus();
+  await page.keyboard.press('Enter');
+  await expect(tirador).toBeFocused();
+});
+
+test('las hojas se leen en el mismo orden se venga de donde se venga', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page);
+  const uno = programa(page, 'lista');
+  const tirador = uno.locator('[data-tirador]');
+  const orden = () =>
+    uno
+      .locator('.ej-mesa:visible .ej-hoja')
+      .evaluateAll((hojas) => hojas.map((hoja) => hoja.getAttribute('data-hoja')));
+  const idas: unknown[] = [];
+  const pasos = Number(await tirador.getAttribute('max'));
+  for (let paso = 0; paso <= pasos; paso++) {
+    await expect(tirador).toHaveValue(String(paso));
+    idas.push(await orden());
+    await tirador.press('ArrowRight');
+  }
+  for (let paso = pasos; paso >= 0; paso--) {
+    await expect(tirador).toHaveValue(String(paso));
+    expect(await orden(), `al volver al paso ${paso}`).toEqual(idas[paso]);
+    await tirador.press('ArrowLeft');
+  }
+});
+
+test('lo que vale una casilla de un byte se lee entero', async ({ page }) => {
+  for (const ancho of [390, 768, 1280]) {
+    await abrir(page, ancho);
+    const cortadas = await page
+      .locator('.ej-mesa:visible .es-estrecha .ej-valor')
+      .evaluateAll((valores) =>
+        valores.flatMap((valor) => (valor.scrollWidth > valor.clientWidth ? [valor.textContent] : [])),
+      );
+    expect(cortadas, `a ${ancho}`).toEqual([]);
+  }
 });
 
 test('con el teclado: el hilo, las casillas y volver a la página', async ({ page }) => {

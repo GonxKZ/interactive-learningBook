@@ -1,5 +1,6 @@
 /** Las medidas del dibujo de una secuencia, y lo que se comprueba de sus datos al construir. */
-import type { Medidas, Trozo } from '#dominio/explicaciones/orden/trazado.ts';
+import { alLadoDe, sitioDelRotulo } from '#dominio/explicaciones/orden/trazado.ts';
+import type { Banda, Medidas, Paso, Trozo } from '#dominio/explicaciones/orden/trazado.ts';
 import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
 
 /**
@@ -33,6 +34,56 @@ export function recuadroDe({ x1, y1, x2, y2, desde, hasta, saleDeBarra, llegaABa
   ].join(';');
 }
 
+export interface Rotulo {
+  readonly alReves: boolean;
+  readonly estilo: string;
+}
+
+/**
+ * Dónde va escrito un renglón. El de un mensaje, hacia donde va su flecha; el de lo que alguien hace, hacia el lado en
+ * el que más sitio haya. Llega solo hasta la primera barra: si la tapara, se leería que la barra se interrumpe.
+ */
+export function rotuloDe(banda: Banda, renglon: number, x: number, destino: number | null): Rotulo {
+  const hacia = (derecha: boolean) => ({ derecha, ...sitioDelRotulo(banda, renglon, x, derecha) });
+  const ancho = ({ desde, hasta }: { readonly desde: number; readonly hasta: number }): number =>
+    hasta - desde;
+  const preferido = hacia(destino === null ? x <= 50 : destino >= x);
+  const otro = hacia(!preferido.derecha);
+  const { derecha, desde, hasta, barraAntes, barraDespues } =
+    destino === null && ancho(otro) > ancho(preferido) + 1e-6 ? otro : preferido;
+  const tanto = (parte: number): string => `${String(Number(parte.toFixed(3)))}%`;
+  return {
+    alReves: !derecha,
+    estilo: [
+      `margin-inline:${tanto(desde)} ${tanto(100 - hasta)}`,
+      `--sitio:${tanto((100 * (derecha ? x - desde : hasta - x)) / (hasta - desde))}`,
+      // Junto a una barra, un poco más de aire que junto al borde del dibujo.
+      ...((derecha ? barraDespues : barraAntes) ? ['--aire:1.25rem'] : []),
+    ].join(';'),
+  };
+}
+
+export interface Lado {
+  readonly dice: string;
+  readonly con: readonly Paso[];
+}
+
+/** De qué viene un paso y qué sigue, según lo que hay en la misma línea. Los números se tocan. */
+export function ladosDe(pasos: readonly Paso[], paso: Paso): readonly Lado[] {
+  const { antes, despues, hastaQueLlega } = alLadoDe(pasos, paso);
+  return [
+    { dice: 'Justo antes: ', con: antes },
+    { dice: 'Dura hasta que llega el ', con: hastaQueLlega === null ? [] : [hastaQueLlega] },
+    { dice: 'Justo después: ', con: despues },
+  ].filter(({ con }) => con.length > 0);
+}
+
+/** Lo que separa un número del siguiente: «1, 2 y 3». */
+export const separador = (lugar: number, cuantos: number): string => {
+  if (lugar === 0) return '';
+  return lugar === cuantos - 1 ? ' y ' : ', ';
+};
+
 /** La cruz de lo que se pierde, en un cuadro de ese lado. */
 export const cruzDe = (lado: number): string => `M1 1L${lado - 1} ${lado - 1}M${lado - 1} 1L1 ${lado - 1}`;
 
@@ -45,6 +96,7 @@ export interface Defecto {
 export function defectosDe({ participantes, intercambios, actividades }: Secuencia): readonly Defecto[] {
   const estan = new Set(participantes.map(({ id }) => id));
   const vistos = new Set<string>();
+  const flechas = new Map<string, string>();
   const defectos: Defecto[] = [];
   const todos = [
     ...intercambios.map(({ id, de, a, sale, llega }) => ({
@@ -55,6 +107,17 @@ export function defectosDe({ participantes, intercambios, actividades }: Secuenc
     })),
     ...actividades.map(({ id, de, desde, hasta }) => ({ id, quienes: [de], desde, hasta })),
   ];
+  for (const { id, de, a, sale, llega } of intercambios) {
+    const flecha = [de, a, sale, llega].join(' ');
+    const gemela = flechas.get(flecha);
+    // Los que salen y llegan a la vez van cada uno debajo de su renglón, y no se pisan.
+    if (gemela !== undefined && llega !== sale)
+      defectos.push({
+        problema: `«${gemela}» y «${id}» son la misma flecha: se dibujaría una encima de otra`,
+        que: 'Se esperaba que salieran o llegaran en momentos distintos.',
+      });
+    flechas.set(flecha, id);
+  }
   for (const { id, quienes, desde, hasta } of todos) {
     for (const quien of quienes)
       if (!estan.has(quien))

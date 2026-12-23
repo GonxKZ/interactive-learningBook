@@ -45,8 +45,12 @@ export interface Banda {
   readonly hueco: readonly Trozo[];
 }
 
-/** Hasta dónde llega un mensaje que se pierde, en partes del camino. */
-export const DONDE_SE_PIERDE = 0.6;
+/** Hasta dónde llega más o menos un mensaje que se pierde, en partes del camino. */
+const DONDE_SE_PIERDE = 0.6;
+
+/** Un mensaje se pierde a mitad de camino entre dos líneas: pegado a una, parecería que ha llegado a ella. */
+export const dondeSePierde = (columnas: number): number =>
+  (Math.floor(columnas * DONDE_SE_PIERDE) + 0.5) / Math.max(1, columnas);
 
 type Pasa = Pick<Secuencia, 'intercambios' | 'actividades'>;
 
@@ -114,6 +118,40 @@ export const pasosDe = (pasa: Pasa): readonly Paso[] => enTurnos(pasa).map(({ pa
 
 const cuandoEmpieza = (paso: Paso): number => (paso.clase === 'actividad' ? paso.dato.desde : paso.dato.sale);
 
+interface Punta {
+  readonly cuando: number;
+  readonly quien: string;
+}
+const cabeza = (paso: Paso): Punta => ({ cuando: cuandoEmpieza(paso), quien: paso.dato.de });
+/** Dónde y cuándo acaba. Lo que se pierde no acaba en nadie. */
+const cola = (paso: Paso): Punta | null => {
+  if (paso.clase === 'actividad') return { cuando: paso.dato.hasta, quien: paso.dato.de };
+  return paso.dato.llega === null ? null : { cuando: paso.dato.llega, quien: paso.dato.a };
+};
+const seTocan = (una: Punta | null, otra: Punta | null): boolean =>
+  una !== null && otra !== null && una.quien === otra.quien && una.cuando === otra.cuando;
+
+export interface Vecinos {
+  /** Lo que acaba justo donde este empieza. */
+  readonly antes: readonly Paso[];
+  /** Lo que empieza justo donde este acaba. */
+  readonly despues: readonly Paso[];
+  /** De una espera, el mensaje que la termina. */
+  readonly hastaQueLlega: Paso | null;
+}
+
+/** Qué hay justo antes y justo después de un paso, en la línea del mismo participante. */
+export function alLadoDe(pasos: readonly Paso[], paso: Paso): Vecinos {
+  const espera = paso.clase === 'actividad' && paso.dato.espera;
+  return {
+    antes: pasos.filter((otro) => otro.numero < paso.numero && seTocan(cola(otro), cabeza(paso))),
+    despues: pasos.filter((otro) => otro.numero > paso.numero && seTocan(cola(paso), cabeza(otro))),
+    hastaQueLlega: espera
+      ? (pasos.find((otro) => otro.clase === 'intercambio' && seTocan(cola(otro), cola(paso))) ?? null)
+      : null,
+  };
+}
+
 /** Dónde cae la línea de cada participante, en tanto por ciento del ancho. */
 export function columnasDe({ participantes }: Pick<Secuencia, 'participantes'>): ReadonlyMap<string, number> {
   return new Map(participantes.map(({ id }, lugar) => [id, (100 * (lugar + 0.5)) / participantes.length]));
@@ -157,14 +195,10 @@ export function bandasDe(secuencia: Secuencia, { fila, hueco }: Medidas): readon
     const { a, sale, llega } = paso.dato;
     const destino = columnas.get(a) ?? 0;
     const y1 = (llega === sale ? salida?.pies.get(paso.dato.id) : salida?.linea) ?? 0;
-    if (llega === null)
-      return {
-        paso: paso.dato.id,
-        x1,
-        y1,
-        x2: x1 + (destino - x1) * DONDE_SE_PIERDE,
-        y2: salida?.abajo ?? y1,
-      };
+    if (llega === null) {
+      const hastaDonde = dondeSePierde(Math.round((Math.abs(destino - x1) * columnas.size) / 100));
+      return { paso: paso.dato.id, x1, y1, x2: x1 + (destino - x1) * hastaDonde, y2: salida?.abajo ?? y1 };
+    }
     return {
       paso: paso.dato.id,
       x1,
@@ -199,6 +233,39 @@ export function bandasDe(secuencia: Secuencia, { fila, hueco }: Medidas): readon
     escrito: linea === techo ? [] : entre(techo, linea),
     hueco: entre(linea, suelo),
   }));
+}
+
+/** Entre qué dos sitios puede ir un rótulo sin tapar ninguna barra, en tanto por ciento del ancho. */
+export interface Sitio {
+  readonly desde: number;
+  readonly hasta: number;
+  /** Si a cada lado hay una barra o el borde del dibujo. */
+  readonly barraAntes: boolean;
+  readonly barraDespues: boolean;
+}
+
+/** El sitio del rótulo de un renglón, que sale de la línea en `x` y va hacia un lado. */
+export function sitioDelRotulo(
+  { pasos, escrito }: Pick<Banda, 'pasos' | 'escrito'>,
+  renglon: number,
+  x: number,
+  haciaLaDerecha: boolean,
+): Sitio {
+  const [techo, suelo] = [renglon, renglon + 1].map((cual) => (100 * cual) / pasos.length);
+  const barras = escrito
+    .filter(
+      ({ x1, x2, y1, y2 }) => x1 === x2 && y1 < (suelo ?? 100) - 1e-6 && y2 > (techo ?? 0) + 1e-6 && y1 < y2,
+    )
+    .map(({ x1 }) => x1);
+  // La barra de la línea de la que sale también se respeta: el rótulo no puede correrse por encima.
+  const antes = barras.filter((barra) => (haciaLaDerecha ? barra <= x : barra < x));
+  const despues = barras.filter((barra) => (haciaLaDerecha ? barra > x : barra >= x));
+  return {
+    desde: Math.max(0, ...antes),
+    hasta: Math.min(100, ...despues),
+    barraAntes: antes.length > 0,
+    barraDespues: despues.length > 0,
+  };
 }
 
 /**

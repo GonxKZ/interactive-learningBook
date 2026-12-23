@@ -4,7 +4,9 @@ import { abrirBanco } from '../../../../pruebas/editorial/banco.ts';
 import type { Banco } from '../../../../pruebas/editorial/banco.ts';
 import { libroDeSecuencias, secuenciasDePrueba } from '../../../../pruebas/editorial/secuencias.ts';
 import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
-import { defectosDe, recuadroDe, conCorchetes } from './dibujo.ts';
+import { pasosDe } from '#dominio/explicaciones/orden/trazado.ts';
+import type { Banda } from '#dominio/explicaciones/orden/trazado.ts';
+import { conCorchetes, defectosDe, ladosDe, recuadroDe, rotuloDe, separador } from './dibujo.ts';
 
 let banco: Banco;
 beforeAll(async () => {
@@ -132,6 +134,98 @@ describe('lo que no se puede dibujar se dice al construir', () => {
       'en «solo», «programa» se habla a sí mismo',
     ]);
     expect(defectosDe(modelo)).toEqual([]);
+  });
+
+  it('dos mensajes que serían la misma flecha, si no van cada uno debajo de su renglón', () => {
+    const [primero] = modelo.intercambios;
+    if (primero === undefined) throw new Error('Faltan intercambios');
+    const con = (sale: number, llega: number | null) =>
+      defectosDe({
+        ...modelo,
+        intercambios: ['uno', 'otro'].map((id) => ({ ...primero, id, sale, llega })),
+        actividades: [],
+      }).map(({ problema }) => problema);
+    const dicho = '«uno» y «otro» son la misma flecha: se dibujaría una encima de otra';
+    expect(con(1, 2)).toEqual([dicho]);
+    expect(con(1, null)).toEqual([dicho]);
+    expect(con(1, 1)).toEqual([]);
+  });
+});
+
+describe('de qué viene y qué sigue', () => {
+  it('con sus números, y solo lo que hay', () => {
+    const pasos = pasosDe(modelo);
+    const dichos = pasos.map((paso) =>
+      ladosDe(pasos, paso).map(({ dice, con }) => `${dice}${con.map(({ numero }) => numero).join(' ')}`),
+    );
+    expect(dichos[0]).toEqual(['Justo después: 2']);
+    expect(dichos.flat().some((dicho) => dicho.startsWith('Dura hasta que llega el '))).toBe(true);
+  });
+
+  it('los números se tocan y dicen a qué paso llevan', async () => {
+    const { html } = await dibujar(modelo.id);
+    expect(html).toMatch(
+      /Justo antes: <button type="button" class="sec-va" data-va="[^"]+" aria-label="Paso \d+"/u,
+    );
+    const van = [...html.matchAll(/data-va="([^"]+)"/gu)].map(([, id]) => id);
+    const pasos = new Set([...html.matchAll(/class="sec-texto" data-paso="([^"]+)"/gu)].map(([, id]) => id));
+    for (const id of van) expect(pasos).toContain(id);
+  });
+
+  it('1, 2 y 3', () => {
+    expect([0, 1, 2].map((lugar) => `${separador(lugar, 3)}${lugar + 1}`).join('')).toBe('1, 2 y 3');
+    expect(separador(0, 1)).toBe('');
+  });
+});
+
+describe('el sitio de un rótulo', () => {
+  const barra = (x: number) => ({
+    paso: 'barra',
+    x1: x,
+    y1: 0,
+    x2: x,
+    y2: 100,
+    desde: 0,
+    hasta: 1,
+    saleDeBarra: false,
+    llegaABarra: false,
+  });
+  const banda = (...barras: readonly number[]): Banda => ({
+    tiempo: 0,
+    alto: 1,
+    pasos: pasosDe(modelo).slice(0, 1),
+    escrito: barras.map(barra),
+    hueco: [],
+  });
+
+  it('sin barras va desde su línea hacia donde va la flecha', () => {
+    expect(rotuloDe(banda(), 0, 25, 75)).toEqual({
+      alReves: false,
+      estilo: 'margin-inline:0% 0%;--sitio:25%',
+    });
+    expect(rotuloDe(banda(), 0, 75, 25)).toEqual({
+      alReves: true,
+      estilo: 'margin-inline:0% 0%;--sitio:25%',
+    });
+  });
+
+  it('con barras, solo hasta la primera', () => {
+    expect(rotuloDe(banda(20, 60), 0, 40, 90)).toEqual({
+      alReves: false,
+      estilo: 'margin-inline:20% 40%;--sitio:50%;--aire:1.25rem',
+    });
+    expect(rotuloDe(banda(20), 0, 40, 90).estilo).toBe('margin-inline:20% 0%;--sitio:25%');
+    expect(rotuloDe(banda(20), 0, 40, 10)).toEqual({
+      alReves: true,
+      estilo: 'margin-inline:20% 0%;--sitio:75%;--aire:1.25rem',
+    });
+  });
+
+  it('lo que alguien hace se escribe hacia el lado con más sitio', () => {
+    expect(rotuloDe(banda(50), 0, 50, null).alReves).toBe(false);
+    expect(rotuloDe(banda(50, 70), 0, 50, null).alReves).toBe(true);
+    expect(rotuloDe(banda(50, 20), 0, 50, null).alReves).toBe(false);
+    expect(rotuloDe(banda(75), 0, 75, null).alReves).toBe(true);
   });
 });
 

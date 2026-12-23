@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import type { Actividad, Intercambio, Secuencia } from '../secuencia.ts';
-import { bandasDe, columnasDe, pasosDe, tramosDe } from './trazado.ts';
+import {
+  alLadoDe,
+  bandasDe,
+  columnasDe,
+  dondeSePierde,
+  pasosDe,
+  sitioDelRotulo,
+  tramosDe,
+} from './trazado.ts';
 import type { Banda } from './trazado.ts';
 
 const participante = (id: string) => ({ id, nombre: id, queEs: 'De prueba.' });
@@ -145,7 +153,7 @@ describe('bandasDe', () => {
   test('la que se pierde se queda a medio camino', () => {
     const [banda] = bandasDe(secuencia([intercambio('va', 'a', 'b', 1, null)]), MEDIDAS);
     expect(banda?.hueco).toEqual([
-      { paso: 'va', x1: 25, y1: 0, x2: 55, y2: 100, desde: 0, hasta: 1, ...suelta },
+      { paso: 'va', x1: 25, y1: 0, x2: 50, y2: 100, desde: 0, hasta: 1, ...suelta },
     ]);
   });
 
@@ -187,6 +195,96 @@ describe('bandasDe', () => {
     expect(banda?.escrito).toEqual([{ ...columna, desde: 0, hasta: 2 / 3 }]);
     expect(banda?.hueco).toEqual([{ ...columna, desde: 2 / 3, hasta: 1 }]);
   });
+});
+
+describe('alLadoDe', () => {
+  const pasos = pasosDe(
+    secuencia(
+      [
+        intercambio('pide', 'a', 'b', 0, 1),
+        intercambio('da', 'b', 'a', 3, 4),
+        intercambio('nada', 'a', 'b', 4, null),
+      ],
+      [
+        { ...actividad('espera', 'a', 0, 4), espera: true },
+        actividad('busca', 'b', 1, 3),
+        actividad('usa', 'a', 4, 6),
+      ],
+    ),
+  );
+  const lados = (id: string) => {
+    const paso = pasos.find(({ dato }) => dato.id === id);
+    if (paso === undefined) throw new Error(`No hay ningún paso ${id}`);
+    const { antes, despues, hastaQueLlega } = alLadoDe(pasos, paso);
+    const nombres = (unos: readonly (typeof paso)[]) => unos.map(({ dato }) => dato.id).join(' ');
+    return [nombres(antes), nombres(despues), hastaQueLlega?.dato.id ?? null];
+  };
+
+  test('lo que acaba donde empieza y lo que empieza donde acaba, en la misma línea', () => {
+    expect(lados('pide')).toEqual(['', 'busca', null]);
+    expect(lados('busca')).toEqual(['pide', 'da', null]);
+    expect(lados('da')).toEqual(['busca', 'usa nada', null]);
+    expect(lados('usa')).toEqual(['espera da', '', null]);
+  });
+
+  test('una espera dura hasta que llega algo, y lo que se pierde no acaba en nadie', () => {
+    expect(lados('espera')).toEqual(['', 'usa nada', 'da']);
+    expect(lados('nada')).toEqual(['espera da', '', null]);
+  });
+
+  test('ida y vuelta en el mismo momento: la vuelta va después', () => {
+    const [ida, vuelta] = pasosDe(
+      secuencia([intercambio('ida', 'a', 'b', 0, 0), intercambio('vuelta', 'b', 'a', 0, 0)]),
+    );
+    if (ida === undefined || vuelta === undefined) throw new Error('Faltan pasos');
+    expect(alLadoDe([ida, vuelta], ida)).toEqual({ antes: [], despues: [vuelta], hastaQueLlega: null });
+    expect(alLadoDe([ida, vuelta], vuelta)).toEqual({ antes: [ida], despues: [], hastaQueLlega: null });
+  });
+});
+
+describe('sitioDelRotulo', () => {
+  const barra = (x: number, y1 = 0, y2 = 100) => ({
+    paso: 'barra',
+    x1: x,
+    y1,
+    x2: x,
+    y2,
+    desde: 0,
+    hasta: 1,
+    ...suelta,
+  });
+  const dos = pasosDe(secuencia([intercambio('uno', 'a', 'b', 0, 0), intercambio('otro', 'a', 'b', 0, 0)]));
+  const sitio = (escrito: Banda['escrito'], renglon: number, x: number, derecha: boolean) => {
+    const { desde, hasta, barraAntes, barraDespues } = sitioDelRotulo(
+      { pasos: dos, escrito },
+      renglon,
+      x,
+      derecha,
+    );
+    return [desde, hasta, barraAntes, barraDespues];
+  };
+
+  test('sin barras, el ancho entero', () => {
+    expect(sitio([], 0, 50, true)).toEqual([0, 100, false, false]);
+    expect(sitio([{ ...barra(50), x2: 80 }], 0, 20, true)).toEqual([0, 100, false, false]);
+  });
+
+  test('llega hasta la primera barra de cada lado', () => {
+    const barras = [barra(10), barra(30), barra(70), barra(90)];
+    expect(sitio(barras, 0, 50, true)).toEqual([30, 70, true, true]);
+    expect(sitio(barras, 0, 30, true)).toEqual([30, 70, true, true]);
+    expect(sitio(barras, 0, 30, false)).toEqual([10, 30, true, true]);
+  });
+
+  test('las barras de otro renglón no estorban', () => {
+    const barras = [barra(70, 0, 50), barra(30, 50, 100)];
+    expect(sitio(barras, 0, 50, true)).toEqual([0, 70, false, true]);
+    expect(sitio(barras, 1, 50, true)).toEqual([30, 100, true, false]);
+  });
+});
+
+test('lo que se pierde se queda a mitad de camino entre dos líneas', () => {
+  expect([0, 1, 2, 3, 4].map(dondeSePierde)).toEqual([0.5, 0.5, 0.75, 0.5, 0.625]);
 });
 
 describe('tramosDe', () => {

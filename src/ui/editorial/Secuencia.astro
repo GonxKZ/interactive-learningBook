@@ -15,7 +15,15 @@ import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceDe } from './alcance.ts';
 import { nombrador } from './consultas.ts';
 import F from './en-linea/F.astro';
-import { conCorchetes, cruzDe, MEDIDAS, recuadroDe } from './secuencia/dibujo.ts';
+import {
+  conCorchetes,
+  cruzDe,
+  ladosDe,
+  MEDIDAS,
+  recuadroDe,
+  rotuloDe,
+  separador,
+} from './secuencia/dibujo.ts';
 import { prepararSecuencia } from './secuencia/preparar.ts';
 import EnObras from '#ui/texto/EnObras.astro';
 
@@ -71,8 +79,8 @@ const nombreDe = (participante: string): string =>
       data-elemento={`secuencia:${secuencia.id}`}
       style={{
         '--participantes': participantes.length,
-        '--fila': `${MEDIDAS.fila}rem`,
-        '--hueco': `${MEDIDAS.hueco}rem`,
+        '--fila': `calc(${MEDIDAS.fila} * var(--alto))`,
+        '--hueco': `calc(${MEDIDAS.hueco} * var(--alto))`,
         '--punta': `url(#${secuencia.id}-punta)`,
         '--punta-con-luz': `url(#${secuencia.id}-punta-con-luz)`,
         '--perdida': `url(#${secuencia.id}-perdida)`,
@@ -134,12 +142,14 @@ const nombreDe = (participante: string): string =>
               ))}
             </ul>
             <ol class="sec-bandas">
-              {bandas.map(({ tiempo, pasos: empiezan, escrito, hueco }) => (
+              {bandas.map((banda) => (
                 <li class="sec-banda">
-                  {secuencia.unidadDeTiempo !== null && <span class="sec-tiempo">{enCifras(tiempo)}</span>}
+                  {secuencia.unidadDeTiempo !== null && (
+                    <span class="sec-tiempo">{enCifras(banda.tiempo)}</span>
+                  )}
                   {[
-                    { zona: 'escrito', trozos: escrito },
-                    { zona: 'hueco', trozos: hueco },
+                    { zona: 'escrito', trozos: banda.escrito },
+                    { zona: 'hueco', trozos: banda.hueco },
                   ].map(({ zona, trozos }) => (
                     <div class={`sec-${zona}`}>
                       <div class="sec-trazos" aria-hidden="true">
@@ -187,18 +197,15 @@ const nombreDe = (participante: string): string =>
                         })}
                       </div>
                       {zona === 'escrito' &&
-                        empiezan.map((paso) => {
+                        banda.pasos.map((paso, renglon) => {
                           const x = columnas.find(([quien]) => quien === paso.dato.de)?.[1] ?? 0;
                           const destino =
                             paso.clase === 'actividad'
                               ? null
                               : (columnas.find(([quien]) => quien === paso.dato.a)?.[1] ?? 0);
-                          const haciaLaDerecha = destino === null ? x <= 50 : destino >= x;
+                          const { alReves, estilo } = rotuloDe(banda, renglon, x, destino);
                           return (
-                            <div
-                              class:list={['sec-fila', !haciaLaDerecha && 'sec-al-reves']}
-                              style={`--sitio:${haciaLaDerecha ? x : 100 - x}%`}
-                            >
+                            <div class:list={['sec-fila', alReves && 'sec-al-reves']} style={estilo}>
                               <button
                                 type="button"
                                 class="sec-texto"
@@ -239,6 +246,26 @@ const nombreDe = (participante: string): string =>
                   ]}
                 </b>{' '}
                 <Marcado texto={paso.dato.explicacion} nombrar={nombrar} abre />
+                {ladosDe([...pasos.values()], paso).map(({ dice, con }) => (
+                  <span class="sec-lado">
+                    {[
+                      dice,
+                      ...con.flatMap((otro, lugar) => [
+                        separador(lugar, con.length),
+                        <button
+                          type="button"
+                          class="sec-va"
+                          data-va={otro.dato.id}
+                          aria-label={`Paso ${otro.numero}`}
+                          disabled
+                        >
+                          {otro.numero}
+                        </button>,
+                      ]),
+                      '.',
+                    ]}
+                  </span>
+                ))}
               </p>
             ))}
             {participantes.map((uno) => (

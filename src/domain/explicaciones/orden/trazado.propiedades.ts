@@ -1,7 +1,15 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
 import type { Secuencia } from '../secuencia.ts';
-import { bandasDe, columnasDe, DONDE_SE_PIERDE, pasosDe, tramosDe } from './trazado.ts';
+import {
+  alLadoDe,
+  bandasDe,
+  columnasDe,
+  dondeSePierde,
+  pasosDe,
+  sitioDelRotulo,
+  tramosDe,
+} from './trazado.ts';
 
 const NOMBRES = ['a', 'b', 'c'];
 const quien = fc.constantFrom(...NOMBRES);
@@ -72,7 +80,10 @@ describe('el dibujo de una secuencia', () => {
         const [primero, ultimo] = [trozos.at(0), trozos.at(-1)];
         const [sale, entra] = [columnas.get(de) ?? NaN, columnas.get(a) ?? NaN];
         expect(primero?.x1).toBeCloseTo(sale);
-        expect(ultimo?.x2).toBeCloseTo(llega === null ? sale + (entra - sale) * DONDE_SE_PIERDE : entra);
+        const lineas = Math.round((Math.abs(entra - sale) * columnas.size) / 100);
+        expect(ultimo?.x2).toBeCloseTo(
+          llega === null ? sale + (entra - sale) * dondeSePierde(lineas) : entra,
+        );
         expect([primero?.desde, ultimo?.hasta]).toEqual([0, 1]);
         trozos.forEach((trozo, uno) => {
           for (const y of [trozo.y1, trozo.y2]) {
@@ -88,6 +99,39 @@ describe('el dibujo de una secuencia', () => {
       }
     },
   );
+
+  test.prop([secuencias])('un rótulo cabe entre dos barras sin tapar ninguna', (secuencia) => {
+    const columnas = columnasDe(secuencia);
+    for (const banda of bandasDe(secuencia, MEDIDAS))
+      banda.pasos.forEach((paso, renglon) => {
+        const x = columnas.get(paso.dato.de) ?? NaN;
+        const medio = (100 * (renglon + 0.5)) / banda.pasos.length;
+        const barras = banda.escrito.filter(({ x1, x2, y1, y2 }) => x1 === x2 && y1 < medio && y2 > medio);
+        for (const derecha of [true, false]) {
+          const { desde, hasta } = sitioDelRotulo(banda, renglon, x, derecha);
+          expect(desde).toBeLessThanOrEqual(x);
+          expect(hasta).toBeGreaterThanOrEqual(x);
+          expect(hasta - desde).toBeGreaterThan(0);
+          for (const { x1 } of barras) expect(x1 > desde && x1 < hasta).toBe(false);
+        }
+      });
+  });
+
+  test.prop([secuencias])('si uno va justo antes de otro, el otro va justo después', (secuencia) => {
+    const pasos = pasosDe(secuencia);
+    const lados = new Map(pasos.map((paso) => [paso.dato.id, alLadoDe(pasos, paso)]));
+    for (const paso of pasos) {
+      const { antes, despues, hastaQueLlega } = lados.get(paso.dato.id) ?? alLadoDe(pasos, paso);
+      for (const otro of antes) {
+        expect(otro.numero).toBeLessThan(paso.numero);
+        expect(lados.get(otro.dato.id)?.despues).toContain(paso);
+      }
+      for (const otro of despues) expect(lados.get(otro.dato.id)?.antes).toContain(paso);
+      if (hastaQueLlega === null) continue;
+      expect(hastaQueLlega.clase === 'intercambio' && hastaQueLlega.dato.a).toBe(paso.dato.de);
+      expect(paso.clase === 'actividad' && paso.dato.espera).toBe(true);
+    }
+  });
 
   test.prop([secuencias])(
     'quien pide al instante no espera antes, y dos flechas llanas no se pisan',

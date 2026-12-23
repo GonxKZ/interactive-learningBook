@@ -48,6 +48,109 @@ test('la flecha, la espera y el nombre también se tocan', async ({ page }) => {
   for (const tramo of [0, 1]) await expect(dicho(figura, tramo)).toContainText('Guarda las páginas');
 });
 
+test('donde se juntan dos flechas, se ha tocado la más cercana', async ({ page }) => {
+  await abrir(page);
+  const mal = await page.evaluate(() => {
+    const fallos: string[] = [];
+    for (const figura of document.querySelectorAll('ed-secuencia'))
+      for (const linea of figura.querySelectorAll('line.sec-agarre')) {
+        const caja = linea.closest('.sec-caja')?.getBoundingClientRect();
+        if (caja === undefined) continue;
+        const alReves = linea.getAttribute('x1') === '100%';
+        const llana = linea.getAttribute('y2') === '0%';
+        for (const parte of [0.25, 0.5, 0.75]) {
+          const x = caja.left + caja.width * (alReves ? 1 - parte : parte);
+          const y = caja.top + (llana ? 0 : caja.height * parte);
+          scrollTo(0, scrollY + y - innerHeight / 2);
+          const en = linea.closest('.sec-caja')?.getBoundingClientRect().top ?? 0;
+          const debajo = document.elementFromPoint(x, en + (y - caja.top));
+          // Lo que está escrito va por encima de las flechas, y una barra que se cruza también se puede tocar.
+          if (debajo === null || !debajo.matches('.sec-agarre, .sec-hace, .sec-espera')) continue;
+          debajo.dispatchEvent(
+            new MouseEvent('click', { bubbles: true, clientX: x, clientY: en + (y - caja.top) }),
+          );
+          const visto = figura.querySelector('.sec-flecha[data-luz], .sec-agarre[data-luz]');
+          if (visto?.getAttribute('data-paso') !== linea.getAttribute('data-paso'))
+            fallos.push(`${linea.getAttribute('data-paso') ?? ''} en ${parte}`);
+        }
+      }
+    return fallos;
+  });
+  expect(mal).toEqual([]);
+});
+
+test('lo que cae más abajo que el paso en el que se está sigue a lápiz, hasta el último', async ({
+  page,
+}) => {
+  const figura = (await abrir(page)).nth(0);
+  await texto(figura, 'pide').click();
+  const espera = figura.locator('.sec-espera[data-paso="parado"]');
+  await expect(espera.first()).not.toHaveAttribute('data-futuro', '');
+  await expect(espera.last()).toHaveAttribute('data-futuro', '');
+  await texto(figura, 'dato').click();
+  await expect(figura.locator('[data-futuro]')).toHaveCount(0);
+});
+
+test('ningún rótulo tapa una barra', async ({ page }) => {
+  for (const ancho of [320, 390, 768]) {
+    await abrir(page, ancho);
+    const tapadas = await page.evaluate(() => {
+      const malas: string[] = [];
+      for (const zona of document.querySelectorAll('.sec-escrito'))
+        for (const rotulo of zona.querySelectorAll('.sec-texto'))
+          for (const barra of zona.querySelectorAll('.sec-hace, .sec-espera')) {
+            const [uno, otra] = [rotulo.getBoundingClientRect(), barra.getBoundingClientRect()];
+            const x = Math.min(uno.right, otra.right) - Math.max(uno.left, otra.left);
+            const y = Math.min(uno.bottom, otra.bottom) - Math.max(uno.top, otra.top);
+            if (x > 0.5 && y > 1)
+              malas.push(`${rotulo.textContent.trim()} tapa ${barra.getAttribute('data-paso') ?? ''}`);
+          }
+      return malas;
+    });
+    expect(tapadas, `a ${ancho} px`).toEqual([]);
+  }
+});
+
+test('del pie se va a lo de antes y a lo de después', async ({ page }) => {
+  const figura = (await abrir(page)).nth(0);
+  await texto(figura, 'busca').click();
+  await expect(texto(figura, 'lee')).toHaveAttribute('data-cerca', '');
+  await dicho(figura).getByRole('button', { name: 'Paso 1', exact: true }).click();
+  await expect(texto(figura, 'lee')).toBeFocused();
+  await expect(dicho(figura)).toContainText('1. Programa a Procesador');
+});
+
+test('en una página baja la explicación sale junto a lo que se toca, en su misma página', async ({
+  page,
+}) => {
+  await abrir(page, 480);
+  await page.evaluate(() => {
+    const hoja = document.querySelector<HTMLElement>('.muestra-editorial');
+    if (hoja === null) return;
+    hoja.style.cssText =
+      'position: absolute; inset: 0 auto auto 0; width: 6000px; max-width: none; height: 420px; columns: 300px; column-gap: 20px; column-fill: auto;';
+    dispatchEvent(new Event('resize'));
+  });
+  const figura = page.locator('ed-secuencia').nth(0);
+  await expect(figura.locator('.sec-con-nota').first()).toBeAttached();
+  const alto = await figura.evaluate((una) => una.getClientRects().length);
+  for (const paso of ['lee', 'busca', 'pide']) {
+    await texto(figura, paso).click();
+    const nota = figura.locator('.sec-banda > .sec-pie');
+    await expect(nota).toHaveCount(1);
+    await expect(nota.locator('[data-visto]')).toHaveCount(1);
+    const [suya, tocado] = await Promise.all([nota.boundingBox(), texto(figura, paso).boundingBox()]);
+    if (suya === null || tocado === null) throw new Error('No se ve la nota');
+    expect(Math.abs(suya.x - tocado.x)).toBeLessThan(300);
+    expect(suya.y).toBeGreaterThanOrEqual(-1);
+    expect(suya.y + suya.height).toBeLessThanOrEqual(421);
+    expect(suya.y >= tocado.y + tocado.height - 1 || suya.y + suya.height <= tocado.y + 1).toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(figura.locator('.sec-banda > .sec-pie')).toHaveCount(0);
+  expect(await figura.evaluate((una) => una.getClientRects().length)).toBe(alto);
+});
+
 test('con las flechas del teclado se anda hacia delante y hacia atrás', async ({ page }) => {
   const figura = (await abrir(page)).nth(0);
   await texto(figura, 'lee').focus();

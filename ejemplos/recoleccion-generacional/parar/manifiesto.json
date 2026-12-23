@@ -40,6 +40,17 @@
       }
     },
     {
+      "id": "long-largo",
+      "titulo": "Con Serial, el bucle de long con diez veces más vueltas",
+      "orden": "java -XX:+UseSerialGC Parar long 6000000000 | tail -n 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no ha esperado"
+        }
+      }
+    },
+    {
       "id": "sondeos",
       "titulo": "Si queda algún sondeo dentro de cada bucle",
       "orden": "for g in Serial G1; do for c in Int Long Paso; do\n  sondeos=$(java -XX:+Use\"$g\"GC -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand=dontinline,Parar::con$c -XX:CompileCommand=print,Parar::con$c Parar $(echo $c | tr A-Z a-z) 2>/dev/null | grep -c '{poll}')\n  echo \"$g con$c: $([ \"$sondeos\" -gt 0 ] && echo sí || echo no)\"\ndone; done",
@@ -91,6 +102,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "UseCountedLoopSafepoints=false"
+        }
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Serial con las opciones de G1",
+      "orden": "java -XX:+UseSerialGC -XX:+UseCountedLoopSafepoints -XX:LoopStripMiningIter=1000 Parar int | tail -n 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no ha esperado"
         }
       }
     }

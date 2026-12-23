@@ -1,12 +1,12 @@
 {
   "id": "recoleccion-generacional/parar",
-  "huella": "3cb5305c8dd2d3f9348ce4dadb552e0713eab8ec5459385c892f45f3823ff8ed",
+  "huella": "b27237f09de4d78703c56465ff300e6d9ee961fa222bac29c1e7a8c12a40f684",
   "huellas": {
-    "manifiesto": "2b8bb740af86ad3e3457248ed94b53bfb33c77b1e44f431b98ade1c4a172c37c",
+    "manifiesto": "002bb88958aa75eea495e503444811ee50540c3619535b38700f01ca9b166aa8",
     "archivos": [
       {
         "nombre": "Parar.java",
-        "huella": "1790c8df9dd5223a77a82eebe1f87d042bdaf3e5ba03f6399764c561abcb9493"
+        "huella": "f4feb8b0a69ffd5b4b133a03877e5d1464289fe463507859aaffbaa3a1a8620e"
       },
       {
         "nombre": "bucle.py",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T14:25:01.314Z",
+  "ejecutado": "2026-12-23T14:47:26.637Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -25,10 +25,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1401,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 37.03
+    "carga": 48.47
   },
   "pasos": [
     {
@@ -53,6 +53,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "long: ha esperado a que acabara el bucle\npaso: no ha esperado\n",
+      "errores": ""
+    },
+    {
+      "id": "long-largo",
+      "orden": "java -XX:+UseSerialGC Parar long 6000000000 | tail -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no ha esperado\n",
       "errores": ""
     },
     {
@@ -84,7 +92,7 @@
       "orden": "for g in Serial G1; do\n  java -XX:+Use\"$g\"GC -Xlog:gc,safepoint Parar int | tr '\\n' ' ' | sed -E \"s/.*Pause Full \\(System.gc\\(\\)\\)[^m]* ([0-9.,]+)ms.*Reaching safepoint: ([0-9]+) ns.*At safepoint.*/$g \\2 \\1/\" | awk '{printf \"%s: %.1f ms hasta que paran todos, %.1f ms de pausa\\n\", $1, $2 / 1e6, $3}'\ndone",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Serial: 2013.4 ms hasta que paran todos, 10.7 ms de pausa\nG1: 0.1 ms hasta que paran todos, 24.2 ms de pausa\n",
+      "salida": "Serial: 2352.5 ms hasta que paran todos, 7.2 ms de pausa\nG1: 0.1 ms hasta que paran todos, 40.3 ms de pausa\n",
       "errores": ""
     },
     {
@@ -93,6 +101,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "Serial: LoopStripMiningIter=0 UseCountedLoopSafepoints=false \nG1: LoopStripMiningIter=1000 UseCountedLoopSafepoints=true \n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "java -XX:+UseSerialGC -XX:+UseCountedLoopSafepoints -XX:LoopStripMiningIter=1000 Parar int | tail -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no ha esperado\n",
       "errores": ""
     }
   ]

@@ -44,7 +44,7 @@ En el registro se ve igual de claro. No se libera casi nada, y el montón crece 
 
 <Salida ejemplo="recoleccion-generacional/al-reves" paso="larga" />
 
-Ningún objeto de esa cola muere joven. Todos viven lo mismo, lo que tarda en pasarles por encima la cola entera, y cuando mueren ya están en la zona de los viejos.
+Casi ningún objeto de esa cola muere joven. Todos viven lo mismo, lo que tarda en pasarles por encima la cola entera, y cuando mueren casi todos están ya en la zona de los viejos.
 
 ## Dejar en paz a los viejos
 
@@ -64,7 +64,7 @@ Este es el mapa del montón de nuestro programa justo antes de la primera recogi
 
 <Salida ejemplo="recoleccion-generacional/edades" paso="mapa" />
 
-`def new generation` es lo nuevo y `tenured generation`, lo viejo. Lo nuevo va de `f0000000` a `f1000000`, que son 16 MB, y está partido como el de Ungar. En *eden* se crean los objetos, y se ha llenado. `from` y `to` son los dos espacios de los supervivientes, de 1600 KB cada uno, y siempre hay uno vacío <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 3, PDF p. 17" />. La memoria que no se puede usar es ese, la décima parte de lo nuevo.
+(El mega que ya hay ocupado abajo son objetos de la biblioteca de Java, que la máquina virtual trae preparados.) `def new generation` es lo nuevo y `tenured generation`, lo viejo. Lo nuevo va de `f0000000` a `f1000000`, que son 16 MB, y está partido como el de Ungar. En *eden* se crean los objetos, y se ha llenado. `from` y `to` son los dos espacios de los supervivientes, de 1600 KB cada uno, y siempre hay uno vacío <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 3, PDF p. 17" />. La memoria que no se puede usar es ese, la décima parte de lo nuevo.
 
 En la recogida se copia a `to` lo que sigue vivo en eden y en `from`, y los dos quedan vacíos. Luego se cambian los nombres. Los números de la primera son estos:
 
@@ -82,7 +82,7 @@ La edad se cuenta en recogidas. Cada vez que un objeto se copia a un supervivien
 
 <Salida ejemplo="recoleccion-generacional/edades" paso="tabla" />
 
-A la derecha está la suma de esa edad y las anteriores. Con estos números se puede reconstruir el programa. Los 211 968 bytes que se repiten son 207 arrays de 1024, contando la cabecera. Son los que se guardan para siempre, uno por cada mil vueltas, y entre dos recogidas hay unas 207 000 vueltas. En la edad 1 hay 65 536 bytes más. Son los 1024 últimos arrays pequeños, a 64 cada uno, que seguían a mano cuando pasó el recolector. En la recogida siguiente ya no están. Ninguno cumple dos.
+A la derecha está la suma de esa edad y las anteriores. Con estos números se puede reconstruir el programa, si se dejan aparte los 285 032 bytes que van bajando de línea en línea, que vienen de la primera recogida y llevan también lo que se creó al arrancar. Los 211 968 bytes que se repiten son 207 arrays de 1024, contando la cabecera. Son los que se guardan para siempre, uno por cada mil vueltas, y entre dos recogidas hay unas 207 000 vueltas. En la edad 1 hay 65 536 bytes más. Son los 1024 últimos arrays pequeños, a 64 cada uno, que seguían a mano cuando pasó el recolector. En la recogida siguiente ya no están. Ninguno cumple dos.
 
 Los de 207 en 207 van cumpliendo, y copiarlos cada vez es perder el tiempo. Hay que llevarlos a la zona vieja, y a eso se le llama <Define id="promocion">promoción</Define>. En el curso de Oracle lo explican con un umbral de ocho recogidas <F id="09-2016-oracle-obe-java-gc-basics" en="«The Generational Garbage Collection Process»" />. En la máquina de verdad se mueve. Está al final de la primera línea de cada recogida, detrás de `new threshold`. Mientras es 15 no se promociona a nadie que no haya cumplido 15. En la recogida 3 baja a 4.
 
@@ -158,7 +158,7 @@ Las dos primeras comprueban que la caja no sea `null`. La tercera y la cuarta gu
 
 <Salida ejemplo="recoleccion-generacional/barreras" paso="epsilon" />
 
-Es la <Define id="barrera-de-escritura">barrera de escritura</Define>. El compilador la añade detrás de cada escritura de una referencia en un objeto, y el programa la ejecuta aunque en toda su vida no haya ni una recogida.
+Es la <Define id="barrera-de-escritura">barrera de escritura</Define>. El compilador la añade detrás de casi cualquier escritura de una referencia en un objeto, y el programa la ejecuta aunque en toda su vida no haya ni una recogida.
 
 En las variables locales no se pone. Están en la pila o en los registros, y eso se mira entero cada vez, de modo que no hace falta apuntar nada. Ungar lo resolvía diciendo que los marcos de la pila son siempre nuevos <F id="09-1984-ungar-generation-scavenging" en="§8.1, PDF p. 5" />.
 
@@ -191,7 +191,7 @@ Al recoger, todas las referencias que haya en una tarjeta marcada se miran como 
   <Respuesta>
   <Salida ejemplo="recoleccion-generacional/tarjetas" paso="cuantas" />
 
-  Si el programa no escribe nada ya se miran once, que son de la propia biblioteca de Java. Mil casillas seguidas son 4000 bytes y caben en ocho tarjetas. Al azar, casi cada una cae en la suya.
+  Está contado con G1, que lo escribe en su registro. Si el programa no escribe nada ya se miran once, que son de la propia biblioteca de Java. Mil casillas seguidas son 4000 bytes y caben en ocho tarjetas. Al azar, casi cada una cae en la suya.
 
   </Respuesta>
 </Predice>
@@ -202,7 +202,7 @@ En cada tarjeta caben 128 referencias. Por mil escrituras repartidas, el recolec
 
 <Desarrolla tema="coste-de-las-barreras" />
 
-G1, que es el que usa Java si no se le dice otra cosa, necesita saber más, y se nota. Este es el mismo método con él:
+G1, que es el que elige Java en casi cualquier ordenador de hoy, necesita saber más, y se nota. Este es el mismo método con él:
 
 <Salida ejemplo="recoleccion-generacional/barreras" paso="g1" />
 
@@ -210,7 +210,7 @@ Antes de escribir mira si hay una búsqueda de basura en marcha, porque entonces
 
 <Salida ejemplo="recoleccion-generacional/barreras" paso="g1-largo" />
 
-La instrucción con `lock` es una <T id="barrera-de-memoria">barrera de memoria</T>. Hay hilos de G1 que repasan tarjetas al mismo tiempo que corre el programa <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 8, PDF p. 47" />, y antes de mirar si esta ya estaba marcada hay que estar seguro de que la escritura se ve. Es lo que más cuesta de todo.
+La instrucción con `lock` es una <T id="barrera-de-memoria">barrera de memoria</T>. Hay hilos de G1 que repasan tarjetas al mismo tiempo que corre el programa <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 8, PDF p. 47" />, y antes de mirar si esta ya estaba marcada hay que estar seguro de que la escritura se ve. Es lo que más cuesta de todo. Si no lo estaba, la marca, y las dos últimas líneas empiezan a apuntarla en una lista del propio hilo, que es de donde sacan el trabajo los que las repasan.
 
 He medido lo que se tarda en llenar un array viejo de un millón de casillas con referencias a objetos nuevos, que para G1 es el caso peor. Los números son cuántas veces más que con Epsilon:
 
@@ -280,7 +280,9 @@ G1 no espera. Con él, C2 parte el bucle en dos, uno dentro de otro. El de dentr
 
 <Salida ejemplo="recoleccion-generacional/parar" paso="opciones" />
 
-A Serial se le pueden cambiar a mano, y entonces tampoco espera.
+A Serial se le pueden cambiar a mano, y entonces tampoco espera:
+
+<Salida ejemplo="recoleccion-generacional/parar" paso="a-mano" />
 
 ## El montón, en trozos iguales
 
@@ -298,7 +300,7 @@ No es una promesa. La guía dice que lo cumple con mucha probabilidad y no siemp
 
 Con lo viejo hace lo mismo por partes. Junta las regiones nuevas con unas cuantas viejas, las que tienen más basura, y copia a otras lo que queda vivo en ellas, que por eso mismo es poco. De ahí le viene el nombre, *garbage first*, la basura primero <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 31" />. Lo describieron David Detlefs, Christine Flood, Steve Heller y Tony Printezis en 2004 <F id="09-ref-2004-garbage-first-garbage-collection-ismm-2004" en="ficha" />. Para vaciar una región vieja hay que saber quién la señala desde todas las demás, y por eso su barrera pregunta si las dos direcciones están en la misma.
 
-Desde Java 9 es el que viene puesto. La propuesta lo justifica en una frase, que en general importa más que las pausas sean cortas que acabar cuanto antes, y añade que, si resultaba no ser verdad, habría que volver a pensarlo <F id="09-2017-jep-248-g1-default-gc" en="«Motivation» y «Risks and Assumptions»" />. A cambio de pausas más cortas, el programa va algo más despacio <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 31" />. Si lo tuyo es un cálculo que dura una hora y nadie mira mientras trabaja, prueba Parallel.
+Desde Java 9 es el que viene puesto en las máquinas con dos procesadores o más y al menos 1792 MB. En las demás sigue siendo Serial <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 2, PDF p. 12" />, y a un programa metido en un contenedor con un solo procesador le toca Serial aunque nadie lo haya pedido, con sus bucles que no preguntan. La propuesta lo justifica en una frase, que en general importa más que las pausas sean cortas que acabar cuanto antes, y añade que, si resultaba no ser verdad, habría que volver a pensarlo <F id="09-2017-jep-248-g1-default-gc" en="«Motivation» y «Risks and Assumptions»" />. A cambio de pausas más cortas, el programa va algo más despacio <F id="09-2026-hotspot-gc-tuning-guide-se25" en="cap. 7, PDF p. 31" />. Si lo tuyo es un cálculo que dura una hora y nadie mira mientras trabaja, prueba Parallel.
 
 ## Lo viejo también se llena
 
@@ -398,7 +400,11 @@ C2 no sabe cuánto vale `paso`. Podría ser cero y el bucle no acabar nunca, y a
 
 <Salida ejemplo="recoleccion-generacional/parar" paso="sondeos" />
 
-Cuando el contador es un `long`, C2 hace dos bucles, uno dentro del otro. El de dentro lo lleva en un `int` y se trata como `conInt`. El de fuera pregunta, y como al de dentro le caben de sobra los seiscientos millones de vueltas, no llega a hacerlo hasta el final. Hay quien aconseja poner el contador en `long` para que el bucle se pueda parar. En Java 21, con Serial, no sirve.
+Cuando el contador es un `long`, C2 hace dos bucles, uno dentro del otro. El de dentro lo lleva en un `int` y se trata como `conInt`. El de fuera pregunta, y como al de dentro le caben de sobra los seiscientos millones de vueltas, no llega a hacerlo hasta el final. Con seis mil millones, que no caben en un `int`, sí llega a preguntar:
+
+<Salida ejemplo="recoleccion-generacional/parar" paso="long-largo" />
+
+Hay quien aconseja poner el contador en `long` para que el bucle se pueda parar. En Java 21, con Serial, no sirve de casi nada.
 
 </Solucion>
 

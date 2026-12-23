@@ -21,21 +21,22 @@ public class Parar {
     }
     // endregion
 
-    static double hace(String cual, int vueltas, int paso) {
+    static double hace(String cual, long vueltas, int paso) {
         return switch (cual) {
-            case "int" -> conInt(vueltas);
+            case "int" -> conInt((int) vueltas);
             case "long" -> conLong(vueltas);
-            default -> conPaso(vueltas, paso);
+            default -> conPaso((int) vueltas, paso);
         };
     }
 
     public static void main(String[] args) throws InterruptedException {
         String cual = args[0];
+        long vueltas = args.length > 1 ? Long.parseLong(args[1]) : 600_000_000;
         for (int i = 0; i < 20_000; i++) hace(cual, 1000, 1 + i % 2);  // para que se compile
         // region: carrera
         Thread otro = new Thread(() -> {
             empezado = true;
-            System.out.printf("suma: %.3f%n", hace(cual, 600_000_000, 1));
+            System.out.printf("suma: %.3f%n", hace(cual, vueltas, 1));
         });
         otro.start();
         while (!empezado) Thread.onSpinWait();

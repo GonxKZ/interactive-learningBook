@@ -52,7 +52,7 @@ describe('al empezar', () => {
 });
 
 describe('el orden de cada búfer', () => {
-  const NOMBRE = 'cada búfer guarda el orden de su programa';
+  const NOMBRE = 'cada búfer va en orden';
 
   it('es el del programa', () => {
     expect(rotas(enElBufer(inicio(), PRIMERA, SEGUNDA))).toEqual([]);
@@ -71,7 +71,7 @@ describe('sin búferes', () => {
   it('no puede esperar ninguna escritura', () => {
     const estado = inicio({ modelo: 'sc' });
     expect(rotas(estado)).toEqual([]);
-    expect(rotas(enElBufer(estado, PRIMERA))).toEqual(['sin búferes, ninguna escritura espera']);
+    expect(rotas(enElBufer(estado, PRIMERA))).toEqual(['sin búferes nada espera']);
   });
 });
 
@@ -120,7 +120,7 @@ describe('las cachés que hay detrás', () => {
     // El valor sigue siendo el bueno; lo que no cuadra es su versión con la que hay en la memoria.
     const vigente = caches.vigente.map((dato) => ({ ...dato, version: dato.version + 1 }));
     expect(rotas({ ...estado, caches: { ...caches, vigente } })).toEqual([
-      'las cachés están siempre de acuerdo',
+      'las cachés están de acuerdo',
     ]);
   });
 });
@@ -132,7 +132,7 @@ describe('el tablero de finales', () => {
     const deCeros = Array.from({ length: columnas }, () => 0);
     expect(rotas({ ...estado, conseguidos: [deCeros] })).toEqual([]);
     expect(rotas({ ...estado, conseguidos: [deCeros, deCeros.map(() => 7)] })).toEqual([
-      'cada final conseguido tiene su hueco',
+      'cada final tiene su hueco',
     ]);
   });
 });

@@ -1,0 +1,577 @@
+En *DOOM* puedes ponerte delante de un soldado zombi, apuntarle, disparar y que no le pase nada. No has fallado ni él ha esquivado el tiro. El juego es de 1993, su código se publicó cuatro años después, y con él se puede repetir la cuenta. En este programa hay un soldado puesto en un sitio cualquiera del mapa, y alguien le dispara un millón de veces desde un ángulo cualquiera. Todos los tiros pasan por su cuerpo.
+
+<Predice
+  id="tiros-perdidos"
+  pregunta="De un millón de tiros que le dan al soldado, ¿cuántos no le hacen nada?"
+  ejemplo="deteccion-de-colisiones/disparo"
+  paso="ejecutar"
+>
+  <Opcion>Ninguno</Opcion>
+  <Opcion>Unos pocos, por el redondeo</Opcion>
+  <Opcion correcta>Unos veinte mil</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deteccion-de-colisiones/disparo" paso="ejecutar" />
+
+Son dos de cada cien, a cualquier distancia.
+
+  </Respuesta>
+</Predice>
+
+El juego no ha calculado mal esos veinte mil tiros. No los ha calculado. Antes de mirar si una bala toca a alguien hace una lista corta de a quién podría tocar, y ese soldado no estaba en la lista. Hacer la lista mal tiene ese precio, y no hacerla tiene otro que ningún juego puede pagar.
+
+## Comparar todo con todo no cabe en un fotograma
+
+<Desarrolla tema="dos-fases" />
+
+BlizzardWorld, uno de los mapas de *Overwatch*, tiene casi nueve mil objetos con los que se puede chocar, entre suelos, paredes, sillas y globos <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="pp. 2–5" />. Lo primero que se le ocurre a cualquiera es comparar cada uno con todos los demás. El primero se compara con 8999, el segundo con 8998, porque con el primero ya está, y sumando todos salen $n\,(n-1)/2$ parejas:
+
+<Codigo ejemplo="deteccion-de-colisiones/cajas" archivo="parejas.cpp" region="todas" />
+
+Los nueve mil objetos de ese programa son inventados. Es un barrio de 200 por 200 metros, con dos tercios de las cosas amontonadas alrededor de doce sitios, que servirá para probar todo lo que venga después.
+
+<Salida ejemplo="deteccion-de-colisiones/cajas" paso="parejas" />
+
+A 60 pasos por segundo quedan 0,41 nanosegundos por pareja, y en ellos hay que hacer también todo lo demás. En ese tiempo, un procesador a 5 GHz da dos ciclos. En un mapa de verdad casi nada se mueve, y dos cosas quietas no hace falta compararlas, pero 200 personajes contra nueve mil cosas siguen siendo un millón ochocientas mil parejas. Lo que da ganas de seguir es la última cuenta del programa. Solo una de cada catorce mil parejas llega a solaparse.
+
+<Ecuacion id="ec-tiempo-por-pareja" />
+
+Por eso el trabajo se parte en dos. La <Define id="fase-amplia">fase amplia</Define> mira todos los objetos con una prueba muy barata, y descarta los que están lejos sin fijarse en su forma. Lo que queda es una lista de parejas que podrían tocarse. La <Define id="fase-estrecha">fase estrecha</Define> recibe esa lista y calcula con las formas de verdad si se tocan, en qué puntos y cuánto se han metido. Eso es lo que le hace falta a quien resuelve los contactos en <C id="fisica-de-cuerpos-rigidos">el capítulo anterior</C>.
+
+Las dos se pueden equivocar, y no cuesta lo mismo. Si la amplia deja pasar una pareja que no se toca, la estrecha la quita y se ha perdido algo de tiempo. Si descarta una que sí se toca, nadie la vuelve a mirar, y aparece un soldado inmune en un pasillo.
+
+## Dos cajas sin girar se comparan con seis comparaciones
+
+<Desarrolla tema="cajas-alineadas" />
+
+Hace falta una forma que envuelva a cualquier objeto y se compare en un momento. La que se usa casi siempre es la <Define id="caja-envolvente-alineada">caja alineada</Define>, que tiene las caras paralelas a los ejes del mundo y se guarda con dos esquinas <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="pp. 7–9" />. Son seis `float`, 24 bytes:
+
+<Codigo ejemplo="deteccion-de-colisiones/cajas" archivo="caja.hpp" region="caja" />
+
+En `solapan` cada línea mira un eje. Dos intervalos se pisan cuando cada uno empieza antes de que acabe el otro. Si en un solo eje no se pisan, las cajas no se tocan, por mucho que coincidan en los otros dos. La mayoría de las parejas de un mapa se descartan en la primera línea.
+
+`unir` da la caja más pequeña que contiene a las dos, y sale del mínimo y el máximo de cada número. `area` suma las seis caras. Las dos van a hacer falta enseguida para meter unas cajas dentro de otras.
+
+Una esfera ocuparía menos, porque son cuatro números. Se usa menos porque una pared envuelta en una esfera es casi toda aire, y muchísimas parejas pasarían la prueba para nada. A la caja alineada le ocurre lo mismo con lo que está en diagonal. Con palos de cuatro metros girados al azar, la mitad de las parejas cuyas cajas se solapan no se tocan. Una caja que girase con el palo se ajustaría mejor, y compararla costaría bastante más, como se verá en la fase estrecha.
+
+Si el objeto gira, su caja ya no vale. Hay que recorrer sus esquinas, o las de una caja más sencilla que lo envuelva, y quedarse otra vez con el mínimo y el máximo.
+
+## Una rejilla sabe quién está cerca sin comparar
+
+<Desarrolla tema="particiones-del-espacio" />
+
+La lista corta de *DOOM* sale de una cuadrícula. El mapa se reparte en casillas de 128 unidades de lado, y cada una guarda una lista con los monstruos que hay en ella <F id="id-software-1997-linuxdoom-1-10" en="p_local.h, MAPBLOCKUNITS, y p_maputl.c, P_SetThingPosition" />. Un tiro solo mira las listas de las casillas por las que pasa. Es una <Define id="particion-espacial">partición espacial</Define>, una estructura que guarda las cosas según dónde están para poder preguntar por las de un sitio <F id="15_lib_2014_nystrom_gpp_spatial_partition" en="«The Pattern»" />.
+
+El problema está en qué casilla se apunta a cada uno. *DOOM* lo apunta solo en la de su centro. Un soldado zombi tiene 20 unidades de radio <F id="id-software-1997-linuxdoom-1-10" en="info.c, MT_POSSESSED" />, y si su centro cae cerca de un borde, medio cuerpo está en la casilla de al lado. Un tiro que pase por esa mitad, sin entrar en la casilla del centro, no lo encuentra:
+
+<Codigo ejemplo="deteccion-de-colisiones/disparo" archivo="disparo.cpp" region="casilla" />
+
+En id Software lo sabían. Para mover un monstruo, el código busca con quién choca en una zona que le saca 32 unidades por cada lado, y un comentario explica que las cosas pueden asomar a las casillas vecinas <F id="id-software-1997-linuxdoom-1-10" en="p_map.c, P_CheckPosition" />. En el disparo no se amplía nada <F id="id-software-1997-linuxdoom-1-10" en="p_maputl.c, P_PathTraverse" />. Y las 32 unidades tampoco alcanzan para todos, porque la araña del final del juego mide 128 de radio <F id="id-software-1997-linuxdoom-1-10" en="info.c, MT_SPIDER" />.
+
+Hay dos maneras de hacerlo bien. Una es la de ese comentario, apuntar cada cosa en una casilla y mirar también las vecinas. Funciona si nada mide más que una casilla. La otra es apuntarla en todas las casillas que toca. Esta rejilla reparte el suelo del barrio y se olvida de la altura:
+
+<Codigo ejemplo="deteccion-de-colisiones/cajas" archivo="rejilla.cpp" region="rejilla" />
+
+Después se comparan entre sí las cosas de cada casilla. Queda por elegir el lado.
+
+<Predice
+  id="lado-de-la-casilla"
+  pregunta="Las cosas del barrio miden entre 20 centímetros y 3 metros. ¿Con qué casillas se prueban menos parejas?"
+  ejemplo="deteccion-de-colisiones/cajas"
+  paso="rejilla"
+>
+  <Opcion>Con las más pequeñas, de medio metro</Opcion>
+  <Opcion correcta>Con las de un metro</Opcion>
+  <Opcion>Con las de 4 metros, en las que cabe cualquiera</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deteccion-de-colisiones/cajas" paso="rejilla" />
+
+Con casillas más pequeñas las listas son más cortas, pero dos cosas grandes coinciden en varias casillas y se comparan una vez en cada una. Con medio metro, dos de cada tres pruebas son repetidas.
+
+  </Respuesta>
+</Predice>
+
+De cuarenta millones de pruebas se ha pasado a 47 000. A cambio hay que rellenar 32 574 apuntes y recorrer 40 401 casillas, casi dos tercios de ellas vacías. Y con casillas de 32 metros una sola tiene mil cosas dentro. Hace falta conocer el tamaño de lo que se va a guardar.
+
+En esta rejilla todas las casillas miden lo mismo y no dependen de dónde estén las cosas. Bob Nystrom ordena las particiones por esas dos decisiones <F id="15_lib_2014_nystrom_gpp_spatial_partition" en="«Design Decisions»" />. Una fija se actualiza enseguida, porque mover un objeto es borrarlo de una lista y apuntarlo en otra. Si todo el mundo se junta en una esquina, deja de servir. Una partición por niveles divide solo donde hay mucho. El árbol cuaternario, por ejemplo, empieza con un cuadrado para todo el mapa, lo parte en cuatro si contiene demasiadas cosas, y hace lo mismo con cada cuarto. Los huecos vacíos se quedan en un solo cuadrado grande.
+
+Con miles de cosas del mismo tamaño, como <C id="particulas-en-cpu">las partículas</C>, la rejilla es difícil de mejorar. Con sillas y edificios en el mismo mapa no hay un lado bueno para todos.
+
+## Un árbol de cajas descarta de una vez lo que cuelga de él
+
+<Desarrolla tema="arbol-de-cajas" />
+
+En vez de repartir el sitio se pueden agrupar las cosas. Aquí hay una plaza con una fuente, un quiosco, un par de bancos, farolas y dos coches aparcados. Los dos coches se meten en una caja que los contiene a los dos, el quiosco y la papelera en otra, esas dos en una mayor, y así hasta una sola que lo contiene todo:
+
+<Salida ejemplo="deteccion-de-colisiones/cajas" paso="plaza" />
+
+A esto se le llama <Define id="jerarquia-de-volumenes-envolventes">jerarquía de cajas</Define>, o BVH por sus siglas en inglés. Es un árbol binario. Las hojas son las cosas, y cada nodo de dentro es la unión de sus dos hijos. Con once hojas siempre hay diez nodos de dentro, se agrupen como se agrupen, porque cada uno junta dos grupos en uno y al final queda uno solo <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="p. 18" />.
+
+Al final de la salida se lanza un rayo en diagonal por la plaza, que pasa por la fuente y por un banco. No toca la caja del nodo 18, y con esa prueba se descartan los dos coches, el quiosco y la papelera. La caja de un nodo contiene todo lo que cuelga de él, así que si el rayo no la toca no puede tocar nada de dentro.
+
+<Lamina id="lam-bvh-de-una-escena" recorrido="un-disparo" />
+
+Cada nodo guarda su caja, qué cosa es si es una hoja, y con quién está enlazado:
+
+<Codigo ejemplo="deteccion-de-colisiones/cajas" archivo="arbol.hpp" region="nodo" />
+
+Los enlaces son números enteros. Todos los nodos están en un solo array, y un hijo es una posición de ese array <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="p. 19" />. Más adelante se cuenta lo que se gana con eso.
+
+Para lanzar un rayo hay que saber si toca una caja. A lo largo de $x$, el rayo está entre las dos caras de la caja desde un instante hasta otro, y lo mismo pasa con $y$ y con $z$. Está dentro cuando está entre las caras de los tres pares a la vez, así que entra con el último de los tres y sale con el primero:
+
+<Codigo ejemplo="deteccion-de-colisiones/cajas" archivo="arbol.hpp" region="rayo" />
+
+El recorrido lleva apuntado en una pila lo que falta por mirar. Se podría escribir con una función que se llamase a sí misma para cada hijo, y Catto prefiere la pila a mano <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="p. 20" />.
+
+<Diseccion id="dis-disparar-contra-el-arbol" />
+
+En el barrio de las nueve mil cosas el árbol queda así:
+
+<Salida ejemplo="deteccion-de-colisiones/cajas" paso="arbol" />
+
+Un disparo mira 64 cajas. La fase amplia de todo el barrio, que consiste en preguntar con la caja de cada cosa cuáles se solapan con ella, son 400 000 pruebas, el uno por ciento de las que hacía falta al principio. La rejilla de un metro hacía menos. El árbol no necesita que nadie elija un tamaño, y da igual si en el mapa hay una mosca y una montaña.
+
+<Instrumento id="ins-fase-amplia" />
+
+## El árbol se puede hacer juntando, partiendo o de uno en uno
+
+<Desarrolla tema="construir-la-jerarquia" />
+
+De once cosas salen muchísimos árboles, y todos dan respuestas correctas. Hay tres familias de maneras de construir uno <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="p. 22" />.
+
+De abajo arriba se empieza con todas las cosas sueltas. Se buscan las dos que juntas hacen la caja más pequeña, se sustituyen por esa caja, y se repite hasta que queda una:
+
+<Codigo ejemplo="deteccion-de-colisiones/cajas" archivo="construir.hpp" region="abajo" />
+
+De arriba abajo se empieza con todas en la misma caja y se parte el grupo en dos. Lo más sencillo es ordenarlas por el eje más largo y dejar la mitad a cada lado. También se pueden probar todos los cortes de los tres ejes y quedarse con el que deje las dos cajas más pequeñas.
+
+La tercera es meterlas de una en una en un árbol que ya funciona. Es la que usan los juegos en marcha, porque una granada que acaba de aparecer tiene que entrar en el árbol sin rehacerlo.
+
+<Salida ejemplo="deteccion-de-colisiones/cajas" paso="construir" />
+
+La columna «por rayo» son las cajas que mira de media un disparo de 50 metros, y «cuentas», las uniones de cajas que ha habido que calcular para decidir cómo hacer el árbol.
+
+El mejor sale de partir probando todos los cortes, y no es caro. Juntar los más próximos sí lo es tal como está escrito, porque después de cada unión vuelve a mirar todas las parejas, y para mil cosas son 167 millones de cuentas. Meterlas de una en una da un árbol algo peor, que mejora con los giros que se cuentan más abajo. La última fila es un árbol hecho sin mirar nada, una cadena en la que cada nodo lleva una cosa y todas las demás. También acierta, mirando 1900 cajas por disparo.
+
+## El área de una caja dice cuántos rayos la tocarán
+
+<Desarrolla tema="heuristica-de-area" />
+
+La primera columna de esa tabla es la suma de las áreas de los nodos de dentro, y va en el mismo orden que la tercera. Se puede saber si un árbol es bueno sin lanzarle un solo rayo.
+
+<Predice
+  id="losa-o-cubo"
+  pregunta="Un cubo de 2 metros ocupa 8 metros cúbicos, y una losa de 4 por 4 metros y 20 centímetros de grueso, 3,2. Se lanzan rayos desde todas partes. ¿A cuál le dan más?"
+  ejemplo="deteccion-de-colisiones/cajas"
+  paso="azar"
+>
+  <Opcion>Al cubo</Opcion>
+  <Opcion correcta>A la losa</Opcion>
+  <Opcion>A los dos igual</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deteccion-de-colisiones/cajas" paso="azar" />
+
+Por cada metro cuadrado de superficie, los cuatro objetos reciben los mismos rayos. El volumen no cuenta.
+
+  </Respuesta>
+</Predice>
+
+Se puede ver con sombras. Un rayo toca la caja si pasa por la sombra que haría con la luz viniendo en la dirección del rayo. Desde casi cualquier dirección se ven tres caras, y la sombra de cada una es su área multiplicada por lo de frente que se ve, que va de 0 a 1. Repartiendo las direcciones por igual, la media es 1/2, porque en una esfera todas las rodajas del mismo grosor tienen la misma superficie. La sombra media es entonces la mitad de tres caras, o la cuarta parte de las seis. Un cubo de 24 metros cuadrados hace una sombra media de 6, y dentro de una esfera de 3 metros de radio, que la hace de 28,3, le toca el 21,2 % de los rayos.
+
+<Ecuacion id="ec-rayos-que-tocan" />
+
+Con cualquier forma convexa ocurre igual, los rayos que la tocan van con su superficie <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="p. 68" />. De ahí sale la <Define id="heuristica-de-area-superficial">heurística de área</Define>. Cada vez que un rayo toca un nodo de dentro hay que mirar sus dos hijos, así que lo que cuesta un árbol es la suma de las áreas de esos nodos. Las hojas no se suman, porque son las mismas en todos los árboles <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="pp. 70–74" />.
+
+En un juego los rayos no llegan de todas partes. Los disparos salen a la altura del pecho y van casi horizontales. La regla deja de ser exacta, y Catto la defiende porque se corresponde bien con lo que tardan los rayos <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="p. 75" />. En la tabla de antes, con rayos de esos, también ordena bien los árboles.
+
+### Meter una hoja sin mirar todo el árbol
+
+Cuando llega una cosa nueva hay que elegir junto a quién ponerla. Se hace un nodo que la contiene a ella y a su hermano, y todos los que hay por encima crecen lo que haga falta. Lo que se añade al coste es el área del nodo nuevo más lo que han crecido los demás <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="p. 77" />.
+
+Cualquier nodo puede ser el hermano, y con nueve mil cosas son 17 999 candidatos. No hace falta mirarlos todos. Al bajar por una rama ya se sabe lo que han crecido los de arriba. El nodo nuevo, se ponga donde se ponga, medirá por lo menos lo que mide la cosa que entra. Si esas dos cantidades juntas ya pasan del mejor sitio encontrado, por esa rama no puede haber nada mejor:
+
+<Codigo ejemplo="deteccion-de-colisiones/cajas" archivo="arbol.hpp" region="hermano" />
+
+La cola saca primero al candidato por el que menos se ha crecido, para encontrar pronto uno bueno y poder descartar los demás. A esta manera de buscar se la llama ramificación y poda <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="pp. 80–88" />. Con las mil cosas de la tabla se miran unos 38 nodos por cada una que entra, y al final hay 1999.
+
+## Ajustar las cajas sin mover las hojas estropea el árbol
+
+<Desarrolla tema="arbol-que-se-mueve" />
+
+Cuando alguien anda, su caja cambia, y con ella todas las que la contienen. Lo más barato es rehacer esas cajas de abajo arriba y dejar el árbol con la misma forma. Funciona un rato. Dos vecinos de rama que echan a andar en direcciones contrarias siguen siendo vecinos de rama, y la caja que los une acaba midiendo lo que mide la plaza. En este programa hay mil personas andando, y se compara eso con sacar cada hoja y volver a meterla en su mejor sitio:
+
+<Salida ejemplo="deteccion-de-colisiones/cajas" paso="ajustar" />
+
+En un minuto, el árbol que solo se ajusta tiene 34 veces más área que el otro. Hay que sacar y meter <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="pp. 90–96" />, y hacerlo con todo lo que se mueve en cada paso es caro. Como en 1/60 de segundo casi nadie se mueve más de unos centímetros, se guarda en el árbol una caja un poco más grande de la cuenta, y mientras la de verdad siga dentro no se toca nada:
+
+<Codigo ejemplo="deteccion-de-colisiones/cajas" archivo="mover.cpp" region="seguir" />
+
+<Salida ejemplo="deteccion-de-colisiones/cajas" paso="margen" />
+
+Sin margen hay que tocar el árbol por cada persona en cada paso. Con 10 centímetros basta con menos de una de cada cinco. A cambio, la caja del árbol es más grande que la persona y pasan parejas que no se tocan, 286 en lugar de 203. Con 2 metros el árbol casi no se toca y pasan más de veinte veces más parejas, que son trabajo para la fase estrecha. El margen que conviene depende de lo deprisa que se muevan las cosas, y esta gente anda como mucho a 3 metros por segundo.
+
+### Mil farolas en fila
+
+Hay un caso en el que elegir siempre el mejor sitio da un árbol malísimo. Mil farolas iguales, una cada dos metros, se meten en el mismo orden en que están puestas en la calle.
+
+<Salida ejemplo="deteccion-de-colisiones/cajas" paso="ordenada" />
+
+Con las farolas revueltas, la hoja más honda está a 13 pasos de la raíz. En orden está a 500, y para meter cada una hay que mirar quinientos nodos. Cada farola nueva cae más allá de todas las cajas. Su mejor hermano está siempre en el extremo, y el árbol acaba siendo casi una lista. No es un caso raro, porque los niveles se guardan en un archivo y se cargan en orden.
+
+Se arregla subiendo. Después de meter la hoja hay que recorrer sus antecesores para ajustar sus cajas, y en cada uno se prueba a cambiar un hijo por un nieto <F id="15_pap_2019_catto_dynamic_bounding_volume_hierarchies_gdc" en="pp. 111–119" />. Si $A$ tiene de hijos a $B$ y a $C$, y $C$ tiene a $F$ y a $G$, cambiar $B$ por $F$ solo cambia la caja de $C$. Hay cuatro cambios posibles, y se hace el que más la encoja:
+
+<Codigo ejemplo="deteccion-de-colisiones/cajas" archivo="arbol.hpp" region="rotar" />
+
+Con esos giros, las farolas en orden dan el mejor árbol de los cuatro. Se parecen a los de <C id="arboles-equilibrados">Árboles que se equilibran</C>, con una diferencia. Allí un giro no puede cambiar el orden de las claves, y aquí el orden de los hijos da igual, así que cada hijo se puede cambiar por cualquiera de los que cuelgan de su hermano.
+
+<Instrumento id="ins-arbol-dinamico" />
+
+## Un nodo de 44 bytes pisa dos líneas de caché
+
+<Desarrolla tema="memoria-de-una-estructura-espacial" />
+
+El nodo tiene 24 bytes de caja, cuatro enteros de 4 y un `bool` con tres bytes de relleno, 44 en total. Con punteros en lugar de índices, cada enlace pasa a ocupar 8 y el nodo llega a 64. Para nueve mil cosas son 791 kB frente a 1151, y ninguno de los dos cabe entero en la L1.
+
+Los índices tienen otras ventajas. El array se puede copiar o guardar en un archivo tal cual, y si crece y cambia de sitio los enlaces siguen valiendo. Con 32 bits hay para dos mil millones de nodos.
+
+De 64 a 44 bytes se podría esperar que las consultas tocasen un tercio menos de memoria. El programa cuenta en cuántas <T id="linea-de-cache">líneas de caché</T> distintas entra de media cada una de las nueve mil consultas:
+
+<Salida ejemplo="deteccion-de-colisiones/cajas" paso="nodos" />
+
+De 76,8 a 67,6 hay solo un 12 %. Una línea tiene 64 bytes, y con nodos de 44 seguidos, cinco de cada ocho empiezan en una línea y acaban en la siguiente. Hay que cargar las dos. Además, dos nodos que se visitan seguidos suelen estar lejos en el array, porque están en el orden en que se crearon. Volviéndolos a colocar en el orden en que se recorren, la cuenta baja a 48,1.
+
+La última fila cambia lo que se guarda. Para saber si hay que bajar por un hijo hace falta su caja, y en los nodos de antes está en el hijo, así que hay que traerlo de memoria aunque sea para descartarlo. Si cada nodo guarda las cajas de sus dos hijos, una sola línea sirve para decidir los dos, y las hojas dejan de existir como nodos:
+
+<Codigo ejemplo="deteccion-de-colisiones/cajas" archivo="nodos.cpp" region="cajas-juntas" />
+
+Mide 64 bytes justos y toca 21,7 líneas. El árbol es el mismo y se hacen las mismas pruebas. Es la clase de cambio que se cuenta en <C id="datos-y-cache">Datos a la medida de la caché</C>.
+
+En la rejilla, la memoria se va en las casillas vacías. Un `std::vector` ocupa 24 bytes aunque no tenga nada dentro, y con 40 401 casillas y los apuntes sale más de un megabyte. Se arregla con dos arrays. En uno van los apuntes de todas las casillas, seguidos, y en el otro, en qué posición empieza cada una. Son 4 bytes por casilla, y el total baja a 291 kB. A cambio, para añadir una cosa hay que correr todo lo que va detrás, así que se rehace entera en cada paso.
+
+## Si cabe una recta entre dos formas, no se tocan
+
+<Desarrolla tema="eje-separador" />
+
+La fase amplia ha dejado unas pocas parejas de cajas alineadas que se solapan. Lo que hay dentro son mesas y barriles, girados de cualquier manera, y ahora hay que saber si se tocan de verdad. De aquí en adelante todo es en el plano, porque se dibuja mejor y las ideas son las mismas.
+
+Las formas tienen que ser convexas, sin entrantes. Si dos puntos están dentro, todo el segmento que los une también lo está. Una silla no es convexa, y se parte en trozos que lo sean.
+
+Entre dos formas convexas que no se tocan siempre cabe una recta. Si te pones a mirar a lo largo de esa recta, ves un hueco entre las dos. A la dirección perpendicular se la llama <Define id="eje-separador">eje separador</Define>, porque las sombras de las dos formas sobre ella no se pisan. Direcciones hay infinitas, y con polígonos basta con probar las perpendiculares a sus lados. Si hay un hueco, hay una recta por en medio, y se puede girar hasta que se apoye en un lado de alguno de los dos sin dejar de separarlos.
+
+<Codigo ejemplo="deteccion-de-colisiones/formas" archivo="ejes.hpp" region="ejes" />
+
+Para cada lado de `a` se busca la esquina de `b` que más se acerca o más se mete. Si para algún lado hasta esa esquina queda por delante, hay sitio y se puede acabar. Hay que probar con los lados de los dos.
+
+Si no hay hueco en ninguno, se tocan, y el mismo cálculo dice cómo separarlas. Todos los números son negativos. El que está más cerca de cero es la dirección en la que menos hay que moverlas, y esa se toma como normal del contacto <F id="15_pap_2007_catto_contact_manifolds_gdc" en="pp. 12 y 13" />.
+
+<Salida ejemplo="deteccion-de-colisiones/formas" paso="ejes" />
+
+La segunda fila es una caja metida 5 centímetros en una mesa, y la normal apunta hacia arriba. La última es la de los palos de cuatro metros. Pasaban la fase amplia 41 032 parejas, y se tocan 20 178.
+
+Con dos cajas en el espacio las direcciones son quince. Tres de las caras de una, tres de las de la otra, y nueve de combinar cada arista de la primera con cada arista de la segunda, porque dos cajas pueden tocarse canto con canto sin que ninguna cara las separe.
+
+## La distancia entre dos formas se busca de esquina en esquina
+
+<Desarrolla tema="distancia-entre-convexos" />
+
+En la tabla hay una fila que engaña. Dos cajas separadas en diagonal, 30 centímetros en una dirección y 40 en la otra, están a medio metro, y el eje separador dice 0,4. Solo mira perpendicularmente a los lados, y el camino más corto va de esquina a esquina. Para saber si se tocan da igual. Para saber cuánto falta para que choquen, no.
+
+Entre dos polígonos el camino más corto puede ir de esquina a esquina, de esquina a lado o de lado a lado. A finales de los ochenta, Gilbert, Johnson y Keerthi encontraron una forma de no tener que probarlos todos, y el método lleva sus iniciales, <Define id="algoritmo-gjk">GJK</Define> <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="p. 94" />.
+
+Lo primero que hace es cambiar la pregunta por otra con una sola forma. Resta cada punto de la primera a cada punto de la segunda. Cada resta es la flecha que va del uno al otro, así que su largo es la distancia entre ellos, y la más corta de todas es la distancia entre las dos formas. Juntas, todas esas flechas puestas desde el mismo origen rellenan otro polígono convexo, la diferencia de Minkowski <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="pp. 141–155" />. La pregunta pasa a ser cuál de sus puntos está más cerca del origen. Si el origen está dentro, hay dos puntos cuya resta es cero, y las formas se tocan.
+
+Las esquinas de ese polígono salen de restar esquinas. Con un triángulo y un rombo son doce restas, y con dos ruedas de 256 lados, 65 536. No hace falta hacerlas. Lo único que el método le pregunta al polígono es cuál de sus esquinas está más lejos en una dirección, y eso se contesta con los originales. La que más avanza hacia la derecha en la resta es la que más avanza hacia la derecha en la segunda forma menos la que más avanza hacia la izquierda en la primera <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="pp. 156 y 157" />.
+
+<Codigo ejemplo="deteccion-de-colisiones/formas" archivo="gjk.hpp" region="gjk" />
+
+Se empieza con una esquina cualquiera. Desde ella se mira hacia el origen y se pide la esquina que más avanza en esa dirección. Con las dos se forma un segmento, se busca su punto más próximo al origen, se vuelve a mirar desde ahí y se pide otra. En cuanto hay tres forman un triángulo, y se tiran las que no hagan falta para el punto más próximo. Nunca se guardan más de tres. Al punto, al segmento o al triángulo que haya en cada momento se le llama símplex <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="p. 87" />. Cuando la esquina nueva no avanza hacia el origen, se ha acabado:
+
+<Salida ejemplo="deteccion-de-colisiones/formas" paso="gjk" />
+
+Las ruedas del final son la mejor parte. Con 256 lados hay 65 536 esquinas en la resta, y de media se mira siete veces.
+
+<Lamina id="lam-gjk-paso-a-paso" recorrido="cuatro-vueltas" />
+
+### El punto más próximo de un segmento y de un triángulo
+
+En cada vuelta hay que resolver un problema pequeño. Junto a un segmento, el plano se divide en tres franjas. Desde la de en medio, lo más próximo es un punto de dentro del segmento, y desde las otras dos, un extremo. Esas zonas se llaman regiones de Voronoi. Alrededor de un triángulo son siete, tres de esquina, tres de lado y el interior <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="pp. 20 y 37" />.
+
+Para saber en cuál está el origen se escribe como una mezcla de los extremos, tanto de uno y tanto del otro, que sumen 1. Son las coordenadas baricéntricas. Si las dos partes son positivas está en la franja de en medio, y si una es negativa, más allá del extremo contrario <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="pp. 26–31" />. Con un triángulo las partes salen de las áreas de los tres triángulos que forma el origen con cada lado, con signo:
+
+<Codigo ejemplo="deteccion-de-colisiones/formas" archivo="gjk.hpp" region="triangulo" />
+
+Esos mismos pesos sirven al acabar. Aplicados a las esquinas originales dan los dos puntos que están más cerca, uno en cada forma, que es más de lo que se había pedido.
+
+Donde más se sufre es en el redondeo. Si la dirección se calcula restando puntos que están casi en el mismo sitio, sale un poco torcida, y puede elegir una esquina equivocada. Catto aconseja usar la perpendicular al lado, y dedica diez diapositivas a decidir cuándo parar, porque un bucle que no acaba detiene el juego entero <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="pp. 114–129" />.
+
+## Una caja apoyada necesita dos puntos que se puedan reconocer
+
+<Desarrolla tema="variedad-de-contacto" />
+
+Una caja encima de una mesa la toca en todo un lado. Si el contacto fuera un solo punto, nada le impediría girar alrededor de él. Quien resuelve los contactos necesita unos cuantos puntos que sostengan lo mismo que la superficie entera. Ese conjunto es la <Define id="variedad-de-contacto">variedad de contacto</Define>, y cada punto lleva su posición, la normal, cuánto se ha metido y un identificador <F id="15_pap_2007_catto_contact_manifolds_gdc" en="pp. 4–8" />.
+
+La cara que ganó con el eje separador es la de referencia. En la otra forma se busca la cara que la mira más de frente, que es un segmento con dos extremos. Los trozos de ese segmento que se salen por los lados de la primera cara se recortan, y de lo que queda se guardan los extremos que estén metidos <F id="15_pap_2007_catto_contact_manifolds_gdc" en="pp. 14 y 15" />:
+
+<Codigo ejemplo="deteccion-de-colisiones/formas" archivo="recorte.hpp" region="recortar" />
+
+El identificador son los dos bordes que se cruzan en ese punto. En una esquina de la caja se cruzan dos bordes de la caja. En un punto que ha salido de recortar se cruzan uno de la caja y otro de la mesa. Aquí se empuja una caja de un metro hacia el borde de una mesa:
+
+<Salida ejemplo="deteccion-de-colisiones/formas" paso="variedad" />
+
+Mientras la caja está entera encima, los puntos se mueven con ella y sus nombres no cambian. Con ellos, el solucionador encuentra lo que empujó cada punto en el paso anterior, que es lo que hace falta para el <T id="arranque-en-caliente">arranque en caliente</T>. En 0,6 la esquina derecha ya ha salido de la mesa. El punto que sostiene ese lado es ahora el borde de la mesa, y su nombre es otro. Es lo que tiene que pasar, porque es otro punto, y lo que empujaba la esquina no vale para él.
+
+Las dos últimas líneas de la salida son otra caja, metida lo mismo por arriba que por un lado. Un temblor de una décima de milímetro decide qué dirección gana, y la normal cambia de un paso a otro la mitad de las veces. La caja recibe un empujón hacia arriba, luego uno hacia el lado, y todo lo guardado se pierde. Se arregla pidiendo a la segunda dirección que gane por un milímetro <F id="15_pap_2007_catto_contact_manifolds_gdc" en="p. 16" />.
+
+En tres dimensiones la cara es un polígono, y se recorta igual contra cada borde de la otra. Pueden salir hasta ocho puntos, y se deja un puñado, por ejemplo cuatro <F id="15_pap_2007_catto_contact_manifolds_gdc" en="pp. 29–31" />. Cada punto que se quita es trabajo que se ahorra en todas las vueltas del solucionador.
+
+<Secuencia id="sec-un-paso-de-choques" />
+
+## Con un margen, casi todos los contactos son distancias
+
+<Desarrolla tema="margenes-y-penetracion" />
+
+GJK da el punto y la normal de dos formas que no se tocan. Cuando ya se han metido una en otra dice que la distancia es cero, y con un cero no se sabe hacia dónde separarlas. Los contactos interesan justo cuando se tocan.
+
+La salida es que las formas de dentro no lleguen a tocarse. A cada una se le quita un poco por fuera, y se trabaja con el núcleo que queda. La forma entera es todo lo que está a menos de un margen del núcleo. Dos cajas con 2 centímetros de margen se tocan cuando sus núcleos están a 4, y ahí GJK funciona sin problemas. La normal va de un núcleo al otro, y lo metido es lo que falta para esos 4 centímetros <F id="15_pap_2007_catto_contact_manifolds_gdc" en="pp. 20–23" />:
+
+<Codigo ejemplo="deteccion-de-colisiones/formas" archivo="margen.cpp" region="margen" />
+
+<Salida ejemplo="deteccion-de-colisiones/formas" paso="margen" />
+
+En una pila en reposo las cajas se meten milímetros, y con eso alcanza. En la última fila la caja se ha hundido 5 centímetros. Los núcleos ya se pisan, y hay que recurrir a otro método, como el eje separador o el algoritmo EPA, que sigue por donde lo deja GJK y busca el borde de la resta más próximo al origen. Es más lento, y Catto confía en que no dure <F id="15_pap_2007_catto_contact_manifolds_gdc" en="pp. 24 y 25" />.
+
+Los márgenes tienen un precio. Las esquinas quedan redondeadas, y en un juego en el que dos cajas encajan en un hueco justo se nota.
+
+GJK entrega además un solo punto cada vez, y una caja apoyada necesita dos. Se guardan los de los pasos anteriores. La caja se inclina un poco sobre el primero, el punto más próximo pasa a ser el de la otra esquina, y en unos pasos la variedad está completa <F id="15_pap_2007_catto_contact_manifolds_gdc" en="pp. 26–28" />. Hay que tirar los que se han separado demasiado, y con una caja que resbala eso pasa todo el rato.
+
+## Una bola de fuego atraviesa la pared si va hacia el oeste
+
+<Desarrolla tema="tunelizado" />
+
+Todo lo anterior contesta a si dos cosas se tocan ahora. Un juego solo hace la pregunta en cada paso. Volvamos a *DOOM*. El *mancubus*, un monstruo de *DOOM II*, lanza bolas de fuego que miden 12 unidades de ancho y avanzan 20 por paso <F id="id-software-1997-linuxdoom-1-10" en="info.c, MT_FATSHOT" />. Al final de cada trozo de camino se mira si la bola toca alguna línea del mapa, y una pared son dos líneas, una por cada cara.
+
+<Predice
+  id="bola-de-fuego"
+  pregunta="Las bolas salen de sitios distintos hacia una pared de 16 unidades. ¿Cuántas la atraviesan?"
+  ejemplo="deteccion-de-colisiones/bola"
+  paso="ejecutar"
+>
+  <Opcion>Ninguna</Opcion>
+  <Opcion>Una de cada cinco</Opcion>
+  <Opcion correcta>Depende de si van hacia el este o hacia el oeste</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deteccion-de-colisiones/bola" paso="ejecutar" />
+
+Hacia el este, donde la $x$ crece, ninguna. Hacia el oeste, una de cada cinco.
+
+  </Respuesta>
+</Predice>
+
+Una bola de 12 que da saltos de 20 deja sin mirar 8 unidades en cada salto. Si la línea cae ahí, para el juego la bola estaba a un lado y luego al otro, y en ninguno de los dos momentos había pared. Con una sola línea se colarían 8 de cada 20, el 40 % de la primera fila. A esto se le llama <Define id="tunelizado">tunelizado</Define>. La segunda cara da otra oportunidad, y por eso el resultado depende del grosor de una manera tan rara. Con 8 unidades los huecos de una línea los tapa la otra, y con 24 no.
+
+La diferencia entre el este y el oeste es una errata. Los programadores conocían el problema, y si algo avanza más de 15 unidades por paso hacen primero medio camino, comprueban, y luego el otro medio. Pero la condición es `xmove > MAXMOVE/2 || ymove > MAXMOVE/2` <F id="id-software-1997-linuxdoom-1-10" en="p_mobj.c, P_XYMovement" />. Hacia el oeste `xmove` vale −20, que no es mayor que 15, y el camino se hace de un salto.
+
+El cohete avanza lo mismo y mide 22, así que no se deja nada <F id="id-software-1997-linuxdoom-1-10" en="info.c, MT_ROCKET" />. La cuenta general es esa. Lo que recorre en un paso no puede ser más que lo que miden juntos el cuerpo y la pared.
+
+### Un suelo fino aguanta menos velocidad de la que parece
+
+Con una pelota de 20 centímetros de ancho y un suelo de 10, la cuenta es algo peor. No basta con encontrarla dentro del suelo. Si su centro ha pasado de la mitad, el camino más corto para sacarla es hacia abajo, y la fase estrecha la empuja al otro lado.
+
+<Ecuacion id="ec-velocidad-segura" />
+
+Son 9 metros por segundo, lo que lleva una pelota que cae desde cuatro metros. Catto ha contado cuatro maneras de tratar el problema <F id="15_pap_2013_catto_continuous_collision_gdc" en="pp. 4–9" />, y la primera es no hacer nada. A veces es lo correcto, porque nadie se fija en si dos escombros se atraviesan.
+
+La segunda es engordar el suelo por abajo, donde no se ve, y limitar la velocidad. Es lo primero que se debe probar. Dar pasos más cortos tiene el mismo efecto y cuesta más, porque se repite toda la simulación.
+
+La tercera son los contactos especulativos. En lugar de esperar a que la pelota toque el suelo, se crea el contacto cuando todavía está en el aire, y en vez de pedir que no se acerque se le pide que en este paso no recorra más que el hueco que queda:
+
+<Codigo ejemplo="deteccion-de-colisiones/atravesar" archivo="atravesar.cpp" region="especulativo" />
+
+<Salida ejemplo="deteccion-de-colisiones/atravesar" paso="ejecutar" />
+
+Las columnas segunda y tercera son iguales porque un suelo de un metro y dar cuatro trozos multiplican por cuatro la misma cuenta. La cuarta no falla a ninguna velocidad. Tiene dos pegas <F id="15_pap_2013_catto_continuous_collision_gdc" en="p. 7" />. La pelota llega al suelo ya frenada, así que hay que guardar la velocidad que traía si tiene que botar. Y se decide con lo que está más cerca al empezar el paso, que puede no ser con lo que va a chocar:
+
+<Codigo ejemplo="deteccion-de-colisiones/formas" archivo="fantasma.cpp" region="fantasma" />
+
+<Salida ejemplo="deteccion-de-colisiones/formas" paso="fantasma" />
+
+La pelota iba a pasar a 20 centímetros de la caja. El contacto con la esquina la frena y la desvía 19 centímetros hacia fuera, como si allí hubiera una pared invisible.
+
+<Instrumento id="ins-tunelizado" />
+
+## Acercarse poco a poco es lento cuando ya se está cerca
+
+<Desarrolla tema="tiempo-de-impacto" />
+
+La cuarta manera es averiguar en qué instante del paso empiezan a tocarse. Se llama <Define id="tiempo-de-impacto">tiempo de impacto</Define>. Con una pelota y un suelo es una división. Con dos cajas que además giran no hay una fórmula, y se busca probando.
+
+Una forma segura de probar es avanzar solo lo que se pueda sin chocar. GJK da la distancia, y también se sabe lo más deprisa que puede moverse cualquier punto de los dos cuerpos, sumando lo que avanza el centro y lo que añade el giro en el punto más alejado. La distancia dividida entre esa velocidad es un tiempo en el que no puede haber choque. Se avanza eso, se vuelve a medir y se repite. Es el avance conservador <F id="15_pap_2013_catto_continuous_collision_gdc" en="pp. 14 y 15" />.
+
+<Codigo ejemplo="deteccion-de-colisiones/impacto" archivo="impacto.cpp" region="avance" />
+
+En el programa hay un palo de un metro casi pegado al suelo por una punta y levantado por la otra. Gira alrededor de la punta baja, y la que choca es la alta.
+
+<Predice
+  id="mas-cerca"
+  pregunta="Con la punta baja a 10 milímetros del suelo hacen falta 51 vueltas. ¿Y con la punta a 5?"
+  ejemplo="deteccion-de-colisiones/impacto"
+  paso="ejecutar"
+>
+  <Opcion>La mitad, porque está más cerca</Opcion>
+  <Opcion>Las mismas</Opcion>
+  <Opcion correcta>El doble</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deteccion-de-colisiones/impacto" paso="ejecutar" />
+
+Cuanto más cerca está la punta que no se mueve, más despacio se avanza.
+
+  </Respuesta>
+</Predice>
+
+La distancia que cuenta es la de la punta baja, que no va a chocar. La velocidad es la de la punta alta. En cada vuelta se avanzan 10 milímetros divididos entre una velocidad pensada para otro punto, y con la mitad de distancia hacen falta el doble de pasos. En un juego, un palo cae así cada vez que alguien tira un arma al suelo.
+
+La otra columna trata la separación como una función del tiempo y busca dónde vale cero. Al empezar el paso, la punta alta está por encima del suelo, y al acabar, por debajo. En algún momento ha pasado por cero. Se mira a la mitad del paso, y según esté encima o debajo se descarta una mitad del tiempo o la otra:
+
+<Codigo ejemplo="deteccion-de-colisiones/impacto" archivo="impacto.cpp" region="biseccion" />
+
+Cada vuelta deja la mitad de lo que había, y con una docena basta para saber el instante con cuatro decimales, esté la otra punta donde esté. Para poder hacerlo hay que dejar que la separación sea negativa, y GJK no da distancias negativas. Se usa el eje separador que había al empezar y se mide a lo largo de él. Catto alterna esto con otro método que tira una recta entre los dos extremos, que acierta antes cuando el movimiento es casi recto <F id="15_pap_2013_catto_continuous_collision_gdc" en="pp. 20–34" />.
+
+Tiene un punto ciego, y está en la última línea de la salida. Un palo que gira 5,5 radianes en un paso, casi una vuelta, empieza por encima del suelo y acaba por encima del suelo. En medio ha estado 77 centímetros por debajo. Como los dos extremos tienen el mismo signo, se da por bueno que no ha chocado. Catto lo sabe, y prefiere no pagar lo que costaría mirarlo, porque dice que en un juego nadie lo nota <F id="15_pap_2013_catto_continuous_collision_gdc" en="p. 40" />.
+
+Queda decidir qué hacer con el instante. Si se deja el cuerpo ahí hasta el paso siguiente, pierde un trozo de tiempo y se ve un tirón. Si se simula el resto del paso desde ahí, el movimiento es continuo, y con muchos choques en el mismo paso el coste se dispara <F id="15_pap_2013_catto_continuous_collision_gdc" en="p. 9" />. *Diablo III* hacía lo segundo, y solo entre lo que se mueve y lo que está quieto <F id="15_pap_2013_catto_continuous_collision_gdc" en="p. 10" />. Un muñeco lanzado contra la pared se queda dentro de la sala, y dos muñecos lanzados uno contra otro se pueden cruzar en el aire sin tocarse.
+
+## Ejercicios
+
+<Ejercicio id="dos-arboles" titulo="Dos árboles para las mismas cinco cajas" tipo="lapiz">
+
+Hay cinco cubos de un metro en fila. Empiezan en 0, 2, 4, 20 y 22 metros. Una caja de $L$ metros de largo que contenga varios mide $4L + 2$ metros cuadrados.
+
+Dos árboles los agrupan así:
+
+- El primero junta el 1 con el 2, a esos dos con el 3, y al 4 con el 5.
+- El segundo junta el 1 con el 2, el 3 con el 4, esos dos grupos entre sí, y al final el 5.
+
+1. ¿Cuánto suman los nodos de dentro de cada árbol?
+2. Un rayo toca la caja de la raíz. ¿Cuántas cajas mirará de media en cada árbol?
+3. Llega otro cubo, que empieza en el metro 9. ¿Junto a quién hay que ponerlo en el primer árbol?
+
+<Pista>
+
+Para la segunda, cada nodo de dentro que se toca añade dos cajas por mirar. La probabilidad de tocarlo, si ya se ha tocado la raíz, es su área partida por la de la raíz.
+
+</Pista>
+
+<Pista>
+
+En la tercera, suma siempre el área del nodo nuevo y lo que crecen los que quedan encima. El hermano no tiene por qué ser un cubo.
+
+</Pista>
+
+<Solucion>
+
+1. El primero suma 144. La raíz mide 23 metros de largo y 94 metros cuadrados, el grupo de tres 22, y las dos parejas 14 cada una. El segundo suma 264, porque juntar el 3 con el 4 hace una caja de 17 metros, casi toda vacía.
+2. La raíz se mira siempre, y después dos por cada nodo tocado. Son 1 + 2 · 144/94 = 4,1 y 1 + 2 · 264/94 = 6,6.
+3. Junto al grupo de los tres primeros. El nodo nuevo va de 0 a 10 y mide 42, y la raíz no crece. Junto al cubo 3 parece mejor, porque el nodo nuevo mide solo 26, pero el grupo de tres pasa de 5 metros a 10 y crece 20, y son 46. Junto al 4 y el 5 son 58.
+
+Quien se fija solo en el nodo nuevo elige el cubo 3. Lo que se añade más arriba no se ve si no se busca.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="hasta-que-velocidad" titulo="¿Hasta qué velocidad aguanta el suelo?" tipo="instrumento">
+
+Con la fórmula del suelo puedes cambiar el radio, el grosor y los pasos por segundo.
+
+1. Una pelota de ping-pong tiene 2 centímetros de radio y cae sobre un tablero de 2. A 60 pasos por segundo, ¿qué velocidad aguanta? ¿Desde qué altura la lleva al caer?
+2. Tiene que aguantar un remate de 30 metros por segundo. ¿Cuántos pasos hacen falta?
+3. Una bala de medio centímetro de radio va a 900 metros por segundo contra una pared de 20 centímetros. ¿Cuántos harían falta?
+
+<Ecuacion id="ec-velocidad-segura" />
+
+<Pista>
+
+Al caer desde una altura $h$ se llega con una velocidad $\sqrt{2\,g\,h}$, y $g$ vale 9,8.
+
+</Pista>
+
+<Solucion>
+
+1. 1,8 metros por segundo. Los lleva al caer desde 17 centímetros, así que casi cualquier bote la puede dejar debajo del tablero.
+2. Mil. En cada paso solo puede recorrer 3 centímetros.
+3. 900 partido por 0,105, unos 8600 pasos por segundo. A esa velocidad conviene lanzar un rayo en lugar de mover una bala.
+
+Subir los pasos sirve cuando falta poco. Con el tablero, engordarlo por debajo hasta los 10 centímetros da 4,2 metros por segundo sin gastar nada, y para el remate hace falta un contacto especulativo o el tiempo de impacto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-saltos" titulo="La misma prueba sin ningún salto" tipo="codigo">
+
+`solapan` se ejecuta millones de veces por segundo, y el compilador la traduce con un salto por cada comparación menos la última. La mayoría de las veces acierta en la primera, pero cerca de los objetos los saltos son difíciles de adivinar.
+
+1. Escribe una versión sin saltos.
+2. ¿En qué caso puede ir más despacio que la otra?
+3. `toca`, la del rayo, divide entre la dirección. ¿Qué pasa con un rayo horizontal, que en vertical avanza 0? Pruébalo con uno que vaya justo a ras de la cara de arriba y con otro a ras de la de abajo.
+
+<Pista>
+
+`&&` promete no mirar lo segundo si lo primero es falso. `&` no promete nada, y con dos `bool` da lo mismo.
+
+</Pista>
+
+<Pista>
+
+Con los números en coma flotante de casi todas las máquinas, 1/0 da infinito y 0/0 da un NaN. Toda comparación con un NaN es falsa.
+
+</Pista>
+
+<Solucion>
+
+1. Basta con cambiar `&&` por `&`:
+
+<Codigo ejemplo="deteccion-de-colisiones/ras" archivo="solapar.cpp" region="dos" />
+
+<Salida ejemplo="deteccion-de-colisiones/ras" paso="saltos" />
+
+2. Cuando casi todas las parejas se descartan en el primer eje. La versión con saltos acaba tras una comparación bien adivinada, y la otra hace siempre las seis. Dentro de un árbol, donde se mira lo que ya está cerca, los resultados están más repartidos.
+3. Si el rayo va por el medio, las divisiones dan un menos infinito y un más infinito, y ese eje no pone ningún límite, que es lo correcto. A ras de una cara, una de las dos es 0/0:
+
+<Salida ejemplo="deteccion-de-colisiones/ras" paso="ras" />
+
+La caja cuenta como suya la cara de abajo y no la de arriba. Sale así por el orden en que `std::min` y `std::max` comparan, y al cambiar los argumentos cambia el resultado. Quien necesite que las dos cuenten tiene que tratar el 0 aparte. Además, para C++ dividir entre cero es un comportamiento indefinido también con `float` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.5, párr. 4" />. Con GCC y este procesador sale lo que dice la norma de coma flotante, un infinito.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="doscientas-balas" titulo="Doscientas balas por segundo" tipo="diseno">
+
+En una partida se disparan 200 balas por segundo en un mapa como el del barrio. Van a 900 metros por segundo y se pierden a los 50 metros. El juego da 60 pasos por segundo.
+
+1. ¿Cuántas cajas se miran por paso si cada bala es un rayo que llega en el acto?
+2. Si cada bala es un cuerpo que se mueve, ¿cuántas hay en el aire a la vez, y cuánto recorre cada una en un paso?
+3. ¿Cuál elegirías? ¿Y para una flecha que va a 60 metros por segundo y cae?
+
+<Pista>
+
+El programa del árbol dice cuántas cajas mira un disparo de 50 metros.
+
+</Pista>
+
+<Solucion>
+
+1. Son 64 cajas por rayo y poco más de tres rayos por paso, 213 cajas. No se nota.
+2. Una bala tarda 0,056 segundos en recorrer 50 metros, así que hay unas once en el aire. En cada paso recorre 15 metros. Su caja, contando el recorrido, tiene 15 metros de largo, y casi siempre va en diagonal, con lo que se solapa con muchísimas cosas. Con todas ellas hay que calcular el tiempo de impacto.
+3. Para la bala, el rayo. Nadie ve llegar una bala a 50 metros en tres fotogramas. La flecha tarda casi un segundo en recorrer lo mismo, se ve en el aire y su blanco se puede apartar, así que tiene que moverse. Avanza un metro por paso. Se puede lanzar en cada paso un rayo desde donde estaba hasta donde está, que tiene en cuenta que cae y no se salta nada, y cuesta muy poco porque el rayo mide un metro.
+
+El rayo por paso trata la flecha como un punto. Con algo grueso, como una granada, un rayo puede colarse por una rendija por la que la granada no cabe, y hace falta el tiempo de impacto con su forma.
+
+</Solucion>
+
+</Ejercicio>

@@ -41,7 +41,13 @@ export const viajes = ({
           },
         ];
       }
-      default:
+      case 'cola-llena':
+      case 'entra':
+      case 'llega':
+      case 'nada-que-hacer':
+      case 'no-existe':
+      case 'sale':
+      case 'se-olvida':
         return [];
     }
   });

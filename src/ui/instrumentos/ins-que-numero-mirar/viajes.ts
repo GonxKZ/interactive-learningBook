@@ -4,11 +4,11 @@ import type { Estado, Suceso } from '#dominio/instrumentos/ins-que-numero-mirar/
 import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
 import { enMib } from './geometria.ts';
 
-type Paso = {
+interface Paso {
   readonly sucesos: PropsDeVista<typeof mesaDeQueNumeroMirar>['sucesos'];
   readonly anterior: Estado;
   readonly estado: Estado;
-};
+}
 
 /** Los trozos que ve una copia y que un paso antes no existían, con el que había en su sitio. */
 function estrenados({ anterior, estado }: Paso, proceso: number): readonly (readonly [number, number])[] {

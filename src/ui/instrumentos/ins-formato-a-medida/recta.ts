@@ -225,7 +225,7 @@ export function trozoDe(estado: Estado): Trozo | null {
   const zona = magnitud === null || seSale ? null : zonaDe(formato, magnitud);
   const desde = zona?.desde ?? potenciaDeDos(mayor);
   const hasta = zona?.hasta ?? potenciaDeDos(mayor + 1);
-  const enElHueco = zona !== null && zona.desde.n === 0n && !formato.subnormales;
+  const enElHueco = zona?.desde.n === 0n && !formato.subnormales;
   const total = enElHueco ? 1 : 2 ** formato.fraccion;
   const paso = dividir(restar(hasta, desde), racional(BigInt(total)));
   const cuantos = total <= ENTERO_HASTA ? total : AMPLIADO;

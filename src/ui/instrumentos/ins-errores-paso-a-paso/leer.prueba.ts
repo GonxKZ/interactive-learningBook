@@ -45,6 +45,6 @@ describe('leer un programa', () => {
 
   it('lo que la mesa no sabe ejecutar no se adivina', () => {
     const suyo = leerPrograma('char *a = calloc(3, 8);');
-    expect(suyo).toEqual({ error: expect.stringMatching(/^La línea 1 no se entiende\. /u) });
+    expect('error' in suyo ? suyo.error : null).toMatch(/^La línea 1 no se entiende\. /u);
   });
 });

@@ -157,7 +157,7 @@ describe('la página que está entrando', () => {
   it.each([
     [3, 'PML4', '170, ya usado', 'del 47 al 39', 'el mismo número aquí pasa', 'tabla-3-0'],
     [2, 'PDPT', '341, el que toca ahora', 'del 38 al 30', 'aquí y en los pisos de encima', 'tabla-2-170'],
-    [1, 'PD', '171, sin usar todavía', 'del 29 al 21', 'aquí y en los pisos de encima', `${pd ?? ''}`],
+    [1, 'PD', '171, sin usar todavía', 'del 29 al 21', 'aquí y en los pisos de encima', pd ?? ''],
     [0, 'PT', '344, sin usar todavía', 'del 20 al 12', 'aquí y en los pisos de encima', null],
   ])('el número %i es el de la %s', (piso, siglas, valor, bits, comparte, tabla) => {
     const numero = de(`la-que-entra/numero-${piso}`);

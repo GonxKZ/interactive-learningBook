@@ -29,7 +29,10 @@ export const viajes = ({ sucesos }: { readonly sucesos: readonly Suceso[] }): re
             tramo: [0.5, 1],
           },
         ];
-      default:
+      case 'nada-por-llegar':
+      case 'no-admite':
+      case 'no-existe':
+      case 'ya-rota':
         return [];
     }
   });

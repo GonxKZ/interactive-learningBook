@@ -31,8 +31,8 @@ type Props = PropsDeVista<typeof mesaDeMaquinas>;
 type Con = Pick<Props, 'estado' | 'pieza'>;
 
 /** Una medida que se cuenta en letras. */
-const enLetras = <Nombre extends '--papelito' | '--tapa'>(
-  nombre: Nombre,
+const enLetras = (
+  nombre: '--papelito' | '--tapa',
   cuantas: number,
 ): CSSProperties & Readonly<Partial<Record<`--${string}`, number>>> => ({ [nombre]: cuantas });
 

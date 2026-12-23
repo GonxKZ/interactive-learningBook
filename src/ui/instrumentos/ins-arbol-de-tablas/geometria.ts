@@ -145,8 +145,7 @@ export function dibujar(estado: Estado): {
   const tablas = estado.tablas.map((tabla): TablaDibujada => {
     const suyos = renglones.filter(({ pagina }) => mismaTabla(tablaDe(pagina, tabla.piso), tabla));
     const lineas = lineasDibujadas(estado, tabla, suyos);
-    const seMira =
-      tarea !== null && tarea.piso === tabla.piso && mismaTabla(tablaDe(tarea.pagina, tabla.piso), tabla);
+    const seMira = tarea?.piso === tabla.piso && mismaTabla(tablaDe(tarea.pagina, tabla.piso), tabla);
     const linea = seMira ? lineaDe(tarea.pagina, tabla.piso) : 0;
     return {
       id: idDeTabla(tabla),

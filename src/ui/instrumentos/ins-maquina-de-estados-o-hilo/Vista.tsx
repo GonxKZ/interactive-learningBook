@@ -191,7 +191,7 @@ function Par(props: De) {
       <p className="par__llegan" {...pieza(raiz)}>
         <span>Por llegar</span>
         <span className="par__cola banco__desliza">
-          {[...conversacion.pendientes].map((byte, lugar, { length }) => (
+          {Array.from(conversacion.pendientes).map((byte, lugar, { length }) => (
             // El último es siempre el mismo: al coger uno, los demás se adelantan.
             <i key={length - lugar}>{byte}</i>
           ))}

@@ -7,7 +7,9 @@ import type { Ancho, Instruccion } from '#dominio/laboratorios/lab04/errores/pro
 /** Más líneas ya no enseñan nada, y no se pueden seguir. */
 export const LINEAS_COMO_MUCHO = 24;
 
-type Error = { readonly error: string };
+interface Error {
+  readonly error: string;
+}
 
 const V = String.raw`([A-Za-z_]\w*)`;
 const PUNTERO = String.raw`(?:(?:char|uint8_t|void)\s*\*\s*)?`;

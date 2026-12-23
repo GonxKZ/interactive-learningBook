@@ -9,7 +9,9 @@ export const COMO_MUCHO = { estados: 10, transiciones: 24 } as const;
 const LETRAS = 12;
 const EJEMPLO = 'verde, dentro de funcionando: tiempo a ámbar';
 
-type Mal = { readonly error: string };
+interface Mal {
+  readonly error: string;
+}
 const mal = (error: string): Mal => ({ error });
 
 export function escribirMaquina({ estados, transiciones }: Maquina): string {

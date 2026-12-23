@@ -76,7 +76,7 @@ describe('los ajustes', () => {
     ),
   )('$id: se lee lo que se pone, y la escena empieza cumpliendo lo suyo', (ajuste, valor) => {
     for (const otro of ajustes) {
-      if (otro.clase !== 'elegir' || ajuste.clase !== 'elegir') continue;
+      if (otro.clase !== 'elegir') continue;
       for (const { valor: suyo } of otro.opciones) {
         const puesta = ajuste.poner(otro.poner(libre, suyo), valor);
         expect(ajuste.leer(puesta)).toBe(valor);

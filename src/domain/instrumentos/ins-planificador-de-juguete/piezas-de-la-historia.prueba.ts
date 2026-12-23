@@ -10,7 +10,7 @@ const final = (escena: string, historia: 0 | 1): Estado => {
 };
 const dice = (estado: Estado, id: string) => {
   const pieza = examinar(estado, id);
-  return pieza === null ? null : `${pieza.nombre}: ${pieza.valor ?? ''}. ${pieza.explicacion}`;
+  return pieza === null ? null : `${pieza.nombre}: ${pieza.valor}. ${pieza.explicacion}`;
 };
 
 describe('un rato de procesador cuenta por qué empieza y por qué acaba', () => {

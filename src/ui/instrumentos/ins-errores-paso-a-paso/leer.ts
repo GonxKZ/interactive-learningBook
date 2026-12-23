@@ -14,7 +14,9 @@ export const LINEAS_COMO_MUCHO = 12;
 export const BYTES_COMO_MUCHO = 1024;
 export const LETRAS_COMO_MUCHO = 120;
 
-type Error = { readonly error: string };
+interface Error {
+  readonly error: string;
+}
 
 const NOMBRE = String.raw`([A-Za-z_]\w*)`;
 const DECLARA = String.raw`(char\s*\*\s*)?`;

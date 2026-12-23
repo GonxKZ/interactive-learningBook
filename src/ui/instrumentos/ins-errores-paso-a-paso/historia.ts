@@ -71,7 +71,7 @@ export interface Distancia {
 /** De dónde salen los bytes malos que se leen en una línea: la última que se equivocó antes de escribirlos. */
 function causaDeLoLeido(programa: Programa, estado: Estado): number | null {
   const objeto = usadoEn(programa, estado.paso);
-  if (estado.salida === null || objeto === null || objeto.muere !== null) return null;
+  if (estado.salida === null || objeto?.muere !== null) return null;
   const historia = historiaDe(programa);
   for (let byte = 0; byte < Math.min(estado.salida.length, objeto.bytes); byte++) {
     if (autoriaDe(programa, estado, objeto.en + byte) !== 'ajeno') continue;

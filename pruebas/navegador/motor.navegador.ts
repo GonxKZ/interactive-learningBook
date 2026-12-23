@@ -704,8 +704,7 @@ test('lo que hace falta para cortar se compila antes que afinar la imagen', asyn
   });
   await cambiar(page, ['WebGL2RenderingContext', 'linkProgram'], (enlazar, programa) => {
     // Las imágenes que llevaba pintadas al encargar cada programa. Mientras se crea el motor, ninguna.
-    const { motor } = window as { motor?: Motor };
-    window.trabajo.push(motor?.cuentas.imagenes ?? 0);
+    window.trabajo.push('motor' in window ? window.motor.cuentas.imagenes : 0);
     return enlazar(programa);
   });
   await abrir(page);

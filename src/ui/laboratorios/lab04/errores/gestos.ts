@@ -110,7 +110,7 @@ export function lineasPosibles({
 }: EstadoDeErrores): readonly AccionDeErrores[] {
   if (puestos.every(({ parado }) => parado) || programa[hechas - 1]?.tipo === 'terminar') return [];
   const usadas = new Set(Object.keys(verdad.variables));
-  const nueva = [...LETRAS].find((letra) => !usadas.has(letra));
+  const nueva = Array.from(LETRAS).find((letra) => !usadas.has(letra));
   const deUna = (variable: string): readonly Instruccion[] => {
     const suyo = verdad.bloques.find(({ nombre }) => nombre === verdad.variables[variable]);
     if (suyo === undefined) return [];

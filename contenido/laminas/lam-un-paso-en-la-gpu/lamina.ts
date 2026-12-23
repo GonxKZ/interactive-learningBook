@@ -10,7 +10,7 @@ const tarda = (milisegundos: string, matiz: string): Cifra => ({
   matiz,
 });
 
-const EN_CALMA = 'medido en la RTX 4070 de este portátil';
+const EN_ESTA = 'medido en la RTX 4070 de este portátil';
 
 const lamina: Lamina = {
   id: 'lam-un-paso-en-la-gpu',
@@ -41,7 +41,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Cada hilo quita los decimales a `x` y a `y` de una partícula y saca el número de su celda.',
       porQue: 'Después se va a ordenar por ese número.',
-      cifras: [tarda('0,03', EN_CALMA)],
+      cifras: [tarda('0,03', EN_ESTA)],
     },
     {
       id: 'celdas-y-numeros',
@@ -60,7 +60,7 @@ const lamina: Lamina = {
       queEs: 'El radix sort de CUB, sobre los bits que hacen falta para escribir la celda más alta.',
       porQue: 'Las de una misma celda tienen que quedar seguidas y en el orden que traían.',
       detalle: ['Tarda lo mismo estén como estén las partículas.'],
-      cifras: [tarda('0,15', EN_CALMA)],
+      cifras: [tarda('0,13', EN_ESTA)],
       termino: 'ordenacion-estable',
     },
     {
@@ -72,7 +72,7 @@ const lamina: Lamina = {
       queEs: 'El hilo i trae la partícula que va en el sitio i y copia sus cinco números.',
       porQue: 'Así las vecinas están juntas en la memoria cuando se leen.',
       detalle: ['Solo mueve datos. Trayendo solo `x` e `y`, tarda la cuarta parte.'],
-      cifras: [tarda('0,2', EN_CALMA)],
+      cifras: [tarda('0,17', EN_ESTA)],
     },
     {
       id: 'ordenadas',
@@ -90,7 +90,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Cada hilo compara su celda con la de la anterior y, si cambia, apunta dónde empieza.',
       porQue: 'Para recorrer una celda hay que saber de dónde a dónde va.',
-      cifras: [tarda('0,03', EN_CALMA)],
+      cifras: [tarda('0,03', EN_ESTA)],
     },
     {
       id: 'inicio',
@@ -117,7 +117,7 @@ const lamina: Lamina = {
       queEs: 'Cada hilo suma los empujones de las que tiene cerca y mueve su partícula.',
       porQue: 'Es lo que se quería calcular. Los otros cuatro kernels preparan este.',
       cifras: [
-        tarda('0,2', EN_CALMA),
+        tarda('0,19', EN_ESTA),
         {
           nombre: 'Mira',
           valor: '37 partículas',

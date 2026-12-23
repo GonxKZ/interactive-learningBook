@@ -2571,7 +2571,7 @@ const c25 = planificar({
     {
       id: 'donde-va-el-tiempo-de-un-paso',
       compromiso:
-        'Cuánto tarda cada kernel de un paso con un millón de partículas (fuerzas, unos 0,2 ms; reunir, casi lo mismo; ordenar, 0,15) y cuál conviene mejorar primero.',
+        'Cuánto tarda cada kernel de un paso con un millón de partículas (unos 0,2 ms las fuerzas, casi lo mismo reunir y 0,13 ordenar) y cuál conviene mejorar primero.',
     },
     {
       id: 'tiempos-totales-con-copias',

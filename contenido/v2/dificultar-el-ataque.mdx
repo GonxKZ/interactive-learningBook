@@ -39,14 +39,14 @@ Quien ataca quiere acabar ejecutando lo que él elija. Szekeres y otros ordenaro
 | Qué tiene que ocurrir | Quién lo estorba |
 |---|---|
 | Un índice o un puntero se sale de su objeto y el programa escribe con él | Comprobar que cabe |
-| Lo escrito cae sobre una dirección a la que el programa va a saltar | Nadie, de lo que se cuenta en este capítulo |
+| Lo escrito cae sobre una dirección a la que el programa va a saltar | Que no se pueda escribir donde está |
 | El valor que queda es la dirección que le conviene | Colocar el programa al azar |
 | El programa salta con esa dirección | El canario, la pila sombra y la vigilancia de los destinos |
 | Lo que hay allí se ejecuta | Las páginas que no se pueden ejecutar |
 
 </Comparativa>
 
-Basta con que falle uno, pero no da igual cuál. Si se corta el primero, la escritura no ocurre y el dato que había al lado sigue como estaba, así que esa defensa *impide* el error. Las demás llegan cuando ya se ha escrito, y lo que hacen es que sea más difícil sacarle provecho a un error que ha ocurrido igual.
+Basta con que falle uno, pero no da igual cuál. Si se corta el primero, la escritura no ocurre y el dato que había al lado sigue como estaba, así que esa defensa *impide* el error. Las demás se ponen en medio cuando el programa ya está escribiendo donde no debe, y lo que hacen es que sea más difícil sacarle provecho a un error que ha ocurrido igual.
 
 La diferencia se nota en dos sitios. Uno es que el programa muere. A un servicio que muere cada vez que le mandan un nombre largo lo puede tirar cualquiera, tantas veces como quiera, y aunque sea mejor que dejarlo entrar sigue siendo una avería.
 
@@ -66,7 +66,7 @@ En <C id="llamadas-y-pila" /> lo viste parar un desbordamiento. Aquí está lo q
 
 El número sale de `fs:40`, que es un sitio propio de cada <T id="hilo">hilo</T>. Allí lo dejó la biblioteca de C al arrancar, y es distinto en cada ejecución, porque si fuera siempre el mismo quien desborda el array podría escribir encima el valor correcto y seguir.
 
-Mira también lo que no cambia. `donde_me_digan` sale igual en las dos capas. <Epi c="implementacion">La opción que usa Ubuntu, `-fstack-protector-strong`, solo pone canario en las funciones que tienen un array propio o que le dan a otra la dirección de una variable suya.</Epi> Con esa regla cuesta muy poco, menos de un 1 % de media según los datos que reunieron Szekeres y sus coautores <F id="04-paper-2013-szekeres-sok-2013" en="pág. 12, §VIII.B" />.
+Mira también lo que no cambia. `donde_me_digan` sale igual en las dos capas. <Epi c="implementacion">La opción que usa Ubuntu, `-fstack-protector-strong`, solo pone canario en las funciones que tienen un array propio o que le dan a otra la dirección de una variable suya.</Epi> Así el gasto se queda en las funciones que se pueden desbordar. Los canarios que se usaban en 2013 ya costaban de media menos de un 1 % <F id="04-paper-2013-szekeres-sok-2013" en="pág. 12, §VIII.B" />.
 
 ### También cambia de sitio las variables
 
@@ -146,7 +146,7 @@ Se le pasa `Penelope1`, de nueve letras, las dos veces. Primero con `memcpy` y d
 
 <Salida ejemplo="dificultar-el-ataque/campo" paso="strcpy" />
 
-`memcpy` ha dejado pasar un administrador nuevo. <Epi c="implementacion">Para las copias de bytes, la biblioteca de C toma como límite el final de la ficha entera, porque hay programas correctos que copian varios miembros de una vez. Para las de texto toma el final del miembro.</Epi>
+`memcpy` ha dejado pasar un administrador nuevo. <Epi c="implementacion">Para las copias de bytes, la biblioteca de C toma como límite el final de la ficha entera, porque hay programas correctos que copian varios miembros de una vez. Para las de texto, con el 3 que trae Ubuntu, toma el final del miembro.</Epi>
 
 Las dos protecciones vienen puestas en el GCC de Ubuntu, y en otro sistema puede que no. Se le puede preguntar:
 
@@ -277,7 +277,11 @@ Y leer una es más fácil de lo que suena. Vale un <T id="desbordamiento-de-bufe
 
 <Desarrolla tema="flujo-de-control" />
 
-Queda el momento de saltar. En un programa hay dos clases de saltos cuyo destino sale de la memoria, los `ret` y las llamadas a través de un <T id="puntero-a-funcion">puntero a función</T>. Las demás llevan el destino escrito en la propia instrucción, en una página que no se puede cambiar, así que ahí no hay nada que se pueda estropear con una escritura. Comprobar esas dos clases antes de saltar se llama *integridad del flujo de control*, y por sus siglas en inglés, CFI.
+Queda el momento de saltar. Una llamada a otra función del mismo archivo lleva el destino escrito en la propia instrucción, en una página que no se puede cambiar, así que ahí no hay nada que se pueda estropear con una escritura. Los saltos que se pueden torcer son los que leen el destino de la memoria.
+
+Unos se protegen quitando el permiso de escribir donde está ese destino. Es lo que pasa con las funciones de las bibliotecas. Cada llamada a `puts` salta a lo que diga su casilla de la <T id="got" adelanto="tabla en la memoria con la dirección de cada función de fuera que usa el programa">GOT</T>, y en <C id="del-archivo-al-proceso" /> viste que el cargador rellena esa tabla al arrancar, la deja de solo lectura y un programa que intenta cambiarla muere. En Ubuntu viene puesto.
+
+Con otros dos no se puede, porque el programa necesita escribirlos mientras funciona. Son los `ret` y las llamadas a través de un <T id="puntero-a-funcion">puntero a función</T>. Para esos queda comprobar el destino justo antes de saltar, que se llama *integridad del flujo de control*, y por sus siglas en inglés, CFI.
 
 ### Una segunda pila para las vueltas
 
@@ -311,7 +315,7 @@ Clang sabe comprobarlo con `-fsanitize=cfi-icall`. <Epi c="implementacion">Pone 
 
 <Salida ejemplo="dificultar-el-ataque/destinos" paso="otro-tipo" />
 
-`SIGILL` es la señal de instrucción ilegal. Cuando la comprobación falla, el programa ejecuta a propósito una que no existe.
+`SIGILL` es la señal de instrucción ilegal. Cuando la comprobación falla, el programa ejecuta a propósito una que está solo para fallar.
 
 <Predice
   id="mismo-tipo"

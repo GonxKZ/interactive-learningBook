@@ -1,0 +1,29 @@
+{
+  "id": "clausuras/abierta-y-cerrada",
+  "huella": "3553b7c19b9ffc97a839915709e776bce702c37596852cef15098dba4e61f4df",
+  "huellas": {
+    "manifiesto": "50e9137d237848b70d7957aa478ac77181c92f77a9044ebc0c710d23d0857407",
+    "archivos": [
+      {
+        "nombre": "upvalue.py",
+        "huella": "55c5e47779f2045d3e67788f90a6a615f98e9b69d7ea540ba1e99f54bb04e629"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:30:50.799Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "vida",
+      "orden": "python3 upvalue.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n abierto, mira la ranura 0 | pila [0]\nn abierto, mira la ranura 0 | pila [1]\nn cerrado, con un 1 dentro | pila []\nn cerrado, con un 2 dentro | pila [70, 71]\n",
+      "errores": ""
+    }
+  ]
+}

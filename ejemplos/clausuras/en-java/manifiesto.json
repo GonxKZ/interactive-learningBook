@@ -1,0 +1,55 @@
+{
+  "id": "clausuras/en-java",
+  "titulo": "Una lambda de Java por dentro",
+  "archivos": [
+    "Lambdas.java",
+    "Instancias.java",
+    "NoCambia.java",
+    "Caliente.java"
+  ],
+  "pasos": [
+    {
+      "id": "javap",
+      "titulo": "Los métodos que añade el compilador",
+      "orden": "javac Lambdas.java && javap -c -p Lambdas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lambda$recuerda$1"
+        }
+      }
+    },
+    {
+      "id": "instancias",
+      "titulo": "Cuándo hay un objeto nuevo",
+      "orden": "javac Instancias.java && java Instancias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 bytes por evaluación"
+        }
+      }
+    },
+    {
+      "id": "no-cambia",
+      "titulo": "Capturar una variable que cambia",
+      "orden": "LC_ALL=C javac -J-Duser.language=en NoCambia.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "effectively final"
+      }
+    },
+    {
+      "id": "caliente",
+      "titulo": "El mismo objeto, un rato después",
+      "orden": "javac Caliente.java && java -Xbatch Caliente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 bytes por clausura"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

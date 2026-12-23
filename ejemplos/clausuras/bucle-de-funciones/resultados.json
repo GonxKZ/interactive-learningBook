@@ -1,0 +1,42 @@
+{
+  "id": "clausuras/bucle-de-funciones",
+  "huella": "0856cd479831d5cf60d886c7bd168eab7b0bd6a01c9158e2efa9aff6d7c1de54",
+  "huellas": {
+    "manifiesto": "6cb91110073419e9fbcc66501fb51433fd4ce20979fa447ff845ddc836b0a170",
+    "archivos": [
+      {
+        "nombre": "tarde.py",
+        "huella": "a1e40bdbadf570f9679243dade6969c00b45a653b291e279af6c275203bf0a00"
+      },
+      {
+        "nombre": "bucle.mjs",
+        "huella": "68d430418fcf98162d0bd3f0de79347f38e24cfdbdcf4aa8e2c5e2543f8e6c06"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:30:52.729Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tarde",
+      "orden": "python3 tarde.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres botones: [2, 2, 2]\ndespués de i = 100: [100, 100, 100]\ncon_parametro [0, 1, 2]\ncon_fabrica [0, 1, 2]\ncon_partial [0, 1, 2]\n",
+      "errores": ""
+    },
+    {
+      "id": "js",
+      "orden": "node bucle.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con var: [ 3, 3, 3 ]\ncon let: [ 0, 1, 2 ]\n",
+      "errores": ""
+    }
+  ]
+}

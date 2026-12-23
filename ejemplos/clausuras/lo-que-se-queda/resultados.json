@@ -1,0 +1,84 @@
+{
+  "id": "clausuras/lo-que-se-queda",
+  "huella": "64732bad56778a71dffb61314a9136a5bfd3d44b3c2606b080c5929bb0b879d8",
+  "huellas": {
+    "manifiesto": "0d6067130dac8127a5a3c36e4df5f7c0dfe9c80dcb86a538b2c7d6467f1b815f",
+    "archivos": [
+      {
+        "nombre": "retiene.py",
+        "huella": "f22dc54e22d35cb1c28eb1dcf60489e82228fbd34e158725e5f75aaf6b3d445a"
+      },
+      {
+        "nombre": "Ventana.java",
+        "huella": "e1027e9f467aaa437fb5fee5a212553da6e542e95fec2892779a21a7b29082c5"
+      },
+      {
+        "nombre": "Prueba.java",
+        "huella": "e1a2027fba01c0a1ab54ba1e80224a51b3bfb9a30a1e84b95c9bb2b49caac40f"
+      },
+      {
+        "nombre": "vecinas.mjs",
+        "huella": "658553d442fdae92e26fcfb59413b046c8a29de9f2681c3a10c5942d99dabc56"
+      },
+      {
+        "nombre": "vecinas.py",
+        "huella": "9e731dfd836ae3974f24caad50ed95316cd8b8440ba91703b5d870b3aae1e241"
+      },
+      {
+        "nombre": "tick.py",
+        "huella": "dffac9fb9a93d64b6a58d0f5537f48053db8f875ecd8879a31b473033651069a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:32:38.381Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "retiene",
+      "orden": "python3 retiene.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guarda_la_caja: responde 1000000 y siguen ocupados 40.0 millones de bytes\nguarda_el_numero: responde 1000000 y siguen ocupados 0.0 millones de bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Ventana.java Prueba.java && java Prueba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el campo: «cierra editor», y la ventana sigue en memoria\ncon una copia: «cierra editor», y la ventana ya no está\n",
+      "errores": ""
+    },
+    {
+      "id": "vecinas-js",
+      "orden": "node --expose-gc vecinas.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sola: responde 1000000 y quedan 0 millones de bytes\ncon_vecina: responde 1000000 y quedan 8 millones de bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "vecinas-python",
+      "orden": "python3 vecinas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sola: responde 1000000 y quedan 0 millones de bytes\ncon_vecina: responde 1000000 y quedan 0 millones de bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "ventanas",
+      "orden": "python3 tick.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  1 ventanas abiertas y cerradas: 1.0 millones de bytes\n 10 ventanas abiertas y cerradas: 10.0 millones de bytes\n100 ventanas abiertas y cerradas: 100.0 millones de bytes\n",
+      "errores": ""
+    }
+  ]
+}

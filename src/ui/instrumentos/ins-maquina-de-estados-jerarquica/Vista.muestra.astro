@@ -1,0 +1,9 @@
+---
+/** Todas las escenas de la máquina de estados, una debajo de otra. */
+import { mesaDeMaquinas } from '#dominio/instrumentos/ins-maquina-de-estados-jerarquica/instrumento.ts';
+import Mesa from '#ui/laboratorio/Mesa.astro';
+---
+
+{mesaDeMaquinas.escenarios.map(({ id }) => (
+  <Mesa mesa={mesaDeMaquinas.id} escena={id} />
+))}

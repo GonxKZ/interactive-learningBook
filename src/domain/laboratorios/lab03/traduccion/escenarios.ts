@@ -75,7 +75,7 @@ const nueveNueveNueveNueveDoce: EscenaDeTraduccion = {
     guion: [leerX],
   }),
   comparar: {
-    rotulos: [`La variable \`x\`, en ${hex(X)}`, `La variable \`y\`, en ${hex(X + PAGINA)}`],
+    rotulos: ['Leer `x`', 'Leer `y`'],
     configuracion: configurar({
       ...X_Y_LA_VECINA,
       ...SIN_ATAJOS,
@@ -220,7 +220,7 @@ const paginasGrandes: EscenaDeTraduccion = {
     'La misma lista, repartida en páginas de 4 KiB o dentro de una sola de 2 MiB. El programa lee un número cada 4 KiB. Mira dónde acaba cada recorrido y cuánto ocupa en la TLB.',
   configuracion: configurar({ ...EN_UNA_GRANDE, tlb2: 0, nucleos: ['A'], guion: repartidos }),
   comparar: {
-    rotulos: ['Una página de 2 MiB', 'Páginas de 4 KiB'],
+    rotulos: ['Una de 2 MiB', 'De 4 KiB'],
     configuracion: configurar({ ...enPaginas(EN_LA_PILA, 4), tlb2: 0, nucleos: ['A'], guion: repartidos }),
   },
   horizonte: 23,
@@ -260,7 +260,7 @@ const noTienesPermiso: EscenaDeTraduccion = {
     guion: intentos,
   }),
   comparar: {
-    rotulos: ['La PD no deja escribir', 'Todas las tablas dejan'],
+    rotulos: ['La PD no deja', 'Todas dejan'],
     configuracion: configurar({ ...CON_UN_LIMITE, tlb2: 0, nucleos: ['A'], guion: intentos }),
   },
   horizonte: 13,

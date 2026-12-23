@@ -1,0 +1,33 @@
+{
+  "id": "orden-de-evaluacion/arbol",
+  "titulo": "Una suma y un producto que avisan",
+  "archivos": [
+    "numeros.cpp",
+    "enteros.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "numeros",
+      "titulo": "Con una clase",
+      "orden": "for c in g++ clang++; do $c -std=c++23 numeros.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: c b a = 14\nclang++: a b c = 14"
+        }
+      }
+    },
+    {
+      "id": "enteros",
+      "titulo": "Con enteros",
+      "orden": "for c in g++ clang++; do $c -std=c++23 enteros.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: a b c = 14\nclang++: a b c = 14"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

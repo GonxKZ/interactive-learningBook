@@ -1,0 +1,12 @@
+x = 0, atómica
+y = 0, atómica
+
+hilo 1:
+    x = 1, relaxed
+    valla, acq_rel
+    r1 = y, relaxed
+
+hilo 2:
+    y = 1, relaxed
+    valla, acq_rel
+    r2 = x, relaxed

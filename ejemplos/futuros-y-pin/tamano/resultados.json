@@ -1,0 +1,37 @@
+{
+  "id": "futuros-y-pin/tamano",
+  "huella": "23c7b98df495eaf6d2c287ec9ad73b019feb531751a6e697cc687205432c30ad",
+  "huellas": {
+    "manifiesto": "cd424df78d7d94edbae32e3fb38673e3a888d7e61b846a888d3501dd6c0a3dd7",
+    "archivos": [
+      {
+        "nombre": "espera.rs",
+        "huella": "139ba275179cfeaa5d315f4d1a1fdfab112cc2f39862d902eee0c8d3617b2825"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:11:35.390Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 espera.rs && ./espera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupa 120 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "por-dentro",
+      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zprint-type-sizes espera.rs | grep -A 9 'type: `{async fn body of espera' | sed 's/print-type-size *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "type: `{async fn body of espera()}`: 120 bytes, alignment: 8 bytes\ndiscriminant: 1 bytes\nvariant `Unresumed`: 0 bytes\nvariant `Suspend0`: 117 bytes\nlocal `.trozo`: 16 bytes, offset: 0 bytes, alignment: 8 bytes\nlocal `.datos`: 100 bytes\nlocal `.__awaitee`: 1 bytes, type: Parada\nvariant `Returned`: 0 bytes\nvariant `Panicked`: 0 bytes\nend padding: 2 bytes\n",
+      "errores": ""
+    }
+  ]
+}

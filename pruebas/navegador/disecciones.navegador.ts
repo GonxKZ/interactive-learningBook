@@ -3,7 +3,7 @@
  * su papelito cabe en la ventana sin taparla, y todo se hace también con el teclado, sin JavaScript y en
  * papel. Las disecciones salen de su carpeta: la que se escriba mañana se prueba sin apuntarla aquí.
  */
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
@@ -16,7 +16,9 @@ test.describe.configure({ mode: 'default' });
 let cuerpo = '';
 test.beforeAll(async () => {
   test.setTimeout(120_000);
-  cuerpo = await escaparate('/src/ui/anatomia/Diseccion.muestra.astro');
+  // Lo que cabe depende de la letra: se mide con la del libro, no con la de la máquina.
+  const letra = readFileSync(new URL('../../src/ui/estilo/letra.css', import.meta.url), 'utf8');
+  cuerpo = `<style>${letra}</style>${await escaparate('/src/ui/anatomia/Diseccion.muestra.astro')}`;
 });
 
 const ANCHOS = [320, 390, 768, 1024, 1440, 1920] as const;
@@ -47,6 +49,9 @@ async function abrir(
   await pagina.setViewportSize({ width: ancho, height: 900 });
   await abrirConModulos(pagina, `${dejar(html, sola)}${MODULO}`);
   await pagina.waitForFunction(() => customElements.get('diseccion-viva') !== undefined);
+  await pagina.evaluate(async () => {
+    await document.fonts.ready;
+  });
 }
 
 /** Espera a que nada se mueva ni cambie de color: la nota al desplegarse, o un fondo al cambiar de tema. */

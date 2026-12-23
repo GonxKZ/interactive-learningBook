@@ -1,0 +1,32 @@
+{
+  "id": "punteros-inteligentes/desde-dentro",
+  "titulo": "Un objeto que da un shared_ptr de sí mismo",
+  "archivos": [
+    "dos-bloques.cpp",
+    "uno-solo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dos-bloques",
+      "titulo": "Con shared_ptr(this)",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address dos-bloques.cpp -o dos-bloques && ./dos-bloques 2> aviso.txt || { grep -E 'ERROR|SUMMARY' aviso.txt >&2; exit 1; }",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "double-free"
+      }
+    },
+    {
+      "id": "uno-solo",
+      "titulo": "Con shared_from_this",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address uno-solo.cpp -o uno-solo && ./uno-solo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b cree que hay 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,10 @@
+llega_a = 0
+llega_b = 0
+
+1 hilo a, una vez:
+    baja llega_b
+    sube llega_a
+
+1 hilo b, una vez:
+    baja llega_a
+    sube llega_b

@@ -1,0 +1,25 @@
+{
+  "id": "ocupacion/cadenas",
+  "titulo": "Más warps, o más cuentas a la vez en cada uno",
+  "archivos": [
+    "cadenas.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "De uno a 48 warps en cada SM, con una, dos, cuatro y ocho cadenas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cadenas.cu -o cadenas && ./cadenas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +48( +\\d+\\.\\d){4}$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

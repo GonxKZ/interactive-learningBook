@@ -1,0 +1,12 @@
+---
+/** Las dos escenas de la máquina de Turing, cada una como sale en el capítulo. */
+import { mesaDeTuring } from '#dominio/instrumentos/ins-maquina-de-turing/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-turing">
+  <h2 id="muestra-turing">La máquina de Turing</h2>
+  {mesaDeTuring.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeTuring.ficha.id} escena={id} />
+  ))}
+</section>

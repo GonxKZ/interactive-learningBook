@@ -1,0 +1,22 @@
+{
+  "id": "semantica-formal/compcert",
+  "titulo": "Una función que CompCert 1.6 compilaba mal",
+  "archivos": ["bar.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "bar",
+      "titulo": "Con GCC y con Clang",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -O2 -w bar.c -o bar && echo \"$c: $(./bar)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc: 1"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ]
+}

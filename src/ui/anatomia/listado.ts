@@ -47,8 +47,9 @@ const INSTRUCCION = /^\w+(?:\.\w+)+[,;]?$/u;
 
 /**
  * Dónde se puede partir una línea: detrás de un espacio y, en una palabra que no cabe en un móvil, detrás de una barra, de
- * un paréntesis que se abre o del `<` de una plantilla. Una instrucción, detrás de un punto. En ningún otro sitio: `->`,
- * `<<` y `!=` no se separan nunca.
+ * un paréntesis que se abre, del `<` de una plantilla o de un `=`. Una instrucción, detrás de un punto. Si lo
+ * que no cabe es una constante en mayúsculas, detrás de un guion bajo. En ningún otro sitio: `->`, `<<`, `==` y `!=` no se
+ * separan nunca.
  */
 export function cortesDe(texto: string): ReadonlySet<number> {
   const cortes = new Set<number>();
@@ -58,8 +59,14 @@ export function cortesDe(texto: string): ReadonlySet<number> {
       texto.slice(texto.lastIndexOf('\n', index) + 1, index).replaceAll('\t', '    '),
     );
     if (palabra.length + Math.max(0, sangria - CON_SANGRIA) <= PALABRA_LARGA) continue;
-    const donde = INSTRUCCION.test(palabra) ? /\.(?=\w)/gu : /\/(?=[^/])|\((?=[^)])|(?<!<)<(?![<=>])/gu;
+    const donde = INSTRUCCION.test(palabra)
+      ? /\.(?=\w)/gu
+      : /\/(?=[^/])|\((?=[^)])|(?<!<)<(?![<=>])|(?<![=!<>])=(?!=)/gu;
     for (const corte of palabra.matchAll(donde)) cortes.add(index + corte.index + 1);
+    for (const { 0: constante, index: dentro } of palabra.matchAll(/\b[A-Z][A-Z\d_]*\b/gu)) {
+      if (constante.length + Math.max(0, sangria - CON_SANGRIA) <= PALABRA_LARGA) continue;
+      for (const corte of constante.matchAll(/_(?=[A-Z\d])/gu)) cortes.add(index + dentro + corte.index + 1);
+    }
   }
   return cortes;
 }

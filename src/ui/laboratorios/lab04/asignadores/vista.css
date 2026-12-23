@@ -563,7 +563,7 @@
 
   /* — En un teléfono y con la letra al doble ——————————————————————————————————————— */
 
-  @container vista (max-width: 13.5rem) {
+  @container vista (max-width: 11rem) {
     .reparto {
       gap: 0.25rem;
       grid-template-rows: 1.375rem auto minmax(2.5rem, 1fr);

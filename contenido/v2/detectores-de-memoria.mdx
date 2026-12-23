@@ -486,7 +486,7 @@ En estos rayos X está el mismo `main` compilado con ASan de las dos maneras. Bu
 
 <RayosX id="rx-el-optimizador-borra-el-error" />
 
-Al optimizar, el compilador ve que se pide un bloque que nadie llega a usar y quita el `malloc` y los dos `free`. ASan pone sus comprobaciones al final, cuando el resto de las optimizaciones ya han pasado, y a propósito, para no vigilar accesos que no van a existir <F id="04-paper-2012-serebryany-asan-2012" en="§3.2, pág. 4" />. Cuando llega, no queda nada que mirar.
+Al optimizar, el compilador ve que se pide un bloque que nadie llega a usar y quita el `malloc` y los dos `free`. ASan espera a propósito a que se haya quitado lo que sobra, para no vigilar accesos que no van a existir. En Clang va casi al final <F id="04-paper-2012-serebryany-asan-2012" en="§3.2, pág. 4" />. <Epi c="implementacion">En GCC 15.2 va hacia la mitad, antes de que se toquen los bucles, y para entonces el `malloc` tampoco está.</Epi> Cuando llega, no queda nada que mirar.
 
 El segundo programa de esta tabla, `corto.c`, escribe una casilla de más en un bloque que tampoco lee nadie. El resultado depende del compilador y del nivel.
 
@@ -546,7 +546,7 @@ Hemos provocado catorce errores, uno por uno, delante de seis detectores. Cada c
 
 Tres de los catorce no los ve ninguno. El índice que cae en otro bloque y el miembro de al lado ya los conoces. El tercero es el de la energía del capítulo anterior, el que tomaba una partícula por otra porque había nacido en su sitio. Nadie toca ahí un byte que no deba, y los seis callan.
 
-Otros cinco los ve uno solo, y cada vez es uno distinto. Si quitas de tus pruebas cualquiera de los seis menos MemorySanitizer, se te escapa algo de esta lista. (Lo que ve MemorySanitizer aquí lo ve también Memcheck, más despacio y sin recompilar.)
+Otros cinco los ve uno solo, y cada vez es uno distinto. Si quitas de tus pruebas cualquiera de los seis menos MemorySanitizer, se te escapa algo de esta lista. (Lo que ve MemorySanitizer aquí lo ve también Memcheck, más despacio y sin recompilar. Y con el bloque ya liberado calla porque el programa escribe en él. Al liberarlo, MemorySanitizer apunta que sus bytes no tienen valor, así que si los leyeras y decidieras algo con ellos, avisaría <F id="04-paper-2015-stepanov-msan-2015" en="§3.4" />.)
 
 Hay una casilla que no esperábamos. La cola de Memcheck es más corta que la de ASan, de 20 millones de bytes, y aun así avisa del uso después de 400 MB. Para hacer sitio suelta primero los bloques de un millón de bytes o más <F id="04-especificacion-2025-valgrind-mc-manual" en="§4.3, «--freelist-big-blocks»" />, y el de 24 sigue esperando. Si los que pasan en medio miden un byte menos, la cola los trata a todos igual. Memcheck avisa también, pero acusa a otro.
 
@@ -590,7 +590,7 @@ La sombra es `00 00 04`, y detrás vienen `fa fa`.
 
 `p + 14` empieza en el segundo grupo, cuyo byte es `00`, y pasa. Toca los bytes 14 a 17, que son todos del bloque. Aun así es un error, porque 14 no es múltiplo de cuatro y un `int` no puede empezar ahí. ASan no lo comprueba. UBSan sí.
 
-El fallo más corriente es dar por bueno `p + 17` porque «cae dentro del bloque». Empieza dentro, y su último byte es el 20, que ya no es tuyo.
+El fallo más corriente es dar por bueno `p + 17` porque cae dentro del bloque. Empieza dentro, y su último byte es el 20, que ya no es tuyo.
 
 </Solucion>
 

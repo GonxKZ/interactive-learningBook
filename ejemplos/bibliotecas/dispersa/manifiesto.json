@@ -59,6 +59,21 @@
         "segundos": 600,
         "memoriaMiB": 8192
       }
+    },
+    {
+      "id": "una-fila",
+      "titulo": "Una sola fila larga",
+      "orden": "awk -v RS= 'NR == 3' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +cuSPARSE, ALG2 +\\d\\.\\d+ +1$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
     }
   ],
   "determinista": false

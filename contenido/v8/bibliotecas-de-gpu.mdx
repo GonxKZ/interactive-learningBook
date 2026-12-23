@@ -77,7 +77,7 @@ De todo esto sale un error muy fácil de cometer. Si metes `cufftPlan1d` y `cuff
 
 Calcular una transformada como dice su fórmula es comparar cada medida con cada frecuencia. Con N puntos son N² multiplicaciones, y para 16 millones salen 281 billones. La transformada rápida, la FFT, parte el problema en transformadas más cortas y aprovecha que muchas multiplicaciones se repiten. Le bastan del orden de N·log₂ N, que son 400 millones. cuFFT usa el algoritmo de Cooley y Tukey, y donde mejor va es con tamaños que se parten en factores 2, 3, 5 y 7 <F id="17-2026-nvidia-cufft-13-5" en="§2.13" />.
 
-Cuatrocientos millones de multiplicaciones son muy pocas para una GPU que hace 22 billones de operaciones por segundo. Con ese dato la transformada tendría que tardar décimas de milisegundo, y tarda 2,3. Lo que falta se ve preguntando qué kernels se han lanzado:
+Cuatrocientos millones de multiplicaciones son muy pocas para una GPU que hace 22 billones de operaciones por segundo. Con ese dato la transformada tendría que tardar mucho menos de una décima de milisegundo, y tarda 2,3. Lo que falta se ve preguntando qué kernels se han lanzado:
 
 <Salida ejemplo="bibliotecas/nota" paso="kernels" />
 
@@ -217,11 +217,15 @@ Es la <T id="divergencia-de-warp">divergencia</T> de siempre. Los 32 hilos de un
 
 En cada vuelta hay tres lecturas. Las dos primeras traen la columna y el número, y van seguidas en la memoria, porque las filas también lo están. La tercera trae el elemento de `x`, y su dirección depende de lo que haya traído la primera.
 
-cuSPARSE no cuenta en su manual cómo reparte el trabajo, pero deja una pista. De la multiplicación hay dos algoritmos, `ALG1` y `ALG2`, y del primero avisa de que puede dar resultados algo distintos cada vez que se ejecuta <F id="17-2026-nvidia-cusparse-13-5" en="§6.6.7" />. En nuestra tabla está medido. Con la misma matriz y el mismo vector, las 20 ejecuciones han dado 20 resultados distintos.
+cuSPARSE no cuenta en su manual cómo reparte el trabajo, pero se le puede poner una trampa. La tercera matriz tiene un millón de filas de cuatro números y una sola de cuatro millones:
 
-Eso no pasaría si cada fila la sumara un hilo. Encaja con otro reparto, en el que las filas largas se parten entre varios hilos y cada uno suma su trozo al total cuando termina. Los trozos llegan en un orden distinto cada vez y, como la suma con `float` no es <T id="asociatividad">asociativa</T>, cambian los últimos bits. Con la placa no se nota, y las 20 ejecuciones coinciden.
+<Salida ejemplo="bibliotecas/dispersa" paso="una-fila" />
 
-`ALG2` promete los mismos bits en cada ejecución. El manual dice que es más lento, y con estas dos matrices no lo ha sido. Si tienes que comparar dos resultados, empieza por ese.
+Nuestro kernel tarda lo que tarda un hilo en recorrer esa fila, y mientras tanto el resto de la GPU mira. Un hilo solo no puede leer cuatro millones de números en 0,3 ms, así que cuSPARSE parte la fila entre muchos y luego junta los trozos.
+
+La última columna sale de ahí. cuSPARSE trae dos algoritmos, y de `ALG1` avisa de que puede dar resultados algo distintos cada vez que se ejecuta <F id="17-2026-nvidia-cusparse-13-5" en="§6.6.7" />. Con la segunda matriz, 20 ejecuciones han dado 20 resultados. La suma con `float` no es <T id="asociatividad">asociativa</T>, y si los trozos de una fila se suman según van acabando, el orden cambia y con él los últimos bits.
+
+`ALG2` también parte la fila y promete los mismos bits cada vez. Para eso basta con juntar los trozos en un orden fijo. En las notas de rendimiento, el manual dice que `ALG1` va más deprisa, y con estas tres matrices no ha sido así. Si tienes que comparar dos resultados, empieza por `ALG2`.
 
 ## Resolver ocho mil ecuaciones
 
@@ -314,7 +318,7 @@ El error a secas es el que promete la guía. Lo que pasa es que cerca de π el s
   </Respuesta>
 </Predice>
 
-El peor ángulo es −π, o más bien el `float` que más se le parece. Su seno vale −0,000000087, y `sinf` lo da bien. `__sinf` devuelve un cero. Si vas a sumar ese seno a algo que vale 1, da igual. Si vas a dividir por él, no.
+El peor ángulo es −π, o más bien el `float` que más se le parece. Se pasa un poco de largo, su seno vale 0,000000087, y `sinf` lo da bien. `__sinf` devuelve un cero. Si vas a sumar ese seno a algo que vale 1, da igual. Si vas a dividir por él, no.
 
 Con las exponenciales es más sencillo. `__expf` se equivoca más cuanto mayor es el exponente, y con números entre −10 y 10 se ha ido a 8 ulp, dentro de los 13 que permite su fórmula. En tiempo, `__sinf` va más de cuatro veces más rápida que `sinf`. Entre `__expf` y `expf` hay bastante menos diferencia.
 
@@ -330,7 +334,7 @@ Y con `--use_fast_math`, el mismo archivo:
 
 <Salida ejemplo="bibliotecas/senos" paso="deprisa" />
 
-El seno de 100 000 sale un 20 % más grande, porque ese ángulo está fuera del intervalo. Dividir 1024 entre 2^127 da cero, y es un número que en un `float` cabe perfectamente. La división aproximada solo vale con divisores entre 2^−126 y 2^126. La última suma también da cero, y ahí no hay ninguna función. Sus dos números son <T id="subnormal">subnormales</T>, y la opción manda tratarlos como ceros. Todo esto lo dice `nvcc --help`, que explica que `--use_fast_math` cambia de paso otras tres opciones.
+El seno de 100 000 sale un 20 % más grande, porque ese ángulo está fuera del intervalo. Dividir 1024 entre 2^127 da cero, y es un número que en un `float` cabe perfectamente. La división aproximada solo vale con divisores entre 2^−126 y 2^126, según la misma tabla de la guía. La última suma también da cero, y ahí no hay ninguna función. Sus dos números son <T id="subnormal">subnormales</T>, y la opción manda tratarlos como ceros. De estas cosas avisa `nvcc --help`, que explica que `--use_fast_math` cambia de paso otras tres opciones.
 
 El manual de funciones trae más herramientas de este tipo. Una es `cospif`, que calcula el coseno de π·*x* <F id="17-2026-nvidia-cuda-math-api-13-5" en="§6.1" />. Es la que hemos usado para la nota. El ángulo se le da en medias vueltas, entre 0 y 2, y no hay que multiplicar antes por un π que en `float` ya va redondeado.
 

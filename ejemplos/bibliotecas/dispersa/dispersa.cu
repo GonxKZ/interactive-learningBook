@@ -59,6 +59,18 @@ Dispersa desigual(int filas) {
     return A;
 }
 
+// Un millón de filas de cuatro números, y en medio una de cuatro millones.
+Dispersa una_larga() {
+    constexpr int FILAS = 1 << 20;
+    Dispersa A;
+    for (int f = 0; f < FILAS; f++) {
+        const int cuantos = f == FILAS / 2 ? 1 << 22 : 4;
+        for (int k = 0; k < cuantos; k++) A.poner((f * 7ll + k * 13ll) % FILAS, 1.0f / (1 + k % 7));
+        A.cerrar_fila();
+    }
+    return A;
+}
+
 template <class T> T *subir(const std::vector<T> &v) {
     T *en_la_gpu;
     cudaMalloc(&en_la_gpu, v.size() * sizeof(T));
@@ -141,4 +153,5 @@ void medir(const char *nombre, const Dispersa &A) {
 int main() {
     medir("la placa", placa(2048));
     medir("filas desiguales", desigual(1 << 21));
+    medir("una fila de cuatro millones", una_larga());
 }

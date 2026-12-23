@@ -1,12 +1,12 @@
 {
   "id": "bibliotecas/dispersa",
-  "huella": "39e969b8491b00d2e0f2b9d29a4a6d9eff5fa9b0b530ee650e73d44df8a84d67",
+  "huella": "362f0c6b9d004f251277582afb44017b60a4ca337f5179f63a107512f4bd7bd5",
   "huellas": {
-    "manifiesto": "60070cd72e97efab1ab78a734680300abcbdf5778fa149e352a6549cdc2c15ea",
+    "manifiesto": "23ac95a402389abcc8a6d15c71968cdeec0193d3791bbb502e7f1e01aa50cc0e",
     "archivos": [
       {
         "nombre": "dispersa.cu",
-        "huella": "8548ef43bf7367b2264dcc91e9f5c9d702de37d4b0d2d126d215b02f7b946622"
+        "huella": "c8fff6bcf4b84a571674b5cc48287cc1dd0d671682465e03145bc1d0894435b1"
       },
       {
         "nombre": "reloj.h",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:32:22.187Z",
+  "ejecutado": "2026-12-23T11:23:14.168Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -23,10 +23,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 31.02
+    "carga": 46.09
   },
   "pasos": [
     {
@@ -50,7 +50,7 @@
       "orden": "awk -v RS= 'NR == 1' tabla.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "la placa: 4194304 filas y 20963328 numeros\n  en CSR 176 MiB, con todos sus ceros 64.0 TiB\n                                  ms     resultados en 20 veces\n  el kernel propio              0.90\n  cuSPARSE, ALG1                0.96                          1\n  cuSPARSE, ALG2                0.96                          1\n  se separan, como mucho, 2e-07 del mayor\n",
+      "salida": "la placa: 4194304 filas y 20963328 numeros\n  en CSR 176 MiB, con todos sus ceros 64.0 TiB\n                                  ms     resultados en 20 veces\n  el kernel propio              1.03\n  cuSPARSE, ALG1                0.95                          1\n  cuSPARSE, ALG2                0.96                          1\n  se separan, como mucho, 2e-07 del mayor\n",
       "errores": ""
     },
     {
@@ -58,7 +58,15 @@
       "orden": "awk -v RS= 'NR == 2' tabla.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "filas desiguales: 2097152 filas y 74949424 numeros\n  en CSR 580 MiB, con todos sus ceros 16.0 TiB\n                                  ms     resultados en 20 veces\n  el kernel propio              6.44\n  cuSPARSE, ALG1                3.04                         20\n  cuSPARSE, ALG2                3.03                          1\n  se separan, como mucho, 2e-06 del mayor\n",
+      "salida": "filas desiguales: 2097152 filas y 74949424 numeros\n  en CSR 580 MiB, con todos sus ceros 16.0 TiB\n                                  ms     resultados en 20 veces\n  el kernel propio              6.43\n  cuSPARSE, ALG1                3.47                         20\n  cuSPARSE, ALG2                2.51                          1\n  se separan, como mucho, 2e-06 del mayor\n",
+      "errores": ""
+    },
+    {
+      "id": "una-fila",
+      "orden": "awk -v RS= 'NR == 3' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una fila de cuatro millones: 1048576 filas y 8388604 numeros\n  en CSR 68 MiB, con todos sus ceros 4.0 TiB\n                                  ms     resultados en 20 veces\n  el kernel propio            161.61\n  cuSPARSE, ALG1                0.30                         13\n  cuSPARSE, ALG2                0.30                          1\n  se separan, como mucho, 1e-03 del mayor\n",
       "errores": ""
     }
   ]

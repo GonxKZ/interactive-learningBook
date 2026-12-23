@@ -250,6 +250,19 @@ describe('las cifras de glibc', () => {
     expect(llamadas(...['a', 'b', 'c'].map((id) => pide(id, 120_000)))).toEqual({ ...NINGUNA, brk: 3 });
   });
 
+  it('al encoger un bloque, lo que le sobra es un hueco desde el primer momento', () => {
+    const ordenes = [pide('a', 41), cambia('a', 1)];
+    let estado = iniciar(con({ clase: 'glibc' }, ordenes, { detalle: 'movimiento' }));
+    const rotos: string[] = [];
+    for (let accion = siguiente(estado); accion !== null; accion = siguiente(estado)) {
+      ({ estado } = reducir(estado, accion));
+      for (const { nombre, seCumple } of invariantes) if (!seCumple(estado)) rotos.push(nombre);
+    }
+    expect(rotos).toEqual([]);
+    const bloques = estado.puestos.flatMap(({ asignador }) => trozosDe(asignador));
+    expect(bloques.find(({ clase }) => clase === 'bloque')).toMatchObject({ id: 'a', bytes: 32 });
+  });
+
   it('cambiar el tamaño de una zona propia es un `mremap`, salvo que no cambien sus páginas', () => {
     const zona = pide('a', 200 * KIB);
     expect(llamadas(zona)).toEqual({ ...NINGUNA, mmap: 1 });

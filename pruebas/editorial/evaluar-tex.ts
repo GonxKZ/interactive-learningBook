@@ -31,7 +31,7 @@ export function leerNumero(escrito: string): number {
   const factor = UNIDADES[unidad];
   if (factor === undefined) throw new Error(`No se sabe cuánto vale «${unidad}»`);
   const exponente =
-    Number([...alto].map((cifra) => EN_ALTO.indexOf(cifra)).join('')) * (menos === '' ? 1 : -1);
+    Number(alto.replace(/./gu, (cifra) => String(EN_ALTO.indexOf(cifra)))) * (menos === '' ? 1 : -1);
   const numero = Number(`${cifras.replaceAll('\u202F', '').replace(',', '.')}e${String(exponente)}`);
   return (signo === '' ? 1 : -1) * numero * factor;
 }

@@ -72,7 +72,7 @@ Al final: 8 líneas traídas.
    El elemento 3 vale ahora 5 más. Ha costado 62 lecturas, 62 escrituras y 9 líneas, con 7 fallos de caché. [operacion]
 Al final: 9 líneas traídas.
 
-Cambia el elemento 3. ¿Cuántas casillas tiene que cambiar la tabla de sumas?
+¿Cuántas casillas tiene que cambiar la tabla de sumas si cambia el elemento 3?
 ( ) Una, la suya
 ( ) Unas pocas
 (x) Casi todas
@@ -159,7 +159,7 @@ Un árbol de segmentos con dieciséis números. Pide lo que suman todos menos el
    Los elementos del 2 al 15 suman 56. Ha costado 6 lecturas y 4 líneas, con 4 fallos de caché. [operacion]
 Al final: 4 líneas traídas.
 
-Son catorce elementos. ¿Cuántas casillas hay que leer?
+¿Cuántas casillas hay que leer para sumar los catorce elementos?
 ( ) Dos
 (x) Seis
 ( ) Catorce
@@ -380,7 +380,7 @@ Al final: 5 líneas traídas.
    El elemento 37 vale ahora 2 más. Ha costado 5 lecturas, 5 escrituras y 4 líneas, con 1 fallo de caché. [operacion]
 Al final: 8 líneas traídas.
 
-Sumando las cuatro operaciones, ¿cuál toca menos líneas de caché?
+¿Cuál toca menos líneas de caché, sumando las cuatro operaciones?
 (x) El array
 ( ) El de Fenwick
 ( ) Las mismas los dos
@@ -467,7 +467,7 @@ Se añade 5 a los dieciséis con una sola nota, y después se lee el elemento 6.
    El elemento 6 vale 10. Ha costado 19 lecturas, 18 escrituras y 4 líneas, con 3 fallos de caché. [operacion]
 Al final: 4 líneas traídas.
 
-Cuando se ha leído el 6, ¿cuántos de los dieciséis tienen ya el 5 sumado en su casilla?
+¿Cuántos de los dieciséis tienen ya el 5 sumado en su casilla cuando se ha leído el 6?
 (x) Dos
 ( ) Ocho
 ( ) Los dieciséis

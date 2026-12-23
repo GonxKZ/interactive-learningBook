@@ -101,15 +101,25 @@
     margin-block-start: var(--e2);
   }
 
+  /* En bloque: si fuera una rejilla, Chrome no llevaría la última opción a la página del renglón que la sigue. */
   .banco-apuesta__opciones {
-    display: grid;
     padding: 0;
     list-style: none;
+  }
+
+  .banco-apuesta__opciones > li {
+    break-inside: avoid;
   }
 
   .banco-apuesta__limite,
   .banco-apuesta__salida {
     color: var(--tinta-secundaria);
+  }
+
+  /* Al apostar se esconde y guarda su renglón. Solo en una página, la dejaría en blanco: va con la última opción. */
+  .banco-apuesta__salida {
+    break-before: avoid;
+    break-inside: avoid;
   }
 
   /*

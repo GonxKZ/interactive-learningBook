@@ -12,7 +12,7 @@ import { leerContenido } from '#infra/contenido/contenido.ts';
 import type { Lectura } from '#infra/contenido/contenido.ts';
 import { mapaDeDependencias, revisarContenido } from '#infra/contenido/revision.ts';
 import type { Hallazgo, Revision } from '#infra/contenido/revision.ts';
-import { bibliotecaDePrueba } from './biblioteca.ts';
+import { bibliotecaDePrueba, obraDePrueba } from './biblioteca.ts';
 
 const LIMPIO = fileURLToPath(new URL('./limpio/', import.meta.url));
 
@@ -337,6 +337,31 @@ describe('el libro limpio', () => {
   test('no tiene ningún hilo suelto', async () => {
     const limpio = await leerContenido(biblioteca, { raiz: LIMPIO });
     expect(revisarContenido(limpio, biblioteca).hallazgos).toEqual([]);
+  });
+
+  test('una obra añadida la tiene que citar alguien, y espera si su capítulo está sin escribir', async () => {
+    const con = async (id: string, ...capitulos: readonly string[]) => {
+      const obra = { ...obraDePrueba(id), anadida: { edicion: 'la 1', abierta: '2026-12-22', capitulos } };
+      const sumada = { ...biblioteca, recursos: new Map([...biblioteca.recursos, [id, obra]]) };
+      const suya = await leerContenido(sumada, { raiz: LIMPIO });
+      return revisarContenido(suya, sumada).hallazgos.map(({ clase, capitulo, archivo, que }) => ({
+        clase,
+        capitulo,
+        archivo,
+        que,
+      }));
+    };
+    const archivo = 'datos/anadidas/r-nueva.json';
+    expect(await con('r-c23', 'memoria')).toEqual([]);
+    expect(await con('r-nueva', 'memoria')).toEqual([
+      { clase: 'error', capitulo: null, archivo, que: 'Nadie cita «r-nueva»' },
+    ]);
+    expect(await con('r-nueva', 'memoria', 'sin-escribir')).toEqual([
+      { clase: 'en-espera', capitulo: 'sin-escribir', archivo, que: 'Nadie cita todavía «r-nueva»' },
+    ]);
+    expect(await con('r-nueva', 'memorias')).toEqual([
+      { clase: 'error', capitulo: null, archivo, que: 'La pide «memorias», que no es ningún capítulo' },
+    ]);
   });
 
   test('el mapa dice qué hay que haber leído antes de cada capítulo y qué abre', async () => {

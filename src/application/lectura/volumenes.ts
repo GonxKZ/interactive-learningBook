@@ -46,6 +46,8 @@ export interface FichaDeVolumen {
   readonly titulo: string;
   readonly resumen: string;
   readonly capitulos: readonly CapituloEnVolumen[];
+  /** Qué parte de los capítulos del libro va antes que este volumen, de 0 a 1. */
+  readonly leido: number;
   readonly anterior: ResumenDeVolumen | null;
   readonly siguiente: ResumenDeVolumen | null;
 }
@@ -84,6 +86,8 @@ export function fichaDeVolumen(
   if (actual === undefined) return null;
   const anterior = ordenados[posicion - 1];
   const siguiente = ordenados[posicion + 1];
+  const cuantos = (volumenes: readonly PlanDeVolumen[]): number =>
+    volumenes.reduce((suma, { capitulos }) => suma + capitulos.length, 0);
   return {
     numero: actual.numero,
     romano: ROMANOS[actual.numero],
@@ -100,6 +104,7 @@ export function fichaDeVolumen(
       href: direccionDe(`capitulo:${capitulo.id}`, raiz),
       escrito: escritos.has(capitulo.id),
     })),
+    leido: cuantos(ordenados.slice(0, posicion)) / Math.max(1, cuantos(ordenados)),
     anterior: anterior === undefined ? null : resumir(anterior, raiz),
     siguiente: siguiente === undefined ? null : resumir(siguiente, raiz),
   };

@@ -193,12 +193,13 @@ const REGLA: Solido = {
   pieza: 'indice',
   forma: 'caja',
   en: [0, 0, SITIO_DE_LA_REGLA],
-  mide: [CONJUNTOS, 0.1, 1.4],
+  // Más larga que la caché, para que el 0 y el 63 quepan enteros encima de su conjunto.
+  mide: [CONJUNTOS + 3.6, 0.1, 3.8],
   material: 'papel',
   impresos: [0, 8, 16, 24, 32, 40, 48, 56, 63].map((linea) => ({
     texto: String(linea),
     en: [IZQUIERDA + linea + 0.5, 0] as const,
-    cuerpo: 0.7,
+    cuerpo: 2.7,
     letra: 'codigo' as const,
   })),
   turno: 0,

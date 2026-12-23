@@ -1,0 +1,37 @@
+{
+  "id": "structs-por-dentro/tres",
+  "huella": "4d0e956ce853af6886283c181dd51f384c48da036fbbaac7592f794a6850eda9",
+  "huellas": {
+    "manifiesto": "1580c20741db9e424537e67cb534338e519e3ff2f3f96f29d2033e40c1e76aed",
+    "archivos": [
+      {
+        "nombre": "tres.c",
+        "huella": "c1caee8300ebf5d8307ff72a28520617ff91783769acc9289683bf8d3a164ed7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:58.590Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 tres.c -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como_salio  24 bytes, con a en 0, b en 8 y c en 16\nordenada    16 bytes, con a en 8, b en 0 y c en 9\napretada    10 bytes, con a en 0, b en 1 y c en 9\n",
+      "errores": ""
+    },
+    {
+      "id": "avisa",
+      "orden": "gcc -std=c23 -Wpadded -c tres.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "tres.c:4:36: warning: padding struct to align ‘b’ [-Wpadded]\n    4 | struct como_salio { char a; double b; char c; };\n      |                                    ^\ntres.c:4:8: warning: padding struct size to alignment boundary with 7 bytes [-Wpadded]\n    4 | struct como_salio { char a; double b; char c; };\n      |        ^~~~~~~~~~\ntres.c:5:8: warning: padding struct size to alignment boundary with 6 bytes [-Wpadded]\n    5 | struct ordenada { double b; char a; char c; };\n      |        ^~~~~~~~\n"
+    }
+  ]
+}

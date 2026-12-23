@@ -20,6 +20,8 @@ import type { Sentido } from '#dominio/conexiones/sentidos.ts';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
 import { crearJuez, duenos } from '#dominio/curriculo/destinos.ts';
 import { dependencias, revisarLectura } from '#dominio/curriculo/lectura.ts';
+import { palabrasCorrientes, titulosAjenos } from '#dominio/curriculo/titulos.ts';
+import type { Titulos } from '#dominio/curriculo/titulos.ts';
 import { crearVocabulario } from '#dominio/curriculo/vocabulario.ts';
 import type { NombresDeTermino } from '#dominio/curriculo/vocabulario.ts';
 import { defectosDeTerminos } from '#dominio/ontologia/vecindario.ts';
@@ -203,6 +205,44 @@ function escenasPerdidas({ apariciones }: CapituloLeido, registro: Registro): re
   });
 }
 
+/** Los enlaces que llaman a un capítulo por un título que no tiene. */
+function crearRevisorDeTitulos({
+  contenido,
+  capitulos,
+}: Lectura): (capitulo: CapituloLeido) => readonly SinCapitulo[] {
+  const planeados = capitulosDe(contenido.plan);
+  const titulos = new Map<IdCapitulo, Titulos>(
+    planeados.map(({ id, titulo }) => [id, { titulo, apartados: [] }]),
+  );
+  for (const { id, secciones } of capitulos) {
+    const suyos = titulos.get(id);
+    if (suyos !== undefined) {
+      titulos.set(id, { ...suyos, apartados: secciones.map(({ titulo }) => titulo) });
+    }
+  }
+  // El plan habla de todo el libro aunque haya pocos capítulos escritos.
+  const corrientes = palabrasCorrientes([
+    ...capitulos.flatMap(({ prosa }) => prosa.map(({ texto }) => texto)),
+    ...planeados.flatMap(({ pregunta, promesa, temas }) => [
+      pregunta,
+      promesa,
+      ...temas.map(({ compromiso }) => compromiso),
+    ]),
+  ]);
+  return ({ enlaces }) =>
+    titulosAjenos(
+      enlaces,
+      (id) => titulos.get(id) ?? null,
+      (palabra) => corrientes.has(palabra),
+    ).map(({ capitulo, texto, titulo, linea }) =>
+      error(
+        linea,
+        `«${texto}» no es el título de ${capitulo}, que se llama «${titulo}»`,
+        `Escribe «${titulo}», o cuenta con tus palabras de qué va, en minúscula`,
+      ),
+    );
+}
+
 /** Cada cita a una obra repetida en la biblioteca: la página está en la original. */
 function copiasCitadas(
   { copias }: Lectura,
@@ -318,6 +358,44 @@ function nombresDe(id: IdTermino, { terminos }: Lectura['contenido']): NombresDe
 export const porSitio = (uno: Hallazgo, otro: Hallazgo): number =>
   uno.archivo === otro.archivo ? (uno.linea ?? 0) - (otro.linea ?? 0) : uno.archivo < otro.archivo ? -1 : 1;
 
+/**
+ * Las obras añadidas que nadie cita, y las que pide un capítulo que no existe. Mientras el capítulo que la pide esté
+ * sin escribir, la obra espera por él.
+ */
+function anadidasSinCitar(
+  { contenido, capitulos }: Lectura,
+  recursos: Biblioteca['recursos'],
+): readonly Hallazgo[] {
+  const previstos = new Set(capitulosDe(contenido.plan).map(({ id }) => id));
+  const escritos = new Set(capitulos.map(({ id }) => id));
+  return [...recursos.values()].flatMap(({ id, anadida }): readonly Hallazgo[] => {
+    if (anadida === undefined) return [];
+    const archivo = `datos/anadidas/${id}.json`;
+    const perdidos = anadida.capitulos.filter((capitulo) => !previstos.has(capitulo));
+    if (perdidos.length > 0)
+      return perdidos.map((capitulo) => ({
+        ...error(null, `La pide «${capitulo}», que no es ningún capítulo`, 'Corrige su lista «chapters»'),
+        archivo,
+        capitulo: null,
+      }));
+    if (contenido.conexiones.llegan(`recurso:${id}`).length > 0) return [];
+    const espera = anadida.capitulos.find((capitulo) => !escritos.has(capitulo));
+    if (espera !== undefined)
+      return [
+        {
+          clase: 'en-espera',
+          capitulo: espera,
+          archivo,
+          linea: null,
+          que: `Nadie cita todavía «${id}»`,
+          arreglo: `Hay que citarla al escribir ${espera}`,
+          falta: `recurso:${id}`,
+        },
+      ];
+    return [{ ...error(null, `Nadie cita «${id}»`, 'Cítala, o borra su archivo'), archivo, capitulo: null }];
+  });
+}
+
 export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca, 'recursos'>): Revision {
   const { contenido, capitulos, defectos, planes, registro } = lectura;
   const capituloDe = crearRepartidor(lectura);
@@ -340,6 +418,7 @@ export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca
   );
 
   const deQuien = duenos(contenido.plan);
+  const revisarTitulos = crearRevisorDeTitulos(lectura);
   const hallazgos: Hallazgo[] = [
     ...defectos.map(({ archivo, linea, que, arreglo }) => ({
       ...error(linea, que, arreglo),
@@ -347,6 +426,7 @@ export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca
       capitulo: capituloDe(archivo),
     })),
     ...enlacesRotos(lectura, capituloDe),
+    ...anadidasSinCitar(lectura, recursos),
     ...[
       ...copiasCitadas(lectura, original),
       ...terminosIncompletos(lectura),
@@ -375,6 +455,7 @@ export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca
             return [{ ...consejo, clase: 'repasar' }];
           }),
         ...escenasPerdidas(capitulo, registro),
+        ...revisarTitulos(capitulo),
         ...sinSalida(capitulo),
       ].map((uno) => ({ ...uno, archivo: capitulo.archivo, capitulo: capitulo.id })),
     ),

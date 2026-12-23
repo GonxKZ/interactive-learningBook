@@ -12,6 +12,7 @@ import { buclesDe, letrasDe, recorrer, vueltasDe } from './programa.ts';
 import type { Producto } from './programa.ts';
 import { tocarLosDe } from './toques.ts';
 import { cuantos, empezar, entero, seguir } from './viajes.ts';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 
 const sitios = fc.integer({ min: 3, max: 90 });
 
@@ -50,7 +51,7 @@ const cacheDe = (caben: number): ConfiguracionDeCache => ({
 });
 
 describe('los viajes', () => {
-  test.prop([productos.filter(({ lado }) => lado <= 8), sitios], { numRuns: 40 })(
+  test.prop([productos.filter(({ lado }) => lado <= 8), sitios], { numRuns: casos(40) })(
     'son los fallos de una caché del mismo tamaño',
     (programa, caben) => {
       const cache = cacheDe(caben);

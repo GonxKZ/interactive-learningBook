@@ -1,0 +1,32 @@
+{
+  "id": "objetos-y-valores/ni-cierto-ni-falso",
+  "titulo": "Un bool que guarda un 2",
+  "archivos": ["dos.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC, sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 dos.c -o gcc-o0 && ./gcc-o0",
+      "espera": {"clase": "exito", "salida": {"contiene": "sí\nno\ncomo número: 2"}}
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "Con GCC y -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 dos.c -o gcc-o2 && ./gcc-o2",
+      "espera": {"clase": "exito", "salida": {"contiene": "como número: 2"}}
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Con Clang y -O2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 dos.c -o clang-o2 && ./clang-o2",
+      "espera": {"clase": "exito", "salida": {"contiene": "como número: 0"}}
+    },
+    {
+      "id": "detectar",
+      "titulo": "Con el detector de comportamiento indefinido",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined dos.c -o detectar && ./detectar",
+      "espera": {"clase": "detectado-por", "herramienta": "undefined", "aviso": "load of value 2"}
+    }
+  ],
+  "determinista": true
+}

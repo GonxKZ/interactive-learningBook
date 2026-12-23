@@ -1,0 +1,62 @@
+{
+  "id": "funciones/prohibir",
+  "huella": "d3ef49ca2aaed8ca91b0ce2b75dc5f913ae7975b635ab3e2cd64c0aaf58a277d",
+  "huellas": {
+    "manifiesto": "c1fb9f26e2b958a18af493ec874817fe983372c7c5428e62511dc686140e8518",
+    "archivos": [
+      {
+        "nombre": "vidas.cpp",
+        "huella": "dc554bb919cd21360154dbfc6aefb22a0e151c0ba66ceceabecea10c270de4ef"
+      },
+      {
+        "nombre": "prohibida.cpp",
+        "huella": "6cbeee0a8c800d388c674062e0bac213d1b10e4e1e2cb16c11bf4fb89d226d14"
+      },
+      {
+        "nombre": "igual.cpp",
+        "huella": "b6aa9abd12d6ab4836fd66153d134d07df3cd92ed314a90d016e31f4cc57a9bb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:18:27.231Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "vidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra vidas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 vidas\n",
+      "errores": ""
+    },
+    {
+      "id": "prohibida",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c prohibida.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "prohibida.cpp: In function ‘int main()’:\nprohibida.cpp:7:16: error: use of deleted function ‘void poner_vidas(double)’: las vidas van enteras\n    7 |     poner_vidas(2.7);\n      |     ~~~~~~~~~~~^~~~~\nprohibida.cpp:4:6: note: declared here\n    4 | void poner_vidas(double) = delete(\"las vidas van enteras\");\n      |      ^~~~~~~~~~~\nprohibida.cpp:7:16: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n    7 |     poner_vidas(2.7);\n      |     ~~~~~~~~~~~^~~~~\n"
+    },
+    {
+      "id": "prohibida-clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c prohibida.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "prohibida.cpp:7:5: error: call to deleted function 'poner_vidas': las vidas van enteras\n    7 |     poner_vidas(2.7);\n      |     ^~~~~~~~~~~\nprohibida.cpp:4:6: note: candidate function has been explicitly deleted\n    4 | void poner_vidas(double) = delete(\"las vidas van enteras\");\n      |      ^\nprohibida.cpp:3:6: note: candidate function\n    3 | void poner_vidas(int cuantas) { std::println(\"{} vidas\", cuantas); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++23 -Wall -Wextra igual.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra igual.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\nfalse\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "funciones/retorno",
+  "huella": "fb2db5977bf45548b2e9de16dd3b619784431f2acdcf9a6049125e392e0d42b9",
+  "huellas": {
+    "manifiesto": "ef3745d9a9f2b5002a29a58003a74c45d8f86d89c6ad91733f8259b40d430b5f",
+    "archivos": [
+      {
+        "nombre": "delante.cpp",
+        "huella": "97c96e00cf0ae14831a6e5c8285c686c01c4f87de4eb790bca46040e0796f896"
+      },
+      {
+        "nombre": "detras.cpp",
+        "huella": "1e107979704db554b16027dd9e4b3d115294981dfef4b29131fa046cb2d3bcf8"
+      },
+      {
+        "nombre": "area-delante.cpp",
+        "huella": "258ccefce35202d0243d427e1ca992f54ce0eb5ebc105d25f966857b96597dca"
+      },
+      {
+        "nombre": "area.cpp",
+        "huella": "dd41dbe5495bda6c431c11a84eb6f9ca0a2e8e8dace2e56430edde61209a7d2e"
+      },
+      {
+        "nombre": "sin-definir.cpp",
+        "huella": "62f1dc0f1c1e67aa54ecb983c622eee8ca86678827d1f5237e7f87627c135d4b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:16:26.222Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "delante",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c delante.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "delante.cpp:10:1: error: unknown type name 'Fila'; did you mean 'Mapa::Fila'?\n   10 | Fila* Mapa::fila(int n) { return &casillas[n]; }\n      | ^~~~\n      | Mapa::Fila\ndelante.cpp:3:11: note: 'Mapa::Fila' declared here\n    3 |     using Fila = int[3];\n      |           ^\n1 error generated.\n"
+    },
+    {
+      "id": "detras",
+      "orden": "g++ -std=c++23 -Wall -Wextra detras.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra detras.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n6\n",
+      "errores": ""
+    },
+    {
+      "id": "area-delante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c area-delante.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "area-delante.cpp:1:10: error: ‘ancho’ was not declared in this scope\n    1 | decltype(ancho * alto) area(auto ancho, auto alto) {\n      |          ^~~~~\narea-delante.cpp:1:10: error: ‘ancho’ was not declared in this scope\narea-delante.cpp:1:18: error: ‘alto’ was not declared in this scope; did you mean ‘auto’?\n    1 | decltype(ancho * alto) area(auto ancho, auto alto) {\n      |                  ^~~~\n      |                  auto\n"
+    },
+    {
+      "id": "area",
+      "orden": "g++ -std=c++23 -Wall -Wextra area.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra area.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7.5\n7.5\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-definir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-definir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-definir.cpp: In function ‘int main()’:\nsin-definir.cpp:3:26: error: use of ‘auto doble(int)’ before deduction of ‘auto’\n    3 | int main() { return doble(3); }\n      |                     ~~~~~^~~\n"
+    }
+  ]
+}

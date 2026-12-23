@@ -1,0 +1,52 @@
+{
+  "id": "funciones/prohibir",
+  "titulo": "Una función que está para que no se use",
+  "archivos": [
+    "vidas.cpp",
+    "prohibida.cpp",
+    "igual.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "vidas",
+      "titulo": "En GCC, sin un aviso",
+      "orden": "g++ -std=c++23 -Wall -Wextra vidas.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 vidas"
+        }
+      }
+    },
+    {
+      "id": "prohibida",
+      "titulo": "Con el motivo, en GCC",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c prohibida.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function ‘void poner_vidas(double)’: las vidas van enteras"
+      }
+    },
+    {
+      "id": "prohibida-clang",
+      "titulo": "Con el motivo, en Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c prohibida.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to deleted function 'poner_vidas': las vidas van enteras"
+      }
+    },
+    {
+      "id": "igual",
+      "titulo": "La comparación que escribe el compilador",
+      "orden": "g++ -std=c++23 -Wall -Wextra igual.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra igual.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

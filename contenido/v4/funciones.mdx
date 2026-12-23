@@ -1,0 +1,640 @@
+En un juego, las acciones están en una tabla. Cada una es una función que recibe la vida de un personaje y unos puntos, y como se llaman desde un sitio donde no hay nadie para recoger un error, la tabla pide además que ninguna lance excepciones.
+
+<Codigo ejemplo="funciones/tabla-de-acciones" archivo="acciones.cpp" resalta="3,5,6,9" />
+
+Las dos funciones hacen lo que se espera de ellas, y aun así no caben.
+
+<Salida ejemplo="funciones/tabla-de-acciones" paso="clang" />
+
+«Different exception specifications». Con un `noexcept` detrás de los paréntesis de `curar` y otro en los de `herir`, el programa compila y escribe un 7. Esa palabra ha cambiado el tipo de las dos funciones. Si hubiéramos puesto `inline`, o `[[nodiscard]]`, o le hubiéramos cambiado el nombre a un parámetro, la tabla no se habría enterado de nada.
+
+Una función moderna de C++ puede llevar siete u ocho palabras antes de la llave. Unas van dirigidas a quien la llama, otras al enlazador y otras al optimizador, y para leerlas hay que saber a quién le habla cada una.
+
+## Cada palabra tiene su sitio
+
+<Desarrolla tema="piezas-en-orden" />
+
+Esta es la función de la que sale casi todo el capítulo:
+
+<Diseccion id="dis-sumar" />
+
+El orden no se puede cambiar. Una función que las tuviera todas las llevaría así:
+
+| Sitio | Qué va ahí |
+|---|---|
+| Lo primero | Los atributos, `[[nodiscard]]` |
+| Después, en cualquier orden <F id="07-spec-2026-eel-dcl-spec" en="[dcl.spec.general], párr. 1" /> | `static`, `inline`, `constexpr`, `virtual`… y lo que devuelve, o `auto` |
+| El nombre y los parámetros | `sumar(int a, int b)` |
+| Detrás de los paréntesis, en este orden | `const`, `&` o `&&`, `noexcept`, la flecha |
+| Al final de la línea | `override`, `final` o `requires` |
+| El cuerpo | Las llaves, `= default;` o `= delete;` |
+
+Nadie escribe una con todo. `const` y `&` solo valen en las funciones de una clase, `requires` se usa en plantillas, y `override`, en una clase que hereda de otra. Un tropiezo corriente es escribir `noexcept const`, que no compila porque la gramática los pide al revés <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párrs. 1 y 2" />.
+
+En esta lámina están las piezas repartidas por sitios. Recorre primero las que entran en el tipo y luego las otras:
+
+<Lamina id="lam-anatomia-de-una-funcion" recorrido="lo-que-entra" />
+
+## Lo que entra en el tipo
+
+<Desarrolla tema="tipo-de-una-funcion" />
+
+El <Define id="tipo-de-funcion">tipo de una función</Define> se escribe como su declaración sin el nombre, `int(int, int)`. Hay una manera de preguntarle al compilador si dos son el mismo, `std::is_same_v`. Este programa declara once funciones, cada una con una palabra distinta, y las compara con `int base(int, int);`:
+
+<Codigo ejemplo="funciones/mismo-tipo" archivo="comparar.cpp" resalta="4,6-16" />
+
+<Predice id="cuantas-son-otro-tipo" pregunta="De las once, ¿cuáles son de otro tipo?">
+  <Opcion>Todas menos `nombres`</Opcion>
+  <Opcion>`atributo`, `estatica`, `en_linea`, `constante`, `seria`, `referencia` y `larga`</Opcion>
+  <Opcion correcta>`seria`, `referencia` y `larga`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="funciones/mismo-tipo" paso="gcc" />
+
+  </Respuesta>
+</Predice>
+
+La norma da la lista en una frase. Forman parte del tipo lo que devuelve, los tipos de los parámetros, `&` o `&&`, `const` y `volatile`, y la especificación de excepciones. No forman parte los argumentos por defecto ni la cláusula `requires` del final <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 12" />. En el borrador que el comité tiene abierto, la frase sigue siendo la misma <F id="07-spec-2026-eel-dcl-fct" en="[dcl.fct], párr. 13" />. De los atributos, de `static` y de `inline` ni siquiera habla, porque son de la declaración y no del tipo.
+
+`noexcept` entró en el tipo con C++17. Hasta entonces, una tabla no podía pedir que sus funciones prometieran no lanzar, así que quien la escribía tenía que ponerlo en un comentario y confiar.
+
+En el laboratorio puedes ir quitando piezas de una declaración y ver cuáles cambian el tipo. Antes de cada una, di qué va a pasar.
+
+<Laboratorio id="lab05" escena="declaraciones/que-entra-en-el-tipo" />
+
+El tipo hace falta cuando una función se guarda, se pasa o se compara. En un <T id="puntero-a-funcion">puntero a función</T>, en la tabla del juego o en un argumento de una plantilla, lo único que queda de ella es eso. El nombre, los avisos y los valores por defecto se han perdido.
+
+<Instrumento id="ins-que-es-parte-del-tipo" />
+
+## Un array entre los paréntesis es un puntero
+
+<Desarrolla tema="ajuste-de-parametros" />
+
+La lista del apartado anterior dice «los tipos de los parámetros», y hay que añadir «después de arreglarlos un poco». Esta función suma diez notas:
+
+<Codigo ejemplo="funciones/ajuste" archivo="suma.cpp" resalta="3,11" />
+
+<Predice id="diez-notas-de-tres" pregunta="Se le pasa un array de tres. ¿Qué dicen GCC y Clang con `-Wall -Wextra`?">
+  <Opcion>Un error, porque el tipo no es el mismo</Opcion>
+  <Opcion>Un aviso, porque faltan siete</Opcion>
+  <Opcion correcta>Nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="funciones/ajuste" paso="compila" />
+
+Al ejecutarlo con la memoria vigilada se ve que ha leído lo que había detrás de los tres:
+
+<Salida ejemplo="funciones/ajuste" paso="vigilado" />
+
+  </Respuesta>
+</Predice>
+
+`int notas[10]` en un parámetro es `int* notas`, y el 10 no se guarda en ningún sitio. Hay tres arreglos de estos <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 5" />:
+
+- un array pasa a ser un puntero a su primer elemento;
+- una función pasa a ser un puntero a función;
+- el `const` de fuera se quita, porque el parámetro es una copia y a quien llama le da igual que dentro se pueda cambiar.
+
+Los tres se pueden comprobar sin ejecutar nada:
+
+<Codigo ejemplo="funciones/ajuste" archivo="tipos.cpp" resalta="3,5,6" />
+
+Por el tercero, estas dos no son dos funciones. Son la misma, definida dos veces:
+
+<Codigo ejemplo="funciones/ajuste" archivo="repetida.cpp" />
+
+<Salida ejemplo="funciones/ajuste" paso="repetida" />
+
+El `const` que se quita es el del parámetro. El de lo que hay al otro lado se queda, y `const int*` e `int*` siguen siendo tipos distintos (<C id="type-id-y-const">Tipos sin nombre y const por capas</C>).
+
+Si el tamaño importa, se pide el array por referencia, y entonces sí se comprueba:
+
+<Codigo ejemplo="funciones/ajuste" archivo="referencia.cpp" resalta="3,13" />
+
+<Salida ejemplo="funciones/ajuste" paso="referencia" />
+
+Casi siempre es más cómodo un `std::span`, que lleva la dirección y cuántos hay, y acepta arrays de cualquier tamaño.
+
+## El tipo que devuelve, detrás de una flecha
+
+<Desarrolla tema="retorno-final" />
+
+`auto sumar(int a, int b) -> int` y `int sumar(int a, int b)` declaran lo mismo. A lo que va detrás de la flecha se le llama <Define id="retorno-final">retorno final</Define>. El `auto` de delante solo ocupa el sitio <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 2" />.
+
+Hace falta cuando el tipo depende de los parámetros. Escrito delante, los nombra antes de que existan:
+
+<Codigo ejemplo="funciones/retorno" archivo="area-delante.cpp" resalta="1" />
+
+<Salida ejemplo="funciones/retorno" paso="area-delante" />
+
+Detrás ya se han presentado, y `area(3, 2.5)` devuelve un 7.5:
+
+<Codigo ejemplo="funciones/retorno" archivo="area.cpp" resalta="3" />
+
+También ayuda con las funciones de una clase. Un compilador que va leyendo `Fila* Mapa::fila(int n)` llega a `Fila` sin saber todavía que está dentro de `Mapa`, y no la encuentra. Con la flecha, cuando llega a `Fila` ya lo sabe.
+
+<Codigo ejemplo="funciones/retorno" archivo="detras.cpp" resalta="6,12" />
+
+En las lambdas es la única forma. En lo demás es cuestión de gusto, y hay proyectos que la usan en todas partes para que los nombres queden alineados.
+
+Si se pone `auto` y no se pone la flecha, el compilador mira los `return` y lo deduce él. Para eso tiene que haber visto el cuerpo:
+
+<Codigo ejemplo="funciones/retorno" archivo="sin-definir.cpp" resalta="1,3" />
+
+<Salida ejemplo="funciones/retorno" paso="sin-definir" />
+
+Por eso una función así no puede estar declarada en una cabecera y definida en otro archivo. Las reglas de la deducción están en <C id="deduccion-con-auto">Lo que deducen auto y decltype</C>.
+
+## Un valor que se pone en cada llamada
+
+<Desarrolla tema="argumentos-por-defecto" />
+
+<Codigo ejemplo="funciones/por-defecto" archivo="turno.cpp" resalta="8,11-13" />
+
+<Predice id="turnos" pregunta="¿Qué escribe?" ejemplo="funciones/por-defecto" paso="ejecutar">
+  <Opcion>1, 9 y 1, porque `siguiente()` se calcula una vez al empezar</Opcion>
+  <Opcion correcta>1, 9 y 2</Opcion>
+  <Opcion>1, 9 y 3, porque se calcula también cuando se da el 9</Opcion>
+  <Respuesta>
+
+El argumento por defecto se calcula en cada llamada que no lo da <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.7, párr. 9" />. Es como si el compilador escribiera `turno(siguiente())` donde pone `turno()`.
+
+  </Respuesta>
+</Predice>
+
+En Python la respuesta sería otra, porque allí el valor se calcula una sola vez, cuando se define la función.
+
+Quien completa la llamada es el compilador, y puede hacerlo porque tiene delante la declaración. Un puntero a la función solo lleva la dirección y el tipo, y en el tipo ya hemos visto que el valor por defecto no está:
+
+<Codigo ejemplo="funciones/por-defecto" archivo="puntero.cpp" resalta="1,4,5" />
+
+<Salida ejemplo="funciones/por-defecto" paso="puntero" />
+
+De ahí salen dos consejos. El valor por defecto se escribe en la cabecera, que es lo que ven los que llaman, y no se repite en el `.cpp`, porque escribirlo dos veces es un error aunque sea el mismo. Si algún día lo cambias, hay que recompilar los archivos que llaman a la función y no solo el suyo.
+
+## Dos funciones con el mismo nombre
+
+<Desarrolla tema="sobrecarga-en-breve" />
+
+En C++ puede haber varias funciones que se llamen igual si reciben cosas distintas. Se dice que el nombre está *sobrecargado*.
+
+<Codigo ejemplo="funciones/sobrecarga" archivo="pintar.cpp" resalta="3,4,9,10" />
+
+<Predice id="pintar-una-letra" pregunta="¿A cuál llama `pintar('A')`, y a cuál `pintar(0.5F)`?">
+  <Opcion>No compila ninguna, no hay versión para `char` ni para `float`</Opcion>
+  <Opcion correcta>La letra, a la de `int`. El `float`, a la de `double`</Opcion>
+  <Opcion>Las dos, a la primera que está escrita</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="funciones/sobrecarga" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+El compilador reúne las que se llaman así, descarta las que no pueden recibir esos argumentos y se queda con la que encaja mejor <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.1, párr. 1" />. Pasar de `char` a `int` o de `float` a `double` es una *promoción*, y gana a cualquier otra conversión. Con un `long` no hay promoción, las dos conversiones valen lo mismo y no elige:
+
+<Salida ejemplo="funciones/sobrecarga" paso="larga" />
+
+Lo que devuelven no cuenta. `int leer();` y `double leer();` juntas no compilan, porque una llamada suelta como `leer();` no dice cuál se quiere.
+
+Los argumentos por defecto pueden crear un empate donde no lo había. `pintar(3)` podría ser la primera, o la segunda con el grosor puesto por el compilador:
+
+<Codigo ejemplo="funciones/por-defecto" archivo="ambigua.cpp" resalta="1,2,6" />
+
+<Salida ejemplo="funciones/por-defecto" paso="ambigua" />
+
+Las guías de C++ prefieren el valor por defecto cuando las dos versiones harían lo mismo <F id="07-guide-2026-isocpp-core-guidelines" en="F.51" />. La lista completa de reglas para elegir tiene su capítulo, <C id="especializar-y-sobrecargar">Sobrecargar y especializar</C>.
+
+## Desde dónde se ve y cuánto dura
+
+<Desarrolla tema="static-extern-thread-local" />
+
+`static` es la palabra con más oficios del lenguaje. Según dónde esté, habla de quién puede usar el nombre, de cuánto dura el objeto o de si hace falta un objeto. Aquí una función tiene tres contadores:
+
+<Codigo ejemplo="funciones/cuentas" archivo="cuentas.cpp" resalta="4,7-9,19-21" />
+
+<Predice id="el-otro-hilo" pregunta="`main` llama dos veces y otro hilo, una. ¿Qué números escribe el otro hilo?" ejemplo="funciones/cuentas" paso="ejecutar">
+  <Opcion>1 1 1 1</Opcion>
+  <Opcion correcta>1 3 1 3</Opcion>
+  <Opcion>1 3 3 3</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="funciones/cuentas" paso="ejecutar" />
+
+`aqui` nace en cada llamada. `siempre` hay una sola en todo el programa, y va por tres. `en_este_hilo` hay una por hilo, y la del nuevo acaba de nacer. `en_el_archivo` también es única, y además no se puede nombrar desde otro archivo.
+
+  </Respuesta>
+</Predice>
+
+Estas son las combinaciones que se usan <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.2, párrs. 2 a 5; §6.6, párrs. 2 y 3; §6.7.5" />:
+
+| | Desde dónde se ve | Cuánto dura |
+|---|---|---|
+| **Fuera de las funciones** | | |
+| `int total;` | Desde todo el programa | Todo el programa |
+| `static int total;` | Solo desde este archivo | Todo el programa |
+| `extern int total;` | Dice que existe y está definida en otro archivo | |
+| `thread_local int total;` | Desde todo el programa | Lo que dure el hilo, y hay una por hilo |
+| `static int sumar(int, int);` | Solo desde este archivo | |
+| **Dentro de una función** | | |
+| `int n;` | Desde su bloque | Lo que dure el bloque |
+| `static int n;` | Desde su bloque | Todo el programa |
+| `thread_local int n;` | Desde su bloque | Lo que dure el hilo |
+| **Dentro de una clase** | | |
+| `int puntos;` | Con un objeto delante | Lo que dure el objeto |
+| `static int partidas;` | Con la clase delante, `Partida::partidas` | Todo el programa, y hay una para todos los objetos |
+| `static Partida nueva();` | Con la clase delante | Es una función que no recibe ningún objeto |
+
+Las funciones se ven desde todo el programa si no se dice otra cosa, así que `extern` delante de una no añade nada. Para lo que solo usa un archivo, en C++ se prefiere el espacio de nombres sin nombre, que sirve también para los tipos.
+
+Lo que dura cada objeto, y en qué orden nacen y mueren los que duran todo el programa, está en <C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C>. El <T id="enlace">enlace</T>, que es como se llama a «desde dónde se ve», sigue en <C id="archivos-objeto">Archivos objeto</C>.
+
+## `inline` permite repetir la definición
+
+<Desarrolla tema="inline-y-la-odr" />
+
+Dos archivos incluyen esta cabecera:
+
+<Codigo ejemplo="funciones/inline" archivo="reglas.h" />
+
+<Salida ejemplo="funciones/inline" paso="dos" />
+
+`#include` copia el texto, así que la función está definida dos veces, y en un programa solo puede haber una definición de cada función. Con `inline` delante se admiten varias, siempre que sean iguales palabra por palabra <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.3, párr. 14" />. Es una <Define id="funcion-inline">función `inline`</Define>. El programa se comporta como si hubiera una, y tiene una sola dirección <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.8, párr. 6" />.
+
+<Salida ejemplo="funciones/inline" paso="nombres" />
+
+La `W` es de *weak*, débil. <Epi c="implementacion">Cada archivo objeto lleva su copia con esa marca, y el enlazador se queda con una y tira las demás.</Epi>
+
+¿Y si no son iguales? Es fácil que pase sin querer. Alguien cambia el 3 de la cabecera por un 5 y solo se recompila uno de los dos archivos, así que `juego.o` se queda con el 3 y `sala.o` tiene el 5. El programa escribe el número que ve cada uno:
+
+<Salida ejemplo="funciones/inline" paso="distintas" />
+
+Con `-O0` depende de qué archivo se le dé antes al enlazador. Con `-O2`, cada archivo ha puesto su número en el sitio de la llamada y el programa se contradice. Nadie avisa, y nadie está obligado a avisar. La norma dice que el programa es incorrecto y que no hace falta que te lo digan <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.3, párr. 14" />. Si un proyecto hace cosas raras después de tocar una cabecera, lo primero es borrarlo todo y compilarlo entero.
+
+Las funciones escritas dentro de una clase son `inline` sin decirlo, y las `constexpr` también. Desde C++17 hay variables `inline`, que permiten definir en una cabecera una variable única para todo el programa.
+
+### Lo que no hace
+
+Mucha gente aprende que `inline` hace que el compilador ponga el cuerpo de la función en lugar de la llamada. Eso se llama *expandir* la llamada, y lo decide él. Aquí `doble` no lleva la palabra y se compila con `-O2`:
+
+<Codigo ejemplo="funciones/expandir" archivo="llamar.cpp" resalta="1,3" />
+
+<Salida ejemplo="funciones/expandir" paso="o2" />
+
+No queda ninguna llamada. Con `-O0`, la función que usa `triple`, que sí lleva `inline`, tiene un `call`:
+
+<Salida ejemplo="funciones/expandir" paso="o0" />
+
+La norma dice que la palabra indica una preferencia, y que se puede no hacer caso <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.8, párr. 2" />. En el borrador de hoy han subido la nota de las definiciones repetidas y han dejado eso para después <F id="07-spec-2026-eel-dcl-inline" en="[dcl.inline], párrs. 2 y 3" />. Tampoco es verdad que no pese nada. Con una función algo más larga, a la que se llama dos veces, hemos contado las llamadas que quedan:
+
+<Salida ejemplo="funciones/peso-de-inline" paso="contar" />
+
+En un solo caso de los seis ha cambiado algo, GCC con `-O1`. Con `-O2`, que es como se entregan los programas, los dos compiladores la han expandido sin que nadie se lo pida. Las guías de C++ siguen recomendando `inline` en las funciones muy pequeñas de las que depende el tiempo, y en la misma regla mandan medir <F id="07-guide-2026-isocpp-core-guidelines" en="F.5" />.
+
+## Avisos que se piden y promesas que se hacen
+
+<Desarrolla tema="atributos" />
+
+Un <Define id="atributo">atributo</Define> va entre dobles corchetes y le dice algo al compilador. Delante de una función, el que más se usa es `[[nodiscard]]`. Este archivo tiene cinco, y uno está mal escrito:
+
+<Codigo ejemplo="funciones/atributos" archivo="avisos.cpp" resalta="1-5" />
+
+<Salida ejemplo="funciones/atributos" paso="gcc" />
+
+`[[nodicard]]` no es un error. Un compilador que no conoce un atributo tiene que ignorarlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.12.1, párr. 6" />, para que un programa que usa `[[gnu::hot]]` compile también donde no lo entienden. El precio es que una errata te deja sin el aviso que creías tener. Los dos compiladores lo dicen, y Clang hasta propone el nombre bueno.
+
+Los de la norma se reparten en tres grupos:
+
+| | Qué hace |
+|---|---|
+| **Cambian los avisos** | |
+| `[[nodiscard]]` | Avisa si no se usa lo que devuelve |
+| `[[deprecated]]` | Avisa a quien siga usando algo que se va a quitar |
+| `[[maybe_unused]]` | Calla el aviso de que algo no se usa |
+| `[[fallthrough]]` | Calla el aviso de que un `case` continúa en el siguiente |
+| **Dejan suponer** | |
+| `[[noreturn]]` | Que la función no vuelve nunca, como `std::exit` |
+| `[[assume(…)]]` | Que esa condición es cierta en ese punto |
+| `[[likely]]`, `[[unlikely]]` | Qué camino es el más corriente |
+| **Cambia cómo se guarda** | |
+| `[[no_unique_address]]` | Un miembro que no tiene datos puede no ocupar sitio |
+
+Los del primer grupo no tienen peligro. Con `[[noreturn]]` y `[[assume]]` hay que tener más cuidado, porque son promesas. Esta es una mitad con la promesa de que el número no es negativo:
+
+<Codigo ejemplo="funciones/atributos" archivo="mitad.cpp" resalta="4" />
+
+<Salida ejemplo="funciones/atributos" paso="mitad" />
+
+Dividir entre 2 un número que puede ser negativo cuesta cuatro instrucciones, porque hay que redondear hacia el cero. Si se sabe que no lo es, basta con mover los bits un sitio, y Clang lo hace. Ahora le pasamos un −3 a las dos:
+
+<Salida ejemplo="funciones/atributos" paso="mentira" />
+
+La primera da −1 en los dos. La segunda da −2 con GCC y 2147483646 con Clang, y los dos tienen razón, porque una suposición falsa es <T id="comportamiento-indefinido">comportamiento indefinido</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.12.3" />. `[[assume]]` no comprueba nada. Para eso está `assert`.
+
+`[[no_unique_address]]` hace que una `struct` con un `int` y un miembro vacío mida 4 bytes en lugar de 8. Lo aprovechan las bibliotecas que guardan funciones sin datos dentro de sus objetos.
+
+## Una función que promete no lanzar
+
+<Desarrolla tema="noexcept-en-el-tipo" />
+
+<Define id="especificacion-noexcept">`noexcept`</Define> detrás de los paréntesis dice que de esa función no va a salir ninguna excepción. Aquí `leer` puede lanzar y `leer_seguro`, que llama a `leer`, ha prometido que no:
+
+<Codigo ejemplo="funciones/noexcept" archivo="leer.cpp" resalta="9,11,20-23" />
+
+<Predice id="promesa-rota" pregunta="Compila sin avisos. ¿Qué pasa en la línea 23?">
+  <Opcion>Se recoge la excepción, como en la 22</Opcion>
+  <Opcion>La excepción se pierde y el programa sigue hasta «fin»</Opcion>
+  <Opcion correcta>El programa se acaba ahí</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="funciones/noexcept" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Cuando la excepción llega a la salida de `leer_seguro` se llama a `std::terminate`, y el `catch` de fuera no llega a verla <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 5" />. No es que el compilador haya comprobado que no se lanza. La norma le prohíbe rechazar el programa por eso <F id="07-spec-2026-eel-except-spec" en="[except.spec], nota del párr. 5" />, y como mucho avisa si el `throw` está a la vista:
+
+<Salida ejemplo="funciones/noexcept" paso="a-la-vista" />
+
+`noexcept(leer(3))`, con algo entre los paréntesis, es otra cosa. Es una pregunta que se contesta al compilar, sin llamar a `leer`. Dice si todo lo que hay en esa expresión ha prometido no lanzar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.7" />. La primera línea de la salida es `false true` por eso.
+
+La pregunta la hacen sobre todo las bibliotecas. Cuando un `std::vector` se queda sin sitio y tiene que llevar sus elementos a otro, los mueve si moverlos no puede fallar, y si no, los copia, que es más lento pero deja los viejos enteros. Un `noexcept` olvidado en un constructor se paga ahí, y lo medimos en <C id="mover">Mover un objeto</C>.
+
+Que esté en el tipo hace que la conversión valga solo en un sentido. Una función que promete no lanzar se puede guardar donde no se pide la promesa, y al revés no:
+
+<Codigo ejemplo="funciones/tabla-de-acciones" archivo="al-reves.cpp" resalta="6,7" />
+
+<Salida ejemplo="funciones/tabla-de-acciones" paso="al-reves" />
+
+`una` señala a `curar`, que sí ha prometido, pero al pasar por `una` la promesa se ha perdido, y el compilador solo mira los tipos.
+
+Se pone cuando la función no puede fallar o cuando, si falla, no hay nada mejor que acabar el programa <F id="07-guide-2026-isocpp-core-guidelines" en="E.12 y F.6" />. Quitarlo más tarde puede romper a quien se fiaba de él, así que no se pone por si acaso.
+
+## Prestar lo de dentro o regalarlo
+
+<Desarrolla tema="calificadores-de-referencia" />
+
+`nombre()` devuelve una referencia al texto que hay dentro de la ficha, para no copiarlo. Y `leer()` devuelve una ficha.
+
+<Codigo ejemplo="funciones/prestar-el-nombre" archivo="prestado.cpp" resalta="8,14,17,18" />
+
+La ficha que devuelve `leer()` no tiene nombre y desaparece al acabar la línea 17, así que la referencia se queda señalando a un texto que ya no está. GCC lo sospecha, Clang no dice nada, y al ejecutarlo con la memoria vigilada salta en la línea 18.
+
+<Salida ejemplo="funciones/prestar-el-nombre" paso="avisos" />
+
+La función no tiene la culpa. Con una ficha que tenga nombre es lo correcto. Lo que hace falta es distinguir los dos casos, y para eso se puede poner `&` o `&&` detrás de los paréntesis, en el mismo sitio que `const`:
+
+<Codigo ejemplo="funciones/prestar-el-nombre" archivo="dos-versiones.cpp" resalta="8,9" />
+
+Si la ficha tiene nombre, presta el texto. Si está de paso, se lo saca de dentro y lo devuelve entero, sin copiar las letras, porque nadie más lo va a usar. La línea que guarda la referencia sigue igual, y ahora es correcta. Lo que recibe es un texto entero, y una referencia `const` lo mantiene mientras dure ella (<C id="referencias">Referencias</C>).
+
+<Salida ejemplo="funciones/prestar-el-nombre" paso="dos-versiones" />
+
+`const &` acepta los dos tipos de objeto, igual que una referencia `const`, y si además hay una versión con `&&`, los que están de paso van a esa. `&` sin `const` solo acepta los que tienen nombre. Sirve para que no compile algo que no tendría sentido, como sumar puntos a un marcador que va a desaparecer:
+
+<Codigo ejemplo="funciones/prestar-el-nombre" archivo="solo-con-nombre.cpp" resalta="3,14,15" />
+
+<Salida ejemplo="funciones/prestar-el-nombre" paso="solo-con-nombre" />
+
+Si una de las versiones lleva `&` o `&&`, tienen que llevarlo todas las que reciben lo mismo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.1, párrs. 3 y 4" />. Qué es exactamente «estar de paso» se ve en <C id="categorias-de-valor">Categorías de valor</C>.
+
+## Guardar cuál de las funciones de una clase
+
+<Desarrolla tema="punteros-a-funcion-miembro" />
+
+Un puntero a función corriente no puede señalar a `Motor::girar`, porque para llamarla hace falta además un motor. Se necesita un <Define id="puntero-a-miembro">puntero a miembro</Define>, que dice cuál de las funciones es y espera al objeto.
+
+<Diseccion id="dis-puntero-a-funcion-miembro" />
+
+En `girar.cpp` la misma variable guarda primero `girar` y luego `frenar`. Se usa con un objeto y con un puntero a él.
+
+<Codigo ejemplo="funciones/puntero-a-miembro" archivo="girar.cpp" resalta="17,20-23" />
+
+<Salida ejemplo="funciones/puntero-a-miembro" paso="girar" />
+
+Los paréntesis de `(motor.*metodo)(3.5)` no se pueden quitar. Sin ellos, los del argumento se agarran antes a `metodo`, que no es una función:
+
+<Salida ejemplo="funciones/puntero-a-miembro" paso="sin-parentesis" />
+
+La última línea de la salida anterior dice que un puntero a un objeto ocupa 8 bytes y este, 16. ¿Por qué el doble? Hay dos cosas que saber que con una función suelta no existen.
+
+La primera es si la función es <T id="funcion-virtual" adelanto="una que cada clase derivada puede escribir a su manera, y se elige mientras el programa corre">virtual</T>. Si lo es, la dirección no se conoce hasta tener el objeto, así que lo que se guarda es en qué sitio de su tabla está. La segunda es dónde empieza, dentro del objeto, la parte de la que habla la función. Con una clase que hereda de dos, las funciones de la segunda esperan recibir la dirección de su parte.
+
+Este programa mira las dos palabras. `Enemigo` hereda de `Pieza`, que tiene funciones virtuales, y de `Sonido`:
+
+<Codigo ejemplo="funciones/puntero-a-miembro" archivo="palabras.cpp" resalta="6-11,18,20-26" />
+
+<Salida ejemplo="funciones/puntero-a-miembro" paso="palabras" />
+
+<Epi c="abi">La primera palabra, `ptr`, es la dirección de la función si no es virtual. Si lo es, es 1 más la distancia, en bytes, al sitio que le toca en la tabla de funciones virtuales. La segunda, `adj`, es lo que hay que sumarle a la dirección del objeto</Epi> <F id="06-2026-itanium-cxx-abi" en="§2.3.2" />. `pintar` tiene un 17, que es 1 más 16. El destructor virtual ocupa los dos primeros sitios de la tabla, de 8 bytes cada uno, y `pintar` va después.
+
+El 1 sirve para distinguirlas. Las direcciones de las funciones de una clase son siempre pares en esta ABI, así que un número impar solo puede ser un sitio de la tabla. En los rayos X se ve al compilador hacer la pregunta:
+
+<RayosX id="rx-puntero-a-miembro-dos-palabras" />
+
+`usar` suma `adj` a la dirección del objeto. Mira si `ptr` es impar, y si lo es busca la dirección en la tabla. Después salta. Una llamada por un puntero a miembro cuesta, por tanto, algo más que una por un puntero a función, y tampoco se puede convertir uno en otro.
+
+Hoy se escriben menos. Para guardar «lo que hay que hacer» suele ser más claro una lambda, que lleva el objeto dentro. Siguen apareciendo en tablas de botones, en bibliotecas de interfaces y en los mensajes de error, y entonces hay que saber leerlos.
+
+## Pedir una función y prohibirla
+
+<Desarrolla tema="default-y-delete" />
+
+`poner_vidas` recibe un entero y alguien le pasa un 2.7:
+
+<Codigo ejemplo="funciones/prohibir" archivo="vidas.cpp" resalta="3,6" />
+
+GCC no dice nada con `-Wall -Wextra`, y salen 2 vidas. Clang avisa. Se puede hacer que no compile en ninguno añadiendo la versión que recibiría ese 2.7 y prohibiéndola:
+
+<Diseccion id="dis-delete-con-motivo" />
+
+<Salida ejemplo="funciones/prohibir" paso="prohibida" />
+
+Una función con `= delete` existe para el compilador. Entra en la elección como las demás, y si gana, la llamada es un error <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.5.3, párr. 2" />. Sin ella ganaría la otra. El texto entre paréntesis es de C++26 <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.6.3, párr. 2" />. <Epi c="observacion">GCC 15.2 y Clang 21 lo aceptan con `-std=c++26`, y también con C++23 si se les perdona el aviso.</Epi>
+
+Se usa mucho para que un objeto no se pueda copiar, y eso está en <C id="construir-y-destruir">Construir y destruir</C>. Vale para cualquier función.
+
+`= default` es lo contrario. Le pide al compilador que escriba él la función:
+
+<Codigo ejemplo="funciones/prohibir" archivo="igual.cpp" resalta="6" />
+
+La comparación mira todos los miembros, en orden, y si mañana la casilla tiene un tercero también lo mirará. Con `fila` igual y `columna` distinta escribe `false`. Solo se puede pedir para las funciones que el compilador sabe escribir, que son los constructores sin argumentos, de copia y de movimiento, sus asignaciones, el destructor y las comparaciones <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.5.2, párr. 1" />.
+
+## Las palabras que se explican en otro sitio
+
+<Desarrolla tema="reparto-de-palabras" />
+
+Delante o detrás de una función pueden salir más palabras. Aquí está lo que quiere decir cada una en una línea y dónde se cuenta entera:
+
+| | En una línea | Dónde |
+|---|---|---|
+| `const` | Detrás de los paréntesis, la función no cambia el objeto | <C id="type-id-y-const">Tipos sin nombre y const por capas</C> |
+| `constexpr` | Se puede calcular al compilar | <C id="evaluar-al-compilar">Calcular al compilar</C> |
+| `consteval` | Se tiene que calcular al compilar | <C id="evaluar-al-compilar">Calcular al compilar</C> |
+| `constinit` | Para variables. Empieza con un valor ya calculado | <C id="evaluar-al-compilar">Calcular al compilar</C> |
+| `virtual` | Una clase que hereda de esta puede poner la suya | <C id="herencia-y-despacho">Herencia y funciones virtuales</C> |
+| `override`, `final` | Esta sustituye a otra, y esta es la última | <C id="herencia-y-despacho">Herencia y funciones virtuales</C> |
+| `explicit` | Este constructor no se usa para convertir sin pedirlo | <C id="conversiones">Conversiones y moldes</C> |
+| `friend` | Alguien de fuera puede ver lo privado | <C id="clases">Una clase y su invariante</C> |
+| `mutable` | Para miembros. Se puede cambiar aunque el objeto sea `const` | <C id="type-id-y-const">Tipos sin nombre y const por capas</C> |
+| `volatile` | Cada lectura y cada escritura se tiene que hacer | <C id="type-id-y-const">Tipos sin nombre y const por capas</C> |
+
+Los puntos suspensivos de `int printf(const char*, ...)` también van entre los parámetros, y son parte del tipo. Aceptan cualquier número de argumentos y no comprueban ninguno, así que en C++ solo se ven al llamar a funciones de C.
+
+Cuando dudes de una declaración larga, haz dos preguntas por cada palabra. A quién va dirigida, si a quien llama, al compilador o al enlazador. Y si al quitarla seguiría cabiendo en el mismo puntero.
+
+## Ejercicios
+
+<Ejercicio id="diez-parejas" titulo="¿Es la misma función?" tipo="lapiz">
+
+En cada pareja, di si las dos líneas declaran la misma función, dos funciones distintas o un error.
+
+1. `int f(int);` y `int f(const int);`
+2. `int f(int*);` y `int f(int[5]);`
+3. `int f(int*);` y `int f(const int*);`
+4. `int f(int);` y `int f(int) noexcept;`
+5. `int f(int);` y `long f(int);`
+6. `int f(int);` y `int f(int n = 3);`
+7. `int f(int);` y `auto f(int) -> int;`
+8. `int f();` y `int f(void);`
+9. `int f(int);` y `int f(unsigned);`
+10. `int f(int());` y `int f(int (*)());`
+
+<Pista>
+
+Primero arregla los parámetros. Si te quedan iguales, es la misma función o es un error, y nunca dos.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="funciones/diez-parejas" paso="tabla" />
+
+Son la misma las que quedan iguales después de los tres arreglos, y la 6, la 7 y la 8, que solo cambian cosas que no entran en el tipo o la manera de escribirlo.
+
+La 3 y la 9 reciben cosas distintas, así que son dos.
+
+La 4 y la 5 son las que más se fallan. Los tipos son distintos, y eso hace pensar que son dos funciones. Pero para distinguir una sobrecarga solo cuentan los parámetros, y ahí son iguales. El compilador ve la misma función declarada de dos maneras que se contradicen.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="notas-sin-copias" titulo="Mil notas que nadie copia" tipo="codigo">
+
+`Examen` guarda mil notas en un `std::vector<Nota>`, y `notas()` las devuelve con `const std::vector<Nota>&`. Añade una versión para los exámenes que están de paso, y haz que `Nota` cuente cuántas veces se copia. ¿Cuántas copias hay en `std::vector<Nota> suyas = Examen{}.notas();` antes y después?
+
+<Pista>
+
+La versión nueva devuelve un `std::vector<Nota>`, sin `&`, y saca el de dentro con `std::move`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="funciones/notas-sin-copias" archivo="examen.cpp" resalta="10,20,21,37" />
+
+Antes, mil:
+
+<Salida ejemplo="funciones/notas-sin-copias" paso="sin-la-segunda" />
+
+Después, ninguna:
+
+<Salida ejemplo="funciones/notas-sin-copias" paso="ejecutar" />
+
+Con un examen que tiene nombre no cambia nada. Guardar una copia sigue costando mil, y mirar no cuesta ninguna.
+
+Un error corriente es que la versión de `&&` devuelva `std::vector<Nota>&&`. Compila, y vuelve a dejar una referencia a algo que desaparece al acabar la línea. Las guías lo prohíben <F id="07-guide-2026-isocpp-core-guidelines" en="F.45" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-segunda-palabra" titulo="Para qué está la segunda palabra" tipo="lapiz">
+
+`Enemigo` hereda de `Pieza`, que tiene un destructor virtual y ningún dato, de `Sonido`, que tiene un `int`, y de `Luz`, que tiene un `double`.
+
+```cpp
+struct Enemigo : Pieza, Sonido, Luz {};
+```
+
+1. ¿Cuánto vale `adj` en un puntero a `Enemigo::girar`, que es de `Pieza`? ¿Y en uno a `sonar`, de `Sonido`? ¿Y en uno a `lucir`, de `Luz`?
+2. ¿Qué cambia si se escribe `Sonido, Pieza, Luz`?
+
+<Pista>
+
+Dibuja el objeto. Un `Pieza` es solo la dirección de su tabla, 8 bytes. Un `double` tiene que empezar en un múltiplo de 8.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="funciones/tres-bases" paso="ejecutar" />
+
+`Pieza` está al principio, así que no hay que sumar nada. `Sonido` empieza en el 8. Ocupa cuatro bytes, y `Luz` tiene que esperar hasta el 16 por su `double`. Dentro de `sonar`, `this` es la dirección de la parte `Sonido`, y por eso hay que sumar 8 antes de entrar.
+
+En la segunda pregunta casi todo el mundo contesta que `Sonido` pasa al 0. No cambia nada:
+
+<Salida ejemplo="funciones/tres-bases" paso="al-reves" />
+
+La ABI pone delante la primera base que tenga funciones virtuales, esté donde esté en la lista, para compartir con ella la dirección de la tabla <F id="06-2026-itanium-cxx-abi" en="§2.4" />. El orden de las demás sí es el que se escribe.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="botones-de-un-mando" titulo="Los botones de un mando" tipo="codigo">
+
+`Partida` tiene dos funciones, `saltar` y `agachar`. Haz una tabla que diga qué función le toca a cada botón y una función `pulsar(partida, "A")` que llame a la que toque. La tabla no puede hablar de ninguna partida en concreto.
+
+<Pista>
+
+Cada fila lleva un nombre y un `void (Partida::*)()`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="funciones/menu" archivo="menu.cpp" resalta="13-16,18-21,25" />
+
+<Salida ejemplo="funciones/menu" paso="ejecutar" />
+
+En `(partida.*boton.accion)()`, el punto se agarra más que `.*`, y `boton.accion` se junta antes. La tabla puede ser `constexpr`, porque cuál es cada función se sabe al compilar.
+
+Si se le añade `noexcept` al tipo de `accion`, la tabla deja de compilar hasta que lo lleven las dos funciones, igual que la del principio.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="palabras-para-una-biblioteca" titulo="Qué palabras le pones a cada una" tipo="diseno">
+
+Escribes la cabecera de una biblioteca para guardar partidas. Decide qué llevan estas cinco y por qué: atributos, `inline`, `noexcept`, valores por defecto y `= delete`.
+
+1. `bool guardar(const Partida& partida, const std::string& ruta)`, que puede fallar si el disco está lleno.
+2. `int nivel(const Partida& partida)`, que devuelve un miembro y ocupa una línea.
+3. `void salir_con_error(const std::string& motivo)`, que escribe el motivo y acaba el programa.
+4. `void esperar(std::chrono::seconds cuanto)`, que casi siempre se llama con un segundo.
+5. `Partida cargar(const std::string& ruta)`, que lanza una excepción si el archivo está roto.
+
+<Pista>
+
+Para cada una, piensa en qué error puede cometer quien la llama y si el compilador puede evitarlo.
+
+</Pista>
+
+<Solucion>
+
+Una respuesta que se defiende:
+
+1. `[[nodiscard]]`, con un motivo. No saber que la partida no se ha guardado es lo peor que puede pasar. `noexcept` no, porque por dentro pedirá memoria, y pedir memoria puede lanzar.
+2. `inline`, porque se define en la cabecera, y `noexcept`, porque leer un entero no puede fallar. `[[nodiscard]]` también vale, ya que llamarla y no mirar el nivel no tiene sentido.
+3. `[[noreturn]]`. Así el compilador no pide un `return` después de llamarla. Hay que estar seguro de que no vuelve por ningún camino, porque si volviera sería comportamiento indefinido.
+4. Un valor por defecto de un segundo, escrito en la cabecera. No hace falta prohibir la versión con `int`, porque `std::chrono::seconds` ya no deja pasar un número suelto.
+5. `[[nodiscard]]`, y nada de `noexcept`. Con él, un archivo roto acabaría el programa entero.
+
+La que más se discute es poner `noexcept` en la 1 «porque dentro se recogen las excepciones». Vale si es verdad para siempre. Está en el tipo, y quitarlo en la versión siguiente rompería a quien la tuviera en una tabla.
+
+</Solucion>
+
+</Ejercicio>

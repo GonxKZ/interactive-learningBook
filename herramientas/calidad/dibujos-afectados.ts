@@ -27,7 +27,7 @@ const NO_DIBUJA = [
   /\/_pruebas\//u,
 ];
 /** Aquí todo se importa por su nombre: a lo que no llega ningún dibujo no lo usa ninguno. */
-const SOLO_SE_IMPORTA = /^src\/(?:domain|application)\/.*\.ts$/u;
+const SOLO_SE_IMPORTA = /^src\/(?:domain|application|ui\/evidencia\/ejecucion)\/.*\.ts$/u;
 
 export interface Encargo {
   readonly cuales: 'todos' | readonly string[];

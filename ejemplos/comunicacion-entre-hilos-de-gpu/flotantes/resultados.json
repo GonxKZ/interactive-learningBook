@@ -1,0 +1,37 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/flotantes",
+  "huella": "ae4c906a915a4979e3cf8fcb7f9234e7d7a75e40d958a094534fa01d5c02bd3e",
+  "huellas": {
+    "manifiesto": "0723d00f75a5471022fadda9c9802c47cb656337b84f01df5a3aac337ec714fd",
+    "archivos": [
+      {
+        "nombre": "sumas.cu",
+        "huella": "03d66364d47e91c87fa287861a59c6b7ff97444c57b047bb0f3d36799519c6b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:13:37.882Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.71
+  },
+  "pasos": [
+    {
+      "id": "cinco",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sumas.cu -o sumas && ./sumas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      float             double             punto fijo\n 5478722.50  5594874.0180024169  5594874.0180026973\n 5478687.00  5594874.0180022614  5594874.0180026973\n 5478721.00  5594874.0180025734  5594874.0180026973\n 5478687.50  5594874.0180024430  5594874.0180026973\n 5478683.50  5594874.0180026637  5594874.0180026973\n",
+      "errores": ""
+    }
+  ]
+}

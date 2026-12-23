@@ -1,0 +1,30 @@
+{"id":"rx-barrera-de-escritura","huella":"fb1c172cba1e136f8136ebb2f82de35589068623a6c93b2555146b87d2ee7120","huellas":{"manifiesto":"14317546c3e3f49bef3187cc7a149f502821d6d10c0ce16c3512af3b35f585e0","archivos":[{"nombre":"Caja.java","huella":"aa9ddb2257905bce9420004e6aefb8d89d158700706e1e877805047be54a6711"}]},"generado":"2026-12-23T14:19:36.823Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","javac":"javac 21.0.13.1","javap":"21.0.13.1","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"bytecode","profundidad":"intermedia","variante":"javac 21","gramatica":"texto","procedencia":{"clase":"generada","orden":"javac Caja.java && javap -c -p *.class"},"lineas":[
+{"texto":"Compiled from \"Caja.java\"","origenes":[]},
+{"texto":"class Caja {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":11}]},
+{"texto":"  java.lang.Object dentro;","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"","origenes":[]},
+{"texto":"  int veces;","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":15}]},
+{"texto":"","origenes":[]},
+{"texto":"  Caja();","origenes":[]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: aload_0","origenes":[]},
+{"texto":"       1: invokespecial #1                  // Method java/lang/Object.\"<init>\":()V","origenes":[]},
+{"texto":"       4: return","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"  void pon(java.lang.Object);","origenes":[{"linea":5,"columna":5,"lineaFinal":5,"columnaFinal":25}]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: aload_0","origenes":[{"linea":5,"columna":28,"lineaFinal":5,"columnaFinal":34}]},
+{"texto":"       1: aload_1","origenes":[{"linea":5,"columna":37,"lineaFinal":5,"columnaFinal":40}]},
+{"texto":"       2: putfield      #7                  // Field dentro:Ljava/lang/Object;","origenes":[{"linea":5,"columna":28,"lineaFinal":5,"columnaFinal":40}]},
+{"texto":"       5: return","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"  void cuenta(int);","origenes":[{"linea":7,"columna":5,"lineaFinal":7,"columnaFinal":29}]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: aload_0","origenes":[{"linea":7,"columna":32,"lineaFinal":7,"columnaFinal":37}]},
+{"texto":"       1: iload_1","origenes":[{"linea":7,"columna":40,"lineaFinal":7,"columnaFinal":47}]},
+{"texto":"       2: putfield      #13                 // Field veces:I","origenes":[{"linea":7,"columna":32,"lineaFinal":7,"columnaFinal":47}]},
+{"texto":"       5: return","origenes":[]},
+{"texto":"}","origenes":[]}
+]}
+]}

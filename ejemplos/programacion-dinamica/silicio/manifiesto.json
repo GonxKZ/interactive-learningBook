@@ -1,0 +1,42 @@
+{
+  "id": "programacion-dinamica/silicio",
+  "titulo": "La misma tabla en el procesador",
+  "archivos": [
+    "edicion.cpp",
+    "floyd.c",
+    "ciclos.h"
+  ],
+  "pasos": [
+    {
+      "id": "edicion",
+      "titulo": "Recordar, por filas y por diagonales",
+      "orden": "for o in -O2 '-O3 -march=x86-64-v3'; do echo \"$o\"; g++ -std=c++23 -Wall -Wextra $o edicion.cpp -o edicion && ./edicion; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^-O2\\n(.|\\n)*tabla hash +1042 +\\d{3}\\.\\d\\n(.|\\n)*por filas +1042 +\\d{1,2}\\.\\d\\n(.|\\n)*por diagonales +1042 +[01]\\.\\d\\n$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "floyd",
+      "titulo": "El bucle de dentro, de uno en uno y de ocho en ocho",
+      "orden": "for o in -O2 '-O3 -march=x86-64-v3'; do echo \"$o\"; gcc -std=c23 -Wall -Wextra $o floyd.c -o floyd && ./floyd; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^-O2\\n +256 pueblos +[23]\\.\\d\\d(.|\\n)*-O3(.|\\n)* 512 pueblos +0\\.\\d\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

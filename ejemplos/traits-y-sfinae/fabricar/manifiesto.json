@@ -4,7 +4,8 @@
   "determinista": true,
   "archivos": [
     "fabricar.cpp",
-    "deshacer.cpp"
+    "deshacer.cpp",
+    "signos.cpp"
   ],
   "pasos": [
     {
@@ -49,6 +50,46 @@
         "salida": {
           "contiene": "7.5 0.75"
         }
+      }
+    },
+    {
+      "id": "signos",
+      "titulo": "El mayor de −1 y 1U, con GCC",
+      "orden": "g++ -std=c++23 signos.cpp -o signos && ./signos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4294967295"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que avisa GCC",
+      "orden": "g++ -std=c++23 -Wextra -c signos.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wsign-compare]"
+      }
+    },
+    {
+      "id": "signos-clang",
+      "titulo": "El mayor de −1 y 1U, con Clang",
+      "orden": "clang++ -std=c++23 signos.cpp -o signos && ./signos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4294967295"
+        }
+      }
+    },
+    {
+      "id": "aviso-clang",
+      "titulo": "Lo que avisa Clang",
+      "orden": "clang++ -std=c++23 -Wextra -c signos.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wsign-compare]"
       }
     }
   ]

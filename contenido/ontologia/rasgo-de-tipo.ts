@@ -28,7 +28,7 @@ export default definirTermino({
     python: { como: 'Se pregunta al ejecutar, con `isinstance` o con `hasattr`.' },
     rust: {
       noExiste:
-        'No se puede preguntar por un tipo cualquiera. Se le pide por adelantado que cumpla un rasgo.',
+        'Hay unas pocas preguntas hechas, como `size_of` y `needs_drop`. Si un tipo cualquiera cumple un rasgo no se puede preguntar. Se le pide por adelantado.',
     },
     cuda: { como: 'Igual que en C++.' },
   },

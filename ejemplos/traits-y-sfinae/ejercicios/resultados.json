@@ -1,6 +1,6 @@
 {
   "id": "traits-y-sfinae/ejercicios",
-  "huella": "d1da3891269612accf36f6de819c84f717d575c203adae1ef526aca9a1ef33f1",
+  "huella": "d207e7dbfb3d215aa4d4b2fe2454e3a20a63bfadf6b81e3e217b6dc2b6940e08",
   "huellas": {
     "manifiesto": "73d874bbcf1bef4a24892c84d3a701f7aa1550f2fe347d7c3c436491d19b9411",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "escribible.cpp",
-        "huella": "9cfaf6e37457d79a3254b15122dba821c0ae4a56d5022371094e84726553ed06"
+        "huella": "e9a82c2a7db748ef20c36f175b91e0b1f5a98694022324191a0cd6bf2708a88c"
       },
       {
         "nombre": "avanzar.cpp",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:02:22.609Z",
+  "ejecutado": "2026-12-23T13:28:18.997Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

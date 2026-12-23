@@ -1,8 +1,8 @@
 {
   "id": "traits-y-sfinae/fabricar",
-  "huella": "b2127b843f6ea5f5256e91a889788e823b390228be411eeded7885ccf92beeb4",
+  "huella": "fceed6d66a54a0ec9c60ef314dff857737c6b320849b48532c398e57ac8b8c17",
   "huellas": {
-    "manifiesto": "b28a1ed42f71edf3f6f1a0c0f5a838783a00a780fefc7a031eb8b1fff42dcfd9",
+    "manifiesto": "262982f37c30cfeab39cac5246c2b8359bb1a86cbb7dd2c2a5d0fc98da6b220c",
     "archivos": [
       {
         "nombre": "fabricar.cpp",
@@ -11,10 +11,14 @@
       {
         "nombre": "deshacer.cpp",
         "huella": "f9e3c970432d6c2916382ae749b1f97f88e1a4b9d4a8026d5bdcbe2f2275306e"
+      },
+      {
+        "nombre": "signos.cpp",
+        "huella": "9d0b781ec43b369c223a7e9881f66350a0d012bcf479de51bf4d538cc09cc9d9"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:05:49.970Z",
+  "ejecutado": "2026-12-23T13:26:20.794Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -53,6 +57,38 @@
       "senal": null,
       "salida": "7.5 0.75\n",
       "errores": ""
+    },
+    {
+      "id": "signos",
+      "orden": "g++ -std=c++23 signos.cpp -o signos && ./signos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4294967295\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "g++ -std=c++23 -Wextra -c signos.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "signos.cpp: In instantiation of ‘std::common_type_t<_Tp1, _Tp2> mayor(A, B) [with A = int; B = unsigned int; std::common_type_t<_Tp1, _Tp2> = unsigned int]’:\nsignos.cpp:7:38:   required from here\n    7 | int main() { std::println(\"{}\", mayor(-1, 1U)); }\n      |                                 ~~~~~^~~~~~~~\nsignos.cpp:5:53: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]\n    5 | std::common_type_t<A, B> mayor(A a, B b) { return a < b ? b : a; }\n      |                                                   ~~^~~\n"
+    },
+    {
+      "id": "signos-clang",
+      "orden": "clang++ -std=c++23 signos.cpp -o signos && ./signos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4294967295\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso-clang",
+      "orden": "clang++ -std=c++23 -Wextra -c signos.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "signos.cpp:5:53: warning: comparison of integers of different signs: 'int' and 'unsigned int' [-Wsign-compare]\n    5 | std::common_type_t<A, B> mayor(A a, B b) { return a < b ? b : a; }\n      |                                                   ~ ^ ~\nsignos.cpp:7:33: note: in instantiation of function template specialization 'mayor<int, unsigned int>' requested here\n    7 | int main() { std::println(\"{}\", mayor(-1, 1U)); }\n      |                                 ^\n1 warning generated.\n"
     }
   ]
 }

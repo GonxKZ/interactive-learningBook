@@ -95,11 +95,17 @@ Las líneas 19 a 23 del programa comprueban las cinco filas.
 
 <Desarrolla tema="transformaciones" />
 
-Una función genérica a menudo no puede decir qué devuelve sin hacer una cuenta con tipos. `mayor(3, 2.5)` recibe un `int` y un `double`, y tiene que devolver algo en lo que quepan los dos:
+Una función genérica a menudo no puede decir qué devuelve sin hacer una cuenta con tipos. `mayor(3, 2.5)` recibe un `int` y un `double`. `std::common_type_t` da el tipo al que se convierten los dos cuando van juntos en una cuenta, y es el que se devuelve:
 
 <Codigo ejemplo="traits-y-sfinae/fabricar" archivo="fabricar.cpp" resalta="25-26,28" />
 
 <Salida ejemplo="traits-y-sfinae/fabricar" paso="fabricar" />
+
+Que los dos se conviertan a ese tipo no asegura que quepan en él. Con un −1 y un `1U`, que no tiene signo, la misma función dice esto:
+
+<Salida ejemplo="traits-y-sfinae/fabricar" paso="signos" />
+
+El tipo común de `int` y `unsigned` es `unsigned`, y ahí el −1 se convierte en 4&#8239;294&#8239;967&#8239;295. La comparación hace la misma conversión, así que además ha elegido el que no era. El compilador lo avisa si se lo pides con `-Wextra`. Para comparar enteros con signo y sin él está `std::cmp_less` <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.2.7" />, y para devolverlos hay que decidir a mano en qué tipo caben los dos.
 
 `media` recibe unas notas de las que no sabe nada, y no puede sumarlas en una variable de su mismo tipo, porque con enteros la división quitaría los decimales:
 
@@ -263,7 +269,7 @@ GCC cree que se ha escrito dos veces la misma función, y tiene razón. Lo que v
 
 `vaciar` llama al `clear` de lo que le den, si lo tiene, y si no, le asigna uno recién hecho:
 
-<Codigo ejemplo="traits-y-sfinae/deteccion" archivo="vaciar.cpp" resalta="6-9,13,19" />
+<Codigo ejemplo="traits-y-sfinae/deteccion" archivo="vaciar.cpp" resalta="7-10,14,20" />
 
 <Salida ejemplo="traits-y-sfinae/deteccion" paso="vaciar" />
 
@@ -396,7 +402,7 @@ No nombra la línea 7. Nombra una de dentro de la biblioteca, que resta dos iter
 
 <Salida ejemplo="traits-y-sfinae/dentro" paso="ranges" />
 
-Más corto no es. Lo que cambia es por dónde empieza.
+Con GCC no es más corto que el otro. Con Clang sí, 24 líneas en vez de 38. En los dos cambia por dónde empieza.
 
 El segundo caso es un `doble` para enteros al que alguien le da un texto:
 
@@ -496,11 +502,11 @@ Parte de `TieneClear` y cambia la expresión. Harán falta dos `std::declval`, u
 
 <Solucion>
 
-<Codigo ejemplo="traits-y-sfinae/ejercicios" archivo="escribible.cpp" resalta="5-9,13-14" />
+<Codigo ejemplo="traits-y-sfinae/ejercicios" archivo="escribible.cpp" resalta="6-10,14-15" />
 
 <Salida ejemplo="traits-y-sfinae/ejercicios" paso="escribible" />
 
-Con C++20 no hace falta el rasgo. La condición de la línea 13 sería `requires { std::cout << x; }`.
+Con C++20 no hace falta el rasgo. La condición de la línea 14 sería `requires { std::cout << x; }`.
 
 </Solucion>
 

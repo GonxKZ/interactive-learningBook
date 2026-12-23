@@ -36,7 +36,7 @@ La <T id="precedencia">precedencia</T> ha desaparecido. Costó un capítulo ente
 
 <Salida ejemplo="interprete/cuentas" paso="traza" />
 
-La suma es la primera en empezar y la última en acabar. Mientras espera, el 1 que ya ha calculado está guardado en una variable de TypeScript, en el <T id="marco-de-llamada">marco</T> de una llamada a `evaluar` que todavía no ha terminado. Quédate con ese detalle, porque dentro de un rato ese hueco va a dar un problema.
+La suma es la primera en empezar y la última en acabar. Mientras espera, el 1 que ya ha calculado está guardado en una variable de TypeScript, en el <T id="marco-de-llamada">marco</T> de una llamada a `evaluar` que todavía no ha terminado. Quédate con ese detalle, porque dentro de un rato ese sitio va a dar un problema.
 
 ## El evaluador también es un programa
 
@@ -50,7 +50,7 @@ La función del artículo tiene una compañera, `apply`, y las dos se reparten e
 
 El `eval` de McCarthy evalúa Lisp y está escrito en Lisp. A un intérprete así se le llama <Define id="evaluador-metacircular">evaluador metacircular</Define>. Suena a trampa, porque para entenderlo hay que saber ya el lenguaje que explica, y un poco de trampa hay. Lo que el lenguaje de dentro tiene igual que el de fuera no se explica. Se hereda. Si un evaluador de Lisp escrito en Lisp hace la suma con la suma de Lisp, al leerlo no te enteras de qué pasa cuando el resultado no cabe. Abelson y Sussman avisan de que el suyo tampoco cuenta cómo una función llama a otra ni cómo le devuelve el resultado <F id="06-1996-abelson-sussman-sicp-2ed" en="§4.1, pág. 492, nota 3" />.
 
-El nuestro no es metacircular. Evalúa L y está en TypeScript, que son dos lenguajes muy distintos. Aun así hereda cosas de TypeScript sin que nadie las haya elegido, y conviene saber cuáles. Dos de ellas darán guerra.
+El nuestro no es metacircular. Evalúa L y está en TypeScript, que son dos lenguajes muy distintos. Aun así hereda cosas de TypeScript sin que nadie las haya elegido, y conviene saber cuáles. Algunas darán guerra.
 
 <Nota titulo="¿Y un intérprete de L escrito en L?">
 
@@ -190,7 +190,7 @@ La lámina se adelanta un poco. Es la memoria del intérprete mientras ejecuta e
 
 ### Buscar cuesta, y el resolutor ya sabía la respuesta
 
-Para llegar a `escribe` desde el principio de `principal` hay que recorrer once eslabones, los de las funciones de la biblioteca y las dos constantes de la caja. En cada uno se comparan dos textos. Si la llamada está dentro de un bucle, se repite en cada vuelta y siempre sale lo mismo.
+Para llegar a `escribe` desde el principio de `principal` hay que recorrer once eslabones, los de las funciones de la biblioteca y las dos constantes de la caja, y uno más por cada declaración que haya delante de `principal`. En cada uno se comparan dos textos. Si la llamada está dentro de un bucle, se repite en cada vuelta y siempre sale lo mismo.
 
 Ese trabajo ya estaba hecho. El <T id="resolucion-de-nombres">resolutor</T> averiguó antes de ejecutar nada a qué declaración se refiere cada nombre, y apuntó una *ranura*, que es un número. El intérprete del libro, el que llevan dentro los instrumentos de estas páginas, no tiene cadenas. Cada llamada tiene una lista de valores, y el nodo del nombre lleva apuntado en qué lugar de la lista está el suyo. Leer una variable es leer un elemento de una lista, tenga el programa los nombres que tenga. Solo pasan a una celda aparte las variables que usa una función escrita dentro de otra, porque esas pueden hacer falta cuando la llamada ya ha terminado. El pequeño se queda con la cadena, que es más lenta y se lee mejor.
 
@@ -328,7 +328,7 @@ Con los `Num` no hay que añadir nada. Un `Num` es un número de coma flotante d
 
 Todo programa de L termina. Eso lo sabes desde el diseño del lenguaje, y sirve de poco si termina el año que viene. Seis bucles, uno dentro de otro, con mil vueltas cada uno, son 10¹⁸ vueltas.
 
-Por eso cada vez que el programa se pone en marcha tiene un presupuesto de un millón de unidades. Se gasta una al empezar cada vuelta de un `para` y otra al llamar a una función, y cuando no queda ninguna el programa se para.
+Por eso cada vez que el programa se pone en marcha tiene un presupuesto de un millón de unidades. Se gasta una al empezar cada vuelta de un `para` y otra al llamar a una función escrita en L, y cuando no queda ninguna el programa se para. Las de la biblioteca, como `texto`, no cuestan nada por llamarlas.
 
 <Codigo ejemplo="interprete/de-l" archivo="interprete.ts" region="presupuesto" />
 
@@ -362,7 +362,11 @@ Con las vueltas y las llamadas no basta. Un programa también puede pasarse de m
 
 <Codigo ejemplo="interprete/de-l" archivo="dobla.l" />
 
-En cada vuelta el texto mide el doble. Empieza en 2 bytes y al acabar tendría 2⁴¹, dos tebibytes, por el precio de 41 unidades. La memoria del ordenador se habría terminado mucho antes. Para cerrar ese agujero, unir dos textos, compararlos y escribirlos gasta una unidad por cada 64 bytes:
+En cada vuelta el texto mide el doble. Empieza en 2 bytes y al acabar tendría 2⁴¹, dos tebibytes, por el precio de 41 unidades. ¿Quién lo para? Si el intérprete no hace nada, lo para Node, que no admite textos tan largos.
+
+<Salida ejemplo="interprete/de-l" paso="dobla-sin-gasto" />
+
+Ese error es de JavaScript, y le falta la línea del programa de L en la que estábamos. En otro lenguaje llegaría en otra vuelta, o cuando se acabara la memoria. Es la tercera cosa que se hereda sin querer, y se evita cobrando. Unir dos textos, compararlos y escribirlos gasta una unidad por cada 64 bytes:
 
 <Salida ejemplo="interprete/de-l" paso="dobla" />
 
@@ -547,7 +551,7 @@ También son seis. Seis nodos contra seis instrucciones, y cada instrucción es 
 
 La suma y el producto, que eran el trabajo, ni siquiera están en la lista. Lo que se paga es averiguar otra vez en cada vuelta lo que ya se sabía en la primera. GCC también tuvo que averiguarlo, pero lo hizo una vez, antes de ejecutar, y dejó escrita la conclusión. (<Epi c="observacion">Clang 21, con `-O2`, ni siquiera deja el bucle</Epi>. Encuentra la fórmula de la suma de los cuadrados y calcula el resultado sin dar una vuelta. Cómo lo hace está en <C id="optimizacion">Optimizar sin cambiar el significado</C>.)
 
-Strachey ya había visto la salida en aquel mismo escrito de 1967. En sus reglas, lo que vale una expresión se calcula con dos datos, el trozo de programa y el almacén, y se pueden dar de uno en uno. Con el primero se hace todo lo que depende del texto, y eso, dice, se corresponde muy bien con compilar. Con el segundo, lo que depende de los valores, que es ejecutar. Nuestro `evaluar` recibe los dos a la vez, el nodo y el entorno, y en cada vuelta empieza otra vez por el primero.
+Strachey ya había visto la salida en aquel mismo escrito de 1967. En sus reglas, lo que vale una expresión se calcula con dos datos, el trozo de programa y el almacén, y se pueden dar de uno en uno. Con el primero se hace todo lo que depende del texto, y eso, dice, se corresponde muy bien con compilar <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§3.3.2" />. Con el segundo, lo que depende de los valores, que es ejecutar. Nuestro `evaluar` recibe los dos a la vez, el nodo y el entorno, y en cada vuelta empieza otra vez por el primero.
 
 Se oye que un intérprete es lento porque no compila a código de máquina, y no es eso. El que construirás en <C id="maquina-virtual">Una máquina virtual</C> tampoco produce ni una instrucción de máquina, y se ahorra casi todo lo de la lista. Hace antes una parte del trabajo, como los de Lua y de Python. Recorre el árbol una sola vez y lo deja convertido en una lista de órdenes seguidas en la memoria, sin nombres que buscar ni niveles en los que entrar.
 

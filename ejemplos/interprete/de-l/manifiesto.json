@@ -175,6 +175,17 @@
       }
     },
     {
+      "id": "dobla-sin-gasto",
+      "titulo": "Sin cobrar por unir",
+      "orden": "grep -v 'gasta(coste(bytes(a) + ' interprete.ts > sin-gasto.ts\nnode ejecuta.ts dobla.l sin-gasto.ts 2>&1 | grep -E 'vuelta 2[56]|^RangeError'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "RangeError: Invalid string length"
+        }
+      }
+    },
+    {
       "id": "hola",
       "titulo": "Cuentas de los dos tipos",
       "orden": "node ejecuta.ts hola.l --gasto",

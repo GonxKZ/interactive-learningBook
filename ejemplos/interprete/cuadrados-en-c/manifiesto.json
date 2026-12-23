@@ -8,7 +8,7 @@
     {
       "id": "gcc",
       "titulo": "Con GCC y -O1",
-      "orden": "gcc -std=c23 -O1 -S -masm=intel cuadrados.c -o - | grep -P '^\\.L\\d|^\\t[a-z]|^\\w+:'",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -S -masm=intel cuadrados.c -o - | grep -P '^\\.L\\d|^\\t[a-z]|^\\w+:'",
       "espera": {
         "clase": "exito",
         "salida": {

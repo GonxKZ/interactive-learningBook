@@ -1,8 +1,8 @@
 {
   "id": "interprete/de-l",
-  "huella": "a2ef3d29d7801e60a5cd10f98157e37e27f100e9452924da4111c6b50092d993",
+  "huella": "82a790f03888b42bbb0835e526983fe9e12db54b4505f350994d3182f63c0d96",
   "huellas": {
-    "manifiesto": "246aed6b4862245cdd37ad81f8be5ff84887cc5f7cc6e6c5bd02eeb212512369",
+    "manifiesto": "42c98910af3c4e07ce19cd8422aa7856293d49de0df0ace5531cfdadb710835d",
     "archivos": [
       {
         "nombre": "arbol.ts",
@@ -114,7 +114,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:12:29.705Z",
+  "ejecutado": "2026-12-23T03:37:00.610Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -224,6 +224,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "vuelta 21\nvuelta 22\npresupuesto-agotado (línea 4, columna 23)\n",
+      "errores": ""
+    },
+    {
+      "id": "dobla-sin-gasto",
+      "orden": "grep -v 'gasta(coste(bytes(a) + ' interprete.ts > sin-gasto.ts\nnode ejecuta.ts dobla.l sin-gasto.ts 2>&1 | grep -E 'vuelta 2[56]|^RangeError'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta 25\nvuelta 26\nRangeError: Invalid string length\n",
       "errores": ""
     },
     {

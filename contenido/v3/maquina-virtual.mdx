@@ -66,7 +66,7 @@ Hay otra familia. V8, el motor de JavaScript que lleva Node, también compila a 
 
 Aquí las instrucciones dicen dónde están sus operandos. `r0` y `r1` son `s` e `i`, y `Mul r1` multiplica por lo que haya en `r1`. Es una <T id="registro">máquina de registros</T>, solo que los registros son también inventados y puede haber los que haga falta. (V8 tiene uno especial, el acumulador, que no sale escrito. `Ldar r1` lleva `r1` al acumulador y `Star0` guarda el acumulador en `r0`.)
 
-La primera de registros que usó mucha gente fue, hasta donde saben sus autores, la de Lua 5.0, de 2003 <F id="06-2005-ierusalimschy-implementation-of-lua-5-0" en="pág. 2" />. Llevaban diez años con una de pila y se cansaron de copiar valores de un sitio a otro. Este es el cuerpo del bucle, `s = s + i * i`, en cada una. La fila de Lua la hemos traducido a mano con la tabla de instrucciones del artículo.
+La primera de registros que usó mucha gente fue, hasta donde saben sus autores, la de Lua 5.0, de 2003 <F id="06-2005-ierusalimschy-implementation-of-lua-5-0" en="pág. 2" />. Llevaban diez años con una de pila, y con el cambio se ahorraron muchas copias de valores de un sitio a otro <F id="06-2005-ierusalimschy-implementation-of-lua-5-0" en="pág. 11 y 12" />. Este es el cuerpo del bucle, `s = s + i * i`, en cada una. La fila de Lua la hemos traducido a mano con la tabla de instrucciones del artículo, con `s` en el registro 0, `i` en el 1 y el 3 libre para el producto.
 
 <Comparativa titulo="`s = s + i * i` en cuatro máquinas">
 
@@ -205,7 +205,7 @@ En este trozo de `hola.l`, la función `principal` llama a `cuadrado` con el val
 
 <Salida ejemplo="maquina-virtual/de-l" paso="hola-pasos" />
 
-`GLOBAL_CARGA` pone en la pila la función, y `LOCAL_CARGA`, el argumento. Al ejecutar `LLAMA 1` no se mueve nada. El argumento ya está donde la función nueva espera su variable 0, así que basta con abrir un marco que empiece ahí <F id="06-2021-nystrom-crafting-interpreters-24-calls-and-functions" en="§24.5.1" />. Los dos puntos detrás de `cuadrado` señalan que está en marcha. La primera línea y la quinta son la misma instrucción, `LOCAL_CARGA 0`, y no cargan lo mismo. Para `principal` el lugar 0 es la variable `suma`, y para `cuadrado`, su parámetro, porque se cuenta desde la base de cada marco.
+`GLOBAL_CARGA` pone en la pila la función, y `LOCAL_CARGA`, el argumento. Al ejecutar `LLAMA 1` no se mueve nada. El argumento ya está donde la función nueva espera su variable 0, así que basta con abrir un marco que empiece ahí <F id="06-2021-nystrom-crafting-interpreters-24-calls-and-functions" en="§24.5.1" />. Los dos puntos detrás de `cuadrado` señalan que está en marcha. La primera línea y la quinta son la misma instrucción, `LOCAL_CARGA 0`, aunque el 0 no salga escrito aquí, y no cargan lo mismo. Para `principal` el lugar 0 es la variable `suma`, y para `cuadrado`, su parámetro, porque se cuenta desde la base de cada marco.
 
 <Codigo ejemplo="maquina-virtual/de-l" archivo="maquina.ts" region="entra" />
 
@@ -334,18 +334,18 @@ Con `goto` no son diez en ninguno de los dos. GCC ha juntado dos en uno, y Clang
   <Opcion salida="un salto para todas:  22 %">Una de cada cinco</Opcion>
   <Respuesta>
 
-Acierta cuando hay dos instrucciones iguales seguidas. Con una sola memoria para todas, «la última vez» es la instrucción de justo antes. Si cada una tiene la suya, acierta detrás de `MENOR_E`, que siempre va seguida de lo mismo. Donde falla es en `LOCAL_CARGA`, que sale siete veces en cada vuelta y casi nunca lleva detrás lo que llevó la vez anterior.
+Acierta cuando hay dos instrucciones iguales seguidas. Con una sola memoria para todas, «la última vez» es la instrucción de justo antes. Si cada una tiene la suya, acierta detrás de `MENOR_E`, que en este bucle va seguida siempre de lo mismo. Falla en cinco de las siete `LOCAL_CARGA` de cada vuelta y en las dos `LOCAL_GUARDA`, porque lo que llevan detrás no es lo que llevaron la vez anterior.
 
 <Salida ejemplo="maquina-virtual/de-l" paso="predictor" />
 
   </Respuesta>
 </Predice>
 
-Con un salto detrás de cada instrucción, el procesador recuerda un destino para cada uno. «La última vez» ya no es la instrucción de antes. Es la última vez que se pasó por ese salto, y detrás de `MENOR_E` casi siempre viene lo mismo.
+Con un salto detrás de cada instrucción, el procesador recuerda un destino para cada uno. «La última vez» ya no es la instrucción de antes. Es la última vez que se pasó por ese salto, y detrás de `MENOR_E` viene lo mismo en todas las vueltas.
 
 Ertl y Gregg lo midieron con programas grandes. Con esta clase de predictor, dos de los intérpretes con `switch` fallaban el 98 % de las veces, y los enhebrados, alrededor del 60 % <F id="06-2003-ertl-gregg-structure-performance-interpreters" en="pág. 14" />. Pero también probaron otro que recuerda los últimos destinos, y no solo uno. Con ese lo corriente era fallar menos del 10 % de las veces, con un salto o con muchos. Los <C id="prediccion-de-saltos">procesadores de ahora</C> se parecen más al segundo. Lo que se mantiene es que el código enhebrado ejecuta menos instrucciones, porque no comprueba el número ni vuelve al principio del bucle.
 
-Por eso no te fíes de quien diga que el `goto` calculado siempre gana. Depende del procesador, y también del compilador, que a veces convierte una cosa en la otra. Con el programa delante se puede medir en un minuto. Compílalo con cada compilador y compara `time ./despacho switch 300000000` con `time ./despacho goto 300000000`, varias veces y alternándolos.
+Por eso no te fíes de quien diga que el `goto` calculado siempre gana. Depende del procesador, y también del compilador, que a veces convierte una cosa en la otra. Con el programa delante se puede medir. Compílalo con cada compilador y compara `time ./despacho switch 100000000` con `time ./despacho goto 100000000`, varias veces y alternándolos.
 
 ## Qué es un valor
 
@@ -357,7 +357,7 @@ En la pila de una máquina escrita en C, ¿de qué tipo son los elementos? En Py
 
 Es una <T id="union">unión</T> con una etiqueta al lado, y así lo hacía Lua 5.0 <F id="06-2005-ierusalimschy-implementation-of-lua-5-0" en="pág. 5" />. La etiqueta cabe en un byte y hace que el valor ocupe el doble, porque el `double` necesita empezar en un múltiplo de ocho. En cada línea de caché caben la mitad de valores.
 
-Hay un truco para ahorrarse la etiqueta. Un `double` tiene muchísimas maneras de decir «esto no es un número». Lo es siempre que los once bits del exponente sean unos y en la mantisa haya alguno, y eso deja 51 bits libres <F id="06-2021-nystrom-crafting-interpreters-30-optimization" en="§30.3.1" />. Una dirección cabe en 48. Así que se puede guardar un puntero *dentro de un NaN*.
+Hay un truco para ahorrarse la etiqueta. Un `double` tiene muchísimas maneras de decir «esto no es un número». Lo es siempre que los once bits del exponente sean unos y en la mantisa haya alguno. Si se apartan dos bits de la mantisa, uno para que el procesador no proteste al usarlo y otro para no confundirlo con el NaN que produce él, quedan 51 libres contando el del signo <F id="06-2021-nystrom-crafting-interpreters-30-optimization" en="§30.3.1" />. Una dirección cabe en 48. Así que se puede guardar un puntero *dentro de un NaN*.
 
 <Codigo ejemplo="maquina-virtual/valores" archivo="valores.c" region="nan" />
 
@@ -399,14 +399,12 @@ Es el momento de volver a la idea que dejamos esperando. Este cambio compila `a 
   <Opcion>Sí, todos los que tengan un `>=` o un `<=`</Opcion>
   <Respuesta>
 
-Este es el más corto de los que ha encontrado.
+Son 48 de mil. `compara.ts` enseña el más corto, porque en un programa de pocas líneas se ve el motivo mirando, y en uno de cuarenta hay que ir quitando cosas.
 
 <Salida ejemplo="maquina-virtual/de-l" paso="compara-nan" />
 
   </Respuesta>
 </Predice>
-
-Cuando los dos no coinciden, `compara.ts` enseña el programa más corto de los que ha encontrado. En uno de cinco líneas se ve el motivo mirando, y en uno de cuarenta hay que ir quitando cosas.
 
 La raíz de un número negativo es `nan`, y cualquier comparación con `nan` es falsa, también las dos contrarias a la vez (<C id="coma-flotante">Números con coma</C>). `nan <= 1.0` es falso y `nan > 1.0` también. Quien compila la primera como lo contrario de la segunda convierte ese falso en un cierto. Con enteros la idea habría funcionado, y si nadie prueba con un `nan`, parece que con decimales también. Por eso hay `MENOR_IG_N` y `MAYOR_IG_N`. `!=` sí se puede hacer con `IGUAL_N` y `NO`, porque en L `nan != nan` tiene que ser cierto.
 
@@ -416,7 +414,7 @@ El compilador del libro ha pasado por la misma prueba, y este pequeño también 
 
 <Desarrolla tema="webassembly" />
 
-Durante mucho tiempo, el único lenguaje que un navegador entendía sin añadidos fue JavaScript. Quien quería llevar a la web un programa escrito en C lo traducía a un trozo pequeño de JavaScript que los motores sabían ejecutar deprisa. En 2017, gente de Google, Mozilla, Microsoft y Apple contó en un artículo lo que habían diseñado entre todos para dejar de hacer eso, un bytecode de bajo nivel que no pertenece a ningún lenguaje, <Hito id="ms-2017-webassembly-portable-isa">WebAssembly</Hito> <F id="05-2017-haas-rossberg-et-al-bringing-web-up-to-speed-webassembly" en="pág. 1 y 2" />.
+Durante mucho tiempo, el único lenguaje que un navegador entendía sin añadidos fue JavaScript. Quien quería llevar a la web un programa escrito en C lo traducía a JavaScript, y usaba solo una parte pequeña del lenguaje, que los motores sabían ejecutar deprisa. En 2017, gente de Google, Mozilla, Microsoft y Apple contó en un artículo lo que habían diseñado entre todos para dejar de hacer eso, un bytecode de bajo nivel que no pertenece a ningún lenguaje, <Hito id="ms-2017-webassembly-portable-isa">WebAssembly</Hito> <F id="05-2017-haas-rossberg-et-al-bringing-web-up-to-speed-webassembly" en="pág. 1 y 2" />.
 
 Clang sabe escribirlo. Este bucle de C
 

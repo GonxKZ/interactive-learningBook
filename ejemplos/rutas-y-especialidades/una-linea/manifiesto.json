@@ -19,12 +19,12 @@
     },
     {
       "id": "cuantas",
-      "titulo": "Para cuántas sabe traducir este Clang",
-      "orden": "echo \"$(clang --print-targets | tail -n +2 | wc -l) máquinas\"",
+      "titulo": "Cuántos nombres de máquina conoce este Clang",
+      "orden": "echo \"$(clang --print-targets | tail -n +2 | wc -l) nombres\"",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "máquinas"
+          "contiene": "nombres"
         }
       }
     }

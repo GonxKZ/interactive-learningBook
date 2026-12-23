@@ -38,6 +38,17 @@
           "contiene": "listo(%rip)"
         }
       }
+    },
+    {
+      "id": "atomica",
+      "titulo": "Con `listo` atómica",
+      "orden": "for f in espera dos-hilos; do\n  { echo \"#include <stdatomic.h>\"; sed \"s/int listo;/atomic_int listo;/\" $f.c; } > $f-atomica.c\ndone\nfor c in gcc clang; do\n  $c -std=c23 -O2 espera-atomica.c dos-hilos-atomica.c -o prueba\n  echo \"$c -O2: $(timeout 3 ./prueba || echo \"sigue esperando a los tres segundos\")\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang -O2: ha acabado"
+        }
+      }
     }
   ],
   "determinista": true

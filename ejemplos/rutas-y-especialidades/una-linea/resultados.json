@@ -1,8 +1,8 @@
 {
   "id": "rutas-y-especialidades/una-linea",
-  "huella": "efe62d05fec81841e9ff3d78bf436bfe0cdb2d70e83c61dc127ef64bd7ee7589",
+  "huella": "041b53dcd88a558221a3ac6f3e7e991dd1cc27d0c07c9d3fbda43e39223fd27a",
   "huellas": {
-    "manifiesto": "1b7d23a6e3a9c87881d16ed2af79571aa8b4c90b06224f9b8b4b840b97c31821",
+    "manifiesto": "2711228d41b607cd7ae425133abe42199015269c18a7e023e4f4cb68c6541be5",
     "archivos": [
       {
         "nombre": "linea.c",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:11:06.547Z",
+  "ejecutado": "2026-12-23T16:13:25.785Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -31,10 +31,10 @@
     },
     {
       "id": "cuantas",
-      "orden": "echo \"$(clang --print-targets | tail -n +2 | wc -l) máquinas\"",
+      "orden": "echo \"$(clang --print-targets | tail -n +2 | wc -l) nombres\"",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "48 máquinas\n",
+      "salida": "48 nombres\n",
       "errores": ""
     }
   ]

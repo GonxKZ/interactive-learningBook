@@ -1,0 +1,74 @@
+{
+  "id": "cpp-en-la-gpu/figuras",
+  "huella": "eb347c1ffcfc393cb72aad3ce04b148c1c22d136be5c8f7fdba236298645495f",
+  "huellas": {
+    "manifiesto": "3e739d74d75c93ed7d2620ce56d66655c320398755f8c483271c839989499207",
+    "archivos": [
+      {
+        "nombre": "figuras.cu",
+        "huella": "aba227ed101775d484feee3a7653442cd9249c0246bf89b4362c5bf1110ca3de"
+      },
+      {
+        "nombre": "entrada.cu",
+        "huella": "b282a15b7cf22193535b666a59eb4a052aa476ce0c335af3f686d5e7547dd559"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:34:20.677Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.18
+  },
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 figuras.cu -o figuras\n./figuras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "construido en la GPU\n  su tabla está en ‹A›\n  área 9, no error\nconstruido en la CPU y copiado\n  su tabla está en ‹B›\n  área -1, misaligned address\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -cubin figuras.cu -o figuras.cubin\ncuobjdump -sass -fun _Z4midePK6FiguraPf figuras.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;\n0010  IMAD.MOV.U32 R2, RZ, RZ, c[0x0][0x160] ;\n0020  MOV R3, c[0x0][0x164] ;\n0030  ULDC.64 UR36, c[0x0][0x118] ;\n0040  LDG.E.64 R2, [R2.64] ;\n0050  LD.E R0, [R2.64] ;\n0060  IMAD.MOV.U32 R4, RZ, RZ, c[0x0][0x160] ;\n0070  MOV R5, c[0x0][0x164] ;\n0080  LDC.64 R6, c[0x2][R0] ;\n0090  MOV R20, 0xc0 ;\n00a0  IMAD.MOV.U32 R21, RZ, RZ, 0x0 ;\n00b0  CALL.REL.NOINC R6 0x0 ;\n00c0  MOV R2, c[0x0][0x168] ;\n00d0  IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x16c] ;\n00e0  STG.E [R2.64], R4 ;\n00f0  EXIT ;\n",
+      "errores": ""
+    },
+    {
+      "id": "con-o2",
+      "orden": "nvcc -O2 -std=c++20 -arch=sm_89 figuras.cu -o figuras-o2\ntimeout 5 stdbuf -oL ./figuras-o2 || echo 'a los 5 segundos seguía en marcha'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "construido en la GPU\n  su tabla está en ‹A›\n  área 9, no error\na los 5 segundos seguía en marcha\n",
+      "errores": ""
+    },
+    {
+      "id": "entradas",
+      "orden": "nvcc -std=c++20 -arch=sm_89 entrada.cu -o entrada\nfor cual in 8 12 16; do\n  timeout 5 ./entrada $cual || echo \"entrada $cual: a los 5 segundos seguía en marcha\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entrada  8: área 9, no error\nentrada 12: área -1, misaligned address\nentrada 16: a los 5 segundos seguía en marcha\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -ptx figuras.cu -o - | grep '_ZTV8Cuadrado\\['",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".global .align 8 .u64 _ZTV8Cuadrado[3] = {0, 0, _ZNK8Cuadrado4areaEv};\n",
+      "errores": ""
+    }
+  ]
+}

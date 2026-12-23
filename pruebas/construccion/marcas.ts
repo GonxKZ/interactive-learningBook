@@ -1,8 +1,9 @@
 /**
  * Las marcas que se quedan sin dibujar: un acento grave, un `[[termino]]`, una `**negrita**` o una `*cursiva*`.
- * El asterisco de «S* y R*» y los corchetes de «[K65]» son de la obra que se cita, y no cuentan.
+ * El asterisco de «S* y R*» y los corchetes de «[K65]» son de la obra que se cita, y no cuentan. Tampoco los dos de la
+ * función log**, que van detrás de su nombre y no abren nada.
  */
-const MARCA = /`|\[\[|\*\*|(?<![\w*])\*(?=\S)[^*\n]{1,80}(?<=\S)\*(?![\w*])/u;
+const MARCA = /`|\[\[|(?<![\w*])\*\*|\*\*(?=\w)|(?<![\w*])\*(?=\S)[^*\n]{1,80}(?<=\S)\*(?![\w*])/u;
 
 /**
  * Los trozos con una marca fuera del código, tal como se leen, como los dice un lector de pantalla o como los

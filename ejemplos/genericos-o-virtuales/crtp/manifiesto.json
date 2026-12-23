@@ -1,0 +1,114 @@
+{
+  "id": "genericos-o-virtuales/crtp",
+  "titulo": "Una base que sabe quién hereda",
+  "determinista": true,
+  "archivos": [
+    "figura.cpp",
+    "contado.cpp",
+    "figura23.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "figura",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra figura.cpp -o figura && ./figura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "18 en 8 bytes"
+        }
+      }
+    },
+    {
+      "id": "figura-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra figura.cpp -o figura && ./figura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "18 en 8 bytes"
+        }
+      }
+    },
+    {
+      "id": "copiado",
+      "titulo": "Con el nombre de otro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOPIADO figura.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is private within this context"
+      }
+    },
+    {
+      "id": "copiado-clang",
+      "titulo": "Con el nombre de otro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCOPIADO figura.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has private default constructor"
+      }
+    },
+    {
+      "id": "contado",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra contado.cpp -o contado && ./contado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 1\n4 4"
+        }
+      }
+    },
+    {
+      "id": "contado-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contado.cpp -o contado && ./contado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 1\n4 4"
+        }
+      }
+    },
+    {
+      "id": "figura23",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra figura23.cpp -o figura23 && ./figura23",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "18 en 8 bytes"
+        }
+      }
+    },
+    {
+      "id": "figura23-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra figura23.cpp -o figura23 && ./figura23",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "18 en 8 bytes"
+        }
+      }
+    },
+    {
+      "id": "por-la-base",
+      "titulo": "Llamada desde la base, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPOR_LA_BASE figura23.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has no member named ‘area’"
+      }
+    },
+    {
+      "id": "por-la-base-clang",
+      "titulo": "Llamada desde la base, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPOR_LA_BASE figura23.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no member named 'area' in 'Figura'"
+      }
+    }
+  ]
+}

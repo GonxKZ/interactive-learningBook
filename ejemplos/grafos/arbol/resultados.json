@@ -1,0 +1,41 @@
+{
+  "id": "grafos/arbol",
+  "huella": "bb69b992d0e6b50e7d447cf1b3e3d942f99daef1b80f12dfa94dc967d540708e",
+  "huellas": {
+    "manifiesto": "ba2d23419ccbd1711fdf3e98387a2bb6efabca27f865d2406b4d0cbafe53e51b",
+    "archivos": [
+      {
+        "nombre": "pueblos.cpp",
+        "huella": "eff72ca2b701e3233d846119b67a8848f65d208aff81e7cd8d9a98c82d6daa24"
+      },
+      {
+        "nombre": "puntos.cpp",
+        "huella": "ba0bf1da5d77459b249ffc0bd5c61e595b96166d59b3feada974bb57c1a8b3ad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:22:24.517Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pueblos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pueblos.cpp -o pueblos && ./pueblos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Kruskal, de menor a mayor\n 2 km  Duna y Encina\n 3 km  Brezo y Cardo\n 4 km  Alba y Cardo\n 5 km  Encina y Fresno\n 6 km  Encina y Haya\n 7 km  Alba y Brezo    ya estaban unidos\n 8 km  Cardo y Duna\n 9 km  Brezo y Duna    ya estaban unidos\n10 km  Duna y Fresno    ya estaban unidos\n11 km  Cardo y Encina    ya estaban unidos\n12 km  Fresno y Haya    ya estaban unidos\n28 km en total\n\nPrim, desde Alba\n 4 km  Alba y Cardo\n 3 km  Cardo y Brezo\n 8 km  Cardo y Duna\n 2 km  Duna y Encina\n 5 km  Encina y Fresno\n 6 km  Encina y Haya\n28 km en total\n",
+      "errores": ""
+    },
+    {
+      "id": "puntos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 puntos.cpp -o puntos && ./puntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8192 puntos y 33550336 parejas\nKruskal   largo 5855.824286   guarda    524256 KiB\nPrim      largo 5855.824286   guarda        65 KiB\n",
+      "errores": ""
+    }
+  ]
+}

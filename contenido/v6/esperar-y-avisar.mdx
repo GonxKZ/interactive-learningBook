@@ -68,9 +68,9 @@ Ahora hay varios hilos. Uno deja paquetes en un hueco en el que solo cabe uno, y
   id="mirar-una-vez"
   pregunta="El que recoge mira una vez, y si no hay paquete espera a que lo avisen. ¿Puede encontrarse el hueco vacío al despertar?"
 >
-  <Opcion>No, porque lo han avisado después de dejarlo</Opcion>
-  <Opcion correcta>Sí</Opcion>
-  <Opcion>No, pero puede que se quede dormido para siempre</Opcion>
+  <Opcion>No</Opcion>
+  <Opcion>Solo si hay más de un hilo dejando paquetes</Opcion>
+  <Opcion correcta>Sí, aunque los deje uno solo</Opcion>
   <Respuesta>
 
 <Salida ejemplo="esperar-y-avisar/explorar" paso="si" />
@@ -102,7 +102,7 @@ En `avisa` se coge el mutex para cambiar un `bool`. Parece mucho para un byte, y
 
 Es un <Define id="despertar-perdido">despertar perdido</Define>. Que quien espera tenga el mutex cogido no sirve de nada si quien cambia el dato no lo coge, porque entonces puede cambiarlo y avisar justo después de la pregunta y justo antes del sueño. Con el mutex cogido por los dos, ese hueco no existe. O bien el cambio llega antes de mirar, y se ve, o bien llega con el otro ya dormido, y el aviso lo despierta.
 
-Lo que hace falta es que el dato cambie con el mutex cogido. El aviso se puede dar con él cogido o recién soltado, y en ninguno de los dos casos se pierde. Con él cogido puede pasar que el avisado se despierte, encuentre el mutex ocupado y se vuelva a dormir enseguida, esta vez esperando el mutex. Es una siesta de más, y alguna vez se ve en la primera tabla. OSTEP recomienda avisar siempre con el mutex cogido, porque es más fácil no equivocarse <F id="03-libro-2023-ostep-30-threads-cv" en="p. 5" />.
+Lo que hace falta es que el dato cambie con el mutex cogido. El aviso se puede dar con él cogido o recién soltado, y en ninguno de los dos casos se pierde. Con él cogido puede pasar que el avisado se despierte, encuentre el mutex ocupado y se vuelva a dormir enseguida, esta vez esperando el mutex. Es una siesta de más. Si repites el programa del principio, de vez en cuando sale un 2 en la última fila por eso. OSTEP recomienda avisar siempre con el mutex cogido, porque es más fácil no equivocarse <F id="03-libro-2023-ostep-30-threads-cv" en="p. 5" />.
 
 ## Una cola con sitio para unos cuantos
 
@@ -136,7 +136,7 @@ Hay dos variables de condición, `hay_hueco` y `hay_algo`. Podría haber una sol
   id="una-para-todos"
   pregunta="Un hilo deja paquetes y dos los recogen, con un solo hueco. Todos esperan en la misma variable de condición y cada aviso despierta a uno. ¿Qué puede salir mal?"
 >
-  <Opcion>Nada, porque todos vuelven a mirar</Opcion>
+  <Opcion>Nada</Opcion>
   <Opcion>Que se recoja un paquete que no está</Opcion>
   <Opcion correcta>Que se duerman los tres</Opcion>
   <Respuesta>
@@ -150,7 +150,7 @@ El aviso le ha llegado a quien no debía. El que recoge quería decir «ya hay h
 
 Con dos variables cada aviso va a quien le sirve. La otra solución es despertarlos a todos con `notify_all` y que se duerma otra vez el que no pueda seguir, que funciona siempre y despierta a muchos para que siga uno. Ese despilfarro se nota cuando hay cincuenta esperando.
 
-El fallo tiene mala idea, porque depende de cuántos hilos haya. En el segundo ejercicio verás que cuantos más sitios hay más hilos hacen falta para que se paren, así que un programa puede pasar todas las pruebas y pararse el día que se le pongan más hilos.
+El fallo tiene mala idea, porque depende de cuántos hilos haya. Con una cola de ocho sitios hacen falta diecisiete para que se paren, como verás en el segundo ejercicio, así que un programa puede pasar todas las pruebas y pararse el día que se le pongan más hilos.
 
 ## Un número que se acuerda de los avisos
 
@@ -260,7 +260,7 @@ Muchas veces lo que se espera cabe en un entero. Entonces no hacen falta el mute
 
 <Codigo ejemplo="esperar-y-avisar/cuenta-atras" archivo="cuenta.cpp" region="cuenta-atras" />
 
-`faltan.wait(quedan)` duerme al hilo si `faltan` sigue valiendo `quedan`. En Linux acaba en un <T id="futex">`futex`</T>, y por la misma razón que allí no se pierde el aviso, porque comparar y dormirse son un paso. `notify_all` despierta a los que duermen, y solo hace falta cuando la cuenta llega a cero.
+`faltan.wait(quedan)` duerme al hilo si `faltan` sigue valiendo `quedan`. En Linux acaba en un <T id="futex">`futex`</T>, y por la misma razón que allí no se pierde el aviso, porque comparar y dormirse son un paso. `notify_all` despierta a los que duermen, y solo hace falta cuando la cuenta llega a cero. Hay que tener cuidado con quién destruye el objeto. El que esperaba puede ver el 0 y marcharse antes de que el otro llame a `notify_all`, y si al marcharse se lleva la `CuentaAtras`, el aviso se da sobre una memoria que ya no es suya.
 
 El `wait` de C++ no vuelve hasta que ha visto otro valor. Si se despierta antes, compara y se vuelve a dormir él solo <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.5.8.2, párr. 30" />. Aun así hay un bucle alrededor, porque otro valor no quiere decir el que esperas. De cinco a cuatro también cambia. La función parecida que construye Mara Bos en Rust, más cerca del sistema, sí puede volver sin que haya cambiado nada <F id="10-2023-bos-building-locks" en="antes del apartado «Mutex»" />.
 
@@ -288,11 +288,13 @@ Al explorador se le puede preguntar si alguno se puede quedar sin su turno para 
 
 <Salida ejemplo="esperar-y-avisar/explorar" paso="escritor-antes" />
 
-Si siempre hay alguien escribiendo, los que leen no entran. Se ha cambiado quién paga. Para que no pague nadie hay que respetar el orden de llegada, como con los tiquetes.
+Si siempre hay alguien escribiendo, los que leen no entran. Se ha cambiado quién paga.
+
+Lo que se gana es que a quien escribe ya no lo dejan fuera los que leen. Si hay dos que escriben, uno puede perder siempre contra el otro, y el explorador también lo encuentra. Además, el explorador da por hecho que quien intenta coger el mutex una y otra vez acaba cogiéndolo, y `std::mutex` no lo promete. Para que no espere nadie sin límite hay que respetar el orden de llegada, como con los tiquetes.
 
 ### Cuando no compensa
 
-Con `shared_mutex` parece que ocho lectores irán ocho veces más rápido, y muchas veces van peor que con un mutex. Para entrar hay que apuntarse en `leen` y para salir, borrarse. Son dos escrituras en la misma variable por cada lectura, y cada una se lleva la línea de caché de los demás, igual que con el mutex. Si lo que hay dentro son cuatro sumas, los que leen se pasan el tiempo quitándose el contador unos a otros. OSTEP pide cautela con ellos por eso mismo <F id="03-libro-2023-ostep-31-threads-sema" en="p. 12" />.
+Con `shared_mutex` parece que ocho lectores irán ocho veces más rápido, y muchas veces no van más rápido que con un mutex <F id="03-libro-2023-ostep-31-threads-sema" en="p. 12" />. Para entrar hay que apuntarse en `leen` y para salir, borrarse. Son dos escrituras en la misma variable por cada lectura, y cada una se lleva la línea de caché de los demás, igual que con el mutex. Si lo que hay dentro son cuatro sumas, los que leen se pasan el tiempo quitándose el contador unos a otros.
 
 Compensa si dentro se está mucho más tiempo del que cuesta llevar la línea de un núcleo a otro, y si se escribe poco. Buscar en una tabla grande, por ejemplo.
 
@@ -407,7 +409,7 @@ Con una sola variable de condición y `notify_one`, para que se duerman todos ti
 
 1. ¿Qué tiene que haber en la cola cuando se duerme uno de los que recogen? ¿Y cuando se duerme uno de los que dejan?
 2. Con un hilo de cada clase, ¿se pueden quedar parados?
-3. Con una cola de dos sitios, prueba a mano con dos y dos. Después ejecuta `cuantos.sh`, y busca en la tabla a partir de cuántos hilos falla.
+3. Con una cola de dos sitios, prueba a mano con dos y dos. Después ejecuta `cuantos.py`, y busca en la tabla a partir de cuántos hilos falla.
 
 <Pista>
 
@@ -423,9 +425,13 @@ Para pasar de la cola vacía a la llena, los que dejan tienen que entrar tantas 
 
 <Salida ejemplo="esperar-y-avisar/explorar" paso="cuantos" />
 
-En todos los casos de la tabla se puede parar cuando los hilos son más del doble que los sitios. Con un sitio hacen falta tres, y con dos, cinco. Con tres sitios y siete hilos también falla, aunque hay que recorrer más de seiscientas mil situaciones. Cada paquete que entra o que sale despierta a uno, así que hace falta gente de sobra para que todos esos avisos se los lleven los que no pueden hacer nada con ellos.
+Se puede parar cuando los hilos son más del doble que los sitios, los repartas como los repartas. Lo hemos comprobado hasta con ocho sitios, que son diecisiete hilos. Cada paquete que entra o que sale despierta a uno, así que hace falta gente de sobra para que todos esos avisos se los lleven los que no pueden hacer nada con ellos.
 
-Si la regla se mantiene, con ocho sitios serían diecisiete hilos, y además una coincidencia muy larga. Ninguna prueba lo va a encontrar por casualidad.
+Con diecisiete hilos hace falta además una coincidencia muy larga. Ninguna prueba la va a encontrar por casualidad.
+
+El programa es corto porque el mutex lo simplifica todo. Quien lo coge no lo suelta hasta que se duerme o termina, así que basta con saber cuántos paquetes hay y cuántos duermen de cada clase:
+
+<Codigo ejemplo="esperar-y-avisar/explorar" archivo="cuantos.py" region="pasos" />
 
 </Solucion>
 </Ejercicio>

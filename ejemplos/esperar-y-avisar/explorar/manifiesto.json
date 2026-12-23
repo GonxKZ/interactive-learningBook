@@ -3,7 +3,7 @@
   "titulo": "Todo lo que puede pasar con unos hilos que se esperan",
   "archivos": [
     "explorar.py",
-    "cuantos.sh",
+    "cuantos.py",
     "sin-dato.txt",
     "si.txt",
     "dos.txt",
@@ -19,7 +19,8 @@
     "aviso-fuera.txt",
     "dato-fuera.txt",
     "lectores.txt",
-    "escritor-antes.txt"
+    "escritor-antes.txt",
+    "dos-escritores.txt"
   ],
   "pasos": [
     {
@@ -221,13 +222,24 @@
       }
     },
     {
-      "id": "cuantos",
-      "titulo": "Con más hilos y más sitios",
-      "orden": "bash cuantos.sh",
+      "id": "dos-escritores",
+      "titulo": "Lo mismo, con dos que escriben",
+      "orden": "python3 explorar.py dos-escritores.txt turnos",
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^    2      3       2  puede pasar$"
+          "patron": "^  cambia 1 se queda sin turno +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "cuantos",
+      "titulo": "Con cuántos hilos se puede parar",
+      "orden": "python3 cuantos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^     8  desde 17$"
         }
       }
     }

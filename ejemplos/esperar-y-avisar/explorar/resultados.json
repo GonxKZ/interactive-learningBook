@@ -1,16 +1,16 @@
 {
   "id": "esperar-y-avisar/explorar",
-  "huella": "9bfccde4e7db3f943cc4da883aa7f37bfe4acc4b271b9cc103dcb5e23df4134d",
+  "huella": "63be5b24026dca8fa642995ac3b6fef6456c72fb58463b1413c8e0389bb6b9fc",
   "huellas": {
-    "manifiesto": "e1abf78a4f9942daacac98bfbba91bb83cbf0b80edbbb91e4139965226cb2a30",
+    "manifiesto": "ec618a15f445eef455f197c567e1dc3034bcd33c90aa7c12c4bb56465e993503",
     "archivos": [
       {
         "nombre": "explorar.py",
         "huella": "9d51ddbf76378a014c184ef8a9d17c901c233953842ac76cd2bfa8b04315f257"
       },
       {
-        "nombre": "cuantos.sh",
-        "huella": "ded721f5fc79fc4221c8323c9cf88904afb4ce93ea9ae47c7843b5c731e9af8b"
+        "nombre": "cuantos.py",
+        "huella": "e092777b41b4eeb88017b68adfd1aa56cd64680ea833daa86821dd8b7bb291f3"
       },
       {
         "nombre": "sin-dato.txt",
@@ -75,12 +75,15 @@
       {
         "nombre": "escritor-antes.txt",
         "huella": "afe2ddb43f1ec94a0c3f297d381bb923e224ce53ef19ef14596f936a6fccadea"
+      },
+      {
+        "nombre": "dos-escritores.txt",
+        "huella": "b4825e245961cdfe5c4ce5aa008ba38145ef0e0cb32bacf98042a89477bc48c1"
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:04:53.632Z",
+  "ejecutado": "2026-12-23T07:48:17.196Z",
   "herramientas": {
-    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "python3": "Python 3.14.4"
@@ -231,11 +234,19 @@
       "errores": ""
     },
     {
-      "id": "cuantos",
-      "orden": "bash cuantos.sh",
+      "id": "dos-escritores",
+      "orden": "python3 explorar.py dos-escritores.txt turnos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "meten  sacan  sitios  todos parados\n    1      1       1  nunca\n    1      2       1  puede pasar\n    2      2       2  nunca\n    1      3       2  nunca\n    2      3       2  puede pasar\n    1      4       2  puede pasar\n    3      3       3  nunca\n",
+      "salida": "dos-escritores.txt turnos: 3395 situaciones\n  no se cumple lo que se exige  nunca\n  todos parados para siempre    nunca\n  lee 1 se queda sin turno      puede pasar\n  cambia 1 se queda sin turno   puede pasar\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantos",
+      "orden": "python3 cuantos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sitios  hilos con los que se puede parar\n     1  desde 3\n     2  desde 5\n     3  desde 7\n     4  desde 9\n     5  desde 11\n     6  desde 13\n     7  desde 15\n     8  desde 17\n",
       "errores": ""
     }
   ]

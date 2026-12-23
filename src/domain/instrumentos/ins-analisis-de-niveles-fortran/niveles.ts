@@ -22,7 +22,10 @@ export interface Definicion {
   readonly operandos: readonly Operando[];
 }
 
-export type Trozo = { readonly clase: 'nombre' | 'signo' | 'abre' | 'cierra'; readonly texto: string };
+export interface Trozo {
+  readonly clase: 'nombre' | 'signo' | 'abre' | 'cierra';
+  readonly texto: string;
+}
 
 const TROZO = /\s*(?:(?<nombre>[A-Z][A-Z0-9]{0,5}|\d+)|(?<signo>\*\*|[-+*/])|(?<abre>\()|(?<cierra>\)))/uy;
 

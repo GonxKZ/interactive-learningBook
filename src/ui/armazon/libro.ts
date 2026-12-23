@@ -691,7 +691,7 @@ export function abrirLibro(libro: HTMLElement): void {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['open', 'hidden', 'data-apostado'],
+    attributeFilter: ['open', 'hidden', 'data-apostado', 'data-levantada'],
   });
   void document.fonts.ready.then(pedirRecomponer);
   // Y las que se piden después, al llegar a la primera cursiva o a la primera fórmula.

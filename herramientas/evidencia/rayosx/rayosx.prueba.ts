@@ -1,5 +1,5 @@
 /**
- * Rayos X de verdad, con GCC y Clang dentro del aislamiento. En la integración continua no hay bwrap y se
+ * Rayos X de verdad, con los compiladores dentro del aislamiento. En la integración continua no hay bwrap y se
  * saltan: allí se comprueba lo generado, no se genera.
  */
 import { spawnSync } from 'node:child_process';
@@ -121,13 +121,16 @@ describe.skipIf(!disponible)('generar unos rayos X', () => {
       expect(suyas.get('o2')?.variante).toMatch(/^x86-64 · GCC \d+\.\d+ · -O2$/u);
       expect(conTexto(EN_C, suyas.get('o2'), 'addl (%rdi)')).toEqual([['s += v[i]']]);
       expect(conTexto(EN_C, suyas.get('o2'), 'suma:')).toEqual([['int suma(const int *v, int n)']]);
-            // «mitad» se ha integrado en «suma»: la instrucción sale de su división y de quien la llama.
+      // «mitad» se ha integrado en «suma»: la instrucción sale de su división y de quien la llama.
       expect(conTexto(EN_C, suyas.get('o2'), 'sarl')).toContainEqual(['x / 2', 'mitad(s)']);
       expect(conTexto(EN_C, suyas.get('o0'), /./u).flat()).toContain('s = DOBLE(s)');
       expect(conTexto(EN_C, suyas.get('o0'), '.comm veces')).toEqual([['static int veces']]);
       expect(conTexto(EN_C, suyas.get('bytes'), '<suma>:')).toEqual([['int suma(const int *v, int n)']]);
       expect(await generarRayosX(entorno, raiz, 'rx-gcc', false)).toEqual({ clase: 'al-dia' });
-      expect(await generarRayosX(entorno, raiz, 'rx-gcc', true)).toEqual({ clase: 'guardado', cambios: false });
+      expect(await generarRayosX(entorno, raiz, 'rx-gcc', true)).toEqual({
+        clase: 'guardado',
+        cambios: false,
+      });
     },
     PACIENCIA,
   );
@@ -164,7 +167,9 @@ describe.skipIf(!disponible)('generar unos rayos X', () => {
           const direccion = /^\s+([0-9a-f]+):\t/u.exec(texto)?.[1];
           return direccion === undefined ? [] : [{ direccion, origen, texto }];
         });
-        expect(propias.map(({ direccion }) => direccion)).toEqual(segunObjdump.map(([direccion]) => direccion));
+        expect(propias.map(({ direccion }) => direccion)).toEqual(
+          segunObjdump.map(([direccion]) => direccion),
+        );
         const discrepan = propias.filter(({ origen }, indice) => {
           const esperada = segunObjdump[indice]?.[1] ?? 0;
           return origen !== undefined && (esperada < origen.linea || esperada > origen.lineaFinal);
@@ -416,19 +421,25 @@ int ultima(int a) { return a; } // Aquí acaba.
         cambios: true,
       });
       const lineas = (await capas('rx-fichas')).get('ir')?.lineas.map(({ texto }) => texto) ?? [];
-      const etiqueta = /store i32 .*!tbaa (!\d+)$/u.exec(lineas.find((una) => una.includes('store i32')) ?? '')?.[1];
+      const etiqueta = /store i32 .*!tbaa (!\d+)$/u.exec(
+        lineas.find((una) => una.includes('store i32')) ?? '',
+      )?.[1];
       const ficha = lineas.find((una) => una.startsWith(`${String(etiqueta)} = !{`));
       const tipo = /!\{(!\d+)/u.exec(ficha ?? '')?.[1];
       expect(lineas.find((una) => una.startsWith(`${String(tipo)} = `))).toContain('"int"');
       expect(await generar('rx-fichas', 'f.c', codigo, con('-O0'))).toMatchObject({
         clase: 'fallo',
         errores: [
-          expect.stringMatching(/^la capa «ir»: pide las fichas «tbaa», y ninguna línea lleva la etiqueta «!tbaa»/u),
+          expect.stringMatching(
+            /^la capa «ir»: pide las fichas «tbaa», y ninguna línea lleva la etiqueta «!tbaa»/u,
+          ),
         ],
       });
       // La ficha de un bucle lleva además su línea cuando se pide información de depuración.
       const bucle = 'int g(void);\nvoid f(void) {\n    while (g()) {}\n}\n';
-      const deBucle = { capas: [{ id: 'ir', genera: 'llvm-ir', opciones: '-O2', fichas: ['llvm.loop'] }] } as const;
+      const deBucle = {
+        capas: [{ id: 'ir', genera: 'llvm-ir', opciones: '-O2', fichas: ['llvm.loop'] }],
+      } as const;
       expect(await generar('rx-ficha-de-bucle', 'g.c', bucle, deBucle)).toMatchObject({
         clase: 'fallo',
         errores: [expect.stringContaining('las fichas «llvm.loop» no son las mismas')],
@@ -440,7 +451,8 @@ int ultima(int a) { return a; } // Aquí acaba.
   it(
     'una capa vacía no se guarda, y dice qué ha desaparecido',
     async () => {
-      const codigo = 'int f(int x) {\n    // region: nada\n    int y = x * 3;\n    // endregion\n    return x;\n}\n';
+      const codigo =
+        'int f(int x) {\n    // region: nada\n    int y = x * 3;\n    // endregion\n    return x;\n}\n';
       const pedido = { capas: [{ id: 'o2', genera: 'ensamblador', opciones: '-O2' }] } as const;
       expect(await generar('rx-vacia', 'f.c', codigo, { ...pedido, region: 'nada' })).toEqual({
         clase: 'fallo',
@@ -458,9 +470,14 @@ int ultima(int a) { return a; } // Aquí acaba.
       });
       expect(desenlace).toMatchObject({ clase: 'fallo' });
       expect(JSON.stringify(desenlace)).toContain('roto.c:1:22: error');
-      const sinCabeceras = await generar('rx-cabecera', 'f.c', '#include <stdio.h>\nint f(void) { return 1; }\n', {
-        capas: [{ id: 'arm', genera: 'ensamblador', arquitectura: 'aarch64' }],
-      });
+      const sinCabeceras = await generar(
+        'rx-cabecera',
+        'f.c',
+        '#include <stdio.h>\nint f(void) { return 1; }\n',
+        {
+          capas: [{ id: 'arm', genera: 'ensamblador', arquitectura: 'aarch64' }],
+        },
+      );
       expect(JSON.stringify(sinCabeceras)).toContain('Para aarch64 no hay biblioteca de C');
     },
     PACIENCIA,
@@ -483,6 +500,166 @@ int ultima(int a) { return a; } // Aquí acaba.
         notas: [{ capa: 'o2', contiene: 'sarl', texto: 'Divide desplazando.' }],
       });
       expect(segundo).toEqual({ clase: 'al-dia' });
+    },
+    PACIENCIA,
+  );
+
+  it.skipIf(!hay('python3', '--version'))(
+    'el bytecode de CPython, con la línea y la columna que guarda él',
+    async () => {
+      const codigo = `def mayor(año, b):
+    print("ñ", año)
+    if año is b:
+        return
+    for x in b: año += x
+
+class Caja:
+    lado = 3
+`;
+      await generar('rx-python', 'mayor.py', codigo, {
+        capas: [{ id: 'bytecode', genera: 'bytecode-cpython' }],
+        notas: [{ capa: 'bytecode', de: 'año is b', contiene: 'IS_OP', texto: 'Si es el mismo.' }],
+      });
+      const bytecode = (await capas('rx-python')).get('bytecode');
+      expect(bytecode?.procedencia).toEqual({ clase: 'generada', orden: 'python3 -m dis mayor.py' });
+      expect(bytecode?.variante).toMatch(/^CPython \d+\.\d+$/u);
+      expect(conTexto(codigo, bytecode, 'IS_OP')).toEqual([['año is b']]);
+      expect(conTexto(codigo, bytecode, "('ñ')")).toEqual([['"ñ"']]);
+      expect(conTexto(codigo, bytecode, 'BINARY_OP')).toEqual([['año += x']]);
+      expect(conTexto(codigo, bytecode, 'FOR_ITER')).toEqual([['b']]);
+      // El «return» escrito dice de dónde sale; el que pone CPython al final, no.
+      expect(conTexto(codigo, bytecode, 'RETURN_VALUE')).toContainEqual(['return']);
+      expect(conTexto(codigo, bytecode, 'RETURN_VALUE').at(-1)).toEqual([]);
+      expect(conTexto(codigo, bytecode, 'JUMP_BACKWARD')).toEqual([[]]);
+      expect(conTexto(codigo, bytecode, 'Disassembly of')).toEqual([['def mayor(año, b)'], ['class Caja']]);
+      // Dónde ha caído cada objeto cambia cada vez, así que no se guarda.
+      expect(conTexto(codigo, bytecode, ' at 0x')).toEqual([]);
+      const roto = await generar('rx-python-roto', 'roto.py', 'def f(:\n', {
+        capas: [{ id: 'bytecode', genera: 'bytecode-cpython' }],
+      });
+      expect(JSON.stringify(roto)).toContain('SyntaxError');
+    },
+    PACIENCIA,
+  );
+
+  it.skipIf(!hay('python3', '-c', 'import sys; assert sys.version_info >= (3, 13)'))(
+    'de una instrucción de CPython que junta dos nombres, cuál es el segundo',
+    async () => {
+      const codigo = `def f(v, a, b):
+    c = any(x > 3 for x in v) and all(x < 9 for x in v)
+    a += b; b += a
+    a, b = b, a
+    v.z = a; v.w = 3
+    if a is None: return c
+    return b
+`;
+      await generar('rx-dobles', 'dobles.py', codigo, {
+        capas: [{ id: 'bytecode', genera: 'bytecode-cpython' }],
+      });
+      const bytecode = (await capas('rx-dobles')).get('bytecode');
+      const donde = (contiene: RegExp): readonly (readonly string[])[] =>
+        (bytecode?.lineas ?? [])
+          .filter(({ texto }) => contiene.test(texto))
+          .map(({ origenes }) => origenes.map(({ linea, columna }) => `${String(linea)}:${String(columna)}`));
+      // La «x» que se carga es la de su comparación, que está escrita antes, y no la del generador de al lado.
+      expect(donde(/STORE_FAST_LOAD_FAST.*\(x, x\)/u)).toEqual([
+        ['2:23', '2:13'],
+        ['2:49', '2:39'],
+      ]);
+      expect(donde(/STORE_FAST_LOAD_FAST.*\(a, b\)/u)).toEqual([['3:5', '3:13']]);
+      expect(donde(/STORE_FAST_STORE_FAST.*\(b, a\)/u)).toEqual([['4:8', '4:5']]);
+      expect(donde(/LOAD_FAST\w* .*\(a, v\)/u)).toEqual([['5:11', '5:5']]);
+      // La que mira si es None compara; el «return» de la misma línea es suyo.
+      expect(conTexto(codigo, bytecode, 'POP_JUMP_IF_NOT_NONE')).toEqual([['a is None']]);
+      expect(conTexto(codigo, bytecode, 'RETURN_VALUE')).toContainEqual(['return c']);
+    },
+    PACIENCIA,
+  );
+
+  it.skipIf(!hay('javac', '-version'))(
+    'el bytecode de Java, con los rangos que apunta javac',
+    async () => {
+      const codigo = `class Suma {
+    static long total;
+    static int suma(int[] v) {
+        int s = 0;
+        for (int x : v) s += x;
+        total += s;
+        return s;
+    }
+}
+`;
+      await generar('rx-java', 'Suma.java', codigo, { capas: [{ id: 'jvm', genera: 'bytecode-jvm' }] });
+      const jvm = (await capas('rx-java')).get('jvm');
+      expect(jvm?.procedencia).toEqual({
+        clase: 'generada',
+        orden: 'javac Suma.java && javap -c -p *.class',
+      });
+      expect(jvm?.variante).toMatch(/^javac \d+$/u);
+      expect(conTexto(codigo, jvm, 'arraylength')).toEqual([['for (int x : v)']]);
+      expect(conTexto(codigo, jvm, 'iadd')).toEqual([['s += x']]);
+      expect(conTexto(codigo, jvm, 'i2l')).toEqual([['s']]);
+      expect(conTexto(codigo, jvm, 'ireturn')).toEqual([['return s;']]);
+      expect(conTexto(codigo, jvm, 'static int suma(')).toEqual([['static int suma(int[] v)']]);
+      expect(conTexto(codigo, jvm, 'Suma();')).toEqual([[]]);
+      const roto = await generar('rx-java-roto', 'Roto.java', 'class Roto { int f() { } }\n', {
+        capas: [{ id: 'jvm', genera: 'bytecode-jvm' }],
+      });
+      expect(JSON.stringify(roto)).toContain('missing return statement');
+    },
+    PACIENCIA,
+  );
+
+  it.skipIf(!hay('rustc', '--version'))(
+    'las cuatro capas de Rust salen de las mismas expresiones',
+    async () => {
+      const codigo = `#[unsafe(no_mangle)]
+pub fn suma(v: &[i32]) -> i32 {
+    v.iter().map(|x| x * 3).sum()
+}
+
+fn main() {
+    println!("{}", suma(&[1, 2]));
+}
+`;
+      const desenlace = await generar('rx-rust', 'suma.rs', codigo, {
+        capas: [
+          { id: 'mir', genera: 'mir' },
+          { id: 'llvm', genera: 'llvm-ir', opciones: '-C opt-level=0' },
+          { id: 'asm', genera: 'ensamblador', opciones: '-C opt-level=0' },
+          { id: 'bytes', genera: 'codigo-maquina', opciones: '-C opt-level=2' },
+        ],
+      });
+      expect(desenlace).toEqual({ clase: 'guardado', cambios: true });
+      const suyas = await capas('rx-rust');
+      expect(
+        [...suyas.values()].slice(1).map(({ variante, procedencia }) => [variante, procedencia]),
+      ).toEqual([
+        [
+          expect.stringMatching(/^rustc \d+\.\d+$/u),
+          { clase: 'generada', orden: 'rustc --emit=mir -o - suma.rs' },
+        ],
+        [expect.stringMatching(/^rustc .* · -C opt-level=0$/u), expect.anything()],
+        [
+          expect.stringMatching(/^x86-64 · rustc .* · -C opt-level=0$/u),
+          { clase: 'generada', orden: 'rustc -C opt-level=0 --emit=asm -o - suma.rs' },
+        ],
+        [
+          expect.anything(),
+          {
+            clase: 'generada',
+            orden: 'rustc -C opt-level=2 --emit=obj -o suma.o suma.rs && objdump -drw suma.o',
+          },
+        ],
+      ]);
+      const cabecera = 'pub fn suma(v: &[i32]) -> i32';
+      expect(conTexto(codigo, suyas.get('mir'), /^fn suma\(/u)).toEqual([[cabecera]]);
+      expect(conTexto(codigo, suyas.get('mir'), /^fn suma::\{closure#0\}/u)).toEqual([['|x|']]);
+      expect(conTexto(codigo, suyas.get('llvm'), /^define .*@suma\(/u)).toEqual([[cabecera]]);
+      expect(conTexto(codigo, suyas.get('asm'), /^suma:$/u)).toEqual([[cabecera]]);
+      expect(conTexto(codigo, suyas.get('bytes'), '<suma>:')).toEqual([[cabecera]]);
+      expect(conTexto(codigo, suyas.get('asm'), /call.*4iter/u)).toContainEqual(['v.iter()']);
+      expect(conTexto(codigo, suyas.get('bytes'), /./u).flat()).toContain('v.iter().map(|x| x * 3).sum()');
     },
     PACIENCIA,
   );

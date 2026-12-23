@@ -39,6 +39,7 @@ import {
 } from '#ui/editorial/comprobaciones.ts';
 import { nombrador } from '#ui/editorial/consultas.ts';
 import { prepararCronologia } from '#ui/editorial/cronologias.ts';
+import { prepararEcuacion } from '#ui/editorial/ecuacion/preparar.ts';
 import { comprobarEjercicio } from '#ui/editorial/ejercicios.ts';
 import { prepararMito } from '#ui/editorial/mitos.ts';
 import { dejarPieza, enBloque, recogerPiezas, separarPiezas } from '#ui/editorial/piezas.ts';
@@ -161,6 +162,10 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
       ...separarPiezas(pagina, dentro),
     });
     return '<x-ejercicio></x-ejercicio>';
+  },
+  Ecuacion: ({ atributos, alcance }) => {
+    prepararEcuacion(alcance, texto(atributos, 'id'));
+    return '<figure></figure>';
   },
   Mito: async ({ atributos, alcance }) => {
     const { n } = atributos;

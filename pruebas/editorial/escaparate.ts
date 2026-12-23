@@ -18,6 +18,7 @@ const HOJAS = [
   'src/ui/editorial/mito.css',
   'src/ui/editorial/cronologia.css',
   'src/ui/editorial/bytes/bytes.css',
+  'src/ui/editorial/ecuacion/ecuacion.css',
 ];
 const MODULOS = [
   '#ui/editorial/cliente/visor.ts',
@@ -27,6 +28,7 @@ const MODULOS = [
   '#ui/editorial/cliente/mito.ts',
   '#ui/editorial/cliente/cronologia.ts',
   '#ui/editorial/cliente/bytes.ts',
+  '#ui/editorial/cliente/ecuacion.ts',
 ];
 
 /** Lo que hace en la muestra la página de lectura, que todavía no existe en esta rama. */

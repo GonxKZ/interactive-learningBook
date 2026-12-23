@@ -63,29 +63,31 @@ function Programa({ estado, pieza }: Parte) {
     marco.current.scrollTop = suya.offsetTop - (marco.current.clientHeight - suya.offsetHeight) / 2;
   }, [linea, lineas]);
   return (
-    <ol
-      className="flotante__programa banco__desliza"
-      ref={marco}
-      style={conLineas(lineas.length)}
-      {...pieza('programa')}
-    >
-      {lineas.map((una, numero) => {
-        const va = numero < linea ? 'hecha' : numero === linea ? 'toca' : 'pendiente';
-        const respuesta = respuestas[numero] ?? null;
-        return (
-          <li key={numero}>
-            <span className="flotante__linea" data-va={va} {...pieza(`programa/linea-${String(numero + 1)}`)}>
-              <span aria-hidden="true">{SENAL[va]}</span>
-              <code>{escribirLinea(una)}</code>
-              {una.clase === 'siguiente' && (
-                <small>{`${String(va === 'hecha' ? una.veces : vueltas)} de ${String(una.veces)}`}</small>
-              )}
-              {respuesta !== null && <strong>{respuesta ? 'sí' : 'no'}</strong>}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
+    // La pieza es la caja: si fuera la lista, el papel de grupo le quitaría el de lista a sus renglones.
+    <div className="flotante__sitio-del-programa" {...pieza('programa')}>
+      <ol className="flotante__programa banco__desliza" ref={marco} style={conLineas(lineas.length)}>
+        {lineas.map((una, numero) => {
+          const va = numero < linea ? 'hecha' : numero === linea ? 'toca' : 'pendiente';
+          const respuesta = respuestas[numero] ?? null;
+          return (
+            <li key={numero}>
+              <span
+                className="flotante__linea"
+                data-va={va}
+                {...pieza(`programa/linea-${String(numero + 1)}`)}
+              >
+                <span aria-hidden="true">{SENAL[va]}</span>
+                <code>{escribirLinea(una)}</code>
+                {una.clase === 'siguiente' && (
+                  <small>{`${String(va === 'hecha' ? una.veces : vueltas)} de ${String(una.veces)}`}</small>
+                )}
+                {respuesta !== null && <strong>{respuesta ? 'sí' : 'no'}</strong>}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

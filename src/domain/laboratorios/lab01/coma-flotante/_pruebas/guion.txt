@@ -2161,7 +2161,7 @@ Historia: En dos órdenes
       [regla/elegido] Número que se queda: 16 777 220. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
           Se ha movido: 0
 
-Al lado: Con la corrección de Kahan
+Al lado: Con corrección
   Fotograma 0
     [programa] Programa: en `s = g`. Las líneas se ejecutan de arriba abajo, y cada resultado se redondea antes de usarlo en la siguiente.
       [programa/linea-1] Línea 1: `s = g`: es la que toca. Copia los bits. Aquí no se redondea nada.

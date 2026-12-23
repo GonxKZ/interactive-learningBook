@@ -30,7 +30,10 @@ export default definirTermino({
       noExiste:
         'El orden está fijado, de izquierda a derecha, y en una asignación el lado derecho va primero.',
     },
-    rust: { noExiste: 'Los operandos y los argumentos se evalúan de izquierda a derecha.' },
+    rust: {
+      noExiste:
+        'Los operandos y los argumentos se evalúan de izquierda a derecha, y en una asignación el lado derecho va primero.',
+    },
     cuda: { como: 'Como en C++, dentro de cada hilo.' },
   },
   vecinos: [{ termino: 'expresion', vinculo: 'presupone', explicacion: 'Se habla de las partes de una.' }],

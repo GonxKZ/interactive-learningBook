@@ -4,7 +4,7 @@ export default definirTermino({
   id: 'evaluacion-sin-secuenciar',
   nombre: 'evaluación sin secuenciar',
   ingles: 'unsequenced evaluation',
-  variantes: ['sin secuenciar', 'indeterminadamente secuenciado', 'evaluaciones sin secuenciar'],
+  variantes: ['sin secuenciar', 'evaluaciones sin secuenciar'],
   necesidad:
     'En `++i + ++i` nadie dice cuál de los dos incrementos va antes. Tampoco se dice que tengan que ir uno detrás de otro.',
   definicion:

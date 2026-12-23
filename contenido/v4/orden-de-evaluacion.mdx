@@ -61,7 +61,7 @@ En los libros hay una tabla de precedencia. La norma no la trae, y una nota dice
 
 El lado por el que se agrupa decide entre iguales. `10 - 4 - 3` es 3 porque se agrupa por la izquierda, y `a = b = 5` funciona porque se agrupa por la derecha.
 
-No hace falta saberse la tabla. Basta con haber visto las cinco líneas en las que más gente se equivoca:
+Faltan `throw` y `co_yield`, que van en el nivel 15, y `co_await`, en el 2. No hace falta saberse la tabla. Basta con haber visto las cinco líneas en las que más gente se equivoca:
 
 <Codigo ejemplo="orden-de-evaluacion/trampas" archivo="trampas.cpp" resalta="10-13,16" />
 
@@ -73,7 +73,7 @@ No hace falta saberse la tabla. Basta con haber visto las cinco líneas en las q
 - `std::cout << vivo ? … : …` manda `vivo` a la pantalla, y con el flujo que devuelve elige uno de los dos textos y lo tira. Por eso se ve un 0.
 - `vivo ? vidas : puntos = 7` solo guarda el 7 si `vivo` es falso, porque lo que va detrás de los dos puntos es la asignación entera.
 
-La última es distinta en C. Allí se agrupa como `(vivo ? vidas : puntos) = 7`, y no compila:
+La última es distinta en C. A la izquierda de un `=` no cabe allí una expresión con `?:`, y GCC, que la lee como `(vivo ? vidas : puntos) = 7`, la rechaza:
 
 <Salida ejemplo="orden-de-evaluacion/trampas" paso="en-c" />
 
@@ -184,7 +184,7 @@ El cambio lo pidieron Gabriel Dos Reis, Herb Sutter y Jonathan Caves, con un arg
 
 <Salida ejemplo="orden-de-evaluacion/frase" paso="ejecutar" />
 
-El problema son los `find`. Están escritos después del primer `replace`, y hasta C++17 se podían ejecutar antes, cuando la frase aún tenía cuatro letras más. Escribiendo a mano ese orden se ve lo que habría salido:
+El problema son los `find`. Están escritos después del primer `replace`, y antes de C++17 se podían ejecutar primero, cuando la frase aún tenía cuatro letras más. Escribiendo a mano ese orden se ve lo que habría salido:
 
 <Codigo ejemplo="orden-de-evaluacion/frase" archivo="pasos.cpp" resalta="7-9" />
 
@@ -195,7 +195,7 @@ La propuesta podía haber pedido un orden fijo para todo. Pidió solo el que da 
 | Expresión | Desde C++17 |
 |---|---|
 | `a(b1, b2)`, `a.f(b)`, `a->f(b)` | `a` antes que los argumentos |
-| `a[b]` | `a` antes que `b` |
+| `a[b]`, `a.*b`, `a->*b` | `a` antes que `b` |
 | `a << b`, `a >> b` | `a` antes que `b` |
 | `a = b`, `a += b` y las demás | `b` antes que `a` |
 
@@ -213,7 +213,9 @@ El tamaño se mira cuando el mapa aún está vacío, y se guarda un 0. Con el or
 
 <Desarrolla tema="argumentos-de-funcion" />
 
-La propuesta original quería ordenar también los argumentos. Sus autores cambiaron un compilador para hacerlo, compilaron con él el núcleo de Windows y lo arrancaron. De veintiséis pruebas con programas reales falló una, y en las de rendimiento unos programas iban más lentos y otros más deprisa, entre un 4 % menos y un 4 % más <F id="07-paper-2016-sutter-p0145r3-eval-order" en="pp. 6 y 7" />. Aun así, lo que se aprobó fue la versión más prudente. Cada argumento se evalúa entero antes de empezar otro, y no se dice cuál va antes <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.3, párr. 7" />.
+La propuesta original quería ordenar también los argumentos. Sus autores cambiaron un compilador para hacerlo, compilaron con él el núcleo de Windows y lo arrancaron. De veintiséis pruebas con programas reales falló una, y en las de rendimiento unos programas iban más lentos y otros más deprisa, entre un 4 % menos y un 4 % más <F id="07-paper-2016-sutter-p0145r3-eval-order" en="pp. 6 y 7" />.
+
+Alguien del comité prefería una regla más prudente, que cada argumento se evalúe entero antes de empezar otro sin decir cuál va antes. A los autores les parecía que eso alargaba la confusión, y en la primavera de 2016 se votó no seguir por ahí <F id="07-paper-2016-sutter-p0145r3-eval-order" en="§8" />. Y, sin embargo, es la que acabó en la norma <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.3, párr. 7" />.
 
 En este reparto, `coger` da la carta de arriba de un mazo numerado:
 
@@ -235,7 +237,7 @@ Que cada argumento vaya entero también cambia lo que se puede escribir. Este pa
 
 Hasta C++14 era tan indefinido como la suma de antes. Desde C++17 hay dos respuestas posibles, «2 3» si va primero el de la izquierda y «3 2» si va primero el de la derecha. «3 3» no es ninguna de las dos. Para que salga hay que hacer los dos incrementos y copiar `i` después, es decir, mezclar dos argumentos, que es lo que la regla prohíbe.
 
-<Epi c="observacion">GCC 15.2 lo hace, con `-std=c++14` y con `-std=c++23`.</Epi> Si la misma llamada se calcula al compilar, contesta 2 y 3, así que ni él está de acuerdo consigo mismo:
+<Epi c="observacion">GCC 15.2 lo hace.</Epi> Si la misma llamada se calcula al compilar, contesta 2 y 3, así que ni él está de acuerdo consigo mismo:
 
 <Codigo ejemplo="orden-de-evaluacion/incrementos" archivo="constante.cpp" resalta="8,12,13" />
 
@@ -257,7 +259,19 @@ En Java, los operandos y los argumentos se evalúan de izquierda a derecha, y lo
 
 <Salida ejemplo="orden-de-evaluacion/otros" paso="rust" />
 
-La especificación de Java añade un consejo en la frase siguiente. Recomienda que el código no dependa de ese orden, y dice que se lee mejor cuando cada expresión tiene como mucho un efecto. Rust pone un aviso parecido para las asignaciones compuestas <F id="10-2026-the-rust-reference-print" en="[expr.compound-assign]" />. Que esté definido y que se entienda son dos cosas distintas.
+Con una asignación hay que mirar más despacio. Aquí se guarda algo en una casilla, y los dos lados avisan. Salen, por este orden, Java, Python y Rust:
+
+<Codigo ejemplo="orden-de-evaluacion/casilla" archivo="casilla.py" resalta="7" />
+
+<Salida ejemplo="orden-de-evaluacion/casilla" paso="java" />
+
+<Salida ejemplo="orden-de-evaluacion/casilla" paso="python" />
+
+<Salida ejemplo="orden-de-evaluacion/casilla" paso="rust" />
+
+Java empieza por la izquierda también ahí. Python y Rust empiezan por el valor que se va a guardar, como C++17.
+
+La especificación de Java añade un consejo detrás de la regla. Recomienda que el código no dependa de ese orden, y dice que se lee mejor cuando cada expresión tiene como mucho un efecto. Rust pone un aviso parecido para las asignaciones compuestas <F id="10-2026-the-rust-reference-print" en="[expr.compound-assign]" />. Que esté definido y que se entienda son dos cosas distintas.
 
 ## Los operadores que sí esperan
 
@@ -302,7 +316,7 @@ Con un array de tres notas, una detrás de otra:
 
 <Salida ejemplo="orden-de-evaluacion/punteros" paso="ejecutar" />
 
-Cada línea escribe lo que ha dado la expresión, cómo ha quedado el array y en qué casilla está `p`. La primera es la forma de recorrer una cadena que se ve en cualquier programa de C, `while (*destino++ = *origen++);`. Funciona porque son dos objetos diferentes. En `*p++ = *p` habría un cambio y una lectura del mismo puntero, y hasta C++17 ningún orden entre los dos.
+Cada línea escribe lo que ha dado la expresión, cómo ha quedado el array y en qué casilla está `p`. La primera es la forma de recorrer una cadena que se ve en cualquier programa de C, `while (*destino++ = *origen++);`. Funciona porque son dos objetos diferentes. En `*p++ = *p` habría un cambio y una lectura del mismo puntero, y antes de C++17 no había ningún orden entre los dos.
 
 ## Una línea de `cout`
 
@@ -456,7 +470,7 @@ Que los dos compiladores coincidan no demuestra que el orden esté garantizado.
 
 <Ejercicio id="reglas-para-un-lenguaje" titulo="Fijarlo todo o dejarlo abierto" tipo="diseno">
 
-Java y Python evalúan siempre de izquierda a derecha. C y C++ lo dejan sin decidir en casi todos los operadores. Estás diseñando un lenguaje para escribir juegos. Decide qué harías y da dos argumentos a favor y dos en contra. Ten en cuenta a quien escribe el compilador, a quien depura y a quien pasa un programa de una máquina a otra.
+Java evalúa siempre de izquierda a derecha. C y C++ lo dejan sin decidir en casi todos los operadores. Estás diseñando un lenguaje para escribir juegos. Decide qué harías y da dos argumentos a favor y dos en contra. Ten en cuenta a quien escribe el compilador, a quien depura y a quien pasa un programa de una máquina a otra.
 
 <Pista>
 

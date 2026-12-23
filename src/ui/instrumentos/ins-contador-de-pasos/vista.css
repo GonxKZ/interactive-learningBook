@@ -76,7 +76,7 @@
   .pasos-cabeza,
   .pasos-fila {
     display: grid;
-    grid-template-columns: 2.8em 5.2em minmax(0, 1fr) auto;
+    grid-template-columns: 2.8em 6.4em minmax(0, 1fr) auto;
     align-items: center;
     column-gap: var(--e2);
     white-space: nowrap;
@@ -85,19 +85,18 @@
   .pasos-cabeza {
     border-block-end: 2px solid var(--tinta);
     color: var(--tinta-secundaria);
-    font-size: max(9px, 0.85em);
   }
 
-  .pasos-cabeza > :nth-child(2) {
-    direction: rtl;
+  /* La letra pequeña va dentro: en la fila cambiaría el ancho de las columnas. */
+  .pasos-cabeza > * {
+    font-size: max(9px, 0.85em);
   }
 
   .pasos-cabeza > :last-child {
     grid-column: 3 / -1;
-    text-align: end;
   }
 
-  .pasos-cabeza > b,
+  .pasos-cabeza > *,
   .pasos-fila > b,
   .pasos-fila > [data-valor] {
     text-align: end;

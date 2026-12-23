@@ -119,7 +119,7 @@ const lamina: Lamina = {
       padre: 'normas',
       nombre: 'C17',
       categoria: 'norma',
-      queEs: 'La cuarta edición, con las erratas de la tercera corregidas y nada nuevo.',
+      queEs: 'La cuarta edición. Corrige las erratas de la tercera y no añade nada al lenguaje.',
       porQue: 'Una norma también tiene errores, y alguna vez hay que publicarla con ellos arreglados.',
       cifras: [
         {
@@ -291,7 +291,7 @@ const lamina: Lamina = {
       nombre: 'N3469',
       categoria: 'norma',
       queEs: 'La que le cambió el nombre en febrero de 2025 y añadió la cabecera `<stdcountof.h>`.',
-      porQue: 'El comité preguntó qué nombre preferían quienes programan en C, y ganó este.',
+      porQue: 'Antes se hizo una encuesta sobre el nombre, y el título de la propuesta lo cuenta.',
       sinElla: 'Habría que escribir `_Lengthof`.',
       cita: { recurso: C2Y, lugar: 'portada, p. iii' },
     },

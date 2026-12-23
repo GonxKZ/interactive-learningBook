@@ -1,0 +1,63 @@
+{
+  "id": "que-es-un-tipo/la-caja-crece",
+  "titulo": "Una referencia a una partícula que se ha mudado",
+  "archivos": [
+    "crece.cpp",
+    "crece.rs"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar tres veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra crece.cpp -o crece && ./crece && ./crece && ./crece",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "está en"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra crece.cpp -o crece && ./crece && ./crece && ./crece",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "está en"
+        }
+      }
+    },
+    {
+      "id": "detectar",
+      "titulo": "Vigilar la memoria mientras corre",
+      "orden": "g++ -std=c++23 -g -fsanitize=address crece.cpp -o vigilado && ./vigilado",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "El mismo programa en Rust",
+      "orden": "rustc --edition 2024 crece.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    },
+    {
+      "id": "dos-lineas",
+      "titulo": "Lo primero que dice el vigilante",
+      "orden": "./vigilado 2>&1 | grep -E '^(==.*ERROR|READ)' | cut -d' ' -f1-6",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "heap-use-after-free"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

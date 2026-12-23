@@ -1,0 +1,12 @@
+{
+  "id": "rx-suma-segun-el-tipo",
+  "titulo": "La misma suma escrita, con `int` y con `double`",
+  "archivo": "sumar.cpp",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c++23" },
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c++23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c++23 -O2" }
+  ],
+  "notas": []
+}

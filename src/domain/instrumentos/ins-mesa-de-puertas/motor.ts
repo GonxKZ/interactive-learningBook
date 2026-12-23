@@ -561,7 +561,7 @@ function narrar(suceso: Suceso): Narracion {
   }
 }
 
-/** Sin resistencias ni transistores atascados, que unen la alimentación con tierra aunque no deban. */
+/** Sin bombillas, resistencias ni transistores atascados, que unen la alimentación con tierra aunque no deban. */
 const soloTransistoresSanos = (estado: Estado): boolean =>
   !Object.values(estado.averias).includes('cerrado') && redDe(estado).resistencias.length === 0;
 
@@ -578,13 +578,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     {
       nombre: 'con tensiones enteras en todos los mandos, una puerta complementaria quieta no gasta',
       // Lo que monta el lector puede estar en corto, y tiene que poder verlo.
-      // Una bombilla o una resistencia están para que pase corriente: ahí no hay ninguna puerta complementaria.
-      seCumple: (estado) =>
-        estado.tocado ||
-        !estado.quieto ||
-        redDe(estado).resistencias.length > 0 ||
-        !gasta(estado) ||
-        hayMandosAMedias(estado),
+      seCumple: (estado) => estado.tocado || !estado.quieto || !gasta(estado) || hayMandosAMedias(estado),
       exigible: soloTransistoresSanos,
     },
     {

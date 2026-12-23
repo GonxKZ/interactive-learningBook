@@ -18,6 +18,7 @@ import type { Anatomia, Caso, Cifra, Cuantos, IndiceDeAnatomia, Pieza, Tramo } f
 import { juntarVinculos, nombreEntre } from './juntos.ts';
 import type { Juntos } from './juntos.ts';
 import type { Matiz } from './relacion.ts';
+import { LECTURAS_DE_UNION } from './union.ts';
 
 export interface Apartado {
   /** El primero no lo lleva. */
@@ -140,6 +141,13 @@ function deUnosVinculos(
   return `${quienes.join('; ')}. ${porQue}`;
 }
 
+function deSuUnion({ id, union }: Pieza, indice: IndiceDeAnatomia): readonly string[] {
+  const vecina = union === undefined ? null : indice.pieza(union.a);
+  if (union === undefined || vecina === null) return [];
+  const nombre = sinMarcas(nombreEntre(vecina, [id, vecina.id], indice));
+  return [`${LECTURAS_DE_UNION[union.con]} [${nombre}](${vecina.id}). ${conPunto(union.explicacion)}`];
+}
+
 /** El relato de una pieza, compuesto con lo que dicen sus datos. Los matices son los que declara su lámina. */
 export function relatoDe(pieza: Pieza, indice: IndiceDeAnatomia, matices: readonly Matiz[] = []): Relato {
   const { id, queEs, porQue, familia, detalle = [], casos = [], cifras = [], sinElla, cita } = pieza;
@@ -155,10 +163,10 @@ export function relatoDe(pieza: Pieza, indice: IndiceDeAnatomia, matices: readon
       { parrafos: [`${queEs}${citar(cita)}`, ...iguales] },
       ...apartado('Por qué está', [porQue, ...detalle]),
       ...apartado('Según lo que pase', casos.map(deUnCaso)),
-      ...apartado(
-        'Con qué está unida',
-        juntarVinculos(indice.vinculos(id), matices).map((grupo) => deUnosVinculos(grupo, pieza, indice)),
-      ),
+      ...apartado('Con qué está unida', [
+        ...deSuUnion(pieza, indice),
+        ...juntarVinculos(indice.vinculos(id), matices).map((grupo) => deUnosVinculos(grupo, pieza, indice)),
+      ]),
       ...apartado('En cifras', [
         ...(ocupa === undefined ? [] : [`${conMayuscula(ocupa.regla)}: ${escribirTramo(ocupa)}.`]),
         ...(cabida === undefined ? [] : [`Dentro caben: ${escribirCabida(cabida)}.`]),

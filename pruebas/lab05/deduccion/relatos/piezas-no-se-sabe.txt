@@ -10,13 +10,13 @@ linea · La línea = 0 de 6 pasos
       → habla hueco-1-1: El parámetro nombra este hueco.
       → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
       capa-1-1-1 · `T` sobre `int` = Sin apoyar
-        El molde todavía no ha llegado a esta capa.
+        El patrón todavía no ha llegado a esta capa.
     pareja-1-2 · `std::string y` sobre `s` = Sin encajar
       `s` es un lvalue de tipo `S`. Se pone `std::string` encima de `S`.
       → precede llegada-1-2: Primero se deduce, y después se mira si el argumento llega.
     hueco-1-1 · El hueco `T` = Vacío
       Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
-    funcion-1 · Lo que sale del molde = Sin escribir
+    funcion-1 · Lo que sale del patrón = Sin escribir
       Con los huecos llenos, la plantilla se convierte en una función de verdad.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `i` en `T x` = Sin pasar
@@ -44,7 +44,7 @@ linea · La línea = 3 de 6 pasos
       → precede llegada-1-2: Primero se deduce, y después se mira si el argumento llega.
     hueco-1-1 · El hueco `T` = `int`
       De `T` solo habla una pareja, y dice `int`.
-    funcion-1 · Lo que sale del molde = Sin escribir
+    funcion-1 · Lo que sale del patrón = Sin escribir
       Con los huecos llenos, la plantilla se convierte en una función de verdad.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `i` en `T x` = Sin pasar
@@ -72,7 +72,7 @@ linea · La línea = La mesa no lo sabe
       → precede llegada-1-2: Primero se deduce, y después se mira si el argumento llega.
     hueco-1-1 · El hueco `T` = `int`
       De `T` solo habla una pareja, y dice `int`.
-    funcion-1 · Lo que sale del molde = `f(int, std::string)`
+    funcion-1 · Lo que sale del patrón = `f(int, std::string)`
       Con `T = int`, los parámetros quedan así: `f(int, std::string)`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `i` en `T x` = Llega

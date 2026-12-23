@@ -1,0 +1,54 @@
+{
+  "id": "deduccion-de-plantillas/unos",
+  "huella": "83ccea1c1a9c5d1195d9913d11253ed6c98c15a71969ea7c5ef433d2d15dbc04",
+  "huellas": {
+    "manifiesto": "7e824ccb1c7dc893a85a04922ec61a77253a52c52e92b86e1c52bdb9d54e5370",
+    "archivos": [
+      {
+        "nombre": "convertir.cpp",
+        "huella": "8d16202d4c3413e2cb9e39f1d313fb15c6afc10bf679186972b8099d568559d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:14:49.381Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "convertir",
+      "orden": "g++ -std=c++23 -Wall -Wextra convertir.cpp -o convertir && ./convertir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana 7\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "convertir-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra convertir.cpp -o convertir && ./convertir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana 7\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "uno",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DUNO convertir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "convertir.cpp: In function ‘int main()’:\nconvertir.cpp:22:37: error: no matching function for call to ‘al_reves<int>(double)’\n   22 |     std::println(\"{}\", al_reves<int>(7.9));\n      |                        ~~~~~~~~~~~~~^~~~~\nconvertir.cpp:22:37: note: there is 1 candidate\nconvertir.cpp:15:9: note: candidate 1: ‘template<class Origen, class Destino> Destino al_reves(Origen)’\n   15 | Destino al_reves(Origen x) { return static_cast<Destino>(x); }\n      |         ^~~~~~~~\nconvertir.cpp:15:9: note: template argument deduction/substitution failed:\nconvertir.cpp:22:37: note:   couldn’t deduce template parameter ‘Destino’\n   22 |     std::println(\"{}\", al_reves<int>(7.9));\n      |                        ~~~~~~~~~~~~~^~~~~\n"
+    },
+    {
+      "id": "uno-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DUNO convertir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "convertir.cpp:22:24: error: no matching function for call to 'al_reves'\n   22 |     std::println(\"{}\", al_reves<int>(7.9));\n      |                        ^~~~~~~~~~~~~\nconvertir.cpp:15:9: note: candidate template ignored: couldn't infer template argument 'Destino'\n   15 | Destino al_reves(Origen x) { return static_cast<Destino>(x); }\n      |         ^\n1 error generated.\n"
+    }
+  ]
+}

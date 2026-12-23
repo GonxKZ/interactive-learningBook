@@ -1,0 +1,67 @@
+{
+  "id": "deduccion-de-plantillas/ctad",
+  "titulo": "Clases sin sus argumentos",
+  "determinista": true,
+  "archivos": [
+    "ctad.cpp",
+    "todo-o-nada.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ctad",
+      "titulo": "Las seis comprobaciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ctad.cpp -o ctad && ./ctad",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "ctad-clang",
+      "titulo": "Las seis comprobaciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ctad.cpp -o ctad && ./ctad",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "todo-o-nada",
+      "titulo": "El tipo y el tamaño, de las llaves, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra todo-o-nada.cpp -o todo-o-nada && ./todo-o-nada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3"
+        }
+      }
+    },
+    {
+      "id": "todo-o-nada-clang",
+      "titulo": "El tipo y el tamaño, de las llaves, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra todo-o-nada.cpp -o todo-o-nada && ./todo-o-nada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3"
+        }
+      }
+    },
+    {
+      "id": "mitad",
+      "titulo": "Con el tipo escrito y el tamaño no, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMITAD todo-o-nada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "wrong number of template arguments (1, should be 2)"
+      }
+    },
+    {
+      "id": "mitad-clang",
+      "titulo": "Con el tipo escrito y el tamaño no, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMITAD todo-o-nada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "too few template arguments for class template"
+      }
+    }
+  ]
+}

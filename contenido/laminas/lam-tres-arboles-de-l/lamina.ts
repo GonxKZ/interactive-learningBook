@@ -4,7 +4,7 @@ const NYSTROM = '15_lib_2014_nystrom_gpp_bytecode';
 
 const lamina: Lamina = {
   id: 'lam-tres-arboles-de-l',
-  titulo: '(1 + 2) * (3 - 4) guardado de tres maneras',
+  titulo: '`(1 + 2) * (3 - 4)` guardado de tres maneras',
   pregunta: '¿Cuánta memoria ocupa la misma cuenta y cuántas direcciones hay que seguir para hacerla?',
   omite: [
     'El asignador añade a cada petición su propia cabecera. Los bytes son los que se piden.',

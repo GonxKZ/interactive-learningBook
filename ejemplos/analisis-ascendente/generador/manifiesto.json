@@ -120,7 +120,7 @@
     },
     {
       "id": "pila",
-      "titulo": "id + id * id, sin los estados",
+      "titulo": "`id + id * id`, sin los estados",
       "orden": "node ver.ts pila expresiones.y slr 'id + id * id'",
       "espera": {
         "clase": "exito",
@@ -162,7 +162,7 @@
     },
     {
       "id": "traza",
-      "titulo": "id + id * id, con los estados",
+      "titulo": "`id + id * id`, con los estados",
       "orden": "node ver.ts traza expresiones.y slr 'id + id * id'",
       "espera": {
         "clase": "exito",

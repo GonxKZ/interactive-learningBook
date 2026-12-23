@@ -1,0 +1,12 @@
+--- baldosas.ts
++++ con.ts
+@@ -29,6 +29,9 @@
+   baldosa('carga(suma(R1, mul(R2, E)))', 51, 'movq (R1,R2,E), D'),
+   baldosa('carga(suma(R1, N))', 51, 'movq N(R1), D'),
+   baldosa('suma(R1, mul(R2, E))', 11, 'leaq (R1,R2,E), D'),
++  baldosa('mul(R1, 9)', 11, 'leaq (R1,R1,8), D'),
++  baldosa('mul(R1, 5)', 11, 'leaq (R1,R1,4), D'),
++  baldosa('mul(R1, 3)', 11, 'leaq (R1,R1,2), D'),
+   baldosa('mul(R1, N)', 31, 'imulq $N, R1, D'),
+   baldosa('suma(R1, N)', 11, 'addq $N, R1 → D'),
+   baldosa('carga(R1)', 51, 'movq (R1), D'),

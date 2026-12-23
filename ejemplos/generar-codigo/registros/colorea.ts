@@ -1,7 +1,7 @@
 // Colorear el grafo de interferencia con k registros.
 import type { Grafo } from './vivos.ts';
 
-export type EnLaPila = { nombre: string; dudoso: boolean };
+export type Apartado = { nombre: string; dudoso: boolean };
 
 /** A igualdad de lo demás se derrama lo que menos se usa y más estorba. */
 export type Usos = Map<string, number>;
@@ -11,22 +11,22 @@ export function simplifica(
   grafo: Grafo,
   k: number,
   usos: Usos,
-): EnLaPila[] {
+): Apartado[] {
   const quedan = new Set(grafo.keys());
   const vecinos = (nombre: string): number =>
     [...(grafo.get(nombre) ?? [])].filter((v) => quedan.has(v)).length;
   const precio = (nombre: string): number =>
     (usos.get(nombre) ?? 0) / vecinos(nombre);
-  const pila: EnLaPila[] = [];
+  const apartados: Apartado[] = [];
   while (quedan.size > 0) {
     const facil = [...quedan].find((nombre) => vecinos(nombre) < k);
     const sale =
       facil ??
       [...quedan].reduce((a, b) => (precio(b) < precio(a) ? b : a));
-    pila.push({ nombre: sale, dudoso: facil === undefined });
+    apartados.push({ nombre: sale, dudoso: facil === undefined });
     quedan.delete(sale);
   }
-  return pila;
+  return apartados;
 }
 // endregion
 
@@ -35,10 +35,10 @@ export function simplifica(
 export function elige(
   grafo: Grafo,
   k: number,
-  pila: EnLaPila[],
+  apartados: Apartado[],
 ): Map<string, number | 'pila'> {
   const colores = new Map<string, number | 'pila'>();
-  for (const { nombre } of pila.toReversed()) {
+  for (const { nombre } of apartados.toReversed()) {
     const cogidos = [...(grafo.get(nombre) ?? [])].map((v) =>
       colores.get(v),
     );

@@ -1,21 +1,26 @@
 {
   "id": "generar-codigo/seleccion",
-  "huella": "2562cf669e863ac5cc65027b908a12294572723c005472094622eab2c885c4fa",
+  "huella": "49bf006fc58072af2e0266b11b76c764e7b3e294f9e9e2eca942d7a24b54ba0d",
   "huellas": {
-    "manifiesto": "9efd9e2c2aacb2cd160039f98a820cf26ad1c4d52f00680ae33d22c8176c9272",
+    "manifiesto": "af8c5de86ca4c606d17ca4ffb7e6cb1a7253bd7fd368538046ea07f27242f460",
     "archivos": [
       {
         "nombre": "seleccion.c",
         "huella": "27fea21c14c69630fa14268ab30c7057b031aca6074e70e4f6214febdc19261a"
+      },
+      {
+        "nombre": "suma-uno.c",
+        "huella": "4fd0683dde01ccb67cfe17038e93e801dcd17f7b0b77f448eb62c48938433edb"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:19:56.907Z",
+  "ejecutado": "2026-12-23T05:30:10.357Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
-    "llc": "Ubuntu LLVM version 21.1.8"
+    "llc": "Ubuntu LLVM version 21.1.8",
+    "llvm-mca": "Ubuntu LLVM version 21.1.8"
   },
   "pasos": [
     {
@@ -52,10 +57,34 @@
     },
     {
       "id": "fases",
-      "orden": "clang -std=gnu23 -O2 -S -emit-llvm seleccion.c -o seleccion.ll\nllc -mcpu=skylake -filter-print-funcs=indice -print-after=x86-isel -print-after=virtregrewriter -print-after=x86-fixup-LEAs seleccion.ll -o /dev/null 2>&1 | grep '\\*\\*\\*\\|COPY\\|LEA64\\|ADD64\\|RET' | sed 's/# \\*\\*\\* IR Dump After \\(.*\\) (.*/\\n\\1/; s/^[0-9]*B//; s/^[ \\t]*/  /; s/^  \\([A-Z]\\)/\\1/' | sed 's/renamable //g; s/killed //g'",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm seleccion.c -o seleccion.ll\nllc -mcpu=skylake -filter-print-funcs=indice -print-after=x86-isel -print-after=virtregrewriter -print-after=x86-fixup-LEAs seleccion.ll -o /dev/null 2>&1 | sed -n 's/^# \\*\\*\\* IR Dump After \\(.*\\) (.*/\\n\\1/p; /COPY\\|LEA64\\|ADD64/{s/^[0-9]*B//; s/^[ \\t]*/  /; s/renamable \\|killed //g; p}' | sed 1d",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "  \nX86 DAG->DAG Instruction Selection\n  %1:gr64 = COPY $rsi\n  %0:gr64_nosp = COPY $rdi\n  %2:gr64 = LEA64r %1:gr64, 8, %0:gr64_nosp, 16, $noreg\n  $rax = COPY %2:gr64\nRET 0, $rax\n  \nVirtual Register Rewriter\n  $rax = LEA64r $rsi, 8, $rdi, 16, $noreg\nRET 0, $rax\n  \nX86 LEA Fixup\n  $rax = LEA64r $rsi, 8, $rdi, 0, $noreg\n  $rax = ADD64ri32 $rax(tied-def 0), 16, implicit-def $eflags\nRET64 $rax\n",
+      "salida": "X86 DAG->DAG Instruction Selection\n  %1:gr64 = COPY $rsi\n  %0:gr64_nosp = COPY $rdi\n  %2:gr64 = LEA64r %1:gr64, 8, %0:gr64_nosp, 16, $noreg\n  $rax = COPY %2:gr64\n\nVirtual Register Rewriter\n  $rax = LEA64r $rsi, 8, $rdi, 16, $noreg\n\nX86 LEA Fixup\n  $rax = LEA64r $rsi, 8, $rdi, 0, $noreg\n  $rax = ADD64ri32 $rax(tied-def 0), 16, implicit-def $eflags\n",
+      "errores": ""
+    },
+    {
+      "id": "suma-uno",
+      "orden": "clang -std=gnu23 -O2 -S suma-uno.c -o - | sed 's/ *#.*//' | sed -n '/^de_otro:/,/retq/p; /^del_mismo:/,/retq/p' | grep '^[a-z]\\|^\\s[a-z]'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de_otro:\n\tmovq\t(%rsi,%rdx,8), %rax\n\tincq\t%rax\n\tmovq\t%rax, (%rdi,%rdx,8)\n\tretq\ndel_mismo:\n\tincq\t(%rdi,%rsi,8)\n\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "por-45",
+      "orden": "clang -std=gnu23 -O2 -S suma-uno.c -o - | sed -n '/^por_45:/,/retq/p' | grep '^\\s[a-z]'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tleaq\t(%rdi,%rdi,8), %rax\n\tleaq\t(%rax,%rax,4), %rax\n\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "simulador",
+      "orden": "printf 'leaq (%%rsi,%%rdi,8), %%rax\\nleaq 16(%%rsi,%%rdi,8), %%rax\\n' | llvm-mca -mcpu=skylake -iterations=1 -resource-pressure=false -summary-view=false | grep 'Latency\\|leaq'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2]: Latency\n 1      1     0.50                        leaq\t(%rsi,%rdi,8), %rax\n 1      1     0.50                        leaq\t16(%rsi,%rdi,8), %rax\n",
       "errores": ""
     }
   ]

@@ -33,12 +33,12 @@ if (que === 'grafo')
     console.log(nombre.padEnd(5), lista([...vecinos].toSorted()));
 if (que === 'colorea') {
   const grafo = interferencias(funcion);
-  const pila = simplifica(grafo, k, usos);
-  for (const { nombre, dudoso } of pila)
+  const apartados = simplifica(grafo, k, usos);
+  for (const { nombre, dudoso } of apartados)
     console.log(
       `fuera ${nombre}${dudoso ? ', con demasiados vecinos' : ''}`,
     );
-  console.log(enSuSitio(elige(grafo, k, pila)));
+  console.log(enSuSitio(elige(grafo, k, apartados)));
 }
 if (que === 'entero' || que === 'huecos') {
   const intervalos = intervalosDe(funcion, que === 'huecos');

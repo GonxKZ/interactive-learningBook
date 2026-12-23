@@ -1,8 +1,8 @@
 {
   "id": "generar-codigo/baldosas",
-  "huella": "9389a2f06b8ecca03fe61fe52ec6d3a885fcdbc30ca9d30b9acbe4276e6084f7",
+  "huella": "0cd609d5f67d7d16343a66b9859edc8184a05a999dc290e4a31822e96bff956b",
   "huellas": {
-    "manifiesto": "80e9355b83ddf5b2272c8dd8e2ca193435e793b54351e4da6a35c5ed61fb5e11",
+    "manifiesto": "c15e438f50e8c3281c678a2bd3481bddb2d43bb5ca3854f7e86c9323033ae7cc",
     "archivos": [
       {
         "nombre": "arbol.ts",
@@ -10,19 +10,23 @@
       },
       {
         "nombre": "baldosas.ts",
-        "huella": "c06c7d8abf965f7b7b3f71db6438848db38eead2f174e773c17eb60c8b00ef45"
+        "huella": "74896cf1c7bd57a0beb6e177baa5741c592bdbb134d24d5f79bca1c1c026c1fd"
       },
       {
         "nombre": "cubre.ts",
-        "huella": "88efad27a08f242da3a58c0ce60e44d939d9b0dba2c8e993ead9e2d8f83c8d73"
+        "huella": "ad9bb97373fc7a288a54c5ca3008da7e64de5646b7459f4fc730424ddd791833"
       },
       {
         "nombre": "ver.ts",
-        "huella": "0239e89a3cf7d1936d07892bbf1bf795260a71ef2b802858e82fba42499047a4"
+        "huella": "2a27c8fc7f3b84bfd0bf0e09a364fb4b6eccaa40405c9c7a0a5e7e1cf88975ac"
+      },
+      {
+        "nombre": "nueve.diff",
+        "huella": "f53a69a4758b483af0f4d513b77090ba0aa1957fba1146b6ca6ee10a7e4ccdf9"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:19:48.548Z",
+  "ejecutado": "2026-12-23T05:30:00.653Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -38,19 +42,27 @@
       "errores": ""
     },
     {
-      "id": "dos-procesadores",
-      "orden": "arbol='suma(suma(b, mul(a, 8)), 16)'\nfor cual in skylake znver4; do\n  for metodo in voraz optima; do\n    echo \"$cual, $metodo\"\n    node ver.ts $metodo $cual \"$arbol\"\n  done\ndone",
+      "id": "nueve",
+      "orden": "patch -s -o con.ts baldosas.ts nueve.diff\nfor arbol in 'mul(a, 9)' 'mul(a, 45)' 'mul(mul(a, 9), 5)'; do\n  echo \"$arbol\"\n  TABLA=./con.ts node ver.ts optima skylake \"$arbol\"\ndone",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "skylake, voraz\nleaq 16(b,a,8), t1\ncoste 31\nskylake, optima\nleaq (b,a,8), t1\naddq $16, t1 → t2\ncoste 22\nznver4, voraz\nleaq 16(b,a,8), t1\ncoste 21\nznver4, optima\nleaq 16(b,a,8), t1\ncoste 21\n",
+      "salida": "mul(a, 9)\nleaq (a,a,8), t1\ncoste 11\nmul(a, 45)\nimulq $45, a, t1\ncoste 31\nmul(mul(a, 9), 5)\nleaq (a,a,8), t1\nleaq (t1,t1,4), t2\ncoste 22\n",
       "errores": ""
     },
     {
-      "id": "asigna",
-      "orden": "node ver.ts voraz znver4 'suma(carga(suma(b, mul(i, 8))), 1)'",
+      "id": "skylake",
+      "orden": "node ver.ts voraz skylake 'suma(suma(b, mul(a, 8)), 16)'\necho\nnode ver.ts optima skylake 'suma(suma(b, mul(a, 8)), 16)'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "movq (b,i,8), t1\naddq $1, t1 → t2\ncoste 62\n",
+      "salida": "leaq 16(b,a,8), t1\ncoste 31\n\nleaq (b,a,8), t1\naddq $16, t1 → t2\ncoste 22\n",
+      "errores": ""
+    },
+    {
+      "id": "znver4",
+      "orden": "node ver.ts optima znver4 'suma(suma(b, mul(a, 8)), 16)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leaq 16(b,a,8), t1\ncoste 21\n",
       "errores": ""
     }
   ]

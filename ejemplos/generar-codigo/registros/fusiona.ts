@@ -1,5 +1,5 @@
 // Fundir en uno los dos lados de una copia, para que la copia sobre.
-import { elige, type EnLaPila } from './colorea.ts';
+import { elige, type Apartado } from './colorea.ts';
 import type { Grafo } from './vivos.ts';
 
 export type Copia = readonly [string, string];
@@ -56,14 +56,14 @@ export function reparte(
   const entero = copiaDe(original); // se funde, pero no se quita nada
   const grafo = copiaDe(original); // se va vaciando
   const pasos: string[] = [];
-  const pila: EnLaPila[] = [];
+  const apartados: Apartado[] = [];
   const quien = new Map([...original.keys()].map((n) => [n, n]));
   let quedan = [...copias];
   const saca = (nombre: string, dudoso: boolean): void => {
     pasos.push(
       `fuera ${nombre}${dudoso ? ', con demasiados vecinos' : ''}`,
     );
-    pila.push({ nombre, dudoso });
+    apartados.push({ nombre, dudoso });
     quita(grafo, nombre);
   };
   /** Funde la primera copia que se pueda. */
@@ -103,7 +103,7 @@ export function reparte(
     } else saca([...grafo.keys()][0] ?? '', true);
   }
   // endregion
-  const colores = elige(entero, k, pila);
+  const colores = elige(entero, k, apartados);
   const sitios = new Map(
     [...quien].map(
       ([n, suyo]) => [n, colores.get(suyo) ?? 'pila'] as const,

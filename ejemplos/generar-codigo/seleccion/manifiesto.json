@@ -2,7 +2,8 @@
   "id": "generar-codigo/seleccion",
   "titulo": "Tres funciones de una línea para varios procesadores",
   "archivos": [
-    "seleccion.c"
+    "seleccion.c",
+    "suma-uno.c"
   ],
   "pasos": [
     {
@@ -52,11 +53,44 @@
     {
       "id": "fases",
       "titulo": "La función después de tres de las etapas",
-      "orden": "clang -std=gnu23 -O2 -S -emit-llvm seleccion.c -o seleccion.ll\nllc -mcpu=skylake -filter-print-funcs=indice -print-after=x86-isel -print-after=virtregrewriter -print-after=x86-fixup-LEAs seleccion.ll -o /dev/null 2>&1 | grep '\\*\\*\\*\\|COPY\\|LEA64\\|ADD64\\|RET' | sed 's/# \\*\\*\\* IR Dump After \\(.*\\) (.*/\\n\\1/; s/^[0-9]*B//; s/^[ \\t]*/  /; s/^  \\([A-Z]\\)/\\1/' | sed 's/renamable //g; s/killed //g'",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm seleccion.c -o seleccion.ll\nllc -mcpu=skylake -filter-print-funcs=indice -print-after=x86-isel -print-after=virtregrewriter -print-after=x86-fixup-LEAs seleccion.ll -o /dev/null 2>&1 | sed -n 's/^# \\*\\*\\* IR Dump After \\(.*\\) (.*/\\n\\1/p; /COPY\\|LEA64\\|ADD64/{s/^[0-9]*B//; s/^[ \\t]*/  /; s/renamable \\|killed //g; p}' | sed 1d",
       "espera": {
         "clase": "exito",
         "salida": {
           "contiene": "LEA64r"
+        }
+      }
+    },
+    {
+      "id": "suma-uno",
+      "titulo": "`a[i] = b[i] + 1` y `a[i] = a[i] + 1`",
+      "orden": "clang -std=gnu23 -O2 -S suma-uno.c -o - | sed 's/ *#.*//' | sed -n '/^de_otro:/,/retq/p; /^del_mismo:/,/retq/p' | grep '^[a-z]\\|^\\s[a-z]'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "incq\t(%rdi,%rsi,8)"
+        }
+      }
+    },
+    {
+      "id": "por-45",
+      "titulo": "`a * 45`",
+      "orden": "clang -std=gnu23 -O2 -S suma-uno.c -o - | sed -n '/^por_45:/,/retq/p' | grep '^\\s[a-z]'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leaq\t(%rax,%rax,4), %rax"
+        }
+      }
+    },
+    {
+      "id": "simulador",
+      "titulo": "Lo que tarda cada una para el simulador de LLVM",
+      "orden": "printf 'leaq (%%rsi,%%rdi,8), %%rax\\nleaq 16(%%rsi,%%rdi,8), %%rax\\n' | llvm-mca -mcpu=skylake -iterations=1 -resource-pressure=false -summary-view=false | grep 'Latency\\|leaq'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leaq"
         }
       }
     }

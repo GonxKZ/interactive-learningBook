@@ -1,11 +1,11 @@
 // Dos maneras de cubrir un árbol con baldosas.
 import type { Arbol } from './arbol.ts';
-import { encaja, type Baldosa, type Huecos } from './baldosas.ts';
+import { encaja, type Baldosa, type Pendientes } from './baldosas.ts';
 
-/** Una baldosa puesta, con lo que se ha puesto en sus huecos. */
+/** Una baldosa puesta, con las que se han puesto debajo. */
 export type Puesta = {
   baldosa: Baldosa;
-  huecos: Huecos;
+  pendientes: Pendientes;
   debajo: Map<string, Puesta | null>;
   coste: number;
 };
@@ -21,17 +21,17 @@ function pone(
   arbol: Arbol,
   cubrir: Cubrir,
 ): Puesta | null {
-  const huecos = encaja(baldosa.patron, arbol);
-  if (huecos === null) return null;
+  const pendientes = encaja(baldosa.patron, arbol);
+  if (pendientes === null) return null;
   let { coste } = baldosa;
   const debajo = new Map<string, Puesta | null>();
-  for (const [hueco, resto] of huecos) {
-    if (!hueco.startsWith('R')) continue;
+  for (const [cual, resto] of pendientes) {
+    if (!cual.startsWith('R')) continue;
     const suya = cubrir(resto);
-    debajo.set(hueco, suya);
+    debajo.set(cual, suya);
     coste += suya?.coste ?? 0;
   }
-  return { baldosa, huecos, debajo, coste };
+  return { baldosa, pendientes, debajo, coste };
 }
 
 // region: voraz

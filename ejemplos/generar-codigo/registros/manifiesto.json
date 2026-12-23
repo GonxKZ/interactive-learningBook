@@ -19,7 +19,9 @@
     "suma.l",
     "suma.ir",
     "suma.ll",
-    "anfitrion.c"
+    "anfitrion.c",
+    "tarifa.l",
+    "tarifa.ir"
   ],
   "pasos": [
     {
@@ -228,6 +230,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "(%rsp)"
+        }
+      }
+    },
+    {
+      "id": "tarifa",
+      "titulo": "`tarifa` con cuatro registros y dos métodos",
+      "orden": "node ver.ts entero tarifa.ir 4\necho\nnode ver.ts colorea tarifa.ir 4 | tail -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fijo"
         }
       }
     }

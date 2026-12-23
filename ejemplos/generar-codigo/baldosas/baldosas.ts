@@ -9,7 +9,7 @@ export type Baldosa = {
   instruccion: string;
 };
 /** Lo que queda sin cubrir debajo de una baldosa, o el número que lleva. */
-export type Huecos = Map<string, Arbol>;
+export type Pendientes = Map<string, Arbol>;
 
 const baldosa = (
   patron: string,
@@ -45,21 +45,21 @@ const cabeEn: Record<string, (hoja: Arbol) => boolean> = {
 };
 
 // region: encaja
-/** Pone el patrón encima del árbol. Da los huecos, o `null` si no encaja. */
-export function encaja(patron: Arbol, arbol: Arbol): Huecos | null {
+/** Pone el patrón encima del árbol. Da lo que queda debajo, o `null` si no encaja. */
+export function encaja(patron: Arbol, arbol: Arbol): Pendientes | null {
   const { nombre, hijos } = patron;
   if (nombre.startsWith('R')) return new Map([[nombre, arbol]]);
   const cabe = cabeEn[nombre];
   if (cabe !== undefined)
     return cabe(arbol) ? new Map([[nombre, arbol]]) : null;
   if (nombre !== arbol.nombre) return null;
-  const huecos: Huecos = new Map();
+  const pendientes: Pendientes = new Map();
   for (const [lugar, hijo] of hijos.entries()) {
     const debajo = arbol.hijos[lugar];
     const suyos = debajo === undefined ? null : encaja(hijo, debajo);
     if (suyos === null) return null;
-    for (const [hueco, resto] of suyos) huecos.set(hueco, resto);
+    for (const [cual, resto] of suyos) pendientes.set(cual, resto);
   }
-  return huecos;
+  return pendientes;
 }
 // endregion

@@ -1,8 +1,8 @@
 {
   "id": "generar-codigo/orden",
-  "huella": "5c3ae5a185759329ba8c541b2a13b518f93ffda56074b1698603b722d94c0cab",
+  "huella": "bf728e97b409b0f777586407f3da0839b39922f33a46dd9f75fd1c0673c98b0a",
   "huellas": {
-    "manifiesto": "ae64f6bd8e115355f59815c9476efc0573bb3824547a3919a31b9fefbec3aa58",
+    "manifiesto": "01931c476877ff252db3e85cd2ba49674e5fc5297db07e5ca6a578f3e5d22e5d",
     "archivos": [
       {
         "nombre": "una-a-una.s",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:19:44.077Z",
+  "ejecutado": "2026-12-23T05:29:56.750Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,14 +26,6 @@
     "llvm-mca": "Ubuntu LLVM version 21.1.8"
   },
   "pasos": [
-    {
-      "id": "ciclos",
-      "orden": "for cual in cortex-a55 cortex-a78; do for f in una-a-una cargas-antes; do\n  echo \"$cual, $f: $(llvm-mca -mtriple=aarch64 -mcpu=$cual -iterations=1 $f.s | grep 'Total Cycles')\"\ndone; done",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "cortex-a55, una-a-una: Total Cycles:      16\ncortex-a55, cargas-antes: Total Cycles:      10\ncortex-a78, una-a-una: Total Cycles:      11\ncortex-a78, cargas-antes: Total Cycles:      11\n",
-      "errores": ""
-    },
     {
       "id": "esperas",
       "orden": "llvm-mca -mtriple=aarch64 -mcpu=cortex-a55 -iterations=1 -timeline una-a-una.s | sed -n '/^\\[0,/p'",
@@ -48,6 +40,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "cortex-a55\n\tldr\tx8, [x0]\n\tldr\tx9, [x0, #16]\n\tldr\tx10, [x0, #32]\n\tldr\tx11, [x0, #48]\n\tadd\tx8, x8, x1\n\tadd\tx9, x9, x10\n\tadd\tx8, x8, x9\n\tadd\tx0, x8, x11\n\tret\ncortex-a78\n\tldr\tx8, [x0]\n\tadd\tx8, x8, x1\n\tldr\tx9, [x0, #16]\n\tldr\tx10, [x0, #32]\n\tadd\tx9, x9, x10\n\tadd\tx8, x8, x9\n\tldr\tx9, [x0, #48]\n\tadd\tx0, x8, x9\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "a55",
+      "orden": "for f in una-a-una cargas-antes; do\n  echo \"$f: $(llvm-mca -mtriple=aarch64 -mcpu=cortex-a55 -iterations=1 $f.s | grep 'Total Cycles' | tr -s ' ')\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una-a-una: Total Cycles: 16\ncargas-antes: Total Cycles: 10\n",
+      "errores": ""
+    },
+    {
+      "id": "a78",
+      "orden": "for f in una-a-una cargas-antes; do\n  echo \"$f: $(llvm-mca -mtriple=aarch64 -mcpu=cortex-a78 -iterations=1 $f.s | grep 'Total Cycles' | tr -s ' ')\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una-a-una: Total Cycles: 11\ncargas-antes: Total Cycles: 11\n",
       "errores": ""
     }
   ]

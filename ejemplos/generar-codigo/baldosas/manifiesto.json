@@ -5,7 +5,8 @@
     "arbol.ts",
     "baldosas.ts",
     "cubre.ts",
-    "ver.ts"
+    "ver.ts",
+    "nueve.diff"
   ],
   "pasos": [
     {
@@ -20,9 +21,20 @@
       }
     },
     {
-      "id": "dos-procesadores",
-      "titulo": "Las dos maneras de elegir, en dos procesadores",
-      "orden": "arbol='suma(suma(b, mul(a, 8)), 16)'\nfor cual in skylake znver4; do\n  for metodo in voraz optima; do\n    echo \"$cual, $metodo\"\n    node ver.ts $metodo $cual \"$arbol\"\n  done\ndone",
+      "id": "nueve",
+      "titulo": "Con las baldosas nuevas",
+      "orden": "patch -s -o con.ts baldosas.ts nueve.diff\nfor arbol in 'mul(a, 9)' 'mul(a, 45)' 'mul(mul(a, 9), 5)'; do\n  echo \"$arbol\"\n  TABLA=./con.ts node ver.ts optima skylake \"$arbol\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leaq (a,a,8), t1"
+        }
+      }
+    },
+    {
+      "id": "skylake",
+      "titulo": "Las dos maneras de elegir, con los costes de Skylake",
+      "orden": "node ver.ts voraz skylake 'suma(suma(b, mul(a, 8)), 16)'\necho\nnode ver.ts optima skylake 'suma(suma(b, mul(a, 8)), 16)'",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -31,13 +43,13 @@
       }
     },
     {
-      "id": "asigna",
-      "titulo": "El árbol de `b[i] + 1`",
-      "orden": "node ver.ts voraz znver4 'suma(carga(suma(b, mul(i, 8))), 1)'",
+      "id": "znver4",
+      "titulo": "La más barata con los costes de Zen 4",
+      "orden": "node ver.ts optima znver4 'suma(suma(b, mul(a, 8)), 16)'",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "movq (b,i,8), t1"
+          "contiene": "coste 21"
         }
       }
     }

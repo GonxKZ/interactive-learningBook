@@ -1,8 +1,8 @@
 {
   "id": "generar-codigo/registros",
-  "huella": "6a4d0758957c7e29d2f2c797335acb211923bbd42d44cf0534ed57073abe636a",
+  "huella": "3256fc0c3985de3e031c46e1868b16f1488f29a4c3841110e792c36307549fb1",
   "huellas": {
-    "manifiesto": "c64a7ba27e0bf3944d42e4c9c4670dd596ea34a5dc02cc61f3a7796890e3131b",
+    "manifiesto": "4b6d7e8fadf131262e6efc42232bea5451f7c5ec1f0f5a98a4e77703ca4a3273",
     "archivos": [
       {
         "nombre": "ir.ts",
@@ -14,15 +14,15 @@
       },
       {
         "nombre": "colorea.ts",
-        "huella": "bb1ad325d8f27469ef44f4f3ab0d9d197815adf2ee4a75412d00c57908203304"
+        "huella": "61472b395f77f628e72e14701720567dcbc03d45a695b968e801ba0d08c23a3c"
       },
       {
         "nombre": "fusiona.ts",
-        "huella": "acdcf3f3bb066cec996788d3a93d5ab18eebcde411f6361578f46360fa2e3775"
+        "huella": "0940200f3115d3e9f146a3176bf096c29cc8a2d414394cd93c573b8601eac3ab"
       },
       {
         "nombre": "derrama.ts",
-        "huella": "8263bfa1bf0a30bb650162d7d8f5bc4d26faaa754e2b90b7704a2a38e14f3071"
+        "huella": "0a626d47fbdb4f51c1e0ba7b34bf607602ff1f136cc4f8c47b8c4adc1e8afe38"
       },
       {
         "nombre": "barrido.ts",
@@ -30,7 +30,7 @@
       },
       {
         "nombre": "ver.ts",
-        "huella": "200412e53a22bb4efaa9238697a4bde6a024f89d7371934a9a45de5a473a42c5"
+        "huella": "b3abb288cdda12caec7dc25aa0b5ed1c4d82c3b22c33459b0d1858675df28fc9"
       },
       {
         "nombre": "genera.ts",
@@ -75,10 +75,18 @@
       {
         "nombre": "anfitrion.c",
         "huella": "1fb5d0aca8c04b104d04abae797e9d2c5930cf24aca8f4dba9db8001e40480ab"
+      },
+      {
+        "nombre": "tarifa.l",
+        "huella": "e0c8168a095baa2ce45ad6fb444ae2ce01006095de46db875140708d620d8e65"
+      },
+      {
+        "nombre": "tarifa.ir",
+        "huella": "6e01fb76d66de94c84b1f7e2903c8af0ed6f296f05e6c6ead8ed4d0a1d774f2a"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:20:21.655Z",
+  "ejecutado": "2026-12-23T05:30:31.107Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -237,6 +245,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "\tmovq\t8(%rsp), %rax\n\tmovq\t48(%rsp), %rcx\n\tcmpq\t%rcx, %rax\n\tjge\t.LBB0_6\n\tmovq\t32(%rsp), %rax\n\tmovq\t(%rax), %rax\n\tmovq\t%rax, 24(%rsp)\n\ttestq\t%rax, %rax\n\tje\t.LBB0_8\n\tmovq\t8(%rsp), %rax\n\tmovq\t32(%rsp), %rcx\n\tmovq\t24(%rsp), %rdx\n\tdecq\t%rdx\n\tmovq\t%rdx, 24(%rsp)\n\tmovq\t%rdx, (%rcx)\n\timulq\t%rax, %rax\n\tmovq\t%rax, 40(%rsp)\n\tjo\t.LBB0_7\n\tmovq\t16(%rsp), %rax\n\tmovq\t40(%rsp), %rcx\n\taddq\t%rcx, %rax\n\tmovq\t%rax, 16(%rsp)\n\tjo\t.LBB0_7\n\tmovq\t8(%rsp), %rax\n\tincq\t%rax\n\tmovq\t%rax, 8(%rsp)\n\tjmp\t.LBB0_1\n",
+      "errores": ""
+    },
+    {
+      "id": "tarifa",
+      "orden": "node ver.ts entero tarifa.ir 4\necho\nnode ver.ts colorea tarifa.ir 4 | tail -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n     ================.... r0\nfijo  ==================== pila\n%2    ..==................ r2\na     ......======........ r2\nb     ........====........ r3\nc     ..........====...... r1\n%6    ............==...... r2\n%7    ..............==.... r1\n%8    ................==.. r0\n\n%2: r0  %6: r0  %7: r0  %8: r0  a: r3  b: r0  c: r1  fijo: r1  n: r2\n",
       "errores": ""
     }
   ]

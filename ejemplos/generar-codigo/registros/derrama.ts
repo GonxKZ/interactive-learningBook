@@ -87,8 +87,8 @@ export type Asignada = {
 /** Colorea, y si algo no cabe lo manda a la pila y vuelve a empezar. */
 export function asigna(funcion: Funcion, k: number): Asignada {
   const grafo = interferencias(funcion);
-  const pila = simplifica(grafo, k, usosDe(funcion));
-  const sitios = elige(grafo, k, pila);
+  const apartados = simplifica(grafo, k, usosDe(funcion));
+  const sitios = elige(grafo, k, apartados);
   const [fuera] = [...sitios].find(([, sitio]) => sitio === 'pila') ?? [];
   if (fuera === undefined) return { funcion, sitios, derramados: [] };
   const otra = asigna(derrama(funcion, fuera), k);

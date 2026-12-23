@@ -15,7 +15,7 @@
 
 `llamar` tiene su propia copia de `nota`, y `subir` le ha sumado uno a la copia. El programa compila y nadie avisa. La función más corta que llama a otra ya pierde algo por el camino.
 
-Se escriben muchas como esta. Unas cuentan las veces que se llama a algo, otras miden lo que tarda, cierran un candado mientras dura o se llevan la llamada a otro hilo. A todas se les pide que quien llama no note que hay alguien en medio, y eso cuesta más de lo que parece. Aquí se parte de `llamar` y se le va poniendo lo que le falta, hasta llegar a una función de seis líneas, `invocar`, que no pierde nada.
+Se escriben muchas como esta. Unas cuentan las veces que se llama a algo, otras miden lo que tarda, cierran un candado mientras dura o se llevan la llamada a otro hilo. A todas se les pide que quien llama no note que hay alguien en medio, y eso cuesta más de lo que parece. Aquí se parte de `llamar` y se le va poniendo lo que le falta, hasta llegar a una función de seis líneas, `invocar`, que no pierde casi nada.
 
 ## Cada capa arregla un programa que falla
 
@@ -219,7 +219,7 @@ Si se quita la línea 9, la segunda pregunta ya no se contesta con un no, y el p
 
 <Salida ejemplo="envoltorio-de-invocacion/requisito" paso="pregunta-sin-clang" />
 
-La culpa es de `decltype(auto)`. Para saber qué devuelve `invocar`, el compilador tiene que escribir la función y mirar su `return`, y un error que aparece ahí dentro ya no cuenta como respuesta <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.9.6.1, párr. 12" />. El `requires` se mira antes de escribir nada. Por eso un envoltorio que deduce lo que devuelve necesita decir qué acepta, si alguien va a hacer preguntas sobre él (<C id="conceptos">Conceptos</C>).
+La culpa es de deducir lo que se devuelve, con `decltype(auto)` o con `auto`. Para saber qué da `invocar`, el compilador tiene que escribir la función y mirar su `return`, y un error que aparece ahí dentro ya no cuenta como respuesta <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.9.6.1, párr. 12" />. El `requires` se mira antes de escribir nada. `std::invoke` lo evita de otra manera, con el tipo escrito en la declaración, `std::invoke_result_t<F, Args...>`. Por eso un envoltorio que deduce lo que devuelve necesita decir qué acepta, si alguien va a hacer preguntas sobre él (<C id="conceptos">Conceptos</C>).
 
 ## Prometer solo lo que promete la otra
 
@@ -233,7 +233,7 @@ La culpa es de `decltype(auto)`. Para saber qué devuelve `invocar`, el compilad
 
 `callado` no dice nada, y para el lenguaje una función que no dice nada puede lanzar. La promesa de `seguro` se ha perdido. `sincero` lleva un <Define id="noexcept-condicional">noexcept condicional</Define>, que promete no lanzar solo si lo que hay entre los paréntesis es verdadero <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 2" />. `std::is_nothrow_invocable_v<F, Args...>` dice justamente si INVOKE con esos tipos ha prometido no lanzar <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.7" />.
 
-Hay código que hace una cosa u otra según esa respuesta. Un `std::vector` que crece mueve sus elementos si le han prometido que moverlos no lanza, y si no, los copia (<C id="mover">Mover un objeto</C>). Una promesa perdida no estropea ningún programa y puede hacerlo más lento.
+Hay código que hace una cosa u otra según esa respuesta. Un `std::vector` que crece mueve sus elementos si le han prometido que moverlos no lanza, y si no, los copia siempre que se pueda (<C id="mover">Mover un objeto</C>). Una promesa perdida casi nunca estropea un programa, y puede hacerlo más lento.
 
 Es tentador ahorrarse la condición y prometer siempre:
 
@@ -290,19 +290,27 @@ Si se compara con cómo declara la norma `std::invoke`, son casi la misma funci�
 
 ### Lo que aún se nota
 
-Hay dos cosas que se le pueden dar a una función y no a su envoltorio. La primera es un nombre que comparten varias funciones:
+Hay cosas que se le pueden dar a una función y no a su envoltorio. Una es un nombre que comparten varias funciones:
 
 <Codigo ejemplo="envoltorio-de-invocacion/limites" archivo="sobrecarga.cpp" resalta="10-11,13" />
 
 <Salida ejemplo="envoltorio-de-invocacion/limites" paso="sobrecarga" />
 
-`mitad(7)` compila, porque el compilador ve el 7 y elige. `invocar` tiene que saber el tipo de `f` antes de mirar para qué se va a usar, y `mitad` tiene dos. La segunda es una lista entre llaves. `cuantos({7, 8, 9})` sabe que quiere un vector, y en `invocar(cuantos, {7, 8, 9})` las llaves no tienen tipo ninguno, así que no hay nada que deducir. En los dos casos se le da al envoltorio algo que ya tenga tipo, una lambda o el vector hecho:
+`mitad(7)` compila, porque el compilador ve el 7 y elige. `invocar` tiene que saber el tipo de `f` antes de mirar para qué se va a usar, y `mitad` tiene dos. Otra es una lista entre llaves. `cuantos({7, 8, 9})` sabe que quiere un vector, y en `invocar(cuantos, {7, 8, 9})` las llaves no tienen tipo ninguno, así que no hay nada que deducir. En los dos casos se le da al envoltorio algo que ya tenga tipo, una lambda o el vector hecho:
 
 <Codigo ejemplo="envoltorio-de-invocacion/limites" archivo="rodeos.cpp" resalta="17-19" />
 
 <Salida ejemplo="envoltorio-de-invocacion/limites" paso="rodeos" />
 
-El `operator()` de la lambda es una plantilla, y la elección entre las dos `mitad` se hace dentro, cuando el argumento ya ha llegado. Los demás casos en que falla el reenvío están en <C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>.
+El `operator()` de la lambda es una plantilla, y la elección entre las dos `mitad` se hace dentro, cuando el argumento ya ha llegado. Los demás casos que no compilan, como un 0 donde se espera un puntero, están en <C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>.
+
+Con los temporales la diferencia es más fina, porque compila todo. `Aviso` se despide cuando lo destruyen:
+
+<Codigo ejemplo="envoltorio-de-invocacion/limites" archivo="temporales.cpp" resalta="24-25,27-28,31-32" />
+
+<Salida ejemplo="envoltorio-de-invocacion/limites" paso="temporales" />
+
+`guardar(Carta{})` construye la carta directamente en el parámetro. A través de `invocar` hay que construirla antes, para tener algo a lo que referirse, y moverla después. Con `Aviso` es peor. Una referencia a una parte de un temporal lo mantiene vivo hasta que acaba el bloque, y por eso la primera despedida sale después de «directa». Detrás de una llamada, el compilador solo ve una referencia que alguien ha devuelto. El segundo aviso muere al acabar la línea 31, y en la siguiente `h` ya no se refiere a nada. Un envoltorio que devuelve exactamente lo mismo puede devolver una referencia a un temporal que se acaba de ir.
 
 ## Saber qué daría, sin llamarla
 
@@ -352,7 +360,7 @@ Con lo visto se pueden leer unas cuantas funciones de la biblioteca, que llaman 
 | `std::apply(f, tupla)` | Reparte los elementos de la tupla como argumentos |
 | `std::bind_front(f, a)` | Guarda `f` y los primeros argumentos, y espera a que lleguen los demás |
 | `std::thread(f, a)` | Hace la llamada en otro hilo |
-| `std::async(f, a)` | Lo mismo, y guarda el resultado o la excepción para quien los pida |
+| `std::async(f, a)` | Guarda el resultado o la excepción para quien los pida. La llamada se hace en otro hilo o, si no se dice nada, quizá en el que lo pida |
 | `std::ranges::sort(v, comp, proy)` | Llama a `comp` y a `proy` las veces que haga falta |
 
 </Comparativa>
@@ -387,7 +395,7 @@ Esa es la pregunta que hay que hacerse al diseñar un envoltorio. Los que llaman
 
 <RayosX id="rx-invocar-desaparece" />
 
-Con `-O2` son iguales instrucción por instrucción, en GCC y en Clang. Las dos saltan a `sumar` y ya está. <Epi c="observacion">Sin optimizar, en GCC hay cuatro funciones entre `envuelta` y `sumar`. Son `invocar`, `std::invoke` y dos más que tiene dentro libstdc++, `__invoke` y `__invoke_impl`.</Epi> Al seguir el programa paso a paso con un depurador se pasa por todas, y cada argumento viaja como una dirección en lugar de ir en un registro.
+Con `-O2` son iguales instrucción por instrucción, en GCC y en Clang. Las dos saltan a `sumar` y ya está. <Epi c="observacion">Sin optimizar, en GCC hay cuatro funciones entre `envuelta` y `sumar`. Son `invocar`, `std::invoke` y dos más que tiene dentro libstdc++, `__invoke` y `__invoke_impl`.</Epi> Al seguir el programa paso a paso con un depurador se pasa por todas, y los números se quedan en la memoria, porque lo que se pasa de una a otra es dónde están.
 
 El envoltorio puede desaparecer porque todo lo que hace se decide con los tipos. Cuántos argumentos hay, cuáles son referencias, qué regla de INVOKE toca y si se promete no lanzar se sabe al compilar. Al ejecutar solo queda la llamada. Un `std::function` hace un trabajo parecido y sí deja rastro, porque lo que lleva dentro puede cambiar durante la ejecución (<C id="borrado-de-tipos">Borrar el tipo</C>).
 
@@ -528,7 +536,7 @@ Guarda un puntero al mejor que hayas visto. ¿Cómo se le pide el valor a una pe
 
 <Salida ejemplo="envoltorio-de-invocacion/algoritmos" paso="mayor-por" />
 
-Aquí tampoco se reenvía `proy`, porque se usa dos veces por elemento. Se devuelve una referencia a algo que está en el vector, y el vector lo tiene quien llama. En la biblioteca está hecho, y se escribe `std::ranges::max_element(gente, {}, &Persona::edad)`, que da un iterador.
+Aquí tampoco se reenvía `proy`, porque se usa dos veces por elemento. Se devuelve una referencia a algo que está en el vector, así que no se le puede dar un vector temporal y guardar lo que devuelve. En la biblioteca está hecho, y se escribe `std::ranges::max_element(gente, {}, &Persona::edad)`, que da un iterador.
 
 </Solucion>
 

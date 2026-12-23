@@ -89,7 +89,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'Promete lo mismo que lo de dentro.',
       porQue: 'Hay código que elige según esa promesa, como un `std::vector` que crece.',
-      sinElla: 'Todo parecería peligroso.',
+      sinElla: 'El envoltorio contestaría siempre que puede lanzar.',
       termino: 'noexcept-condicional',
       cita: { recurso: CPP23, lugar: '§14.5, párr. 2' },
     },

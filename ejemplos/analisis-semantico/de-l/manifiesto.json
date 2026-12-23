@@ -1,0 +1,316 @@
+{
+  "id": "analisis-semantico/de-l",
+  "titulo": "El resolutor y el comprobador de tipos de L",
+  "archivos": [
+    "analiza.ts",
+    "arbol.ts",
+    "caja.l",
+    "cascada.l",
+    "clima.l",
+    "comprueba.ts",
+    "decora.ts",
+    "deriva.ts",
+    "errores.ts",
+    "expresiones.ts",
+    "factura.l",
+    "fichas.ts",
+    "lector.ts",
+    "medidas.l",
+    "mezcla.l",
+    "nombra.ts",
+    "nombres.ts",
+    "nunca.l",
+    "olvidos.l",
+    "olvidos.ts",
+    "ramas.l",
+    "recupera.ts",
+    "reparto.l",
+    "sentencias.ts",
+    "signo-bien.l",
+    "signo.l",
+    "suya.l",
+    "tipos.ts",
+    "tope.l",
+    "visitas.l",
+    "vuelta.l"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "caja",
+      "titulo": "Lo que está mal en cada línea",
+      "orden": "node errores.ts caja.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "pasos",
+      "titulo": "El resolutor, línea a línea",
+      "orden": "node nombra.ts pasos visitas.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cierra"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Las variables de cada función",
+      "orden": "node nombra.ts tabla visitas.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "captura n, nombre"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "clima",
+      "titulo": "A qué se refiere cada nombre",
+      "orden": "node nombra.ts usos clima.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4:34   clima     2:7"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "suya",
+      "titulo": "Una variable que se llama como la de fuera",
+      "orden": "node errores.ts suya.l\nnode nombra.ts usos suya.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4:13   x         2:7"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "deriva",
+      "titulo": "El tipo de precio * 2 > 10",
+      "orden": "node deriva.ts 'precio * 2 > 10' precio:Ent",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Bool"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "deriva-mal",
+      "titulo": "El tipo de precio * 2.0 > 10",
+      "orden": "node deriva.ts 'precio * 2.0 > 10' precio:Ent",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no puede"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "deriva-ejercicio",
+      "titulo": "La derivación del ejercicio",
+      "orden": "node deriva.ts 'no (dias == 0) y precio < 9.5' dias:Ent precio:Num",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Bool"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "mezcla",
+      "titulo": "Un número de cada clase",
+      "orden": "node errores.ts mezcla.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "decora",
+      "titulo": "El árbol de una función, con todo apuntado",
+      "orden": "node decora.ts factura.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "max_n"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "medidas",
+      "titulo": "Dos estructuras con el mismo campo",
+      "orden": "node errores.ts medidas.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "vuelta",
+      "titulo": "Una variable que guarda una función",
+      "orden": "node errores.ts vuelta.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "signo",
+      "titulo": "Tres preguntas que cubren todos los casos",
+      "orden": "node errores.ts signo.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "signo-bien",
+      "titulo": "Con el último sin preguntar",
+      "orden": "node errores.ts signo-bien.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ningún error"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "cascada",
+      "titulo": "Cinco líneas y un error",
+      "orden": "node errores.ts cascada.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "cascada-sin",
+      "titulo": "Las mismas, si `?` no encajara con nada",
+      "orden": "node errores.ts cascada.l sin-comodin",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "nunca",
+      "titulo": "Un error donde no se llega nunca",
+      "orden": "node errores.ts nunca.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "tope",
+      "titulo": "El entero más grande, y uno más",
+      "orden": "node errores.ts tope.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ningún error"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "reparto",
+      "titulo": "Las ranuras de `reparto`",
+      "orden": "node nombra.ts tabla reparto.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "captura sobra"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "ramas",
+      "titulo": "Un tipo que falla en una rama",
+      "orden": "node errores.ts ramas.l",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "olvidos",
+      "titulo": "Lo que nadie lee",
+      "orden": "node olvidos.ts olvidos.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sillas"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    }
+  ]
+}

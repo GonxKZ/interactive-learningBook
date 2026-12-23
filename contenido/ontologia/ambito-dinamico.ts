@@ -6,11 +6,11 @@ export default definirTermino({
   ingles: 'dynamic scope',
   variantes: ['ámbitos dinámicos', 'dynamic scope', 'dynamic scoping', 'enlace dinámico de nombres'],
   necesidad:
-    'Una función usa un nombre que no es suyo, y en ese momento hay varias variables con ese nombre. Hay que elegir una. Coger la última que se creó es lo que sale solo si los nombres se guardan en una lista y se busca desde el principio.',
+    'Una función usa un nombre que no es suyo, y en ese momento hay varias variables con ese nombre. Hay que elegir una. Coger la última que se creó es lo que sale solo si de la función se ha guardado nada más que el texto, porque las únicas variables que hay a mano son las de quien la llama.',
   definicion:
     'Regla por la que una [[variable-libre]] se refiere a la última variable con ese nombre que se ha creado y sigue viva, la haya creado quien la haya creado.',
   frontera:
-    'Depende de quién llame a la función, así que mirando el texto no se puede saber de qué variable habla. Si ningún nombre se repite, da lo mismo que el [[ambito-lexico]].',
+    'Depende de quién llame a la función, así que mirando el texto no se puede saber de qué variable habla. Da lo mismo que el [[ambito-lexico]] si la variable que rodea a la función en el texto sigue viva y es la última con ese nombre.',
   falsosAmigos: [
     {
       palabra: 'enlace dinámico',

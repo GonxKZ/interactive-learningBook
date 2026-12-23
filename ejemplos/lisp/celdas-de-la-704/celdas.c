@@ -62,11 +62,26 @@ static void ensena(const char *que, int desde) {
         printf("  %05o: %012llo  car %05o  cdr %05o\n", donde, (unsigned long long)memoria[donde], car(donde), cdr(donde));
 }
 
-int main(void) {
-    for (int donde = PRIMERA + CUANTAS - 1; donde >= PRIMERA; donde--) encadena(donde);
+// Un átomo es la dirección de su ficha, que aquí no hace falta.
+enum { A = 01001, B = 01002, C = 01003, X = 01030 };
 
-    // Un átomo es la dirección de su ficha, que aquí no hace falta.
-    enum { A = 01001, B = 01002, C = 01003 };
+static void borra_a_mano(void) {
+    // region: a-mano
+    int una = cons(A, cons(B, cons(C, NIL)));
+    int otra = cons(B, cdr(una));
+
+    for (int donde = una, sigue; donde != NIL; donde = sigue) {
+        sigue = cdr(donde);
+        encadena(donde);
+    }
+    cons(X, cons(X, cons(X, NIL)));
+    // endregion
+    ensena("(B B C), después de borrar la otra y escribir encima", otra);
+}
+
+int main(int cuantos, char **) {
+    for (int donde = PRIMERA + CUANTAS - 1; donde >= PRIMERA; donde--) encadena(donde);
+    if (cuantos > 1) return borra_a_mano(), 0;
 
     // region: lista
     registros_base[0] = cons(A, cons(B, cons(C, NIL)));

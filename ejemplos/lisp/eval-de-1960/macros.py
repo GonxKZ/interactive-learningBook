@@ -6,6 +6,13 @@ from lisp import NIL, escribe, lee
 macros, cuantos = {}, 0
 eval_de_antes = uno.eval_
 
+# region: nuevo
+class Nuevo(str):
+    """Se escribe como cualquier átomo, y solo es igual a sí mismo."""
+    def __eq__(self, otro): return self is otro
+    def __hash__(self): return id(self)
+# endregion
+
 # region: expandir
 def eval_(e, a):
     global cuantos
@@ -15,7 +22,7 @@ def eval_(e, a):
             return uno.evlis(args, a)
         if nombre == "NUEVO":
             cuantos += 1
-            return f"V{cuantos}"
+            return Nuevo(f"V{cuantos}")
         if nombre == "MACRO":
             macros[args[0]] = args[1][0]
             return args[0]

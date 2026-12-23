@@ -8,6 +8,12 @@
       "titulo": "Dos listas que comparten celdas, y un ciclo",
       "orden": "gcc -std=c23 -Wall -Wextra -O2 celdas.c -o celdas && ./celdas",
       "espera": { "clase": "exito", "salida": { "contiene": "ciclo 1: vuelven 5 de 8" } }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Borrar una lista que comparte celdas",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 celdas.c -o celdas && ./celdas a-mano",
+      "espera": { "clase": "exito", "salida": { "contiene": "car 01030" } }
     }
   ],
   "determinista": true

@@ -154,7 +154,9 @@ Quien escribe el programa no lo nota. Las dos listas se comportan como si cada u
   <Opcion>Se queda en `(B)`, porque su `cdr` pasa a ser `NIL`</Opcion>
   <Respuesta>
 
-  La celda 103 sigue diciendo que el resto está en la 101. Nadie la ha cambiado, y en la 101 hay ahora otra cosa. En C, este error se llama usar memoria ya liberada, y está en <C id="errores-de-memoria" />.
+  <Salida ejemplo="lisp/celdas-de-la-704" paso="a-mano" />
+
+  La celda 103 sigue diciendo que el resto está en la 101. Nadie la ha cambiado, y en la 101 hay ahora un átomo que no había puesto ahí. En C, este error se llama usar memoria ya liberada, y está en <C id="errores-de-memoria" />.
 
   </Respuesta>
 </Predice>
@@ -205,11 +207,19 @@ Con lo que has leído se puede ejecutar cualquier programa de este Lisp. En el a
 
 ### Un error impreso
 
-El `eval` del artículo no funciona tal como está impreso, y el propio McCarthy avisa en una nota de 1995 de que esa versión no está del todo bien <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="nota 5, p. 18" />. Cuando se llama a una función por su nombre, la fórmula de la página 17 cambia el nombre por la función, calcula los argumentos y vuelve a pasárselo todo a `eval`. Y `eval` los calcula otra vez. Con esa regla puesta en Python, los dos programas de antes acaban así:
+El `eval` del artículo no funciona tal como está impreso, y el propio McCarthy avisa en una nota de 1995 de que esa versión no está del todo bien <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="nota 5, p. 18" />. En cuatro páginas cuenta de tres maneras distintas qué hay que hacer cuando se llama a una función por su nombre. Con cada una puesta en Python, los dos programas de antes, `FF` y `APPEND`, acaban así:
 
 <Salida ejemplo="lisp/eval-de-1960" paso="impreso" />
 
-Cuando `FF` se llama a sí misma, el argumento vale `(A . B)`. Calculado otra vez es una llamada a una función `A`, que no existe. La explicación que hay en la página siguiente, escrita en palabras, sí está bien. En ella solo se cambia el nombre, y los argumentos se calculan más tarde y una vez.
+La fórmula de la página 17 cambia el nombre por la función, calcula los argumentos y vuelve a pasárselo todo a `eval`:
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="impreso.py" region="formula" />
+
+Y `eval` calcula los argumentos otra vez. Cuando `FF` se llama a sí misma, el suyo vale `(A . B)`, y calculado de nuevo es una llamada a una función `A`, que no existe.
+
+La explicación en palabras de la página 18 no calcula los argumentos. Empareja cada parámetro con lo que haya escrito, y ya se calculará cuando se use. En la segunda llamada, `X` queda emparejada con `(CAR X)`. Para saber cuánto vale `X` hay que calcular `(CAR X)`, que pregunta cuánto vale `X`, y la primera de la lista vuelve a ser esa.
+
+El ejemplo que el artículo resuelve a mano en las páginas 19 y 20 sí sale. Allí el argumento se calcula y se le pone un `QUOTE` delante antes de pasárselo a `eval`, que al calcularlo por segunda vez le quita el `QUOTE` y lo deja como estaba. El `eval` de este capítulo se ahorra el rodeo dándole a `apply` los valores ya calculados.
 
 ## Un programa que no iba a ejecutarse
 
@@ -274,7 +284,7 @@ Lo que encarece un ciclo son las celdas vivas, y con la memoria casi llena el pr
 
 <Desarrolla tema="contar-referencias-o-recorrer" />
 
-McCarthy pensó en otra manera antes de decidirse. Cada celda puede llevar apuntado cuántos la señalan. Cuando una variable deja de apuntar a una celda, se resta uno. Si la cuenta llega a cero, la celda está libre en ese mismo momento, y no hay que parar a recorrer nada.
+McCarthy pensó en otra manera antes de decidirse. Cada celda puede llevar apuntado cuántas variables y cuántas celdas la señalan. Cuando una de ellas deja de hacerlo, se resta uno. Si la cuenta llega a cero, la celda está libre en ese mismo momento, y se resta uno también en las dos a las que apuntaba, que a lo mejor se quedan a cero. No hace falta esperar a que se agote la memoria. Eso sí, si se suelta de golpe una lista de miles de celdas, se recorren todas al soltarla.
 
 La descartó por el sitio. En la palabra quedaban seis bits, tres en el prefijo y tres en la etiqueta, y no estaban juntos. Con seis bits se cuenta hasta 63, y para tener más había que cambiar cómo se representaban las listas. En 1960, Collins publicó un sistema con cuentas en un ordenador de CDC, que tenía palabras de 48 bits <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 8" />.
 
@@ -314,7 +324,7 @@ El `eval` de Python hace lo mismo. Este programa es el de la escena, con las fun
 
 <Salida ejemplo="lisp/eval-de-1960" paso="ambito" />
 
-A la regla de buscar el nombre entre las variables que haya vivas, de la última a la primera, se le llama <Define id="ambito-dinamico">ámbito dinámico</Define>. Nadie la eligió. Salió de guardar los nombres en una lista y de empezar a buscar por delante, que es lo que hace falta para que una función recursiva encuentre sus propios parámetros. Mientras no se repitan los nombres va bien.
+A la regla de buscar el nombre entre las variables que haya vivas, de la última a la primera, se le llama <Define id="ambito-dinamico">ámbito dinámico</Define>. Nadie la eligió. Salió de que en este `eval` una función es solo su texto. Para calcular el cuerpo hace falta alguna lista, y la única que `apply` tiene a mano es la de quien llama. En programas cortos suele ir bien. La variable que se busca está viva y es la única que se llama así, y la encuentra.
 
 ## Llevarse la lista
 
@@ -338,7 +348,7 @@ McCarthy lo tomó por un error corriente del programa y dijo que Russell lo arre
 
 Con `QUOTE` falla en los tres. Con `FUNCTION` encuentra la C donde la hay y dice que no está donde no está.
 
-Hoy a ese paquete se le llama <Define id="clausura">clausura</Define>, y la regla que consigue es el <Define id="ambito-lexico">ámbito léxico</Define>. Una variable libre es la que rodea a la función en el texto del programa, la llame quien la llame. Es lo que hacen Python, Java, Rust, C++ y casi cualquier lenguaje que hayas usado. En la escena de antes es la historia de la derecha.
+Hoy a ese paquete se le llama <Define id="clausura">clausura</Define>, y la regla que consigue es el <Define id="ambito-lexico">ámbito léxico</Define>. Una variable libre se refiere a la que rodea a la función en el texto del programa, la llame quien la llame. Es lo que hacen Python, Java, Rust, C++ y casi cualquier lenguaje que hayas usado. En la escena de antes es la historia de la derecha.
 
 Tiene un coste. Con la regla de 1960, al salir de una función se quitan sus parejas de la lista, y para eso basta una pila. Si una función se puede llevar la lista, las parejas tienen que seguir vivas mientras exista ella, aunque quien las creó haya acabado. Además, un programa compilado no quiere buscar nombres en una lista. Quiere saber de antemano en qué sitio está cada variable. McCarthy reconoce que la solución de Russell iba bien en el intérprete, y que en los programas compilados hubo una temporada larga de apaños para no perder velocidad <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="p. 11" />. Qué guarda una clausura en cada lenguaje de ahora, y cuánto ocupa, es el tema de <C id="clausuras" />.
 
@@ -378,9 +388,9 @@ Con mil da su suma. Con diez millones se acaba la pila y el sistema mata el prog
 
 <Salida ejemplo="lisp/cola" paso="optimizando" />
 
-GCC ha reutilizado el marco. Con la primera función ha ido más allá y también la ha convertido en un bucle, porque sabe que en una suma de enteros da igual en qué orden se sume. Un programa de C que dependa de esto funciona o no según las opciones con las que se compile.
+GCC ha reutilizado el marco. Con la primera función ha ido más allá y también la ha convertido en un bucle, porque sabe que en una suma de enteros da igual en qué orden se sume. Con `double` ya no da igual, y esa misma función sigue llamándose a sí misma. Un programa de C que dependa de esto funciona o no según las opciones con las que se compile.
 
-Scheme lo exige. Un sistema que no admita un número ilimitado de llamadas de cola a medias no es Scheme, y vale para cualquier llamada que esté en esa posición, también si es a otra función <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="§3.5, p. 11" />. Por eso el lenguaje puede prescindir de los bucles, y los que trae solo sirven para escribir menos <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="§1.1, p. 5" />. Con dos funciones que se llaman por turnos se ve bien. Prueba con el 30, y luego haz que guarde los marcos:
+Scheme lo exige. Aunque haya un número ilimitado de llamadas de cola de las que todavía no se ha vuelto, no puede faltar sitio, y la regla vale para cualquier llamada que esté en esa posición, también si es a otra función <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="§3.5, p. 11" />. Por eso el lenguaje puede prescindir de los bucles, y los que trae solo sirven para escribir menos <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="§1.1, p. 5" />. Con dos funciones que se llaman por turnos se ve bien. Prueba con el 30, y luego haz que guarde los marcos:
 
 <Instrumento id="ins-llamada-de-cola-en-espacio-constante" escena="dos-que-se-llaman" />
 
@@ -406,13 +416,17 @@ La macro devuelve una llamada a una función con un parámetro, `V`, al que le d
 
 `(ATOM (QUOTE (A B)))` es falso, así que tendría que dar `V`, que vale `EL-SEGUNDO`. Da `NIL`. El argumento ha ido a parar dentro de la función que ha escrito la macro, y allí `V` es el parámetro de la macro, que vale `NIL`. Quien usa `OR` no tiene por qué saber qué nombres hay dentro. A esto se le llama *captura*.
 
-Hart ya lo evitaba en uno de los ejemplos de su nota <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§3.3, p. 67" />. La macro puede pedir un nombre que no haya usado nadie. Es lo que hace `(NUEVO)`, que en los Lisp de verdad se llama `gensym`:
+Hart ya lo evitaba en uno de los ejemplos de su nota <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§3.3, p. 67" />. La macro puede pedir un átomo que no sea igual a ningún otro. Es lo que hace `(NUEVO)`, que en los Lisp de verdad se llama `gensym` <F id="05-1990-steele-common-lisp-the-language-2ed-html" en="nodo 110" />. Al escribirlo sale `V1`, `V2` o el que toque, y eso es solo para que se pueda leer:
+
+<Codigo ejemplo="lisp/eval-de-1960" archivo="macros.py" region="nuevo" />
+
+En la prueba, la variable del programa se llama `V1` a propósito:
 
 <Codigo ejemplo="lisp/eval-de-1960" archivo="con-nombre-nuevo.lisp" />
 
 <Salida ejemplo="lisp/eval-de-1960" paso="con-nombre-nuevo" />
 
-El `V1` lo ha puesto la macro y no tapa a nadie. El método funciona si uno se acuerda, y no cubre el caso contrario, en el que el programa cambia el significado de un nombre que la macro daba por seguro. A mediados de los ochenta se propusieron en el mundo de Scheme las *macros higiénicas*, que llevan apuntado de dónde viene cada nombre y los cambian solas cuando hace falta <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§3.3, pp. 76 y 77" />. Scheme fue el primer lenguaje que las tuvo <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="p. 3" />.
+Hay dos `V1` y se escriben igual, pero para `eval` son dos átomos distintos, y el de la macro no tapa al otro. El método funciona si uno se acuerda, y no cubre el caso contrario, en el que el programa cambia el significado de un nombre que la macro daba por seguro. A mediados de los ochenta se propusieron en el mundo de Scheme las *macros higiénicas*, que llevan apuntado de dónde viene cada nombre y los cambian solas cuando hace falta <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§3.3, pp. 76 y 77" />. Scheme fue el primer lenguaje que las tuvo <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="p. 3" />.
 
 ### Subir el lenguaje
 
@@ -444,7 +458,7 @@ El acuerdo se discutió casi todo por correo electrónico. A principios de 1983 
 
 Usado como norma, se le vieron los agujeros, y el propio Steele los clasifica. En unos sitios se le había olvidado un caso raro. En otros, dos páginas decían cosas distintas. Había cosas tan sabidas por cualquiera que usase Lisp que no se acordó de escribirlas. Y había asuntos en los que el grupo no se había puesto de acuerdo y quedaron sin decidir, como los errores. En el Common Lisp de 1984 había muchas maneras de avisar de un error y ninguna de atraparlo <F id="05-1990-steele-common-lisp-the-language-2ed-html" en="nodo 2" />.
 
-En diciembre de 1985 los que lo hacían y los que lo usaban se juntaron en Boston. Steele llevó dos listas, una con las erratas, que creía que no iban a discutirse, y otra con cambios. Se equivocaba con las erratas. En la misma reunión se supo que en Europa se preparaba una norma internacional de Lisp que no sería Common Lisp <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§2.12.11, p. 56" />. Hacía falta un procedimiento, y se creó un comité dentro de ANSI, la organización de normas de Estados Unidos, con el nombre X3J13. Cada cambio se proponía por escrito, con lo que costaba hacerlo y lo que costaba no hacerlo, y se votaba. En junio de 1989 iban unos 186 aprobados <F id="05-1990-steele-common-lisp-the-language-2ed-html" en="nodo 2" />.
+En diciembre de 1985 los que lo hacían y los que lo usaban se juntaron en Boston. Steele llevó dos listas, una con las erratas, que creía que no iban a discutirse, y otra con cambios. Se equivocaba con las erratas <F id="05-1990-steele-common-lisp-the-language-2ed-html" en="nodo 2" />. En la misma reunión se supo que en Europa se preparaba una norma internacional de Lisp que no sería Common Lisp <F id="05-1993-steele-gabriel-hopl2-evolution-of-lisp" en="§2.12.11, p. 56" />. Hacía falta un procedimiento, y se creó un comité dentro de ANSI, la organización de normas de Estados Unidos, con el nombre X3J13. Cada cambio se proponía por escrito, con lo que costaba hacerlo y lo que costaba no hacerlo, y se votaba. En junio de 1989 iban unos 186 aprobados <F id="05-1990-steele-common-lisp-the-language-2ed-html" en="nodo 2" />.
 
 La norma tardaba, y en <Hito id="ms-1990-haskell-cltl2-functional-standards">1990</Hito> Steele sacó una segunda edición con lo decidido hasta octubre de 1989. Es fácil tomarla por la norma, y él mismo advierte de que no tiene ninguna relación oficial con el comité ni con ANSI <F id="05-1990-steele-common-lisp-the-language-2ed-html" en="nodo 3" />.
 
@@ -552,7 +566,7 @@ Pregúntate si algún argumento no se puede calcular antes de entrar.
 
 1. `NOT` puede ser una función, porque necesita el valor de su argumento. Las otras dos, no. El primer argumento de `LET` y de `POR-CADA` es un nombre que todavía no vale nada, y calcularlo daría un error. El cuerpo tampoco se puede calcular fuera, porque usa ese nombre.
 2. `(LET X VALOR CUERPO)`, en `((LAMBDA (X) CUERPO) VALOR)`. `POR-CADA`, en una llamada a una función que recorra la lista, con el cuerpo dentro de un `LAMBDA`: `(RECORRE (FUNCTION (LAMBDA (X) CUERPO)) LISTA)`. Así la macro solo escribe el `LAMBDA`, y el recorrido es una función corriente que se escribe una vez.
-3. En `LET` no, porque el único nombre que aparece lo ha puesto quien la usa. En `POR-CADA` tampoco lo hay si se hace con `FUNCTION`. Con `QUOTE` en su lugar vuelve el error de Slagle, y el cuerpo vería los nombres de `RECORRE`. Si la macro escribiera el recorrido entero con `LABEL`, habría que pedir nombres nuevos para la función y para sus parámetros.
+3. En `LET` no, porque el único nombre que aparece lo ha puesto quien la usa. En `POR-CADA`, hecha con `FUNCTION`, el cuerpo no ve los nombres que haya dentro de `RECORRE`. Con `QUOTE` en su lugar vuelve el error de Slagle. Queda el caso contrario. La macro da por seguro que `RECORRE` es su función, y aquí las funciones y las variables se buscan en la misma lista. Si quien la usa tiene una variable que se llama `RECORRE`, la macro llama a esa, y lo normal es que el programa se pare. Pedir nombres nuevos no lo arregla, porque el que falla no lo crea la macro. Es lo que resuelven las macros higiénicas.
 
 </Solucion>
 

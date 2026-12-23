@@ -1,6 +1,6 @@
 {
   "id": "lisp/eval-de-1960",
-  "huella": "56c06f7dfd340988fccc33d7050db3adfe6ff611532ceaee190545fccb3a8932",
+  "huella": "ee776025fb415a48f865c7e00aa315d7dcb76fe25c57099d1343687cb990cf86",
   "huellas": {
     "manifiesto": "fdbfe9d6fb7ab54800e4374454a6b68439775cf020b763fb3e3d92096a9f008a",
     "archivos": [
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "impreso.py",
-        "huella": "ef71da644ea553993a1d79a3d17b21e7a2d8eb403c73ffc58c38b20f1906d95b"
+        "huella": "2d7f4004b6f0381514fa68ffef1de50354d8e2064e060144f192cfdabb7184ec"
       },
       {
         "nombre": "ambito.lisp",
@@ -38,7 +38,7 @@
       },
       {
         "nombre": "macros.py",
-        "huella": "ded3c2395a9a2141f3e6c787139bb3dac3a5dda23b547cf6be39dbcf83bbc7ea"
+        "huella": "162c3fe02f9b6de1d6469e2ae78724f9e208e8c7e73e8513049a617e02091a36"
       },
       {
         "nombre": "captura.lisp",
@@ -46,7 +46,7 @@
       },
       {
         "nombre": "con-nombre-nuevo.lisp",
-        "huella": "1e175de93a5f42a5831f83ff430aad6d267eb28610fa361f39085a1c60cfed55"
+        "huella": "696caf23fc6c710eaa6ec797a95b296f03baab26d8d70e8266ab9c46bd98b70e"
       },
       {
         "nombre": "derivada.py",
@@ -58,7 +58,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:48:02.260Z",
+  "ejecutado": "2026-12-23T05:07:40.150Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -86,7 +86,7 @@
       "orden": "python3 impreso.py recursivas.lisp",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "error: A no está en la lista\nerror: B no está en la lista\n",
+      "salida": "la fórmula, p. 17\n   error: A no está en la lista\n   error: B no está en la lista\nla explicación, p. 18\n   no acaba\n   no acaba\nel ejemplo, pp. 19 y 20\n   A\n   (A B C D E)\n",
       "errores": ""
     },
     {
@@ -118,7 +118,7 @@
       "orden": "python3 macros.py con-nombre-nuevo.lisp",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "(MACRO OR (LAMBDA (UNO OTRO) ((LAMBDA (N) (LIST (LIST (QUOTE LAMBDA) (LIST N) (LIST (QUOTE COND) (LIST N N) (LIST (QUOTE T) OTRO))) UNO)) (NUEVO))))\n  → OR\n((LAMBDA (V) (OR (ATOM (QUOTE (A B))) V)) (QUOTE EL-SEGUNDO))\n  se convierte en ((LAMBDA (V1) (COND (V1 V1) (T V))) (ATOM (QUOTE (A B))))\n  → EL-SEGUNDO\n",
+      "salida": "(MACRO OR (LAMBDA (UNO OTRO) ((LAMBDA (N) (LIST (LIST (QUOTE LAMBDA) (LIST N) (LIST (QUOTE COND) (LIST N N) (LIST (QUOTE T) OTRO))) UNO)) (NUEVO))))\n  → OR\n((LAMBDA (V1) (OR (ATOM (QUOTE (A B))) V1)) (QUOTE EL-SEGUNDO))\n  se convierte en ((LAMBDA (V1) (COND (V1 V1) (T V1))) (ATOM (QUOTE (A B))))\n  → EL-SEGUNDO\n",
       "errores": ""
     },
     {

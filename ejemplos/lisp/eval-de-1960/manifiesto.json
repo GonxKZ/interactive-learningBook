@@ -41,7 +41,7 @@
     },
     {
       "id": "impreso",
-      "titulo": "Las mismas dos, con la regla tal como está impresa",
+      "titulo": "Las mismas dos, de las tres maneras que trae el artículo",
       "orden": "python3 impreso.py recursivas.lisp",
       "espera": {
         "clase": "exito",
@@ -85,7 +85,7 @@
     },
     {
       "id": "con-nombre-nuevo",
-      "titulo": "La misma macro, con un nombre que no usa nadie",
+      "titulo": "La misma macro, con un átomo que no es igual a ningún otro",
       "orden": "python3 macros.py con-nombre-nuevo.lisp",
       "espera": {
         "clase": "exito",

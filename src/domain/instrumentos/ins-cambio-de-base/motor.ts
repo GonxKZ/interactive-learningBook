@@ -1,6 +1,6 @@
 /** El instrumento «cambio de base»: un entero, sus bits, su hexadecimal y la cuenta que lleva de uno a otro. */
 import type { PiezaViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { cuadra, METODOS, narrarPaso, pasoSiguiente, pesoDe } from './cuenta.ts';
+import { cuadra, METODOS, narrarPaso, pasoSiguiente, pesoDe, rehacer } from './cuenta.ts';
 import type { AccionDeBase, ConfiguracionDeBase, EstadoDeBase, SucesoDeBase } from './estado.ts';
 import { examinar, PIEZAS_PRINCIPALES } from './piezas.ts';
 import {
@@ -44,7 +44,7 @@ function reducir(estado: EstadoDeBase, accion: AccionDeBase): Transicion<EstadoD
       if (!Number.isInteger(lugar) || lugar < 0 || lugar >= anchura) {
         return { estado, sucesos: [{ tipo: 'lugar-inexistente', anchura }] };
       }
-      const nuevo = { ...estado, patron: cambiarBit(patron, lugar), filas: [] };
+      const nuevo = rehacer(estado, { patron: cambiarBit(patron, lugar) });
       return {
         estado: nuevo,
         sucesos: [{ tipo: 'bit', lugar, bit: bitDe(nuevo.patron, lugar), numero: numeroDe(nuevo) }],
@@ -57,12 +57,12 @@ function reducir(estado: EstadoDeBase, accion: AccionDeBase): Transicion<EstadoD
       // Se conserva la lectura que haya si con ella esos bits dicen el número pedido.
       const conSigno = numero < 0 || (estado.conSigno && leer(escrito, anchura, true) === numero);
       return {
-        estado: { ...estado, patron: escrito, conSigno, filas: [] },
+        estado: rehacer(estado, { patron: escrito, conSigno }),
         sucesos: [{ tipo: 'escrito', numero, bits: enBinario(escrito, anchura) }],
       };
     }
     case 'leer': {
-      const nuevo = { ...estado, conSigno: accion.conSigno, filas: [] };
+      const nuevo = rehacer(estado, { conSigno: accion.conSigno });
       return {
         estado: nuevo,
         sucesos: [{ tipo: 'leido', conSigno: accion.conSigno, numero: numeroDe(nuevo) }],

@@ -9,6 +9,7 @@ import {
   enDecimal,
   enHexadecimal,
   leer,
+  leerEntero,
 } from './representacion.ts';
 
 describe('los bits de un patrón', () => {
@@ -109,5 +110,25 @@ describe('escribir un número para leerlo', () => {
 
   it('usa el signo menos de verdad', () => {
     expect([-5, -2_147_483_648].map(enDecimal)).toEqual(['−5', '−2\u202F147\u202F483\u202F648']);
+  });
+});
+
+describe('leer un entero escrito a mano', () => {
+  it('admite decimales, negativos, espacios entre las cifras y hexadecimal', () => {
+    const casos: readonly (readonly [string, number])[] = [
+      ['77', 77],
+      ['−5', -5],
+      [' -128 ', -128],
+      ['245\u202F087', 245_087],
+      ['0x3bd5f', 0x3bd5f],
+      ['0XFB', 251],
+    ];
+    for (const [escrito, numero] of casos) expect(leerEntero(escrito), escrito).toBe(numero);
+  });
+
+  it('y no inventa un número con lo que no lo es', () => {
+    for (const escrito of ['', '-', '0x', '7,5', '1e3', 'fb', '--5', '0x123456789', '5 a', '-0x5']) {
+      expect(leerEntero(escrito), escrito).toBeNull();
+    }
   });
 });

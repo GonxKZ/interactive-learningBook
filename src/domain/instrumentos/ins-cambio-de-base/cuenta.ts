@@ -28,6 +28,31 @@ export function pasoSiguiente(estado: EstadoDeBase): Fila | null {
   return { lugar: filas.length, entra, cifra: entra % base, queda: Math.floor(entra / base) };
 }
 
+export const haAcabado = (estado: EstadoDeBase): boolean => pasoSiguiente(estado) === null;
+
+/** Los mismos pasos dados con otros bits o con otra lectura. Si la cuenta había acabado, acaba también. */
+export function rehacer(antes: EstadoDeBase, cambios: Partial<EstadoDeBase>): EstadoDeBase {
+  const pasos = haAcabado(antes) ? Infinity : antes.filas.length;
+  let estado: EstadoDeBase = { ...antes, ...cambios, filas: [] };
+  for (let fila = pasoSiguiente(estado); fila !== null && estado.filas.length < pasos;) {
+    estado = { ...estado, filas: [...estado.filas, fila] };
+    fila = pasoSiguiente(estado);
+  }
+  return estado;
+}
+
+/** Dividiendo entre dos, los bits salen de uno en uno. Con los otros dos métodos se parte de ellos. */
+export const seSabeElBit = (estado: EstadoDeBase, lugar: number): boolean =>
+  estado.metodo !== 'restos' || lugar < estado.filas.length || haAcabado(estado);
+
+/** Una cifra hexadecimal se sabe cuando le llega el turno o cuando ya están sus cuatro bits. */
+export const seSabeLaCifra = (estado: EstadoDeBase, lugar: number): boolean =>
+  estado.metodo === 'grupos' ? lugar < estado.filas.length : seSabeElBit(estado, 4 * lugar + 3);
+
+/** Sumando pesos, el número es lo último que se sabe. */
+export const seSabeElNumero = (estado: EstadoDeBase): boolean =>
+  estado.metodo !== 'pesos' || haAcabado(estado);
+
 /** ¿Dicen lo mismo lo que ya se ha sacado y lo que falta que el número de partida? */
 export function cuadra(estado: EstadoDeBase): boolean {
   const { metodo, patron, anchura, conSigno, filas } = estado;

@@ -95,15 +95,24 @@ describe('sumar los pesos', () => {
 });
 
 describe('lo que puede tocar el lector', () => {
-  it('cambiar un bit cambia el número y vuelve a empezar la cuenta', () => {
+  it('cambiar un bit cambia el número y rehace la cuenta hasta donde iba', () => {
     const estado = tras(partida(), AVANZAR, AVANZAR, { tipo: 'cambiar-bit', lugar: 1 });
-    expect(estado).toMatchObject({ patron: 79, filas: [] });
+    expect(estado).toEqual(tras(partida({ patron: 79 }), AVANZAR, AVANZAR));
     expect(loQueSeCuenta(partida(), { tipo: 'cambiar-bit', lugar: 1 })).toBe(
       'El bit del lugar 1 pasa a 1. El número es ahora 79.',
     );
     expect(loQueSeCuenta(partida(), { tipo: 'cambiar-bit', lugar: 0 })).toBe(
       'El bit del lugar 0 pasa a 0. El número es ahora 76.',
     );
+  });
+
+  it('si la cuenta había acabado, acaba también con el número nuevo, tenga los pasos que tenga', () => {
+    const acabada = hastaElFinal(partida());
+    const conUnoMas = tras(acabada, { tipo: 'cambiar-bit', lugar: 7 });
+    expect(conUnoMas).toEqual(hastaElFinal(partida({ patron: 205 })));
+    expect(conUnoMas.filas).toHaveLength(8);
+    expect(tras(acabada, { tipo: 'escribir', numero: 3 }).filas).toHaveLength(2);
+    expect(tras(partida(), { tipo: 'cambiar-bit', lugar: 0 }).filas).toEqual([]);
   });
 
   it('un bit que no existe se rechaza y no toca nada', () => {
@@ -142,8 +151,10 @@ describe('lo que puede tocar el lector', () => {
   });
 
   it('cambiar la lectura no toca los bits', () => {
-    const estado = tras(partida({ patron: 0xfb }), AVANZAR, { tipo: 'leer', conSigno: true });
-    expect(estado).toMatchObject({ patron: 0xfb, conSigno: true, filas: [] });
+    const byte = { patron: 0xfb, metodo: 'pesos' } as const;
+    const estado = tras(partida(byte), AVANZAR, { tipo: 'leer', conSigno: true });
+    expect(estado).toEqual(tras(partida({ ...byte, conSigno: true }), AVANZAR));
+    expect(estado.filas.at(-1)?.queda).toBe(-128);
     expect(loQueSeCuenta(partida({ patron: 0xfb }), { tipo: 'leer', conSigno: true })).toBe(
       'Los bits no cambian. Leídos con signo valen −5.',
     );
@@ -231,14 +242,51 @@ describe('las piezas', () => {
   });
 
   it('el patrón se compone de sus bits, de izquierda a derecha', () => {
-    const patron = motor.examinar(partida(), 'patron');
+    const patron = motor.examinar(hastaElFinal(partida()), 'patron');
     expect(patron?.valor).toBe('0100 1101');
     expect(patron?.partes[0]).toBe('patron/bit-7');
     expect(patron?.partes).toHaveLength(8);
   });
 
+  it('dividiendo entre dos, no se dice ningún bit antes de que salga', () => {
+    const dos = tras(partida(), AVANZAR, AVANZAR);
+    expect(motor.examinar(partida(), 'patron')?.valor).toBe('···· ····');
+    expect(motor.examinar(dos, 'patron')?.valor).toBe('···· ··01');
+    expect(motor.examinar(dos, 'patron/bit-1')?.valor).toBe('0');
+    expect(motor.examinar(dos, 'patron/bit-2')).toMatchObject({
+      valor: '·',
+      explicacion: 'Está en el lugar 2 y pesa 4. Todavía no ha salido.',
+    });
+    // Al llegar a cero, lo que queda a la izquierda son ceros.
+    expect(motor.examinar(hastaElFinal(partida()), 'patron/bit-7')?.valor).toBe('0');
+  });
+
+  it('una cifra hexadecimal sale cuando están sus cuatro bits o cuando le toca', () => {
+    const [tres, cuatro] = [3, 4].map((pasos) =>
+      tras(partida(), ...Array.from({ length: pasos }, () => AVANZAR)),
+    );
+    expect(tres && motor.examinar(tres, 'hexadecimal')?.valor).toBe('0x··');
+    expect(cuatro && motor.examinar(cuatro, 'hexadecimal')?.valor).toBe('0x·d');
+    const grupos = tras(partida({ metodo: 'grupos' }), AVANZAR);
+    expect(motor.examinar(grupos, 'patron')?.valor).toBe('0100 1101');
+    expect(motor.examinar(grupos, 'hexadecimal')?.valor).toBe('0x·d');
+    expect(motor.examinar(grupos, 'hexadecimal/cifra-1')).toMatchObject({
+      valor: '·',
+      explicacion: 'Saldrá de los bits 7 a 4.',
+    });
+    expect(motor.examinar(partida({ metodo: 'pesos' }), 'hexadecimal')?.valor).toBe('0x4d');
+  });
+
+  it('sumando pesos, el número no se dice hasta el final', () => {
+    const byte = partida({ metodo: 'pesos', patron: 0xfb, conSigno: true });
+    for (const id of ['lecturas', 'lecturas/sin-signo', 'lecturas/con-signo']) {
+      expect(motor.examinar(byte, id)?.valor).toBe('Aún no se sabe');
+      expect(motor.examinar(hastaElFinal(byte), id)?.valor).toMatch(/\d$/u);
+    }
+  });
+
   it('cada bit sabe su lugar, su peso y la cifra hexadecimal a la que va', () => {
-    expect(motor.examinar(partida(), 'patron/bit-3')).toMatchObject({
+    expect(motor.examinar(hastaElFinal(partida()), 'patron/bit-3')).toMatchObject({
       padre: 'patron',
       nombre: 'Bit 3',
       valor: '1',
@@ -246,7 +294,7 @@ describe('las piezas', () => {
       cifras: [{ nombre: 'peso', valor: '8', categoria: 'norma' }],
       relaciones: [{ tipo: 'alimenta', hacia: 'hexadecimal/cifra-0' }],
     });
-    expect(motor.examinar(partida(), 'patron/bit-4')).toMatchObject({
+    expect(motor.examinar(hastaElFinal(partida()), 'patron/bit-4')).toMatchObject({
       valor: '0',
       explicacion: 'Está en el lugar 4 y pesa 16. Está a 0, así que no suma nada.',
       relaciones: [{ hacia: 'hexadecimal/cifra-1' }],
@@ -254,10 +302,11 @@ describe('las piezas', () => {
   });
 
   it('el de la izquierda pesa en negativo solo si se lee con signo', () => {
-    expect(motor.examinar(partida({ patron: 0xfb, conSigno: true }), 'patron/bit-7')?.explicacion).toBe(
+    const byte = { patron: 0xfb, metodo: 'pesos' } as const;
+    expect(motor.examinar(partida({ ...byte, conSigno: true }), 'patron/bit-7')?.explicacion).toBe(
       'Está en el lugar 7 y pesa −128, en negativo porque es el primero de un número con signo. Está a 1, así que cuenta.',
     );
-    expect(motor.examinar(partida({ patron: 0xfb }), 'patron/bit-7')?.explicacion).toBe(
+    expect(motor.examinar(partida(byte), 'patron/bit-7')?.explicacion).toBe(
       'Está en el lugar 7 y pesa 128. Está a 1, así que cuenta.',
     );
   });
@@ -274,11 +323,11 @@ describe('las piezas', () => {
   });
 
   it('una cifra hexadecimal son cuatro bits', () => {
-    expect(motor.examinar(partida(), 'hexadecimal')).toMatchObject({
+    expect(motor.examinar(hastaElFinal(partida()), 'hexadecimal')).toMatchObject({
       valor: '0x4d',
       partes: ['hexadecimal/cifra-1', 'hexadecimal/cifra-0'],
     });
-    expect(motor.examinar(partida(), 'hexadecimal/cifra-0')).toMatchObject({
+    expect(motor.examinar(hastaElFinal(partida()), 'hexadecimal/cifra-0')).toMatchObject({
       nombre: 'Cifra hexadecimal 0',
       valor: 'd',
       explicacion: 'Son los bits 1101, que valen 13.',

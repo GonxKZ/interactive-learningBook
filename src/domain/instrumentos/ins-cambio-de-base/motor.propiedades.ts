@@ -87,6 +87,28 @@ describe('propiedades del cambio de base', () => {
     );
   });
 
+  it('dé lo que dé el lector, la cuenta es la que saldría al hacerla desde el principio', () => {
+    fc.assert(
+      fc.property(estado, (actual) => {
+        let deNuevo = motor.iniciar(actual);
+        for (const _ of actual.filas) deNuevo = motor.reducir(deNuevo, { tipo: 'avanzar' }).estado;
+        expect(actual).toEqual(deNuevo);
+      }),
+    );
+  });
+
+  it('cambiar dos veces el mismo bit deja la cuenta acabada como estaba', () => {
+    fc.assert(
+      fc.property(configuracion, fc.nat(31), (inicio, cual) => {
+        const acabada = hastaElFinal(motor.iniciar(inicio));
+        const lugar = cual % acabada.anchura;
+        const ida = motor.reducir(acabada, { tipo: 'cambiar-bit', lugar }).estado;
+        expect(ida.patron).not.toBe(acabada.patron);
+        expect(motor.reducir(ida, { tipo: 'cambiar-bit', lugar }).estado).toEqual(acabada);
+      }),
+    );
+  });
+
   it('cualquier acción se cuenta en una frase entera y sin huecos', () => {
     fc.assert(
       fc.property(estado, accion, (actual, cual) => {

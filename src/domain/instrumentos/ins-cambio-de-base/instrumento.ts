@@ -1,11 +1,9 @@
 /**
  * Un entero que se escribe de varias maneras, con la cuenta a la vista.
- *
- * La ficha y las escenas van sin anotar a propósito: `comparar` y `describir` son del contrato nuevo de
- * los laboratorios, y así el instrumento vale para los dos mientras el nuevo no esté en `main`.
  */
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
-import type { ConfiguracionDeBase, EstadoDeBase } from './estado.ts';
+import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { AccionDeBase, ConfiguracionDeBase, EstadoDeBase, SucesoDeBase } from './estado.ts';
 import { motor } from './motor.ts';
 
 type UnFinal = readonly [{ readonly estado: EstadoDeBase }, ...unknown[]];
@@ -38,7 +36,7 @@ export const deCuatroEnCuatro = {
   id: 'de-cuatro-en-cuatro',
   titulo: 'Cada cuatro bits, una cifra',
   invitacion:
-    'Son los siete primeros caracteres de la huella de un commit, en 32 bits. Cambia una cifra y mira qué bits se mueven.',
+    'Son los siete primeros caracteres de la huella de un commit, en 32 bits. Cuando hayan salido todas las cifras, toca una para subirla en uno y mira qué bits se mueven.',
   configuracion: { anchura: 32, patron: 0x3_bd5f, conSigno: false, metodo: 'grupos' } as const,
   horizonte: 8,
   fotogramas: [0, 1, 5, 8],
@@ -87,4 +85,7 @@ export const instrumento = {
   escenarios: [porRestos, deCuatroEnCuatro, elMismoByte] as const,
 };
 
-export default registrar(instrumento);
+export const mesaDelCambioDeBase: Mesa<ConfiguracionDeBase, EstadoDeBase, AccionDeBase, SucesoDeBase> =
+  instrumento;
+
+export default registrar(mesaDelCambioDeBase);

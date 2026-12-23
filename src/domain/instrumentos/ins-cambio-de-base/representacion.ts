@@ -36,6 +36,12 @@ export function cambiarAnchura(patron: number, de: Anchura, a: Anchura, conSigno
   return ((leer(patron, de, conSigno) % casos(a)) + casos(a)) % casos(a);
 }
 
+/** Un entero escrito a mano: «77», «−5», «245 087» o «0x3bd5f». `null` si no es ninguna de esas cosas. */
+export function leerEntero(escrito: string): number | null {
+  const junto = escrito.replace(/\s/gu, '').replace('−', '-').toLowerCase();
+  return /^(?:-?\d{1,12}|0x[\da-f]{1,8})$/u.test(junto) ? Number(junto) : null;
+}
+
 export const cifraHexadecimal = (valor: number): string => valor.toString(16);
 
 /** Todos los bits, por grupos de cuatro: `0100 1101`. */

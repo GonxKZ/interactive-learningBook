@@ -1,0 +1,40 @@
+{
+  "id": "arboles-para-la-cache/bloques",
+  "huella": "229b26b6e7248def5b9fb6eda440f05011cd00d833199d3ec66f51351a7f0e3e",
+  "huellas": {
+    "manifiesto": "4904338e775853b266c87b573569e6af060c07c14f010b2675296da498897e9b",
+    "archivos": [
+      {
+        "nombre": "arbol-mas.hpp",
+        "huella": "42121bd41447a3e74868e96026e2a2080ee2711293274d256897115ccd4cd398"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "a031e8a4c922d6285238b868ac7bb46ded3b3a85604bd38487055e832b90264a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:55:43.708Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.64
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         líneas de 64 B   páginas de 4 KiB\nstd::set                           20.4               16.6\narray ordenado                     15.9                9.9\nB+, nodos de 64 B                  10.0                9.1\nB+, nodos de 4 KiB                192.0                3.0\n\nmil claves seguidas\nstd::set                         1013.6              978.1\narray ordenado                     74.9               10.2\nB+, nodos de 64 B                 127.1              124.9\n",
+      "errores": ""
+    }
+  ]
+}

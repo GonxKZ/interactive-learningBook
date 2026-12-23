@@ -1,0 +1,19 @@
+{
+  "id": "jvm/futuro",
+  "titulo": "Un archivo que dice ser de otra versión",
+  "archivos": [
+    "Hola.java"
+  ],
+  "pasos": [
+    {
+      "id": "noventa-y-nueve",
+      "titulo": "La versión 99",
+      "orden": "javac Hola.java && printf '\\x63' | dd of=Hola.class bs=1 seek=7 conv=notrunc status=none && java Hola",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "UnsupportedClassVersionError"
+      }
+    }
+  ],
+  "determinista": true
+}

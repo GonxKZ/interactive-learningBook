@@ -1,0 +1,47 @@
+{
+  "id": "arboles-para-la-cache/partir",
+  "titulo": "Un árbol B con entre dos y cuatro claves por nodo",
+  "archivos": [
+    "arbol-b.hpp",
+    "dibujar.hpp",
+    "insertar.cpp",
+    "quitar.cpp",
+    "comprobar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "insertar",
+      "titulo": "Meter diecisiete claves",
+      "orden": "g++ -std=c++23 -Wall -Wextra insertar.cpp -o insertar && ./insertar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": " 5  5  [45]  /  [15 30][60 75]  /  [5 10][20 25][35 40][50 55][65 70][80 90]"
+        }
+      }
+    },
+    {
+      "id": "quitar",
+      "titulo": "Quitar seis",
+      "orden": "g++ -std=c++23 -Wall -Wextra quitar.cpp -o quitar && ./quitar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10  [30 45 65]  /  [15 20][35 40][55 60][70 75]"
+        }
+      }
+    },
+    {
+      "id": "comprobar",
+      "titulo": "Cuarenta mil operaciones al azar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined comprobar.cpp -o comprobar && ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las reglas en pie"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

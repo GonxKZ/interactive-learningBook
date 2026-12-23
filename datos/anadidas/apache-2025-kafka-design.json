@@ -1,0 +1,23 @@
+{
+  "id": "apache-2025-kafka-design",
+  "title": "Apache Kafka. Design",
+  "authors": ["Apache Software Foundation"],
+  "year": 2025,
+  "first_year": 2011,
+  "edition": "Kafka 4.1",
+  "opened": "2026-12-23",
+  "chapters": ["colas-y-contrapresion"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["Kafka", "garantías de entrega", "colas"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://kafka.apache.org/41/design/design/",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "Apache-2.0",
+  "license_family": "Apache-2.0",
+  "related_ids": ["16_pap_2011_kreps_narkhede_rao_kafka_distributed_log"],
+  "why_essential": "Cuenta qué garantiza hoy Kafka y con qué condiciones, que no es lo mismo que decía el artículo de 2011.",
+  "web_ready_summary": "Por qué los consumidores piden, qué puede salir mal al apuntar por dónde se va y qué añadió la versión 0.11."
+}

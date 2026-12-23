@@ -1,0 +1,32 @@
+{
+  "id": "inicializacion/verbos",
+  "titulo": "Tres líneas con un signo igual",
+  "archivos": [
+    "nota.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Qué función llama cada línea",
+      "orden": "g++ -std=c++23 -Wall -Wextra nota.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nace con un 7\nnace como copia de un 7\nnace con un 9\ntenía un 7 y recibe un 9"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo mismo, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nota.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tenía un 7 y recibe un 9"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

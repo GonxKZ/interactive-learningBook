@@ -1,0 +1,54 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/construir",
+  "huella": "e1c73851372fee0ac1dede8481ed299e950310f2bc9fd7008ef97b5430d42239",
+  "huellas": {
+    "manifiesto": "f7b42feb4900251f1af96c8184d37c8b14941bab82e351445350b9045f3d4397",
+    "archivos": [
+      {
+        "nombre": "ventana.cpp",
+        "huella": "47c614ee1189b0a071ae4b45cba3932b8fd18824e01851faef14eeb8f016c5aa"
+      },
+      {
+        "nombre": "ventana.rs",
+        "huella": "91f918b70a1ebf29a01e57ea8677afad4e95379a9db04d740409670f89e888dc"
+      },
+      {
+        "nombre": "nivel.cpp",
+        "huella": "34c5e76eba0c91ea60dcf05b40730423627eaa506f120e95142ee871366068ec"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:13:36.867Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ventana",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ventana.cpp -o ventana && ./ventana",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "seguidos      «Mazmorra», 1920 x 1080, completa true, suavizado 0, sincronizada true\npor su nombre «Mazmorra», 1920 x 1080, completa false, suavizado 4, sincronizada true\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 -D warnings ventana.rs && ./ventana",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«sin título», 1920 x 1080, suavizado 0\n",
+      "errores": ""
+    },
+    {
+      "id": "nivel",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror nivel.cpp -o nivel && ./nivel",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un nivel de 3 salas\nno sale ningún nivel: no se puede llegar a la sala 2\n",
+      "errores": ""
+    }
+  ]
+}

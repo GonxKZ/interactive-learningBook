@@ -675,7 +675,7 @@
   /* En el sitio más estrecho, las columnas se arriman unas a otras. */
   @container vista (max-width: 15.5rem) or ((min-width: 26rem) and (max-width: 42rem)) {
     .coh-tabla {
-      grid-template-columns: 1.1em repeat(5, max-content);
+      grid-template-columns: 1.1em repeat(5, minmax(var(--toque), max-content));
       justify-content: space-between;
       margin-inline: 0;
     }

@@ -69,7 +69,7 @@ export function clavadaEnLaCache(
 
 /** Las escrituras que siguen en un búfer ajeno cuando alguien acaba de leer esa variable sin encontrarlas. */
 export function lasQueNoHaVisto(anterior: Estado | null, { maquina, ronda }: Estado): readonly IdPieza[] {
-  if (anterior === null || anterior.ronda !== ronda) return [];
+  if (anterior?.ronda !== ronda) return [];
   const quien = maquina.nucleos.findIndex(
     ({ hechas }, cual) => hechas !== anterior.maquina.nucleos[cual]?.hechas,
   );

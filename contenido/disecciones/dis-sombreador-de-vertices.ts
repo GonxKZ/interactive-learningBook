@@ -15,7 +15,7 @@ const diseccion: Diseccion = {
   titulo: 'Un programa que se ejecuta una vez por vértice',
   pregunta: '¿De dónde sale cada dato y a dónde va?',
   gramatica: 'cpp',
-  texto: texto,
+  texto,
   seLee:
     'Para cada vértice, coge su posición y su color. Pasa el color como está. Pon la posición en el mundo, mírala desde la cámara, aplícale la perspectiva y deja el resultado para quien recorta.',
   tramos: {

@@ -1,0 +1,11 @@
+{
+  "id": "rx-fma-o-no",
+  "titulo": "La misma fuerza con la opción de siempre y con --fmad=false",
+  "archivo": "fuerza.cu",
+  "capas": [
+    { "id": "de-serie", "genera": "ptx" },
+    { "id": "sin-juntar", "genera": "ptx", "opciones": "--fmad=false" },
+    { "id": "sass-de-serie", "genera": "sass" },
+    { "id": "sass-sin-juntar", "genera": "sass", "opciones": "--fmad=false" }
+  ]
+}

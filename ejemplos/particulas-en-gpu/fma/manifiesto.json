@@ -1,0 +1,26 @@
+{
+  "id": "particulas-en-gpu/fma",
+  "titulo": "Una multiplicación y una suma, con dos redondeos o con uno",
+  "archivos": ["fuerza.cu", "redondeos.c", "cuenta.sh"],
+  "pasos": [
+    {
+      "id": "redondeos",
+      "titulo": "Un cuadrado y una suma, de las dos maneras",
+      "orden": "gcc -std=c23 -Wall -Wextra -ffp-contract=off redondeos.c -lm -o redondeos && ./redondeos",
+      "espera": { "clase": "exito", "salida": { "contiene": "con FMA        0.4000000358" } }
+    },
+    {
+      "id": "de-serie",
+      "titulo": "Lo que genera nvcc si no se le dice nada",
+      "orden": "bash cuenta.sh # nvcc",
+      "espera": { "clase": "exito", "salida": { "contiene": "fma.rn.f32" } }
+    },
+    {
+      "id": "sin-juntar",
+      "titulo": "Y con --fmad=false",
+      "orden": "bash cuenta.sh --fmad=false # nvcc",
+      "espera": { "clase": "exito", "salida": { "patron": "mul\\.rn\\.f32[^\\n]*\\nmul\\.rn\\.f32[^\\n]*\\nadd\\.rn\\.f32" } }
+    }
+  ],
+  "determinista": true
+}

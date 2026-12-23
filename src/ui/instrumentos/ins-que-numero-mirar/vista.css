@@ -107,6 +107,13 @@
     margin-inline-start: auto;
   }
 
+  /* En un teléfono no cabe al lado de los nombres. Con un máximo puesto, ya está encima de la regla. */
+  @container (width < 28rem) {
+    .numero-tope {
+      display: none;
+    }
+  }
+
   .numero-maquina,
   .numero-grupo {
     display: grid;

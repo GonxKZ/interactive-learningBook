@@ -206,14 +206,34 @@ function casiHuecos(filas: readonly (readonly Tramo[])[], huecos: readonly Hueco
   return casi;
 }
 
-/** Por dónde se puede doblar: detrás de la última letra de cada columna, con un blanco para que no quede pegada. */
+/**
+ * Por dónde se puede doblar: detrás de la última letra de cada columna, con un blanco para que no quede pegada. Si entre
+ * un doblez y el anterior solo hay letras en unas pocas filas, no es una columna. O es lo que sigue de la anterior
+ * («0.1 + 0.2» debajo de «0.1»), o una palabra de la cabecera de la siguiente, que se vería sin su número.
+ */
 function doblecesDe(filas: readonly string[], huecos: readonly Hueco[]): readonly number[] {
   const escritas = filas.filter((linea) => linea.trim() !== '').map((linea) => [...tramos(linea)]);
   const quitadasAntesDe = (columna: number): number =>
     huecos.filter(({ hasta }) => hasta <= columna).reduce((suma, hueco) => suma + sobranEn(hueco), 0);
-  const columnas = [...huecos.filter((hueco) => separa(hueco, escritas)), ...casiHuecos(escritas, huecos)];
-  const dobleces = columnas.map(({ desde }) => desde - quitadasAntesDe(desde) + 1);
-  return [...new Set(dobleces)].filter((aqui) => aqui > LO_QUE_SE_VE).sort((a, b) => a - b);
+  const candidatos = [...huecos.filter((hueco) => separa(hueco, escritas)), ...casiHuecos(escritas, huecos)]
+    .map(({ desde }) => desde)
+    .sort((a, b) => a - b);
+  const cortes: number[] = [];
+  for (const corte of candidatos) {
+    const anterior = cortes.at(-1) ?? 0;
+    const llenas = escritas.filter((fila) =>
+      fila.some((tramo) => !tramo.blanco && tramo.desde < corte && tramo.hasta > anterior),
+    );
+    if (2 * llenas.length > escritas.length) {
+      cortes.push(corte);
+      continue;
+    }
+    const sigueDeLaAnterior = llenas.every((fila) =>
+      fila.some((t) => t.blanco && t.desde === anterior && t.hasta === anterior + 1),
+    );
+    if (sigueDeLaAnterior && cortes.length > 0) cortes.splice(-1, 1, corte);
+  }
+  return cortes.map((corte) => corte - quitadasAntesDe(corte) + 1).filter((aqui) => aqui > LO_QUE_SE_VE);
 }
 
 /**

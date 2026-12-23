@@ -68,6 +68,17 @@ describe('lo que se junta y por dónde se dobla', () => {
     expect(tablaDe(pegadas)?.dobleces).toEqual([10, 15]);
   });
 
+  it('no se dobla dentro de una cabecera de varias palabras, que se quedaría sin su número', () => {
+    const lineas = [
+      'claves        p   punteros por clave   tope',
+      '1000       0.50                 2.04   21.9',
+      '1000000    0.50                 2.00   41.9',
+      '1000       0.25                 1.37   21.3',
+    ];
+    // Detrás de «p» y detrás de «clave», no entre «punteros» y «por».
+    expect(tablaDe(lineas)?.dobleces).toEqual([14, 34]);
+  });
+
   it('una sola fila más larga no esconde las columnas de las demás', () => {
     const regiones = Array.from({ length: 9 }, (_, i) => `7ffff7c0000${i} r--p 00000000 103:04      libc`);
     const tabla = tablaDe([...regiones, 'ffffffffff600 --xp 00000000 00:00       [vsyscall]']);

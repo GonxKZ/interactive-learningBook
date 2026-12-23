@@ -383,3 +383,139 @@ test('en la página de los mitos está rasgado el que ya se ha puesto a prueba, 
   }
   expect(otros.length).toBeGreaterThan(0);
 });
+
+const piedras = (page: Page) => page.locator('.glo-piedra:visible');
+const letrero = (page: Page) => page.locator('.glo-muro__letrero');
+
+test('al quitar una piedra del muro se caen las que descansan en ella, y al devolverla vuelven', async ({
+  page,
+}) => {
+  await abrir(page, 1366);
+  const invitacion = await letrero(page).textContent();
+  const sobre = await piedras(page).evaluateAll((todas: HTMLElement[]) =>
+    todas.map(({ dataset }) => [dataset['piedra'] ?? '', dataset['sobre'] ?? ''] as const),
+  );
+  const [cimiento = ''] = sobre.find(([, suya]) => suya === '') ?? [];
+  const encima = new Set([cimiento]);
+  for (let antes = 0; antes < encima.size;) {
+    antes = encima.size;
+    for (const [id, suya] of sobre) if (encima.has(suya)) encima.add(id);
+  }
+  encima.delete(cimiento);
+  expect(encima.size).toBeGreaterThan(1);
+
+  const quitada = page.locator(`[data-piedra="${cimiento}"]`);
+  await quitada.click();
+  await expect(quitada).toHaveAttribute('aria-pressed', 'true');
+  await expect(letrero(page)).toContainText('no se entiende');
+  const caidas = (): Promise<readonly string[]> =>
+    page
+      .locator('.glo-piedra:disabled')
+      .evaluateAll((todas: HTMLElement[]) => todas.map(({ dataset }) => dataset['piedra'] ?? ''));
+  expect(new Set(await caidas())).toEqual(encima);
+  // Se ha tocado un dibujo, y no la hoja.
+  await expect(page.locator('.portadilla')).toBeInViewport();
+
+  await quitada.click();
+  expect(await caidas()).toEqual([]);
+  await expect(letrero(page)).toHaveText(invitacion ?? '');
+  // Y cada una acaba donde estaba.
+  await expect
+    .poll(() =>
+      piedras(page).evaluateAll(
+        (todas) =>
+          todas.filter((una) => {
+            const [caja, cara] = [una, una.firstElementChild ?? una].map((cual) =>
+              cual.getBoundingClientRect(),
+            );
+            return Math.abs((caja?.y ?? 0) - (cara?.y ?? 9)) > 0.5;
+          }).length,
+      ),
+    )
+    .toBe(0);
+});
+
+test('los dos grabados caben en su portadilla: ni la parten ni se les sale una letra', async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const [ancho, alto] of [
+    [320, 640],
+    [390, 844],
+    [768, 1024],
+    [844, 390],
+    [1366, 768],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width: ancho, height: alto });
+    for (const direccion of ['glosario', 'mitos']) {
+      await page.goto(`${servidor.origen}/${direccion}/`);
+      await expect(page.locator('[data-libro][data-abierto]')).toBeAttached();
+      await page.evaluate(() => document.fonts.ready);
+      const mal = await page.evaluate(() => {
+        const portadilla = document.querySelector('.portadilla');
+        const [caja, otra] = portadilla?.getClientRects() ?? [];
+        if (caja === undefined || otra !== undefined) return ['la portadilla se ha partido'];
+        const fuera = [
+          ...document.querySelectorAll<HTMLElement>(
+            '.glo-piedra, .glo-muro__letrero, .mit-ventana__mesa, .mit-ventana__texto > *',
+          ),
+        ].filter((una) => {
+          const { left, right, top, bottom, width } = una.getBoundingClientRect();
+          if (width === 0) return false;
+          return (
+            left < caja.left - 1 || right > caja.right + 1 || top < caja.top - 1 || bottom > caja.bottom + 1
+          );
+        });
+        const textos = [
+          ...document.querySelectorAll<HTMLElement>('.glo-piedra__nombre, .mit-ventana__texto > *'),
+        ].filter(
+          (una) =>
+            una.scrollWidth > una.clientWidth + 1 ||
+            una.offsetHeight > (una.offsetParent?.clientHeight ?? Infinity),
+        );
+        const antes = [...document.querySelectorAll('.portadilla > p')].at(-1)?.getBoundingClientRect();
+        const obra = document
+          .querySelector('.glo-muro__letrero, .mit-ventana__todo')
+          ?.getBoundingClientRect();
+        const pisado = obra !== undefined && obra.height > 0 && obra.top < (antes?.bottom ?? 0) - 1;
+        return [...fuera, ...textos]
+          .map((una) => una.textContent.trim())
+          .concat(pisado ? ['pisa el texto'] : []);
+      });
+      expect(mal, `${direccion}, ${String(ancho)} × ${String(alto)}`).toEqual([]);
+    }
+  }
+});
+
+test('la ventana de las sumas se lleva con el dedo y con el teclado, y el papel se quita', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}/mitos/`);
+  await expect(page.locator('[data-libro][data-abierto]')).toBeAttached();
+  const [suma, juicio] = [page.locator('[data-suma]'), page.locator('[data-juicio]')];
+  await expect(juicio).toContainText('Aquí acierta');
+
+  const caja = await page.locator('[data-mesa]').boundingBox();
+  if (caja === null) throw new Error('No se ve la tabla');
+  await page.mouse.move(caja.x + caja.width * 0.1, caja.y + caja.height * 0.9);
+  await page.mouse.down();
+  await page.mouse.move(caja.x + caja.width * 0.8, caja.y + caja.height * 0.2, { steps: 5 });
+  await page.mouse.up();
+  await expect(suma).toHaveText('204 + 204 = 152');
+  await expect(juicio).toHaveText('Aquí falla: 408 no cabe en un byte, y se guarda 408 − 256.');
+
+  const primero = page.getByRole('slider', { name: 'El primer número' });
+  await primero.focus();
+  await page.keyboard.press('Home');
+  await expect(suma).toHaveText('0 + 204 = 204');
+  await expect(juicio).toHaveText('Aquí acierta.');
+  // Las flechas mueven la ventana, y no la hoja.
+  await page.keyboard.press('ArrowRight');
+  await expect(suma).toHaveText('1 + 204 = 205');
+  await expect(page.locator('.portadilla')).toBeInViewport();
+
+  await page.getByRole('button', { name: 'Quitar el papel' }).click();
+  await expect(juicio).toContainText('32 640 de las 65 536');
+  await page.getByRole('button', { name: 'Volver a taparla' }).click();
+  await expect(juicio).toHaveText('Aquí acierta.');
+});

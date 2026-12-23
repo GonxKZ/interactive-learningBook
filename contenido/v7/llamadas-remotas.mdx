@@ -140,7 +140,9 @@ Para ver qué se puede prometer con todo esto, hemos probado todo lo que les pue
 
 <Salida ejemplo="llamadas-remotas/protocolo" paso="todas" />
 
-En el primer bloque, si hay respuesta, la función se ha ejecutado una vez. Si no la hay se ha ejecutado una o ninguna, y no se dice cuál. Las que no se han hecho son casi la mitad porque, si el servidor se apaga antes de la compra de Bea, su cabo sigue usando el identificador viejo y se la rechazan siempre. Un programa de verdad volvería a preguntar por la interfaz. Es palabra por palabra lo que prometen Birrell y Nelson <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 13" />. Se suele abreviar en «exactamente una vez», y al abreviar se pierde la mitad que importa.
+En el primer bloque, si hay respuesta, la función se ha ejecutado una vez. Si no la hay se ha ejecutado una o ninguna, y no se dice cuál. Es palabra por palabra lo que prometen Birrell y Nelson <F id="16_pap_1984_birrell_nelson_implementing_remote_procedure_calls" en="p. 13" />. Se suele abreviar en «exactamente una vez», y al abreviar se pierde la mitad que importa.
+
+Las que no se han hecho son casi la mitad. Si el servidor se apaga antes de la compra de Bea, su cabo sigue usando el identificador viejo y se la rechazan siempre. Un programa de verdad volvería a preguntar por la interfaz.
 
 En los otros dos bloques falta una pieza, y hay compras que contestan bien y se han hecho varias veces. Sin la tabla, una llega a hacerse ocho.
 
@@ -522,7 +524,7 @@ Dani tiene la butaca 1, que es de Ana, y no se ha vendido ninguna entrada para �
 
 Jugando con los tiempos sale otro más. Si el cliente vuelve cuando el servidor ya ha tirado el resultado, a la llamada de Dani le contestan con acuses, como si la función siguiera en marcha, y él espera varios minutos antes de darse por vencido.
 
-Con el identificador de conversación, la llamada de Dani se compara como más nueva que cualquiera de las de antes, y las dos cosas dejan de pasar.
+Con el identificador de conversación, la llamada de Dani se compara como más nueva que cualquiera de las de antes, y ninguna de las tres cosas puede pasar.
 
 </Solucion>
 

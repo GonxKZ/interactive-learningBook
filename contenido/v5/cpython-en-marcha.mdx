@@ -70,7 +70,11 @@ Esa secuencia se corta por los saltos y se convierte en un <T id="grafo-de-flujo
 
 <Salida ejemplo="cpython-en-marcha/etapas" paso="bytecode" />
 
-De 17 instrucciones quedan 12. La cuenta `2 * 3` ya está hecha, y es el 6 de `LOAD_SMALL_INT`. El `return None` ha desaparecido porque no se podía llegar a él, y de las constantes solo queda la del `/ 2`, aunque ya nadie la usa.
+De 17 instrucciones quedan 12. La cuenta `2 * 3` ya está hecha, y es el 6 de `LOAD_SMALL_INT`. El `return None` ha desaparecido porque no se podía llegar a él. Y de las constantes solo queda la primera, un 2 que ya nadie usa. Ese sitio se conserva aunque sobre, porque ahí iría el texto de ayuda de la función si lo tuviera.
+
+CPython guarda de cada instrucción el trozo de archivo del que salió, y con eso puede señalar el sitio exacto cuando hay un error. Aquí está el bytecode del archivo entero unido a su código. Toca `2 * 3` y verás en qué se ha quedado. Las primeras instrucciones son las de fuera de la función, que hacen el objeto función y le ponen el nombre `mitad`:
+
+<RayosX id="rx-mitad-en-bytecode" />
 
 <Lamina id="lam-de-texto-a-bytecode" />
 
@@ -128,7 +132,7 @@ Con esas seis instrucciones se puede escribir un intérprete en Python que ejecu
 
 El orden al sacar importa. El último que entró es el de la derecha de la operación, y por eso `derecha` se saca primero. Con una multiplicación no se notaría, y con una división, sí.
 
-El de verdad tiene un caso por cada instrucción que existe y no se escribe a mano. Sale de un archivo, `bytecodes.c`, donde cada una dice qué saca de la pila y qué deja. Para saltar de un caso a otro usa `switch`, o goto calculado si el compilador lo permite, que es lo que comparaba el <C id="maquina-virtual">capítulo de la máquina virtual</C>.
+El de verdad tiene un caso por cada instrucción que existe y no se escribe a mano. Sale de un archivo, `bytecodes.c`, donde cada una dice qué saca de la pila y qué deja. Para saltar de un caso a otro usa `switch`, o goto calculado si el compilador lo permite, que es lo que comparaba el <C id="maquina-virtual">capítulo de la máquina virtual</C>. La 3.14 trae una tercera manera, que hay que pedir al construir CPython y que de momento necesita Clang 19. Cada instrucción es una función pequeña de C, y lo último que hace es saltar a la de la siguiente <F id="python-2025-novedades-3-14" en="«A new type of interpreter»" />.
 
 ## A la segunda llamada, la suma cambia
 
@@ -189,7 +193,7 @@ Donde más se gana es con los campos. Para leer `p.x` hay que buscar `"x"` en la
 
 <Salida ejemplo="cpython-en-marcha/cache" paso="ejecutar" />
 
-El 32 y el 24 los conoces. En <C id="pyobject">En CPython todo es un PyObject</C>, leyendo la memoria de una partícula, `x` estaba 32 bytes detrás del comienzo del objeto y `v`, 24. La instrucción se ha apuntado eso. Con ello, `p.x` consiste en mirar si `p` es de la clase de siempre y, si lo es, leer ocho bytes en `p` más 32. `dis` llama `keys_version` a ese campo porque otras instrucciones de la familia guardan ahí otra cosa.
+El 32 y el 24 los conoces. En <C id="pyobject">En CPython todo es un PyObject</C>, leyendo la memoria de una partícula, `x` estaba 32 bytes detrás del comienzo del objeto y `v`, 24. La instrucción se ha apuntado eso. Con ello, `p.x` consiste en mirar si `p` es de la clase de siempre y si guarda sus campos dentro de él. Si es así, basta con leer ocho bytes en `p` más 32. `dis` llama `keys_version` a ese campo porque otras instrucciones de la familia guardan ahí otra cosa.
 
 Lo de «la clase de siempre» se comprueba con un número. Cada clase tiene una versión, y la instrucción recuerda la que vio <F id="cpython-2026-bytecodes-c-3-14-4" en="`LOAD_ATTR_INSTANCE_VALUE`" />. <Epi c="observacion">Si alguien le pone un campo nuevo a la clase, la versión que tenía deja de valer, y lo apuntado con ella, también.</Epi>
 
@@ -276,7 +280,7 @@ Un hilo que quiere el GIL espera 5 milisegundos y, si no lo ha conseguido, deja 
 
 ### Dónde puede entrar otro hilo
 
-Cada cuánto la mira importa mucho. No lo hace después de cada instrucción. La mira al empezar una función, al volver al principio de un bucle y después de algunas llamadas <F id="cpython-2026-bytecodes-c-3-14-4" en="`_CHECK_PERIODIC`" />. Entre esos sitios, si no se llama a nada que suelte el GIL por su cuenta, no entra nadie.
+Cada cuánto la mira importa mucho. No lo hace después de cada instrucción. La mira al empezar una función, al reanudar un generador, al volver al principio de un bucle y después de algunas llamadas <F id="cpython-2026-bytecodes-c-3-14-4" en="`_CHECK_PERIODIC` y `_CHECK_PERIODIC_IF_NOT_YIELD_FROM`" />. Entre esos sitios, si no se llama a nada que suelte el GIL por su cuenta, no entra nadie.
 
 Estas dos funciones suman uno a un contador, muchas veces. En la segunda, el uno lo da una función:
 
@@ -298,7 +302,7 @@ Cuatro hilos ejecutan cada una 300 000 veces con el mismo contador, así que t
 
 En `contador.valor + uno()`, primero se lee el contador y se deja en la pila. Después se llama a `uno`, y al empezar una función se mira la marca. Si alguien la ha puesto, este hilo se para ahí, con un número viejo en su pila. Los otros tres suman durante unos milisegundos, miles y miles de veces. Cuando este vuelve, le suma uno a su número viejo y lo escribe encima de todo lo que han hecho.
 
-En `contador.valor += 1`, entre la lectura y la escritura no hay ninguna función de Python ni ninguna vuelta de bucle, y el hilo no puede pararse en medio. Mucha gente enseña este ejemplo para demostrar que los hilos pierden sumas, y con la versión 3.14.4 no pierde ninguna. No te fíes por eso. Nadie ha prometido que vaya a seguir siendo así, y basta con que `valor` sea una propiedad, que al leerla llama a una función. Con el mismo bucle y los mismos hilos, se pierde cerca de la mitad:
+En `contador.valor += 1`, entre la lectura y la escritura no hay ninguno de esos sitios, y el hilo no puede pararse en medio. Mucha gente enseña este ejemplo para demostrar que los hilos pierden sumas, y con la versión 3.14.4 no pierde ninguna. No te fíes por eso. Nadie ha prometido que vaya a seguir siendo así, y basta con que `valor` sea una propiedad, que al leerla llama a una función. Con el mismo bucle y los mismos hilos, se pierde cerca de la mitad:
 
 <Salida ejemplo="cpython-en-marcha/gil" paso="propiedad" />
 
@@ -330,7 +334,7 @@ Esperar no es ejecutar bytecode. Antes de pedir algo que puede tardar, como leer
 
 Algunas bibliotecas escritas en C hacen lo mismo durante una cuenta larga, si en ella no tocan objetos de Python. Comprimir o calcular el resumen criptográfico de un archivo son dos de los ejemplos que da la documentación. Con ellas, cuatro hilos sí usan cuatro núcleos.
 
-Para cuentas largas escritas en Python queda usar varios procesos. Cada uno tiene su intérprete y su GIL. A cambio no comparten los objetos, y lo que tengan que decirse hay que copiarlo.
+Para cuentas largas escritas en Python hay dos salidas, y las dos consisten en tener más de un GIL. La de siempre es usar varios procesos, cada uno con su intérprete. La otra es poner varios intérpretes en el mismo proceso. Desde la 3.12 cada uno puede tener su GIL, y la 3.14 trae el módulo `concurrent.interpreters` para usarlos sin escribir C <F id="python-2025-novedades-3-14" en="«PEP 734»" />. Gastan menos que los procesos, aunque muchas bibliotecas en C todavía no funcionan con ellos. En los dos casos los objetos no se comparten, y casi todo lo que tengan que decirse hay que copiarlo.
 
 ## Qué hay que cambiar para quitar el GIL
 
@@ -385,14 +389,14 @@ Sobre cuánto se gana, lo que dice la lista de novedades de la 3.14 es que, seg�
 |---|---|---|
 | Cuándo se compila a bytecode | Al importar o al lanzar el programa | Antes, con `javac` |
 | Qué hace con un sitio que se repite | Cambia una instrucción por otra | Traduce el método a código máquina |
-| Dónde lo apunta | En el propio bytecode, al lado de la instrucción | En una ficha aparte para cada método |
-| Cuándo empieza | A la segunda ejecución | Cuando el método se ha usado mucho |
+| Qué apunta | El tipo que ha visto y dónde estaba lo que buscaba | Cuántas veces se entra en cada método y da vueltas cada bucle, y qué tipos llegan a cada llamada |
+| Cuándo empieza | A la segunda ejecución | Cuando esa cuenta pasa de un umbral |
 | Qué pasa si se equivoca | Hace el caso general y sigue | Abandona ese código y vuelve al intérprete |
 | Cuántos hilos ejecutan a la vez | Uno, si lleva GIL | Los que haya |
 
 </Comparativa>
 
-Lo de HotSpot está en <C id="compilacion-jit">el capítulo de la compilación JIT</C>. Traducir un método cuesta mucho más que cambiar una instrucción, y por eso HotSpot espera a tener motivos. CPython puede permitirse probar a la segunda y rectificar después. Es lo que buscaban los autores de PEP 659, que un programa corto también lo note <F id="09-2021-pep-0659-specializing-adaptive-interpreter" en="«Motivation»" />.
+La columna de HotSpot sale de los artículos en los que sus autores contaron cómo eran sus dos compiladores <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§2" /> <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="§2.6" />, y con más detalle está en <C id="compilacion-jit">el capítulo de la compilación JIT</C>. Traducir un método cuesta mucho más que cambiar una instrucción, y por eso HotSpot espera a tener motivos. CPython puede permitirse probar a la segunda y rectificar después. Es lo que buscaban los autores de PEP 659, que un programa corto también lo note <F id="09-2021-pep-0659-specializing-adaptive-interpreter" en="«Motivation»" />.
 
 Con el código ya traducido, Java va a seguir siendo bastante más rápido en un bucle con cuentas. Ahí no hay ninguna instrucción que leer ni un objeto por cada número. Cada vuelta de `total += i * i` en Python hace objetos nuevos para `i`, para el producto y para el total en cuanto pasan de 256, por muy especializadas que estén las dos operaciones.
 
@@ -501,9 +505,9 @@ Mira en cada caso qué es lo que solo puede hacer uno a la vez. Si son 200 ms po
 |---|---|---|
 | Un hilo | 3,3 por segundo | 3,3 |
 | Muchos hilos | 5 | 20 |
-| Cuatro procesos con varios hilos | 20 | 20 |
+| Cuatro procesos o cuatro intérpretes, con varios hilos | 20 | 20 |
 
-Con un hilo, cada foto son 300 ms. Con muchos, las descargas se solapan, pero los 200 ms de cuentas necesitan el GIL y van de uno en uno. Con cuatro procesos hay cuatro GIL. Y si la cuenta la hace C sin el GIL, los hilos llegan a los cuatro núcleos ellos solos.
+Con un hilo, cada foto son 300 ms. Con muchos, las descargas se solapan, pero los 200 ms de cuentas necesitan el GIL y van de uno en uno. Con cuatro procesos, o con cuatro intérpretes en uno, hay cuatro GIL. Y si la cuenta la hace C sin el GIL, los hilos llegan a los cuatro núcleos ellos solos.
 
 Yo empezaría por mirar si hay una biblioteca que lo haga en C, porque además es fácil que tarde bastante menos de 200 ms, y con ella usaría hilos en un solo proceso. Si la cuenta tiene que ser en Python, procesos, sabiendo que cada uno tendrá su copia de lo que carguen.
 

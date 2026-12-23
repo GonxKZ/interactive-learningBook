@@ -32,7 +32,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     fotogramas: [0, 4, 8, 12, 16],
     prediccion: {
       segun: 'las-dos-historias',
-      pregunta: 'Por cada cien elementos que mueve el primero, ¿cuántos mueve el que deja huecos?',
+      pregunta: '¿Cuántos elementos mueve el que deja huecos por cada cien que mueve el otro?',
       opciones: ['Menos de 35', 'Entre 35 y 75', 'Más de 75'],
       correcta: (historias) => tramo(deCadaCien(historias), [35, 75]),
       explicacion: ([sin, con]) =>

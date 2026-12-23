@@ -25,7 +25,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     fotogramas: [0, 1, 2, 3, 10],
     prediccion: {
       segun: 'las-dos-historias',
-      pregunta: 'El array mira diez casillas. ¿Por cuántos árboles pasa el otro?',
+      pregunta: '¿Por cuántos árboles pasa el otro, si el array mira diez casillas?',
       opciones: ['Uno', 'Dos o tres', 'Más de tres'],
       correcta: ([, arbol]) => tramo(arbol.estado.miradas.length, [2, 4]),
       explicacion: ([array, arbol]) =>

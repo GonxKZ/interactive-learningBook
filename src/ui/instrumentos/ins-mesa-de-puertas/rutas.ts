@@ -336,6 +336,40 @@ export function apreturas(ramales: readonly Ramal[]): number {
   return cuantas / 2;
 }
 
+/**
+ * Dónde se puede escribir lo que lleva un cable: en un trozo recto, lo más lejos que se pueda de los demás cables y, a
+ * igualdad, en medio. `null` si no hay ningún trozo con sitio.
+ */
+export function dondeEscribir(ramales: readonly Ramal[], ajenos: ReadonlySet<string>): Punto | null {
+  let mejor: { readonly en: Punto; readonly pega: number } | null = null;
+  for (const { puntos } of ramales) {
+    let principio = 0;
+    for (const lugar of puntos.keys()) {
+      const [previo, siguiente] = [puntos[lugar - 1], puntos[lugar + 1]];
+      const gira =
+        siguiente === undefined ||
+        (previo !== undefined && previo[0] !== siguiente[0] && previo[1] !== siguiente[1]);
+      if (!gira) continue;
+      const largo = lugar - principio;
+      for (let en = principio + 1; en < lugar && largo > 3; en += 1) {
+        const sitio = puntos[en];
+        if (sitio === undefined) continue;
+        const cerca = [-1, 0, 1].flatMap((dx) =>
+          [-1, 0, 1].filter((dy) => ajenos.has(claveDe([sitio[0] + dx, sitio[1] + dy]))),
+        ).length;
+        const pega = cerca * 10 + Math.abs(en - (principio + lugar) / 2) - largo / 10;
+        if (mejor === null || pega < mejor.pega) mejor = { en: sitio, pega };
+      }
+      principio = lugar;
+    }
+  }
+  return mejor?.en ?? null;
+}
+
+/** Los puntos por los que pasan los cables de otros hilos. */
+export const puntosAjenos = (ramales: readonly Ramal[], red: string): ReadonlySet<string> =>
+  new Set(ramales.flatMap((ramal) => (ramal.red === red ? [] : ramal.puntos.map(claveDe))));
+
 /** Un trozo de cable entre dos empalmes, escrito desde el lado por el que le llega la corriente. */
 export interface Tramo {
   readonly puntos: readonly Punto[];

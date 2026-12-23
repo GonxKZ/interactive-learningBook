@@ -25,11 +25,12 @@ import {
   type Tablero,
 } from '../../circuitos/red.ts';
 import { entradasDeFila, filasDe } from '../../circuitos/tabla.ts';
+import { voltios } from '../../circuitos/tension.ts';
 import type { Motor, Narracion, Transicion } from '../../laboratorios/nucleo/motor.ts';
 import { cajonDe, ENTRADAS_CON_TABLA, redDe } from './circuito.ts';
 import { decirToma, nivelDeHilo, nombrarHilo } from './nombres.ts';
 import { decirFila, examinar, gasta, hayMandosAMedias, PACIENCIA, piezas, TABLA } from './piezas.ts';
-import { decirCambio, enumerar, NO_SE_SABE, nombreDeClase, voltios } from './textos.ts';
+import { decirCambio, enumerar, NO_SE_SABE, nombreDeClase } from './textos.ts';
 import type { Accion, Configuracion, Estado, Leido, Suceso } from './tipos.ts';
 
 export const COLUMNAS = 24;

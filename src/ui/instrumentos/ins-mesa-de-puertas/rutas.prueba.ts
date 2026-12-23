@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apreturas, cruces, flujos, orientar, tender } from './rutas.ts';
+import { apreturas, cruces, dondeEscribir, flujos, orientar, puntosAjenos, tender } from './rutas.ts';
 import type { Grupo, Problema, Punto, Ramal } from './rutas.ts';
 
 const grupo = (red: string, ...puntos: readonly Punto[]): Grupo => ({ red, puntos });
@@ -139,5 +139,36 @@ describe('orientar', () => {
     expect(porFinal.get('2 0')).toBe(1);
     expect(porFinal.get('4 0')).toBe(1);
     expect(porFinal.get('2 2')).toBeCloseTo(0);
+  });
+});
+
+describe('dondeEscribir', () => {
+  const recto = (red: string, y: number, largo: number): Ramal => ({
+    id: red,
+    red,
+    puntos: Array.from({ length: largo + 1 }, (_, x): Punto => [x, y]),
+    aLaFuerza: false,
+  });
+
+  it('en medio de un trozo recto, si no hay nada cerca', () => {
+    expect(dondeEscribir([recto('a', 0, 8)], new Set())).toEqual([4, 0]);
+  });
+
+  it('lejos de los demás cables', () => {
+    const cruza: Ramal = {
+      ...recto('b', 0, 0),
+      puntos: [
+        [4, -1],
+        [4, 0],
+        [4, 1],
+      ],
+    };
+    const ramales = [recto('a', 0, 8), cruza];
+    const en = dondeEscribir(ramales.slice(0, 1), puntosAjenos(ramales, 'a'));
+    expect(Math.abs((en?.[0] ?? 4) - 4)).toBeGreaterThan(1);
+  });
+
+  it('en un cable corto no hay sitio', () => {
+    expect(dondeEscribir([recto('a', 0, 3)], new Set())).toBeNull();
   });
 });

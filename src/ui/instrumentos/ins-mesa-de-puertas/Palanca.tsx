@@ -38,6 +38,7 @@ export function Palanca({ puerto, mv, suelta = false, enPapel = false, poner }: 
     '--x': en[0] * PISTA + (dx ?? 0),
     '--y': en[1] * PISTA + (dy ?? 0),
     '--sube': visto / TENSIONES.vdd,
+    '--largo': nombre.length,
   };
   const cambiar = (): void => {
     poner?.(mv >= TENSIONES.vdd / 2 ? 0 : TENSIONES.vdd);

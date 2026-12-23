@@ -4,7 +4,8 @@
  */
 import type { ReactNode } from 'react';
 import { GND, VDD, type Nodo } from '#dominio/circuitos/red.ts';
-import { cifra, voltios } from '#dominio/instrumentos/ins-mesa-de-puertas/textos.ts';
+import { voltios } from '#dominio/circuitos/tension.ts';
+import { cifra } from '#dominio/instrumentos/ins-mesa-de-puertas/textos.ts';
 import type { AtributosDePieza } from '../../laboratorio/vista.ts';
 import { aspectoDe } from './corriente.ts';
 import type { Aspecto } from './corriente.ts';
@@ -13,8 +14,8 @@ import { PISTA, trazo } from './geometria.ts';
 import type { Plano, Puerto } from './geometria.ts';
 import { bitEn, hilosDe, loQueEntra, nodoEn, origenDe } from './mirada.ts';
 import type { Cambio, HiloEnTablero, Mirada } from './mirada.ts';
-import { flujos, orientar } from './rutas.ts';
-import type { Punto, Tramo } from './rutas.ts';
+import { dondeEscribir, flujos, orientar, puntosAjenos } from './rutas.ts';
+import type { Punto } from './rutas.ts';
 
 export type Tocable = (id: string) => AtributosDePieza;
 
@@ -46,27 +47,6 @@ export function Relleno({ d, aspecto: { lleno, como }, tramo }: PropsDeRelleno) 
       )}
     </g>
   );
-}
-
-/** El punto de en medio del trozo recto más largo, si hay sitio para escribir encima. */
-function dondeEscribir(tramos: readonly Tramo[]): Punto | null {
-  let mejor: { readonly en: Punto | null; readonly largo: number } = { en: null, largo: 3 };
-  for (const { puntos } of tramos) {
-    let principio = 0;
-    puntos.forEach((punto, lugar) => {
-      const [previo, siguiente] = [puntos[lugar - 1], puntos[lugar + 1]];
-      const gira =
-        siguiente === undefined ||
-        (previo !== undefined && previo[0] !== siguiente[0] && previo[1] !== siguiente[1]);
-      if (!gira) return;
-      const uno = puntos[principio];
-      const largo = lugar - principio;
-      if (uno !== undefined && largo > mejor.largo)
-        mejor = { en: [(uno[0] + punto[0]) / 2, (uno[1] + punto[1]) / 2], largo };
-      principio = lugar;
-    });
-  }
-  return mejor.en;
 }
 
 /** La flecha de la corriente, en medio de un tramo. */
@@ -131,10 +111,9 @@ interface PropsDeHilo {
   readonly hilo: HiloEnTablero;
   /** El letrero de este hilo, si es una salida. */
   readonly letrero: Puerto | undefined;
-  readonly conCifra: boolean;
 }
 
-function Hilo({ mirada, ruta, hilo, letrero, conCifra }: PropsDeHilo) {
+function Hilo({ mirada, ruta, hilo, letrero }: PropsDeHilo) {
   const { nodo, ramales, tomas } = hilo;
   const lectura = mirada.estado.lecturas[nodo];
   const aspecto = aspectoDe(lectura);
@@ -158,7 +137,6 @@ function Hilo({ mirada, ruta, hilo, letrero, conCifra }: PropsDeHilo) {
         todos.findIndex((otro) => otro[0] === punto[0] && otro[1] === punto[1]) === lugar &&
         !tomas.some(({ en }) => en[0] === punto[0] && en[1] === punto[1]),
     );
-  const cartel = conCifra && letrero === undefined ? dondeEscribir(tramos) : null;
   const sueltas = ramales.length === 0 ? tomas : [];
   return (
     <>
@@ -200,18 +178,6 @@ function Hilo({ mirada, ruta, hilo, letrero, conCifra }: PropsDeHilo) {
       {sueltas.map(({ terminal, en: [x, y] }) => (
         <circle key={terminal} className="puertas__ojal" cx={x * PISTA} cy={y * PISTA} r={4} />
       ))}
-      {cartel !== null && (
-        <g
-          transform={`translate(${cartel[0] * PISTA} ${cartel[1] * PISTA})`}
-          data-como={aspecto.como}
-          data-pendiente={mirada.pendientes.has(nodo) ? '' : undefined}
-        >
-          <circle className="puertas__etiqueta" r={8.5} />
-          <text className="puertas__bit" data-valor>
-            {cifra(bitEn(mirada, nodo))}
-          </text>
-        </g>
-      )}
       {letrero !== undefined && <Letrero mirada={mirada} nodo={nodo} puerto={letrero} />}
     </>
   );
@@ -293,14 +259,7 @@ export function Hilos({ mirada, ruta, plano, pieza, conLetreros }: Props) {
   const puertos = new Set(plano.entradas.map(({ nombre }) => nodoEn(mirada, ruta, nombre)));
   const hilos = hilosDe(mirada, ruta, plano);
   const deCadaUno = (hilo: HiloEnTablero) => (
-    <Hilo
-      key={hilo.nodo}
-      mirada={mirada}
-      ruta={ruta}
-      hilo={hilo}
-      letrero={letreros.get(hilo.nodo)}
-      conCifra={conCajas && !puertos.has(hilo.nodo)}
-    />
+    <Hilo key={hilo.nodo} mirada={mirada} ruta={ruta} hilo={hilo} letrero={letreros.get(hilo.nodo)} />
   );
   return (
     <>
@@ -316,7 +275,37 @@ export function Hilos({ mirada, ruta, plano, pieza, conLetreros }: Props) {
             {deCadaUno(hilo)}
           </g>
         ))}
+      {conCajas &&
+        hilos
+          .filter(({ nodo }) => ![VDD, GND].includes(nodo) && !puertos.has(nodo) && !letreros.has(nodo))
+          .map((hilo) => <Cartel key={hilo.nodo} mirada={mirada} hilo={hilo} plano={plano} />)}
     </>
+  );
+}
+
+/** Lo que lleva un hilo entre dos cajas, escrito encima de todos los cables. */
+function Cartel({
+  mirada,
+  hilo: { nodo, ramales },
+  plano,
+}: {
+  readonly mirada: Mirada;
+  readonly hilo: HiloEnTablero;
+  readonly plano: Plano;
+}) {
+  const [primero] = ramales;
+  const en = primero === undefined ? null : dondeEscribir(ramales, puntosAjenos(plano.ramales, primero.red));
+  if (en === null) return null;
+  return (
+    <g
+      className="puertas__cartel"
+      transform={`translate(${en[0] * PISTA} ${en[1] * PISTA})`}
+      data-como={mirada.estado.lecturas[nodo]?.estado ?? 'al-aire'}
+      data-pendiente={mirada.pendientes.has(nodo) ? '' : undefined}
+    >
+      <circle className="puertas__etiqueta" r={8.5} />
+      <text className="puertas__bit">{cifra(bitEn(mirada, nodo))}</text>
+    </g>
   );
 }
 

@@ -261,6 +261,10 @@
     pointer-events: none;
   }
 
+  .puertas__cartel {
+    pointer-events: none;
+  }
+
   .puertas__etiqueta {
     fill: var(--papel-elevado);
     stroke: var(--tinta-secundaria);
@@ -502,7 +506,8 @@
 
   .puertas__palanca .puertas__nombre[data-largo] {
     font-family: var(--letra-interfaz);
-    letter-spacing: -0.04em;
+    /* Un nombre largo se estrecha hasta caber en la palanca. */
+    scale: min(1, 37 / (var(--largo) * var(--letra) * 0.54)) 1;
   }
 
   .puertas__ranura {

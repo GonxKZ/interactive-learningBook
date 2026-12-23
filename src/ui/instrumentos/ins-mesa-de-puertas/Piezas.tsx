@@ -189,7 +189,8 @@ function DeCaja({ mirada, ruta, colocada, pieza, abierta }: PropsDeCaja) {
   const suyo =
     cifra === undefined ? (/-(\d+)$/u.exec(puesta.id)?.[1] ?? puesta.id) : `${Number(cifra) + 1}.ª cifra`;
   const niega = silueta === null ? undefined : NIEGAN[silueta];
-  const textos = [...renglonesDe(nombre), ...(silueta === 'no' ? [] : [suyo])];
+  // Con su silueta basta la sigla, y «O exclusiva» no cabe dentro.
+  const textos = [...renglonesDe(silueta === 'xor' ? 'XOR' : nombre), ...(silueta === 'no' ? [] : [suyo])];
   return (
     <g
       className="puertas__caja"
@@ -208,7 +209,7 @@ function DeCaja({ mirada, ruta, colocada, pieza, abierta }: PropsDeCaja) {
         <text
           key={texto}
           className={lugar === textos.length - 1 && silueta !== 'no' ? 'puertas__rotulo' : 'puertas__titulo'}
-          x={silueta === 'no' ? -11 : silueta === 'caja' ? 0 : -3}
+          x={silueta === 'no' ? -9 : silueta === 'caja' ? 0 : -3}
           dy={`${(lugar - (textos.length - 1) / 2) * 0.95}em`}
         >
           {texto}

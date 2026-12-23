@@ -88,7 +88,19 @@ const SILUETAS: Readonly<Record<string, Silueta>> = {
 /** Un sumador recibe las cifras por arriba y pasa el acarreo a su izquierda, como al sumar en una cuenta. */
 const LADOS: Readonly<Record<string, Readonly<Record<string, Lado>>>> = {
   'sumador-completo': { a: 'arriba', b: 'arriba', c: 'derecha', s: 'abajo', acarreo: 'izquierda' },
+  'alu-1': { a: 'arriba', b: 'arriba', c: 'derecha', s: 'abajo', acarreo: 'izquierda' },
+  'mux-2': { a: 'arriba', b: 'arriba', elige: 'izquierda', s: 'abajo' },
 };
+
+/** Las cajas que cambian de lado las tomas en este tablero. Un multiplexor, solo si van varios en fila, por capas. */
+function deCuenta(piezas: readonly PiezaPuesta[]): ReadonlySet<string> {
+  const filas = Map.groupBy(
+    piezas.filter(({ clase }) => clase === 'mux-2'),
+    ({ en }) => en[1],
+  );
+  const porCapas = [...filas.values()].some((fila) => fila.length > 2);
+  return new Set(Object.keys(LADOS).filter((clase) => clase !== 'mux-2' || porCapas));
+}
 
 /** El rótulo de una caja, en renglones cortos. */
 export function renglonesDe(nombre: string): readonly string[] {
@@ -111,11 +123,11 @@ interface Hechura {
   readonly silueta: Silueta | null;
 }
 
-function hechuraDeCaja(clase: string, cajon: Cajon): Hechura {
+function hechuraDeCaja(clase: string, cajon: Cajon, girada: boolean): Hechura {
   const caja = cajon[clase];
   const { entradas = [], salidas = [] } = caja?.tablero ?? {};
   const silueta = SILUETAS[clase] ?? 'caja';
-  const lados = LADOS[clase] ?? {};
+  const lados = (girada ? LADOS[clase] : undefined) ?? {};
   const ladoDe = (puerto: string): Lado =>
     lados[puerto] ?? (entradas.includes(puerto) ? 'izquierda' : 'derecha');
   const porLado = Map.groupBy([...entradas, ...salidas], ladoDe);
@@ -145,11 +157,11 @@ function hechuraDeCaja(clase: string, cajon: Cajon): Hechura {
   return { medio: [ancho, alto], tomas, silueta };
 }
 
-function hechuraDe({ clase }: PiezaPuesta, cajon: Cajon): Hechura {
+function hechuraDe({ clase }: PiezaPuesta, cajon: Cajon, giradas: ReadonlySet<string>): Hechura {
   const arriba: Toma = { terminal: 'arriba', en: [0, -3], lado: 'arriba' };
   const abajo: Toma = { terminal: 'abajo', en: [0, 3], lado: 'abajo' };
   if (clase === RESISTENCIA) return { medio: [3, 2], tomas: [arriba, abajo], silueta: null };
-  if (!esInterruptor(clase)) return hechuraDeCaja(clase, cajon);
+  if (!esInterruptor(clase)) return hechuraDeCaja(clase, cajon, giradas.has(clase));
   return {
     medio: [3, 2],
     tomas: [{ terminal: 'mando', en: [-3, 0], lado: 'izquierda' }, arriba, abajo],
@@ -256,7 +268,8 @@ function colocar(
   holgura: number,
 ): Plano {
   const borde = { ...BORDE[bordes], paso: palancas.length > 0 ? BORDE.mandos.paso : BORDE[bordes].paso };
-  const fichas = piezas.map((puesta): Ficha => ({ puesta, hechura: hechuraDe(puesta, cajon) }));
+  const giradas = deCuenta(piezas);
+  const fichas = piezas.map((puesta): Ficha => ({ puesta, hechura: hechuraDe(puesta, cajon, giradas) }));
   const sueltos = fichas.filter(({ puesta }) => puesta.clase === 'nmos' || puesta.clase === 'pmos').length;
   /** Con transistores mandan las filas, porque van unos encima de otros; con cajas, las columnas. */
   const porFilas = sueltos > 0;
@@ -294,14 +307,16 @@ function colocar(
           .map(({ en, lado }) => ({ x: x + en[0], y: y + en[1], lado })),
       ),
     );
-  /** Una entrada se pone del lado por el que entra en la primera caja a la que llega. */
+  /** Una entrada se pone del lado por el que entra en sus cajas, si en todas es el mismo. */
   const ladoDe = (puerto: string, deSerie: Lado): Lado => {
-    const [primero, segundo] = destinosDe(puerto);
+    const destinos = destinosDe(puerto);
+    const [primero] = destinos;
+    const unanimes = destinos.every(({ lado }) => lado === primero?.lado) || primero?.lado === 'abajo';
     const dePieza = (porTerminal.get(puerto) ?? []).some((terminal) => {
       const clase = piezas.find(({ id }) => terminal.startsWith(`${id}/`))?.clase;
-      return clase !== undefined && LADOS[clase] !== undefined;
+      return clase !== undefined && giradas.has(clase);
     });
-    return primero !== undefined && segundo === undefined && dePieza ? primero.lado : deSerie;
+    return primero !== undefined && unanimes && dePieza ? primero.lado : deSerie;
   };
   const puertos = [
     ...entradas.map((nombre) => ({ nombre, lado: ladoDe(nombre, 'izquierda'), entra: true })),

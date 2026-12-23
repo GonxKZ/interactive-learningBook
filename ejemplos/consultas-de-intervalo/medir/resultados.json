@@ -1,0 +1,76 @@
+{
+  "id": "consultas-de-intervalo/medir",
+  "huella": "2245cc77d6616739af5fb2580da12be4f8b4a941e2ac862367ba3b6a4d596d8d",
+  "huellas": {
+    "manifiesto": "afb6dbdb418a0d021d754e52824b0a494933c192c3e46ce64b61482064775e76",
+    "archivos": [
+      {
+        "nombre": "medir.cpp",
+        "huella": "9093aededd5967b531768c0ee44dae9acc26d29530f77315e9fab54129f8b799"
+      },
+      {
+        "nombre": "arboles.h",
+        "huella": "39462823abb9096ed6188d9c7921c515fcde77eb16f0870735bbadbd74d83329"
+      },
+      {
+        "nombre": "ciclos.h",
+        "huella": "ddea829f7ea0758a087a4ed6c4f4dadd14277b104935fb7d79593ab5923dbd87"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:12:14.926Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.66
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fopenmp-simd -march=x86-64-v3 medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2^16 casillas, 256 KiB el de Fenwick\n  ciclos                  cambiar    sumar\n  Fenwick                      50       37\n  segmentos                    40      199\n  segmentos sin saltos         34       69\n2^20 casillas, 4096 KiB el de Fenwick\n  ciclos                  cambiar    sumar\n  Fenwick                     171       86\n  segmentos                   156      397\n  segmentos sin saltos        158      285\n2^24 casillas, 65536 KiB el de Fenwick\n  ciclos                  cambiar    sumar\n  Fenwick                     276      165\n  segmentos                   246      411\n  segmentos sin saltos        236      441\n",
+      "errores": ""
+    },
+    {
+      "id": "vueltas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fopenmp-simd -march=x86-64-v3 medir.cpp -o medir && ./medir vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1024 casillas, ciclos por cambio\n  posiciones al azar, 6 vueltas de media   37\n  al azar entre las que dan 6 vueltas      12\n",
+      "errores": ""
+    },
+    {
+      "id": "primeras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fopenmp-simd -march=x86-64-v3 medir.cpp -o medir && ./medir primeras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               líneas en el            con\ncasillas pasos mismo conjunto Fenwick huecos\n    2^14     7              5      46     53\n    2^15     8              6      48     56\n    2^16     9              7      51     59\n    2^17    10              8      55     60\n    2^18    11              9      76     63\n    2^19    12             10     116     69\n    2^20    13             11     154     72\n    2^21    14             12     220     99\n    2^22    15             13     272     79\n",
+      "errores": ""
+    },
+    {
+      "id": "todos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fopenmp-simd -march=x86-64-v3 medir.cpp -o medir && ./medir todos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2^16 casillas, 256 KiB el de Fenwick\n  ciclos                  cambiar    sumar\n  Fenwick                      47       35\n  Fenwick con huecos           67       37\n  segmentos                    36      197\n  segmentos sin saltos         40       48\n  nodos de 16                  26       10\n2^20 casillas, 4096 KiB el de Fenwick\n  ciclos                  cambiar    sumar\n  Fenwick                     174       93\n  Fenwick con huecos          129       73\n  segmentos                   147      378\n  segmentos sin saltos        150      284\n  nodos de 16                  71       47\n2^24 casillas, 65536 KiB el de Fenwick\n  ciclos                  cambiar    sumar\n  Fenwick                     285      184\n  Fenwick con huecos          216      167\n  segmentos                   220      414\n  segmentos sin saltos        243      430\n  nodos de 16                 170       77\n",
+      "errores": ""
+    },
+    {
+      "id": "pequenos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fopenmp-simd -march=x86-64-v3 medir.cpp -o medir && ./medir pequenos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos                    cambiar    sumar\n64 números\n  una lista                     2       47\n  Fenwick                      28       22\n256 números\n  una lista                     2       66\n  Fenwick                      29       25\n1024 números\n  una lista                     2      108\n  Fenwick                      35       26\n4096 números\n  una lista                     2      455\n  Fenwick                      38       28\n16384 números\n  una lista                     2     1679\n  Fenwick                      43       31\n",
+      "errores": ""
+    }
+  ]
+}

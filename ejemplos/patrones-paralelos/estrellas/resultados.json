@@ -1,0 +1,122 @@
+{
+  "id": "patrones-paralelos/estrellas",
+  "huella": "9f2fb15981d5eb22c0c9e146389843d13de72e11862dfdea2053f126c5dc5353",
+  "huellas": {
+    "manifiesto": "1cd1ebddfe22667536a37e85ce57215d467919cf303bfc5f9a739e778adedbf7",
+    "archivos": [
+      {
+        "nombre": "foto.hpp",
+        "huella": "95c4f8ae150aafd18c63db598494c8f099d4f665468e89320d9a6f220a806556"
+      },
+      {
+        "nombre": "fases.hpp",
+        "huella": "841167d7e5c3ceeb9c91168ffa96ca6ec512dec2ce8646f4041c9f2309fda0d5"
+      },
+      {
+        "nombre": "en-serie.hpp",
+        "huella": "12c5dfeeab5b58d2b3c641d8ca25fb9dd49350dcf78c1e5720946b3c576090d4"
+      },
+      {
+        "nombre": "serie.cpp",
+        "huella": "ec6d3f8e5be1f388ce1b6381965bbb3996292ac535a9079332f2bcae717e7d1a"
+      },
+      {
+        "nombre": "cielo.cpp",
+        "huella": "59b507a3a56a8530e3450d86555d38525bb392dfc93e3d3e11e69dc05b2abfd7"
+      },
+      {
+        "nombre": "trozos.cpp",
+        "huella": "c2fd41a969e11b8cdf3849452f280bd79aed12d3d98121fe246aa39021ed559f"
+      },
+      {
+        "nombre": "suma.cpp",
+        "huella": "f713c214c0c0036b3351bc1bbecb4afdaad08cd65f4853c034602d2ceec9f173"
+      },
+      {
+        "nombre": "equipo.hpp",
+        "huella": "b258e57837cb37bbcb7c9959c0a33a6f77ce508b9a63acd77bce8cbc9380650a"
+      },
+      {
+        "nombre": "a-la-vez.hpp",
+        "huella": "b5c6c06e4b3b678239c3522f07e73e0105831475d92e95ce927813d7d145edb6"
+      },
+      {
+        "nombre": "sin-una.hpp",
+        "huella": "aefe9419001560f6339da38eb4a6cf07e1971b8783538d6513ddbe97a1bda3f4"
+      },
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "a0480be7df66552d27b4c850578274bc0392a668c151d46d333df72cf778890c"
+      },
+      {
+        "nombre": "perfil.sh",
+        "huella": "289222896f4242392e581b53162d97eb5a146f48a2c3567284c438a7745fbf3c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:49:42.268Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "noche",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 serie.cpp -o serie && ./serie",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "foto 0   40 estrellas, la primera en (557, 15)\nfoto 1   55 estrellas, la primera en (495, 7)\nfoto 2   29 estrellas, la primera en (63, 14)\nfoto 3  801 estrellas, la primera en (297, 4)\nfoto 4   70 estrellas, la primera en (389, 9)\nfoto 5   44 estrellas, la primera en (159, 4)\nfoto 6   25 estrellas, la primera en (88, 36)\nfoto 7   60 estrellas, la primera en (97, 5)\n",
+      "errores": ""
+    },
+    {
+      "id": "cielo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 cielo.cpp -o cielo && ./cielo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".   . . .     .....      .  ..   .  |     .....                          \n  ...:...    .    .      .. ..  .   |     ..:::.                         \n . .::=-.    . . . .. .  .. .  .    |     .:---:.                        \n.  ..+@+...    .        . . . ..    |    ..:=O=:.                        \n.  .:-=-.         .    .   .    ..  |    ..:-=-:.                        \n... ..::. .       .       .         |   ....:::..                 ..   . \n... .......        .   . . .:::.::  |       .... .......          ..::...\n         . :::--::     .   .:-=-.:  |           ...:::::..        .:==-:.\n . .    . ..-=*=--.    ..  .:*@*-:  |  .....     .:-+*+-:.        .-*#*=:\n::::.:    .:=%@%+:   . .   .-%@@=:  |  :----:..  .:+@@@+:.    .   .=#O#=:\n+#%%*=:  . :+@@@*: .  .    .-*@+-.  |  =#%%*=:.  .:*@O@*:.       .:-*#*=:\n*@@@@*-    :=@@@=:..       ::-=-:.  |  #@@@@#-.  .:+@@@+:.        .:-=-:.\n%@@@@@=  ..:=+*+-:. .. .   .:..:.   |  %@@@@@=.  .:=**+=:.        ....:..\n#@@@@@-.  .:--=--..  .     .   ..   |  %@@O@@=. ..:-==-:..           ..  \n*@@@@%=   ..:=-.... .  . .   . .    |  *@@@@@=.  .:-O-:..                \n=*@@@*-   ..=#=.... .       .   .   |  =#@@@*-.  ..-=-:..                \n",
+      "errores": ""
+    },
+    {
+      "id": "perfil",
+      "orden": "bash perfil.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suavizar       48 %\nes_estrella    23 %\nbuscar         16 %\nlimpiar        10 %\nsumar           3 %\n\n151 millones de instrucciones\n",
+      "errores": ""
+    },
+    {
+      "id": "trozos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 trozos.cpp -o trozos && ./trozos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de una vez                    801 estrellas\nsuavizando en la misma foto   812, y solo 783 donde estaban\nen ocho trozos sueltos        833, porque faltan 28 y sobran 60\n\nTodas están en la fila de al lado de un corte o en la siguiente: sí\n",
+      "errores": ""
+    },
+    {
+      "id": "suma",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 suma.cpp -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos   un trozo cada uno   por filas\n    1          4460810.00   4460772.00\n    2          4460775.50   4460772.00\n    3          4460769.00   4460772.00\n    4          4460770.00   4460772.00\n    8          4460772.00   4460772.00\n\ncon double, 4460772.28\n",
+      "errores": ""
+    },
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 comprobar.cpp -o comprobar && ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una foto cada hilo: 8 de 8 dan la misma lista\n\ncon  1 hilo,  8 fotos de 8 dan la misma lista\ncon  2 hilos, 8 fotos de 8 dan la misma lista\ncon  3 hilos, 8 fotos de 8 dan la misma lista\ncon  5 hilos, 8 fotos de 8 dan la misma lista\ncon  8 hilos, 8 fotos de 8 dan la misma lista\ncon 16 hilos, 8 fotos de 8 dan la misma lista\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread comprobar.cpp -o comprobar && setarch -R ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una foto cada hilo: 8 de 8 dan la misma lista\n\ncon  1 hilo,  8 fotos de 8 dan la misma lista\ncon  2 hilos, 8 fotos de 8 dan la misma lista\ncon  3 hilos, 8 fotos de 8 dan la misma lista\ncon  5 hilos, 8 fotos de 8 dan la misma lista\ncon  8 hilos, 8 fotos de 8 dan la misma lista\ncon 16 hilos, 8 fotos de 8 dan la misma lista\n",
+      "errores": ""
+    }
+  ]
+}

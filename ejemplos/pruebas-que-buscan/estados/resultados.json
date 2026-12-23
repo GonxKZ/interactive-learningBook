@@ -1,0 +1,53 @@
+{
+  "id": "pruebas-que-buscan/estados",
+  "huella": "c54355a45a135d35149a71ea3647e79c24b7f287ab41a8b9458cef6157df0661",
+  "huellas": {
+    "manifiesto": "8a75dea8bb43382033008f6cde660e56c5ca88d125d34e66e99205a1cdd017c3",
+    "archivos": [
+      {
+        "nombre": "mundo.py",
+        "huella": "ffe9b43cb5aa30898853929816ba41e07b80da4a7242eb818bf72a6974ee821e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:25:13.136Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "casilla",
+      "orden": "python3 mundo.py casilla 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace la 0, nace la 1, sigo a la 0, se quita la 0. Y cree que es la 1\n",
+      "errores": ""
+    },
+    {
+      "id": "id",
+      "orden": "python3 mundo.py id 6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1048 estados, y en todos se cumple\n",
+      "errores": ""
+    },
+    {
+      "id": "id-corto",
+      "orden": "python3 mundo.py id-corto 8",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3473 estados, y en todos se cumple\n",
+      "errores": ""
+    },
+    {
+      "id": "id-corto-9",
+      "orden": "python3 mundo.py id-corto 9",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace la 0, nace la 1, nace la 2, sigo a la 0, se quita la 0, nace la 3, se quita la 2, nace la 4, se quita la 3, nace la 5, se quita la 4, nace la 6, se quita la 5, nace la 7, se quita la 6, nace la 8. Y cree que es la 8\n",
+      "errores": ""
+    }
+  ]
+}

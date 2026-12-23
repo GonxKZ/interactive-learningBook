@@ -1,0 +1,21 @@
+{
+  "id": "algoritmos-de-cadenas/orilla",
+  "titulo": "Leer más allá del final",
+  "archivos": [
+    "orilla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "orilla",
+      "titulo": "El mismo error en dos sitios",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 orilla.cpp -o orilla && ./orilla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cien letras al final de una página: Segmentation fault"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,44 @@
+{
+  "id": "leyes-del-rendimiento/energia",
+  "huella": "e84e5f6e1aa335ab193d3925834a0165ef6934176dd7f5a3260781cf99496bcb",
+  "huellas": {
+    "manifiesto": "6b9d41b27ee9e9b8b01c58ab6f6ed9e82577c56ecd90e80455154e49a9aef8c4",
+    "archivos": [
+      {
+        "nombre": "energia.cpp",
+        "huella": "4a26c427d8d6146de30fb985922290d30b236d3240170498bee189a987a536c1"
+      },
+      {
+        "nombre": "bucle.hpp",
+        "huella": "c93772ea115ff8ba5aebd28ece929f084fd29eb956bdbf5feefcbd482082cdce"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:46:20.353Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.22
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O3 -march=native -fno-tree-vectorize -Wall -Wextra -pthread energia.cpp -o energia && ./energia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              potencia  julios por cuenta\nde uno en uno   10.0 W      7.68\nde 8 en 8       10.0 W      1.00\n",
+      "errores": ""
+    }
+  ]
+}

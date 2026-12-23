@@ -1,7 +1,7 @@
 /** El SSD en Chrome: las pistas que cambian, el lápiz y la goma, y lo que se pierde al borrar. */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
@@ -82,7 +82,8 @@ test('se elige una página en el mapa y se escribe con el lápiz', async ({ page
 
 test('al borrar un bloque entero, lo que sigue valiendo se guarda antes en la memoria', async ({ page }) => {
   const banco = await abrir(page, 'en-su-sitio');
-  await avanzar(page, banco);
+  // En el primer paso las copia, y siguen también en la flash. En el segundo borra el bloque.
+  await avanzar(page, banco, 2);
   await expect(pieza(banco, 'memoria')).toHaveAttribute('data-en-peligro', '');
 });
 
@@ -123,7 +124,6 @@ for (const tema of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: tema });
     const banco = await abrir(page, ESCENAS[0]);
     await avanzar(page, banco, 5);
-    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+    expect(await fallosDeAccesibilidad(page)).toEqual([]);
   });
 }

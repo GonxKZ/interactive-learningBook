@@ -36,7 +36,7 @@ Con otros lenguajes esto no pasa. Si en Python lees `a * b`, es un producto, o l
 
 <Desarrolla tema="busqueda-decide-la-lectura" />
 
-Cada vez que el compilador encuentra un nombre lo busca. Empieza por el bloque en el que está, y si no aparece sigue por el que lo contiene, y así hasta salir de todo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.3, párrs. 2 y 3" />. Dentro de una función solo ve lo que está escrito más arriba. Con lo que encuentra decide cómo seguir leyendo la línea, y si no encuentra nada, se para:
+Cada vez que el compilador encuentra un nombre lo busca. Empieza por el bloque en el que está, y si no aparece sigue por el que lo contiene, y así hasta salir de todo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.3, párrs. 2 y 3" />. Dentro de una función corriente solo ve lo que está escrito más arriba. Con lo que encuentra decide cómo seguir leyendo la línea, y si no encuentra nada, se para:
 
 <Salida ejemplo="simbolos-y-contexto/asterisco-x" paso="nada-clang" />
 
@@ -310,7 +310,11 @@ La norma lo resuelve en una frase. Cuando una línea se puede leer como declarac
 
 <Salida ejemplo="simbolos-y-contexto/cerrojo" paso="con-avisos" />
 
-La misma regla convierte `std::string vacia();` en la declaración de una función que no recibe nada y devuelve un `string`. Lo que lo evita es ponerle nombre a la variable, como en la línea 21, o usar llaves, que no pueden ser los parámetros de una función.
+La misma regla convierte `std::string vacia();` en la declaración de una función que no recibe nada y devuelve un `string`. Con el texto se arregla escribiendo llaves, `std::string vacia{};`, que no pueden ser los parámetros de una función. Con el cerrojo no basta. `std::unique_lock<std::mutex>{cerrojo};` ya no declara una variable, y lo que hace es crear un objeto sin nombre, que coge el mutex y lo suelta al acabar esa misma línea, así que el programa sigue diciendo que está libre:
+
+<Salida ejemplo="simbolos-y-contexto/cerrojo" paso="llaves-clang" />
+
+Hace falta ponerle nombre, como en la línea 21, para que dure hasta el final del bloque.
 
 ## Las llaves
 
@@ -372,7 +376,8 @@ La línea 3 pasa y la 4 no. <Epi c="observacion">Clang la rechaza, y GCC 15.2 la
 | `unsigned movido : 1` | Dicen cuántos bits ocupa un miembro | movido, de un bit |
 | `for (const Peon& peon : peones)` | Separan el elemento de lo que se recorre | para cada peón de peones |
 | `… ? "en su casa" : "ha salido"` | Separan el valor del sí y el del no | y si no, ha salido |
-| `case 1:`, `public:` | Marcan un sitio | si es 1, desde aquí |
+| `case 1:` | Marca un sitio al que saltar | si es 1, desde aquí |
+| `public:` | Dice quién puede usar los miembros que siguen | desde aquí, para todos |
 
 </Comparativa>
 
@@ -635,7 +640,7 @@ Que `break` tenga que estar dentro de un bucle o de un `switch` lo dice el texto
 
 <Ejercicio id="dos-oficios" titulo="Un oficio por cada símbolo" tipo="lapiz">
 
-En cada línea hay al menos un símbolo que sale dos veces con oficios distintos, o dos símbolos fáciles de confundir. Di qué hace cada uno. `g` y `h` son funciones, `p` y `b` son punteros a `int`, y `a` y `n` son `int`.
+En cada línea hay al menos un símbolo que sale dos veces con oficios distintos, o dos símbolos fáciles de confundir. Di qué hace cada uno. `g` y `h` son funciones, `p` y `b` son punteros a `int`, `a` y `n` son `int` y `m` es un array de `int`.
 
 1. `int (*f)(int&&);`
 2. `auto [x, y] = g(*p);`
@@ -732,13 +737,15 @@ Arregla `utiles.h` para que la puerta se quede al 100 % con todas las ediciones.
 
 <Solucion>
 
-La corta es borrar `using namespace std;` y escribir `std::min(t, 1.0f)`. Sin la directiva, `lerp(0.0, 100.0, tiempo)` solo encuentra la de la cabecera, y vuelve a dar 100.
+La corta es borrar `using namespace std;` y escribir `std::min(t, 1.0f)`. Sin la directiva, `lerp(0.0, 100.0, tiempo)` solo encuentra la de la cabecera, y vuelve a dar 100. Dura hasta que alguien incluye `<math.h>`, porque la cabecera de C que trae GCC 15.2 saca `std::lerp` fuera de `std` por su cuenta. Entonces hay dos funciones iguales en el mismo sitio, y en C++20 no compila:
 
-La otra es meter `lerp` en un espacio de nombres propio y llamarla con el apellido. Así da igual que alguien abra `std` en su archivo, como en la línea 5.
+<Salida ejemplo="simbolos-y-contexto/lerp-con-apellido" paso="corta-20-clang" />
+
+La otra es meter `lerp` en un espacio de nombres propio y llamarla con el apellido. Así da igual que alguien incluya `<math.h>` o abra `std` en su archivo, y este hace las dos cosas.
 
 <Codigo ejemplo="simbolos-y-contexto/lerp-con-apellido" archivo="utiles.h" resalta="4" />
 
-<Codigo ejemplo="simbolos-y-contexto/lerp-con-apellido" archivo="puerta.cpp" resalta="5,9" />
+<Codigo ejemplo="simbolos-y-contexto/lerp-con-apellido" archivo="puerta.cpp" resalta="1,5,9" />
 
 <Salida ejemplo="simbolos-y-contexto/lerp-con-apellido" paso="cpp20" />
 

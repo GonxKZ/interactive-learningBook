@@ -29,7 +29,7 @@ export default definirTermino({
       codigo: 'namespace sonido { void abrir(const char* que); }\nsonido::abrir("tambor.wav");',
     },
     java: {
-      como: 'Son los paquetes, y siguen a las carpetas. Lo que no es `public` no se ve desde otro paquete.',
+      como: 'Son los paquetes, y siguen a las carpetas. Lo que no lleva `public` ni `protected` no se ve desde otro paquete.',
       codigo: 'package juego.sonido;',
     },
     python: {

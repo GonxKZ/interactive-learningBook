@@ -88,7 +88,7 @@ const lamina: Lamina = {
     oficio('asterisco', 'producto', {
       nombre: 'Multiplicar',
       queEs: 'Entre dos valores, los multiplica.',
-      porQue: 'El aspa de la escuela se confunde con la letra `x`, que aquí es un nombre.',
+      porQue: 'No hay aspa en el teclado, y la letra `x` es aquí un nombre.',
       seLee: 'a por b',
       ejemplo: 'a * b',
       cuidado: 'Si `a` es un tipo, declara un puntero que se llama `b`.',
@@ -203,7 +203,7 @@ const lamina: Lamina = {
       cuidado: 'Va después del paréntesis. Antes del nombre, sería el tipo que devuelve.',
       desde: 'C++11',
       lugar: '§9.3.4.6',
-      capitulo: 'clases',
+      capitulo: 'funciones',
     }),
     oficio('ampersand', 'captura', {
       nombre: 'Capturar por referencia',
@@ -594,7 +594,7 @@ const lamina: Lamina = {
     }),
     oficio('dos-puntos', 'etiqueta', {
       nombre: 'Una etiqueta',
-      queEs: 'Detrás de un nombre, de un `case` o de `public`, marca un sitio.',
+      queEs: 'Detrás de un nombre o de un `case`, marca un sitio al que se puede saltar.',
       porQue: '`switch` y `goto` necesitan saber adónde saltar.',
       seLee: 'si vale 1, desde aquí',
       ejemplo: 'case 1:',
@@ -602,6 +602,17 @@ const lamina: Lamina = {
       desde: 'C',
       lugar: '§8.2',
       capitulo: 'leer-un-programa',
+    }),
+    oficio('dos-puntos', 'acceso', {
+      nombre: 'Quién puede usarlo',
+      queEs: 'Detrás de `public`, `protected` o `private`, vale para todos los miembros que siguen.',
+      porQue: 'Una clase separa lo que se usa desde fuera de lo que solo toca ella.',
+      seLee: 'desde aquí, para todos',
+      ejemplo: 'public:',
+      cuidado: 'Dura hasta el siguiente. Antes del primero, una `class` es privada y una `struct`, pública.',
+      desde: 'C++98',
+      lugar: '§11.8.1',
+      capitulo: 'clases',
     }),
     oficio('dos-puntos', 'recorrer', {
       nombre: 'Recorrer algo entero',
@@ -936,6 +947,13 @@ const lamina: Lamina = {
       hacia: 'dos-puntos/etiqueta',
       explicacion:
         'Detrás de un miembro con su tipo va un número de bits. Detrás de un nombre solo, una sentencia.',
+    },
+    {
+      tipo: 'compite',
+      desde: 'dos-puntos/acceso',
+      hacia: 'dos-puntos/etiqueta',
+      explicacion:
+        'Se parecen por fuera. A una etiqueta se salta, y esto dice quién puede usar lo que viene.',
     },
     {
       tipo: 'compite',

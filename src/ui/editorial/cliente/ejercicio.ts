@@ -36,10 +36,10 @@ class Ejercicio extends HTMLElement {
 
     // El capítulo puede estar abierto también en otra pestaña: al volver a esta se enseña lo último que hay.
     const releer = async (): Promise<void> => {
-      const poner = ponerRespuesta();
+      const [conRespuesta, conVeredicto] = [ponerRespuesta(), ponerVeredicto()];
       const { respuesta, resuelto } = await leer();
-      poner(respuesta);
-      ponerVeredicto(resuelto);
+      conRespuesta(respuesta);
+      conVeredicto(resuelto);
     };
     addEventListener('focus', () => void releer());
     addEventListener('pageshow', ({ persisted }) => {
@@ -76,13 +76,15 @@ class Ejercicio extends HTMLElement {
     };
   }
 
-  /** Devuelve cómo cambiar el veredicto por otro más nuevo. */
-  #prepararVeredicto(elemento: IdEjercicio, guardado: boolean | null): (nuevo: boolean | null) => void {
+  /** Devuelve cómo cambiar el veredicto por otro más nuevo, igual que con la respuesta. */
+  #prepararVeredicto(elemento: IdEjercicio, guardado: boolean | null): () => (nuevo: boolean | null) => void {
     const grupo = this.querySelector<HTMLFieldSetElement>('fieldset[data-veredicto]');
     const estado = this.querySelector('[data-estado]');
-    if (grupo === null || estado === null) return () => undefined;
+    if (grupo === null || estado === null) return () => () => undefined;
     const botones = [...grupo.querySelectorAll<HTMLButtonElement>('button[data-resuelto]')];
     let resuelto = guardado;
+    /** Cuántas veces se ha pulsado: lo leído antes de la última ya es viejo. */
+    let pulsaciones = 0;
     const pintar = (): void => {
       for (const boton of botones) {
         boton.setAttribute('aria-pressed', String(boton.dataset['resuelto'] === String(resuelto)));
@@ -93,6 +95,7 @@ class Ejercicio extends HTMLElement {
     };
     for (const boton of botones) {
       boton.addEventListener('click', () => {
+        pulsaciones += 1;
         const elegido = boton.dataset['resuelto'] === 'true';
         resuelto = resuelto === elegido ? null : elegido;
         pintar();
@@ -103,9 +106,13 @@ class Ejercicio extends HTMLElement {
     }
     grupo.disabled = false;
     pintar();
-    return (nuevo) => {
-      resuelto = nuevo;
-      pintar();
+    return () => {
+      const antes = pulsaciones;
+      return (nuevo) => {
+        if (pulsaciones !== antes) return;
+        resuelto = nuevo;
+        pintar();
+      };
     };
   }
 }

@@ -19,13 +19,15 @@
   .reem.banco__desliza {
     display: flex;
     flex-direction: column;
+    /* Con menos, en un teléfono dos historias cortas llenan justo una página y la tira se queda sola en la siguiente. */
+    min-block-size: min(17.5rem, var(--alto-de-dibujo) + 2 * var(--contorno));
     max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
     overflow: visible;
     background: none;
   }
 
   .reem .reem-rollo {
-    flex: 0 1 auto;
+    flex: 1 1 auto;
     margin-block: 0;
     /* Al traer una petición a la vista queda entera aunque el alto no sea un número redondo de píxeles. */
     padding-block: 1px;
@@ -34,10 +36,6 @@
   /* Donde el lector pide páginas la historia crece, y su sitio está reservado desde el principio. */
   .reem.banco__desliza[data-se-pide] {
     block-size: 32rem;
-  }
-
-  .reem[data-se-pide] .reem-rollo {
-    flex-grow: 1;
   }
 
   .reem :is(.reem-arriba, .reem-abajo) {
@@ -61,7 +59,7 @@
 
   .reem[data-apretada] {
     --izquierda: 17px;
-    --derecha: 6px;
+    --derecha: 8px;
   }
 
   .reem :is(.reem-pide, .reem-carrete b, .reem-cuantas, .reem-marco b) {
@@ -104,7 +102,8 @@
 
   .reem-cuentas {
     flex: 1;
-    gap: var(--e2);
+    flex-wrap: wrap;
+    gap: 0 var(--e2);
   }
 
   /* Un taco por cada espera al disco: relleno si lee y a rayas si escribe. */
@@ -153,7 +152,9 @@
     inline-size: calc(var(--cuantas) * var(--hueco));
     display: flex;
     justify-content: space-between;
-    border-block-end: 2px solid var(--linea-firme);
+    /* La raya no llega a la del proceso de al lado. */
+    background: linear-gradient(var(--linea-firme) 0 0) bottom / calc(100% - 6px) 2px no-repeat;
+    padding-block-end: 2px;
   }
 
   .reem-proceso {
@@ -218,8 +219,7 @@
   }
 
   .reem[data-apretada] .reem-carrete {
-    inline-size: calc(2 * var(--hueco));
-    min-inline-size: 24px;
+    inline-size: clamp(24px, 2 * var(--hueco), 1.75rem);
   }
 
   .reem[data-apretada] .reem-carrete[data-par] {
@@ -553,6 +553,13 @@
     background: var(--acento);
   }
 
+  /* A media página no caben en el mismo renglón que las demás cuentas. */
+  @container vista (max-width: 17.5rem) {
+    .reem-perdidas {
+      flex: 1 0 100%;
+    }
+  }
+
   /* — Con la letra muy grande, se corre la lámina entera ————————————————————— */
 
   @container vista (max-width: 13rem) {
@@ -616,8 +623,10 @@
       order: 1;
     }
 
+    /* De tantas medidas seguidas solo cabe la de la página que sale. Las demás siguen dibujadas. */
     .reem-paso,
-    .reem-rotulo {
+    .reem-rotulo,
+    .reem[data-apretada] .reem-cuantas:not([data-sale]) {
       display: none;
     }
 

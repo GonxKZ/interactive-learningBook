@@ -69,7 +69,7 @@ function Cuentas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
       </span>
       <span>{duracion(ns)}</span>
       {!configuracion.escribirSucias && (
-        <span>{`${escriturasPerdidas} ${escriturasPerdidas === 1 ? 'escritura perdida' : 'escrituras perdidas'}`}</span>
+        <span className="reem-perdidas">{`${escriturasPerdidas} ${escriturasPerdidas === 1 ? 'escritura perdida' : 'escrituras perdidas'}`}</span>
       )}
     </span>
   );
@@ -283,13 +283,17 @@ function Miniatura({
 
 // ── La memoria ──
 
+/** Con más marcos, van en dos renglones y en cada uno solo cabe la página. */
+const MUCHOS_MARCOS = 6;
+
 function Marco({ estado, indice, pieza }: Pick<Props, 'estado' | 'pieza'> & { readonly indice: number }) {
   const marco = estado.marcos[indice] ?? null;
+  const siNoHay = estado.marcos.length > MUCHOS_MARCOS ? '' : 'libre';
   const { uso, modificada } = bitsQueCuentan(estado);
   return (
     <span className="reem-marco" data-libre={si(marco === null)} {...pieza(idDeMarco(indice))}>
       <small aria-hidden="true">{indice}</small>
-      <b data-valor>{marco === null ? 'libre' : nombreCorto(estado, marco)}</b>
+      <b data-valor>{marco === null ? siNoHay : nombreCorto(estado, marco)}</b>
       {marco !== null && uso && (
         <span className="reem-bit" data-encendido={si(marco.uso)} {...pieza(idDeUso(indice))}>
           <span data-valor>{`uso ${marco.uso ? 1 : 0}`}</span>
@@ -319,8 +323,8 @@ function Memoria({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
     <div
       className="reem-memoria"
       data-con-aguja={si(conAguja)}
-      data-muchos={si(cuantos > 6)}
-      style={conVariables({ '--por-fila': cuantos > 6 ? Math.ceil(cuantos / 2) : cuantos })}
+      data-muchos={si(cuantos > MUCHOS_MARCOS)}
+      style={conVariables({ '--por-fila': cuantos > MUCHOS_MARCOS ? Math.ceil(cuantos / 2) : cuantos })}
       {...pieza('memoria')}
     >
       {estado.marcos.map((_, indice) => (

@@ -1,0 +1,47 @@
+{
+  "id": "compilacion-jit/una-vez",
+  "huella": "70417b3293065ed3bd5d008e1022d92dffc481c0dd136c89c64eb849cd7ac16c",
+  "huellas": {
+    "manifiesto": "faec6224617bf6339d71ff89a3931afc8ca1bfc5e91a6dc41c7e69f06c6549d4",
+    "archivos": [
+      {
+        "nombre": "UnaVez.java",
+        "huella": "49909d6d0d38346b1edc113940f573911629cc1acd0e6ce93e05c72675ea8c9d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:11:30.401Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compila",
+      "orden": "javac UnaVez.java && java -Xbatch -XX:+PrintCompilation UnaVez | grep -E 'UnaVez|^[0-9]+$' | sed 's/^ *[0-9]*  *\\([0-9]*  .*UnaVez\\)/\\1/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  4 %  b  3       UnaVez::main @ 4 (32 bytes)\n5    b  3       UnaVez::main (32 bytes)\n  6 %  b  4       UnaVez::main @ 4 (32 bytes)\n  4 %     3       UnaVez::main @ 4 (32 bytes)   made not entrant\n  6 %     4       UnaVez::main @ 4 (32 bytes)   made not entrant\n299999995\n",
+      "errores": ""
+    },
+    {
+      "id": "bytecodes",
+      "orden": "javap -c UnaVez | sed -n '/void main/,/getstatic/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  public static void main(java.lang.String[]);\n    Code:\n       0: lconst_0\n       1: lstore_1\n       2: iconst_0\n       3: istore_3\n       4: iload_3\n       5: ldc           #7                  // int 100000000\n       7: if_icmpge     24\n      10: lload_1\n      11: iload_3\n      12: bipush        7\n      14: irem\n      15: i2l\n      16: ladd\n      17: lstore_1\n      18: iinc          3, 1\n      21: goto          4\n      24: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;\n",
+      "errores": ""
+    },
+    {
+      "id": "acaba",
+      "orden": "java -Xbatch -Xlog:deoptimization=debug:stdout:none UnaVez | sed 's/ pc=.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cid=   6 osr level=4 UnaVez.main([Ljava/lang/String;)V trap_bci=7 osr_bci=4 unstable_if reinterpret\n299999995\n",
+      "errores": ""
+    }
+  ]
+}

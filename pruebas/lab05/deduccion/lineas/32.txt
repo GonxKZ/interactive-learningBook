@@ -89,8 +89,8 @@ f(pc);
 extern int i;
 template <class T> using Ar = T[3]; template <class T> void f(Ar<T> x);
 f(i);
-  => error: `T *x` no encaja sobre `i`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`.
-  [Apoyar `*` sobre `int`] `*` sobre `int`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `T *x` no encaja sobre `i`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`.
+  [Apoyar `*` sobre `int`] `*` sobre `int`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(T *x)`] `template <class T> void f(T *x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern int *p;
@@ -98,7 +98,7 @@ template <class T> using Ar = T[3]; template <class T> void f(const Ar<T> x);
 f(p);
   => sale: void
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int *)`.
   [Pasar `p`] `p` llega a `const int *`, que además promete no cambiar lo que hay detrás.
@@ -108,7 +108,7 @@ template <class T> using Ar = T[3]; template <class T> void f(const Ar<T> x);
 f(pc);
   => sale: void
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int *)`.
   [Pasar `pc`] `pc` llega a `const int *` tal como es.
@@ -119,7 +119,7 @@ f(ca);
   => sale: void
   [Preparar la pareja `const T *x` sobre `ca`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const int *`. Lo dice `[temp.deduct.call]` ¶2.1.
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int *)`.
   [Pasar `ca`] De `ca` llega un puntero a su primer elemento: `const int *`.
@@ -139,9 +139,9 @@ f(m);
 extern int *p;
 template <class T> using Ar = T[3]; template <class T> void f(Ar<T> *x);
 f(p);
-  => error: `T (*x)[3]` no encaja sobre `p`. El molde pide un array, y debajo hay un tipo del lenguaje: `int`.
+  => error: `T (*x)[3]` no encaja sobre `p`. El patrón pide un array, y debajo hay un tipo del lenguaje: `int`.
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `[3]` sobre `int`] `[3]` sobre `int`. El molde pide un array, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `[3]` sobre `int`] `[3]` sobre `int`. El patrón pide un array, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(T (*x)[3])`] `template <class T> void f(T (*x)[3])` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern int *p;
@@ -157,7 +157,7 @@ f(p);
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int *)`.
   [Pasar `p`] `p` llega a `int *` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T *x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T *x)`. Reciben los argumentos igual de bien, y esta es más concreta: el patrón de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
 
 extern int i;
 template <class T> using Ar = T[3]; template <class T> void f(T x); template <class T> int f(Ar<T> x);
@@ -167,7 +167,7 @@ f(i);
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Apoyar `*` sobre `int`] `*` sobre `int`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `*` sobre `int`] `*` sobre `int`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> int f(T *x)`] `template <class T> int f(T *x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
 
@@ -178,7 +178,7 @@ f(a);
   [Preparar la pareja `const T (&x)[N]` sobre `a`] Se pide una referencia. Se compara `const T[N]`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
   [Apoyar `[N]` sobre `[3]`] `[N]` sobre `[3]`. Los dos son arrays. Se compara cuántos elementos tienen y de qué son.
   [Apoyar `N` sobre `3`] `N` sobre `3`. El número de elementos es parte del tipo del array, así que también se deduce: 3. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Decidir `N`] De `N` solo habla una pareja, y dice `3`.
   [Escribir la función que sale] Con `T = int` y `N = 3`, los parámetros quedan así: `f(const int (&)[3])`.
@@ -190,7 +190,7 @@ f("ab");
   [Preparar la pareja `const T (&x)[N]` sobre `"ab"`] Se pide una referencia. Se compara `const T[N]`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
   [Apoyar `[N]` sobre `[3]`] `[N]` sobre `[3]`. Los dos son arrays. Se compara cuántos elementos tienen y de qué son.
   [Apoyar `N` sobre `3`] `N` sobre `3`. El número de elementos es parte del tipo del array, así que también se deduce: 3. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `const T` sobre `const char`] `const T` sobre `const char`. El hueco se queda con lo que hay debajo: `char`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `const char`] `const T` sobre `const char`. El hueco se queda con lo que hay debajo: `char`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `char`.
   [Decidir `N`] De `N` solo habla una pareja, y dice `3`.
   [Escribir la función que sale] Con `T = char` y `N = 3`, los parámetros quedan así: `f(const char (&)[3])`.
@@ -209,9 +209,9 @@ f({1, 2});
 extern int *p;
 template <class T, int N> using Ar = T[N]; template <class T, int N> void f(const Ar<T, N> &x);
 f(p);
-  => error: `const T (&x)[N]` no encaja sobre `p`. El molde pide un array, y debajo hay un puntero: `int *`.
+  => error: `const T (&x)[N]` no encaja sobre `p`. El patrón pide un array, y debajo hay un puntero: `int *`.
   [Preparar la pareja `const T (&x)[N]` sobre `p`] Se pide una referencia. Se compara `const T[N]`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `[N]` sobre `*`] `[N]` sobre `*`. El molde pide un array, y debajo hay un puntero: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `[N]` sobre `*`] `[N]` sobre `*`. El patrón pide un array, y debajo hay un puntero: `int *`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T, int N> void f(const T (&x)[N])`] `template <class T, int N> void f(const T (&x)[N])` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 int g(double);
@@ -230,8 +230,8 @@ f(g);
 extern int i;
 template <class T> using Fu = int(T); template <class T> void f(Fu<T> x);
 f(i);
-  => error: `int (*x)(T)` no encaja sobre `i`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`.
-  [Apoyar `*` sobre `int`] `*` sobre `int`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `int (*x)(T)` no encaja sobre `i`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`.
+  [Apoyar `*` sobre `int`] `*` sobre `int`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(int (*x)(T))`] `template <class T> void f(int (*x)(T))` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 struct Con { using tipo = int; using tres = int[3]; using fun = int(double); struct Hija { int z; }; enum En { uno }; int m; }; extern Con con; extern const Con ccon; template <class T> using Nada = void; template <class T> Nada<typename T::tipo> f(T x);
@@ -328,8 +328,8 @@ f(p);
 extern int i;
 template <class T, class U> using Pri = T *; template <class T> void f(Pri<T, int> x);
 f(i);
-  => error: `T *x` no encaja sobre `i`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`.
-  [Apoyar `*` sobre `int`] `*` sobre `int`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `T *x` no encaja sobre `i`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`.
+  [Apoyar `*` sobre `int`] `*` sobre `int`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(T *x)`] `template <class T> void f(T *x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern int *p;

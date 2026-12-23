@@ -1,0 +1,54 @@
+{
+  "id": "rx-inlining-c2",
+  "titulo": "Tres objetos que javac crea y C2 no",
+  "archivo": "Vueltas.java",
+  "capas": [
+    {
+      "id": "bytecode",
+      "genera": "bytecode-jvm"
+    }
+  ],
+  "explicadas": [
+    {
+      "id": "maquina-c2",
+      "explica": "maquina",
+      "variante": "C2 en OpenJDK 21",
+      "categoria": "observacion",
+      "cita": {
+        "recurso": "09-2019-shipilev-quark-18-scalar-replacement",
+        "lugar": "«Theory»"
+      },
+      "lineas": [
+        {
+          "texto": "Se mete `mas` en el bucle, y con él los tres constructores. Ya no se llama a nadie.",
+          "en": "Vec los2 = new Vec(i, 1).mas(new Vec(1, i));"
+        },
+        {
+          "texto": "Los tres objetos nacen y se gastan dentro de la misma vuelta, así que se quitan y se quedan sus campos.",
+          "en": "return new Vec(x + otro.x, y + otro.y);",
+          "sigueEn": [
+            "termino:reemplazo-escalar"
+          ]
+        },
+        {
+          "texto": "Las dos sumas son la misma, `i + 1` y `1 + i`. Se hace una vez, y el producto es ese número por sí mismo.",
+          "en": "total += los2.x * los2.y;"
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "de": "Vec los2 = new Vec(i, 1).mas(new Vec(1, i));",
+      "contiene": "invokevirtual",
+      "texto": "`javac` deja la llamada tal cual. No mete un método dentro de otro, y eso queda para cuando el programa corra."
+    },
+    {
+      "capa": "bytecode",
+      "de": "return new Vec(x + otro.x, y + otro.y);",
+      "contiene": "new",
+      "texto": "El tercer objeto de cada vuelta se crea aquí, y los otros dos en el bucle."
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "reenvio-perfecto/objeto",
+  "titulo": "El objeto, como venga",
+  "determinista": true,
+  "archivos": [
+    "cuatro.cpp",
+    "una.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuatro",
+      "titulo": "Con tres funciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[Ana, la del segundo] [Ana, la del segundo] []"
+        }
+      }
+    },
+    {
+      "id": "cuatro-clang",
+      "titulo": "Con tres funciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[Ana, la del segundo] [Ana, la del segundo] []"
+        }
+      }
+    },
+    {
+      "id": "una",
+      "titulo": "Con una, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra una.cpp -o una && ./una",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[Ana, la del segundo] [Ana, la del segundo] []"
+        }
+      }
+    },
+    {
+      "id": "una-clang",
+      "titulo": "Con una, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra una.cpp -o una && ./una",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[Ana, la del segundo] [Ana, la del segundo] []"
+        }
+      }
+    }
+  ]
+}

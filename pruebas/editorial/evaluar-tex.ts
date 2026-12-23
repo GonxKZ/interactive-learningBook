@@ -134,6 +134,8 @@ class Cuenta {
         return this.#entre(')');
       case '{':
         return this.#entre('}');
+      case '\\sqrt':
+        return Math.sqrt(this.#grupo());
       case '\\lceil':
         return Math.ceil(this.#entre('\\rceil'));
       case '\\lfloor':

@@ -140,6 +140,16 @@ describe('el motor del generador', () => {
     );
   });
 
+  it('dice quién mira la comparación: el `no`, o el salto en el que caben los dos', () => {
+    const quienMira = (cuerpo: string): readonly string[] =>
+      revisarMotor(motorDeX86, {
+        fuente: `fn f(a: Ent, b: Ent) -> Bool { ${cuerpo} }`,
+        pases: ['copias'],
+      }).relato.flatMap((linea) => /El (?:salto|`no`) mirará/u.exec(linea)?.[0] ?? []);
+    expect(quienMira('devuelve no (a == b);')).toEqual(['El `no` mirará']);
+    expect(quienMira('si no (a == b) { devuelve cierto; } devuelve falso;')).toEqual(['El salto mirará']);
+  });
+
   it('con errores no escribe nada', () => {
     const { estados, defectos } = revisarMotor(motorDeX86, { fuente: 'sea a = b;' });
     expect(defectos).toEqual([]);

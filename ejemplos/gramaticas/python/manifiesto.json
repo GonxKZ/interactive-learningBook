@@ -1,0 +1,54 @@
+{
+  "id": "gramaticas/python",
+  "titulo": "Palabras blandas y retroceso en Python",
+  "archivos": ["blandas.py", "retroceso.py"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "blandas",
+      "titulo": "match como nombre y como palabra",
+      "orden": "python3 blandas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NAME match"
+        }
+      }
+    },
+    {
+      "id": "veinte",
+      "titulo": "Veinte letras a",
+      "orden": "python3 retroceso.py 20",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "None"
+        }
+      },
+      "limites": {
+        "segundos": 30
+      }
+    },
+    {
+      "id": "cuarenta",
+      "titulo": "Cuarenta letras a, con cinco segundos de plazo",
+      "orden": "timeout 5 python3 retroceso.py 40",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 124
+      },
+      "limites": {
+        "segundos": 30
+      }
+    },
+    {
+      "id": "con-grep",
+      "titulo": "Las mismas cuarenta letras con grep",
+      "orden": "python3 -c 'print(\"a\" * 40)' | grep -cE '(a+)+b'",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ]
+}

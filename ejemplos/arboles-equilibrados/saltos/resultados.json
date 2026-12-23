@@ -1,0 +1,33 @@
+{
+  "id": "arboles-equilibrados/saltos",
+  "huella": "23ac5a8a9a037f1a7c183461980e8c0f205db06d76404d11198cf5d4c531000a",
+  "huellas": {
+    "manifiesto": "52da807a001b4f5a47ead4c1b1555a6efe4d20320c53ec01dd890a293eeda7f8",
+    "archivos": [
+      {
+        "nombre": "lista.hpp",
+        "huella": "e89f1ecc24a8cbe5494098d4066deb39650bd773845154ae60c57cced777a088"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "d76f237a0eba4e3770a0cc14b7511872a9b6a5c7d5437cc2b67ebaa2eca7a631"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:42:03.120Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "claves        p   niveles   punteros por clave   pasos por búsqueda   tope de Pugh\n1000       0.50        12                 2.04                 21.4           21.9\n1000000    0.50        21                 2.00                 39.8           41.9\n1000       0.25         6                 1.37                 20.5           21.3\n1000000    0.25        12                 1.33                 40.3           41.2\n",
+      "errores": ""
+    }
+  ]
+}

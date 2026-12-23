@@ -1,0 +1,38 @@
+{
+  "id": "simbolos-y-contexto/versiones",
+  "huella": "8881b464a23f65191404cdec78c5a22c4c25024a65f691651295dc20bd3269b7",
+  "huellas": {
+    "manifiesto": "4b186c53707c97c2d4a1e63cb40796816b542dfb9af1feed81609e75948b8d08",
+    "archivos": [
+      {
+        "nombre": "versiones.cpp",
+        "huella": "f247a70c9546364fbbd1adbd49d0a65643fa0add2f68a3d532bac3e1e81c8e20"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:43:31.674Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra versiones.cpp -o versiones && ./versiones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con degradado\na un color\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra versiones.cpp -o versiones && ./versiones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con degradado\na un color\n",
+      "errores": ""
+    }
+  ]
+}

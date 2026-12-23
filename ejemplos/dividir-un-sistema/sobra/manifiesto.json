@@ -1,0 +1,21 @@
+{
+  "id": "dividir-un-sistema/sobra",
+  "titulo": "Un patrón puesto por si acaso y el cambio que llegó",
+  "archivos": [
+    "antes/sin-patron.cpp",
+    "antes/con-patron.cpp",
+    "paginas/sin-patron.cpp",
+    "paginas/con-patron.cpp",
+    "comparar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Contar lo que cambia en cada una",
+      "orden": "bash comparar.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "sin-patron" } },
+      "limites": { "segundos": 600 }
+    }
+  ],
+  "determinista": true
+}

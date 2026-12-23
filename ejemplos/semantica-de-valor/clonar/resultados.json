@@ -1,0 +1,29 @@
+{
+  "id": "semantica-de-valor/clonar",
+  "huella": "c8d86f7b74dec892fced976a7e4dd653fb4aa915385a0ac045fcd9067e40020e",
+  "huellas": {
+    "manifiesto": "ed8e7690616d7bfa96979d05e3e9c8d65b317a6bf0a9751fce844a465ec41ec9",
+    "archivos": [
+      {
+        "nombre": "clonar.cpp",
+        "huella": "91c0b080cc7a0b4fea953aeddc0cd40b844bf4eb05939a90bb936c68613e63e0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:55:08.415Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra clonar.cpp -o clonar && ./clonar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "área 314.2\nárea 16.0\n",
+      "errores": ""
+    }
+  ]
+}

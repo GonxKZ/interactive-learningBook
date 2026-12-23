@@ -1,0 +1,80 @@
+{
+  "id": "asincronia/atasco",
+  "huella": "557c1191657015021f872baa1da4218447ca78367b7962b9767423df6e1139cd",
+  "huellas": {
+    "manifiesto": "86ee8a16e82eab21cf2bd1b39e7da27f37f6cc5aefa50fa5d6b940341eccb5de",
+    "archivos": [
+      {
+        "nombre": "atasco.py",
+        "huella": "df320b7abb4066dfe3bfd3122dca2faab09d1c48ca4e66759c9b7c3b5a8d5025"
+      },
+      {
+        "nombre": "cuentas.py",
+        "huella": "f62f293bd0d619cf92a16593c9ba03f8a375cf0535f8b2c0a5aac44590a66f5d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:03:22.686Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 57.28
+  },
+  "pasos": [
+    {
+      "id": "atascada",
+      "orden": "python3 atasco.py atascada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 1\nempieza el resumen\nresumen: 23\ntic 2\ntic 3\ntic 4\n",
+      "errores": ""
+    },
+    {
+      "id": "aparte",
+      "orden": "python3 atasco.py aparte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 1\nempieza el resumen\ntic 2\ntic 3\ntic 4\nresumen: 23\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "python3 atasco.py atascada depura 2>&1 | grep -oE \"Executing <Task [a-z]+ name=.[^ ]+|took [0-9.]+ seconds\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Executing <Task finished name='Task-3'\ntook 0.502 seconds\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "python3 cuentas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuenta hecha\ntic 1\ntic 2\ntic 3\ntic 4\n",
+      "errores": ""
+    },
+    {
+      "id": "cede",
+      "orden": "python3 cuentas.py cede",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 1\ntic 2\ntic 3\ntic 4\ncuenta hecha\n",
+      "errores": ""
+    },
+    {
+      "id": "hilo",
+      "orden": "python3 cuentas.py hilo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 1\ntic 2\ntic 3\ntic 4\ncuenta hecha\n",
+      "errores": ""
+    }
+  ]
+}

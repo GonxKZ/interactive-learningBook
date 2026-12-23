@@ -1,0 +1,19 @@
+{
+  "id": "swisstables/prestada",
+  "titulo": "Guardar una referencia y seguir metiendo claves",
+  "archivos": [
+    "prestada.rs"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Lo que dice el compilador",
+      "orden": "rustc --edition 2024 prestada.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot borrow `visitas` as mutable because it is also borrowed as immutable"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -24,6 +24,7 @@ import { deClave } from '#dominio/numeros/racional.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
 import { arbolDe, plantasDe } from './arbol.ts';
+import type { NodoColocado } from './arbol.ts';
 
 type Props = PropsDeVista<typeof mesaDelOrden>;
 
@@ -46,6 +47,14 @@ const sitio = (
   '--con-muchos': escalon,
   '--si-es-estrecho': estrecho,
 });
+/** Lo que recorre una rama hacia un lado y hacia arriba. */
+const hastaDonde = (
+  desde: NodoColocado,
+  hasta: NodoColocado,
+): CSSProperties & Record<'--ancho' | '--sube', number> => ({
+  '--ancho': Math.abs(hasta.x - desde.x),
+  '--sube': hasta.y - desde.y,
+});
 const conMedidas = (
   escalones: number,
   plantas: number,
@@ -61,14 +70,14 @@ function Arbol({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
       className="orden__arbol"
       style={conMedidas(Math.max(0, ...nodos.map(({ escalon }) => escalon)), plantasDe(estado))}
     >
-      <svg className="orden__ramas" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-        {ramas.map(({ clave, desde, hasta }) => (
-          <path
-            key={clave}
-            d={`M${String(desde.x)} ${String(1 - desde.y)}V${String(1 - hasta.y)}H${String(hasta.x)}`}
-          />
-        ))}
-      </svg>
+      {ramas.map(({ clave, desde, hasta }) => (
+        <i
+          key={clave}
+          className="orden__rama"
+          data-hacia={desde.x < hasta.x ? 'derecha' : 'izquierda'}
+          style={{ ...sitio(desde.x, desde.y, desde.escalon, desde.alterno), ...hastaDonde(desde, hasta) }}
+        />
+      ))}
       {nodos.map(({ id, x, y, escalon, alterno, valor, redondeado, suelto }) => (
         <span
           key={id}

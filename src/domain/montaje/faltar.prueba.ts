@@ -24,6 +24,8 @@ const suelta = (queda: string, falta: string, relacion = 0): Suelta => ({
   queda,
   falta,
 });
+/** Un punto, sin contar lo que se redondea por el camino. */
+const aqui = (...punto: V3): readonly unknown[] => punto.map((x): unknown => expect.closeTo(x));
 const hilos = ({ solidos }: Montaje) =>
   solidos.flatMap((solido) =>
     solido.id.startsWith('hilo-suelto/') && solido.forma === 'hilo' ? [solido] : [],
@@ -38,16 +40,16 @@ describe('quitar una pieza, a la vista', () => {
     expect(solidos.slice(0, 3)).toEqual(montaje.solidos);
     expect(solidos).toHaveLength(4);
     expect(hilos(conFalta(montaje, sin('chip'), 'unida'))).toMatchObject([
-      { en: [0, 1, 0], hasta: [10, 1, 0] },
+      { en: aqui(0.85, 1, 0), hasta: aqui(9.15, 1, 0) },
     ]);
   });
 
   it('después se levanta solo lo que se va, y del hilo queda un cabo en lo que sigue', () => {
     const alzada = conFalta(montaje, sin('chip'), 'alzada');
-    expect(alzada.solidos[0]?.en).toEqual([10, expect.closeTo(7), 0]);
+    expect(alzada.solidos[0]?.en).toEqual(aqui(10, 7, 0));
     expect(alzada.solidos.slice(1, 3)).toEqual(montaje.solidos.slice(1));
     const [cabo] = hilos(alzada);
-    expect(cabo).toMatchObject({ en: [0, 1, 0], hasta: [2, expect.closeTo(1.8), 0] });
+    expect(cabo).toMatchObject({ en: aqui(0.85, 1, 0), hasta: aqui(2.51, 1.664, 0) });
   });
 
   it('al final ya no está, y el cabo se queda', () => {
@@ -67,7 +69,7 @@ describe('quitar una pieza, a la vista', () => {
       material: 'oro',
     };
     const [alzado] = conFalta(deUna(cable), { seVan: ['chip'], sueltas: [] }, 'alzada').solidos;
-    expect(alzado).toMatchObject({ en: [1, expect.closeTo(7), 0], hasta: [2, expect.closeTo(10), 0] });
+    expect(alzado).toMatchObject({ en: aqui(1, 7, 0), hasta: aqui(2, 10, 0) });
   });
 
   it('el hilo une los dos sólidos más cercanos', () => {
@@ -78,7 +80,7 @@ describe('quitar una pieza, a la vista', () => {
       caja('nucleo', [0, 0, 0]),
     );
     expect(hilos(conFalta(varios, sin('chip'), 'unida'))).toMatchObject([
-      { en: [0, 1, 0], hasta: [10, 1, 0] },
+      { en: aqui(0.85, 1, 0), hasta: aqui(9.15, 1, 0) },
     ]);
   });
 
@@ -97,17 +99,16 @@ describe('de dónde sale el hilo', () => {
   const hiloDesde = (nucleo: Solido): unknown =>
     hilos(conFalta(deUna(nucleo, caja('chip', [99, 0, 0])), sin('chip'), 'unida'))[0]?.en;
 
-  it('del medio de todas las copias, por arriba', () => {
+  it('del borde que forman todas las copias, por arriba', () => {
     const copias = { cuantas: [3, 2, 5], paso: [4, 6, 1] } as const;
-    expect(hiloDesde(caja('nucleo', [0, 0, 0], { copias }))).toEqual([4, 7, 2]);
+    expect(hiloDesde(caja('nucleo', [0, 0, 0], { copias }))).toEqual(aqui(8.25, 7, 1.91));
   });
 
   it('de la cara de arriba, también si está girada', () => {
-    const [x, y, z] = [expect.closeTo(-1), expect.closeTo(0), expect.closeTo(0)];
-    expect(hiloDesde(caja('nucleo', [0, 0, 0], { giro: [0, 0, 90] }))).toEqual([x, y, z]);
+    expect(hiloDesde(caja('nucleo', [0, 0, 0], { giro: [0, 0, 90] }))).toEqual(aqui(-1, 0.85, 0));
   });
 
-  it('del centro de una hoja', () => {
+  it('del borde de una hoja', () => {
     const hoja: Solido = {
       id: 'hoja',
       pieza: 'nucleo',
@@ -123,7 +124,7 @@ describe('de dónde sale el hilo', () => {
         ],
       },
     };
-    expect(hiloDesde(hoja)).toEqual([3, 0, 0]);
+    expect(hiloDesde(hoja)).toEqual(aqui(4.7, 0, 0));
   });
 });
 
@@ -137,7 +138,12 @@ describe('quitar una pieza con el dibujo despiezado', () => {
   it('el hilo llega a donde está ahora cada una', () => {
     const [hilo] = hilos(conFalta(montaje, sin('chip'), 'unida', [1]));
     // El motor lo aparta con la pieza que sigue en su sitio, que ha subido 5.
-    expect(hilo).toMatchObject({ en: [0, 1, 0], hasta: [10, 16, 0], aparte: [0, 5, 0], turno: 1 });
+    expect(hilo).toMatchObject({
+      en: aqui(0.85, 1, 0),
+      hasta: aqui(9.15, 16, 0),
+      aparte: [0, 5, 0],
+      turno: 1,
+    });
   });
 
   it('las demás siguen saliendo en su turno, aunque ya no quede nadie en el primero', () => {
@@ -170,4 +176,9 @@ describe('quitar una pieza con otro montaje dentro', () => {
       'hilo-suelto/canal/puerta',
     ]);
   });
+});
+
+it('entre dos caras una encima de otra, el hilo sube recto', () => {
+  const pila = deUna(caja('chip', [0, 5, 0]), caja('nucleo', [0, 0, 0]));
+  expect(hilos(conFalta(pila, sin('chip'), 'unida'))).toMatchObject([{ en: [0, 1, 0], hasta: [0, 6, 0] }]);
 });

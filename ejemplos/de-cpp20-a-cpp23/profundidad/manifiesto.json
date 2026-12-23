@@ -1,0 +1,21 @@
+{
+  "id": "de-cpp20-a-cpp23/profundidad",
+  "titulo": "Lo hondo que es un árbol",
+  "archivos": [
+    "hondo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contando las llamadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra hondo.cpp -o hondo && ./hondo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 niveles"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

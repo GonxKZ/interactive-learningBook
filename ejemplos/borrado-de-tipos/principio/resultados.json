@@ -1,0 +1,38 @@
+{
+  "id": "borrado-de-tipos/principio",
+  "huella": "9e99233e880776a0581becb5fbce731d1c31b0091bf153e61ccee38fe9c64a37",
+  "huellas": {
+    "manifiesto": "5ebc5b162fb03ecae6709fdc6e2afe413d27637cf3ec840166071d484047eca6",
+    "archivos": [
+      {
+        "nombre": "guardar.cpp",
+        "huella": "564a4019e63d443f69c752cb91f4af1d102494bf2727db9d38f637a238fc9f9e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:37:01.799Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "guardar",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14 en 32 bytes\n107 en 32 bytes\n49 en 32 bytes\nla tabla mide 4000\n",
+      "errores": ""
+    },
+    {
+      "id": "guardar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14 en 32 bytes\n107 en 32 bytes\n49 en 32 bytes\nla tabla mide 4000\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "genericos-o-virtuales/expresiones",
+  "huella": "436772879c27e732c612171b47515d1f51e9dcf5c34b11571b94d48bb5eb4163",
+  "huellas": {
+    "manifiesto": "ef741056a200c6c51fee1e8db84d5afe47cab2f5b96a7d78efbb3d2e05aa9053",
+    "archivos": [
+      {
+        "nombre": "temporales.cpp",
+        "huella": "55fa3dd7f18ecdffc5f943edda8ddc217f5417a25c72c5c87b996433469ea2cf"
+      },
+      {
+        "nombre": "expresion.cpp",
+        "huella": "88a5a127017a21ca72909d0e169280260dbdf0dee9f48cb0da75722cd6ed7933"
+      },
+      {
+        "nombre": "nombre.hpp",
+        "huella": "59d28c355a4486e04be23f2ca3b5e045d7b532a0904b6bc748587417afa8e2e4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:47:30.978Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.09
+  },
+  "pasos": [
+    {
+      "id": "temporales",
+      "orden": "g++ -std=c++23 -Wall -Wextra temporales.cpp -o temporales && ./temporales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[111, 222, 333] con 2 pasadas y 2 peticiones\n",
+      "errores": ""
+    },
+    {
+      "id": "temporales-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra temporales.cpp -o temporales && ./temporales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[111, 222, 333] con 2 pasadas y 2 peticiones\n",
+      "errores": ""
+    },
+    {
+      "id": "expresion",
+      "orden": "g++ -std=c++23 -Wall -Wextra expresion.cpp -o expresion && ./expresion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[111, 222, 333] con 1 pasadas y 0 peticiones\nSuma<Suma<Vector, Vector>, Vector>\n",
+      "errores": ""
+    },
+    {
+      "id": "expresion-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra expresion.cpp -o expresion && ./expresion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[111, 222, 333] con 1 pasadas y 0 peticiones\nSuma<Suma<Vector, Vector>, Vector>\n",
+      "errores": ""
+    },
+    {
+      "id": "colgar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address -DCOLGAR expresion.cpp -o expresion && ./expresion 2>&1 | grep -E \"ERROR|READ of\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ERROR: AddressSanitizer: stack-use-after-scope on address ‹A›\nREAD of size 8 at ‹A› thread T0\n",
+      "errores": ""
+    }
+  ]
+}

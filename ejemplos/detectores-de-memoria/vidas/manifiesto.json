@@ -1,0 +1,28 @@
+{
+  "id": "detectores-de-memoria/vidas",
+  "titulo": "Una variable sin valor y cuatro maneras de compilarla",
+  "archivos": [
+    "vidas.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Con MemorySanitizer y -O0",
+      "orden": "clang -std=c23 -g -O0 -fsanitize=memory vidas.c -o vidas && ./vidas 2>&1 | grep -E 'WARNING|vidas.c:|SUMMARY' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "memory",
+        "aviso": "use-of-uninitialized-value"
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con MemorySanitizer y -O1",
+      "orden": "clang -std=c23 -g -O1 -fsanitize=memory vidas.c -o vidas && ./vidas; echo \"código $?\"",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,41 @@
+{
+  "id": "perfilar/permisos",
+  "titulo": "Pedir un contador sin tener permiso",
+  "archivos": [
+    "contador.cpp"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "nivel",
+      "titulo": "El nivel de esta máquina",
+      "orden": "cat /proc/sys/kernel/perf_event_paranoid",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      },
+      "limites": {
+        "segundos": 20,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "pedir",
+      "titulo": "Contar instrucciones",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "perf_event_open"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    }
+  ]
+}

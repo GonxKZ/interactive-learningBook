@@ -1,0 +1,118 @@
+{
+  "id": "borrado-de-tipos/pimpl",
+  "titulo": "Cambiar una clase sin compilar a quien la usa",
+  "determinista": true,
+  "archivos": [
+    "informe.hpp",
+    "informe.cpp",
+    "cliente.cpp",
+    "junto.hpp",
+    "junto.cpp",
+    "cliente-junto.cpp",
+    "sin-destructor.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cliente",
+      "titulo": "Con la clase por dentro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cliente.cpp informe.cpp -o cliente && ./cliente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8.5 en 8 bytes"
+        }
+      }
+    },
+    {
+      "id": "cambio",
+      "titulo": "Con un dato más y el cliente de antes, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cliente.cpp && g++ -std=c++23 -Wall -Wextra -c -DCAMBIO informe.cpp && g++ -std=c++23 -Wall -Wextra cliente.o informe.o -o cliente && ./cliente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8.5 en 8 bytes"
+        }
+      }
+    },
+    {
+      "id": "junto",
+      "titulo": "Todo en la cabecera, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cliente-junto.cpp junto.cpp -o cliente-junto && ./cliente-junto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8.5 en 56 bytes"
+        }
+      }
+    },
+    {
+      "id": "junto-cambio",
+      "titulo": "Todo en la cabecera, con un dato más y el cliente de antes, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cliente-junto.cpp && g++ -std=c++23 -Wall -Wextra -c -DCAMBIO junto.cpp && g++ -std=c++23 -Wall -Wextra cliente-junto.o junto.o -o cliente-junto && ./cliente-junto",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "cliente-clang",
+      "titulo": "Con la clase por dentro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cliente.cpp informe.cpp -o cliente && ./cliente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8.5 en 8 bytes"
+        }
+      }
+    },
+    {
+      "id": "cambio-clang",
+      "titulo": "Con un dato más y el cliente de antes, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cliente.cpp && clang++ -std=c++23 -Wall -Wextra -c -DCAMBIO informe.cpp && clang++ -std=c++23 -Wall -Wextra cliente.o informe.o -o cliente && ./cliente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8.5 en 8 bytes"
+        }
+      }
+    },
+    {
+      "id": "junto-clang",
+      "titulo": "Todo en la cabecera, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cliente-junto.cpp junto.cpp -o cliente-junto && ./cliente-junto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8.5 en 56 bytes"
+        }
+      }
+    },
+    {
+      "id": "junto-cambio-clang",
+      "titulo": "Todo en la cabecera, con un dato más y el cliente de antes, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cliente-junto.cpp && clang++ -std=c++23 -Wall -Wextra -c -DCAMBIO junto.cpp && clang++ -std=c++23 -Wall -Wextra cliente-junto.o junto.o -o cliente-junto && ./cliente-junto",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "sin-destructor",
+      "titulo": "Sin declarar el destructor, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-destructor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "to incomplete type ‘Informe::Dentro’"
+      }
+    },
+    {
+      "id": "sin-destructor-clang",
+      "titulo": "Sin declarar el destructor, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-destructor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "to an incomplete type 'Informe::Dentro'"
+      }
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+#version 460 core
+layout(local_size_x = 64) in;
+
+struct Objeto { vec4 pie, talla; };         // en pie.w, cuál es su malla
+struct Grupo { vec4 menor, mayor; };        // su caja, en la malla
+struct Malla { uint primero, cuantos; };    // sus grupos, que van seguidos
+layout(std430, binding = 0) readonly buffer A { Objeto objetos[]; };
+layout(std430, binding = 1) readonly buffer B { Grupo grupos[]; };
+layout(std430, binding = 2) readonly buffer C { Malla mallas[]; };
+uniform mat4 camara, ayer;  // la de hoy y la que dibujó la pirámide
+uniform int fase, por_grupos, con_piramide, objetos_en_total;
+
+// region: orden
+struct Orden { uint vertices, copias, primero, primera_copia; };
+layout(std430, binding = 3) buffer D { Orden ordenes[2]; };
+layout(std430, binding = 4) writeonly buffer E { uvec2 visibles[]; };
+
+void dibuja(uint objeto, uint grupo) {
+    uint n = atomicAdd(ordenes[fase].copias, 1);
+    visibles[ordenes[fase].primera_copia + n] = uvec2(objeto, grupo);
+}
+// endregion
+
+const uint ENTERO = 0xFFFFFFFF;
+layout(std430, binding = 5) buffer F {
+    uint tandas, uno, otro, cuantos;  // las tres primeras, para calcular
+    uvec2 dudosos[];
+};
+void duda(uint objeto, uint grupo) {
+    uint n = atomicAdd(cuantos, 1);
+    atomicMax(tandas, n / 64 + 1);
+    dudosos[n] = uvec2(objeto, grupo);
+}
+
+struct Sombra { vec2 menor, mayor; float cerca; bool fuera, corta; };
+
+// Las ocho esquinas de una caja, en la pantalla.
+Sombra proyecta(mat4 m, vec3 a, vec3 b) {
+    Sombra s = Sombra(vec2(9), vec2(-9), 1.0, false, false);
+    uint fuera = 63;
+    for (int i = 0; i < 8; i++) {
+        vec4 v = m * vec4(mix(a, b, vec3(i & 1, i >> 1 & 1, i >> 2)), 1);
+        fuera &= uint(v.x < -v.w) | uint(v.x > v.w) << 1 | uint(v.y < -v.w) << 2 |
+                 uint(v.y > v.w) << 3 | uint(v.z < -v.w) << 4 | uint(v.z > v.w) << 5;
+        if (v.z < -v.w) { s.corta = true; continue; }
+        vec3 p = v.xyz / v.w * 0.5 + 0.5;
+        s.menor = min(s.menor, p.xy);
+        s.mayor = max(s.mayor, p.xy);
+        s.cerca = min(s.cerca, p.z);
+    }
+    s.fuera = fuera != 0;  // las ocho, por el mismo lado
+    return s;
+}
+
+layout(binding = 0) uniform sampler2D piramide;
+
+// region: tapada
+bool tapada(Sombra s) {
+    if (s.corta) return false;  // un trozo está detrás de la cámara
+    vec2 mide = (s.mayor - s.menor) * vec2(textureSize(piramide, 0));
+    float nivel = ceil(log2(max(max(mide.x, mide.y), 1.0)));
+    float lejos = 0.0;
+    for (int i = 0; i < 4; i++) {  // en ese nivel toca cuatro casillas
+        vec2 esquina = mix(s.menor, s.mayor, vec2(i & 1, i >> 1));
+        lejos = max(lejos, textureLod(piramide, esquina, nivel).r);
+    }
+    return s.cerca > lejos;
+}
+// endregion
+
+// Ayer no se sabe nada de lo que caía fuera de la pantalla.
+bool tapada_ayer(vec3 a, vec3 b) {
+    if (con_piramide == 0) return false;
+    Sombra s = proyecta(ayer, a, b);
+    if (any(lessThan(s.menor, vec2(0))) || any(greaterThan(s.mayor, vec2(1)))) return false;
+    return tapada(s);
+}
+bool tapada_hoy(Sombra s) {
+    if (con_piramide == 0) return false;
+    s.menor = clamp(s.menor, 0, 1);
+    s.mayor = clamp(s.mayor, 0, 1);
+    return tapada(s);
+}
+
+// region: decide
+void decide(uint objeto, uint grupo, vec3 a, vec3 b, out bool sigue) {
+    sigue = false;
+    Sombra s = proyecta(camara, a, b);
+    if (s.fuera) return;
+    if (fase == 0) {
+        if (tapada_ayer(a, b)) duda(objeto, grupo);
+        else sigue = true;
+    } else {
+        sigue = !tapada_hoy(s);
+    }
+}
+// endregion
+
+void mira_grupo(uint objeto, uint grupo) {
+    Objeto o = objetos[objeto];
+    Grupo g = grupos[grupo];
+    bool sigue = true;
+    if (por_grupos == 1)
+        decide(objeto, grupo, o.pie.xyz + g.menor.xyz * o.talla.xyz,
+               o.pie.xyz + g.mayor.xyz * o.talla.xyz, sigue);
+    if (sigue) dibuja(objeto, grupo);
+}
+
+void mira_objeto(uint objeto) {
+    Objeto o = objetos[objeto];
+    vec3 medio = vec3(o.talla.x, 0, o.talla.z) / 2;
+    bool sigue;
+    decide(objeto, ENTERO, o.pie.xyz - medio, o.pie.xyz + medio + vec3(0, o.talla.y, 0), sigue);
+    if (!sigue) return;
+    Malla m = mallas[uint(o.pie.w)];
+    for (uint g = m.primero; g < m.primero + m.cuantos; g++) mira_grupo(objeto, g);
+}
+
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (fase == 0) {
+        if (i < objetos_en_total) mira_objeto(i);
+    } else if (i < cuantos) {
+        uvec2 d = dudosos[i];
+        if (d.y == ENTERO) mira_objeto(d.x);
+        else mira_grupo(d.x, d.y);
+    }
+}

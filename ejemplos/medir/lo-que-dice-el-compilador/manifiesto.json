@@ -1,0 +1,40 @@
+{
+  "id": "medir/lo-que-dice-el-compilador",
+  "titulo": "Un producto y una resta",
+  "archivos": [
+    "producto.c"
+  ],
+  "pasos": [
+    {
+      "id": "corriente",
+      "titulo": "Con las opciones de siempre",
+      "orden": "gcc -O2 producto.c -o producto && ./producto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "resto = 0"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "con-avx",
+      "titulo": "Con permiso para usar más instrucciones",
+      "orden": "gcc -O2 -march=x86-64-v3 producto.c -o producto && ./producto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "resto = -8.67362e-19"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

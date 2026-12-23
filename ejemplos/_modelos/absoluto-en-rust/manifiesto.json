@@ -1,0 +1,34 @@
+{
+  "id": "_modelos/absoluto-en-rust",
+  "titulo": "El valor absoluto, con todos los enteros",
+  "archivos": [
+    "absoluto.rs",
+    "sin_signo.rs"
+  ],
+  "pasos": [
+    {
+      "id": "falla",
+      "titulo": "Con todos los enteros",
+      "orden": "kani --output-format=terse absoluto.rs",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "attempt to negate with overflow"
+        }
+      }
+    },
+    {
+      "id": "demuestra",
+      "titulo": "Con un resultado en el que caben todos",
+      "orden": "kani --output-format=terse sin_signo.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "VERIFICATION:- SUCCESSFUL"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

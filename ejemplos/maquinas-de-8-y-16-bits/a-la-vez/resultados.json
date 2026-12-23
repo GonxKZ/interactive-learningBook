@@ -1,0 +1,29 @@
+{
+  "id": "maquinas-de-8-y-16-bits/a-la-vez",
+  "huella": "2f884b9cf36abda7633ca97b44d27b9d1178781aa1b00b57ae58ad42ddc65e45",
+  "huellas": {
+    "manifiesto": "a8be73bf46a4a56f162697e8173b9b364c5192a932eb7f9514eadffc5b866b7e",
+    "archivos": [
+      {
+        "nombre": "rumor.c",
+        "huella": "441b93eae12e564e849fcaea4c07261960e917cee0d79556d2ba2ee2611eef7b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:39:10.080Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror rumor.c -o rumor && ./rumor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un array   1 1 1 1 1 1 1 1\ndos arrays 1 1 0 0 0 0 0 0\n",
+      "errores": ""
+    }
+  ]
+}

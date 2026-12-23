@@ -1,0 +1,117 @@
+{
+  "id": "traits-y-sfinae/coste",
+  "titulo": "Hasta dónde llega y qué dice",
+  "determinista": true,
+  "archivos": [
+    "hondo.cpp",
+    "mensajes.cpp",
+    "fibonacci.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "fibonacci",
+      "titulo": "Con plantillas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra fibonacci.cpp -o fibonacci && ./fibonacci",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "fibonacci-clang",
+      "titulo": "Con plantillas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fibonacci.cpp -o fibonacci && ./fibonacci",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "funcion",
+      "titulo": "Con una función, y GCC",
+      "orden": "g++ -std=c++23 -c -DFUNCION fibonacci.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "funcion-clang",
+      "titulo": "Con una función, y Clang",
+      "orden": "clang++ -std=c++23 -c -DFUNCION fibonacci.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "constexpr evaluation hit maximum step limit"
+      }
+    },
+    {
+      "id": "hondo",
+      "titulo": "Dos mil pasos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c hondo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "template instantiation depth exceeds maximum of 900"
+      }
+    },
+    {
+      "id": "hondo-clang",
+      "titulo": "Dos mil pasos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c hondo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "recursive template instantiation exceeded maximum depth of 1024"
+      }
+    },
+    {
+      "id": "sin",
+      "titulo": "Sin decir qué se pide, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c mensajes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator*’"
+      }
+    },
+    {
+      "id": "sin-clang",
+      "titulo": "Sin decir qué se pide, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c mensajes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    },
+    {
+      "id": "vieja",
+      "titulo": "Con `enable_if_t`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DVIEJA mensajes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘doble"
+      }
+    },
+    {
+      "id": "vieja-clang",
+      "titulo": "Con `enable_if_t`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DVIEJA mensajes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'doble'"
+      }
+    },
+    {
+      "id": "concepto",
+      "titulo": "Con un concepto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCONCEPTO mensajes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "constraints not satisfied"
+      }
+    },
+    {
+      "id": "concepto-clang",
+      "titulo": "Con un concepto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCONCEPTO mensajes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "constraints not satisfied"
+      }
+    }
+  ]
+}

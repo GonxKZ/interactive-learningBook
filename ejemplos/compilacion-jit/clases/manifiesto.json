@@ -1,0 +1,43 @@
+{
+  "id": "compilacion-jit/clases",
+  "titulo": "La misma llamada con una, dos y tres clases",
+  "archivos": [
+    "Clases.java"
+  ],
+  "pasos": [
+    {
+      "id": "dos",
+      "titulo": "Mitad y mitad",
+      "orden": "javac Clases.java && java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Clases 1 1 0 | grep -E -A5 ' b  4 .*suma \\(' | grep -E '@ 27|TypeProfile' | sed 's/^ *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Circulo"
+        }
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Un tercio de cada",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Clases 1 1 1 | grep -E -A5 ' b  4 .*suma \\(' | grep -E '@ 27|TypeProfile' | sed 's/^ *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "virtual call"
+        }
+      }
+    },
+    {
+      "id": "casi",
+      "titulo": "Diecinueve cuadrados por cada una de las otras",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Clases 38 1 1 | grep -E -A5 ' b  4 .*suma \\(' | grep -E '@ 27|TypeProfile' | sed 's/^ *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Cuadrado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

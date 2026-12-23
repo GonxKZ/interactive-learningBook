@@ -1,0 +1,37 @@
+{
+  "id": "mover-lo-vivo/recorrer",
+  "huella": "3b29bc1ea02e0672fd234786c17016e3643083929e7a0f5c34b7559360e669ed",
+  "huellas": {
+    "manifiesto": "61aa08edbb0b24e1d7503b988153d36ab01f070f198808cf99dee9124bdbf45b",
+    "archivos": [
+      {
+        "nombre": "Recorrer.java",
+        "huella": "855f67b84341ce189778a051a56053051021578cc127f0f00ccf98dac807f73f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:33:54.447Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.13
+  },
+  "pasos": [
+    {
+      "id": "recorrer",
+      "orden": "javac Recorrer.java && java -XX:+UseParallelGC -Xms1g -Xmx1g Recorrer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "barajados: 12.0 veces más\ntras recoger: 1.9\n",
+      "errores": ""
+    }
+  ]
+}

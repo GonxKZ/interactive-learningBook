@@ -17,7 +17,6 @@ describe('los registros en juego', () => {
   it.each([
     ['push %rbx', ['rbx', 'rsp']],
     ['pop %rbx', ['rbx', 'rsp']],
-    ['ret', ['rsp']],
     ['f: call f', ['rsp']],
     ['leave', ['rsp', 'rbp']],
     ['mulq %rsi', ['rax', 'rdx', 'rsi']],
@@ -41,7 +40,11 @@ describe('los registros en juego', () => {
   });
   it('unos datos que se podrían leer como una instrucción no cuentan', () => {
     // 48 89 d8 es `movq %rbx, %rax`.
-    expect(enJuego('  ret\nv: .byte 0x48, 0x89, 0xd8')).toEqual(['rsp']);
+    expect(enJuego('  nop\nv: .byte 0x48, 0x89, 0xd8')).toEqual([]);
+  });
+  it('`ret` no saca `rsp`, y si el programa usa la pila ya está', () => {
+    expect(enJuego('ret')).toEqual([]);
+    expect(enJuego('pushq %rbx\nret')).toEqual(['rbx', 'rsp']);
   });
   it('se pueden pedir otros, y salen por el orden de la codificación', () => {
     expect(enJuego('movq %rdi, %rax', ['rsp'])).toEqual(['rax', 'rsp', 'rdi']);

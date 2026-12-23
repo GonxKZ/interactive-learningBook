@@ -1,0 +1,65 @@
+{
+  "id": "crdt/carrito",
+  "huella": "42fd8491dcfc8d29ea171d9ae56c77caa9a7ebb0338f30f269df5de58874763d",
+  "huellas": {
+    "manifiesto": "f1071c406602b56968567e1c08e70a756a4397f81f7efd75ca236434d506d880",
+    "archivos": [
+      {
+        "nombre": "dynamo.py",
+        "huella": "0c00edf2a6301595ce6a1cfc1245dc6f98babf3f61fbb5d8277e9eb4db3c013e"
+      },
+      {
+        "nombre": "poda.py",
+        "huella": "d90b8be8865835fcc7a46814ed8fe402df42947071d9595f4fd9e68b0a09c86c"
+      },
+      {
+        "nombre": "gana.py",
+        "huella": "4eece91731e1abf737bd8f7f387e72bc4f55e2b645b41087ee68d5dca161685f"
+      },
+      {
+        "nombre": "cesta.py",
+        "huella": "db3e7579d998e7b60ed2c1190617ffdfcdaca67e7ba2b1a3e1f7a042380a9de7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:33:10.447Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "dynamo",
+      "orden": "python3 dynamo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en casa, un libro y una lámpara\n  [A2]         libro, lámpara\nel móvil quita el libro, y el portátil pone una taza\n  [A2 B1]      lámpara\n  [A2 C1]      libro, lámpara, taza\nla tienda lee los dos y los une\n  [A3 B1 C1]   libro, lámpara, taza\n",
+      "errores": ""
+    },
+    {
+      "id": "poda",
+      "orden": "python3 poda.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casillas   una detrás de otra,    a la vez, y cree\n           y no lo sabe           que una va detrás\n   todas           0.0 %                   0.0 %\n      10           9.7 %                   0.0 %\n       5          50.6 %                   0.0 %\n       3          71.3 %                   0.0 %\n",
+      "errores": ""
+    },
+    {
+      "id": "gana",
+      "orden": "python3 gana.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de mil cambios, los que desaparecen\nrelojes          uno cada 10 min   uno cada minuto   uno cada 10 s\nexactos                     11                96               334\na 5 s                       11                99               345\na 2 min                     43               280               554\n",
+      "errores": ""
+    },
+    {
+      "id": "cesta",
+      "orden": "python3 cesta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el móvil quita el Quijote, y el portátil pone el Lazarillo:\n   1 Celestina, 1 Lazarillo\nlos dos ponen que quieren 3 Quijotes:\n   6 Quijote\ntenía 2 y quiere 5, y se llama con la diferencia:\n   3 Quijote\nse llama con los que quiere:\n   5 Quijote\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "recolectar-basura/raices",
+  "titulo": "Las raíces que hay apuntadas en una copia del montón",
+  "archivos": [
+    "Raices.java",
+    "raices.py"
+  ],
+  "pasos": [
+    {
+      "id": "raices",
+      "titulo": "De qué clase son",
+      "orden": "javac Raices.java && java Raices copia.hprof && python3 raices.py copia.hprof",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "variable de un método en marcha"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

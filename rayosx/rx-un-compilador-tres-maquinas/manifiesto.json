@@ -1,0 +1,42 @@
+{
+  "id": "rx-un-compilador-tres-maquinas",
+  "titulo": "La misma pregunta a tres destinos",
+  "archivo": "ascii.c",
+  "capas": [
+    { "id": "x86-64", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O1" },
+    {
+      "id": "aarch64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O1"
+    },
+    {
+      "id": "riscv",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -march=rv64gc -O1"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-64",
+      "de": "letra < 0",
+      "contiene": "shrb",
+      "texto": "Se queda con el bit del signo, que aquí `char` tiene."
+    },
+    {
+      "capa": "aarch64",
+      "de": "return letra < 0;",
+      "contiene": "wzr",
+      "texto": "Contesta cero sin mirar. Aquí `char` no tiene signo, y la pregunta sobra."
+    },
+    {
+      "capa": "riscv",
+      "de": "return letra < 0;",
+      "contiene": "li",
+      "texto": "Lo mismo que en AArch64."
+    }
+  ]
+}

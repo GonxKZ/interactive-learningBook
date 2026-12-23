@@ -26,7 +26,7 @@ export default definirTermino({
     },
     cpp: {
       noExiste:
-        'El objeto movido sigue vivo y su destructor se ejecuta. El constructor de movimiento tiene que dejarlo vacío para que no libere nada.',
+        'El objeto movido sigue vivo y su destructor se ejecuta. El constructor de movimiento tiene que dejarlo sin nada que liberar, y si la clase no lo escribe, el compilador mueve campo a campo.',
     },
     java: { noExiste: 'Asignar un objeto a otra variable no lo mueve. Las dos llevan a él.' },
     python: { noExiste: 'Una asignación pone otro nombre al mismo objeto, y el primero sigue valiendo.' },

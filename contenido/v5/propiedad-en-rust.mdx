@@ -98,7 +98,9 @@ Y lo mismo en Rust:
   </Respuesta>
 </Predice>
 
-En C++, `a` no deja de existir porque se le haya quitado el nombre. Es un objeto como otro, que vive hasta la llave, y allí se ejecuta su destructor. Lo que evita que se libere dos veces la misma memoria es que quien escribió el constructor de movimiento de `std::string` se acordó de dejar vacío el texto de `a`. Cada clase tiene que encargarse de lo suyo, y el destructor tiene que saber qué hacer con un objeto vaciado.
+En C++, `a` no deja de existir porque se le haya quitado el nombre. Es un objeto como otro, que vive hasta la llave, y allí se ejecuta su destructor. Lo que evita que se libere dos veces la misma memoria es que quien escribió el constructor de movimiento de `std::string` se acordó de quitarle a `a` la suya. En la biblioteca de GCC el texto se queda vacío, que es lo que ha salido arriba. La norma solo pide que lo movido quede en un estado válido, sin decir cuál <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.6.15" />, así que con otra biblioteca podría salir otra cosa.
+
+Una clase que solo lleva cosas de la biblioteca no tiene que hacer nada, porque el compilador le escribe un constructor que mueve campo a campo. La que guarda algo a mano, como un puntero o el número de un archivo, tiene que escribir el suyo, y su destructor tiene que saber qué hacer con un objeto vaciado.
 
 En Rust no hay constructor de movimiento. Mover es copiar los bytes, para todos los tipos, y el compilador sabe que en `a` ya no hay nada que destruir. Nadie puede olvidarse de vaciarlo, porque no se vacía.
 
@@ -118,7 +120,7 @@ Ha habido suerte. Esa comprobación la pone la biblioteca de GCC cuando se compi
 
 <Desarrolla tema="copy-y-clone" />
 
-Con un entero no pasa nada de esto. Después de `let b = a`, siguen valiendo los dos. Copiar los bytes de un entero da otro entero completo, que no comparte nada con el primero, y no hay ningún motivo para prohibir el uso de `a`. Los tipos así tienen el rasgo `Copy`. Son los enteros, los decimales, `bool`, `char` y las tuplas de todo eso <F id="10-2026-the-rust-programming-language-print" en="§4.1, «Stack-Only Data: Copy»" />. También las referencias `&`, porque muchos pueden mirar a la vez.
+Con un entero no pasa nada de esto. Después de `let b = a`, siguen valiendo los dos. Copiar los bytes de un entero da otro entero completo, que no comparte nada con el primero, y no hay ningún motivo para prohibir el uso de `a`. Los tipos así tienen el rasgo `Copy`. Son los enteros, los decimales, `bool`, `char`, y las tuplas y los arrays de todo eso <F id="10-2026-the-rust-programming-language-print" en="§4.1, «Stack-Only Data: Copy»" />. También las referencias `&`, porque muchos pueden mirar a la vez.
 
 Lo que se ejecuta es idéntico en los dos casos, una copia de bytes. `Copy` solo decide si el nombre de antes se puede seguir usando.
 
@@ -142,7 +144,15 @@ Para lo que no es `Copy` está `clone()`, que hay que escribir. El de un vector 
 
 <Salida ejemplo="propiedad-en-rust/copiar" paso="clonar" />
 
-Es un acuerdo que se nota al leer programas ajenos. En Rust, pasar un valor de una variable a otra no pide memoria, y si algo puede salir caro hay un `clone()` a la vista. En C++, `auto b = a;` con un vector copia el millón entero sin que nada en la línea lo advierta.
+Es un acuerdo que se nota al leer programas ajenos. En Rust, pasar un valor de una variable a otra no pide memoria. Copia lo que ocupa la variable, que en un vector son 24 bytes, y para copiar también lo que tiene en el montón hay que pedirlo, con `clone()` o con otra función. En C++, `auto b = a;` con un vector copia el millón entero sin que nada en la línea lo advierta.
+
+Lo que ocupa la variable puede ser mucho. Un array lleva los elementos dentro, y una estructura con un array dentro puede ser `Copy` por grande que sea:
+
+<Codigo ejemplo="propiedad-en-rust/array-copy" archivo="grande.rs" />
+
+<Salida ejemplo="propiedad-en-rust/array-copy" paso="grande" />
+
+Ese `=` copia un millón de bytes, sin ningún `clone()`. Por eso `Copy` se suele dejar para tipos pequeños.
 
 Tampoco todos los `clone()` son caros. El de `Rc`, un puntero que lleva la cuenta de cuántos apuntan a lo mismo, suma uno y ya está. Cada tipo dice qué significa clonarlo.
 
@@ -394,7 +404,7 @@ Un `panic!` va saliendo de las funciones una a una, y en cada llave destruye lo 
 
 <Salida ejemplo="propiedad-en-rust/olvidar" paso="panico" />
 
-`std::process::exit` acaba con el proceso donde está. No sale de ninguna función, y no se escribe nada. Lo mismo pasa con los pánicos si el programa se compila con `panic = "abort"` <F id="10-2026-the-rust-reference-print" en="«Process termination without unwinding»" />. La memoria la recoge el sistema operativo. Un archivo temporal que se iba a borrar en un `drop` se queda en el disco.
+`std::process::exit` acaba con el proceso donde está. No sale de ninguna función, y no se ejecuta ningún destructor. Lo mismo pasa con los pánicos si el programa se compila con `panic = "abort"`, aunque el mensaje del pánico sí se escribe <F id="10-2026-the-rust-reference-print" en="«Process termination without unwinding»" />. La memoria la recoge el sistema operativo. Un archivo temporal que se iba a borrar en un `drop` se queda en el disco.
 
 ### El hilo que confiaba en un destructor
 
@@ -430,7 +440,7 @@ De todo lo que hace este capítulo, una parte ya la hacía C++. En los dos lengu
 |---|---|---|
 | Cuándo se destruye | Al salir del bloque | Al salir del bloque |
 | Qué hace `b = a` con un vector | Copia los elementos | Mueve, y `a` queda sin valor |
-| Quién escribe cómo se mueve | Cada clase | Nadie, son los bytes |
+| Quién escribe cómo se mueve | La clase o, si no dice nada, el compilador, campo a campo | Nadie, son los bytes |
 | Destructores después de mover | Dos | Uno |
 | Usar lo que se ha movido | Compila | No compila |
 | Mirar algo que ya se destruyó | Compila | No compila |

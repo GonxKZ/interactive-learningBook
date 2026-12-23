@@ -11,7 +11,7 @@ import type { IdNodo, Parametro, ParametroDePlantilla } from './arbol.ts';
 import { decltypeDe, juzgar } from './categorias.ts';
 import type { Clase } from './clases.ts';
 import { noSeLee } from './consejos.ts';
-import { accesoAlTipo, entornoDe } from './entorno.ts';
+import { accesoAlTipo, claseQueLoUsa, entornoDe } from './entorno.ts';
 import type { Entorno } from './entorno.ts';
 import type { FalloDeExpresion, Juicio } from './categorias.ts';
 import { desglosar, elementoDe, huecosDe, rellenar, transformar } from './huecos.ts';
@@ -82,6 +82,14 @@ const huecosDeEstos = (valores: Valores): readonly Hueco[] =>
 /** Lo que queda sin saber en un tipo: un `typename C::tipo` o un `decltype(x)`. `null` si se sabe todo. */
 export const loQueNoSeSabe = (tipo: Tipo): string | null =>
   sinResolver(tipo) ? elOscuro(escribirTipo(tipo)) : null;
+
+/** Cada `clase::miembro` escrito en un nombre: de `Caja<Fu::Ce::tipo>`, `Fu::Ce` y `Fu::Ce::tipo`. Sin los `typename`. */
+const nombresConClase = (nombre: string): readonly (readonly [string, string])[] =>
+  [...nombre.matchAll(/(typename\s+)?\w+(?:(?:<[^<>]*>)?::\w+)+/gu)].flatMap(([escrito, dependiente]) => {
+    if (dependiente !== undefined) return [];
+    const partes = escrito.replaceAll(/<[^<>]*>/gu, '').split('::');
+    return partes.slice(1).map((miembro, cual) => [partes.slice(0, cual + 1).join('::'), miembro] as const);
+  });
 
 /** Un tipo que está, pero del que aquí no se sabe si se puede nombrar. */
 const sinSaberCual = (escrito: string): Tipo => ({
@@ -395,6 +403,41 @@ export class Taller implements Biblioteca {
         : [],
     );
     return suyos[0] ?? null;
+  }
+
+  /**
+   * El primer tipo que alguien nombra con su clase delante y sin pasar por un hueco, `Pa::tipo`, y que esa clase no
+   * enseña. `null` si no hay ninguno. Los que llevan `typename` se miran al poner el tipo en su hueco.
+   */
+  escondidoSinHueco(): string | null {
+    for (const nodo of Object.values(this.analisis.nodos)) {
+      if ((nodo.regla !== 'especificador' && nodo.regla !== 'expresion') || nodo.clase !== 'nombre') continue;
+      const escondido = nombresConClase(nodo.nombre).find(([clase, miembro]) => {
+        const alias = this.significado.declarados.find(
+          ({ que, ruta, nombre }) => que === 'alias' && ruta === `${clase}::` && nombre === miembro,
+        );
+        const suyo = alias?.nodo ?? this.loDeDentro(clase, miembro);
+        return (
+          suyo !== null &&
+          !this.estaEnLaMismaClase(nodo.id, suyo) &&
+          accesoAlTipo(suyo, miembro, this.analisis) !== null
+        );
+      });
+      if (escondido !== undefined) return escondido.join('::');
+    }
+    return null;
+  }
+
+  /** Si `uno` está escrito dentro de la clase que contiene a `otro`, aunque sea más adentro. */
+  private estaEnLaMismaClase(uno: IdNodo, otro: IdNodo): boolean {
+    const suya = claseQueLoUsa(otro, this.analisis);
+    for (
+      let fuera = claseQueLoUsa(uno, this.analisis);
+      fuera !== null;
+      fuera = claseQueLoUsa(fuera.id, this.analisis)
+    )
+      if (fuera.id === suya?.id) return true;
+    return false;
   }
 
   /** De lo que se sabe todo, se puede decir que algo no está. */

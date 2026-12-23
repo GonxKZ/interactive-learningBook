@@ -99,6 +99,12 @@ class Lector {
     const [error] = significado.errores;
     if (error !== undefined)
       throw new NoSeSigue(noSeLee(error) ? 'limite' : 'error', error.mensaje, error.regla);
+    const escondido = this.taller.escondidoSinHueco();
+    if (escondido !== null)
+      throw new NoSeSigue(
+        'limite',
+        `\`${escondido}\` no es público, y aquí se nombra directamente. Esta mesa solo sabe contestar cuando se llega a él por el hueco.`,
+      );
     const suyas = analisis.sentencias.filter(({ desde }) => desde > this.desde);
     const [sentencia, otra] = suyas;
     if (sentencia === undefined || otra !== undefined) throw new NoSeSigue('limite', QUE_ESCRIBIR);

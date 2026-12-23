@@ -1371,6 +1371,12 @@ const CON_AMIGOS =
 const DE_ACCESO: readonly (readonly [string, readonly string[]])[] = [
   [`${CERRADA} template <class T> typename T::tipo f(T x);`, ['f(pa);', 'f<Pa>(pa);']],
   [`${CERRADA} template <class T> typename T::abierto f(T x);`, ['f(pa);']],
+  // Nombrado sin pasar por el hueco. GCC 15 deja pasar los tres primeros, y la mesa dice que no lo sabe.
+  [`${CERRADA} template <class T> void f(T x, Pa::tipo y);`, ['f(pa, 3);']],
+  [`${CERRADA} template <class T> Pa::tipo f(T x);`, ['f(pa);']],
+  [`${CERRADA} template <class T> void f(T x, Pa::Den *y);`, ['f(pa, nullptr);']],
+  [`${CERRADA} template <class T> void f(T x);`, ['f<Pa::tipo>(3);', 'f(static_cast<Pa::tipo>(3));']],
+  [`${CERRADA} template <class T> void f(T x, Pa::abierto y);`, ['f(pa, 3);']],
   [`${CERRADA} template <class T> typename T::Den f(T x);`, ['f(pa);']],
   [`${CERRADA} template <class T> typename T::Color *f(T x);`, ['f(pa);']],
   [`${CERRADA} template <class T> void f(T x, typename T::tipo y);`, ['f(pa, 3);']],

@@ -32,7 +32,7 @@ function claseDe(nodo: IdNodo, { nodos, padres }: Analisis): Definida | null {
  * Lo que hay en una unión sin nombre, `union { int i; float f; };`, se usa como si fuera de la clase que la
  * contiene ([class.union.anon] ¶1). Aquí se sube hasta ella.
  */
-function claseQueLoUsa(nodo: IdNodo, analisis: Analisis): Definida | null {
+export function claseQueLoUsa(nodo: IdNodo, analisis: Analisis): Definida | null {
   const suya = claseDe(nodo, analisis);
   return suya !== null && seReparte(suya, analisis) ? claseQueLoUsa(suya.id, analisis) : suya;
 }

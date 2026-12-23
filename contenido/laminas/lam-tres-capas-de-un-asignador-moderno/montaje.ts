@@ -5,14 +5,29 @@
  * `reserva.ts`. Los bloques libres de cada parte se ven uno a uno. Ejes del motor: x a la derecha, y hacia arriba,
  * z hacia quien mira. Cada unidad es un centímetro de papel.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
-import { BLOQUES_POR_GRUPO, LOTE, hastaDonde } from './reserva.ts';
+import { BLOQUES_POR_GRUPO, LOTE, hastaDonde, pedir } from './reserva.ts';
 import type { Parte, Reserva } from './reserva.ts';
 
 export type Estado = Reserva;
 
 /** Después de un viaje largo: queda un lote casi entero delante y algo en cada parte. */
-export const INICIAL: Estado = { delante: 7, traslado: LOTE, central: 16, paginas: 6 };
+export const REPOSO: Estado = { delante: 7, traslado: LOTE, central: 16, paginas: 6 };
+
+const VACIA: Estado = { delante: 0, traslado: 0, central: 0, paginas: 0 };
+const TRAS_EL_VIAJE = pedir(VACIA);
+/** La lista de una CPU que solo libera: casi llena, llena y vacía otra vez, con el lote en la caché de traslado. */
+const CASI_LLENA: Estado = { ...REPOSO, traslado: 0 };
+const LLENA: Estado = { ...CASI_LLENA, delante: LOTE };
+const PASOS_DE = {
+  'sin-salir-de-delante': [REPOSO, REPOSO, pedir(REPOSO)],
+  'hasta-el-sistema': [VACIA, VACIA, VACIA, VACIA, VACIA, TRAS_EL_VIAJE, TRAS_EL_VIAJE],
+  'desde-otro-hilo': [CASI_LLENA, LLENA, { ...LLENA, delante: 0, traslado: LOTE }, LLENA],
+} as const;
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS_DE[suRecorrido(PASOS_DE, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 const CPUS = 4;
 const TAMANOS = [16, 64, 256] as const;

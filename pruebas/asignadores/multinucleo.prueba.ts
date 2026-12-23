@@ -16,7 +16,7 @@ import {
 } from '#contenido/laminas/lam-mesh-dos-paginas-en-una/montaje.ts';
 import capas from '#contenido/laminas/lam-tres-capas-de-un-asignador-moderno/lamina.ts';
 import {
-  INICIAL,
+  REPOSO,
   montaje as montajeDeLasCapas,
 } from '#contenido/laminas/lam-tres-capas-de-un-asignador-moderno/montaje.ts';
 import {
@@ -48,7 +48,7 @@ describe('las láminas', () => {
   });
 
   test('ningún sólido repite nombre', () => {
-    for (const { solidos } of [montajeDeLasCapas(INICIAL), ...PASOS.map((paso) => montajeDeMesh({ paso }))])
+    for (const { solidos } of [montajeDeLasCapas(REPOSO), ...PASOS.map((paso) => montajeDeMesh({ paso }))])
       expect(new Set(solidos.map(({ id }) => id)).size).toBe(solidos.length);
   });
 });
@@ -60,7 +60,7 @@ describe('las tres capas', () => {
     delante + traslado + central + Math.floor(paginas / PAGINAS_POR_GRUPO) * BLOQUES_POR_GRUPO;
 
   test('todas las piezas se dibujan, y todo lo dibujado es una pieza', () => {
-    expect(dibujadas(montajeDeLasCapas(INICIAL))).toEqual(new Set(capas.piezas.map(({ id }) => id)));
+    expect(dibujadas(montajeDeLasCapas(REPOSO))).toEqual(new Set(capas.piezas.map(({ id }) => id)));
   });
 
   test('de cada ocho peticiones, siete no pasan de la primera parte', () => {
@@ -102,7 +102,7 @@ describe('las tres capas', () => {
       return camino?.forma === 'hilo' ? camino.hasta[2] : NaN;
     };
     const lejos = [
-      INICIAL,
+      REPOSO,
       { ...VACIA, traslado: 8 },
       { ...VACIA, central: 8 },
       { ...VACIA, paginas: 2 },
@@ -123,10 +123,11 @@ describe('Mesh', () => {
     expect(PASOS.map((paso) => [marcoDe(1, { paso }), marcoDe(2, { paso })])).toEqual([
       [1, 2],
       [1, 2],
+      [1, 2],
       [1, 1],
       [1, 1],
     ]);
-    expect(PASOS.map((paso) => kibDeVerdad({ paso }))).toEqual([8, 8, 8, 4]);
+    expect(PASOS.map((paso) => kibDeVerdad({ paso }))).toEqual([8, 8, 8, 8, 4]);
   });
 
   test('entre todos los pasos se dibujan todas las piezas', () => {

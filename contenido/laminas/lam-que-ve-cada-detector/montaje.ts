@@ -7,6 +7,8 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso, SinCambio } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
 import { DETECTORES, ERRORES, loVe } from './matriz.ts';
 import type { Detector, Fallo } from './matriz.ts';
@@ -16,7 +18,19 @@ export interface Estado {
   readonly puestos: readonly Detector[];
 }
 
-export const INICIAL: Estado = { puestos: DETECTORES.map(({ id }) => id) };
+export const REPOSO: Estado = { puestos: DETECTORES.map(({ id }) => id) };
+
+const sin = (quitado: Detector): Estado => ({ puestos: REPOSO.puestos.filter((uno) => uno !== quitado) });
+const PASOS_DE = {
+  'los-que-pasan': [REPOSO, REPOSO, REPOSO],
+  'los-de-uno-solo': [sin('memcheck'), sin('asan'), sin('ubsan'), sin('tsan'), sin('tysan')],
+} as const;
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS_DE[suRecorrido(PASOS_DE, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
+
+export const SIN_CAMBIO: SinCambio = {
+  'los-que-pasan': 'Están puestas todas las hojas, y estos tres errores las atraviesan igual.',
+};
 
 const PASO = 3;
 const ENTRE_HOJAS = 5;

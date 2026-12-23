@@ -5,6 +5,8 @@
  * justo encima de la casilla 4 de abajo. Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Cada
  * unidad es un centímetro de papel.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso, SinCambio } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export const CASILLAS = 16;
@@ -15,15 +17,28 @@ export const OBJETOS = [
   { id: 'sol', nombre: 'Sol', pagina: 2, casilla: 14 },
 ] as const;
 
-/** Lo que ya se ha hecho: nada, copiar los objetos, cambiar la tabla o devolver el marco. */
-export const PASOS = ['separadas', 'copiadas', 'cambiada', 'devuelto'] as const;
+/** Lo que ya se ha hecho: nada, copiar a Leo, copiar también a Sol, cambiar la tabla o devolver el marco. */
+export const PASOS = ['separadas', 'copiado-leo', 'copiadas', 'cambiada', 'devuelto'] as const;
 export type Paso = (typeof PASOS)[number];
 
 export interface Estado {
   readonly paso: Paso;
 }
 
-export const INICIAL: Estado = { paso: 'separadas' };
+export const REPOSO: Estado = { paso: 'separadas' };
+
+const JUNTAS: Estado = { paso: 'devuelto' };
+const PASOS_DE = {
+  juntar: [REPOSO, REPOSO, { paso: 'copiado-leo' }, { paso: 'copiadas' }, { paso: 'cambiada' }, JUNTAS],
+  'leer-a-leo': [JUNTAS, JUNTAS, JUNTAS, JUNTAS],
+} as const;
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS_DE[suRecorrido(PASOS_DE, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
+
+export const SIN_CAMBIO: SinCambio = {
+  'leer-a-leo':
+    'Leer no mueve nada. Las páginas ya están juntas, y se sigue el camino de la dirección hasta Leo.',
+};
 
 const yaEsta = (estado: Estado, paso: Paso): boolean => PASOS.indexOf(estado.paso) >= PASOS.indexOf(paso);
 
@@ -119,7 +134,6 @@ const HUECOS = Array.from({ length: CASILLAS }, (_, casilla) => casilla).filter(
 );
 
 export function montaje(estado: Estado): Montaje {
-  const copiados = yaEsta(estado, 'copiadas');
   const devuelto = yaEsta(estado, 'devuelto');
   const suelo = (numero: 1 | 2): Solido => ({
     id: `marco-${numero}`,
@@ -147,7 +161,7 @@ export function montaje(estado: Estado): Montaje {
             marcoDe(2, estado) === 2 ? 1 : 0.15,
           ),
         ]),
-    ...(copiados
+    ...(yaEsta(estado, id === 'leo' ? 'copiado-leo' : 'copiadas')
       ? [objeto(`copia-de-${id}`, `marco-1/copia-de-${id}`, [enCasilla(1, casilla), GRUESO, 0], 1)]
       : []),
   ]);

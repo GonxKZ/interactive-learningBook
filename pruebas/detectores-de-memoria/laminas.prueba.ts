@@ -7,7 +7,7 @@ import sombra from '#contenido/laminas/lam-memoria-sombra-de-asan/lamina.ts';
 import {
   ACCESOS,
   BYTES,
-  INICIAL as SIN_ACCESO,
+  REPOSO as SIN_ACCESO,
   LECTURAS,
   POR_GRUPO,
   SOMBRA,
@@ -17,7 +17,7 @@ import {
 import detectores from '#contenido/laminas/lam-que-ve-cada-detector/lamina.ts';
 import { DETECTORES, ERRORES, loVe } from '#contenido/laminas/lam-que-ve-cada-detector/matriz.ts';
 import {
-  INICIAL as TODOS,
+  REPOSO as TODOS,
   montaje as montajeDeLosDetectores,
   quienLoPara,
 } from '#contenido/laminas/lam-que-ve-cada-detector/montaje.ts';

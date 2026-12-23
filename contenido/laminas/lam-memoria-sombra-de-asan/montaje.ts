@@ -8,6 +8,8 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es medio centímetro de papel.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
 
 export const ACCESOS = ['pasa', 'avisa', 'tarde'] as const;
@@ -20,7 +22,30 @@ export interface Estado {
   readonly avance: number;
 }
 
-export const INICIAL: Estado = { acceso: null, avance: 0 };
+export const REPOSO: Estado = { acceso: null, avance: 0 };
+
+/** Con el hilo en la placa, en la cuenta, que lleva a la sombra, y en los bytes que se leen. */
+const EN_LA_PLACA = 0;
+const EN_LA_CUENTA = 0.5;
+const EN_LOS_BYTES = 1;
+const PASOS_DE = {
+  'una-lectura-buena': [
+    { acceso: 'pasa', avance: EN_LA_PLACA },
+    { acceso: 'pasa', avance: EN_LA_CUENTA },
+    { acceso: 'pasa', avance: EN_LA_CUENTA },
+    { acceso: 'pasa', avance: EN_LOS_BYTES },
+  ],
+  'una-lectura-mala': [
+    { acceso: 'avisa', avance: EN_LA_PLACA },
+    { acceso: 'avisa', avance: EN_LA_CUENTA },
+    { acceso: 'avisa', avance: EN_LA_CUENTA },
+    { acceso: 'avisa', avance: EN_LOS_BYTES },
+    { acceso: 'avisa', avance: EN_LOS_BYTES },
+  ],
+  'un-puntero-viejo': [REPOSO, REPOSO, REPOSO, { acceso: 'tarde', avance: EN_LOS_BYTES }],
+} as const;
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS_DE[suRecorrido(PASOS_DE, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 export const BYTES = 64;
 export const POR_GRUPO = 8;

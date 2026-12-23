@@ -1,0 +1,25 @@
+{
+  "id": "memoria-unificada/atributos",
+  "titulo": "Qué clase de memoria unificada tiene esta máquina",
+  "archivos": [
+    "atributos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "preguntar",
+      "titulo": "Tres preguntas al controlador",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 atributos.cu -o atributos && ./atributos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "completa, coherente por software"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

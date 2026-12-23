@@ -1,0 +1,38 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/propio",
+  "huella": "43d3eb230f7809f7cc30d3e0c2a91dd7038d0092ef0617736b31b09206e98634",
+  "huellas": {
+    "manifiesto": "e3ee16f5fe73f82e788601df17250f94c72bf84f9e7c004ec5a2459d5dd4577f",
+    "archivos": [
+      {
+        "nombre": "cuadrados.cpp",
+        "huella": "e4b3b988af88c80ab7a71edc2c484cbc3fbfaecbcae847d5f69e459a7bfe5c4e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:26:03.858Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuadrados",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuadrados.cpp -o cuadrados && ./cuadrados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 4, 9, 16, 25, 36, 49]\n140\n5\n",
+      "errores": ""
+    },
+    {
+      "id": "cuadrados-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuadrados.cpp -o cuadrados && ./cuadrados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 4, 9, 16, 25, 36, 49]\n140\n5\n",
+      "errores": ""
+    }
+  ]
+}

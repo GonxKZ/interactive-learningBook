@@ -4,7 +4,7 @@ const ecuacion: Ecuacion = {
   id: 'ec-lo-que-ocupa-una-textura',
   titulo: 'Lo que ocupa una textura del grafo',
   tex: 'M = 65536 \\cdot \\left\\lceil \\frac{w \\cdot h \\cdot b}{65536} \\right\\rceil',
-  seLee: 'Sus píxeles por lo que ocupa cada uno, redondeado hacia arriba a trozos enteros de 65 536 bytes.',
+  seLee: 'Sus píxeles por lo que ocupa cada uno, redondeado hacia arriba a trozos enteros de 65 536 bytes.',
   simbolos: [
     {
       id: 'w',
@@ -58,10 +58,10 @@ const ecuacion: Ecuacion = {
   ejemplo: {
     valores: { w: 1920, h: 1080, b: 4 },
     desarrollo: [
-      '1920 · 1080 · 4 = 8 294 400',
-      '8 294 400 / 65 536 = 126,56',
-      '127 · 65 536',
-      '8 323 072 bytes',
+      '1920 · 1080 · 4 = 8 294 400',
+      '8 294 400 / 65 536 = 126,56',
+      '127 · 65 536',
+      '8 323 072 bytes',
     ],
   },
   limites:

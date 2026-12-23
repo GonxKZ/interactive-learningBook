@@ -1,0 +1,29 @@
+{
+  "id": "tablas-hash/azar-justo",
+  "huella": "5a0a6a26d81f886a08e9221f288c626e0dc54381eab98144d39d902f182d5884",
+  "huellas": {
+    "manifiesto": "540fd7c814ca527c7f26d7cbe93e10de7d2fc70f416464f224c169ae4e134450",
+    "archivos": [
+      {
+        "nombre": "azar.cpp",
+        "huella": "0638a16c686d1f6d71c718bf0338be9dd4ee1e1f486ebd65d131e9c42a3e07e3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:02:20.141Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 azar.cpp -o azar && ./azar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mil funciones sacadas al azar, 32768 claves seguidas en 65536 casillas\ncoeficientes      media   la 990.ª      la peor\n           2       2.53        23.48       268.55\n           3       1.50         1.56         1.89\n           4       1.50         1.52         1.53\n           5       1.50         1.52         1.53\n",
+      "errores": ""
+    }
+  ]
+}

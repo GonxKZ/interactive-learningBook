@@ -1,0 +1,45 @@
+{
+  "id": "tablas-hash/quitar",
+  "huella": "df4f0506c278cae3ee56a5795adf8e55f757c54ceede722abe6a57231d6edb1e",
+  "huellas": {
+    "manifiesto": "b2cb2418adfd65ad6b5bcd1aae23e55ae67ed23e9ba441e042a6e430992308ea",
+    "archivos": [
+      {
+        "nombre": "tabla.hpp",
+        "huella": "15a70670af2111c7377fc58d6e0a53f2c2f60322e19f3f2ab90d935e588fab42"
+      },
+      {
+        "nombre": "perdidas.cpp",
+        "huella": "80059cc3951ef8ceda19ec7c161467abee49d4a2d38eaf92098028404fae7048"
+      },
+      {
+        "nombre": "desgaste.cpp",
+        "huella": "3fcda74a286393623e4b4dd4b083ff016f0d9e8bfeed5f5dd63cab8be4d5cc1d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:02:51.987Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "perdidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 perdidas.cpp -o perdidas && ./perdidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Se quitan 4915 claves de 49152. De las otras 44237, no se encuentran:\n  vaciando la casilla     6170\n  dejando una lápida         0\n  cerrando el hueco          0\n",
+      "errores": ""
+    },
+    {
+      "id": "desgaste",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 desgaste.cpp -o desgaste && ./desgaste",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con lápidas\n       0 relevos   32768 casillas vacías       2.5 miradas si no está\n   32768 relevos   12254 casillas vacías       8.4 miradas si no está\n   65536 relevos    4499 casillas vacías      20.6 miradas si no está\n  131072 relevos     640 casillas vacías     124.4 miradas si no está\n  262144 relevos      13 casillas vacías    4932.3 miradas si no está\ncerrando el hueco\n       0 relevos   32768 casillas vacías       2.5 miradas si no está\n   32768 relevos   32768 casillas vacías       2.5 miradas si no está\n   65536 relevos   32768 casillas vacías       2.5 miradas si no está\n  131072 relevos   32768 casillas vacías       2.5 miradas si no está\n  262144 relevos   32768 casillas vacías       2.5 miradas si no está\n",
+      "errores": ""
+    }
+  ]
+}

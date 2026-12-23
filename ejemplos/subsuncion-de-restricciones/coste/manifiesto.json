@@ -1,0 +1,25 @@
+{
+  "id": "subsuncion-de-restricciones/coste",
+  "titulo": "Trescientas funciones y trescientas llamadas",
+  "determinista": false,
+  "archivos": [
+    "generar.sh",
+    "medir.sh"
+  ],
+  "pasos": [
+    {
+      "id": "coste",
+      "titulo": "Lo que tarda en compilar",
+      "orden": "bash generar.sh && bash medir.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "conceptos"
+        }
+      },
+      "limites": {
+        "segundos": 400
+      }
+    }
+  ]
+}

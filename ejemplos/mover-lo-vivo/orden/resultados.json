@@ -1,0 +1,61 @@
+{
+  "id": "mover-lo-vivo/orden",
+  "huella": "c0d10a26d5ef911c50cf31d0e9402aeac03f5f08e9b08363d834a6a9a93c706e",
+  "huellas": {
+    "manifiesto": "837e3c8c014c86e94069cb19ef2796f8db1210a26d3c3f51c80c74d52d618719",
+    "archivos": [
+      {
+        "nombre": "Orden.java",
+        "huella": "4b7d771f7be1ba9aab6426ffe45614e959890609e760cb1f8323a25edcfe41e6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:33:57.547Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.43
+  },
+  "pasos": [
+    {
+      "id": "serial-nueva",
+      "orden": "javac Orden.java 2>/dev/null; java -XX:+UseSerialGC -Xms512m -Xmx512m Orden nueva 2>/dev/null",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién creados: 1000\nbarajados:      0\ntras recoger:   1000\n",
+      "errores": ""
+    },
+    {
+      "id": "serial-entera",
+      "orden": "java -XX:+UseSerialGC -Xms512m -Xmx512m Orden entera 2>/dev/null",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién creados: 1000\nbarajados:      0\ntras recoger:   0\n",
+      "errores": ""
+    },
+    {
+      "id": "los-tres",
+      "orden": "for cual in Serial Parallel G1; do for que in nueva entera; do java -XX:+Use\"$cual\"GC -Xms512m -Xmx512m Orden $que 2>/dev/null | tail -1 | sed \"s/tras recoger: */$cual, $que: /\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Serial, nueva: 1000\nSerial, entera: 0\nParallel, nueva: 979\nParallel, entera: 969\nG1, nueva: 995\nG1, entera: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "parallel-registro",
+      "orden": "java -XX:+UseParallelGC -Xms512m -Xmx512m -Xlog:gc Orden entera 2>/dev/null | grep Pause | sed -E 's/^.*(GC.[0-9])/\\1/; s/ [0-9.,]+ms$//; s/ [0-9]+M->.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GC(0) Pause Young (System.gc())\nGC(1) Pause Full (System.gc())\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "mover-lo-vivo/orden",
+  "titulo": "Quién acaba al lado de quién",
+  "archivos": [
+    "Orden.java"
+  ],
+  "pasos": [
+    {
+      "id": "serial-nueva",
+      "titulo": "Serial, cuando falta sitio para lo nuevo",
+      "orden": "javac Orden.java 2>/dev/null; java -XX:+UseSerialGC -Xms512m -Xmx512m Orden nueva 2>/dev/null",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tras recoger:   1000"
+        }
+      }
+    },
+    {
+      "id": "serial-entera",
+      "titulo": "Serial, con System.gc()",
+      "orden": "java -XX:+UseSerialGC -Xms512m -Xmx512m Orden entera 2>/dev/null",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tras recoger:   0"
+        }
+      }
+    },
+    {
+      "id": "los-tres",
+      "titulo": "Los tres recolectores, de las dos maneras",
+      "orden": "for cual in Serial Parallel G1; do for que in nueva entera; do java -XX:+Use\"$cual\"GC -Xms512m -Xmx512m Orden $que 2>/dev/null | tail -1 | sed \"s/tras recoger: */$cual, $que: /\"; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Serial, nueva: 1000"
+        }
+      }
+    },
+    {
+      "id": "parallel-registro",
+      "titulo": "Lo que apunta Parallel con System.gc()",
+      "orden": "java -XX:+UseParallelGC -Xms512m -Xmx512m -Xlog:gc Orden entera 2>/dev/null | grep Pause | sed -E 's/^.*(GC.[0-9])/\\1/; s/ [0-9.,]+ms$//; s/ [0-9]+M->.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pause Young (System.gc())"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

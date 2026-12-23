@@ -1,0 +1,33 @@
+{
+  "id": "mover-lo-vivo/mapas",
+  "titulo": "Dónde hay referencias a mitad de un método",
+  "archivos": [
+    "Mapas.java",
+    "desarma.py"
+  ],
+  "pasos": [
+    {
+      "id": "mapa",
+      "titulo": "El mapa que deja C2",
+      "orden": "javac Mapas.java && java -Xbatch -XX:-TieredCompilation -XX:-UseCompressedOops -XX:CompileCommand=quiet -XX:CompileCommand=dontinline,Mapas::* -XX:CompileCommand=print,Mapas::medio Mapas 2>/dev/null > mapas.txt; grep -A1 -m1 -o 'ImmutableOopMap.*' mapas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rbp=Oop"
+        }
+      }
+    },
+    {
+      "id": "codigo",
+      "titulo": "El código alrededor de la llamada",
+      "orden": "python3 desarma.py < mapas.txt | head -4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rbp,rsi"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -145,6 +145,7 @@ export function viajes({ sucesos }: { readonly sucesos: readonly Suceso[] }): re
 export default registrarVista(mesaDeLaPaleta, {
   Vista,
   viajes,
+  altoFijo: true,
   acciones: () => [{ tipo: 'imagen' }],
   ajustes: [
     {

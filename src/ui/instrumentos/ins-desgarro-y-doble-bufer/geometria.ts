@@ -10,6 +10,15 @@ import {
 } from '#dominio/instrumentos/ins-desgarro-y-doble-bufer/pantalla.ts';
 import type { Viaje } from '#ui/laboratorio/vista.ts';
 
+/** Lo ancha que es la cometa en cada raya que separa dos líneas, en partes de su rectángulo. */
+const SILUETA = [0, 0.6, 1, 0.72, 0.48, 0.24, 0] as const;
+
+/** El trozo de cometa que cae en una línea de la figura: lo que mide arriba y abajo. */
+export function trozoDe(linea: number): { readonly arriba: number; readonly abajo: number } {
+  const lugar = linea - FIGURA.primera;
+  return { arriba: SILUETA[lugar] ?? 0, abajo: SILUETA[lugar + 1] ?? 0 };
+}
+
 export interface Renglon {
   readonly linea: number;
   /** La columna en la que empieza la figura, o `null` si en esta línea no hay. */

@@ -6,16 +6,18 @@ import type { CSSProperties } from 'react';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { mesaDelHaz } from '#dominio/instrumentos/ins-desgarro-y-doble-bufer/instrumento.ts';
 import {
+  ALTO,
   ANCHO,
   FIGURA,
   MANERAS,
   columnaDe,
+  esDeLaFigura,
   usaPaginas,
 } from '#dominio/instrumentos/ins-desgarro-y-doble-bufer/pantalla.ts';
 import type { Manera } from '#dominio/instrumentos/ins-desgarro-y-doble-bufer/pantalla.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
-import { enElMonitor, enLaPagina, filaDelHaz, recienEscritas, viajes } from './geometria.ts';
+import { enElMonitor, enLaPagina, filaDelHaz, recienEscritas, trozoDe, viajes } from './geometria.ts';
 import type { Renglon } from './geometria.ts';
 
 type Props = PropsDeVista<typeof mesaDelHaz>;
@@ -28,6 +30,22 @@ const valorDe = (estado: Props['estado'], id: IdPieza): string =>
   mesaDelHaz.motor.examinar(estado, id)?.valor ?? '';
 
 const si = (condicion: boolean): '' | undefined => (condicion ? '' : undefined);
+
+/** Lo que cae en una línea de la cometa. Con todas en su sitio encajan, y si una va corrida se nota. */
+function Trozo({ linea, columna }: { readonly linea: number; readonly columna: number }) {
+  const { arriba, abajo } = trozoDe(linea);
+  return (
+    <i
+      style={medidas({
+        '--desde': columna / ANCHO,
+        '--mide': FIGURA.ancho / ANCHO,
+        '--arriba': arriba,
+        '--abajo': abajo,
+      })}
+      aria-hidden
+    />
+  );
+}
 
 function Linea({
   renglon: { linea, figura, vieja, corte },
@@ -48,9 +66,7 @@ function Linea({
       style={medidas({ '--linea': linea })}
       {...pieza(id)}
     >
-      {figura !== null && (
-        <i style={medidas({ '--desde': figura / ANCHO, '--mide': FIGURA.ancho / ANCHO })} aria-hidden />
-      )}
+      {figura !== null && <Trozo linea={linea} columna={figura} />}
     </div>
   );
 }
@@ -119,14 +135,11 @@ function Ram({ estado, pieza }: DeEstado) {
     <div className="haz-hoja haz-ram" {...pieza('ram')}>
       <p>RAM</p>
       <div className="haz-lineas" aria-hidden>
-        <i
-          style={medidas({
-            '--desde': columna / ANCHO,
-            '--mide': FIGURA.ancho / ANCHO,
-            '--linea': FIGURA.primera,
-            '--lineas': FIGURA.ultima - FIGURA.primera + 1,
-          })}
-        />
+        {Array.from({ length: ALTO }, (_, linea) => (
+          <div key={linea} className="haz-linea">
+            {esDeLaFigura(linea) && <Trozo linea={linea} columna={columna} />}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -168,6 +181,7 @@ const TODAS: readonly Manera[] = ['directo', 'paginas-sin-esperar', 'paginas', '
 export default registrarVista(mesaDelHaz, {
   Vista,
   viajes,
+  altoFijo: true,
   acciones: () => [{ tipo: 'imagen' }],
   ajustes: [
     {

@@ -2,9 +2,9 @@
   .haz {
     --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
     /* Ocho líneas que se tocan con el dedo. Lo demás se reparte lo que sobra. */
-    --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 9rem) / 8), 30px);
+    --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 7.5rem) / 8), 30px);
     display: grid;
-    gap: var(--e2);
+    gap: 3px;
     font-size: var(--rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
@@ -23,8 +23,8 @@
     flex-wrap: wrap;
     align-items: center;
     column-gap: 0.6em;
-    min-block-size: calc(2.4em + 10px);
-    padding: 3px var(--e2);
+    min-block-size: 24px;
+    padding: 1px var(--e2);
     border: 2px solid var(--tinta);
     background: var(--papel-elevado);
   }
@@ -50,7 +50,7 @@
   .haz-hoja {
     position: relative;
     display: grid;
-    grid-template-rows: 1.5em auto;
+    grid-template-rows: 1.3em auto;
     min-inline-size: 0;
   }
 
@@ -89,26 +89,38 @@
     outline-style: dashed;
   }
 
+  /* La raya de cada línea va en el papel, y no en la pieza: las de arriba y las de abajo son la misma. */
+  .haz-lineas {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--renglon) - 1px),
+      var(--linea) 0 var(--renglon)
+    );
+  }
+
   .haz-linea {
     position: relative;
-    box-sizing: border-box;
     block-size: var(--renglon);
-    border-block-end: var(--trazo) solid var(--linea);
     outline-offset: -2px;
   }
 
-  .haz-linea > i,
-  .haz-ram i {
+  .haz-linea > i {
     position: absolute;
-    inset-block: 0;
+    /* Medio píxel de más por abajo, para que entre dos trozos no asome el papel. */
+    inset-block: 0 -0.5px;
     inset-inline-start: calc(var(--desde) * 100%);
     inline-size: calc(var(--mide) * 100%);
-    background: var(--acento);
-  }
-
-  .haz-ram i {
-    inset-block: calc(var(--linea) * var(--renglon)) auto;
-    block-size: calc(var(--lineas) * var(--renglon));
+    background: linear-gradient(
+      to right,
+      var(--acento) 50%,
+      color-mix(in oklab, var(--acento) 72%, var(--papel)) 0
+    );
+    clip-path: polygon(
+      calc(50% - 50% * var(--arriba)) 0,
+      calc(50% + 50% * var(--arriba)) 0,
+      calc(50% + 50% * var(--abajo)) 100%,
+      calc(50% - 50% * var(--abajo)) 100%
+    );
   }
 
   /* Lo que queda en el cristal de la imagen anterior. */

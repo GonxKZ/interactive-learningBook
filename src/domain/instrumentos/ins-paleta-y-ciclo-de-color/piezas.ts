@@ -131,7 +131,7 @@ function laLectura(estado: Estado): PiezaViva {
 }
 
 export function examinar(estado: Estado, id: string): PiezaViva | null {
-  const pixel = /^imagen\/([0-6])-([0-8])$/u.exec(id);
+  const pixel = /^imagen\/([0-5])-([0-6])$/u.exec(id);
   if (pixel !== null) return elPixel(estado, Number(pixel[1]), Number(pixel[2]));
   const casilla = /^paleta\/(\d|1[0-5])$/u.exec(id)?.[1];
   if (casilla !== undefined) return laCasilla(estado, Number(casilla));

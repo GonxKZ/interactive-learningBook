@@ -110,9 +110,9 @@ function elPrograma(estado: Estado): PiezaViva {
   const encargo = encargoDe(manera, prepara);
   const pagina = usaPaginas(manera) && seVe === 0 ? 1 : 0;
   const valor = {
-    cuentas: `con las cuentas, ${veces(quedan, 'turno más', 'turnos más')}`,
+    cuentas: `con las cuentas, ${veces(quedan, 'turno', 'turnos')}`,
     escribe: `va a escribir la línea ${linea}`,
-    espera: 'parado hasta que se acabe la imagen',
+    espera: 'esperando al monitor',
   }[tarea];
   return {
     ...SUELTA,

@@ -1,10 +1,10 @@
 @layer componentes {
   .paleta {
     --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
-    /* Siete líneas de imagen y dos de tabla, que se tocan con el dedo. */
-    --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 8rem) / 9), 34px);
+    /* Seis líneas de imagen y dos de tabla, que se tocan con el dedo. */
+    --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 7rem) / 8), 38px);
     display: grid;
-    gap: 6px;
+    gap: 4px;
     font-size: var(--rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
@@ -20,7 +20,7 @@
   .paleta-imagen {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     grid-auto-rows: var(--renglon);
     margin-inline-start: 24px;
     outline: 3px solid var(--tinta);
@@ -123,6 +123,23 @@
   @container (min-width: 28rem) {
     .paleta {
       --rotulo: clamp(11px, 2.6cqi, var(--cuerpo-rotulo));
+    }
+  }
+
+  /* Con la letra al doble, los píxeles se quedan con el sitio de la flecha, que se sigue alcanzando con el teclado. */
+  @container (max-width: 13rem) {
+    .paleta-imagen {
+      margin-inline-start: 13px;
+    }
+
+    .paleta-lectura {
+      inset-inline-start: -13px;
+      inline-size: 13px;
+      pointer-events: none;
+    }
+
+    .paleta-lectura::before {
+      inset-inline: 1px 4px;
     }
   }
 

@@ -27,7 +27,7 @@ export const mesaDeLaPaleta: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'Cada tanda cuesta un `OUT` para decir por qué casilla se empieza y tres por color.',
     ],
     omite: [
-      'La imagen tiene 63 píxeles y 16 colores. En el modo 13h son 64 000 y 256.',
+      'La imagen tiene 42 píxeles y 16 colores. En el modo 13h son 64 000 y 256.',
       'Qué píxel se estropea depende del instante exacto. Aquí es siempre uno por casilla escrita, en un sitio elegido por el modelo.',
       'Un color del VGA son seis bits de rojo, seis de verde y seis de azul. Aquí cada casilla tiene un tono con nombre.',
     ],
@@ -45,7 +45,7 @@ export const mesaDeLaPaleta: Mesa<Configuracion, Estado, Accion, Suceso> = {
         'Sigue una franja clara del río de una imagen a la siguiente. Después toca un píxel del agua y mira qué número guarda en cada una.',
       configuracion: { cambio: 'rio', cuando: 'en-la-vuelta', porTurno: 4, vuelta: 2 },
       horizonte: hastaAcabar(4, 2),
-      fotogramas: [0, 7, 9, 16],
+      fotogramas: [0, 6, 8, 14],
     },
     {
       id: 'a-deshora',
@@ -58,7 +58,7 @@ export const mesaDeLaPaleta: Mesa<Configuracion, Estado, Accion, Suceso> = {
         configuracion: { cambio: 'rio', cuando: 'en-cuanto-puede', porTurno: 4, vuelta: 2 },
       },
       horizonte: hastaAcabar(3, 2),
-      fotogramas: [1, 2, 7, 16],
+      fotogramas: [1, 2, 6, 14],
     },
     {
       id: 'no-cabe',
@@ -77,7 +77,7 @@ export const mesaDeLaPaleta: Mesa<Configuracion, Estado, Accion, Suceso> = {
         explicacion: ([{ estado }]) =>
           `La tarjeta usa la tabla como esté. Al empezar la segunda imagen había ${estado.toca ?? 0} casillas con el color nuevo, y a las demás no les había dado tiempo. La mezcla dura una imagen entera, hasta la vuelta siguiente.`,
       },
-      fotogramas: [7, 9, 13, 16],
+      fotogramas: [6, 8, 12, 14],
     },
     {
       id: 'libre',
@@ -86,7 +86,7 @@ export const mesaDeLaPaleta: Mesa<Configuracion, Estado, Accion, Suceso> = {
         'Elige qué se cambia, cuándo se escribe y cuánto da tiempo a escribir. Busca lo menos que hace falta para que ninguna imagen salga mal.',
       configuracion: { cambio: 'tinte', cuando: 'en-cuanto-puede', porTurno: 4, vuelta: 2 },
       horizonte: hastaAcabar(5, 2),
-      fotogramas: [7, 16, 43],
+      fotogramas: [6, 14, 38],
     },
   ],
 };

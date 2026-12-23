@@ -14,13 +14,13 @@ function sucesosDel(turno: number) {
 
 describe('lo que viaja', () => {
   it('el color de cada línea sale de la tabla', () => {
-    expect(viajes({ sucesos: sucesosDel(4) })).toEqual([
-      { desde: 'paleta/0', hacia: 'imagen/4-0', que: 'color 0', tramo: [0.5, 1] },
+    expect(viajes({ sucesos: sucesosDel(3) })).toEqual([
+      { desde: 'paleta/0', hacia: 'imagen/3-0', que: 'color 0', tramo: [0.5, 1] },
     ]);
   });
 
   it('en la vuelta solo viaja lo que escribe el programa', () => {
-    expect(viajes({ sucesos: sucesosDel(8) })).toEqual([
+    expect(viajes({ sucesos: sucesosDel(7) })).toEqual([
       { desde: 'programa', hacia: 'paleta/6', que: '18 OUT', tramo: [0, 0.5] },
     ]);
   });

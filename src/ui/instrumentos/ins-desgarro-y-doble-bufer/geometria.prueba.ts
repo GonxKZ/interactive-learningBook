@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mesaDelHaz } from '#dominio/instrumentos/ins-desgarro-y-doble-bufer/instrumento.ts';
 import type { Configuracion, Estado } from '#dominio/instrumentos/ins-desgarro-y-doble-bufer/motor.ts';
-import { enElMonitor, enLaPagina, filaDelHaz, recienEscritas, viajes } from './geometria.ts';
+import { enElMonitor, enLaPagina, filaDelHaz, recienEscritas, trozoDe, viajes } from './geometria.ts';
 
 const { motor } = mesaDelHaz;
 
@@ -69,4 +69,9 @@ describe('lo que viaja', () => {
       expect.objectContaining({ desde: 'programa', hacia: 'pagina-0/linea-6' }),
     ]);
   });
+});
+
+it('los trozos de la cometa encajan: cada uno acaba con el ancho con el que empieza el siguiente', () => {
+  for (const linea of [1, 2, 3, 4, 5]) expect(trozoDe(linea).abajo).toBe(trozoDe(linea + 1).arriba);
+  expect([trozoDe(1).arriba, trozoDe(6).abajo]).toEqual([0, 0]);
 });

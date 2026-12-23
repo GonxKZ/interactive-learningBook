@@ -142,7 +142,7 @@ function escribir(antes: Estado): { readonly estado: Estado; readonly tanda: Tan
 export const nieveEn = (linea: number, { primera, ultima }: Tanda): readonly number[] =>
   Array.from(
     { length: Math.min(COLUMNAS, ultima - primera + 1) },
-    (_, cual) => linea * COLUMNAS + (((primera + cual) * 7 + linea * 3) % COLUMNAS),
+    (_, cual) => linea * COLUMNAS + (((primera + cual) * 3 + linea * 2) % COLUMNAS),
   )
     .filter((pixel, cual, todos) => todos.indexOf(pixel) === cual)
     .toSorted((a, b) => a - b);

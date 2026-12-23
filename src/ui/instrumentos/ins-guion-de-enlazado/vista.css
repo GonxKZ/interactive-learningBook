@@ -151,23 +151,31 @@
 
   /* — El guion ————————————————————————————————————————————————————————————— */
 
-  /* Su tamaño lo pone la lámina, y no las líneas que tenga. El título se desliza con ellas. */
+  /*
+   * Su tamaño lo pone la lámina, y no las líneas que tenga, pero por abajo acaba en una línea entera. El título se
+   * desliza con ellas. Una línea con nombre ocupa dos, para que se pueda tocar.
+   */
   .enlazado .enlazado-guion {
+    --linea-de-guion: 1.3em;
+    box-sizing: border-box;
     grid-area: guion;
+    align-self: start;
+    block-size: calc(round(down, 100% - 4px, var(--linea-de-guion)) + 4px);
     margin: 0;
     padding: 2px 6px;
     contain: size;
+    line-height: var(--linea-de-guion);
     background-color: var(--papel-hundido);
     /* Es de otro papel, y las sombras de lo que se desliza se hacen con el suyo. */
     --papel-elevado: var(--papel-hundido);
   }
 
   .enlazado[data-en-papel] .enlazado-guion {
+    block-size: auto;
     contain: none;
   }
 
   .enlazado-titulo {
-    min-block-size: 1.3em;
     font-weight: var(--peso-fuerte);
   }
 
@@ -181,7 +189,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5em;
-    min-block-size: 1.3em;
+    min-block-size: var(--linea-de-guion);
     font-family: var(--letra-codigo);
   }
 
@@ -195,7 +203,7 @@
   }
 
   .enlazado-linea[data-nombre] {
-    min-block-size: 1.6rem;
+    min-block-size: calc(2 * var(--linea-de-guion));
   }
 
   .enlazado-linea[data-activa] {
@@ -574,11 +582,11 @@
   }
 
   /*
-   * — En un teléfono ————————————————————————————————————————————————————————
-   * Lo de dentro de una sección va al lado de su cabecera, y un trozo solo lleva la inicial de su archivo, que está en
-   * negrita en la lista de arriba. El procesador se mete en el hueco que deja la flash, que es la más corta.
+   * — Donde los nombres no caben ———————————————————————————————————————————————
+   * Un trozo solo lleva la inicial de su archivo, que está en negrita en la lista de arriba, y la cabecera de una
+   * sección va en dos líneas.
    */
-  @container vista (16rem <= width < 28rem) {
+  @container vista (width < 28rem) {
     .enlazado-archivo > b,
     .enlazado-archivo > b > i {
       font-weight: var(--peso-normal);
@@ -602,6 +610,78 @@
       clip-path: inset(50%);
     }
 
+    .enlazado-cabecera {
+      display: grid;
+      align-content: center;
+      block-size: var(--r);
+      line-height: 1;
+    }
+  }
+
+  /* Con dos dibujos a la vez, uno al lado del otro. */
+  @container vista (width < 16rem) {
+    .enlazado-lamina {
+      grid-template-rows: auto minmax(3.25rem, 1fr) auto;
+    }
+
+    .enlazado-archivos {
+      grid-auto-rows: auto;
+    }
+
+    .enlazado-archivo {
+      flex-wrap: wrap;
+      min-block-size: var(--r);
+    }
+
+    .enlazado-archivo > b {
+      flex: 1 0 auto;
+    }
+
+    .enlazado-trozos .enlazado-trozo {
+      min-inline-size: 1.25rem;
+    }
+
+    .enlazado-cabeza {
+      flex-wrap: wrap;
+      line-height: 1;
+    }
+
+    .enlazado-memoria > .enlazado-libre {
+      block-size: auto;
+      min-block-size: calc(var(--alto) * var(--r));
+      text-align: center;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, que es donde un renglón mide más. Las dos memorias van una detrás de otra. */
+  @container vista (width < 12rem) {
+    .enlazado-lamina {
+      grid-template:
+        'tarea' auto
+        'guion' minmax(3.25rem, 1fr)
+        'cambiar' auto
+        'chip' auto / minmax(0, 1fr);
+    }
+
+    .enlazado-arranque {
+      grid-auto-rows: minmax(var(--r), auto);
+    }
+
+    .enlazado-memorias {
+      grid-template: 'flash' auto 'sram' auto 'procesador' auto 'fuera' auto / minmax(0, 1fr);
+    }
+
+    .enlazado-copia[data-de] {
+      display: none;
+    }
+  }
+
+  /*
+   * — En un teléfono ————————————————————————————————————————————————————————
+   * Lo de dentro de una sección va al lado de su cabecera. El procesador se mete en el hueco que deja la flash, que es
+   * la más corta.
+   */
+  @container vista (16rem <= width < 28rem) {
     .enlazado-arranque {
       grid-auto-rows: 1rem;
     }
@@ -640,13 +720,6 @@
       grid-template: minmax(0, 1fr) / auto minmax(0, 1fr);
     }
 
-    .enlazado-cabecera {
-      display: grid;
-      align-content: center;
-      block-size: var(--r);
-      line-height: 1;
-    }
-
     .enlazado-marca {
       display: flex;
       justify-content: space-between;
@@ -671,6 +744,11 @@
     .enlazado {
       --r: clamp(1.5rem, calc(var(--alto-de-dibujo) / (var(--renglones) + 2.5)), 2.5rem);
       --letra: clamp(0.6875rem, 2.2cqi, 0.8125rem);
+    }
+
+    /* En papel no hay un alto que repartir. */
+    .enlazado[data-en-papel] {
+      --r: 1.8rem;
     }
 
     .enlazado-lamina,

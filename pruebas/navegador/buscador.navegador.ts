@@ -77,13 +77,21 @@ test('no trae nada del índice hasta que se abre, y las obras, solo al buscar en
   expect(pedidas).toEqual(['1', '2', '3']);
 });
 
-test('lo que cada página lleva del índice no llega a 1 KB, y no trae nada más', async () => {
+test('lo que llevan todas las páginas no llega a 8 KB, y el índice no viene con ellas', async () => {
   const archivos = await readdir(new URL('_astro/', SITIO));
-  const guiones = archivos.filter((archivo) => /^page\..+\.js$/u.test(archivo));
-  expect(guiones).toHaveLength(1);
-  const guion = await readFile(new URL(`_astro/${guiones[0] ?? ''}`, SITIO));
-  expect(gzipSync(guion).length).toBeLessThan(1024);
-  expect(guion.toString()).not.toMatch(/\bfrom\s*["'`]/u);
+  const comunes = archivos.filter((archivo) => /^page\..+\.js$/u.test(archivo));
+  expect(comunes).toHaveLength(1);
+  // El guion que abre el índice, el que guarda lo que hace el lector y lo que importan los dos al cargar.
+  const guiones = new Set(comunes);
+  let peso = 0;
+  for (const archivo of guiones) {
+    const guion = await readFile(new URL(`_astro/${archivo}`, SITIO));
+    peso += gzipSync(guion).length;
+    for (const [, otro = ''] of guion.toString().matchAll(/\b(?:from|import)\s*["'`]\.\/([^"'`]+)["'`]/gu))
+      guiones.add(otro);
+  }
+  expect([...guiones].filter((archivo) => archivo.startsWith('buscador.'))).toEqual([]);
+  expect(peso).toBeLessThan(8 * 1024);
 });
 
 test('se escribe una palabra, se elige con las flechas y se llega a su página', async ({ page }) => {

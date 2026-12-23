@@ -1,6 +1,6 @@
 {
   "id": "protocolos-de-la-web/http2",
-  "huella": "5e5f7c5eb148a383889aa4f850695a2e1748b83a600d8a3108c0fe698f64efd5",
+  "huella": "b480c9a9f2b96f4ae8879bf06814cc04c4a72ea906d73f98c0266e8a51cc8452",
   "huellas": {
     "manifiesto": "7152159817bc07c2e29c129b89f79338521925de155dd7709c33dd727369eaca",
     "archivos": [
@@ -34,7 +34,7 @@
       },
       {
         "nombre": "mensaje.py",
-        "huella": "63d76c838cb415fb9bba179bdfe0543bced2a461135d63c75e51a030d08f567d"
+        "huella": "7f1e89c40574509dab51ec4c7f775219f221b6f32e9a0a4eb52f8a3e92f77cf9"
       },
       {
         "nombre": "chrome-http1.txt",
@@ -50,7 +50,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:05:05.136Z",
+  "ejecutado": "2026-12-23T05:24:24.164Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -61,7 +61,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 36.61
+    "carga": 43.36
   },
   "pasos": [
     {
@@ -69,7 +69,7 @@
       "orden": "python3 servidor.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "curl     b'PRI * HTTP/2.0\\r\\n\\r\\nSM\\r\\n\\r\\n'\nservidor 00 00 00 04 00 00 00 00 00  SETTINGS      flujo 0    0 bytes\ncurl     00 00 12 04 00 00 00 00 00  SETTINGS      flujo 0   18 bytes\n             MAX_CONCURRENT_STREAMS = 100\n             INITIAL_WINDOW_SIZE = 65536\n             ENABLE_PUSH = 0\nservidor 00 00 00 04 01 00 00 00 00  SETTINGS      flujo 0    0 bytes  ACK\ncurl     00 00 04 08 00 00 00 00 00  WINDOW_UPDATE flujo 0    4 bytes\ncurl     00 00 1e 01 05 00 00 00 01  HEADERS       flujo 1   30 bytes  END_STREAM END_HEADERS\n             :method: GET   [82]\n             :scheme: http   [86]\n             :authority: 127.0.0.1:8080   [41 8a 08 9d 5c 0b 81 70 dc 78 0f 03]\n             :path: /   [84]\n             user-agent: curl/8.18.0   [7a 88 25 b6 50 c3 cb 85 e5 c1]\n             accept: */*   [53 03 2a 2f 2a]\nservidor 00 00 04 01 04 00 00 00 01  HEADERS       flujo 1    4 bytes  END_HEADERS\nservidor 00 00 05 00 01 00 00 00 01  DATA          flujo 1    5 bytes  END_STREAM\ncurl     00 00 00 04 01 00 00 00 00  SETTINGS      flujo 0    0 bytes  ACK\ncurl     00 00 0b 01 05 00 00 00 03  HEADERS       flujo 3   11 bytes  END_STREAM END_HEADERS\n             :method: GET   [82]\n             :scheme: http   [86]\n             :authority: 127.0.0.1:8080   [c0]\n             :path: /otra   [04 84 60 e9 b0 7f]\n             user-agent: curl/8.18.0   [bf]\n             accept: */*   [be]\nservidor 00 00 04 01 04 00 00 00 03  HEADERS       flujo 3    4 bytes  END_HEADERS\nservidor 00 00 07 00 01 00 00 00 03  DATA          flujo 3    7 bytes  END_STREAM\ncurl     00 00 04 08 00 00 00 00 03  WINDOW_UPDATE flujo 3    4 bytes\ncurl     00 00 04 08 00 00 00 00 03  WINDOW_UPDATE flujo 3    4 bytes\ncurl ha escrito 'hola\\ny otra\\n'\n",
+      "salida": "curl     b'PRI * HTTP/2.0\\r\\n\\r\\nSM\\r\\n\\r\\n'\nservidor 00 00 00 04 00 00 00 00 00  SETTINGS      flujo 0    0 bytes\ncurl     00 00 12 04 00 00 00 00 00  SETTINGS      flujo 0   18 bytes\n             MAX_CONCURRENT_STREAMS = 100\n             INITIAL_WINDOW_SIZE = 65536\n             ENABLE_PUSH = 0\nservidor 00 00 00 04 01 00 00 00 00  SETTINGS      flujo 0    0 bytes  ACK\ncurl     00 00 04 08 00 00 00 00 00  WINDOW_UPDATE flujo 0    4 bytes\ncurl     00 00 1e 01 05 00 00 00 01  HEADERS       flujo 1   30 bytes  END_STREAM END_HEADERS\n             :method: GET   [82]\n             :scheme: http   [86]\n             :authority: 127.0.0.1:8080   [41 8a 08 9d 5c 0b 81 70 dc 78 0f 03]\n             :path: /   [84]\n             user-agent: curl/8.18.0   [7a 88 25 b6 50 c3 cb 85 e5 c1]\n             accept: */*   [53 03 2a 2f 2a]\nservidor 00 00 04 01 04 00 00 00 01  HEADERS       flujo 1    4 bytes  END_HEADERS\nservidor 00 00 05 00 01 00 00 00 01  DATA          flujo 1    5 bytes  END_STREAM\ncurl     00 00 04 08 00 00 00 00 01  WINDOW_UPDATE flujo 1    4 bytes\ncurl     00 00 04 08 00 00 00 00 01  WINDOW_UPDATE flujo 1    4 bytes\ncurl     00 00 00 04 01 00 00 00 00  SETTINGS      flujo 0    0 bytes  ACK\ncurl     00 00 0b 01 05 00 00 00 03  HEADERS       flujo 3   11 bytes  END_STREAM END_HEADERS\n             :method: GET   [82]\n             :scheme: http   [86]\n             :authority: 127.0.0.1:8080   [c0]\n             :path: /otra   [04 84 60 e9 b0 7f]\n             user-agent: curl/8.18.0   [bf]\n             accept: */*   [be]\nservidor 00 00 04 01 04 00 00 00 03  HEADERS       flujo 3    4 bytes  END_HEADERS\nservidor 00 00 07 00 01 00 00 00 03  DATA          flujo 3    7 bytes  END_STREAM\ncurl     00 00 04 08 00 00 00 00 03  WINDOW_UPDATE flujo 3    4 bytes\ncurl     00 00 04 08 00 00 00 00 03  WINDOW_UPDATE flujo 3    4 bytes\ncurl ha escrito 'hola\\ny otra\\n'\n",
       "errores": ""
     },
     {
@@ -125,7 +125,7 @@
       "orden": "python3 mensaje.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "del navegador al servidor: lo que se añade a la ida, a la vuelta, y todo junto en el cable\nmensaje de 20 bytes\n  HTTP/1.1        657   27     852 bytes,   2 % es mensaje\n  HTTP/2           37   10     215 bytes,   9 % es mensaje\n  WebSocket         6    0     100 bytes,  20 % es mensaje\n  canal de datos   28    0     113 bytes,  18 % es mensaje\nmensaje de 200 bytes\n  HTTP/1.1        658   27    1033 bytes,  19 % es mensaje\n  HTTP/2           37   10     395 bytes,  51 % es mensaje\n  WebSocket         8    0     282 bytes,  71 % es mensaje\n  canal de datos   28    0     293 bytes,  68 % es mensaje\nmensaje de 1000 bytes\n  HTTP/1.1        659   27    1834 bytes,  55 % es mensaje\n  HTTP/2           37   10    1195 bytes,  84 % es mensaje\n  WebSocket         8    0    1082 bytes,  92 % es mensaje\n  canal de datos   28    0    1093 bytes,  91 % es mensaje\ndel servidor al navegador, lo que se añade a 20 bytes\n  WebSocket                   2\n  evento, por HTTP/1.1       13\n  evento, por HTTP/2         16\n  canal de datos             28\n",
+      "salida": "del navegador al servidor: lo que se añade a la ida, a la vuelta, y todo junto en el cable\nmensaje de 20 bytes\n  HTTP/1.1        657   27     852 bytes,   2 % es mensaje\n  HTTP/2           48   10     226 bytes,   9 % es mensaje\n  WebSocket         6    0     100 bytes,  20 % es mensaje\n  canal de datos   28    0      98 bytes,  20 % es mensaje\nmensaje de 200 bytes\n  HTTP/1.1        658   27    1033 bytes,  19 % es mensaje\n  HTTP/2           48   10     406 bytes,  49 % es mensaje\n  WebSocket         8    0     282 bytes,  71 % es mensaje\n  canal de datos   28    0     278 bytes,  72 % es mensaje\nmensaje de 1000 bytes\n  HTTP/1.1        659   27    1834 bytes,  55 % es mensaje\n  HTTP/2           48   10    1206 bytes,  83 % es mensaje\n  WebSocket         8    0    1082 bytes,  92 % es mensaje\n  canal de datos   28    0    1078 bytes,  93 % es mensaje\ndel servidor al navegador, lo que se añade a 20 bytes\n  WebSocket                   2\n  evento, por HTTP/1.1       13\n  evento, por HTTP/2         16\n  canal de datos             28\n",
       "errores": ""
     }
   ]

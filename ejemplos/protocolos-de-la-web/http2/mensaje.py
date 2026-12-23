@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from hpack import Tabla
-from tramas import DATA, FIN, FIN_DE_CABECERAS, HEADERS, poner
+from hpack import Tabla, poner_numero, poner_texto
+from tramas import DATA, FIN, FIN_DE_CABECERAS, HEADERS, PRIORIDAD, poner
 
 TAMAÑOS = (20, 200, 1000)
 
@@ -25,14 +25,25 @@ def http1(largo):
     return pide, len("HTTP/1.1 204 No Content\r\n\r\n")
 
 
+def bloque_de_chrome(tabla, cabeceras):
+    """Cinco bytes de prioridad, y la ruta sin apuntarla en la tabla."""
+    trozos = [bytes(5)]
+    for nombre, valor in cabeceras:
+        if nombre == ":path":
+            trozos.append(poner_numero(4, 4, 0) + poner_texto(valor))
+        else:
+            trozos += tabla.escribir([(nombre, valor)])
+    return b"".join(trozos)
+
+
 def http2(largo):
     """La segunda vez que se manda, cuando la tabla ya tiene las cabeceras."""
     primera, maquina, _, *demas = cabeceras_de_chrome(largo)
     lista = [(":method", "POST"), (":path", "/estado"), (":scheme", "https"), (":authority", maquina[6:])]
     lista += [(nombre.lower(), valor) for nombre, valor in (renglon.split(": ", 1) for renglon in demas)]
     suya, mia = Tabla(), Tabla()
-    suya.escribir(lista)
-    pide = poner(HEADERS, FIN_DE_CABECERAS, 3, b"".join(suya.escribir(lista))) + poner(DATA, FIN, 3)
+    bloque_de_chrome(suya, lista)
+    pide = poner(HEADERS, FIN_DE_CABECERAS | PRIORIDAD, 3, bloque_de_chrome(suya, lista)) + poner(DATA, FIN, 3)
     contesta = poner(HEADERS, FIN | FIN_DE_CABECERAS, 3, b"".join(mia.escribir([(":status", "204")])))
     return len(pide), len(contesta)
 
@@ -47,7 +58,7 @@ def canal(largo):
 
 # region: debajo
 TCP_CON_TLS = 20 + 32 + 22  # IP, TCP con sus marcas de tiempo y el sobre de TLS 1.3
-UDP_CON_DTLS = 20 + 8 + 37  # IP, UDP y el sobre de DTLS 1.2 con AES-GCM
+UDP_CON_DTLS = 20 + 8 + 22  # IP, UDP y el sobre de DTLS 1.3
 # endregion
 
 print("del navegador al servidor: lo que se añade a la ida, a la vuelta, y todo junto en el cable")

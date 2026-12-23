@@ -9,7 +9,7 @@ Tu juego corre en el navegador y manda la posición del jugador al servidor vein
   </Respuesta>
 </Predice>
 
-Por un WebSocket serían 100 bytes, y por un canal de datos de WebRTC, 113. Los tres protocolos llevan los mismos 20 bytes por la misma red, y se diferencian en lo que ponen alrededor y en a quién hacen esperar cuando algo se retrasa. Los bytes que siguen los han mandado `curl` y Chrome de verdad, y se pueden leer uno a uno, hasta hacer la misma cuenta con tu propio mensaje.
+Por un WebSocket serían 100 bytes, y por un canal de datos de WebRTC, 98. Los tres protocolos llevan los mismos 20 bytes por la misma red, y se diferencian en lo que ponen alrededor y en a quién hacen esperar cuando algo se retrasa. Los bytes que siguen los han mandado `curl` y Chrome de verdad, y se pueden leer uno a uno, hasta hacer la misma cuenta con tu propio mensaje.
 
 ## Una petición es texto dividido en renglones
 
@@ -351,7 +351,7 @@ En 2013 había un borrador que añadía un número de canal a cada trama, para l
 
 <Desarrolla tema="cuanto-pesa-un-mensaje" />
 
-Ya tenemos lo que hace falta para la cuenta del principio. Este programa coge las cabeceras de la petición de Chrome, las comprime con el HPACK de antes y suma lo que ponen las capas de debajo, para mensajes de tres tamaños:
+Ya tenemos lo que hace falta para la cuenta del principio. Este programa coge las cabeceras de la petición de Chrome, las comprime como lo hace él, con la ruta sin apuntar y los cinco bytes de prioridad, y suma lo que ponen las capas de debajo, para mensajes de tres tamaños:
 
 <Codigo ejemplo="protocolos-de-la-web/http2" archivo="mensaje.py" region="debajo" />
 
@@ -359,7 +359,9 @@ Ya tenemos lo que hace falta para la cuenta del principio. Este programa coge la
 
 La fila de HTTP/2 es la segunda vez que se manda el mensaje, cuando la tabla ya se lo sabe todo. Sigue haciendo falta una respuesta, aunque esté vacía, y esa respuesta va en otro paquete con sus 74 bytes de capas.
 
-Las capas de debajo son lo que más pesa en un mensaje de 20 bytes. Entre WebSocket y HTTP/2 hay 31 bytes de diferencia a la ida, y ninguno de los dos se libra de los 74. Por eso mandar dos posiciones en un mensaje ahorra más que cambiar de formato. Mira también cómo se acercan las filas al crecer el mensaje. Con 1000 bytes, HTTP/2 y WebSocket se llevan 113.
+La del canal de datos se puede comprobar sin capturar nada, porque una página puede preguntarle a Chrome cuánto ha mandado (`getStats()`). Tras veinte mensajes de 20 bytes dice que han salido 20 paquetes y 1400 bytes. Son 70 por paquete, y con los 28 de IP y UDP, los 98. También han vuelto diez paquetes de acuse. No están en la tabla, y tampoco los de TCP, que cuando van solos ocupan 52 bytes.
+
+Las capas de debajo son lo que más pesa en un mensaje de 20 bytes. Entre WebSocket y HTTP/2 hay 42 bytes de diferencia a la ida, y ninguno de los dos se libra de los 74. Por eso mandar dos posiciones en un mensaje ahorra más que cambiar de formato. Mira también cómo se acercan las filas al crecer el mensaje. Con 1000 bytes, HTTP/2 y WebSocket se llevan 124, y el canal de datos y WebSocket, cuatro.
 
 En la última parte de la salida manda el servidor. Ahí hay otra posibilidad, los eventos enviados por el servidor (*server-sent events*). Es una respuesta de HTTP que no se acaba nunca, y en la que cada mensaje es la palabra `data:`, el texto y un renglón vacío <F id="whatwg-2026-html-server-sent-events" en="§9.2.5" />. Son siete bytes, más los del trozo o la trama en que viajan. Solo van en una dirección y solo llevan texto, y para un marcador o un aviso sobra.
 
@@ -393,7 +395,7 @@ Los candidatos son los sitios donde se le puede encontrar. En vez de la direcci�
 
 Con las dos notas cambiadas, ICE prueba caminos. Entre dos ordenadores de la misma casa sirve la dirección de dentro. Entre dos casas hay que atravesar los dos <C id="pila-de-red">traductores de direcciones</C>, y STUN dice qué dirección se ve desde fuera. Si los dos mandan paquetes a la vez hacia la dirección del otro, cada traductor cree que está dejando pasar una respuesta. A veces ninguna pareja funciona y queda TURN, que es un servidor en medio, con el rodeo que se quería evitar.
 
-Primero ICE prueba el camino, que es una ida y vuelta como poco. Después DTLS 1.2 gasta dos <F id="16_lib_2013_grigorik_hpbn_18_webrtc" en="«Secure Communication with DTLS»" />, y SCTP, otra o dos en su propio saludo. Son cuatro o cinco idas y vueltas antes del primer mensaje, sin contar el cambio de notas, así que conviene abrir la conexión antes de que haga falta.
+Primero ICE prueba el camino, que es una ida y vuelta como poco. Después viene el saludo de DTLS. En 2013 gastaba dos <F id="16_lib_2013_grigorik_hpbn_18_webrtc" en="«Secure Communication with DTLS»" />, y Chrome usa ya la versión 1.3, que se queda en una si no hace falta comprobar la dirección del otro. Después de ICE no hace falta <F id="rescorla-2022-rfc9147-dtls13" en="§5.1" />. SCTP gasta otra o dos en su propio saludo. Son tres o cuatro idas y vueltas antes del primer mensaje, sin contar el cambio de notas, así que conviene abrir la conexión antes de que haga falta.
 
 ## Elegir si se espera a lo que se ha perdido
 

@@ -1,0 +1,21 @@
+{
+  "id": "inmutabilidad/diferencias",
+  "titulo": "Qué ha cambiado entre dos versiones",
+  "archivos": [
+    "diferencias.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres claves nuevas entre cien mil",
+      "orden": "python3 diferencias.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nuevas: 12.5 70000.5 70000.7"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

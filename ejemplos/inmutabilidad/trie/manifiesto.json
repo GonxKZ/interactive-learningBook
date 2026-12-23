@@ -1,0 +1,21 @@
+{
+  "id": "inmutabilidad/trie",
+  "titulo": "Un árbol de treinta y dos ramas",
+  "archivos": [
+    "trie.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Buscar, poner y contar",
+      "orden": "python3 trie.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "silla vale 5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -38,6 +38,7 @@ import {
   usarTermino,
 } from '#ui/editorial/comprobaciones.ts';
 import { nombrador } from '#ui/editorial/consultas.ts';
+import { prepararCronologia } from '#ui/editorial/cronologias.ts';
 import { comprobarEjercicio } from '#ui/editorial/ejercicios.ts';
 import { prepararMito } from '#ui/editorial/mitos.ts';
 import { dejarPieza, enBloque, recogerPiezas, separarPiezas } from '#ui/editorial/piezas.ts';
@@ -166,6 +167,12 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
     if (typeof n !== 'number') throw new NoSePuedeMirar();
     await prepararMito(alcance, n);
     return '<x-mito></x-mito>';
+  },
+  Cronologia: ({ atributos, alcance }) => {
+    const { hitos } = atributos;
+    if (typeof hitos !== 'object' || hitos === null) throw new NoSePuedeMirar();
+    prepararCronologia(alcance, hitos.map(String));
+    return '<x-cronologia></x-cronologia>';
   },
   Comparativa: ({ atributos, alcance, dentro }) => {
     comprobarComparativa(alcance, texto(atributos, 'titulo'), dentro);

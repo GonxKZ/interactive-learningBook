@@ -1,0 +1,2 @@
+2f2099283bf8f99bc34c539298d4702383b4c9f5d8c3ad2f94abed01e168afb8  con-signo.elf
+huella, en 0x20000000: 0x3bd5f

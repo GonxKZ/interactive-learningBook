@@ -1,0 +1,58 @@
+{
+  "id": "paquetes-y-lambdas/estado",
+  "huella": "0a6497ecba34c03b3efbed27c6566216a2b3e7a498bf58cecc5de788d6d421a9",
+  "huellas": {
+    "manifiesto": "fba96e355df0656cfa9e8c0fdf73fea27743b3347454a0cbfa409120e8a04c40",
+    "archivos": [
+      {
+        "nombre": "turnos.cpp",
+        "huella": "7c9edc5b93131a0a6947e9fa25b5fc641909b120704bae6e422fb7f2b45318d0"
+      },
+      {
+        "nombre": "sin-mutable.cpp",
+        "huella": "50dde97dbb30a65a3e45e8af0a65a2c2455f1f7e960590bbc8091f743760d0c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:01:11.495Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "turnos",
+      "orden": "g++ -std=c++23 -Wall -Wextra turnos.cpp -o turnos && ./turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n3\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "turnos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra turnos.cpp -o turnos && ./turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n3\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-mutable",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-mutable.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-mutable.cpp: In lambda function:\nsin-mutable.cpp:2:37: error: increment of read-only variable ‘n’\n    2 |     auto turno = [n = 0] { return ++n; };\n      |                                     ^\n"
+    },
+    {
+      "id": "sin-mutable-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-mutable.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-mutable.cpp:2:35: error: cannot assign to a variable captured by copy in a non-mutable lambda\n    2 |     auto turno = [n = 0] { return ++n; };\n      |                                   ^ ~\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "paquetes-y-lambdas/construir",
+  "titulo": "Pasar los argumentos a otro",
+  "determinista": true,
+  "archivos": [
+    "construir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "construir",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra construir.cpp -o construir && ./construir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana 31, y queda «Ana»\nAna 32, y queda «»"
+        }
+      }
+    },
+    {
+      "id": "construir-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra construir.cpp -o construir && ./construir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana 31, y queda «Ana»\nAna 32, y queda «»"
+        }
+      }
+    }
+  ]
+}

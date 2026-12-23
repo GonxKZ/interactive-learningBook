@@ -1,0 +1,21 @@
+{
+  "id": "errores-y-excepciones/varios-hilos",
+  "titulo": "Sumar en dos hilos",
+  "archivos": [
+    "partes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un fallo en cada mitad",
+      "orden": "g++ -std=c++23 -Wall -Wextra partes.cpp -o partes && ./partes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la nota 0 es negativa"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,45 @@
+{
+  "id": "patrones-funcionales/validar",
+  "huella": "14caa303ab25328bad0f61bb11a1c61690760be91d005dfd00ddd4abd24fa56d",
+  "huellas": {
+    "manifiesto": "63cbd01f37249755886cc1ea3748ea43529d449faed2ccac08dc84d9be27bc61",
+    "archivos": [
+      {
+        "nombre": "validos.hpp",
+        "huella": "f821d607d88df068b6bc308e1238bda8c9095a0ec0d138bdee181a5e23e621d6"
+      },
+      {
+        "nombre": "formulario.cpp",
+        "huella": "142418a8e1702eede702b1ddb60b04d9a61d8103ff10fa52a638922f9f7b29f6"
+      },
+      {
+        "nombre": "viajes.cpp",
+        "huella": "40925161a589cbf494ad2e5290303f989572136fd53d3cc70f247cff42b3f617"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:22.617Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "formulario",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror formulario.cpp -o formulario && ./formulario",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "atadas:\n  falta el nombre\njuntas:\n  falta el nombre\n  la edad no es un número\n  la distancia no puede ser 420\n  al teléfono le sobran o le faltan cifras\njuntas: Ana, 34 años, 10 km\nun Valido<int> ocupa 32 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "viajes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror viajes.cpp -o viajes && ./viajes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "juntas\n  viaje 1: plazas inscritos\nquedan 20\natada a la respuesta\n  viaje 2: inscritos\n  viaje 3: en espera\nsale 31\n",
+      "errores": ""
+    }
+  ]
+}

@@ -36,7 +36,7 @@ Con un programa parado, lo primero es ver por dónde va cada hilo. Un depurador 
 
 <Salida ejemplo="patologias-concurrentes/banco" paso="pilas" />
 
-Los dos están en la misma línea, la que pide el segundo cerrojo. `__owner` es el campo del mutex en el que <Epi c="implementacion">la glibc apunta el número del hilo que lo tiene</Epi>. El primer hilo es el 26. Tiene el cerrojo de `de`, que para él es Ana, y espera el de `a`, que lo tiene el 27. Para el 27, `de` es Luis y `a` es Ana, así que está esperando el que tiene el 26. Cada uno soltaría el suyo al acabar, y para acabar necesita el del otro.
+Los dos están en la misma línea, la que pide el segundo cerrojo. `__owner` es el campo del mutex en el que <Epi c="implementacion">la glibc apunta el número del hilo que lo tiene</Epi>. El primer hilo ya ha cogido `de`, que para él es Ana, así que tiene que ser el 26. Está esperando `a`, y ese lo tiene el 27. Para el 27, `de` es Luis y `a` es Ana, así que está esperando el que tiene el 26. Cada uno soltaría el suyo al acabar, y para acabar necesita el del otro.
 
 Esto se llama <Define id="interbloqueo">interbloqueo</Define>. En inglés es *deadlock*, y también se oye *abrazo mortal*.
 
@@ -46,7 +46,7 @@ Se ve mejor en un dibujo. Una flecha va de cada cerrojo al hilo que lo tiene, y 
 
 En la lámina hay un tercer hilo que solo quería mirar un saldo. No está en la vuelta y tampoco va a seguir. En un programa grande que se cuelga puede haber dos hilos en la vuelta y cincuenta como este, así que no te quedes con la primera pila que veas.
 
-La vuelta puede ser de uno. Un hilo que pide un `std::mutex` que ya tiene se espera a sí mismo <F id="mckenney-2026-perfbook" en="§7.1.1, p. 119 del PDF" />. <Epi c="norma">La norma de C++ prohíbe pedirlo dos veces y no dice qué pasa si se hace</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.6.4.2.1, párr. 6" />.
+La vuelta puede ser de uno. Un hilo que pide un `std::mutex` que ya tiene se espera a sí mismo <F id="mckenney-2026-perfbook" en="§7.1.1, pp. 119 y 120 del PDF" />. <Epi c="norma">La norma de C++ prohíbe pedirlo dos veces y no dice qué pasa si se hace</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.6.4.2.1, párr. 6" />.
 
 Una base de datos sabe salir de aquí. Elige una de las transacciones que se esperan y la deshace entera, como verás en <C id="transacciones" />. Un programa corriente no puede, porque quitarle el cerrojo a un hilo que está a mitad de una transferencia dejaría el dinero restado de una cuenta y sin sumar en la otra <F id="mckenney-2026-perfbook" en="§7.1.1, p. 120 del PDF" />.
 
@@ -416,7 +416,7 @@ Hemos escrito cuatro programas enfermos y los hemos mirado así durante dos segu
 
 <Salida ejemplo="patologias-concurrentes/estado" paso="mira" />
 
-En el interbloqueo no se mueve nadie. Con un solo cerrojo para todos, los hilos también pasan dormidos más de la mitad del tiempo, pero entre unos y otros algo trabajan. En los otros dos no duerme ninguno. El bloqueo vivo está casi siempre en marcha, y donde sobran hilos se va más tiempo en la cola que trabajando.
+En el interbloqueo no se mueve nadie. Con un solo cerrojo para todos, los hilos también pasan dormidos más de la mitad del tiempo, pero entre unos y otros algo trabajan. En los otros dos no duerme ninguno. El bloqueo vivo pasa más tiempo en marcha que en la cola, y donde sobran hilos es al revés.
 
 A partir de ahí, este es el orden en el que conviene preguntar:
 

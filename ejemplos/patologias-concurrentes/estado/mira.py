@@ -9,7 +9,9 @@ from pathlib import Path
 
 # region: mira
 def reparto(proceso, segundos=2):
-    hilos = sorted(Path(f"/proc/{proceso}/task").iterdir())[1:]
+    # El principal, que se llama como el proceso, solo espera a los demás.
+    hilos = [h for h in Path(f"/proc/{proceso}/task").iterdir()
+             if h.name != str(proceso)]
 
     def cuentas():
         """Nanosegundos en marcha y en la cola, hasta ahora."""

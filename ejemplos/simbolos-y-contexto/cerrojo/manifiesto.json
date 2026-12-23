@@ -3,7 +3,8 @@
   "titulo": "Un cerrojo que no se echa",
   "determinista": true,
   "archivos": [
-    "cerrojo.cpp"
+    "cerrojo.cpp",
+    "llaves.cpp"
   ],
   "pasos": [
     {
@@ -33,6 +34,28 @@
       "espera": {
         "clase": "avisa",
         "diagnostico": "unnecessary parentheses in declaration"
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Con llaves",
+      "orden": "g++ -std=c++23 -pthread llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "está libre"
+        }
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "Con llaves y Clang",
+      "orden": "clang++ -std=c++23 -pthread llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "está libre"
+        }
       }
     }
   ]

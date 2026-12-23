@@ -4,7 +4,8 @@
   "determinista": true,
   "archivos": [
     "utiles.h",
-    "puerta.cpp"
+    "puerta.cpp",
+    "corta.cpp"
   ],
   "pasos": [
     {
@@ -49,6 +50,32 @@
         "salida": {
           "contiene": "al 100 %"
         }
+      }
+    },
+    {
+      "id": "corta-17",
+      "titulo": "La solución corta con <math.h>, en C++17",
+      "orden": "g++ -std=c++17 -Wall -Wextra -c corta.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "corta-20",
+      "titulo": "La solución corta con <math.h>, en C++20",
+      "orden": "g++ -std=c++20 -c corta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "conflicts with a previous declaration"
+      }
+    },
+    {
+      "id": "corta-20-clang",
+      "titulo": "La solución corta con <math.h>, en C++20 y Clang",
+      "orden": "clang++ -std=c++20 -c corta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "conflicts with target of using declaration"
       }
     }
   ]

@@ -1,16 +1,20 @@
 {
   "id": "simbolos-y-contexto/cerrojo",
-  "huella": "97815ab695fc309e7566d7659a4f320753fcce8bcbd67c0cabfe1ac23092d148",
+  "huella": "0c1eea55df8a3b3a64a265fcdccf47df7911d9180b411c8b18484f83eb60f437",
   "huellas": {
-    "manifiesto": "b003a2395ec52697279ee1245349a2e0e0808027a7f4fdc53363f8a905e7f3a7",
+    "manifiesto": "b36866d803396d8a823c8ed4dfe560fd0d4ad1a0a0c5604c6c8f6b6430524904",
     "archivos": [
       {
         "nombre": "cerrojo.cpp",
         "huella": "f9206d0ff62a6713d297be99c7457ab20eaf862b9576ae465cd44d51fab7d04e"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "f197a2d47ecc75743add43918a9399a808d177f47251e85c7c6ca749d0e26592"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:39:34.577Z",
+  "ejecutado": "2026-12-23T05:13:51.280Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -41,6 +45,22 @@
       "senal": null,
       "salida": "",
       "errores": "cerrojo.cpp: In function ‘int main()’:\ncerrojo.cpp:17:37: warning: unnecessary parentheses in declaration of ‘cerrojo’ [-Wparentheses]\n   17 |         std::unique_lock<std::mutex>(cerrojo);\n      |                                     ^~~~~~~~~\ncerrojo.cpp:17:37: note: remove parentheses\n   17 |         std::unique_lock<std::mutex>(cerrojo);\n      |                                     ^~~~~~~~~\n      |                                     -       -\n"
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -pthread llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "está libre\nestá echado\n",
+      "errores": "llaves.cpp: In function ‘int main()’:\nllaves.cpp:17:45: warning: ignoring return value of ‘std::unique_lock<_Mutex>::unique_lock(mutex_type&) [with _Mutex = std::mutex; mutex_type = std::mutex]’, declared with attribute ‘nodiscard’ [-Wunused-result]\n   17 |         std::unique_lock<std::mutex>{cerrojo};\n      |                                             ^\nIn file included from /usr/include/c++/15/mutex:50,\n                 from llaves.cpp:1:\n/usr/include/c++/15/bits/unique_lock.h:72:16: note: declared here\n   72 |       explicit unique_lock(mutex_type& __m)\n      |                ^~~~~~~~~~~\n"
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++23 -pthread llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "está libre\nestá echado\n",
+      "errores": "llaves.cpp:17:9: warning: ignoring temporary created by a constructor declared with 'nodiscard' attribute [-Wunused-value]\n   17 |         std::unique_lock<std::mutex>{cerrojo};\n      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 warning generated.\n"
     }
   ]
 }

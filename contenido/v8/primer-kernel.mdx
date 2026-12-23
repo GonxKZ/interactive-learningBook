@@ -65,7 +65,7 @@ Las cantidades van siempre en bytes, y esta es la equivocación más corriente d
 
 La memoria que da `cudaMalloc` llega con lo que hubiera antes, como la de `malloc`. Si tiene que empezar a cero hay que decirlo, y para eso está `cudaMemset`.
 
-Llevar las dos listas y traer la suma son 12 MB. Por este bus pasan <C id="cruzar-el-bus">unos 13 GB en cada segundo</C>, así que en el viaje se va casi un milisegundo, y la suma, como se verá dentro de unas páginas, tarda entre 10 y 50 microsegundos, según de dónde lea. Para sumar una sola vez no merece la pena venir hasta aquí. Los programas que ganan llevan los datos una vez y hacen con ellos muchas cosas antes de volver.
+Llevar las dos listas y traer la suma son 12 MB. Por este bus pasan <C id="cruzar-el-bus">unos 13 GB en cada segundo</C>, así que en el viaje se va casi un milisegundo, y la suma, como se verá dentro de unas páginas, tarda unas decenas de microsegundos. Para sumar una sola vez no merece la pena venir hasta aquí. Los programas que ganan llevan los datos una vez y hacen con ellos muchas cosas antes de volver.
 
 ## Lo que hay en dos líneas
 
@@ -196,11 +196,13 @@ Hasta aquí, a cada dato le toca un hilo, y hay que lanzar tantos como datos. Es
 
 Cada hilo empieza en su sitio, como antes. Cuando acaba no se va. Salta tantos números como hilos hay en total, y si sigue dentro de la lista, suma otra vez. Se llama <Define id="bucle-de-paso-de-rejilla">bucle de paso de rejilla</Define> <F id="17-2017-harris-even-easier-cuda" en="código de add_grid.cu" />. La guarda no ha desaparecido. Es la condición del `for`.
 
+Aquí se prueba con cuatro rejillas. `tarda(bloques, n)` lanza muchas veces la suma con `n` números y dice cuánto tarda un lanzamiento, según el reloj de la GPU. La última columna cuenta las sumas que han salido mal:
+
 <Codigo ejemplo="primer-kernel/paso" archivo="paso.cu" region="lanza" />
 
 <Salida ejemplo="primer-kernel/paso" paso="paso" />
 
-Está bien con las cuatro. Con un bloque son 256 hilos y cada uno da 3907 vueltas, y con 3907 bloques, una. El número de bloques ha dejado de ser parte de la cuenta, y se puede elegir por lo que tarda. O por otra cosa. Con un bloque de un hilo, el kernel es el bucle del principio, en orden y sin compañía, que es una buena manera de buscar un fallo.
+Está bien con las cuatro. Para un millón de números, un bloque son 256 hilos que dan unas 3906 vueltas cada uno, y con 3907 bloques, cada hilo da una. El número de bloques ha dejado de ser parte de la cuenta, y se puede elegir por lo que tarda. O por otra cosa. Con un bloque de un hilo, el kernel es el bucle del principio, en orden y sin compañía, que es una buena manera de buscar un fallo.
 
 Con 216 bloques la tarjeta está llena desde el primer momento, y es incluso un poco más rápido que con 3907. Los que pasan de ahí no pueden entrar hasta que salga alguno, y poner cada uno en su SM también cuesta un poco. La diferencia crece cuando cada hilo tiene que <C id="reduccion">preparar algo antes de empezar</C>, porque con pocos bloques se prepara una vez y sirve para muchas vueltas, y con muchos hay que prepararlo en cada uno.
 
@@ -263,7 +265,7 @@ Ahora un kernel que sí arranca y se estrella. El segundo argumento es un punter
 
 Al revés que antes. Justo después de lanzar no hay ningún error, porque el kernel todavía no ha hecho nada. Es un *error asíncrono*, y sale en la primera llamada que mire después de que ocurra. Aquí ha sido la que espera, y podría haber sido un `cudaMemcpy` que no tiene la culpa de nada.
 
-Y ya no se va. La guía dice que estos errores se repiten hasta que alguien llama a `cudaGetLastError` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.7.2" />. Con este no basta. Después de recogerlo, hasta pedir memoria falla. El manual de la API es más claro, y avisa de que el proceso queda en un estado inservible y hay que terminarlo y volver a empezar <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="cudaErrorIllegalAddress, PDF p. 134" />.
+Y ya no se va. La guía dice que estos errores se repiten hasta que alguien llama a `cudaGetLastError` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.7.2" />. Lo que se borra al llamarla es el apunte. El destrozo sigue ahí, y la llamada siguiente vuelve a encontrárselo, aunque solo sea para pedir memoria. El manual de la API avisa de que el proceso queda en un estado inservible y hay que terminarlo y volver a empezar <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="cudaErrorIllegalAddress, PDF p. 134" />.
 
 <Comparativa titulo="A quién hay que preguntar">
 
@@ -318,7 +320,7 @@ Son dos llamadas. La primera deja apuntados los bloques y los hilos, y si va bie
 
 El nombre es el del kernel, con <C id="abi-y-ffi">los tipos de los argumentos metidos dentro</C>. Lo que hace es poner los cuatro argumentos en una caja, cada uno a su distancia del principio, 0, 8, 16 y 24 bytes. Y luego lanza, con lo que se había apuntado.
 
-De aquí salen dos cosas que conviene saber. Los argumentos se copian byte a byte a otra máquina. Una <C id="referencias">referencia</C> compila, y lo que llega al kernel es una dirección de la CPU. Un `std::vector` también compila mientras no se use, pero solo viaja el vector, y sus números se quedan donde estaban. Por eso a los kernels se les pasan números sueltos y punteros a su memoria. Y como la configuración se apunta en una llamada aparte, un fallo en ella no se ve en nada que devuelva `suma`.
+De aquí salen dos cosas que conviene saber. Los argumentos se copian byte a byte a otra máquina. Una <C id="referencias">referencia</C> compila, y lo que llega al kernel es una dirección de la CPU, con el mismo peligro que tenía antes el puntero. Un `std::vector` también compila mientras no se use, pero solo viaja el vector, y sus números se quedan donde estaban. Por eso a los kernels se les pasan números sueltos y punteros a su memoria. Y como la configuración se apunta en una llamada aparte, un fallo en ella no se ve en nada que devuelva `suma`.
 
 <Epi c="implementacion">Estas funciones son de nvcc 13.4, y no están pensadas para que nadie las llame a mano.</Epi> Si hace falta lanzar sin los ángulos existe `cudaLaunchKernelEx`, que sí es para todos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.2.2" />.
 
@@ -337,7 +339,7 @@ No hace falta saber SASS para encontrar las dos líneas del kernel. Los registro
 - Los tres `IMAD.WIDE` calculan direcciones, un puntero más cuatro veces `i`. Los punteros están en `0x160`, `0x168` y `0x170`, a ocho bytes uno de otro, igual que en la caja de los argumentos.
 - Los dos `LDG` leen de la <T id="memoria-global" adelanto="la memoria grande de la tarjeta, la que da cudaMalloc">memoria global</T>, `FADD` suma y `STG` escribe.
 
-Quedan cuatro. Una es el `EXIT` del final y otra guarda en `R7` el 4 de las direcciones. Las otras dos dejan preparadas cosas que esta cuenta no llega a usar, como la dirección de una pila.
+Quedan cuatro. Una es el `EXIT` del final y otra guarda en `R7` el 4 de las direcciones. `MOV R1` deja a mano la dirección de una pila, y es la única que aquí no sirve para nada. La de `UR4` parece otra igual, porque nadie vuelve a nombrar ese registro. Los dos `LDG` y el `STG` sí lo usan. Su número va dentro de esas tres instrucciones, en los bits, y `cuobjdump` no lo escribe.
 
 De dieciséis, la que hace lo que se ha pedido es una. Con un cálculo tan pequeño, casi todo el trabajo es averiguar de dónde se lee y dónde se escribe, y por eso a la GPU le sientan mejor los kernels que hacen muchas cuentas con cada número que traen.
 
@@ -416,7 +418,11 @@ Este programa tenía que doblar mil números. Compila, termina y no da ningún e
 <Salida ejemplo="primer-kernel/ej-tres-fallos" paso="bien" />
 
 2. A la vuelta solo se traen 1000 bytes, que son 250 números. El kernel ha doblado 768, y 518 de ellos los ha leído y escrito fuera de lo reservado.
-3. El primero. Ve que el hilo 250 del bloque 0 lee justo detrás de una reserva de 1000 bytes. Copiar de menos no es un acceso malo, y dejar números sin tocar, tampoco. Esos dos solo se ven comparando el resultado con el de la CPU.
+3. El primero. El hilo 250 del bloque 0 es el que lee justo detrás de los 1000 bytes reservados:
+
+<Salida ejemplo="primer-kernel/ej-tres-fallos" paso="sanitizador" />
+
+Copiar de menos no es un acceso malo, y dejar números sin tocar, tampoco. Esos dos solo se ven comparando el resultado con el de la CPU.
 
 </Solucion>
 
@@ -457,21 +463,23 @@ Es la suma del principio con otra cuenta. `x` ya no es `const`, porque se lee y 
 
 Vuelve a la salida del bucle de paso de rejilla.
 
-1. ¿Cuántas veces más rápido va con 36 bloques que con uno? ¿Por qué se acerca tanto a 36?
-2. ¿Y con 216 respecto a 36? ¿Por qué ya no son seis?
-3. Calcula los bytes por segundo con 216 bloques. La memoria de esta tarjeta da 256 GB/s. ¿De dónde están saliendo los datos?
+1. ¿Cuánto tarda un lanzamiento que no suma nada? Con 216 bloques, ¿qué parte del tiempo de un millón es sumar?
+2. Resta la columna de un millón de la de dos. Es lo que cuesta un millón de sumas más, sin el lanzamiento. ¿Cuántas veces más rápido va con 36 bloques que con uno?
+3. ¿Y con 216 respecto a 36? ¿Por qué ya no son seis?
+4. Calcula cuántos bytes por segundo se mueven con 216 bloques en ese millón de más. La memoria de esta tarjeta da 256 GB/s. ¿De dónde están saliendo los datos?
 
 <Pista>
 
-Para la tercera, cada suma lee dos números de cuatro bytes y escribe otro. Busca cuánto cabe en la L2.
+Para la última, cada suma lee dos números de cuatro bytes y escribe otro. Busca cuánto cabe en la L2.
 
 </Pista>
 
 <Solucion>
 
-1. 723 entre 25 son 29. Con un bloque trabaja un SM y con 36, todos. No llega a 36 porque empezar y acabar un lanzamiento cuesta lo mismo con pocos bloques que con muchos, y porque la L2 es la misma para todos.
-2. 25 entre 12 son 2. Ahora hay seis bloques en cada SM en vez de uno, y tapan mejor la espera, pero comparten las unidades y el camino por el que llegan los datos. Lo que era cada vez más barato deja de serlo cuando ese camino se llena.
-3. Son 12 MB en 12 microsegundos, 1000 GB por segundo, cuatro veces lo que da la memoria. No salen de ella. Las tres listas ocupan 12 MB y caben enteras en los 32 de la L2, y antes de medir el programa ya las ha recorrido 200 veces. La primera vez habría que traerlas, y 12 MB a 256 GB/s son 47 microsegundos.
+1. Unos 11 microsegundos, con cualquier rejilla. El millón con 216 bloques tarda 14,4, así que más de dos tercios se van en lanzar. Quien mida un kernel tan corto y no lo sepa creerá que está midiendo la suma.
+2. Con un bloque son 484 microsegundos y con 36, 14,2. El cociente es 34. Con un bloque trabaja un SM, con 36 trabajan todos, y casi no se estorban.
+3. Con 216 son 4,6, y 14,2 entre 4,6 son 3. Ahora hay seis bloques en cada SM en vez de uno, y mientras unos esperan sus datos suman otros, pero los seis comparten las mismas unidades y el mismo camino hasta la memoria.
+4. Son 12 MB en 4,6 microsegundos, unos 2600 GB por segundo, diez veces lo que da la memoria. No salen de ella. Las tres listas de dos millones ocupan 24 MB, caben enteras en los 32 de la L2 y, cuando se mide, el programa ya las ha recorrido muchas veces. La primera vez habría que traerlas, y 12 MB a 256 GB/s son 47 microsegundos.
 
 </Solucion>
 

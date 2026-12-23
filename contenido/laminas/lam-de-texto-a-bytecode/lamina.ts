@@ -298,7 +298,7 @@ const lamina: Lamina = {
     },
     {
       id: 'dos-por-tres',
-      titulo: 'Seguir el 2 * 3',
+      titulo: 'Seguir el `2 * 3`',
       pasos: [
         { pieza: 'cuenta-escrita', texto: 'En el texto son cinco caracteres.' },
         { pieza: 'multiplicacion-en-el-arbol', texto: 'En el árbol, un nodo debajo de la comparación.' },

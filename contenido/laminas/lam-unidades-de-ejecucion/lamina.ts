@@ -199,7 +199,7 @@ const lamina: Lamina = {
       queEs: 'Una función y sus datos. No tiene pila ni registros, porque no ha empezado.',
       porQue: 'Se puede guardar, contar y repartir como cualquier otro dato.',
       termino: 'tarea',
-      cita: { recurso: CPP, lugar: '[futures.async]' },
+      cita: { recurso: CPP, lugar: '`[futures.async]`' },
     },
   ],
   relaciones: [

@@ -203,7 +203,7 @@
     {
       "id": "pelada",
       "titulo": "La primera vuelta, aparte",
-      "orden": "for datos in \"0 4000000000\" \"1 4000000000\" \"1000 7\"; do\n  echo \"n y lado: $datos\"\n  for f in area pelada; do\n    echo \"  $f: $(node cuenta.ts $f.ir $datos / constantes valores | tail -n 1 | cut -c14-)\"\n  done\ndone",
+      "orden": "for datos in \"0 4000000000\" \"1 4000000000\" \"1000 7\"; do\n  echo \"n y lado: $datos\"\n  for f in area pelada; do\n    echo \"  $f: $(node cuenta.ts $f.ir $datos / constantes valores | tail -n 1 | cut -c22-)\"\n  done\ndone",
       "espera": {
         "clase": "exito",
         "salida": {

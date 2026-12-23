@@ -1,8 +1,8 @@
 {
   "id": "optimizacion/pases",
-  "huella": "4d423536346cc3ed3e624aff6da8067a72934871b17ede0938740b26b6bda5e1",
+  "huella": "553a2e789142efbfda26d8db1833a639c8cd4b4616df21b4951a7fa87c39921d",
   "huellas": {
-    "manifiesto": "d8238f59c9376d76d9c587f108f6d9c7b65f0e0b7b8adf01110c2e09a036cbbc",
+    "manifiesto": "2b78a8240def14a8869bbf2d8edcd27321348d1efc785c06dd9aafb7da70a911",
     "archivos": [
       {
         "nombre": "alazar.ts",
@@ -126,7 +126,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:15:53.377Z",
+  "ejecutado": "2026-12-23T11:20:53.426Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -255,10 +255,10 @@
     },
     {
       "id": "pelada",
-      "orden": "for datos in \"0 4000000000\" \"1 4000000000\" \"1000 7\"; do\n  echo \"n y lado: $datos\"\n  for f in area pelada; do\n    echo \"  $f: $(node cuenta.ts $f.ir $datos / constantes valores | tail -n 1 | cut -c14-)\"\n  done\ndone",
+      "orden": "for datos in \"0 4000000000\" \"1 4000000000\" \"1000 7\"; do\n  echo \"n y lado: $datos\"\n  for f in area pelada; do\n    echo \"  $f: $(node cuenta.ts $f.ir $datos / constantes valores | tail -n 1 | cut -c22-)\"\n  done\ndone",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "n y lado: 0 4000000000\n  area: 11      4           0\n  pelada: 16      3           0\nn y lado: 1 4000000000\n  area: 11      5           desbordamiento en la línea 4\n  pelada: 16      4           desbordamiento en la línea 4\nn y lado: 1000 7\n  area: 11      7004        49000\n  pelada: 16      6003        49000\n",
+      "salida": "n y lado: 0 4000000000\n  area: 4           0\n  pelada: 3           0\nn y lado: 1 4000000000\n  area: 5           desbordamiento en la línea 4\n  pelada: 4           desbordamiento en la línea 4\nn y lado: 1000 7\n  area: 7004        49000\n  pelada: 6003        49000\n",
       "errores": ""
     },
     {
